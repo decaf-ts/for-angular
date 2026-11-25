@@ -134,7 +134,8 @@
               "cronstrue",
               "reflect-metadata",
               "html2canvas",
-              "elkjs/lib/elk.bundled.js"
+              "elkjs/lib/elk.bundled.js",
+              "@vercel/oidc"
             ],
             "preserveSymlinks": true,
             "outputPath": {

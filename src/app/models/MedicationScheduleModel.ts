@@ -26,7 +26,7 @@ export class MedicationScheduleModel extends Model {
 
   @column()
   @required()
-  @uielement('app-cron-selector-field', {
+  @uielement('ngx-decaf-cron-selector-field', {
     label: 'medication_schedule.cron_expression.label',
     // allowEmpty: true,
     describeCron: true,

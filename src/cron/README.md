@@ -1,7 +1,7 @@
 # `@decaf-ts/for-angular/cron`
 
 Cron-expression authoring surfaces: the standalone `ngx-decaf-cron-selector`
-component and the `app-cron-selector-field` form-field adapter built on the
+component and the `ngx-decaf-cron-selector-field` form-field adapter built on the
 root `CrudFieldComponent`.
 
 The entry point owns the only feature-specific runtime dependency,
@@ -63,7 +63,7 @@ export class ScheduleEditorComponent {
 | `disabled` | `boolean` (input) | Disable the selector. |
 
 `CronSelectorFieldComponent` extends the root `CrudFieldComponent` for use in
-Decaf model-driven forms (selector: `app-cron-selector-field`). It accepts
+Decaf model-driven forms (selector: `ngx-decaf-cron-selector-field`). It accepts
 `allowEmpty`, `hideDaily`, `hideInterval`, `hideWeekly`, `describeCron`, and
 the inherited form-field inputs.
 

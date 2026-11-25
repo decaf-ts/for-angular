@@ -10,9 +10,9 @@
 
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, Input, OnChanges, OnInit } from '@angular/core';
+import { CrudFieldComponent, Dynamic } from '@decaf-ts/for-angular';
 import { IonButton, IonCheckbox, IonLabel } from '@ionic/angular/standalone';
 import { TranslatePipe } from '@ngx-translate/core';
-import { CrudFieldComponent, Dynamic } from '@decaf-ts/for-angular';
 import { CronBuilderComponent } from './cron-builder/cron-builder.component';
 
 /**
@@ -27,7 +27,7 @@ import { CronBuilderComponent } from './cron-builder/cron-builder.component';
  */
 @Dynamic()
 @Component({
-  selector: 'app-cron-selector-field',
+  selector: 'ngx-decaf-cron-selector-field',
   standalone: true,
   imports: [CommonModule, TranslatePipe, IonButton, IonCheckbox, IonLabel, CronBuilderComponent],
   templateUrl: './cron-selector-field.component.html',
