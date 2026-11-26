@@ -40,7 +40,7 @@ const ENTRY_FEATURE_PEERS = {
 const ENTRY_SYMBOLS = {
   '.': 'ContainerComponent',
   './agent': 'AgentChatComponent',
-  './cron': 'CronSelectorComponent',
+  './cron': 'CronBuilderComponent',
   './storyboard': 'StoryboardTutorialComponent',
 };
 

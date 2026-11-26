@@ -372,7 +372,7 @@ describe('packed bundle isolation (Phase 2)', () => {
       'utf8'
     );
     expect(rootSource).not.toMatch(
-      /AgentChatComponent|CronSelectorComponent|CronSelectorFieldComponent|CronBuilderComponent|StoryboardTutorialComponent|StoryboardTutorialService/
+      /AgentChatComponent|CronSelectorFieldComponent|CronBuilderComponent|StoryboardTutorialComponent|StoryboardTutorialService/
     );
     expect(rootSource).not.toMatch(/cronstrue/);
   });

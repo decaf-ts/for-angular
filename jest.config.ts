@@ -27,7 +27,6 @@ const config = {
     'src/app/pages/leaflet/',
     'src/app/pages/batches/',
     'src/app/pages/account/',
-    'src/app/pages/cron-selector/',
   ],
   // The built `lib/` artifact carries a copy of the root package.json. Haste
   // would otherwise report a duplicate `@decaf-ts/for-angular` package once a

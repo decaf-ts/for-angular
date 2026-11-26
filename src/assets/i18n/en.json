@@ -21,6 +21,7 @@
       "time": "Time",
       "generated_schedule": "Generated schedule:",
       "enable_schedule": "Enable schedule",
+      "remove_schedule": "Remove schedule",
       "disable_schedule": "Disable schedule",
       "weekdays": {
         "sunday": "Sunday",
@@ -38,7 +39,6 @@
     "graph": "Graph",
     "product": "Products",
     "batch": "Batches",
-    "cron_selector": "Cron Selector",
     "logout": "Logout",
     "account": "Account",
     "leaflets": "Leaflets",
@@ -64,10 +64,6 @@
     "diagrams": "Diagrams",
     "calendar": "Calendar",
     "chat": "Agent chat"
-  },
-  "cron_selector": {
-    "title": "Cron Selector",
-    "current_cron": "Current cron:"
   },
   "kanban": {
     "add_card": "Add card"

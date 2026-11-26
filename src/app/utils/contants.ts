@@ -42,11 +42,6 @@ export const AppMenu: IMenuItem[] = [
     url: 'chat',
   },
   // {
-  //   label: 'cron_selector',
-  //   icon: 'ti-calendar-time',
-  //   url: 'cron-selector',
-  // },
-  // {
   //   label: 'medicationschedule',
   //   icon: 'ti-calendar-event',
   //   url: 'medication-schedule',

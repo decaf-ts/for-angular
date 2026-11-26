@@ -21,6 +21,7 @@
       "time": "Hora",
       "generated_schedule": "Horário gerado:",
       "enable_schedule": "Ativar plano",
+      "remove_schedule": "Remover plano",
       "disable_schedule": "Desativar plano",
       "weekdays": {
         "sunday": "Domingo",
@@ -38,7 +39,6 @@
     "graph": "Grafo",
     "product": "Produtos",
     "batch": "Lotes",
-    "cron_selector": "Seletor de cron",
     "medication_schedule": "Plano de medicação",
     "logout": "Terminar sessão",
     "account": "Conta",
@@ -62,10 +62,6 @@
     "diagrams": "Diagramas",
     "calendar": "Calendário",
     "chat": "Chat de agente"
-  },
-  "cron_selector": {
-    "title": "Seletor de cron",
-    "current_cron": "Cron atual:"
   },
   "kanban": {
     "add_card": "Adicionar cartão"

@@ -3,7 +3,7 @@ import { FormBuilder, FormControl } from '@angular/forms';
 import { IonSelect } from '@ionic/angular/standalone';
 import { TranslateLoader, TranslateModule, TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
-import { I18nFakeLoader } from '../../../../lib/i18n';
+import { I18nFakeLoader } from '../../../lib/i18n';
 import { CronBuilderComponent } from './cron-builder.component';
 
 async function waitForScheduleValue(

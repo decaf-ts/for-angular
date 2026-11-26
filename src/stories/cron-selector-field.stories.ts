@@ -1,8 +1,8 @@
 import { FormControl, FormGroup } from '@angular/forms';
 import { OperationKeys } from '@decaf-ts/db-decorators';
-import { IonButton, IonCheckbox, IonLabel } from '@ionic/angular/standalone';
+import { IonButton, IonLabel } from '@ionic/angular/standalone';
 import type { Meta, StoryObj } from '@storybook/angular';
-import { CronSelectorComponent, CronSelectorFieldComponent } from '@decaf-ts/for-angular/cron';
+import { CronBuilderComponent, CronSelectorFieldComponent } from '@decaf-ts/for-angular/cron';
 import './setup';
 import { getComponentMeta } from './utils';
 
@@ -22,9 +22,8 @@ function buildFormState(
 
 const component = getComponentMeta<CronSelectorFieldComponent>([
   IonButton,
-  IonCheckbox,
   IonLabel,
-  CronSelectorComponent,
+  CronBuilderComponent,
 ]);
 const meta: Meta<CronSelectorFieldComponent> = {
   title: 'Components/Cron Selector Field',

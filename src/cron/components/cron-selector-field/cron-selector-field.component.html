@@ -13,34 +13,22 @@
       </ion-label>
 
       @if (allowEmpty) {
-        @if (checked) {
-          <ion-button
-            class="dcf-cron-selector-close"
-            fill="clear"
-            size="small"
-            [disabled]="isReadOnlyOperation"
-            [attr.aria-label]="
-              'component.cron_selector.close_schedule' | translate
-            "
-            (click)="toggleVisibility()"
-          >
-            {{ 'component.cron_selector.close' | translate }}
-          </ion-button>
-        } @else {
-          <ion-checkbox
-            class="dcf-cron-selector-toggle"
-            [checked]="false"
-            [disabled]="isReadOnlyOperation"
-            [attr.aria-label]="
-              'component.cron_selector.enable_schedule' | translate
-            "
-            (ionChange)="toggleVisibility()"
+        <ion-button
+          class="dcf-cron-selector-toggle"
+          fill="clear"
+          size="small"
+          [attr.aria-label]="toggleLabel | translate"
+          (click)="toggleVisibility()"
+        >
+          <ngx-decaf-icon
+            slot="icon-only"
+            [name]="open ? 'ti-eye-off' : 'ti-eye'"
           />
-        }
+        </ion-button>
       }
     </div>
   }
-  @if (checked) {
+  @if (open) {
     <div [class.dcf-cron-selector-body]="!isReadOnlyOperation">
       <ngx-decaf-cron-builder
         [label]="label"

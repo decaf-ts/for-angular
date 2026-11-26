@@ -1,8 +1,8 @@
 # `@decaf-ts/for-angular/cron`
 
-Cron-expression authoring surfaces: the standalone `ngx-decaf-cron-selector`
-component and the `ngx-decaf-cron-selector-field` form-field adapter built on the
-root `CrudFieldComponent`.
+Cron expression authoring surfaces: the standalone `ngx-decaf-cron-builder`
+component and the `ngx-decaf-cron-selector-field` form-field adapter. The field
+uses the builder to edit and describe cron expressions.
 
 The entry point owns the only feature-specific runtime dependency,
 `cronstrue` (imported as `cronstrue/i18n` for locale-aware descriptions). It is
@@ -14,9 +14,8 @@ an optional peer, so a core-only installation never installs it.
 npm install @decaf-ts/for-angular cronstrue@^3.24.0
 ```
 
-`cronstrue` is an **optional peer dependency** of `@decaf-ts/for-angular`.
-Install it only in applications that import `/cron`. The entry point also uses
-the required root peers: `@angular/*`, `@ionic/angular`,
+Install `cronstrue` only in applications that import `/cron`. The entry point
+also uses the required root peers: `@angular/*`, `@ionic/angular`,
 `@ngx-translate/core`, `rxjs`, `@decaf-ts/db-decorators`,
 `@decaf-ts/decorator-validation`, `@decaf-ts/logging` and
 `@decaf-ts/ui-decorators`.
@@ -33,15 +32,17 @@ the required root peers: `@angular/*`, `@ionic/angular`,
 
 ## Usage
 
+Use the builder directly when the application owns the surrounding form:
+
 ```ts
 import { Component } from '@angular/core';
-import { CronSelectorComponent } from '@decaf-ts/for-angular/cron';
+import { CronBuilderComponent } from '@decaf-ts/for-angular/cron';
 
 @Component({
   standalone: true,
-  imports: [CronSelectorComponent],
+  imports: [CronBuilderComponent],
   template: `
-    <ngx-decaf-cron-selector
+    <ngx-decaf-cron-builder
       [(value)]="cron"
       [describeCron]="true"
     />
@@ -52,20 +53,15 @@ export class ScheduleEditorComponent {
 }
 ```
 
-### API
+`CronBuilderComponent` accepts `cron`, `label`, `fields`, `formControl`,
+`describeCron`, `disabled`, `hideDaily`, `hideInterval`, `hideWeekly`, and
+`multiple`. It exposes `value` as a two-way bound cron expression and emits
+`changeEvent` when the expression changes.
 
-| Member | Type | Purpose |
-| --- | --- | --- |
-| `value` | `model<string>` | Two-way bound cron expression. |
-| `formControl` | `FormControl` (input) | Optional reactive-form binding. |
-| `describeCron` | `boolean` (input) | Render a human-readable `cronstrue` description. |
-| `hideDaily` / `hideInterval` / `hideWeekly` | `boolean` (input) | Hide schedule modes. |
-| `disabled` | `boolean` (input) | Disable the selector. |
-
-`CronSelectorFieldComponent` extends the root `CrudFieldComponent` for use in
-Decaf model-driven forms (selector: `ngx-decaf-cron-selector-field`). It accepts
-`allowEmpty`, `hideDaily`, `hideInterval`, `hideWeekly`, `describeCron`, and
-the inherited form-field inputs.
+`CronSelectorFieldComponent` extends the root `CrudFieldComponent` for Decaf
+model-driven forms. Its selector is `ngx-decaf-cron-selector-field`; it accepts
+`allowEmpty`, `hideDaily`, `hideInterval`, `hideWeekly`, `describeCron`, and the
+inherited form-field inputs.
 
 ## License
 

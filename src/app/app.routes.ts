@@ -73,10 +73,6 @@ export const routes: Routes = [
     data: { operation: 'read' }
   },
   {
-    path: 'cron-selector',
-    loadComponent: () => import('./pages/cron-selector/cron-selector.page').then(m => m.CronSelectorPage)
-  },
-  {
     path: 'medication-schedule',
     redirectTo: 'medication-schedule/create',
     pathMatch: 'full'

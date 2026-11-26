@@ -3,25 +3,25 @@
  * @summary Form-field adapter that renders {@link CronBuilderComponent} as a decaf CRUD field.
  * @description Extends the root {@link CrudFieldComponent} so a decaf model
  * property rendered by the CRUD form can edit a cron expression. Optionally
- * collapses to a checkbox toggle (`allowEmpty`) that enables or disables the
+ * collapses behind an eye toggle (`allowEmpty`) that enables or disables the
  * schedule.
  * @memberOf module:for-angular/cron/components/cron-selector-field
  */
 
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, Input, OnChanges, OnInit } from '@angular/core';
-import { CrudFieldComponent, Dynamic } from '@decaf-ts/for-angular';
-import { IonButton, IonCheckbox, IonLabel } from '@ionic/angular/standalone';
+import { CrudFieldComponent, Dynamic, IconComponent } from '@decaf-ts/for-angular';
+import { IonButton, IonLabel } from '@ionic/angular/standalone';
 import { TranslatePipe } from '@ngx-translate/core';
-import { CronBuilderComponent } from './cron-builder/cron-builder.component';
+import { CronBuilderComponent } from '../cron-builder/cron-builder.component';
 
 /**
  * Cron-selector CRUD form field.
  *
  * @description Wraps {@link CronBuilderComponent} as a decaf CRUD field so a
  * model property renders a cron-expression editor inside a `CrudFormComponent`.
- * When `allowEmpty` is set the field adds a checkbox that clears the value
- * instead of showing the selector; required, non-empty fields always show it.
+ * When `allowEmpty` is set the field adds an eye button that shows or hides
+ * the builder (hiding clears an optional value); required, non-empty fields always show it.
  * @class CronSelectorFieldComponent
  * @memberOf module:for-angular/cron/components/cron-selector-field
  */
@@ -29,7 +29,7 @@ import { CronBuilderComponent } from './cron-builder/cron-builder.component';
 @Component({
   selector: 'ngx-decaf-cron-selector-field',
   standalone: true,
-  imports: [CommonModule, TranslatePipe, IonButton, IonCheckbox, IonLabel, CronBuilderComponent],
+  imports: [CommonModule, TranslatePipe, IonButton, IonLabel, IconComponent, CronBuilderComponent],
   templateUrl: './cron-selector-field.component.html',
   styleUrls: ['./cron-selector-field.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -38,7 +38,7 @@ export class CronSelectorFieldComponent extends CrudFieldComponent implements On
   /** Cron expression used while no value is set. */
   readonly defaultCron = '0 9 * * *';
 
-  /** Adds a visibility checkbox that clears the cron value when unchecked. */
+  /** Adds a visibility button; closing the builder clears an optional cron value. */
   @Input()
   allowEmpty = false;
 
@@ -62,6 +62,9 @@ export class CronSelectorFieldComponent extends CrudFieldComponent implements On
   @Input()
   override multiple = true;
 
+  /** Whether the cron builder is visible. */
+  open = false;
+
   /** Whether a non-empty cron value is currently set. */
   get hasCronValue(): boolean {
     return typeof this.value === 'string' && this.value.trim().length > 0;
@@ -77,27 +80,31 @@ export class CronSelectorFieldComponent extends CrudFieldComponent implements On
     return !this.allowEmpty || this.hasCronValue;
   }
 
-  /** Initializes the field and applies the required/empty visibility rules. */
-  override async ngOnInit(): Promise<void> {
-    await super.initialize();
-    this.handleCronChange(this.allowEmpty && !this.required ? '' : this.cronValue);
-    // always show cron when required  and not empty
-    if (this.required && !this.allowEmpty) {
-      this.checked = true;
-      this.changeDetectorRef.markForCheck();
-    }
+  get toggleLabel(): string {
+    const action = !this.open ? 'enable' : !this.required && this.hasCronValue ? 'remove' : 'close';
+    return `component.cron_selector.${action}_schedule`;
   }
 
-  /** Toggles the visibility checkbox and stores the cleared or restored value. */
+  override async ngOnInit(): Promise<void> {
+    await super.initialize();
+    if(!this.required) {
+      this.allowEmpty = true;
+    }
+    if (this.required || !this.allowEmpty) {
+      this.handleCronChange(this.cronValue);
+    }
+    this.open = this.required ? !this.allowEmpty : this.hasCronValue;
+    this.changeDetectorRef.markForCheck();
+  }
+
   toggleVisibility(): void {
-    this.checked = !this.checked;
-    if (!this.checked) {
+    this.open = !this.open;
+    if (!this.open) {
       this.setValue(this.allowEmpty && !this.required ? '' : this.cronValue);
     }
     this.changeDetectorRef.markForCheck();
   }
 
-  /** Stores a cron expression produced by the builder, unless the field is read-only. */
   handleCronChange(value: string): void {
     if (!this.isReadOnlyOperation) {
       this.setValue(value);

@@ -1,15 +1,14 @@
 import { CommonModule } from '@angular/common';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { OperationKeys } from '@decaf-ts/db-decorators';
+import { CrudFormComponent, ForAngularCommonModule } from '@decaf-ts/for-angular';
 import { NavController } from '@ionic/angular/standalone';
 import { TranslateLoader, TranslateModule } from '@ngx-translate/core';
-import { ForAngularCommonModule } from '@decaf-ts/for-angular';
 import { I18nFakeLoader } from '../../../lib/i18n';
-import { CrudFormComponent } from '@decaf-ts/for-angular';
-import { CronBuilderComponent } from './cron-builder/cron-builder.component';
+import { CronBuilderComponent } from '../cron-builder/cron-builder.component';
 import { CronSelectorFieldComponent } from './cron-selector-field.component';
 
 const navControllerMock = {
@@ -79,37 +78,52 @@ describe('CronSelectorFieldComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should show the empty checkbox and hide the cron selector when no value is set', () => {
-    expect(fixture.nativeElement.querySelector('ion-checkbox')).toBeTruthy();
-    expect(fixture.nativeElement.querySelector('ngx-decaf-cron-selector')).toBeNull();
-    expect(component.checked).toBe(false);
+  it('should show the eye toggle and hide the cron selector when no value is set', () => {
+    expect(fixture.nativeElement.querySelector('.dcf-cron-selector-toggle ngx-decaf-icon')).toBeTruthy();
+    expect(component.open).toBe(false);
   });
 
-  it('should force checked and hide the toggle checkbox when required and not allowEmpty', async () => {
+  it('should open the builder and keep the saved value on a non-required field', async () => {
+    await setup({ required: false, value: '0 7 * * *' });
+
+    expect(component.open).toBe(true);
+    expect(component.value).toBe('0 7 * * *');
+    expect(fixture.nativeElement.querySelector('ngx-decaf-cron-builder')).toBeTruthy();
+  });
+
+  it('should force open and hide the toggle when required and not allowEmpty', async () => {
     await setup({ allowEmpty: false, required: true });
 
-    expect(component.checked).toBe(true);
-    expect(fixture.nativeElement.querySelector('ion-checkbox')).toBeNull();
+    expect(component.open).toBe(true);
+    expect(fixture.nativeElement.querySelector('.dcf-cron-selector-toggle')).toBeNull();
     expect(fixture.nativeElement.querySelector('ngx-decaf-cron-builder')).toBeTruthy();
   });
 
-  it('should reveal the cron builder and set the default cron when the checkbox is toggled on', () => {
+  it('should reveal the cron builder and set the default cron when the eye button is toggled on', () => {
     toggle();
 
-    expect(component.checked).toBe(true);
+    expect(component.open).toBe(true);
     expect(fixture.nativeElement.querySelector('ngx-decaf-cron-builder')).toBeTruthy();
-    expect(fixture.nativeElement.querySelector('ion-button.dcf-cron-selector-close')).toBeTruthy();
+    expect(component.toggleLabel).toBe('component.cron_selector.close_schedule');
   });
 
   it('should hide the cron selector but keep the cron value when toggled off on a required field', () => {
     toggle();
-    expect(component.checked).toBe(true);
+    expect(component.open).toBe(true);
 
     toggle();
 
-    expect(component.checked).toBe(false);
-    expect(fixture.nativeElement.querySelector('ngx-decaf-cron-selector')).toBeNull();
+    expect(component.open).toBe(false);
     expect(component.formControl.value).toBe(component.defaultCron);
+  });
+
+  it('should name the toggle after what it does', async () => {
+    await setup({ required: false });
+    expect(component.toggleLabel).toBe('component.cron_selector.enable_schedule');
+
+    toggle();
+    component.handleCronChange('0 9 * * *');
+    expect(component.toggleLabel).toBe('component.cron_selector.remove_schedule');
   });
 
   it('should clear the value when toggled off on a non-required field', async () => {
@@ -121,7 +135,7 @@ describe('CronSelectorFieldComponent', () => {
 
     toggle();
 
-    expect(component.checked).toBe(false);
+    expect(component.open).toBe(false);
     expect(component.formControl.value).toBe('');
   });
 
@@ -184,7 +198,7 @@ describe('CronSelectorFieldComponent', () => {
     expect(component.showSelector).toBe(true);
   });
 
-  it('should keep required validation visible when the empty checkbox is unchecked on a non-required field', async () => {
+  it('should keep required validation visible when the eye toggle is closed on a non-required field', async () => {
     await setup({ required: false });
 
     toggle();
@@ -198,7 +212,7 @@ describe('CronSelectorFieldComponent', () => {
     expect(component.formControl.errors).toHaveProperty('required');
   });
 
-  it('should set a default cron when the checkbox is checked and allow submission', async () => {
+  it('should set a default cron when the builder is opened and allow submission', async () => {
     toggle();
 
     expect(component.formControl.value).toBe(component.defaultCron);
@@ -225,7 +239,7 @@ describe('CronSelectorFieldComponent', () => {
     expect((emitted[0] as { data: { cronExpression: string } }).data.cronExpression).toBe('0 8 * * *');
   });
 
-  it('should block submission when the empty checkbox is unchecked on a non-required field', async () => {
+  it('should block submission when the eye toggle is closed on a non-required field', async () => {
     await setup({ required: false });
 
     toggle();
