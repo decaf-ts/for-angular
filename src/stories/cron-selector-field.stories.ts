@@ -52,6 +52,8 @@ const meta: Meta<CronSelectorFieldComponent> = {
     hideWeekly: false,
     describeCron: false,
     required: true,
+    collapsable: true,
+    multiple: true,
     ...buildFormState('cronExpression'),
   },
 };
@@ -94,5 +96,15 @@ export const limitedOptions: Story = {
   args: {
     hideDaily: true,
     hideInterval: true,
+  },
+};
+
+export const alwaysOpen: Story = {
+  args: {
+    ...buildFormState('cronExpression', '0 9 * * *'),
+    value: '0 9 * * *',
+    required: false,
+    allowEmpty: true,
+    collapsable: false,
   },
 };
