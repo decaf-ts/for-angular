@@ -7,6 +7,7 @@
       "frequency": "Medication frequency",
       "close": "Close",
       "close_schedule": "Close schedule",
+      "clear_schedule": "Clear schedule",
       "modes": {
         "daily": "Daily",
         "hourly": "Interval",

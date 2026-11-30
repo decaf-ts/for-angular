@@ -7,6 +7,7 @@
       "frequency": "Frequência da medicação",
       "close": "Fechar",
       "close_schedule": "Fechar plano",
+      "clear_schedule": "Limpar plano",
       "modes": {
         "daily": "Diário",
         "hourly": "Intervalo",

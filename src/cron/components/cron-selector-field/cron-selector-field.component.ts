@@ -42,6 +42,10 @@ export class CronSelectorFieldComponent extends CrudFieldComponent implements On
   @Input()
   allowEmpty = false;
 
+  /** When `false`, the builder is always open and an optional value gets a clear button instead of the visibility one. */
+  @Input()
+  collapsable = true;
+
   /** Forwards to {@link CronBuilderComponent.hideDaily}. */
   @Input()
   hideDaily = false;
@@ -64,6 +68,9 @@ export class CronSelectorFieldComponent extends CrudFieldComponent implements On
 
   /** Whether the cron builder is visible. */
   open = false;
+
+  /** Changes on {@link CronSelectorFieldComponent.clearValue} to recreate the builder with its defaults. */
+  builderKey = 0;
 
   /** Whether a non-empty cron value is currently set. */
   get hasCronValue(): boolean {
@@ -93,7 +100,7 @@ export class CronSelectorFieldComponent extends CrudFieldComponent implements On
     if (this.required || !this.allowEmpty) {
       this.handleCronChange(this.cronValue);
     }
-    this.open = this.required ? !this.allowEmpty : this.hasCronValue;
+    this.open = !this.collapsable || (this.required ? !this.allowEmpty : this.hasCronValue);
     this.changeDetectorRef.markForCheck();
   }
 
@@ -102,6 +109,13 @@ export class CronSelectorFieldComponent extends CrudFieldComponent implements On
     if (!this.open) {
       this.setValue(this.allowEmpty && !this.required ? '' : this.cronValue);
     }
+    this.changeDetectorRef.markForCheck();
+  }
+
+  /** Empties the value and resets the builder, which stays open. */
+  clearValue(): void {
+    this.setValue('');
+    this.builderKey++;
     this.changeDetectorRef.markForCheck();
   }
 

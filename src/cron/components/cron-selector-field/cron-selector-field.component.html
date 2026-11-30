@@ -12,12 +12,13 @@
         {{ label | translate }}
       </ion-label>
 
-      @if (allowEmpty) {
+      @if (collapsable && allowEmpty) {
         <ion-button
           class="dcf-cron-selector-toggle"
           fill="clear"
           size="small"
           [attr.aria-label]="toggleLabel | translate"
+          [attr.title]="toggleLabel | translate"
           (click)="toggleVisibility()"
         >
           <ngx-decaf-icon
@@ -26,23 +27,43 @@
           />
         </ion-button>
       }
+
+      @if (!collapsable && !required && hasCronValue) {
+        <ion-button
+          class="dcf-cron-selector-clear"
+          fill="clear"
+          size="small"
+          [attr.aria-label]="
+            'component.cron_selector.clear_schedule' | translate
+          "
+          [attr.title]="'component.cron_selector.clear_schedule' | translate"
+          (click)="clearValue()"
+        >
+          <ngx-decaf-icon
+            slot="icon-only"
+            name="ti-trash"
+          />
+        </ion-button>
+      }
     </div>
   }
   @if (open) {
     <div [class.dcf-cron-selector-body]="!isReadOnlyOperation">
-      <ngx-decaf-cron-builder
-        [label]="label"
-        [formControl]="formControl"
-        [isReadOnlyOperation]="isReadOnlyOperation"
-        [value]="cronValue"
-        [describeCron]="describeCron"
-        [disabled]="isReadOnlyOperation"
-        [hideDaily]="hideDaily"
-        [hideInterval]="hideInterval"
-        [hideWeekly]="hideWeekly"
-        [multiple]="multiple"
-        (changeEvent)="handleCronChange($event)"
-      />
+      @for (key of [builderKey]; track key) {
+        <ngx-decaf-cron-builder
+          [label]="label"
+          [formControl]="formControl"
+          [isReadOnlyOperation]="isReadOnlyOperation"
+          [value]="cronValue"
+          [describeCron]="describeCron"
+          [disabled]="isReadOnlyOperation"
+          [hideDaily]="hideDaily"
+          [hideInterval]="hideInterval"
+          [hideWeekly]="hideWeekly"
+          [multiple]="multiple"
+          (changeEvent)="handleCronChange($event)"
+        />
+      }
     </div>
   }
 

@@ -99,6 +99,34 @@ describe('CronSelectorFieldComponent', () => {
     expect(fixture.nativeElement.querySelector('ngx-decaf-cron-builder')).toBeTruthy();
   });
 
+  it('should stay open without the eye toggle when not collapsable', async () => {
+    await setup({ required: false, collapsable: false });
+
+    expect(component.open).toBe(true);
+    expect(fixture.nativeElement.querySelector('.dcf-cron-selector-toggle')).toBeNull();
+    expect(fixture.nativeElement.querySelector('ngx-decaf-cron-builder')).toBeTruthy();
+    expect(formGroup.get('cronExpression')?.value).toBeFalsy();
+  });
+
+  it('should clear the value and stay open through the clear button when not collapsable', async () => {
+    await setup({ required: false, collapsable: false, value: '0 7 * * *' });
+
+    const button: HTMLElement = fixture.nativeElement.querySelector('.dcf-cron-selector-clear');
+    // Ionic moves aria-label to its inner button, so only the tooltip stays on the host.
+    expect(button.getAttribute('title')).toBe('component.cron_selector.clear_schedule');
+
+    button.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(component.formControl.value).toBe('');
+    expect(component.open).toBe(true);
+    expect(fixture.debugElement.query(By.directive(CronBuilderComponent)).componentInstance.currentCron()).toBe(
+      component.defaultCron
+    );
+    expect(fixture.nativeElement.querySelector('.dcf-cron-selector-clear')).toBeNull();
+  });
+
   it('should reveal the cron builder and set the default cron when the eye button is toggled on', () => {
     toggle();
 
