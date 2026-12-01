@@ -28,10 +28,11 @@ const config = {
     'src/app/pages/batches/',
     'src/app/pages/account/',
   ],
-  // The built `lib/` artifact carries a copy of the root package.json. Haste
-  // would otherwise report a duplicate `@decaf-ts/for-angular` package once a
-  // spec imports the root barrel directly (e.g. through the charts entry point).
-  modulePathIgnorePatterns: ['/dist', '<rootDir>/lib/package.json'],
+  // The built `lib/` artifact and `src/` (copied by `bin/lib-package-root.js`
+  // during the lib build, left behind if the build fails) carry copies of the
+  // root package.json. Haste would otherwise report a duplicate
+  // `@decaf-ts/for-angular` package once a spec imports the root barrel directly.
+  modulePathIgnorePatterns: ['/dist', '<rootDir>/lib/package.json', '<rootDir>/src/package.json'],
   transform: {
     '^.+\\.(ts|js|mjs|html|svg)$': [
       'jest-preset-angular',
