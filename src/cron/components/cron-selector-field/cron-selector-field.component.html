@@ -8,7 +8,10 @@
 >
   @if (!isReadOnlyOperation) {
     <div class="dcf-cron-selector-header">
-      <ion-label class="dcf-cron-selector-label">
+      <ion-label
+        class="dcf-cron-selector-label"
+        [class.dcf-label-fixed]="!collapsable"
+      >
         {{ label | translate }}
       </ion-label>
 
