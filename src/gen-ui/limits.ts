@@ -39,6 +39,12 @@
  * @property {number} maxTimelineItems Maximum timeline entries.
  * @property {number} maxBreadcrumbItems Maximum breadcrumb items.
  * @property {number} maxKeyValuePairs Maximum key/value pairs.
+ * @property {number} maxXThreadPosts Maximum posts rendered in an `x-post` thread.
+ * @property {number} maxSocialImages Maximum attached images in a social post.
+ * @property {number} maxXPostText Maximum raw characters measured in one X post.
+ * @property {number} maxLinkedInText Maximum raw characters in a LinkedIn post.
+ * @property {number} maxScheduleRows Maximum rows in a schedule/gantt node.
+ * @property {number} maxScheduleItemsPerGroup Maximum events per schedule/gantt group.
  * @property {number} maxTreeDepth Maximum file-tree depth.
  * @property {number} maxBlocksRows Maximum blocks-matrix rows.
  * @property {number} maxBlocksCells Maximum blocks-matrix cells per row.
@@ -115,6 +121,14 @@ export const GENUI_LIMITS = {
   maxTimelineItems: 24,
   maxBreadcrumbItems: 12,
   maxKeyValuePairs: 24,
+  
+  maxXThreadPosts: 25,
+  maxSocialImages: 4,
+  maxXPostText: 10_000,
+  maxLinkedInText: 6000,
+  
+  maxScheduleRows: 60,
+  maxScheduleItemsPerGroup: 60,
   
   maxTreeDepth: 6,
   

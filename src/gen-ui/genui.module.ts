@@ -4,6 +4,9 @@ import { GenuiBlockComponent } from "./components/genui-block/genui-block.compon
 import { GenuiFenceComponent } from "./components/genui-fence/genui-fence.component";
 import { GenuiNodeComponent } from "./components/genui-node/genui-node.component";
 import { GenuiPanelDockComponent } from "./components/genui-panel-dock/genui-panel-dock.component";
+import { GenuiGanttComponent } from "./components/renderers/genui-gantt.component";
+import { GenuiScheduleComponent } from "./components/renderers/genui-schedule.component";
+import { GenuiSocialPostComponent } from "./components/renderers/genui-social-post.component";
 
 const COMPONENTS = [
   GenuiBlockComponent,
@@ -11,13 +14,16 @@ const COMPONENTS = [
   GenuiNodeComponent,
   GenuiPanelDockComponent,
   GenuiActionProvenanceComponent,
+  GenuiScheduleComponent,
+  GenuiGanttComponent,
+  GenuiSocialPostComponent,
 ];
 
 /**
  * @description NgModule exporting the GenUI renderer components
- * @summary Groups the block, fence, node, panel dock, and action-provenance
- * components for apps that still use NgModule imports. Standalone consumers can
- * import the components directly instead.
+ * @summary Groups the block, fence, node, panel dock, action-provenance, and
+ * schedule/gantt/social renderer components for apps that still use NgModule
+ * imports. Standalone consumers can import the components directly instead.
  * @class GenuiModule
  */
 @NgModule({

@@ -28,6 +28,66 @@ export class AppModule {}
 The `agent` entry point uses `ngx-decaf-genui-fence` for text parts and
 `ngx-decaf-genui-block` for `meta.presentationMeta` on `render_ui` tool rows.
 
+## Additive renderers (schedule, gantt, x-post, linkedin-post)
+
+Four additive kinds complete the renderer vocabulary. They render inline with
+no external engine, respect the same `GENUI_LIMITS` resource caps as every
+other node, and route author avatars and attached images through the shared
+`safeMediaSrc` sanitizer.
+
+- `schedule` — a week board (`view: "week"`, the default, one
+  column per row) or a timeline (`view: "timeline"`, every row a lane), both laid
+  out on one shared clock axis (`start`/`end`, `HH:mm`, `24:00` allowed only
+  as an end bound). Rows are single events or `{ group, items }` groups. Each
+  event carries `label`, optional `hint`, a `tone`
+  (`accent`/`success`/`warning`/`danger`/`muted`) or a literal `color` (the
+  literal colour wins), and an optional `action` that fires the GenUI action;
+  an event without one toggles a detail popover instead.
+- `gantt` — the schedule event model plus `progress` (0–100, rounded to one
+  decimal) and `milestone` markers (the end defaults to the start). The axis
+  scale is detected per value — clock (`HH:mm`), date (`YYYY-MM-DD`), or
+  datetime (`YYYY-MM-DD HH:mm`) — and is never mixed inside one axis. The
+  root `axis` is optional (inferred from the rows, falling back to
+  `00:00–24:00`); groups may carry their own `axis` and `now`/`nowLabel`,
+  and a group `now` requires a group axis.
+- `x-post` — an X/Twitter post or thread: `author` plus `posts`, each with
+  `text`, optional `images`, optional `quote`. Counting uses the official
+  `twitter-text` v3 parser (URL = 23, emoji/CJK = 2, other characters = 1);
+  every post shows its own counter ring with an `ok`/`near`/`over`/`invalid`
+  state, and `limit` overrides the weighted budget for Premium long posts.
+- `linkedin-post` — a LinkedIn feed preview: `author`, `text`, optional
+  `images`, and a `desktop`/`mobile` device toggle. The "…see more" fold is
+  an estimate (≈210 characters desktop / ≈140 mobile, both also capped at
+  3 rendered lines); the body is counted in code points against the
+  3 000-character limit.
+
+The pure helpers behind these renderers are exported from the entry point:
+
+- `schedule-data` — time parsing, axis and duration formatting
+  (`detectTimeScale`, `scheduleMinutes`, `parseTimeValue`, `formatTimeTick`,
+  `formatShortTimestamp`, `formatCompactEventRange`, `rangeBounds`,
+  `ganttDurationMinutes`, `formatCompactDuration`, `generateAxisTicks`,
+  `inferGanttAxis`), plus `repairSchedule` (coerces an unknown payload into a
+  repaired `GenuiSchedule`/`GenuiGantt`, clamped to `GENUI_LIMITS`, or `null`
+  for unrepairable payloads) and `validateSchedule` (collects time-semantics
+  validation errors, mirroring the rules the harness guard enforces) for spec
+  pipelines.
+- `social-text` — X counting through the official `twitter-text` package
+  (`xCharStatus`, `countXChars`, `findXUrls`, `xDisplayUrl`, `normalizeXText`,
+  `X_POST_LIMIT`, `X_URL_WEIGHT`) and the LinkedIn fold (`linkedInFold`,
+  `countLinkedInChars`, `LINKEDIN_FOLD`).
+
+`GENUI_LIMITS` caps for these kinds: `maxScheduleRows` and
+`maxScheduleItemsPerGroup` 60, `maxXThreadPosts` 25, `maxSocialImages` 4,
+`maxXPostText` 10 000, `maxLinkedInText` 6 000.
+
+**Dependency note:** `twitter-text@3.1.0 (X weighted counting and URL
+extraction) is a bundled runtime dependency of `@decaf-ts/for-angular`, listed
+in `src/ng-package.json` `allowedNonPeerDependencies` — it is not a peer dependency
+and needs no extra install by the host; `@types/twitter-text` is dev-only.
+
+## Security boundaries (SAA-2026)
+
 ## Security boundaries (SAA-2026)
 
 - SVG sinks use the allowlist sanitizer in `sanitize.ts` (A-1), never a regex

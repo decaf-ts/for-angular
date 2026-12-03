@@ -1,0 +1,201 @@
+@if (isX()) {
+  @if (xPost(); as x) {
+    <article
+      class="genui-social genui-social--x"
+      data-genui-x-post
+      [attr.aria-label]="xPosts().length > 1 ? t('social.xThread', { count: xPosts().length }) : t('social.xPost')"
+    >
+      @for (post of xPosts(); track $index; let index = $index) {
+        <div
+          class="genui-social__x-post"
+          role="group"
+          [attr.aria-label]="xPosts().length > 1 ? t('social.postPosition', { current: index + 1, total: xPosts().length }) : null"
+          [attr.data-thread]="index < xPosts().length - 1 ? 'continues' : null"
+        >
+          <div class="genui-social__x-gutter">
+            @if (avatar(x.author); as src) {
+              <img class="genui-social__avatar" [src]="src" alt="" loading="lazy" referrerpolicy="no-referrer" [style.width.px]="40" [style.height.px]="40" [style.font-size.px]="16" />
+            } @else {
+              <span class="genui-social__avatar" aria-hidden="true" [style.width.px]="40" [style.height.px]="40" [style.font-size.px]="16" [style.background-color]="avatarBackground(x.author)">{{ avatarInitials(x.author) }}</span>
+            }
+            @if (index < xPosts().length - 1) {
+              <span class="genui-social__thread-line" aria-hidden="true"></span>
+            }
+          </div>
+          <div class="genui-social__x-body">
+            <div class="genui-social__x-header">
+              <span class="genui-social__x-name">{{ x.author.name }}</span>
+              @if (x.author.verified === true) {
+                <svg class="genui-social__verified" viewBox="0 0 22 22" role="img" [attr.aria-label]="t('social.verified')">
+                  <path fill="currentColor" d="M20.4 11c0-1.3-.8-2.5-2-3 .4-1.2.1-2.6-.8-3.5-.9-.9-2.3-1.2-3.5-.8-.5-1.2-1.7-2-3.1-2s-2.5.8-3 2c-1.2-.4-2.6-.1-3.5.8-.9.9-1.2 2.3-.8 3.5-1.2.5-2 1.7-2 3s.8 2.5 2 3c-.4 1.2-.1 2.6.8 3.5.9.9 2.3 1.2 3.5.8.5 1.2 1.7 2 3 2s2.6-.8 3.1-2c1.2.4 2.6.1 3.5-.8.9-.9 1.2-2.3.8-3.5 1.2-.5 2-1.7 2-3z" />
+                  <path fill="#fff" d="m9.6 14.9-3.3-3.3 1.3-1.3 2 2 4.7-5.1 1.3 1.2z" />
+                </svg>
+              }
+              @if (xHandle(); as handle) {
+                <span class="genui-social__x-meta">{{ handle }}</span>
+              }
+              @if (x.timestamp) {
+                <span class="genui-social__x-meta" aria-hidden="true">·</span>
+                <span class="genui-social__x-meta">{{ x.timestamp }}</span>
+              }
+            </div>
+
+            <div class="genui-social__x-text" dir="auto">
+              <ng-container [ngTemplateOutlet]="inlineText" [ngTemplateOutletContext]="{ $implicit: post.text }" />
+            </div>
+
+            @if (xImages(post); as images) {
+              @if (images.length > 0) {
+                <div class="genui-social__media genui-social__x-media" [attr.data-count]="images.length" role="group" [attr.aria-label]="t('social.images')">
+                  @for (src of images; track $index) {
+                    <img [src]="src" alt="" loading="lazy" referrerpolicy="no-referrer" />
+                  }
+                </div>
+              }
+            }
+
+            @if (post.quote; as quote) {
+              <div class="genui-social__x-quote" role="group" [attr.aria-label]="t('social.quote')">
+                @if (quote.name || handle(quote)) {
+                  <div class="genui-social__x-header">
+                    @if (quote.name) {
+                      <span class="genui-social__x-name">{{ quote.name }}</span>
+                    }
+                    @if (handle(quote); as quoteHandle) {
+                      <span class="genui-social__x-meta">{{ quoteHandle }}</span>
+                    }
+                  </div>
+                }
+                <div class="genui-social__x-quote-text" dir="auto">
+                  <ng-container [ngTemplateOutlet]="inlineText" [ngTemplateOutletContext]="{ $implicit: quote.text }" />
+                </div>
+              </div>
+            }
+
+            <div class="genui-social__x-footer">
+              <div
+                class="genui-social__counter"
+                role="status"
+                [attr.data-level]="charStatus(post.text, xLimit()).level"
+                [attr.data-valid]="charStatus(post.text, xLimit()).valid ? 'true' : 'false'"
+                [attr.title]="charLabel(post.text, xLimit())"
+                [attr.aria-label]="charLabel(post.text, xLimit())"
+              >
+                <svg viewBox="0 0 22 22" width="22" height="22" aria-hidden="true">
+                  <circle class="genui-social__counter-track" cx="11" cy="11" r="9" />
+                  <circle
+                    class="genui-social__counter-fill"
+                    cx="11"
+                    cy="11"
+                    r="9"
+                    [attr.stroke-dasharray]="charCircumference()"
+                    [attr.stroke-dashoffset]="charDash(post.text, xLimit())"
+                    transform="rotate(-90 11 11)"
+                  />
+                </svg>
+                <span class="genui-social__counter-text">{{ charText(post.text, xLimit()) }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+
+      @if (xPosts().length > 1 && xRejected() > 0) {
+        <div class="genui-social__summary" data-level="over">
+          {{ t("social.threadTotal", { count: xPosts().length, rejected: xRejected() }) }}
+        </div>
+      }
+    </article>
+  }
+} @else {
+  @if (linkedIn(); as li) {
+    <div class="genui-social__li-wrap" [attr.data-device]="device()">
+      <article class="genui-social genui-social--li" data-genui-linkedin-post [attr.aria-label]="t('social.linkedinPost')">
+        <header class="genui-social__li-header">
+          @if (avatar(li.author); as src) {
+            <img class="genui-social__avatar" [src]="src" alt="" loading="lazy" referrerpolicy="no-referrer" [style.width.px]="48" [style.height.px]="48" [style.font-size.px]="19" />
+          } @else {
+            <span class="genui-social__avatar" aria-hidden="true" [style.width.px]="48" [style.height.px]="48" [style.font-size.px]="19" [style.background-color]="avatarBackground(li.author)">{{ avatarInitials(li.author) }}</span>
+          }
+          <div class="genui-social__li-author">
+            <span class="genui-social__li-name">{{ li.author.name }}</span>
+            @if (li.author.headline) {
+              <span class="genui-social__li-headline">{{ li.author.headline }}</span>
+            }
+            <span class="genui-social__li-meta">
+              {{ li.timestamp ?? "1h" }} •
+              <svg class="genui-social__globe" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+                <path fill="currentColor" d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm4.9 6h-2a11 11 0 0 0-.9-4 5 5 0 0 1 2.9 4zM8 13c-.6 0-1.6-1.7-1.9-5h3.8c-.3 3.3-1.3 5-1.9 5zM6.1 7C6.4 3.7 7.4 3 8 3s1.6.7 1.9 4H6.1zM6 3a11 11 0 0 0-.9 4h-2A5 5 0 0 1 6 3zM3.1 9h2a11 11 0 0 0 .9 4 5 5 0 0 1-2.9-4zM10 13a11 11 0 0 0 .9-4h2a5 5 0 0 1-2.9 4z" />
+              </svg>
+            </span>
+          </div>
+        </header>
+
+        <div class="genui-social__li-text" dir="auto">
+          @if (fold().truncated && !expanded()) {
+            <span class="genui-social__li-inline">
+              <ng-container [ngTemplateOutlet]="inlineText" [ngTemplateOutletContext]="{ $implicit: fold().visible }" />
+            </span>
+            <button type="button" class="genui-social__see-more" [attr.aria-expanded]="false" (click)="toggleExpanded()">{{ t("social.seeMore") }}</button>
+          } @else {
+            <span class="genui-social__li-inline">
+              <ng-container [ngTemplateOutlet]="inlineText" [ngTemplateOutletContext]="{ $implicit: li.text }" />
+            </span>
+            @if (fold().truncated) {
+              <button type="button" class="genui-social__see-more" [attr.aria-expanded]="true" (click)="toggleExpanded()">{{ t("social.seeLess") }}</button>
+            }
+          }
+        </div>
+
+        @if (linkedInImages(); as images) {
+          @if (images.length > 0) {
+            <div class="genui-social__media genui-social__li-media" [attr.data-count]="images.length" role="group" [attr.aria-label]="t('social.images')">
+              @for (src of images; track $index) {
+                <img [src]="src" alt="" loading="lazy" referrerpolicy="no-referrer" />
+              }
+            </div>
+          }
+        }
+
+        <div class="genui-social__li-actions" aria-hidden="true">
+          <span>{{ t("social.like") }}</span>
+          <span>{{ t("social.comment") }}</span>
+          <span>{{ t("social.repost") }}</span>
+          <span>{{ t("social.send") }}</span>
+        </div>
+      </article>
+
+      <div class="genui-social__fold-bar">
+        <span class="genui-social__fold-note" [attr.data-truncated]="fold().truncated ? 'true' : null">{{ linkedInFoldNote() }}</span>
+        <span class="genui-social__device-switch" role="group" [attr.aria-label]="t('social.device')">
+          @for (option of devices; track option) {
+            <button type="button" [attr.aria-pressed]="device() === option" (click)="setDevice(option)">
+              {{ t(option === "mobile" ? "social.mobile" : "social.desktop") }}
+            </button>
+          }
+        </span>
+        @if (linkedInOver()) {
+          <span class="genui-social__fold-note" data-level="over">
+            {{ t("social.linkedinOver", { total: linkedInTotal(), limit: linkedInLimit }) }}
+          </span>
+        }
+      </div>
+    </div>
+  }
+}
+
+<ng-template #inlineText let-raw>
+  @for (part of textParts(raw); track part.key) {
+    @switch (part.kind) {
+      @case ("url") {
+        <span class="genui-social__entity" [attr.title]="part.url" [attr.data-url]="part.url">{{ part.text }}</span>
+      }
+      @case ("entity") {
+        <span class="genui-social__entity">{{ part.text }}</span>
+      }
+      @default {
+        {{ part.text }}
+      }
+    }
+  }
+</ng-template>

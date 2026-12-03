@@ -771,6 +771,22 @@
           <ngx-decaf-genui-map [node]="node()" [state]="state()" />
         }
 
+        @case ("schedule") {
+          <ngx-decaf-genui-schedule [node]="node()" [state]="state()" />
+        }
+
+        @case ("gantt") {
+          <ngx-decaf-genui-gantt [node]="node()" [state]="state()" />
+        }
+
+        @case ("x-post") {
+          <ngx-decaf-genui-social-post [node]="node()" [state]="state()" />
+        }
+
+        @case ("linkedin-post") {
+          <ngx-decaf-genui-social-post [node]="node()" [state]="state()" />
+        }
+
         @case ("diagram") {
           <ngx-decaf-genui-diagram [node]="node()" />
         }

@@ -1,0 +1,316 @@
+@if (gantt(); as g) {
+  <figure class="genui-gantt" data-genui-gantt>
+    @if (g.title) {
+      <figcaption class="genui-gantt__header">
+        <span class="genui-gantt__title">{{ g.title }}</span>
+        @if (view().header.taskCount > 0) {
+          <span class="genui-gantt__summary">
+            <span>{{ t("block.gantt.taskCount", { count: view().header.taskCount }) }}</span>
+            @if (view().header.range) {
+              <span>· {{ view().header.range }}</span>
+            }
+            @if (view().header.now; as now) {
+              <span class="genui-gantt__summary-now">
+                <span class="genui-gantt__summary-now-dot" aria-hidden="true"></span>
+                {{ g.nowLabel ?? t("block.gantt.now") }} {{ now.label }}
+              </span>
+            }
+          </span>
+        }
+      </figcaption>
+    }
+
+    @if (rows().length === 0) {
+      <p class="genui-gantt__empty">{{ t("block.gantt.empty") }}</p>
+    } @else {
+      <div class="genui-gantt__shell" [attr.data-scrolled]="scrolled() ? '' : null">
+        <div
+          class="genui-gantt__viewport"
+          role="region"
+          [attr.aria-label]="g.title || t('block.gantt')"
+          tabindex="0"
+          (scroll)="onScroll($event)"
+        >
+          <div
+            class="genui-gantt__board"
+            [style.--gantt-ticks]="view().maxTicks"
+            [style.--gantt-tick-step]="view().hasDatetime ? '5.5em' : '4.5em'"
+            [style.--gantt-track-pad]="view().hasDatetime ? '2.75rem' : '1.5rem'"
+          >
+            @if (view().header.sharedAxis) {
+              <div class="genui-gantt__axis-row">
+                <div class="genui-gantt__axis-heading">{{ t("block.gantt.tasks") }}</div>
+                <div class="genui-gantt__ruler" aria-hidden="true">
+                  <div class="genui-gantt__ruler-inner">
+                    @if (rootAxis().dayColumns; as cols) {
+                      @for (col of cols; track $index) {
+                        <span
+                          class="genui-gantt__day-label"
+                          [class.genui-gantt__day-label--weekend]="col.weekend"
+                          [style]="dayColumnStyle(col)"
+                        >
+                          @if (isToday(rootAxis(), view().header.now, $index)) {
+                            <span class="genui-gantt__day-today" [attr.title]="g.nowLabel ?? t('block.gantt.now')">{{ col.label }}</span>
+                          } @else {
+                            {{ col.label }}
+                          }
+                        </span>
+                      }
+                    } @else {
+                      @for (tick of rootAxis().ticks; track $index) {
+                        <span class="genui-gantt__tick" [style]="tickStyle(tick)">{{ tick.label }}</span>
+                      }
+                    }
+                    @if (rootNow(); as now) {
+                      @if (!rootAxis().dayColumns) {
+                        <span
+                          class="genui-gantt__now-dot"
+                          [style]="nowStyle(now)"
+                          [attr.title]="(g.nowLabel ?? t('block.gantt.now')) + ' ' + now.label"
+                        ></span>
+                      }
+                    }
+                  </div>
+                </div>
+              </div>
+            }
+
+            @for (row of view().rows; track rowKey(row)) {
+              @if (row.kind === "task") {
+                <ng-container [ngTemplateOutlet]="taskRow" [ngTemplateOutletContext]="{ $implicit: row.task }" />
+              } @else {
+                <div class="genui-gantt__group" role="group" [attr.aria-label]="row.group.group">
+                  <div [class]="row.group.hasCustomAxis ? 'genui-gantt__group-axis-row' : 'genui-gantt__group-row'">
+                    <div class="genui-gantt__group-heading">
+                      <button
+                        type="button"
+                        class="genui-gantt__group-toggle"
+                        [attr.aria-expanded]="!row.group.collapsed"
+                        [attr.aria-label]="t('block.gantt.toggleGroup', { group: row.group.group })"
+                        (click)="toggleGroup(row.group.index)"
+                      >
+                        <svg
+                          class="genui-gantt__chevron"
+                          [attr.data-collapsed]="row.group.collapsed ? '' : null"
+                          width="12"
+                          height="12"
+                          viewBox="0 0 12 12"
+                          fill="none"
+                          aria-hidden="true"
+                        >
+                          <path
+                            d="M3 4.5L6 7.5L9 4.5"
+                            stroke="currentColor"
+                            strokeWidth="1.5"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                        <span class="genui-gantt__group-name">{{ row.group.group }}</span>
+                        <span class="genui-gantt__group-count">{{ row.group.items.length }}</span>
+                      </button>
+                    </div>
+
+                    @if (row.group.hasCustomAxis) {
+                      <div class="genui-gantt__ruler" aria-hidden="true">
+                        <div class="genui-gantt__ruler-inner">
+                          @if (row.group.axis.dayColumns; as cols) {
+                            @for (col of cols; track $index) {
+                              <span
+                                class="genui-gantt__day-label"
+                                [class.genui-gantt__day-label--weekend]="col.weekend"
+                                [style]="dayColumnStyle(col)"
+                              >
+                                @if (isToday(row.group.axis, row.group.now, $index)) {
+                                  <span class="genui-gantt__day-today" [attr.title]="row.group.nowLabel ?? t('block.gantt.now')">{{ col.label }}</span>
+                                } @else {
+                                  {{ col.label }}
+                                }
+                              </span>
+                            }
+                          } @else {
+                            @for (tick of row.group.axis.ticks; track $index) {
+                              <span class="genui-gantt__tick" [style]="tickStyle(tick)">{{ tick.label }}</span>
+                            }
+                          }
+                          @if (row.group.now; as now) {
+                            @if (!row.group.axis.dayColumns) {
+                              <span
+                                class="genui-gantt__now-dot"
+                                [style]="nowStyle(now)"
+                                [attr.title]="(row.group.nowLabel ?? t('block.gantt.now')) + ' ' + now.label"
+                              ></span>
+                            }
+                          }
+                        </div>
+                      </div>
+                    } @else {
+                      <div class="genui-gantt__group-track" aria-hidden="true">
+                        <div class="genui-gantt__track-inner">
+                          @if (row.group.axis.dayColumns; as cols) {
+                            @for (col of cols; track $index) {
+                              @if (col.weekend) {
+                                <span class="genui-gantt__weekend-band" [style]="dayColumnStyle(col)"></span>
+                              }
+                            }
+                          }
+                          @for (tick of row.group.axis.ticks; track $index) {
+                            <span
+                              class="genui-gantt__guide"
+                              [class.genui-gantt__guide--edge]="$first || $last"
+                              [style]="tickStyle(tick)"
+                            ></span>
+                          }
+                          @if (row.group.now) {
+                            <span class="genui-gantt__now-line" [style]="nowStyle(row.group.now)"></span>
+                          }
+                          @if (row.group.summary) {
+                            <span class="genui-gantt__summary-bracket" [style]="summaryStyle(row.group.summary)"></span>
+                          }
+                        </div>
+                      </div>
+                    }
+                  </div>
+
+                  @if (!row.group.collapsed) {
+                    @for (task of row.group.items; track task.key) {
+                      <ng-container [ngTemplateOutlet]="taskRow" [ngTemplateOutletContext]="{ $implicit: task }" />
+                    }
+                  }
+                </div>
+              }
+            }
+          </div>
+        </div>
+      </div>
+    }
+  </figure>
+
+  <ng-template #taskRow let-task>
+    <div class="genui-gantt__task-row" [class.genui-gantt__task-row--child]="task.inGroup">
+      <div class="genui-gantt__task-cell">
+        <span
+          [class]="task.event.milestone ? 'genui-gantt__swatch-diamond' : 'genui-gantt__swatch'"
+          [attr.data-tone]="task.event.tone ?? null"
+          [style.--event-color]="task.event.color ?? null"
+          aria-hidden="true"
+        ></span>
+        <div class="genui-gantt__task-meta">
+          <div class="genui-gantt__task-head">
+            <span class="genui-gantt__task-label">{{ task.event.label }}</span>
+            <span class="genui-gantt__task-time">{{ timeText(task.event, task.axis) }}</span>
+          </div>
+          @if (task.event.hint) {
+            <span class="genui-gantt__task-hint">{{ task.event.hint }}</span>
+          }
+        </div>
+      </div>
+      <div class="genui-gantt__track" data-genui-schedule-track>
+        <div class="genui-gantt__track-inner">
+          @if (task.axis.dayColumns; as cols) {
+            @for (col of cols; track $index) {
+              @if (col.weekend) {
+                <span class="genui-gantt__weekend-band" [style]="dayColumnStyle(col)"></span>
+              }
+            }
+          }
+          @for (tick of task.axis.ticks; track $index) {
+            <span
+              class="genui-gantt__guide"
+              [class.genui-gantt__guide--edge]="$first || $last"
+              [style]="tickStyle(tick)"
+            ></span>
+          }
+          @if (task.now) {
+            <span class="genui-gantt__now-line" [style]="nowStyle(task.now)"></span>
+          }
+
+          @if (task.event.milestone) {
+            <button
+              type="button"
+              class="genui-gantt__milestone"
+              data-genui-schedule-event
+              [attr.data-tone]="task.event.tone ?? null"
+              [attr.aria-label]="ariaLabel(task)"
+              [attr.aria-expanded]="task.event.action === undefined ? isOpen(task) : null"
+              [style]="taskStyle(task)"
+              (click)="activate(task)"
+              (mouseenter)="hover(task)"
+              (mouseleave)="clearHover()"
+              (focus)="hover(task)"
+              (blur)="clearHover()"
+            >
+              <span class="genui-gantt__diamond" aria-hidden="true"></span>
+              <span class="genui-gantt__milestone-label" [attr.data-side]="nearEnd(task.event, task.axis) ? 'start' : 'end'">
+                {{ task.event.hint || timeText(task.event, task.axis) }}
+              </span>
+            </button>
+          } @else {
+            <button
+              type="button"
+              class="genui-gantt__bar"
+              data-genui-schedule-event
+              [attr.data-tone]="task.event.tone ?? null"
+              [attr.data-has-progress]="task.event.progress !== undefined ? '' : null"
+              [attr.data-partial-progress]="task.event.progress !== undefined && task.event.progress < 100 ? '' : null"
+              [attr.data-progress-inside]="canFitProgressInside(task.event, task.axis) ? '' : null"
+              [attr.data-long-tag]="!(task.event.progress !== undefined && task.event.progress < 100) && barTag(task.event, task.axis).length > 6 ? '' : null"
+              [attr.aria-label]="ariaLabel(task)"
+              [attr.aria-expanded]="task.event.action === undefined ? isOpen(task) : null"
+              [style]="taskStyle(task)"
+              (click)="activate(task)"
+              (mouseenter)="hover(task)"
+              (mouseleave)="clearHover()"
+              (focus)="hover(task)"
+              (blur)="clearHover()"
+            >
+              <span class="genui-gantt__bar-body">
+                @if (task.event.progress !== undefined && task.event.progress < 100) {
+                  <span class="genui-gantt__bar-progress" aria-hidden="true"></span>
+                }
+                <span class="genui-gantt__bar-inside-label">{{ barTag(task.event, task.axis) }}</span>
+              </span>
+              <span class="genui-gantt__bar-outside-label" [attr.data-side]="nearEnd(task.event, task.axis) ? 'start' : 'end'">
+                {{ barTag(task.event, task.axis) }}
+              </span>
+            </button>
+          }
+
+          @if (isOpen(task) || isHovered(task)) {
+            <div class="genui-gantt__tooltip" role="tooltip" [style]="taskStyle(task)">
+              <div class="genui-gantt__tooltip-head">
+                <span
+                  [class]="task.event.milestone ? 'genui-gantt__tooltip-diamond' : 'genui-gantt__tooltip-swatch'"
+                  [attr.data-tone]="task.event.tone ?? null"
+                  [style.--event-color]="task.event.color ?? null"
+                  aria-hidden="true"
+                ></span>
+                <strong class="genui-gantt__tooltip-title">{{ task.event.label }}</strong>
+                @if (task.group) {
+                  <span class="genui-gantt__tooltip-group">{{ task.group }}</span>
+                }
+              </div>
+              <div class="genui-gantt__tooltip-time">
+                {{ timeText(task.event, task.axis) }} · {{ fullDurationText(task.event, task.axis) }}
+              </div>
+              @if (task.event.progress !== undefined) {
+                <div class="genui-gantt__tooltip-progress">
+                  <span class="genui-gantt__tooltip-progress-track">
+                    <span class="genui-gantt__tooltip-progress-fill" [attr.data-tone]="task.event.tone ?? null" [style]="taskStyle(task)"></span>
+                  </span>
+                  <span>{{ t("block.gantt.progress", { percent: task.event.progress }) }}</span>
+                </div>
+              }
+              @if (task.event.hint) {
+                <div class="genui-gantt__tooltip-hint">{{ task.event.hint }}</div>
+              }
+              @if (task.event.action) {
+                <div class="genui-gantt__tooltip-action">{{ t("block.gantt.clickAction") }}</div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </ng-template>
+}

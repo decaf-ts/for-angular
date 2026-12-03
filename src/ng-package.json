@@ -12,7 +12,8 @@
     "@decaf-ts/logging",
     "@decaf-ts/styles",
     "@decaf-ts/transactional-decorators",
-    "@decaf-ts/ui-decorators"
+    "@decaf-ts/ui-decorators",
+    "twitter-text"
   ],
   "lib": {
     "entryFile": "lib/public-apis.ts",

@@ -1,0 +1,217 @@
+import { provideHttpClient } from "@angular/common/http";
+import { provideHttpClientTesting } from "@angular/common/http/testing";
+import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { GenuiBlockState } from "../../render-context";
+import { repairSchedule } from "../../schedule-data";
+import type { GenuiNode } from "../../types";
+import { GenuiGanttComponent } from "./genui-gantt.component";
+
+function state(): GenuiBlockState {
+  const value = new GenuiBlockState();
+  value.configure({ items: [] }, { sessionId: "s", blockId: "b", specId: "1" }, new Set());
+  return value;
+}
+
+function mount(raw: Record<string, unknown>, blockState = state()): ComponentFixture<GenuiGanttComponent> {
+  const node = repairSchedule(raw) as GenuiNode;
+  expect(node).not.toBeNull();
+  const fixture = TestBed.createComponent(GenuiGanttComponent);
+  fixture.componentRef.setInput("node", node);
+  fixture.componentRef.setInput("state", blockState);
+  fixture.detectChanges();
+  fixture.detectChanges();
+  return fixture;
+}
+
+function root(fixture: ComponentFixture<GenuiGanttComponent>): HTMLElement {
+  return fixture.nativeElement as HTMLElement;
+}
+
+function texts(fixture: ComponentFixture<GenuiGanttComponent>, selector: string): string[] {
+  return Array.from(root(fixture).querySelectorAll(selector))
+    .map((node) => node.textContent?.trim() ?? "")
+    .filter((value) => value !== "");
+}
+
+function cssVar(element: Element | null, name: string): string {
+  return (element as HTMLElement | null)?.style.getPropertyValue(name) ?? "";
+}
+
+const CLOCK_SPEC = {
+  type: "gantt",
+  title: "Morning run",
+  axis: { start: "08:00", end: "12:00" },
+  now: "10:00",
+  nowLabel: "Now-ish",
+  rows: [{ label: "Build", start: "08:30", end: "10:30", progress: 50, action: "open-build" }],
+};
+
+const DATE_SPEC = {
+  type: "gantt",
+  title: "Roadmap",
+  axis: { start: "2026-11-01", end: "2026-11-08" },
+  rows: [
+    {
+      group: "Core",
+      items: [
+        { label: "API freeze", start: "2026-11-01", end: "2026-11-02", progress: 100, tone: "success" },
+        { label: "QA pass", start: "2026-11-03", end: "2026-11-04", progress: 55 },
+        { label: "GA launch", start: "2026-11-06", end: "2026-11-06", milestone: true },
+      ],
+    },
+    { label: "Standalone", start: "2026-11-05", end: "2026-11-05" },
+  ],
+};
+
+describe("GenuiGanttComponent", () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [GenuiGanttComponent],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+  });
+
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
+
+  it("renders a clock axis with ticks, bars and the now marker", () => {
+    const fixture = mount(CLOCK_SPEC);
+    expect(root(fixture).querySelector("[data-genui-gantt]")).not.toBeNull();
+    expect(texts(fixture, ".genui-gantt__tick")).toEqual(
+      expect.arrayContaining(["08:00", "09:00", "10:00", "11:00", "12:00"]),
+    );
+
+    const bar = root(fixture).querySelector(".genui-gantt__bar") as HTMLElement;
+    expect(bar).not.toBeNull();
+    expect(cssVar(bar, "--start")).toBe("12.5%");
+    expect(root(fixture).querySelector(".genui-gantt__now-dot")).not.toBeNull();
+    expect(root(fixture).querySelector(".genui-gantt__now-line")).not.toBeNull();
+    expect(root(fixture).querySelector(".genui-gantt__summary-now")?.textContent).toContain("Now-ish");
+    expect(root(fixture).querySelector(".genui-gantt__summary-now")?.textContent).toContain("10:00");
+  });
+
+  it("renders a date axis with one inclusive day column per day", () => {
+    const fixture = mount(DATE_SPEC);
+    const columns = Array.from(root(fixture).querySelectorAll(".genui-gantt__day-label")) as HTMLElement[];
+    expect(columns).toHaveLength(8);
+    expect(columns[0]?.textContent?.trim()).toBe("11/01");
+    expect(columns[7]?.textContent?.trim()).toBe("11/08");
+    expect(cssVar(columns[0], "--width")).toBe("12.5%");
+    // 2026-11-01 is a Sunday, so the first column is a weekend band.
+    expect(columns[0]?.classList.contains("genui-gantt__day-label--weekend")).toBe(true);
+    expect(root(fixture).querySelectorAll(".genui-gantt__weekend-band").length).toBeGreaterThan(0);
+  });
+
+  it("renders a datetime axis", () => {
+    const fixture = mount({
+      type: "gantt",
+      title: "Deploy window",
+      axis: { start: "2026-11-03 22:00", end: "2026-11-04 02:00" },
+      rows: [{ label: "Cutover", start: "2026-11-03 22:30", end: "2026-11-04 01:00" }],
+    });
+    expect(root(fixture).querySelector(".genui-gantt__day-label")).toBeNull();
+    expect(texts(fixture, ".genui-gantt__tick").length).toBeGreaterThan(1);
+    expect((root(fixture).querySelector(".genui-gantt__board") as HTMLElement).style.getPropertyValue("--gantt-tick-step")).toBe(
+      "5.5em",
+    );
+    expect(texts(fixture, ".genui-gantt__task-time")[0]).toContain("22:30");
+  });
+
+  it("renders a milestone diamond and progress fill/tag", () => {
+    const fixture = mount(DATE_SPEC);
+    expect(root(fixture).querySelector(".genui-gantt__diamond")).not.toBeNull();
+    const milestone = root(fixture).querySelector(".genui-gantt__milestone") as HTMLElement;
+    expect(milestone.getAttribute("aria-label")).toContain("GA launch");
+
+    const bars = Array.from(root(fixture).querySelectorAll(".genui-gantt__bar")) as HTMLElement[];
+    const apiFreeze = bars.find((bar) => bar.getAttribute("aria-label")?.startsWith("API freeze"));
+    expect(apiFreeze?.getAttribute("data-has-progress")).toBe("");
+    expect(apiFreeze?.querySelector(".genui-gantt__bar-progress")).toBeNull();
+    expect(apiFreeze?.textContent).toContain("✓");
+
+    const qaPass = bars.find((bar) => bar.getAttribute("aria-label")?.startsWith("QA pass"));
+    expect(qaPass?.getAttribute("data-partial-progress")).toBe("");
+    expect(qaPass?.querySelector(".genui-gantt__bar-progress")).not.toBeNull();
+    expect(cssVar(qaPass ?? null, "--progress")).toBe("55%");
+    expect(qaPass?.textContent).toContain("55%");
+  });
+
+  it("collapses a group and reveals a summary bracket", () => {
+    const fixture = mount({
+      type: "gantt",
+      axis: { start: "2026-11-01", end: "2026-11-08" },
+      rows: [{ group: "Solo", items: [{ label: "Only task", start: "2026-11-02", end: "2026-11-03" }] }],
+    });
+    expect(root(fixture).querySelector(".genui-gantt__summary-bracket")).toBeNull();
+    expect(root(fixture).querySelectorAll(".genui-gantt__task-row")).toHaveLength(1);
+
+    (root(fixture).querySelector(".genui-gantt__group-toggle") as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    expect(root(fixture).querySelector(".genui-gantt__summary-bracket")).not.toBeNull();
+    expect(root(fixture).querySelectorAll(".genui-gantt__task-row")).toHaveLength(0);
+    expect(root(fixture).querySelector(".genui-gantt__group-toggle")?.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("renders a custom-axis group without a summary bracket", () => {
+    const fixture = mount({
+      type: "gantt",
+      rows: [
+        {
+          group: "Nightly",
+          axis: { start: "22:00", end: "24:00" },
+          now: "23:00",
+          items: [
+            { label: "Nightly run", start: "22:30", end: "24:00", progress: 30 },
+            { label: "Report", start: "23:00", end: "23:30" },
+          ],
+        },
+      ],
+    });
+    expect(root(fixture).querySelector(".genui-gantt__group-axis-row")).not.toBeNull();
+    expect(root(fixture).querySelector(".genui-gantt__summary-bracket")).toBeNull();
+    expect(root(fixture).querySelectorAll(".genui-gantt__now-line").length).toBe(2);
+  });
+
+  it("fires the gantt action payload with group provenance", () => {
+    const blockState = state();
+    const fired: Array<{ name: string; payload: Record<string, unknown> }> = [];
+    blockState.onAction = (name, payload) => fired.push({ name, payload });
+    const fixture = mount(
+      {
+        type: "gantt",
+        axis: { start: "2026-11-01", end: "2026-11-08" },
+        rows: [
+          {
+            group: "Core",
+            items: [{ label: "QA pass", start: "2026-11-03", end: "2026-11-04", action: "open-qa" }],
+          },
+          { label: "Solo", start: "2026-11-05", end: "2026-11-05", action: "open-solo" },
+        ],
+      },
+      blockState,
+    );
+
+    const bars = Array.from(root(fixture).querySelectorAll(".genui-gantt__bar")) as HTMLButtonElement[];
+    bars.find((bar) => bar.getAttribute("aria-label")?.startsWith("QA pass"))?.click();
+    bars.find((bar) => bar.getAttribute("aria-label")?.startsWith("Solo"))?.click();
+    fixture.detectChanges();
+
+    expect(fired).toEqual([
+      {
+        name: "open-qa",
+        payload: { type: "gantt", label: "QA pass", start: "2026-11-03", end: "2026-11-04", group: "Core" },
+      },
+      {
+        name: "open-solo",
+        payload: { type: "gantt", label: "Solo", start: "2026-11-05", end: "2026-11-05" },
+      },
+    ]);
+  });
+
+  it("renders the empty state when there are no rows", () => {
+    const fixture = mount({ type: "gantt", axis: { start: "08:00", end: "12:00" }, rows: [] });
+    expect(root(fixture).querySelector(".genui-gantt__empty")?.textContent).toContain("No tasks scheduled");
+  });
+});

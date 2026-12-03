@@ -1,0 +1,94 @@
+@if (schedule(); as sched) {
+  <figure class="genui-schedule" data-genui-schedule="" [attr.data-view]="timeline() ? 'timeline' : 'week'">
+    @if (sched.title) {
+      <figcaption class="genui-schedule__title">{{ sched.title }}</figcaption>
+    }
+    @if (isEmpty()) {
+      <p class="genui-schedule__empty">{{ t("block.schedule.empty") }}</p>
+    } @else {
+      <div class="genui-schedule__shell">
+        <div
+          class="genui-schedule__viewport"
+          role="region"
+          [attr.aria-label]="sched.title || t('block.schedule')"
+          tabindex="0"
+        >
+          <div
+            class="genui-schedule__board"
+            [style.grid-template-columns]="timeline() ? columns() : ('var(--genui-schedule-axis) ' + columns())"
+          >
+            <div class="genui-schedule__axis">
+              <div class="genui-schedule__heading">{{ t("block.schedule.time") }}</div>
+              <div class="genui-schedule__ruler" aria-hidden="true">
+                @for (tick of axis().ticks; track tick) {
+                  <span class="genui-schedule__tick" [style.--position]="at(tick) + '%'">{{ tickLabel(tick) }}</span>
+                }
+              </div>
+            </div>
+
+            @for (row of rows(); track $index; let rowIndex = $index) {
+              <div class="genui-schedule__row">
+                <div class="genui-schedule__heading">{{ row.label }}</div>
+                <div class="genui-schedule__track" data-genui-schedule-track [style.--tracks]="row.tracks">
+                  @for (guide of axis().guides; track guide) {
+                    <span class="genui-schedule__guide" aria-hidden="true" [style.--position]="at(guide) + '%'"></span>
+                  }
+
+                  @for (entry of row.events; track $index; let eventIndex = $index) {
+                    <button
+                      type="button"
+                      class="genui-schedule__event"
+                      data-genui-schedule-event
+                      [attr.data-tone]="entry.event.tone ?? null"
+                      [attr.aria-label]="eventName(entry, row)"
+                      [attr.aria-expanded]="entry.event.action === undefined ? isOpen(rowIndex, eventIndex) : null"
+                      [style.--start]="startPct(entry) + '%'"
+                      [style.--length]="lengthPct(entry) + '%'"
+                      [style.--track]="entry.track"
+                      [style.--track-start]="trackStart(entry) + '%'"
+                      [style.--track-width]="trackWidth(entry) + '%'"
+                      [style.--event-color]="entry.event.color ?? null"
+                      (click)="activate(entry, row, rowIndex, eventIndex)"
+                      (mouseenter)="hover(rowIndex, eventIndex)"
+                      (mouseleave)="clearHover()"
+                      (focus)="hover(rowIndex, eventIndex)"
+                      (blur)="clearHover()"
+                    >
+                      <span class="genui-schedule__event-content">
+                        @if (showLabel(row)) {
+                          <span class="genui-schedule__event-label">{{ entry.event.label }}</span>
+                          <span class="genui-schedule__event-time">{{ entry.event.start }}–{{ entry.event.end }}</span>
+                        } @else {
+                          <span class="genui-schedule__event-time-only">{{ entry.event.start }}–{{ entry.event.end }}</span>
+                        }
+                        @if (entry.event.hint) {
+                          <span class="genui-schedule__event-hint">{{ entry.event.hint }}</span>
+                        }
+                      </span>
+                    </button>
+
+                    @if (isOpen(rowIndex, eventIndex) || isHovered(rowIndex, eventIndex)) {
+                      <div
+                        class="genui-schedule__tooltip"
+                        role="tooltip"
+                        [style.--start]="startPct(entry) + '%'"
+                      >
+                        <strong>{{ entry.event.label }}</strong>
+                        <span class="genui-schedule__tooltip-time">
+                          {{ entry.event.start }}–{{ entry.event.end }}@if (row.group) { · {{ row.group }} }
+                        </span>
+                        @if (entry.event.hint) {
+                          <span>{{ entry.event.hint }}</span>
+                        }
+                      </div>
+                    }
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    }
+  </figure>
+}

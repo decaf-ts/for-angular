@@ -104,6 +104,20 @@ const CROSS_ENTRY_SPECIFIERS: Record<string, string[]> = {
   './scrum': ['@decaf-ts/for-angular/kanban'],
 };
 
+/**
+ * Root runtime dependencies (declared in `dependencies` and listed in
+ * `allowedNonPeerDependencies`) that one entry point may import directly.
+ * `twitter-text` is a hard package dependency used only by `/gen-ui` for the
+ * official X weighted counter, so it is not a feature-exclusive peer.
+ */
+const ROOT_RUNTIME_SPECIFIERS: Record<string, string[]> = {
+  './gen-ui': [
+    'twitter-text/dist/configs.js',
+    'twitter-text/dist/extractUrlsWithIndices.js',
+    'twitter-text/dist/parseTweet.js',
+  ],
+};
+
 /** Feature directories that must never leak into the `/scrum` graph. */
 const NON_SCRUM_FEATURE_DIRECTORIES = [
   'agent',
@@ -224,6 +238,7 @@ describe('packed bundle isolation (Phase 2)', () => {
         ...CORE_SPECIFIERS,
         '@decaf-ts/for-angular',
         ...(CROSS_ENTRY_SPECIFIERS[exportKey] ?? []),
+        ...(ROOT_RUNTIME_SPECIFIERS[exportKey] ?? []),
         ...FEATURE_SPECIFIERS[exportKey],
       ]);
 

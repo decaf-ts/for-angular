@@ -72,7 +72,40 @@ export const GENUI_NATIVE_TYPES: ReadonlySet<string> = new Set([
   "textarea",
   "timeline",
   "video",
+  "schedule",
+  "gantt",
+  "x-post",
+  "linkedin-post",
 ]);
+
+/**
+ * @description Allowed `schedule` view modes
+ * @summary Mirrors the server-side guard enum. `week` renders one column per
+ * schedule row with a shared clock ruler; `timeline` renders each row as a
+ * horizontal lane against the same clock axis.
+ * @constant
+ * @type {ReadonlyArray<string>}
+ * @memberOf module:gen-ui
+ */
+export const SCHEDULE_VIEWS = ["week", "timeline"] as const;
+
+/**
+ * @description Tone names shared by schedule/gantt events and blocks cells
+ * @summary Mirrors the server-side guard enum. A tone maps to a host theme
+ * colour; a literal `color` event field always wins over the tone.
+ * @constant
+ * @type {ReadonlyArray<string>}
+ * @memberOf module:gen-ui
+ */
+export const BLOCK_CELL_TONES = ["accent", "success", "warning", "danger", "muted"] as const;
+
+/**
+ * @description Allowed `linkedin-post` device preview widths
+ * @constant
+ * @type {ReadonlyArray<string>}
+ * @memberOf module:gen-ui
+ */
+export const LINKEDIN_DEVICES = ["desktop", "mobile"] as const;
 
 /**
  * @description Test whether a node type belongs to the renderer vocabulary

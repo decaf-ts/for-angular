@@ -13,6 +13,9 @@ import { GenuiMermaidComponent } from "../engines/genui-mermaid.component";
 import { GenuiPlotComponent } from "../engines/genui-plot.component";
 import { GenuiScene3dComponent } from "../engines/genui-scene3d.component";
 import { GenuiSvgComponent } from "../engines/genui-svg.component";
+import { GenuiGanttComponent } from "../renderers/genui-gantt.component";
+import { GenuiScheduleComponent } from "../renderers/genui-schedule.component";
+import { GenuiSocialPostComponent } from "../renderers/genui-social-post.component";
 
 interface QuizGrade {
   correct: boolean;
@@ -35,6 +38,9 @@ interface QuizGrade {
     GenuiPlotComponent,
     GenuiScene3dComponent,
     GenuiSvgComponent,
+    GenuiScheduleComponent,
+    GenuiGanttComponent,
+    GenuiSocialPostComponent,
   ],
   standalone: true,
 })
