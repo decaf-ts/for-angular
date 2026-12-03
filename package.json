@@ -1,6 +1,6 @@
 {
   "name": "@decaf-ts/for-angular",
-  "version": "0.15.3",
+  "version": "0.15.4",
   "scripts": {
     "ng": "ng",
     "start": "npx rimraf .angular && ng run for-angular-app:serve --host=localhost --port=8110",
@@ -17,6 +17,7 @@
     "schematics": "schematics",
     "do-install": "NPM_TOKEN=$(cat .npmtoken) npm install && npm run build:icons",
     "update-scripts": "npx update-scripts",
+    "audit-fix": "NPM_TOKEN=$(cat .npmtoken) npm audit fix",
     "on-first-run": "npx update-scripts --boot",
     "set-git-auth": "git config url.\"https://api:$(cat .token)@github.com/\".insteadOf \"https://github.com/\" && git config url.\"https://ssh:$(cat .token)@github.com/\".insteadOf \"ssh://git@github.com/\" && git config url.\"https://git:$(cat .token)@github.com/\".insteadOf \"git@github.com:\"",
     "flash-forward": "npx npm-check-updates -u && npm run do-install",
@@ -344,6 +345,9 @@
     "piscina": "^4.9.0",
     "undici": "^7.10.0",
     "sockjs": "^0.3.24",
+    "websocket-driver": "^0.8.1",
+    "terser": "^5.51.3",
+    "tar": "^8.0.2",
     "multer": "^2.5.0",
     "test-exclude": "^7.0.2",
     "brace-expansion": "^5.0.8",
