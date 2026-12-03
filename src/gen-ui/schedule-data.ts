@@ -30,9 +30,43 @@ function str(value: unknown, cap: number): string | undefined {
   return typeof value === "string" ? value.slice(0, cap) : undefined;
 }
 
-const SAFE_COLOR_RE = /^(?:#[\da-fA-F]{3,8}|rgba?\([^)]{0,64}\)|hsla?\([^)]{0,64}\)|var\(--dsw-[\w-]+(?:,\s*#[0-9a-fA-F]{3,8})?\))$/;
+const HEX_COLOR_SRC = String.raw`#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})`;
+const COLOR_CHANNEL_SRC = String.raw`(?:\d{1,3}(?:\.\d+)?%?)`;
+const COLOR_ALPHA_SRC = String.raw`(?:\d{1,3}(?:\.\d+)?%?|\.\d+)`;
+const COLOR_HUE_SRC = String.raw`(?:\d{1,3}(?:\.\d+)?(?:deg|grad|rad|turn)?)`;
+const COLOR_PCT_SRC = String.raw`(?:\d{1,3}(?:\.\d+)?%)`;
+const RGB_COMMA_SRC = String.raw`rgb\(\s*${COLOR_CHANNEL_SRC}\s*,\s*${COLOR_CHANNEL_SRC}\s*,\s*${COLOR_CHANNEL_SRC}\s*(?:,\s*${COLOR_ALPHA_SRC}\s*)?\)`;
+const RGBA_COMMA_SRC = String.raw`rgba\(\s*${COLOR_CHANNEL_SRC}\s*,\s*${COLOR_CHANNEL_SRC}\s*,\s*${COLOR_CHANNEL_SRC}\s*,\s*${COLOR_ALPHA_SRC}\s*\)`;
+const RGB_SPACE_SRC = String.raw`rgb\(\s*${COLOR_CHANNEL_SRC}\s+${COLOR_CHANNEL_SRC}\s+${COLOR_CHANNEL_SRC}\s*(?:/\s*${COLOR_ALPHA_SRC}\s*)?\)`;
+const RGBA_SPACE_SRC = String.raw`rgba\(\s*${COLOR_CHANNEL_SRC}\s+${COLOR_CHANNEL_SRC}\s+${COLOR_CHANNEL_SRC}\s*/\s*${COLOR_ALPHA_SRC}\s*\)`;
+const HSL_COMMA_SRC = String.raw`hsl\(\s*${COLOR_HUE_SRC}\s*,\s*${COLOR_PCT_SRC}\s*,\s*${COLOR_PCT_SRC}\s*(?:,\s*${COLOR_ALPHA_SRC}\s*)?\)`;
+const HSLA_COMMA_SRC = String.raw`hsla\(\s*${COLOR_HUE_SRC}\s*,\s*${COLOR_PCT_SRC}\s*,\s*${COLOR_PCT_SRC}\s*,\s*${COLOR_ALPHA_SRC}\s*\)`;
+const HSL_SPACE_SRC = String.raw`hsl\(\s*${COLOR_HUE_SRC}\s+${COLOR_PCT_SRC}\s+${COLOR_PCT_SRC}\s*(?:/\s*${COLOR_ALPHA_SRC}\s*)?\)`;
+const HSLA_SPACE_SRC = String.raw`hsla\(\s*${COLOR_HUE_SRC}\s+${COLOR_PCT_SRC}\s+${COLOR_PCT_SRC}\s*/\s*${COLOR_ALPHA_SRC}\s*\)`;
+const VAR_COLOR_SRC = String.raw`var\(\s*--dsw-[\w-]+\s*(?:,\s*${HEX_COLOR_SRC}\s*)?\)`;
+const SAFE_COLOR_RE = new RegExp(
+  `^(?:${HEX_COLOR_SRC}|${RGB_COMMA_SRC}|${RGBA_COMMA_SRC}|${RGB_SPACE_SRC}|${RGBA_SPACE_SRC}|${HSL_COMMA_SRC}|${HSLA_COMMA_SRC}|${HSL_SPACE_SRC}|${HSLA_SPACE_SRC}|${VAR_COLOR_SRC})$`
+);
 
-function color(value: unknown): string | undefined {
+/**
+ * @description Validate an event colour against the allowed literal/host-token forms
+ * @summary Accepts hex colours of exactly 3, 4, 6, or 8 digits and
+ * `rgb`/`rgba`/`hsl`/`hsla` functions in both comma and modern space syntax:
+ * numeric or percentage channels, an optional valid hue unit
+ * (`deg`/`grad`/`rad`/`turn`), and the correct arity per function (`rgb` 3–4
+ * arguments, `rgba` 4, `hsl` 3–4, `hsla` 4). Function interiors are restricted
+ * to a strict value charset, so separators such as `;`, nested `(`, and
+ * constructs like `url(` or `expression(` are rejected. `var(--dsw-*)` host
+ * tokens are accepted with an optional 3/4/6/8 digit hex fallback. The whole
+ * value is capped at 64 characters; everything else, including non-strings,
+ * is rejected so model output cannot inject arbitrary CSS colours.
+ * @param {unknown} value Candidate colour from model output.
+ * @returns {string|undefined} The trimmed colour when valid, otherwise
+ * `undefined`.
+ * @function safeScheduleColor
+ * @memberOf module:gen-ui
+ */
+export function safeScheduleColor(value: unknown): string | undefined {
   if (typeof value !== "string") return undefined;
   const normalized = value.trim();
   return normalized.length <= 64 && SAFE_COLOR_RE.test(normalized) ? normalized : undefined;
@@ -98,6 +132,9 @@ export interface AxisDayColumn {
 const CLOCK_RE = /^(?:(?:[01]\d|2[0-3]):[0-5]\d|24:00)$/u
 const DATETIME_RE = /^(\d{4}-\d{2}-\d{2})[ T]((?:[01]\d|2[0-3]):[0-5]\d|24:00)$/u
 const MS_PER_DAY = 86_400_000
+
+/** Upper bound on ticks generated for a wide axis; longer spans fall back to start/end ticks. */
+const MAX_AXIS_TICKS = 32
 
 function isClockTime(value: unknown): value is string {
   return typeof value === 'string' && CLOCK_RE.test(value)
@@ -322,11 +359,14 @@ export function formatCompactDuration(minutes: number, scale: TimeScale, dayLabe
  * @description Generate clean, non-colliding axis ticks and day columns
  * @summary Picks a step from a small ladder so at most about six ticks fit,
  * always pins the first and last values, and adds per-day columns for short
- * date ranges.
+ * date ranges. Loops stop at {@link MAX_AXIS_TICKS} to bound work on extreme
+ * date/datetime spans; when that cap is reached the axis falls back to a
+ * two-tick start/end ruler instead of overflowing.
  * @param {GenuiScheduleRange} axis Validated axis range.
  * @param {TimeScale} scale Axis scale.
  * @returns {{ticks: AxisTick[], dayColumns: AxisDayColumn[]|undefined}} Ruler
- * ticks, plus day columns only for date ranges of eight days or fewer.
+ * ticks (at most {@link MAX_AXIS_TICKS}), plus day columns only for date ranges
+ * of eight days or fewer.
  * @function generateAxisTicks
  * @memberOf module:gen-ui
  */
@@ -358,7 +398,22 @@ export function generateAxisTicks(axis: GenuiScheduleRange, scale: TimeScale): {
     }
     const step = [2, 3, 5, 7, 14, 30, 60].find(days => span / days <= 6) ?? 60
     const values = [start]
-    for (let v = start + step; v <= end - step * 0.45; v += step) values.push(v)
+    let overflow = false
+    for (let v = start + step; v <= end - step * 0.45; v += step) {
+      if (values.length >= MAX_AXIS_TICKS - 1) {
+        overflow = true
+        break
+      }
+      values.push(v)
+    }
+    if (overflow) {
+      return {
+        ticks: [
+          { value: start, pos: 0, label: formatDateTick(start, span) },
+          { value: end, pos: 100, label: formatDateTick(end - 1, span) },
+        ],
+      }
+    }
     values.push(end)
     const ticks = values.map((v, i) => ({
       value: v,
@@ -373,8 +428,21 @@ export function generateAxisTicks(axis: GenuiScheduleRange, scale: TimeScale): {
     : [30, 60, 120, 180, 240, 360, 720, 1440, 2880]
   const step = candidates.find(s => span / s <= 6) ?? candidates[candidates.length - 1]!
   const values = [start]
+  let overflow = false
   for (let v = Math.ceil((start + step * 0.45) / step) * step; v <= end - step * 0.45; v += step) {
+    if (values.length >= MAX_AXIS_TICKS - 1) {
+      overflow = true
+      break
+    }
     values.push(v)
+  }
+  if (overflow) {
+    return {
+      ticks: [
+        { value: start, pos: 0, label: formatTimeTick(start, scale, span) },
+        { value: end, pos: 100, label: formatTimeTick(end, scale, span, start) },
+      ],
+    }
   }
   values.push(end)
   const ticks: AxisTick[] = values.map((v, i) => ({
@@ -419,7 +487,7 @@ function repairEvent(value: unknown, axis: GenuiScheduleRange): GenuiScheduleEve
     label: trimmed(v.label), start: v.start, end: v.end,
     ...opt('hint', str(v.hint, GENUI_LIMITS.maxString)),
     ...opt('tone', enu(v.tone, BLOCK_CELL_TONES)),
-    ...opt('color', color(v.color)),
+    ...opt('color', safeScheduleColor(v.color)),
     ...opt('action', nonBlank(v.action) ? trimmed(v.action, 200) : undefined),
   }]
 }
@@ -440,7 +508,7 @@ function repairGanttEvent(value: unknown, axis: GenuiScheduleRange, scale: TimeS
     end: rawEnd,
     ...opt('hint', str(v.hint, GENUI_LIMITS.maxString)),
     ...opt('tone', enu(v.tone, BLOCK_CELL_TONES)),
-    ...opt('color', color(v.color)),
+    ...opt('color', safeScheduleColor(v.color)),
     ...opt('action', nonBlank(v.action) ? trimmed(v.action, 200) : undefined),
     ...opt('progress', progress),
     ...(milestone ? { milestone: true } : {}),
@@ -644,7 +712,7 @@ function validateEvent(value: unknown, axis: GenuiScheduleRange | undefined, at:
   if (axis !== undefined && isClockRange(v) && (v.start < axis.start || v.end > axis.end)) {
     errors.push(`${at} must fit within axis.start and axis.end`)
   }
-  if (v.color !== undefined && color(v.color) === undefined) errors.push(`${at}.color must be a literal colour or host token`)
+  if (v.color !== undefined && safeScheduleColor(v.color) === undefined) errors.push(`${at}.color must be a literal colour or host token`)
   if (v.action !== undefined && !nonBlank(v.action)) errors.push(`${at}.action must be a non-empty string`)
 }
 
@@ -683,7 +751,7 @@ function validateGanttEvent(
   if (v.progress !== undefined && (typeof v.progress !== 'number' || !Number.isFinite(v.progress) || v.progress < 0 || v.progress > 100)) {
     errors.push(`${at}.progress must be a number between 0 and 100`)
   }
-  if (v.color !== undefined && color(v.color) === undefined) errors.push(`${at}.color must be a literal colour or host token`)
+  if (v.color !== undefined && safeScheduleColor(v.color) === undefined) errors.push(`${at}.color must be a literal colour or host token`)
   if (v.action !== undefined && !nonBlank(v.action)) errors.push(`${at}.action must be a non-empty string`)
 }
 

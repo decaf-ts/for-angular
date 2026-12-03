@@ -34,6 +34,9 @@ interface TextPart {
   key: string;
 }
 
+/** Upper bound applied to a model-supplied X character limit to keep previews sane. */
+const MAX_X_POST_LIMIT = 25_000;
+
 const AVATAR_COLORS = [
   "var(--dsw-static-deepseek-400, #5b6ee1)",
   "var(--dsw-static-deepseek-450, #4f5bd5)",
@@ -106,8 +109,18 @@ export class GenuiSocialPostComponent {
   /** @description The node narrowed to its {@link GenuiLinkedInPost} shape. */
   readonly linkedIn = computed<GenuiLinkedInPost>(() => this.node() as unknown as GenuiLinkedInPost);
 
-  /** @description Effective X weighted-character budget. */
-  readonly xLimit = computed(() => this.xPost().limit ?? X_POST_LIMIT);
+  /**
+   * @description Effective X weighted-character budget
+   * @summary Defaults to {@link X_POST_LIMIT} when the node supplies no finite
+   * number, otherwise floors and clamps the supplied limit to
+   * `[1, {@link MAX_X_POST_LIMIT}]` so model output cannot disable or inflate
+   * the counter.
+   */
+  readonly xLimit = computed(() => {
+    const limit = this.xPost().limit;
+    if (typeof limit !== "number" || !Number.isFinite(limit)) return X_POST_LIMIT;
+    return Math.min(MAX_X_POST_LIMIT, Math.max(1, Math.floor(limit)));
+  });
   /** @description Thread posts, capped by {@link GENUI_LIMITS.maxXThreadPosts}. */
   readonly xPosts = computed<GenuiXPostItem[]>(() => (this.xPost().posts ?? []).slice(0, GENUI_LIMITS.maxXThreadPosts));
   /** @description Display handle for the author, or `undefined`. */

@@ -1,6 +1,9 @@
 import { provideHttpClient } from "@angular/common/http";
 import { provideHttpClientTesting } from "@angular/common/http/testing";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { readFileSync } from "fs";
+import { join } from "path";
+import { GENUI_LIMITS } from "../../limits";
 import { GenuiBlockState } from "../../render-context";
 import { repairSchedule } from "../../schedule-data";
 import type { GenuiNode } from "../../types";
@@ -23,6 +26,15 @@ function mount(raw: Record<string, unknown>, blockState = state()): ComponentFix
   return fixture;
 }
 
+function mountRaw(raw: Record<string, unknown>, blockState = state()): ComponentFixture<GenuiGanttComponent> {
+  const fixture = TestBed.createComponent(GenuiGanttComponent);
+  fixture.componentRef.setInput("node", raw as unknown as GenuiNode);
+  fixture.componentRef.setInput("state", blockState);
+  fixture.detectChanges();
+  fixture.detectChanges();
+  return fixture;
+}
+
 function root(fixture: ComponentFixture<GenuiGanttComponent>): HTMLElement {
   return fixture.nativeElement as HTMLElement;
 }
@@ -35,6 +47,30 @@ function texts(fixture: ComponentFixture<GenuiGanttComponent>, selector: string)
 
 function cssVar(element: Element | null, name: string): string {
   return (element as HTMLElement | null)?.style.getPropertyValue(name) ?? "";
+}
+
+const TRANSPARENT_FILLS = ["", "transparent", "rgba(0, 0, 0, 0)", "rgba(0,0,0,0)"];
+
+function stylesheetDefault(property: string): string {
+  const css = readFileSync(
+    join(process.cwd(), "src/gen-ui/components/renderers/genui-gantt.component.scss"),
+    "utf8",
+  );
+  return new RegExp(`--${property}:\\s*([^;]+);`).exec(css)?.[1]?.trim() ?? "";
+}
+
+function resolvedFill(element: HTMLElement, defaultTone: string): string {
+  const eventColor = element.style.getPropertyValue("--event-color").trim();
+  const value = eventColor === "" ? defaultTone : eventColor;
+  let current = value.trim();
+  for (let pass = 0; pass < 8; pass += 1) {
+    const next = current.replace(/var\((--[\w-]+)(?:,\s*([^()]+))?\)/g, (_match, _name, fallback) =>
+      (fallback ?? "").trim(),
+    );
+    if (next === current) break;
+    current = next;
+  }
+  return current.trim();
 }
 
 const CLOCK_SPEC = {
@@ -208,6 +244,91 @@ describe("GenuiGanttComponent", () => {
         payload: { type: "gantt", label: "Solo", start: "2026-11-05", end: "2026-11-05" },
       },
     ]);
+  });
+
+  it("emits --event-color only for an allowlisted model colour", () => {
+    const invalid = mountRaw({
+      type: "gantt",
+      axis: { start: "2026-11-01", end: "2026-11-08" },
+      rows: [{ label: "Unsafe", start: "2026-11-02", end: "2026-11-03", color: "url(javascript:alert(1))" }],
+    });
+    const unsafeBar = root(invalid).querySelector(".genui-gantt__bar") as HTMLElement;
+    expect(unsafeBar).not.toBeNull();
+    expect(cssVar(unsafeBar, "--event-color")).toBe("");
+    expect(cssVar(unsafeBar, "--bar-ink")).toBe("");
+
+    const valid = mountRaw({
+      type: "gantt",
+      axis: { start: "2026-11-01", end: "2026-11-08" },
+      rows: [{ label: "Safe", start: "2026-11-02", end: "2026-11-03", color: "#fb923c" }],
+    });
+    const safeBar = root(valid).querySelector(".genui-gantt__bar") as HTMLElement;
+    expect(cssVar(safeBar, "--event-color")).toBe("#fb923c");
+    expect(cssVar(safeBar, "--bar-ink")).not.toBe("");
+  });
+
+  it("falls back to the default tone for invalid-but-shaped event colours", () => {
+    const defaultTone = stylesheetDefault("tone-fill");
+    expect(defaultTone).not.toBe("");
+    const defaultFill = resolvedFill(document.createElement("div"), defaultTone);
+    expect(defaultFill).toMatch(/color-mix|#|rgb|hsl/i);
+    const invalid = [
+      "#abcde",
+      "#abcdefa",
+      "rgba(1,2,3)",
+      "rgb(foo)",
+      "hsl(foo)",
+      "var(--dsw-x, #abcde)",
+      "rgba(0;background:url(https://evil.example/leak.gif)",
+      "rgba(0;background-image:evil)",
+      "hsl(0;background:red",
+    ];
+    for (const color of invalid) {
+      const fixture = mountRaw({
+        type: "gantt",
+        axis: { start: "2026-11-01", end: "2026-11-08" },
+        rows: [{ label: "Unsafe", start: "2026-11-02", end: "2026-11-03", color }],
+      });
+      const bar = root(fixture).querySelector(".genui-gantt__bar") as HTMLElement;
+      expect(bar).not.toBeNull();
+      expect(cssVar(bar, "--event-color")).toBe("");
+      expect(bar.getAttribute("data-tone")).toBeNull();
+      const fill = resolvedFill(bar, defaultTone);
+      expect(fill).toBe(defaultFill);
+      expect(TRANSPARENT_FILLS).not.toContain(fill);
+      expect(window.getComputedStyle(bar).backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
+    }
+  });
+
+  it("caps rendered rows and group items at the renderer limits", () => {
+    const rows = Array.from({ length: GENUI_LIMITS.maxScheduleRows + 5 }, (_, index) => ({
+      label: `Task ${index}`,
+      start: "2026-11-02",
+      end: "2026-11-03",
+    }));
+    const rowsFixture = mountRaw({
+      type: "gantt",
+      axis: { start: "2026-11-01", end: "2026-11-08" },
+      rows,
+    });
+    expect(root(rowsFixture).querySelectorAll(".genui-gantt__task-row")).toHaveLength(GENUI_LIMITS.maxScheduleRows);
+
+    const items = Array.from({ length: GENUI_LIMITS.maxScheduleItemsPerGroup + 5 }, (_, index) => ({
+      label: `Item ${index}`,
+      start: "2026-11-02",
+      end: "2026-11-03",
+    }));
+    const groupFixture = mountRaw({
+      type: "gantt",
+      axis: { start: "2026-11-01", end: "2026-11-08" },
+      rows: [{ group: "Oversized", items }],
+    });
+    expect(root(groupFixture).querySelector(".genui-gantt__group-count")?.textContent?.trim()).toBe(
+      String(GENUI_LIMITS.maxScheduleItemsPerGroup),
+    );
+    expect(root(groupFixture).querySelectorAll(".genui-gantt__task-row--child")).toHaveLength(
+      GENUI_LIMITS.maxScheduleItemsPerGroup,
+    );
   });
 
   it("renders the empty state when there are no rows", () => {

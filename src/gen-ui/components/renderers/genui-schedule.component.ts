@@ -1,7 +1,8 @@
 import { Component, computed, inject, input, signal } from "@angular/core";
 import { GenuiI18nService } from "../../i18n/genui-i18n";
+import { GENUI_LIMITS } from "../../limits";
 import type { GenuiBlockState } from "../../render-context";
-import { scheduleMinutes } from "../../schedule-data";
+import { safeScheduleColor, scheduleMinutes } from "../../schedule-data";
 import type { GenuiNode, GenuiSchedule, GenuiScheduleEvent, GenuiScheduleRow } from "../../types";
 
 interface PositionedEvent {
@@ -63,7 +64,7 @@ function positionEvents(events: GenuiScheduleEvent[]): PositionedEvent[] {
 
 function layoutRow(row: GenuiScheduleRow): RowLayout {
   const grouped = "group" in row;
-  const events = positionEvents(grouped ? row.items : [row]);
+  const events = positionEvents(grouped ? row.items.slice(0, GENUI_LIMITS.maxScheduleItemsPerGroup) : [row]);
   return {
     ...(grouped ? { group: row.group } : {}),
     label: grouped ? row.group : row.label,
@@ -132,7 +133,9 @@ export class GenuiScheduleComponent {
   });
 
   /** @description Rows with events positioned into non-overlapping tracks. */
-  readonly rows = computed<RowLayout[]>(() => (this.schedule().rows ?? []).map((row) => layoutRow(row)));
+  readonly rows = computed<RowLayout[]>(() =>
+    (this.schedule().rows ?? []).slice(0, GENUI_LIMITS.maxScheduleRows).map((row) => layoutRow(row)),
+  );
 
   /** @description CSS grid-template-columns matching each row's track count. */
   readonly columns = computed(() => {
@@ -161,6 +164,18 @@ export class GenuiScheduleComponent {
 
   tickLabel(minute: number): string {
     return clockLabel(minute);
+  }
+
+  /**
+   * @description Resolve a positioned event's validated colour
+   * @summary Routes model-supplied colours through {@link safeScheduleColor}
+   * so only literal or host-token colours reach the template.
+   * @param {PositionedEvent} entry Positioned event whose colour should be
+   * resolved.
+   * @returns {string|null} The safe colour, or `null` when absent or invalid.
+   */
+  eventColor(entry: PositionedEvent): string | null {
+    return safeScheduleColor(entry.event.color) ?? null;
   }
 
   eventKey(rowIndex: number, eventIndex: number): string {

@@ -1,6 +1,7 @@
 import { NgTemplateOutlet } from "@angular/common";
 import { Component, computed, inject, input, signal } from "@angular/core";
 import { GenuiI18nService } from "../../i18n/genui-i18n";
+import { GENUI_LIMITS } from "../../limits";
 import type { GenuiBlockState } from "../../render-context";
 import {
   detectTimeScale,
@@ -12,6 +13,7 @@ import {
   inferGanttAxis,
   parseTimeValue,
   rangeBounds,
+  safeScheduleColor,
   type AxisDayColumn,
   type AxisTick,
   type TimeScale,
@@ -191,7 +193,7 @@ export class GenuiGanttComponent {
     let hasDatetime = this.sharedAxis() && axis.scale === "datetime";
     let taskCount = 0;
 
-    this.rows().forEach((row, index) => {
+    this.rows().slice(0, GENUI_LIMITS.maxScheduleRows).forEach((row, index) => {
       if (!isGroup(row)) {
         taskCount += 1;
         rows.push({ kind: "task", task: { event: row, axis, now, key: `task-${index}`, inGroup: false } });
@@ -201,11 +203,12 @@ export class GenuiGanttComponent {
       const localAxis = hasCustomAxis ? resolveAxis(row.axis as GenuiScheduleRange) : axis;
       const localNow = hasCustomAxis ? resolveNowPos(row.now, localAxis) : now;
       const isCollapsed = collapsed[index] === true;
-      taskCount += row.items.length;
+      const rowItems = row.items.slice(0, GENUI_LIMITS.maxScheduleItemsPerGroup);
+      taskCount += rowItems.length;
       maxTicks = Math.max(maxTicks, localAxis.dayColumns?.length ?? localAxis.ticks.length);
       if (localAxis.scale === "datetime") hasDatetime = true;
 
-      const items: TaskView[] = row.items.map((event, itemIndex) => ({
+      const items: TaskView[] = rowItems.map((event, itemIndex) => ({
         event,
         axis: localAxis,
         group: row.group,
@@ -215,12 +218,12 @@ export class GenuiGanttComponent {
       }));
 
       let summary: SummaryBracket | undefined;
-      if (!hasCustomAxis && row.items.length > 0 && (row.items.length >= 2 || isCollapsed)) {
+      if (!hasCustomAxis && rowItems.length > 0 && (rowItems.length >= 2 || isCollapsed)) {
         let minStart = Number.POSITIVE_INFINITY;
         let maxEnd = Number.NEGATIVE_INFINITY;
-        let minTs = row.items[0]?.start;
-        let maxTs = row.items[0]?.end;
-        for (const item of row.items) {
+        let minTs = rowItems[0]?.start;
+        let maxTs = rowItems[0]?.end;
+        for (const item of rowItems) {
           const s = localAxis.at(item.start);
           const e = eventEndPct(item, localAxis);
           if (s < minStart) {
@@ -326,8 +329,25 @@ export class GenuiGanttComponent {
     return progress !== undefined && progress < 100 && progress >= 40 && (this.lengthPct(event, axis) * progress) / 100 >= 18;
   }
 
+  /**
+   * @description Resolve a task's validated bar colour
+   * @summary Routes model-supplied colours through {@link safeScheduleColor}
+   * so only literal or host-token colours reach the template.
+   * @param {GenuiGanttEvent} event Task whose colour should be resolved.
+   * @returns {string|null} The safe colour, or `null` when absent or invalid.
+   */
+  eventColor(event: GenuiGanttEvent): string | null {
+    return safeScheduleColor(event.color) ?? null;
+  }
+
+  /**
+   * @description Pick a readable ink colour for a task bar
+   * @param {GenuiGanttEvent} event Task whose fill the ink must contrast with.
+   * @returns {string|undefined} A contrasting `#rrggbb` colour, or `undefined`
+   * when no safe fill colour is available.
+   */
   ink(event: GenuiGanttEvent): string | undefined {
-    return readableOn(event.color);
+    return readableOn(this.eventColor(event) ?? undefined);
   }
 
   ariaLabel(task: TaskView): string {
@@ -401,13 +421,29 @@ export class GenuiGanttComponent {
     return `--pos:${now.pos}%`;
   }
 
-  taskStyle(task: TaskView): string {
-    const parts = [`--start:${this.startPct(task.event, task.axis)}%`, `--length:${this.lengthPct(task.event, task.axis)}%`];
-    if (task.event.color !== undefined) parts.push(`--event-color:${task.event.color}`);
-    if (task.event.progress !== undefined) parts.push(`--progress:${task.event.progress}%`);
+  /**
+   * @description Build the inline CSS custom properties for a task bar
+   * @summary Returns a CSS custom-property map (`--start`, `--length`, and,
+   * when present, `--event-color`, `--progress`, and `--bar-ink`) for the
+   * template to bind through `[style]`, adding `--event-color` only when
+   * {@link eventColor} validates the task colour. Keeping each value as a
+   * separate map entry is defense-in-depth: values are applied per property
+   * and never concatenated into a single string and split on `;`.
+   * @param {TaskView} task Positioned task to style.
+   * @returns {Record<string, string>} Map of CSS custom-property names to
+   * values, bound via `[style]`.
+   */
+  taskStyle(task: TaskView): Record<string, string> {
+    const style: Record<string, string> = {
+      "--start": `${this.startPct(task.event, task.axis)}%`,
+      "--length": `${this.lengthPct(task.event, task.axis)}%`,
+    };
+    const color = this.eventColor(task.event);
+    if (color !== null) style["--event-color"] = color;
+    if (task.event.progress !== undefined) style["--progress"] = `${task.event.progress}%`;
     const ink = this.ink(task.event);
-    if (ink !== undefined) parts.push(`--bar-ink:${ink}`);
-    return parts.join(";");
+    if (ink !== undefined) style["--bar-ink"] = ink;
+    return style;
   }
 
   summaryStyle(summary: SummaryBracket): string {

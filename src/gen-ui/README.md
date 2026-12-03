@@ -41,12 +41,18 @@ other node, and route author avatars and attached images through the shared
   as an end bound). Rows are single events or `{ group, items }` groups. Each
   event carries `label`, optional `hint`, a `tone`
   (`accent`/`success`/`warning`/`danger`/`muted`) or a literal `color` (the
-  literal colour wins), and an optional `action` that fires the GenUI action;
-  an event without one toggles a detail popover instead.
+  literal colour wins; it must match the gen-ui colour allowlist — `#hex`,
+  `rgb()`/`rgba()`, `hsl()`/`hsla()`, or `var(--dsw-…)` — and an invalid
+  value falls back to the default `tone`), and an optional `action` that
+  fires the GenUI action; an event without one toggles a detail popover
+  instead.
 - `gantt` — the schedule event model plus `progress` (0–100, rounded to one
   decimal) and `milestone` markers (the end defaults to the start). The axis
   scale is detected per value — clock (`HH:mm`), date (`YYYY-MM-DD`), or
-  datetime (`YYYY-MM-DD HH:mm`) — and is never mixed inside one axis. The
+  datetime (`YYYY-MM-DD HH:mm`) — and is never mixed inside one axis. Tick
+  generation is capped at 32 ticks (`MAX_AXIS_TICKS`); a span the
+  coarsest ladder step cannot keep under that cap degrades to a two-tick
+  start/end axis. The
   root `axis` is optional (inferred from the rows, falling back to
   `00:00–24:00`); groups may carry their own `axis` and `now`/`nowLabel`,
   and a group `now` requires a group axis.
@@ -54,7 +60,8 @@ other node, and route author avatars and attached images through the shared
   `text`, optional `images`, optional `quote`. Counting uses the official
   `twitter-text` v3 parser (URL = 23, emoji/CJK = 2, other characters = 1);
   every post shows its own counter ring with an `ok`/`near`/`over`/`invalid`
-  state, and `limit` overrides the weighted budget for Premium long posts.
+  state, and `limit` overrides the weighted budget for Premium long posts,
+  clamped to 1–25 000.
 - `linkedin-post` — a LinkedIn feed preview: `author`, `text`, optional
   `images`, and a `desktop`/`mobile` device toggle. The "…see more" fold is
   an estimate (≈210 characters desktop / ≈140 mobile, both also capped at
@@ -79,14 +86,15 @@ The pure helpers behind these renderers are exported from the entry point:
 
 `GENUI_LIMITS` caps for these kinds: `maxScheduleRows` and
 `maxScheduleItemsPerGroup` 60, `maxXThreadPosts` 25, `maxSocialImages` 4,
-`maxXPostText` 10 000, `maxLinkedInText` 6 000.
+`maxXPostText` 10 000, `maxLinkedInText` 6 000. Both schedule caps are
+enforced again at render time — the components slice rows to
+`maxScheduleRows` and group items to `maxScheduleItemsPerGroup` — so an
+oversized payload is clamped, never rejected.
 
 **Dependency note:** `twitter-text@3.1.0 (X weighted counting and URL
 extraction) is a bundled runtime dependency of `@decaf-ts/for-angular`, listed
 in `src/ng-package.json` `allowedNonPeerDependencies` — it is not a peer dependency
 and needs no extra install by the host; `@types/twitter-text` is dev-only.
-
-## Security boundaries (SAA-2026)
 
 ## Security boundaries (SAA-2026)
 

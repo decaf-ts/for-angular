@@ -4,7 +4,7 @@
  * on their own and shared by the renderer, the standalone HTML export (same
  * renderer) and the native projection. X counting and URL detection come from
  * the official `twitter-text` parser; LinkedIn's fold is an estimate.
- * @module @changfenhuang/dsh-genui/client/social-text
+ * @module gen-ui/social-text
  */
 
 // eslint-disable-next-line @typescript-eslint/triple-slash-reference

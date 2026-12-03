@@ -1,6 +1,9 @@
 import { provideHttpClient } from "@angular/common/http";
 import { provideHttpClientTesting } from "@angular/common/http/testing";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { readFileSync } from "fs";
+import { join } from "path";
+import { GENUI_LIMITS } from "../../limits";
 import { GenuiBlockState } from "../../render-context";
 import { repairSchedule } from "../../schedule-data";
 import type { GenuiNode } from "../../types";
@@ -24,12 +27,45 @@ function mount(raw: Record<string, unknown>, blockState = state()): ComponentFix
   return fixture;
 }
 
+function mountRaw(raw: Record<string, unknown>, blockState = state()): ComponentFixture<GenuiScheduleComponent> {
+  const fixture = TestBed.createComponent(GenuiScheduleComponent);
+  fixture.componentRef.setInput("node", raw as unknown as GenuiNode);
+  fixture.componentRef.setInput("state", blockState);
+  fixture.detectChanges();
+  fixture.detectChanges();
+  return fixture;
+}
+
 function root(fixture: ComponentFixture<GenuiScheduleComponent>): HTMLElement {
   return fixture.nativeElement as HTMLElement;
 }
 
 function cssVar(element: Element | null, name: string): string {
   return (element as HTMLElement | null)?.style.getPropertyValue(name) ?? "";
+}
+
+const TRANSPARENT_FILLS = ["", "transparent", "rgba(0, 0, 0, 0)", "rgba(0,0,0,0)"];
+
+function stylesheetDefault(property: string): string {
+  const css = readFileSync(
+    join(process.cwd(), "src/gen-ui/components/renderers/genui-schedule.component.scss"),
+    "utf8",
+  );
+  return new RegExp(`--${property}:\\s*([^;]+);`).exec(css)?.[1]?.trim() ?? "";
+}
+
+function resolvedFill(element: HTMLElement, defaultTone: string): string {
+  const eventColor = element.style.getPropertyValue("--event-color").trim();
+  const value = eventColor === "" ? defaultTone : eventColor;
+  let current = value.trim();
+  for (let pass = 0; pass < 8; pass += 1) {
+    const next = current.replace(/var\((--[\w-]+)(?:,\s*([^()]+))?\)/g, (_match, _name, fallback) =>
+      (fallback ?? "").trim(),
+    );
+    if (next === current) break;
+    current = next;
+  }
+  return current.trim();
 }
 
 const WEEK_SPEC = {
@@ -148,6 +184,89 @@ describe("GenuiScheduleComponent", () => {
     overlap.click();
     fixture.detectChanges();
     expect(root(fixture).querySelector('[role="tooltip"]')).toBeNull();
+  });
+
+  it("emits --event-color only for an allowlisted model colour", () => {
+    const invalid = mountRaw({
+      type: "schedule",
+      axis: { start: "08:00", end: "12:00" },
+      rows: [{ label: "Unsafe", start: "09:00", end: "10:00", color: "expression(alert(1))" }],
+    });
+    const unsafeEvent = root(invalid).querySelector(".genui-schedule__event") as HTMLElement;
+    expect(unsafeEvent).not.toBeNull();
+    expect(cssVar(unsafeEvent, "--event-color")).toBe("");
+
+    const valid = mountRaw({
+      type: "schedule",
+      axis: { start: "08:00", end: "12:00" },
+      rows: [{ label: "Safe", start: "09:00", end: "10:00", color: "#fb923c" }],
+    });
+    const safeEvent = root(valid).querySelector(".genui-schedule__event") as HTMLElement;
+    expect(cssVar(safeEvent, "--event-color")).toBe("#fb923c");
+  });
+
+  it("falls back to the default tone for invalid-but-shaped event colours", () => {
+    const defaultTone = stylesheetDefault("tone-color");
+    expect(defaultTone).not.toBe("");
+    const defaultFill = resolvedFill(document.createElement("div"), defaultTone);
+    expect(defaultFill).toMatch(/color-mix|#|rgb|hsl/i);
+    const invalid = [
+      "#abcde",
+      "#abcdefa",
+      "rgba(1,2,3)",
+      "rgb(foo)",
+      "hsl(foo)",
+      "var(--dsw-x, #abcde)",
+      "rgba(0;background:url(https://evil.example/leak.gif)",
+      "rgba(0;background-image:evil)",
+      "hsl(0;background:red",
+    ];
+    for (const color of invalid) {
+      const fixture = mountRaw({
+        type: "schedule",
+        axis: { start: "08:00", end: "12:00" },
+        rows: [{ label: "Unsafe", start: "09:00", end: "10:00", color }],
+      });
+      const event = root(fixture).querySelector(".genui-schedule__event") as HTMLElement;
+      expect(event).not.toBeNull();
+      expect(cssVar(event, "--event-color")).toBe("");
+      expect(event.getAttribute("data-tone")).toBeNull();
+      const fill = resolvedFill(event, defaultTone);
+      expect(fill).toBe(defaultFill);
+      expect(TRANSPARENT_FILLS).not.toContain(fill);
+      expect(window.getComputedStyle(event).backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
+    }
+  });
+
+  it("caps rendered rows and group items at the renderer limits", () => {
+    const events = Array.from({ length: GENUI_LIMITS.maxScheduleRows + 5 }, (_, index) => ({
+      label: `Event ${index}`,
+      start: "09:00",
+      end: "09:30",
+    }));
+    const rowsFixture = mountRaw({
+      type: "schedule",
+      axis: { start: "08:00", end: "12:00" },
+      rows: events,
+    });
+    expect(root(rowsFixture).querySelectorAll(".genui-schedule__row")).toHaveLength(GENUI_LIMITS.maxScheduleRows);
+    expect(root(rowsFixture).querySelectorAll("[data-genui-schedule-event]")).toHaveLength(
+      GENUI_LIMITS.maxScheduleRows,
+    );
+
+    const items = Array.from({ length: GENUI_LIMITS.maxScheduleItemsPerGroup + 5 }, (_, index) => ({
+      label: `Item ${index}`,
+      start: "09:00",
+      end: "09:30",
+    }));
+    const groupFixture = mountRaw({
+      type: "schedule",
+      axis: { start: "08:00", end: "12:00" },
+      rows: [{ group: "Oversized", items }],
+    });
+    expect(root(groupFixture).querySelectorAll("[data-genui-schedule-event]")).toHaveLength(
+      GENUI_LIMITS.maxScheduleItemsPerGroup,
+    );
   });
 
   it("renders the empty state when there are no rows", () => {

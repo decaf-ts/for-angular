@@ -2,6 +2,7 @@ import { provideHttpClient } from "@angular/common/http";
 import { provideHttpClientTesting } from "@angular/common/http/testing";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { GenuiBlockState } from "../../render-context";
+import { X_POST_LIMIT } from "../../social-text";
 import type { GenuiNode } from "../../types";
 import { GenuiBlockComponent } from "../genui-block/genui-block.component";
 import { GenuiSocialPostComponent } from "./genui-social-post.component";
@@ -73,6 +74,26 @@ describe("GenuiSocialPostComponent", () => {
       expect(root(fixture).querySelector(".genui-social__x-meta")?.textContent).toContain("@alex");
       expect(root(fixture).querySelector(".genui-social__x-quote")?.textContent).toContain("The original.");
       expect(root(fixture).querySelector(".genui-social__summary")).toBeNull();
+    });
+
+    it("clamps the model-supplied X post limit to [1, 25000]", () => {
+      const withLimit = (limit: unknown): ComponentFixture<GenuiSocialPostComponent> =>
+        mount({
+          type: "x-post",
+          author: { name: "Alex Example" },
+          posts: [{ text: "a" }],
+          limit,
+        } as unknown as GenuiNode);
+
+      expect(withLimit(0).componentInstance.xLimit()).toBe(1);
+      expect(withLimit(-50).componentInstance.xLimit()).toBe(1);
+      expect(withLimit(Number.NaN).componentInstance.xLimit()).toBe(X_POST_LIMIT);
+      expect(withLimit(Number.POSITIVE_INFINITY).componentInstance.xLimit()).toBe(X_POST_LIMIT);
+      expect(withLimit(25_001).componentInstance.xLimit()).toBe(25_000);
+      expect(withLimit(999_999).componentInstance.xLimit()).toBe(25_000);
+
+      expect(counterTexts(withLimit(0))).toEqual(["1/1"]);
+      expect(counterTexts(withLimit(999_999))).toEqual(["1/25000"]);
     });
 
     it("classifies near, over and invalid posts and shows the thread rejection summary", () => {

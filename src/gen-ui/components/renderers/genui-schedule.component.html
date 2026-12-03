@@ -47,7 +47,7 @@
                       [style.--track]="entry.track"
                       [style.--track-start]="trackStart(entry) + '%'"
                       [style.--track-width]="trackWidth(entry) + '%'"
-                      [style.--event-color]="entry.event.color ?? null"
+                      [style.--event-color]="eventColor(entry)"
                       (click)="activate(entry, row, rowIndex, eventIndex)"
                       (mouseenter)="hover(rowIndex, eventIndex)"
                       (mouseleave)="clearHover()"

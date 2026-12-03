@@ -10,6 +10,7 @@ import {
   parseTimeValue,
   rangeBounds,
   repairSchedule,
+  safeScheduleColor,
   scheduleMinutes,
   validateSchedule,
 } from "./schedule-data";
@@ -99,6 +100,128 @@ describe("generateAxisTicks", () => {
     const { ticks } = generateAxisTicks({ start: "2026-11-03 22:00", end: "2026-11-04 02:00" }, "datetime");
     expect(ticks[0]).toMatchObject({ label: "11/03 22:00" });
     expect(ticks.at(-1)).toMatchObject({ label: "02:00" });
+  });
+
+  it("caps extreme date spans at the two-tick start/end fallback", () => {
+    for (const axis of [
+      { start: "1900-01-01", end: "2999-12-31" },
+      { start: "1000-01-01", end: "9999-12-31" },
+    ]) {
+      const { ticks, dayColumns } = generateAxisTicks(axis, "date");
+      expect(ticks.length).toBeLessThanOrEqual(32);
+      expect(ticks).toHaveLength(2);
+      expect(ticks[0]).toMatchObject({ pos: 0 });
+      expect(ticks.at(-1)).toMatchObject({ pos: 100 });
+      expect(ticks[0]?.label).toBeTruthy();
+      expect(ticks.at(-1)?.label).toBeTruthy();
+      expect(dayColumns).toBeUndefined();
+    }
+  });
+
+  it("caps extreme datetime spans across centuries at the two-tick fallback", () => {
+    const { ticks, dayColumns } = generateAxisTicks(
+      { start: "1900-01-01 00:00", end: "2999-12-31 23:59" },
+      "datetime",
+    );
+    expect(ticks.length).toBeLessThanOrEqual(32);
+    expect(ticks).toHaveLength(2);
+    expect(ticks[0]).toMatchObject({ pos: 0 });
+    expect(ticks.at(-1)).toMatchObject({ pos: 100 });
+    expect(dayColumns).toBeUndefined();
+  });
+});
+
+describe("safeScheduleColor", () => {
+  it("accepts allowlisted literal colours and host tokens", () => {
+    const allowed = [
+      "#fff",
+      "#fb923c",
+      "#fb923cff",
+      "rgb(1, 2, 3)",
+      "rgba(1, 2, 3, 0.5)",
+      "hsl(210, 40%, 50%)",
+      "hsla(210, 40%, 50%, 0.5)",
+      "var(--dsw-static-deepseek-400)",
+      "var(--dsw-static-deepseek-400, #5b6ee1)",
+    ];
+    for (const value of allowed) {
+      expect(safeScheduleColor(value)).toBe(value);
+    }
+    expect(safeScheduleColor("  #fb923c  ")).toBe("#fb923c");
+  });
+
+  it("rejects unsafe, overlong and non-string values", () => {
+    const rejectedStrings = [
+      "url(javascript:alert(1))",
+      "expression(alert(1))",
+      "#fb923c; background:url(javascript:alert(1))",
+      "rgb(1,2,3);x",
+      "javascript:alert(1)",
+      "#gggggg",
+      `#${"a".repeat(64)}`,
+    ];
+    for (const value of rejectedStrings) {
+      expect(safeScheduleColor(value)).toBeUndefined();
+    }
+    for (const value of [undefined, null, 42, Number.NaN, true, {}, [], ["#fff"]]) {
+      expect(safeScheduleColor(value)).toBeUndefined();
+    }
+  });
+
+  it("rejects envelope-shaped but invalid colours and wrong arity", () => {
+    const rejected = [
+      "#abcde",
+      "#abcdefa",
+      "rgba(1,2,3)",
+      "rgb(foo)",
+      "hsl(foo)",
+      "var(--dsw-x, #abcde)",
+      "rgba(0;background:url(https://evil.example/leak.gif)",
+      "rgba(0;background-image:evil)",
+      "hsl(0;background:red",
+      "rgba(1, 2, 3, 0.5, 6)",
+      "hsla(1, 2%, 3%)",
+      "rgb(1 2)",
+      "hsl(240 100%)",
+      "var(--dsw-x, #abcdefa)",
+      "rgb(1;2;3)",
+      "#abcde;background:red",
+    ];
+    for (const value of rejected) {
+      expect(safeScheduleColor(value)).toBeUndefined();
+    }
+  });
+
+  it("accepts valid hex lengths and both comma and modern space syntax", () => {
+    const accepted = [
+      "#abc",
+      "#abcd",
+      "#aabbcc",
+      "#aabbccdd",
+      "rgb(1, 2, 3)",
+      "rgba(1, 2, 3, 0.5)",
+      "rgb(0 0 0 / 50%)",
+      "rgba(0 0 0 / 0.5)",
+      "hsl(240 100% 50%)",
+      "hsl(240, 100%, 50%)",
+      "hsla(240, 100%, 50%, 0.5)",
+      "hsl(240deg 100% 50% / 50%)",
+      "var(--dsw-x)",
+      "var(--dsw-x, #fff)",
+      "var(--dsw-x, #aabbccdd)",
+    ];
+    for (const value of accepted) {
+      expect(safeScheduleColor(value)).toBe(value);
+    }
+  });
+
+  it("accepts exactly 64 characters and rejects anything longer", () => {
+    const atLimit = `var(--dsw-${"a".repeat(53)})`;
+    const overLimit = `var(--dsw-${"a".repeat(54)})`;
+    expect(atLimit).toHaveLength(64);
+    expect(overLimit).toHaveLength(65);
+    expect(safeScheduleColor(atLimit)).toBe(atLimit);
+    expect(safeScheduleColor(overLimit)).toBeUndefined();
   });
 });
 

@@ -192,7 +192,7 @@
         <span
           [class]="task.event.milestone ? 'genui-gantt__swatch-diamond' : 'genui-gantt__swatch'"
           [attr.data-tone]="task.event.tone ?? null"
-          [style.--event-color]="task.event.color ?? null"
+          [style.--event-color]="eventColor(task.event)"
           aria-hidden="true"
         ></span>
         <div class="genui-gantt__task-meta">
@@ -282,7 +282,7 @@
                 <span
                   [class]="task.event.milestone ? 'genui-gantt__tooltip-diamond' : 'genui-gantt__tooltip-swatch'"
                   [attr.data-tone]="task.event.tone ?? null"
-                  [style.--event-color]="task.event.color ?? null"
+                  [style.--event-color]="eventColor(task.event)"
                   aria-hidden="true"
                 ></span>
                 <strong class="genui-gantt__tooltip-title">{{ task.event.label }}</strong>
