@@ -73,7 +73,7 @@
     "pwa": "npx rimraf .angular && npm run build:prod && npx http-server www -p 8110"
   },
   "author": "Tiago Venceslau and Contributors",
-  "license": "MPL-2.0 OR AGPL-3.0",
+  "license": "MPL-2.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/decaf-ts/for-angular.git"
@@ -133,9 +133,9 @@
     "@decaf-ts/as-zod": "^1.17.1",
     "@decaf-ts/cli": "^0.14.1",
     "@decaf-ts/crypto": "^0.18.0",
-    "@decaf-ts/for-nest": "^0.19.0",
-    "@decaf-ts/for-typeorm": "^0.17.0",
-    "@decaf-ts/integrations": "^0.16.0",
+    "@decaf-ts/for-nest": "^0.20.0",
+    "@decaf-ts/for-typeorm": "^0.18.1",
+    "@decaf-ts/integrations": "^0.17.0",
     "@faker-js/faker": "^10.4.0",
     "@google-cloud/secret-manager": "^5.6.0",
     "@google-cloud/storage": "^7.21.0",
@@ -162,6 +162,7 @@
     "@types/bwip-js": "^3.2.3",
     "@types/jest": "^30.0.0",
     "@types/node": "^22.15.24",
+    "@types/twitter-text": "3.1.10",
     "@worktile/gantt": "^21.0.0",
     "acorn": "^8.18.0",
     "acorn-walk": "^8.3.5",
@@ -221,8 +222,7 @@
     "zod": "^4.6.7",
     "zone.js": "^0.15.1",
     "@decaf-ts/utils": "^2.3.0",
-    "@decaf-ts/for-testing": "^1.3.7",
-    "@types/twitter-text": "3.1.10"
+    "@decaf-ts/for-testing": "^1.4.0"
   },
   "peerDependencies": {
     "@ai-sdk/angular": "^3.0.166",
@@ -245,7 +245,7 @@
     "@codemirror/theme-one-dark": "^6.1.3",
     "@codemirror/view": "^6.43.14",
     "@cortex-js/compute-engine": "^0.147.0",
-    "@decaf-ts/as-graph": "^0.10.0",
+    "@decaf-ts/as-graph": "^0.11.5",
     "@ionic/angular": "^8.8.19",
     "@ngx-translate/core": "^17.0.0",
     "@ngx-translate/http-loader": "^17.0.0",
@@ -377,16 +377,16 @@
     "@decaf-ts/for-testing": "$@decaf-ts/for-testing"
   },
   "dependencies": {
-    "@decaf-ts/core": "^0.37.0",
+    "@decaf-ts/core": "^0.40.0",
     "@decaf-ts/db-decorators": "^0.21.0",
     "@decaf-ts/decoration": "^0.20.2",
-    "@decaf-ts/decorator-validation": "^1.25.0",
-    "@decaf-ts/for-http": "^0.23.0",
+    "@decaf-ts/decorator-validation": "^1.26.0",
+    "@decaf-ts/for-http": "^0.24.0",
     "@decaf-ts/injectable-decorators": "^1.22.0",
     "@decaf-ts/logging": "^0.30.3",
-    "@decaf-ts/styles": "^0.8.3",
+    "@decaf-ts/styles": "^0.8.4",
     "@decaf-ts/transactional-decorators": "^0.15.0",
-    "@decaf-ts/ui-decorators": "^0.23.0",
+    "@decaf-ts/ui-decorators": "^0.25.0",
     "twitter-text": "3.1.0"
   }
 }
