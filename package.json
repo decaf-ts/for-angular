@@ -132,10 +132,10 @@
     "@decaf-ts/as-graph": "^0.11.5",
     "@decaf-ts/as-zod": "^1.17.1",
     "@decaf-ts/cli": "^0.14.1",
-    "@decaf-ts/crypto": "^0.18.0",
-    "@decaf-ts/for-nest": "^0.20.0",
-    "@decaf-ts/for-typeorm": "^0.18.1",
-    "@decaf-ts/integrations": "^0.17.0",
+    "@decaf-ts/crypto": "^1.0.0",
+    "@decaf-ts/for-nest": "^1.0.0",
+    "@decaf-ts/for-typeorm": "^1.0.0",
+    "@decaf-ts/integrations": "^1.0.0",
     "@faker-js/faker": "^10.4.0",
     "@google-cloud/secret-manager": "^5.6.0",
     "@google-cloud/storage": "^7.21.0",
@@ -377,16 +377,16 @@
     "@decaf-ts/for-testing": "$@decaf-ts/for-testing"
   },
   "dependencies": {
-    "@decaf-ts/core": "^0.40.0",
+    "@decaf-ts/core": "^1.0.0",
     "@decaf-ts/db-decorators": "^0.21.0",
     "@decaf-ts/decoration": "^0.20.2",
     "@decaf-ts/decorator-validation": "^1.26.0",
-    "@decaf-ts/for-http": "^0.24.0",
+    "@decaf-ts/for-http": "^1.0.0",
     "@decaf-ts/injectable-decorators": "^1.22.0",
     "@decaf-ts/logging": "^0.30.3",
-    "@decaf-ts/styles": "^0.8.4",
+    "@decaf-ts/styles": "^1.0.0",
     "@decaf-ts/transactional-decorators": "^0.15.0",
-    "@decaf-ts/ui-decorators": "^0.25.0",
+    "@decaf-ts/ui-decorators": "^1.0.0",
     "twitter-text": "3.1.0"
   }
 }
