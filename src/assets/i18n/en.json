@@ -1,7 +1,7 @@
 {
   "featureFlags": {
     "title": "Feature Flags",
-    "intro": "Toggle the builtin in-memory provider and watch each gate react live. Feature-flag gates always remove the gated element from the DOM, while the pre-existing hide decorators keep it in the form.",
+    "intro": "Toggle the builtin in-memory provider and watch each gate react live. Feature-flag gates always remove the gated element from the DOM, while the pre-existing hide decorators keep it in the DOM but hidden and exclude it from form participation unless includeHidden.",
     "provider_active": "Active provider",
     "provider_default": "Default provider",
     "loading": "Configuring the builtin feature-flag provider…",
@@ -39,7 +39,7 @@
       },
       "baseline": {
         "title": "Baseline hide vs render",
-        "hint": "@hideFor stays in the DOM but hidden and keeps its mandatory value; @renderIf removes the host. @hideOn(DELETE) shows the operation-scoped hide path."
+        "hint": "@hideFor/@hideOn stay in the DOM but hidden and are excluded from form registration and the submitted payload unless includeHidden; @renderIf removes the host. @hideOn(DELETE) shows the operation-scoped hide path."
       },
       "stacked": {
         "title": "Stacked gates, both orders",
@@ -51,7 +51,7 @@
       },
       "form": {
         "title": "Form participation",
-        "hint": "A hidden mandatory field stays in form.value and is submitted; a render-removed field contributes no control, validator or value; a feature-flag field always behaves like a render gate."
+        "hint": "A hidden field contributes no control, validator or value unless includeHidden; a render-removed field has no host at all; a feature-flag field always behaves like a render gate."
       },
       "evaluation": {
         "title": "Evaluation details",

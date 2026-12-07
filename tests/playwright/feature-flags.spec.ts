@@ -3,7 +3,9 @@
  * @description Functional end-to-end tests for the lazy-loaded `/feature-flags`
  * demo route (SAA-2446, manifest v6.5). Proves the live rendering decision for
  * every gate family: feature-flag gates render-remove their host, baseline hide
- * gates keep a hidden control/value, stacked gates are order independent, and
+ * gates keep the host DOM-hidden while excluding it from form participation
+ * (Variant B, restored only by `includeHidden`), baseline render gates
+ * render-remove the host, stacked gates are order independent, and
  * `match:"any"`/`match:"all"` composition behaves as specified. Requires the
  * dev server on port 8110 (started by playwright.config.ts).
  */
@@ -207,39 +209,72 @@ test.describe('feature-flags demo — live render decisions', () => {
     );
   });
 
-  test('baseline hide keeps a hidden control and value; baseline render removes the host', async ({ page }) => {
+  test('baseline hide keeps its host DOM-hidden but drops the control/value/payload; baseline render removes the host', async ({ page }) => {
     await openPage(page);
 
-    // Default: baseline namespace is denied -- hide stays present-but-hidden,
-    // render is removed entirely.
+    // Default: baseline namespace is denied. Variant B resolves
+    // `visibility.hidden === true` for `hiddenRequired`, so it stays in the
+    // render tree (DOM-hide) but does not register a control, value or payload
+    // entry unless `includeHidden` is set.
     await expect(page.locator('[data-testid="ff-toggle-baseline-denied"]')).toBeChecked();
+
     const hiddenHost = page.locator('[data-testid="ff-baseline-hiddenRequired"]');
     await expect(hiddenHost).toHaveCount(1);
     await expect(hiddenHost).toBeHidden();
     await expect(page.locator('[data-testid="ff-baseline-renderRequired"]')).toHaveCount(0);
 
-    await expect(page.locator('[data-testid="ff-form-controls"]')).toContainText(
+    // @hideFor (DOM-hide): host present, but excluded from form participation.
+    await expect(page.locator('[data-testid="ff-form-controls"]')).not.toContainText(
       'hiddenRequired'
     );
-    await expect(page.locator('[data-testid="ff-form-controls"]')).not.toContainText(
-      'renderRequired'
+    await expect(page.locator('[data-testid="ff-form-values"]')).not.toContainText(
+      'hiddenRequired'
     );
-
-    // The hidden field keeps participating in the form with its value intact.
-    await expect(page.locator('[data-testid="ff-form-values"]')).toContainText(
+    await expect(page.locator('[data-testid="ff-form-values"]')).not.toContainText(
       'kept-hidden-value'
     );
 
+    // @renderIf (render gate): removed host, so no control and no value either.
+    await expect(page.locator('[data-testid="ff-form-controls"]')).not.toContainText(
+      'renderRequired'
+    );
+    await expect(page.locator('[data-testid="ff-form-values"]')).not.toContainText(
+      'renderRequired'
+    );
+
+    // Ungated fields keep participating.
+    await expect(page.locator('[data-testid="ff-form-controls"]')).toContainText('alwaysField');
+    await expect(page.locator('[data-testid="ff-form-values"]')).toContainText('always-value');
+
     await page.locator('[data-testid="ff-form-submit"]').click();
     const payload = page.locator('[data-testid="ff-form-payload"]');
-    await expect(payload).toContainText('hiddenRequired');
-    await expect(payload).toContainText('kept-hidden-value');
+    await expect(payload).toBeVisible();
+    await expect(payload).not.toContainText('hiddenRequired');
+    await expect(payload).not.toContainText('kept-hidden-value');
     await expect(payload).not.toContainText('renderRequired');
 
-    // Allow the baseline namespace: hide becomes visible, render reappears.
+    // Allow the baseline namespace: hide becomes visible, render reappears, and
+    // both fields rejoin the form.
     await setToggle(page, 'ff-toggle-baseline-denied', false);
     await expect(page.locator('[data-testid="ff-baseline-hiddenRequired"]')).toBeVisible();
     await expect(page.locator('[data-testid="ff-baseline-renderRequired"]')).toHaveCount(1);
+    await expect(page.locator('[data-testid="ff-form-controls"]')).toContainText(
+      'hiddenRequired'
+    );
+    await expect(page.locator('[data-testid="ff-form-controls"]')).toContainText(
+      'renderRequired'
+    );
+    await expect(page.locator('[data-testid="ff-form-values"]')).toContainText(
+      'kept-hidden-value'
+    );
+    await expect(page.locator('[data-testid="ff-form-values"]')).toContainText(
+      'render-removed-value'
+    );
+
+    await page.locator('[data-testid="ff-form-submit"]').click();
+    await expect(payload).toContainText('hiddenRequired');
+    await expect(payload).toContainText('kept-hidden-value');
+    await expect(payload).toContainText('renderRequired');
   });
 
   test('@hideOn hides the operation field only when the operation is DELETE', async ({ page }) => {

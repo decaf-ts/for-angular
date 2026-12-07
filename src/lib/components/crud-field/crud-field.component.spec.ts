@@ -530,6 +530,60 @@ describe('CrudFieldComponent', () => {
     expect(component.formGroup.disabled).toBeTruthy();
     expect(input.disabled).toBeTruthy();
   });
+
+  // Contract v2: rendering reads the engine-resolved `visibility.hidden` input,
+  // never the authored `hidden` union. `ngOnInit` must not rewrite authored
+  // metadata (the SAA-3049 array -> boolean mutation is gone).
+  it('hides the rendered field from the resolved visibility input and preserves authored hidden', () => {
+    const authored: any = [OperationKeys.CREATE];
+    component.hidden = authored;
+    component.visibility = { hidden: true };
+    fixture.detectChanges();
+
+    expect(component.isHidden).toBe(true);
+    // Authored metadata is left verbatim: same reference, same array shape.
+    expect(component.hidden).toBe(authored);
+    expect(component.hidden).toEqual([OperationKeys.CREATE]);
+
+    const input = fixture.nativeElement.querySelector('ion-input');
+    expect(input).toBeTruthy();
+    expect(input.hidden).toBe(true);
+  });
+
+  it('shows the rendered field when resolved visibility.hidden is false, regardless of authored hidden', () => {
+    const authored: any = [OperationKeys.CREATE];
+    component.hidden = authored;
+    component.visibility = { hidden: false };
+    fixture.detectChanges();
+
+    expect(component.isHidden).toBe(false);
+    expect(component.hidden).toBe(authored);
+    expect(component.hidden).toEqual([OperationKeys.CREATE]);
+
+    const input = fixture.nativeElement.querySelector('ion-input');
+    expect(input).toBeTruthy();
+    expect(input.hidden).toBe(false);
+  });
+
+  it('defaults to visible when visibility is undefined and never rewrites authored hidden', () => {
+    const authored: any = [OperationKeys.CREATE];
+    component.hidden = authored;
+    component.visibility = undefined;
+    fixture.detectChanges();
+
+    expect(component.isHidden).toBe(false);
+    expect(component.hidden).toBe(authored);
+    expect(component.hidden).toEqual([OperationKeys.CREATE]);
+  });
+
+  it('ignores a plain boolean authored hidden when visibility is absent', () => {
+    component.hidden = true;
+    component.visibility = undefined;
+    fixture.detectChanges();
+
+    expect(component.isHidden).toBe(false);
+    expect(component.hidden).toBe(true);
+  });
 });
 
 describe('NgxFormService.getFormData checkbox group', () => {

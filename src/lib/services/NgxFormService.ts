@@ -83,10 +83,12 @@ export class NgxFormService {
 
   /**
    * @description Resolves whether a field must be excluded from form participation.
-   * @summary Option B: a field kept in the render tree with boolean `hidden === true`
-   * (or an ancestor/class hidden root) does not register a control, validate, or
-   * submit unless the explicit `includeHidden` opt-in is set. Legacy
-   * `CrudOperationKeys[]` operation gates are not affected.
+   * @summary Contract v2: the rendering engine resolves visibility once into
+   * `props.visibility.hidden`. A field whose resolved `hidden` is `true` (on itself or
+   * an ancestor) is kept in the render tree but does not register a form control, run
+   * validation, or submit. Setting the explicit `includeHidden: true` opt-in on the
+   * field or its parent restores participation for that subtree. Authored `props.hidden`
+   * metadata is never consulted here.
    * @param {Partial<IFormComponentProperties>} [props] - Field properties.
    * @param {Partial<IFormComponentProperties>} [parentProps] - Inherited parent properties.
    * @return {boolean} `true` when the field must be skipped by the form service.
@@ -98,7 +100,7 @@ export class NgxFormService {
     parentProps: Partial<IFormComponentProperties> = {}
   ): boolean {
     if (props?.['includeHidden'] === true || parentProps?.['includeHidden'] === true) return false;
-    return props?.['hidden'] === true || parentProps?.['hidden'] === true;
+    return props?.['visibility']?.['hidden'] === true || parentProps?.['visibility']?.['hidden'] === true;
   }
 
   /**
@@ -542,7 +544,9 @@ export class NgxFormService {
    * @description Creates a form from UI model metadata children.
    * @summary Generates a FormGroup from an array of UIModelMetadata objects, extracting component
    * properties and creating appropriate form controls. This method is specifically designed to work
-   * with the UI decorator system and provides automatic form generation from metadata.
+   * with the UI decorator system and provides automatic form generation from metadata. Contract v2:
+   * each child carries the engine-resolved `props.visibility.hidden`, which `resolvesHidden` reads
+   * directly to skip hidden fields; no authored `hidden` metadata is re-evaluated here.
    * @param {string} id - Unique identifier for the form
    * @param {boolean} [registry=false] - Whether to register the created form in the global registry
    * @param {UIModelMetadata[]} [children] - Array of UI model metadata objects to create controls from

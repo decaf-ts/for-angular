@@ -1,7 +1,7 @@
 {
   "featureFlags": {
     "title": "Feature Flags",
-    "intro": "Ative e desative o fornecedor em memória integrado e veja cada gate reagir ao vivo. Os gates de feature flag removem sempre o elemento do DOM, enquanto os decoradores de ocultação existentes o mantêm no formulário.",
+    "intro": "Ative e desative o fornecedor em memória integrado e veja cada gate reagir ao vivo. Os gates de feature flag removem sempre o elemento do DOM, enquanto os decoradores de ocultação existentes o mantêm no DOM mas oculto e excluído da participação no formulário, a menos que includeHidden.",
     "provider_active": "Fornecedor ativo",
     "provider_default": "Fornecedor predefinido",
     "loading": "A configurar o fornecedor de feature flags integrado…",
@@ -39,7 +39,7 @@
       },
       "baseline": {
         "title": "Ocultação vs renderização base",
-        "hint": "@hideFor permanece no DOM mas oculto e mantém o valor obrigatório; @renderIf remove o host. @hideOn(DELETE) mostra o caminho de ocultação por operação."
+        "hint": "@hideFor/@hideOn permanecem no DOM mas ocultos e ficam excluídos do registo do formulário e do payload submetido, a menos que includeHidden; @renderIf remove o host. @hideOn(DELETE) mostra o caminho de ocultação por operação."
       },
       "stacked": {
         "title": "Gates empilhados, ambas as ordens",
@@ -51,7 +51,7 @@
       },
       "form": {
         "title": "Participação no formulário",
-        "hint": "Um campo obrigatório oculto permanece em form.value e é submetido; um campo removido por renderização não contribui com controlo, validador ou valor; um campo de feature flag comporta-se sempre como gate de renderização."
+        "hint": "Um campo oculto não contribui com controlo, validador nem valor, a menos que includeHidden; um campo removido por renderização não tem host algum; um campo de feature flag comporta-se sempre como gate de renderização."
       },
       "evaluation": {
         "title": "Detalhes de avaliação",

@@ -46,9 +46,11 @@ interface EvaluationRow {
  * - all feature-flag gates (`@featureFlag`, `@featureRender`, `@featureHide`)
  *   are render gates — denied means the host is absent from the DOM, with no
  *   control and no submitted value;
- * - the pre-existing `@hideFor`/`@hideOn`/`@hidden` baseline stays a DOM-hide —
- *   present but invisible, control + validators + value retained and submitted;
- * - the pre-existing `@renderIf`/`@showFor` baseline stays a render gate.
+ * - the pre-existing `@hideFor`/`@hideOn`/`@hidden` baseline stays in the DOM
+ *   but hidden, and is excluded from form registration and the submitted
+ *   payload unless `includeHidden`;
+ * - the pre-existing `@renderIf`/`@showFor` baseline stays a render gate that
+ *   removes the host.
  *
  * @category Demo Pages
  */
@@ -232,6 +234,6 @@ export class FeatureFlagsPage implements OnInit {
   }
 
   protected isHidden(child: any): boolean {
-    return child?.props?.hidden === true;
+    return child?.props?.visibility?.hidden === true;
   }
 }

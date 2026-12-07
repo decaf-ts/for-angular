@@ -22,11 +22,20 @@ const imports = [
   }),
 ];
 
-function childWithHidden(hidden: unknown): KeyValue {
-  return { props: { hidden } } as KeyValue;
+function childWithVisibility(hidden: unknown): KeyValue {
+  return { props: { visibility: { hidden } } } as KeyValue;
 }
 
-describe('LayoutComponent isHidden', () => {
+function childWithAuthoredHidden(
+  hidden: unknown,
+  visibility?: { hidden: unknown }
+): KeyValue {
+  const props: Record<string, unknown> = { hidden };
+  if (visibility !== undefined) props['visibility'] = visibility;
+  return { props } as KeyValue;
+}
+
+describe('LayoutComponent isHidden (contract v2)', () => {
   let component: LayoutComponent;
   let fixture: ComponentFixture<LayoutComponent>;
 
@@ -40,58 +49,66 @@ describe('LayoutComponent isHidden', () => {
     component = fixture.componentInstance;
   }));
 
-  it('treats hidden = true as hidden for any operation', () => {
-    expect(component.isHidden(childWithHidden(true), 'create')).toBe(true);
-    expect(component.isHidden(childWithHidden(true), 'update')).toBe(true);
-    expect(component.isHidden(childWithHidden(true), undefined)).toBe(true);
+  it('reads only the resolved props.visibility.hidden boolean', () => {
+    expect(component.isHidden(childWithVisibility(true))).toBe(true);
+    expect(component.isHidden(childWithVisibility(false))).toBe(false);
   });
 
-  it('treats hidden = false as visible', () => {
-    expect(component.isHidden(childWithHidden(false), 'create')).toBe(false);
-  });
-
-  it('treats hidden = undefined as visible', () => {
-    expect(component.isHidden(childWithHidden(undefined), 'create')).toBe(false);
-  });
-
-  it('treats hidden = null as visible', () => {
-    expect(component.isHidden(childWithHidden(null), 'create')).toBe(false);
+  it('treats a missing/undefined visibility or non-boolean hidden as visible', () => {
+    expect(component.isHidden(childWithVisibility(undefined))).toBe(false);
+    expect(component.isHidden(childWithVisibility(null))).toBe(false);
+    expect(component.isHidden(childWithVisibility('true'))).toBe(false);
+    expect(component.isHidden(childWithVisibility(1))).toBe(false);
   });
 
   it('treats a missing child/props as visible', () => {
-    expect(component.isHidden(undefined as unknown as KeyValue, 'create')).toBe(false);
-    expect(component.isHidden({} as KeyValue, 'create')).toBe(false);
-    expect(component.isHidden({ props: {} } as KeyValue, 'create')).toBe(false);
+    expect(component.isHidden(undefined as unknown as KeyValue)).toBe(false);
+    expect(component.isHidden({} as KeyValue)).toBe(false);
+    expect(component.isHidden({ props: {} } as KeyValue)).toBe(false);
   });
 
-  it('matches an array of operations via includes', () => {
-    const child = childWithHidden(['create']);
-    expect(component.isHidden(child, 'create')).toBe(true);
-    expect(component.isHidden(child, 'update')).toBe(false);
-  });
-
-  it('matches an exact string operation via equality', () => {
-    const child = childWithHidden('create');
-    expect(component.isHidden(child, 'create')).toBe(true);
-    expect(component.isHidden(child, 'update')).toBe(false);
-  });
-
-  it('invokes a mapper function and coerces the result to boolean', () => {
-    const child = childWithHidden((operation: string) => operation === 'create');
-    expect(component.isHidden(child, 'create')).toBe(true);
-    expect(component.isHidden(child, 'update')).toBe(false);
-  });
-
-  it('returns false instead of throwing when the mapper function throws', () => {
-    const child = childWithHidden(() => {
-      throw new Error('mapper failure');
+  it('never evaluates the authored hidden union (arrays, strings, mappers)', () => {
+    // Contract v2: the engine, not the layout, resolves authored metadata. An
+    // authored shape alone must never hide a column and must never be invoked.
+    const mapper = jest.fn(() => true);
+    const throwing = jest.fn(() => {
+      throw new Error('mapper should not be called by the layout');
     });
-    expect(() => component.isHidden(child, 'create')).not.toThrow();
-    expect(component.isHidden(child, 'create')).toBe(false);
+    const authoredShapes = [
+      true,
+      false,
+      ['create'],
+      'create',
+      mapper,
+      throwing,
+      null,
+      undefined,
+      42,
+      {},
+    ];
+
+    authoredShapes.forEach((hidden) => {
+      expect(component.isHidden(childWithAuthoredHidden(hidden))).toBe(false);
+    });
+    expect(mapper).not.toHaveBeenCalled();
+    expect(throwing).not.toHaveBeenCalled();
   });
 
-  it('treats an unknown hidden shape as visible', () => {
-    expect(component.isHidden(childWithHidden(42), 'create')).toBe(false);
-    expect(component.isHidden(childWithHidden({}), 'create')).toBe(false);
+  it('lets the resolved visibility override any authored hidden value', () => {
+    // Authored says hidden, resolved says visible.
+    expect(component.isHidden(childWithAuthoredHidden(true, { hidden: false }))).toBe(false);
+    // Authored says visible, resolved says hidden.
+    expect(component.isHidden(childWithAuthoredHidden(false, { hidden: true }))).toBe(true);
+    // Authored operation array for the current op but resolved visible.
+    expect(component.isHidden(childWithAuthoredHidden(['create'], { hidden: false }))).toBe(false);
+  });
+
+  it('does not throw for any authored hidden shape', () => {
+    const throwing = () => {
+      throw new Error('mapper failure');
+    };
+    [true, false, ['create'], 'create', throwing, null, undefined, 42, {}].forEach((hidden) => {
+      expect(() => component.isHidden(childWithAuthoredHidden(hidden))).not.toThrow();
+    });
   });
 });

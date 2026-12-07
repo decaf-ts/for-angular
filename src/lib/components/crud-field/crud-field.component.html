@@ -1,5 +1,5 @@
 @if (isReadOnlyOperation) {
-  @if (!hidden) {
+  @if (!isHidden) {
     <ng-container>
       <div>
         <ion-item
@@ -74,7 +74,7 @@
             (ionChange)="handleModalChildChanges($event, formControl)"
             [id]="name"
             [mode]="'md'"
-            [hidden]="hidden"
+            [hidden]="isHidden"
             [autoGrow]="true"
             [minlength]="minlength !== undefined ? minlength : null"
             [maxlength]="maxlength !== undefined ? maxlength : null"
@@ -95,7 +95,7 @@
           @if (!options?.length) {
             <ion-item
               class="dcf-width-1-1"
-              [hidden]="hidden"
+              [hidden]="isHidden"
               [class.dcf-field-readonly]="option?.readonly || option?.disabled"
             >
               <ion-checkbox
@@ -105,7 +105,7 @@
                 [id]="name"
                 [mode]="'md'"
                 [errorText]="getErrors(container)"
-                [hidden]="hidden"
+                [hidden]="isHidden"
                 [labelPlacement]="labelPlacement"
                 [justify]="justify || 'start'"
                 [value]="value"
@@ -211,7 +211,7 @@
                   (ionChange)="handleModalChildChanges($event, formControl)"
                   [id]="path + '-' + $index"
                   [mode]="'md'"
-                  [hidden]="hidden"
+                  [hidden]="isHidden"
                   [labelPlacement]="labelPlacement"
                   [alignment]="alignment"
                   [justify]="justify"
@@ -254,7 +254,7 @@
               expandedIcon="chevron-up-outline"
               [interface]="interface"
               [mode]="'md'"
-              [hidden]="hidden || !options?.length"
+              [hidden]="isHidden || !options?.length"
               [labelPlacement]="labelPlacement"
               [label]="label | translate"
               [value]="value ?? null"
@@ -329,7 +329,7 @@
             [id]="name"
             [type]="type"
             [mode]="'md'"
-            [hidden]="hidden"
+            [hidden]="isHidden"
             [inputmode]="inputmode ?? undefined"
             [labelPlacement]="labelPlacement"
             [minlength]="minlength !== undefined ? minlength : null"

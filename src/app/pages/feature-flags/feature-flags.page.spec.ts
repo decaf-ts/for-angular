@@ -16,8 +16,12 @@ import { FeatureFlagsFormDemoModel } from './feature-flags.models';
 import { FeatureFlagsPage } from './feature-flags.page';
 import type { FeatureFlagDemoKey } from 'src/app/services/feature-flag-demo.service';
 
+interface VisibilityDecision {
+  hidden?: boolean;
+}
+
 interface ChildDefinition {
-  props?: Record<string, unknown>;
+  props?: Record<string, unknown> & { visibility?: VisibilityDecision };
   children?: ChildDefinition[];
 }
 
@@ -248,7 +252,9 @@ describe('FeatureFlagsPage — manifest v6.5 demo contract (SAA-2446)', () => {
       const def = page.baselineDef();
       const hiddenChild = childNamed(def, 'hiddenRequired');
       expect(hiddenChild).toBeDefined();
-      expect(hiddenChild?.props?.['hidden']).toBe(true);
+      // Contract v2: @hideFor is a visibility gate, never an authored `hidden`.
+      expect(hiddenChild?.props?.visibility?.hidden).toBe(true);
+      expect(hiddenChild?.props?.['hidden']).toBeUndefined();
       expect(childNamed(def, 'renderRequired')).toBeUndefined();
       expect(childNamed(def, 'alwaysField')).toBeDefined();
 
@@ -268,7 +274,8 @@ describe('FeatureFlagsPage — manifest v6.5 demo contract (SAA-2446)', () => {
       const def = page.baselineDef();
       const hiddenChild = childNamed(def, 'hiddenRequired');
       expect(hiddenChild).toBeDefined();
-      expect(hiddenChild?.props?.['hidden']).not.toBe(true);
+      expect(hiddenChild?.props?.visibility?.hidden).toBe(false);
+      expect(hiddenChild?.props?.['hidden']).toBeUndefined();
       expect(childNamed(def, 'renderRequired')).toBeDefined();
 
       const formState = page.formState();
@@ -283,7 +290,7 @@ describe('FeatureFlagsPage — manifest v6.5 demo contract (SAA-2446)', () => {
       const create = page.operationDef();
       const createField = childNamed(create, 'operationField');
       expect(createField).toBeDefined();
-      expect(createField?.props?.['hidden']).not.toBe(true);
+      expect(createField?.props?.visibility?.hidden).toBe(false);
 
       page.toggleOperation();
       expect(page.operationIsDelete()).toBe(true);
@@ -291,7 +298,10 @@ describe('FeatureFlagsPage — manifest v6.5 demo contract (SAA-2446)', () => {
       const del = page.operationDef();
       const deleteField = childNamed(del, 'operationField');
       expect(deleteField).toBeDefined();
-      expect(deleteField?.props?.['hidden']).toBe(true);
+      // Contract v2: @hideOn keeps the authored operations array verbatim on
+      // props.hidden; the resolved decision is props.visibility.hidden.
+      expect(deleteField?.props?.['hidden']).toEqual(['delete']);
+      expect(deleteField?.props?.visibility?.hidden).toBe(true);
     });
   });
 

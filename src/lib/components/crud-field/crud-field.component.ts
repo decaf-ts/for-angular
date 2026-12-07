@@ -12,7 +12,7 @@ import { FormArray, FormControl, FormGroup, ReactiveFormsModule } from '@angular
 import { OrderDirection } from '@decaf-ts/core';
 import { CrudOperations, OperationKeys } from '@decaf-ts/db-decorators';
 import { Model, Primitives } from '@decaf-ts/decorator-validation';
-import { CrudOperationKeys, HTML5InputTypes } from '@decaf-ts/ui-decorators';
+import { CrudOperationKeys, HTML5InputTypes, UIVisibilityProps } from '@decaf-ts/ui-decorators';
 import {
   IonBadge,
   IonCheckbox,
@@ -277,14 +277,39 @@ export class CrudFieldComponent extends NgxFormFieldDirective implements OnInit,
 
   /**
    * @description Whether the field should be hidden.
-   * @summary When true, the field will not be visible in the UI but will still be part of the form model.
-   * This is useful for fields that need to be included in form submission but should not be displayed to the user.
+   * @summary Authored visibility metadata supplied by the model/decorators. Deprecated on
+   * the consumer path: the rendering engine publishes the resolved decision on
+   * {@link CrudFieldComponent.visibility}, which drives rendering.
    *
-   * @type {boolean}
+   * @type {boolean | CrudOperationKeys[]}
    * @memberOf CrudFieldComponent
    */
   @Input()
   override hidden: boolean | CrudOperationKeys[] = false;
+
+  /**
+   * @description Resolved visibility decision for the current render pass.
+   * @summary Contract v2: the rendering engine resolves visibility once into
+   * `visibility.hidden`. The component reads this boolean and never re-evaluates the
+   * authored `hidden` union.
+   *
+   * @type {UIVisibilityProps}
+   * @memberOf CrudFieldComponent
+   */
+  @Input()
+  visibility?: UIVisibilityProps;
+
+  /**
+   * @description Whether the field is hidden for the current render pass.
+   * @summary Reads the engine-resolved contract-v2 decision `visibility.hidden`.
+   * The authored `hidden` metadata is never evaluated here.
+   *
+   * @type {boolean}
+   * @memberOf CrudFieldComponent
+   */
+  get isHidden(): boolean {
+    return this.visibility?.hidden === true;
+  }
 
   /**
    * @description Maximum allowed value for the field.
@@ -684,11 +709,6 @@ export class CrudFieldComponent extends NgxFormFieldDirective implements OnInit,
    * @memberOf CrudFieldComponent
    */
   async ngOnInit(): Promise<void> {
-    if (Array.isArray(this.hidden) && !(this.hidden as string[]).includes(this.operation)) this.hidden = false;
-
-    if (this.readonly && typeof this.readonly === Function.name.toLocaleLowerCase())
-      if (Array.isArray(this.hidden) && this.hidden.includes(this.operation)) this.hidden = true;
-
     if ([OperationKeys.READ, OperationKeys.DELETE].includes(this.operation)) {
       this.formGroup = undefined;
     } else {

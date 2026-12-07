@@ -388,7 +388,7 @@
     "@decaf-ts/logging": "^1.0.0",
     "@decaf-ts/styles": "^1.1.0",
     "@decaf-ts/transactional-decorators": "^1.0.0",
-    "@decaf-ts/ui-decorators": "^1.2.0",
+    "@decaf-ts/ui-decorators": "^1.4.0",
     "twitter-text": "3.1.0"
   }
 }

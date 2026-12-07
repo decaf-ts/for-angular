@@ -651,6 +651,86 @@ onMonthChange(event: CalendarMonthChangeEvent): void {
 }
 ```
 
+## Forms and hidden fields
+
+`for-angular` follows the **UI visibility contract v2**
+(`UI_VISIBILITY_CONTRACT_VERSION = 2`, emitted by
+`@decaf-ts/ui-decorators` 1.4.0). Visibility is resolved exactly once by the
+`ui-decorators` rendering engine into one boolean, `props.visibility.hidden`.
+Every `for-angular` consumer — the layout, the CRUD field, the rendering engine
+and `NgxFormService` — reads only that boolean and never re-evaluates authored
+metadata; the package floor is therefore `@decaf-ts/ui-decorators@^1.4.0`.
+
+Two kinds of authored visibility exist and they have different DOM effects:
+
+- **Hide gates** (`@hideOn(...)`, `@hideFor(...)`, `@hidden(...)`, or an authored
+  `props.hidden` value): the field stays in the render tree, hidden via
+  `[hidden]`/`dcf-hidden`, but it is excluded from form participation — no
+  control is registered, it contributes no validation, and it submits no payload
+  key. This keeps server-managed columns such as `createdAt` / `updatedAt` out
+  of create and update forms even when they are marked `@required()`.
+- **Render gates** (`@showFor(...)` / `@renderIf(...)`, and a render-kind
+  `@visibleIf(...)`): when the gate is not satisfied the host is not rendered at
+  all — there is no field in the DOM to hide.
+
+```ts
+@uimodel('decaf-crud-form')
+@model()
+class TimestampedModel extends Model {
+  @uielement('ngx-decaf-crud-field', { label: 'Name' })
+  name!: string;
+
+  @required()
+  @hideOn(OperationKeys.CREATE, OperationKeys.UPDATE)
+  @uielement('ngx-decaf-crud-field', { label: 'Created at', type: 'date' })
+  createdAt!: Date;
+}
+```
+
+Set `includeHidden: true` on the field's `@uielement` props (or on a parent
+subtree) to opt a hidden field back into form participation: the control is
+registered, validated and submitted again. The field itself stays visually
+hidden — `includeHidden` restores participation, not visibility.
+
+```ts
+@uielement('ngx-decaf-crud-field', {
+  label: 'Created at',
+  type: 'date',
+  includeHidden: true,
+})
+createdAt!: Date;
+```
+
+`props.hidden` is deprecated authored metadata: the engine may resolve it once
+into `visibility.hidden`, but a UI consumer never reads it, and
+`props.hideSatisfied` is only a deprecated transitional mirror. Both are
+scheduled for removal in contract v3 — read `props.visibility.hidden` instead.
+
+### How visibility is resolved (contract v2)
+
+1. The engine reads the visibility gates (`@hideOn`, `@hideFor`, `@hidden`,
+   `@showFor`/`@renderIf`, class-level `@hidden`) and any authored
+   `props.hidden` value with the full render context (`globalProps.operation`,
+   `namespace`/`namespaces`, feature flags).
+2. It computes the decision **once per render pass** and writes a single
+   boolean, `props.visibility.hidden`, onto the emitted field definition.
+   Render-gate failure is carried separately as `renderSatisfied: false`, which
+   removes the node instead of hiding it.
+3. Consumers read only `props.visibility.hidden === true`; none of them
+   re-invokes an authored `props.hidden` mapper or re-evaluates an operation or
+   namespace array during change detection.
+4. In development the Angular engine fails fast with an `InternalError` when an
+   emitted definition is missing a boolean `visibility.hidden`, so a stale
+   `ui-decorators` build cannot silently fall back to the old union semantics.
+
+Run `npm run test:visibility-contract` to exercise the contract-v2 suite in
+`tests/visibility-contract/`. It loads the shared `ui-visibility.contract.json`
+fixture (SHA-256 verified) against the workspace `@decaf-ts/ui-decorators`
+1.4.0 build and asserts `UI_VISIBILITY_CONTRACT_VERSION === 2`, so a stale
+1.2.0/1.3.x copy fails instead of turning the suite green. The default Jest run
+ignores that folder and runs the in-source
+`src/lib/engine/visibility.spec.ts` instead.
+
 ## Demo pages
 
 The demo app served by `npm run start` (`http://localhost:8110`) ships one lazy
