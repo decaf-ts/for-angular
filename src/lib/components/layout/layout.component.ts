@@ -277,4 +277,36 @@ export class LayoutComponent extends NgxParentComponentDirective implements OnIn
     this.collapsed = !this.collapsed;
     this.changeDetectorRef.detectChanges();
   }
+
+  /**
+   * @description Determines whether a layout child is hidden for the given operation.
+   * @summary Resolves the child's `props.hidden` union into a boolean visibility flag
+   * used by the template's `dcf-hidden` class binding. `true` hides the child for every
+   * operation, while `false`, `null`, `undefined` and any unknown shape leave it visible.
+   * A `string` hides only when it equals the operation, a `string[]` hides when it
+   * includes the operation, and a `function` mapper is invoked with the operation and its
+   * result coerced to boolean. A mapper that throws is treated as not hidden instead of
+   * interrupting rendering. When `child`, `props` or `props.hidden` is absent, the child
+   * is considered visible.
+   *
+   * @param {KeyValue} child - The layout child whose `props.hidden` value is resolved.
+   * @param {string | undefined} operation - The operation being rendered (e.g. `create`, `update`).
+   * @returns {boolean} `true` when the child should be hidden, otherwise `false`.
+   * @memberOf LayoutComponent
+   */
+  isHidden(child: KeyValue, operation: string | undefined): boolean {
+    const hidden = child?.['props']?.['hidden'];
+    if (hidden === true) return true;
+    if (!hidden) return false;
+    if (Array.isArray(hidden)) return hidden.includes(operation as string);
+    if (typeof hidden === 'string') return hidden === operation;
+    if (typeof hidden === 'function') {
+      try {
+        return Boolean(hidden(operation));
+      } catch {
+        return false;
+      }
+    }
+    return false;
+  }
 }

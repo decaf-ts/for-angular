@@ -31,7 +31,7 @@
               [class.dcf-collapsed]="accordion && collapsed && $index !== 0"
               [class]="'dcf-grid-col ' + child.colClass"
               [class.dcf-first-column]="$index === 0"
-              [class.dcf-hidden]="child.props?.hidden?.includes(operation)"
+              [class.dcf-hidden]="isHidden(child, operation)"
               #collapsableElement
             >
               <div
