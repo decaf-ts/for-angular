@@ -187,6 +187,7 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
    * @param {string} registryFormId - Form identifier for the component renderer
    * @param {boolean} createComponent - Whether to create the component instance
    * @param {FormParent} [formGroup] - Optional form group for form components
+   * @param {boolean} [inheritedHidden=false] - Whether an ancestor was hidden by a boolean `hidden` flag; the field still renders but its subtree is excluded from form participation unless the `includeHidden` opt-in is set
    * @return {AngularDynamicOutput} The Angular component output with component reference and inputs
    * @mermaid
    * sequenceDiagram
@@ -218,8 +219,11 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
     tpl: TemplateRef<unknown>,
     registryFormId: string = Date.now().toString(36).toUpperCase(),
     createComponent: boolean = true,
-    formGroup?: FormParent
+    formGroup?: FormParent,
+    inheritedHidden: boolean = false
   ): AngularDynamicOutput {
+    if (fieldDef.renderSatisfied === false) return { inputs: { ...(fieldDef.props || {}) }, injector };
+
     const cmp = (fieldDef as KeyValue)?.['component'] || NgxRenderingEngine.components(fieldDef.tag);
     const component = cmp.constructor as Type<unknown>;
 
@@ -231,12 +235,19 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
     const { inputs: possibleInputs } = componentMetadata;
     const inputs = { ...fieldDef.props };
 
+    // Option B: a hidden-but-rendered definition (boolean `hidden` or a hidden
+    // class/ancestor root) still renders, but its subtree does not join the form
+    // unless the explicit `includeHidden` opt-in is set. Legacy array gates stay.
+    const includeHidden = inputs?.['includeHidden'] === true || (fieldDef.props as KeyValue)?.['includeHidden'] === true;
+    const hiddenDefinition =
+      !includeHidden && (inheritedHidden || inputs?.['hidden'] === true || fieldDef.hideSatisfied === false);
+
     const operation = NgxRenderingEngine._operation;
 
-    const hiddenOn = inputs?.hidden || [];
-    if ((hiddenOn as string[]).includes(operation as string)) return { inputs, injector };
+    const hiddenOn = Array.isArray(inputs?.hidden) ? (inputs.hidden as string[]) : [];
+    if (hiddenOn.includes(operation as string)) return { inputs, injector };
 
-    if (operation !== OperationKeys.CREATE && (hiddenOn as string[]).includes(OperationKeys.CREATE)) {
+    if (operation !== OperationKeys.CREATE && hiddenOn.includes(OperationKeys.CREATE)) {
       fieldDef.props = { ...fieldDef.props, ...{ readonly: true, type: HTML5InputTypes.TEXT } };
     }
 
@@ -277,15 +288,22 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
           [OperationKeys.READ, OperationKeys.DELETE].includes(fieldDef.props?.['operation'] as OperationKeys) ||
           fieldDef.props?.['readonly'] ||
           (operation === OperationKeys.UPDATE &&
-            ((child?.props?.hidden || []) as string[]).includes(OperationKeys.CREATE));
+            Array.isArray(child?.props?.hidden) &&
+            (child.props?.hidden as string[]).includes(OperationKeys.CREATE));
         child.props['handlers'] = Object.keys(child.props?.['handlers'] || {}).length
           ? child.props?.['handlers']
           : handlers;
+        const childIncludeHidden =
+          includeHidden || (child.props as KeyValue)?.['includeHidden'] === true;
+        const childHidden =
+          !childIncludeHidden &&
+          (hiddenDefinition || child.props?.['hidden'] === true || child.hideSatisfied === false);
         if (!readonly) {
-          NgxFormService.addControlFromProps(registryFormId, child.props, {
-            ...inputs,
-            ...(NgxRenderingEngine._parentProps || {}),
-          });
+          if (!childHidden)
+            NgxFormService.addControlFromProps(registryFormId, child.props, {
+              ...inputs,
+              ...(NgxRenderingEngine._parentProps || {}),
+            });
         } else {
           child.props = {
             ...child.props,
@@ -295,7 +313,7 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
             },
           };
         }
-        return this.fromFieldDefinition(child, vcr, injector, tpl, registryFormId, false, formGroup);
+        return this.fromFieldDefinition(child, vcr, injector, tpl, registryFormId, false, formGroup, childHidden);
       });
     }
     return result;
@@ -362,6 +380,13 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
       projectableNodes: [template],
     });
     this.setInputs(cmp, inputs, metadata);
+    if (inputs && inputs['hidden'] === true) {
+      const host = cmp.location.nativeElement as HTMLElement;
+      if (host) {
+        host.hidden = true;
+        host.classList.add('dcf-hidden');
+      }
+    }
     return cmp.instance as C;
   }
 
