@@ -1,4 +1,102 @@
 {
+  "featureFlags": {
+    "title": "Feature Flags",
+    "intro": "Ative e desative o fornecedor em memória integrado e veja cada gate reagir ao vivo. Os gates de feature flag removem sempre o elemento do DOM, enquanto os decoradores de ocultação existentes o mantêm no formulário.",
+    "provider_active": "Fornecedor ativo",
+    "provider_default": "Fornecedor predefinido",
+    "loading": "A configurar o fornecedor de feature flags integrado…",
+    "on": "ligado",
+    "off": "desligado",
+    "panel": {
+      "title": "Controlo de flags",
+      "hint": "Cada alteração chama setFlag no fornecedor e recarrega o snapshot do cliente; a UI condicionada atualiza sem recarregar a página."
+    },
+    "flags": {
+      "demoClass": "demo.class — gate de classe",
+      "demoField": "demo.field — gate de campo",
+      "demoRender": "demo.render — featureRender",
+      "demoHideAlias": "demo.hideAlias — alias featureHide",
+      "demoStackA": "demo.stack.a — gate empilhado",
+      "demoStackB": "demo.stack.b — gate empilhado",
+      "demoComposeA": "demo.compose.a — composição",
+      "demoComposeB": "demo.compose.b — composição",
+      "demoFormFlag": "demo.form.flag — gate de campo do formulário",
+      "baselineDenied": "Negar namespace de ocultação/renderização base",
+      "operationDelete": "Operação é DELETE (@hideOn)"
+    },
+    "states": {
+      "renderAllowed": "gate de renderização satisfeito — host renderizado",
+      "renderDenied": "gate de renderização negado — host ausente do DOM"
+    },
+    "sections": {
+      "class": {
+        "title": "Feature flag ao nível da classe",
+        "hint": "@featureFlag(\"demo.class\") na classe do modelo. Desativar remove todo o componente renderizado; sem host, sem controlo, sem valor submetido."
+      },
+      "field": {
+        "title": "Feature flags ao nível do campo",
+        "hint": "demo.field (@featureFlag predefinido), demo.render (@featureRender) e demo.hideAlias (@featureHide) são gates de renderização: desligado significa que o host do campo está ausente do DOM."
+      },
+      "baseline": {
+        "title": "Ocultação vs renderização base",
+        "hint": "@hideFor permanece no DOM mas oculto e mantém o valor obrigatório; @renderIf remove o host. @hideOn(DELETE) mostra o caminho de ocultação por operação."
+      },
+      "stacked": {
+        "title": "Gates empilhados, ambas as ordens",
+        "hint": "Dois decoradores @featureFlag na mesma propriedade, declarados a→b e b→a. O resultado é idêntico: ambas as flags têm de estar ligadas."
+      },
+      "composition": {
+        "title": "match any vs match all",
+        "hint": "As mesmas duas flags avaliadas com match:\"any\" (OU) e match:\"all\" (E)."
+      },
+      "form": {
+        "title": "Participação no formulário",
+        "hint": "Um campo obrigatório oculto permanece em form.value e é submetido; um campo removido por renderização não contribui com controlo, validador ou valor; um campo de feature flag comporta-se sempre como gate de renderização."
+      },
+      "evaluation": {
+        "title": "Detalhes de avaliação",
+        "hint": "Leituras ao vivo de getBooleanDetails (valor, motivo, errorCode), o valor predefinido para uma flag desconhecida e o caminho PROVIDER_NOT_READY de um motor não inicializado."
+      },
+      "backend": {
+        "title": "Arranque de serviços e gates de rota",
+        "hint": "O estado dos gates de backend é avaliado no servidor; esta demonstração no navegador apenas identifica o estado e nunca arranca um servidor."
+      }
+    },
+    "form": {
+      "controls": "Controlos",
+      "values": "form.value",
+      "valid": "Válido",
+      "submit": "Submeter formulário de demonstração",
+      "submitted_valid": "Payload submetido válido"
+    },
+    "evaluation": {
+      "flag": "Flag",
+      "value": "Valor",
+      "reason": "Motivo",
+      "error": "Código de erro",
+      "unknown": "Predefinição para flag desconhecida (demo.unknown)",
+      "notReady": "Motor não inicializado (PROVIDER_NOT_READY)"
+    },
+    "backend": {
+      "status": "A filtragem de Service.boot e os gates de rota são fornecidos por @decaf-ts/core, @decaf-ts/for-nest e @decaf-ts/for-express. O estado é avaliado no servidor; nenhum backend é arrancado para esta página."
+    },
+    "fields": {
+      "classField": "Campo condicionado por classe",
+      "flagField": "Campo featureFlag",
+      "renderField": "Campo featureRender",
+      "hideAliasField": "Campo alias featureHide",
+      "alwaysField": "Campo sempre visível",
+      "forwardStack": "Empilhado a→b",
+      "reverseStack": "Empilhado b→a",
+      "anyField": "Campo match:any",
+      "allField": "Campo match:all",
+      "hiddenRequired": "Campo obrigatório sob gate de ocultação",
+      "renderRequired": "Campo obrigatório sob gate de renderização",
+      "flagRequired": "Campo obrigatório sob feature flag",
+      "formAlways": "Campo de formulário sempre visível",
+      "operationField": "Campo oculto apenas em DELETE"
+    }
+  },
   "component": {
     "switcher": {
       "leaflet": "Criar novo documento"
@@ -52,6 +150,7 @@
     "product_management": "Gestão de produtos",
     "dashboard-builder": "Construtor de Dashboard",
     "features": "Demonstrações de funcionalidades",
+    "featureflags": "Feature Flags",
     "kanban": "Kanban",
     "scrum": "Scrum",
     "gantt": "Gantt",

@@ -92,6 +92,42 @@ function cloneGraphPort(port: unknown): GraphPortManifest {
 }
 
 /**
+ * Sentinel carried on a ghost port's `handle` so the canvas projection (which
+ * forwards `handle` onto the port's `graph` block) can render it as a read-only
+ * placeholder instead of a connectable handle. Ghost ports never leave the
+ * frontend: they are not part of the resolved contract the backend validates.
+ */
+export const GRAPH_DYNAMIC_GHOST_HANDLE = '__graph_dynamic_ghost__';
+
+/** Manifest metadata key marking a resolved port as a frontend-only ghost. */
+export const GRAPH_DYNAMIC_GHOST_METADATA_KEY = 'ghost';
+
+function graphGhostPortMarker<T extends GraphPortManifest>(port: T): T {
+  port.metadata = {
+    ...(port.metadata ?? {}),
+    [GRAPH_DYNAMIC_GHOST_METADATA_KEY]: true,
+  };
+  port.handle = GRAPH_DYNAMIC_GHOST_HANDLE;
+  return port;
+}
+
+/**
+ * Builds the single placeholder port a repeat rule renders before any item is
+ * configured. Driven by the rule's `defaultPort` hint (P3-01) so a node with
+ * repeatable outputs is never mistaken for a terminal node when its parameter
+ * list is empty.
+ */
+export function graphRepeatGhostPortOf(
+  rule: Extract<GraphDynamicPortRule, { type: 'repeatFromParameter' }>
+): GraphPortManifest | undefined {
+  if (!rule.defaultPort) return undefined;
+  const port = cloneGraphPort(rule.defaultPort);
+  port.id = rule.defaultPort.id;
+  port.direction = rule.direction;
+  return graphGhostPortMarker(port);
+}
+
+/**
  * Frontend mirror of the backend's dynamic-port expansion (DECAF-50 §4.11):
  * expands a manifest's `dynamicPorts` rules against parameter values so the
  * editor can render the same effective ports the validator resolves
@@ -117,9 +153,17 @@ export function resolveGraphDynamicPorts(
   for (const rule of manifest.dynamicPorts ?? []) {
     if (rule.type === 'repeatFromParameter') {
       const value = parameters[rule.parameter];
-      if (!Array.isArray(value)) continue;
+      const items = Array.isArray(value) ? value : [];
       const targets = dynamicPortTargets(resolution, rule.direction);
-      value.forEach((item, index) => {
+      if (!items.length) {
+        // P3-01 ghost-port contract: an unconfigured repeat node still shows a
+        // single read-only placeholder so the editor/catalogue never treats
+        // "no outputs" as "terminal".
+        const ghost = graphRepeatGhostPortOf(rule);
+        if (ghost && claim(ghost.direction, ghost.id)) targets.push(ghost);
+        continue;
+      }
+      items.forEach((item, index) => {
         const { id, label } = dynamicPortIdFor(rule, item, index);
         const portId = expandPortIdTemplate(rule.portIdTemplate, {
           id,

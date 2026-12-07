@@ -189,7 +189,9 @@ test.describe('graph run console & node I/O (DECAF-48)', () => {
     await gotoGraph(page);
     await startRun(page);
 
-    const logs = page.locator('.graph-logs');
+    // `.graph-logs` is the drawer body only (open-state class); the header
+    // (warnings/errors count + filters) lives on the `.graph-logs-dock` host.
+    const logs = page.locator('.graph-logs-dock');
     await expect(logs).toBeVisible();
 
     const entries = logs.locator('.graph-logs__entry');
@@ -258,16 +260,25 @@ test.describe('graph run console & node I/O (DECAF-48)', () => {
     await gotoGraph(page);
     await startRun(page);
 
-    await expect(page.locator('ng-diagram-base-edge.graph-edge--blocked')).toHaveCount(4);
+    // Re-derived from the actual plan edges (F1): the canvas projects the 4 root
+    // plan edges (count/text/lines/results). The mocked run's SSE marks the
+    // `$workflow:count->SplitTextCodeNode:data` edge succeeded, so the three
+    // remaining root plan edges stay blocked. (The Foreach-body edges are not
+    // engine plan edges on this canvas and the workflow-output boundary edge is
+    // excluded from the blocked seed.) Poll so the settled post-event state is
+    // asserted instead of the transient pre-SSE count.
+    await expect
+      .poll(() => page.locator('ng-diagram-base-edge.graph-edge--blocked').count())
+      .toBe(3);
   });
 
-  test('opens the node I/O inspection panel for a completed node (3-pane split view)', async ({ page }) => {
+  test('opens the node I/O inspection dock for a completed node (tabbed view)', async ({ page }) => {
     await mockBackend(page);
     await gotoGraph(page);
     await startRun(page);
 
-    // Double-click a node that has run: the D3 split view opens (never the
-    // pre-run edit modal), whose CENTER pane is the CRUD form (G3-10).
+    // Double-click a node that has run: the tabbed dock opens (never the
+    // pre-run edit modal) with Output selected and both I/O viewers (G3-10).
     const splitArticle = getNodeArticle(page, 'SplitTextCodeNode');
     await expect(splitArticle).toHaveClass(/graph-node--succeeded/);
     await splitArticle.dblclick({ force: true });
@@ -275,26 +286,23 @@ test.describe('graph run console & node I/O (DECAF-48)', () => {
     const inspection = page.locator('.graph-node-inspection');
     await expect(inspection).toBeVisible();
     await expect(inspection.locator('.graph-node-inspection__identity')).toContainText('Split');
+    await expect(inspection.locator('#node-inspection-tab-output')).toHaveAttribute(
+      'aria-selected',
+      'true'
+    );
 
-    // D3 three-pane split: run inputs LEFT / CRUD CENTER / run outputs RIGHT.
-    const inputsPane = inspection.locator('.graph-node-inspection__pane--inputs');
+    const outputPane = inspection.locator('.graph-node-inspection__output');
     const crudPane = inspection.locator('.graph-node-inspection__pane--crud');
-    const outputsPane = inspection.locator('.graph-node-inspection__pane--outputs');
-    await expect(inputsPane).toBeVisible();
-    await expect(crudPane).toBeVisible();
-    await expect(outputsPane).toBeVisible();
+    await expect(outputPane).toBeVisible();
 
-    // CENTER pane is the editable CRUD form (never removed by a run).
-    await expect(crudPane.locator('app-graph-node-inline-editor')).toBeVisible();
-
-    // LEFT pane is the populated "Run inputs" viewer (JSON default).
-    const inputsViewer = inputsPane.locator('app-graph-io-viewer');
+    // First viewer is the populated "Run inputs" pane (JSON default).
+    const inputsViewer = outputPane.locator('app-graph-io-viewer').nth(0);
     await expect(inputsViewer).toBeVisible();
     await expect(inputsViewer.locator('.graph-io__title')).toHaveText('Run inputs');
     await expect(inputsViewer.locator('.graph-io__json')).toContainText('Hello');
 
-    // RIGHT pane is the populated "Run outputs" viewer (JSON/table/raw modes).
-    const outputsViewer = outputsPane.locator('app-graph-io-viewer');
+    // Second viewer is the populated "Run outputs" pane (JSON/table/raw modes).
+    const outputsViewer = outputPane.locator('app-graph-io-viewer').nth(1);
     await expect(outputsViewer).toBeVisible();
     await expect(outputsViewer.locator('.graph-io__title')).toHaveText('Run outputs');
     await expect(outputsViewer.locator('.graph-io__json')).toContainText('5');
@@ -307,6 +315,10 @@ test.describe('graph run console & node I/O (DECAF-48)', () => {
 
     await modes.filter({ hasText: 'raw' }).click({ force: true });
     await expect(outputsViewer.locator('.graph-io__raw')).toContainText('"result"');
+
+    // The Parameters tab keeps the editable CRUD form (never removed by a run).
+    await inspection.locator('#node-inspection-tab-parameters').click();
+    await expect(crudPane.locator('app-graph-node-inline-editor')).toBeVisible();
   });
 });
 
@@ -342,13 +354,15 @@ test.describe('graph run return-to-edit & faded-node interaction (R2-3(9)/(10))'
     await expect(skipped).toHaveCSS('opacity', '1');
     await expect(skipped).toHaveCSS('border-color', 'rgb(34, 197, 94)');
 
-    // Double-clicking an executed node still routes to the D3 split view with I/O.
+    // Double-clicking an executed node still routes to the tabbed dock with I/O.
     await skipped.dblclick({ force: true });
     const inspection = page.locator('.graph-node-inspection');
     await expect(inspection).toBeVisible();
-    const outputsPane = inspection.locator('.graph-node-inspection__pane--outputs');
-    await expect(outputsPane).toBeVisible();
-    await expect(outputsPane.locator('app-graph-io-viewer')).toContainText('value');
+    const outputPane = inspection.locator('.graph-node-inspection__output');
+    await expect(outputPane).toBeVisible();
+    // The tabbed dock renders two viewers (Run inputs then Run outputs); the
+    // skipped node's output payload lives in the Run outputs viewer.
+    await expect(outputPane.locator('app-graph-io-viewer').nth(1)).toContainText('value');
     await inspection.locator('.graph-node-inspection__close').click();
     await expect(inspection).toBeHidden();
 
@@ -370,6 +384,15 @@ test.describe('canonical run trio wire contract (DECAF-50 §4.19)', () => {
     `$workflow:text->${SPLIT}:data`,
     `${SPLIT}:result->${FOREACH}:items`,
     `${FOREACH}:completed->${RESULT_LOG}:value`,
+    // F1: the demo Foreach loop now holds a body, whose six relations are
+    // flattened onto the run document. Both body branches return to the Foreach
+    // `loop` connection, so the body contributes two `:loop` plan edges.
+    `${FOREACH}:item->LoopItemLogNode:value`,
+    `LoopItemLogNode:value->EvenOddSwitchNode:value`,
+    `EvenOddSwitchNode:even->LogEvenCodeNode:data`,
+    `EvenOddSwitchNode:default->OddLogNode:value`,
+    `LogEvenCodeNode:result->${FOREACH}:loop`,
+    `OddLogNode:value->${FOREACH}:loop`,
     // The canonical document carries the workflow-output relation once, as the
     // engine's `$workflow` plan edge (DECAF-50 §4.26 R2-2 removed the legacy
     // lossless conversion). The D2/G3-09 port→port edge onto the
@@ -431,12 +454,15 @@ test.describe('canonical run trio wire contract (DECAF-50 §4.19)', () => {
     await expect(logs.locator('.graph-logs__entry')).toHaveCount(4);
 
     // Terminal fold ran strictly after the live events: the stored result is
-    // reachable through the completed node's split-view outputs pane (D3).
+    // reachable through the completed node's Output tab ("Run outputs" viewer).
     await getNodeArticle(page, SPLIT).dblclick({ force: true });
     const inspection = page.locator('.graph-node-inspection');
     await expect(inspection).toBeVisible();
     await expect(
-      inspection.locator('.graph-node-inspection__pane--outputs .graph-io__json')
+      inspection
+        .locator('.graph-node-inspection__output app-graph-io-viewer')
+        .nth(1)
+        .locator('.graph-io__json')
     ).toContainText('5');
   });
 

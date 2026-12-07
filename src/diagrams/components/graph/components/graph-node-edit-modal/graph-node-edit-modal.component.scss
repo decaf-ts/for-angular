@@ -78,6 +78,20 @@
   min-width: 80px;
 }
 
+.graph-node-edit-modal__toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-top: 0.5rem;
+}
+
+.graph-node-edit-modal__toggle-row label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--gx-text-secondary);
+}
+
 .graph-node-edit-modal__param-row {
   display: flex;
   align-items: center;

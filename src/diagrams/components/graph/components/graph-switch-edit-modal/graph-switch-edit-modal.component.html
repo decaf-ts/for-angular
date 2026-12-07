@@ -36,12 +36,20 @@
           (drop)="onDrop(i, $event)"
         >
           <div class="graph-switch-edit-modal__case-controls">
-            <span class="graph-switch-edit-modal__drag-handle" [title]="label('drag_to_reorder')">&#x2630;</span>
+            <span
+              class="graph-switch-edit-modal__drag-handle"
+              role="button"
+              tabindex="0"
+              [attr.aria-label]="label('drag_to_reorder')"
+              [attr.title]="label('drag_to_reorder')"
+              (keydown)="onCaseKeydown(i, $event)"
+            >&#x2630;</span>
             <button
               type="button"
               class="graph-switch-edit-modal__remove"
+              [attr.aria-label]="label('remove_condition')"
+              [attr.title]="label('remove_condition')"
               (click)="removeCase(caseItem.id)"
-              [title]="label('remove_condition')"
             >&times;</button>
           </div>
           <div class="graph-switch-edit-modal__case-main">

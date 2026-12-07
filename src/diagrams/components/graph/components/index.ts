@@ -30,6 +30,7 @@ export * from './graph-engine-workflow-picker/graph-engine-workflow-picker.compo
 export * from './graph-node-template/graph-node-template.component';
 export * from './graph-port-field/graph-port-field.component';
 export * from './graph-switch-edit-modal/graph-switch-edit-modal.component';
+export * from './graph-templates-gallery/graph-templates-gallery.component';
 export * from './sidebar-menu/sidebar-menu.component';
 
 export * from './graph-renderer/graph-renderer.component';

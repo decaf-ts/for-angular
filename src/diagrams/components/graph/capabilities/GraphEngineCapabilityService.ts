@@ -27,7 +27,14 @@ import {
   GRAPH_ENGINE_FEATURE_ALIASES,
   graphEngineActionGatesOf,
   graphEngineFeatureAllowed,
+  graphEngineNodeKindGateOf,
+  graphEngineVersioningSupported,
+  graphEngineWrapperGateOf,
+  graphEngineWrapperGatesOf,
   type GraphEngineActionGates,
+  type GraphEngineFeatureGate,
+  type GraphEngineNodeKindGate,
+  type GraphEngineWrapperFeature,
 } from "./GraphEngineCapabilityGates";
 import {
   GraphEngineCapabilityUnavailableError,
@@ -193,6 +200,127 @@ export class GraphEngineCapabilityService {
       GRAPH_ENGINE_FEATURE_ALIASES.workflowResume,
     ),
   );
+
+  /** Whether the selected engine allows node/run data pinning. */
+  readonly canPinNodes = computed(() =>
+    graphEngineFeatureAllowed(
+      this.store.selectedEngine(),
+      GRAPH_ENGINE_FEATURE_ALIASES.pinning,
+    ),
+  );
+
+  /** Whether the selected engine allows running a node as a Test step. */
+  readonly canTestStep = computed(() =>
+    graphEngineFeatureAllowed(
+      this.store.selectedEngine(),
+      GRAPH_ENGINE_FEATURE_ALIASES.testStep,
+    ),
+  );
+
+  /**
+   * Whether the selected engine explicitly advertises workflow version
+   * history. Strict on purpose: publish/draft and node versioning are backlog
+   * (09 §6 / C3), so the editor hides the version-history affordance for an
+   * undeclared or refused capability instead of rendering a dead control.
+   */
+  readonly canUseVersioning = computed(() =>
+    graphEngineVersioningSupported(this.store.selectedEngine()),
+  );
+
+  /** Whether the selected engine allows external credential providers. */
+  readonly canUseCredentialProviders = computed(() =>
+    graphEngineFeatureAllowed(
+      this.store.selectedEngine(),
+      GRAPH_ENGINE_FEATURE_ALIASES.credentialProviders,
+    ),
+  );
+
+  /** Whether the selected engine allows native workflow persistence. */
+  readonly canPersistWorkflow = computed(() =>
+    graphEngineFeatureAllowed(
+      this.store.selectedEngine(),
+      GRAPH_ENGINE_FEATURE_ALIASES.workflowPersist,
+    ),
+  );
+
+  /** Every P2 wrapper abstraction's gate projected from the selected engine. */
+  readonly wrapperGates = computed<
+    Record<GraphEngineWrapperFeature, GraphEngineFeatureGate>
+  >(() => graphEngineWrapperGatesOf(this.store.selectedEngine()));
+
+  /** Whether the selected engine does not refuse the workspace wrapper. */
+  readonly canUseWorkspace = computed(() =>
+    this.wrapperAllowed("workspace"),
+  );
+
+  /** Whether the selected engine does not refuse memory semantics. */
+  readonly canUseMemorySemantics = computed(() =>
+    this.wrapperAllowed("memorySemantics"),
+  );
+
+  /** Whether the selected engine does not refuse knowledge bases. */
+  readonly canUseKnowledgeBases = computed(() =>
+    this.wrapperAllowed("knowledgeBases"),
+  );
+
+  /** Whether the selected engine does not refuse the A2A wrapper. */
+  readonly canUseA2a = computed(() => this.wrapperAllowed("a2a"));
+
+  /** Whether the selected engine does not refuse the browser wrapper. */
+  readonly canUseBrowser = computed(() => this.wrapperAllowed("browser"));
+
+  /** Whether the selected engine does not refuse datasets. */
+  readonly canUseDatasets = computed(() =>
+    this.wrapperAllowed("datasets"),
+  );
+
+  /** Whether the selected engine does not refuse eval runs. */
+  readonly canUseEvalRuns = computed(() =>
+    this.wrapperAllowed("evalRuns"),
+  );
+
+  /** Whether the selected engine does not refuse the server cache. */
+  readonly canUseCache = computed(() => this.wrapperAllowed("cache"));
+
+  /** Whether the selected engine does not refuse background tasks. */
+  readonly canUseBackgroundTasks = computed(() =>
+    this.wrapperAllowed("backgroundTasks"),
+  );
+
+  /**
+   * Resolves the wrapper gate for a node kind. Non-wrapper kinds are ungated, so
+   * the editor keeps its existing behaviour for the engine-neutral catalogue.
+   *
+   * @param kind - The canonical node kind.
+   * @return The kind's wrapper gate, or `ungated`.
+   */
+  nodeKindGate(kind: string): GraphEngineNodeKindGate {
+    return graphEngineNodeKindGateOf(this.store.selectedEngine(), kind);
+  }
+
+  /**
+   * Whether the selected engine allows authoring a node kind. Wrapper kinds are
+   * blocked only on an explicit refusal; every other kind stays available.
+   *
+   * @param kind - The canonical node kind.
+   * @return {boolean} `true` unless the engine explicitly refuses the wrapper.
+   */
+  canUseNodeKind(kind: string): boolean {
+    return this.nodeKindGate(kind) !== "blocked";
+  }
+
+  /**
+   * Resolves one wrapper gate treating only an explicit refusal as blocked.
+   *
+   * @param wrapper - The wrapper abstraction to resolve.
+   * @return {boolean} `true` unless the engine explicitly declares it unsupported.
+   */
+  private wrapperAllowed(wrapper: GraphEngineWrapperFeature): boolean {
+    return graphEngineWrapperGateOf(
+      this.store.selectedEngine(),
+      wrapper,
+    ) !== "blocked";
+  }
 
   /** Every per-action gate projected from the selected engine. */
   readonly actionGates = computed<GraphEngineActionGates>(() =>

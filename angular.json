@@ -155,6 +155,11 @@
                 "input": "src/assets",
                 "output": "assets"
               },
+              {
+                "glob": "*.json",
+                "input": "node_modules/@decaf-ts/as-graph/assets/i18n",
+                "output": "assets/i18n/as-graph"
+              },
               "src/manifest.webmanifest"
             ],
             "styles": [
@@ -235,6 +240,11 @@
                 "glob": "**/*.svg",
                 "input": "node_modules/ionicons/dist/ionicons/svg",
                 "output": "./svg"
+              },
+              {
+                "glob": "*.json",
+                "input": "node_modules/@decaf-ts/as-graph/assets/i18n",
+                "output": "assets/i18n/as-graph"
               },
               "src/manifest.webmanifest"
             ],

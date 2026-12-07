@@ -19,9 +19,10 @@ export const DEMO_NODES: NodeInfo[] = [
 ];
 
 /**
- * Every canvas node the demo document projects (D2/G3-09): the two workflow
- * input badges, the three member nodes, the workflow output badge, and the
- * canvas-only foreach containment ghost.
+ * Every canvas node the demo document projects (D2/G3-09 / F1): the two
+ * workflow input badges, the three root member nodes, the workflow output
+ * badge, and the four Foreach-body member nodes. The demo Foreach loop holds a
+ * body, so there is no canvas-only `ghost-` containment placeholder.
  */
 export const DEMO_NODE_IDS = [
   'input-count',
@@ -30,13 +31,21 @@ export const DEMO_NODE_IDS = [
   'GraphForeachLoopNode',
   'ResultLogNode',
   'output-result',
-  'ghost-GraphForeachLoopNode',
+  'LoopItemLogNode',
+  'EvenOddSwitchNode',
+  'LogEvenCodeNode',
+  'OddLogNode',
 ];
 
-/** Demo canvas edge count after the workflow-output edge projects (D2/G3-09). */
-export const DEMO_EDGE_COUNT = 7;
+/**
+ * Demo canvas edge count (F1): the 5 root relations plus the 6 Foreach-body
+ * relations flattened onto the canvas (the body's two outputs both land on the
+ * Foreach `loop` connection). The workflow-output edge projects as
+ * `final-result`; there is no separate `loop` label.
+ */
+export const DEMO_EDGE_COUNT = 11;
 
-/** Demo canvas edge labels after the workflow-output edge projects. */
+/** Demo canvas edge labels after the Foreach body projects (F1). */
 export const DEMO_EDGE_LABELS = [
   'count',
   'text',
@@ -44,7 +53,11 @@ export const DEMO_EDGE_LABELS = [
   'results',
   'final-result',
   'item',
-  'loop',
+  'item',
+  'even',
+  'odd',
+  'result',
+  'result',
 ];
 
 

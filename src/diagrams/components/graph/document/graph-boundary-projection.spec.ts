@@ -159,7 +159,7 @@ describe('graphWorkflowDocumentCanvasModelOf — workflow boundary (D2/G3-09)', 
     expect(projection.edgeIds).toContain('e-final');
     const edge = projection.edges.find((candidate) => candidate.id === 'e-final');
     expect(edge?.source).toBe('ResultLogNode');
-    expect(edge?.sourcePort).toBe('value');
+    expect(edge?.sourcePort).toBe('value__out');
     expect(edge?.target).toBe('output-result');
     expect(edge?.targetPort).toBe('value');
   });

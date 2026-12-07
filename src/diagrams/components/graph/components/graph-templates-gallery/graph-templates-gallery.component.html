@@ -1,0 +1,68 @@
+@if (open()) {
+  <div class="dcf-templates-overlay">
+    <button
+      type="button"
+      class="dcf-templates-backdrop"
+      tabindex="-1"
+      [attr.aria-label]="closeLabel()"
+      (click)="dismiss()"
+    ></button>
+    <section
+      class="dcf-templates-dialog"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="title()"
+    >
+      <header class="dcf-templates-header">
+        <div class="dcf-templates-heading">
+          <h2 class="dcf-templates-title">{{ title() }}</h2>
+          <p class="dcf-templates-subtitle">{{ subtitle() }}</p>
+        </div>
+        <button
+          type="button"
+          class="dcf-templates-close"
+          (click)="dismiss()"
+          [attr.aria-label]="closeLabel()"
+          [title]="closeLabel()"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </header>
+
+      <ul class="dcf-templates-list">
+        @for (template of templates(); track template.id) {
+          <li class="dcf-templates-card">
+            <div class="dcf-templates-card-body">
+              <h3 class="dcf-templates-card-title">{{ template.name }}</h3>
+              <p class="dcf-templates-card-description">{{ template.description }}</p>
+            </div>
+            <button
+              type="button"
+              class="dcf-templates-card-action"
+              (click)="selectTemplate(template)"
+              [attr.aria-label]="useLabel() + ': ' + templateLabel(template)"
+            >
+              {{ useLabel() }}
+            </button>
+          </li>
+        }
+      </ul>
+
+      <footer class="dcf-templates-footer">
+        <button
+          type="button"
+          class="dcf-templates-import"
+          (click)="requestImport()"
+        >
+          {{ importLabel() }}
+        </button>
+      </footer>
+    </section>
+  </div>
+}

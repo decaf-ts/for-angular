@@ -11,6 +11,12 @@ import {
   graphPortValueModesOf,
   type GraphPortValueMode,
 } from './graph-port-value';
+import {
+  graphExpressionPreviewOf,
+  graphTemplatePreviewOf,
+  type GraphPreviewContext,
+  type GraphPreviewResult,
+} from './graph-preview';
 
 type CodeEditorMode = 'formula' | 'code';
 
@@ -30,6 +36,15 @@ const GRAPH_PORT_FIELD_LABELS: Record<string, string> = {
   'value_mode.expression_short': '{ }',
   'value_mode.template_short': 'T',
   'value_mode.formula_short': 'ƒ',
+  fx: 'fx',
+  fx_hint: 'Switch between a literal value and an expression',
+  convert_to_port: 'Convert to port',
+  convert_to_port_hint: 'Use a value supplied by an upstream connection instead',
+  preview: 'Preview',
+  preview_run: 'Preview',
+  preview_prompt: 'Run a preview against sample input data.',
+  preview_error: 'Preview error',
+  add_output_split: 'Add output split',
 };
 
 export type { GraphPortValueMode } from './graph-port-value';
@@ -95,9 +110,16 @@ export class GraphPortFieldComponent implements OnInit {
     useAsPort: false,
   };
 
+  /** Sample data used by the expression/template preview. */
+  @Input() previewContext: GraphPreviewContext | null = null;
+
   readonly _useAsPort = signal(false);
   readonly _value = signal('');
   readonly _valueMode = signal<GraphPortValueMode>('literal');
+  /** Value mode before the last toggle, used to restore on cancel. */
+  readonly _previousValueMode = signal<GraphPortValueMode>('literal');
+  /** Backing signal for the evaluated preview. */
+  readonly _preview = signal<GraphPreviewResult | null>(null);
   /** Parsed S1 structured-output definition for model-builder widget ports. */
   readonly _definition = signal<Record<string, unknown> | null>(null);
 
@@ -154,8 +176,38 @@ export class GraphPortFieldComponent implements OnInit {
     () => this.field?.valueModes ?? graphPortValueModesOf(this.field?.port)
   );
   readonly valueMode = computed(() => this._valueMode());
-  /** Value modes that render as selectable mode buttons (never `port`). */
-  readonly valueModeButtons = computed(() => this.valueModes().filter((mode) => mode !== 'port'));
+  /**
+   * Value modes that render as selectable mode buttons (never `port`; the
+   * expression mode has its own dedicated `fx` toggle).
+   */
+  readonly valueModeButtons = computed(() =>
+    this.valueModes().filter((mode) => mode !== 'port' && mode !== 'expression')
+  );
+  /** Whether the `fx` expression toggle applies to this field. */
+  readonly showFxToggle = computed(
+    () => this.isInput() && this.valueModes().includes('expression')
+  );
+  /** Whether the `fx` expression mode is active. */
+  readonly fxActive = computed(() => this._valueMode() === 'expression');
+  /** Whether the input can be converted into an upstream-connected port. */
+  readonly canConvertToPort = computed(
+    () =>
+      this.isInput() &&
+      this.valueModes().includes('port') &&
+      !this._useAsPort() &&
+      this._valueMode() !== 'port'
+  );
+  /** Whether the current input can be previewed. */
+  readonly canPreview = computed(
+    () =>
+      this.isInput() &&
+      this._value().trim().length > 0 &&
+      (this._valueMode() === 'expression' ||
+        this._valueMode() === 'formula' ||
+        this._valueMode() === 'template')
+  );
+  /** The evaluated preview, when available. */
+  readonly preview = this._preview.asReadonly();
   /**
    * Whether the code editor renders for the current value mode: an input in
    * `expression`/`formula`/`template` mode always uses the IDE-like editor,
@@ -205,21 +257,66 @@ export class GraphPortFieldComponent implements OnInit {
     }
     const modes = this.valueModes();
     const fallback = graphPortDefaultValueMode(f?.port);
-    this._valueMode.set(
-      f?.valueMode && modes.includes(f.valueMode) ? f.valueMode : fallback
-    );
+    const seeded = f?.valueMode && modes.includes(f.valueMode) ? f.valueMode : fallback;
+    this._valueMode.set(seeded);
+    if (seeded !== 'expression' && seeded !== 'formula') {
+      this._previousValueMode.set(seeded === 'port' ? 'literal' : seeded);
+    }
+    if (seeded === 'template') {
+      this.refreshPreview();
+    }
   }
 
   setValueMode(mode: GraphPortValueMode) {
     if (!this.valueModes().includes(mode)) return;
+    const current = this._valueMode();
+    if (current !== 'expression' && current !== 'formula' && current !== mode) {
+      this._previousValueMode.set(current);
+    }
     this._valueMode.set(mode);
     this._useAsPort.set(mode === 'port');
+    this._preview.set(null);
     this.fieldModeChange.emit({
       property: this.field.port.property,
       mode,
       language: this.valueLanguage(),
     });
+    if (mode === 'template') {
+      this.refreshPreview();
+    }
     this.emitChange();
+  }
+
+  /** Toggles the `fx` expression mode on/off. */
+  toggleFx() {
+    const current = this._valueMode();
+    if (current === 'expression') {
+      const restore = this._previousValueMode();
+      this.setValueMode(restore === 'expression' ? 'literal' : restore);
+      return;
+    }
+    this.setValueMode('expression');
+  }
+
+  /** Converts this input value into an upstream-connected port. */
+  convertToPort() {
+    if (!this.canConvertToPort()) return;
+    this.setValueMode('port');
+  }
+
+  /** Evaluates the current expression/template against the sample context. */
+  refreshPreview() {
+    const body = this._value();
+    const mode = this._valueMode();
+    if (!body.trim() || (mode !== 'expression' && mode !== 'formula' && mode !== 'template')) {
+      this._preview.set(null);
+      return;
+    }
+    this._preview.set(
+      mode === 'template'
+        ? graphTemplatePreviewOf(body, this.previewContext)
+        : graphExpressionPreviewOf(body, this.valueLanguage(), this.previewContext)
+    );
   }
 
   togglePort(event: Event) {
@@ -233,7 +330,7 @@ export class GraphPortFieldComponent implements OnInit {
         language: this.valueLanguage(),
       });
     } else if (this._valueMode() === 'port') {
-      const fallback = graphPortDefaultValueMode(this.field?.port);
+      const fallback = this._previousValueMode();
       this._valueMode.set(fallback);
       this.fieldModeChange.emit({
         property: this.field.port.property,
@@ -245,6 +342,10 @@ export class GraphPortFieldComponent implements OnInit {
   }
 
   toggleBall() {
+    if (this.isInput()) {
+      this.setValueMode(this._useAsPort() ? this._previousValueMode() : 'port');
+      return;
+    }
     this._useAsPort.update((v) => !v);
     this.emitChange();
   }
@@ -252,11 +353,17 @@ export class GraphPortFieldComponent implements OnInit {
   onValueChange(event: Event) {
     const target = event.target as HTMLInputElement | HTMLTextAreaElement;
     this._value.set(target.value);
+    if (this._valueMode() === 'template') {
+      this.refreshPreview();
+    } else {
+      this._preview.set(null);
+    }
     this.emitChange();
   }
 
   onCodeChange(code: string) {
     this._value.set(code);
+    this._preview.set(null);
     this.emitChange();
   }
 

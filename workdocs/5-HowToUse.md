@@ -495,6 +495,22 @@ cannot overflow the page; a download action fetches the entire untruncated paylo
 detail endpoint (requires the run id and node id). See
 [Node I/O panel](./workdocs/graph/node-io-panel.md).
 
+**Editor chrome, pinning & transfer** — the editor ships a unified inspector dock
+(Parameters/Settings/Docs/Output), a trigger-first node picker, expression/condition editing,
+node disable + status pill, run-data viewer modes (`json|table|schema|raw|binary`), engine-capability
+gating, canvas zoom + expand/collapse-all, sticky notes, run-from-node / retry-from-failed-node,
+data pin/unpin, and file/JSON import-export with a templates gallery (n8n mapping documented under
+`src/diagrams/components/graph/n8n/README.md`). Publish/draft remains backlog and is hidden behind a
+capability gate. See [Pinning UI](./workdocs/graph/pinning-ui.md) and
+[Execution events](./workdocs/graph/execution-events.md).
+
+**Canvas ports, boundaries & annotations** — document port handles stay canonical; only an output handle that collides
+with an input on the same node (e.g. `core.flow.log:value`) gets a canvas-only `__out` suffix. Workflow input/output
+boundaries project as `input-*`/`output-*` nodes whose dragged positions persist in `document.ui.boundaryPositions`,
+and sticky notes persist under `document.ui.annotations` (engine-ignored). The floating zoom/fit and
+expand/collapse-all controls are driven through `GraphCanvasControlService`. See
+[Canvas ports, boundaries & annotations](./workdocs/graph/canvas-ports-and-annotations.md).
+
 **Verification** — with a backend on `:3000`, open `http://localhost:8110/workflows`; the workflow
 table lists the selected engine's scenarios. The UI unit tests for this surface are
 `npm run test:graph`, and the per-engine UI validation lane — booting each engine's backend and
@@ -514,9 +530,11 @@ both triggers the decaf engine uses — `html.dcf-palette-dark` (engine toggle) 
 `@media (prefers-color-scheme: dark)` (OS preference) — so the editor follows both without touching
 surfaces outside the graph editor. Host apps embedding the editor must load `graph-theme.scss`
 globally. The editor is covered by an axe-core accessibility gate
-(`tests/playwright/graph/a11y.spec.ts`, WCAG 2.x AA) over the canvas/toolbar/palette, the node
-inspection split view and inline editor, the node/switch edit modals, the model-builder surface,
-the workflow-create modal, and the workflow/executions lists — including a forced dark-mode pass.
+(`tests/playwright/graph/a11y.spec.ts`, WCAG 2.x AA) over the canvas/toolbar/palette, the inspector
+dock and inline editor, the node/switch editors, the model-builder surface, the workflow-create
+modal, and the workflow/executions lists — including a forced dark-mode pass. The P5-01 run records
+**0 axe violations** across 9 desktop and 13 mobile (`@390`/`@320`) surfaces, **≥44×44 touch
+targets** (rendered 45×45), no horizontal scroll, and the mobile bottom-sheet inspector.
 
 ## Coding Principles
 

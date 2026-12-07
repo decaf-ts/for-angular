@@ -13,6 +13,11 @@
  * triggers publish their category icon. The fixture keeps the canonical per-node
  * icons the node face renders (D7/G3-24..25); the shared precedence bug is
  * reported separately.
+ *
+ * The snapshot lists published runtime kinds only. Structural/compiler concepts
+ * (`core.flow.parallel`, `core.flow.return`) and the superseded `core.flow.merge`
+ * alias are not catalogue kinds and must not appear here (the published merge is
+ * `core.data.merge`); the Storybook coverage test enforces that.
  */
 import type { GraphNodeManifest, GraphPortManifest } from '@decaf-ts/as-graph/shared';
 
@@ -484,171 +489,6 @@ export const GRAPH_BUILT_IN_NODE_MANIFEST_SNAPSHOT: GraphNodeManifest[] = [
     ]
   },
   {
-    "kind": "core.flow.merge",
-    "display": {
-      "name": "Merge",
-      "description": "Merges multiple branch outputs into a single normalised output object.",
-      "category": "Utility",
-      "labels": [
-        "flow",
-        "merge",
-        "join"
-      ],
-      "icon": {
-        "type": "catalogue",
-        "name": "ti-tool"
-      },
-      "color": "#0d9488",
-      "width": 96,
-      "height": 96
-    },
-    "inputs": [
-      {
-        "id": "values",
-        "label": "Branch outputs",
-        "direction": "input",
-        "schema": {
-          "type": "model",
-          "name": "Array"
-        },
-        "required": true,
-        "handle": "values"
-      }
-    ],
-    "outputs": [
-      {
-        "id": "merged",
-        "label": "Merged output",
-        "direction": "output",
-        "schema": {
-          "type": "object",
-          "properties": {}
-        },
-        "required": true,
-        "handle": "merged"
-      }
-    ],
-    "parameters": [
-      {
-        "type": "object",
-        "id": "values",
-        "label": "Branch outputs",
-        "required": true,
-        "placeholder": "Outputs to merge"
-      }
-    ]
-  },
-  {
-    "kind": "core.flow.parallel",
-    "display": {
-      "name": "Parallel",
-      "description": "Splits execution into concurrent branches. All branches run in parallel and outputs are collected.",
-      "category": "Flow Control",
-      "labels": [
-        "flow",
-        "parallel",
-        "concurrent"
-      ],
-      "icon": {
-        "type": "catalogue",
-        "name": "ti-arrows-split-2"
-      },
-      "color": "#f59e0b",
-      "width": 96,
-      "height": 96
-    },
-    "inputs": [
-      {
-        "id": "value",
-        "label": "Input value",
-        "direction": "input",
-        "schema": {
-          "type": "object",
-          "properties": {}
-        },
-        "required": true,
-        "handle": "value"
-      }
-    ],
-    "outputs": [
-      {
-        "id": "branches",
-        "label": "Branches",
-        "direction": "output",
-        "schema": {
-          "type": "model",
-          "name": "Array"
-        },
-        "required": true,
-        "handle": "branches"
-      }
-    ],
-    "parameters": [
-      {
-        "type": "object",
-        "id": "value",
-        "label": "Input value",
-        "required": true,
-        "placeholder": "Value to fan out"
-      }
-    ]
-  },
-  {
-    "kind": "core.flow.return",
-    "display": {
-      "name": "Return",
-      "description": "Normalises the input into the final workflow output object.",
-      "category": "Utility",
-      "labels": [
-        "flow",
-        "return",
-        "output"
-      ],
-      "icon": {
-        "type": "catalogue",
-        "name": "ti-tool"
-      },
-      "color": "#0d9488",
-      "width": 96,
-      "height": 96
-    },
-    "inputs": [
-      {
-        "id": "value",
-        "label": "Input value",
-        "direction": "input",
-        "schema": {
-          "type": "object",
-          "properties": {}
-        },
-        "required": true,
-        "handle": "value"
-      }
-    ],
-    "outputs": [
-      {
-        "id": "result",
-        "label": "Returned output",
-        "direction": "output",
-        "schema": {
-          "type": "object",
-          "properties": {}
-        },
-        "required": true,
-        "handle": "result"
-      }
-    ],
-    "parameters": [
-      {
-        "type": "object",
-        "id": "value",
-        "label": "Input value",
-        "required": true,
-        "placeholder": "Value to normalise"
-      }
-    ]
-  },
-  {
     "kind": "core.flow.switch",
     "display": {
       "name": "Switch",
@@ -688,19 +528,7 @@ export const GRAPH_BUILT_IN_NODE_MANIFEST_SNAPSHOT: GraphNodeManifest[] = [
         "handle": "value"
       }
     ],
-    "outputs": [
-      {
-        "id": "default",
-        "label": "Default",
-        "direction": "output",
-        "schema": {
-          "type": "object",
-          "properties": {}
-        },
-        "required": true,
-        "handle": "default"
-      }
-    ],
+    "outputs": [],
     "parameters": [
       {
         "type": "object",
@@ -778,7 +606,28 @@ export const GRAPH_BUILT_IN_NODE_MANIFEST_SNAPSHOT: GraphNodeManifest[] = [
         "itemIdPath": "outputPort",
         "itemLabelPath": "label",
         "direction": "output",
-        "portIdTemplate": "${id}"
+        "portIdTemplate": "${id}",
+        "defaultPort": {
+          "id": "case",
+          "label": "Case",
+          "direction": "output",
+          "schema": {
+            "type": "any"
+          }
+        }
+      },
+      {
+        "type": "togglePort",
+        "parameter": "hasDefault",
+        "equals": true,
+        "port": {
+          "id": "default",
+          "label": "Default",
+          "direction": "output",
+          "schema": {
+            "type": "any"
+          }
+        }
       }
     ]
   },
@@ -1430,3 +1279,13 @@ export const GRAPH_BUILT_IN_NODE_MANIFEST_SNAPSHOT: GraphNodeManifest[] = [
     ]
   }
 ] as unknown as GraphNodeManifest[];
+
+/**
+ * Distinct node kinds the offline fallback publishes, deterministically sorted.
+ * The Storybook catalogue and its coverage test read this list so the offline
+ * fallback — not a second hand-maintained array — is the single source of truth
+ * for which kinds a backend outage still serves.
+ */
+export const GRAPH_BUILT_IN_NODE_MANIFEST_KINDS: string[] = Array.from(
+  new Set(GRAPH_BUILT_IN_NODE_MANIFEST_SNAPSHOT.map((manifest) => manifest.kind))
+).sort((left, right) => left.localeCompare(right));

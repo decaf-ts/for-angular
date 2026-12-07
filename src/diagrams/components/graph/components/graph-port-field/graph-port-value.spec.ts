@@ -54,6 +54,27 @@ describe('graph-port-value — value input modes (DECAF-50 §4.22, §13)', () =>
       );
     });
 
+    it('adds expression/template/formula for a user-controlled non-code input', () => {
+      const userControlled = port({
+        graph: { direction: PortDirection.INPUT, userControlled: true },
+      });
+
+      expect(graphPortValueModesOf(userControlled)).toEqual([
+        'port',
+        'literal',
+        'expression',
+        'template',
+        'formula',
+      ]);
+    });
+
+    it('keeps a plain non-controlled input at port/literal only', () => {
+      const plain = port();
+
+      expect(plain.graph?.userControlled).not.toBe(true);
+      expect(graphPortValueModesOf(plain)).toEqual(['port', 'literal']);
+    });
+
     it('never exposes value modes for an output port', () => {
       expect(graphPortValueModesOf(port({ direction: PortDirection.OUTPUT }))).toEqual([
         'literal',

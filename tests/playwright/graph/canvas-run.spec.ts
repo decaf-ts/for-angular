@@ -63,13 +63,13 @@ const INITIAL_EDGES = [
 ] as const;
 
 /**
- * Canvas document edges at open (D2 boundary decision, DECAF-50 §4.22/G3-09):
- * the 4 engine plan edges above plus the workflow-output edge
- * (`ResultLogNode:value -> $workflow:result`) that now projects onto the
- * output badge instead of being dropped. The mock SSE body only routes the 4
- * engine edges, so the succeeded-edge assertions stay keyed on INITIAL_EDGES.
+ * Canvas document edges at open (D2 boundary decision, DECAF-50 §4.22/G3-09
+ * plus F1): the 4 root engine plan edges above, the workflow-output edge
+ * (`ResultLogNode:value -> $workflow:result`) that projects onto the output
+ * badge instead of being dropped, and the 6 Foreach-body relations the demo
+ * loop now projects (5 root relations + 6 body relations).
  */
-const INITIAL_DOCUMENT_EDGES = INITIAL_EDGES.length + 1;
+const INITIAL_DOCUMENT_EDGES = 11;
 
 const WORKFLOW_ID = 'text-pipeline-workflow';
 const RUN_ID = 'run-e2e-1';
@@ -483,24 +483,33 @@ test.describe('12-step canvas→run E2E (DECAF-50 §4.19, P7-F cutover)', () => 
       .locator('.ng-diagram-default-edge-label')
       .filter({ hasText: 'results' })
       .first();
-    await removedEdgeLabel.click();
+    // The dependency-free local validity check flags the freshly palette-added
+    // node as unconnected and raises the validation banner over the canvas; the
+    // banner intercepts a normal click on the edge label. Force the click so the
+    // label's own handler runs (the banner is intentional product feedback, not
+    // the thing under test).
+    await removedEdgeLabel.click({ force: true });
     await page.waitForTimeout(400);
     await page.keyboard.press('Delete');
     await page.waitForTimeout(800);
     expect(await documentEdgeCount(page)).toBe(INITIAL_DOCUMENT_EDGES - 1);
 
     // ── Step 5: draw a new edge chain through the added node ──────────────
-    await drawEdge(page, { nodeId: FOREACH, portId: 'completed' }, { nodeId: ADDED, portId: 'value' });
-    // Let the first new edge settle before dragging the second: the canvas
-    // re-renders/re-layouts on the document mutation, and a drag started
-    // mid-settle is swallowed (flaky second edge).
-    await expect.poll(() => documentEdgeCount(page)).toBe(INITIAL_DOCUMENT_EDGES);
+    // The richer 5-root + 6-body demo re-layouts more on each mutation, so a
+    // single drag can be swallowed mid-settle. Retry until the document actually
+    // carries the first edge (the edge count is the source of truth, so a late
+    // landing retry cannot double-connect).
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      await drawEdge(page, { nodeId: FOREACH, portId: 'completed' }, { nodeId: ADDED, portId: 'value' });
+      if (await settlesTo(page, INITIAL_DOCUMENT_EDGES)) break;
+    }
+    expect(await documentEdgeCount(page)).toBe(INITIAL_DOCUMENT_EDGES);
     // The second drag starts on a node that just re-laid out with the first
     // new edge; a drag issued mid-settle is swallowed by ng-diagram, so retry
     // until the document actually carries the second edge (the edge count is
     // the source of truth, so a late-landing retry cannot double-connect).
     for (let attempt = 0; attempt < 3; attempt += 1) {
-      await drawEdge(page, { nodeId: ADDED, portId: 'value' }, { nodeId: RESULT_LOG, portId: 'value' });
+      await drawEdge(page, { nodeId: ADDED, portId: 'value__out' }, { nodeId: RESULT_LOG, portId: 'value' });
       if (await settlesTo(page, INITIAL_DOCUMENT_EDGES + 1)) break;
     }
     expect(await documentEdgeCount(page)).toBe(INITIAL_DOCUMENT_EDGES + 1);
@@ -508,7 +517,7 @@ test.describe('12-step canvas→run E2E (DECAF-50 §4.19, P7-F cutover)', () => 
       .poll(async () => isPortConnected(page, ADDED, 'value'))
       .toBe(true);
     await expect
-      .poll(async () => isPortConnected(page, ADDED, 'value'))
+      .poll(async () => isPortConnected(page, ADDED, 'value__out'))
       .toBe(true);
 
     // ── Step 6: save and reload ───────────────────────────────────────────
@@ -530,7 +539,7 @@ test.describe('12-step canvas→run E2E (DECAF-50 §4.19, P7-F cutover)', () => 
       .toBe(true);
     // New chain restored through the added node.
     expect(await isPortConnected(page, ADDED, 'value')).toBe(true);
-    expect(await isPortConnected(page, ADDED, 'value')).toBe(true);
+    expect(await isPortConnected(page, ADDED, 'value__out')).toBe(true);
     // The edited literal restored: reopening the editor shows `level` = warn.
     await openNodeEditor(page, ADDED);
     const restoredInspection = page.locator('.graph-node-inspection');
@@ -607,9 +616,11 @@ test.describe('12-step canvas→run E2E (DECAF-50 §4.19, P7-F cutover)', () => 
     await expect(page.locator('.graph-page__backend-warning')).toBeHidden();
 
     // Step 12: the final output reflects the edited canvas. The page-level
-    // "Execution outputs" duplicate is gone (R4-1); the renderer's own
-    // "Run result" side panel is the single outputs surface.
-    const outputs = page.locator('.graph-renderer__side--outputs');
+    // "Execution outputs" duplicate is gone (R4-1); the renderer's own dock
+    // Output tab is the single workflow-outputs surface.
+    const outputsDock = page.locator('.graph-renderer__dock');
+    await outputsDock.locator('#graph-dock-tab-output').click();
+    const outputs = outputsDock.locator('#graph-dock-panel');
     await expect(outputs).toBeVisible({ timeout: 20_000 });
     await expect(
       outputs.locator('.graph-renderer__port-card--output').filter({ hasText: 'result' })
@@ -619,18 +630,18 @@ test.describe('12-step canvas→run E2E (DECAF-50 §4.19, P7-F cutover)', () => 
     await addedNode.dblclick({ force: true });
     const inspection = page.locator('.graph-node-inspection');
     await expect(inspection).toBeVisible({ timeout: 10_000 });
-    // Post-run split-view inspection (D3): the run inputs are the LEFT pane,
-    // the CRUD form is the CENTER pane, the run outputs are the RIGHT pane.
-    await expect(
-      inspection.locator('.graph-node-inspection__pane--crud app-graph-node-inline-editor')
-    ).toBeVisible();
-    const inputsViewer = inspection.locator(
-      '.graph-node-inspection__pane--inputs app-graph-io-viewer'
-    );
+    // Post-run node dock: Output is the default tab with the run viewers.
+    const outputPane = inspection.locator('.graph-node-inspection__output');
+    const inputsViewer = outputPane.locator('app-graph-io-viewer').nth(0);
     await expect(inputsViewer).toBeVisible();
     await expect(inputsViewer.locator('.graph-io__json')).toContainText(EDITED_LITERAL);
     await expect(
-      inspection.locator('.graph-node-inspection__pane--outputs app-graph-io-viewer .graph-io__json')
+      outputPane.locator('app-graph-io-viewer').nth(1).locator('.graph-io__json')
+    ).toBeVisible();
+    // Parameters still carries the editable CRUD form.
+    await inspection.locator('#node-inspection-tab-parameters').click();
+    await expect(
+      inspection.locator('.graph-node-inspection__pane--crud app-graph-node-inline-editor')
     ).toBeVisible();
 
     // ── Definition-of-done proof (PM-approved): the document the SERVER

@@ -111,8 +111,7 @@ test.describe('SplitTextCodeNode (core.utility.code)', () => {
       inspection.locator('.graph-node-inspection__pane--crud app-graph-node-inline-editor')
     ).toBeVisible();
     expect(await inspection.locator('app-graph-port-field').count()).toBeGreaterThan(0);
-    await expect(inspection.locator('.graph-node-inspection__pane--inputs')).toHaveCount(0);
-    await expect(inspection.locator('.graph-node-inspection__pane--outputs')).toHaveCount(0);
+    await expect(inspection.locator('app-graph-io-viewer')).toHaveCount(0);
     await inspection.locator('.graph-node-inspection__close').click();
   });
 });

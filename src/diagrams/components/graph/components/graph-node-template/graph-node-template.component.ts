@@ -17,11 +17,13 @@ import type {
   GraphJsonValue,
   GraphNodeDisplayManifest,
   GraphNodeInstance,
+  GraphNodeManifest,
   GraphOutputBinding,
   GraphPortDefinition,
+  GraphPortManifest,
 } from '@decaf-ts/as-graph/shared';
 import type { SwitchNodeMetadata, SwitchCase, NodeMetadataChange } from '@decaf-ts/as-graph/shared';
-import { GraphDemoNodeData } from '../../types';
+import { GraphDemoNodeData, type GraphCanvasPortDefinition } from '../../types';
 import {
   graphConnectionPortSideOf,
   graphPortZoneOf,
@@ -34,10 +36,16 @@ import type { GraphDocumentCommand } from '../../document/GraphDocumentCommands'
 import { graphNodeAddCommandOf } from '../../document/GraphDiagramMutationTranslator';
 import { GraphNodeCatalogService } from '../../catalog/GraphNodeCatalogService';
 import type { GraphNodeCatalogFailure } from '../../catalog/GraphNodeCatalogStore';
+import {
+  GRAPH_DYNAMIC_GHOST_HANDLE,
+  graphRepeatGhostPortOf,
+} from '../../catalog/GraphNodeResolution';
 import { graphSelection } from '../../execution/GraphSelectionStore';
 import { graphValidity } from '../../validation/GraphWorkflowValidityStore';
 import { GraphNodeEditModalComponent, type GraphNodeEditResult } from '../graph-node-edit-modal/graph-node-edit-modal.component';
 import { GraphSwitchEditModalComponent, type GraphSwitchEditResult } from '../graph-switch-edit-modal/graph-switch-edit-modal.component';
+import { GraphTranslateService } from '../../i18n/graph-translate.service';
+import { graphNodeStatusPillOf } from './graph-node-status';
 
 /**
  * `catalogue` icon references resolve to a Tabler sprite `<svg><use>` href
@@ -143,6 +151,36 @@ export function isGraphDynamicPort(port: { element?: unknown }): boolean {
   return !port.element;
 }
 
+/**
+ * P3-01 ghost-port predicate: a dynamic repeat/orphan port the catalogue
+ * resolves as a read-only placeholder. Its `graph.handle` carries the sentinel
+ * because the canvas projection forwards `handle` and drops arbitrary port
+ * metadata. Ghost ports are visible but never connectable.
+ */
+export function isGraphGhostPort(port: { graph?: { handle?: string } }): boolean {
+  return port.graph?.handle === GRAPH_DYNAMIC_GHOST_HANDLE;
+}
+
+/** Maps a ghost manifest port onto the canvas port shape the template renders read-only. */
+export function graphGhostCanvasPortOf(port: GraphPortManifest): GraphPortDefinition {
+  const direction =
+    port.direction === 'input'
+      ? PortDirection.INPUT
+      : port.direction === 'connection'
+        ? PortDirection.CONNECTION
+        : PortDirection.OUTPUT;
+  return {
+    property: port.id,
+    path: port.id,
+    direction,
+    name: port.id,
+    label: port.label || port.id,
+    required: false,
+    hidden: false,
+    graph: { direction, handle: GRAPH_DYNAMIC_GHOST_HANDLE },
+  };
+}
+
 /** A directly-provided value is anything but `undefined`, `null` or a blank string. */
 function isGraphProvidedValue(value: unknown): boolean {
   if (value === undefined || value === null) return false;
@@ -243,12 +281,20 @@ export function directlyProvidedPortIds(
  * Exported for the port-visibility unit tests.
  */
 export function graphPortVisible(
-  port: { property: string; path?: string; required?: boolean; element?: unknown; direction: PortDirection },
+  port: {
+    property: string;
+    path?: string;
+    required?: boolean;
+    element?: unknown;
+    graph?: { handle?: string };
+    direction: PortDirection;
+  },
   connected: ReadonlySet<string>,
   modes: Record<string, 'port' | 'value'>,
   showAll: boolean
 ): boolean {
   const portId = port.path || port.property;
+  if (isGraphGhostPort(port)) return true;
   if (isGraphDefaultPort(port)) return true;
   if (connected.has(portId)) return true;
   // G4-R1/G4-R3 take precedence over the D2 required-input exception: a
@@ -323,10 +369,23 @@ function switchParameterBlockOf(meta: SwitchNodeMetadata): Record<string, GraphJ
 }
 
 
+function graphSwitchManifestPortOf(port: GraphPortManifest): GraphPortDefinition {
+  return {
+    property: port.id,
+    path: port.id,
+    direction: PortDirection.OUTPUT,
+    name: port.id,
+    label: port.label || port.id,
+    required: false,
+    hidden: false,
+  };
+}
+
 function computeSwitchMetadataChange(
   currentData: GraphDemoNodeData,
   meta: SwitchNodeMetadata,
-  display?: GraphNodeDisplayManifest
+  display?: GraphNodeDisplayManifest,
+  manifest?: GraphNodeManifest
 ): NodeMetadataChange {
   const defaultPortName = meta.defaultPort ?? 'default';
   const hasDefault = meta.hasDefault === true;
@@ -336,7 +395,18 @@ function computeSwitchMetadataChange(
   const nonDefaultNonCasePorts = basePorts.filter(
     (p) => p.property !== defaultPortName && !casePortNames.has(p.property)
   );
-  const defaultPort = basePorts.find((p) => p.property === defaultPortName);
+  const dynamicPorts = manifest?.dynamicPorts ?? [];
+  const defaultRule = dynamicPorts.find(
+    (rule): rule is Extract<typeof rule, { type: 'togglePort' }> =>
+      rule.type === 'togglePort' && rule.port.id === defaultPortName
+  );
+  const repeatRule = dynamicPorts.find(
+    (rule): rule is Extract<typeof rule, { type: 'repeatFromParameter' }> =>
+      rule.type === 'repeatFromParameter' && rule.parameter === 'cases'
+  );
+  const defaultPort =
+    basePorts.find((p) => p.property === defaultPortName) ??
+    (defaultRule ? graphSwitchManifestPortOf(defaultRule.port) : undefined);
 
   const casePorts: GraphPortDefinition[] = (meta.cases || []).map((c: SwitchCase) => ({
     property: c.outputPort,
@@ -351,6 +421,10 @@ function computeSwitchMetadataChange(
   const ports = [...nonDefaultNonCasePorts, ...casePorts];
   if (hasDefault && defaultPort) {
     ports.push(defaultPort);
+  }
+  if (!casePorts.length) {
+    const ghost = repeatRule ? graphRepeatGhostPortOf(repeatRule) : undefined;
+    if (ghost) ports.push(graphGhostCanvasPortOf(ghost));
   }
 
   const caseCount = (meta.cases || []).length;
@@ -393,6 +467,7 @@ export class GraphNodeTemplateComponent implements NgDiagramNodeTemplate<GraphDe
   private readonly zone = inject(NgZone);
   private readonly documentStore = inject(GraphWorkflowDocumentStore, { optional: true });
   private readonly catalog = inject(GraphNodeCatalogService);
+  private readonly i18n = inject(GraphTranslateService);
   private portObserver: MutationObserver | null = null;
   private pendingRaf: number | null = null;
 
@@ -491,6 +566,13 @@ export class GraphNodeTemplateComponent implements NgDiagramNodeTemplate<GraphDe
   readonly isPinned = computed(() => this.documentNode()?.pinned !== undefined);
 
   /**
+   * Document-carried node-disable state (UI2/P1-11): the canvas toggle writes
+   * `disabled` on the canonical instance and the engine honours it at execution
+   * time (DECAF-50 §4.9). Never a component-local flag.
+   */
+  readonly isDisabled = computed(() => this.documentNode()?.disabled === true);
+
+  /**
    * Whether the node is pinnable (D4/G3-14): the pin affordance renders only
    * when the manifest declares the node pinnable. Non-member canvases (ghosts,
    * consumed widgets without a manifest) default to pinnable.
@@ -508,6 +590,61 @@ export class GraphNodeTemplateComponent implements NgDiagramNodeTemplate<GraphDe
     if (!state) return '';
     return state['status'] as string;
   });
+
+  /**
+   * Status pill (UI2/P1-11): the run state folded onto
+   * `idle | running | success | error | skipped | pinned`, with the pin state
+   * from the canonical document filling in when the node has not run. Label is
+   * resolved through the graph locale service (English fallback).
+   */
+  readonly statusPill = computed(() => {
+    const pill = graphNodeStatusPillOf(this.statusLabel() || undefined, this.isPinned());
+    return {
+      state: pill.state,
+      label: this.i18n.key(`graph.editor.node.status.${pill.state}`, pill.label),
+    };
+  });
+
+  /** Localized node-disable toggle label for the canvas action (`Disable`/`Enable`). */
+  readonly disableLabel = computed(() =>
+    this.isDisabled()
+      ? this.i18n.key('graph.editor.node.enable', 'Enable node')
+      : this.i18n.key('graph.editor.node.disable', 'Disable node')
+  );
+
+  /** Localized accessible name for the pin action (icon-only control, OD11). */
+  readonly pinLabel = computed(() =>
+    this.isPinned()
+      ? this.i18n.key('graph.editor.node.unpin', 'Unpin node')
+      : this.i18n.key('graph.editor.node.pin', 'Pin node')
+  );
+
+  /** Localized accessible name for the delete action (icon-only control, OD11). */
+  readonly deleteLabel = computed(() => this.i18n.key('graph.editor.node.delete', 'Delete node'));
+
+  /**
+   * Accessible name for the focusable node surface (OD11 keyboard reachability).
+   * The node article is in the tab order so keyboard users can open it without a
+   * pointer double-click; its child action buttons keep their own names.
+   */
+  readonly nodeAccessibleLabel = computed(() => {
+    const title = this.node().data.title;
+    return this.i18n.key(
+      'graph.editor.node.open',
+      `${title}: open node (press Enter)`
+    );
+  });
+
+  /**
+   * Keyboard activation for the node surface (OD11). Only fires when the article
+   * itself is focused — keystrokes on the nested action buttons bubble but are
+   * ignored so Enter on "delete" never also opens the node.
+   */
+  onNodeKeydown(event: KeyboardEvent): void {
+    if (event.target !== event.currentTarget) return;
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    void this.openEditor(event);
+  }
 
   /**
    * Whether this node has already executed. It never removes the CRUD form:
@@ -630,6 +767,31 @@ export class GraphNodeTemplateComponent implements NgDiagramNodeTemplate<GraphDe
     return graphConnectionPortSideOf(port);
   }
 
+  /**
+   * Resolves the canvas port id ng-diagram uses for a projected port.
+   *
+   * Prefers the canvas-only `canvasId` (set for a colliding output handle) and
+   * falls back to the document `path`/`property`, so ordinary ports keep their
+   * original handle.
+   *
+   * @param port - The projected port carrying its optional `canvasId`, document `path`, and `property`.
+   * @returns The canvas port id used for handles, selection, and connection lookups.
+   */
+  canvasPortId(port: { canvasId?: string; property: string; path?: string }): string {
+    return port.canvasId || port.path || port.property;
+  }
+
+  private connectedDocumentPortIds(connectedCanvas: ReadonlySet<string>): Set<string> {
+    const canvasToHandle = new Map<string, string>();
+    for (const port of this.node().data.ports as GraphCanvasPortDefinition[]) {
+      const handle = port.path || port.property;
+      canvasToHandle.set(port.canvasId || handle, handle);
+    }
+    const ids = new Set<string>();
+    for (const canvasId of connectedCanvas) ids.add(canvasToHandle.get(canvasId) ?? canvasId);
+    return ids;
+  }
+
   connectionColor(category?: string): string {
     if (!category) return '#64748b';
     const colors: Record<string, string> = {
@@ -680,6 +842,15 @@ export class GraphNodeTemplateComponent implements NgDiagramNodeTemplate<GraphDe
     // `hasRan` state is kept but never removes CRUD (G3-10, supersedes
     // DECAF-48 §4.6 / DECAF-32 §21.11).
     if (this.hasRan()) {
+      graphInspection.open(this.node().id);
+      return;
+    }
+
+    // R4-8: an un-ran node opens the SAME unified split view, whose CRUD center
+    // (`app-graph-node-inline-editor`) edits the document in place. The switch
+    // node keeps its dedicated cases editor (condition/case CRUD lives there,
+    // not in the generic inline form), so only it still opens the modal.
+    if (this.node().data.kind !== 'core.flow.switch') {
       graphInspection.open(this.node().id);
       return;
     }
@@ -771,6 +942,7 @@ export class GraphNodeTemplateComponent implements NgDiagramNodeTemplate<GraphDe
       this.documentStore.updateNode(nodeId, {
         inputBindings: result.inputBindings,
         parameters: result.parameters,
+        ...(result.disabled !== undefined ? { disabled: result.disabled } : {}),
         ...(result.metadata && Object.keys(result.metadata).length
           ? { metadata: result.metadata }
           : {}),
@@ -792,8 +964,13 @@ export class GraphNodeTemplateComponent implements NgDiagramNodeTemplate<GraphDe
    */
   private applySwitchEditResult(result: GraphSwitchEditResult, nodeInstance: GraphNodeInstance | null): void {
     const data = this.node().data;
-    const display = this.catalog.get(data.kind)?.display;
-    const change = computeSwitchMetadataChange(data as GraphDemoNodeData, result.switchMetadata, display);
+    const manifest = this.catalog.get(data.kind);
+    const change = computeSwitchMetadataChange(
+      data as GraphDemoNodeData,
+      result.switchMetadata,
+      manifest?.display,
+      manifest
+    );
     this.applyNodeMetadata(change);
     if (!this.documentStore) return;
     try {
@@ -929,9 +1106,32 @@ export class GraphNodeTemplateComponent implements NgDiagramNodeTemplate<GraphDe
     }
   }
 
+  /**
+   * UI2/P1-11 node-disable toggle: writes `disabled` through the canonical
+   * document command path (`node.update` patch), so save/autosave and the engine
+   * both see the same state. A consumed-widget canvas without a document store
+   * degrades to a no-op.
+   */
+  toggleDisabled(event: Event): void {
+    event.preventDefault();
+    event.stopPropagation();
+    const nodeId = this.node().id;
+    if (!this.documentStore) return;
+    try {
+      this.documentStore.updateNode(nodeId, { disabled: !this.isDisabled() });
+    } catch (error) {
+      console.warn('[GraphNodeTemplateComponent] document disable write skipped', error);
+    }
+  }
+
   /** D2 default-port predicate (`value`/`default`), always visible. */
   isDefaultPort(port: { property: string; path?: string }): boolean {
     return isGraphDefaultPort(port);
+  }
+
+  /** P3-01 ghost port predicate: renders a read-only placeholder (no handle). */
+  isGhostPort(port: { graph?: { handle?: string } }): boolean {
+    return isGraphGhostPort(port);
   }
 
   /**
@@ -973,7 +1173,7 @@ export class GraphNodeTemplateComponent implements NgDiagramNodeTemplate<GraphDe
    */
   visiblePorts(direction: PortDirection) {
     const showAll = this.isSelected() || this.isConnecting();
-    const connected = this.connectedPortIds();
+    const connected = this.connectedDocumentPortIds(this.connectedPortIds());
     const modes = this.portModes();
     return this.node()
       .data.ports.filter((port) => port.direction === direction)

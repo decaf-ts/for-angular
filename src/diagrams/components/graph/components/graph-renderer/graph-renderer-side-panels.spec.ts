@@ -1,39 +1,63 @@
 /**
  * @module for-angular/graph/components/graph-renderer/graph-renderer-side-panels.spec
- * @summary SAA-1362 reqs 8-9 — floating collapsible side panels, typed inputs
- * derived from the calculated workflow model, and drag/place onto the canvas.
+ * @summary SAA-2603 (P1-08) — single inspector dock, workflow tabs, typed
+ * inputs derived from the calculated workflow model, and drag/place onto the
+ * canvas.
  * @description Exercises the real renderer template (the `ng-diagram` canvas
- * stays un-mounted because a document store owns the canvas, so the panel and
- * form markup renders for real) against a real {@link GraphWorkflowDocumentStore}:
+ * stays un-mounted because a document store owns the canvas, so the dock and
+ * form markup renders for real) against a real
+ * {@link GraphWorkflowDocumentStore}:
  *
- * - both side panels toggle their collapsed state and the canvas fit padding
- *   follows the open/collapsed widths plus the console height;
+ * - the renderer exposes ONE `.graph-renderer__dock` sibling of the canvas
+ *   (the old floating `.graph-renderer__side--inputs/--outputs` panels are
+ *   gone) with the Parameters / Settings / Docs / Output workflow tabs;
+ * - switching those tabs updates the active tab and the rendered tab panel;
+ * - the canvas fit padding follows the docked console height only, never the
+ *   removed side-panel overlays ([24,24,88,24] idle, [24,24,404,24] while the
+ *   run console is open);
  * - the run form merges control types/validators from the decorated workflow
  *   model (`count` renders `input[type=number]`, `text` renders a textarea) and
  *   `workflowInputPayload()` submits `count` as a number;
- * - required model validators still surface in the panel;
+ * - required model validators still surface in the dock;
  * - dragging a field header (or clicking its `+`) dispatches the canonical
  *   `boundary.moves` command and persists `ui.boundaryPositions`; a port that
- *   is absent from the document is never mutated.
+ *   is absent from the document is never mutated;
+ * - the editor's focus order runs canvas controls (undo → redo → arrange) →
+ *   Save status → Save options → Run/Cancel → dock tabs → active tab panel, and
+ *   no removed side-panel control participates in the tab order.
  */
+import {
+  Component,
+  signal,
+  type Signal,
+  type WritableSignal,
+} from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { Model, model, required } from '@decaf-ts/decorator-validation';
 import { uielement } from '@decaf-ts/ui-decorators';
 import { graph, input } from '@decaf-ts/as-graph/shared';
 import type { GraphWorkflowDocument, GraphWorkflowPortInstance } from '@decaf-ts/as-graph/shared';
 
 import { GraphRendererComponent } from './graph-renderer.component';
+import { GraphToolbarComponent } from '../graph-toolbar/graph-toolbar.component';
 import { GraphWorkflowDocumentStore } from '../../document/GraphWorkflowDocumentStore';
 import { GraphWorkflowValidateClient } from '../../validation';
 import { GRAPH_DEV_MODE } from '../../tokens/graph-configuration.tokens';
 import { graphRunLog } from '../../execution/GraphRunLogStore';
+import { graphInspection } from '../../execution/GraphInspectionStore';
+import { GraphHistoryService } from '../../services/GraphHistoryService';
+import { GraphSaveService } from '../../services/GraphSaveService';
+import { GraphAutoSaveService } from '../../services/GraphAutoSaveService';
+import { GraphKeyboardShortcutsService } from '../../services/GraphKeyboardShortcutsService';
+import { GraphEngineCapabilityService } from '../../capabilities';
 import type { WorkflowInputFieldDefinition } from '../../workflow-inputs';
 
 /**
  * Minimal decorated workflow root sharing the demo's `count`/`text` contract:
  * a numeric `count` input and a multi-line `text` input, both required.
  */
-@graph('saa-1367-test-workflow', {
+@graph('saa-2603-test-workflow', {
   kind: 'workflow',
   nodes: [],
   relations: [],
@@ -60,8 +84,8 @@ const DEFAULT_INPUTS: GraphWorkflowPortInstance[] = [
 /** Builds a minimal canonical document owning the given input ports. */
 function documentWith(inputs: GraphWorkflowPortInstance[]): GraphWorkflowDocument {
   return {
-    id: 'saa-1367-doc',
-    name: 'SAA-1367 document',
+    id: 'saa-2603-doc',
+    name: 'SAA-2603 document',
     inputs,
     outputs: [],
     nodes: [],
@@ -160,11 +184,12 @@ function syntheticField(path: string): WorkflowInputFieldDefinition {
   };
 }
 
-describe('GraphRendererComponent — floating panels and typed inputs (SAA-1362 reqs 8-9)', () => {
+describe('GraphRendererComponent — inspector dock and typed inputs (SAA-2603)', () => {
   const originalInnerWidth = window.innerWidth;
 
   beforeEach(() => {
     graphRunLog.reset();
+    graphInspection.reset();
     Object.defineProperty(window, 'innerWidth', {
       configurable: true,
       value: 1440,
@@ -174,6 +199,7 @@ describe('GraphRendererComponent — floating panels and typed inputs (SAA-1362 
 
   afterEach(() => {
     graphRunLog.reset();
+    graphInspection.reset();
     Object.defineProperty(window, 'innerWidth', {
       configurable: true,
       value: originalInnerWidth,
@@ -181,59 +207,67 @@ describe('GraphRendererComponent — floating panels and typed inputs (SAA-1362 
     TestBed.resetTestingModule();
   });
 
-  describe('side panel collapse and canvas fit padding', () => {
-    it('toggles both panels and derives diagramConfig padding from widths and console state', () => {
+  describe('single inspector dock and workflow tabs', () => {
+    it('renders ONE full-height dock with the four workflow tabs, not the removed side panels', () => {
+      const { fixture } = render();
+      const host = fixture.nativeElement as HTMLElement;
+
+      expect(host.querySelectorAll('.graph-renderer__dock')).toHaveLength(1);
+      expect(host.querySelectorAll('.graph-renderer__side')).toHaveLength(0);
+      expect(host.querySelectorAll('.graph-renderer__side-toggle')).toHaveLength(0);
+
+      const tabs = Array.from(
+        host.querySelectorAll('.graph-renderer__dock [role="tab"]')
+      ) as HTMLButtonElement[];
+      expect(tabs.map((tab) => tab.textContent?.trim())).toEqual([
+        'Parameters',
+        'Settings',
+        'Docs',
+        'Output',
+      ]);
+      expect(tabs[0].getAttribute('aria-selected')).toBe('true');
+    });
+
+    it('switches the active workflow tab and its rendered panel', () => {
+      const { fixture, component } = render();
+      const host = fixture.nativeElement as HTMLElement;
+      const panel = host.querySelector('#graph-dock-panel') as HTMLElement;
+
+      expect(component.activeDockTab()).toBe('parameters');
+      expect(panel.getAttribute('aria-labelledby')).toBe('graph-dock-tab-parameters');
+      expect(panel.textContent).toContain('Workflow inputs');
+
+      (host.querySelector('#graph-dock-tab-settings') as HTMLButtonElement).click();
+      fixture.detectChanges();
+      expect(component.activeDockTab()).toBe('settings');
+      expect(panel.getAttribute('aria-labelledby')).toBe('graph-dock-tab-settings');
+      expect(panel.textContent).toContain('Workflow settings');
+
+      (host.querySelector('#graph-dock-tab-docs') as HTMLButtonElement).click();
+      fixture.detectChanges();
+      expect(component.activeDockTab()).toBe('docs');
+      expect(panel.getAttribute('aria-labelledby')).toBe('graph-dock-tab-docs');
+      expect(panel.textContent).toContain('Documentation');
+
+      (host.querySelector('#graph-dock-tab-output') as HTMLButtonElement).click();
+      fixture.detectChanges();
+      expect(component.activeDockTab()).toBe('output');
+      expect(panel.getAttribute('aria-labelledby')).toBe('graph-dock-tab-output');
+      expect(panel.textContent).toContain('Run result');
+    });
+
+    it('derives diagramConfig padding from the docked console height only', () => {
       const { fixture, component } = render();
 
-      expect(component.inputsPanelCollapsed()).toBe(false);
-      expect(component.outputsPanelCollapsed()).toBe(false);
-      expect(component.diagramConfig().zoom.zoomToFit.padding).toEqual([24, 304, 88, 304]);
-
-      const inputsToggle = fixture.nativeElement.querySelector(
-        '.graph-renderer__side--inputs .graph-renderer__side-toggle'
-      ) as HTMLButtonElement;
-      inputsToggle.click();
-      fixture.detectChanges();
-
-      expect(component.inputsPanelCollapsed()).toBe(true);
-      expect(
-        fixture.nativeElement
-          .querySelector('.graph-renderer__side--inputs')
-          .classList.contains('graph-renderer__side--collapsed')
-      ).toBe(true);
-      expect(component.diagramConfig().zoom.zoomToFit.padding).toEqual([24, 304, 88, 72]);
-
-      const outputsToggle = fixture.nativeElement.querySelector(
-        '.graph-renderer__side--outputs .graph-renderer__side-toggle'
-      ) as HTMLButtonElement;
-      outputsToggle.click();
-      fixture.detectChanges();
-
-      expect(component.outputsPanelCollapsed()).toBe(true);
-      expect(component.diagramConfig().zoom.zoomToFit.padding).toEqual([24, 72, 88, 72]);
+      expect(component.diagramConfig().zoom.zoomToFit.padding).toEqual([24, 24, 88, 24]);
 
       graphRunLog.setOpen(true);
       fixture.detectChanges();
-      expect(component.diagramConfig().zoom.zoomToFit.padding).toEqual([24, 72, 404, 72]);
+      expect(component.diagramConfig().zoom.zoomToFit.padding).toEqual([24, 24, 404, 24]);
 
       graphRunLog.setCollapsed(true);
       fixture.detectChanges();
-      expect(component.diagramConfig().zoom.zoomToFit.padding).toEqual([24, 72, 88, 72]);
-    });
-
-    it('uses the measured open panel widths in the fit padding', () => {
-      const { component } = render();
-      component.inputsPanelWidth.set(320);
-      component.outputsPanelWidth.set(300);
-
-      expect(component.diagramConfig().zoom.zoomToFit.padding).toEqual([24, 324, 88, 344]);
-    });
-
-    it('falls back to the uniform stacked padding below the side-panel breakpoint', () => {
-      Object.defineProperty(window, 'innerWidth', { configurable: true, value: 900 });
-      const { component } = render();
-
-      expect(component.diagramConfig().zoom.zoomToFit.padding).toEqual([24, 24, 24, 24]);
+      expect(component.diagramConfig().zoom.zoomToFit.padding).toEqual([24, 24, 88, 24]);
     });
   });
 
@@ -351,4 +385,138 @@ describe('GraphRendererComponent — floating panels and typed inputs (SAA-1362 
       expect(store.document()?.ui?.['boundaryPositions']).toBeUndefined();
     });
   });
+
+  describe('editor focus order', () => {
+    it('orders canvas controls -> save -> run -> dock tabs -> active panel and omits removed controls', () => {
+      const fixture = renderWithToolbar();
+      const host = fixture.nativeElement as HTMLElement;
+
+      const sequence = [
+        'Undo',
+        'Redo',
+        'Arrange',
+        'Save',
+        'Save options',
+        'Start workflow',
+        'Parameters',
+        'Settings',
+        'Docs',
+        'Output',
+        'Place Count on the canvas',
+      ];
+
+      const focusables = Array.from(
+        host.querySelectorAll<HTMLElement>(
+          'button:not([disabled]):not([tabindex="-1"]), input:not([disabled]), textarea:not([disabled]), select:not([disabled])'
+        )
+      );
+      const indexOf = (label: string): number =>
+        focusables.findIndex((element) => focusableName(element) === label);
+
+      const positions = sequence.map((label) => ({ label, index: indexOf(label) }));
+      for (const position of positions) {
+        if (position.index < 0) {
+          throw new Error(`'${position.label}' must be a focusable control`);
+        }
+        expect(position.index).toBeGreaterThanOrEqual(0);
+      }
+      const ordered = positions.map((position) => position.index);
+      expect(ordered).toEqual([...ordered].sort((a, b) => a - b));
+
+      expect(host.querySelectorAll('.graph-renderer__side')).toHaveLength(0);
+      expect(host.querySelectorAll('.graph-renderer__side-toggle')).toHaveLength(0);
+      expect(host.querySelectorAll('[tabindex="-1"].graph-renderer__side-toggle')).toHaveLength(0);
+    });
+  });
 });
+
+/** Renderer hosts projected toolbar content through `[graphFloatingControls]`. */
+@Component({
+  standalone: true,
+  imports: [GraphRendererComponent, GraphToolbarComponent],
+  template: `
+    <app-graph-renderer [graphRoot]="root">
+      <app-graph-toolbar
+        graphFloatingControls
+        [workflowId]="workflowId"
+      />
+    </app-graph-renderer>
+  `,
+})
+class RendererWithToolbarHost {
+  readonly root = TestWorkflow;
+  readonly workflowId = 'saa-2603-focus-workflow';
+}
+
+/** Signals the toolbar injects from its services. */
+interface ToolbarStubs {
+  saving: WritableSignal<boolean>;
+  autoSaveEnabled: WritableSignal<boolean>;
+}
+
+/**
+ * Mounts the renderer with the real toolbar projected into the canvas, stubbing
+ * only the toolbar's network-backed services so undo/redo/run stay focusable.
+ */
+function renderWithToolbar(): ComponentFixture<RendererWithToolbarHost> {
+  const saving = signal(false);
+  const autoSaveEnabled = signal(false);
+  const stubs: ToolbarStubs = { saving, autoSaveEnabled };
+  const store = new GraphWorkflowDocumentStore();
+  store.initialize(documentWith(DEFAULT_INPUTS));
+
+  TestBed.configureTestingModule({
+    imports: [RendererWithToolbarHost],
+    providers: [
+      { provide: GraphWorkflowDocumentStore, useValue: store },
+      { provide: GraphWorkflowValidateClient, useValue: null },
+      { provide: GRAPH_DEV_MODE, useValue: false },
+      {
+        provide: GraphHistoryService,
+        useValue: {
+          setActiveWorkflow: jest.fn(),
+          canUndoFor: () => true,
+          canRedoFor: () => true,
+          undo: jest.fn(),
+          redo: jest.fn(),
+        },
+      },
+      {
+        provide: GraphSaveService,
+        useValue: { saving: stubs.saving },
+      },
+      {
+        provide: GraphAutoSaveService,
+        useValue: { enabled: stubs.autoSaveEnabled, setEnabled: jest.fn() },
+      },
+      {
+        provide: GraphKeyboardShortcutsService,
+        useValue: { configure: jest.fn(), attach: jest.fn(), detach: jest.fn() },
+      },
+      {
+        provide: GraphEngineCapabilityService,
+        useValue: {
+          canUpdateWorkflow: signal(true) as Signal<boolean>,
+          canRunWorkflow: signal(true) as Signal<boolean>,
+          canTestStep: signal(true) as Signal<boolean>,
+          engineLabel: signal('') as Signal<string>,
+          load: jest.fn().mockResolvedValue(undefined),
+        },
+      },
+    ],
+  });
+
+  const fixture = TestBed.createComponent(RendererWithToolbarHost);
+  const renderer = fixture.debugElement.query(By.directive(GraphRendererComponent))
+    .componentInstance as unknown as { catalogService: unknown };
+  renderer.catalogService = null;
+  fixture.detectChanges();
+  return fixture;
+}
+
+/** Accessible-ish name of a focusable element, mirroring what a Tab user sees. */
+function focusableName(element: HTMLElement): string {
+  const label = element.getAttribute('aria-label') ?? '';
+  const text = (element.textContent ?? '').trim();
+  return label || text || element.getAttribute('title') || '';
+}

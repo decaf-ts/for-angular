@@ -1,85 +1,102 @@
 # Pinning UI in Angular
 
-Add pin buttons, pinned badges, and cache-hit indicators to the graph renderer.
+Data pins freeze a completed node's resolved data so the next run reuses it and
+skips the step. The editor control is `GraphNodePinningService`, which drives the
+engine pinning routes (`POST`/`DELETE /graph/runs/{runId}/nodes/{nodeId}/pin`,
+design spec §12); the pin is always addressed against the run that produced the
+data.
 
-## Pinning a Node
+> The graph subsystem is **in-repo only** (`src/diagrams/components/graph`).
+> It is not exported from the published `@decaf-ts/for-angular` entry point, so
+> the imports below are repository-relative, not package-subpath imports.
 
-After a successful execution, call `GraphExecutionService.pinNode()`:
+## Pin / Unpin
 
 ```typescript
-import { GraphExecutionService } from "@decaf-ts/for-angular/graph";
+import { Component, inject } from "@angular/core";
+import { GraphNodePinningService } from "../diagrams/components/graph/components/graph-node-inspection/graph-node-pinning.service";
+import { GraphEngineCapabilityService } from "../diagrams/components/graph/capabilities";
 
 @Component({
   template: `
-    <button (click)="pin(nodeId)" [disabled]="!canPin">
-      Pin
+    <button
+      (click)="togglePin()"
+      [disabled]="!canPin() || pinning.isPending(runId)"
+      [attr.aria-pressed]="pinning.isPinned(nodeId, fallbackPinned)"
+    >
+      {{ pinning.isPinned(nodeId, fallbackPinned) ? "Unpin" : "Pin" }}
     </button>
   `,
 })
 export class NodePinButton {
-  readonly graphService = inject(GraphExecutionService);
+  readonly pinning = inject(GraphNodePinningService);
+  readonly capabilities = inject(GraphEngineCapabilityService);
+  runId = "run-123";
   nodeId = "merge";
-  canPin = true;
+  fallbackPinned = false;
 
-  async pin(id: string) {
-    try {
-      await this.graphService.pinNode({
-        workflow: this.workflow,
-        plan: this.lastResult.plan,
-        result: this.lastResult,
-        nodeId: id,
+  canPin() {
+    return this.capabilities.gates().pinNodes;
+  }
+
+  async togglePin() {
+    if (this.pinning.isPinned(this.nodeId, this.fallbackPinned)) {
+      await this.pinning.unpin(this.runId, this.nodeId);
+    } else {
+      await this.pinning.pin(this.runId, this.nodeId, {
         includeDependencies: true,
       });
-    } catch (err) {
-      // GraphPinningError: a dependency is not pinnable
-      console.error("Pin failed:", err);
     }
   }
 }
 ```
 
-## Pinned Badge
+`GraphNodePinningService` keeps a per-node override signal so the affordance
+reflects the user's own action even after a terminal run's event stream has
+closed, plus `isPending(nodeId)` and `lastError` for in-flight/error UI. Failures
+are mapped onto the Decaf error hierarchy (a network failure is
+`GraphBackendUnavailableError`); no raw `Error` reaches the UI.
 
-Track pin state from the event stream:
+## Capability gating
+
+Pinning is hidden/disabled when the selected engine does not advertise it:
+
+- `GraphEngineCapabilityService.gates().pinNodes` (alias set
+  `GRAPH_ENGINE_PINNING_FEATURE` / `pinNode` / `pin`) is the UI gate.
+- The pin/unpin control and the engine capability manifest must agree; an
+  engine that does not support pinning never shows an enabled control.
+
+## Pinned badge and state
+
+The canonical document carries the pin on the node (`node.pinned`), and the run
+event stream reports `node.pinned` / `node.unpinned` envelopes. Project both
+through the shared state mapper:
 
 ```typescript
+import { GraphExecutionStateMapper } from "../diagrams/components/graph/execution";
+
 const mapper = new GraphExecutionStateMapper();
-const nodeStates: GraphNodeExecutionStateMap = {};
+const nodeStates = {};
 
-graphService.events$.subscribe((event) => {
-  mapper.apply(event, nodeStates, {});
+graphRunEventClient.listen(created.runId, {
+  onEvent: (envelope) => {
+    mapper.apply(envelope, nodeStates, {});
+    // nodeStates[nodeId].pinned -> render the pin badge
+  },
+  onTerminal: (envelope) => {
+    /* run finished */
+  },
 });
-
-// In template:
-// nodeStates["merge"]?.pinned -> show pin badge
 ```
 
-## Cache-Hit Indicator
+`GraphRunStateStore` (`graphRunState` singleton) folds the same envelopes into
+the canvas execution state and exposes the run-log/inspection stores used by the
+inspector.
 
-When a node is served from the pinned cache, its state has `fromCache: true` and `status: "cached"`:
+## Dependency pinning
 
-```typescript
-// After second run with same inputs:
-// nodeStates["merge"].fromCache === true
-// nodeStates["merge"].status === "cached"
-```
-
-Display a "cached" badge or icon when `fromCache` is true.
-
-## Unpinning
-
-```typescript
-async unpin(id: string, fingerprint: string) {
-  await this.graphService.unpinNode({
-    workflow: this.workflow,
-    nodeId: id,
-    fingerprint,
-  });
-}
-```
-
-After unpinning, a `node.unpinned` event is emitted and `nodeStates[id].pinned` becomes `false`.
-
-## Dependency Pinning
-
-When `includeDependencies: true` (the default), pinning a node also pins all upstream dependencies. The UI can show which dependencies were pinned by listening for multiple `node.pinned` events.
+`includeDependencies: true` (pin request option) also pins every upstream
+dependency; the UI can show which dependencies were pinned from the emitted
+`node.pinned` events. Unpinning removes every pinned value recorded for the node
+in its workflow and releases the pinned files; unpinning does not require the
+originating run to still exist.

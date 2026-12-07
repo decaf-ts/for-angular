@@ -7,6 +7,19 @@ import type {
   GraphWorkflowDefinition,
 } from '@decaf-ts/as-graph/shared';
 
+/**
+ * Canvas-facing port definition: a manifest-derived {@link GraphPortDefinition}
+ * augmented with an optional canvas-only `canvasId`.
+ *
+ * `canvasId` is set only when the canvas must disambiguate a document handle
+ * that exists in both directions on one node; the canonical `property` and
+ * `path` keep the document id. See `GraphCanvasPortIds` for the handle/id
+ * translation.
+ *
+ * @category Graph
+ */
+export type GraphCanvasPortDefinition = GraphPortDefinition & { canvasId?: string };
+
 interface GraphWorkflowsItem {
   id: GraphWorkflowsItemId;
   label: string;
@@ -40,7 +53,8 @@ export interface GraphDemoNodeData {
   color?: string;
   icon?: string;
   labels: string[];
-  ports: GraphPortDefinition[];
+  /** Canvas ports of the node, carrying a `canvasId` when a handle collides. */
+  ports: GraphCanvasPortDefinition[];
   sourceClass: string;
   modelClass?: unknown;
   expanded?: boolean;
@@ -130,7 +144,8 @@ export interface GraphRendererNodeData {
   color?: string;
   icon?: string;
   labels: string[];
-  ports: GraphPortDefinition[];
+  /** Canvas ports of the node, carrying a `canvasId` when a handle collides. */
+  ports: GraphCanvasPortDefinition[];
   sourceClass: string;
   modelClass?: unknown;
   expanded?: boolean;

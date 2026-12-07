@@ -20,12 +20,32 @@
         </p>
       </div>
     }
+    <section class="graph-node-edit-modal__section graph-node-edit-modal__section--settings">
+      <h3>{{ label('settings') }}</h3>
+      <div class="graph-node-edit-modal__toggle-row">
+        <label for="graph-node-disabled">{{ label('disable') }}</label>
+        <ion-toggle
+          id="graph-node-disabled"
+          data-node-disable-toggle="true"
+          [attr.aria-label]="label('disable')"
+          [checked]="disabled()"
+          (ionChange)="onDisabledChange($any($event.detail.checked))"
+        ></ion-toggle>
+      </div>
+      <p class="graph-node-edit-modal__hint">{{ label('disable_hint') }}</p>
+    </section>
+
     @if (isConditionNode()) {
       <section class="graph-node-edit-modal__section">
         <h3>{{ label('condition') }}</h3>
         <app-graph-condition-editor
           [condition]="condition()"
+          [inputProperties]="conditionInputProperties()"
+          [previewContext]="previewContext()"
+          [portAvailable]="true"
+          [portDelegated]="conditionDelegated()"
           (conditionChange)="onConditionChange($event)"
+          (portDelegatedChange)="onConditionDelegatedChange($event)"
         />
       </section>
     }
@@ -46,6 +66,7 @@
           @if (config.port.direction === 'input') {
             <app-graph-port-field
               [field]="config"
+              [previewContext]="previewContext()"
               (fieldChange)="onFieldChange($event)"
               (fieldModeChange)="onFieldModeChange($event)"
             />

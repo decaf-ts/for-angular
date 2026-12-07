@@ -1,5 +1,7 @@
 import {
   Component,
+  ElementRef,
+  HostListener,
   inject,
   input,
   output,
@@ -14,6 +16,12 @@ import { GraphSaveService } from '../../services/GraphSaveService';
 import { GraphAutoSaveService } from '../../services/GraphAutoSaveService';
 import { GraphKeyboardShortcutsService } from '../../services/GraphKeyboardShortcutsService';
 import { GraphEngineCapabilityService } from '../../capabilities';
+import { GraphCanvasControlService } from '../graph-renderer/graph-canvas-control.service';
+import { GraphWorkflowDocumentStore } from '../../document/GraphWorkflowDocumentStore';
+import { graphInspection } from '../../execution/GraphInspectionStore';
+import { GraphNodeExecutionService } from '../../execution/GraphNodeExecutionService';
+import { GraphTranslateService } from '../../i18n/graph-translate.service';
+import { GraphVisualState } from '@decaf-ts/as-graph/shared';
 import type { GraphWorkflowSnapshot } from '@decaf-ts/as-graph/shared';
 import type { GraphValidationIssue } from '../../validation';
 
@@ -33,11 +41,17 @@ export type GraphToolbarRestoreSnapshot = GraphWorkflowSnapshot;
   styleUrl: './graph-toolbar.component.scss',
 })
 export class GraphToolbarComponent implements OnInit, OnDestroy {
+  private readonly elementRef = inject(ElementRef<HTMLElement>);
   private readonly history = inject(GraphHistoryService);
   readonly saveService = inject(GraphSaveService);
   private readonly autoSave = inject(GraphAutoSaveService);
   private readonly shortcuts = inject(GraphKeyboardShortcutsService);
   private readonly capabilities = inject(GraphEngineCapabilityService);
+  /** Canvas viewport/expansion bridge registered by the active renderer (P4-10/UI7). */
+  private readonly canvasControls = inject(GraphCanvasControlService);
+  private readonly documentStore = inject(GraphWorkflowDocumentStore);
+  private readonly nodeExecution = inject(GraphNodeExecutionService);
+  private readonly i18n = inject(GraphTranslateService);
 
   readonly workflowId = input.required<string>();
   readonly canRun = input<boolean>(true);
@@ -95,6 +109,17 @@ export class GraphToolbarComponent implements OnInit, OnDestroy {
 
   readonly saveMessage = signal<string | null>(null);
   readonly saveError = signal<string | null>(null);
+  /** Whether the Save status menu (save now + auto-save) is open. */
+  readonly saveMenuOpen = signal(false);
+
+  /** Rounded canvas zoom percentage shown by the +/− control cluster (UI7). */
+  readonly zoomPercent = this.canvasControls.zoomPercent;
+  /** Whether the canvas can zoom in any further (UI7). */
+  readonly canZoomIn = this.canvasControls.canZoomIn;
+  /** Whether the canvas can zoom out any further (UI7). */
+  readonly canZoomOut = this.canvasControls.canZoomOut;
+  /** Whether node faces render their full contextual detail (UI7). */
+  readonly nodesExpanded = this.canvasControls.nodesExpanded;
 
   /**
    * Whether Run is blocked (D5/G3-17): the backend must be available, no run
@@ -106,9 +131,44 @@ export class GraphToolbarComponent implements OnInit, OnDestroy {
     () =>
       !this.canRun() ||
       this.isRunning() ||
+      this.debugRunning() ||
       this.invalid() ||
       !this.workflowRunnable() ||
       !this.canRunWorkflow()
+  );
+
+  /** Whether a node Test step is currently running. */
+  readonly debugRunning = this.nodeExecution.isRunning;
+  /** Last node Test-step error, if any. */
+  readonly debugError = this.nodeExecution.lastError;
+
+  private readonly failedNodeId = computed<string | null>(() => {
+    for (const [nodeId, payload] of Object.entries(graphInspection.inspections())) {
+      if (String(payload?.state ?? '') === GraphVisualState.FAILED) return nodeId;
+    }
+    return null;
+  });
+
+  /** Whether the failed node may be retried now. */
+  readonly canRetryFailedNode = computed(
+    () =>
+      this.capabilities.canTestStep() &&
+      !!this.failedNodeId() &&
+      !this.isRunning() &&
+      !this.debugRunning()
+  );
+
+  /** Locale-resolved retry-failed-node label. */
+  readonly retryFailedLabel = computed(() =>
+    this.i18n.key(
+      'graph.editor.toolbar.retry-failed-node',
+      'Retry failed node'
+    )
+  );
+
+  /** Locale-resolved debug-failure label. */
+  readonly debugErrorLabel = computed(() =>
+    this.i18n.key('graph.editor.toolbar.debug-failed', 'Debug run failed')
   );
 
   /** Run affordance title, surfacing the capability block or issue count. */
@@ -179,6 +239,31 @@ export class GraphToolbarComponent implements OnInit, OnDestroy {
     this.arrangeWorkflow.emit();
   }
 
+  /** Zooms the canvas in one explicit step (P4-10/UI7). */
+  onZoomIn(): void {
+    this.canvasControls.zoomIn();
+  }
+
+  /** Zooms the canvas out one explicit step (P4-10/UI7). */
+  onZoomOut(): void {
+    this.canvasControls.zoomOut();
+  }
+
+  /** Fits the whole workflow into the canvas (P4-10/UI7). */
+  onZoomToFit(): void {
+    this.canvasControls.fitToContent();
+  }
+
+  /** Expands the contextual detail of every node on the canvas (P4-10/UI7). */
+  onExpandAllNodes(): void {
+    this.canvasControls.expandAllNodes();
+  }
+
+  /** Collapses every node to its compact canvas face (P4-10/UI7). */
+  onCollapseAllNodes(): void {
+    this.canvasControls.collapseAllNodes();
+  }
+
   onAutoSaveToggle(event: CustomEvent): void {
     const checked = (event.detail as { checked: boolean }).checked;
     this.autoSave.setEnabled(checked);
@@ -188,7 +273,32 @@ export class GraphToolbarComponent implements OnInit, OnDestroy {
     // R2-3(8): a loose/invalid graph must fail validation on save exactly
     // as it does on Run — an invalid graph is never submittable.
     if (this.saveDisabled()) return;
+    this.saveMenuOpen.set(false);
     this.saveWorkflow.emit();
+  }
+
+  /** Toggles the compact Save status menu (save now + auto-save). */
+  toggleSaveMenu(): void {
+    this.saveMenuOpen.update((open) => !open);
+  }
+
+  /** Saves from the Save status menu and closes it. */
+  async onSaveFromMenu(): Promise<void> {
+    if (this.saveDisabled()) return;
+    this.saveMenuOpen.set(false);
+    this.saveWorkflow.emit();
+  }
+
+  /**
+   * Closes the save status menu when a click lands outside the toolbar.
+   *
+   * @param event - The document click event.
+   */
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    if (!this.elementRef.nativeElement.contains(event.target as Node)) {
+      this.saveMenuOpen.set(false);
+    }
   }
 
   /**
@@ -203,6 +313,25 @@ export class GraphToolbarComponent implements OnInit, OnDestroy {
     // D5/G3-17: an invalid graph is never submittable from the toolbar.
     if (this.runDisabled()) return;
     this.runWorkflow.emit();
+  }
+
+  /**
+   * Retries the failed node from the current document and opens its inspection.
+   */
+  async onRetryFromFailed(): Promise<void> {
+    const nodeId = this.failedNodeId();
+    const document = this.documentStore.document();
+    if (!nodeId || !document || this.debugRunning()) return;
+    const inputs: Record<string, unknown> = {};
+    for (const port of document.inputs ?? []) {
+      if (port.defaultValue !== undefined) inputs[port.id] = port.defaultValue;
+    }
+    try {
+      await this.nodeExecution.retryFromFailed(document, nodeId, { inputs });
+      graphInspection.open(nodeId);
+    } catch {
+      return;
+    }
   }
 
   /**

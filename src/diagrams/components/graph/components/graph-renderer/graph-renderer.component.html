@@ -1,10 +1,24 @@
 <section class="graph-renderer">
+  @if (capabilityFailure(); as failed) {
+    <div
+      class="graph-renderer__capability-status"
+      role="alert"
+      aria-live="polite"
+      [attr.data-capability-failure]="failed.kind"
+    >
+      <strong>{{ capabilityFailureLabel() }}</strong>
+      <small>{{ failed.message }}</small>
+    </div>
+  }
   <div
     #canvasRoot
     class="graph-renderer__canvas"
     [class.graph-renderer__canvas--invalid]="graphInvalid()"
     [class.graph-renderer__canvas--drop-active]="canvasDropActive()"
+    [class.graph-renderer__canvas--nodes-collapsed]="!nodesExpanded()"
     [attr.data-graph-validity]="graphValidityStatus()"
+    [attr.data-nodes-expanded]="nodesExpanded()"
+    [style.--graph-canvas-inverse-scale]="canvasInverseScale()"
     (dragover)="onCanvasDragOver($event)"
     (dragleave)="onCanvasDragLeave($event)"
     (drop)="onCanvasDrop($event)"
@@ -55,6 +69,7 @@
         (edgeDrawn)="onEdgeDrawn($event)"
         (edgeDrawEnded)="onEdgeDrawEnded($event)"
         (selectionRemoved)="onElementsRemoved($event)"
+        (viewportChanged)="onCanvasViewportChanged($event)"
       >
         <ng-diagram-background type="dots" />
         <ng-diagram-minimap
@@ -68,31 +83,121 @@
       </div>
     }
 
-    <div #paletteRoot class="graph-renderer__palette">
-      <button
-        type="button"
-        class="graph-renderer__palette-btn"
-        [class.graph-renderer__palette-btn--open]="paletteOpen()"
-        (click)="togglePalette()"
-      >
-        + Add node
-      </button>
+    <div
+      class="graph-renderer__annotations"
+      role="group"
+      [attr.aria-label]="annotationsLabel()"
+    >
+      @for (view of annotationViews(); track view.annotation.id) {
+        <article
+          class="graph-annotation"
+          data-graph-annotation
+          [style.left.px]="view.left"
+          [style.top.px]="view.top"
+          [style.width.px]="view.width"
+          [style.height.px]="view.height"
+          [style.background]="view.annotation.color || defaultAnnotationColor"
+        >
+          <header
+            class="graph-annotation__header"
+            [title]="annotationHeaderLabel()"
+            (pointerdown)="onAnnotationPointerDown($event, view.annotation)"
+          >
+            <span class="graph-annotation__title">{{ annotationHeaderLabel() }}</span>
+            <button
+              type="button"
+              class="graph-annotation__delete"
+              [attr.aria-label]="removeNoteLabel()"
+              [title]="removeNoteLabel()"
+              (pointerdown)="$event.stopPropagation()"
+              (click)="removeAnnotation(view.annotation.id, $event)"
+            >
+              ×
+            </button>
+          </header>
+          <textarea
+            class="graph-annotation__text"
+            [value]="view.annotation.text"
+            [attr.aria-label]="noteTextLabel()"
+            [placeholder]="notePlaceholder()"
+            (pointerdown)="$event.stopPropagation()"
+            (change)="updateAnnotationText(view.annotation.id, $event)"
+          ></textarea>
+        </article>
+      }
+    </div>
+
+    <div #paletteRoot class="graph-renderer__palette" [style.top.px]="paletteTop()">
+      <div class="graph-renderer__palette-actions">
+        <button
+          type="button"
+          class="graph-renderer__palette-btn"
+          [class.graph-renderer__palette-btn--open]="paletteOpen()"
+          [attr.aria-expanded]="paletteOpen()"
+          [attr.aria-disabled]="!canEditWorkflow()"
+          [disabled]="!canEditWorkflow()"
+          [title]="addNodeTitle()"
+          aria-haspopup="dialog"
+          (click)="togglePalette()"
+        >
+          + {{ paletteAddLabel() }}
+        </button>
+        <button
+          type="button"
+          class="graph-renderer__note-btn"
+          [attr.aria-disabled]="!canEditWorkflow()"
+          [disabled]="!canEditWorkflow()"
+          [title]="addNoteTitle()"
+          (click)="addStickyNote()"
+        >
+          {{ addNoteLabel() }}
+        </button>
+      </div>
 
       @if (paletteOpen()) {
         <div
           class="graph-renderer__palette-popup"
           [class.graph-renderer__palette-popup--anchored]="!!paletteAnchor()"
+          [class.graph-renderer__palette-popup--command]="paletteMode() === 'commands'"
           [style]="palettePopupStyle()"
+          [style.max-height.px]="paletteMaxHeight()"
+          role="dialog"
+          [attr.aria-label]="paletteHeaderText()"
         >
           <div class="graph-renderer__palette-popup-header">
-            <span>Available nodes</span>
-            <button
-              type="button"
-              class="graph-renderer__palette-close"
-              (click)="closePalette()"
-            >
-              &times;
-            </button>
+            <span class="graph-renderer__palette-title">{{ paletteHeaderText() }}</span>
+            <div class="graph-renderer__palette-header-actions">
+              @if (paletteStep() === 'action' && paletteTriggerFirst()) {
+                <button
+                  type="button"
+                  class="graph-renderer__palette-back"
+                  aria-label="Back to triggers"
+                  title="Back to triggers"
+                  (click)="backToTriggerStep()"
+                >
+                  ‹
+                </button>
+              }
+              <button
+                type="button"
+                class="graph-renderer__palette-shortcuts-btn"
+                [class.graph-renderer__palette-shortcuts-btn--active]="paletteShortcutsVisible()"
+                [attr.aria-pressed]="paletteShortcutsVisible()"
+                aria-label="Keyboard shortcuts"
+                title="Keyboard shortcuts (?)"
+                (click)="toggleShortcuts()"
+              >
+                ⌨
+              </button>
+              <button
+                type="button"
+                class="graph-renderer__palette-close"
+                aria-label="Close node picker"
+                (click)="closePalette()"
+              >
+                &times;
+              </button>
+            </div>
           </div>
 
           <div class="graph-renderer__palette-search">
@@ -105,6 +210,7 @@
               placeholder="Search nodes…"
               [value]="paletteQuery()"
               (input)="onPaletteQueryChange($any($event.target).value)"
+              (keydown)="onPaletteSearchKeydown($event)"
             />
             @if (paletteQuery().length) {
               <button
@@ -117,6 +223,16 @@
               </button>
             }
           </div>
+
+          @if (paletteShortcutsVisible()) {
+            <ul class="graph-renderer__palette-cheatsheet" aria-label="Keyboard shortcuts">
+              <li><kbd>N</kbd><span>Add a node</span></li>
+              <li><kbd>/</kbd><span>Focus search</span></li>
+              <li><kbd>Cmd/Ctrl</kbd><kbd>K</kbd><span>Command palette</span></li>
+              <li><kbd>?</kbd><span>Toggle this list</span></li>
+              <li><kbd>Esc</kbd><span>Close</span></li>
+            </ul>
+          }
 
           @if (catalogStatus() === 'loading') {
             <p
@@ -157,389 +273,566 @@
             </p>
           }
 
-          @if (paletteSearchEmpty()) {
+          @if (paletteStepSearchEmpty()) {
             <p
               class="graph-renderer__palette-status graph-renderer__palette-status--empty"
               role="status"
             >
               No nodes match "{{ paletteQuery() }}".
             </p>
+          } @else if (paletteStepEmpty()) {
+            <p
+              class="graph-renderer__palette-status graph-renderer__palette-status--empty"
+              role="status"
+            >
+              @if (paletteStep() === 'trigger') {
+                No trigger nodes are available in the catalogue.
+              } @else {
+                No nodes are available for this step.
+              }
+              <button
+                type="button"
+                class="graph-renderer__palette-show-all"
+                (click)="showAllNodes()"
+              >
+                Show all nodes
+              </button>
+            </p>
           }
 
-          <ul class="graph-renderer__palette-list">
-            @for (entry of filteredPaletteEntries(); track entry.name) {
-              <li>
-                <button
-                  type="button"
-                  class="graph-renderer__palette-item"
-                  (click)="addNode(entry)"
+          @if (!paletteStepSearchEmpty() && !paletteEmpty()) {
+            <div
+              class="graph-renderer__palette-list"
+              role="group"
+              [attr.aria-label]="paletteHeaderText()"
+            >
+              @if (paletteMode() === 'commands' && filteredPaletteCommands().length) {
+                <div
+                  class="graph-renderer__palette-group"
+                  role="group"
+                  aria-label="Commands"
                 >
-                  <span
-                    class="graph-renderer__palette-icon"
-                    [style.background]="entry.color || '#64748b'"
-                  >
-                    {{ entry.icon ? '' : entry.title.charAt(0) }}
-                  </span>
-                  <span class="graph-renderer__palette-info">
-                    <strong>{{ entry.title }}</strong>
-                    <small>{{ entry.category || entry.kind }}</small>
-                  </span>
-                </button>
-              </li>
-            }
-          </ul>
+                  <p class="graph-renderer__palette-group-title">Commands</p>
+                  @for (command of filteredPaletteCommands(); track command.id) {
+                    <button
+                      type="button"
+                      class="graph-renderer__palette-command"
+                      (click)="command.run()"
+                    >
+                      {{ command.label }}
+                    </button>
+                  }
+                </div>
+              }
+
+              @if (!paletteQuery().trim() && paletteFavoriteEntries().length) {
+                <div
+                  class="graph-renderer__palette-group"
+                  role="group"
+                  aria-label="Favorites"
+                >
+                  <p class="graph-renderer__palette-group-title">Favorites</p>
+                  @for (entry of paletteFavoriteEntries(); track entry.kind) {
+                    <ng-container
+                      [ngTemplateOutlet]="paletteEntry"
+                      [ngTemplateOutletContext]="{ $implicit: entry }"
+                    ></ng-container>
+                  }
+                </div>
+              }
+
+              @if (!paletteQuery().trim() && paletteRecentEntries().length) {
+                <div
+                  class="graph-renderer__palette-group"
+                  role="group"
+                  aria-label="Recent"
+                >
+                  <p class="graph-renderer__palette-group-title">Recent</p>
+                  @for (entry of paletteRecentEntries(); track entry.kind) {
+                    <ng-container
+                      [ngTemplateOutlet]="paletteEntry"
+                      [ngTemplateOutletContext]="{ $implicit: entry }"
+                    ></ng-container>
+                  }
+                </div>
+              }
+
+              @for (group of paletteGroups(); track group.id) {
+                <div
+                  class="graph-renderer__palette-group"
+                  role="group"
+                  [attr.aria-label]="group.label"
+                >
+                  <p class="graph-renderer__palette-group-title">{{ group.label }}</p>
+                  @for (entry of group.entries; track entry.kind) {
+                    <ng-container
+                      [ngTemplateOutlet]="paletteEntry"
+                      [ngTemplateOutletContext]="{ $implicit: entry }"
+                    ></ng-container>
+                  }
+                </div>
+              }
+            </div>
+          }
+
+          <ng-template #paletteEntry let-entry>
+            <div class="graph-renderer__palette-item-row">
+              <button
+                type="button"
+                class="graph-renderer__palette-item"
+                (click)="selectPaletteEntry(entry)"
+                (keydown)="onPaletteItemKeydown($event)"
+              >
+                <span
+                  class="graph-renderer__palette-icon"
+                  [style.background]="entry.color || '#64748b'"
+                >
+                  {{ entry.icon ? '' : entry.title.charAt(0) }}
+                </span>
+                <span class="graph-renderer__palette-info">
+                  <strong>{{ entry.title }}</strong>
+                  <small>{{ entry.category || entry.kind }}</small>
+                </span>
+              </button>
+              <button
+                type="button"
+                class="graph-renderer__palette-favorite"
+                [class.graph-renderer__palette-favorite--on]="isFavorite(entry)"
+                [attr.aria-pressed]="isFavorite(entry)"
+                [attr.aria-label]="
+                  (isFavorite(entry) ? 'Remove ' : 'Add to favorites: ') + entry.title
+                "
+                (click)="toggleFavorite(entry, $event)"
+              >
+                {{ isFavorite(entry) ? '★' : '☆' }}
+              </button>
+            </div>
+          </ng-template>
         </div>
       }
     </div>
 
-    <ng-content select="[graphFloatingControls]"></ng-content>
+    <div #floatingControls class="graph-renderer__floating-controls">
+      <ng-content select="[graphFloatingControls]"></ng-content>
+    </div>
 
     <app-graph-logs-widget />
-    <app-graph-node-inspection
-      [runState]="runResultState()"
-      [validationIssues]="validationIssues()"
-      [workflowInputForm]="workflowInputForm()"
-      [workflowInputFields]="workflowInputFields()"
-      (retry)="retryRunResult.emit()"
-    />
   </div>
 
   <aside
-    #inputsPanel
-    class="graph-renderer__side graph-renderer__side--inputs"
-    [class.graph-renderer__side--collapsed]="inputsPanelCollapsed()"
+    #dockPanel
+    class="graph-renderer__dock"
+    [class.graph-renderer__dock--node]="inspection.openNodeId()"
+    [style.width.px]="dockWidth()"
+    aria-label="Inspector dock"
   >
-    <div class="graph-renderer__side-header">
-      <div class="graph-renderer__side-heading">
-        <p>Workflow inputs</p>
-        <h2>{{ rootTitle() }}</h2>
-        <small>
-          Editable controls are built from the workflow input metadata and
-          validated by a generated model class.
-        </small>
+    <button
+      type="button"
+      class="graph-renderer__dock-resize"
+      tabindex="-1"
+      aria-label="Resize inspector"
+      title="Drag to resize the inspector"
+      (pointerdown)="startDockResize($event)"
+    ></button>
+
+    @if (inspection.openNodeId()) {
+      <app-graph-node-inspection
+        [runState]="runResultState()"
+        [validationIssues]="validationIssues()"
+        [workflowInputForm]="workflowInputForm()"
+        [workflowInputFields]="workflowInputFields()"
+        (retry)="retryRunResult.emit()"
+      />
+    } @else {
+      <div
+        class="graph-renderer__dock-tabs"
+        role="tablist"
+        aria-label="Workflow inspector"
+      >
+        <button
+          type="button"
+          role="tab"
+          id="graph-dock-tab-parameters"
+          class="graph-renderer__dock-tab"
+          [class.graph-renderer__dock-tab--active]="activeDockTab() === 'parameters'"
+          [attr.aria-selected]="activeDockTab() === 'parameters'"
+          aria-controls="graph-dock-panel"
+          (click)="setActiveDockTab('parameters')"
+        >
+          Parameters
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="graph-dock-tab-settings"
+          class="graph-renderer__dock-tab"
+          [class.graph-renderer__dock-tab--active]="activeDockTab() === 'settings'"
+          [attr.aria-selected]="activeDockTab() === 'settings'"
+          aria-controls="graph-dock-panel"
+          (click)="setActiveDockTab('settings')"
+        >
+          Settings
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="graph-dock-tab-docs"
+          class="graph-renderer__dock-tab"
+          [class.graph-renderer__dock-tab--active]="activeDockTab() === 'docs'"
+          [attr.aria-selected]="activeDockTab() === 'docs'"
+          aria-controls="graph-dock-panel"
+          (click)="setActiveDockTab('docs')"
+        >
+          Docs
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="graph-dock-tab-output"
+          class="graph-renderer__dock-tab"
+          [class.graph-renderer__dock-tab--active]="activeDockTab() === 'output'"
+          [attr.aria-selected]="activeDockTab() === 'output'"
+          aria-controls="graph-dock-panel"
+          (click)="setActiveDockTab('output')"
+        >
+          Output
+        </button>
       </div>
-      <button
-        type="button"
-        class="graph-renderer__side-toggle"
-        [attr.aria-expanded]="!inputsPanelCollapsed()"
-        aria-controls="graph-inputs-body"
-        [attr.aria-label]="inputsPanelCollapsed() ? 'Expand workflow inputs' : 'Collapse workflow inputs'"
-        [attr.title]="inputsPanelCollapsed() ? 'Expand workflow inputs' : 'Collapse workflow inputs'"
-        (click)="toggleInputsPanel()"
-      >
-        @if (inputsPanelCollapsed()) {
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M9 6l6 6-6 6" />
-          </svg>
-        } @else {
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M15 6l-6 6 6 6" />
-          </svg>
-        }
-      </button>
-    </div>
-
-    <span class="graph-renderer__side-rail">Workflow inputs</span>
-
-    <div id="graph-inputs-body" class="graph-renderer__side-body">
-      <form
-        class="graph-renderer__form"
-        [formGroup]="workflowInputForm()"
-      >
-        @for (field of workflowInputFields(); track field.path) {
-          <article
-            class="graph-renderer__field"
-            [class.graph-renderer__field--dragging]="draggingInputPath() === field.path"
-          >
-            <div
-              class="graph-renderer__field-head"
-              draggable="true"
-              [attr.title]="'Drag ' + field.label + ' onto the canvas to place its input boundary'"
-              (dragstart)="onInputDragStart(field, $event)"
-              (dragend)="onInputDragEnd()"
-            >
-              <span class="graph-renderer__field-grip" aria-hidden="true">
-                <svg viewBox="0 0 16 16">
-                  <circle cx="5" cy="4" r="1.2" />
-                  <circle cx="11" cy="4" r="1.2" />
-                  <circle cx="5" cy="8" r="1.2" />
-                  <circle cx="11" cy="8" r="1.2" />
-                  <circle cx="5" cy="12" r="1.2" />
-                  <circle cx="11" cy="12" r="1.2" />
-                </svg>
-              </span>
-              <span class="graph-renderer__field-titles">
-                <label
-                  class="graph-renderer__field-label"
-                  id="label-{{ field.controlName }}"
-                  [attr.for]="'graph-input-' + field.controlName"
-                >
-                  {{ field.label }}
-                </label>
-                <span class="graph-renderer__field-meta">
-                  {{ field.path }} · {{ field.controlType }}
-                </span>
-              </span>
-              <button
-                type="button"
-                class="graph-renderer__field-place"
-                [attr.aria-label]="'Place ' + field.label + ' on the canvas'"
-                title="Place on canvas"
-                (click)="addInputToCanvas(field)"
-              >
-                +
-              </button>
-            </div>
-
-            @switch (field.controlType) {
-              @case ('textarea') {
-                <textarea
-                  [attr.aria-label]="field.label"
-                  [id]="'graph-input-' + field.controlName"
-                  [formControlName]="field.controlName"
-                  [placeholder]="field.placeholder || field.label"
-                  rows="5"
-                ></textarea>
-              }
-              @case ('number') {
-                <input
-                  [attr.aria-label]="field.label"
-                  [id]="'graph-input-' + field.controlName"
-                  [formControlName]="field.controlName"
-                  type="number"
-                  [placeholder]="field.placeholder || field.label"
-                />
-              }
-              @case ('checkbox') {
-                <label
-                  class="graph-renderer__checkbox"
-                  [attr.for]="'graph-input-' + field.controlName"
-                >
-                  <input
-                    [id]="'graph-input-' + field.controlName"
-                    [formControlName]="field.controlName"
-                    type="checkbox"
-                  />
-                  <span>{{ field.placeholder || field.label }}</span>
-                </label>
-              }
-              @case ('date') {
-                <input
-                  [attr.aria-label]="field.label"
-                  [id]="'graph-input-' + field.controlName"
-                  [formControlName]="field.controlName"
-                  type="date"
-                  [placeholder]="field.placeholder || field.label"
-                />
-              }
-              @case ('email') {
-                <input
-                  [attr.aria-label]="field.label"
-                  [id]="'graph-input-' + field.controlName"
-                  [formControlName]="field.controlName"
-                  type="email"
-                  [placeholder]="field.placeholder || field.label"
-                />
-              }
-              @case ('url') {
-                <input
-                  [attr.aria-label]="field.label"
-                  [id]="'graph-input-' + field.controlName"
-                  [formControlName]="field.controlName"
-                  type="url"
-                  [placeholder]="field.placeholder || field.label"
-                />
-              }
-              @default {
-                <input
-                  [attr.aria-label]="field.label"
-                  [id]="'graph-input-' + field.controlName"
-                  [formControlName]="field.controlName"
-                  type="text"
-                  [placeholder]="field.placeholder || field.label"
-                />
-              }
-            }
-
-            @if (fieldErrors(field).length) {
-              <ul class="graph-renderer__errors">
-                @for (message of fieldErrors(field); track message) {
-                  <li>{{ message }}</li>
-                }
-              </ul>
-            }
-          </article>
-        }
-      </form>
 
       <div
-        class="graph-renderer__validation"
-        [class.graph-renderer__validation--invalid]="graphInvalid()"
+        id="graph-dock-panel"
+        class="graph-renderer__dock-body"
+        role="tabpanel"
+        [attr.aria-labelledby]="'graph-dock-tab-' + activeDockTab()"
       >
-        <p>Graph validation</p>
-        <strong>{{ graphValidityLabel() }}</strong>
-        <small>
-          @if (graphValidityStatus() === 'valid') {
-            No graph validation issues.
-          } @else if (graphValidityStatus() === 'unavailable') {
-            Validation backend unavailable; Run is gated on backend availability.
-          } @else if (graphValidityStatus() === 'checking') {
-            Checking the graph against the backend…
-          } @else if (graphValidityStatus() === 'idle') {
-            Not validated yet.
-          } @else {
-            The graph cannot run until these issues are fixed.
-          }
-        </small>
+        @switch (activeDockTab()) {
+          @case ('parameters') {
+            <div class="graph-renderer__dock-section">
+              <div class="graph-renderer__dock-heading">
+                <p>Workflow inputs</p>
+                <h2>{{ rootTitle() }}</h2>
+                <small>
+                  Editable controls are built from the workflow input metadata and
+                  validated by a generated model class.
+                </small>
+              </div>
 
-        @if (graphIssues().length) {
-          <ul class="graph-renderer__validation-issues">
-            @for (issue of graphIssues(); track $index) {
-              <li class="graph-renderer__validation-issue">
-                @if (issue.path) {
-                  <strong>{{ issue.path }}</strong>
+              <form
+                class="graph-renderer__form"
+                [formGroup]="workflowInputForm()"
+              >
+                @for (field of workflowInputFields(); track field.path) {
+                  <article
+                    class="graph-renderer__field"
+                    [class.graph-renderer__field--dragging]="draggingInputPath() === field.path"
+                  >
+                    <div
+                      class="graph-renderer__field-head"
+                      draggable="true"
+                      [attr.title]="'Drag ' + field.label + ' onto the canvas to place its input boundary'"
+                      (dragstart)="onInputDragStart(field, $event)"
+                      (dragend)="onInputDragEnd()"
+                    >
+                      <span class="graph-renderer__field-grip" aria-hidden="true">
+                        <svg viewBox="0 0 16 16">
+                          <circle cx="5" cy="4" r="1.2" />
+                          <circle cx="11" cy="4" r="1.2" />
+                          <circle cx="5" cy="8" r="1.2" />
+                          <circle cx="11" cy="8" r="1.2" />
+                          <circle cx="5" cy="12" r="1.2" />
+                          <circle cx="11" cy="12" r="1.2" />
+                        </svg>
+                      </span>
+                      <span class="graph-renderer__field-titles">
+                        <label
+                          class="graph-renderer__field-label"
+                          id="label-{{ field.controlName }}"
+                          [attr.for]="'graph-input-' + field.controlName"
+                        >
+                          {{ field.label }}
+                        </label>
+                        <span class="graph-renderer__field-meta">
+                          {{ field.path }} · {{ field.controlType }}
+                        </span>
+                      </span>
+                      <button
+                        type="button"
+                        class="graph-renderer__field-place"
+                        [attr.aria-label]="'Place ' + field.label + ' on the canvas'"
+                        title="Place on canvas"
+                        (click)="addInputToCanvas(field)"
+                      >
+                        +
+                      </button>
+                    </div>
+
+                    @switch (field.controlType) {
+                      @case ('textarea') {
+                        <textarea
+                          [attr.aria-label]="field.label"
+                          [id]="'graph-input-' + field.controlName"
+                          [formControlName]="field.controlName"
+                          [placeholder]="field.placeholder || field.label"
+                          rows="5"
+                        ></textarea>
+                      }
+                      @case ('number') {
+                        <input
+                          [attr.aria-label]="field.label"
+                          [id]="'graph-input-' + field.controlName"
+                          [formControlName]="field.controlName"
+                          type="number"
+                          [placeholder]="field.placeholder || field.label"
+                        />
+                      }
+                      @case ('checkbox') {
+                        <label
+                          class="graph-renderer__checkbox"
+                          [attr.for]="'graph-input-' + field.controlName"
+                        >
+                          <input
+                            [id]="'graph-input-' + field.controlName"
+                            [formControlName]="field.controlName"
+                            type="checkbox"
+                          />
+                          <span>{{ field.placeholder || field.label }}</span>
+                        </label>
+                      }
+                      @case ('date') {
+                        <input
+                          [attr.aria-label]="field.label"
+                          [id]="'graph-input-' + field.controlName"
+                          [formControlName]="field.controlName"
+                          type="date"
+                          [placeholder]="field.placeholder || field.label"
+                        />
+                      }
+                      @case ('email') {
+                        <input
+                          [attr.aria-label]="field.label"
+                          [id]="'graph-input-' + field.controlName"
+                          [formControlName]="field.controlName"
+                          type="email"
+                          [placeholder]="field.placeholder || field.label"
+                        />
+                      }
+                      @case ('url') {
+                        <input
+                          [attr.aria-label]="field.label"
+                          [id]="'graph-input-' + field.controlName"
+                          [formControlName]="field.controlName"
+                          type="url"
+                          [placeholder]="field.placeholder || field.label"
+                        />
+                      }
+                      @default {
+                        <input
+                          [attr.aria-label]="field.label"
+                          [id]="'graph-input-' + field.controlName"
+                          [formControlName]="field.controlName"
+                          type="text"
+                          [placeholder]="field.placeholder || field.label"
+                        />
+                      }
+                    }
+
+                    @if (fieldErrors(field).length) {
+                      <ul class="graph-renderer__errors">
+                        @for (message of fieldErrors(field); track message) {
+                          <li>{{ message }}</li>
+                        }
+                      </ul>
+                    }
+                  </article>
                 }
-                <span>{{ issue.message }}</span>
-              </li>
-            }
-          </ul>
-        }
-      </div>
-    </div>
-  </aside>
-
-  <aside
-    #outputsPanel
-    class="graph-renderer__side graph-renderer__side--outputs"
-    [class.graph-renderer__side--collapsed]="outputsPanelCollapsed()"
-  >
-    <div class="graph-renderer__side-header">
-      <div class="graph-renderer__side-heading">
-        <p>Workflow outputs</p>
-        <h2>Run result</h2>
-        <small>
-          Outputs are returned by the workflow engine and are not rendered as
-          canvas nodes.
-        </small>
-      </div>
-      <button
-        type="button"
-        class="graph-renderer__side-toggle"
-        [attr.aria-expanded]="!outputsPanelCollapsed()"
-        aria-controls="graph-outputs-body"
-        [attr.aria-label]="outputsPanelCollapsed() ? 'Expand workflow outputs' : 'Collapse workflow outputs'"
-        [attr.title]="outputsPanelCollapsed() ? 'Expand workflow outputs' : 'Collapse workflow outputs'"
-        (click)="toggleOutputsPanel()"
-      >
-        @if (outputsPanelCollapsed()) {
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M15 6l-6 6 6 6" />
-          </svg>
-        } @else {
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M9 6l6 6-6 6" />
-          </svg>
-        }
-      </button>
-    </div>
-
-    <span class="graph-renderer__side-rail">Workflow outputs</span>
-
-    <div id="graph-outputs-body" class="graph-renderer__side-body">
-      <div class="graph-renderer__ports">
-        @for (port of viewModel().workflowOutputs; track port.property) {
-          <article
-            class="graph-renderer__port-card graph-renderer__port-card--output"
-          >
-            <div>
-              <strong>{{ port.label }}</strong>
-              <small>{{ port.property }} · {{ port.type || 'unknown' }}</small>
+              </form>
             </div>
-            @if (workflowOutputBinaries(port.property); as files) {
-              @if (files.length) {
-                <ul class="graph-renderer__output-files" aria-label="Files">
-                  @for (file of files; track file.id) {
-                    <li class="graph-renderer__output-file">
-                      <span class="graph-renderer__output-file-name" [title]="file.mimeType + ' · ' + file.size">{{ file.fileName }}</span>
-                      @if (workflowOutputBinaryUrl(file, 'view'); as viewUrl) {
-                        <a [href]="viewUrl" target="_blank" rel="noopener noreferrer">View</a>
+          }
+          @case ('settings') {
+            <div class="graph-renderer__dock-section">
+              <div class="graph-renderer__dock-heading">
+                <p>Workflow settings</p>
+                <h2>Validation &amp; runtime</h2>
+                <small>
+                  The graph is validated against the backend before it can run.
+                </small>
+              </div>
+
+              <div
+                class="graph-renderer__validation"
+                [class.graph-renderer__validation--invalid]="graphInvalid()"
+              >
+                <p>Graph validation</p>
+                <strong>{{ graphValidityLabel() }}</strong>
+                <small>
+                  @if (graphValidityStatus() === 'valid') {
+                    No graph validation issues.
+                  } @else if (graphValidityStatus() === 'unavailable') {
+                    Validation backend unavailable; Run is gated on backend availability.
+                  } @else if (graphValidityStatus() === 'checking') {
+                    Checking the graph against the backend…
+                  } @else if (graphValidityStatus() === 'idle') {
+                    Not validated yet.
+                  } @else {
+                    The graph cannot run until these issues are fixed.
+                  }
+                </small>
+
+                @if (graphIssues().length) {
+                  <ul class="graph-renderer__validation-issues">
+                    @for (issue of graphIssues(); track $index) {
+                      <li class="graph-renderer__validation-issue">
+                        @if (issue.path) {
+                          <strong>{{ issue.path }}</strong>
+                        }
+                        <span>{{ issue.message }}</span>
+                      </li>
+                    }
+                  </ul>
+                }
+              </div>
+            </div>
+          }
+          @case ('docs') {
+            <div class="graph-renderer__dock-section">
+              <div class="graph-renderer__dock-heading">
+                <p>Documentation</p>
+                <h2>{{ rootTitle() }}</h2>
+                @if (workflowDescription()) {
+                  <small>{{ workflowDescription() }}</small>
+                }
+              </div>
+
+              <dl class="graph-renderer__docs-facts">
+                <div>
+                  <dt>Inputs</dt>
+                  <dd>{{ workflowInputFields().length }}</dd>
+                </div>
+                <div>
+                  <dt>Outputs</dt>
+                  <dd>{{ viewModel().workflowOutputs.length }}</dd>
+                </div>
+                <div>
+                  <dt>Validation</dt>
+                  <dd>{{ graphValidityLabel() }}</dd>
+                </div>
+              </dl>
+
+              <p class="graph-renderer__docs-tip">
+                Select a node on the canvas to open its parameters, settings,
+                documentation, and run output in this dock.
+              </p>
+            </div>
+          }
+          @case ('output') {
+            <div class="graph-renderer__dock-section">
+              <div class="graph-renderer__dock-heading">
+                <p>Workflow outputs</p>
+                <h2>Run result</h2>
+                <small>
+                  Outputs are returned by the workflow engine and are not rendered
+                  as canvas nodes.
+                </small>
+              </div>
+
+              <div class="graph-renderer__ports">
+                @for (port of viewModel().workflowOutputs; track port.property) {
+                  <article
+                    class="graph-renderer__port-card graph-renderer__port-card--output"
+                  >
+                    <div>
+                      <strong>{{ port.label }}</strong>
+                      <small>{{ port.property }} · {{ port.type || 'unknown' }}</small>
+                    </div>
+                    @if (workflowOutputBinaries(port.property); as files) {
+                      @if (files.length) {
+                        <ul class="graph-renderer__output-files" aria-label="Files">
+                          @for (file of files; track file.id) {
+                            <li class="graph-renderer__output-file">
+                              <span class="graph-renderer__output-file-name" [title]="file.mimeType + ' · ' + file.size">{{ file.fileName }}</span>
+                              @if (workflowOutputBinaryUrl(file, 'view'); as viewUrl) {
+                                <a [href]="viewUrl" target="_blank" rel="noopener noreferrer">View</a>
+                              }
+                              @if (workflowOutputBinaryUrl(file, 'download'); as downloadUrl) {
+                                <a [href]="downloadUrl" [attr.download]="file.fileName">Download</a>
+                              }
+                            </li>
+                          }
+                        </ul>
+                      } @else {
+                        <span
+                          class="graph-renderer__output-value"
+                          [class.graph-renderer__output-value--data]="workflowOutputHasValue(port.property)"
+                        >{{ workflowOutputValue(port.property) }}</span>
                       }
-                      @if (workflowOutputBinaryUrl(file, 'download'); as downloadUrl) {
-                        <a [href]="downloadUrl" [attr.download]="file.fileName">Download</a>
+                    }
+                  </article>
+                }
+              </div>
+
+              @if (validationIssues().length) {
+                <ul class="graph-renderer__validation-issues">
+                  @for (issue of validationIssues(); track $index) {
+                    <li class="graph-renderer__validation-issue">
+                      @if (issue.path) {
+                        <strong>{{ issue.path }}</strong>
                       }
+                      <span>{{ issue.message }}</span>
                     </li>
                   }
                 </ul>
-              } @else {
-                <span
-                  class="graph-renderer__output-value"
-                  [class.graph-renderer__output-value--data]="workflowOutputHasValue(port.property)"
-                >{{ workflowOutputValue(port.property) }}</span>
               }
-            }
-          </article>
+
+              @if (runResultState() === 'failed' && !runFailed()) {
+                <button
+                  type="button"
+                  class="graph-renderer__retry"
+                  (click)="retryRunResult.emit()"
+                >
+                  Retry result fetch
+                </button>
+              }
+
+              @if (devMode) {
+                <div class="graph-renderer__snapshot">
+                  <div class="graph-renderer__snapshot-header">
+                    <p>Snapshot</p>
+                    <small>
+                      Save the live graph state or restore a previously serialized snapshot.
+                    </small>
+                  </div>
+
+                  <textarea
+                    #snapshotArea
+                    class="graph-renderer__snapshot-text"
+                    [value]="snapshotValue()"
+                    (input)="updateSnapshotValue(snapshotArea.value)"
+                    rows="12"
+                    spellcheck="false"
+                  ></textarea>
+
+                  <div class="graph-renderer__snapshot-actions">
+                    <button
+                      type="button"
+                      class="graph-renderer__snapshot-button"
+                      (click)="saveSnapshot()"
+                    >
+                      Save snapshot
+                    </button>
+                    <button
+                      type="button"
+                      class="graph-renderer__snapshot-button"
+                      (click)="loadSnapshot()"
+                    >
+                      Load snapshot
+                    </button>
+                  </div>
+                </div>
+              }
+            </div>
+          }
         }
       </div>
-
-      @if (validationIssues().length) {
-        <ul class="graph-renderer__validation-issues">
-          @for (issue of validationIssues(); track $index) {
-            <li class="graph-renderer__validation-issue">
-              @if (issue.path) {
-                <strong>{{ issue.path }}</strong>
-              }
-              <span>{{ issue.message }}</span>
-            </li>
-          }
-        </ul>
-      }
-
-      @if (runResultState() === 'failed' && !runFailed()) {
-        <button
-          type="button"
-          class="graph-renderer__retry"
-          (click)="retryRunResult.emit()"
-        >
-          Retry result fetch
-        </button>
-      }
-
-      @if (devMode) {
-        <div class="graph-renderer__snapshot">
-          <div class="graph-renderer__snapshot-header">
-            <p>Snapshot</p>
-            <small>
-              Save the live graph state or restore a previously serialized snapshot.
-            </small>
-          </div>
-
-          <textarea
-            #snapshotArea
-            class="graph-renderer__snapshot-text"
-            [value]="snapshotValue()"
-            (input)="updateSnapshotValue(snapshotArea.value)"
-            rows="12"
-            spellcheck="false"
-          ></textarea>
-
-          <div class="graph-renderer__snapshot-actions">
-            <button
-              type="button"
-              class="graph-renderer__snapshot-button"
-              (click)="saveSnapshot()"
-            >
-              Save snapshot
-            </button>
-            <button
-              type="button"
-              class="graph-renderer__snapshot-button"
-              (click)="loadSnapshot()"
-            >
-              Load snapshot
-            </button>
-          </div>
-        </div>
-      }
-    </div>
+    }
   </aside>
 </section>

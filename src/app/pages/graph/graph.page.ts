@@ -111,10 +111,33 @@ export class GraphPage implements OnInit, OnDestroy {
 
   readonly workflowRoot = TextPipelineWorkflow;
 
+  /** Internal backing field for {@link workflowId} (writeable after a create). */
+  private workflowIdValue: string = GraphPage.DEMO_WORKFLOW_ID;
+
   /** Route-selected operation: `demo` | `create` | `read` | `update`. */
   @Input() operation: string = 'demo';
-  /** Workflow id route param (read/update); demo default otherwise. */
-  @Input() workflowId: string = GraphPage.DEMO_WORKFLOW_ID;
+  /**
+   * Workflow id route param (read/update); demo default otherwise.
+   *
+   * `withComponentInputBinding()` writes every component input from the merged
+   * route data/params/query params, including absent keys as `undefined`. A
+   * plain `@Input() workflowId = 'text-pipeline-workflow'` is therefore
+   * overwritten with `undefined` on the bare `/graph` route, so the page would
+   * load and save `/graph/workflows/undefined`. The setter restores the demo id
+   * for an absent/blank value while still accepting the route param (and the
+   * first-save create id assigned here).
+   */
+  @Input()
+  set workflowId(value: string | null | undefined) {
+    this.workflowIdValue =
+      value === undefined || value === null || value === ''
+        ? GraphPage.DEMO_WORKFLOW_ID
+        : value;
+  }
+  /** Returns the effective workflow id: route param, created id, or the demo default. */
+  get workflowId(): string {
+    return this.workflowIdValue;
+  }
   /**
    * Engine id query param (SAA-707): set when a workflow is opened from an
    * engine catalogue row, so the page resolves the scenario through the

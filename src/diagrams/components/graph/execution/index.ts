@@ -11,5 +11,6 @@ export * from "./GraphExecutionService";
 export * from "./GraphExecutionStateMapper";
 export * from "./GraphExecutionStateService";
 export * from "./GraphInspectionStore";
+export * from "./GraphNodeExecutionService";
 export * from "./GraphRunLogStore";
 export * from "./GraphSelectionStore";

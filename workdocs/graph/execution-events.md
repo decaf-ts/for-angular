@@ -1,58 +1,73 @@
 # Execution Events in Angular
 
-Subscribe to graph execution events and map them to renderer UI state.
+The canonical run lifecycle is remote and asynchronous: the editor creates a run
+over HTTP and folds the run-scoped SSE event stream into node/edge UI state. No
+execution engine code runs in the browser.
 
-## GraphExecutionService
+> The graph subsystem is **in-repo only** (`src/diagrams/components/graph`).
+> It is not exported from the published `@decaf-ts/for-angular` entry point, so
+> the imports below are repository-relative, not package-subpath imports.
 
-The `GraphExecutionService` is an Angular `@Injectable()` that wraps the engine and exposes events as an RxJS observable:
+## Clients and stores
+
+- `GraphRunClient` (`runs/GraphRunClient.ts`) — `createRun({ workflow, inputs })`
+  returns the `202` descriptor (`runId`, `eventsUrl`, `resultUrl`), plus
+  `getStatus`, `getRunResult`/`fetchRunResult` and `cancelRun`.
+- `GraphRunEventClient` (`runs/GraphRunEventClient.ts`) — connects to the SSE
+  stream after the `202`, replays from sequence zero, reconnects from the last
+  received sequence under a bounded retry budget, falls back to status polling,
+  and stops after the terminal event. `listen(runId, { onEvent, onTerminal })`
+  is the subscription surface.
+- `GraphRunStateStore` (`runs/GraphRunStateStore.ts`) — the singleton
+  `graphRunState` folds canonical envelopes into canvas execution state and
+  backs the run-log console and inspection panel.
 
 ```typescript
-import { GraphExecutionService } from "@decaf-ts/for-angular/graph";
+import { inject } from "@angular/core";
+import { GraphRunClient, GraphRunEventClient, graphRunState } from "../diagrams/components/graph/runs";
 
-@Component({
-  // ...
-})
 export class GraphRunnerComponent {
-  private readonly graphService = inject(GraphExecutionService);
+  private readonly runs = inject(GraphRunClient);
+  private readonly events = inject(GraphRunEventClient);
 
-  ngOnInit() {
-    this.graphService.events$.subscribe((event) => {
-      console.log(event.type, event.nodeId);
+  async run(workflow: GraphWorkflowDocument, inputs: Record<string, unknown>) {
+    const created = await this.runs.createRun({ workflow, inputs });
+    this.events.listen(created.runId, {
+      onEvent: (envelope) => graphRunState.apply(envelope),
+      onTerminal: (envelope) => this.runs.fetchRunResult(created.runId),
     });
-  }
-
-  async run() {
-    await this.graphService.execute(workflow, { a: 2, b: 3 });
   }
 }
 ```
 
-## Event-to-State Mapping
+## Event-to-state mapping
 
-Use `GraphExecutionStateMapper` to translate events into node and edge UI state maps:
+`GraphExecutionStateMapper` (`execution/GraphExecutionStateMapper.ts`) translates
+canonical event envelopes into node and edge UI state maps; this is the same
+mapping used by the state store's DECAF-48 inspection parity:
 
 ```typescript
-import { GraphExecutionStateMapper, GraphNodeExecutionStateMap, GraphEdgeExecutionStateMap } from "@decaf-ts/for-angular/graph";
+import { GraphExecutionStateMapper } from "../diagrams/components/graph/execution";
 
 const mapper = new GraphExecutionStateMapper();
-const nodeStates: GraphNodeExecutionStateMap = {};
-const edgeStates: GraphEdgeExecutionStateMap = {};
+const nodeStates = {};
+const edgeStates = {};
 
-graphService.events$.subscribe((event) => {
-  mapper.apply(event, nodeStates, edgeStates);
+graphRunState.subscribe((envelope) => {
+  mapper.apply(envelope, nodeStates, edgeStates);
 });
 
 // After a node completes:
 // nodeStates["adder"] = { status: "succeeded", outputs: { sum: 5 }, ... }
 ```
 
-## Node UI State
+## Node UI state
 
 Each entry in `nodeStates` follows `GraphNodeUiExecutionState`:
 
 | Field | Description |
 |-------|-------------|
-| `status` | `"running"`, `"succeeded"`, `"failed"`, `"cached"` |
+| `status` | `"idle"`, `"running"`, `"succeeded"`, `"failed"`, `"blocked"` (a suspended run maps to `blocked`, not `idle`), `"cached"`, `"skipped"` |
 | `startedAt` | ISO timestamp when the node started |
 | `finishedAt` | ISO timestamp when the node finished |
 | `outputs` | The node's output values |
@@ -61,7 +76,7 @@ Each entry in `nodeStates` follows `GraphNodeUiExecutionState`:
 | `pinned` | `true` when the node is currently pinned |
 | `loop` | Loop iteration state (current, completed, max) |
 
-## Edge UI State
+## Edge UI state
 
 Each entry in `edgeStates` follows `GraphEdgeUiExecutionState`:
 
@@ -71,26 +86,20 @@ Each entry in `edgeStates` follows `GraphEdgeUiExecutionState`:
 | `lastValue` | The most recent value routed along the edge |
 | `updatedAt` | ISO timestamp of the last routing |
 
-## Run Log Severity
+## Run log severity
 
-The run log widget filters streamed entries by severity. Known levels map to the
-frontend severity thresholds; an unrecognized level maps to `verbose` so it stays
-visible instead of disappearing from filtered output.
+The run log widget (`GraphRunLogStore`) filters streamed entries by severity.
+Known levels map to the frontend severity thresholds; an unrecognized level maps
+to `verbose` so it stays visible instead of disappearing from filtered output.
 
-## Configuring the Engine
+## Backend configuration
 
-Provide a custom engine config (e.g., custom executors or value store) via the `GRAPH_EXECUTION_ENGINE_CONFIG` token:
+Point the editor at the deployed backend by overriding the `GRAPH_BACKEND_URL`
+injection token (`execution/GraphExecutionService.ts`); the development default
+is `http://localhost:3000` and warns once in a production build. There is no
+browser-side engine configuration token and no client-side executor registry —
+execution happens on the NestJS graph backend.
 
-```typescript
-import { GRAPH_EXECUTION_ENGINE_CONFIG, GraphNodeExecutorRegistry } from "@decaf-ts/for-angular/graph";
-
-const registry = new GraphNodeExecutorRegistry();
-registry.register("math.add", { execute: (i) => ({ sum: i.a + i.b }) });
-
-@NgModule({
-  providers: [
-    { provide: GRAPH_EXECUTION_ENGINE_CONFIG, useValue: { registry } },
-  ],
-})
-export class AppModule {}
-```
+`GraphExecutionService` (`execution/GraphExecutionService.ts`) is the **legacy**
+synchronous bridge (`POST /graph/execute` + global events stream). New code uses
+the `runs/` clients above; the legacy path is kept only for transition.

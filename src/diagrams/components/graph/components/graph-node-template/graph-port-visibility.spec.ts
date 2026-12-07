@@ -19,11 +19,14 @@
  * connectable handle.
  */
 import { PortDirection } from '@decaf-ts/as-graph/shared';
+import { GRAPH_DYNAMIC_GHOST_HANDLE } from '../../catalog/GraphNodeResolution';
 import {
   directlyProvidedPortIds,
+  graphGhostCanvasPortOf,
   graphPortVisible,
   isGraphDefaultPort,
   isGraphDynamicPort,
+  isGraphGhostPort,
 } from './graph-node-template.component';
 
 const INPUT = PortDirection.INPUT;
@@ -34,6 +37,7 @@ interface PortShape {
   path?: string;
   required?: boolean;
   element?: unknown;
+  graph?: { handle?: string };
   direction: PortDirection;
 }
 
@@ -138,6 +142,39 @@ describe('graphPortVisible — D2 principled visibility rule (G3-05..G3-08)', ()
   describe('dynamic ports (G3-08)', () => {
     it('keeps a declaratively generated case port visible', () => {
       expect(visible({ property: 'even', element: undefined })).toBe(true);
+    });
+  });
+
+  describe('switch ghost ports (P3-09)', () => {
+    it('identifies a catalogue ghost port by its handle sentinel', () => {
+      expect(isGraphGhostPort({ graph: { handle: GRAPH_DYNAMIC_GHOST_HANDLE } })).toBe(true);
+      expect(isGraphGhostPort({ graph: { handle: 'value' } })).toBe(false);
+      expect(isGraphGhostPort({})).toBe(false);
+    });
+
+    it('keeps an unconfigured switch ghost output visible without a handle', () => {
+      expect(
+        visible({
+          property: 'case',
+          direction: OUTPUT,
+          element: undefined,
+          graph: { handle: GRAPH_DYNAMIC_GHOST_HANDLE },
+        })
+      ).toBe(true);
+    });
+
+    it('renders the ghost as a read-only output port (no connectable metadata)', () => {
+      const definition = graphGhostCanvasPortOf({
+        id: 'case',
+        label: 'Case',
+        direction: 'output',
+      });
+
+      expect(definition.property).toBe('case');
+      expect(definition.direction).toBe(OUTPUT);
+      expect(definition.required).toBe(false);
+      expect(definition.graph?.handle).toBe(GRAPH_DYNAMIC_GHOST_HANDLE);
+      expect(isGraphGhostPort(definition)).toBe(true);
     });
   });
 

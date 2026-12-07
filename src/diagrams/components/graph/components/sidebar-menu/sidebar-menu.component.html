@@ -14,8 +14,8 @@
         class="dcf-sidebar-icon-btn"
         [class.dcf-sidebar-icon-btn-selected]="selectedTopAction() === 'add'"
         (click)="selectTopAction('add')"
-        title="Add new item"
-        aria-label="Add new item"
+        title="Add a node (N)"
+        aria-label="Add a node"
       >
         <i class="ti ti-location-plus"></i>
         @if (expanded()) {
@@ -28,7 +28,7 @@
         class="dcf-sidebar-icon-btn"
         [class.dcf-sidebar-icon-btn-selected]="selectedTopAction() === 'search'"
         (click)="selectTopAction('search')"
-        title="Open command palette"
+        title="Open command palette (Ctrl/Cmd+K)"
         aria-label="Open command palette"
       >
         <i class="ti ti-search"></i>

@@ -577,3 +577,40 @@ describe('GraphToolbarComponent — engine capability run/save gate (SAA-707)', 
     expect(save.getAttribute('title')).toBe('Save workflow');
   });
 });
+
+describe('GraphToolbarComponent — no publish/draft/version-history chrome (SAA-2878 P4-14)', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({});
+  });
+
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
+
+  it('renders no publish, draft, or version-history control even when versioning is SUPPORTED', () => {
+    const fixture = render({ invalid: false });
+    const store = TestBed.inject(GraphEngineCapabilityStore);
+    store.setManifest(
+      manifestWith([{ feature: 'versioning', verdict: 'SUPPORTED' }]),
+    );
+    store.setStatus('ready');
+    fixture.detectChanges();
+
+    const names = (
+      Array.from(
+        fixture.nativeElement.querySelectorAll('button'),
+      ) as HTMLButtonElement[]
+    ).map((button) =>
+      [
+        button.getAttribute('aria-label'),
+        button.getAttribute('title'),
+        button.textContent,
+      ]
+        .filter((value): value is string => Boolean(value && value.trim()))
+        .join(' '),
+    );
+
+    expect(names.filter((name) => /publish|draft|version history/i.test(name)))
+      .toEqual([]);
+  });
+});

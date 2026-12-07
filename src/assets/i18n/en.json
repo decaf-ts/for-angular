@@ -1,4 +1,102 @@
 {
+  "featureFlags": {
+    "title": "Feature Flags",
+    "intro": "Toggle the builtin in-memory provider and watch each gate react live. Feature-flag gates always remove the gated element from the DOM, while the pre-existing hide decorators keep it in the form.",
+    "provider_active": "Active provider",
+    "provider_default": "Default provider",
+    "loading": "Configuring the builtin feature-flag provider…",
+    "on": "on",
+    "off": "off",
+    "panel": {
+      "title": "Flag controls",
+      "hint": "Every change calls the provider setFlag and re-warms the client snapshot; the gated UI updates without a reload."
+    },
+    "flags": {
+      "demoClass": "demo.class — class gate",
+      "demoField": "demo.field — field gate",
+      "demoRender": "demo.render — featureRender",
+      "demoHideAlias": "demo.hideAlias — featureHide alias",
+      "demoStackA": "demo.stack.a — stacked gate",
+      "demoStackB": "demo.stack.b — stacked gate",
+      "demoComposeA": "demo.compose.a — composition",
+      "demoComposeB": "demo.compose.b — composition",
+      "demoFormFlag": "demo.form.flag — form field gate",
+      "baselineDenied": "Deny baseline hide/render namespace",
+      "operationDelete": "Operation is DELETE (@hideOn)"
+    },
+    "states": {
+      "renderAllowed": "render gate satisfied — host rendered",
+      "renderDenied": "render gate denied — host absent from the DOM"
+    },
+    "sections": {
+      "class": {
+        "title": "Class-level feature flag",
+        "hint": "@featureFlag(\"demo.class\") on the model class. Toggling it off removes the whole rendered component; no host, no control, no submitted value."
+      },
+      "field": {
+        "title": "Field-level feature flags",
+        "hint": "demo.field (default @featureFlag), demo.render (@featureRender) and demo.hideAlias (@featureHide) are all render gates: off means the field host is absent from the DOM."
+      },
+      "baseline": {
+        "title": "Baseline hide vs render",
+        "hint": "@hideFor stays in the DOM but hidden and keeps its mandatory value; @renderIf removes the host. @hideOn(DELETE) shows the operation-scoped hide path."
+      },
+      "stacked": {
+        "title": "Stacked gates, both orders",
+        "hint": "Two @featureFlag decorators on one property, declared a→b and b→a. The result is identical: both flags must be on."
+      },
+      "composition": {
+        "title": "match any vs match all",
+        "hint": "The same two flags evaluated with match:\"any\" (OR) and match:\"all\" (AND)."
+      },
+      "form": {
+        "title": "Form participation",
+        "hint": "A hidden mandatory field stays in form.value and is submitted; a render-removed field contributes no control, validator or value; a feature-flag field always behaves like a render gate."
+      },
+      "evaluation": {
+        "title": "Evaluation details",
+        "hint": "Live getBooleanDetails readouts (value, reason, errorCode), the default for an unknown flag, and the PROVIDER_NOT_READY path of an uninitialised engine."
+      },
+      "backend": {
+        "title": "Service boot and route gates",
+        "hint": "Backend gating status is evaluated server-side; this browser demo only labels the decision state and never boots a server."
+      }
+    },
+    "form": {
+      "controls": "Controls",
+      "values": "form.value",
+      "valid": "Valid",
+      "submit": "Submit demo form",
+      "submitted_valid": "Submitted payload valid"
+    },
+    "evaluation": {
+      "flag": "Flag",
+      "value": "Value",
+      "reason": "Reason",
+      "error": "Error code",
+      "unknown": "Unknown flag default (demo.unknown)",
+      "notReady": "Uninitialised engine (PROVIDER_NOT_READY)"
+    },
+    "backend": {
+      "status": "Service.boot filtering and route gating are provided by @decaf-ts/core, @decaf-ts/for-nest and @decaf-ts/for-express. Descriptor and decision state are evaluated server-side; no backend is booted for this page."
+    },
+    "fields": {
+      "classField": "Class-gated field",
+      "flagField": "featureFlag field",
+      "renderField": "featureRender field",
+      "hideAliasField": "featureHide alias field",
+      "alwaysField": "Always-visible field",
+      "forwardStack": "Stacked a→b",
+      "reverseStack": "Stacked b→a",
+      "anyField": "match:any field",
+      "allField": "match:all field",
+      "hiddenRequired": "Mandatory field under hide gate",
+      "renderRequired": "Mandatory field under render gate",
+      "flagRequired": "Mandatory field under feature flag",
+      "formAlways": "Always-visible form field",
+      "operationField": "Field hidden only on DELETE"
+    }
+  },
   "component": {
     "switcher": {
       "leaflet": "Create new document"
@@ -54,6 +152,7 @@
     "medicationschedule": "Medication Schedule",
     "dashboard-builder": "Dashboard Builder",
     "features": "Feature demos",
+    "featureflags": "Feature Flags",
     "kanban": "Kanban",
     "scrum": "Scrum",
     "gantt": "Gantt",

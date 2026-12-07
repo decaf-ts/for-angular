@@ -23,17 +23,40 @@ import {
   isGraphBinaryReference,
 } from '@decaf-ts/as-graph/shared';
 import { GRAPH_BACKEND_URL } from '../../execution/GraphExecutionService';
+import { GraphTranslateService } from '../../i18n/graph-translate.service';
 
 /**
  * View representation selected in the I/O viewer, rendered as toggle buttons
- * in the panel header. `json` (default) and `raw` are both pretty-printed text
- * (identical output for the current implementation); `table` renders a
- * key/value row grid for records and arrays.
+ * in the panel header. `json` (default) is pretty-printed JSON; `table` renders
+ * a key/value row grid for records and arrays; `schema` renders the value's
+ * structure as a path/type/value tree (n8n NDV parity, UI4); `raw` is the
+ * untouched text form; `binary` lists store-backed files.
+ *
+ * SAA-2601: `schema` was added alongside search and pagination for the run-data
+ * viewer modes acceptance (plan item P1-12).
  */
-export type GraphIoViewMode = 'json' | 'table' | 'raw' | 'binary';
+export type GraphIoViewMode = 'json' | 'table' | 'schema' | 'raw' | 'binary';
 
 /** Modes rendered as toggle buttons, in display order. */
-export const GRAPH_IO_VIEW_MODES: readonly GraphIoViewMode[] = ['json', 'table', 'raw', 'binary'];
+export const GRAPH_IO_VIEW_MODES: readonly GraphIoViewMode[] = [
+  'json',
+  'table',
+  'schema',
+  'raw',
+  'binary',
+];
+
+/** Row sizes offered by the run-data pagination control (n8n NDV parity). */
+export const GRAPH_IO_PAGE_SIZES: readonly number[] = [10, 25, 50, 100];
+
+/** Default table/schema page size; small enough to bound a large payload's DOM. */
+export const GRAPH_IO_PAGE_SIZE_DEFAULT = 25;
+
+/** Maximum schema nodes flattened for the schema view before it stops. */
+export const GRAPH_IO_SCHEMA_NODE_LIMIT = 2000;
+
+/** Maximum nesting depth flattened for the schema view. */
+export const GRAPH_IO_SCHEMA_MAX_DEPTH = 8;
 
 /** Node run payload field the viewer renders and downloads. */
 export type GraphIoViewerField = 'inputs' | 'outputs';
@@ -250,6 +273,135 @@ interface GraphIoTableRow {
   bytes: number;
 }
 
+/**
+ * One flattened entry rendered in the schema view: the value's structure as a
+ * path/type/value row. Containers are included as their own row and then
+ * descended into (SAA-2601, n8n NDV "Schema" parity).
+ */
+export interface GraphIoSchemaRow {
+  /** Stable render identity for the `@for` track expression. */
+  id: number;
+  /** Dot/bracket path from the root (`(root)`, `user.name`, `items[0].id`). */
+  path: string;
+  /** Last path segment (`value` for the root). */
+  key: string;
+  /** Display type, with a size for containers (`object(3)`, `array(2)`). */
+  type: string;
+  /** Short value preview (`[3 items]`, `{2 keys}`, the clipped scalar, or a binary placeholder). */
+  preview: string;
+  /** Nesting depth from the root (0-based). */
+  depth: number;
+  /** Whether the entry is an object or array with children. */
+  container: boolean;
+  /** Whether children were skipped by the depth or node limit. */
+  truncated: boolean;
+}
+
+/** Bounds applied while flattening a value into schema rows. */
+export interface GraphIoSchemaOptions {
+  /** Maximum nesting depth to descend (default {@link GRAPH_IO_SCHEMA_MAX_DEPTH}). */
+  maxDepth?: number;
+  /** Maximum rows to emit (default {@link GRAPH_IO_SCHEMA_NODE_LIMIT}). */
+  maxNodes?: number;
+}
+
+/** Display type of a schema value, with a child count for containers. */
+function graphIoSchemaTypeOf(value: unknown): string {
+  if (value === null) return 'null';
+  if (value === undefined) return 'undefined';
+  if (isGraphBinaryReference(value) || isGraphBinaryPayload(value)) return 'binary';
+  if (Array.isArray(value)) return `array(${value.length})`;
+  if (isRecord(value)) return `object(${Object.keys(value).length})`;
+  return typeof value;
+}
+
+/** Clips a schema preview so a large scalar cannot dominate the row. */
+function clipSchemaPreview(text: string, max = 80): string {
+  return text.length > max ? `${text.slice(0, max)}…` : text;
+}
+
+/** Short, non-recursive preview of a schema value. */
+function graphIoSchemaPreviewOf(value: unknown): string {
+  if (Array.isArray(value)) return value.length ? `[${value.length} items]` : '[empty]';
+  if (isGraphBinaryReference(value) || isGraphBinaryPayload(value)) {
+    const size = formatGraphIoBytes(value.byteLength);
+    return `[binary] ${value.fileName || 'file'} · ${value.mimeType}${size ? ` · ${size}` : ''}`;
+  }
+  if (isRecord(value)) {
+    const keys = Object.keys(value).length;
+    return keys ? `{${keys} keys}` : '{empty}';
+  }
+  return clipSchemaPreview(printable(value));
+}
+
+/**
+ * Flattens a value into path/type/value schema rows, descending into objects
+ * and arrays up to a depth and node budget so a large run payload cannot
+ * produce an unbounded schema DOM (SAA-2601, UI4 large-payload risk). A row
+ * whose children were skipped is flagged `truncated`.
+ *
+ * @param value - The value to describe.
+ * @param options - Optional depth/node bounds.
+ * @returns The flattened schema rows, root first.
+ */
+export function graphIoSchemaRowsOf(
+  value: unknown,
+  options: GraphIoSchemaOptions = {},
+): GraphIoSchemaRow[] {
+  const maxDepth = options.maxDepth ?? GRAPH_IO_SCHEMA_MAX_DEPTH;
+  const maxNodes = options.maxNodes ?? GRAPH_IO_SCHEMA_NODE_LIMIT;
+  const rows: GraphIoSchemaRow[] = [];
+  let nextId = 0;
+  let stopped = false;
+
+  const push = (
+    path: string,
+    key: string,
+    current: unknown,
+    depth: number,
+    truncated: boolean,
+  ): void => {
+    if (rows.length >= maxNodes) {
+      stopped = true;
+      return;
+    }
+    rows.push({
+      id: nextId++,
+      path: path || '(root)',
+      key,
+      type: graphIoSchemaTypeOf(current),
+      preview: graphIoSchemaPreviewOf(current),
+      depth,
+      container: Array.isArray(current) || isRecord(current),
+      truncated,
+    });
+  };
+
+  const walk = (current: unknown, path: string, key: string, depth: number): void => {
+    if (stopped) return;
+    const container = Array.isArray(current) || isRecord(current);
+    const atDepthLimit = container && depth >= maxDepth;
+    push(path, key, current, depth, atDepthLimit);
+    if (!container || atDepthLimit) return;
+    if (Array.isArray(current)) {
+      for (let index = 0; index < current.length && !stopped; index += 1) {
+        walk(current[index], `${path}[${index}]`, `[${index}]`, depth + 1);
+      }
+      return;
+    }
+    for (const [childKey, entry] of Object.entries(current as Record<string, unknown>)) {
+      if (stopped) return;
+      walk(entry, path ? `${path}.${childKey}` : childKey, childKey, depth + 1);
+    }
+  };
+
+  walk(value, '', 'value', 0);
+  if (stopped && rows.length) {
+    rows[rows.length - 1] = { ...rows[rows.length - 1], truncated: true };
+  }
+  return rows;
+}
+
 /** One binary value found in a node's inputs or outputs. */
 export interface GraphIoBinaryEntry {
   /** Binary store id (`graph-binary:<digest>`). */
@@ -427,6 +579,33 @@ export class GraphIoViewerComponent {
   private readonly runClient = inject(GraphRunClient, { optional: true });
 
   private readonly backendUrl = inject(GRAPH_BACKEND_URL, { optional: true }) ?? '';
+  private readonly i18n = inject(GraphTranslateService);
+
+  /** Locale label for the search field (falls back to English without i18n). */
+  readonly searchLabel = this.i18n.key('graph.editor.io.search', 'Search rows');
+  /** Locale label for the clear-search action. */
+  readonly clearSearchLabel = this.i18n.key('graph.editor.io.search.clear', 'Clear search');
+  /** Locale header for the table key column. */
+  readonly tableKeyLabel = this.i18n.key('graph.editor.io.table.key', 'Key');
+  /** Locale header for the table value column. */
+  readonly tableValueLabel = this.i18n.key('graph.editor.io.table.value', 'Value');
+  /** Locale empty-state message when a search matches no rows. */
+  readonly searchEmptyLabel = this.i18n.key(
+    'graph.editor.io.search.empty',
+    'No rows match your search.',
+  );
+  /** Locale header for the schema path column. */
+  readonly schemaPathLabel = this.i18n.key('graph.editor.io.schema.path', 'Path');
+  /** Locale header for the schema type column. */
+  readonly schemaTypeLabel = this.i18n.key('graph.editor.io.schema.type', 'Type');
+  /** Locale header for the schema value column. */
+  readonly schemaValueLabel = this.i18n.key('graph.editor.io.schema.value', 'Value');
+  /** Locale label for the previous-page action. */
+  readonly previousPageLabel = this.i18n.key('graph.editor.io.page.previous', 'Previous page');
+  /** Locale label for the next-page action. */
+  readonly nextPageLabel = this.i18n.key('graph.editor.io.page.next', 'Next page');
+  /** Locale label for the page-size selector. */
+  readonly pageSizeLabel = this.i18n.key('graph.editor.io.page.size', 'Rows per page');
 
   /**
    * Binary values inside the rendered value. A run never carries bytes: each
@@ -446,6 +625,49 @@ export class GraphIoViewerComponent {
 
   /** The value as the JSON and table views show it (binaries collapsed). */
   readonly displayValue = computed(() => graphIoWithoutBinaries(this.value()));
+
+  /**
+   * Case-insensitive query filtering table/schema rows (SAA-2601). Independent
+   * per pane, since each `app-graph-io-viewer` owns its own instance.
+   */
+  readonly searchQuery = signal('');
+  /** Current 1-based page of table/schema rows (SAA-2601). */
+  readonly page = signal(1);
+  /** Rows per page for table/schema (SAA-2601); options are {@link GRAPH_IO_PAGE_SIZES}. */
+  readonly pageSize = signal(GRAPH_IO_PAGE_SIZE_DEFAULT);
+  /** Page sizes offered by the pagination control. */
+  readonly pageSizeOptions = GRAPH_IO_PAGE_SIZES;
+
+  /**
+   * Whether the search toolbar applies to the current mode. JSON, raw and
+   * binary views are not row grids, so search is only offered for table and
+   * schema (SAA-2601).
+   */
+  readonly showSearch = computed(() => this.mode() === 'table' || this.mode() === 'schema');
+
+  /** Normalized (trimmed, lower-cased) search query used by row matching. */
+  private readonly normalizedQuery = computed(() => this.searchQuery().trim().toLowerCase());
+
+  /** Whether a non-empty search is active. */
+  readonly hasActiveSearch = computed(() => this.normalizedQuery().length > 0);
+
+  /**
+   * The value flattened into path/type/value rows for the schema view
+   * (SAA-2601). Bounds scale with the configured line cap so a large payload
+   * stays bounded.
+   */
+  readonly schemaRows = computed<GraphIoSchemaRow[]>(() =>
+    graphIoSchemaRowsOf(this.displayValue(), {
+      maxDepth: GRAPH_IO_SCHEMA_MAX_DEPTH,
+      maxNodes:
+        this.limit.lines > 0
+          ? Math.min(this.limit.lines, GRAPH_IO_SCHEMA_NODE_LIMIT)
+          : GRAPH_IO_SCHEMA_NODE_LIMIT,
+    }),
+  );
+
+  /** Whether the schema view hit its depth/node bound (SAA-2601). */
+  readonly schemaTruncated = computed(() => this.schemaRows().some((row) => row.truncated));
 
   /** Toggle label of a mode; the Binary tab carries its file count. */
   modeLabel(mode: GraphIoViewMode): string {
@@ -509,15 +731,112 @@ export class GraphIoViewerComponent {
     };
   }
 
+  /** Table rows matching the active search query (all rows when idle). */
+  readonly filteredTableRows = computed<GraphIoTableRow[]>(() => {
+    const query = this.normalizedQuery();
+    if (!query) return this.tableRows();
+    return this.tableRows().filter((row) => this.tableRowMatches(row, query));
+  });
+
   /**
    * Table rows that fit the configured line limit and one shared aggregate byte
    * budget over their keys and cells (SAA-1432 R1/R2). The first row that would
    * overflow the budget is trimmed to the remaining budget rather than dropped,
-   * so a single oversized key still renders its truncated content.
+   * so a single oversized key still renders its truncated content. The budget
+   * applies to the search-filtered rows so a search can reach past the cap.
    */
   readonly visibleTableRows = computed(() =>
-    this.selectVisibleTableRows(this.tableRows()),
+    this.selectVisibleTableRows(this.filteredTableRows()),
   );
+
+  /** Schema rows matching the active search query (all rows when idle). */
+  readonly filteredSchemaRows = computed<GraphIoSchemaRow[]>(() => {
+    const query = this.normalizedQuery();
+    if (!query) return this.schemaRows();
+    return this.schemaRows().filter((row) => this.schemaRowMatches(row, query));
+  });
+
+  /** The current page of visible table rows (SAA-2601). */
+  readonly pagedTableRows = computed<GraphIoTableRow[]>(() =>
+    this.slicePage(this.visibleTableRows()),
+  );
+
+  /** The current page of filtered schema rows (SAA-2601). */
+  readonly pagedSchemaRows = computed<GraphIoSchemaRow[]>(() =>
+    this.slicePage(this.filteredSchemaRows()),
+  );
+
+  /** Whether the active view has any row to show (table/schema only). */
+  readonly activeRowCount = computed(() =>
+    this.mode() === 'schema'
+      ? this.filteredSchemaRows().length
+      : this.visibleTableRows().length,
+  );
+
+  /** Total number of pages for the active view (at least 1). */
+  readonly pageCount = computed(() => {
+    const size = this.pageSize();
+    if (!(size > 0)) return 1;
+    return Math.max(1, Math.ceil(this.activeRowCount() / size));
+  });
+
+  /** Clamped, 1-based current page for the active view. */
+  readonly currentPage = computed(() =>
+    Math.min(Math.max(1, this.page()), this.pageCount()),
+  );
+
+  /** Whether the active view is paged (more rows than one page). */
+  readonly hasPagination = computed(() => this.activeRowCount() > this.pageSize());
+
+  /** Whether a search is active and matched nothing (SAA-2601 empty state). */
+  readonly searchEmpty = computed(
+    () => this.showSearch() && this.hasActiveSearch() && this.activeRowCount() === 0,
+  );
+
+  /** Number of rows the active view found for the current search. */
+  readonly matchCount = computed(() => this.activeRowCount());
+
+  /** 1-based index of the first rendered row on the current page (0 when empty). */
+  readonly firstRowIndex = computed(() =>
+    this.activeRowCount() === 0 ? 0 : (this.currentPage() - 1) * this.pageSize() + 1,
+  );
+
+  /** 1-based index of the last rendered row on the current page (0 when empty). */
+  readonly lastRowIndex = computed(() =>
+    Math.min(this.currentPage() * this.pageSize(), this.activeRowCount()),
+  );
+
+  /** Whether the table/schema footer (page controls + row count) is shown. */
+  readonly showPagination = computed(
+    () => this.showSearch() && this.hasContents() && this.activeRowCount() > 0,
+  );
+
+  /** Case-insensitive match of a table row's key or rendered text. */
+  private tableRowMatches(row: GraphIoTableRow, query: string): boolean {
+    return (
+      row.key.toLowerCase().includes(query) ||
+      row.text.toLowerCase().includes(query) ||
+      printable(row.value).toLowerCase().includes(query)
+    );
+  }
+
+  /** Case-insensitive match of a schema row's path, type or preview. */
+  private schemaRowMatches(row: GraphIoSchemaRow, query: string): boolean {
+    return (
+      row.path.toLowerCase().includes(query) ||
+      row.type.toLowerCase().includes(query) ||
+      row.preview.toLowerCase().includes(query)
+    );
+  }
+
+  /** Slices rows to the current page; returns every row when one page fits. */
+  private slicePage<T>(rows: T[]): T[] {
+    const size = this.pageSize();
+    if (!(size > 0) || rows.length <= size) return rows;
+    const page = Math.min(Math.max(1, this.page()), Math.ceil(rows.length / size));
+    const start = (page - 1) * size;
+    return rows.slice(start, start + size);
+  }
 
   /**
    * Walks the capped rows in order, keeping rows until the line limit or the
@@ -590,7 +909,7 @@ export class GraphIoViewerComponent {
 
   /** Whether table mode dropped rows because of the cap (SAA-722). */
   readonly tableTruncated = computed(
-    () => this.tableRows().length > this.visibleTableRows().length,
+    () => this.filteredTableRows().length > this.visibleTableRows().length,
   );
 
   /** Whether any visible table row content was capped (SAA-722, SAA-1432 R1/R2). */
@@ -611,12 +930,13 @@ export class GraphIoViewerComponent {
     graphIoCapText(printable(this.displayValue()), this.limit),
   );
 
-  /** Whether the rendered payload was truncated by the cap (SAA-722). */
+  /** Whether the rendered payload was truncated by the cap (SAA-722, SAA-2601). */
   readonly isTruncated = computed(
     () =>
       (this.mode() === 'raw' ? this.cappedText() : this.cappedJsonText()).truncated ||
       this.tableTruncated() ||
-      this.tableCellTruncated(),
+      this.tableCellTruncated() ||
+      this.schemaTruncated(),
   );
 
   /** Human-readable cap description for the truncation notice. */
@@ -645,7 +965,74 @@ export class GraphIoViewerComponent {
    * @param mode One of `json` / `table` / `raw` / `binary`.
    */
   setMode(mode: GraphIoViewMode): void {
+    if (mode !== this.mode()) {
+      this.page.set(1);
+    }
     this.mode.set(mode);
+  }
+
+  /**
+   * Applies a search query to the table/schema rows and resets to the first
+   * page (SAA-2601).
+   *
+   * @param query - The raw query text from the search field.
+   */
+  setSearch(query: string): void {
+    this.searchQuery.set(query);
+    this.page.set(1);
+  }
+
+  /** Clears the search query and returns to the first page. */
+  clearSearch(): void {
+    this.setSearch('');
+  }
+
+  /**
+   * Handles the search field's `input` event.
+   *
+   * @param event - The DOM input event.
+   */
+  onSearchInput(event: Event): void {
+    const target = event.target as HTMLInputElement | null;
+    this.setSearch(target?.value ?? '');
+  }
+
+  /**
+   * Jumps to a page, clamped to `[1, pageCount]`.
+   *
+   * @param page - Target 1-based page.
+   */
+  setPage(page: number): void {
+    this.page.set(Math.min(Math.max(1, Math.floor(page)), this.pageCount()));
+  }
+
+  /** Advances one page (no-op at the last page). */
+  nextPage(): void {
+    this.setPage(this.currentPage() + 1);
+  }
+
+  /** Retreats one page (no-op at the first page). */
+  previousPage(): void {
+    this.setPage(this.currentPage() - 1);
+  }
+
+  /**
+   * Handles the page-size `change` event and returns to the first page.
+   *
+   * @param event - The DOM change event from the size selector.
+   */
+  onPageSizeChange(event: Event): void {
+    const target = event.target as HTMLSelectElement | null;
+    const size = Number(target?.value);
+    if (Number.isFinite(size) && size > 0) {
+      this.pageSize.set(size);
+      this.page.set(1);
+    }
+  }
+
+  /** Human-readable `Showing a–b of N` summary for the pagination footer. */
+  paginationSummary(): string {
+    return `Showing ${this.firstRowIndex()}–${this.lastRowIndex()} of ${this.activeRowCount()}`;
   }
 
   /** Byte/line-capped string form of the untouched value (raw mode). */

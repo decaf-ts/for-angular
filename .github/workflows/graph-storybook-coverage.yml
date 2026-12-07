@@ -1,0 +1,52 @@
+name: "Graph Storybook Coverage"
+
+# P3-10 — Storybook coverage CI gate for for-angular.
+#
+# Mirrors the explicit, self-contained job style of P0-02
+# (as-graph/.github/workflows/ci-matrix.yml): one named, independently
+# attributable job that records its own mode/result summary.
+#
+# Two layers, both required for R8 (catalogue/story drift):
+#   1. `check-graph-storybook-coverage.mjs` compares the backend node catalogue
+#      kinds published by `@decaf-ts/as-graph` (engine-neutral built-ins plus the
+#      Mastra manifests) with the Storybook `NODE_WORKFLOWS`, and freshness-checks
+#      the checked-in `GraphNodeBackendCatalogueKinds` fixture. Any missing or
+#      stale entry fails the job.
+#   2. `npm run test:graph` runs the FE graph suite, including the
+#      `GraphNodeBackendCatalogueCoverage` and `GraphNodeStoryCatalogueCoverage`
+#      specs, so the 128-kind acceptance stays enforced in the jest layer too.
+on:
+  pull_request:
+    branches: [master, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: graph-storybook-coverage-${{ github.repository }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: "24"
+
+jobs:
+  catalogue-coverage:
+    name: "backend catalogue vs NODE_WORKFLOWS"
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Set up Node.js and install dependencies
+        uses: decaf-ts/reusable-actions/actions/node-setup@master
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Check backend catalogue vs NODE_WORKFLOWS (fail on drift)
+        run: node .github/scripts/check-graph-storybook-coverage.mjs
+
+      - name: Run graph test suite (coverage specs)
+        run: npm run test:graph
+
+      - name: Record result
+        if: always()
+        run: echo "suite=graph-storybook-coverage mode=stub result=${{ job.status }}" >> "$GITHUB_STEP_SUMMARY"

@@ -12,7 +12,9 @@ import { PortDirection } from '@decaf-ts/as-graph/shared';
 import {
   GraphPortFieldComponent,
   type GraphPortFieldConfig,
+  type GraphPortFieldModeChange,
 } from './graph-port-field.component';
+import type { GraphPreviewContext } from './graph-preview';
 
 /** Builds a port field config with the given overrides. */
 function config(overrides: Partial<GraphPortFieldConfig> = {}): GraphPortFieldConfig {
@@ -33,11 +35,30 @@ function config(overrides: Partial<GraphPortFieldConfig> = {}): GraphPortFieldCo
   };
 }
 
-/** Mounts the port field with the given config. */
-function render(field: GraphPortFieldConfig): ComponentFixture<GraphPortFieldComponent> {
+/** Builds a user-controlled non-code input port (value modes gated by metadata). */
+function userControlledPort(overrides: Partial<GraphPortFieldConfig['port']> = {}): GraphPortFieldConfig['port'] {
+  return {
+    property: 'value',
+    name: 'value',
+    direction: PortDirection.INPUT,
+    label: 'Value',
+    required: false,
+    hidden: false,
+    type: 'text',
+    graph: { direction: PortDirection.INPUT, userControlled: true },
+    ...overrides,
+  } as GraphPortFieldConfig['port'];
+}
+
+/** Mounts the port field with the given config and optional preview context. */
+function render(
+  field: GraphPortFieldConfig,
+  previewContext: GraphPreviewContext | null = null
+): ComponentFixture<GraphPortFieldComponent> {
   TestBed.configureTestingModule({});
   const fixture = TestBed.createComponent(GraphPortFieldComponent);
   fixture.componentInstance.field = field;
+  fixture.componentInstance.previewContext = previewContext;
   fixture.detectChanges();
   return fixture;
 }
@@ -183,5 +204,137 @@ describe('GraphPortFieldComponent — IDE-like code input routing (DECAF-50 roun
     const fixture = render(config({ value: 'return 42;' }));
 
     expect(fixture.componentInstance._value()).toBe('return 42;');
+  });
+
+  describe('value-input modes for user-controlled inputs (§13)', () => {
+    function userControlledConfig(overrides: Partial<GraphPortFieldConfig> = {}): GraphPortFieldConfig {
+      return config({
+        port: userControlledPort(),
+        type: 'text',
+        value: '',
+        valueMode: 'literal',
+        ...overrides,
+      });
+    }
+
+    it('renders the fx toggle for a user-controlled non-code input', () => {
+      const fixture = render(userControlledConfig());
+
+      expect(fixture.componentInstance.valueModes()).toEqual([
+        'port',
+        'literal',
+        'expression',
+        'template',
+        'formula',
+      ]);
+      expect(fixture.componentInstance.showFxToggle()).toBe(true);
+      expect(
+        fixture.nativeElement.querySelector('.graph-port-field__fx-btn')
+      ).not.toBeNull();
+    });
+
+    it('toggles expression <-> previous mode and switches to the code editor', () => {
+      const fixture = render(userControlledConfig());
+      const modes: GraphPortFieldModeChange[] = [];
+      fixture.componentInstance.fieldModeChange.subscribe((change) => modes.push(change));
+
+      expect(fixture.componentInstance.valueMode()).toBe('literal');
+      expect(fixture.componentInstance.showValueCodeEditor()).toBe(false);
+
+      fixture.componentInstance.toggleFx();
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.valueMode()).toBe('expression');
+      expect(fixture.componentInstance.fxActive()).toBe(true);
+      expect(fixture.componentInstance.showValueCodeEditor()).toBe(true);
+      expect(fixture.componentInstance.valueCodeEditorMode()).toBe('code');
+      expect(fixture.nativeElement.querySelector('app-code-editor')).not.toBeNull();
+
+      fixture.componentInstance.toggleFx();
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.valueMode()).toBe('literal');
+      expect(fixture.componentInstance.fxActive()).toBe(false);
+      expect(fixture.componentInstance.showValueCodeEditor()).toBe(false);
+      expect(modes.map((change) => change.mode)).toEqual(['expression', 'literal']);
+    });
+
+    it('cannot preview a literal value', () => {
+      const fixture = render(userControlledConfig({ value: 'hello' }));
+
+      expect(fixture.componentInstance.valueMode()).toBe('literal');
+      expect(fixture.componentInstance.canPreview()).toBe(false);
+    });
+
+    it('resolves template placeholders from the preview context', () => {
+      const fixture = render(
+        userControlledConfig({
+          value: 'Hello {{ $input.name }}',
+          valueMode: 'template',
+        }),
+        { input: { name: 'Ada' } }
+      );
+
+      expect(fixture.componentInstance.valueMode()).toBe('template');
+      expect(fixture.componentInstance.canPreview()).toBe(true);
+      expect(fixture.componentInstance.preview()).toEqual({ ok: true, text: 'Hello Ada' });
+    });
+
+    it('evaluates an expression preview with a context and reports errors without throwing', () => {
+      const fixture = render(
+        userControlledConfig({
+          value: 'return $input.value * 2;',
+          valueMode: 'expression',
+        }),
+        { input: { value: 21 } }
+      );
+
+      fixture.componentInstance.refreshPreview();
+      const result = fixture.componentInstance.preview();
+
+      expect(result?.ok).toBe(true);
+      expect(result?.text).toBe('42');
+      expect(result?.value).toBe(42);
+
+      fixture.componentInstance.onCodeChange('return $input.value +');
+      expect(() => fixture.componentInstance.refreshPreview()).not.toThrow();
+      const error = fixture.componentInstance.preview();
+
+      expect(error?.ok).toBe(false);
+      expect(error?.text.length).toBeGreaterThan(0);
+    });
+
+    it('converts a value input to an upstream-connected port and emits the port mode', () => {
+      const fixture = render(userControlledConfig({ value: 'hello' }));
+      const modes: GraphPortFieldModeChange[] = [];
+      const changes: Array<{ useAsPort: boolean }> = [];
+      fixture.componentInstance.fieldModeChange.subscribe((change) => modes.push(change));
+      fixture.componentInstance.fieldChange.subscribe((change) => changes.push(change));
+
+      expect(fixture.componentInstance.canConvertToPort()).toBe(true);
+      fixture.componentInstance.convertToPort();
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.valueMode()).toBe('port');
+      expect(fixture.componentInstance.useAsPort()).toBe(true);
+      expect(modes.at(-1)).toEqual({ property: 'value', mode: 'port', language: undefined });
+      expect(changes.at(-1)?.useAsPort).toBe(true);
+    });
+
+    it('routes a ball click through the port value mode', () => {
+      const fixture = render(userControlledConfig({ value: '' }));
+      const modes: GraphPortFieldModeChange[] = [];
+      fixture.componentInstance.fieldModeChange.subscribe((change) => modes.push(change));
+
+      const ball = fixture.nativeElement.querySelector(
+        '.graph-port-field__ball'
+      ) as HTMLButtonElement;
+      expect(ball.disabled).toBe(false);
+      ball.click();
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.valueMode()).toBe('port');
+      expect(modes.at(-1)).toEqual({ property: 'value', mode: 'port', language: undefined });
+    });
   });
 });

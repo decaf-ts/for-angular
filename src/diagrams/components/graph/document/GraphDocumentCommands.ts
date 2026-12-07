@@ -17,13 +17,28 @@ import type {
   GraphWorkflowDocument,
   GraphWorkflowViewport,
 } from '@decaf-ts/as-graph/shared';
-import { assertGraphWorkflowDocumentValid, isGraphEndpoint, isGraphInputBinding } from '@decaf-ts/as-graph/shared';
+import {
+  assertGraphWorkflowDocumentValid,
+  isGraphEndpoint,
+  isGraphInputBinding,
+  isGraphValueTemplate,
+} from '@decaf-ts/as-graph/shared';
+import {
+  type GraphCanvasAnnotation,
+  type GraphCanvasAnnotationPatch,
+  graphCanvasAnnotationCloneOf,
+  graphCanvasAnnotationPatchedOf,
+  graphWorkflowAnnotationsOf,
+  isGraphCanvasAnnotation,
+} from './GraphCanvasAnnotations';
 
 /**
  * Shallow patch describing a node change. `id`/`kind` cannot change (they are node
  * identity); `size` merges into the node's `ui.size` block. `pinned` writes (a
  * {@link GraphNodePinState}) or clears (`null`) the document-carried UI
- * data-pinning state (D4, DECAF-50 §4.22).
+ * data-pinning state (D4, DECAF-50 §4.22). `disabled` is the document-carried
+ * node-disable flag the engine honours at execution time (DECAF-50 §4.9, UI2):
+ * the editor toggle writes it through this patch, never a local flag.
  */
 export interface GraphNodeInstancePatch {
   label?: string;
@@ -48,6 +63,10 @@ export type GraphDocumentCommand =
   | { type: 'node.moves'; moves: { nodeId: string; position: { x: number; y: number } }[] }
   | { type: 'boundary.moves'; moves: { nodeId: string; position: { x: number; y: number } }[] }
   | { type: 'node.resize'; nodeId: string; size: { width?: number; height?: number } }
+  | { type: 'annotation.add'; annotation: GraphCanvasAnnotation }
+  | { type: 'annotation.update'; annotationId: string; patch: GraphCanvasAnnotationPatch }
+  | { type: 'annotation.remove'; annotationId: string }
+  | { type: 'annotation.move'; annotationId: string; position: { x: number; y: number } }
   | { type: 'edge.add'; edge: GraphEdgeInstance }
   | { type: 'edge.remove'; edgeId: string }
   | { type: 'edge.removes'; edgeIds: string[] }
@@ -63,6 +82,10 @@ const GRAPH_DOCUMENT_COMMAND_TYPES = [
   'node.moves',
   'boundary.moves',
   'node.resize',
+  'annotation.add',
+  'annotation.update',
+  'annotation.remove',
+  'annotation.move',
   'edge.add',
   'edge.remove',
   'edge.removes',
@@ -139,8 +162,40 @@ function assertValidPatch(patch: GraphNodeInstancePatch): void {
   if (patch.parameters !== undefined && typeof patch.parameters !== 'object') {
     throw new ValidationError('Node patch parameters must be a JSON-value record.');
   }
+  if (patch.disabled !== undefined && typeof patch.disabled !== 'boolean') {
+    throw new ValidationError('Node patch disabled flag must be a boolean.');
+  }
   if (patch.pinned !== undefined && patch.pinned !== null && !isGraphNodePinState(patch.pinned)) {
     throw new ValidationError('Node patch pin state must be a frozen parameter snapshot or null.');
+  }
+}
+
+/**
+ * Keeps a node's value source unambiguous: a persisted `GraphValueTemplate`
+ * and an edge/literal binding never coexist for the same port, and an
+ * expression binding always carries its template. The editor's mode switches
+ * write a full patch, so the newest mode wins without leaking a stale sibling.
+ */
+function reconcileGraphNodeValueSources(patch: GraphNodeInstancePatch, merged: GraphNodeInstance): void {
+  const edgeOrLiteralKeys = new Set<string>();
+  for (const [key, binding] of Object.entries(patch.inputBindings ?? {})) {
+    if (binding.mode === 'edge' || binding.mode === 'literal') {
+      edgeOrLiteralKeys.add(key);
+    }
+  }
+  for (const key of edgeOrLiteralKeys) {
+    const value = merged.parameters?.[key];
+    if (isGraphValueTemplate(value) && merged.parameters) {
+      delete merged.parameters[key];
+    }
+  }
+  for (const [key, value] of Object.entries(patch.parameters ?? {})) {
+    if (!isGraphValueTemplate(value) || edgeOrLiteralKeys.has(key)) continue;
+    const patchedBinding = patch.inputBindings?.[key];
+    if (patchedBinding?.mode === 'expression') continue;
+    if (merged.inputBindings) {
+      delete merged.inputBindings[key];
+    }
   }
 }
 
@@ -176,6 +231,23 @@ function endpointTargetPortIdsOf(
   if (typeof endpoint.port !== 'string' || !endpoint.port) {
     throw new ValidationError(`Edge '${edgeId}' ${context} node endpoint must reference a non-empty port identifier.`);
   }
+}
+
+/**
+ * Returns a new document whose `ui.annotations` bag carries `annotations`
+ * (removed from the UI block when empty), preserving every other `ui` key.
+ */
+function documentWithAnnotations(
+  document: GraphWorkflowDocument,
+  annotations: GraphCanvasAnnotation[]
+): GraphWorkflowDocument {
+  const ui = { ...(document.ui ?? {}) };
+  if (annotations.length) {
+    ui['annotations'] = annotations.map(graphCanvasAnnotationCloneOf);
+  } else {
+    delete ui['annotations'];
+  }
+  return { ...document, ui };
 }
 
 /**
@@ -274,6 +346,8 @@ export function applyGraphDocumentCommand(
       if (merged.inputBindings && !Object.keys(merged.inputBindings).length) delete merged.inputBindings;
       if (merged.outputBindings && !Object.keys(merged.outputBindings).length) delete merged.outputBindings;
       if (merged.metadata && !Object.keys(merged.metadata).length) delete merged.metadata;
+      reconcileGraphNodeValueSources(patch, merged);
+      if (merged.inputBindings && !Object.keys(merged.inputBindings).length) delete merged.inputBindings;
       // D4 pin-state write: `null` clears the pin, an object freezes the
       // parameters carried by the document (DECAF-50 §4.22).
       if (patchPinned === null) {
@@ -377,6 +451,57 @@ export function applyGraphDocumentCommand(
       // `ui.size` win over the manifest display on the next projection.
       nodes[index] = { ...node, ui: { ...ui, size: mergedSize, resized: true } };
       return { ...document, nodes };
+    }
+    case 'annotation.add': {
+      const annotation = command.annotation;
+      if (!annotation || !isGraphCanvasAnnotation(annotation)) {
+        throw new ValidationError('Added canvas annotation must be a well-formed sticky note.');
+      }
+      const existing = graphWorkflowAnnotationsOf(document);
+      if (existing.some((entry) => entry.id === annotation.id)) {
+        throw new ValidationError(`Canvas annotation '${annotation.id}' already exists in the workflow document.`);
+      }
+      return documentWithAnnotations(document, [...existing, annotation]);
+    }
+    case 'annotation.update': {
+      const patch = command.patch ?? {};
+      const existing = graphWorkflowAnnotationsOf(document);
+      const index = existing.findIndex((entry) => entry.id === command.annotationId);
+      if (index < 0) {
+        throw new ValidationError(
+          `Graph canvas annotation '${command.annotationId}' does not exist in the workflow document.`
+        );
+      }
+      const annotations = [...existing];
+      annotations[index] = graphCanvasAnnotationPatchedOf(existing[index], patch);
+      return documentWithAnnotations(document, annotations);
+    }
+    case 'annotation.remove': {
+      const existing = graphWorkflowAnnotationsOf(document);
+      const annotations = existing.filter((entry) => entry.id !== command.annotationId);
+      if (annotations.length === existing.length) {
+        throw new ValidationError(
+          `Graph canvas annotation '${command.annotationId}' does not exist in the workflow document.`
+        );
+      }
+      return documentWithAnnotations(document, annotations);
+    }
+    case 'annotation.move': {
+      if (!isPoint(command.position)) {
+        throw new ValidationError('Graph canvas annotation move requires a numeric x/y position.');
+      }
+      const existing = graphWorkflowAnnotationsOf(document);
+      const index = existing.findIndex((entry) => entry.id === command.annotationId);
+      if (index < 0) {
+        throw new ValidationError(
+          `Graph canvas annotation '${command.annotationId}' does not exist in the workflow document.`
+        );
+      }
+      const annotations = [...existing];
+      annotations[index] = graphCanvasAnnotationPatchedOf(existing[index], {
+        position: command.position,
+      });
+      return documentWithAnnotations(document, annotations);
     }
     case 'edge.add': {
       const edge = command.edge;

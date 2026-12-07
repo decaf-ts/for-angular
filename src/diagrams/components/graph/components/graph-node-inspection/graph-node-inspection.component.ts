@@ -19,13 +19,25 @@ import {
   type GraphWorkflowDocument,
 } from '@decaf-ts/as-graph/shared';
 import { graphInspection } from '../../execution/GraphInspectionStore';
+import { graphExecutionState } from '../../execution/GraphExecutionStateService';
+import { GraphNodePinningService } from './graph-node-pinning.service';
 import { GraphNodeCatalogService } from '../../catalog/GraphNodeCatalogService';
 import { GraphWorkflowDocumentStore } from '../../document/GraphWorkflowDocumentStore';
-import type { WorkflowInputFieldDefinition } from '../../workflow-inputs';
+import {
+  normalizeWorkflowInputValues,
+  type WorkflowInputFieldDefinition,
+} from '../../workflow-inputs';
 import { GraphIoViewerComponent } from '../graph-io-viewer/graph-io-viewer.component';
 import type { GraphNodeEditResult } from '../graph-node-edit-modal/graph-node-edit-modal.component';
 import { GraphNodeInlineEditorComponent } from './graph-node-inline-editor.component';
 import { GraphWorkflowInputEditorComponent } from './graph-workflow-input-editor.component';
+import { GraphTranslateService } from '../../i18n/graph-translate.service';
+import { GraphEngineCapabilityService } from '../../capabilities';
+import {
+  GraphNodeExecutionService,
+  type GraphNodeExecutionMode,
+} from '../../execution/GraphNodeExecutionService';
+import { graphNodeStatusPillOf } from '../graph-node-template/graph-node-status';
 
 /** Run-result lifecycle the split view renders its run panes from (G3-12). */
 export type GraphInspectionRunState = 'idle' | 'pending' | 'ready' | 'failed';
@@ -37,10 +49,14 @@ export interface GraphRunValidationIssue {
   code?: string;
 }
 
+/** Tabs of the full-height node inspector dock (§4.3, UI8). */
+type GraphInspectionTab = 'parameters' | 'settings' | 'docs' | 'output';
+
 interface InspectionNodeMeta {
   title: string;
   sourceClass: string;
   kind: string;
+  description: string;
 }
 
 interface NestedBodyNodeView {
@@ -107,6 +123,7 @@ function nodeMeta(node: Node | undefined, nodeId: string): InspectionNodeMeta {
     title: String(data['title'] ?? nodeId),
     sourceClass: String(data['sourceClass'] ?? nodeId),
     kind: String(data['kind'] ?? 'node'),
+    description: String(data['description'] ?? ''),
   };
 }
 
@@ -140,6 +157,10 @@ export class GraphNodeInspectionComponent {
   private readonly modelService = inject(NgDiagramModelService);
   private readonly documentStore = inject(GraphWorkflowDocumentStore, { optional: true });
   private readonly catalog = inject(GraphNodeCatalogService, { optional: true });
+  private readonly i18n = inject(GraphTranslateService);
+  private readonly capabilities = inject(GraphEngineCapabilityService);
+  private readonly nodeExecution = inject(GraphNodeExecutionService);
+  private readonly pinning = inject(GraphNodePinningService);
 
   /** The shared inspection store driving which node is shown. */
   protected readonly store = graphInspection;
@@ -159,6 +180,21 @@ export class GraphNodeInspectionComponent {
   /** Payload of the currently-open node, or `null` when no payload landed. */
   protected readonly payload = this.store.openPayload;
 
+  /**
+   * Active inspector tab. Opening a node that already carries run data defaults
+   * to Output; a node without a payload defaults to Parameters so the editor is
+   * the first thing the user sees. An explicit tab choice overrides the default.
+   */
+  private readonly activeTabOverride = signal<GraphInspectionTab | null>(null);
+  protected readonly activeTab = computed<GraphInspectionTab>(
+    () => this.activeTabOverride() ?? (this.payload() ? 'output' : 'parameters')
+  );
+
+  /** Selects a tab in the node inspector dock. */
+  protected setActiveTab(tab: GraphInspectionTab): void {
+    this.activeTabOverride.set(tab);
+  }
+
   /** Canvas node the split view is showing, when it is still on canvas. */
   protected readonly openNode = computed<Node | undefined>(() => {
     const nodeId = this.store.openNodeId();
@@ -176,6 +212,39 @@ export class GraphNodeInspectionComponent {
   /** Display title of the open node (falls back to the node id). */
   protected readonly nodeTitle = computed(() => this.meta()?.title ?? this.store.openNodeId() ?? '');
 
+  /** Documentation blurb for the open node kind (node data, then manifest). */
+  protected readonly nodeDescription = computed(() => {
+    const fromData = this.meta()?.description ?? '';
+    if (fromData) return fromData;
+    const kind = this.meta()?.kind ?? '';
+    const manifest = kind ? (this.catalog?.get(kind) as { description?: unknown } | undefined) : undefined;
+    return typeof manifest?.description === 'string' ? manifest.description : '';
+  });
+
+  /** Whether the selected engine allows editing/saving the workflow. */
+  protected readonly canEditWorkflow = this.capabilities.canUpdateWorkflow;
+
+  /** Whether the open node can be removed from the document (members only). */
+  protected readonly canDelete = computed(
+    () => this.canEditWorkflow() && !this.isBoundary() && !!this.nodeInstance()
+  );
+
+  /** Localized read-only notice shown when the engine blocks editing. */
+  protected readonly readonlyTitle = computed(() =>
+    this.i18n.key(
+      'graph.editor.node.readonly.title',
+      'Editing disabled'
+    )
+  );
+
+  /** Localized read-only explanation shown when the engine blocks editing. */
+  protected readonly readonlyBody = computed(() =>
+    this.i18n.key(
+      'graph.editor.node.readonly.body',
+      'The selected engine does not support editing workflows.'
+    )
+  );
+
   /** Execution state of the open node, rendered in the header badge. */
   protected readonly nodeState = computed(() => {
     const payload = this.payload();
@@ -183,18 +252,54 @@ export class GraphNodeInspectionComponent {
     return String(this.runState() === 'ready' ? 'succeeded' : this.runState());
   });
 
-  /** CSS modifier class for the header state badge by execution state. */
-  protected readonly stateBadgeClass = computed(() => {
-    const state = this.nodeState();
-    const map: Record<string, string> = {
-      running: 'graph-node-inspection__badge--running',
-      blocked: 'graph-node-inspection__badge--blocked',
-      succeeded: 'graph-node-inspection__badge--succeeded',
-      failed: 'graph-node-inspection__badge--failed',
-      skipped: 'graph-node-inspection__badge--skipped',
+  /** Whether the open node is pinned in the canonical document (D4/UI2). */
+  protected readonly isPinned = computed(() => this.nodeInstance()?.pinned !== undefined);
+
+  /** Whether the open node is disabled in the canonical document (UI2/P1-11). */
+  protected readonly isDisabled = computed(() => this.nodeInstance()?.disabled === true);
+
+  /**
+   * Status pill (UI2/P1-11): the open node's run state folded onto
+   * `idle | running | success | error | skipped | pinned`, with the canonical
+   * pin state filling in when the node has not run.
+   */
+  protected readonly statusPill = computed(() => {
+    const pill = graphNodeStatusPillOf(this.nodeState(), this.isPinned());
+    return {
+      state: pill.state,
+      label: this.i18n.key(`graph.editor.node.status.${pill.state}`, pill.label),
     };
-    return map[state] ?? '';
   });
+
+  /** CSS modifier class for the header/footer status pill. */
+  protected readonly statusPillClass = computed(
+    () => `graph-node-inspection__badge--${this.statusPill().state}`
+  );
+
+  /** Icon paired with the status label so status never relies on colour alone (OD11). */
+  protected readonly statusIcon = computed(() => {
+    switch (this.statusPill().state) {
+      case 'running':
+        return '◔';
+      case 'success':
+        return '✓';
+      case 'error':
+        return '✕';
+      case 'skipped':
+        return '⤼';
+      case 'pinned':
+        return '◈';
+      default:
+        return '•';
+    }
+  });
+
+  /** Localized disable-toggle label (`Disable node`/`Enable node`). */
+  protected readonly disableLabel = computed(() =>
+    this.isDisabled()
+      ? this.i18n.key('graph.editor.node.enable', 'Enable node')
+      : this.i18n.key('graph.editor.node.disable', 'Disable node')
+  );
 
   /** Boundary role of the open node (`input`/`output`), or `null` for members. */
   protected readonly boundaryRole = computed<'input' | 'output' | null>(() => {
@@ -304,15 +409,185 @@ export class GraphNodeInspectionComponent {
     return 'No run data recorded for this node.';
   });
 
-  /** Closes the split view. */
+  /** Closes the inspector dock. */
   protected close(): void {
     this.expandedNestedNodeId.set(null);
+    this.activeTabOverride.set(null);
     this.store.close();
+  }
+
+  /**
+   * UI2/P1-11 disable toggle: writes `disabled` through the canonical document
+   * command path (`node.update`), never a component-local flag.
+   */
+  protected toggleDisabled(): void {
+    const nodeId = this.store.openNodeId();
+    if (!this.canEditWorkflow() || !nodeId || this.isBoundary() || !this.nodeInstance()) return;
+    try {
+      this.documentStore?.updateNode(nodeId, { disabled: !this.isDisabled() });
+    } catch (error) {
+      console.warn('[GraphNodeInspectionComponent] node disable write skipped', error);
+    }
+  }
+
+  /** Removes the open member node from the document through the store command. */
+  protected deleteNode(): void {
+    const nodeId = this.store.openNodeId();
+    if (!this.canEditWorkflow() || !nodeId || !this.canDelete()) return;
+    try {
+      this.documentStore?.removeNode(nodeId);
+    } catch (error) {
+      console.warn('[GraphNodeInspectionComponent] node delete skipped', error);
+      return;
+    }
+    this.close();
   }
 
   /** Requests a run-result re-fetch from the page (G3-33 retry affordance). */
   protected requestRetry(): void {
     this.retry.emit();
+  }
+
+  protected readonly canTestStep = this.capabilities.canTestStep;
+
+  protected readonly canDebugNode = computed(
+    () => this.canTestStep() && !this.isBoundary() && !!this.nodeInstance()
+  );
+
+  /** Whether the selected engine allows n8n-style run-data pinning (P1-13 gate). */
+  protected readonly canPinNodes = this.capabilities.canPinNodes;
+
+  /** Run that produced the open node's data — the pin API's addressing key. */
+  protected readonly pinRunId = computed(() => this.payload()?.runId ?? null);
+
+  /**
+   * Whether the open node exposes the Pin/Unpin control: pinning needs a
+   * completed run result, a member node, and an engine that supports pinning.
+   */
+  protected readonly canPinNode = computed(
+    () =>
+      this.canPinNodes() &&
+      !this.isBoundary() &&
+      !!this.nodeInstance() &&
+      !!this.pinRunId()
+  );
+
+  /**
+   * Whether the open node's run data is pinned. The user's own pin/unpin action
+   * (service override) wins; otherwise the run-state store's `pinned` flag
+   * fills in for a live run that emitted `node.pinned`.
+   */
+  protected readonly isEnginePinned = computed(() => {
+    const nodeId = this.store.openNodeId();
+    if (!nodeId) return false;
+    const fallback = graphExecutionState.nodeStates()[nodeId]?.pinned === true;
+    return this.pinning.isPinned(nodeId, fallback);
+  });
+
+  /** Whether a pin/unpin request is in flight for the open node. */
+  protected readonly pinPending = computed(() => {
+    const nodeId = this.store.openNodeId();
+    return !!nodeId && this.pinning.isPending(nodeId);
+  });
+
+  /** Localized Pin/Unpin toggle label reflecting the current pin state. */
+  protected readonly pinLabel = computed(() =>
+    this.isEnginePinned()
+      ? this.i18n.key('graph.editor.node.unpin', 'Unpin')
+      : this.i18n.key('graph.editor.node.pin', 'Pin')
+  );
+
+  /** Localized visible "Pinned" indicator label. */
+  protected readonly pinnedLabel = computed(() =>
+    this.i18n.key('graph.editor.node.pinned', 'Pinned')
+  );
+
+  /** Last pin/unpin failure message, when the latest call failed. */
+  protected readonly pinError = this.pinning.lastError;
+
+  /**
+   * UI11 pin/unpin control driven by the P1-03 engine pinning API: pins the
+   * open node's run data for reuse (or releases it). Addressed against the run
+   * that produced the data, never a component-local or document flag.
+   */
+  protected togglePin(): void {
+    const nodeId = this.store.openNodeId();
+    const runId = this.pinRunId();
+    if (!nodeId || !runId || !this.canPinNode() || this.pinPending()) return;
+    const request = this.isEnginePinned()
+      ? this.pinning.unpin(runId, nodeId)
+      : this.pinning.pin(runId, nodeId);
+    void request.catch(() => undefined);
+  }
+
+  protected readonly isFailedNode = computed(
+    () => this.nodeState() === GraphVisualState.FAILED
+  );
+
+  protected readonly debugRunning = this.nodeExecution.isRunning;
+  protected readonly debugError = this.nodeExecution.lastError;
+
+  protected readonly testStepLabel = computed(() =>
+    this.i18n.key('graph.editor.node.test-step', 'Test step')
+  );
+
+  protected readonly runFromNodeLabel = computed(() =>
+    this.i18n.key('graph.editor.node.run-from-node', 'Run from node')
+  );
+
+  protected readonly retryFromFailedLabel = computed(() =>
+    this.i18n.key(
+      'graph.editor.node.retry-from-failed',
+      'Retry from failed node'
+    )
+  );
+
+  protected runTestStep(): void {
+    void this.executeDebug('test');
+  }
+
+  protected runFromNode(): void {
+    void this.executeDebug('from-node');
+  }
+
+  protected retryFromFailedNode(): void {
+    void this.executeDebug('retry');
+  }
+
+  private async executeDebug(mode: GraphNodeExecutionMode): Promise<void> {
+    const nodeId = this.store.openNodeId();
+    const document = this.documentStore?.document();
+    if (!nodeId || !document || this.debugRunning()) return;
+    const inputs = this.workflowInputsForDebug(document);
+    try {
+      const result =
+        mode === 'test'
+          ? await this.nodeExecution.testStep(document, nodeId, { inputs })
+          : mode === 'retry'
+            ? await this.nodeExecution.retryFromFailed(document, nodeId, { inputs })
+            : await this.nodeExecution.runFromNode(document, nodeId, { inputs });
+      if (result) this.activeTabOverride.set('output');
+    } catch {
+      return;
+    }
+  }
+
+  private workflowInputsForDebug(
+    document: GraphWorkflowDocument
+  ): Record<string, unknown> {
+    const form = this.workflowInputForm();
+    const fields = this.workflowInputFields();
+    if (form && fields.length) {
+      return normalizeWorkflowInputValues(
+        fields,
+        form.getRawValue() as Record<string, unknown>
+      );
+    }
+    const inputs: Record<string, unknown> = {};
+    for (const port of document.inputs ?? []) {
+      if (port.defaultValue !== undefined) inputs[port.id] = port.defaultValue;
+    }
+    return inputs;
   }
 
   /** Dispatches the inline CRUD form's patch into the canonical document. */
@@ -323,6 +598,7 @@ export class GraphNodeInspectionComponent {
       store.updateNode(result.nodeId, {
         inputBindings: result.inputBindings,
         parameters: result.parameters,
+        ...(result.disabled !== undefined ? { disabled: result.disabled } : {}),
         ...(result.metadata && Object.keys(result.metadata).length
           ? { metadata: result.metadata }
           : {}),

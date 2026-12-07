@@ -206,4 +206,109 @@ describe('GraphNodeEditModalComponent — value modes & condition wiring (DECAF-
       'mode',
     ]);
   });
+
+  describe('core.loop.foreach condition wiring (SAA-2599 P1-10)', () => {
+    function portDef(
+      overrides: Partial<GraphDemoNodeData['ports'][number]> & {
+        property: string;
+        direction: GraphDemoNodeData['ports'][number]['direction'];
+      }
+    ): GraphDemoNodeData['ports'][number] {
+      return {
+        name: overrides.property,
+        label: overrides.property,
+        required: false,
+        hidden: false,
+        ...overrides,
+      } as GraphDemoNodeData['ports'][number];
+    }
+
+    function foreachPorts(): GraphDemoNodeData['ports'] {
+      return [
+        portDef({
+          property: 'condition',
+          direction: PortDirection.INPUT,
+          type: 'code',
+          element: { tag: 'code-editor' },
+          graph: { direction: PortDirection.INPUT, userControlled: true },
+        }),
+        portDef({ property: 'items', direction: PortDirection.INPUT, type: 'array' }),
+        portDef({ property: 'completed', direction: PortDirection.OUTPUT, type: 'array' }),
+      ];
+    }
+
+    function foreachParameterDefs(): GraphParameterDefinition[] {
+      return [
+        { id: 'condition', label: 'Condition', type: 'code', language: 'javascript' },
+        { id: 'items', label: 'Items', type: 'collection' },
+        { id: 'maxIterations', label: 'Max iterations', type: 'number' },
+      ];
+    }
+
+    it('treats core.loop.foreach as a condition node with loop scopes', () => {
+      const { fixture } = render({ kind: 'core.loop.foreach', ports: foreachPorts() });
+
+      expect(fixture.componentInstance.isConditionNode()).toBe(true);
+      const properties = fixture.componentInstance.conditionInputProperties();
+      expect(properties).toEqual(expect.arrayContaining(['state', 'item', 'index', 'items']));
+      expect(properties).not.toContain('condition');
+    });
+
+    it('does not duplicate the condition port or input ports in field/parameter rows', () => {
+      const { fixture } = render({
+        kind: 'core.loop.foreach',
+        ports: foreachPorts(),
+        parameterDefs: foreachParameterDefs(),
+      });
+
+      expect(fixture.componentInstance.inputPorts().map((port) => port.property)).toEqual([
+        'items',
+      ]);
+      expect(fixture.componentInstance.fieldConfigs().map((field) => field.port.property)).not.toContain(
+        'condition'
+      );
+      expect(fixture.componentInstance.configurableParameterDefs().map((param) => param.id)).toEqual([
+        'maxIterations',
+      ]);
+      expect(fixture.componentInstance.parameterFields().map((field) => field.id)).toEqual([
+        'maxIterations',
+      ]);
+    });
+
+    it('delegates the condition to an upstream edge binding', () => {
+      const { fixture, dismiss } = render({
+        kind: 'core.loop.foreach',
+        ports: foreachPorts(),
+        parameterDefs: foreachParameterDefs(),
+      });
+
+      fixture.componentInstance.onConditionDelegatedChange(true);
+      fixture.componentInstance.save();
+
+      const result = savedResult(dismiss);
+      expect(result.inputBindings['condition']).toEqual({ mode: 'edge' });
+      expect(result.parameters['condition']).toBeUndefined();
+      expect(result.inputBindings['items']).toBeUndefined();
+    });
+
+    it('writes a literal condition binding plus parameters.condition when not delegated', () => {
+      const { fixture, dismiss } = render({
+        kind: 'core.loop.foreach',
+        ports: foreachPorts(),
+        parameterDefs: foreachParameterDefs(),
+      });
+      const condition = {
+        op: 'gt' as const,
+        left: { path: 'item' },
+        right: { const: 1 },
+      };
+
+      fixture.componentInstance.onConditionChange({ condition, valid: true });
+      fixture.componentInstance.save();
+
+      const result = savedResult(dismiss);
+      expect(result.parameters['condition']).toEqual(condition);
+      expect(result.inputBindings['condition']).toEqual({ mode: 'literal', value: condition });
+    });
+  });
 });
