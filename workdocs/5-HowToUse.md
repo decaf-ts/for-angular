@@ -479,6 +479,15 @@ fixture (SHA-256 verified) against the workspace `@decaf-ts/ui-decorators`
 ignores that folder and runs the in-source
 `src/lib/engine/visibility.spec.ts` instead.
 
+For the release gates, `npm run contract:compat` packs the workspace
+`@decaf-ts/ui-decorators`, installs that tarball into `node_modules` for the run
+(restored afterwards) and runs the same matrix, failing on a stale/duplicate
+resolution, fixture-hash drift, or a declared range that rejects the pin;
+`npm run contract:parity` verifies exactly one resolved version equal to the
+workspace pin. `publish-on-release.yaml` runs `contract:compat` before
+`npm publish`, so a for-angular release cannot ship against an older
+ui-decorators contract.
+
 ## Demo pages
 
 The demo app served by `npm run start` (`http://localhost:8110`) ships one lazy

@@ -23,6 +23,12 @@ on:
     types:
       - published
   workflow_dispatch:
+    inputs:
+      ui_decorators_ref:
+        description: "ui-decorators ref to build and pack for the contract compat gate."
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -31,7 +37,16 @@ permissions:
   pages: write
 
 jobs:
+  # Release-chain coupling (DECAF-895 / SAA-3062): the compat matrix runs
+  # against the packed workspace ui-decorators *before* this package can be
+  # published. A failing/stale contract blocks the release.
+  contract-compat:
+    uses: ./.github/workflows/visibility-contract-compat.yaml
+    with:
+      ui-decorators-ref: ${{ inputs.ui_decorators_ref || '' }}
+
   publish:
+    needs: contract-compat
     uses: decaf-ts/reusable-actions/.github/workflows/publish-on-release.yaml@master
     with:
       # The published artifact is the ng-packagr build output (dist/lib has its
