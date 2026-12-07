@@ -42,7 +42,11 @@
         @switch (part.kind) {
           @case ("text") {
             @let text = asText(part);
-            @if (hasGenui(text.text)) {
+            @if (hasReferences(text.text)) {
+              <p class="chat-message__text">
+                <ngx-decaf-chat-reference-text [text]="text.text" />
+              </p>
+            } @else if (hasGenui(text.text)) {
               <div class="chat-message__text" [class.chat-message__text--streaming]="text.streaming">
                 <ngx-decaf-genui-fence [text]="text.text" [context]="genuiContext(part)" />
               </div>
@@ -64,6 +68,15 @@
           }
           @case ("tool") {
             @let tool = asTool(part);
+            @if (isSkill(tool)) {
+              <ngx-decaf-chat-skill-row
+                [name]="tool.name"
+                [status]="tool.status"
+                [toolInput]="tool.input"
+                [toolOutput]="tool.output"
+                [error]="tool.error ?? null"
+              />
+            } @else {
             <div class="chat-message__part chat-message__part--tool" [attr.data-status]="tool.status">
               <div class="chat-message__tool-header">
                 <ngx-decaf-chat-icon name="box" [size]="14" />
@@ -92,6 +105,7 @@
                 <ngx-decaf-genui-block [spec]="spec" [context]="genuiContext(part)" />
               }
             </div>
+            }
           }
           @case ("reasoning") {
             @let reasoning = asReasoning(part);

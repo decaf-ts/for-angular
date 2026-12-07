@@ -136,6 +136,10 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/barcode/barcode.page').then(m => m.BarcodePage)
   },
   {
+    path: 'feature-flags',
+    loadComponent: () => import('./pages/feature-flags/feature-flags.page').then(m => m.FeatureFlagsPage)
+  },
+  {
     path: 'charts',
     loadComponent: () => import('./pages/charts/charts.page').then(m => m.ChartsPage)
   },

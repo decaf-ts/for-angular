@@ -21,6 +21,9 @@ import type {
 import { ChatCodeBlockComponent } from "../chat-code-block/chat-code-block.component";
 import { ChatIconComponent } from "../chat-icon/chat-icon.component";
 import { ChatReasoningComponent } from "../chat-reasoning/chat-reasoning.component";
+import { ChatReferenceTextComponent } from "../chat-reference-text/chat-reference-text.component";
+import { hasReferenceTokens } from "../chat-reference-text/reference-tokens";
+import { ChatSkillRowComponent } from "../chat-skill-row/chat-skill-row.component";
 
 /** Single chat message: role avatar/label, text content, nested message parts (text, attachments, tools, reasoning, code), and an optional action list. */
 @Component({
@@ -31,6 +34,8 @@ import { ChatReasoningComponent } from "../chat-reasoning/chat-reasoning.compone
     ChatIconComponent,
     ChatReasoningComponent,
     ChatCodeBlockComponent,
+    ChatReferenceTextComponent,
+    ChatSkillRowComponent,
     AgentTranslateFallbackPipe,
     GenuiFenceComponent,
     GenuiBlockComponent,
@@ -127,6 +132,29 @@ export class ChatMessageComponent {
    */
   hasGenui(text: string): boolean {
     return text.includes("```") && splitGenuiFences(text).some((segment) => segment.kind === "genui");
+  }
+
+  /**
+   * @description Whether a text part contains file/folder/skill references
+   * @summary Only user-authored text renders inline reference chips; assistant
+   * text is left as prose so a model that quotes `@path` is not mistaken for a
+   * real workspace reference.
+   * @param {string} text The message part text.
+   * @returns {boolean} `true` when the user text carries at least one reference.
+   */
+  hasReferences(text: string): boolean {
+    return this.role() === "user" && hasReferenceTokens(text);
+  }
+
+  /**
+   * @description Whether a tool part is a skill invocation
+   * @summary A `skill` call gets the dedicated, keyboard-operable skill row
+   * instead of the generic tool card.
+   * @param {AgentChatToolPart} tool The tool part.
+   * @returns {boolean} `true` for a skill invocation.
+   */
+  isSkill(tool: AgentChatToolPart): boolean {
+    return tool.name === "skill";
   }
 
   /**

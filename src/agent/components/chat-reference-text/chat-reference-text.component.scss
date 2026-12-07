@@ -1,0 +1,49 @@
+:host {
+  display: inline;
+}
+
+.chat-reference-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.chat-reference-text__run {
+  white-space: pre-wrap;
+}
+
+.chat-reference-text__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  margin: 0 0.1rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 6px;
+  border: 1px solid var(--gx-border-soft);
+  background: var(--gx-surface-soft);
+  color: var(--gx-text-strong);
+  font-family: var(--gx-font-mono, ui-monospace, monospace);
+  font-size: 0.82em;
+  line-height: 1.4;
+  vertical-align: baseline;
+  max-width: 20rem;
+  overflow: hidden;
+}
+
+.chat-reference-text__chip--file {
+  border-color: var(--gx-teal-focus-strong, #2f9e9e);
+}
+
+.chat-reference-text__chip--folder {
+  border-style: dashed;
+}
+
+.chat-reference-text__chip--skill {
+  border-color: var(--gx-accent, #6b5bd2);
+  color: var(--gx-accent, #6b5bd2);
+}
+
+.chat-reference-text__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

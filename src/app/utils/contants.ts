@@ -76,6 +76,11 @@ export const AppMenu: IMenuItem[] = [
     url: 'barcode',
   },
   {
+    label: 'featureflags',
+    icon: 'ti-flag',
+    url: 'feature-flags',
+  },
+  {
     label: 'charts',
     icon: 'ti-chart-line',
     url: 'charts',

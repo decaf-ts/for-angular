@@ -16,7 +16,9 @@ export * from './engine';
 export * from './for-angular-common.module';
 export * from './i18n/Loader';
 export * from './pipes';
+export * from './primitives';
 export * from './services';
+export * from './slots';
 export * from './utils';
 /**
  * @description Angular integration for the Decaf framework
