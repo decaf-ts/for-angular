@@ -1,5 +1,5 @@
 /**
- * @module module:lib/slots/contract
+ * @module for-angular/slots/contract
  * @description Framework-neutral contracts for the reusable UI slot registry.
  * @summary Declares the slot kinds, declarations, registrations and snapshot
  * shapes shared by the pure registry and the Angular outlet. The contracts are
@@ -74,7 +74,7 @@ export interface SlotSpec {
  * @description Human-readable contribution metadata.
  * @summary Optional label and free-form data carried through to renderers and
  * inspection tools without affecting routing.
- * @interface SlotRegisterOptions
+ * @interface SlotRegistration
  */
 export interface SlotRegistration {
   /**

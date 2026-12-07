@@ -1,5 +1,5 @@
 /**
- * @module module:lib/primitives/primitive-stack.component
+ * @module for-angular/primitives/primitive-stack.component
  * @description Layout stack primitive for decorated-model rendering.
  * @summary A thin flexbox wrapper with row/column direction, gap and alignment
  * inputs. Layout primitives keep the decorated-model renderer free of ad-hoc

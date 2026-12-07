@@ -1,5 +1,5 @@
 /**
- * @module module:lib/primitives/field-projection
+ * @module for-angular/primitives/field-projection
  * @description Pure projection of decorated models onto primitive fields.
  * @summary Extracts the metadata-to-field mapping from the Angular component so
  * the decorated-model parity can be verified without a renderer. The function

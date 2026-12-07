@@ -1,5 +1,5 @@
 /**
- * @module module:lib/slots/theme
+ * @module for-angular/slots/theme
  * @description Theme-isolation helpers for the slot registry and outlet.
  * @summary Two contributions may only share styles when both their scope and
  * theme match. These helpers normalize that pair into a stable token and the

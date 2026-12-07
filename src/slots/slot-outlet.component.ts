@@ -1,5 +1,5 @@
 /**
- * @module module:lib/slots/slot-outlet.component
+ * @module for-angular/slots/slot-outlet.component
  * @description Angular outlet that renders a registered slot into the DOM.
  * @summary Binds the framework-neutral {@link SlotRegistry} to Angular's
  * `ViewContainerRef`: every deduped winner is mounted as a standalone

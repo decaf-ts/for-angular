@@ -1,6 +1,6 @@
 /**
- * @module module:lib/primitives
- * @description Public barrel for the reusable decorated-model UI primitives.
+ * @module for-angular/primitives
+ * @description Public API for the `@decaf-ts/for-angular/primitives` secondary entry point.
  * @summary Re-exports the text, badge, stack, surface and decorated-model
  * renderer components plus their shared tone/field types.
  *

@@ -3,7 +3,9 @@
  * @description Public exports for the for-angular package.
  * @summary Re-exports the public API surface for the Decaf for-Angular integration. Consumers
  * should import from this barrel to access components, engine utilities, directives, helpers,
- * and i18n loaders provided by the library.
+ * and i18n loaders provided by the library. The `primitives` and `slots` surfaces are
+ * standalone secondary entry points (`@decaf-ts/for-angular/primitives` and
+ * `@decaf-ts/for-angular/slots`) and are intentionally not re-exported here.
  *
  * @link {@link ForAngularCommonModule}
  */
@@ -16,9 +18,7 @@ export * from './engine';
 export * from './for-angular-common.module';
 export * from './i18n/Loader';
 export * from './pipes';
-export * from './primitives';
 export * from './services';
-export * from './slots';
 export * from './utils';
 /**
  * @description Angular integration for the Decaf framework

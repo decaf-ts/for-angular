@@ -1,5 +1,5 @@
 /**
- * @module module:lib/slots/registry
+ * @module for-angular/slots/registry
  * @description Framework-neutral implementation of the reusable slot registry.
  * @summary Maintains the declaration ledger and contribution ledger for every
  * slot: registration, priority/order routing, dedupe (shadowing), nested child

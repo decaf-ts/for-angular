@@ -1,5 +1,5 @@
 /**
- * @module module:lib/slots/tokens
+ * @module for-angular/slots/tokens
  * @description Angular injection tokens for the slot registry.
  * @summary Exposes the process-local {@link SlotRegistry} to standalone
  * components and services without forcing every consumer to construct one.

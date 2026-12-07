@@ -1,5 +1,5 @@
 /**
- * @module module:lib/primitives/primitive-text.component
+ * @module for-angular/primitives/primitive-text.component
  * @description Text primitive for decorated-model rendering.
  * @summary Renders one label/value pair as plain text, strong text or inline
  * code. The element is theme-aware through CSS custom properties so scoped

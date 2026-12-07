@@ -1,5 +1,5 @@
 /**
- * @module module:lib/primitives/primitive-model.component
+ * @module for-angular/primitives/primitive-model.component
  * @description Decorated-model renderer built from the UI primitives.
  * @summary Projects a `@uimodel`-decorated model onto the text/badge/surface
  * primitives using the pure {@link projectDecoratedModel} projection, so field

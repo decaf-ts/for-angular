@@ -1,5 +1,5 @@
 /**
- * @module module:lib/primitives/types
+ * @module for-angular/primitives/types
  * @description Shared types for the decorated-model UI primitives.
  * @summary Defines the primitive tones and the field view-model the model
  * renderer derives from `@uimodel`/`@uielement` decoration before handing each

@@ -1,5 +1,5 @@
 /**
- * @module module:lib/primitives/primitive-badge.component
+ * @module for-angular/primitives/primitive-badge.component
  * @description Badge primitive for decorated-model rendering.
  * @summary Renders a compact status/value pill with a tone and an optional
  * label. Badges are the primitive used for `@uielement("badge")`-style

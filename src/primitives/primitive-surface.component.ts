@@ -1,5 +1,5 @@
 /**
- * @module module:lib/primitives/primitive-surface.component
+ * @module for-angular/primitives/primitive-surface.component
  * @description Surface primitive for decorated-model rendering.
  * @summary A bordered/toned container with an optional title and subtitle that
  * projects child primitives. The surface is the outer shell the decorated-model

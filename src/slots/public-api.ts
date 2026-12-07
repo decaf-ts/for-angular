@@ -1,6 +1,6 @@
 /**
- * @module module:lib/slots
- * @description Public barrel for the reusable slot registry and Angular outlet.
+ * @module for-angular/slots
+ * @description Public API for the `@decaf-ts/for-angular/slots` secondary entry point.
  * @summary Re-exports the framework-neutral contracts, the registry, the theme
  * isolation helpers, the Angular injection token and the outlet component.
  *
