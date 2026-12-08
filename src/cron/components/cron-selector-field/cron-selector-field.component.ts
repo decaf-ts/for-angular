@@ -10,6 +10,7 @@
 
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, Input, OnChanges, OnInit } from '@angular/core';
+import { OperationKeys } from '@decaf-ts/db-decorators';
 import { CrudFieldComponent, Dynamic, IconComponent } from '@decaf-ts/for-angular';
 import { IonButton, IonLabel } from '@ionic/angular/standalone';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -35,7 +36,7 @@ import { CronBuilderComponent } from '../cron-builder/cron-builder.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CronSelectorFieldComponent extends CrudFieldComponent implements OnInit, OnChanges {
-  /** Cron expression used while no value is set. */
+  /** Cron expression that seeds a required field on create. */
   readonly defaultCron = '0 9 * * *';
 
   /** Adds a visibility button; closing the builder clears an optional cron value. */
@@ -77,9 +78,17 @@ export class CronSelectorFieldComponent extends CrudFieldComponent implements On
     return typeof this.value === 'string' && this.value.trim().length > 0;
   }
 
-  /** The stored cron value, or {@link CronSelectorFieldComponent.defaultCron} when empty. */
+  /**
+   * The stored cron value. When unset it is empty, so the builder starts blank,
+   * except for a required field on create, which starts with {@link CronSelectorFieldComponent.defaultCron}.
+   */
   get cronValue(): string {
-    return this.hasCronValue ? (this.value as string) : this.defaultCron;
+    if (this.hasCronValue) return this.value as string;
+    return this.usesDefault ? this.defaultCron : '';
+  }
+
+  private get usesDefault(): boolean {
+    return !!this.required && this.operation === OperationKeys.CREATE;
   }
 
   /** Whether the selector should be rendered (always shown for required values). */
@@ -97,7 +106,7 @@ export class CronSelectorFieldComponent extends CrudFieldComponent implements On
     if(!this.required) {
       this.allowEmpty = true;
     }
-    if (this.required || !this.allowEmpty) {
+    if (this.usesDefault) {
       this.handleCronChange(this.cronValue);
     }
     this.open = !this.collapsable || (this.required ? !this.allowEmpty : this.hasCronValue);

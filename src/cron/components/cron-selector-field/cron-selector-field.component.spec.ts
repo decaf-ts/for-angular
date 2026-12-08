@@ -6,7 +6,7 @@ import { provideRouter } from '@angular/router';
 import { OperationKeys } from '@decaf-ts/db-decorators';
 import { CrudFormComponent, ForAngularCommonModule } from '@decaf-ts/for-angular';
 import { NavController } from '@ionic/angular/standalone';
-import { TranslateLoader, TranslateModule } from '@ngx-translate/core';
+import { TranslateLoader, TranslateModule, TranslateService } from '@ngx-translate/core';
 import { IconComponent } from '../../../lib/components/icon/icon.component';
 import { I18nFakeLoader } from '../../../lib/i18n';
 import { CronBuilderComponent } from '../cron-builder/cron-builder.component';
@@ -153,7 +153,7 @@ describe('CronSelectorFieldComponent', () => {
     expect(component.builderKey).toBe(builderKeyBeforeClear + 1);
     const builderAfterClear = fixture.debugElement.query(By.directive(CronBuilderComponent)).componentInstance;
     expect(builderAfterClear).not.toBe(builderBeforeClear);
-    expect(builderAfterClear.currentCron()).toBe(component.defaultCron);
+    expect(builderAfterClear.currentCron()).toBe('');
     expect(fixture.nativeElement.querySelector('.dcf-cron-selector-clear')).toBeNull();
   });
 
@@ -248,11 +248,11 @@ describe('CronSelectorFieldComponent', () => {
     expect(component.formControl.value).toBe('0 7 * * *');
   });
 
-  it('should fall back to defaultCron via cronValue when no value is set', async () => {
+  it('should expose an empty cronValue when no value is set', async () => {
     await setup({ required: false });
 
     expect(component.hasCronValue).toBe(false);
-    expect(component.cronValue).toBe(component.defaultCron);
+    expect(component.cronValue).toBe('');
   });
 
   it('should expose the current value through cronValue once set', () => {
@@ -337,5 +337,43 @@ describe('CronSelectorFieldComponent', () => {
     expect(result).toBe(false);
     expect(emitted).toHaveLength(0);
     expect(component.formControl.errors).toHaveProperty('required');
+  });
+
+  it.each([OperationKeys.READ, OperationKeys.DELETE] as const)('should not show the default cron on %s', async (operation) => {
+    await setup({ operation, collapsable: false, describeCron: true });
+
+    const builder = fixture.debugElement.query(By.directive(CronBuilderComponent));
+    expect(builder.componentInstance.value()).toBe('');
+    expect(fixture.nativeElement.textContent).not.toContain('0 9 * * *');
+  });
+
+  it('should open the builder blank on create', async () => {
+    await setup({ required: false, collapsable: false });
+
+    const builder = fixture.debugElement.query(By.directive(CronBuilderComponent)).componentInstance;
+    expect(builder.currentCron()).toBe('');
+    expect(formGroup.get('cronExpression')?.value).toBeFalsy();
+  });
+
+  it('should complete the untouched fields on the first edit of a blank builder', async () => {
+    await setup({ required: false, collapsable: false });
+    const builder = fixture.debugElement.query(By.directive(CronBuilderComponent)).componentInstance;
+
+    builder.setFieldValue('hour', '8');
+
+    expect(formGroup.get('cronExpression')?.value).toBe('0 8 * * *');
+  });
+
+  it('should not seed the default cron on update', async () => {
+    await setup({ operation: OperationKeys.UPDATE, required: true, allowEmpty: false });
+
+    expect(formGroup.get('cronExpression')?.value).toBeFalsy();
+  });
+
+  it('should describe the stored cron on read', async () => {
+    TestBed.inject(TranslateService).use('en');
+    await setup({ operation: OperationKeys.READ, collapsable: false, describeCron: true, value: '0 8,20 * * *' });
+
+    expect(fixture.nativeElement.textContent).toContain('At 08:00 and 20:00');
   });
 });

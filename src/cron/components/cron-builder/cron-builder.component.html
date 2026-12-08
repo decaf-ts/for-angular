@@ -12,7 +12,11 @@
         } @else {
           {{ label() | translate }}
           <br />
-          <code [class.dcf-empty]="!value()?.length">{{ value() }}</code>
+          <code [class.dcf-empty]="!value()?.length">{{ value() || '-' }}</code>
+          @if (describeCron() && value()) {
+            <br />
+            <p class="dcf-cron-builder-description">{{ describeValue() }}</p>
+          }
         }
       </ion-label>
     </ion-item>
@@ -184,9 +188,12 @@
       aria-live="polite"
     >
       <div class="dcf-cron-description">
-        <code class="dcf-cron-builder-expression">{{ currentCron() }}</code>
+        <code class="dcf-cron-builder-expression">{{
+          currentCron() || '-'
+        }}</code>
         <ion-button
           class="dcf-copy-button"
+          [disabled]="!currentCron()"
           fill="outline"
           size="small"
           [color]="copied() ? 'primary' : 'medium'"

@@ -158,6 +158,8 @@ export class CronBuilderComponent extends LoggedClass implements OnInit {
   private readonly translateService = inject(TranslateService);
 
   private scheduleRequestId = 0;
+  /** Set while the bound value is `''` and no field was touched yet. */
+  private blank = false;
 
   constructor() {
     super();
@@ -339,7 +341,7 @@ export class CronBuilderComponent extends LoggedClass implements OnInit {
     if (!this.multiple() || this.disabled()) return;
 
     const cron = this.createCron();
-    if (this.accumulatedCrons.includes(cron)) return;
+    if (!cron || this.accumulatedCrons.includes(cron)) return;
 
     this.accumulatedCrons = [...this.accumulatedCrons, cron];
     this.resetFields();
@@ -368,6 +370,16 @@ export class CronBuilderComponent extends LoggedClass implements OnInit {
     } catch {
       return cron;
     }
+  }
+
+  /** Describes the stored value, including `;`-separated expressions, for the read-only view. */
+  describeValue(): string {
+    return this.value()
+      .split(';')
+      .map((expression) => expression.trim())
+      .filter(Boolean)
+      .map((expression) => this.describeAccumulatedCron(expression))
+      .join('; ');
   }
 
   /** Whether a preset panel is hidden by the hide-* inputs. */
@@ -414,6 +426,15 @@ export class CronBuilderComponent extends LoggedClass implements OnInit {
   }
 
   private parseInitialValue(): void {
+    // an explicitly empty value means "no schedule": show nothing until the user picks one
+    if (this.value() === '') {
+      this.blank = true;
+      this.form.patchValue(
+        CRON_FIELD_KEYS.reduce((acc, key) => ({ ...acc, [key]: '' }), {}),
+        { emitEvent: false }
+      );
+      return;
+    }
     const raw = (this.value() || DEFAULT_CRON).trim();
     const segments = this.multiple()
       ? raw
@@ -436,6 +457,7 @@ export class CronBuilderComponent extends LoggedClass implements OnInit {
 
   private setValue(): void {
     if (this.disabled()) return;
+    if (this.blank && !this.leaveBlankState()) return;
 
     const currentCron = this.createCron();
     const cron =
@@ -462,7 +484,19 @@ export class CronBuilderComponent extends LoggedClass implements OnInit {
     this.form.enable({ emitEvent: false });
   }
 
+  /** On the first edit, completes the untouched fields; returns `false` while all are still empty. */
+  private leaveBlankState(): boolean {
+    if (!this.createCron()) return false;
+    const defaults = DEFAULT_CRON.split(' ');
+    CRON_FIELD_KEYS.forEach((key, index) => {
+      if (!this.getFieldValue(key)) this.form.controls[key].setValue(defaults[index], { emitEvent: false });
+    });
+    this.blank = false;
+    return true;
+  }
+
   private createCron(): string {
+    if (CRON_FIELD_KEYS.every((key) => !this.getFieldValue(key))) return '';
     return CRON_FIELD_KEYS.map((key) => this.getFieldValue(key) || '*').join(' ');
   }
 
