@@ -9,6 +9,12 @@
     border: 1px solid var(--dcf-color-gray-2);
   }
 
+  &.dcf-cron-builder-compact:not(.dcf-readonly) {
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
   &.dcf-cron-builder-disabled {
     opacity: 0.6;
     pointer-events: none;

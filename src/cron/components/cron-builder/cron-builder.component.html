@@ -2,6 +2,7 @@
   class="dcf-cron-builder"
   role="group"
   [class.dcf-readonly]="isReadOnlyOperation()"
+  [class.dcf-cron-builder-compact]="compact()"
   [class.dcf-cron-builder-disabled]="disabled() && !isReadOnlyOperation()"
 >
   @if (isReadOnlyOperation()) {
@@ -22,16 +23,18 @@
     </ion-item>
   } @else {
     <div class="dcf-cron-builder-presets">
-      <p class="dcf-cron-builder-label">
-        {{ 'component.cron_builder.quick_presets' | translate }}
-      </p>
+      @if (!compact()) {
+        <p class="dcf-cron-builder-label">
+          {{ 'component.cron_builder.quick_presets' | translate }}
+        </p>
+      }
       <div class="dcf-grid-fields presets">
         @for (field of fields(); track $index) {
-          @let control = form.get(field);
-          @let fieldValue = control.value;
+          @let fieldValue = getFieldValue(field);
+          @let step = stepValue(field);
           @let every = isEvery(field);
 
-          @if (['hour', 'minute'].includes(field)) {
+          @if (field === 'hour' || field === (compact() ? 'day' : 'minute')) {
             <div>
               <div class="dcf-cron-builder-preset">
                 <button type="button"
@@ -51,18 +54,19 @@
                     #everyHourInput
                     type="text"
                     minlength="1"
-                    [pattern]="field === 'hour' ? '[0-9*/]+' : '[0-9*/]+'"
-                    maxlength="2"
+                    [pattern]="field === 'hour' ? '[0-9.,]+' : '[0-9]+'"
+                    [maxlength]="field === 'hour' ? 4 : 2"
                     class="dcf-cron-builder-preset-input"
-                    [value]="fieldValue"
+                    [value]="step"
                     [disabled]="disabled()"
                     [attr.aria-label]="('component.cron_builder.step_value.' + field) | translate"
-                    (keypress)="(e) => e.stopImmediatePropagation()"
+                    [attr.inputmode]="field === 'hour' ? 'decimal' : 'numeric'"
+                    (input)="applyStep(field, $any($event.target).value)"
                   />
                   <div class="dcf-input-controls">
                     <button type="button"
                       [attr.aria-label]="'component.cron_builder.increment' | translate"
-                      (click)="incrementTime(field, every)"
+                      (click)="applyStep(field, +step + (field === 'hour' ? 0.5 : 1))"
                     >
                       <span
                         class="ti ti-chevron-up"
@@ -71,7 +75,7 @@
                     </button>
                     <button type="button"
                       [attr.aria-label]="'component.cron_builder.decrement' | translate"
-                      (click)="decrementTime(field, every)"
+                      (click)="applyStep(field, +step - (field === 'hour' ? 0.5 : 1))"
                     >
                       <span
                         class="ti ti-chevron-down"
@@ -80,32 +84,48 @@
                     </button>
                   </div>
                 </div>
-                <span>{{ 'component.cron_builder.' + field | translate }}</span>
+                <span>{{ 'component.cron_builder.' + (field === 'day' ? 'days' : field) | translate }}</span>
               </div>
             </div>
           }
-          @if (field === 'day') {
+          @if (field === (compact() ? 'minute' : 'day')) {
             <div>
               <div class="dcf-cron-builder-preset selectable">
-                <ion-select
-                  label="{{ 'component.cron_builder.daily_at' | translate }}"
-                  interface="popover"
-                  value="0"
-                  fill="clear"
-                  [disabled]="disabled()"
-                  (ionChange)="applyDailyAt($event.detail.value)"
-                >
-                  @for (hour of hourOptions; track hour) {
-                    <ion-select-option [value]="hour">
-                      {{ hour.toString().padStart(2, '0') }}:00
-                    </ion-select-option>
+                <div>
+                  <ion-select
+                    [label]="(compact() ? 'component.cron_builder.at' : 'component.cron_builder.daily_at') | translate"
+                    interface="popover"
+                    [value]="atValue()"
+                    placeholder="--:--"
+                    fill="clear"
+                    [disabled]="disabled()"
+                    (ionChange)="applyAt($event.detail.value)"
+                  >
+                    @for (hour of hourOptions; track hour) {
+                      <ion-select-option [value]="hour">
+                        {{ hour.toString().padStart(2, '0') }}:00
+                      </ion-select-option>
+                    }
+                  </ion-select>
+                  @if (atValue() !== null) {
+                    <ion-button
+                      class="dcf-cron-builder-clear-at"
+                      fill="clear"
+                      size="small"
+                      [attr.aria-label]="'component.cron_builder.clear_at' | translate"
+                      [attr.title]="'component.cron_builder.clear_at' | translate"
+                      [disabled]="disabled()"
+                      (click)="clearAt()"
+                    >
+                      <ngx-decaf-icon slot="icon-only" name="ti-x" />
+                    </ion-button>
                   }
-                </ion-select>
+                </div>
               </div>
             </div>
           }
 
-          @if (field === 'weekday') {
+          @if (field === 'weekday' && !compact()) {
             <div>
               <div class="dcf-cron-builder-preset selectable">
                 <div>
@@ -143,7 +163,7 @@
             </div>
           }
 
-          @if (field === 'month') {
+          @if (field === 'month' && !compact()) {
             <div>
               <div class="dcf-cron-builder-preset dcf-flex dcf-flex-center">
                 <ion-button
@@ -161,6 +181,7 @@
       </div>
     </div>
 
+    @if (!hideFields()) {
     <div
       class="dcf-grid-fields"
       [formGroup]="form"
@@ -182,6 +203,7 @@
         </div>
       }
     </div>
+    }
 
     <div
       class="dcf-cron-builder-result"

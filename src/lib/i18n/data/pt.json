@@ -129,10 +129,14 @@
       "add_another": "Adicionar outro",
       "step_value": {
         "hour": "Valor do intervalo em horas",
-        "minute": "Valor do intervalo em minutos"
+        "minute": "Valor do intervalo em minutos",
+        "day": "Intervalo em dias"
       },
       "increment": "Aumentar valor",
-      "decrement": "Diminuir valor"
+      "decrement": "Diminuir valor",
+      "at": "Às",
+      "days": "dias",
+      "clear_at": "Limpar horário"
     },
     "crud_form": {
       "submit": "Submeter",

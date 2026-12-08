@@ -59,6 +59,14 @@ export class CronSelectorFieldComponent extends CrudFieldComponent implements On
   @Input()
   hideWeekly = false;
 
+  /** Forwards to {@link CronBuilderComponent.hideFields}. */
+  @Input()
+  hideFields = false;
+
+  /** Forwards to {@link CronBuilderComponent.compact}. */
+  @Input()
+  compact = false;
+
   /** Forwards to {@link CronBuilderComponent.describeCron}. */
   @Input()
   describeCron = false;
@@ -109,7 +117,9 @@ export class CronSelectorFieldComponent extends CrudFieldComponent implements On
     if (this.usesDefault) {
       this.handleCronChange(this.cronValue);
     }
-    this.open = !this.collapsable || (this.required ? !this.allowEmpty : this.hasCronValue);
+    // read-only views have no toggle, so they always render (an empty value shows as `-`)
+    this.open =
+      this.isReadOnlyOperation || !this.collapsable || (this.required ? !this.allowEmpty : this.hasCronValue);
     this.changeDetectorRef.markForCheck();
   }
 

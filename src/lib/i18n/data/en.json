@@ -129,10 +129,14 @@
       "add_another": "Add another",
       "step_value": {
         "hour": "Step value in hours",
-        "minute": "Step value in minutes"
+        "minute": "Step value in minutes",
+        "day": "Step value in days"
       },
       "increment": "Increase value",
-      "decrement": "Decrease value"
+      "decrement": "Decrease value",
+      "at": "At",
+      "days": "days",
+      "clear_at": "Clear time"
     },
     "crud_form": {
       "submit": "Submit",

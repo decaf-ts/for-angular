@@ -15,23 +15,7 @@
         {{ label | translate }}
       </ion-label>
 
-      @if (collapsable && allowEmpty) {
-        <ion-button
-          class="dcf-cron-selector-toggle"
-          fill="clear"
-          size="small"
-          [attr.aria-label]="toggleLabel | translate"
-          [attr.title]="toggleLabel | translate"
-          (click)="toggleVisibility()"
-        >
-          <ngx-decaf-icon
-            slot="icon-only"
-            [name]="open ? 'ti-eye-off' : 'ti-eye'"
-          />
-        </ion-button>
-      }
-
-      @if (!collapsable && !required && hasCronValue) {
+      @if (!required && hasCronValue) {
         <ion-button
           class="dcf-cron-selector-clear"
           fill="clear"
@@ -45,6 +29,20 @@
           <ngx-decaf-icon
             slot="icon-only"
             name="ti-trash"
+          />
+        </ion-button>
+      } @else if (collapsable && allowEmpty) {
+        <ion-button
+          class="dcf-cron-selector-toggle"
+          fill="clear"
+          size="small"
+          [attr.aria-label]="toggleLabel | translate"
+          [attr.title]="toggleLabel | translate"
+          (click)="toggleVisibility()"
+        >
+          <ngx-decaf-icon
+            slot="icon-only"
+            [name]="open ? 'ti-eye-off' : 'ti-eye'"
           />
         </ion-button>
       }
@@ -63,6 +61,8 @@
           [hideDaily]="hideDaily"
           [hideInterval]="hideInterval"
           [hideWeekly]="hideWeekly"
+          [hideFields]="hideFields"
+          [compact]="compact"
           [multiple]="multiple"
           (changeEvent)="handleCronChange($event)"
         />
