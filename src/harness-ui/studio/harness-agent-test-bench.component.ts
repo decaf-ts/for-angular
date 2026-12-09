@@ -84,6 +84,7 @@ import type { AgentProfileView, AgentTestBenchResult } from "../api/types";
     `,
   ],
 })
+// eslint-disable-next-line @angular-eslint/component-class-suffix -- catalog-registered component id is HarnessAgentTestBench
 export class HarnessAgentTestBench {
   private readonly api = inject(HarnessUiApi);
   private readonly destroyRef = inject(DestroyRef);

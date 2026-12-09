@@ -867,7 +867,7 @@ targets** (rendered 45×45), no horizontal scroll, and the mobile bottom-sheet i
 
 ## Harness UI (`/harness-ui`)
 
-`@decaf-ts/for-angular/harness-ui` is the Angular surface of the `@decaf-ts/harness` application: standalone, `OnPush` screens plus a typed `HttpClient` client for the harness work-management and AI-plane REST routes. It is an application surface, not a general-purpose widget, so the host must serve the harness API. When the UI and API are on different origins, set `globalThis.HARNESS_API_BASE_URL` (trailing slashes trimmed); otherwise `HARNESS_UI_API_BASE` resolves to same-origin (`""`).
+`@decaf-ts/for-angular/harness-ui` is the Angular surface of the `@decaf-ts/harness` application: standalone, `OnPush` screens plus a typed `HttpClient` client for the harness work-management, AI-plane, Studio, and workflow REST routes. It is an application surface, not a general-purpose widget, so the host must serve the harness API. When the UI and API are on different origins, set `globalThis.HARNESS_API_BASE_URL` (trailing slashes trimmed); otherwise `HARNESS_UI_API_BASE` resolves to same-origin (`""`).
 
 | Export | Selector / role |
 | --- | --- |
@@ -881,11 +881,20 @@ targets** (rendered 45×45), no horizontal scroll, and the mobile bottom-sheet i
 | `HarnessProvidersPage` | `ngx-decaf-harness-providers-page` — AI provider models and settings (`catalog`/`modelProviders` inputs; `settingsSave` output of `{ providerId, values }`) |
 | `HarnessRunnersPage` | `ngx-decaf-harness-runners-page` — agent runner capabilities (`catalog`/`runners` inputs) |
 | `HarnessUsagePage` | `ngx-decaf-harness-usage-page` — cost rows and usage widgets (`rows`/`catalog`/`usageWidgets`/`loading`/`error` inputs) |
+| `HarnessAgentLibrary` | `ngx-decaf-harness-agent-library` — Studio agent library, editor, published versions, and test bench over `/agents` |
+| `HarnessAgentEditor` | `ngx-decaf-harness-agent-editor` — agent profile form (`agent` input, `save`/`publish` outputs) |
+| `HarnessAgentTestBench` | `ngx-decaf-harness-agent-test-bench` — one-shot agent run over `POST /agents/:id/test` (`agent` input) |
+| `HarnessWorkflowCanvas` | `ngx-decaf-harness-workflow-canvas` — single mixed-block workflow canvas over `/workflows` (palette, inspector, validate, publish, run, human gate) |
+| `HarnessBlockPalette` | `ngx-decaf-harness-block-palette` — the nine block kinds; emits `add` |
+| `HarnessBlockInspector` | `ngx-decaf-harness-block-inspector` — per-block fields, agent picker, remove (`block`/`agents` inputs, `change`/`remove` outputs) |
+| `BLOCK_KINDS`, `BLOCK_PALETTE`, `deriveBlockMix`, `defaultDocument`, `newBlock`, `blockClassOf`, `isLlmKind` | workflow block taxonomy/constants and the client-side block-mix helpers used by the canvas |
 | `HarnessUiApi`, `HARNESS_UI_API_BASE` | typed REST client and base-URL injection token |
 | `createHarnessCostClient`, `HarnessCostClientError`, `normalizeCostRow` | typed client for `GET /ai/cost` and `GET /ai/cost/totals`; every returned row is runtime-validated and normalized by `normalizeCostRow` (string `provider`/`model` and valid `createdAt` required, currency→`USD`, non-finite numbers→0, unusable rows dropped) |
 | `normalizeModelProvider` / `normalizeAgentRunner` / `normalizeUsageWidget`, `collectModelProviders` / `collectAgentRunners` / `collectUsageWidgets`, `summarizeCostRows` | AI contribution normalizers, catalog collectors and cost aggregation over the `GET /plugins/ui-contributions` body |
 
 The Providers, Runners and Usage screens are contributed by the `providers`, `runners` and `cost` plugins; enable them on the harness server through the plugin allowlist (`PLUGINS__ENABLED__N`) or the patch overlay. See the `@decaf-ts/harness` README's "AI plane" and "Screens and plugins" sections for provider routing, cost endpoints, and enable/disable semantics.
+
+The Studio and workflow screens are contributed by the harness `studio.agents` and `studio.workflows` plugins. `HarnessUiApi` adds typed methods for both surfaces — `agents`/`agent`/`createAgent`/`updateAgent`/`publishAgent`/`agentVersions`/`testAgent` and `workflows`/`workflow`/`createWorkflow`/`updateWorkflow`/`deleteWorkflow`/`validateWorkflowDocument`/`publishWorkflow`/`workflowVersions`/`runWorkflow`/`workflowRuns`/`workflowRun`/`resumeWorkflowRun`. The canvas re-derives the `deterministic`/`llm`/`mixed` badge locally through `deriveBlockMix` so the header updates before saving. All Studio/workflow strings live under the `harness.studio.*` and `harness.workflow.*` i18n namespaces in both `en` and `pt`; testing helpers (`agentProfileView`, `workflowView`, `workflowRunView`, `blockMix`, `settleFixture`, …) ship from the harness-ui testing module.
 
 ## Coding Principles
 

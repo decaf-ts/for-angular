@@ -117,7 +117,10 @@ import { defaultDocument, deriveBlockMix, newBlock } from "./block-mix";
                 class="harness-workflow__node"
                 [attr.data-block-kind]="node.kind"
                 [class.harness-workflow__node--active]="node.id === selectedNodeId()"
+                tabindex="0"
                 (click)="selectedNodeId.set(node.id)"
+                (keydown.enter)="selectedNodeId.set(node.id)"
+                (keydown.space)="selectedNodeId.set(node.id); $event.preventDefault()"
               >
                 <span class="harness-workflow__node-kind">{{ node.kind }}</span>
                 <span class="harness-workflow__node-label">{{ node.label || node.id }}</span>
@@ -300,6 +303,7 @@ import { defaultDocument, deriveBlockMix, newBlock } from "./block-mix";
     `,
   ],
 })
+// eslint-disable-next-line @angular-eslint/component-class-suffix -- catalog-registered component id is HarnessWorkflowCanvas
 export class HarnessWorkflowCanvas implements OnInit {
   private readonly api = inject(HarnessUiApi);
   private readonly destroyRef = inject(DestroyRef);

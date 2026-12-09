@@ -163,9 +163,11 @@ import type { AgentProfileView, WorkflowBlock } from "../api/types";
     `,
   ],
 })
+// eslint-disable-next-line @angular-eslint/component-class-suffix -- catalog-registered component id is HarnessBlockInspector
 export class HarnessBlockInspector {
   readonly block = input<WorkflowBlock | undefined>(undefined);
   readonly agents = input<AgentProfileView[]>([]);
+  // eslint-disable-next-line @angular-eslint/no-output-native -- "change" is the block patch event consumed by the workflow canvas
   readonly change = output<{ id: string; patch: Partial<WorkflowBlock> }>();
   readonly remove = output<string>();
 

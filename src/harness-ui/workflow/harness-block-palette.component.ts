@@ -66,6 +66,7 @@ import { BLOCK_PALETTE, type BlockKind } from "../api/types";
     `,
   ],
 })
+// eslint-disable-next-line @angular-eslint/component-class-suffix -- catalog-registered component id is HarnessBlockPalette
 export class HarnessBlockPalette {
   readonly palette = BLOCK_PALETTE;
   readonly add = output<BlockKind>();

@@ -118,6 +118,7 @@ import type { AgentProfileRequest, AgentProfileView } from "../api/types";
     `,
   ],
 })
+// eslint-disable-next-line @angular-eslint/component-class-suffix -- catalog-registered component id is HarnessAgentEditor
 export class HarnessAgentEditor {
   readonly agent = input<AgentProfileView | undefined>(undefined);
   readonly save = output<AgentProfileRequest>();

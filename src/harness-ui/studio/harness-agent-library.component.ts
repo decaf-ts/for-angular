@@ -128,6 +128,7 @@ import { HarnessAgentTestBench } from "./harness-agent-test-bench.component";
     `,
   ],
 })
+// eslint-disable-next-line @angular-eslint/component-class-suffix -- catalog-registered component id is HarnessAgentLibrary
 export class HarnessAgentLibrary implements OnInit {
   private readonly api = inject(HarnessUiApi);
   private readonly destroyRef = inject(DestroyRef);
