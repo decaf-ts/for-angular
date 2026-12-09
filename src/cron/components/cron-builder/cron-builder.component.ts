@@ -21,6 +21,8 @@ import cronstrue from 'cronstrue/i18n';
 import { shareReplay } from 'rxjs';
 import { DecafTooltipDirective, IconComponent, SelectOption, copyToClipboard, isNumber } from '@decaf-ts/for-angular';
 
+import { collapseHalfStep, expandHalfStep } from './half-hour-step';
+
 /** Identifiable cron field of the builder's form. */
 type CronFieldKey = 'minute' | 'hour' | 'day' | 'month' | 'weekday';
 
@@ -109,6 +111,13 @@ export class CronBuilderComponent extends LoggedClass implements OnInit {
   readonly hideInterval = input<boolean>(false);
   /** Hides the weekday preset. */
   readonly hideWeekly = input<boolean>(false);
+  /** Hides the five raw cron fields, leaving the presets and the resulting expression. */
+  readonly hideFields = input<boolean>(false);
+  /**
+   * Intake-schedule layout: only "at hour", "every N hours" and "every N days",
+   * without the presets title and the inner frame.
+   */
+  readonly compact = input<boolean>(false);
   /** Enables accumulating several `;`-separated expressions. */
   readonly multiple = input<boolean>(false);
 
@@ -214,19 +223,73 @@ export class CronBuilderComponent extends LoggedClass implements OnInit {
 
   /** Whether the given field is currently in "every N" interval mode. */
   isEvery(key: CronFieldKey): boolean {
-    return (this.form.get(key) as CronFormControl).every ?? false;
+    return this.getFieldValue(key).startsWith('*/');
   }
 
-  /** Toggles the "every N" interval mode of one field (numeric values only). */
+  /** The N of an "every N" field, or `''` when the field is not an interval. */
+  stepValue(key: CronFieldKey): string {
+    return this.isEvery(key) ? this.getFieldValue(key).slice(2) : '';
+  }
+
+  /** The hour of an "at HH:00" schedule, or `null` so the preset select shows nothing. */
+  atValue(): string | null {
+    const hour = this.getFieldValue('hour');
+    return this.getFieldValue('minute') === '0' && /^\d+$/.test(hour) ? hour : null;
+  }
+
+  /** Sets the intake hour; the compact layout keeps the day, month and weekday already chosen. */
+  applyAt(hour: string | number): void {
+    if (!this.compact()) return this.applyDailyAt(Number(hour));
+    this.patchFields({ minute: '0', hour: String(hour) });
+  }
+
+  /**
+   * Removes the intake hour. A cron without a time would mean "every hour", so the value stays
+   * empty until a time is chosen again; a day step stays on screen to be combined with it.
+   */
+  clearAt(): void {
+    const keepDays = this.isEvery('day');
+    this.form.patchValue(
+      { minute: '', hour: '', ...(!keepDays && { day: '', month: '', weekday: '' }) },
+      { emitEvent: false }
+    );
+    this.setValue();
+  }
+
+  /**
+   * Applies "every N minutes", "every N hours" (half hours allowed) or "every N days";
+   * empty or zero input keeps the current schedule.
+   */
+  applyStep(key: CronFieldKey, raw: string | number): void {
+    const typed = Number.parseFloat(String(raw).replace(',', '.')) || 0;
+    const step =
+      key === 'hour'
+        ? Math.min(Math.round(typed * 2) / 2, 23.5)
+        : Math.min(Math.trunc(typed), key === 'day' ? 31 : 59);
+    if (step <= 0) return;
+    if (key === 'minute') return this.applyEveryMinutes(step);
+    // day-of-month and weekday together mean "either one" in cron, so a day step clears the weekday
+    this.patchFields(
+      key === 'day'
+        ? { ...this.timeFallback(), day: `*/${step}`, weekday: '*' }
+        : { minute: '0', hour: `*/${step}` }
+    );
+  }
+
+  /** Switches a field between a fixed value and the "every N" form (numeric values from 1 only). */
   toggleEvery(key: CronFieldKey) {
-    const control = this.form.get(key) as CronFormControl;
-    const validNumber = isNumber(control.value);
-    let every = !control.every;
-    if (!validNumber || Number(control.value) < 1) {
-      every = false;
-    }
-    control.every = every;
-    this.patchValue(key, every, control.value);
+    // a fixed hour has no half, so leaving the interval form keeps the whole hours
+    if (this.isEvery(key)) return this.patchValue(key, false, String(Math.trunc(Number(this.stepValue(key)))));
+    if (key === 'day' && !this.getFieldValue('hour')) this.patchFields(this.timeFallback());
+    const value = this.getFieldValue(key);
+    if (isNumber(value) && Number(value) >= 1) this.patchValue(key, true, value);
+  }
+
+  /** Default time for a day step chosen without one. */
+  private timeFallback(): Record<string, string> {
+    if (this.getFieldValue('hour')) return {};
+    const [minute, hour] = DEFAULT_CRON.split(' ');
+    return { minute, hour };
   }
 
   /** Keyboard-activation helper: invokes a handler on Enter or Space. */
@@ -244,31 +307,6 @@ export class CronBuilderComponent extends LoggedClass implements OnInit {
     }
     value = !['*', '0', 0].includes(value) && every ? `*/${value}` : String(value);
     this.form.patchValue({ [key]: value });
-  }
-
-  // digits-only base: '*' or '*/N' or '' all parse to -1 (the slot just below 0, i.e. '*')
-  private toBase(current: string): number {
-    const digits = current.replace(/\D/g, '');
-    return digits === '' ? -1 : Number(digits);
-  }
-
-  private fromBase(value: number): string {
-    return value < 0 ? '*' : String(value);
-  }
-
-  /** Increments the hour/minute field (capped at its numeric maximum). */
-  incrementTime(key: 'hour' | 'minute', every = false): void {
-    const max = key === 'hour' ? 23 : 59;
-    const base = this.toBase(this.getFieldValue(key));
-    const next = Math.min(max, base + 1);
-    this.patchValue(key, every, this.fromBase(next));
-  }
-
-  /** Decrements the hour/minute field (`*` is one step below 0). */
-  decrementTime(key: 'hour' | 'minute', every = false): void {
-    const base = this.toBase(this.getFieldValue(key));
-    const next = Math.max(-1, base - 1);
-    this.patchValue(key, every, this.fromBase(next));
   }
 
   /** Applies a weekday/month multi-select value, collapsing the "all" marker to `*`. */
@@ -435,7 +473,9 @@ export class CronBuilderComponent extends LoggedClass implements OnInit {
       );
       return;
     }
-    const raw = (this.value() || DEFAULT_CRON).trim();
+    const stored = (this.value() || DEFAULT_CRON).trim();
+    // a half-hour step is stored as two expressions but edited as one field
+    const raw = collapseHalfStep(stored) ?? stored;
     const segments = this.multiple()
       ? raw
           .split(';')
@@ -486,7 +526,7 @@ export class CronBuilderComponent extends LoggedClass implements OnInit {
 
   /** On the first edit, completes the untouched fields; returns `false` while all are still empty. */
   private leaveBlankState(): boolean {
-    if (!this.createCron()) return false;
+    if (CRON_FIELD_KEYS.every((key) => !this.getFieldValue(key))) return false;
     const defaults = DEFAULT_CRON.split(' ');
     CRON_FIELD_KEYS.forEach((key, index) => {
       if (!this.getFieldValue(key)) this.form.controls[key].setValue(defaults[index], { emitEvent: false });
@@ -496,8 +536,9 @@ export class CronBuilderComponent extends LoggedClass implements OnInit {
   }
 
   private createCron(): string {
-    if (CRON_FIELD_KEYS.every((key) => !this.getFieldValue(key))) return '';
-    return CRON_FIELD_KEYS.map((key) => this.getFieldValue(key) || '*').join(' ');
+    // no time means no schedule: filling it with `*` would run every minute or hour
+    if (!this.getFieldValue('minute') && !this.getFieldValue('hour')) return '';
+    return expandHalfStep(CRON_FIELD_KEYS.map((key) => this.getFieldValue(key) || '*').join(' '));
   }
 
   private async refresh(): Promise<void> {

@@ -388,4 +388,53 @@ describe('CronBuilderComponent', () => {
     expect(freshComponent.getFieldValue('minute')).toBe('*/5');
     expect(freshComponent.getFieldValue('hour')).toBe('*');
   });
+
+  const typeStep = (index: number, text: string) => {
+    const input = fixture.nativeElement.querySelectorAll('.dcf-cron-builder-preset-input')[index] as HTMLInputElement;
+    input.value = text;
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+  };
+
+  const compact = () => {
+    fixture.componentRef.setInput('compact', true);
+    fixture.detectChanges();
+  };
+
+  it('should update the cron while typing in a preset input', () => {
+    typeStep(0, '15');
+    expect(component.value()).toBe('*/15 * * * *');
+  });
+
+  it('should compose "every N days" and "at hour" in the compact layout', () => {
+    compact();
+    typeStep(1, '3');
+    component.applyAt(14);
+    expect(component.value()).toBe('0 14 */3 * *');
+
+    component.clearAt();
+    expect(component.value()).toBe('');
+    expect(component.stepValue('day')).toBe('3');
+    expect(fixture.nativeElement.querySelector('.dcf-cron-builder-label')).toBeNull();
+  });
+
+  it('should store a half-hour step as two expressions and load it back', async () => {
+    compact();
+    typeStep(0, '2,5');
+    const expected = '0 0,5,10,15,20 * * *;30 2,7,12,17,22 * * *';
+    expect(component.value()).toBe(expected);
+
+    const loaded = TestBed.createComponent(CronBuilderComponent);
+    loaded.componentRef.setInput('value', expected);
+    loaded.detectChanges();
+    await loaded.whenStable();
+    expect(loaded.componentInstance.stepValue('hour')).toBe('2.5');
+    expect(loaded.componentInstance.currentCron()).toBe(expected);
+  });
+
+  it('should hide the raw fields when hideFields is set', () => {
+    fixture.componentRef.setInput('hideFields', true);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.dcf-cron-builder-field-input')).toBeNull();
+  });
 });
