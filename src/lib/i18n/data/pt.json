@@ -405,5 +405,114 @@
       "build_failed": "Não foi possível criar o modelo. Confira a configuração e tente novamente.",
       "build_success": "\"{{name}}\" criado com {{count}} propriedades: {{properties}}"
     }
+  },
+  "harness": {
+    "board": {
+      "title": "Quadro",
+      "sources": "Fontes do quadro",
+      "intake": "Importar de",
+      "selection": "Tarefa selecionada",
+      "empty": "Ainda não há tarefas neste quadro.",
+      "loading": "Carregando quadro…",
+      "moveRejected": "Não foi possível mover a tarefa: {{reason}}",
+      "action": {
+        "start": "Iniciar",
+        "run": "Executar",
+        "review": "Enviar para revisão",
+        "done": "Marcar como concluída",
+        "resume": "Retomar"
+      },
+      "status": {
+        "backlog": "Backlog",
+        "todo": "A fazer",
+        "in_progress": "Em andamento",
+        "in_review": "Em revisão",
+        "done": "Concluída",
+        "blocked": "Bloqueada",
+        "cancelled": "Cancelada"
+      },
+      "priority": {
+        "low": "Baixa",
+        "medium": "Média",
+        "high": "Alta",
+        "critical": "Crítica"
+      }
+    },
+    "common": {
+      "cancel": "Cancelar",
+      "close": "Fechar",
+      "edit": "Editar",
+      "retry": "Tentar novamente",
+      "save": "Salvar",
+      "saved": "Salvo",
+      "dismiss": "Dispensar"
+    },
+    "graph": {
+      "title": "Grafo de tarefas",
+      "canvas": "Grafo de dependências de tarefas",
+      "validate": "Validar grafo",
+      "cycle": "Ciclo de dependências detectado",
+      "loading": "Carregando grafo…",
+      "empty": "Nenhuma tarefa para exibir.",
+      "help": "Use Tab para focar uma tarefa, Espaço para selecioná-la, as setas para reordenar, Enter para soltá-la e Escape para liberá-la.",
+      "nodeLabel": "{{title}}, situação {{status}}",
+      "miniTitle": "Grafo de tarefas",
+      "miniSummary": "{{nodes}} nós, {{edges}} arestas",
+      "status": {
+        "backlog": "Backlog",
+        "todo": "A fazer",
+        "in_progress": "Em andamento",
+        "in_review": "Em revisão",
+        "done": "Concluída",
+        "blocked": "Bloqueada",
+        "cancelled": "Cancelada"
+      },
+      "announce": {
+        "picked": "Tarefa {{title}} selecionada. Use as setas para reordenar e Enter para soltar.",
+        "released": "Tarefa {{title}} liberada.",
+        "dropped": "Tarefa {{title}} solta na nova posição.",
+        "movedUp": "Tarefa {{title}} movida para cima.",
+        "movedDown": "Tarefa {{title}} movida para baixo.",
+        "edge": "{{title}} já está na borda da sua camada."
+      }
+    },
+    "projects": {
+      "title": "Projetos",
+      "new": "Novo projeto",
+      "loading": "Carregando projetos…",
+      "empty": "Ainda não há projetos.",
+      "createTitle": "Criar projeto",
+      "editTitle": "Editar projeto",
+      "settingsTitle": "Configurações do projeto",
+      "field": {
+        "name": "Nome",
+        "key": "Chave",
+        "description": "Descrição",
+        "workspace": "Workspace",
+        "branch": "Branch",
+        "visibility": "Visibilidade",
+        "project": "Projeto"
+      },
+      "visibility": {
+        "private": "Privado",
+        "team": "Equipe",
+        "public": "Público"
+      }
+    },
+    "workspaces": {
+      "title": "Workspaces",
+      "list": "Workspaces",
+      "loading": "Carregando workspaces…",
+      "empty": "Nenhum workspace disponível.",
+      "pick": "Selecione um workspace para navegar pelos arquivos.",
+      "files": "Arquivos do workspace",
+      "filesLoading": "Carregando arquivos…",
+      "filesEmpty": "Esta pasta está vazia.",
+      "fileLoading": "Carregando arquivo…",
+      "editor": "Editor de arquivos",
+      "editorPlaceholder": "Selecione um arquivo para abri-lo aqui.",
+      "terminal": "Terminal",
+      "goUp": "Subir uma pasta"
+    }
   }
 }

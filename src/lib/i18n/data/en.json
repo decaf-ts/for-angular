@@ -405,5 +405,114 @@
       "build_failed": "Could not build model. Check the configuration and try again.",
       "build_success": "Built \"{{name}}\" with {{count}} properties: {{properties}}"
     }
+  },
+  "harness": {
+    "board": {
+      "title": "Board",
+      "sources": "Board sources",
+      "intake": "Intake from",
+      "selection": "Selected task",
+      "empty": "No tasks on this board yet.",
+      "loading": "Loading board…",
+      "moveRejected": "Could not move the task: {{reason}}",
+      "action": {
+        "start": "Start",
+        "run": "Run",
+        "review": "Send to review",
+        "done": "Mark done",
+        "resume": "Resume"
+      },
+      "status": {
+        "backlog": "Backlog",
+        "todo": "To do",
+        "in_progress": "In progress",
+        "in_review": "In review",
+        "done": "Done",
+        "blocked": "Blocked",
+        "cancelled": "Cancelled"
+      },
+      "priority": {
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High",
+        "critical": "Critical"
+      }
+    },
+    "common": {
+      "cancel": "Cancel",
+      "close": "Close",
+      "edit": "Edit",
+      "retry": "Retry",
+      "save": "Save",
+      "saved": "Saved",
+      "dismiss": "Dismiss"
+    },
+    "graph": {
+      "title": "Task graph",
+      "canvas": "Task dependency graph",
+      "validate": "Validate graph",
+      "cycle": "Dependency cycle detected",
+      "loading": "Loading graph…",
+      "empty": "No tasks to display.",
+      "help": "Use Tab to focus a task, Space to pick it up, the arrow keys to reorder, Enter to drop it, and Escape to release it.",
+      "nodeLabel": "{{title}}, status {{status}}",
+      "miniTitle": "Task graph",
+      "miniSummary": "{{nodes}} nodes, {{edges}} edges",
+      "status": {
+        "backlog": "Backlog",
+        "todo": "To do",
+        "in_progress": "In progress",
+        "in_review": "In review",
+        "done": "Done",
+        "blocked": "Blocked",
+        "cancelled": "Cancelled"
+      },
+      "announce": {
+        "picked": "Picked up {{title}}. Use the arrow keys to reorder and Enter to drop.",
+        "released": "Released {{title}}.",
+        "dropped": "Dropped {{title}} in its new position.",
+        "movedUp": "Moved {{title}} up.",
+        "movedDown": "Moved {{title}} down.",
+        "edge": "{{title}} is already at the edge of its layer."
+      }
+    },
+    "projects": {
+      "title": "Projects",
+      "new": "New project",
+      "loading": "Loading projects…",
+      "empty": "No projects yet.",
+      "createTitle": "Create project",
+      "editTitle": "Edit project",
+      "settingsTitle": "Project settings",
+      "field": {
+        "name": "Name",
+        "key": "Key",
+        "description": "Description",
+        "workspace": "Workspace",
+        "branch": "Branch",
+        "visibility": "Visibility",
+        "project": "Project"
+      },
+      "visibility": {
+        "private": "Private",
+        "team": "Team",
+        "public": "Public"
+      }
+    },
+    "workspaces": {
+      "title": "Workspaces",
+      "list": "Workspaces",
+      "loading": "Loading workspaces…",
+      "empty": "No workspaces available.",
+      "pick": "Select a workspace to browse its files.",
+      "files": "Workspace files",
+      "filesLoading": "Loading files…",
+      "filesEmpty": "This folder is empty.",
+      "fileLoading": "Loading file…",
+      "editor": "File editor",
+      "editorPlaceholder": "Select a file to open it here.",
+      "terminal": "Terminal",
+      "goUp": "Go up one folder"
+    }
   }
 }
