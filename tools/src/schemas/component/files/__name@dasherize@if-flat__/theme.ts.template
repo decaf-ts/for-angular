@@ -1,0 +1,29 @@
+/**
+ * @module lib/components/<%= dasherize(name) %>/theme
+ * @description Theme of the <%= dasherize(name) %> component.
+ * @summary Holds the constants, interfaces and types that belong only to the <%= dasherize(name) %> component.
+ * Shared shapes such as `ElementColor` are imported from `src/lib/shared/`, never redeclared here.
+ */
+
+/**
+ * @description Class map describing the visual contract of the <%= dasherize(name) %> component.
+ * @summary Every slot is a plain Tailwind class string. A class that changes between palettes carries
+ * its `dark:` counterpart in the same string, so light and dark never drift apart.
+ * @property {string} base - Classes always applied to the component root, regardless of variant.
+ * @interface I<%= classify(name) %>Theme
+ * @memberOf module:lib/components/<%= dasherize(name) %>/theme
+ */
+export interface I<%= classify(name) %>Theme {
+  readonly base: string;
+}
+
+/**
+ * @description Default class map of the <%= dasherize(name) %> component.
+ * @summary Literal class strings kept as constants so the compiler forces every member of a shared union to be covered.
+ * @const <%= camelize(name) %>Theme
+ * @type {I<%= classify(name) %>Theme}
+ * @memberOf module:lib/components/<%= dasherize(name) %>/theme
+ */
+export const <%= camelize(name) %>Theme = {
+  base: '',
+} as const satisfies I<%= classify(name) %>Theme;

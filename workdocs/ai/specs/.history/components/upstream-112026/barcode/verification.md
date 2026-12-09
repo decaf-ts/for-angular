@@ -1,0 +1,36 @@
+# Barcode verification
+
+**Verdict**: FAIL
+**Proofs**: `proofs.md` at 629160f
+**Verifier**: independent sub-agent (author != verifier)
+
+## Checks
+
+| Check | Test | Holds |
+| --- | --- | --- |
+| C1 | grep proof (7 `export` lines in the folder + 4 `barcode-renderer/<f>` lines in `public-api.ts`) | no - proves the seven names exist, not that only they are public; `export * from constants` also publishes 20 private allowlists |
+| C2 | `ls` equality + `test ! -e src/barcode/components` | yes |
+| C3 | grep proof on `constants.ts`, `types.ts`, `interfaces.ts`, no top-level `Set`/`RegExp` in `barcode-renderer.ts` | yes (placement holds; see finding 1 for the export side effect) |
+| C4 | grep proof (no relative import into lib, `@description` count >= 6) | yes (module is 6; old file had 5; JSDoc block count 32 -> 35 across the four files) |
+| C5 | `barcode-renderer.spec.ts` ten group lines + grep (no `jest.`, >= 29 `it`, >= 10 `describe`) | no - the floor is 29 while the file now has 35 `it` lines, so up to 6 tests could be dropped and the proof stays green; group lines prove the group passed, not its content. I diffed the converted spec against `b61c10d` (Prettier-normalised): the only changes are imports, `jest.SpyInstance`/`jest.spyOn` -> `MockInstance`/`vi.spyOn`, and the 5 added tests, so nothing was weakened or dropped |
+| C6 | `renderBarcodeSvg boundary examples` > `accepts a 4096 character payload and rejects 4097`, `rejects a wrong-case symbology`, `coerces a numeric string within the scale range and rejects it outside` | yes (asserts the encoder call count, `scale: 0.01` and `100` reach the encoder, `0.009`/`100.01` throw `ValidationError`); gap: no test for a prototype key as `bcid` (`'toString'`), which is what `hasOwnProperty` guards |
+| C7 | `validateBarcodeSvg fails closed` > `throws when DOMParser is unavailable` | no - the proof selects only the fail-closed test. It holds that clause. The "rejects every unsafe construct" clause is only the group-level `validateBarcodeSvg` and PoC lines, and no test anywhere has a comment, a processing instruction, CDATA, non-whitespace text in `<svg>`, a non-SVG-namespace element (`<math>`), or a wrong `xmlns` value |
+| C8 | `createBarcodeContainer dimensions` > `rejects a width or height outside the numeric pattern`; `returns undefined and logs when encoding fails` | yes for failure and log (asserts `undefined` and the exact `console.error` prefix plus an `Error`); loose on dimensions: one case for width (`'100000'`) and one for height (`'auto'`), the accepted edge `'99999px'` is never asserted and nothing shows the throw happens before encoding |
+| C9 | `wc -l` 87 within 60-120, `renderBarcodeSvg` and `barcode-renderer` greps, no `barcode/components` | yes (README has the sections the plan lists; entry README points to the new folder) |
+| C10 | `NO_COLOR=1 npx ng test app --watch=false`; `dist/lib` exports `./barcode` grep | yes (the full-suite proof does not by itself show the barcode spec ran; C5's `--include` run does) |
+| C11 | `barcode-renderer.spec.ts` `public surface > exports only the documented names`, `keeps the SVG allowlists read-only` (added after the Verifier) | yes |
+| C12 | `validateBarcodeSvg unsafe constructs` (one test per construct class) | yes |
+| C13 | test count floor of 35 (46 present) | yes |
+| C14 | `createBarcodeContainer dimensions > accepts the five digit edge and rejects out of pattern values before encoding`, `renderBarcodeSvg argument validation > rejects prototype keys as symbology` | yes |
+
+## Findings
+
+| Finding | Evidence | Fix | Closed |
+| --- | --- | --- | --- |
+| The move publishes the security allowlists and makes them mutable by consumers: `public-api.ts` does `export * from './barcode-renderer/constants'` and `constants.ts` exports all 20 private sets, patterns and ranges (`ALLOWED_BARCODE_SVG_ELEMENTS`, `ALLOWED_BARCODE_SVG_ATTRIBUTES`, `SVG_NAMESPACE`, `MAX_BARCODE_TEXT_LENGTH`, ...). Upstream kept them module-private; AC 1 lists seven public names. A consumer can now run `ALLOWED_BARCODE_SVG_ELEMENTS.add('script')` and weaken the validator for the whole app. No check names it | `src/barcode/public-api.ts:7-9`, `src/barcode/barcode-renderer/constants.ts:42-268`; C1 only greps that the seven names exist | export only `BarcodeTypes` and `DEFAULT_BARCODE_OPTIONS` from `public-api.ts` (named export list for constants), keep the allowlists importable by `barcode-renderer.ts` only; add a check that diffs the public export set against the seven names, and freeze or `ReadonlySet` the allowlists | 629160f - C11 |
+| C7's proof selects only the fail-closed test, so the rest of AC 7 (comment, CDATA/PI, text node, non-SVG-namespace element, wrong `xmlns`, more than one root) has no named test; the group-level `validateBarcodeSvg` line stays green if those branches are removed. My examples reject them at HEAD (`<svg><!-- x --></svg>`, `<svg>hi</svg>`, `<svg><![CDATA[x]]></svg>`, `<svg><math/></svg>`, `<svg xmlns="http://evil"/>`), but nothing holds that | no test in `barcode-renderer.spec.ts` contains a comment/PI/CDATA/text/`xmlns` case; checks.md C7 has one proof line | add one `it.each` for those constructs under `validateBarcodeSvg` and select it in C7 | 629160f - C12 |
+| C5's test-count floor (`-ge 29`) is below the real count (35), and group-level `✓` lines do not prove content | `grep -cE '^\s*it(\.each)?\('` = 35 on the new spec vs 29 on `b61c10d` | raise the floor to 35 or compare `it` titles against the upstream list | 629160f - C13 |
+| C8 / AC 8 are proven on one value each: width `'100000'`, height `'auto'`; `'99999px'` accepted and `''`/`'10\n'` rejected are untested (they behave correctly at HEAD) | `barcode-renderer.spec.ts` `createBarcodeContainer dimensions` | assert `'99999px'` and `'100000'` for both width and height, and that the encoder is not called when a dimension is invalid | 629160f - C14 |
+| No test for a prototype-chain `bcid` (`'toString'`, `'constructor'`): `hasOwnProperty` is the guard the plan names ("own key"), and a swap to `in` would pass every test | probe at HEAD: `bcid: 'toString'` throws `ValidationError`, but no spec asserts it | add `'toString'` and `'constructor'` to `rejects unsupported bcid` | 629160f - C14 |
+
+Behaviour-neutral move: confirmed. `ts.transpileModule` with `removeComments` over `b61c10d:src/barcode/components/barcode-renderer.ts` against the four new files, line-normalised and sorted, differs only in Prettier line wrapping (three multi-line statements collapsed); regex patterns, ranges, allowlists, error messages and logic are identical. Own examples at HEAD (throwaway spec, deleted): `height` 0 rejected / 1 accepted; `padding` 1000 accepted / 1001 and -1 rejected; `barcolor` `abc` and `#abc` accepted, `abcd` rejected; `alttext` 1024 accepted / 1025 rejected; `scale: undefined` skipped, `null` rejected; container width `'99999px'` accepted, `'100000'`, `''`, `'10\n'` rejected. Large `height` 10000, an 8-digit colour and a 4096-character datamatrix payload were rejected by the encoder or validator path, not asserted as passing; I did not separate encoder limits from validator limits for those three. Series contract otherwise holds: types/interfaces/constants in their own files, README 87 lines in English with "do not regress" section, no relative import into `src/lib`.

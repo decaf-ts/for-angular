@@ -1,6 +1,6 @@
 export default [
   {
-    name: 'preserve-names-plugin',
+    name: 'keepNames',
     setup(build) {
       // Injeta keepNames nas opções iniciais do builder do esbuild
       build.initialOptions.keepNames = true;

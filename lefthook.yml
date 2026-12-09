@@ -1,0 +1,45 @@
+# Git hooks managed by lefthook (https://lefthook.dev).
+# `npm install` runs `lefthook install` through the `prepare` script.
+# Run a hook by hand with `npx lefthook run <hook>`, e.g. `npx lefthook run pre-commit`.
+# Tool jobs (graphify, codegraph) never block: a failure prints a warning and the job still succeeds.
+
+pre-commit:
+  piped: true
+  jobs:
+    - name: clean-temp
+      run: node bin/pre-commit-clean.mjs
+
+    - name: graphify
+      skip:
+        - run: '! command -v graphify >/dev/null 2>&1 || [ ! -d graphify-out ]'
+      run: >-
+        { graphify update . &&
+        for f in graphify-out/graph.json graphify-out/GRAPH_REPORT.md; do
+        if [ -f "$f" ]; then git add -- "$f"; fi;
+        done; } || echo "WARNING: graphify update failed; commit continues with a stale graph"
+
+    - name: codegraph
+      skip:
+        - run: '! command -v codegraph >/dev/null 2>&1 || [ ! -e .codegraph ]'
+      run: 'codegraph sync -q . || echo "WARNING: codegraph sync failed; commit continues with a stale index"'
+
+post-checkout:
+  jobs:
+    - name: codegraph-sync
+      # {3} is the git flag: 1 = branch checkout, 0 = file checkout (skipped).
+      skip:
+        - run: '[ "{3}" != "1" ] || ! command -v codegraph >/dev/null 2>&1 || [ ! -e .codegraph ]'
+      run: 'codegraph sync -q . || echo "WARNING: codegraph sync failed"'
+
+post-merge:
+  jobs:
+    - name: codegraph-sync
+      skip:
+        - run: '! command -v codegraph >/dev/null 2>&1 || [ ! -e .codegraph ]'
+      run: 'codegraph sync -q . || echo "WARNING: codegraph sync failed"'
+
+# pre-push is disabled, as it was under .githooks (pre-push.disabled).
+# pre-push:
+#   jobs:
+#     - name: example
+#       run: npm run lint

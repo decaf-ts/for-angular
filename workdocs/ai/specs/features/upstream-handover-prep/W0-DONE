@@ -1,0 +1,5 @@
+2026-12-08
+projects: for-angular, for-angular-app
+scripts: build:lib, build:app, build:app:prod, build:prod, coverage, docs, test, test:graph, lint, watch, storybook, storybook:build, start
+dependencies: @decaf-ts/ui-decorators@^1.4.0 (1.4.0), @vitest/coverage-v8@^4.1.12
+runnerConfig: vitest.config.ts

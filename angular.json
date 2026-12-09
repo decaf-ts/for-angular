@@ -6,25 +6,32 @@
     "for-angular": {
       "projectType": "library",
       "root": ".",
-      "sourceRoot": "src",
+      "sourceRoot": "src/lib",
       "prefix": "ngx-decaf",
-      "cli": {
-        "schematicCollections": [
-          "./schematics"
-        ]
-      },
       "schematics": {
         "@schematics/angular:component": {
           "style": "scss",
-          "standalone": true,
           "path": "src/lib/components"
         },
         "@schematics/angular:service": {
           "path": "src/lib/services"
         },
         "@schematics/angular:directive": {
-          "standalone": true,
           "path": "src/lib/directives"
+        },
+        "@decaf-ts/for-angular:component": {
+          "styleext": "scss",
+          "standalone": true,
+          "path": "src/lib/components"
+        },
+        "@decaf-ts/for-angular:directive": {
+          "path": "src/lib/directives"
+        },
+        "@decaf-ts/for-angular:service": {
+          "path": "src/lib/services"
+        },
+        "@decaf-ts/for-angular:pipe": {
+          "path": "src/lib/pipes"
         }
       },
       "architect": {
@@ -43,13 +50,20 @@
           },
           "defaultConfiguration": "production"
         },
+        "lint": {
+          "builder": "@angular-eslint/builder:lint",
+          "options": {
+            "lintFilePatterns": ["src/lib/**/*.ts", "src/lib/**/*.html"]
+          }
+        },
         "storybook": {
-          "builder": "@storybook/angular:start-storybook",
+          "builder": "@storybook/angular-vite:start-storybook",
           "options": {
             "configDir": ".storybook",
             "browserTarget": "for-angular:build",
             "compodoc": false,
             "port": 6006,
+            "zoneless": false,
             "assets": [
               {
                 "glob": "**/*",
@@ -60,27 +74,27 @@
                 "glob": "**/*.svg",
                 "input": "node_modules/ionicons/dist/ionicons/svg",
                 "output": "./svg"
-              },
-              {
-                "glob": "*.json",
-                "input": "node_modules/@decaf-ts/as-graph/assets/i18n",
-                "output": "assets/i18n/as-graph"
               }
             ],
             "styles": [
-              "node_modules/ng-diagram/styles.css",
-              "src/global.scss",
-              "src/theme/variables.scss",
-              "src/theme/diagrams.scss"
+              "src/assets/main.scss",
+              "src/tailwind.css",
+              "node_modules/gridstack/dist/gridstack.min.css",
+              "node_modules/flatpickr/dist/flatpickr.min.css",
+              "src/app.scss",
+              "src/assets/theme/variables.scss",
+              "src/assets/theme/overrides/ionic.scss",
+              "src/assets/theme/overrides/apexcharts.scss"
             ]
           }
         },
         "build-storybook": {
-          "builder": "@storybook/angular:build-storybook",
+          "builder": "@storybook/angular-vite:build-storybook",
           "options": {
-            "configDir": "./.storybook",
+            "configDir": ".storybook",
             "browserTarget": "for-angular:build",
             "compodoc": false,
+            "zoneless": false,
             "outputDir": "dist/storybook/for-angular",
             "assets": [
               {
@@ -92,27 +106,17 @@
                 "glob": "**/*.svg",
                 "input": "node_modules/ionicons/dist/ionicons/svg",
                 "output": "./svg"
-              },
-              {
-                "glob": "*.json",
-                "input": "node_modules/@decaf-ts/as-graph/assets/i18n",
-                "output": "assets/i18n/as-graph"
               }
             ],
             "styles": [
-              "node_modules/ng-diagram/styles.css",
-              "src/global.scss",
-              "src/theme/variables.scss",
-              "src/theme/diagrams.scss"
-            ]
-          }
-        },
-        "lint": {
-          "builder": "@angular-eslint/builder:lint",
-          "options": {
-            "lintFilePatterns": [
-              "src/**/*.ts",
-              "src/**/*.html"
+              "src/assets/main.scss",
+              "src/tailwind.css",
+              "node_modules/gridstack/dist/gridstack.min.css",
+              "node_modules/flatpickr/dist/flatpickr.min.css",
+              "src/app.scss",
+              "src/assets/theme/variables.scss",
+              "src/assets/theme/overrides/ionic.scss",
+              "src/assets/theme/overrides/apexcharts.scss"
             ]
           }
         }
@@ -123,30 +127,33 @@
       "root": "",
       "sourceRoot": "src",
       "prefix": "app",
+      "schematics": {
+        "@decaf-ts/for-angular:page": {
+          "styleext": "scss",
+          "standalone": true,
+          "path": "src/app"
+        },
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      },
       "architect": {
         "build": {
           "builder": "@angular-builders/custom-esbuild:application",
           "options": {
-            "plugins": [
-              "./esbuild.config.mjs"
-            ],
+            "plugins": ["./esbuild.config.mjs"],
             "allowedCommonJsDependencies": [
+              "@angular-devkit/architect",
               "cronstrue",
-              "reflect-metadata",
-              "html2canvas",
-              "elkjs/lib/elk.bundled.js",
-              "@vercel/oidc"
+              "reflect-metadata"
             ],
-            "preserveSymlinks": true,
             "outputPath": {
               "base": "www",
               "browser": ""
             },
             "index": "src/index.html",
-            "polyfills": [
-              "src/polyfills.ts",
-              "zone.js"
-            ],
+            "browser": "src/main.ts",
+            "polyfills": ["src/polyfills.ts"],
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
             "assets": [
@@ -159,14 +166,18 @@
                 "glob": "*.json",
                 "input": "node_modules/@decaf-ts/as-graph/assets/i18n",
                 "output": "assets/i18n/as-graph"
-              },
-              "src/manifest.webmanifest"
+              }
             ],
             "styles": [
               "node_modules/ng-diagram/styles.css",
-              "src/global.scss",
-              "src/theme/variables.scss",
-              "src/theme/diagrams.scss"
+              "src/assets/main.scss",
+              "src/tailwind.css",
+              "node_modules/gridstack/dist/gridstack.min.css",
+              "node_modules/flatpickr/dist/flatpickr.min.css",
+              "src/app.scss",
+              "src/assets/theme/variables.scss",
+              "src/assets/theme/overrides/ionic.scss",
+              "src/assets/theme/overrides/apexcharts.scss"
             ]
           },
           "configurations": {
@@ -174,26 +185,27 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "5mb",
-                  "maximumError": "10mb"
+                  // The demo app eagerly carries the full secondary surface (agent, diagrams,
+                  // charts, gantt...); the measured initial bundle is 8.79 MB (2026-11-21).
+                  // Lazy-split boundaries are asserted separately by the graph bundle-wall spec.
+                  "maximumWarning": "9mb",
+                  "maximumError": "9mb"
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "10kb",
+                  // Graph headerbar and renderer styles currently measure 13.98 kB and 12.89 kB;
+                  // the owner-edited gantt component style measures 28.29 kB (2026-11-21).
+                  "maximumWarning": "30kb",
                   "maximumError": "40kb"
                 }
               ],
-              "outputHashing": "all",
-              "optimization": {
-                "scripts": true,
-                "styles": true,
-                "fonts": true
-              }
+              "outputHashing": "all"
             },
             "development": {
-              "optimization": {
-                "fonts": false
-              }
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "namedChunks": true
             },
             "ci": {
               "progress": false
@@ -203,6 +215,24 @@
         },
         "serve": {
           "builder": "@angular-builders/custom-esbuild:dev-server",
+          "options": {
+            "prebundle": {
+              "exclude": [
+                "@decaf-ts/core",
+                "@decaf-ts/db-decorators",
+                "@decaf-ts/decoration",
+                "@decaf-ts/decorator-validation",
+                "@decaf-ts/for-angular",
+                "@decaf-ts/for-fabric",
+                "@decaf-ts/for-http",
+                "@decaf-ts/injectable-decorators",
+                "@decaf-ts/integrations",
+                "@decaf-ts/logging",
+                "@decaf-ts/transactional-decorators",
+                "@decaf-ts/ui-decorators"
+              ]
+            }
+          },
           "configurations": {
             "production": {
               "buildTarget": "for-angular-app:build:production"
@@ -210,7 +240,9 @@
             "development": {
               "buildTarget": "for-angular-app:build:development"
             },
-            "ci": {}
+            "ci": {
+              "progress": false
+            }
           },
           "defaultConfiguration": "development"
         },
@@ -221,134 +253,39 @@
           }
         },
         "test": {
-          "builder": "@angular/build:karma",
+          "builder": "@angular/build:unit-test",
           "options": {
-            "main": "src/test.ts",
-            "polyfills": [
-              "src/polyfills.ts"
-            ],
             "tsConfig": "tsconfig.spec.json",
-            "karmaConfig": "karma.conf.js",
-            "inlineStyleLanguage": "scss",
-            "assets": [
-              {
-                "glob": "**/*",
-                "input": "src/assets",
-                "output": "assets"
-              },
-              {
-                "glob": "**/*.svg",
-                "input": "node_modules/ionicons/dist/ionicons/svg",
-                "output": "./svg"
-              },
-              {
-                "glob": "*.json",
-                "input": "node_modules/@decaf-ts/as-graph/assets/i18n",
-                "output": "assets/i18n/as-graph"
-              },
-              "src/manifest.webmanifest"
-            ],
-            "styles": [
-              "node_modules/ng-diagram/styles.css",
-              "src/global.scss",
-              "src/theme/variables.scss",
-              "src/theme/diagrams.scss"
-            ],
-            "scripts": []
-          },
-          "configurations": {
-            "ci": {
-              "progress": false,
-              "watch": false
-            }
-          }
-        },
-        "storybook": {
-          "builder": "@storybook/angular:start-storybook",
-          "options": {
-            "configDir": ".storybook",
-            "browserTarget": "for-angular-app:build",
-            "compodoc": false,
-            "port": 6006,
-            "assets": [
-              {
-                "glob": "**/*",
-                "input": "src/assets",
-                "output": "assets"
-              },
-              {
-                "glob": "**/*.svg",
-                "input": "node_modules/ionicons/dist/ionicons/svg",
-                "output": "./svg"
-              },
-              {
-                "glob": "*.json",
-                "input": "node_modules/@decaf-ts/as-graph/assets/i18n",
-                "output": "assets/i18n/as-graph"
-              }
-            ],
-            "styles": [
-              "node_modules/ng-diagram/styles.css",
-              "src/global.scss",
-              "src/theme/variables.scss",
-              "src/theme/diagrams.scss"
-            ]
-          }
-        },
-        "build-storybook": {
-          "builder": "@storybook/angular:build-storybook",
-          "options": {
-            "configDir": "./.storybook",
-            "browserTarget": "for-angular-app:build",
-            "compodoc": false,
-            "outputDir": "dist/storybook/for-angular-app",
-            "styles": [
-              "node_modules/ng-diagram/styles.css",
-              "src/global.scss",
-              "src/theme/variables.scss",
-              "src/theme/diagrams.scss"
-            ]
+            "setupFiles": ["src/test-setup.ts"],
+            "runnerConfig": "vitest.config.ts",
+            "include": ["src/**/*.spec.ts", "../tests/**/*.spec.ts"],
+            "exclude": ["../tests/playwright/**"],
+            "coverageInclude": ["src/**/*.{js,jsx,ts,tsx}"],
+            "coverageExclude": ["src/bin/**", "src/stories/**"]
           }
         },
         "lint": {
           "builder": "@angular-eslint/builder:lint",
           "options": {
-            "lintFilePatterns": [
-              "src/**/*.ts",
-              "src/**/*.html"
-            ]
+            "lintFilePatterns": ["src/**/*.ts", "src/**/*.html"]
           }
         }
       }
     }
   },
   "cli": {
-    "schematicCollections": [
-      "@ionic/angular-toolkit"
-    ],
-    "analytics": false
+    "packageManager": "npm",
+    "analytics": false,
+    "schematicCollections": ["./dist/lib/tools/collection.json", "@schematics/angular"]
   },
   "schematics": {
-    "@ionic/angular-toolkit:component": {
+    "@decaf-ts/for-angular:component": {
       "styleext": "scss",
-      "path": "src/app/components",
       "standalone": true
     },
-    "@ionic/angular-toolkit:page": {
+    "@decaf-ts/for-angular:page": {
       "styleext": "scss",
-      "path": "src/app/pages",
-      "standalone": true,
-      "schematicCollections": ".schematics"
-    },
-    "@schematics/angular:service": {
-      "path": "src/app/services"
-    },
-    "@schematics/angular:directive": {
-      "standalone": true,
-      "path": "src/app/directives"
-    },
-    "@schematics/angular:pipe": {
-      "path": "src/app/pipes"
+      "standalone": true
     }
   }
 }

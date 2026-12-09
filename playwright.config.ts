@@ -1,4 +1,6 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
 
 /**
@@ -22,8 +24,32 @@ import { defineConfig, devices } from '@playwright/test';
 const needsSandboxFontConfig =
   !!process.env['PAPERCLIP_SANDBOX'] || existsSync('/paperclip/.config/fontconfig/fonts.conf');
 
+/*
+ * Fall back to any Chromium already in the local Playwright cache when the
+ * revision this Playwright version expects is not installed (nothing is
+ * downloaded). Override with PLAYWRIGHT_CHROMIUM_EXECUTABLE.
+ */
+function cachedChromium(): string | undefined {
+  const override = process.env['PLAYWRIGHT_CHROMIUM_EXECUTABLE'];
+  if (override) return override;
+  const root = join(homedir(), '.cache', 'ms-playwright');
+  if (!existsSync(root)) return undefined;
+  const dirs = readdirSync(root).filter(d => d.startsWith('chromium-'));
+  for (const d of dirs.sort().reverse()) {
+    const bin = join(root, d, 'chrome-linux', 'chrome');
+    if (existsSync(bin)) return bin;
+  }
+  return undefined;
+}
+const expectedMissing = !readdirSync(join(homedir(), '.cache', 'ms-playwright')).some(d =>
+  d.startsWith('chromium_headless_shell-1255')
+);
+const chromiumPath = expectedMissing ? cachedChromium() : undefined;
+
 export default defineConfig({
   testDir: './tests/playwright',
+  /* The per-engine lane has its own config and needs a real graph backend. */
+  testIgnore: ['**/per-engine/**'],
   /* Run tests in files in parallel */
   fullyParallel: true,
   /* Fail the build on CI if you accidentally left test.only in the source code. */
@@ -37,23 +63,25 @@ export default defineConfig({
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('/')`. */
-    // baseURL: 'http://localhost:3000',
+    baseURL: 'http://localhost:8110',
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',
-    video: 'on',
+    /* Video needs the ffmpeg build this Playwright expects; skip it when absent from the local cache. */
+    video: existsSync(join(homedir(), '.cache', 'ms-playwright', 'ffmpeg-1013')) ? 'on' : 'off',
 
-    ...(needsSandboxFontConfig
-      ? {
-          launchOptions: {
+    launchOptions: {
+      ...(chromiumPath ? { executablePath: chromiumPath } : {}),
+      ...(needsSandboxFontConfig
+        ? {
             env: {
               ...process.env,
               FONTCONFIG_FILE: '/paperclip/.config/fontconfig/fonts.conf',
               FONTCONFIG_PATH: '/paperclip/.config/fontconfig',
             },
-          },
-        }
-      : {}),
+          }
+        : {}),
+    },
   },
 
   /* Configure projects for major browsers */
@@ -94,12 +122,7 @@ export default defineConfig({
     // },
   ],
 
-  /* Run the demo stack before starting the tests (DECAF-50 §4.25 PR-G /
-   * G3-31): the frontend dev server (:8110) plus the graph backend (:3000)
-   * the app talks to by default (`GRAPH_BACKEND_URL`). Both are managed so the
-   * Playwright suite never depends on a manually booted server, and the backend
-   * is launched from `for-angular`'s own `node_modules` (G3-30) — never via a
-   * `../integrations` path traversal. */
+  /* Same stack as upstream: graph backend (:3000) plus the app dev server (:8110). */
   webServer: [
     {
       command: 'npm run start:backend',

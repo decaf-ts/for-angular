@@ -1,17 +1,123 @@
-import type { Preview } from '@storybook/angular'
-// .storybook/preview.ts
-if (!(globalThis as any).process) {
-  (globalThis as any).process = { env: {} };
-} else if (!(globalThis as any).process.env) {
-  (globalThis as any).process.env = {};
-}
+import { HttpClient } from '@angular/common/http';
+import { APP_INITIALIZER, importProvidersFrom, inject, provideZoneChangeDetection } from '@angular/core';
+import { IonApp, provideIonicAngular } from '@ionic/angular';
+import { provideRouter, withDisabledInitialNavigation } from '@angular/router';
+import { TranslateLoader, TranslateModule, TranslateParser, TranslateService } from '@ngx-translate/core';
+import { provideHttpClient } from '@angular/common/http';
+import { applicationConfig, moduleMetadata, type IStory, type Preview } from '@storybook/angular-vite';
+import { take } from 'rxjs';
+import { Environment } from '../src/environments/environment';
+import {
+  provideDecafDarkMode,
+  provideDecafDynamicComponents,
+  provideDecafEnvironment,
+} from '../src/lib/shared/providers';
+// The lib loader deep-merges the library's bundled translations (lib/i18n/data/*.json — the
+// component.* namespaces) under the app resources, exactly like the running app does; the
+// plain HTTP loader would render every component.* key raw.
+import { I18nLoaderFactory, I18nParser, provideDecafI18nLoader } from '../src/lib/i18n/Loader';
+// Side-effect import: loading the barrel decorates every @Dynamic component, registering
+// them on the NgxRenderingEngine registry so ngx-decaf-layout/renderer resolve inside stories.
+import '../src/lib/components/index';
 
 const preview: Preview = {
+  tags: ['autodocs'],
+  // Central theme control: the toolbar selector flips `dcf-palette-dark` on the preview
+  // document's <html> — the same class NgxMediaService toggles — so every story (and every
+  // canvas on a docs page) reacts at once. This replaces the per-canvas toggle buttons.
+  globalTypes: {
+    theme: {
+      name: 'Theme',
+      description: 'Component palette: light or dark (dcf-palette-dark)',
+      defaultValue: 'light',
+      toolbar: {
+        icon: 'mirror',
+        items: [
+          { value: 'light', title: 'Light' },
+          { value: 'dark', title: 'Dark' },
+        ],
+      },
+    },
+  },
+  decorators: [
+    (Story, context) => {
+      // Persist the choice BEFORE Angular boots: NgxMediaService resolves its initial scheme
+      // from this localStorage key, so the service and the class never fight each other.
+      const theme = context.globals['theme'] === 'dark' ? 'dark' : 'light';
+      localStorage.setItem('dcf-color-scheme', theme);
+      const root = document.documentElement;
+      root.classList.toggle('dcf-palette-dark', theme === 'dark');
+      root.style.colorScheme = theme;
+      return Story();
+    },
+    // Same change detection as the app (zone.js); zoneless is disabled in angular.json.
+    applicationConfig({
+      providers: [
+        provideZoneChangeDetection({ eventCoalescing: true }),
+        provideHttpClient(),
+        // App-level catalogs merge ON TOP of the library's bundled component.* translations
+        // (see I18nLoader) — the same resources config the running app passes.
+        provideDecafI18nLoader([{ prefix: './assets/i18n/', suffix: '.json' }]),
+        // ngx-translate v17 only fetches translations when a language is activated.
+        {
+          provide: APP_INITIALIZER,
+          multi: true,
+          deps: [TranslateService],
+          useFactory: (svc: TranslateService) => () => {
+            svc.setDefaultLang('en');
+            svc.use('en').pipe(take(1)).subscribe();
+          },
+        },
+        importProvidersFrom(
+          TranslateModule.forRoot({
+            // Without this, ngx-translate probes the browser locale (e.g. en-US.json) and shows raw keys.
+            defaultLanguage: 'en',
+            // {0}-style placeholders are resolved by the library's sf()-based parser.
+            parser: {
+              provide: TranslateParser,
+              useClass: I18nParser,
+            },
+            loader: {
+              provide: TranslateLoader,
+              useFactory: I18nLoaderFactory,
+              deps: [HttpClient],
+            },
+          })
+        ),
+        provideDecafEnvironment(Environment),
+        // Boots the rendering engine with the @Dynamic registry (same as app.config) so
+        // ngx-decaf-layout/crud-field resolve inside stories.
+        provideDecafDynamicComponents(),
+        provideRouter([], withDisabledInitialNavigation()),
+        provideIonicAngular(),
+        provideDecafDarkMode(),
+      ],
+    }),
+    moduleMetadata({ imports: [IonApp] }),
+    // Ionic components expect to live inside <ion-app>. Theme is controlled centrally by
+    // the toolbar global (see globalTypes.theme) — no per-canvas toggle buttons.
+    // height: the ion-app is the positioned ancestor of every absolutely-positioned
+    // ion-modal host; without an explicit height the canvas collapses to auto and
+    // presented modals render 0px tall (the app gets full viewport from body rules).
+    // Metas built through getStoryMeta own their shell — their template already carries an
+    // ion-app (component or page shell), so the global wrapper skips them instead of nesting
+    // ion-app inside ion-app. Stories without one get the bare frame Ionic needs.
+    (Story, context) => {
+      const result = Story() as IStory;
+      const template = typeof result === 'string' ? result : (result as IStory).template;
+      if (typeof template === 'string' && template.includes('<ion-app')) {
+        return result;
+      }
+      const wrapped = `<ion-app class="ion-padding" style="position: relative; height: 100vh">${template}</ion-app>`;
+      return typeof result === 'string' ? { template: wrapped } : { ...result, template: wrapped };
+    },
+  ],
   parameters: {
+    layout: 'padded',
     controls: {
       matchers: {
-       color: /(background|color)$/i,
-       date: /Date$/i,
+        color: /(background|color)$/i,
+        date: /Date$/i,
       },
     },
   },

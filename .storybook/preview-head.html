@@ -1,0 +1,17 @@
+<script>
+  window.ENV ??= {
+    app: 'SaasKit Storybook',
+    env: 'storybook',
+    NODE_ENV: 'storybook',
+    api: { host: 'localhost', protocol: 'http' },
+  };
+</script>
+<style>
+  /* UA button reset for the preview. Must live in @layer base: unlayered rules
+     beat every @layer, which would kill layered utilities like bg-primary-500. */
+  @layer base {
+    button {
+      background-color: transparent;
+    }
+  }
+</style>

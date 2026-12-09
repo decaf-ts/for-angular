@@ -1,0 +1,26 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Dcf<%= classify(name) %>Component } from './<%= dasherize(name) %>.component';
+import { <%= camelize(name) %>Theme } from './theme';
+
+describe('Dcf<%= classify(name) %>Component', () => {
+  let component: Dcf<%= classify(name) %>Component;
+  let fixture: ComponentFixture<Dcf<%= classify(name) %>Component>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [Dcf<%= classify(name) %>Component],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(Dcf<%= classify(name) %>Component);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('should expose its theme', () => {
+    expect(component.theme).toBe(<%= camelize(name) %>Theme);
+  });
+});

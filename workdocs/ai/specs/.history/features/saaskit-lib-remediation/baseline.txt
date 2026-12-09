@@ -1,0 +1,245 @@
+# saaskit-lib-remediation baseline (S1, 2026-10-04)
+
+Tree: worktree angular-wt-lib-remediation @ branch refs1_lib-remediation (base 8689037)
+Repairs in this baseline: model.directive.spec + renderable-component.directive.spec + renderer.component.spec (TS compile),
+provideTestEngine provideRouter([]) (NG0201), renderer D2 empty-operation sentinel fix, list-item emitEvent default restored to false.
+
+## Gate results
+- npm test: EXIT 1 (19 failed / 1384 passed / 1403 total; 6 files) — pre-existing failures below, owner's in-flight refactors
+- npm run lint: EXIT 0 (pre-existing warnings only)
+- npm run build:lib: EXIT 0
+
+## Pre-existing failures (documented per AC 25; final gate must show the same list and no more)
+- src/app/AppRoutes.spec.ts
+- src/app/models/DemoModel.spec.ts
+- src/app/pages/dashboard/dashboard.page.spec.ts
+- src/lib/components/builders/dashboard/builder-dashboard.component.spec.ts
+- src/lib/components/list/list.component.spec.ts
+- src/lib/directives/page/page.directive.spec.ts
+  × the lazy-loader variant defers the model: data.modelLoader, no modelName, no component pin 9ms
+  × resolves the numeric primary key from the declared modelName during initialization 76ms
+  × navigates to the CREATE route for a list create event 17ms
+  × navigates to the page base for a back event 12ms
+  × resolves CRUD and list page title keys 13ms
+  × submits a successful event and navigates back to the page base 13ms
+  × C26: renders the dashboard model as three titled grid rows with expected widths 685ms
+  × renders the layout inside the page card pattern 220ms
+  × C27: keeps the dashboard title browser-gate hook 134ms
+  × submits DemoModel CREATE with exact payload 884ms
+  × submits DemoModel UPDATE with exact payload 263ms
+  × C18: view renders saved document composition (its cols and placements) 38ms
+  × C19: view falls back to live canvas composition when no document is provided 123ms
+  × C20: programmatic mode switch flips the surface in one change detection cycle, both directions 78ms
+  × C21: view skips unregistered tags when rendering the composition 20ms
+  × offers the create action from the empty state when the model source supports CREATE 1016ms
+  × derives omitted item and mapper inputs from decorated model metadata 79ms
+  × preserves explicit item and mapper inputs over decorated model metadata 66ms
+  × renders the create button only with the CREATE operation and emits createEvent 65ms
+
+## Full test-name list (normalized, for S9 diff)
+× C18: view renders saved document composition (its cols and placements)
+× C19: view falls back to live canvas composition when no document is provided
+× C20: programmatic mode switch flips the surface in one change detection cycle, both directions
+× C21: view skips unregistered tags when rendering the composition
+× C26: renders the dashboard model as three titled grid rows with expected widths
+× C27: keeps the dashboard title browser-gate hook
+× derives omitted item and mapper inputs from decorated model metadata
+× navigates to the CREATE route for a list create event
+× navigates to the page base for a back event
+× offers the create action from the empty state when the model source supports CREATE
+× preserves explicit item and mapper inputs over decorated model metadata
+× renders the create button only with the CREATE operation and emits createEvent
+× renders the layout inside the page card pattern
+× resolves CRUD and list page title keys
+× resolves the numeric primary key from the declared modelName during initialization
+× submits DemoModel CREATE with exact payload
+× submits DemoModel UPDATE with exact payload
+× submits a successful event and navigates back to the page base
+× the lazy-loader variant defers the model: data.modelLoader, no modelName, no component pin
+✓ C10: the dropped pipeline resolves the palette tag, rebrands the node and decorates the tile
+✓ C11: a restored document drives the grid geometry and the settings display
+✓ C12: per-tile delete confirms through the shared modal and removes exactly the requested widget
+✓ C13: saving serializes the live composition through the standard CRUD event
+✓ C14: duplicates denied — placed entry sinks disabled to the end and re-enables after removal
+✓ C15: DcfCardComponent is exported from the components and public-apis barrels
+✓ C15: a restored document brings the placed components disabled when duplicates are denied
+✓ C16: the mode model defaults to edit and renders the editor surface
+✓ C17: view renders renderer without editor chrome (palette aside, settings panel, save bar, grid lines)
+✓ C1: renders the palette from the shared catalog
+✓ C22: empty view keeps floating button visible on a zero-placement composition
+✓ C23: DcfEmptyStateComponent is exported from the components and public-apis barrels
+✓ C23: floating edit button anchors per buttonEditPosition and rests semi-transparent with a cog icon
+✓ C24: DcfHeaderComponent is exported from src/lib/components/index.ts and NgxMenuService from src/lib/services/index.ts
+✓ C24: floating edit button expands on hover to icon plus label at full opacity
+✓ C25: clicking the floating edit button switches to edit and emits modeChange
+✓ C25: the public-apis barrel exposes both modal components and all eight presentation helpers
+✓ C26: invalid edit button position falls back to bottom-right
+✓ C27: close returns to view without save; the button sits immediately left of Save Dashboard
+✓ C28: edit dashboard labels translated through keys present in en.json and pt.json
+✓ C29: theme contract edit button — every new slot renders its class from the theme constant
+✓ C2: click-to-add inserts exactly one single-column decorated tile
+✓ C2: resolves sequenced columns in FIRST, numeric, LAST order excluding unsequenced keys, and appends actions only when operations are allowed
+✓ C3: every insertion packs the layout — many widgets stay overlap-free
+✓ C4: the columns setting reflows the live grid and the summary
+✓ C5: the density setting applies the live cell height
+✓ C6: renders the table, empty-state, filter, pagination and infinite-scroll class contracts, and the pager receives the current cursor bookmark
+✓ C6: the layout setting toggles float and compact packing
+✓ C7: grid lines render while editing and can be hidden from the settings
+✓ C8: a mouseenter over the desktop rail debounce-expands it to the expanded unpinned state (collapsed false, fixed false)
+✓ C8: rows are always unlimited — no row limit UI and an unconstrained engine
+✓ C9: a mouseleave to another element debounce-collapses the expanded unpinned rail, while leaving the window entirely keeps it open
+✓ C9: the config summary mirrors the live settings
+✓ CREATE calls repository.create and returns success
+✓ DELETE calls repository.delete and returns success
+✓ UPDATE preserves nested readonly fields without a merge step
+✓ a mapped repository error code translates to its mapped key
+✓ a repository error without a code surfaces its own message
+✓ accumulates pages in INFINITE mode and removes the scroll control at the end
+✓ afterCreate transforms the persisted result before it is returned
+✓ afterDelete fires after a successful delete
+✓ afterUpdate transforms the persisted result before it is returned
+✓ an afterCreate hook returning false still reports the persisted create as successful
+✓ an unmapped repository error code falls back to errors.generic
+✓ clears the loaded record when returning to list state (browser back)
+✓ derives the page base from the current operation and model id when basePath is empty
+✓ does not navigate after an unsuccessful submit
+✓ does not refetch when navigating out of bounds
+✓ enforces min 1 and max 100 on id at both boundaries
+✓ enforces required and minlength on name at the boundaries
+✓ enforces required and the email pattern on email
+✓ enforces required on the birthdate and keeps valid dates clean
+✓ enforces required on the checkbox, select and agree fields
+✓ exposes the expected form globals
+✓ exposes the expected list properties
+✓ falls back to the library DcfPageComponent loader when no pageComponent override is configured
+✓ fetches the first page on init and renders the pager
+✓ hides the create button without the CREATE operation
+✓ jumps between non-adjacent pages, fetching only the pages actually requested
+✓ latches cursor mode: no numbered buttons, only the forward control
+✓ leaves the optional website empty-valid and rejects non-URLs
+✓ navigates forward through the pager and keeps the back control reachable on the last page
+✓ never refetches past the last page
+✓ omits the empty-state create action without the CREATE operation
+✓ preserves an explicit functional mapper over decorated model metadata
+✓ reads fixed operation and modelId for a single-record route
+✓ reads route data and exposes list configuration
+✓ registers the validation decorators for every showcased validator
+✓ registers under the ngx-decaf-list selector in the rendering engine
+✓ removes and prepends rows in the DOM through repository observation reactions
+✓ renders a truncated numbered window around the current page
+✓ renders both nested groups as fieldsets and routes file and multi-select fields through crud-field
+✓ renders items through the registered list-item renderer when the item metadata carries a tag
+✓ renders skeleton rows while the first fetch is in flight
+✓ renders the empty state for a repository without records
+✓ renders the search bar and filters through the inherited search pipeline
+✓ renders the search empty state with the parsed term when nothing matches
+✓ repository throw is caught and returned as a failed result
+✓ resets the accumulation when the refresher pulls
+✓ resolves CREATE state and exposes a fresh CategoryModel instance
+✓ resolves an absent or unknown operation as list state
+✓ submits checkbox values using the declared model design type
+✓ the dedicated-page variant loads the real page module lazily
+✓ the explicit fixed-operation variant carries data.operation and pins no component
+✓ the recommended form-only route pins nothing: the decoration decides
+✓ the tag-pin variant pins the rendered component and keeps the model name
+✓ uses operation and record inputs to switch globals to the form contract
+✓ uses route-bound model and route inputs to build list globals
+✓ validates password strength and the form-level equals(user.secret) cross-field match
+✓ walks forward page by page and disables the control on the last page
+✓ |app| src/app/handlers/LoginHandler.spec.ts (3 tests)
+✓ |app| src/app/layouts/DashboardLayout.spec.ts (1 test)
+✓ |app| src/app/models/CategoryModel.spec.ts (4 tests)
+✓ |app| src/app/pages/access/access-demo.page.spec.ts (1 test)
+✓ |app| src/app/pages/login/login.page.spec.ts (6 tests)
+✓ |app| src/app/pages/model/model.page.spec.ts (2 tests)
+✓ |app| src/lib/components/badge/badge.component.spec.ts (15 tests)
+✓ |app| src/lib/components/builders/model/model-builder.component.spec.ts (5 tests)
+✓ |app| src/lib/components/button/button.component.spec.ts (78 tests)
+✓ |app| src/lib/components/card/card.component.spec.ts (44 tests)
+✓ |app| src/lib/components/container/container.component.spec.ts (13 tests)
+✓ |app| src/lib/components/cron-selector-field/cron-builder/cron-builder.component.spec.ts (34 tests)
+✓ |app| src/lib/components/cron-selector-field/cron-selector-field.component.spec.ts (19 tests)
+✓ |app| src/lib/components/crud-field/crud-field.component.spec.ts (17 tests)
+✓ |app| src/lib/components/crud-form/crud-form.component.spec.ts (10 tests)
+✓ |app| src/lib/components/crud-wizard/crud-wizard.component.spec.ts (9 tests)
+✓ |app| src/lib/components/dropdown/dropdown.component.spec.ts (8 tests)
+✓ |app| src/lib/components/empty-state/empty-state.component.spec.ts (13 tests)
+✓ |app| src/lib/components/fieldset/fieldset.component.spec.ts (28 tests)
+✓ |app| src/lib/components/file-upload/file-upload.component.spec.ts (31 tests)
+✓ |app| src/lib/components/filter/filter.component.spec.ts (26 tests)
+✓ |app| src/lib/components/form-elements/checkbox/checkbox.component.spec.ts (33 tests)
+✓ |app| src/lib/components/form-elements/date-picker/date-picker.component.spec.ts (8 tests)
+✓ |app| src/lib/components/form-elements/error-message/error.component.spec.ts (4 tests)
+✓ |app| src/lib/components/form-elements/file-input/file-input.component.spec.ts (14 tests)
+✓ |app| src/lib/components/form-elements/input-field/input-field.component.spec.ts (14 tests)
+✓ |app| src/lib/components/form-elements/label/label.component.spec.ts (10 tests)
+✓ |app| src/lib/components/form-elements/multi-select/multi-select.component.spec.ts (16 tests)
+✓ |app| src/lib/components/form-elements/password-field/password-field.component.spec.ts (12 tests)
+✓ |app| src/lib/components/form-elements/radio/radio.component.spec.ts (24 tests)
+✓ |app| src/lib/components/form-elements/select/select.component.spec.ts (13 tests)
+✓ |app| src/lib/components/form-elements/text-area/text-area.component.spec.ts (15 tests)
+✓ |app| src/lib/components/form-elements/time-picker/time-picker.component.spec.ts (7 tests)
+✓ |app| src/lib/components/icon/icon.component.spec.ts (25 tests)
+✓ |app| src/lib/components/image/image.component.spec.ts (12 tests)
+✓ |app| src/lib/components/image/responsive-image/responsive-image.component.spec.ts (2 tests)
+✓ |app| src/lib/components/image/three-column-image-grid/three-column-image-grid.component.spec.ts (3 tests)
+✓ |app| src/lib/components/image/two-column-image-grid/two-column-image-grid.component.spec.ts (3 tests)
+✓ |app| src/lib/components/imenu/imenu.component.spec.ts (13 tests)
+✓ |app| src/lib/components/layout/col/col.component.spec.ts (2 tests)
+✓ |app| src/lib/components/layout/flex/flex.component.spec.ts (1 test)
+✓ |app| src/lib/components/layout/grid/grid.component.spec.ts (3 tests)
+✓ |app| src/lib/components/layout/layout.component.spec.ts (17 tests)
+✓ |app| src/lib/components/layout/layout.helpers.spec.ts (6 tests)
+✓ |app| src/lib/components/list/list-item/list-item.component.spec.ts (18 tests)
+✓ |app| src/lib/components/list/list-metadata.spec.ts (2 tests)
+✓ |app| src/lib/components/loading/loading.component.spec.ts (13 tests)
+✓ |app| src/lib/components/menu/menu.builder.spec.ts (9 tests)
+✓ |app| src/lib/components/menu/menu.component.spec.ts (46 tests)
+✓ |app| src/lib/components/modal/modal-confirm.component.spec.ts (8 tests)
+✓ |app| src/lib/components/modal/modal-helpers.spec.ts (9 tests)
+✓ |app| src/lib/components/modal/modal.component.spec.ts (23 tests)
+✓ |app| src/lib/components/page/page.component.spec.ts (5 tests)
+✓ |app| src/lib/components/pagination/pagination.component.spec.ts (21 tests)
+✓ |app| src/lib/components/renderer/renderer.component.spec.ts (18 tests)
+✓ |app| src/lib/components/searchbar/searchbar.component.spec.ts (19 tests)
+✓ |app| src/lib/components/spinner/spinner.component.spec.ts (17 tests)
+✓ |app| src/lib/components/structure/header/header.component.spec.ts (26 tests)
+✓ |app| src/lib/components/structure/shell/shell.component.spec.ts (7 tests)
+✓ |app| src/lib/components/table/table.component.spec.ts (11 tests)
+✓ |app| src/lib/components/toast/toast.component.spec.ts (23 tests)
+✓ |app| src/lib/components/utils/lang-toggle/lang-toggle-button.component.spec.ts (6 tests)
+✓ |app| src/lib/components/utils/logo/logo.component.spec.ts (5 tests)
+✓ |app| src/lib/components/utils/not-found/not-found.component.spec.ts (5 tests)
+✓ |app| src/lib/components/utils/theme-toggle/theme-toggle-button.component.spec.ts (6 tests)
+✓ |app| src/lib/directives/base/base.directive.spec.ts (3 tests)
+✓ |app| src/lib/directives/form-field/form-field.directive.spec.ts (32 tests)
+✓ |app| src/lib/directives/form-selector-field/form-selector-field.directive.spec.ts (9 tests)
+✓ |app| src/lib/directives/form/form.directive.spec.ts (6 tests)
+✓ |app| src/lib/directives/list/list.directive.spec.ts (24 tests)
+✓ |app| src/lib/directives/model/model.directive.spec.ts (21 tests)
+✓ |app| src/lib/directives/parent-component/parent-component.directive.spec.ts (4 tests)
+✓ |app| src/lib/directives/renderable-component/renderable-component.directive.spec.ts (5 tests)
+✓ |app| src/lib/directives/repository/repository.directive.spec.ts (6 tests)
+✓ |app| src/lib/directives/svg/svg.directive.spec.ts (3 tests)
+✓ |app| src/lib/directives/tooltip/tooltip.directive.spec.ts (9 tests)
+✓ |app| src/lib/directives/visible-when/visible-when.directive.spec.ts (14 tests)
+✓ |app| src/lib/engine/NgxRenderingEngine.spec.ts (49 tests)
+✓ |app| src/lib/engine/SessionRamAdapter.spec.ts (3 tests)
+✓ |app| src/lib/engine/ValidatorFactory.spec.ts (40 tests)
+✓ |app| src/lib/engine/decorators.spec.ts (1 test)
+✓ |app| src/lib/engine/providers.spec.ts (7 tests)
+✓ |app| src/lib/engine/uidecorators/decorators.spec.ts (61 tests)
+✓ |app| src/lib/handlers/NgxEventHandler.spec.ts (4 tests)
+✓ |app| src/lib/i18n/Loader.spec.ts (10 tests)
+✓ |app| src/lib/pipes/safe-html/inner-html.audit.spec.ts (5 tests)
+✓ |app| src/lib/pipes/safe-html/safe-html.pipe.spec.ts (2 tests)
+✓ |app| src/lib/pipes/translate/translate.pipe.spec.ts (4 tests)
+✓ |app| src/lib/pipes/truncate/truncate.pipe.spec.ts (5 tests)
+✓ |app| src/lib/services/NgxFormService/NgxFormService.spec.ts (11 tests)
+✓ |app| src/lib/services/media/media.service.spec.ts (8 tests)
+✓ |app| src/lib/services/menu/menu.service.spec.ts (6 tests)
+✓ |app| src/lib/services/router/router.service.spec.ts (12 tests)
+✓ |app| src/lib/services/translate/translate.service.spec.ts (12 tests)
+✓ |app| src/lib/utils/NgxSpinner.spec.ts (6 tests)
+✓ |app| src/lib/utils/NgxToast.spec.ts (5 tests)
+✓ |app| src/stories/utils/story-meta.spec.ts (6 tests)

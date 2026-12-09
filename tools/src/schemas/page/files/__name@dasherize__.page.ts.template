@@ -1,0 +1,17 @@
+import { Component, OnInit } from '@angular/core';
+import { IonCard, IonCardContent, IonContent } from '@ionic/angular';
+
+@Component({
+  standalone: true,
+  selector: 'app-<%= dasherize(name) %>',
+  templateUrl: './<%= dasherize(name) %>.page.html',
+  styleUrls: ['./<%= dasherize(name) %>.page.scss'],
+  imports: [IonContent, IonCard, IonCardContent]
+})
+export class <%= classify(name) %>Page implements OnInit {
+
+  constructor() {}
+
+  ngOnInit() {}
+
+}

@@ -1,0 +1,50 @@
+import fs from 'node:fs';
+import path from 'node:path';
+
+const srcDir = path.resolve('tools');
+const destDir = path.resolve('dist/lib/tools');
+
+fs.mkdirSync(destDir, { recursive: true });
+
+// Copy collection.json
+if (fs.existsSync(path.join(srcDir, 'collection.json'))) {
+  fs.copyFileSync(path.join(srcDir, 'collection.json'), path.join(destDir, 'collection.json'));
+}
+
+// Copy package.json (forces type: commonjs inside dist tools/)
+if (fs.existsSync(path.join(srcDir, 'package.json'))) {
+  fs.copyFileSync(path.join(srcDir, 'package.json'), path.join(destDir, 'package.json'));
+}
+
+// Copy schema.json and files directories recursively
+function copyAssets(dir) {
+  if (!fs.existsSync(dir)) {
+    return;
+  }
+  const entries = fs.readdirSync(dir, { withFileTypes: true });
+  for (const entry of entries) {
+    const fullSrc = path.join(dir, entry.name);
+    const relPath = path.relative(srcDir, fullSrc);
+    const fullDest = path.join(destDir, relPath);
+
+    if (entry.isDirectory()) {
+      if (entry.name === 'files') {
+        fs.mkdirSync(fullDest, { recursive: true });
+        fs.cpSync(fullSrc, fullDest, { recursive: true });
+      } else if (entry.name !== 'node_modules' && entry.name !== 'tests') {
+        copyAssets(fullSrc);
+      }
+    } else if (entry.name.endsWith('schema.json')) {
+      fs.mkdirSync(path.dirname(fullDest), { recursive: true });
+      fs.copyFileSync(fullSrc, fullDest);
+    }
+  }
+}
+
+copyAssets(path.join(srcDir, 'src'));
+
+// The decaf binary only discovers `cli-module.cjs` / `cli-module.mjs`; tools/package.json keeps the emitted .js as commonjs
+const cliModule = path.join(destDir, 'src/cli/cli-module.js');
+if (fs.existsSync(cliModule)) {
+  fs.renameSync(cliModule, cliModule.replace(/\.js$/, '.cjs'));
+}

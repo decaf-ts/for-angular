@@ -1,0 +1,88 @@
+{
+  "_meta": {
+    "updated": "2026-12-02",
+    "scale": "1-10 coding quality per model, from SWE-bench Verified/Pro, LiveCodeBench, Terminal-Bench and Coding Agent Index standings (sources below)",
+    "usage": "runner Q2-R: pick models whose score is >= the task's REPORT.md complexity score; among those, prefer the cheapest/fastest. Bands: 9.5-10 strongest, 8-9 strong, 6.5-7.5 mid, <=6 cheap",
+    "notes": [
+      "hermes has no static model list (live per provider): resolve its provider/model ids against the underlying models scored here",
+      "gpt-6.1-sol scored 9 (2026-10-29, vendor-reported via Vellum/BenchLM): DeepSWE v1.1 75.2 high (gpt-6-astra 74.8, gpt-6-sol 68.8), Terminal-Bench Science 0.1 57.0 vs Astra 68.1, ~1/5 Astra cost; no SWE-bench Verified published. gpt-6.1-terra has only Terminal-Bench 4.0 50.3 (Sol 55.9) and no DeepSWE: its 8.5 is inherited from gpt-5.6-terra and likely too high - re-score when DeepSWE appears. Anthropic models are on 5.5 (opus/sonnet/haiku-5.5), scores inherited from the previous generation likewise.",
+      "gpt-reserve (codex cache) and codex-auto-review are internal/undocumented slugs - not scored, do not suggest",
+      "scores are medium-to-high reasoning-effort baselines: reasoning effort shifts coding quality roughly +/-0.5-1 (GLM-5.3's 81.4% benchmark is at high effort; at low effort expect mid-tier results). Q2-R's effort question tunes this per run; agy effort tiers (high/medium/low) are scored on the same curve",
+      "GLM-5.3-Flash (claudez backing model, claudex GLM-5.3-FLASH) is NOT full GLM-5.3: Terminal-Bench 2.1 84.3 vs 88.2, DeepSWE v1.1 63.4 vs 66.9, ~17x cheaper, BenchAlign #33 (DataCamp/Z.ai/Together.ai, Aug 2026) - scored 8.5 by owner decision, acknowledging it sits ~half a point under full GLM-5.3 on benchmarks",
+      "GPT-5.6 Sol 96.2% SWE-bench Verified (independent, MorphLLM) and 'best coding model yet' per OpenAI; Claude Opus 5 96% SWE-bench Verified (BenchLM, Sep 2026); full GLM-5.3 81.4+-2.9 vs GPT-6 Astra 81.0+-3.4, statistically tied (Cribl, Sep 2026); DeepSeek V4 Pro tops LiveCodeBench 93.5 (Flowtivity)",
+      "GPT-6 Sol/Luna (released 2026-09-22) have no official SWE-bench Verified/Pro or LiveCodeBench yet; scored from DeepSWE v1.1 and Terminal-Bench 2.1 against the gpt-5.6 anchors. gpt-6-sol: DeepSWE 68.8 (max effort), TB 2.1 83.15 - below gpt-5.6-terra (69.6 / 87.4, scored 8.5) on both, so 8. gpt-6-luna: DeepSWE 66.6 (max effort, openai.com/index/introducing-gpt-6-sol-and-luna) - on par with gpt-5.6-luna (67.2, scored 7), so 7; OpenAI prices it far below Sol. Verified 2026-09-28 from search snippets only (full-page fetch failed); re-score when SWE-bench Verified is published. Terminal-Bench 4.0 numbers (e.g. Sol 37.3) are a different scale - never mix versions.",
+      "2026-12-02 agy: gemini-3.8-flash-* removed from `agy models`; Gemini 4 line scored from search snippets only (none verified on an official page). gemini-4-neon: Terminal-Bench 4.1 65.2 (Sonnet 5.5 63.9 on the same version) and #1 Artificial Analysis Coding Agent Index 58.6; gemini-4-carbon: Terminal-Bench 4.0 65.2 vs gpt-6.1-sol 55.9 / gpt-6.1-terra 50.3 - Neon and Carbon reporting the identical 65.2 looks like snippet conflation, re-score when official numbers exist; gemini-4-hydrogen: Terminal-Bench 4.1 57.0 (below Sonnet 5.5), cheapest tier, but strong owner run notes (agy.md 2026-11-17/26/28). Effort tiers follow the existing step pattern: xhigh +0.5 over high, medium -0.5, low -1.",
+      "agy gemini-pro-orchestrator(-neon|-argon) are orchestrator variants - not scored, do not suggest (Argon exists only as an orchestrator in agy). agy also serves claude-opus-5-5-* and claude-sonnet-5-5-*, scored like the claude section by effort.",
+      "gpt-6.2-sol (released 2026-11-17, owner-confirmed slug; not yet in the codex models_cache at cli 0.172): Artificial Analysis Intelligence Index 57 vs gpt-6.1-sol 55, FrontierCode 2.0 within 0.5 of gpt-6.2-astra at max effort, same price as gpt-6.1-sol ($2/$10) - scored 9 (snippet-sourced, no DeepSWE/Terminal-Bench yet). gpt-6.2-astra not registered by owner decision.",
+      "GLM-5.4 (owner-reported release end of November 2026, id `GLM-5.4` on the Z.ai coding plan): no benchmark found by research as of 2026-12-02; provisional 9, inherited from full GLM-5.3 (statistically tied with gpt-6-astra on SWE-bench Verified). Re-score when Terminal-Bench/DeepSWE are published."
+    ],
+    "sources": [
+      "https://benchlm.ai",
+      "https://www.morphllm.com",
+      "https://layerlens.ai",
+      "https://cribl.io",
+      "https://llm-stats.com",
+      "https://flowtivity.ai",
+      "https://www.vellum.ai",
+      "https://www.datacamp.com",
+      "https://artificialanalysis.ai",
+      "https://openai.com/index/introducing-gpt-6-sol-and-luna",
+      "https://www.vals.ai",
+      "https://hokai.io"
+    ]
+  },
+  "claude": {
+    "opus-5.5": 9.5,
+    "sonnet-5.5": 8.5,
+    "haiku-5.5": 6
+  },
+  "claudez": {
+    "opus (glm-5.4)": 9,
+    "fable (glm-5.4)": 9,
+    "sonnet (glm-5.3-flash)": 8.5,
+    "haiku (glm-5.3-flash)": 8.5
+  },
+  "claudex": {
+    "Sol (gpt-6.1-sol)": 9,
+    "Terra (gpt-6.1-terra)": 8.5,
+    "Luna (gpt-6-luna)": 7,
+    "GLM-5.3-FLASH": 8.5
+  },
+  "zcode": {
+    "GLM-5.4": 9,
+    "GLM-5.3-Flash": 8.5
+  },
+  "codex": {
+    "gpt-6.2-sol": 9,
+    "gpt-6.1-sol": 9,
+    "gpt-6-astra": 9.5,
+    "gpt-6.1-terra": 8.5,
+    "gpt-6-luna": 7
+  },
+  "agy": {
+    "gemini-4-neon-xhigh": 9.5,
+    "gemini-4-neon-high": 9,
+    "gemini-4-neon-medium": 8.5,
+    "gemini-4-neon-low": 8,
+    "gemini-4-carbon-high": 9,
+    "gemini-4-carbon-medium": 8.5,
+    "gemini-4-carbon-low": 8,
+    "gemini-4-hydrogen-xhigh": 8.5,
+    "gemini-4-hydrogen-high": 8,
+    "gemini-4-hydrogen-medium": 7.5,
+    "gemini-4-hydrogen-low": 7,
+    "claude-opus-5-5-high": 9.5,
+    "claude-opus-5-5-medium": 9.5,
+    "claude-opus-5-5-low": 9,
+    "claude-sonnet-5-5-high": 8.5,
+    "claude-sonnet-5-5-medium": 8.5,
+    "claude-sonnet-5-5-low": 8
+  },
+  "opencode": {
+    "openai/gpt-6.2-sol": 9,
+    "openai/gpt-6.1-sol": 9,
+    "openai/gpt-6.1-terra": 8.5,
+    "openai/gpt-6-luna": 7,
+    "openai/gpt-6-astra": 9.5
+  }
+}

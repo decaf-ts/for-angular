@@ -1,0 +1,27 @@
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Dynamic } from '../../engine/decorators';
+import type { IDecafComponent } from '../../shared/interfaces';
+import type { I<%= classify(name) %>Theme } from './theme';
+import { <%= camelize(name) %>Theme } from './theme';
+
+/**
+ * @description Standalone <%= classify(name) %> component.
+ * @summary Dynamic component implementing IDecafComponent and styled via theme.ts.
+ * @class Dcf<%= classify(name) %>Component
+ */
+@Dynamic()
+@Component({
+  selector: '<%= selector %>',
+  standalone: true,
+  imports: [],
+  templateUrl: './<%= dasherize(name) %>.component.html',
+  styleUrl: './<%= dasherize(name) %>.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class Dcf<%= classify(name) %>Component implements IDecafComponent {
+  /**
+   * @description Class map of the component.
+   * @summary Exposes the theme slots so the template binds them instead of hardcoding utility classes.
+   */
+  readonly theme: I<%= classify(name) %>Theme = <%= camelize(name) %>Theme;
+}

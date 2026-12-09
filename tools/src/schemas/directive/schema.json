@@ -1,0 +1,46 @@
+{
+  "$schema": "http://json-schema.org/schema",
+  "$id": "DecafSchematicsAngularDirective",
+  "title": "@decaf-ts/for-angular Directive Options Schema",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "The name of the directive",
+      "$default": {
+        "$source": "argv",
+        "index": 0
+      },
+      "x-prompt": "What name would you like to use for the directive?"
+    },
+    "project": {
+      "type": "string",
+      "description": "The name of the project"
+    },
+    "path": {
+      "type": "string",
+      "format": "path",
+      "description": "The path to create the directive",
+      "visible": false,
+      "$default": {
+        "$source": "workingDirectory"
+      }
+    },
+    "prefix": {
+      "type": "string",
+      "description": "The prefix to apply to the directive selector",
+      "alias": "p"
+    },
+    "spec": {
+      "type": "boolean",
+      "description": "Specifies if a spec file is generated",
+      "default": true
+    },
+    "flat": {
+      "type": "boolean",
+      "description": "Generate files directly in the directives directory",
+      "default": false
+    }
+  },
+  "required": ["name"]
+}

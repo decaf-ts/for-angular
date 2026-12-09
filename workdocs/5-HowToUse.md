@@ -2,6 +2,7 @@
 
 - [Initial Setup](./workdocs/tutorials/For%20Developers.md#_initial-setup_)
 - [Installation](./workdocs/tutorials/For%20Developers.md#installation)
+- Theming: override a semantic colour through its `--dcf-color-*` base (for example `--dcf-color-danger`); Ionic and the Tailwind scales follow it, and dark text uses a lighter step of the same base.
 
 ## Components
 
@@ -470,10 +471,6 @@ removed; there is no mirror on the definition or its props. Read
    types at every depth. There is no runtime contract assertion and no
    development/production branch.
 
-`src/lib/engine/visibility.spec.ts` runs in the default Jest suite and covers
-hide vs render gates, class gates, form participation and authored `hidden`
-resolution.
-
 ## Demo pages
 
 The demo app served by `npm run start` (`http://localhost:8110`) ships one lazy
@@ -658,6 +655,24 @@ The Studio and workflow screens are contributed by the harness `studio.agents` a
   - strategy;
   - builder;
   - etc;
+
+## Development Scripts
+
+Always run checks through these scripts (not `ng`, `vitest` or `playwright` directly).
+
+- `npm start`: clean `.angular` and serve the demo app on http://localhost:8110 (`prestart` applies the local environment).
+- `npm run start:backend`: start the `@decaf-ts/as-graph` backend (`start:backend:local`, `:mastra` and `:dagster` select the engine).
+- `npm run start:dev`: backend and demo app together through `concurrently` (`start:dev:mastra` and `start:dev:dagster` pick the engine).
+- `npm test`: unit tests (runs `test:all`, Vitest through `ng test for-angular-app`: library, demo app and `tests/**`; Playwright excluded).
+- `npm run coverage`: the same suite with v8 coverage (`workdocs/reports/coverage`) and a JUnit report (`workdocs/reports/junit`).
+- `npm run test:components`, `test:services`, `test:graph`: scoped unit suites.
+- `npm run playwright` (`playwright-ui` for the UI): end-to-end tests against `npm start`.
+- `npm run lint` / `npm run lint-fix`: ESLint.
+- `npm run build:lib`: build the library (`dist/lib`); `npm run build:prod`: lint, build the library and build the app for production.
+- `npm run storybook` / `npm run storybook:build`: component documentation.
+- `npm run docs`: generate the API docs in `./docs`.
+- `npm run prepare-pr` / `npm run prepare-release`: lint-fix, `build:prod`, coverage and docs.
+- `npm run release`: run `bin/tag-release.sh` (requires branch `master` or `main`, bumps the version from the message suffix, pushes the tag and publishes `./dist/lib`).
 
 ## Release Documentation Hooks
 Stay aligned with the automated release pipeline by reviewing [Release Notes](./workdocs/reports/RELEASE_NOTES.md) and [Dependencies](./workdocs/reports/DEPENDENCIES.md) after trying these recipes (updated on 2025-11-26).

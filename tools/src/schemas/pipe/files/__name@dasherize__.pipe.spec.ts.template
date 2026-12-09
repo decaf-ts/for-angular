@@ -1,0 +1,8 @@
+import { <%= className %>Pipe } from './<%= dasherize(name) %>.pipe';
+
+describe('<%= className %>Pipe', () => {
+  it('should transform the value', () => {
+    const pipe = new <%= className %>Pipe();
+    expect(pipe.transform('value')).toBe('value');
+  });
+});

@@ -1,100 +1,287 @@
-# See https://docs.github.com/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
+# Angular specific
+/refs
+/.rtk
+/dist/
+/out-tsc/
+/tmp/
+/coverage/
+/e2e/test-output/
+/.angular/
+.angular/
 
-# Compiled output
-/src/app/ew
-/tmp
-/out-tsc
-/bazel-out
+# Node modules and dependency files
+/node_modules
+
+/yarn.lock
+
+# Environment files
+/.env
+
+# Angular CLI and build artefacts
+/.angular-cli.json
+/.ng/
+
+# TypeScript cache
+*.tsbuildinfo
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Ionic / Capacitor
 /www
-# Node
-npm-debug.log
-yarn-error.log
-.tlc
-# IDEs and editors
+/.ionic
+/platforms
+/plugins
+
+# Playwright MCP artifacts
+/.playwright-mcp
+
+
+# ============================================================
+# Preserve managed AI project state — MUST come before any broad ignore
+# ============================================================
+!workdocs/ai/
+!workdocs/ai/**
+!workdocs/ai/project/
+!workdocs/ai/project/**
+
+# ============================================================
+# Ignore Recursivo
+# ============================================================
+**/.llm-wiki/**
+**/.graphify-out
+/.codegraph
+graphify-out/*
+!graphify-out/graph.json
+!graphify-out/GRAPH_REPORT.md
+**/.agents
+**/.claude
+**/.openclaude
+
+**/.codex
+**/.omo
+**/.opencode
+**/.zcode
+**/.cursor
+**/.tlc
+**/.antigravity
+**/.mcp.json
+**/.sktai
+mailpit.md
+
+
+# Pastas comuns
+**/cache/
+
+# Playwright
+**/.playwright
+**/.playwright-cli
+**/.playwright-mcp
+
+# Arquivos de ambiente
+.env.*
+!.env-sample
+!.env-template
+!.env.example
+
+**/*bkp*
+**/*copy*
+**/*_old*
+
+# Chaves e certificados
+**/.env
+**/.envrc
+**/*.key
+**/*.pem
+**/*.cert
+**/*.crt
+**/*.p12
+**/*.pfx
+**/id_rsa*
+**/id_ed25519*
+**/*.ppk
+
+# Tokens e credenciais
+**/.npmtoken
+**/.token
+**/.npmrc
+!/.npmrc
+**/auth.json
+**/credentials.json
+**/service-account*.json
+**/.htpasswd
+**/.netrc
+
+# ============================================================
+# Banco de dados e dumps
+# ============================================================
+
+**/*.sql
+**/*.dump
+**/*.sqlite
+**/*.sqlite3
+**/*.db
+!**/migrations/**/*.sql
+!**/seeds/**/*.sql
+
+# ============================================================
+# Node / Angular / Ionic
+# ============================================================
+
+**/node_modules/
+**/dist/
+**/www/
+
+# Angular / Ionic metadata
+**/.angular/
+**/.ionic/
+
+# Keystores Android (assinatura de app)
+**/*.keystore
+**/*.jks
+**/__pycache__
+
+# ============================================================
+# Logs e debug
+# ============================================================
+
+**/*.log
+pnpm-debug.log*
+
+# ============================================================
+# OS e editores
+# ============================================================
+
+**/.DS_Store
+**/.DS_Store?
+**/._*
+**/Thumbs.db
+**/ehthumbs.db
+**/Desktop.ini
+
+# IDEs
+**/.vscode/*
+!**/.vscode/extensions.json
+!**/.vscode/launch.json
+!**/.vscode/settings.json
+!**/.vscode/tasks.json
+**/*.sublime-project
+**/*.sublime-workspace
+**/*.swp
+**/*.swo
+**/*~
+
+# ============================================================
+# Misc
+# ============================================================
+
+**/*.bak
+**/*.tmp
+**/*.temp
+
+tests/resources/credentials.json
+**/test-results
+**/workdocs/reports/evidences
+**/playwright-report
+**/__pycache__
+.specs
+
+/workdocs/*
+!/workdocs/jsdocs.json
+!/workdocs/plugins/
+!/workdocs/plugins/**
+!/workdocs/ai/
+!/workdocs/ai/**/**
+!/workdocs/readme-md.json
+!/workdocs/Readme.md
+!/workdocs/*-*.md
+!/workdocs/assets/
+!/workdocs/assets/**
+!/workdocs/reports/
+/workdocs/reports/*
+!/workdocs/reports/coverage/
+/workdocs/reports/coverage/*
+!/workdocs/reports/coverage/.gitkeep
+!/workdocs/reports/html/
+/workdocs/reports/html/*
+!/workdocs/reports/html/.gitkeep
+!/workdocs/resources/
+/workdocs/resources/*
+!/workdocs/resources/.gitkeep
+/docs
+
+# Tracked upstream workdocs content (diagrams, graph docs, prompts, confluence, locks)
+!/workdocs/drawings/
+/workdocs/drawings/*
+!/workdocs/drawings/*.drawio
+!/workdocs/uml/
+/workdocs/uml/*
+!/workdocs/uml/*.puml
+!/workdocs/confluence/
+!/workdocs/confluence/**
+!/workdocs/graph/
+!/workdocs/graph/**
+!/workdocs/graphs/
+!/workdocs/graphs/**
+!/workdocs/prompts/
+!/workdocs/prompts/**
+!/workdocs/tutorials/
+!/workdocs/tutorials/**
+!/workdocs/locks/
+/workdocs/locks/*
+!/workdocs/locks/.gitignore
+
+# Generated environment config (bin/patch-env.mjs) and tracked env contexts
+src/environments/environment.ts
+!envs/.env
+!envs/.env.*
+/workdocs/ai/specs/**/*.log
+/workdocs/ai/specs/**/*.pid
+/workdocs/ai/specs/**/*-prompt*
+session.txt
+
+/src/package.json
+/src/README.md
+/src/LICENSE.md
+/src/NOTICE
+
+# Brought from upstream for-angular (entries this file did not cover)
+/src/app/ew
+/bazel-out
+/lib
+/var
+/typings
+/connect.lock
+/libpeerconnection.log
+testem.log
+.history/*
+.aimemory.toml
+/docs-output
+/.dockertoken
+/.confluence-token
+!.gitkeep
+
+# IDEs and editors (upstream)
 .idea/
 .project
 .classpath
 .c9/
 *.launch
 .settings/
-*.sublime-workspace
 
-# Visual Studio Code
-.vscode/*
-!.vscode/settings.json
-!.vscode/tasks.json
-!.vscode/launch.json
-!.vscode/extensions.json
-.history/*
-
-# Miscellaneous
-/.angular/cache
-.sass-cache/
-/connect.lock
-/coverage
-/libpeerconnection.log
-testem.log
-/typings
-
-# System files
-.DS_Store
-Thumbs.db
-
-/lib
-/dist
-/docs
-/workdocs/drawings/*
-!/workdocs/drawings/*.drawio
-/workdocs/resources/*
-/workdocs/reports/*
-!/workdocs/reports/data
-/workdocs/reports/data/*
-!/workdocs/reports/data/.gitkeep
-!/workdocs/reports/images
-/workdocs/reports/images/*
-!/workdocs/reports/images/.gitkeep
-!/workdocs/reports/jest.coverage.config.ts
-/workdocs/uml/*
-!/workdocs/uml/*.puml
-/.token
-/.npmtoken
-/.env.secret
-/.dockertoken
-/.confluence-token
-/node_modules
-!.gitkeep
-
-*storybook.log
-
-# Playwright
-node_modules/
-/test-results/
-/playwright-report/
+# Playwright (upstream)
 /blob-report/
 /playwright/.cache/
 /tests/playwright/videos
-CLAUDE.md
-/workdocs/ai
-/.playwright-mcp
-/.agents
-/.claude
-/.omo
-
-.tlc/harness/state/
-.aimemory.toml
-.mcp.json
-/graphify-out
-/docs-output
-/.specs
-/.playwright-cli
 /tests/playwright/graph/per-engine/.reports
 /tests/playwright/graph/per-engine/.results
-workdocs/locks/*
-!workdocs/locks/.gitkeep
-/var
-# copied from the repo root by bin/lib-package-root.js (ng-packagr package root)
-/src/package.json
-/src/README.md
-/src/LICENSE.md
-/src/NOTICE
-/.ui*
+
+# Brought from upstream (second pass)
+*storybook.log
+.sass-cache/
+/.env.secret
+.tlc/harness/state/
+CLAUDE.md
+lefthook-local.yml

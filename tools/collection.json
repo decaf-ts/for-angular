@@ -1,0 +1,39 @@
+{
+  "$schema": "../node_modules/@angular-devkit/schematics/collection-schema.json",
+  "schematics": {
+    "component": {
+      "aliases": ["c"],
+      "factory": "./src/schemas/component/index#component",
+      "description": "Create a Decaf Angular component in the repository pattern.",
+      "schema": "./src/schemas/component/schema.json"
+    },
+    "directive": {
+      "aliases": ["d"],
+      "factory": "./src/schemas/directive/index#directive",
+      "description": "Create a standalone Decaf Angular directive in its own folder.",
+      "schema": "./src/schemas/directive/schema.json"
+    },
+    "service": {
+      "aliases": ["s"],
+      "factory": "./src/schemas/service/index#service",
+      "description": "Create an Angular service in its own folder.",
+      "schema": "./src/schemas/service/schema.json"
+    },
+    "pipe": {
+      "aliases": ["p"],
+      "factory": "./src/schemas/pipe/index#pipe",
+      "description": "Create a standalone Angular pipe in its own folder.",
+      "schema": "./src/schemas/pipe/schema.json"
+    },
+    "storybook": {
+      "factory": "./src/schemas/storybook/index#storybook",
+      "description": "Create a Storybook story from a component's theme.ts.",
+      "schema": "./src/schemas/storybook/schema.json"
+    },
+    "page": {
+      "factory": "./src/schemas/page/index#page",
+      "description": "Create a Decaf Ionic standalone page.",
+      "schema": "./src/schemas/page/schema.json"
+    }
+  }
+}

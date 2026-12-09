@@ -1,0 +1,28 @@
+{
+  "$schema": "http://json-schema.org/schema",
+  "$id": "DecafSchematicsAngularStorybook",
+  "title": "@decaf-ts/for-angular Storybook Options Schema",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "The name of the component to generate a story for",
+      "$default": {
+        "$source": "argv",
+        "index": 0
+      },
+      "x-prompt": "What component would you like to generate a story for?"
+    },
+    "project": {
+      "type": "string",
+      "description": "The name of the project"
+    },
+    "path": {
+      "type": "string",
+      "format": "path",
+      "description": "The path of the folder that holds the component folder",
+      "visible": false
+    }
+  },
+  "required": ["name"]
+}

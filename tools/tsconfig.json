@@ -1,0 +1,36 @@
+{
+  "compilerOptions": {
+    "ignoreDeprecations": "6.0",
+    "allowUnreachableCode": false,
+    "baseUrl": ".",
+    "declaration": false,
+    "importHelpers": false,
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "isolatedModules": true,
+    "noUnusedLocals": true,
+    "outDir": "../dist/lib/tools",
+    "rootDir": ".",
+    "pretty": true,
+    "preserveSymlinks": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "target": "es2022",
+    "lib": ["es2022", "dom"],
+    "types": ["node"]
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": [
+    "node_modules",
+    "tests",
+    "**/*_spec.ts",
+    "**/__tests__/*.ts",
+    "src/**/files",
+    "src/**/files/**/*"
+  ]
+}

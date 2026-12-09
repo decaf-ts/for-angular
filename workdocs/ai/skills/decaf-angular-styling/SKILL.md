@@ -1,0 +1,144 @@
+---
+name: decaf-angular-styling
+description: Project rules for styling library components (Tailwind 4 first, refs/ and Figma as visual source, Ionic overrides, dark palette, migrated CSS policy). Use when the user says "estilizar", "ajustar o visual", "CSS", "SCSS", "Tailwind", "dark mode", "ionic.scss", "override do ion-*", "cor", "espaçamento", or when a component migration needs its styling decided. Do NOT use for component structure, naming or theme.ts layout (use decaf-angular-component) or Storybook stories (use decaf-angular-storybook).
+---
+
+# decaf-angular-styling
+
+## Required global skills — invoke before any edit
+
+| Skill             | Why                                                                                            |
+| ----------------- | ---------------------------------------------------------------------------------------------- |
+| `frontend-design` | Visual direction and the self-critique pass, so the result does not read as templated defaults |
+| `angular`         | Component conventions: `styleUrl` stylesheets, no inline styles, template bindings             |
+
+Per project decision, UI adjustments are delegated to a subagent that invokes both; the orchestrator
+never styles inline. Component structure and `theme.ts` live in `decaf-angular-component`, stories in
+`decaf-angular-storybook`, specs and the validation chain in `decaf-angular-testing`. **This skill lists only the repository-specific rules and where they
+override the global ones.**
+
+## Overrides — read first, non-negotiable
+
+| Rule                                                                                                                                                                                                                                                                                               | Note                                          |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| Class strings live in the component's `theme.ts` (see `decaf-angular-component`), not in `.component.ts`. Tailwind utilities go in the theme const or the `.html`.                                                                                                                                 | Override of "constants in the component file" |
+| **All project-authored CSS class names, IDs and other selectors MUST start with the `dcf-` prefix (component hooks included). Tailwind utilities are exempt — they are the replacement vocabulary for project-authored visual classes.**                                                          | Selector naming contract                      |
+| Build styling from scratch on this library's Tailwind design. **Never port upstream styles** (`.scss`, `dcf-*` visual classes, colour tokens). Stable `dcf-*` hook classes used as selectors may stay, with no ported styling.                                                                     | Upstream forks the visual contract            |
+| CSS migrated from for-angular is commented out entirely (kept for consultation), never active. Rebuild against the TailAdmin references; lift a migrated rule only if the rebuild proves it needs it.                                                                                              | —                                             |
+| Sources, in order: existing library components (`src/lib/components/**`, Tailwind primitives), `refs/tailwind-angular` (and the other `refs/` folders), then the Figma file (see Figma references below).                                                                                          | Search before inventing                       |
+| Ionic element overrides (`ion-*` custom properties, padding, shadow-DOM surfaces) go in `src/assets/theme/overrides/ionic.scss`, scoped to the component hook class (`ion-searchbar.dcf-searchbar`). Component-owned styling (shells, wrappers, focus rings) stays in the component SCSS/template. | Single home for Ionic overrides               |
+| Styles in `<name>.component.scss` via `styleUrl`. No `styles:` metadata, `style` attributes, static `[style.*]`. Conditional classes bound in the `.html`, not host metadata.                                                                                                                      | —                                             |
+
+## Figma References
+
+Design files agents may read through the Figma MCP server (OAuth, no token stored). Resolve a
+name from this table instead of asking for the URL again. Read-only: never write to these files.
+
+| Name                            | URL                                                                                                                                  | Use for                                                                                                                                                                                                                                                                            |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| TailAdmin (refs tailwind admin) | `https://www.figma.com/design/twbsXCau4WPkGY3mcYEe37/Free-Figma-Tailwind-Admin-Dashboard---TailAdmin--Community-?node-id=804-142570` | The Figma twin of `refs/tailwind-angular`. Styling source when migrating a component: search the file's layers for the matching pattern (tables, forms, cards, modals) before designing anything. File key `twbsXCau4WPkGY3mcYEe37`; node `804:142570` is the "File Manager" board |
+
+Start with `get_metadata` (structure only, cheap) to locate the right node by layer name, then
+`get_design_context` on that node id for the implementable output. A node id copied from a URL
+(`?node-id=1-2`) is passed as `1:2`.
+
+## Menu colours in a consumer app
+
+Before recolouring the drawer, read [menu-theming](references/menu-theming.md): hover, collapse button and focus
+ring break when only the background changes.
+
+## Tokens and dark mode — how colors are used
+
+Source of truth: `src/tailwind.css`. Never write hex/rgb values or `prefers-color-scheme`.
+
+| Token family                                                                                                                                                        | Where defined                                                                                                                      | Use as                                                                                                                                                |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Base colors `--color-primary`, `-secondary`, `-tertiary`, `-success`, `-warning`, `-danger`, `-info`, `-light`, `-medium`, `-dark` (each with `-shade` and `-tint`) | `@theme` (emit runtime CSS variables)                                                                                              | `bg-primary`, `text-danger-shade`, or `var(--color-primary)` in SCSS                                                                                  |
+| Scales `primary-25..950`, `secondary-light-*`, `success-*`, `warning-*`, `error-*`                                                                                  | `@theme inline` (no runtime variable, see gotchas), derived from `--dcf-color-*` so a theme can override the base color at runtime | utilities only: `bg-primary-500`, `border-error-600`. `error-*` is the scale of `danger`. `tertiary`, `info`, `light`, `medium`, `dark` have no scale |
+| Neutrals                                                                                                                                                            | Tailwind `gray-*`                                                                                                                  | surfaces, borders, text                                                                                                                               |
+| Type and effects                                                                                                                                                    | `text-theme-sm`, `shadow-theme-xs`, `shadow-theme-sm`, `shadow-focus-ring`, `animate-slide-top`                                    | utilities                                                                                                                                             |
+
+Dark mode is class-based. `@custom-variant dark` matches `.dcf-palette-dark`
+(`AngularEngineKeys.DARK_PALETTE_CLASS`), which `NgxMediaService` toggles on `documentElement`.
+So `dark:` utilities react to the service with no component code.
+
+- Every color utility that must change in dark gets its `dark:` counterpart in the same class string.
+- Recurring pairs: surface `bg-white dark:bg-white/[0.03]`; border `border-gray-200 dark:border-gray-700`;
+  text `text-gray-900 dark:text-white`; muted text `text-gray-500 dark:text-gray-400`; demo-page muted text
+  `text-gray-500 dark:text-gray-100`; active brand
+  `bg-primary-50 text-primary-500 dark:bg-primary-500/[0.12] dark:text-primary-400`.
+- Solid semantic surfaces (`bg-primary-500 text-white`) keep the same fill in both palettes.
+- One semantic base per colour for both palettes: never override `--dcf-color-*` inside `.dcf-palette-dark` to fix
+  contrast. Dark text takes a lighter step of the same base (`text-error-500 dark:text-error-400`); the base must
+  pass 4.5:1 on white (danger: `#dc2626`, locked by `src/lib/tokens.spec.ts`).
+- Styling in component SCSS uses `:host-context(.dcf-palette-dark)`, never `prefers-color-scheme`.
+- Logic that depends on the scheme reads `NgxMediaService.isDarkModeSignal()`
+  (see `decaf-angular-component`).
+- **Muted-text pairing is `text-gray-500 dark:text-gray-400` — never the inverted
+  `text-gray-400 dark:text-gray-500`** (2.54:1 light / 3.67:1 dark, both fail AA for small text).
+  Locked by `src/lib/tokens.spec.ts` (WCAG relative-luminance computation over the Tailwind
+  palette + template enumeration).
+- **Touch targets:** icon-only hit areas carry `.dcf-touch-target` (grows the control to
+  `--dcf-size-touch`, 42px) or `.dcf-touch-target-hit` (visual size kept, invisible overlay pads
+  the hit area) — utilities in `src/assets/theme/utils/a11y.scss`. Never size an interactive
+  control by its icon alone.
+- **Reduced motion is global:** `src/assets/theme/utils/a11y.scss` carries a
+  `prefers-reduced-motion: reduce` guard collapsing all animation/transition durations. New
+  component animations are covered automatically — do NOT add per-component guards, and do not
+  remove the global one.
+
+## Gotchas recovered from LESSONS (apply)
+
+- When a base class string sets `hover:*` (surface, border), every state variant (selected, in range, range end,
+  active) must set its own `hover:` and `dark:hover:` classes, or the base hover repaints it: the hovered end day of
+  a calendar range became white text on light gray. Check each state with the pointer over it.
+
+- Demo-page muted text uses `text-gray-500 dark:text-gray-100` (owner direction, 2026-11-26).
+  Never use `var(--dcf-color-gray-6)` for text; gray-600 fails AA on dark surfaces (2.18:1 on the dark card).
+- **Content inside an `ion-modal`/`ion-popover` `<ng-template>` is re-parented into the overlay's
+  shadow root.** Component-scoped descendant selectors (`.a .b` in the component SCSS) never match
+  the re-parented elements; single-class scoped rules still match (`_ngcontent` attributes are kept).
+  Style overlay internals with template utilities through `theme.ts` slots + `[ngClass]` (trailing `!`
+  for Tailwind 4 important utilities: `border-0!`, `p-0!`), never with descendant SCSS (modal, 2026-09-25).
+- **Dark palette in component SCSS:** use `:host-context(.dcf-palette-dark)`. A plain
+  `.dcf-palette-dark .foo` compiles to `.dcf-palette-dark[_ngcontent-x] .foo[...]` and never matches
+  the `<html>` class.
+- **Tailwind 4 `@theme inline` emits no runtime variables.** Do not `var(--shadow-theme-xs)` /
+  `var(--color-primary-300)` in SCSS when the token is inline; use the literal or `color-mix`. Check
+  `src/tailwind.css` for `@theme` vs `@theme inline` first.
+- **ion-item dividers (Ionic 9 md):** border is painted on `.item-native` and `.item-inner`. Neutralize
+  with `--border-width: 0` AND `--border-color: transparent`; never re-enable `--border-color` in a
+  dark variant. Draw the custom border on the host.
+- **ion-popover:** set geometry (`--width`) and ion-content padding via `cssClass`; push card
+  properties (radius, border, background, shadow) through `ion-popover.<cssClass>::part(content)`.
+  Custom properties on the host are redefined in the shadow `:host`.
+- Audit timestamp fields are display-only (list), never form controls (see component skill).
+
+- **Ionic shadow DOM without `part`s:** `ion-searchbar` and `ion-item` internals are unreachable by
+  `::ng-deep` or selectors. Only CSS custom properties (`--background`, `--border-width`,
+  `--border-color`, `--min-height`, `--padding-*`, `--icon-color`) and the host element's own style
+  work.
+- The `lines` input of `ion-item` does not reflect as an attribute: bind variant classes in the
+  template (`[class.dcf-lines-full]="lines() === 'full'"`).
+- `dark:` utilities work in templates. In component SCSS use `:host-context(.dcf-palette-dark)`; in
+  global sheets use a descendant selector on `.dcf-palette-dark`.
+- **Utility conflicts on one element are resolved by compiled CSS order, not markup order.** A static
+  reset (`bg-transparent`) can sort AFTER a dynamic fill (`bg-primary-500`) in the built CSS and swallow
+  it regardless of class order in the attribute. When a dynamic "winning" class competes with a static
+  one, gate the static one out conditionally (e.g. emit the reset only when no fill is active).
+- **Renderer2-injected DOM is unreachable by component style encapsulation.** Directives that create
+  elements (tooltips, dynamic spans) get their styles from a global sheet: create
+  `src/assets/theme/utils/<name>.scss` and `@use` it in `src/assets/main.scss`. Keep specificity low
+  (single class selectors, no `!important`) so host apps that ship their own styles keep winning.
+
+## Migration
+
+When styling a migrated component, follow the Migrate mode of `decaf-angular-component`.
+Upstream styling is never ported (rule above).
+
+## Checklist before done
+
+1. No ported upstream CSS active; migrated blocks commented.
+2. Both palettes checked (Storybook toolbar Theme: Light/Dark, or the app).
+3. Ionic overrides only in `ionic.scss`.
+4. Story updated with the new visual states (see `decaf-angular-storybook`).

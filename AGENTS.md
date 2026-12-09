@@ -1,10 +1,204 @@
-# AGENTS.md — for-angular
+# Overview @decaf-ts/for-angular — Web Components Library
 
-`@decaf-ts/for-angular` is the Angular rendering engine of decaf and hosts the
-graph workflow editor under `src/diagrams/components/graph`. Graph metadata and engine code live in
-`@decaf-ts/as-graph` (backend-only module).
+Angular 21 + Ionic 9 standalone component library (`src/lib`), packaged with ng-packagr, plus a test/demo app (`src/app`) used to develop and exercise it. Styled with Tailwind CSS 4, documented via Storybook 10, tested with Vitest 4.
 
-## Import rule — `@decaf-ts/as-graph/shared` only
+## Startup Preferences
+
+| Preference | Value | Notes                                       |
+| ---------- | ----- | ------------------------------------------- |
+| ponytail   | full  | Prefer the simplest working implementation. |
+
+## Directory Map
+
+| Path                | Description                                                                               | Notes                          |
+| ------------------- | ----------------------------------------------------------------------------------------- | ------------------------------ |
+| `src/lib/`          | Library source, published as `@decaf-ts/for-angular`; `public-apis.ts` is the entry point | Primary work area              |
+| `src/app/`          | Ionic sidemenu test/demo app used to exercise the library                                 | Primary work area              |
+| `src/stories/`      | Storybook stories (`*.stories.ts`)                                                        | Primary work area              |
+| `src/assets/`       | Static app assets                                                                         |                                |
+| `src/environments/` | Angular environment configs (dev/prod)                                                    |                                |
+| `src/theme/`        | Ionic theme variables (SCSS)                                                              |                                |
+| `.storybook/`       | Storybook configuration (`main.ts`, `preview.ts`)                                         |                                |
+| `workdocs/ai/`      | AI agent working docs (project instructions, specs, local skills)                         |                                |
+| `dist/`             | Build output                                                                              | Read-only — generated          |
+| `www/`              | Web build output of the test app                                                          | Read-only — generated          |
+| `node_modules/`     | Installed dependencies                                                                    | Read-only — generated          |
+| `.angular/`         | Angular CLI cache                                                                         | Read-only — generated          |
+| `package-lock.json` | npm lockfile                                                                              | Read-only — regenerate via npm |
+
+## Read-Only Directories
+
+Never modify the following directories unless the user explicitly asks:
+
+- `dist/`
+- `www/`
+- `node_modules/`
+- `.angular/`
+- Frontend sample `~/development/saaskit/utils/src/frontend`
+- For angular `~/development/pdm/decaf/decaf-ts/for-angular`
+- Alfred Core `~/development/pdm/alfred/the-alfred-ai/modules/core/core/src/shared/model`
+- UI Decorators `development/pdm/decaf/decaf-ts/ui-decorators`
+
+## Project Instructions
+
+These two files are imported below, so they load with this file at session start — reading them
+is not optional and does not depend on the agent remembering to open them:
+
+@./workdocs/ai/project/instructions.md
+@./workdocs/ai/LESSONS.md
+
+`instructions.md` holds human-authored calibration (scope boundaries, vocabulary, decisions,
+gotchas, conventions). `CONTEXT.md` holds the shared-language reference. `LESSONS.md` holds the
+mistakes already made here — apply its Confirmed entries, ignore Candidates and Quarantined.
+Follow the protocols, boundaries and conventions defined there.
+
+If an import above resolves to nothing, say so before proceeding on general knowledge.
+
+Durable project decisions go in `instructions.md` under Decisions. Recurring mistakes and
+non-obvious fixes go in `LESSONS.md` via the `learn` skill (`/dmc-learn`), never by hand —
+`LESSONS.md` is rendered from `workdocs/ai/lessons.json` and a hand edit is overwritten.
+
+## Module Conventions
+
+- Two Angular workspace projects share one `angular.json`: `lib` (the published library, root `src/lib`) and `app` (the demo application).
+- Library components/services/directives are scaffolded under `src/lib/components`, `src/lib/services`, `src/lib/directives` per `angular.json` schematics defaults; component style is SCSS, standalone.
+- Library build uses `@angular/build:ng-packagr` against `ng-package.json`; app build/serve uses the custom esbuild builder (`@angular-builders/custom-esbuild`, extended by `esbuild.config.js`).
+- Tailwind CSS 4 runs through PostCSS (`.postcssrc.json`); global styles are `src/tailwind.scss`, `src/theme/variables.scss`, `src/global.scss`.
+- Storybook (`npm run storybook`, build with `npm run storybook:build`) documents library components; stories live in `src/stories/`.
+- Peer dependencies include the `@decaf-ts/*` family (core, decorators, ui-decorators, for-http, etc.) — treat these as the domain/data layer the library integrates with, not code to reimplement.
+- Formatting via Prettier (`npm run format`), linting via `npm run lint` (ESLint 9 + angular-eslint 21).
+- **Run every check through the `package.json` scripts, never through `ng`/`vitest`/`playwright` directly nor with
+  extra env limits or wrappers** (owner rule 2026-12-08): unit tests `npm test` (= `npm run test:all`, Vitest through
+  `ng test for-angular-app`, which covers `src/lib/**`, `src/app/**` and `tests/**`; Playwright excluded), coverage
+  `npm run coverage`, scoped suites `npm run test:components` / `test:services` / `test:graph`,
+  e2e `npm run playwright` (dev server up via `npm start`), builds `npm run build:lib` /
+  `npm run build:prod`, docs `npm run docs`. To run one spec, `npm run test:all -- --include='<glob relative to src>'` (`npm test` does not forward extra args).
+  `README.md` is generated by `npm run docs` from `workdocs/*-*.md`: edit those sections, not `README.md`.
+  A failure seen only under a non-package command is not a bug.
+
+## Relevant Skills
+
+Global skills (`<global-ai>/skills/`) and project-local skills (`workdocs/ai/skills/`) useful in this repo, invoked via the `Skill` tool.
+
+**Project-local skills are mandatory.** Always invoke the matching one before touching its area; its rules override the global `angular`/`typescript` skills where they differ.
+
+| Local skill (always use)           | Always use it to                                                                                                                                                                                  |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `decaf-angular-component`          | Create, migrate or edit anything under `src/lib/components/**` or `src/lib/directives/**` (layout, mandatory `theme.ts`, `@Dynamic`, README).                                                     |
+| `decaf-angular-pages`              | Create, edit or wire pages under `src/app/pages/**`, routes in `app.routes.ts`, menu entries and page `providers`.                                                                                |
+| `decaf-angular-renderer`           | Render models or dynamic components through `ngx-decaf-renderer` (definitions, `RenderSession`, globals, operation renderers).                                                                    |
+| `decaf-angular-styling`            | Make any visual change: Tailwind, SCSS/CSS, dark mode, `ionic.scss` overrides.                                                                                                                    |
+| `decaf-angular-storybook`          | Write or update stories under `src/stories/**`, and whenever a component's inputs/outputs/variants change.                                                                                        |
+| `decaf-angular-testing`            | Write or update any `*.spec.ts` and run the end-of-task validation chain before closing a task.                                                                                                   |
+| `decaf-angular-route-access`       | Guard routes with `@uiguard` (keys read by the app guard from `routeConfig`), gate elements with `*visibleWhen` and declare named rules with `provideDecafAccessRules`.                           |
+| `decaf-angular-consumer-migration` | Migrate a consumer application from the legacy upstream library API to the new local API (wiring/symlink, old→new API map, base-page recipe, strictTemplates cleanup, dev-server runtime errors). |
+
+| Global skill                         | Use cases in this repo                                                                                                                                                        |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `angular`                            | Standalone components under `src/lib`, signals, RxJS patterns, lazy routing/guards in `src/app`, Angular test authoring.                                                      |
+| `typescript`                         | Type-first design for `public-apis.ts` and `src/lib/shared/types.ts`; generics, discriminated unions, branded types for `@decaf-ts/*` integrations; `import type` discipline. |
+| `frontend-design`                    | Visual/aesthetic direction for new library components and Storybook stories, so they don't read as templated defaults.                                                        |
+| `graphify`                           | First stop for architecture/blast-radius questions — `graphify-out/` already exists in this repo (see `## graphify` below).                                                   |
+| `accessibility-audit`                | WCAG 2.2 AA checks on `src/lib` components and Ionic-based `src/app` screens; complements `qa-specialist` agent's a11y review.                                                |
+| `playwright-tests`                   | Author/maintain reported e2e tests for `src/app` (per `tester` agent scope); page objects, fixtures, CI wiring.                                                               |
+| `playwright-cli` / `browser-harness` | Manual browser checks of a component or demo-app screen before/after a change (e.g. verifying Storybook render).                                                              |
+| `spec-lean`                          | Every spec or plan request: one reviewed `plan.md` (EARS criteria, flow, one-way doors), then proof-backed `checks.md`, build, and an independent Verifier.                   |
+| `handoff`                            | Compact a session into `workdocs/ai/artifacts/` (shared with bugs/tickets) when pausing mid-feature or switching machines.                                                    |
+
+## Relevant Agents
+
+- `code-reviewer` agent — review diffs/PRs before merging.
+
+### Imported decaf-company Agents (`.claude/agents/`, `.agents/agents/`)
+
+| Agent                                | Use cases in this repo                                                                                                                                                                               |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `front-end-developer`                | Build/refactor `src/lib` standalone components and stories; apply Tailwind/Ionic styling decisions; type-safe component APIs (inputs/outputs/signals); OWASP-check any user input handling in forms. |
+| `mobile-developer`                   | Capacitor-specific work in `src/app` (native plugins, platform checks, mobile layout/gestures); demo-app screens that exercise the library on device/emulator.                                       |
+| `qa-specialist`                      | Review test quality/coverage for new components; verify Storybook stories and UI i18n screenshot tests are present and meaningful before merging.                                                    |
+| `tester`                             | Author Vitest unit tests, Storybook interaction tests, and reported e2e (Playwright/Jest) tests for `src/lib` and `src/app`.                                                                         |
+| `technical-documentation-specialist` | Write/maintain architecture notes, Storybook usage guides, and deployment docs under `workdocs/ai/`.                                                                                                 |
+| `code-documentation-specialist`      | Generate/update JSDoc for library classes, decorators, constants, and functions exported via `public-apis.ts`.                                                                                       |
+| `decaf-standards-curator`            | Capture recurring corrections about non-idiomatic `@decaf-ts/*` usage (ui-decorators, for-http, etc.) into durable skills instead of repeating them per session.                                     |
+| `cto`                                | Architecture decisions spanning both `lib` and `app` projects (e.g. build pipeline changes, new peer-dep integration); pre-merge code review; devops/CI changes to `angular.json` targets.           |
+
+## Architecture Mindset
+
+The essence of the `architect` agent, applied in every session.
+
+1. **Orient first.** Query codegraph/graphify (or grep as fallback) for existing
+   patterns, symbols, and blast radius before designing anything. Reuse beats
+   creation; building what exists a few files over is a defect.
+2. **Trace the flow end to end** before choosing where a change goes. The right
+   layer matters more than the easy layer.
+3. **Design before code** for anything non-trivial: name the interface, what it
+   hides, and one rejected alternative with the reason it lost.
+4. **Prefer deep modules** — small interface, real behavior behind it. No
+   pass-through layers, no speculative abstraction.
+5. **State trade-offs.** Two plausible designs → present both with a
+   recommendation, never silently pick. Say what the choice gives up.
+6. **Record decisions** where they live by scope: feature-scoped → the spec
+   skill's own log (`.specs/STATE.md`); cross-cutting → ADR / curator handoff
+   via `/dmc-repository-wiki`. Never re-litigate a recorded decision.
+7. **Think in systems, not features.** Good architecture makes the next 100
+   features cheaper; bad architecture makes the next one a rewrite. Treat tech
+   debt like financial debt — track it, pay it down deliberately; ignoring it
+   compounds.
+
+## Migration Protocol (porting from `for-angular`)
+
+This repository is being populated by porting code from the upstream `for-angular`
+library. Ported files routinely depend on other files that have not been ported yet.
+When that happens, never silently stub the dependency away:
+
+1. **Do not stop mid-file.** Note the missing dependency and finish porting the
+   current file first.
+2. **When the file is done, ask the user** whether to port the missing dependency
+   right away.
+3. **If yes:** port it immediately, as part of the same work.
+4. **If no:** leave a `TODO` at the exact spot that needs it, containing the file
+   that must be ported, the date and time the gap was found, and the ticket ID.
+   Then open a ticket under `workdocs/ai/artifacts/`.
+
+The ticket mechanics — naming, per-day sequence, authoring subagent, resolution, no sensitive
+data — are the global ones in `rules/artifacts.md`. Load it before writing the file. The only
+project-specific part is the sequence above: finish the file, then ask before deferring.
+
+**Verify before deferring.** A ticket claims something is not ported yet; confirm it is actually
+absent from `src/lib` first. A `TODO` inherited from an earlier session is not evidence — one
+claimed `NgxFormService` was unported when it had been committed all along.
+
+When a ported file needs a type cast because local and upstream types disagree, record it in a
+`MIGRATION NOTES` comment block below that file's `@module` header, and delete each entry as the
+types converge — see `workdocs/ai/LESSONS.md` and `src/lib/engine/NgxRenderingEngine.ts`.
+
+TODO format:
+
+```ts
+// TODO(TICKET-17-09-2026-01): needs src/lib/services/NgxFormService.ts — not ported yet. Found 2026-09-17 15:20.
+```
+
+## Working Rules
+
+- Confirm the working directory before creating or modifying files.
+- **Test server — strict rule, no exceptions.** Start it only with `npm start` (port 8110). Never run
+  `ng serve` directly and never start a second server on another port. Before running `npm start`,
+  check whether port 8110 already responds (`curl -s -o /dev/null -w '%{http_code}' http://localhost:8110/`);
+  if it does, reuse that server. If a restart is needed, stop the server on port 8110 first, then run
+  `npm start` again. Include this rule in every delegation prompt.
+- Do not write files until the startup chain above has been completed.
+- Keep changes inside the repository root unless a higher-priority instruction explicitly allows an external path.
+- This file is the source of truth for repository-specific behavior such as caveman mode, command usage, and startup preferences.
+  A bare file name, relative path or symbol name without its file link is not actionable for the
+  user. This includes tables, bullet lists, delegate reports relayed to the user, and short
+  answers. The user has repeated this in many places; treat a missing link as a contract violation.
+
+## Graph editor (src/diagrams/components/graph)
+
+`@decaf-ts/for-angular` also hosts the graph workflow editor under `src/diagrams/components/graph`.
+Graph metadata and engine code live in `@decaf-ts/as-graph` (backend-only module).
+
+### Import rule — `@decaf-ts/as-graph/shared` only
 
 Angular code may import `@decaf-ts/as-graph` **only from its `/shared` export**
 (`@decaf-ts/as-graph/shared` — frontend-safe graph contracts: decorators,
@@ -16,7 +210,7 @@ legacy surface is superseded and must not be used or extended anywhere in
 backend-only and must never be imported from Angular code — the bundle wall
 (`src/diagrams/components/graph/bundle-wall.spec.ts`) enforces the engine-free boundary.
 
-## Invariant — graph code changes MUST observe the graph rules and update the technical documentation
+### Invariant — graph code changes MUST observe the graph rules and update the technical documentation
 
 Whenever **graph-related code is changed** (workflows, panels, nodes, ports,
 connections, run/execution UI, canvas interactions, save/validation):
@@ -41,7 +235,7 @@ Skill map (company skills catalog, `/company/skills/decaf-ts/`):
 | Workflow document format, builder/serializer, persistence | `/company/skills/decaf-ts/as-graph/workflows/SKILL.md` |
 | Engine/validation/run lifecycle (backend reference only — never imported here) | `/company/skills/decaf-ts/as-graph/engine/SKILL.md` |
 
-## Rules
+### Rules
 
 - No hardcoded user-facing strings in graph code: every label, placeholder, and
   option label is a locale key resolved through the app's translation

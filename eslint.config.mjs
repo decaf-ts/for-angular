@@ -12,19 +12,21 @@ export default tseslint.config(
       'tests/**',
       '**/*.spec.*',
       '**/cli-module.*',
-      'tests/**',
+      'src/tests/**',
       'src/app/**',
       'src/stories/**/*.ts',
       'src/polyfills.ts',
       'src/zone-flags.ts',
-      'jest*.config.cjs',
     ],
   },
   {
     files: ['**/*.ts'],
     languageOptions: {
       parserOptions: {
-        project: './tsconfig.json',
+        // tsconfig.json is solution-style (project references), so let the
+        // project service resolve tsconfig.lib/app/spec per file.
+        projectService: true,
+        tsconfigRootDir: import.meta.dirname,
       },
     },
 
@@ -61,7 +63,7 @@ export default tseslint.config(
         'error',
         {
           type: 'element',
-          prefix: ['app', 'for-angular', 'decaf', 'ngx-decaf'],
+          prefix: ['app', 'ngx-decaf'],
           style: 'kebab-case',
         },
       ],
@@ -90,7 +92,7 @@ export default tseslint.config(
     },
   },
 
-  // regras para tipos
+  // rules for types
   {
     files: ['**/*.ts', '**/*.spec.ts'],
     rules: {
@@ -98,8 +100,8 @@ export default tseslint.config(
       'unused-imports/no-unused-vars': 'off',
       '@typescript-eslint/no-unused-vars': 'off',
     },
-    // Só ativa este override se o arquivo estiver na mesma pasta que types.ts
-    // ou se o caminho contiver "types"
+    // Only applies this override to files in the same folder as types.ts
+    // or whose path contains "types"
     ignores: ['!**/types.ts', '!**/types/*'],
   },
 

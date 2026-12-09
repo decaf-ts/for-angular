@@ -1,0 +1,12 @@
+import { TestBed } from '@angular/core/testing';
+import { Dcf<%= className %>Directive } from './<%= dasherize(name) %>.directive';
+
+describe('Dcf<%= className %>Directive', () => {
+  it('should create', async () => {
+    await TestBed.configureTestingModule({
+      imports: [Dcf<%= className %>Directive],
+    }).compileComponents();
+
+    expect(Dcf<%= className %>Directive).toBeTruthy();
+  });
+});

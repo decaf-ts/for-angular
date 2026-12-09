@@ -1,0 +1,9 @@
+import { TestBed } from '@angular/core/testing';
+import { Dcf<%= className %>Service } from './<%= dasherize(name) %>.service';
+
+describe('Dcf<%= className %>Service', () => {
+  it('should be created', () => {
+    const service = TestBed.inject(Dcf<%= className %>Service);
+    expect(service).toBeTruthy();
+  });
+});

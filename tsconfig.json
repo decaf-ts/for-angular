@@ -1,34 +1,24 @@
-/* To learn more about this file see: https://angular.io/config/tsconfig. */
+/* To learn more about Typescript configuration file: https://www.typescriptlang.org/docs/handbook/tsconfig-json.html. */
+/* To learn more about Angular compiler options: https://angular.dev/reference/configs/angular-compiler-options. */
 {
   "compileOnSave": false,
   "compilerOptions": {
     "ignoreDeprecations": "6.0",
-    "strictPropertyInitialization": true, // default true
-    "skipLibCheck": true,
-    "noImplicitReturns": false, // default true
-    "baseUrl": "./",
-    "allowSyntheticDefaultImports": true,
-    "esModuleInterop": true,
-    "downlevelIteration": true,
-    "outDir": "./dist/out-tsc",
-    "forceConsistentCasingInFileNames": true,
     "strict": true,
     "noImplicitOverride": true,
     "noPropertyAccessFromIndexSignature": true,
-    "resolveJsonModule": true,
+    "noImplicitReturns": true,
     "noFallthroughCasesInSwitch": true,
-    "sourceMap": true,
-    "declaration": false,
+    "skipLibCheck": true,
+    "baseUrl": "./",
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
-    "moduleResolution": "bundler",
     "importHelpers": true,
-    "typeRoots": ["node_modules/@types"],
-    "target": "es2022",
+    "target": "ES2022",
     "module": "es2020",
-    "lib": ["es2022", "DOM"],
-    "useDefineForClassFields": false,
+    "moduleResolution": "bundler",
     "paths": {
+      "src/*": ["./src/*"],
       "@decaf-ts/for-angular/*": ["./src/*/public-api.ts"],
       "@decaf-ts/for-angular": ["./src/lib/public-apis.ts"],
       "@decaf-ts/core": ["./node_modules/@decaf-ts/core/lib"],
@@ -54,5 +44,14 @@
         "./node_modules/@decaf-ts/ui-decorators/lib/esm/model/overrides.js"
       ]
     }
-  }
+  },
+  "files": [],
+  "exclude": ["refs"],
+  // Solution-style root ("files": []): the ESLint project service
+  // (eslint.config.mjs) resolves each file through these references.
+  "references": [
+    { "path": "./tsconfig.lib.json" },
+    { "path": "./tsconfig.app.json" },
+    { "path": "./tsconfig.spec.json" }
+  ]
 }
