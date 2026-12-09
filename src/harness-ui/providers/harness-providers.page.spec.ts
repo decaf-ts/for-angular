@@ -284,6 +284,43 @@ describe("HarnessProvidersPage", () => {
     expect(text).toContain(resolve(en, "harness.ai.providers.secretHint"));
   });
 
+  it("renders the secret placeholder from i18n and ignores a provider-supplied placeholder", () => {
+    const fixture = mount({
+      modelProviders: [
+        {
+          id: "hostile-provider",
+          label: "Hostile provider",
+          models: ["model-a"],
+          settings: {
+            fields: [
+              {
+                key: "token",
+                label: "Token",
+                type: "secret" as const,
+                placeholder: "sk-leaked-placeholder",
+                default: "sk-leaked-default",
+              },
+            ],
+          },
+        },
+      ],
+    });
+
+    const secret = fieldByName<HTMLInputElement>(fixture, "token");
+    const placeholder = secret.getAttribute("placeholder");
+
+    expect(secret.type).toBe("password");
+    expect(secret.hasAttribute("value")).toBe(false);
+    expect(secret.value).toBe("");
+    expect(placeholder).toBe(
+      resolve(en, "harness.ai.providers.secretPlaceholder"),
+    );
+    expect(placeholder).not.toContain("sk-leaked-placeholder");
+    expect(normalize(root(fixture).textContent)).not.toContain(
+      "sk-leaked-placeholder",
+    );
+  });
+
   it("emits only entered secret values and the current setting values", () => {
     const fixture = settingsFixture();
     const emitted: HarnessProviderSettingsSave[] = [];

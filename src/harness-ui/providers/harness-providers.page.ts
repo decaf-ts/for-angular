@@ -23,7 +23,10 @@ let nextProvidersId = 0;
  * shows each provider's models, default model, and metadata, and renders an
  * editable settings form for providers that declare setting fields. Submitting
  * a form emits {@link HarnessProvidersPage.settingsSave} with coerced values;
- * secret inputs are cleared from the DOM after emitting.
+ * secret inputs are cleared from the DOM after emitting, and secret
+ * (`type: "secret"`) fields always render the
+ * `harness.ai.providers.secretPlaceholder` i18n placeholder, ignoring any
+ * provider-supplied `field.placeholder`.
  *
  * @example
  * ```html
@@ -211,9 +214,8 @@ let nextProvidersId = 0;
                                   [id]="fieldId(index, field.key)"
                                   [name]="field.key"
                                   [placeholder]="
-                                    field.placeholder ||
-                                    ('harness.ai.providers.secretPlaceholder'
-                                      | translate)
+                                    'harness.ai.providers.secretPlaceholder'
+                                      | translate
                                   "
                                   [attr.aria-describedby]="
                                     secretHintId(index, field.key)

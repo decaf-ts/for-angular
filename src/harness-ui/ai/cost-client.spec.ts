@@ -59,7 +59,65 @@ describe("createHarnessCostClient", () => {
       cache: "no-store",
       headers: { Accept: "application/json" },
     });
-    expect(result).toBe(ROWS);
+    expect(result).toEqual(ROWS);
+  });
+
+  it("drops malformed rows and returns only the valid normalized rows", async () => {
+    const fetchImpl = jest.fn().mockResolvedValue(
+      jsonResponse([
+        null,
+        42,
+        "primitive",
+        { model: "gpt-4o", createdAt: "2026-01-02T03:04:05.000Z" },
+        { provider: "openai", createdAt: "2026-01-02T03:04:05.000Z" },
+        ROWS[0],
+      ]),
+    );
+    const client = createClient(fetchImpl);
+
+    await expect(client.list()).resolves.toEqual(ROWS);
+  });
+
+  it("coerces a non-string currency and non-finite numbers instead of throwing", async () => {
+    const fetchImpl = jest.fn().mockResolvedValue(
+      jsonResponse([
+        {
+          provider: "openai",
+          model: "gpt-4o",
+          currency: 123,
+          inputTokens: Infinity,
+          outputTokens: NaN,
+          totalCost: -Infinity,
+          createdAt: "2026-01-02T03:04:05.000Z",
+        },
+      ]),
+    );
+    const client = createClient(fetchImpl);
+
+    const result = await client.list();
+
+    expect(result).toHaveLength(1);
+    expect(result[0]).toMatchObject({
+      provider: "openai",
+      model: "gpt-4o",
+      currency: "USD",
+      inputTokens: 0,
+      outputTokens: 0,
+      totalCost: 0,
+    });
+  });
+
+  it("throws HarnessCostClientError when response.json() rejects with malformed JSON", async () => {
+    const fetchImpl = jest.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => {
+        throw new SyntaxError("Unexpected token");
+      },
+    } as unknown as Response);
+    const client = createClient(fetchImpl);
+
+    await expect(client.list()).rejects.toBeInstanceOf(HarnessCostClientError);
   });
 
   it("serializes query filters and skips empty or undefined values", async () => {

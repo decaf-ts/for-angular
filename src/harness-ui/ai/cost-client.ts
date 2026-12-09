@@ -1,5 +1,5 @@
 import { InternalError } from "@decaf-ts/db-decorators";
-import type { HarnessCostRow } from "./types";
+import { normalizeCostRow, type HarnessCostRow } from "./types";
 
 /**
  * @description Error raised by the harness cost client.
@@ -81,13 +81,16 @@ function appendQuery(
 /**
  * @description Build a cost client backed by a REST cost endpoint.
  * @summary Creates a {@link HarnessCostClient} that issues a `GET` to
- * `${baseUrl}${path}` (with the query serialized as URL parameters) and returns
- * the parsed cost-row array. A missing fetch implementation, a non-OK response,
- * or a non-array payload raises {@link HarnessCostClientError}.
+ * `${baseUrl}${path}` (with the query serialized as URL parameters), maps each
+ * response entry through {@link normalizeCostRow}, and returns the valid cost
+ * rows, dropping malformed entries. A missing fetch implementation, a non-OK
+ * response, a malformed JSON payload, or a non-array payload raises
+ * {@link HarnessCostClientError}.
  * @param {HarnessCostClientOptions} options - endpoint and transport options.
  * @returns {HarnessCostClient} the configured cost client.
  * @throws {HarnessCostClientError} when no fetch implementation is available,
- * the endpoint rejects the request, or the payload is not an array.
+ * the endpoint rejects the request, the payload is malformed JSON, or the
+ * payload is not an array.
  * @function createHarnessCostClient
  * @memberOf module:for-angular/harness-ui/ai
  */
@@ -122,13 +125,19 @@ export function createHarnessCostClient(
           `Cost endpoint rejected the request with status ${response.status}`,
         );
       }
-      const payload = (await response.json()) as unknown;
+      const payload: unknown = await response.json().catch(() => {
+        throw new HarnessCostClientError(
+          "Cost endpoint returned a malformed JSON payload",
+        );
+      });
       if (!Array.isArray(payload)) {
         throw new HarnessCostClientError(
           "Cost endpoint did not return a cost row array",
         );
       }
-      return payload as HarnessCostRow[];
+      return payload
+        .map((entry) => normalizeCostRow(entry))
+        .filter((row): row is HarnessCostRow => row !== undefined);
     },
   };
 }

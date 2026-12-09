@@ -252,6 +252,16 @@ function readNumber(
     : undefined;
 }
 
+function readTimestamp(value: unknown): number | string | Date | undefined {
+  if (value instanceof Date) {
+    return Number.isNaN(value.getTime()) ? undefined : value;
+  }
+  if (typeof value === "number") {
+    return Number.isFinite(value) ? value : undefined;
+  }
+  return typeof value === "string" && value.trim().length ? value : undefined;
+}
+
 function readStringList(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
   return value.filter(
@@ -565,10 +575,55 @@ export function collectUsageWidgets(
 }
 
 /**
+ * @description Normalize a raw cost-row entry.
+ * @summary Validates and coerces an arbitrary value into a
+ * {@link HarnessCostRow}: requires a non-empty string `provider` and `model`
+ * plus a usable `createdAt` (a valid `Date`, a finite number, or a non-empty
+ * string), defaults missing token and cost numbers to `0` while dropping
+ * non-finite values, and upper-cases `currency` (defaulting to `USD`). Returns
+ * `undefined` when the entry is not a plain object or lacks any required
+ * identity field, so callers can safely drop malformed rows.
+ * @param {unknown} value - the raw cost-row entry.
+ * @returns {HarnessCostRow|undefined} the normalized row, or `undefined` when it
+ * cannot be identified.
+ * @function normalizeCostRow
+ * @memberOf module:for-angular/harness-ui/ai
+ */
+export function normalizeCostRow(value: unknown): HarnessCostRow | undefined {
+  if (!isRecord(value)) return undefined;
+  const provider = readString(value, "provider");
+  const model = readString(value, "model");
+  const createdAt = readTimestamp(value["createdAt"]);
+  if (!provider || !model || createdAt === undefined) return undefined;
+  const currency = readString(value, "currency") ?? "USD";
+  return {
+    id: readString(value, "id"),
+    projectId: readString(value, "projectId"),
+    taskId: readString(value, "taskId"),
+    agentId: readString(value, "agentId"),
+    runId: readString(value, "runId"),
+    sessionId: readString(value, "sessionId"),
+    stepId: readString(value, "stepId"),
+    provider,
+    model,
+    inputTokens: readNumber(value, "inputTokens") ?? 0,
+    outputTokens: readNumber(value, "outputTokens") ?? 0,
+    totalTokens: readNumber(value, "totalTokens"),
+    cacheReadTokens: readNumber(value, "cacheReadTokens"),
+    cacheWriteTokens: readNumber(value, "cacheWriteTokens"),
+    reasoningTokens: readNumber(value, "reasoningTokens"),
+    totalCost: readNumber(value, "totalCost") ?? 0,
+    currency: currency.toUpperCase(),
+    createdAt,
+  };
+}
+
+/**
  * @description Aggregate cost rows into per-currency totals.
- * @summary Sums cost, input tokens, output tokens, and call count for each
- * currency in `rows` (treating non-finite numbers as zero and a missing
- * currency as `USD`), returning totals sorted by currency.
+ * @summary Skips null/non-object rows and sums cost, input tokens, output
+ * tokens, and call count for each remaining row's currency (treating non-finite
+ * numbers as zero, upper-casing the currency, and falling back to `USD` when it
+ * is missing or not a non-empty string), returning totals sorted by currency.
  * @param {Array<HarnessCostRow>} rows - the cost rows to aggregate.
  * @returns {Array<HarnessCostTotals>} one totals entry per currency.
  * @function summarizeCostRows
@@ -579,7 +634,11 @@ export function summarizeCostRows(
 ): HarnessCostTotals[] {
   const totals = new Map<string, HarnessCostTotals>();
   for (const row of rows) {
-    const currency = (row.currency || "USD").toUpperCase();
+    if (!isRecord(row)) continue;
+    const currency =
+      typeof row.currency === "string" && row.currency.trim().length
+        ? row.currency.toUpperCase()
+        : "USD";
     const entry = totals.get(currency) ?? {
       currency,
       totalCost: 0,
@@ -587,11 +646,9 @@ export function summarizeCostRows(
       outputTokens: 0,
       calls: 0,
     };
-    entry.totalCost += Number.isFinite(row.totalCost) ? row.totalCost : 0;
-    entry.inputTokens += Number.isFinite(row.inputTokens) ? row.inputTokens : 0;
-    entry.outputTokens += Number.isFinite(row.outputTokens)
-      ? row.outputTokens
-      : 0;
+    entry.totalCost += readNumber(row, "totalCost") ?? 0;
+    entry.inputTokens += readNumber(row, "inputTokens") ?? 0;
+    entry.outputTokens += readNumber(row, "outputTokens") ?? 0;
     entry.calls += 1;
     totals.set(currency, entry);
   }
