@@ -27,7 +27,6 @@ interface ChildDefinition {
 
 interface FieldDefinitionLike {
   renderSatisfied?: boolean;
-  hideSatisfied?: boolean;
   props?: Record<string, unknown>;
   children?: ChildDefinition[];
 }
@@ -252,7 +251,7 @@ describe('FeatureFlagsPage — manifest v6.5 demo contract (SAA-2446)', () => {
       const def = page.baselineDef();
       const hiddenChild = childNamed(def, 'hiddenRequired');
       expect(hiddenChild).toBeDefined();
-      // Contract v2: @hideFor is a visibility gate, never an authored `hidden`.
+      // @hideFor is a visibility gate; authored `hidden` is never emitted.
       expect(hiddenChild?.props?.visibility?.hidden).toBe(true);
       expect(hiddenChild?.props?.['hidden']).toBeUndefined();
       expect(childNamed(def, 'renderRequired')).toBeUndefined();
@@ -298,9 +297,8 @@ describe('FeatureFlagsPage — manifest v6.5 demo contract (SAA-2446)', () => {
       const del = page.operationDef();
       const deleteField = childNamed(del, 'operationField');
       expect(deleteField).toBeDefined();
-      // Contract v2: @hideOn keeps the authored operations array verbatim on
-      // props.hidden; the resolved decision is props.visibility.hidden.
-      expect(deleteField?.props?.['hidden']).toEqual(['delete']);
+      // @hideOn resolves into visibility.hidden; authored `hidden` is never emitted.
+      expect(deleteField?.props?.['hidden']).toBeUndefined();
       expect(deleteField?.props?.visibility?.hidden).toBe(true);
     });
   });

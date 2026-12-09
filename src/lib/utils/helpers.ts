@@ -38,27 +38,19 @@ export function getInjectablesRegistry(): InjectablesRegistry {
 
 /**
  * @description Determines if the application is running in development mode
- * @summary This function checks whether the application is currently running in a development
- * environment. It uses Angular's isDevMode() function and also checks the window context
- * and hostname against the provided context parameter. This is useful for enabling
- * development-specific features or logging.
+ * @summary Delegates to Angular's build-time `isDevMode()`. The window `ENV`
+ * context/hostname heuristics are gone: rendering behaviour must be identical
+ * in development and production.
  *
- * @param {string} [context='localhost'] - The context string to check against the current environment
- * @return {boolean} True if the application is running in development mode, false otherwise
+ * @param {string} [_context] - Retained for API compatibility; not consulted.
+ * @return {boolean} True when the Angular build is a development build.
  *
  * @function isDevelopmentMode
  * @memberOf module:for-angular
+ * @deprecated Use Angular's `isDevMode()`.
  */
-export function isDevelopmentMode(context: string = 'localhost'): boolean {
-  const devMode = isDevMode();
-  const win = getWindow();
-  const env = win?.['env'] || win?.['ENV'];
-  const { protocol } = win.location || ({} as Location);
-  if (!env || !context) {
-    if (protocol.includes('https')) return false;
-    return devMode;
-  }
-  return env?.['CONTEXT'].toLowerCase() !== context.toLowerCase() || win?.['location']?.hostname?.includes(context);
+export function isDevelopmentMode(_context?: string): boolean {
+  return isDevMode();
 }
 
 /**

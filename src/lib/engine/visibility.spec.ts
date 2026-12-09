@@ -292,19 +292,10 @@ describe('NgxRenderingEngine visibility gates', () => {
       });
       const hiddenOnCreate = child(create, 'hiddenOnCreate');
       expect(hiddenOnCreate).toBeDefined();
-      // Contract v2: authored operations array is preserved verbatim on
-      // props.hidden (never coerced); the authoritative decision is the boolean
-      // at props.visibility.hidden.
-      expect(hiddenOnCreate?.props?.hidden).toEqual([OperationKeys.CREATE]);
-      expect(Array.isArray(hiddenOnCreate?.props?.hidden)).toBe(true);
+      // Authored visibility is an input only: no `props.hidden` is emitted; the
+      // authoritative decision is `props.visibility.hidden`.
+      expect(hiddenOnCreate?.props.hidden).toBeUndefined();
       expect(hiddenOnCreate?.props?.visibility?.hidden).toBe(true);
-      // hideSatisfied is only the transitional mirror of !visibility.hidden.
-      expect(hiddenOnCreate?.props?.hideSatisfied).toBe(
-        hiddenOnCreate?.props?.visibility?.hidden !== true
-      );
-      expect(hiddenOnCreate?.hideSatisfied).toBe(
-        hiddenOnCreate?.props?.visibility?.hidden !== true
-      );
       expect(child(create, 'alphaOnly')?.props?.visibility?.hidden).toBe(false);
     });
 
@@ -359,28 +350,19 @@ describe('NgxRenderingEngine visibility gates', () => {
   });
 
   describe('decorator contract shapes (contract v2)', () => {
-    it('keeps the full operations array from @hidden() and resolves visibility.hidden', () => {
+    it('resolves @hidden() into visibility.hidden without emitting authored hidden', () => {
       const def = engine.getDecorators(new FullyHiddenFieldModel({ secret: 's', visible: 'v' }), {
         operation: OperationKeys.CREATE,
       });
       const secret = child(def, 'secret');
       expect(secret).toBeDefined();
-      expect(Array.isArray(secret.props.hidden)).toBe(true);
-      expect(secret.props.hidden).toEqual([
-        OperationKeys.CREATE,
-        OperationKeys.READ,
-        OperationKeys.UPDATE,
-        OperationKeys.DELETE,
-      ]);
+      expect(secret.props.hidden).toBeUndefined();
       expect(secret.props.visibility.hidden).toBe(true);
-      expect(secret.props.hideSatisfied).toBe(!secret.props.visibility.hidden);
-      expect(secret.hideSatisfied).toBe(!secret.props.visibility.hidden);
 
       const visible = child(def, 'visible');
       expect(visible).toBeDefined();
       expect(visible.props.hidden).toBeUndefined();
       expect(visible.props.visibility.hidden).toBe(false);
-      expect(visible.props.hideSatisfied).toBe(!visible.props.visibility.hidden);
     });
 
     it('resolves a field-level @hideFor into visibility.hidden without touching authored hidden', () => {
@@ -394,7 +376,6 @@ describe('NgxRenderingEngine visibility gates', () => {
       // @hideFor is a visibility gate, not authored `hidden`; the authored slot
       // stays empty rather than being coerced into a boolean.
       expect(betaHidden.props.hidden).toBeUndefined();
-      expect(betaHidden.props.hideSatisfied).toBe(!betaHidden.props.visibility.hidden);
 
       const visibleDef = engine.getDecorators(new HideForFieldModel({ betaHidden: 'b', visible: 'v' }), {
         operation: OperationKeys.READ,
@@ -404,7 +385,6 @@ describe('NgxRenderingEngine visibility gates', () => {
       expect(visibleField).toBeDefined();
       expect(visibleField.props.visibility.hidden).toBe(false);
       expect(visibleField.props.hidden).toBeUndefined();
-      expect(visibleField.props.hideSatisfied).toBe(!visibleField.props.visibility.hidden);
     });
 
     it('preserves authored boolean/string/mapper hidden verbatim and resolves the mapper once', () => {
@@ -420,21 +400,21 @@ describe('NgxRenderingEngine visibility gates', () => {
       );
 
       const authoredTrue = child(def, 'authoredTrue');
-      expect(authoredTrue.props.hidden).toBe(true);
+      expect(authoredTrue.props.hidden).toBeUndefined();
       expect(authoredTrue.props.visibility.hidden).toBe(true);
 
       const authoredFalse = child(def, 'authoredFalse');
-      expect(authoredFalse.props.hidden).toBe(false);
+      expect(authoredFalse.props.hidden).toBeUndefined();
       expect(authoredFalse.props.visibility.hidden).toBe(false);
 
       const authoredString = child(def, 'authoredString');
-      expect(authoredString.props.hidden).toBe(OperationKeys.READ);
+      expect(authoredString.props.hidden).toBeUndefined();
       expect(authoredString.props.visibility.hidden).toBe(true);
 
       const authoredMapper = child(def, 'authoredMapper');
       // The authored function reference is kept verbatim, never replaced by its
       // boolean result.
-      expect(authoredMapper.props.hidden).toBe(authoredHiddenMapper);
+      expect(authoredMapper.props.hidden).toBeUndefined();
       expect(authoredMapper.props.visibility.hidden).toBe(true);
       // The engine resolves the authored mapper exactly once per render pass.
       expect(authoredHiddenMapper).toHaveBeenCalledTimes(1);
@@ -487,9 +467,7 @@ describe('NgxRenderingEngine visibility gates', () => {
         namespace: 'tenant:blocked',
       });
       expect(def.renderSatisfied).toBe(true);
-      expect(def.hideSatisfied).toBe(false);
       expect((def.props as any)['visibility'].hidden).toBe(true);
-      expect(def.hideSatisfied).toBe(!(def.props as any)['visibility'].hidden);
       // @hideFor is a gate, not authored `hidden`.
       expect((def.props as Record<string, unknown>)['hidden']).toBeUndefined();
       expect(def.children?.map((c: any) => c.props?.name)).toEqual(['name']);
@@ -510,9 +488,7 @@ describe('NgxRenderingEngine visibility gates', () => {
         operation: OperationKeys.READ,
       });
       expect(def.renderSatisfied).toBe(true);
-      expect(def.hideSatisfied).toBe(false);
       expect((def.props as any)['visibility'].hidden).toBe(true);
-      expect(def.hideSatisfied).toBe(!(def.props as any)['visibility'].hidden);
       // Class @hidden() is a gate on visibility, never authored props.hidden.
       expect((def.props as Record<string, unknown>)['hidden']).toBeUndefined();
       expect(def.children?.map((c: any) => c.props?.name)).toEqual(['name']);
@@ -558,7 +534,7 @@ describe('NgxRenderingEngine visibility gates', () => {
       );
     }
 
-    it('keeps the @hideOn operations array and resolved hideSatisfied on a required field', () => {
+    it('keeps the @hideOn operations array and no authored hidden on a required field', () => {
       const instance = new MandatoryHideModel({
         hiddenRequired: 'kept',
         always: 'a',
@@ -569,11 +545,9 @@ describe('NgxRenderingEngine visibility gates', () => {
       });
       const field = child(def, 'hiddenRequired');
       expect(field).toBeDefined();
-      // Authoring @hideOn(CREATE) keeps the operations array on props.hidden.
-      expect(field.props.hidden).toEqual([OperationKeys.CREATE]);
+      // Authoring @hideOn(CREATE) resolves into visibility.hidden only.
+      expect(field.props.hidden).toBeUndefined();
       expect(field.props.visibility.hidden).toBe(true);
-      expect(field.props.hideSatisfied).toBe(!field.props.visibility.hidden);
-      expect(field.hideSatisfied).toBe(!field.props.visibility.hidden);
       expect(field.props.required).toBe(true);
     });
 
@@ -606,8 +580,7 @@ describe('NgxRenderingEngine visibility gates', () => {
         }
       );
       const field = child(def, 'hiddenRequired');
-      expect(field.props.hidden).toEqual([OperationKeys.CREATE]);
-      expect(field.props.hideSatisfied).toBe(false);
+      expect(field.props.hidden).toBeUndefined();
 
       const form = buildForm(def);
       const control = form.get('hiddenRequired');
@@ -629,7 +602,6 @@ describe('NgxRenderingEngine visibility gates', () => {
       expect(hiddenField.props.visibility.hidden).toBe(true);
       // @hideFor is a gate, not authored hidden.
       expect(hiddenField.props.hidden).toBeUndefined();
-      expect(hiddenField.props.hideSatisfied).toBe(!hiddenField.props.visibility.hidden);
 
       const form = buildForm(def);
       expect(form.get('betaHidden')).toBeNull();
@@ -688,9 +660,7 @@ describe('NgxRenderingEngine visibility gates', () => {
         operation: OperationKeys.READ,
         namespace: 'tenant:blocked',
       });
-      expect(def.hideSatisfied).toBe(false);
       expect((def.props as any)['visibility'].hidden).toBe(true);
-      expect(def.hideSatisfied).toBe(!(def.props as any)['visibility'].hidden);
       expect((def.props as Record<string, unknown>)['hidden']).toBeUndefined();
 
       const form = buildForm(def);
@@ -706,7 +676,6 @@ describe('NgxRenderingEngine visibility gates', () => {
         namespace: 'tenant:blocked',
         includeHidden: true,
       });
-      expect(def.hideSatisfied).toBe(false);
 
       const form = buildForm(def);
       const control = form.get('name');
@@ -747,7 +716,6 @@ describe('NgxRenderingEngine visibility gates', () => {
         new ClassHideFieldRenderModel({ hidden: 'h', renderGated: 'r' }),
         { operation: OperationKeys.CREATE, namespace: 'tenant:blocked' }
       );
-      expect(def.hideSatisfied).toBe(false);
       expect((def.props as any)['visibility'].hidden).toBe(true);
       expect((def.props as Record<string, unknown>)['hidden']).toBeUndefined();
       expect(def.children?.map((c: any) => c.props?.name)).toEqual(['hidden']);
@@ -757,21 +725,19 @@ describe('NgxRenderingEngine visibility gates', () => {
       expect(form.get('renderGated')).toBeNull();
     });
 
-    it('keeps the timestamp operations arrays and resolved hideSatisfied (PTP shape)', () => {
+    it('keeps the timestamp operations arrays and no authored hidden (PTP shape)', () => {
       const def = engine.getDecorators(
         new TimestampedModel({ name: 'product' }),
         { operation: OperationKeys.CREATE, namespace: 'tenant:alpha' }
       );
       const createdAt = child(def, 'createdAt');
       const updatedAt = child(def, 'updatedAt');
-      // Contract v2: authored operations stay an array, never `true`; the
-      // resolved decision lives only on visibility.hidden.
-      expect(createdAt?.props?.hidden).toEqual([OperationKeys.CREATE, OperationKeys.UPDATE]);
-      expect(updatedAt?.props?.hidden).toEqual([OperationKeys.CREATE, OperationKeys.UPDATE]);
+      // Authored visibility is an input only: no `props.hidden` is emitted; the
+      // resolved decision lives only on `visibility.hidden`.
+      expect(createdAt?.props.hidden).toBeUndefined();
+      expect(updatedAt?.props.hidden).toBeUndefined();
       expect(createdAt?.props?.visibility.hidden).toBe(true);
       expect(updatedAt?.props?.visibility.hidden).toBe(true);
-      expect(createdAt?.props?.hideSatisfied).toBe(!createdAt?.props?.visibility.hidden);
-      expect(updatedAt?.props?.hideSatisfied).toBe(!updatedAt?.props?.visibility.hidden);
     });
 
     it('excludes hidden timestamp controls and payload keys for CREATE (PTP shape)', () => {

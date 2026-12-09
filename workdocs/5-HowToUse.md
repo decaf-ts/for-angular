@@ -401,13 +401,11 @@ onMonthChange(event: CalendarMonthChangeEvent): void {
 
 ## Forms and hidden fields
 
-`for-angular` follows the **UI visibility contract v2**
-(`UI_VISIBILITY_CONTRACT_VERSION = 2`, emitted by
-`@decaf-ts/ui-decorators` 1.4.0). Visibility is resolved exactly once by the
-`ui-decorators` rendering engine into one boolean, `props.visibility.hidden`.
-Every `for-angular` consumer — the layout, the CRUD field, the rendering engine
-and `NgxFormService` — reads only that boolean and never re-evaluates authored
-metadata; the package floor is therefore `@decaf-ts/ui-decorators@^1.4.0`.
+`ui-decorators` owns the visibility interface and resolves visibility exactly
+once into one boolean, `props.visibility.hidden`. `for-angular` implements that
+interface: every consumer — the layout, the CRUD field, the rendering engine and
+`NgxFormService` — reads only that boolean and never re-evaluates authored
+metadata. There is no contract version or shared fixture.
 
 Two kinds of authored visibility exist and they have different DOM effects:
 
@@ -449,12 +447,12 @@ hidden — `includeHidden` restores participation, not visibility.
 createdAt!: Date;
 ```
 
-`props.hidden` is deprecated authored metadata: the engine may resolve it once
-into `visibility.hidden`, but a UI consumer never reads it, and
-`props.hideSatisfied` is only a deprecated transitional mirror. Both are
-scheduled for removal in contract v3 — read `props.visibility.hidden` instead.
+`props.hidden` is an authored input only: the engine resolves it once into
+`visibility.hidden` and strips it from engine output. `hideSatisfied` is
+removed; there is no mirror on the definition or its props. Read
+`props.visibility.hidden` instead.
 
-### How visibility is resolved (contract v2)
+### How visibility is resolved
 
 1. The engine reads the visibility gates (`@hideOn`, `@hideFor`, `@hidden`,
    `@showFor`/`@renderIf`, class-level `@hidden`) and any authored
@@ -464,29 +462,17 @@ scheduled for removal in contract v3 — read `props.visibility.hidden` instead.
    boolean, `props.visibility.hidden`, onto the emitted field definition.
    Render-gate failure is carried separately as `renderSatisfied: false`, which
    removes the node instead of hiding it.
-3. Consumers read only `props.visibility.hidden === true`; none of them
-   re-invokes an authored `props.hidden` mapper or re-evaluates an operation or
-   namespace array during change detection.
-4. In development the Angular engine fails fast with an `InternalError` when an
-   emitted definition is missing a boolean `visibility.hidden`, so a stale
-   `ui-decorators` build cannot silently fall back to the old union semantics.
+3. Consumers read only `props.visibility.hidden`; none of them re-invokes an
+   authored `props.hidden` mapper or re-evaluates an operation or namespace
+   array during change detection.
+4. The engine returns `ResolvedFieldDefinition`, whose `children` are
+   recursively `ResolvedFieldDefinition`s, so the boolean is guaranteed by the
+   types at every depth. There is no runtime contract assertion and no
+   development/production branch.
 
-Run `npm run test:visibility-contract` to exercise the contract-v2 suite in
-`tests/visibility-contract/`. It loads the shared `ui-visibility.contract.json`
-fixture (SHA-256 verified) against the workspace `@decaf-ts/ui-decorators`
-1.4.0 build and asserts `UI_VISIBILITY_CONTRACT_VERSION === 2`, so a stale
-1.2.0/1.3.x copy fails instead of turning the suite green. The default Jest run
-ignores that folder and runs the in-source
-`src/lib/engine/visibility.spec.ts` instead.
-
-For the release gates, `npm run contract:compat` packs the workspace
-`@decaf-ts/ui-decorators`, installs that tarball into `node_modules` for the run
-(restored afterwards) and runs the same matrix, failing on a stale/duplicate
-resolution, fixture-hash drift, or a declared range that rejects the pin;
-`npm run contract:parity` verifies exactly one resolved version equal to the
-workspace pin. `publish-on-release.yaml` runs `contract:compat` before
-`npm publish`, so a for-angular release cannot ship against an older
-ui-decorators contract.
+`src/lib/engine/visibility.spec.ts` runs in the default Jest suite and covers
+hide vs render gates, class gates, form participation and authored `hidden`
+resolution.
 
 ## Demo pages
 

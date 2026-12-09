@@ -16,14 +16,6 @@ const config = {
     '/tests/scrum/functional',
     // Gantt browser E2E specs run through tests/gantt/playwright.config.ts.
     '/tests/gantt/playwright',
-    // The dedicated contract-v2 visibility suite is owned by
-    // `tests/visibility-contract/jest.config.cjs` /
-    // `npm run test:visibility-contract`, which pins `@decaf-ts/ui-decorators`
-    // to the linked workspace build (contract v2: UI_VISIBILITY_CONTRACT_VERSION
-    // === 2) and verifies the shared fixture hash. It stays out of the default
-    // run so that suite resolves that build explicitly. The in-source
-    // `src/lib/engine/visibility.spec.ts` also runs in the default suite.
-    '/tests/visibility-contract',
     // Pre-existing legacy specs that were never run because `src/app` was ignored
     // wholesale; they reference removed/renamed APIs and lack the router/i18n
     // providers the current components need. They are excluded so the standard

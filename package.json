@@ -38,10 +38,6 @@
     "test:components": "jest --runInBand --passWithNoTests src/lib/components",
     "test:services": "jest --runInBand --passWithNoTests src/lib/services",
     "test:graph": "jest --runInBand --passWithNoTests src/diagrams/components/graph",
-    "test:visibility-contract": "jest --config tests/visibility-contract/jest.config.cjs --runInBand",
-    "test:visibility-contract:compat": "UI_VISIBILITY_CONTRACT_MODE=packed jest --config tests/visibility-contract/jest.compat.config.cjs --runInBand",
-    "contract:parity": "node scripts/ui-decorators-parity.mjs",
-    "contract:compat": "node scripts/ui-visibility-contract-compat.mjs",
     "prepare-it-tests": "npx playwright install chromium",
     "lint": "ng lint for-angular",
     "lint-fix": "ng lint --fix",
@@ -140,8 +136,10 @@
     "@decaf-ts/cli": "^0.14.1",
     "@decaf-ts/crypto": "^1.1.0",
     "@decaf-ts/for-nest": "^1.2.0",
+    "@decaf-ts/for-testing": "^1.4.0",
     "@decaf-ts/for-typeorm": "^1.1.0",
     "@decaf-ts/integrations": "^1.4.0",
+    "@decaf-ts/utils": "^2.3.0",
     "@faker-js/faker": "^10.4.0",
     "@google-cloud/secret-manager": "^5.6.0",
     "@google-cloud/storage": "^7.21.0",
@@ -226,9 +224,7 @@
     "typescript-eslint": "8.59.2",
     "xml2js": "^0.6.2",
     "zod": "^4.6.7",
-    "zone.js": "^0.15.1",
-    "@decaf-ts/utils": "^2.3.0",
-    "@decaf-ts/for-testing": "^1.4.0"
+    "zone.js": "^0.15.1"
   },
   "peerDependencies": {
     "@ai-sdk/angular": "^3.0.166",
@@ -392,7 +388,7 @@
     "@decaf-ts/logging": "^1.0.0",
     "@decaf-ts/styles": "^1.1.0",
     "@decaf-ts/transactional-decorators": "^1.0.0",
-    "@decaf-ts/ui-decorators": "^1.4.0",
+    "@decaf-ts/ui-decorators": "^1.5.0",
     "twitter-text": "3.1.0"
   }
 }

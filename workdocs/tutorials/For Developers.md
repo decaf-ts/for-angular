@@ -57,10 +57,6 @@ The following npm scripts are available for development:
 - `test:integration` - runs it tests;
 - `test:all` - runs all tests;
 - `test:circular` - tests for circular dependencies;
-- `test:visibility-contract` - runs the hidden-field/visibility contract-v2 suite against the workspace `@decaf-ts/ui-decorators@1.4.0` build;
-- `test:visibility-contract:compat` - runs the contract-v2 suite against the packed `@decaf-ts/ui-decorators` tarball (used by `contract:compat`);
-- `contract:compat` - packs the workspace `@decaf-ts/ui-decorators`, installs it into `node_modules` for the run (restored afterwards), and runs the shared fixture matrix plus the batch-create regression;
-- `contract:parity` - checks that `npm ls @decaf-ts/ui-decorators` resolves exactly one version equal to the workspace pin and that the declared range accepts it;
 - `coverage` - runs all tests, calculates coverage (html/csv), generates a test report (HTML and junit) and generates badges for readme;
 - `prepare-pr`: same as prepare-release,
 - `lint` - runs es lint on the code folder;
@@ -98,10 +94,6 @@ Preconfigured Jest based testing:
 - `npm run test:all` - include a dist/bundle test under `tests/bundling` (helps with circular dependencies dist test);
 - `npm run test:bundling` - integration tests under the `tests/integration` folder;
 - `npm run test:circular` - stores coverage results under `workdocs/coverage`;
-- `npm run test:visibility-contract` - runs the dedicated `tests/visibility-contract` suite with `tests/visibility-contract/jest.config.cjs`, which pins the workspace `@decaf-ts/ui-decorators@1.4.0` build (via the linked `lib`) and asserts `UI_VISIBILITY_CONTRACT_VERSION === 2` plus the shared fixture hash; the default Jest run ignores that folder and runs the in-source `src/lib/engine/visibility.spec.ts` instead;
-- `npm run test:visibility-contract:compat` - runs the packed-tarball variant of that suite; the script sets `UI_VISIBILITY_CONTRACT_MODE=packed`;
-- `npm run contract:compat` - reproduces the `contract-compat` CI job: packs the workspace `@decaf-ts/ui-decorators`, swaps it into `node_modules` for the run (restored in a `finally` block), then runs the shared matrix; fails on a stale/duplicate resolution, fixture-hash drift, or a declared range that rejects the pin;
-- `npm run contract:parity` - reproduces the duplicate/parity gate; strict manifest-version parity is enforced in packed mode (CI), while a workspace-linked local install reports the link instead;
 - `npm run coverage` - stores coverage & test reports under `workdocs/reports`;
 - Coverage and test results will become part of exported docs;
 - ignores `cli.ts` from coverage since that is an executable file;
@@ -153,7 +145,6 @@ The template comes with ci/cd for :
   - pages: builds the documentation and deploys to GitHub pages
   - release-on-tag: issues a release when the tag does not contain `-no-ci` string
   - publish-on-release: publishes to package registry (following the release) when the tag does not contain the `-no-ci` string
-  - contract-compat: `visibility-contract-compat.yaml` packs the just-built workspace ui-decorators and runs the contract-v2 compat matrix; `publish-on-release` requires it as the `contract-compat` job before publishing, so a release cannot ship against an older contract
   - Requires Variables:
     - CONSECUTIVE_ACTION_TRIGGER: secret to enable actions to trigger other actions;
     - NPM_TOKEN: npm registry token

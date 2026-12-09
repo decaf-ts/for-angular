@@ -10,14 +10,22 @@
 
 import { Component, Input, OnInit } from '@angular/core';
 import { Primitives } from '@decaf-ts/decorator-validation';
-import { LayoutGridGaps, UIElementMetadata } from '@decaf-ts/ui-decorators';
+import {
+  LayoutGridGaps,
+  ResolvedFieldDefinition,
+  UIElementMetadata,
+} from '@decaf-ts/ui-decorators';
 import { IonButton } from '@ionic/angular/standalone';
 import { TranslatePipe } from '@ngx-translate/core';
 import { IconComponent } from '../icon/icon.component';
 import { Dynamic } from '../../engine/decorators';
 import { IBaseCustomEvent, IComponentProperties } from '../../engine/interfaces';
 import { NgxParentComponentDirective } from '../../engine/NgxParentComponentDirective';
-import { KeyValue, LayoutGridGap } from '../../engine/types';
+import {
+  AngularFieldDefinition,
+  KeyValue,
+  LayoutGridGap,
+} from '../../engine/types';
 import { asLength, filterString } from '../../utils/helpers';
 import { CardComponent } from '../card/card.component';
 import { ComponentRendererComponent } from '../component-renderer/component-renderer.component';
@@ -280,16 +288,18 @@ export class LayoutComponent extends NgxParentComponentDirective implements OnIn
 
   /**
    * @description Determines whether a layout child is hidden for the current render.
-   * @summary Reads the single contract-v2 visibility decision, `props.visibility.hidden`,
+   * @summary Reads the single visibility decision, `props.visibility.hidden`,
    * that the rendering engine resolves once with the full operation, namespace and
    * feature-flag context. The engine owns the resolution; this method only reads the
    * resulting boolean and never re-evaluates authored `props.hidden` metadata.
    *
-   * @param {KeyValue} child - The layout child whose resolved visibility is read.
+   * @param {ResolvedFieldDefinition} child - The layout child whose resolved visibility is read.
    * @returns {boolean} `true` when the child must be hidden, otherwise `false`.
    * @memberOf LayoutComponent
    */
-  isHidden(child: KeyValue): boolean {
-    return child?.['props']?.['visibility']?.['hidden'] === true;
+  isHidden(child: {
+    props: ResolvedFieldDefinition<AngularFieldDefinition>['props'];
+  }): boolean {
+    return child.props.visibility.hidden;
   }
 }

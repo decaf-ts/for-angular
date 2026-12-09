@@ -26,17 +26,16 @@ import { Constructor } from '@decaf-ts/decoration';
 import { Model, ModelKeys, Primitives } from '@decaf-ts/decorator-validation';
 import {
   DecafComponent,
-  FieldDefinition,
   IDecafModal,
   IDecafRouter,
   IDecafSpinner,
   IDecafToast,
   RenderingEngine,
+  ResolvedFieldDefinition,
 } from '@decaf-ts/ui-decorators';
 import { LoadingOptions, ModalOptions, ToastOptions } from '@ionic/angular/standalone';
 import type { ModalComponent } from '../components/modal/modal.component';
 import { NgxFormService } from '../services/NgxFormService';
-import { isDevelopmentMode } from '../utils';
 import { getNgxSpinner } from '../utils/NgxSpinner';
 import { getNgxToast } from '../utils/NgxToast';
 import { AngularEngineKeys, BaseComponentProps } from './constants';
@@ -212,7 +211,7 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
    * @memberOf module:lib/engine/NgxRenderingEngine
    */
   private fromFieldDefinition(
-    fieldDef: FieldDefinition<AngularFieldDefinition>,
+    fieldDef: ResolvedFieldDefinition<AngularFieldDefinition>,
     vcr: ViewContainerRef,
     injector: Injector,
     tpl: TemplateRef<unknown>,
@@ -234,12 +233,13 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
     const { inputs: possibleInputs } = componentMetadata;
     const inputs = { ...fieldDef.props };
 
-    // Contract v2: the engine already resolved visibility once into
+    // The engine already resolved visibility once into
     // `props.visibility.hidden`. A hidden-but-rendered definition (or a hidden
     // ancestor root) still renders, but its subtree does not join the form
     // unless the explicit `includeHidden` opt-in is set.
-    const includeHidden = inputs?.['includeHidden'] === true || (fieldDef.props as KeyValue)?.['includeHidden'] === true;
-    const hiddenDefinition = !includeHidden && (inheritedHidden || inputs?.['visibility']?.['hidden'] === true);
+    const includeHidden =
+      inputs?.['includeHidden'] === true || (fieldDef.props as KeyValue)?.['includeHidden'] === true;
+    const hiddenDefinition = !includeHidden && (inheritedHidden || inputs.visibility.hidden);
 
     const result: AngularDynamicOutput = {
       component,
@@ -283,8 +283,7 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
         const childIncludeHidden =
           includeHidden || (child.props as KeyValue)?.['includeHidden'] === true;
         const childHidden =
-          !childIncludeHidden &&
-          (hiddenDefinition || child.props?.['visibility']?.['hidden'] === true);
+          !childIncludeHidden && (hiddenDefinition || child.props.visibility.hidden);
         if (!readonly) {
           if (!childHidden)
             NgxFormService.addControlFromProps(registryFormId, child.props, {
@@ -425,8 +424,8 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
         return !isMapped;
       });
 
-      if (unmappedKeys.length > 0 && isDevelopmentMode())
-        getLogger(this.createHostComponent).warn(
+      if (unmappedKeys.length > 0)
+        getLogger(this.createHostComponent).debug(
           `Unmapped input properties for component ${component}: ${unmappedKeys.join(', ')}`
         );
 
@@ -448,38 +447,14 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
    * global properties.
    * @param {Model} model - The model to extract decorators from
    * @param {Record<string, unknown>} globalProps - Global properties to include in the field definition
-   * @return {FieldDefinition<AngularFieldDefinition>} The field definition generated from the model
+   * @return {ResolvedFieldDefinition<AngularFieldDefinition>} The field definition generated from the model
    * @memberOf module:lib/engine/NgxRenderingEngine
    */
-  getDecorators(model: Model, globalProps: Record<string, unknown>): FieldDefinition<AngularFieldDefinition> {
-    const definition = this.toFieldDefinition(model, globalProps);
-    this.assertResolvedVisibility(definition);
-    return definition;
-  }
-
-  /**
-   * @description Verifies the contract-v2 visibility payload on engine output.
-   * @summary In development mode, fails fast when a rendered definition -- root or
-   * nested child -- does not carry a boolean `props.visibility.hidden`. The engine
-   * resolves visibility exactly once; a consumer must never fall back to authored
-   * metadata, so a stale ui-decorators build surfaces as an immediate error.
-   * @param {FieldDefinition<AngularFieldDefinition>} fieldDef - Root definition to verify.
-   * @throws {InternalError} When any definition is missing the resolved boolean.
-   * @private
-   * @memberOf module:lib/engine/NgxRenderingEngine
-   */
-  private assertResolvedVisibility(fieldDef: FieldDefinition<AngularFieldDefinition>): void {
-    if (!isDevelopmentMode()) return;
-    const visit = (definition: FieldDefinition<AngularFieldDefinition>): void => {
-      const hidden = (definition.props as KeyValue | undefined)?.['visibility']?.['hidden'];
-      if (typeof hidden !== 'boolean') {
-        throw new InternalError(
-          `Contract v2 violation: "${definition.tag}" is missing a boolean props.visibility.hidden on engine output.`
-        );
-      }
-      (definition.children || []).forEach(visit);
-    };
-    visit(fieldDef);
+  getDecorators(
+    model: Model,
+    globalProps: Record<string, unknown>
+  ): ResolvedFieldDefinition<AngularFieldDefinition> {
+    return this.toFieldDefinition(model, globalProps);
   }
 
   /**
@@ -542,7 +517,6 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
       this._model = model;
       const formId = `${Date.now()}`.toUpperCase();
       const fieldDef = this.toFieldDefinition(model, globalProps);
-      this.assertResolvedVisibility(fieldDef);
       const props = fieldDef.props as Partial<IFormComponentProperties>;
       if (!NgxRenderingEngine._operation) NgxRenderingEngine._operation = props?.operation || undefined;
       const isArray = (props?.pages && (props?.pages as number) >= 1) || props?.multiple === true;

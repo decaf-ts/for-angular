@@ -2,9 +2,10 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { NavController } from '@ionic/angular/standalone';
 import { TranslateLoader, TranslateModule, TranslateParser } from '@ngx-translate/core';
+import { ResolvedFieldDefinition } from '@decaf-ts/ui-decorators';
 import { ForAngularCommonModule } from '../../for-angular-common.module';
 import { I18nFakeLoader, I18nParser } from '../../i18n';
-import { KeyValue } from '../../engine/types';
+import { AngularFieldDefinition } from '../../engine/types';
 import { LayoutComponent } from './layout.component';
 
 const navControllerMock = {
@@ -22,20 +23,24 @@ const imports = [
   }),
 ];
 
-function childWithVisibility(hidden: unknown): KeyValue {
-  return { props: { visibility: { hidden } } } as KeyValue;
+type LayoutChild = {
+  props: ResolvedFieldDefinition<AngularFieldDefinition>['props'];
+};
+
+function childWithVisibility(hidden: boolean): LayoutChild {
+  return { props: { visibility: { hidden } } } as LayoutChild;
 }
 
 function childWithAuthoredHidden(
   hidden: unknown,
-  visibility?: { hidden: unknown }
-): KeyValue {
-  const props: Record<string, unknown> = { hidden };
-  if (visibility !== undefined) props['visibility'] = visibility;
-  return { props } as KeyValue;
+  resolved = false
+): LayoutChild {
+  return {
+    props: { hidden, visibility: { hidden: resolved } },
+  } as LayoutChild;
 }
 
-describe('LayoutComponent isHidden (contract v2)', () => {
+describe('LayoutComponent isHidden', () => {
   let component: LayoutComponent;
   let fixture: ComponentFixture<LayoutComponent>;
 
@@ -54,22 +59,9 @@ describe('LayoutComponent isHidden (contract v2)', () => {
     expect(component.isHidden(childWithVisibility(false))).toBe(false);
   });
 
-  it('treats a missing/undefined visibility or non-boolean hidden as visible', () => {
-    expect(component.isHidden(childWithVisibility(undefined))).toBe(false);
-    expect(component.isHidden(childWithVisibility(null))).toBe(false);
-    expect(component.isHidden(childWithVisibility('true'))).toBe(false);
-    expect(component.isHidden(childWithVisibility(1))).toBe(false);
-  });
-
-  it('treats a missing child/props as visible', () => {
-    expect(component.isHidden(undefined as unknown as KeyValue)).toBe(false);
-    expect(component.isHidden({} as KeyValue)).toBe(false);
-    expect(component.isHidden({ props: {} } as KeyValue)).toBe(false);
-  });
-
   it('never evaluates the authored hidden union (arrays, strings, mappers)', () => {
-    // Contract v2: the engine, not the layout, resolves authored metadata. An
-    // authored shape alone must never hide a column and must never be invoked.
+    // The engine, not the layout, resolves authored metadata. An authored
+    // shape alone must never hide a column and must never be invoked.
     const mapper = jest.fn(() => true);
     const throwing = jest.fn(() => {
       throw new Error('mapper should not be called by the layout');
@@ -94,13 +86,10 @@ describe('LayoutComponent isHidden (contract v2)', () => {
     expect(throwing).not.toHaveBeenCalled();
   });
 
-  it('lets the resolved visibility override any authored hidden value', () => {
-    // Authored says hidden, resolved says visible.
-    expect(component.isHidden(childWithAuthoredHidden(true, { hidden: false }))).toBe(false);
-    // Authored says visible, resolved says hidden.
-    expect(component.isHidden(childWithAuthoredHidden(false, { hidden: true }))).toBe(true);
-    // Authored operation array for the current op but resolved visible.
-    expect(component.isHidden(childWithAuthoredHidden(['create'], { hidden: false }))).toBe(false);
+  it('returns the resolved visibility regardless of authored hidden', () => {
+    expect(component.isHidden(childWithAuthoredHidden(true, false))).toBe(false);
+    expect(component.isHidden(childWithAuthoredHidden(false, true))).toBe(true);
+    expect(component.isHidden(childWithAuthoredHidden(['create'], false))).toBe(false);
   });
 
   it('does not throw for any authored hidden shape', () => {
