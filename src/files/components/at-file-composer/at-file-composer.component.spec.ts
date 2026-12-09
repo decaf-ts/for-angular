@@ -4,7 +4,9 @@ import {
   HttpTestingController,
   provideHttpClientTesting,
 } from "@angular/common/http/testing";
+import { of, throwError } from "rxjs";
 import { AtFileComposerComponent } from "./at-file-composer.component";
+import { AtFileService } from "../../services/AtFileService";
 import type { AtFileSearchResult, AtFileSettings } from "../../types";
 
 const SETTINGS: AtFileSettings = {
@@ -219,6 +221,73 @@ describe("AtFileComposerComponent", () => {
     expect(alert.textContent?.trim().length).toBeGreaterThan(0);
     http.expectNone("/files/search");
     expect(element(fixture).querySelector(".at-file-picker")).toBeNull();
+  });
+
+  it("renders a plain object error body as JSON, never [object Object]", () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      imports: [AtFileComposerComponent],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        {
+          provide: AtFileService,
+          useValue: {
+            getSettings: () => of(SETTINGS),
+            search: () =>
+              throwError(() => ({ code: "E_INDEX", detail: "index down" })),
+          },
+        },
+      ],
+    });
+
+    const fixture = TestBed.createComponent(AtFileComposerComponent);
+    fixture.detectChanges();
+    fixture.detectChanges();
+
+    const alert = element(fixture).querySelector(
+      ".at-file-composer__error"
+    ) as HTMLElement;
+    expect(alert).not.toBeNull();
+    const text = alert.textContent ?? "";
+    expect(text).not.toContain("[object Object]");
+    expect(text).toContain("E_INDEX");
+    expect(text).toContain("index down");
+  });
+
+  it("renders an object error body's message field without JSON stringifying it", () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      imports: [AtFileComposerComponent],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        {
+          provide: AtFileService,
+          useValue: {
+            getSettings: () => of(SETTINGS),
+            search: () =>
+              throwError(() => ({
+                message: "workspace index unavailable",
+                code: "E_INDEX",
+              })),
+          },
+        },
+      ],
+    });
+
+    const fixture = TestBed.createComponent(AtFileComposerComponent);
+    fixture.detectChanges();
+    fixture.detectChanges();
+
+    const alert = element(fixture).querySelector(
+      ".at-file-composer__error"
+    ) as HTMLElement;
+    expect(alert).not.toBeNull();
+    const text = alert.textContent ?? "";
+    expect(text).toContain("workspace index unavailable");
+    expect(text).not.toContain("[object Object]");
+    expect(text).not.toContain('"message"');
   });
 
   it("stays inert when the feature is disabled in settings", () => {

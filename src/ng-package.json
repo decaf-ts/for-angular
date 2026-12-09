@@ -37,6 +37,11 @@
       "output": "diagrams/assets"
     },
     {
+      "glob": "*.scss",
+      "input": "harness-ui/theme",
+      "output": "harness-ui/theme"
+    },
+    {
       "glob": "README.md",
       "input": "kanban",
       "output": "kanban"

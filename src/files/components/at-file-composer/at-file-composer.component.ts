@@ -256,8 +256,27 @@ export class AtFileComposerComponent implements OnInit {
   }
 
   private fail(error: unknown): void {
-    this.error.set(
-      error instanceof Error ? error.message : String(error)
-    );
+    if (error instanceof Error) {
+      this.error.set(error.message);
+      return;
+    }
+    if (typeof error === "string") {
+      this.error.set(error);
+      return;
+    }
+    if (error && typeof error === "object") {
+      const message = (error as { message?: unknown }).message;
+      if (typeof message === "string" && message.trim().length > 0) {
+        this.error.set(message);
+        return;
+      }
+      try {
+        this.error.set(JSON.stringify(error));
+        return;
+      } catch {
+        // fall through to a safe string form
+      }
+    }
+    this.error.set(String(error));
   }
 }
