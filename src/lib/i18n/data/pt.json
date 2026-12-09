@@ -592,6 +592,138 @@
       "editorPlaceholder": "Selecione um arquivo para abri-lo aqui.",
       "terminal": "Terminal",
       "goUp": "Subir uma pasta"
+    },
+    "studio": {
+      "title": "Studio de Agentes",
+      "action": {
+        "new": "Novo agente",
+        "save": "Guardar",
+        "publish": "Publicar"
+      },
+      "list": {
+        "label": "Biblioteca de agentes",
+        "empty": "Ainda sem agentes"
+      },
+      "editor": {
+        "newTitle": "Novo agente",
+        "editTitle": "Editar agente",
+        "published": "publicado"
+      },
+      "field": {
+        "name": "Nome",
+        "persona": "Persona",
+        "provider": "Fornecedor",
+        "model": "Modelo principal",
+        "cheapModel": "Modelo económico",
+        "fallbackModel": "Modelo de recurso",
+        "tools": "Ferramentas (separadas por vírgulas)",
+        "memory": "Memória",
+        "handoff": "Transferência"
+      },
+      "versions": {
+        "title": "Versões publicadas"
+      },
+      "test": {
+        "title": "Banco de testes",
+        "placeholder": "Envie uma mensagem ao agente",
+        "run": "Executar teste"
+      }
+    },
+    "workflow": {
+      "title": "Fluxos de trabalho",
+      "badge": {
+        "deterministic": "Determinístico",
+        "llm": "LLM",
+        "mixed": "Misto"
+      },
+      "class": {
+        "control": "Controlo",
+        "deterministic": "Determinístico",
+        "llm": "LLM"
+      },
+      "palette": {
+        "title": "Paleta de blocos",
+        "trigger": {
+          "label": "Gatilho",
+          "description": "Ponto de entrada do fluxo"
+        },
+        "llm": {
+          "label": "LLM",
+          "description": "Uma chamada ao modelo"
+        },
+        "agent": {
+          "label": "Agente",
+          "description": "Delegar a um agente Studio"
+        },
+        "human": {
+          "label": "Portão humano",
+          "description": "Pausar para decisão humana"
+        },
+        "command": {
+          "label": "Comando",
+          "description": "Comando determinístico"
+        },
+        "branch": {
+          "label": "Ramificação",
+          "description": "Encaminhamento condicional"
+        },
+        "parallel": {
+          "label": "Paralelo",
+          "description": "Dividir em paralelo"
+        },
+        "merge": {
+          "label": "Junção",
+          "description": "Juntar caminhos paralelos"
+        },
+        "notify": {
+          "label": "Notificar",
+          "description": "Emitir uma notificação"
+        }
+      },
+      "action": {
+        "new": "Novo fluxo",
+        "save": "Guardar",
+        "validate": "Validar",
+        "publish": "Publicar"
+      },
+      "field": {
+        "name": "Nome"
+      },
+      "edges": {
+        "title": "Ligações",
+        "from": "Bloco de origem",
+        "to": "Bloco de destino",
+        "always": "Sempre",
+        "add": "Ligar",
+        "remove": "Remover"
+      },
+      "validation": {
+        "valid": "O fluxo é válido",
+        "invalid": "O fluxo tem problemas"
+      },
+      "run": {
+        "title": "Execução",
+        "input": "Entrada da execução",
+        "start": "Executar",
+        "status": "Estado",
+        "gate": "À espera de decisão em",
+        "block": "Bloco",
+        "cost": "Custo"
+      },
+      "inspector": {
+        "title": "Inspetor de blocos",
+        "empty": "Selecione um bloco para editar",
+        "label": "Etiqueta",
+        "prompt": "Prompt",
+        "model": "Modelo",
+        "agent": "Agente",
+        "pickAgent": "Selecione um agente",
+        "command": "Comando",
+        "condition": "Condição",
+        "options": "Opções de decisão (separadas por vírgulas)",
+        "message": "Mensagem",
+        "remove": "Remover bloco"
+      }
     }
   }
 }

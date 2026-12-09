@@ -16,6 +16,9 @@ import { of } from "rxjs";
 
 import { HarnessUiApi } from "@decaf-ts/for-angular/harness-ui";
 import type {
+  AgentProfileVersionView,
+  AgentProfileView,
+  AgentTestBenchResult,
   BoardColumnView,
   BoardIntakeResult,
   BoardSourceDescriptor,
@@ -27,6 +30,12 @@ import type {
   TaskStatus,
   TaskView,
   WorkspaceDirectoryResult,
+  WorkflowBlock,
+  WorkflowDocument,
+  WorkflowRunView,
+  WorkflowValidationIssue,
+  WorkflowVersionView,
+  WorkflowView,
   WorkspaceFileText,
   WorkspaceView,
 } from "../api/types";
@@ -64,7 +73,26 @@ export type HarnessApiMethod =
   | "updateProject"
   | "workspaces"
   | "workspaceFiles"
-  | "workspaceFile";
+  | "workspaceFile"
+  | "agents"
+  | "agent"
+  | "createAgent"
+  | "updateAgent"
+  | "publishAgent"
+  | "agentVersions"
+  | "testAgent"
+  | "workflows"
+  | "workflow"
+  | "createWorkflow"
+  | "updateWorkflow"
+  | "deleteWorkflow"
+  | "validateWorkflowDocument"
+  | "publishWorkflow"
+  | "workflowVersions"
+  | "runWorkflow"
+  | "workflowRuns"
+  | "workflowRun"
+  | "resumeWorkflowRun";
 
 export type FakeHarnessApi = Record<HarnessApiMethod, jest.Mock>;
 
@@ -190,6 +218,224 @@ export function fileText(
 }
 
 /**
+ * @description a fake {@link AgentProfileView} for specs.
+ * @summary Merges `overrides` onto a minimal profile; `id` and `name` are required.
+ * @returns {AgentProfileView}
+ * @function agentProfileView
+ */
+export function agentProfileView(
+  overrides: Partial<AgentProfileView> & { id: string; name: string }
+): AgentProfileView {
+  return {
+    description: undefined,
+    persona: "",
+    provider: undefined,
+    model: "mock-model",
+    cheapModel: undefined,
+    fallbackModel: undefined,
+    tools: [],
+    memory: undefined,
+    handoff: undefined,
+    settings: undefined,
+    revision: 0,
+    publishedRevision: undefined,
+    createdAt: NOW,
+    updatedAt: NOW,
+    publishedAt: undefined,
+    ...overrides,
+  };
+}
+
+/**
+ * @description a fake {@link AgentProfileVersionView} for specs.
+ * @summary Merges `overrides` onto a snapshot with a fixed content hash.
+ * @returns {AgentProfileVersionView}
+ * @function agentProfileVersion
+ */
+export function agentProfileVersion(
+  overrides: Partial<AgentProfileVersionView> & {
+    id: string;
+    agentProfileId: string;
+    revision: number;
+  }
+): AgentProfileVersionView {
+  return {
+    contentHash: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    snapshot: {
+      name: "Agent",
+      persona: "",
+      model: "mock-model",
+      tools: [],
+    },
+    createdAt: NOW,
+    ...overrides,
+  };
+}
+
+/**
+ * @description a fake {@link AgentTestBenchResult} for specs.
+ * @summary Merges `overrides` onto a minimal test-bench result.
+ * @returns {AgentTestBenchResult}
+ * @function agentTestBenchResult
+ */
+export function agentTestBenchResult(
+  overrides: Partial<AgentTestBenchResult> = {}
+): AgentTestBenchResult {
+  return {
+    agentProfileId: "agent-1",
+    provider: "mock",
+    model: "mock-model",
+    output: "bench output",
+    inputTokens: 10,
+    outputTokens: 5,
+    totalCost: 0.001,
+    currency: "USD",
+    ...overrides,
+  };
+}
+
+/**
+ * @description a fake {@link WorkflowView.mix} block composition.
+ * @summary Merges `overrides` onto a zeroed per-kind count map.
+ * @returns {BlockMix}
+ * @function blockMix
+ */
+export function blockMix(
+  overrides: Partial<WorkflowView["mix"]> = {}
+): WorkflowView["mix"] {
+  return {
+    badge: "deterministic",
+    deterministic: 0,
+    llm: 0,
+    control: 0,
+    total: 0,
+    counts: {
+      trigger: 0,
+      llm: 0,
+      agent: 0,
+      human: 0,
+      command: 0,
+      branch: 0,
+      parallel: 0,
+      merge: 0,
+      notify: 0,
+    },
+    ...overrides,
+  };
+}
+
+/**
+ * @description a fake {@link WorkflowBlock} for specs.
+ * @summary Returns `{ id, kind, label: id }` merged with `overrides`.
+ * @returns {WorkflowBlock}
+ * @function workflowBlock
+ */
+export function workflowBlock(
+  id: string,
+  kind: WorkflowBlock["kind"],
+  overrides: Partial<WorkflowBlock> = {}
+): WorkflowBlock {
+  return { id, kind, label: id, ...overrides };
+}
+
+/**
+ * @description a fake {@link WorkflowView} for specs.
+ * @summary Merges `overrides` onto a view with a single-trigger document; `id` and `name` are required.
+ * @returns {WorkflowView}
+ * @function workflowView
+ */
+export function workflowView(
+  overrides: Partial<WorkflowView> & { id: string; name: string }
+): WorkflowView {
+  const document: WorkflowDocument = overrides.document ?? {
+    nodes: [workflowBlock("trigger-1", "trigger")],
+    edges: [],
+    entry: "trigger-1",
+  };
+  return {
+    description: undefined,
+    projectId: undefined,
+    revision: 0,
+    publishedRevision: undefined,
+    document,
+    mix: blockMix({ total: document.nodes.length }),
+    badge: "deterministic",
+    valid: true,
+    issues: [],
+    createdAt: NOW,
+    updatedAt: NOW,
+    publishedAt: undefined,
+    ...overrides,
+  };
+}
+
+/**
+ * @description a fake {@link WorkflowVersionView} for specs.
+ * @summary Merges `overrides` onto a published snapshot with a fixed content hash.
+ * @returns {WorkflowVersionView}
+ * @function workflowVersion
+ */
+export function workflowVersion(
+  overrides: Partial<WorkflowVersionView> & {
+    id: string;
+    workflowId: string;
+    revision: number;
+  }
+): WorkflowVersionView {
+  return {
+    contentHash: "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789",
+    document: {
+      nodes: [workflowBlock("trigger-1", "trigger")],
+      edges: [],
+      entry: "trigger-1",
+    },
+    mix: blockMix(),
+    badge: "deterministic",
+    createdAt: NOW,
+    ...overrides,
+  };
+}
+
+/**
+ * @description a fake {@link WorkflowRunView} for specs.
+ * @summary Merges `overrides` onto a succeeded run; `id` and `workflowId` are required.
+ * @returns {WorkflowRunView}
+ * @function workflowRunView
+ */
+export function workflowRunView(
+  overrides: Partial<WorkflowRunView> & { id: string; workflowId: string }
+): WorkflowRunView {
+  return {
+    workflowRevision: 0,
+    status: "succeeded",
+    input: "",
+    results: [],
+    costByBlock: {},
+    totalCost: 0,
+    totalTokens: 0,
+    currency: "USD",
+    startedAt: NOW,
+    updatedAt: NOW,
+    ...overrides,
+  };
+}
+
+/**
+ * @description a fake workflow validation response for specs.
+ * @summary Defaults to `{ valid: true, issues: [] }` and accepts overrides.
+ * @returns {object}
+ * @function workflowValidation
+ */
+export function workflowValidation(
+  overrides: {
+    valid?: boolean;
+    issues?: WorkflowValidationIssue[];
+  } = {}
+): { valid: boolean; issues: WorkflowValidationIssue[] } {
+  return { valid: overrides.valid ?? true, issues: overrides.issues ?? [] };
+}
+
+/**
  * Builds a fully stubbed `HarnessUiApi`. Every method returns a synchronous
  * `of(...)` empty value unless the caller overrides it, so no test reaches the
  * network and no observable timing is involved.
@@ -220,6 +466,43 @@ export function createFakeHarnessApi(
     workspaces: jest.fn(() => of([])),
     workspaceFiles: jest.fn(() => of(directoryResult())),
     workspaceFile: jest.fn(() => of(fileText())),
+    agents: jest.fn(() => of([])),
+    agent: jest.fn(() => of(agentProfileView({ id: "agent-1", name: "Agent" }))),
+    createAgent: jest.fn(() =>
+      of(agentProfileView({ id: "agent-1", name: "Agent" }))
+    ),
+    updateAgent: jest.fn(() =>
+      of(agentProfileView({ id: "agent-1", name: "Agent" }))
+    ),
+    publishAgent: jest.fn(() =>
+      of(agentProfileVersion({ id: "agent-1", agentProfileId: "agent-1", revision: 1 }))
+    ),
+    agentVersions: jest.fn(() => of([])),
+    testAgent: jest.fn(() => of(agentTestBenchResult())),
+    workflows: jest.fn(() => of([])),
+    workflow: jest.fn(() => of(workflowView({ id: "wf-1", name: "Workflow" }))),
+    createWorkflow: jest.fn(() =>
+      of(workflowView({ id: "wf-1", name: "Workflow" }))
+    ),
+    updateWorkflow: jest.fn(() =>
+      of(workflowView({ id: "wf-1", name: "Workflow" }))
+    ),
+    deleteWorkflow: jest.fn(() => of({ removed: true })),
+    validateWorkflowDocument: jest.fn(() => of(workflowValidation())),
+    publishWorkflow: jest.fn(() =>
+      of(workflowVersion({ id: "wf-1:v1", workflowId: "wf-1", revision: 1 }))
+    ),
+    workflowVersions: jest.fn(() => of([])),
+    runWorkflow: jest.fn(() =>
+      of(workflowRunView({ id: "run-1", workflowId: "wf-1" }))
+    ),
+    workflowRuns: jest.fn(() => of([])),
+    workflowRun: jest.fn(() =>
+      of(workflowRunView({ id: "run-1", workflowId: "wf-1" }))
+    ),
+    resumeWorkflowRun: jest.fn(() =>
+      of(workflowRunView({ id: "run-1", workflowId: "wf-1" }))
+    ),
   };
 
   for (const [method, override] of Object.entries(overrides)) {
@@ -251,6 +534,20 @@ export function mountHarness<T>(
 
 export function harnessRoot<T>(fixture: ComponentFixture<T>): HTMLElement {
   return fixture.nativeElement as HTMLElement;
+}
+
+/**
+ * Flushes the microtask that Angular 21's signal/`ngModel` pipeline schedules
+ * and runs one more change detection. TestBed-based component specs that read
+ * `ngModel`-bound DOM values or subscribe-then-render status text need this
+ * after mounting or dispatching an event.
+ */
+export async function settleFixture<T>(
+  fixture: ComponentFixture<T>
+): Promise<void> {
+  await fixture.whenStable();
+  await Promise.resolve();
+  fixture.detectChanges();
 }
 
 export function normalizeText(value: string | null | undefined): string {

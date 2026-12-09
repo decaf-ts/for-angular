@@ -592,6 +592,138 @@
       "editorPlaceholder": "Select a file to open it here.",
       "terminal": "Terminal",
       "goUp": "Go up one folder"
+    },
+    "studio": {
+      "title": "Studio Agents",
+      "action": {
+        "new": "New agent",
+        "save": "Save",
+        "publish": "Publish"
+      },
+      "list": {
+        "label": "Agent library",
+        "empty": "No agents yet"
+      },
+      "editor": {
+        "newTitle": "New agent",
+        "editTitle": "Edit agent",
+        "published": "published"
+      },
+      "field": {
+        "name": "Name",
+        "persona": "Persona",
+        "provider": "Provider",
+        "model": "Primary model",
+        "cheapModel": "Cheap model",
+        "fallbackModel": "Fallback model",
+        "tools": "Tools (comma separated)",
+        "memory": "Memory",
+        "handoff": "Handoff"
+      },
+      "versions": {
+        "title": "Published versions"
+      },
+      "test": {
+        "title": "Test bench",
+        "placeholder": "Send a message to the agent",
+        "run": "Run test"
+      }
+    },
+    "workflow": {
+      "title": "Workflows",
+      "badge": {
+        "deterministic": "Deterministic",
+        "llm": "LLM",
+        "mixed": "Mixed"
+      },
+      "class": {
+        "control": "Control",
+        "deterministic": "Deterministic",
+        "llm": "LLM"
+      },
+      "palette": {
+        "title": "Block palette",
+        "trigger": {
+          "label": "Trigger",
+          "description": "Workflow entry point"
+        },
+        "llm": {
+          "label": "LLM",
+          "description": "A model call"
+        },
+        "agent": {
+          "label": "Agent",
+          "description": "Delegate to a Studio agent"
+        },
+        "human": {
+          "label": "Human gate",
+          "description": "Pause for a human decision"
+        },
+        "command": {
+          "label": "Command",
+          "description": "Deterministic command"
+        },
+        "branch": {
+          "label": "Branch",
+          "description": "Conditional routing"
+        },
+        "parallel": {
+          "label": "Parallel",
+          "description": "Fan out"
+        },
+        "merge": {
+          "label": "Merge",
+          "description": "Join parallel paths"
+        },
+        "notify": {
+          "label": "Notify",
+          "description": "Emit a notification"
+        }
+      },
+      "action": {
+        "new": "New workflow",
+        "save": "Save",
+        "validate": "Validate",
+        "publish": "Publish"
+      },
+      "field": {
+        "name": "Name"
+      },
+      "edges": {
+        "title": "Connections",
+        "from": "From block",
+        "to": "To block",
+        "always": "Always",
+        "add": "Connect",
+        "remove": "Remove"
+      },
+      "validation": {
+        "valid": "Workflow is valid",
+        "invalid": "Workflow has issues"
+      },
+      "run": {
+        "title": "Run",
+        "input": "Run input",
+        "start": "Run",
+        "status": "Status",
+        "gate": "Awaiting decision at",
+        "block": "Block",
+        "cost": "Cost"
+      },
+      "inspector": {
+        "title": "Block inspector",
+        "empty": "Select a block to edit it",
+        "label": "Label",
+        "prompt": "Prompt",
+        "model": "Model",
+        "agent": "Agent",
+        "pickAgent": "Select an agent",
+        "command": "Command",
+        "condition": "Condition",
+        "options": "Decision options (comma separated)",
+        "message": "Message",
+        "remove": "Remove block"
+      }
     }
   }
 }
