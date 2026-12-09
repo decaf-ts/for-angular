@@ -9,6 +9,7 @@ import {
   input,
   signal,
   untracked,
+  viewChild,
 } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { TranslateService } from "@ngx-translate/core";
@@ -18,14 +19,24 @@ import { harnessErrorMessage } from "../api/errors";
 import { layoutGraph, type GraphLayoutNode } from "./graph-layout";
 import type { CycleReport, TaskGraphView } from "../api/types";
 
+const MIN_ZOOM = 1;
+const MAX_ZOOM = 2.5;
+const ZOOM_STEP = 0.25;
+const MAX_AUTO_SCALE = 1.5;
+const MAX_SCALE = 3;
+
 /**
  * @description Task-graph canvas (`ngx-decaf-graph-canvas`).
- * @summary Renders the task DAG produced by {@link layoutGraph} as layered
- * nodes and curved edges, validates it for cycles through {@link HarnessUiApi},
- * and exposes keyboard navigation: arrow keys move focus between nodes and
- * layers, space picks a node, and arrow up/down reorders within a layer. An
- * accessible live region announces each move. Accepts either a supplied `graph`
- * input or loads one for a `projectId`.
+ * @summary Renders the task DAG produced by {@link layoutGraph} as directed,
+ * layered nodes and arrowed edges, validates it for cycles through
+ * {@link HarnessUiApi}, and exposes keyboard navigation: arrow keys move focus
+ * between nodes and layers, space picks a node, and arrow up/down reorders
+ * within a layer. The canvas fills its declared viewport height, centers and
+ * scales a small graph up to a capped fit, scrolls a large one, and never
+ * shrinks node text below its legible floor. Node titles wrap to two lines with
+ * the full title available on hover (`<title>`), keyboard focus, and the
+ * accessible name. Accepts either a supplied `graph` input or loads one for a
+ * `projectId`.
  * @class GraphCanvas
  * @category Harness UI
  */
@@ -56,10 +67,24 @@ import type { CycleReport, TaskGraphView } from "../api/types";
           >
             {{ "harness.common.retry" | translate }}
           </button>
+          @if (!error() && !loading() && layout()?.nodes?.length) {
+            <button
+              type="button"
+              class="harness-graph__button harness-graph__button--ghost"
+              [attr.aria-expanded]="helpOpen()"
+              aria-controls="harness-graph-help-visible"
+              (click)="toggleHelp()"
+            >
+              {{ "harness.graph.helpToggle" | translate }}
+            </button>
+          }
         </div>
       </header>
 
       <p class="harness-graph__sr" aria-live="polite">{{ announcement() }}</p>
+      <p id="harness-graph-help" class="harness-graph__sr">
+        {{ "harness.graph.help" | translate }}
+      </p>
 
       @if (error()) {
         <div class="harness-graph__alert" role="alert">
@@ -68,18 +93,7 @@ import type { CycleReport, TaskGraphView } from "../api/types";
             {{ "harness.common.retry" | translate }}
           </button>
         </div>
-      }
-
-      @if (cycle(); as report) {
-        @if (report.hasCycle) {
-          <div class="harness-graph__cycle" role="alert">
-            <strong>{{ "harness.graph.cycle" | translate }}</strong>
-            <span>{{ report.cycle.join(" → ") }}</span>
-          </div>
-        }
-      }
-
-      @if (loading()) {
+      } @else if (loading()) {
         <p class="harness-graph__state" role="status">
           {{ "harness.graph.loading" | translate }}
         </p>
@@ -89,23 +103,125 @@ import type { CycleReport, TaskGraphView } from "../api/types";
             {{ "harness.graph.empty" | translate }}
           </p>
         } @else {
-          <div class="harness-graph__viewport" [style.max-height.px]="height()">
+          @if (cycle(); as report) {
+            @if (report.hasCycle) {
+              <div class="harness-graph__cycle" role="alert">
+                <strong>{{ "harness.graph.cycle" | translate }}</strong>
+                <span>{{ report.cycle.join(" → ") }}</span>
+              </div>
+            }
+          }
+
+          <div class="harness-graph__toolbar">
+            <div
+              class="harness-graph__legend"
+              role="group"
+              [attr.aria-label]="'harness.graph.legend.title' | translate"
+            >
+              <span class="harness-graph__legend-item">
+                <span class="harness-graph__legend-line harness-graph__legend-line--solid" aria-hidden="true"></span>
+                {{ "harness.graph.legend.decomposes" | translate }}
+              </span>
+              <span class="harness-graph__legend-item">
+                <span class="harness-graph__legend-line harness-graph__legend-line--dashed" aria-hidden="true"></span>
+                {{ "harness.graph.legend.depends" | translate }}
+              </span>
+            </div>
+            <div
+              class="harness-graph__zoom"
+              role="group"
+              [attr.aria-label]="'harness.graph.zoom.group' | translate"
+            >
+              <button
+                type="button"
+                class="harness-graph__zoom-button"
+                [disabled]="!canZoomOut()"
+                [attr.aria-label]="'harness.graph.zoom.out' | translate"
+                (click)="zoomOut()"
+              >
+                −
+              </button>
+              <button
+                type="button"
+                class="harness-graph__zoom-button harness-graph__zoom-button--value"
+                [attr.aria-label]="'harness.graph.zoom.reset' | translate"
+                (click)="resetZoom()"
+              >
+                {{ zoomLabel() }}
+              </button>
+              <button
+                type="button"
+                class="harness-graph__zoom-button"
+                [disabled]="!canZoomIn()"
+                [attr.aria-label]="'harness.graph.zoom.in' | translate"
+                (click)="zoomIn()"
+              >
+                +
+              </button>
+            </div>
+          </div>
+
+          @if (focusedNode(); as focused) {
+            @if (focused.truncated) {
+              <p class="harness-graph__focus-title" role="note">
+                <span class="harness-graph__focus-label">
+                  {{ "harness.graph.fullTitle" | translate }}
+                </span>
+                <strong>{{ focused.title }}</strong>
+              </p>
+            }
+          }
+
+          @if (helpOpen()) {
+            <p id="harness-graph-help-visible" class="harness-graph__help">
+              {{ "harness.graph.help" | translate }}
+            </p>
+          }
+
+          <div
+            #viewport
+            class="harness-graph__viewport"
+            tabindex="0"
+            role="region"
+            [attr.aria-label]="'harness.graph.canvas' | translate"
+            aria-describedby="harness-graph-help"
+            [style.height.px]="height()"
+            (keydown)="onViewportKey($event)"
+          >
             <svg
               class="harness-graph__svg"
               [attr.viewBox]="'0 0 ' + canvas.width + ' ' + canvas.height"
-              [attr.width]="canvas.width"
-              [attr.height]="canvas.height"
+              [style.width.px]="scaledWidth()"
+              [style.height.px]="scaledHeight()"
               role="group"
               [attr.aria-label]="'harness.graph.canvas' | translate"
-              aria-describedby="harness-graph-help"
             >
+              <defs>
+                <marker
+                  id="harness-graph-arrow"
+                  viewBox="0 0 10 10"
+                  refX="9"
+                  refY="5"
+                  markerWidth="7"
+                  markerHeight="7"
+                  orient="auto"
+                  markerUnits="userSpaceOnUse"
+                >
+                  <path
+                    class="harness-graph__arrow"
+                    d="M0,0 L10,5 L0,10 z"
+                    fill="var(--dcf-alias-text-tertiary, CanvasText)"
+                  />
+                </marker>
+              </defs>
               <g class="harness-graph__edges">
-                @for (edge of canvas.edges; track $index) {
+                @for (edge of canvas.edges; track edge.id) {
                   <path
                     class="harness-graph__edge"
                     [class.is-depends]="edge.kind === 'depends'"
                     [class.is-decomposes]="edge.kind === 'decomposes'"
                     [attr.d]="edge.path"
+                    marker-end="url(#harness-graph-arrow)"
                   />
                 }
               </g>
@@ -124,6 +240,7 @@ import type { CycleReport, TaskGraphView } from "../api/types";
                     (keydown)="onKey($event, node)"
                     (click)="togglePick(node)"
                   >
+                    <title>{{ node.title }} — {{ "harness.graph.status." + node.status | translate }}</title>
                     <rect
                       class="harness-graph__node-box"
                       [attr.x]="node.x"
@@ -137,12 +254,14 @@ import type { CycleReport, TaskGraphView } from "../api/types";
                       [attr.x]="node.x + 12"
                       [attr.y]="node.y + 22"
                     >
-                      {{ short(node.title) }}
+                      @for (line of node.lines; track $index) {
+                        <tspan [attr.x]="node.x + 12" [attr.dy]="$index === 0 ? 0 : 16">{{ line }}</tspan>
+                      }
                     </text>
                     <text
                       class="harness-graph__node-status"
                       [attr.x]="node.x + 12"
-                      [attr.y]="node.y + 42"
+                      [attr.y]="node.y + node.height - 9"
                     >
                       {{ "harness.graph.status." + node.status | translate }}
                     </text>
@@ -151,9 +270,6 @@ import type { CycleReport, TaskGraphView } from "../api/types";
               </g>
             </svg>
           </div>
-          <p id="harness-graph-help" class="harness-graph__help">
-            {{ "harness.graph.help" | translate }}
-          </p>
         }
       } @else {
         <p class="harness-graph__state" role="status">
@@ -188,9 +304,11 @@ import type { CycleReport, TaskGraphView } from "../api/types";
       }
       .harness-graph__actions {
         display: flex;
+        flex-wrap: wrap;
         gap: var(--dcf-alias-space-2, 0.5rem);
       }
-      .harness-graph__button {
+      .harness-graph__button,
+      .harness-graph__zoom-button {
         min-height: 36px;
         padding: 0 var(--dcf-alias-space-3, 0.75rem);
         border: 1px solid
@@ -200,15 +318,22 @@ import type { CycleReport, TaskGraphView } from "../api/types";
         color: inherit;
         font: inherit;
         cursor: pointer;
+        transition:
+          background-color var(--dcf-alias-motion-fast, 120ms)
+            var(--dcf-alias-easing-standard, ease),
+          border-color var(--dcf-alias-motion-fast, 120ms)
+            var(--dcf-alias-easing-standard, ease);
       }
       .harness-graph__button--ghost {
         background: transparent;
       }
-      .harness-graph__button:focus-visible {
+      .harness-graph__button:focus-visible,
+      .harness-graph__zoom-button:focus-visible {
         outline: 2px solid var(--dcf-alias-border-focus, Highlight);
         outline-offset: 2px;
       }
-      .harness-graph__button:disabled {
+      .harness-graph__button:disabled,
+      .harness-graph__zoom-button:disabled {
         opacity: 0.5;
         cursor: not-allowed;
       }
@@ -243,26 +368,105 @@ import type { CycleReport, TaskGraphView } from "../api/types";
       .harness-graph__alert p {
         margin: 0;
       }
+      .harness-graph__toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--dcf-alias-space-2, 0.5rem);
+      }
+      .harness-graph__legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--dcf-alias-space-3, 0.75rem);
+        font-size: 0.78rem;
+        color: var(--dcf-alias-text-secondary, color-mix(in srgb, CanvasText 78%, Canvas));
+      }
+      .harness-graph__legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--dcf-alias-space-1, 0.25rem);
+      }
+      .harness-graph__legend-line {
+        display: inline-block;
+        width: 28px;
+        height: 0;
+        border-top: 2px solid var(--dcf-alias-text-tertiary, color-mix(in srgb, CanvasText 55%, Canvas));
+      }
+      .harness-graph__legend-line--dashed {
+        border-top-style: dashed;
+      }
+      .harness-graph__zoom {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--dcf-alias-space-1, 0.25rem);
+      }
+      .harness-graph__zoom-button {
+        min-width: 36px;
+        padding: 0 var(--dcf-alias-space-2, 0.5rem);
+      }
+      .harness-graph__zoom-button--value {
+        font-variant-numeric: tabular-nums;
+        min-width: 56px;
+      }
+      .harness-graph__focus-title {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: var(--dcf-alias-space-2, 0.5rem);
+        margin: 0;
+        padding: var(--dcf-alias-space-2, 0.5rem) var(--dcf-alias-space-3, 0.75rem);
+        border: 1px solid var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 16%, transparent));
+        border-left: 3px solid var(--dcf-alias-brand-primary, Highlight);
+        border-radius: var(--dcf-alias-radius-md, 0.625rem);
+        background: var(--dcf-alias-surface-elevated, Canvas);
+        font-size: 0.85rem;
+      }
+      .harness-graph__focus-label {
+        color: var(--dcf-alias-text-tertiary, color-mix(in srgb, CanvasText 55%, Canvas));
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        font-size: 0.7rem;
+      }
+      .harness-graph__help {
+        margin: 0;
+        padding: var(--dcf-alias-space-2, 0.5rem) var(--dcf-alias-space-3, 0.75rem);
+        border-radius: var(--dcf-alias-radius-md, 0.625rem);
+        background: var(--dcf-alias-surface-layer-1, Canvas);
+        font-size: 0.8rem;
+        color: var(--dcf-alias-text-secondary, color-mix(in srgb, CanvasText 78%, Canvas));
+      }
       .harness-graph__viewport {
+        display: flex;
         overflow: auto;
         border: 1px solid
           var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 14%, transparent));
         border-radius: var(--dcf-alias-radius-md, 0.625rem);
         background: var(--dcf-alias-surface-canvas, Canvas);
+        scroll-padding: var(--dcf-alias-space-2, 0.5rem);
+      }
+      .harness-graph__viewport:focus-visible {
+        outline: 2px solid var(--dcf-alias-border-focus, Highlight);
+        outline-offset: -2px;
       }
       .harness-graph__svg {
         display: block;
-        max-width: 100%;
-        height: auto;
+        flex: 0 0 auto;
+        margin: auto;
       }
       .harness-graph__edge {
         fill: none;
-        stroke: color-mix(in srgb, CanvasText 32%, transparent);
+        stroke: var(--dcf-alias-text-tertiary, color-mix(in srgb, CanvasText 58%, Canvas));
         stroke-width: 2;
+      }
+      .harness-graph__edge.is-decomposes {
+        stroke-dasharray: none;
       }
       .harness-graph__edge.is-depends {
         stroke-dasharray: 6 5;
-        stroke: color-mix(in srgb, CanvasText 42%, transparent);
+      }
+      .harness-graph__arrow {
+        stroke: none;
       }
       .harness-graph__node {
         cursor: pointer;
@@ -272,6 +476,9 @@ import type { CycleReport, TaskGraphView } from "../api/types";
         fill: var(--dcf-alias-surface-elevated, Canvas);
         stroke: color-mix(in srgb, CanvasText 26%, transparent);
         stroke-width: 1.5;
+        transition:
+          fill var(--dcf-alias-motion-fast, 120ms) var(--dcf-alias-easing-standard, ease),
+          stroke var(--dcf-alias-motion-fast, 120ms) var(--dcf-alias-easing-standard, ease);
       }
       .harness-graph__node-title {
         fill: var(--dcf-alias-text-primary, CanvasText);
@@ -297,14 +504,19 @@ import type { CycleReport, TaskGraphView } from "../api/types";
         text-align: center;
         opacity: 0.85;
       }
-      .harness-graph__help {
-        margin: 0;
-        font-size: 0.78rem;
-        opacity: 0.75;
-      }
       @media (max-width: 480px) {
         .harness-graph {
           padding: var(--dcf-alias-space-2, 0.5rem);
+        }
+        .harness-graph__node-title {
+          font-size: 13px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .harness-graph__button,
+        .harness-graph__zoom-button,
+        .harness-graph__node-box {
+          transition: none;
         }
       }
     `,
@@ -316,9 +528,16 @@ export class GraphCanvas {
   private readonly destroyRef = inject(DestroyRef);
   private readonly translate = inject(TranslateService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly viewportRef = viewChild<ElementRef<HTMLElement>>("viewport");
 
+  private resizeObserver: ResizeObserver | null = null;
+  private observedElement: HTMLElement | null = null;
+
+  /** Project whose task graph is loaded when no `graph` is supplied. */
   readonly projectId = input<string | null>(null);
+  /** Pre-supplied task graph; takes precedence over loading by `projectId`. */
   readonly graph = input<TaskGraphView | null>(null);
+  /** Declared viewport height of the scrollable canvas, in pixels. */
   readonly height = input(420);
 
   readonly view = signal<TaskGraphView | null>(null);
@@ -329,6 +548,9 @@ export class GraphCanvas {
   readonly focusedId = signal<string | null>(null);
   readonly pickedId = signal<string | null>(null);
   readonly announcement = signal("");
+  readonly zoom = signal(1);
+  readonly helpOpen = signal(false);
+  readonly viewportWidth = signal(0);
 
   readonly effectiveView = computed<TaskGraphView | null>(
     () => this.graph() ?? this.view()
@@ -341,7 +563,42 @@ export class GraphCanvas {
     return layoutGraph(order ? { ...view, order } : view);
   });
 
+  readonly focusedNode = computed<GraphLayoutNode | null>(
+    () => this.layout()?.nodes.find((node) => node.id === this.focusedId()) ?? null
+  );
+
+  readonly autoScale = computed(() => {
+    const canvas = this.layout();
+    if (!canvas || !canvas.nodes.length) return 1;
+    const width = this.viewportWidth();
+    const height = this.height();
+    const fitW = width > 0 ? width / canvas.width : Number.POSITIVE_INFINITY;
+    const fitH = height > 0 ? height / canvas.height : Number.POSITIVE_INFINITY;
+    const fit = Math.min(fitW, fitH);
+    if (!Number.isFinite(fit)) return 1;
+    return fit >= 1 ? Math.min(fit, MAX_AUTO_SCALE) : 1;
+  });
+
+  readonly scale = computed(() =>
+    Math.min(MAX_SCALE, Math.max(MIN_ZOOM, this.autoScale() * this.zoom()))
+  );
+
+  readonly scaledWidth = computed(() =>
+    Math.round((this.layout()?.width ?? 0) * this.scale())
+  );
+
+  readonly scaledHeight = computed(() =>
+    Math.round((this.layout()?.height ?? 0) * this.scale())
+  );
+
+  readonly zoomLabel = computed(() => `${Math.round(this.scale() * 100)}%`);
+
   constructor() {
+    this.destroyRef.onDestroy(() => this.resizeObserver?.disconnect());
+    effect(() => {
+      const element = this.viewportRef()?.nativeElement ?? null;
+      untracked(() => this.observeViewport(element));
+    });
     effect(() => {
       const supplied = this.graph();
       if (supplied) {
@@ -401,8 +658,95 @@ export class GraphCanvas {
       });
   }
 
-  short(title: string): string {
-    return title.length > 22 ? `${title.slice(0, 21)}…` : title;
+  /**
+   * @description Increase the manual zoom by one step, capped at the maximum.
+   * @returns {void}
+   */
+  zoomIn(): void {
+    this.zoom.update((value) => Math.min(MAX_ZOOM, round(value + ZOOM_STEP)));
+  }
+
+  /**
+   * @description Decrease the manual zoom by one step, floored at 100%.
+   * @returns {void}
+   */
+  zoomOut(): void {
+    this.zoom.update((value) => Math.max(MIN_ZOOM, round(value - ZOOM_STEP)));
+  }
+
+  /**
+   * @description Reset the manual zoom factor back to 100%.
+   * @returns {void}
+   */
+  resetZoom(): void {
+    this.zoom.set(1);
+  }
+
+  /**
+   * @description Whether the zoom can be increased further.
+   * @returns {boolean} `true` when below the maximum zoom.
+   */
+  canZoomIn(): boolean {
+    return this.zoom() < MAX_ZOOM;
+  }
+
+  /**
+   * @description Whether the zoom can be decreased further.
+   * @returns {boolean} `true` when above the minimum zoom.
+   */
+  canZoomOut(): boolean {
+    return this.zoom() > MIN_ZOOM;
+  }
+
+  /**
+   * @description Toggle the inline keyboard/help hint visibility.
+   * @returns {void}
+   */
+  toggleHelp(): void {
+    this.helpOpen.update((value) => !value);
+  }
+
+  /**
+   * @description Handle viewport-level keyboard scrolling and zoom shortcuts.
+   * @summary Ignores events that did not originate on the viewport itself,
+   * then scrolls by a fixed step on the arrow keys and zooms on `+`/`-`.
+   * @param {KeyboardEvent} event - the keydown event on the viewport.
+   * @returns {void}
+   */
+  onViewportKey(event: KeyboardEvent): void {
+    const element = this.viewportRef()?.nativeElement;
+    if (!element || event.target !== element) return;
+    const step = 48;
+    switch (event.key) {
+      case "ArrowUp":
+        event.preventDefault();
+        element.scrollTop -= step;
+        return;
+      case "ArrowDown":
+        event.preventDefault();
+        element.scrollTop += step;
+        return;
+      case "ArrowLeft":
+        event.preventDefault();
+        element.scrollLeft -= step;
+        return;
+      case "ArrowRight":
+        event.preventDefault();
+        element.scrollLeft += step;
+        return;
+      case "+":
+      case "=":
+        event.preventDefault();
+        this.zoomIn();
+        return;
+      case "-":
+      case "_":
+        event.preventDefault();
+        this.zoomOut();
+        return;
+      default:
+        return;
+    }
   }
 
   nodeAriaLabel(node: GraphLayoutNode): string {
@@ -457,6 +801,31 @@ export class GraphCanvas {
       default:
         return;
     }
+  }
+
+  private observeViewport(element: HTMLElement | null): void {
+    if (!element) {
+      this.resizeObserver?.disconnect();
+      this.resizeObserver = null;
+      this.observedElement = null;
+      return;
+    }
+    if (this.observedElement === element) {
+      this.measureViewport(element);
+      return;
+    }
+    this.resizeObserver?.disconnect();
+    this.observedElement = element;
+    this.measureViewport(element);
+    if (typeof ResizeObserver !== "undefined") {
+      this.resizeObserver = new ResizeObserver(() => this.measureViewport(element));
+      this.resizeObserver.observe(element);
+    }
+  }
+
+  private measureViewport(element: HTMLElement): void {
+    const width = Math.max(0, Math.round(element.clientWidth));
+    if (width !== this.viewportWidth()) this.viewportWidth.set(width);
   }
 
   private reorder(node: GraphLayoutNode, delta: number): void {
@@ -530,4 +899,8 @@ export class GraphCanvas {
   private announce(key: string, params: Record<string, string> = {}): void {
     this.announcement.set(this.translate.instant(key, params));
   }
+}
+
+function round(value: number): number {
+  return Math.round(value * 100) / 100;
 }

@@ -407,6 +407,57 @@
     }
   },
   "harness": {
+    "ai": {
+      "providers": {
+        "title": "Providers",
+        "subtitle": "Model providers registered by plugins and the LLM provider catalog.",
+        "count": "Providers",
+        "empty": "No model providers are registered.",
+        "models": "Models",
+        "noModels": "No models declared",
+        "defaultModel": "Default model",
+        "order": "Order",
+        "plugin": "Plugin",
+        "settings": "Settings",
+        "settingsFor": "Settings for {{provider}}",
+        "required": "Required",
+        "secretPlaceholder": "Enter a new value",
+        "secretHint": "Stored securely. The value is never displayed.",
+        "envVar": "Environment variable",
+        "save": "Save settings"
+      },
+      "runners": {
+        "title": "Runners",
+        "subtitle": "Agent runners available for task execution.",
+        "count": "Runners",
+        "empty": "No agent runners are registered.",
+        "capabilities": "Capabilities",
+        "noCapabilities": "No declared capabilities",
+        "order": "Order",
+        "plugin": "Plugin"
+      },
+      "usage": {
+        "title": "Usage and cost",
+        "subtitle": "Token usage and spend attributed by provider, model, project, task and agent.",
+        "calls": "Calls",
+        "loading": "Loading usage…",
+        "error": "Could not load usage records.",
+        "empty": "No usage records yet.",
+        "widgets": "Usage widgets",
+        "tableCaption": "Token usage and cost per model call",
+        "createdAt": "Created",
+        "provider": "Provider",
+        "model": "Model",
+        "project": "Project",
+        "task": "Task",
+        "agent": "Agent",
+        "run": "Run",
+        "session": "Session",
+        "inputTokens": "Input tokens",
+        "outputTokens": "Output tokens",
+        "cost": "Cost"
+      }
+    },
     "board": {
       "title": "Board",
       "sources": "Board sources",
@@ -474,7 +525,20 @@
         "movedUp": "Moved {{title}} up.",
         "movedDown": "Moved {{title}} down.",
         "edge": "{{title}} is already at the edge of its layer."
-      }
+      },
+      "legend": {
+        "title": "Edge legend",
+        "decomposes": "Solid line: decomposes",
+        "depends": "Dashed line: depends"
+      },
+      "zoom": {
+        "group": "Canvas zoom",
+        "in": "Zoom in",
+        "out": "Zoom out",
+        "reset": "Reset zoom"
+      },
+      "helpToggle": "Keyboard help",
+      "fullTitle": "Full title"
     },
     "projects": {
       "title": "Projects",
@@ -497,7 +561,22 @@
         "private": "Private",
         "team": "Team",
         "public": "Public"
-      }
+      },
+      "summary": {
+        "title": "Project summary",
+        "projects": "Projects",
+        "open": "Open tasks",
+        "blocked": "Blocked",
+        "done": "Done"
+      },
+      "card": {
+        "workspace": "Workspace",
+        "noWorkspace": "No workspace",
+        "openTasks": "Open tasks",
+        "noBranch": "No branch",
+        "noDescription": "No description"
+      },
+      "editNamed": "Edit {{name}}"
     },
     "workspaces": {
       "title": "Workspaces",

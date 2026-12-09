@@ -34,6 +34,7 @@ Then add only the optional peers required by the entry points you import:
 | `@decaf-ts/for-angular/slots` | none | [slots/README.md](../src/slots/README.md) |
 | `@decaf-ts/for-angular/diagrams` | `@decaf-ts/as-graph@^0.6.0`, `ng-diagram@^1.4.0` | [diagrams/README.md](./diagrams/README.md) |
 | `@decaf-ts/for-angular/storyboard` | none | [storyboard/README.md](./storyboard/README.md) |
+| `@decaf-ts/for-angular/harness-ui` | none (Angular surface of `@decaf-ts/harness`) | this README |
 
 The model builder is part of the **root** entry point; import
 `ModelBuilderComponent` directly from `@decaf-ts/for-angular`.

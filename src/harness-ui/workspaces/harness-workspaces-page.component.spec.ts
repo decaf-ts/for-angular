@@ -249,17 +249,29 @@ describe("HarnessWorkspacesPage", () => {
       throwError(() => ({ status: 500, error: "file-boom" }))
     );
     const errored = mount();
+    const beforeError = api.workspaceFile.mock.calls.length;
     (errored.nativeElement.querySelectorAll(
       ".harness-workspaces__entry"
     )[1] as HTMLButtonElement).click();
     errored.detectChanges();
-    expect(
-      normalizeText(
-        errored.nativeElement.querySelector(
-          ".harness-workspaces__editor [role='alert']"
-        )?.textContent
-      )
-    ).toBe("file-boom");
+    const editorAlert = errored.nativeElement.querySelector(
+      ".harness-workspaces__editor [role='alert']"
+    ) as HTMLElement;
+    expect(normalizeText(editorAlert.textContent)).toContain("file-boom");
+    expect(api.workspaceFile).toHaveBeenCalledTimes(beforeError + 1);
+    expect(api.workspaceFile).toHaveBeenLastCalledWith("ws-1", {
+      path: "README.md",
+    });
+
+    const retry = editorAlert.querySelector("button") as HTMLButtonElement;
+    expect(normalizeText(retry.textContent)).toBe("harness.common.retry");
+    retry.click();
+    errored.detectChanges();
+
+    expect(api.workspaceFile).toHaveBeenCalledTimes(beforeError + 2);
+    expect(api.workspaceFile).toHaveBeenLastCalledWith("ws-1", {
+      path: "README.md",
+    });
   });
 
   it("has no WCAG A/AA axe violations for the loaded workspace screen", async () => {

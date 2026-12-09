@@ -45,6 +45,11 @@ export type {
 } from "./api/types";
 export { TASK_PRIORITIES, TASK_STATUSES } from "./api/types";
 
+export { HarnessProvidersPage } from "./providers/harness-providers.page";
+export { HarnessRunnersPage } from "./runners/harness-runners.page";
+export { HarnessUsagePage } from "./usage/harness-usage.page";
+export * from "./ai/types";
+export * from "./ai/cost-client";
 
 export { HarnessBoardPage } from "./board/harness-board-page.component";
 export { HarnessProjectsPage } from "./projects/harness-projects-page.component";

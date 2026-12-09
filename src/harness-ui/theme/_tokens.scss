@@ -1,5 +1,10 @@
 .harness-ui,
-[data-harness-ui] {
+[data-harness-ui],
+.harness-board,
+.harness-projects,
+.harness-project-settings,
+.harness-workspaces,
+.harness-graph {
   --dcf-alias-surface-canvas: var(--dsw-alias-bg-base, Canvas);
   --dcf-alias-surface-chrome: var(--dsw-alias-bg-layer-2, Canvas);
   --dcf-alias-surface-elevated: var(--dsw-alias-bg-layer-2, Canvas);
@@ -22,8 +27,9 @@
   --dcf-alias-text-tertiary: var(--dsw-alias-label-tertiary, color-mix(in srgb, CanvasText 55%, Canvas));
   --dcf-alias-text-disabled: var(--dsw-alias-label-dimmed, color-mix(in srgb, CanvasText 40%, Canvas));
   --dcf-alias-text-inverse: var(--dsw-alias-label-primary-inverted, Canvas);
-  --dcf-alias-text-on-accent: var(--dsw-alias-label-on-color, Canvas);
-  --dcf-alias-text-on-danger: var(--dsw-alias-label-on-color, Canvas);
+  --dcf-alias-text-on-accent: var(--dsw-alias-label-on-color, #ffffff);
+  --dcf-alias-text-on-danger: var(--dsw-alias-label-on-color, #ffffff);
+  --dcf-alias-text-on-brand: var(--dcf-alias-text-on-accent);
 
   --dcf-alias-border-default: var(--dsw-alias-border-l2, color-mix(in srgb, CanvasText 12%, transparent));
   --dcf-alias-border-strong: var(--dsw-alias-border-l3, color-mix(in srgb, CanvasText 18%, transparent));
@@ -90,4 +96,34 @@
   --ds-plugin-text: var(--dcf-alias-text-primary);
   --ds-plugin-border: var(--dcf-alias-border-default);
   --ds-plugin-accent: var(--dcf-alias-brand-accent);
+
+  --dcf-card-background: var(--dcf-alias-surface-elevated);
+  --dcf-content-background: var(--dcf-alias-surface-layer-1);
+  --dcf-color-text: var(--dcf-alias-text-primary);
+  --dcf-color-gray-1: var(--dcf-alias-surface-layer-2);
+  --dcf-color-gray-2: var(--dcf-alias-border-default);
+  --dcf-color-gray-3: var(--dcf-alias-border-strong);
+  --dcf-color-gray-4: var(--dcf-alias-text-tertiary);
+  --dcf-color-gray-5: var(--dcf-alias-text-tertiary);
+  --dcf-color-gray-6: var(--dcf-alias-text-secondary);
+  --dcf-color-gray-7: var(--dcf-alias-text-secondary);
+  --dcf-color-gray-8: var(--dcf-alias-text-primary);
+  --dcf-color-gray-9: var(--dcf-alias-text-primary);
+  --dcf-color-primary: var(--dcf-alias-brand-accent);
+  --dcf-color-primary-contrast: var(--dcf-alias-text-on-accent);
+  --dcf-color-primary-tint: var(--dcf-alias-brand-accent);
+  --dcf-color-tertiary: var(--dcf-alias-brand-accent);
+  --dcf-color-danger: var(--dcf-alias-state-danger);
+  --dcf-color-danger-text: var(--dcf-alias-state-danger);
+  --dcf-color-warning: var(--dcf-alias-state-warning);
+  --dcf-color-success: var(--dcf-alias-state-success);
+  --dcf-box-shadow-small: 0 1px 3px color-mix(in srgb, CanvasText 12%, transparent);
+  --dcf-box-shadow-large: var(--dcf-alias-elevation-overlay);
+  --dcf-padding: var(--dcf-alias-space-4);
+  --dcf-padding-small: var(--dcf-alias-space-3);
+  --dcf-padding-xsmall: var(--dcf-alias-space-2);
+  --dcf-margin-small: var(--dcf-alias-space-2);
+  --dcf-border-radius: var(--dcf-alias-radius-md);
+  --dcf-border-radius-small: var(--dcf-alias-radius-sm);
+  --dcf-border-radius-large: 999px;
 }

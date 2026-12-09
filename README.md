@@ -72,6 +72,7 @@ Then add only the optional peers required by the entry points you import:
 | `@decaf-ts/for-angular/slots` | none | [slots/README.md](../src/slots/README.md) |
 | `@decaf-ts/for-angular/diagrams` | `@decaf-ts/as-graph@^0.6.0`, `ng-diagram@^1.4.0` | [diagrams/README.md](./diagrams/README.md) |
 | `@decaf-ts/for-angular/storyboard` | none | [storyboard/README.md](./storyboard/README.md) |
+| `@decaf-ts/for-angular/harness-ui` | none (Angular surface of `@decaf-ts/harness`) | this README |
 
 The model builder is part of the **root** entry point; import
 `ModelBuilderComponent` directly from `@decaf-ts/for-angular`.
@@ -399,6 +400,7 @@ Then add only the optional peers required by the entry points you import:
 | `@decaf-ts/for-angular/slots` | none | [slots/README.md](../src/slots/README.md) |
 | `@decaf-ts/for-angular/diagrams` | `@decaf-ts/as-graph@^0.6.0`, `ng-diagram@^1.4.0` | [diagrams/README.md](./diagrams/README.md) |
 | `@decaf-ts/for-angular/storyboard` | none | [storyboard/README.md](./storyboard/README.md) |
+| `@decaf-ts/for-angular/harness-ui` | none (Angular surface of `@decaf-ts/harness`) | this README |
 
 The model builder is part of the **root** entry point; import
 `ModelBuilderComponent` directly from `@decaf-ts/for-angular`.
@@ -862,6 +864,28 @@ dock and inline editor, the node/switch editors, the model-builder surface, the 
 modal, and the workflow/executions lists — including a forced dark-mode pass. The P5-01 run records
 **0 axe violations** across 9 desktop and 13 mobile (`@390`/`@320`) surfaces, **≥44×44 touch
 targets** (rendered 45×45), no horizontal scroll, and the mobile bottom-sheet inspector.
+
+## Harness UI (`/harness-ui`)
+
+`@decaf-ts/for-angular/harness-ui` is the Angular surface of the `@decaf-ts/harness` application: standalone, `OnPush` screens plus a typed `HttpClient` client for the harness work-management and AI-plane REST routes. It is an application surface, not a general-purpose widget, so the host must serve the harness API. When the UI and API are on different origins, set `globalThis.HARNESS_API_BASE_URL` (trailing slashes trimmed); otherwise `HARNESS_UI_API_BASE` resolves to same-origin (`""`).
+
+| Export | Selector / role |
+| --- | --- |
+| `HarnessBoardPage` | `ngx-decaf-harness-board-page` — board columns from `GET /board`, `projectId` input, source intake |
+| `HarnessProjectsPage` | `ngx-decaf-harness-projects-page` — project list/create/edit over `/projects` |
+| `HarnessProjectSettings` | `ngx-decaf-harness-project-settings` — project settings section |
+| `HarnessWorkspacesPage` | `ngx-decaf-harness-workspaces-page` — registry list/selection and session attachments |
+| `HarnessWorkspaceFilesTab` | `ngx-decaf-harness-workspace-files-tab` — workspace files inspector tab (`workspaceId` input) |
+| `GraphCanvas` | `ngx-decaf-graph-canvas` — layered task-DAG canvas (`projectId`/`graph`/`height` inputs) |
+| `RunGraphMini` | `ngx-decaf-run-graph-mini` — compact read-only graph summary (`graph`/`projectId`/`label` inputs) |
+| `HarnessProvidersPage` | `ngx-decaf-harness-providers-page` — AI provider models and settings (`catalog`/`modelProviders` inputs; `settingsSave` output of `{ providerId, values }`) |
+| `HarnessRunnersPage` | `ngx-decaf-harness-runners-page` — agent runner capabilities (`catalog`/`runners` inputs) |
+| `HarnessUsagePage` | `ngx-decaf-harness-usage-page` — cost rows and usage widgets (`rows`/`catalog`/`usageWidgets`/`loading`/`error` inputs) |
+| `HarnessUiApi`, `HARNESS_UI_API_BASE` | typed REST client and base-URL injection token |
+| `createHarnessCostClient`, `HarnessCostClientError` | typed client for `GET /ai/cost` and `GET /ai/cost/totals` |
+| `normalizeModelProvider` / `normalizeAgentRunner` / `normalizeUsageWidget`, `collectModelProviders` / `collectAgentRunners` / `collectUsageWidgets`, `summarizeCostRows` | AI contribution normalizers, catalog collectors and cost aggregation over the `GET /plugins/ui-contributions` body |
+
+The Providers, Runners and Usage screens are contributed by the `providers`, `runners` and `cost` plugins; enable them on the harness server through the plugin allowlist (`PLUGINS__ENABLED__N`) or the patch overlay. See the `@decaf-ts/harness` README's "AI plane" and "Screens and plugins" sections for provider routing, cost endpoints, and enable/disable semantics.
 
 ## Coding Principles
 

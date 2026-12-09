@@ -407,6 +407,57 @@
     }
   },
   "harness": {
+    "ai": {
+      "providers": {
+        "title": "Provedores",
+        "subtitle": "Provedores de modelos registrados por plugins e pelo catálogo de provedores LLM.",
+        "count": "Provedores",
+        "empty": "Nenhum provedor de modelos está registrado.",
+        "models": "Modelos",
+        "noModels": "Nenhum modelo declarado",
+        "defaultModel": "Modelo padrão",
+        "order": "Ordem",
+        "plugin": "Plugin",
+        "settings": "Configurações",
+        "settingsFor": "Configurações de {{provider}}",
+        "required": "Obrigatório",
+        "secretPlaceholder": "Informe um novo valor",
+        "secretHint": "Armazenado com segurança. O valor nunca é exibido.",
+        "envVar": "Variável de ambiente",
+        "save": "Salvar configurações"
+      },
+      "runners": {
+        "title": "Executores",
+        "subtitle": "Executores de agentes disponíveis para a execução de tarefas.",
+        "count": "Executores",
+        "empty": "Nenhum executor de agentes está registrado.",
+        "capabilities": "Capacidades",
+        "noCapabilities": "Nenhuma capacidade declarada",
+        "order": "Ordem",
+        "plugin": "Plugin"
+      },
+      "usage": {
+        "title": "Uso e custo",
+        "subtitle": "Uso de tokens e gastos atribuídos por provedor, modelo, projeto, tarefa e agente.",
+        "calls": "Chamadas",
+        "loading": "Carregando uso…",
+        "error": "Não foi possível carregar os registros de uso.",
+        "empty": "Ainda não há registros de uso.",
+        "widgets": "Widgets de uso",
+        "tableCaption": "Uso de tokens e custo por chamada de modelo",
+        "createdAt": "Criado em",
+        "provider": "Provedor",
+        "model": "Modelo",
+        "project": "Projeto",
+        "task": "Tarefa",
+        "agent": "Agente",
+        "run": "Execução",
+        "session": "Sessão",
+        "inputTokens": "Tokens de entrada",
+        "outputTokens": "Tokens de saída",
+        "cost": "Custo"
+      }
+    },
     "board": {
       "title": "Quadro",
       "sources": "Fontes do quadro",
@@ -474,7 +525,20 @@
         "movedUp": "Tarefa {{title}} movida para cima.",
         "movedDown": "Tarefa {{title}} movida para baixo.",
         "edge": "{{title}} já está na borda da sua camada."
-      }
+      },
+      "legend": {
+        "title": "Legenda das arestas",
+        "decomposes": "Linha contínua: decompõe",
+        "depends": "Linha tracejada: depende"
+      },
+      "zoom": {
+        "group": "Zoom do canvas",
+        "in": "Ampliar",
+        "out": "Reduzir",
+        "reset": "Redefinir zoom"
+      },
+      "helpToggle": "Ajuda de teclado",
+      "fullTitle": "Título completo"
     },
     "projects": {
       "title": "Projetos",
@@ -497,7 +561,22 @@
         "private": "Privado",
         "team": "Equipe",
         "public": "Público"
-      }
+      },
+      "summary": {
+        "title": "Resumo de projetos",
+        "projects": "Projetos",
+        "open": "Tarefas abertas",
+        "blocked": "Bloqueadas",
+        "done": "Concluídas"
+      },
+      "card": {
+        "workspace": "Workspace",
+        "noWorkspace": "Sem workspace",
+        "openTasks": "Tarefas abertas",
+        "noBranch": "Sem branch",
+        "noDescription": "Sem descrição"
+      },
+      "editNamed": "Editar {{name}}"
     },
     "workspaces": {
       "title": "Workspaces",

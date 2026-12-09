@@ -1,9 +1,10 @@
 :host {
   display: flex;
-  flex: 0 0 18rem;
+  flex: var(--dcf-kanban-column-grow, 0) var(--dcf-kanban-column-shrink, 0)
+    var(--dcf-kanban-column-basis, 18rem);
   flex-direction: column;
-  min-width: 16rem;
-  max-width: 22rem;
+  min-width: var(--dcf-kanban-column-min-width, 16rem);
+  max-width: var(--dcf-kanban-column-max-width, 22rem);
   height: 100%;
   overflow: hidden;
   border: 1px solid var(--dcf-color-gray-2, #d7dbe0);

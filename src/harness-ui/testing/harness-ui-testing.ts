@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
 import {
   Component,
   EventEmitter,
@@ -252,6 +255,21 @@ export function harnessRoot<T>(fixture: ComponentFixture<T>): HTMLElement {
 
 export function normalizeText(value: string | null | undefined): string {
   return (value ?? "").replace(/\s+/g, " ").trim();
+}
+
+/**
+ * Reads a component's declared source (including its inline `styles` block).
+ *
+ * jsdom does not apply Angular's emulated-encapsulation stylesheet to the
+ * rendered tree and the jest preset drops inline `styles` from the compiled
+ * component definition, so specs that need to assert a visual contract which
+ * cannot be measured in jsdom (dash patterns, minimum heights, font floors)
+ * read the component source instead of `getComputedStyle`.
+ *
+ * @param relativePath - repository-relative path to the `.component.ts` file.
+ */
+export function componentStyles(relativePath: string): string {
+  return readFileSync(join(process.cwd(), relativePath), "utf8");
 }
 
 export function buttonByText<T>(

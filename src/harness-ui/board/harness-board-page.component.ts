@@ -285,6 +285,11 @@ const NEXT_ACTIONS: Partial<Record<TaskStatus, TransitionAction[]>> = {
         min-width: 0;
         min-height: 0;
         overflow-x: auto;
+        --dcf-kanban-column-grow: 1;
+        --dcf-kanban-column-shrink: 1;
+        --dcf-kanban-column-basis: 16rem;
+        --dcf-kanban-column-min-width: 13rem;
+        --dcf-kanban-column-max-width: 22rem;
       }
       .harness-board__card {
         display: flex;

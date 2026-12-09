@@ -3,7 +3,9 @@ import type { TaskEdgeKind, TaskGraphView, TaskStatus } from "../api/types";
 /**
  * @description Laid-out graph node.
  * @summary One task placed on the canvas: its grid position (`layer`, `index`),
- * pixel origin (`x`, `y`), and fixed box size.
+ * pixel origin (`x`, `y`), fixed box size, and the wrapped title lines that fit
+ * inside the box (at most two, with the trailing line ellipsized when the full
+ * title does not fit).
  * @interface GraphLayoutNode
  * @memberOf module:for-angular/harness-ui/graph
  */
@@ -17,11 +19,15 @@ export interface GraphLayoutNode {
   y: number;
   width: number;
   height: number;
+  lines: string[];
+  truncated: boolean;
 }
 
 /**
  * @description Laid-out graph edge.
- * @summary A directed task edge with a precomputed SVG cubic-bezier `path`.
+ * @summary A directed task edge with a precomputed SVG cubic-bezier `path`
+ * whose target end stops just before the destination node so the arrowhead is
+ * never occluded by the node box.
  * @interface GraphLayoutEdge
  * @memberOf module:for-angular/harness-ui/graph
  */
@@ -60,10 +66,19 @@ export const GRAPH_NODE_WIDTH = 168;
  * @const GRAPH_NODE_HEIGHT
  * @memberOf module:for-angular/harness-ui/graph
  */
-export const GRAPH_NODE_HEIGHT = 56;
+export const GRAPH_NODE_HEIGHT = 64;
+
+/**
+ * @description Maximum characters that fit on one node-title line.
+ * @const GRAPH_TITLE_MAX_CHARS
+ * @memberOf module:for-angular/harness-ui/graph
+ */
+export const GRAPH_TITLE_MAX_CHARS = 18;
+
 const GAP_X = 72;
 const GAP_Y = 24;
 const PAD = 20;
+const EDGE_TARGET_INSET = 2;
 
 function buildOrder(view: TaskGraphView): string[] {
   const known = new Set(view.nodes.map((node) => node.id));
@@ -82,6 +97,53 @@ function buildOrder(view: TaskGraphView): string[] {
     }
   }
   return ordered;
+}
+
+/**
+ * @description Wrap a node title into the two lines a node box can display.
+ * @summary Greedily breaks the title at word boundaries (hard-breaking a word
+ * that alone exceeds the line width), keeps at most `maxLines` lines, and
+ * ellipsizes the final line when text remains. The untruncated original stays
+ * on {@link GraphLayoutNode.title} so the full text can be exposed on hover,
+ * focus, and the accessible name.
+ * @param {string} title - the raw task title.
+ * @param {number} [maxChars] - characters per line (defaults to 18).
+ * @param {number} [maxLines] - maximum lines (defaults to 2).
+ * @returns {{lines: string[], truncated: boolean}} the wrapped lines and
+ * whether any text was dropped.
+ * @function wrapGraphTitle
+ * @memberOf module:for-angular/harness-ui/graph
+ */
+export function wrapGraphTitle(
+  title: string,
+  maxChars = GRAPH_TITLE_MAX_CHARS,
+  maxLines = 2
+): { lines: string[]; truncated: boolean } {
+  const text = title.replace(/\s+/g, " ").trim();
+  if (!text) return { lines: [""], truncated: false };
+  const lines: string[] = [];
+  let rest = text;
+  while (rest.length && lines.length < maxLines) {
+    if (rest.length <= maxChars) {
+      lines.push(rest);
+      rest = "";
+      break;
+    }
+    let cut = rest.lastIndexOf(" ", maxChars);
+    if (cut <= 0) cut = maxChars;
+    lines.push(rest.slice(0, cut).trimEnd());
+    rest = rest.slice(cut).trimStart();
+  }
+  const truncated = rest.length > 0;
+  if (truncated && lines.length) {
+    const last = lines.length - 1;
+    let value = lines[last];
+    if (value.length >= maxChars) {
+      value = value.slice(0, maxChars - 1).trimEnd();
+    }
+    lines[last] = `${value}…`;
+  }
+  return { lines: lines.length ? lines : [text], truncated };
 }
 
 /**
@@ -122,8 +184,10 @@ export function computeLayers(view: TaskGraphView): string[][] {
 
 /**
  * @description Compute a deterministic drawing layout for a task graph.
- * @summary Places layered nodes on a fixed grid, draws a cubic-bezier edge for
- * each relationship, and returns the canvas dimensions needed to contain them.
+ * @summary Places layered nodes on a fixed grid, wraps each title into at most
+ * two lines, draws a cubic-bezier edge for each relationship ending just
+ * before the target node (leaving room for a target-end arrowhead), and returns
+ * the canvas dimensions needed to contain them.
  * @param {TaskGraphView} view - the task graph projection.
  * @returns {GraphLayout} nodes, edges, layers, and canvas size.
  * @function layoutGraph
@@ -140,6 +204,7 @@ export function layoutGraph(view: TaskGraphView): GraphLayout {
     layer.forEach((id, index) => {
       const source = meta.get(id);
       if (!source) return;
+      const wrapped = wrapGraphTitle(source.title);
       const node: GraphLayoutNode = {
         id,
         title: source.title,
@@ -150,6 +215,8 @@ export function layoutGraph(view: TaskGraphView): GraphLayout {
         y: PAD + index * (GRAPH_NODE_HEIGHT + GAP_Y),
         width: GRAPH_NODE_WIDTH,
         height: GRAPH_NODE_HEIGHT,
+        lines: wrapped.lines,
+        truncated: wrapped.truncated,
       };
       nodes.push(node);
       byId.set(id, node);
@@ -163,7 +230,7 @@ export function layoutGraph(view: TaskGraphView): GraphLayout {
     if (!from || !to) continue;
     const x1 = from.x + from.width;
     const y1 = from.y + from.height / 2;
-    const x2 = to.x;
+    const x2 = to.x - EDGE_TARGET_INSET;
     const y2 = to.y + to.height / 2;
     const control = Math.max(28, Math.abs(x2 - x1) / 2);
     edges.push({

@@ -147,7 +147,10 @@ describe("HarnessShellComponent", () => {
       true,
     );
     expect(componentStyles()).toContain(
-      ".harness-shell--sidebar-hidden .harness-shell__sidebar",
+      ":host(.harness-shell--sidebar-hidden) .harness-shell__sidebar",
+    );
+    expect(componentStyles()).toContain(
+      ":host(.harness-shell--sidebar-hidden) {\n        --dcf-alias-shell-sidebar-width: 0px;",
     );
   });
 
@@ -162,7 +165,10 @@ describe("HarnessShellComponent", () => {
       true,
     );
     expect(componentStyles()).toContain(
-      ".harness-shell--inspector-hidden .harness-shell__inspector",
+      ":host(.harness-shell--inspector-hidden) .harness-shell__inspector",
+    );
+    expect(componentStyles()).toContain(
+      ":host(.harness-shell--inspector-hidden) {\n        --dcf-alias-shell-inspector-width: 0px;",
     );
   });
 
@@ -175,7 +181,7 @@ describe("HarnessShellComponent", () => {
 
     expect(element.classList.contains("harness-shell--dock-hidden")).toBe(true);
     expect(componentStyles()).toContain(
-      ".harness-shell--dock-hidden .harness-shell__dock",
+      ":host(.harness-shell--dock-hidden) .harness-shell__dock",
     );
   });
 

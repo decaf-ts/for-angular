@@ -158,8 +158,8 @@ async function loadCodeMirror(): Promise<{
       }
 
       .code-editor-host:not(.code-editor-host--formula) {
-        min-height: 160px;
-        height: 160px;
+        min-height: var(--code-editor-min-height, 160px);
+        height: var(--code-editor-height, 160px);
         resize: vertical;
       }
 

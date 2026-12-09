@@ -51,8 +51,7 @@ import type {
             {{ "harness.common.retry" | translate }}
           </button>
         </div>
-      }
-
+      } @else {
       <div class="harness-workspaces__layout">
         <nav
           class="harness-workspaces__list"
@@ -135,20 +134,39 @@ import type {
           class="harness-workspaces__editor"
           [attr.aria-label]="'harness.workspaces.editor' | translate"
         >
-          @if (fileError()) {
-            <p class="harness-workspaces__state--error" role="alert">{{ fileError() }}</p>
-          }
-          @if (fileLoading()) {
-            <p role="status">{{ "harness.workspaces.fileLoading" | translate }}</p>
-          }
-          <div class="harness-workspaces__editor-surface">
-            <app-code-editor
-              mode="code"
-              [code]="fileContent()"
-              [ariaLabel]="'harness.workspaces.editor' | translate"
-              [placeholder]="'harness.workspaces.editorPlaceholder' | translate"
-            ></app-code-editor>
+          <div class="harness-workspaces__files-header">
+            <span class="harness-workspaces__path">{{ activeFilePath() ?? currentPath() }}</span>
           </div>
+          @if (fileError()) {
+            <div class="harness-workspaces__state harness-workspaces__state--error" role="alert">
+              <p>{{ fileError() }}</p>
+              <button type="button" class="harness-workspaces__button" (click)="reloadActiveFile()">
+                {{ "harness.common.retry" | translate }}
+              </button>
+            </div>
+          } @else if (fileLoading()) {
+            <p class="harness-workspaces__empty" role="status">
+              {{ "harness.workspaces.fileLoading" | translate }}
+            </p>
+          } @else if (activeFilePath()) {
+            <div class="harness-workspaces__editor-surface">
+              <app-code-editor
+                class="harness-workspaces__code"
+                mode="code"
+                [code]="fileContent()"
+                [ariaLabel]="'harness.workspaces.editor' | translate"
+                [placeholder]="'harness.workspaces.editorPlaceholder' | translate"
+              ></app-code-editor>
+            </div>
+          } @else {
+            <div
+              class="harness-workspaces__editor-surface harness-workspaces__editor-surface--empty"
+            >
+              <p class="harness-workspaces__empty" role="status">
+                {{ "harness.workspaces.editorPlaceholder" | translate }}
+              </p>
+            </div>
+          }
           <div class="harness-workspaces__terminal" [attr.aria-label]="'harness.workspaces.terminal' | translate">
             <ngx-decaf-terminal-surface
               [interactions]="terminalInteractions()"
@@ -158,6 +176,7 @@ import type {
           </div>
         </section>
       </div>
+      }
     </section>
   `,
   styles: [
@@ -207,14 +226,37 @@ import type {
         display: flex;
         flex-direction: column;
         gap: var(--dcf-alias-space-2, 0.5rem);
+        overflow: hidden;
       }
       .harness-workspaces__editor-surface {
-        min-height: 220px;
-        flex: 1;
+        min-height: 0;
+        flex: 1 1 auto;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      .harness-workspaces__editor-surface--empty {
+        align-items: center;
+        justify-content: center;
+        padding: var(--dcf-alias-space-4, 1rem);
+        border: 1px dashed
+          var(--dcf-alias-border-strong, color-mix(in srgb, CanvasText 18%, transparent));
+        border-radius: var(--dcf-alias-radius-md, 0.625rem);
+        text-align: center;
+      }
+      .harness-workspaces__code {
+        display: block;
+        width: 100%;
+        height: 100%;
+        flex: 1 1 auto;
+        min-height: 0;
+        --code-editor-height: 100%;
+        --code-editor-min-height: 100%;
       }
       .harness-workspaces__terminal {
         min-height: 120px;
         max-height: 30%;
+        flex: none;
         overflow: auto;
       }
       .harness-workspaces__list ul,
@@ -326,6 +368,7 @@ export class HarnessWorkspacesPage {
   private readonly api = inject(HarnessUiApi);
   private readonly destroyRef = inject(DestroyRef);
 
+  /** Terminal interaction snapshots forwarded to the terminal surface. */
   readonly terminalInteractions = input<TerminalInteractionSnapshot[]>([]);
 
   readonly workspaces = signal<WorkspaceView[]>([]);
@@ -341,6 +384,7 @@ export class HarnessWorkspacesPage {
   readonly fileLoading = signal(false);
   readonly fileError = signal<string | null>(null);
   readonly fileContent = signal("");
+  readonly activeFilePath = signal<string | null>(null);
 
   constructor() {
     this.loadWorkspaces();
@@ -370,12 +414,25 @@ export class HarnessWorkspacesPage {
     this.activeId.set(workspace.workspaceId);
     this.currentPath.set(".");
     this.fileContent.set("");
+    this.activeFilePath.set(null);
+    this.fileError.set(null);
     this.files.set([]);
     this.loadFiles(".");
   }
 
   reloadFiles(): void {
     this.loadFiles(this.currentPath());
+  }
+
+  /**
+   * @description Re-read the currently open file, if any.
+   * @summary No-op when no file is open; otherwise re-fetches the active file
+   * through {@link HarnessUiApi} to recover from a failed read.
+   * @returns {void}
+   */
+  reloadActiveFile(): void {
+    const path = this.activeFilePath();
+    if (path) this.openFile(path);
   }
 
   loadFiles(path: string): void {
@@ -410,6 +467,7 @@ export class HarnessWorkspacesPage {
   openFile(path: string): void {
     const workspaceId = this.activeId();
     if (!workspaceId) return;
+    this.activeFilePath.set(path);
     this.fileLoading.set(true);
     this.fileError.set(null);
     this.api

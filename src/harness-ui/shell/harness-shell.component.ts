@@ -128,19 +128,19 @@ import { ChangeDetectionStrategy, Component, input } from "@angular/core";
         border-top: 1px solid
           var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 12%, transparent));
       }
-      .harness-shell--sidebar-hidden {
+      :host(.harness-shell--sidebar-hidden) {
         --dcf-alias-shell-sidebar-width: 0px;
       }
-      .harness-shell--sidebar-hidden .harness-shell__sidebar {
+      :host(.harness-shell--sidebar-hidden) .harness-shell__sidebar {
         display: none;
       }
-      .harness-shell--inspector-hidden {
+      :host(.harness-shell--inspector-hidden) {
         --dcf-alias-shell-inspector-width: 0px;
       }
-      .harness-shell--inspector-hidden .harness-shell__inspector {
+      :host(.harness-shell--inspector-hidden) .harness-shell__inspector {
         display: none;
       }
-      .harness-shell--dock-hidden .harness-shell__dock {
+      :host(.harness-shell--dock-hidden) .harness-shell__dock {
         display: none;
       }
       @media (max-width: 768px) {
