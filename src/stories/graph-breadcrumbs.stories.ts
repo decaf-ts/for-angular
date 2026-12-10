@@ -5,13 +5,13 @@
  */
 import { CommonModule } from '@angular/common';
 import { AfterViewInit, Component, Input, ViewChild } from '@angular/core';
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 import {
   GraphBreadcrumbsComponent,
   type GraphBreadcrumbStep,
 } from 'src/app/pages/graph/graph-breadcrumbs.component';
 import './setup';
-import { getComponentMeta } from './utils';
+import { getStoryMeta } from './utils/story-meta';
 
 const STEPS: GraphBreadcrumbStep[] = [
   { id: 'workflows', labelKey: 'graph.breadcrumbs.workflows', route: '/workflows' },
@@ -48,15 +48,10 @@ class GraphBreadcrumbsHostComponent implements AfterViewInit {
   }
 }
 
-const component = getComponentMeta<GraphBreadcrumbsHostComponent>([]);
 const meta: Meta<GraphBreadcrumbsHostComponent> = {
-  title: 'Graph/Navigation/Breadcrumbs',
+  title: 'Components/Diagrams/Graph Breadcrumbs',
   component: GraphBreadcrumbsHostComponent,
-  ...component,
-  argTypes: {
-    ...component.argTypes,
-    steps: { control: false, table: { disable: true } },
-  },
+  ...getStoryMeta([GraphBreadcrumbsHostComponent], [], { argTypes: { steps: { control: false, table: { disable: true } } } }),
 };
 export default meta;
 type Story = StoryObj<GraphBreadcrumbsHostComponent>;

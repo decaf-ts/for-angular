@@ -1,11 +1,11 @@
 import { ActivatedRoute } from '@angular/router';
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 import type { GraphRunRow } from 'src/app/services/graph-list/graph-list.service';
 import { GraphListService } from 'src/app/services/graph-list/graph-list.service';
 import { WorkflowExecutionListPage } from 'src/app/pages/graph/executions/workflow-execution-list.page';
-import { GraphRunClient } from 'src/diagrams/components/graph/runs/GraphRunClient';
+import { GraphRunClient } from '@decaf-ts/for-angular/diagrams';
 import './setup';
-import { getComponentMeta } from './utils';
+import { getStoryMeta } from './utils/story-meta';
 
 const RUNS: GraphRunRow[] = [
   {
@@ -31,7 +31,10 @@ const RUNS: GraphRunRow[] = [
   },
 ];
 
-const component = getComponentMeta<WorkflowExecutionListPage>([], 'page', {}, [
+const meta: Meta<WorkflowExecutionListPage> = {
+  title: 'Components/Diagrams/Workflow Execution List',
+  component: WorkflowExecutionListPage,
+  ...getStoryMeta([], [
   {
     provide: ActivatedRoute,
     useValue: {
@@ -49,11 +52,7 @@ const component = getComponentMeta<WorkflowExecutionListPage>([], 'page', {}, [
     provide: GraphRunClient,
     useValue: { createRun: async () => ({ runId: 'run-4' }) },
   },
-]);
-const meta: Meta<WorkflowExecutionListPage> = {
-  title: 'Graph/Workflow Execution List',
-  component: WorkflowExecutionListPage,
-  ...component,
+  ], {}, 'page'),
 };
 export default meta;
 type Story = StoryObj<WorkflowExecutionListPage>;

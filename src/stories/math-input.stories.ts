@@ -1,24 +1,32 @@
-import type { Meta, StoryObj } from '@storybook/angular';
-import { MathInputComponent } from 'src/math/components/math-input/math-input.component';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { fn } from 'storybook/test';
-import './setup';
-import { getComponentMeta } from './utils';
+import { DcfMathInputComponent } from '@decaf-ts/for-angular/math';
+import { darkModeTemplate } from './utils/dark-mode';
+import { getStoryMeta } from './utils/story-meta';
 
-const component = getComponentMeta<MathInputComponent>([]);
-const meta: Meta<MathInputComponent> = {
+/**
+ * @module stories/math-input
+ * @description Stories for the MathLive-backed math input component.
+ * @summary Ported from the for-angular story. Covers the default two-way bound value,
+ * the empty field, the disabled (read-only) field, a caller `className` extension and
+ * the dark palette.
+ */
+const meta: Meta<DcfMathInputComponent> = {
   title: 'Components/Math Input',
-  component: MathInputComponent,
-
-  ...component,
-  args: {
-    value: '\\frac{1}{2} x^{2}',
-    placeholder: 'Type a formula',
-    disabled: false,
-    valueChange: fn(),
-  },
+  component: DcfMathInputComponent,
+  ...getStoryMeta([DcfMathInputComponent], [], {
+    args: {
+      value: '\\frac{1}{2} x^{2}',
+      placeholder: 'Type a formula',
+      disabled: false,
+      className: '',
+      enableDarkMode: true,
+      valueChange: fn(),
+    },
+  }),
 };
 export default meta;
-type Story = StoryObj<MathInputComponent>;
+type Story = StoryObj<DcfMathInputComponent>;
 
 export const Default: Story = {};
 
@@ -32,4 +40,29 @@ export const Disabled: Story = {
   args: {
     disabled: true,
   },
+};
+
+export const CallerClasses: Story = {
+  name: 'Caller classes',
+  args: {
+    className: 'max-w-md border border-gray-200 rounded-lg dark:border-gray-700',
+  },
+};
+
+export const DarkMode: Story = {
+  name: 'Dark mode',
+  decorators: [
+    (Story) => {
+      const root = document.documentElement;
+      root.classList.add('dcf-palette-dark');
+      root.style.colorScheme = 'dark';
+      localStorage.setItem('dcf-color-scheme', 'dark');
+      return Story();
+    },
+  ],
+  render: (args) => ({
+    ...darkModeTemplate(`<ngx-decaf-math-input [value]="value" placeholder="Type a formula" />`),
+    props: args,
+  }),
+  args: { value: '\\frac{1}{2} x^{2}' },
 };

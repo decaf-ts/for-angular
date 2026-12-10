@@ -1,7 +1,7 @@
 /**
  * @module for-angular/stories/agent-chat
  * @summary Storybook stories for the agent chat surface (slice U3 of SAA-836).
- * @description Covers the composed {@link AgentChatComponent} surface driven
+ * @description Covers the composed {@link DcfAgentChatComponent} surface driven
  * by a scripted transport: plain assistant replies with action chips,
  * structured object (use-object) payloads, knowledge-base selection, suggested
  * prompts, model/slash-command affordances, failed roundtrips,
@@ -12,27 +12,23 @@
  * See `agent-chat-fake.stories.ts` for the full composed integration story
  * driven by `AgentChatFakeTransport`.
  */
-import {
-  AfterViewInit,
-  Component,
-  Input,
-  ViewChild,
-  inject,
-} from '@angular/core';
-import type { Meta, StoryObj } from '@storybook/angular';
+import { AfterViewInit, Component, Input, ViewChild, inject } from '@angular/core';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { fn } from 'storybook/test';
 import type { GraphJsonValue, GraphRunEventEnvelope } from '@decaf-ts/as-graph/shared';
 import { GraphExecutionEventType } from '@decaf-ts/as-graph/shared';
-import {
-  AGENT_CHAT_TRANSPORT,
-  AgentChatComponent,
+import { AGENT_CHAT_TRANSPORT, DcfAgentChatComponent } from '@decaf-ts/for-angular/agent';
+import type {
+  AgentChatModel,
   AgentChatRunDescriptor,
   AgentChatSendRequest,
   AgentChatTransport,
   AgentChatTransportHandlers,
 } from '@decaf-ts/for-angular/agent';
 import { GraphBackendUnavailableError } from '@decaf-ts/for-angular/diagrams';
-import './setup';
-import { getComponentMeta } from './utils';
+import { DcfThemeToggleButtonComponent } from '../lib/components/utils/theme-toggle/theme-toggle-button.component';
+import { darkModeTemplate } from './utils/dark-mode';
+import { getStoryMeta } from './utils/story-meta';
 
 /** One scripted run envelope: emitted `delayMs` after the previous step. */
 interface ScriptedStep {
@@ -76,14 +72,9 @@ class ScriptedAgentChatTransport implements AgentChatTransport {
    * the run descriptor immediately (mirroring the real `send` contract).
    * Rejects up front when the script was configured with `throwOnSend`.
    */
-  async send(
-    request: AgentChatSendRequest,
-    handlers: AgentChatTransportHandlers,
-  ): Promise<AgentChatRunDescriptor> {
+  async send(request: AgentChatSendRequest, handlers: AgentChatTransportHandlers): Promise<AgentChatRunDescriptor> {
     if (this.script.throwOnSend) {
-      throw new GraphBackendUnavailableError(
-        'Agent backend is not running. Start it with `npm run start:backend`.',
-      );
+      throw new GraphBackendUnavailableError('Agent backend is not running. Start it with `npm run start:backend`.');
     }
     const runId = `scripted-run-${++ScriptedAgentChatTransport.sequence}`;
     this.stream(runId, this.script.steps, handlers);
@@ -91,10 +82,7 @@ class ScriptedAgentChatTransport implements AgentChatTransport {
   }
 
   /** Re-streams the current script under the recorded run id (replay story path). */
-  async replay(
-    descriptor: AgentChatRunDescriptor,
-    handlers: AgentChatTransportHandlers,
-  ): Promise<void> {
+  async replay(descriptor: AgentChatRunDescriptor, handlers: AgentChatTransportHandlers): Promise<void> {
     this.stream(descriptor.runId, this.script.steps, handlers);
   }
 
@@ -108,11 +96,7 @@ class ScriptedAgentChatTransport implements AgentChatTransport {
    * cancelled run are replaced by a `WORKFLOW_CANCELLED` event + terminal
    * pair; terminal steps also invoke `onTerminal` in addition to `onEvent`.
    */
-  private stream(
-    runId: string,
-    steps: ScriptedStep[],
-    handlers: AgentChatTransportHandlers,
-  ): void {
+  private stream(runId: string, steps: ScriptedStep[], handlers: AgentChatTransportHandlers): void {
     let sequence = 0;
     let elapsed = 0;
     for (const step of steps) {
@@ -150,6 +134,9 @@ class ScriptedAgentChatTransport implements AgentChatTransport {
           return;
         }
         handlers.onEvent(envelope);
+        if (step.type === GraphExecutionEventType.WORKFLOW_FAILED && step.error) {
+          handlers.onError(new Error(step.error.message));
+        }
         if (isTerminal) handlers.onTerminal(envelope);
       }, elapsed);
     }
@@ -219,7 +206,7 @@ function agentAnswerScript(options: {
 }
 
 /**
- * Story host wrapping {@link AgentChatComponent} and feeding its inputs as
+ * Story host wrapping {@link DcfAgentChatComponent} and feeding its inputs as
  * storybook args; programs the shared {@link ScriptedAgentChatTransport}
  * script on `ngOnInit` and optionally starts a replay on view init when
  * `replayRunId` is set.
@@ -227,9 +214,9 @@ function agentAnswerScript(options: {
 @Component({
   selector: 'story-agent-chat-host',
   standalone: true,
-  imports: [AgentChatComponent],
+  imports: [DcfAgentChatComponent],
   template: `
-    <div style="height: 620px">
+    <div class="h-[620px]">
       <ngx-decaf-agent-chat
         [workflowId]="workflowId"
         [sessionId]="sessionId"
@@ -238,6 +225,9 @@ function agentAnswerScript(options: {
         [suggestions]="suggestions"
         [slashCommands]="slashCommands"
         [models]="models"
+        [defaultModelId]="defaultModelId"
+        (download)="download($event)"
+        (historySelected)="historySelected($event)"
       />
     </div>
   `,
@@ -259,7 +249,13 @@ class AgentChatHostComponent implements AfterViewInit {
   /** Slash commands offered by the composer. */
   @Input() slashCommands: { name: string; description?: string }[] = [];
   /** Models offered by the model selector. */
-  @Input() models: { id: string; name: string; description?: string; provider?: string }[] = [];
+  @Input() models: AgentChatModel[] = [];
+  /** Default model id selected by the chat. */
+  @Input() defaultModelId = 'gpt-5';
+  /** Storybook action for transcript downloads. */
+  @Input() download = fn();
+  /** Storybook action for selected history entries. */
+  @Input() historySelected = fn();
   /** Assistant reply text produced by the scripted run. */
   @Input() reply = 'The quarterly revenue grew 12% driven by the EMEA segment.';
   /** Action names attached to the assistant reply. */
@@ -276,7 +272,7 @@ class AgentChatHostComponent implements AfterViewInit {
   @Input() replayRunId = '';
 
   /** Chat component reference used to start the replay path. */
-  @ViewChild(AgentChatComponent) chat?: AgentChatComponent;
+  @ViewChild(DcfAgentChatComponent) chat?: DcfAgentChatComponent;
 
   /** Programs the scripted transport with the current args before the chat mounts. */
   ngOnInit(): void {
@@ -307,31 +303,72 @@ const scriptedTransportProviders = [
   { provide: AGENT_CHAT_TRANSPORT, useValue: scriptedTransport },
 ];
 
-const component = getComponentMeta<AgentChatHostComponent>(
-  [AgentChatComponent],
-  'component',
-  {},
-  scriptedTransportProviders,
-);
-
 const meta: Meta<AgentChatHostComponent> = {
-  title: 'Agent/Chat',
+  title: 'Components/Agent/Agent Chat',
   component: AgentChatHostComponent,
-  ...component,
-  argTypes: {
-    ...component.argTypes,
-    structured: { control: false, table: { disable: true } },
-    knowledgeSources: { control: false, table: { disable: true } },
-    suggestions: { control: false, table: { disable: true } },
-    slashCommands: { control: false, table: { disable: true } },
-    models: { control: false, table: { disable: true } },
-    replayRunId: { control: 'text' },
-  },
+  ...getStoryMeta([DcfAgentChatComponent, DcfThemeToggleButtonComponent], scriptedTransportProviders, {
+    args: {
+      workflowId: 'wf-agent-demo',
+      sessionId: 'agent-chat-story',
+      headerTitleFallback: 'Agent chat',
+      knowledgeSources: [],
+      suggestions: [],
+      slashCommands: [],
+      models: [
+        {
+          id: 'gpt-5',
+          name: 'GPT-5',
+          provider: 'OpenAI',
+          description: 'General purpose',
+          reasoning: {
+            efforts: [
+              { id: 'low', name: 'Low' },
+              { id: 'high', name: 'High' },
+            ],
+            defaultEffort: 'low',
+          },
+        },
+        {
+          id: 'claude-4',
+          name: 'Claude 4',
+          provider: 'Anthropic',
+          description: 'Long context',
+          reasoning: {
+            efforts: [
+              { id: 'balanced', name: 'Balanced' },
+              { id: 'deep', name: 'Deep' },
+            ],
+          },
+        },
+        {
+          id: 'local',
+          name: 'Local model',
+          provider: 'Decaf',
+          description: 'Offline',
+          reasoning: { efforts: [{ id: 'standard', name: 'Standard' }] },
+        },
+        { id: 'community-small', name: 'Community Small', description: 'No provider metadata' },
+      ],
+      defaultModelId: 'gpt-5',
+      download: fn(),
+      historySelected: fn(),
+    },
+    argTypes: {
+      structured: { control: false, table: { disable: true } },
+      knowledgeSources: { control: false, table: { disable: true } },
+      suggestions: { control: false, table: { disable: true } },
+      slashCommands: { control: false, table: { disable: true } },
+      models: { control: false, table: { disable: true } },
+      replayRunId: { control: 'text' },
+    },
+  }),
 };
 export default meta;
 type Story = StoryObj<AgentChatHostComponent>;
 
 /** Plain conversation: assistant reply with a `queryRevenue` action chip. */
+export const Default: Story = {};
+
 export const conversationThroughTime: Story = {
   args: {
     reply: 'The quarterly revenue grew 12%, driven mostly by the EMEA segment.',
@@ -393,11 +430,7 @@ export const replayConversation: Story = {
 export const composedSurface: Story = {
   args: {
     reply: 'Pick a suggestion, type a slash command, or switch the model — all of it is composed from the chat suite.',
-    suggestions: [
-      'Summarize the last quarter',
-      'Show me the full roundtrip',
-      'Extract invoice INV-2026-0142',
-    ],
+    suggestions: ['Summarize the last quarter', 'Show me the full roundtrip', 'Extract invoice INV-2026-0142'],
     slashCommands: [
       { name: 'summarize', description: 'Summarize the conversation' },
       { name: 'extract', description: 'Extract a structured object' },
@@ -415,4 +448,24 @@ export const slowRoundtrip: Story = {
     reply: 'This roundtrip streams slowly so the typing state is observable.',
     delayMs: 1200,
   },
+};
+
+export const DarkMode: Story = {
+  name: 'Dark mode',
+  decorators: [
+    (Story) => {
+      const root = document.documentElement;
+      root.classList.add('dcf-palette-dark');
+      root.style.colorScheme = 'dark';
+      localStorage.setItem('dcf-color-scheme', 'dark');
+      return Story();
+    },
+  ],
+  render: (args) => ({
+    props: args,
+    ...darkModeTemplate(
+      '<ngx-decaf-agent-chat [workflowId]="workflowId" [sessionId]="sessionId" [headerTitleFallback]="headerTitleFallback" [knowledgeSources]="knowledgeSources" [suggestions]="suggestions" [slashCommands]="slashCommands" [models]="models" [defaultModelId]="defaultModelId" />',
+      'Agent chat theme colors'
+    ),
+  }),
 };

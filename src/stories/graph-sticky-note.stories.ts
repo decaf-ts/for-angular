@@ -7,7 +7,7 @@
  */
 import { CommonModule } from '@angular/common';
 import { AfterViewInit, Component, Input, inject, signal } from '@angular/core';
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { TextPipelineWorkflow } from 'src/app/pages/graph/workflow-root';
 import { GraphNodeCatalogService } from 'src/diagrams/components/graph/catalog/GraphNodeCatalogService';
@@ -16,8 +16,7 @@ import { GraphRendererComponent } from 'src/diagrams/components/graph/components
 import { GraphWorkflowDocumentStore } from 'src/diagrams/components/graph/document/GraphWorkflowDocumentStore';
 import { graphCanvasAnnotationOf } from 'src/diagrams/components/graph/document/GraphCanvasAnnotations';
 import { GRAPH_DEV_MODE } from 'src/diagrams/components/graph/tokens/graph-configuration.tokens';
-import './setup';
-import { getComponentMeta } from './utils';
+import { getStoryMeta } from './utils/story-meta';
 
 const MANIFESTS = GRAPH_BUILT_IN_NODE_MANIFEST_SNAPSHOT;
 const byKind = (kind: string) => MANIFESTS.find((manifest) => manifest.kind === kind);
@@ -95,9 +94,9 @@ class GraphStickyNoteHostComponent implements AfterViewInit {
   }
 }
 
-const component = getComponentMeta<GraphStickyNoteHostComponent>([]);
+const component = getStoryMeta<GraphStickyNoteHostComponent>([]);
 const meta: Meta<GraphStickyNoteHostComponent> = {
-  title: 'Graph/Canvas/Sticky note',
+  title: 'Components/Diagrams/Canvas/Sticky note',
   component: GraphStickyNoteHostComponent,
   ...component,
 };
@@ -108,20 +107,12 @@ type Story = StoryObj<GraphStickyNoteHostComponent>;
 export const stickyNote: Story = {
   args: { noteCount: 1 },
   play: async ({ canvasElement }) => {
-    const annotations = () =>
-      canvasElement.querySelectorAll('.graph-annotation');
+    const annotations = () => canvasElement.querySelectorAll('.graph-annotation');
     const textAreas = () =>
-      Array.from(
-        canvasElement.querySelectorAll<HTMLTextAreaElement>(
-          'textarea.graph-annotation__text'
-        )
-      );
+      Array.from(canvasElement.querySelectorAll<HTMLTextAreaElement>('textarea.graph-annotation__text'));
 
     // The host seeds one note through the document store on init.
-    await waitFor(
-      () => expect(annotations().length).toBeGreaterThanOrEqual(1),
-      { timeout: 5000 }
-    );
+    await waitFor(() => expect(annotations().length).toBeGreaterThanOrEqual(1), { timeout: 5000 });
 
     const addNote = within(canvasElement).getByRole('button', {
       name: /add note/i,

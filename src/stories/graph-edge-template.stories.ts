@@ -4,9 +4,9 @@
  * @description Covers {@link GraphEdgeTemplateComponent} edge rendering across selection and data/control edge kinds.
  */
 import { CommonModule } from '@angular/common';
-import { Component, Input, OnDestroy, OnInit, signal } from '@angular/core';
+import { Component, Injector, Input, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { PortDirection } from '@decaf-ts/as-graph/shared';
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 import {
   NgDiagramComponent,
   NgDiagramEdgeTemplateMap,
@@ -15,13 +15,12 @@ import {
   provideNgDiagram,
   type ModelAdapter,
 } from 'ng-diagram';
-import { GraphNodeCatalogService } from 'src/diagrams/components/graph/catalog/GraphNodeCatalogService';
-import { GraphEdgeTemplateComponent } from 'src/diagrams/components/graph/components/graph-edge-template/graph-edge-template.component';
-import { GraphNodeTemplateComponent } from 'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component';
-import { graphExecutionState } from 'src/diagrams/components/graph/execution/GraphExecutionStateService';
-import type { GraphRendererNodeData } from 'src/diagrams/components/graph/types';
-import './setup';
-import { getComponentMeta } from './utils';
+import { GraphNodeCatalogService } from '@decaf-ts/for-angular/diagrams';
+import { GraphEdgeTemplateComponent } from '@decaf-ts/for-angular/diagrams';
+import { GraphNodeTemplateComponent } from '@decaf-ts/for-angular/diagrams';
+import { graphExecutionState } from '@decaf-ts/for-angular/diagrams';
+import type { GraphRendererNodeData } from '@decaf-ts/for-angular/diagrams';
+import { getStoryMeta } from './utils/story-meta';
 
 const NODE_TYPE = 'demo.node';
 const EDGE_ID = 'edge-1';
@@ -42,8 +41,24 @@ function nodeData(id: string, title: string): GraphRendererNodeData {
     labels: [],
     sourceClass: 'DemoNode',
     ports: [
-      { property: 'value', name: 'Value', label: 'Value', direction: PortDirection.INPUT, type: 'text', required: false, hidden: false },
-      { property: 'result', name: 'Result', label: 'Result', direction: PortDirection.OUTPUT, type: 'text', required: false, hidden: false },
+      {
+        property: 'value',
+        name: 'Value',
+        label: 'Value',
+        direction: PortDirection.INPUT,
+        type: 'text',
+        required: false,
+        hidden: false,
+      },
+      {
+        property: 'result',
+        name: 'Result',
+        label: 'Result',
+        direction: PortDirection.OUTPUT,
+        type: 'text',
+        required: false,
+        hidden: false,
+      },
     ],
   };
 }
@@ -58,33 +73,23 @@ function nodeData(id: string, title: string): GraphRendererNodeData {
   selector: 'story-graph-edge-template-host',
   standalone: true,
   imports: [CommonModule, NgDiagramComponent],
-  providers: [
-    provideNgDiagram(),
-    { provide: GraphNodeCatalogService, useValue: CATALOG },
-  ],
+  providers: [provideNgDiagram(), { provide: GraphNodeCatalogService, useValue: CATALOG }],
   template: `
     <div style="height: 300px; width: 100%; background: #0b1220">
       @if (model(); as graphModel) {
-        <ng-diagram
-          [model]="graphModel"
-          [nodeTemplateMap]="nodeTemplateMap"
-          [edgeTemplateMap]="edgeTemplateMap"
-        />
+        <ng-diagram [model]="graphModel" [nodeTemplateMap]="nodeTemplateMap" [edgeTemplateMap]="edgeTemplateMap" />
       }
     </div>
   `,
 })
 class GraphEdgeTemplateHostComponent implements OnInit, OnDestroy {
+  private readonly injector = inject(Injector);
   @Input() state: string | null = null;
   @Input() label: string | null = 'result';
   @Input() positionOnEdge: number | null = null;
 
-  readonly nodeTemplateMap = new NgDiagramNodeTemplateMap([
-    [NODE_TYPE, GraphNodeTemplateComponent],
-  ]);
-  readonly edgeTemplateMap = new NgDiagramEdgeTemplateMap([
-    ['graph-edge', GraphEdgeTemplateComponent],
-  ]);
+  readonly nodeTemplateMap = new NgDiagramNodeTemplateMap([[NODE_TYPE, GraphNodeTemplateComponent]]);
+  readonly edgeTemplateMap = new NgDiagramEdgeTemplateMap([['graph-edge', GraphEdgeTemplateComponent]]);
   readonly model = signal<ModelAdapter | null>(null);
 
   ngOnInit(): void {
@@ -93,28 +98,43 @@ class GraphEdgeTemplateHostComponent implements OnInit, OnDestroy {
       graphExecutionState.setEdgeState(ENGINE_EDGE_ID, { status: this.state });
     }
     this.model.set(
-      initializeModel({
-        nodes: [
-          { id: 'n1', type: NODE_TYPE, position: { x: 20, y: 90 }, size: { width: 120, height: 80 }, data: nodeData('n1', 'Source') },
-          { id: 'n2', type: NODE_TYPE, position: { x: 320, y: 90 }, size: { width: 120, height: 80 }, data: nodeData('n2', 'Target') },
-        ],
-        edges: [
-          {
-            id: EDGE_ID,
-            type: 'graph-edge',
-            source: 'n1',
-            sourcePort: 'result',
-            target: 'n2',
-            targetPort: 'value',
-            data: {
-              label: this.label ?? undefined,
-              positionOnEdge: this.positionOnEdge ?? undefined,
-              engineEdgeId: ENGINE_EDGE_ID,
+      initializeModel(
+        {
+          nodes: [
+            {
+              id: 'n1',
+              type: NODE_TYPE,
+              position: { x: 20, y: 90 },
+              size: { width: 120, height: 80 },
+              data: nodeData('n1', 'Source'),
             },
-          },
-        ],
-        metadata: { viewport: { x: 0, y: 0, scale: 1 } },
-      })
+            {
+              id: 'n2',
+              type: NODE_TYPE,
+              position: { x: 320, y: 90 },
+              size: { width: 120, height: 80 },
+              data: nodeData('n2', 'Target'),
+            },
+          ],
+          edges: [
+            {
+              id: EDGE_ID,
+              type: 'graph-edge',
+              source: 'n1',
+              sourcePort: 'result',
+              target: 'n2',
+              targetPort: 'value',
+              data: {
+                label: this.label ?? undefined,
+                positionOnEdge: this.positionOnEdge ?? undefined,
+                engineEdgeId: ENGINE_EDGE_ID,
+              },
+            },
+          ],
+          metadata: { viewport: { x: 0, y: 0, scale: 1 } },
+        },
+        this.injector
+      )
     );
   }
 
@@ -123,11 +143,10 @@ class GraphEdgeTemplateHostComponent implements OnInit, OnDestroy {
   }
 }
 
-const component = getComponentMeta<GraphEdgeTemplateHostComponent>([]);
 const meta: Meta<GraphEdgeTemplateHostComponent> = {
-  title: 'Graph/Edges/Edge Template',
+  title: 'Components/Diagrams/Edge Template',
   component: GraphEdgeTemplateHostComponent,
-  ...component,
+  ...getStoryMeta(),
 };
 export default meta;
 type Story = StoryObj<GraphEdgeTemplateHostComponent>;

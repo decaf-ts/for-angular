@@ -1,74 +1,78 @@
-import { Component, Input } from '@angular/core';
-import type { Meta, StoryObj } from '@storybook/angular';
-import { ChatSuggestionDialogComponent } from '@decaf-ts/for-angular/agent';
-import './setup';
-import { getComponentMeta } from './utils';
+import { signal } from '@angular/core';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { fn } from 'storybook/test';
+import { DcfButtonComponent, DcfThemeToggleButtonComponent } from '@decaf-ts/for-angular';
+import { DcfChatSuggestionDialogComponent } from '@decaf-ts/for-angular/agent';
+import { darkModeTemplate } from './utils/dark-mode';
+import { getStoryMeta } from './utils/story-meta';
 
-@Component({
-  selector: 'story-chat-suggestion-dialog-host',
-  standalone: true,
-  imports: [ChatSuggestionDialogComponent],
-  template: `
-    <div style="min-height: 20rem; padding: 1rem">
-      <button type="button" (click)="open = true">Open suggestion</button>
-      <p style="margin: 0.75rem 0 0; font-size: 0.75rem; color: #64748b">
-        Last event: {{ last }}
-      </p>
+const meta: Meta<DcfChatSuggestionDialogComponent> = {
+  title: 'Components/Agent/Chat Suggestion Dialog',
+  component: DcfChatSuggestionDialogComponent,
+  ...getStoryMeta([DcfChatSuggestionDialogComponent, DcfButtonComponent, DcfThemeToggleButtonComponent], [], {
+    args: {
+      open: true,
+      suggestion: 'Q4 revenue review and renewal risks',
+      title: null,
+      description: null,
+      className: '',
+      uid: 'chat-suggestion-dialog-story',
+      locale: '',
+      refreshing: false,
+      enableDarkMode: true,
+      apply: fn(),
+      ignore: fn(),
+    },
+  }),
+};
+
+export default meta;
+type Story = StoryObj<DcfChatSuggestionDialogComponent>;
+
+function controlledRender(args: Story['args']) {
+  const open = signal(args?.open ?? true);
+  const close = () => open.set(false);
+  const apply = (suggestion: string) => {
+    (args?.apply as unknown as ((value: string) => void) | undefined)?.(suggestion);
+    close();
+  };
+  const ignore = () => {
+    (args?.ignore as unknown as (() => void) | undefined)?.();
+    close();
+  };
+  return {
+    props: { ...args, isOpen: open, openDialog: () => open.set(true), onApply: apply, onIgnore: ignore },
+    template: `<div class="min-h-80 p-4">
+      <ngx-decaf-button type="button" (clickEvent)="openDialog()">Open suggestion</ngx-decaf-button>
       <ngx-decaf-chat-suggestion-dialog
-        [open]="open"
-        [suggestion]="suggestion"
-        [title]="title"
-        (apply)="record('apply: ' + $event)"
-        (ignore)="ignore()"
-      />
-    </div>
-  `,
-})
-class ChatSuggestionDialogHostComponent {
-  /** Whether the suggestion dialog is open. */
-  @Input() open = true;
-  /** Suggestion text offered to the user. */
-  @Input() suggestion = 'Q4 revenue review and renewal risks';
-  /** Optional title override. */
-  @Input() title: string | null = null;
-
-  last = 'none';
-
-  record(event: string): void {
-    this.last = event;
-    this.open = false;
-  }
-
-  ignore(): void {
-    this.last = 'ignore';
-    this.open = false;
-  }
+        [open]="isOpen()" [suggestion]="suggestion" [title]="title" [description]="description"
+        [className]="className" [uid]="uid" [locale]="locale" [(refreshing)]="refreshing"
+        [enableDarkMode]="enableDarkMode" (apply)="onApply($event)" (ignore)="onIgnore()" />
+    </div>`,
+  };
 }
 
-const component = getComponentMeta<ChatSuggestionDialogHostComponent>(
-  [ChatSuggestionDialogComponent],
-  'component',
-  {},
-);
+export const Default: Story = { render: (args) => controlledRender(args) };
 
-const meta: Meta<ChatSuggestionDialogHostComponent> = {
-  title: 'Agent/Chat/Suggestion Dialog',
-  component: ChatSuggestionDialogHostComponent,
-  ...component,
-  args: {
-    open: true,
-    suggestion: 'Q4 revenue review and renewal risks',
-    title: null,
-  },
-};
-export default meta;
-type Story = StoryObj<ChatSuggestionDialogHostComponent>;
-
-export const openSuggestion: Story = {};
+// Upstream story names are kept for direct comparison with the source.
+export const openSuggestion: Story = { render: (args) => controlledRender(args) };
 
 export const customCopy: Story = {
   args: {
     title: 'Rewrite chat title?',
+    description: 'Review this proposed title before saving it.',
     suggestion: 'Quarterly revenue and EMEA renewals',
+  },
+  render: (args) => controlledRender(args),
+};
+
+export const DarkMode: Story = {
+  name: 'Dark mode',
+  render: (args) => {
+    const controlled = controlledRender(args);
+    return {
+      props: controlled.props,
+      ...darkModeTemplate(controlled.template, 'Chat suggestion dialog'),
+    };
   },
 };

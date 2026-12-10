@@ -1,9 +1,15 @@
-import type { Meta, StoryObj } from '@storybook/angular';
-import { ChatHistoryItemComponent } from '@decaf-ts/for-angular/agent';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { fn } from 'storybook/test';
+import { DcfChatHistoryItemComponent } from '@decaf-ts/for-angular/agent';
 import type { AgentChatHistoryEntry } from '@decaf-ts/for-angular/agent';
-import './setup';
-import { getComponentMeta } from './utils';
+import { DcfThemeToggleButtonComponent } from '../lib/components/utils/theme-toggle/theme-toggle-button.component';
+import { darkModeTemplate } from './utils/dark-mode';
+import { getStoryMeta } from './utils/story-meta';
 
+/** @module stories/chat-history-item
+ * @description Conversation history item controls and state stories.
+ * @summary Covers the upstream conversation, active, shared, public, preview-only, immediate-delete and deleting stories, plus dark mode.
+ */
 const ENTRY: AgentChatHistoryEntry = {
   id: 'chat-quarterly',
   title: 'Quarterly revenue review',
@@ -12,50 +18,37 @@ const ENTRY: AgentChatHistoryEntry = {
   messageCount: 6,
   visibility: 'private',
 };
-
-const component = getComponentMeta<ChatHistoryItemComponent>([
-  ChatHistoryItemComponent,
-]);
-
-const meta: Meta<ChatHistoryItemComponent> = {
-  title: 'Agent/Chat/History/Item',
-  component: ChatHistoryItemComponent,
-  ...component,
-  argTypes: {
-    ...component.argTypes,
-    entry: { control: false, table: { disable: true } },
-  },
-  args: {
-    entry: ENTRY,
-    active: false,
-    confirmDelete: true,
-    deleting: false,
-  },
+const meta: Meta<DcfChatHistoryItemComponent> = {
+  title: 'Components/Agent/Chat History Item',
+  component: DcfChatHistoryItemComponent,
+  ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
+    args: {
+      entry: ENTRY,
+      active: false,
+      confirmDelete: true,
+      deleting: false,
+      open: fn(),
+      delete: fn(),
+      confirmChange: fn(),
+    },
+  }),
 };
 export default meta;
-type Story = StoryObj<ChatHistoryItemComponent>;
+type Story = StoryObj<DcfChatHistoryItemComponent>;
 
-export const conversation: Story = {};
-
-export const activeConversation: Story = {
-  args: { active: true },
+export const Default: Story = {};
+export const Conversation: Story = { name: 'Conversation' };
+export const ActiveConversation: Story = { name: 'Active conversation', args: { active: true } };
+export const SharedConversation: Story = {
+  name: 'Shared conversation',
+  args: { entry: { ...ENTRY, visibility: 'shared', sharedWith: ['Ada Lovelace', 'Linus Torvalds'] } },
 };
-
-export const sharedConversation: Story = {
-  args: {
-    entry: {
-      ...ENTRY,
-      visibility: 'shared',
-      sharedWith: ['ada@example.com', 'linus@example.com'],
-    },
-  },
-};
-
-export const publicConversation: Story = {
+export const PublicConversation: Story = {
+  name: 'Public conversation',
   args: { entry: { ...ENTRY, visibility: 'public' } },
 };
-
-export const previewOnly: Story = {
+export const PreviewOnly: Story = {
+  name: 'Preview only',
   args: {
     entry: {
       id: 'chat-preview',
@@ -66,11 +59,24 @@ export const previewOnly: Story = {
     },
   },
 };
-
-export const deleteWithoutConfirmation: Story = {
-  args: { confirmDelete: false },
-};
-
-export const deleting: Story = {
-  args: { deleting: true },
+export const DeleteWithoutConfirmation: Story = { name: 'Delete without confirmation', args: { confirmDelete: false } };
+export const Deleting: Story = { name: 'Deleting', args: { deleting: true } };
+export const DarkMode: Story = {
+  name: 'Dark mode',
+  decorators: [
+    (Story) => {
+      const root = document.documentElement;
+      root.classList.add('dcf-palette-dark');
+      root.style.colorScheme = 'dark';
+      localStorage.setItem('dcf-color-scheme', 'dark');
+      return Story();
+    },
+  ],
+  render: () => ({
+    props: { entry: ENTRY },
+    ...darkModeTemplate(
+      '<ngx-decaf-chat-history-item [entry]="entry" [active]="true" />',
+      'Chat history item theme colors'
+    ),
+  }),
 };

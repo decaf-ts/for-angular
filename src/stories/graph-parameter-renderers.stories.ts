@@ -9,23 +9,22 @@ import type {
   GraphJsonValue,
   GraphParameterDefinition,
 } from '@decaf-ts/as-graph/shared';
-import type { Meta, StoryObj } from '@storybook/angular';
-import { GraphBooleanParameterComponent } from 'src/diagrams/components/graph/parameters/components/graph-boolean-parameter.component';
-import { GraphCodeParameterComponent } from 'src/diagrams/components/graph/parameters/components/graph-code-parameter.component';
-import { GraphCollectionParameterComponent } from 'src/diagrams/components/graph/parameters/components/graph-collection-parameter.component';
-import { GraphCredentialParameterComponent } from 'src/diagrams/components/graph/parameters/components/graph-credential-parameter.component';
-import { GraphExpressionParameterComponent } from 'src/diagrams/components/graph/parameters/components/graph-expression-parameter.component';
-import { GraphGenericParameterComponent } from 'src/diagrams/components/graph/parameters/components/graph-generic-parameter.component';
-import { GraphHiddenParameterComponent } from 'src/diagrams/components/graph/parameters/components/graph-hidden-parameter.component';
-import { GraphNoticeParameterComponent } from 'src/diagrams/components/graph/parameters/components/graph-notice-parameter.component';
-import { GraphNumberParameterComponent } from 'src/diagrams/components/graph/parameters/components/graph-number-parameter.component';
-import { GraphObjectParameterComponent } from 'src/diagrams/components/graph/parameters/components/graph-object-parameter.component';
-import { GraphOptionsParameterComponent } from 'src/diagrams/components/graph/parameters/components/graph-options-parameter.component';
-import { GraphResourceLocatorParameterComponent } from 'src/diagrams/components/graph/parameters/components/graph-resource-locator-parameter.component';
-import { GraphTextParameterComponent } from 'src/diagrams/components/graph/parameters/components/graph-text-parameter.component';
-import type { GraphParameterFormContext } from 'src/diagrams/components/graph/parameters/GraphParameterRendererContract';
-import './setup';
-import { getComponentMeta } from './utils';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { GraphBooleanParameterComponent } from '@decaf-ts/for-angular/diagrams';
+import { GraphCodeParameterComponent } from '@decaf-ts/for-angular/diagrams';
+import { GraphCollectionParameterComponent } from '@decaf-ts/for-angular/diagrams';
+import { GraphCredentialParameterComponent } from '@decaf-ts/for-angular/diagrams';
+import { GraphExpressionParameterComponent } from '@decaf-ts/for-angular/diagrams';
+import { GraphGenericParameterComponent } from '@decaf-ts/for-angular/diagrams';
+import { GraphHiddenParameterComponent } from '@decaf-ts/for-angular/diagrams';
+import { GraphNoticeParameterComponent } from '@decaf-ts/for-angular/diagrams';
+import { GraphNumberParameterComponent } from '@decaf-ts/for-angular/diagrams';
+import { GraphObjectParameterComponent } from '@decaf-ts/for-angular/diagrams';
+import { GraphOptionsParameterComponent } from '@decaf-ts/for-angular/diagrams';
+import { GraphResourceLocatorParameterComponent } from '@decaf-ts/for-angular/diagrams';
+import { GraphTextParameterComponent } from '@decaf-ts/for-angular/diagrams';
+import type { GraphParameterFormContext } from '@decaf-ts/for-angular/diagrams';
+import { getStoryMeta } from './utils/story-meta';
 
 const CONTEXT: GraphParameterFormContext = {
   node: { id: 'code-1', kind: 'core.utility.code', parameters: {}, inputBindings: {} },
@@ -67,9 +66,9 @@ class GraphParameterRendererHostComponent {
   }
 }
 
-const component = getComponentMeta<GraphParameterRendererHostComponent>([], 'component', {}, []);
+const component = getStoryMeta([GraphParameterRendererHostComponent]);
 const meta: Meta<GraphParameterRendererHostComponent> = {
-  title: 'Graph/Parameters/Renderers',
+  title: 'Components/Diagrams/Renderers',
   component: GraphParameterRendererHostComponent,
   ...component,
   argTypes: {

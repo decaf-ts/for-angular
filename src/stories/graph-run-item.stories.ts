@@ -3,18 +3,16 @@
  * @summary Storybook stories for the executions list run item.
  * @description Covers {@link GraphRunItemComponent} run rows across status, timing and workflow identity states.
  */
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { GraphRunListModel } from 'src/app/models/GraphListModels';
 import { GraphRunItemComponent } from 'src/app/pages/graph/executions/graph-run-item.component';
 import './setup';
-import { getComponentMeta } from './utils';
+import { getStoryMeta } from './utils/story-meta';
 
-const component = getComponentMeta<GraphRunItemComponent>([]);
 const meta: Meta<GraphRunItemComponent> = {
-  title: 'Graph/Run List Item',
+  title: 'Components/Diagrams/Graph Run Item',
   component: GraphRunItemComponent,
-  ...component,
-  args: {
+  ...getStoryMeta([], [], { args: {
     model: new GraphRunListModel({
       runId: 'run-1',
       workflowId: 'text-pipeline-workflow',
@@ -22,7 +20,7 @@ const meta: Meta<GraphRunItemComponent> = {
       createdAt: '2026-01-02T00:00:00.000Z',
       finishedAt: '2026-01-02T00:00:12.000Z',
     }),
-  },
+  } }),
 };
 export default meta;
 type Story = StoryObj<GraphRunItemComponent>;

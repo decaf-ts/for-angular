@@ -9,15 +9,14 @@ import type {
   Meta,
   IStory,
   StoryObj,
-} from '@storybook/angular';
-import { GraphLogsWidgetComponent } from 'src/diagrams/components/graph/components/graph-logs-widget/graph-logs-widget.component';
+} from '@storybook/angular-vite';
+import { GraphLogsWidgetComponent } from '@decaf-ts/for-angular/diagrams';
 import {
   graphRunLog,
   type GraphLogFilterLevel,
   type GraphRunLogLifecycleKind,
-} from 'src/diagrams/components/graph/execution/GraphRunLogStore';
-import './setup';
-import { getComponentMeta } from './utils';
+} from '@decaf-ts/for-angular/diagrams';
+import { getStoryMeta } from './utils/story-meta';
 
 const RUN_ID = 'run-42';
 const WORKFLOW_ID = 'demo-workflow';
@@ -75,9 +74,9 @@ function withLogs(
   };
 }
 
-const component = getComponentMeta<GraphLogsWidgetComponent>([]);
+const component = getStoryMeta([GraphLogsWidgetComponent]);
 const meta: Meta<GraphLogsWidgetComponent> = {
-  title: 'Graph/Panels/Run Logs Widget',
+  title: 'Components/Diagrams/Run Logs Widget',
   component: GraphLogsWidgetComponent,
   ...component,
 };

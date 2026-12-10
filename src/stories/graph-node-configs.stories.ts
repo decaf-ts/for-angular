@@ -10,23 +10,19 @@
  * called out in the story description; their connection values are placeholders,
  * never live credentials.
  */
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 import {
   PortDirection,
   type GraphNodeInstance,
   type GraphNodeManifest,
   type GraphParameterDefinition,
 } from '@decaf-ts/as-graph/shared';
-import { GraphNodeEditModalComponent } from 'src/diagrams/components/graph/components/graph-node-edit-modal/graph-node-edit-modal.component';
-import {
-  findGraphNodeManifest,
-  loadGraphNodeStoryCatalogue,
-} from 'src/diagrams/components/graph/catalog/GraphNodeCatalogCompositeSource';
-import { GRAPH_BUILT_IN_NODE_MANIFEST_SNAPSHOT } from 'src/diagrams/components/graph/catalog/GraphNodeManifestSnapshot';
-import type { GraphDemoNodeData } from 'src/diagrams/components/graph/types';
-import { graphEngineNodeKindWrapperFeatureOf } from 'src/diagrams/components/graph/capabilities/GraphEngineCapabilityGates';
-import './setup';
-import { getComponentMeta } from './utils';
+import { GraphNodeEditModalComponent } from '@decaf-ts/for-angular/diagrams';
+import { findGraphNodeManifest, loadGraphNodeStoryCatalogue } from '@decaf-ts/for-angular/diagrams';
+import { GRAPH_BUILT_IN_NODE_MANIFEST_SNAPSHOT } from '@decaf-ts/for-angular/diagrams';
+import { graphEngineNodeKindWrapperFeatureOf } from '@decaf-ts/for-angular/diagrams';
+import type { GraphDemoNodeData } from '@decaf-ts/for-angular/diagrams';
+import { getStoryMeta } from './utils/story-meta';
 
 /** Default backend origin used when the Storybook URL carries no `graphBackend` parameter. */
 const DEFAULT_BACKEND_URL = 'http://localhost:3000';
@@ -1348,16 +1344,14 @@ function manifestOf(kind: string): GraphNodeManifest {
 function wrapperManifestOf(kind: string): GraphNodeManifest {
   const manifest = WRAPPER_MANIFEST_BY_KIND.get(kind);
   if (!manifest) {
-    throw new Error(
-      `Storybook wrapper configuration story references unknown kind '${kind}'.`,
-    );
+    throw new Error(`Storybook wrapper configuration story references unknown kind '${kind}'.`);
   }
   return manifest;
 }
 
-const component = getComponentMeta<GraphNodeEditModalComponent>([], 'modal');
+const component = getStoryMeta([GraphNodeEditModalComponent]);
 const meta: Meta<GraphNodeEditModalComponent> = {
-  title: 'Graph/Node Configurations',
+  title: 'Components/Diagrams/Node Configurations',
   component: GraphNodeEditModalComponent,
   ...component,
   // The P3-08a/P3-08b/P3-08c type/contract seeds are imported by the workflow

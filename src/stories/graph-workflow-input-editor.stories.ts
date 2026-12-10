@@ -4,11 +4,10 @@
  * @description Covers {@link GraphWorkflowInputEditorComponent} declared input-port editing, including the port-instance fields used by the fixture catalog documents (G1/SAA-783).
  */
 import { FormControl, FormGroup, Validators } from '@angular/forms';
-import type { Meta, StoryObj } from '@storybook/angular';
-import { GraphWorkflowInputEditorComponent } from 'src/diagrams/components/graph/components/graph-node-inspection/graph-workflow-input-editor.component';
-import type { WorkflowInputFieldDefinition } from 'src/diagrams/components/graph/workflow-inputs';
-import './setup';
-import { getComponentMeta } from './utils';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { GraphWorkflowInputEditorComponent } from '@decaf-ts/for-angular/diagrams';
+import type { WorkflowInputFieldDefinition } from '@decaf-ts/for-angular/diagrams';
+import { getStoryMeta } from './utils/story-meta';
 
 function fieldOf(
   controlName: string,
@@ -28,17 +27,16 @@ function fieldOf(
   };
 }
 
-const component = getComponentMeta<GraphWorkflowInputEditorComponent>([]);
 const meta: Meta<GraphWorkflowInputEditorComponent> = {
-  title: 'Graph/Modals/Workflow Input Editor',
+  title: 'Components/Diagrams/Workflow Input Editor',
   component: GraphWorkflowInputEditorComponent,
-  ...component,
-  argTypes: {
-    ...component.argTypes,
-    field: { control: false, table: { disable: true } },
-    form: { control: false, table: { disable: true } },
-    value: { control: false, table: { disable: true } },
-  },
+  ...getStoryMeta([], [], {
+    argTypes: {
+      field: { control: false, table: { disable: true } },
+      form: { control: false, table: { disable: true } },
+      value: { control: false, table: { disable: true } },
+    },
+  }),
 };
 export default meta;
 type Story = StoryObj<GraphWorkflowInputEditorComponent>;

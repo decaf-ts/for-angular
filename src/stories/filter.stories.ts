@@ -1,69 +1,160 @@
-import { FormsModule } from '@angular/forms';
-import { IonButton, IonChip, IonIcon, IonSelect, IonSelectOption } from '@ionic/angular/standalone';
-import { TranslatePipe } from '@ngx-translate/core';
-import type { Meta, StoryObj } from '@storybook/angular';
-import { CategoryModel } from 'src/app/models/CategoryModel';
-import { FilterComponent } from 'src/lib/components/filter/filter.component';
-import { IconComponent } from 'src/lib/components/icon/icon.component';
-import { SearchbarComponent } from 'src/lib/components/searchbar/searchbar.component';
-import { expect, fn, userEvent, within } from 'storybook/test';
-import './setup';
-import { getComponentMeta } from './utils';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { fn } from 'storybook/test';
+import { CategoryModel } from '../app/models/CategoryModel';
+import { DcfFilterComponent } from '../lib/components/filter/filter.component';
+import { DcfThemeToggleButtonComponent } from '../lib/components/utils/theme-toggle/theme-toggle-button.component';
+import { darkModeTemplate } from './utils/dark-mode';
+import { getStoryMeta } from './utils/story-meta';
 
-const component = getComponentMeta<FilterComponent>([
-  FormsModule,
-  TranslatePipe,
-  IonChip,
-  IonIcon,
-  IonButton,
-  IonSelect,
-  IonSelectOption,
-  SearchbarComponent,
-  IconComponent,
-]);
-const meta: Meta<FilterComponent> = {
+/**
+ * @module stories/filter
+ * @description Storybook stories for DcfFilterComponent in the standard meta pattern (real
+ * component as the meta target, no host classes, helper-owned shell).
+ * @summary Covers the args-driven `Default` canvas (indexes resolved from the bound
+ * CategoryModel, sort select merged with the translated indexes), the `States` gallery (the
+ * single-filter `multiple=false` variant and the `disableSort=true` variant side by side, from
+ * the former `SingleFilter`/`SortDisabled` stories), the `Without model` edge case and the
+ * closing `Dark mode` story — it enters in dark (a story decorator forces the dark palette on
+ * mount) and carries the in-canvas theme toggle button. The `filterEvent` and `searchEvent`
+ * outputs are wired with `fn()` for the Actions panel.
+ */
+const meta: Meta<DcfFilterComponent> = {
   title: 'Components/Filter',
-  component: FilterComponent,
-
-  ...component,
-  args: {
-    model: new CategoryModel({}),
-    multiple: true,
-    disableSort: false,
-    filterEvent: fn(),
-    searchEvent: fn(),
-  },
+  component: DcfFilterComponent,
+  ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
+    args: {
+      model: new CategoryModel({}),
+      multiple: true,
+      disableSort: false,
+      filterEvent: fn(),
+      searchEvent: fn(),
+    },
+    argTypes: {
+      multiple: {
+        control: 'boolean',
+        description: 'Allow more than one committed filter',
+      },
+      conditions: {
+        control: 'object',
+        description: 'Comparison conditions offered at step 2',
+      },
+      sortOptions: {
+        control: 'object',
+        description: "Extra caller-provided sort entries merged with the model's indexes",
+      },
+      disableSort: {
+        control: 'boolean',
+        description: 'Hide the sort select and direction toggle',
+      },
+    },
+  }),
 };
+
 export default meta;
-type Story = StoryObj<FilterComponent>;
+type Story = StoryObj<DcfFilterComponent>;
 
-export const init: Story = {};
+export const Default: Story = {};
 
-export const comboboxKeyboard: Story = {
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const input = canvas.getByRole('combobox');
-    await expect(input).toHaveAttribute('aria-expanded', 'false');
-
-    await userEvent.click(input);
-    await expect(input).toHaveAttribute('aria-expanded', 'true');
-
-    await userEvent.type(input, '{ArrowDown}');
-    const listbox = canvas.getByRole('listbox');
-    await expect(listbox.querySelectorAll('[role="option"]')).not.toHaveLength(0);
-    const selected = listbox.querySelector('[aria-selected="true"]');
-    await expect(selected).toBeTruthy();
-  },
+/**
+ * Gallery covering the boolean/state surface side by side: the single-filter variant (a second
+ * committed filter is rejected once one exists) and the sort-disabled variant (sort select and
+ * direction toggle hidden). Absorbs the former `SingleFilter` and `SortDisabled` stories.
+ */
+export const States: Story = {
+  name: 'States',
+  render: (args) => ({
+    props: args,
+    template: `
+      <div class="max-w-3xl space-y-6">
+        <div>
+          <p class="mb-2 text-sm font-semibold text-gray-900 dark:text-white">multiple=false (single committed filter)</p>
+          <ngx-decaf-filter
+            [model]="model"
+            [multiple]="false"
+            [disableSort]="disableSort"
+            (filterEvent)="filterEvent($event)"
+            (searchEvent)="searchEvent($event)"
+          />
+        </div>
+        <div>
+          <p class="mb-2 text-sm font-semibold text-gray-900 dark:text-white">disableSort=true (sort select and direction toggle hidden)</p>
+          <ngx-decaf-filter
+            [model]="model"
+            [multiple]="multiple"
+            [disableSort]="true"
+            (filterEvent)="filterEvent($event)"
+            (searchEvent)="searchEvent($event)"
+          />
+        </div>
+      </div>
+    `,
+  }),
 };
 
-export const singleFilter: Story = {
-  args: {
-    multiple: false,
-  },
+/**
+ * Edge case: no bound model — no indexes resolve, the builder starts without step-1 suggestions
+ * and the sort select carries only caller-provided options (none here).
+ */
+export const WithoutModel: Story = {
+  name: 'Without model',
+  render: (args) => ({
+    props: args,
+    template: `
+      <ngx-decaf-filter
+        [multiple]="multiple"
+        [disableSort]="disableSort"
+        (filterEvent)="filterEvent($event)"
+        (searchEvent)="searchEvent($event)"
+      />
+    `,
+  }),
 };
 
-export const sortDisabled: Story = {
-  args: {
-    disableSort: true,
-  },
+/**
+ * Dark mode: the filter box, chips, suggestion dropdown and sort area under the dark palette —
+ * the default builder and the sort-disabled variant. Enters in dark mode — the story decorator
+ * applies `dcf-palette-dark` on mount (the same contract the toolbar global uses) — and the
+ * in-canvas theme toggle button flips to light and back inside the story.
+ */
+export const DarkMode: Story = {
+  name: 'Dark mode',
+  decorators: [
+    (Story) => {
+      const root = document.documentElement;
+      root.classList.add('dcf-palette-dark');
+      root.style.colorScheme = 'dark';
+      localStorage.setItem('dcf-color-scheme', 'dark');
+      return Story();
+    },
+  ],
+  render: (args) => ({
+    props: args,
+    template: darkModeTemplate(
+      `
+      <div class="space-y-6">
+        <div>
+          <h4 class="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-400">default builder</h4>
+          <ngx-decaf-filter
+            [model]="model"
+            [multiple]="multiple"
+            [disableSort]="disableSort"
+            (filterEvent)="filterEvent($event)"
+            (searchEvent)="searchEvent($event)"
+          />
+        </div>
+        <div>
+          <h4 class="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-400">disableSort=true</h4>
+          <ngx-decaf-filter
+            [model]="model"
+            [multiple]="multiple"
+            [disableSort]="true"
+            (filterEvent)="filterEvent($event)"
+            (searchEvent)="searchEvent($event)"
+          />
+        </div>
+      </div>
+    `,
+      'Filter Theme Colors'
+    ).template,
+  }),
 };

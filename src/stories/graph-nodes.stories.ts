@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, OnInit, signal } from '@angular/core';
-import type { Meta, StoryObj } from '@storybook/angular';
+import { Component, Injector, Input, OnInit, inject, signal } from '@angular/core';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 import {
   NgDiagramComponent,
   NgDiagramNodeTemplateMap,
@@ -8,12 +8,11 @@ import {
   provideNgDiagram,
   type ModelAdapter,
 } from 'ng-diagram';
-import { GraphNodeCatalogService } from 'src/diagrams/components/graph/catalog/GraphNodeCatalogService';
-import { GRAPH_BUILT_IN_NODE_MANIFEST_SNAPSHOT } from 'src/diagrams/components/graph/catalog/GraphNodeManifestSnapshot';
-import { GraphNodeTemplateComponent } from 'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component';
-import { buildManifestMemberNode, graphPaletteEntriesOf } from 'src/diagrams/components/graph/utils';
-import './setup';
-import { getComponentMeta } from './utils';
+import { GraphNodeCatalogService } from '@decaf-ts/for-angular/diagrams';
+import { GRAPH_BUILT_IN_NODE_MANIFEST_SNAPSHOT } from '@decaf-ts/for-angular/diagrams';
+import { GraphNodeTemplateComponent } from '@decaf-ts/for-angular/diagrams';
+import { buildManifestMemberNode, graphPaletteEntriesOf } from '@decaf-ts/for-angular/diagrams';
+import { getStoryMeta } from './utils/story-meta';
 
 const PALETTE = graphPaletteEntriesOf(GRAPH_BUILT_IN_NODE_MANIFEST_SNAPSHOT);
 
@@ -36,10 +35,7 @@ function kindsInCategory(category: string): string[] {
   selector: 'story-graph-nodes-host',
   standalone: true,
   imports: [CommonModule, NgDiagramComponent],
-  providers: [
-    provideNgDiagram(),
-    { provide: GraphNodeCatalogService, useValue: CATALOG },
-  ],
+  providers: [provideNgDiagram(), { provide: GraphNodeCatalogService, useValue: CATALOG }],
   template: `
     <div style="height: 460px; width: 100%">
       @if (model(); as graphModel) {
@@ -49,6 +45,7 @@ function kindsInCategory(category: string): string[] {
   `,
 })
 class GraphNodesHostComponent implements OnInit {
+  private readonly injector = inject(Injector);
   @Input() kinds: string[] = [];
 
   readonly nodeTemplateMap = NODE_TEMPLATE_MAP;
@@ -70,18 +67,21 @@ class GraphNodesHostComponent implements OnInit {
       };
     });
     this.model.set(
-      initializeModel({
-        nodes,
-        edges: [],
-        metadata: { viewport: { x: 0, y: 0, scale: 0.7 } },
-      })
+      initializeModel(
+        {
+          nodes,
+          edges: [],
+          metadata: { viewport: { x: 0, y: 0, scale: 0.7 } },
+        },
+        this.injector
+      )
     );
   }
 }
 
-const nodeComponent = getComponentMeta<GraphNodesHostComponent>([]);
+const nodeComponent = getStoryMeta([GraphNodesHostComponent]);
 const nodeMeta: Meta<GraphNodesHostComponent> = {
-  title: 'Graph/Nodes/Node Catalog',
+  title: 'Components/Diagrams/Node Catalog',
   component: GraphNodesHostComponent,
   ...nodeComponent,
   argTypes: {

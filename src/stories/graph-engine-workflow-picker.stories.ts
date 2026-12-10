@@ -5,8 +5,8 @@
  */
 import { CommonModule } from '@angular/common';
 import { Component, Input, OnInit, inject } from '@angular/core';
-import type { Meta, StoryObj } from '@storybook/angular';
-import { GraphEngineWorkflowPickerComponent } from 'src/diagrams/components/graph/components/graph-engine-workflow-picker/graph-engine-workflow-picker.component';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { GraphEngineWorkflowPickerComponent } from '@decaf-ts/for-angular/diagrams';
 import {
   GRAPH_ENGINE_CAPABILITY_SOURCE,
   GraphEngineCapabilityService,
@@ -15,9 +15,8 @@ import {
   type GraphEngineCapabilitySource,
   type GraphEngineDescriptor,
   type GraphEngineWorkflowSummary,
-} from 'src/diagrams/components/graph/capabilities';
-import './setup';
-import { getComponentMeta } from './utils';
+} from '@decaf-ts/for-angular/diagrams';
+import { getStoryMeta } from './utils/story-meta';
 
 const LOCAL_ENGINE: GraphEngineDescriptor = {
   engineId: 'local',
@@ -166,11 +165,10 @@ class GraphEnginePickerHostComponent implements OnInit {
 
 let currentScenario: Scenario = 'populated';
 
-const component = getComponentMeta<GraphEnginePickerHostComponent>([]);
 const meta: Meta<GraphEnginePickerHostComponent> = {
-  title: 'Graph/Panels/Engine Workflow Picker',
+  title: 'Components/Diagrams/Engine Workflow Picker',
   component: GraphEnginePickerHostComponent,
-  ...component,
+  ...getStoryMeta(),
 };
 export default meta;
 type Story = StoryObj<GraphEnginePickerHostComponent>;

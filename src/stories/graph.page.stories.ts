@@ -1,18 +1,32 @@
 /**
  * @module for-angular/stories/graph.page
  * @summary Storybook stories for the graph editor page.
- * @description Covers {@link GraphPage} end-to-end: toolbar affordances, run-form inputs, run lifecycle wiring and the served-catalog load path.
+ * @description Covers {@link GraphPage}: toolbar affordances, run-form inputs, run lifecycle wiring and the served-catalog load path. The mock returns simulated run and per-node results; with this default simulation the run status shows `unknown` and the inspection panes stay empty. Pass `?graphBackend=<url>` to use a real backend.
  */
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { GraphPage } from 'src/app/pages/graph/graph.page';
 import './setup';
-import { getComponentMeta } from './utils';
+import { getStoryMeta } from './utils/story-meta';
+import { provideGraphBackendMock } from './utils/graph-backend-mock';
 
-const component = getComponentMeta<GraphPage>([], 'page');
 const meta: Meta<GraphPage> = {
-  title: 'Graph/Pages/Graph Editor',
+  title: 'Components/Diagrams/Graph Page',
   component: GraphPage,
-  ...component,
+  ...getStoryMeta(
+    [],
+    [provideGraphBackendMock()],
+    {
+      parameters: {
+        docs: {
+          description: {
+            component:
+              'Graph backend responses are simulated by default. The mock returns a succeeded run with fixture outputs and per-node data; with this default simulation the run status shows `unknown` and the inspection panes stay empty. Pass `?graphBackend=<url>` to use a real backend.',
+          },
+        },
+      },
+    },
+    'page'
+  ),
 };
 export default meta;
 type Story = StoryObj<GraphPage>;

@@ -1,30 +1,41 @@
-import { FormArray, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormArray, FormControl, FormGroup } from '@angular/forms';
 import { OperationKeys } from '@decaf-ts/db-decorators';
-import {
-    IonButton,
-    IonIcon,
-    IonItem,
-    IonLabel,
-    IonList,
-    IonReorder,
-    IonReorderGroup,
-    IonSpinner,
-    IonText,
-} from '@ionic/angular/standalone';
-import { TranslatePipe } from '@ngx-translate/core';
-import type { Meta, StoryObj } from '@storybook/angular';
-import { FieldsetComponent } from 'src/lib/components/fieldset/fieldset.component';
-import { IconComponent } from 'src/lib/components/icon/icon.component';
-import { LayoutComponent } from 'src/lib/components/layout/layout.component';
-import './setup';
-import { getComponentMeta } from './utils';
-// Imported for its `@Dynamic()` side-effect: registers 'ngx-decaf-crud-field' on the
-// NgxRenderingEngine so ComponentRendererComponent can resolve the `children` tags below.
-import { CrudFieldComponent } from 'src/lib/components/crud-field/crud-field.component';
-import { KeyValue } from 'src/lib/engine/types';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { DcfFieldsetComponent } from '../lib/components/fieldset/fieldset.component';
+import { DcfThemeToggleButtonComponent } from '../lib/components/utils/theme-toggle/theme-toggle-button.component';
+import type { KeyValue } from '../lib/shared/types';
+import { darkModeTemplate } from './utils/dark-mode';
+import { getStoryMeta } from './utils/story-meta';
 
-function buildFieldsetFormState(items: KeyValue[]): Pick<FieldsetComponent, 'formGroup'> {
-  const formGroup = new FormArray(
+/**
+ * @module stories/fieldset
+ * @description Storybook stories for DcfFieldsetComponent in the standard meta pattern (helper
+ * meta built by `getStoryMeta`, no hand-rolled `moduleMetadata`).
+ * @summary Covers the edit-mode fieldset with fixture items (add/update/remove through the
+ * per-item actions dropdown, drag-and-drop reorder), the borderless state, the single-item
+ * mode, the read-only mode (READ renders one read-only block per entry) and the engine-child
+ * variant (`name` carries the model child while labels keep resolving from
+ * `component.fieldset` — BUG-22-09-2026-06 regression showcase). The children definitions are
+ * resolved dynamically by `ngx-decaf-layout` against the `NgxRenderingEngine` registry (global
+ * wiring stays in `preview.ts`). The closing `Dark mode` story enters in dark (a story
+ * decorator forces `dcf-palette-dark` on mount) and carries the in-canvas theme toggle button
+ * over the edit-mode and read-mode canvases.
+ *
+ * The `parentForm` FormArray is deliberately **not** part of `args`: a live FormArray carries
+ * circular references (`FormArray -> controls -> FormGroup -> _parent`) and Storybook
+ * serializes `args` for the docs page, which throws "Converting circular structure to JSON".
+ * The meta-level `render` builds the form inside its `props` instead — render props are bound
+ * directly and never serialized, while the serializable args stay controllable.
+ */
+
+/**
+ * @description Builds the FormArray state backing a fieldset with the given items.
+ * @summary One FormGroup per entry, mirroring what the engine produces for a parent form.
+ * @param {KeyValue[]} items - Entries to scaffold.
+ * @return {FormArray} The `parentForm` FormArray.
+ */
+function buildFieldsetFormArray(items: KeyValue[]): FormArray {
+  return new FormArray(
     items.map(
       (item) =>
         new FormGroup(
@@ -38,67 +49,96 @@ function buildFieldsetFormState(items: KeyValue[]): Pick<FieldsetComponent, 'for
         )
     )
   );
-
-  return { formGroup };
 }
 
 const items: KeyValue[] = [
-  { name: 'John Doe', email: 'john.doe@example.com' },
-  { name: 'Jane Doe', email: 'jane.doe@example.com' },
+  { id: 'u1', name: 'John Doe', email: 'john.doe@example.com' },
+  { id: 'u2', name: 'Jane Doe', email: 'jane.doe@example.com' },
 ];
 
 // Field definitions for each contact entry, resolved dynamically by
-// ngx-decaf-layout/ngx-decaf-component-renderer against the NgxRenderingEngine registry.
+// ngx-decaf-layout/ngx-decaf-renderer against the NgxRenderingEngine registry.
 const children: KeyValue[] = [
-  { tag: 'ngx-decaf-crud-field', props: { name: 'name', path: 'name', label: 'Name', type: 'text' } },
-  { tag: 'ngx-decaf-crud-field', props: { name: 'email', path: 'email', label: 'Email', type: 'email' } },
+  { tag: 'ngx-decaf-crud-field', props: { name: 'name', path: 'name', label: 'Name', type: 'text', row: 1 } },
+  { tag: 'ngx-decaf-crud-field', props: { name: 'email', path: 'email', label: 'Email', type: 'email', row: 1 } },
 ];
 
-const component = getComponentMeta<FieldsetComponent>([
-  TranslatePipe,
-  ReactiveFormsModule,
-  IonList,
-  IonItem,
-  IonLabel,
-  IonText,
-  IonReorder,
-  IonReorderGroup,
-  IonButton,
-  IonIcon,
-  LayoutComponent,
-  IonSpinner,
-  IconComponent,
-  CrudFieldComponent,
-]);
-const meta: Meta<FieldsetComponent> = {
+const meta: Meta<DcfFieldsetComponent> = {
   title: 'Components/Fieldset',
-  component: FieldsetComponent,
-
-  ...component,
-  args: {
-    operation: OperationKeys.CREATE,
-    title: 'Contacts',
-    description: 'Add one or more contacts',
-    multiple: true,
-    editable: true,
-    ordenable: true,
-    required: false,
-    borders: true,
-    children,
-    _data: items,
-    ...buildFieldsetFormState(items),
-  },
+  component: DcfFieldsetComponent,
+  ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
+    args: {
+      operation: OperationKeys.CREATE,
+      name: 'FieldsetComponent',
+      title: 'Contacts',
+      description: 'Add one or more contacts',
+      pk: 'id',
+      multiple: true,
+      editable: true,
+      ordenable: true,
+      required: false,
+      borders: true,
+      children,
+      _data: items,
+    },
+    argTypes: {
+      operation: {
+        control: 'radio',
+        options: [OperationKeys.CREATE, OperationKeys.READ, OperationKeys.UPDATE, OperationKeys.DELETE],
+        description: 'CRUD operation driving the edit/read branches',
+      },
+      title: { control: 'text', description: 'Legend title' },
+      pk: { control: 'text', description: 'Primary key field for persistence-aware removal' },
+      multiple: { control: 'boolean', description: 'Support multiple entries' },
+      max: { control: 'number', description: 'Maximum number of entries' },
+      borders: { control: 'boolean', description: 'Show the fieldset border' },
+    },
+    render: (args) => ({
+      props: {
+        ...args,
+        parentForm: buildFieldsetFormArray((args as KeyValue)['_data'] || items),
+      },
+      template: `
+      <ngx-decaf-fieldset
+        [operation]="operation"
+        [name]="name"
+        [title]="title"
+        [description]="description"
+        [pk]="pk"
+        [multiple]="multiple"
+        [max]="max"
+        [editable]="editable"
+        [ordenable]="ordenable"
+        [required]="required"
+        [borders]="borders"
+        [children]="children"
+        [_data]="_data"
+        [parentForm]="parentForm"
+      />
+    `,
+    }),
+  }),
 };
+
 export default meta;
-type Story = StoryObj<FieldsetComponent>;
+type Story = StoryObj<DcfFieldsetComponent>;
 
 export const Default: Story = {};
+
+/**
+ * Borderless state: the fieldset content card renders without the outer border treatment.
+ */
+export const WithoutBorders: Story = {
+  name: 'Without borders',
+  args: {
+    borders: false,
+  },
+};
 
 export const SingleItem: Story = {
   args: {
     multiple: false,
     _data: [items[0]],
-    ...buildFieldsetFormState([items[0]]),
   },
 };
 
@@ -110,9 +150,82 @@ export const ReadOnly: Story = {
   },
 };
 
-export const Required: Story = {
+/**
+ * Engine-child variant: the `name` input carries the model child name (as the rendering
+ * engine passes it), while the action labels keep resolving from `component.fieldset`
+ * (BUG-22-09-2026-06 regression showcase).
+ */
+export const EngineChild: Story = {
   args: {
-    required: true,
-    max: 3,
+    name: 'user',
+    title: 'User',
+    description: undefined,
   },
+};
+
+/**
+ * Dark mode: the edit-mode fieldset (item rows with reorder and per-item actions) and the
+ * read-mode blocks under the dark palette. Enters in dark mode — the story decorator applies
+ * `dcf-palette-dark` on mount (the same contract the toolbar global uses) — and the in-canvas
+ * theme toggle button flips to light and back inside the story.
+ */
+export const DarkMode: Story = {
+  name: 'Dark mode',
+  decorators: [
+    (Story) => {
+      const root = document.documentElement;
+      root.classList.add('dcf-palette-dark');
+      root.style.colorScheme = 'dark';
+      localStorage.setItem('dcf-color-scheme', 'dark');
+      return Story();
+    },
+  ],
+  render: () => ({
+    props: {
+      children,
+      items,
+      parentForm: buildFieldsetFormArray(items),
+      createOperation: OperationKeys.CREATE,
+      readOperation: OperationKeys.READ,
+    },
+    ...darkModeTemplate(
+      `
+      <div class="space-y-6">
+        <div>
+          <h4 class="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-400">Edit mode — item rows, reorder and actions</h4>
+          <ngx-decaf-fieldset
+            [operation]="createOperation"
+            name="FieldsetComponent"
+            title="Contacts"
+            description="Add one or more contacts"
+            pk="id"
+            [multiple]="true"
+            [editable]="true"
+            [ordenable]="true"
+            [borders]="true"
+            [children]="children"
+            [_data]="items"
+            [parentForm]="parentForm"
+          />
+        </div>
+        <div>
+          <h4 class="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-400">Read mode</h4>
+          <ngx-decaf-fieldset
+            [operation]="readOperation"
+            name="FieldsetComponent"
+            title="Contacts"
+            pk="id"
+            [multiple]="true"
+            [editable]="false"
+            [ordenable]="false"
+            [borders]="true"
+            [children]="children"
+            [_data]="items"
+          />
+        </div>
+      </div>
+    `,
+      'Fieldset Theme Colors'
+    ),
+  }),
 };

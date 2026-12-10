@@ -1,65 +1,103 @@
-import type { Meta, StoryObj } from '@storybook/angular';
-import { ContainerComponent } from 'src/lib/components/container/container.component';
-import './setup';
-import { getComponentMeta } from './utils';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { DcfContainerComponent } from '../lib/components/container/container.component';
+import { DcfThemeToggleButtonComponent } from '../lib/components/utils/theme-toggle/theme-toggle-button.component';
+import { darkModeTemplate } from './utils/dark-mode';
+import { getStoryMeta } from './utils/story-meta';
 
-const component = getComponentMeta<ContainerComponent>([]);
-
-const meta: Meta<ContainerComponent> = {
-  title: 'Components/Container',
-  component: ContainerComponent,
-  ...component,
-  render: (args) => ({
-    props: args,
-    template: `
+/**
+ * @module stories/container
+ * @description Storybook stories for DcfContainerComponent variant controls, in the standard meta
+ * pattern.
+ * @summary The meta component is the real component; the meta-level `render` template projects the
+ * placeholder content through `<ng-content>` (not expressible through args) while binding every
+ * input to args so Controls stay live. Coverage: every `size` preset (`xsmall` through `expand`),
+ * every `position` value, the `flex` toggle and the `fullscreen` behavior.
+ */
+const meta: Meta<DcfContainerComponent> = {
+  title: 'Layout/Container',
+  component: DcfContainerComponent,
+  ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
+    render: (args) => ({
+      props: args,
+      template: `
       <ngx-decaf-container
+        [className]="className"
         [flex]="flex"
         [position]="position"
         [fullscreen]="fullscreen"
         [size]="size">
-        <div slot="content" style="padding: 16px; border: 1px dashed #999;">
+        <div class="w-full border border-dashed border-gray-400 p-4 dark:border-gray-600">
           Container content ({{ size }} / {{ position }})
         </div>
       </ngx-decaf-container>
     `,
+    }),
+    args: {
+      className: '',
+      flex: true,
+      position: 'center',
+      fullscreen: false,
+      size: 'expand',
+    },
+    argTypes: {
+      position: {
+        control: 'select',
+        options: ['left', 'center', 'right', 'between', 'around'],
+      },
+      size: {
+        control: 'select',
+        options: ['xsmall', 'small', 'medium', 'default', 'large', 'xlarge', 'expand'],
+      },
+    },
   }),
-  args: {
-    flex: true,
-    position: 'center',
-    fullscreen: false,
-    size: 'expand',
-  },
-  argTypes: {
-    position: {
-      control: 'select',
-      options: ['center', 'top', 'bottom', 'left', 'right', 'top-left', 'top-right', 'bottom-left', 'bottom-right'],
-    },
-    size: {
-      control: 'select',
-      options: ['block', 'small', 'medium', 'large', 'expand'],
-    },
-  },
 };
 export default meta;
-type Story = StoryObj<ContainerComponent>;
+type Story = StoryObj<DcfContainerComponent>;
 
-export const init: Story = {};
+export const Default: Story = {};
 
-export const fixedMedium: Story = {
-  args: {
-    size: 'medium',
-  },
+export const Small: Story = {
+  args: { size: 'small' },
 };
 
-export const noFlex: Story = {
-  args: {
-    flex: false,
-  },
+export const Large: Story = {
+  args: { size: 'large' },
 };
 
-export const fullscreenCentered: Story = {
-  args: {
-    fullscreen: true,
-    position: 'center',
-  },
+export const NoFlex: Story = {
+  args: { flex: false },
+};
+
+export const Fullscreen: Story = {
+  args: { fullscreen: true, flex: false },
+};
+
+/**
+ * Dark mode: the container with its dashed placeholder under the forced dark palette. Enters in
+ * dark mode — the story decorator applies `dcf-palette-dark` on mount (the same contract the
+ * toolbar global uses) — and the in-canvas theme toggle button flips to light and back inside the
+ * story.
+ */
+export const DarkMode: Story = {
+  name: 'Dark mode',
+  decorators: [
+    (Story) => {
+      const root = document.documentElement;
+      root.classList.add('dcf-palette-dark');
+      root.style.colorScheme = 'dark';
+      localStorage.setItem('dcf-color-scheme', 'dark');
+      return Story();
+    },
+  ],
+  render: () =>
+    darkModeTemplate(
+      `
+      <ngx-decaf-container>
+        <div class="w-full border border-dashed border-gray-400 p-4 dark:border-gray-600">
+          Container content
+        </div>
+      </ngx-decaf-container>
+    `,
+      'Container Theme Colors'
+    ),
 };

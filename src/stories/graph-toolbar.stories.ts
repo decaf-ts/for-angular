@@ -4,15 +4,14 @@
  * @description Covers {@link GraphToolbarComponent} across capability-gated affordances (save/run/create), validation issues and auto-save state.
  */
 import { computed, signal } from '@angular/core';
-import type { Meta, StoryObj } from '@storybook/angular';
-import { GraphToolbarComponent } from 'src/diagrams/components/graph/components/graph-toolbar/graph-toolbar.component';
-import { GraphCanvasControlService } from 'src/diagrams/components/graph/components/graph-renderer/graph-canvas-control.service';
-import { GraphAutoSaveService } from 'src/diagrams/components/graph/services/GraphAutoSaveService';
-import { GraphSaveService } from 'src/diagrams/components/graph/services/GraphSaveService';
-import { GraphEngineCapabilityService } from 'src/diagrams/components/graph/capabilities';
-import type { GraphValidationIssue } from 'src/diagrams/components/graph/validation';
-import './setup';
-import { getComponentMeta } from './utils';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { GraphToolbarComponent } from '@decaf-ts/for-angular/diagrams';
+import { GraphCanvasControlService } from '@decaf-ts/for-angular/diagrams';
+import { GraphAutoSaveService } from '@decaf-ts/for-angular/diagrams';
+import { GraphSaveService } from '@decaf-ts/for-angular/diagrams';
+import { GraphEngineCapabilityService } from '@decaf-ts/for-angular/diagrams';
+import type { GraphValidationIssue } from '@decaf-ts/for-angular/diagrams';
+import { getStoryMeta } from './utils/story-meta';
 
 const ISSUES: GraphValidationIssue[] = [
   { code: 'missing-input', path: 'nodes[0].inputs.value', message: 'Required input is not connected', nodeId: 'log-1' },
@@ -88,20 +87,19 @@ function withToolbarState(state: {
   ENGINE_LABEL.set(state.engineLabel ?? 'Local');
 }
 
-const component = getComponentMeta<GraphToolbarComponent>([], 'component', {}, [
-  { provide: GraphAutoSaveService, useValue: AUTO_SAVE_MOCK },
-  { provide: GraphSaveService, useValue: SAVE_MOCK },
-  { provide: GraphEngineCapabilityService, useValue: CAPABILITIES_MOCK },
-  { provide: GraphCanvasControlService, useValue: CANVAS_CONTROLS_MOCK },
-]);
 const meta: Meta<GraphToolbarComponent> = {
-  title: 'Graph/Panels/Toolbar',
+  title: 'Components/Diagrams/Toolbar',
   component: GraphToolbarComponent,
-  ...component,
-  argTypes: {
-    ...component.argTypes,
-    validationIssues: { control: false, table: { disable: true } },
-  },
+  ...getStoryMeta(
+    [],
+    [
+      { provide: GraphAutoSaveService, useValue: AUTO_SAVE_MOCK },
+      { provide: GraphSaveService, useValue: SAVE_MOCK },
+      { provide: GraphEngineCapabilityService, useValue: CAPABILITIES_MOCK },
+      { provide: GraphCanvasControlService, useValue: CANVAS_CONTROLS_MOCK },
+    ],
+    { argTypes: { validationIssues: { control: false, table: { disable: true } } } },
+  ),
 };
 export default meta;
 type Story = StoryObj<GraphToolbarComponent>;

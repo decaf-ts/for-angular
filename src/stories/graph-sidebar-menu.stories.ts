@@ -5,10 +5,9 @@
  */
 import { CommonModule } from '@angular/common';
 import { Component, Input } from '@angular/core';
-import type { Meta, StoryObj } from '@storybook/angular';
-import { GraphSidebarMenuComponent } from 'src/diagrams/components/graph/components/sidebar-menu/sidebar-menu.component';
-import './setup';
-import { getComponentMeta } from './utils';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { GraphSidebarMenuComponent } from '@decaf-ts/for-angular/diagrams';
+import { getStoryMeta } from './utils/story-meta';
 
 /**
  * Host wrapper for {@link GraphSidebarMenuComponent}: renders the sidebar on a
@@ -29,11 +28,10 @@ class GraphSidebarMenuHostComponent {
   @Input() collapsed = true;
 }
 
-const component = getComponentMeta<GraphSidebarMenuHostComponent>([]);
 const meta: Meta<GraphSidebarMenuHostComponent> = {
-  title: 'Graph/Navigation/Sidebar Menu',
+  title: 'Components/Diagrams/Sidebar Menu',
   component: GraphSidebarMenuHostComponent,
-  ...component,
+  ...getStoryMeta(),
 };
 export default meta;
 type Story = StoryObj<GraphSidebarMenuHostComponent>;

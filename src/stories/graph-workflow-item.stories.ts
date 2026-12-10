@@ -4,12 +4,12 @@
  * @description Covers {@link GraphWorkflowItemComponent} rows, including opening a served workflow through the engine catalogue (SAA-722).
  */
 import { signal } from '@angular/core';
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { GraphWorkflowListModel } from 'src/app/models/GraphListModels';
 import { GraphWorkflowItemComponent } from 'src/app/pages/graph/list/graph-workflow-item.component';
-import { GraphEngineCapabilityService } from 'src/diagrams/components/graph/capabilities';
+import { GraphEngineCapabilityService } from '@decaf-ts/for-angular/diagrams';
 import './setup';
-import { getComponentMeta } from './utils';
+import { getStoryMeta } from './utils/story-meta';
 
 const CAN_RUN = signal(true);
 const SELECTED_ENGINE = signal<string | undefined>('local');
@@ -27,20 +27,18 @@ function withRunCapability(canRun: boolean, engineId: string): void {
   SELECTED_ENGINE.set(engineId);
 }
 
-const component = getComponentMeta<GraphWorkflowItemComponent>([], 'component', {}, [
-  { provide: GraphEngineCapabilityService, useValue: CAPABILITIES_MOCK },
-]);
 const meta: Meta<GraphWorkflowItemComponent> = {
-  title: 'Graph/Workflow List Item',
+  title: 'Components/Diagrams/Graph Workflow Item',
   component: GraphWorkflowItemComponent,
-  ...component,
-  args: {
+  ...getStoryMeta([], [
+  { provide: GraphEngineCapabilityService, useValue: CAPABILITIES_MOCK },
+  ], { args: {
     model: new GraphWorkflowListModel({
       workflowId: 'text-pipeline-workflow',
       name: 'Text Pipeline',
       updatedAt: '2026-01-02T00:00:00.000Z',
     }),
-  },
+  } }, 'component'),
 };
 export default meta;
 type Story = StoryObj<GraphWorkflowItemComponent>;

@@ -4,10 +4,9 @@
  * @description Covers {@link GraphSwitchEditModalComponent} case/default routing configuration.
  */
 import type { SwitchNodeMetadata } from '@decaf-ts/as-graph/shared';
-import type { Meta, StoryObj } from '@storybook/angular';
-import { GraphSwitchEditModalComponent } from 'src/diagrams/components/graph/components/graph-switch-edit-modal/graph-switch-edit-modal.component';
-import './setup';
-import { getComponentMeta } from './utils';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { GraphSwitchEditModalComponent } from '@decaf-ts/for-angular/diagrams';
+import { getStoryMeta } from './utils/story-meta';
 
 const INPUT_PROPERTIES = ['value', 'status', 'count'];
 
@@ -38,15 +37,12 @@ const POPULATED_METADATA: SwitchNodeMetadata = {
   ],
 };
 
-const component = getComponentMeta<GraphSwitchEditModalComponent>([]);
 const meta: Meta<GraphSwitchEditModalComponent> = {
-  title: 'Graph/Modals/Switch Edit',
+  title: 'Components/Diagrams/Switch Edit Modal',
   component: GraphSwitchEditModalComponent,
-  ...component,
-  argTypes: {
-    ...component.argTypes,
-    initialSwitchMetadata: { control: false, table: { disable: true } },
-  },
+  ...getStoryMeta([], [], {
+    argTypes: { initialSwitchMetadata: { control: false, table: { disable: true } } },
+  }),
 };
 export default meta;
 type Story = StoryObj<GraphSwitchEditModalComponent>;

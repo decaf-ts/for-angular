@@ -1,12 +1,9 @@
 import { RamAdapter, RamFlavour } from '@decaf-ts/core/ram';
-import { seedRamData } from './seed';
+import { seedRamData } from './ram-seed';
 
-globalThis.process = globalThis.process || {
-  env: {
-    env: 'development',
-  },
-};
-
+// Side-effect module (imported once per story file that needs repo-backed data): registers the
+// volatile RAM flavour and seeds its repositories. Mirrors the upstream `for-angular`
+// `stories/setup.ts` — plain `RamAdapter`, no `localStorage` write-through.
 try {
   RamAdapter.decoration();
   RamAdapter.setCurrent(RamFlavour);
@@ -14,6 +11,4 @@ try {
   console.error(e);
 }
 
-// Populates the RamAdapter repositories used by the repo-driven stories
-// (list, table, filter, crud form, model renderer) so they render with real rows.
 void seedRamData();

@@ -1,20 +1,27 @@
-import { Component, Input, OnDestroy, ViewChild, inject } from '@angular/core';
-import type { Meta, StoryObj } from '@storybook/angular';
+import { Component, OnDestroy, inject, input, viewChild } from '@angular/core';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { fireEvent, userEvent, waitFor } from 'storybook/test';
-import {
-  StoryboardTutorialComponent,
-  StoryboardTutorialService,
-  type StoryboardTutorialLabels,
-  type StoryboardTutorialScenario,
-  type StoryboardTutorialState,
-  type TutorialFocusContext,
-  type TutorialFocusStrategy,
-  type TutorialMessageContext,
-  type TutorialMessageStrategy,
-  type TutorialStatus,
-} from '@decaf-ts/for-angular/storyboard';
-import './setup';
-import { getComponentMeta } from './utils';
+import { DcfStoryboardTutorialComponent, StoryboardTutorialService } from '@decaf-ts/for-angular/storyboard';
+import type {
+  StoryboardTutorialLabels,
+  StoryboardTutorialScenario,
+  StoryboardTutorialState,
+  TutorialFocusContext,
+  TutorialFocusStrategy,
+  TutorialMessageContext,
+  TutorialMessageStrategy,
+  TutorialStatus,
+} from '../storyboard/components/storyboard-tutorial/storyboard-tutorial.types';
+import { getStoryMeta } from './utils/story-meta';
+
+/**
+ * @module stories/storyboard-tutorial
+ * @description Stories for the game-style scripted storyboard tutorial component.
+ * @summary Covers every placement value, each completion trigger (timeout, click, input, keys,
+ * drag, minTime floor and combinations), auto vs manual start, persistence on/off, custom
+ * focus/message strategies, custom labels, the started/stepped/finished outputs lifecycle, a
+ * dynamic step-rewriting walkthrough and the abort flow.
+ */
 
 /**
  * Custom focus strategy local to the stories.
@@ -79,7 +86,7 @@ class PanelMessageStrategy implements TutorialMessageStrategy {
 
     const isLast = !!context.step.final || context.state.steps.length <= 1;
     footer.appendChild(
-      this.button(doc, isLast ? context.labels.finish ?? 'Finish' : context.labels.next ?? 'Next', () => {
+      this.button(doc, isLast ? (context.labels.finish ?? 'Finish') : (context.labels.next ?? 'Next'), () => {
         void context.controls.complete('next');
       })
     );
@@ -107,7 +114,7 @@ class PanelMessageStrategy implements TutorialMessageStrategy {
  * Storybook-local simulated app + tutorial host.
  *
  * Renders a realistic multi-section settings/list/form mock with stable selectors,
- * hosts `StoryboardTutorialComponent`, and exposes its inputs plus a programmatic
+ * hosts `DcfStoryboardTutorialComponent`, and exposes its inputs plus a programmatic
  * control bar and event log so `started`/`stepped`/`finished` are inspectable.
  *
  * The root `StoryboardTutorialService` is a singleton, so the harness resets it on
@@ -117,7 +124,7 @@ class PanelMessageStrategy implements TutorialMessageStrategy {
 @Component({
   selector: 'ngx-decaf-story-tutorial',
   standalone: true,
-  imports: [StoryboardTutorialComponent],
+  imports: [DcfStoryboardTutorialComponent],
   template: `
     <section class="sb-tut">
       <div class="sb-tut__app">
@@ -176,11 +183,11 @@ class PanelMessageStrategy implements TutorialMessageStrategy {
       <div class="sb-tut__log" data-testid="tutorial-log">{{ log }}</div>
 
       <ngx-decaf-storyboard-tutorial
-        [scenario]="scenario"
-        [autoStart]="autoStart"
-        [persist]="persist"
-        [focusStrategy]="focusStrategy"
-        [messageStrategy]="messageStrategy"
+        [scenario]="scenario()"
+        [autoStart]="autoStart()"
+        [persist]="persist()"
+        [focusStrategy]="focusStrategy()"
+        [messageStrategy]="messageStrategy()"
         (started)="onStarted($event)"
         (stepped)="onStepped($event)"
         (finished)="onFinished($event)"
@@ -311,16 +318,28 @@ class PanelMessageStrategy implements TutorialMessageStrategy {
   ],
 })
 class TutorialStoryHostComponent implements OnDestroy {
-  @Input() scenario?: StoryboardTutorialScenario;
-  @Input() autoStart = false;
-  @Input() persist = false;
-  @Input() focusStrategy?: TutorialFocusStrategy;
-  @Input() messageStrategy?: TutorialMessageStrategy;
+  /** The scenario to run. */
+  scenario = input<StoryboardTutorialScenario | undefined>(undefined);
 
+  /** Starts the scenario automatically when nothing is running. */
+  autoStart = input<boolean>(false);
+
+  /** Persists the run to sessionStorage for hard-reload survival. */
+  persist = input<boolean>(false);
+
+  /** Default focus strategy. */
+  focusStrategy = input<TutorialFocusStrategy | undefined>(undefined);
+
+  /** Default message strategy. */
+  messageStrategy = input<TutorialMessageStrategy | undefined>(undefined);
+
+  /** Event log line. */
   log = 'no event yet';
 
-  @ViewChild(StoryboardTutorialComponent) tutorial?: StoryboardTutorialComponent;
+  /** The hosted tutorial component. */
+  private readonly tutorial = viewChild(DcfStoryboardTutorialComponent);
 
+  /** The root tutorial service singleton. */
   private readonly service = inject(StoryboardTutorialService);
 
   constructor() {
@@ -328,39 +347,48 @@ class TutorialStoryHostComponent implements OnDestroy {
     this.service.clearPersisted();
   }
 
+  /** @description Aborts and clears persistence so stories never bleed into each other. */
   ngOnDestroy(): void {
     this.service.abort();
     this.service.clearPersisted();
   }
 
+  /** @description Starts the bound scenario imperatively. */
   startTutorial(): void {
-    this.tutorial?.start();
+    this.tutorial()?.start();
   }
 
+  /** @description Advances to the next step imperatively. */
   next(): void {
-    void this.tutorial?.next();
+    void this.tutorial()?.next();
   }
 
+  /** @description Returns to the previous step imperatively. */
   previous(): void {
-    this.tutorial?.previous();
+    this.tutorial()?.previous();
   }
 
+  /** @description Requests completion of the active step imperatively. */
   complete(): void {
-    void this.tutorial?.complete('external');
+    void this.tutorial()?.complete('external');
   }
 
+  /** @description Aborts the running tutorial imperatively. */
   abort(): void {
-    this.tutorial?.abort();
+    this.tutorial()?.abort();
   }
 
+  /** @description Records a start/resume in the log. */
   onStarted(state: StoryboardTutorialState): void {
     this.log = `started: ${state.steps[0]?.id ?? '-'}`;
   }
 
+  /** @description Records a step transition in the log. */
   onStepped(state: StoryboardTutorialState): void {
     this.log = `stepped: ${state.steps[0]?.id ?? '-'}`;
   }
 
+  /** @description Records a terminal status in the log. */
   onFinished(status: TutorialStatus): void {
     this.log = `finished: ${status}`;
   }
@@ -434,9 +462,31 @@ function timeoutScenario(): StoryboardTutorialScenario {
     name: 'Timeout completion',
     completion: { timeout: 3000 },
     steps: [
-      { id: 'timeout-1', title: 'Welcome', content: 'This step advances automatically after three seconds.', target: '#sb-tut-nav-dashboard', whitelist: ['#sb-tut-nav-dashboard'], placement: 'bottom' },
-      { id: 'timeout-2', title: 'Auto-advance', content: 'Each step carries a scenario-level timeout.', target: '#sb-tut-nav-settings', whitelist: ['#sb-tut-nav-settings'], placement: 'bottom' },
-      { id: 'timeout-3', title: 'Done', content: 'The last step also auto-advances.', target: '#sb-tut-notes', whitelist: ['#sb-tut-notes'], placement: 'center', final: true },
+      {
+        id: 'timeout-1',
+        title: 'Welcome',
+        content: 'This step advances automatically after three seconds.',
+        target: '#sb-tut-nav-dashboard',
+        whitelist: ['#sb-tut-nav-dashboard'],
+        placement: 'bottom',
+      },
+      {
+        id: 'timeout-2',
+        title: 'Auto-advance',
+        content: 'Each step carries a scenario-level timeout.',
+        target: '#sb-tut-nav-settings',
+        whitelist: ['#sb-tut-nav-settings'],
+        placement: 'bottom',
+      },
+      {
+        id: 'timeout-3',
+        title: 'Done',
+        content: 'The last step also auto-advances.',
+        target: '#sb-tut-notes',
+        whitelist: ['#sb-tut-notes'],
+        placement: 'center',
+        final: true,
+      },
     ],
   };
 }
@@ -456,7 +506,15 @@ function clickScenario(): StoryboardTutorialScenario {
         placement: 'bottom',
         completion: { action: { type: 'click', selector: '#sb-tut-nav-settings', button: 0 } },
       },
-      { id: 'click-2', title: 'Done', content: 'The click completed the step.', target: '#sb-tut-notes', whitelist: ['#sb-tut-notes'], placement: 'center', final: true },
+      {
+        id: 'click-2',
+        title: 'Done',
+        content: 'The click completed the step.',
+        target: '#sb-tut-notes',
+        whitelist: ['#sb-tut-notes'],
+        placement: 'center',
+        final: true,
+      },
     ],
   };
 }
@@ -476,7 +534,15 @@ function inputScenario(): StoryboardTutorialScenario {
         placement: 'right',
         completion: { minTime: 400, action: { type: 'input', selector: '#sb-tut-settings-name', minLength: 3 } },
       },
-      { id: 'input-2', title: 'Done', content: 'Input validated.', target: '#sb-tut-notes', whitelist: ['#sb-tut-notes'], placement: 'center', final: true },
+      {
+        id: 'input-2',
+        title: 'Done',
+        content: 'Input validated.',
+        target: '#sb-tut-notes',
+        whitelist: ['#sb-tut-notes'],
+        placement: 'center',
+        final: true,
+      },
     ],
   };
 }
@@ -496,7 +562,15 @@ function keysScenario(): StoryboardTutorialScenario {
         placement: 'right',
         completion: { action: { type: 'keys', selector: '#sb-tut-form-email', keys: ['Enter', 'Tab'] } },
       },
-      { id: 'keys-2', title: 'Done', content: 'Keyboard interaction detected.', target: '#sb-tut-notes', whitelist: ['#sb-tut-notes'], placement: 'center', final: true },
+      {
+        id: 'keys-2',
+        title: 'Done',
+        content: 'Keyboard interaction detected.',
+        target: '#sb-tut-notes',
+        whitelist: ['#sb-tut-notes'],
+        placement: 'center',
+        final: true,
+      },
     ],
   };
 }
@@ -516,7 +590,15 @@ function dragScenario(): StoryboardTutorialScenario {
         placement: 'bottom',
         completion: { action: { type: 'drag', selector: '#sb-tut-slider', threshold: 40 } },
       },
-      { id: 'drag-2', title: 'Done', content: 'Drag detected.', target: '#sb-tut-notes', whitelist: ['#sb-tut-notes'], placement: 'center', final: true },
+      {
+        id: 'drag-2',
+        title: 'Done',
+        content: 'Drag detected.',
+        target: '#sb-tut-notes',
+        whitelist: ['#sb-tut-notes'],
+        placement: 'center',
+        final: true,
+      },
     ],
   };
 }
@@ -527,7 +609,16 @@ function minTimeScenario(): StoryboardTutorialScenario {
     id: 'sb-min-time',
     name: 'Minimum time floor',
     steps: [
-      { id: 'min-1', title: 'Read the summary', content: 'This step waits for the minimum time floor before it can complete.', target: '#sb-tut-notes', whitelist: ['#sb-tut-notes'], placement: 'center', completion: { minTime: 1200 }, final: true },
+      {
+        id: 'min-1',
+        title: 'Read the summary',
+        content: 'This step waits for the minimum time floor before it can complete.',
+        target: '#sb-tut-notes',
+        whitelist: ['#sb-tut-notes'],
+        placement: 'center',
+        completion: { minTime: 1200 },
+        final: true,
+      },
     ],
   };
 }
@@ -678,75 +769,81 @@ const MATRIX = `
 | AbortFlow | 3 steps | true | false | default | default | started/finished(aborted) |
 `;
 
-const component = getComponentMeta<TutorialStoryHostComponent>([
-  StoryboardTutorialComponent,
-]);
-
 const meta: Meta<TutorialStoryHostComponent> = {
   title: 'Components/Storyboard Tutorial',
   component: TutorialStoryHostComponent,
-  ...component,
-  parameters: {
-    docs: {
-      description: {
-        component: MATRIX,
+  ...getStoryMeta([DcfStoryboardTutorialComponent], [], {
+    parameters: {
+      docs: {
+        description: {
+          component: MATRIX,
+        },
       },
     },
-  },
-  argTypes: {
-    ...component.argTypes,
-    scenario: { control: false },
-    focusStrategy: { control: false },
-    messageStrategy: { control: false },
-  },
-  args: {
-    scenario: undefined,
-    autoStart: false,
-    persist: false,
-    focusStrategy: undefined,
-    messageStrategy: undefined,
-  },
+    argTypes: {
+      scenario: { control: false },
+      focusStrategy: { control: false },
+      messageStrategy: { control: false },
+    },
+    args: {
+      scenario: undefined,
+      autoStart: false,
+      persist: false,
+      focusStrategy: undefined,
+      messageStrategy: undefined,
+    },
+  }),
 };
 export default meta;
 type Story = StoryObj<TutorialStoryHostComponent>;
 
 export const Placements: Story = {
+  name: 'Placements',
   args: { scenario: placementScenario(), autoStart: true },
 };
 
 export const TimeoutCompletion: Story = {
+  name: 'Timeout Completion',
   args: { scenario: timeoutScenario(), autoStart: true },
 };
 
 export const ClickAction: Story = {
+  name: 'Click Action',
   args: { scenario: clickScenario(), autoStart: true },
 };
 
 export const InputAction: Story = {
+  name: 'Input Action',
   args: { scenario: inputScenario(), autoStart: true },
 };
 
 export const KeysAction: Story = {
+  name: 'Keys Action',
   args: { scenario: keysScenario(), autoStart: true },
 };
 
 export const DragAction: Story = {
+  name: 'Drag Action',
   args: { scenario: dragScenario(), autoStart: true },
 };
 
 export const MinTimeFloor: Story = {
+  name: 'Min Time Floor',
   args: { scenario: minTimeScenario(), autoStart: true },
 };
 
 export const CombinedCompletion: Story = {
+  name: 'Combined Completion',
   args: { scenario: combinedScenario(), autoStart: true },
 };
 
 export const AutoStart: Story = {
+  name: 'Auto Start',
   args: { scenario: placementScenario(), autoStart: true },
 };
 
 export const ManualStart: Story = {
+  name: 'Manual Start',
   args: { scenario: placementScenario(), autoStart: false },
   play: async ({ canvasElement }) => {
     const start = canvasElement.querySelector<HTMLElement>('[data-testid="tutorial-start"]');
@@ -762,63 +859,117 @@ export const ManualStart: Story = {
 };
 
 export const PersistEnabled: Story = {
+  name: 'Persist Enabled',
   args: { scenario: clickScenario(), autoStart: true, persist: true },
 };
 
 export const PersistDisabled: Story = {
+  name: 'Persist Disabled',
   args: { scenario: clickScenario(), autoStart: true, persist: false },
 };
 
 export const CustomFocusStrategy: Story = {
+  name: 'Custom Focus Strategy',
   args: { scenario: placementScenario(), autoStart: true, focusStrategy: new PulseFocusStrategy() },
 };
 
 export const CustomMessageStrategy: Story = {
+  name: 'Custom Message Strategy',
   args: { scenario: placementScenario(), autoStart: true, messageStrategy: new PanelMessageStrategy() },
 };
 
 export const CustomLabels: Story = {
+  name: 'Custom Labels',
   args: { scenario: complexScenario(), autoStart: true, messageStrategy: new PanelMessageStrategy() },
 };
 
 export const OutputsLifecycle: Story = {
+  name: 'Outputs Lifecycle',
   args: {
     autoStart: true,
     scenario: {
       id: 'sb-outputs-lifecycle',
       name: 'Outputs lifecycle',
       steps: [
-        { id: 'lifecycle-1', title: 'One', content: 'First step.', target: '#sb-tut-nav-dashboard', whitelist: ['#sb-tut-nav-dashboard'], placement: 'bottom' },
-        { id: 'lifecycle-2', title: 'Two', content: 'Second step.', target: '#sb-tut-nav-settings', whitelist: ['#sb-tut-nav-settings'], placement: 'bottom' },
-        { id: 'lifecycle-3', title: 'Three', content: 'Third step.', target: '#sb-tut-notes', whitelist: ['#sb-tut-notes'], placement: 'center', final: true },
+        {
+          id: 'lifecycle-1',
+          title: 'One',
+          content: 'First step.',
+          target: '#sb-tut-nav-dashboard',
+          whitelist: ['#sb-tut-nav-dashboard'],
+          placement: 'bottom',
+        },
+        {
+          id: 'lifecycle-2',
+          title: 'Two',
+          content: 'Second step.',
+          target: '#sb-tut-nav-settings',
+          whitelist: ['#sb-tut-nav-settings'],
+          placement: 'bottom',
+        },
+        {
+          id: 'lifecycle-3',
+          title: 'Three',
+          content: 'Third step.',
+          target: '#sb-tut-notes',
+          whitelist: ['#sb-tut-notes'],
+          placement: 'center',
+          final: true,
+        },
       ],
     },
   },
 };
 
 export const ComplexWalkthrough: Story = {
+  name: 'Complex Walkthrough',
   args: { scenario: complexScenario(), autoStart: true, persist: true },
 };
 
 export const AbortFlow: Story = {
+  name: 'Abort Flow',
   args: {
     autoStart: true,
     scenario: {
       id: 'sb-abort-flow',
       name: 'Abort flow',
       steps: [
-        { id: 'abort-1', title: 'Start', content: 'First step of the abort flow.', target: '#sb-tut-nav-dashboard', whitelist: ['#sb-tut-nav-dashboard'], placement: 'bottom' },
-        { id: 'abort-2', title: 'Middle', content: 'Second step.', target: '#sb-tut-nav-settings', whitelist: ['#sb-tut-nav-settings'], placement: 'bottom' },
-        { id: 'abort-3', title: 'End', content: 'Final step.', target: '#sb-tut-notes', whitelist: ['#sb-tut-notes'], placement: 'center', final: true },
+        {
+          id: 'abort-1',
+          title: 'Start',
+          content: 'First step of the abort flow.',
+          target: '#sb-tut-nav-dashboard',
+          whitelist: ['#sb-tut-nav-dashboard'],
+          placement: 'bottom',
+        },
+        {
+          id: 'abort-2',
+          title: 'Middle',
+          content: 'Second step.',
+          target: '#sb-tut-nav-settings',
+          whitelist: ['#sb-tut-nav-settings'],
+          placement: 'bottom',
+        },
+        {
+          id: 'abort-3',
+          title: 'End',
+          content: 'Final step.',
+          target: '#sb-tut-notes',
+          whitelist: ['#sb-tut-notes'],
+          placement: 'center',
+          final: true,
+        },
       ],
     },
   },
   play: async ({ canvasElement }) => {
     await waitFor(() => {
-      const abort = canvasElement.querySelector<HTMLElement>('.dcf-storyboard-tutorial__bubble-abort');
+      const abort = canvasElement.ownerDocument.body.querySelector<HTMLElement>(
+        '.dcf-storyboard-tutorial__bubble-abort'
+      );
       if (!abort) throw new Error('Expected an abort button, found none');
     });
-    const abort = canvasElement.querySelector<HTMLElement>('.dcf-storyboard-tutorial__bubble-abort');
+    const abort = canvasElement.ownerDocument.body.querySelector<HTMLElement>('.dcf-storyboard-tutorial__bubble-abort');
     if (!abort) throw new Error('Expected an abort button, found none');
     await fireEvent.click(abort);
     await waitFor(() => {

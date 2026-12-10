@@ -1,38 +1,34 @@
 /**
  * @module for-angular/stories/graph-node-workflows
- * @summary Storybook stories that play real workflows for each functional graph node kind (req 13).
- * @description Mounts the canonical {@link GraphPage} against a running as-graph
- * backend, one story per built-in functional node kind. Each story opens the
- * demo fixture that exercises the kind, so the Play control runs the real
- * execution backend and the node inspection panes show the run inputs/outputs.
+ * @summary Storybook stories for each functional graph node kind (req 13), with simulated playback where supported.
+ * @description Mounts the canonical {@link GraphPage} with a fixed graph backend,
+ * one story per built-in functional node kind. Play shows simulated results for runnable stories by
+ * default. Pass `?graphBackend=<url>` to use the real backend.
  * Input/output boundary kinds (`value` / `result`) are deliberately excluded.
  *
- * Backend: start the fixed as-graph backend (the fixture registry must be
- * present) and point Storybook at it with `?graphBackend=…` (default
- * `http://localhost:3000`) and `?engine=local|mastra|dagster` (default
- * `local`). Stories without a runnable fixture are still listed and explain the
- * integration they need mocked.
- *
+ * The default is a fixed Storybook simulation. Add `?graphBackend=<url>` to use
+ * a real backend, and `?engine=local|mastra|dagster` to select its engine
+ * (default `local`). Stories without runnable playback explain the integration
+ * they need. *
  * Catalogue: the mounted {@link GraphPage} resolves its palette through
  * {@link GraphNodeCatalogCompositeSource} (wired below), so the story discovers
- * the live `GET /graph/node-types` catalogue — every kind the selected engine
- * publishes — and falls back to the bundled offline snapshot when the backend is
+ * the live `GET /graph/node-types` catalogue (every kind the selected engine
+ * publishes) and falls back to the bundled offline snapshot when the backend is
  * down. `NODE_WORKFLOWS` only carries the per-kind play metadata; the coverage
  * spec keeps it in sync with the offline fallback and rejects stale kinds.
  */
-import type { Meta, StoryObj } from '@storybook/angular';
-import type {
-  GraphEdgeInstance,
-  GraphWorkflowDocument,
-  GraphWorkflowSnapshot,
-} from '@decaf-ts/as-graph/shared';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { GraphPage } from 'src/app/pages/graph/graph.page';
-import { GraphNodeCatalogCompositeSource } from 'src/diagrams/components/graph/catalog/GraphNodeCatalogCompositeSource';
-import { GRAPH_NODE_CATALOG_SOURCE } from 'src/diagrams/components/graph/catalog/GraphNodeCatalogService';
-import { GRAPH_BACKEND_URL } from 'src/diagrams/components/graph/execution/GraphExecutionService';
-import { GraphSaveService } from 'src/diagrams/components/graph/services/GraphSaveService';
+import type { GraphEdgeInstance, GraphWorkflowDocument, GraphWorkflowSnapshot } from '@decaf-ts/as-graph/shared';
+import {
+  GRAPH_BACKEND_URL,
+  GRAPH_NODE_CATALOG_SOURCE,
+  GraphNodeCatalogCompositeSource,
+  GraphSaveService,
+} from '@decaf-ts/for-angular/diagrams';
 import './setup';
-import { getComponentMeta } from './utils';
+import { getStoryMeta } from './utils/story-meta';
+import { provideGraphBackendMock } from './utils/graph-backend-mock';
 import {
   BOUNDARY_DATA_IO_KIND_SPECS,
   FLOW_LOOPS_UTILITY_LIVE_ONLY_KIND_SPECS,
@@ -176,7 +172,7 @@ interface NodeWorkflowSpec {
   fixture?: string;
   /** Sample value the reviewer types into the run form before pressing Play. */
   sampleInputs?: string;
-  /** Whether the fixture can execute on the backend engine named by `engine`. */
+  /** Whether Play is enabled for this story. */
   runnable: boolean;
   /** Engine override; defaults to the `?engine=` parameter. */
   engine?: string;
@@ -260,56 +256,23 @@ export const NODE_WORKFLOWS: NodeWorkflowSpec[] = [
     fixture: 'fixture-chat-agent',
     engine: 'mastra',
     runnable: false,
-    limitation:
-      'Mastra-only AI node: the fixture is seeded but the model connection must be mocked (or a real Mastra provider configured) before it can play.',
+    limitation: 'The simulated run does not call an AI model; configure a real Mastra provider to execute the agent.',
   },
   {
-    kind: 'core.agent.workspace',
-    category: 'Agent',
-    fixture: 'fixture-mastra-workspace',
-    engine: 'mastra',
+    kind: 'core.flow.break',
+    category: 'Flow Control',
+    fixture: 'fixture-foreach-break',
+    sampleInputs: 'items = [1, 2, 3]',
     runnable: true,
   },
-  {
-    kind: 'core.agent.memory',
-    category: 'Agent',
-    fixture: 'fixture-mastra-memory',
-    engine: 'mastra',
-    runnable: true,
-  },
-  {
-    kind: 'core.agent.memorySelector',
-    category: 'Agent',
-    fixture: 'fixture-mastra-memorySelector',
-    engine: 'mastra',
-    runnable: true,
-  },
-  {
-    kind: 'core.agent.knowledge',
-    category: 'Agent',
-    fixture: 'fixture-mastra-knowledge',
-    engine: 'mastra',
-    runnable: true,
-  },
-  {
-    kind: 'core.agent.a2a',
-    category: 'Agent',
-    engine: 'mastra',
-    runnable: false,
-    limitation:
-      'A2A calls an external agent over JSON-RPC; no loopback fixture ships yet, so the story opens the authoring canvas and documents the host-owned server requirement.',
-  },
-  {
-    kind: 'core.io.browser',
-    category: 'IO',
-    engine: 'mastra',
-    runnable: false,
-    limitation:
-      'The browser node needs a bound host Playwright provider and a target site; no loopback fixture ships yet, so the story opens the authoring canvas and documents the external dependency.',
-  },
-  { kind: 'core.flow.break', category: 'Flow Control', fixture: 'fixture-foreach-break', sampleInputs: 'items = [1, 2, 3]', runnable: true },
   { kind: 'core.flow.delay', category: 'Flow Control', fixture: 'fixture-webhook-form', runnable: true },
-  { kind: 'core.flow.errorBoundary', category: 'Flow Control', fixture: 'fixture-error-boundary', sampleInputs: 'n = boom', runnable: true },
+  {
+    kind: 'core.flow.errorBoundary',
+    category: 'Flow Control',
+    fixture: 'fixture-error-boundary',
+    sampleInputs: 'n = boom',
+    runnable: true,
+  },
   {
     kind: 'core.flow.executeSubWorkflow',
     category: 'Flow Control',
@@ -318,21 +281,56 @@ export const NODE_WORKFLOWS: NodeWorkflowSpec[] = [
     limitation:
       'Runs another workflow document as a child. The P3-06 coverage fixture opens read-only; Run stays disabled because the node needs a target child workflow (inline `workflow` or `workflowId`) and engine access before it can execute.',
   },
-  { kind: 'core.flow.humanApproval', category: 'Flow Control', fixture: 'fixture-human-approval', sampleInputs: 'n = ticket-42', runnable: true },
-  { kind: 'core.flow.if', category: 'Flow Control', fixture: 'fixture-if-switch', sampleInputs: 'n = 7', runnable: true },
+  {
+    kind: 'core.flow.humanApproval',
+    category: 'Flow Control',
+    fixture: 'fixture-human-approval',
+    sampleInputs: 'n = ticket-42',
+    runnable: true,
+  },
+  {
+    kind: 'core.flow.if',
+    category: 'Flow Control',
+    fixture: 'fixture-if-switch',
+    sampleInputs: 'n = 7',
+    runnable: true,
+  },
   { kind: 'core.flow.log', category: 'Flow Control', fixture: 'fixture-manual-log', runnable: true },
-  { kind: 'core.flow.switch', category: 'Flow Control', fixture: 'fixture-if-switch', sampleInputs: 'n = 7', runnable: true },
-  { kind: 'core.loop.foreach', category: 'Loop', fixture: 'fixture-foreach-break', sampleInputs: 'items = [1, 2, 3]', runnable: true },
-  { kind: 'core.loop.until', category: 'Loop', fixture: 'fixture-loops-while-until', sampleInputs: 'state = {"n": 0}', runnable: true },
-  { kind: 'core.loop.while', category: 'Loop', fixture: 'fixture-loops-while-until', sampleInputs: 'state = {"n": 0}', runnable: true },
+  {
+    kind: 'core.flow.switch',
+    category: 'Flow Control',
+    fixture: 'fixture-if-switch',
+    sampleInputs: 'n = 7',
+    runnable: true,
+  },
+  {
+    kind: 'core.loop.foreach',
+    category: 'Loop',
+    fixture: 'fixture-foreach-break',
+    sampleInputs: 'items = [1, 2, 3]',
+    runnable: true,
+  },
+  {
+    kind: 'core.loop.until',
+    category: 'Loop',
+    fixture: 'fixture-loops-while-until',
+    sampleInputs: 'state = {"n": 0}',
+    runnable: true,
+  },
+  {
+    kind: 'core.loop.while',
+    category: 'Loop',
+    fixture: 'fixture-loops-while-until',
+    sampleInputs: 'state = {"n": 0}',
+    runnable: true,
+  },
   {
     kind: 'core.trigger.chat',
     category: 'Trigger',
     fixture: 'fixture-chat-agent',
     engine: 'mastra',
     runnable: false,
-    limitation:
-      'Chat trigger feeds the Mastra-only agent fixture: the chat/model connection must be mocked before it can play.',
+    limitation: 'The simulated run does not call an AI model; configure a real Mastra provider to execute the agent.',
   },
   { kind: 'core.trigger.event', category: 'Trigger', fixture: 'fixture-event-map', runnable: true },
   { kind: 'core.trigger.form', category: 'Trigger', fixture: 'fixture-webhook-form', runnable: true },
@@ -459,6 +457,26 @@ export const NODE_WORKFLOWS: NodeWorkflowSpec[] = [
   { kind: 'core.agent.retriever', category: 'Agent', engine: 'mastra', fixture: 'fixture-mastra-retriever', runnable: true },
   { kind: 'core.agent.chunking', category: 'Agent', engine: 'mastra', fixture: 'fixture-mastra-chunking', runnable: true },
   { kind: 'core.agent.rerank', category: 'Agent', engine: 'mastra', fixture: 'fixture-mastra-rerank', runnable: true },
+  { kind: 'core.agent.workspace', category: 'Agent', engine: 'mastra', fixture: 'fixture-mastra-workspace', runnable: true },
+  { kind: 'core.agent.memory', category: 'Agent', engine: 'mastra', fixture: 'fixture-mastra-memory', runnable: true },
+  { kind: 'core.agent.memorySelector', category: 'Agent', engine: 'mastra', fixture: 'fixture-mastra-memorySelector', runnable: true },
+  { kind: 'core.agent.knowledge', category: 'Agent', engine: 'mastra', fixture: 'fixture-mastra-knowledge', runnable: true },
+  {
+    kind: 'core.agent.a2a',
+    category: 'Agent',
+    engine: 'mastra',
+    runnable: false,
+    limitation:
+      'A2A calls an external agent over JSON-RPC; no loopback fixture ships yet, so the story opens the authoring canvas and documents the host-owned server requirement.',
+  },
+  {
+    kind: 'core.io.browser',
+    category: 'IO',
+    engine: 'mastra',
+    runnable: false,
+    limitation:
+      'The browser node needs a bound host Playwright provider and a target site; no loopback fixture ships yet, so the story opens the authoring canvas and documents the external dependency.',
+  },
   { kind: 'core.agent.chain.qa', category: 'Agent', engine: 'mastra', fixture: 'fixture-mastra-chain-qa', runnable: true },
   { kind: 'core.agent.chain.basic', category: 'Agent', engine: 'mastra', fixture: 'fixture-mastra-chain-basic', runnable: true },
   { kind: 'core.agent.chain.summarization', category: 'Agent', engine: 'mastra', fixture: 'fixture-mastra-chain-summarization', runnable: true },
@@ -500,79 +518,75 @@ export const NODE_WORKFLOWS: NodeWorkflowSpec[] = [
 function nodeWorkflowStory(spec: NodeWorkflowSpec): StoryObj<GraphPage> {
   const fixture = spec.fixture;
   const engine = spec.engine ?? storyEngine();
-  const sample = spec.sampleInputs
-    ? `Enter \`${spec.sampleInputs}\` in the workflow inputs, then press **Play**.`
-    : 'Press **Play** — the fixture needs no manual inputs.';
-  const limitation = spec.limitation ? `\n\n**Not playable yet:** ${spec.limitation}` : '';
+  const sample = spec.runnable
+    ? spec.sampleInputs
+      ? `Enter \`${spec.sampleInputs}\` in the workflow inputs, then press **Play**.`
+      : 'Press **Play** — the fixture needs no manual inputs.'
+    : 'Playback is disabled for this story.';
+  const limitation = spec.limitation ? `\n\n**Limit:** ${spec.limitation}` : '';
   const nestedNote =
     spec.kind === 'core.flow.break'
-      ? ' The break node runs inside the loop body; open the loop node and expand its body nodes to review the break node\'s own run inputs and outputs.'
+      ? ' The break node runs inside the loop body. With `?graphBackend=`, open the loop node and expand its body nodes to review the break node\'s own run inputs and outputs.'
       : '';
   return {
     name: spec.kind,
     args: {
-      ...(fixture
-        ? { operation: 'read', workflowId: fixture, engine }
-        : { operation: 'create', engine }),
+      ...(fixture ? { operation: 'read', workflowId: fixture, engine } : { operation: 'create', engine }),
       runAllowed: spec.runnable,
     },
     parameters: {
       docs: {
         description: {
           story: fixture
-            ? `Runs the real \`${fixture}\` workflow, which exercises \`${spec.kind}\`. ${sample} ` +
-              `The run console and the node inspection panes show the per-node inputs and outputs.` +
-              ` Backend: \`?graphBackend=\` (default \`${DEFAULT_BACKEND_URL}\`), engine \`${engine}\`.` +
+            ? `${spec.runnable ? 'Runs' : 'Opens'} the simulated \`${fixture}\` workflow, which exercises \`${spec.kind}\`. ${sample} ` +
+              (spec.runnable
+                ? `The mock returns per-node run inputs, configured parameters, and fixture outputs where declared. With the default simulation, the run status shows \`unknown\`, the inspection panes stay empty and node logic is not executed.` +
+                  ` Play shows simulated results by default. Pass \`?graphBackend=<url>\` for the real backend; engine \`${engine}\`.`
+                : 'Playback is disabled for this story.') +
               nestedNote +
               limitation
-            : `Opens the authoring canvas so \`${spec.kind}\` can be added from the node palette.` +
-              limitation,
+            : `Opens the authoring canvas so \`${spec.kind}\` can be added from the node palette.` + limitation,
         },
       },
     },
   };
 }
 
-const component = getComponentMeta<GraphPage>(
-  [],
-  'page',
-  {},
-  [
-    { provide: GRAPH_BACKEND_URL, useFactory: storyBackendUrl },
-    // The page's palette resolves the live backend catalogue and falls back to
-    // the bundled offline snapshot, instead of a partial static list.
-    { provide: GRAPH_NODE_CATALOG_SOURCE, useExisting: GraphNodeCatalogCompositeSource },
-    // Serve the P3-06 per-kind coverage documents from the bundle so every
-    // Boundary/Data/IO story opens its own document even when the demo backend
-    // only seeds its curated fixture set. Non-`fixture-kind-*` ids still load
-    // from the real backend.
-    { provide: GraphSaveService, useClass: StoryGraphSaveService },
-  ]
-);
-
 const meta: Meta<GraphPage> = {
-  title: 'Graph/Node Workflows',
+  title: 'Components/Diagrams/Graph Node Workflows',
   component: GraphPage,
-  ...component,
-  // Play metadata for the coverage test; it is data, not a story export.
-  excludeStories: ['NODE_WORKFLOWS'],
-  argTypes: {
-    ...component.argTypes,
-    operation: { control: 'select', options: ['demo', 'create', 'read', 'update'] },
-    engine: { control: 'select', options: ['local', 'mastra', 'dagster'] },
-  },
-  parameters: {
-    ...component.parameters,
-    docs: {
-      description: {
-        component:
-          'One story per functional built-in node kind (input/output boundary kinds excluded). ' +
-          'Each story opens the demo fixture that exercises the kind on the real graph page, so ' +
-          'Play executes the as-graph backend and the inspection panes show the run inputs/outputs. ' +
-          'Start the backend first, then open a story with `?graphBackend=http://localhost:3011&engine=local`.',
+  ...getStoryMeta(
+    [],
+    [
+      { provide: GRAPH_BACKEND_URL, useFactory: storyBackendUrl },
+      provideGraphBackendMock(),
+      // The page's palette resolves the live backend catalogue and falls back to
+      // the bundled offline snapshot, instead of a partial static list.
+      { provide: GRAPH_NODE_CATALOG_SOURCE, useExisting: GraphNodeCatalogCompositeSource },
+      // Serve the P3-06 per-kind coverage documents from the bundle so every
+      // Boundary/Data/IO story opens its own document even when the demo backend
+      // only seeds its curated fixture set. Non-`fixture-kind-*` ids still load
+      // from the real backend.
+      { provide: GraphSaveService, useClass: StoryGraphSaveService },
+    ],
+    {
+      argTypes: {
+        operation: { control: 'select', options: ['demo', 'create', 'read', 'update'] },
+        engine: { control: 'select', options: ['local', 'mastra', 'dagster'] },
+      },
+      parameters: {
+        docs: {
+          description: {
+            component:
+              'One story per functional built-in node kind (input/output boundary kinds excluded). ' +
+              'Each fixture story opens its demo fixture; runnable stories show simulated results by default. Pass ' +
+              '`?graphBackend=<url>&engine=local` to use the real backend.',
+          },
+        },
       },
     },
-  },
+    'page'
+  ),
 };
 export default meta;
 

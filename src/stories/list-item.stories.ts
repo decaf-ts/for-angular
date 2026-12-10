@@ -1,85 +1,88 @@
+/**
+ * @module stories/list-item
+ * @description Storybook stories for the default list item.
+ * @summary Covers mapped display positions, line variants, row READ navigation, operation gating,
+ * modal event behavior, inline and popover actions, and boolean display states.
+ */
+import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { applicationConfig, moduleMetadata } from '@storybook/angular-vite';
+import { provideRouter } from '@angular/router';
 import { OperationKeys } from '@decaf-ts/db-decorators';
-import {
-    IonButton,
-    IonContent,
-    IonIcon,
-    IonItem,
-    IonItemOption,
-    IonItemOptions,
-    IonItemSliding,
-    IonLabel,
-    IonList,
-    IonListHeader,
-    IonPopover,
-} from '@ionic/angular/standalone';
-import type { Meta, StoryObj } from '@storybook/angular';
-import { IconComponent } from 'src/lib/components/icon/icon.component';
-import { ListItemComponent } from 'src/lib/components/list-item/list-item.component';
 import { fn } from 'storybook/test';
-import './setup';
-import { getComponentMeta } from './utils';
+import { DcfListItemComponent } from '../lib/components/list/list-item/list-item.component';
 
-const component = getComponentMeta<ListItemComponent>([
-  IonList,
-  IonListHeader,
-  IonItem,
-  IonItemSliding,
-  IonItemOptions,
-  IonItemOption,
-  IonIcon,
-  IonLabel,
-  IonButton,
-  IonContent,
-  IconComponent,
-  IonPopover,
-]);
-const meta: Meta<ListItemComponent> = {
-  title: 'Components/List Item',
-  component: ListItemComponent,
-
-  ...component,
+const meta: Meta<DcfListItemComponent> = {
+  title: 'Components/List/List Item',
+  component: DcfListItemComponent,
+  decorators: [
+    applicationConfig({ providers: [provideRouter([])] }),
+    moduleMetadata({ imports: [DcfListItemComponent] }),
+  ],
   args: {
-    item: {},
-    icon: 'star',
-    iconSlot: 'start',
-    title: 'List Item Title',
-    description: 'List item description',
-    info: '12/12/2024',
-    subinfo: 'Subinfo text',
-    lines: 'full',
-    button: true,
-    actionsType: 'inline',
-    emitEvent: false,
+    item: { uid: 42, title: 'Category name', description: 'A category row', info: 'Active', subinfo: 'Updated today' },
+    model: { id: 42, name: 'Category name' },
+    pk: 'id',
     operations: [OperationKeys.READ],
+    button: true,
+    lines: 'full',
+    actions: 'inline',
+    route: '',
+    emitEvent: false,
+    isModalChild: false,
+    translatable: false,
+    locale: 'component.list_item',
+    className: '',
+    option: undefined,
+    icon: '',
+    iconSlot: 'start',
+    title: undefined,
+    description: undefined,
+    info: undefined,
+    subinfo: undefined,
+    mapper: {},
+    uid: 'story-row-42',
     clickEvent: fn(),
   },
 };
+
 export default meta;
-type Story = StoryObj<ListItemComponent>;
+type Story = StoryObj<DcfListItemComponent>;
 
-export const init: Story = {};
+/** Default mapped row with READ enabled. */
+export const Default: Story = {};
 
-export const withActions: Story = {
-  args: {
-    operations: [OperationKeys.READ, OperationKeys.UPDATE, OperationKeys.DELETE],
-  },
+/** Row click navigates to the READ route when route is set. */
+export const ReadNavigation: Story = { args: { route: 'Categories' } };
+
+/** Read action emits instead of navigating for modal children. */
+export const ModalChild: Story = { args: { route: 'Categories', isModalChild: true } };
+
+/** Row is not clickable when READ is absent. */
+export const ReadDisabled: Story = { args: { operations: [OperationKeys.CREATE] } };
+
+/** Inline UPDATE and DELETE actions. */
+export const MutableActions: Story = {
+  args: { operations: [OperationKeys.READ, OperationKeys.UPDATE, OperationKeys.DELETE] },
 };
 
-export const popoverActions: Story = {
-  args: {
-    actionsType: 'popover',
-    operations: [OperationKeys.READ, OperationKeys.UPDATE, OperationKeys.DELETE],
-  },
+/** Popover UPDATE and DELETE actions. */
+export const PopoverActions: Story = {
+  args: { operations: [OperationKeys.READ, OperationKeys.UPDATE, OperationKeys.DELETE], actions: 'popover' },
 };
 
-export const noButton: Story = {
-  args: {
-    button: false,
-  },
+/** Bare projected content when no title or description is available. */
+export const ProjectedContent: Story = {
+  args: { item: undefined, title: undefined, description: undefined },
+  render: (args) => ({
+    props: args,
+    template: '<ngx-decaf-list-item><span>Projected row content</span></ngx-decaf-list-item>',
+  }),
 };
 
-export const iconAtEnd: Story = {
-  args: {
-    iconSlot: 'end',
-  },
+/** Line style variants side by side. */
+export const LineVariants: Story = {
+  render: (args) => ({
+    props: args,
+    template: `<div class="space-y-2"><ngx-decaf-list-item [item]="item" lines="full" /><ngx-decaf-list-item [item]="item" lines="inset" /><ngx-decaf-list-item [item]="item" lines="none" /></div>`,
+  }),
 };

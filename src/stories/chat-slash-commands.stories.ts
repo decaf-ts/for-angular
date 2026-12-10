@@ -1,12 +1,14 @@
-import { Component, Input } from '@angular/core';
-import type { Meta, StoryObj } from '@storybook/angular';
-import {
-  ChatSlashCommandsComponent,
-  type AgentChatSlashCommand,
-} from '@decaf-ts/for-angular/agent';
-import './setup';
-import { getComponentMeta } from './utils';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { DcfChatSlashCommandsComponent } from '@decaf-ts/for-angular/agent';
+import type { AgentChatSlashCommand } from '@decaf-ts/for-angular/agent';
+import { DcfThemeToggleButtonComponent } from '@decaf-ts/for-angular';
+import { darkModeTemplate } from './utils/dark-mode';
+import { getStoryMeta } from './utils/story-meta';
 
+/**
+ * @module stories/chat-slash-commands
+ * @description Storybook stories for the composer slash-command list.
+ */
 const COMMANDS: AgentChatSlashCommand[] = [
   { name: 'summarise', description: 'Summarise the conversation' },
   { name: 'search', description: 'Search the knowledge base' },
@@ -14,68 +16,55 @@ const COMMANDS: AgentChatSlashCommand[] = [
   { name: 'sum', aliases: ['total'], description: 'Sum a numeric column' },
 ];
 
-@Component({
-  selector: 'story-chat-slash-commands-host',
-  standalone: true,
-  imports: [ChatSlashCommandsComponent],
-  template: `
-    <div style="max-width: 24rem; padding: 1rem">
-      <p style="margin: 0 0 0.4rem; font-size: 0.8rem; color: #334155">
-        Composer draft: /{{ query }}
-      </p>
-      <ngx-decaf-chat-slash-commands
+const meta: Meta<DcfChatSlashCommandsComponent> = {
+  title: 'Components/Agent/Chat Slash Commands',
+  component: DcfChatSlashCommandsComponent,
+  ...getStoryMeta([DcfChatSlashCommandsComponent, DcfThemeToggleButtonComponent], [], {
+    args: {
+      commands: COMMANDS,
+      query: '',
+      open: true,
+      ariaLabel: '',
+      className: '',
+      uid: 'chat-slash-commands-story',
+      locale: '',
+      refreshing: false,
+      enableDarkMode: true,
+    },
+  }),
+};
+
+export default meta;
+type Story = StoryObj<DcfChatSlashCommandsComponent>;
+
+export const Default: Story = {};
+
+// Upstream story names are kept for direct comparison with the source.
+export const defaultState: Story = {};
+
+export const filtered: Story = { args: { query: 's' } };
+
+export const emptyResults: Story = { args: { query: 'zzz' } };
+
+export const closed: Story = { args: { open: false } };
+
+export const DarkMode: Story = {
+  name: 'Dark mode',
+  render: (args) => ({
+    props: args,
+    ...darkModeTemplate(
+      `<ngx-decaf-chat-slash-commands
         [commands]="commands"
         [query]="query"
         [open]="open"
-        (select)="record('select: ' + $event.name)"
-        (close)="record('close')"
-      />
-      <p style="margin: 0.75rem 0 0; font-size: 0.75rem; color: #64748b">
-        Last event: {{ last }}
-      </p>
-    </div>
-  `,
-})
-class ChatSlashCommandsHostComponent {
-  /** Slash commands offered by the popover. */
-  @Input() commands = COMMANDS;
-  /** Current slash query. */
-  @Input() query = '';
-  /** Whether the popover is open. */
-  @Input() open = true;
-
-  last = 'none';
-
-  record(event: string): void {
-    this.last = event;
-  }
-}
-
-const component = getComponentMeta<ChatSlashCommandsHostComponent>(
-  [ChatSlashCommandsComponent],
-  'component',
-  {},
-);
-
-const meta: Meta<ChatSlashCommandsHostComponent> = {
-  title: 'Agent/Chat/Slash Commands',
-  component: ChatSlashCommandsHostComponent,
-  ...component,
-  args: { commands: COMMANDS, query: '', open: true },
-};
-export default meta;
-type Story = StoryObj<ChatSlashCommandsHostComponent>;
-
-export const defaultState: Story = {};
-
-export const filtered: Story = {
-  args: { query: 's' },
-};
-
-export const emptyResults: Story = {
-  args: { query: 'zzz' },
-};
-
-export const closed: Story = {
-  args: { open: false },
+        [ariaLabel]="ariaLabel"
+        [className]="className"
+        [uid]="uid"
+        [locale]="locale"
+        [(refreshing)]="refreshing"
+        [enableDarkMode]="enableDarkMode"
+      />`,
+      'Chat slash commands'
+    ),
+  }),
 };

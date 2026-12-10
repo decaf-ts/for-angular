@@ -1,55 +1,264 @@
+import { FormControl, FormGroup, ValidatorFn } from '@angular/forms';
+import { Validation } from '@decaf-ts/decorator-validation';
 import { OperationKeys } from '@decaf-ts/db-decorators';
-import { IonButton, IonIcon } from '@ionic/angular/standalone';
-import type { Meta, StoryObj } from '@storybook/angular';
-import { ForAngularModel } from 'src/app/models/DemoModel';
-import { CrudFormComponent } from 'src/lib/components/crud-form/crud-form.component';
-import { LayoutComponent } from 'src/lib/components/layout/layout.component';
-import './setup';
-import { getComponentMeta } from './utils';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { fn } from 'storybook/test';
+import { ValidatorFactory } from '../lib/shared/ValidatorFactory';
+import { DcfCrudFormComponent } from '../lib/components/crud-form/crud-form.component';
+import { DcfThemeToggleButtonComponent } from '../lib/components/utils/theme-toggle/theme-toggle-button.component';
+import type { KeyValue } from '../lib/shared/types';
+import { darkModeTemplate } from './utils/dark-mode';
+import { getStoryMeta } from './utils/story-meta';
 
-const model = new ForAngularModel({
-  id: 1,
-  name: 'John Doe',
-  birthdate: '1989-11-10',
-  email: 'dcarvalho@decaf.com',
-  website: 'https://decaf-ts.com',
-  password: 'password123',
-});
-const component = getComponentMeta<CrudFormComponent>([IonButton, IonIcon, LayoutComponent]);
-const meta: Meta<CrudFormComponent> = {
+/**
+ * @module stories/crud-form
+ * @description Storybook stories for DcfCrudFormComponent in the standard meta pattern (real
+ * component as the meta target, no host classes, helper-owned shell).
+ * @summary Covers the CRUD form over a DemoModel-shaped field set across every operation: the
+ * args-driven `Default` canvas (CREATE mode, controllable live), the preserved per-operation
+ * stories `create`, `update`, `read` and `del` (the DELETE branch renders the danger delete
+ * button once a `modelId` is bound), the `Helper Text` variant (static string; the input also
+ * accepts a `(model) => string` function re-evaluated whenever the bound model changes) and the
+ * `States` gallery (the button bar with and without the cancel button). The field definitions
+ * mirror DemoModel's decorated contract (`@required`, `@minlength(5)`, `@email`, radio options),
+ * and the form controls resolve their validators through the decorator layer's own
+ * {@link ValidatorFactory}, so submit blocking behaves exactly like a model-driven form. The
+ * parent FormGroup is built inside `render()` props — live FormGroups are circular and would
+ * break docs-page serialization (same pattern as the layout and fieldset stories). `submitEvent`
+ * and `submitInvalidEvent` are wired with `fn()` for the Actions panel. The closing `Dark mode`
+ * story enters in dark (a story decorator forces `dcf-palette-dark` on mount) and carries the
+ * in-canvas theme toggle button.
+ */
+
+interface DemoField {
+  name: string;
+  label: string;
+  type: string;
+  validation: KeyValue;
+  options?: { value: string; text: string }[];
+}
+
+/**
+ * @description Builds the validated FormGroup for the DemoModel-shaped fields.
+ * @param {DemoField[]} fields - Field definitions carrying decorator validation keys.
+ * @return {FormGroup} The reactive form bound to the crud-form.
+ */
+function buildDemoFormGroup(fields: DemoField[]): FormGroup {
+  return new FormGroup(
+    fields.reduce(
+      (acc, field) => {
+        const validators: ValidatorFn[] = Object.keys(field.validation)
+          .filter((key) => Validation.keys().includes(key))
+          .map((key) => ValidatorFactory.spawn({ type: field.type, ...field.validation } as never, key));
+        return { ...acc, [field.name]: new FormControl(null, validators) };
+      },
+      {} as Record<string, FormControl>
+    )
+  );
+}
+
+const DEMO_FIELDS: DemoField[] = [
+  { name: 'name', label: 'Name', type: 'text', validation: { required: true, minlength: 5 } },
+  { name: 'email', label: 'Email', type: 'email', validation: { required: true, email: true } },
+  {
+    name: 'gender',
+    label: 'Gender',
+    type: 'radio',
+    validation: { required: true },
+    options: [
+      { value: 'Male', text: 'Male' },
+      { value: 'Female', text: 'Female' },
+    ],
+  },
+  { name: 'website', label: 'Website', type: 'url', validation: {} },
+];
+
+const toChildren = (fields: DemoField[]): KeyValue[] =>
+  fields.map(({ name, label, type, validation, options }) => ({
+    tag: 'ngx-decaf-crud-field',
+    props: { name, path: name, label, type, ...(options ? { options } : {}), ...validation },
+  }));
+
+const meta: Meta<DcfCrudFormComponent> = {
   title: 'Components/Crud Form',
-  component: CrudFormComponent,
+  component: DcfCrudFormComponent,
+  ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
+    args: {
+      // a binding that passes undefined overrides an input() default — pin the scalars
+      operation: OperationKeys.CREATE,
+      children: toChildren(DEMO_FIELDS) as never,
+      showCancelButton: true,
+      modelId: '',
+      submitEvent: fn(),
+      submitInvalidEvent: fn(),
+    },
+    argTypes: {
+      operation: {
+        control: 'radio',
+        options: [OperationKeys.CREATE, OperationKeys.READ, OperationKeys.UPDATE, OperationKeys.DELETE],
+        description: 'CRUD operation driving the button bar branch',
+      },
+      showCancelButton: {
+        control: 'boolean',
+        description: 'Renders the cancel / back button beside the submit action',
+      },
+    },
+    render: (args) => ({
+      props: {
+        ...args,
+        parentForm: buildDemoFormGroup(DEMO_FIELDS),
+      },
+      template: `
+        <div class="mx-auto max-w-2xl rounded-lg bg-white p-6 shadow-theme-xs dark:bg-gray-800">
+          <ngx-decaf-crud-form
+            [children]="children"
+            [operation]="operation"
+            [showCancelButton]="showCancelButton"
+            [parentForm]="parentForm"
+            [helperText]="helperText"
+            [modelId]="modelId"
+            (submitEvent)="submitEvent($event)"
+            (submitInvalidEvent)="submitInvalidEvent()"
+          />
+        </div>
+      `,
+    }),
+  }),
+};
 
-  ...component,
+export default meta;
+type Story = StoryObj<DcfCrudFormComponent>;
+
+/**
+ * Default canvas: CREATE mode over the DemoModel-shaped field set, driven purely by Controls.
+ */
+export const Default: Story = {};
+
+export const create: Story = {
   args: {
     operation: OperationKeys.CREATE,
-    model: new ForAngularModel({ birthdate: '1989-12-12' }),
-    showCancelButton: true,
-    allowClear: false,
+    children: toChildren(DEMO_FIELDS) as never,
   },
 };
-export default meta;
-type Story = StoryObj<CrudFormComponent>;
 
-export const Create: Story = {};
-
-export const Update: Story = {
+export const update: Story = {
   args: {
     operation: OperationKeys.UPDATE,
-    model,
+    children: toChildren(DEMO_FIELDS) as never,
   },
 };
 
-export const Read: Story = {
+export const helperText: Story = {
+  name: 'Helper Text',
+  args: {
+    operation: OperationKeys.CREATE,
+    children: toChildren(DEMO_FIELDS) as never,
+    helperText: 'Fields marked with * are required.',
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Static string helper text rendered under the form content. The input also accepts a `(model) => string` function re-evaluated whenever the bound model changes.',
+      },
+    },
+  },
+};
+
+export const read: Story = {
   args: {
     operation: OperationKeys.READ,
-    model,
+    children: toChildren(DEMO_FIELDS) as never,
   },
 };
 
-export const Delete: Story = {
+export const del: Story = {
+  name: 'Delete',
   args: {
     operation: OperationKeys.DELETE,
-    model,
+    children: toChildren(DEMO_FIELDS) as never,
+    modelId: '1',
   },
+  parameters: {
+    docs: {
+      description: {
+        story: 'Delete branch: back button plus the danger delete button (rendered when a modelId is bound).',
+      },
+    },
+  },
+};
+
+/**
+ * Gallery covering the boolean state side by side: the button bar with and without the
+ * cancel / back button.
+ */
+export const States: Story = {
+  name: 'States',
+  render: () => ({
+    props: {
+      children: toChildren(DEMO_FIELDS) as never,
+      withCancelForm: buildDemoFormGroup(DEMO_FIELDS),
+      withoutCancelForm: buildDemoFormGroup(DEMO_FIELDS),
+      createOperation: OperationKeys.CREATE,
+    },
+    template: `
+      <div class="grid gap-6 xl:grid-cols-2">
+        <div class="rounded-lg bg-white p-6 shadow-theme-xs dark:bg-gray-800">
+          <h4 class="mb-4 text-xs font-semibold uppercase tracking-wider text-gray-400">with cancel button</h4>
+          <ngx-decaf-crud-form
+            [children]="children"
+            [operation]="createOperation"
+            [showCancelButton]="true"
+            [parentForm]="withCancelForm"
+          />
+        </div>
+        <div class="rounded-lg bg-white p-6 shadow-theme-xs dark:bg-gray-800">
+          <h4 class="mb-4 text-xs font-semibold uppercase tracking-wider text-gray-400">without cancel button</h4>
+          <ngx-decaf-crud-form
+            [children]="children"
+            [operation]="createOperation"
+            [showCancelButton]="false"
+            [parentForm]="withoutCancelForm"
+          />
+        </div>
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Dark mode: the CREATE form with helper text under the dark palette. Enters in dark mode — the
+ * story decorator applies `dcf-palette-dark` on mount (the same contract the toolbar global
+ * uses) — and the in-canvas theme toggle button flips to light and back inside the story.
+ */
+export const DarkMode: Story = {
+  name: 'Dark mode',
+  decorators: [
+    (Story) => {
+      const root = document.documentElement;
+      root.classList.add('dcf-palette-dark');
+      root.style.colorScheme = 'dark';
+      localStorage.setItem('dcf-color-scheme', 'dark');
+      return Story();
+    },
+  ],
+  render: () => ({
+    props: {
+      children: toChildren(DEMO_FIELDS) as never,
+      parentForm: buildDemoFormGroup(DEMO_FIELDS),
+      createOperation: OperationKeys.CREATE,
+    },
+    ...darkModeTemplate(
+      `
+      <ngx-decaf-crud-form
+        [children]="children"
+        [operation]="createOperation"
+        [showCancelButton]="true"
+        [parentForm]="parentForm"
+        [helperText]="'Fields marked with * are required.'"
+      />
+    `,
+      'Crud Form Theme Colors'
+    ),
+  }),
 };

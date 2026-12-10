@@ -4,8 +4,8 @@
  * @description Covers {@link GraphGhostNodeTemplateComponent} palette drag previews across node kinds.
  */
 import { CommonModule } from '@angular/common';
-import { Component, Input, OnDestroy, OnInit, signal } from '@angular/core';
-import type { Meta, StoryObj } from '@storybook/angular';
+import { Component, Injector, Input, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 import {
   NgDiagramComponent,
   NgDiagramNodeTemplateMap,
@@ -13,11 +13,10 @@ import {
   provideNgDiagram,
   type ModelAdapter,
 } from 'ng-diagram';
-import { GraphGhostNodeTemplateComponent } from 'src/diagrams/components/graph/components/graph-ghost-node-template/graph-ghost-node-template.component';
-import { ghostNodeStore } from 'src/diagrams/components/graph/execution/GhostNodeStore';
-import type { GraphRendererNodeData } from 'src/diagrams/components/graph/types';
-import './setup';
-import { getComponentMeta } from './utils';
+import { GraphGhostNodeTemplateComponent } from '@decaf-ts/for-angular/diagrams';
+import { ghostNodeStore } from '@decaf-ts/for-angular/diagrams';
+import type { GraphRendererNodeData } from '@decaf-ts/for-angular/diagrams';
+import { getStoryMeta } from './utils/story-meta';
 
 const LOOP_ID = 'loop-1';
 const GHOST_ID = 'ghost-loop-1';
@@ -56,12 +55,11 @@ function ghostData(): GraphRendererNodeData {
   `,
 })
 class GraphGhostNodeHostComponent implements OnInit, OnDestroy {
+  private readonly injector = inject(Injector);
   @Input() hasLoopBody = false;
   @Input() hovered = false;
 
-  readonly nodeTemplateMap = new NgDiagramNodeTemplateMap([
-    ['graph.ghost', GraphGhostNodeTemplateComponent],
-  ]);
+  readonly nodeTemplateMap = new NgDiagramNodeTemplateMap([['graph.ghost', GraphGhostNodeTemplateComponent]]);
   readonly model = signal<ModelAdapter | null>(null);
 
   ngOnInit(): void {
@@ -69,19 +67,22 @@ class GraphGhostNodeHostComponent implements OnInit, OnDestroy {
     ghostNodeStore.setLoopBodyIds(this.hasLoopBody ? [LOOP_ID] : []);
     ghostNodeStore.hoveredLoopId.set(this.hovered ? LOOP_ID : null);
     this.model.set(
-      initializeModel({
-        nodes: [
-          {
-            id: GHOST_ID,
-            type: 'graph.ghost',
-            position: { x: 60, y: 60 },
-            size: { width: 56, height: 56 },
-            data: ghostData(),
-          },
-        ],
-        edges: [],
-        metadata: { viewport: { x: 0, y: 0, scale: 1 } },
-      })
+      initializeModel(
+        {
+          nodes: [
+            {
+              id: GHOST_ID,
+              type: 'graph.ghost',
+              position: { x: 60, y: 60 },
+              size: { width: 56, height: 56 },
+              data: ghostData(),
+            },
+          ],
+          edges: [],
+          metadata: { viewport: { x: 0, y: 0, scale: 1 } },
+        },
+        this.injector
+      )
     );
   }
 
@@ -90,11 +91,10 @@ class GraphGhostNodeHostComponent implements OnInit, OnDestroy {
   }
 }
 
-const component = getComponentMeta<GraphGhostNodeHostComponent>([]);
 const meta: Meta<GraphGhostNodeHostComponent> = {
-  title: 'Graph/Nodes/Ghost Node Template',
+  title: 'Components/Diagrams/Ghost Node Template',
   component: GraphGhostNodeHostComponent,
-  ...component,
+  ...getStoryMeta(),
 };
 export default meta;
 type Story = StoryObj<GraphGhostNodeHostComponent>;

@@ -1,0 +1,146 @@
+import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { fn } from 'storybook/test';
+import { DcfTimePickerComponent } from '../lib/components/form-elements/time-picker/time-picker.component';
+import { DcfThemeToggleButtonComponent } from '../lib/components/utils/theme-toggle/theme-toggle-button.component';
+import { darkModeTemplate } from './utils/dark-mode';
+import { getStoryMeta } from './utils/story-meta';
+
+/**
+ * @module stories/time-picker
+ * @description Storybook stories for DcfTimePickerComponent in the standard meta pattern (real
+ * component as the meta target, no host classes, helper-owned shell).
+ * @summary Coverage: the args-driven `Default` canvas (label, placeholder, value and the boolean
+ * states controllable live), the `States` gallery (disabled, read-only value branch, error,
+ * success, required, hint/helperText, the `defaultTime` pre-fill and the prefilled value with its
+ * inline clear button) and the closing `Dark mode` story — it enters in dark (a story decorator
+ * forces `dcf-palette-dark` on mount) and carries the in-canvas theme toggle button.
+ * `changeEvent`/`timeChangeEvent` are wired with `fn()` for the Actions panel. The former
+ * per-state stories (`Disabled`, `WithError`, `ReadOnly`) were absorbed into the `States`
+ * gallery. Note: `defaultTime` is read once on mount by Flatpickr, so it has a Control but no
+ * live re-init.
+ */
+const meta: Meta<DcfTimePickerComponent> = {
+  title: 'Form Elements/Time Picker',
+  component: DcfTimePickerComponent,
+  ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
+    args: {
+      label: 'Time Picker',
+      placeholder: 'Pick a time',
+      value: '',
+      required: false,
+      disabled: false,
+      readonly: false,
+      error: false,
+      hint: '',
+      changeEvent: fn(),
+      timeChangeEvent: fn(),
+    },
+    argTypes: {
+      label: {
+        control: 'text',
+        description: 'Field label rendered above the input',
+      },
+      placeholder: {
+        control: 'text',
+        description: 'Placeholder shown while no time is picked',
+      },
+      value: {
+        control: 'text',
+        description: 'Current value (pre-fills the Flatpickr input, `H:i` format)',
+      },
+      defaultTime: {
+        control: 'text',
+        description: 'Initial time handed to Flatpickr on mount (read once; no live re-init)',
+      },
+      required: {
+        control: 'boolean',
+        description: 'Renders the required marker on the label',
+      },
+      disabled: {
+        control: 'boolean',
+        description: 'Disables the input and applies disabled styling',
+      },
+      readonly: {
+        control: 'boolean',
+        description: 'Switches to the read-only branch (label plus static value text)',
+      },
+      error: {
+        control: 'boolean',
+        description: 'Applies the error border palette',
+      },
+      success: {
+        control: 'boolean',
+        description: 'Applies the success border palette',
+      },
+      hint: {
+        control: 'text',
+        description: 'Helper text under the field (`helperText` is the alias)',
+      },
+    },
+  }),
+};
+
+export default meta;
+type Story = StoryObj<DcfTimePickerComponent>;
+
+/**
+ * Default canvas: all content comes from inputs, so the pure args render drives Controls live.
+ */
+export const Default: Story = {};
+
+/**
+ * Gallery covering the boolean/state surface side by side: disabled, read-only value branch,
+ * error border, success border, the required marker, hint/helperText, the `defaultTime`
+ * pre-fill and the prefilled value with its inline clear button.
+ */
+export const States: Story = {
+  name: 'States',
+  render: () => ({
+    template: `
+      <div class="max-w-md space-y-4 rounded-xl border border-dashed border-gray-300 p-4 dark:border-gray-700">
+        <ngx-decaf-time-picker label="Disabled" placeholder="Cannot be edited" [disabled]="true"></ngx-decaf-time-picker>
+        <ngx-decaf-time-picker label="Read only" [value]="'14:30'" [readonly]="true"></ngx-decaf-time-picker>
+        <ngx-decaf-time-picker label="Error" placeholder="Invalid time" [error]="true" hint="This field is invalid"></ngx-decaf-time-picker>
+        <ngx-decaf-time-picker label="Success" [value]="'09:45'" [success]="true"></ngx-decaf-time-picker>
+        <ngx-decaf-time-picker label="Required" placeholder="Required field" [required]="true"></ngx-decaf-time-picker>
+        <ngx-decaf-time-picker label="With helper text" placeholder="Pick a time" helperText="Useful explanation"></ngx-decaf-time-picker>
+        <ngx-decaf-time-picker label="Default time" [defaultTime]="'14:30'"></ngx-decaf-time-picker>
+        <ngx-decaf-time-picker label="Clearable" [value]="'18:00'" [clearInput]="true"></ngx-decaf-time-picker>
+      </div>
+    `,
+  }),
+};
+
+/**
+ * Dark mode: the time picker tokens under the dark palette — default, prefilled with its clear
+ * button, hint, error, success, disabled and the read-only branch. Enters in dark mode — the
+ * story decorator applies `dcf-palette-dark` on mount (the same contract the toolbar global
+ * uses) — and the in-canvas theme toggle button flips to light and back inside the story.
+ */
+export const DarkMode: Story = {
+  name: 'Dark mode',
+  decorators: [
+    (Story) => {
+      const root = document.documentElement;
+      root.classList.add('dcf-palette-dark');
+      root.style.colorScheme = 'dark';
+      localStorage.setItem('dcf-color-scheme', 'dark');
+      return Story();
+    },
+  ],
+  render: () =>
+    darkModeTemplate(
+      `
+      <div class="space-y-4">
+        <ngx-decaf-time-picker label="Default" placeholder="Pick a time"></ngx-decaf-time-picker>
+        <ngx-decaf-time-picker label="Prefilled" [value]="'14:30'" [clearInput]="true"></ngx-decaf-time-picker>
+        <ngx-decaf-time-picker label="With hint" placeholder="Pick a time" hint="24-hour clock"></ngx-decaf-time-picker>
+        <ngx-decaf-time-picker label="Error" placeholder="Invalid time" [error]="true" hint="This field is invalid"></ngx-decaf-time-picker>
+        <ngx-decaf-time-picker label="Success" [value]="'09:45'" [success]="true"></ngx-decaf-time-picker>
+        <ngx-decaf-time-picker label="Disabled" placeholder="Cannot be edited" [disabled]="true"></ngx-decaf-time-picker>
+        <ngx-decaf-time-picker label="Read only" [value]="'14:30'" [readonly]="true"></ngx-decaf-time-picker>
+      </div>
+    `,
+      'Time Picker Theme Colors'
+    ),
+};

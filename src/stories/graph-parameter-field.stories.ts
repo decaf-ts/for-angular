@@ -10,11 +10,10 @@ import type {
   GraphNodeManifest,
   GraphParameterDefinition,
 } from '@decaf-ts/as-graph/shared';
-import type { Meta, StoryObj } from '@storybook/angular';
-import { GraphParameterFieldComponent } from 'src/diagrams/components/graph/parameters/components/graph-parameter-field.component';
-import type { GraphParameterFormContext } from 'src/diagrams/components/graph/parameters';
-import './setup';
-import { getComponentMeta } from './utils';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { GraphParameterFieldComponent } from '@decaf-ts/for-angular/diagrams';
+import type { GraphParameterFormContext } from '@decaf-ts/for-angular/diagrams';
+import { getStoryMeta } from './utils/story-meta';
 
 const MANIFEST = {
   kind: 'demo.node',
@@ -60,9 +59,9 @@ class GraphParameterFieldHostComponent {
   @Input() context: GraphParameterFormContext = context();
 }
 
-const component = getComponentMeta<GraphParameterFieldHostComponent>([]);
+const component = getStoryMeta([GraphParameterFieldHostComponent]);
 const meta: Meta<GraphParameterFieldHostComponent> = {
-  title: 'Graph/Parameters/Parameter Field',
+  title: 'Components/Diagrams/Parameter Field',
   component: GraphParameterFieldHostComponent,
   ...component,
   argTypes: {

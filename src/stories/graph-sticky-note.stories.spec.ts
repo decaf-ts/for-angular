@@ -5,14 +5,11 @@
  * stories, and that the primary story carries a `play` interaction that drives
  * the real "Add note" affordance (the storybook build compiles and renders it).
  */
-import stories, {
-  multipleNotes,
-  stickyNote,
-} from './graph-sticky-note.stories';
+import stories, { multipleNotes, stickyNote } from './graph-sticky-note.stories';
 
 describe('graph-sticky-note.stories — Storybook contract', () => {
   it('exposes the canvas sticky-note story host and both stories', () => {
-    expect(stories.title).toBe('Graph/Canvas/Sticky note');
+    expect(stories.title).toBe('Components/Diagrams/Canvas/Sticky note');
     expect(stories.component).toBeDefined();
     expect(typeof stories.component).toBe('function');
     expect(stickyNote).toBeDefined();

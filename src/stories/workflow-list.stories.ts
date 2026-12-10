@@ -3,7 +3,7 @@
  * @summary Storybook stories for the `/workflows` catalog page.
  * @description Covers {@link WorkflowListPage} capability-aware listing of the served engine catalog (A2: `/workflows` is the catalog), including read-only engines and the authoring-gated create action.
  */
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { WorkflowListPage } from 'src/app/pages/graph/list/workflow-list.page';
 import { GraphListService } from 'src/app/services/graph-list/graph-list.service';
 import {
@@ -14,9 +14,9 @@ import {
   type GraphEngineCapabilitySource,
   type GraphEngineDescriptor,
   type GraphEngineWorkflowSummary,
-} from 'src/diagrams/components/graph/capabilities';
+} from '@decaf-ts/for-angular/diagrams';
 import './setup';
-import { getComponentMeta } from './utils';
+import { getStoryMeta } from './utils/story-meta';
 
 const LOCAL_ENGINE: GraphEngineDescriptor = {
   engineId: 'local',
@@ -88,7 +88,10 @@ const LIST_SERVICE = {
   listRuns: async () => [],
 };
 
-const component = getComponentMeta<WorkflowListPage>([], 'page', {}, [
+const meta: Meta<WorkflowListPage> = {
+  title: 'Components/Diagrams/Workflow List',
+  component: WorkflowListPage,
+  ...getStoryMeta([], [
   { provide: GraphListService, useValue: LIST_SERVICE },
   GraphEngineCapabilityStore,
   GraphEngineCapabilityService,
@@ -96,12 +99,7 @@ const component = getComponentMeta<WorkflowListPage>([], 'page', {}, [
     provide: GRAPH_ENGINE_CAPABILITY_SOURCE,
     useFactory: (): GraphEngineCapabilitySource => fakeSource(currentScenario),
   },
-]);
-
-const meta: Meta<WorkflowListPage> = {
-  title: 'Graph/Pages/Workflow List',
-  component: WorkflowListPage,
-  ...component,
+  ], {}, 'page'),
 };
 export default meta;
 type Story = StoryObj<WorkflowListPage>;

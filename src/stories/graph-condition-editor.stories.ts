@@ -4,22 +4,18 @@
  * @description Covers {@link GraphConditionEditorComponent} expression editing across its supported field configurations.
  */
 import type { SwitchCaseCondition } from '@decaf-ts/as-graph/shared';
-import type { Meta, StoryObj } from '@storybook/angular';
-import { GraphConditionEditorComponent } from 'src/diagrams/components/graph/components/graph-condition-editor/graph-condition-editor.component';
-import './setup';
-import { getComponentMeta } from './utils';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { GraphConditionEditorComponent } from '@decaf-ts/for-angular/diagrams';
+import { getStoryMeta } from './utils/story-meta';
 
 const INPUT_PROPERTIES = ['value', 'status', 'count'];
 
-const component = getComponentMeta<GraphConditionEditorComponent>([]);
 const meta: Meta<GraphConditionEditorComponent> = {
-  title: 'Graph/Inputs/Condition Editor',
+  title: 'Components/Diagrams/Condition Editor',
   component: GraphConditionEditorComponent,
-  ...component,
-  argTypes: {
-    ...component.argTypes,
-    condition: { control: false, table: { disable: true } },
-  },
+  ...getStoryMeta([], [], {
+    argTypes: { condition: { control: false, table: { disable: true } } },
+  }),
 };
 export default meta;
 type Story = StoryObj<GraphConditionEditorComponent>;

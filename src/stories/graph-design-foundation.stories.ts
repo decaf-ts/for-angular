@@ -1,9 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { GRAPH_DESIGN_TOKEN_VALUES } from 'src/diagrams/components/graph/tokens/graph-design.tokens';
-import './setup';
-import { getComponentMeta } from './utils';
+import { getStoryMeta } from './utils/story-meta';
 
 @Component({
   selector: 'story-graph-design-foundation',
@@ -15,8 +14,8 @@ import { getComponentMeta } from './utils';
         <p class="gx-story__eyebrow">Graph editor · P0-05</p>
         <h1 id="gx-story-title">Design foundation tokens</h1>
         <p class="gx-story__lede">
-          One accent, an 8-point spacing scale, two body sizes plus one label size, one border per
-          surface, compact density, and 120–160ms motion that collapses under
+          One accent, an 8-point spacing scale, two body sizes plus one label size, one border per surface, compact
+          density, and 120–160ms motion that collapses under
           <code>prefers-reduced-motion</code>. Category colour is an encoding token only.
         </p>
       </header>
@@ -32,8 +31,7 @@ import { getComponentMeta } from './utils';
           }
         </ul>
         <p class="gx-story__meta">
-          Section rhythm {{ tokens.spacing.sectionRhythm }}px · control padding
-          {{ tokens.spacing.controlPadding }}px
+          Section rhythm {{ tokens.spacing.sectionRhythm }}px · control padding {{ tokens.spacing.controlPadding }}px
         </p>
       </section>
 
@@ -49,7 +47,9 @@ import { getComponentMeta } from './utils';
         <ul class="gx-story__swatches">
           <li class="gx-story__swatch gx-story__swatch--accent">
             <span aria-hidden="true"></span>
-            <div><strong>Accent</strong><code>{{ tokens.accent.primary }}</code></div>
+            <div>
+              <strong>Accent</strong><code>{{ tokens.accent.primary }}</code>
+            </div>
           </li>
           <li class="gx-story__swatch gx-story__swatch--success">
             <span aria-hidden="true"></span>
@@ -69,8 +69,8 @@ import { getComponentMeta } from './utils';
           </li>
         </ul>
         <p class="gx-story__meta">
-          Category colour never decorates node chrome on its own; it is paired with a category
-          icon/label so colour is not the only signal.
+          Category colour never decorates node chrome on its own; it is paired with a category icon/label so colour is
+          not the only signal.
         </p>
       </section>
 
@@ -94,7 +94,9 @@ import { getComponentMeta } from './utils';
         <div class="gx-story__row">
           <button type="button" class="gx-story__control">Compact {{ tokens.density.compactControlHeight }}px</button>
           <div data-gx-density="comfortable">
-            <button type="button" class="gx-story__control">Comfortable {{ tokens.density.comfortableControlHeight }}px</button>
+            <button type="button" class="gx-story__control">
+              Comfortable {{ tokens.density.comfortableControlHeight }}px
+            </button>
           </div>
         </div>
       </section>
@@ -103,7 +105,10 @@ import { getComponentMeta } from './utils';
         <h2 id="gx-motion">Motion — 120–160ms, reduced-motion aware</h2>
         <div class="gx-story__motion" tabindex="0">
           <span aria-hidden="true"></span>
-          <p>Hover or focus this panel; the transition is {{ tokens.motion.fastMs }}–{{ tokens.motion.baseMs }}ms and becomes instant when the OS asks for reduced motion.</p>
+          <p>
+            Hover or focus this panel; the transition is {{ tokens.motion.fastMs }}–{{ tokens.motion.baseMs }}ms and
+            becomes instant when the OS asks for reduced motion.
+          </p>
         </div>
       </section>
     </article>
@@ -338,9 +343,9 @@ class GraphDesignFoundationStoryComponent {
   readonly tokens = GRAPH_DESIGN_TOKEN_VALUES;
 }
 
-const component = getComponentMeta<GraphDesignFoundationStoryComponent>([]);
+const component = getStoryMeta<GraphDesignFoundationStoryComponent>([]);
 const meta: Meta<GraphDesignFoundationStoryComponent> = {
-  title: 'Graph/Foundation/Design Tokens',
+  title: 'Components/Diagrams/Foundation/Design Tokens',
   component: GraphDesignFoundationStoryComponent,
   ...component,
   parameters: {

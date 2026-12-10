@@ -5,10 +5,9 @@
  */
 import { CommonModule } from '@angular/common';
 import { AfterViewInit, Component, Input, ViewChild } from '@angular/core';
-import type { Meta, StoryObj } from '@storybook/angular';
-import { GraphHomeComponent } from 'src/diagrams/components/graph/components/home/home.component';
-import './setup';
-import { getComponentMeta } from './utils';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { GraphHomeComponent } from '@decaf-ts/for-angular/diagrams';
+import { getStoryMeta } from './utils/story-meta';
 
 type HomeTab = 'workflows' | 'credentials' | 'executions';
 
@@ -36,11 +35,10 @@ class GraphHomeHostComponent implements AfterViewInit {
   }
 }
 
-const component = getComponentMeta<GraphHomeHostComponent>([]);
 const meta: Meta<GraphHomeHostComponent> = {
-  title: 'Graph/Navigation/Home',
+  title: 'Components/Diagrams/Graph Home',
   component: GraphHomeHostComponent,
-  ...component,
+  ...getStoryMeta(),
 };
 export default meta;
 type Story = StoryObj<GraphHomeHostComponent>;

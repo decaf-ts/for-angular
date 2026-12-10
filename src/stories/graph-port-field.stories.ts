@@ -4,10 +4,9 @@
  * @description Covers {@link GraphPortFieldComponent} value binding across the supported port types.
  */
 import { PortDirection, type GraphPortDefinition } from '@decaf-ts/as-graph/shared';
-import type { Meta, StoryObj } from '@storybook/angular';
-import { GraphPortFieldComponent } from 'src/diagrams/components/graph/components/graph-port-field/graph-port-field.component';
-import './setup';
-import { getComponentMeta } from './utils';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { GraphPortFieldComponent } from '@decaf-ts/for-angular/diagrams';
+import { getStoryMeta } from './utils/story-meta';
 
 function buildPort(overrides: Partial<GraphPortDefinition> = {}): GraphPortDefinition {
   return {
@@ -36,15 +35,12 @@ function buildField(
   };
 }
 
-const component = getComponentMeta<GraphPortFieldComponent>([]);
 const meta: Meta<GraphPortFieldComponent> = {
-  title: 'Graph/Port Field',
+  title: 'Components/Diagrams/Port Field',
   component: GraphPortFieldComponent,
-  ...component,
-  argTypes: {
-    ...component.argTypes,
-    field: { control: false, table: { disable: true } },
-  },
+  ...getStoryMeta([], [], {
+    argTypes: { field: { control: false, table: { disable: true } } },
+  }),
 };
 export default meta;
 type Story = StoryObj<GraphPortFieldComponent>;

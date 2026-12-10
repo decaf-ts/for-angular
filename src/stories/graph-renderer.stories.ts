@@ -5,19 +5,61 @@
  */
 import { CommonModule } from '@angular/common';
 import { AfterViewInit, Component, Input, ViewChild, signal } from '@angular/core';
-import type { Meta, StoryObj } from '@storybook/angular';
-import { TextPipelineWorkflow } from 'src/app/pages/graph/workflow-root';
-import { GraphNodeCatalogService } from 'src/diagrams/components/graph/catalog/GraphNodeCatalogService';
-import { GRAPH_BUILT_IN_NODE_MANIFEST_SNAPSHOT } from 'src/diagrams/components/graph/catalog/GraphNodeManifestSnapshot';
-import { GraphRendererComponent } from 'src/diagrams/components/graph/components/graph-renderer/graph-renderer.component';
-import type {
-  GraphInspectionRunState,
-  GraphRunValidationIssue,
-} from 'src/diagrams/components/graph/components/graph-node-inspection/graph-node-inspection.component';
-import { GraphWorkflowDocumentStore } from 'src/diagrams/components/graph/document/GraphWorkflowDocumentStore';
-import { GRAPH_DEV_MODE } from 'src/diagrams/components/graph/tokens/graph-configuration.tokens';
-import './setup';
-import { getComponentMeta } from './utils';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { Model, model, required } from '@decaf-ts/decorator-validation';
+import { uielement } from '@decaf-ts/ui-decorators';
+import { graph, input, output } from '@decaf-ts/as-graph/shared';
+import { GraphNodeCatalogService } from '@decaf-ts/for-angular/diagrams';
+import { GRAPH_BUILT_IN_NODE_MANIFEST_SNAPSHOT } from '@decaf-ts/for-angular/diagrams';
+import { GraphRendererComponent } from '@decaf-ts/for-angular/diagrams';
+import type { GraphInspectionRunState, GraphRunValidationIssue } from '@decaf-ts/for-angular/diagrams';
+import { GraphWorkflowDocumentStore } from '@decaf-ts/for-angular/diagrams';
+import { GRAPH_DEV_MODE } from '@decaf-ts/for-angular/diagrams';
+import { getStoryMeta } from './utils/story-meta';
+import { provideGraphBackendMock } from './utils/graph-backend-mock';
+
+/** Story-local equivalent of the upstream demo workflow, kept independent of app pages. */
+@graph('story-text-pipeline', {
+  kind: 'workflow',
+  category: 'Workflow',
+  metadata: { title: 'Text pipeline', description: 'Splits text into lines and logs the result.' },
+  nodes: [
+    {
+      id: 'SplitTextCodeNode',
+      kind: 'core.utility.code',
+      label: 'Split',
+      metadata: { title: 'Split text', defaultCode: 'return String($input.text ?? "").split("\\n");' },
+    },
+    { id: 'ResultLogNode', kind: 'core.flow.log', label: 'Log Results' },
+  ],
+  relations: [
+    { source: 'workflow', sourcePort: 'text', target: 'SplitTextCodeNode', targetPort: 'data', label: 'text' },
+    {
+      source: 'SplitTextCodeNode',
+      sourcePort: 'result',
+      target: 'ResultLogNode',
+      targetPort: 'value',
+      label: 'results',
+    },
+    { source: 'ResultLogNode', sourcePort: 'value', target: 'workflow', targetPort: 'result', label: 'final-result' },
+  ],
+})
+@model()
+class TextPipelineWorkflow extends Model {
+  @required()
+  @uielement('input', { label: 'Count', placeholder: 'Number of items to process', value: 1 })
+  @input({ handle: 'count' })
+  count!: number;
+
+  @required()
+  @uielement('textarea', { label: 'Text', placeholder: 'Text to split by newlines', value: 'Hello\nWorld\nFoo' })
+  @input({ handle: 'text' })
+  text!: string;
+
+  @uielement('input', { label: 'Results', placeholder: 'Processed results' })
+  @output({ handle: 'result' })
+  result!: unknown[];
+}
 
 const MANIFESTS = GRAPH_BUILT_IN_NODE_MANIFEST_SNAPSHOT;
 const byKind = (kind: string) => MANIFESTS.find((manifest) => manifest.kind === kind);
@@ -96,19 +138,24 @@ class GraphRendererHostComponent implements AfterViewInit {
   }
 }
 
-const component = getComponentMeta<GraphRendererHostComponent>([]);
 const meta: Meta<GraphRendererHostComponent> = {
-  title: 'Graph/Canvas/Renderer',
+  title: 'Components/Diagrams/Graph Renderer',
   component: GraphRendererHostComponent,
-  ...component,
+  ...getStoryMeta([], [provideGraphBackendMock()], {
+    parameters: {
+      docs: {
+        description: {
+          component:
+            'Graph validation uses fixed Storybook responses. Play shows simulated results unless `?graphBackend=<url>` selects a real backend.',
+        },
+      },
+    },
+  }),
 };
 export default meta;
 type Story = StoryObj<GraphRendererHostComponent>;
 
-function render(
-  args: Partial<GraphRendererHostComponent>,
-  config: Partial<typeof storyConfig> = {}
-): Story {
+function render(args: Partial<GraphRendererHostComponent>, config: Partial<typeof storyConfig> = {}): Story {
   return {
     args,
     render: (storyArgs) => {
@@ -140,7 +187,10 @@ export const catalogueDegraded: Story = render(
 /** Catalogue failed: structured failure message with a retry affordance. */
 export const catalogueFailed: Story = render(
   {},
-  { catalogStatus: 'failed', catalogFailure: { kind: 'malformed-response', message: 'catalogue returned an unexpected payload' } }
+  {
+    catalogStatus: 'failed',
+    catalogFailure: { kind: 'malformed-response', message: 'catalogue returned an unexpected payload' },
+  }
 );
 
 /** Run result still being fetched: the split view shows the pending pane. */

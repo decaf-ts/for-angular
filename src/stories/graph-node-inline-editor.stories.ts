@@ -4,11 +4,10 @@
  * @description Covers {@link GraphNodeInlineEditorComponent} in-canvas parameter editing for manifest-declared node kinds.
  */
 import { PortDirection, type GraphNodeInstance, type GraphParameterDefinition } from '@decaf-ts/as-graph/shared';
-import type { Meta, StoryObj } from '@storybook/angular';
-import { GraphNodeInlineEditorComponent } from 'src/diagrams/components/graph/components/graph-node-inspection/graph-node-inline-editor.component';
-import type { GraphDemoNodeData } from 'src/diagrams/components/graph/types';
-import './setup';
-import { getComponentMeta } from './utils';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { GraphNodeInlineEditorComponent } from '@decaf-ts/for-angular/diagrams';
+import type { GraphDemoNodeData } from '@decaf-ts/for-angular/diagrams';
+import { getStoryMeta } from './utils/story-meta';
 
 const CODE_PORTS = [
   {
@@ -53,9 +52,9 @@ const codeInstance: GraphNodeInstance = {
   inputBindings: {},
 };
 
-const component = getComponentMeta<GraphNodeInlineEditorComponent>([]);
+const component = getStoryMeta([GraphNodeInlineEditorComponent]);
 const meta: Meta<GraphNodeInlineEditorComponent> = {
-  title: 'Graph/Modals/Node Inline Editor',
+  title: 'Components/Diagrams/Node Inline Editor',
   component: GraphNodeInlineEditorComponent,
   ...component,
   argTypes: {

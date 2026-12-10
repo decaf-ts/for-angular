@@ -4,11 +4,10 @@
  * @description Covers {@link GraphNodeEditModalComponent} parameter editing for manifest-declared node kinds.
  */
 import { PortDirection, type GraphNodeInstance, type GraphParameterDefinition } from '@decaf-ts/as-graph/shared';
-import type { Meta, StoryObj } from '@storybook/angular';
-import { GraphNodeEditModalComponent } from 'src/diagrams/components/graph/components/graph-node-edit-modal/graph-node-edit-modal.component';
-import type { GraphDemoNodeData } from 'src/diagrams/components/graph/types';
-import './setup';
-import { getComponentMeta } from './utils';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { GraphNodeEditModalComponent } from '@decaf-ts/for-angular/diagrams';
+import type { GraphDemoNodeData } from '@decaf-ts/for-angular/diagrams';
+import { getStoryMeta } from './utils/story-meta';
 
 const CONDITION_PORTS = [
   {
@@ -75,9 +74,9 @@ const codeInstance: GraphNodeInstance = {
   inputBindings: {},
 };
 
-const component = getComponentMeta<GraphNodeEditModalComponent>([]);
+const component = getStoryMeta([GraphNodeEditModalComponent]);
 const meta: Meta<GraphNodeEditModalComponent> = {
-  title: 'Graph/Node Edit Modal',
+  title: 'Components/Diagrams/Node Edit Modal',
   component: GraphNodeEditModalComponent,
   ...component,
   argTypes: {

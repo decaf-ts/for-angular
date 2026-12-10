@@ -5,10 +5,9 @@
  */
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
-import type { Meta, StoryObj } from '@storybook/angular';
-import { GraphChatComponent } from 'src/diagrams/components/graph/components/chat/chat.component';
-import './setup';
-import { getComponentMeta } from './utils';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { GraphChatComponent } from '@decaf-ts/for-angular/diagrams';
+import { getStoryMeta } from './utils/story-meta';
 
 /**
  * Host wrapper for {@link GraphChatComponent}. The component is currently a
@@ -27,11 +26,10 @@ import { getComponentMeta } from './utils';
 })
 class GraphChatHostComponent {}
 
-const component = getComponentMeta<GraphChatHostComponent>([]);
 const meta: Meta<GraphChatHostComponent> = {
-  title: 'Graph/Navigation/Chat',
+  title: 'Components/Diagrams/Graph Chat',
   component: GraphChatHostComponent,
-  ...component,
+  ...getStoryMeta(),
 };
 export default meta;
 type Story = StoryObj<GraphChatHostComponent>;

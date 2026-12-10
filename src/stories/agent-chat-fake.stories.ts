@@ -7,15 +7,14 @@
  * structured object, telemetry) exactly as the demo chat page mounts it.
  */
 import { Component, Input, OnInit, inject } from '@angular/core';
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 import {
   AGENT_CHAT_TRANSPORT,
-  AgentChatComponent,
-  AgentChatDemoScenario,
+  DcfAgentChatComponent,
+  type AgentChatDemoScenario,
   AgentChatFakeTransport,
 } from '@decaf-ts/for-angular/agent';
-import './setup';
-import { getComponentMeta } from './utils';
+import { getStoryMeta } from './utils/story-meta';
 
 /**
  * Story host that mounts the composed chat against the deterministic fake
@@ -24,9 +23,9 @@ import { getComponentMeta } from './utils';
 @Component({
   selector: 'story-agent-chat-fake-host',
   standalone: true,
-  imports: [AgentChatComponent],
+  imports: [DcfAgentChatComponent],
   template: `
-    <div style="height: 640px">
+    <div class="h-[640px]">
       <ngx-decaf-agent-chat
         workflowId="wf-agent-chat-demo"
         sessionId="agent-chat-fake-story"
@@ -49,11 +48,7 @@ class FakeAgentChatHostComponent implements OnInit {
   @Input() speed = 1.8;
 
   /** Suggested prompts rendered before the first message. */
-  readonly suggestions = [
-    'Show me the full roundtrip',
-    'Where is my order?',
-    'Extract invoice INV-2026-0142',
-  ];
+  readonly suggestions = ['Show me the full roundtrip', 'Where is my order?', 'Extract invoice INV-2026-0142'];
   /** Slash commands offered by the composer. */
   readonly slashCommands = [
     { name: 'summarize', description: 'Summarize the conversation' },
@@ -79,25 +74,18 @@ const fakeTransportProviders = [
   { provide: AGENT_CHAT_TRANSPORT, useValue: fakeTransport },
 ];
 
-const component = getComponentMeta<FakeAgentChatHostComponent>(
-  [AgentChatComponent],
-  'component',
-  {},
-  fakeTransportProviders,
-);
-
 const meta: Meta<FakeAgentChatHostComponent> = {
-  title: 'Agent/Chat (fake transport)',
+  title: 'Components/Agent/Agent Chat (fake transport)',
   component: FakeAgentChatHostComponent,
-  ...component,
-  argTypes: {
-    ...component.argTypes,
-    scenario: {
-      control: 'select',
-      options: ['conversation', 'structured-object'],
+  ...getStoryMeta([], fakeTransportProviders, {
+    argTypes: {
+      scenario: {
+        control: 'select',
+        options: ['conversation', 'structured-object'],
+      },
+      speed: { control: { type: 'range', min: 0.5, max: 4, step: 0.1 } },
     },
-    speed: { control: { type: 'range', min: 0.5, max: 4, step: 0.1 } },
-  },
+  }),
 };
 export default meta;
 type Story = StoryObj<FakeAgentChatHostComponent>;

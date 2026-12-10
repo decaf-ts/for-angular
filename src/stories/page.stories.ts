@@ -1,36 +1,52 @@
-import './setup';
-import type { Meta, StoryObj } from '@storybook/angular';
-import { expect, userEvent, within } from 'storybook/test';
+/**
+ * @module stories/page
+ * @description Storybook stories for the default routed page.
+ * @summary Covers the default list renderer, an explicit table override, and a model operation
+ * routed through the same renderer contract.
+ */
+import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { OperationKeys } from '@decaf-ts/db-decorators';
+import { CategoryModel } from '../app/models/CategoryModel';
+import { DcfPageComponent } from '../lib/components/page/page.component';
+import { getStoryMeta } from './utils/story-meta';
 
-import { PageComponent } from './page.component';
-import { isBrowser } from '@decaf-ts/logging';
-
-const meta: Meta<PageComponent> = {
-  title: 'Example/Page',
-  component: PageComponent,
-  parameters: {
-    // More on how to position stories at: https://storybook.js.org/docs/configure/story-layout
-    layout: 'fullscreen',
-  },
+const meta: Meta<DcfPageComponent> = {
+  title: 'Components/Page',
+  component: DcfPageComponent,
+  ...getStoryMeta([], [], {
+    args: { fullscreen: false, size: 'expand', className: '' },
+    parameters: {
+      docs: {
+        description: {
+          component: 'Default route page. Route inputs feed one renderer; operation selects list or model rendering.',
+        },
+      },
+    },
+  }),
 };
 
-console.log(`browser: ${isBrowser()}`);
-
 export default meta;
-type Story = StoryObj<PageComponent>;
+type Story = StoryObj<DcfPageComponent>;
 
-export const LoggedOut: Story = {};
+/** Default agnostic page with its built-in list renderer. */
+export const Default: Story = {};
 
-// More on component testing: https://storybook.js.org/docs/writing-tests/component-testing
-export const LoggedIn: Story = {
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const loginButton = canvas.getByRole('button', { name: /Log in/i });
-    await expect(loginButton).toBeInTheDocument();
-    await userEvent.click(loginButton);
-    await expect(loginButton).not.toBeInTheDocument();
+/** Smaller page surface with a table override for the default list container. */
+export const ExplicitListComponent: Story = {
+  args: { views: { list: { tag: 'ngx-decaf-table' } }, fullscreen: false, size: 'small' },
+};
 
-    const logoutButton = canvas.getByRole('button', { name: /Log out/i });
-    await expect(logoutButton).toBeInTheDocument();
+/** Fullscreen mode: the container fills the viewport height, vertically centres the card and still wraps it. */
+export const Fullscreen: Story = { args: { fullscreen: true, size: 'expand', className: 'dcf-flex dcf-flex-middle' } };
+
+export const CreateOperation: Story = {
+  args: { modelName: CategoryModel.name, route: '/Demos/categories', operation: OperationKeys.CREATE },
+};
+
+/** Route list-view props reach the rendered list through the renderer's `[props]` input. */
+export const PropsForwarding: Story = {
+  args: {
+    route: '/Demos/categories',
+    views: { list: { props: { searchbarPlaceholder: 'Filter categories…' } } },
   },
 };

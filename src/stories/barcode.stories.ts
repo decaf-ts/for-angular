@@ -1,0 +1,57 @@
+import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { fn } from 'storybook/test';
+import { BarcodeTypes, DcfBarcodeComponent } from '@decaf-ts/for-angular/barcode';
+import { darkModeTemplate } from './utils/dark-mode';
+import { getStoryMeta } from './utils/story-meta';
+
+const meta: Meta<DcfBarcodeComponent> = {
+  title: 'Components/Barcode',
+  component: DcfBarcodeComponent,
+  ...getStoryMeta([DcfBarcodeComponent], [], {
+    args: {
+      value: 'DECAF-1234-5678',
+      type: BarcodeTypes.datamatrix,
+      options: { scale: 4 } as never,
+      label: 'component.barcode.label',
+      className: '',
+      enableDarkMode: true,
+      renderError: fn(),
+    },
+  }),
+};
+export default meta;
+type Story = StoryObj<DcfBarcodeComponent>;
+
+export const Default: Story = {
+  render: (args) => ({
+    props: args,
+    template: '<ngx-decaf-barcode [value]="value" [type]="type" [options]="options" [label]="label" />',
+  }),
+};
+
+export const Symbologies: Story = {
+  render: () => ({
+    template: `<div class="grid gap-4">
+      <ngx-decaf-barcode value="DECAF-1234-5678" type="datamatrix" />
+      <ngx-decaf-barcode value="DECAF-1234-5678" type="gs1datamatrix" />
+      <ngx-decaf-barcode value="DECAF-1234-5678" type="qrcode" />
+    </div>`,
+  }),
+};
+
+export const LargePayload: Story = {
+  args: { value: 'A'.repeat(1000), type: BarcodeTypes.qrcode },
+};
+
+export const InvalidPayload: Story = {
+  args: { value: 'x'.repeat(4097) },
+};
+
+export const Empty: Story = { args: { value: '   ' } };
+
+export const DarkMode: Story = {
+  render: (args) => ({
+    ...darkModeTemplate('<ngx-decaf-barcode [value]="value" [type]="type" [options]="options" />', 'Barcode'),
+    props: args,
+  }),
+};

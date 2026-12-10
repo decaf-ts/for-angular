@@ -1,18 +1,21 @@
-import { Component, Input } from '@angular/core';
-import type { Meta, StoryObj } from '@storybook/angular';
-import {
-  ChatAttachmentPartComponent,
-  type AgentChatAttachment,
-} from '@decaf-ts/for-angular/agent';
-import './setup';
-import { getComponentMeta } from './utils';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { DcfChatAttachmentPartComponent } from '@decaf-ts/for-angular/agent';
+import type { AgentChatAttachment } from '@decaf-ts/for-angular/agent';
+import { DcfThemeToggleButtonComponent } from '@decaf-ts/for-angular';
+import { darkModeTemplate } from './utils/dark-mode';
+import { getStoryMeta } from './utils/story-meta';
 
+/**
+ * @module stories/chat-attachment-part
+ * @description Storybook stories for rendered chat attachments.
+ * @summary Covers image, text, fallback-file, missing-image-URL, empty-preview, caller labels and dark palette.
+ */
 const IMAGE: AgentChatAttachment = {
   id: 'att-img',
   name: 'dashboard.png',
   mime: 'image/png',
   size: 18432,
-  url: 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="160" height="90"><rect width="160" height="90" fill="%230f766e"/><text x="18" y="52" fill="white" font-size="16">image</text></svg>',
+  url: '/assets/images/favicon.png',
 };
 
 const TEXT: AgentChatAttachment = {
@@ -20,8 +23,7 @@ const TEXT: AgentChatAttachment = {
   name: 'notes.txt',
   mime: 'text/plain',
   size: 512,
-  textPreview:
-    'The quarterly revenue grew 12%, driven mostly by the EMEA segment.',
+  textPreview: 'The quarterly revenue grew 12%, driven mostly by the EMEA segment.',
 };
 
 const FILE: AgentChatAttachment = {
@@ -31,56 +33,73 @@ const FILE: AgentChatAttachment = {
   size: 2097152,
 };
 
-@Component({
-  selector: 'story-chat-attachment-part-host',
-  standalone: true,
-  imports: [ChatAttachmentPartComponent],
-  template: `
-    <div style="max-width: 36rem; padding: 1rem">
-      <p style="margin: 0 0 0.5rem; font-size: 0.8rem; color: #334155">
-        Here is the attachment you sent:
-      </p>
-      <ngx-decaf-chat-attachment-part [attachment]="attachment" />
-    </div>
-  `,
-})
-class ChatAttachmentPartHostComponent {
-  /** Attachment rendered inside the message part. */
-  @Input() attachment: AgentChatAttachment = IMAGE;
-}
-
-const component = getComponentMeta<ChatAttachmentPartHostComponent>(
-  [ChatAttachmentPartComponent],
-  'component',
-  {},
-);
-
-const meta: Meta<ChatAttachmentPartHostComponent> = {
-  title: 'Agent/Chat/Attachment Part',
-  component: ChatAttachmentPartHostComponent,
-  ...component,
-  args: { attachment: IMAGE },
+const meta: Meta<DcfChatAttachmentPartComponent> = {
+  title: 'Components/Agent/Chat Attachment Part',
+  component: DcfChatAttachmentPartComponent,
+  ...getStoryMeta([DcfChatAttachmentPartComponent, DcfThemeToggleButtonComponent], [], {
+    args: {
+      attachment: IMAGE,
+      text: null,
+      maxTextLength: 0,
+      ariaLabel: '',
+      className: '',
+      uid: 'chat-attachment-part-story',
+      locale: '',
+      refreshing: false,
+      enableDarkMode: true,
+    },
+  }),
 };
+
 export default meta;
-type Story = StoryObj<ChatAttachmentPartHostComponent>;
+type Story = StoryObj<DcfChatAttachmentPartComponent>;
 
-export const image: Story = {};
+export const Default: Story = {};
 
-export const text: Story = {
-  args: { attachment: TEXT },
-};
+// Upstream story names are kept for direct comparison with the source.
+export const image: Story = { args: { attachment: IMAGE } };
 
-export const fallbackFile: Story = {
-  args: { attachment: FILE },
-};
+export const text: Story = { args: { attachment: TEXT } };
+
+export const fallbackFile: Story = { args: { attachment: FILE } };
 
 export const imageWithoutUrl: Story = {
   args: {
-    attachment: {
-      id: 'att-img-2',
-      name: 'pending.png',
-      mime: 'image/png',
-      size: 1024,
-    },
+    attachment: { id: 'att-img-2', name: 'pending.png', mime: 'image/png', size: 1024 },
   },
+};
+
+export const EmptyPreview: Story = {
+  name: 'Empty preview',
+  args: { attachment: { ...TEXT, textPreview: '' } },
+};
+
+export const DarkMode: Story = {
+  name: 'Dark mode',
+  decorators: [
+    (Story) => {
+      const root = document.documentElement;
+      root.classList.add('dcf-palette-dark');
+      root.style.colorScheme = 'dark';
+      localStorage.setItem('dcf-color-scheme', 'dark');
+      return Story();
+    },
+  ],
+  render: (args) => ({
+    props: args,
+    ...darkModeTemplate(
+      `<ngx-decaf-chat-attachment-part
+        [attachment]="attachment"
+        [text]="text"
+        [maxTextLength]="maxTextLength"
+        [ariaLabel]="ariaLabel"
+        [className]="className"
+        [uid]="uid"
+        [locale]="locale"
+        [refreshing]="refreshing"
+        [enableDarkMode]="enableDarkMode"
+      />`,
+      'Chat attachment part'
+    ),
+  }),
 };

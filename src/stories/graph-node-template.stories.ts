@@ -4,9 +4,9 @@
  * @description Covers {@link GraphNodeTemplateComponent} across selection, run status, ports and node kinds from the served catalogue.
  */
 import { CommonModule } from '@angular/common';
-import { Component, Input, OnDestroy, OnInit, signal } from '@angular/core';
+import { Component, Injector, Input, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { PortDirection } from '@decaf-ts/as-graph/shared';
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 import {
   NgDiagramComponent,
   NgDiagramNodeTemplateMap,
@@ -14,21 +14,44 @@ import {
   provideNgDiagram,
   type ModelAdapter,
 } from 'ng-diagram';
-import { GraphNodeCatalogService } from 'src/diagrams/components/graph/catalog/GraphNodeCatalogService';
+import { GraphNodeCatalogService } from '@decaf-ts/for-angular/diagrams';
 import { GRAPH_DYNAMIC_GHOST_HANDLE } from 'src/diagrams/components/graph/catalog/GraphNodeResolution';
-import { GraphNodeTemplateComponent } from 'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component';
-import { GraphWorkflowDocumentStore } from 'src/diagrams/components/graph/document/GraphWorkflowDocumentStore';
-import { graphExecutionState } from 'src/diagrams/components/graph/execution/GraphExecutionStateService';
-import { graphSelection } from 'src/diagrams/components/graph/execution/GraphSelectionStore';
-import { graphValidity } from 'src/diagrams/components/graph/validation/GraphWorkflowValidityStore';
-import type { GraphDemoNodeData } from 'src/diagrams/components/graph/types';
-import './setup';
-import { getComponentMeta } from './utils';
+import { GraphNodeTemplateComponent } from '@decaf-ts/for-angular/diagrams';
+import { GraphWorkflowDocumentStore } from '@decaf-ts/for-angular/diagrams';
+import { graphExecutionState } from '@decaf-ts/for-angular/diagrams';
+import { graphSelection } from '@decaf-ts/for-angular/diagrams';
+import { graphValidity } from '@decaf-ts/for-angular/diagrams';
+import type { GraphDemoNodeData } from '@decaf-ts/for-angular/diagrams';
+import { getStoryMeta } from './utils/story-meta';
 
 const BASE_PORTS = [
-  { property: 'value', name: 'Value', label: 'Value', direction: PortDirection.INPUT, type: 'text', required: true, hidden: false },
-  { property: 'count', name: 'Count', label: 'Count', direction: PortDirection.INPUT, type: 'number', required: false, hidden: false },
-  { property: 'result', name: 'Result', label: 'Result', direction: PortDirection.OUTPUT, type: 'text', required: true, hidden: false },
+  {
+    property: 'value',
+    name: 'Value',
+    label: 'Value',
+    direction: PortDirection.INPUT,
+    type: 'text',
+    required: true,
+    hidden: false,
+  },
+  {
+    property: 'count',
+    name: 'Count',
+    label: 'Count',
+    direction: PortDirection.INPUT,
+    type: 'number',
+    required: false,
+    hidden: false,
+  },
+  {
+    property: 'result',
+    name: 'Result',
+    label: 'Result',
+    direction: PortDirection.OUTPUT,
+    type: 'text',
+    required: true,
+    hidden: false,
+  },
 ];
 
 function nodeDataOf(overrides: Partial<GraphDemoNodeData> = {}): GraphDemoNodeData {
@@ -58,10 +81,7 @@ const CATALOG = {
   selector: 'story-graph-node-template-host',
   standalone: true,
   imports: [CommonModule, NgDiagramComponent],
-  providers: [
-    provideNgDiagram(),
-    { provide: GraphNodeCatalogService, useValue: CATALOG },
-  ],
+  providers: [provideNgDiagram(), { provide: GraphNodeCatalogService, useValue: CATALOG }],
   template: `
     <div style="height: 420px; width: 100%">
       @if (model(); as graphModel) {
@@ -71,6 +91,7 @@ const CATALOG = {
   `,
 })
 class GraphNodeTemplateHostComponent implements OnInit, OnDestroy {
+  private readonly injector = inject(Injector);
   @Input() nodeData: GraphDemoNodeData = nodeDataOf();
   @Input() selected = false;
   @Input() executionStatus: string | null = null;
@@ -78,9 +99,7 @@ class GraphNodeTemplateHostComponent implements OnInit, OnDestroy {
   @Input() pinned = false;
   @Input() withDocument = true;
 
-  readonly nodeTemplateMap = new NgDiagramNodeTemplateMap([
-    ['core.utility.code', GraphNodeTemplateComponent],
-  ]);
+  readonly nodeTemplateMap = new NgDiagramNodeTemplateMap([['core.utility.code', GraphNodeTemplateComponent]]);
   readonly model = signal<ModelAdapter | null>(null);
 
   private readonly documentStore = new GraphWorkflowDocumentStore();
@@ -88,13 +107,14 @@ class GraphNodeTemplateHostComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     const data = this.nodeData;
     this.model.set(
-      initializeModel({
-        nodes: [
-          { id: 'n1', type: data.kind, position: { x: 40, y: 40 }, data, size: { width: 140, height: 96 } },
-        ],
-        edges: [],
-        metadata: { viewport: { x: 0, y: 0, scale: 1 } },
-      })
+      initializeModel(
+        {
+          nodes: [{ id: 'n1', type: data.kind, position: { x: 40, y: 40 }, data, size: { width: 140, height: 96 } }],
+          edges: [],
+          metadata: { viewport: { x: 0, y: 0, scale: 1 } },
+        },
+        this.injector
+      )
     );
 
     if (this.withDocument) {
@@ -121,7 +141,14 @@ class GraphNodeTemplateHostComponent implements OnInit, OnDestroy {
       graphExecutionState.setNodeState('n1', { status: this.executionStatus } as never);
     }
     if (this.invalid) {
-      graphValidity.issues.set([{ code: 'missing-input', path: 'nodes[0].inputs.value', message: 'Required input is not connected', nodeId: 'n1' }]);
+      graphValidity.issues.set([
+        {
+          code: 'missing-input',
+          path: 'nodes[0].inputs.value',
+          message: 'Required input is not connected',
+          nodeId: 'n1',
+        },
+      ]);
       graphValidity.status.set('invalid');
     }
   }
@@ -134,9 +161,9 @@ class GraphNodeTemplateHostComponent implements OnInit, OnDestroy {
   }
 }
 
-const component = getComponentMeta<GraphNodeTemplateHostComponent>([]);
+const component = getStoryMeta([GraphNodeTemplateHostComponent]);
 const meta: Meta<GraphNodeTemplateHostComponent> = {
-  title: 'Graph/Nodes/Node Template',
+  title: 'Components/Diagrams/Node Template',
   component: GraphNodeTemplateHostComponent,
   ...component,
   argTypes: {
@@ -196,7 +223,7 @@ export const catalogueIcon: Story = {
 export const urlIcon: Story = {
   args: {
     nodeData: nodeDataOf({
-      iconReference: { type: 'url', url: 'https://example.test/icon.svg' },
+      iconReference: { type: 'url', url: '/assets/images/angular-logo.svg' },
     }),
   },
 };
@@ -205,9 +232,33 @@ export const valueBoundPort: Story = {
   args: {
     nodeData: nodeDataOf({
       ports: [
-        { property: 'value', name: 'Value', label: 'Value', direction: PortDirection.INPUT, type: 'text', required: true, hidden: false },
-        { property: 'count', name: 'Count', label: 'Count', direction: PortDirection.INPUT, type: 'number', required: false, hidden: false },
-        { property: 'result', name: 'Result', label: 'Result', direction: PortDirection.OUTPUT, type: 'text', required: true, hidden: false },
+        {
+          property: 'value',
+          name: 'Value',
+          label: 'Value',
+          direction: PortDirection.INPUT,
+          type: 'text',
+          required: true,
+          hidden: false,
+        },
+        {
+          property: 'count',
+          name: 'Count',
+          label: 'Count',
+          direction: PortDirection.INPUT,
+          type: 'number',
+          required: false,
+          hidden: false,
+        },
+        {
+          property: 'result',
+          name: 'Result',
+          label: 'Result',
+          direction: PortDirection.OUTPUT,
+          type: 'text',
+          required: true,
+          hidden: false,
+        },
       ] as GraphDemoNodeData['ports'],
     }),
   },
@@ -243,11 +294,51 @@ export const connectionPorts: Story = {
       title: 'Agent',
       kind: 'core.utility.code',
       ports: [
-        { property: 'value', name: 'Value', label: 'Value', direction: PortDirection.INPUT, type: 'text', required: true, hidden: false },
-        { property: 'result', name: 'Result', label: 'Result', direction: PortDirection.OUTPUT, type: 'text', required: true, hidden: false },
-        { property: 'model', name: 'Model', label: 'Model', direction: PortDirection.CONNECTION, required: false, hidden: false, graph: { direction: PortDirection.CONNECTION, category: 'model' } },
-        { property: 'memory', name: 'Memory', label: 'Memory', direction: PortDirection.CONNECTION, required: false, hidden: false, graph: { direction: PortDirection.CONNECTION, category: 'memory' } },
-        { property: 'workspace', name: 'Workspace', label: 'Workspace', direction: PortDirection.CONNECTION, required: false, hidden: false, graph: { direction: PortDirection.CONNECTION, category: 'workspace' } },
+        {
+          property: 'value',
+          name: 'Value',
+          label: 'Value',
+          direction: PortDirection.INPUT,
+          type: 'text',
+          required: true,
+          hidden: false,
+        },
+        {
+          property: 'result',
+          name: 'Result',
+          label: 'Result',
+          direction: PortDirection.OUTPUT,
+          type: 'text',
+          required: true,
+          hidden: false,
+        },
+        {
+          property: 'model',
+          name: 'Model',
+          label: 'Model',
+          direction: PortDirection.CONNECTION,
+          required: false,
+          hidden: false,
+          graph: { direction: PortDirection.CONNECTION, category: 'model' },
+        },
+        {
+          property: 'memory',
+          name: 'Memory',
+          label: 'Memory',
+          direction: PortDirection.CONNECTION,
+          required: false,
+          hidden: false,
+          graph: { direction: PortDirection.CONNECTION, category: 'memory' },
+        },
+        {
+          property: 'workspace',
+          name: 'Workspace',
+          label: 'Workspace',
+          direction: PortDirection.CONNECTION,
+          required: false,
+          hidden: false,
+          graph: { direction: PortDirection.CONNECTION, category: 'workspace' },
+        },
       ] as GraphDemoNodeData['ports'],
     }),
   },
@@ -260,15 +351,57 @@ export const switchNodeWithCases: Story = {
       description: 'Routes the input to the first matching case',
       kind: 'core.flow.switch',
       ports: [
-        { property: 'value', name: 'Value', label: 'Value', direction: PortDirection.INPUT, type: 'text', required: true, hidden: false },
-        { property: 'case_a', name: 'Case A', label: 'Case A', direction: PortDirection.OUTPUT, required: false, hidden: false, path: 'case_a' },
-        { property: 'case_b', name: 'Case B', label: 'Case B', direction: PortDirection.OUTPUT, required: false, hidden: false, path: 'case_b' },
-        { property: 'default', name: 'Default', label: 'Default', direction: PortDirection.OUTPUT, required: false, hidden: false, path: 'default' },
+        {
+          property: 'value',
+          name: 'Value',
+          label: 'Value',
+          direction: PortDirection.INPUT,
+          type: 'text',
+          required: true,
+          hidden: false,
+        },
+        {
+          property: 'case_a',
+          name: 'Case A',
+          label: 'Case A',
+          direction: PortDirection.OUTPUT,
+          required: false,
+          hidden: false,
+          path: 'case_a',
+        },
+        {
+          property: 'case_b',
+          name: 'Case B',
+          label: 'Case B',
+          direction: PortDirection.OUTPUT,
+          required: false,
+          hidden: false,
+          path: 'case_b',
+        },
+        {
+          property: 'default',
+          name: 'Default',
+          label: 'Default',
+          direction: PortDirection.OUTPUT,
+          required: false,
+          hidden: false,
+          path: 'default',
+        },
       ] as GraphDemoNodeData['ports'],
       switchMetadata: {
         cases: [
-          { id: 'a', label: 'Case A', condition: { left: 'value', operator: 'eq', right: 'a' } as never, outputPort: 'case_a' },
-          { id: 'b', label: 'Case B', condition: { left: 'value', operator: 'eq', right: 'b' } as never, outputPort: 'case_b' },
+          {
+            id: 'a',
+            label: 'Case A',
+            condition: { left: 'value', operator: 'eq', right: 'a' } as never,
+            outputPort: 'case_a',
+          },
+          {
+            id: 'b',
+            label: 'Case B',
+            condition: { left: 'value', operator: 'eq', right: 'b' } as never,
+            outputPort: 'case_b',
+          },
         ],
         defaultPort: 'default',
         hasDefault: true,
@@ -284,13 +417,42 @@ export const switchNodeNoDefault: Story = {
       description: 'No default branch configured',
       kind: 'core.flow.switch',
       ports: [
-        { property: 'value', name: 'Value', label: 'Value', direction: PortDirection.INPUT, type: 'text', required: true, hidden: false },
-        { property: 'case_a', name: 'Case A', label: 'Case A', direction: PortDirection.OUTPUT, required: false, hidden: false, path: 'case_a' },
-        { property: 'default', name: 'Default', label: 'Default', direction: PortDirection.OUTPUT, required: false, hidden: false, path: 'default' },
+        {
+          property: 'value',
+          name: 'Value',
+          label: 'Value',
+          direction: PortDirection.INPUT,
+          type: 'text',
+          required: true,
+          hidden: false,
+        },
+        {
+          property: 'case_a',
+          name: 'Case A',
+          label: 'Case A',
+          direction: PortDirection.OUTPUT,
+          required: false,
+          hidden: false,
+          path: 'case_a',
+        },
+        {
+          property: 'default',
+          name: 'Default',
+          label: 'Default',
+          direction: PortDirection.OUTPUT,
+          required: false,
+          hidden: false,
+          path: 'default',
+        },
       ] as GraphDemoNodeData['ports'],
       switchMetadata: {
         cases: [
-          { id: 'a', label: 'Case A', condition: { left: 'value', operator: 'eq', right: 'a' } as never, outputPort: 'case_a' },
+          {
+            id: 'a',
+            label: 'Case A',
+            condition: { left: 'value', operator: 'eq', right: 'a' } as never,
+            outputPort: 'case_a',
+          },
         ],
         defaultPort: 'default',
         hasDefault: false,
@@ -311,7 +473,15 @@ export const switchNodeUnconfiguredGhostPort: Story = {
       description: 'No cases configured yet — ghost case port visible',
       kind: 'core.flow.switch',
       ports: [
-        { property: 'value', name: 'Value', label: 'Value', direction: PortDirection.INPUT, type: 'text', required: true, hidden: false },
+        {
+          property: 'value',
+          name: 'Value',
+          label: 'Value',
+          direction: PortDirection.INPUT,
+          type: 'text',
+          required: true,
+          hidden: false,
+        },
         {
           property: 'case',
           name: 'Case',

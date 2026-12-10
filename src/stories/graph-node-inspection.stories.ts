@@ -7,18 +7,17 @@ import { CommonModule } from '@angular/common';
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { PortDirection, GraphVisualState, type GraphNodeInspectionPayload } from '@decaf-ts/as-graph/shared';
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { NgDiagramModelService, type Node } from 'ng-diagram';
-import { GraphNodeCatalogService } from 'src/diagrams/components/graph/catalog/GraphNodeCatalogService';
+import { GraphNodeCatalogService } from '@decaf-ts/for-angular/diagrams';
 import {
   GraphNodeInspectionComponent,
   type GraphInspectionRunState,
   type GraphRunValidationIssue,
-} from 'src/diagrams/components/graph/components/graph-node-inspection/graph-node-inspection.component';
-import { graphInspection } from 'src/diagrams/components/graph/execution/GraphInspectionStore';
-import type { GraphDemoNodeData } from 'src/diagrams/components/graph/types';
-import './setup';
-import { getComponentMeta } from './utils';
+} from '@decaf-ts/for-angular/diagrams';
+import { graphInspection } from '@decaf-ts/for-angular/diagrams';
+import type { GraphDemoNodeData } from '@decaf-ts/for-angular/diagrams';
+import { getStoryMeta } from './utils/story-meta';
 
 const CODE_DATA: GraphDemoNodeData = {
   title: 'Code',
@@ -120,9 +119,9 @@ class GraphNodeInspectionHostComponent implements OnInit, OnDestroy {
   }
 }
 
-const component = getComponentMeta<GraphNodeInspectionHostComponent>([]);
+const component = getStoryMeta([GraphNodeInspectionHostComponent]);
 const meta: Meta<GraphNodeInspectionHostComponent> = {
-  title: 'Graph/Modals/Node Inspection Split View',
+  title: 'Components/Diagrams/Node Inspection Split View',
   component: GraphNodeInspectionHostComponent,
   ...component,
   argTypes: {

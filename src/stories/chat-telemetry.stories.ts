@@ -1,85 +1,25 @@
-import type { Meta, StoryObj } from '@storybook/angular';
-import { ChatTelemetryComponent } from '@decaf-ts/for-angular/agent';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { fn } from 'storybook/test';
+import { DcfChatTelemetryComponent } from '@decaf-ts/for-angular/agent';
 import type { AgentChatRoundtripTelemetry } from '@decaf-ts/for-angular/agent';
-import './setup';
-import { getComponentMeta } from './utils';
+import { DcfThemeToggleButtonComponent } from '../lib/components/utils/theme-toggle/theme-toggle-button.component';
+import { darkModeTemplate } from './utils/dark-mode';
+import { getStoryMeta } from './utils/story-meta';
 
-const ROUNDTRIPS: AgentChatRoundtripTelemetry[] = [
-  {
-    runId: 'run-2026-10-25-001',
-    status: 'succeeded',
-    startedAt: '2026-10-25T10:00:00.000Z',
-    finishedAt: '2026-10-25T10:00:02.450Z',
-    durationMs: 2450,
-    nodeCount: 6,
-    completedNodeCount: 6,
-    logLines: 4,
-    functionId: 'agent.chat.reply',
-    traceId: '4bf92f3577b34da6a3ce929d0e0e4736',
-    runtimeContext: {
-      model: 'gpt-5-mini',
-      sessionId: 'agent-chat-2026-10-25',
-    },
-    promptTokens: 1240,
-    completionTokens: 320,
-    totalTokens: 1560,
-  },
-  {
-    runId: 'run-2026-10-25-002',
-    status: 'failed',
-    startedAt: '2026-10-25T10:01:00.000Z',
-    finishedAt: '2026-10-25T10:01:00.840Z',
-    nodeCount: 3,
-    completedNodeCount: 1,
-    functionId: 'agent.chat.orders',
-    traceId: 'a1b2c3d4e5f60718293a4b5c6d7e8f90',
-    error: {
-      name: 'ToolError',
-      message: 'The orders backend timed out after 30 seconds.',
-    },
-  },
-  {
-    runId: 'run-2026-10-25-003',
-    status: 'running',
-    startedAt: '2026-10-25T10:02:00.000Z',
-    nodeCount: 4,
-    completedNodeCount: 2,
-    replayed: true,
-    functionId: 'agent.chat.reply',
-    promptTokens: 640,
-  },
+const rows: AgentChatRoundtripTelemetry[] = [
+  { runId: 'run-2026-10-25-001', status: 'succeeded', startedAt: '2026-10-25T10:00:00.000Z', finishedAt: '2026-10-25T10:00:02.450Z', durationMs: 2450, nodeCount: 6, completedNodeCount: 6, functionId: 'agent.chat.reply', traceId: 'trace-001', runtimeContext: { model: 'gpt-5-mini', sessionId: 'agent-chat' }, promptTokens: 1240, completionTokens: 320, totalTokens: 1560 },
+  { runId: 'run-2026-10-25-002', status: 'failed', durationMs: 840, nodeCount: 3, completedNodeCount: 1, error: { name: 'ToolError', message: 'The orders backend timed out.' } },
+  { runId: 'run-2026-10-25-003', status: 'running', nodeCount: 4, completedNodeCount: 2, replayed: true, promptTokens: 640 },
 ];
-
-const component = getComponentMeta<ChatTelemetryComponent>([ChatTelemetryComponent]);
-
-const meta: Meta<ChatTelemetryComponent> = {
-  title: 'Agent/Chat/Telemetry',
-  component: ChatTelemetryComponent,
-  ...component,
-  argTypes: {
-    ...component.argTypes,
-    roundtrips: { control: false, table: { disable: true } },
-    title: { control: 'text' },
-  },
-  args: {
-    roundtrips: ROUNDTRIPS,
-    open: false,
-    title: null,
-  },
+const meta: Meta<DcfChatTelemetryComponent> = {
+  title: 'Components/Agent/Chat Telemetry', component: DcfChatTelemetryComponent,
+  ...getStoryMeta([DcfThemeToggleButtonComponent], [], { args: { roundtrips: rows, open: false, title: null, toggle: fn(), className: '', uid: 'telemetry-story', locale: '', refreshing: false, enableDarkMode: true } }),
 };
 export default meta;
-type Story = StoryObj<ChatTelemetryComponent>;
-
+type Story = StoryObj<DcfChatTelemetryComponent>;
+export const Default: Story = {};
 export const collapsed: Story = {};
-
-export const expanded: Story = {
-  args: { open: true },
-};
-
-export const singleRun: Story = {
-  args: { open: true, roundtrips: ROUNDTRIPS.slice(0, 1), title: 'Refund run' },
-};
-
-export const empty: Story = {
-  args: { open: true, roundtrips: [] },
-};
+export const expanded: Story = { args: { open: true } };
+export const singleRun: Story = { args: { open: true, roundtrips: rows.slice(0, 1), title: 'Refund run' } };
+export const empty: Story = { args: { open: true, roundtrips: [] } };
+export const DarkMode: Story = { name: 'Dark mode', render: (args) => ({ props: { ...args, rows }, template: darkModeTemplate('<ngx-decaf-chat-telemetry [roundtrips]="rows" [open]="true" />', 'Chat telemetry').template }), args: { roundtrips: rows } };

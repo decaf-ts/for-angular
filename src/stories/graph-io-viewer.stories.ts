@@ -5,14 +5,13 @@
  */
 import { CommonModule } from '@angular/common';
 import { AfterViewInit, Component, Input, ViewChild } from '@angular/core';
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 import {
   GraphIoViewerComponent,
   type GraphIoViewMode,
   type GraphIoViewerField,
-} from 'src/diagrams/components/graph/components/graph-io-viewer/graph-io-viewer.component';
-import './setup';
-import { getComponentMeta } from './utils';
+} from '@decaf-ts/for-angular/diagrams';
+import { getStoryMeta } from './utils/story-meta';
 
 @Component({
   selector: 'story-graph-io-viewer-host',
@@ -47,16 +46,15 @@ class GraphIoViewerHostComponent implements AfterViewInit {
   }
 }
 
-const component = getComponentMeta<GraphIoViewerHostComponent>([]);
 const meta: Meta<GraphIoViewerHostComponent> = {
-  title: 'Graph/Panels/IO Viewer',
+  title: 'Components/Diagrams/IO Viewer',
   component: GraphIoViewerHostComponent,
-  ...component,
-  argTypes: {
-    ...component.argTypes,
-    value: { control: false, table: { disable: true } },
-    error: { control: false, table: { disable: true } },
-  },
+  ...getStoryMeta([], [], {
+    argTypes: {
+      value: { control: false, table: { disable: true } },
+      error: { control: false, table: { disable: true } },
+    },
+  }),
 };
 export default meta;
 type Story = StoryObj<GraphIoViewerHostComponent>;
