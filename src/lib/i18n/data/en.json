@@ -1746,5 +1746,105 @@
         "remove": "Remove block"
       }
     }
+  },
+  "agent": {
+    "terminal": {
+      "surface": {
+        "title": "Terminal",
+        "pendingOne": "pending interaction",
+        "pendingMany": "pending interactions",
+        "listLabel": "Pending interactions",
+        "empty": "No pending questions or approvals.",
+        "emptyHint": "When the agent needs input, the prompt appears here.",
+        "approval": "Approval",
+        "question": "Question",
+        "detailLabel": "Active interaction",
+        "selectPrompt": "Select an interaction to respond."
+      },
+      "question": {
+        "form": "Agent question",
+        "multiHint": "Select all that apply.",
+        "singleHint": "Select one option.",
+        "custom": "Other (type your answer)",
+        "secretPlaceholder": "Enter a secret value",
+        "answerPlaceholder": "Type your answer",
+        "answer": "Your answer",
+        "required": "Select an option or type an answer.",
+        "actions": "Question actions",
+        "submit": "Submit answer",
+        "cancel": "Cancel"
+      },
+      "approval": {
+        "title": "Approval required",
+        "subtitle": "The agent is waiting for your decision before it continues.",
+        "pending": "Awaiting decision",
+        "tool": "Tool",
+        "unknownTool": "Unknown tool",
+        "description": "Description",
+        "reason": "Reason",
+        "command": "Command",
+        "arguments": "Arguments",
+        "denyHint": "Deny is the default. Allow only if you trust this action.",
+        "actions": "Approval actions",
+        "reject": "Reject",
+        "allowOnce": "Allow once",
+        "cancel": "Cancel"
+      }
+    }
+  },
+  "at": {
+    "file": {
+      "picker": {
+        "aria": "Workspace paths",
+        "empty": "No matching workspace paths",
+        "loading": "Indexing workspace paths…",
+        "truncated": "The workspace index is truncated; refine the query."
+      },
+      "dock": {
+        "aria": "Referenced workspace paths",
+        "remove": "Remove {name}"
+      },
+      "composer": {
+        "error": "Workspace paths are unavailable."
+      },
+      "settings": {
+        "title": "Workspace file mentions",
+        "subtitle": "Type @ to search and reference a workspace path; only the path is sent, never the file content.",
+        "enabled": "Enable @ file mentions",
+        "enabledDesc": "Turning this off hides the @ picker and reference dock and stops marking selected paths.",
+        "ignorePastedMentions": "Ignore @ mentions in pasted text",
+        "ignorePastedMentionsDesc": "Pasted @ tokens stay plain text and are not treated as workspace references.",
+        "scope": "Filter scope",
+        "global": "Global",
+        "workspace": "Workspace",
+        "globalDesc": "Applied to every workspace.",
+        "workspaceDesc": "Applied only to the selected workspace, alongside the global rules.",
+        "empty": "There are no file filters in this scope.",
+        "ruleType": "Rule type",
+        "kind": {
+          "exact": "Exact",
+          "regex": "Regex"
+        },
+        "caseSensitive": "Case-sensitive",
+        "caseInsensitive": "Case-insensitive",
+        "caseSensitiveOption": "Case-sensitive",
+        "namePlaceholder": "For example, desktop.ini",
+        "regexPlaceholder": "For example, ^test-",
+        "ignoreFiles": "File filters",
+        "add": "Add",
+        "remove": "Remove {name}",
+        "restoreDefaults": "Restore defaults",
+        "clearWorkspace": "Clear this workspace",
+        "saving": "Saving…",
+        "error": {
+          "regex": "Invalid regular expression. Check the pattern and try again.",
+          "pathSeparator": "A file name filter cannot contain a path separator.",
+          "duplicate": "This filter already exists."
+        }
+      }
+    }
+  },
+  "primitives": {
+    "noUiProperties": "No UI properties"
   }
 }

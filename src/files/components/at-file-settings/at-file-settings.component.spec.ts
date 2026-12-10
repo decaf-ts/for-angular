@@ -4,6 +4,7 @@ import {
   HttpTestingController,
   provideHttpClientTesting,
 } from "@angular/common/http/testing";
+import { TranslateService } from "@ngx-translate/core";
 import { AtFileSettingsComponent } from "./at-file-settings.component";
 import type { AtFileSettings } from "../../types";
 
@@ -187,6 +188,24 @@ describe("AtFileSettingsComponent", () => {
       "cannot contain a path separator"
     );
     expect(fixture.componentInstance.pattern()).toBe("src/a.txt");
+  });
+
+  it("resolves validation messages through the translate service when provided", () => {
+    TestBed.overrideProvider(TranslateService, {
+      useValue: {
+        instant: (key: string) =>
+          key === "at.file.settings.error.pathSeparator"
+            ? "SEPARADOR DE CAMINHO"
+            : key,
+      },
+    });
+    const { fixture } = mount();
+    typePattern(fixture, "src/a.txt");
+
+    addButton(fixture).click();
+    fixture.detectChanges();
+
+    expect(errorText(fixture)).toContain("SEPARADOR DE CAMINHO");
   });
 
   it("rejects an invalid regex before saving", () => {

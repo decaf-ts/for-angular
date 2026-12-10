@@ -19,7 +19,7 @@
         role="option"
         [attr.aria-selected]="index === activeIndex()"
         [class.at-file-picker__row--active]="index === activeIndex()"
-        tabindex="0"
+        tabindex="-1"
         (mouseenter)="activeIndex.set(index)"
         (click)="choose(candidate)"
         (keydown.enter)="choose(candidate)"

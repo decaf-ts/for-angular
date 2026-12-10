@@ -6,6 +6,7 @@ import {
   input,
   signal,
 } from "@angular/core";
+import { TranslateService } from "@ngx-translate/core";
 import { AgentTranslateFallbackPipe } from "@decaf-ts/for-angular/agent";
 import { AtFileService } from "../../services/AtFileService.js";
 import type {
@@ -53,6 +54,22 @@ export class AtFileSettingsComponent implements OnInit {
   readonly workspace = input<string>("");
 
   private readonly service = inject(AtFileService);
+  private readonly translate = inject(TranslateService, { optional: true });
+
+  /**
+   * @description Resolve a localized validation message
+   * @summary Uses the host `TranslateService` when available and falls back to
+   * the English copy so a host without the translate service still renders text.
+   * @param {string} key - the `at.file.settings.*` message key.
+   * @param {string} fallback - English fallback text.
+   * @returns {string} the resolved message.
+   */
+  private message(key: string, fallback: string): string {
+    const translated = this.translate?.instant(key);
+    return typeof translated === "string" && translated !== key && translated.length > 0
+      ? translated
+      : fallback;
+  }
 
   /** Resolved settings, or `null` before the first load. */
   readonly settings = signal<AtFileSettings | null>(null);
@@ -158,12 +175,20 @@ export class AtFileSettingsComponent implements OnInit {
         new RegExp(pattern, this.caseSensitive() ? "" : "i");
       } catch {
         this.error.set(
-          "Invalid regular expression. Check the pattern and try again."
+          this.message(
+            "at.file.settings.error.regex",
+            "Invalid regular expression. Check the pattern and try again."
+          )
         );
         return;
       }
     } else if (/[\\/]/u.test(pattern)) {
-      this.error.set("A file name filter cannot contain a path separator.");
+      this.error.set(
+        this.message(
+          "at.file.settings.error.pathSeparator",
+          "A file name filter cannot contain a path separator."
+        )
+      );
       return;
     }
     const next: AtFileIgnoreRule = {
@@ -173,7 +198,12 @@ export class AtFileSettingsComponent implements OnInit {
     };
     const existing = this.rules().map(ignoreRuleKey);
     if (existing.includes(ignoreRuleKey(next))) {
-      this.error.set("This filter already exists.");
+      this.error.set(
+        this.message(
+          "at.file.settings.error.duplicate",
+          "This filter already exists."
+        )
+      );
       return;
     }
     this.saveRules([...this.rules(), next]);

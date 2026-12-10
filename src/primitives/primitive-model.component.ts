@@ -15,7 +15,9 @@ import {
   Input,
   OnChanges,
   SimpleChanges,
+  inject,
 } from "@angular/core";
+import { TranslateService } from "@ngx-translate/core";
 import { Model } from "@decaf-ts/decorator-validation";
 import { PrimitiveBadgeComponent } from "./primitive-badge.component";
 import { PrimitiveStackComponent } from "./primitive-stack.component";
@@ -67,7 +69,7 @@ import type { PrimitiveField, PrimitiveTone } from "./types";
             }
           }
         } @empty {
-          <ngx-decaf-primitive-text value="No UI properties" tone="muted" />
+          <ngx-decaf-primitive-text [value]="emptyLabel" tone="muted" />
         }
       </ngx-decaf-primitive-stack>
     </ngx-decaf-primitive-surface>
@@ -124,10 +126,35 @@ export class PrimitiveModelComponent implements OnChanges {
    */
   heading = "";
 
+  /**
+   * @description Resolved empty-state label.
+   * @type {string}
+   */
+  emptyLabel = "";
+
+  private readonly translate = inject(TranslateService, { optional: true });
+
   ngOnChanges(changes: SimpleChanges): void {
     if (changes["model"] || changes["title"]) {
       this.fields = projectDecoratedModel(this.model);
       this.heading = resolveDecoratedModelHeading(this.model, this.title);
+      this.emptyLabel = this.resolveEmptyLabel();
     }
+  }
+
+  /**
+   * @description Resolve the localized empty-state label
+   * @summary Uses the host `TranslateService` when available and falls back to
+   * the English copy so a host without the translate service still renders text.
+   * @returns {string} the resolved label.
+   */
+  private resolveEmptyLabel(): string {
+    const fallback = "No UI properties";
+    const translated = this.translate?.instant("primitives.noUiProperties");
+    return typeof translated === "string" &&
+      translated !== "primitives.noUiProperties" &&
+      translated.length > 0
+      ? translated
+      : fallback;
   }
 }

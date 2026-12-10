@@ -163,4 +163,21 @@ describe("AtFilePickerComponent", () => {
 
     expect(picked).toEqual([entry("b.txt"), entry("a.txt")]);
   });
+
+  it("keeps rows out of the tab order and drives them through aria-activedescendant", () => {
+    const fixture = mount({ files: [entry("a.txt"), entry("b.txt")] });
+
+    const list = element(fixture).querySelector(
+      ".at-file-picker__list"
+    ) as HTMLElement;
+    expect(list.getAttribute("role")).toBe("listbox");
+
+    const rowElements = rows(fixture);
+    for (const row of rowElements) {
+      expect(row.getAttribute("tabindex")).toBe("-1");
+    }
+    expect(rowElements.length).toBeGreaterThan(0);
+    const active = list.getAttribute("aria-activedescendant");
+    expect(active).toBe(rowElements[0]?.getAttribute("id"));
+  });
 });
