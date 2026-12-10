@@ -253,7 +253,8 @@
     "apexcharts": "^8.9.1",
     "flatpickr": "^4.6.13",
     "gridstack": "^14.0.0",
-    "tslib": "^2.3.0"
+    "tslib": "^2.3.0",
+    "twitter-text": "3.1.0"
   },
   "devDependencies": {
     "@ai-sdk/angular": "^3.0.166",
@@ -339,6 +340,7 @@
     "@tailwindcss/cli": "^4.3.3",
     "@tailwindcss/postcss": "^4.3.3",
     "@types/bwip-js": "^3.2.3",
+    "@types/twitter-text": "3.1.10",
     "@vitest/coverage-v8": "^4.1.12",
     "@worktile/gantt": "^21.0.0",
     "@zxing/browser": "^0.1.5",
@@ -386,6 +388,7 @@
     "typescript-eslint": "^8.61.0",
     "vite": "^8.4.0",
     "vitest": "^4.0.8",
+    "xml2js": "^0.6.2",
     "zone.js": "~0.16.0"
   },
   "author": "Tiago Venceslau and Contributors",

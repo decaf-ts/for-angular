@@ -1,21 +1,22 @@
-// This file can be replaced during build by using the `fileReplacements` array.
-// `ng build` replaces `environment.ts` with `environment.prod.ts`.
-// The list of file replacements can be found in `angular.json`.
-import { LoggedEnvironment, LogLevel } from '@decaf-ts/logging';
-import { getOnWindow } from 'src/lib/utils';
-import { EnvConfig } from './types';
-const env = (getOnWindow('ENV') || {}) as EnvConfig;
-const config: EnvConfig = {
-  app: env.app || 'EW Frontend',
-  env: env.env || 'development',
+/**
+ * GENERATED FILE — do not edit by hand.
+ * Produced by `bin/patch-env.mjs` from this template plus `envs/.env` and the
+ * `envs/.env.<context>` file selected by ENV_CONTEXT (`npm run patch-env:<context>`;
+ * `npm start`, `npm run build:app` and `postinstall` already run it). Edit the env
+ * files instead.
+ */
+import { LogLevel, LoggedEnvironment } from '@decaf-ts/logging';
+import { DecafEnvConfig } from '../lib/engine/types';
+
+export const Environment = LoggedEnvironment.accumulate({
+  app: 'for-angular',
+  env: 'localhost',
   api: {
-    host: env.api.host + '/v1' || 'localhost:3000',
-    protocol: env.api.protocol || 'http',
+    host: 'localhost:3000',
+    protocol: 'http',
   },
   level: LogLevel.debug,
-} as EnvConfig;
-
-export const Environment = LoggedEnvironment.accumulate(config);
+} as DecafEnvConfig);
 
 /*
  * For easier debugging in development mode, you can import the following file

@@ -4,6 +4,7 @@
     "outDir": "./out-tsc/lib",
     "declaration": true,
     "declarationMap": true,
+    "sourceMap": true,
     "inlineSources": true,
     "types": [],
     // TS 6 no longer infers rootDir (TS5011); this is the value it used to infer.

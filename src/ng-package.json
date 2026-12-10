@@ -1,20 +1,6 @@
 {
   "$schema": "../node_modules/ng-packagr/ng-package.schema.json",
   "dest": "../dist/lib",
-  "allowedNonPeerDependencies": [
-    "@decaf-ts/utils",
-    "@decaf-ts/core",
-    "@decaf-ts/db-decorators",
-    "@decaf-ts/decoration",
-    "@decaf-ts/decorator-validation",
-    "@decaf-ts/for-http",
-    "@decaf-ts/injectable-decorators",
-    "@decaf-ts/logging",
-    "@decaf-ts/styles",
-    "@decaf-ts/transactional-decorators",
-    "@decaf-ts/ui-decorators",
-    "twitter-text"
-  ],
   "lib": {
     "entryFile": "lib/public-apis.ts",
     "styleIncludePaths": [
@@ -45,6 +31,11 @@
       "glob": "README.md",
       "input": "kanban",
       "output": "kanban"
+    },
+    {
+      "glob": "README.md",
+      "input": "builders",
+      "output": "builders"
     },
     {
       "glob": "README.md",
@@ -93,11 +84,6 @@
     },
     {
       "glob": "README.md",
-      "input": "gen-ui",
-      "output": "gen-ui"
-    },
-    {
-      "glob": "README.md",
       "input": "cron",
       "output": "cron"
     },
@@ -105,6 +91,11 @@
       "glob": "README.md",
       "input": "storyboard",
       "output": "storyboard"
+    },
+    {
+      "glob": "README.md",
+      "input": "gen-ui",
+      "output": "gen-ui"
     },
     {
       "glob": "LICENSE.md",
@@ -116,5 +107,30 @@
       "input": ".",
       "output": "."
     }
+  ],
+  "allowedNonPeerDependencies": [
+    "@ngx-translate/core",
+    "cronstrue",
+    "flatpickr",
+    "@tabler/icons-sprite",
+    "@angular-devkit/architect",
+    "gridstack",
+    "tslib",
+    "echarts",
+    "apexcharts",
+    "@cortex-js/compute-engine",
+    "mathlive",
+    "@decaf-ts/utils",
+    "@decaf-ts/core",
+    "@decaf-ts/db-decorators",
+    "@decaf-ts/decoration",
+    "@decaf-ts/decorator-validation",
+    "@decaf-ts/for-http",
+    "@decaf-ts/injectable-decorators",
+    "@decaf-ts/logging",
+    "@decaf-ts/styles",
+    "@decaf-ts/transactional-decorators",
+    "@decaf-ts/ui-decorators",
+    "twitter-text"
   ]
 }
