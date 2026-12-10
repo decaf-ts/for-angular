@@ -84,7 +84,7 @@ export const DarkMode: Story = {
   ],
   render: (args) => ({
     props: { ...args },
-    ...darkModeTemplate(
+    template: darkModeTemplate(
       `
       <div class="flex flex-wrap gap-12">
         <div class="h-24 w-24" [ngx-decaf-svg]="path"></div>
