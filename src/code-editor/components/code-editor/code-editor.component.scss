@@ -1,0 +1,21 @@
+/* CodeMirror owns these generated descendants, so the component uses
+   ViewEncapsulation.None and scopes the rules under its stable dcf hook. */
+.dcf-code-editor-host .cm-editor {
+  height: 100%;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+  font-size: 0.8125rem;
+}
+
+.dcf-code-editor-host .cm-editor.cm-focused {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+.dcf-code-editor-host--formula .cm-editor {
+  min-height: 1.75rem;
+}
+
+.dcf-code-editor-host--formula .cm-scroller {
+  overflow-x: auto;
+  white-space: nowrap;
+}

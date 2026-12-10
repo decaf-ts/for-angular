@@ -3,18 +3,19 @@ import {
   ChangeDetectorRef,
   Component,
   ComponentRef,
+  effect,
   EventEmitter,
   Input,
   OnChanges,
   OnDestroy,
-  OnInit,
   Output,
   SimpleChanges,
-  ViewChild,
   ViewContainerRef,
   inject,
+  untracked,
+  viewChild,
 } from '@angular/core';
-import { IonLabel, IonItem, IonNote } from '@ionic/angular/standalone';
+import { IonLabel, IonItem, IonNote } from '@ionic/angular';
 import type { GraphJsonValue, GraphParameterDefinition } from '@decaf-ts/as-graph/shared';
 import { GraphParameterRendererRegistry, graphRegisterParameterRenderers } from '../GraphParameterRendererRegistry';
 import type {
@@ -59,7 +60,7 @@ import type {
     }
   `,
 })
-export class GraphParameterFieldComponent implements OnChanges, OnInit, OnDestroy {
+export class GraphParameterFieldComponent implements OnChanges, OnDestroy {
   @Input({ required: true }) parameter!: GraphParameterDefinition;
   @Input() value: GraphJsonValue | undefined;
   @Input() disabled = false;
@@ -68,8 +69,7 @@ export class GraphParameterFieldComponent implements OnChanges, OnInit, OnDestro
   @Output() valueChange = new EventEmitter<GraphJsonValue | undefined>();
   @Output() errorChange = new EventEmitter<GraphParameterValueIssue[]>();
 
-  @ViewChild('anchor', { read: ViewContainerRef, static: true })
-  private anchor!: ViewContainerRef;
+  private readonly anchor = viewChild('anchor', { read: ViewContainerRef });
 
   private readonly registry = inject(GraphParameterRendererRegistry);
   private readonly changeDetectorRef = inject(ChangeDetectorRef);
@@ -77,6 +77,17 @@ export class GraphParameterFieldComponent implements OnChanges, OnInit, OnDestro
   private ref: ComponentRef<GraphParameterRendererContract> | null = null;
   private readonly _errors: GraphParameterValueIssue[] = [];
   private renderersRegistered = false;
+  private readonly anchorEffect = effect(() => {
+    const anchor = this.anchor();
+    if (!anchor) {
+      this.ref = null;
+      return;
+    }
+    untracked(() => {
+      this.mountRenderer(anchor);
+      this.syncToRenderer();
+    });
+  });
 
   get label(): string {
     return this.parameter?.label ?? this.parameter?.id ?? '';
@@ -103,17 +114,11 @@ export class GraphParameterFieldComponent implements OnChanges, OnInit, OnDestro
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['parameter'] || !this.ref) {
-      this.mountRenderer();
+    const anchor = this.anchor();
+    if (anchor && (changes['parameter'] || !this.ref)) {
+      this.mountRenderer(anchor);
     }
     this.syncToRenderer();
-  }
-
-  ngOnInit(): void {
-    if (!this.ref) {
-      this.mountRenderer();
-      this.syncToRenderer();
-    }
   }
 
   ngOnDestroy(): void {
@@ -121,7 +126,7 @@ export class GraphParameterFieldComponent implements OnChanges, OnInit, OnDestro
     this.ref = null;
   }
 
-  private mountRenderer(): void {
+  private mountRenderer(anchor: ViewContainerRef): void {
     if (!this.renderersRegistered) {
       graphRegisterParameterRenderers(this.registry);
       this.renderersRegistered = true;
@@ -130,7 +135,7 @@ export class GraphParameterFieldComponent implements OnChanges, OnInit, OnDestro
     if (this.ref && this.ref.componentType === type) return;
 
     this.ref?.destroy();
-    this.ref = this.anchor.createComponent(type);
+    this.ref = anchor.createComponent(type);
 
     const instance = this.ref.instance as Partial<GraphParameterRendererContract>;
     instance.valueChange?.subscribe?.((next: GraphJsonValue | undefined) => {

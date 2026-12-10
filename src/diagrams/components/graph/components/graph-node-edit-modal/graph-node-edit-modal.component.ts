@@ -1,6 +1,6 @@
 import { Component, signal, computed, inject, Input, OnInit } from '@angular/core';
-import { ModalController } from '@ionic/angular/standalone';
-import { IonHeader, IonToolbar, IonTitle, IonContent, IonButton, IonButtons, IonInput, IonTextarea, IonCheckbox, IonToggle } from '@ionic/angular/standalone';
+import { ModalController } from '@ionic/angular';
+import { IonHeader, IonToolbar, IonTitle, IonContent, IonButton, IonButtons, IonInput, IonTextarea, IonCheckbox, IonToggle } from '@ionic/angular';
 import {
   PortDirection,
   type GraphInputBinding,
@@ -28,7 +28,7 @@ import {
   isGraphValueTemplateValue,
   type GraphPortValueMode,
 } from '../graph-port-field/graph-port-value';
-import { modelBuilderStructuredDefinitionOf } from '@decaf-ts/for-angular';
+import { modelBuilderStructuredDefinitionOf } from '../../../../structured-output';
 import {
   GraphConditionEditorComponent,
   type GraphConditionEditorChange,

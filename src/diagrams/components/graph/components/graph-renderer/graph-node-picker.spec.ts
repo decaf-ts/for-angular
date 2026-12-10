@@ -11,6 +11,7 @@
  *   their resilience to missing/corrupt/non-string storage — each test starts
  *   from a clean `localStorage`.
  */
+import { vi } from 'vitest';
 import {
   GRAPH_PALETTE_FAVORITES_KEY,
   GRAPH_PALETTE_MAX_RECENTS,
@@ -72,9 +73,7 @@ describe('graph-node-picker — group resolution', () => {
   });
 
   it('prefers the human-review group over the flow group for review steps', () => {
-    expect(graphPaletteGroupIdOf(entry('core.human.review', 'Review', 'Flow'))).toBe(
-      'human'
-    );
+    expect(graphPaletteGroupIdOf(entry('core.human.review', 'Review', 'Flow'))).toBe('human');
   });
 
   it('does not route a human approval to the app group via the "app" substring (SAA-2598 regression)', () => {
@@ -88,9 +87,7 @@ describe('graph-node-picker — group resolution', () => {
   });
 
   it('keeps app entries in the app group and non-app lookalikes out of it', () => {
-    expect(graphPaletteGroupIdOf(entry('core.http.request', 'Request', 'Integration'))).toBe(
-      'app'
-    );
+    expect(graphPaletteGroupIdOf(entry('core.http.request', 'Request', 'Integration'))).toBe('app');
     expect(graphPaletteGroupIdOf(entry('core.misc.mapping', 'Mapping', 'Misc'))).toBe('core');
   });
 });
@@ -107,15 +104,7 @@ describe('graph-node-picker — grouping', () => {
       entry('core.trigger.manual', 'Manual', 'Trigger'),
     ]);
 
-    expect(groups.map((group) => group.id)).toEqual([
-      'triggers',
-      'ai',
-      'app',
-      'data',
-      'flow',
-      'human',
-      'core',
-    ]);
+    expect(groups.map((group) => group.id)).toEqual(['triggers', 'ai', 'app', 'data', 'flow', 'human', 'core']);
     expect(groups.map((group) => group.label)).toEqual([
       'Triggers',
       'AI',
@@ -153,10 +142,7 @@ describe('graph-node-picker — grouping', () => {
       entry('core.data.query', 'Alpha query', 'Data'),
     ]);
 
-    expect(groups[0].entries.map((candidate) => candidate.title)).toEqual([
-      'Zeta store',
-      'Alpha query',
-    ]);
+    expect(groups[0].entries.map((candidate) => candidate.title)).toEqual(['Zeta store', 'Alpha query']);
   });
 
   it('returns an empty list for no entries', () => {
@@ -175,10 +161,7 @@ describe('graph-node-picker — persisted recents', () => {
 
   it('records recents newest-first and persists them', () => {
     expect(recordGraphPaletteRecent('core.flow.log')).toEqual(['core.flow.log']);
-    expect(recordGraphPaletteRecent('core.ai.agent')).toEqual([
-      'core.ai.agent',
-      'core.flow.log',
-    ]);
+    expect(recordGraphPaletteRecent('core.ai.agent')).toEqual(['core.ai.agent', 'core.flow.log']);
 
     expect(readGraphPaletteRecents()).toEqual(['core.ai.agent', 'core.flow.log']);
     expect(JSON.parse(window.localStorage.getItem(GRAPH_PALETTE_RECENTS_KEY) ?? '[]')).toEqual([
@@ -228,9 +211,7 @@ describe('graph-node-picker — persisted favorites', () => {
   it('toggles a kind on and off and persists each state', () => {
     expect(toggleGraphPaletteFavorite('core.flow.log')).toEqual(['core.flow.log']);
     expect(readGraphPaletteFavorites()).toEqual(['core.flow.log']);
-    expect(JSON.parse(window.localStorage.getItem(GRAPH_PALETTE_FAVORITES_KEY) ?? '[]')).toEqual([
-      'core.flow.log',
-    ]);
+    expect(JSON.parse(window.localStorage.getItem(GRAPH_PALETTE_FAVORITES_KEY) ?? '[]')).toEqual(['core.flow.log']);
 
     expect(toggleGraphPaletteFavorite('core.flow.log')).toEqual([]);
     expect(readGraphPaletteFavorites()).toEqual([]);
@@ -251,7 +232,7 @@ describe('graph-node-picker — persisted favorites', () => {
   });
 
   it('never throws when storage rejects the write', () => {
-    jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new Error('quota exceeded');
     });
 

@@ -7,19 +7,9 @@
  * precedence over the pin, and that idle/blocked/pending fall through to
  * `pinned` when the canonical document pins the node, else `idle`.
  */
-import {
-  graphNodeStatusPillOf,
-  type GraphNodeStatusPillState,
-} from './graph-node-status';
+import { graphNodeStatusPillOf, type GraphNodeStatusPillState } from './graph-node-status';
 
-const STATES: GraphNodeStatusPillState[] = [
-  'idle',
-  'running',
-  'success',
-  'error',
-  'skipped',
-  'pinned',
-];
+const STATES: GraphNodeStatusPillState[] = ['idle', 'running', 'success', 'error', 'skipped', 'pinned'];
 
 describe('graphNodeStatusPillOf (UI2/P1-11)', () => {
   it('covers exactly the six-state vocabulary', () => {

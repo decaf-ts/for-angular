@@ -12,20 +12,15 @@
  * - `registerCommands`/`clearCommands` ownership means a stale unmount cannot
  *   clear a newer renderer's commands.
  */
+import { vi, type MockInstance, type MockedObject } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import type { GraphWorkflowSnapshot } from '@decaf-ts/as-graph/shared';
 
-import {
-  GraphEditorShortcutCommands,
-  GraphKeyboardShortcutsService,
-} from './GraphKeyboardShortcutsService';
+import { GraphEditorShortcutCommands, GraphKeyboardShortcutsService } from './GraphKeyboardShortcutsService';
 import { GraphHistoryService } from './GraphHistoryService';
 import { GraphAutoSaveService } from './GraphAutoSaveService';
 import { GraphSaveService } from './GraphSaveService';
-import {
-  GRAPH_AUTOSAVE_DEBOUNCE_MS,
-  GRAPH_HISTORY_LIMIT,
-} from '../tokens/graph-configuration.tokens';
+import { GRAPH_AUTOSAVE_DEBOUNCE_MS, GRAPH_HISTORY_LIMIT } from '../tokens/graph-configuration.tokens';
 
 function makeSnapshot(id: string): GraphWorkflowSnapshot {
   return {
@@ -40,12 +35,12 @@ function makeSnapshot(id: string): GraphWorkflowSnapshot {
   };
 }
 
-function makeCommands(): jest.Mocked<Required<GraphEditorShortcutCommands>> {
+function makeCommands(): MockedObject<Required<GraphEditorShortcutCommands>> {
   return {
-    addNode: jest.fn(),
-    focusNodeSearch: jest.fn(),
-    openCommandPalette: jest.fn(),
-    showShortcuts: jest.fn(),
+    addNode: vi.fn(),
+    focusNodeSearch: vi.fn(),
+    openCommandPalette: vi.fn(),
+    showShortcuts: vi.fn(),
   };
 }
 
@@ -71,8 +66,8 @@ describe('GraphKeyboardShortcutsService', () => {
   let service: GraphKeyboardShortcutsService;
   let history: GraphHistoryService;
   let autoSave: GraphAutoSaveService;
-  let addListener: jest.SpyInstance;
-  let removeListener: jest.SpyInstance;
+  let addListener: MockInstance;
+  let removeListener: MockInstance;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -88,14 +83,14 @@ describe('GraphKeyboardShortcutsService', () => {
     service = TestBed.inject(GraphKeyboardShortcutsService);
     history = TestBed.inject(GraphHistoryService);
     autoSave = TestBed.inject(GraphAutoSaveService);
-    addListener = jest.spyOn(window, 'addEventListener');
-    removeListener = jest.spyOn(window, 'removeEventListener');
+    addListener = vi.spyOn(window, 'addEventListener');
+    removeListener = vi.spyOn(window, 'removeEventListener');
   });
 
   afterEach(() => {
     service.detach();
     document.body.innerHTML = '';
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
     TestBed.resetTestingModule();
   });
 
@@ -230,7 +225,7 @@ describe('GraphKeyboardShortcutsService', () => {
 
   describe('undo/redo bindings', () => {
     it('restores the previous snapshot on Ctrl+Z', () => {
-      const restore = jest.fn();
+      const restore = vi.fn();
       service.configure('wf1', restore);
       service.attach();
       history.push('wf1', makeSnapshot('a'), 'first');
@@ -244,7 +239,7 @@ describe('GraphKeyboardShortcutsService', () => {
     });
 
     it('re-applies the undone snapshot on Ctrl+Shift+Z', () => {
-      const restore = jest.fn();
+      const restore = vi.fn();
       service.configure('wf1', restore);
       service.attach();
       history.push('wf1', makeSnapshot('a'), 'first');
@@ -257,7 +252,7 @@ describe('GraphKeyboardShortcutsService', () => {
     });
 
     it('does not restore when there is nothing to undo', () => {
-      const restore = jest.fn();
+      const restore = vi.fn();
       service.configure('wf1', restore);
       service.attach();
       history.push('wf1', makeSnapshot('a'), 'only');
@@ -268,7 +263,7 @@ describe('GraphKeyboardShortcutsService', () => {
     });
 
     it('does not restore while autosave owns the history', () => {
-      const restore = jest.fn();
+      const restore = vi.fn();
       service.configure('wf1', restore);
       service.attach();
       history.push('wf1', makeSnapshot('a'), 'first');

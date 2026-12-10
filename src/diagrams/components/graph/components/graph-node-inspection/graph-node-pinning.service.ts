@@ -15,18 +15,11 @@
  * a per-node override signal so the Pin/Unpin affordance reflects the user's
  * action even for a terminal run whose event stream is already closed.
  */
-import { Injectable, inject, signal } from "@angular/core";
-import {
-  BadRequestError,
-  InternalError,
-  NotFoundError,
-} from "@decaf-ts/db-decorators";
-import { AuthorizationError, ForbiddenError } from "@decaf-ts/core";
+import { Injectable, inject, signal } from '@angular/core';
+import { BadRequestError, InternalError, NotFoundError } from '@decaf-ts/db-decorators';
+import { AuthorizationError, ForbiddenError } from '@decaf-ts/core';
 
-import {
-  GRAPH_BACKEND_URL,
-  GraphBackendUnavailableError,
-} from "../../execution/GraphExecutionService";
+import { GRAPH_BACKEND_URL, GraphBackendUnavailableError } from '../../execution/GraphExecutionService';
 
 /** Optional pin request body (`POST`/`DELETE /graph/runs/:runId/nodes/:nodeId/pin`). */
 export interface GraphNodePinOptions {
@@ -53,7 +46,7 @@ export interface GraphNodeUnpinResponse extends GraphNodePinResponse {
  * projection. The pin state is keyed by node id and stays local to the editor
  * session; callers may seed a fallback from the run-state store.
  */
-@Injectable({ providedIn: "root" })
+@Injectable({ providedIn: 'root' })
 export class GraphNodePinningService {
   private readonly baseUrl = inject(GRAPH_BACKEND_URL);
 
@@ -86,12 +79,8 @@ export class GraphNodePinningService {
    * @param options Optional dependency/namespace options.
    * @return The backend-confirmed pin state for the node.
    */
-  async pin(
-    runId: string,
-    nodeId: string,
-    options: GraphNodePinOptions = {}
-  ): Promise<boolean> {
-    const body = await this.request("POST", runId, nodeId, options);
+  async pin(runId: string, nodeId: string, options: GraphNodePinOptions = {}): Promise<boolean> {
+    const body = await this.request('POST', runId, nodeId, options);
     this.setOverride(nodeId, body.pinned);
     return body.pinned;
   }
@@ -103,12 +92,8 @@ export class GraphNodePinningService {
    * @param options Optional namespace option.
    * @return The backend-confirmed pin state for the node.
    */
-  async unpin(
-    runId: string,
-    nodeId: string,
-    options: GraphNodePinOptions = {}
-  ): Promise<boolean> {
-    const body = await this.request("DELETE", runId, nodeId, options);
+  async unpin(runId: string, nodeId: string, options: GraphNodePinOptions = {}): Promise<boolean> {
+    const body = await this.request('DELETE', runId, nodeId, options);
     this.setOverride(nodeId, body.pinned);
     return body.pinned;
   }
@@ -134,15 +119,13 @@ export class GraphNodePinningService {
   }
 
   private async request(
-    method: "POST" | "DELETE",
+    method: 'POST' | 'DELETE',
     runId: string,
     nodeId: string,
     options: GraphNodePinOptions
   ): Promise<GraphNodePinResponse | GraphNodeUnpinResponse> {
     if (this.isPending(nodeId)) {
-      throw new InternalError(
-        `A pin request is already in flight for node '${nodeId}'.`
-      );
+      throw new InternalError(`A pin request is already in flight for node '${nodeId}'.`);
     }
     this.setPending(nodeId, true);
     this.lastError.set(null);
@@ -151,23 +134,19 @@ export class GraphNodePinningService {
     try {
       response = await fetch(url, {
         method,
-        headers: { "Content-Type": "application/json" },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          ...(options.includeDependencies !== undefined
-            ? { includeDependencies: options.includeDependencies }
-            : {}),
-          ...(options.namespace !== undefined
-            ? { namespace: options.namespace }
-            : {}),
+          ...(options.includeDependencies !== undefined ? { includeDependencies: options.includeDependencies } : {}),
+          ...(options.namespace !== undefined ? { namespace: options.namespace } : {}),
         }),
-        credentials: "include",
+        credentials: 'include',
         signal: AbortSignal.timeout(10_000),
       });
     } catch (err) {
       const unavailable = new GraphBackendUnavailableError(
-        err instanceof Error && err.name === "TimeoutError"
-          ? "Graph backend did not respond within 10 seconds. Is it running?"
-          : "Graph backend is not running. Start it with `npm run start:backend`."
+        err instanceof Error && err.name === 'TimeoutError'
+          ? 'Graph backend did not respond within 10 seconds. Is it running?'
+          : 'Graph backend is not running. Start it with `npm run start:backend`.'
       );
       this.lastError.set(unavailable.message);
       this.setPending(nodeId, false);
@@ -182,15 +161,10 @@ export class GraphNodePinningService {
       throw failure;
     }
 
-    const body = (await response.json().catch(() => null)) as
-      | GraphNodePinResponse
-      | GraphNodeUnpinResponse
-      | null;
+    const body = (await response.json().catch(() => null)) as GraphNodePinResponse | GraphNodeUnpinResponse | null;
     this.setPending(nodeId, false);
-    if (!body || body.nodeId !== nodeId || typeof body.pinned !== "boolean") {
-      const malformed = new InternalError(
-        `Graph node pin response is out of contract for node '${nodeId}'.`
-      );
+    if (!body || body.nodeId !== nodeId || typeof body.pinned !== 'boolean') {
+      const malformed = new InternalError(`Graph node pin response is out of contract for node '${nodeId}'.`);
       this.lastError.set(malformed.message);
       throw malformed;
     }
@@ -206,12 +180,8 @@ export class GraphNodePinningService {
  * @param status HTTP response status code.
  * @param detail Backend response body, when available.
  */
-function graphNodePinHttpErrorOf(
-  method: "POST" | "DELETE",
-  status: number,
-  detail: string
-): Error {
-  const op = method === "POST" ? "pin" : "unpin";
+function graphNodePinHttpErrorOf(method: 'POST' | 'DELETE', status: number, detail: string): Error {
+  const op = method === 'POST' ? 'pin' : 'unpin';
   const base = `Graph node ${op} failed: ${status} ${detail}`;
   if (status === 400) return new BadRequestError(base);
   if (status === 401) return new AuthorizationError(base);

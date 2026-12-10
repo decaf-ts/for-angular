@@ -16,14 +16,22 @@
  * The real `ng-diagram` canvas stays un-mounted because the document store owns
  * the canvas; the palette control and banner render from the real template.
  */
+import { vi } from 'vitest';
+
+// jsdom has no ResizeObserver; ng-diagram's batch resize service needs one.
+vi.stubGlobal(
+  'ResizeObserver',
+  class {
+    observe(): void {}
+    unobserve(): void {}
+    disconnect(): void {}
+  },
+);
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Model, model, required } from '@decaf-ts/decorator-validation';
 import { uielement } from '@decaf-ts/ui-decorators';
 import { graph, input } from '@decaf-ts/as-graph/shared';
-import type {
-  GraphWorkflowDocument,
-  GraphWorkflowPortInstance,
-} from '@decaf-ts/as-graph/shared';
+import type { GraphWorkflowDocument, GraphWorkflowPortInstance } from '@decaf-ts/as-graph/shared';
 
 import { GraphRendererComponent } from './graph-renderer.component';
 import { GraphWorkflowDocumentStore } from '../../document/GraphWorkflowDocumentStore';
@@ -76,9 +84,7 @@ const ENTRY = {
 } as unknown as GraphPaletteEntry;
 
 /** Builds a minimal canonical document owning the given input ports. */
-function documentWith(
-  inputs: GraphWorkflowPortInstance[],
-): GraphWorkflowDocument {
+function documentWith(inputs: GraphWorkflowPortInstance[]): GraphWorkflowDocument {
   return {
     id: 'saa-2602-capabilities-doc',
     name: 'SAA-2602 capability gating document',
@@ -90,9 +96,7 @@ function documentWith(
 }
 
 /** A manifest whose only engine declares the supplied capability rows. */
-function manifestWith(
-  capabilities: GraphEngineFeature[],
-): GraphEngineCapabilityManifest {
+function manifestWith(capabilities: GraphEngineFeature[]): GraphEngineCapabilityManifest {
   return {
     engines: [
       {
@@ -138,16 +142,12 @@ function render(options: RenderOptions = {}): Rendered {
     capabilityStore.setStatus('ready');
   }
   if (options.status) {
-    TestBed.inject(GraphEngineCapabilityStore).setStatus(
-      options.status,
-      options.failure ?? null,
-    );
+    TestBed.inject(GraphEngineCapabilityStore).setStatus(options.status, options.failure ?? null);
   }
 
   const fixture = TestBed.createComponent(GraphRendererComponent);
   fixture.componentRef.setInput('graphRoot', TestWorkflow);
-  (fixture.componentInstance as unknown as { catalogService: unknown }).catalogService =
-    null;
+  (fixture.componentInstance as unknown as { catalogService: unknown }).catalogService = null;
   fixture.detectChanges();
 
   return {
@@ -158,12 +158,8 @@ function render(options: RenderOptions = {}): Rendered {
 }
 
 /** The add-node palette button of the real template. */
-function addNodeButton(
-  fixture: ComponentFixture<GraphRendererComponent>,
-): HTMLButtonElement {
-  const button = fixture.nativeElement.querySelector(
-    'button.graph-renderer__palette-btn',
-  ) as HTMLButtonElement | null;
+function addNodeButton(fixture: ComponentFixture<GraphRendererComponent>): HTMLButtonElement {
+  const button = fixture.nativeElement.querySelector('button.graph-renderer__palette-btn') as HTMLButtonElement | null;
   if (!button) throw new Error('add-node palette button was not rendered');
   return button;
 }
@@ -193,9 +189,7 @@ describe('GraphRendererComponent — capability-gated editing (SAA-2602 P1-13)',
 
       expect(button.disabled).toBe(true);
       expect(button.getAttribute('aria-disabled')).toBe('true');
-      expect(button.getAttribute('title')).toBe(
-        'The selected engine does not support editing workflows.',
-      );
+      expect(button.getAttribute('title')).toBe('The selected engine does not support editing workflows.');
     });
 
     it('does not open the node palette when the disabled button is clicked', () => {
@@ -281,9 +275,7 @@ describe('GraphRendererComponent — capability-gated editing (SAA-2602 P1-13)',
         status: 'failed',
         failure: { kind: 'backend-down', message: 'capability endpoint offline' },
       });
-      const banner = fixture.nativeElement.querySelector(
-        '[data-capability-failure]',
-      ) as HTMLElement | null;
+      const banner = fixture.nativeElement.querySelector('[data-capability-failure]') as HTMLElement | null;
 
       expect(banner).not.toBeNull();
       expect(banner?.getAttribute('data-capability-failure')).toBe('backend-down');
@@ -299,17 +291,11 @@ describe('GraphRendererComponent — capability-gated editing (SAA-2602 P1-13)',
           message: 'manifest is out of contract',
         },
       });
-      const banner = fixture.nativeElement.querySelector(
-        '[data-capability-failure]',
-      ) as HTMLElement | null;
+      const banner = fixture.nativeElement.querySelector('[data-capability-failure]') as HTMLElement | null;
 
       expect(banner).not.toBeNull();
-      expect(banner?.getAttribute('data-capability-failure')).toBe(
-        'malformed-response',
-      );
-      expect(banner?.textContent).toContain(
-        'Engine capabilities could not be read',
-      );
+      expect(banner?.getAttribute('data-capability-failure')).toBe('malformed-response');
+      expect(banner?.textContent).toContain('Engine capabilities could not be read');
       expect(banner?.textContent).toContain('manifest is out of contract');
     });
 
@@ -318,9 +304,7 @@ describe('GraphRendererComponent — capability-gated editing (SAA-2602 P1-13)',
         capabilities: [{ feature: 'workflowUpdate', verdict: 'SUPPORTED' }],
       });
 
-      expect(
-        fixture.nativeElement.querySelector('[data-capability-failure]'),
-      ).toBeNull();
+      expect(fixture.nativeElement.querySelector('[data-capability-failure]')).toBeNull();
     });
   });
 });
@@ -364,17 +348,17 @@ describe('GraphRendererComponent — Mastra no-local-control contract (report 06
     expect(addNodeButton(fixture).disabled).toBe(false);
 
     const persistenceLabels = /persist/i;
-    const enabledPersistenceControls = Array.from(
-      host.querySelectorAll<HTMLButtonElement>('button'),
-    ).filter((button) => {
-      const label = [
-        button.textContent ?? '',
-        button.getAttribute('title') ?? '',
-        button.getAttribute('aria-label') ?? '',
-        button.getAttribute('data-capability') ?? '',
-      ].join(' ');
-      return !button.disabled && persistenceLabels.test(label);
-    });
+    const enabledPersistenceControls = Array.from(host.querySelectorAll<HTMLButtonElement>('button')).filter(
+      (button) => {
+        const label = [
+          button.textContent ?? '',
+          button.getAttribute('title') ?? '',
+          button.getAttribute('aria-label') ?? '',
+          button.getAttribute('data-capability') ?? '',
+        ].join(' ');
+        return !button.disabled && persistenceLabels.test(label);
+      }
+    );
 
     expect(enabledPersistenceControls).toEqual([]);
   });

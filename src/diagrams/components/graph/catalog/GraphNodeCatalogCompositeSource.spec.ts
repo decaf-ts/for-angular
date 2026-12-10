@@ -13,6 +13,7 @@
  *   merge in only when the backend answers, and a successful fetch clears a prior
  *   failure.
  */
+import { vi } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { InternalError, SerializationError } from '@decaf-ts/db-decorators';
 import type { GraphNodeManifest } from '@decaf-ts/as-graph/shared';
@@ -60,13 +61,13 @@ describe('GraphNodeCatalogCompositeSource (G3-27 failure classes)', () => {
   it('serves the backend catalogue, not the bundled snapshot, when the backend answers', async () => {
     const calls: string[] = [];
     const fixed = {
-      fetchManifests: jest.fn(async () => {
+      fetchManifests: vi.fn(async () => {
         calls.push('fixtures');
         return [manifest('core.utility.code'), manifest('core.loop.foreach')];
       }),
     };
     const live = {
-      fetchManifests: jest.fn(async () => {
+      fetchManifests: vi.fn(async () => {
         calls.push('live');
         return [manifest('core.loop.foreach'), manifest('backend.extra')];
       }),
@@ -87,10 +88,10 @@ describe('GraphNodeCatalogCompositeSource (G3-27 failure classes)', () => {
 
   it('keeps the fixture set when the backend is down and reports backend-down', async () => {
     const fixed = {
-      fetchManifests: jest.fn(async () => [manifest('core.utility.code')]),
+      fetchManifests: vi.fn(async () => [manifest('core.utility.code')]),
     };
     const live = {
-      fetchManifests: jest.fn(async () => {
+      fetchManifests: vi.fn(async () => {
         throw new GraphCatalogueUnavailableError('GET graph/node-types', 'offline');
       }),
     };
@@ -104,10 +105,10 @@ describe('GraphNodeCatalogCompositeSource (G3-27 failure classes)', () => {
 
   it('keeps the fixture set on an out-of-contract response and reports malformed-response', async () => {
     const fixed = {
-      fetchManifests: jest.fn(async () => [manifest('core.utility.code')]),
+      fetchManifests: vi.fn(async () => [manifest('core.utility.code')]),
     };
     const live = {
-      fetchManifests: jest.fn(async () => {
+      fetchManifests: vi.fn(async () => {
         throw new SerializationError('expected a manifest array');
       }),
     };
@@ -121,11 +122,11 @@ describe('GraphNodeCatalogCompositeSource (G3-27 failure classes)', () => {
 
   it('clears a prior failure after a successful live fetch', async () => {
     const fixed = {
-      fetchManifests: jest.fn(async () => [manifest('core.utility.code')]),
+      fetchManifests: vi.fn(async () => [manifest('core.utility.code')]),
     };
     let fail = true;
     const live = {
-      fetchManifests: jest.fn(async () => {
+      fetchManifests: vi.fn(async () => {
         if (fail) throw new GraphCatalogueUnavailableError('GET graph/node-types');
         return [manifest('backend.extra')];
       }),
@@ -142,12 +143,12 @@ describe('GraphNodeCatalogCompositeSource (G3-27 failure classes)', () => {
 
   it('serves the backend manifest of a kind, falling back to the snapshot only when the backend has none', async () => {
     const fixed = {
-      fetchManifest: jest.fn(async (kind: string) =>
+      fetchManifest: vi.fn(async (kind: string) =>
         kind === 'core.utility.code' ? manifest(kind) : undefined
       ),
     };
     const live = {
-      fetchManifest: jest.fn(async (kind: string) => manifest(kind)),
+      fetchManifest: vi.fn(async (kind: string) => manifest(kind)),
     };
     const source = buildSource(live, fixed);
 
@@ -159,7 +160,7 @@ describe('GraphNodeCatalogCompositeSource (G3-27 failure classes)', () => {
 
     TestBed.resetTestingModule();
     const offline = buildSource(
-      { fetchManifest: jest.fn(async () => undefined) },
+      { fetchManifest: vi.fn(async () => undefined) },
       fixed
     );
     expect((await offline.fetchManifest('core.utility.code'))?.kind).toBe(
@@ -169,10 +170,10 @@ describe('GraphNodeCatalogCompositeSource (G3-27 failure classes)', () => {
 
   it('reports the live failure class when an unknown kind cannot be fetched', async () => {
     const fixed = {
-      fetchManifest: jest.fn(async () => undefined),
+      fetchManifest: vi.fn(async () => undefined),
     };
     const live = {
-      fetchManifest: jest.fn(async () => {
+      fetchManifest: vi.fn(async () => {
         throw new InternalError('backend answered out of contract');
       }),
     };
@@ -186,7 +187,7 @@ describe('GraphNodeCatalogCompositeSource (G3-27 failure classes)', () => {
 
   it('reports no failure when no live source is bound', async () => {
     const fixed = {
-      fetchManifests: jest.fn(async () => [manifest('core.utility.code')]),
+      fetchManifests: vi.fn(async () => [manifest('core.utility.code')]),
     };
     TestBed.configureTestingModule({
       providers: [

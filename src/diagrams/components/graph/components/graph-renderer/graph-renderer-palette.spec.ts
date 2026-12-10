@@ -15,6 +15,8 @@
  * exercised with its palette markup isolated; the full template binding is asserted
  * end-to-end by `tests/playwright/graph/canvas-run.spec.ts`.
  */
+import { vi } from 'vitest';
+import type { Mock } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { signal, type Signal } from '@angular/core';
 
@@ -38,9 +40,9 @@ function render(
   devMode = false,
 ): {
   fixture: ComponentFixture<GraphRendererComponent>;
-  refresh: jest.Mock;
+  refresh: Mock;
 } {
-  const refresh = jest.fn(async () => undefined);
+  const refresh = vi.fn(async () => undefined);
   const catalogStub = {
     status: status as unknown as () => string,
     failure: failure as unknown as () => GraphNodeCatalogFailure | null,

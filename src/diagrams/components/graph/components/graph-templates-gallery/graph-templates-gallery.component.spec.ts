@@ -9,6 +9,7 @@
  * - Escape, backdrop click and the close button each emit `dismissed`;
  * - it renders nothing when `open` is false.
  */
+import { vi } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { GRAPH_WORKFLOW_TEMPLATES, type GraphWorkflowTemplate } from '../../templates/GraphWorkflowTemplates';
@@ -75,7 +76,7 @@ describe('GraphTemplatesGalleryComponent (UI6)', () => {
 
   it('emits importRequested when the Import JSON action is clicked', () => {
     const fixture = render(true);
-    const emitted = jest.fn();
+    const emitted = vi.fn();
     fixture.componentInstance.importRequested.subscribe(emitted);
 
     query<HTMLButtonElement>(fixture, '.dcf-templates-import')!.click();
@@ -85,7 +86,7 @@ describe('GraphTemplatesGalleryComponent (UI6)', () => {
 
   it('emits dismissed on Escape', () => {
     const fixture = render(true);
-    const emitted = jest.fn();
+    const emitted = vi.fn();
     fixture.componentInstance.dismissed.subscribe(emitted);
 
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
@@ -95,7 +96,7 @@ describe('GraphTemplatesGalleryComponent (UI6)', () => {
 
   it('does not dismiss on Escape while closed', () => {
     const fixture = render(false);
-    const emitted = jest.fn();
+    const emitted = vi.fn();
     fixture.componentInstance.dismissed.subscribe(emitted);
 
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
@@ -105,7 +106,7 @@ describe('GraphTemplatesGalleryComponent (UI6)', () => {
 
   it('emits dismissed when the backdrop is clicked', () => {
     const fixture = render(true);
-    const emitted = jest.fn();
+    const emitted = vi.fn();
     fixture.componentInstance.dismissed.subscribe(emitted);
 
     // F6 moved the dismiss handler onto the real `<button>` backdrop; the
@@ -120,7 +121,7 @@ describe('GraphTemplatesGalleryComponent (UI6)', () => {
 
   it('does not dismiss when the dialog body is clicked', () => {
     const fixture = render(true);
-    const emitted = jest.fn();
+    const emitted = vi.fn();
     fixture.componentInstance.dismissed.subscribe(emitted);
 
     query<HTMLElement>(fixture, '.dcf-templates-dialog')!.click();
@@ -130,7 +131,7 @@ describe('GraphTemplatesGalleryComponent (UI6)', () => {
 
   it('emits dismissed when the close button is clicked', () => {
     const fixture = render(true);
-    const emitted = jest.fn();
+    const emitted = vi.fn();
     fixture.componentInstance.dismissed.subscribe(emitted);
 
     query<HTMLButtonElement>(fixture, '.dcf-templates-close')!.click();

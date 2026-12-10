@@ -8,7 +8,7 @@ import {
   Output,
   inject,
 } from '@angular/core';
-import { IonInput } from '@ionic/angular/standalone';
+import { IonInput } from '@ionic/angular';
 import type { GraphJsonValue, GraphParameterDefinition } from '@decaf-ts/as-graph/shared';
 import type {
   GraphParameterFormContext,

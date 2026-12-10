@@ -44,7 +44,10 @@
   --gx-control-padding-x: var(--gx-space-3); /* 12px */
 
   /* ---- Typography: two body sizes + one label size ---------------------- */
-  --gx-font-sans: var(--dcf-default-dynamic-font, var(--dcf-font-family-base, Inter, Roboto, Arial, sans-serif));
+  --gx-font-sans: var(
+    --dcf-default-dynamic-font,
+    var(--dcf-font-family-base, Inter, Roboto, Arial, sans-serif)
+  );
   --gx-font-mono: var(--dcf-font-family-mono, "Ubuntu", "SFMono-Regular", Consolas, monospace);
 
   --gx-font-size-body-sm: 13px;
@@ -121,7 +124,7 @@
 }
 
 /* Hosts can opt a subtree into comfortable density explicitly. */
-[data-gx-density='comfortable'],
+[data-gx-density="comfortable"],
 .gx-density--comfortable {
   --gx-control-height: var(--gx-control-height-lg);
   --gx-control-padding-y: var(--gx-space-3);
@@ -129,7 +132,7 @@
 
 /* Dark accent: the primary hue needs lifting on dark editor surfaces. */
 html.dcf-palette-dark,
-[data-gx-theme='dark'] {
+[data-gx-theme="dark"] {
   --gx-accent: #a78bfa;
   --gx-accent-strong: #c4b5fd;
   --gx-accent-soft: color-mix(in srgb, var(--gx-accent) 20%, transparent);

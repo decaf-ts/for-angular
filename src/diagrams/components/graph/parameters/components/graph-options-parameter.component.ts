@@ -9,7 +9,7 @@ import {
   Output,
   inject,
 } from '@angular/core';
-import { IonInput, IonSelect, IonSelectOption } from '@ionic/angular/standalone';
+import { IonInput, IonSelect, IonSelectOption } from '@ionic/angular';
 import type {
   GraphJsonValue,
   GraphJsonPrimitive,

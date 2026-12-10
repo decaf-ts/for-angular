@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { IHomeTabItem } from '../../interfaces';
-import { CardComponent } from '@decaf-ts/for-angular';
+import { DcfCardComponent as CardComponent } from '@decaf-ts/for-angular';
 
 type HomeTabIds = 'workflows' | 'credentials' | 'executions';
 /**

@@ -14,3 +14,4 @@ export * from "./GraphInspectionStore";
 export * from "./GraphNodeExecutionService";
 export * from "./GraphRunLogStore";
 export * from "./GraphSelectionStore";
+export * from "./GhostNodeStore";

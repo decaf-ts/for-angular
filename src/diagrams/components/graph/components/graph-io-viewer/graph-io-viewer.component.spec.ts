@@ -19,6 +19,8 @@
  * SAA-2601 adds the schema view mode (path/type/value tree), row search and
  * pagination contract for the run-data viewer modes acceptance (P1-12).
  */
+import { vi } from 'vitest';
+import type { Mock, MockInstance } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import {
@@ -277,7 +279,7 @@ describe('sanitizeFilenameSegment (SAA-797 F4)', () => {
 /** Mounts the viewer with the given cap and optional run client double. */
 function mount(
   limit: GraphIoPanelLimit,
-  runClient?: { getRunResult: jest.Mock },
+  runClient?: { getRunResult: Mock },
 ): ComponentFixture<GraphIoViewerComponent> {
   const providers: unknown[] = [
     { provide: GRAPH_IO_PANEL_LIMIT, useValue: limit },
@@ -289,21 +291,21 @@ function mount(
 }
 
 describe('GraphIoViewerComponent — cap and download (SAA-722)', () => {
-  let createObjectUrl: jest.Mock;
+  let createObjectUrl: Mock;
   let capturedBlob: Blob | null;
   let downloadedFilenames: string[];
-  let clickSpy: jest.SpyInstance;
+  let clickSpy: MockInstance;
 
   beforeEach(() => {
     capturedBlob = null;
     downloadedFilenames = [];
-    createObjectUrl = jest.fn((blob: Blob) => {
+    createObjectUrl = vi.fn((blob: Blob) => {
       capturedBlob = blob;
       return 'blob:test';
     });
-    (URL as unknown as { createObjectURL: jest.Mock }).createObjectURL = createObjectUrl;
-    (URL as unknown as { revokeObjectURL: jest.Mock }).revokeObjectURL = jest.fn();
-    clickSpy = jest
+    (URL as unknown as { createObjectURL: Mock }).createObjectURL = createObjectUrl;
+    (URL as unknown as { revokeObjectURL: Mock }).revokeObjectURL = vi.fn();
+    clickSpy = vi
       .spyOn(HTMLAnchorElement.prototype, 'click')
       .mockImplementation(function (this: HTMLAnchorElement) {
         downloadedFilenames.push(this.download);
@@ -616,7 +618,7 @@ describe('GraphIoViewerComponent — cap and download (SAA-722)', () => {
   it('downloads the full payload fetched from the run client untouched, with no truncation marker (SAA-797 F3)', async () => {
     const serverPayload = { result: 42 };
     const runClient = {
-      getRunResult: jest.fn().mockResolvedValue({
+      getRunResult: vi.fn().mockResolvedValue({
         nodeResults: { 'node-1': { outputs: serverPayload } },
       }),
     };
@@ -639,7 +641,7 @@ describe('GraphIoViewerComponent — cap and download (SAA-722)', () => {
 
   it('falls back and marks the download when the run client fetch fails with a network-class error (SAA-797 F3)', async () => {
     const runClient = {
-      getRunResult: jest.fn().mockRejectedValue(new TypeError('fetch failed')),
+      getRunResult: vi.fn().mockRejectedValue(new TypeError('fetch failed')),
     };
     const fixture = mount({ bytes: 4096, lines: 2000 }, runClient);
     fixture.componentRef.setInput('value', { rendered: 'fallback' });
@@ -675,7 +677,7 @@ describe('GraphIoViewerComponent — cap and download (SAA-722)', () => {
 
   it('falls back and marks the download when the server has no payload for the node (SAA-797 F3)', async () => {
     const runClient = {
-      getRunResult: jest.fn().mockResolvedValue({ nodeResults: {} }),
+      getRunResult: vi.fn().mockResolvedValue({ nodeResults: {} }),
     };
     const fixture = mount({ bytes: 4096, lines: 2000 }, runClient);
     fixture.componentRef.setInput('value', { rendered: 'missing-node' });
@@ -710,7 +712,7 @@ describe('GraphIoViewerComponent — cap and download (SAA-722)', () => {
 
   it('surfaces a non-network fetch error and downloads nothing (SAA-797 F3)', async () => {
     const runClient = {
-      getRunResult: jest.fn().mockRejectedValue(new Error('bad request')),
+      getRunResult: vi.fn().mockRejectedValue(new Error('bad request')),
     };
     const fixture = mount({ bytes: 4096, lines: 2000 }, runClient);
     fixture.componentRef.setInput('value', { rendered: 'x' });
@@ -740,7 +742,7 @@ describe('GraphIoViewerComponent — cap and download (SAA-722)', () => {
     it('surfaces a client-bug TypeError and downloads nothing', async () => {
       const message = "Cannot read properties of undefined (reading 'x')";
       const runClient = {
-        getRunResult: jest.fn().mockRejectedValue(new TypeError(message)),
+        getRunResult: vi.fn().mockRejectedValue(new TypeError(message)),
       };
       const fixture = mount({ bytes: 4096, lines: 2000 }, runClient);
       fixture.componentRef.setInput('value', { rendered: 'x' });
@@ -768,7 +770,7 @@ describe('GraphIoViewerComponent — cap and download (SAA-722)', () => {
 
     it('still falls back and marks a transport-shaped TypeError', async () => {
       const runClient = {
-        getRunResult: jest.fn().mockRejectedValue(new TypeError('Failed to fetch')),
+        getRunResult: vi.fn().mockRejectedValue(new TypeError('Failed to fetch')),
       };
       const fixture = mount({ bytes: 4096, lines: 2000 }, runClient);
       fixture.componentRef.setInput('value', { rendered: 'fallback' });
@@ -829,7 +831,7 @@ describe('GraphIoViewerComponent — cap and download (SAA-722)', () => {
   });
 
   it('resets downloadError and downloadFallback on the next attempt (SAA-797 F3)', async () => {
-    const getRunResult = jest
+    const getRunResult = vi
       .fn()
       .mockRejectedValueOnce(new Error('transient boom'))
       .mockResolvedValueOnce({ nodeResults: { 'node-1': { outputs: { ok: true } } } });
@@ -850,7 +852,7 @@ describe('GraphIoViewerComponent — cap and download (SAA-722)', () => {
   });
 
   it('does not download when runId or nodeId is missing', async () => {
-    const runClient = { getRunResult: jest.fn() };
+    const runClient = { getRunResult: vi.fn() };
     const fixture = mount({ bytes: 4096, lines: 2000 }, runClient);
     fixture.componentRef.setInput('runId', 'run-1');
 

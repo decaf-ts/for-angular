@@ -1,7 +1,4 @@
-import type {
-  GraphResolvedNodeManifest,
-  GraphWorkflowDocument,
-} from '@decaf-ts/as-graph/shared';
+import type { GraphResolvedNodeManifest, GraphWorkflowDocument } from '@decaf-ts/as-graph/shared';
 import type { GraphNodeManifestReader } from '../catalog/GraphNodeCatalogReader';
 import { isGraphNodeGhost } from './GraphDocumentMutation';
 import { graphWorkflowNodeOf } from './GraphDocumentSelectors';
@@ -32,10 +29,7 @@ export type GraphCanvasPortSide = 'source' | 'target' | 'connection';
  * @param handle - The document port id to test.
  * @returns `true` when the handle exists in both the input and output lists.
  */
-function outputHandleCollidesWithInput(
-  resolved: GraphResolvedNodeManifest,
-  handle: string
-): boolean {
+function outputHandleCollidesWithInput(resolved: GraphResolvedNodeManifest, handle: string): boolean {
   return resolved.inputs.some((port) => port.id === handle);
 }
 
@@ -125,11 +119,7 @@ export function graphCanvasPortIdOfNodeHandle(
   handle: string,
   side: GraphCanvasPortSide
 ): string {
-  return graphCanvasPortIdOfHandle(
-    graphResolvedNodeManifestOf(document, catalogue, nodeId),
-    handle,
-    side
-  );
+  return graphCanvasPortIdOfHandle(graphResolvedNodeManifestOf(document, catalogue, nodeId), handle, side);
 }
 
 /**
@@ -149,8 +139,5 @@ export function graphDocumentHandleOfNodeCanvasPortId(
   nodeId: string,
   canvasPortId: string | undefined
 ): string | undefined {
-  return graphDocumentHandleOfCanvasPortId(
-    graphResolvedNodeManifestOf(document, catalogue, nodeId),
-    canvasPortId
-  );
+  return graphDocumentHandleOfCanvasPortId(graphResolvedNodeManifestOf(document, catalogue, nodeId), canvasPortId);
 }

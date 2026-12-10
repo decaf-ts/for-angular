@@ -1,10 +1,7 @@
 import { FormControl, FormGroup, Validators, type ValidatorFn } from '@angular/forms';
 import { Constructor } from '@decaf-ts/decoration';
 import { Model, ModelBuilder, type ModelArg } from '@decaf-ts/decorator-validation';
-import {
-  DEFAULT_PATTERNS,
-  ValidationKeys,
-} from '@decaf-ts/decorator-validation';
+import { DEFAULT_PATTERNS, ValidationKeys } from '@decaf-ts/decorator-validation';
 import { uielement } from '@decaf-ts/ui-decorators';
 import { input as graphInput } from '@decaf-ts/as-graph/shared';
 import {
@@ -13,19 +10,13 @@ import {
   type GraphWorkflowDefinition,
   type GraphWorkflowPortInstance,
 } from '@decaf-ts/as-graph/shared';
+import { NgxRenderingEngine, uiDecorationOf, uiPropertiesOf } from '@decaf-ts/for-angular';
 /**
  * HTML-ish control type a workflow input field renders as: `text`, `textarea`,
  * `number`, `checkbox`, `date`, `email` or `url`.
  * @category Graph
  */
-export type WorkflowInputControlType =
-  | 'text'
-  | 'textarea'
-  | 'number'
-  | 'checkbox'
-  | 'date'
-  | 'email'
-  | 'url';
+export type WorkflowInputControlType = 'text' | 'textarea' | 'number' | 'checkbox' | 'date' | 'email' | 'url';
 
 /**
  * How a submitted field's raw form value is typed for the run payload. A
@@ -85,11 +76,7 @@ function isDateLike(value: unknown): value is string | number | Date {
   return value instanceof Date || typeof value === 'string' || typeof value === 'number';
 }
 
-function resolveInitialValue(
-  port: GraphPortDefinition,
-  values?: Record<string, unknown>,
-  fallbackKey?: string
-) {
+function resolveInitialValue(port: GraphPortDefinition, values?: Record<string, unknown>, fallbackKey?: string) {
   const path = port.path || port.property;
   if (values) {
     const direct = readNestedValue(values, path);
@@ -120,6 +107,66 @@ function readNestedValue(values: Record<string, unknown>, path: string): unknown
   }, values);
 }
 
+/**
+ * Restores UI-decorator field metadata onto the graph definition.
+ *
+ * The current as-graph definition contains workflow port identity and schema,
+ * while this app's graph UI also relies on @uielement labels, controls, and
+ * default values. Older as-graph versions copied those fields into ports;
+ * local Angular 21 builds keep them in ui-decorator metadata. Merge both
+ * sources here so ports stay the source of truth without losing UI metadata.
+ *
+ * @param root The decorated workflow model constructor.
+ * @param workflow The graph definition generated for that model.
+ * @returns Definition with matching UI metadata applied to input/output ports.
+ */
+export function graphWorkflowDefinitionWithUiMetadata(
+  root: Constructor<Model>,
+  workflow: GraphWorkflowDefinition
+): GraphWorkflowDefinition {
+  const rootClass = root as unknown as Parameters<typeof uiPropertiesOf>[0];
+  const instance = new (root as unknown as new () => Model)();
+  let fieldDefinition: ReturnType<NgxRenderingEngine['getDecorators']> | undefined;
+  try {
+    fieldDefinition = NgxRenderingEngine.instance().getDecorators(instance, {});
+  } catch {
+    // Generated workflow roots can be graph-only and have no @uimodel metadata.
+    // Graph ports remain valid in that case; merge raw UI elements below when present.
+  }
+  const fields = new Map<string, Record<string, unknown>>(
+    (fieldDefinition?.children ?? []).map((field) => [
+      String(field.props?.['name'] ?? field.props?.['path'] ?? ''),
+      (field.props ?? {}) as Record<string, unknown>,
+    ])
+  );
+  const properties = new Set(uiPropertiesOf(rootClass));
+
+  const apply = (port: GraphPortDefinition): GraphPortDefinition => {
+    const children = (port as GraphPortDefinition & { ports?: GraphPortDefinition[] }).ports;
+    const nested = children?.map(apply);
+    const property = port.path || port.property;
+    const field = fields.get(property) ?? fields.get(port.property) ?? {};
+    const element = properties.has(port.property)
+      ? (uiDecorationOf(rootClass, port.property)['uielement'] as
+          { tag?: string; serialize?: boolean; props?: Record<string, unknown> } | undefined)
+      : undefined;
+    return {
+      ...port,
+      ...(nested ? { ports: nested } : {}),
+      label: String(field['label'] ?? element?.props?.['label'] ?? port.label),
+      required: Boolean(field['required'] ?? port.required),
+      ...(field['type'] ? { type: field['type'] as GraphPortDefinition['type'] } : {}),
+      ...(element?.tag ? { element } : {}),
+    };
+  };
+
+  return {
+    ...workflow,
+    inputs: workflow.inputs.map(apply),
+    outputs: workflow.outputs.map(apply),
+  };
+}
+
 function assignNestedValue(target: Record<string, unknown>, path: string, value: unknown) {
   const segments = path.split('.').filter(Boolean);
   if (!segments.length) return;
@@ -146,10 +193,7 @@ function assignNestedValue(target: Record<string, unknown>, path: string, value:
  * @param value The raw form value for the field.
  * @returns The value typed for submission.
  */
-export function coerceWorkflowInputValue(
-  field: WorkflowInputFieldDefinition,
-  value: unknown
-): unknown {
+export function coerceWorkflowInputValue(field: WorkflowInputFieldDefinition, value: unknown): unknown {
   switch (field.valueType) {
     case 'number':
       if (typeof value === 'string' && value.trim() !== '') {
@@ -190,11 +234,7 @@ export function normalizeWorkflowInputValues(
   const normalized: Record<string, unknown> = {};
 
   for (const field of fields) {
-    const value =
-      values[field.controlName] ??
-      values[field.path] ??
-      values[field.property] ??
-      field.value;
+    const value = values[field.controlName] ?? values[field.path] ?? values[field.property] ?? field.value;
     assignNestedValue(normalized, field.path, coerceWorkflowInputValue(field, value));
   }
 
@@ -206,7 +246,12 @@ function resolveControlType(port: GraphPortDefinition): WorkflowInputControlType
   const type = String(port.type || port.designType || '').toLowerCase();
 
   if (elementTag === 'textarea') return 'textarea';
-  if (type === 'number' || getValidationMeta(port, ValidationKeys.MIN) || getValidationMeta(port, ValidationKeys.MAX) || getValidationMeta(port, ValidationKeys.STEP)) {
+  if (
+    type === 'number' ||
+    getValidationMeta(port, ValidationKeys.MIN) ||
+    getValidationMeta(port, ValidationKeys.MAX) ||
+    getValidationMeta(port, ValidationKeys.STEP)
+  ) {
     return 'number';
   }
   if (type === 'boolean') return 'checkbox';
@@ -224,7 +269,9 @@ function resolveValidators(port: GraphPortDefinition): ValidatorFn[] {
     validators.push(Validators.required);
   }
 
-  const min = getValidationMeta<{ [ValidationKeys.MIN]: number | Date | string }>(port, ValidationKeys.MIN)?.[ValidationKeys.MIN];
+  const min = getValidationMeta<{ [ValidationKeys.MIN]: number | Date | string }>(port, ValidationKeys.MIN)?.[
+    ValidationKeys.MIN
+  ];
   if (typeof min === 'number') validators.push(Validators.min(min));
   if (isDateLike(min) && !(typeof min === 'number')) {
     const minDate = new Date(min);
@@ -236,7 +283,9 @@ function resolveValidators(port: GraphPortDefinition): ValidatorFn[] {
     });
   }
 
-  const max = getValidationMeta<{ [ValidationKeys.MAX]: number | Date | string }>(port, ValidationKeys.MAX)?.[ValidationKeys.MAX];
+  const max = getValidationMeta<{ [ValidationKeys.MAX]: number | Date | string }>(port, ValidationKeys.MAX)?.[
+    ValidationKeys.MAX
+  ];
   if (typeof max === 'number') validators.push(Validators.max(max));
   if (isDateLike(max) && !(typeof max === 'number')) {
     const maxDate = new Date(max);
@@ -257,26 +306,30 @@ function resolveValidators(port: GraphPortDefinition): ValidatorFn[] {
     });
   }
 
-  const minlength = getValidationMeta<{ [ValidationKeys.MIN_LENGTH]: number }>(port, ValidationKeys.MIN_LENGTH)?.[ValidationKeys.MIN_LENGTH];
+  const minlength = getValidationMeta<{ [ValidationKeys.MIN_LENGTH]: number }>(port, ValidationKeys.MIN_LENGTH)?.[
+    ValidationKeys.MIN_LENGTH
+  ];
   if (typeof minlength === 'number') validators.push(Validators.minLength(minlength));
 
-  const maxlength = getValidationMeta<{ [ValidationKeys.MAX_LENGTH]: number }>(port, ValidationKeys.MAX_LENGTH)?.[ValidationKeys.MAX_LENGTH];
+  const maxlength = getValidationMeta<{ [ValidationKeys.MAX_LENGTH]: number }>(port, ValidationKeys.MAX_LENGTH)?.[
+    ValidationKeys.MAX_LENGTH
+  ];
   if (typeof maxlength === 'number') validators.push(Validators.maxLength(maxlength));
 
-  const pattern = getValidationMeta<{ [ValidationKeys.PATTERN]: string | RegExp }>(port, ValidationKeys.PATTERN)?.[ValidationKeys.PATTERN];
+  const pattern = getValidationMeta<{ [ValidationKeys.PATTERN]: string | RegExp }>(port, ValidationKeys.PATTERN)?.[
+    ValidationKeys.PATTERN
+  ];
   if (pattern) validators.push(Validators.pattern(pattern));
 
   if (getValidationMeta(port, ValidationKeys.EMAIL)) validators.push(Validators.email);
   if (getValidationMeta(port, ValidationKeys.URL)) validators.push(Validators.pattern(DEFAULT_PATTERNS.URL));
   if (getValidationMeta(port, ValidationKeys.PASSWORD)) {
-    validators.push(
-      Validators.pattern(
-        new RegExp(DEFAULT_PATTERNS.PASSWORD.CHAR8_ONE_OF_EACH.source)
-      )
-    );
+    validators.push(Validators.pattern(new RegExp(DEFAULT_PATTERNS.PASSWORD.CHAR8_ONE_OF_EACH.source)));
   }
 
-  const enumValues = getValidationMeta<{ [ValidationKeys.ENUM]: unknown[] }>(port, ValidationKeys.ENUM)?.[ValidationKeys.ENUM];
+  const enumValues = getValidationMeta<{ [ValidationKeys.ENUM]: unknown[] }>(port, ValidationKeys.ENUM)?.[
+    ValidationKeys.ENUM
+  ];
   if (Array.isArray(enumValues) && enumValues.length > 0) {
     validators.push((control) => {
       if (control.value === undefined || control.value === null || control.value === '') return null;
@@ -287,16 +340,24 @@ function resolveValidators(port: GraphPortDefinition): ValidatorFn[] {
   return validators;
 }
 
-function buildAttributeModelBuilder(
-  builder: ModelBuilder<Model & Record<string, unknown>>,
-  port: GraphPortDefinition
-) {
+function buildAttributeModelBuilder(builder: ModelBuilder<Model & Record<string, unknown>>, port: GraphPortDefinition) {
   const property = port.property as never;
   const controlType = resolveControlType(port);
   const uielementMetadata = {
     label: port.label,
     placeholder: port.element?.['props']?.['placeholder'] ?? port.prop?.['placeholder'],
-    type: controlType === 'checkbox' ? 'checkbox' : controlType === 'number' ? 'number' : controlType === 'date' ? 'date' : controlType === 'email' ? 'email' : controlType === 'url' ? 'url' : 'text',
+    type:
+      controlType === 'checkbox'
+        ? 'checkbox'
+        : controlType === 'number'
+          ? 'number'
+          : controlType === 'date'
+            ? 'date'
+            : controlType === 'email'
+              ? 'email'
+              : controlType === 'url'
+                ? 'url'
+                : 'text',
   };
 
   type WorkflowAttributeBuilder =
@@ -322,16 +383,28 @@ function buildAttributeModelBuilder(
   }
 
   if (port.required) attribute.required();
-  const min = getValidationMeta<{ [ValidationKeys.MIN]: number | Date | string }>(port, ValidationKeys.MIN)?.[ValidationKeys.MIN];
-  const max = getValidationMeta<{ [ValidationKeys.MAX]: number | Date | string }>(port, ValidationKeys.MAX)?.[ValidationKeys.MAX];
+  const min = getValidationMeta<{ [ValidationKeys.MIN]: number | Date | string }>(port, ValidationKeys.MIN)?.[
+    ValidationKeys.MIN
+  ];
+  const max = getValidationMeta<{ [ValidationKeys.MAX]: number | Date | string }>(port, ValidationKeys.MAX)?.[
+    ValidationKeys.MAX
+  ];
   const step = getValidationMeta<{ [ValidationKeys.STEP]: number }>(port, ValidationKeys.STEP)?.[ValidationKeys.STEP];
-  const minlength = getValidationMeta<{ [ValidationKeys.MIN_LENGTH]: number }>(port, ValidationKeys.MIN_LENGTH)?.[ValidationKeys.MIN_LENGTH];
-  const maxlength = getValidationMeta<{ [ValidationKeys.MAX_LENGTH]: number }>(port, ValidationKeys.MAX_LENGTH)?.[ValidationKeys.MAX_LENGTH];
-  const pattern = getValidationMeta<{ [ValidationKeys.PATTERN]: string | RegExp }>(port, ValidationKeys.PATTERN)?.[ValidationKeys.PATTERN];
+  const minlength = getValidationMeta<{ [ValidationKeys.MIN_LENGTH]: number }>(port, ValidationKeys.MIN_LENGTH)?.[
+    ValidationKeys.MIN_LENGTH
+  ];
+  const maxlength = getValidationMeta<{ [ValidationKeys.MAX_LENGTH]: number }>(port, ValidationKeys.MAX_LENGTH)?.[
+    ValidationKeys.MAX_LENGTH
+  ];
+  const pattern = getValidationMeta<{ [ValidationKeys.PATTERN]: string | RegExp }>(port, ValidationKeys.PATTERN)?.[
+    ValidationKeys.PATTERN
+  ];
   const email = getValidationMeta(port, ValidationKeys.EMAIL);
   const url = getValidationMeta(port, ValidationKeys.URL);
   const password = getValidationMeta(port, ValidationKeys.PASSWORD);
-  const enumValues = getValidationMeta<{ [ValidationKeys.ENUM]: unknown[] }>(port, ValidationKeys.ENUM)?.[ValidationKeys.ENUM];
+  const enumValues = getValidationMeta<{ [ValidationKeys.ENUM]: unknown[] }>(port, ValidationKeys.ENUM)?.[
+    ValidationKeys.ENUM
+  ];
 
   if (typeof min !== 'undefined' && typeof attribute.min === 'function') attribute.min(min as never);
   if (typeof max !== 'undefined' && typeof attribute.max === 'function') attribute.max(max as never);
@@ -376,12 +449,8 @@ function buildWorkflowModelBuilder(
  * @returns The generated model constructor.
  * @category Graph
  */
-export function buildWorkflowInputModelClass(
-  workflow: GraphWorkflowDefinition
-): Constructor<Model> {
-  const builder = ModelBuilder.builder<Model & Record<string, unknown>>().setName(
-    `${workflow.name}WorkflowInputs`
-  );
+export function buildWorkflowInputModelClass(workflow: GraphWorkflowDefinition): Constructor<Model> {
+  const builder = ModelBuilder.builder<Model & Record<string, unknown>>().setName(`${workflow.name}WorkflowInputs`);
 
   buildWorkflowModelBuilder(builder, workflow.inputs);
 
@@ -452,10 +521,7 @@ function resolveDecoratedValueType(
 function resolvePortControlType(port: GraphWorkflowPortInstance): WorkflowInputControlType {
   const schema = port.schema;
   const type = schema?.type;
-  const modelName =
-    type === 'model'
-      ? String((schema as { name?: unknown })?.name ?? '').toLowerCase()
-      : '';
+  const modelName = type === 'model' ? String((schema as { name?: unknown })?.name ?? '').toLowerCase() : '';
   if (type === 'number' || ['number', 'integer', 'float', 'double', 'bigint'].includes(modelName)) {
     return 'number';
   }
@@ -557,9 +623,7 @@ export function buildWorkflowInputFieldsFromPorts(
     const controlType = resolvePortControlType(port);
     const schema = port.schema;
     const schemaType =
-      schema?.type === 'model'
-        ? String((schema as { name?: unknown })?.name ?? '').toLowerCase()
-        : schema?.type;
+      schema?.type === 'model' ? String((schema as { name?: unknown })?.name ?? '').toLowerCase() : schema?.type;
     return {
       property: path,
       path,
@@ -581,10 +645,7 @@ export function buildWorkflowInputFieldsFromPorts(
  * @returns The reactive form for the workflow inputs.
  * @category Graph
  */
-export function buildWorkflowInputForm(
-  workflow: GraphWorkflowDefinition,
-  values?: Record<string, unknown>
-): FormGroup {
+export function buildWorkflowInputForm(workflow: GraphWorkflowDefinition, values?: Record<string, unknown>): FormGroup {
   const controls = Object.fromEntries(
     buildWorkflowInputFields(workflow, values).map((field) => [
       field.controlName,
@@ -630,10 +691,7 @@ export function buildWorkflowInputFormFromPorts(
  * @returns The populated model instance.
  * @category Graph
  */
-export function instantiateWorkflowInputModel(
-  workflow: GraphWorkflowDefinition,
-  values: Record<string, unknown>
-) {
+export function instantiateWorkflowInputModel(workflow: GraphWorkflowDefinition, values: Record<string, unknown>) {
   const fields = buildWorkflowInputFields(workflow, values);
   const normalizedValues = normalizeWorkflowInputValues(fields, values);
   const ModelClass = buildWorkflowInputModelClass(workflow);

@@ -1,12 +1,36 @@
 /**
- * Public API for the `@decaf-ts/for-angular/kanban` secondary entry point.
- *
- * Standalone Kanban board built on `@angular/cdk/drag-drop`: typed board
- * configuration, card/column templates, keyboard drag-and-drop, WIP limits and
- * selection/edit lifecycle events. Scrum (`/scrum`) composes on top of it.
+ * @module kanban/public-api
+ * @description Public API for the Kanban secondary entry point.
+ * @summary Exposes the three controlled components, their themes, template directives,
+ * configuration helper and upstream public contracts. Internal move helpers stay private.
  */
-export * from './components/kanban.types';
-export * from './components/kanban-card.directive';
-export * from './components/kanban-card.component';
-export * from './components/kanban-column.component';
-export * from './components/kanban-board.component';
+export { DcfKanbanBoardComponent } from './components/kanban-board/kanban-board.component';
+export { kanbanBoardTheme } from './components/kanban-board/theme';
+export type { IKanbanBoardTheme } from './components/kanban-board/theme';
+export { DcfKanbanCardComponent } from './components/kanban-card/kanban-card.component';
+export { kanbanCardTheme } from './components/kanban-card/theme';
+export type { IKanbanCardTheme } from './components/kanban-card/theme';
+export { DcfKanbanColumnComponent } from './components/kanban-column/kanban-column.component';
+export { kanbanColumnTheme } from './components/kanban-column/theme';
+export type { IKanbanColumnTheme } from './components/kanban-column/theme';
+export { kanbanConfigFromFields } from './helpers';
+export {
+  DcfKanbanCardDirective,
+  DcfKanbanColumnHeaderDirective,
+  DcfKanbanEmptyDirective,
+} from './directives/kanban-template.directives';
+export type {
+  KanbanCardKeyboardEvent,
+  KanbanCardTemplateContext,
+  KanbanColumnConfig,
+  KanbanColumnDropEvent,
+  KanbanColumnHeaderTemplateContext,
+  KanbanConfig,
+  KanbanEmptyTemplateContext,
+  KanbanFieldMap,
+  KanbanSelectionEvent,
+  TaskMoveEvent,
+  TaskMoveRejectedEvent,
+  TaskReorderEvent,
+} from './interfaces';
+export type { KanbanFilter, KanbanMoveRejectionReason, KanbanRetryHandler } from './types';

@@ -1,0 +1,130 @@
+<section
+  [class]="elementClass()"
+  [attr.aria-label]="label() || ('component.kanban.label' | translate)"
+  [attr.aria-busy]="loading() ? 'true' : null"
+>
+  @if (loading()) {
+    <ngx-decaf-card
+      [borders]="true"
+      size="blank"
+      color="light"
+    >
+      <div
+        [class]="theme.loading"
+        aria-busy="true"
+      >
+        <ngx-decaf-spinner
+          [className]="theme.spinner"
+          [label]="loadingMessage() || ('component.kanban.loading' | translate)"
+        />
+        <span aria-hidden="true">
+          {{ loadingMessage() || ('component.kanban.loading' | translate) }}
+        </span>
+      </div>
+    </ngx-decaf-card>
+  } @else if (error()) {
+    <ngx-decaf-card
+      [borders]="true"
+      size="blank"
+      color="light"
+    >
+      <div
+        [class]="theme.error"
+        role="alert"
+      >
+        <div>
+          <div>
+            {{
+              error() ||
+                errorMessage() ||
+                ('component.kanban.error' | translate)
+            }}
+          </div>
+          <div class="pt-2">
+            <ngx-decaf-button
+              size="small"
+              [className]="theme.retry"
+              (clickEvent)="retryRequested.emit()"
+              [label]="retryLabel() || ('component.kanban.retry' | translate)"
+            />
+          </div>
+        </div>
+      </div>
+    </ngx-decaf-card>
+  } @else {
+    <p
+      [id]="helpId()"
+      [class]="theme.help"
+    >
+      {{ keyboardHelp() || ('component.kanban.keyboard_help' | translate) }}
+    </p>
+    @if (!hasVisibleItems() && !columnViews().length) {
+      <div
+        [class]="theme.emptyBoard"
+        tabindex="0"
+        role="group"
+        [attr.aria-label]="label() || ('component.kanban.label' | translate)"
+      >
+        @if (emptyTemplate(); as template) {
+          <ng-container
+            [ngTemplateOutlet]="template"
+            [ngTemplateOutletContext]="boardEmptyContext()"
+          ></ng-container>
+        } @else {
+          <ngx-decaf-empty-state
+            [title]="emptyMessage() || ('component.kanban.empty' | translate)"
+            [translatable]="false"
+            [showIcon]="false"
+          />
+        }
+      </div>
+    }
+    <div
+      [class]="theme.board"
+      [class.dcf-hidden]="!columnViews().length"
+      cdkDropListGroup
+    >
+      @for (view of columnViews(); track view.column.id) {
+        <ngx-decaf-kanban-column
+          [column]="view.column"
+          [config]="config()"
+          [items]="view.items"
+          [instanceId]="resolvedInstanceId()"
+          [selectedId]="selectedId()"
+          [grabbedId]="grabbedId()"
+          [readOnly]="readOnly()"
+          [disabled]="disabled()"
+          [showDragHandles]="showDragHandles()"
+          [columnMoves]="columns().length > 1"
+          [emptyMessage]="emptyMessage()"
+          [helpId]="helpId()"
+          [cardTemplate]="cardTemplate()"
+          [headerTemplate]="columnHeaderTemplate()"
+          [emptyTemplate]="emptyTemplate()"
+          (cardSelected)="handleCardSelected($event)"
+          (cardEditRequested)="handleCardEditRequested($event)"
+          (cardKeydown)="handleCardKeydown($event)"
+          (cardDropped)="handleCardDrop($event)"
+          (cardAction)="
+            handleCardAction(
+              $event.task,
+              $event.column,
+              $event.index,
+              $event.action
+            )
+          "
+          [enableDarkMode]="enableDarkMode()"
+        />
+      }
+    </div>
+  }
+  @if (!loading() && !error()) {
+    <div
+      [class]="theme.live"
+      aria-live="polite"
+      aria-atomic="true"
+    >
+      {{ announcement() }}
+    </div>
+  }
+</section>

@@ -19,6 +19,7 @@
  * - **Registered-UI fallback**: unregistered parameter types resolve to the
  *   registered generic fallback renderer (P4 phase-gate criterion).
  */
+import { vi } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import type {
   GraphCredentialReference,
@@ -31,15 +32,13 @@ import type {
 import type { GraphParameterValueIssue } from './GraphParameterRendererContract';
 import type { GraphParameterFormContext } from './GraphParameterRendererContract';
 import { GraphParameterFormBuilder } from './GraphParameterFormBuilder';
-import {
-  GraphParameterRendererRegistry,
-  graphRegisterParameterRenderers,
-} from './GraphParameterRendererRegistry';
+import { GraphParameterRendererRegistry, graphRegisterParameterRenderers } from './GraphParameterRendererRegistry';
 import { graphParameterValidationIssuesOf } from './GraphParameterValidationMapper';
 import { GraphGenericParameterComponent } from './components/graph-generic-parameter.component';
 import { GraphOptionsParameterComponent } from './components/graph-options-parameter.component';
 import { GraphResourceLocatorParameterComponent } from './components/graph-resource-locator-parameter.component';
 import { GraphCredentialParameterComponent } from './components/graph-credential-parameter.component';
+import { GraphParameterFieldComponent } from './components/graph-parameter-field.component';
 
 const NODE_ID = 'node-1';
 const NODE_KIND = 'test/http-request';
@@ -101,18 +100,13 @@ function nodeFixture(parameters: Record<string, GraphJsonValue | undefined>): Gr
  * `invokeMethod` surface (`POST graph/node-types/:kind/methods/:method`).
  */
 class StubCatalogueSource {
-  readonly invokeMethod = jest.fn<
-    Promise<GraphJsonValue>,
-    [string, string, Record<string, GraphJsonValue>]
-  >((_kind, method, _request) =>
-    Promise.reject(new Error(`No stub registered for method '${method}'`))
+  readonly invokeMethod = vi.fn(
+    (_kind: string, method: string, _request: Record<string, GraphJsonValue>): Promise<GraphJsonValue> =>
+      Promise.reject(new Error(`No stub registered for method '${method}'`))
   );
 
   /** Builds the catalogue-backed `loadOptions` context callback. */
-  loadOptions(
-    parameter: GraphParameterDefinition,
-    request: Record<string, GraphJsonValue>
-  ): Promise<GraphJsonValue> {
+  loadOptions(parameter: GraphParameterDefinition, request: Record<string, GraphJsonValue>): Promise<GraphJsonValue> {
     const method = String(request['method'] ?? '');
     return this.invokeMethod(NODE_KIND, method, { parameterId: parameter.id, ...request });
   }
@@ -170,9 +164,7 @@ describe('GraphParameterFormBuilder (schema-driven form state)', () => {
     const builder = TestBed.inject(GraphParameterFormBuilder);
     const manifest = {
       kind: NODE_KIND,
-      parameters: [
-        { id: 'region', type: 'string', defaultValue: 'eu-west-1' },
-      ],
+      parameters: [{ id: 'region', type: 'string', defaultValue: 'eu-west-1' }],
     } as unknown as GraphNodeManifest;
 
     const state = builder.buildForm(nodeFixture({}), manifest);
@@ -188,12 +180,12 @@ describe('GraphParameterRendererRegistry (registered-UI fallback)', () => {
     expect(registry.resolve({ id: 'p', type: 'options' } as GraphParameterDefinition)).toBe(
       GraphOptionsParameterComponent
     );
-    expect(
-      registry.resolve({ id: 'p', type: 'resourceLocator' } as unknown as GraphParameterDefinition)
-    ).toBe(GraphResourceLocatorParameterComponent);
-    expect(
-      registry.resolve({ id: 'p', type: 'credential' } as unknown as GraphParameterDefinition)
-    ).toBe(GraphCredentialParameterComponent);
+    expect(registry.resolve({ id: 'p', type: 'resourceLocator' } as unknown as GraphParameterDefinition)).toBe(
+      GraphResourceLocatorParameterComponent
+    );
+    expect(registry.resolve({ id: 'p', type: 'credential' } as unknown as GraphParameterDefinition)).toBe(
+      GraphCredentialParameterComponent
+    );
     expect(registry.has('options')).toBe(true);
   });
 
@@ -207,12 +199,36 @@ describe('GraphParameterRendererRegistry (registered-UI fallback)', () => {
     expect(registry.has('vendor-custom-control')).toBe(false);
     expect(registry.resolve(unregistered)).toBe(GraphGenericParameterComponent);
   });
+});
 
-  // NOTE: mounting renderers through `GraphParameterFieldComponent` is not
-  // covered here: the field host crashes on first change detection (its
-  // static `@ViewChild('anchor')` cannot resolve the anchor inside the
-  // `@if` block at hook time). Reported as a functional finding on SAA-596;
-  // the fallback contract is asserted at the registry level above.
+describe('GraphParameterFieldComponent (conditional renderer anchor)', () => {
+  it('mounts when visible, destroys when hidden, and remounts when visible again', () => {
+    const fixture = TestBed.createComponent(GraphParameterFieldComponent);
+    const parameter = { id: 'name', type: 'string', label: 'Name' } as GraphParameterDefinition;
+    fixture.componentRef.setInput('parameter', parameter);
+
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('app-graph-text-parameter')).not.toBeNull();
+
+    fixture.componentRef.setInput('parameter', { ...parameter, type: 'hidden' });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('app-graph-text-parameter')).toBeNull();
+
+    fixture.componentRef.setInput('parameter', parameter);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('app-graph-text-parameter')).not.toBeNull();
+
+    fixture.componentRef.setInput('parameter', { ...parameter, type: 'notice', label: 'Read only notice' });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('app-graph-text-parameter')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.graph-parameter-field-notice')?.textContent).toContain(
+      'Read only notice'
+    );
+
+    fixture.componentRef.setInput('parameter', parameter);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('app-graph-text-parameter')).not.toBeNull();
+  });
 });
 
 describe('GraphOptionsParameterComponent (dynamic options)', () => {
@@ -224,10 +240,7 @@ describe('GraphOptionsParameterComponent (dynamic options)', () => {
     placeholder: 'Select a workspace',
   } as GraphParameterDefinition;
 
-  function mount(
-    value?: GraphJsonValue,
-    context?: GraphParameterFormContext
-  ) {
+  function mount(value?: GraphJsonValue, context?: GraphParameterFormContext) {
     const fixture = TestBed.createComponent(GraphOptionsParameterComponent);
     const component = fixture.componentInstance;
     component.parameter = parameter;
@@ -261,11 +274,7 @@ describe('GraphOptionsParameterComponent (dynamic options)', () => {
     expect(component.isStaticOrResolved()).toBe(false);
     expect(component.options).toEqual([]);
 
-    resolveLoad([
-      { label: 'Acme', value: 'acme' },
-      'plain-primitive',
-      { invalid: 'entry' },
-    ]);
+    resolveLoad([{ label: 'Acme', value: 'acme' }, 'plain-primitive', { invalid: 'entry' }]);
     await fixture.whenStable();
     fixture.detectChanges();
 
@@ -424,14 +433,10 @@ describe('GraphResourceLocatorParameterComponent (resource locator)', () => {
 
   it('maps malformed locator values to validation issues (error mapping)', () => {
     const malformed = graphParameterValidationIssuesOf(parameter, 'res-1');
-    expect(malformed).toEqual([
-      expect.objectContaining({ parameterId: 'resource', level: 'error' }),
-    ]);
+    expect(malformed).toEqual([expect.objectContaining({ parameterId: 'resource', level: 'error' })]);
 
     const badMode = graphParameterValidationIssuesOf(parameter, { mode: 'bogus' });
-    expect(badMode).toEqual([
-      expect.objectContaining({ parameterId: 'resource', level: 'error' }),
-    ]);
+    expect(badMode).toEqual([expect.objectContaining({ parameterId: 'resource', level: 'error' })]);
 
     expect(graphParameterValidationIssuesOf(parameter, { mode: 'list', value: 'res-1' })).toEqual([]);
   });
@@ -503,10 +508,7 @@ describe('GraphCredentialParameterComponent (credential picker)', () => {
 
     // The emitted reference carries exactly the two reference keys — no
     // secret material can ride along from the picker.
-    expect(Object.keys(emitted[0] as Record<string, unknown>).sort()).toEqual([
-      'credentialId',
-      'credentialType',
-    ]);
+    expect(Object.keys(emitted[0] as Record<string, unknown>).sort()).toEqual(['credentialId', 'credentialType']);
 
     component.onCredentialChange(changeEvent(''));
     expect(emitted[1]).toBeUndefined();
@@ -556,9 +558,7 @@ describe('GraphCredentialParameterComponent (credential picker)', () => {
       credentialId: 'vault-token',
       credentialType: 'vault-token',
     });
-    expect(mismatched).toEqual([
-      expect.objectContaining({ parameterId: 'auth', level: 'error' }),
-    ]);
+    expect(mismatched).toEqual([expect.objectContaining({ parameterId: 'auth', level: 'error' })]);
 
     expect(graphParameterValidationIssuesOf(parameter, 'ci-jenkins')).toEqual([
       expect.objectContaining({ parameterId: 'auth', level: 'error' }),

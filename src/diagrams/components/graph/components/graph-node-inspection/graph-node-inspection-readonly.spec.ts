@@ -17,10 +17,7 @@ import { NgDiagramModelService } from 'ng-diagram';
 import { GraphNodeInspectionComponent } from './graph-node-inspection.component';
 import { GraphWorkflowDocumentStore } from '../../document/GraphWorkflowDocumentStore';
 import { graphInspection } from '../../execution/GraphInspectionStore';
-import {
-  GraphEngineCapabilityStore,
-  type GraphEngineFeature,
-} from '../../capabilities';
+import { GraphEngineCapabilityStore, type GraphEngineFeature } from '../../capabilities';
 
 const NODE_ID = 'code-1';
 
@@ -112,8 +109,7 @@ describe('GraphNodeInspectionComponent — capability-gated editing (SAA-2602 P1
   });
 
   describe('workflowUpdate NOT_SUPPORTED', () => {
-    const blocked = () =>
-      render([{ feature: 'workflowUpdate', verdict: 'NOT_SUPPORTED' }]);
+    const blocked = () => render([{ feature: 'workflowUpdate', verdict: 'NOT_SUPPORTED' }]);
 
     beforeEach(() => {
       graphInspection.open(NODE_ID);
@@ -151,15 +147,12 @@ describe('GraphNodeInspectionComponent — capability-gated editing (SAA-2602 P1
 
       invoke(fixture.componentInstance, 'deleteNode');
 
-      expect(
-        documentStore.document()?.nodes.some((node) => node.id === NODE_ID),
-      ).toBe(true);
+      expect(documentStore.document()?.nodes.some((node) => node.id === NODE_ID)).toBe(true);
     });
   });
 
   describe('workflowUpdate SUPPORTED', () => {
-    const allowed = () =>
-      render([{ feature: 'workflowUpdate', verdict: 'SUPPORTED' }]);
+    const allowed = () => render([{ feature: 'workflowUpdate', verdict: 'SUPPORTED' }]);
 
     beforeEach(() => {
       graphInspection.open(NODE_ID);
@@ -195,9 +188,7 @@ describe('GraphNodeInspectionComponent — capability-gated editing (SAA-2602 P1
 
       invoke(fixture.componentInstance, 'deleteNode');
 
-      expect(
-        documentStore.document()?.nodes.some((node) => node.id === NODE_ID),
-      ).toBe(false);
+      expect(documentStore.document()?.nodes.some((node) => node.id === NODE_ID)).toBe(false);
     });
   });
 
@@ -207,9 +198,7 @@ describe('GraphNodeInspectionComponent — capability-gated editing (SAA-2602 P1
     });
 
     it('keeps the editor and footer actions available', () => {
-      const { fixture } = render([
-        { feature: 'workflowRun', verdict: 'SUPPORTED' },
-      ]);
+      const { fixture } = render([{ feature: 'workflowRun', verdict: 'SUPPORTED' }]);
       const host = fixture.nativeElement as HTMLElement;
 
       expect(host.querySelector('[data-node-readonly]')).toBeNull();

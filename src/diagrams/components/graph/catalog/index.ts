@@ -12,4 +12,5 @@ export * from './GraphNodeCatalogService';
 export * from './GraphNodeCatalogStore';
 export * from './GraphNodeCatalogCompositeSource';
 export * from './GraphNodeManifestFixtures';
+export * from './GraphNodeManifestSnapshot';
 export * from './GraphNodeResolution';

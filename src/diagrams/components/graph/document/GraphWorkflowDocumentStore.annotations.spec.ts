@@ -21,10 +21,7 @@ import {
   graphCanvasAnnotationOf,
   graphWorkflowAnnotationsOf,
 } from './GraphCanvasAnnotations';
-import {
-  graphWorkflowDocumentSemanticHashOf,
-  graphWorkflowDocumentWithoutUi,
-} from './GraphDocumentSelectors';
+import { graphWorkflowDocumentSemanticHashOf, graphWorkflowDocumentWithoutUi } from './GraphDocumentSelectors';
 
 function documentOf(): GraphWorkflowDocument {
   return {
@@ -51,9 +48,7 @@ function seededStore(): GraphWorkflowDocumentStore {
   return store;
 }
 
-function note(
-  overrides: Partial<GraphCanvasAnnotation> = {}
-): GraphCanvasAnnotation {
+function note(overrides: Partial<GraphCanvasAnnotation> = {}): GraphCanvasAnnotation {
   return {
     id: 'note-1',
     type: 'sticky-note',
@@ -105,9 +100,7 @@ describe('GraphWorkflowDocumentStore — canvas annotations (P4-13 / UI12)', () 
     store.removeAnnotation('note-1');
 
     expect(graphWorkflowAnnotationsOf(store.document())).toEqual([]);
-    expect(store.document()?.ui && Object.hasOwn(store.document()!.ui!, 'annotations')).toBe(
-      false
-    );
+    expect(store.document()?.ui && Object.hasOwn(store.document()!.ui!, 'annotations')).toBe(false);
   });
 
   it('snapshot keeps a deep clone of the annotations', () => {
@@ -143,9 +136,7 @@ describe('GraphWorkflowDocumentStore — canvas annotations (P4-13 / UI12)', () 
     const before = store.document();
     const versionBefore = store.version();
 
-    expect(() => store.updateAnnotation('ghost', { text: 'x' })).toThrow(
-      ValidationError
-    );
+    expect(() => store.updateAnnotation('ghost', { text: 'x' })).toThrow(ValidationError);
 
     expect(store.document()).toBe(before);
     expect(store.version()).toBe(versionBefore);

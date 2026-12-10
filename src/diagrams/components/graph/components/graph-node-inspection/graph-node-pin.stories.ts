@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { PortDirection, GraphVisualState } from '@decaf-ts/as-graph/shared';
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { NgDiagramModelService } from 'ng-diagram';
 import { GraphNodeCatalogService } from 'src/diagrams/components/graph/catalog/GraphNodeCatalogService';
@@ -13,12 +13,8 @@ import type {
   GraphEngineFeatureVerdict,
 } from 'src/diagrams/components/graph/capabilities/GraphEngineCapability';
 import type { GraphDemoNodeData } from 'src/diagrams/components/graph/types';
-import 'src/stories/setup';
-import { getComponentMeta } from 'src/stories/utils';
-import {
-  GraphNodeInspectionComponent,
-  type GraphInspectionRunState,
-} from './graph-node-inspection.component';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
+import { GraphNodeInspectionComponent, type GraphInspectionRunState } from './graph-node-inspection.component';
 import { GraphNodePinningService } from './graph-node-pinning.service';
 
 const NODE_ID = 'transform';
@@ -32,8 +28,24 @@ const NODE_DATA: GraphDemoNodeData = {
   labels: ['transform'],
   sourceClass: 'MapGraphNode',
   ports: [
-    { property: 'value', name: 'Value', label: 'Value', direction: PortDirection.INPUT, type: 'text', required: true, hidden: false },
-    { property: 'result', name: 'Result', label: 'Result', direction: PortDirection.OUTPUT, type: 'text', required: true, hidden: false },
+    {
+      property: 'value',
+      name: 'Value',
+      label: 'Value',
+      direction: PortDirection.INPUT,
+      type: 'text',
+      required: true,
+      hidden: false,
+    },
+    {
+      property: 'result',
+      name: 'Result',
+      label: 'Result',
+      direction: PortDirection.OUTPUT,
+      type: 'text',
+      required: true,
+      hidden: false,
+    },
   ] as GraphDemoNodeData['ports'],
 };
 
@@ -44,9 +56,7 @@ const DOCUMENT = {
   name: 'Pin workflow',
   inputs: [{ id: 'seed', label: 'Seed', defaultValue: 1 }],
   outputs: [],
-  nodes: [
-    { id: NODE_ID, kind: 'core.utility.map', label: 'Transform', parameters: {} },
-  ],
+  nodes: [{ id: NODE_ID, kind: 'core.utility.map', label: 'Transform', parameters: {} }],
   edges: [],
 };
 
@@ -161,9 +171,9 @@ class GraphNodePinHostComponent implements OnInit, OnDestroy {
   }
 }
 
-const component = getComponentMeta<GraphNodePinHostComponent>([]);
+const component = getStoryMeta<GraphNodePinHostComponent>([]);
 const meta: Meta<GraphNodePinHostComponent> = {
-  title: 'Graph/Nodes/Node Pin',
+  title: 'Components/Diagrams/Nodes/Node Pin',
   component: GraphNodePinHostComponent,
   ...component,
 };
@@ -178,35 +188,21 @@ export const pinUnpin: Story = {
     expect(toggle.getAttribute('aria-pressed')).toBe('false');
 
     await userEvent.click(toggle);
-    await waitFor(() =>
-      expect(PIN_CALLS.some((call) => call.op === 'pin' && call.runId === RUN_ID)).toBe(true)
-    );
-    await waitFor(() =>
-      expect(
-        canvasElement.querySelector('[data-node-pin-state="pinned"]')
-      ).not.toBeNull()
-    );
+    await waitFor(() => expect(PIN_CALLS.some((call) => call.op === 'pin' && call.runId === RUN_ID)).toBe(true));
+    await waitFor(() => expect(canvasElement.querySelector('[data-node-pin-state="pinned"]')).not.toBeNull());
     const unpin = await canvas.findByRole('button', { name: /^unpin$/i });
     expect(unpin.getAttribute('aria-pressed')).toBe('true');
 
     await userEvent.click(unpin);
-    await waitFor(() =>
-      expect(PIN_CALLS.some((call) => call.op === 'unpin' && call.runId === RUN_ID)).toBe(true)
-    );
-    await waitFor(() =>
-      expect(
-        canvasElement.querySelector('[data-node-pin-state="pinned"]')
-      ).toBeNull()
-    );
+    await waitFor(() => expect(PIN_CALLS.some((call) => call.op === 'unpin' && call.runId === RUN_ID)).toBe(true));
+    await waitFor(() => expect(canvasElement.querySelector('[data-node-pin-state="pinned"]')).toBeNull());
   },
 };
 
 export const pinningUnsupported: Story = {
   args: { runState: 'ready', pinning: 'NOT_SUPPORTED' },
   play: async ({ canvasElement }) => {
-    await waitFor(() =>
-      expect(canvasElement.querySelector('[data-node-pin-toggle]')).toBeNull()
-    );
+    await waitFor(() => expect(canvasElement.querySelector('[data-node-pin-toggle]')).toBeNull());
     expect(PIN_CALLS).toHaveLength(0);
   },
 };

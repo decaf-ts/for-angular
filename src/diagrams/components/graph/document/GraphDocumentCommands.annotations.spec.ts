@@ -8,10 +8,7 @@
  * `ValidationError`.
  */
 import { ValidationError } from '@decaf-ts/db-decorators';
-import type {
-  GraphWorkflowDocument,
-  GraphWorkflowViewport,
-} from '@decaf-ts/as-graph/shared';
+import type { GraphWorkflowDocument, GraphWorkflowViewport } from '@decaf-ts/as-graph/shared';
 
 import { applyGraphDocumentCommand } from './GraphDocumentCommands';
 import {
@@ -26,17 +23,13 @@ function documentOf(ui?: Record<string, unknown>): GraphWorkflowDocument {
     name: 'Annotations workflow',
     inputs: [],
     outputs: [],
-    nodes: [
-      { id: 'node-1', kind: 'core.flow.log', parameters: {} },
-    ],
+    nodes: [{ id: 'node-1', kind: 'core.flow.log', parameters: {} }],
     edges: [],
     ...(ui ? { ui } : {}),
   } as GraphWorkflowDocument;
 }
 
-function note(
-  overrides: Partial<GraphCanvasAnnotation> = {}
-): GraphCanvasAnnotation {
+function note(overrides: Partial<GraphCanvasAnnotation> = {}): GraphCanvasAnnotation {
   return {
     id: 'note-1',
     type: 'sticky-note',
@@ -76,15 +69,12 @@ describe('applyGraphDocumentCommand — annotation.add (P4-13 / UI12)', () => {
 
   it('preserves existing annotations and sibling UI keys', () => {
     const viewport: GraphWorkflowViewport = { x: 1, y: 2, zoom: 1.5 };
-    const next = applyGraphDocumentCommand(
-      documentOf({ viewport, annotations: [note()] }),
-      { type: 'annotation.add', annotation: note({ id: 'note-2' }) }
-    ) as GraphWorkflowDocument;
+    const next = applyGraphDocumentCommand(documentOf({ viewport, annotations: [note()] }), {
+      type: 'annotation.add',
+      annotation: note({ id: 'note-2' }),
+    }) as GraphWorkflowDocument;
 
-    expect(graphWorkflowAnnotationsOf(next).map((entry) => entry.id)).toEqual([
-      'note-1',
-      'note-2',
-    ]);
+    expect(graphWorkflowAnnotationsOf(next).map((entry) => entry.id)).toEqual(['note-1', 'note-2']);
     expect(next.ui?.['viewport']).toEqual(viewport);
   });
 
@@ -155,9 +145,7 @@ describe('applyGraphDocumentCommand — annotation.update (P4-13 / UI12)', () =>
       }
     ) as GraphWorkflowDocument;
 
-    expect(graphWorkflowAnnotationsOf(next)[1]).toEqual(
-      note({ id: 'note-2', text: 'keep me' })
-    );
+    expect(graphWorkflowAnnotationsOf(next)[1]).toEqual(note({ id: 'note-2', text: 'keep me' }));
   });
 
   it('rejects an unknown annotation id', () => {
@@ -187,14 +175,12 @@ describe('applyGraphDocumentCommand — annotation.update (P4-13 / UI12)', () =>
 
 describe('applyGraphDocumentCommand — annotation.remove (P4-13 / UI12)', () => {
   it('removes the addressed note', () => {
-    const next = applyGraphDocumentCommand(
-      documentOf({ annotations: [note(), note({ id: 'note-2' })] }),
-      { type: 'annotation.remove', annotationId: 'note-1' }
-    ) as GraphWorkflowDocument;
+    const next = applyGraphDocumentCommand(documentOf({ annotations: [note(), note({ id: 'note-2' })] }), {
+      type: 'annotation.remove',
+      annotationId: 'note-1',
+    }) as GraphWorkflowDocument;
 
-    expect(graphWorkflowAnnotationsOf(next).map((entry) => entry.id)).toEqual([
-      'note-2',
-    ]);
+    expect(graphWorkflowAnnotationsOf(next).map((entry) => entry.id)).toEqual(['note-2']);
   });
 
   it('deletes the annotations bag when the last note is removed', () => {

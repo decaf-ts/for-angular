@@ -50,11 +50,10 @@ const GRAPH_NODE_RUN_STATUS_TO_PILL: Record<string, GraphNodeStatusPillState> = 
  * @param pinned - Whether the canonical document carries a pin state for the node.
  * @returns {GraphNodeStatusPill} the pill state and English fallback label.
  */
-export function graphNodeStatusPillOf(
-  status: string | null | undefined,
-  pinned: boolean
-): GraphNodeStatusPill {
-  const normalized = String(status ?? '').trim().toLowerCase();
+export function graphNodeStatusPillOf(status: string | null | undefined, pinned: boolean): GraphNodeStatusPill {
+  const normalized = String(status ?? '')
+    .trim()
+    .toLowerCase();
   const mapped = GRAPH_NODE_RUN_STATUS_TO_PILL[normalized];
   if (mapped) {
     return { state: mapped, label: GRAPH_NODE_STATUS_PILL_LABELS[mapped] };

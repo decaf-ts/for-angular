@@ -26,7 +26,11 @@ import {
   type GraphWorkflowDocument,
 } from '@decaf-ts/as-graph/shared';
 import { GraphWorkflowDocumentStore } from '../document/GraphWorkflowDocumentStore';
-import { graphDocumentFromN8nWorkflow, type GraphN8nImportOptions, type GraphN8nImportResult } from '../n8n/GraphN8nImport';
+import {
+  graphDocumentFromN8nWorkflow,
+  type GraphN8nImportOptions,
+  type GraphN8nImportResult,
+} from '../n8n/GraphN8nImport';
 import {
   graphTemplateDocument,
   type GraphTemplateDocumentOptions,

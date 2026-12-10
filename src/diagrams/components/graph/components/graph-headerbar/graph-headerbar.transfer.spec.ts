@@ -11,12 +11,10 @@
  *   store document and emits `documentImported`;
  * - a failed import surfaces a `role="alert"` message instead of a silent failure.
  */
+import { vi } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ValidationError } from '@decaf-ts/db-decorators';
-import {
-  graphWorkflowDocumentSerializer,
-  type GraphWorkflowDocument,
-} from '@decaf-ts/as-graph/shared';
+import { graphWorkflowDocumentSerializer, type GraphWorkflowDocument } from '@decaf-ts/as-graph/shared';
 
 import { GraphWorkflowDocumentStore } from '../../document/GraphWorkflowDocumentStore';
 import { GraphWorkflowTransferService } from '../../services/GraphWorkflowTransferService';
@@ -99,7 +97,7 @@ describe('GraphHeaderbarComponent — import/export/templates wiring (UI5/UI6, S
     const fixture = render();
     const store = TestBed.inject(GraphWorkflowDocumentStore);
     const transfer = TestBed.inject(GraphWorkflowTransferService);
-    const spy = jest.spyOn(transfer, 'importJsonOrN8n');
+    const spy = vi.spyOn(transfer, 'importJsonOrN8n');
 
     const imported = documentOfTemplate('blank');
     const serialised = graphWorkflowDocumentSerializer(imported);
@@ -122,8 +120,8 @@ describe('GraphHeaderbarComponent — import/export/templates wiring (UI5/UI6, S
     const fixture = render();
     const store = TestBed.inject(GraphWorkflowDocumentStore);
     const transfer = TestBed.inject(GraphWorkflowTransferService);
-    const applySpy = jest.spyOn(transfer, 'applyTemplate');
-    const requested = jest.fn();
+    const applySpy = vi.spyOn(transfer, 'applyTemplate');
+    const requested = vi.fn();
     const emitted: GraphWorkflowDocument[] = [];
     fixture.componentInstance.templatesRequested.subscribe(requested);
     fixture.componentInstance.documentImported.subscribe((event) => emitted.push(event));
@@ -152,7 +150,7 @@ describe('GraphHeaderbarComponent — import/export/templates wiring (UI5/UI6, S
   it('surfaces a role="alert" message when an import fails', async () => {
     const fixture = render();
     const transfer = TestBed.inject(GraphWorkflowTransferService);
-    jest.spyOn(transfer, 'importJsonOrN8n').mockImplementation(() => {
+    vi.spyOn(transfer, 'importJsonOrN8n').mockImplementation(() => {
       throw new ValidationError('That file is not a workflow.');
     });
     const emitted: GraphWorkflowDocument[] = [];

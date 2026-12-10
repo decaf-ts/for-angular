@@ -25,32 +25,20 @@
  * The SSE transport is the jsdom-injectable {@link GRAPH_RUN_EVENT_SOURCE}
  * stub (jsdom ships no `EventSource`); HTTP is a routed `fetch` mock.
  */
+import { vi } from 'vitest';
+import type { Mock } from 'vitest';
 import { TestBed } from '@angular/core/testing';
-import {
-  AuthorizationError,
-  ForbiddenError,
-} from '@decaf-ts/core';
-import {
-  BadRequestError,
-  InternalError,
-  NotFoundError,
-  SerializationError,
-} from '@decaf-ts/db-decorators';
+import { AuthorizationError, ForbiddenError } from '@decaf-ts/core';
+import { BadRequestError, InternalError, NotFoundError, SerializationError } from '@decaf-ts/db-decorators';
 import type { GraphRunEventEnvelope } from '@decaf-ts/as-graph/shared';
 import { GraphExecutionEventType } from '@decaf-ts/as-graph/shared';
 
-import {
-  GRAPH_BACKEND_URL,
-  GraphBackendUnavailableError,
-} from '../execution/GraphExecutionService';
+import { GRAPH_BACKEND_URL, GraphBackendUnavailableError } from '../execution/GraphExecutionService';
 import { graphExecutionState } from '../execution/GraphExecutionStateService';
 import { graphRunLog } from '../execution/GraphRunLogStore';
 import { graphInspection } from '../execution/GraphInspectionStore';
 import { GraphRunClient } from './GraphRunClient';
-import {
-  GraphRunEventClient,
-  GRAPH_RUN_EVENT_SOURCE,
-} from './GraphRunEventClient';
+import { GraphRunEventClient, GRAPH_RUN_EVENT_SOURCE } from './GraphRunEventClient';
 import {
   graphRunState,
   graphRunStateSnapshot,
@@ -75,7 +63,7 @@ class StubEventSource {
   readonly options: unknown;
   onmessage: ((ev: { data: unknown }) => void) | null = null;
   onerror: (() => void) | null = null;
-  closeSpy = jest.fn();
+  closeSpy = vi.fn();
 
   constructor(url: string, options?: unknown) {
     this.url = url;
@@ -106,7 +94,7 @@ class StubEventSource {
 function envelope(
   sequence: number,
   type: GraphExecutionEventType,
-  extra: Record<string, unknown> = {},
+  extra: Record<string, unknown> = {}
 ): GraphRunEventEnvelope {
   return {
     runId: RUN_ID,
@@ -131,14 +119,14 @@ function httpResponse(body: unknown, status = 200): Response {
 }
 
 /** Creates the routed fetch mock shared by the client suites. */
-function routedFetch(routes: Array<(url: string, init?: RequestInit) => Response | null>): jest.Mock {
-  return jest.fn((url: string, init?: RequestInit) => {
+function routedFetch(routes: Array<(url: string, init?: RequestInit) => Response | null>): Mock {
+  return vi.fn((url: string, init?: RequestInit) => {
     for (const route of routes) {
       const response = route(url, init);
       if (response) return Promise.resolve(response);
     }
     return Promise.reject(new Error(`unexpected fetch: ${url}`));
-  }) as never as jest.Mock;
+  }) as never as Mock;
 }
 
 describe('GraphRunLifecycle (DECAF-50 §4.19 Angular run row)', () => {
@@ -167,7 +155,7 @@ describe('GraphRunLifecycle (DECAF-50 §4.19 Angular run row)', () => {
   });
 
   afterEach(() => {
-    jest.useRealTimers();
+    vi.useRealTimers();
     TestBed.resetTestingModule();
   });
 
@@ -183,9 +171,7 @@ describe('GraphRunLifecycle (DECAF-50 §4.19 Angular run row)', () => {
     it('posts the canonical document and resolves the 202 created-run shape', async () => {
       const fetchMock = routedFetch([
         (url, init) =>
-          url === `${BACKEND_URL}/graph/runs` && init?.method === 'POST'
-            ? httpResponse(created, 202)
-            : null,
+          url === `${BACKEND_URL}/graph/runs` && init?.method === 'POST' ? httpResponse(created, 202) : null,
       ]);
       globalThis.fetch = fetchMock as never as typeof globalThis.fetch;
 
@@ -200,7 +186,7 @@ describe('GraphRunLifecycle (DECAF-50 §4.19 Angular run row)', () => {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'include',
-        }),
+        })
       );
       const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
       expect(JSON.parse(String(init.body))).toEqual({
@@ -212,9 +198,7 @@ describe('GraphRunLifecycle (DECAF-50 §4.19 Angular run row)', () => {
     it('posts workflowId-only create requests without a workflow leg', async () => {
       const fetchMock = routedFetch([
         (url, init) =>
-          url === `${BACKEND_URL}/graph/runs` && init?.method === 'POST'
-            ? httpResponse(created, 202)
-            : null,
+          url === `${BACKEND_URL}/graph/runs` && init?.method === 'POST' ? httpResponse(created, 202) : null,
       ]);
       globalThis.fetch = fetchMock as never as typeof globalThis.fetch;
 
@@ -238,14 +222,10 @@ describe('GraphRunLifecycle (DECAF-50 §4.19 Angular run row)', () => {
       for (const payload of cases) {
         globalThis.fetch = routedFetch([
           (url, init) =>
-            url === `${BACKEND_URL}/graph/runs` && init?.method === 'POST'
-              ? httpResponse(payload, 202)
-              : null,
+            url === `${BACKEND_URL}/graph/runs` && init?.method === 'POST' ? httpResponse(payload, 202) : null,
         ]) as never as typeof globalThis.fetch;
         const client = TestBed.inject(GraphRunClient);
-        await expect(client.createRun({ workflowId: WORKFLOW_ID })).rejects.toThrow(
-          SerializationError,
-        );
+        await expect(client.createRun({ workflowId: WORKFLOW_ID })).rejects.toThrow(SerializationError);
       }
     });
 
@@ -256,31 +236,24 @@ describe('GraphRunLifecycle (DECAF-50 §4.19 Angular run row)', () => {
       [404, NotFoundError],
       [500, InternalError],
       [503, InternalError],
-    ] as const)(
-      'maps run create HTTP %s onto the Decaf error hierarchy',
-      async (status, errorType) => {
-        globalThis.fetch = routedFetch([
-          (url, init) =>
-            url === `${BACKEND_URL}/graph/runs` && init?.method === 'POST'
-              ? httpResponse('backend said no', status)
-              : null,
-        ]) as never as typeof globalThis.fetch;
-
-        const client = TestBed.inject(GraphRunClient);
-        const rejection = client.createRun({ workflowId: WORKFLOW_ID });
-        await expect(rejection).rejects.toThrow(errorType);
-      },
-    );
-
-    it('surfaces an unreachable backend as GraphBackendUnavailableError', async () => {
-      globalThis.fetch = jest.fn(() =>
-        Promise.reject(new TypeError('fetch failed')),
-      ) as never as typeof globalThis.fetch;
+    ] as const)('maps run create HTTP %s onto the Decaf error hierarchy', async (status, errorType) => {
+      globalThis.fetch = routedFetch([
+        (url, init) =>
+          url === `${BACKEND_URL}/graph/runs` && init?.method === 'POST'
+            ? httpResponse('backend said no', status)
+            : null,
+      ]) as never as typeof globalThis.fetch;
 
       const client = TestBed.inject(GraphRunClient);
-      await expect(client.createRun({ workflowId: WORKFLOW_ID })).rejects.toThrow(
-        GraphBackendUnavailableError,
-      );
+      const rejection = client.createRun({ workflowId: WORKFLOW_ID });
+      await expect(rejection).rejects.toThrow(errorType);
+    });
+
+    it('surfaces an unreachable backend as GraphBackendUnavailableError', async () => {
+      globalThis.fetch = vi.fn(() => Promise.reject(new TypeError('fetch failed'))) as never as typeof globalThis.fetch;
+
+      const client = TestBed.inject(GraphRunClient);
+      await expect(client.createRun({ workflowId: WORKFLOW_ID })).rejects.toThrow(GraphBackendUnavailableError);
     });
 
     it('reads run status from GET /graph/runs/:runId', async () => {
@@ -298,19 +271,15 @@ describe('GraphRunLifecycle (DECAF-50 §4.19 Angular run row)', () => {
       expect(status).toEqual({ runId: RUN_ID, workflowId: WORKFLOW_ID, status: 'running' });
       expect(fetchMock).toHaveBeenCalledWith(
         `${BACKEND_URL}/graph/runs/${RUN_ID}`,
-        expect.objectContaining({ method: 'GET', credentials: 'include' }),
+        expect.objectContaining({ method: 'GET', credentials: 'include' })
       );
     });
 
     it('resolves null run status for absent, failing, and unreachable runs', async () => {
-      const variants: Array<jest.Mock> = [
-        routedFetch([
-          (url) => (url === `${BACKEND_URL}/graph/runs/${RUN_ID}` ? httpResponse('gone', 404) : null),
-        ]),
-        routedFetch([
-          (url) => (url === `${BACKEND_URL}/graph/runs/${RUN_ID}` ? httpResponse('boom', 500) : null),
-        ]),
-        jest.fn(() => Promise.reject(new TypeError('fetch failed'))) as never as jest.Mock,
+      const variants: Array<Mock> = [
+        routedFetch([(url) => (url === `${BACKEND_URL}/graph/runs/${RUN_ID}` ? httpResponse('gone', 404) : null)]),
+        routedFetch([(url) => (url === `${BACKEND_URL}/graph/runs/${RUN_ID}` ? httpResponse('boom', 500) : null)]),
+        vi.fn(() => Promise.reject(new TypeError('fetch failed'))) as never as Mock,
       ];
       for (const fetchMock of variants) {
         globalThis.fetch = fetchMock as never as typeof globalThis.fetch;
@@ -371,7 +340,7 @@ describe('GraphRunLifecycle (DECAF-50 §4.19 Angular run row)', () => {
       expect(cancelled).toEqual(terminalRun);
       expect(fetchMock).toHaveBeenCalledWith(
         `${BACKEND_URL}/graph/runs/${RUN_ID}`,
-        expect.objectContaining({ method: 'DELETE', credentials: 'include' }),
+        expect.objectContaining({ method: 'DELETE', credentials: 'include' })
       );
       // Idempotent for terminal runs: the backend still returns the run.
       await expect(client.cancelRun(RUN_ID)).resolves.toEqual(terminalRun);
@@ -396,11 +365,21 @@ describe('GraphRunLifecycle (DECAF-50 §4.19 Angular run row)', () => {
       onTerminal: (envelope: GraphRunEventEnvelope) => void;
       onError: (error: unknown) => void;
     }): void {
-      TestBed.inject(GraphRunEventClient).connect(
-        { runId: RUN_ID, eventsUrl: EVENTS_URL },
-        handler,
-      );
+      TestBed.inject(GraphRunEventClient).connect({ runId: RUN_ID, eventsUrl: EVENTS_URL }, handler);
     }
+
+    it.each(['//evil.test/events', 'https://evil.test/events', '/\\evil.test/events'])(
+      'rejects unsafe event path %s before constructing EventSource',
+      (eventsUrl) => {
+        expect(() =>
+          TestBed.inject(GraphRunEventClient).connect(
+            { runId: RUN_ID, eventsUrl },
+            { onEvent: () => {}, onTerminal: () => {}, onError: () => {} }
+          )
+        ).toThrow(InternalError);
+        expect(StubEventSource.instances).toHaveLength(0);
+      }
+    );
 
     it('replays from sequence zero on first open and delivers envelopes in sequence order', () => {
       const seen: number[] = [];
@@ -431,11 +410,9 @@ describe('GraphRunLifecycle (DECAF-50 §4.19 Angular run row)', () => {
 
       TestBed.inject(GraphRunEventClient).connect(
         { runId: RUN_ID, eventsUrl: EVENTS_URL, afterSequence: 5 },
-        { onEvent: () => undefined, onTerminal: () => undefined, onError: () => undefined },
+        { onEvent: () => undefined, onTerminal: () => undefined, onError: () => undefined }
       );
-      expect(StubEventSource.instances[1].url).toBe(
-        `${BACKEND_URL}${EVENTS_URL}?afterSequence=5`,
-      );
+      expect(StubEventSource.instances[1].url).toBe(`${BACKEND_URL}${EVENTS_URL}?afterSequence=5`);
     });
 
     it('ignores out-of-contract frames without dispatching them', () => {
@@ -482,7 +459,7 @@ describe('GraphRunLifecycle (DECAF-50 §4.19 Angular run row)', () => {
     });
 
     it('reconnects from the last observed sequence after a mid-run drop', async () => {
-      jest.useFakeTimers();
+      vi.useFakeTimers();
       const seen: number[] = [];
       connect({
         onEvent: (e) => seen.push(e.sequence),
@@ -496,7 +473,7 @@ describe('GraphRunLifecycle (DECAF-50 §4.19 Angular run row)', () => {
       first.drop();
       expect(first.closeSpy).toHaveBeenCalledTimes(1);
 
-      await jest.advanceTimersByTimeAsync(1000);
+      await vi.advanceTimersByTimeAsync(1000);
       expect(StubEventSource.instances.length).toBe(2);
       const second = StubEventSource.instances[1];
       // Replay resumes after the last acknowledged sequence, so the backend
@@ -505,13 +482,13 @@ describe('GraphRunLifecycle (DECAF-50 §4.19 Angular run row)', () => {
 
       second.emit(JSON.stringify(envelope(3, GraphExecutionEventType.NODE_COMPLETED, { nodeId: 'n1' })));
       second.drop();
-      await jest.advanceTimersByTimeAsync(1000);
+      await vi.advanceTimersByTimeAsync(1000);
       expect(StubEventSource.instances[2].url).toBe(`${BACKEND_URL}${EVENTS_URL}?afterSequence=3`);
       expect(seen).toEqual([1, 2, 3]);
     });
 
     it('exhausts the reconnect budget (3 retries), reports onError, then polls run status', async () => {
-      jest.useFakeTimers();
+      vi.useFakeTimers();
       const errors: unknown[] = [];
       const events: GraphRunEventEnvelope[] = [];
       const terminals: GraphRunEventEnvelope[] = [];
@@ -521,7 +498,7 @@ describe('GraphRunLifecycle (DECAF-50 §4.19 Angular run row)', () => {
         onError: (err) => errors.push(err),
       });
 
-      const statusFetch = jest.fn((url: string) =>
+      const statusFetch = vi.fn((url: string) =>
         url === `${BACKEND_URL}/graph/runs/${RUN_ID}`
           ? Promise.resolve(
               httpResponse({
@@ -529,19 +506,19 @@ describe('GraphRunLifecycle (DECAF-50 §4.19 Angular run row)', () => {
                 workflowId: WORKFLOW_ID,
                 status: 'succeeded',
                 result: { runId: RUN_ID, workflowId: WORKFLOW_ID, status: 'succeeded' },
-              }),
+              })
             )
-          : Promise.reject(new Error(`unexpected fetch: ${url}`)),
-      ) as never as jest.Mock;
+          : Promise.reject(new Error(`unexpected fetch: ${url}`))
+      ) as never as Mock;
       globalThis.fetch = statusFetch as never as typeof globalThis.fetch;
 
       // Initial open + three reconnect attempts, each dropping immediately.
       StubEventSource.instances[0].drop();
-      await jest.advanceTimersByTimeAsync(1000);
+      await vi.advanceTimersByTimeAsync(1000);
       StubEventSource.instances[1].drop();
-      await jest.advanceTimersByTimeAsync(1000);
+      await vi.advanceTimersByTimeAsync(1000);
       StubEventSource.instances[2].drop();
-      await jest.advanceTimersByTimeAsync(1000);
+      await vi.advanceTimersByTimeAsync(1000);
       StubEventSource.instances[3].drop();
 
       // Budget exhausted: no fifth source, one onError, polling takes over.
@@ -550,11 +527,11 @@ describe('GraphRunLifecycle (DECAF-50 §4.19 Angular run row)', () => {
       expect(errors[0]).toBeInstanceOf(GraphBackendUnavailableError);
       expect((errors[0] as Error).message).toContain('after 3 retries');
 
-      await jest.advanceTimersByTimeAsync(1000);
+      await vi.advanceTimersByTimeAsync(1000);
       expect(statusFetch).toHaveBeenCalledTimes(1);
       expect(statusFetch).toHaveBeenCalledWith(
         `${BACKEND_URL}/graph/runs/${RUN_ID}`,
-        expect.objectContaining({ method: 'GET' }),
+        expect.objectContaining({ method: 'GET' })
       );
 
       // The polled terminal status is mapped onto the matching synthetic
@@ -567,12 +544,12 @@ describe('GraphRunLifecycle (DECAF-50 §4.19 Angular run row)', () => {
         status: 'succeeded',
       });
 
-      await jest.advanceTimersByTimeAsync(3000);
+      await vi.advanceTimersByTimeAsync(3000);
       expect(statusFetch).toHaveBeenCalledTimes(1);
     });
 
     it('maps non-terminal polled statuses onto synthetic live events', async () => {
-      jest.useFakeTimers();
+      vi.useFakeTimers();
       const events: GraphRunEventEnvelope[] = [];
       connect({
         onEvent: (e) => events.push(e),
@@ -580,72 +557,67 @@ describe('GraphRunLifecycle (DECAF-50 §4.19 Angular run row)', () => {
         onError: () => undefined,
       });
 
-      globalThis.fetch = jest.fn(() =>
-        Promise.resolve(
-          httpResponse({ runId: RUN_ID, workflowId: WORKFLOW_ID, status: 'running' }),
-        ),
+      globalThis.fetch = vi.fn(() =>
+        Promise.resolve(httpResponse({ runId: RUN_ID, workflowId: WORKFLOW_ID, status: 'running' }))
       ) as never as typeof globalThis.fetch;
 
       StubEventSource.instances[0].drop();
-      await jest.advanceTimersByTimeAsync(1000);
+      await vi.advanceTimersByTimeAsync(1000);
       StubEventSource.instances[1].drop();
-      await jest.advanceTimersByTimeAsync(1000);
+      await vi.advanceTimersByTimeAsync(1000);
       StubEventSource.instances[2].drop();
-      await jest.advanceTimersByTimeAsync(1000);
+      await vi.advanceTimersByTimeAsync(1000);
       StubEventSource.instances[3].drop();
 
-      await jest.advanceTimersByTimeAsync(1000);
+      await vi.advanceTimersByTimeAsync(1000);
       expect(events).toHaveLength(1);
       expect(events[0].type).toBe(GraphExecutionEventType.WORKFLOW_STARTED);
       expect(events[0].runId).toBe(RUN_ID);
 
       // The poller keeps walking while the run is not terminal.
-      await jest.advanceTimersByTimeAsync(1000);
+      await vi.advanceTimersByTimeAsync(1000);
       expect(events).toHaveLength(2);
     });
 
     it.each([
       ['failed', GraphExecutionEventType.WORKFLOW_FAILED],
       ['cancelled', GraphExecutionEventType.WORKFLOW_CANCELLED],
-    ] as const)(
-      'maps the polled %s status onto the %s synthetic terminal event',
-      async (status, expectedType) => {
-        jest.useFakeTimers();
-        const terminals: GraphRunEventEnvelope[] = [];
-        connect({
-          onEvent: () => undefined,
-          onTerminal: (e) => terminals.push(e),
-          onError: () => undefined,
-        });
+    ] as const)('maps the polled %s status onto the %s synthetic terminal event', async (status, expectedType) => {
+      vi.useFakeTimers();
+      const terminals: GraphRunEventEnvelope[] = [];
+      connect({
+        onEvent: () => undefined,
+        onTerminal: (e) => terminals.push(e),
+        onError: () => undefined,
+      });
 
-        globalThis.fetch = jest.fn(() =>
-          Promise.resolve(
-            httpResponse({
-              runId: RUN_ID,
-              workflowId: WORKFLOW_ID,
-              status,
-              error: { name: 'Error', message: 'boom' },
-            }),
-          ),
-        ) as never as typeof globalThis.fetch;
+      globalThis.fetch = vi.fn(() =>
+        Promise.resolve(
+          httpResponse({
+            runId: RUN_ID,
+            workflowId: WORKFLOW_ID,
+            status,
+            error: { name: 'Error', message: 'boom' },
+          })
+        )
+      ) as never as typeof globalThis.fetch;
 
-        StubEventSource.instances[0].drop();
-        await jest.advanceTimersByTimeAsync(1000);
-        StubEventSource.instances[1].drop();
-        await jest.advanceTimersByTimeAsync(1000);
-        StubEventSource.instances[2].drop();
-        await jest.advanceTimersByTimeAsync(1000);
-        StubEventSource.instances[3].drop();
-        await jest.advanceTimersByTimeAsync(1000);
+      StubEventSource.instances[0].drop();
+      await vi.advanceTimersByTimeAsync(1000);
+      StubEventSource.instances[1].drop();
+      await vi.advanceTimersByTimeAsync(1000);
+      StubEventSource.instances[2].drop();
+      await vi.advanceTimersByTimeAsync(1000);
+      StubEventSource.instances[3].drop();
+      await vi.advanceTimersByTimeAsync(1000);
 
-        expect(terminals).toHaveLength(1);
-        expect(terminals[0].type).toBe(expectedType);
-        expect(terminals[0].error).toEqual({ name: 'Error', message: 'boom' });
-      },
-    );
+      expect(terminals).toHaveLength(1);
+      expect(terminals[0].type).toBe(expectedType);
+      expect(terminals[0].error).toEqual({ name: 'Error', message: 'boom' });
+    });
 
     it('clears all bookkeeping on disconnect: no delivery, no reconnect, no further polls', async () => {
-      jest.useFakeTimers();
+      vi.useFakeTimers();
       const seen: number[] = [];
       connect({
         onEvent: (e) => seen.push(e.sequence),
@@ -653,33 +625,31 @@ describe('GraphRunLifecycle (DECAF-50 §4.19 Angular run row)', () => {
         onError: () => undefined,
       });
 
-      globalThis.fetch = jest.fn(() =>
-        Promise.resolve(
-          httpResponse({ runId: RUN_ID, workflowId: WORKFLOW_ID, status: 'running' }),
-        ),
+      globalThis.fetch = vi.fn(() =>
+        Promise.resolve(httpResponse({ runId: RUN_ID, workflowId: WORKFLOW_ID, status: 'running' }))
       ) as never as typeof globalThis.fetch;
 
       // Exhaust the budget so both a reconnect timer and the poller exist.
       StubEventSource.instances[0].drop();
-      await jest.advanceTimersByTimeAsync(1000);
+      await vi.advanceTimersByTimeAsync(1000);
       StubEventSource.instances[1].drop();
-      await jest.advanceTimersByTimeAsync(1000);
+      await vi.advanceTimersByTimeAsync(1000);
       StubEventSource.instances[2].drop();
-      await jest.advanceTimersByTimeAsync(1000);
+      await vi.advanceTimersByTimeAsync(1000);
       StubEventSource.instances[3].drop();
 
       TestBed.inject(GraphRunEventClient).disconnect(RUN_ID);
       expect(StubEventSource.instances[3].closeSpy).toHaveBeenCalled();
 
-      const fetchCalls = (globalThis.fetch as never as jest.Mock).mock.calls.length;
+      const fetchCalls = (globalThis.fetch as never as Mock).mock.calls.length;
       StubEventSource.instances[1].emit(
-        JSON.stringify(envelope(9, GraphExecutionEventType.NODE_STARTED, { nodeId: 'n1' })),
+        JSON.stringify(envelope(9, GraphExecutionEventType.NODE_STARTED, { nodeId: 'n1' }))
       );
-      await jest.advanceTimersByTimeAsync(5000);
+      await vi.advanceTimersByTimeAsync(5000);
 
       expect(seen).toEqual([]);
       expect(StubEventSource.instances.length).toBe(4);
-      expect((globalThis.fetch as never as jest.Mock).mock.calls.length).toBe(fetchCalls);
+      expect((globalThis.fetch as never as Mock).mock.calls.length).toBe(fetchCalls);
     });
 
     it('rejects a second live connection for the same run with a Decaf InternalError', () => {
@@ -731,32 +701,30 @@ describe('GraphRunLifecycle (DECAF-50 §4.19 Angular run row)', () => {
     it('folds run envelopes into the legacy canvas stores through the shared mapper', () => {
       graphRunState.beginObservation({ runId: RUN_ID, workflowId: WORKFLOW_ID, status: 'queued' });
 
-      graphRunState.applyEvent(
-        envelope(1, GraphExecutionEventType.NODE_STARTED, { nodeId: 'n1' }),
-      );
+      graphRunState.applyEvent(envelope(1, GraphExecutionEventType.NODE_STARTED, { nodeId: 'n1' }));
       graphRunState.applyEvent(
         envelope(2, GraphExecutionEventType.EDGE_VALUE_ROUTED, {
           edgeId: 'e1',
           payload: { value: 'hello' },
-        }),
+        })
       );
       graphRunState.applyEvent(
         envelope(3, GraphExecutionEventType.NODE_COMPLETED, {
           nodeId: 'n1',
           payload: { outputs: { upper: 'HELLO' } },
-        }),
+        })
       );
       graphRunState.applyEvent(
         envelope(4, GraphExecutionEventType.NODE_FAILED, {
           nodeId: 'n2',
           error: { name: 'Error', message: 'boom' },
-        }),
+        })
       );
       graphRunState.applyEvent(
         envelope(5, GraphExecutionEventType.NODE_STATE_CHANGED, {
           nodeId: 'n3',
           payload: { state: 'running' },
-        }),
+        })
       );
 
       const nodes = graphExecutionState.nodeStates();
@@ -780,13 +748,11 @@ describe('GraphRunLifecycle (DECAF-50 §4.19 Angular run row)', () => {
         runId: RUN_ID,
         workflowId: WORKFLOW_ID,
       };
-      graphRunState.applyEvent(
-        envelope(1, GraphExecutionEventType.GRAPH_RUN_LOG, { payload: entry }),
-      );
+      graphRunState.applyEvent(envelope(1, GraphExecutionEventType.GRAPH_RUN_LOG, { payload: entry }));
       graphRunState.applyEvent(
         envelope(2, GraphExecutionEventType.GRAPH_RUN_LOG, {
           payload: { ...entry, level: 'warn', message: 'second' },
-        }),
+        })
       );
 
       const entries = graphRunLog.entries();
@@ -803,12 +769,12 @@ describe('GraphRunLifecycle (DECAF-50 §4.19 Angular run row)', () => {
       // change detection, and an undefined level aborted the whole canvas
       // render (SAA-767).
       graphRunState.applyEvent(
-        envelope(1, GraphExecutionEventType.GRAPH_RUN_LOG, { payload: { nonSerializable: true } }),
+        envelope(1, GraphExecutionEventType.GRAPH_RUN_LOG, { payload: { nonSerializable: true } })
       );
       graphRunState.applyEvent(
         envelope(2, GraphExecutionEventType.GRAPH_RUN_LOG, {
           payload: { truncated: true, originalLength: 4096 },
-        }),
+        })
       );
 
       const entries = graphRunLog.entries();
@@ -830,14 +796,10 @@ describe('GraphRunLifecycle (DECAF-50 §4.19 Angular run row)', () => {
       graphRunState.applyEvent(envelope(1, GraphExecutionEventType.WORKFLOW_STARTED));
       expect(graphRunState.status()).toBe('running');
 
-      graphRunState.applyEvent(
-        envelope(2, GraphExecutionEventType.NODE_STARTED, { nodeId: 'n1' }),
-      );
+      graphRunState.applyEvent(envelope(2, GraphExecutionEventType.NODE_STARTED, { nodeId: 'n1' }));
       expect(graphRunState.status()).toBe('running');
 
-      graphRunState.applyEvent(
-        envelope(3, GraphExecutionEventType.WORKFLOW_COMPLETED),
-      );
+      graphRunState.applyEvent(envelope(3, GraphExecutionEventType.WORKFLOW_COMPLETED));
       expect(graphRunState.status()).toBe('succeeded');
 
       // The envelope's own ownership keys stay authoritative through the fold.
@@ -852,7 +814,7 @@ describe('GraphRunLifecycle (DECAF-50 §4.19 Angular run row)', () => {
       graphRunState.applyEvent(
         envelope(1, GraphExecutionEventType.WORKFLOW_FAILED, {
           error: { name: 'Error', message: 'engine blew up' },
-        }),
+        })
       );
       expect(graphRunState.lastError()).toEqual({ name: 'Error', message: 'engine blew up' });
       expect(graphRunState.status()).toBe('failed');
@@ -1036,9 +998,7 @@ describe('GraphRunLifecycle (DECAF-50 §4.19 Angular run row)', () => {
       expect(nodes['n1'].status).toBe('succeeded');
       expect(nodes['n2'].status).toBe('skipped');
       expect(graphExecutionState.edgeStates()['e1'].status).toBe('skipped');
-      expect(
-        Object.values(nodes).filter((state) => state.status === 'failed'),
-      ).toHaveLength(0);
+      expect(Object.values(nodes).filter((state) => state.status === 'failed')).toHaveLength(0);
     });
 
     it('maps run event types onto run lifecycle statuses', () => {
@@ -1070,7 +1030,7 @@ describe('GraphRunLifecycle (DECAF-50 §4.19 Angular run row)', () => {
           },
           onTerminal: (e) => graphRunState.applyEvent(e),
           onError: () => undefined,
-        },
+        }
       );
       graphRunState.beginObservation({ runId: RUN_ID, workflowId: WORKFLOW_ID, status: 'queued' });
 
@@ -1086,15 +1046,11 @@ describe('GraphRunLifecycle (DECAF-50 §4.19 Angular run row)', () => {
               runId: RUN_ID,
               workflowId: WORKFLOW_ID,
             },
-          }),
-        ),
+          })
+        )
       );
-      source.emit(
-        JSON.stringify(envelope(3, GraphExecutionEventType.NODE_STARTED, { nodeId: 'n1' })),
-      );
-      source.emit(
-        JSON.stringify(envelope(4, GraphExecutionEventType.WORKFLOW_COMPLETED)),
-      );
+      source.emit(JSON.stringify(envelope(3, GraphExecutionEventType.NODE_STARTED, { nodeId: 'n1' })));
+      source.emit(JSON.stringify(envelope(4, GraphExecutionEventType.WORKFLOW_COMPLETED)));
 
       expect(seen.map((e) => e.sequence)).toEqual([1, 2, 3, 4]);
       expect(source.closeSpy).toHaveBeenCalledTimes(1);

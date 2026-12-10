@@ -7,6 +7,7 @@
  * hover handlers keep `hoveredGhostId` correct without clobbering another ghost's
  * hover.
  */
+import { vi } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { GraphGhostNodeTemplateComponent } from './graph-ghost-node-template.component';
@@ -170,7 +171,7 @@ describe('GraphGhostNodeTemplateComponent — R2-3(5) hover-only visibility', ()
 
   it('requests the add-node palette for the ghost parent when activated', () => {
     const fixture = renderGhost('ghost-loop-1', 'loop-1');
-    const event = { preventDefault: jest.fn(), stopPropagation: jest.fn() } as unknown as Event;
+    const event = { preventDefault: vi.fn(), stopPropagation: vi.fn() } as unknown as Event;
 
     fixture.componentInstance.onAddNode(event);
 

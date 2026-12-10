@@ -163,7 +163,9 @@ export class GraphNodeInspectionComponent {
   private readonly pinning = inject(GraphNodePinningService);
 
   /** The shared inspection store driving which node is shown. */
-  protected readonly store = graphInspection;
+  protected get store(): typeof graphInspection {
+    return graphInspection;
+  }
 
   /** Run-result lifecycle state (drives the empty/failed run panes, G3-12). */
   readonly runState = input<GraphInspectionRunState>('idle');

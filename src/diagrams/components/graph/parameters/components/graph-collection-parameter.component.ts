@@ -8,7 +8,7 @@ import {
   Output,
   inject,
 } from '@angular/core';
-import { IonButton } from '@ionic/angular/standalone';
+import { IonButton } from '@ionic/angular';
 import type {
   GraphJsonValue,
   GraphParameterDefinition,

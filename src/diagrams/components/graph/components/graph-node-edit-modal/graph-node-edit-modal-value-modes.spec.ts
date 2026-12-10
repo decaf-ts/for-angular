@@ -8,8 +8,10 @@
  * visibility DSL, and persists a `CodeCondition` into `parameters.condition` for
  * condition nodes.
  */
+import { vi } from 'vitest';
+import type { Mock } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ModalController } from '@ionic/angular/standalone';
+import { ModalController } from '@ionic/angular';
 import { PortDirection, type GraphParameterDefinition } from '@decaf-ts/as-graph/shared';
 
 import {
@@ -57,9 +59,9 @@ function render(overrides: {
   parameters?: Record<string, unknown>;
 }): {
   fixture: ComponentFixture<GraphNodeEditModalComponent>;
-  dismiss: jest.Mock;
+  dismiss: Mock;
 } {
-  const dismiss = jest.fn();
+  const dismiss = vi.fn();
   TestBed.configureTestingModule({
     providers: [{ provide: ModalController, useValue: { dismiss } }],
   });
@@ -77,7 +79,7 @@ function render(overrides: {
 }
 
 /** Returns the `GraphNodeEditResult` the modal dismissed with. */
-function savedResult(dismiss: jest.Mock): GraphNodeEditResult {
+function savedResult(dismiss: Mock): GraphNodeEditResult {
   expect(dismiss).toHaveBeenCalledTimes(1);
   return dismiss.mock.calls[0][0] as GraphNodeEditResult;
 }

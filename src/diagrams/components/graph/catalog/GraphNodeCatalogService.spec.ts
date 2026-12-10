@@ -10,6 +10,7 @@
  * - a throwing source lands `failed` with the classified error and still rejects;
  * - a healthy load lands `ready`, and a later success clears a prior failure.
  */
+import { vi } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { SerializationError } from '@decaf-ts/db-decorators';
 import type { GraphNodeManifest } from '@decaf-ts/as-graph/shared';
@@ -45,7 +46,7 @@ function buildService(source: Partial<GraphNodeCatalogSource>): GraphNodeCatalog
 describe('GraphNodeCatalogService (G3-26/G3-27 status surface)', () => {
   it('lands ready with the manifests and no failure on a healthy load', async () => {
     const service = buildService({
-      fetchManifests: jest.fn(async () => [manifest('core.utility.code')]),
+      fetchManifests: vi.fn(async () => [manifest('core.utility.code')]),
     });
 
     await service.refresh();
@@ -63,7 +64,7 @@ describe('GraphNodeCatalogService (G3-26/G3-27 status surface)', () => {
       message: 'backend offline',
     };
     const service = buildService({
-      fetchManifests: jest.fn(async () => [manifest('core.utility.code')]),
+      fetchManifests: vi.fn(async () => [manifest('core.utility.code')]),
       failure: () => failure,
     });
 
@@ -77,7 +78,7 @@ describe('GraphNodeCatalogService (G3-26/G3-27 status surface)', () => {
 
   it('lands failed + backend-down when the source throws a catalogue outage', async () => {
     const service = buildService({
-      fetchManifests: jest.fn(async () => {
+      fetchManifests: vi.fn(async () => {
         throw new GraphCatalogueUnavailableError('GET graph/node-types');
       }),
     });
@@ -90,7 +91,7 @@ describe('GraphNodeCatalogService (G3-26/G3-27 status surface)', () => {
 
   it('lands failed + malformed-response when the source throws out of contract', async () => {
     const service = buildService({
-      fetchManifests: jest.fn(async () => {
+      fetchManifests: vi.fn(async () => {
         throw new SerializationError('list response is out of contract');
       }),
     });
@@ -104,7 +105,7 @@ describe('GraphNodeCatalogService (G3-26/G3-27 status surface)', () => {
   it('clears the failure and returns to ready after a later successful refresh', async () => {
     let fail = true;
     const service = buildService({
-      fetchManifests: jest.fn(async () => {
+      fetchManifests: vi.fn(async () => {
         if (fail) throw new GraphCatalogueUnavailableError('GET graph/node-types');
         return [manifest('core.utility.code')];
       }),
@@ -121,7 +122,7 @@ describe('GraphNodeCatalogService (G3-26/G3-27 status surface)', () => {
   });
 
   it('load is idempotent: it never refetches a populated store', async () => {
-    const fetchManifests = jest.fn(async () => [manifest('core.utility.code')]);
+    const fetchManifests = vi.fn(async () => [manifest('core.utility.code')]);
     const service = buildService({ fetchManifests });
 
     await service.load();

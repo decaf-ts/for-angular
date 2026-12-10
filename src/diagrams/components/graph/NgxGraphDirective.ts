@@ -1,7 +1,7 @@
 import { Directive, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { LoggedClass } from '@decaf-ts/logging';
-import { IMenuItem } from '@decaf-ts/for-angular';
+import { IDcfMenuItem as IMenuItem } from '@decaf-ts/for-angular';
 /**
  * Abstract base directive for graph page-level components: wires the activated
  * route and the shared logging base so concrete graph pages share navigation

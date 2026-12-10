@@ -13,6 +13,8 @@
  *   (`digest`, `GraphNodeNotFoundError` on unknown kinds) and every catalogue
  *   status (`unloaded`/`loading`/`ready`/`failed`).
  */
+import { vi } from 'vitest';
+import type { Mock } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import {
   BadRequestError,
@@ -48,7 +50,7 @@ const fs = require('fs');
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const path = require('path');
 const APP_CONFIG_SOURCE = fs.readFileSync(
-  path.resolve(__dirname, '../../../../app/app.config.ts'),
+  path.resolve(process.cwd(), 'src/app/app.config.ts'),
   'utf-8',
 );
 
@@ -212,11 +214,11 @@ describe('GraphRunCatalogBinding (DECAF-50 §4.19 — GRAPH_NODE_CATALOG_SOURCE 
     });
 
     it('loads manifests from GET /graph/node-types and turns the store ready', async () => {
-      const fetchMock = jest.fn((url: string, init?: RequestInit) =>
+      const fetchMock = vi.fn((url: string, init?: RequestInit) =>
         url === `${BACKEND_URL}/graph/node-types` && init?.method !== 'POST'
           ? Promise.resolve(httpResponse([MANIFEST_C, MANIFEST_A]))
           : Promise.reject(new Error(`unexpected fetch: ${url}`),
-          )) as never as jest.Mock;
+          )) as never as Mock;
       globalThis.fetch = fetchMock as never as typeof globalThis.fetch;
 
       expect(store.signals.status()).toBe('unloaded');
@@ -239,7 +241,7 @@ describe('GraphRunCatalogBinding (DECAF-50 §4.19 — GRAPH_NODE_CATALOG_SOURCE 
     });
 
     it('accepts wrapped manifest payloads (nodes/manifests keys)', async () => {
-      globalThis.fetch = jest.fn(() =>
+      globalThis.fetch = vi.fn(() =>
         Promise.resolve(httpResponse({ nodes: [MANIFEST_B] })),
       ) as never as typeof globalThis.fetch;
 
@@ -249,7 +251,7 @@ describe('GraphRunCatalogBinding (DECAF-50 §4.19 — GRAPH_NODE_CATALOG_SOURCE 
 
     it('walks unloaded → loading → ready while the source is in flight', async () => {
       let release!: (response: Response) => void;
-      globalThis.fetch = jest.fn(
+      globalThis.fetch = vi.fn(
         () =>
           new Promise<Response>((resolve) => {
             release = resolve;
@@ -265,12 +267,12 @@ describe('GraphRunCatalogBinding (DECAF-50 §4.19 — GRAPH_NODE_CATALOG_SOURCE 
     });
 
     it('re-fetches on refresh and marks the store failed on source errors', async () => {
-      globalThis.fetch = jest.fn(() => Promise.resolve(httpResponse([MANIFEST_A]))) as never as typeof globalThis.fetch;
+      globalThis.fetch = vi.fn(() => Promise.resolve(httpResponse([MANIFEST_A]))) as never as typeof globalThis.fetch;
       await service.load();
       await service.refresh();
-      expect((globalThis.fetch as never as jest.Mock).mock.calls.length).toBe(2);
+      expect((globalThis.fetch as never as Mock).mock.calls.length).toBe(2);
 
-      globalThis.fetch = jest.fn(() =>
+      globalThis.fetch = vi.fn(() =>
         Promise.reject(new TypeError('fetch failed')),
       ) as never as typeof globalThis.fetch;
       await expect(service.refresh()).rejects.toThrow(GraphCatalogueUnavailableError);
@@ -284,7 +286,7 @@ describe('GraphRunCatalogBinding (DECAF-50 §4.19 — GRAPH_NODE_CATALOG_SOURCE 
     ] as const)(
       'maps catalogue HTTP %s failures onto the Decaf error hierarchy and marks the store failed',
       async (status, errorType) => {
-        globalThis.fetch = jest.fn(() =>
+        globalThis.fetch = vi.fn(() =>
           Promise.resolve(httpResponse('catalogue exploded', status)),
         ) as never as typeof globalThis.fetch;
 
@@ -294,11 +296,11 @@ describe('GraphRunCatalogBinding (DECAF-50 §4.19 — GRAPH_NODE_CATALOG_SOURCE 
     );
 
     it('invokes declared node methods through POST /graph/node-types/:kind/methods/:method', async () => {
-      globalThis.fetch = jest.fn((url: string, init?: RequestInit) =>
+      globalThis.fetch = vi.fn((url: string, init?: RequestInit) =>
         url === `${BACKEND_URL}/graph/node-types/core.utility.code/methods/run`
           ? Promise.resolve(httpResponse({ echoed: true }))
           : Promise.reject(new Error(`unexpected fetch: ${url}`)),
-      ) as never as jest.Mock;
+      ) as never as Mock;
       globalThis.fetch = globalThis.fetch as never as typeof globalThis.fetch;
 
       const result = await service.invokeMethod('core.utility.code', 'run', { count: 1 });
@@ -312,13 +314,13 @@ describe('GraphRunCatalogBinding (DECAF-50 §4.19 — GRAPH_NODE_CATALOG_SOURCE 
           credentials: 'include',
         }),
       );
-      const [, init] = (globalThis.fetch as never as jest.Mock).mock
+      const [, init] = (globalThis.fetch as never as Mock).mock
         .calls[0] as [string, RequestInit];
       expect(JSON.parse(String(init.body))).toEqual({ count: 1 });
     });
 
     it('resolves loaded node instances through the store and rejects unknown kinds', async () => {
-      globalThis.fetch = jest.fn(() =>
+      globalThis.fetch = vi.fn(() =>
         Promise.resolve(httpResponse([MANIFEST_A])),
       ) as never as typeof globalThis.fetch;
       await service.load();

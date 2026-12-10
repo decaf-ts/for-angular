@@ -1,3 +1,4 @@
+import { vi } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { GRAPH_BACKEND_URL } from '../execution/GraphExecutionService';
 import { GraphSaveService } from './GraphSaveService';
@@ -69,7 +70,7 @@ describe('GraphSaveService', () => {
   });
 
   it('PUTs the canonical wrapper to /graph/workflows/:id and returns the save result', async () => {
-    const fetchMock = jest.fn().mockResolvedValue(
+    const fetchMock = vi.fn().mockResolvedValue(
       mockResponse(JSON.stringify({ workflowId: 'wf1', savedAt: '2024-01-01' }), 200),
     );
     globalThis.fetch = fetchMock as unknown as typeof globalThis.fetch;
@@ -93,7 +94,7 @@ describe('GraphSaveService', () => {
   });
 
   it('saves the exact document store snapshot through the canonical route', async () => {
-    const fetchMock = jest.fn().mockResolvedValue(
+    const fetchMock = vi.fn().mockResolvedValue(
       mockResponse(JSON.stringify({ workflowId: 'wf1', savedAt: '2024-01-01' }), 200),
     );
     globalThis.fetch = fetchMock as unknown as typeof globalThis.fetch;
@@ -120,7 +121,7 @@ describe('GraphSaveService', () => {
   });
 
   it('sets saving signal during save', async () => {
-    globalThis.fetch = jest.fn().mockResolvedValue(
+    globalThis.fetch = vi.fn().mockResolvedValue(
       mockResponse(JSON.stringify({ workflowId: 'wf1', savedAt: '2024-01-01' }), 200),
     ) as unknown as typeof globalThis.fetch;
 
@@ -132,7 +133,7 @@ describe('GraphSaveService', () => {
   });
 
   it('throws a Decaf InternalError on non-OK response', async () => {
-    globalThis.fetch = jest.fn().mockResolvedValue(
+    globalThis.fetch = vi.fn().mockResolvedValue(
       mockResponse('Internal error', 500),
     ) as unknown as typeof globalThis.fetch;
 
@@ -142,7 +143,7 @@ describe('GraphSaveService', () => {
   });
 
   it('loads the persisted canonical wrapper and resolves null on 404', async () => {
-    const fetchMock = jest
+    const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(mockResponse('Not found', 404))
       .mockResolvedValueOnce(mockResponse(JSON.stringify(makeSnapshot()), 200));
@@ -160,7 +161,7 @@ describe('GraphSaveService', () => {
   });
 
   it('posts only the canonical wrapper shape (no legacy state/definition keys on the wire)', async () => {
-    const fetchMock = jest.fn().mockResolvedValue(
+    const fetchMock = vi.fn().mockResolvedValue(
       mockResponse(JSON.stringify({ workflowId: 'wf1', savedAt: '2024-01-01' }), 200),
     );
     globalThis.fetch = fetchMock as unknown as typeof globalThis.fetch;

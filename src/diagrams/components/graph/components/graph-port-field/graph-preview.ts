@@ -1,7 +1,4 @@
-import type {
-  GraphJsonValue,
-  GraphValueTemplateLanguage,
-} from '@decaf-ts/as-graph/shared';
+import type { GraphJsonValue, GraphValueTemplateLanguage } from '@decaf-ts/as-graph/shared';
 
 /** Sample data an expression/template preview is evaluated against. */
 export interface GraphPreviewContext {
@@ -70,8 +67,7 @@ function previewScopeOf(context: GraphPreviewContext | null | undefined): Record
   };
 }
 
-const PREVIEW_PATH_PATTERN =
-  /^\$[A-Za-z_$][\w$]*(?:\.([A-Za-z_$][\w$]*)|\[\s*(['"])([^'"]+)\2\s*\]|\[\s*(\d+)\s*\])*$/;
+const PREVIEW_PATH_PATTERN = /^\$[A-Za-z_$][\w$]*(?:\.([A-Za-z_$][\w$]*)|\[\s*(['"])([^'"]+)\2\s*\]|\[\s*(\d+)\s*\])*$/;
 
 function readPreviewPath(scope: Record<string, unknown>, token: string): unknown {
   if (!PREVIEW_PATH_PATTERN.test(token)) return undefined;
@@ -103,12 +99,8 @@ export function graphTemplatePreviewOf(
 ): GraphPreviewResult {
   const scope = previewScopeOf(context);
   const text = body
-    .replace(/\{\{\s*([^}]+?)\s*\}\}/g, (_whole, token: string) =>
-      replaceTemplateToken(token, scope)
-    )
-    .replace(/\$\{\s*([^}]+?)\s*\}/g, (_whole, token: string) =>
-      replaceTemplateToken(token, scope)
-    );
+    .replace(/\{\{\s*([^}]+?)\s*\}\}/g, (_whole, token: string) => replaceTemplateToken(token, scope))
+    .replace(/\$\{\s*([^}]+?)\s*\}/g, (_whole, token: string) => replaceTemplateToken(token, scope));
   return { ok: true, text };
 }
 
@@ -126,21 +118,8 @@ export function graphExpressionPreviewOf(
   const scope = previewScopeOf(context);
   try {
     const hasReturn = /\breturn\b/.test(code);
-    const fn = new Function(
-      '$input',
-      '$vars',
-      '$item',
-      '$index',
-      '$node',
-      hasReturn ? code : `return (${code});`
-    );
-    const value = fn(
-      scope['$input'],
-      scope['$vars'],
-      scope['$item'],
-      scope['$index'],
-      scope['$node']
-    );
+    const fn = new Function('$input', '$vars', '$item', '$index', '$node', hasReturn ? code : `return (${code});`);
+    const value = fn(scope['$input'], scope['$vars'], scope['$item'], scope['$index'], scope['$node']);
     return { ok: true, text: graphPreviewTextOf(value), value };
   } catch (error) {
     return { ok: false, text: (error as Error).message };
@@ -148,12 +127,7 @@ export function graphExpressionPreviewOf(
 }
 
 /** Builds the human-readable summary of a graphical condition. */
-export function graphConditionSummaryOf(
-  left: string,
-  op: string,
-  right: string,
-  exists: boolean
-): string {
+export function graphConditionSummaryOf(left: string, op: string, right: string, exists: boolean): string {
   if (!left && !right) return '';
   if (exists) return `${left} exists`;
   return `${left} ${op} ${right}`.trim();

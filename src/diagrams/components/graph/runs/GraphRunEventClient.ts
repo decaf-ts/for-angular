@@ -23,20 +23,14 @@
 import { Injectable, InjectionToken, inject } from '@angular/core';
 import { InternalError } from '@decaf-ts/db-decorators';
 
-import type {
-  GraphRunEventEnvelope,
-  GraphRunStatus,
-} from '@decaf-ts/as-graph/shared';
+import type { GraphRunEventEnvelope, GraphRunStatus } from '@decaf-ts/as-graph/shared';
 import {
   GraphExecutionEventType,
   isGraphRunTerminalEventType,
   isGraphRunTerminalStatus,
 } from '@decaf-ts/as-graph/shared';
 
-import {
-  GRAPH_BACKEND_URL,
-  GraphBackendUnavailableError,
-} from '../execution/GraphExecutionService';
+import { GRAPH_BACKEND_URL, GraphBackendUnavailableError } from '../execution/GraphExecutionService';
 import {
   GraphRunClient,
   graphRunEventEnvelopeOf,
@@ -49,15 +43,10 @@ import {
  * Defaults to the browser's global `EventSource`; a jsdom test environment
  * substitutes a stub, since jsdom implements no SSE protocol.
  */
-export const GRAPH_RUN_EVENT_SOURCE = new InjectionToken<typeof EventSource>(
-  'GRAPH_RUN_EVENT_SOURCE',
-  {
-    providedIn: 'root',
-    factory: () =>
-      ((globalThis as { EventSource?: typeof EventSource }).EventSource ??
-        undefined) as typeof EventSource,
-  },
-);
+export const GRAPH_RUN_EVENT_SOURCE = new InjectionToken<typeof EventSource>('GRAPH_RUN_EVENT_SOURCE', {
+  providedIn: 'root',
+  factory: () => ((globalThis as { EventSource?: typeof EventSource }).EventSource ?? undefined) as typeof EventSource,
+});
 
 /** Run-side wire contract for opening a run's SSE stream. */
 export interface GraphRunEventClientDescriptor {
@@ -123,10 +112,7 @@ function graphRunStatusEventTypeOf(status: string): GraphExecutionEventType {
 /**
  * Shapes a polled run status into the run's SSE's own envelope's semantics.
  */
-function graphRunStatusEventOf(
-  runId: string,
-  status: GraphRunStatusResult,
-): GraphRunEventEnvelope {
+function graphRunStatusEventOf(runId: string, status: GraphRunStatusResult): GraphRunEventEnvelope {
   return {
     runId,
     workflowId: status.workflowId,
@@ -180,26 +166,16 @@ export class GraphRunEventClient {
    *         no `EventSource` constructor (e.g. a plain jsdom test sandbox).
    * @throws {Error} when a connection for this run is already live.
    */
-  connect(
-    descriptor: GraphRunEventClientDescriptor,
-    handler: GraphRunEventClientSubscriber,
-  ): void {
+  connect(descriptor: GraphRunEventClientDescriptor, handler: GraphRunEventClientSubscriber): void {
     if (this.connections.has(descriptor.runId)) {
-      throw new InternalError(
-        `Graph run event stream already connected for run '${descriptor.runId}'`,
-      );
+      throw new InternalError(`Graph run event stream already connected for run '${descriptor.runId}'`);
     }
     if (typeof this.sourceCtor !== 'function') {
-      throw new GraphBackendUnavailableError(
-        'Graph run event source is unavailable in this environment.',
-      );
+      throw new GraphBackendUnavailableError('Graph run event source is unavailable in this environment.');
     }
 
     this.subscribers.set(descriptor.runId, handler);
-    this.lastSequences.set(
-      descriptor.runId,
-      Math.max(descriptor.afterSequence ?? 0, 0),
-    );
+    this.lastSequences.set(descriptor.runId, Math.max(descriptor.afterSequence ?? 0, 0));
     this.attempts.set(descriptor.runId, 0);
     this.open(descriptor);
   }
@@ -227,7 +203,7 @@ export class GraphRunEventClient {
     // `202` payload can never point the stream cross-origin.
     if (!isSameOriginRelativePath(descriptor.eventsUrl)) {
       throw new InternalError(
-        `Graph run eventsUrl must be a same-origin relative path (got "${descriptor.eventsUrl}")`,
+        `Graph run eventsUrl must be a same-origin relative path (got "${descriptor.eventsUrl}")`
       );
     }
     const offset = Math.max(this.lastSequences.get(descriptor.runId) ?? 0, 0);
@@ -282,8 +258,8 @@ export class GraphRunEventClient {
       this.attempts.delete(descriptor.runId);
       handler?.onError(
         new GraphBackendUnavailableError(
-          `Graph run event stream dropped for run '${descriptor.runId}' after ${GRAPH_RUN_SSE_RECONNECT_LIMIT} retries.`,
-        ),
+          `Graph run event stream dropped for run '${descriptor.runId}' after ${GRAPH_RUN_SSE_RECONNECT_LIMIT} retries.`
+        )
       );
       this.startStatusPolling(descriptor.runId);
       return;
@@ -295,7 +271,7 @@ export class GraphRunEventClient {
       setTimeout(() => {
         this.reconnectTimers.delete(descriptor.runId);
         this.open(descriptor);
-      }, GRAPH_RUN_SSE_RECONNECT_DELAY_MS),
+      }, GRAPH_RUN_SSE_RECONNECT_DELAY_MS)
     );
   }
 

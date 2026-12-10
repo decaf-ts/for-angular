@@ -12,6 +12,7 @@
  * - the engine selector renders only when more than one engine is available and an
  *   engine change re-selects and re-lists.
  */
+import { vi } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslateLoader, TranslateModule } from '@ngx-translate/core';
 import { I18nFakeLoader } from 'src/lib/i18n';
@@ -78,12 +79,12 @@ function fakeSource(
   overrides: Partial<GraphEngineCapabilitySource> = {},
 ): GraphEngineCapabilitySource {
   return {
-    fetchManifest: jest.fn(async () =>
+    fetchManifest: vi.fn(async () =>
       manifest([engine('engine-a', [{ feature: 'workflowList', verdict: 'SUPPORTED' }])], 'engine-a'),
     ),
-    fetchEngine: jest.fn(async () => undefined),
-    listWorkflows: jest.fn(async () => []),
-    getWorkflow: jest.fn(async () => undefined),
+    fetchEngine: vi.fn(async () => undefined),
+    listWorkflows: vi.fn(async () => []),
+    getWorkflow: vi.fn(async () => undefined),
     ...overrides,
   };
 }
@@ -212,7 +213,7 @@ describe('GraphEngineWorkflowPickerComponent — selection', () => {
   it('emits workflowSelected with the resolved document when Run is triggered', async () => {
     const resolved = document('wf-1');
     const { fixture, store } = await render(
-      fakeSource({ getWorkflow: jest.fn(async () => resolved) }),
+      fakeSource({ getWorkflow: vi.fn(async () => resolved) }),
     );
     store.setManifest(
       manifest([engine('engine-a', [{ feature: 'workflowList', verdict: 'SUPPORTED' }])], 'engine-a'),
@@ -236,7 +237,7 @@ describe('GraphEngineWorkflowPickerComponent — selection', () => {
   it('emits nothing when the workflow document cannot be resolved', async () => {
     const { fixture, store } = await render(
       fakeSource({
-        getWorkflow: jest.fn(async () => {
+        getWorkflow: vi.fn(async () => {
           throw new Error('workflow lookup failed');
         }),
       }),
@@ -262,7 +263,7 @@ describe('GraphEngineWorkflowPickerComponent — selection', () => {
 
   it('re-selects and re-lists when the engine changes', async () => {
     const source = fakeSource({
-      listWorkflows: jest.fn(async () => [{ workflowId: 'wf-b' }]),
+      listWorkflows: vi.fn(async () => [{ workflowId: 'wf-b' }]),
     });
     const { fixture, store } = await render(source);
     store.setManifest(
@@ -309,7 +310,7 @@ describe('GraphEngineWorkflowPickerComponent — selection', () => {
 
   it('loads the manifest and lists the workflows on openAndLoad', async () => {
     const source = fakeSource({
-      listWorkflows: jest.fn(async () => [{ workflowId: 'wf-1' }]),
+      listWorkflows: vi.fn(async () => [{ workflowId: 'wf-1' }]),
     });
     const { fixture, store } = await render(source);
 
@@ -386,7 +387,7 @@ describe('GraphEngineWorkflowPickerComponent — gated Run action (SAA-707)', ()
   });
 
   it('does not resolve or emit when the engine blocks running', async () => {
-    const getWorkflow = jest.fn(async () => document('wf-1'));
+    const getWorkflow = vi.fn(async () => document('wf-1'));
     const { fixture, store } = await render(fakeSource({ getWorkflow }));
     store.setManifest(
       manifest(
@@ -515,7 +516,7 @@ describe('GraphEngineWorkflowPickerComponent — gated Run action (SAA-707)', ()
   });
 
   it('does not resolve or emit for a row marked runnable:false (SAA-1359 D5)', async () => {
-    const getWorkflow = jest.fn(async () => document('seeded-doc'));
+    const getWorkflow = vi.fn(async () => document('seeded-doc'));
     const { fixture, store } = await render(fakeSource({ getWorkflow }));
     store.setManifest(
       manifest(
@@ -545,7 +546,7 @@ describe('GraphEngineWorkflowPickerComponent — gated Run action (SAA-707)', ()
 
   it('resolves and emits a row marked runnable:true (SAA-1359 D5)', async () => {
     const resolved = document('deployed-job');
-    const getWorkflow = jest.fn(async () => resolved);
+    const getWorkflow = vi.fn(async () => resolved);
     const { fixture, store } = await render(fakeSource({ getWorkflow }));
     store.setManifest(
       manifest(

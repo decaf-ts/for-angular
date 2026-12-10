@@ -8,8 +8,9 @@
  * (the save/history source) reflects it. No canvas is rendered: the diagram model
  * service is stubbed, so the write path is exercised in isolation from ng-diagram.
  */
+import { vi } from 'vitest';
 import { TestBed } from '@angular/core/testing';
-import { ModalController } from '@ionic/angular/standalone';
+import { ModalController } from '@ionic/angular';
 import type {
   GraphNodeInstance,
   GraphWorkflowDocument,
@@ -90,7 +91,7 @@ function mountNodeTemplate(
           },
         },
         { provide: NgDiagramService, useValue: { actionState: () => ({ linking: null }) } },
-        { provide: ModalController, useValue: { create: jest.fn() } },
+        { provide: ModalController, useValue: { create: vi.fn() } },
         {
           provide: GraphNodeCatalogService,
           useValue: {

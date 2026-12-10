@@ -16,15 +16,13 @@ import {
   type GraphNodeManifest,
   type GraphPortDefinition,
   type GraphSnapshotEditorState,
+  type GraphWorkflowDefinition,
   type GraphWorkflowSnapshot,
 } from '@decaf-ts/as-graph/shared';
 import type { SwitchNodeMetadata, SwitchCase } from '@decaf-ts/as-graph/shared';
 import type { GraphNodeDefinition } from '@decaf-ts/as-graph/shared';
 import { initializeModel, type ModelAdapter } from 'ng-diagram';
-import {
-  graphCanvasPortDefinitionOf,
-  graphWorkflowDocumentCanvasModelOf,
-} from './document/GraphDiagramAdapter';
+import { graphCanvasPortDefinitionOf, graphWorkflowDocumentCanvasModelOf } from './document/GraphDiagramAdapter';
 import { hydrateGraphWorkflowDocumentValues } from './document/GraphNodeValueHydration';
 import type { GraphNodeManifestReader } from './catalog';
 import { graphRepeatGhostPortOf } from './catalog/GraphNodeResolution';
@@ -220,7 +218,7 @@ function buildBoundaryNode(
     id: `input-${property}${duplicateIndex > 0 ? `-${duplicateIndex}` : ''}`,
     type: graphInputBoundaryDefinition.kind,
     position: {
-      x: 40,
+      x: 320,
       y: 120 + index * 120 + duplicateIndex * 22,
     },
     size: {
@@ -443,11 +441,9 @@ export function buildManifestMemberNode(
   const outputs = entry.manifest.outputs ?? [];
   const connections = entry.manifest.connections ?? [];
   const staticIds = new Set([...inputs, ...outputs, ...connections].map((port) => port.id));
-  const ports: GraphPortDefinition[] = [
-    ...inputs,
-    ...outputs,
-    ...connections,
-  ].map((port) => graphCanvasPortDefinitionOf(port, !staticIds.has(port.id)));
+  const ports: GraphPortDefinition[] = [...inputs, ...outputs, ...connections].map((port) =>
+    graphCanvasPortDefinitionOf(port, !staticIds.has(port.id))
+  );
   // P3-09: the catalogue preview shows the same read-only ghost outputs the
   // editor renders for an unconfigured repeat node (e.g. switch case ports).
   for (const rule of entry.manifest.dynamicPorts ?? []) {
@@ -742,9 +738,10 @@ export function buildGraphRendererViewModel<M extends Model>(
   model: GraphModelLike<M>,
   inputValues: Record<string, unknown> = {},
   duplicateInputs: Record<string, number> = {},
-  manifests: GraphNodeManifest[] = []
+  manifests: GraphNodeManifest[] = [],
+  workflowOverride?: GraphWorkflowDefinition
 ): GraphRendererViewModel {
-  const workflow = graphWorkflowDefinitionOf(model);
+  const workflow = workflowOverride ?? graphWorkflowDefinitionOf(model);
   const workflowInputs: ReturnType<typeof graphLeafPortsOf> = graphLeafPortsOf(workflow.inputs);
   const workflowOutputs: ReturnType<typeof graphLeafPortsOf> = graphLeafPortsOf(workflow.outputs);
   const inputLookup = new Map<string, GraphCanvasNodeBlueprint<GraphBoundaryNodeData>>();
@@ -834,13 +831,7 @@ export function buildGraphRendererViewModel<M extends Model>(
       if (!boundary) return [];
       target = { nodeId: boundary.id, portId: 'value', boundary: true };
     } else {
-      target = resolveWorkflowEndpoint(
-        relation.target,
-        relation.targetPort,
-        workflow.name,
-        memberNodes,
-        inputLookup
-      );
+      target = resolveWorkflowEndpoint(relation.target, relation.targetPort, workflow.name, memberNodes, inputLookup);
     }
 
     return [
@@ -857,9 +848,7 @@ export function buildGraphRendererViewModel<M extends Model>(
           // plan-edge id (`${sourceNodeId}:${sourcePort}->${targetNodeId}:${targetPort}`,
           // boundary resolved to `$workflow`). The canvas id is positional
           // (`edge-${index}`), so we carry the engine match key in data.
-          engineEdgeId: `${
-            source.boundary ? '$workflow' : source.nodeId
-          }:${relation.sourcePort ?? source.portId}->${
+          engineEdgeId: `${source.boundary ? '$workflow' : source.nodeId}:${relation.sourcePort ?? source.portId}->${
             target.boundary ? '$workflow' : target.nodeId
           }:${relation.targetPort ?? target.portId}`,
         },
@@ -896,9 +885,10 @@ export function buildGraphRendererModel<M extends Model>(
   inputValues: Record<string, unknown> = {},
   duplicateInputs: Record<string, number> = {},
   previousModel?: ModelAdapter | null,
-  manifests: GraphNodeManifest[] = []
+  manifests: GraphNodeManifest[] = [],
+  workflowOverride?: GraphWorkflowDefinition
 ) {
-  const viewModel = buildGraphRendererViewModel(model, inputValues, duplicateInputs, manifests);
+  const viewModel = buildGraphRendererViewModel(model, inputValues, duplicateInputs, manifests, workflowOverride);
   const nextModel = initializeModel(
     {
       nodes: [...viewModel.inputs, ...viewModel.outputs, ...viewModel.nodes],
@@ -1022,8 +1012,7 @@ function nodeInstanceConfigOf(
     }
     portModes[portId] = 'value';
     if (binding?.mode === 'literal') values[portId] = (binding as { value?: unknown }).value;
-    else if (binding?.mode === 'expression')
-      values[portId] = (binding as { expression?: unknown }).expression;
+    else if (binding?.mode === 'expression') values[portId] = (binding as { expression?: unknown }).expression;
   }
   const outputSplits = edges
     .filter((edge) => edge.source === instance.id && typeof edge.sourcePort === 'string')
@@ -1079,9 +1068,7 @@ export function buildGraphRendererStateFromSnapshot<M extends Model>(
  * §4.26 R2-2). The legacy `{ definition, state }` snapshot and its version
  * field are gone; only the canonical wrapper is accepted.
  */
-export function parseGraphRendererSnapshot(
-  json: string | GraphWorkflowSnapshot
-): GraphWorkflowSnapshot {
+export function parseGraphRendererSnapshot(json: string | GraphWorkflowSnapshot): GraphWorkflowSnapshot {
   if (typeof json !== 'string') return json;
   const parsed = graphJsonParser(json);
   if (!parsed || typeof parsed !== 'object' || !('document' in (parsed as Record<string, unknown>))) {

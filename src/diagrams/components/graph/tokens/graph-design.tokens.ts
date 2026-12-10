@@ -210,7 +210,7 @@ export const GRAPH_DESIGN_TOKEN_VALUES: GraphDesignTokens = Object.freeze({
 });
 
 /** Angular injection token backing the graph design tokens. */
-export const GRAPH_DESIGN_TOKENS = new InjectionToken<GraphDesignTokens>(
-  'GRAPH_DESIGN_TOKENS',
-  { providedIn: 'root', factory: () => GRAPH_DESIGN_TOKEN_VALUES },
-);
+export const GRAPH_DESIGN_TOKENS = new InjectionToken<GraphDesignTokens>('GRAPH_DESIGN_TOKENS', {
+  providedIn: 'root',
+  factory: () => GRAPH_DESIGN_TOKEN_VALUES,
+});

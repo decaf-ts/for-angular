@@ -8,18 +8,14 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input, OnDestroy, OnInit, inject } from '@angular/core';
 import { PortDirection } from '@decaf-ts/as-graph/shared';
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { NgDiagramModelService } from 'ng-diagram';
 import { GraphNodeCatalogService } from 'src/diagrams/components/graph/catalog/GraphNodeCatalogService';
 import { GraphWorkflowDocumentStore } from 'src/diagrams/components/graph/document/GraphWorkflowDocumentStore';
 import { graphInspection } from 'src/diagrams/components/graph/execution/GraphInspectionStore';
 import type { GraphDemoNodeData } from 'src/diagrams/components/graph/types';
-import 'src/stories/setup';
-import { getComponentMeta } from 'src/stories/utils';
-import {
-  GraphNodeInspectionComponent,
-  type GraphInspectionRunState,
-} from './graph-node-inspection.component';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
+import { GraphNodeInspectionComponent, type GraphInspectionRunState } from './graph-node-inspection.component';
 
 const INSPECTION_DATA: GraphDemoNodeData = {
   title: 'Code',
@@ -29,8 +25,24 @@ const INSPECTION_DATA: GraphDemoNodeData = {
   labels: ['transform'],
   sourceClass: 'CodeGraphNode',
   ports: [
-    { property: 'value', name: 'Value', label: 'Value', direction: PortDirection.INPUT, type: 'text', required: true, hidden: false },
-    { property: 'result', name: 'Result', label: 'Result', direction: PortDirection.OUTPUT, type: 'text', required: true, hidden: false },
+    {
+      property: 'value',
+      name: 'Value',
+      label: 'Value',
+      direction: PortDirection.INPUT,
+      type: 'text',
+      required: true,
+      hidden: false,
+    },
+    {
+      property: 'result',
+      name: 'Result',
+      label: 'Result',
+      direction: PortDirection.OUTPUT,
+      type: 'text',
+      required: true,
+      hidden: false,
+    },
   ] as GraphDemoNodeData['ports'],
 };
 
@@ -104,9 +116,9 @@ class GraphNodeInspectionStatusHostComponent implements OnInit, OnDestroy {
   }
 }
 
-const component = getComponentMeta<GraphNodeInspectionStatusHostComponent>([]);
+const component = getStoryMeta<GraphNodeInspectionStatusHostComponent>([]);
 const meta: Meta<GraphNodeInspectionStatusHostComponent> = {
-  title: 'Graph/Nodes/Node Inspection Status',
+  title: 'Components/Diagrams/Nodes/Node Inspection Status',
   component: GraphNodeInspectionStatusHostComponent,
   ...component,
 };

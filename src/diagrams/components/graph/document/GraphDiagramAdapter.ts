@@ -10,12 +10,7 @@
  */
 import { isDevMode, type Injector } from '@angular/core';
 import { ValidationError } from '@decaf-ts/db-decorators';
-import {
-  initializeModel,
-  type Edge,
-  type ModelAdapter,
-  type Node,
-} from 'ng-diagram';
+import { initializeModel, type Edge, type ModelAdapter, type Node } from 'ng-diagram';
 import type {
   GraphConnectionRule,
   GraphEndpoint,
@@ -43,11 +38,7 @@ import type {
   SwitchCaseCondition,
   SwitchNodeMetadata,
 } from '@decaf-ts/as-graph/shared';
-import type {
-  GraphBoundaryNodeData,
-  GraphCanvasPortDefinition,
-  GraphRendererNodeData,
-} from '../types';
+import type { GraphBoundaryNodeData, GraphCanvasPortDefinition, GraphRendererNodeData } from '../types';
 import type { GraphNodeManifestReader } from '../catalog/GraphNodeCatalogReader';
 import {
   GRAPH_DOCUMENT_WORKFLOW_NODE_ID,
@@ -146,18 +137,14 @@ export interface GraphCanvasProjection {
   boundaryNodeIds: string[];
 }
 
-
 /**
  * Returns the manifest icon reference verbatim (D7/G3-25) so the template can
  * render `catalogue`/`url`/`data:` per reference type. The legacy `icon` name is
  * also kept for consumers that only understand the old string shape.
  */
-function iconReferenceOf(
-  manifest: GraphResolvedNodeManifest | null
-): GraphIconReference | undefined {
+function iconReferenceOf(manifest: GraphResolvedNodeManifest | null): GraphIconReference | undefined {
   const icon = manifest?.display?.icon as
-    | { type?: string; name?: string; url?: string; mediaType?: string; value?: string }
-    | undefined;
+    { type?: string; name?: string; url?: string; mediaType?: string; value?: string } | undefined;
   if (!icon || typeof icon.type !== 'string') return undefined;
   return icon as unknown as GraphIconReference;
 }
@@ -226,7 +213,6 @@ function graphOutputBoundaryXOf(
   if (memberRight <= 0) return GRAPH_OUTPUT_BOUNDARY_X;
   return Math.max(GRAPH_OUTPUT_BOUNDARY_X, memberRight + GRAPH_OUTPUT_BOUNDARY_GAP);
 }
-
 
 function portDirectionOf(port: GraphPortManifest): PortDirection {
   switch (port.direction) {
@@ -299,8 +285,7 @@ export function graphCanvasPortDefinitionOf(
   // R2-3(4): the fixture manifest carries the frontend `@uielement`
   // decoration on the port; forward it so widget-bearing inputs (the code
   // node's IDE editor) render their decorated control instead of a plain field.
-  const element = (port as GraphPortManifest & { element?: Record<string, unknown> })
-    .element;
+  const element = (port as GraphPortManifest & { element?: Record<string, unknown> }).element;
   if (element) definition.element = element;
   const policy = port.connectionPolicy;
   if (policy && !dynamic) {
@@ -355,9 +340,7 @@ function switchMetadataOfNode(
   // own toggle (§4.4.5) may demote `hasDefault` while a legacy static `default`
   // output keeps residing in the manifest.
   const blockCarriesHasDefault = typeof block['hasDefault'] === 'boolean';
-  const hasDefault = blockCarriesHasDefault
-    ? hasDefaultAttr
-    : resolved.outputs.some((port) => port.id === 'default');
+  const hasDefault = blockCarriesHasDefault ? hasDefaultAttr : resolved.outputs.some((port) => port.id === 'default');
   const defaultPortAttr = block['defaultPort'];
   const cases = casesRaw.map((item, index) => {
     const record = (item ?? {}) as Record<string, unknown>;
@@ -365,7 +348,11 @@ function switchMetadataOfNode(
     const label = typeof record['label'] === 'string' ? record['label'] : `Case ${index + 1}`;
     return canonicalSwitchCaseMetadataOf(record, label, outputPort);
   });
-  return { cases, defaultPort: typeof defaultPortAttr === 'string' && defaultPortAttr ? defaultPortAttr : 'default', hasDefault };
+  return {
+    cases,
+    defaultPort: typeof defaultPortAttr === 'string' && defaultPortAttr ? defaultPortAttr : 'default',
+    hasDefault,
+  };
 }
 
 function canonicalSwitchCaseMetadataOf(
@@ -453,10 +440,7 @@ function switchPortSurfaceResolvedOf(
   return { ...resolved, outputs: resolved.outputs.filter((port) => port.id !== 'default') };
 }
 
-function dataPortsOf(
-  node: GraphNodeInstance,
-  resolved: GraphResolvedNodeManifest
-): GraphCanvasPortDefinition[] {
+function dataPortsOf(node: GraphNodeInstance, resolved: GraphResolvedNodeManifest): GraphCanvasPortDefinition[] {
   if (node.kind === 'graph.ghost') return [];
   const staticIds = new Set<string>();
   for (const list of [resolved.inputs, resolved.outputs, resolved.connections ?? []]) {
@@ -465,12 +449,7 @@ function dataPortsOf(
   const ports: GraphCanvasPortDefinition[] = [];
   for (const list of [resolved.inputs, resolved.outputs, resolved.connections ?? []]) {
     for (const port of list) {
-      const side =
-        port.direction === 'output'
-          ? 'source'
-          : port.direction === 'connection'
-            ? 'connection'
-            : 'target';
+      const side = port.direction === 'output' ? 'source' : port.direction === 'connection' ? 'connection' : 'target';
       const canvasId = graphCanvasPortIdOfHandle(resolved, port.id, side);
       ports.push(graphCanvasPortDefinitionOf(port, !staticIds.has(port.id), canvasId));
     }
@@ -600,6 +579,72 @@ function graphVirtualGhostNodeOf(
   return { node: ghostNode, edges: [inEdge, outEdge] };
 }
 
+/** Projects canonical nested loop-body nodes and edges onto the shared canvas. */
+function graphLoopBodyCanvasProjectionOf(
+  loopNode: GraphNodeInstance,
+  index: number,
+  catalogue: GraphNodeManifestReader
+): { nodes: Node[]; edges: Edge[] } {
+  const body = loopNode.loop?.body as GraphWorkflowDocument | undefined;
+  if (!body?.nodes?.length) return { nodes: [], edges: [] };
+  const loopPosition = positionOf(loopNode, index);
+  const bodyTop = body.nodes.reduce((bottom, node, nodeIndex) => {
+    const resolved = catalogue.resolve(node);
+    return Math.max(bottom, positionOf(node, nodeIndex).y + nodeUiSizeOf(node, resolved).height);
+  }, loopPosition.y + 140);
+  const rootBottom = bodyTop + 80;
+  const nodes = body.nodes.map((node, bodyIndex) => {
+    const manifest = catalogue.get(node.kind);
+    if (!manifest) {
+      throw new ValidationError(`Node kind '${node.kind}' is not registered in the node catalogue.`);
+    }
+    const resolved = catalogue.resolve(node);
+    const branch = bodyIndex >= 2;
+    const position = node.ui?.position ?? {
+      x: loopPosition.x + (branch ? 330 : bodyIndex * 160),
+      y: rootBottom + (branch ? (bodyIndex - 2) * 160 - 80 : 0),
+    };
+    return {
+      id: node.id,
+      type: node.kind,
+      position,
+      size: nodeUiSizeOf(node, resolved),
+      resizable: false,
+      rotatable: false,
+      draggable: true,
+      autoSize: false,
+      data: canvasDataOf(node, resolved),
+    } as Node;
+  });
+  const edges = body.edges.flatMap((edge) => {
+    const sourceId = edge.source.scope === 'workflow' ? loopNode.id : edge.source.nodeId;
+    const targetId = edge.target.scope === 'workflow' ? loopNode.id : edge.target.nodeId;
+    const hasSource = sourceId === loopNode.id || body.nodes.some((node) => node.id === sourceId);
+    const hasTarget = targetId === loopNode.id || body.nodes.some((node) => node.id === targetId);
+    if (!hasSource || !hasTarget) return [];
+    const sourcePort = edge.source.scope === 'workflow' ? 'item' : edge.source.port;
+    const targetPort = edge.target.scope === 'workflow' ? 'loop' : edge.target.port;
+    const projectedEdge: GraphEdgeInstance = {
+      ...edge,
+      id: `loop-body-${loopNode.id}-${edge.id}`,
+      source: { scope: 'node', nodeId: sourceId, port: sourcePort },
+      target: { scope: 'node', nodeId: targetId, port: targetPort },
+    } as GraphEdgeInstance;
+    return [
+      {
+        id: projectedEdge.id,
+        type: 'graph-edge',
+        source: sourceId,
+        target: targetId,
+        sourcePort,
+        targetPort,
+        data: graphCanvasEdgeDataOf(projectedEdge),
+      } as Edge,
+    ];
+  });
+  return { nodes, edges };
+}
+
 /**
  * Maps a document node id to the canvas node id it projects as (boundary mapping).
  *
@@ -633,13 +678,7 @@ function canvasConnectionPortOf(
   side: 'source' | 'target'
 ): string {
   if (endpoint.scope === 'workflow') return 'value';
-  return graphCanvasPortIdOfNodeHandle(
-    document,
-    catalogue,
-    endpoint.nodeId,
-    graphEndpointPortOf(endpoint),
-    side
-  );
+  return graphCanvasPortIdOfNodeHandle(document, catalogue, endpoint.nodeId, graphEndpointPortOf(endpoint), side);
 }
 
 /**
@@ -651,9 +690,7 @@ function canvasConnectionPortOf(
  * doc-driven reconcile gate must ignore those entries instead of treating them as
  * unregistered member kinds (D2/G3-09).
  */
-export function graphWorkflowDocumentBoundaryNodeIdsOf(
-  document: GraphWorkflowDocument
-): Set<string> {
+export function graphWorkflowDocumentBoundaryNodeIdsOf(document: GraphWorkflowDocument): Set<string> {
   return new Set<string>([
     ...document.inputs.map((port) => `input-${port.id}`),
     ...document.outputs.map((port) => `output-${port.id}`),
@@ -673,9 +710,11 @@ function canvasEdgeMandatoryOf(edge: GraphEdgeInstance): boolean {
   return edge.metadata?.['mandatory'] === true;
 }
 
-function graphCanvasEdgeDataOf(
-  edge: GraphEdgeInstance
-): { label?: string; engineEdgeId?: string; mandatory?: boolean } {
+function graphCanvasEdgeDataOf(edge: GraphEdgeInstance): {
+  label?: string;
+  engineEdgeId?: string;
+  mandatory?: boolean;
+} {
   const data: { label?: string; engineEdgeId?: string; mandatory?: boolean } = {
     label: canvasEdgeLabelOf(edge),
     engineEdgeId: graphEngineEdgeIdOf(edge.source, edge.target),
@@ -683,7 +722,6 @@ function graphCanvasEdgeDataOf(
   if (canvasEdgeMandatoryOf(edge)) data.mandatory = true;
   return data;
 }
-
 
 /**
  * Purely projects the canonical document into the ng-diagram model blueprint.
@@ -696,7 +734,9 @@ export function graphWorkflowDocumentCanvasModelOf(
   options?: { includeLoopGhosts?: boolean }
 ): GraphCanvasProjection {
   const nodes: Node[] = [];
+  const edges: Edge[] = [];
   const nodeIds: string[] = [];
+  const edgeIds: string[] = [];
   const boundaryNodeIds: string[] = [];
   const projectedBoundaryIds = graphWorkflowDocumentBoundaryNodeIdsOf(document);
   // R4: boundary badge positions are document-carried UI state so a dragged
@@ -729,7 +769,7 @@ export function graphWorkflowDocumentCanvasModelOf(
     const boundaryNode = {
       id: boundaryId,
       type: GRAPH_INPUT_BOUNDARY_TEMPLATE_KEY,
-      position: boundaryPositions[boundaryId] ?? { x: 40, y: 120 + boundaryIndex * 120 },
+      position: boundaryPositions[boundaryId] ?? { x: 320, y: 120 + boundaryIndex * 120 },
       size: { width: 72, height: 32 },
       resizable: false,
       rotatable: false,
@@ -795,9 +835,7 @@ export function graphWorkflowDocumentCanvasModelOf(
     }
     const manifest = catalogue.get(node.kind);
     if (!manifest) {
-      throw new ValidationError(
-        `Node kind '${node.kind}' is not registered in the node catalogue.`
-      );
+      throw new ValidationError(`Node kind '${node.kind}' is not registered in the node catalogue.`);
     }
     const resolved = catalogue.resolve(node);
     const memberNode = {
@@ -816,11 +854,19 @@ export function graphWorkflowDocumentCanvasModelOf(
     index += 1;
   }
 
-  const edges: Edge[] = [];
-  const edgeIds: string[] = [];
-  const ghostNodeIds = new Set(
-    document.nodes.filter((node) => isGraphNodeGhost(node)).map((node) => node.id)
-  );
+  // Nested workflow documents remain canonical on the loop node, but their
+  // members and connections share the editor canvas with the root workflow.
+  const nestedBodyProjections = document.nodes
+    .filter((node) => node.kind === 'core.loop.foreach' && node.loop?.body?.nodes?.length)
+    .map((node) => graphLoopBodyCanvasProjectionOf(node, document.nodes.indexOf(node), catalogue));
+  for (const projection of nestedBodyProjections) {
+    nodes.push(...projection.nodes);
+    edges.push(...projection.edges);
+    nodeIds.push(...projection.nodes.map((node) => node.id));
+    edgeIds.push(...projection.edges.map((edge) => edge.id));
+  }
+
+  const ghostNodeIds = new Set(document.nodes.filter((node) => isGraphNodeGhost(node)).map((node) => node.id));
   for (const edge of document.edges) {
     // Edges carried by a legacy ghost are canvas-only artifacts and vanish with
     // the ghost; they must never project to a node that is not on the canvas.
@@ -853,8 +899,11 @@ export function graphWorkflowDocumentCanvasModelOf(
   // affordance, never a document member: once the loop holds a real body node
   // the ghost disappears and the canonical chain is the only thing left. Run
   // (execution) projection opts out entirely — the ghost is not really there.
-  for (const node of (options?.includeLoopGhosts === false ? [] : document.nodes)) {
+  for (const node of options?.includeLoopGhosts === false ? [] : document.nodes) {
     if (!isGraphLoopKind(node.kind)) continue;
+    // Ours (not upstream): a canonical nested `loop.body` document is projected as real
+    // members, so the empty-loop ghost is not drawn for it.
+    if (node.loop?.body?.nodes?.length) continue;
     if (graphLoopBodyOrderOf(document, node.id).length > 0) continue;
     // A body drawn with ordinary edges (a branching body) is a body too: the
     // ghost is the affordance of an empty loop only.
@@ -868,10 +917,14 @@ export function graphWorkflowDocumentCanvasModelOf(
         !ghostNodeIds.has(edge.target.nodeId)
     );
     if (hasBody) continue;
-    const loopSize = ((node.ui?.size?.width || node.ui?.size?.height) ? {
-      width: node.ui?.size?.width ?? 120,
-      height: node.ui?.size?.height ?? 140,
-    } : undefined) as { width: number; height: number } | undefined;
+    const loopSize = (
+      node.ui?.size?.width || node.ui?.size?.height
+        ? {
+            width: node.ui?.size?.width ?? 120,
+            height: node.ui?.size?.height ?? 140,
+          }
+        : undefined
+    ) as { width: number; height: number } | undefined;
     const ghostId = `ghost-${node.id}`;
     const virtualGhost = graphVirtualGhostNodeOf(
       node,
@@ -973,11 +1026,7 @@ export function diagramCommandsOf(
  * Reconciled node merge: preserve canvas-local runtime deltas (positions of
  * unchanged nodes, sizes between resize commits) while applying the projection.
  */
-function reconcileNodeOf(
-  current: Node,
-  projected: Node,
-  lastPositions: Map<string, { x: number; y: number }>
-): Node {
+function reconcileNodeOf(current: Node, projected: Node, lastPositions: Map<string, { x: number; y: number }>): Node {
   const prev = current as { position?: { x: number; y: number }; id: string };
   const lastPosition = lastPositions.get(prev.id);
   const preservePosition =
@@ -1100,13 +1149,9 @@ export class GraphDiagramAdapter {
     const projectedNodeIds = new Set(projection.nodeIds);
 
     const currentNodes = previousDiagram.getNodes();
-    const removedNodeIds = currentNodes
-      .filter((node) => !projectedNodeIds.has(node.id))
-      .map((node) => node.id);
+    const removedNodeIds = currentNodes.filter((node) => !projectedNodeIds.has(node.id)).map((node) => node.id);
     if (removedNodeIds.length) {
-      previousDiagram.updateNodes(
-        (nodes) => nodes.filter((node) => !removedNodeIds.includes(node.id)) as never
-      );
+      previousDiagram.updateNodes((nodes) => nodes.filter((node) => !removedNodeIds.includes(node.id)) as never);
     }
 
     previousDiagram.updateNodes((canvasNodes) => {
@@ -1211,7 +1256,10 @@ export class GraphDiagramAdapter {
     });
 
     if (options?.applyViewport === true) {
-      previousDiagram.updateMetadata({ ...previousDiagram.getMetadata(), viewport: graphCanvasViewportOf(document) } as never);
+      previousDiagram.updateMetadata({
+        ...previousDiagram.getMetadata(),
+        viewport: graphCanvasViewportOf(document),
+      } as never);
     }
 
     this.captureProjectedPositions(projection.nodes);
@@ -1296,9 +1344,7 @@ export class GraphDiagramAdapter {
       }
     }
     if (divergent.length) {
-      throw new ValidationError(
-        `Canonical graph pipeline desync (${context}): ${divergent.join('; ')}.`
-      );
+      throw new ValidationError(`Canonical graph pipeline desync (${context}): ${divergent.join('; ')}.`);
     }
   }
 

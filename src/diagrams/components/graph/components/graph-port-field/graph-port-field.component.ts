@@ -1,10 +1,10 @@
 import { Component, Input, signal, computed, Output, EventEmitter, OnInit, inject } from '@angular/core';
 import type { GraphPortDefinition, GraphValueTemplateLanguage } from '@decaf-ts/as-graph/shared';
 import { PortDirection } from '@decaf-ts/as-graph/shared';
-import { IonInput, IonTextarea } from '@ionic/angular/standalone';
+import { IonInput, IonTextarea } from '@ionic/angular';
 import { GraphCodeEditorHostComponent } from '../feature-host/graph-code-editor-host.component';
 import { GraphTranslateService } from '../../i18n/graph-translate.service';
-import { modelBuilderStructuredDefinitionOf } from '@decaf-ts/for-angular';
+import { modelBuilderStructuredDefinitionOf } from '../../../../structured-output';
 import { GraphModelBuilderHostComponent } from '../feature-host/graph-model-builder-host.component';
 import {
   graphPortDefaultValueMode,

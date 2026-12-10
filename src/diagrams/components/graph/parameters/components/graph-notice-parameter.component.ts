@@ -8,7 +8,7 @@ import {
   Output,
   inject,
 } from '@angular/core';
-import { IonNote } from '@ionic/angular/standalone';
+import { IonNote } from '@ionic/angular';
 import type {
   GraphJsonValue,
   GraphParameterDefinition,

@@ -13,6 +13,7 @@
  *   `{ message, issues }` rejection to a structured invalid result, and maps
  *   transport/HTTP failures onto the Decaf error hierarchy.
  */
+import { vi } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { BadRequestError, InternalError, NotFoundError } from '@decaf-ts/db-decorators';
 import { AuthorizationError, ForbiddenError } from '@decaf-ts/core';
@@ -147,7 +148,7 @@ describe('GraphWorkflowValidateClient (D5 validate endpoint client)', () => {
   });
 
   it('POSTs { document } to the canonical validate route with credentials', async () => {
-    const fetchMock = jest.fn().mockResolvedValue(
+    const fetchMock = vi.fn().mockResolvedValue(
       httpResponse({ valid: true, issues: [] }),
     );
     globalThis.fetch = fetchMock as unknown as typeof globalThis.fetch;
@@ -171,7 +172,7 @@ describe('GraphWorkflowValidateClient (D5 validate endpoint client)', () => {
 
   it('parses a 2xx invalid result with structured issues', async () => {
     const payload = { valid: false, issues: [issue({ nodeId: 'n1' })] };
-    globalThis.fetch = jest
+    globalThis.fetch = vi
       .fn()
       .mockResolvedValue(httpResponse(payload)) as unknown as typeof globalThis.fetch;
 
@@ -179,7 +180,7 @@ describe('GraphWorkflowValidateClient (D5 validate endpoint client)', () => {
   });
 
   it('maps a 422 { message, issues } rejection to a structured invalid result', async () => {
-    globalThis.fetch = jest.fn().mockResolvedValue(
+    globalThis.fetch = vi.fn().mockResolvedValue(
       httpResponse({ message: 'Document rejected', issues: [issue({ nodeId: 'n1' })] }, 422),
     ) as unknown as typeof globalThis.fetch;
 
@@ -190,7 +191,7 @@ describe('GraphWorkflowValidateClient (D5 validate endpoint client)', () => {
   });
 
   it('throws an InternalError for an out-of-contract 2xx body', async () => {
-    globalThis.fetch = jest
+    globalThis.fetch = vi
       .fn()
       .mockResolvedValue(httpResponse({ hello: 'world' })) as unknown as typeof globalThis.fetch;
 
@@ -198,7 +199,7 @@ describe('GraphWorkflowValidateClient (D5 validate endpoint client)', () => {
   });
 
   it('throws GraphBackendUnavailableError on a network failure', async () => {
-    globalThis.fetch = jest
+    globalThis.fetch = vi
       .fn()
       .mockRejectedValue(new TypeError('Failed to fetch')) as unknown as typeof globalThis.fetch;
 
@@ -210,7 +211,7 @@ describe('GraphWorkflowValidateClient (D5 validate endpoint client)', () => {
   it('throws GraphBackendUnavailableError with the timeout message on an AbortSignal timeout', async () => {
     const timeout = new Error('The operation was aborted due to timeout');
     timeout.name = 'TimeoutError';
-    globalThis.fetch = jest
+    globalThis.fetch = vi
       .fn()
       .mockRejectedValue(timeout) as unknown as typeof globalThis.fetch;
 
@@ -225,7 +226,7 @@ describe('GraphWorkflowValidateClient (D5 validate endpoint client)', () => {
     [500, InternalError],
     [503, InternalError],
   ])('maps HTTP %i onto %p', async (status, expected) => {
-    globalThis.fetch = jest
+    globalThis.fetch = vi
       .fn()
       .mockResolvedValue(httpResponse({ message: 'nope' }, status)) as unknown as typeof globalThis.fetch;
 

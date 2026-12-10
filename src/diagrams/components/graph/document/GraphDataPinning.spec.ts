@@ -11,6 +11,7 @@
  * document-write contract on the running demo, and the 12-step acceptance spine
  * (`canvas-run.spec.ts`) asserts the frozen run submission end-to-end.
  */
+import { vi } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { ValidationError } from '@decaf-ts/db-decorators';
 import type {
@@ -323,8 +324,8 @@ describe('pin affordance is gated on the template (D4/G3-14)', () => {
   it('wraps the pin button in the isPinnable() template gate', () => {
     const template = fs.readFileSync(
       path.resolve(
-        __dirname,
-        '../components/graph-node-template/graph-node-template.component.html'
+        process.cwd(),
+        'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component.html'
       ),
       'utf8'
     );
@@ -369,7 +370,7 @@ describe('save/load survival (D4)', () => {
 
     const originalFetch = globalThis.fetch;
     let savedBody: string | undefined;
-    globalThis.fetch = jest.fn((url: string, init: RequestInit) => {
+    globalThis.fetch = vi.fn((url: string, init: RequestInit) => {
       if (init?.method === 'PUT') {
         savedBody = String(init.body);
         return Promise.resolve(

@@ -5,7 +5,7 @@ import type {
   ExprValue,
   SwitchCaseCondition,
 } from '@decaf-ts/as-graph/shared';
-import { IonInput, IonSelect, IonSelectOption } from '@ionic/angular/standalone';
+import { IonInput, IonSelect, IonSelectOption } from '@ionic/angular';
 import { GraphCodeEditorHostComponent } from '../feature-host/graph-code-editor-host.component';
 import { GraphTranslateService } from '../../i18n/graph-translate.service';
 import {

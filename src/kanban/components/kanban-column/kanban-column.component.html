@@ -1,0 +1,111 @@
+<ngx-decaf-card
+  size="blank"
+  [borders]="true"
+  [divider]="false"
+  [className]="
+    elementClass() +
+    (overLimit() ? ' ' + theme.overLimit : '') +
+    (readOnly() ? ' ' + theme.readOnly : '')
+  "
+  role="group"
+  [attr.data-column-id]="column().id"
+  [attr.data-column-title]="column().title"
+  [attr.aria-labelledby]="headingId()"
+>
+  <header [class]="theme.header">
+    <h2
+      [id]="headingId()"
+      [class]="theme.title"
+    >
+      @if (headerTemplate(); as template) {
+        <ng-container
+          [ngTemplateOutlet]="template"
+          [ngTemplateOutletContext]="headerContext()"
+        ></ng-container>
+      } @else {
+        {{ column().title }}
+      }
+    </h2>
+    <ngx-decaf-badge
+      size="small"
+      [color]="overLimit() ? 'warning' : 'light'"
+      [className]="theme.count"
+    >
+      <span aria-hidden="true">
+        {{ items().length }}
+        @if (column().wipLimit !== undefined) {
+          / {{ column().wipLimit }}
+        }
+      </span>
+      <span class="sr-only">
+        {{
+          column().wipLimit === undefined
+            ? ('component.kanban.column_count'
+              | translate
+                : { columnTitle: column().title, count: items().length })
+            : ('component.kanban.column_count_limited'
+              | translate
+                : {
+                    columnTitle: column().title,
+                    count: items().length,
+                    limit: column().wipLimit,
+                  })
+        }}
+      </span>
+    </ngx-decaf-badge>
+  </header>
+  <ul
+    [id]="dropListId()"
+    [ngClass]="[theme.dropzone, items().length ? '' : theme.dropzoneEmpty]"
+    role="list"
+    cdkDropList
+    [cdkDropListData]="items()"
+    [cdkDropListDisabled]="dragDisabled()"
+    (cdkDropListDropped)="handleDrop($event)"
+    [attr.aria-labelledby]="headingId()"
+  >
+    @for (task of items(); track taskId(task); let index = $index) {
+      <li role="listitem">
+        <ngx-decaf-kanban-card
+          cdkDrag
+          [cdkDragData]="task"
+          [cdkDragDisabled]="dragDisabled()"
+          [cdkDragPreviewClass]="dragPreviewClass"
+          [task]="task"
+          [config]="config()"
+          [column]="column()"
+          [index]="index"
+          [count]="items().length"
+          [selected]="selectedId() === taskId(task)"
+          [grabbed]="grabbedId() === taskId(task)"
+          [readOnly]="readOnly()"
+          [disabled]="disabled()"
+          [showHandle]="showDragHandles()"
+          [columnMoves]="columnMoves()"
+          [template]="cardTemplate()"
+          [helpId]="helpId()"
+          (cardSelected)="handleCardSelected(task)"
+          (cardEditRequested)="handleCardEditRequested(task)"
+          (cardKeydown)="handleCardKeydown($event)"
+          (cardAction)="handleCardAction($event)"
+        ></ngx-decaf-kanban-card>
+      </li>
+    }
+  </ul>
+  @if (!items().length) {
+    <div [class]="theme.empty">
+      @if (emptyTemplate(); as template) {
+        <ng-container
+          [ngTemplateOutlet]="template"
+          [ngTemplateOutletContext]="emptyContext()"
+        ></ng-container>
+      } @else {
+        <ngx-decaf-empty-state
+          [title]="emptyMessage() || ('component.kanban.empty' | translate)"
+          [translatable]="false"
+          [showIcon]="false"
+        />
+      }
+    </div>
+  }
+</ngx-decaf-card>

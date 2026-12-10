@@ -7,10 +7,7 @@
  * only as an explicit user resize; and content-driven growth is evaluated from
  * the manifest's declared, value-driven display rules — never a hardcoded formula.
  */
-import type {
-  GraphNodeInstance,
-  GraphResolvedNodeManifest,
-} from '@decaf-ts/as-graph/shared';
+import type { GraphNodeInstance, GraphResolvedNodeManifest } from '@decaf-ts/as-graph/shared';
 import { nodeUiSizeOf, projectedNodeHeightOf } from './GraphDiagramAdapter';
 
 function nodeOf(overrides: Partial<GraphNodeInstance> = {}): GraphNodeInstance {
@@ -62,9 +59,7 @@ describe('GraphDiagramAdapter — manifest-authoritative geometry (D1/G3-01..03)
       name: 'Switch',
       width: 120,
       height: 140,
-      sizeRules: [
-        { type: 'parameterCount', parameter: 'cases', dimension: 'height', perItem: 24 },
-      ],
+      sizeRules: [{ type: 'parameterCount', parameter: 'cases', dimension: 'height', perItem: 24 }],
     });
 
     expect(nodeUiSizeOf(node, resolved)).toEqual({ width: 120, height: 212 });
@@ -87,10 +82,7 @@ describe('GraphDiagramAdapter — manifest-authoritative geometry (D1/G3-01..03)
  * (execution) projection opts out entirely. Legacy document-carried ghosts and
  * their edges never reach the canvas.
  */
-import type {
-  GraphEdgeInstance,
-  GraphWorkflowDocument,
-} from '@decaf-ts/as-graph/shared';
+import type { GraphEdgeInstance, GraphWorkflowDocument } from '@decaf-ts/as-graph/shared';
 import type { GraphNodeManifestReader } from '../catalog/GraphNodeCatalogReader';
 import { graphWorkflowDocumentCanvasModelOf } from './GraphDiagramAdapter';
 import { graphLoopChainEdgeId } from './LoopChainRepair';
@@ -189,6 +181,41 @@ function loopDocument(body: string[] = []): GraphWorkflowDocument {
 }
 
 describe('graphWorkflowDocumentCanvasModelOf — loop ghosts (SAA-1363 reqs 10-12)', () => {
+  it('projects canonical nested loop body nodes and edges without an empty-loop ghost', () => {
+    const document = loopDocument([]);
+    const loop = document.nodes[0] as GraphNodeInstance;
+    loop.loop = {
+      body: {
+        id: 'body-workflow',
+        name: 'Body workflow',
+        inputs: [{ id: 'item' }],
+        outputs: [{ id: 'result' }],
+        nodes: [{ id: 'body-log', kind: 'core.flow.log', label: 'Body log', parameters: {} }],
+        edges: [
+          {
+            id: 'body-input',
+            type: 'data',
+            source: { scope: 'workflow', port: 'item' },
+            target: { scope: 'node', nodeId: 'body-log', port: 'value' },
+          },
+          {
+            id: 'body-output',
+            type: 'data',
+            source: { scope: 'node', nodeId: 'body-log', port: 'value' },
+            target: { scope: 'workflow', port: 'result' },
+          },
+        ],
+      },
+    } as GraphNodeInstance['loop'];
+
+    const projection = graphWorkflowDocumentCanvasModelOf(document, adapterReaderOf());
+
+    expect(projection.nodes.some((node) => node.id === 'body-log')).toBe(true);
+    expect(projection.nodes.some((node) => node.id === 'ghost-loop-1')).toBe(false);
+    expect(projection.edges.map((edge) => edge.id)).toContain('loop-body-loop-1-body-input');
+    expect(projection.edges.map((edge) => edge.id)).toContain('loop-body-loop-1-body-output');
+  });
+
   it('projects a canvas-only ghost with graph-edge containment edges for an empty loop', () => {
     const projection = graphWorkflowDocumentCanvasModelOf(loopDocument([]), adapterReaderOf());
 
@@ -202,10 +229,7 @@ describe('graphWorkflowDocumentCanvasModelOf — loop ghosts (SAA-1363 reqs 10-1
     });
 
     const ghostEdges = projection.edges.filter((edge) => edge.id.startsWith('edge-ghost'));
-    expect(ghostEdges.map((edge) => edge.id).sort()).toEqual([
-      'edge-ghost-in-loop-1',
-      'edge-ghost-out-loop-1',
-    ]);
+    expect(ghostEdges.map((edge) => edge.id).sort()).toEqual(['edge-ghost-in-loop-1', 'edge-ghost-out-loop-1']);
     expect(ghostEdges.map((edge) => edge.type)).toEqual(['graph-edge', 'graph-edge']);
     expect(ghostEdges.every((edge) => edgeDataOf(edge).mandatory === true)).toBe(true);
     // The ghost is a canvas affordance: the projection owns its ids, but the
@@ -302,6 +326,8 @@ describe('graphWorkflowDocumentCanvasModelOf — loop ghosts (SAA-1363 reqs 10-1
     // Labels mirror the document labels exactly; the template renders them
     // through the same `data.label` element as a normal edge.
     expect(edgeDataOf(projection.edges.find((edge) => edge.id === chainEdges[0].id)!).label).toBe('item');
-    expect(edgeDataOf(projection.edges.find((edge) => edge.id === chainEdges[chainEdges.length - 1].id)!).label).toBe('loop');
+    expect(edgeDataOf(projection.edges.find((edge) => edge.id === chainEdges[chainEdges.length - 1].id)!).label).toBe(
+      'loop'
+    );
   });
 });

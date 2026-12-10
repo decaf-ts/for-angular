@@ -33,10 +33,7 @@ import {
 } from './LoopChainRepair';
 import { graphNodePinStateOf } from './GraphDocumentSelectors';
 import { graphNodeInstanceFromManifest } from './GraphNodePaletteFactory';
-import type {
-  GraphCanvasAnnotation,
-  GraphCanvasAnnotationPatch,
-} from './GraphCanvasAnnotations';
+import type { GraphCanvasAnnotation, GraphCanvasAnnotationPatch } from './GraphCanvasAnnotations';
 
 /** Position of a node in the workflow diagram `{x, y}` (DECAF-50 §4.12). */
 export interface GraphPosition {
@@ -94,9 +91,7 @@ function dropLegacyBoundaryArtifacts(document: GraphWorkflowDocument, operation:
  * ghost-free document unchanged (allocation-free path).
  */
 function dropLegacyGhostArtifacts(document: GraphWorkflowDocument): GraphWorkflowDocument {
-  const ghostIds = new Set<string>(
-    document.nodes.filter((node) => isGraphNodeGhost(node)).map((node) => node.id)
-  );
+  const ghostIds = new Set<string>(document.nodes.filter((node) => isGraphNodeGhost(node)).map((node) => node.id));
   if (!ghostIds.size) return document;
   const nodes = document.nodes.filter((node) => !ghostIds.has(node.id));
   const edges = document.edges.filter(
@@ -117,17 +112,13 @@ function dropLegacyGhostArtifacts(document: GraphWorkflowDocument): GraphWorkflo
  */
 function legacyLoopOutputPortHintsOf(document: GraphWorkflowDocument): Map<string, string> {
   const hints = new Map<string, string>();
-  const ghostIds = new Set<string>(
-    document.nodes.filter((node) => isGraphNodeGhost(node)).map((node) => node.id)
-  );
+  const ghostIds = new Set<string>(document.nodes.filter((node) => isGraphNodeGhost(node)).map((node) => node.id));
   if (!ghostIds.size) return hints;
   const ghostRoutesIntoLoop = document.edges.some((edge) => {
     if (edge.source.scope !== 'node' || !ghostIds.has(edge.source.nodeId)) return false;
     if (edge.target.scope !== 'node' || edge.target.port !== GRAPH_LOOP_CONNECTION_PORT) return false;
     const targetNodeId = edge.target.nodeId;
-    return document.nodes.some(
-      (node) => node.id === targetNodeId && isGraphLoopKind(node.kind)
-    );
+    return document.nodes.some((node) => node.id === targetNodeId && isGraphLoopKind(node.kind));
   });
   if (!ghostRoutesIntoLoop) return hints;
   const nodesById = new Map(document.nodes.map((node) => [node.id, node]));
@@ -151,10 +142,7 @@ function repairLoopChainsOf(
   document: GraphWorkflowDocument,
   outputPortHints?: ReadonlyMap<string, string>
 ): GraphWorkflowDocument {
-  const commands = graphLoopChainCommandsFor(
-    document,
-    graphLoopBodyOrdersOf(document, outputPortHints)
-  );
+  const commands = graphLoopChainCommandsFor(document, graphLoopBodyOrdersOf(document, outputPortHints));
   if (!commands.length) return document;
   let next: GraphWorkflowDocument | null = document;
   for (const command of commands) {
@@ -169,9 +157,7 @@ const legacySyntheticEdgeId = /^edge-\d+$/;
 
 function graphEdgeEndpointPairKey(edge: GraphEdgeInstance): string {
   const keyOf = (endpoint: GraphEdgeInstance['source']): string =>
-    endpoint.scope === 'node'
-      ? `node:${endpoint.nodeId}:${endpoint.port}`
-      : `workflow:${endpoint.port}`;
+    endpoint.scope === 'node' ? `node:${endpoint.nodeId}:${endpoint.port}` : `workflow:${endpoint.port}`;
   return `${keyOf(edge.source)}->${keyOf(edge.target)}`;
 }
 
@@ -221,9 +207,7 @@ export class GraphWorkflowDocumentStore {
     const outputPortHints = legacyLoopOutputPortHintsOf(document);
     const prepared = dropDuplicateEdges(
       repairLoopChainsOf(
-        dropLegacyGhostArtifacts(
-          dropLegacyBoundaryArtifacts(graphDrawLoopBodies(document), 'initialize')
-        ),
+        dropLegacyGhostArtifacts(dropLegacyBoundaryArtifacts(graphDrawLoopBodies(document), 'initialize')),
         outputPortHints
       ),
       'initialize'
@@ -241,9 +225,7 @@ export class GraphWorkflowDocumentStore {
     const outputPortHints = legacyLoopOutputPortHintsOf(document);
     const prepared = dropDuplicateEdges(
       repairLoopChainsOf(
-        dropLegacyGhostArtifacts(
-          dropLegacyBoundaryArtifacts(graphDrawLoopBodies(document), 'replace')
-        ),
+        dropLegacyGhostArtifacts(dropLegacyBoundaryArtifacts(graphDrawLoopBodies(document), 'replace')),
         outputPortHints
       ),
       'replace'
@@ -365,8 +347,7 @@ export class GraphWorkflowDocumentStore {
     const current = this.documentSignal();
     if (!current) return false;
     const snapshot = this.snapshot();
-    const { computeGraphWorkflowLayout } = await import('./GraphWorkflowLayoutLoader');
-    const result = await computeGraphWorkflowLayout(snapshot, options);
+    const result = await this.computeLayout(snapshot, options);
     const moves: GraphDiagramNodeMove[] = [];
     for (const node of snapshot.nodes) {
       const position = result.nodes[node.id];
@@ -379,6 +360,12 @@ export class GraphWorkflowDocumentStore {
       this.dispatchCommand(command);
     }
     return true;
+  }
+
+  /** Loads the shared layout engine lazily; overridable for deterministic tests. */
+  protected async computeLayout(document: GraphWorkflowDocument, options?: GraphLayoutOptions) {
+    const { computeGraphWorkflowLayout } = await import('./GraphWorkflowLayoutLoader');
+    return computeGraphWorkflowLayout(document, options);
   }
 
   /**
@@ -412,9 +399,8 @@ export class GraphWorkflowDocumentStore {
   /** Whether a node currently carries a document-carried pin state (D4). */
   isNodePinned(nodeId: string): boolean {
     return (
-      this.documentSignal()?.nodes.some(
-        (candidate) => candidate.id === nodeId && candidate.pinned !== undefined
-      ) ?? false
+      this.documentSignal()?.nodes.some((candidate) => candidate.id === nodeId && candidate.pinned !== undefined) ??
+      false
     );
   }
 

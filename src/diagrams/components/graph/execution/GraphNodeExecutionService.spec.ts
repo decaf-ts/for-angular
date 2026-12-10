@@ -20,14 +20,10 @@
  *
  * HTTP is a routed `fetch` mock mirroring `runs/GraphRunLifecycle.spec.ts`.
  */
+import { vi, type Mock } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { AuthorizationError, ForbiddenError } from '@decaf-ts/core';
-import {
-  BadRequestError,
-  InternalError,
-  NotFoundError,
-  SerializationError,
-} from '@decaf-ts/db-decorators';
+import { BadRequestError, InternalError, NotFoundError, SerializationError } from '@decaf-ts/db-decorators';
 import {
   GraphExecutionEventType,
   GraphExecutionStatus,
@@ -38,10 +34,7 @@ import {
   type GraphWorkflowDocument,
 } from '@decaf-ts/as-graph/shared';
 
-import {
-  GRAPH_BACKEND_URL,
-  GraphBackendUnavailableError,
-} from './GraphExecutionService';
+import { GRAPH_BACKEND_URL, GraphBackendUnavailableError } from './GraphExecutionService';
 import { GraphNodeExecutionService } from './GraphNodeExecutionService';
 import { graphExecutionState } from './GraphExecutionStateService';
 import { graphInspection } from './GraphInspectionStore';
@@ -57,12 +50,7 @@ function node(id: string) {
 }
 
 /** Minimal canonical edge between two node endpoints. */
-function nodeEdge(
-  id: string,
-  type: GraphEdgeInstance['type'],
-  source: string,
-  target: string,
-): GraphEdgeInstance {
+function nodeEdge(id: string, type: GraphEdgeInstance['type'], source: string, target: string): GraphEdgeInstance {
   return {
     id,
     type,
@@ -104,7 +92,7 @@ const DOCUMENT: GraphWorkflowDocument = {
 function envelope(
   sequence: number,
   type: GraphExecutionEventType,
-  extra: Partial<GraphRunEventEnvelope> = {},
+  extra: Partial<GraphRunEventEnvelope> = {}
 ): GraphRunEventEnvelope {
   return {
     runId: 'run-test',
@@ -117,9 +105,7 @@ function envelope(
 }
 
 /** A successful single-node Test-step result. */
-function testResult(
-  overrides: Partial<GraphTestStepResult> = {},
-): GraphTestStepResult {
+function testResult(overrides: Partial<GraphTestStepResult> = {}): GraphTestStepResult {
   return {
     runId: 'run-test',
     workflowId: WORKFLOW_ID,
@@ -170,28 +156,24 @@ function httpResponse(body: unknown, status = 200): Response {
 }
 
 /** Creates a routed fetch mock. */
-function routedFetch(
-  routes: Array<(url: string, init?: RequestInit) => Response | null>,
-): jest.Mock {
-  return jest.fn((url: string, init?: RequestInit) => {
+function routedFetch(routes: Array<(url: string, init?: RequestInit) => Response | null>): Mock {
+  return vi.fn((url: string, init?: RequestInit) => {
     for (const route of routes) {
       const response = route(url, init);
       if (response) return Promise.resolve(response);
     }
     return Promise.reject(new Error(`unexpected fetch: ${url}`));
-  }) as never as jest.Mock;
+  }) as never as Mock;
 }
 
 /** Route matching the Test-step POST only. */
 function testStepRoute(body: unknown, status = 200) {
   return (url: string, init?: RequestInit): Response | null =>
-    url === TEST_STEP_URL && init?.method === 'POST'
-      ? httpResponse(body, status)
-      : null;
+    url === TEST_STEP_URL && init?.method === 'POST' ? httpResponse(body, status) : null;
 }
 
 /** Parses the JSON body of a recorded fetch call. */
-function bodyOf(fetchMock: jest.Mock, callIndex = 0): any {
+function bodyOf(fetchMock: Mock, callIndex = 0): any {
   const [, init] = fetchMock.mock.calls[callIndex] as [string, RequestInit];
   return JSON.parse(String(init.body));
 }
@@ -235,7 +217,7 @@ describe('GraphNodeExecutionService — Test-step contract (SAA-2859 P4-11)', ()
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-      }),
+      })
     );
     expect(bodyOf(fetchMock)).toEqual({
       workflow: DOCUMENT,
@@ -260,9 +242,7 @@ describe('GraphNodeExecutionService — Test-step contract (SAA-2859 P4-11)', ()
     });
 
     // lifecycle → graphRunLog, signals reset after the call completes.
-    expect(graphRunLog.lifecycle().some((line) => line.kind === 'created')).toBe(
-      true,
-    );
+    expect(graphRunLog.lifecycle().some((line) => line.kind === 'created')).toBe(true);
     expect(service.lastResult()).toEqual(result);
     expect(service.lastError()).toBeNull();
     expect(service.mode()).toBeNull();
@@ -281,9 +261,7 @@ describe('GraphNodeExecutionService — Test-step contract (SAA-2859 P4-11)', ()
   });
 
   it('targets the full downstream closure for runFromNode', async () => {
-    const fetchMock = routedFetch([
-      testStepRoute(testResult({ targetNodeIds: ['a', 'b', 'c', 'e'] })),
-    ]);
+    const fetchMock = routedFetch([testStepRoute(testResult({ targetNodeIds: ['a', 'b', 'c', 'e'] }))]);
     globalThis.fetch = fetchMock as never as typeof globalThis.fetch;
 
     const service = TestBed.inject(GraphNodeExecutionService);
@@ -295,9 +273,7 @@ describe('GraphNodeExecutionService — Test-step contract (SAA-2859 P4-11)', ()
   });
 
   it('targets the same downstream closure for retryFromFailed', async () => {
-    const fetchMock = routedFetch([
-      testStepRoute(testResult({ targetNodeIds: ['b', 'c', 'e'] })),
-    ]);
+    const fetchMock = routedFetch([testStepRoute(testResult({ targetNodeIds: ['b', 'c', 'e'] }))]);
     globalThis.fetch = fetchMock as never as typeof globalThis.fetch;
 
     const service = TestBed.inject(GraphNodeExecutionService);
@@ -334,9 +310,7 @@ describe('GraphNodeExecutionService — Test-step contract (SAA-2859 P4-11)', ()
       inputs: {},
     });
 
-    const fetchMock = routedFetch([
-      testStepRoute(testResult({ targetNodeIds: ['b', 'c', 'e'] })),
-    ]);
+    const fetchMock = routedFetch([testStepRoute(testResult({ targetNodeIds: ['b', 'c', 'e'] }))]);
     globalThis.fetch = fetchMock as never as typeof globalThis.fetch;
 
     const service = TestBed.inject(GraphNodeExecutionService);
@@ -373,7 +347,7 @@ describe('GraphNodeExecutionService — Test-step contract (SAA-2859 P4-11)', ()
     const pending = new Promise<Response>((resolve) => {
       resolveResponse = resolve;
     });
-    globalThis.fetch = jest.fn(() => pending) as never as typeof globalThis.fetch;
+    globalThis.fetch = vi.fn(() => pending) as never as typeof globalThis.fetch;
 
     const service = TestBed.inject(GraphNodeExecutionService);
     const inFlight = service.retryFromFailed(DOCUMENT, 'a');
@@ -411,24 +385,18 @@ describe('GraphNodeExecutionService — Test-step contract (SAA-2859 P4-11)', ()
         }),
       ],
     });
-    globalThis.fetch = routedFetch([
-      testStepRoute(result),
-    ]) as never as typeof globalThis.fetch;
+    globalThis.fetch = routedFetch([testStepRoute(result)]) as never as typeof globalThis.fetch;
 
     const service = TestBed.inject(GraphNodeExecutionService);
     await service.testStep(DOCUMENT, 'a');
 
     expect(service.lastError()).toBe('node blew up');
-    expect(graphInspection.inspections()['a'].state).toBe(
-      GraphVisualState.FAILED,
-    );
+    expect(graphInspection.inspections()['a'].state).toBe(GraphVisualState.FAILED);
     expect(graphInspection.inspections()['a'].error).toEqual(error);
     expect(graphExecutionState.nodeStates()['a'].status).toBe('failed');
-    expect(
-      graphRunLog
-        .lifecycle()
-        .some((line) => line.kind === 'failed' && line.message === 'node blew up'),
-    ).toBe(true);
+    expect(graphRunLog.lifecycle().some((line) => line.kind === 'failed' && line.message === 'node blew up')).toBe(
+      true
+    );
   });
 
   it('treats a cached node as succeeded in the inspection fold', async () => {
@@ -444,16 +412,12 @@ describe('GraphNodeExecutionService — Test-step contract (SAA-2859 P4-11)', ()
       },
       events: [],
     });
-    globalThis.fetch = routedFetch([
-      testStepRoute(result),
-    ]) as never as typeof globalThis.fetch;
+    globalThis.fetch = routedFetch([testStepRoute(result)]) as never as typeof globalThis.fetch;
 
     const service = TestBed.inject(GraphNodeExecutionService);
     await service.testStep(DOCUMENT, 'a');
 
-    expect(graphInspection.inspections()['a'].state).toBe(
-      GraphVisualState.SUCCEEDED,
-    );
+    expect(graphInspection.inspections()['a'].state).toBe(GraphVisualState.SUCCEEDED);
   });
 
   it('rejects an out-of-contract response with SerializationError', async () => {
@@ -462,9 +426,7 @@ describe('GraphNodeExecutionService — Test-step contract (SAA-2859 P4-11)', ()
     ]) as never as typeof globalThis.fetch;
 
     const service = TestBed.inject(GraphNodeExecutionService);
-    await expect(service.testStep(DOCUMENT, 'a')).rejects.toThrow(
-      SerializationError,
-    );
+    await expect(service.testStep(DOCUMENT, 'a')).rejects.toThrow(SerializationError);
   });
 
   it.each([
@@ -475,30 +437,21 @@ describe('GraphNodeExecutionService — Test-step contract (SAA-2859 P4-11)', ()
     [404, NotFoundError],
     [500, InternalError],
     [503, InternalError],
-  ] as const)(
-    'maps Test-step HTTP %s onto the Decaf error hierarchy',
-    async (status, errorType) => {
-      globalThis.fetch = routedFetch([
-        testStepRoute('backend said no', status),
-      ]) as never as typeof globalThis.fetch;
-
-      const service = TestBed.inject(GraphNodeExecutionService);
-      const rejection = service.testStep(DOCUMENT, 'a');
-
-      await expect(rejection).rejects.toThrow(errorType);
-      expect(service.lastError()).toContain(String(status));
-    },
-  );
-
-  it('surfaces an unreachable backend as GraphBackendUnavailableError', async () => {
-    globalThis.fetch = jest.fn(() =>
-      Promise.reject(new TypeError('fetch failed')),
-    ) as never as typeof globalThis.fetch;
+  ] as const)('maps Test-step HTTP %s onto the Decaf error hierarchy', async (status, errorType) => {
+    globalThis.fetch = routedFetch([testStepRoute('backend said no', status)]) as never as typeof globalThis.fetch;
 
     const service = TestBed.inject(GraphNodeExecutionService);
-    await expect(service.testStep(DOCUMENT, 'a')).rejects.toThrow(
-      GraphBackendUnavailableError,
-    );
+    const rejection = service.testStep(DOCUMENT, 'a');
+
+    await expect(rejection).rejects.toThrow(errorType);
+    expect(service.lastError()).toContain(String(status));
+  });
+
+  it('surfaces an unreachable backend as GraphBackendUnavailableError', async () => {
+    globalThis.fetch = vi.fn(() => Promise.reject(new TypeError('fetch failed'))) as never as typeof globalThis.fetch;
+
+    const service = TestBed.inject(GraphNodeExecutionService);
+    await expect(service.testStep(DOCUMENT, 'a')).rejects.toThrow(GraphBackendUnavailableError);
     expect(service.lastError()).toContain('Graph backend is not running');
   });
 });

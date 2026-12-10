@@ -10,7 +10,7 @@ import {
   OnDestroy,
   OnInit,
 } from '@angular/core';
-import { IonSpinner, IonToggle } from '@ionic/angular/standalone';
+import { IonSpinner, IonToggle } from '@ionic/angular';
 import { GraphHistoryService } from '../../services/GraphHistoryService';
 import { GraphSaveService } from '../../services/GraphSaveService';
 import { GraphAutoSaveService } from '../../services/GraphAutoSaveService';

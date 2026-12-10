@@ -16,14 +16,12 @@
  *   failure (including the 10s timeout) becomes `GraphBackendUnavailableError`,
  *   and an out-of-contract 2xx body becomes an `InternalError`.
  */
+import { vi, type Mock } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { BadRequestError, InternalError, NotFoundError } from '@decaf-ts/db-decorators';
 import { AuthorizationError, ForbiddenError } from '@decaf-ts/core';
 
-import {
-  GRAPH_BACKEND_URL,
-  GraphBackendUnavailableError,
-} from '../../execution/GraphExecutionService';
+import { GRAPH_BACKEND_URL, GraphBackendUnavailableError } from '../../execution/GraphExecutionService';
 import { GraphNodePinningService } from './graph-node-pinning.service';
 
 const BACKEND_URL = 'http://backend.test';
@@ -63,10 +61,7 @@ describe('GraphNodePinningService (P4-12 pin/unpin client)', () => {
   beforeEach(() => {
     originalFetch = globalThis.fetch;
     TestBed.configureTestingModule({
-      providers: [
-        GraphNodePinningService,
-        { provide: GRAPH_BACKEND_URL, useValue: BACKEND_URL },
-      ],
+      providers: [GraphNodePinningService, { provide: GRAPH_BACKEND_URL, useValue: BACKEND_URL }],
     });
     service = TestBed.inject(GraphNodePinningService);
   });
@@ -78,9 +73,7 @@ describe('GraphNodePinningService (P4-12 pin/unpin client)', () => {
 
   describe('pin', () => {
     it('POSTs to the encoded pin route with credentials, body, and a timeout signal', async () => {
-      const fetchMock = jest.fn().mockResolvedValue(
-        httpResponse({ runId: 'run/42 a', nodeId: 'node/x', pinned: true }),
-      );
+      const fetchMock = vi.fn().mockResolvedValue(httpResponse({ runId: 'run/42 a', nodeId: 'node/x', pinned: true }));
       globalThis.fetch = fetchMock as unknown as typeof globalThis.fetch;
 
       await service.pin('run/42 a', 'node/x', {
@@ -95,7 +88,7 @@ describe('GraphNodePinningService (P4-12 pin/unpin client)', () => {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'include',
-        }),
+        })
       );
       const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
       expect(bodyOf(init)).toEqual({ includeDependencies: true, namespace: 'ns' });
@@ -103,9 +96,7 @@ describe('GraphNodePinningService (P4-12 pin/unpin client)', () => {
     });
 
     it('sends an empty body and preserves an explicit includeDependencies: false', async () => {
-      const fetchMock = jest.fn().mockResolvedValue(
-        httpResponse({ runId: RUN_ID, nodeId: NODE_ID, pinned: true }),
-      );
+      const fetchMock = vi.fn().mockResolvedValue(httpResponse({ runId: RUN_ID, nodeId: NODE_ID, pinned: true }));
       globalThis.fetch = fetchMock as unknown as typeof globalThis.fetch;
 
       await service.pin(RUN_ID, NODE_ID);
@@ -118,10 +109,10 @@ describe('GraphNodePinningService (P4-12 pin/unpin client)', () => {
     });
 
     it('returns the backend-confirmed pinned value and writes the override', async () => {
-      globalThis.fetch = jest
+      globalThis.fetch = vi
         .fn()
         .mockResolvedValue(
-          httpResponse({ runId: RUN_ID, nodeId: NODE_ID, pinned: true }),
+          httpResponse({ runId: RUN_ID, nodeId: NODE_ID, pinned: true })
         ) as unknown as typeof globalThis.fetch;
 
       await expect(service.pin(RUN_ID, NODE_ID)).resolves.toBe(true);
@@ -131,25 +122,19 @@ describe('GraphNodePinningService (P4-12 pin/unpin client)', () => {
 
   describe('unpin', () => {
     it('DELETEs the pin route and clears the override', async () => {
-      globalThis.fetch = jest
+      globalThis.fetch = vi
         .fn()
+        .mockResolvedValueOnce(httpResponse({ runId: RUN_ID, nodeId: NODE_ID, pinned: true }))
         .mockResolvedValueOnce(
-          httpResponse({ runId: RUN_ID, nodeId: NODE_ID, pinned: true }),
-        )
-        .mockResolvedValueOnce(
-          httpResponse({ runId: RUN_ID, nodeId: NODE_ID, pinned: false, removed: 1 }),
+          httpResponse({ runId: RUN_ID, nodeId: NODE_ID, pinned: false, removed: 1 })
         ) as unknown as typeof globalThis.fetch;
 
       await service.pin(RUN_ID, NODE_ID);
-      await expect(service.unpin(RUN_ID, NODE_ID, { namespace: 'ns' })).resolves.toBe(
-        false,
-      );
+      await expect(service.unpin(RUN_ID, NODE_ID, { namespace: 'ns' })).resolves.toBe(false);
 
-      const fetchMock = globalThis.fetch as unknown as jest.Mock;
+      const fetchMock = globalThis.fetch as unknown as Mock;
       const [url, init] = fetchMock.mock.calls[1] as [string, RequestInit];
-      expect(url).toBe(
-        `${BACKEND_URL}/graph/runs/${RUN_ID}/nodes/${NODE_ID}/pin`,
-      );
+      expect(url).toBe(`${BACKEND_URL}/graph/runs/${RUN_ID}/nodes/${NODE_ID}/pin`);
       expect(init.method).toBe('DELETE');
       expect(bodyOf(init)).toEqual({ namespace: 'ns' });
       expect(service.isPinned(NODE_ID, true)).toBe(false);
@@ -161,13 +146,11 @@ describe('GraphNodePinningService (P4-12 pin/unpin client)', () => {
       expect(service.isPinned(NODE_ID)).toBe(false);
       expect(service.isPinned(NODE_ID, true)).toBe(true);
 
-      globalThis.fetch = jest
+      globalThis.fetch = vi
         .fn()
+        .mockResolvedValueOnce(httpResponse({ runId: RUN_ID, nodeId: NODE_ID, pinned: true }))
         .mockResolvedValueOnce(
-          httpResponse({ runId: RUN_ID, nodeId: NODE_ID, pinned: true }),
-        )
-        .mockResolvedValueOnce(
-          httpResponse({ runId: RUN_ID, nodeId: NODE_ID, pinned: false, removed: 1 }),
+          httpResponse({ runId: RUN_ID, nodeId: NODE_ID, pinned: false, removed: 1 })
         ) as unknown as typeof globalThis.fetch;
 
       await service.pin(RUN_ID, NODE_ID);
@@ -181,15 +164,13 @@ describe('GraphNodePinningService (P4-12 pin/unpin client)', () => {
   describe('pending guard', () => {
     it('tracks the node as pending during flight and rejects a duplicate request', async () => {
       const gate = deferred<Response>();
-      const fetchMock = jest.fn().mockReturnValue(gate.promise);
+      const fetchMock = vi.fn().mockReturnValue(gate.promise);
       globalThis.fetch = fetchMock as unknown as typeof globalThis.fetch;
 
       const first = service.pin(RUN_ID, NODE_ID);
       expect(service.isPending(NODE_ID)).toBe(true);
 
-      await expect(service.pin(RUN_ID, NODE_ID)).rejects.toBeInstanceOf(
-        InternalError,
-      );
+      await expect(service.pin(RUN_ID, NODE_ID)).rejects.toBeInstanceOf(InternalError);
       expect(fetchMock).toHaveBeenCalledTimes(1);
 
       gate.resolve(httpResponse({ runId: RUN_ID, nodeId: NODE_ID, pinned: true }));
@@ -200,17 +181,13 @@ describe('GraphNodePinningService (P4-12 pin/unpin client)', () => {
 
   describe('reset', () => {
     it('clears overrides, pending state, and the last error', async () => {
-      globalThis.fetch = jest
+      globalThis.fetch = vi
         .fn()
-        .mockResolvedValueOnce(
-          httpResponse({ runId: RUN_ID, nodeId: NODE_ID, pinned: true }),
-        )
+        .mockResolvedValueOnce(httpResponse({ runId: RUN_ID, nodeId: NODE_ID, pinned: true }))
         .mockResolvedValueOnce(httpResponse({ message: 'boom' }, 500)) as unknown as typeof globalThis.fetch;
 
       await service.pin(RUN_ID, NODE_ID);
-      await expect(service.unpin(RUN_ID, NODE_ID)).rejects.toBeInstanceOf(
-        InternalError,
-      );
+      await expect(service.unpin(RUN_ID, NODE_ID)).rejects.toBeInstanceOf(InternalError);
       expect(service.isPinned(NODE_ID)).toBe(true);
       expect(service.lastError()).not.toBeNull();
 
@@ -225,16 +202,14 @@ describe('GraphNodePinningService (P4-12 pin/unpin client)', () => {
 
   describe('lastError', () => {
     it('is set on failure and cleared on the next call', async () => {
-      globalThis.fetch = jest
+      globalThis.fetch = vi
         .fn()
         .mockResolvedValueOnce(httpResponse({ message: 'down' }, 500))
         .mockResolvedValueOnce(
-          httpResponse({ runId: RUN_ID, nodeId: NODE_ID, pinned: true }),
+          httpResponse({ runId: RUN_ID, nodeId: NODE_ID, pinned: true })
         ) as unknown as typeof globalThis.fetch;
 
-      await expect(service.pin(RUN_ID, NODE_ID)).rejects.toBeInstanceOf(
-        InternalError,
-      );
+      await expect(service.pin(RUN_ID, NODE_ID)).rejects.toBeInstanceOf(InternalError);
       expect(service.lastError()).toContain('500');
 
       await service.pin(RUN_ID, NODE_ID);
@@ -242,16 +217,14 @@ describe('GraphNodePinningService (P4-12 pin/unpin client)', () => {
     });
 
     it('clears synchronously at the start of the next request', async () => {
-      globalThis.fetch = jest
+      globalThis.fetch = vi
         .fn()
         .mockResolvedValueOnce(httpResponse({ message: 'down' }, 500)) as unknown as typeof globalThis.fetch;
-      await expect(service.pin(RUN_ID, NODE_ID)).rejects.toBeInstanceOf(
-        InternalError,
-      );
+      await expect(service.pin(RUN_ID, NODE_ID)).rejects.toBeInstanceOf(InternalError);
       expect(service.lastError()).not.toBeNull();
 
       const gate = deferred<Response>();
-      globalThis.fetch = jest.fn().mockReturnValue(gate.promise) as unknown as typeof globalThis.fetch;
+      globalThis.fetch = vi.fn().mockReturnValue(gate.promise) as unknown as typeof globalThis.fetch;
       const next = service.pin(RUN_ID, NODE_ID);
       expect(service.lastError()).toBeNull();
 
@@ -269,7 +242,7 @@ describe('GraphNodePinningService (P4-12 pin/unpin client)', () => {
       [500, InternalError],
       [503, InternalError],
     ])('maps HTTP %i onto %p', async (status, expected) => {
-      globalThis.fetch = jest
+      globalThis.fetch = vi
         .fn()
         .mockResolvedValue(httpResponse({ message: 'nope' }, status)) as unknown as typeof globalThis.fetch;
 
@@ -278,29 +251,21 @@ describe('GraphNodePinningService (P4-12 pin/unpin client)', () => {
     });
 
     it('maps a network failure onto GraphBackendUnavailableError', async () => {
-      globalThis.fetch = jest
+      globalThis.fetch = vi
         .fn()
         .mockRejectedValue(new TypeError('Failed to fetch')) as unknown as typeof globalThis.fetch;
 
-      await expect(service.pin(RUN_ID, NODE_ID)).rejects.toBeInstanceOf(
-        GraphBackendUnavailableError,
-      );
+      await expect(service.pin(RUN_ID, NODE_ID)).rejects.toBeInstanceOf(GraphBackendUnavailableError);
       expect(service.lastError()).toContain('not running');
     });
 
     it('maps the AbortSignal timeout onto a GraphBackendUnavailableError', async () => {
       const timeout = new Error('The operation was aborted due to timeout');
       timeout.name = 'TimeoutError';
-      globalThis.fetch = jest
-        .fn()
-        .mockRejectedValue(timeout) as unknown as typeof globalThis.fetch;
+      globalThis.fetch = vi.fn().mockRejectedValue(timeout) as unknown as typeof globalThis.fetch;
 
-      await expect(service.pin(RUN_ID, NODE_ID)).rejects.toBeInstanceOf(
-        GraphBackendUnavailableError,
-      );
-      await expect(service.pin(RUN_ID, NODE_ID)).rejects.toThrow(
-        /within 10 seconds/u,
-      );
+      await expect(service.pin(RUN_ID, NODE_ID)).rejects.toBeInstanceOf(GraphBackendUnavailableError);
+      await expect(service.pin(RUN_ID, NODE_ID)).rejects.toThrow(/within 10 seconds/u);
     });
 
     it.each([
@@ -308,13 +273,9 @@ describe('GraphNodePinningService (P4-12 pin/unpin client)', () => {
       ['a body addressed to another node', { runId: RUN_ID, nodeId: 'other', pinned: true }],
       ['a non-boolean pinned flag', { runId: RUN_ID, nodeId: NODE_ID, pinned: 'yes' }],
     ])('maps %s onto an InternalError', async (_label, body) => {
-      globalThis.fetch = jest
-        .fn()
-        .mockResolvedValue(httpResponse(body)) as unknown as typeof globalThis.fetch;
+      globalThis.fetch = vi.fn().mockResolvedValue(httpResponse(body)) as unknown as typeof globalThis.fetch;
 
-      await expect(service.pin(RUN_ID, NODE_ID)).rejects.toBeInstanceOf(
-        InternalError,
-      );
+      await expect(service.pin(RUN_ID, NODE_ID)).rejects.toBeInstanceOf(InternalError);
       expect(service.isPending(NODE_ID)).toBe(false);
       expect(service.lastError()).toContain('out of contract');
     });

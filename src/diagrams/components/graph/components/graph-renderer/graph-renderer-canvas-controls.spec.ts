@@ -11,14 +11,22 @@
  *   `ng-diagram` viewport is available (the document store owns the canvas in
  *   these unit mounts).
  */
+import { vi } from 'vitest';
+
+// jsdom has no ResizeObserver; ng-diagram's batch resize service needs one.
+vi.stubGlobal(
+  'ResizeObserver',
+  class {
+    observe(): void {}
+    unobserve(): void {}
+    disconnect(): void {}
+  },
+);
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Model, model, required } from '@decaf-ts/decorator-validation';
 import { uielement } from '@decaf-ts/ui-decorators';
 import { graph, input } from '@decaf-ts/as-graph/shared';
-import type {
-  GraphWorkflowDocument,
-  GraphWorkflowPortInstance,
-} from '@decaf-ts/as-graph/shared';
+import type { GraphWorkflowDocument, GraphWorkflowPortInstance } from '@decaf-ts/as-graph/shared';
 
 import { GraphRendererComponent } from './graph-renderer.component';
 import { GraphCanvasControlService } from './graph-canvas-control.service';
@@ -85,8 +93,7 @@ function render(): Rendered {
 
   const fixture = TestBed.createComponent(GraphRendererComponent);
   fixture.componentRef.setInput('graphRoot', TestWorkflow);
-  (fixture.componentInstance as unknown as { catalogService: unknown }).catalogService =
-    null;
+  (fixture.componentInstance as unknown as { catalogService: unknown }).catalogService = null;
   fixture.detectChanges();
 
   return {
@@ -98,9 +105,7 @@ function render(): Rendered {
 
 /** The canvas root of the real template. */
 function canvasRoot(fixture: ComponentFixture<GraphRendererComponent>): HTMLElement {
-  const root = fixture.nativeElement.querySelector(
-    '.graph-renderer__canvas',
-  ) as HTMLElement | null;
+  const root = fixture.nativeElement.querySelector('.graph-renderer__canvas') as HTMLElement | null;
   if (!root) throw new Error('canvas root was not rendered');
   return root;
 }

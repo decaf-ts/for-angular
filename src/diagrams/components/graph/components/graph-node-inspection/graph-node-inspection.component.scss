@@ -565,7 +565,7 @@
 }
 
 .graph-node-inspection__pin-toggle--pinned,
-.graph-node-inspection__pin-toggle[aria-pressed='true'] {
+.graph-node-inspection__pin-toggle[aria-pressed="true"] {
   background: rgba(168, 85, 247, 0.22);
   border-color: #a855f7;
 }
@@ -640,7 +640,7 @@
   background: rgba(148, 163, 184, 0.12);
 }
 
-.graph-node-inspection__disable[aria-pressed='true'] {
+.graph-node-inspection__disable[aria-pressed="true"] {
   border-color: color-mix(in srgb, var(--gx-danger-fg) 55%, transparent);
   color: var(--gx-danger-fg);
 }

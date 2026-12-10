@@ -15,6 +15,7 @@ import { graphWorkflowDefinitionOf } from '@decaf-ts/as-graph/shared';
 
 import { TextPipelineWorkflow } from 'src/app/pages/graph/workflow-root';
 import { buildForeachBodyWorkflow, foreachLoopMetadata } from 'src/app/pages/graph/loop-body-workflows';
+import { buildWorkflowInputFields, graphWorkflowDefinitionWithUiMetadata } from './workflow-inputs';
 
 function pipeline(): GraphWorkflowDefinition {
   return graphWorkflowDefinitionOf(TextPipelineWorkflow as never);
@@ -25,6 +26,31 @@ function codeNodeMetadata(): Record<string, unknown> {
   if (!node) throw new Error('SplitTextCodeNode missing from the default workflow');
   return node.metadata ?? {};
 }
+
+describe('current as-graph and UI decorator port parity', () => {
+  it('keeps workflow input labels, defaults, and output labels', () => {
+    const definition = graphWorkflowDefinitionWithUiMetadata(TextPipelineWorkflow as never, pipeline());
+    const fields = buildWorkflowInputFields(definition);
+
+    expect(
+      fields.map(({ label, value, controlType, placeholder }) => ({ label, value, controlType, placeholder }))
+    ).toEqual([
+      {
+        label: 'Count',
+        value: 1,
+        controlType: 'number',
+        placeholder: 'Number of items to process',
+      },
+      {
+        label: 'Text',
+        value: 'Hello\nWorld\nFoo\nBar\nBaz',
+        controlType: 'textarea',
+        placeholder: 'Text to split by newlines',
+      },
+    ]);
+    expect(definition.outputs[0].label).toBe('Results');
+  });
+});
 
 describe('G4-R1 — prefilled split code node', () => {
   it('ships the split code as the code node defaultCode', () => {
@@ -38,9 +64,7 @@ describe('G4-R1 — prefilled split code node', () => {
 
   it('splits the text input into count-sized chunks when the default code runs', () => {
     const defaultCode = String(codeNodeMetadata()['defaultCode']);
-    const run = new Function('$input', defaultCode) as (
-      input: Record<string, unknown>
-    ) => unknown;
+    const run = new Function('$input', defaultCode) as (input: Record<string, unknown>) => unknown;
 
     expect(run({ text: 'a\nb\nc\nd\ne', count: 2 })).toEqual(['a\nb', 'c\nd', 'e']);
     expect(run({ text: 'a\nb\nc', count: 1 })).toEqual(['a', 'b', 'c']);
@@ -48,9 +72,7 @@ describe('G4-R1 — prefilled split code node', () => {
 
   it('treats a non-positive count as a single-line chunk size', () => {
     const defaultCode = String(codeNodeMetadata()['defaultCode']);
-    const run = new Function('$input', defaultCode) as (
-      input: Record<string, unknown>
-    ) => unknown;
+    const run = new Function('$input', defaultCode) as (input: Record<string, unknown>) => unknown;
 
     expect(run({ text: 'a\nb', count: 0 })).toEqual(['a', 'b']);
   });

@@ -13,6 +13,7 @@
  *   node-expansion controls stay available;
  * - activating each control calls the matching bridge command.
  */
+import { vi, type Mock } from 'vitest';
 import { computed, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
@@ -26,21 +27,21 @@ function canvasControlsFake(): {
   canZoomIn: ReturnType<typeof signal<boolean>>;
   canZoomOut: ReturnType<typeof signal<boolean>>;
   nodesExpanded: ReturnType<typeof signal<boolean>>;
-  zoomIn: jest.Mock;
-  zoomOut: jest.Mock;
-  fitToContent: jest.Mock;
-  expandAllNodes: jest.Mock;
-  collapseAllNodes: jest.Mock;
+  zoomIn: Mock;
+  zoomOut: Mock;
+  fitToContent: Mock;
+  expandAllNodes: Mock;
+  collapseAllNodes: Mock;
 } {
   const scale = signal(1.25);
   const canZoomIn = signal(true);
   const canZoomOut = signal(true);
   const nodesExpanded = signal(true);
-  const zoomIn = jest.fn();
-  const zoomOut = jest.fn();
-  const fitToContent = jest.fn();
-  const expandAllNodes = jest.fn(() => nodesExpanded.set(true));
-  const collapseAllNodes = jest.fn(() => nodesExpanded.set(false));
+  const zoomIn = vi.fn();
+  const zoomOut = vi.fn();
+  const fitToContent = vi.fn();
+  const expandAllNodes = vi.fn(() => nodesExpanded.set(true));
+  const collapseAllNodes = vi.fn(() => nodesExpanded.set(false));
 
   return {
     service: {
@@ -50,14 +51,14 @@ function canvasControlsFake(): {
       zoomPercent: computed(() => Math.round(scale() * 100)),
       canZoomIn,
       canZoomOut,
-      register: jest.fn(),
-      unregister: jest.fn(),
+      register: vi.fn(),
+      unregister: vi.fn(),
       zoomIn,
       zoomOut,
       fitToContent,
       expandAllNodes,
       collapseAllNodes,
-      toggleNodesExpanded: jest.fn(),
+      toggleNodesExpanded: vi.fn(),
     },
     scale,
     canZoomIn,
@@ -87,13 +88,8 @@ function render(): {
 }
 
 /** Looks up a control by its accessible name. */
-function control(
-  fixture: ComponentFixture<GraphToolbarComponent>,
-  label: string,
-): HTMLButtonElement {
-  const button = fixture.nativeElement.querySelector(
-    `button[aria-label="${label}"]`,
-  ) as HTMLButtonElement | null;
+function control(fixture: ComponentFixture<GraphToolbarComponent>, label: string): HTMLButtonElement {
+  const button = fixture.nativeElement.querySelector(`button[aria-label="${label}"]`) as HTMLButtonElement | null;
   if (!button) throw new Error(`control '${label}' was not rendered`);
   return button;
 }
@@ -106,13 +102,7 @@ describe('GraphToolbarComponent — canvas zoom + expand/collapse all (SAA-2857 
   it('renders the canvas controls with accessible labels', () => {
     const { fixture } = render();
 
-    for (const label of [
-      'Zoom out',
-      'Zoom in',
-      'Zoom to fit',
-      'Expand all nodes',
-      'Collapse all nodes',
-    ]) {
+    for (const label of ['Zoom out', 'Zoom in', 'Zoom to fit', 'Expand all nodes', 'Collapse all nodes']) {
       const button = control(fixture, label);
       expect(button.getAttribute('aria-label')).toBe(label);
       expect(button.getAttribute('title')).toBe(label);
@@ -121,9 +111,7 @@ describe('GraphToolbarComponent — canvas zoom + expand/collapse all (SAA-2857 
 
   it('shows the live zoom percentage readout', () => {
     const { fixture, bridge } = render();
-    const readout = fixture.nativeElement.querySelector(
-      '.graph-float-zoom-level',
-    ) as HTMLElement;
+    const readout = fixture.nativeElement.querySelector('.graph-float-zoom-level') as HTMLElement;
 
     expect(readout.textContent?.trim()).toBe('125%');
     expect(readout.getAttribute('title')).toBe('Zoom 125%');

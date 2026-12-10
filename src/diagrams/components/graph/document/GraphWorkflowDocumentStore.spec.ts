@@ -7,17 +7,21 @@
  * — one version bump, one history step. A second arrange over an already-laid-out
  * document is a no-op.
  */
+import { vi } from 'vitest';
+import type { MockedFunction } from 'vitest';
 import { GraphLayoutMode, type GraphWorkflowDocument } from '@decaf-ts/as-graph/shared';
+import type { GraphLayoutOptions } from '@decaf-ts/as-graph/shared';
 import { GraphWorkflowDocumentStore } from './GraphWorkflowDocumentStore';
-import { computeGraphWorkflowLayout } from './GraphWorkflowLayoutLoader';
 
-jest.mock('./GraphWorkflowLayoutLoader', () => ({
-  computeGraphWorkflowLayout: jest.fn(),
-}));
-
-const layoutMock = computeGraphWorkflowLayout as jest.MockedFunction<
-  typeof computeGraphWorkflowLayout
+const layoutMock = vi.fn() as MockedFunction<
+  (typeof import('./GraphWorkflowLayoutLoader'))['computeGraphWorkflowLayout']
 >;
+
+class TestGraphWorkflowDocumentStore extends GraphWorkflowDocumentStore {
+  protected override computeLayout(document: GraphWorkflowDocument, options?: GraphLayoutOptions) {
+    return layoutMock(document, options);
+  }
+}
 
 /** Minimal canonical document with two positioned member nodes. */
 function documentOf(): GraphWorkflowDocument {
@@ -48,7 +52,7 @@ function documentOf(): GraphWorkflowDocument {
 
 /** A store seeded with the canonical arrange fixture. */
 function seededStore(): GraphWorkflowDocumentStore {
-  const store = new GraphWorkflowDocumentStore();
+  const store = new TestGraphWorkflowDocumentStore();
   store.initialize(documentOf());
   return store;
 }
@@ -59,8 +63,8 @@ describe('GraphWorkflowDocumentStore.arrange (DECAF-50 §4.12)', () => {
   });
 
   it('returns false and dispatches nothing when no document is loaded', async () => {
-    const store = new GraphWorkflowDocumentStore();
-    const dispatch = jest.spyOn(store, 'dispatchCommand');
+    const store = new TestGraphWorkflowDocumentStore();
+    const dispatch = vi.spyOn(store, 'dispatchCommand');
 
     await expect(store.arrange()).resolves.toBe(false);
 
@@ -77,7 +81,7 @@ describe('GraphWorkflowDocumentStore.arrange (DECAF-50 §4.12)', () => {
     });
     const store = seededStore();
     const versionBefore = store.version();
-    const dispatch = jest.spyOn(store, 'dispatchCommand');
+    const dispatch = vi.spyOn(store, 'dispatchCommand');
 
     await expect(store.arrange()).resolves.toBe(true);
 
@@ -127,7 +131,7 @@ describe('GraphWorkflowDocumentStore.arrange (DECAF-50 §4.12)', () => {
     });
     const store = seededStore();
     const versionBefore = store.version();
-    const dispatch = jest.spyOn(store, 'dispatchCommand');
+    const dispatch = vi.spyOn(store, 'dispatchCommand');
 
     await expect(store.arrange()).resolves.toBe(false);
 
@@ -229,7 +233,10 @@ function legacyPopulatedChainDocument(): GraphWorkflowDocument {
 
 function edgePairsOf(document: GraphWorkflowDocument): string[] {
   return document.edges
-    .map((edge) => `${(edge.source as { nodeId: string }).nodeId}:${(edge.source as { port?: string }).port}->${(edge.target as { nodeId: string }).nodeId}:${(edge.target as { port?: string }).port}`)
+    .map(
+      (edge) =>
+        `${(edge.source as { nodeId: string }).nodeId}:${(edge.source as { port?: string }).port}->${(edge.target as { nodeId: string }).nodeId}:${(edge.target as { port?: string }).port}`
+    )
     .sort();
 }
 

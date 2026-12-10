@@ -17,10 +17,16 @@ export const GRAPH_CANVAS_ANNOTATION_TYPE = 'sticky-note' as const;
 export type GraphCanvasAnnotationType = typeof GRAPH_CANVAS_ANNOTATION_TYPE;
 
 /** Canvas-space position of an annotation. */
-export interface GraphCanvasAnnotationPosition { x: number; y: number }
+export interface GraphCanvasAnnotationPosition {
+  x: number;
+  y: number;
+}
 
 /** Canvas-space size of an annotation. */
-export interface GraphCanvasAnnotationSize { width: number; height: number }
+export interface GraphCanvasAnnotationSize {
+  width: number;
+  height: number;
+}
 
 /** A persisted canvas annotation stored under `document.ui.annotations`. */
 export interface GraphCanvasAnnotation {
@@ -110,9 +116,7 @@ export function isGraphCanvasAnnotation(value: unknown): value is GraphCanvasAnn
  * it carries none. The stored value is normalised defensively: any malformed
  * entry is dropped so a corrupt document never breaks the canvas.
  */
-export function graphWorkflowAnnotationsOf(
-  document: GraphWorkflowDocument | undefined
-): GraphCanvasAnnotation[] {
+export function graphWorkflowAnnotationsOf(document: GraphWorkflowDocument | undefined): GraphCanvasAnnotation[] {
   const raw = (document?.ui as Record<string, unknown> | undefined)?.['annotations'];
   if (!Array.isArray(raw)) return [];
   return raw.filter(isGraphCanvasAnnotation).map(graphCanvasAnnotationCloneOf);
@@ -142,12 +146,8 @@ export function graphCanvasAnnotationOf(
     y: isFiniteNumber(input.y) ? input.y : 0,
   };
   const size = input.size ?? {
-    width: isPositiveNumber(input.width)
-      ? input.width
-      : GRAPH_CANVAS_ANNOTATION_DEFAULT_SIZE.width,
-    height: isPositiveNumber(input.height)
-      ? input.height
-      : GRAPH_CANVAS_ANNOTATION_DEFAULT_SIZE.height,
+    width: isPositiveNumber(input.width) ? input.width : GRAPH_CANVAS_ANNOTATION_DEFAULT_SIZE.width,
+    height: isPositiveNumber(input.height) ? input.height : GRAPH_CANVAS_ANNOTATION_DEFAULT_SIZE.height,
   };
   if (
     !isFiniteNumber(position.x) ||
@@ -155,9 +155,7 @@ export function graphCanvasAnnotationOf(
     !isPositiveNumber(size.width) ||
     !isPositiveNumber(size.height)
   ) {
-    throw new ValidationError(
-      'Canvas annotation requires a finite position and a positive size.'
-    );
+    throw new ValidationError('Canvas annotation requires a finite position and a positive size.');
   }
   const baseId = typeof input.id === 'string' && input.id ? input.id : 'note';
   const annotation: GraphCanvasAnnotation = {
@@ -173,9 +171,7 @@ export function graphCanvasAnnotationOf(
 }
 
 /** Returns a defensive clone of `annotation`. */
-export function graphCanvasAnnotationCloneOf(
-  annotation: GraphCanvasAnnotation
-): GraphCanvasAnnotation {
+export function graphCanvasAnnotationCloneOf(annotation: GraphCanvasAnnotation): GraphCanvasAnnotation {
   const clone: GraphCanvasAnnotation = {
     id: annotation.id,
     type: annotation.type,
@@ -201,15 +197,11 @@ export function graphCanvasAnnotationPatchedOf(
     ...(patch.size !== undefined ? { size: { ...patch.size } } : {}),
   };
   if (!isGraphCanvasAnnotation(next)) {
-    throw new ValidationError(
-      `Canvas annotation '${annotation.id}' patch produced an invalid annotation.`
-    );
+    throw new ValidationError(`Canvas annotation '${annotation.id}' patch produced an invalid annotation.`);
   }
   return next;
 }
 
-function cloneGraphMetadata(
-  metadata: Record<string, GraphJsonValue>
-): Record<string, GraphJsonValue> {
+function cloneGraphMetadata(metadata: Record<string, GraphJsonValue>): Record<string, GraphJsonValue> {
   return JSON.parse(JSON.stringify(metadata)) as Record<string, GraphJsonValue>;
 }

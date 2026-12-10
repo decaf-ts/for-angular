@@ -83,6 +83,9 @@ The graph editor is a document editor, not a hidden orchestrator.
 - Execution is explicit: `GraphExecutionService` / `GraphRunClient` call the
   configured backend (`GRAPH_BACKEND_URL`), and run state lands in the
   singleton stores (`graphExecutionState`, `graphRunLog`, `graphInspection`).
+  Run creation and event-stream connection accept only root-relative
+  `eventsUrl` and `resultUrl` values from the backend, so requests stay on the
+  configured origin.
 - Feature hosts (code editor, model builder) are injected components; the
   diagram entry point ships the host shells and tokens, not the features.
 - Selection, validity and history are exposed as read-only signals/stores so a

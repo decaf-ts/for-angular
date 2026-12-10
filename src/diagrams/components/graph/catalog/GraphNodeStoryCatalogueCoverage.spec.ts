@@ -10,6 +10,7 @@
  * It also exercises the live-then-offline helpers the stories use, proving the
  * live catalogue is authoritative and the offline snapshot is only a fallback.
  */
+import { vi } from 'vitest';
 import type { GraphNodeManifest } from '@decaf-ts/as-graph/shared';
 
 import * as configStories from 'src/stories/graph-node-configs.stories';
@@ -27,10 +28,7 @@ import {
   loadGraphNodeStoryCatalogue,
   selectGraphNodeCatalogue,
 } from './GraphNodeCatalogCompositeSource';
-import {
-  GRAPH_BUILT_IN_NODE_MANIFEST_KINDS,
-  GRAPH_BUILT_IN_NODE_MANIFEST_SNAPSHOT,
-} from './GraphNodeManifestSnapshot';
+import { GRAPH_BUILT_IN_NODE_MANIFEST_KINDS, GRAPH_BUILT_IN_NODE_MANIFEST_SNAPSHOT } from './GraphNodeManifestSnapshot';
 
 /**
  * The P2 wrapper node kinds are live-catalogue only. The frozen
@@ -72,9 +70,7 @@ function isWrapperLiveOnlyKind(kind: string): boolean {
  * canonical kind/port shape lives in the P3-02 audit and per-kind contract test
  * (SAA-2806 / SAA-2829).
  */
-const P3_BOUNDARY_DATA_IO_KINDS: readonly string[] = BOUNDARY_DATA_IO_KIND_SPECS.map(
-  (spec) => spec.kind,
-);
+const P3_BOUNDARY_DATA_IO_KINDS: readonly string[] = BOUNDARY_DATA_IO_KIND_SPECS.map((spec) => spec.kind);
 
 /** Whether a kind is one of the P3-08a Boundary/Data/IO live-only kinds. */
 function isP3BoundaryDataIoKind(kind: string): boolean {
@@ -105,8 +101,9 @@ const P3_FLOW_LOOPS_UTILITY_KINDS: readonly string[] = [
 ];
 
 /** Flow/Loops/Utility kinds the frozen snapshot does not publish (live-only). */
-const P3_FLOW_LOOPS_UTILITY_LIVE_ONLY_KINDS: readonly string[] =
-  FLOW_LOOPS_UTILITY_LIVE_ONLY_KIND_SPECS.map((spec) => spec.kind);
+const P3_FLOW_LOOPS_UTILITY_LIVE_ONLY_KINDS: readonly string[] = FLOW_LOOPS_UTILITY_LIVE_ONLY_KIND_SPECS.map(
+  (spec) => spec.kind
+);
 
 /** Whether a kind is a P3-08b Flow/Loops/Utility live-only kind. */
 function isP3FlowLoopsUtilityLiveOnlyKind(kind: string): boolean {
@@ -216,10 +213,7 @@ const P3_AGENT_KINDS: readonly string[] = [
 ];
 
 /** Agent kinds the frozen snapshot does not publish but the wrapper fallback does. */
-const P3_AGENT_WRAPPER_FALLBACK_KINDS = [
-  'core.agent.memory',
-  'core.agent.memorySelector',
-] as const;
+const P3_AGENT_WRAPPER_FALLBACK_KINDS = ['core.agent.memory', 'core.agent.memorySelector'] as const;
 
 /** Agent kinds whose focused fixture opens read-only or does not complete unattended. */
 const P3_AGENT_NON_RUNNABLE_KINDS = [
@@ -238,9 +232,7 @@ const P3_AGENT_NON_RUNNABLE_KINDS = [
 ] as const;
 
 /** Agent live-only kinds the frozen snapshot does not publish (in-story fallback seed). */
-const P3_AGENT_LIVE_ONLY_KINDS: readonly string[] = AGENT_LIVE_ONLY_KIND_SPECS.map(
-  (spec) => spec.kind,
-);
+const P3_AGENT_LIVE_ONLY_KINDS: readonly string[] = AGENT_LIVE_ONLY_KIND_SPECS.map((spec) => spec.kind);
 
 /** Whether a kind is a P3-08d Agent live-only kind. */
 function isP3AgentLiveOnlyKind(kind: string): boolean {
@@ -253,9 +245,7 @@ function isP3AgentLiveOnlyKind(kind: string): boolean {
  * and configuration stories backed by an in-story fallback manifest
  * (`P4_LIVE_ONLY_KIND_SPECS`) while the live catalogue remains authoritative.
  */
-const P4_LIVE_ONLY_KINDS: readonly string[] = P4_LIVE_ONLY_KIND_SPECS.map(
-  (spec) => spec.kind,
-);
+const P4_LIVE_ONLY_KINDS: readonly string[] = P4_LIVE_ONLY_KIND_SPECS.map((spec) => spec.kind);
 
 /** Whether a kind is one of the P4-15 live-only port/connector kinds. */
 function isP4LiveOnlyKind(kind: string): boolean {
@@ -301,9 +291,7 @@ const P3_STORAGE_TRIGGER_COMMS_DEVOPS_NON_RUNNABLE_KINDS = [
  * execute-sub-workflow node needs a target child workflow and engine access, so
  * its coverage document opens read-only with a stated limitation.
  */
-const P3_FLOW_LOOPS_UTILITY_NON_RUNNABLE_KINDS = [
-  'core.flow.executeSubWorkflow',
-] as const;
+const P3_FLOW_LOOPS_UTILITY_NON_RUNNABLE_KINDS = ['core.flow.executeSubWorkflow'] as const;
 
 /** Kinds whose execution needs an external service or the host filesystem. */
 const P3_NON_RUNNABLE_KINDS = [
@@ -365,12 +353,8 @@ describe('Storybook node catalogue coverage (R8)', () => {
       isP3StorageTriggerCommsDevopsLiveOnlyKind(kind) ||
       isP3AgentLiveOnlyKind(kind) ||
       isP4LiveOnlyKind(kind);
-    const staleWorkflows = workflowKinds.filter(
-      (kind) => !fallbackKinds.includes(kind) && !liveOnly(kind),
-    );
-    const staleConfigs = configured.filter(
-      (kind) => !fallbackKinds.includes(kind) && !liveOnly(kind),
-    );
+    const staleWorkflows = workflowKinds.filter((kind) => !fallbackKinds.includes(kind) && !liveOnly(kind));
+    const staleConfigs = configured.filter((kind) => !fallbackKinds.includes(kind) && !liveOnly(kind));
     expect(staleWorkflows).toEqual([]);
     expect(staleConfigs).toEqual([]);
   });
@@ -392,8 +376,7 @@ describe('Storybook node catalogue coverage (R8)', () => {
   it('exports a configuration story object for each P2 wrapper kind', () => {
     for (const [exportName, kind] of Object.entries(WRAPPER_CONFIG_STORY_EXPORTS)) {
       const story = (configStories as Record<string, unknown>)[exportName] as
-        | { name?: unknown; render?: unknown }
-        | undefined;
+        { name?: unknown; render?: unknown } | undefined;
 
       expect(story).toBeDefined();
       expect(typeof story).toBe('object');
@@ -580,9 +563,7 @@ describe('P3-08c Storage/Triggers/Comms/DevOps story coverage (36 kinds)', () =>
   });
 
   it('keeps every other Storage/Triggers/Comms/DevOps kind runnable', () => {
-    const nonRunnable = new Set<string>(
-      P3_STORAGE_TRIGGER_COMMS_DEVOPS_NON_RUNNABLE_KINDS,
-    );
+    const nonRunnable = new Set<string>(P3_STORAGE_TRIGGER_COMMS_DEVOPS_NON_RUNNABLE_KINDS);
     const notRunnable = kinds.filter((kind) => {
       if (nonRunnable.has(kind)) return false;
       return NODE_WORKFLOWS.find((entry) => entry.kind === kind)?.runnable !== true;
@@ -606,9 +587,7 @@ describe('P3-08c Storage/Triggers/Comms/DevOps story coverage (36 kinds)', () =>
   });
 
   it('publishes the other 6 trigger kinds in the offline snapshot', () => {
-    const snapshotCovered = kinds.filter(
-      (kind) => !isP3StorageTriggerCommsDevopsLiveOnlyKind(kind),
-    );
+    const snapshotCovered = kinds.filter((kind) => !isP3StorageTriggerCommsDevopsLiveOnlyKind(kind));
     expect(snapshotCovered).toHaveLength(6);
     expect(snapshotCovered.filter((kind) => !fallbackKinds.includes(kind))).toEqual([]);
     expect(snapshotCovered.filter((kind) => kind.startsWith('core.trigger.'))).toHaveLength(6);
@@ -761,7 +740,12 @@ describe('P4-15 port/connector story coverage (11 kinds)', () => {
   it('exposes the P4-01 Wait resume modes and P4-02 merge modes on the enhanced kinds', () => {
     const merge = P4_ENHANCED_KIND_SPECS.find((spec) => spec.kind === 'core.data.merge');
     expect(merge?.options?.['mode']).toEqual([
-      'append', 'combine', 'mergeByKey', 'mergeByIndex', 'chooseBranch', 'multiplex',
+      'append',
+      'combine',
+      'mergeByKey',
+      'mergeByIndex',
+      'chooseBranch',
+      'multiplex',
     ]);
     const wait = P4_ENHANCED_KIND_SPECS.find((spec) => spec.kind === 'core.flow.delay');
     expect(wait?.options?.['resumeOn']).toEqual(['duration', 'date', 'webhook']);
@@ -797,7 +781,7 @@ describe('graph node story catalogue (live with offline fallback)', () => {
     const catalogue = await loadGraphNodeStoryCatalogue(
       'http://backend.test',
       offline,
-      jest.fn(async () => {
+      vi.fn(async () => {
         throw new Error('connect ECONNREFUSED');
       }) as unknown as typeof fetch
     );
@@ -812,7 +796,7 @@ describe('graph node story catalogue (live with offline fallback)', () => {
     const catalogue = await loadGraphNodeStoryCatalogue(
       'http://backend.test/',
       offline,
-      jest.fn(async () => ({ ok: true, json: async () => live })) as unknown as typeof fetch
+      vi.fn(async () => ({ ok: true, json: async () => live })) as unknown as typeof fetch
     );
 
     expect(catalogue.source).toBe('live');
@@ -825,7 +809,7 @@ describe('graph node story catalogue (live with offline fallback)', () => {
     const catalogue = await loadGraphNodeStoryCatalogue(
       'http://backend.test',
       offline,
-      jest.fn(async () => ({ ok: true, json: async () => ({ nodes: live }) })) as unknown as typeof fetch
+      vi.fn(async () => ({ ok: true, json: async () => ({ nodes: live }) })) as unknown as typeof fetch
     );
 
     expect(catalogue.manifests).toEqual(live);
@@ -835,7 +819,7 @@ describe('graph node story catalogue (live with offline fallback)', () => {
     const catalogue = await loadGraphNodeStoryCatalogue(
       'http://backend.test',
       offline,
-      jest.fn(async () => ({ ok: true, json: async () => ({ unexpected: true }) })) as unknown as typeof fetch
+      vi.fn(async () => ({ ok: true, json: async () => ({ unexpected: true }) })) as unknown as typeof fetch
     );
 
     expect(catalogue.source).toBe('offline');
@@ -847,7 +831,7 @@ describe('graph node story catalogue (live with offline fallback)', () => {
     const catalogue = await loadGraphNodeStoryCatalogue(
       'http://backend.test',
       offline,
-      jest.fn(async () => ({ ok: false, status: 503, json: async () => undefined })) as unknown as typeof fetch
+      vi.fn(async () => ({ ok: false, status: 503, json: async () => undefined })) as unknown as typeof fetch
     );
 
     expect(catalogue.source).toBe('offline');

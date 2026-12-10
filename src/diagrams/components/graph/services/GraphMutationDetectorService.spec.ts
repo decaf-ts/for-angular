@@ -1,3 +1,4 @@
+import { vi } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { GraphMutationDetectorService } from './GraphMutationDetectorService';
 import { GraphAutoSaveService } from './GraphAutoSaveService';
@@ -82,7 +83,7 @@ describe('GraphMutationDetectorService', () => {
     detector.configure('wf1', () => makeEditorSnapshot());
     autoSave.setEnabled(true);
 
-    const spy = jest.spyOn(autoSave, 'onMutation');
+    const spy = vi.spyOn(autoSave, 'onMutation');
     detector.recordMutation('edge-connect');
 
     expect(spy).toHaveBeenCalledWith(
@@ -114,7 +115,7 @@ describe('GraphMutationDetectorService', () => {
   it('does nothing when the document store has no document', () => {
     detector.configure('wf1', () => makeEditorSnapshot());
     autoSave.setEnabled(true);
-    const spy = jest.spyOn(autoSave, 'onMutation');
+    const spy = vi.spyOn(autoSave, 'onMutation');
 
     detector.recordMutation('node-position');
 

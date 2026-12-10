@@ -13,6 +13,7 @@
  * - a backend outage surfaces `GraphEngineCapabilityUnavailableError` and lands the
  *   store `failed` with `backend-down`.
  */
+import { vi } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { SerializationError } from '@decaf-ts/db-decorators';
 import type { GraphWorkflowDocument } from '@decaf-ts/as-graph/shared';
@@ -106,10 +107,10 @@ function fakeSource(
   overrides: Partial<GraphEngineCapabilitySource> = {},
 ): GraphEngineCapabilitySource {
   return {
-    fetchManifest: jest.fn(async () => manifest()),
-    fetchEngine: jest.fn(async () => undefined),
-    listWorkflows: jest.fn(async () => []),
-    getWorkflow: jest.fn(async () => undefined),
+    fetchManifest: vi.fn(async () => manifest()),
+    fetchEngine: vi.fn(async () => undefined),
+    listWorkflows: vi.fn(async () => []),
+    getWorkflow: vi.fn(async () => undefined),
     ...overrides,
   };
 }
@@ -147,7 +148,7 @@ describe('GraphEngineCapabilityService — load/refresh', () => {
 
   it('lands failed + backend-down and rejects when the source is offline', async () => {
     const source = fakeSource({
-      fetchManifest: jest.fn(async () => {
+      fetchManifest: vi.fn(async () => {
         throw new GraphEngineCapabilityUnavailableError('graph/engines');
       }),
     });
@@ -163,7 +164,7 @@ describe('GraphEngineCapabilityService — load/refresh', () => {
 
   it('lands failed + malformed-response when the manifest is out of contract', async () => {
     const source = fakeSource({
-      fetchManifest: jest.fn(async () => {
+      fetchManifest: vi.fn(async () => {
         throw new SerializationError('manifest is out of contract');
       }),
     });
@@ -221,7 +222,7 @@ describe('GraphEngineCapabilityService — affordances', () => {
   it('projects the engine label and only the SUPPORTED capability chips', async () => {
     const { service } = buildService(
       fakeSource({
-        fetchManifest: jest.fn(async () => ({
+        fetchManifest: vi.fn(async () => ({
           engines: [
             engine('engine-a', [
               { feature: 'workflowList', verdict: 'SUPPORTED' },
@@ -257,7 +258,7 @@ describe('GraphEngineCapabilityService — workflow catalog', () => {
 
   it('lists the selected engine workflows and caches them', async () => {
     const source = fakeSource({
-      listWorkflows: jest.fn(async () => [workflow('wf-1'), workflow('wf-2')]),
+      listWorkflows: vi.fn(async () => [workflow('wf-1'), workflow('wf-2')]),
     });
     const { service, store } = buildService(source);
     await service.load();
@@ -274,7 +275,7 @@ describe('GraphEngineCapabilityService — workflow catalog', () => {
 
   it('lists an explicit engine workflows', async () => {
     const source = fakeSource({
-      listWorkflows: jest.fn(async () => [workflow('wf-b')]),
+      listWorkflows: vi.fn(async () => [workflow('wf-b')]),
     });
     const { service } = buildService(source);
     await service.load();
@@ -287,7 +288,7 @@ describe('GraphEngineCapabilityService — workflow catalog', () => {
 
   it('returns [] without calling the source when the selected engine cannot browse', async () => {
     const source = fakeSource({
-      listWorkflows: jest.fn(async () => [workflow('wf-1')]),
+      listWorkflows: vi.fn(async () => [workflow('wf-1')]),
     });
     const { service, store } = buildService(source);
     await service.load();
@@ -302,7 +303,7 @@ describe('GraphEngineCapabilityService — workflow catalog', () => {
 
   it('returns [] and never throws when the catalog is unsupported', async () => {
     const source = fakeSource({
-      listWorkflows: jest.fn(async () => {
+      listWorkflows: vi.fn(async () => {
         throw new GraphEngineWorkflowCatalogUnsupportedError('engine-a', 'list');
       }),
     });
@@ -317,7 +318,7 @@ describe('GraphEngineCapabilityService — workflow catalog', () => {
 
   it('returns [] and lands degraded on any other catalog failure', async () => {
     const source = fakeSource({
-      listWorkflows: jest.fn(async () => {
+      listWorkflows: vi.fn(async () => {
         throw new SerializationError('workflow list is out of contract');
       }),
     });
@@ -335,7 +336,7 @@ describe('GraphEngineCapabilityService — workflow catalog', () => {
 
   it('resolves a workflow document by id', async () => {
     const source = fakeSource({
-      getWorkflow: jest.fn(async () => document('wf-1')),
+      getWorkflow: vi.fn(async () => document('wf-1')),
     });
     const { service } = buildService(source);
     await service.load();
@@ -348,7 +349,7 @@ describe('GraphEngineCapabilityService — workflow catalog', () => {
 
   it('returns undefined when the workflow cannot be found', async () => {
     const source = fakeSource({
-      getWorkflow: jest.fn(async () => undefined),
+      getWorkflow: vi.fn(async () => undefined),
     });
     const { service } = buildService(source);
     await service.load();
@@ -368,7 +369,7 @@ describe('GraphEngineCapabilityService — workflow catalog', () => {
 
   it('returns undefined and lands degraded when a lookup fails', async () => {
     const source = fakeSource({
-      getWorkflow: jest.fn(async () => {
+      getWorkflow: vi.fn(async () => {
         throw new SerializationError('workflow is out of contract');
       }),
     });
@@ -384,7 +385,7 @@ describe('GraphEngineCapabilityService — workflow catalog', () => {
 
   it('returns undefined without degrading when a lookup is unsupported', async () => {
     const source = fakeSource({
-      getWorkflow: jest.fn(async () => {
+      getWorkflow: vi.fn(async () => {
         throw new GraphEngineWorkflowCatalogUnsupportedError('engine-a', 'lookup');
       }),
     });
@@ -423,7 +424,7 @@ function gatedManifest(): GraphEngineCapabilityManifest {
 /** Builds the service against the all-refusing manifest. */
 function buildGatedService(): GraphEngineCapabilityService {
   return buildService(
-    fakeSource({ fetchManifest: jest.fn(async () => gatedManifest()) }),
+    fakeSource({ fetchManifest: vi.fn(async () => gatedManifest()) }),
   ).service;
 }
 
@@ -514,8 +515,8 @@ describe('GraphEngineCapabilityService — SAA-707 action gates', () => {
   it('reports degraded when a catalogue interaction fails', async () => {
     const { service } = buildService(
       fakeSource({
-        fetchManifest: jest.fn(async () => gatedManifest()),
-        listWorkflows: jest.fn(async () => {
+        fetchManifest: vi.fn(async () => gatedManifest()),
+        listWorkflows: vi.fn(async () => {
           throw new SerializationError('workflow list is out of contract');
         }),
       }),
@@ -556,7 +557,7 @@ function buildRunnableService(
 ): GraphEngineCapabilityService {
   return buildService(
     fakeSource({
-      fetchManifest: jest.fn(async () => runnableManifest()),
+      fetchManifest: vi.fn(async () => runnableManifest()),
       ...overrides,
     }),
   ).service;
@@ -602,7 +603,7 @@ describe('GraphEngineCapabilityService — per-workflow runnable gate (SAA-1359 
   });
 
   it('prefers the already-listed row for workflowSummary and does not re-list', async () => {
-    const listWorkflows = jest.fn(async () => []);
+    const listWorkflows = vi.fn(async () => []);
     const service = buildRunnableService({ listWorkflows });
     await service.load();
     const listed = {
@@ -624,7 +625,7 @@ describe('GraphEngineCapabilityService — per-workflow runnable gate (SAA-1359 
       name: 'Deployed job',
       runnable: true,
     };
-    const listWorkflows = jest.fn(async () => [listed]);
+    const listWorkflows = vi.fn(async () => [listed]);
     const service = buildRunnableService({ listWorkflows });
     await service.load();
     TestBed.inject(GraphEngineCapabilityStore).setWorkflows([]);
@@ -636,7 +637,7 @@ describe('GraphEngineCapabilityService — per-workflow runnable gate (SAA-1359 
   });
 
   it('returns undefined for a missing engine or workflow id without calling the source', async () => {
-    const listWorkflows = jest.fn(async () => []);
+    const listWorkflows = vi.fn(async () => []);
     const service = buildRunnableService({ listWorkflows });
     await service.load();
 
@@ -675,7 +676,7 @@ describe('GraphEngineCapabilityService — pinning/testStep/credentials/persist 
 
   it('resolves the four new computed gates from the selected engine manifest rows', async () => {
     const { service } = buildService(
-      fakeSource({ fetchManifest: jest.fn(async () => extendedGatesManifest()) }),
+      fakeSource({ fetchManifest: vi.fn(async () => extendedGatesManifest()) }),
     );
     await service.load();
 
@@ -687,7 +688,7 @@ describe('GraphEngineCapabilityService — pinning/testStep/credentials/persist 
 
   it('blocks the refused new gates and leaves persist undeclared-allow on another engine', async () => {
     const { service } = buildService(
-      fakeSource({ fetchManifest: jest.fn(async () => extendedGatesManifest()) }),
+      fakeSource({ fetchManifest: vi.fn(async () => extendedGatesManifest()) }),
     );
     await service.load();
     service.selectEngine('blocked-engine');
@@ -700,7 +701,7 @@ describe('GraphEngineCapabilityService — pinning/testStep/credentials/persist 
 
   it('default-allows every new gate on an engine that declares none of them', async () => {
     const { service } = buildService(
-      fakeSource({ fetchManifest: jest.fn(async () => extendedGatesManifest()) }),
+      fakeSource({ fetchManifest: vi.fn(async () => extendedGatesManifest()) }),
     );
     await service.load();
     service.selectEngine('bare-engine');
@@ -713,7 +714,7 @@ describe('GraphEngineCapabilityService — pinning/testStep/credentials/persist 
 
   it('projects the four new gates through actionGates consistently', async () => {
     const { service } = buildService(
-      fakeSource({ fetchManifest: jest.fn(async () => extendedGatesManifest()) }),
+      fakeSource({ fetchManifest: vi.fn(async () => extendedGatesManifest()) }),
     );
     await service.load();
 
@@ -759,7 +760,7 @@ describe('GraphEngineCapabilityService — Mastra no-local-control contract (rep
 
   it('allows pin/test but blocks persistence, so no local-only control is enabled', async () => {
     const { service } = buildService(
-      fakeSource({ fetchManifest: jest.fn(async () => mastraManifest()) }),
+      fakeSource({ fetchManifest: vi.fn(async () => mastraManifest()) }),
     );
     await service.load();
 
@@ -771,7 +772,7 @@ describe('GraphEngineCapabilityService — Mastra no-local-control contract (rep
 
   it('drives every NOT_SUPPORTED manifest row to a disabled gate (no local-only control leaks through)', async () => {
     const { service } = buildService(
-      fakeSource({ fetchManifest: jest.fn(async () => mastraManifest()) }),
+      fakeSource({ fetchManifest: vi.fn(async () => mastraManifest()) }),
     );
     await service.load();
 
@@ -819,7 +820,7 @@ function buildWrapperService(
   manifestFn: () => GraphEngineCapabilityManifest = mastraWrapperManifest,
 ): GraphEngineCapabilityService {
   return buildService(
-    fakeSource({ fetchManifest: jest.fn(async () => manifestFn()) }),
+    fakeSource({ fetchManifest: vi.fn(async () => manifestFn()) }),
   ).service;
 }
 

@@ -81,11 +81,15 @@ function lifecycleClassFn(kind: GraphRunLogLifecycleEntry['kind']): string {
 })
 export class GraphLogsWidgetComponent {
   /** The shared run-log store this console projects. */
-  protected readonly store = graphRunLog;
+  protected get store(): typeof graphRunLog {
+    return graphRunLog;
+  }
   /** Whether the console body is currently raised above its docked bar. */
   protected readonly raised = computed(() => this.store.open() && !this.store.collapsed());
   /** Display labels for the console-style filter presets. */
-  protected readonly filterLabels = GRAPH_LOG_FILTER_LABELS;
+  protected get filterLabels(): typeof GRAPH_LOG_FILTER_LABELS {
+    return GRAPH_LOG_FILTER_LABELS;
+  }
   /** Presets rendered as the filter buttons, broadest first. */
   protected readonly levelOptions: GraphLogFilterLevel[] = ['verbose', 'info', 'warn', 'error'];
 

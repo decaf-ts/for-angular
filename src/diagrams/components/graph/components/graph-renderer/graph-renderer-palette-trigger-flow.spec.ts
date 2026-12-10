@@ -18,6 +18,7 @@
  * is stubbed and the component is exercised without its template (mirrors
  * `graph-renderer-palette-search.spec.ts` and `graph-renderer-add-node.spec.ts`).
  */
+import { vi, type Mock } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { signal, type Signal } from '@angular/core';
 import type { GraphNodeManifest } from '@decaf-ts/as-graph/shared';
@@ -60,33 +61,30 @@ const MANIFESTS = [
 ] as unknown as GraphNodeManifest[];
 
 interface StoreStub {
-  document: jest.Mock;
-  addNodeFromManifest: jest.Mock;
-  addEdge: jest.Mock;
-  addNode: jest.Mock;
-  removeEdge: jest.Mock;
-  dispatchCommand: jest.Mock;
+  document: Mock;
+  addNodeFromManifest: Mock;
+  addEdge: Mock;
+  addNode: Mock;
+  removeEdge: Mock;
+  dispatchCommand: Mock;
 }
 
 function storeStub(nodes: { id: string; kind?: string }[] = []): StoreStub {
   return {
-    document: jest.fn(() => ({ id: 'wf', name: 'wf', nodes, edges: [], inputs: [], outputs: [] })),
-    addNodeFromManifest: jest.fn(() => ({ id: 'created-node' })),
-    addEdge: jest.fn(),
-    addNode: jest.fn(),
-    removeEdge: jest.fn(),
-    dispatchCommand: jest.fn(),
+    document: vi.fn(() => ({ id: 'wf', name: 'wf', nodes, edges: [], inputs: [], outputs: [] })),
+    addNodeFromManifest: vi.fn(() => ({ id: 'created-node' })),
+    addEdge: vi.fn(),
+    addNode: vi.fn(),
+    removeEdge: vi.fn(),
+    dispatchCommand: vi.fn(),
   };
 }
 
-function render(
-  store: StoreStub,
-  status: Signal<string> = signal('ready')
-): ComponentFixture<GraphRendererComponent> {
+function render(store: StoreStub, status: Signal<string> = signal('ready')): ComponentFixture<GraphRendererComponent> {
   const catalogStub = {
     status,
     failure: signal(null),
-    refresh: jest.fn(async () => undefined),
+    refresh: vi.fn(async () => undefined),
     // The renderer's document-projection effect reads the manifest catalogue
     // reader once a document store is present; an empty reader keeps the
     // stubbed document inert under jsdom.
@@ -108,8 +106,7 @@ function render(
   const fixture = TestBed.createComponent(GraphRendererComponent);
   fixture.componentRef.setInput('graphRoot', DummyRoot);
   fixture.componentRef.setInput('availableNodes', MANIFESTS);
-  (fixture.componentInstance as unknown as { catalogService: unknown }).catalogService =
-    catalogStub;
+  (fixture.componentInstance as unknown as { catalogService: unknown }).catalogService = catalogStub;
   fixture.detectChanges();
   return fixture;
 }
@@ -121,9 +118,7 @@ function entryOf(component: GraphRendererComponent, kind: string): GraphPaletteE
 }
 
 function pressKey(key: string, init: KeyboardEventInit = {}): void {
-  window.dispatchEvent(
-    new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init })
-  );
+  window.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init }));
 }
 
 describe('GraphRendererComponent — trigger-first picker (P1-09)', () => {
@@ -160,10 +155,7 @@ describe('GraphRendererComponent — trigger-first picker (P1-09)', () => {
       const stepEntries = component.paletteStepEntries();
       expect(stepEntries.length).toBe(2);
       expect(stepEntries.every((entry) => isTriggerPaletteEntry(entry))).toBe(true);
-      expect(stepEntries.map((entry) => entry.kind)).toEqual([
-        'core.trigger.manual',
-        'core.trigger.webhook',
-      ]);
+      expect(stepEntries.map((entry) => entry.kind)).toEqual(['core.trigger.manual', 'core.trigger.webhook']);
     });
 
     it('opens a non-empty workflow on the full grouped list', () => {
@@ -215,9 +207,7 @@ describe('GraphRendererComponent — trigger-first picker (P1-09)', () => {
 
     it('creates exactly one trigger → action edge when the action is selected', () => {
       const store = storeStub();
-      store.addNodeFromManifest
-        .mockReturnValueOnce({ id: 'trigger-node' })
-        .mockReturnValueOnce({ id: 'action-node' });
+      store.addNodeFromManifest.mockReturnValueOnce({ id: 'trigger-node' }).mockReturnValueOnce({ id: 'action-node' });
       const fixture = render(store);
       activeFixture = fixture;
       const component = fixture.componentInstance;
@@ -306,15 +296,11 @@ describe('GraphRendererComponent — trigger-first picker (P1-09)', () => {
       component.openPalette('commands');
 
       component.onPaletteQueryChange('shortcut');
-      expect(component.filteredPaletteCommands().map((command) => command.id)).toEqual([
-        'shortcuts',
-      ]);
+      expect(component.filteredPaletteCommands().map((command) => command.id)).toEqual(['shortcuts']);
 
       component.onPaletteQueryChange('log');
       expect(component.filteredPaletteCommands()).toEqual([]);
-      expect(component.filteredPaletteEntries().map((entry) => entry.title)).toEqual([
-        'Log Results',
-      ]);
+      expect(component.filteredPaletteEntries().map((entry) => entry.title)).toEqual(['Log Results']);
     });
 
     it('offers the retry command only while the catalogue is failed or degraded', () => {
@@ -324,24 +310,16 @@ describe('GraphRendererComponent — trigger-first picker (P1-09)', () => {
       const component = fixture.componentInstance;
 
       component.openPalette('commands');
-      expect(component.paletteCommands().some((command) => command.id === 'retry-catalogue')).toBe(
-        false
-      );
+      expect(component.paletteCommands().some((command) => command.id === 'retry-catalogue')).toBe(false);
 
       status.set('failed');
-      expect(component.paletteCommands().some((command) => command.id === 'retry-catalogue')).toBe(
-        true
-      );
+      expect(component.paletteCommands().some((command) => command.id === 'retry-catalogue')).toBe(true);
 
       status.set('degraded');
-      expect(component.paletteCommands().some((command) => command.id === 'retry-catalogue')).toBe(
-        true
-      );
+      expect(component.paletteCommands().some((command) => command.id === 'retry-catalogue')).toBe(true);
 
       status.set('ready');
-      expect(component.paletteCommands().some((command) => command.id === 'retry-catalogue')).toBe(
-        false
-      );
+      expect(component.paletteCommands().some((command) => command.id === 'retry-catalogue')).toBe(false);
     });
 
     it('runs the node-creation and retry commands through their callbacks', () => {
@@ -350,16 +328,21 @@ describe('GraphRendererComponent — trigger-first picker (P1-09)', () => {
       const fixture = render(store, status);
       activeFixture = fixture;
       const component = fixture.componentInstance;
-      const catalog = (component as unknown as { catalogService: { refresh: jest.Mock } })
-        .catalogService;
+      const catalog = (component as unknown as { catalogService: { refresh: Mock } }).catalogService;
 
       component.openPalette('commands');
-      component.paletteCommands().find((command) => command.id === 'add-node')?.run();
+      component
+        .paletteCommands()
+        .find((command) => command.id === 'add-node')
+        ?.run();
       expect(component.paletteMode()).toBe('nodes');
       expect(component.paletteStep()).toBe('all');
 
       component.openPalette('commands');
-      component.paletteCommands().find((command) => command.id === 'retry-catalogue')?.run();
+      component
+        .paletteCommands()
+        .find((command) => command.id === 'retry-catalogue')
+        ?.run();
       expect(catalog.refresh).toHaveBeenCalledTimes(1);
     });
 

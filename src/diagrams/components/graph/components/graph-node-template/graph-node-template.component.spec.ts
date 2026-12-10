@@ -15,8 +15,9 @@
  * suite pins the no-"+" rule on the running demo and asserts the replacement
  * drag-to-empty-canvas insertion.
  */
+import { vi } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ModalController } from '@ionic/angular/standalone';
+import { ModalController } from '@ionic/angular';
 import { NgDiagramModelService, NgDiagramService } from 'ng-diagram';
 
 import * as templateModule from './graph-node-template.component';
@@ -53,7 +54,7 @@ function renderNode(nodeId: string): ComponentFixture<GraphNodeTemplateComponent
           provide: NgDiagramService,
           useValue: { actionState: () => ({ linking: null }) },
         },
-        { provide: ModalController, useValue: { create: jest.fn() } },
+        { provide: ModalController, useValue: { create: vi.fn() } },
         {
           provide: GraphNodeCatalogService,
           useValue: { status: () => 'ready', failure: () => null, manifests: () => [] },
@@ -91,7 +92,7 @@ describe('GraphNodeTemplateComponent — node face helpers (D7/G3-24..25)', () =
   describe('graphIconSpriteHrefOf', () => {
     it('resolves a catalogue reference to the Tabler sprite symbol', () => {
       expect(graphIconSpriteHrefOf({ type: 'catalogue', name: 'ti-repeat' })).toBe(
-        'assets/tabler-sprite.svg#tabler-repeat'
+        'assets/icons-sprites.svg#tabler-repeat'
       );
     });
 

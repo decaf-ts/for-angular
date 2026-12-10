@@ -8,10 +8,7 @@
  * read the same canonical state (never a component-local flag).
  */
 import { ValidationError } from '@decaf-ts/db-decorators';
-import type {
-  GraphNodeInstance,
-  GraphWorkflowDocument,
-} from '@decaf-ts/as-graph/shared';
+import type { GraphNodeInstance, GraphWorkflowDocument } from '@decaf-ts/as-graph/shared';
 import { applyGraphDocumentCommand } from './GraphDocumentCommands';
 import { GraphWorkflowDocumentStore } from './GraphWorkflowDocumentStore';
 
@@ -148,9 +145,7 @@ describe('GraphWorkflowDocumentStore.updateNode — disabled round-trip (UI2/P1-
     const store = seededStore();
     const before = store.snapshot();
 
-    expect(() => store.updateNode('node-1', { disabled: 'yes' as never })).toThrow(
-      ValidationError
-    );
+    expect(() => store.updateNode('node-1', { disabled: 'yes' as never })).toThrow(ValidationError);
     expect(store.document()).toEqual(before);
   });
 });

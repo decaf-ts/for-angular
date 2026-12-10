@@ -9,6 +9,7 @@
  * with the document store and validate client overridden to `null` (mirrors
  * `graph-renderer-palette.spec.ts`).
  */
+import { vi } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import type { GraphNodeManifest } from '@decaf-ts/as-graph/shared';
@@ -31,7 +32,7 @@ function render(): ComponentFixture<GraphRendererComponent> {
   const catalogStub = {
     status: signal<string>('ready'),
     failure: signal(null),
-    refresh: jest.fn(async () => undefined),
+    refresh: vi.fn(async () => undefined),
   };
 
   TestBed.overrideComponent(GraphRendererComponent, {

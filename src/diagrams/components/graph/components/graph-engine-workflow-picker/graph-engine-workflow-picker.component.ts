@@ -22,7 +22,7 @@ import {
   IonSelect,
   IonSelectOption,
   IonSpinner,
-} from "@ionic/angular/standalone";
+} from "@ionic/angular";
 import { TranslatePipe } from "@ngx-translate/core";
 import {
   GraphEngineCapabilityService,

@@ -1,0 +1,73 @@
+<div
+  [class]="theme.root + ' ' + stateClass() + ' ' + className()"
+  [attr.data-kanban-task-id]="taskId()"
+  [attr.tabindex]="disabled() ? null : 0"
+  role="group"
+  [attr.aria-label]="ariaLabel()"
+  [attr.aria-current]="selected() ? 'true' : null"
+  [attr.aria-disabled]="disabled() ? 'true' : null"
+  [attr.aria-describedby]="helpId()"
+  (click)="handleClick()"
+  (dblclick)="handleDoubleClick()"
+  (keydown)="handleKeydown($event)"
+>
+  @if (showHandle() && !disabled() && !readOnly()) {
+    <span
+      cdkDragHandle
+      [class]="theme.handle"
+      [attr.title]="
+        'component.kanban.drag_handle'
+          | translate
+            : {
+                taskTitle: title(),
+                columnTitle: column().title,
+                position: index() + 1,
+                count: count(),
+              }
+      "
+      aria-hidden="true"
+    >
+      <ngx-decaf-icon
+        name="grip-vertical"
+        size="small"
+      />
+    </span>
+  }
+  <div [class]="theme.body">
+    @if (template(); as cardTemplate) {
+      <ng-container
+        [ngTemplateOutlet]="cardTemplate"
+        [ngTemplateOutletContext]="templateContext()"
+      ></ng-container>
+    } @else {
+      <span [class]="theme.title">{{ title() }}</span>
+    }
+  </div>
+  @if (!readOnly() && !disabled()) {
+    <div
+      role="presentation"
+      [class]="theme.moveActions"
+      (click)="handleMoveControlEvent($event)"
+      (dblclick)="handleMoveControlEvent($event)"
+    >
+      @for (action of moveActions(); track action) {
+        <ngx-decaf-button
+          fill="clear"
+          shape="round"
+          [aria-label]="
+            'component.kanban.move_' + action
+              | translate: { taskTitle: title(), position: index() + 1 }
+          "
+          [disabled]="isMoveDisabled(action)"
+          (clickEvent)="handleMoveAction(action)"
+        >
+          <ngx-decaf-icon
+            [name]="theme.moveIcons[action]"
+            size="small"
+            aria-hidden="true"
+          />
+        </ngx-decaf-button>
+      }
+    </div>
+  }
+</div>

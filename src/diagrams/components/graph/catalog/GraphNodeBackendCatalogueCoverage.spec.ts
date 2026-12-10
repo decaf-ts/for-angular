@@ -63,9 +63,7 @@ describe('Backend catalogue vs NODE_WORKFLOWS (P3-10, R8)', () => {
   });
 
   it('declares each NODE_WORKFLOWS kind exactly once', () => {
-    const duplicates = workflowKinds.filter(
-      (kind, index) => workflowKinds.indexOf(kind) !== index,
-    );
+    const duplicates = workflowKinds.filter((kind, index) => workflowKinds.indexOf(kind) !== index);
     expect(duplicates).toEqual([]);
   });
 
@@ -80,16 +78,11 @@ describe('Backend catalogue vs NODE_WORKFLOWS (P3-10, R8)', () => {
   });
 
   it('covers the 128-kind report catalogue plus the documented P2 wrapper and P4 port additions', () => {
-    const additions = new Set<string>([
-      ...P2_WRAPPER_ADDITION_KINDS,
-      ...P4_PORT_ADDITION_KINDS,
-    ]);
+    const additions = new Set<string>([...P2_WRAPPER_ADDITION_KINDS, ...P4_PORT_ADDITION_KINDS]);
     const reportKinds = backendKinds.filter((kind) => !additions.has(kind));
 
     expect(reportKinds).toHaveLength(128);
-    expect(backendKinds.filter((kind) => additions.has(kind)).sort()).toEqual(
-      [...additions].sort(),
-    );
+    expect(backendKinds.filter((kind) => additions.has(kind)).sort()).toEqual([...additions].sort());
 
     const missingReportStories = reportKinds.filter((kind) => !workflowKinds.includes(kind));
     expect(missingReportStories).toEqual([]);

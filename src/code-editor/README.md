@@ -1,9 +1,9 @@
 # `@decaf-ts/for-angular/code-editor`
 
-Code and formula editing surface backed by the CodeMirror 6 family. CodeMirror
-is loaded lazily from this entry point; the root bundle never imports it. When
-the dynamic import fails, the component falls back to an Ionic textarea so the
-host still gets an editable control.
+Code and formula editing surface backed by the CodeMirror 6 family. CodeMirror is
+loaded lazily from this entry point, so the root bundle does not include it. When
+the optional CodeMirror packages cannot load, `DcfCodeEditorComponent` renders a
+native textarea fallback.
 
 ## Install
 
@@ -15,61 +15,59 @@ npm install @decaf-ts/for-angular \
   @codemirror/lang-javascript@^6.2.5 @codemirror/theme-one-dark@^6.1.3
 ```
 
-Every CodeMirror package is an **optional peer dependency** of
-`@decaf-ts/for-angular`. Install them only in applications that import
-`/code-editor`. The component reuses `@ionic/angular` (a required root peer) for
-its fallback textarea.
+Every CodeMirror package is an optional peer dependency of the library. Install
+them only in applications that import `/code-editor`.
 
 ### Compatibility
 
 | Package | Tested range |
 | --- | --- |
 | `@angular/*` | `21.2.17` – `21.2.25` |
-| CodeMirror packages | versions listed above (optional peers) |
+| CodeMirror packages | versions listed above |
 | `@decaf-ts/for-angular` | `1.0.x` |
-
-All CodeMirror packages are MIT-licensed; see the package `NOTICE`.
 
 ### Bare-host / non-Angular install
 
-A plain `npm install @decaf-ts/for-angular` in a truly empty directory can fail
-with `ERESOLVE` because npm 11 auto-installs the optional `@angular/cdk` peer,
-floats Angular to 22 and collides with this package's `^21.2.17` anchor. That is
-an npm optional-peer resolution artifact, not a manifest defect. For a scratch or
-non-Angular host use `npm install @decaf-ts/for-angular --legacy-peer-deps`; the
-fallback is the supported scratch-host contract for every entry point in this
-package (see [`/kanban`](../kanban/README.md) for the full explanation).
+A plain install in an empty directory can fail with npm 11 because its optional
+peer resolution may float Angular to 22. For a scratch or non-Angular host use:
+
+```bash
+npm install @decaf-ts/for-angular --legacy-peer-deps
+```
 
 ## Controlled-view contract
 
-The editor never persists code and never runs it.
+The editor never persists code and never runs it. `code` is the two-way model;
+the component mirrors it, and `codeChange` emits the full document after each
+editor or fallback edit. Feeding that value back through `code` skips the echo
+update, so the cursor remains in place.
 
-- `code` is a plain input. The editor mirrors it; changing the input replaces
-  the document while preserving cursor position when the value is unchanged.
-- `codeChange` emits the full document after each change. Persist it and feed it
-  back through `code`; the component skips echo updates.
-- `mode="code"` enables line numbers, folding, lint diagnostics and a JavaScript
-  syntax check. `mode="formula"` renders a single-line, compact field for
-  expressions. Neither mode executes the content.
-- `readonly` is not an input on this component: render it inside a disabled
-  host or provide a non-editing view when a read-only surface is required.
+`mode="code"` enables JavaScript syntax diagnostics, line numbers, folding and
+the lint gutter. `mode="formula"` removes code diagnostics and gutters and
+renders a compact expression field. The app's palette selects One Dark while
+dark and CodeMirror's default theme while light. Set `enableDarkMode` to `false`
+to keep the editor light regardless of the app palette.
+
+If CodeMirror cannot load, the native textarea stays editable and emits through
+the same `codeChange` model output. It uses eight rows in code mode and one
+content-sized row in formula mode.
 
 ## Usage
 
 ```ts
 import { Component, signal } from '@angular/core';
-import { CodeEditorComponent } from '@decaf-ts/for-angular/code-editor';
+import { DcfCodeEditorComponent } from '@decaf-ts/for-angular/code-editor';
 
 @Component({
   standalone: true,
-  imports: [CodeEditorComponent],
+  imports: [DcfCodeEditorComponent],
   template: `
-    <app-code-editor
-      mode="code"
+    <ngx-decaf-code-editor
       [code]="source()"
+      (codeChange)="source.set($event)"
+      mode="code"
       placeholder="return value * 2;"
       ariaLabel="Transform expression"
-      (codeChange)="source.set($event)"
     />
   `,
 })
@@ -82,26 +80,31 @@ export class ExpressionEditorComponent {
 
 | Member | Type | Purpose |
 | --- | --- | --- |
-| `mode` | `'code' \| 'formula'` (input) | Full editor or compact expression field. |
-| `code` | `string` (input) | Document content. |
-| `placeholder` | `string` (input) | Placeholder when empty. |
-| `ariaLabel` | `string` (input) | Accessible name for the CodeMirror content element. |
-| `codeChange` | `string` (output) | Full document after each change. |
+| `mode` | `'code' \| 'formula'` input | Full editor or compact expression field. |
+| `code` | `string` model | Document content and two-way binding. |
+| `codeChange` | `string` model output | Full document after each change. |
+| `placeholder` | `string` input | Placeholder when the document is empty. |
+| `ariaLabel` | `string` input | Accessible name; defaults to the translated editor label. |
+| `className` | `string` input | Classes appended to the host theme classes. |
+| `enableDarkMode` | `boolean` input | Follows the app palette when true (default). |
 
-Selector: `<app-code-editor>`.
+Selector: `<ngx-decaf-code-editor>`.
 
-The component uses `ViewEncapsulation.None` so CodeMirror's generated DOM can be
-styled. All rules are scoped under the editor's own classes.
+`ViewEncapsulation.None` lets the stylesheet reach CodeMirror's generated DOM;
+selectors are scoped under the component's `dcf-code-editor-host` hook. The
+native fallback uses its theme slot and does not depend on Ionic or a form
+context.
 
 ## Accessibility and SSR
 
-- The CodeMirror content element is given an accessible name from `ariaLabel`.
-  Keyboard editing, history and completion use CodeMirror's standard keymaps.
-- The focus ring is visible and `prefers-reduced-motion` is respected.
-- CodeMirror is loaded only after the view initializes. Import-time code does
-  not touch `window` or `document`; server rendering emits the host element.
+- The CodeMirror content and native textarea receive the supplied `ariaLabel`,
+  or the translated `component.code_editor.aria_label` catalog entry.
+- Keyboard editing, history, folding and completion use CodeMirror keymaps.
+- CodeMirror loads only after the view initializes. Import-time code does not
+  touch `window` or `document`.
+- The content is never executed or persisted by this component.
 
 ## License
 
-The CodeMirror packages are MIT-licensed. They are external optional peers and
+The CodeMirror packages are MIT-licensed; they are external optional peers and
 are not vendored.

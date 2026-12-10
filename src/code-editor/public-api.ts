@@ -5,3 +5,4 @@
  * CodeMirror packages in the consumer before importing this entry point.
  */
 export * from './components/code-editor/code-editor.component';
+export * from './components/code-editor/theme';

@@ -7,8 +7,9 @@
  * and renders the non-idle status pill (running / pinned) from the run state and
  * the canonical pin state.
  */
+import { vi } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ModalController } from '@ionic/angular/standalone';
+import { ModalController } from '@ionic/angular';
 import { NgDiagramModelService, NgDiagramService } from 'ng-diagram';
 import type { GraphWorkflowDocument } from '@decaf-ts/as-graph/shared';
 
@@ -36,9 +37,7 @@ function nodeFace(): Record<string, unknown> {
   };
 }
 
-function documentOf(
-  nodeExtra: Record<string, unknown> = {}
-): GraphWorkflowDocument {
+function documentOf(nodeExtra: Record<string, unknown> = {}): GraphWorkflowDocument {
   return {
     id: 'wf-disable',
     name: 'Disable workflow',
@@ -91,7 +90,7 @@ function render(nodeExtra: Record<string, unknown> = {}): Rendered {
           isInitialized: () => false,
         },
       },
-      { provide: ModalController, useValue: { create: jest.fn() } },
+      { provide: ModalController, useValue: { create: vi.fn() } },
       {
         provide: GraphNodeCatalogService,
         useValue: {
@@ -175,9 +174,7 @@ describe('GraphNodeTemplateComponent — canvas disable toggle & status pill (UI
     const { fixture } = render();
     fixture.detectChanges();
 
-    const pill = (fixture.nativeElement as HTMLElement).querySelector(
-      '.graph-node__status'
-    ) as HTMLElement | null;
+    const pill = (fixture.nativeElement as HTMLElement).querySelector('.graph-node__status') as HTMLElement | null;
     expect(pill).not.toBeNull();
     expect(pill?.getAttribute('data-status')).toBe('running');
     expect(pill?.textContent?.trim()).toBe('Running');
@@ -189,9 +186,7 @@ describe('GraphNodeTemplateComponent — canvas disable toggle & status pill (UI
     });
     fixture.detectChanges();
 
-    const pill = (fixture.nativeElement as HTMLElement).querySelector(
-      '.graph-node__status'
-    ) as HTMLElement | null;
+    const pill = (fixture.nativeElement as HTMLElement).querySelector('.graph-node__status') as HTMLElement | null;
     expect(pill).not.toBeNull();
     expect(pill?.getAttribute('data-status')).toBe('pinned');
     expect(pill?.textContent?.trim()).toBe('Pinned');
@@ -200,8 +195,6 @@ describe('GraphNodeTemplateComponent — canvas disable toggle & status pill (UI
   it('does not render a status pill while the node is idle', () => {
     const { fixture } = render();
 
-    expect(
-      (fixture.nativeElement as HTMLElement).querySelector('.graph-node__status')
-    ).toBeNull();
+    expect((fixture.nativeElement as HTMLElement).querySelector('.graph-node__status')).toBeNull();
   });
 });

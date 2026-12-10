@@ -90,9 +90,7 @@ describe('declarative-counterpart gate — builder produces the same document as
     if (command.type !== 'node.add') throw new Error('expected a node.add command');
 
     const uiDocument = uiDocumentOf(command);
-    const builderDocument = new GraphWorkflowDocumentBuilder(WORKFLOW_ID, WORKFLOW_NAME)
-      .addNode(command.node)
-      .build();
+    const builderDocument = new GraphWorkflowDocumentBuilder(WORKFLOW_ID, WORKFLOW_NAME).addNode(command.node).build();
 
     expect(uiDocument).toEqual(builderDocument);
     expect(uiDocument.nodes[0].ui?.position).toEqual({ x: 12, y: 34 });
@@ -636,7 +634,22 @@ describe('declarative-counterpart gate — 09 §5.1 checklist completeness', () 
 
   it('the checklist covers every P1/P3/P4 UI item', () => {
     const items = new Set(GATE_CONTROLS.flatMap((control) => control.item.split('/')));
-    for (const item of ['P1-08', 'P1-09', 'P1-10', 'P1-11', 'P1-12', 'P1-13', 'P2-10', 'P3-09', 'P4-09', 'P4-10', 'P4-11', 'P4-12', 'P4-13', 'P4-14']) {
+    for (const item of [
+      'P1-08',
+      'P1-09',
+      'P1-10',
+      'P1-11',
+      'P1-12',
+      'P1-13',
+      'P2-10',
+      'P3-09',
+      'P4-09',
+      'P4-10',
+      'P4-11',
+      'P4-12',
+      'P4-13',
+      'P4-14',
+    ]) {
       expect(items.has(item)).toBe(true);
     }
   });

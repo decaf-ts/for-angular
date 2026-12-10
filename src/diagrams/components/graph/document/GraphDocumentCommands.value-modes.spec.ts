@@ -76,10 +76,9 @@ describe('GraphDocumentCommands — node value-source reconciliation (SAA-2599 P
   });
 
   it('removes a stale literal binding when a template is written', () => {
-    const node = updatedNode(
-      codeNode({}, { code: { mode: 'literal', value: 'stale' } }),
-      { parameters: { code: TEXT_TEMPLATE as unknown as GraphJsonValue } }
-    );
+    const node = updatedNode(codeNode({}, { code: { mode: 'literal', value: 'stale' } }), {
+      parameters: { code: TEXT_TEMPLATE as unknown as GraphJsonValue },
+    });
 
     expect(node.parameters['code']).toEqual(TEXT_TEMPLATE);
     expect(node.inputBindings?.['code']).toBeUndefined();
@@ -87,20 +86,18 @@ describe('GraphDocumentCommands — node value-source reconciliation (SAA-2599 P
   });
 
   it('removes a stale template when an edge binding is written', () => {
-    const node = updatedNode(
-      codeNode({ code: TEXT_TEMPLATE as unknown as GraphJsonValue }),
-      { inputBindings: { code: { mode: 'edge' } } }
-    );
+    const node = updatedNode(codeNode({ code: TEXT_TEMPLATE as unknown as GraphJsonValue }), {
+      inputBindings: { code: { mode: 'edge' } },
+    });
 
     expect(node.inputBindings?.['code']).toEqual({ mode: 'edge' });
     expect(node.parameters['code']).toBeUndefined();
   });
 
   it('removes a stale template when a literal binding is written', () => {
-    const node = updatedNode(
-      codeNode({ code: EXPRESSION_TEMPLATE as unknown as GraphJsonValue }),
-      { inputBindings: { code: { mode: 'literal', value: 7 } } }
-    );
+    const node = updatedNode(codeNode({ code: EXPRESSION_TEMPLATE as unknown as GraphJsonValue }), {
+      inputBindings: { code: { mode: 'literal', value: 7 } },
+    });
 
     expect(node.inputBindings?.['code']).toEqual({ mode: 'literal', value: 7 });
     expect(node.parameters['code']).toBeUndefined();

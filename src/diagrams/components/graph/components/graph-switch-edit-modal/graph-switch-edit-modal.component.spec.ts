@@ -5,8 +5,10 @@
  * add/remove/rename cases, per-case graphical OR code condition, drag reorder,
  * and the default-port fallback all round-trip through the modal result.
  */
+import { vi } from 'vitest';
+import type { Mock } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ModalController } from '@ionic/angular/standalone';
+import { ModalController } from '@ionic/angular';
 import type { SwitchCase } from '@decaf-ts/as-graph/shared';
 
 import {
@@ -26,9 +28,9 @@ function render(
   initialSwitchMetadata: SwitchMetadataFixture = { cases: [], defaultPort: 'default' }
 ): {
   fixture: ComponentFixture<GraphSwitchEditModalComponent>;
-  dismiss: jest.Mock;
+  dismiss: Mock;
 } {
-  const dismiss = jest.fn();
+  const dismiss = vi.fn();
   TestBed.configureTestingModule({
     providers: [{ provide: ModalController, useValue: { dismiss } }],
   });
@@ -42,7 +44,7 @@ function render(
 }
 
 /** Returns the `GraphSwitchEditResult` the modal dismissed with. */
-function savedResult(dismiss: jest.Mock): GraphSwitchEditResult {
+function savedResult(dismiss: Mock): GraphSwitchEditResult {
   expect(dismiss).toHaveBeenCalledTimes(1);
   return dismiss.mock.calls[0][0] as GraphSwitchEditResult;
 }
@@ -117,10 +119,10 @@ describe('GraphSwitchEditModalComponent — dynamic-cases CRUD (DECAF-50 §13)',
     const [first, second, third] = fixture.componentInstance.cases();
 
     fixture.componentInstance.onDragStart(third.id, {
-      dataTransfer: { setData: jest.fn(), effectAllowed: '' },
+      dataTransfer: { setData: vi.fn(), effectAllowed: '' },
     } as unknown as DragEvent);
     fixture.componentInstance.onDrop(0, {
-      preventDefault: jest.fn(),
+      preventDefault: vi.fn(),
     } as unknown as DragEvent);
 
     expect(fixture.componentInstance.cases().map((item) => item.id)).toEqual([

@@ -16,7 +16,7 @@
  * `ConditionExpression` into `parameters.condition`.
  */
 import { Component, Input, computed, signal, output, OnChanges, inject } from '@angular/core';
-import { IonCheckbox, IonInput, IonTextarea } from '@ionic/angular/standalone';
+import { IonCheckbox, IonInput, IonTextarea } from '@ionic/angular';
 import {
   PortDirection,
   type GraphInputBinding,
@@ -33,7 +33,7 @@ import {
   type GraphPortFieldConfig,
   type GraphPortFieldModeChange,
 } from '../graph-port-field/graph-port-field.component';
-import { modelBuilderStructuredDefinitionOf } from '@decaf-ts/for-angular';
+import { modelBuilderStructuredDefinitionOf } from '../../../../structured-output';
 import {
   graphPortDefaultValueMode,
   graphPortLiteralValueOf,

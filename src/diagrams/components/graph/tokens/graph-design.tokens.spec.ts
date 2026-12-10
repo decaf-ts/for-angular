@@ -8,7 +8,7 @@ const tokensFile = join(root, 'src/diagrams/components/graph/tokens/graph-design
 const themeFile = join(root, 'src/diagrams/assets/theme/graph-theme.scss');
 const rendererScssFile = join(
   root,
-  'src/diagrams/components/graph/components/graph-renderer/graph-renderer.component.scss',
+  'src/diagrams/components/graph/components/graph-renderer/graph-renderer.component.scss'
 );
 
 const compiled = new Map<string, string>();
@@ -120,9 +120,7 @@ describe('graph design foundation tokens — SCSS', () => {
   });
 
   it('collapses motion under prefers-reduced-motion: reduce', () => {
-    const reduced = css.match(
-      /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{\s*:root\s*\{([^}]*)\}/,
-    )?.[1];
+    const reduced = css.match(/@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{\s*:root\s*\{([^}]*)\}/)?.[1];
     expect(reduced).toBeDefined();
     expect(declaration(reduced!, '--gx-motion-fast')).toBe('0ms');
     expect(declaration(reduced!, '--gx-motion-base')).toBe('0ms');
@@ -139,18 +137,14 @@ describe('graph design foundation tokens — TypeScript/CSS agreement', () => {
 
   it('spacing values agree', () => {
     const { spacing } = GRAPH_DESIGN_TOKEN_VALUES;
-    expect(resolveVariable(declaration(rootBlock, '--gx-space-1')!, rootBlock)).toBe(
-      px(spacing.halfStep),
-    );
+    expect(resolveVariable(declaration(rootBlock, '--gx-space-1')!, rootBlock)).toBe(px(spacing.halfStep));
     spacing.scale.forEach((step, index) => {
       expect(declaration(rootBlock, `--gx-space-${index + 1}`)).toBe(px(step));
     });
-    expect(
-      resolveVariable(declaration(rootBlock, '--gx-rhythm-section')!, rootBlock),
-    ).toBe(px(spacing.sectionRhythm));
-    expect(
-      resolveVariable(declaration(rootBlock, '--gx-control-padding-x')!, rootBlock),
-    ).toBe(px(spacing.controlPadding));
+    expect(resolveVariable(declaration(rootBlock, '--gx-rhythm-section')!, rootBlock)).toBe(px(spacing.sectionRhythm));
+    expect(resolveVariable(declaration(rootBlock, '--gx-control-padding-x')!, rootBlock)).toBe(
+      px(spacing.controlPadding)
+    );
   });
 
   it('typography, accent, border and density values agree', () => {
@@ -228,9 +222,7 @@ describe('graph design foundation tokens — a11y primitives', () => {
 
   it('ties the focus-ring colour to the single accent', () => {
     expect(declaration(rootBlock, '--gx-focus-ring-color')).toBe('var(--gx-accent)');
-    expect(declaration(rootBlock, '--gx-accent')).toBe(
-      GRAPH_DESIGN_TOKEN_VALUES.accent.primary,
-    );
+    expect(declaration(rootBlock, '--gx-accent')).toBe(GRAPH_DESIGN_TOKEN_VALUES.accent.primary);
   });
 });
 

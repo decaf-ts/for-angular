@@ -25,15 +25,16 @@
  * fake registry. The page class is exercised directly (jsdom; no rendered
  * template).
  */
+import { vi } from 'vitest';
+import type { Mock } from 'vitest';
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
 import type { GraphWorkflowDocument } from '@decaf-ts/as-graph/shared';
 import type { GraphRunEventEnvelope } from '@decaf-ts/as-graph/shared';
 import { GraphExecutionEventType } from '@decaf-ts/as-graph/shared';
 
-import {
-  GraphAutoSaveService,
-  GraphMutationDetectorService,
-  GraphSaveService,
-} from '../services';
+import { GraphAutoSaveService, GraphMutationDetectorService, GraphSaveService } from '../services';
 import {
   GraphBackendUnavailableError,
   GraphExecutionService,
@@ -43,77 +44,13 @@ import {
 } from '../execution';
 import { GraphNodeCatalogService } from '../catalog';
 import { GraphWorkflowDocumentStore } from '../document';
-import {
-  GraphRunClient,
-  GraphRunEventClient,
-  GRAPH_RUN_STUCK_TIMEOUT_MS,
-} from '.';
-import {
-  GraphWorkflowValidateClient,
-  graphValidity,
-  type GraphValidationIssue,
-} from '../validation';
+import { GraphRunClient, GraphRunEventClient, GRAPH_RUN_STUCK_TIMEOUT_MS } from '.';
+import { GraphWorkflowValidateClient, graphValidity, type GraphValidationIssue } from '../validation';
 import { GraphEngineCapabilityService } from '../capabilities';
 import { graphRunState, graphRunStateSnapshot } from './GraphRunStateStore';
+import { GraphPage } from '../../../../app/pages/graph/graph.page';
 
-jest.mock('@angular/core', () => {
-  const actual = jest.requireActual('@angular/core');
-  // Token-keyed fakes returned by the mocked Angular `inject`; exposed on the
-  // module so the suite can register fakes without hoisted variables.
-  const injectables = new Map<unknown, unknown>();
-  return {
-    ...actual,
-    __testInjectables: injectables,
-    inject: (token: unknown) => {
-      if (!injectables.has(token)) {
-        throw new Error(`no test fake registered for injection token: ${String(token)}`);
-      }
-      return injectables.get(token);
-    },
-  };
-});
-
-// The page imports the barrel through the app-root source path. Bridge it to
-// the real non-component sub-barrels
-// (the components barrel pulls renderer dependencies that only resolve in the
-// Angular builder), with stub classes for the two components the page only
-// references as metadata. Every token/store the page touches is therefore
-// the exact module instance this suite imports.
-jest.mock('src/diagrams/components/graph', () => ({
-  ...jest.requireActual('../catalog'),
-  ...jest.requireActual('../document'),
-  ...jest.requireActual('../execution'),
-  ...jest.requireActual('.'),
-  ...jest.requireActual('../services'),
-  ...jest.requireActual('../validation'),
-  // SAA-707: `graph.page.ts` now injects `GraphEngineCapabilityService` from the
-  // barrel, so the virtual mock must expose the real capabilities module and the
-  // suite must register a fake for its token below.
-  ...jest.requireActual('../capabilities'),
-  ...jest.requireActual('../tokens/graph-configuration.tokens'),
-  ...jest.requireActual('@decaf-ts/as-graph/shared'),
-  GraphRendererComponent: class GraphRendererComponent {},
-  GraphToolbarComponent: class GraphToolbarComponent {},
-}), { virtual: true });
-
-// PR-H (G3-36): the page provides `GRAPH_DEV_MODE` from the demo environment's
-// dev flag; the app-root environment module is outside this unit harness.
-jest.mock('src/environments/environment', () => ({
-  Environment: { env: 'test' },
-}), { virtual: true });
-
-/* eslint-disable @typescript-eslint/no-explicit-any */
-const { signal, Injector, runInInjectionContext } =
-  require('@angular/core') as typeof import('@angular/core');
-const injectables = (require('@angular/core') as {
-  __testInjectables: Map<unknown, unknown>;
-}).__testInjectables;
-/* eslint-enable @typescript-eslint/no-explicit-any */
-
-/* eslint-disable-next-line @typescript-eslint/no-var-requires */
-const { GraphPage } = require('../../../../app/pages/graph/graph.page') as {
-  GraphPage: new () => InstanceType<new () => { ngOnInit(): void; ngOnDestroy(): void }>;
-};
+const injectables = new Map<unknown, unknown>();
 
 const WORKFLOW_ID = 'text-pipeline-workflow';
 const RUN_ID = 'run-page-1';
@@ -142,7 +79,7 @@ const ISSUE: GraphValidationIssue = {
 function envelope(
   sequence: number,
   type: GraphExecutionEventType,
-  extra: Record<string, unknown> = {},
+  extra: Record<string, unknown> = {}
 ): GraphRunEventEnvelope {
   return {
     runId: RUN_ID,
@@ -156,10 +93,15 @@ function envelope(
 
 /** Resolves once the synchronous-ish async page fold settles. */
 async function until(cond: () => boolean, timeoutMs = 2000): Promise<void> {
-  const start = Date.now();
-  while (!cond()) {
-    if (Date.now() - start > timeoutMs) throw new Error('page fold did not settle in time');
-    await new Promise((resolve) => setTimeout(resolve, 10));
+  try {
+    await vi.waitFor(
+      () => {
+        if (!cond()) throw new Error('pending');
+      },
+      { timeout: timeoutMs, interval: 10 }
+    );
+  } catch {
+    throw new Error('page fold did not settle in time');
   }
 }
 
@@ -178,33 +120,26 @@ function freshPage(
     createRun?: () => Promise<unknown>;
     document?: () => GraphWorkflowDocument | undefined;
     validate?: () => Promise<{ valid: boolean; issues: GraphValidationIssue[] }>;
-    getWorkflow?: (
-      engineId: string,
-      workflowId: string,
-    ) => Promise<GraphWorkflowDocument | undefined>;
+    getWorkflow?: (engineId: string, workflowId: string) => Promise<GraphWorkflowDocument | undefined>;
     capabilityLoad?: () => Promise<void>;
-  } = {},
+  } = {}
 ) {
-  const createRun = jest.fn(overrides.createRun ?? (() => Promise.resolve(created)));
-  const fetchRunResult = jest.fn(() => Promise.resolve(null as unknown));
-  const cancelRun = jest.fn(() =>
-    Promise.resolve({ runId: RUN_ID, workflowId: WORKFLOW_ID, status: 'cancelled' }),
-  );
-  const connect = jest.fn();
-  const disconnect = jest.fn();
+  const createRun = vi.fn(overrides.createRun ?? (() => Promise.resolve(created)));
+  const fetchRunResult = vi.fn(() => Promise.resolve(null as unknown));
+  const cancelRun = vi.fn(() => Promise.resolve({ runId: RUN_ID, workflowId: WORKFLOW_ID, status: 'cancelled' }));
+  const connect = vi.fn();
+  const disconnect = vi.fn();
   const backendAvailable = signal(true);
-  const validate: jest.Mock = jest.fn(
-    overrides.validate ?? (() => Promise.resolve({ valid: true, issues: [] })),
-  );
+  const validate: Mock = vi.fn(overrides.validate ?? (() => Promise.resolve({ valid: true, issues: [] })));
 
   injectables.clear();
   injectables.set(GraphExecutionService, {
     backendAvailable,
-    checkBackend: jest.fn(),
+    checkBackend: vi.fn(),
   });
-  injectables.set(GraphSaveService, { loadDocument: jest.fn(() => Promise.resolve(null)) });
+  injectables.set(GraphSaveService, { loadDocument: vi.fn(() => Promise.resolve(null)) });
   injectables.set(GraphAutoSaveService, {});
-  injectables.set(GraphMutationDetectorService, { configure: jest.fn() });
+  injectables.set(GraphMutationDetectorService, { configure: vi.fn() });
   injectables.set(GraphWorkflowDocumentStore, {
     document: overrides.document ?? (() => DOCUMENT),
     snapshot: () => DOCUMENT,
@@ -212,14 +147,14 @@ function freshPage(
   injectables.set(GraphRunClient, {
     createRun,
     fetchRunResult,
-    getRunResult: jest.fn(),
-    getStatus: jest.fn(),
+    getRunResult: vi.fn(),
+    getStatus: vi.fn(),
     cancelRun,
   });
   injectables.set(GraphRunEventClient, { connect, disconnect });
   injectables.set(GraphNodeCatalogService, {
     manifests: [],
-    load: jest.fn(() => Promise.resolve()),
+    load: vi.fn(() => Promise.resolve()),
   });
   injectables.set(GraphWorkflowValidateClient, { validate });
   // SAA-707: `graph.page.ts` injects the capability facade for the engine run
@@ -227,29 +162,22 @@ function freshPage(
   // members the page touches so its field initializers run under the mocked
   // Angular `inject`.
   const capabilities = {
-    load: jest.fn(overrides.capabilityLoad ?? (() => Promise.resolve())),
-    getWorkflow: jest.fn(
-      overrides.getWorkflow ?? (() => Promise.resolve(undefined)),
-    ),
+    load: vi.fn(overrides.capabilityLoad ?? (() => Promise.resolve())),
+    getWorkflow: vi.fn(overrides.getWorkflow ?? (() => Promise.resolve(undefined))),
     canRunWorkflow: () => true,
     canRunWorkflowOn: () => true,
     canBrowseWorkflows: () => false,
-    workflowSummary: jest.fn(() => Promise.resolve(undefined)),
+    workflowSummary: vi.fn(() => Promise.resolve(undefined)),
     selectedEngineId: () => null,
     failure: () => null,
   };
   injectables.set(GraphEngineCapabilityService, capabilities);
-  // SAA-68 added an (unused) `inject(Router)` field to GraphPage; register a
-  // fake so the page's field initializers run under the mocked Angular `inject`.
-  injectables.set(require('@angular/router').Router, {
-    navigate: jest.fn(() => Promise.resolve(true)),
-    navigateByUrl: jest.fn(() => Promise.resolve(true)),
+  TestBed.configureTestingModule({
+    providers: [...Array.from(injectables, ([provide, useValue]) => ({ provide, useValue })), provideRouter([])],
   });
+  vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
 
-  // `graph.page.ts` declares a signal `input()`, which asserts an Angular
-  // injection context at construction time. The mocked `inject` still supplies
-  // the token fakes; only the context marker is required here.
-  const page = runInInjectionContext(Injector.NULL, () => new GraphPage()) as never as {
+  const page = TestBed.runInInjectionContext(() => new GraphPage()) as never as {
     isRunning(): boolean;
     lastResult(): Record<string, unknown> | null;
     runError(): string | null;
@@ -281,17 +209,20 @@ function freshPage(
 }
 
 /** The subscriber the page registered, captured from the SSE connect call. */
-function registeredSubscriber(connect: jest.Mock): {
+function registeredSubscriber(connect: Mock): {
   onEvent(e: GraphRunEventEnvelope): void;
   onTerminal(e: GraphRunEventEnvelope): void;
   onError(error: unknown): void;
 } {
   expect(connect).toHaveBeenCalledTimes(1);
-  const [, subscriber] = connect.mock.calls[0] as [unknown, {
-    onEvent(e: GraphRunEventEnvelope): void;
-    onTerminal(e: GraphRunEventEnvelope): void;
-    onError(error: unknown): void;
-  }];
+  const [, subscriber] = connect.mock.calls[0] as [
+    unknown,
+    {
+      onEvent(e: GraphRunEventEnvelope): void;
+      onTerminal(e: GraphRunEventEnvelope): void;
+      onError(error: unknown): void;
+    },
+  ];
   return subscriber;
 }
 
@@ -306,6 +237,7 @@ describe('GraphPage canonical run lifecycle (DECAF-50 §4.19 Angular run row)', 
 
   afterEach(() => {
     injectables.clear();
+    TestBed.resetTestingModule();
   });
 
   it('handles the 202 created-run shape: subscriber registered and SSE connect opened after createRun resolves', async () => {
@@ -323,8 +255,7 @@ describe('GraphPage canonical run lifecycle (DECAF-50 §4.19 Angular run row)', 
     expect(createRun).toHaveBeenCalledWith({ workflow: DOCUMENT, inputs: RUN_INPUTS });
     expect(connect).toHaveBeenCalledTimes(1);
     expect(connect.mock.calls[0][0]).toEqual({ runId: RUN_ID, eventsUrl: EVENTS_URL });
-    expect((createRun.mock.invocationCallOrder[0] ?? 0) < (connect.mock.invocationCallOrder[0] ?? 0))
-      .toBe(true);
+    expect((createRun.mock.invocationCallOrder[0] ?? 0) < (connect.mock.invocationCallOrder[0] ?? 0)).toBe(true);
     expect(page.runEventSubscribers.has(RUN_ID)).toBe(true);
     expect(page.isRunning()).toBe(true);
     expect(page.runError()).toBeNull();
@@ -467,7 +398,7 @@ describe('GraphPage canonical run lifecycle (DECAF-50 §4.19 Angular run row)', 
     subscriber.onEvent(
       envelope(3, GraphExecutionEventType.GRAPH_RUN_LOG, {
         payload: { level: 'info', message: 'hello' },
-      }),
+      })
     );
 
     expect(page.runStatus()).toBe('graph.run.log');
@@ -551,7 +482,7 @@ describe('GraphPage canonical run lifecycle (DECAF-50 §4.19 Angular run row)', 
         outputs: {},
         nodeResults: {},
         events: [],
-      }),
+      })
     );
 
     subscriber.onTerminal(envelope(4, GraphExecutionEventType.WORKFLOW_COMPLETED));
@@ -584,7 +515,7 @@ describe('GraphPage canonical run lifecycle (DECAF-50 §4.19 Angular run row)', 
         outputs: {},
         nodeResults: {},
         events: [],
-      }),
+      })
     );
 
     subscriber.onTerminal(envelope(7, GraphExecutionEventType.WORKFLOW_CANCELLED));
@@ -648,7 +579,7 @@ describe('GraphPage canonical run lifecycle (DECAF-50 §4.19 Angular run row)', 
   });
 
   it('cancels a run that produced no terminal event within the stuck window (G3-34)', async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     try {
       const { page, cancelRun } = freshPage();
       (page as never as { renderer: unknown }).renderer = {
@@ -658,12 +589,12 @@ describe('GraphPage canonical run lifecycle (DECAF-50 §4.19 Angular run row)', 
       await page.runWorkflow();
       expect(page.isRunning()).toBe(true);
 
-      jest.advanceTimersByTime(GRAPH_RUN_STUCK_TIMEOUT_MS);
+      vi.advanceTimersByTime(GRAPH_RUN_STUCK_TIMEOUT_MS);
 
       expect(page.runError()).toMatch(/no terminal event/u);
       expect(cancelRun).toHaveBeenCalledWith(RUN_ID);
     } finally {
-      jest.useRealTimers();
+      vi.useRealTimers();
     }
   });
 
@@ -675,7 +606,7 @@ describe('GraphPage canonical run lifecycle (DECAF-50 §4.19 Angular run row)', 
     const { page, capabilities } = freshPage({
       getWorkflow: () => Promise.resolve(engineDocument),
     });
-    const restoreFromDocument = jest.fn();
+    const restoreFromDocument = vi.fn();
     (page as never as { renderer: unknown }).renderer = { restoreFromDocument };
     (page as never as { engine?: string }).engine = 'engine-a';
 
@@ -698,7 +629,7 @@ describe('GraphPage canonical run lifecycle (DECAF-50 §4.19 Angular run row)', 
       getWorkflow: () => Promise.resolve(engineDocument),
     });
     (page as never as { renderer: unknown }).renderer = {
-      restoreFromDocument: jest.fn(),
+      restoreFromDocument: vi.fn(),
       viewModel: () => ({ nodes: [], edges: [], outputs: [] }),
       workflowInputPayload: () => ({ valid: true, inputs: RUN_INPUTS, errors: [] }),
     };
@@ -713,8 +644,6 @@ describe('GraphPage canonical run lifecycle (DECAF-50 §4.19 Angular run row)', 
     // `restoreFromDocument` does not propagate it back in this harness), so the
     // SAA-707 assertion here is that the catalogue load autoran the workflow.
     expect(createRun).toHaveBeenCalledTimes(1);
-    expect(createRun).toHaveBeenCalledWith(
-      expect.objectContaining({ inputs: RUN_INPUTS }),
-    );
+    expect(createRun).toHaveBeenCalledWith(expect.objectContaining({ inputs: RUN_INPUTS }));
   });
 });

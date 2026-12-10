@@ -116,7 +116,7 @@
             } @else if (openNode(); as node) {
               <app-graph-node-inline-editor
                 [nodeId]="openNodeId"
-                [nodeData]="node.data"
+                [nodeData]="$any(node.data)"
                 [nodeInstance]="nodeInstance()"
                 [parameterDefs]="parameterDefs()"
                 (saved)="onInlineSave($event)"

@@ -17,20 +17,12 @@
  * legacy `GraphExecutionService`'s error surface
  * ({@link GraphBackendUnavailableError} for network-level failures).
  */
-import { Injectable, inject } from "@angular/core";
-import type { GraphWorkflowDocument } from "@decaf-ts/as-graph/shared";
-import type { GraphRunEventEnvelope } from "@decaf-ts/as-graph/shared";
-import {
-  BadRequestError,
-  InternalError,
-  NotFoundError,
-  SerializationError,
-} from "@decaf-ts/db-decorators";
-import { AuthorizationError, ForbiddenError } from "@decaf-ts/core";
-import {
-  GRAPH_BACKEND_URL,
-  GraphBackendUnavailableError,
-} from "../execution/GraphExecutionService";
+import { Injectable, inject } from '@angular/core';
+import type { GraphWorkflowDocument } from '@decaf-ts/as-graph/shared';
+import type { GraphRunEventEnvelope } from '@decaf-ts/as-graph/shared';
+import { BadRequestError, InternalError, NotFoundError, SerializationError } from '@decaf-ts/db-decorators';
+import { AuthorizationError, ForbiddenError } from '@decaf-ts/core';
+import { GRAPH_BACKEND_URL, GraphBackendUnavailableError } from '../execution/GraphExecutionService';
 
 /** Created-run response returned by `POST /graph/runs` (DECAF-50 §4.14). */
 export interface GraphRunCreatedResponse {
@@ -104,11 +96,7 @@ export interface GraphRunStatusResult {
  * @return `true` when the value starts with a single `/` and carries no scheme.
  */
 export function isSameOriginRelativePath(value: string): boolean {
-  return (
-    value.startsWith("/") &&
-    !value.startsWith("//") &&
-    !/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(value)
-  );
+  return value.startsWith('/') && !value.startsWith('//') && !/[\\\x00-\x20\x7f]/.test(value);
 }
 
 /**
@@ -117,20 +105,18 @@ export function isSameOriginRelativePath(value: string): boolean {
  * `type`/`timestamp` fields, otherwise `null` (so malformed frames are
  * skipped instead of corrupting the stream).
  */
-export function graphRunEventEnvelopeOf(
-  payload: unknown
-): GraphRunEventEnvelope | null {
-  if (!payload || typeof payload !== "object" || Array.isArray(payload)) return null;
+export function graphRunEventEnvelopeOf(payload: unknown): GraphRunEventEnvelope | null {
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return null;
   const record = payload as Record<string, unknown>;
-  const runId = record["runId"];
-  const sequence = record["sequence"];
-  const type = record["type"];
-  const timestamp = record["timestamp"];
+  const runId = record['runId'];
+  const sequence = record['sequence'];
+  const type = record['type'];
+  const timestamp = record['timestamp'];
   if (
-    typeof runId !== "string" ||
-    typeof sequence !== "number" ||
-    typeof type !== "string" ||
-    typeof timestamp !== "string"
+    typeof runId !== 'string' ||
+    typeof sequence !== 'number' ||
+    typeof type !== 'string' ||
+    typeof timestamp !== 'string'
   ) {
     return null;
   }
@@ -142,7 +128,7 @@ export function graphRunEventEnvelopeOf(
  * creates runs (`POST /graph/runs`), reads and cancels them, and surfaces
  * backend unavailability as {@link GraphBackendUnavailableError}.
  */
-@Injectable({ providedIn: "root" })
+@Injectable({ providedIn: 'root' })
 export class GraphRunClient {
   private readonly baseUrl = inject(GRAPH_BACKEND_URL);
 
@@ -159,45 +145,40 @@ export class GraphRunClient {
   async createRun(request: GraphRunRequestBody): Promise<GraphRunCreatedResponse> {
     let response: Response;
     try {
-      response = await fetch(
-        `${this.baseUrl}/graph/runs`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            ...(request.workflow !== undefined ? { workflow: request.workflow } : {}),
-            ...(request.workflowId !== undefined ? { workflowId: request.workflowId } : {}),
-            ...(request.inputs !== undefined ? { inputs: request.inputs } : {}),
-          }),
-          credentials: "include",
-          signal: AbortSignal.timeout(10_000),
-        },
-      );
+      response = await fetch(`${this.baseUrl}/graph/runs`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...(request.workflow !== undefined ? { workflow: request.workflow } : {}),
+          ...(request.workflowId !== undefined ? { workflowId: request.workflowId } : {}),
+          ...(request.inputs !== undefined ? { inputs: request.inputs } : {}),
+        }),
+        credentials: 'include',
+        signal: AbortSignal.timeout(10_000),
+      });
     } catch (err) {
       throw new GraphBackendUnavailableError(
-        err instanceof Error && err.name === "TimeoutError"
-          ? "Graph backend did not respond within 10 seconds. Is it running?"
-          : "Graph backend is not running. Start it with `npm run start:backend`.",
+        err instanceof Error && err.name === 'TimeoutError'
+          ? 'Graph backend did not respond within 10 seconds. Is it running?'
+          : 'Graph backend is not running. Start it with `npm run start:backend`.'
       );
     }
 
     if (!response.ok) {
       const text = await response.text().catch(() => response.statusText);
-      throw graphRunHttpErrorOf("run create request", response.status, text);
+      throw graphRunHttpErrorOf('run create request', response.status, text);
     }
 
     const created = (await response.json()) as GraphRunCreatedResponse;
     if (
-      typeof created.runId !== "string" ||
+      typeof created.runId !== 'string' ||
       !created.runId ||
-      typeof created.eventsUrl !== "string" ||
+      typeof created.eventsUrl !== 'string' ||
       !isSameOriginRelativePath(created.eventsUrl) ||
-      typeof created.resultUrl !== "string" ||
+      typeof created.resultUrl !== 'string' ||
       !isSameOriginRelativePath(created.resultUrl)
     ) {
-      throw new SerializationError(
-        "Graph run create response is out of contract (runId/eventsUrl/resultUrl)",
-      );
+      throw new SerializationError('Graph run create response is out of contract (runId/eventsUrl/resultUrl)');
     }
     return created;
   }
@@ -209,14 +190,11 @@ export class GraphRunClient {
    */
   async getStatus(runId: string): Promise<GraphRunStatusResult | null> {
     try {
-      const response = await fetch(
-        `${this.baseUrl}/graph/runs/${encodeURIComponent(runId)}`,
-        {
-          method: "GET",
-          credentials: "include",
-          signal: AbortSignal.timeout(10_000),
-        },
-      );
+      const response = await fetch(`${this.baseUrl}/graph/runs/${encodeURIComponent(runId)}`, {
+        method: 'GET',
+        credentials: 'include',
+        signal: AbortSignal.timeout(10_000),
+      });
       if (!response.ok) return null;
       return (await response.json()) as GraphRunStatusResult;
     } catch {
@@ -242,17 +220,14 @@ export class GraphRunClient {
    * @param runId The run's unique id.
    */
   async cancelRun(runId: string): Promise<GraphRunStatusResult> {
-    const response = await fetch(
-      `${this.baseUrl}/graph/runs/${encodeURIComponent(runId)}`,
-      {
-        method: "DELETE",
-        credentials: "include",
-        signal: AbortSignal.timeout(10_000),
-      },
-    );
+    const response = await fetch(`${this.baseUrl}/graph/runs/${encodeURIComponent(runId)}`, {
+      method: 'DELETE',
+      credentials: 'include',
+      signal: AbortSignal.timeout(10_000),
+    });
     if (!response.ok) {
       const text = await response.text().catch(() => response.statusText);
-      throw graphRunHttpErrorOf("run cancellation", response.status, text);
+      throw graphRunHttpErrorOf('run cancellation', response.status, text);
     }
     return (await response.json()) as GraphRunStatusResult;
   }

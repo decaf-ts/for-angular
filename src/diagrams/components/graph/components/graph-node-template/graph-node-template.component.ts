@@ -1,5 +1,5 @@
 import { Component, EnvironmentInjector, inject, input, computed, ElementRef, AfterViewInit, OnDestroy, NgZone } from '@angular/core';
-import { ModalController } from '@ionic/angular/standalone';
+import { ModalController } from '@ionic/angular';
 import {
   NgDiagramBaseNodeTemplateComponent,
   NgDiagramNodeTemplate,
@@ -53,7 +53,7 @@ import { graphNodeStatusPillOf } from './graph-node-status';
  */
 export function graphIconSpriteHrefOf(icon: GraphIconReference | undefined): string | null {
   if (!icon || icon.type !== 'catalogue' || !icon.name) return null;
-  return `assets/tabler-sprite.svg#tabler-${icon.name.replace(/^ti-/, '')}`;
+  return `assets/icons-sprites.svg#tabler-${icon.name.replace(/^ti-/, '')}`;
 }
 
 /**

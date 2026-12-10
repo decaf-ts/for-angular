@@ -1,4 +1,4 @@
-import { KanbanConfig } from './kanban.types';
+import type { KanbanConfig } from '../../interfaces';
 
 /**
  * In-flight keyboard move shown as a preview before the host commits it.

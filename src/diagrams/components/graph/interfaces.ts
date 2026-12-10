@@ -1,5 +1,5 @@
 import { UIFunctionLike } from '@decaf-ts/ui-decorators';
-import { IMenuItem } from '@decaf-ts/for-angular';
+import { IDcfMenuItem as IMenuItem } from '@decaf-ts/for-angular';
 /**
  * Graph sidebar menu item: a {@link IMenuItem} extended with grouping and a
  * UI-function handler.

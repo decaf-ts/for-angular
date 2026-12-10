@@ -1,0 +1,35 @@
+:host {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+
+:host(.cdk-drag-placeholder) {
+  opacity: 0.4;
+}
+
+:host(.cdk-drag-preview) {
+  z-index: 1000;
+}
+
+:host(.cdk-drag-animating) {
+  transition: transform 160ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host(.cdk-drag-animating) {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  :host(.cdk-drag-placeholder) {
+    outline: 2px dashed GrayText;
+    outline-offset: 2px;
+  }
+
+  :host(.cdk-drag-preview) {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}

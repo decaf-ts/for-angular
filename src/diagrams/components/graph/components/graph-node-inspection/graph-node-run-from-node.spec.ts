@@ -13,13 +13,11 @@
  * - boundary nodes render no debug actions;
  * - `GraphEngineCapabilityService.canTestStep() === false` hides them.
  */
+import { vi } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { NgDiagramModelService } from 'ng-diagram';
-import {
-  GraphVisualState,
-  type GraphNodeInspectionPayload,
-} from '@decaf-ts/as-graph/shared';
+import { GraphVisualState, type GraphNodeInspectionPayload } from '@decaf-ts/as-graph/shared';
 
 import { GraphNodeInspectionComponent } from './graph-node-inspection.component';
 import { GraphWorkflowDocumentStore } from '../../document/GraphWorkflowDocumentStore';
@@ -83,9 +81,7 @@ function documentOf(nodeId: string) {
 }
 
 /** Capability manifest whose selected engine supports Test steps. */
-function manifestWith(
-  verdict: 'SUPPORTED' | 'NOT_SUPPORTED',
-): GraphEngineCapabilityManifest {
+function manifestWith(verdict: 'SUPPORTED' | 'NOT_SUPPORTED'): GraphEngineCapabilityManifest {
   return {
     engines: [
       {
@@ -129,9 +125,9 @@ function executionStub() {
   const isRunning = signal(false);
   const lastError = signal<string | null>(null);
   const result = { runId: 'run-1' } as never;
-  const testStep = jest.fn(async () => result);
-  const runFromNode = jest.fn(async () => result);
-  const retryFromFailed = jest.fn(async () => result);
+  const testStep = vi.fn(async () => result);
+  const runFromNode = vi.fn(async () => result);
+  const retryFromFailed = vi.fn(async () => result);
   return {
     service: { isRunning, lastError, testStep, runFromNode, retryFromFailed },
     testStep,
@@ -173,9 +169,7 @@ function render(options: RenderOptions = {}): Rendered {
   store.initialize(documentOf(nodeId));
 
   const capabilities = TestBed.inject(GraphEngineCapabilityStore);
-  capabilities.setManifest(
-    manifestWith(options.testStepAllowed === false ? 'NOT_SUPPORTED' : 'SUPPORTED'),
-  );
+  capabilities.setManifest(manifestWith(options.testStepAllowed === false ? 'NOT_SUPPORTED' : 'SUPPORTED'));
   capabilities.setStatus('ready');
 
   graphInspection.reset();
@@ -183,19 +177,13 @@ function render(options: RenderOptions = {}): Rendered {
   graphInspection.open(nodeId);
 
   const fixture = TestBed.createComponent(GraphNodeInspectionComponent);
-  fixture.componentRef.setInput(
-    'runState',
-    options.runState ?? (options.payload ? 'ready' : 'idle'),
-  );
+  fixture.componentRef.setInput('runState', options.runState ?? (options.payload ? 'ready' : 'idle'));
   fixture.detectChanges();
   return { fixture, execution, store };
 }
 
 /** Looks up an element by data attribute. */
-function elementOf(
-  fixture: ComponentFixture<GraphNodeInspectionComponent>,
-  attribute: string,
-): HTMLElement | null {
+function elementOf(fixture: ComponentFixture<GraphNodeInspectionComponent>, attribute: string): HTMLElement | null {
   return (fixture.nativeElement as HTMLElement).querySelector(`[${attribute}]`);
 }
 
@@ -244,11 +232,7 @@ describe('GraphNodeInspectionComponent — footer debug actions (SAA-2859 P4-11)
     await fixture.whenStable();
 
     expect(execution.retryFromFailed).toHaveBeenCalledTimes(1);
-    expect(execution.retryFromFailed).toHaveBeenCalledWith(
-      store.document(),
-      MEMBER_ID,
-      { inputs: { text: 'HELLO' } },
-    );
+    expect(execution.retryFromFailed).toHaveBeenCalledWith(store.document(), MEMBER_ID, { inputs: { text: 'HELLO' } });
   });
 
   it('hides Retry from failed for a succeeded payload while keeping Test/Run from', () => {

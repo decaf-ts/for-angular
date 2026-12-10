@@ -10,7 +10,7 @@
  * - an empty reason falls back to the generic degraded wording.
  */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ModalController } from '@ionic/angular/standalone';
+import { ModalController } from '@ionic/angular';
 
 import { GraphNodeEditModalComponent } from './graph-node-edit-modal.component';
 

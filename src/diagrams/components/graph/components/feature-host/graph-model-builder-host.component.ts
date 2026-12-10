@@ -9,7 +9,7 @@
  */
 import { NgComponentOutlet } from '@angular/common';
 import { Component, EventEmitter, inject, Input, OnDestroy, Output } from '@angular/core';
-import { IonTextarea } from '@ionic/angular/standalone';
+import { IonTextarea } from '@ionic/angular';
 import { GRAPH_MODEL_BUILDER_COMPONENT } from './graph-feature-components';
 
 /** Shape of the output emitter exposed by a registered model-builder component. */

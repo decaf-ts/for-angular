@@ -18,9 +18,7 @@ import {
 } from './GraphNodeResolution';
 
 function switchManifest(): GraphNodeManifest {
-  const manifest = GRAPH_BUILT_IN_NODE_MANIFEST_SNAPSHOT.find(
-    (candidate) => candidate.kind === 'core.flow.switch'
-  );
+  const manifest = GRAPH_BUILT_IN_NODE_MANIFEST_SNAPSHOT.find((candidate) => candidate.kind === 'core.flow.switch');
   if (!manifest) throw new Error('The switch manifest is missing from the offline snapshot.');
   return manifest;
 }
@@ -33,10 +31,7 @@ describe('resolveGraphDynamicPorts — switch ghost-port contract (P3-09)', () =
   it('exposes the P3-01 dynamicPorts hint on the switch manifest', () => {
     const manifest = switchManifest();
     expect(manifest.outputs).toEqual([]);
-    expect(manifest.dynamicPorts?.map((rule) => rule.type)).toEqual([
-      'repeatFromParameter',
-      'togglePort',
-    ]);
+    expect(manifest.dynamicPorts?.map((rule) => rule.type)).toEqual(['repeatFromParameter', 'togglePort']);
     const repeat = manifest.dynamicPorts?.find((rule) => rule.type === 'repeatFromParameter');
     expect(repeat).toMatchObject({ parameter: 'cases', direction: 'output' });
     expect(repeat && 'defaultPort' in repeat ? repeat.defaultPort?.id : undefined).toBe('case');
@@ -73,10 +68,7 @@ describe('resolveGraphDynamicPorts — switch ghost-port contract (P3-09)', () =
   });
 
   it('shows the default branch only when hasDefault is enabled', () => {
-    expect(outputIds(switchManifest(), { hasDefault: true } as never)).toEqual([
-      'case',
-      'default',
-    ]);
+    expect(outputIds(switchManifest(), { hasDefault: true } as never)).toEqual(['case', 'default']);
     expect(outputIds(switchManifest(), { hasDefault: false } as never)).toEqual(['case']);
   });
 
@@ -116,9 +108,7 @@ describe('graphRepeatGhostPortOf — explicit defaultPort hint', () => {
   });
 
   it('clones the defaultPort hint so the manifest itself is never mutated', () => {
-    const rule = switchManifest().dynamicPorts?.find(
-      (candidate) => candidate.type === 'repeatFromParameter'
-    );
+    const rule = switchManifest().dynamicPorts?.find((candidate) => candidate.type === 'repeatFromParameter');
     if (!rule || rule.type !== 'repeatFromParameter') throw new Error('repeat rule missing');
 
     const ghost = graphRepeatGhostPortOf(rule);

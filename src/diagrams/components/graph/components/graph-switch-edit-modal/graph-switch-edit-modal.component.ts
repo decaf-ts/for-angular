@@ -10,8 +10,8 @@ import {
   IonToggle,
   IonToolbar,
   ModalController,
-} from '@ionic/angular/standalone';
-import { IconComponent } from '@decaf-ts/for-angular';
+} from '@ionic/angular';
+import { DcfIconComponent as IconComponent } from '@decaf-ts/for-angular';
 import {
   GraphConditionEditorComponent,
   type GraphConditionEditorChange,

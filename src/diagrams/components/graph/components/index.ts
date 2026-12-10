@@ -33,8 +33,10 @@ export * from './graph-switch-edit-modal/graph-switch-edit-modal.component';
 export * from './graph-templates-gallery/graph-templates-gallery.component';
 export * from './sidebar-menu/sidebar-menu.component';
 
+export * from './graph-renderer/graph-canvas-control.service';
 export * from './graph-renderer/graph-renderer.component';
 export * from './graph-toolbar/graph-toolbar.component';
+export * from './home/home.component';
 
 // Module export
 export * from './for-angular-graph-components.module';

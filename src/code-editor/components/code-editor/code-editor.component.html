@@ -1,0 +1,21 @@
+<div
+  #host
+  [ngClass]="elementClass"
+  [style.height]="mode() === 'formula' ? null : height() || null"
+  [style.min-height]="mode() === 'formula' ? null : minHeight() || null"
+></div>
+@if (showFallback()) {
+  <textarea
+    [ngClass]="[
+      theme.fallback,
+      mode() === 'formula' ? theme.fallbackFormula : '',
+    ]"
+    [value]="code()"
+    [placeholder]="placeholder()"
+    [rows]="mode() === 'formula' ? 1 : 8"
+    [attr.aria-label]="
+      ariaLabel() || ('component.code_editor.aria_label' | translate)
+    "
+    (input)="handleFallbackChange($event)"
+  ></textarea>
+}

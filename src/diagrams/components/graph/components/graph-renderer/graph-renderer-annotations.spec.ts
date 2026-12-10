@@ -13,14 +13,22 @@
  * The real `ng-diagram` canvas stays unmounted under jsdom; the annotation
  * overlay and note button render from the real template.
  */
+import { vi } from 'vitest';
+
+// jsdom has no ResizeObserver; ng-diagram's batch resize service needs one.
+vi.stubGlobal(
+  'ResizeObserver',
+  class {
+    observe(): void {}
+    unobserve(): void {}
+    disconnect(): void {}
+  },
+);
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Model, model, required } from '@decaf-ts/decorator-validation';
 import { uielement } from '@decaf-ts/ui-decorators';
 import { graph, input } from '@decaf-ts/as-graph/shared';
-import type {
-  GraphWorkflowDocument,
-  GraphWorkflowPortInstance,
-} from '@decaf-ts/as-graph/shared';
+import type { GraphWorkflowDocument, GraphWorkflowPortInstance } from '@decaf-ts/as-graph/shared';
 
 import { GraphRendererComponent } from './graph-renderer.component';
 import { GraphWorkflowDocumentStore } from '../../document/GraphWorkflowDocumentStore';
@@ -29,10 +37,7 @@ import { GRAPH_DEV_MODE } from '../../tokens/graph-configuration.tokens';
 import { graphRunLog } from '../../execution/GraphRunLogStore';
 import { graphInspection } from '../../execution/GraphInspectionStore';
 import { GraphEngineCapabilityStore } from '../../capabilities';
-import {
-  type GraphCanvasAnnotation,
-  graphWorkflowAnnotationsOf,
-} from '../../document/GraphCanvasAnnotations';
+import { type GraphCanvasAnnotation, graphWorkflowAnnotationsOf } from '../../document/GraphCanvasAnnotations';
 
 @graph('saa-2866-annotations-workflow', {
   kind: 'workflow',
@@ -57,9 +62,7 @@ const DEFAULT_INPUTS: GraphWorkflowPortInstance[] = [
   },
 ];
 
-function documentWith(
-  inputs: GraphWorkflowPortInstance[],
-): GraphWorkflowDocument {
+function documentWith(inputs: GraphWorkflowPortInstance[]): GraphWorkflowDocument {
   return {
     id: 'saa-2866-annotations-doc',
     name: 'SAA-2866 annotations document',
@@ -106,29 +109,20 @@ function render(): Rendered {
 
   const fixture = TestBed.createComponent(GraphRendererComponent);
   fixture.componentRef.setInput('graphRoot', TestWorkflow);
-  (fixture.componentInstance as unknown as { catalogService: unknown }).catalogService =
-    null;
+  (fixture.componentInstance as unknown as { catalogService: unknown }).catalogService = null;
   fixture.detectChanges();
 
   return { fixture, component: fixture.componentInstance, documentStore };
 }
 
-function noteButton(
-  fixture: ComponentFixture<GraphRendererComponent>,
-): HTMLButtonElement {
-  const button = fixture.nativeElement.querySelector(
-    'button.graph-renderer__note-btn',
-  ) as HTMLButtonElement | null;
+function noteButton(fixture: ComponentFixture<GraphRendererComponent>): HTMLButtonElement {
+  const button = fixture.nativeElement.querySelector('button.graph-renderer__note-btn') as HTMLButtonElement | null;
   if (!button) throw new Error('sticky-note button was not rendered');
   return button;
 }
 
-function annotationElements(
-  fixture: ComponentFixture<GraphRendererComponent>,
-): HTMLElement[] {
-  return Array.from(
-    fixture.nativeElement.querySelectorAll('.graph-annotation'),
-  ) as HTMLElement[];
+function annotationElements(fixture: ComponentFixture<GraphRendererComponent>): HTMLElement[] {
+  return Array.from(fixture.nativeElement.querySelectorAll('.graph-annotation')) as HTMLElement[];
 }
 
 function pointerDownEvent(clientX: number, clientY: number): PointerEvent {
@@ -176,9 +170,7 @@ describe('GraphRendererComponent — sticky-note overlay (P4-13 / UI12)', () => 
     noteButton(fixture).click();
     fixture.detectChanges();
 
-    const textarea = fixture.nativeElement.querySelector(
-      '.graph-annotation__text',
-    ) as HTMLTextAreaElement;
+    const textarea = fixture.nativeElement.querySelector('.graph-annotation__text') as HTMLTextAreaElement;
     expect(textarea).not.toBeNull();
 
     textarea.value = 'Remember to validate the branch conditions';
@@ -186,7 +178,7 @@ describe('GraphRendererComponent — sticky-note overlay (P4-13 / UI12)', () => 
     fixture.detectChanges();
 
     expect(graphWorkflowAnnotationsOf(documentStore.document())[0].text).toBe(
-      'Remember to validate the branch conditions',
+      'Remember to validate the branch conditions'
     );
   });
 
@@ -195,9 +187,7 @@ describe('GraphRendererComponent — sticky-note overlay (P4-13 / UI12)', () => 
     noteButton(fixture).click();
     fixture.detectChanges();
 
-    const remove = fixture.nativeElement.querySelector(
-      '.graph-annotation__delete',
-    ) as HTMLButtonElement;
+    const remove = fixture.nativeElement.querySelector('.graph-annotation__delete') as HTMLButtonElement;
     remove.click();
     fixture.detectChanges();
 
@@ -212,15 +202,10 @@ describe('GraphRendererComponent — sticky-note overlay (P4-13 / UI12)', () => 
 
     const [annotation] = graphWorkflowAnnotationsOf(documentStore.document());
     const origin = { ...annotation.position };
-    const moveSpy = jest.spyOn(documentStore, 'moveAnnotation');
+    const moveSpy = vi.spyOn(documentStore, 'moveAnnotation');
 
-    component.onAnnotationPointerDown(
-      pointerDownEvent(100, 100),
-      annotation as GraphCanvasAnnotation,
-    );
-    document.dispatchEvent(
-      new MouseEvent('pointermove', { clientX: 130, clientY: 145 }),
-    );
+    component.onAnnotationPointerDown(pointerDownEvent(100, 100), annotation as GraphCanvasAnnotation);
+    document.dispatchEvent(new MouseEvent('pointermove', { clientX: 130, clientY: 145 }));
     document.dispatchEvent(new MouseEvent('pointerup'));
     fixture.detectChanges();
 

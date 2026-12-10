@@ -9,7 +9,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { PortDirection } from '@decaf-ts/as-graph/shared';
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 import {
   NgDiagramComponent,
   NgDiagramNodeTemplateMap,
@@ -23,13 +23,28 @@ import { graphExecutionState } from 'src/diagrams/components/graph/execution/Gra
 import { graphSelection } from 'src/diagrams/components/graph/execution/GraphSelectionStore';
 import { graphValidity } from 'src/diagrams/components/graph/validation/GraphWorkflowValidityStore';
 import type { GraphDemoNodeData } from 'src/diagrams/components/graph/types';
-import 'src/stories/setup';
-import { getComponentMeta } from 'src/stories/utils';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
 import { GraphNodeTemplateComponent } from './graph-node-template.component';
 
 const STATUS_PORTS = [
-  { property: 'value', name: 'Value', label: 'Value', direction: PortDirection.INPUT, type: 'text', required: true, hidden: false },
-  { property: 'result', name: 'Result', label: 'Result', direction: PortDirection.OUTPUT, type: 'text', required: true, hidden: false },
+  {
+    property: 'value',
+    name: 'Value',
+    label: 'Value',
+    direction: PortDirection.INPUT,
+    type: 'text',
+    required: true,
+    hidden: false,
+  },
+  {
+    property: 'result',
+    name: 'Result',
+    label: 'Result',
+    direction: PortDirection.OUTPUT,
+    type: 'text',
+    required: true,
+    hidden: false,
+  },
 ];
 
 function statusNodeData(): GraphDemoNodeData {
@@ -74,9 +89,7 @@ class GraphNodeStatusHostComponent implements OnInit, OnDestroy {
   @Input() disabled = false;
   @Input() selected = false;
 
-  readonly nodeTemplateMap = new NgDiagramNodeTemplateMap([
-    ['core.utility.code', GraphNodeTemplateComponent],
-  ]);
+  readonly nodeTemplateMap = new NgDiagramNodeTemplateMap([['core.utility.code', GraphNodeTemplateComponent]]);
   readonly model = signal<ModelAdapter | null>(null);
 
   private readonly documentStore = inject(GraphWorkflowDocumentStore);
@@ -123,9 +136,9 @@ class GraphNodeStatusHostComponent implements OnInit, OnDestroy {
   }
 }
 
-const component = getComponentMeta<GraphNodeStatusHostComponent>([]);
+const component = getStoryMeta<GraphNodeStatusHostComponent>([]);
 const meta: Meta<GraphNodeStatusHostComponent> = {
-  title: 'Graph/Nodes/Node Status Pill',
+  title: 'Components/Diagrams/Nodes/Node Status Pill',
   component: GraphNodeStatusHostComponent,
   ...component,
   argTypes: {
@@ -166,4 +179,3 @@ export const pinned: Story = {
 export const disabled: Story = {
   args: { disabled: true },
 };
-

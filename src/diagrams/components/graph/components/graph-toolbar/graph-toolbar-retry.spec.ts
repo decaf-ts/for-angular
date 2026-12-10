@@ -8,12 +8,10 @@
  * the failed node id and the document workflow-input defaults, then opens the
  * failed node in the inspector.
  */
+import { vi } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
-import {
-  GraphVisualState,
-  type GraphNodeInspectionPayload,
-} from '@decaf-ts/as-graph/shared';
+import { GraphVisualState, type GraphNodeInspectionPayload } from '@decaf-ts/as-graph/shared';
 
 import { GraphToolbarComponent } from './graph-toolbar.component';
 import { GraphWorkflowDocumentStore } from '../../document/GraphWorkflowDocumentStore';
@@ -39,9 +37,7 @@ const DOCUMENT = {
 } as never;
 
 /** Capability manifest whose selected engine supports Test steps. */
-function manifestWith(
-  verdict: 'SUPPORTED' | 'NOT_SUPPORTED',
-): GraphEngineCapabilityManifest {
+function manifestWith(verdict: 'SUPPORTED' | 'NOT_SUPPORTED'): GraphEngineCapabilityManifest {
   return {
     engines: [
       {
@@ -85,7 +81,7 @@ function executionStub(debugRunning = false) {
   const isRunning = signal(debugRunning);
   const lastError = signal<string | null>(null);
   const result = { runId: 'run-retry' } as never;
-  const retryFromFailed = jest.fn(async () => result);
+  const retryFromFailed = vi.fn(async () => result);
   return {
     service: { isRunning, lastError, retryFromFailed },
     retryFromFailed,
@@ -113,20 +109,14 @@ function render(options: RenderOptions = {}): Rendered {
   const execution = executionStub(options.debugRunning ?? false);
 
   TestBed.configureTestingModule({
-    providers: [
-      { provide: GraphNodeExecutionService, useValue: execution.service },
-    ],
+    providers: [{ provide: GraphNodeExecutionService, useValue: execution.service }],
   });
 
   const store = TestBed.inject(GraphWorkflowDocumentStore);
   store.initialize(DOCUMENT);
 
   const capabilities = TestBed.inject(GraphEngineCapabilityStore);
-  capabilities.setManifest(
-    manifestWith(
-      options.testStepAllowed === false ? 'NOT_SUPPORTED' : 'SUPPORTED',
-    ),
-  );
+  capabilities.setManifest(manifestWith(options.testStepAllowed === false ? 'NOT_SUPPORTED' : 'SUPPORTED'));
   capabilities.setStatus('ready');
 
   graphInspection.reset();
@@ -141,11 +131,9 @@ function render(options: RenderOptions = {}): Rendered {
 }
 
 /** Looks up the retry control. */
-function retryButton(
-  fixture: ComponentFixture<GraphToolbarComponent>,
-): HTMLButtonElement | null {
+function retryButton(fixture: ComponentFixture<GraphToolbarComponent>): HTMLButtonElement | null {
   return (fixture.nativeElement as HTMLElement).querySelector(
-    '[data-toolbar-retry-failed]',
+    '[data-toolbar-retry-failed]'
   ) as HTMLButtonElement | null;
 }
 
@@ -172,11 +160,9 @@ describe('GraphToolbarComponent — Retry failed node (SAA-2859 P4-11)', () => {
     await fixture.componentInstance.onRetryFromFailed();
 
     expect(execution.retryFromFailed).toHaveBeenCalledTimes(1);
-    expect(execution.retryFromFailed).toHaveBeenCalledWith(
-      store.document(),
-      FAILED_NODE_ID,
-      { inputs: { text: 'HELLO' } },
-    );
+    expect(execution.retryFromFailed).toHaveBeenCalledWith(store.document(), FAILED_NODE_ID, {
+      inputs: { text: 'HELLO' },
+    });
     expect(graphInspection.openNodeId()).toBe(FAILED_NODE_ID);
   });
 

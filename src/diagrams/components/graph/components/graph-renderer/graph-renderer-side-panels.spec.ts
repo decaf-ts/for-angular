@@ -26,17 +26,13 @@
  *   Save status → Save options → Run/Cancel → dock tabs → active tab panel, and
  *   no removed side-panel control participates in the tab order.
  */
-import {
-  Component,
-  signal,
-  type Signal,
-  type WritableSignal,
-} from '@angular/core';
+import { vi } from 'vitest';
+import { Component, signal, type Signal, type WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Model, model, required } from '@decaf-ts/decorator-validation';
 import { uielement } from '@decaf-ts/ui-decorators';
-import { graph, input } from '@decaf-ts/as-graph/shared';
+import { graph, input, output } from '@decaf-ts/as-graph/shared';
 import type { GraphWorkflowDocument, GraphWorkflowPortInstance } from '@decaf-ts/as-graph/shared';
 
 import { GraphRendererComponent } from './graph-renderer.component';
@@ -52,6 +48,17 @@ import { GraphAutoSaveService } from '../../services/GraphAutoSaveService';
 import { GraphKeyboardShortcutsService } from '../../services/GraphKeyboardShortcutsService';
 import { GraphEngineCapabilityService } from '../../capabilities';
 import type { WorkflowInputFieldDefinition } from '../../workflow-inputs';
+
+if (typeof ResizeObserver === 'undefined') {
+  Object.defineProperty(globalThis, 'ResizeObserver', {
+    configurable: true,
+    value: class {
+      observe(): void {}
+      unobserve(): void {}
+      disconnect(): void {}
+    },
+  });
+}
 
 /**
  * Minimal decorated workflow root sharing the demo's `count`/`text` contract:
@@ -74,20 +81,31 @@ class TestWorkflow extends Model {
   @uielement('textarea', { label: 'Text', placeholder: 'Text to split' })
   @input({ handle: 'text' })
   text!: string;
+
+  @uielement('input', { label: 'Results' })
+  @output({ handle: 'result' })
+  result!: string[];
 }
 
 const DEFAULT_INPUTS: GraphWorkflowPortInstance[] = [
-  { id: 'count', label: 'Count', schema: { type: 'model', name: 'Number' }, defaultValue: 1 },
-  { id: 'text', label: 'Text', schema: { type: 'model', name: 'String' }, defaultValue: 'a\nb' },
+  { id: 'count', label: 'count', schema: { type: 'model', name: 'Number' }, defaultValue: 1 },
+  { id: 'text', label: 'text', schema: { type: 'model', name: 'String' }, defaultValue: 'a\nb' },
+];
+
+const DEFAULT_OUTPUTS: GraphWorkflowPortInstance[] = [
+  { id: 'result', label: 'result', schema: { type: 'array', items: { type: 'string' } } },
 ];
 
 /** Builds a minimal canonical document owning the given input ports. */
-function documentWith(inputs: GraphWorkflowPortInstance[]): GraphWorkflowDocument {
+function documentWith(
+  inputs: GraphWorkflowPortInstance[],
+  outputs: GraphWorkflowPortInstance[] = DEFAULT_OUTPUTS
+): GraphWorkflowDocument {
   return {
     id: 'saa-2603-doc',
     name: 'SAA-2603 document',
     inputs,
-    outputs: [],
+    outputs,
     nodes: [],
     edges: [],
   };
@@ -124,8 +142,7 @@ function render(inputs: GraphWorkflowPortInstance[] = DEFAULT_INPUTS): Rendered 
 function fieldCard(host: HTMLElement, label: string): HTMLElement {
   const cards = Array.from(host.querySelectorAll('.graph-renderer__field')) as HTMLElement[];
   const card = cards.find(
-    (candidate) =>
-      candidate.querySelector('.graph-renderer__field-label')?.textContent?.trim() === label
+    (candidate) => candidate.querySelector('.graph-renderer__field-label')?.textContent?.trim() === label
   );
   if (!card) throw new Error(`workflow input field '${label}' was not rendered`);
   return card;
@@ -216,15 +233,8 @@ describe('GraphRendererComponent — inspector dock and typed inputs (SAA-2603)'
       expect(host.querySelectorAll('.graph-renderer__side')).toHaveLength(0);
       expect(host.querySelectorAll('.graph-renderer__side-toggle')).toHaveLength(0);
 
-      const tabs = Array.from(
-        host.querySelectorAll('.graph-renderer__dock [role="tab"]')
-      ) as HTMLButtonElement[];
-      expect(tabs.map((tab) => tab.textContent?.trim())).toEqual([
-        'Parameters',
-        'Settings',
-        'Docs',
-        'Output',
-      ]);
+      const tabs = Array.from(host.querySelectorAll('.graph-renderer__dock [role="tab"]')) as HTMLButtonElement[];
+      expect(tabs.map((tab) => tab.textContent?.trim())).toEqual(['Parameters', 'Settings', 'Docs', 'Output']);
       expect(tabs[0].getAttribute('aria-selected')).toBe('true');
     });
 
@@ -286,6 +296,13 @@ describe('GraphRendererComponent — inspector dock and typed inputs (SAA-2603)'
       expect(fields.find((field) => field.path === 'count')?.controlType).toBe('number');
       expect(fields.find((field) => field.path === 'count')?.valueType).toBe('number');
       expect(fields.find((field) => field.path === 'text')?.controlType).toBe('textarea');
+      expect(fields.map(({ label, value }) => ({ label, value }))).toEqual([
+        { label: 'Count', value: 1 },
+        { label: 'Text', value: 'a\nb' },
+      ]);
+      expect((count as HTMLInputElement).value).toBe('1');
+      expect((text as HTMLTextAreaElement).value).toBe('a\nb');
+      expect(component.viewModel().workflowOutputs.map((port) => port.label)).toEqual(['Results']);
     });
 
     it('surfaces the model required validator in the field panel', () => {
@@ -297,9 +314,9 @@ describe('GraphRendererComponent — inspector dock and typed inputs (SAA-2603)'
       control?.markAsDirty();
       fixture.detectChanges();
 
-      const errors = Array.from(
-        fixture.nativeElement.querySelectorAll('.graph-renderer__errors li')
-      ).map((element) => (element as HTMLElement).textContent?.trim() ?? '');
+      const errors = Array.from(fixture.nativeElement.querySelectorAll('.graph-renderer__errors li')).map(
+        (element) => (element as HTMLElement).textContent?.trim() ?? ''
+      );
 
       expect(errors).toContain('Count is required');
       const payload = component.workflowInputPayload();
@@ -322,15 +339,11 @@ describe('GraphRendererComponent — inspector dock and typed inputs (SAA-2603)'
   describe('drag and place onto the canvas', () => {
     it('dispatches boundary.moves for input-<portId> on a header drag and persists ui.boundaryPositions', () => {
       const { fixture, component, store } = render();
-      const dragSpy = jest.spyOn(store, 'dispatchCommand');
+      const dragSpy = vi.spyOn(store, 'dispatchCommand');
       const card = fieldCard(fixture.nativeElement, 'Count');
       const transfer = transferStub();
 
-      dispatchWithTransfer(
-        card.querySelector('.graph-renderer__field-head') as HTMLElement,
-        'dragstart',
-        transfer
-      );
+      dispatchWithTransfer(card.querySelector('.graph-renderer__field-head') as HTMLElement, 'dragstart', transfer);
       fixture.detectChanges();
       expect(component.draggingInputPath()).toBe('count');
 
@@ -354,7 +367,7 @@ describe('GraphRendererComponent — inspector dock and typed inputs (SAA-2603)'
 
     it('places the field from its + button through the same boundary.moves command', () => {
       const { fixture, component, store } = render();
-      const dragSpy = jest.spyOn(store, 'dispatchCommand');
+      const dragSpy = vi.spyOn(store, 'dispatchCommand');
       const card = fieldCard(fixture.nativeElement, 'Count');
 
       (card.querySelector('.graph-renderer__field-place') as HTMLButtonElement).click();
@@ -364,9 +377,7 @@ describe('GraphRendererComponent — inspector dock and typed inputs (SAA-2603)'
         type: 'boundary.moves',
         moves: [{ nodeId: 'input-count', position: { x: 120, y: 160 } }],
       });
-      expect(
-        (store.document()?.ui?.['boundaryPositions'] as Record<string, unknown>)?.['input-count']
-      ).toBeDefined();
+      expect((store.document()?.ui?.['boundaryPositions'] as Record<string, unknown>)?.['input-count']).toBeDefined();
       expect(component.draggingInputPath()).toBeNull();
     });
 
@@ -374,7 +385,7 @@ describe('GraphRendererComponent — inspector dock and typed inputs (SAA-2603)'
       const { fixture, component, store } = render([
         { id: 'text', label: 'Text', schema: { type: 'model', name: 'String' } },
       ]);
-      const dragSpy = jest.spyOn(store, 'dispatchCommand');
+      const dragSpy = vi.spyOn(store, 'dispatchCommand');
       const before = store.version();
 
       component.addInputToCanvas(syntheticField('count'));
@@ -410,8 +421,7 @@ describe('GraphRendererComponent — inspector dock and typed inputs (SAA-2603)'
           'button:not([disabled]):not([tabindex="-1"]), input:not([disabled]), textarea:not([disabled]), select:not([disabled])'
         )
       );
-      const indexOf = (label: string): number =>
-        focusables.findIndex((element) => focusableName(element) === label);
+      const indexOf = (label: string): number => focusables.findIndex((element) => focusableName(element) === label);
 
       const positions = sequence.map((label) => ({ label, index: indexOf(label) }));
       for (const position of positions) {
@@ -436,10 +446,7 @@ describe('GraphRendererComponent — inspector dock and typed inputs (SAA-2603)'
   imports: [GraphRendererComponent, GraphToolbarComponent],
   template: `
     <app-graph-renderer [graphRoot]="root">
-      <app-graph-toolbar
-        graphFloatingControls
-        [workflowId]="workflowId"
-      />
+      <app-graph-toolbar graphFloatingControls [workflowId]="workflowId" />
     </app-graph-renderer>
   `,
 })
@@ -474,11 +481,11 @@ function renderWithToolbar(): ComponentFixture<RendererWithToolbarHost> {
       {
         provide: GraphHistoryService,
         useValue: {
-          setActiveWorkflow: jest.fn(),
+          setActiveWorkflow: vi.fn(),
           canUndoFor: () => true,
           canRedoFor: () => true,
-          undo: jest.fn(),
-          redo: jest.fn(),
+          undo: vi.fn(),
+          redo: vi.fn(),
         },
       },
       {
@@ -487,11 +494,11 @@ function renderWithToolbar(): ComponentFixture<RendererWithToolbarHost> {
       },
       {
         provide: GraphAutoSaveService,
-        useValue: { enabled: stubs.autoSaveEnabled, setEnabled: jest.fn() },
+        useValue: { enabled: stubs.autoSaveEnabled, setEnabled: vi.fn() },
       },
       {
         provide: GraphKeyboardShortcutsService,
-        useValue: { configure: jest.fn(), attach: jest.fn(), detach: jest.fn() },
+        useValue: { configure: vi.fn(), attach: vi.fn(), detach: vi.fn() },
       },
       {
         provide: GraphEngineCapabilityService,
@@ -500,15 +507,16 @@ function renderWithToolbar(): ComponentFixture<RendererWithToolbarHost> {
           canRunWorkflow: signal(true) as Signal<boolean>,
           canTestStep: signal(true) as Signal<boolean>,
           engineLabel: signal('') as Signal<string>,
-          load: jest.fn().mockResolvedValue(undefined),
+          load: vi.fn().mockResolvedValue(undefined),
         },
       },
     ],
   });
 
   const fixture = TestBed.createComponent(RendererWithToolbarHost);
-  const renderer = fixture.debugElement.query(By.directive(GraphRendererComponent))
-    .componentInstance as unknown as { catalogService: unknown };
+  const renderer = fixture.debugElement.query(By.directive(GraphRendererComponent)).componentInstance as unknown as {
+    catalogService: unknown;
+  };
   renderer.catalogService = null;
   fixture.detectChanges();
   return fixture;

@@ -12,6 +12,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NgDiagramModelService } from 'ng-diagram';
 import { PortDirection, type GraphPortDefinition } from '@decaf-ts/as-graph/shared';
+import { describe, expect, it, vi } from 'vitest';
+import type { Mock } from 'vitest';
 
 import { GraphBoundaryNodeTemplateComponent } from './boundary-node-template.component';
 import type { GraphBoundaryNodeData } from '../../types';
@@ -22,14 +24,14 @@ import { graphExecutionState } from '../../execution/GraphExecutionStateService'
 /** The subset of `NgDiagramModelService` the template reads. */
 interface ModelServiceStub {
   edges: () => Array<Record<string, unknown>>;
-  deleteNodes: jest.Mock;
+  deleteNodes: Mock;
 }
 
 /** Builds the stubbed model service. */
 function modelServiceStub(
   edges: Array<Record<string, unknown>> = []
 ): ModelServiceStub {
-  return { edges: () => edges, deleteNodes: jest.fn() };
+  return { edges: () => edges, deleteNodes: vi.fn() };
 }
 
 /**
@@ -190,8 +192,8 @@ describe('GraphBoundaryNodeTemplateComponent', () => {
       const modelService = modelServiceStub();
       const { fixture } = renderBoundary('n1', {}, modelService);
       const event = {
-        preventDefault: jest.fn(),
-        stopPropagation: jest.fn(),
+        preventDefault: vi.fn(),
+        stopPropagation: vi.fn(),
       } as unknown as Event;
 
       await fixture.componentInstance.deleteNode(event);
@@ -206,8 +208,8 @@ describe('GraphBoundaryNodeTemplateComponent', () => {
     it('prevents default, stops propagation, then opens the inspection panel', () => {
       const { fixture } = renderBoundary('n1');
       const event = {
-        preventDefault: jest.fn(),
-        stopPropagation: jest.fn(),
+        preventDefault: vi.fn(),
+        stopPropagation: vi.fn(),
       } as unknown as Event;
 
       fixture.componentInstance.openEditor(event);

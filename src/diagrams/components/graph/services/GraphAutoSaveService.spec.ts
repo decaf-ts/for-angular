@@ -1,4 +1,6 @@
-import { TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { vi } from 'vitest';
+import type { MockInstance } from 'vitest';
+import { TestBed } from '@angular/core/testing';
 import { GRAPH_AUTOSAVE_DEBOUNCE_MS } from '../tokens/graph-configuration.tokens';
 import { GraphAutoSaveService } from './GraphAutoSaveService';
 import { GraphSaveService } from './GraphSaveService';
@@ -29,36 +31,33 @@ function makeSnapshotWithEditor(): GraphWorkflowSnapshot {
 
 describe('GraphAutoSaveService', () => {
   let autoSave: GraphAutoSaveService;
-  let saveService: jest.SpyInstance;
+  let saveService: MockInstance;
 
   beforeEach(() => {
     graphValidity.reset();
     TestBed.configureTestingModule({
-      providers: [
-        GraphAutoSaveService,
-        GraphSaveService,
-        { provide: GRAPH_AUTOSAVE_DEBOUNCE_MS, useValue: 100 },
-      ],
+      providers: [GraphAutoSaveService, GraphSaveService, { provide: GRAPH_AUTOSAVE_DEBOUNCE_MS, useValue: 100 }],
     });
     autoSave = TestBed.inject(GraphAutoSaveService);
     const svc = TestBed.inject(GraphSaveService);
-    saveService = jest
-      .spyOn(svc, 'saveDocument')
-      .mockResolvedValue({ workflowId: 'wf1', savedAt: '2024-01-01' });
+    saveService = vi.spyOn(svc, 'saveDocument').mockResolvedValue({ workflowId: 'wf1', savedAt: '2024-01-01' });
   });
 
   afterEach(() => {
     saveService.mockRestore();
     graphValidity.reset();
+    vi.useRealTimers();
   });
 
-  it('does nothing when disabled', fakeAsync(() => {
+  it('does nothing when disabled', async () => {
+    vi.useFakeTimers();
     autoSave.onMutation('wf1', makeSnapshot());
-    tick(200);
+    await vi.advanceTimersByTimeAsync(200);
     expect(saveService).not.toHaveBeenCalled();
-  }));
+  });
 
-  it('debounces mutations when enabled', fakeAsync(() => {
+  it('debounces mutations when enabled', async () => {
+    vi.useFakeTimers();
     autoSave.setEnabled(true);
 
     autoSave.onMutation('wf1', makeSnapshot());
@@ -67,53 +66,61 @@ describe('GraphAutoSaveService', () => {
 
     expect(saveService).not.toHaveBeenCalled();
 
-    tick(100);
+    await vi.advanceTimersByTimeAsync(100);
     expect(saveService).toHaveBeenCalledTimes(1);
-  }));
+  });
 
-  it('flushes pending save immediately', fakeAsync(() => {
+  it('flushes pending save immediately', async () => {
+    vi.useFakeTimers();
     autoSave.setEnabled(true);
     autoSave.onMutation('wf1', makeSnapshot());
 
-    autoSave.flush();
+    await autoSave.flush();
     expect(saveService).toHaveBeenCalledTimes(1);
-  }));
+  });
 
-  it('cancels pending save when disabled', fakeAsync(() => {
+  it('cancels pending save when disabled', async () => {
+    vi.useFakeTimers();
     autoSave.setEnabled(true);
     autoSave.onMutation('wf1', makeSnapshot());
 
     autoSave.setEnabled(false);
-    tick(200);
+    await vi.advanceTimersByTimeAsync(200);
     expect(saveService).not.toHaveBeenCalled();
-  }));
+  });
 
-  it('save-posts the canonical wrapper derived from the document store snapshot', fakeAsync(() => {
+  it('save-posts the canonical wrapper derived from the document store snapshot', async () => {
+    vi.useFakeTimers();
     autoSave.setEnabled(true);
     autoSave.onMutation('wf1', makeSnapshot());
-    tick(100);
+    await vi.advanceTimersByTimeAsync(100);
 
     expect(saveService).toHaveBeenCalledWith(
       'wf1',
       expect.objectContaining({
         document: expect.objectContaining({ id: 'wf1', nodes: [] }),
-      }),
+      })
     );
-  }));
+  });
 
-  it('save-posts the canonical wrapper verbatim (editor block preserved)', fakeAsync(() => {
+  it('save-posts the canonical wrapper verbatim (editor block preserved)', async () => {
+    vi.useFakeTimers();
     autoSave.setEnabled(true);
     autoSave.onMutation('wf1', makeSnapshotWithEditor());
-    tick(100);
+    await vi.advanceTimersByTimeAsync(100);
 
     expect(saveService).toHaveBeenCalledTimes(1);
     const [, posted] = saveService.mock.calls[0] as [string, GraphWorkflowSnapshot];
     expect(posted.document).toBeDefined();
     expect(posted.document.id).toBe('wf1');
-    expect(posted.editor).toEqual({ duplicateCounts: { text: 1 }, diagramMetadata: { viewport: { x: 0, y: 0, scale: 1 } } });
-  }));
+    expect(posted.editor).toEqual({
+      duplicateCounts: { text: 1 },
+      diagramMetadata: { viewport: { x: 0, y: 0, scale: 1 } },
+    });
+  });
 
-  it('does not schedule a save when the graph is invalid, preserving the enabled toggle', fakeAsync(() => {
+  it('does not schedule a save when the graph is invalid, preserving the enabled toggle', async () => {
+    vi.useFakeTimers();
     autoSave.setEnabled(true);
     graphValidity.applyResult({
       valid: false,
@@ -121,13 +128,14 @@ describe('GraphAutoSaveService', () => {
     });
 
     autoSave.onMutation('wf1', makeSnapshot());
-    tick(200);
+    await vi.advanceTimersByTimeAsync(200);
 
     expect(saveService).not.toHaveBeenCalled();
     expect(autoSave.enabled()).toBe(true);
-  }));
+  });
 
-  it('drops a pending save when the graph turns invalid inside the debounce window', fakeAsync(() => {
+  it('drops a pending save when the graph turns invalid inside the debounce window', async () => {
+    vi.useFakeTimers();
     autoSave.setEnabled(true);
     graphValidity.applyResult({ valid: true, issues: [] });
     autoSave.onMutation('wf1', makeSnapshot());
@@ -136,27 +144,28 @@ describe('GraphAutoSaveService', () => {
       valid: false,
       issues: [{ code: 'kind.unknown', path: 'nodes.0.kind', message: 'unknown kind' }],
     });
-    autoSave.flush();
+    await autoSave.flush();
 
     expect(saveService).not.toHaveBeenCalled();
     expect(autoSave.enabled()).toBe(true);
-  }));
+  });
 
-  it('resumes autosave once the graph is valid again', fakeAsync(() => {
+  it('resumes autosave once the graph is valid again', async () => {
+    vi.useFakeTimers();
     autoSave.setEnabled(true);
     graphValidity.applyResult({
       valid: false,
       issues: [{ code: 'kind.unknown', path: 'nodes.0.kind', message: 'unknown kind' }],
     });
     autoSave.onMutation('wf1', makeSnapshot());
-    tick(200);
+    await vi.advanceTimersByTimeAsync(200);
     expect(saveService).not.toHaveBeenCalled();
 
     graphValidity.applyResult({ valid: true, issues: [] });
     autoSave.onMutation('wf1', makeSnapshot());
-    tick(100);
+    await vi.advanceTimersByTimeAsync(100);
 
     expect(saveService).toHaveBeenCalledTimes(1);
     expect(autoSave.enabled()).toBe(true);
-  }));
+  });
 });

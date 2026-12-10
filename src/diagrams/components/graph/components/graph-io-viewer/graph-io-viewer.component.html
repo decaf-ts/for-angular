@@ -25,7 +25,7 @@
             [class.graph-io__mode--active]="mode() === option"
             [class.graph-io__mode--binary]="option === 'binary'"
             [attr.data-mode]="option"
-            (click)="setMode(option)"
+            (click)="setMode($any(option))"
           >
             {{ modeLabel(option) }}
           </button>

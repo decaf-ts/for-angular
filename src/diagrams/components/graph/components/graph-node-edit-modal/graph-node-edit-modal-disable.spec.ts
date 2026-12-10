@@ -6,14 +6,12 @@
  * `disabled` field on the `GraphNodeEditResult` it dismisses with, so the canvas
  * and the inspector inline save can write it into the canonical document.
  */
+import { vi, type Mock } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ModalController } from '@ionic/angular/standalone';
+import { ModalController } from '@ionic/angular';
 import type { GraphParameterDefinition } from '@decaf-ts/as-graph/shared';
 
-import {
-  GraphNodeEditModalComponent,
-  type GraphNodeEditResult,
-} from './graph-node-edit-modal.component';
+import { GraphNodeEditModalComponent, type GraphNodeEditResult } from './graph-node-edit-modal.component';
 import type { GraphDemoNodeData } from '../../types';
 
 function nodeData(): GraphDemoNodeData {
@@ -29,12 +27,12 @@ function nodeData(): GraphDemoNodeData {
 
 interface Rendered {
   fixture: ComponentFixture<GraphNodeEditModalComponent>;
-  dismiss: jest.Mock;
+  dismiss: Mock;
 }
 
 /** Mounts the modal with the given document-carried disabled state. */
 function render(disabled?: boolean, parameterDefs: GraphParameterDefinition[] = []): Rendered {
-  const dismiss = jest.fn();
+  const dismiss = vi.fn();
   TestBed.configureTestingModule({
     providers: [{ provide: ModalController, useValue: { dismiss } }],
   });
@@ -52,7 +50,7 @@ function render(disabled?: boolean, parameterDefs: GraphParameterDefinition[] = 
   return { fixture, dismiss };
 }
 
-function savedResult(dismiss: jest.Mock): GraphNodeEditResult {
+function savedResult(dismiss: Mock): GraphNodeEditResult {
   expect(dismiss).toHaveBeenCalledTimes(1);
   return dismiss.mock.calls[0][0] as GraphNodeEditResult;
 }
@@ -64,9 +62,7 @@ describe('GraphNodeEditModalComponent — Settings → Disable node (UI2/P1-11)'
 
   it('renders the Settings disable toggle', () => {
     const { fixture } = render();
-    const toggle = (fixture.nativeElement as HTMLElement).querySelector(
-      '[data-node-disable-toggle]'
-    );
+    const toggle = (fixture.nativeElement as HTMLElement).querySelector('[data-node-disable-toggle]');
     expect(toggle).not.toBeNull();
   });
 

@@ -13,22 +13,18 @@
  * - unregistering a stale controller clears the connection, while a different
  *   controller's unregister never tears down the active one.
  */
+import { vi } from 'vitest';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-import {
-  GraphCanvasControlService,
-  type GraphCanvasController,
-} from './graph-canvas-control.service';
+import { GraphCanvasControlService, type GraphCanvasController } from './graph-canvas-control.service';
 
 /** Builds a controller double with sensible zoom defaults. */
-function controllerOf(
-  overrides: Partial<GraphCanvasController> = {},
-): GraphCanvasController {
+function controllerOf(overrides: Partial<GraphCanvasController> = {}): GraphCanvasController {
   return {
-    zoomIn: jest.fn(),
-    zoomOut: jest.fn(),
-    fitToContent: jest.fn(),
+    zoomIn: vi.fn(),
+    zoomOut: vi.fn(),
+    fitToContent: vi.fn(),
     scale: () => 1,
     canZoomIn: () => true,
     canZoomOut: () => true,
@@ -77,7 +73,7 @@ describe('GraphCanvasControlService — canvas controls bridge (SAA-2857 P4-10)'
         scale: () => scale(),
         canZoomIn: () => true,
         canZoomOut: () => false,
-      }),
+      })
     );
 
     expect(service.connected()).toBe(true);

@@ -14,26 +14,19 @@
  * - the button is disabled while a request is in flight;
  * - a failed call renders the message in the `[role=alert]` slot.
  */
+import { vi } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NgDiagramModelService } from 'ng-diagram';
-import {
-  GraphVisualState,
-  type GraphNodeInspectionPayload,
-} from '@decaf-ts/as-graph/shared';
+import { GraphVisualState, type GraphNodeInspectionPayload } from '@decaf-ts/as-graph/shared';
 
 import { GraphNodeInspectionComponent } from './graph-node-inspection.component';
 import { GraphNodePinningService } from './graph-node-pinning.service';
 import { GraphWorkflowDocumentStore } from '../../document/GraphWorkflowDocumentStore';
 import { graphInspection } from '../../execution/GraphInspectionStore';
 import { graphExecutionState } from '../../execution/GraphExecutionStateService';
-import {
-  GRAPH_BACKEND_URL,
-} from '../../execution/GraphExecutionService';
+import { GRAPH_BACKEND_URL } from '../../execution/GraphExecutionService';
 import { GraphEngineCapabilityStore } from '../../capabilities/GraphEngineCapabilityStore';
-import type {
-  GraphEngineCapabilityManifest,
-  GraphEngineFeatureVerdict,
-} from '../../capabilities';
+import type { GraphEngineCapabilityManifest, GraphEngineFeatureVerdict } from '../../capabilities';
 
 const BACKEND_URL = 'http://backend.test';
 const MEMBER_ID = 'code-1';
@@ -79,17 +72,13 @@ function documentOf(nodeId: string) {
     name: 'Node pin workflow',
     inputs: [],
     outputs: [],
-    nodes: [
-      { id: nodeId, kind: 'core.utility.code', label: nodeId, parameters: {} },
-    ],
+    nodes: [{ id: nodeId, kind: 'core.utility.code', label: nodeId, parameters: {} }],
     edges: [],
   } as never;
 }
 
 /** Capability manifest whose selected engine declares the pinning verdict. */
-function manifestOf(
-  pinning: GraphEngineFeatureVerdict,
-): GraphEngineCapabilityManifest {
+function manifestOf(pinning: GraphEngineFeatureVerdict): GraphEngineCapabilityManifest {
   return {
     engines: [
       {
@@ -192,9 +181,7 @@ function render(options: RenderOptions = {}): Rendered {
  * directly instead of waiting on Angular's zone stability — the service's 10s
  * `AbortSignal.timeout` timer would otherwise keep `whenStable` pending.
  */
-async function flush(
-  fixture: ComponentFixture<GraphNodeInspectionComponent>,
-): Promise<void> {
+async function flush(fixture: ComponentFixture<GraphNodeInspectionComponent>): Promise<void> {
   for (let tick = 0; tick < 10; tick += 1) {
     await Promise.resolve();
   }
@@ -259,17 +246,13 @@ describe('GraphNodeInspectionComponent — pin/unpin control (P4-12)', () => {
   });
 
   it('pins on click: POSTs the payload runId + node id and shows the pinned state', async () => {
-    const fetchMock = jest
-      .fn()
-      .mockResolvedValue(
-        httpResponse({ runId: RUN_ID, nodeId: MEMBER_ID, pinned: true }),
-      );
+    const fetchMock = vi.fn().mockResolvedValue(httpResponse({ runId: RUN_ID, nodeId: MEMBER_ID, pinned: true }));
     globalThis.fetch = fetchMock as unknown as typeof globalThis.fetch;
 
     const { fixture, host, pinning } = render({
       payload: succeededPayload(MEMBER_ID),
     });
-    const pinSpy = jest.spyOn(pinning, 'pin');
+    const pinSpy = vi.spyOn(pinning, 'pin');
     const toggle = elementOf(host, 'data-node-pin-toggle') as HTMLButtonElement;
 
     toggle.click();
@@ -290,20 +273,16 @@ describe('GraphNodeInspectionComponent — pin/unpin control (P4-12)', () => {
   });
 
   it('unpins on a second click: DELETEs and hides the pinned state', async () => {
-    const fetchMock = jest
+    const fetchMock = vi
       .fn()
-      .mockResolvedValueOnce(
-        httpResponse({ runId: RUN_ID, nodeId: MEMBER_ID, pinned: true }),
-      )
-      .mockResolvedValueOnce(
-        httpResponse({ runId: RUN_ID, nodeId: MEMBER_ID, pinned: false, removed: 1 }),
-      );
+      .mockResolvedValueOnce(httpResponse({ runId: RUN_ID, nodeId: MEMBER_ID, pinned: true }))
+      .mockResolvedValueOnce(httpResponse({ runId: RUN_ID, nodeId: MEMBER_ID, pinned: false, removed: 1 }));
     globalThis.fetch = fetchMock as unknown as typeof globalThis.fetch;
 
     const { fixture, host, pinning } = render({
       payload: succeededPayload(MEMBER_ID),
     });
-    const unpinSpy = jest.spyOn(pinning, 'unpin');
+    const unpinSpy = vi.spyOn(pinning, 'unpin');
 
     (elementOf(host, 'data-node-pin-toggle') as HTMLButtonElement).click();
     await flush(fixture);
@@ -333,7 +312,7 @@ describe('GraphNodeInspectionComponent — pin/unpin control (P4-12)', () => {
 
   it('disables the toggle while a pin request is in flight', async () => {
     const gate = deferred<Response>();
-    globalThis.fetch = jest.fn().mockReturnValue(gate.promise) as unknown as typeof globalThis.fetch;
+    globalThis.fetch = vi.fn().mockReturnValue(gate.promise) as unknown as typeof globalThis.fetch;
 
     const { fixture, host } = render({ payload: succeededPayload(MEMBER_ID) });
     (elementOf(host, 'data-node-pin-toggle') as HTMLButtonElement).click();
@@ -342,9 +321,7 @@ describe('GraphNodeInspectionComponent — pin/unpin control (P4-12)', () => {
     const pending = elementOf(host, 'data-node-pin-toggle') as HTMLButtonElement;
     expect(pending.disabled).toBe(true);
 
-    gate.resolve(
-      httpResponse({ runId: RUN_ID, nodeId: MEMBER_ID, pinned: true }),
-    );
+    gate.resolve(httpResponse({ runId: RUN_ID, nodeId: MEMBER_ID, pinned: true }));
     await flush(fixture);
 
     const settled = elementOf(host, 'data-node-pin-toggle') as HTMLButtonElement;
@@ -352,7 +329,7 @@ describe('GraphNodeInspectionComponent — pin/unpin control (P4-12)', () => {
   });
 
   it('renders a failed pin request in the alert slot', async () => {
-    globalThis.fetch = jest
+    globalThis.fetch = vi
       .fn()
       .mockRejectedValue(new TypeError('Failed to fetch')) as unknown as typeof globalThis.fetch;
 
@@ -360,9 +337,7 @@ describe('GraphNodeInspectionComponent — pin/unpin control (P4-12)', () => {
     (elementOf(host, 'data-node-pin-toggle') as HTMLButtonElement).click();
     await flush(fixture);
 
-    const alert = host.querySelector(
-      '.graph-node-inspection__pin-error',
-    ) as HTMLElement | null;
+    const alert = host.querySelector('.graph-node-inspection__pin-error') as HTMLElement | null;
     expect(alert).not.toBeNull();
     expect(alert?.getAttribute('role')).toBe('alert');
     expect(alert?.textContent).toContain('not running');

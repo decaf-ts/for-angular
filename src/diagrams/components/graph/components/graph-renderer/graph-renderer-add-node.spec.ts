@@ -14,6 +14,8 @@
  * The real `ng-diagram` canvas cannot mount under jsdom, so the component is
  * exercised with its document store stubbed and no template.
  */
+import { vi } from 'vitest';
+import type { Mock } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { GraphRendererComponent } from './graph-renderer.component';
@@ -38,12 +40,12 @@ import type { GraphPaletteEntry } from '../../utils';
 class DummyRoot {}
 
 interface StoreStub {
-  document: jest.Mock;
-  addNodeFromManifest: jest.Mock;
-  addNode: jest.Mock;
-  addEdge: jest.Mock;
-  removeEdge: jest.Mock;
-  dispatchCommand: jest.Mock;
+  document: Mock;
+  addNodeFromManifest: Mock;
+  addNode: Mock;
+  addEdge: Mock;
+  removeEdge: Mock;
+  dispatchCommand: Mock;
 }
 
 const LOG_ENTRY = {
@@ -63,7 +65,7 @@ function render(
   const catalogStub = {
     status: () => 'ready',
     failure: () => null,
-    refresh: jest.fn(async () => undefined),
+    refresh: vi.fn(async () => undefined),
     reader: () => ({ all: () => [], get: () => undefined, resolve: () => undefined }),
   };
 
@@ -88,12 +90,12 @@ function render(
 
 function storeStub(nodes: { id: string; position?: { x: number; y: number } }[] = []): StoreStub {
   return {
-    document: jest.fn(() => ({ nodes, edges: [], inputs: [], outputs: [] })),
-    addNodeFromManifest: jest.fn(() => ({ id: 'new-node' })),
-    addNode: jest.fn(() => ({ id: 'ghost-new-node' })),
-    addEdge: jest.fn(),
-    removeEdge: jest.fn(),
-    dispatchCommand: jest.fn(),
+    document: vi.fn(() => ({ nodes, edges: [], inputs: [], outputs: [] })),
+    addNodeFromManifest: vi.fn(() => ({ id: 'new-node' })),
+    addNode: vi.fn(() => ({ id: 'ghost-new-node' })),
+    addEdge: vi.fn(),
+    removeEdge: vi.fn(),
+    dispatchCommand: vi.fn(),
   };
 }
 
@@ -514,7 +516,7 @@ describe('GraphRendererComponent — loop chain (SAA-1363 reqs 10-12)', () => {
 
   afterEach(() => {
     ghostNodeStore.clear();
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
     TestBed.resetTestingModule();
   });
 
@@ -616,7 +618,7 @@ describe('GraphRendererComponent — loop chain (SAA-1363 reqs 10-12)', () => {
   });
 
   it('opts out of loop ghosts while execution state is active', () => {
-    const reconcileSpy = jest
+    const reconcileSpy = vi
       .spyOn(GraphDiagramAdapter.prototype, 'reconcile')
       .mockReturnValue({ getNodes: () => [], getEdges: () => [] } as never);
     const store = seededStore(loopChainDocument([]));
@@ -625,7 +627,7 @@ describe('GraphRendererComponent — loop chain (SAA-1363 reqs 10-12)', () => {
     (component as unknown as { catalogService: unknown }).catalogService = {
       status: () => 'ready',
       failure: () => null,
-      refresh: jest.fn(async () => undefined),
+      refresh: vi.fn(async () => undefined),
       reader: loopReader,
     };
 

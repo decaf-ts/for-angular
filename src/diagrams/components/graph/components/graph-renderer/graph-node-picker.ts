@@ -48,8 +48,7 @@ const TRIGGER_KIND_PREFIX = 'core.trigger.';
  */
 export function isTriggerPaletteEntry(entry: GraphPaletteEntry): boolean {
   return (
-    entry.kind.startsWith(TRIGGER_KIND_PREFIX) ||
-    (entry.category ?? '').trim().toLowerCase().startsWith('trigger')
+    entry.kind.startsWith(TRIGGER_KIND_PREFIX) || (entry.category ?? '').trim().toLowerCase().startsWith('trigger')
   );
 }
 
@@ -73,24 +72,18 @@ const GROUP_DEFINITIONS: GroupDefinition[] = [
   {
     id: 'ai',
     label: 'AI',
-    matches: (entry) =>
-      /agent|ai\b|model|memory|workspace|prompt|llm|embed|completion/i.test(
-        categoryOrKind(entry)
-      ),
+    matches: (entry) => /agent|ai\b|model|memory|workspace|prompt|llm|embed|completion/i.test(categoryOrKind(entry)),
   },
   {
     id: 'app',
     label: 'App',
     matches: (entry) =>
-      /\bapps?\b|application|integration|connector|service|vendor|api\b|http|webhook/i.test(
-        categoryOrKind(entry)
-      ),
+      /\bapps?\b|application|integration|connector|service|vendor|api\b|http|webhook/i.test(categoryOrKind(entry)),
   },
   {
     id: 'data',
     label: 'Data',
-    matches: (entry) =>
-      /data|storage|database|file|blob|bucket|record|query/i.test(categoryOrKind(entry)),
+    matches: (entry) => /data|storage|database|file|blob|bucket|record|query/i.test(categoryOrKind(entry)),
   },
   {
     id: 'flow',
@@ -125,9 +118,7 @@ function categoryOrKind(entry: GraphPaletteEntry): string {
  */
 export function graphPaletteGroupIdOf(entry: GraphPaletteEntry): string {
   if (isTriggerPaletteEntry(entry)) return 'triggers';
-  const definition = GROUP_DEFINITIONS.find(
-    (candidate) => candidate.id !== 'triggers' && candidate.matches(entry)
-  );
+  const definition = GROUP_DEFINITIONS.find((candidate) => candidate.id !== 'triggers' && candidate.matches(entry));
   return definition?.id ?? 'core';
 }
 
@@ -146,13 +137,11 @@ export function graphPaletteGroupsOf(entries: GraphPaletteEntry[]): GraphPalette
     if (bucket) bucket.push(entry);
     else buckets.set(id, [entry]);
   }
-  return GROUP_DEFINITIONS.filter((definition) => buckets.has(definition.id)).map(
-    (definition) => ({
-      id: definition.id,
-      label: definition.label,
-      entries: buckets.get(definition.id) ?? [],
-    })
-  );
+  return GROUP_DEFINITIONS.filter((definition) => buckets.has(definition.id)).map((definition) => ({
+    id: definition.id,
+    label: definition.label,
+    entries: buckets.get(definition.id) ?? [],
+  }));
 }
 
 /** Storage key for the recently used node kinds. */
@@ -226,9 +215,7 @@ export function recordGraphPaletteRecent(kind: string): string[] {
  */
 export function toggleGraphPaletteFavorite(kind: string): string[] {
   const current = readGraphPaletteFavorites();
-  const next = current.includes(kind)
-    ? current.filter((value) => value !== kind)
-    : [...current, kind];
+  const next = current.includes(kind) ? current.filter((value) => value !== kind) : [...current, kind];
   writeKindList(GRAPH_PALETTE_FAVORITES_KEY, next);
   return next;
 }

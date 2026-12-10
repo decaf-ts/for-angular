@@ -13,6 +13,7 @@
  * - `validate` drops a stale response superseded by a newer request, and
  *   `validateIfChanged` dedupes an unchanged semantic document.
  */
+import { vi } from 'vitest';
 import {
   graphValidity,
   graphWorkflowValidityLabelOf,
@@ -48,7 +49,7 @@ function document(name: string): GraphWorkflowDocument {
 
 /** Client stub resolving `result`, capturing the documents it was handed. */
 function client(result: GraphWorkflowValidationResult) {
-  return { validate: jest.fn(() => Promise.resolve(result)) };
+  return { validate: vi.fn(() => Promise.resolve(result)) };
 }
 
 describe('GraphWorkflowValidityStore (D5 projection)', () => {
@@ -110,7 +111,7 @@ describe('GraphWorkflowValidityStore (D5 projection)', () => {
     const pending = new Promise<GraphWorkflowValidationResult>((resolve) => {
       release = () => resolve({ valid: true, issues: [] });
     });
-    const stub = { validate: jest.fn(() => pending) };
+    const stub = { validate: vi.fn(() => pending) };
 
     const inFlight = graphValidity.validate(document('wf'), stub);
     expect(graphValidity.status()).toBe('checking');
@@ -198,7 +199,7 @@ describe('GraphWorkflowValidityStore (D5 projection)', () => {
       resolveSecond = resolve;
     });
     const stub = {
-      validate: jest
+      validate: vi
         .fn()
         .mockImplementationOnce(() => first)
         .mockImplementationOnce(() => second),

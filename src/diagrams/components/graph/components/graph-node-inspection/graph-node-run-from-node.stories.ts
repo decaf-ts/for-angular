@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { PortDirection, GraphVisualState } from '@decaf-ts/as-graph/shared';
-import type { Meta, StoryObj } from '@storybook/angular';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { NgDiagramModelService } from 'ng-diagram';
 import { GraphNodeCatalogService } from 'src/diagrams/components/graph/catalog/GraphNodeCatalogService';
@@ -9,12 +9,8 @@ import { GraphWorkflowDocumentStore } from 'src/diagrams/components/graph/docume
 import { graphInspection } from 'src/diagrams/components/graph/execution/GraphInspectionStore';
 import { GraphNodeExecutionService } from 'src/diagrams/components/graph/execution/GraphNodeExecutionService';
 import type { GraphDemoNodeData } from 'src/diagrams/components/graph/types';
-import 'src/stories/setup';
-import { getComponentMeta } from 'src/stories/utils';
-import {
-  GraphNodeInspectionComponent,
-  type GraphInspectionRunState,
-} from './graph-node-inspection.component';
+import { getStoryMeta } from 'src/stories/utils/story-meta';
+import { GraphNodeInspectionComponent, type GraphInspectionRunState } from './graph-node-inspection.component';
 
 const NODE_ID = 'transform';
 
@@ -26,21 +22,33 @@ const NODE_DATA: GraphDemoNodeData = {
   labels: ['transform'],
   sourceClass: 'MapGraphNode',
   ports: [
-    { property: 'value', name: 'Value', label: 'Value', direction: PortDirection.INPUT, type: 'text', required: true, hidden: false },
-    { property: 'result', name: 'Result', label: 'Result', direction: PortDirection.OUTPUT, type: 'text', required: true, hidden: false },
+    {
+      property: 'value',
+      name: 'Value',
+      label: 'Value',
+      direction: PortDirection.INPUT,
+      type: 'text',
+      required: true,
+      hidden: false,
+    },
+    {
+      property: 'result',
+      name: 'Result',
+      label: 'Result',
+      direction: PortDirection.OUTPUT,
+      type: 'text',
+      required: true,
+      hidden: false,
+    },
   ] as GraphDemoNodeData['ports'],
 };
 
-const NODES = [
-  { id: NODE_ID, position: { x: 0, y: 0 }, type: 'core.utility.map', data: NODE_DATA },
-];
+const NODES = [{ id: NODE_ID, position: { x: 0, y: 0 }, type: 'core.utility.map', data: NODE_DATA }];
 
 const DOCUMENT = {
   id: 'debug-workflow',
   name: 'Debug workflow',
-  inputs: [
-    { id: 'seed', label: 'Seed', defaultValue: 1 },
-  ],
+  inputs: [{ id: 'seed', label: 'Seed', defaultValue: 1 }],
   outputs: [],
   nodes: [
     { id: 'entry', kind: 'core.utility.map', label: 'Entry', parameters: {} },
@@ -149,9 +157,9 @@ class GraphNodeDebugHostComponent implements OnInit, OnDestroy {
   }
 }
 
-const component = getComponentMeta<GraphNodeDebugHostComponent>([]);
+const component = getStoryMeta<GraphNodeDebugHostComponent>([]);
 const meta: Meta<GraphNodeDebugHostComponent> = {
-  title: 'Graph/Nodes/Node Run From Node',
+  title: 'Components/Diagrams/Nodes/Node Run From Node',
   component: GraphNodeDebugHostComponent,
   ...component,
 };
@@ -165,18 +173,12 @@ export const runFromNode: Story = {
     const runFrom = await canvas.findByRole('button', { name: /run from node/i });
     await userEvent.click(runFrom);
     await waitFor(() =>
-      expect(
-        DEBUG_CALLS.some((call) => call.mode === 'from-node' && call.nodeId === NODE_ID)
-      ).toBe(true)
+      expect(DEBUG_CALLS.some((call) => call.mode === 'from-node' && call.nodeId === NODE_ID)).toBe(true)
     );
 
     const testStep = canvas.getByRole('button', { name: /test step/i });
     await userEvent.click(testStep);
-    await waitFor(() =>
-      expect(
-        DEBUG_CALLS.some((call) => call.mode === 'test' && call.nodeId === NODE_ID)
-      ).toBe(true)
-    );
+    await waitFor(() => expect(DEBUG_CALLS.some((call) => call.mode === 'test' && call.nodeId === NODE_ID)).toBe(true));
   },
 };
 
@@ -189,9 +191,7 @@ export const retryFromFailed: Story = {
     });
     await userEvent.click(retry);
     await waitFor(() =>
-      expect(
-        DEBUG_CALLS.some((call) => call.mode === 'retry' && call.nodeId === NODE_ID)
-      ).toBe(true)
+      expect(DEBUG_CALLS.some((call) => call.mode === 'retry' && call.nodeId === NODE_ID)).toBe(true)
     );
   },
 };

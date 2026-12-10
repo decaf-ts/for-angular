@@ -5,7 +5,7 @@
  * returned events onto the shared execution/inspection stores, and exposes
  * signal-based running state for the toolbar and node UI.
  */
-import { Injectable, computed, inject, signal } from "@angular/core";
+import { Injectable, computed, inject, signal } from '@angular/core';
 import type {
   GraphExecutionStatus,
   GraphNodeInspectionPayload,
@@ -17,28 +17,20 @@ import type {
   GraphWorkflowDocument,
   GraphRunEventEnvelope,
   GraphExecutionEvent,
-} from "@decaf-ts/as-graph/shared";
-import { GraphVisualState } from "@decaf-ts/as-graph/shared";
-import {
-  BadRequestError,
-  InternalError,
-  NotFoundError,
-  SerializationError,
-} from "@decaf-ts/db-decorators";
-import { AuthorizationError, ForbiddenError } from "@decaf-ts/core";
+} from '@decaf-ts/as-graph/shared';
+import { GraphVisualState } from '@decaf-ts/as-graph/shared';
+import { BadRequestError, InternalError, NotFoundError, SerializationError } from '@decaf-ts/db-decorators';
+import { AuthorizationError, ForbiddenError } from '@decaf-ts/core';
 
-import {
-  GRAPH_BACKEND_URL,
-  GraphBackendUnavailableError,
-} from "./GraphExecutionService";
-import type { GraphNodeExecutionStateMap, GraphEdgeExecutionStateMap } from "../types";
-import { GraphExecutionStateMapper } from "./GraphExecutionStateMapper";
-import { graphExecutionState } from "./GraphExecutionStateService";
-import { graphInspection } from "./GraphInspectionStore";
-import { graphRunLog } from "./GraphRunLogStore";
+import { GRAPH_BACKEND_URL, GraphBackendUnavailableError } from './GraphExecutionService';
+import type { GraphNodeExecutionStateMap, GraphEdgeExecutionStateMap } from '../types';
+import { GraphExecutionStateMapper } from './GraphExecutionStateMapper';
+import { graphExecutionState } from './GraphExecutionStateService';
+import { graphInspection } from './GraphInspectionStore';
+import { graphRunLog } from './GraphRunLogStore';
 
 /** Execution mode of a node Test step. */
-export type GraphNodeExecutionMode = "test" | "from-node" | "retry";
+export type GraphNodeExecutionMode = 'test' | 'from-node' | 'retry';
 
 /** Options accepted by the node execution entry points. */
 export interface GraphNodeExecutionOptions {
@@ -58,7 +50,7 @@ export interface GraphNodeExecutionOptions {
  * const result = await execution.testStep(document, "node-1");
  * ```
  */
-@Injectable({ providedIn: "root" })
+@Injectable({ providedIn: 'root' })
 export class GraphNodeExecutionService {
   private readonly baseUrl = inject(GRAPH_BACKEND_URL);
   private readonly mapper = new GraphExecutionStateMapper();
@@ -87,7 +79,7 @@ export class GraphNodeExecutionService {
     nodeId: string,
     options: GraphNodeExecutionOptions = {}
   ): Promise<GraphTestStepResult | null> {
-    return this.run(document, nodeId, "test", options);
+    return this.run(document, nodeId, 'test', options);
   }
 
   /**
@@ -103,7 +95,7 @@ export class GraphNodeExecutionService {
     nodeId: string,
     options: GraphNodeExecutionOptions = {}
   ): Promise<GraphTestStepResult | null> {
-    return this.run(document, nodeId, "from-node", options);
+    return this.run(document, nodeId, 'from-node', options);
   }
 
   /**
@@ -119,7 +111,7 @@ export class GraphNodeExecutionService {
     nodeId: string,
     options: GraphNodeExecutionOptions = {}
   ): Promise<GraphTestStepResult | null> {
-    return this.run(document, nodeId, "retry", options);
+    return this.run(document, nodeId, 'retry', options);
   }
 
   /**
@@ -132,8 +124,8 @@ export class GraphNodeExecutionService {
   downstreamNodeIds(document: GraphWorkflowDocument, startNodeId: string): string[] {
     const adjacency = new Map<string, string[]>();
     for (const edge of document.edges ?? []) {
-      if (edge.type === "connection") continue;
-      if (edge.source.scope !== "node" || edge.target.scope !== "node") continue;
+      if (edge.type === 'connection') continue;
+      if (edge.source.scope !== 'node' || edge.target.scope !== 'node') continue;
       const bucket = adjacency.get(edge.source.nodeId) ?? [];
       bucket.push(edge.target.nodeId);
       adjacency.set(edge.source.nodeId, bucket);
@@ -158,8 +150,7 @@ export class GraphNodeExecutionService {
     options: GraphNodeExecutionOptions
   ): Promise<GraphTestStepResult | null> {
     if (this.isRunning()) return null;
-    const targetNodeIds =
-      mode === "test" ? [nodeId] : this.downstreamNodeIds(document, nodeId);
+    const targetNodeIds = mode === 'test' ? [nodeId] : this.downstreamNodeIds(document, nodeId);
     const upstream = this.collectUpstream(targetNodeIds);
     const inputs = this.nonEmpty(options.inputs);
 
@@ -179,14 +170,14 @@ export class GraphNodeExecutionService {
       this.lastResult.set(result);
       this.applyResult(result);
       graphRunLog.recordLifecycle(
-        "created",
+        'created',
         `Test step '${mode}' ran ${targetNodeIds.length} node(s) as ${result.runId}.`,
         { runId: result.runId, workflowId: result.workflowId }
       );
-      if (result.status === ("failed" as GraphExecutionStatus)) {
+      if (result.status === ('failed' as GraphExecutionStatus)) {
         const message = this.failureMessageOf(result);
         this.lastError.set(message);
-        graphRunLog.recordLifecycle("failed", message, {
+        graphRunLog.recordLifecycle('failed', message, {
           runId: result.runId,
           workflowId: result.workflowId,
         });
@@ -201,24 +192,20 @@ export class GraphNodeExecutionService {
     }
   }
 
-  private collectUpstream(
-    targetNodeIds: string[]
-  ): Record<string, GraphTestStepValues> {
+  private collectUpstream(targetNodeIds: string[]): Record<string, GraphTestStepValues> {
     const target = new Set(targetNodeIds);
     const upstream: Record<string, GraphTestStepValues> = {};
     for (const [nodeId, payload] of Object.entries(graphInspection.inspections())) {
       if (target.has(nodeId)) continue;
       const outputs = payload?.outputs;
-      if (outputs && typeof outputs === "object") {
+      if (outputs && typeof outputs === 'object') {
         upstream[nodeId] = outputs as GraphTestStepValues;
       }
     }
     return upstream;
   }
 
-  private nonEmpty(
-    values: Record<string, unknown> | undefined
-  ): Record<string, unknown> | null {
+  private nonEmpty(values: Record<string, unknown> | undefined): Record<string, unknown> | null {
     if (!values) return null;
     return Object.keys(values).length ? values : null;
   }
@@ -227,17 +214,17 @@ export class GraphNodeExecutionService {
     let response: Response;
     try {
       response = await fetch(`${this.baseUrl}/graph/test-steps`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(request),
-        credentials: "include",
+        credentials: 'include',
         signal: AbortSignal.timeout(125_000),
       });
     } catch (error) {
       throw new GraphBackendUnavailableError(
-        error instanceof Error && error.name === "TimeoutError"
-          ? "Graph backend did not respond within 125 seconds. Is it running?"
-          : "Graph backend is not running. Start it with `npm run start:backend`."
+        error instanceof Error && error.name === 'TimeoutError'
+          ? 'Graph backend did not respond within 125 seconds. Is it running?'
+          : 'Graph backend is not running. Start it with `npm run start:backend`.'
       );
     }
 
@@ -247,15 +234,8 @@ export class GraphNodeExecutionService {
     }
 
     const result = (await response.json()) as GraphTestStepResult;
-    if (
-      !result ||
-      typeof result.runId !== "string" ||
-      !result.runId ||
-      !Array.isArray(result.targetNodeIds)
-    ) {
-      throw new SerializationError(
-        "Graph test step response is out of contract (runId/targetNodeIds)"
-      );
+    if (!result || typeof result.runId !== 'string' || !result.runId || !Array.isArray(result.targetNodeIds)) {
+      throw new SerializationError('Graph test step response is out of contract (runId/targetNodeIds)');
     }
     return result;
   }
@@ -289,9 +269,7 @@ export class GraphNodeExecutionService {
       nodeId: nodeResult.nodeId,
       state: this.visualStateOf(nodeResult.status),
       inputs: nodeResult.inputs ?? {},
-      ...(nodeResult.outputs !== undefined
-        ? { outputs: nodeResult.outputs }
-        : {}),
+      ...(nodeResult.outputs !== undefined ? { outputs: nodeResult.outputs } : {}),
       ...(nodeResult.error !== undefined ? { error: nodeResult.error } : {}),
     };
   }
@@ -315,17 +293,17 @@ export class GraphNodeExecutionService {
 
   private visualStateOf(status: GraphExecutionStatus): GraphVisualState {
     switch (status) {
-      case "running":
+      case 'running':
         return GraphVisualState.RUNNING;
-      case "cached":
-      case "succeeded":
+      case 'cached':
+      case 'succeeded':
         return GraphVisualState.SUCCEEDED;
-      case "failed":
+      case 'failed':
         return GraphVisualState.FAILED;
-      case "cancelled":
-      case "skipped":
+      case 'cancelled':
+      case 'skipped':
         return GraphVisualState.SKIPPED;
-      case "suspended":
+      case 'suspended':
         return GraphVisualState.BLOCKED;
       default:
         return GraphVisualState.IDLE;
@@ -334,11 +312,8 @@ export class GraphNodeExecutionService {
 
   private failureMessageOf(result: GraphTestStepResult): string {
     for (const nodeResult of Object.values(result.nodeResults ?? {})) {
-      if (nodeResult.status === ("failed" as GraphExecutionStatus)) {
-        return (
-          nodeResult.error?.message ??
-          `Test step '${nodeResult.nodeId}' failed.`
-        );
+      if (nodeResult.status === ('failed' as GraphExecutionStatus)) {
+        return nodeResult.error?.message ?? `Test step '${nodeResult.nodeId}' failed.`;
       }
     }
     return `Test step '${result.workflowId}' failed.`;
