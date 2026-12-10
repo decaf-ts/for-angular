@@ -1,5 +1,5 @@
 /**
- * @module lib/components/cron-builder/cron-builder.component
+ * @module cron/components/cron-builder/cron-builder.component
  * @description Visual cron expression builder component module.
  * @summary Exposes {@link DcfCronBuilderComponent}, a standalone editor that assembles standard
  * five-field cron expressions from quick presets or raw fields, optionally accumulating several

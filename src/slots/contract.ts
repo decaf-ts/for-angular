@@ -7,9 +7,6 @@
  * bootstrapping, inside plugins, or in unit tests without a renderer.
  *
  * @link {@link SlotRegistry}
- *
- * @typedef {string} SlotScope - Theme/identity scope; `root` and `session` are
- * reserved, any other string is a harness-defined scope.
  */
 
 /**
@@ -24,6 +21,14 @@
  */
 export type SlotKind = "single" | "keyed" | "list" | "chain" | "hoc";
 
+/**
+ * @description Theme/identity scope of a slot or declaration.
+ * @summary `root` and `session` are reserved; any other string is a
+ * harness-defined scope. Registrations default to the target slot's scope,
+ * then `root`.
+ * @typedef {('root'|'session'|string)} SlotScope
+ * @memberOf module:for-angular/slots/contract
+ */
 export type SlotScope = "root" | "session" | (string & {});
 
 /**

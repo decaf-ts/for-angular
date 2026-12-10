@@ -1,3 +1,7 @@
+/**
+ * @module calendar/components/calendar/calendar.utils
+ * @description Pure date-grid helpers for the calendar entry point.
+ */
 import type {
   CalendarEvent,
   CalendarMonthGridOptions,

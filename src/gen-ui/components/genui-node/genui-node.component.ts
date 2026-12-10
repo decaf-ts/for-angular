@@ -24,6 +24,20 @@ interface QuizGrade {
   results: boolean[];
 }
 
+/**
+ * @description Renders one GenUI node and its children
+ * @summary The component's template switches on `node.type` across the whole
+ * whitelisted vocabulary, delegating heavy visual nodes to the engine
+ * components. It reads conditions and field values from {@link GenuiBlockState},
+ * applies sanitizers to links/media, and fires model-defined actions through
+ * `state.fire`. Template helper methods intentionally accept loose shapes
+ * because the server guard, not the renderer, performs full validation.
+ * @class GenuiNodeComponent
+ * @example
+ * ```html
+ * <ngx-decaf-genui-node [node]="node" [state]="state" [depth]="0" />
+ * ```
+ */
 @Component({
   selector: "ngx-decaf-genui-node",
   templateUrl: "./genui-node.component.html",
@@ -44,20 +58,6 @@ interface QuizGrade {
   ],
   standalone: true,
 })
-/**
- * @description Renders one GenUI node and its children
- * @summary The component's template switches on `node.type` across the whole
- * whitelisted vocabulary, delegating heavy visual nodes to the engine
- * components. It reads conditions and field values from {@link GenuiBlockState},
- * applies sanitizers to links/media, and fires model-defined actions through
- * `state.fire`. Template helper methods intentionally accept loose shapes
- * because the server guard, not the renderer, performs full validation.
- * @class GenuiNodeComponent
- * @example
- * ```html
- * <ngx-decaf-genui-node [node]="node" [state]="state" [depth]="0" />
- * ```
- */
 export class GenuiNodeComponent {
   private readonly i18n = inject(GenuiI18nService);
 

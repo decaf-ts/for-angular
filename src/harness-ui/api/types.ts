@@ -1,3 +1,21 @@
+/**
+ * @module for-angular/harness-ui/api
+ * @description Data contracts of the harness API and its board, task, project, workspace, workflow and agent views.
+ * @summary Exposes the request/response shapes and view models consumed by the
+ * harness-ui pages, the {@link HarnessUiApi} implementation and the test fake.
+ * Task/board/project/workspace contracts come first; workflow and agent
+ * profile contracts follow with their palette and validation metadata.
+ */
+
+/**
+ * @description Ordered list of every task status used by the harness board.
+ * @summary The array order is also the board's default column order; the
+ * derived {@link TaskStatus} union and the fake API share it.
+ * @const TASK_STATUSES
+ * @type {Array<string>}
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
 export const TASK_STATUSES = [
   "backlog",
   "todo",
@@ -8,18 +26,70 @@ export const TASK_STATUSES = [
   "cancelled",
 ] as const;
 
+/**
+ * @description Union of the task statuses in {@link TASK_STATUSES}.
+ * @typedef {('backlog'|'todo'|'in_progress'|'in_review'|'done'|'blocked'|'cancelled')} TaskStatus
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
 export type TaskStatus = (typeof TASK_STATUSES)[number];
 
+/**
+ * @description Ordered list of every task priority, from lowest to highest.
+ * @summary Drives the priority selector options and the derived {@link TaskPriority} union.
+ * @const TASK_PRIORITIES
+ * @type {Array<string>}
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
 export const TASK_PRIORITIES = ["low", "medium", "high", "critical"] as const;
 
+/**
+ * @description Union of the task priorities in {@link TASK_PRIORITIES}.
+ * @typedef {('low'|'medium'|'high'|'critical')} TaskPriority
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
 export type TaskPriority = (typeof TASK_PRIORITIES)[number];
 
+/**
+ * @description Where a task was created or imported from.
+ * @summary `local` tasks are authored in the harness; `jira` and `github`
+ * tasks arrive through a board source provider.
+ * @typedef {('local'|'jira'|'github')} TaskSource
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
 export type TaskSource = "local" | "jira" | "github";
 
+/**
+ * @description Kind of a relationship between two tasks in the dependency graph.
+ * @summary `decomposes` links a parent to the subtasks it produced;
+ * `depends` is a blocking dependency.
+ * @typedef {('decomposes'|'depends')} TaskEdgeKind
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
 export type TaskEdgeKind = "decomposes" | "depends";
 
+/**
+ * @description Who may see a project.
+ * @summary `private` restricts the project to its owner, `team` to workspace
+ * members, and `public` to every harness user.
+ * @typedef {('private'|'team'|'public')} ProjectVisibility
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
 export type ProjectVisibility = "private" | "team" | "public";
 
+/**
+ * @description A task as rendered by the board, backlog and detail views.
+ * @summary Combines the editable fields with the sync metadata of its
+ * {@link TaskSource} and the audit timestamps.
+ * @interface TaskView
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
 export interface TaskView {
   id: string;
   title: string;
@@ -38,6 +108,14 @@ export interface TaskView {
   updatedAt: number;
 }
 
+/**
+ * @description Request body for creating a task.
+ * @summary Only `title` is required; every other field falls back to the
+ * server defaults (status `backlog`, priority `medium`, source `local`).
+ * @interface CreateTaskRequest
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
 export interface CreateTaskRequest {
   title: string;
   description?: string;
@@ -52,6 +130,14 @@ export interface CreateTaskRequest {
   branch?: string;
 }
 
+/**
+ * @description Request body for patching a task; every field is optional.
+ * @summary Absent fields keep their current value; identity, ordering and
+ * source fields are not patchable.
+ * @interface UpdateTaskRequest
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
 export interface UpdateTaskRequest {
   title?: string;
   description?: string;
@@ -61,6 +147,14 @@ export interface UpdateTaskRequest {
   branch?: string;
 }
 
+/**
+ * @description One subtask proposed by a decompose request.
+ * @summary Carries the suggested title plus optional priority and assignee;
+ * the created tasks link back to the parent with a `decomposes` edge.
+ * @interface DecomposeItem
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
 export interface DecomposeItem {
   title: string;
   description?: string;
@@ -68,10 +162,25 @@ export interface DecomposeItem {
   assignee?: string;
 }
 
+/**
+ * @description Request body for decomposing one task into subtasks.
+ * @summary The `items` are created as children of the target task in order.
+ * @interface DecomposeRequest
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
 export interface DecomposeRequest {
   items: DecomposeItem[];
 }
 
+/**
+ * @description One node of the task dependency graph.
+ * @summary A slim {@link TaskView} projection with the fields the graph
+ * renderer and cycle detector need.
+ * @interface TaskGraphNode
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
 export interface TaskGraphNode {
   id: string;
   title: string;
@@ -79,6 +188,13 @@ export interface TaskGraphNode {
   parentId?: string;
 }
 
+/**
+ * @description One directed edge of the task dependency graph.
+ * @summary Connects two graph nodes with a {@link TaskEdgeKind} relation.
+ * @interface TaskGraphEdge
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
 export interface TaskGraphEdge {
   id: string;
   from: string;
@@ -86,17 +202,41 @@ export interface TaskGraphEdge {
   kind: TaskEdgeKind;
 }
 
+/**
+ * @description The whole task dependency graph for one project.
+ * @summary `order` lists the node ids in a stable topological order when the
+ * graph is acyclic (see {@link CycleReport}).
+ * @interface TaskGraphView
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
 export interface TaskGraphView {
   nodes: TaskGraphNode[];
   edges: TaskGraphEdge[];
   order: string[];
 }
 
+/**
+ * @description Result of the dependency-graph cycle check.
+ * @summary When `hasCycle` is true, `cycle` lists the node ids forming one
+ * detected cycle, in walk order.
+ * @interface CycleReport
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
 export interface CycleReport {
   hasCycle: boolean;
   cycle: string[];
 }
 
+/**
+ * @description One column of the harness board.
+ * @summary Groups the tasks currently in its {@link TaskStatus} band under a
+ * display title.
+ * @interface BoardColumnView
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
 export interface BoardColumnView {
   id: string;
   title: string;
@@ -104,6 +244,14 @@ export interface BoardColumnView {
   tasks: TaskView[];
 }
 
+/**
+ * @description An external source a board can pull tasks from.
+ * @summary `provider` names the connector implementation and `pluginId` the
+ * plugin that registered it.
+ * @interface BoardSourceDescriptor
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
 export interface BoardSourceDescriptor {
   id: string;
   title: string;
@@ -111,17 +259,41 @@ export interface BoardSourceDescriptor {
   pluginId?: string;
 }
 
+/**
+ * @description The full board state: columns plus their configured sources.
+ * @summary Rendered as the kanban shell of the harness board page.
+ * @interface BoardView
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
 export interface BoardView {
   columns: BoardColumnView[];
   sources: BoardSourceDescriptor[];
 }
 
+/**
+ * @description Outcome of pulling tasks from one board source.
+ * @summary `imported` lists the accepted {@link TaskView} records and
+ * `skipped` counts the ones the source returned but the board rejected
+ * (duplicates, closed items).
+ * @interface BoardIntakeResult
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
 export interface BoardIntakeResult {
   sourceId: string;
   imported: TaskView[];
   skipped: number;
 }
 
+/**
+ * @description A project as rendered by the project pages.
+ * @summary Combines the editable fields with visibility, the owning
+ * workspace and the audit timestamps.
+ * @interface ProjectView
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
 export interface ProjectView {
   id: string;
   name: string;
@@ -134,6 +306,14 @@ export interface ProjectView {
   updatedAt: number;
 }
 
+/**
+ * @description Request body for creating a project.
+ * @summary `name` and `key` are required; visibility defaults to the server
+ * default when omitted.
+ * @interface CreateProjectRequest
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
 export interface CreateProjectRequest {
   name: string;
   key: string;
@@ -143,6 +323,13 @@ export interface CreateProjectRequest {
   visibility?: ProjectVisibility;
 }
 
+/**
+ * @description Request body for patching a project; every field is optional.
+ * @summary Absent fields keep their current value.
+ * @interface UpdateProjectRequest
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
 export interface UpdateProjectRequest {
   name?: string;
   key?: string;
@@ -152,6 +339,14 @@ export interface UpdateProjectRequest {
   visibility?: ProjectVisibility;
 }
 
+/**
+ * @description A workspace session the harness UI can browse files in.
+ * @summary `path` is the workspace root on disk and `sessionIds` the live
+ * agent sessions attached to it.
+ * @interface WorkspaceView
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
 export interface WorkspaceView {
   workspaceId: string;
   path: string;
@@ -161,14 +356,37 @@ export interface WorkspaceView {
   updatedAt: string;
 }
 
+/**
+ * @description Kind of one entry in a workspace directory listing.
+ * @summary `other` covers sockets, devices and anything the workspace
+ * service cannot classify.
+ * @typedef {('file'|'directory'|'symlink'|'other')} WorkspaceFileEntryType
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
 export type WorkspaceFileEntryType = "file" | "directory" | "symlink" | "other";
 
+/**
+ * @description One entry of a workspace directory listing.
+ * @summary `path` is workspace-relative so clients can request it directly.
+ * @interface WorkspaceDirectoryEntry
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
 export interface WorkspaceDirectoryEntry {
   name: string;
   path: string;
   type: WorkspaceFileEntryType;
 }
 
+/**
+ * @description Result of listing one workspace directory.
+ * @summary Entries are one level deep; `truncated` reports that the listing
+ * was cut before covering the whole directory.
+ * @interface WorkspaceDirectoryResult
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
 export interface WorkspaceDirectoryResult {
   path: string;
   depth: number;
@@ -176,6 +394,14 @@ export interface WorkspaceDirectoryResult {
   truncated: boolean;
 }
 
+/**
+ * @description A window of text read from one workspace file.
+ * @summary Reads are bounded by `offset`/`limit`; `eof`, `totalLines` and
+ * `totalBytes` let clients render scrollbars without reading the whole file.
+ * @interface WorkspaceFileText
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
 export interface WorkspaceFileText {
   path: string;
   offset: number;

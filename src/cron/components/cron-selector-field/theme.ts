@@ -1,5 +1,5 @@
 /**
- * @module lib/components/cron-selector-field/theme
+ * @module cron/components/cron-selector-field/theme
  * @description Theme definitions for the cron selector field component.
  * @summary Holds the {@link ICronSelectorFieldTheme} class-slot contract consumed by
  * {@link DcfCronSelectorFieldComponent}.

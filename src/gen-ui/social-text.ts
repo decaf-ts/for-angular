@@ -13,19 +13,53 @@ import extractUrlsWithIndices from "twitter-text/dist/extractUrlsWithIndices.js"
 import twitterTextConfigs from "twitter-text/dist/configs.js";
 import parseTweet from "twitter-text/dist/parseTweet.js";
 
-/** X's limit for a standard (non-Premium) post, in weighted characters (twitter-text v3). */
+/**
+ * X's limit for a standard (non-Premium) post, in weighted characters.
+ * @description Weighted-character limit of a standard (non-Premium) X post.
+ * @summary Read from twitter-text's default config (v3) so the counter never
+ * drifts from the official parser; Premium long posts pass a custom limit
+ * instead of changing this value.
+ * @const X_POST_LIMIT
+ * @type {number}
+ * @default twitterTextConfigs.defaults.maxWeightedTweetLength
+ * @memberOf module:gen-ui/social-text
+ */
 export const X_POST_LIMIT = twitterTextConfigs.defaults.maxWeightedTweetLength
-/** Every URL counts as this many characters, whatever its real length (t.co wrapping). */
+/**
+ * The fixed weight of every URL in X's counter.
+ * @description Weight X assigns to any URL, whatever its real length.
+ * @summary Mirrors t.co wrapping: every link counts as this many characters
+ * and the display text is derived separately (see {@link xDisplayUrl}).
+ * @const X_URL_WEIGHT
+ * @type {number}
+ * @default twitterTextConfigs.defaults.transformedURLLength
+ * @memberOf module:gen-ui/social-text
+ */
 export const X_URL_WEIGHT = twitterTextConfigs.defaults.transformedURLLength
-/** LinkedIn's hard limit for a post body. */
+/**
+ * LinkedIn's hard limit for a post body.
+ * @description Maximum code points LinkedIn accepts in a post body.
+ * @summary Quoted in code points (see {@link countLinkedInChars}), not
+ * UTF-16 units; posts beyond this value are rejected by LinkedIn itself.
+ * @const LINKEDIN_POST_LIMIT
+ * @type {number}
+ * @default 3000
+ * @memberOf module:gen-ui/social-text
+ */
 export const LINKEDIN_POST_LIMIT = 3000
 
 /* ---------------- X: official twitter-text counting ---------------- */
 
 /**
- * Text as X stores and counts it: NFC-normalised. `parseTweet` normalises
- * internally; the preview renders and links the same normalised string so the
- * highlighted URLs line up with the ones that were weighed.
+ * Text as X stores and counts it: NFC-normalised.
+ * @description Normalise post text to NFC, the form X weighs and stores.
+ * @summary `parseTweet` normalises internally; the preview renders and links
+ * the same normalised string so the highlighted URLs line up with the ones
+ * that were weighed.
+ * @param {string} text The raw post text.
+ * @return {string} The NFC-normalised text.
+ * @function normalizeXText
+ * @memberOf module:gen-ui/social-text
  */
 export function normalizeXText(text: string): string {
   return text.normalize('NFC')
@@ -42,26 +76,45 @@ export function normalizeXText(text: string): string {
 export interface XUrlMatch { start: number; end: number; url: string }
 
 /**
- * The URLs X auto-links (and wraps in t.co), found by twitter-text's own
- * extractor on the NFC text: scheme-less domains count too, trailing sentence
- * punctuation is excluded and balanced parentheses (`Foo_(bar)`) stay inside.
+ * The URLs X auto-links (and wraps in t.co).
+ * @description Find every URL X would auto-link, with UTF-16 offsets.
+ * @summary Uses twitter-text's own extractor on the NFC text: scheme-less
+ * domains count too, trailing sentence punctuation is excluded and balanced
+ * parentheses (`Foo_(bar)`) stay inside.
+ * @param {string} text The raw post text.
+ * @return {Array<XUrlMatch>} The matched URLs with start/end offsets.
+ * @function findXUrls
+ * @memberOf module:gen-ui/social-text
  */
 export function findXUrls(text: string): XUrlMatch[] {
   return extractUrlsWithIndices(normalizeXText(text)).map(({ url, indices: [start, end] }) => ({ start, end, url }))
 }
 
 /**
- * Display text for a link, approximating how X shows t.co-wrapped links: the
- * scheme and `www.` are dropped and anything past 30 characters is cut with an
- * ellipsis. This is a plain length cut, not X's own display_url algorithm; the
- * full URL stays available as a tooltip.
+ * Display text for a link, approximating how X shows t.co-wrapped links.
+ * @description Shorten a URL the way X displays it.
+ * @summary The scheme and `www.` are dropped and anything past 30 characters
+ * is cut with an ellipsis. This is a plain length cut, not X's own
+ * display_url algorithm; the full URL stays available as a tooltip.
+ * @param {string} url The full URL.
+ * @return {string} The shortened display text.
+ * @function xDisplayUrl
+ * @memberOf module:gen-ui/social-text
  */
 export function xDisplayUrl(url: string): string {
   const shown = url.replace(/^https?:\/\/(www\.)?/iu, '')
   return shown.length > 30 ? `${shown.slice(0, 29)}…` : shown
 }
 
-/** Counter state for one post, straight from twitter-text's `parseTweet`. */
+/**
+ * Counter state for one post, straight from twitter-text's `parseTweet`.
+ * @description Weighted-count result X's composer shows for one post.
+ * @summary Produced by {@link xCharStatus}; `weightedLength` drives the ring,
+ * `level` drives its color, and `valid` distinguishes over-limit drafts from
+ * characters X rejects outright.
+ * @interface XCharStatus
+ * @memberOf module:gen-ui/social-text
+ */
 export interface XCharStatus {
   /** Weighted length (URL = 23, emoji sequence = 2, CJK = 2, Latin = 1). */
   weightedLength: number
@@ -83,9 +136,16 @@ export interface XCharStatus {
 }
 
 /**
- * X's counter for one post, computed by the official parser with the default
- * v3 config (emoji parsing on). A custom `limit` (Premium long posts) only
- * changes `maxWeightedTweetLength`; every weight stays X's.
+ * X's counter for one post, computed by the official parser.
+ * @description Compute the weighted counter state of one X post.
+ * @summary Runs twitter-text's `parseTweet` with the default v3 config (emoji
+ * parsing on). A custom `limit` (Premium long posts) only changes
+ * `maxWeightedTweetLength`; every weight stays X's.
+ * @param {string} text The post text.
+ * @param {number} [limit=X_POST_LIMIT] Weighted-character limit to apply.
+ * @return {XCharStatus} The counter state.
+ * @function xCharStatus
+ * @memberOf module:gen-ui/social-text
  */
 export function xCharStatus(text: string, limit: number = X_POST_LIMIT): XCharStatus {
   const options = limit === X_POST_LIMIT ? twitterTextConfigs.defaults : { ...twitterTextConfigs.defaults, maxWeightedTweetLength: limit }
@@ -96,7 +156,16 @@ export function xCharStatus(text: string, limit: number = X_POST_LIMIT): XCharSt
   return { weightedLength, limit, remaining, valid, empty, permillage, level }
 }
 
-/** X's weighted character count for one post (see {@link xCharStatus}). */
+/**
+ * X's weighted character count for one post.
+ * @description Count one post's characters the way X weighs them.
+ * @summary Shorthand for `xCharStatus(text).weightedLength`
+ * (see {@link xCharStatus}).
+ * @param {string} text The post text.
+ * @return {number} The weighted length.
+ * @function countXChars
+ * @memberOf module:gen-ui/social-text
+ */
 export function countXChars(text: string): number {
   return xCharStatus(text).weightedLength
 }
@@ -104,12 +173,19 @@ export function countXChars(text: string): number {
 /* ---------------- LinkedIn "…see more" fold ---------------- */
 
 /**
- * An ESTIMATE of the feed fold: the feed clamps a post to about three
- * rendered lines and also to a character budget, whichever runs out first.
- * LinkedIn publishes neither number; these are the widely reproduced 2026
- * measurements (about 210 characters on desktop, 140 in the mobile app,
- * 3 lines on both, blank lines spend a whole line). Characters per line follow
- * from the budget. Every surface that shows the result labels it an estimate.
+ * An ESTIMATE of the feed fold budgets per device.
+ * @description Fold budgets LinkedIn's feed is estimated to apply.
+ * @summary The feed clamps a post to about three rendered lines and also to a
+ * character budget, whichever runs out first. LinkedIn publishes neither
+ * number; these are the widely reproduced 2026 measurements (about 210
+ * characters on desktop, 140 in the mobile app, 3 lines on both, blank lines
+ * spend a whole line). Characters per line follow from the budget. Every
+ * surface that shows the result labels it an estimate.
+ * @const LINKEDIN_FOLD
+ * @type {Object}
+ * @property {Object} desktop Desktop budget: 210 chars, 3 lines, 70 chars/line.
+ * @property {Object} mobile Mobile budget: 140 chars, 3 lines, 47 chars/line.
+ * @memberOf module:gen-ui/social-text
  */
 export const LINKEDIN_FOLD = {
   desktop: { chars: 210, lines: 3, charsPerLine: 70 },
@@ -123,6 +199,15 @@ export const LINKEDIN_FOLD = {
  */
 export type LinkedInDevice = keyof typeof LINKEDIN_FOLD
 
+/**
+ * Result of folding one post at LinkedIn's estimated feed fold.
+ * @description What survives the fold and why it was cut.
+ * @summary Produced by {@link linkedInFold}; `visible` is the text shown
+ * above "…see more", `cutBy` names the budget that ran out first, and
+ * `truncated` is false when the whole post fits.
+ * @interface LinkedInFold
+ * @memberOf module:gen-ui/social-text
+ */
 export interface LinkedInFold {
   /** Text shown above "…see more" (the whole text when nothing is hidden). */
   visible: string
@@ -134,7 +219,16 @@ export interface LinkedInFold {
   cutBy: 'chars' | 'lines' | null
 }
 
-/** Code point length, the unit LinkedIn's limits are quoted in. */
+/**
+ * Code point length, the unit LinkedIn's limits are quoted in.
+ * @description Count a post's characters in code points.
+ * @summary LinkedIn quotes its limits in code points, not UTF-16 units, so
+ * astral-plane characters (emoji) count once here.
+ * @param {string} text The post text.
+ * @return {number} The code point length.
+ * @function countLinkedInChars
+ * @memberOf module:gen-ui/social-text
+ */
 export function countLinkedInChars(text: string): number {
   return Array.from(text).length
 }
@@ -147,10 +241,17 @@ function snapToWordBoundary(chars: string[], cut: number): number {
 }
 
 /**
- * Where LinkedIn puts "…see more" for this text on this device. Each logical
- * line (split on `\n`) spends `ceil(length / charsPerLine)` rendered lines,
- * and an empty line spends one. A visible tail of blank lines is dropped
- * (LinkedIn shows a two-line preview when the third line is blank).
+ * Where LinkedIn puts "…see more" for this text on this device.
+ * @description Fold a post at LinkedIn's estimated feed fold.
+ * @summary Each logical line (split on `\n`) spends
+ * `ceil(length / charsPerLine)` rendered lines, and an empty line spends one.
+ * A visible tail of blank lines is dropped (LinkedIn shows a two-line preview
+ * when the third line is blank). The result is an estimate; surfaces label it.
+ * @param {string} text The post text.
+ * @param {LinkedInDevice} [device='desktop'] Which fold budget to apply.
+ * @return {LinkedInFold} The visible text, cut reason and counts.
+ * @function linkedInFold
+ * @memberOf module:gen-ui/social-text
  */
 export function linkedInFold(text: string, device: LinkedInDevice = 'desktop'): LinkedInFold {
   const budget = LINKEDIN_FOLD[device]

@@ -58,6 +58,12 @@ import type {
 
 const NOW = 1700000000000;
 
+/**
+ * @description Names of every method of the harness API the fake must implement.
+ * @summary Adding a method to `HarnessUiApi` requires adding it here too, so
+ * a missing fake implementation fails the type check instead of the test.
+ * @typedef {('board'|'boardSources'|'boardIntake'|'tasks'|'createTask'|'updateTask'|'transitionTask'|'decomposeTask'|'taskDependencies'|'setTaskDependencies'|'graph'|'validateGraph'|'projects'|'project'|'createProject'|'updateProject'|'workspaces'|'workspaceFiles'|'workspaceFile'|'agents'|'agent'|'createAgent'|'updateAgent'|'publishAgent'|'agentVersions'|'testAgent'|'workflows'|'workflow'|'createWorkflow'|'updateWorkflow'|'deleteWorkflow'|'validateWorkflowDocument'|'publishWorkflow'|'workflowVersions'|'runWorkflow'|'workflowRuns'|'workflowRun'|'resumeWorkflowRun')} HarnessApiMethod
+ */
 export type HarnessApiMethod =
   | "board"
   | "boardSources"
@@ -98,12 +104,24 @@ export type HarnessApiMethod =
   | "workflowRun"
   | "resumeWorkflowRun";
 
+/**
+ * @description A synchronous fake of the full harness API.
+ * @summary Every {@link HarnessApiMethod} maps to a vitest `Mock`, so specs
+ * can assert calls or override return values per test.
+ * @typedef {Object} FakeHarnessApi
+ */
 export type FakeHarnessApi = Record<HarnessApiMethod, Mock>;
 
 /**
  * Translation stub: returns the key itself, with any interpolation params
- * appended in a stable `key param=value` shape. That keeps every rendered
- * label non-empty for axe while remaining fully deterministic.
+ * appended in a stable `key param=value` shape.
+ * @description Build a deterministic `TranslateService` stub for specs.
+ * @summary Returns the key itself, with interpolation params appended in a
+ * stable `key param=value` shape, so every rendered label stays non-empty for
+ * axe while remaining fully deterministic. The language-change observables
+ * complete the surface {@link DcfTranslatePipe} subscribes to.
+ * @return {Object} A minimal `TranslateService`-shaped stub.
+ * @function createTranslateStub
  */
 export function createTranslateStub(): {
   instant: Mock;
@@ -137,6 +155,14 @@ export function createTranslateStub(): {
   };
 }
 
+/**
+ * @description a fake {@link TaskView} for specs.
+ * @summary Merges `overrides` onto a minimal local task; `id`, `title` and
+ * `status` are required, the rest default to blank audit metadata.
+ * @param {Partial<TaskView>} overrides Field overrides; `id`, `title` and `status` are required.
+ * @return {TaskView} The assembled task view.
+ * @function taskView
+ */
 export function taskView(
   overrides: Partial<TaskView> & { id: string; title: string; status: TaskStatus }
 ): TaskView {
@@ -157,6 +183,16 @@ export function taskView(
   };
 }
 
+/**
+ * @description a fake {@link BoardColumnView} for specs.
+ * @summary Returns `{ id, title: id, statuses, tasks }`; the column title
+ * defaults to the id.
+ * @param {string} id The column id, also the default title.
+ * @param {Array<TaskStatus>} statuses The statuses grouped by the column.
+ * @param {Array<TaskView>} [tasks] The tasks shown in the column.
+ * @return {BoardColumnView} The assembled column view.
+ * @function boardColumn
+ */
 export function boardColumn(
   id: string,
   statuses: TaskStatus[],
@@ -165,6 +201,15 @@ export function boardColumn(
   return { id, title: id, statuses, tasks };
 }
 
+/**
+ * @description a fake {@link BoardView} for specs.
+ * @summary Assembles columns with their source descriptors; both default to
+ * empty so a bare board renders its empty state.
+ * @param {Array<BoardColumnView>} [columns] The board columns.
+ * @param {Array<BoardSourceDescriptor>} [sources] The configured board sources.
+ * @return {BoardView} The assembled board view.
+ * @function boardView
+ */
 export function boardView(
   columns: BoardColumnView[] = [],
   sources: BoardSourceDescriptor[] = []
@@ -172,6 +217,14 @@ export function boardView(
   return { columns, sources };
 }
 
+/**
+ * @description a fake {@link TaskGraphView} for specs.
+ * @summary Merges `overrides` onto an empty graph (`nodes`, `edges` and
+ * `order` all empty).
+ * @param {Partial<TaskGraphView>} [overrides] Field overrides.
+ * @return {TaskGraphView} The assembled graph view.
+ * @function graphView
+ */
 export function graphView(
   overrides: Partial<TaskGraphView> = {}
 ): TaskGraphView {
@@ -183,6 +236,14 @@ export function graphView(
   };
 }
 
+/**
+ * @description a fake {@link ProjectView} for specs.
+ * @summary Merges `overrides` onto a team-visibility project; `id`, `name`
+ * and `key` are required.
+ * @param {Partial<ProjectView>} overrides Field overrides; `id`, `name` and `key` are required.
+ * @return {ProjectView} The assembled project view.
+ * @function projectView
+ */
 export function projectView(
   overrides: Partial<ProjectView> & { id: string; name: string; key: string }
 ): ProjectView {
@@ -197,6 +258,14 @@ export function projectView(
   };
 }
 
+/**
+ * @description a fake {@link WorkspaceView} for specs.
+ * @summary Merges `overrides` onto a workspace whose `path` and `title`
+ * derive from the required `workspaceId`; timestamps are fixed at `NOW`.
+ * @param {Partial<WorkspaceView>} overrides Field overrides; `workspaceId` is required.
+ * @return {WorkspaceView} The assembled workspace view.
+ * @function workspaceView
+ */
 export function workspaceView(
   overrides: Partial<WorkspaceView> & { workspaceId: string }
 ): WorkspaceView {
@@ -210,6 +279,14 @@ export function workspaceView(
   };
 }
 
+/**
+ * @description a fake {@link WorkspaceDirectoryResult} for specs.
+ * @summary Merges `overrides` onto a one-level, untruncated listing of the
+ * workspace root.
+ * @param {Partial<WorkspaceDirectoryResult>} [overrides] Field overrides.
+ * @return {WorkspaceDirectoryResult} The assembled directory listing.
+ * @function directoryResult
+ */
 export function directoryResult(
   overrides: Partial<WorkspaceDirectoryResult> = {}
 ): WorkspaceDirectoryResult {
@@ -222,6 +299,14 @@ export function directoryResult(
   };
 }
 
+/**
+ * @description a fake {@link WorkspaceFileText} for specs.
+ * @summary Merges `overrides` onto a complete first window of a small file
+ * (`hello`, one line, eof reached).
+ * @param {Partial<WorkspaceFileText>} [overrides] Field overrides.
+ * @return {WorkspaceFileText} The assembled file-text window.
+ * @function fileText
+ */
 export function fileText(
   overrides: Partial<WorkspaceFileText> = {}
 ): WorkspaceFileText {
@@ -458,9 +543,15 @@ export function workflowValidation(
 }
 
 /**
- * Builds a fully stubbed `HarnessUiApi`. Every method returns a synchronous
- * `of(...)` empty value unless the caller overrides it, so no test reaches the
- * network and no observable timing is involved.
+ * Builds a fully stubbed `HarnessUiApi`.
+ * @description Create a synchronous fake of the whole harness API.
+ * @summary Every method returns a synchronous `of(...)` value (empty for
+ * collections, a representative view for single reads) unless the caller
+ * overrides it, so no test reaches the network and no observable timing is
+ * involved.
+ * @param {Partial<Record<HarnessApiMethod, Mock>>} [overrides] Per-method mock overrides.
+ * @return {FakeHarnessApi} The fake API.
+ * @function createFakeHarnessApi
  */
 export function createFakeHarnessApi(
   overrides: Partial<Record<HarnessApiMethod, Mock>> = {}
@@ -535,6 +626,15 @@ export function createFakeHarnessApi(
   return base;
 }
 
+/**
+ * @description TestBed providers shared by the harness component specs.
+ * @summary Supplies the fake {@link HarnessUiApi}, a deterministic translate
+ * stub, and inert `Router`/`ActivatedRoute` stand-ins for the services the
+ * harness pages inject (`NgxRouterService`).
+ * @param {FakeHarnessApi} api The fake API returned by {@link createFakeHarnessApi}.
+ * @return {Array<Provider>} The provider list.
+ * @function harnessTestProviders
+ */
 export function harnessTestProviders(api: FakeHarnessApi): Provider[] {
   // Components reachable from the harness pages inject NgxRouterService,
   // which requires Router and ActivatedRoute; provide inert stand-ins.
@@ -560,6 +660,16 @@ export function harnessTestProviders(api: FakeHarnessApi): Provider[] {
   ];
 }
 
+/**
+ * @description Mount a component under test with its inputs.
+ * @summary Creates the fixture through `TestBed`, sets every entry of
+ * `inputs` with `setInput`, and runs one change detection before returning.
+ * @template T The component type.
+ * @param {Type<T>} type The component class.
+ * @param {Record<string, unknown>} [inputs] Input values set before the first detection.
+ * @return {ComponentFixture<T>} The mounted fixture.
+ * @function mountHarness
+ */
 export function mountHarness<T>(
   type: Type<T>,
   inputs: Record<string, unknown> = {}
@@ -572,15 +682,30 @@ export function mountHarness<T>(
   return fixture;
 }
 
+/**
+ * @description The rendered root element of a mounted fixture.
+ * @summary Casts `fixture.nativeElement` to `HTMLElement` for queries.
+ * @template T The component type.
+ * @param {ComponentFixture<T>} fixture The mounted fixture.
+ * @return {HTMLElement} The fixture's host element.
+ * @function harnessRoot
+ */
 export function harnessRoot<T>(fixture: ComponentFixture<T>): HTMLElement {
   return fixture.nativeElement as HTMLElement;
 }
 
 /**
  * Flushes the microtask that Angular 21's signal/`ngModel` pipeline schedules
- * and runs one more change detection. TestBed-based component specs that read
- * `ngModel`-bound DOM values or subscribe-then-render status text need this
- * after mounting or dispatching an event.
+ * and runs one more change detection.
+ * @description Settle a fixture after mounting or dispatching an event.
+ * @summary Awaits `whenStable` plus one microtask and runs change detection.
+ * TestBed-based component specs that read `ngModel`-bound DOM values or
+ * subscribe-then-render status text need this after mounting or dispatching
+ * an event.
+ * @template T The component type.
+ * @param {ComponentFixture<T>} fixture The mounted fixture.
+ * @return {Promise<void>} Resolves once the fixture is settled.
+ * @function settleFixture
  */
 export async function settleFixture<T>(
   fixture: ComponentFixture<T>
@@ -590,6 +715,14 @@ export async function settleFixture<T>(
   fixture.detectChanges();
 }
 
+/**
+ * @description Collapse whitespace in a text node for assertions.
+ * @summary Replaces every whitespace run with one space and trims the ends,
+ * so assertions survive template line breaks.
+ * @param {string|null|undefined} value The raw text.
+ * @return {string} The normalized text.
+ * @function normalizeText
+ */
 export function normalizeText(value: string | null | undefined): string {
   return (value ?? "").replace(/\s+/g, " ").trim();
 }
@@ -604,11 +737,29 @@ export function normalizeText(value: string | null | undefined): string {
  * read the component source instead of `getComputedStyle`.
  *
  * @param relativePath - repository-relative path to the `.component.ts` file.
+ * @description Read a component's declared source, styles included.
+ * @summary jsdom does not apply Angular's emulated-encapsulation stylesheet
+ * to the rendered tree and the jest preset drops inline `styles` from the
+ * compiled component definition, so specs that need to assert a visual
+ * contract which cannot be measured in jsdom (dash patterns, minimum heights,
+ * font floors) read the component source instead of `getComputedStyle`.
+ * @return {string} The component source text.
+ * @function componentStyles
  */
 export function componentStyles(relativePath: string): string {
   return readFileSync(join(process.cwd(), relativePath), "utf8");
 }
 
+/**
+ * @description Find a button by its exact visible text.
+ * @summary Queries every `button` under the fixture root and returns the one
+ * whose normalized text equals `text`, or `null`.
+ * @template T The component type.
+ * @param {ComponentFixture<T>} fixture The mounted fixture.
+ * @param {string} text The expected visible label.
+ * @return {HTMLButtonElement|null} The button, or `null` when absent.
+ * @function buttonByText
+ */
 export function buttonByText<T>(
   fixture: ComponentFixture<T>,
   text: string
@@ -622,9 +773,15 @@ export function buttonByText<T>(
 
 /**
  * Runs the WCAG A/AA axe rules against the mounted component and asserts there
- * are no violations. `color-contrast` is disabled because jsdom cannot resolve
- * computed colours; every other accessibility rule relevant to a component is
- * exercised for real.
+ * are no violations.
+ * @description Assert a mounted component passes axe-core WCAG A/AA.
+ * @summary `color-contrast` is disabled because jsdom cannot resolve computed
+ * colours; every other accessibility rule relevant to a component is
+ * exercised for real. The host is temporarily attached to `document.body`
+ * when it is not already in the document.
+ * @param {HTMLElement} host The rendered component host.
+ * @return {Promise<void>} Rejects the assertion when violations exist.
+ * @function expectNoAxeViolations
  */
 export async function expectNoAxeViolations(host: HTMLElement): Promise<void> {
   const attached = !document.body.contains(host);
@@ -648,7 +805,13 @@ export async function expectNoAxeViolations(host: HTMLElement): Promise<void> {
   }
 }
 
-/** Lightweight stand-in for the CodeMirror-backed editor. */
+/**
+ * Lightweight stand-in for the CodeMirror-backed editor.
+ * @description Stub of the code editor child used by the workspaces spec.
+ * @summary Renders the current code and its aria label in a `pre` so specs
+ * can assert editor state without loading CodeMirror.
+ * @class StubCodeEditorComponent
+ */
 @Component({
   selector: "app-code-editor",
   standalone: true,
@@ -661,7 +824,13 @@ export class StubCodeEditorComponent {
   @Input() placeholder: string | null = null;
 }
 
-/** Lightweight stand-in for the Ionic terminal surface. */
+/**
+ * Lightweight stand-in for the Ionic terminal surface.
+ * @description Stub of the terminal surface child used by the workspaces spec.
+ * @summary Renders the title in a `role="log"` element, mirroring the real
+ * surface's disabled and aria-label wiring.
+ * @class StubTerminalSurfaceComponent
+ */
 @Component({
   selector: "ngx-decaf-terminal-surface",
   standalone: true,
@@ -681,6 +850,11 @@ export class StubTerminalSurfaceComponent {
 /**
  * Lightweight stand-in for `ngx-decaf-kanban-board` used only where the real CDK
  * drag-drop surface is irrelevant to the page shell under test.
+ * @description Stub of the kanban board child used by the harness board spec.
+ * @summary Renders the columns' tasks as buttons, keeps the loading/empty
+ * states, and re-emits `taskSelected` so the page shell's selection wiring is
+ * exercised without the CDK drag-drop surface.
+ * @class StubKanbanBoardComponent
  */
 @Component({
   selector: "ngx-decaf-kanban-board",

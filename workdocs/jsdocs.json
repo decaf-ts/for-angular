@@ -27,7 +27,16 @@
       "./src/agent",
       "./src/cron",
       "./src/storyboard",
-      "./src/files"
+      "./src/builders",
+      "./src/calendar",
+      "./src/camera",
+      "./src/scanner",
+      "./src/files",
+      "./src/gen-ui",
+      "./src/harness-ui",
+      "./src/primitives",
+      "./src/slots",
+      "./src/terminal"
     ],
     "exclude": [
       "cli.(ts|js)"

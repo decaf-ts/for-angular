@@ -1,4 +1,9 @@
 /**
+ * @module calendar/components/calendar/theme
+ * @description Types, theme contract and locale labels of the calendar entry point.
+ */
+
+/**
  * Day of the week used as the first column of the month grid.
  *
  * `0` is Sunday and `1` is Monday, matching `Date.prototype.getDay()`.

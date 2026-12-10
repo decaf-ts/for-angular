@@ -1,3 +1,7 @@
+/**
+ * @module calendar/components/calendar/calendar.component
+ * @description Month-grid calendar component module.
+ */
 import { CommonModule } from '@angular/common';
 import {
   ChangeDetectionStrategy,

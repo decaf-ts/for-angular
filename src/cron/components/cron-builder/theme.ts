@@ -1,5 +1,5 @@
 /**
- * @module lib/components/cron-builder/theme
+ * @module cron/components/cron-builder/theme
  * @description Theme and type definitions for the cron builder component.
  * @summary Holds the {@link ICronBuilderTheme} class-slot contract, the {@link CronFieldKey}
  * union, the default cron constants and the interval parsing helper used by

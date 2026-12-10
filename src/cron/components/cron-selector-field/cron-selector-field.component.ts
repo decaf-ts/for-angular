@@ -1,5 +1,5 @@
 /**
- * @module lib/components/cron-selector-field/cron-selector-field.component
+ * @module cron/components/cron-selector-field/cron-selector-field.component
  * @description Cron schedule form field component module.
  * @summary Exposes {@link DcfCronSelectorFieldComponent}, a CRUD form field wrapping
  * {@link DcfCronBuilderComponent}: the schedule is required-by-default and, when `allowEmpty` is

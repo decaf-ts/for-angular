@@ -1,3 +1,4 @@
+/** @module calendar/public-api */
 /**
  * Public API for the `@decaf-ts/for-angular/calendar` secondary entry point.
  *
