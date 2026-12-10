@@ -6,8 +6,9 @@ touching the component internals.
 ## What it is
 
 The toast content (message, header, icon, color variants, buttons, layouts) as a persistent block in the
-page flow: a normal `div`, not an overlay. No position, no timer, no animation, no engine present/dismiss
-lifecycle, never moved to `document.body`. The close button hides the block. Registered via `@Dynamic()`.
+page flow: a normal `div`, not an overlay. No position, no timer, no engine present/dismiss
+lifecycle, never moved to `document.body`. The close button hides the block with a short leave fade.
+Registered via `@Dynamic()`.
 
 Approach: standalone component (option b), NOT a subclass of `DcfToastComponent`. The toast owns an
 auto-dismiss timer, animation phases, dismiss promises and an overlay lifecycle driven by `isOpen`; none can be
@@ -27,6 +28,7 @@ are reproduced here. Shared types (`ToastColor`, `ToastLayout`, `IToastButton`, 
   [layout]="'baseline'"                <!-- 'baseline' | 'stacked' -->
   [buttons]="[{ text: 'Undo', handler, role, icon, color, fill, side }]"
   [closable]="true"                    <!-- false: no close button -->
+  [animated]="true"                    <!-- false: no enter/leave animation -->
   [borders]="false"                    <!-- true: border takes the color -->
   [className]="'extra'"
   [baseClassName]="..."                <!-- overrides the theme base slot -->
@@ -40,6 +42,11 @@ are reproduced here. Shared types (`ToastColor`, `ToastLayout`, `IToastButton`, 
 
 - Close button (and any action button whose handler does not return `false`) sets `visible` to `false` and
   emits `closeEvent` once with the button role (`cancel` for the close button).
+- Leave animation: when animated (default), the block fades/slides out over ~200ms (`dcf-alert-leave`
+  keyframes in `alert.component.scss`, applied through the native `animate.leave` binding) and the DOM
+  removal waits for `animationend`; `closeEvent` still emits immediately. `animated: false` removes the
+  element right away. `prefers-reduced-motion` is covered by the global guard in
+  `src/assets/theme/utils/a11y.scss` — no per-component media query.
 - Setting `visible` back to `true` renders the block again.
 - Role: `role="alert"` for `danger` and `warning` (`ALERT_ASSERTIVE_COLORS` in `theme.ts`), `role="status"`
   otherwise.
@@ -48,8 +55,10 @@ are reproduced here. Shared types (`ToastColor`, `ToastLayout`, `IToastButton`, 
 
 ## Differences from the toast
 
-No `isOpen`, `duration`, `position`, `animated`, `translucent`, `keyboardClose`; no `present()`/`dismiss()`, no
+No `isOpen`, `duration`, `position`, `translucent`, `keyboardClose`; no `present()`/`dismiss()`, no
 lifecycle events, no `NgxToast`-style helper. The close button shows with action buttons too (toast replaces it).
+`animated` exists here too, with the same default (`true`), but the implementation is the native
+`animate.enter`/`animate.leave` bindings, not the toast's animation phases.
 
 ## Gotchas
 
@@ -59,4 +68,5 @@ lifecycle events, no `NgxToast`-style helper. The close button shows with action
 
 ## Spec
 
-`alert.component.spec.ts` (content, variants, layouts, no overlay behavior, close/reopen, roles, theme contract).
+`alert.component.spec.ts` (content, variants, layouts, no overlay behavior, close/reopen, leave animation,
+roles, theme contract).

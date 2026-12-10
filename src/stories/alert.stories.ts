@@ -25,6 +25,7 @@ const meta: Meta<DcfAlertComponent> = {
       layout: 'baseline',
       closable: true,
       borders: false,
+      animated: true,
       closeEvent: fn(),
     },
     argTypes: {
@@ -51,6 +52,10 @@ const meta: Meta<DcfAlertComponent> = {
       },
       closable: { control: 'boolean', description: 'Shows the close button' },
       borders: { control: 'boolean', description: 'Border takes the color' },
+      animated: {
+        control: 'boolean',
+        description: 'Runs the enter/leave animations (close still emits closeEvent immediately)',
+      },
     },
   }),
 };
@@ -138,8 +143,9 @@ export const LongContent: Story = {
 };
 
 /**
- * Close and reopen: the close button hides the block (`visible` becomes false, `closeEvent` fires)
- * and the host button sets `visible` back to true (two-way binding).
+ * Close and reopen: the close button hides the block through the leave fade (`visible` becomes
+ * false, `closeEvent` fires immediately) and the host button sets `visible` back to true
+ * (two-way binding, enter fade on the way back).
  */
 export const CloseAndReopen: Story = {
   name: 'Close and reopen',

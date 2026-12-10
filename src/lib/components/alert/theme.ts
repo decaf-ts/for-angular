@@ -24,6 +24,8 @@ import type { ToastLayout } from '../../shared/types';
  * @property {Readonly<Record<ToastLayout, string>>} buttonsStart - Leading action group per layout.
  * @property {Readonly<Record<ToastLayout, string>>} buttonsEnd - Trailing action group per layout.
  * @property {Readonly<Record<ToastLayout, string>>} close - Close button per layout, with focus ring.
+ * @property {Readonly<Record<'enter' | 'leave', string>>} animation - Animation classes applied by the
+ * native `animate.enter`/`animate.leave` bindings; the keyframes live in `alert.component.scss`.
  * @property {Readonly<Record<string, string>>} icon - Icon badge colors per color value plus `default`.
  * @interface IAlertTheme
  * @memberOf module:lib/components/alert/theme
@@ -39,6 +41,7 @@ export interface IAlertTheme {
   readonly buttonsStart: Readonly<Record<ToastLayout, string>>;
   readonly buttonsEnd: Readonly<Record<ToastLayout, string>>;
   readonly close: Readonly<Record<ToastLayout, string>>;
+  readonly animation: Readonly<Record<'enter' | 'leave', string>>;
   readonly icon: Readonly<Record<string, string>>;
 }
 
@@ -103,6 +106,10 @@ export const alertTheme: IAlertTheme = {
   close: {
     baseline: `alert-close ms-auto -mx-1.5 -my-1.5 !p-1.5 !min-h-0 !h-8 !w-8 ${closeFocus}`,
     stacked: `alert-close absolute top-3 right-3 !p-1.5 !min-h-0 !h-8 !w-8 ${closeFocus}`,
+  },
+  animation: {
+    enter: 'dcf-alert-enter',
+    leave: 'dcf-alert-leave',
   },
   icon: {
     success: 'text-success bg-success-tint dark:bg-success/20 dark:text-success-tint',

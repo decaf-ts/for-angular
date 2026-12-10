@@ -2,6 +2,8 @@
   <div
     [class]="elementClass"
     [attr.role]="role()"
+    [animate.enter]="animated() ? theme.animation.enter : ''"
+    [animate.leave]="animated() ? theme.animation.leave : ''"
   >
     @if (startButtons().length > 0) {
       <div [class]="theme.buttonsStart[layout()]">

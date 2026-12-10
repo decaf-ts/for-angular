@@ -111,6 +111,26 @@ describe('DcfAlertComponent', () => {
       expect(spy).toHaveBeenCalledWith({ data: undefined, role: 'cancel' });
     });
 
+    it('keeps close() immediate in tests while the leave binding defers DOM removal in real browsers', async () => {
+      // jsdom has no Element.getAnimations, so Angular treats `animate.leave` as unsupported and
+      // removes the element right away (same behavior the loading spec documents). In a real
+      // browser the leave class holds the removal until `animationend`; `closeEvent` still emits
+      // immediately on both paths. Reduced motion is the global a11y guard's concern
+      // (src/assets/theme/utils/a11y.scss) — no per-component media query here.
+      const spy = vi.fn();
+      component.closeEvent.subscribe(spy);
+      expect(alertTheme.animation.enter).toBe('dcf-alert-enter');
+      expect(alertTheme.animation.leave).toBe('dcf-alert-leave');
+
+      const closeEl = fixture.nativeElement.querySelector('.alert-close') as HTMLElement;
+      (closeEl.querySelector('button') ?? closeEl).click();
+      fixture.detectChanges();
+
+      expect(component.visible()).toBe(false);
+      expect(spy).toHaveBeenCalledTimes(1);
+      expect(surface()).toBeNull();
+    });
+
     it('close() is a no-op when already hidden', async () => {
       const spy = vi.fn();
       component.closeEvent.subscribe(spy);
@@ -280,6 +300,7 @@ describe('DcfAlertComponent', () => {
         'buttonsStart',
         'buttonsEnd',
         'close',
+        'animation',
         'icon',
       ] as const) {
         strings.push(...Object.values(alertTheme[key]));

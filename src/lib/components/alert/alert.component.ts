@@ -85,6 +85,12 @@ export class DcfAlertComponent {
   readonly closable = input<boolean>(true);
 
   /**
+   * @description Runs the enter/leave animations when the alert is shown and closed.
+   * @summary Mirrors the loading overlay `animated` input; `false` removes the element immediately.
+   */
+  readonly animated = input<boolean>(true);
+
+  /**
    * @description Header text above the message.
    * @summary Optional short heading.
    */
