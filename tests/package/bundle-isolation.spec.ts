@@ -70,16 +70,37 @@ const FEATURE_SPECIFIERS: Record<string, string[]> = {
   ],
   './cron': ['cronstrue', 'cronstrue/i18n'],
   './diagrams': ['@decaf-ts/as-graph/shared', 'ng-diagram'],
+  './files': [],
   './gantt': ['@worktile/gantt', 'date-fns/locale'],
+  './gen-ui': [
+    'twitter-text/dist/configs.js',
+    'twitter-text/dist/extractUrlsWithIndices.js',
+    'twitter-text/dist/parseTweet.js',
+  ],
+  './harness-ui': [],
   './kanban': ['@angular/cdk/drag-drop'],
   './math': ['mathlive'],
+  './primitives': [],
   './scrum': [],
+  './slots': [],
   './storyboard': [],
+  './terminal': [],
 };
 
 const CROSS_ENTRY_SPECIFIERS: Record<string, string[]> = {
-  './agent': ['@decaf-ts/for-angular/code-editor', '@decaf-ts/for-angular/diagrams'],
+  './agent': [
+    '@decaf-ts/for-angular/code-editor',
+    '@decaf-ts/for-angular/diagrams',
+    '@decaf-ts/for-angular/gen-ui',
+  ],
+  './files': ['@decaf-ts/for-angular/agent'],
+  './harness-ui': [
+    '@decaf-ts/for-angular/code-editor',
+    '@decaf-ts/for-angular/kanban',
+    '@decaf-ts/for-angular/terminal',
+  ],
   './scrum': ['@decaf-ts/for-angular/kanban'],
+  './terminal': ['@decaf-ts/for-angular/agent'],
 };
 
 const NON_SCRUM_FEATURE_DIRECTORIES = [
@@ -90,10 +111,16 @@ const NON_SCRUM_FEATURE_DIRECTORIES = [
   'diagrams',
   'charts',
   'code-editor',
+  'files',
+  'gen-ui',
+  'harness-ui',
   'math',
   'barcode',
   'cron',
+  'primitives',
+  'slots',
   'storyboard',
+  'terminal',
 ];
 
 const OPTIONAL_PEER_PACKAGES = [

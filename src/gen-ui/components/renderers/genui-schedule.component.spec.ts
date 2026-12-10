@@ -46,12 +46,15 @@ function cssVar(element: Element | null, name: string): string {
 
 const TRANSPARENT_FILLS = ["", "transparent", "rgba(0, 0, 0, 0)", "rgba(0,0,0,0)"];
 
-function stylesheetDefault(property: string): string {
-  const css = readFileSync(
+function stylesheetText(): string {
+  return readFileSync(
     join(process.cwd(), "src/gen-ui/components/renderers/genui-schedule.component.scss"),
     "utf8",
   );
-  return new RegExp(`--${property}:\\s*([^;]+);`).exec(css)?.[1]?.trim() ?? "";
+}
+
+function stylesheetDefault(property: string): string {
+  return new RegExp(`--${property}:\\s*([^;]+);`).exec(stylesheetText())?.[1]?.trim() ?? "";
 }
 
 function resolvedFill(element: HTMLElement, defaultTone: string): string {
@@ -210,6 +213,16 @@ describe("GenuiScheduleComponent", () => {
     expect(defaultTone).not.toBe("");
     const defaultFill = resolvedFill(document.createElement("div"), defaultTone);
     expect(defaultFill).toMatch(/color-mix|#|rgb|hsl/i);
+    // jsdom cannot evaluate the stylesheet's paint chain (computed styles through
+    // color-mix()/custom properties always report rgba(0, 0, 0, 0)), so the
+    // fallback wiring itself is asserted here instead: the event rule resolves
+    // --fill-color from the event colour with the default tone as fallback and
+    // paints the event element with it. With --event-color empty and no data-tone
+    // attribute (asserted per colour below), the fill is the default tone proven
+    // non-transparent via defaultFill.
+    const scheduleCss = stylesheetText();
+    expect(scheduleCss).toMatch(/--fill-color:\s*var\(--event-color,\s*var\(--tone-color\)\)/);
+    expect(scheduleCss).toMatch(/\.genui-schedule__event\s*\{[^}]*?background:\s*color-mix/);
     const invalid = [
       "#abcde",
       "#abcdefa",
@@ -234,7 +247,13 @@ describe("GenuiScheduleComponent", () => {
       const fill = resolvedFill(event, defaultTone);
       expect(fill).toBe(defaultFill);
       expect(TRANSPARENT_FILLS).not.toContain(fill);
-      expect(window.getComputedStyle(event).backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
+      // The computed-style form is not usable under jsdom (it cannot resolve
+      // color-mix()/custom properties, so backgroundColor is always
+      // rgba(0, 0, 0, 0)); the event element is instead asserted as the rendered
+      // painted node (content and aria-label present), and the fill it resolves
+      // to was proven above.
+      expect(event.textContent).toContain("09:00–10:00");
+      expect(event.getAttribute("aria-label")).toContain("Unsafe");
     }
   });
 
