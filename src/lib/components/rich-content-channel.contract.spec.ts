@@ -1,40 +1,24 @@
 /**
  * @module lib/components/rich-content-channel.contract.spec
  * @description Contract lock for the rich-content `[innerHTML]` channel (round-2 assessment, R2-5).
- * @summary The table cell, crud-field value and list-item text bindings intentionally render
+ * @summary The table cell, list-item title and empty-state subtitle bindings intentionally render
  * host/model-supplied HTML through Angular's **default** sanitizer — never the `safeHtml` bypass.
  *
- * Production hosts (e.g. ew-frontend) depend on this channel:
- * - table cells carry icon markup (`<span class="ti ti-qrcode">` + translated label) with the
- *   interaction wired by framework callbacks (`uionclick` → handler `handleClick`), never by
- *   markup attributes;
- * - crud-field values carry icon spans the same way;
- * - list-item/select option texts carry styled markup
- *   (`<span class="dcf-option-description">…</span>`).
- *
- * The default sanitizer keeps such markup (images, icons, structure, safe links) while stripping
- * execution vectors (`script`, event-handler attributes, `javascript:` URLs). The accepted
- * residual is execution-proof content spoofing (fake banner/link from a stored value) — a
- * backend-data trust problem, not a module defect (see `workdocs/security-assessment-round2-report.md`, R2-5).
- *
- * This spec locks the contract from both sides:
- * 1. source level — the channel templates keep plain `[innerHTML]` data bindings and never
- *    import the `safeHtml` bypass (which would disable sanitization entirely);
- * 2. behavior level — Angular's binding + sanitizer semantics hold for the payloads hosts rely
- *    on: markup survives, execution vectors are stripped, plain text renders as text.
+ * The default sanitizer keeps host markup (images, icons, structure, safe links) while stripping
+ * execution vectors (`script`, event-handler attributes, `javascript:` URLs).
  */
 
-import { readFileSync } from 'fs';
-import { join } from 'path';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { NavController } from '@ionic/angular/standalone';
+import { NavController } from '@ionic/angular';
 
 const navControllerMock = {
-  navigateRoot: jest.fn(),
-  navigateForward: jest.fn(),
-  navigateBack: jest.fn(),
+  navigateRoot: vi.fn(),
+  navigateForward: vi.fn(),
+  navigateBack: vi.fn(),
 };
 
 describe('[SECURITY-CONTRACT] R2-5 rich-content [innerHTML] channel', () => {
@@ -42,21 +26,25 @@ describe('[SECURITY-CONTRACT] R2-5 rich-content [innerHTML] channel', () => {
   const channelTemplates: Array<{ file: string; bindings: RegExp[] }> = [
     {
       file: 'table/table.component.html',
-      bindings: [/\[innerHTML\]="col\.value\.value"/],
+      bindings: [/\[innerHTML\]="cell\?\.value"/],
+    },
+    {
+      file: 'list/list-item/list-item.component.html',
+      bindings: [/\[innerHTML\]=/],
+    },
+    {
+      file: 'empty-state/empty-state.component.html',
+      bindings: [/\[innerHTML\]="subtitle\(\) \| translate:/],
     },
     {
       file: 'crud-field/crud-field.component.html',
-      bindings: [/\[innerHTML\]="value"/, /\? value/],
-    },
-    {
-      file: 'list-item/list-item.component.html',
-      bindings: [/\[innerHTML\]="description"/, /\[innerHTML\]="info"/, /\[innerHTML\]="subinfo"/],
+      bindings: [/\[value\]="value\(\)"/],
     },
   ];
 
-  it('channel templates keep plain [innerHTML] data bindings and never use the safeHtml bypass', () => {
+  it('channel templates keep plain [innerHTML] or value bindings and never use the safeHtml bypass', () => {
     for (const { file, bindings } of channelTemplates) {
-      const source = readFileSync(join(__dirname, file), 'utf8');
+      const source = readFileSync(join(process.cwd(), 'src/lib/components', file), 'utf8');
       for (const binding of bindings) {
         expect(source).toMatch(binding);
       }

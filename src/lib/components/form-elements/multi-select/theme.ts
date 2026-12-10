@@ -1,0 +1,120 @@
+/**
+ * @module lib/components/form-elements/multi-select/theme
+ * @description Theme of the multi-select component.
+ * @summary Holds the template class slots consumed by {@link DcfMultiSelectComponent}; shared
+ * slots such as the chevron, the panel and the option rows come from the select theme
+ * (`../select/theme`), never redeclared.
+ */
+import { selectTheme } from '../select/theme';
+
+/**
+ * @description Class map describing the visual contract of the multi-select component.
+ * @summary Every slot is a plain Tailwind class string or a state record; the `trigger` state
+ * entries are appended to `trigger.base` according to the disabled/error inputs.
+ * @property {string} readonlyGroup - Wrapper of the read-only rendering branch.
+ * @property {string} readonlyChipsRow - Chip row shown in the read-only branch.
+ * @property {string} chipStatic - Read-only chip (no remove affordance).
+ * @property {string} readonlyEmpty - Text shown when no value is selected in the read-only branch.
+ * @property {string} row - Control row of each rendering branch.
+ * @property {string} dropdownWrap - Positioning wrapper of the trigger and dropdown panel.
+ * @property {string} triggerCol - Column wrapper holding the trigger and the dropdown panel.
+ * @property {string} triggerWrap - Click/keyboard target wrapping the trigger box.
+ * @property {Readonly<Record<'base' | 'disabled' | 'error' | 'default', string>>} trigger - Trigger
+ * box classes; `base` is always applied and exactly one state entry is appended.
+ * @property {string} chipsWrap - Chip container inside the trigger box.
+ * @property {string} chip - Selected-value chip rendered inside the trigger.
+ * @property {string} chipText - Text span of a selected-value chip.
+ * @property {string} chipRemoveWrap - Wrapper aligning the chip remove affordance.
+ * @property {string} chipRemove - Remove affordance of a chip.
+ * @property {string} chipRemoveIcon - Icon of the chip remove affordance.
+ * @property {string} placeholder - Placeholder text shown when nothing is selected.
+ * @property {string} chevronWrap - Wrapper of the chevron toggle button.
+ * @property {string} chevronButton - Chevron toggle button.
+ * @property {string} chevron - Chevron icon classes; `chevronOpen` is appended when open.
+ * @property {string} chevronOpen - Rotation applied to the chevron while the dropdown is open.
+ * @property {string} dropdown - Options panel.
+ * @property {string} dropdownInner - Inner list wrapper of the options panel.
+ * @property {string} option - Option row classes.
+ * @property {string} optionSelected - Accent classes appended to a selected option row.
+ * @property {string} optionUnselected - Text classes appended to an unselected option row.
+ * @property {string} optionCheck - Check icon of a selected option row.
+ * @property {string} hint - Helper/hint text below the control.
+ * @interface IMultiSelectTheme
+ * @memberOf module:lib/components/form-elements/multi-select/theme
+ */
+export interface IMultiSelectTheme {
+  readonly readonlyGroup: string;
+  readonly readonlyChipsRow: string;
+  readonly chipStatic: string;
+  readonly readonlyEmpty: string;
+  readonly row: string;
+  readonly dropdownWrap: string;
+  readonly triggerCol: string;
+  readonly triggerWrap: string;
+  readonly trigger: Readonly<Record<'base' | 'disabled' | 'error' | 'default', string>>;
+  readonly chipsWrap: string;
+  readonly chip: string;
+  readonly chipText: string;
+  readonly chipRemoveWrap: string;
+  readonly chipRemove: string;
+  readonly chipRemoveIcon: string;
+  readonly placeholder: string;
+  readonly chevronWrap: string;
+  readonly chevronButton: string;
+  readonly chevron: string;
+  readonly chevronOpen: string;
+  readonly dropdown: string;
+  readonly dropdownInner: string;
+  readonly option: string;
+  readonly optionSelected: string;
+  readonly optionUnselected: string;
+  readonly optionCheck: string;
+  readonly hint: string;
+}
+
+/**
+ * @description Theme of the multi-select component.
+ * @summary Annotated with `IMultiSelectTheme` (no slot needs literal key enforcement).
+ * @const multiSelectTheme
+ * @type {IMultiSelectTheme}
+ * @memberOf module:lib/components/form-elements/multi-select/theme
+ */
+export const multiSelectTheme: IMultiSelectTheme = {
+  readonlyGroup: 'space-y-1',
+  readonlyChipsRow: 'flex flex-wrap gap-1.5',
+  chipStatic:
+    'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200',
+  readonlyEmpty: 'text-sm text-gray-500',
+  row: 'w-full',
+  dropdownWrap: 'relative z-20 inline-block w-full',
+  triggerCol: 'relative flex flex-col items-center',
+  triggerWrap: 'w-full',
+  trigger: {
+    base: 'mb-1 flex min-h-11 rounded-lg border py-1.5 pl-3 pr-3 text-sm shadow-theme-xs transition',
+    disabled:
+      'bg-gray-100 opacity-50 text-gray-500 border-gray-300 cursor-not-allowed dark:bg-gray-800 dark:border-gray-700',
+    error:
+      'border-error-500 focus:outline-hidden focus:border-error-300 focus:ring-3 focus:ring-error-500/10 dark:bg-gray-900 dark:border-error-500',
+    default:
+      'border-gray-300 bg-transparent cursor-pointer focus:outline-hidden focus:border-primary-500 focus:ring-3 focus:ring-primary-500/10 dark:border-gray-700 dark:bg-gray-900 dark:focus:border-primary-300',
+  },
+  chipsWrap: 'flex flex-wrap flex-auto items-center gap-1.5',
+  chip: 'group flex items-center justify-center rounded-md bg-gray-100 py-0.5 pl-2 pr-1 text-xs text-gray-800 dark:bg-gray-800 dark:text-white/90',
+  chipText: 'flex-initial max-w-full',
+  chipRemoveWrap: 'flex flex-row-reverse flex-auto',
+  chipRemove: 'pl-1.5 text-gray-500 cursor-pointer hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200',
+  chipRemoveIcon: 'ti ti-x text-xs leading-none',
+  placeholder: 'flex items-center text-sm text-gray-500 dark:text-gray-100 select-none',
+  chevronWrap: 'flex items-center py-1 pl-1 pr-1 w-7',
+  chevronButton:
+    'w-5 h-5 text-primary-shade cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-shade dark:text-primary-tint dark:focus-visible:outline-primary-tint',
+  chevron: selectTheme.chevron,
+  chevronOpen: selectTheme.chevronOpen,
+  dropdown: `${selectTheme.dropdown} overflow-y-auto max-h-60`,
+  dropdownInner: 'flex flex-col py-1',
+  option: selectTheme.option,
+  optionSelected: selectTheme.optionSelected,
+  optionUnselected: selectTheme.optionUnselected,
+  optionCheck: selectTheme.optionCheck,
+  hint: selectTheme.hint,
+};

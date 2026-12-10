@@ -1,0 +1,26 @@
+/**
+ * @module lib/components/form-elements/radio/radio.component.scss
+ * @summary The native input is visually hidden (sr-only) and drives the control through
+ * sibling selectors: the inner dot stays collapsed while unchecked and scales from 0 to 1
+ * only when the radio is checked — the dot is the only inner background the control ever
+ * shows, so there is deliberately no hover state. Size and colour tokens come from Tailwind
+ * utilities in the template; this file only owns the transition and transform behaviour.
+ */
+
+/* Inner dot: collapsed while unchecked; returns to this state instantly (no transition). */
+.radio-dot {
+  transform: scale(0);
+}
+
+/* Checked: the dot scales in to the size set by the template utilities. */
+.radio-input:checked + .radio-control .radio-dot {
+  transform: scale(1);
+  transition: all 0.2s cubic-bezier(0.35, 0.9, 0.4, 0.9);
+}
+
+/* Respect users who opt out of non-essential motion. */
+@media (prefers-reduced-motion: reduce) {
+  .radio-dot {
+    transition: none !important;
+  }
+}

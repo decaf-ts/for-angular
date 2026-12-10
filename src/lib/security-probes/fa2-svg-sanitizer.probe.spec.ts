@@ -1,26 +1,25 @@
 /**
- * SECURITY-REVIEW PROBE — SAA-1630 (Red Team Web Pentester). DO NOT COMMIT.
+ * SECURITY-REVIEW PROBE — SAA-1630 (Red Team Web Pentester).
  *
- * FA-2 runtime re-verification: HTTP SVG → innerHTML in
- * NgxMediaService.loadSvgObserver. The current revision routes responses
- * through sanitizeSvg (XML parse + tag/attr allow-list + #-only hrefs).
- * This battery drives the REAL loadSvgObserver path with a mocked HttpClient
- * and a hostile payload set, then inspects the DOM the browser will build.
+ * FA-2 runtime re-verification: HTTP SVG -> innerHTML in
+ * NgxMediaService.loadSvgObserver.
  */
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { HttpClient } from '@angular/common/http';
 import { of } from 'rxjs';
-import { NgxMediaService } from '../services/NgxMediaService';
+import { NgxMediaService } from '../services/media/media.service';
 
 describe('[SAA-1630 PROBE] FA-2 SVG sanitizer re-verification', () => {
   let service: NgxMediaService;
 
   const XSS = 'window.__fa2Executed=true';
 
+  let mockHttp: { get: ReturnType<typeof vi.fn> };
+
   function loadWith(svg: string): HTMLElement {
-    const mockHttp = { get: jest.fn(() => of(svg)) } as unknown as HttpClient;
+    mockHttp.get.mockReturnValue(of(svg));
     const target = document.createElement('div');
-    service.loadSvgObserver(mockHttp, '/assets/hostile.svg', target);
+    service.loadSvgObserver(mockHttp as unknown as HttpClient, '/assets/hostile.svg', target);
     return target;
   }
 
@@ -43,37 +42,43 @@ describe('[SAA-1630 PROBE] FA-2 SVG sanitizer re-verification', () => {
     'data:image/svg+xml',
   ];
 
-  function expectSanitized(target: HTMLElement) {
+  function expectSanitized(target: HTMLElement): void {
     const html = target.innerHTML.toLowerCase();
     for (const token of FORBIDDEN) {
       expect(html).not.toContain(token);
     }
-    // no external hrefs survive (only #-references)
     const hrefs = Array.from(target.querySelectorAll('[href], [*|href]')).map((el) =>
       (el.getAttribute('href') || el.getAttribute('xlink:href') || '').toLowerCase()
     );
     for (const h of hrefs) {
       expect(h.startsWith('#')).toBe(true);
     }
-    expect((window as any)['__fa2Executed']).toBe(false);
+    expect((window as unknown as Record<string, unknown>)['__fa2Executed']).toBe(false);
   }
 
   beforeAll(() => {
-    (window as any)['__fa2Executed'] = false;
+    (window as unknown as Record<string, unknown>)['__fa2Executed'] = false;
   });
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({}).compileComponents();
+  beforeEach(async () => {
+    mockHttp = { get: vi.fn() };
+    await TestBed.configureTestingModule({
+      providers: [{ provide: HttpClient, useValue: mockHttp }],
+    }).compileComponents();
     service = TestBed.inject(NgxMediaService);
-  }));
+  });
 
   it('drops <script> inside svg', () => {
-    const target = loadWith(`<svg xmlns="http://www.w3.org/2000/svg"><script>${XSS}</script><rect width="1" height="1"/></svg>`);
+    const target = loadWith(
+      `<svg xmlns="http://www.w3.org/2000/svg"><script>${XSS}</script><rect width="1" height="1"/></svg>`
+    );
     expectSanitized(target);
   });
 
   it('drops onload on the svg root', () => {
-    const target = loadWith(`<svg xmlns="http://www.w3.org/2000/svg" onload="${XSS}"><rect width="1" height="1"/></svg>`);
+    const target = loadWith(
+      `<svg xmlns="http://www.w3.org/2000/svg" onload="${XSS}"><rect width="1" height="1"/></svg>`
+    );
     expectSanitized(target);
   });
 
@@ -136,7 +141,7 @@ describe('[SAA-1630 PROBE] FA-2 SVG sanitizer re-verification', () => {
   it('rejects a non-svg root (parsererror / html content)', () => {
     const target = loadWith(`<html><body><img src=x onerror="${XSS}"></body></html>`);
     expect(target.innerHTML).toBe('');
-    const target2 = loadWith(`not xml at all <`);
+    const target2 = loadWith('not xml at all <');
     expect(target2.innerHTML).toBe('');
   });
 

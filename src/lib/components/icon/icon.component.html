@@ -1,128 +1,73 @@
-<div
-  class="dcf-icon-component"
-  #component
->
-  @if (initialized) {
-    @if (button) {
-      <ion-button
-        [attr.aria-label]="ariaLabel || null"
-        [fill]="buttonFill"
-        [shape]="buttonShape"
-        [color]="isDarkMode ? 'light' : color"
-        [size]="size"
+@if (button()) {
+  <button
+    [type]="type()"
+    [disabled]="disabled()"
+    class="inline-flex items-center justify-center"
+    [class]="className()"
+    [ngClass]="buttonClasses()"
+    [class.flip-rtl]="flipRtl()"
+    [attr.aria-label]="ariaLabel() || null"
+    (click)="handleClick($event)"
+  >
+    <div
+      class="icon-border inline-flex"
+      [class.border]="borders()"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        [attr.width]="svgSize()"
+        [attr.height]="svgSize()"
+        [style.width]="svgDimension()"
+        [style.height]="svgDimension()"
+        fill="none"
+        stroke="currentColor"
+        [attr.stroke-width]="stroke()"
+        [attr.stroke]="resolvedColor()"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        [style.color]="resolvedColor()"
+        [attr.aria-hidden]="ariaLabel() ? null : 'true'"
+        [attr.aria-label]="ariaLabel() || null"
+        [attr.role]="ariaLabel() ? 'img' : null"
+        class="tabler-icon ti"
+        [class]="'tabler-icon-' + cleanName() + ' ti-' + cleanName()"
       >
-        @if (type === 'image') {
-          @if (isSvg) {
-            <span
-              aria-hidden="true"
-              [slot]="slot"
-              [class]="color ? 'dcf-color-' + color : ''"
-              [style.width]="width"
-              [ngx-decaf-svg]="name"
-            ></span>
-          } @else {
-            <img
-              aria-hidden="true"
-              alt=""
-              [title]="name"
-              [slot]="slot"
-              [src]="name"
-              [style.width]="width"
-            />
-          }
-        }
-        @if (type === 'ionic') {
-          <ion-icon
-            aria-hidden="true"
-            [slot]="slot"
-            [ios]="name"
-            [md]="name"
-            [color]="isDarkMode ? 'light' : color"
-            [name]="name"
-          />
-        }
-        @if (type === 'icon') {
-          <span
-            aria-hidden="true"
-            [slot]="slot"
-            [class]="
-              'dcf-icon-button dcf-tabler-icon ti ' +
-              name +
-              ' ' +
-              size +
-              ' dcf-color-' +
-              color
-            "
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <use
-                [attr.href]="tablerSpritePath + '#tabler-' + name.slice(3)"
-              ></use>
-            </svg>
-          </span>
-        }
-      </ion-button>
-    } @else {
-      @if (type === 'image') {
-        @if (isSvg) {
-          <span
-            aria-hidden="true"
-            [slot]="slot"
-            [class]="color ? 'dcf-color-' + color : ''"
-            [style.width]="width"
-            [ngx-decaf-svg]="name"
-          ></span>
-        } @else {
-          <img
-            aria-hidden="true"
-            alt=""
-            [title]="name"
-            [slot]="slot"
-            [src]="name"
-            [style.width]="width"
-          />
-        }
-      }
-      @if (type === 'ionic') {
-        <ion-icon
-          aria-hidden="true"
-          [slot]="slot"
-          [ios]="name"
-          [md]="name"
-          [size]="size"
-          [color]="isDarkMode ? 'light' : color"
-          [name]="name"
-        />
-      }
-      @if (type === 'icon') {
-        <span
-          aria-hidden="true"
-          [slot]="slot"
-          [class]="
-            'dcf-tabler-icon ti ' + name + ' ' + size + ' dcf-color-' + color
-          "
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <use
-              [attr.href]="tablerSpritePath + '#tabler-' + name.slice(3)"
-            ></use>
-          </svg>
-        </span>
-      }
-    }
-  }
-</div>
+        <use [attr.href]="spriteHref()"></use>
+      </svg>
+    </div>
+  </button>
+} @else {
+  <span
+    class="inline-flex items-center justify-center"
+    [class]="className()"
+    [ngClass]="fillClasses()"
+    [class.flip-rtl]="flipRtl()"
+  >
+    <div
+      class="icon-border inline-flex"
+      [class.border]="borders()"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        [attr.width]="svgSize()"
+        [attr.height]="svgSize()"
+        [style.width]="svgDimension()"
+        [style.height]="svgDimension()"
+        fill="none"
+        stroke="currentColor"
+        [attr.stroke-width]="stroke()"
+        [attr.stroke]="resolvedColor()"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        [style.color]="resolvedColor()"
+        [attr.aria-hidden]="ariaLabel() ? null : 'true'"
+        [attr.aria-label]="ariaLabel() || null"
+        [attr.role]="ariaLabel() ? 'img' : null"
+        class="tabler-icon ti"
+        [class]="'tabler-icon-' + cleanName() + ' ti-' + cleanName()"
+      >
+        <use [attr.href]="spriteHref()"></use>
+      </svg>
+    </div>
+  </span>
+}

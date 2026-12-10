@@ -1,0 +1,12 @@
+/* Custom elements default to display:inline; block + max-width keep the message
+   inside the parent's width (flex/grid parents included). */
+:host {
+  display: block;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.dcf-error-message {
+  color: var(--dcf-color-danger);
+  font-size: 0.825rem;
+}

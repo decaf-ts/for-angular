@@ -1,0 +1,47 @@
+<ion-content [fullscreen]="true">
+  <div
+    [ngClass]="theme.root"
+    data-testid="decaf-page"
+  >
+    @if (fullscreen()) {
+      <ngx-decaf-container
+        [size]="size()"
+        [fullscreen]="true"
+        [className]="className()"
+      >
+        <ngx-decaf-card [size]="card()">
+          <ng-container [ngTemplateOutlet]="rendered" />
+        </ngx-decaf-card>
+      </ngx-decaf-container>
+    } @else {
+      <ngx-decaf-container
+        [size]="size()"
+        [className]="className()"
+      >
+        <ngx-decaf-card [size]="card()">
+          @if (title()) {
+            <ngx-decaf-card-title
+              className="mb-6"
+              [content]="title()"
+              [translatable]="translatable()"
+            />
+          }
+          <ng-container [ngTemplateOutlet]="rendered" />
+        </ngx-decaf-card>
+      </ngx-decaf-container>
+    }
+  </div>
+</ion-content>
+
+<ng-template #rendered>
+  <ngx-decaf-renderer
+    [tag]="view().tag"
+    [model]="view().model"
+    [operation]="operation()"
+    [modelId]="modelId()"
+    [globals]="view().globals ?? {}"
+    [props]="props() ?? {}"
+    [handlers]="handlers()"
+    (listenEvent)="handleEvent($event, repository)"
+  />
+</ng-template>

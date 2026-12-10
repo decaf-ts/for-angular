@@ -1,5 +1,3 @@
-<section [class]="className">
-  <div [class]="'dcf-container dcf-width-' + size()">
-    <ng-content slot="content"></ng-content>
-  </div>
-</section>
+<div [class]="elementClass">
+  <ng-content />
+</div>

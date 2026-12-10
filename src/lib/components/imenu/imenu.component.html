@@ -1,0 +1,104 @@
+<ion-menu
+  #menuElement
+  [menuId]="menuId() || instanceId()"
+  [contentId]="uid() || contentId()"
+  [type]="type()"
+  [side]="side()"
+  [swipeGesture]="swipeGesture()"
+  [disabled]="disabled()"
+  [class.dcf-collapsable]="collapsible() && !fixed()"
+  [class.dcf-collapsed]="collapsed() && !fixed()"
+  [class.dcf-fixed]="fixed()"
+  class="dcf-imenu"
+  [class.dcf-imenu-glass]="glassEffect()"
+>
+  <div class="h-full">
+    <aside
+      #panelElement
+      [class]="panelClasses"
+      [class.w-[64px]]="collapsed() && !fixed()"
+      [class.w-[290px]]="!collapsed() || fixed()"
+      (mouseenter)="handlePanelMouseEnter()"
+      (mouseleave)="handlePanelMouseLeave($event.relatedTarget)"
+      (pointerdown)="handlePanelPointerDown()"
+      (focusin)="handlePanelFocusIn()"
+      (focusout)="handlePanelFocusOut($event)"
+    >
+      <!-- Header row: brand slot (menuHeader) + sidebar pin button, mirroring the
+          TailAdmin sidebar header line -->
+      <div [class]="theme.header">
+        <div
+          [class]="theme.headerBrand"
+          [class.justify-start]="!collapsed() || fixed()"
+        >
+          <ng-content select="[menuHeader]" />
+        </div>
+
+        <!-- Responsive collapse control button: icon and label signal the current state
+            (pinned shows the collapse action, rail shows the expand action). -->
+        @if (isMatchingBreakpoint() && collapsible() && !fixedOnly()) {
+          @let buttonLabel =
+            (fixed() ? 'menu.collapse' : 'menu.fixed') | translate;
+          <button
+            type="button"
+            [class]="theme.collapseButton"
+            [attr.aria-pressed]="fixed()"
+            [attr.title]="buttonLabel"
+            [attr.aria-label]="buttonLabel"
+            (click)="toggleCollapse()"
+          >
+            <ngx-decaf-icon
+              name="ti-layout-sidebar-left-collapse"
+              [class]="theme.itemIcon"
+            />
+            <span [class]="theme.collapseLabel">
+              {{ buttonLabel }}
+            </span>
+          </button>
+        }
+      </div>
+
+      <!-- Primary navigation + sticky footer container -->
+      <div
+        #menuBody
+        tabindex="-1"
+        class="flex-1 min-h-0 flex flex-col"
+        (keydown)="handleKeyDown($event)"
+      >
+        <nav
+          #navElement
+          [attr.aria-label]="'component.menu.main_navigation' | translate"
+          tabindex="-1"
+          [class]="theme.nav"
+        >
+          @if (mainItems().length > 0) {
+            <div class="relative left-[5px]">
+              <ngx-decaf-menu-list
+                [menu]="menuRef"
+                [items]="mainItems()"
+                [depth]="0"
+              />
+            </div>
+          }
+        </nav>
+
+        <div
+          #footerElement
+          [class]="hasFooterContent() ? theme.footer : ''"
+          [attr.hidden]="hasFooterContent() ? null : ''"
+        >
+          <ng-content select="[menuFooter]" />
+          @if (!hasProjectedFooter() && footerItems().length > 0) {
+            <div class="dcf-menu-footer-items relative left-[5px]">
+              <ngx-decaf-menu-list
+                [menu]="menuRef"
+                [items]="footerItems()"
+                [depth]="0"
+              />
+            </div>
+          }
+        </div>
+      </div>
+    </aside>
+  </div>
+</ion-menu>

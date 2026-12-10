@@ -1,0 +1,67 @@
+# DcfPasswordFieldComponent (`ngx-decaf-password-field`, alias `ngx-decaf-password`)
+
+Guide for LLM agents using this component. Read this before writing consumer code or
+touching the component internals.
+
+## What it is
+
+Password input with an eye/eye-off visibility toggle. Extends
+`DcfInputFieldComponent` (so it inherits the full text-input contract: state styling,
+form/standalone branches, event outputs, number coercion — harmless here), narrowing
+defaults for password semantics. Registered for dynamic rendering via `@Dynamic()`.
+
+## Consumer API
+
+```html
+<ngx-decaf-password-field
+  [name]="'password'"
+  [formGroup]="group" [formControl]="ctrl"
+  [label]="'Password'" [required]="true"
+  [placeholder]="'Your password'"
+  [size]="'small'"                     <!-- inherits InputFieldSize: small | default | large -->
+  [showToggle]="true"                  <!-- show/hide button; default true -->
+  [autocomplete]="'current-password'"  <!-- override e.g. 'new-password' -->
+  [clearInput]="false"                 <!-- default false here (base default true) -->
+  [readonly]="false"
+  [hint]="'Minimum 8 characters'"
+  [operation]="operation()"            <!-- READ/DELETE or [readonly] -> masked text view -->
+  (inputEvent)=".." (changeEvent)=".." (blurEvent)=".." (focusEvent)=".."
+/>
+```
+
+- Visibility: `showPassword` signal flips `type` between `password` and `text`;
+  the toggle is inert while disabled or readonly and renders the translated
+  `common.show_password` / `common.hide_password` aria-label.
+- READ/DELETE operations and `readonly` render label + a **masked** value
+  (dots), never the plain text.
+
+### Behavior contracts
+
+- All value/event behavior is inherited from `DcfInputFieldComponent` (`handleInput`,
+  `handleChange`, blur/focus forwarding, inherited `handleClearValue`).
+- `size` is inherited from `DcfInputFieldComponent`; it accepts `'small'`, `'default'`
+  or `'large'` and defaults to `'default'`.
+- The toggle button is disabled together with the input; `showToggle` removes it
+  entirely.
+- Both template branches (with/without `resolvedFormGroup`) render the same actions
+  overlay (clear + toggle).
+
+## Gotchas (do not regress)
+
+1. **Read-only rendering must stay masked** (spec: "masks value in read-only mode") —
+   showing the stored password in READ/DELETE or `readonly` is a security regression.
+2. `readonly`/`clearInput`/`autocomplete` are deliberate overrides of the base
+   defaults; changing the base input defaults silently changes this component too.
+
+## Testing
+
+Spec: `password-field.component.spec.ts` — creation, label, masked default +
+`showPassword=false`, toggle button behavior, typing/inputEvent, changeEvent,
+read-only masking, clear, theme contract (readonly branch, both edit branches, hint).
+Run:
+
+```bash
+npm test -- --include="**/password-field.component.spec.ts"
+```
+
+Stories: `src/stories/password-field.stories.ts`.

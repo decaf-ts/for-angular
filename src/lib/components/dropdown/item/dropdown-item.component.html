@@ -1,0 +1,10 @@
+<button
+  type="button"
+  role="menuitem"
+  [disabled]="disabled()"
+  tabindex="-1"
+  [ngClass]="elementClass"
+  (click)="handleClick($event)"
+>
+  <ng-content></ng-content>
+</button>

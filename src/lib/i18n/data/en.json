@@ -1,13 +1,108 @@
 {
-  "back": "Back",
-  "theme": {
-    "toggle": "Toggle theme"
+  "common": {
+    "select": "Select",
+    "yes": "Yes",
+    "no": "No",
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "show_password": "Show password",
+    "hide_password": "Hide password",
+    "back": "Back",
+    "delete": "Delete"
   },
-  "create": "Create",
-  "read": "Read",
-  "update": "Update",
   "menu": {
-    "collapse": "Collapse sidebar"
+    "collapse": "Collapse sidebar",
+    "fixed": "Pin sidebar",
+    "dashboard": "Dashboard",
+    "access": "Access",
+    "reports": "Reports",
+    "builders": {
+      "label": "Builders"
+    },
+    "demos": {
+      "label": "Demos",
+      "categories": "Categories",
+      "categoriesLazy": "Categories (lazy)",
+      "listOnly": "List only"
+    },
+    "layouts": {
+      "label": "Layouts",
+      "grid": "Grid",
+      "flex": "Flex"
+    },
+    "studio": "Dashboard Studio",
+    "builder": "Dashboard Builder",
+    "model_builder": "Model Builder",
+    "layout_replica": "Layout Replica",
+    "layout_replica_grid": "Layout Replica (grid)",
+    "handlers": {
+      "label": "Handlers",
+      "classes": "Classes (@uihandlers)",
+      "property": "Property (@uionrender)"
+    },
+    "render_hook_demo": "Render hook demo"
+  },
+  "personalityTrait": {
+    "name": {
+      "label": "Personality trait name"
+    },
+    "level": {
+      "label": "Personality level"
+    },
+    "description": {
+      "label": "Personality trait description"
+    }
+  },
+  "pricing": {
+    "tier": {
+      "label": "Pricing tier"
+    },
+    "currency": {
+      "label": "Currency"
+    },
+    "monthlyRate": {
+      "label": "Monthly rate"
+    },
+    "execution": {
+      "label": "Price per execution"
+    },
+    "inputTokenRate": {
+      "label": "Input token rate"
+    },
+    "outputTokenRate": {
+      "label": "Output token rate"
+    },
+    "tokenRate": {
+      "label": "Token rate"
+    }
+  },
+  "product": {
+    "strengths": {
+      "label": "Strengths"
+    },
+    "markets": {
+      "label": "Markets"
+    },
+    "documents": {
+      "title": "Documents"
+    }
+  },
+  "category": {
+    "title": "Manage Categories",
+    "period": {
+      "label": "Period",
+      "options": {
+        "all": "All",
+        "fifteen": "15 Days",
+        "month": "30 Days",
+        "year": "Year"
+      }
+    }
+  },
+  "notFound": {
+    "title": "ERROR",
+    "message": "We can’t seem to find the page you are looking for!",
+    "back": "Back to Home Page"
   },
   "errors": {
     "required": "This field is required.",
@@ -33,12 +128,12 @@
     "lessThanOrEqual": "This field must be less than or equal to field {0}",
     "greaterThan": "This field must be greater than field {0}",
     "greaterThanOrEqual": "This field must be greater than or equal to field {0}",
-    "form_control": "Form control not found for {0}.",
+    "form_control": "Controlador do formulário não encontrado para {0}.",
     "empty_options": "No options available for required field {0}. Fix the data source.",
     "bad_request": "Invalid request. Please review the submitted data.",
     "unauthorized": "You are not authorized. Please log in and try again.",
     "forbidden": "You do not have permission to perform this action.",
-    "not_found": "No records found with <span class=\"text-bold\">{0}: {1} in {2}</span>.",
+    "not_found": "No records found with <span class=\"font-bold\">{0}: {1} in {2}</span>.",
     "method_not_allowed": "This action is not allowed for the requested resource.",
     "request_timeout": "The request took too long to complete. Please try again.",
     "conflict": "Resource with {0} {1} already exists.",
@@ -51,7 +146,11 @@
     "service_unavailable": "The service is temporarily unavailable. Please try again later.",
     "gateway_timeout": "The upstream service took too long to respond. Please try again.",
     "http_version_not_supported": "The HTTP version used in this request is not supported.",
-    "generic": "An error occurred while processing your request. Please try again."
+    "generic": "An error occurred while processing your request. Please try again.",
+    "date": "This field must be a valid date.",
+    "step": "This field must be a multiple of {0}.",
+    "list": "This field contains invalid values.",
+    "enum": "This field must be one of the allowed values."
   },
   "date": {
     "weekdays": {
@@ -106,7 +205,573 @@
     "processing": "Processing {0}..."
   },
   "component": {
-    "loading": "Loading",
+    "agent": {
+      "greeting": {
+        "title": "How can I help?",
+        "message": "Ask a question, attach a file, or pick a suggestion to get started.",
+        "link": "Learn more"
+      },
+      "progress": {
+        "title": "Agent progress",
+        "working": "Working…",
+        "empty": "Waiting for progress…"
+      },
+      "thinking": {
+        "label": "Agent is thinking"
+      },
+      "suggestedActions": {
+        "label": "Suggested prompts",
+        "title": "Try asking"
+      },
+      "messageActions": {
+        "label": "Message actions",
+        "copy": "Copy message",
+        "voteUp": "Good response",
+        "voteDown": "Bad response",
+        "edit": "Edit message",
+        "delete": "Delete message"
+      },
+      "messageEditor": {
+        "label": "Edit message",
+        "placeholder": "Update your message…",
+        "save": "Save and resend",
+        "cancel": "Cancel"
+      },
+      "reasoning": {
+        "title": "Reasoning",
+        "streaming": "Thinking…"
+      },
+      "codeBlock": {
+        "label": "Code",
+        "copy": "Copy code",
+        "copied": "Copied"
+      },
+      "structuredObject": {
+        "title": "Structured object",
+        "ghost": "Streaming preview",
+        "committed": "Committed",
+        "empty": {
+          "title": "No structured data yet",
+          "message": "Stream a structured response to see its fields appear here.",
+          "line": "No structured data."
+        },
+        "fields": "Streamed fields",
+        "waiting": "Waiting for the next field…",
+        "history": "History",
+        "historyUntitled": "Untitled run",
+        "raw": "Raw JSON"
+      },
+      "message": {
+        "role": {
+          "user": "User",
+          "assistant": "Assistant",
+          "system": "System",
+          "error": "Error"
+        },
+        "streaming": "Streaming…",
+        "toolDetails": "Tool details",
+        "actions": "Agent actions",
+        "tool": {
+          "status": {
+            "queued": "Queued",
+            "running": "Running",
+            "succeeded": "Succeeded",
+            "failed": "Failed"
+          }
+        }
+      },
+      "chat_tool_orders": {
+        "title": "Orders",
+        "empty": "No orders found."
+      },
+      "chat_tool_weather": {
+        "title": "Weather",
+        "condition": {
+          "day": "Sunny",
+          "night": "Clear night"
+        },
+        "loading": "Fetching the forecast…",
+        "error": "The forecast is unavailable right now.",
+        "high": "High",
+        "low": "Low"
+      },
+      "chat_agent_step": {
+        "title": "Agent step",
+        "input": "Input",
+        "output": "Output",
+        "status": {
+          "running": "Running",
+          "success": "Succeeded",
+          "failed": "Failed",
+          "suspended": "Suspended",
+          "waiting": "Waiting"
+        }
+      },
+      "chat_nested_agent": {
+        "title": "Nested agent",
+        "errors": "Tool errors",
+        "status": {
+          "running": "Running",
+          "success": "Succeeded",
+          "failed": "Failed",
+          "suspended": "Suspended",
+          "waiting": "Waiting"
+        }
+      },
+      "chat_workflow_status": {
+        "title": "Workflow status",
+        "empty": "No workflow steps yet.",
+        "output": "Output",
+        "status": {
+          "running": "Running",
+          "success": "Succeeded",
+          "failed": "Failed",
+          "suspended": "Suspended",
+          "waiting": "Waiting"
+        }
+      },
+      "chat_approval": {
+        "title": "Approval required",
+        "run": "Run",
+        "payload": "Suspended payload",
+        "empty_payload": "No payload was provided.",
+        "actions": "Approval actions",
+        "approve": "Approve",
+        "reject": "Reject",
+        "status": {
+          "pending": "Awaiting approval",
+          "approved": "Approved",
+          "rejected": "Rejected"
+        }
+      },
+      "artifact_skeleton": {
+        "full_label": "Loading artifact panel…",
+        "inline_label": "Loading artifact…"
+      },
+      "icon": {
+        "accessible_name": "Chat icon"
+      },
+      "artifact_version_footer": {
+        "navigation": "Artifact versions",
+        "older": "Older version",
+        "older_short": "Older",
+        "newer": "Newer version",
+        "newer_short": "Newer",
+        "position": "Version {current} of {total}"
+      },
+      "artifact_toolbar": {
+        "label": "Artifact tools",
+        "text": "Text artifact",
+        "code": "Code artifact",
+        "image": "Image artifact",
+        "sheet": "Sheet artifact"
+      },
+      "artifact_editor": {
+        "label": "Artifact editor",
+        "placeholder": "Start writing…",
+        "empty_image": "No image preview available.",
+        "empty_image_hint": "Choose an image to preview it here.",
+        "image_alt": "Artifact image",
+        "editable": "Editable",
+        "read_only": "Read only",
+        "kind": {
+          "text": "Text",
+          "code": "Code",
+          "image": "Image",
+          "sheet": "Sheet"
+        }
+      },
+      "artifact_console": {
+        "title": "Output",
+        "resize": "Resize output console",
+        "line": "line",
+        "lines": "lines",
+        "clear": "Clear output",
+        "clear_label": "Clear",
+        "aria": "Console output",
+        "empty": "No output yet."
+      },
+      "artifact_diff": {
+        "label": "Artifact changes",
+        "caption": "Previous vs current",
+        "added": "Added lines",
+        "removed": "Removed lines",
+        "mode": "Diff display mode",
+        "side_by_side": "Side-by-side",
+        "inline": "Inline",
+        "no_changes": "No changes",
+        "added_line": "Added line",
+        "removed_line": "Removed line",
+        "previous": "Previous",
+        "current": "Current"
+      },
+      "artifact_document": {
+        "label": "Document artifact",
+        "tool_call": "Tool call",
+        "loading": "Fetching document…",
+        "error": "The document could not be loaded.",
+        "retry": "Retry",
+        "empty": "The document is empty.",
+        "pending": "Waiting for the tool result…",
+        "status": {
+          "pending": "Pending",
+          "loading": "Loading",
+          "succeeded": "Succeeded",
+          "failed": "Failed"
+        }
+      },
+      "artifact": {
+        "title": "Artifact",
+        "untitled": "Untitled artifact",
+        "image_alt": "Artifact preview",
+        "image_unavailable": "Image preview unavailable.",
+        "streaming": "Streaming content…",
+        "content": "Artifact content",
+        "close": "Close artifact",
+        "actions": {
+          "share": "Share artifact"
+        },
+        "kind": {
+          "text": "Text",
+          "code": "Code",
+          "image": "Image",
+          "sheet": "Sheet"
+        },
+        "visibility": {
+          "private": "Private",
+          "shared": "Shared",
+          "public": "Public"
+        }
+      },
+      "chat_tool": {
+        "input": "Input",
+        "output": "Output",
+        "show_details": "Show details",
+        "hide_details": "Hide details",
+        "state": {
+          "input-streaming": "Preparing input…",
+          "input-available": "Input ready",
+          "output-available": "Completed",
+          "output-error": "Failed",
+          "output-denied": "Denied"
+        }
+      },
+      "chat_telemetry": {
+        "title": "Run telemetry",
+        "empty": "No roundtrips yet.",
+        "replayed": "Replayed",
+        "tokens_short": "tokens",
+        "function_id": "Function",
+        "trace_id": "Trace",
+        "prompt_tokens": "Prompt tokens",
+        "completion_tokens": "Completion tokens",
+        "total_tokens": "Total tokens",
+        "runtime_context": "Runtime context",
+        "milliseconds_short": "ms",
+        "seconds_short": "s",
+        "status": {
+          "queued": "Queued",
+          "running": "Running",
+          "succeeded": "Succeeded",
+          "failed": "Failed",
+          "cancelled": "Cancelled"
+        }
+      },
+      "chat_tool_tracker": {
+        "title": "Shipment tracking",
+        "progress": "Shipment progress",
+        "status": {
+          "ordered": "Order confirmed",
+          "shipped": "On the way",
+          "delivered": "Delivered",
+          "cancelled": "Cancelled"
+        },
+        "step": {
+          "box": "Order packed",
+          "gps": "In transit",
+          "home": "Delivered"
+        },
+        "description": {
+          "ordered": "Your parcel has been packed and is waiting for the courier.",
+          "shipped": "The courier picked up your parcel and it is heading your way.",
+          "delivered": "Your parcel was delivered. Thanks for shopping with us.",
+          "cancelled": "This delivery was cancelled."
+        }
+      },
+      "chat_reasoning": {
+        "title": "Reasoning",
+        "streaming": "Thinking…"
+      },
+      "chat_message_editor": {
+        "label": "Edit message",
+        "placeholder": "Update your message…",
+        "save": "Save and resend",
+        "cancel": "Cancel"
+      },
+      "knowledge_base_selector": {
+        "aria": "Manage knowledge base",
+        "title": "Manage knowledge base",
+        "count": "Selected",
+        "upload": "Upload file",
+        "close": "Close knowledge base",
+        "loading": "Loading documents…",
+        "empty": "No documents yet",
+        "select_all": "Select all",
+        "clear": "Clear selection",
+        "select": "Select",
+        "delete": "Delete file",
+        "queue": "Upload queue",
+        "status": {
+          "queued": "Queued",
+          "uploading": "Uploading…",
+          "done": "Uploaded",
+          "error": "Upload failed"
+        },
+        "dismiss": "Dismiss upload",
+        "selected_suffix": "selected",
+        "done": "Done"
+      },
+      "composer": {
+        "label": "Message",
+        "placeholder": "Type a message…",
+        "promptPlaceholder": "Type your prompt here...",
+        "send": "Send",
+        "stop": "Stop response",
+        "hint": "Enter to send, Shift+Enter for a new line",
+        "running_hint": "Agent is responding…"
+      },
+      "attachment_input": {
+        "add": "Attach",
+        "files_label": "Attach files",
+        "paste_hint": "Drop or paste files here",
+        "invalid_type": "Some files are not supported.",
+        "drop_title": "Drop files to attach",
+        "drop_hint": "Images and text files only"
+      },
+      "attachment_part": {
+        "label": "Attachment",
+        "empty_preview": "No text preview available."
+      },
+      "visibility_selector": {
+        "label": "Conversation visibility",
+        "private": "Private",
+        "shared": "Shared",
+        "private_hint": "Only you can see this conversation.",
+        "shared_hint": "Anyone with the link can see this conversation."
+      },
+      "slash_commands": {
+        "label": "Slash commands",
+        "empty": "No matching commands"
+      },
+      "suggestion_dialog": {
+        "title": "Suggested change",
+        "description": "Review the AI-generated suggestion before applying it.",
+        "close": "Close",
+        "ignore": "Ignore",
+        "apply": "Apply"
+      },
+      "attachment_preview": {
+        "label": "Attachments",
+        "remove": "Remove attachment"
+      },
+      "model_selector": {
+        "label": "Model",
+        "trigger": "Select model",
+        "search": "Search models",
+        "empty": "No models match your search.",
+        "model": "Model",
+        "effort": "Effort",
+        "provider_default": "Provider default",
+        "other": "Other",
+        "no_matching": "No models found"
+      },
+      "history_item": {
+        "untitled": "Untitled chat",
+        "message": "message",
+        "messages": "messages",
+        "visibility": {
+          "private": "Private",
+          "shared": "Shared",
+          "public": "Public"
+        },
+        "delete": "Delete chat",
+        "deleting": "Deleting chat",
+        "confirm": "Delete this chat?",
+        "confirm_delete": "Delete",
+        "cancel": "Cancel"
+      },
+      "notification": {
+        "label": "Notifications",
+        "dismiss": "Dismiss notification"
+      },
+      "header": {
+        "title": "Agent chat",
+        "title_fallback": "Agent chat",
+        "namespaces": "Namespaces",
+        "namespaces_label": "Required namespaces",
+        "history": "Chat history",
+        "knowledge": "Knowledge base",
+        "telemetry_show": "Telemetry",
+        "telemetry_hide": "Hide telemetry"
+      },
+      "history": {
+        "aria": "Chat history",
+        "title": "Chat history",
+        "new_chat": "New chat",
+        "close": "Close chat history",
+        "loading": "Loading chats…",
+        "loading_more": "Loading chats…",
+        "empty_title": "No chats found",
+        "empty_message": "Start a new conversation or adjust your search.",
+        "empty_action": "Start new chat",
+        "load_more": "Load more"
+      },
+      "conversation": {
+        "aria": "Conversation",
+        "empty": "Start the conversation by sending a message.",
+        "scroll_to_bottom": "Scroll to the newest message",
+        "download": "Download transcript"
+      },
+      "agent_chat": {
+        "title": "Agent chat",
+        "aria": "Agent conversation",
+        "error": "The request failed.",
+        "backend_unavailable": "The agent backend is unavailable.",
+        "empty": "Start a conversation by asking a question."
+      }
+    },
+    "chart": {
+      "aria_label": "{type} chart",
+      "empty": "No data to display",
+      "load_error": "Chart data could not be loaded.",
+      "loading": "Loading chart",
+      "table_truncated": "Showing {shown} of {total} rows.",
+      "total": "Total",
+      "type": {
+        "line": "Line",
+        "bar": "Bar",
+        "pie": "Pie",
+        "scatter": "Scatter",
+        "radar": "Radar",
+        "radial": "Radial"
+      },
+      "form": {
+        "title": "Title",
+        "x_field": "X field",
+        "y_field": "Y field",
+        "series_field": "Series field",
+        "smooth": "Smooth line",
+        "area": "Fill area",
+        "stacked": "Stack series",
+        "horizontal": "Horizontal bars",
+        "name_field": "Name field",
+        "value_field": "Value field",
+        "radius": "Slice radius",
+        "donut": "Donut",
+        "filled": "Fill polygons",
+        "semi": "Half circle",
+        "symbol_size": "Symbol size",
+        "legend": "Show legend",
+        "tooltip": "Show tooltip",
+        "placeholder": {
+          "line": "Line chart",
+          "bar": "Bar chart",
+          "pie": "Pie chart",
+          "scatter": "Scatter chart",
+          "radar": "Radar chart",
+          "radial": "Radial chart",
+          "x_field": "x",
+          "y_field": "y",
+          "series_field": "series",
+          "name_field": "name",
+          "value_field": "value",
+          "radius": "60%"
+        }
+      }
+    },
+    "calendar": {
+      "label": "Calendar",
+      "previous_month": "Previous month",
+      "next_month": "Next month",
+      "today": "Today",
+      "range_start": "Range start",
+      "range_end": "Range end"
+    },
+    "scrum": {
+      "selector": {
+        "label": "Sprint",
+        "placeholder": "Select a sprint",
+        "loading": "Loading sprints...",
+        "empty": "No sprints available."
+      },
+      "sprint_board": {
+        "label": "Sprint board",
+        "empty": "No tasks in this sprint",
+        "loading": "Loading sprint...",
+        "error": "Unable to load the sprint.",
+        "retry": "Retry"
+      },
+      "backlog": {
+        "label": "Backlog",
+        "column_title": "Backlog",
+        "empty": "No backlog tasks",
+        "loading": "Loading backlog...",
+        "error": "Unable to load the backlog.",
+        "retry": "Retry",
+        "assignment_label": "Assign to sprint",
+        "assignment_placeholder": "Select a sprint",
+        "assignment_name": "{label}: {taskTitle}"
+      }
+    },
+    "gantt": {
+      "label": "Project timeline",
+      "empty": "No tasks to display",
+      "loading": "Loading timeline",
+      "retry": "Retry",
+      "task_column": "Task",
+      "progress_column": "Progress",
+      "toolbar": "Timeline scale",
+      "edit_task": "Edit {title}",
+      "edit_task_unselected": "Select a task to edit",
+      "keyboard_help": "Focus a task bar. Enter or Space selects, E edits, Escape closes details, Alt+Arrow moves, Alt+Shift+Arrow resizes, and [ or ] changes progress.",
+      "view_day": "Day",
+      "view_week": "Week",
+      "view_month": "Month",
+      "view_quarter": "Quarter",
+      "view_year": "Year",
+      "close": "Close",
+      "detail_start": "Start date",
+      "detail_end": "End date",
+      "detail_progress": "Progress (%)",
+      "detail_rejected": "Change rejected: {reason}",
+      "issues": "Timeline data warnings",
+      "bar_label": "{title}, {start} to {end}, {progress}{milestone}{tooltip}",
+      "bar_progress": "{value} percent complete",
+      "bar_milestone": "milestone",
+      "progress_value": "{value}%",
+      "progress_unknown": "No progress recorded",
+      "date_unknown": "No date",
+      "announcement_scale": "{scale} scale",
+      "announcement_moving": "Moving {title}",
+      "announcement_retry": "Retry requested",
+      "announcement_date_changed": "{title} {action} to {start} through {end}",
+      "announcement_progress_changed": "{title} progress {value} percent",
+      "announcement_date_rejected": "{title} date change rejected: {reason}",
+      "announcement_progress_rejected": "{title} progress change rejected: {reason}",
+      "announcement_selected": "{title} selected",
+      "announcement_edit_requested": "Edit requested for {title}",
+      "announcement_editing": "Editing {title}",
+      "move": "moved",
+      "resize": "resized",
+      "reason_disabled": "disabled",
+      "reason_readonly": "read only",
+      "reason_invalid-date": "invalid date",
+      "reason_milestone": "milestone",
+      "reason_dependency-violation": "dependency violation",
+      "reason_unknown-task": "unknown task",
+      "reason_unchanged": "unchanged",
+      "reason_invalid-progress": "invalid progress"
+    },
     "cron_builder": {
       "quick_presets": "Quick presets",
       "every": "Every",
@@ -132,8 +797,8 @@
         "minute": "Step value in minutes",
         "day": "Step value in days"
       },
-      "increment": "Increase value",
-      "decrement": "Decrease value",
+      "increment": "Next value",
+      "decrement": "Previous value",
       "at": "At",
       "days": "days",
       "clear_at": "Clear time"
@@ -162,34 +827,77 @@
       "not_unique": "The value entered already exists. Value {0}",
       "max_items": "You can create up to {0} items.",
       "max_items_reached": "Maximum of {0} items reached.",
-      "empty": "No items found."
+      "empty": "No items found.",
+      "actions": "Actions",
+      "operations": {
+        "read": "Read",
+        "update": "Update",
+        "delete": "Delete"
+      },
+      "reorder": "Reorder item"
     },
     "list": {
-      "create": "Create",
-      "pagination": "Showing page <span class=\"text-bold\">{0} of {1}</span>",
+      "title": "Data list",
+      "pagination": "Showing page <span class=\"font-bold\">{0} of {1}</span>",
       "loading": "Loading data",
       "select": "Filter selection",
       "type": "Type value",
+      "table": {
+        "filter": {
+          "label": "Filter",
+          "all": "All",
+          "clear": "Clear filter"
+        }
+      },
       "search": {
         "title": "Not data found for search",
-        "subtitle": "You searched for: <ion-text color=\"primary\" class=\"display-block ion-text-center text-bold\">{0}</ion-text>",
+        "subtitle": "You searched for: <span class=\"font-bold\">{0}</span>",
         "button": "Clear search",
         "placeholder": "Search..."
       },
       "empty": {
         "title": "No data found",
         "subtitle": "",
-        "button": "Create"
+        "button": "Create",
+        "create": "Create"
       },
+      "id": {
+        "label": "Id"
+      },
+      "name": {
+        "label": "Name"
+      },
+      "status": {
+        "label": "Status"
+      },
+      "email": {
+        "label": "E-mail"
+      },
+      "description": {
+        "label": "Description"
+      },
+      "role": {
+        "label": "Role"
+      },
+      "lastLogin": {
+        "label": "Last login"
+      },
+      "notes": {
+        "label": "Notes"
+      },
+      "actions": {
+        "label": "Actions"
+      },
+      "operations": {
+        "create": "Create",
+        "read": "Read",
+        "update": "Edit",
+        "delete": "Delete"
+      },
+      "create": "Create",
       "filter": {
         "clear": "Clear filter"
       },
-      "operations": {
-        "read": "Read",
-        "update": "Update",
-        "delete": "Delete"
-      },
-      "id.label": "ID",
       "name.label": "Name",
       "description.label": "Description",
       "createdAt.label": "Created",
@@ -204,24 +912,61 @@
         "delete": "Delete"
       }
     },
+    "table": {
+      "filter": {
+        "label": "Filter",
+        "all": "All",
+        "by": "Filter by",
+        "clear": "Clear filter"
+      },
+      "id": {
+        "label": "ID"
+      },
+      "name": {
+        "label": "Name"
+      },
+      "description": {
+        "label": "Description"
+      },
+      "createdAt": {
+        "label": "Created"
+      },
+      "actions": {
+        "label": "Actions"
+      },
+      "title": "Data table",
+      "data_table": "Data table"
+    },
+    "editable_table": {
+      "title": "Editable table",
+      "add_row": "Add row",
+      "remove_row": "Remove row {index}",
+      "remove_column": "Remove"
+    },
     "empty_state": {
       "title": "No data found",
       "button_create": "Create",
       "search": {
         "title": "Not data found for search",
-        "subtitle": "You searched for: <ion-text color=\"primary\" class=\"display-block ion-text-center text-bold\">{0}</ion-text>",
+        "subtitle": "You searched for: <span class=\"font-bold\">{0}</span>",
         "button": "Clear search"
       }
     },
     "pagination": {
-      "resume": "Showing page <span class=\"text-bold\">{0} of {1}</span>",
+      "resume": "Showing page <span class=\"font-bold\">{0} of {1}</span>",
       "next": "Next",
       "previous": "Previous",
+      "label": "Pagination",
+      "page_label": "Page {number}",
       "page": "Page {0}"
     },
     "searchbar": {
       "search": "Search",
-      "search_by": "Search by: {0}"
+      "search_by": "Search by: {0}",
+      "clear": "Clear search"
+    },
+    "spinner": {
+      "loading": "Loading..."
     },
     "modal": {
       "confirm": {
@@ -232,11 +977,12 @@
         "operations": {
           "delete": {
             "title": "Confirm Deletion of {0}",
-            "message": "Are you sure you want to delete the item {0} from {1}? <p class=\"text-bold dcf-color-danger\">This action cannot be undone.</p>"
+            "message": "Are you sure you want to delete the item {0} from {1}? <p class=\"font-bold text-error-500\">This action cannot be undone.</p>"
           }
         },
         "buttons": {
           "confirm": "Confirm",
+          "ok": "OK",
           "cancel": "Cancel",
           "close": "Close",
           "expand": "Toggle Fullscreen"
@@ -247,15 +993,10 @@
         "cancel": "Cancel",
         "close": "Close",
         "expand": "Toggle Fullscreen",
-        "collapse": "Exit Fullscreen"
+        "collapse": "Collapse fullscreen"
       }
     },
     "filter": {
-      "remove": "Remove filter: {0}",
-      "clear": "Clear filter",
-      "search": "Search",
-      "sort_asc": "Sort ascending",
-      "sort_desc": "Sort descending",
       "title": "Filter",
       "type": "Type value",
       "select": "Filter selection",
@@ -264,6 +1005,9 @@
       "step3": "Type a value",
       "no_suggestions": "No suggestions",
       "sort": "Sort by",
+      "remove": "Remove filter",
+      "clear": "Clear all filters",
+      "search": "Apply filter",
       "operators": {
         "equal": "Equal",
         "contains": "Contains",
@@ -273,20 +1017,27 @@
         "not_equal": "Not Equal",
         "starts_with": "Starts With",
         "ends_with": "Ends With"
-      }
+      },
+      "search_label": "Search suggestions",
+      "sort_asc": "Sort ascending",
+      "sort_desc": "Sort descending"
     },
     "stepped_form": {
-      "step_of": "Step {current} of {total}",
       "next": "Next",
       "previous": "Previous",
       "submit": "Submit",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "step_of": "Step {current} of {total}"
     },
     "file_upload": {
       "label": "Files",
       "drag_file": "Drag and drop your image here",
+      "drop_hint": "Allowed file types: {0} — up to {1} MB",
       "empty": "No files found.",
       "preview": "Preview",
+      "uploaded_files": "Uploaded Files ({0})",
+      "add_more": "Add more",
+      "clear_all": "Clear all",
       "buttons": {
         "select": "Select File",
         "select_directory": "Select Directory",
@@ -299,38 +1050,218 @@
       "errors": {
         "not_allowed": "Extension {0} is not allowed.",
         "max_size": "The maximum allowed file size is {0} MB"
-      }
+      },
+      "select_files": "Select files",
+      "drop_area_label": "File upload"
     },
     "dashboard": {
       "palette": "Components",
       "emptyPalette": "No dashboard components registered.",
       "deleteTitle": "Remove component",
       "deleteConfirm": "Are you sure you want to remove this component?",
+      "duplicates": "Allow duplicates",
       "cancel": "Cancel",
+      "close": "Close",
       "delete": "Delete",
       "save": "Save Dashboard",
+      "resize": "Resize widget",
+      "canvas": "Dashboard layout grid",
+      "edit": "Edit",
+      "edit_dashboard": "Edit Dashboard",
+      "viewSaved": "View saved",
+      "settings": "Settings",
+      "gap": "Gap",
+      "gap_small": "Small",
+      "gap_medium": "Medium",
+      "gap_large": "Large",
+      "cols": "Columns",
+      "density": "Density",
+      "density_compact": "Compact",
+      "density_default": "Default",
+      "density_large": "Large",
+      "layout": "Layout",
+      "layout_float": "Float",
+      "layout_compact": "Compact",
+      "gap_help": "Space between the dashboard tiles.",
+      "cols_help": "Number of columns the dashboard grid is divided into.",
+      "density_help": "Height of each grid cell: higher density fits more rows on screen.",
+      "layout_help": "Float keeps widgets where dropped; Compact packs them upward, closing gaps.",
+      "grid_lines": "Grid lines",
+      "grid_lines_help": "Show column and row guides on the canvas while editing.",
+      "grid_lines_show": "Show",
+      "grid_lines_hide": "Hide",
+      "duplicates_help": "When denied, each component can be placed only once; its palette entry is disabled until removed from the dashboard.",
+      "duplicate_error": "{name} is already on the dashboard — duplicates are disabled.",
       "tile_position": "Column {col}, row {row}, {cols} by {rows} cells",
       "tile_keyboard_hint": "Use the arrow keys to move; hold Shift with the arrow keys to resize"
     },
-    "layout": {
-      "toggle": "Toggle panel"
+    "crud_wizard": {
+      "previous": "Previous",
+      "next": "Next",
+      "submit": "Submit",
+      "cancel": "Cancel",
+      "steps": "Wizard steps"
     },
-    "crud_field": {
-      "clear": "Clear field"
+    "theme_toggle": {
+      "to_light": "Switch to light mode",
+      "to_dark": "Switch to dark mode"
+    },
+    "lang_toggle": {
+      "change_language": "Change language"
+    },
+    "multi_select": {
+      "remove_option": "Remove option",
+      "toggle_options": "Toggle options"
+    },
+    "cron_selector": {
+      "remove": "Remove",
+      "close": "Close",
+      "close_schedule": "Close schedule",
+      "enable_schedule": "Enable schedule",
+      "remove_schedule": "Remove schedule"
     },
     "model_builder": {
       "title": "Model Builder",
-      "structured_output": "Structured Output",
       "example": "Example",
       "reset": "Reset",
       "model_settings": "Model Settings",
-      "model_name": "Model Name *",
+      "model_name": "Model Name",
+      "model_name_placeholder": "e.g. User, Product, Order...",
       "description": "Description",
+      "description_placeholder": "Optional model description",
+      "render_component": "Form Component",
+      "list_model_tag": "List item component",
+      "list_model_tag_placeholder": "e.g. ngx-decaf-list-item (optional)",
       "layout_columns": "Layout Columns",
       "layout_rows": "Layout Rows",
       "properties": "Properties",
       "add_property": "Add Property",
       "empty_properties": "No properties yet. Click \"Add Property\" to start defining your model.",
+      "unnamed": "(unnamed)",
+      "build_model": "Build Model",
+      "live_preview": "Live Preview",
+      "preview_empty": "Build a model to see the live preview here.",
+      "built_info": "Built \"{name}\" with {count} properties:",
+      "data_types": {
+        "string": "String",
+        "number": "Number",
+        "date": "Date",
+        "boolean": "Boolean"
+      },
+      "col_span": {
+        "default": "1 (default)",
+        "two": "2",
+        "half": "half",
+        "full": "full"
+      },
+      "order": {
+        "none": "None (default)",
+        "first": "first",
+        "last": "last"
+      },
+      "tags": {
+        "crud_field": "CRUD Field (text/number/date/checkbox/select)",
+        "file_upload": "File Upload",
+        "searchbar": "Search Bar",
+        "table": "Table",
+        "list": "List",
+        "fieldset": "Fieldset (nested group)",
+        "select_field": "Select Field (custom)",
+        "raw_input": "Raw HTML Input",
+        "raw_textarea": "Raw HTML Textarea",
+        "custom": "Custom (specify tag)",
+        "component_tag": "CRUD Field (text/number/date/checkbox/select)",
+        "file_upload_tag": "File Upload",
+        "search_bar_tag": "Search Bar",
+        "table_tag": "Table",
+        "list_tag": "List",
+        "fieldset_tag": "Fieldset (nested group)",
+        "select_field_tag": "Select Field (custom)",
+        "raw_html_input_tag": "Raw HTML Input",
+        "raw_html_textarea_tag": "Raw HTML Textarea",
+        "custom_tag_option": "Custom (specify tag)"
+      },
+      "fields": {
+        "name": "Name",
+        "name_placeholder": "property name",
+        "data_type": "Data Type",
+        "component": "Component",
+        "custom_tag": "Custom Tag",
+        "label": "Label",
+        "label_placeholder": "Display label",
+        "placeholder": "Placeholder",
+        "placeholder_placeholder": "Enter value...",
+        "input_type": "Input Type",
+        "readonly": "Readonly",
+        "translatable": "Translatable",
+        "options": "Options (value:label, value:label, ...)",
+        "options_placeholder": "admin:Administrator, user:Regular User",
+        "column_span": "Column Span (uilayoutprop)",
+        "row": "Row",
+        "order": "Order (uiorder)",
+        "custom_order_number": "Custom Order Number",
+        "custom_order_placeholder": "e.g. 10",
+        "hide_on": "Hide On (hideOn):",
+        "list_prop": "List Item Property"
+      },
+      "groups": {
+        "ui_element": "UI Element",
+        "layout": "Layout",
+        "validators": "Validators"
+      },
+      "ops": {
+        "create": "create",
+        "read": "read",
+        "update": "update",
+        "delete": "delete"
+      },
+      "validators": {
+        "required": "Required",
+        "email": "Email",
+        "url": "URL",
+        "min": "Min",
+        "max": "Max",
+        "min_length": "Min Length",
+        "max_length": "Max Length",
+        "pattern": "Pattern (regex)",
+        "pattern_placeholder": "^[A-Z].*"
+      },
+      "errors": {
+        "missing_name": "Model name is required",
+        "missing_property_name": "Property #{index} has no name",
+        "missing_list_prop": "Property #{index} has no list item property"
+      },
+      "render_components": {
+        "crud_form": "CRUD Form",
+        "fieldset": "Fieldset",
+        "crud_wizard": "CRUD Wizard"
+      },
+      "extras": {
+        "show_cancel_button": "Show Cancel Button",
+        "title": "Title",
+        "description": "Description",
+        "borders": "Borders",
+        "max": "Max Entries",
+        "required": "Required",
+        "ordenable": "Orderable",
+        "editable": "Editable",
+        "pages": "Pages",
+        "paginated": "Paginated",
+        "page_titles": "Page Titles",
+        "page_titles_placeholder": "Personal, Contact (comma-separated)",
+        "start_page": "Start Page",
+        "notify_on_invalid_submit": "Notify On Invalid Submit"
+      },
+      "component_props": "Component Props",
+      "list_props": {
+        "title": "Title",
+        "description": "Description",
+        "info": "Info",
+        "subinfo": "Subinfo"
+      },
+      "reorder": "Reorder",
+      "toggle": "Expand or collapse property",
+      "structured_output": "Structured Output",
       "toggle_property": "Toggle property",
       "move_up": "Move up",
       "move_down": "Move down",
@@ -338,8 +1269,6 @@
       "name": "Name",
       "data_type": "Data Type",
       "component_tag": "Component (uielement tag)",
-      "render_component": "Render Component (uimodel tag)",
-      "list_model_tag": "List Model Tag (uilistmodel)",
       "ui_element": "UI Element",
       "custom_tag": "Custom Tag",
       "label": "Label",
@@ -353,10 +1282,8 @@
       "column_default": "1 (default)",
       "none_default": "None (default)",
       "row": "Row",
-      "order": "Order (uiorder)",
       "custom_order_number": "Custom Order Number",
       "hide_on": "Hide On (hideOn):",
-      "validators": "Validators",
       "required": "Required",
       "email": "Email",
       "url": "URL",
@@ -365,11 +1292,7 @@
       "min_length": "Min Length",
       "max_length": "Max Length",
       "pattern": "Pattern (regex)",
-      "build_model": "Build Model",
-      "live_preview": "Live Preview",
-      "preview_empty": "Build a model to see the live preview here.",
       "model_name_example": "e.g. User, Product, Order...",
-      "description_placeholder": "Optional model description",
       "list_tag_example": "e.g. ngx-decaf-list-item (optional)",
       "property_name_placeholder": "property name",
       "custom_tag_placeholder": "my-custom-component",
@@ -384,18 +1307,6 @@
         "update": "Update",
         "delete": "Delete"
       },
-      "tags": {
-        "component_tag": "CRUD Field (text/number/date/checkbox/select)",
-        "file_upload_tag": "File Upload",
-        "search_bar_tag": "Search Bar",
-        "table_tag": "Table",
-        "list_tag": "List",
-        "fieldset_tag": "Fieldset (nested group)",
-        "select_field_tag": "Select Field (custom)",
-        "raw_html_input_tag": "Raw HTML Input",
-        "raw_html_textarea_tag": "Raw HTML Textarea",
-        "custom_tag_option": "Custom (specify tag)"
-      },
       "model_name_required": "Model name is required",
       "property_name_required": "A property name is required",
       "half": "half",
@@ -404,8 +1315,118 @@
       "last": "last",
       "build_failed": "Could not build model. Check the configuration and try again.",
       "build_success": "Built \"{{name}}\" with {{count}} properties: {{properties}}"
+    },
+    "loading": {
+      "loading": "Loading...",
+      "dismiss": "Dismiss loading"
+    },
+    "menu": {
+      "main_navigation": "Main navigation"
+    },
+    "input_field": {
+      "clear": "Clear field"
+    },
+    "select": {
+      "clear": "Clear field",
+      "search": "Search options",
+      "no_results": "No results found"
+    },
+    "range": {
+      "aria_label": "Range value"
+    },
+    "text_area": {
+      "clear": "Clear field"
+    },
+    "date_picker": {
+      "clear": "Clear date"
+    },
+    "time_picker": {
+      "clear": "Clear time"
+    },
+    "password_field": {
+      "clear": "Clear password"
+    },
+    "toast": {
+      "close": "Close"
+    },
+    "math_input": {
+      "field": "Formula input"
+    },
+    "barcode": {
+      "label": "Barcode",
+      "error": "Unable to render this barcode.",
+      "empty": "Enter a value to render a barcode."
+    },
+    "code_editor": {
+      "aria_label": "Code editor"
+    },
+    "curve_editor": {
+      "chart_label": "Interactive curve editor with draggable control points"
+    },
+    "storyboard_tutorial": {
+      "previous": "Previous",
+      "next": "Next",
+      "finish": "Finish",
+      "abort": "Skip",
+      "close": "Close",
+      "progress": "{current} / {total}"
+    },
+    "multi_input": {
+      "add": "Add another",
+      "add_first": "Add first item",
+      "remove": "Remove item",
+      "reorder": "Reorder item",
+      "row_label": "Value {0}",
+      "max_items": "You can create up to {0} items.",
+      "max_items_reached": "Maximum of {0} items reached."
+    },
+    "kanban": {
+      "label": "Kanban board",
+      "empty": "No tasks",
+      "loading": "Loading tasks",
+      "error": "Unable to load tasks",
+      "retry": "Retry",
+      "keyboard_help": "Tab to a task. Enter selects; press Enter again to edit. Space starts a move; arrows move; Enter drops; Escape cancels.",
+      "column_count": "{columnTitle}: {count} tasks",
+      "column_count_limited": "{columnTitle}: {count} tasks, WIP limit {limit}",
+      "drag_handle": "Drag {taskTitle} in {columnTitle}, position {position} of {count}",
+      "card_label": "{taskTitle}, {columnTitle}, position {position} of {count}{selected}",
+      "selected": ", selected",
+      "move_up": "Move {taskTitle} up from position {position}",
+      "move_down": "Move {taskTitle} down from position {position}",
+      "move_previous": "Move {taskTitle} from position {position} to the previous column",
+      "move_next": "Move {taskTitle} from position {position} to the next column",
+      "move_button": "Move {taskTitle}, position {position}",
+      "move_menu": "Move {taskTitle}",
+      "announcement_pickup": "{taskTitle} picked up in {columnTitle}",
+      "announcement_position": "{taskTitle} at position {position} in {columnTitle}",
+      "announcement_moved": "{taskTitle} moved to {columnTitle}, position {position}",
+      "announcement_empty_column": "{columnTitle} is empty",
+      "announcement_wip_limit": "Cannot move {taskTitle}: {columnTitle} has reached its limit of {limit}",
+      "announcement_readonly": "Cannot move {taskTitle}: board is read only",
+      "announcement_disabled": "Cannot move {taskTitle}: board is disabled",
+      "announcement_unchanged": "{taskTitle} was not moved",
+      "announcement_cancelled": "Move cancelled for {taskTitle}",
+      "announcement_unknown_column": "Cannot move {taskTitle}: column is unavailable",
+      "announcement_invalid_index": "Cannot move {taskTitle}: position is unavailable"
+    },
+    "layout": {
+      "toggle": "Toggle panel"
+    },
+    "crud_field": {
+      "clear": "Clear field"
+    },
+    "alert": {
+      "close": "Close"
     }
   },
+  "back": "Back",
+  "theme": {
+    "toggle": "Toggle theme"
+  },
+  "create": "Create",
+  "read": "Read",
+  "update": "Update",
   "harness": {
     "ai": {
       "providers": {

@@ -1,124 +1,163 @@
 <ion-modal
-  [id]="uid"
-  [attr.aria-label]="title?.length ? (title | translate) : null"
-  [attr.aria-labelledby]="title?.length ? uid + '-title' : null"
-  [class]="'dcf-modal-component ' + className"
-  [isOpen]="isOpen"
-  [attr.role]="'dialog'"
+  [id]="uid()"
+  [class]="theme.host + ' ' + className()"
+  [isOpen]="isOpen()"
   (willDismiss)="handleWillDismiss($event)"
-  [backdropDismiss]="options?.backdropDismiss"
-  [showBackdrop]="options?.showBackdrop"
-  [animated]="options?.animated"
-  [canDismiss]="options?.canDismiss"
-  [class.dcf-fullscreen-modal]="fullscreen"
-  [class.dcf-no-borders]="!borders"
+  (didDismiss)="handleDidDismiss()"
+  [backdropDismiss]="resolvedOptions.backdropDismiss"
+  [showBackdrop]="resolvedOptions.showBackdrop"
+  [animated]="resolvedOptions.animated"
+  [canDismiss]="resolvedOptions.canDismiss"
+  [class.dcf-modal-fullscreen]="fullscreen()"
+  [class.dcf-modal-no-borders]="!borders()"
   [class.dcf-fullscreen-expanded]="expanded"
-  [class.dcf-lightbox-modal]="lightBox"
-  [class.dcf-modal-no-header]="!showHeader"
-  [class.dcf-header-transparent]="headerTransparent"
-  [class.dcf-no-title]="!title?.length"
+  [class.dcf-modal-lightbox]="lightBox()"
+  [class.dcf-modal-expand]="expandable()"
+  [class.dcf-modal-no-header]="!showHeader()"
+  [class.dcf-modal-header-transparent]="headerTransparent()"
+  [class.dcf-modal-no-title]="!title().length"
   #component
 >
   <ng-template>
-    <ion-header>
-      <ion-toolbar [color]="headerBackground">
-        @if (title?.length) {
-          <ion-title
-            [id]="uid + '-title'"
-            [innerHTML]="title | translate"
-          ></ion-title>
-        }
-        <ion-buttons slot="end">
-          @if (expandable && !fullscreen) {
-            <ion-button
-              fill="clear"
-              size="small"
-              type="button"
-              class="dcf-button-expand"
-              [attr.aria-label]="
-                locale + (expanded ? '.buttons.collapse' : '.buttons.expand')
-                  | translate
-              "
-              (click)="handleExpandToggle()"
-            >
-              <ngx-decaf-icon
-                [attr.aria-hidden]="true"
-                [color]="iconColor"
-                [name]="expanded ? 'ti-maximize-off' : 'ti-maximize'"
-              />
-            </ion-button>
-          }
-          @if (showCloseButton) {
-            <ion-button
-              size="small"
-              type="button"
-              class="dcf-button-close"
-              [attr.aria-label]="locale + '.buttons.close' | translate"
-              (click)="cancel()"
-            >
-              <ngx-decaf-icon
-                [attr.aria-hidden]="true"
-                [color]="iconColor"
-                name="ti-x"
-              />
-            </ion-button>
-          }
-        </ion-buttons>
-      </ion-toolbar>
-    </ion-header>
-
-    <ion-content>
+    <div [class]="theme.center">
       <section
-        class="dcf-modal-body"
-        [class.dcf-has-title]="title?.length"
+        [class]="theme.panel"
+        role="dialog"
+        aria-modal="true"
+        [attr.aria-labelledby]="title().length ? uid() + '-title' : null"
+        [class.dcf-modal-panel-transparent]="lightBox()"
+        [ngClass]="
+          lightBox() || headerTransparent() ? 'border-0! overflow-visible!' : ''
+        "
       >
-        @if (!tag && !model && !inlineContent) {
+        @if (showHeader()) {
           <div
-            class="dcf-loading-container"
-            role="status"
-            aria-busy="true"
+            [class]="theme.panelHeader"
+            [class.dcf-modal-header-borderless]="
+              !title().length || !borders() || headerTransparent() || lightBox()
+            "
+            [class.dcf-modal-header-solid]="lightBox()"
+            [ngClass]="
+              lightBox() || headerTransparent()
+                ? 'absolute -top-[21px] left-0 right-[-15px] z-10 flex justify-between border-0! bg-transparent! p-0!'
+                : ''
+            "
+            [style.background-color]="lightboxHeaderBackground()"
           >
-            <span class="dcf-sr-only">
-              {{ 'component.loading' | translate }}
-            </span>
-            <ion-spinner
-              name="crescent"
-              color="primary"
-            ></ion-spinner>
+            @if (title().length) {
+              <h3
+                [id]="uid() + '-title'"
+                [class]="theme.panelTitle"
+                [ngClass]="
+                  lightBox() || headerTransparent()
+                    ? 'rounded-lg bg-gray-200 px-3 py-1.5 text-gray-900! dark:bg-gray-800 dark:text-white!'
+                    : ''
+                "
+                [innerHTML]="title()! | translate"
+              ></h3>
+            }
+            <div [class]="theme.panelActions">
+              @if (expandable() && !fullscreen()) {
+                <ngx-decaf-button
+                  type="button"
+                  fill="clear"
+                  size="small"
+                  [class]="theme.expandButton"
+                  [aria-label]="
+                    locale() +
+                      (expanded ? '.buttons.collapse' : '.buttons.expand')
+                      | translate
+                  "
+                  (clickEvent)="handleExpandToggle()"
+                >
+                  <ngx-decaf-icon
+                    [attr.aria-hidden]="true"
+                    [color]="iconColor"
+                    [name]="expanded ? 'ti-maximize-off' : 'ti-maximize'"
+                  />
+                </ngx-decaf-button>
+              }
+              @if (showCloseButton()) {
+                <ngx-decaf-button
+                  type="button"
+                  fill="clear"
+                  color="dark"
+                  size="small"
+                  [class]="theme.closeButton"
+                  [className]="
+                    lightBox() || headerTransparent()
+                      ? 'bg-gray-200! dark:bg-gray-700! dark:text-gray-100! h-9! w-9! p-0! rounded-lg! shadow-theme-xs!'
+                      : ''
+                  "
+                  [aria-label]="locale() + '.buttons.close' | translate"
+                  (clickEvent)="cancel()"
+                >
+                  <ngx-decaf-icon
+                    [attr.aria-hidden]="true"
+                    name="ti-x"
+                  />
+                </ngx-decaf-button>
+              }
+            </div>
           </div>
-        } @else {
-          @if (inlineContent && inlineContentPosition === 'top') {
-            <div
-              class="dcf-modal-content"
-              id="dcf-modal-content"
-              #inlineContentHost
-              [innerHTML]="inlineContentIsElement ? null : inlineContent"
-            ></div>
-          }
-          @if (!tag && model) {
-            <ngx-decaf-model-renderer
-              (listenEvent)="handleEvent($event)"
-              [model]="model"
-              [globals]="globals"
-            />
-          } @else if (tag && globals) {
-            <ngx-decaf-component-renderer
-              [tag]="tag"
-              (listenEvent)="handleEvent($event)"
-              [model]="model"
-              [globals]="{ props: globals }"
-            />
-          }
-          @if (inlineContent && inlineContentPosition === 'bottom') {
-            <div
-              class="dcf-modal-content"
-              id="dcf-modal-content"
-              #inlineContentHost
-              [innerHTML]="inlineContentIsElement ? null : inlineContent"
-            ></div>
-          }
         }
+
+        <div
+          [class]="theme.panelBody"
+          [ngClass]="
+            lightBox() || (headerTransparent() && !title().length)
+              ? 'p-0!'
+              : headerTransparent()
+                ? 'pt-10!'
+                : ''
+          "
+        >
+          <section
+            [class]="theme.body"
+            [class.dcf-has-title]="finalTile?.length"
+            [class.dcf-modal-body-center]="lightBox()"
+          >
+            @if (!tag() && !model() && !inlineContent()) {
+              <div [class]="theme.loadingContainer">
+                <ngx-decaf-spinner
+                  name="crescent"
+                  color="primary"
+                />
+              </div>
+            } @else {
+              @if (inlineContent() && inlineContentPosition() === 'top') {
+                <div
+                  [class]="theme.content"
+                  id="dcf-modal-content"
+                  #inlineContentHost
+                  [innerHTML]="inlineContentIsElement ? null : inlineContent()"
+                ></div>
+              }
+              @if (model(); as modalModel) {
+                <ngx-decaf-renderer
+                  (listenEvent)="handleEvent($any($event))"
+                  [model]="modalModel"
+                  [globals]="globals() ?? {}"
+                />
+              } @else if (tag() && globals()) {
+                <ngx-decaf-renderer
+                  (listenEvent)="handleEvent($any($event))"
+                  [tag]="tag()!"
+                  [props]="globals() ?? {}"
+                />
+              }
+              @if (inlineContent() && inlineContentPosition() === 'bottom') {
+                <div
+                  [class]="theme.content"
+                  id="dcf-modal-content"
+                  #inlineContentHost
+                  [innerHTML]="inlineContentIsElement ? null : inlineContent()"
+                ></div>
+              }
+            }
+          </section>
+        </div>
       </section>
-    </ion-content>
+    </div>
   </ng-template>
 </ion-modal>

@@ -1,0 +1,69 @@
+# DcfFileInputComponent (`ngx-decaf-file-input`)
+
+Guide for LLM agents using this component. Read this before writing consumer code or
+touching the component internals.
+
+## What it is
+
+Single-file selection input (native `type="file"` styled through the theme). Extends
+`DcfFormFieldDirective`; validates the selection against `accept` / `maxFileSize` and
+serializes it as a base64 data URL or keeps the native `FileList` per `valueType`.
+This is the single-mode counterpart of `ngx-decaf-file-upload` (which owns drag-drop,
+multi-file grids and previews). Registered for dynamic rendering via `@Dynamic()`.
+
+## Consumer API
+
+```html
+<ngx-decaf-file-input
+  [name]="'avatar'"
+  [formGroup]="group" [formControl]="ctrl"   <!-- form branch when a group resolves -->
+  [label]="'Avatar'" [required]="true"
+  [accept]="['image/*', '.pdf']"   <!-- *, mime/*, exact mime, extensions -->
+  [maxFileSize]="2"                <!-- MB on input; converted to bytes internally -->
+  [valueType]="'base64'"           <!-- 'base64' (default) | 'files' -->
+  [multiple]="false"
+  [hint]="'PNG or JPG up to 2MB'"  <!-- or helperText; translated -->
+  [operation]="operation()"        <!-- READ/DELETE or [readonly] -> plain text view -->
+  (changeEvent)="onFile($event)"/>
+```
+
+- `valueType: 'base64'` (default): control + `value` receive the data URL string;
+  `changeEvent` carries the same string.
+- `valueType: 'files'`: the control receives the native `FileList`, while `value` and
+  `changeEvent` carry `file.name`.
+- Validation failure (`validateFileConstraints`) sets the control error
+  (`not_allowed` / `max_size`), leaves the control value untouched, and surfaces
+  through the inherited `getErrors()`/`errorMessage` mechanism.
+
+### Behavior contracts
+
+- Empty selection clears `value` and the control and emits `changeEvent` with
+  `value: undefined`.
+- **Focus** — the field keeps ONE focus indicator (text-field pattern,
+  TICKET-10-12-2026-01): the theme's focus classes are `focus:outline-hidden`, the
+  strong border `focus:border-primary-500` / `dark:focus:border-primary-300` and the
+  `focus:ring-3 focus:ring-primary-500/20` glow. Do not reintroduce a `focus-visible`
+  outline next to the border (double indicator).
+- `maxFileSize` MB->bytes conversion is guarded by `initialized()` (never converts
+  twice); `0`/`undefined` skips the size check.
+- READ/DELETE operations and `readonly` render label + `value() || '-'`.
+- Unreadable files log and resolve `undefined` (FileReader wrapper).
+
+## Gotchas (do not regress)
+
+1. **The `value` signal and the form control intentionally diverge in `files` mode**
+   (name vs FileList) — the spec pins this; do not "fix" one to match the other.
+2. Rejected files must never mutate the previous control value (spec:
+   "rejects an accept mismatch without changing value or control value").
+
+## Testing
+
+Spec: `file-input.component.spec.ts` — label/input rendering, `changeEvent`, base64
+vs files serialization, accept/size rejection without value mutation, empty
+selection, `acceptAttribute` joining, theme contract. Run:
+
+```bash
+npm test -- --include="**/file-input.component.spec.ts"
+```
+
+Stories: `src/stories/file-input.stories.ts`.

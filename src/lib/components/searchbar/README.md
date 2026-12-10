@@ -1,0 +1,92 @@
+# DcfSearchbarComponent (`ngx-decaf-searchbar`)
+
+Guide for LLM agents using this component. Read this before writing consumer code or
+touching the component internals.
+
+## What it is
+
+Configurable search input with debounced emissions, clear/cancel handling, a translated
+model-aware placeholder, an optional ⌘K/Ctrl+K shortcut badge, and optional global window
+event emission. Extends `DcfBaseDirective`. First-party Tailwind shell — the upstream hidden
+`ion-searchbar` is gone; there is no Ionic theming. Registered via `@Dynamic()`.
+
+## Consumer API
+
+```html
+<ngx-decaf-searchbar
+  [placeholder]="'Find records...'"    <!-- unbound: translated fallback (search / search_by) -->
+  [debounce]="500"                     <!-- ms before each emission -->
+  [model]="User"                       <!-- or [name]="'User'"; drives search_by placeholder -->
+  [showCancelButton]="'never'"         <!-- 'always' | 'focus' | 'never' -->
+  [showClearButton]="'focus'"          <!-- 'always' | 'focus' | 'never' -->
+  [size]="'default'"                 <!-- small | default (default) | large -->
+  [showShortcutBadge]="false"          <!-- ⌘K badge + shortcut focus -->
+  [emitEventToWindow]="true"           <!-- also dispatch searchbarEvent window events -->
+  [disabled]="false"
+  [type]="'search'"
+  [inputmode]="'search'"
+  [enterkeyhint]="'enter'"
+  [autocomplete]="'off'"
+  [autocorrect]="'off'"
+  [spellcheck]="false"
+  [searchIcon]="'search-outline'"      <!-- trailing -outline/-sharp/-filled stripped -->
+  [isVisible]="false"                  <!-- model; flipped by the global toggle event -->
+  (searchEvent)="onSearch($event)"     <!-- string | undefined -->
+/>
+```
+
+Programmatic: `search()` (emit current value), `setFocus()` (focus + select),
+`handleClear()` / `handleCancel()`.
+
+### Behavior contracts
+
+- **Debounced emissions**: typing re-arms a `debounce` window (default 500 ms); an emission
+  fires only when the debounced value differs from `currentValue`. Empty input emits
+  `undefined`. Clear emits `undefined` immediately and cancels any pending debounce.
+- **Dual-channel events**: `searchEvent` output always fires; with `emitEventToWindow`
+  (default true) each accepted emission also dispatches one `searchbarEvent` window event
+  with `detail.value`.
+- **Placeholder resolution**: consumer-bound `placeholder` wins verbatim (including a bound
+  literal `'Search'`); otherwise the translated `component.searchbar.search` phrase, or
+  `component.searchbar.search_by` with `{0}` = comma-joined searchable field labels when
+  `Model.defaultQueryAttributes` resolves for the bound `name`/`model` (primary key
+  excluded). Re-resolved on runtime language change.
+- **Visibility toggle**: every instance reacts to the global `toggleSearchbarVisibility`
+  window event, flipping `isVisible`; becoming visible focuses the input after 125 ms.
+- **⌘K/Ctrl+K**: with `showShortcutBadge`, focuses and selects the input text (no emission).
+- **Cancel**: clears (emitting `undefined`), blurs, and — in `focus` mode — disappears with
+  the focus loss. `showClearButton`/`showCancelButton` accept `'always' | 'focus' | 'never'`.
+
+## Gotchas (do not regress)
+
+- **The debounce timer must be `window.setTimeout`** — the bare global resolves to Node's
+  `Timeout` under the spec tsconfig and breaks the browser-number contract (commented in
+  source).
+- **`placeholder` is deliberately sentinel-free**: resolution is `placeholder() ??
+  translatedPlaceholder()`; a bound literal must never be overwritten by the translated
+  fallback (earlier designs failed at exactly this).
+- **`clearIcon` and `color` are deprecated API-compatibility stubs** — the clear button
+  always renders the Tabler `x` icon and the shell is Tailwind-styled. Do not re-wire them.
+- **`queryKeys` and `wrapper` are declared for API parity only** — the component emits
+  values; consumers do the querying.
+- **`searchIcon` suffixes are stripped** because the Tabler sprite carries base names only.
+- **The visibility-toggle focus timer is bound to `DestroyRef`** so a pending 125 ms focus
+  never touches a detached input.
+- **`(searchEvent)` emits `string | undefined`** (`undefined` for an empty or cleared input), so a host signal is set
+  with `search.set($event ?? '')`. A bound `[placeholder]` is used verbatim and is NOT translated for you: pass
+  `[placeholder]="'key' | translate"` (or leave it unbound for the translated fallback).
+
+## Testing
+
+Spec: `searchbar.component.spec.ts` (C1–C15 + theme contracts) — shell/input attribute
+wiring (and absence of `ion-searchbar`), placeholder fallback vs bound literal, cancel/clear
+modes, debounce timing and dedupe, clear semantics, window event channeling, debounce input,
+enter-key prevention, `search()`, `search_by` placeholder resolution (and its no-model /
+no-attribute / unregistered fallbacks), visibility toggle focus, ⌘K badge, engine/public-API
+registration. Run:
+
+```bash
+npm test -- --include="**/searchbar.component.spec.ts"
+```
+
+Story: `src/stories/searchbar.stories.ts`.

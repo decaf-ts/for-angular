@@ -1,0 +1,88 @@
+@if (visible()) {
+  <div
+    [class]="elementClass"
+    [attr.role]="role()"
+  >
+    @if (startButtons().length > 0) {
+      <div [class]="theme.buttonsStart[layout()]">
+        @for (btn of startButtons(); track $index) {
+          <ngx-decaf-button
+            [fill]="getButtonFill(btn)"
+            [size]="'small'"
+            [color]="getButtonColor(btn)"
+            [className]="getButtonClasses(btn)"
+            (clickEvent)="handleButtonClick(btn)"
+          >
+            @if (getButtonIcon(btn)) {
+              <ngx-decaf-icon
+                [name]="getButtonIcon(btn)!"
+                [size]="16"
+              />
+            }
+            {{ getButtonText(btn) }}
+          </ngx-decaf-button>
+        }
+      </div>
+    }
+
+    @if (icon() || contextualIcon()) {
+      <div
+        [class]="theme.iconBox[layout()] + ' ' + iconBadgeClasses()"
+        aria-hidden="true"
+      >
+        <ngx-decaf-icon
+          [name]="iconName()"
+          [size]="20"
+        />
+      </div>
+    }
+
+    <div [class]="contentClasses">
+      @if (header()) {
+        <div [class]="theme.header">{{ header() }}</div>
+      }
+      @if (message()) {
+        <div [class]="theme.message">{{ message() }}</div>
+      }
+      <ng-content></ng-content>
+    </div>
+
+    @if (endButtons().length > 0) {
+      <div [class]="theme.buttonsEnd[layout()]">
+        @for (btn of endButtons(); track $index) {
+          <ngx-decaf-button
+            [fill]="getButtonFill(btn)"
+            [size]="'small'"
+            [color]="getButtonColor(btn)"
+            [className]="getButtonClasses(btn)"
+            (clickEvent)="handleButtonClick(btn)"
+          >
+            @if (getButtonIcon(btn)) {
+              <ngx-decaf-icon
+                [name]="getButtonIcon(btn)!"
+                [size]="16"
+              />
+            }
+            {{ getButtonText(btn) }}
+          </ngx-decaf-button>
+        }
+      </div>
+    }
+
+    @if (closable()) {
+      <ngx-decaf-button
+        [fill]="'clear'"
+        [size]="'small'"
+        [color]="'medium'"
+        [className]="theme.close[layout()]"
+        (clickEvent)="close()"
+      >
+        <span class="sr-only">{{ 'component.alert.close' | translate }}</span>
+        <ngx-decaf-icon
+          name="x"
+          [size]="24"
+        />
+      </ngx-decaf-button>
+    }
+  </div>
+}

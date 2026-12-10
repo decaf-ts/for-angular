@@ -1,18 +1,24 @@
-.dcf-searchbar-component {
-  margin-top: var(--dcf-margin-small) !important;
+/*
+ * Faithful port of the TailAdmin header search look (refs/tailwind-angular
+ * app-header.component.html): border, radius, shadow and focus ring are the
+ * ref's input classes on .dcf-searchbar-shell in the template (brand-* renamed
+ * to primary-* per repo convention).
+ */
+.dcf-searchbar-shell {
+  min-height: 100% !important;
+}
 
-  ::ng-deep ion-searchbar {
-    --background: var(--dcf-card-background) !important;
-    --box-shadow: none !important;
-    padding: 0px !important;
-    margin: 0px !important;
-    .searchbar-input-container {
-      border: 1px solid var(--dcf-color-gray-3);
-      box-shadow: 0px 1px 2px rgba(10, 13, 18, 0.05);
-      border-radius: var(--dcf-border-radius);
-      &:focus-within {
-        border-color: var(--dcf-color-primary);
-      }
-    }
+dcf-searchbar-component,
+.dcf-searchbar-shell {
+  min-height: 100% !important;
+}
+
+// Kill the WebKit-native clear (✕) of input[type=search]: the component renders its own
+// clear icon (the commented block in the template).
+input[type="search"] {
+  &::-webkit-search-cancel-button,
+  &::-webkit-search-decoration {
+    -webkit-appearance: none;
+    appearance: none;
   }
 }

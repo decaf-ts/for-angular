@@ -1,305 +1,256 @@
 /**
- * @module module:lib/components/layout/layout.component
- * @description Layout component module.
- * @summary Provides `LayoutComponent` which offers a responsive grid layout
- * for arranging child components using configurable rows, columns and breakpoints.
- * Useful for building responsive UIs that render model and component renderers.
- *
- * @link {@link LayoutComponent}
+ * @module lib/components/layout/layout.component
+ * @description Thin layout orchestrator for renderer definitions.
+ * @summary Groups renderer child definitions into responsive rows and delegates each child to
+ * the shared dynamic renderer.
  */
-
-import { Component, Input, OnInit } from '@angular/core';
+import { CommonModule, NgTemplateOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, input, OnInit } from '@angular/core';
 import { Primitives } from '@decaf-ts/decorator-validation';
-import {
-  LayoutGridGaps,
-  ResolvedFieldDefinition,
-  UIElementMetadata,
-} from '@decaf-ts/ui-decorators';
-import { IonButton } from '@ionic/angular/standalone';
+import { LayoutGridGaps, UIKeys } from '@decaf-ts/ui-decorators';
 import { TranslatePipe } from '@ngx-translate/core';
-import { IconComponent } from '../icon/icon.component';
+import { DcfParentComponentDirective } from '../../directives/parent-component/parent-component.directive';
 import { Dynamic } from '../../engine/decorators';
-import { IBaseCustomEvent, IComponentProperties } from '../../engine/interfaces';
-import { NgxParentComponentDirective } from '../../engine/NgxParentComponentDirective';
-import {
-  AngularFieldDefinition,
-  KeyValue,
-  LayoutGridGap,
-} from '../../engine/types';
-import { asLength, filterString } from '../../utils/helpers';
-import { CardComponent } from '../card/card.component';
-import { ComponentRendererComponent } from '../component-renderer/component-renderer.component';
-import { ModelRendererComponent } from '../model-renderer/model-renderer.component';
+import type { IDcfRenderSession } from '../../engine/interfaces';
+import type { KeyValue, LayoutGridGap } from '../../shared/types';
+import { isDefinitionVisibilityHidden, resolveDefinitionVisibility } from '../../shared/helpers';
+import { DcfCardComponent } from '../card/card.component';
+import { DcfListItemComponent } from '../list/list-item/list-item.component';
+import { DcfRendererComponent } from '../renderer/renderer.component';
+import { DcfColComponent } from './col/col.component';
+import { DcfGridComponent } from './grid/grid.component';
+import { resolveFlexWidth, resolveGridWidth } from './layout.helpers';
 
 /**
- * @description Layout component for creating responsive grid layouts in Angular applications.
- * @summary This component provides a flexible grid system that can be configured with dynamic
- * rows and columns. It supports responsive breakpoints and can render child components within
- * the grid structure. The component extends NgxParentComponentDirective to inherit common functionality
- * and integrates with the model and component renderer systems.
- *
- * @class LayoutComponent
- * @extends {NgxParentComponentDirective}
- * @implements {OnInit}
- * @memberOf LayoutComponent
+ * @description Responsive row orchestrator for metadata-driven child renderers.
+ * @summary Groups layout children by their configured row, resolves responsive grid or flex
+ * widths, and forwards renderer events through its parent-component directive contract.
+ * @class DcfLayoutComponent
+ * @extends DcfParentComponentDirective
+ * @example
+ * ```html
+ * <ngx-decaf-layout [children]="fields" [grid]="true" [maxColsLength]="6" />
+ * ```
  */
 @Dynamic()
 @Component({
   selector: 'ngx-decaf-layout',
   templateUrl: './layout.component.html',
-  styleUrls: ['./layout.component.scss'],
-  imports: [IonButton, TranslatePipe, CardComponent, IconComponent, ModelRendererComponent, ComponentRendererComponent],
-  standalone: true,
+  styleUrl: './layout.component.scss',
+  imports: [
+    NgTemplateOutlet,
+    TranslatePipe,
+    DcfRendererComponent,
+    DcfListItemComponent,
+    DcfGridComponent,
+    DcfCardComponent,
+    CommonModule,
+    DcfColComponent,
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class LayoutComponent extends NgxParentComponentDirective implements OnInit {
-  /**
-   * @description Media breakpoint for responsive behavior.
-   * @summary Determines the responsive breakpoint at which the layout should adapt.
-   * This affects how the grid behaves on different screen sizes, allowing for
-   * mobile-first or desktop-first responsive design patterns. The breakpoint
-   * is automatically processed to ensure compatibility with the UI framework.
-   *
-   * @type {UIMediaBreakPointsType}
-   * @default 'medium'
-   * @memberOf LayoutComponent
+export class DcfLayoutComponent extends DcfParentComponentDirective implements OnInit {
+  /** @description Gap preset or custom value applied between layout columns. */
+  readonly gap = input<LayoutGridGap | string>(LayoutGridGaps.collapse);
+  /** @description Whether children are arranged using the grid layout. */
+  readonly grid = input(true);
+  /** @description Whether children use flex-based width calculation. */
+  readonly flexMode = input(false);
+  /** @description Maximum number of columns allowed in a rendered row. */
+  readonly maxColsLength = input(6);
+
+  /** @description Render session shared with children materialized by the renderer. */
+  readonly session = input<IDcfRenderSession | undefined>();
+  /** @description Whether children are allowed to wrap within their row. */
+  readonly wrapItems = input<boolean>(false);
+
+  /** @description Extra row classes handed to the grid host.
+   * @summary Upstream has no flex component: a flex row is the same `dcf-grid` row plus the
+   * `dcf-flex-mode` marker, and flex mode only changes how column widths are computed.
+   * @return {string} The caller class name plus the flex-mode marker when active.
    */
-  @Input()
-  gap: LayoutGridGap = LayoutGridGaps.collapse;
+  protected readonly rowClassName = computed(() =>
+    [this.className(), this.flexMode() && 'dcf-flex-mode'].filter(Boolean).join(' ')
+  );
 
-  /**
-   * @description Media breakpoint for responsive behavior.
-   * @summary Determines the responsive breakpoint at which the layout should adapt.
-   * This affects how the grid behaves on different screen sizes, allowing for
-   * mobile-first or desktop-first responsive design patterns. The breakpoint
-   * is automatically processed to ensure compatibility with the UI framework.
-   *
-   * @type {UIMediaBreakPointsType}
-   * @default 'medium'
-   * @memberOf LayoutComponent
+  /** @description Computed row definitions with child widths and visibility resolved. */
+  readonly computedRows = computed<KeyValue[]>(() => this.buildRows());
+
+  /** @description Initializes child tracking and event forwarding inherited from the parent directive.
+   * @return {Promise<void>} Resolves after inherited initialization completes.
    */
-  @Input()
-  grid: boolean = true;
-
-  /**
-   * @description Media breakpoint for responsive behavior.
-   * @summary Determines the responsive breakpoint at which the layout should adapt.
-   * This affects how the grid behaves on different screen sizes, allowing for
-   * mobile-first or desktop-first responsive design patterns. The breakpoint
-   * is automatically processed to ensure compatibility with the UI framework.
-   *
-   * @type {UIMediaBreakPointsType}
-   * @default 'medium'
-   * @memberOf LayoutComponent
-   */
-  @Input()
-  flexMode: boolean = false;
-
-  /**
-   * @description Media breakpoint for responsive behavior.
-   * @summary Determines the responsive breakpoint at which the layout should adapt.
-   * This affects how the grid behaves on different screen sizes, allowing for
-   * mobile-first or desktop-first responsive design patterns. The breakpoint
-   * is automatically processed to ensure compatibility with the UI framework.
-   *
-   * @type {UIMediaBreakPointsType}
-   * @default 'medium'
-   * @memberOf LayoutComponent
-   */
-  @Input()
-  rowCard: boolean = true;
-
-  /**
-   * @description Maximum number of columns allowed in the grid layout.
-   * @summary Specifies the upper limit for the number of columns that can be displayed in the grid.
-   * This ensures that the layout remains visually consistent and prevents excessive columns
-   * from being rendered, which could disrupt the design.
-   *
-   * @type {number}
-   * @default 6
-   * @memberOf LayoutComponent
-   */
-  @Input()
-  private maxColsLength: number = 6;
-
-  @Input()
-  accordion: boolean = false;
-
-  collapsed: boolean = true;
-
-  /**
-   * @description Creates an instance of LayoutComponent.
-   * @summary Initializes a new LayoutComponent with the component name "LayoutComponent".
-   * This constructor calls the parent NgxParentComponentDirective constructor to set up base
-   * functionality and component identification.
-   *
-   * @memberOf LayoutComponent
-   */
-  constructor() {
-    super('LayoutComponent');
+  async ngOnInit(): Promise<void> {
+    await this.initialize();
   }
 
-  /**
-   * @description Getter that converts columns input to an array format.
-   * @summary Transforms the cols input property into a standardized string array format.
-   * When cols is a number, it creates an array with that many empty string elements.
-   * When cols is already an array, it returns the array as-is. This normalization
-   * ensures consistent handling of column definitions in the template.
-   *
-   * @returns {string[]} Normalized column definitions
-   * @memberOf LayoutComponent
+  /** @description Resolves the declared column count used as the grid width denominator.
+   * @summary Upstream `buildCols`: a boolean `cols` declares flex with a single column, a number
+   * is the count itself and an array keeps its length.
+   * @return {number} Declared column count, minimum one.
    */
-  private buildCols(): string[] {
-    let cols = this.cols;
-    if (typeof cols === Primitives.BOOLEAN) {
-      cols = 1;
-      this.flexMode = true;
-    }
-    if (typeof cols === Primitives.NUMBER) cols = Array.from({ length: Number(cols) }, () => '');
-    return cols as string[];
+  private declaredColsLength(): number {
+    const cols = this.cols();
+    if (typeof cols === Primitives.BOOLEAN) return 1;
+    if (typeof cols === Primitives.NUMBER) return Math.max(1, Number(cols));
+    return Array.isArray(cols) && cols.length ? cols.length : 1;
   }
 
-  /**
-   * @description Calculates the number of columns for a given row.
-   * @summary Determines the effective number of columns in a row based on the row's column definitions,
-   * the total number of columns in the layout, and the maximum allowed columns.
-   *
-   * @param {KeyValue | IComponentProperties} row - The row object containing column definitions.
-   * @returns {number} The number of columns for the row, constrained by the layout's maximum column limit.
-   * @memberOf LayoutComponent
+  /** @description Reads a child's one-based layout row, defaulting to the first row.
+   * @summary A child ordered last without an explicit row is placed on the layout's last row.
+   * @param {KeyValue} child - Child definition carrying `props.row`.
+   * @param {number} [lastRow=1] - Last row after flex growth or the declared row count.
+   * @return {number} A positive, finite row number.
    */
-  getRowColsLength(row: KeyValue | IComponentProperties): number {
-    let length: number = (row.cols as [])?.length ?? 1;
-    const colsLength = (this.cols as [])?.length;
-    const rowsLength = asLength(this.rows as number | unknown[]);
-    if (length > this.maxColsLength) length = this.maxColsLength;
-
-    if (length !== colsLength) {
-      length = colsLength;
-      if (this.flexMode) {
-        length = row.cols.reduce((acc: number, curr: KeyValue) => {
-          if (rowsLength > 1) return acc + (typeof curr['col'] === Primitives.NUMBER ? curr['col'] : 1);
-          return (
-            acc + (typeof curr['col'] === Primitives.NUMBER ? curr['col'] : curr['col'] === 'full' ? 0 : curr['col'])
-          );
-        }, 0);
-      }
-    }
-    return length;
+  private childRow(child: KeyValue, lastRow = 1): number {
+    const props = (child['props'] as KeyValue | undefined) ?? {};
+    if (props['row'] == null && props['order'] === UIKeys.LAST) return lastRow;
+    const row = Number(props['row'] ?? 1);
+    return Number.isFinite(row) && row > 0 ? row : 1;
   }
 
-  /**
-   * @description Getter that converts rows input to an array format.
-   * @summary Transforms the rows input property into a standardized string array format.
-   * When rows is a number, it creates an array with that many empty string elements.
-   * When rows is already an array, it returns the array as-is. This normalization
-   * ensures consistent handling of row definitions in the template.
-   *
-   * @returns {KeyValue[]} Normalized row definitions with resolved column classes
-   * @memberOf LayoutComponent
+  /** @description Grows a single declared row in flex mode from the children's row props.
+   * @summary Upstream `buildRows`: when `flexMode` is on and only one row is declared, children
+   * placed on later rows extend the row list instead of being clamped into the first row. An
+   * unordered-row `order: last` child does not grow the layout by itself; it uses the final row.
+   * @param {KeyValue[]} rowDefs - Declared row definitions.
+   * @param {KeyValue[]} children - Child definitions carrying `props.row`.
+   * @return {KeyValue[]} Row definitions covering every declared child row.
+   */
+  private growFlexRows(rowDefs: KeyValue[], children: KeyValue[]): KeyValue[] {
+    if (!this.flexMode() || rowDefs.length !== 1) return rowDefs;
+    const maxRow = children.reduce((max, child) => {
+      const props = (child['props'] as KeyValue | undefined) ?? {};
+      return props['row'] == null && props['order'] === UIKeys.LAST ? max : Math.max(max, this.childRow(child));
+    }, rowDefs.length);
+    return [...rowDefs, ...Array.from({ length: maxRow - rowDefs.length }, () => ({ title: '' }))];
+  }
+
+  /** @description Converts the configured row input into normalized row definitions.
+   * @return {KeyValue[]} Normalized rows carrying a title value.
+   */
+  private rowDefinitions(): KeyValue[] {
+    const rows = this.rows();
+    if (typeof rows === Primitives.NUMBER) return Array.from({ length: Number(rows) }, () => ({ title: '' }));
+    if (Array.isArray(rows)) return rows.map((row) => (typeof row === 'string' ? { title: row } : row));
+    return [{ title: '' }];
+  }
+
+  /** @description Builds visible layout rows from the configured child definitions.
+   * @summary Mirrors the upstream `buildRows` + `getRowColsLength` pipeline: children group by
+   * their one-based row (clamped into the last declared row, unless flex mode grew the rows),
+   * a child without `props.col` falls back to the declared column count, the grid denominator is
+   * the declared column count (children count only when equal, capped by `maxColsLength`), and
+   * flex denominators are the row weight. Rows without visible children are omitted.
+   * @return {KeyValue[]} Row data consumed by the component template.
    */
   private buildRows(): KeyValue[] {
-    let rows = this.rows;
-    if (typeof rows === Primitives.NUMBER)
-      rows = Array.from({ length: Number(rows) }, () => ({
-        title: '',
-      })) as Partial<IComponentProperties>[];
-
-    let rowsLength = (rows as string[]).length;
-    if (rowsLength === 1 && this.flexMode) {
-      this.children.forEach((child) => {
-        const row = child?.['props'].row || 1;
-        if (row > rowsLength) {
-          rowsLength += 1;
-          (rows as KeyValue[]).push({ title: '' });
-        }
-      });
-
-      this.rows = rowsLength;
-    }
-    return (rows as KeyValue[])
-      .map((row, index) => {
-        const rowsLength = this.rows;
+    const inheritedHidden = this.visibility()?.hidden === true || isDefinitionVisibilityHidden(this.props());
+    const inheritedIncludeHidden =
+      this.includeHidden() ||
+      this.session()?.globals?.['includeHidden'] === true ||
+      this.props()?.['includeHidden'] === true;
+    const visibleEntries = ((this.children() ?? []) as KeyValue[])
+      .map((child) => ({
+        child,
+        visibility: resolveDefinitionVisibility(child, {
+          inheritedHidden,
+          inheritedIncludeHidden,
+        }),
+      }))
+      .filter(({ visibility }) => !visibility.shouldSkip)
+      .map(({ child, visibility }) => {
+        if (!visibility.shouldRenderHidden && !visibility.includeHidden) return { child, visibility };
+        const props = (child['props'] ?? {}) as KeyValue;
+        const needsHidden = visibility.shouldRenderHidden && !isDefinitionVisibilityHidden(props);
+        const needsInclude = visibility.includeHidden && props['includeHidden'] !== true;
+        if (!needsHidden && !needsInclude) return { child, visibility };
         return {
-          title: typeof row === Primitives.STRING ? row : row?.['title'] || '',
-          cols: this.children.filter((child) => {
-            let row = (child as UIElementMetadata).props?.['row'] ?? 1;
-            if (row > rowsLength) row = rowsLength as number;
-            child['col'] = (child as UIElementMetadata).props?.['col'] ?? (this.cols as string[])?.length ?? 1;
-            if (row === index + 1) return child;
+          child: {
+            ...child,
+            props: {
+              ...props,
+              ...(visibility.shouldRenderHidden ? { visibility: { hidden: true } } : {}),
+              ...(visibility.includeHidden ? { includeHidden: true } : {}),
+            },
+          },
+          visibility,
+        };
+      });
+    const children = visibleEntries.map((entry) => entry.child);
+    const visibilityMap = new Map(visibleEntries.map((entry) => [entry.child, entry.visibility]));
+    const rowDefs = this.growFlexRows(this.rowDefinitions(), children);
+    const colsLength = this.declaredColsLength();
+    const maxColsLength = this.maxColsLength();
+    return rowDefs
+      .map((row, rowIndex) => {
+        const maxRow = rowDefs.length;
+        const rowChildren = children.filter((child) => Math.min(this.childRow(child, maxRow), maxRow) === rowIndex + 1);
+        // Upstream assigns `child.col = props.col ?? declared cols length ?? 1` before mapping.
+        const normalized = rowChildren.map((child) => {
+          const props = (child['props'] ?? {}) as KeyValue;
+          return { child, col: props['col'] ?? colsLength };
+        });
+        // Upstream getRowColsLength: children count capped by maxColsLength; when it differs
+        // from the declared count the declared count is the denominator — except in flex mode,
+        // where the row weight decides: multi-row sums numeric columns (others count 1); a single
+        // row sums numeric columns, `full` as 0 and any other string literally (JS `+`, as upstream).
+        let denominator: number | string = Math.min(normalized.length, maxColsLength);
+        if (denominator !== colsLength) {
+          denominator = colsLength;
+          if (this.flexMode()) {
+            denominator = normalized.reduce<number | string>((total, entry) => {
+              const weight =
+                typeof entry.col === Primitives.NUMBER
+                  ? entry.col
+                  : rowDefs.length > 1
+                    ? 1
+                    : entry.col === 'full'
+                      ? 0
+                      : entry.col;
+              return (total as number) + weight;
+            }, 0);
+          }
+        }
+        return {
+          title: row['title'] ?? '',
+          cols: normalized.map((entry) => {
+            const visibility = visibilityMap.get(entry.child);
+            return {
+              definition: entry.child,
+              width: this.flexMode()
+                ? resolveFlexWidth(entry.col, denominator, rowIndex, maxColsLength)
+                : resolveGridWidth(entry.col, denominator),
+              hidden: Boolean(visibility?.shouldRenderHidden),
+            };
           }),
         };
       })
-      .map((row, index) => {
-        const colsLength = this.getRowColsLength(row);
-        row.cols = row.cols.map((c: KeyValue) => {
-          let { col } = c;
-          if (typeof col === Primitives.STRING) col = col === 'half' ? '1-2' : col === 'full' ? '1-1' : col;
-
-          if (!this.flexMode) {
-            if (typeof col === Primitives.NUMBER) {
-              col = col >= colsLength ? `1-1` : `${col}-${colsLength}`;
-            }
-          } else {
-            if (typeof col === Primitives.NUMBER) {
-              col = colsLength <= this.maxColsLength ? `${col}-${colsLength}` : `${index + 1}-${col}`;
-            }
-            col = ['2-4', '3-6'].includes(col) ? `1-2` : col;
-          }
-          col = `dcf-child-${col}-${this.breakpoint} dcf-width-${col}`;
-          const childClassName = c?.['props']?.className || '';
-          const colClass = `${col}@${this.breakpoint} ${filterString(childClassName, '-width-')}`;
-          // to prevent layout glitches, before send class to child component remove width classes
-          if (c?.['props']?.className) c['props'].className = filterString(c?.['props']?.className, '-width-', false);
-          return Object.assign(c, { colClass }, { refreshing: this.refreshing });
-        });
-        return row;
-      });
+      .filter((row) => (row['cols'] as KeyValue[]).length > 0);
   }
 
   /**
-   * @description Angular lifecycle hook that runs after component initialization.
-   * @summary Called once, after the first ngOnChanges(). This method triggers the
-   * component's initialization process, which includes property parsing and grid
-   * setup. It ensures the component is properly configured before rendering.
-   *
-   * @memberOf LayoutComponent
+   * @description Determines whether a layout child is hidden from its resolved `props.visibility.hidden`.
+   * @param {KeyValue} child - Layout child definition.
+   * @return {boolean} `true` when `child.props.visibility.hidden === true`.
    */
-  async ngOnInit(): Promise<void> {
-    // must always parse props first, parse children case of layout depends on it
-    super.parseProps(this, !this.children.length ? [] : ['children']);
-    if (this.breakpoint)
-      this.breakpoint =
-        `${this.breakpoint.startsWith('x') ? this.breakpoint.substring(0, 2) : this.breakpoint.substring(0, 1)}`.toLowerCase();
-    this.cols = this.buildCols();
-    this.rows = this.buildRows();
-
-    await super.initialize();
-    this.changeDetectorRef.detectChanges();
+  isHidden(child: KeyValue): boolean {
+    return isDefinitionVisibilityHidden(child?.['props'] as Record<string, unknown> | undefined);
   }
 
-  override async handleEvent(event: IBaseCustomEvent): Promise<void> {
+  /** @description Forwards a child renderer event through the layout's output.
+   * @param {unknown} event - Event emitted by a dynamically rendered child.
+   * @return {Promise<void>} Resolves after the event is emitted.
+   */
+  override async handleEvent(event: unknown): Promise<void> {
     this.listenEvent.emit(event);
   }
 
-  toggleCollapse(container: HTMLElement): void {
-    this.collapsed = !this.collapsed;
-    this.changeDetectorRef.detectChanges();
-  }
-
-  /**
-   * @description Determines whether a layout child is hidden for the current render.
-   * @summary Reads the single visibility decision, `props.visibility.hidden`,
-   * that the rendering engine resolves once with the full operation, namespace and
-   * feature-flag context. The engine owns the resolution; this method only reads the
-   * resulting boolean and never re-evaluates authored `props.hidden` metadata.
-   *
-   * @param {ResolvedFieldDefinition} child - The layout child whose resolved visibility is read.
-   * @returns {boolean} `true` when the child must be hidden, otherwise `false`.
-   * @memberOf LayoutComponent
+  /** @description Produces a stable tracking key for a layout child.
+   * @param {number} index - Child position in the rendered collection.
+   * @param {KeyValue | string | number} item - Child value being tracked.
+   * @return {string | number} Child `id` when present, otherwise its position.
    */
-  isHidden(child: {
-    props: ResolvedFieldDefinition<AngularFieldDefinition>['props'];
-  }): boolean {
-    return child.props.visibility.hidden;
+  override trackItemFn(index: number, item: KeyValue | string | number): string | number {
+    return typeof item === 'object' && item !== null && 'id' in item ? String(item['id']) : index;
   }
 }

@@ -1,0 +1,54 @@
+/**
+ * @module lib/components/menu/menu-list.component
+ * @description Recursive renderer of the navigation menu item tree.
+ * @summary Renders leaves, dropdowns and separators for one nesting level of a menu tree and
+ * reuses itself through an internal template for child groups. All interaction state (expansion
+ * sets, active route tracking, element ids) lives on the owning {@link DcfMenuComponent}, passed
+ * through the `menu` input, so the classic menu and the ionic imenu variant share a single tree
+ * renderer instead of forking the markup.
+ */
+
+import { NgClass } from '@angular/common';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
+import type { IDcfMenuItem } from '../../shared/interfaces';
+import { DcfIconComponent } from '../icon/icon.component';
+import type { DcfMenuComponent } from './menu.component';
+import type { IMenuTheme } from './theme';
+import { menuTheme } from './theme';
+
+/**
+ * @description Renders one nesting level of the menu item tree.
+ * @summary Stateless view fragment of a menu: reads expansion and active-route state from the
+ * owning menu instance and delegates every interaction back to it, keeping the visual contract
+ * identical between menu variants.
+ * @class DcfMenuListComponent
+ */
+@Component({
+  selector: 'ngx-decaf-menu-list',
+  imports: [NgClass, RouterLink, TranslatePipe, DcfIconComponent],
+  templateUrl: './menu-list.component.html',
+  styleUrl: './menu-list.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class DcfMenuListComponent {
+  /**
+   * @description Template class slots of the menu theme.
+   * @summary Carries the same theme map consumed by the menu templates (separators, dropdown
+   * buttons, leaf links, child groups and icon/chevron state palettes).
+   *
+   * @type {IMenuTheme}
+   * @memberOf DcfMenuListComponent
+   */
+  protected readonly theme: IMenuTheme = menuTheme;
+
+  /** @description Owning menu component holding the expansion and active-route state. */
+  readonly menu = input.required<DcfMenuComponent>();
+
+  /** @description Menu items rendered at this nesting level. */
+  readonly items = input<IDcfMenuItem[]>([]);
+
+  /** @description Zero-based nesting depth of this level. */
+  readonly depth = input<number>(0);
+}

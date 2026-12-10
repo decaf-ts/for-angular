@@ -1,317 +1,257 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { TestBed } from '@angular/core/testing';
+import type { ComponentFixture } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { NavController } from '@ionic/angular/standalone';
-import { TranslateLoader, TranslateModule, TranslateParser, TranslateService } from '@ngx-translate/core';
+import { provideRouter, Router } from '@angular/router';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
-import { ForAngularCommonModule } from '../../for-angular-common.module';
-import { I18nFakeLoader, I18nParser } from '../../i18n';
-import { EmptyStateComponent } from './empty-state.component';
+import { DcfBaseDirective } from '../../directives/base/base.directive';
+import { NgxRenderingEngine } from '../../engine/NgxRenderingEngine';
+import { DcfCardComponent } from '../card/card.component';
+import { DcfContainerComponent } from '../container/container.component';
+import { DcfEmptyStateComponent } from './empty-state.component';
+import { emptyStateTheme } from './theme';
 
-const navControllerMock = {
-  navigateRoot: jest.fn(),
-  navigateForward: jest.fn(),
-  navigateBack: jest.fn(),
-};
-
-const imports = [
-  ForAngularCommonModule,
-  EmptyStateComponent,
-  TranslateModule.forRoot({
-    loader: {
-      provide: TranslateLoader,
-      useClass: I18nFakeLoader,
-    },
-    parser: {
-      provide: TranslateParser,
-      useClass: I18nParser,
-    },
-  }),
-];
-
-describe('EmptyStateComponent', () => {
-  let component: EmptyStateComponent;
-  let fixture: ComponentFixture<EmptyStateComponent>;
-  let translateService: TranslateService;
-
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      imports,
-      providers: [
-        provideRouter([]),
-        { provide: NavController, useValue: navControllerMock },
-      ],
+describe('DcfEmptyStateComponent', () => {
+  it('C24: projects ordered empty-state content into an input-empty card and registers dynamically', async () => {
+    await TestBed.configureTestingModule({
+      imports: [DcfEmptyStateComponent, TranslateModule.forRoot()],
+      providers: [provideRouter([])],
     }).compileComponents();
-
-    translateService = TestBed.inject(TranslateService);
-    translateService.setDefaultLang('en');
-    translateService.use('en');
-
-    fixture = TestBed.createComponent(EmptyStateComponent);
-    component = fixture.componentInstance;
-  }));
-
-  it('should create', () => {
-    fixture.detectChanges();
-    expect(component).toBeTruthy();
+    const fixture = TestBed.createComponent(DcfEmptyStateComponent);
+    fixture.componentRef.setInput('title', 'Nothing here');
+    fixture.componentRef.setInput('subtitle', 'Create the first record');
+    fixture.componentRef.setInput('icon', 'folder-open');
+    fixture.componentRef.setInput('className', 'x');
+    await fixture.whenStable();
+    const cardElement = fixture.nativeElement.querySelector('ngx-decaf-card');
+    expect(
+      Array.from<Element>(
+        cardElement.querySelectorAll('ngx-decaf-icon, ngx-decaf-card-title, ngx-decaf-card-subtitle')
+      ).map((element) => element.tagName)
+    ).toEqual(['NGX-DECAF-ICON', 'NGX-DECAF-CARD-TITLE', 'NGX-DECAF-CARD-SUBTITLE']);
+    expect(cardElement.querySelector('ngx-decaf-card-title')?.textContent).toContain('Nothing here');
+    expect(cardElement.querySelector('ngx-decaf-card-subtitle')?.textContent).toContain('Create the first record');
+    const card = fixture.debugElement.query(By.directive(DcfCardComponent)).componentInstance;
+    expect(card.title()).toBe('');
+    expect(card.description()).toBe('');
+    expect(card.className()).toBe('x');
+    expect(NgxRenderingEngine.components('ngx-decaf-empty-state').constructor).toBe(DcfEmptyStateComponent);
   });
 
-  it('loading announces status', async () => {
-    await firstValueFrom(translateService.use('en'));
-    translateService.setTranslation('en', { component: { loading: 'Loading' } }, true);
-    component.refreshing = true;
+  it('C1: displays the spinner only while refreshing and emits one button action', async () => {
+    await TestBed.configureTestingModule({
+      imports: [DcfEmptyStateComponent, TranslateModule.forRoot()],
+      providers: [provideRouter([])],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(DcfEmptyStateComponent);
+    fixture.componentRef.setInput('refreshing', true);
     fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('ion-spinner')).not.toBeNull();
+    const status = fixture.nativeElement.querySelector('[role="status"][aria-busy="true"]') as HTMLElement;
+    expect(status).not.toBeNull();
+    expect(status.getAttribute('aria-label')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('ngx-decaf-card')).toBeNull();
 
-    const status = fixture.nativeElement.querySelector('[role="status"]');
-    expect(status).toBeTruthy();
-    expect(status.getAttribute('aria-busy')).toBe('true');
-    expect(status.textContent).toContain('Loading');
-    expect(status.querySelector('ion-spinner')).toBeTruthy();
+    fixture.componentRef.setInput('refreshing', false);
+    fixture.componentRef.setInput('buttonText', 'Continue');
+    fixture.detectChanges();
+    const emitted: void[] = [];
+    fixture.componentInstance.buttonEvent.subscribe(() => emitted.push(undefined));
+    await fixture.componentInstance.handleButtonClick();
+    expect(emitted).toHaveLength(1);
   });
 
-  it('baseline search subtitle benign term', async () => {
-    await firstValueFrom(translateService.use('en'));
-    translateService.setTranslation('en', { 'No results for {0}': 'No results for {0}' }, true);
-
-    component.searchValue = 'shoes';
-    component.subtitle = 'No results for {0}';
-    await component.ngOnInit();
-    fixture.detectChanges();
-
-    const p = fixture.debugElement.query(By.css('p'));
-    expect(p).toBeTruthy();
-    expect(p.nativeElement.textContent).toContain('No results for shoes');
+  it('C17: DcfEmptyStateComponent extends DcfBaseDirective', async () => {
+    await TestBed.configureTestingModule({
+      imports: [DcfEmptyStateComponent, TranslateModule.forRoot()],
+      providers: [provideRouter([])],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(DcfEmptyStateComponent);
+    expect(fixture.componentInstance instanceof DcfBaseDirective).toBe(true);
   });
 
-  it('baseline translated html preserved', async () => {
-    await firstValueFrom(translateService.use('en'));
-    translateService.setTranslation('en', { 'No results for <b>{0}</b>': 'No results for <b>{0}</b>' }, true);
-
-    component.searchValue = 'shoes';
-    component.subtitle = 'No results for <b>{0}</b>';
-    await component.ngOnInit();
-    fixture.detectChanges();
-
-    const p = fixture.debugElement.query(By.css('p'));
-    expect(p).toBeTruthy();
-    const b = p.query(By.css('b'));
-    expect(b).toBeTruthy();
-    expect(b.nativeElement.textContent).toBe('shoes');
+  it('C18: DcfEmptyStateComponent declares signal inputs for the empty-state configuration with the shipped defaults', async () => {
+    await TestBed.configureTestingModule({
+      imports: [DcfEmptyStateComponent, TranslateModule.forRoot()],
+      providers: [provideRouter([])],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(DcfEmptyStateComponent);
+    expect(fixture.componentInstance.title()).toBe('');
+    expect(fixture.componentInstance.subtitle()).toBe('');
+    expect(fixture.componentInstance.icon()).toBe('folder-open');
+    expect(fixture.componentInstance.showIcon()).toBe(true);
+    expect(fixture.componentInstance.buttonText()).toBe('');
+    expect(fixture.componentInstance.titleColor()).toBe('');
+    expect(fixture.componentInstance.subtitleColor()).toBe('');
+    expect(fixture.componentInstance.iconSize()).toBe('large');
+    expect(fixture.componentInstance.iconColor()).toBe('medium');
+    expect(fixture.componentInstance.fill()).toBe('solid');
+    expect(fixture.componentInstance.color()).toBe('primary');
+    expect(fixture.componentInstance.size()).toBe('default');
+    expect(fixture.componentInstance.searchValue()).toBe('');
+    expect(fixture.componentInstance.buttonLink()).toBeUndefined();
   });
 
-  it('baseline renders title subtitle button icon', async () => {
-    component.title = 'No Items Found';
-    component.subtitle = 'Try adjusting your filters';
-    component.buttonText = 'Add New';
-    component.buttonLink = '/add';
-    component.icon = 'ti-folder-open';
-    component.showIcon = true;
-    component.searchValue = '';
-    await component.ngOnInit();
+  it('C19: DcfEmptyStateComponent interpolates the search term into the translated subtitle and Angular sanitizes the bound HTML', async () => {
+    await TestBed.configureTestingModule({
+      imports: [DcfEmptyStateComponent, TranslateModule.forRoot()],
+      providers: [provideRouter([])],
+    }).compileComponents();
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', {
+      'component.empty_state.search_subtitle': 'No results for {{0}} <b onclick="steal()">bold</b>',
+    });
+    await firstValueFrom(translate.use('en'));
+    const fixture = TestBed.createComponent(DcfEmptyStateComponent);
+    fixture.componentRef.setInput('subtitle', 'component.empty_state.search_subtitle');
+    fixture.componentRef.setInput('searchValue', 'needle');
+    await fixture.whenStable();
     fixture.detectChanges();
-
-    const titleEl = fixture.debugElement.query(By.css('.dcf-ititle'));
-    expect(titleEl).toBeTruthy();
-    expect(titleEl.nativeElement.textContent).toContain('No Items Found');
-
-    const subtitleEl = fixture.debugElement.query(By.css('p'));
-    expect(subtitleEl).toBeTruthy();
-    expect(subtitleEl.nativeElement.textContent).toContain('Try adjusting your filters');
-
-    const buttonEl = fixture.debugElement.query(By.css('ion-button'));
-    expect(buttonEl).toBeTruthy();
-    expect(buttonEl.nativeElement.textContent).toContain('Add New');
-
-    const iconEl = fixture.debugElement.query(By.css('ngx-decaf-icon'));
-    expect(iconEl).toBeTruthy();
+    const span = fixture.nativeElement.querySelector('ngx-decaf-card-subtitle span');
+    expect(span.innerHTML).toContain('No results for');
+    expect(span.innerHTML).toContain('needle');
+    const bold = span.querySelector('b');
+    expect(bold).not.toBeNull();
+    expect(bold.getAttribute('onclick')).toBeNull();
   });
 
-  it('regression search term xss', async () => {
-    await firstValueFrom(translateService.use('en'));
-    translateService.setTranslation('en', { 'No results for {0}': 'No results for {0}' }, true);
-
-    component.searchValue = '<img src=x onerror=alert(1)>';
-    component.subtitle = 'No results for {0}';
-    await component.ngOnInit();
+  it('search term renders as text: hostile markup is escaped before interpolation (C10)', async () => {
+    await TestBed.configureTestingModule({
+      imports: [DcfEmptyStateComponent, TranslateModule.forRoot()],
+      providers: [provideRouter([])],
+    }).compileComponents();
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', {
+      'component.empty_state.search_subtitle': 'No results for {{0}}',
+    });
+    await firstValueFrom(translate.use('en'));
+    const fixture = TestBed.createComponent(DcfEmptyStateComponent);
+    fixture.componentRef.setInput('subtitle', 'component.empty_state.search_subtitle');
+    fixture.componentRef.setInput('searchValue', '<img src=x onerror=alert(1)>');
+    await fixture.whenStable();
     fixture.detectChanges();
-
-    const p = fixture.debugElement.query(By.css('p'));
-    expect(p).toBeTruthy();
-    expect(p.query(By.css('img'))).toBeNull();
-    expect(p.nativeElement.querySelector('[onerror]')).toBeNull();
-    expect(p.nativeElement.textContent).toContain('<img src=x onerror=alert(1)>');
+    const span = fixture.nativeElement.querySelector('ngx-decaf-card-subtitle span');
+    expect(span.querySelector('img')).toBeNull();
+    expect(span.querySelector('[onerror]')).toBeNull();
+    expect(span.textContent).toContain('<img src=x onerror=alert(1)>');
   });
 
-  it('search path escapes term and uses safeHtml', async () => {
-    await firstValueFrom(translateService.use('en'));
-    translateService.setTranslation('en', { 'Results for {0}': 'Results for <span style="color:red"><i>{0}</i></span>' }, true);
-
-    const translateSpy = jest.spyOn(component, 'translate');
-
-    component.searchValue = '<b>test</b>';
-    component.subtitle = 'Results for {0}';
-    await component.ngOnInit();
-    fixture.detectChanges();
-
-    expect(translateSpy).toHaveBeenCalledWith('Results for {0}', { '0': '&lt;b&gt;test&lt;/b&gt;' });
-
-    const p = fixture.debugElement.query(By.css('p'));
-    expect(p).toBeTruthy();
-    const span = p.query(By.css('span'));
-    expect(span).toBeTruthy();
-    expect(span.nativeElement.getAttribute('style')).toBeTruthy();
-    expect(span.nativeElement.getAttribute('style')).toContain('color');
-    const i = p.query(By.css('i'));
-    expect(i).toBeTruthy();
-    expect(i.nativeElement.textContent).toBe('<b>test</b>');
-    expect(p.query(By.css('b'))).toBeNull();
+  it('C21: DcfEmptyStateComponent navigates via the router on button click with a string buttonLink', async () => {
+    await TestBed.configureTestingModule({
+      imports: [DcfEmptyStateComponent, TranslateModule.forRoot()],
+      providers: [provideRouter([])],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(DcfEmptyStateComponent);
+    const router = TestBed.inject(Router);
+    const spy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    fixture.componentRef.setInput('buttonText', 'Go');
+    fixture.componentRef.setInput('buttonLink', '/items');
+    const emitted: void[] = [];
+    fixture.componentInstance.buttonEvent.subscribe(() => emitted.push(undefined));
+    await fixture.componentInstance.handleButtonClick();
+    expect(spy).toHaveBeenCalledWith(['/items']);
+    expect(emitted).toHaveLength(1);
   });
 
-  it('translated html kept around escaped term', async () => {
-    await firstValueFrom(translateService.use('en'));
-    translateService.setTranslation('en', { 'No results for <b>{0}</b>': 'No results for <b>{0}</b>' }, true);
-
-    component.searchValue = 'x';
-    component.subtitle = 'No results for <b>{0}</b>';
-    await component.ngOnInit();
-    fixture.detectChanges();
-
-    const p = fixture.debugElement.query(By.css('p'));
-    expect(p).toBeTruthy();
-    const b = p.query(By.css('b'));
-    expect(b).toBeTruthy();
-    expect(b.nativeElement.textContent).toBe('x');
+  it('C22: DcfEmptyStateComponent invokes the registered callback on button click with a function buttonLink', async () => {
+    await TestBed.configureTestingModule({
+      imports: [DcfEmptyStateComponent, TranslateModule.forRoot()],
+      providers: [provideRouter([])],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(DcfEmptyStateComponent);
+    const router = TestBed.inject(Router);
+    const navigateSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    const link = vi.fn();
+    fixture.componentRef.setInput('buttonText', 'Go');
+    fixture.componentRef.setInput('buttonLink', link);
+    await fixture.componentInstance.handleButtonClick();
+    expect(link).toHaveBeenCalledTimes(1);
+    expect(navigateSpy).not.toHaveBeenCalled();
   });
 
-  it('no search value uses default binding', async () => {
-    component.searchValue = '';
-    component.subtitle = '<b>safe</b><script>alert(1)</script>';
-    await component.ngOnInit();
-    fixture.detectChanges();
-
-    const p = fixture.debugElement.query(By.css('p'));
-    expect(p).toBeTruthy();
-    const b = p.query(By.css('b'));
-    expect(b).toBeTruthy();
-    expect(b.nativeElement.textContent).toBe('safe');
-    expect(p.query(By.css('script'))).toBeNull();
-    expect(p.nativeElement.innerHTML).not.toContain('<script>');
+  it('C23: DcfEmptyStateComponent is exported from the components and public-apis barrels', async () => {
+    const barrel = await import('../index');
+    const publicApis = await import('../../public-apis');
+    expect(barrel.DcfEmptyStateComponent).toBe(DcfEmptyStateComponent);
+    expect(publicApis.DcfEmptyStateComponent).toBe(DcfEmptyStateComponent);
   });
 
-  // EXPECTED FAILURES: the '"' and "'" cases fail on purpose. THE FIX IS NOT HERE — it belongs in
-  // @decaf-ts/ui-decorators, src/ui/utils.ts: escapeHtml (and revertHtml, for the inverse) must
-  // escape/revert quotes ("&quot;", "&#39;") alongside "& < >". The shared implementation
-  // centralized in the R2-1/R2-2 remediation currently escapes only "& < >", so these assertions
-  // see the raw quote where the 5-char contract expects the entity. Quote escaping is not
-  // security-required for this text-content sink (quotes cannot break out of a text node); the
-  // red tests pin the full contract the old local escapeHtml honoured. Each failing test's NAME
-  // carries the pointer so the jest output itself says where to fix. See security-responses.md (R2-1).
-  const quoteFixNote =
-    ' [INTENTIONAL FAILURE — fix in ui-decorators: escapeHtml in decaf-ts/ui-decorators src/ui/utils.ts must escape &quot; and &#39;]';
-  const chars: Array<{ char: string; raw: string; escaped: string; note: string }> = [
-    { char: '&', raw: 'foo & bar', escaped: 'foo &amp; bar', note: '' },
-    { char: '<', raw: 'foo < bar', escaped: 'foo &lt; bar', note: '' },
-    { char: '>', raw: 'foo > bar', escaped: 'foo &gt; bar', note: '' },
-    { char: '"', raw: 'foo " bar', escaped: 'foo &quot; bar', note: quoteFixNote },
-    { char: "'", raw: "foo ' bar", escaped: 'foo &#39; bar', note: quoteFixNote },
-  ];
+  it('C24: the components barrel re-exports all three Phase 3 components', async () => {
+    const barrel = await import('../index');
+    expect(barrel.DcfContainerComponent).toBe(DcfContainerComponent);
+    expect(barrel.DcfCardComponent).toBe(DcfCardComponent);
+    expect(barrel.DcfEmptyStateComponent).toBe(DcfEmptyStateComponent);
+  });
 
-  it.each(chars.slice(0, 3))(
-    'escaped characters shown literally: $char$note',
-    async ({ char, raw, escaped }) => {
-      await firstValueFrom(translateService.use('en'));
-      translateService.setTranslation('en', { 'Search: {0}': 'Search: {0}' }, true);
+  it('C25: public-apis.ts re-exports all three Phase 3 components', async () => {
+    const publicApis = await import('../../public-apis');
+    expect(publicApis.DcfContainerComponent).toBe(DcfContainerComponent);
+    expect(publicApis.DcfCardComponent).toBe(DcfCardComponent);
+    expect(publicApis.DcfEmptyStateComponent).toBe(DcfEmptyStateComponent);
+  });
 
-      const translateSpy = jest.spyOn(component, 'translate');
+  it('C26: Phase 3 Quality Gate - engine registration and barrel resolution for all three Phase 3 components', async () => {
+    expect(NgxRenderingEngine.components('ngx-decaf-container').constructor).toBe(DcfContainerComponent);
+    expect(NgxRenderingEngine.components('ngx-decaf-card').constructor).toBe(DcfCardComponent);
+    expect(NgxRenderingEngine.components('ngx-decaf-empty-state').constructor).toBe(DcfEmptyStateComponent);
+    const barrel = await import('../index');
+    const publicApis = await import('../../public-apis');
+    expect(barrel.DcfContainerComponent).toBe(DcfContainerComponent);
+    expect(barrel.DcfCardComponent).toBe(DcfCardComponent);
+    expect(barrel.DcfEmptyStateComponent).toBe(DcfEmptyStateComponent);
+    expect(publicApis.DcfContainerComponent).toBe(DcfContainerComponent);
+    expect(publicApis.DcfCardComponent).toBe(DcfCardComponent);
+    expect(publicApis.DcfEmptyStateComponent).toBe(DcfEmptyStateComponent);
+  });
 
-      component.searchValue = raw;
-      component.subtitle = 'Search: {0}';
-      await component.ngOnInit();
-      fixture.detectChanges();
+  describe('emptyStateTheme contract', () => {
+    let fixture: ComponentFixture<DcfEmptyStateComponent>;
 
-      expect(translateSpy).toHaveBeenCalledWith('Search: {0}', { '0': escaped });
+    beforeEach(async () => {
+      await TestBed.resetTestingModule();
+      await TestBed.configureTestingModule({
+        imports: [DcfEmptyStateComponent, TranslateModule.forRoot()],
+        providers: [provideRouter([])],
+      }).compileComponents();
+      fixture = TestBed.createComponent(DcfEmptyStateComponent);
+    });
 
-      const p = fixture.debugElement.query(By.css('p'));
-      expect(p).toBeTruthy();
-      expect(p.nativeElement.textContent).toContain(raw);
-      expect(p.nativeElement.textContent).toContain(char);
+    /**
+     * @description Finds the rendered element carrying every class token of a theme slot.
+     * @summary Scans the fixture subtree for an element whose class list contains all tokens
+     * of the given class string, proving the slot renders token-complete through the DOM.
+     * @param {string} classes - The theme slot class string.
+     * @return {HTMLElement | null} The matching element, or null when absent.
+     */
+    function elementWithClasses(classes: string): HTMLElement | null {
+      const tokens = classes.split(' ');
+      const all = Array.from(fixture.nativeElement.querySelectorAll('*')) as HTMLElement[];
+      return all.find((el) => tokens.every((token) => el.classList.contains(token))) ?? null;
     }
-  );
 
-  it.skip.each(chars.slice(3))(
-    'escaped characters shown literally: $char$note',
-    async ({ char, raw, escaped }) => {
-      await firstValueFrom(translateService.use('en'));
-      translateService.setTranslation('en', { 'Search: {0}': 'Search: {0}' }, true);
-
-      const translateSpy = jest.spyOn(component, 'translate');
-      component.searchValue = raw;
-      component.subtitle = 'Search: {0}';
-      await component.ngOnInit();
-      fixture.detectChanges();
-
-      expect(translateSpy).toHaveBeenCalledWith('Search: {0}', { '0': escaped });
-      const p = fixture.debugElement.query(By.css('p'));
-      expect(p).toBeTruthy();
-      expect(p.nativeElement.textContent).toContain(raw);
-      expect(p.nativeElement.textContent).toContain(char);
+    /**
+     * @description Asserts a theme slot renders token-complete on a single element.
+     * @param {string} classes - The theme slot class string.
+     * @return {void} Throws when no element carries every token.
+     */
+    function expectSlotRendered(classes: string): void {
+      const el = elementWithClasses(classes);
+      expect(el, `slot not rendered: "${classes}"`).toBeTruthy();
+      for (const token of classes.split(' ')) {
+        expect(el?.classList.contains(token)).toBe(true);
+      }
     }
-  );
 
-  it('term a&amp;b renders visible text a&amp;b literally', async () => {
-    await firstValueFrom(translateService.use('en'));
-    translateService.setTranslation('en', { 'Search: {0}': 'Search: {0}' }, true);
+    it('renders the spinner container slot while refreshing', () => {
+      fixture.componentRef.setInput('refreshing', true);
+      fixture.detectChanges();
+      expectSlotRendered(emptyStateTheme.spinnerContainer);
+    });
 
-    const translateSpy = jest.spyOn(component, 'translate');
-
-    component.searchValue = 'a&amp;b';
-    component.subtitle = 'Search: {0}';
-    await component.ngOnInit();
-    fixture.detectChanges();
-
-    expect(translateSpy).toHaveBeenCalledWith('Search: {0}', { '0': 'a&amp;amp;b' });
-
-    const p = fixture.debugElement.query(By.css('p'));
-    expect(p).toBeTruthy();
-    expect(p.nativeElement.textContent).toContain('a&amp;b');
-  });
-
-  it('regression: real list/table searching-branch shape — subtitle arrives pre-interpolated with the ESCAPED term (R2-1)', async () => {
-    await firstValueFrom(translateService.use('en'));
-    // Real production template (en.json component.list.search.subtitle): the list/table searching
-    // branches translate it upstream with escapeHtml(parseSearchValue()), so empty-state receives
-    // an already-interpolated sentence whose term was escaped upstream, plus the RAW searchValue.
-    const rawTerm = '<img src=x onerror=alert(1)>';
-    const template = 'You searched for: <ion-text class="display-block">{0}</ion-text>';
-    translateService.setTranslation('en', { [template]: template }, true);
-
-    component.searchValue = rawTerm;
-    component.subtitle = template.replace('{0}', '&lt;img src=x onerror=alert(1)&gt;');
-    await component.ngOnInit();
-    fixture.detectChanges();
-
-    const p = fixture.debugElement.query(By.css('p'));
-    expect(p).toBeTruthy();
-    expect(p.query(By.css('img'))).toBeNull();
-    expect(p.nativeElement.querySelector('[onerror]')).toBeNull();
-    expect(p.nativeElement.textContent).toContain(rawTerm);
-  });
-
-  it('regression: object searchValue (IFilterQuery) must not break initialization (R2-2)', async () => {
-    await firstValueFrom(translateService.use('en'));
-    const template = 'You searched for: <ion-text class="display-block">{0}</ion-text>';
-    translateService.setTranslation('en', { [template]: template }, true);
-
-    // The table URL-params path binds an object searchValue; init must resolve (previously a
-    // non-coercing escapeHtml threw TypeError inside awaited ngOnInit, breaking super.initialize()).
-    component.searchValue = {
-      query: [{ index: 'name', condition: 'eq', value: '<b>x</b>' }],
-    } as unknown as string;
-    component.subtitle = template.replace('{0}', 'name eq &lt;b&gt;x&lt;/b&gt;');
-    await expect(component.ngOnInit()).resolves.toBeUndefined();
-    fixture.detectChanges();
-
-    const p = fixture.debugElement.query(By.css('p'));
-    expect(p).toBeTruthy();
+    it('renders the spinner container slot while the card shows', () => {
+      fixture.componentRef.setInput('title', 'Nothing here');
+      fixture.detectChanges();
+      expectSlotRendered(emptyStateTheme.spinnerContainer);
+    });
   });
 });

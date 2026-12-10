@@ -1,0 +1,12 @@
+<label
+  [attr.for]="for() || null"
+  [class]="elementClass"
+>
+  @if (displayLabel()) {
+    <span>{{ displayLabel() | translate }}</span>
+  }
+  <ng-content></ng-content>
+  @if (required()) {
+    <span [class]="theme.requiredMark" aria-hidden="true">*</span>
+  }
+</label>

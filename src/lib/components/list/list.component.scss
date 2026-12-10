@@ -1,57 +1,118 @@
+ion-refresher {
+  --color: var(--ion-color-primary);
+}
 ion-infinite-scroll {
   max-height: 50px;
+}
 
-  &:not(.infinite-scroll-loading) {
-    ::ng-deep {
-      max-height: 1.5rem;
-    }
+/* custom elements default to display:inline; searchbarHeight on the host must
+   resize the inner shell (h-11) */
+ngx-decaf-searchbar.dcf-list-search {
+  display: block;
+  width: 100%;
+
+  ::ng-deep .dcf-searchbar-component,
+  ::ng-deep .dcf-searchbar-shell {
+    max-height: 40px;
+    margin-top: -1px;
+  }
+}
+
+.dcf-list-actions {
+  display: flex;
+  flex-direction: column;
+  /* Gap between the search and the create controls (user-tuned): the search box
+     sat too close to the button. No horizontal padding: the controls line up
+     flush with the item rows' edges. */
+  gap: 0.75rem;
+  padding: 0.25rem 0 1.5rem;
+
+  &[hidden] {
+    display: none;
   }
 
-  ::ng-deep {
-    ion-spinner {
-      --color: var(--dcf-color-primary);
-      padding-top: 1rem;
+  ngx-decaf-button.dcf-list-create {
+    display: inline-flex;
+    align-self: flex-end;
+  }
+
+  @media (min-width: 768px) {
+    flex-direction: row;
+    align-items: center;
+
+    ngx-decaf-searchbar.dcf-list-search {
+      flex: 1 1 auto;
+    }
+
+    ngx-decaf-button.dcf-list-create {
+      flex: 0 0 auto;
     }
   }
 }
 
-.dcf-end,
-[slot="end"] {
-  @media (max-width: 768px) {
-    display: none !important;
+ion-list {
+  // transparent: the list surface shows whatever it is placed on (app page, card) —
+  // painting the app background here leaked gray-50 onto white cards
+  background: transparent !important;
+  padding: 0 !important;
+  margin: 0px !important;
+}
+ion-reorder-group {
+  padding: 0;
+}
+
+.dcf-list-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+  padding: 0.5rem 0;
+
+  ngx-decaf-button {
+    display: inline-flex;
+    min-width: 2.25rem;
+
+    &.dcf-active button {
+      font-weight: 700;
+      text-decoration: underline;
+    }
+  }
+
+  .dcf-list-pager-ellipsis {
+    color: var(--ion-color-medium);
+    padding: 0 0.25rem;
+    user-select: none;
   }
 }
 
-.dcf-grid-actions {
-  padding: 0px var(--dcf-padding-small);
-  padding-bottom: 0px;
+.dcf-list-skeleton-meta {
+  width: 20%;
+}
 
-  .dcf-button-container {
-    margin-top: 0.85rem;
-    &::before {
-      content: "";
-      display: block;
-      margin-left: 0rem;
-      width: 1px;
-      margin-right: 0.5rem;
-      border-left: 1px solid var(--dcf-color-gray-3);
-      height: 1.5rem;
-    }
+.dcf-list-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 2.5rem 1rem;
+  text-align: center;
 
-    @media (max-width: 768px) {
-      &::before {
-        display: none;
-      }
-      width: 100% !important;
-      * {
-        width: calc(100% - 5px) !important;
-        display: inline-block;
-        margin-top: 0 !important;
-        margin-bottom: var(--dcf-margin-xsmall) !important;
-      }
-    }
+  .dcf-list-empty-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    color: var(--ion-color-medium);
   }
-  > div:only-child {
-    width: 100%;
+
+  .dcf-list-empty-title {
+    font-weight: 600;
+    color: var(--ion-text-color);
+  }
+
+  .dcf-list-empty-subtitle {
+    color: var(--ion-color-medium);
+    font-size: 0.9rem;
+    max-width: 32rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }

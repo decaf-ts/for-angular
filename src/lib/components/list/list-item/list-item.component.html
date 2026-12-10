@@ -1,0 +1,215 @@
+@if (resolved().title || resolved().description || content()) {
+  <ion-item-sliding>
+    <ion-item
+      #component
+      class="dcf-list-item"
+      [id]="resolvedUid() ? 'item-' + resolvedUid() : uid()"
+      [lines]="lines()"
+      [class.dcf-lines-full]="lines() === 'full'"
+      [class.dcf-lines-inset]="lines() === 'inset'"
+      [class.dcf-lines-none]="lines() === 'none'"
+      [button]="clickable() ? button() : false"
+      [class]="className()"
+      [class.dcf-modal-child]="isModalChild()"
+      (click)="
+        clickable() && operations().includes(operationsRead)
+          ? handleAction($event, operationsRead, $any(component))
+          : null
+      "
+    >
+      @if (resolvedIcon() && lines() !== 'inset') {
+        <div
+          class="dcf-icon-container me-2 flex shrink-0 items-center justify-center self-center text-primary-500 dark:text-primary-400"
+          [slot]="iconSlot()"
+        >
+          <ngx-decaf-icon
+            [name]="resolvedIcon()"
+            size="small"
+          />
+        </div>
+      }
+      @if (content() && !resolved().title) {
+        <div class="dcf-width-expand min-w-0 flex-1">
+          <ng-container *ngTemplateOutlet="content()" />
+        </div>
+      } @else {
+        <div class="dcf-width-expand min-w-0 flex-1">
+          <div class="dcf-item-row flex w-full min-w-0 items-center gap-2">
+            <!-- Host labels may contain markup; Angular's default sanitizer remains the boundary. -->
+            <div class="dcf-label min-w-0 flex-1">
+              @if (resolved().title) {
+                <ion-label
+                  class="dcf-item-title text-sm font-medium text-gray-800 dark:text-white/90"
+                >
+                  <span
+                    [innerHTML]="
+                      translatable()
+                        ? (resolved().title | translate)
+                        : resolved().title
+                    "
+                  ></span>
+                </ion-label>
+              }
+              @if (content()) {
+                <ng-container *ngTemplateOutlet="content()" />
+              }
+              @if (!content() && resolved().description) {
+                <div
+                  class="dcf-description truncate text-xs text-gray-500 dark:text-gray-400"
+                >
+                  {{ resolved().description }}
+                </div>
+              }
+            </div>
+            @if (!content() && (resolved().info || resolved().subinfo)) {
+              <div
+                class="dcf-info shrink-0 text-end text-sm text-gray-500 dark:text-gray-400"
+              >
+                <div>
+                  @if (resolved().info) {
+                    <span class="dcf-info-main">{{ resolved().info }}</span>
+                  }
+                  @if (resolved().subinfo) {
+                    <div
+                      class="dcf-subinfo truncate text-xs text-gray-500 dark:text-gray-400"
+                    >
+                      {{ resolved().subinfo }}
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+            <div class="dcf-actions-cell flex shrink-0 items-center">
+              @if (hasMutableOperations() && resolvedUid()) {
+                <div class="dcf-actions flex items-center p-1">
+                  @if (actions() === 'popover') {
+                    <ngx-decaf-button
+                      size="small"
+                      shape="round"
+                      fill="clear"
+                      (clickEvent)="presentActionsMenu($event)"
+                      [aria-label]="locale() + '.actions' | translate"
+                    >
+                      <ngx-decaf-icon
+                        name="dots-vertical"
+                        aria-hidden="true"
+                      />
+                    </ngx-decaf-button>
+                    <ion-popover
+                      #actionMenu
+                      class="dcf-actions-popover"
+                      side="bottom"
+                      alignment="left"
+                      [arrow]="false"
+                      [isOpen]="actionMenuOpen()"
+                      (didDismiss)="actionMenuOpen.set(false)"
+                    >
+                      <ng-template>
+                        <ion-content>
+                          <ion-list lines="none">
+                            <ion-list-header>
+                              <h4 class="capitalize">
+                                {{ locale() + '.actions' | translate }}
+                              </h4>
+                            </ion-list-header>
+                            @for (
+                              operation of mutableOperations;
+                              track operation
+                            ) {
+                              <ion-item
+                                [button]="true"
+                                (click)="handleAction($event, operation)"
+                              >
+                                <div slot="start">
+                                  @if (operation === operationsUpdate) {
+                                    <ngx-decaf-icon name="pencil" />
+                                  } @else {
+                                    <ngx-decaf-icon
+                                      name="trash"
+                                      color="danger"
+                                    />
+                                  }
+                                </div>
+                                <ion-label class="capitalize">
+                                  {{
+                                    locale() + '.operations.' + operation
+                                      | translate
+                                  }}
+                                </ion-label>
+                              </ion-item>
+                            }
+                          </ion-list>
+                        </ion-content>
+                      </ng-template>
+                    </ion-popover>
+                  } @else {
+                    <div class="dcf-actions-inline flex items-center">
+                      @if (operations().includes(operationsUpdate)) {
+                        <ngx-decaf-button
+                          size="small"
+                          shape="round"
+                          fill="clear"
+                          color="dark"
+                          (clickEvent)="handleAction($event, operationsUpdate)"
+                          [aria-label]="
+                            locale() + '.operations.' + operationsUpdate
+                              | translate
+                          "
+                        >
+                          <ngx-decaf-icon name="pencil" />
+                        </ngx-decaf-button>
+                      }
+                      @if (operations().includes(operationsDelete)) {
+                        <ngx-decaf-button
+                          size="small"
+                          shape="round"
+                          fill="clear"
+                          color="danger"
+                          (clickEvent)="handleAction($event, operationsDelete)"
+                          [aria-label]="
+                            locale() + '.operations.' + operationsDelete
+                              | translate
+                          "
+                        >
+                          <ngx-decaf-icon name="trash" />
+                        </ngx-decaf-button>
+                      }
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      }
+    </ion-item>
+    @if (showSlideItems() && resolvedUid()) {
+      <ion-item-options side="end">
+        @if (operations().includes(operationsUpdate)) {
+          <ion-item-option
+            class="dcf-update"
+            [ariaLabel]="
+              locale() + '.operations.' + operationsUpdate | translate
+            "
+            (click)="handleAction($event, operationsUpdate)"
+          >
+            <ngx-decaf-icon name="pencil" />
+          </ion-item-option>
+        }
+        @if (operations().includes(operationsDelete)) {
+          <ion-item-option
+            class="dcf-delete"
+            [ariaLabel]="
+              locale() + '.operations.' + operationsDelete | translate
+            "
+            (click)="handleAction($event, operationsDelete)"
+          >
+            <ngx-decaf-icon name="trash" />
+          </ion-item-option>
+        }
+      </ion-item-options>
+    }
+  </ion-item-sliding>
+} @else {
+  <ng-content />
+}

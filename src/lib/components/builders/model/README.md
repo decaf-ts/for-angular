@@ -1,0 +1,88 @@
+# DcfModelBuilderComponent (`ngx-decaf-model-builder`)
+
+Guide for LLM agents using this component. Read this before writing consumer code or
+touching the component internals.
+
+## What it is
+
+Interactive builder that assembles a Decaf model at runtime: model-level settings (name,
+description, `uimodel`/`uilayout`/`uilistmodel` tags plus per-render-component extras) and a
+property list where each entry configures validators, `@uielement`, `@uilayoutprop`,
+`@uiorder`, `@hideOn` and `@uilistprop` decorators. Building runs the `ModelBuilder`
+pipeline; with `preview` enabled the built instance renders live through the unified
+renderer in CREATE mode. Extends `DcfBaseDirective`. Registered via `@Dynamic()`.
+
+## Consumer API
+
+```html
+<ngx-decaf-model-builder
+  [preview]="true"                     <!-- renders builtModel via ngx-decaf-renderer beside the builder -->
+  [className]="'extra'"
+/>
+```
+
+State is exposed as signals (no persistence — the host owns it): `modelConfig`,
+`properties`, `builtModel`, `buildError`, `buildInfo` (`{ name, count, props }`). Build
+gates: `canBuild` requires a non-empty model name and every property named with its
+mandatory `listProp`; `MAX_PROPERTIES` caps the list. Actions: `buildModel()`, `reset()`,
+`loadExample()` (seeds the upstream "User" sample), `addProperty()`,
+`removeProperty(i)`, `moveProperty(i, ±1)`, `toggleExpanded(i)`.
+
+The `structuredOutputChange` output emits exactly once at the end of each successful
+`buildModel()` call with `{ model: '<trimmed model name>' }`. It does not emit when a
+build fails.
+
+Because the built model's tags must resolve at render time, the component provides the
+engine registration itself:
+
+```ts
+providers: [{ provide: CPTKN, useValue: provideDecafDynamicComponents(
+  DcfCrudFormComponent, DcfCrudFieldComponent, DcfCrudWizardComponent,
+  DcfFileUploadComponent, DcfSearchbarComponent, DcfTableComponent,
+  DcfListComponent, DcfFieldsetComponent) }]
+```
+
+### Behavior contracts
+
+- **Build pipeline** (`buildModel`): class decorators first — `uimodel(renderTag)`,
+  `uilayout(renderTag, cols, rows, resolvedExtras)`, optional `uilistmodel`, optional
+  description; then per property the primitive attribute (`string`/`number`/`date`/
+  `instance` for boolean), the validators (required/min/max/minlength/maxlength/pattern/
+  email/url), the UI element (`uielement` with label/type/placeholder/readonly/
+  translatable/parsed options), `uilayoutprop(col,row)`, optional `uiorder` (`first` /
+  `last` / numeric), optional `hideOn(...)`, and always `uilistprop(listProp)`.
+  Failures populate `buildError` and clear `builtModel`; successes fill `buildInfo`.
+- **Extra render props** (`resolveRenderProps`): booleans always carry (string `'true'`
+  coerced), numbers fall back to declared defaults, texts must be non-empty, and page
+  `titles` parse from a comma-separated raw string into section objects.
+- **Label auto-sync**: renaming a property keeps the auto-generated capitalized label in
+  sync until the user set an explicit label.
+- **Numeric coercions mirror upstream**: empty layout row/`layoutCols`/`layoutRows` fall
+  back to `1`; empty order number and validator bounds clear to `null`.
+- **Options parsing**: `ui.options` strings like `'admin:Administrator, user:Regular User'`
+  become `{ text, value }` options.
+
+## Gotchas (do not regress)
+
+- **Extra render props must ride on the `uilayout` call, not `uimodel`**: the engine merge
+  (`toFieldDefinition`) shallow-merges class decorators with the uilayout props object
+  winning, so props on `uimodel` are dropped whenever a `uilayout` is present (commented at
+  the call site).
+- **`listProp` is mandatory per property** — `canBuild` and the build-time error both
+  enforce it; a model without list item slots is not buildable.
+- **Every tag the builder can render must be engine-registered before preview** — the
+  `providers` block exists exactly for that; removing entries breaks the preview at render
+  time, not at build time.
+- **Property ordering matters**: decorators apply in array order; `uilistprop` is pushed
+  last so the list mapping always lands on the final decorated attribute.
+- **State lives in signals, not inputs** — there is no two-way binding contract; hosts that
+  need the built model read `builtModel()`.
+
+## Testing
+
+The component spec covers property reordering and the `structuredOutputChange` success and
+empty-name contracts:
+
+```bash
+npx ng test for-angular-app --watch=false --include='**/builders/model/model-builder.component.spec.ts'
+```

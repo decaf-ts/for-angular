@@ -1,8 +1,3 @@
-fieldset {
-  margin: 0;
-  padding: 0;
-  min-inline-size: auto; /* avoid weird width behavior in some browsers */
-}
 .dcf-loading-container {
   height: 50%;
   display: flex;
@@ -17,9 +12,8 @@ fieldset {
 
 .dcf-fieldset-read-item {
   border: 1px solid var(--dcf-color-gray-3);
-  border-radius: var(--dcf-border-radius-sm);
-  padding: var(--dcf-padding-small) var(--dcf-padding-xsmall);
-  padding-bottom: 0px;
+  border-radius: 0.75rem; /* match the task-list card radius used in edit mode */
+  padding: var(--dcf-padding-small);
   margin-bottom: var(--dcf-margin-small) !important;
   ::ng-deep ion-label {
     width: 100% !important;
@@ -30,9 +24,6 @@ fieldset {
 }
 
 .dcf-fieldset-component {
-  border-radius: var(--dcf-border-radius-sm);
-  border: 1px solid var(--dcf-color-gray-3);
-  padding: var(--dcf-padding-small);
   &.create {
     ::ng-deep .dcf-item-readonly {
       display: none !important;
@@ -46,15 +37,6 @@ fieldset {
     }
   }
 
-  &.dcf-blank {
-    border-color: transparent;
-    padding: var(--dcf-padding-xsmall) 0.25rem;
-  }
-
-  &:not(.dcf-blank):not(.read):not(.delete) {
-    padding: var(--dcf-padding);
-  }
-
   * {
     overflow-x: hidden !important;
   }
@@ -65,23 +47,8 @@ fieldset {
   margin-bottom: var(--dcf-margin-xsmall);
 }
 
-legend,
-.dcf-title {
-  // font-size: 0.875rem;
-  font-weight: 500;
-  font-size: 1rem;
-  line-height: 1.5rem;
-  font-weight: 600;
-  margin: 0;
-  color: var(--ion-color-text) !important;
-}
-
 .dcf-fieldset-content {
-  margin-top: 0.25rem;
   &:not(.dcf-empty) {
-    padding: var(--dcf-padding-small) 0.25rem !important;
-    margin-top: var(--dcf-margin-xsmall);
-
     ::ng-deep {
       .dcf-layout-container {
         min-height: 80px;
@@ -90,51 +57,77 @@ legend,
   }
 }
 
-.dcf-fields-list {
-  margin-top: var(--dcf-margin-small);
-  // margin-bottom: var(--dcf-margin-small) !important;
-  padding-bottom: var(--dcf-padding) !important;
-  max-height: 200px;
-  // margin-top: -var(--dcf-spacement);
+.dcf-not-unique-container {
+  // surfaces live in template utilities; keep the icon aligned with the first text line
+  ngx-decaf-icon {
+    display: inline-flex;
+    margin-top: 0.125rem;
+  }
+}
 
-  ion-item {
-    --min-height: 30px;
-    --padding-top: 0rem;
-    --padding-bottom: 0rem;
-    --padding-start: 0.75rem;
-    --padding-end: 0.5rem;
-    --inner-padding-start: 0px !important;
-    --inner-padding-end: 0px !important;
-    --border-color: transparent;
-    --background: rgba(var(--dcf-color-primary-rgb), 0.025) !important;
-    border: 1px solid var(--dcf-color-gray-3);
-    border-radius: var(--dcf-border-radius-sm);
-    box-sizing: border-box;
-    &:not(:last-child) {
-      margin-bottom: var(--dcf-margin-small);
+.dcf-fields-list {
+  // the card carries the surface now: Ionic's .list-md background (which follows
+  // --ion-item-background and turns navy when the OS is dark but the palette is light)
+  // must not paint behind the item cards
+  &.list-md {
+    background: transparent;
+  }
+
+  margin-top: var(--dcf-margin-small);
+  padding-bottom: var(--dcf-padding-small) !important;
+  padding: 0.5rem !important;
+  max-height: 260px;
+
+  ion-reorder-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  // task-list reference card (TailAdmin): border/surface/padding live in template utilities;
+  // SCSS keeps the host layout (the ion-reorder shadow :host rule beats utility display),
+  // the state treatments and the encapsulated descendants. Named dcf-fieldset-item-card (not
+  // dcf-list-item) so the global ion-item.dcf-list-item overrides in
+  // assets/theme/overrides/ionic.scss only hit the inner ngx-decaf-list-item's ion-item.
+  .dcf-fieldset-item-card {
+    display: flex;
+    align-items: flex-start;
+    position: relative;
+
+    // the component-wide `* { overflow-x: hidden }` computes overflow-y to auto on this card,
+    // which would clip the ion-reorder affordance — restore visible
+    overflow: visible !important;
+
+    &.cursor-grab:not(.updating):hover {
+      border-color: var(--dcf-color-gray-4) !important;
+      box-shadow: var(--dcf-shadow, 0 1px 3px 0 rgb(0 0 0 / 0.08));
     }
-    ion-icon.dcf-reorder-disabled {
-      width: var(--dcf-spacement);
-      transform: translatey(2px);
-      color: var(--dcf-color-gray-4);
+
+    &.cursor-grab:active {
+      cursor: grabbing;
     }
 
     &.updating {
-      --background: rgba(var(--dcf-color-primary-rgb), 0.1) !important;
-      // border-color:  var(--dcf-color-primary);
+      border-color: var(--dcf-color-primary) !important;
+      background: rgba(var(--dcf-color-primary-rgb), 0.06) !important;
     }
+
     &.not-unique {
-      --background: rgba(var(--dcf-color-danger-rgb), 0.05) !important;
-      // --border-color: var(--dcf-color-danger) !important;
-    }
-    .dcf-subtitle {
-      font-size: 0.925rem;
-      color: var(--ion-color-gray-6);
-      // color: var(--dcf-color-gray-7);
+      border-color: rgba(var(--dcf-color-danger-rgb), 0.35) !important;
+      background: rgba(var(--dcf-color-danger-rgb), 0.05) !important;
+
+      .dcf-item-title {
+        color: var(--dcf-color-danger) !important;
+      }
     }
   }
-}
-.dcf-sr-only {
-  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
-  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+
+  // reordered-disabled state now sits on the card host: kill the grab affordance
+  .dcf-reorder-disabled {
+    cursor: not-allowed;
+
+    .dcf-drag-handle {
+      color: var(--dcf-color-gray-4);
+    }
+  }
 }

@@ -1,0 +1,59 @@
+/**
+ * @module lib/components/form-elements/time-picker/theme
+ * @description Theme of the time picker component.
+ * @summary Holds the template class slots consumed by {@link DcfTimePickerComponent}: the
+ * read-only branch, the field group wrappers of each editable branch, the clear button with
+ * its glyph, the clock icon and the hint text.
+ */
+
+/**
+ * @description Class map describing the visual contract of the time picker component.
+ * @summary Every slot is a plain Tailwind class string or a state record; a class that changes
+ * between palettes carries its `dark:` counterpart in the same string.
+ * @property {string} readonlyGroup - Wrapper of the read-only rendering branch.
+ * @property {string} readonlyText - Wrapper of the read-only selected time text.
+ * @property {Readonly<Record<'form' | 'standalone', string>>} group - Positioning wrapper of
+ * the editable field; `form` is the flex variant used by the FormGroup branch, `standalone`
+ * the plain variant of the branch without a form group.
+ * @property {string} clearButton - Inline clear button overlaid on the input.
+ * @property {string} clearIcon - Close glyph inside the clear button.
+ * @property {string} iconWrap - Absolutely positioned wrapper of the clock icon.
+ * @property {string} icon - Clock glyph indicating the time picker.
+ * @property {string} hint - Helper/hint text below the field.
+ * @interface ITimePickerTheme
+ * @memberOf module:lib/components/form-elements/time-picker/theme
+ */
+export interface ITimePickerTheme {
+  readonly readonlyGroup: string;
+  readonly readonlyText: string;
+  readonly group: Readonly<Record<'form' | 'standalone', string>>;
+  readonly clearButton: string;
+  readonly clearIcon: string;
+  readonly iconWrap: string;
+  readonly icon: string;
+  readonly hint: string;
+}
+
+/**
+ * @description Theme of the time picker component.
+ * @summary Written with `as const satisfies`: the `group` map keys on a closed union, so the
+ * compiler forces every member to be covered while the literal class strings survive.
+ * @const timePickerTheme
+ * @type {ITimePickerTheme}
+ * @memberOf module:lib/components/form-elements/time-picker/theme
+ */
+export const timePickerTheme = {
+  readonlyGroup: 'space-y-1',
+  readonlyText: 'text-sm text-gray-900 dark:text-gray-100 font-medium',
+  group: {
+    form: 'relative flex',
+    standalone: 'relative',
+  },
+  clearButton:
+    'absolute right-9 top-1/2 -translate-y-1/2 text-primary-shade hover:text-primary dark:text-primary-tint dark:hover:text-primary-tint cursor-pointer p-1 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-shade dark:focus-visible:outline-primary-tint',
+  clearIcon: 'ti ti-x text-sm leading-none',
+  iconWrap:
+    'absolute text-gray-500 -translate-y-1/2 pointer-events-none right-3 top-1/2 dark:text-gray-400',
+  icon: 'ti ti-clock text-lg leading-none',
+  hint: 'mt-1 text-xs text-gray-500 dark:text-gray-400',
+} as const satisfies ITimePickerTheme;

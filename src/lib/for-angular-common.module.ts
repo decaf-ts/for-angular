@@ -10,15 +10,19 @@ import { CommonModule } from '@angular/common';
 import { ModuleWithProviders, NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TranslateModule, TranslatePipe } from '@ngx-translate/core';
-import { AngularEngineKeys } from './engine/constants';
 import { NgxRenderingEngine } from './engine/NgxRenderingEngine';
-import { getWindow, setOnWindow } from './utils/helpers';
-
-const CommonModules = [CommonModule, FormsModule, ReactiveFormsModule, TranslateModule, TranslatePipe];
+import { AngularEngineKeys } from './shared/constants';
+import { getWindow, setOnWindow } from './shared/helpers';
 
 try {
   const win = getWindow();
-  if (!win?.[AngularEngineKeys.LOADED]) new NgxRenderingEngine();
+  if (!win?.[AngularEngineKeys.LOADED]) {
+    try {
+      new NgxRenderingEngine();
+    } catch {
+      // Another module instance already registered the engine flavour — boot is idempotent.
+    }
+  }
   setOnWindow(AngularEngineKeys.LOADED, true);
 } catch (e: unknown) {
   throw new Error(`Failed to load rendering engine: ${e}`, { cause: e });
@@ -44,9 +48,9 @@ try {
  * export class AppModule {}
  */
 @NgModule({
-  imports: CommonModules,
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, TranslateModule, TranslatePipe],
   declarations: [],
-  exports: CommonModules,
+  exports: [CommonModule, FormsModule, ReactiveFormsModule, TranslateModule, TranslatePipe],
   schemas: [],
   providers: [],
 })

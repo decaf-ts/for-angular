@@ -1,0 +1,51 @@
+/* Shell layout: a fixed-height column holding the shared header on top and the router
+   outlet below. ion-router-outlet is absolutely positioned, so the content wrapper must
+   establish the positioned, flexed box it fills. Ported from src/app/app.component.scss. */
+.dcf-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+  /* The shell is the flexible sibling of the fixed sidebar: it absorbs the remaining
+     width so content pressure never shrinks the menu pane. */
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* Desktop: the imenu is a fixed overlay. The content clears only the collapsed rail
+   (64px); a hover- or toggle-expanded unpinned menu stays an overlay floating above the
+   page and the header until navigation or the pin changes it. Only the pinned state
+   rejoins the flow (margin 0, content pushed). */
+@media (min-width: 1200px) {
+  .dcf-shell {
+    margin-left: 64px;
+    transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  ion-split-pane.dcf-fixed .dcf-shell {
+    margin-left: 0;
+  }
+
+  /* Menu hidden for the active route (NgxMenuService.visible() false): the content takes
+     the full width — no rail margin is reserved. Declared after the margin rule so it wins
+     the tie at equal specificity. */
+  .dcf-shell-full {
+    margin-left: 0;
+  }
+}
+
+.dcf-shell-header {
+  flex: 0 0 auto;
+}
+
+/* ShellHeader.mobileOnly: Ionic sets `split-pane-visible` when ShellMenu.when matches. */
+ion-split-pane.split-pane-visible .dcf-shell-header-mobile-only {
+  display: none;
+}
+
+.dcf-shell-content {
+  position: relative;
+  flex: 1 1 auto;
+  overflow: hidden;
+}

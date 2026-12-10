@@ -1,29 +1,31 @@
 /**
- * @module module:lib/public-apis
- * @description Public exports for the for-angular package.
- * @summary Re-exports the public API surface for the Decaf for-Angular integration. Consumers
- * should import from this barrel to access components, engine utilities, directives, helpers,
- * and i18n loaders provided by the library. The `primitives` and `slots` surfaces are
- * standalone secondary entry points (`@decaf-ts/for-angular/primitives` and
- * `@decaf-ts/for-angular/slots`) and are intentionally not re-exported here.
- *
+ * @module lib/public-apis
+ * @description Public exports for the @decaf-ts/for-angular package.
+ * @summary Re-exports the public API surface of the library. Consumers should import from this
+ * barrel to access directives, engine utilities, services, i18n loaders and shared types. Each
+ * entry is a folder barrel, never an individual file, so the surface stays diffable against the
+ * upstream `for-angular` package it is ported from.
  * @link {@link ForAngularCommonModule}
  */
 
 import '@decaf-ts/ui-decorators';
 
+/**
+ * @description Current published library version.
+ * @summary Identifies the package version exposed by the public API barrel.
+ * @const VERSION
+ * @memberOf module:lib/public-apis
+ */
+export const VERSION = '0.0.1';
+
 export * from './components';
 export * from './directives';
 export * from './engine';
 export * from './for-angular-common.module';
-export * from './i18n/Loader';
+export * from './handlers';
+export * from './i18n';
 export * from './pipes';
 export * from './services';
+export * from './shared';
+export * from './storage';
 export * from './utils';
-/**
- * @description Angular integration for the Decaf framework
- * @summary This module provides Angular components and services for integrating with the Decaf framework.
- * It includes components for rendering models, CRUD operations, and form handling, as well as
- * rendering engines and utility functions to facilitate Angular application development with Decaf.
- * @module for-angular
- */

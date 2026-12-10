@@ -1,760 +1,720 @@
+/**
+ * @module lib/engine/visibility.spec
+ * @description End-to-end visibility contract tests for boolean `hidden`, `includeHidden`,
+ * `renderSatisfied`, legacy array `hidden`, subtree inheritance, render hooks and `0`/`false` payloads.
+ */
+import { Component, EnvironmentInjector, input } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormGroup } from '@angular/forms';
+import { By } from '@angular/platform-browser';
 import { OperationKeys } from '@decaf-ts/db-decorators';
-import { model, Model, ModelArg, required } from '@decaf-ts/decorator-validation';
+import { model, Model, type ModelArg, required } from '@decaf-ts/decorator-validation';
 import {
-  hidden,
   hideFor,
   hideOn,
+  HTML5InputTypes,
   showFor,
+  uichild,
   uielement,
+  uihandlers,
+  uilayout,
+  uilayoutprop,
   uimodel,
-  visibleIf,
+  uion,
+  uionrender,
 } from '@decaf-ts/ui-decorators';
-import { FormGroup } from '@angular/forms';
+import { TranslateModule } from '@ngx-translate/core';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { provideTestEngine, registerProductionRendererComponents } from '../../tests/TestEngine';
+import { DcfCrudFieldComponent } from '../components/crud-field/crud-field.component';
+import { DcfCrudFormComponent } from '../components/crud-form/crud-form.component';
+import { DcfRendererComponent } from '../components/renderer/renderer.component';
+import type { KeyValue } from '../shared/types';
 import { NgxRenderingEngine } from './NgxRenderingEngine';
-import { NgxFormService } from '../services/NgxFormService';
+import type { RenderDefinition } from './types';
 
-@uimodel('decaf-crud-form')
-@model()
-class AngularFieldGateModel extends Model {
-  constructor(arg?: ModelArg<AngularFieldGateModel>) {
-    super(arg);
+const hookCalls: Array<{ name: unknown; value: unknown }> = [];
+const clickCalls: Array<{ prop: unknown }> = [];
+
+class TrackedHooksHandler {
+  render(_component: unknown, name: unknown, value: unknown): void {
+    hookCalls.push({ name, value });
   }
-
-  @hideOn(OperationKeys.CREATE)
-  @uielement('ngx-decaf-crud-field', { label: 'Hidden on create' })
-  hiddenOnCreate!: string;
-
-  @showFor('tenant:alpha')
-  @uielement('ngx-decaf-crud-field', { label: 'Alpha only' })
-  alphaOnly!: string;
-
-  @uielement('ngx-decaf-crud-field', { label: 'Always' })
-  always!: string;
 }
 
-@uimodel('decaf-crud-form')
+class TrackedClickHandler {
+  handleClick(_component: unknown, _event: unknown, prop: unknown): void {
+    clickCalls.push({ prop });
+  }
+}
+
+class RootSubmitHandler {
+  handle(): void {}
+}
+
+@uilayout('ngx-decaf-crud-form', true, 1)
+@uihandlers({ submit: RootSubmitHandler })
 @model()
+class VisibilityMatrixModel extends Model {
+  @required()
+  @uielement('ngx-decaf-crud-field', { label: 'Visible', type: 'text' })
+  @uion({ render: () => TrackedHooksHandler, handleClick: () => TrackedClickHandler })
+  @uilayoutprop(1, 1)
+  visibleField!: string;
+
+  @required()
+  @hideOn(OperationKeys.CREATE)
+  @uielement('ngx-decaf-crud-field', { label: 'Hidden', type: 'text' })
+  @uion({ render: () => TrackedHooksHandler, handleClick: () => TrackedClickHandler })
+  @uilayoutprop(1, 1)
+  hiddenField!: string;
+
+  @hideOn(OperationKeys.CREATE)
+  @uielement('ngx-decaf-crud-field', { label: 'Audit', type: 'text' })
+  @uilayoutprop(2, 1)
+  auditField!: string;
+
+  constructor(args: ModelArg<VisibilityMatrixModel> = {}) {
+    super(args);
+  }
+}
+
+@uilayout('ngx-decaf-crud-form', true, 1)
+@uihandlers({ submit: RootSubmitHandler })
+@model()
+class UpdateHiddenModel extends Model {
+  @required()
+  @uielement('ngx-decaf-crud-field', { label: 'Visible', type: 'text' })
+  @uilayoutprop(1, 1)
+  visibleField!: string;
+
+  @hideOn(OperationKeys.UPDATE)
+  @uielement('ngx-decaf-crud-field', { label: 'Update Hidden', type: 'text' })
+  @uilayoutprop(2, 1)
+  updateHiddenField!: string;
+
+  constructor(args: ModelArg<UpdateHiddenModel> = {}) {
+    super(args);
+  }
+}
+
+@uilayout('ngx-decaf-crud-form', true, 1)
+@uihandlers({ submit: RootSubmitHandler })
+@model()
+class ReadonlyFalseHideOnModel extends Model {
+  @hideOn(OperationKeys.CREATE)
+  @uielement('ngx-decaf-crud-field', { label: 'Editable', type: HTML5InputTypes.NUMBER, readonly: false })
+  @uilayoutprop(1, 1)
+  editableField!: number;
+
+  @hideOn(OperationKeys.CREATE)
+  @uielement('ngx-decaf-crud-field', { label: 'Legacy', type: HTML5InputTypes.NUMBER })
+  @uilayoutprop(2, 1)
+  legacyField!: number;
+
+  constructor(args: ModelArg<ReadonlyFalseHideOnModel> = {}) {
+    super(args);
+  }
+}
+
+@uimodel('ngx-decaf-crud-form', { cols: 2, rows: 1 })
+@uihandlers({ submit: RootSubmitHandler })
+@model()
+class SingleFieldIncludeHiddenModel extends Model {
+  @required()
+  @hideOn(OperationKeys.CREATE)
+  @uielement('ngx-decaf-crud-field', { label: 'Included Hidden', type: 'text', includeHidden: true })
+  @uion({ render: () => TrackedHooksHandler, handleClick: () => TrackedClickHandler })
+  @uilayoutprop(1, 1)
+  includedField!: string;
+
+  @required()
+  @hideOn(OperationKeys.CREATE)
+  @uielement('ngx-decaf-crud-field', { label: 'Omitted Hidden', type: 'text' })
+  @uion({ render: () => TrackedHooksHandler })
+  @uilayoutprop(2, 1)
+  omittedField!: string;
+
+  constructor(args: ModelArg<SingleFieldIncludeHiddenModel> = {}) {
+    super(args);
+  }
+}
+
+@uimodel('ngx-decaf-crud-form', {})
+@model()
+class FalsyHiddenModel extends Model {
+  @uielement('ngx-decaf-crud-field', { label: 'Name', type: 'text' })
+  name!: string;
+
+  @hideOn(OperationKeys.CREATE)
+  @uielement('ngx-decaf-crud-field', { label: 'Hidden Zero', type: HTML5InputTypes.NUMBER })
+  hiddenZero!: number;
+
+  @hideOn(OperationKeys.CREATE)
+  @uielement('ngx-decaf-crud-field', { label: 'Hidden False', type: HTML5InputTypes.CHECKBOX })
+  hiddenFalse!: boolean;
+
+  @uielement('ngx-decaf-crud-field', { label: 'Visible Zero', type: HTML5InputTypes.NUMBER })
+  visibleZero!: number;
+
+  @uielement('ngx-decaf-crud-field', { label: 'Visible False', type: HTML5InputTypes.CHECKBOX })
+  visibleFalse!: boolean;
+
+  constructor(args: ModelArg<FalsyHiddenModel> = {}) {
+    super(args);
+  }
+}
+
+@uimodel('', {})
+@uihandlers({ render: TrackedHooksHandler })
+@model()
+class HiddenSubtreeChildModel extends Model {
+  @required()
+  @uielement('ngx-decaf-crud-field', { label: 'Sub Required', type: 'text' })
+  @uion({ render: () => TrackedHooksHandler, handleClick: () => TrackedClickHandler })
+  subRequired!: string;
+
+  @uielement('ngx-decaf-crud-field', { label: 'Sub Zero', type: HTML5InputTypes.NUMBER })
+  subZero!: number;
+
+  constructor(args: ModelArg<HiddenSubtreeChildModel> = {}) {
+    super(args);
+  }
+}
+
+@uimodel('ngx-decaf-crud-form', { cols: 2, rows: 1 })
+@model()
+class HiddenFieldsetParentModel extends Model {
+  @required()
+  @uielement('ngx-decaf-crud-field', { label: 'Title', type: 'text' })
+  title!: string;
+
+  @hideFor('tenant:secret')
+  @uichild(HiddenSubtreeChildModel.name, 'ngx-decaf-fieldset', { multiple: false, required: true })
+  details!: HiddenSubtreeChildModel;
+
+  constructor(args: ModelArg<HiddenFieldsetParentModel> = {}) {
+    super(args);
+  }
+}
+
+@uimodel('ngx-decaf-crud-form', { cols: 2, rows: 1 })
+@model()
+class IncludedFieldsetParentModel extends Model {
+  @required()
+  @uielement('ngx-decaf-crud-field', { label: 'Title', type: 'text' })
+  title!: string;
+
+  @hideFor('tenant:secret')
+  @uichild(HiddenSubtreeChildModel.name, 'ngx-decaf-fieldset', {
+    multiple: false,
+    required: true,
+    includeHidden: true,
+  })
+  details!: HiddenSubtreeChildModel;
+
+  constructor(args: ModelArg<IncludedFieldsetParentModel> = {}) {
+    super(args);
+  }
+}
+
 @showFor('tenant:alpha')
-class AngularClassRenderGateModel extends Model {
-  constructor(arg?: ModelArg<AngularClassRenderGateModel>) {
-    super(arg);
-  }
-
-  @uielement('ngx-decaf-crud-field', { label: 'Class gated' })
-  name!: string;
-}
-
-@uimodel('decaf-crud-form')
+@uimodel('ngx-decaf-crud-form', {})
 @model()
-@hideFor('tenant:blocked')
-class AngularClassHideGateModel extends Model {
-  constructor(arg?: ModelArg<AngularClassHideGateModel>) {
-    super(arg);
-  }
-
-  @uielement('ngx-decaf-crud-field', { label: 'Kept but hidden' })
-  name!: string;
-}
-
-@uimodel('decaf-crud-form')
-@model()
-class MandatoryHideModel extends Model {
-  constructor(arg?: ModelArg<MandatoryHideModel>) {
-    super(arg);
-  }
-
+class ShowDeniedClassModel extends Model {
   @required()
-  @hideOn(OperationKeys.CREATE)
-  @uielement('ngx-decaf-crud-field', {
-    label: 'Hidden required',
-    type: 'text',
-  })
-  hiddenRequired!: string;
-
-  @uielement('ngx-decaf-crud-field', { label: 'Always', type: 'text' })
-  always!: string;
-}
-
-@uimodel('decaf-crud-form')
-@model()
-class MandatoryRenderModel extends Model {
-  constructor(arg?: ModelArg<MandatoryRenderModel>) {
-    super(arg);
-  }
-
-  @required()
-  @showFor('tenant:alpha')
-  @uielement('ngx-decaf-crud-field', {
-    label: 'Alpha required',
-    type: 'text',
-  })
-  renderRequired!: string;
-
-  @uielement('ngx-decaf-crud-field', { label: 'Always', type: 'text' })
-  always!: string;
-}
-
-@uimodel('decaf-crud-form')
-@model()
-@hideFor('tenant:blocked')
-class ClassHideRequiredModel extends Model {
-  constructor(arg?: ModelArg<ClassHideRequiredModel>) {
-    super(arg);
-  }
-
-  @required()
-  @uielement('ngx-decaf-crud-field', {
-    label: 'Class hidden required',
-    type: 'text',
-  })
-  name!: string;
-}
-
-@uimodel('decaf-crud-form')
-@model()
-@showFor('tenant:alpha')
-class ClassRenderRequiredModel extends Model {
-  constructor(arg?: ModelArg<ClassRenderRequiredModel>) {
-    super(arg);
-  }
-
-  @required()
-  @uielement('ngx-decaf-crud-field', {
-    label: 'Class rendered required',
-    type: 'text',
-  })
-  name!: string;
-}
-
-@uimodel('decaf-crud-form')
-@model()
-@hideFor('tenant:blocked')
-class ClassHideFieldRenderModel extends Model {
-  constructor(arg?: ModelArg<ClassHideFieldRenderModel>) {
-    super(arg);
-  }
-
-  @required()
-  @hideOn(OperationKeys.CREATE)
-  @uielement('ngx-decaf-crud-field', {
-    label: 'Hidden required',
-    type: 'text',
-  })
-  hidden!: string;
-
-  @required()
-  @showFor('tenant:alpha')
-  @uielement('ngx-decaf-crud-field', {
-    label: 'Render required',
-    type: 'text',
-  })
-  renderGated!: string;
-}
-
-@uimodel('decaf-crud-form')
-@model()
-class TimestampedModel extends Model {
-  constructor(arg?: ModelArg<TimestampedModel>) {
-    super(arg);
-  }
-
-  @uielement('ngx-decaf-crud-field', { label: 'Name' })
-  name!: string;
-
-  @required()
-  @hideOn(OperationKeys.CREATE, OperationKeys.UPDATE)
-  @uielement('ngx-decaf-crud-field', { label: 'Created at', type: 'date' })
-  createdAt!: Date;
-
-  @required()
-  @hideOn(OperationKeys.CREATE, OperationKeys.UPDATE)
-  @uielement('ngx-decaf-crud-field', { label: 'Updated at', type: 'date' })
-  updatedAt!: Date;
-}
-
-function child(def: any, name: string): any {
-  return def.children?.find((c: any) => c.props?.name === name);
-}
-
-@uimodel('decaf-crud-form')
-@model()
-class FullyHiddenFieldModel extends Model {
-  constructor(arg?: ModelArg<FullyHiddenFieldModel>) {
-    super(arg);
-  }
-
-  @hidden()
-  @uielement('ngx-decaf-crud-field', { label: 'Always hidden', type: 'text' })
+  @uielement('ngx-decaf-crud-field', { label: 'Secret', type: 'text' })
+  @uionrender(() => TrackedHooksHandler)
   secret!: string;
 
-  @uielement('ngx-decaf-crud-field', { label: 'Visible', type: 'text' })
-  visible!: string;
+  constructor(args: ModelArg<ShowDeniedClassModel> = {}) {
+    super(args);
+  }
 }
 
-@uimodel('decaf-crud-form')
+@hideFor('tenant:blocked')
+@uimodel('ngx-decaf-crud-form', {})
+@uihandlers({ render: TrackedHooksHandler })
 @model()
-class HideForFieldModel extends Model {
-  constructor(arg?: ModelArg<HideForFieldModel>) {
-    super(arg);
-  }
-
+class HideDeniedClassModel extends Model {
   @required()
-  @hideFor('tenant:beta')
-  @uielement('ngx-decaf-crud-field', { label: 'Beta hidden', type: 'text' })
-  betaHidden!: string;
+  @uielement('ngx-decaf-crud-field', { label: 'Blocked', type: 'text' })
+  blocked!: string;
 
-  @uielement('ngx-decaf-crud-field', { label: 'Visible', type: 'text' })
-  visible!: string;
+  constructor(args: ModelArg<HideDeniedClassModel> = {}) {
+    super(args);
+  }
 }
 
-@uimodel('decaf-crud-form')
-@model()
-@hidden()
-class ClassHiddenModel extends Model {
-  constructor(arg?: ModelArg<ClassHiddenModel>) {
-    super(arg);
+@Component({
+  selector: 'ngx-decaf-visibility-test-host',
+  imports: [DcfRendererComponent],
+  template: `<ngx-decaf-renderer [model]="source()" [operation]="operation()" [globals]="globals()" />`,
+})
+class VisibilityTestHostComponent {
+  readonly source = input<Model>();
+  readonly operation = input<string>(OperationKeys.CREATE);
+  readonly globals = input<Record<string, unknown>>({});
+}
+
+describe('Boolean hidden / includeHidden visibility contract', () => {
+  beforeEach(async () => {
+    hookCalls.length = 0;
+    clickCalls.length = 0;
+    registerProductionRendererComponents();
+    await TestBed.configureTestingModule({
+      imports: [VisibilityTestHostComponent, TranslateModule.forRoot()],
+      providers: [...provideTestEngine({ withDbAdapter: true })],
+    }).compileComponents();
+  });
+
+  async function renderModel(
+    source: Model,
+    operation: string = OperationKeys.CREATE,
+    globals: Record<string, unknown> = {}
+  ): Promise<ComponentFixture<VisibilityTestHostComponent>> {
+    const fixture = TestBed.createComponent(VisibilityTestHostComponent);
+    fixture.componentRef.setInput('source', source);
+    fixture.componentRef.setInput('operation', operation);
+    fixture.componentRef.setInput('globals', { operation, ...globals });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+    return fixture;
   }
 
-  @uielement('ngx-decaf-crud-field', { label: 'Kept but hidden' })
-  name!: string;
-}
-
-@uimodel('decaf-crud-form')
-@model()
-class ThrowingFieldGateModel extends Model {
-  constructor(arg?: ModelArg<ThrowingFieldGateModel>) {
-    super(arg);
+  function crudFormOf(fixture: ComponentFixture<VisibilityTestHostComponent>): DcfCrudFormComponent {
+    return fixture.debugElement.query(By.css('ngx-decaf-crud-form')).componentInstance as DcfCrudFormComponent;
   }
 
-  @uielement('ngx-decaf-crud-field', { label: 'Throwing', type: 'text' })
-  broken!: string;
-
-  @uielement('ngx-decaf-crud-field', { label: 'Visible', type: 'text' })
-  visible!: string;
-}
-
-const authoredHiddenMapper = jest.fn(
-  (context: { operation?: string }) => context?.operation === OperationKeys.READ
-);
-
-@uimodel('decaf-crud-form')
-@model()
-class AuthoredHiddenModel extends Model {
-  constructor(arg?: ModelArg<AuthoredHiddenModel>) {
-    super(arg);
+  function fieldOf(
+    fixture: ComponentFixture<VisibilityTestHostComponent>,
+    name: string
+  ): DcfCrudFieldComponent | undefined {
+    const de = fixture.debugElement
+      .queryAll(By.css('ngx-decaf-crud-field'))
+      .find((entry) => (entry.componentInstance as DcfCrudFieldComponent).name() === name);
+    return de?.componentInstance as DcfCrudFieldComponent | undefined;
   }
 
-  @uielement('ngx-decaf-crud-field', { label: 'True', hidden: true })
-  authoredTrue!: string;
+  it('visible row: creates component, validates/submits control, and runs render hook', async () => {
+    const fixture = await renderModel(new VisibilityMatrixModel({ visibleField: 'ok' }), OperationKeys.CREATE);
+    const form = crudFormOf(fixture);
+    const formGroup = form.formGroup as FormGroup;
 
-  @uielement('ngx-decaf-crud-field', { label: 'False', hidden: false })
-  authoredFalse!: string;
+    const visibleEl = fixture.nativeElement.querySelector('[data-name="visibleField"]') as HTMLElement;
+    expect(visibleEl).toBeTruthy();
+    expect(visibleEl.closest('ngx-decaf-col')?.classList.contains('dcf-hidden')).toBe(false);
+    expect(formGroup.get('visibleField')).toBeTruthy();
+    expect(hookCalls.map((call) => call.name)).toContain('visibleField');
 
-  @uielement('ngx-decaf-crud-field', { label: 'String', hidden: OperationKeys.READ })
-  authoredString!: string;
+    formGroup.get('visibleField')?.setValue('');
+    expect(await form.submit()).toBe(false);
 
-  @uielement('ngx-decaf-crud-field', { label: 'Mapper', hidden: authoredHiddenMapper })
-  authoredMapper!: string;
-}
-
-describe('NgxRenderingEngine visibility gates', () => {
-  let engine: NgxRenderingEngine;
-
-  beforeAll(async () => {
-    engine = new NgxRenderingEngine();
-    await engine.initialize();
+    const emitted: KeyValue[] = [];
+    form.submitEvent.subscribe((e) => emitted.push(e as unknown as KeyValue));
+    formGroup.get('visibleField')?.setValue('hello');
+    await form.submit();
+    expect(emitted).toHaveLength(1);
+    expect(emitted[0]['data']).toEqual({ visibleField: 'hello' });
   });
 
-  describe('property gates', () => {
-    it('render-denies a show-gated property by removing its definition', () => {
-      const model = new AngularFieldGateModel({
-        hiddenOnCreate: 'a',
-        alphaOnly: 'b',
-        always: 'c',
-      });
-      const beta = engine.getDecorators(model, {
-        operation: OperationKeys.READ,
-        namespace: 'tenant:beta',
-      });
-      expect(child(beta, 'alphaOnly')).toBeUndefined();
-      expect(child(beta, 'always')).toBeDefined();
-    });
+  it('hidden === true (no includeHidden): creates NO component, NO layout col gap, NO control, NO render hook', async () => {
+    const fixture = await renderModel(
+      new VisibilityMatrixModel({ visibleField: 'ok', hiddenField: 'secret' }),
+      OperationKeys.CREATE
+    );
+    const form = crudFormOf(fixture);
+    const formGroup = form.formGroup as FormGroup;
 
-    it('hide-denies a hide-gated property but keeps it with a hidden marker', () => {
-      const model = new AngularFieldGateModel({
-        hiddenOnCreate: 'a',
-        alphaOnly: 'b',
-        always: 'c',
-      });
-      const create = engine.getDecorators(model, {
-        operation: OperationKeys.CREATE,
-        namespace: 'tenant:alpha',
-      });
-      const hiddenOnCreate = child(create, 'hiddenOnCreate');
-      expect(hiddenOnCreate).toBeDefined();
-      // Authored visibility is an input only: no `props.hidden` is emitted; the
-      // authoritative decision is `props.visibility.hidden`.
-      expect(hiddenOnCreate?.props.hidden).toBeUndefined();
-      expect(hiddenOnCreate?.props?.visibility?.hidden).toBe(true);
-      expect(child(create, 'alphaOnly')?.props?.visibility?.hidden).toBe(false);
-    });
+    expect(fixture.nativeElement.querySelector('[data-name="hiddenField"]')).toBeNull();
+    expect(fixture.nativeElement.querySelector('[data-name="auditField"]')).toBeNull();
+    // Only 1 col rendered (no empty columns or extra row for row 2's hidden auditField)
+    expect(fixture.nativeElement.querySelectorAll('ngx-decaf-grid')).toHaveLength(1);
+    expect(fixture.nativeElement.querySelectorAll('ngx-decaf-col')).toHaveLength(1);
+    expect(formGroup.get('hiddenField')).toBeNull();
+    expect(formGroup.get('auditField')).toBeNull();
+    expect(hookCalls.map((call) => call.name)).toEqual(['visibleField']);
 
-    it('is order independent for stacked property gates', () => {
-      @uimodel('decaf-crud-form')
-      @model()
-      class OrderedModel extends Model {
-        @uielement('ngx-decaf-crud-field', { label: 'Forward' })
-        forward!: string;
-
-        @uielement('ngx-decaf-crud-field', { label: 'Reverse' })
-        reverse!: string;
-
-        constructor(arg?: ModelArg<OrderedModel>) {
-          super(arg);
-        }
-      }
-
-      visibleIf(({ namespaces }) => namespaces.has('tenant:x'), {
-        id: 'alpha',
-        kind: 'show',
-      })(OrderedModel.prototype, 'forward');
-      visibleIf(({ operation }) => operation === OperationKeys.READ, {
-        id: 'op',
-        kind: 'show',
-      })(OrderedModel.prototype, 'forward');
-
-      visibleIf(({ operation }) => operation === OperationKeys.READ, {
-        id: 'op',
-        kind: 'show',
-      })(OrderedModel.prototype, 'reverse');
-      visibleIf(({ namespaces }) => namespaces.has('tenant:x'), {
-        id: 'alpha',
-        kind: 'show',
-      })(OrderedModel.prototype, 'reverse');
-
-      const instance = new OrderedModel({ forward: 'f', reverse: 'r' });
-      const allowed = engine.getDecorators(instance, {
-        operation: OperationKeys.READ,
-        namespace: 'tenant:x',
-      });
-      expect(child(allowed, 'forward')).toBeDefined();
-      expect(child(allowed, 'reverse')).toBeDefined();
-
-      const denied = engine.getDecorators(instance, {
-        operation: OperationKeys.UPDATE,
-        namespace: 'tenant:x',
-      });
-      expect(child(denied, 'forward')).toBeUndefined();
-      expect(child(denied, 'reverse')).toBeUndefined();
-    });
+    const emitted: KeyValue[] = [];
+    form.submitEvent.subscribe((e) => emitted.push(e as unknown as KeyValue));
+    await form.submit();
+    expect(emitted).toHaveLength(1);
+    expect(emitted[0]['data']).toEqual({ visibleField: 'ok' });
+    expect(emitted[0]['data']).not.toHaveProperty('hiddenField');
   });
 
-  describe('decorator contract shapes (contract v2)', () => {
-    it('resolves @hidden() into visibility.hidden without emitting authored hidden', () => {
-      const def = engine.getDecorators(new FullyHiddenFieldModel({ secret: 's', visible: 'v' }), {
-        operation: OperationKeys.CREATE,
-      });
-      const secret = child(def, 'secret');
-      expect(secret).toBeDefined();
-      expect(secret.props.hidden).toBeUndefined();
-      expect(secret.props.visibility.hidden).toBe(true);
+  it('hidden === true + includeHidden === true: creates visually hidden component + col, validates/submits control, skips ONLY render hook', async () => {
+    const fixture = await renderModel(
+      new VisibilityMatrixModel({ visibleField: 'ok', hiddenField: '', auditField: 'a1' }),
+      OperationKeys.CREATE,
+      { includeHidden: true }
+    );
+    const form = crudFormOf(fixture);
+    const formGroup = form.formGroup as FormGroup;
 
-      const visible = child(def, 'visible');
-      expect(visible).toBeDefined();
-      expect(visible.props.hidden).toBeUndefined();
-      expect(visible.props.visibility.hidden).toBe(false);
+    const hiddenHost = fixture.nativeElement.querySelector('ngx-decaf-crud-field[hidden]') as HTMLElement;
+    expect(hiddenHost).toBeTruthy();
+    expect(hiddenHost.classList.contains('dcf-hidden')).toBe(true);
+    expect(hiddenHost.closest('ngx-decaf-col')?.classList.contains('dcf-hidden')).toBe(true);
+
+    // Control exists and @required() is enforced
+    expect(formGroup.get('hiddenField')).toBeTruthy();
+    expect(await form.submit()).toBe(false);
+
+    // Only visibleField ran render hook; hiddenField skipped render hook
+    expect(hookCalls.map((call) => call.name)).toEqual(['visibleField']);
+
+    // Other handler/event wiring (handleClick) stays active on the hidden field
+    const hiddenCmp = fieldOf(fixture, 'hiddenField')!;
+    await hiddenCmp.handleClick(new MouseEvent('click'));
+    expect(clickCalls).toEqual([{ prop: 'hiddenField' }]);
+
+    const emitted: KeyValue[] = [];
+    form.submitEvent.subscribe((e) => emitted.push(e as unknown as KeyValue));
+    formGroup.get('hiddenField')?.setValue('included');
+    await form.submit();
+    expect(emitted).toHaveLength(1);
+    expect(emitted[0]['data']).toEqual({ visibleField: 'ok', hiddenField: 'included', auditField: 'a1' });
+  });
+
+  it('subtree inheritance: hidden fieldset without includeHidden creates no fieldset, no grandchild controls, no hooks', async () => {
+    const fixture = await renderModel(new HiddenFieldsetParentModel({ title: 'Parent' }), OperationKeys.CREATE, {
+      namespaces: ['tenant:secret'],
+    });
+    const form = crudFormOf(fixture);
+    const formGroup = form.formGroup as FormGroup;
+
+    expect(fixture.nativeElement.querySelector('ngx-decaf-fieldset')).toBeNull();
+    expect(fixture.nativeElement.querySelector('[data-name="subRequired"]')).toBeNull();
+    expect(fixture.nativeElement.querySelectorAll('ngx-decaf-col')).toHaveLength(1);
+    expect(formGroup.get('details')).toBeNull();
+    expect(hookCalls).toEqual([]);
+
+    const emitted: KeyValue[] = [];
+    form.submitEvent.subscribe((e) => emitted.push(e as unknown as KeyValue));
+    await form.submit();
+    expect(emitted).toHaveLength(1);
+    expect(emitted[0]['data']).toEqual({ title: 'Parent' });
+  });
+
+  it('subtree inheritance: hidden fieldset with includeHidden inherits hidden + includeHidden to grandchildren and skips render hooks', async () => {
+    const fixture = await renderModel(
+      new IncludedFieldsetParentModel({
+        title: 'Parent',
+        details: new HiddenSubtreeChildModel({ subRequired: '', subZero: 0 }),
+      }),
+      OperationKeys.CREATE,
+      { namespaces: ['tenant:secret'] }
+    );
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('ngx-decaf-fieldset')).toBeTruthy();
+      expect(fixture.nativeElement.querySelector('[data-name="subRequired"]')).toBeTruthy();
     });
 
-    it('resolves a field-level @hideFor into visibility.hidden without touching authored hidden', () => {
-      const hiddenDef = engine.getDecorators(new HideForFieldModel({ betaHidden: 'b', visible: 'v' }), {
-        operation: OperationKeys.READ,
-        namespace: 'tenant:beta',
-      });
-      const betaHidden = child(hiddenDef, 'betaHidden');
-      expect(betaHidden).toBeDefined();
-      expect(betaHidden.props.visibility.hidden).toBe(true);
-      // @hideFor is a visibility gate, not authored `hidden`; the authored slot
-      // stays empty rather than being coerced into a boolean.
-      expect(betaHidden.props.hidden).toBeUndefined();
+    const fieldsetHost = fixture.nativeElement.querySelector('ngx-decaf-fieldset') as HTMLElement;
+    expect(fieldsetHost.hidden).toBe(true);
+    expect(fieldsetHost.classList.contains('dcf-hidden')).toBe(true);
+    expect(fieldsetHost.closest('ngx-decaf-col')?.classList.contains('dcf-hidden')).toBe(true);
 
-      const visibleDef = engine.getDecorators(new HideForFieldModel({ betaHidden: 'b', visible: 'v' }), {
-        operation: OperationKeys.READ,
-        namespace: 'tenant:alpha',
-      });
-      const visibleField = child(visibleDef, 'betaHidden');
-      expect(visibleField).toBeDefined();
-      expect(visibleField.props.visibility.hidden).toBe(false);
-      expect(visibleField.props.hidden).toBeUndefined();
-    });
+    const subField = fieldOf(fixture, 'subRequired')!;
+    expect(subField.isHidden).toBe(true);
+    expect(subField.visibility()?.hidden).toBe(true);
+    const subHost = fixture.nativeElement
+      .querySelector('[data-name="subRequired"]')
+      ?.closest('ngx-decaf-crud-field') as HTMLElement;
+    expect(subHost.hidden).toBe(true);
+    expect(subHost.classList.contains('dcf-hidden')).toBe(true);
+    expect(subHost.closest('ngx-decaf-col')?.classList.contains('dcf-hidden')).toBe(true);
 
-    it('preserves authored boolean/string/mapper hidden verbatim and resolves the mapper once', () => {
-      authoredHiddenMapper.mockClear();
-      const def = engine.getDecorators(
-        new AuthoredHiddenModel({
-          authoredTrue: 't',
-          authoredFalse: 'f',
-          authoredString: 's',
-          authoredMapper: 'm',
-        }),
-        { operation: OperationKeys.READ, namespace: 'tenant:alpha' }
-      );
+    // Render hooks on fieldset AND grandchild are skipped; handleClick on grandchild stays wired
+    expect(hookCalls).toEqual([]);
+    await subField.handleClick(new MouseEvent('click'));
+    expect(clickCalls).toEqual([{ prop: 'subRequired' }]);
 
-      const authoredTrue = child(def, 'authoredTrue');
-      expect(authoredTrue.props.hidden).toBeUndefined();
-      expect(authoredTrue.props.visibility.hidden).toBe(true);
+    const form = crudFormOf(fixture);
+    const formGroup = form.formGroup as FormGroup;
+    expect(formGroup.get('details.subRequired')).toBeTruthy();
+    expect(await form.submit()).toBe(false);
 
-      const authoredFalse = child(def, 'authoredFalse');
-      expect(authoredFalse.props.hidden).toBeUndefined();
-      expect(authoredFalse.props.visibility.hidden).toBe(false);
-
-      const authoredString = child(def, 'authoredString');
-      expect(authoredString.props.hidden).toBeUndefined();
-      expect(authoredString.props.visibility.hidden).toBe(true);
-
-      const authoredMapper = child(def, 'authoredMapper');
-      // The authored function reference is kept verbatim, never replaced by its
-      // boolean result.
-      expect(authoredMapper.props.hidden).toBeUndefined();
-      expect(authoredMapper.props.visibility.hidden).toBe(true);
-      // The engine resolves the authored mapper exactly once per render pass.
-      expect(authoredHiddenMapper).toHaveBeenCalledTimes(1);
-    });
-
-    it('removes a field whose show predicate throws instead of aborting rendering', () => {
-      visibleIf(
-        () => {
-          throw new Error('flag provider unavailable');
-        },
-        { id: 'field:throw', kind: 'show' }
-      )(ThrowingFieldGateModel.prototype, 'broken');
-
-      const def = engine.getDecorators(new ThrowingFieldGateModel({ broken: 'b', visible: 'v' }), {
-        operation: OperationKeys.READ,
-      });
-      expect(child(def, 'broken')).toBeUndefined();
-      expect(child(def, 'visible')).toBeDefined();
+    const emitted: KeyValue[] = [];
+    form.submitEvent.subscribe((e) => emitted.push(e as unknown as KeyValue));
+    formGroup.get('details.subRequired')?.setValue('filled');
+    await form.submit();
+    expect(emitted).toHaveLength(1);
+    expect(emitted[0]['data']).toEqual({
+      title: 'Parent',
+      details: { subRequired: 'filled', subZero: 0 },
     });
   });
 
-  describe('class gates', () => {
-    it('render-denies the whole class with no component and no children', () => {
-      const model = new AngularClassRenderGateModel({ name: 'x' });
-      const def = engine.getDecorators(model, {
-        operation: OperationKeys.READ,
-        namespace: 'tenant:beta',
-      });
-      expect(def.renderSatisfied).toBe(false);
-      expect(def.children).toBeUndefined();
-      // Authored slot stays empty; the resolved decision is a boolean.
-      expect((def.props as Record<string, unknown>)['hidden']).toBeUndefined();
-      expect((def.props as any)['visibility'].hidden).toBe(false);
+  it('preserves 0 and false payloads for hidden + includeHidden controls while leaving visible fields unchanged', async () => {
+    const fixture = await renderModel(
+      new FalsyHiddenModel({
+        name: 'item',
+        hiddenZero: 0,
+        hiddenFalse: false,
+        visibleZero: 0,
+        visibleFalse: false,
+      }),
+      OperationKeys.CREATE,
+      { includeHidden: true }
+    );
+    const form = crudFormOf(fixture);
+    const formGroup = form.formGroup as FormGroup;
 
-      const output = (engine as any).fromFieldDefinition(
-        def,
-        undefined,
-        undefined,
-        undefined,
-        'visibility-render-denied',
-        false
-      );
-      expect(output.component).toBeUndefined();
-    });
+    expect(formGroup.get('hiddenZero')?.value).toBe(0);
+    expect(formGroup.get('hiddenFalse')?.value).toBe(false);
+    expect(formGroup.get('visibleZero')?.value).toBeUndefined();
+    expect(formGroup.get('visibleFalse')?.value).toBeUndefined();
 
-    it('hide-denies the whole class but keeps the full definition with a hidden root', () => {
-      const model = new AngularClassHideGateModel({ name: 'x' });
-      const def = engine.getDecorators(model, {
-        operation: OperationKeys.READ,
-        namespace: 'tenant:blocked',
-      });
-      expect(def.renderSatisfied).toBe(true);
-      expect((def.props as any)['visibility'].hidden).toBe(true);
-      // @hideFor is a gate, not authored `hidden`.
-      expect((def.props as Record<string, unknown>)['hidden']).toBeUndefined();
-      expect(def.children?.map((c: any) => c.props?.name)).toEqual(['name']);
-      // Child definitions always carry a boolean; the class hide is inherited
-      // through the root definition, not duplicated onto children.
-      expect(def.children?.every((c: any) => typeof c.props?.visibility?.hidden === 'boolean')).toBe(true);
-
-      const visible = engine.getDecorators(model, {
-        operation: OperationKeys.READ,
-        namespace: 'tenant:alpha',
-      });
-      expect((visible.props as any)['visibility'].hidden).toBe(false);
-      expect((visible.props as Record<string, unknown>)['hidden']).toBeUndefined();
-    });
-
-    it('hide-denies the whole class for class-level @hidden()', () => {
-      const def = engine.getDecorators(new ClassHiddenModel({ name: 'x' }), {
-        operation: OperationKeys.READ,
-      });
-      expect(def.renderSatisfied).toBe(true);
-      expect((def.props as any)['visibility'].hidden).toBe(true);
-      // Class @hidden() is a gate on visibility, never authored props.hidden.
-      expect((def.props as Record<string, unknown>)['hidden']).toBeUndefined();
-      expect(def.children?.map((c: any) => c.props?.name)).toEqual(['name']);
-      expect(typeof (def.children?.[0] as any).props.visibility.hidden).toBe('boolean');
-    });
-
-    it('render-denies the class when a show predicate throws', () => {
-      @uimodel('decaf-crud-form')
-      @model()
-      class ThrowingModel extends Model {
-        @uielement('ngx-decaf-crud-field', { label: 'Name' })
-        name!: string;
-
-        constructor(arg?: ModelArg<ThrowingModel>) {
-          super(arg);
-        }
-      }
-
-      visibleIf(
-        () => {
-          throw new Error('flag provider unavailable');
-        },
-        { id: 'feature:throw', kind: 'show' }
-      )(ThrowingModel);
-
-      const def = engine.getDecorators(new ThrowingModel({ name: 'x' }), {
-        operation: OperationKeys.READ,
-      });
-      expect(def.renderSatisfied).toBe(false);
-      expect(def.children).toBeUndefined();
+    const emitted: KeyValue[] = [];
+    form.submitEvent.subscribe((e) => emitted.push(e as unknown as KeyValue));
+    await form.submit();
+    expect(emitted).toHaveLength(1);
+    expect(emitted[0]['data']).toMatchObject({
+      name: 'item',
+      hiddenZero: 0,
+      hiddenFalse: false,
     });
   });
 
-  describe('form validation gates (NgxFormService)', () => {
-    let formSeq = 0;
+  it('renderSatisfied === false: creates nothing, no form group, no controls, no render hook', async () => {
+    const fixture = await renderModel(new ShowDeniedClassModel({ secret: 'top' }), OperationKeys.CREATE, {
+      namespace: 'tenant:beta',
+    });
 
-    function buildForm(def: any): FormGroup {
-      return NgxFormService.createFormFromChildren(
-        `visibility-form-${formSeq++}`,
-        false,
-        def.children as any,
-        def.props as any
-      );
+    expect(fixture.nativeElement.querySelector('ngx-decaf-crud-form')).toBeNull();
+    expect(fixture.nativeElement.querySelector('ngx-decaf-crud-field')).toBeNull();
+    expect(hookCalls).toEqual([]);
+
+    const engine = NgxRenderingEngine.instance();
+    const res = engine.renderRequest({
+      source: { kind: 'model', model: new ShowDeniedClassModel({ secret: 'top' }) },
+      operation: OperationKeys.CREATE,
+      globals: { operation: OperationKeys.CREATE, namespace: 'tenant:beta' },
+      injector: fixture.componentRef.injector,
+    });
+    expect(res.componentType).toBeUndefined();
+    expect(res.instance).toBeUndefined();
+    expect(res.formGroup).toBeUndefined();
+    res.session.destroy();
+  });
+
+  it('class-level hide gate without includeHidden creates nothing; with includeHidden creates hidden and skips render hook', async () => {
+    const hiddenFixture = await renderModel(new HideDeniedClassModel({ blocked: '' }), OperationKeys.CREATE, {
+      namespace: 'tenant:blocked',
+    });
+    expect(hiddenFixture.nativeElement.querySelector('ngx-decaf-crud-form')).toBeNull();
+    expect(hookCalls).toEqual([]);
+
+    const includedFixture = await renderModel(new HideDeniedClassModel({ blocked: '' }), OperationKeys.CREATE, {
+      namespace: 'tenant:blocked',
+      includeHidden: true,
+    });
+    const formHost = includedFixture.nativeElement.querySelector('ngx-decaf-crud-form') as HTMLElement;
+    expect(formHost).toBeTruthy();
+    expect(formHost.hidden).toBe(true);
+    expect(formHost.classList.contains('dcf-hidden')).toBe(true);
+    expect(hookCalls).toEqual([]);
+    const form = crudFormOf(includedFixture);
+    expect((form.formGroup as FormGroup).get('blocked')).toBeTruthy();
+    expect(await form.submit()).toBe(false);
+  });
+
+  it('C12 (AD-024): @hideOn(CREATE) on UPDATE is created as read-only text, not an editable control; @hideOn(UPDATE) on UPDATE creates nothing', async () => {
+    const createFixture = await renderModel(
+      new VisibilityMatrixModel({ visibleField: 'v', hiddenField: 'secret', auditField: 'a' }),
+      OperationKeys.CREATE
+    );
+    const createForm = crudFormOf(createFixture);
+    const createGroup = createForm.formGroup as FormGroup;
+    expect(createFixture.nativeElement.querySelector('[data-name="hiddenField"]')).toBeNull();
+    expect(createGroup.get('hiddenField')).toBeNull();
+    const createEmitted: KeyValue[] = [];
+    createForm.submitEvent.subscribe((e) => createEmitted.push(e as unknown as KeyValue));
+    await createForm.submit();
+    expect(createEmitted[0]['data']).toEqual({ visibleField: 'v' });
+
+    hookCalls.length = 0;
+    const updateFixture = await renderModel(
+      new VisibilityMatrixModel({ visibleField: 'v', hiddenField: 'h', auditField: 'a' }),
+      OperationKeys.UPDATE
+    );
+    expect(updateFixture.nativeElement.querySelector('[data-name="hiddenField"]')).toBeTruthy();
+    expect(updateFixture.nativeElement.querySelector('[data-name="auditField"]')).toBeTruthy();
+    expect(fieldOf(updateFixture, 'hiddenField')?.readonly()).toBe(true);
+    expect(fieldOf(updateFixture, 'hiddenField')?.type()).toBe(HTML5InputTypes.TEXT);
+    expect(fieldOf(updateFixture, 'auditField')?.readonly()).toBe(true);
+    const hiddenOnUpdate = await renderModel(
+      new UpdateHiddenModel({ visibleField: 'v', updateHiddenField: 'u' }),
+      OperationKeys.UPDATE
+    );
+    expect(hiddenOnUpdate.nativeElement.querySelector('[data-name="visibleField"]')).toBeTruthy();
+    expect(hiddenOnUpdate.nativeElement.querySelector('[data-name="updateHiddenField"]')).toBeNull();
+    expect((crudFormOf(hiddenOnUpdate).formGroup as FormGroup).get('updateHiddenField')).toBeNull();
+  });
+
+  it('C13: hidden field with includeHidden: true is created with dcf-hidden, registered, validated and submitted (0 and false included), and skips render hook', async () => {
+    const fixture = await renderModel(
+      new FalsyHiddenModel({ name: 'ok', hiddenZero: 0, hiddenFalse: false }),
+      OperationKeys.CREATE,
+      { includeHidden: true }
+    );
+    const form = crudFormOf(fixture);
+    const formGroup = form.formGroup as FormGroup;
+
+    const zeroHost = fixture.nativeElement
+      .querySelector('[data-name="hiddenZero"]')
+      ?.closest('ngx-decaf-crud-field') as HTMLElement;
+    const falseHost = fixture.nativeElement
+      .querySelector('[data-name="hiddenFalse"]')
+      ?.closest('ngx-decaf-crud-field') as HTMLElement;
+    expect(zeroHost).toBeTruthy();
+    expect(falseHost).toBeTruthy();
+    expect(zeroHost.classList.contains('dcf-hidden')).toBe(true);
+    expect(falseHost.classList.contains('dcf-hidden')).toBe(true);
+    expect(formGroup.get('hiddenZero')?.value).toBe(0);
+    expect(formGroup.get('hiddenFalse')?.value).toBe(false);
+    expect(hookCalls).toEqual([]);
+
+    const emitted: KeyValue[] = [];
+    form.submitEvent.subscribe((e) => emitted.push(e as unknown as KeyValue));
+    await form.submit();
+    expect(emitted).toHaveLength(1);
+    expect(emitted[0]['data']).toMatchObject({ name: 'ok', hiddenZero: 0, hiddenFalse: false });
+
+    const includedFixture = await renderModel(
+      new SingleFieldIncludeHiddenModel({ includedField: '' }),
+      OperationKeys.CREATE
+    );
+    expect(await crudFormOf(includedFixture).submit()).toBe(false);
+    expect(hookCalls).toEqual([]);
+  });
+
+  it('C12 (AD-024): readonly: false in @uielement wins over @hideOn(CREATE) on UPDATE; absent readonly still forces read-only text', async () => {
+    const fixture = await renderModel(
+      new ReadonlyFalseHideOnModel({ editableField: 7, legacyField: 8 }),
+      OperationKeys.UPDATE
+    );
+    const editable = fieldOf(fixture, 'editableField');
+    const legacy = fieldOf(fixture, 'legacyField');
+    expect(editable).toBeTruthy();
+    expect(editable?.readonly()).toBeFalsy();
+    expect(editable?.type()).toBe(HTML5InputTypes.NUMBER);
+    expect(legacy?.readonly()).toBe(true);
+    expect(legacy?.type()).toBe(HTML5InputTypes.TEXT);
+
+    const create = await renderModel(new ReadonlyFalseHideOnModel({}), OperationKeys.CREATE);
+    expect(create.nativeElement.querySelector('[data-name="editableField"]')).toBeNull();
+    expect(create.nativeElement.querySelector('[data-name="legacyField"]')).toBeNull();
+  });
+
+  it('C12 (AD-024): both engine spots honour readonly: false and force read-only by default', () => {
+    const engine = NgxRenderingEngine.instance();
+    const key = NgxRenderingEngine.HIDDEN_ON_KEY;
+    const injector = TestBed.inject(EnvironmentInjector);
+    const field = (name: string, extra: Record<string, unknown> = {}) => ({
+      tag: 'ngx-decaf-crud-field',
+      props: { name, label: name, type: HTML5InputTypes.EMAIL, [key]: [OperationKeys.CREATE], ...extra },
+    });
+
+    // Spot 1: child preparation (form registration and readonly propagation).
+    const parent = engine.renderNode(
+      {
+        tag: 'ngx-decaf-crud-field',
+        props: { name: 'parent', label: 'parent', type: 'text' },
+        children: [field('legacyChild'), field('editableChild', { readonly: false })],
+      } as unknown as RenderDefinition,
+      { injector, operation: OperationKeys.UPDATE }
+    );
+    // Spot 2: node materialization (readonly + forced text type).
+    const legacy = engine.renderNode(field('legacy') as unknown as RenderDefinition, {
+      injector,
+      operation: OperationKeys.UPDATE,
+    });
+    const editable = engine.renderNode(field('editable', { readonly: false }) as unknown as RenderDefinition, {
+      injector,
+      operation: OperationKeys.UPDATE,
+    });
+    try {
+      const [legacyChild, editableChild] = parent.children as RenderDefinition[];
+      expect(legacyChild.props['readonly']).toBe(true);
+      expect(editableChild.props['readonly']).toBe(false);
+
+      expect(legacy.inputs['readonly']).toBe(true);
+      expect(legacy.inputs['type']).toBe(HTML5InputTypes.TEXT);
+      expect(legacy.inputs[key]).toBeUndefined();
+      expect(editable.inputs['readonly']).toBe(false);
+      expect(editable.inputs['type']).toBe(HTML5InputTypes.EMAIL);
+
+      expect(NgxRenderingEngine.isLegacyReadonly({ [key]: [OperationKeys.CREATE] }, OperationKeys.CREATE)).toBe(false);
+      expect(NgxRenderingEngine.isLegacyReadonly({ [key]: [OperationKeys.CREATE] }, OperationKeys.READ)).toBe(true);
+      expect(NgxRenderingEngine.isLegacyReadonly({ hidden: [OperationKeys.CREATE] }, OperationKeys.UPDATE)).toBe(false);
+    } finally {
+      for (const r of [parent, legacy, editable]) r.componentRef?.destroy();
     }
+  });
 
-    it('keeps the @hideOn operations array and no authored hidden on a required field', () => {
-      const instance = new MandatoryHideModel({
-        hiddenRequired: 'kept',
-        always: 'a',
-      });
-      const def = engine.getDecorators(instance, {
-        operation: OperationKeys.CREATE,
-        namespace: 'tenant:beta',
-      });
-      const field = child(def, 'hiddenRequired');
-      expect(field).toBeDefined();
-      // Authoring @hideOn(CREATE) resolves into visibility.hidden only.
-      expect(field.props.hidden).toBeUndefined();
-      expect(field.props.visibility.hidden).toBe(true);
-      expect(field.props.required).toBe(true);
+  it('C14: props.hidden === true with props.visibility.hidden === false renders the field as visible', () => {
+    const engine = NgxRenderingEngine.instance();
+    const def = {
+      tag: 'ngx-decaf-crud-field',
+      props: {
+        name: 'plain',
+        label: 'Plain',
+        hidden: true,
+        visibility: { hidden: false },
+      },
+    } as unknown as RenderDefinition;
+    const result = engine.renderNode(def, {
+      injector: TestBed.inject(EnvironmentInjector),
+      operation: OperationKeys.CREATE,
     });
+    try {
+      expect(result.componentType).toBe(DcfCrudFieldComponent);
+      const cmp = result.instance as DcfCrudFieldComponent;
+      expect(cmp).toBeTruthy();
+      expect(cmp.isHidden).toBe(false);
+      result.componentRef?.changeDetectorRef.detectChanges();
+      const host = result.componentRef?.location.nativeElement as HTMLElement;
+      expect(host.classList.contains('dcf-hidden')).toBe(false);
+    } finally {
+      result.session.destroy();
+    }
+  });
 
-    it('excludes a hide-denied (@hideOn) required control by default: no control, valid, no payload key', () => {
-      const instance = new MandatoryHideModel({
-        hiddenRequired: 'kept',
-        always: 'a',
-      });
-      const def = engine.getDecorators(instance, {
-        operation: OperationKeys.CREATE,
-        namespace: 'tenant:beta',
-      });
+  it('per-field includeHidden: true creates visually hidden field, validates/submits it, skips render hook, while sibling @hideOn without it stays omitted (no globals)', async () => {
+    const fixture = await renderModel(new SingleFieldIncludeHiddenModel({ includedField: '' }), OperationKeys.CREATE);
+    const form = crudFormOf(fixture);
+    const formGroup = form.formGroup as FormGroup;
 
-      const form = buildForm(def);
-      expect(form.get('hiddenRequired')).toBeNull();
-      expect(Object.keys(form.controls)).not.toContain('hiddenRequired');
-      expect(NgxFormService.validateFields(form)).toBe(true);
-      const data = NgxFormService.getFormData(form);
-      expect(data).not.toHaveProperty('hiddenRequired');
-      expect(data['always']).toBe('a');
-    });
+    const includedInput = fixture.nativeElement.querySelector('[data-name="includedField"]') as HTMLElement;
+    expect(includedInput).toBeTruthy();
+    const includedHost = includedInput.closest('ngx-decaf-crud-field') as HTMLElement;
+    expect(includedHost.hidden).toBe(true);
+    expect(includedHost.classList.contains('dcf-hidden')).toBe(true);
+    expect(includedHost.closest('ngx-decaf-col')?.classList.contains('dcf-hidden')).toBe(true);
 
-    it('restores a hide-denied required control when includeHidden is set', () => {
-      const def = engine.getDecorators(
-        new MandatoryHideModel({ hiddenRequired: '', always: 'a' }),
-        {
-          operation: OperationKeys.CREATE,
-          namespace: 'tenant:beta',
-          includeHidden: true,
-        }
-      );
-      const field = child(def, 'hiddenRequired');
-      expect(field.props.hidden).toBeUndefined();
+    expect(fixture.nativeElement.querySelector('[data-name="omittedField"]')).toBeNull();
+    expect(fixture.nativeElement.querySelectorAll('ngx-decaf-col')).toHaveLength(1);
+    expect(formGroup.get('omittedField')).toBeNull();
 
-      const form = buildForm(def);
-      const control = form.get('hiddenRequired');
-      expect(control).toBeTruthy();
-      control!.setValue('');
-      expect(control!.hasError('required')).toBe(true);
-      expect(NgxFormService.validateFields(form)).toBe(false);
-      control!.setValue('kept');
-      expect(NgxFormService.validateFields(form)).toBe(true);
-      expect(NgxFormService.getFormData(form)['hiddenRequired']).toBe('kept');
-    });
+    expect(formGroup.get('includedField')).toBeTruthy();
+    expect(await form.submit()).toBe(false);
+    expect(hookCalls).toEqual([]);
 
-    it('excludes a boolean-hidden (@hideFor) required control and keeps visible controls', () => {
-      const def = engine.getDecorators(
-        new HideForFieldModel({ betaHidden: 'kept', visible: 'shown' }),
-        { operation: OperationKeys.CREATE, namespace: 'tenant:beta' }
-      );
-      const hiddenField = child(def, 'betaHidden');
-      expect(hiddenField.props.visibility.hidden).toBe(true);
-      // @hideFor is a gate, not authored hidden.
-      expect(hiddenField.props.hidden).toBeUndefined();
+    await fieldOf(fixture, 'includedField')!.handleClick(new MouseEvent('click'));
+    expect(clickCalls).toEqual([{ prop: 'includedField' }]);
 
-      const form = buildForm(def);
-      expect(form.get('betaHidden')).toBeNull();
-      expect(Object.keys(form.controls)).not.toContain('betaHidden');
-      expect(form.get('visible')).toBeTruthy();
-      expect(NgxFormService.validateFields(form)).toBe(true);
-
-      const data = NgxFormService.getFormData(form);
-      expect(data).not.toHaveProperty('betaHidden');
-      expect(data['visible']).toBe('shown');
-    });
-
-    it('restores a boolean-hidden (@hideFor) control when includeHidden is set', () => {
-      const def = engine.getDecorators(
-        new HideForFieldModel({ betaHidden: '', visible: 'shown' }),
-        { operation: OperationKeys.CREATE, namespace: 'tenant:beta', includeHidden: true }
-      );
-      const form = buildForm(def);
-      const control = form.get('betaHidden');
-      expect(control).toBeTruthy();
-      control!.setValue('kept');
-      expect(NgxFormService.validateFields(form)).toBe(true);
-      expect(NgxFormService.getFormData(form)['betaHidden']).toBe('kept');
-    });
-
-    it('removes a render-denied required control: the form stays valid without it', () => {
-      const def = engine.getDecorators(
-        new MandatoryRenderModel({ renderRequired: 'gone', always: 'a' }),
-        { operation: OperationKeys.READ, namespace: 'tenant:beta' }
-      );
-      expect(child(def, 'renderRequired')).toBeUndefined();
-
-      const form = buildForm(def);
-      expect(form.get('renderRequired')).toBeNull();
-      expect(Object.keys(form.controls)).not.toContain('renderRequired');
-      expect(NgxFormService.validateFields(form)).toBe(true);
-
-      const data = NgxFormService.getFormData(form);
-      expect(data).not.toHaveProperty('renderRequired');
-      expect(data['always']).toBe('a');
-    });
-
-    it('registers the render-gated required control once its gate allows', () => {
-      const def = engine.getDecorators(new MandatoryRenderModel({}), {
-        operation: OperationKeys.READ,
-        namespace: 'tenant:alpha',
-      });
-      const form = buildForm(def);
-      const control = form.get('renderRequired');
-      expect(control).toBeTruthy();
-      expect(control!.hasError('required')).toBe(true);
-    });
-
-    it('excludes the whole subtree of a hide-denied class by default', () => {
-      const def = engine.getDecorators(new ClassHideRequiredModel({ name: '' }), {
-        operation: OperationKeys.READ,
-        namespace: 'tenant:blocked',
-      });
-      expect((def.props as any)['visibility'].hidden).toBe(true);
-      expect((def.props as Record<string, unknown>)['hidden']).toBeUndefined();
-
-      const form = buildForm(def);
-      expect(form.get('name')).toBeNull();
-      expect(Object.keys(form.controls)).not.toContain('name');
-      expect(NgxFormService.validateFields(form)).toBe(true);
-      expect(NgxFormService.getFormData(form)).not.toHaveProperty('name');
-    });
-
-    it('restores a hide-denied class subtree when includeHidden is set', () => {
-      const def = engine.getDecorators(new ClassHideRequiredModel({ name: '' }), {
-        operation: OperationKeys.READ,
-        namespace: 'tenant:blocked',
-        includeHidden: true,
-      });
-
-      const form = buildForm(def);
-      const control = form.get('name');
-      expect(control).toBeTruthy();
-      control!.setValue('');
-      expect(control!.hasError('required')).toBe(true);
-      expect(NgxFormService.validateFields(form)).toBe(false);
-      control!.setValue('ok');
-      expect(NgxFormService.validateFields(form)).toBe(true);
-    });
-
-    it('contributes no controls or validators for a render-denied class', () => {
-      const def = engine.getDecorators(
-        new ClassRenderRequiredModel({ name: '' }),
-        { operation: OperationKeys.READ, namespace: 'tenant:beta' }
-      );
-      expect(def.renderSatisfied).toBe(false);
-      expect(def.children).toBeUndefined();
-
-      const form = buildForm(def);
-      expect(Object.keys(form.controls)).toHaveLength(0);
-      expect(NgxFormService.validateFields(form)).toBe(true);
-      expect(NgxFormService.getFormData(form)).toEqual({});
-
-      const output = (engine as any).fromFieldDefinition(
-        def,
-        undefined,
-        undefined,
-        undefined,
-        'visibility-render-denied-required',
-        false
-      );
-      expect(output.component).toBeUndefined();
-    });
-
-    it('combines a class hide gate with a field render gate', () => {
-      const def = engine.getDecorators(
-        new ClassHideFieldRenderModel({ hidden: 'h', renderGated: 'r' }),
-        { operation: OperationKeys.CREATE, namespace: 'tenant:blocked' }
-      );
-      expect((def.props as any)['visibility'].hidden).toBe(true);
-      expect((def.props as Record<string, unknown>)['hidden']).toBeUndefined();
-      expect(def.children?.map((c: any) => c.props?.name)).toEqual(['hidden']);
-
-      const form = buildForm(def);
-      expect(form.get('hidden')).toBeNull();
-      expect(form.get('renderGated')).toBeNull();
-    });
-
-    it('keeps the timestamp operations arrays and no authored hidden (PTP shape)', () => {
-      const def = engine.getDecorators(
-        new TimestampedModel({ name: 'product' }),
-        { operation: OperationKeys.CREATE, namespace: 'tenant:alpha' }
-      );
-      const createdAt = child(def, 'createdAt');
-      const updatedAt = child(def, 'updatedAt');
-      // Authored visibility is an input only: no `props.hidden` is emitted; the
-      // resolved decision lives only on `visibility.hidden`.
-      expect(createdAt?.props.hidden).toBeUndefined();
-      expect(updatedAt?.props.hidden).toBeUndefined();
-      expect(createdAt?.props?.visibility.hidden).toBe(true);
-      expect(updatedAt?.props?.visibility.hidden).toBe(true);
-    });
-
-    it('excludes hidden timestamp controls and payload keys for CREATE (PTP shape)', () => {
-      const def = engine.getDecorators(
-        new TimestampedModel({ name: 'product' }),
-        { operation: OperationKeys.CREATE, namespace: 'tenant:alpha' }
-      );
-
-      const form = buildForm(def);
-      expect(form.get('createdAt')).toBeNull();
-      expect(form.get('updatedAt')).toBeNull();
-      expect(NgxFormService.validateFields(form)).toBe(true);
-
-      const data = NgxFormService.getFormData(form);
-      expect(data).toEqual({ name: 'product' });
-      expect(data).not.toHaveProperty('createdAt');
-      expect(data).not.toHaveProperty('updatedAt');
-    });
+    const emitted: KeyValue[] = [];
+    form.submitEvent.subscribe((e) => emitted.push(e as unknown as KeyValue));
+    formGroup.get('includedField')?.setValue('kept');
+    await form.submit();
+    expect(emitted).toHaveLength(1);
+    expect(emitted[0]['data']).toEqual({ includedField: 'kept' });
+    expect(emitted[0]['data']).not.toHaveProperty('omittedField');
   });
 });

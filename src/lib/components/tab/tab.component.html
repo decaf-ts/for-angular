@@ -1,0 +1,82 @@
+<div [class]="elementClass">
+  <div
+    [class]="theme.tabList(position(), mode())"
+    role="tablist"
+    [attr.aria-orientation]="position() === 'left' ? 'vertical' : 'horizontal'"
+  >
+    @for (item of items(); track $index; let index = $index) {
+      <button
+        type="button"
+        role="tab"
+        [id]="tabId(index)"
+        [attr.aria-controls]="panelId(index)"
+        [attr.aria-selected]="index === selectedIndex()"
+        [attr.aria-disabled]="item.disabled ? 'true' : null"
+        [attr.tabindex]="tabIndex(index)"
+        [disabled]="item.disabled === true"
+        [class]="tabClasses(item, index)"
+        (click)="handleClick(index)"
+        (focus)="handleFocus(index)"
+        (keydown)="handleKeydown($event, index)"
+      >
+        @if (item.icon) {
+          <ngx-decaf-icon
+            [name]="item.icon"
+            aria-hidden="true"
+          />
+        }
+        <span>{{ item.title | translate }}</span>
+      </button>
+    }
+  </div>
+
+  <div class="min-w-0 flex-1">
+    <section
+      [attr.role]="panelTemplate() ? null : 'tabpanel'"
+      [attr.id]="
+        !panelTemplate() && selectedIndex() >= 0
+          ? panelId(selectedIndex())
+          : null
+      "
+      [attr.aria-labelledby]="
+        !panelTemplate() && selectedIndex() >= 0 ? tabId(selectedIndex()) : null
+      "
+      [attr.tabindex]="!panelTemplate() && selectedIndex() >= 0 ? 0 : null"
+      [hidden]="panelTemplate() !== undefined || selectedIndex() < 0"
+      [class]="theme.panel"
+    >
+      <ng-content />
+    </section>
+
+    @if (panelTemplate(); as template) {
+      @for (item of items(); track $index; let index = $index) {
+        <section
+          role="tabpanel"
+          [id]="panelId(index)"
+          [attr.aria-labelledby]="tabId(index)"
+          [attr.tabindex]="0"
+          [hidden]="index !== selectedIndex()"
+          [class]="theme.panel"
+        >
+          <ng-container
+            [ngTemplateOutlet]="template"
+            [ngTemplateOutletContext]="{ $implicit: item, index: index }"
+          />
+        </section>
+      }
+    } @else {
+      @for (item of items(); track $index; let index = $index) {
+        @if (index !== selectedIndex()) {
+          <section
+            role="tabpanel"
+            [id]="panelId(index)"
+            [attr.aria-labelledby]="tabId(index)"
+            [attr.tabindex]="-1"
+            [hidden]="true"
+            [class]="theme.panel"
+          ></section>
+        }
+      }
+    }
+  </div>
+</div>

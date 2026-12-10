@@ -1,0 +1,149 @@
+# DcfIMenuComponent (`ngx-decaf-imenu`)
+
+Guide for LLM agents using this component. Read this before writing consumer code or
+touching the component internals.
+
+## What it is
+
+Ionic-native variant of the navigation menu: extends `DcfMenuComponent` and hosts the same
+TailAdmin-style sidebar inside an `ion-menu` shell, gaining swipe gestures, overlay/reveal/
+push transitions, side placement, split-pane integration and menu-controller control. All
+menu pipeline behavior (route-driven tree, dropdowns, rail collapsing, pinning, keyboard
+navigation) is inherited unchanged. Registered via `@Dynamic()`.
+
+## Consumer API
+
+```html
+<ngx-decaf-imenu
+  contentId="main-content"             <!-- required: id of the main ion-content/outlet -->
+  [(collapsed)]="isCollapsed"          <!-- two-way rail state (inherited, redeclared) -->
+  [(fixed)]="isPinned"                 <!-- two-way pinned state (inherited, redeclared) -->
+  [items]="menuItems"                  <!-- explicit IMenuItem[]; omit to build from routes -->
+  [filterHandler]="routeFilter"        <!-- filter input; omit to keep every route -->
+  [menuId]="'my-menu'"                 <!-- ion-menu id; defaults to the instance id -->
+  [type]="'overlay'"                   <!-- 'overlay' | 'reveal' | 'push' -->
+  [side]="'start'"                     <!-- 'start' | 'end' -->
+  [swipeGesture]="true"
+  [disabled]="false"
+  [autoCloseOnNavigate]="true"         <!-- close drawer on leaf navigation (mobile) -->
+  [glassEffect]="false"                <!-- frosted-glass panel (host class dcf-imenu-glass) -->
+  [collapsible]="true"
+  [breakpoint]="1200"
+  (navigateEvent)="onNavigate($item)"
+>
+  <div menuHeader class="p-4 font-bold">App Brand</div>
+  <!-- Optional: replaces fallback footer: true items when present -->
+  <div menuFooter class="px-4 py-2 text-xs">Custom Footer</div>
+</ngx-decaf-imenu>
+```
+
+For a persistent desktop sidebar, place it inside an `ion-split-pane`. The shared header
+button drives it via `NgxMenuService` (`toggleExpanded()` by instance id).
+
+### Route filter sources and precedence
+
+The inherited `buildHandler`, `filterHandler`, and `refreshHandler` inputs configure menu behavior.
+Without a filter, every route is kept. A standalone imenu does not read global
+`provideDecafMenu({ handlers })` configuration.
+The component applies the filter to routes before calling the build handler. Custom build
+handlers receive already-filtered routes and never see the filter. No filter means routes pass
+through unchanged.
+
+```typescript
+// Applied by DcfShellComponent; standalone menus ignore this provider.
+provideDecafMenu({ handlers: { filter: routeFilter } });
+```
+
+```html
+<!-- Standalone imenu -->
+<ngx-decaf-imenu contentId="main-content" [filterHandler]="routeFilter" />
+```
+
+The shell reads global `provideDecafMenu({ handlers })` configuration and binds each handler to
+the matching input. `ShellModel.menu.filterHandler` takes precedence over the global filter. The
+model filter is a runtime function, so it requires a `ShellModel` instance; repository records
+cannot serialize it.
+
+```typescript
+const shellModel = new ShellModel({ menu: new ShellMenu({ filterHandler: routeFilter }) });
+```
+
+```html
+<ngx-decaf-shell [model]="shellModel" />
+```
+
+### Behavior contracts
+
+- **Two modes split by `breakpoint`** (`matchMedia min-width`, default 1200): below it the
+  component is a drawer — leaf clicks and completed navigations (`NavigationEnd`, history
+  popstate included) close it through `MenuController.close` when `autoCloseOnNavigate`;
+  header-toggle requests call `MenuController.toggle`. At/above it the inherited rail
+  pipeline runs: pane-mode effect keeps the menu open in place (`open(false)`), and the
+  pin/collapse/hover behavior applies.
+- **Pin control runs the 3-state cycle** (inherited `toggleCollapse`): expanded-unpinned →
+  pinned → collapsed rail → expanded-unpinned.
+- **Desktop hover and keyboard focus behavior** (unpinned rail only): `mouseenter` expands after
+  `IMENU_HOVER_OPEN_DELAY` (200 ms) by writing the real `collapsed` state; `mouseleave`
+  collapses after `IMENU_HOVER_CLOSE_DELAY` (1000 ms) only when `relatedTarget` is set —
+  leaving the window keeps the rail open. Keyboard `focusin` on the collapsed rail expands
+  immediately (ignoring pointer clicks so the 3-state pin cycle stays intact), and `focusout`
+  leaving the panel collapses it back unless the pointer is hovering over it.
+- **A completed navigation collapses the hover/focus-expanded rail** even with the pointer still
+  over the panel — expansion writes real state, not CSS.
+- **Collapsed rail renders every group** (no `inert`), so all icons stay clickable. Depth-0
+  groups render a `...` dots marker carrying the translated group label; their children stay as
+  icon rows. Nested dropdowns keep their own icon.
+- **Slots**: `menuHeader` projects into the header brand row; `menuFooter` projects into the
+  sticky bottom footer area, falling back to `footer: true` items from the single route/item
+  tree whenever `menuFooter` is unprojected or conditionally off (or omitted entirely when empty).
+- **Footer items & shell config**: items/routes marked `footer: true` (top-level or nested,
+  lifting nested items out and dropping groups left empty) render in the sticky
+  footer area, stay visible while main items scroll, collapse to icon-only in the rail (revealing
+  labels on hover/focus), track active routes, honor `filterHandler`, participate in `nav`/footer
+  ARIA keyboard navigation (while projected `menuFooter` controls keep their own keys), and emit
+  `navigateEvent` + mobile drawer auto-close. In
+  `DcfShellComponent`, `provideDecafMenu({ footer: MyFooterComponent })` renders a custom
+  component via `ngComponentOutlet` inside `menuFooter`, replacing fallback items.
+- **Outputs**: `navigateEvent: IMenuItem` on leaf click (inherited).
+- **Shipped structural CSS**: the package's `assets/main.scss` carries the split-pane
+  pane/drawer/collapsed rules a Tailwind-first consumer needs (no Ionic global stylesheets):
+  desktop pane as fixed overlay (min-width 1200px), 64px collapsed rail, 290px mobile drawer,
+  rail label/chevron hiding and icon centering. While collapsed the split-pane main page
+  clears the 64px rail with its own margin (`:has`-keyed, with the rail easing); pinned
+  pushes the content in the flow and the expanded unpinned pane stays an overlay, so neither
+  reserves a margin. Every rule is scoped under `ngx-decaf-imenu`
+  inside `ion-split-pane`, and every state rule keys on the classes this component binds on the
+  `ion-menu` (`dcf-collapsed`, `dcf-fixed`) — never on a consumer-side class.
+
+## Gotchas (do not regress)
+
+- **Parent-declared signal inputs are redeclared on purpose** (`refreshing`, `collapsed`,
+  `fixed`, `items`, `filterHandler`): the compiled subclass def only carries inputs declared in its own
+  source, so Angular silently drops template bindings for parent-declared inputs. Removing
+  the overrides breaks every two-way binding on this component.
+- **Never close the ion-menu on the desktop pane**: Ionic hides closed menus by parking
+  their content off-screen, which empties the rail. All controller `close` calls are gated
+  by `!isMatchingBreakpoint()` (asserted by C5.1).
+- **The pane-mode effect opens with `open(false)`** (no animation) — a desktop pane must
+  never slide in from the closed park position on load.
+- **`contentId` binding is `[contentId]="uid() || contentId()"`** in the template — the
+  instance `uid` wins when set; be aware when debugging shell wiring (C1 asserts the
+  consumer-supplied `contentId` reaches the ion-menu when `uid` is empty, the default).
+- **`toggleExpanded` below the breakpoint never touches `collapsed`/`fixed`** — it only
+  toggles the drawer via the controller (asserted by C12).
+
+## Testing
+
+Spec: `imenu.component.spec.ts` (C1–C12) — ion-menu shell wiring, inherited tree rendering
+through `ngx-decaf-menu-list`, `menuHeader` projection, leaf click → navigate + controller
+close (and its opt-out), desktop never-closes rule, collapsed two-way bridge
+(`w-[64px]`/`w-[290px]`), navigation drawer close below breakpoint, hover debounce open/
+close rules, navigation auto-collapse of the hover-expanded rail, collapsed-rail icon
+groups + separator dots, and header-toggle split by breakpoint, plus the shipped-CSS contract
+tests (the pane/drawer/collapsed rules in `assets/main.scss`). Run:
+
+```bash
+npm test -- --include="**/imenu.component.spec.ts"
+```
+
+Story: `src/stories/imenu.stories.ts`.

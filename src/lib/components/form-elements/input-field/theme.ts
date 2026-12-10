@@ -1,0 +1,61 @@
+/**
+ * @module lib/components/form-elements/input-field/theme
+ * @description Theme of the input field component.
+ * @summary Holds the template class slots consumed by {@link DcfInputFieldComponent}: the
+ * read-only branch, the field group wrappers of each editable branch, the clear button with
+ * its glyph and the hint text.
+ */
+
+import { InputFieldSize } from '../../../shared/types';
+
+/**
+ * @description Class map describing the visual contract of the input field component.
+ * @summary Every slot is a plain Tailwind class string; a class that changes between palettes
+ * carries its `dark:` counterpart in the same string.
+ * @property {string} readonlyGroup - Wrapper of the read-only rendering branch.
+ * @property {string} readonlyText - Wrapper of the read-only value text (masks password types).
+ * @property {Readonly<Record<'form' | 'standalone', string>>} group - Positioning wrapper of
+ * the editable field; `form` is the flex variant used by the FormGroup branch, `standalone`
+ * the plain variant of the branch without a form group.
+ * @property {Readonly<Record<InputFieldSize, string>>} size - Height, font size and line-height classes per field size.
+ * @property {string} clearButton - Inline clear button overlaid on the input.
+ * @property {string} clearIcon - Close glyph inside the clear button.
+ * @property {string} hint - Helper/hint text classes below the field.
+ * @interface IInputFieldTheme
+ * @memberOf module:lib/components/form-elements/input-field/theme
+ */
+export interface IInputFieldTheme {
+  readonly readonlyGroup: string;
+  readonly readonlyText: string;
+  readonly group: Readonly<Record<'form' | 'standalone', string>>;
+  readonly size: Readonly<Record<InputFieldSize, string>>;
+  readonly clearButton: string;
+  readonly clearIcon: string;
+  readonly hint: string;
+}
+
+/**
+ * @description Theme of the input field component.
+ * @summary Written with `as const satisfies`: the `group` map keys on a closed union, so the
+ * compiler forces every member to be covered while the literal class strings survive.
+ * @const inputFieldTheme
+ * @type {IInputFieldTheme}
+ * @memberOf module:lib/components/form-elements/input-field/theme
+ */
+export const inputFieldTheme = {
+  readonlyGroup: 'space-y-1',
+  readonlyText: 'text-sm text-gray-900 dark:text-gray-100 font-medium',
+  group: {
+    form: 'relative flex',
+    standalone: 'relative',
+  },
+  size: {
+    small: 'h-9 text-sm leading-5',
+    default: 'h-11 text-sm leading-5',
+    large: 'h-14 text-base leading-6',
+  },
+  clearButton:
+    'absolute right-3 top-1/2 -translate-y-1/2 text-primary-shade hover:text-primary dark:text-primary-tint dark:hover:text-primary-tint cursor-pointer p-1 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-shade dark:focus-visible:outline-primary-tint',
+  clearIcon: 'ti ti-x text-sm leading-none',
+  hint: 'mt-1 text-xs text-gray-500 dark:text-gray-400',
+} as const satisfies IInputFieldTheme;

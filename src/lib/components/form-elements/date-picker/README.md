@@ -1,0 +1,76 @@
+# DcfDatePickerComponent (`ngx-decaf-date-picker`)
+
+Guide for LLM agents using this component. Read this before writing consumer code or
+touching the component internals.
+
+## What it is
+
+Flatpickr-powered date selection input. Extends `DcfFormFieldDirective`; attaches a
+Flatpickr instance after view init, supports single, multiple, range and time modes, and
+keeps the form control + `value` signal in sync on selection. An editable field shows a
+localized, typeable alternate input; its hidden Flatpickr input and all form/output values
+remain ISO `Y-m-d`.
+Registered for dynamic rendering via `@Dynamic()`.
+
+## Consumer API
+
+```html
+<ngx-decaf-date-picker
+  [name]="'startsAt'"
+  [formGroup]="group" [formControl]="ctrl"   <!-- form branch when a group resolves -->
+  [label]="'Start date'" [required]="true"
+  [placeholder]="'Pick a date'"              <!-- translated -->
+  [mode]="'single'"          <!-- 'single' | 'multiple' | 'range' | 'time' -->
+  [defaultDate]="date"       <!-- string | Date | array; falls back to value() -->
+  [hint]="'ISO format'"      <!-- or helperText -->
+  [clearInput]="true"        <!-- force the clear button even when required -->
+  [operation]="operation()"  <!-- READ/DELETE or [readonly] -> plain text view -->
+  (dateChangeEvent)="onDate($event)"   <!-- { selectedDates, dateStr, instance } -->
+  (changeEvent)="onChange($event)"/>    <!-- standard field contract -->
+```
+
+- Selected dates serialize as `Y-m-d` (`dateFormat: 'Y-m-d'`); `value`, form control,
+  `changeEvent.value` and `dateChangeEvent.dateStr` receive that ISO value, and the form
+  control is marked dirty.
+- The visible alternate input uses `m/d/Y` for English and `d/m/Y` for Portuguese. Its
+  Flatpickr calendar locale follows `TranslateService.currentLang` and updates on
+  `onLangChange`; only the Portuguese locale chunk is loaded because English is Flatpickr's
+  built-in default and these are the library's shipped translation catalogs.
+- Typing commits a valid date on Enter or blur. Invalid text stays visible and leaves the
+  form control, `value`, and outputs unchanged.
+- Flatpickr's generated visible input receives the component input's id (so its label stays
+  associated), `aria-invalid`, and `aria-describedby` state.
+- The calendar is created with `static: true` and `monthSelectorType: 'static'`.
+- Clear button shows only when a value exists, the field is not disabled/readonly, and
+  (`clearInput` or not required); it runs the inherited `handleClearValue` plus
+  `flatpickr.clear()`.
+
+### Behavior contracts
+
+- READ/DELETE operations and `readonly` render label + `value() || '-'` text — no
+  input, no Flatpickr.
+- Two template branches: with `resolvedFormGroup` the input binds `formControlName`;
+  standalone uses a plain disabled-aware input. Flatpickr attaches in both, with
+  `allowInput: true` for editable fields. The readonly branch has no Flatpickr input.
+- `ngOnDestroy` destroys the Flatpickr instance before the base teardown.
+
+## Gotchas (do not regress)
+
+1. **Flatpickr init is view-driven** (`ngAfterViewInit`, `@ViewChild('dateInput')`):
+   it silently no-ops if the input is not rendered (e.g. READ branch) — that is the
+   intended read-only path, not a bug to "fix".
+2. The clear button condition duplicates the `readonly()` guard even though readonly
+   renders the other branch — keep the guards aligned if either changes.
+
+## Testing
+
+Spec: `date-picker.component.spec.ts` — creation, label rendering, editable/readonly DOM,
+ISO typed commits, invalid typed text, live locale switching, clear behavior, range/defaultDate
+stories parity, and the theme contract (readonly branch, standalone and form-group branch
+slots). Run:
+
+```bash
+npm test -- --include="**/date-picker.component.spec.ts"
+```
+
+Stories: `src/stories/date-picker.stories.ts`.

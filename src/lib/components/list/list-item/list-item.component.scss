@@ -1,0 +1,53 @@
+/*
+ * The actions popover skin (class `dcf-actions-popover`, applied in the
+ * template) lives in src/assets/theme/overrides/ionic.scss so every popover
+ * reuses the same style. Nothing popover-specific stays here.
+ */
+
+/*
+ * Rebuilt from scratch against the TailAdmin list references (live demo /list,
+ * 2026-09-23): row layout and typography are Tailwind utilities in the
+ * template; the ion-item element overrides (padding, min-height, text and
+ * divider colors) live in src/assets/theme/overrides/ionic.scss under
+ * ion-item.dcf-list-item.
+ *
+ * The block below is the CSS MIGRATED FROM FOR-ANGULAR. It is kept commented
+ * FOR CONSULTATION ONLY — do not re-enable wholesale; lift individual rules
+ * only if the rebuilt styling proves to need them.
+ *
+ * --–-- BEGIN for-angular reference (inactive) --–--
+ * ion-item {
+ *   --min-height: 50px;
+ *   --padding-top: 0.25rem;
+ *   --padding-bottom: 0.25rem;
+ *   --padding-start: 0.75rem;
+ *   --padding-end: 0.75rem;
+ *   --inner-padding-start: 0;
+ *   --inner-padding-end: 0;
+ *   --border-color: var(--ion-color-light-shade, rgba(var(--ion-color-dark-rgb), 0.1));
+ *   --background-hover-opacity: 0.1;
+ * }
+ *
+ * ion-item::part(native) { min-width: 100%; }
+ * ion-item.dcf-modal-child { --background: transparent; }
+ *
+ * ion-item-sliding { box-sizing: border-box; }
+ * ion-item-option.dcf-delete { --background: rgba(var(--ion-color-danger-rgb), 0.9); --color: var(--ion-color-danger-contrast); }
+ * ion-item-option.dcf-update { --background: rgba(var(--ion-color-primary-rgb), 0.9); --color: var(--ion-color-primary-contrast); }
+ *
+ * .dcf-width-expand { flex: 1 1 auto; min-width: 0; }
+ * .dcf-item-row { display: flex; align-items: center; gap: 0.5rem; min-width: 100%; }
+ * .dcf-label { flex: 1 1 auto; min-width: 0; }
+ * .dcf-label .dcf-item-title { font-style: normal; font-weight: 600; }
+ * .dcf-label .dcf-item-title span { white-space: normal; }
+ * .dcf-label .dcf-description { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-style: normal; font-weight: 400; font-size: 0.925rem; color: var(--ion-color-medium); }
+ * .dcf-info { flex: 0 1 auto; min-width: 10vw; text-align: end; font-size: 0.9rem; color: var(--ion-color-medium); }
+ * .dcf-info .dcf-subinfo { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+ * .dcf-actions-cell { display: flex; align-items: center; flex: 0 0 auto; }
+ * .dcf-actions { display: flex; align-items: center; padding: 5px; }
+ * .dcf-actions-inline { display: flex; align-items: center; }
+ * .dcf-icon-container { align-self: center; background: var(--ion-color-light); border-radius: 50%; width: 45px; height: 45px; display: flex; justify-content: center; align-items: center; margin-inline-end: 0.5rem; flex: 0 0 auto; }
+ * .dcf-icon-container ngx-decaf-icon { font-size: 20px; }
+ * @media (max-width: 639px) { .dcf-actions, .dcf-actions-cell { display: none; pointer-events: none; } }
+ * --–-- END for-angular reference --–--
+ */

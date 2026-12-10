@@ -1,0 +1,20 @@
+<div [class]="elementClass()">
+  @if (label()) {
+    <span [class]="theme.label">{{ label() }}</span>
+  }
+  <div
+    [class]="theme.track"
+    role="progressbar"
+    [attr.aria-valuemin]="0"
+    [attr.aria-valuemax]="resolvedMax()"
+    [attr.aria-valuenow]="indeterminate() ? null : normalizedValue()"
+    [attr.aria-label]="ariaLabel() ?? (ariaLabelledBy() ? null : label() ?? null)"
+    [attr.aria-labelledby]="ariaLabelledBy() ?? null"
+  >
+    <div
+      [class]="indeterminate() ? theme.indeterminate : theme.fill"
+      [style.width.%]="indeterminate() ? null : progressPercent()"
+      aria-hidden="true"
+    ></div>
+  </div>
+</div>

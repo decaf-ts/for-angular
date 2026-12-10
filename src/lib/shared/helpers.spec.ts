@@ -1,0 +1,108 @@
+/**
+ * @module lib/shared/helpers.spec
+ * @description Contract tests for the shared helper utilities.
+ * @summary Covers operation form-state classification and {@link generateRandomValue}.
+ * Owner decision 2026-10-04: the value stays a Math.random draw (no CSPRNG requirement for the
+ * confirm-code gate), so the former crypto-source assertion was removed with the revert.
+ */
+import { OperationKeys } from '@decaf-ts/db-decorators';
+import { NgxTranslateService } from '../services/translate/translate.service';
+import * as helpers from './helpers';
+
+const { generateRandomValue, isFormOperation, itemMapper, mapperProperty } = helpers;
+
+describe('isFormOperation', () => {
+  it.each([
+    [undefined, true],
+    [OperationKeys.CREATE, true],
+    [OperationKeys.READ, false],
+    [OperationKeys.UPDATE, true],
+    [OperationKeys.DELETE, false],
+    ['custom', true],
+  ])('returns %s => %s', (operation, expected) => {
+    expect(isFormOperation(operation)).toBe(expected);
+  });
+});
+
+describe('getComponentFinalTitle', () => {
+  it('translates a full translation key without adding the component locale', async () => {
+    const phrase = vi.fn(async (key: string) => (key === 'menu.features.codeEditor' ? 'Code Editor' : key));
+    const translateService = { phrase } as unknown as NgxTranslateService;
+
+    await expect(
+      helpers.getComponentFinalTitle('menu.features.codeEditor', 'component.dcf_page', true, translateService)
+    ).resolves.toBe('Code Editor');
+    expect(phrase).toHaveBeenCalledWith('menu.features.codeEditor');
+  });
+
+  it('qualifies a bare title with the locale', async () => {
+    const phrase = vi.fn(async (key: string) => (key === 'component.dcf_page.title' ? 'Page title' : key));
+    const translateService = { phrase } as unknown as NgxTranslateService;
+
+    await expect(helpers.getComponentFinalTitle('title', 'component.dcf_page', true, translateService)).resolves.toBe(
+      'Page title'
+    );
+    expect(phrase).toHaveBeenCalledWith('component.dcf_page.title');
+  });
+});
+
+describe('generateRandomValue', () => {
+  it('produces alphanumeric values of the requested length', () => {
+    const value = generateRandomValue(12);
+    expect(value).toHaveLength(12);
+    expect(value).toMatch(/^[A-Za-z0-9]{12}$/);
+  });
+
+  it('produces numeric-only values when onlyNumbers is set', () => {
+    const value = generateRandomValue(10, true);
+    expect(value).toHaveLength(10);
+    expect(value).toMatch(/^[0-9]{10}$/);
+  });
+
+  it('defaults to length 8 when called without arguments', () => {
+    expect(generateRandomValue()).toHaveLength(8);
+  });
+
+  it('does not repeat the same value for successive calls', () => {
+    const first = generateRandomValue(16);
+    const second = generateRandomValue(16);
+    expect(first).not.toBe(second);
+  });
+});
+
+describe('row mapper helpers', () => {
+  it('LRM-C6: resolves string and object mapper entries', () => {
+    const valueParserFn = (): string => 'formatted';
+    expect(mapperProperty('title', 'x')).toBe('title');
+    expect(mapperProperty({ property: 'createdAt' }, 'info')).toBe('createdAt');
+    expect(mapperProperty({ valueParserFn }, 'info')).toBe('info');
+  });
+
+  it('LRM-C6: returns non-object entries unchanged', () => {
+    expect(mapperProperty(null, 'a')).toBeNull();
+    expect(mapperProperty(undefined, 'b')).toBeUndefined();
+    expect(mapperProperty('', 'c')).toBe('');
+  });
+
+  it('LRM-C7: maps object entries like their equivalent string entries', () => {
+    const valueParserFn = (): string => 'formatted';
+    const record = { createdAt: '2026-10-14' };
+    const stringEntry = itemMapper(record, { info: 'createdAt' });
+    const objectEntry = itemMapper(record, { info: { property: 'createdAt', valueParserFn } });
+
+    expect(objectEntry['info']).toBe(stringEntry['info']);
+  });
+
+  it('LRM-C7: itemMapper keeps null, undefined and empty entries as before', () => {
+    const output = itemMapper({ x: 'X' }, { a: null, b: undefined, c: '', d: 'x' });
+
+    expect(output).toEqual({ a: null, b: undefined, c: '', d: 'X' });
+  });
+});
+
+describe('escapeHtml', () => {
+  it('coerces objects and escapes markup', () => {
+    expect(helpers.escapeHtml({})).toBe('[object Object]');
+    expect(helpers.escapeHtml('<b>&')).toBe('&lt;b&gt;&amp;');
+  });
+});

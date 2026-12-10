@@ -1,20 +1,61 @@
 /**
- * @module module:lib/components/pagination/pagination.component
+ * @module lib/components/pagination/pagination.component
  * @description Pagination component module.
- * @summary Provides `PaginationComponent` for displaying page navigation controls
+ * @summary Provides `DcfPaginationComponent` for displaying page navigation controls
  * and emitting pagination events. Use this component to navigate paginated data
  * in lists and other collections.
  *
- * @link {@link PaginationComponent}
+ * @link {@link DcfPaginationComponent}
  */
 
-import { Component, ElementRef, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
+/*
+ * MIGRATION NOTES (from for-angular pagination.component.ts / html / scss):
+ *
+ * 1. Upstream `@Input()` properties are signal inputs/models here (repo-wide convention);
+ *    `current` is a writable model because `navigate`/`next`/`previous` advance it, and the
+ *    inherited `name` input is overridden to default `'PaginationComponent'` so
+ *    `getLocale(this.name())` resolves the `component.pagination.*` catalog keys through the
+ *    minification-safe anchor instead of the base constructor-name fallback (plan door 1,
+ *    2026-09-22).
+ * 2. Upstream's `ngOnChanges` recompute (`pages`, `last`, merged `disablePages`) becomes
+ *    `computed()` signals over the input signals (plan door 3): input signals are read-only,
+ *    so upstream's reassignment of `disablePages` cannot compile; the merged value lives in
+ *    the new `isDisabled` signal. Signal reads re-evaluate inside the same change-detection
+ *    cycle, which removes the one-tick staleness upstream documented around their `await` in
+ *    `ngOnChanges`.
+ * 3. Upstream's template gated nav-only mode on `disablePages` (which `recompute()` had
+ *    mutated into the merged value); locally that gate is `isDisabled()`. Truncation forced
+ *    on while disabled happens inside `getPages` (upstream did it in `recompute()` by
+ *    overwriting the `truncatePages` input field).
+ * 4. `clickEvent` is redeclared as `output<IPaginationCustomEvent>()`, narrowing the base
+ *    `IBaseCustomEvent | unknown` output to the payload contract consumed by the later table
+ *    spec (plan door 2).
+ * 5. Upstream's `handleClick` overrode the same-named base extension point with its concrete
+ *    signature; the same `override` is kept here (L-012). Upstream emitted with an
+ *    `as IPaginationCustomEvent` cast and read `this.componentName`; locally the payload
+ *    literal satisfies `IPaginationCustomEvent` directly and the component name comes from
+ *    `this.name()` falling back to `'PaginationComponent'` (the base has no `componentName`).
+ * 6. Upstream's ellipsis dedupe skipped the trailing separator whenever a leading ellipsis
+ *    was already present (both carry `index: null`), so `getPages(10, 5)` rendered a single
+ *    `...`; the plan's door 1 contract requires both ellipses (`[1, 2, null, 5, null, 9, 10]`
+ *    with classes `button` / `separator`), so the dedupe compares the class as well for
+ *    `null`-index entries. Numeric dedupe semantics are unchanged.
+ * 7. Upstream's template bound `[id]="uid"` on the inner container div; locally the base
+ *    directive's host `[attr.id]` binding already carries the uid, so the duplicate inner
+ *    binding is dropped to avoid two elements sharing one id (plan door 1).
+ */
+
+import { CommonModule } from '@angular/common';
+import { Component, ElementRef, OnInit, computed, input, model, output } from '@angular/core';
 import { ComponentEventNames } from '@decaf-ts/ui-decorators';
 import { TranslatePipe } from '@ngx-translate/core';
-import { IPaginationCustomEvent } from '../../engine/interfaces';
-import { NgxComponentDirective } from '../../engine/NgxComponentDirective';
-import { KeyValue } from '../../engine/types';
-import { IconComponent } from '../icon/icon.component';
+import { DcfBaseDirective } from '../../directives/base/base.directive';
+import { Dynamic } from '../../engine/decorators';
+import type { IPaginationCustomEvent } from '../../shared/interfaces';
+import type { KeyValue } from '../../shared/types';
+import { DcfIconComponent } from '../icon/icon.component';
+import type { IPaginationTheme } from './theme';
+import { paginationTheme } from './theme';
 
 /**
  * @description A pagination component for navigating through multiple pages of content.
@@ -29,7 +70,7 @@ import { IconComponent } from '../icon/icon.component';
  * @mermaid
  * sequenceDiagram
  *   participant U as User
- *   participant P as PaginationComponent
+ *   participant P as DcfPaginationComponent
  *   participant E as External Component
  *
  *   U->>P: Click page number
@@ -49,187 +90,193 @@ import { IconComponent } from '../icon/icon.component';
  *
  * @example
  * <ngx-decaf-pagination
- *   [pages]="10"
+ *   [totalPages]="10"
  *   [current]="3"
  *   (clickEvent)="handlePageChange($event)">
  * </ngx-decaf-pagination>
  *
- * @extends {NgxBaseComponentDirective}
+ * @extends {DcfBaseDirective}
  * @implements {OnInit}
  */
+@Dynamic()
 @Component({
   selector: 'ngx-decaf-pagination',
   templateUrl: './pagination.component.html',
-  styleUrls: ['./pagination.component.scss'],
-  imports: [TranslatePipe, IconComponent],
+  styleUrl: './pagination.component.scss',
   standalone: true,
-  host: { '[attr.id]': 'uid' },
+  imports: [CommonModule, TranslatePipe, DcfIconComponent],
 })
-export class PaginationComponent extends NgxComponentDirective implements OnInit, OnChanges {
-  @Input()
-  table!: ElementRef<HTMLElement>;
+export class DcfPaginationComponent extends DcfBaseDirective implements OnInit {
+  /**
+   * @description Template class slots of the pagination component.
+   * @summary Carries the theme map consumed by the template (full-width wrapper, resume line,
+   * pager row, previous/next nav states and the page-number text span).
+   * @type {IPaginationTheme}
+   * @memberOf DcfPaginationComponent
+   */
+  protected override get theme(): IPaginationTheme {
+    return paginationTheme;
+  }
+
+  /**
+   * @description Name identifier for the component instance.
+   * @summary Overrides the base input to default to `'PaginationComponent'`, anchoring locale
+   * resolution to the `component.pagination.*` catalog keys without relying on the
+   * minification-fragile constructor-name fallback.
+   * @type {InputSignal<string>}
+   * @default 'PaginationComponent'
+   * @memberOf DcfPaginationComponent
+   */
+  override readonly name = input<string>('PaginationComponent');
+
+  /**
+   * @description Element focused after each accepted navigation.
+   * @summary When bound, `handleClick` focuses `table.nativeElement` so keyboard users keep
+   * their place after paging through data rendered elsewhere.
+   * @type {InputSignal<ElementRef<HTMLElement> | undefined>}
+   * @default undefined
+   * @memberOf DcfPaginationComponent
+   */
+  readonly table = input<ElementRef<HTMLElement> | undefined>(undefined);
 
   /**
    * @description The total number of pages to display in the pagination component.
    * @summary Specifies the total number of pages available for navigation. This is a required
    * input that determines how many page numbers will be generated and displayed.
    *
-   * @type {number}
+   * @type {InputSignal<number>}
    * @required
-   * @memberOf PaginationComponent
+   * @memberOf DcfPaginationComponent
    */
-  @Input({ required: true })
-  totalPages!: number;
+  readonly totalPages = input.required<number>();
 
   /**
    * @description The currently active page number.
    * @summary Specifies which page is currently active or selected. This value is used
    * to highlight the current page in the UI and as a reference point for navigation.
+   * Writable model: the component advances it on every accepted navigation, and callers may
+   * two-way bind it to mirror the position.
    *
-   * @type {number}
+   * @type {ModelSignal<number>}
    * @default 1
-   * @memberOf PaginationComponent
+   * @memberOf DcfPaginationComponent
    */
-  @Input()
-  current: number = 1;
+  readonly current = model<number>(1);
 
   /**
    * @description Array of page objects for rendering in the template.
    * @summary Contains the processed page data used for rendering the pagination UI.
-   * Each object includes an index (page number) and text representation.
+   * Each object includes an index (page number) and text representation. Recomputed from the
+   * `totalPages` and `current` inputs whenever either changes, within the same change-detection
+   * cycle.
    *
-   * @type {KeyValue[]}
-   * @memberOf PaginationComponent
+   * @type {Signal<KeyValue[]>}
+   * @memberOf DcfPaginationComponent
    */
-  pages!: KeyValue[];
+  readonly pages = computed<KeyValue[]>(() => this.getPages(this.totalPages(), this.current()));
 
   /**
    * @description The last page number in the pagination.
    * @summary Stores the number of the last page for boundary checking during navigation.
+   * Always equal to `totalPages`, never to the truncated button count.
    *
-   * @type {number}
-   * @memberOf PaginationComponent
+   * @type {Signal<number>}
+   * @memberOf DcfPaginationComponent
    */
-  last!: number;
+  readonly last = computed<number>(() => this.totalPages());
 
   /**
    * @description Determines whether to truncate the displayed pages in the pagination.
    * @summary If true, the pagination component will display a subset of pages with ellipses to indicate skipped pages. If false, all pages will be displayed.
    *
-   * @type {boolean}
+   * @type {InputSignal<boolean>}
    * @default true
-   * @memberOf PaginationComponent
+   * @memberOf DcfPaginationComponent
    */
-  @Input()
-  truncatePages: boolean = true;
+  readonly truncatePages = input<boolean>(true);
 
   /**
    * @description Controls whether all pages are disabled.
    * @summary When set to true, disables the display and functionality of all pages, effectively hiding pagination
    * and preventing navigation between pages.
    *
-   * @type {boolean}
+   * @type {InputSignal<boolean>}
    * @default false
-   * @memberOf ListComponent
+   * @memberOf DcfPaginationComponent
    */
-  @Input()
-  disablePages: boolean = false;
+  readonly disablePages = input<boolean>(false);
+
+  /**
+   * @description Controls whether the component runs in bookmark (cursor) mode.
+   * @summary When set to true, page numbers and the resume line are hidden and forward
+   * navigation is gated on `nextBookmark`, for cursor-based fetching where the number of
+   * pages is not known upfront.
+   *
+   * @type {InputSignal<boolean>}
+   * @default false
+   * @memberOf DcfPaginationComponent
+   */
+  readonly bookMarkPagination = input<boolean>(false);
+
+  /**
+   * @description The cursor token gating forward navigation in bookmark mode.
+   * @summary A non-empty value (anything other than `'nil'`) allows `next()` to advance;
+   * an empty value disables the next control. `'nil'` or an empty value additionally hide
+   * the previous control in bookmark mode (cursor pagination never navigates backwards)
+   * control, signalling that no cursor was fetched yet.
+   *
+   * @type {InputSignal<string>}
+   * @default ''
+   * @memberOf DcfPaginationComponent
+   */
+  readonly nextBookmark = input<string>('');
+
+  /**
+   * @description Effective disabled state merging `bookMarkPagination` and `disablePages`.
+   * @summary Replaces upstream's `recompute()` overwrite of the `disablePages` input: input
+   * signals are read-only, so the merged value lives here and drives the nav-only rendering,
+   * the hidden page numbers and the forced truncation.
+   *
+   * @type {Signal<boolean>}
+   * @memberOf DcfPaginationComponent
+   */
+  readonly isDisabled = computed<boolean>(() => this.bookMarkPagination() || this.disablePages());
+
   /**
    * @description Event emitter for pagination navigation events.
    * @summary Emits a custom event when users navigate between pages, either by clicking
    * on page numbers or using the next/previous buttons. The event contains information
    * about the navigation direction and the target page number.
    *
-   * @type {EventEmitter<IPaginationCustomEvent>}
-   * @memberOf PaginationComponent
+   * @type {OutputEmitterRef<IPaginationCustomEvent>}
+   * @memberOf DcfPaginationComponent
    */
-  @Output()
-  clickEvent: EventEmitter<IPaginationCustomEvent> = new EventEmitter<IPaginationCustomEvent>();
-
-  @Input()
-  bookMarkPagination: boolean = false;
-
-  @Input()
-  nextBookmark: string = '';
+  override readonly clickEvent = output<IPaginationCustomEvent>();
 
   /**
-   * @constructor
-   * @description Initializes a new instance of the PaginationComponent.
-   * Calls the parent constructor with the component name for generate base locale string.
+   * @description Resolves the class list applied to the paginator container.
+   * @summary Overrides the base getter so the rendered container keeps its `dcf-*` classes
+   * while the inherited `baseClassName` and caller-supplied `className` inputs are appended.
+   * The template binds `[class]="elementClass"` on the container element, mirroring the
+   * container/card pattern of keeping class composition out of host metadata (L-006).
+   * @return {string} The classes applied to the paginator container element.
+   * @memberOf DcfPaginationComponent
    */
-  constructor() {
-    super('PaginationComponent');
+  override get elementClass(): string {
+    return `dcf-paginator-container dcf-flex dcf-flex-center ${super.elementClass}`.trim();
   }
 
   /**
    * @description Initializes the component after Angular sets the input properties.
-   * @summary Sets up the component by initializing the locale settings based on the
-   * translatable property, generating the page numbers based on the total pages and
-   * current page, and storing the last page number for boundary checking.
+   * @summary Resolves the locale from the `name` anchor so the translated resume and
+   * nav-only labels point at the `component.pagination.*` catalog keys. The page model and
+   * boundary values need no setup here: they are `computed()` reads over the input signals.
    *
-   * @mermaid
-   * sequenceDiagram
-   *   participant A as Angular Lifecycle
-   *   participant P as PaginationComponent
-   *
-   *   A->>P: ngOnInit()
-   *   P->>P: getLocale(translatable)
-   *   P->>P: Set locale
-   *   P->>P: getPages(data, current)
-   *   P->>P: Set pages array
-   *   P->>P: Set last page number
-   *
-   * @returns {void}
-   * @memberOf PaginationComponent
+   * @return {void}
+   * @memberOf DcfPaginationComponent
    */
   ngOnInit(): void {
-    this.recompute();
-  }
-
-  /**
-   * @description Reacts to changes on the pagination-driving inputs.
-   * @summary Whenever `totalPages`, `current`, or `bookMarkPagination` change after the
-   * initial render, recomputes the derived state (`pages`, `last`, `disablePages`). This
-   * is necessary because the component may now mount before the parent's data has
-   * resolved (e.g. `totalPages` still `undefined` while a bookmark-based fetch is in
-   * flight), and must react correctly once real values arrive — instead of freezing on
-   * whatever was true at first init.
-   *
-   * @param {SimpleChanges} changes - The set of changed inputs since the last check
-   * @returns {void}
-   * @memberOf PaginationComponent
-   */
-  override async ngOnChanges(changes: SimpleChanges): Promise<void> {
-    // recompute() runs synchronously, BEFORE awaiting the base class call: this
-    // matters because `await` yields control back to the caller, and Angular's
-    // change-detection pass that triggered this hook does not wait for the promise
-    // to settle. If recompute() ran after the await, its state update (`this.pages`,
-    // `this.last`, `this.disablePages`) would land one microtask late — missing the
-    // very change-detection cycle that's currently rendering the template, and
-    // showing stale/empty content for one tick (most visibly the first time
-    // `totalPages` resolves from `undefined` to a real value).
-    if (changes['totalPages'] || changes['current'] || changes['bookMarkPagination']) {
-      this.recompute();
-    }
-    await super.ngOnChanges(changes);
-  }
-
-  /**
-   * @description Recomputes derived pagination state from the current inputs.
-   * @summary Shared by `ngOnInit` and `ngOnChanges` so the component reacts consistently
-   * to input changes across its whole lifetime, not just at construction.
-   *
-   * @returns {void}
-   * @private
-   * @memberOf PaginationComponent
-   */
-  private recompute(): void {
-    this.disablePages = this.bookMarkPagination || this.disablePages;
-    if (this.disablePages) {
-      this.truncatePages = true;
-    }
-    this.pages = this.getPages(this.totalPages, this.current) as KeyValue[];
-    this.last = this.totalPages;
+    this.getLocale(this.name());
   }
 
   /**
@@ -240,12 +287,12 @@ export class PaginationComponent extends NgxComponentDirective implements OnInit
    *
    * @param {('next' | 'previous')} direction - The direction of navigation
    * @param {number} [page] - Optional page number to navigate to directly
-   * @returns {void}
+   * @return {void}
    *
    * @mermaid
    * sequenceDiagram
    *   participant U as User
-   *   participant P as PaginationComponent
+   *   participant P as DcfPaginationComponent
    *   participant E as External Component
    *
    *   U->>P: Click pagination control
@@ -255,20 +302,21 @@ export class PaginationComponent extends NgxComponentDirective implements OnInit
    *   end
    *   P->>E: Emit clickEvent with direction and page
    *
-   * @memberOf PaginationComponent
+   * @memberOf DcfPaginationComponent
    */
-  handleClick(direction: 'next' | 'previous', page?: number): void {
-    if (page) this.current = page;
+  override async handleClick(direction: 'next' | 'previous', page?: number): Promise<void> {
+    if (page) this.current.set(page);
     this.clickEvent.emit({
       name: ComponentEventNames.Click,
       data: {
         direction,
-        page: this.current,
+        page: this.current(),
       },
-      component: this.componentName,
-    } as IPaginationCustomEvent);
-    if (this.table && this.table?.nativeElement) {
-      this.table.nativeElement.focus();
+      component: this.name() || 'PaginationComponent',
+    });
+    const table = this.table();
+    if (table?.nativeElement) {
+      table.nativeElement.focus();
     }
   }
 
@@ -277,11 +325,12 @@ export class PaginationComponent extends NgxComponentDirective implements OnInit
    * @summary Creates an array of page objects based on the total number of pages and
    * the current page. For small page counts (≤5), all pages are shown. For larger page
    * counts, a subset is shown with ellipses to indicate skipped pages. This ensures
-   * the pagination UI remains clean and usable even with many pages.
+   * the pagination UI remains clean and usable even with many pages. Truncation is forced
+   * on while the component is disabled (bookmark or nav-only mode).
    *
    * @param {number} total - The total number of pages
-   * @param {number} [current] - The current active page (defaults to this.current)
-   * @returns {KeyValue[]} Array of page objects with index and text properties
+   * @param {number} [current] - The current active page (defaults to this.current())
+   * @return {KeyValue[]} Array of page objects with index and text properties
    *
    * @mermaid
    * flowchart TD
@@ -293,16 +342,19 @@ export class PaginationComponent extends NgxComponentDirective implements OnInit
    *   C --> G[Return pages array]
    *   F --> G
    *
-   * @memberOf PaginationComponent
+   * @memberOf DcfPaginationComponent
    */
   getPages(total: number, current?: number): KeyValue[] {
-    if (!current) current = this.current;
+    if (!current) current = this.current();
     if (!total || Number.isNaN(total)) return [];
 
     const pages: KeyValue[] = [];
+    const truncate = this.isDisabled() || this.truncatePages();
 
     function getPage(index: number | null, text = '', clazz = 'button'): void {
-      if (pages.some((item) => item['index'] === index)) return;
+      // Numeric entries dedupe by index; the leading and trailing ellipses share the null
+      // index, so they dedupe by class instead and both survive (see MIGRATION NOTES 6).
+      if (pages.some((item) => item['index'] === index && (index !== null || item['class'] === clazz))) return;
       pages.push({
         index,
         text: index != null ? index.toString().padStart(2, '0') : text,
@@ -310,26 +362,26 @@ export class PaginationComponent extends NgxComponentDirective implements OnInit
       });
     }
 
-    if (!this.truncatePages) {
+    if (!truncate) {
       for (let i = 1; i <= total; i++) getPage(i);
     } else {
       if (total <= 5) {
         for (let i = 1; i <= total; i++) getPage(i);
       } else {
-        // Adiciona os dois primeiros
+        // Add the first two pages
         getPage(1);
         getPage(2);
 
-        // Adiciona "..." entre os blocos
+        // Add "..." between the blocks
         if (current && current > 3) getPage(null, '...');
 
-        // Adiciona a página atual (se estiver no meio)
+        // Add the current page (when it sits in the middle)
         if (current && current > 2 && current < total - 1) getPage(current);
 
-        // Adiciona "..." entre os blocos
+        // Add "..." between the blocks
         if (current && current < total - 2) getPage(null, '...', 'separator');
 
-        // Adiciona os dois últimos
+        // Add the last two pages
         getPage(total - 1);
         getPage(total);
       }
@@ -343,25 +395,26 @@ export class PaginationComponent extends NgxComponentDirective implements OnInit
    * @summary Returns the current page number that is active in the pagination component.
    * This method provides a way to access the current page state from outside the component.
    *
-   * @returns {number} The current page number
-   * @memberOf PaginationComponent
+   * @return {number} The current page number
+   * @memberOf DcfPaginationComponent
    */
   getCurrent(): number {
-    return this.current;
+    return this.current();
   }
 
   /**
    * @description Navigates to the next page.
    * @summary Increments the current page number if not at the last page and triggers
    * the click event handler with 'next' direction. This method is typically called
-   * when the user clicks on the "next" button in the pagination UI.
+   * when the user clicks on the "next" button in the pagination UI. In bookmark mode the
+   * bound compared against is `nextBookmark`: any non-empty value allows the advance.
    *
-   * @returns {void}
+   * @return {void}
    *
    * @mermaid
    * sequenceDiagram
    *   participant U as User
-   *   participant P as PaginationComponent
+   *   participant P as DcfPaginationComponent
    *
    *   U->>P: Click next button
    *   P->>P: next()
@@ -370,23 +423,23 @@ export class PaginationComponent extends NgxComponentDirective implements OnInit
    *     P->>P: handleClick('next')
    *   end
    *
-   * @memberOf PaginationComponent
+   * @memberOf DcfPaginationComponent
    */
   next(): void {
-    if (!this.bookMarkPagination) {
-      const page = this.current + 1;
-      // Compare against `this.last` (the real total page count), not the truncated
-      // button array (`this.pages`, which can have as few as 5 entries once
-      // truncation kicks in for >5 total pages — comparing against its length was
-      // silently blocking forward navigation once `current` grew past that count).
-      if (page <= this.last) {
-        this.current = page;
+    if (!this.bookMarkPagination()) {
+      const page = this.current() + 1;
+      // Compare against `last()` (the real total page count), not the truncated
+      // button array (`pages()`, which can have as few as 5 entries once truncation kicks
+      // in for >5 total pages — comparing against its length was silently blocking forward
+      // navigation once `current` grew past that count).
+      if (page <= this.last()) {
+        this.current.set(page);
         this.handleClick('next');
       }
     } else {
-      if (this.nextBookmark) {
-        const page = this.current + 1;
-        this.current = page;
+      if (this.nextBookmark()) {
+        const page = this.current() + 1;
+        this.current.set(page);
         this.handleClick('next');
       }
     }
@@ -394,30 +447,31 @@ export class PaginationComponent extends NgxComponentDirective implements OnInit
 
   /**
    * @description Navigates to the previous page.
-   * @summary Decrements the current page number if not at the first page and triggers
-   * the click event handler with 'previous' direction. This method is typically called
-   * when the user clicks on the "previous" button in the pagination UI.
+   * @summary Decrements the current page number when the target page stays within the
+   * `1..last()` bounds and triggers the click event handler with 'previous' direction.
+   * This method is typically called when the user clicks on the "previous" button in the
+   * pagination UI.
    *
-   * @returns {void}
+   * @return {void}
    *
    * @mermaid
    * sequenceDiagram
    *   participant U as User
-   *   participant P as PaginationComponent
+   *   participant P as DcfPaginationComponent
    *
    *   U->>P: Click previous button
    *   P->>P: previous()
-   *   alt page > 0
+   *   alt page within 1..last() bounds
    *     P->>P: Decrement current page
    *     P->>P: handleClick('previous')
    *   end
    *
-   * @memberOf PaginationComponent
+   * @memberOf DcfPaginationComponent
    */
   previous(): void {
-    const page = this.current - 1;
-    if (page > 0) {
-      this.current = page;
+    const page = this.current() - 1;
+    if (page > 0 && page <= this.last()) {
+      this.current.set(page);
       this.handleClick('previous');
     }
   }
@@ -429,12 +483,12 @@ export class PaginationComponent extends NgxComponentDirective implements OnInit
    * called when the user clicks directly on a page number in the pagination UI.
    *
    * @param {number | null} page - The page number to navigate to
-   * @returns {void}
+   * @return {void}
    *
    * @mermaid
    * sequenceDiagram
    *   participant U as User
-   *   participant P as PaginationComponent
+   *   participant P as DcfPaginationComponent
    *
    *   U->>P: Click page number
    *   P->>P: navigate(page)
@@ -443,10 +497,9 @@ export class PaginationComponent extends NgxComponentDirective implements OnInit
    *     P->>P: handleClick(direction, page)
    *   end
    *
-   * @memberOf PaginationComponent
+   * @memberOf DcfPaginationComponent
    */
   navigate(page: number | null): void {
-    if (page !== null && this.current !== (page as number))
-      this.handleClick(page > this.current ? 'next' : 'previous', page);
+    if (page !== null && this.current() !== page) this.handleClick(page > this.current() ? 'next' : 'previous', page);
   }
 }

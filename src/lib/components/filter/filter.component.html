@@ -1,27 +1,21 @@
 @if (!indexes.length) {
   <ngx-decaf-searchbar
-    [emitEventToWindow]="false"
-    [debounce]="500"
-    [model]="model"
-    [modelName]="modelName"
-    [locale]="locale ?? undefined"
-    [isModalChild]="isModalChild"
+    [model]="model()"
     (searchEvent)="handleSearch($event)"
   />
 }
 
 <div
-  [id]="uid"
-  class="dcf-grid dcf-grid-small dcf-grid-match dcf-filter-component"
+  [class]="theme.componentWrap"
   [class.dcf-hidden]="!indexes.length"
   #component
 >
-  <div class="dcf-width-expand">
-    <div class="dcf-filter">
-      <div class="dcf-input">
+  <div [class]="theme.expandColumn">
+    <div [class]="theme.filterBox">
+      <div [class]="theme.inputRow">
         @for (
           filter of filterValue;
-          track trackItemFn($index, filter?.['index'])
+          track trackItemFn($index, filter?.['index'] ?? '')
         ) {
           @if (filter?.['index']) {
             <ion-chip [outline]="true">{{ filter?.['index'] }}</ion-chip>
@@ -29,87 +23,121 @@
           @if (filter?.['condition']) {
             <ion-chip [outline]="true">{{ filter?.['condition'] }}</ion-chip>
           }
-          @if (filter?.['value']) {
+          @if (filter?.['value']; as val) {
             <ion-chip
               [outline]="true"
-              class="dcf-filter-value"
+              [class]="theme.valueChip"
             >
-              {{ filter?.['value'] }}
+              {{ val }}
               <ngx-decaf-icon
                 name="ti-x"
-                (click)="removeFilter(filter?.['value'])"
-                size="small"
                 [button]="true"
-                [ariaLabel]="locale + '.remove' | translate: { '0': filter?.['value'] }"
+                (click)="removeFilter($index)"
+                [ariaLabel]="locale() + '.remove' | translate"
+                size="small"
               />
             </ion-chip>
           }
         }
-        <div class="dcf-width-1-1">
-          <!-- [readonly]="step !== 3" -->
+        @if (step > 1 && lastFilter.index; as draftIndex) {
+          <ion-chip
+            [outline]="true"
+            [class]="theme.draftChip"
+          >
+            {{ draftIndex }}
+          </ion-chip>
+        }
+        @if (step > 2 && lastFilter.condition; as draftCondition) {
+          <ion-chip
+            [outline]="true"
+            [class]="theme.draftChip"
+          >
+            {{ draftCondition }}
+          </ion-chip>
+        }
+        <div [class]="theme.inputWrap">
           <input
             fill="none"
+            [class]="theme.toggle"
             [(ngModel)]="value"
             (keydown.enter)="handleEnter($event)"
-            (keydown.backspace)="clear(value)"
-            (input)="handleInput($event)"
-            (click)="handleFocus()"
-            (blur)="handleBlur()"
             (keydown)="handleComboboxKeydown($event)"
+            (keydown.backspace)="onBackspace()"
+            (input)="handleInput($any($event))"
+            (click)="handleFocus()"
+            (focus)="handleFocus()"
+            (blur)="handleBlur()"
             type="text"
-            [id]="uid + '-field'"
-            role="combobox"
-            [attr.aria-expanded]="dropdownOpen"
-            [attr.aria-controls]="uid + '-listbox'"
-            aria-autocomplete="list"
-            [attr.aria-label]="locale + '.search' | translate"
-            [attr.aria-activedescendant]="activeOptionIndex >= 0 ? uid + '-option-' + activeOptionIndex : null"
-            #filterField
+            [id]="'dcf-filter-field-' + uid()"
             autocomplete="off"
+            [attr.aria-label]="locale() + '.search_label' | translate"
+            role="combobox"
+            [attr.aria-expanded]="suggestionsVisible()"
+            [attr.aria-controls]="uid() + '-listbox'"
+            aria-autocomplete="list"
+            [attr.aria-activedescendant]="
+              suggestionsVisible() &&
+              activeOptionIndex >= 0 &&
+              activeOptionIndex < panelItems().length
+                ? uid() + '-option-' + activeOptionIndex
+                : null
+            "
             placeholder="{{
-              locale + (step === 3 ? '.type' : '.select') | translate
+              locale() + (step === 3 ? '.type' : '.select') | translate
             }}"
           />
           <span
-            class="dcf-sr-only"
+            class="sr-only"
             role="status"
           >
-            @if (dropdownOpen && !filteredOptions.length) {
-              {{ locale + '.no_suggestions' | translate }}
-            }
+            {{
+              dropdownOpen && !panelItems().length
+                ? (locale() + '.no_suggestions' | translate)
+                : ''
+            }}
           </span>
           @if (windowWidth >= 768) {
-        <div
-              [id]="uid + '-listbox'"
+            <div
+              [id]="uid() + '-listbox'"
               role="listbox"
-              [class]="
-                'dcf-dropdown ' + (options.length > 0 ? ' dcf-active' : '')
-              "
+              [class]="theme.dropdown"
+              [class.dcf-active]="suggestionsVisible()"
               #optionsFilterElement
             >
               <div>
-                @if (filteredOptions.length > 0) {
-                  @for (key of filteredOptions; track key) {
+                @if (panelItems().length > 0) {
+                  @for (key of panelItems(); track key) {
                     <div
-                      class="dcf-item"
-                      [id]="uid + '-option-' + $index"
+                      [id]="uid() + '-option-' + $index"
                       role="option"
                       [attr.aria-selected]="activeOptionIndex === $index"
+                      [class]="theme.item"
                       tabindex="-1"
+                      (mousedown)="$event.preventDefault()"
                       (keydown.enter)="selectOption(key)"
+                      (keydown.space)="
+                        $event.preventDefault(); selectOption(key)
+                      "
                       (click)="selectOption(key)"
                     >
-                      {{ key }}
+                      <ng-container
+                        [ngTemplateOutlet]="filterOptionLabel"
+                        [ngTemplateOutletContext]="{ $implicit: key }"
+                      />
                     </div>
                   }
                 } @else {
                   <div
-                    class="dcf-empty"
-                    (click)="filteredOptions = options; value = ''"
+                    [class]="theme.empty"
+                    (mousedown)="$event.preventDefault()"
+                    (click)="restoreSuggestions()"
                     tabindex="0"
-                    (keydown.enter)="filteredOptions = options; value = ''"
+                    (keydown.enter)="restoreSuggestions()"
+                    (keydown.space)="
+                      $event.preventDefault(); restoreSuggestions()
+                    "
                   >
-                    {{ locale + '.no_suggestions' | translate }}
+                    {{ locale() + '.no_suggestions' | translate }}
                   </div>
                 }
               </div>
@@ -118,113 +146,109 @@
         </div>
       </div>
       @if (filterValue.length > 0) {
-        <div class="dcf-icon-clear">
+        <div [class]="theme.clearIcon">
           <ngx-decaf-icon
             [button]="true"
-            buttonFill="clear"
             size="small"
             (click)="clear()"
-            [ariaLabel]="locale + '.clear' | translate"
             name="ti-trash"
-            [color]="!isDarkMode ? 'dark' : 'light'"
+            [color]="!isDarkMode() ? 'dark' : 'light'"
+            [ariaLabel]="locale() + '.clear' | translate"
           />
         </div>
       }
-      <div class="dcf-icon-search">
+      <div [class]="theme.searchIcon">
         <ngx-decaf-icon
           [button]="true"
-          buttonFill="clear"
           size="small"
           (click)="submit()"
-          [ariaLabel]="locale + '.search' | translate"
           name="ti-search"
-          [color]="!isDarkMode ? 'dark' : 'light'"
+          [color]="!isDarkMode() ? 'dark' : 'light'"
+          [ariaLabel]="locale() + '.search' | translate"
         />
       </div>
     </div>
     @if (windowWidth < 768) {
       <div
-        [class]="'dcf-dropdown ' + (options.length > 0 ? ' dcf-active' : '')"
-        #optionsFilterElement
-        [id]="uid + '-listbox'"
+        [id]="uid() + '-listbox'"
         role="listbox"
+        [class]="theme.dropdown"
+        [class.dcf-active]="suggestionsVisible()"
+        #optionsFilterElement
       >
         <div>
-          @if (filteredOptions.length > 0) {
-            @for (key of filteredOptions; track key) {
+          @if (panelItems().length > 0) {
+            @for (key of panelItems(); track key) {
               <div
-                class="dcf-item"
-                [id]="uid + '-option-' + $index"
+                [id]="uid() + '-option-' + $index"
                 role="option"
                 [attr.aria-selected]="activeOptionIndex === $index"
+                [class]="theme.item"
                 tabindex="-1"
+                (mousedown)="$event.preventDefault()"
                 (keydown.enter)="selectOption(key)"
+                (keydown.space)="$event.preventDefault(); selectOption(key)"
                 (click)="selectOption(key)"
               >
-                {{
-                  step === 2
-                    ? (locale +
-                        '.operators.' +
-                        key.toLowerCase().replace(' ', '_') | translate)
-                    : getKeyTranslation(key)
-                }}
+                <ng-container
+                  [ngTemplateOutlet]="filterOptionLabel"
+                  [ngTemplateOutletContext]="{ $implicit: key }"
+                />
               </div>
             }
           } @else {
             <div
-              class="dcf-empty"
-              (click)="filteredOptions = options; value = ''"
+              [class]="theme.empty"
+              (mousedown)="$event.preventDefault()"
+              (click)="restoreSuggestions()"
               tabindex="0"
-              (keydown.enter)="filteredOptions = options; value = ''"
+              (keydown.enter)="restoreSuggestions()"
+              (keydown.space)="$event.preventDefault(); restoreSuggestions()"
             >
-              {{ locale + '.no_suggestions' | translate }}
+              {{ locale() + '.no_suggestions' | translate }}
             </div>
           }
         </div>
       </div>
     }
   </div>
-  @if (!disableSort) {
-    <div class="dcf-width-1-5@m dcf-width-1-1 dcf-sort-container">
-      <div
-        class="dcf-grid dcf-grid-collapse dcf-flex dcf-flex-middle dcf-grid-match"
-      >
-        <div class="dcf-width-expand">
-          <ion-select
-            toggleIcon="chevron-down-outline"
-            expandedIcon="chevron-up-outline"
-            class="dcf-sort-select"
-            (ionChange)="handleSortChange($event)"
-            interface="popover"
+  @if (!disableSort()) {
+    <div [class]="theme.sortContainer">
+      <div [class]="theme.sortGrid">
+        <div [class]="theme.expandColumn">
+          <ngx-decaf-select
+            [class]="theme.sortSelect"
             [value]="sortValue"
-            label-placement="floating"
-            fill="outline"
-            [label]="locale + '.sort' | translate"
-          >
-            @for (sort of sortOptions; track sort) {
-              <ion-select-option [value]="sort.value">
-                {{ sort.label }}
-              </ion-select-option>
-            }
-          </ion-select>
+            [options]="sortSelectOptions"
+            [placeholder]="locale() + '.sort'"
+            (changeEvent)="handleSortChange($event)"
+          />
         </div>
-        <div class="dcf-width-auto">
+        <div [class]="theme.sortAuto">
           <ngx-decaf-icon
             (click)="handleSortDirectionChange()"
             [button]="true"
-            [ariaLabel]="
-              locale + (sortDirection === 'desc' ? '.sort_desc' : '.sort_asc')
-                | translate
-            "
-            fill="clear"
-            slot="icon-only"
-            [color]="!isDarkMode ? 'primary' : 'light'"
+            [color]="!isDarkMode() ? 'primary' : 'light'"
             [name]="
-              sortDirection === 'desc' ? 'ti-arrow-down' : 'ti-arrow-up'
+              sortDirection() === OrderDirection.DSC
+                ? 'ti-arrow-down'
+                : 'ti-arrow-up'
             "
+            [ariaLabel]="locale() + '.sort' | translate"
           />
         </div>
       </div>
     </div>
   }
 </div>
+<ng-template
+  #filterOptionLabel
+  let-key
+>
+  {{
+    step === 2
+      ? (locale() + '.operators.' + key.toLowerCase().replace(' ', '_')
+        | translate)
+      : getKeyTranslation(key)
+  }}
+</ng-template>

@@ -1,0 +1,298 @@
+/**
+ * @module lib/components/menu/imenu.component
+ * @description Ionic-native variant of the navigation menu component.
+ * @summary Extends {@link DcfMenuComponent} and wraps the TailAdmin sidebar in an `ion-menu`, so
+ * the menu keeps its exact aspect and full feature set (route-driven tree, dropdowns, rail
+ * collapsing, keyboard navigation) while gaining Ionic's native menu capabilities: swipe
+ * gestures, overlay/reveal/push transition types, side placement, split-pane integration and
+ * menu-controller control. All menu inputs and models are inherited unchanged; the variant only
+ * adds the ion-menu shell props and an opt-in auto-close on leaf navigation.
+ */
+
+import type { ElementRef } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  effect,
+  inject,
+  input,
+  untracked,
+  viewChild
+} from '@angular/core';
+import { IonMenu, MenuController } from '@ionic/angular';
+import { TranslatePipe } from '@ngx-translate/core';
+import { Dynamic } from '../../engine/decorators';
+import type { IDcfMenuItem } from '../../shared/interfaces';
+import { DcfIconComponent } from '../icon/icon.component';
+import { DcfMenuListComponent } from '../menu/menu-list.component';
+import { DcfMenuComponent } from '../menu/menu.component';
+import { IMENU_HOVER_CLOSE_DELAY, IMENU_HOVER_OPEN_DELAY } from './theme';
+
+/**
+ * @description Menu component rendering the decaf sidebar inside a native ion-menu.
+ * @summary Inherits the full menu pipeline (builders, handlers, rail collapsing, active-route
+ * tracking, ARIA keyboard navigation) and hosts its panel inside an `ion-menu` bound to the
+ * shell props `contentId`, `type`, `side`, `swipeGesture`, `menuId` and `disabled`. Leaf
+ * navigation automatically closes the menu through the Ionic menu controller when
+ * `autoCloseOnNavigate` is enabled (default). For a persistent desktop sidebar, place the
+ * component inside an `ion-split-pane` as in the host application shell.
+ * @class DcfIMenuComponent
+ * @extends {DcfMenuComponent}
+ * @example
+ * ```html
+ * <ngx-decaf-imenu contentId="main-content" type="overlay" [(collapsed)]="isCollapsed">
+ *   <div menuHeader class="p-4 font-bold">App Brand</div>
+ * </ngx-decaf-imenu>
+ * ```
+ */
+@Dynamic()
+@Component({
+  selector: 'ngx-decaf-imenu',
+  imports: [IonMenu, TranslatePipe, DcfIconComponent, DcfMenuListComponent],
+  templateUrl: './imenu.component.html',
+  styleUrl: './imenu.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[class.dcf-imenu-glass]': 'glassEffect()' },
+})
+export class DcfIMenuComponent extends DcfMenuComponent {
+  /** @description Ionic menu controller used to close the menu on leaf navigation. */
+  private readonly ionicMenuController = inject(MenuController);
+
+  private readonly imenuDestroyRef = inject(DestroyRef);
+  private hoverOpenTimer: ReturnType<typeof setTimeout> | undefined;
+  private hoverCloseTimer: ReturnType<typeof setTimeout> | undefined;
+  private imenuDestroyed = false;
+  private pointerInteracting = false;
+  private pointerCleanup?: () => void;
+
+  /**
+   * @description Constructs the variant and registers the hover timer teardown.
+   */
+  constructor() {
+    super();
+    this.imenuDestroyRef.onDestroy(() => {
+      this.imenuDestroyed = true;
+      clearTimeout(this.hoverOpenTimer);
+      clearTimeout(this.hoverCloseTimer);
+      this.pointerCleanup?.();
+    });
+  }
+
+  /** @description Owns the desktop pane-mode effect (kept open while the breakpoint matches). */
+  private readonly paneModeEffect = effect(() => {
+    const desktop = this.isMatchingBreakpoint();
+    const menuElement = this.menuElement();
+    const id = this.menuId() || this.instanceId();
+    untracked(() => {
+      if (desktop && menuElement) {
+        // In-place open (animate=false): a desktop pane must never slide from the closed park.
+        void menuElement.open(false);
+      } else if (!desktop) {
+        void this.ionicMenuController.close(id);
+      }
+    });
+  });
+
+  /** @description Host element of the ion-menu shell. */
+  private readonly menuElement = viewChild<IonMenu>('menuElement');
+
+  /** @description Sidebar aside panel element inside ion-menu. */
+  private readonly panelElement = viewChild<ElementRef<HTMLElement>>('panelElement');
+
+  /**
+   * @description Id of the main content element the menu targets.
+   * @summary Required by ion-menu to know which content to push/reveal over; must match the
+   * `contentId` of the app's main `ion-router-outlet`/`ion-content`.
+   */
+  readonly contentId = input.required<string>();
+
+  /** @description Explicit ion-menu identifier for the menu controller; defaults to the menu instance id. */
+  readonly menuId = input<string>('');
+
+  /** @description Native ion-menu transition type: `overlay`, `reveal` or `push`. */
+  readonly type = input<'overlay' | 'reveal' | 'push'>('overlay');
+
+  /** @description Native ion-menu side placement: `start` or `end`. */
+  readonly side = input<'start' | 'end'>('start');
+
+  /** @description Whether the native swipe gesture can open and close the menu. */
+  readonly swipeGesture = input<boolean>(true);
+
+  /** @description Whether the ion-menu is disabled. */
+  readonly disabled = input<boolean>(false);
+
+  /** @description Whether leaf navigation automatically closes the menu via the menu controller. */
+  readonly autoCloseOnNavigate = input<boolean>(true);
+
+  /**
+   * @description Renders the sidebar with a frosted-glass background.
+   * @summary Adds translucency plus a backdrop blur to the panel (and clears the opaque
+   * backgrounds of the inner layers), following the ew-frontend glass treatment.
+   */
+  readonly glassEffect = input<boolean>(false);
+
+  /**
+   * @description Handles external menu-toggle requests (e.g. the shared header button).
+   * @summary Below the breakpoint the ion-menu is a drawer, so the toggle opens/closes it
+   * through the menu controller; at/above it the inherited rail pin/collapse applies.
+   * @return {void}
+   */
+  override toggleCollapse(): void {
+    this.clearPointerInteraction();
+    if (!this.isMatchingBreakpoint()) {
+      void this.ionicMenuController.toggle(this.menuId() || this.instanceId());
+      return;
+    }
+    super.toggleCollapse();
+  }
+
+  /**
+   * @description Handles a leaf navigation click, closing the hosting ion-menu drawer.
+   * @summary Reuses the inherited emit and, when `autoCloseOnNavigate` is enabled, closes the
+   * ion-menu through the Ionic menu controller below the breakpoint only: on the desktop pane
+   * a controller close parks the panel content off-screen (Ionic hides closed menus), leaving
+   * an empty rail; the desktop pane is managed by the pane-mode effect instead.
+   * @param {IDcfMenuItem} item - Leaf menu item that was activated.
+   * @return {void}
+   */
+  override onLeafClick(item: IDcfMenuItem): void {
+    this.clearPointerInteraction();
+    super.onLeafClick(item);
+    if (!this.isMatchingBreakpoint() && this.autoCloseOnNavigate()) {
+      void this.ionicMenuController.close(this.menuId() || this.instanceId());
+    }
+  }
+
+  /**
+   * @description Expands/collapses on the header-toggle request.
+   * @summary The shared header button never decides fixedness: below the breakpoint it only
+   * toggles the ion-menu drawer through the controller; at desktop widths it delegates to
+   * the inherited expand/collapse.
+   * @return {void}
+   */
+  override toggleExpanded(): void {
+    if (!this.isMatchingBreakpoint()) {
+      void this.ionicMenuController.toggle(this.menuId() || this.instanceId());
+      return;
+    }
+    super.toggleExpanded();
+  }
+
+  /**
+   * @description Extends the shared navigation reaction by closing the overlay drawer.
+   * @summary On the same NavigationEnd trigger (including history popstate), a
+   * below-breakpoint ion-menu drawer closes through the menu controller when
+   * `autoCloseOnNavigate` is enabled, matching the leaf-click behavior; the desktop pane is
+   * left untouched.
+   * @return {void}
+   */
+  protected override handleNavigationEnd(): void {
+    super.handleNavigationEnd();
+    if (!this.isMatchingBreakpoint() && this.autoCloseOnNavigate()) {
+      void this.ionicMenuController.close(this.menuId() || this.instanceId());
+    }
+  }
+
+  /**
+   * @description Debounce-expands the unpinned rail on mouseenter (ew-frontend parity).
+   * @summary Desktop only and never on a pinned menu: after the open delay the hover
+   * expansion writes the real collapsed state, so a completed navigation collapses the rail
+   * even with the pointer still over the panel.
+   * @return {void}
+   */
+  protected handlePanelMouseEnter(): void {
+    clearTimeout(this.hoverCloseTimer);
+    if (!this.isMatchingBreakpoint() || this.fixed() || !this.collapsed()) {
+      return;
+    }
+    this.hoverOpenTimer = setTimeout(() => {
+      if (!this.imenuDestroyed && !this.fixed() && this.collapsed()) {
+        this.collapsed.set(false);
+      }
+    }, IMENU_HOVER_OPEN_DELAY);
+  }
+
+  /**
+   * @description Debounce-collapses the expanded unpinned rail on mouseleave.
+   * @summary Mirrors the ew-frontend rule: after the close delay the rail collapses only
+   * when the pointer moved to another element in the document (`relatedTarget` defined);
+   * leaving the window entirely keeps the rail open.
+   * @param {EventTarget | null} relatedTarget - Element now under the pointer, if any.
+   * @return {void}
+   */
+  protected handlePanelMouseLeave(relatedTarget: EventTarget | null): void {
+    clearTimeout(this.hoverOpenTimer);
+    if (!this.isMatchingBreakpoint() || this.fixed() || this.collapsed()) {
+      return;
+    }
+    this.hoverCloseTimer = setTimeout(() => {
+      if (!this.imenuDestroyed && relatedTarget !== null && !this.fixed()) {
+        this.collapsed.set(true);
+      }
+    }, IMENU_HOVER_CLOSE_DELAY);
+  }
+
+  /**
+   * @description Tracks active pointer interaction so mouse clicks on rail controls do not trigger focus-expansion prematurely.
+   * @return {void}
+   */
+  protected handlePanelPointerDown(): void {
+    this.pointerCleanup?.();
+    this.pointerInteracting = true;
+    if (typeof window === 'undefined') {
+      return;
+    }
+    const reset = (): void => {
+      this.clearPointerInteraction();
+    };
+    window.addEventListener('pointerup', reset, { once: true });
+    window.addEventListener('pointercancel', reset, { once: true });
+    this.pointerCleanup = () => {
+      window.removeEventListener('pointerup', reset);
+      window.removeEventListener('pointercancel', reset);
+    };
+  }
+
+  /**
+   * @description Clears the active pointer-interaction guard and detaches window listeners.
+   * @return {void}
+   */
+  private clearPointerInteraction(): void {
+    this.pointerInteracting = false;
+    this.pointerCleanup?.();
+    this.pointerCleanup = undefined;
+  }
+
+  /**
+   * @description Expands the unpinned collapsed rail when keyboard focus enters the panel so labels become visible.
+   * @return {void}
+   */
+  protected handlePanelFocusIn(): void {
+    clearTimeout(this.hoverCloseTimer);
+    if (!this.isMatchingBreakpoint() || this.fixed() || !this.collapsed() || this.pointerInteracting) {
+      return;
+    }
+    this.collapsed.set(false);
+  }
+
+  /**
+   * @description Collapses the unpinned rail when keyboard focus leaves the panel unless the pointer is hovering over it.
+   * @param {FocusEvent} event - Focus-out event emitted by the panel.
+   * @return {void}
+   */
+  protected handlePanelFocusOut(event: FocusEvent): void {
+    if (!this.isMatchingBreakpoint() || this.fixed() || this.collapsed()) {
+      return;
+    }
+    const panel = this.panelElement()?.nativeElement;
+    const relatedTarget = event.relatedTarget as Node | null;
+    if (panel && relatedTarget && panel.contains(relatedTarget)) {
+      return;
+    }
+    if (panel?.matches(':hover')) {
+      return;
+    }
+    this.collapsed.set(true);
+  }
+}

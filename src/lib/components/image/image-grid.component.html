@@ -1,0 +1,11 @@
+<div [class]="gridClass()">
+  @for (image of images(); track image.src) {
+    <div>
+      <img
+        [src]="image.src"
+        [alt]="image.alt ?? ''"
+        [class]="theme.image"
+      />
+    </div>
+  }
+</div>

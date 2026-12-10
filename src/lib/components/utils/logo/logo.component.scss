@@ -1,0 +1,19 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+/* Text/full-logo reveal feel, adapted from the ew-frontend menu logo. The
+   hidden/group-hover contract above stays declarative; these transitions apply
+   whenever the reveal classes flip without a display swap. */
+.dcf-logo-full {
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.dcf-logo-text {
+  opacity: 1;
+  transform: translateX(0);
+  transition:
+    opacity 0.3s cubic-bezier(0.25, 0.8, 0.25, 1),
+    transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+}

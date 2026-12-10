@@ -1,0 +1,56 @@
+@if (isRendered()) {
+  @if (showBackdrop()) {
+    <div
+      class="dcf-loading-backdrop absolute inset-0 bg-gray-900/40"
+      [animate.enter]="animated() ? 'dcf-loading-backdrop-enter' : ''"
+      [animate.leave]="animated() ? 'dcf-loading-backdrop-leave' : ''"
+      role="button"
+      tabindex="0"
+      [attr.aria-label]="backdropDismiss() ? dismissLabel() : null"
+      (click)="handleBackdropTap()"
+      (keydown.enter)="handleBackdropTap()"
+      (keydown.space)="$event.preventDefault(); handleBackdropTap()"
+    ></div>
+  }
+  <div
+    tabindex="-1"
+    aria-hidden="true"
+    class="dcf-loading-trap"
+  ></div>
+  <div
+    class="dcf-loading-wrapper"
+    role="status"
+    [attr.aria-busy]="true"
+    [ngClass]="wrapperClasses"
+    [animate.enter]="animated() ? 'dcf-loading-wrapper-enter' : ''"
+    [animate.leave]="animated() ? 'dcf-loading-wrapper-leave' : ''"
+  >
+    @if (showSpinner) {
+      <div
+        class="dcf-loading-spinner"
+        [ngClass]="theme.spinnerBox"
+      >
+        <ngx-decaf-spinner
+          [name]="spinner() ?? 'crescent'"
+          [color]="spinnerColor()"
+          aria-hidden="true"
+        />
+      </div>
+    }
+    @if (hasMessage()) {
+      <span
+        class="dcf-loading-content"
+        [ngClass]="theme.content"
+        [attr.id]="messageId"
+      >
+        {{ message() }}
+      </span>
+    }
+    <span class="sr-only">{{ statusText() }}</span>
+  </div>
+  <div
+    tabindex="-1"
+    aria-hidden="true"
+    class="dcf-loading-trap"
+  ></div>
+}

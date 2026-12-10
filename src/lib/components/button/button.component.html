@@ -1,0 +1,76 @@
+<!-- eslint-disable @angular-eslint/template/no-autofocus -->
+<div>
+  <ng-template #projectedContent><ng-content></ng-content></ng-template>
+  @if (isAnchor()) {
+    <a
+      [class]="elementClass"
+      [href]="disabled() ? null : href()"
+      [target]="target()"
+      [rel]="rel()"
+      [attr.download]="download()"
+      [attr.aria-disabled]="disabled() || null"
+      [attr.aria-label]="resolvedAriaLabel() ?? (label() | translate) ?? null"
+      [attr.aria-describedby]="ariaDescribedBy() ?? null"
+      [attr.aria-expanded]="
+        resolvedAriaExpanded() === undefined ? null : resolvedAriaExpanded()
+      "
+      [attr.aria-controls]="ariaControls() ?? null"
+      [attr.tabindex]="tabIndex() ?? null"
+      [attr.autofocus]="autofocus() ? '' : null"
+      (click)="handleClick($event)"
+    >
+      @if (startIcon()) {
+        <span
+          class="flex items-center"
+          [innerHTML]="startIcon()! | safeHtml"
+        ></span>
+      }
+      @if (label()) {
+        <span>{{ label() | translate }}</span>
+      } @else {
+        <ng-container [ngTemplateOutlet]="projectedContent"></ng-container>
+      }
+      @if (endIcon()) {
+        <span
+          class="flex items-center"
+          [innerHTML]="endIcon()! | safeHtml"
+        ></span>
+      }
+    </a>
+  } @else {
+    <button
+      [class]="elementClass"
+      [type]="buttonType"
+      [disabled]="disabled()"
+      [attr.form]="form()"
+      [attr.aria-label]="resolvedAriaLabel() ?? (label() | translate) ?? null"
+      [attr.aria-describedby]="ariaDescribedBy() ?? null"
+      [attr.aria-expanded]="
+        resolvedAriaExpanded() === undefined ? null : resolvedAriaExpanded()
+      "
+      [attr.aria-controls]="ariaControls() ?? null"
+      [attr.aria-pressed]="ariaPressed() ?? null"
+      [attr.tabindex]="tabIndex() ?? null"
+      [attr.autofocus]="autofocus() ? '' : null"
+      (click)="handleClick($event)"
+    >
+      @if (startIcon()) {
+        <span
+          class="flex items-center"
+          [innerHTML]="startIcon()! | safeHtml"
+        ></span>
+      }
+      @if (label()) {
+        <span>{{ label() | translate }}</span>
+      } @else {
+        <ng-container [ngTemplateOutlet]="projectedContent"></ng-container>
+      }
+      @if (endIcon()) {
+        <span
+          class="flex items-center"
+          [innerHTML]="endIcon()! | safeHtml"
+        ></span>
+      }
+    </button>
+  }
+</div>

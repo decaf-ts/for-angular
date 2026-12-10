@@ -1,0 +1,84 @@
+<ion-split-pane
+  [contentId]="contentId"
+  [when]="shellModel().menu.when"
+  [ngClass]="{
+    'dcf-collapsed': menuService.collapsed(),
+    'dcf-fixed': menuService.fixed(),
+  }"
+>
+  @if (menuService.visible()) {
+    <ng-template #menuHeaderLogo>
+      <ngx-decaf-logo
+        menuHeader
+        [collapsed]="menuService.collapsed()"
+        [title]="shellModel().logo.title"
+        [subtitle]="shellModel().logo.subtitle"
+        [iconSrc]="shellModel().logo.iconSrc"
+        [logoSrc]="shellModel().logo.logoSrc"
+        [logoSrcDark]="shellModel().logo.logoSrcDark"
+        [logoWidth]="shellModel().logo.logoWidth"
+        [logoHeight]="shellModel().logo.logoHeight"
+        [iconSize]="shellModel().logo.iconSize"
+        [alt]="shellModel().logo.alt"
+      />
+    </ng-template>
+    @if (menuConfig?.footer) {
+      <ngx-decaf-imenu
+        [uid]="contentId"
+        [contentId]="contentId"
+        [glassEffect]="shellModel().menu.glassEffect"
+        [fixedOnly]="shellModel().menu.fixedOnly"
+        [filterHandler]="shellModel().menu.filterHandler ?? menuConfig?.handlers?.filter"
+        [buildHandler]="menuConfig?.handlers?.build"
+        [refreshHandler]="menuConfig?.handlers?.refresh"
+        [(collapsed)]="menuService.collapsed"
+        [(fixed)]="menuService.fixed"
+      >
+        <ng-container
+          ngProjectAs="[menuHeader]"
+          [ngTemplateOutlet]="menuHeaderLogo"
+        />
+        <ng-container
+          menuFooter
+          [ngComponentOutlet]="menuConfig!.footer!"
+        />
+      </ngx-decaf-imenu>
+    } @else {
+      <ngx-decaf-imenu
+        [uid]="contentId"
+        [contentId]="contentId"
+        [glassEffect]="shellModel().menu.glassEffect"
+        [fixedOnly]="shellModel().menu.fixedOnly"
+        [filterHandler]="shellModel().menu.filterHandler ?? menuConfig?.handlers?.filter"
+        [buildHandler]="menuConfig?.handlers?.build"
+        [refreshHandler]="menuConfig?.handlers?.refresh"
+        [(collapsed)]="menuService.collapsed"
+        [(fixed)]="menuService.fixed"
+      >
+        <ng-container
+          ngProjectAs="[menuHeader]"
+          [ngTemplateOutlet]="menuHeaderLogo"
+        />
+      </ngx-decaf-imenu>
+    }
+  }
+
+  <div
+    [attr.id]="contentId"
+    [ngClass]="elementClass"
+  >
+    @if (menuService.headerVisible()) {
+      <ngx-decaf-header
+        class="dcf-shell-header"
+        [class.dcf-shell-header-mobile-only]="shellModel().header.mobileOnly"
+        [showSearch]="shellModel().header.showSearch"
+        [showThemeButton]="shellModel().header.showThemeButton"
+        [showLangButton]="shellModel().header.showLangButton"
+        [searchBreakpoint]="shellModel().header.searchBreakpoint"
+      />
+    }
+    <div class="dcf-shell-content">
+      <ion-router-outlet />
+    </div>
+  </div>
+</ion-split-pane>

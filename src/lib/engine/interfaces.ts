@@ -1,539 +1,220 @@
 /**
  * @module lib/engine/interfaces
- * @description Type and interface definitions used by the Angular rendering engine.
- * @summary Exposes interfaces for component input metadata, rendering outputs, form events,
- * and supporting types used across the engine and components.
+ * @description Public contracts for renderer and route-engine state.
+ * @summary Defines model support, route view configuration, render sessions and component
+ * materialization interfaces shared by the page and renderer layers.
  */
-import { ElementRef, EnvironmentInjector, Injector, Type } from '@angular/core';
-import { FormArray, FormControl, FormGroup } from '@angular/forms';
-import { AllOperationKeys, ContextOf, ContextualArgs, EventIds, OrderDirection, Repo } from '@decaf-ts/core';
-import { PrimaryKeyType } from '@decaf-ts/db-decorators';
-import { Constructor } from '@decaf-ts/decoration';
-import { Model } from '@decaf-ts/decorator-validation';
-import { CrudOperationKeys, FieldProperties, IPagedComponentProperties, UIFunctionLike } from '@decaf-ts/ui-decorators';
-import { ActionRoles } from './constants';
-import { AngularFieldDefinition, DecafRepository, FieldUpdateMode, FormParent, KeyValue } from './types';
+import type { ComponentRef, Injector, TemplateRef, Type, ViewContainerRef } from '@angular/core';
+import type { RouteReuseStrategy, RouterFeatures } from '@angular/router';
+import type { CrudOperations } from '@decaf-ts/db-decorators';
+import type { Constructor } from '@decaf-ts/decoration';
+import type { Model } from '@decaf-ts/decorator-validation';
+import type { Unsubscribable } from 'rxjs';
+import type { DcfPageComponent } from '../components/page/page.component';
+import type { IDcfRouteOptions as IDcfAngularRouteOptions, IDecafMenuConfig } from '../shared/interfaces';
+import type { ComponentProp, FormParent, HandlerLike, KeyValue } from '../shared/types';
+import type { RenderDefinition } from './types';
+import type { ModelLoader } from './uidecorators/types';
 
 /**
- * @description Interface for models that can be rendered
- * @summary Defines the basic structure for models that can be rendered by the engine.
- * Contains an optional rendererId that uniquely identifies the rendered instance.
- * @interface IRenderedModel
- * @property {string} [rendererId] - Optional unique ID for the rendered model instance
- * @memberOf module:engine
+ * @description Decoration support available for one readable model source.
+ * @interface IDcfModelSupport
+ * @memberOf module:lib/engine/interfaces
  */
-export interface IRenderedModel {
-  rendererId?: string;
+export interface IDcfModelSupport {
+  /** @description Whether the model declares a `@uimodel` form. */
+  /** @type {boolean} */
+  form: boolean;
+  /** @description Whether the model declares a `@uilistmodel` list. */
+  /** @type {boolean} */
+  list: boolean;
 }
 
 /**
- * @description Interface for components that hold an ElementRef
- * @summary Defines a component holder interface that provides access to the underlying DOM element through ElementRef
- * @interface IComponentHolder
- * @memberOf module:engine
+ * @description Options accepted by {@link provideDecafRoutes}.
+ * @summary Configures the router features applied on top of the mandatory
+ * `withComponentInputBinding()`, the `RouteReuseStrategy` (Ionic's by default, `false` to omit),
+ * the menu configuration forwarded to `provideDecafMenu`, and the lazy loader used for the
+ * default agnostic page (the lib ships no default page component yet, so consumers must supply
+ * it).
+ * @interface IDcfRouteOptions
+ * @memberOf module:lib/engine/types
  */
-export interface IComponentHolder {
+export interface IDcfRoutesOptions {
+  /** @description Menu configuration forwarded to `provideDecafMenu`. */
+  menu?: IDecafMenuConfig;
+  /** @description Extra router features appended after `withComponentInputBinding()`. */
+  features?: RouterFeatures[];
+  /** @description `RouteReuseStrategy` class (default `IonicRouteStrategy`); `false` omits it. */
+  reuseStrategy?: Type<RouteReuseStrategy> | false;
   /**
-   * @description Reference to the component's DOM element
-   * @property {ElementRef} component - The ElementRef instance providing access to the native DOM element
+   * @description Optional override of the default page, used as `loadComponent` on routable
+   * routes that declare none. Defaults to the library's lazy `DcfPageComponent`.
    */
-  component: ElementRef;
+  pageComponent?: () => Promise<Type<unknown>>;
+}
+
+/** @description Source definition that asks the renderer to resolve and render a model. */
+export interface IDcfModelSource {
+  /** @description Discriminant identifying this source as model-backed. */
+  kind: 'model';
+  /** @description Model instance to render or model name to resolve through the engine. */
+  model: Model | string;
+}
+
+/** @description Source definition that asks the renderer to instantiate a component directly. */
+export interface IDcfComponentSource {
+  /** @description Discriminant identifying this source as component-backed. */
+  kind: 'component';
+  /** @description Component selector or Angular component type to instantiate. */
+  component: string | Type<unknown>;
+  /** @description Initial properties assigned to the component inputs. */
+  props?: KeyValue;
+  /** @description Child render definitions materialized beneath the component. */
+  children?: RenderDefinition[];
+}
+
+/** @description Either a model-backed source or a direct component source. */
+export type IDcfRenderSource = IDcfModelSource | IDcfComponentSource;
+
+/** @description Complete set of inputs used to start a rendering session. */
+export interface IDcfRenderRequest {
+  /** @description Model or component definition that determines what the engine renders. */
+  source: IDcfRenderSource;
+  /** @description CRUD operation applied to the rendered model, when applicable. */
+  operation?: CrudOperations | string;
+  /** @description Optional explicit tag override for a model-backed source. */
+  tag?: string | Type<unknown>;
+  /** @description Root handlers that override matching decorated keys before engine resolution. */
+  handlers?: Record<string, HandlerLike>;
+  /** @description Additional values made available to renderers as global inputs. */
+  globals?: Record<string, unknown>;
+  /** @description View container that owns dynamically created component views. */
+  vcr?: ViewContainerRef;
+  /** @description Injector used to create the rendered component tree. */
+  injector: Injector;
+  /** @description Optional DOM nodes or template used as rendering content. */
+  template?: Node[] | TemplateRef<unknown>;
+  /** @description Parent form context inherited by rendered form controls. */
+  parentForm?: FormParent;
+}
+
+/** @description Mutable lifecycle context shared by all components in one render tree. */
+export interface IDcfRenderSession {
+  /** @description CRUD operation inherited by components in this session. */
+  readonly operation?: CrudOperations | string;
+  /** @description Injector associated with the render tree. */
+  readonly injector: Injector;
+  /** @description Model resolved for the render tree, when model rendering is used. */
+  model?: Model;
+  /** @description Root form parent shared by the render tree, when present. */
+  formGroup?: FormParent;
+  /** @description Properties inherited by child components. */
+  parentProps?: KeyValue;
+  /** @description Shared values exposed as global renderer inputs. */
+  globals?: KeyValue;
+  /** @description Event sink used by the owning renderer directive to forward child events. */
+  sink?: (event: { component: string; name: string; event: unknown }) => void;
+  /** @description Component references created by the session and destroyed with it. */
+  readonly componentRefs: ComponentRef<unknown>[];
+  /** @description RxJS subscriptions owned by the session. */
+  readonly subscriptions: Unsubscribable[];
+  /** @description Whether session teardown has already completed. */
+  readonly destroyed: boolean;
+  /** @description Registers a component reference for session-managed destruction. */
+  track(ref: ComponentRef<unknown>): void;
+  /** @description Removes a component reference from session-managed destruction. */
+  untrack(ref: ComponentRef<unknown>): void;
+  /** @description Registers a subscription for session-managed unsubscription. */
+  addSubscription(subscription: Unsubscribable): void;
+  /** @description Registers custom teardown work for session destruction. */
+  addTeardown(teardown: () => void): void;
+  /** @description Releases the session's component references, subscriptions, and teardowns. */
+  destroy(): void;
+}
+
+/** @description Materialized component and resolved inputs returned by a render operation. */
+export interface IDcfRenderResult {
+  /** @description Angular component type selected for materialization. */
+  componentType?: Type<unknown>;
+  /** @description Angular reference for the created component, when materialized. */
+  componentRef?: ComponentRef<unknown>;
+  /** @description Component instance returned by materialization. */
+  instance?: unknown;
+  /** @description Final input values resolved for the component. */
+  inputs: KeyValue;
+  /** @description Child component definitions associated with the result. */
+  children: RenderDefinition[];
+  /** @description Effective CRUD operation for the result. */
+  operation?: CrudOperations | string;
+  /** @description Form group associated with the rendered component, when available. */
+  formGroup?: FormParent;
+  /** @description Session that owns resources created for this result. */
+  session: IDcfRenderSession;
+}
+
+/** @description Route view configured with an optional model source, tag override and props. */
+export interface IDcfUiRouteView {
+  /** @description Renderer tag used to materialize the route view, when explicitly selected. */
+  tag?: string;
+
+  /** @description Model source accepted in route configuration. */
+  model?: string | Constructor<Model> | Model | ModelLoader;
+
+  /** @description Properties passed to the selected renderer. */
+  props?: KeyValue;
+
+  /** @description Global input values for the selected renderer. */
+  globals?: KeyValue;
+
+  /** @description Renderer configuration used for list operations. */
+  list?: IDcfUiRouteView;
+
+  /** @description Renderer configuration used for CRUD operations. */
+  crud?: IDcfUiRouteView;
+}
+
+/** @description Resolved route view passed by the page to the renderer. */
+export interface IDcfPageView extends IDcfUiRouteView {
+  /** @description Resolved model name or instance accepted by the renderer. */
+  model?: string | Model;
 }
 
 /**
- * @description Interface for form components that hold both an ElementRef and a FormGroup
- * @summary Extends IComponentHolder to include a FormGroup for form handling capabilities
- * @interface IFormElement
- * @memberOf module:engine
+ * @description Route configuration consumed by the Decaf Angular model-page transformation.
+ * @summary Extends Angular route configuration with model identity and view configuration.
+ * Either `views: { list, crud }` or top-level `list`/`crud` shorthand is accepted. When both
+ * declare the same view, shorthand fields override matching `views` fields; nested props merge
+ * with shorthand values winning matching keys. The route transformer emits one merged `views`
+ * object for the page.
+ * @interface IDcfUiRouteConfig
+ * @memberOf module:lib/engine/interfaces
  */
-export interface IFormElement extends IComponentHolder {
-  /**
-   * @description The Angular FormGroup associated with this form element
-   * @property {FormGroup|undefined} formGroup - The form group instance for managing form controls and validation
-   */
-  formGroup: FormParent | undefined;
-}
+export interface IDcfUiRouteConfig extends Omit<IDcfAngularRouteOptions, 'children'> {
+  /** @description Registered model name, constructor or lazy constructor loader for this route. */
+  model?: string | Constructor<Model> | ModelLoader;
+  /** @description Optional list and CRUD renderer tags and their input props. */
+  views?: IDcfPageView;
+  /** @description List view shorthand merged over `views.list` when both are declared. */
+  list?: IDcfUiRouteView;
+  /** @description CRUD view shorthand merged over `views.crud` when both are declared. */
+  crud?: IDcfUiRouteView;
+  /** Forces (`true`) or suppresses (`false`) the CRUD children expansion; unset keeps the decoration-driven decision. */
+  isCrud?: boolean;
+  /** @description CRUD operation selected for the route. */
+  operation?: CrudOperations;
+  /** @description Model identifier supplied to the model page. */
+  modelId?: string;
+  /** @description Event handlers available to the rendered page; class values resolve in the engine. */
+  handlers?: Record<string, HandlerLike>;
+  /** @description Whether the shell lateral menu is visible for this route; deepest defined route value wins. */
+  showMenu?: boolean;
+  /** @description Whether the shell header is visible for this route, independent of `showMenu`; defaults to true and deepest defined route value wins. */
+  showHeader?: boolean;
+  /** @description Nested route configs or component constructor used for child routes. */
+  children?: IDcfUiRouteConfig[] | Constructor<unknown>;
+  /** @description Inputs assigned to the generated page component. */
+  page?: ComponentProp<DcfPageComponent>;
 
-/**
- * @description Interface for fieldset item representation in the UI.
- * @summary Defines the structure for items displayed in the reorderable list within the fieldset.
- * Each item represents a value added to the fieldset with display properties for the UI.
- * @memberOf module:engine
- */
-export interface IFieldSetItem {
-  /** @description Sequential index number for ordering items in the list */
-  index: number;
-  /** @description Primary display text for the item */
-  title: string;
-  /** @description Optional secondary text providing additional item details */
-  description?: string;
-}
-
-/**
- * @description Interface for fieldset validation event data.
- * @summary Defines the structure of validation events emitted when form validation occurs.
- * Used for communication between form components and the fieldset container.
- * @memberOf module:engine
- */
-export interface IFieldSetValidationEvent {
-  /** @description The FormGroup containing the validated form controls */
-  formGroup: FormArray | FormGroup;
-  /** @description The current form value being validated */
-  value: unknown;
-  /** @description Whether the form validation passed or failed */
-  isValid: boolean;
-}
-
-/**
- * @description Interface for individual filter query items
- * @summary Defines the structure of a single filter criterion in a filter query.
- * Each item represents one condition to be applied to the data, consisting of
- * an index (field name), a condition (comparison operator), and a value to compare against.
- * @interface IFilterQueryItem
- * @property {string} [index] - Optional field name or index to filter on
- * @property {string} [condition] - Optional comparison condition (e.g., 'Equal', 'Contains', 'Greater Than')
- * @property {string} [value] - Optional value to compare the field against
- * @memberOf module:engine
- */
-export interface IFilterQueryItem {
-  index?: string;
-  condition?: string;
-  value?: string | null | undefined;
-}
-
-/**
- * @description Interface for sorting configuration objects
- * @summary Defines the structure for specifying sort criteria including the field
- * to sort by and the direction of the sort (ascending or descending).
- * @interface ISortObject
- * @property {string} value - The field name or property to sort by
- * @property {OrderDirection} direction - The sort direction (ASC or DSC)
- * @memberOf module:engine
- */
-export interface ISortObject {
-  value: string;
-  direction: OrderDirection;
-}
-
-/**
- * @description Interface for complete filter query configuration
- * @summary Defines the complete structure for filter and sort operations.
- * Combines multiple filter criteria with sorting configuration to provide
- * comprehensive data filtering and ordering capabilities.
- * @interface IFilterQuery
- * @property {IFilterQueryItem[] | undefined} query - Array of filter criteria or undefined for no filtering
- * @property {ISortObject} sort - Sorting configuration specifying field and direction
- * @memberOf module:engine
- */
-export interface IFilterQuery {
-  query: IFilterQueryItem[] | undefined;
-  sort?: ISortObject;
-}
-
-/**
- * @description Component input properties
- * @summary Extends FieldProperties with additional properties specific to Angular components.
- * Includes update mode for form controls and optional FormGroup and FormControl references.
- * @interface IComponentProperties
- * @property {FieldUpdateMode} [updateMode] - When the field value should be updated
- * @property {FormGroup} [formGroup] - Optional FormGroup reference
- * @property {FormControl} [formControl] - Optional FormControl reference
- * @memberOf module:engine
- */
-export interface IComponentProperties extends FieldProperties, IPagedComponentProperties {
-  model?: Model | string;
-  props?: FieldProperties;
-}
-
-export interface IFormComponentProperties extends IComponentProperties {
-  updateMode?: FieldUpdateMode;
-  formGroup?: FormGroup;
-  operation?: CrudOperationKeys | undefined;
-  formControl?: FormControl;
-  mergeInParent?: boolean;
-}
-
-/**
- * @description Component configuration structure
- * @summary Defines the configuration for dynamically creating Angular components.
- * Contains the component name, input properties, injector, and optional child components.
- * @interface IComponentConfig
- * @property {string} component - The name of the component to render
- * @property {IComponentProperties} inputs - The input properties for the component
- * @property {EnvironmentInjector | Injector} injector - The Angular injector for dependency injection
- * @property {IComponentConfig[]} [children] - Optional child component configurations
- * @memberOf module:engine
- */
-export interface IComponentConfig {
-  component: string;
-  inputs: IComponentProperties;
-  injector: EnvironmentInjector | Injector;
-  children?: IComponentConfig[];
-}
-
-/**
- * @description Metadata structure for Angular components
- * @summary Defines the structure of metadata for Angular components, including
- * change detection strategy, selector, standalone status, imports, template, and styles.
- * This is used for reflection and dynamic component creation.
- * @interface ComponentMetadata
- * @property {number} changeDetection - The change detection strategy number
- * @property {string} selector - The CSS selector for the component
- * @property {boolean} standalone - Whether the component is standalone
- * @property imports - Array of imported modules/components
- * @property {string} template - The HTML template for the component
- * @property {string[]} styles - Array of CSS styles for the component
- * @memberOf module:engine
- */
-export interface ComponentMetadata {
-  changeDetection: number;
-  selector: string;
-  standalone: boolean;
-  imports: (new (...args: unknown[]) => unknown)[];
-  template: string;
-  styles: string[];
-}
-
-/**
- * @description Output structure from the Angular rendering engine
- * @summary Defines the structure of the output produced by the NgxRenderingEngine
- * when rendering a component. Contains the component type, inputs, injector,
- * content nodes, and child components.
- * @typedef {Object} AngularDynamicOutput
- * @property {Type<unknown>} component - The Angular component type
- * @property {string} [rendererId] - Optional unique ID for the rendered component
- * @property {Record<string, unknown>} [inputs] - Optional input properties for the component
- * @property {Injector} [injector] - Optional Angular injector for dependency injection
- * @property {Node[][]} [content] - Optional content nodes for projection
- * @property {AngularDynamicOutput[]} [children] - Optional child components
- * @property {Type<unknown>} [instance] - Optional component instance
- * @property {FormGroup} [formGroup] - Optional component FormGroup
- * @property {FormControl} [formControl] - Optional component FormControl
- * @memberOf module:engine
- */
-export interface AngularDynamicOutput {
-  component?: Type<unknown>;
-  rendererId?: string;
-  inputs?: Record<string, unknown>;
-  injector?: Injector;
-  content?: Node[][];
-  children?: AngularDynamicOutput[];
-  formGroup?: FormGroup;
-  page?: number;
-  formControl?: FormControl;
-  projectable?: boolean;
-}
-
-/**
- * @description Base option type for input components
- * @summary Defines the common structure for options used in select, radio, and checkbox inputs.
- * Contains properties for the display text, value, disabled state, CSS class, and icon.
- * @interface InputOption
- * @property {string} text - The display text for the option
- * @property {string|number} value - The value associated with the option
- * @property {boolean} [disabled] - Whether the option is disabled
- * @property {string} [className] - CSS class name for styling the option
- * @property {string} [icon] - Icon to display with the option
- * @memberOf module:engine
- */
-export interface InputOption {
-  text: string;
-  value: string | number;
-  disabled?: boolean;
-  readonly?: boolean;
-  hidden?: boolean;
-  className?: string;
-  icon?: string;
-}
-
-/**
- * @description Interface for list component refresh events
- * @summary Defines the structure of a refresh event for list components.
- * Contains an array of key-value pairs representing the new data for the list.
- * @interface IListComponentRefreshEvent
- * @property {KeyValue[]} data - Array of key-value pairs representing the new data
- * @memberOf module:engine
- */
-export interface IListComponentRefreshEvent {
-  data: KeyValue[];
-}
-
-/**
- * @description Form service control structure
- * @summary Defines the structure for a form control managed by the form service.
- * Contains the FormGroup control and the associated field properties for rendering.
- * @interface FormServiceControl
- * @property {FormGroup} control - The Angular FormGroup for the control
- * @property {AngularFieldDefinition} props - The field properties for rendering the control
- * @memberOf module:engine
- */
-export interface FormServiceControl {
-  control: FormGroup;
-  props: AngularFieldDefinition;
-}
-
-/**
- * @description Interface for list item custom events
- * @summary Defines the structure of custom events triggered by list items.
- * Extends IBaseCustomEvent with additional properties for the action and primary key.
- * @interface IListItemCustomEvent
- * @property {string} action - The action performed on the list item
- * @property {string} [pk] - Optional primary key of the affected item
- * @property {any} data - The data associated with the event (inherited from IBaseCustomEvent)
- * @property {HTMLElement} [target] - The target element (inherited from IBaseCustomEvent)
- * @property {string} [name] - The name of the event (inherited from IBaseCustomEvent)
- * @property {string} component - The component that triggered the event (inherited from IBaseCustomEvent)
- * @memberOf module:engine
- */
-export interface IListItemCustomEvent extends IBaseCustomEvent {
-  action: string;
-  pk?: string;
-}
-
-/**
- * @description Base interface for custom events
- * @summary Defines the base structure for custom events in the application.
- * Contains properties for the event data, target element, name, and component.
- * @interface IBaseCustomEvent
- * @property {any} data - The data associated with the event
- * @property {HTMLElement} [target] - The target element that triggered the event
- * @property {string} [name] - The name of the event
- * @property {string} component - The component that triggered the event
- * @memberOf module:engine
- */
-export interface IBaseCustomEvent {
-  name: string;
-  component?: string;
-  data?: unknown;
-  role?: (typeof ActionRoles)[keyof typeof ActionRoles];
-  target?: HTMLElement;
-  context?: Partial<IRepositoryModelProps<Model>>;
-}
-
-export interface IModelComponentSubmitEvent<M extends Model> extends Omit<IBaseCustomEvent, 'name'> {
-  success: boolean;
-  message?: string;
-  aborted?: boolean;
-  model: M | M[] | null;
-}
-
-/**
- * @description Configuration for internationalization (i18n) resource file paths
- * @summary Defines the structure for configuring i18n resource file paths with prefix and suffix.
- * Used by the translation system to locate and load language resource files.
- * @interface I18nResourceConfig
- * @property {string} prefix - The prefix to be used for the resource file path
- * @property {string} suffix - The suffix to be appended to the resource file path
- * @memberOf module:engine
- */
-export interface I18nResourceConfig {
-  prefix: string;
-  suffix: string;
-}
-
-/**
- * @description Internationalization token configuration
- * @summary Defines the structure for i18n tokens, including resource configurations and versioned suffix flag.
- * @interface I18nToken
- * @property {I18nResourceConfig[]} resources - Array of i18n resource configurations
- * @property {boolean} versionedSuffix - Whether to use a versioned suffix for resources
- * @memberOf module:engine
- */
-export interface I18nToken {
-  resources: I18nResourceConfig[];
-  versionedSuffix: boolean;
-}
-
-/**
- * @description CRUD form event type
- * @summary Extends IBaseCustomEvent to include optional handlers for CRUD form operations.
- * This event type is used for form-related actions like create, read, update, and delete operations.
- * @interface ICrudFormEvent
- * @property {Record<string, unknown>} [handlers] - Optional handlers for form operations
- * @property {string} name - The name of the event (inherited from IBaseCustomEvent)
- * @property {string} [component] - The component that triggered the event (inherited from IBaseCustomEvent)
- * @property {unknown} [data] - The data associated with the event (inherited from IBaseCustomEvent)
- * @property {HTMLElement} [target] - The target element (inherited from IBaseCustomEvent)
- * @memberOf module:engine
- */
-export interface ICrudFormEvent extends IBaseCustomEvent {
-  handler?: UIFunctionLike;
-  isModalChild?: boolean;
-  handlers?: Record<string, UIFunctionLike>;
-  modelId?: PrimaryKeyType;
-  role: (typeof ActionRoles)[keyof typeof ActionRoles] & CrudOperationKeys;
-}
-
-/**
- * @description Pagination custom event
- * @summary Event emitted by pagination components to signal page navigation.
- * Extends IBaseCustomEvent and carries a payload with the target page number and navigation direction.
- * @interface IPaginationCustomEvent
- * @property {Object} data - The pagination data payload
- * @property {number} data.page - The target page number
- * @property {'next' | 'previous'} data.direction - The navigation direction
- * @memberOf module:engine
- */
-export interface IPaginationCustomEvent extends IBaseCustomEvent {
-  data: {
-    page: number;
-    direction: 'next' | 'previous';
-  };
-}
-
-/**
- * @description Menu item definition
- * @summary Represents a single item in a navigation or contextual menu.
- * Includes the visible label and optional metadata such as accessibility title, target URL, icon, and color.
- * @interface IMenuItem
- * @property {string} label - The visible text label for the menu item
- * @property {string} [title] - Optional accessibility title or tooltip text
- * @property {string} [url] - Optional target URL for navigation
- * @property {string} [icon] - Optional icon identifier to display with the menu item
- * @property {string} [color] - Optional color theme for the menu item
- * @memberOf module:engine
- */
-export interface IMenuItem {
-  label: string;
-  title?: string;
-  url?: string;
-  icon?: string;
-  color?: string;
-}
-
-/**
- * @description CRUD form options configuration
- * @summary Defines the configuration options for CRUD form buttons including submit and clear buttons.
- * Each button can be customized with text, icon, and icon position.
- * @interface ICrudFormButtons
- * @property {Object} buttons - Configuration for form action buttons
- * @property {Object} buttons.submit - Submit button configuration
- * @property {string} [buttons.submit.icon] - Optional icon for the submit button
- * @property {'start' | 'end'} [buttons.submit.iconSlot] - Position of the icon relative to text
- * @property {string} [buttons.submit.text] - Text label for the submit button
- * @property {Object} [buttons.clear] - Optional clear button configuration
- * @property {string} [buttons.clear.icon] - Optional icon for the clear button
- * @property {'start' | 'end'} [buttons.clear.iconSlot] - Position of the icon relative to text
- * @property {string} [buttons.clear.text] - Text label for the clear button
- * @memberOf module:engine
- */
-export interface ICrudFormButtons {
-  submit: {
-    icon?: string;
-    iconSlot?: 'start' | 'end';
-    text?: string;
-  };
-  clear?: {
-    icon?: string;
-    iconSlot?: 'start' | 'end';
-    text?: string;
-  };
-}
-
-/**
- * @description Empty list display options
- * @summary Defines the configuration for displaying an empty state in list components
- * when no data is available. Includes text, button, icon, and link settings.
- * @interface IListEmptyOptions
- * @property {string} title - Title text or translation key for empty state
- * @property {string} subtitle - Subtitle text or translation key for empty state
- * @property {boolean} showButton - Whether to show an action button in empty state
- * @property {string} buttonText - Button text or translation key
- * @property {string} link - Navigation link for the button
- * @property {string} icon - Icon identifier for the empty state
- * @memberOf module:engine
- */
-export interface IListEmptyOptions {
-  title: string;
-  subtitle: string;
-  showButton: boolean;
-  buttonText: string;
-  link: string;
-  icon: string;
-}
-
-/**
- * @description Event emitted when the viewport/window size changes.
- * @summary Provides the new width and height in pixels for responsive handlers.
- *
- * Typical usage: subscribed by UI layout services or components to react to
- * window resizing and adjust layouts or trigger reflows.
- *
- * @example
- * const e: IWindowResizeEvent = { width: window.innerWidth, height: window.innerHeight };
- */
-export interface IWindowResizeEvent {
-  /** The new width of the window (innerWidth) in pixels */
-  width: number;
-  /** The new height of the window (innerHeight) in pixels */
-  height: number;
-}
-
-export interface IFileUploadError {
-  name: string;
-  size?: number;
-  error: string;
-}
-
-export interface ITabItem {
-  title?: string;
-  description?: string;
-  url?: string;
-  value?: string;
-  icon?: string;
-}
-
-export interface IRepositoryModelProps<M extends Model> {
-  repository: DecafRepository<M>;
-  model: M;
-  modelName?: string;
-  pk: string;
-  pkType: string;
-}
-
-export interface ILayoutModelContext {
-  context: IRepositoryModelProps<Model> & { data: KeyValue };
-  models: IRepositoryModelProps<Model>[];
-}
-
-/**
- * @description Configuration object for the {@link DecafTooltipDirective} directive.
- * @summary Defines the shape of the options accepted by the `[ngx-decaf-tooltip]` attribute
- * selector. Controls the tooltip text content, whether visible text should be truncated,
- * the character limit for truncation, and the trailing string appended after a cut.
- * @property {string} text - The full text to display inside the tooltip and, when truncated,
- * the source for the truncated visible content.
- * @property {boolean} [truncate] - When `true`, the host element's inner text is replaced with
- * a truncated version. Defaults to `false`.
- * @property {number} [limit] - Maximum number of characters before truncation occurs.
- * Defaults to `30`.
- * @property {string} [trail] - String appended at the end of the truncated text.
- * Defaults to `'...'`.
- * @interface TooltipConfig
- * @memberOf module:DecafTooltipDirective
- */
-export interface ITooltipConfig {
-  text: string;
-  truncate?: boolean;
-  limit?: number;
-  trail?: string;
-  position?: 'top' | 'bottom' | 'over';
-}
-
-/**
- * @description Payload emitted for repository observable notifications.
- * @summary Describes the model source, operation type, identifier values, and context arguments
- * associated with a repository event.
- * @property {Constructor<Model> | string} table - Model constructor or table name tied to the event.
- * @property {AllOperationKeys} event - Operation that triggered the notification.
- * @property {EventIds} id - Identifier values for the affected record(s).
- * @property {ContextualArgs<ContextOf<Repo<Model>>>} args - Repository context arguments captured
- * when the event was raised.
- * @interface ObservableEvent
- */
-export interface IObservableEvent {
-  table: Constructor<Model> | string;
-  event: AllOperationKeys;
-  id: EventIds;
-  args: ContextualArgs<ContextOf<Repo<Model>>>;
+  [k: string]: unknown;
 }

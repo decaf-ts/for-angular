@@ -1,60 +1,432 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+/**
+ * @module lib/components/crud-form/crud-form.component.spec
+ * @description Unit tests for DcfCrudFormComponent.
+ */
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { provideRouter } from '@angular/router';
-import { FormGroup } from '@angular/forms';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { OperationKeys } from '@decaf-ts/db-decorators';
-import { NavController } from '@ionic/angular/standalone';
-import { TranslateLoader, TranslateModule } from '@ngx-translate/core';
-import { ForAngularCommonModule } from '../../for-angular-common.module';
-import { I18nFakeLoader } from '../../i18n/FakeLoader';
-import { CrudFormComponent } from './crud-form.component';
+import { NgxRenderingEngine } from '../../engine/NgxRenderingEngine';
+import { NgxFormService } from '../../services/NgxFormService/NgxFormService';
+import type { RenderDefinition } from '../../engine/types';
+import { DcfCrudFormComponent } from './crud-form.component';
+import { crudFormTheme } from './theme';
+import { DcfLayoutComponent } from '../layout/layout.component';
 
-const navControllerMock = {
-  navigateRoot: jest.fn(),
-  navigateForward: jest.fn(),
-  navigateBack: jest.fn(),
-};
+describe('DcfCrudFormComponent', () => {
+  let component: DcfCrudFormComponent;
+  let fixture: ComponentFixture<DcfCrudFormComponent>;
 
-const imports = [
-  ForAngularCommonModule,
-  CrudFormComponent,
-  TranslateModule.forRoot({
-    loader: {
-      provide: TranslateLoader,
-      useClass: I18nFakeLoader,
-    },
-  }),
-];
-
-describe('CrudFormComponent', () => {
-  let component: CrudFormComponent;
-  let fixture: ComponentFixture<CrudFormComponent>;
-
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      imports,
-      providers: [
-        provideRouter([]),
-        { provide: NavController, useValue: navControllerMock },
-      ],
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [DcfCrudFormComponent, TranslateModule.forRoot()],
+      providers: [provideRouter([])],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(CrudFormComponent);
+    fixture = TestBed.createComponent(DcfCrudFormComponent);
     component = fixture.componentInstance;
-    component.operation = OperationKeys.CREATE;
-    component.formGroup = new FormGroup({});
+  });
+
+  it('is registered under the selector ngx-decaf-crud-form in NgxRenderingEngine', () => {
+    const entry = NgxRenderingEngine.components('ngx-decaf-crud-form');
+    expect(entry).toBeDefined();
+    expect(entry.constructor).toBe(DcfCrudFormComponent);
+  });
+
+  it('binds to a reactive FormGroup and renders the crud-form element', async () => {
+    const fg = new FormGroup({
+      username: new FormControl('TestUser'),
+    });
+    component.formGroup = fg;
     fixture.detectChanges();
-  }));
+    await fixture.whenStable();
 
-  it('should create', () => {
-    // If ngOnInit returns a promise, await it
-    if (component.ngOnInit instanceof Function) component.ngOnInit();
+    const formEl = fixture.nativeElement.querySelector('form[data-testid="crud-form"]');
+    expect(formEl).toBeTruthy();
+    expect(component.resolvedFormGroup).toBe(fg);
+  });
 
-    // If ngAfterViewInit returns a promise, await it
-    // if (component.ngAfterViewInit instanceof Function)
-    //   component.ngAfterViewInit();
-
-    // Force change detection after async operations
+  it('keeps equivalent decorated child definitions stable and republishes changed children', async () => {
+    const form = new FormGroup({ name: new FormControl('') });
+    const definition = { tag: 'ngx-decaf-crud-field', props: { name: 'name' } };
+    const child = {
+      tag: 'ngx-decaf-layout',
+      props: { className: 'layout' },
+      definition,
+    } as unknown as RenderDefinition;
+    component.formGroup = form;
+    fixture.componentRef.setInput('children', [child]);
     fixture.detectChanges();
-    expect(component).toBeTruthy();
+    await fixture.whenStable();
+
+    const access = component as unknown as {
+      decoratedChildren: () => Array<RenderDefinition & { definition?: unknown }>;
+      publishDecoratedChildren: () => void;
+    };
+    const first = access.decoratedChildren();
+    access.publishDecoratedChildren();
+    access.publishDecoratedChildren();
+    expect(access.decoratedChildren()).toBe(first);
+    expect(access.decoratedChildren()[0]['definition']).toBe(definition);
+
+    const nextDefinition = { tag: 'ngx-decaf-crud-field', props: { name: 'other' } };
+    fixture.componentRef.setInput('children', [{ ...child, definition: nextDefinition } as RenderDefinition]);
+    fixture.detectChanges();
+    expect(access.decoratedChildren()).not.toBe(first);
+    expect(access.decoratedChildren()[0]['definition']).toBe(nextDefinition);
+    expect(access.decoratedChildren()[0].props['parentForm']).toBe(form);
+  });
+
+  it.each([OperationKeys.READ, OperationKeys.DELETE])(
+    'keeps raw children stable without a form group for %s',
+    async (operation) => {
+      const children = [{ tag: 'ngx-decaf-fieldset', props: { name: 'details' } }] as unknown as RenderDefinition[];
+      component.formGroup = new FormGroup({ name: new FormControl('') });
+      fixture.componentRef.setInput('operation', operation);
+      fixture.componentRef.setInput('children', children);
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      const access = component as unknown as {
+        decoratedChildren: () => RenderDefinition[];
+        publishDecoratedChildren: () => void;
+      };
+      expect(access.decoratedChildren()).toBe(children);
+      expect(access.decoratedChildren()[0].props['parentForm']).toBeUndefined();
+
+      await component.initialize();
+      access.publishDecoratedChildren();
+      fixture.detectChanges();
+      expect(access.decoratedChildren()).toBe(children);
+      expect(access.decoratedChildren()[0].props['parentForm']).toBeUndefined();
+      expect(component.formGroup).toBeUndefined();
+      const layout = fixture.debugElement.query(By.css('ngx-decaf-layout'));
+      expect((layout.componentInstance as DcfLayoutComponent).parentForm()).toBeUndefined();
+    }
+  );
+
+  it.each([OperationKeys.CREATE, OperationKeys.UPDATE])(
+    'continues decorating children with the form group for %s',
+    async (operation) => {
+      const form = new FormGroup({ name: new FormControl('') });
+      fixture.componentRef.setInput('operation', operation);
+      fixture.componentRef.setInput('children', [{ tag: 'ngx-decaf-fieldset', props: { name: 'details' } }]);
+      component.formGroup = form;
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      const access = component as unknown as { decoratedChildren: () => RenderDefinition[] };
+      expect(access.decoratedChildren()[0].props['parentForm']).toBe(form);
+      expect(component.resolvedFormGroup).toBe(form);
+    }
+  );
+
+  it('keeps the login submit label as a translation key when handler key is login', async () => {
+    class FakeLoginHandler {
+      async handle(): Promise<void> {}
+    }
+
+    fixture.componentRef.setInput('handlers', { login: FakeLoginHandler });
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(component.submitText()).toBe('login');
+    const submitBtn = fixture.nativeElement.querySelector('[data-testid="submit-btn"]');
+    expect(submitBtn?.textContent?.trim()).toBe('login');
+  });
+
+  it('translates submit labels, falls back to raw text, and preserves explicit action casing', async () => {
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', {
+      component: { crud_form: { create: 'Create localized', save: 'Save localized', GoNow: 'Translated action' } },
+    });
+    translate.setDefaultLang('en');
+    fixture.componentRef.setInput('operation', OperationKeys.CREATE);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const submitBtn = fixture.nativeElement.querySelector('[data-testid="submit-btn"]');
+    expect(submitBtn?.textContent?.trim()).toBe('Create localized');
+
+    fixture.componentRef.setInput('buttons', { submit: { text: 'Save Draft' } });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(submitBtn?.textContent?.trim()).toBe('Save Draft');
+
+    fixture.componentRef.setInput('buttons', { submit: { text: 'save' } });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(submitBtn?.textContent?.trim()).toBe('Save localized');
+
+    fixture.componentRef.setInput('action', 'GoNow');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(submitBtn?.textContent?.trim()).toBe('GoNow');
+  });
+
+  it('blocks submit and emits submitInvalidEvent when form controls are invalid', async () => {
+    const fg = new FormGroup({
+      username: new FormControl('', Validators.required),
+    });
+    component.formGroup = fg;
+
+    let invalidEmitted = false;
+    component.submitInvalidEvent.subscribe(() => {
+      invalidEmitted = true;
+    });
+
+    let submitEmitted = false;
+    component.submitEvent.subscribe(() => {
+      submitEmitted = true;
+    });
+
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const result = await component.submit();
+    expect(result).toBe(false);
+    expect(invalidEmitted).toBe(true);
+    expect(submitEmitted).toBe(false);
+  });
+
+  it('emits submitEvent once with its handler and leaves handler execution to the model directive', async () => {
+    const handler = vi.fn();
+    const fg = new FormGroup({
+      username: new FormControl('User', Validators.required),
+      password: new FormControl('Passd-123', Validators.required),
+    });
+    component.formGroup = fg;
+    fixture.componentRef.setInput('handlers', { submit: handler });
+
+    const emittedEvents: Array<Record<string, unknown>> = [];
+    component.submitEvent.subscribe((e) => emittedEvents.push(e as unknown as Record<string, unknown>));
+
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const result = await component.submit();
+    expect(result).not.toBe(false);
+    expect(emittedEvents).toHaveLength(1);
+    expect(emittedEvents[0]['name']).toBe('submit');
+    expect(emittedEvents[0]['component']).toBe('DcfCrudFormComponent');
+    expect(emittedEvents[0]['handler']).toBe(handler);
+    expect(emittedEvents[0]['handlers']).toEqual({ submit: handler });
+    expect(emittedEvents[0]['role']).toBe(OperationKeys.CREATE);
+    expect(handler).not.toHaveBeenCalled();
+  });
+
+  it('calls a matching handler with the component as this and does not re-emit the handled event', async () => {
+    const data = { id: 7 };
+    const role = OperationKeys.UPDATE;
+    let context: unknown;
+    const handler = vi.fn(function (this: unknown, ..._args: unknown[]): void {
+      context = this;
+    });
+    fixture.componentRef.setInput('handlers', { save: handler });
+    const emitted: unknown[] = [];
+    component.listenEvent.subscribe((event) => emitted.push(event));
+    fixture.detectChanges();
+
+    const event = { name: 'save', data, role };
+    await component.handleEvent(event);
+
+    expect(handler).toHaveBeenCalledWith(event, data, role);
+    expect(context).toBe(component);
+    expect(emitted).toEqual([]);
+  });
+
+  it('emits an event once when no handler matches', async () => {
+    const event = { name: 'unhandled', data: { value: 1 } };
+    const emitted: unknown[] = [];
+    component.listenEvent.subscribe((value) => emitted.push(value));
+
+    await component.handleEvent(event);
+
+    expect(emitted).toEqual([event]);
+  });
+
+  it('uses a handler supplied on the event', async () => {
+    const data = { value: 2 };
+    const role = OperationKeys.CREATE;
+    let context: unknown;
+    const handler = vi.fn(function (this: unknown): void {
+      context = this;
+    });
+    const emitted: unknown[] = [];
+    component.listenEvent.subscribe((event) => emitted.push(event));
+
+    const event = { name: 'event-handler', data, role, handler };
+    await component.handleEvent(event);
+
+    expect(handler).toHaveBeenCalledWith(event, data, role);
+    expect(context).toBe(component);
+    expect(emitted).toEqual([]);
+  });
+
+  it('logs a throwing handler and emits the event once', async () => {
+    const failure = new Error('handler failed');
+    fixture.componentRef.setInput('handlers', {
+      broken: (): never => {
+        throw failure;
+      },
+    });
+    const emitted: unknown[] = [];
+    component.listenEvent.subscribe((event) => emitted.push(event));
+    const consoleError = vi.spyOn(console, 'error');
+    const event = { name: 'broken', data: { value: 3 } };
+
+    await component.handleEvent(event);
+
+    expect(consoleError).toHaveBeenCalled();
+    expect(emitted).toEqual([event]);
+    consoleError.mockRestore();
+  });
+
+  // Characterization (spec ngx-form-service-lean): captured BEFORE the service refactor.
+  it('preserves form submission contract', async () => {
+    let handledData: unknown = null;
+    class FakeHandler {
+      async handle(_evt: unknown, data?: unknown): Promise<void> {
+        handledData = data;
+      }
+    }
+
+    const fg = new FormGroup({
+      username: new FormControl('  Ada  '),
+      attempts: new FormControl(3),
+      nickname: new FormControl(null),
+    });
+    component.formGroup = fg;
+    fixture.componentRef.setInput('handlers', { submit: FakeHandler.prototype.handle });
+
+    const events: Array<Record<string, unknown>> = [];
+    component.submitEvent.subscribe((e) => events.push(e as unknown as Record<string, unknown>));
+
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    // invalid phase: required-empty control blocks the success path
+    fg.get('nickname')?.setValidators(Validators.required);
+    fg.get('nickname')?.updateValueAndValidity();
+    expect(await component.submit()).toBe(false);
+    expect(events.length).toBe(0);
+    expect(fg.get('nickname')?.touched).toBe(true);
+
+    // valid phase: exactly one event, literal payload, handler receives the same object
+    fg.get('nickname')?.removeValidators(Validators.required);
+    fg.get('nickname')?.updateValueAndValidity();
+    const result = await component.submit();
+
+    expect(result).not.toBe(false);
+    expect(events.length).toBe(1);
+    expect(events[0]['data']).toEqual({ username: 'Ada', attempts: 3, nickname: null });
+    expect(events[0]['component']).toBe('DcfCrudFormComponent');
+    expect(events[0]['name']).toBe('submit');
+    expect(events[0]['handler']).toBe(FakeHandler.prototype.handle);
+    expect(events[0]['handlers']).toEqual({ submit: FakeHandler.prototype.handle });
+    expect(handledData).toBeNull();
+  });
+
+  it('handles reset / back action', () => {
+    let emittedEvent: unknown = null;
+    component.submitEvent.subscribe((e) => {
+      emittedEvent = e;
+    });
+
+    fixture.componentRef.setInput('isModalChild', true);
+    fixture.detectChanges();
+
+    component.handleReset();
+    expect(emittedEvent).toBeTruthy();
+  });
+
+  describe('buttons customization contract', () => {
+    /**
+     * @description Sets the buttons input and renders the component.
+     * @summary Uses `setInput` so the signal inputs update through the binding path the engine
+     * materialization uses, then runs change detection.
+     * @param {unknown} buttons - Value bound to the `buttons` input.
+     * @return {void}
+     */
+    function renderWithButtons(buttons: unknown): void {
+      fixture.componentRef.setInput('buttons', buttons);
+      fixture.detectChanges();
+    }
+
+    it('renders the back button by default', async () => {
+      renderWithButtons(undefined);
+      await fixture.whenStable();
+      expect(fixture.nativeElement.querySelectorAll('[data-testid="back-btn"]').length).toBe(1);
+    });
+
+    it('removes the back button when buttons.clear is false', async () => {
+      renderWithButtons({ submit: { text: 'Go' }, clear: false });
+      await fixture.whenStable();
+      expect(fixture.nativeElement.querySelector('[data-testid="back-btn"]')).toBeNull();
+    });
+
+    it('keeps the back button when buttons.clear carries a custom label', async () => {
+      renderWithButtons({ submit: { text: 'Go' }, clear: { text: 'cancel_key' } });
+      fixture.detectChanges();
+      const back = fixture.nativeElement.querySelector('[data-testid="back-btn"]');
+      expect(back).toBeTruthy();
+      expect(back.textContent.trim()).toContain('cancel_key');
+    });
+  });
+
+  describe('crudFormTheme contract', () => {
+    /**
+     * @description Finds the rendered element carrying every class token of a theme slot.
+     * @summary Scans the fixture subtree for an element whose class list contains all tokens
+     * of the given class string, proving the slot renders token-complete through the DOM.
+     * @param {string} classes - The theme slot class string.
+     * @return {HTMLElement | null} The matching element, or null when absent.
+     */
+    function elementWithClasses(classes: string): HTMLElement | null {
+      const tokens = classes.split(' ');
+      const all = Array.from(fixture.nativeElement.querySelectorAll('*')) as HTMLElement[];
+      return all.find((el) => tokens.every((token) => el.classList.contains(token))) ?? null;
+    }
+
+    /**
+     * @description Asserts a theme slot renders token-complete on a single element.
+     * @param {string} classes - The theme slot class string.
+     * @return {void} Throws when no element carries every token.
+     */
+    function expectSlotRendered(classes: string): void {
+      const el = elementWithClasses(classes);
+      expect(el, `slot not rendered: "${classes}"`).toBeTruthy();
+      for (const token of classes.split(' ')) {
+        expect(el?.classList.contains(token)).toBe(true);
+      }
+    }
+
+    it('renders the right-aligned button grid slot in the editable form branch', () => {
+      fixture.detectChanges();
+      expectSlotRendered(crudFormTheme.buttonsGrid);
+    });
+
+    it('renders the same right-aligned button grid slot in the read-only branch', () => {
+      fixture.componentRef.setInput('operation', 'read');
+      fixture.detectChanges();
+      expectSlotRendered(crudFormTheme.buttonsGrid);
+    });
+
+    it('renders helper text from a static string or a model function', () => {
+      fixture.componentRef.setInput('helperText', 'common.back');
+      fixture.detectChanges();
+      let helper = fixture.nativeElement.querySelector('p');
+      expect(helper?.textContent).toContain('common.back');
+
+      fixture.componentRef.setInput(
+        'helperText',
+        (model: { name?: string } | undefined) => `Bound: ${model?.name ?? 'none'}`
+      );
+      fixture.detectChanges();
+      helper = fixture.nativeElement.querySelector('p');
+      expect(helper?.textContent).toContain('Bound: none');
+    });
   });
 });

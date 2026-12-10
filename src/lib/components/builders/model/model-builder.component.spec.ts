@@ -1,0 +1,265 @@
+/**
+ * @module lib/components/builders/model/model-builder.component.spec
+ * @description Reordering contract of the model builder property list.
+ * @summary Covers the drag-and-drop (and button) property reordering: the listed order and the
+ * custom order numbers stay in lockstep, and the BUILT MODEL carries that same order through its
+ * explicit `@uiorder` decorators — so dragging in the builder is exactly what the generated
+ * model renders as.
+ */
+
+import { TestBed } from '@angular/core/testing';
+import { readFileSync } from 'fs';
+import { join } from 'path';
+import { provideRouter } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
+import { provideTestEngine } from '../../../../tests/TestEngine';
+import { Model } from '@decaf-ts/decorator-validation';
+import { DcfModelBuilderComponent } from './model-builder.component';
+import { DcfCardComponent } from '../../card/card.component';
+import { DcfCrudFieldComponent } from '../../crud-field/crud-field.component';
+import { DcfCrudFormComponent } from '../../crud-form/crud-form.component';
+import { DcfCrudWizardComponent } from '../../crud-wizard/crud-wizard.component';
+import { DcfFieldsetComponent } from '../../fieldset/fieldset.component';
+import { DcfFileUploadComponent } from '../../file-upload/file-upload.component';
+import { DcfCheckboxComponent } from '../../form-elements/checkbox/checkbox.component';
+import { DcfInputFieldComponent } from '../../form-elements/input-field/input-field.component';
+import { DcfSelectComponent } from '../../form-elements/select/select.component';
+import { DcfTextAreaComponent } from '../../form-elements/text-area/text-area.component';
+import libEn from '../../../i18n/data/en.json';
+import libPt from '../../../i18n/data/pt.json';
+import { DcfListComponent } from '../../list/list.component';
+import { DcfSearchbarComponent } from '../../searchbar/searchbar.component';
+
+/**
+ * Reads the explicit `@uiorder` value the built model carries for one property.
+ * @param model - Built model instance.
+ * @param propName - Property name.
+ * @return The order value (`number`, `'first'`, `'last'`) or undefined when no uiorder exists.
+ */
+function uiOrderOf(model: Model, propName: string): unknown {
+  // uiDecorationOf is declared on Model by the ui-decorators module augmentation;
+  // with the explicit 'order' key it returns the raw order value
+  const reader = (
+    Model as unknown as {
+      uiDecorationOf: (ctor: unknown, prop: string, key?: string) => unknown;
+    }
+  ).uiDecorationOf;
+  return reader(model.constructor, propName, 'order');
+}
+
+function reorderEvent(
+  from: number,
+  to: number
+): CustomEvent<{ from: number; to: number; complete(): void }> & {
+  detail: { from: number; to: number; complete(): void };
+} {
+  return {
+    detail: { from, to, complete: () => undefined },
+  } as CustomEvent<{ from: number; to: number; complete(): void }> & {
+    detail: { from: number; to: number; complete(): void };
+  };
+}
+
+describe('DcfModelBuilderComponent — property reordering', () => {
+  it('keeps every static model-builder translation key in both catalogs', () => {
+    const sourceFiles = [
+      'src/lib/components/builders/model/model-builder.component.html',
+      'src/lib/components/builders/model/model-builder.component.ts',
+      'src/lib/components/builders/model/theme.ts',
+    ];
+    const keys = new Set(
+      sourceFiles.flatMap((file) =>
+        [...readFileSync(join(process.cwd(), file), 'utf8').matchAll(/component\.model_builder\.[\w.]+/g)]
+          .map(([key]) => key)
+          .filter((key) => !key.endsWith('.'))
+      )
+    );
+    const resolve = (catalog: unknown, key: string): unknown =>
+      key.split('.').reduce<unknown>((value, part) => {
+        if (!value || typeof value !== 'object') return undefined;
+        return (value as Record<string, unknown>)[part];
+      }, catalog);
+
+    expect(keys.size).toBeGreaterThan(0);
+    for (const key of keys) {
+      const enValue = resolve(libEn, key);
+      const ptValue = resolve(libPt, key);
+      if (enValue && typeof enValue === 'object') continue;
+      expect(enValue, `English catalog: ${key}`).toBeTypeOf('string');
+      expect(ptValue, `Portuguese catalog: ${key}`).toBeTypeOf('string');
+    }
+  });
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [
+        DcfModelBuilderComponent,
+        DcfCardComponent,
+        DcfCrudFieldComponent,
+        DcfCrudFormComponent,
+        DcfCrudWizardComponent,
+        DcfFieldsetComponent,
+        DcfFileUploadComponent,
+        DcfCheckboxComponent,
+        DcfInputFieldComponent,
+        DcfSelectComponent,
+        DcfTextAreaComponent,
+        DcfListComponent,
+        DcfSearchbarComponent,
+        TranslateModule.forRoot(),
+      ],
+      providers: [provideRouter([]), ...provideTestEngine()],
+    }).compileComponents();
+  });
+
+  function builderWithExampleProperties(): DcfModelBuilderComponent {
+    const builder = TestBed.createComponent(DcfModelBuilderComponent).componentInstance;
+    builder.loadExample();
+    return builder;
+  }
+
+  it('emits the trimmed model name exactly once after a successful build', () => {
+    const builder = builderWithExampleProperties();
+    builder.modelConfig.update((config) => ({ ...config, name: '  ParityModel  ' }));
+    const emitted: Record<string, unknown>[] = [];
+    builder.structuredOutputChange.subscribe((value) => emitted.push(value));
+
+    builder.buildModel();
+
+    expect(emitted).toEqual([{ model: 'ParityModel' }]);
+  });
+
+  it('does not emit when the model name is empty', () => {
+    const builder = TestBed.createComponent(DcfModelBuilderComponent).componentInstance;
+    const emitted: Record<string, unknown>[] = [];
+    builder.structuredOutputChange.subscribe((value) => emitted.push(value));
+
+    builder.buildModel();
+
+    expect(emitted).toEqual([]);
+  });
+
+  it('C1: reordering by drag repositions the list and renumbers the custom order field', () => {
+    const builder = builderWithExampleProperties();
+    const names = builder.properties().map((p) => p.name);
+    expect(names.length).toBeGreaterThanOrEqual(3);
+
+    builder.handleReorderProperties(reorderEvent(0, 2));
+    const reordered = builder.properties().map((p) => p.name);
+    expect(reordered[2]).toBe(names[0]);
+    expect(reordered.filter((n) => n !== names[0])).toEqual(names.filter((n) => n !== names[0]));
+
+    // the custom order number reflects the listed order: 1..n in list positions
+    builder.properties().forEach((prop, index) => {
+      expect(prop.layout.orderNum).toBe(index + 1);
+    });
+  });
+
+  it('C2: reordering with the same from/to is a no-op that keeps order numbers', () => {
+    const builder = builderWithExampleProperties();
+    const before = builder.properties().map((p) => [p.name, p.layout.orderNum]);
+    builder.handleReorderProperties(reorderEvent(1, 1));
+    const after = builder.properties().map((p) => [p.name, p.layout.orderNum]);
+    expect(after).toEqual(before);
+  });
+
+  it('C3: moving by the up/down buttons keeps orderNum in lockstep with the list', () => {
+    const builder = builderWithExampleProperties();
+    builder.moveProperty(2, -1);
+    const names = builder.properties().map((p) => p.name);
+    expect(names[1]).not.toBe(names[0]);
+    builder.properties().forEach((prop, index) => {
+      expect(prop.layout.orderNum).toBe(index + 1);
+    });
+  });
+
+  it('C4: the built model carries the dragged order as explicit uiorder decorators', () => {
+    const builder = builderWithExampleProperties();
+    // move the first listed property to the end, then build
+    builder.handleReorderProperties(reorderEvent(0, builder.properties().length - 1));
+    builder.buildModel();
+
+    const model = builder.builtModel();
+    expect(model).toBeTruthy();
+    builder.properties().forEach((prop, index) => {
+      expect(uiOrderOf(model as Model, prop.name)).toBe(index + 1);
+    });
+  });
+
+  it('C5: a property left with a manual numeric order renders that exact order in the model', () => {
+    const builder = builderWithExampleProperties();
+    const first = builder.properties()[0].name;
+    builder.handlePropertyField(0, 'layout', 'orderNum', 7);
+    builder.buildModel();
+    expect(uiOrderOf(builder.builtModel() as Model, first)).toBe(7);
+  });
+
+  describe('DcfModelBuilderComponent — S7 a11y contract', () => {
+    beforeEach(async () => {
+      await TestBed.configureTestingModule({
+        imports: [
+          DcfModelBuilderComponent,
+          DcfCardComponent,
+          DcfCrudFieldComponent,
+          DcfCrudFormComponent,
+          DcfCrudWizardComponent,
+          DcfFieldsetComponent,
+          DcfFileUploadComponent,
+          DcfCheckboxComponent,
+          DcfInputFieldComponent,
+          DcfSelectComponent,
+          DcfTextAreaComponent,
+          DcfListComponent,
+          DcfSearchbarComponent,
+          TranslateModule.forRoot(),
+        ],
+        providers: [provideRouter([]), ...provideTestEngine()],
+      }).compileComponents();
+    });
+
+    it('toggle name and expanded: the property toggle carries an accessible name and aria-expanded (C20)', async () => {
+      const fixture = TestBed.createComponent(DcfModelBuilderComponent);
+      fixture.componentInstance.loadExample();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      const toggle = fixture.nativeElement.querySelector('button[aria-expanded]') as HTMLButtonElement | null;
+      expect(toggle).toBeTruthy();
+      expect((toggle!.getAttribute('aria-label') ?? '').length).toBeGreaterThan(0);
+      expect(toggle!.getAttribute('aria-expanded')).toBe('false');
+      toggle!.click();
+      fixture.detectChanges();
+      expect(toggle!.getAttribute('aria-expanded')).toBe('true');
+    });
+
+    it('reorder keyboard: ArrowUp/ArrowDown on a focused handle moves the item and focus follows (C21)', async () => {
+      const fixture = TestBed.createComponent(DcfModelBuilderComponent);
+      fixture.componentInstance.loadExample();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      const handles = () =>
+        Array.from(fixture.nativeElement.querySelectorAll('[data-prop-handle] button')) as HTMLButtonElement[];
+      expect(handles().length).toBeGreaterThanOrEqual(3);
+      const namesBefore = fixture.componentInstance.properties().map((p) => p.name);
+
+      handles()[1].focus();
+      handles()[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+      fixture.detectChanges();
+      const namesAfter = fixture.componentInstance.properties().map((p) => p.name);
+      expect(namesAfter[0]).toBe(namesBefore[1]);
+      expect(document.activeElement).toBe(handles()[0]);
+
+      handles()[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+      fixture.detectChanges();
+      expect(fixture.componentInstance.properties().map((p) => p.name)).toEqual(namesBefore);
+      expect(document.activeElement).toBe(handles()[1]);
+
+      for (const handle of handles()) {
+        expect((handle.getAttribute('aria-label') ?? '').length).toBeGreaterThan(0);
+      }
+    });
+  });
+});

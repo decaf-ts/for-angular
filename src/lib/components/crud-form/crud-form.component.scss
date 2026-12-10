@@ -1,55 +1,57 @@
 .dcf-buttons-grid {
-  margin-top: var(--dcf-margin-medium);
-  margin-bottom: var(--dcf-margin);
+  display: flex;
+  gap: 0.75rem;
+  margin-top: var(--dcf-margin-medium, 1.5rem);
+  margin-bottom: var(--dcf-margin, 1rem);
 
-  &.dcf-flex {
-    @media (min-width: 577px) {
-      &.read,
-      &.delete {
-        flex-direction: row-reverse;
-      }
+  &.dcf-flex-right {
+    justify-content: flex-end;
+  }
+  &.dcf-flex-left {
+    justify-content: flex-start;
+  }
+
+  @media (max-width: 576px) {
+    flex-direction: column-reverse;
+    > div {
+      width: 100% !important;
     }
-    @media (max-width: 576px) {
-      flex-direction: column-reverse;
-      > div {
-        width: 100%;
-        + div {
-          margin-top: 1rem;
+
+    ::ng-deep {
+      .dcf-grid-small {
+        > div {
+          margin-left: 0px !important;
+          padding-left: 0px !important;
         }
       }
+      ngx-decaf-button,
+      button,
       ion-button {
         width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        button {
+          min-width: 100% !important;
+        }
       }
     }
   }
 }
 
 .dcf-form-grid {
+  width: 100%;
+
   &.create,
   &.update {
-    margin-top: var(--dcf-margin-small);
-    // border: 1px solid purple;
-    // padding: 0rem 0rem 0.325rem;
+    margin-top: var(--dcf-margin-small, 0.5rem);
   }
-  // padding: 1rem;
   .dcf-form-item {
-    // margin-bottom: 1.8rem;
     margin-top: 0px !important;
   }
   &.read {
     .dcf-form-item {
-      margin-bottom: var(--dcf-margin-small);
+      margin-bottom: var(--dcf-margin-small, 0.5rem);
     }
   }
 }
-
-// ::ng-deep {
-//   ngx-decaf-stepped-form .dcf-input-item {
-//     margin-bottom: 1.8rem;
-//     margin-top: 0px !important;
-//   }
-//   ngx-decaf-fieldset .dcf-input-item {
-//     margin-bottom: 1.8rem;
-//     margin-top: 0px !important;
-//   }
-// }

@@ -1,0 +1,22 @@
+<section
+  [class]="sectionClass()"
+  data-testid="section"
+  #component
+>
+  <ngx-decaf-layout
+    [className]="layoutClass()"
+    [children]="decoratedChildren()"
+    [session]="session()"
+    [includeHidden]="includeHidden()"
+    [isModalChild]="isModalChild()"
+    (listenEvent)="handleEvent($event)"
+    operation="read"
+    [match]="match()"
+    [gap]="gap()"
+    [flexMode]="modelProps()['flexMode'] || false"
+    [rows]="rows()"
+    [borders]="borders()"
+    [breakpoint]="breakpoint()"
+    [cols]="cols()"
+  />
+</section>

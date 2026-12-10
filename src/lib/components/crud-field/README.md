@@ -1,0 +1,93 @@
+# DcfCrudFieldComponent (`ngx-decaf-crud-field`)
+
+Guide for LLM agents using this component. Read this before writing consumer code or
+touching the component internals.
+
+## What it is
+
+Model-driven CRUD field adapter. Extends `DcfFormFieldDirective` (which extends
+`DcfBaseDirective`) and dispatches rendering to the production form elements based on
+the `type` input: password, textarea, radio, select (+ `multiple` -> multi-select),
+checkbox, file (+ `multiple` -> file-upload), everything else -> text input. Owns the
+reactive-form wiring: control resolution, value sync, dirty marking and error display.
+Registered for dynamic rendering via `@Dynamic()` — this is the component the Decaf
+renderer instantiates for `ui` decorated model properties.
+
+## Consumer API
+
+Usually rendered by the engine rather than by hand; direct use looks like:
+
+```html
+<ngx-decaf-crud-field
+  [name]="'propName'"          <!-- control key (see path below) -->
+  [path]="'child.propName'"    <!-- dot-notated control lookup path; overrides name -->
+  [type]="'password'"          <!-- text | password | textarea | radio | select | checkbox | file -->
+  [parentForm]="group"         <!-- or explicit parent FormGroup/FormControl -->
+  [options]="options"          <!-- radio/select/checkbox choices -->
+  [multiple]="false"           <!-- select -> multi-select, file -> file-upload -->
+  [accept]="['image/*']"       <!-- file fields only -->
+  [valueType]="'base64'"       <!-- file fields: 'base64' | 'files' -->
+  [maxFileSize]="1"            <!-- file fields, MB -->
+  [operation]="operation()"
+  (inputEvent)="..." (changeEvent)="..." (blurEvent)="..." (focusEvent)="..."
+/>
+```
+
+All base/directive inputs (`label`, `placeholder`, `value`, `required`, `readonly`,
+`disabled`, `minlength`, `maxlength`, `pattern`, `hint`, `className`, ...) come from
+`DcfFormFieldDirective`/`DcfBaseDirective` and are forwarded to the child element.
+`helperText` is also a form-field input; when non-empty, the component renders it below the
+control using the translated text.
+
+- Control resolution order (`ngOnInit`): `session()?.formGroup`, then the `parentForm`
+  input. Control is looked up with `path() || name()` — nested
+  fields sharing a leaf `name` need `path` to bind correctly.
+- `changeEvent` detail admits `{ value: (string|number)[] }` (multi-select selection
+  and grouped-checkbox full selection array), not just Ionic's string-only
+  `InputChangeEventDetail`. Grouped checkboxes MUST emit the full array —
+  `applyValue` re-applies `detail.value` to the control, so a single-option string
+  detail would clobber the array and uncheck the other options.
+- Checkbox groups serialize as arrays even when the initial control value is a
+  scalar. When that value is not already an array, options marked `checked: true`
+  seed the initial selection; standalone checkboxes keep boolean values.
+
+### Behavior contracts
+
+- Child events are forwarded through `handleChildInput/Change/Selection/Blur/Focus`;
+  every value path updates both the `value` signal and the FormControl, marking it
+  dirty when the value differs.
+- Multi-select children emit `selectionChangeEvent` (a plain array) — never
+  `changeEvent` — and the adapter re-wraps it as `{ value }`.
+- Errors: when the `error` model is true, renders `ngx-decaf-field-error` with
+  `errorMessage || getErrors()`. State sync subscribes to `StatusChangeEvent` /
+  `TouchedChangeEvent` on the control.
+- Multiple-file dispatch defaults `accept` to `['image/*']`.
+
+## Gotchas (do not regress)
+
+1. **Control lookup must stay `path() || name()`** (`controlLookupPath`): nested fields
+   under different child models can share the leaf `name`; a short-name lookup binds
+   them all to the wrong control.
+2. `multiple` is overloaded: select + multiple -> multi-select; file + multiple ->
+   file-upload. Adding new type dispatches must respect both.
+3. The wrapper renders only a visually hidden (sr-only) label — the visible label
+   belongs to the delegated child element.
+
+## Testing
+
+Spec: `crud-field.component.spec.ts` — engine registration, session/parentForm control
+resolution, every type dispatch (including multiple variants), file option forwarding,
+event forwarding, dirty marking and the theme contract. Run:
+
+```bash
+npm test -- --include="**/crud-field.component.spec.ts"
+```
+
+Stories: `src/stories/crud-field.stories.ts`.
+
+## Hidden fields
+
+`props.visibility.hidden === true` creates nothing (no component, control, column or `render` hook); authored `props.hidden` is read only by the legacy rule kept by AD-024: a field hidden on CREATE renders as read-only text outside CREATE (differs from upstream Variant-B, which renders an editable control).
+With `includeHidden: true` the node is created visually hidden, validated and submitted; the `render`
+hook stays skipped. Both flags are inherited by the subtree. Shared rule: `resolveDefinitionVisibility`
+(`src/lib/shared/helpers.ts`). Spec: `src/lib/engine/visibility.spec.ts`.

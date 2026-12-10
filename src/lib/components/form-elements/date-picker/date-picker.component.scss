@@ -1,0 +1,7 @@
+// Flatpickr (static mode) wraps the input in a runtime-injected `.flatpickr-wrapper`
+// with `display: inline-block`, which shrinks the input and breaks the absolutely
+// positioned icon anchored to the template wrapper. Stretching it restores the
+// input's `w-full` geometry, keeping the calendar (position: absolute) out of flow.
+:host ::ng-deep .flatpickr-wrapper {
+  width: 100%;
+}

@@ -1,0 +1,37 @@
+<div [class]="className()">
+  <span
+    [class]="elementClass()"
+    [attr.aria-live]="ariaLive()"
+  >
+    @if (startIconView().inline; as startIconInline) {
+      <span
+        class="mr-1"
+        [innerHTML]="startIconInline | safeHtml"
+      ></span>
+    } @else if (startIconView().name; as name) {
+      <ngx-decaf-icon
+        class="mr-1"
+        [name]="name"
+        size="small"
+      />
+    }
+    @if (content()) {
+      {{ content() }}
+    } @else {
+      <ng-content></ng-content>
+    }
+
+    @if (endIconView().inline; as endIconInline) {
+      <span
+        class="ml-1"
+        [innerHTML]="endIconInline | safeHtml"
+      ></span>
+    } @else if (endIconView().name; as name) {
+      <ngx-decaf-icon
+        class="ml-1"
+        [name]="name"
+        size="small"
+      />
+    }
+  </span>
+</div>

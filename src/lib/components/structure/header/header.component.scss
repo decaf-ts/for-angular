@@ -1,0 +1,26 @@
+/**
+ * Structural styles for DcfHeaderComponent.
+ *
+ * Colors come from Tailwind utilities in the template (with explicit `dark:` variants), so this
+ * sheet only owns layout the utilities cannot express cleanly on the host/shell pair.
+ */
+
+:host {
+  display: block;
+}
+
+header.dcf-header {
+  width: 100%;
+  min-height: var(--dcf-shell-header-height, 4rem);
+  box-sizing: border-box;
+}
+
+// Buttons rendered inside the header keep the clear-fill icon-button footprint.
+header.dcf-header ngx-decaf-button {
+  flex: none;
+}
+
+// The searchbar hides below the xl breakpoint via the template's hidden/xl:block utilities.
+header.dcf-header ngx-decaf-searchbar {
+  min-width: 0;
+}

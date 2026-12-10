@@ -1,75 +1,95 @@
-<div class="dcf-modal-confirm-body">
-  @if (alert) {
-    <div class="dcf-title-container">
-      <ngx-decaf-icon
-        name="ti-alert-square-rounded"
-        color="danger"
-      />
-
-      @if (title?.length) {
+<div
+  [class]="theme.body"
+  [class.dcf-modal-alert]="alert()"
+>
+  <div
+    [class]="theme.iconBadge + ' ' + badgeColorClasses"
+    aria-hidden="true"
+  >
+    <ngx-decaf-icon
+      [name]="badgeIcon"
+      size="22"
+    />
+  </div>
+  @if (alert()) {
+    <div [class]="theme.titleContainer">
+      @if (title().length) {
         <h2
-          class="dcf-title"
-          [innerHTML]="translatable ? (title | translate) : title"
+          [class]="theme.title"
+          [innerHTML]="translatable() ? (title()! | translate) : title()"
         ></h2>
       }
     </div>
   } @else {
     <h2
-      class="dcf-title"
-      [innerHTML]="translatable ? (title | translate) : title"
+      [class]="theme.title"
+      [innerHTML]="translatable() ? (title()! | translate) : title()"
     ></h2>
   }
 
-  <div class="dcf-content">
-    <div [innerHTML]="translatable ? (message | translate) : message"></div>
+  <div [class]="theme.content">
+    <div
+      [innerHTML]="translatable() ? (message()! | translate) : message()"
+    ></div>
   </div>
 
-  @if (requireConfirmCode) {
-    <div class="dcf-confirm-code-container">
+  @if (requireConfirmCode()) {
+    <div [class]="theme.confirmCodeContainer">
       <div
-        class="dcf-message"
-        [id]="uid + '-code-message'"
+        [class]="theme.message"
+        [id]="uid() + '-confirm-code-message'"
         [innerHTML]="
           'component.modal.confirm.code.message'
             | translate: { '0': confirmCode }
         "
       ></div>
-      <input
-        [attr.aria-label]="'component.modal.confirm.code.label' | translate"
-        [attr.aria-describedby]="uid + '-code-message'"
-        (input)="handleConfirmInputChanges($event)"
-        (blur)="handleConfirmInputChanges($event)"
-        [minlength]="confirmCode?.length"
-        [maxlength]="confirmCode?.length"
-        #confirmCodeComponent
+      <ngx-decaf-input
+        type="text"
+        size="small"
+        [className]="theme.codeInput"
+        [ariaDescribedBy]="uid() + '-confirm-code-message'"
+        [label]="'component.modal.confirm.code.label' | translate"
+        [autocomplete]="'one-time-code'"
+        [maxlength]="confirmCode.length"
+        (inputEvent)="handleConfirmInputChanges($event)"
       />
     </div>
   }
-  <div
-    class="dcf-buttons-grid dcf-grid dcf-grid-collapse dcf-flex dcf-flex-right"
-  >
-    @if (!alert) {
+  <div [class]="theme.buttonsGrid">
+    @if (alert()) {
+      @if (showConfirmButton()) {
+        <ngx-decaf-button
+          (clickEvent)="handleAction('cancel')"
+          [color]="buttonColor() ?? 'primary'"
+        >
+          {{ locale() + '.confirm.buttons.ok' | translate }}
+        </ngx-decaf-button>
+      }
+    } @else {
       <div>
-        @if (showCancelButton) {
-          <ion-button
+        @if (showCancelButton()) {
+          <ngx-decaf-button
             fill="clear"
-            (click)="handleAction('cancel')"
-            color="primary"
+            color="default"
+            (clickEvent)="handleAction('cancel')"
           >
-            {{ locale + '.confirm.buttons.cancel' | translate }}
-          </ion-button>
+            {{ locale() + '.confirm.buttons.cancel' | translate }}
+          </ngx-decaf-button>
         }
       </div>
 
       <div>
-        @if (showConfirmButton) {
-          <ion-button
-            (click)="handleAction()"
-            [color]="role === OperationKeys.DELETE ? 'danger' : 'primary'"
+        @if (showConfirmButton()) {
+          <ngx-decaf-button
+            (clickEvent)="handleAction()"
+            [color]="buttonColor() ?? 'danger'"
             [disabled]="!allowSubmit"
-            [attr.aria-describedby]="requireConfirmCode ? uid + '-code-message' : null"
-            [innerHTML]="locale + '.confirm.buttons.confirm' | translate"
-          ></ion-button>
+            [ariaDescribedBy]="
+              requireConfirmCode() ? uid() + '-confirm-code-message' : undefined
+            "
+          >
+            {{ locale() + '.confirm.buttons.confirm' | translate }}
+          </ngx-decaf-button>
         }
       </div>
     }

@@ -1,0 +1,85 @@
+<div class="space-y-1">
+  @if (label()) {
+    <label
+      [attr.for]="inputId()"
+      class="text-sm font-medium text-gray-700 dark:text-gray-300"
+    >
+      {{ label() | translate }}
+    </label>
+  }
+  @if (resolvedFormGroup) {
+    <div
+      [formGroup]="resolvedFormGroup"
+      #container
+    >
+      <input
+        #component
+        [id]="inputId()"
+        [name]="name() || null"
+        type="range"
+        [min]="min()"
+        [max]="max()"
+        [step]="step()"
+        [value]="value()"
+        [disabled]="disabled()"
+        [formControlName]="name()"
+        [attr.aria-label]="
+          label() ? null : ('component.range.aria_label' | translate)
+        "
+        [attr.aria-valuenow]="value()"
+        [attr.aria-invalid]="error() ? true : null"
+        [attr.aria-describedby]="error() ? name() + '-error' : null"
+        [class]="elementClass"
+        [style.--dcf-range-fill]="fillPercent()"
+        (input)="handleInput($event)"
+        (change)="handleChange($event)"
+        (blur)="blurEvent.emit($event)"
+        (focus)="focusEvent.emit($event)"
+      />
+    </div>
+  } @else {
+    <input
+      #container
+      #component
+      [id]="inputId()"
+      [name]="name() || null"
+      type="range"
+      [min]="min()"
+      [max]="max()"
+      [step]="step()"
+      [value]="value()"
+      [disabled]="disabled()"
+      [attr.aria-label]="
+        label() ? null : ('component.range.aria_label' | translate)
+      "
+      [attr.aria-valuenow]="value()"
+      [attr.aria-invalid]="error() ? true : null"
+      [attr.aria-describedby]="error() ? name() + '-error' : null"
+      [class]="elementClass"
+      [style.--dcf-range-fill]="fillPercent()"
+      (input)="handleInput($event)"
+      (change)="handleChange($event)"
+      (blur)="blurEvent.emit($event)"
+      (focus)="focusEvent.emit($event)"
+    />
+  }
+  @if (showValue()) {
+    <p
+      [class]="theme.feedback"
+      data-testid="range-value"
+      aria-hidden="true"
+    >
+      {{ value() }}{{ valueSuffix() }}
+    </p>
+  }
+  @if (error() && !inCrudField) {
+    <ngx-decaf-field-error
+      [error]="
+        errorMessage || getErrors() || (hint() || helperText() | translate)
+      "
+      [errorId]="name() + '-error'"
+    />
+  } @else if (hint() || helperText()) {
+    <p>{{ hint() || helperText() | translate }}</p>
+  }
+</div>

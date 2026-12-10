@@ -1,0 +1,262 @@
+/**
+ * @module lib/components/structure/shell/shell.component.spec
+ * @description Unit tests for DcfShellComponent.
+ * @summary Validates the shell contract: the split-pane → imenu + content column structure
+ * (header on top, router outlet below, no `ion-app`), the {@link ShellModel} defaults equal
+ * to the application shell, model-driven re-render, the {@link NgxMenuService} bridge
+ * (visible() gating the imenu, collapsed/fixed two-way state) and the theme class contract.
+ */
+
+import { Component, provideZonelessChangeDetection } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { provideRouter } from '@angular/router';
+import { provideIonicAngular } from '@ionic/angular';
+import { TranslateModule } from '@ngx-translate/core';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { DECAF_MENU_CONFIG } from '../../../shared/constants';
+import type { MenuBuildHandler, MenuFilterHandler, MenuRefreshHandler } from '../../../shared/types';
+import { DcfIMenuComponent } from '../../imenu/imenu.component';
+import { DcfLogoComponent } from '../../utils/logo/logo.component';
+import { NgxMenuService } from '../../../services/menu/menu.service';
+import { DcfHeaderComponent } from '../header/header.component';
+import { DcfShellComponent } from './shell.component';
+import { shellTheme } from './theme';
+import { ShellHeader, ShellLogo, ShellMenu, ShellModel } from './ShellModel';
+
+@Component({
+  standalone: true,
+  template: '<div id="dummy">Dummy</div>',
+})
+class DummyComponent {}
+
+describe('DcfShellComponent', () => {
+  const fixtures: Array<{ destroy: () => void; nativeElement: HTMLElement }> = [];
+
+  beforeEach(async () => {
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({
+      imports: [TranslateModule.forRoot(), DcfShellComponent],
+      providers: [
+        provideZonelessChangeDetection(),
+        provideIonicAngular(),
+        provideRouter([{ path: '**', component: DummyComponent }]),
+      ],
+    }).compileComponents();
+  });
+
+  afterEach(async () => {
+    for (const fixture of fixtures.splice(0)) {
+      fixture.destroy();
+      fixture.nativeElement.remove();
+    }
+    expect(document.querySelectorAll('ion-menu')).toHaveLength(0);
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    vi.restoreAllMocks();
+  });
+
+  /** Renders a fresh shell fixture and flushes the first zoneless cycle. */
+  async function renderShell(): Promise<ReturnType<typeof TestBed.createComponent<DcfShellComponent>>> {
+    const fixture = TestBed.createComponent(DcfShellComponent);
+    fixtures.push(fixture);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    return fixture;
+  }
+
+  it('C1: renders split pane → imenu + content column (header on top, router outlet below) with no ion-app', async () => {
+    const fixture = await renderShell();
+    const el = fixture.nativeElement as HTMLElement;
+    const splitPane = el.querySelector('ion-split-pane');
+    expect(splitPane).toBeTruthy();
+    expect(splitPane?.querySelector('ngx-decaf-imenu')).toBeTruthy();
+    expect(splitPane?.querySelector('ngx-decaf-header')).toBeTruthy();
+    expect(splitPane?.querySelector('.dcf-shell-content ion-router-outlet')).toBeTruthy();
+    expect(el.querySelector('ion-app')).toBeNull();
+  });
+
+  it('C2: applies the ShellModel defaults (split-pane when, glass menu, header controls)', async () => {
+    const fixture = await renderShell();
+    const el = fixture.nativeElement as HTMLElement;
+    const splitPane = el.querySelector('ion-split-pane') as (HTMLElement & { when?: string }) | null;
+    expect(splitPane?.when).toBe('(min-width: 1200px)');
+    const imenu = fixture.debugElement.query(By.directive(DcfIMenuComponent)).componentInstance as DcfIMenuComponent;
+    expect(imenu.glassEffect()).toBe(true);
+    const header = fixture.debugElement.query(By.directive(DcfHeaderComponent)).componentInstance as DcfHeaderComponent;
+    expect(header.showSearch()).toBe(true);
+    expect(header.showThemeButton()).toBe(true);
+    expect(header.showLangButton()).toBe('icon');
+    expect(header.searchBreakpoint()).toBe('xl');
+
+    const logo = fixture.debugElement.query(By.directive(DcfLogoComponent)).componentInstance as DcfLogoComponent;
+    expect(logo.logoWidth()).toBeUndefined();
+    expect(logo.logoHeight()).toBeUndefined();
+    expect(logo.iconSize()).toBeUndefined();
+    expect(logo.alt()).toBeUndefined();
+    expect((fixture.nativeElement as HTMLElement).querySelector('.dcf-logo-icon')?.classList.contains('w-8')).toBe(
+      true
+    );
+    expect((fixture.nativeElement as HTMLElement).querySelector('.dcf-logo-full img')?.classList.contains('w-28')).toBe(
+      true
+    );
+    expect((fixture.nativeElement as HTMLElement).querySelector('.dcf-logo-full img')?.getAttribute('alt')).toBe(
+      'Logo'
+    );
+  });
+
+  it('passes optional logo sizing and alternative text from ShellLogo to the rendered images', async () => {
+    const fixture = TestBed.createComponent(DcfShellComponent);
+    fixtures.push(fixture);
+    fixture.componentInstance.model.set(
+      new ShellModel({
+        logo: new ShellLogo({ logoWidth: 150, logoHeight: 69, iconSize: '2.5rem', alt: 'Acme brand' }),
+      })
+    );
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const icon = el.querySelector('.dcf-logo-icon') as HTMLImageElement;
+    const fullLogos = Array.from(el.querySelectorAll('.dcf-logo-full img')) as HTMLImageElement[];
+    expect(icon.style.width).toBe('2.5rem');
+    expect(icon.style.height).toBe('2.5rem');
+    expect(icon.alt).toBe('Acme brand');
+    expect(fullLogos).toHaveLength(2);
+    for (const image of fullLogos) {
+      expect(image.style.width).toBe('150px');
+      expect(image.style.height).toBe('69px');
+      expect(image.alt).toBe('Acme brand');
+    }
+  });
+
+  it('C3: changing the model re-renders the hosted inputs', async () => {
+    const fixture = await renderShell();
+    fixture.componentInstance.model.set(
+      new ShellModel({
+        menu: new ShellMenu({ when: '(min-width: 900px)', glassEffect: false }),
+        header: new ShellHeader({ showSearch: false, showLangButton: 'full' }),
+      })
+    );
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const splitPane = el.querySelector('ion-split-pane') as (HTMLElement & { when?: string }) | null;
+    expect(splitPane?.when).toBe('(min-width: 900px)');
+    const imenu = fixture.debugElement.query(By.directive(DcfIMenuComponent)).componentInstance as DcfIMenuComponent;
+    expect(imenu.glassEffect()).toBe(false);
+    const header = fixture.debugElement.query(By.directive(DcfHeaderComponent)).componentInstance as DcfHeaderComponent;
+    expect(header.showSearch()).toBe(false);
+    expect(header.showLangButton()).toBe('full');
+  });
+
+  it('marks the header as mobile only when ShellHeader.mobileOnly is set', async () => {
+    const fixture = await renderShell();
+    const header = (): HTMLElement => fixture.nativeElement.querySelector('ngx-decaf-header');
+    expect(header().classList).not.toContain('dcf-shell-header-mobile-only');
+
+    fixture.componentInstance.model.set(new ShellModel({ header: new ShellHeader({ mobileOnly: true }) }));
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(header().classList).toContain('dcf-shell-header-mobile-only');
+  });
+
+  it('passes DECAF_MENU_CONFIG handlers to the imenu inputs', async () => {
+    const filter: MenuFilterHandler = () => true;
+    const build: MenuBuildHandler = () => [];
+    const refresh: MenuRefreshHandler = () => undefined;
+    TestBed.overrideProvider(DECAF_MENU_CONFIG, { useValue: { handlers: { filter, build, refresh } } });
+
+    const fixture = await renderShell();
+    const imenu = fixture.debugElement.query(By.directive(DcfIMenuComponent)).componentInstance as DcfIMenuComponent;
+
+    expect(imenu.filterHandler()).toBe(filter);
+    expect(imenu.buildHandler()).toBe(build);
+    expect(imenu.refreshHandler()).toBe(refresh);
+  });
+
+  it('ShellModel.menu.filterHandler overrides the config filter', async () => {
+    const configFilter: MenuFilterHandler = () => false;
+    const modelFilter: MenuFilterHandler = () => true;
+    const build: MenuBuildHandler = () => [];
+    const refresh: MenuRefreshHandler = () => undefined;
+    TestBed.overrideProvider(DECAF_MENU_CONFIG, {
+      useValue: { handlers: { filter: configFilter, build, refresh } },
+    });
+
+    const fixture = TestBed.createComponent(DcfShellComponent);
+    fixtures.push(fixture);
+    fixture.componentInstance.model.set(new ShellModel({ menu: new ShellMenu({ filterHandler: modelFilter }) }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const imenu = fixture.debugElement.query(By.directive(DcfIMenuComponent)).componentInstance as DcfIMenuComponent;
+
+    expect(imenu.filterHandler()).toBe(modelFilter);
+    expect(imenu.buildHandler()).toBe(build);
+    expect(imenu.refreshHandler()).toBe(refresh);
+  });
+
+  it('C4: NgxMenuService.visible() false removes the imenu but keeps the header, and the content takes the full width', async () => {
+    const menuService = TestBed.inject(NgxMenuService);
+    const fixture = await renderShell();
+    expect(fixture.nativeElement.querySelector('ngx-decaf-imenu')).toBeTruthy();
+
+    menuService.visible.set(false);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('ngx-decaf-imenu')).toBeNull();
+    expect(el.querySelector('ngx-decaf-header')).toBeTruthy();
+    const content = el.querySelector('.dcf-shell') as HTMLElement | null;
+    expect(content?.classList.contains(shellTheme.shellFull)).toBe(true);
+
+    menuService.visible.set(true);
+    fixture.detectChanges();
+    expect(el.querySelector('ngx-decaf-imenu')).toBeTruthy();
+    expect(el.querySelector('ngx-decaf-header')).toBeTruthy();
+    expect((el.querySelector('.dcf-shell') as HTMLElement).classList.contains(shellTheme.shellFull)).toBe(false);
+  });
+
+  it('hides the header when headerVisible() is false while keeping the visible menu', async () => {
+    const menuService = TestBed.inject(NgxMenuService);
+    const fixture = await renderShell();
+    menuService.headerVisible.set(false);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('ngx-decaf-imenu')).toBeTruthy();
+    expect(el.querySelector('ngx-decaf-header')).toBeNull();
+  });
+
+  it('C5: bridges NgxMenuService collapsed/fixed state onto the split pane', async () => {
+    const menuService = TestBed.inject(NgxMenuService);
+    const fixture = await renderShell();
+    menuService.collapsed.set(true);
+    menuService.fixed.set(true);
+    fixture.detectChanges();
+    const splitPane = fixture.nativeElement.querySelector('ion-split-pane') as HTMLElement;
+    expect(splitPane.classList.contains('dcf-collapsed')).toBe(true);
+    expect(splitPane.classList.contains('dcf-fixed')).toBe(true);
+  });
+
+  it('C6: carries the theme class contract on the shell slots', async () => {
+    const fixture = await renderShell();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector(`ion-split-pane .${shellTheme.shell}`)).toBeTruthy();
+    expect(el.querySelector(`.${shellTheme.header}`)).toBeTruthy();
+    expect(el.querySelector(`.${shellTheme.content}`)).toBeTruthy();
+  });
+
+  it('C7: falls back to the ShellModel defaults when a modelId cannot be read from a repository', async () => {
+    const fixture = TestBed.createComponent(DcfShellComponent);
+    fixtures.push(fixture);
+    fixture.componentInstance.modelId.set('main');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('ngx-decaf-imenu')).toBeTruthy();
+    const splitPane = el.querySelector('ion-split-pane') as (HTMLElement & { when?: string }) | null;
+    expect(splitPane?.when).toBe('(min-width: 1200px)');
+  });
+});

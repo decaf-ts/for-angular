@@ -1,43 +1,110 @@
 /**
- * @module module:lib/components/searchbar/searchbar.component
+ * @module lib/components/searchbar/searchbar.component
  * @description Searchbar component module.
- * @summary Exposes `SearchbarComponent` providing a configurable search input with
+ * @summary Exposes `DcfSearchbarComponent` providing a configurable search input with
  * debouncing, clear/cancel handling and optional global window events. Use this
  * component to add search UI across lists and pages.
  *
- * @link {@link SearchbarComponent}
+ * @link {@link DcfSearchbarComponent}
  */
 
-import { Component, EventEmitter, HostListener, Input, OnInit, Output } from '@angular/core';
+/*
+ * MIGRATION NOTES (from for-angular searchbar.component.ts / html / scss):
+ *
+ * 1. The upstream `modelName` input maps onto the base `name` input, and indexes resolve
+ *    through `Model.defaultQueryAttributes(...)` exactly as upstream does (spec plan door 3,
+ *    2026-09-22).
+ * 2. Upstream `@Input()` properties are signal inputs here (repo-wide convention); `isVisible`
+ *    is a writable model because the visibility handler reassigns it. `placeholder` (2026-09-22)
+ *    deviates from upstream's defaulted `@Input()`: it is a plain optional consumer input, and
+ *    the template renders the `resolvedPlaceholder` computed (consumer value when bound, else the
+ *    `translatedPlaceholder` signal fed by `ngOnInit`). The earlier sentinel-equality design could
+ *    not distinguish a bound literal `'Search'` from the unset default.
+ * 3. Upstream `@HostListener('window:toggleSearchbarVisibility')` becomes a `fromEvent`
+ *    subscription with `takeUntilDestroyed()` in the constructor. The 125 ms focus deferral
+ *    uses a `timer` subscription bound to `DestroyRef` instead of a bare `setTimeout`, and
+ *    focuses the component's own visible input (no hidden ion-searchbar anymore).
+ * 4. `autocomplete` and `type` are bound straight onto the visible native input, coalescing
+ *    their possibly-undefined signal values with template defaults.
+ * 5. Upstream inherited `indexes` from the repository directive chain; locally it is a plain
+ *    component-local field (L-011) because the searchbar never queries a repository.
+ * 6. The base `component` viewChild is redeclared with `{ read: ElementRef }`: the `#component`
+ *    reference sits on an `ion-searchbar` component host, so the default read resolves to the
+ *    Ionic wrapper instance and `.nativeElement` (needed by `search()` and `setFocus()`) would
+ *    be `undefined`.
+ */
+
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  OnInit,
+  computed,
+  inject,
+  input,
+  model,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Model } from '@decaf-ts/decorator-validation';
-import { IonSearchbar } from '@ionic/angular/standalone';
-import { AutocompleteTypes, PredefinedColors } from '@ionic/core';
-import { TranslatePipe } from '@ngx-translate/core';
-import { getModelAndRepository } from '../../engine';
-import { NgxComponentDirective } from '../../engine/NgxComponentDirective';
-import { windowEventEmitter } from '../../utils/helpers';
+import type { AutocompleteTypes, PredefinedColors } from '@ionic/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { fromEvent, timer } from 'rxjs';
+import { DcfBaseDirective } from '../../directives/base/base.directive';
+import { Dynamic } from '../../engine/decorators';
+import { getModelAndRepository } from '../../engine/helpers';
+import { getWindow, windowEventEmitter } from '../../shared/helpers';
+import type { InputFieldSize } from '../../shared/types';
+import { DcfButtonComponent } from '../button/button.component';
+import { DcfIconComponent } from '../icon/icon.component';
+import type { DebounceReturnType, ISearchbarTheme } from './theme';
+import { searchbarTheme } from './theme';
 
 /**
  * @description Searchbar component for Angular applications.
  * @summary The SearchbarComponent provides a highly customizable search input field with comprehensive
- * options for appearance, behavior, and interaction patterns. It extends NgxBaseComponentDirective to inherit
+ * options for appearance, behavior, and interaction patterns. It extends DcfBaseDirective to inherit
  * common functionality and implements OnInit for proper lifecycle management. This component features
  * debounced input handling, window event integration, visibility controls, and extensive styling options.
  * It's designed to be flexible and adaptable to different search requirements within modern web applications.
  *
- * @class SearchbarComponent
- * @extends {NgxBaseComponentDirective}
+ * @example
+ * ```typescript
+ * <ngx-decaf-searchbar
+ *   [model]="User"
+ *   (searchEvent)="handleSearch($event)">
+ * </ngx-decaf-searchbar>
+ * ```
+ *
+ * @class DcfSearchbarComponent
+ * @extends {DcfBaseDirective}
  * @implements {OnInit}
- * @memberOf SearchbarComponent
+ * @memberOf DcfSearchbarComponent
  */
+@Dynamic()
 @Component({
   selector: 'ngx-decaf-searchbar',
   templateUrl: './searchbar.component.html',
-  styleUrls: ['./searchbar.component.scss'],
+  styleUrl: './searchbar.component.scss',
   standalone: true,
-  imports: [IonSearchbar, TranslatePipe],
+  imports: [DcfIconComponent, DcfButtonComponent, TranslatePipe],
 })
-export class SearchbarComponent extends NgxComponentDirective implements OnInit {
+export class DcfSearchbarComponent extends DcfBaseDirective implements OnInit {
+  /** @description Theme classes consumed by the search bar template. */
+  protected override get theme(): ISearchbarTheme {
+    return searchbarTheme;
+  }
+
+  /**
+   * @description Reference to the component's own visible input element.
+   * @summary Used by `setFocus`, the deferred visibility-toggle focus and the ⌘K/Ctrl+K
+   * shortcut handler.
+   * @type {Signal<ElementRef<HTMLInputElement> | undefined>}
+   */
+  readonly visibleInput = viewChild('visibleInput', { read: ElementRef });
+
   /**
    * @description The mode of the searchbar.
    * @summary Determines the visual style of the searchbar, either iOS or Material Design.
@@ -54,12 +121,11 @@ export class SearchbarComponent extends NgxComponentDirective implements OnInit 
    * suggesting previously entered values or common inputs. Setting to 'off' disables
    * this feature for privacy or security reasons.
    *
-   * @type {AutocompleteTypes | undefined}
+   * @type {InputSignal<AutocompleteTypes | undefined>}
    * @default "off"
-   * @memberOf SearchbarComponent
+   * @memberOf DcfSearchbarComponent
    */
-  @Input()
-  autocomplete: AutocompleteTypes | undefined = 'off';
+  readonly autocomplete = input<AutocompleteTypes | undefined>('off');
 
   /**
    * @description The autocorrect attribute for the searchbar input.
@@ -67,12 +133,11 @@ export class SearchbarComponent extends NgxComponentDirective implements OnInit 
    * When enabled, the browser will automatically correct spelling mistakes as the user types.
    * This is typically disabled for search fields to preserve the user's exact search terms.
    *
-   * @type {"on" | "off"}
+   * @type {InputSignal<'on' | 'off'>}
    * @default "off"
-   * @memberOf SearchbarComponent
+   * @memberOf DcfSearchbarComponent
    */
-  @Input()
-  autocorrect: 'on' | 'off' = 'off';
+  readonly autocorrect = input<'on' | 'off'>('off');
 
   /**
    * @description Whether the searchbar should animate.
@@ -80,12 +145,11 @@ export class SearchbarComponent extends NgxComponentDirective implements OnInit 
    * When enabled, the searchbar will use smooth animations for state changes, providing a more
    * polished user experience. This affects transitions like showing/hiding the component.
    *
-   * @type {boolean}
+   * @type {InputSignal<boolean>}
    * @default true
-   * @memberOf SearchbarComponent
+   * @memberOf DcfSearchbarComponent
    */
-  @Input()
-  animated: boolean = true;
+  readonly animated = input<boolean>(true);
 
   /**
    * @description The text for the cancel button.
@@ -94,203 +158,257 @@ export class SearchbarComponent extends NgxComponentDirective implements OnInit 
    * indication of how to dismiss the search interface. The text can be customized for
    * different languages and cultural contexts.
    *
-   * @type {string}
+   * @type {InputSignal<string>}
    * @default "Cancel"
-   * @memberOf SearchbarComponent
+   * @memberOf DcfSearchbarComponent
    */
-  @Input()
-  buttonCancelText: string = 'Cancel';
+  readonly buttonCancelText = input<string>('Cancel');
 
   /**
+   * @deprecated No longer applied anywhere: the clear button always renders the Tabler `x`
+   * icon through `ngx-decaf-icon`. Kept for API compatibility only.
    * @description The icon to use for the clear button.
    * @summary Specifies the icon to be displayed for the clear button of the searchbar.
-   * @type {string | undefined}
+   * @type {InputSignal<string | undefined>}
    * @default undefined
-   * @memberOf SearchbarComponent
+   * @memberOf DcfSearchbarComponent
    */
-  @Input()
-  clearIcon: string | undefined = undefined;
+  readonly clearIcon = input<string | undefined>(undefined);
 
   /**
+   * @deprecated Ionic theming is gone with the hidden ion-searchbar; the shell is styled with
+   * Tailwind. Kept for API compatibility only.
    * @description The color of the searchbar.
    * @summary Specifies the color theme to be applied to the searchbar.
-   * @type {string | undefined}
+   * @type {InputSignal<string | undefined>}
    * @default undefined
-   * @memberOf SearchbarComponent
+   * @memberOf DcfSearchbarComponent
    */
-  @Input()
-  color: string | undefined = undefined;
+  readonly color = input<string | undefined>(undefined);
 
   /**
    * @description The amount of time, in milliseconds, to wait to trigger the `ionChange` event after each keystroke.
    * @summary Controls the debounce time for the search input to reduce the frequency of event emissions.
-   * @type {number}
+   * @type {InputSignal<number>}
    * @default 500
-   * @memberOf SearchbarComponent
+   * @memberOf DcfSearchbarComponent
    */
-  @Input()
-  debounce: number = 500;
+  readonly debounce = input<number>(500);
 
   /**
    * @description Whether the searchbar is disabled.
    * @summary Controls whether the searchbar is interactive or not.
-   * @type {boolean}
+   * @type {InputSignal<boolean>}
    * @default false
-   * @memberOf SearchbarComponent
+   * @memberOf DcfSearchbarComponent
    */
-  @Input()
-  disabled: boolean = false;
+  readonly disabled = input<boolean>(false);
 
   /**
    * @description A hint to the browser for which enter key to display.
    * @summary Specifies the type of action that will be performed when the enter key is pressed.
-   * @type {"search" | "enter" | "done" | "go" | "next" | "previous" | "send" | undefined}
+   * @type {InputSignal<'search' | 'enter' | 'done' | 'go' | 'next' | 'previous' | 'send' | undefined>}
    * @default "enter"
-   * @memberOf SearchbarComponent
+   * @memberOf DcfSearchbarComponent
    */
-  @Input()
-  enterkeyhint: 'search' | 'enter' | 'done' | 'go' | 'next' | 'previous' | 'send' | undefined = 'enter';
+  readonly enterkeyhint = input<'search' | 'enter' | 'done' | 'go' | 'next' | 'previous' | 'send' | undefined>('enter');
 
   /**
    * @description The input mode for the searchbar.
    * @summary Specifies the type of data that might be entered by the user while editing the element or its contents.
-   * @type {"text" | "search" | "none" | "email" | "tel" | "url" | "numeric" | "decimal" | undefined}
+   * @type {InputSignal<'text' | 'search' | 'none' | 'email' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined>}
    * @default 'search'
-   * @memberOf SearchbarComponent
+   * @memberOf DcfSearchbarComponent
    */
-  @Input()
-  inputmode: 'text' | 'search' | 'none' | 'email' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined = 'search';
+  readonly inputmode = input<'text' | 'search' | 'none' | 'email' | 'tel' | 'url' | 'numeric' | 'decimal' | undefined>(
+    'search'
+  );
 
   /**
    * @description The placeholder for the searchbar input.
-   * @summary Specifies the placeholder text to be displayed in the searchbar when it's empty.
-   * @type {string}
-   * @default "Search"
-   * @memberOf SearchbarComponent
-   */
-  @Input()
-  placeholder: string = 'Search';
-
-  /**
-   * @description Accessible name for the search input.
-   * @summary Forwarded to the searchbar as `aria-label`. Placeholders are a weak
-   * accessible name (WCAG 3.3.2), so consumers should set this for screen-reader users.
-   * @type {string | undefined}
+   * @summary Optional consumer override for the placeholder text displayed in the searchbar when
+   * it's empty. When bound, its value is used verbatim - including the literal `'Search'`; when
+   * unbound, the template renders the `resolvedPlaceholder` computed instead, which resolves the
+   * translated `component.searchbar.search` catalog key, or the translated
+   * `component.searchbar.search_by` key plus the searchable field labels when a bound model
+   * resolves default query attributes (AC 2).
+   *
+   * @type {InputSignal<string | undefined>}
    * @default undefined
-   * @memberOf SearchbarComponent
+   * @memberOf DcfSearchbarComponent
    */
-  @Input()
-  ariaLabel: string | undefined;
+  readonly placeholder = input<string | undefined>(undefined);
 
   /**
    * @description The icon to use for the search button.
-   * @summary Specifies the icon to be displayed for the search button of the searchbar.
-   * @type {string | undefined}
+   * @summary Tabler icon name rendered on the left edge of the shell through `ngx-decaf-icon`;
+   * a trailing `-outline` suffix is stripped (the sprite carries base names only), defaulting
+   * to `search`.
+   * @type {InputSignal<string | undefined>}
    * @default "search-outline"
-   * @memberOf SearchbarComponent
+   * @memberOf DcfSearchbarComponent
    */
-  @Input()
-  searchIcon: string | undefined = 'search-outline';
+  readonly searchIcon = input<string | undefined>('search-outline');
 
   /**
    * @description When to show the cancel button.
    * @summary Controls the visibility of the cancel button in different states of the searchbar.
-   * @type {"always" | "focus" | "never"}
+   * @type {InputSignal<'always' | 'focus' | 'never'>}
    * @default "never"
-   * @memberOf SearchbarComponent
+   * @memberOf DcfSearchbarComponent
    */
-  @Input()
-  showCancelButton: 'always' | 'focus' | 'never' = 'never';
+  readonly showCancelButton = input<'always' | 'focus' | 'never'>('never');
+
+  /**
+   * @description Size of the search bar.
+   * @summary Selects the shell height and the input font size from `theme.size`,
+   * with the same values as the input field component.
+   * @type {InputSignal<InputFieldSize>}
+   * @default "default"
+   */
+  readonly size = input<InputFieldSize>('default');
+
+  /**
+   * @description Whether the search bar shows the keyboard-shortcut badge.
+   * @summary Renders the `⌘ K` badge on the right edge of the shell, mirroring the TailAdmin
+   * header search. When enabled, Ctrl+K / ⌘K focuses the input and selects its text; the badge
+   * itself stays non-interactive. Off by default.
+   * @type {InputSignal<boolean>}
+   * @default false
+   */
+  readonly showShortcutBadge = input<boolean>(false);
 
   /**
    * @description When to show the clear button.
    * @summary Controls the visibility of the clear button in different states of the searchbar.
-   * @type {"always" | "focus" | "never"}
+   * @type {InputSignal<'always' | 'focus' | 'never'>}
    * @default "focus"
-   * @memberOf SearchbarComponent
+   * @memberOf DcfSearchbarComponent
    */
-  @Input()
-  showClearButton: 'always' | 'focus' | 'never' = 'focus';
+  readonly showClearButton = input<'always' | 'focus' | 'never'>('focus');
 
   /**
    * @description Whether to enable spellcheck on the searchbar input.
    * @summary Controls whether the browser's spellcheck feature is enabled for the searchbar input.
-   * @type {boolean}
+   * @type {InputSignal<boolean>}
    * @default false
-   * @memberOf SearchbarComponent
+   * @memberOf DcfSearchbarComponent
    */
-  @Input()
-  spellcheck: boolean = false;
+  readonly spellcheck = input<boolean>(false);
 
   /**
    * @description The type of input to use for the searchbar.
    * @summary Specifies the type of control to display for the searchbar input.
-   * @type {"number" | "text" | "search" | "email" | "password" | "tel" | "url" | undefined}
+   * @type {InputSignal<'number' | 'text' | 'search' | 'email' | 'password' | 'tel' | 'url' | undefined>}
    * @default "search"
-   * @memberOf SearchbarComponent
+   * @memberOf DcfSearchbarComponent
    */
-  @Input()
-  type: 'number' | 'text' | 'search' | 'email' | 'password' | 'tel' | 'url' | undefined = 'search';
-
-  /**
-   * @description The value of the searchbar input.
-   * @summary Specifies the current value of the searchbar input.
-   * @type {null | string | undefined}
-   * @default ""
-   * @memberOf SearchbarComponent
-   */
-  @Input()
-  override value: null | string | undefined = '';
+  readonly type = input<'number' | 'text' | 'search' | 'email' | 'password' | 'tel' | 'url' | undefined>('search');
 
   /**
    * @description The keys to use for querying.
-   * @summary Specifies the keys to be used when performing a search query.
-   * @type {string | string[]}
+   * @summary Specifies the keys to be used when performing a search query. Declared for API
+   * parity: consumers drive querying, this component only emits values.
+   * @type {InputSignal<string | string[]>}
    * @default "name"
-   * @memberOf SearchbarComponent
+   * @memberOf DcfSearchbarComponent
    */
-  @Input()
-  queryKeys: string | string[] = 'name';
+  readonly queryKeys = input<string | string[]>('name');
 
   /**
    * @description Whether the searchbar is visible.
-   * @summary Controls the visibility of the searchbar component.
-   * @type {boolean}
+   * @summary Controls the visibility state of the searchbar component, flipped by the
+   * `toggleSearchbarVisibility` window event.
+   * @type {ModelSignal<boolean>}
    * @default false
-   * @memberOf SearchbarComponent
+   * @memberOf DcfSearchbarComponent
    */
-  @Input()
-  isVisible: boolean = false;
+  readonly isVisible = model<boolean>(false);
 
   /**
    * @description Whether to wrap the searchbar in a container.
-   * @summary Controls whether the searchbar is wrapped in an additional container element.
-   * @type {boolean}
+   * @summary Declared for API parity with upstream, whose template never renders a wrapper.
+   * @type {InputSignal<boolean>}
    * @default false
-   * @memberOf SearchbarComponent
+   * @memberOf DcfSearchbarComponent
    */
-  @Input()
-  wrapper: boolean = false;
+  readonly wrapper = input<boolean>(false);
 
   /**
    * @description The color of the wrapper.
    * @summary Specifies the color theme to be applied to the wrapper container, if present.
-   * @type {PredefinedColors}
+   * @type {InputSignal<PredefinedColors>}
    * @default "primary"
-   * @memberOf SearchbarComponent
+   * @memberOf DcfSearchbarComponent
    */
-  @Input()
-  wrapperColor: PredefinedColors = 'primary';
+  readonly wrapperColor = input<PredefinedColors>('primary');
 
   /**
    * @description Whether to emit events to the window.
    * @summary Controls whether search events should be emitted as window events.
-   * @type {boolean}
+   * @type {InputSignal<boolean>}
    * @default true
-   * @memberOf SearchbarComponent
+   * @memberOf DcfSearchbarComponent
    */
-  @Input()
-  emitEventToWindow: boolean = true;
+  readonly emitEventToWindow = input<boolean>(true);
+
+  /**
+   * @description The translated fallback placeholder.
+   * @summary Fed during initialization: starts as the translated `component.searchbar.search`
+   * catalog value, replaced by the translated `component.searchbar.search_by` phrase when a bound
+   * model resolves default query attributes. Backs the `resolvedPlaceholder` computed.
+   * @type {WritableSignal<string | undefined>}
+   * @default undefined
+   * @memberOf DcfSearchbarComponent
+   */
+  readonly translatedPlaceholder = signal<string | undefined>(undefined);
+
+  /**
+   * @description The placeholder actually rendered by the template.
+   * @summary The consumer `placeholder` value verbatim when bound - a bound literal `'Search'` is
+   * kept - otherwise the translated fallback held by `translatedPlaceholder` (AC 2).
+   * @type {Signal<string | undefined>}
+   * @memberOf DcfSearchbarComponent
+   */
+  readonly resolvedPlaceholder = computed<string | undefined>(() => this.placeholder() ?? this.translatedPlaceholder());
+
+  /**
+   * @description The icon name rendered by the left `ngx-decaf-icon`.
+   * @summary Strips a trailing `-outline` (or `-sharp`/`-filled`) suffix from the `searchIcon`
+   * input because the Tabler sprite carries base names only; falls back to `search`.
+   * @type {Signal<string>}
+   */
+  readonly resolvedSearchIcon = computed<string>(
+    () => (this.searchIcon() ?? 'search').replace(/-(outline|sharp|filled)$/, '') || 'search'
+  );
+
+  /**
+   * @description Whether the cancel button is currently rendered.
+   * @summary True when `showCancelButton` is `always`, or when the visible input has focus and
+   * `showCancelButton` is `focus`.
+   * @type {Signal<boolean>}
+   */
+  readonly showCancel = computed<boolean>(
+    () => this.showCancelButton() === 'always' || (this.isFocused() && this.showCancelButton() === 'focus')
+  );
+
+  /**
+   * @description Whether the visible input currently has focus.
+   * @summary Tracked through `(focus)`/`(blur)` on the component's own input; drives the
+   * `focus`-mode cancel button.
+   * @type {WritableSignal<boolean>}
+   */
+  readonly isFocused = signal(false);
+
+  /**
+   * @description The searchable fields of the bound model.
+   * @summary Resolved during initialization from `Model.defaultQueryAttributes` when a model name
+   * or instance is available; drives the `search_by` placeholder. Component-local (L-011): the
+   * searchbar never queries a repository.
+   * @type {string[]}
+   * @memberOf DcfSearchbarComponent
+   */
+  indexes: string[] = [];
 
   /**
    * @description The current value of the searchbar.
@@ -299,9 +417,22 @@ export class SearchbarComponent extends NgxComponentDirective implements OnInit 
    * coordinate between different event handlers and methods.
    *
    * @type {string | undefined}
-   * @memberOf SearchbarComponent
+   * @memberOf DcfSearchbarComponent
    */
   currentValue: string | undefined;
+
+  /**
+   * @description The value rendered by the component's own visible input.
+   * @summary Single source of truth for the visible input's display value and for `search()`.
+   * @type {WritableSignal<string>}
+   */
+  readonly inputValue = signal('');
+
+  /**
+   * @description Pending debounce timer for the visible input.
+   * @type {DebounceReturnType}
+   */
+  private debounceTimer: DebounceReturnType;
 
   /**
    * @description Event emitter for search events.
@@ -309,125 +440,171 @@ export class SearchbarComponent extends NgxComponentDirective implements OnInit 
    * interface for parent components to respond to search actions. This event is triggered by
    * various user interactions including typing, clearing, and explicit search actions.
    *
-   * @type {EventEmitter<string>}
-   * @memberOf SearchbarComponent
+   * @type {OutputEmitterRef<string | undefined>}
+   * @memberOf DcfSearchbarComponent
    */
-  @Output()
-  searchEvent: EventEmitter<string> = new EventEmitter<string>();
+  searchEvent = output<string | undefined>();
 
   /**
-   * @description Creates an instance of SearchbarComponent.
-   * @summary Initializes the SearchbarComponent with all necessary dependencies and configurations.
+   * @description Angular destroy reference for this component instance.
+   * @summary Tears down the deferred focus subscription when the component is destroyed, so a
+   * pending 125 ms focus timer never touches a detached input element.
+   * @type {DestroyRef}
+   * @memberOf DcfSearchbarComponent
+   */
+  private readonly destroyRef: DestroyRef = inject(DestroyRef);
+
+  /**
+   * @description Optional ngx-translate backend for language-change reactivity.
+   * @summary Its `onLangChange` stream drives placeholder re-resolution after a runtime
+   * language switch; absent when the host runs without a translation provider.
+   * @type {TranslateService | null}
+   */
+  private readonly ngxTranslate: TranslateService | null = inject(TranslateService, { optional: true });
+
+  /**
+   * @description Creates an instance of DcfSearchbarComponent.
+   * @summary Initializes the SearchbarComponent with all necessary dependencies and configurations,
+   * and subscribes to the `toggleSearchbarVisibility` window event so every instance reacts to the
+   * global visibility toggle.
    *
-   * @memberOf SearchbarComponent
+   * @memberOf DcfSearchbarComponent
    */
   constructor() {
-    super('SearchbarComponent');
+    super();
+    fromEvent<CustomEvent>((getWindow() ?? globalThis) as unknown as EventTarget, 'toggleSearchbarVisibility')
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.handleToggleVisibility());
+    fromEvent<KeyboardEvent>(typeof window !== 'undefined' ? window : globalThis, 'keydown')
+      .pipe(takeUntilDestroyed())
+      .subscribe((event) => {
+        if (!this.showShortcutBadge()) return;
+        if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'k') return;
+        event.preventDefault();
+        this.setFocus();
+      });
   }
 
   /**
    * @description Initializes the component after Angular first displays the data-bound properties.
-   * @summary Sets the localized placeholder text and prepares the component for interaction.
+   * @summary Translates the fallback placeholder (the `resolvedPlaceholder` computed only uses it
+   * while no consumer placeholder is bound), then resolves the searchable default query attributes
+   * of the bound model: when attributes exist, the fallback becomes the translated
+   * `component.searchbar.search_by` phrase with `{0}` set to the comma-joined field labels.
    *
-   * @return {void}
+   * @return {Promise<void>} Resolves after the placeholder is resolved.
    *
-   * @memberOf SearchbarComponent
+   * @memberOf DcfSearchbarComponent
    */
   async ngOnInit(): Promise<void> {
-    this.placeholder = (await this.translate(`component.searchbar.search`)) as string;
-    if (this.modelName) {
-      const repo = getModelAndRepository(this.modelName || this.constructor.name);
+    this.getLocale();
+    if (this.name()) {
+      const repo = getModelAndRepository(this.name());
       if (repo) {
-        this.indexes = Model.defaultQueryAttributes(repo.model) || [];
+        this.indexes = Model.defaultQueryAttributes(repo.model);
       }
     }
-    if (!this.indexes?.length && this.model) {
-      this.indexes = Model.defaultQueryAttributes(this.model as Model) || [];
+    if (!this.indexes.length && this.model()) {
+      this.indexes = Model.defaultQueryAttributes(this.model() as Model);
     }
+    await this.resolvePlaceholder();
+    // Re-resolve the placeholder when the active language changes, so the searchbar
+    // reacts to runtime language switches instead of freezing the bootstrap phrase.
+    this.ngxTranslate?.onLangChange
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => void this.resolvePlaceholder());
+  }
+
+  /**
+   * @description Resolves the translated placeholder from the current language catalog.
+   * @summary Falls back to the translated `component.searchbar.search` phrase, replaced by the
+   * translated `component.searchbar.search_by` phrase with `{0}` set to the comma-joined field
+   * labels when searchable attributes are available.
+   * @return {Promise<void>} Resolves after the placeholder signal is updated.
+   * @memberOf DcfSearchbarComponent
+   */
+  private async resolvePlaceholder(): Promise<void> {
+    this.translatedPlaceholder.set((await this.translate(`component.searchbar.search`)) as string);
     if (this.indexes.length) {
-      this.placeholder = `component.searchbar.search_by`;
       let fields = '';
       for (const index of this.indexes) {
-        let label = this.locale;
+        let label = this.locale();
         if (!label?.includes(index)) {
-          label = `${this.locale}.${index}.label`;
+          label = `${this.locale()}.${index}.label`;
         }
         label = (await this.translate(label)) as string;
         const phrase = !label || label.includes('.') ? index : label;
         fields = fields ? `${fields}, ${phrase}` : `${phrase}`;
       }
-      this.placeholder = (await this.translate(`${this.placeholder}`, { '0': fields })) as string;
-      if (this.isModalChild) {
+      this.translatedPlaceholder.set(
+        (await this.translate(`component.searchbar.search_by`, { '0': fields })) as string
+      );
+      if (this.isModalChild()) {
         this.changeDetectorRef.detectChanges();
       }
     }
   }
 
   /**
+   * @description Focuses the component's own visible input.
+   * @summary Public equivalent of the removed ion-searchbar `setFocus` Stencil method: focuses
+   * the visible input and selects its current text.
+   * @return {void}
+   * @memberOf DcfSearchbarComponent
+   */
+  setFocus(): void {
+    const input = this.visibleInput()?.nativeElement;
+    if (!input) return;
+    input.focus();
+    input.select();
+  }
+
+  /**
    * @description Handles the visibility toggle of the searchbar component.
-   * @summary Listens for global window events to toggle the visibility state of the searchbar.
-   * When the searchbar becomes visible, it automatically focuses on the input field after a brief
-   * delay to ensure smooth animation completion. This provides a seamless user experience for
-   * search activation through keyboard shortcuts or programmatic triggers.
+   * @summary Reacts to the global `toggleSearchbarVisibility` window event to toggle the visibility
+   * state of the searchbar. When the searchbar becomes visible, it automatically focuses on the
+   * visible input field after a brief delay (125 ms) to ensure smooth animation completion.
    *
-   * @param {CustomEvent} event - The custom event triggering the visibility toggle (unused but required by HostListener)
    * @return {void}
    *
    * @mermaid
    * sequenceDiagram
    *   participant W as Window
    *   participant S as SearchbarComponent
-   *   participant E as DOM Element
+   *   participant I as Visible Input
    *
    *   W->>S: toggleSearchbarVisibility event
-   *   S->>S: handleToggleVisibility()
    *   S->>S: Toggle isVisible state
-   *   alt isVisible is true AND component exists
-   *     S->>S: setTimeout(125ms)
-   *     S->>E: setFocus() on ion-searchbar
+   *   alt isVisible is true AND input exists
+   *     S->>S: timer(125ms)
+   *     S->>I: focus() + select()
    *   end
    *
-   * @memberOf SearchbarComponent
+   * @memberOf DcfSearchbarComponent
    */
-  @HostListener('window:toggleSearchbarVisibility')
   handleToggleVisibility(): void {
-    this.isVisible = !this.isVisible;
-    if (this.isVisible && !!this.component.nativeElement) {
-      setTimeout(() => {
-        (this.component.nativeElement as HTMLIonSearchbarElement).setFocus();
-      }, 125);
+    this.isVisible.set(!this.isVisible());
+    if (this.isVisible() && this.visibleInput()) {
+      timer(125)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe(() => this.setFocus());
     }
   }
 
   /**
    * @description Triggers a manual search event with the current searchbar value.
-   * @summary Retrieves the current value from the searchbar's native element and emits it as a search event.
-   * This method provides a programmatic way to trigger search functionality, useful for external
-   * components or keyboard shortcuts that need to execute search without user interaction with the searchbar itself.
+   * @summary Reads the visible input's value and emits it as a search event. This method
+   * provides a programmatic way to trigger search functionality, useful for external components
+   * or keyboard shortcuts that need to execute search without user interaction with the
+   * searchbar itself.
    *
    * @return {void}
-   * @memberOf SearchbarComponent
+   * @memberOf DcfSearchbarComponent
    */
   search(): void {
-    const element = this.component.nativeElement as HTMLIonSearchbarElement;
-    this.searchEvent.emit(element.value || undefined);
-  }
-
-  /**
-   * @description Handles value changes in the searchbar input field.
-   * @summary Processes change events from the Ionic searchbar component and extracts the new value
-   * to emit as a search event. This method is triggered when the user finishes editing the searchbar
-   * value, providing a way to react to completed input changes rather than real-time typing.
-   *
-   * @param {CustomEvent} event - The change event from the Ionic searchbar containing the new value
-   * @return {void}
-   * @memberOf SearchbarComponent
-   */
-  handleChange(event: CustomEvent): void {
-    const value = event?.detail?.value;
-    if (value === this.currentValue) return;
-    this.currentValue = value ?? undefined;
-    this.emitEvent(this.currentValue);
+    const value = this.inputValue().length ? this.inputValue() : undefined;
+    this.currentValue = value;
+    this.emitEvent(value);
   }
 
   /**
@@ -437,57 +614,51 @@ export class SearchbarComponent extends NgxComponentDirective implements OnInit 
    * clear mechanisms, signaling that the search should be reset or cleared.
    *
    * @return {void}
-   * @memberOf SearchbarComponent
+   * @memberOf DcfSearchbarComponent
    */
   handleClear(): void {
     this.currentValue = undefined;
+    this.inputValue.set('');
+    if (this.debounceTimer) clearTimeout(this.debounceTimer);
     this.emitEvent(this.currentValue);
   }
 
   /**
-   * @description Handles real-time input events on the searchbar.
-   * @summary Processes input events as the user types, providing immediate feedback for search functionality.
-   * This method implements smart clearing behavior - if the input becomes empty, it automatically
-   * triggers the clear handler. Otherwise, it emits the current value for real-time search suggestions
-   * or filtering. This enables responsive search experiences with debounced event handling.
+   * @description Handles the cancel button click.
+   * @summary Clears the input (emitting `undefined` through {@link handleClear}) and blurs the
+   * visible input, which also hides the `focus`-mode cancel button.
    *
-   * @param {CustomEvent} event - The input event from the Ionic searchbar containing the current value
    * @return {void}
-   *
-   * @mermaid
-   * sequenceDiagram
-   *   participant U as User
-   *   participant S as SearchbarComponent
-   *   participant E as Event System
-   *
-   *   U->>S: Type in searchbar
-   *   S->>S: handleInput(event)
-   *   S->>S: Extract value from event
-   *   alt value is empty or null
-   *     S->>S: handleClear()
-   *     S->>E: Emit undefined
-   *   else value has content
-   *     S->>S: emitEvent(value)
-   *     S->>E: Emit search value
-   *   end
-   *
-   * @memberOf SearchbarComponent
+   * @memberOf DcfSearchbarComponent
    */
-  handleInput(event: CustomEvent): void {
-    const value = event?.detail?.value?.length ? event.detail.value : undefined;
-
-    if (value === this.currentValue) return;
-    this.currentValue = value ?? undefined;
-    this.emitEvent(this.currentValue);
+  handleCancel(): void {
+    this.handleClear();
+    this.visibleInput()?.nativeElement.blur();
   }
 
   /**
-   * @description Handles blur events on the searchbar.
-   * @summary Currently an empty method, can be implemented for specific blur behavior.
-   * @param {CustomEvent} event - The blur event from the searchbar
+   * @description Handles input events from the component's own visible input.
+   * @summary Keeps the display value in sync immediately and honors the `debounce` contract for
+   * the emitted search event — the hidden ion-searchbar no longer performs the debouncing since
+   * the visible input is component-owned.
+   * @param {Event} event - The native input event from the visible input.
    * @return {void}
+   * @memberOf DcfSearchbarComponent
    */
-  // handleBlur(event: CustomEvent): void {}
+  handleNativeInput(event: Event): void {
+    const raw = (event.target as HTMLInputElement).value;
+    const value = raw.length ? raw : undefined;
+    this.inputValue.set(raw);
+
+    if (this.debounceTimer) clearTimeout(this.debounceTimer);
+    // window.setTimeout pins the DOM overload: the bare global resolves to Node's
+    // `Timeout` under the spec tsconfig, which does not fit the browser-number contract.
+    this.debounceTimer = window.setTimeout(() => {
+      if (value === this.currentValue) return;
+      this.currentValue = value ?? undefined;
+      this.emitEvent(this.currentValue);
+    }, this.debounce());
+  }
 
   /**
    * @description Emits search events through multiple channels.
@@ -511,11 +682,11 @@ export class SearchbarComponent extends NgxComponentDirective implements OnInit 
    *     S->>W: windowEventEmitter('searchbarEvent', {value})
    *   end
    *
-   * @memberOf SearchbarComponent
+   * @memberOf DcfSearchbarComponent
    */
   emitEvent(value: string | undefined): void {
     this.searchEvent.emit(value);
-    if (this.emitEventToWindow) windowEventEmitter('searchbarEvent', { value: value });
+    if (this.emitEventToWindow()) windowEventEmitter('searchbarEvent', { value: value });
   }
 
   /**
@@ -526,7 +697,7 @@ export class SearchbarComponent extends NgxComponentDirective implements OnInit 
    *
    * @param {Event} event - The DOM event whose default behavior should be prevented
    * @return {void}
-   * @memberOf SearchbarComponent
+   * @memberOf DcfSearchbarComponent
    */
   preventChange(event: Event): void {
     event.preventDefault();

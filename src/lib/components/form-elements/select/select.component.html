@@ -1,0 +1,392 @@
+<ng-template #customSelect>
+  <div
+    #component
+    [class]="theme.combo + ' ' + className()"
+    [ngClass]="isOpen() ? theme.comboOpen : ''"
+    (focusout)="handleFocusOut($event)"
+  >
+    <div
+      #comboboxEl
+      [id]="inputId()"
+      role="combobox"
+      aria-haspopup="listbox"
+      [attr.aria-expanded]="isOpen()"
+      [attr.aria-controls]="isOpen() ? listboxId() : null"
+      [attr.aria-labelledby]="label() ? inputId() + '-label' : null"
+      [attr.aria-label]="
+        label() ? null : (placeholder() || 'common.select' | translate)
+      "
+      [attr.aria-required]="required() ? true : null"
+      [attr.aria-disabled]="disabled() ? true : null"
+      [attr.aria-invalid]="error() ? true : null"
+      [attr.aria-describedby]="resolvedAriaDescribedBy()"
+      [attr.aria-activedescendant]="
+        isOpen() && !searchable() ? activeOptionId() : null
+      "
+      [attr.tabindex]="disabled() ? -1 : 0"
+      [ngClass]="triggerClasses"
+      (click)="toggleDropdown()"
+      (keydown.enter)="handleTriggerEnter($event)"
+      (keydown.space)="$event.preventDefault(); toggleDropdown()"
+      (keydown.arrowdown)="handleTriggerArrow($event, 1)"
+      (keydown.arrowup)="handleTriggerArrow($event, -1)"
+      (keydown.home)="$event.preventDefault(); setActive(0)"
+      (keydown.end)="
+        $event.preventDefault(); setActive(visibleOptions().length - 1)
+      "
+      (keydown.escape)="handleEscape()"
+      (keydown.tab)="handleTab()"
+      (blur)="handleBlur($event)"
+      (focus)="handleFocus($event)"
+    >
+      @if (selectedOption(); as selected) {
+        <span [class]="theme.triggerText">
+          {{ translatable() ? (selected.text | translate) : selected.text }}
+        </span>
+      } @else {
+        <span [class]="theme.placeholder">
+          {{
+            placeholder()
+              ? (placeholder() | translate)
+              : ('common.select' | translate)
+          }}
+        </span>
+      }
+      <ngx-decaf-icon
+        name="chevron-down"
+        size="small"
+        aria-hidden="true"
+        [class]="chevronIconClasses"
+      />
+    </div>
+
+    @if (showClear()) {
+      <button
+        type="button"
+        (click)="handleClearValue($event)"
+        [class]="theme.clearButton"
+        [attr.aria-label]="'component.select.clear' | translate"
+      >
+        <ngx-decaf-icon
+          name="x"
+          size="small"
+          aria-hidden="true"
+          [class]="theme.clearIcon"
+        />
+      </button>
+    }
+
+    @if (isOpen()) {
+      <div
+        [class]="theme.dropdown"
+        [ngClass]="theme.dropdownGap"
+      >
+        @if (searchable()) {
+          <div [class]="theme.search">
+            <input
+              #searchEl
+              type="text"
+              autocomplete="off"
+              [class]="theme.searchInput"
+              [value]="searchTerm()"
+              [attr.aria-label]="'component.select.search' | translate"
+              [attr.aria-controls]="listboxId()"
+              [attr.aria-activedescendant]="
+                visibleOptions().length ? activeOptionId() : null
+              "
+              (input)="handleSearch($event)"
+              (keydown.arrowdown)="handleTriggerArrow($event, 1)"
+              (keydown.arrowup)="handleTriggerArrow($event, -1)"
+              (keydown.enter)="handleTriggerEnter($event)"
+              (keydown.escape)="handleEscape()"
+              (keydown.tab)="handleTab()"
+            />
+          </div>
+        }
+        <div
+          [id]="listboxId()"
+          role="listbox"
+          tabindex="-1"
+          [attr.aria-labelledby]="label() ? inputId() + '-label' : null"
+          [attr.aria-label]="
+            label() ? null : (placeholder() || 'common.select' | translate)
+          "
+          [class]="theme.list"
+          (mousedown)="$event.preventDefault()"
+        >
+          @for (option of visibleOptions(); track $index) {
+            <div
+              role="option"
+              tabindex="-1"
+              [id]="inputId() + '-option-' + $index"
+              [attr.aria-selected]="compareValues(option.value, shownValue())"
+              [attr.aria-disabled]="option.disabled ? true : null"
+              [class]="theme.option"
+              [ngClass]="[
+                compareValues(option.value, shownValue())
+                  ? theme.optionSelected
+                  : theme.optionUnselected,
+                $index === activeIndex() ? theme.optionActive : '',
+                option.disabled ? theme.optionDisabled : '',
+              ]"
+              (click)="handleSelect(option.value, $event)"
+              (keydown.enter)="handleSelect(option.value, $event)"
+              (keydown.space)="
+                $event.preventDefault(); handleSelect(option.value, $event)
+              "
+              (keydown.escape)="handleEscape()"
+              (keydown.tab)="handleTab()"
+            >
+              <span>
+                {{ translatable() ? (option.text | translate) : option.text }}
+              </span>
+              @if (compareValues(option.value, shownValue())) {
+                <ngx-decaf-icon
+                  name="check"
+                  size="small"
+                  aria-hidden="true"
+                  [class]="theme.optionCheckIcon"
+                />
+              }
+            </div>
+          }
+        </div>
+        @if (!visibleOptions().length) {
+          <div
+            role="status"
+            [class]="theme.empty"
+            (mousedown)="$event.preventDefault()"
+          >
+            {{ 'component.select.no_results' | translate }}
+          </div>
+        }
+      </div>
+    }
+  </div>
+</ng-template>
+
+@if (
+  operation() === OperationKeys.READ ||
+  operation() === OperationKeys.DELETE ||
+  readonly()
+) {
+  <div [class]="theme.readonlyGroup">
+    @if (label()) {
+      <ngx-decaf-label
+        [for]="inputId()"
+        [label]="label()"
+        [className]="className()"
+      />
+    }
+    <div [class]="theme.readonlyText">
+      <span>
+        {{
+          translatable() && hasSelectedOption(value())
+            ? (getSelectedOptionLabel(value()) | translate)
+            : getSelectedOptionLabel(value()) || value() || '-'
+        }}
+      </span>
+    </div>
+  </div>
+} @else {
+  @if (resolvedFormGroup) {
+    @if (label()) {
+      <ngx-decaf-label
+        [id]="inputId() + '-label'"
+        [for]="inputId()"
+        [label]="label()"
+        [required]="required()"
+        [className]="className()"
+      />
+    }
+    <div
+      [class]="theme.formRow"
+      [formGroup]="resolvedFormGroup"
+      #container
+    >
+      @if (native()) {
+        <ng-container *ngTemplateOutlet="customSelect" />
+      } @else {
+        <div [class]="theme.combo">
+          <ion-select
+            #component
+            [class]="theme.ionicTrigger"
+            [attr.aria-required]="required()"
+            [id]="inputId()"
+            [class.dcf-select-error]="error()"
+            [class.dcf-select-success]="success()"
+            [class.dcf-select-disabled]="disabled()"
+            [attr.aria-invalid]="error() ? true : null"
+            [attr.aria-describedby]="resolvedAriaDescribedBy()"
+            [interface]="boundInterface()"
+            [interfaceOptions]="resolvedInterfaceOptions()"
+            [value]="displayedValue() ?? null"
+            [placeholder]="placeholder() ? (placeholder() | translate) : ''"
+            [disabled]="disabled()"
+            [cancelText]="cancelText()"
+            [okText]="okText()"
+            [selectedText]="selectedText() ?? null"
+            [formControlName]="name()"
+            (ionChange)="handleIonChange($event)"
+            (ionFocus)="handleFocus($event)"
+            (ionBlur)="handleBlur($event)"
+            (click)="handleSelectClick($event)"
+            (ionDismiss)="handleIonDismiss()"
+          >
+            @for (option of options(); track $index) {
+              @if (resolvedInterface() !== SelectFieldInterfaces.MODAL) {
+                <ion-select-option
+                  [value]="option.value"
+                  [disabled]="option.disabled"
+                >
+                  {{ translatable() ? (option.text | translate) : option.text }}
+                </ion-select-option>
+              } @else {
+                @if (compareValues(option.value, value())) {
+                  <ion-select-option [value]="option.value">
+                    {{
+                      translatable() ? (option.text | translate) : option.text
+                    }}
+                  </ion-select-option>
+                }
+              }
+            }
+          </ion-select>
+          <ngx-decaf-icon
+            name="chevron-down"
+            size="small"
+            aria-hidden="true"
+            [class]="chevronIconClasses"
+          />
+          @if (showClear()) {
+            <button
+              type="button"
+              (click)="handleClearValue($event)"
+              [class]="theme.clearButton"
+              [attr.aria-label]="'component.select.clear' | translate"
+            >
+              <ngx-decaf-icon
+                name="x"
+                size="small"
+                aria-hidden="true"
+                [class]="theme.clearIcon"
+              />
+            </button>
+          }
+        </div>
+      }
+
+      @if (error() && !inCrudField) {
+        <ngx-decaf-field-error
+          [error]="
+            errorMessage || getErrors() || (hint() || helperText() | translate)
+          "
+          [errorId]="name() + '-error'"
+        />
+      } @else if (hint() || helperText()) {
+        <p [class]="theme.hint">
+          {{ hint() || helperText() | translate }}
+        </p>
+      }
+    </div>
+  } @else {
+    @if (label()) {
+      <ngx-decaf-label
+        [id]="inputId() + '-label'"
+        [for]="inputId()"
+        [label]="label()"
+        [required]="required()"
+        [className]="className()"
+      />
+    }
+    <div
+      [class]="theme.row"
+      #container
+    >
+      @if (native()) {
+        <ng-container *ngTemplateOutlet="customSelect" />
+      } @else {
+        <div [class]="theme.combo">
+          <ion-select
+            #component
+            [class]="theme.ionicTrigger"
+            [attr.aria-required]="required()"
+            [id]="inputId()"
+            [class.dcf-select-error]="error()"
+            [class.dcf-select-success]="success()"
+            [class.dcf-select-disabled]="disabled()"
+            [attr.aria-invalid]="error() ? true : null"
+            [attr.aria-describedby]="resolvedAriaDescribedBy()"
+            [interface]="boundInterface()"
+            [interfaceOptions]="resolvedInterfaceOptions()"
+            [value]="displayedValue() ?? null"
+            [placeholder]="placeholder() ? (placeholder() | translate) : ''"
+            [disabled]="disabled()"
+            [cancelText]="cancelText()"
+            [okText]="okText()"
+            [selectedText]="selectedText() ?? null"
+            [name]="name()"
+            (ionChange)="handleIonChange($event)"
+            (ionFocus)="handleFocus($event)"
+            (ionBlur)="handleBlur($event)"
+            (click)="handleSelectClick($event)"
+            (ionDismiss)="handleIonDismiss()"
+          >
+            @for (option of options(); track $index) {
+              @if (resolvedInterface() !== SelectFieldInterfaces.MODAL) {
+                <ion-select-option
+                  [value]="option.value"
+                  [disabled]="option.disabled"
+                >
+                  {{ translatable() ? (option.text | translate) : option.text }}
+                </ion-select-option>
+              } @else {
+                @if (compareValues(option.value, value())) {
+                  <ion-select-option [value]="option.value">
+                    {{
+                      translatable() ? (option.text | translate) : option.text
+                    }}
+                  </ion-select-option>
+                }
+              }
+            }
+          </ion-select>
+          <ngx-decaf-icon
+            name="chevron-down"
+            size="small"
+            aria-hidden="true"
+            [class]="chevronIconClasses"
+          />
+          @if (showClear()) {
+            <button
+              type="button"
+              (click)="handleClearValue($event)"
+              [class]="theme.clearButton"
+              [attr.aria-label]="'component.select.clear' | translate"
+            >
+              <ngx-decaf-icon
+                name="x"
+                size="small"
+                aria-hidden="true"
+                [class]="theme.clearIcon"
+              />
+            </button>
+          }
+        </div>
+      }
+
+      @if (error() && !inCrudField) {
+        <ngx-decaf-field-error
+          [error]="
+            errorMessage || getErrors() || (hint() || helperText() | translate)
+          "
+          [errorId]="name() + '-error'"
+        />
+      } @else if (hint() || helperText()) {
+        <p [class]="theme.hint">
+          {{ hint() || helperText() | translate }}
+        </p>
+      }
+    </div>
+  }
+}

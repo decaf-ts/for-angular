@@ -1,105 +1,72 @@
-<section class="dcf-layout-container">
-  @if (initialized) {
-    @for (row of rows; track trackItemFn($index, row); let rowIndex = $index) {
-      @if (row?.cols?.length) {
-        <div
-          [id]="uid + '-row-' + rowIndex"
-          [class]="
-            (!grid
-              ? 'dcf-layout-row '
-              : 'dcf-layout-row dcf-grid ' + 'dcf-grid-' + gap) +
-            ' ' +
-            (className || '')
-          "
-          [class.dcf-grid-match]="match"
-          [class.dcf-grid-bordered]="borders"
-          [class.dcf-accordion]="accordion"
-          [class.dcf-flex-mode]="flexMode"
-          [class.open]="accordion && !collapsed"
+<section>
+  @if (initialized()) {
+    @for (row of computedRows(); track trackItemFn($index, row)) {
+      @if (grid()) {
+        <ngx-decaf-grid
+          [gap]="gap()"
+          [match]="match()"
+          [bordered]="borders()"
+          [className]="rowClassName()"
         >
-          @if (row?.title?.length) {
-            <div class="dcf-width-1-1 dcf-grid-title">
-              <h3 class="">{{ row.title | translate }}</h3>
-            </div>
-          }
-          @for (
-            child of row.cols;
-            track trackItemFn($index, child.col);
-            let colIndex = $index
-          ) {
-            <div
-              [class.dcf-collapsed]="accordion && collapsed && $index !== 0"
-              [class]="'dcf-grid-col ' + child.colClass"
-              [class.dcf-first-column]="$index === 0"
-              [class.dcf-hidden]="isHidden(child)"
-              #collapsableElement
-            >
-              <div
-                [class]="
-                  accordion && !collapsed && $index !== 0
-                    ? 'dcf-animation dcf-animation-slide-top-small dcf-animation-fast'
-                    : ''
-                "
-              >
-                @if (accordion && $index === 0 && row.cols.length > 1) {
-                  <div class="dcf-button-toggle-visibility">
-                    <ion-button
-                      type="button"
-                      fill="clear"
-                      shape="round"
-                      (click)="toggleCollapse(collapsableElement)"
-                      [attr.aria-label]="locale + '.toggle' | translate"
-                      [attr.aria-expanded]="!collapsed"
-                    >
-                      <ngx-decaf-icon
-                        slot="icon-only"
-                        [name]="collapsed ? 'ti-eye' : 'ti-eye-off'"
-                      />
-                    </ion-button>
-                  </div>
-                }
-                @if (child.tag === 'ngx-decaf-crud-form') {
-                  <ngx-decaf-card
-                    [className]="
-                      (match ? 'dcf-height-1-1 dcf-card-layout' : '') +
-                      className
-                    "
-                    [body]="cardBody"
-                    [type]="cardType"
-                  >
-                    <ngx-decaf-model-renderer
-                      [model]="child.props.name"
-                      [pk]="pk"
-                      (listenEvent)="handleEvent($event)"
-                    />
-                  </ngx-decaf-card>
-                } @else {
-                  @if (refreshing) {
-                    <ion-item>
-                      <ion-skeleton-text [animated]="true"></ion-skeleton-text>
-                    </ion-item>
-                  } @else {
-                    <ngx-decaf-component-renderer
-                      [tag]="child.tag"
-                      [pk]="pk"
-                      [className]="
-                        (match ? 'dcf-height-1-1 dcf-card-layout' : '') +
-                        className
-                      "
-                      [parentForm]="
-                        parentForm || child.parentForm || child?.formGroup
-                      "
-                      [children]="child?.children || []"
-                      (listenEvent)="handleEvent($event)"
-                      [globals]="{ props: child.props }"
-                    />
-                  }
-                }
-              </div>
-            </div>
-          }
+          <ng-container
+            *ngTemplateOutlet="rowContent; context: { $implicit: row }"
+          />
+        </ngx-decaf-grid>
+      } @else {
+        <div
+          class="dcf-layout-row"
+          [class.dcf-flex-mode]="flexMode()"
+        >
+          <ng-container
+            *ngTemplateOutlet="rowContent; context: { $implicit: row }"
+          />
         </div>
       }
     }
   }
 </section>
+
+<ng-template
+  #rowContent
+  let-row
+>
+  @if (row['title']) {
+    <ngx-decaf-col
+      width="full"
+      [breakpoint]="breakpoint() || 'medium'"
+      [first]="true"
+      className="dcf-grid-title"
+    >
+      <h3>{{ row['title'] | translate }}</h3>
+    </ngx-decaf-col>
+  }
+  @for (child of row['cols']; track trackItemFn($index, child)) {
+    <ngx-decaf-col
+      [width]="child['width']"
+      [breakpoint]="breakpoint() || 'medium'"
+      [first]="$first && !row['title']"
+      [hidden]="child['hidden']"
+    >
+      <ng-template #itemContent>
+        <ngx-decaf-renderer
+          [definition]="child['definition']"
+          [session]="session()"
+          [operation]="operation()"
+          [parentForm]="parentForm()"
+          (listenEvent)="handleEvent($event)"
+        />
+      </ng-template>
+      @if (wrapItems()) {
+        <ngx-decaf-list-item [content]="itemContent" />
+      } @else {
+        <ngx-decaf-renderer
+          [definition]="child['definition']"
+          [session]="session()"
+          [operation]="operation()"
+          [parentForm]="parentForm()"
+          (listenEvent)="handleEvent($event)"
+        />
+      }
+    </ngx-decaf-col>
+  }
+</ng-template>

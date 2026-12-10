@@ -1,0 +1,16 @@
+:host {
+  display: block;
+}
+
+.dcf-menu-panel {
+  contain: layout style;
+}
+
+/* Fallback grid-template-rows animation support for non-Tailwind contexts */
+.grid-rows-\[0fr\] {
+  grid-template-rows: 0fr;
+}
+
+.grid-rows-\[1fr\] {
+  grid-template-rows: 1fr;
+}

@@ -1,294 +1,230 @@
-@if (['create', 'update'].includes(operation) || !multiple) {
+@if (['create', 'update'].includes(operation()) || !multiple()) {
   <div
-    [attr.role]="['create', 'update'].includes(operation) ? 'group' : 'region'"
-    [attr.aria-labelledby]="name?.toLowerCase() + '-fieldset-title'"
-    [class]="'dcf-fieldset-component ' + operation"
-    [class.dcf-blank]="!borders"
-    [class.dcf-empty]="!items?.length"
+    [attr.role]="
+      ['create', 'update'].includes(operation()) ? 'group' : 'region'
+    "
+    [class]="theme.component + ' ' + operation()"
+    [class.dcf-empty]="!items.length"
     [class.dcf-open]="isOpen"
-    [id]="name?.toLowerCase() + '-fieldset'"
+    [id]="name().toLowerCase() + '-fieldset'"
     #component
   >
-    <div class="dcf-width-1-1">
-      <div>
-        <div
-          class="dcf-grid dcf-grid-collapse dcf-flex dcf-flex-middle dcf-width-1-1"
-        >
-          <div class="dcf-width-expand">
-            <span
-              class="dcf-title"
-              [id]="name?.toLowerCase() + '-fieldset-title'"
-              >{{ (title ? title : name) | translate }}</span
-            >
+    <ngx-decaf-card
+      color="transparent"
+      size="blank"
+      [borders]="borders()"
+      [divider]="false"
+    >
+      <div
+        [class]="theme.content"
+        [class.dcf-empty]="!items.length && !isOpen"
+      >
+        <div [class]="theme.headerRow">
+          <div [class]="theme.titleColumn">
+            <ngx-decaf-card-title
+              role="3"
+              className="text-base! font-semibold! m-2"
+              [content]="(title() ? title() : name()) | translate"
+            />
+
+            @if (description()) {
+              <ngx-decaf-card-description className="text-sm! pt-1!">
+                {{ description() | translate }}
+              </ngx-decaf-card-description>
+            }
           </div>
-          @if (!isRequired && ['create'].includes(operation) && multiple) {
-            <div class="dcf-width-auto dcf-delete">
-              <ion-button
-                fill="clear"
-                size="small"
-                (click)="handleClear($event)"
-                [class.dcf-invisible]="!isOpen"
-                [attr.aria-label]="
-                  (items?.length
-                    ? locale + '.clear_items'
-                    : locale + '.hidden_form'
-                  ) | translate
-                "
-              >
-                <ngx-decaf-icon
-                  slot="icon-only"
-                  [name]="'ti-' + (items?.length ? 'trash' : 'eye-off')"
-                />
-              </ion-button>
-            </div>
+          @if (!required() && ['create'].includes(operation()) && multiple()) {
+            <ngx-decaf-button
+              fill="clear"
+              size="small"
+              (clickEvent)="handleClear($event)"
+              [class.invisible]="!isOpen"
+              [aria-label]="
+                (items.length
+                  ? locale() + '.clear_items'
+                  : locale() + '.hidden_form'
+                ) | translate
+              "
+            >
+              <ngx-decaf-icon
+                [name]="'ti-' + (items.length ? 'trash' : 'eye-off')"
+              />
+            </ngx-decaf-button>
           }
         </div>
-      </div>
-      <div
-        class="dcf-fieldset-content"
-        [class.dcf-empty]="!items?.length && !isOpen"
-        slot="content"
-      >
         @if (activePage) {
           <div
-            class="dcf-animation dcf-animation-slide-top-small dcf-animation-fast"
-            [class.dcf-disabled]="!activePage"
+            [class]="theme.formArea"
+            [hidden]="items.length === max() && !updatingItem"
           >
             <ngx-decaf-layout
-              [isModalChild]="isModalChild"
+              [isModalChild]="isModalChild()"
               [className]="''"
-              [flexMode]="props.flexMode ?? false"
+              [flexMode]="modelProps()['flexMode'] ?? false"
               [match]="false"
-              [gap]="'small'"
-              [pk]="pk"
-              [modelId]="modelId"
-              [operation]="operation"
-              [children]="activePage || []"
-              [parentForm]="formGroup || parentForm"
-              [rows]="rows"
-              [cols]="cols"
-              [borders]="activePage?.borders ?? false"
-              [breakpoint]="breakpoint ?? 'large'"
-              [hidden]="items.length === max && !updatingItem"
+              [gap]="'collapse'"
+              [modelId]="modelId()"
+              [operation]="operation()"
+              [children]="$any(activePage) || []"
+              [session]="session()"
+              [includeHidden]="includeHidden()"
+              [parentForm]="formGroup || parentForm()"
+              [rows]="rows()"
+              [cols]="cols()"
+              [borders]="$any(activePage)?.borders ?? false"
+              [breakpoint]="breakpoint()"
             />
           </div>
         }
 
-        @if (multiple && ['create', 'update'].includes(operation)) {
-          @if (multiple && items.length) {
-            <ion-list class="dcf-fields-list">
+        @if (multiple() && ['create', 'update'].includes(operation())) {
+          @if (multiple() && items.length) {
+            <ion-list
+              [class]="theme.fieldsList"
+              lines="none"
+            >
               <ion-reorder-group
-                [formGroup]="formGroup.parent"
-                [disabled]="updatingItem"
-                (ionItemReorder)="handleReorderItems($any($event))"
+                [disabled]="!!updatingItem"
+                (ionReorderEnd)="handleReorderItems($any($event))"
                 #accordionComponent
               >
                 @for (
                   item of items;
                   track trackItemFn(item.index, item.title)
                 ) {
-                  <ion-item
+                  <div
+                    [class]="theme.itemCard"
                     [class.not-unique]="
                       isUniqueError && item.title === isUniqueError
                     "
                     [class.updating]="
                       updatingItem?.['index'] === item.index - 1
                     "
-                    lines="full"
-                    [button]="false"
-                    [title]="item?.[pk] ?? pk + ': ' + item[pk]"
+                    [attr.title]="
+                      $any(item)?.[pk()] ?? pk() + ': ' + $any(item)[pk()]
+                    "
                   >
-                    @if (ordenable) {
-                      @if (items?.length > 1 && !updatingItem) {
-                        <ion-reorder slot="start">
-                          <ngx-decaf-icon name="ti-switch-vertical" />
-                        </ion-reorder>
-                      } @else {
-                        <div slot="start">
-                          <ngx-decaf-icon
-                            class="dcf-reorder-disabled"
-                            size="small"
-                            name="ti-switch-vertical"
-                          />
-                        </div>
-                      }
-                    }
-
-                    <ion-label
-                      [color]="
-                        item.title === isUniqueError &&
-                        !updatingItem?.[pk] === item.title
-                          ? 'danger'
-                          : ''
-                      "
-                    >
-                      {{ item.index }}.{{ item.title }}
-                      <!-- @if (ordenable) {
-                        {{ item.index }}.{{ item.title }}
-                      } @else {
-                        @if (item[pk]) {
-                          {{ pk }}: {{ item[pk] }} -
-                        }
-                        {{ item.title }}
-                      } -->
-                      @if (item.description?.length > 0) {
-                        <br />
-                        <ion-text class="dcf-subtitle">
-                          {{ item.description }}
-                        </ion-text>
-                      }
-                    </ion-label>
-                    @if (item.info?.length || item.subinfo?.length) {
-                      <ion-note slot="end">
-                        @if (item.info?.length) {
-                          {{ item.info }}
-                          <br />
-                        }
-                        @if (item.subinfo) {
-                          {{ item.subinfo }}
-                        }
-                      </ion-note>
-                    }
-                    <div slot="end">
-                      @if (editable) {
-                        @if (
-                          !updatingItem || updatingItem?.[pk] !== item.title
-                        ) {
-                          <ion-button
-                            fill="clear"
-                            size="small"
-                            (click)="handleUpdateItem($index)"
-                            [attr.aria-label]="
-                              locale + '.edit_item' | translate
-                            "
-                          >
-                            <ngx-decaf-icon
-                              slot="icon-only"
-                              size="small"
-                              name="ti-cash-edit"
-                              [color]="!isDarkMode ? 'dark' : 'light'"
-                            ></ngx-decaf-icon>
-                          </ion-button>
-                        }
-                      }
-                      @if (!updatingItem) {
-                        <ion-button
-                          fill="clear"
-                          size="small"
-                          color="danger"
-                          (click)="handleRemoveItem($index)"
-                          [attr.aria-label]="
-                            locale + '.remove_item' | translate
-                          "
-                        >
-                          <ngx-decaf-icon
-                            slot="icon-only"
-                            size="small"
-                            name="ti-row-remove"
-                            [color]="!isDarkMode ? 'dark' : 'light'"
-                          />
-                        </ion-button>
-                      }
+                    <div [class]="theme.itemWrap">
+                      <ngx-decaf-list-item
+                        [item]="{
+                          uid: $any(item)?.[pk()],
+                          title: item.index + '. ' + item.title,
+                          description: item.description,
+                        }"
+                        [pk]="pk()"
+                        [operations]="
+                          editable()
+                            ? readUpdateDeleteOperations
+                            : readDeleteOperations
+                        "
+                        [actions]="'popover'"
+                        [lines]="'none'"
+                        [button]="false"
+                        [locale]="'component.fieldset'"
+                        (clickEvent)="handleItemAction($index, $event)"
+                      />
                     </div>
-                  </ion-item>
+                    @if (ordenable()) {
+                      <ion-reorder
+                        slot="end"
+                        [class]="theme.dragHandle"
+                      >
+                        <ngx-decaf-icon
+                          name="switch-vertical"
+                          data-fieldset-handle="true"
+                          [button]="true"
+                          [disabled]="items.length < 2 || !!updatingItem"
+                          [ariaLabel]="'component.fieldset.reorder' | translate"
+                          (keydown.arrowup)="
+                            handleKeyReorder($event, $index, -1)
+                          "
+                          (keydown.arrowdown)="
+                            handleKeyReorder($event, $index, 1)
+                          "
+                        />
+                      </ion-reorder>
+                    }
+                  </div>
                 }
               </ion-reorder-group>
             </ion-list>
           }
 
           @if (isUniqueError) {
-            <div
-              class="dcf-not-unique-container dcf-animation dcf-animation-bottom-small dcf-animation-fast"
-            >
-              <div class="dcf-grid dcf-grid-collapse dcf-width-1-1">
-                <div
-                  class="dcf-auto"
-                  [attr.style]="'max-width: 50px'"
-                >
-                  <ngx-decaf-icon name="ti-alert-circle" />
-                </div>
-                <div class="dcf-width-expand">
-                  <ion-text
-                    color="danger"
-                    class="dcf-text-small"
-                  >
-                    {{
-                      locale + '.not_unique'
-                        | translate: { value: isUniqueError }
-                    }}
-                  </ion-text>
-                </div>
-              </div>
+            <div [class]="theme.notUniqueContainer">
+              <ngx-decaf-icon
+                [class]="theme.notUniqueIcon"
+                name="ti-alert-circle"
+                size="18"
+              />
+              <span [class]="theme.notUniqueText">
+                {{
+                  locale() + '.not_unique' | translate: { '0': isUniqueError }
+                }}
+              </span>
             </div>
           }
 
-          @if (max) {
-            <div class="dcf-width-1-1 dcf-max-message-container">
-              <ion-text
-                class="dcf-text-small"
-                [color]="
-                  items.length !== max
-                    ? !isDarkMode
-                      ? 'medium'
-                      : ''
-                    : 'primary'
+          @if (max()) {
+            <div [class]="theme.maxMessageContainer">
+              <span
+                [class]="theme.maxMessageText"
+                [ngClass]="
+                  items.length !== max()
+                    ? theme.maxMessage.pending
+                    : theme.maxMessage.reached
                 "
               >
                 {{
-                  locale +
-                    (items.length !== max ? '.max_items' : '.max_items_reached')
-                    | translate: { '0': max }
+                  locale() +
+                    (items.length !== max()
+                      ? '.max_items'
+                      : '.max_items_reached') | translate: { '0': max() }
                 }}
-              </ion-text>
+              </span>
             </div>
           }
 
-          <div class="dcf-grid dcf-grid-small dcf-flex dcf-buttons-container">
+          <div [class]="theme.buttonsRow">
             @if (updatingItem) {
               <div>
-                <ion-button
+                <ngx-decaf-button
                   size="small"
                   fill="clear"
-                  color="danger"
-                  (click)="handleCancelUpdateItem()"
-                  [attr.aria-label]="locale + '.cancel_update' | translate"
+                  color="error"
+                  (clickEvent)="handleCancelUpdateItem()"
+                  [aria-label]="locale() + '.cancel_update' | translate"
                 >
-                  {{ locale + '.cancel' | translate }}
-                </ion-button>
+                  {{ locale() + '.cancel' | translate }}
+                </ngx-decaf-button>
               </div>
               <div>
-                <ion-button
+                <ngx-decaf-button
                   size="small"
                   fill="clear"
-                  (click)="handleCreateItem()"
-                  [attr.aria-label]="locale + '.update_item' | translate"
+                  color="primary"
+                  (clickEvent)="handleCreateItem()"
+                  [aria-label]="locale() + '.update_item' | translate"
                 >
-                  <ngx-decaf-icon
-                    name="ti-refresh"
-                    slot="start"
-                  />
-                  {{ locale + '.update_item' | translate }}
-                </ion-button>
+                  <ngx-decaf-icon name="ti-refresh" />
+                  {{ locale() + '.update_item' | translate }}
+                </ngx-decaf-button>
               </div>
             } @else {
-              @if (items.length < max || !max) {
+              @if (canAdd) {
                 <div>
-                  <ion-button
+                  <ngx-decaf-button
                     size="small"
-                    fill="clear"
-                    class="dcf-button-add"
-                    [color]="isDarkMode ? 'light' : 'dark'"
-                    (click)="handleCreateItem()"
-                    [attr.aria-label]="locale + '.create_item' | translate"
+                    fill="light"
+                    [class]="theme.addButton"
+                    color="primary"
+                    (clickEvent)="handleCreateItem()"
+                    [aria-label]="locale() + '.create_item' | translate"
                   >
-                    <ngx-decaf-icon
-                      slot="icon-only"
-                      name="ti-code-plus"
-                      slot="start"
-                    />
+                    <ngx-decaf-icon name="ti-code-plus" />
                     {{
-                      locale +
-                        (required
+                      locale() +
+                        (required()
                           ? items.length
                             ? '.add'
                             : '.add_first'
@@ -298,57 +234,79 @@
                               ? '.add_first'
                               : '.show_form') | translate
                     }}
-                  </ion-button>
+                  </ngx-decaf-button>
                 </div>
               }
             }
           </div>
         }
       </div>
-    </div>
+    </ngx-decaf-card>
   </div>
 } @else {
-  @if (refreshing) {
-    <div class="dcf-loading-container" role="status" aria-busy="true">
-      <span class="dcf-sr-only">{{ 'component.loading' | translate }}</span>
+  @if (refreshing()) {
+    <div
+      [class]="theme.loadingContainer"
+      role="status"
+      aria-busy="true"
+      [attr.aria-label]="loadingLabel"
+    >
       <ion-spinner
         name="crescent"
         color="primary"
       ></ion-spinner>
     </div>
   } @else {
-    <span class="dcf-title">{{ (title ? title : name) | translate }}</span>
-    @if (!items.length) {
-      <div class="dcf-padding-xsmall">
-        <ion-text>{{ locale + '.empty' | translate }}</ion-text>
-      </div>
-    } @else {
-      @for (item of items; track trackItemFn($index, item)) {
-        <div
-          class="dcf-fieldset-read-item"
-          [class.dcf-accordion]="multiple"
-        >
+    <ngx-decaf-card
+      size="blank"
+      color="transparent"
+      [borders]="borders()"
+      [divider]="false"
+    >
+      <div [class]="theme.content">
+        <ngx-decaf-card-title
+          role="3"
+          className="text-base! font-semibold! m-2"
+          [content]="(title() ? title() : name()) | translate"
+        />
+        @if (description()) {
+          <ngx-decaf-card-description className="text-sm!">
+            {{ description() | translate }}
+          </ngx-decaf-card-description>
+        }
+        @if (!items.length) {
           <div>
-            <ngx-decaf-layout
-              [isModalChild]="isModalChild"
-              [className]="operation"
-              [accordion]="multiple"
-              [operation]="operation"
-              [pk]="pk"
-              [model]="model"
-              [modelId]="modelId"
-              [flexMode]="item?.props?.flexMode ?? false"
-              [match]="false"
-              [gap]="'collapse'"
-              [children]="item || []"
-              [rows]="rows"
-              [cols]="cols"
-              [borders]="item?.props?.borders ?? false"
-              [breakpoint]="breakpoint ?? 'large'"
-            />
+            <span>{{ locale() + '.empty' | translate }}</span>
           </div>
-        </div>
-      }
-    }
+        } @else {
+          @for (item of items; track trackItemFn($index, item)) {
+            <div
+              [class]="theme.readItem"
+              [class.dcf-accordion]="multiple()"
+            >
+              <div>
+                <ngx-decaf-layout
+                  [isModalChild]="isModalChild()"
+                  [className]="operation()"
+                  [operation]="operation()"
+                  [model]="model()"
+                  [modelId]="modelId()"
+                  [flexMode]="$any(item)?.props?.flexMode ?? false"
+                  [match]="false"
+                  [gap]="'collapse'"
+                  [children]="$any(item) || []"
+                  [session]="session()"
+                  [includeHidden]="includeHidden()"
+                  [rows]="rows()"
+                  [cols]="cols()"
+                  [borders]="$any(item)?.props?.borders ?? false"
+                  [breakpoint]="breakpoint()"
+                />
+              </div>
+            </div>
+          }
+        }
+      </div>
+    </ngx-decaf-card>
   }
 }

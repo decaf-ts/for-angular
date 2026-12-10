@@ -1,0 +1,365 @@
+/**
+ * @module lib/tokens.spec
+ * @description WCAG contrast contract for the muted-text token pairing (S8, A9).
+ * @summary The failing sites (`list-item.component.html` subinfo, `model-builder` empty state)
+ * used the inverted pairing `text-gray-400 dark:text-gray-500` (2.54:1 light, 3.67:1 dark —
+ * both below the 4.5:1 AA floor for small text). The corrected pairing is the one used across
+ * the rest of the library: `text-gray-500 dark:text-gray-400` (4.83:1 light, 6.99:1 dark).
+ * This spec computes WCAG relative luminance over the Tailwind default palette hexes and locks
+ * both the math and the enumerated templates.
+ */
+import { readFileSync } from 'fs';
+import { join } from 'path';
+import { badgeTheme } from './components/badge/theme';
+import { buttonTheme } from './components/button/theme';
+import type { ElementColor } from './shared/types';
+
+/**
+ * sRGB relative luminance per WCAG 2.x.
+ * @param {string} hex - Six-digit sRGB hex color.
+ * @return {number} The relative luminance in [0, 1].
+ */
+function luminance(hex: string): number {
+  const value = hex.replace('#', '');
+  const channels = [0, 2, 4].map((offset) => {
+    const raw = parseInt(value.slice(offset, offset + 2), 16) / 255;
+    return raw <= 0.03928 ? raw / 12.92 : Math.pow((raw + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+}
+
+/**
+ * WCAG contrast ratio between two colors.
+ * @param {string} foreground - Six-digit sRGB hex of the text color.
+ * @param {string} background - Six-digit sRGB hex of the surface color.
+ * @return {number} The contrast ratio (>= 1).
+ */
+function contrast(foreground: string, background: string): number {
+  const l1 = luminance(foreground);
+  const l2 = luminance(background);
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+}
+
+// Tailwind default palette hexes consumed by --dcf-color-gray-4/5 (analysis A9).
+const GRAY_400 = '#9ca3af';
+const GRAY_500 = '#6b7280';
+const WHITE = '#ffffff';
+const DARK_SURFACE = '#101828'; // gray-900 app surface in dark palette
+
+describe('muted text token contrast (S8)', () => {
+  it('text contrast: the shipped pairing passes AA in both palettes (C22)', () => {
+    // Light: gray-500 on white.
+    expect(contrast(GRAY_500, WHITE)).toBeGreaterThanOrEqual(4.5);
+    // Dark: gray-400 on the gray-900 surface.
+    expect(contrast(GRAY_400, DARK_SURFACE)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('the inverted pairing it replaces fails AA, which is why it was flipped', () => {
+    expect(contrast(GRAY_400, WHITE)).toBeLessThan(4.5);
+    expect(contrast(GRAY_500, DARK_SURFACE)).toBeLessThan(4.5);
+  });
+
+  it('the enumerated templates ship the AA-passing pairing', () => {
+    const sites: Array<[string, RegExp]> = [
+      ['src/lib/components/list/list-item/list-item.component.html', /text-gray-500 dark:text-gray-400/],
+      ['src/lib/components/builders/model/model-builder.component.html', /text-gray-500 dark:text-gray-400/],
+    ];
+    for (const [relativePath, pattern] of sites) {
+      const content = readFileSync(join(process.cwd(), relativePath), 'utf-8');
+      expect(content, `${relativePath} carries the AA-passing muted pairing`).toMatch(pattern);
+      expect(content, `${relativePath} no longer carries the failing inverted pairing`).not.toContain(
+        'text-gray-400 dark:text-gray-500'
+      );
+    }
+  });
+});
+
+/**
+ * @description WCAG contrast contract for the text of the badge and button color slots in dark.
+ * @summary The kit scale colors (`primary-400`, `error-400`, ...) are `color-mix(in oklch, ...)`
+ * expressions without a literal hex, so they are resolved here with the same OKLCH math the
+ * browser applies, over the scale definitions read from `src/tailwind.theme.css` (BUG-23-11-2026-06).
+ */
+describe('badge and button text contrast in dark (BUG-23-11-2026-06)', () => {
+  /** Channels of an sRGB color, each in `[0, 255]`. */
+  type Rgb = [number, number, number];
+
+  /** One step of a kit scale, as declared in the Tailwind theme. */
+  interface IScaleStep {
+    readonly base: string;
+    readonly percent: number;
+    readonly mix: 'white' | 'black';
+  }
+
+  /** A translucent background the slot paints in dark mode. */
+  interface IDarkOverlay {
+    readonly color: Rgb;
+    readonly alpha: number;
+    readonly hover: boolean;
+  }
+
+  /** A color slot of a theme, with the label the assertion reports. */
+  interface ISlot {
+    readonly label: string;
+    readonly classes: string;
+  }
+
+  /** Tailwind default palette hexes of the colors the slots use outside the kit scales. */
+  const TAILWIND: Record<string, string> = {
+    white: '#ffffff',
+    'gray-300': '#d1d5db',
+    'gray-400': '#9ca3af',
+    'gray-500': '#6b7280',
+    'cyan-400': '#22d3ee',
+    'cyan-600': '#0e7490',
+  };
+
+  const channels = (hex: string): Rgb => [
+    parseInt(hex.slice(1, 3), 16),
+    parseInt(hex.slice(3, 5), 16),
+    parseInt(hex.slice(5, 7), 16),
+  ];
+  const toLinear = (value: number): number => {
+    const channel = value / 255;
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  };
+  const toSrgb = (value: number): number => (value <= 0.0031308 ? 12.92 * value : 1.055 * value ** (1 / 2.4) - 0.055);
+
+  /** sRGB to OKLab. */
+  const toOklab = ([red, green, blue]: Rgb): [number, number, number] => {
+    const [r, g, b] = [red, green, blue].map(toLinear);
+    const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+    const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+    const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    return [
+      0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+      1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+      0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+    ];
+  };
+
+  /** OKLab to sRGB. */
+  const fromOklab = ([lightness, a, b]: [number, number, number]): Rgb => {
+    const l = (lightness + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+    const m = (lightness - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+    const s = (lightness - 0.0894841775 * a - 1.291485548 * b) ** 3;
+    return [
+      toSrgb(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s),
+      toSrgb(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s),
+      toSrgb(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s),
+    ].map((value) => Math.min(1, Math.max(0, value)) * 255) as Rgb;
+  };
+
+  /** Resolves `color-mix(in oklch, base percent%, white | black)`; a powerless hue follows the other color. */
+  const mixInOklch = (base: string, percent: number, mix: 'white' | 'black'): Rgb => {
+    const toLch = (lab: [number, number, number]): [number, number, number] => [
+      lab[0],
+      Math.hypot(lab[1], lab[2]),
+      (Math.atan2(lab[2], lab[1]) * 180) / Math.PI,
+    ];
+    const first = toLch(toOklab(channels(base)));
+    const second = toLch(toOklab(channels(mix === 'white' ? '#ffffff' : '#000000')));
+    // CSS Color 5: a color with (near) zero chroma has no usable hue and takes the other color's hue
+    if (first[1] < 0.0001) first[2] = second[2];
+    if (second[1] < 0.0001) second[2] = first[2];
+    let delta = second[2] - first[2];
+    if (delta > 180) delta -= 360;
+    if (delta < -180) delta += 360;
+    const weight = percent / 100;
+    const lightness = weight * first[0] + (1 - weight) * second[0];
+    const chroma = weight * first[1] + (1 - weight) * second[1];
+    const hue = ((first[2] + (1 - weight) * delta) * Math.PI) / 180;
+    return fromOklab([lightness, chroma * Math.cos(hue), chroma * Math.sin(hue)]);
+  };
+
+  // every step of the kit scales as declared in the Tailwind theme: a mix of the base color with
+  // white or black, the base color itself (the 500 step) or a literal hex
+  const scale = new Map<string, IScaleStep>();
+  const theme = readFileSync(join(process.cwd(), 'src/tailwind.theme.css'), 'utf-8');
+  const scaleStep =
+    /--color-([a-z]+(?:-[a-z]+)?)-(\d{2,3}): color-mix\(in oklch, var\(--dcf-color-[a-z-]+, (#[0-9a-f]{6})\) (\d+)%, (white|black)\);/g;
+  for (const match of theme.matchAll(scaleStep)) {
+    scale.set(`${match[1]}-${match[2]}`, {
+      base: match[3],
+      percent: Number(match[4]),
+      mix: match[5] as 'white' | 'black',
+    });
+  }
+  const scaleBase = /--color-([a-z]+(?:-[a-z]+)?)-(\d{2,3}): var\(--dcf-color-[a-z-]+, (#[0-9a-f]{6})\);/g;
+  for (const match of theme.matchAll(scaleBase)) {
+    scale.set(`${match[1]}-${match[2]}`, { base: match[3], percent: 100, mix: 'white' });
+  }
+  const scaleHex = /--color-([a-z]+(?:-[a-z]+)?)-(\d{2,3}): (#[0-9a-f]{6});/g;
+  for (const match of theme.matchAll(scaleHex)) {
+    scale.set(`${match[1]}-${match[2]}`, { base: match[3], percent: 100, mix: 'white' });
+  }
+
+  /** Resolves a color name of a theme class (`primary-400`, `gray-300`, `white`). */
+  const colorOf = (name: string): Rgb => {
+    const palette = TAILWIND[name];
+    if (palette) return channels(palette);
+    const step = scale.get(name);
+    if (!step) throw new Error(`No palette hex or scale step for "${name}"`);
+    return mixInOklch(step.base, step.percent, step.mix);
+  };
+
+  /** Paints a translucent color over a background. */
+  const blend = (over: Rgb, alpha: number, under: Rgb): Rgb =>
+    over.map((value, index) => value * alpha + under[index] * (1 - alpha)) as Rgb;
+
+  const luminance = (rgb: Rgb): number => {
+    const [red, green, blue] = rgb.map(toLinear);
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+  };
+  const ratio = (first: Rgb, second: Rgb): number => {
+    const values = [luminance(first), luminance(second)].sort((a, b) => b - a);
+    return (values[0] + 0.05) / (values[1] + 0.05);
+  };
+
+  /** The dark page surface (gray-900) and the kit card surface in dark (`dark:bg-white/[0.03]` over it). */
+  const DARK_SURFACES: Record<string, Rgb> = {
+    'gray-900 page': channels(DARK_SURFACE),
+    'card over gray-900': blend(channels('#ffffff'), 0.03, channels(DARK_SURFACE)),
+  };
+
+  const textNames = (classes: string, dark: boolean): string[] =>
+    classes
+      .split(/\s+/)
+      .filter((token) => token.startsWith(dark ? 'dark:text-' : 'text-'))
+      .map((token) => token.slice(dark ? 'dark:text-'.length : 'text-'.length));
+
+  /** Resolves the text colors a slot uses in dark: its `dark:text-` colors, else its light text colors. */
+  const darkTexts = (classes: string): Rgb[] =>
+    (textNames(classes, true).length ? textNames(classes, true) : textNames(classes, false)).map(colorOf);
+
+  /** Resolves the translucent backgrounds a slot paints in dark, hover backgrounds included or not. */
+  const darkOverlays = (classes: string, withHover: boolean): IDarkOverlay[] =>
+    classes
+      .split(/\s+/)
+      .map((token) => /^dark:(hover:)?bg-(.+)$/.exec(token))
+      .filter((match): match is RegExpExecArray => match !== null)
+      .filter((match) => withHover || !match[1])
+      .map((match) => {
+        const value = match[2];
+        const slash = value.lastIndexOf('/');
+        if (slash === -1) return { color: colorOf(value), alpha: 1, hover: Boolean(match[1]) };
+        const modifier = value.slice(slash + 1);
+        const alpha = modifier.startsWith('[') ? Number(modifier.slice(1, -1)) : Number(modifier) / 100;
+        return { color: colorOf(value.slice(0, slash)), alpha, hover: Boolean(match[1]) };
+      });
+
+  /** Lowest contrast of the dark text of a slot over the dark surfaces, at rest and hovered. */
+  const darkContrast = (classes: string, texts = darkTexts(classes)): number => {
+    let lowest = Number.POSITIVE_INFINITY;
+    for (const surface of Object.values(DARK_SURFACES)) {
+      for (const withHover of [false, true]) {
+        const background = darkOverlays(classes, withHover).reduce(
+          (painted, overlay) => blend(overlay.color, overlay.alpha, painted),
+          surface
+        );
+        for (const text of texts) lowest = Math.min(lowest, ratio(text, background));
+      }
+    }
+    return lowest;
+  };
+
+  /** Lowest contrast of the light text of a slot over the white kit card, at rest and hovered. */
+  const lightContrast = (classes: string): number => {
+    let lowest = Number.POSITIVE_INFINITY;
+    for (const withHover of [false, true]) {
+      const overlays = classes
+        .split(/\s+/)
+        .map((token) => /^(hover:)?bg-(.+)$/.exec(token))
+        .filter((match): match is RegExpExecArray => match !== null)
+        .filter((match) => match[2] !== 'transparent')
+        .filter((match) => withHover || !match[1])
+        .map((match) => {
+          const [, hover, value] = match;
+          const slash = value.lastIndexOf('/');
+          if (slash === -1) return { color: colorOf(value), alpha: 1, hover: Boolean(hover) };
+          const modifier = value.slice(slash + 1);
+          const alpha = modifier.startsWith('[') ? Number(modifier.slice(1, -1)) : Number(modifier) / 100;
+          return { color: colorOf(value.slice(0, slash)), alpha, hover: Boolean(hover) };
+        });
+      const background = overlays.reduce(
+        (painted, overlay) => blend(overlay.color, overlay.alpha, painted),
+        channels(WHITE)
+      );
+      for (const textName of textNames(classes, false)) lowest = Math.min(lowest, ratio(colorOf(textName), background));
+    }
+    return lowest;
+  };
+
+  const badgeColors = Object.keys(badgeTheme.color.clear) as (keyof typeof badgeTheme.color.clear)[];
+  const buttonColors = Object.keys(buttonTheme.color) as ElementColor[];
+  const slots: ISlot[] = [
+    ...(['clear', 'outline'] as const).flatMap((fill) =>
+      badgeColors.map((color) => ({ label: `badge ${fill} ${color}`, classes: badgeTheme.color[fill][color] }))
+    ),
+    ...(['clear', 'outline'] as const).flatMap((fill) =>
+      buttonColors.map((color) => ({ label: `button ${fill} ${color}`, classes: buttonTheme.color[color][fill] }))
+    ),
+  ];
+
+  it('resolves every kit scale step the color slots name', () => {
+    expect(scale.size).toBeGreaterThan(40);
+    expect(colorOf('primary-500').map((value) => Math.round(value))).toEqual(channels('#5b2ecc'));
+    // primary-400 has no literal hex: it is primary at 70% mixed with white in OKLCH
+    expect(colorOf('primary-400').map((value) => Math.round(value))).toEqual([132, 118, 224]);
+  });
+
+  it.each(slots)('$label keeps at least 4.5:1 in dark, at rest and hovered', ({ label, classes }) => {
+    const lowest = darkContrast(classes);
+    expect(lowest, `${label} ("${classes}") reaches ${lowest.toFixed(2)}:1`).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('keeps the dark text of the light primary badge at 4.5:1 over its own tint', () => {
+    const classes = badgeTheme.color.light.primary;
+    expect(classes.split(/\s+/)).toContain('dark:bg-primary-500/15');
+    const lowest = darkContrast(classes);
+    expect(lowest, `light primary badge reaches ${lowest.toFixed(2)}:1`).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it.each([
+    ['badge light error', badgeTheme.color.light.error, 'error-500', 3.12],
+    ['badge light info', badgeTheme.color.light.info, 'secondary-light-500', 2.78],
+    ['button light primary', buttonTheme.color.primary.light, 'primary-400', 4.09],
+    ['button light default', buttonTheme.color.default.light, 'primary-400', 4.09],
+  ] as const)('$label dark text passes AA; prior step measured $baseline:1', (_label, classes, oldText, baseline) => {
+    const oldRatio = darkContrast(classes, [colorOf(oldText)]);
+    expect(oldRatio).toBeCloseTo(baseline, 0);
+    const current = darkContrast(classes);
+    expect(current, `${_label} reaches ${current.toFixed(2)}:1`).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it.each([
+    ['badge clear success', badgeTheme.color.clear.success, 3.55],
+    ['badge outline success', badgeTheme.color.outline.success, 3.55],
+    ['badge clear warning', badgeTheme.color.clear.warning, 3.05],
+    ['badge outline warning', badgeTheme.color.outline.warning, 3.05],
+  ] as const)('$label light text passes AA; prior step measured $baseline:1', (_label, classes, baseline) => {
+    const oldText = _label.includes('success') ? 'success-600' : 'warning-600';
+    expect(ratio(colorOf(oldText), channels(WHITE))).toBeCloseTo(baseline, 0);
+    const current = lightContrast(classes);
+    expect(current, `${_label} reaches ${current.toFixed(2)}:1`).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('documents why primary-300 is the step used: primary-500 and primary-400 fail where the slots render', () => {
+    const card = DARK_SURFACES['card over gray-900'];
+    // the outline slot before the fix: primary-500 straight on the card surface
+    expect(ratio(colorOf('primary-500'), card)).toBeCloseTo(2.13, 1);
+    expect(ratio(colorOf('primary-400'), card)).toBeLessThan(4.5);
+    // the light fill before the fix: primary-400 over the primary tint on the card surface
+    const tinted = blend(colorOf('primary-500'), 0.15, card);
+    expect(ratio(colorOf('primary-400'), tinted)).toBeCloseTo(4.1, 0);
+    expect(ratio(colorOf('primary-300'), tinted)).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe('danger red contrast', () => {
+  it('one base red passes AA as text on white; dark text uses the lighter error-400 step', () => {
+    const variables = readFileSync(join(process.cwd(), 'src/assets/theme/variables.scss'), 'utf-8');
+    const base = /\$dcf-color-danger: (#[0-9a-f]{6});/.exec(variables)![1];
+    expect(contrast(base, WHITE)).toBeGreaterThanOrEqual(4.5);
+  });
+});

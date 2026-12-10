@@ -1,0 +1,42 @@
+:host {
+  display: block;
+  /* Matches the TailAdmin sidebar panel width (aside w-[290px]); a consumer may override
+     the variable on the host for a wider drawer. */
+  --width: 290px;
+}
+
+/* The menu header row shares the app header's height token so both rows line up. */
+.dcf-menu-header {
+  min-height: var(--dcf-shell-header-height, 4rem);
+  box-sizing: border-box;
+}
+
+/* Frosted-glass panel (glassEffect): the tint lives on the ion-menu itself (the same
+   element as the blur — a separately tinted background layer was visibly desyncing from
+   the content while animating). The tint is MOBILE-DRAWER only: Ionic marks the
+   side-by-side desktop layout with `.split-pane-visible` on the ancestor ion-split-pane,
+   and that case restores the original clear glass. 85% opaque so the blur still reads
+   without the page bleeding through the drawer. The glass class sits on the ion-menu
+   element so the overrides can use the supported :host-context descendant form
+   (compounding :host-context with :host on one selector does not apply). */
+ion-menu.dcf-imenu-glass {
+  --background: color-mix(in oklab, var(--color-white) 85%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+}
+
+:host-context(.dcf-palette-dark) ion-menu.dcf-imenu-glass {
+  --background: color-mix(in oklab, var(--color-gray-900) 85%, transparent);
+}
+
+/* Desktop side-by-side rail: original clear glass, both palettes (declared last so it
+   wins the tie against the mobile tints above). */
+:host-context(.split-pane-visible) ion-menu.dcf-imenu-glass {
+  --background: transparent;
+  background: transparent !important;
+}
+
+:host(.dcf-imenu-glass) aside,
+:host(.dcf-imenu-glass) .dcf-menu-header {
+  background: transparent !important;
+}

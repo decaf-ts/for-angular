@@ -1,52 +1,102 @@
+/**
+ * @module lib/engine/decorators
+ * @description Dynamic component and Decaf service/repository decorators and resolvers.
+ * @summary Registers dynamic Angular components and resolves Decaf services or repositories from
+ * the framework registries for use inside standalone Angular classes. Exports `Dynamic`,
+ * `injectService`, `injectRepository`, and the `isModelLoader` type guard.
+ */
 import { reflectComponentType, Type } from '@angular/core';
 import { Repository as CoreRepository, Service as CoreService, ModelService } from '@decaf-ts/core';
 import { InternalError } from '@decaf-ts/db-decorators';
 import { apply, Constructor, metadata, Metadata } from '@decaf-ts/decoration';
 import { Model } from '@decaf-ts/decorator-validation';
-import { DecafRepository } from '.';
+import { AngularEngineKeys } from '../shared/constants';
+import type { DecafRepository } from '../shared/types';
 import { NgxRenderingEngine } from './NgxRenderingEngine';
-import { AngularEngineKeys } from './constants';
+import type { ModelLoader } from './uidecorators/types';
+// replaced by uidecorators/@uipage (2026-09-29)
+// import type { RecordedUiRoute, UiRouteConfig } from './types';
 
 /**
- * @description Marks an Angular component as dynamically loadable
- * @summary Decorator that registers an Angular component with the NgxRenderingEngine for dynamic loading.
- * This decorator must be applied before the @Component decorator to properly extract component metadata.
- * It adds metadata to the component class and registers it with the rendering engine using its selector.
+ * @description Registers an Angular component for dynamic rendering.
+ * @summary Reads the component selector from Angular metadata, falling back to JIT annotations when needed,
+ * and registers the component with `NgxRenderingEngine` when a selector is available. It also records the
+ * dynamic-component metadata flag on the class.
+ * @returns {Function} A class decorator for an Angular component.
  * @function Dynamic
- * @return {Function} A decorator function that can be applied to Angular component classes
  * @mermaid
  * sequenceDiagram
- *   participant C as Component Class
+ *   participant C as Angular Component Class
  *   participant D as Dynamic Decorator
- *   participant R as NgxRenderingEngine
- *   participant M as Angular Metadata
- *   C->>D: Apply decorator
- *   D->>M: reflectComponentType()
- *   M-->>D: Return component metadata
- *   alt No metadata found
- *     D->>D: Throw InternalError
- *   else Metadata found
- *     D->>R: registerComponent(selector, constructor)
- *     D->>C: Apply metadata
+ *   participant A as Angular Metadata
+ *   participant E as NgxRenderingEngine
+ *   C->>D: Apply class decorator
+ *   D->>A: reflectComponentType(class)
+ *   alt Selector unavailable
+ *     D->>C: Read JIT annotations
  *   end
+ *   opt Selector available
+ *     D->>E: registerComponent(selector, class)
+ *   end
+ *   D->>C: Record dynamic metadata flag
  * @category Decorators
  */
 export function Dynamic() {
   return apply(
     (original: object) => {
-      const metadata = reflectComponentType(original as Type<unknown>);
+      let selector: string | undefined;
+      try {
+        const metadata = reflectComponentType(original as Type<unknown>);
+        selector = metadata?.selector;
+      } catch {
+        // Ignored when JIT resources are unresolved during module load
+      }
 
-      if (!metadata)
-        throw new InternalError(`Could not find Component metadata. @Dynamic decorator must come above @Component`);
+      if (!selector) {
+        try {
+          const annotations = (original as Record<string, unknown>)['__annotations__'] as
+            { selector?: string }[] | undefined;
+          if (annotations?.[0]?.selector) {
+            selector = annotations[0].selector;
+          }
+        } catch {
+          // Ignored
+        }
+      }
 
-      NgxRenderingEngine.registerComponent(metadata.selector, original as unknown as Constructor<unknown>);
+      if (selector) {
+        try {
+          NgxRenderingEngine.registerComponent(selector, original as Type<unknown>);
+        } catch {
+          // In test environments or hot reloading, already registered is fine
+        }
+      }
     },
     metadata(Metadata.key(AngularEngineKeys.REFLECT, AngularEngineKeys.DYNAMIC), true)
   );
 }
 
+/**
+ * @description Checks whether a value is a Decaf model constructor.
+ * @param {unknown} value - Value to inspect.
+ * @returns {boolean} Whether `value` is a constructor whose prototype extends `Model`.
+ * @function isModelConstructor
+ * @private
+ */
 function isModelConstructor(value: unknown): value is Constructor<unknown> {
   return typeof value === 'function' && value.prototype instanceof Model;
+}
+
+/**
+ * @description Checks whether a value is a lazy model loader.
+ * @summary A loader is a function without a `prototype`; `ModelLoader` returns a promise for a model constructor.
+ * @param {unknown} model - Candidate model source.
+ * @returns {boolean} Whether `model` is a lazy model loader.
+ * @function isModelLoader
+ * @memberOf module:lib/engine/decorators
+ */
+export function isModelLoader(model: unknown): model is ModelLoader {
+  return typeof model === 'function' && !('prototype' in model);
 }
 
 /**
@@ -59,6 +109,10 @@ function isModelConstructor(value: unknown): value is Constructor<unknown> {
  * - `injectService(SomeServiceClass)` or `injectService('alias')` returns the matching decaf {@link CoreService}
  *   via {@link CoreService.get}.
  *
+ * @param {string | Constructor} key - Model constructor (resolves a `ModelService`), service constructor, or registry alias.
+ * @returns {ModelService | CoreService} The model service for a model constructor, or the registered service for a service constructor or alias.
+ * @throws {InternalError} When `key` is nullish.
+ * @function injectService
  * @example
  * ```typescript
  * @Component({ template: '' })
@@ -68,9 +122,6 @@ function isModelConstructor(value: unknown): value is Constructor<unknown> {
  *   private aliasService = injectService('auth');
  * }
  * ```
- * @function injectService
- * @param key the model class (resolves a `ModelService`), service class, or alias string to resolve.
- * @return the resolved `ModelService<M>` when `key` is a Model class, otherwise the registered `Service` instance.
  * @category Decorators
  */
 export function injectService<M extends Model<boolean>>(model: Constructor<M>): ModelService<M>;
@@ -89,6 +140,12 @@ export function injectService(key: string | Constructor<unknown>): unknown {
  * property initializer pattern (e.g. `private repo = injectRepository(Product)`). Resolves via
  * {@link CoreRepository.forModel} from decaf's registry rather than Angular's DI tree.
  *
+ * @template M extends Model
+ * @param {Constructor<M>} model - Model class to resolve a repository for.
+ * @param {string} [flavour] - Optional adapter flavour or alias forwarded to {@link CoreRepository.forModel}.
+ * @returns {DecafRepository<M>} The repository resolved for `model` and `flavour`.
+ * @throws {InternalError} When `model` is nullish.
+ * @function injectRepository
  * @example
  * ```typescript
  * @Component({ template: '' })
@@ -97,13 +154,52 @@ export function injectService(key: string | Constructor<unknown>): unknown {
  *   private pgRepo = injectRepository(Product, 'postgres');
  * }
  * ```
- * @function injectRepository
- * @param model the Model class to resolve a repository for.
- * @param flavour optional adapter flavour/alias, forwarded to {@link CoreRepository.forModel}.
- * @return the resolved {@link CoreRepository} instance for `model`.
  * @category Decorators
  */
 export function injectRepository<M extends Model>(model: Constructor<M>, flavour?: string): DecafRepository<M> {
   if (model == null) throw new InternalError(`injectRepository() requires a model class`);
   return CoreRepository.forModel(model, flavour);
 }
+
+// replaced by uidecorators/@uipage (2026-09-29)
+// /**
+//  * @description Metadata key under which `@UiRoute` configs are recorded.
+//  * @summary Stored per class through the {@link Metadata} store, as an array of
+//  * {@link RecordedUiRoute} entries in field declaration order.
+//  * @memberOf module:lib/engine/decorators
+//  */
+// export const UIROUTE_METADATA_KEY = Metadata.key('uiroutes', 'routes');
+//
+// /**
+//  * @description Records a route config on the decorated class field.
+//  * @summary Property decorator applied to fields of a plain class. Each application stores
+//  * `{ prop, config }` in the class {@link Metadata} under {@link UIROUTE_METADATA_KEY}, in field
+//  * declaration order (the order TypeScript applies property decorators). {@link provideDecafRoutes}
+//  * reads the recorded configs and transforms them into Angular routes.
+//  * @param {UiRouteConfig} config - Route configuration: every Angular `Route`/`IDcfRouteOptions` field
+//  * plus `model`, `views`, `operation`, `handlers` and `showMenu`.
+//  * @return {PropertyDecorator} The property decorator.
+//  * @function UiRoute
+//  * @memberOf module:lib/engine/decorators
+//  * @example
+//  * export class AppRoutes {
+//  *   @UiRoute({ path: '', redirectTo: 'dashboard', pathMatch: 'full' })
+//  *   root!: UiRouteConfig;
+//  *
+//  *   @UiRoute({
+//  *     path: 'Categories',
+//  *     model: 'CategoryModel',
+//  *     menu: { label: 'menu.categories', icon: 'ti-tag' },
+//  *     views: { list: { tag: 'ngx-decaf-list', props: { createButton: true } } },
+//  *   })
+//  *   categories!: UiRouteConfig;
+//  * }
+//  */
+// export function UiRoute(config: UiRouteConfig): PropertyDecorator {
+//   return (target: object, propertyKey: string | symbol) => {
+//     const clazz = (typeof target === 'function' ? target : target.constructor) as Constructor;
+//     const recorded = ((Metadata.get(clazz, UIROUTE_METADATA_KEY) as RecordedUiRoute[] | undefined) ?? []).slice();
+//     recorded.push({ prop: String(propertyKey), config });
+//     Metadata.set(clazz, UIROUTE_METADATA_KEY, recorded);
+//   };
+// }

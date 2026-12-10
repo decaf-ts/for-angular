@@ -1,0 +1,151 @@
+<section
+  #component
+  [class]="theme.host"
+>
+  @if (!initialized()) {
+    <div [class]="theme.loadingContainer"><ngx-decaf-spinner /></div>
+  } @else {
+    <form
+      [class]="theme.form"
+      novalidate
+    >
+      @if (paginated()) {
+        <nav
+          [class]="theme.steps"
+          [attr.aria-label]="'component.crud_wizard.steps' | translate"
+        >
+          @for (title of resolvedTitles(); track $index) {
+            <div [class]="theme.step">
+              <div
+                [class]="
+                  theme.stepBadge +
+                  ' ' +
+                  ($index + 1 === currentPage()
+                    ? theme.stepActive
+                    : $index + 1 < currentPage()
+                      ? theme.stepPassed
+                      : theme.stepUpcoming)
+                "
+                [attr.aria-current]="
+                  $index + 1 === currentPage() ? 'step' : null
+                "
+              >
+                {{ $index + 1 }}
+              </div>
+              <div [class]="theme.stepInfo">
+                <div [class]="theme.stepTitle">{{ title.title | translate }}</div>
+                <div [class]="theme.stepDescription">
+                  {{ title.description | translate }}
+                </div>
+              </div>
+            </div>
+            @if (!$last) {
+              <div
+                [class]="
+                  $index + 1 < currentPage()
+                    ? theme.stepConnectorPassed
+                    : theme.stepConnector
+                "
+                aria-hidden="true"
+              ></div>
+            }
+          }
+        </nav>
+        @if (
+          pageTitle(currentPage()).title || pageTitle(currentPage()).description
+        ) {
+          <div [class]="theme.currentStep">
+            @if (pageTitle(currentPage()).title) {
+              <h2 [class]="theme.currentStepTitle">
+                {{ pageTitle(currentPage()).title | translate }}
+              </h2>
+            }
+            @if (pageTitle(currentPage()).description) {
+              <p [class]="theme.currentStepDescription">
+                {{ pageTitle(currentPage()).description | translate }}
+              </p>
+            }
+          </div>
+        }
+        <div [class]="theme.fieldsContainer">
+          <ngx-decaf-layout
+            [children]="pageChildren()"
+            [session]="session()"
+            [includeHidden]="includeHidden()"
+            [parentForm]="formGroup"
+            [operation]="operation()"
+            [isModalChild]="isModalChild()"
+            [match]="false"
+            [gap]="'collapse'"
+            [flexMode]="modelProps()['flexMode'] || false"
+            [rows]="rows()"
+            [cols]="cols()"
+          />
+        </div>
+        <div [class]="theme.buttonsContainer">
+          <ngx-decaf-button
+            fill="outline"
+            type="button"
+            color="primary"
+            [class]="theme.backButton"
+            [disabled]="currentPage() <= 1"
+            (clickEvent)="handleBack()"
+          >
+            {{ locale() + '.previous' | translate }}
+          </ngx-decaf-button>
+          <ngx-decaf-button
+            type="button"
+            color="primary"
+            [class]="theme.nextButton"
+            (clickEvent)="handleNext(isLastPage())"
+          >
+            {{
+              (isLastPage() ? locale() + '.submit' : locale() + '.next')
+                | translate
+            }}
+          </ngx-decaf-button>
+        </div>
+      } @else {
+        @for (section of sectionChildren(); track $index) {
+          <section [class]="theme.section">
+            <h2 [class]="theme.sectionTitle">
+              {{ section.title | translate }}
+            </h2>
+            <p [class]="theme.sectionDescription">
+              {{ section.description | translate }}
+            </p>
+            <ngx-decaf-layout
+              [children]="section.items || []"
+              [session]="session()"
+              [includeHidden]="includeHidden()"
+              [parentForm]="formGroup"
+              [operation]="operation()"
+              [isModalChild]="isModalChild()"
+              [gap]="'collapse'"
+              [flexMode]="modelProps()['flexMode'] || false"
+              [rows]="rows()"
+              [cols]="cols()"
+            />
+          </section>
+        }
+        <div [class]="theme.buttonsContainer">
+          <ngx-decaf-button
+            fill="outline"
+            type="button"
+            color="primary"
+            (clickEvent)="handleBack()"
+          >
+            {{ locale() + '.cancel' | translate }}
+          </ngx-decaf-button>
+          <ngx-decaf-button
+            type="button"
+            color="primary"
+            (clickEvent)="handleNext(true)"
+          >
+            {{ locale() + '.submit' | translate }}
+          </ngx-decaf-button>
+        </div>
+      }
+    </form>
+  }
+</section>

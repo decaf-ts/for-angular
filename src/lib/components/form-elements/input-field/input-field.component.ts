@@ -1,0 +1,141 @@
+/**
+ * @module lib/components/form-elements/input-field
+ * @description Standalone general-purpose text/number input form element component.
+ * @summary Exposes {@link DcfInputFieldComponent}, a dynamically renderable text/number input extending {@link DcfFormFieldDirective} with validation styling, reactive form binding, and standard input event outputs.
+ */
+import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ReactiveFormsModule } from '@angular/forms';
+import { TranslatePipe } from '@ngx-translate/core';
+import { DcfFormFieldDirective } from '../../../directives/form-field/form-field.directive';
+import { Dynamic } from '../../../engine/decorators';
+
+import { ElementSizes } from '@decaf-ts/ui-decorators';
+import type { InputFieldSize } from '../../../shared/types';
+import { DcfLabelComponent } from '../label/label.component';
+import type { IInputFieldTheme } from './theme';
+import { inputFieldTheme } from './theme';
+
+/**
+ * @description Standalone form input field component.
+ * @summary Extends {@link DcfFormFieldDirective} and decorated with {@link Dynamic} to provide a flexible input control supporting multiple HTML input types (text, number, email, etc.), validation status styling, reactive form group resolution, and Ionic-compatible event emissions.
+ * @class DcfInputFieldComponent
+ * @example
+ * ```html
+ * <ngx-decaf-input type="text" [placeholder]="'Enter name'" (inputEvent)="onInput($event)" (changeEvent)="onChange($event)"></ngx-decaf-input>
+ * ```
+ * @mermaid
+ * sequenceDiagram
+ *   User->>DcfInputFieldComponent: Type value into input element
+ *   DcfInputFieldComponent->>DcfInputFieldComponent: handleInput(event)
+ *   DcfInputFieldComponent->>DcfInputFieldComponent: value.set(...)
+ *   DcfInputFieldComponent-->>User: inputEvent.emit({ value, event })
+ * @category Decorators
+ */
+@Dynamic()
+@Component({
+  selector: 'ngx-decaf-input',
+  imports: [CommonModule, ReactiveFormsModule, TranslatePipe, DcfLabelComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './input-field.component.html',
+})
+export class DcfInputFieldComponent extends DcfFormFieldDirective {
+  /**
+   * @description Template class slots of the input field component.
+   * @summary Carries the theme map consumed by the template (read-only branch, per-branch group
+   * wrappers, clear button and icon, hint text).
+   *
+   * @type {IInputFieldTheme}
+   * @memberOf DcfInputFieldComponent
+   */
+  protected override get theme(): IInputFieldTheme {
+    return inputFieldTheme;
+  }
+
+  /**
+   * @description Controls the height of the input control.
+   * @summary `'small'` renders the compact variant (`h-9`); `'default'` renders the standard
+   * height (`h-11`); `'large'` renders the taller variant (`h-14`). Defaults to `'default'`.
+   * @type {InputFieldSize}
+   * @default 'default'
+   * @memberOf DcfInputFieldComponent
+   */
+  readonly size = input<InputFieldSize>(ElementSizes.default);
+
+  /** IDs of elements describing the native input, in addition to its validation error. */
+  readonly ariaDescribedBy = input<string | undefined>(undefined);
+
+  /** Combines caller descriptions with the validation error without duplicate IDs. */
+  protected readonly describedBy = computed(() => {
+    const ids = (this.ariaDescribedBy() ?? '').trim().split(/\s+/).filter(Boolean);
+    if (this.error()) ids.push(`${this.name()}-error`);
+    return [...new Set(ids)].join(' ') || null;
+  });
+
+  /**
+   * @description Computes CSS class names for styling the input element.
+   * @summary Combines layout, border, theme tokens, and dynamic state classes based on disabled, error, success, or default states.
+   */
+  override get elementClass(): string {
+    let inputClasses = `${inputFieldTheme.size[this.size()]} w-full rounded-lg border appearance-none px-4 shadow-theme-xs placeholder:text-gray-400 focus:outline-hidden focus:ring-3 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 ${this.className()}`;
+
+    if (this.disabled()) {
+      inputClasses += ` text-gray-500 border-gray-300 opacity-40 bg-gray-100 cursor-not-allowed dark:bg-gray-800 dark:text-gray-400 dark:border-gray-700 opacity-40`;
+    } else if (this.error()) {
+      inputClasses += ` border-error-500 focus:border-error-300 focus:ring-error-500/20 dark:text-error-400 dark:border-error-500 dark:focus:border-error-800`;
+    } else if (this.success()) {
+      inputClasses += ` border-success-500 focus:border-success-300 focus:ring-success-500/20 dark:text-success-400 dark:border-success-500 dark:focus:border-success-800`;
+    } else {
+      inputClasses += ` bg-transparent text-gray-800 border-gray-300 focus:border-primary-500 focus:ring-primary-500/20 dark:border-gray-700 dark:text-white/90  dark:focus:border-primary-300`;
+    }
+    return inputClasses;
+  }
+
+  /**
+   * @description Handles native input events and converts the input string to appropriate type.
+   * @summary Parses numeric value if type is number, otherwise preserves string value, sets the reactive value model signal, and emits inputEvent.
+   * @param {Event} event The native DOM input event.
+   * @return {void} Does not return a value.
+   */
+  handleInput(event: Event): void {
+    const target = event.target as HTMLInputElement;
+    const rawVal = target.value;
+    const val = this.type() === 'number' ? (rawVal === '' ? null : +rawVal) : rawVal;
+    this.value.set(val);
+    this.inputEvent.emit({ value: rawVal, event });
+  }
+
+  /**
+   * @description Handles native change events when user commits an input change.
+   * @summary Updates the value model and emits the changeEvent with the committed value and event.
+   * @param {Event} event The native DOM change event.
+   * @return {void} Does not return a value.
+   */
+  handleChange(event: Event): void {
+    const target = event.target as HTMLInputElement;
+    const rawVal = target.value;
+    const val = this.type() === 'number' ? (rawVal === '' ? null : +rawVal) : rawVal;
+    this.value.set(val);
+    this.changeEvent.emit({ value: rawVal, event });
+  }
+
+  /**
+   * @description Handles blur events when the input loses focus.
+   * @summary Emits the blurEvent output to parent listeners.
+   * @param {FocusEvent} event The native DOM focus event.
+   * @return {void} Does not return a value.
+   */
+  handleBlur(event: FocusEvent): void {
+    this.blurEvent.emit(event);
+  }
+
+  /**
+   * @description Handles focus events when the input receives focus.
+   * @summary Emits the focusEvent output to parent listeners.
+   * @param {FocusEvent} event The native DOM focus event.
+   * @return {void} Does not return a value.
+   */
+  handleFocus(event: FocusEvent): void {
+    this.focusEvent.emit(event);
+  }
+}

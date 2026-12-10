@@ -1,0 +1,75 @@
+# DcfEmptyStateComponent (`ngx-decaf-empty-state`)
+
+Guide for LLM agents using this component. Read this before writing consumer code or
+touching the component internals.
+
+## What it is
+
+Card-backed empty-state block: icon, (translated) title and subtitle, optional action
+button. Built on `ngx-decaf-card` companions; extends `DcfBaseDirective` (so it gets
+`refreshing`, `translatable`, `model`, `route`, `operations`, router helpers).
+Registered for dynamic rendering via `@Dynamic()`.
+
+While refreshing, the spinner wrapper exposes a translated `status` announcement with
+`aria-busy="true"`.
+
+## Consumer API
+
+```html
+<ngx-decaf-empty-state
+  [title]="'No invoices'"          <!-- translated when translatable (default true) -->
+  [subtitle]="'Nothing for {{0}}'" <!-- translated with { '0': searchValue() }; sanitized HTML -->
+  [searchValue]="'abc'"            <!-- interpolated into the subtitle translation -->
+  [icon]="'folder-open'"           <!-- icon name; default 'folder-open' -->
+  [showIcon]="true"                <!-- default true -->
+  [iconSize]="'large'"             <!-- 'large' | 'small' -->
+  [iconColor]="'medium'"           <!-- ElementColor or raw class token -->
+  [titleColor]="'primary'"         <!-- optional dcf-color- class token -->
+  [subtitleColor]="'dark'"
+  [buttonText]="'Create'"          <!-- presence alone shows the button -->
+  [buttonLink]="'/invoices/create'" <!-- string route OR () => void callback -->
+  [fill]="'solid'" [color]="'primary'" [size]="'default'"  <!-- action button styling -->
+  [translatable]="true"
+  [className]="extra"              <!-- forwarded to the card -->
+  (buttonEvent)="onAction()"
+/>
+```
+
+- Button visibility (`showActionButton`): non-empty `buttonText`, OR a `buttonLink`,
+  OR `model` + `route` set and CREATE is among the granted `operations` (base
+  directive). Without `buttonText` the label falls back to the
+  `component.empty_state.button_create` translation key.
+- Click routing (`handleButtonClick`): string `buttonLink` -> `router.navigate`;
+  function `buttonLink` -> invoked; neither but `model`+`route` -> navigate to
+  `/{route}/create`. Always emits `buttonEvent`.
+
+### Behavior contracts
+
+- While `refreshing()` (inherited) only an `ion-spinner` renders; the card is withheld.
+- Subtitle translation receives the search term as `{ '0': searchValue() }` and is
+  bound through `[innerHTML]` (Angular sanitizes it).
+- Title/subtitle render conditionally — all three content blocks can be absent.
+- `name` input defaults to `'EmptyStateComponent'` (engine identity).
+
+## Gotchas (do not regress)
+
+1. The subtitle goes through `[innerHTML]` after translation — keep the value
+   developer-controlled; the spec pins Angular's sanitization of the binding.
+2. The create-by-model-route path silently depends on the granted `operations` list
+   (default is READ only): a missing button with `model`+`route` set is usually a
+   permissions default, not a rendering bug.
+
+## Testing
+
+Spec: `empty-state.component.spec.ts` (C1, C17–C26) — spinner gating, button emission,
+string vs function `buttonLink` navigation, subtitle interpolation + sanitization,
+input defaults, engine registration, barrel exports, theme contract. Run:
+
+```bash
+npm test -- --include="**/empty-state.component.spec.ts"
+```
+
+Stories: `src/stories/empty-state.stories.ts`.
+
+While refreshing, the spinner wrapper exposes a translated `status` announcement with
+`aria-busy="true"`.

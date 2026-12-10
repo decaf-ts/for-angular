@@ -1,0 +1,169 @@
+/**
+ * @module lib/components/utils/logo/logo.component
+ * @description Standalone brand/logo block component.
+ * @summary Renders the brand block used in the lateral menu header (`menuHeader` slot) and
+ * potentially the app header, following the app-sidebar reference structure: the icon logo
+ * and the full logo are exclusive states, never shown together. While the menu is collapsed
+ * only the square icon renders; when the menu is expanded — or while the collapsed rail is
+ * hover/focus expanded — the icon is swapped for the full logo image (light/dark source
+ * swap) plus the optional title/subtitle text block, mirroring the menu item labels'
+ * `group` / `group-hover:` Tailwind pattern.
+ */
+import { ChangeDetectionStrategy, Component, ElementRef, effect, inject, input, untracked } from '@angular/core';
+import { Dynamic } from '../../../engine/decorators';
+import { NgxMediaService } from '../../../services/media/media.service';
+import { AngularEngineKeys } from '../../../shared/constants';
+import type { IDecafComponent } from '../../../shared/interfaces';
+import { logoTheme } from './theme';
+import type { LogoDimension } from './theme';
+
+/**
+ * @description Standalone brand/logo block component.
+ * @summary Swaps between the square icon logo (collapsed rail) and the full logo with text
+ * block (expanded menu, or collapsed rail under group hover/focus), following the
+ * app-sidebar reference where the two logos are exclusive states. Optional dimensions override
+ * the current size fallbacks, and `alt` can name the images independently from the visible title.
+ * @class DcfLogoComponent
+ * @category Decorators
+ * @example
+ * ```html
+ * <ngx-decaf-logo
+ *   [collapsed]="collapsed()"
+ *   title="Decaf App"
+ *   subtitle="v1.0.0"
+ *   [logoWidth]="150"
+ *   [logoHeight]="69"
+ *   alt="Decaf company logo"
+ * />
+ * ```
+ */
+@Dynamic()
+@Component({
+  selector: 'ngx-decaf-logo',
+  standalone: true,
+  imports: [],
+  templateUrl: './logo.component.html',
+  styleUrl: './logo.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class DcfLogoComponent implements IDecafComponent {
+  /**
+   * @description Class slots used by the logo template.
+   */
+  readonly theme = logoTheme;
+
+  /** Host element that receives the active dark-palette class. */
+  private readonly elementRef = inject(ElementRef);
+
+  /** Media service that owns the active color-scheme signal. */
+  private readonly mediaService = inject(NgxMediaService);
+
+  /**
+   * @description Whether the host menu is collapsed.
+   * @summary Shows the square icon logo while true (with group-hover/group-focus-within
+   * swap classes) and the full logo plus text block while false.
+   */
+  collapsed = input<boolean>(false);
+
+  /**
+   * @description Brand title rendered in the text block.
+   * @summary Also used as the fallback `alt` text of the logo images.
+   */
+  title = input<string>('');
+
+  /**
+   * @description Optional image alternative text, independent of the visible title.
+   * @summary When omitted, the title is used; when both are empty, uses `Logo`.
+   */
+  alt = input<string | undefined>(undefined);
+
+  /**
+   * @description Optional muted subtitle rendered under the title.
+   */
+  subtitle = input<string>('');
+
+  /**
+   * @description Source of the square icon logo shown while the menu is collapsed.
+   */
+  iconSrc = input<string>('assets/images/decaf-logo-icon.svg');
+
+  /**
+   * @description Source of the full logo image shown in light color schemes.
+   */
+  logoSrc = input<string>('assets/images/decaf-logo.svg');
+
+  /**
+   * @description Source of the full logo image shown in dark color schemes.
+   */
+  logoSrcDark = input<string>('assets/images/decaf-logo-white.svg');
+
+  /**
+   * @description Optional width for both full-logo images.
+   * @summary Accepts a CSS length or a number interpreted as pixels; the current `w-28`
+   * fallback stays in effect when omitted.
+   */
+  logoWidth = input<LogoDimension | undefined>(undefined);
+
+  /**
+   * @description Optional height for both full-logo images.
+   * @summary Accepts a CSS length or a number interpreted as pixels; the current `h-8`
+   * fallback stays in effect when omitted.
+   */
+  logoHeight = input<LogoDimension | undefined>(undefined);
+
+  /**
+   * @description Optional square width and height for the collapsed icon.
+   * @summary Accepts a CSS length or a number interpreted as pixels; the current `h-8 w-8`
+   * fallback stays in effect when omitted.
+   */
+  iconSize = input<LogoDimension | undefined>(undefined);
+
+  /**
+   * @description Additional CSS classes to append.
+   */
+  className = input<string>('');
+
+  constructor() {
+    effect(() => {
+      const isDark = this.mediaService.isDarkModeSignal();
+      untracked(() => this.mediaService.toggleClass(this.elementRef, AngularEngineKeys.DARK_PALETTE_CLASS, isDark));
+    });
+  }
+
+  /**
+   * @description Computes additional classes for the root wrapper.
+   * @return {string} Base layout classes plus the caller's `className`.
+   */
+  get elementClass(): string {
+    return `${this.theme.root} ${this.className()}`.trim();
+  }
+
+  /**
+   * @description Resolves a dimension input into a CSS length.
+   * @param {LogoDimension | undefined} dimension - CSS length or pixel number.
+   * @return {string | null} CSS length, or null to keep the utility-class fallback.
+   */
+  resolveDimension(dimension: LogoDimension | undefined): string | null {
+    if (dimension === undefined) return null;
+    return typeof dimension === 'number' ? `${dimension}px` : dimension;
+  }
+
+  /**
+   * @description Resolves full-logo image classes for fallback or caller-sized images.
+   * @param {boolean} dark - Whether the class should target the dark-scheme image.
+   * @return {string} Image classes preserving the current fallback or requested dimensions.
+   */
+  resolveLogoClass(dark: boolean): string {
+    const hasCustomSize = this.logoWidth() !== undefined || this.logoHeight() !== undefined;
+    if (dark) return hasCustomSize ? this.theme.logoDarkSized : this.theme.logoDark;
+    return hasCustomSize ? this.theme.logoLightSized : this.theme.logoLight;
+  }
+
+  /**
+   * @description Resolves image alternative text without coupling it to the visible title.
+   * @return {string} Explicit alt, title fallback, or the default `Logo` label.
+   */
+  resolveAlt(): string {
+    return this.alt() ?? (this.title() || 'Logo');
+  }
+}

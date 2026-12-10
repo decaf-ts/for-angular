@@ -1,0 +1,94 @@
+@if (
+  operation() === OperationKeys.READ ||
+  operation() === OperationKeys.DELETE ||
+  readonly()
+) {
+  <div [class]="theme.readonlyGroup">
+    @if (label()) {
+      <ngx-decaf-label
+        [for]="inputId()"
+        [label]="label()"
+        [className]="className()"
+      />
+    }
+    <div [class]="theme.readonlyText">
+      <span>{{ value() || '-' }}</span>
+    </div>
+  </div>
+} @else {
+  @if (resolvedFormGroup) {
+    <div
+      [formGroup]="resolvedFormGroup"
+      #container
+      [class]="theme.group"
+    >
+      @if (label()) {
+        <ngx-decaf-label
+          [for]="inputId()"
+          [label]="label()"
+          [required]="required()"
+          [className]="className()"
+        />
+      }
+      <div [class]="theme.inputWrap">
+        <input
+          [id]="inputId()"
+          [name]="name()"
+          type="file"
+          [accept]="acceptAttribute || null"
+          [multiple]="multiple()"
+          [disabled]="disabled()"
+          [formControlName]="name()"
+          [class]="
+            theme.input +
+            (disabled() ? theme.inputDisabled : '') +
+            className()
+          "
+          (change)="handleChange($event)"
+        />
+
+        @if (hint() || helperText()) {
+          <p [class]="theme.hint">
+            {{ hint() || helperText() | translate }}
+          </p>
+        }
+      </div>
+    </div>
+  } @else {
+    <div
+      #container
+      [class]="theme.group"
+    >
+      @if (label()) {
+        <ngx-decaf-label
+          [for]="inputId()"
+          [label]="label()"
+          [required]="required()"
+          [className]="className()"
+        />
+      }
+      <div [class]="theme.inputWrap">
+        <input
+          [id]="inputId()"
+          [name]="name()"
+          type="file"
+          [accept]="acceptAttribute || null"
+          [multiple]="multiple()"
+          [disabled]="disabled()"
+          [class]="
+            theme.input +
+            (disabled() ? theme.inputDisabled : '') +
+            className()
+          "
+          (change)="handleChange($event)"
+        />
+
+        @if (hint() || helperText()) {
+          <p [class]="theme.hint">
+            {{ hint() || helperText() | translate }}
+          </p>
+        }
+      </div>
+    </div>
+  }
+}

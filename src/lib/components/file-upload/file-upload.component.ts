@@ -1,18 +1,104 @@
+/**
+ * @module lib/components/file-upload
+ * @description File upload component module.
+ * @summary Provides `DcfFileUploadComponent` — a card-wrapped file picker and drag-and-drop
+ * area that validates selected files against accepted types and a maximum size, previews
+ * images and XML through the modal contract, and serializes the selection into the form
+ * value as base64 data URLs or structured file records.
+ *
+ * @link {@link DcfFileUploadComponent}
+ */
+
+/*
+ * MIGRATION NOTES — decisions taken while porting from `for-angular`, to revisit as the port advances.
+ *
+ * 1. Upstream `@Input()` properties are signal inputs/models here (repo-wide convention).
+ *    `multiple` (file-selection sense, overriding the base field-directive input) and
+ *    `maxFileSize` are writable models because `ngOnInit` mutates them (directory mode forces
+ *    `multiple` on; `maxFileSize` is converted from MB to bytes). `accept` keeps the
+ *    `string | string[]` door-1 shape as a read-only input and the joined attribute value is
+ *    computed by the `acceptAttribute` getter — upstream reassigned the field inside `ngOnInit`,
+ *    which a signal input cannot do.
+ * 2. `type` is redeclared with the upstream `HTML5InputTypes.FILE` default and `subType` with
+ *    the locked `'text'` default (base default is `undefined`). `required`, `formGroup` and
+ *    `formControl` are inherited from `DcfFormFieldDirective` unchanged.
+ * 3. `handleSelectionConfirm` guards the single-mode empty selection: upstream assigned
+ *    `this.files = [validFiles[0]]`, producing a `[undefined]` entry (and a
+ *    `JSON.stringify(undefined)` value) when every file in a single selection was rejected.
+ *    Locally the list only changes when a valid file exists.
+ * 4. `parseValue` restore: an unparseable (non-JSON) value is logged through the logger and
+ *    leaves the state empty (AC 7) — upstream's inner catch silently coerced the raw string
+ *    and fell through without logging. `getPreview` is awaited in the restore branch so
+ *    initialization settles with the preview resolved.
+ * 5. `handleRemove` refreshes the preview when two or fewer files REMAIN (post-removal count,
+ *    AC 13); upstream tested the pre-removal count (`totalFiles <= 2`), skipping the refresh
+ *    on a 3 -> 2 removal.
+ * 6. Upstream's `override preview` loses the keyword: the local `DcfFormFieldDirective` chain
+ *    declares no `preview` method to redeclare. Upstream's unused `DomSanitizer` injection is
+ *    dropped with it.
+ * 7. The upstream `[body]="'blank'"` card binding is dropped: the local `DcfCardComponent`
+ *    exposes no `body` input, and plain content projection is the blank-body equivalent
+ *    (empty-state precedent).
+ * 8. The upstream template's dead `directoryMode` reference normalizes to `enableDirectoryMode`
+ *    (declared nowhere upstream — plan assumption). `ion-button` selectors in the SCSS become
+ *    `ngx-decaf-button` alongside the template swap (door 5).
+ * 9. `changeEvent` folds upstream's bespoke `IBaseCustomEvent` payload (`data`/`component`/`name`)
+ *    into the standard field output shape `{ value, name, component }` (L-009 / door 4), cast to
+ *    `InputChangeEventDetail`.
+ * 10. The `presentNgxLightBoxModal` props are cast (`as Parameters<...>[1]`): the helper's
+ *     parameter types describe signal inputs while callers hand it plain props objects (same
+ *     cast shape the fieldset/modal helpers use). Both helpers receive `this.injector`
+ *     (upstream relied on a module-global injector; the local engine creates the modal from
+ *     the caller's environment injector, as `presentModalConfirm` does in the fieldset).
+ * 11. Preview hardening (review fixes 1/7/11): stored XML is base64-decoded, HTML-escaped and
+ *     shown as text inside a `<pre>` — parsed XML is never re-serialized into the modal's
+ *     bypassed `innerHTML` sink — and the image branch only builds `<img>` markup from
+ *     validated `data:image/*;base64` URLs. Unreadable or non-image/non-XML content no-ops
+ *     instead of opening an empty lightbox. The `previewHandler` is checked before any
+ *     built-in branch (upstream only consulted it on the XML path).
+ * 12. `handleRemove`/`handleClear` re-serialize the list into the control through the base
+ *     `setValue` and emit the standard change event (upstream left the control stale and
+ *     `handleClear` silent); `ngOnDestroy` resets local state only — the parent control is
+ *     never nulled on destruction.
+ * 13. Restore requires `data:`-form sources and keeps the full mime as the restored `type`
+ *     (upstream's mime-slice mangled `text/xml` into `'xml'` and named every restored file
+ *     after its mime family); raw base64 payloads and empty/short strings are rejected.
+ *     `getDataURLs` always resolves the full `string[]` (upstream collapsed single-entry
+ *     arrays under `multiple`), and per-record `source` is a single string.
+ * 14. The create/update rendering diverges visually from upstream (deliberate, tailadmin
+ *     dropzone reference): the ion-list of preview items became a card grid ("Uploaded Files"
+ *     header with add/clear actions, one card per file with thumbnail or file icon, remove
+ *     badge, name and size), validation errors render as matching cards, and the empty drop
+ *     area shows the accepted types plus the maximum size. `previewUrls` parallel to `files`
+ *     carries the data URLs the cards render; `previewFile` keeps its first-entry semantics
+ *     for the read branch and restore logic.
+ * 15. The read rendering diverges visually from upstream (user-directed, 2026-09-24): the
+ *     legacy `dcf-preview` grid (single image with overlay button) and the `dcf-preview-list`
+ *     ion-list became `ngx-decaf-list-item` rows — the item renders the projected content
+ *     bare (no positions resolve), so each row owns its bordered card look, its thumbnail
+ *     (or type icon) and its click-to-preview handler. All upstream
+ *     `dcf-grid`/`dcf-width-*`/`dcf-preview-*` classes and their SCSS rules were dropped
+ *     with it.
+ */
+
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, EventEmitter, inject, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { ComponentEventNames, ElementSizes, escapeHtml, HTML5InputTypes } from '@decaf-ts/ui-decorators';
-import { IonButton, IonItem, IonLabel, IonList, IonText } from '@ionic/angular/standalone';
+import { Component, OnInit, input, model } from '@angular/core';
+import { ComponentEventNames, HTML5InputTypes } from '@decaf-ts/ui-decorators';
+import type { InputChangeEventDetail } from '@ionic/angular';
+import { IonLabel, IonSkeletonText } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
-import { InputComponentErrors } from '../../engine/constants';
+import { DcfFormFieldDirective } from '../../directives/form-field/form-field.directive';
 import { Dynamic } from '../../engine/decorators';
-import { IBaseCustomEvent, IFileUploadError } from '../../engine/interfaces';
-import { NgxFormFieldDirective } from '../../engine/NgxFormFieldDirective';
-import { ElementSize, FlexPosition, FunctionLike, KeyValue, PossibleInputTypes } from '../../engine/types';
-import { CardComponent } from '../card/card.component';
-import { IconComponent } from '../icon/icon.component';
+import { escapeHtml, resolveAcceptAttribute, validateFileConstraints } from '../../shared/helpers';
+import type { IFileUploadError } from '../../shared/interfaces';
+import type { FlexPosition, FunctionLike, KeyValue } from '../../shared/types';
+import { DcfButtonComponent } from '../button/button.component';
+import { DcfCardComponent } from '../card/card.component';
+import { DcfIconComponent } from '../icon/icon.component';
+import { DcfListItemComponent } from '../list/list-item/list-item.component';
 import { presentNgxInlineModal, presentNgxLightBoxModal } from '../modal/modal.component';
-import { generateRandomValue } from '../../utils/helpers';
+import type { IFileUploadTheme } from './theme';
+import { fileUploadTheme } from './theme';
 
 /**
  * @description File upload component for Angular applications.
@@ -20,7 +106,7 @@ import { generateRandomValue } from '../../utils/helpers';
  * file validation, and preview functionality. It integrates seamlessly with Angular reactive forms
  * and supports multiple file uploads, directory mode, and custom file size limits.
  *
- * @class FileUploadComponent
+ * @class DcfFileUploadComponent
  * @example
  * ```typescript
  * <ngx-decaf-file-upload [formGroup]="formGroup" [name]="'fileInput'" [multiple]="true"></ngx-decaf-file-upload>
@@ -28,135 +114,132 @@ import { generateRandomValue } from '../../utils/helpers';
  * @mermaid
  * sequenceDiagram
  *   participant User
- *   participant FileUploadComponent
- *   User->>FileUploadComponent: Select or drag files
- *   FileUploadComponent->>FileUploadComponent: Validate files
- *   FileUploadComponent->>FileUploadComponent: Emit change event
- *   User->>FileUploadComponent: Remove file
- *   FileUploadComponent->>FileUploadComponent: Update file list
+ *   participant DcfFileUploadComponent
+ *   User->>DcfFileUploadComponent: Select or drag files
+ *   DcfFileUploadComponent->>DcfFileUploadComponent: Validate files
+ *   DcfFileUploadComponent->>DcfFileUploadComponent: Emit change event
+ *   User->>DcfFileUploadComponent: Remove file
+ *   DcfFileUploadComponent->>DcfFileUploadComponent: Update file list
  */
 @Dynamic()
 @Component({
   selector: 'ngx-decaf-file-upload',
   templateUrl: './file-upload.component.html',
-  styleUrls: ['./file-upload.component.scss'],
-  standalone: true,
+  styleUrl: './file-upload.component.scss',
   imports: [
     CommonModule,
-    ReactiveFormsModule,
-    CardComponent,
-    IonText,
-    IconComponent,
-    IonList,
-    IonLabel,
-    IonItem,
     TranslatePipe,
-    IonButton,
+    DcfCardComponent,
+    DcfIconComponent,
+    DcfButtonComponent,
+    DcfListItemComponent,
+    IonLabel,
+    IonSkeletonText,
   ],
 })
-export class FileUploadComponent extends NgxFormFieldDirective implements OnInit, OnDestroy {
-  @ViewChild('component', { static: true })
-  override component!: ElementRef<HTMLInputElement>;
+export class DcfFileUploadComponent extends DcfFormFieldDirective implements OnInit {
+  /**
+   * @description Template class slots of the file upload component.
+   * @summary Carries the theme map consumed by the template (drop-area states, hint column,
+   * card grid, error cards and read-only list rows).
+   *
+   * @type {IFileUploadTheme}
+   * @memberOf DcfFileUploadComponent
+   */
+  protected override get theme(): IFileUploadTheme {
+    return fileUploadTheme;
+  }
 
   /**
-   * @description Per-instance id for the hidden file input.
-   * @summary Multiple file-upload instances on one page must not share an id,
-   * otherwise label/aria references and the programmatic click resolve to the wrong input.
+   * @description Name identifier for the component instance.
+   * @summary Overrides the base input to default to `'FileUploadComponent'`. When the rendering
+   * engine instantiates the component for a model field this input carries the FIELD name
+   * (e.g. `avatar`); it identifies the field for handlers and form binding but is never used
+   * as the locale anchor (see {@link DcfFileUploadComponent.locale}).
    *
-   * @type {string}
+   * @type {InputSignal<string>}
+   * @default 'FileUploadComponent'
+   * @memberOf DcfFileUploadComponent
    */
-  readonly inputId: string = `dcf-file-input-${generateRandomValue(8)}`;
+  override readonly name = input<string>('FileUploadComponent');
 
   /**
-   * @description Parent form group.
-   * @summary References the parent form group to which this field belongs.
-   * This is necessary for integrating the field with Angular's reactive forms.
+   * @description Locale namespace for the component's translated labels.
+   * @summary Overrides the base model to default to the `component.file_upload` catalog section,
+   * so every `locale() + '.*'` template key resolves against the component's own namespace.
+   * The rendering engine names instances after the model field (`avatar`), and a field-name
+   * anchor produced keys like `avatar.buttons.select` that exist nowhere in the catalogs
+   * (BUG-22-09-2026-06). Parents may still override the namespace through the `locale` prop.
    *
-   * @type {FormGroup}
+   * @type {ModelSignal<string>}
+   * @default 'component.file_upload'
+   * @memberOf DcfFileUploadComponent
    */
-  @Input()
-  override formGroup: FormGroup | undefined;
-
-  /**
-   * @summary The flat field name used as the form control identifier in immediate parent FormGroup.
-   * @description Specifies the name of the field, which is used as the FormControl identifier in immediate parent FormGroup.
-   * This value must be unique within the immediate parent FormGroup context and should not contain dots or nesting.
-   *
-   * @type {string}
-   */
-  @Input()
-  override name!: string;
-
-  /**
-   * @description Angular FormControl instance for this field.
-   * @summary The specific FormControl instance that manages this field's state, validation,
-   * and value. This provides direct access to Angular's reactive forms functionality
-   * for this individual field within the broader form structure.
-   *
-   * @type {FormControl}
-   */
-  @Input()
-  override formControl!: FormControl;
-
-  /**
-   * @description Whether the field is required.
-   * @summary When true, the field must have a value for the form to be valid.
-   * Required fields are typically marked with an indicator in the UI.
-   *
-   * @type {boolean}
-   */
-  @Input()
-  override required?: boolean;
-
-  /**
-   * @description Allows multiple file selection.
-   * @summary When true, the user can select multiple files for upload.
-   *
-   * @type {boolean}
-   * @default false
-   */
-  @Input()
-  override multiple: boolean = false;
+  override readonly locale = model<string>('component.file_upload');
 
   /**
    * @description Specifies the input type for the file upload field.
-   * @summary Defines the type of input element used for file uploads, such as file or directory.
+   * @summary Overrides the base input type with the upstream file default. The hidden input
+   * element is always `type="file"`.
    *
-   * @type {PossibleInputTypes}
+   * @type {InputSignal<unknown>}
    * @default HTML5InputTypes.FILE
+   * @memberOf DcfFileUploadComponent
    */
-  @Input()
-  override type: PossibleInputTypes = HTML5InputTypes.FILE;
+  override readonly type = input<unknown>(HTML5InputTypes.FILE);
+
+  /**
+   * @description Allows multiple file selection.
+   * @summary When true, the user can select multiple files for upload. Writable model:
+   * `ngOnInit` forces it on when directory mode is enabled (plan door 1).
+   *
+   * @type {ModelSignal<boolean>}
+   * @default false
+   * @memberOf DcfFileUploadComponent
+   */
+  override readonly multiple = model<boolean>(false);
+
+  /**
+   * @description Specifies the subtype of the file upload.
+   * @summary Locked to `'text'` to ensure that the value is processed as a JSON string containing
+   * data URLs or Files. This property will be used to avoid validation errors and to determine
+   * how the value is processed and emitted.
+   *
+   * @type {InputSignal<string | undefined>}
+   * @default 'text'
+   * @memberOf DcfFileUploadComponent
+   */
+  override readonly subType = input<string | undefined>('text');
 
   /**
    * @description Specifies the value type for the file upload.
    * @summary Determines the format in which the uploaded file's value is returned.
    * Options include 'base64' for base64-encoded strings or 'files' for File objects.
    *
-   * @type {'base64' | 'files'}
+   * @type {InputSignal<'base64' | 'files'>}
    * @default 'base64'
+   * @memberOf DcfFileUploadComponent
    */
-  @Input()
-  valueType: 'base64' | 'files' = 'base64';
+  readonly valueType = input<'base64' | 'files'>('base64');
 
   /**
    * @description Label for the upload button.
    * @summary Specifies the text displayed on the file upload button.
    *
-   * @type {string | undefined}
+   * @type {InputSignal<string | undefined>}
+   * @memberOf DcfFileUploadComponent
    */
-  @Input()
-  buttonLabel?: string;
+  readonly buttonLabel = input<string | undefined>(undefined);
 
   /**
    * @description Size of the file upload component.
    * @summary Determines the visual size of the file upload component, such as large, small, or default.
    *
-   * @type {Extract<ElementSize, 'large' | 'small' | 'default'>}
-   * @default ElementSizes.large
+   * @type {InputSignal<'large' | 'small' | 'default'>}
+   * @default 'large'
+   * @memberOf DcfFileUploadComponent
    */
-  @Input()
-  size: Extract<ElementSize, 'large' | 'small' | 'default'> = ElementSizes.large;
+  readonly size = input<'large' | 'small' | 'default'>('large');
 
   /**
    * @description Flex positioning of the container's content.
@@ -164,69 +247,63 @@ export class FileUploadComponent extends NgxFormFieldDirective implements OnInit
    * is enabled. Options include 'center', 'top', 'bottom', 'left', 'right', and combinations
    * like 'top-left'. This property is only applied when the flex property is true.
    *
-   * @type {FlexPosition}
+   * @type {InputSignal<FlexPosition>}
    * @default 'center'
+   * @memberOf DcfFileUploadComponent
    */
-  @Input()
-  position: FlexPosition = 'center';
+  readonly position = input<FlexPosition>('center');
 
   /**
    * @description Accepted file types for upload.
    * @summary Specifies the file types that are allowed for upload, such as images or documents.
+   * Entries may be `*`, `mime/*` wildcards, exact mime types or extensions.
    *
-   * @type {string | string[]}
+   * @type {InputSignal<string | string[]>}
    * @default ['image/*']
+   * @memberOf DcfFileUploadComponent
    */
-  @Input()
-  accept: string | string[] = ['image/*'];
+  readonly accept = input<string | string[]>(['image/*']);
 
   /**
    * @description Whether to show an icon in the file upload field.
    * @summary When true, an icon is displayed alongside the file upload input.
    *
-   * @type {boolean}
+   * @type {InputSignal<boolean>}
    * @default true
+   * @memberOf DcfFileUploadComponent
    */
-  @Input()
-  showIcon: boolean = true;
+  readonly showIcon = input<boolean>(true);
 
   /**
    * @description Enables directory mode for file uploads.
    * @summary When true, the user can upload entire directories instead of individual files.
+   * Forces `multiple` on and adds `webkitdirectory` to the hidden input.
    *
-   * @type {boolean}
+   * @type {InputSignal<boolean>}
    * @default false
+   * @memberOf DcfFileUploadComponent
    */
-  @Input()
-  enableDirectoryMode: boolean = false;
+  readonly enableDirectoryMode = input<boolean>(false);
 
   /**
    * @description Custom handler used to preview the selected file.
    * @summary Allows callers to override the default preview behavior with a function-like callback.
    *
-   * @type {FunctionLike | undefined}
+   * @type {InputSignal<FunctionLike | undefined>}
+   * @memberOf DcfFileUploadComponent
    */
-  @Input()
-  previewHandler?: FunctionLike;
+  readonly previewHandler = input<FunctionLike | undefined>(undefined);
 
   /**
    * @description Maximum file size allowed for upload.
    * @summary Specifies the maximum size (in MB) for files that can be uploaded.
+   * Writable model: `ngOnInit` converts it from MB to bytes.
    *
-   * @type {number}
+   * @type {ModelSignal<number>}
    * @default 1
+   * @memberOf DcfFileUploadComponent
    */
-  @Input()
-  maxFileSize: number = 1;
-
-  /**
-   * @description Event emitted when the file upload field changes.
-   * @summary Emits an event containing details about the change in the file upload field.
-   *
-   * @type {EventEmitter<IBaseCustomEvent>}
-   */
-  @Output()
-  changeEvent: EventEmitter<IBaseCustomEvent> = new EventEmitter<IBaseCustomEvent>();
+  readonly maxFileSize = model<number>(1);
 
   /**
    * @description Preview of the first file in the upload list.
@@ -234,15 +311,30 @@ export class FileUploadComponent extends NgxFormFieldDirective implements OnInit
    * This is typically used to display a thumbnail or preview image.
    *
    * @type {string | undefined}
+   * @memberOf DcfFileUploadComponent
    */
   previewFile: string | undefined = undefined;
 
   /**
+   * @description Data URLs of the selected files, parallel to the `files` list.
+   * @summary One entry per file in the same order as `files`: real `File` entries are read
+   * as data URLs while restored `KeyValue` entries reuse their stored `source`. The card
+   * grid reads thumbnails from this array; `previewFile` keeps the first entry for the
+   * read branch and restore logic.
+   *
+   * @type {string[]}
+   * @memberOf DcfFileUploadComponent
+   */
+  previewUrls: string[] = [];
+
+  /**
    * @description List of files selected for upload.
    * @summary Contains the files selected by the user for upload. This array is updated
-   * whenever files are added or removed from the upload list.
+   * whenever files are added or removed from the upload list. Restored values are stored
+   * as `KeyValue` records carrying the serialized source.
    *
-   * @type {File[]}
+   * @type {File[] | KeyValue[]}
+   * @memberOf DcfFileUploadComponent
    */
   files: File[] | KeyValue[] = [];
 
@@ -252,6 +344,7 @@ export class FileUploadComponent extends NgxFormFieldDirective implements OnInit
    * such as file type or size restrictions. Each error includes the file name, size, and error message.
    *
    * @type {IFileUploadError[]}
+   * @memberOf DcfFileUploadComponent
    */
   errors: IFileUploadError[] = [];
 
@@ -262,56 +355,100 @@ export class FileUploadComponent extends NgxFormFieldDirective implements OnInit
    *
    * @type {boolean}
    * @default false
+   * @memberOf DcfFileUploadComponent
    */
   dragging: boolean = false;
 
   /**
    * @description Counter for drag events.
    * @summary Tracks the number of drag events to ensure proper handling of drag-and-drop
-   * operations. The counter is incremented on drag enter and decremented on drag leave.
+   * operations. The counter is decremented on drag leave and clamped at zero.
    *
    * @type {number}
    * @default 0
+   * @memberOf DcfFileUploadComponent
    */
   private dragCounter: number = 0;
 
   /**
-   * @description Specifies the subtype of the file upload.
-   * @summary Lock subtype to 'text' to ensure that the value is processed as a JSON string containing data URLs or Files.
-   * This property will be used to avoid validation errors and to determine how the value is processed and emitted.
-   *
-   * @type {string}
-   * @default 'text'
+   * @description Resolves the accept list for the hidden input's `accept` attribute.
+   * @summary Joins the configured array into a comma-separated attribute value (upstream
+   * reassigned the `accept` field inside `ngOnInit`; signal inputs are read-only, see
+   * MIGRATION NOTES 1).
+   * @return {string} The comma-separated accept list.
+   * @memberOf DcfFileUploadComponent
    */
-  @Input()
-  subType: string = 'text';
-
+  get acceptAttribute(): string {
+    return resolveAcceptAttribute(this.accept());
+  }
 
   /**
-   * @description Creates a new file upload component instance.
-   * @summary Initializes the parent field directive and clears any previous selection state.
+   * @description Human-readable label for the accepted file types.
+   * @summary Formats the accept list for the empty-state hint: `mime/*` wildcards render as
+   * the capitalized family name (`image/*` becomes `Image`), extension and exact mime
+   * entries render as-is without the leading dot, and `*` renders as `any`.
+   * @return {string} The comma-separated display label.
+   * @memberOf DcfFileUploadComponent
    */
-  constructor() {
-    super('FileUploadComponent');
-    this.handleClear();
+  get acceptLabel(): string {
+    const accept = this.accept();
+    const entries = Array.isArray(accept) ? accept : accept.split(',');
+    return entries
+      .map((entry) => entry.trim())
+      .filter((entry) => entry.length > 0)
+      .map((entry) => {
+        if (entry === '*') return 'any';
+        if (entry.endsWith('/*')) return entry.charAt(0).toUpperCase() + entry.slice(1, -2);
+        return entry.replace(/^\./, '');
+      })
+      .join(', ');
+  }
+
+  /**
+   * @description Resolves the drop-area class set for the current component state.
+   * @summary Joins the theme `dropArea.base` with the position/size knob classes
+   * (`dcf-flex-{position}`, `dcf-text-{position}`, `dcf-{size}`) and exactly one state slot:
+   * `dragging` while a drag hovers, `hasFiles` when the list holds files, `empty` otherwise.
+   * @return {string} The composed drop-area class string.
+   * @memberOf DcfFileUploadComponent
+   */
+  get dropAreaClasses(): string {
+    const state = this.dragging
+      ? this.theme.dropArea.dragging
+      : this.files.length
+        ? this.theme.dropArea.hasFiles
+        : this.theme.dropArea.empty;
+    return [
+      this.theme.dropArea.base,
+      `dcf-flex-${this.position()}`,
+      `dcf-text-${this.position()}`,
+      `dcf-${this.size()}`,
+      state,
+    ].join(' ');
   }
 
   /**
    * @description Lifecycle hook that is called after Angular has initialized all data-bound properties of a directive.
-   * @summary Sets up the component by enabling directory mode if specified, formatting the accepted file types,
-   * and converting the maximum file size from megabytes to bytes.
+   * @summary Sets up the component by resolving the locale from the `name` anchor, enabling
+   * directory mode if specified, and converting the maximum file size from megabytes to bytes
+   * before running the base initialization (which restores any serialized value).
    *
    * @returns {Promise<void>}
+   * @memberOf DcfFileUploadComponent
    */
   async ngOnInit(): Promise<void> {
-    if (this.enableDirectoryMode) {
-      this.multiple = true;
+    // locale namespace: the `locale` model defaults to `component.file_upload` and the base
+    // `getLocale()` keeps an already-resolved namespace, so no name-based anchor is applied
+    // here — engine-rendered instances carry the FIELD name in `name`, which is not a locale
+    // root (BUG-22-09-2026-06).
+    if (this.enableDirectoryMode()) {
+      this.multiple.set(true);
     }
-    if (Array.isArray(this.accept)) {
-      this.accept = this.accept.join(',');
+    // Convert maxFileSize from MB to bytes — guarded because the hook can fire twice when the
+    // first change detection re-runs it after a manual invocation (must not double-convert)
+    if (!this.initialized()) {
+      this.maxFileSize.set(this.maxFileSize() * 1024 * 1024);
     }
-    // Convert maxFileSize from MB to bytes
-    this.maxFileSize = this.maxFileSize * 1024 * 1024;
     await this.initialize();
   }
 
@@ -320,6 +457,7 @@ export class FileUploadComponent extends NgxFormFieldDirective implements OnInit
    * @summary Restores any serialized value back into files and preview data after the parent initialization completes.
    *
    * @returns {Promise<void>} - A promise that resolves when initialization is complete.
+   * @memberOf DcfFileUploadComponent
    */
   override async initialize(): Promise<void> {
     await super.initialize();
@@ -328,13 +466,19 @@ export class FileUploadComponent extends NgxFormFieldDirective implements OnInit
 
   /**
    * @description Lifecycle hook that is called when a directive, pipe, or service is destroyed.
-   * @summary Cleans up the component by calling the parent ngOnDestroy method and clearing the file upload state.
+   * @summary Cleans up the component by calling the parent ngOnDestroy method and resetting only
+   * the local component state. The parent form control is never touched on destruction, so the
+   * form owner keeps its value after the component unmounts (review fix 10).
    *
    * @returns {Promise<void>}
+   * @memberOf DcfFileUploadComponent
    */
   override async ngOnDestroy(): Promise<void> {
     await super.ngOnDestroy();
-    this.handleClear();
+    this.clearErrors();
+    this.previewFile = undefined;
+    this.previewUrls = [];
+    this.files = [];
   }
 
   /**
@@ -342,12 +486,13 @@ export class FileUploadComponent extends NgxFormFieldDirective implements OnInit
    * @summary Simulates a click on the hidden file input element to open the file selection dialog.
    * This method is used to allow users to select files programmatically.
    *
-   * @returns {void}
+   * @returns {Promise<void>}
+   * @memberOf DcfFileUploadComponent
    */
   async handleClickToSelect(): Promise<void> {
-    const element = this.component.nativeElement;
+    const element = this.viewComponent()?.nativeElement;
     if (element) {
-      (element.querySelector(`[id="${this.inputId}"]`) as HTMLButtonElement)?.click();
+      (element.querySelector('input[type="file"]') as HTMLInputElement | null)?.click();
     }
   }
 
@@ -358,13 +503,14 @@ export class FileUploadComponent extends NgxFormFieldDirective implements OnInit
    *
    * @param {Event} event - The file selection event.
    * @returns {Promise<void> }
+   * @memberOf DcfFileUploadComponent
    */
   async handleSelection(event: Event): Promise<void> {
     this.clearErrors();
     const input = event.target as HTMLInputElement;
     if (input.files) {
       const fileList = Array.from(input.files);
-      this.handleSelectionConfirm(fileList);
+      await this.handleSelectionConfirm(fileList);
       input.value = '';
     }
   }
@@ -376,16 +522,19 @@ export class FileUploadComponent extends NgxFormFieldDirective implements OnInit
    *
    * @param {DragEvent} event - The drag-and-drop event.
    * @returns {void}
+   * @memberOf DcfFileUploadComponent
    */
   handleDrop(event: DragEvent): void {
     event.preventDefault();
     event.stopPropagation();
     this.dragCounter = 0;
     this.dragging = false;
+    // while the list has files the drop area ignores further drops (AC 12)
+    if (this.files.length) return;
     this.clearErrors();
     if (!event.dataTransfer) return;
     const fileList = Array.from(event.dataTransfer.files);
-    this.handleSelectionConfirm(fileList);
+    void this.handleSelectionConfirm(fileList);
   }
 
   /**
@@ -395,10 +544,33 @@ export class FileUploadComponent extends NgxFormFieldDirective implements OnInit
    *
    * @param {DragEvent} event - The drag over event.
    * @returns {void}
+   * @memberOf DcfFileUploadComponent
    */
   handleDragOver(event: DragEvent): void {
     event.preventDefault();
     event.stopPropagation();
+    if (this.files.length) {
+      this.dragging = false;
+      return;
+    }
+    this.dragging = true;
+  }
+
+  /**
+   * @description Handles the drag enter event for drag-and-drop file uploads.
+   * @summary Increments the drag counter and sets the dragging flag so the visual state
+   * survives the nested enter/leave pairs fired while crossing child elements of the drop
+   * area; a non-empty list never re-enters the drag state (AC 12 / review fix 8).
+   *
+   * @param {DragEvent} event - The drag enter event.
+   * @returns {void}
+   * @memberOf DcfFileUploadComponent
+   */
+  handleDragEnter(event: DragEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    if (this.files.length) return;
+    this.dragCounter++;
     this.dragging = true;
   }
 
@@ -409,6 +581,7 @@ export class FileUploadComponent extends NgxFormFieldDirective implements OnInit
    *
    * @param {DragEvent} event - The drag leave event.
    * @returns {void}
+   * @memberOf DcfFileUploadComponent
    */
   handleDragLeave(event: DragEvent): void {
     event.preventDefault();
@@ -421,18 +594,21 @@ export class FileUploadComponent extends NgxFormFieldDirective implements OnInit
 
   /**
    * @description Clears the file list and validation errors.
-   * @summary Resets the file upload component by clearing the selected files, preview, and errors.
-   * This method is used to reset the component state.
+   * @summary Resets the file upload component by clearing the selected files, preview, and
+   * errors, setting the form control to `null` through the base `setValue` (keeping the local
+   * value signal in sync), and emitting the standard change event so listeners observe the
+   * cleared value (review fix 6).
    *
    * @returns {void}
+   * @memberOf DcfFileUploadComponent
    */
   handleClear(): void {
     this.clearErrors();
     this.previewFile = undefined;
-    if (this.formControl instanceof FormControl) {
-      this.formControl.setValue(null);
-    }
+    this.previewUrls = [];
     this.files = [];
+    this.setValue(null);
+    this.changeEventEmit();
   }
 
   /**
@@ -443,6 +619,7 @@ export class FileUploadComponent extends NgxFormFieldDirective implements OnInit
    *
    * @param {File[]} files - The array of files selected by the user.
    * @returns {Promise<void>}
+   * @memberOf DcfFileUploadComponent
    */
   private async handleSelectionConfirm(files: File[]): Promise<void> {
     const validFiles: File[] = [];
@@ -458,15 +635,16 @@ export class FileUploadComponent extends NgxFormFieldDirective implements OnInit
         });
       }
     }
-    if (this.multiple || this.enableDirectoryMode) {
+    if (this.multiple() || this.enableDirectoryMode()) {
       this.files = this.files.concat(validFiles);
     } else {
-      this.files = [validFiles[0]];
+      // guard for the upstream `[validFiles[0]]` degenerate entry (MIGRATION NOTES 3)
+      this.files = validFiles.length ? [validFiles[0]] : [];
     }
     if (this.files.length) {
-      this.files = this.files.sort((a, b) => {
-        const aIsImage = a?.['type'].includes('image');
-        const bIsImage = b?.['type'].includes('image');
+      this.files = (this.files as File[]).sort((a, b): number => {
+        const aIsImage = a?.['type']?.includes('image') ?? false;
+        const bIsImage = b?.['type']?.includes('image') ?? false;
         if (aIsImage && !bIsImage) {
           return 1;
         }
@@ -484,64 +662,85 @@ export class FileUploadComponent extends NgxFormFieldDirective implements OnInit
 
   /**
    * @description Converts between the component's internal file state and its serialized value.
-   * @summary When `revert` is false, serializes the selected files into the form value. When true, parses
-   * the current value back into the component file list and restores the preview state.
+   * @summary When `revert` is false, serializes the selected files into the form value: real
+   * `File` entries are read as data URLs while restored `KeyValue` entries reuse their stored
+   * `source`. When true, parses the current value back into the component file list (base64
+   * data URLs and `files`-mode records) and restores the preview state.
    *
    * @param {boolean} [revert=false] - Whether to restore files from the current value instead of serializing them.
    * @returns {Promise<string | void>} - A serialized value when converting files to a form value, otherwise void.
+   * @memberOf DcfFileUploadComponent
    */
   async parseValue(revert: boolean = false): Promise<string | void> {
     if (!revert) {
-      const files = this.files as File[];
+      const files = this.files as (File | KeyValue)[];
       if (files?.length) {
-        if (this.valueType === 'base64') {
-          return JSON.stringify(await this.getDataURLs(files));
-        } else {
-          const data = [];
-          for (const file of files) {
-            const source = await this.getDataURLs(file);
-            data.push({
-              name: file.name,
-              size: file.size,
-              type: file.type,
-              source,
-            });
+        if (this.valueType() === 'base64') {
+          const urls: string[] = [];
+          for (const entry of files) {
+            const url =
+              entry instanceof File
+                ? (await this.getDataURLs(entry))?.[0]
+                : ((entry as KeyValue)['source'] as string | undefined);
+            // an unreadable entry serializes `undefined` rather than invalid content (AC 11)
+            if (!url) return undefined;
+            urls.push(url);
           }
-          return JSON.stringify(data);
+          return JSON.stringify(urls);
         }
+        const data: KeyValue[] = [];
+        for (const entry of files) {
+          const record =
+            entry instanceof File
+              ? { name: entry.name, size: entry.size, type: entry.type, source: (await this.getDataURLs(entry))?.[0] }
+              : {
+                  name: (entry as KeyValue)['name'],
+                  size: (entry as KeyValue)['size'],
+                  type: (entry as KeyValue)['type'],
+                  source: (entry as KeyValue)['source'],
+                };
+          // a record without a usable source serializes `undefined` rather than bad content
+          if (!record.source) return undefined;
+          data.push(record as KeyValue);
+        }
+        return JSON.stringify(data);
       }
     }
-    if (this.value) {
-      try {
-        let value;
-        try {
-          value = JSON.parse(this.value as string);
-        } catch (error: unknown) {
-          value = this.value;
-        }
-        const files = Array.isArray(value) ? value : [value];
-        if (files?.length) {
-          this.files = files
-            .map((file) => {
-              if (this.isBase64String(file)) {
-                const mime = this.getFileMime(file)?.split('/') || [];
-                const type = mime?.[0] === 'text' ? mime?.[1] : `${mime?.[0]}/${mime?.[1]}`;
-                return {
-                  name: mime?.[0] || 'file',
-                  type: `${type}` || 'image/*',
-                  source: file as string,
-                } as KeyValue;
-              }
-              return false;
-            })
-            .filter(Boolean) as KeyValue[];
-
-          this.getPreview();
-        }
-      } catch (error: unknown) {
-        this.log.for(this.initialize).error(`Error parsing file list: ${(error as Error).message || error}`);
-      }
+    const value = this.value();
+    if (!value) return;
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(value as string);
+    } catch (error: unknown) {
+      // unparseable stored value: log and degrade empty (AC 7, MIGRATION NOTES 4)
+      this.log.for(this.parseValue).error(`Error parsing file list: ${(error as Error)?.message || error}`);
+      return;
     }
+    const entries = Array.isArray(parsed) ? parsed : [parsed];
+    if (!entries.length) return;
+    this.files = entries
+      .map((entry) => {
+        if (typeof entry === 'string') {
+          // restore requires the `data:` form: raw base64 payloads and the empty/short
+          // strings the old pure-base64 pattern accepted are dropped (review fix 13)
+          const mime = this.isBase64String(entry) && this.getFileMime(entry);
+          if (!mime) return false;
+          // no filename exists inside a data URL: the generic fallback replaces the
+          // mime-family name ('image'/'text') that mangled every restore (review fix 13)
+          return {
+            name: 'file',
+            type: mime,
+            source: entry,
+          } as KeyValue;
+        }
+        // `files`-mode records restore with their stored metadata intact (review fix 3)
+        if (entry && typeof entry === 'object' && typeof (entry as KeyValue)['source'] === 'string') {
+          return entry as KeyValue;
+        }
+        return false;
+      })
+      .filter(Boolean) as KeyValue[];
+    await this.getPreview();
   }
 
   /**
@@ -551,82 +750,138 @@ export class FileUploadComponent extends NgxFormFieldDirective implements OnInit
    *
    * @param {File} file - The file to be validated.
    * @returns {true | string} - Returns true if valid, error code otherwise.
+   * @memberOf DcfFileUploadComponent
    */
   private validateFile(file: File): true | string {
-    if (this.accept && this.accept !== '*') {
-      const acceptedExtensions = Array.isArray(this.accept)
-        ? this.accept
-        : this.accept.split(',').map((ext) => ext.trim());
-      const accept = acceptedExtensions.some((ext) => {
-        if (ext === '*') return true;
-        if (ext.endsWith('/*')) return file.type.startsWith(ext.replace(/\/\*$/, ''));
-        const fileExtension = file.type.split('/').pop() || '';
-        return file.type === ext || fileExtension === ext || file.name.toLowerCase().endsWith(ext.replace('.', ''));
-      });
-      if (!accept) return InputComponentErrors.notAllowed;
-    }
-    if (this.maxFileSize && file.size > this.maxFileSize) return InputComponentErrors.maxSize;
-    return true;
+    return validateFileConstraints(file, this.accept(), this.maxFileSize());
   }
 
   /**
    * @description Displays a preview of the selected file in a lightbox.
-   * @summary If the file is an image, its data URL is retrieved and displayed in a modal lightbox.
+   * @summary If the file is an image, its data URL is displayed in a modal lightbox.
    * The lightbox shows the image at its natural size, constrained to the viewport dimensions.
+   * XML content is base64-decoded, parsed and presented in an inline modal, unless a
+   * `previewHandler` overrides the built-in path entirely (door 2).
    *
    * @param {File | string} [file] - The file to be previewed. If not provided, the current preview file is used.
+   * @param {string} [fileExtension] - The content-type prefix driving the preview branch.
    * @returns {Promise<void>}
+   * @memberOf DcfFileUploadComponent
    */
-  override async preview(file: File | string, fileExtension: string = 'image/'): Promise<void> {
+  override preview = async (file: File | string, fileExtension: string = 'image/'): Promise<void> => {
     this.log.for(this).info(`Previewing file of type: ${fileExtension}`);
-    let content: string | undefined;
+    // the caller handler replaces every built-in path entirely (door 2) and is checked
+    // before any branch, including the image one that upstream skipped it for (review fix 7)
+    const handler = this.previewHandler();
+    if (handler && typeof handler === 'function') {
+      return await handler(this, { data: file });
+    }
     if (file instanceof File) {
-      const dataUrl = (await this.getDataURLs(file)) as string[];
+      const dataUrl = await this.getDataURLs(file);
       if (dataUrl) {
-        file = Array.isArray(dataUrl) ? dataUrl[0] : dataUrl;
+        file = dataUrl[0];
       }
     }
-    if (fileExtension.includes('image'))
-      content = '<img src="' + escapeHtml(file as string) + '" style="max-width: 100%; height: auto;" />';
-
-    if (fileExtension.includes('html')) {
-      if (this.previewHandler && typeof this.previewHandler === 'function') {
-        return await this.previewHandler(this, { data: file });
-      }
-      // plain strings are sanitized by the modal's [innerHTML] binding:
-      // document structure renders, scripts and event handlers do not run
-      return await presentNgxInlineModal(this.decodeDocumentContent(file as string));
+    if (typeof file !== 'string') return;
+    if (fileExtension.includes('image')) {
+      // only validated `data:image/*;base64` URLs are built into `<img>` markup — the content
+      // goes through the modal's bypassed innerHTML sink, and this charset can never close
+      // the attribute or inject tags (review fix 1)
+      if (!/^(data:image\/[a-z0-9.+-]+;base64,)?[a-z0-9+/=]+$/i.test(file)) return;
+      return await presentNgxLightBoxModal(
+        '<img src="' + file + '" style="max-width: 100%; height: auto;" />',
+        // the helper's props describe signal inputs while callers hand plain props objects
+        // (MIGRATION NOTES 10)
+        { className: 'dcf-file-preview' },
+        this.injector
+      );
     }
-
     if (fileExtension.includes('xml')) {
-      const parseXml = (xmlString: string): string | undefined => {
-        try {
-          xmlString = (xmlString as string).replace(/^data:[^;]+;base64,/, '').replace(/\s+/g, '');
-          const decodedString = atob(xmlString);
-          const parser = new DOMParser();
-          const xmlDoc = parser.parseFromString(decodedString, 'text/xml');
-
-          // const encoder = new TextEncoder(); // gera bytes UTF-8
-          // const utf8Bytes = encoder.encode(xmlDoc.documentElement.outerHTML);
-          // return new TextDecoder("utf-8").decode(utf8Bytes);
-
-          // rendering XML as escaped source text: markup round-trips through innerHTML are a mXSS sink
-          return '<pre><code>' + escapeHtml(xmlDoc.documentElement.outerHTML) + '</code></pre>';
-        } catch (error: unknown) {
-          this.log.error((error as Error)?.message);
-          return undefined;
-        }
-      };
-
-      if (this.previewHandler && typeof this.previewHandler === 'function') {
-        return await this.previewHandler(this, { data: file });
-      } else {
-        content = parseXml(file as string);
-      }
-      return await presentNgxInlineModal(content as string);
+      const decoded = this.decodeStoredContent(file);
+      // undecodable or non-XML/non-image content no-ops instead of opening an empty
+      // lightbox (review fix 11)
+      if (decoded === undefined) return;
+      // stored XML is shown as ESCAPED TEXT inside a <pre>: parsed XML is never
+      // re-serialized into the modal's bypassed innerHTML sink (review fix 1)
+      return await presentNgxInlineModal(`<pre>${this.escapeHtml(decoded)}</pre>`, {}, this.injector);
     }
+  };
 
-    await presentNgxLightBoxModal(content || '', { className: 'dcf-file-preview' });
+  /**
+   * @description Decodes a stored base64/data-URL payload into its text content.
+   * @summary Strips the `data:*;base64` prefix when present, strips whitespace and decodes the
+   * remaining payload with `atob`. Returns `undefined` (logging the failure) when the payload
+   * is not decodable, so callers can no-op instead of presenting broken content.
+   *
+   * @param {string} value - The stored data URL or raw base64 payload.
+   * @return {string | undefined} The decoded text, or `undefined` when undecodable.
+   * @memberOf DcfFileUploadComponent
+   */
+  private decodeStoredContent(value: string): string | undefined {
+    try {
+      const payload = value.replace(/^data:[^;]+;base64,/, '').replace(/\s+/g, '');
+      return atob(payload);
+    } catch (error: unknown) {
+      this.log.error((error as Error)?.message);
+      return undefined;
+    }
+  }
+
+  /**
+   * @description Escapes HTML-significant characters in a string.
+   * @summary Replaces `&`, `<`, `>`, `"` and `'` with their HTML entities so stored file
+   * content can be embedded in markup without executing.
+   *
+   * @param {string} value - The raw text to escape.
+   * @return {string} The escaped text.
+   * @memberOf DcfFileUploadComponent
+   */
+  private escapeHtml(value: string): string {
+    return escapeHtml(value);
+  }
+
+  /**
+   * @description Resolves the previewable payload of a file-list entry.
+   * @summary Restored `KeyValue` entries carry the serialized `source`; real `File` entries
+   * fall back to the file object itself so `preview` reads its data URL.
+   *
+   * @param {File | KeyValue} file - The file-list entry to resolve.
+   * @returns {File | string} - The serialized source when present, the file otherwise.
+   * @memberOf DcfFileUploadComponent
+   */
+  fileSource(file: File | KeyValue): File | string {
+    const source = (file as KeyValue)?.['source'] as string | undefined;
+    return source || (file as File);
+  }
+
+  /**
+   * @description Checks whether a file-list entry holds image content.
+   * @summary Resolves the mime type from real `File` entries and restored `KeyValue` records
+   * alike, driving the thumbnail/icon choice of the read-mode list rows.
+   *
+   * @param {File | KeyValue} file - The file-list entry to inspect.
+   * @returns {boolean} - True when the entry's mime type starts with `image/`.
+   * @memberOf DcfFileUploadComponent
+   */
+  isPreviewableImage(file: File | KeyValue): boolean {
+    const type = file instanceof File ? file.type : (file as KeyValue)['type'];
+    return typeof type === 'string' && type.startsWith('image');
+  }
+
+  /**
+   * @description Opens the preview of a read-mode list row.
+   * @summary Resolves the entry at the given index and forwards it to the standard `preview`
+   * flow with the entry's mime type, keeping the row click contract of the read branch.
+   *
+   * @param {number} index - The index of the file entry in the `files` list.
+   * @returns {void}
+   * @memberOf DcfFileUploadComponent
+   */
+  handleReadPreview(index: number): void {
+    const file = this.files[index] as File | KeyValue | undefined;
+    if (!file) return;
+    const type = file instanceof File ? file.type : ((file as KeyValue)['type'] as string | undefined);
+    void this.preview(this.fileSource(file), type);
   }
 
   /**
@@ -636,31 +891,10 @@ export class FileUploadComponent extends NgxFormFieldDirective implements OnInit
    *
    * @param {File} file - The file to be checked.
    * @returns {boolean} - True if the file is an image, false otherwise.
+   * @memberOf DcfFileUploadComponent
    */
   isImageFile(file: File): boolean {
     return file && file.type.startsWith('image/');
-  }
-
-  /**
-   * @description Decodes stored document content for preview.
-   * @summary Accepts raw text or base64/data-URL payloads and returns the decoded
-   * text. The presented modal sanitizes the result through `[innerHTML]`, so
-   * scripts and event handlers never execute.
-   *
-   * @param {string} value - Raw or base64-encoded document content.
-   * @returns {string} - The decoded content ready for sanitized presentation.
-   */
-  decodeDocumentContent(value: string): string {
-    if (!value) return '';
-    if (this.isBase64String(value)) {
-      try {
-        return atob(value.replace(/^data:[^;]+;base64,/, ''));
-      } catch (error: unknown) {
-        this.log.error((error as Error)?.message);
-        return '';
-      }
-    }
-    return value;
   }
 
   /**
@@ -669,11 +903,12 @@ export class FileUploadComponent extends NgxFormFieldDirective implements OnInit
    *
    * @param {string} value - The string to validate.
    * @returns {boolean} - True when the string matches a base64 or base64 data URL pattern.
+   * @memberOf DcfFileUploadComponent
    */
   isBase64String(value: string): boolean {
     const pure = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
     const dataUrl = /^data:([a-zA-Z0-9.+-]+\/[a-zA-Z0-9.+-]+);base64,[A-Za-z0-9+/]+={0,2}$/;
-    return pure.test(value) || dataUrl.test(value);
+    return !!value && (pure.test(value) || dataUrl.test(value));
   }
 
   /**
@@ -683,6 +918,7 @@ export class FileUploadComponent extends NgxFormFieldDirective implements OnInit
    *
    * @param {string} base64 - The base64 data URL to inspect.
    * @returns {string} - The extracted MIME type or an empty string when none is present.
+   * @memberOf DcfFileUploadComponent
    */
   getFileMime(base64: string): string {
     const match = base64.match(/^data:(.*?);base64,/);
@@ -691,18 +927,23 @@ export class FileUploadComponent extends NgxFormFieldDirective implements OnInit
 
   /**
    * @description Removes a file from the selection.
-   * @summary Updates the file list to exclude the file at the specified index.
-   * Emits the change event and updates the preview if necessary.
+   * @summary Updates the file list to exclude the file at the specified index, re-serializes
+   * the remaining list into the form control (review fix 2), emits the change event and
+   * updates the preview if necessary.
    *
    * @param {number} index - The index of the file to be removed.
    * @returns {Promise<void>}
+   * @memberOf DcfFileUploadComponent
    */
   async handleRemove(index: number): Promise<void> {
-    const totalFiles = this.files.length;
     if (index <= this.files.length) {
       this.files = [...this.files.filter((_, i) => i !== index)];
     }
-    if (totalFiles <= 2) {
+    // re-serialize so the control and the emitted payload carry the post-removal list
+    // (null when the list empties, review fix 2)
+    this.setValue(this.files.length ? await this.parseValue() : null);
+    // refresh the preview while two or fewer files remain (post-removal, MIGRATION NOTES 5)
+    if (this.files.length <= 2) {
       await this.getPreview();
     }
     this.changeEventEmit();
@@ -714,33 +955,43 @@ export class FileUploadComponent extends NgxFormFieldDirective implements OnInit
    * If the file is not an image, the preview is cleared.
    *
    * @returns {Promise<void>}
+   * @memberOf DcfFileUploadComponent
    */
   private async getPreview(): Promise<void> {
     this.previewFile = undefined;
-    const file = this.files && this.files.length ? this.files[0] : null;
-    if (file instanceof File) {
-      const dataUrl = (await this.getDataURLs(file as File)) as string[];
-      if (dataUrl) {
-        this.previewFile = Array.isArray(dataUrl) ? dataUrl[0] : dataUrl;
-      }
-    } else {
-      this.previewFile = (file as KeyValue)?.['source'] as string;
+    this.previewUrls = [];
+    if (!this.files?.length) {
+      this.changeDetectorRef.markForCheck();
+      return;
     }
+    const urls: string[] = [];
+    for (const file of this.files) {
+      if (file instanceof File) {
+        const dataUrl = await this.getDataURLs(file);
+        urls.push(dataUrl?.[0] ?? '');
+      } else {
+        urls.push(((file as KeyValue)['source'] as string | undefined) ?? '');
+      }
+    }
+    this.previewUrls = urls;
+    this.previewFile = urls[0] || undefined;
+    this.changeDetectorRef.markForCheck();
   }
 
   /**
-   * @description Emits the change event for the file upload field.
-   * @summary Triggers the change event, notifying any listeners that the value has changed.
-   * The event contains the updated value, component name, and event type.
+   * @description Emits the standard change event for the file upload field.
+   * @summary Emits the field directive's standard `changeEvent` (L-009) with the serialized
+   * form value as the `value` payload plus the component event name and component name (door 4).
    *
    * @returns {void}
+   * @memberOf DcfFileUploadComponent
    */
   private changeEventEmit(): void {
     this.changeEvent.emit({
-      data: this.value,
-      component: this.componentName,
+      value: this.value() as string | undefined,
       name: ComponentEventNames.Change,
-    });
+      component: this.name(),
+    } as InputChangeEventDetail);
   }
 
   /**
@@ -752,8 +1003,9 @@ export class FileUploadComponent extends NgxFormFieldDirective implements OnInit
    * If not provided, the currently selected files are used.
    *
    * @returns {Promise<string[] | undefined>} - A promise that resolves to an array of data URLs, or undefined if an error occurs.
+   * @memberOf DcfFileUploadComponent
    */
-  async getDataURLs(files?: File[] | File): Promise<string | string[] | undefined> {
+  async getDataURLs(files?: File[] | File): Promise<string[] | undefined> {
     if (!files) {
       files = this.files as File[];
     }
@@ -763,10 +1015,9 @@ export class FileUploadComponent extends NgxFormFieldDirective implements OnInit
         // validate generated DataURLs
         const invalid = urls.some((u) => !this.isValidDataURL(u));
         if (invalid) return undefined;
-        if (this.multiple || this.enableDirectoryMode) {
-          return urls.length === 1 ? urls[0] : urls;
-        }
-        return urls.length ? [urls[0]] : undefined;
+        // always the full array, regardless of `multiple` — the per-record `source` and
+        // single-file serialization take the first entry explicitly (review fix 5)
+        return urls;
       })
       .catch(() => {
         return undefined;
@@ -780,6 +1031,7 @@ export class FileUploadComponent extends NgxFormFieldDirective implements OnInit
    *
    * @param {string | undefined} dataURL - The data URL to be validated.
    * @returns {boolean} - True if the data URL is valid, false otherwise.
+   * @memberOf DcfFileUploadComponent
    */
   private isValidDataURL(dataURL: string | undefined): boolean {
     if (!dataURL || typeof dataURL !== 'string') {
@@ -807,6 +1059,7 @@ export class FileUploadComponent extends NgxFormFieldDirective implements OnInit
    * @summary Resets the error state, removing all error messages from the display.
    *
    * @returns {void}
+   * @memberOf DcfFileUploadComponent
    */
   private clearErrors(): void {
     this.errors = [];
@@ -819,6 +1072,7 @@ export class FileUploadComponent extends NgxFormFieldDirective implements OnInit
    *
    * @param {File[]} files - The files to be read.
    * @returns {Promise<string[]>} - A promise that resolves to an array of data URLs.
+   * @memberOf DcfFileUploadComponent
    */
   private readFile(files: File[]): Promise<string[]> {
     return Promise.all(

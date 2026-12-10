@@ -1,370 +1,208 @@
-@if (isReadOnlyOperation) {
-  @if (!isHidden) {
-    <ng-container>
-      <div>
-        <ion-item
-          [class.dcf-item-readonly]="
-            readonly && operation !== OperationKeys.READ
-          "
-          [class]="'dcf-input-item ' + operation"
-          #component
-        >
-          <ion-label [id]="name">
-            @if (refreshing) {
-              <br />
-              <ion-skeleton-text [animated]="true" />
-            } @else {
-              {{ label | translate }}
-              <br />
-              <!-- rich-content channel (R2-5): value may carry host HTML (e.g. ew-frontend QR icon span);
-                   rendered through Angular's default sanitizer — never safeHtml, never {{ }}.
-                   Locked by rich-content-channel.contract.spec.ts -->
-              @if (type !== 'checkbox') {
-                <ion-text
-                  [class.dcf-empty]="!value?.length"
-                  [ngx-decaf-tooltip]="
-                    maxContentLength > 0 && value?.length
-                      ? {
-                          text: value,
-                          truncate: true,
-                          limit: maxContentLength,
-                          position: 'over',
-                        }
-                      : {}
-                  "
-                  [innerHTML]="
-                    type === 'password'
-                      ? '********'
-                      : value?.length
-                        ? value
-                        : '-'
-                  "
-                />
-              } @else {
-                <ion-badge
-                  mode="md"
-                  color="light"
-                >
-                  <ion-text
-                    [color]="!value ? 'danger' : 'primary'"
-                    [innerHTML]="value"
-                  />
-                </ion-badge>
-              }
-            }
-          </ion-label>
-        </ion-item>
-      </div>
-    </ng-container>
-  }
-} @else {
-  @if (formControl) {
-    <ng-container [formGroup]="multiple ? activeFormGroup : formControl.parent">
-      <div
-        [id]="uid + '-' + name"
-        #container
-        [class]="'dcf-input-item ' + (operation || 'create')"
-        [class.dcf-field-required]="required"
-        [class.dcf-field-readonly]="readonly"
-      >
-        @if (type === HTML5InputTypes.TEXTAREA) {
-          <ion-textarea
-            [attr.aria-required]="required"
-            (ionInput)="handleModalChildChanges($event, formControl)"
-            (ionChange)="handleModalChildChanges($event, formControl)"
-            [id]="name"
-            [mode]="'md'"
-            [hidden]="isHidden"
-            [autoGrow]="true"
-            [minlength]="minlength !== undefined ? minlength : null"
-            [maxlength]="maxlength !== undefined ? maxlength : null"
-            [attr.readonly]="readonly !== undefined ? readonly : null"
-            [inputmode]="inputmode"
-            [spellcheck]="spellcheck"
-            [rows]="rows"
-            [labelPlacement]="labelPlacement"
-            [value]="value"
-            [fill]="fill"
-            [errorText]="getErrors(container)"
-            [placeholder]="placeholder | translate"
-            [formControlName]="name"
-            [label]="label | translate"
-            #component
-          ></ion-textarea>
-        } @else if (type === HTML5InputTypes.CHECKBOX) {
-          @if (!options?.length) {
-            <ion-item
-              class="dcf-width-1-1"
-              [hidden]="isHidden"
-              [class.dcf-field-readonly]="option?.readonly || option?.disabled"
-            >
-              <ion-checkbox
-                [attr.aria-required]="required"
-                (ionInput)="handleModalChildChanges($event, formControl)"
-                (ionChange)="handleModalChildChanges($event, formControl)"
-                [id]="name"
-                [mode]="'md'"
-                [errorText]="getErrors(container)"
-                [hidden]="isHidden"
-                [labelPlacement]="labelPlacement"
-                [justify]="justify || 'start'"
-                [value]="value"
-                [checked]="checked"
-                [attr.readonly]="readonly"
-                [formControlName]="name"
-                [attr.aria-label]="
-                  translatable ? (option?.text | translate) : option?.text
-                "
-                #component
-              >
-                <span>{{ label | translate }}</span>
-              </ion-checkbox>
-            </ion-item>
-          } @else {
-            @let errors = getErrors(container);
-            <div
-              class="dcf-checkbox-group"
-              role="group"
-              [attr.aria-labelledby]="path + '-label'"
-              [attr.aria-invalid]="errors ? 'true' : null"
-              [attr.aria-describedby]="errors ? path + '-error' : null"
-            >
-              <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
-              <label
-                class="dcf-label"
-                [id]="path + '-label'"
-              >
-                {{ label | translate }}
-              </label>
-              @for (option of options; track trackItemFn($index, option.text)) {
-                <ion-item
-                  class="dcf-width-1-1"
-                  [button]="true"
-                  [class.dcf-field-readonly]="
-                    option?.readonly || option?.disabled
-                  "
-                >
-                  <ion-checkbox
-                    (ionInput)="handleModalChildChanges($event, formControl)"
-                    (ionChange)="handleModalChildChanges($event, formControl)"
-                    [id]="path + '-' + $index"
-                    [mode]="'md'"
-                    [labelPlacement]="labelPlacement"
-                    [justify]="justify"
-                    [value]="option.value"
-                    [attr.readonly]="
-                      readonly ||
-                      disabled ||
-                      option?.readonly ||
-                      option?.disabled
-                    "
-                    [checked]="isOptionChecked(option.value)"
-                    (ionChange)="toggleOptionSelection(option.value, $event)"
-                    #component
-                  >
-                    <span>
-                      {{ $index + 1 }}.
-                      {{
-                        translatable ? (option?.text | translate) : option?.text
-                      }}
-                    </span>
-                  </ion-checkbox>
-                </ion-item>
-              }
-              @if (errors) {
-                <ion-text
-                  class="dcf-input-error"
-                  [id]="path + '-error'"
-                  role="alert"
-                  [innerHTML]="errorMessage || errors"
-                />
-              }
-            </div>
-          }
-        } @else if (type === HTML5InputTypes.RADIO && options?.length) {
-          @let errors = getErrors(container);
-          <ion-radio-group
-            [attr.aria-required]="required"
-            class="dcf-width-1-1"
-            [formControlName]="name"
-            [value]="value"
-            [attr.aria-labelledby]="path + '-label'"
-            [attr.aria-invalid]="errors ? 'true' : null"
-            [attr.aria-describedby]="errors ? path + '-error' : null"
-            #component
-          >
-            <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
-            <label
-              class="dcf-radio-group-label"
-              [id]="path + '-label'"
-            >
-              {{ label | translate }}
-            </label>
-            @for (option of options; track $index) {
-              <ion-item
-                [class.dcf-field-readonly]="
-                  option?.readonly || option?.disabled
-                "
-              >
-                <ion-radio
-                  (ionInput)="handleModalChildChanges($event, formControl)"
-                  (ionChange)="handleModalChildChanges($event, formControl)"
-                  [id]="path + '-' + $index"
-                  [mode]="'md'"
-                  [hidden]="isHidden"
-                  [labelPlacement]="labelPlacement"
-                  [alignment]="alignment"
-                  [justify]="justify"
-                  [attr.readonly]="
-                    readonly || option?.readonly || option?.disabled
-                  "
-                  [value]="option.value"
-                  [attr.aria-label]="
-                    translatable ? (option?.text | translate) : option?.text
-                  "
-                >
-                  {{ translatable ? (option?.text | translate) : option?.text }}
-                </ion-radio>
-              </ion-item>
-            }
-          </ion-radio-group>
-          @if (errors) {
-            <ion-text
-              class="dcf-input-error"
-              [id]="path + '-error'"
-              role="alert"
-              [innerHTML]="errorMessage || errors"
-            />
-          }
-        } @else if (type === HTML5InputTypes.SELECT) {
-          <div>
-            @let errors = getErrors(container);
-            <ion-select
-              (ionInput)="handleModalChildChanges($event)"
-              (ionChange)="handleModalChildChanges($event)"
-              (click)="handleModalChildChanges($event, formControl)"
-              [id]="name"
-              [attr.aria-required]="required"
-              [required]="required"
-              [attr.aria-invalid]="errors ? 'true' : null"
-              [attr.aria-describedby]="
-                initialized && errors ? path + '-error' : null
-              "
-              toggleIcon="chevron-down-outline"
-              expandedIcon="chevron-up-outline"
-              [interface]="interface"
-              [mode]="'md'"
-              [hidden]="isHidden || !options?.length"
-              [labelPlacement]="labelPlacement"
-              [label]="label | translate"
-              [value]="value ?? null"
-              (click)="openSelectOptions($event, interface)"
-              [fill]="fill"
-              [placeholder]="placeholder | translate"
-              [formControlName]="name"
-              [interface]="interface"
-              #component
-            >
-              @if (options?.length) {
-                @for (
-                  option of options;
-                  track trackItemFn($index, option.text)
-                ) {
-                  @if (interface !== 'modal') {
-                    <ion-select-option
-                      [value]="option.value"
-                      [class.dcf-disabled]="option.disabled"
-                      [class.dcf-hidden]="option.hidden"
-                      [hidden]="option.hidden"
-                    >
-                      {{
-                        !translatable ? option.text : (option.text | translate)
-                      }}
-                    </ion-select-option>
-                  } @else {
-                    @if (
-                      option.value?.toLowerCase() === value?.toLowerCase() ||
-                      option.selected
-                    ) {
-                      <ion-select-option [value]="option.value">
-                        {{ option.text }}
-                      </ion-select-option>
-                    }
-                  }
-                }
-              }
-              @if (
-                (value && !required) ||
-                (!required && value !== undefined && value !== '')
-              ) {
-                <ion-button
-                  fill="clear"
-                  (click)="handleClearValue($event)"
-                  slot="end"
-                  [attr.aria-label]="'component.crud_field.clear' | translate"
-                >
-                  <ngx-decaf-icon
-                    size="small"
-                    slot="icon-only"
-                    [name]="'ti-input-x'"
-                  />
-                </ion-button>
-              }
-            </ion-select>
-            @if (initialized) {
-              @if (errors) {
-                <ion-text
-                  class="dcf-input-error"
-                  [id]="path + '-error'"
-                  role="alert"
-                  [innerHTML]="errorMessage || errors"
-                />
-              }
-            }
-          </div>
-        } @else {
-          <ion-input
-            (ionInput)="handleModalChildChanges($event, formControl)"
-            (ionChange)="handleModalChildChanges($event, formControl)"
-            [id]="name"
-            [type]="type"
-            [mode]="'md'"
-            [hidden]="isHidden"
-            [inputmode]="inputmode ?? undefined"
-            [labelPlacement]="labelPlacement"
-            [minlength]="minlength !== undefined ? minlength : null"
-            [maxlength]="maxlength !== undefined ? maxlength : null"
-            [max]="max !== undefined ? max : null"
-            [min]="min !== undefined ? min : null"
-            [step]="step !== undefined ? step : null"
-            [fill]="fill"
-            [placeholder]="placeholder | translate"
-            [formControlName]="name"
-            [errorText]="getErrors(container)"
-            [label]="label | translate"
-            [attr.aria-required]="required"
-            [attr.aria-invalid]="errors ? 'true' : null"
-            [attr.aria-describedby]="errors ? path + '-error' : null"
-            #component
-          />
-
-          <!-- <span class="dcf-input-error" [innerHTML]="getErrors(container)"></span> -->
-        }
-        @if (helperText) {
-          <p
-            class="dcf-input-helper"
-            [class.dcf-invalid]="errorMessage?.length"
-          >
-            {{ helperText | translate }}
-          </p>
-        }
-      </div>
-    </ng-container>
+<div
+  [class]="theme.field"
+  [class.dcf-hidden]="isHidden"
+  [hidden]="isHidden"
+  data-testid="field"
+  [attr.data-name]="name()"
+  [attr.data-type]="type() || 'text'"
+>
+  @if (isPassword()) {
+    <ngx-decaf-password-field
+      [name]="name()"
+      [formGroup]="$any(resolvedFormGroup)"
+      [formControl]="formControl()"
+      [label]="label()"
+      [placeholder]="placeholder()"
+      [value]="value()"
+      [readonly]="resolvedReadonly()"
+      [disabled]="disabled()"
+      [required]="required() ?? false"
+      [minlength]="minlength()"
+      [maxlength]="maxlength()"
+      [className]="className()"
+      [operation]="operation()"
+      (inputEvent)="handleChildInput($event)"
+      (changeEvent)="handleChildChange($event)"
+      (blurEvent)="handleChildBlur($event)"
+      (focusEvent)="handleChildFocus($event)"
+    />
+  } @else if (isTextarea()) {
+    <ngx-decaf-text-area
+      [name]="name()"
+      [formGroup]="$any(resolvedFormGroup)"
+      [formControl]="formControl()"
+      [label]="label()"
+      [placeholder]="placeholder()"
+      [value]="value()"
+      [readonly]="resolvedReadonly()"
+      [disabled]="disabled()"
+      [required]="required() ?? false"
+      [minlength]="minlength()"
+      [maxlength]="maxlength()"
+      [className]="className()"
+      [operation]="operation()"
+      (inputEvent)="handleChildInput($event)"
+      (changeEvent)="handleChildChange($event)"
+      (blurEvent)="handleChildBlur($event)"
+      (focusEvent)="handleChildFocus($event)"
+    />
+  } @else if (isRadio()) {
+    <ngx-decaf-radio
+      [name]="name()"
+      [options]="options() || []"
+      [mode]="mode()"
+      [translatable]="translatable()"
+      [formGroup]="$any(resolvedFormGroup)"
+      [formControl]="formControl()"
+      [label]="label()"
+      [value]="value()"
+      [readonly]="resolvedReadonly()"
+      [disabled]="disabled()"
+      [required]="required() ?? false"
+      [className]="className()"
+      [operation]="operation()"
+      (changeEvent)="handleChildChange($event)"
+      (blurEvent)="handleChildBlur($event)"
+      (focusEvent)="handleChildFocus($event)"
+    />
+  } @else if (isSelect()) {
+    @if (multiple()) {
+      <ngx-decaf-multi-select
+        [name]="name()"
+        [options]="options() || []"
+        [translatable]="translatable()"
+        [formGroup]="$any(resolvedFormGroup)"
+        [formControl]="formControl()"
+        [label]="label()"
+        [placeholder]="placeholder()"
+        [value]="value()"
+        [readonly]="resolvedReadonly()"
+        [disabled]="disabled()"
+        [required]="required() ?? false"
+        [className]="className()"
+        [operation]="operation()"
+        (selectionChangeEvent)="handleChildSelection($event)"
+        (blurEvent)="handleChildBlur($event)"
+        (focusEvent)="handleChildFocus($event)"
+      />
+    } @else {
+      <ngx-decaf-select
+        [name]="name()"
+        [options]="options() || []"
+        [translatable]="translatable()"
+        [formGroup]="$any(resolvedFormGroup)"
+        [formControl]="formControl()"
+        [label]="label()"
+        [placeholder]="placeholder()"
+        [value]="value()"
+        [readonly]="resolvedReadonly()"
+        [disabled]="disabled()"
+        [required]="required() ?? false"
+        [className]="className()"
+        [operation]="operation()"
+        (changeEvent)="handleChildChange($event)"
+        (blurEvent)="handleChildBlur($event)"
+        (focusEvent)="handleChildFocus($event)"
+      />
+    }
+  } @else if (isFile()) {
+    @if (multiple()) {
+      <ngx-decaf-file-upload
+        [name]="name()"
+        [multiple]="true"
+        [accept]="accept() ?? ['image/*']"
+        [valueType]="valueType()"
+        [maxFileSize]="maxFileSize()"
+        [formGroup]="$any(resolvedFormGroup)"
+        [formControl]="formControl()"
+        [label]="label()"
+        [placeholder]="placeholder()"
+        [value]="value()"
+        [readonly]="resolvedReadonly()"
+        [disabled]="disabled()"
+        [required]="required() ?? false"
+        [className]="className()"
+        [operation]="operation()"
+        (inputEvent)="handleChildInput($event)"
+        (changeEvent)="handleChildChange($event)"
+        (blurEvent)="handleChildBlur($event)"
+        (focusEvent)="handleChildFocus($event)"
+      />
+    } @else {
+      <ngx-decaf-file-input
+        [name]="name()"
+        [accept]="accept()"
+        [valueType]="valueType()"
+        [maxFileSize]="maxFileSize()"
+        [formGroup]="$any(resolvedFormGroup)"
+        [formControl]="formControl()"
+        [label]="label()"
+        [placeholder]="placeholder()"
+        [value]="value()"
+        [readonly]="resolvedReadonly()"
+        [disabled]="disabled()"
+        [required]="required() ?? false"
+        [className]="className()"
+        [operation]="operation()"
+        (inputEvent)="handleChildInput($event)"
+        (changeEvent)="handleChildChange($event)"
+        (blurEvent)="handleChildBlur($event)"
+        (focusEvent)="handleChildFocus($event)"
+      />
+    }
+  } @else if (isCheckbox()) {
+    <ngx-decaf-checkbox
+      [name]="name()"
+      [options]="options() || []"
+      [translatable]="translatable()"
+      [formGroup]="$any(resolvedFormGroup)"
+      [formControl]="formControl()"
+      [label]="label()"
+      [value]="value()"
+      [readonly]="resolvedReadonly()"
+      [disabled]="disabled()"
+      [required]="required() ?? false"
+      [className]="className()"
+      [operation]="operation()"
+      (changeEvent)="handleChildChange($event)"
+      (blurEvent)="handleChildBlur($event)"
+      (focusEvent)="handleChildFocus($event)"
+    />
   } @else {
-    <div>
-      <p class="dcf-input-error">
-        {{ 'errors.form.control' | translate: { '0': name } }}
-      </p>
-    </div>
+    <ngx-decaf-input
+      [name]="name()"
+      [type]="type() || 'text'"
+      [formGroup]="$any(resolvedFormGroup)"
+      [formControl]="formControl()"
+      [label]="label()"
+      [placeholder]="placeholder()"
+      [value]="value()"
+      [readonly]="resolvedReadonly()"
+      [disabled]="disabled()"
+      [required]="required() ?? false"
+      [minlength]="minlength()"
+      [maxlength]="maxlength()"
+      [pattern]="pattern() ?? ''"
+      [className]="className()"
+      [operation]="operation()"
+      (inputEvent)="handleChildInput($event)"
+      (changeEvent)="handleChildChange($event)"
+      (blurEvent)="handleChildBlur($event)"
+      (focusEvent)="handleChildFocus($event)"
+    />
   }
-}
+  @if (error()) {
+    <ngx-decaf-field-error
+      [error]="errorMessage || getErrors() || ''"
+      [errorId]="name() + '-error'"
+    />
+  }
+  @if (helperText()) {
+    <p
+      class="dcf-input-helper"
+      [class.dcf-invalid]="errorMessage?.length"
+    >
+      {{ helperText() | translate }}
+    </p>
+  }
+</div>

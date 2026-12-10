@@ -1,0 +1,14 @@
+@if (isOpen()) {
+  <div
+    #dropdownRef
+    role="menu"
+    tabindex="-1"
+    [attr.aria-label]="ariaLabel() || null"
+    [attr.aria-labelledby]="ariaLabelledBy() || null"
+    [class]="elementClass"
+    (keydown)="handleMenuKeydown($event)"
+    (click)="handleMenuClick($event)"
+  >
+    <ng-content></ng-content>
+  </div>
+}

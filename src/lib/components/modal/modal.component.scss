@@ -1,138 +1,52 @@
-.dcf-safe-parsed-content {
-  display: flex;
-  align-content: center;
-  align-items: center;
-  padding: var(--dcf-padding-small);
-  .dcf-auto {
-    width: 100% !important;
-    height: auto;
-  }
-}
+/* HMR-MARKER-CHECK */
+/**
+ * DcfModalComponent styles (de-Ionic inside, 2026-09-24).
+ *
+ * The `ion-modal` shell stays: the LIVE rules below target only that shell element (the
+ * `dcf-modal-component` host with its variant classes) and the state-hook classes bound in
+ * `modal.component.html`. Everything INSIDE the modal (panel, header row, title, scrollable
+ * body, inline content) is styled with Tailwind utilities through the `theme.ts` slots.
+ */
 
+// --- LIVE: ion-modal shell sizing (Ionic CSS variables on the shell element itself) ---
 .dcf-modal-component {
-  --border-radius: var(--dcf-border-radius);
+  // the shell is a full-screen transparent stage; the Flowbite panel (theme slots) carries
+  // the look and the sizing — see the commented LEGACY IONIC era block below
+  --width: 100%;
+  --height: 100%;
+  --border-radius: 0;
+  --box-shadow: none;
+  --background: transparent;
 
-  &.dcf-modal-confirm {
-    top: -100px;
-    --max-width: 320px;
-    &:not(.dcf-modal-alert) {
-      --max-height: 35vh;
-    }
-    ::ng-deep {
-      .dcf-title {
-        font-weight: 500;
-        font-size: 1.125rem;
-        line-height: 1.75rem;
-        color: var(--dcf-color-gray-8);
-      }
-
-      .dcf-confirm-code-container {
-        margin-top: var(--dcf-margin);
-        color: var(--dcf-color-gray-7);
-        font-size: 0.9rem;
-        input {
-          margin-top: var(--dcf-margin-small) !important;
-          margin-bottom: 1rem !important;
-          min-height: 40px;
-          min-width: 100px;
-          width: 100%;
-          font-size: 0.9rem;
-          border: 1px solid var(--dcf-color-gray-3) !important;
-          border-radius: 5px;
-          background: transparent;
-          outline: none !important;
-          padding: 0 0.5rem;
-          text-decoration: none !important;
-          &:focus,
-          &:active {
-            border-color: var(--dcf-color-primary) !important;
-            outline: none !important;
-            text-decoration: none !important;
-          }
-          &:focus-visible {
-            outline: 2px solid var(--dcf-color-primary) !important;
-            outline-offset: 2px;
-          }
-        }
-      }
-
-      &.dcf-delete {
-        .dcf-title {
-          color: var(--dcf-color-danger-text);
-        }
-      }
-
-      .dcf-content {
-        font-weight: 400;
-        font-size: 0.935rem;
-        line-height: 1.375rem;
-        color: var(--dcf-color-gray-7);
-        margin-top: 1rem;
-      }
-
-      .dcf-buttons-grid {
-        position: absolute;
-        bottom: 2rem;
-        right: 1rem;
-      }
-    }
-
+  // confirm/alert sizing moved from the shell to the panel; the panel is content-sized up to
+  // its theme max-h cap, so the body only scrolls on genuinely long confirm messages
+  &.dcf-modal-confirm .dcf-modal-panel {
+    max-width: 320px;
     &.dcf-modal-alert {
-      --max-height: calc(100vh - 200px);
-      ::ng-deep {
-        .dcf-title-container {
-          display: flex;
-          align-items: center;
-
-          border: 1px;
-          .dcf-title {
-            margin: 0px !important;
-            color: var(--dcf-color-danger-text) !important;
-          }
-          .ti {
-            margin-right: 10px !important;
-          }
-        }
-      }
+      max-height: calc(100vh - 200px);
     }
   }
 
-  ion-header {
-    box-shadow: none !important;
-    &:not(.dcf-no-borders) {
-      border-bottom: 1px solid var(--dcf-color-gray-2);
-    }
-
-    &.dcf-no-borders {
-      border-bottom: 1px solid transparent !important;
-    }
-  }
-  ion-button {
-    &.dcf-button-close {
-      --background: var(--dcf-color-light) !important;
-      --border-radius: var(--dcf-border-radius-sm) !important;
-    }
-  }
-  &.dcf-modal-no-header,
-  &.dcf-no-title {
-    ion-header {
-      box-shadow: none;
-      border-color: transparent !important;
-    }
+  &.dcf-modal-select-interface .dcf-modal-panel {
+    min-width: 300px;
+    max-width: 500px;
+    max-height: 50vh;
   }
 
-  .dcf-modal-content {
-    ::ng-deep pre {
-      border: 1px solid var(--dcf-color-gray-2);
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-      background: rgba(var(--dcf-color-warning-rgb), 0.175) !important;
-      padding: var(--dcf-padding);
-      border-radius: var(--dcf-border-radius-sm);
-      font-size: 0.9rem !important;
-      font-weight: 500;
-      margin-top: 2rem;
-    }
+  &.dcf-modal-expand .dcf-modal-panel {
+    min-height: 50%;
+    min-width: 75%;
+    max-width: 100%;
+  }
+
+  // fullscreen: panel fills the stage while keeping the shared panel look (radius, border,
+  // outer stage padding) so it reads as the same card as every other variant
+  &.dcf-modal-fullscreen .dcf-modal-panel,
+  &.dcf-fullscreen-expanded .dcf-modal-panel {
+    max-width: 100%;
+    max-height: 100%;
+    width: 100%;
+    height: 100%;
   }
 
   @media (max-width: 768px) {
@@ -140,218 +54,360 @@
       display: none !important;
     }
   }
-  &.dcf-modal-select-interface {
-    --min-width: 300px;
-    --max-width: 500px;
-    --max-height: 50%;
-    --border-radius: var(--dcf-border-radius);
-    .dcf-modal-body {
-      --max-height: 60%;
-      max-height: 60%;
-      padding: 0px var(--dcf-padding-small) !important;
-      margin-top: 1.5rem !important;
+}
 
-      ::ng-deep .dcf-modal-child {
-        .dcf-item-title {
-          .dcf-option-description {
-            display: block;
-            font-size: 0.875rem;
-            color: var(--dcf-color-medium);
-          }
-        }
-      }
-    }
-  }
+// --- LIVE: state hooks bound in modal.component.html ---
+// Transparent panel variant (lightbox / transparent-header flows): the panel drops its own
+// surface while the body keeps a solid card behind the content, mirroring the legacy
+// `--background: transparent` + white `.dcf-modal-body` treatment.
+.dcf-modal-panel-transparent {
+  background: transparent !important;
+  box-shadow: none !important;
 
-  &.dcf-modal-expand {
-    --min-height: 50%;
-    --min-width: 75%;
-    --max-width: 100%;
-  }
-
-  &.dcf-fullscreen-expanded,
-  &.dcf-fullscreen-modal {
-    --height: 100%;
-    --width: 100%;
-    --max-width: 100%;
-    --border-radius: 0;
-
-    &.dcf-header-transparent {
-      padding-left: 2rem;
-      padding-bottom: 2rem;
-      padding-right: 1rem;
-    }
-
-    &:not(.dcf-header-transparent) {
-      &.dcf-no-title {
-        ion-header {
-          ion-button {
-            transform: translate(-5px, 5px);
-          }
-        }
-      }
-    }
-  }
-
-  &.dcf-lightbox-modal {
-    ion-content {
-      --background: transparent !important;
-    }
-    .dcf-modal-body {
-      display: flex;
-      height: auto;
-      justify-content: center;
-      align-items: center;
-    }
-    &.dcf-fullscreen-modal {
-      padding: var(--dcf-padding-small);
-    }
-  }
-  // &.dcf-header-transparent {
-  //   box-shadow: none;
-  //   ion-title {
-  //     width: calc(100% + 10px);
-  //     position: relative;
-  //     top: 0.75rem;
-  //     padding-top: 1rem !important;
-  //   }
-  // }
-  &.dcf-header-transparent {
-    ion-header {
-      box-shadow: none !important;
-      border-bottom: none !important;
-    }
-
-    ion-title {
-      width: calc(100% + 10px);
-      position: relative;
-      top: 1.25rem;
-      background: white;
-      height: 50px !important;
-    }
-    ion-buttons {
-      ion-button:not(:last-of-type) {
-        position: relative;
-        right: 1px;
-      }
-    }
-    ion-content {
-      &[part="background"],
-      &::part(background) {
-        border-radius: var(--dcf-border-radius) !important;
-      }
-    }
-
-    .dcf-modal-body {
-      &.dcf-has-title {
-        padding-top: 2rem !important;
-      }
-    }
-  }
-  &.dcf-header-transparent,
-  &.dcf-lightbox-modal {
-    --background: transparent;
-    --box-shadow: none !important;
-    @media (max-width: 767px) {
-      padding: var(--dcf-padding-xsmall);
-      // ion-button {
-      //   transform: translate(2px, 2px) !important;
-      // }
-    }
-    ion-header {
-      box-shadow: none !important;
-      border-color: transparent !important;
-      // border-bottom: 1px solid var(--dcf-color-gray-2);
-      padding: unset !important;
-      margin: unset !important;
-      height: 30px;
-      ion-buttons {
-        background: var(--dcf-color-gray-2) !important;
-        border-radius: var(--dcf-border-radius) !important;
-        box-shadow: var(--dcf-box-shadow) !important;
-      }
-      ion-button {
-        --background: transparent !important;
-        // border-radius: 12px;
-        margin: 0px !important;
-        width: 35px !important;
-        height: 25px !important;
-        // transform: translate(4px, 0px);
-        * {
-          margin: -5px;
-        }
-        ngx-decaf-icon {
-          transform: translateX(-1px) !important;
-        }
-        ion-icon {
-          font-size: 1.15rem !important;
-          color: var(--dcf-color-gray-5);
-        }
-      }
-      ion-toolbar {
-        --background: transparent !important;
-        padding: unset !important;
-        margin: unset !important;
-      }
-    }
-    ion-content {
-      max-width: calc(100% - 10px);
-    }
-    .dcf-modal-body {
-      background: white !important;
-      padding: 2px 0px 0px 0px;
-      border-radius: var(--dcf-border-radius);
-      > div {
-        border-radius: var(--dcf-border-radius) !important;
-        max-width: calc(100% - 5px);
-      }
-    }
-  }
-
-  &:not(.dcf-lightbox-modal) {
-    .dcf-modal-body {
-      // height: 100%;
-      padding: 1.5rem 1rem;
-    }
-  }
-
-  .dcf-loading-container {
-    height: 50%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-
-    ion-spinner {
-      width: 60px;
-      height: 60px;
-    }
-  }
-
-  // other component customizations
-  ::ng-deep {
-    form .dcf-buttons-grid {
-      align-content: center !important;
-      justify-content: center;
-      padding-top: 1rem;
-    }
-
-    ngx-decaf-list decaf-empty-state-component {
-      margin-top: 2rem;
-    }
+  .dcf-modal-body {
+    background: var(--dcf-color-light, #ffffff);
+    border-radius: var(--dcf-border-radius);
+    overflow: hidden;
   }
 }
 
-ion-loading.dcf-loading-component .loading-content:empty {
-  display: none;
+// Header row without the bottom border: no title, borders disabled, or transparent header.
+.dcf-modal-header-borderless {
+  border-bottom: none !important;
 }
-.dcf-sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
+
+// Lightbox body centers its content (legacy lightbox behavior).
+.dcf-modal-body-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
+
+// LEGACY IONIC HEADER/CONTENT ERA — superseded by theme.ts utilities.
+// Reference block: rules that styled the removed ion-header/ion-toolbar/ion-title/ion-buttons,
+// ion-content and ion-spinner markup (and the ::ng-deep child hooks). Kept commented per the
+// upstream-CSS-is-never-deleted rule; the ion-modal shell rules they carried are LIVE above.
+
+// .dcf-modal-component {
+//   --border-radius: var(--dcf-border-radius);
+
+//   &.dcf-modal-confirm {
+//     top: -100px;
+//     --max-width: 320px;
+//     &:not(.dcf-modal-alert) {
+//       --max-height: 35vh;
+//     }
+//     ::ng-deep {
+//       .dcf-title {
+//         font-weight: 500;
+//         font-size: 1.125rem;
+//         line-height: 1.75rem;
+//         color: var(--dcf-color-gray-8);
+//       }
+
+//       .dcf-confirm-code-container {
+//         margin-top: var(--dcf-margin);
+//         color: var(--dcf-color-gray-7);
+//         font-size: 0.9rem;
+//         input {
+//           margin-top: var(--dcf-margin-small) !important;
+//           margin-bottom: 1rem !important;
+//           min-height: 40px;
+//           min-width: 100px;
+//           width: 100%;
+//           font-size: 0.9rem;
+//           border: 1px solid var(--dcf-color-gray-3) !important;
+//           border-radius: 5px;
+//           background: transparent;
+//           outline: none !important;
+//           padding: 0 0.5rem;
+//           text-decoration: none !important;
+//           &:focus,
+//           &:active {
+//             border-color: var(--dcf-color-primary) !important;
+//             outline: none !important;
+//             text-decoration: none !important;
+//           }
+//         }
+//       }
+
+//       &.dcf-delete {
+//         .dcf-title {
+//           color: var(--dcf-color-danger);
+//         }
+//       }
+
+//       .dcf-content {
+//         font-weight: 400;
+//         font-size: 0.935rem;
+//         line-height: 1.375rem;
+//         color: var(--dcf-color-gray-7);
+//         margin-top: 1rem;
+//       }
+
+//       .dcf-buttons-grid {
+//         position: absolute;
+//         bottom: 2rem;
+//         right: 1rem;
+//       }
+//     }
+
+//     &.dcf-modal-alert {
+//       --max-height: calc(100vh - 200px);
+//       ::ng-deep {
+//         .dcf-title-container {
+//           display: flex;
+//           align-items: center;
+
+//           border: 1px;
+//           .dcf-title {
+//             margin: 0px !important;
+//             color: var(--dcf-color-danger) !important;
+//           }
+//           .ti {
+//             margin-right: 10px !important;
+//           }
+//         }
+//       }
+//     }
+//   }
+
+//   ion-header {
+//     box-shadow: none !important;
+//     &:not(.dcf-no-borders) {
+//       border-bottom: 1px solid var(--dcf-color-gray-2);
+//     }
+
+//     &.dcf-no-borders {
+//       border-bottom: 1px solid transparent !important;
+//     }
+//   }
+//   ion-button {
+//     &.dcf-button-close {
+//       --background: var(--dcf-color-light) !important;
+//       --border-radius: var(--dcf-border-radius-sm) !important;
+//     }
+//   }
+//   &.dcf-modal-no-header,
+//   &.dcf-no-title {
+//     ion-header {
+//       box-shadow: none;
+//       border-color: transparent !important;
+//     }
+//   }
+
+//   .dcf-modal-content {
+//     ::ng-deep pre {
+//       border: 1px solid var(--dcf-color-gray-2);
+//       white-space: pre-wrap;
+//       overflow-wrap: anywhere;
+//       background: rgba(var(--dcf-color-warning-rgb), 0.175) !important;
+//       padding: var(--dcf-padding);
+//       border-radius: var(--dcf-border-radius-sm);
+//       font-size: 0.9rem !important;
+//       font-weight: 500;
+//       margin-top: 2rem;
+//     }
+//   }
+
+//   @media (max-width: 768px) {
+//     .dcf-button-expand {
+//       display: none !important;
+//     }
+//   }
+//   &.dcf-modal-select-interface {
+//     --min-width: 300px;
+//     --max-width: 500px;
+//     --max-height: 50%;
+//     --border-radius: var(--dcf-border-radius);
+//     .dcf-modal-body {
+//       --max-height: 60%;
+//       max-height: 60%;
+//       padding: 0px var(--dcf-padding-small) !important;
+//       margin-top: 1.5rem !important;
+
+//       ::ng-deep .dcf-modal-child {
+//         .dcf-item-title {
+//           .dcf-option-description {
+//             display: block;
+//             font-size: 0.875rem;
+//             color: var(--dcf-color-medium);
+//           }
+//         }
+//       }
+//     }
+//   }
+
+//   &.dcf-modal-expand {
+//     --min-height: 50%;
+//     --min-width: 75%;
+//     --max-width: 100%;
+//   }
+
+//   &.dcf-fullscreen-expanded,
+//   &.dcf-fullscreen-modal {
+//     --height: 100%;
+//     --width: 100%;
+//     --max-width: 100%;
+//     --border-radius: 0;
+
+//     &.dcf-header-transparent {
+//       padding-left: 2rem;
+//       padding-bottom: 2rem;
+//       padding-right: 1rem;
+//     }
+
+//     &:not(.dcf-header-transparent) {
+//       &.dcf-no-title {
+//         ion-header {
+//           ion-button {
+//             transform: translate(-5px, 5px);
+//           }
+//         }
+//       }
+//     }
+//   }
+
+//   &.dcf-lightbox-modal {
+//     ion-content {
+//       --background: transparent !important;
+//     }
+//     .dcf-modal-body {
+//       display: flex;
+//       height: auto;
+//       justify-content: center;
+//       align-items: center;
+//     }
+//     &.dcf-fullscreen-modal {
+//       padding: var(--dcf-padding-small);
+//     }
+//   }
+//   // &.dcf-header-transparent {
+//   //   box-shadow: none;
+//   //   ion-title {
+//   //     width: calc(100% + 10px);
+//   //     position: relative;
+//   //     top: 0.75rem;
+//   //     padding-top: 1rem !important;
+//   //   }
+//   // }
+//   &.dcf-header-transparent {
+//     ion-header {
+//       box-shadow: none !important;
+//       border-bottom: none !important;
+//     }
+
+//     ion-title {
+//       width: calc(100% + 10px);
+//       position: relative;
+//       top: 1.25rem;
+//       background: white;
+//       height: 50px !important;
+//     }
+//     ion-buttons {
+//       ion-button:not(:last-of-type) {
+//         position: relative;
+//         right: 1px;
+//       }
+//     }
+//     ion-content {
+//       &[part="background"],
+//       &::part(background) {
+//         border-radius: var(--dcf-border-radius) !important;
+//       }
+//     }
+
+//     .dcf-modal-body {
+//       &.dcf-has-title {
+//         padding-top: 2rem !important;
+//       }
+//     }
+//   }
+//   &.dcf-header-transparent,
+//   &.dcf-lightbox-modal {
+//     --background: transparent;
+//     --box-shadow: none !important;
+//     @media (max-width: 767px) {
+//       padding: var(--dcf-padding-xsmall);
+//       // ion-button {
+//       //   transform: translate(2px, 2px) !important;
+//       // }
+//     }
+//     ion-header {
+//       box-shadow: none !important;
+//       border-color: transparent !important;
+//       // border-bottom: 1px solid var(--dcf-color-gray-2);
+//       padding: unset !important;
+//       margin: unset !important;
+//       height: 30px;
+//       ion-buttons {
+//         background: var(--dcf-color-gray-2) !important;
+//         border-radius: var(--dcf-border-radius) !important;
+//         box-shadow: var(--dcf-box-shadow) !important;
+//       }
+//       ion-button {
+//         --background: transparent !important;
+//         // border-radius: 12px;
+//         margin: 0px !important;
+//         width: 35px !important;
+//         height: 25px !important;
+//         // transform: translate(4px, 0px);
+//         * {
+//           margin: -5px;
+//         }
+//         ngx-decaf-icon {
+//           transform: translateX(-1px) !important;
+//         }
+//         ion-icon {
+//           font-size: 1.15rem !important;
+//           color: var(--dcf-color-gray-5);
+//         }
+//       }
+//       ion-toolbar {
+//         --background: transparent !important;
+//         padding: unset !important;
+//         margin: unset !important;
+//       }
+//     }
+//     ion-content {
+//       max-width: calc(100% - 10px);
+//     }
+//     .dcf-modal-body {
+//       background: white !important;
+//       padding: 2px 0px 0px 0px;
+//       border-radius: var(--dcf-border-radius);
+//       > div {
+//         border-radius: var(--dcf-border-radius) !important;
+//         max-width: calc(100% - 5px);
+//       }
+//     }
+//   }
+
+//   &:not(.dcf-lightbox-modal) {
+//     .dcf-modal-body {
+//       // height: 100%;
+//       padding: 1.5rem 1rem;
+//     }
+//   }
+
+//   .dcf-loading-container {
+//     height: 50%;
+//     display: flex;
+//     justify-content: center;
+//     align-items: center;
+
+//     ion-spinner {
+//       width: 60px;
+//       height: 60px;
+//     }
+//   }
+
+//   // other component customizations
+//   ::ng-deep {
+//     form .dcf-buttons-grid {
+//       align-content: center !important;
+//       justify-content: center;
+//       padding-top: 1rem;
+//     }
+//   }
+// }

@@ -1,0 +1,14 @@
+:host {
+  display: inline-flex;
+}
+
+:host([expand="block"]),
+:host([expand="full"]) {
+  display: flex;
+  width: 100%;
+}
+
+button.dcf-button,
+a.dcf-button {
+  text-transform: capitalize;
+}

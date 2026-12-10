@@ -1,252 +1,781 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
-import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
-import { NavController } from '@ionic/angular/standalone';
-import { TranslateLoader, TranslateModule, TranslateParser } from '@ngx-translate/core';
-import { TranslateService } from '@ngx-translate/core';
-import { firstValueFrom } from 'rxjs';
-import { ForAngularCommonModule } from '../../for-angular-common.module';
-import { I18nFakeLoader, I18nParser } from '../../i18n';
-import { ModalComponent } from './modal.component';
+/**
+ * @module lib/components/modal/modal.component.spec
+ * @description Proof-backed unit tests for DcfModalComponent (checks C1-C17).
+ * @summary Covers the overlay classes and lifecycle (C1-C12) and the content-source selection
+ * through the unified renderer (C13-C17). Every test title carries its check id from
+ * `workdocs/ai/specs/features/phase-3/modal/checks.md` so `--filter "C<n>:"` selects exactly it.
+ */
+import libEn from '../../i18n/data/en.json';
+import libPt from '../../i18n/data/pt.json';
+import {
+  Component,
+  ComponentRef,
+  EnvironmentInjector,
+  SecurityContext,
+  ViewChild,
+  ViewContainerRef,
+} from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import type { SafeHtml } from '@angular/platform-browser';
+import { By } from '@angular/platform-browser';
+import { pk } from '@decaf-ts/core';
+import { OperationKeys } from '@decaf-ts/db-decorators';
+import type { CrudOperations } from '@decaf-ts/db-decorators';
+import type { Constructor } from '@decaf-ts/decoration';
+import { Metadata } from '@decaf-ts/decoration';
+import { Model, model, required } from '@decaf-ts/decorator-validation';
+import { ComponentEventNames, type DecafComponent, uielement, UIKeys, uimodel } from '@decaf-ts/ui-decorators';
+import { IonModal } from '@ionic/angular';
+import type { IBaseCustomEvent, KeyValue } from '../../shared';
+import { ActionRoles } from '../../shared/constants';
+import type { DcfModelDirective } from '../../directives/model/model.directive';
+import type { CrudEvent, DecafRepository } from '../../shared/types';
+import { getModelAndRepository } from '../../engine/helpers';
+import { NgxRenderingEngine } from '../../engine/NgxRenderingEngine';
+import { provideTestEngine, registerProductionRendererComponents } from '../../../tests/TestEngine';
+import { DcfCrudFormComponent } from '../crud-form/crud-form.component';
+import { DcfRendererComponent } from '../renderer/renderer.component';
+import { FixtureModel } from '../renderer/testing/fixture-components';
+import { DcfModalComponent } from './modal.component';
+import { modalTheme } from './theme';
+import { ModalTestProviders } from './testing/theme';
 
-const navControllerMock = {
-  navigateRoot: jest.fn(),
-  navigateForward: jest.fn(),
-  navigateBack: jest.fn(),
-};
+/**
+ * @description Resolves on the next animation frame.
+ * @return {Promise<void>} Resolved by `requestAnimationFrame`.
+ */
+function nextFrame(): Promise<void> {
+  return new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+}
 
-const imports = [
-  ForAngularCommonModule,
-  ModalComponent,
-  TranslateModule.forRoot({
-    loader: {
-      provide: TranslateLoader,
-      useClass: I18nFakeLoader,
-    },
-    parser: {
-      provide: TranslateParser,
-      useClass: I18nParser,
-    },
-  }),
-];
+/** @description Repository-backed model used by modal submit integration checks. */
+@model()
+@uimodel('ngx-decaf-crud-form', { action: 'submit' })
+class ModalSubmitRecord extends Model {
+  /** @description Numeric primary key persisted by the modal integration repository. */
+  @pk({ type: Number })
+  id!: number;
 
-describe('ModalComponent', () => {
-  let component: ModalComponent;
-  let fixture: ComponentFixture<ModalComponent>;
-  let sanitizer: DomSanitizer;
-  let origGetComputedStyle: typeof window.getComputedStyle;
+  /** @description Required form field submitted through the modal renderer. */
+  @required()
+  @uielement('ngx-decaf-crud-field', { label: 'Name', type: 'text' })
+  name!: string;
 
-  beforeAll(() => {
-    origGetComputedStyle = window.getComputedStyle;
-    window.getComputedStyle = (elt: Element, pseudoElt?: string | null) => {
-      const res = origGetComputedStyle ? (origGetComputedStyle(elt, pseudoElt) as any) : {};
-      return {
-        ...res,
-        getPropertyValue: (prop: string) => res[prop] || '',
-      } as any;
-    };
-  });
+  constructor(args: Record<string, unknown> = {}) {
+    super(args);
+  }
+}
 
-  afterAll(() => {
-    window.getComputedStyle = origGetComputedStyle;
-  });
+describe('DcfModalComponent (modal checks)', () => {
+  let fixture: ComponentFixture<TestHostComponent>;
+  let component: DcfModalComponent;
+  let modalRef: ComponentRef<DcfModalComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      imports,
-      providers: [
-        provideRouter([]),
-        { provide: NavController, useValue: navControllerMock },
-      ],
-    }).compileComponents();
+  /**
+   * @description Standalone host whose view container creates the modal under test, so the spec
+   * holds the child {@link ComponentRef} for input setting.
+   */
+  @Component({
+    standalone: true,
+    imports: [DcfModalComponent],
+    template: `<ng-container #host><ngx-decaf-modal /></ng-container>`,
+  })
+  class TestHostComponent {
+    @ViewChild('host', { read: ViewContainerRef }) vcr!: ViewContainerRef;
 
-    fixture = TestBed.createComponent(ModalComponent);
-    component = fixture.componentInstance;
-    sanitizer = TestBed.inject(DomSanitizer);
-  }));
+    callerClass = '';
+  }
 
-
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
-
-  it('loading announces status', async () => {
-    const translate = TestBed.inject(TranslateService);
-    await firstValueFrom(translate.use('en'));
-    translate.setTranslation('en', { component: { loading: 'Loading' } }, true);
-    component.isOpen = true;
+  /**
+   * @description Renders the host, resolves the modal component and mounts the projected overlay
+   * body by dispatching the Ionic `ionMount` lifecycle event (jsdom never reaches the Ionic
+   * presentation step that fires it natively).
+   */
+  async function createModal(callerClass = ''): Promise<void> {
+    fixture = TestBed.createComponent(TestHostComponent);
     fixture.detectChanges();
+    modalRef = fixture.componentInstance.vcr.createComponent(DcfModalComponent);
+    modalRef.setInput('className', callerClass);
+    component = modalRef.instance;
+    fixture.detectChanges();
+  }
+
+  async function renderAndMountBody(callerClass = ''): Promise<void> {
+    await createModal(callerClass);
+    getIonModalElement()?.dispatchEvent(new CustomEvent('ionMount'));
+    await fixture.whenStable();
+    fixture.detectChanges();
+  }
+
+  /**
+   * @description Returns the rendered `ion-modal` element of the modal under test.
+   */
+  function getIonModalElement(): HTMLElement | null {
+    return (modalRef.location.nativeElement as HTMLElement).querySelector('ion-modal');
+  }
+
+  beforeEach(async () => {
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({
+      imports: [DcfModalComponent],
+      providers: [...ModalTestProviders, ...provideTestEngine({ withDbAdapter: true })],
+    }).compileComponents();
+    registerProductionRendererComponents();
+  });
+
+  afterEach(() => {
+    TestBed.resetTestingModule();
+    vi.restoreAllMocks();
+  });
+
+  it('C1: renders one ion-modal carrying dcf-modal-component plus the caller className, shows the loading spinner with no content source, and starts with isOpen false', async () => {
+    await renderAndMountBody('caller-class');
+    const ionModals = (modalRef.location.nativeElement as HTMLElement).querySelectorAll('ion-modal');
+    expect(ionModals.length).toBe(1);
+    const el = getIonModalElement();
+    expect(el?.classList.contains('dcf-modal-component')).toBe(true);
+    expect(el?.classList.contains('caller-class')).toBe(true);
+    expect(el?.querySelector('.dcf-loading-container ngx-decaf-spinner')).toBeTruthy();
+    expect(component.isOpen()).toBe(false);
+  });
+
+  it('C2: translates the title into the panel title heading through the component.modal catalog, and with no title renders no heading and adds dcf-modal-no-title', async () => {
+    await createModal();
+    modalRef.setInput('title', 'component.modal.test.title');
+    fixture.detectChanges();
+    getIonModalElement()?.dispatchEvent(new CustomEvent('ionMount'));
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const title = getIonModalElement()?.querySelector('h3');
+    expect(title?.textContent?.trim()).toBe('Translated Modal Title');
+    expect(getIonModalElement()?.classList.contains('dcf-modal-no-title')).toBe(false);
+
+    modalRef.setInput('title', undefined);
+    fixture.detectChanges();
+    expect(getIonModalElement()?.querySelector('h3')).toBeNull();
+    expect(getIonModalElement()?.classList.contains('dcf-modal-no-title')).toBe(true);
+  });
+
+  it('C3: showHeader false adds dcf-modal-no-header and renders no header; the close control is one ngx-decaf-button (no ion-buttons) that runs cancel; showCloseButton false renders none', async () => {
+    await createModal();
+    modalRef.setInput('title', 'component.modal.test.title');
+    fixture.detectChanges();
+    getIonModalElement()?.dispatchEvent(new CustomEvent('ionMount'));
     await fixture.whenStable();
     fixture.detectChanges();
 
-    const status = document.body.querySelector('[role="status"]');
-    expect(status).toBeTruthy();
-    expect(status?.getAttribute('aria-busy')).toBe('true');
-    expect(status?.textContent).toContain('Loading');
-    expect(status?.querySelector('ion-spinner')).toBeTruthy();
+    const host = modalRef.location.nativeElement as HTMLElement;
+    expect(host.querySelector('.dcf-modal-panel-header')).toBeTruthy();
+    expect(getIonModalElement()?.classList.contains('dcf-modal-no-header')).toBe(false);
+    const closeButtons = host.querySelectorAll('ngx-decaf-button.dcf-button-close');
+    expect(closeButtons.length).toBe(1);
+    expect(host.querySelectorAll('ion-buttons').length).toBe(0);
+
+    const cancelSpy = vi.spyOn(component, 'cancel').mockResolvedValue();
+    const closeButton = host.querySelector('ngx-decaf-button.dcf-button-close') as HTMLElement;
+    closeButton.querySelector('button')?.click();
+    expect(cancelSpy).toHaveBeenCalledTimes(1);
+
+    modalRef.setInput('showCloseButton', false);
+    fixture.detectChanges();
+    expect(host.querySelectorAll('.dcf-button-close').length).toBe(0);
+
+    modalRef.setInput('showHeader', false);
+    fixture.detectChanges();
+    expect(getIonModalElement()?.classList.contains('dcf-modal-no-header')).toBe(true);
+    expect(host.querySelector('.dcf-modal-panel-header')).toBeNull();
+    expect(host.querySelector('h3')).toBeNull();
+    expect(host.querySelector('.dcf-button-close')).toBeNull();
+    expect(host.querySelector('.dcf-button-expand')).toBeNull();
+
+    modalRef.setInput('showHeader', true);
+    fixture.detectChanges();
+    expect(host.querySelector('.dcf-modal-panel-header')).toBeTruthy();
   });
 
-  const cases: Array<{ type: 'string' | 'SafeHtml'; position: 'top' | 'bottom' }> = [
-    { type: 'string', position: 'top' },
-    { type: 'string', position: 'bottom' },
-    { type: 'SafeHtml', position: 'top' },
-    { type: 'SafeHtml', position: 'bottom' },
-  ];
-
-  it.each(cases)(
-    'baseline inline content types and positions: $type in $position position',
-    async ({ type, position }) => {
-      let content: string | SafeHtml;
-      let expectedText: string;
-
-      if (type === 'string') {
-        expectedText = 'hello string';
-        content = `<span class="test-inline">${expectedText}</span>`;
-      } else {
-        expectedText = 'hello safe';
-        content = sanitizer.bypassSecurityTrustHtml(`<span class="test-inline">${expectedText}</span>`);
-      }
-
-      (component as any).inlineContent = content;
-      component.inlineContentPosition = position;
-      component.isOpen = true;
-      await component.ngOnInit();
-      fixture.detectChanges();
-
-      const modalEl = document.getElementById(String(component.uid));
-      expect(modalEl).toBeTruthy();
-      const modalContent = modalEl?.querySelector('.dcf-modal-content');
-      expect(modalContent).toBeTruthy();
-      const inlineEl = modalContent?.querySelector('.test-inline');
-      expect(inlineEl).toBeTruthy();
-      expect(inlineEl?.textContent).toBe(expectedText);
-    }
-  );
-
-  it('regression inline content xss', async () => {
-    component.inlineContent = '<img src=x onerror=alert(1)><b>ok</b>';
-    component.isOpen = true;
-    await component.ngOnInit();
+  it('C4: present() sets isOpen true, blurs the active element through removeFocusTrap, and keeps a raw string inlineContent for the sanitizer to clean at the binding', async () => {
+    await renderAndMountBody();
+    modalRef.setInput('inlineContent', '<b>inline</b>');
     fixture.detectChanges();
 
-    const modalEl = document.getElementById(String(component.uid));
-    expect(modalEl).toBeTruthy();
-    const contentEl = modalEl?.querySelector('.dcf-modal-content');
-    expect(contentEl).toBeTruthy();
-    expect(contentEl?.innerHTML).not.toContain('onerror');
-    const b = contentEl?.querySelector('b');
-    expect(b).toBeTruthy();
-    expect(b?.textContent).toBe('ok');
+    const focused = document.createElement('input');
+    document.body.appendChild(focused);
+    focused.focus();
+    const blurSpy = vi.spyOn(focused, 'blur');
+
+    expect(component.isOpen()).toBe(false);
+    await component.present();
+
+    expect(component.isOpen()).toBe(true);
+    expect(blurSpy).toHaveBeenCalled();
+    expect(component.inlineContent()).toBe('<b>inline</b>');
+    expect(component.domSanitizer.sanitize(SecurityContext.HTML, component.inlineContent() as SafeHtml)).toBe(
+      '<b>inline</b>'
+    );
+    expect(getIonModalElement()?.querySelector('.dcf-modal-content')?.innerHTML).toContain('<b>inline</b>');
+
+    focused.remove();
   });
 
-  it('string inline content stays a string', () => {
-    const rawString = '<p>plain content</p>';
-    component.inlineContent = rawString;
-    component.parseInlineContent();
-    expect(typeof component.inlineContent).toBe('string');
-    expect(component.inlineContent).toBe(rawString);
+  it('C4a: a raw string carrying an event-handler payload renders sanitized, with no onerror attribute in the DOM (review: XSS)', async () => {
+    await renderAndMountBody();
+    modalRef.setInput('inlineContent', '<img src=x onerror="window.__pwned=true">');
+    fixture.detectChanges();
+    await component.present();
+    fixture.detectChanges();
+
+    const rendered = getIonModalElement()?.querySelector('.dcf-modal-content')?.innerHTML ?? '';
+    expect(rendered).not.toContain('onerror');
   });
 
-  it('html element content is rebuilt images-only: svg renders as inert img, live node is not attached', async () => {
-    const div = document.createElement('div');
-    div.innerHTML =
+  it('C4b: caller-trusted SafeHtml content is kept verbatim while raw strings are sanitized (review: XSS)', async () => {
+    await renderAndMountBody();
+    modalRef.setInput(
+      'inlineContent',
+      component.domSanitizer.bypassSecurityTrustHtml('<span onclick="void 0">trusted</span>')
+    );
+    fixture.detectChanges();
+    await component.present();
+    fixture.detectChanges();
+
+    const rendered = getIonModalElement()?.querySelector('.dcf-modal-content')?.innerHTML ?? '';
+    expect(rendered).toContain('onclick');
+  });
+
+  it('C4c: HTMLElement inlineContent is rebuilt images-only (svg becomes inert img, non-image content fails closed)', async () => {
+    await renderAndMountBody();
+    const wrapper = document.createElement('div');
+    wrapper.innerHTML =
       '<svg width="280" height="140" viewBox="0 0 280 140"><rect width="280" height="140" fill="#fff"></rect></svg>' +
       '<p onclick="void(0)">not an image</p>';
 
-    (component as any).inlineContent = div;
-    component.isOpen = true;
-    await component.ngOnInit();
-    fixture.detectChanges();
+    modalRef.setInput('inlineContent', wrapper);
+    await component.present();
     fixture.detectChanges();
 
     expect(component.inlineContentIsElement).toBe(true);
-
-    const modalEl = document.getElementById(String(component.uid));
-    const contentEl = modalEl?.querySelector('.dcf-modal-content');
+    const contentEl = getIonModalElement()?.querySelector('.dcf-modal-content');
     expect(contentEl).toBeTruthy();
-    // SVG survives (vector quality) but as a rebuilt inert img, not a live node
     const img = contentEl?.querySelector('img');
     expect(img).toBeTruthy();
     expect(img?.getAttribute('src')).toMatch(/^data:image\/svg\+xml;base64,/);
     expect(img?.width).toBe(280);
     expect(img?.height).toBe(140);
-    // the live wrapper is never attached and non-image content fails closed
-    expect(contentEl?.contains(div)).toBe(false);
+    expect(contentEl?.contains(wrapper)).toBe(false);
     expect(contentEl?.querySelector('p')).toBeNull();
     expect(contentEl?.querySelector('svg')).toBeNull();
-    // idempotent across change detection: exactly one rebuilt image
     expect(contentEl?.querySelectorAll('img').length).toBe(1);
   });
 
-  it('img element content is rebuilt without its handlers', async () => {
+  it('C4d: HTMLElement img inlineContent drops handlers/styles and non-image HTMLElement attaches nothing', async () => {
+    await renderAndMountBody();
     const wrapper = document.createElement('div');
     wrapper.innerHTML =
       '<img id="hostile" src="https://example.com/photo.png" alt="photo" onerror="void(0)" onclick="void(0)" style="position: fixed; inset: 0">';
 
-    (component as any).inlineContent = wrapper;
-    component.isOpen = true;
-    await component.ngOnInit();
+    modalRef.setInput('inlineContent', wrapper);
+    await component.present();
     fixture.detectChanges();
 
-    const modalEl = document.getElementById(String(component.uid));
-    const contentEl = modalEl?.querySelector('.dcf-modal-content');
+    const contentEl = getIonModalElement()?.querySelector('.dcf-modal-content');
     const img = contentEl?.querySelector('img');
     expect(img).toBeTruthy();
-    // src and alt carry over; handlers and styles from the source node never do
     expect(img?.getAttribute('src')).toBe('https://example.com/photo.png');
     expect(img?.getAttribute('alt')).toBe('photo');
     expect(img?.hasAttribute('onerror')).toBe(false);
     expect(img?.hasAttribute('onclick')).toBe(false);
     expect(img?.getAttribute('style')).toBeNull();
     expect(contentEl?.querySelector('#hostile')).toBeNull();
-  });
 
-  it('canvas element content that cannot rasterize fails closed (no live canvas attached)', async () => {
-    // jsdom has no canvas backend: toDataURL throws → the node is skipped, never attached live.
-    // In a real browser the same code path yields a data:image/png rebuilt img.
-    const canvas = document.createElement('canvas');
-    canvas.width = 16;
-    canvas.height = 16;
-
-    (component as any).inlineContent = canvas;
-    component.isOpen = true;
-    await component.ngOnInit();
-    fixture.detectChanges();
-
-    const modalEl = document.getElementById(String(component.uid));
-    const contentEl = modalEl?.querySelector('.dcf-modal-content');
-    expect(contentEl?.querySelector('canvas')).toBeNull();
-  });
-
-  it('non-image element content fails closed (nothing attached)', async () => {
     const span = document.createElement('span');
     span.className = 'text-content';
     span.textContent = 'just text';
-
-    (component as any).inlineContent = span;
-    component.isOpen = true;
-    await component.ngOnInit();
+    modalRef.setInput('inlineContent', span);
     fixture.detectChanges();
-
-    const modalEl = document.getElementById(String(component.uid));
-    const contentEl = modalEl?.querySelector('.dcf-modal-content');
     expect(contentEl?.querySelector('.text-content')).toBeNull();
     expect(contentEl?.querySelectorAll('img').length).toBe(0);
   });
 
-  it('safe html passthrough', async () => {
-    const trustedMarkup = '<svg class="trusted-svg"><circle r="5"></circle></svg>';
-    component.inlineContent = sanitizer.bypassSecurityTrustHtml(trustedMarkup);
-    component.isOpen = true;
-    await component.ngOnInit();
+  it('C5: cancel() closes through the isOpen model and confirm(event) carries event.data; controller fallback untouched when never presented', async () => {
+    await renderAndMountBody();
+    component.isOpen.set(true);
+    await component.cancel();
+    expect(component.isOpen()).toBe(false);
+
+    component.isOpen.set(true);
+    const event = { name: 'confirm', data: { accepted: true } } as IBaseCustomEvent;
+    await component.confirm(event);
+    expect(component.isOpen()).toBe(false);
+  });
+
+  it('C6: handleEvent routes an event carrying data to confirm and an event without data to cancel', async () => {
+    await renderAndMountBody();
+    const confirmSpy = vi.spyOn(component, 'confirm').mockResolvedValue();
+    const cancelSpy = vi.spyOn(component, 'cancel').mockResolvedValue();
+
+    await component.handleEvent({ name: 'evt', data: { value: 1 } } as unknown as CustomEvent & IBaseCustomEvent);
+    expect(confirmSpy).toHaveBeenCalledTimes(1);
+    expect(cancelSpy).not.toHaveBeenCalled();
+
+    await component.handleEvent({ name: 'evt' } as unknown as CustomEvent & IBaseCustomEvent);
+    expect(cancelSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('C6b: data-less field focus, blur, input, change and click events bubbling from the renderer neither confirm nor cancel', async () => {
+    await renderAndMountBody();
+    const confirmSpy = vi.spyOn(component, 'confirm').mockResolvedValue();
+    const cancelSpy = vi.spyOn(component, 'cancel').mockResolvedValue();
+
+    await component.handleEvent({ name: 'focusEvent' } as unknown as CustomEvent & IBaseCustomEvent);
+    for (const name of ['blurEvent', 'inputEvent', 'changeEvent', 'clickEvent']) {
+      await component.handleEvent({ name, value: 'x' } as unknown as CustomEvent & IBaseCustomEvent);
+    }
+    expect(confirmSpy).not.toHaveBeenCalled();
+    expect(cancelSpy).not.toHaveBeenCalled();
+  });
+
+  it('C7: handleWillDismiss emits willDismissEvent once with detail.data when present, otherwise with the event itself', async () => {
+    await renderAndMountBody();
+    const emissions: unknown[] = [];
+    component.willDismissEvent.subscribe((detail) => emissions.push(detail));
+
+    await component.handleWillDismiss({ detail: { data: 'payload' } } as unknown as CustomEvent<KeyValue>);
+    expect(emissions.length).toBe(1);
+    expect(emissions[0]).toBe('payload');
+
+    const event = { detail: {} } as CustomEvent<KeyValue>;
+    await component.handleWillDismiss(event);
+    expect(emissions.length).toBe(2);
+    expect(emissions[1]).toBe(event);
+
+    // dismissal resets isOpen, so two-way bound callers can reopen the modal
+    await component.present();
+    expect(component.isOpen()).toBe(true);
+    await component.handleWillDismiss(event);
+    expect(component.isOpen()).toBe(false);
+  });
+
+  it('C8: expandable without fullscreen renders the expand toggle button, adds dcf-modal-expand and flips expanded on activation; fullscreen adds dcf-modal-fullscreen and renders no toggle', async () => {
+    await renderAndMountBody();
+    modalRef.setInput('expandable', true);
+    fixture.detectChanges();
+    const host = modalRef.location.nativeElement as HTMLElement;
+    expect(getIonModalElement()?.classList.contains('dcf-modal-expand')).toBe(true);
+    expect(host.querySelectorAll('ngx-decaf-button.dcf-button-expand').length).toBe(1);
+
+    const toggle = (host.querySelector('ngx-decaf-button.dcf-button-expand') as HTMLElement).querySelector('button')!;
+    for (const catalog of [libEn, libPt]) {
+      expect(typeof catalog.component.modal.buttons.collapse).toBe('string');
+      expect(catalog.component.modal.buttons.collapse.trim()).not.toBe('');
+    }
+    expect(toggle.getAttribute('aria-label')).toBe('Toggle Fullscreen');
+    toggle.click();
+    fixture.detectChanges();
+    expect(component.expanded).toBe(true);
+    expect(toggle.getAttribute('aria-label')).toBe('Collapse');
+
+    modalRef.setInput('fullscreen', true);
+    fixture.detectChanges();
+    expect(getIonModalElement()?.classList.contains('dcf-modal-fullscreen')).toBe(true);
+    expect(host.querySelectorAll('ngx-decaf-button.dcf-button-expand').length).toBe(0);
+  });
+
+  it('C9: prepare() merges DefaultModalOptions under instance options under its argument, flags isModalChild and binds non-empty handlers onto the model class through uihandlers', async () => {
+    await renderAndMountBody();
+    const handler = (): void => undefined;
+    modalRef.setInput('options', { backdropDismiss: true });
+    modalRef.setInput('handlers', { submit: handler });
+    const model = new FixtureModel({ name: 'm1' });
+    component.model.set(model);
     fixture.detectChanges();
 
-    const modalEl = document.getElementById(String(component.uid));
-    const contentEl = modalEl?.querySelector('.dcf-modal-content');
-    expect(contentEl).toBeTruthy();
-    const svgEl = contentEl?.querySelector('svg');
-    expect(svgEl).toBeTruthy();
-    expect(svgEl?.classList.contains('trusted-svg')).toBe(true);
+    await component.prepare({ animated: false });
+
+    expect(component.options()).toEqual({
+      component: '',
+      showBackdrop: true,
+      backdropDismiss: true,
+      animated: false,
+      canDismiss: true,
+      showBackdropTapClose: true,
+      focusTrap: true,
+    });
+    expect((component.globals() as KeyValue)['isModalChild']).toBe(true);
+
+    const registry = Metadata.get(
+      model.constructor as unknown as Constructor<FixtureModel>,
+      Metadata.key(UIKeys.REFLECT, UIKeys.HANDLERS)
+    ) as { handlers?: Record<string, unknown> } | undefined;
+    expect(registry?.handlers?.['submit']).toBe(handler);
+  });
+
+  it('C10: dark header backgrounds set iconColor to light; transparent and light keep it dark', async () => {
+    await renderAndMountBody();
+    for (const background of ['primary', 'secondary', 'tertiary', 'danger', 'medium', 'dark'] as const) {
+      component.iconColor = 'dark';
+      modalRef.setInput('headerBackground', background);
+      await component.prepare();
+      expect(component.iconColor).toBe('light');
+    }
+    for (const background of ['transparent', 'light'] as const) {
+      component.iconColor = 'dark';
+      modalRef.setInput('headerBackground', background);
+      await component.prepare();
+      expect(component.iconColor).toBe('dark');
+    }
+  });
+
+  it('C11: create() runs prepare then present in order, and a browser popstate event cancels the modal', async () => {
+    await renderAndMountBody();
+    const invocationOrder: string[] = [];
+    const prepareSpy = vi.spyOn(component, 'prepare').mockImplementation(async () => {
+      invocationOrder.push('prepare');
+    });
+    const presentSpy = vi.spyOn(component, 'present').mockImplementation(async () => {
+      invocationOrder.push('present');
+    });
+    const cancelSpy = vi.spyOn(component, 'cancel').mockResolvedValue();
+
+    await component.create({ title: 'created' });
+    expect(prepareSpy).toHaveBeenCalledWith({ title: 'created' });
+    expect(invocationOrder).toEqual(['prepare', 'present']);
+
+    // a second create() must not stack a duplicate popstate cancel listener
+    await component.create({ title: 'recreated' });
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    await fixture.whenStable();
+    expect(cancelSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('C12: lightBox, headerTransparent and borders=false add their classes, and inlineContent renders before (top) or after (bottom) the main content', async () => {
+    await createModal();
+    modalRef.setInput('inlineContent', '<span>inline</span>');
+    modalRef.setInput('model', new FixtureModel({ name: 'm2' }));
+    modalRef.setInput('globals', { operation: 'read' });
+
+    modalRef.setInput('lightBox', true);
+    modalRef.setInput('headerTransparent', true);
+    modalRef.setInput('borders', false);
+    fixture.detectChanges();
+
+    const el = getIonModalElement();
+    expect(el?.classList.contains('dcf-modal-lightbox')).toBe(true);
+    expect(el?.classList.contains('dcf-modal-header-transparent')).toBe(true);
+    expect(el?.classList.contains('dcf-modal-no-borders')).toBe(true);
+
+    modalRef.setInput('inlineContentPosition', 'top');
+    fixture.detectChanges();
+    getIonModalElement()?.dispatchEvent(new CustomEvent('ionMount'));
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const body = el?.querySelector('.dcf-modal-body');
+    expect(body?.querySelectorAll('.dcf-modal-content').length).toBe(1);
+    expect(body?.firstElementChild?.classList.contains('dcf-modal-content')).toBe(true);
+
+    modalRef.setInput('inlineContentPosition', 'bottom');
+    fixture.detectChanges();
+    expect(body?.firstElementChild?.classList.contains('dcf-modal-content')).toBe(false);
+    expect(body?.querySelector('.dcf-modal-content')).toBeTruthy();
+  });
+
+  it('C13: with only model set, one ngx-decaf-renderer receives the model and globals and forwards its listenEvent to handleEvent', async () => {
+    await renderAndMountBody();
+    const model = new FixtureModel({ name: 'm3' });
+    const globals = { operation: 'read' };
+    modalRef.setInput('model', model);
+    modalRef.setInput('globals', globals);
+    fixture.detectChanges();
+    getIonModalElement()?.dispatchEvent(new CustomEvent('ionMount'));
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const renderers = fixture.debugElement.queryAll(By.directive(DcfRendererComponent));
+    expect(renderers.length).toBe(1);
+    const renderer = renderers[0].injector.get(DcfRendererComponent);
+    expect(renderer.model()).toBe(model);
+    expect(renderer.globals()).toEqual(globals);
+    expect(renderer.tag()).toBeUndefined();
+
+    const handleEventSpy = vi.spyOn(component, 'handleEvent').mockResolvedValue();
+    renderer.listenEvent.emit({ name: 'child', data: 1 });
+    expect(handleEventSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('C14: with tag and globals set (no model), one ngx-decaf-renderer receives component=tag and props=globals and forwards its listenEvent to handleEvent', async () => {
+    await renderAndMountBody();
+    const globals = { operation: 'read', title: 'Fixture' };
+    modalRef.setInput('tag', 'ngx-decaf-fixture-plain');
+    modalRef.setInput('globals', globals);
+    fixture.detectChanges();
+    getIonModalElement()?.dispatchEvent(new CustomEvent('ionMount'));
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const renderers = fixture.debugElement.queryAll(By.directive(DcfRendererComponent));
+    expect(renderers.length).toBe(1);
+    const renderer = renderers[0].injector.get(DcfRendererComponent);
+    expect(renderer.tag()).toBe('ngx-decaf-fixture-plain');
+    expect(renderer.props()).toEqual(globals);
+    expect(renderer.model()).toBeUndefined();
+
+    const handleEventSpy = vi.spyOn(component, 'handleEvent').mockResolvedValue();
+    renderer.listenEvent.emit({ name: 'child' });
+    expect(handleEventSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('C15: with both model and tag set, exactly one renderer renders and it is the model hop', async () => {
+    await renderAndMountBody();
+    const model = new FixtureModel({ name: 'm4' });
+    modalRef.setInput('model', model);
+    modalRef.setInput('tag', 'ngx-decaf-fixture-plain');
+    modalRef.setInput('globals', {});
+    fixture.detectChanges();
+    getIonModalElement()?.dispatchEvent(new CustomEvent('ionMount'));
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const renderers = fixture.debugElement.queryAll(By.directive(DcfRendererComponent));
+    expect(renderers.length).toBe(1);
+    const renderer = renderers[0].injector.get(DcfRendererComponent);
+    expect(renderer.model()).toBe(model);
+    expect(renderer.tag()).toBeUndefined();
+  });
+
+  it('C16: a child emission carrying data confirms the modal with that payload; an empty emission cancels it', async () => {
+    await renderAndMountBody();
+    modalRef.setInput('model', new FixtureModel({ name: 'm5' }));
+    fixture.detectChanges();
+    getIonModalElement()?.dispatchEvent(new CustomEvent('ionMount'));
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const renderer = fixture.debugElement.query(By.directive(DcfRendererComponent)).injector.get(DcfRendererComponent);
+    const confirmSpy = vi.spyOn(component, 'confirm').mockResolvedValue();
+    const cancelSpy = vi.spyOn(component, 'cancel').mockResolvedValue();
+
+    renderer.listenEvent.emit({ name: 'child', data: { answer: 42 } });
+    expect(confirmSpy).toHaveBeenCalledWith({ name: 'child', data: { answer: 42 } });
+
+    renderer.listenEvent.emit({ name: 'child' });
+    expect(cancelSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['success', true, ActionRoles.confirm],
+    ['repository failure', false, ActionRoles.cancel],
+  ])(
+    'C16a: a modal form submit handler persists through this.submit and dismisses on %s',
+    async (_case, succeeds, role) => {
+      await renderAndMountBody();
+      const model = new ModalSubmitRecord({ name: 'modal record' });
+      const handler = {
+        async submit(this: DcfModelDirective<ModalSubmitRecord>, event: CrudEvent<ModalSubmitRecord>): Promise<void> {
+          await this.submit(event);
+        },
+      };
+      modalRef.setInput('model', model);
+      modalRef.setInput('handlers', { [ComponentEventNames.Submit]: handler.submit });
+      await component.prepare();
+      fixture.detectChanges();
+      getIonModalElement()?.dispatchEvent(new CustomEvent('ionMount'));
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(fixture.debugElement.query(By.directive(DcfCrudFormComponent))).toBeTruthy();
+      const renderer = fixture.debugElement.query(By.directive(DcfRendererComponent))
+        .componentInstance as unknown as DcfModelDirective<ModalSubmitRecord>;
+      const ionModal = getIonModalElement() as (HTMLElement & IonModal) | null;
+      expect(ionModal).toBeTruthy();
+      const dismiss = vi.spyOn(ionModal!, 'dismiss').mockResolvedValue(true);
+      const modalEvent = vi.spyOn(component, 'handleEvent');
+      const repository = getModelAndRepository(ModalSubmitRecord.name)!
+        .repository as DecafRepository<ModalSubmitRecord>;
+      const submitted: CrudEvent<ModalSubmitRecord> = {
+        name: ComponentEventNames.Submit,
+        component: 'modal.component.spec',
+        data: { name: 'modal record' } as ModalSubmitRecord,
+        role: OperationKeys.CREATE as CrudOperations,
+        // RenderableComponentDirective's session sink adds this modal flag before dispatch.
+        isModalChild: true,
+      } as CrudEvent<ModalSubmitRecord>;
+      if (!succeeds) {
+        renderer.repository = {
+          ...repository,
+          create: async () => {
+            throw new Error('modal persistence failed');
+          },
+        } as unknown as DecafRepository<ModalSubmitRecord>;
+      }
+
+      await renderer.handleEvent({ ...submitted, handler: handler.submit } as never);
+
+      expect(modalEvent).toHaveBeenCalledOnce();
+      expect(dismiss).toHaveBeenCalledOnce();
+      expect(dismiss.mock.calls[0]?.[1]).toBe(role);
+      if (succeeds) {
+        const saved = (await repository.select().execute())[0];
+        expect(dismiss.mock.calls[0]?.[0]).toEqual(saved);
+        expect(saved?.name).toBe('modal record');
+      } else {
+        expect(dismiss.mock.calls[0]?.[0]).toBeUndefined();
+      }
+    }
+  );
+
+  it('C17: with no content source set, no renderer renders and the spinner container is present', async () => {
+    await renderAndMountBody();
+    getIonModalElement()?.dispatchEvent(new CustomEvent('ionMount'));
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const host = modalRef.location.nativeElement as HTMLElement;
+    expect(host.querySelector('ngx-decaf-renderer')).toBeNull();
+    expect(host.querySelector('.dcf-loading-container')).toBeTruthy();
+  });
+
+  /**
+   * @description Selector of a modal overlay attached to the document root.
+   * @summary Ionic attaches a presented overlay to the `ion-app` when the page has one, and to the
+   * body otherwise.
+   * @type {string}
+   */
+  const ATTACHED_MODAL = 'body > ion-modal, ion-app > ion-modal';
+
+  /**
+   * @description Waits until Ionic attaches an overlay to the document root.
+   * @summary Ionic attaches a presented overlay on an animation frame and completes the
+   * presentation on a later one; the teardown contract is checked once the overlay is attached.
+   * @param {HTMLElement} overlay - Overlay element of the modal under test.
+   * @return {Promise<void>} Resolves once the overlay is attached to the document root.
+   */
+  async function waitForOverlayAttachment(overlay: HTMLElement): Promise<void> {
+    for (let frames = 0; !overlay.matches(ATTACHED_MODAL) && frames < 30; frames++) {
+      await nextFrame();
+    }
+    expect(overlay.matches(ATTACHED_MODAL)).toBe(true);
+  }
+
+  /**
+   * @description Asserts that the document root holds no modal overlay and that focus is free.
+   * @summary A leftover overlay keeps an active focus trap: focus on a fresh element must not be
+   * pulled away.
+   * @return {void} Does not return a value.
+   */
+  function expectNoOverlayAndFreeFocus(): void {
+    expect(document.querySelector(ATTACHED_MODAL)).toBeNull();
+    const focusTarget = document.createElement('button');
+    document.body.appendChild(focusTarget);
+    focusTarget.focus();
+    expect(document.activeElement).toBe(focusTarget);
+    focusTarget.remove();
+  }
+
+  it('C23: destroying the component while the modal is presented removes the overlay and releases its focus trap (BUG-24-11-2026-01)', async () => {
+    await renderAndMountBody();
+    await component.present();
+    fixture.detectChanges();
+    const overlay = getIonModalElement() as HTMLElement;
+    await waitForOverlayAttachment(overlay);
+
+    modalRef.destroy();
+    await nextFrame();
+    await nextFrame();
+
+    expectNoOverlayAndFreeFocus();
+  });
+
+  it('C24: detaching the host of a presented engine-created modal through handleDidDismiss leaves no overlay behind (BUG-24-11-2026-01)', async () => {
+    const ionApp = document.createElement('ion-app');
+    document.body.appendChild(ionApp);
+    try {
+      const hostsBefore = new Set(Array.from(document.body.querySelectorAll('ion-app > div')));
+      const modal = (await NgxRenderingEngine.instance().getModal(
+        { title: 'teardown' } as Partial<DecafComponent<Model>>,
+        {},
+        TestBed.inject(EnvironmentInjector)
+      )) as unknown as DcfModalComponent;
+      const host = Array.from(document.body.querySelectorAll('ion-app > div')).find((el) => !hostsBefore.has(el));
+      expect(modal.isOpen()).toBe(true);
+      await waitForOverlayAttachment(host?.querySelector('ion-modal') as HTMLElement);
+
+      modal.handleDidDismiss();
+      await nextFrame();
+      await nextFrame();
+
+      expect(host?.isConnected).toBe(false);
+      expectNoOverlayAndFreeFocus();
+    } finally {
+      ionApp.remove();
+    }
+  });
+
+  describe('modalTheme contract', () => {
+    /**
+     * @description Finds the rendered element carrying every class token of a theme slot.
+     * @summary Scans the mounted modal subtree for an element whose class list contains all
+     * tokens of the given class string, proving the slot renders token-complete through the DOM.
+     * @param {string} classes - The theme slot class string.
+     * @return {HTMLElement | null} The matching element, or null when absent.
+     */
+    function elementWithClasses(classes: string): HTMLElement | null {
+      const tokens = classes.split(' ');
+      const all = Array.from((modalRef.location.nativeElement as HTMLElement).querySelectorAll('*')) as HTMLElement[];
+      return all.find((el) => tokens.every((token) => el.classList.contains(token))) ?? null;
+    }
+
+    /**
+     * @description Asserts a theme slot renders token-complete on a single element.
+     * @param {string} classes - The theme slot class string.
+     * @return {void} Throws when no element carries every token.
+     */
+    function expectSlotRendered(classes: string): void {
+      const el = elementWithClasses(classes);
+      expect(el, `slot not rendered: "${classes}"`).toBeTruthy();
+      for (const token of classes.split(' ')) {
+        expect(el?.classList.contains(token)).toBe(true);
+      }
+    }
+
+    it('renders the overlay host, body section and loading container slots', async () => {
+      await renderAndMountBody();
+      expectSlotRendered(modalTheme.host);
+      expectSlotRendered(modalTheme.body);
+      expectSlotRendered(modalTheme.loadingContainer);
+    });
+
+    it('renders the header close and expand button slots', async () => {
+      await createModal();
+      modalRef.setInput('expandable', true);
+      fixture.detectChanges();
+      getIonModalElement()?.dispatchEvent(new CustomEvent('ionMount'));
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expectSlotRendered(modalTheme.expandButton);
+      expectSlotRendered(modalTheme.closeButton);
+    });
+
+    it('renders the inline content slot', async () => {
+      await createModal();
+      modalRef.setInput('inlineContent', '<p>Inline content</p>');
+      fixture.detectChanges();
+      getIonModalElement()?.dispatchEvent(new CustomEvent('ionMount'));
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expectSlotRendered(modalTheme.content);
+    });
+
+    it('renders the Flowbite panel slots: panel, header row, title, actions and scrollable body', async () => {
+      await createModal();
+      modalRef.setInput('title', 'component.modal.test.title');
+      fixture.detectChanges();
+      getIonModalElement()?.dispatchEvent(new CustomEvent('ionMount'));
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expectSlotRendered(modalTheme.panel);
+      expectSlotRendered(modalTheme.panelHeader);
+      expectSlotRendered(modalTheme.panelTitle);
+      expectSlotRendered(modalTheme.panelActions);
+      expectSlotRendered(modalTheme.panelBody);
+    });
   });
 });

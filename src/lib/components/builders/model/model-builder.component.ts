@@ -1,0 +1,902 @@
+/**
+ * @module lib/components/builders/model/model-builder.component
+ * @description Interactive Decaf model builder component module.
+ * @summary Exposes {@link DcfModelBuilderComponent}, a panel that assembles a Decaf model at
+ * runtime: model-level settings (name, description, `uimodel`/`uilayout`/`uilistmodel` tags) and a
+ * property list where each entry configures validators, `@uielement`, `@uilayoutprop`, `@uiorder`
+ * and `@hideOn` decorators. Building runs the decorated `ModelBuilder` pipeline and can render the
+ * resulting model live through the unified renderer.
+ *
+ * @link {@link DcfModelBuilderComponent}
+ */
+
+import { NgClass } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import { OperationKeys } from '@decaf-ts/db-decorators';
+import type { ModelConstructor } from '@decaf-ts/decorator-validation';
+import { Model, ModelBuilder } from '@decaf-ts/decorator-validation';
+import {
+  hideOn,
+  uielement,
+  uilayout,
+  uilayoutprop,
+  uilistmodel,
+  uilistprop,
+  uimodel,
+  uiorder,
+} from '@decaf-ts/ui-decorators';
+import { IonReorder, IonReorderGroup, ItemReorderEventDetail } from '@ionic/angular';
+import { TranslatePipe } from '@ngx-translate/core';
+import { DcfBaseDirective } from '../../../directives/base/base.directive';
+import { Dynamic } from '../../../engine/decorators';
+import { CPTKN } from '../../../shared/constants';
+import { provideDecafDynamicComponents } from '../../../shared/dynamic-components';
+import type { SelectOption } from '../../../shared/types';
+import { DcfButtonComponent } from '../../button/button.component';
+import { DcfCrudFieldComponent } from '../../crud-field/crud-field.component';
+import { DcfCrudFormComponent } from '../../crud-form/crud-form.component';
+import { DcfCrudWizardComponent } from '../../crud-wizard/crud-wizard.component';
+import { DcfFieldsetComponent } from '../../fieldset/fieldset.component';
+import { DcfFileUploadComponent } from '../../file-upload/file-upload.component';
+import { DcfCheckboxComponent } from '../../form-elements/checkbox/checkbox.component';
+import { DcfInputFieldComponent } from '../../form-elements/input-field/input-field.component';
+import { DcfSelectComponent } from '../../form-elements/select/select.component';
+import { DcfTextAreaComponent } from '../../form-elements/text-area/text-area.component';
+import { DcfIconComponent } from '../../icon/icon.component';
+import { DcfListComponent } from '../../list/list.component';
+import { DcfRendererComponent } from '../../renderer/renderer.component';
+import { DcfSearchbarComponent } from '../../searchbar/searchbar.component';
+import { DcfTableComponent } from '../../table/table.component';
+import type {
+  HideOnOp,
+  IModelBuilderTheme,
+  ListItemProp,
+  ModelConfig,
+  PropType,
+  PropertyConfig,
+  RenderComponentExtra,
+  ValidatorConfig,
+} from './theme';
+import {
+  COMPONENT_TAGS,
+  DEFAULT_MODEL_CONFIG,
+  DEFAULT_UI,
+  DEFAULT_VALIDATORS,
+  HIDE_ON_OPS,
+  INPUT_TYPES,
+  LIST_ITEM_PROPS,
+  MAX_PROPERTIES,
+  RENDER_COMPONENTS,
+  makeProperty,
+  modelBuilderTheme,
+  parseOptions,
+  resolveInputType,
+  resolveTag,
+} from './theme';
+
+/**
+ * @description Interactive builder that assembles a Decaf model from editable settings.
+ * @summary Mirrors the upstream for-angular model builder: model-level settings drive the
+ * class-level decorators, each property configures its validators and UI decorators, and the
+ * build step runs the `ModelBuilder` pipeline to produce a live model instance. With the
+ * `preview` input enabled, the built model renders through the unified renderer in CREATE mode.
+ * @class DcfModelBuilderComponent
+ * @extends {DcfBaseDirective}
+ * @memberOf module:lib/components/builders/model/model-builder.component
+ */
+@Dynamic()
+@Component({
+  selector: 'ngx-decaf-model-builder',
+  standalone: true,
+  imports: [
+    NgClass,
+    TranslatePipe,
+    IonReorder,
+    IonReorderGroup,
+    DcfButtonComponent,
+    DcfIconComponent,
+    DcfInputFieldComponent,
+    DcfSelectComponent,
+    DcfCheckboxComponent,
+    DcfTextAreaComponent,
+    DcfRendererComponent,
+  ],
+  templateUrl: './model-builder.component.html',
+  styleUrl: './model-builder.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [
+    {
+      // Every built-in tag the builder can render (model renderTag plus the property
+      // component catalog) must be registered with the rendering engine before the
+      // built model reaches the preview renderer.
+      provide: CPTKN,
+      useValue: provideDecafDynamicComponents(
+        DcfCrudFormComponent,
+        DcfCrudFieldComponent,
+        DcfCrudWizardComponent,
+        DcfFileUploadComponent,
+        DcfSearchbarComponent,
+        DcfTableComponent,
+        DcfListComponent,
+        DcfFieldsetComponent
+      ),
+    },
+  ],
+})
+export class DcfModelBuilderComponent extends DcfBaseDirective {
+  /**
+   * @description Template class slots of the model builder component.
+   * @summary Carries the theme map consumed by the template.
+   *
+   * @type {IModelBuilderTheme}
+   * @memberOf DcfModelBuilderComponent
+   */
+  protected override get theme(): IModelBuilderTheme {
+    return modelBuilderTheme;
+  }
+
+  /**
+   * @description Whether the live preview panel is rendered beside the builder.
+   * @summary When enabled, the built model instance renders through the unified renderer.
+   */
+  override readonly preview = input<boolean>(true);
+
+  /**
+   * @description Emits the structured model identifier after a successful build.
+   * @summary The payload contains the trimmed model name as `{ model }`.
+   */
+  readonly structuredOutputChange = output<Record<string, unknown>>();
+
+  /**
+   * @description Model-level configuration currently edited by the builder.
+   */
+  readonly modelConfig = signal<ModelConfig>({ ...DEFAULT_MODEL_CONFIG });
+
+  /**
+   * @description Property configurations currently edited by the builder.
+   */
+  readonly properties = signal<PropertyConfig[]>([]);
+
+  /**
+   * @description Model instance produced by the last successful build.
+   */
+  readonly builtModel = signal<Model | null>(null);
+
+  /**
+   * @description Error message of the last failed build.
+   */
+  readonly buildError = signal<string | null>(null);
+
+  /**
+   * @description Build summary of the last successful build.
+   * @summary Holds the model name, the applied property count and the property name list.
+   */
+  readonly buildInfo = signal<{ name: string; count: number; props: string } | null>(null);
+
+  /**
+   * @description Component tag catalog offered to each property.
+   */
+  readonly componentTags = COMPONENT_TAGS;
+
+  /**
+   * @description HTML input types offered as the property UI type hint.
+   */
+  readonly inputTypes = INPUT_TYPES;
+
+  /**
+   * @description CRUD operations offered by the "Hide On" checkbox row.
+   */
+  readonly hideOnOps = HIDE_ON_OPS;
+
+  /**
+   * @description Maximum number of properties a model may declare.
+   */
+  readonly maxProperties = MAX_PROPERTIES;
+
+  /**
+   * @description Operation bound to the live preview renderer.
+   */
+  readonly previewOperation = OperationKeys.CREATE;
+
+  /**
+   * @description Whether at least one property is configured.
+   */
+  readonly hasProperties = computed<boolean>(() => this.properties().length > 0);
+
+  /**
+   * @description Whether the current configuration is buildable.
+   * @summary Requires a non-empty model name, every property to be named and every property to
+   * carry its mandatory list item property.
+   */
+  readonly canBuild = computed<boolean>(
+    () =>
+      this.modelConfig().name.trim().length > 0 &&
+      this.properties().every((p) => p.name.trim().length > 0 && !!p.listProp)
+  );
+
+  /**
+   * @description Resolved composite CSS classes for the component host content.
+   * @summary Joins the root slot (switching to the split layout when the preview is enabled)
+   * with the caller-supplied classes.
+   * @return {string} Composite CSS class string.
+   */
+  override get elementClass(): string {
+    const root = this.preview() ? modelBuilderTheme.rootWithPreview : modelBuilderTheme.root;
+    return `${root} ${this.className()}`.trim();
+  }
+
+  /**
+   * @description Data type options of the property type selector.
+   * @return {SelectOption[]} Localized data type options.
+   */
+  get dataTypeOptions(): SelectOption[] {
+    return (['string', 'number', 'date', 'boolean'] as PropType[]).map((type) => ({
+      text: `component.model_builder.data_types.${type}`,
+      value: type,
+    }));
+  }
+
+  /**
+   * @description Component tag options of the `uielement` tag selector.
+   * @return {SelectOption[]} Localized component tag options.
+   */
+  get componentTagOptions(): SelectOption[] {
+    return this.componentTags.map((tag) => ({ text: tag.label, value: tag.value }));
+  }
+
+  /**
+   * @description Input type options of the UI element type selector.
+   * @return {SelectOption[]} Raw HTML input type options.
+   */
+  get inputTypeOptions(): SelectOption[] {
+    return this.inputTypes.map((type) => ({ text: type, value: type }));
+  }
+
+  /**
+   * @description Column span options of the layout selector.
+   * @return {SelectOption[]} Localized column span options.
+   */
+  get columnOptions(): SelectOption[] {
+    return [
+      { text: 'component.model_builder.col_span.default', value: 1 },
+      { text: 'component.model_builder.col_span.two', value: 2 },
+      { text: 'component.model_builder.col_span.half', value: 'half' },
+      { text: 'component.model_builder.col_span.full', value: 'full' },
+    ];
+  }
+
+  /**
+   * @description Order options of the `uiorder` selector.
+   * @return {SelectOption[]} Localized order options.
+   */
+  get orderOptions(): SelectOption[] {
+    return [
+      { text: 'component.model_builder.order.none', value: '' },
+      { text: 'component.model_builder.order.first', value: 'first' },
+      { text: 'component.model_builder.order.last', value: 'last' },
+    ];
+  }
+
+  /**
+   * @description List item property options of the per-property selector.
+   * @summary Option text keys are translated by the select itself.
+   * @return {SelectOption[]} List item slot options.
+   */
+  get listItemPropOptions(): SelectOption[] {
+    return LIST_ITEM_PROPS.map((option) => ({ text: option.label, value: option.value }));
+  }
+
+  /**
+   * @description Render component options of the model settings selector.
+   * @summary Display text composes the translated name with the tag (read-only) since the tag
+   * is the actual value carried by the `uimodel` decorator; bound with `translatable=false`.
+   * @return {SelectOption[]} Render component options.
+   */
+  get renderComponentOptions(): SelectOption[] {
+    return RENDER_COMPONENTS.map((option) => ({
+      text: `${this.translateService.instant(option.label)} — ${option.value}`,
+      value: option.value,
+    }));
+  }
+
+  /**
+   * @description Extra property descriptors of the currently selected render component.
+   * @return {RenderComponentExtra[]} The applicable extras, or an empty list.
+   */
+  get selectedRenderExtras(): RenderComponentExtra[] {
+    return RENDER_COMPONENTS.find((option) => option.value === this.modelConfig().renderTag)?.extras ?? [];
+  }
+
+  /**
+   * @description Input-type extras (text, number, titles) of the selected render component.
+   * @summary Rendered as one uniform labeled grid so every row keeps the same height.
+   * @return {RenderComponentExtra[]} The non-boolean extras.
+   */
+  get selectedInputExtras(): RenderComponentExtra[] {
+    return this.selectedRenderExtras.filter((extra) => extra.kind !== 'boolean');
+  }
+
+  /**
+   * @description Boolean extras of the selected render component.
+   * @summary Rendered as one compact centered row so the checkboxes align with each other
+   * instead of mixing with the taller labeled inputs.
+   * @return {RenderComponentExtra[]} The boolean extras.
+   */
+  get selectedBooleanExtras(): RenderComponentExtra[] {
+    return this.selectedRenderExtras.filter((extra) => extra.kind === 'boolean');
+  }
+
+  /**
+   * @description Updates a string field of the model configuration.
+   * @param {string} field - Field name on the model configuration.
+   * @param {unknown} value - New field value.
+   * @return {void}
+   */
+  handleModelConfigField(field: keyof ModelConfig, value: unknown): void {
+    this.modelConfig.update((cfg) => ({ ...cfg, [field]: (value ?? '') as string }));
+  }
+
+  /**
+   * @description Updates a numeric field of the model configuration.
+   * @summary Empty input falls back to `1`, mirroring the upstream coercion.
+   * @param {'layoutCols' | 'layoutRows'} field - Numeric field name on the model configuration.
+   * @param {unknown} value - New field value.
+   * @return {void}
+   */
+  handleModelConfigNumber(field: 'layoutCols' | 'layoutRows', value: unknown): void {
+    this.modelConfig.update((cfg) => ({ ...cfg, [field]: Number(value) || 1 }));
+  }
+
+  /**
+   * @description Adds an empty property to the builder.
+   * @return {void}
+   */
+  addProperty(): void {
+    this.properties.update((props) => [...props, makeProperty()]);
+  }
+
+  /**
+   * @description Removes the property at the given index.
+   * @param {number} index - Index of the property to remove.
+   * @return {void}
+   */
+  removeProperty(index: number): void {
+    this.properties.update((props) => props.filter((_, i) => i !== index));
+  }
+
+  /**
+   * @description Moves the property at the given index by one position.
+   * @param {number} index - Index of the property to move.
+   * @param {number} direction - Move direction: up (-1) or down (1).
+   * @return {void}
+   */
+  moveProperty(index: number, direction: -1 | 1): void {
+    const props = [...this.properties()];
+    const target = index + direction;
+    if (target < 0 || target >= props.length) return;
+    [props[index], props[target]] = [props[target], props[index]];
+    this.properties.set(this.syncOrderNums(props));
+  }
+
+  /**
+   * @description Reorders the property list through the Ionic reorder gesture.
+   * @summary Mirrors the fieldset reorder contract: the signal array is rebuilt in the dropped
+   * order and the custom order numbers are re-synced so `layout.orderNum` always reflects the
+   * position each property actually occupies in the list (and therefore the `@uiorder` the built
+   * model receives).
+   * @param {CustomEvent<ItemReorderEventDetail>} event - Ionic reorder event with source/target indices.
+   * @return {void}
+   */
+  /**
+   * @description Moves a property through the keyboard path of the reorder handle.
+   * @summary ArrowUp/ArrowDown handler (S5/A8): delegates to {@link moveProperty} and moves
+   * focus to the handle slot where the pressed property landed, so keyboard reordering follows
+   * the item. Pointer drag is untouched.
+   * @param {Event} event - The originating keyboard event, prevented from scrolling.
+   * @param {number} index - Current slot of the property being moved.
+   * @param {number} direction - `-1` to move up, `1` to move down.
+   * @return {void}
+   */
+  handleKeyReorder(event: Event, index: number, direction: -1 | 1): void {
+    event.preventDefault();
+    const target = index + direction;
+    if (target < 0 || target >= this.properties().length) return;
+    this.moveProperty(index, direction);
+    const group = (event.currentTarget as HTMLElement).closest('ion-reorder-group');
+    const handles =
+      group?.querySelectorAll<HTMLButtonElement>('[data-prop-handle] button');
+    handles?.[target]?.focus();
+  }
+
+  handleReorderProperties(event: CustomEvent<ItemReorderEventDetail>): void {
+    const { from, to } = event.detail;
+    if (from !== to) {
+      const props = [...this.properties()];
+      const [moved] = props.splice(from, 1);
+      props.splice(to, 0, moved);
+      this.properties.set(this.syncOrderNums(props));
+    }
+    event.detail.complete();
+  }
+
+  /**
+   * @description Renumbers every property's custom order to its current list position.
+   * @summary Keeps the `orderNum` field truthful: after any reorder the first listed property
+   * carries order `1`, the second `2`, and so on, so the explicit `@uiorder` decorators match
+   * the visual order.
+   * @param {PropertyConfig[]} props - Properties in their new order.
+   * @return {PropertyConfig[]} The same properties with renumbered `layout.orderNum`.
+   */
+  private syncOrderNums(props: PropertyConfig[]): PropertyConfig[] {
+    return props.map((prop, index) => ({ ...prop, layout: { ...prop.layout, orderNum: index + 1 } }));
+  }
+
+  /**
+   * @description Toggles the advanced configuration panel of a property.
+   * @param {number} index - Index of the property to expand or collapse.
+   * @return {void}
+   */
+  toggleExpanded(index: number): void {
+    this.properties.update((props) =>
+      props.map((prop, i) => (i === index ? { ...prop, expanded: !prop.expanded } : prop))
+    );
+  }
+
+  /**
+   * @description Updates the property name, keeping the auto-generated label in sync.
+   * @summary The display label follows the name capitalization while it still mirrors the
+   * auto-generated one; an explicit user label is preserved.
+   * @param {number} index - Index of the property being renamed.
+   * @param {unknown} value - New property name.
+   * @return {void}
+   */
+  handlePropertyName(index: number, value: unknown): void {
+    const name = String(value ?? '');
+    this.properties.update((props) =>
+      props.map((prop, i) => {
+        if (i !== index) return prop;
+        const autoLabel = name.charAt(0).toUpperCase() + name.slice(1);
+        const previousAutoLabel = prop.name.charAt(0).toUpperCase() + prop.name.slice(1);
+        const ui = !prop.ui.label || prop.ui.label === previousAutoLabel ? { ...prop.ui, label: autoLabel } : prop.ui;
+        return { ...prop, name, ui };
+      })
+    );
+  }
+
+  /**
+   * @description Updates the primitive data type of a property.
+   * @param {number} index - Index of the property being edited.
+   * @param {unknown} value - New data type.
+   * @return {void}
+   */
+  handlePropertyType(index: number, value: unknown): void {
+    this.properties.update((props) =>
+      props.map((prop, i) => (i === index ? { ...prop, type: value as PropType } : prop))
+    );
+  }
+
+  /**
+   * @description Updates the mandatory list item property of a property configuration.
+   * @param {number} index - Index of the property being edited.
+   * @param {unknown} value - Selected list item slot.
+   * @return {void}
+   */
+  handleListPropChange(index: number, value: unknown): void {
+    this.properties.update((props) =>
+      props.map((prop, i) => (i === index ? { ...prop, listProp: value as ListItemProp } : prop))
+    );
+  }
+
+  /**
+   * @description Updates a field of a property configuration group.
+   * @param {number} index - Index of the property being edited.
+   * @param {'ui' | 'layout' | 'validators'} group - Configuration group holding the field.
+   * @param {string} field - Field name inside the group.
+   * @param {unknown} value - New field value.
+   * @return {void}
+   */
+  handlePropertyField(index: number, group: 'ui' | 'layout' | 'validators', field: string, value: unknown): void {
+    this.properties.update((props) =>
+      props.map((prop, i) => (i === index ? { ...prop, [group]: { ...prop[group], [field]: value } } : prop))
+    );
+  }
+
+  /**
+   * @description Updates the row number of a property layout.
+   * @summary Empty input falls back to `1`, mirroring the upstream coercion.
+   * @param {number} index - Index of the property being edited.
+   * @param {unknown} value - New row number.
+   * @return {void}
+   */
+  handleLayoutRow(index: number, value: unknown): void {
+    this.handlePropertyField(index, 'layout', 'row', Number(value) || 1);
+  }
+
+  /**
+   * @description Updates the numeric order of a property layout.
+   * @summary Empty input clears the numeric order, mirroring the upstream coercion.
+   * @param {number} index - Index of the property being edited.
+   * @param {unknown} value - New numeric order.
+   * @return {void}
+   */
+  handleOrderNum(index: number, value: unknown): void {
+    this.handlePropertyField(index, 'layout', 'orderNum', value ? Number(value) : null);
+  }
+
+  /**
+   * @description Updates a numeric validator bound of a property.
+   * @summary Empty input clears the bound, mirroring the upstream coercion.
+   * @param {number} index - Index of the property being edited.
+   * @param {'min' | 'max' | 'minlength' | 'maxlength'} field - Validator field name.
+   * @param {unknown} value - New bound value.
+   * @return {void}
+   */
+  handleValidatorNumber(index: number, field: 'min' | 'max' | 'minlength' | 'maxlength', value: unknown): void {
+    this.handlePropertyField(index, 'validators', field, value ? Number(value) : null);
+  }
+
+  /**
+   * @description Toggles a CRUD operation in the "Hide On" list of a property.
+   * @param {number} index - Index of the property being edited.
+   * @param {HideOnOp} op - Operation to toggle.
+   * @return {void}
+   */
+  toggleHideOn(index: number, op: HideOnOp): void {
+    this.properties.update((props) =>
+      props.map((prop, i) => {
+        if (i !== index) return prop;
+        const current = prop.layout.hideOn;
+        const hideOn = current.includes(op) ? current.filter((o) => o !== op) : [...current, op];
+        return { ...prop, layout: { ...prop.layout, hideOn } };
+      })
+    );
+  }
+
+  /**
+   * @description Extracts the selected value from a select change event.
+   * @summary The select change contract carries the value either under `detail.value` or
+   * directly under `value` depending on the emitting branch.
+   * @param {unknown} event - Raw change event.
+   * @return {unknown} The selected value, or undefined.
+   */
+  handleSelectValue(event: unknown): unknown {
+    const e = event as { detail?: { value?: unknown }; value?: unknown };
+    return e?.detail?.value ?? e?.value;
+  }
+
+  /**
+   * @description Selects the render component and seeds its extra properties with defaults.
+   * @param {unknown} value - The selected component tag.
+   * @return {void}
+   */
+  handleRenderComponentChange(value: unknown): void {
+    const tag = String(value ?? '');
+    const option = RENDER_COMPONENTS.find((o) => o.value === tag);
+    const renderProps: Record<string, string | number | boolean> = {};
+    for (const extra of option?.extras ?? []) {
+      renderProps[extra.field] = extra.default ?? (extra.kind === 'boolean' ? false : '');
+    }
+    this.modelConfig.update((cfg) => ({ ...cfg, renderTag: tag, renderProps }));
+  }
+
+  /**
+   * @description Updates one extra property of the selected render component.
+   * @param {string} field - Extra field key.
+   * @param {unknown} value - New field value.
+   * @return {void}
+   */
+  handleRenderExtra(field: string, value: unknown): void {
+    this.modelConfig.update((cfg) => ({
+      ...cfg,
+      renderProps: { ...cfg.renderProps, [field]: (value ?? '') as string | number | boolean },
+    }));
+  }
+
+  /**
+   * @description Resolves the extra props forwarded to the selected render component.
+   * @summary Keeps only meaningful values: booleans always carry, numbers fall back to the
+   * declared default, texts must be non-empty, and page titles parse from the comma-separated
+   * raw string into section objects.
+   * @param {ModelConfig} cfg - Current model configuration.
+   * @return {Record<string, unknown>} The resolved extra props.
+   */
+  private resolveRenderProps(cfg: ModelConfig): Record<string, unknown> {
+    const props: Record<string, unknown> = {};
+    for (const extra of this.selectedRenderExtras) {
+      const raw = cfg.renderProps[extra.field];
+      switch (extra.kind) {
+        case 'boolean':
+          props[extra.field] =
+            raw === undefined || raw === '' ? Boolean(extra.default) : raw === true || raw === 'true';
+          break;
+        case 'number': {
+          const parsed = raw === undefined || raw === null || raw === '' ? NaN : Number(raw);
+          if (!Number.isNaN(parsed)) props[extra.field] = parsed;
+          else if (typeof extra.default === 'number') props[extra.field] = extra.default;
+          break;
+        }
+        case 'titles': {
+          if (typeof raw === 'string' && raw.trim()) {
+            const sections = raw
+              .split(',')
+              .map((title) => ({ title: title.trim(), description: '' }))
+              .filter((section) => section.title.length > 0);
+            if (sections.length) props[extra.field] = sections;
+          }
+          break;
+        }
+        default:
+          if (typeof raw === 'string' && raw.trim()) props[extra.field] = raw.trim();
+          break;
+      }
+    }
+    return props;
+  }
+
+  /**
+   * @description Builds the Decaf model from the current configuration.
+   * @summary Applies the class-level decorators and, for every property, the validator and UI
+   * decorators, then instantiates the generated class. Failures populate the error signal and
+   * clear the built model; successes populate the build summary.
+   * @return {void}
+   */
+  buildModel(): void {
+    this.buildError.set(null);
+    this.buildInfo.set(null);
+    try {
+      const cfg = this.modelConfig();
+      const name = cfg.name.trim();
+      if (!name) throw new Error(this.translateService.instant('component.model_builder.errors.missing_name'));
+
+      const builder = ModelBuilder.builder<Model & Record<string, unknown>>();
+      builder.setName(name);
+
+      // Engine merge semantics (toFieldDefinition): class decorators are shallow-merged and the
+      // uilayout props object wins over the uimodel one, so the extra render props ride on the
+      // uilayout call — putting them on uimodel would drop them whenever a uilayout is present.
+      builder.decorateClass(uimodel(cfg.renderTag, {}));
+      builder.decorateClass(uilayout(cfg.renderTag, cfg.layoutCols, cfg.layoutRows, this.resolveRenderProps(cfg)));
+      if (cfg.listModelTag) {
+        builder.decorateClass(uilistmodel(cfg.listModelTag, {}));
+      }
+      if (cfg.description) {
+        builder.description(cfg.description);
+      }
+
+      const appliedProps: string[] = [];
+
+      for (let i = 0; i < this.properties().length; i++) {
+        const prop = this.properties()[i];
+        const propName = prop.name.trim();
+        if (!propName)
+          throw new Error(
+            this.translateService.instant('component.model_builder.errors.missing_property_name', {
+              index: i + 1,
+            })
+          );
+        if (!prop.listProp)
+          throw new Error(
+            this.translateService.instant('component.model_builder.errors.missing_list_prop', {
+              index: i + 1,
+            })
+          );
+
+        let attr;
+        switch (prop.type) {
+          case 'number':
+            attr = builder.number(propName as never);
+            break;
+          case 'date':
+            attr = builder.date(propName as never);
+            break;
+          case 'boolean':
+            attr = builder.instance(Boolean as never, propName as never);
+            break;
+          default:
+            attr = builder.string(propName as never);
+            break;
+        }
+
+        const v: ValidatorConfig = prop.validators;
+        if (v.required) attr.required();
+        if (v.min !== null) attr.min(v.min);
+        if (v.max !== null) attr.max(v.max);
+        if (v.minlength !== null) attr.minlength(v.minlength);
+        if (v.maxlength !== null) attr.maxlength(v.maxlength);
+        if (v.pattern) attr.pattern(v.pattern);
+        if (v.email) attr.email();
+        if (v.url) attr.url();
+
+        const tag = resolveTag(prop.ui);
+        const inputType = resolveInputType(prop.type, prop.ui.type);
+
+        const elementProps: Record<string, unknown> = {
+          label: prop.ui.label || propName,
+          type: inputType,
+        };
+        if (prop.ui.placeholder) elementProps['placeholder'] = prop.ui.placeholder;
+        if (prop.ui.readonly) elementProps['readonly'] = true;
+        if (prop.ui.translatable !== undefined) elementProps['translatable'] = prop.ui.translatable;
+
+        const options = parseOptions(prop.ui.options);
+        if (options.length) elementProps['options'] = options;
+
+        type DecoratorFn = (target: unknown, key?: string | symbol) => unknown;
+        const decorators: DecoratorFn[] = [
+          uielement(tag, elementProps) as DecoratorFn,
+          uilayoutprop(prop.layout.col as number, prop.layout.row) as DecoratorFn,
+        ];
+
+        if (prop.layout.order === 'first') {
+          decorators.push(uiorder('first' as never) as DecoratorFn);
+        } else if (prop.layout.order === 'last') {
+          decorators.push(uiorder('last' as never) as DecoratorFn);
+        } else if (prop.layout.orderNum !== null) {
+          decorators.push(uiorder(prop.layout.orderNum as never) as DecoratorFn);
+        }
+
+        if (prop.layout.hideOn.length) {
+          const ops = prop.layout.hideOn.map((o) => {
+            switch (o) {
+              case 'create':
+                return OperationKeys.CREATE;
+              case 'read':
+                return OperationKeys.READ;
+              case 'update':
+                return OperationKeys.UPDATE;
+              case 'delete':
+                return OperationKeys.DELETE;
+              default:
+                return o;
+            }
+          });
+          decorators.push(hideOn(...(ops as never[])) as DecoratorFn);
+        }
+
+        decorators.push(uilistprop(prop.listProp) as DecoratorFn);
+
+        attr.decorate(...(decorators as never[]));
+        appliedProps.push(propName);
+      }
+
+      const ModelClass = builder.build();
+      const instance = new (ModelClass as ModelConstructor<Model>)();
+      this.builtModel.set(instance);
+      this.buildInfo.set({
+        name,
+        count: appliedProps.length,
+        props: appliedProps.join(', '),
+      });
+      this.structuredOutputChange.emit({ model: name });
+    } catch (e: unknown) {
+      this.buildError.set(e instanceof Error ? e.message : String(e));
+      this.builtModel.set(null);
+    }
+  }
+
+  /**
+   * @description Resets the builder to its initial state.
+   * @return {void}
+   */
+  reset(): void {
+    this.modelConfig.set({ ...DEFAULT_MODEL_CONFIG });
+    this.properties.set([]);
+    this.builtModel.set(null);
+    this.buildError.set(null);
+    this.buildInfo.set(null);
+  }
+
+  /**
+   * @description Loads a sample "User" model configuration.
+   * @summary Seeds the builder with the upstream example: validators, select options, a file
+   * upload property and a read-only audit timestamp hidden on CREATE.
+   * @return {void}
+   */
+  loadExample(): void {
+    this.modelConfig.set({
+      name: 'User',
+      description: 'A user account model with profile fields',
+      renderTag: 'ngx-decaf-crud-form',
+      renderProps: { showCancelButton: true },
+      layoutCols: 2,
+      layoutRows: 1,
+      listModelTag: '',
+    });
+    this.properties.set([
+      {
+        name: 'username',
+        listProp: 'title',
+        type: 'string',
+        validators: { ...DEFAULT_VALIDATORS, required: true, minlength: 3, maxlength: 20 },
+        ui: {
+          ...DEFAULT_UI,
+          tag: 'ngx-decaf-crud-field',
+          label: 'Username',
+          placeholder: 'Enter username',
+          type: 'text',
+        },
+        layout: { col: 1, row: 1, order: '', orderNum: null, hideOn: [] },
+        expanded: false,
+      },
+      {
+        name: 'email',
+        listProp: 'subinfo',
+        type: 'string',
+        validators: { ...DEFAULT_VALIDATORS, required: true, email: true },
+        ui: {
+          ...DEFAULT_UI,
+          tag: 'ngx-decaf-crud-field',
+          label: 'Email Address',
+          placeholder: 'user@example.com',
+          type: 'email',
+        },
+        layout: { col: 1, row: 1, order: '', orderNum: null, hideOn: [] },
+        expanded: false,
+      },
+      {
+        name: 'age',
+        listProp: 'info',
+        type: 'number',
+        validators: { ...DEFAULT_VALIDATORS, min: 0, max: 150 },
+        ui: { ...DEFAULT_UI, tag: 'ngx-decaf-crud-field', label: 'Age', type: 'number' },
+        layout: { col: 'half', row: 1, order: '', orderNum: null, hideOn: [] },
+        expanded: false,
+      },
+      {
+        name: 'role',
+        listProp: 'description',
+        type: 'string',
+        validators: { ...DEFAULT_VALIDATORS, required: true },
+        ui: {
+          ...DEFAULT_UI,
+          tag: 'ngx-decaf-crud-field',
+          label: 'Role',
+          type: 'select',
+          options: 'admin:Administrator, user:Regular User, guest:Guest',
+        },
+        layout: { col: 'half', row: 1, order: '', orderNum: null, hideOn: [] },
+        expanded: false,
+      },
+      {
+        name: 'bio',
+        listProp: 'description',
+        type: 'string',
+        validators: { ...DEFAULT_VALIDATORS, maxlength: 500 },
+        ui: {
+          ...DEFAULT_UI,
+          tag: 'ngx-decaf-crud-field',
+          label: 'Biography',
+          placeholder: 'Tell us about yourself',
+          type: 'textarea',
+        },
+        layout: { col: 'full', row: 1, order: '', orderNum: null, hideOn: [] },
+        expanded: false,
+      },
+      {
+        name: 'avatar',
+        listProp: 'subinfo',
+        type: 'string',
+        validators: { ...DEFAULT_VALIDATORS },
+        ui: { ...DEFAULT_UI, tag: 'ngx-decaf-file-upload', label: 'Avatar', type: 'file' },
+        layout: { col: 'full', row: 1, order: '', orderNum: null, hideOn: [] },
+        expanded: false,
+      },
+      {
+        name: 'createdAt',
+        listProp: 'info',
+        type: 'date',
+        validators: { ...DEFAULT_VALIDATORS },
+        ui: {
+          ...DEFAULT_UI,
+          tag: 'ngx-decaf-crud-field',
+          label: 'Created At',
+          type: 'date',
+          readonly: true,
+          translatable: false,
+        },
+        layout: { col: 'half', row: 1, order: '', orderNum: null, hideOn: ['create'] },
+        expanded: false,
+      },
+    ]);
+  }
+}

@@ -1,27 +1,61 @@
-<div class="dcf-searchbar-component">
-  <ion-searchbar
-    [id]="uid"
-    ngClass="dcf-searchbar"
-    name="search"
-    mode="ios"
-    [attr.aria-label]="ariaLabel || (locale + '.search' | translate)"
-    (keyup.enter)="preventChange($event)"
-    (ionInput)="handleInput($event)"
-    (ionClear)="handleClear()"
-    [autocomplete]="autocomplete"
-    [showCancelButton]="showCancelButton"
-    [cancelButtonText]="buttonCancelText"
-    [clearIcon]="clearIcon"
-    [color]="color"
-    [debounce]="debounce"
-    [disabled]="disabled"
-    [enterkeyhint]="enterkeyhint"
-    [inputmode]="inputmode"
-    [placeholder]="placeholder"
-    [searchIcon]="searchIcon"
-    [showClearButton]="showClearButton"
-    [spellcheck]="spellcheck"
-    [type]="type"
-    #component
-  />
+<div class="dcf-searchbar-component {{ elementClass }}">
+  <div [class]="theme.shell + ' ' + theme.size[size()].shell">
+    <ngx-decaf-icon
+      [name]="resolvedSearchIcon()"
+      [class]="theme.icon"
+      aria-hidden="true"
+    />
+    <input
+      #visibleInput
+      [class]="theme.input + ' ' + theme.size[size()].input"
+      [type]="type() ?? 'search'"
+      [placeholder]="resolvedPlaceholder()"
+      [attr.aria-label]="
+        resolvedPlaceholder() || ('component.searchbar.search' | translate)
+      "
+      [value]="inputValue()"
+      [disabled]="disabled()"
+      [spellcheck]="spellcheck()"
+      [autocomplete]="autocomplete() ?? 'off'"
+      [attr.enterkeyhint]="enterkeyhint()"
+      [attr.inputmode]="inputmode()"
+      (input)="handleNativeInput($event)"
+      (focus)="isFocused.set(true)"
+      (blur)="isFocused.set(false)"
+      (keyup.enter)="preventChange($event)"
+    />
+    @if (showShortcutBadge()) {
+      <div [class]="theme.shortcutBadge">
+        <span>⌘</span>
+        <span>K</span>
+      </div>
+    }
+    @if (inputValue().length > 0) {
+      <button
+        type="button"
+        (click)="handleClear()"
+        (keyup.enter)="preventChange($event)"
+        [class]="theme.clearButton"
+        [attr.aria-label]="'component.searchbar.clear' | translate"
+      >
+        <ngx-decaf-icon
+          name="x"
+          [size]="14"
+          aria-hidden="true"
+        />
+      </button>
+    }
+  </div>
+  @if (showCancel()) {
+    <div [class]="theme.cancelRow">
+      <button
+        type="button"
+        (click)="handleCancel()"
+        (keyup.enter)="preventChange($event)"
+        [class]="theme.cancelButton"
+      >
+        {{ buttonCancelText() }}
+      </button>
+    </div>
+  }
 </div>

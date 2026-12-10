@@ -1,0 +1,155 @@
+/**
+ * @module lib/components/form-elements/checkbox/theme
+ * @description Theme of the checkbox component.
+ * @summary Holds the template class slots consumed by {@link DcfCheckboxComponent}: the
+ * read-only badge palettes, the box appearance (label, native input, check/minus icons), the
+ * toggle-switch appearance (track and knob state maps per color) and the hint margins of each
+ * rendering branch.
+ */
+
+/**
+ * @description Class map describing the visual contract of the checkbox component.
+ * @summary Every slot is a plain Tailwind class string or a state record; a class that changes
+ * between palettes carries its `dark:` counterpart in the same string.
+ * @property {string} readonlyGroup - Wrapper of the read-only rendering branch.
+ * @property {string} readonlyLabel - Field label shown in the read-only branch.
+ * @property {string} readonlyTextWrap - Wrapper of the read-only badge text.
+ * @property {Readonly<Record<'on' | 'off', string>>} badge - Read-only badge palettes keyed by
+ * the checked state.
+ * @property {string} group - Column wrapper of the switcher and single-box branches.
+ * @property {string} optionsGroup - Column wrapper of the options (checkbox group) branch.
+ * @property {Readonly<Record<'base' | 'disabled' | 'enabled', string>>} boxLabel - Label row of
+ * the box appearance; `base` is always applied and exactly one state entry is appended.
+ * @property {Readonly<Record<'base' | 'disabled' | 'enabled', string>>} switchLabel - Label row
+ * of the switch appearance; `base` is always applied and exactly one state entry is appended.
+ * @property {string} hiddenInput - Visually hidden native input of the switch appearance.
+ * @property {string} boxWrap - Positioning wrapper of the native box input and its icon.
+ * @property {string} boxInput - Native box input (appearance-none custom checkbox).
+ * @property {string} checkIcon - Check glyph overlaid on a checked box.
+ * @property {string} minusIcon - Minus glyph overlaid on an indeterminate box.
+ * @property {string} optionText - Option/label text beside a box.
+ * @property {string} requiredMark - Required asterisk appended to the label.
+ * @property {Readonly<Record<'options' | 'single' | 'switcher', string>>} hint - Helper/hint
+ * text classes per rendering branch (each branch carries its own margin).
+ * @property {Readonly<Record<'knobBase' | 'trackBase' | 'trackDisabled', string>>} switch -
+ * Static switch appearance classes: track base, disabled track and knob base.
+ * @property {Readonly<Record<'blue' | 'gray', Readonly<Record<'on' | 'off', string>>>>} switchTrack -
+ * Active track palette per `color` input and checked state.
+ * @property {Readonly<Record<'on' | 'off', string>>} switchKnob - Knob position classes keyed
+ * by the checked state.
+ * @property {Readonly<Record<'blue' | 'gray', string>>} boxChecked - Checked palette of the box
+ * input per `color` input.
+ * @property {Readonly<Record<'start' | 'end' | 'space-between', string>>} justify - Main-axis
+ * distribution classes of a control row (ion-checkbox `justify`).
+ * @property {Readonly<Record<'start' | 'center' | 'end', string>>} alignment - Cross-axis
+ * alignment classes of a control row (ion-checkbox `alignment`).
+ * @interface ICheckboxTheme
+ * @memberOf module:lib/components/form-elements/checkbox/theme
+ */
+export interface ICheckboxTheme {
+  readonly readonlyGroup: string;
+  readonly readonlyLabel: string;
+  readonly readonlyTextWrap: string;
+  readonly badge: Readonly<Record<'on' | 'off', string>>;
+  readonly group: string;
+  readonly optionsGroup: string;
+  readonly inlineGroup: string;
+  readonly boxLabel: Readonly<Record<'base' | 'disabled' | 'enabled', string>>;
+  readonly switchLabel: Readonly<Record<'base' | 'disabled' | 'enabled', string>>;
+  readonly hiddenInput: string;
+  readonly boxWrap: string;
+  readonly boxInput: string;
+  readonly checkIcon: string;
+  readonly minusIcon: string;
+  readonly optionText: string;
+  readonly requiredMark: string;
+  readonly hint: Readonly<Record<'options' | 'single' | 'switcher', string>>;
+  readonly switch: Readonly<Record<'knobBase' | 'trackBase' | 'trackDisabled', string>>;
+  readonly switchTrack: Readonly<Record<'blue' | 'gray', Readonly<Record<'on' | 'off', string>>>>;
+  readonly switchKnob: Readonly<Record<'on' | 'off', string>>;
+  readonly boxChecked: Readonly<Record<'blue' | 'gray', string>>;
+  readonly justify: Readonly<Record<'start' | 'end' | 'space-between', string>>;
+  readonly alignment: Readonly<Record<'start' | 'center' | 'end', string>>;
+}
+
+/**
+ * @description Theme of the checkbox component.
+ * @summary Written with `as const satisfies`: the `badge`, `switchTrack` and `switchKnob` maps
+ * key on closed unions, so the compiler forces every member to be covered while the literal
+ * class strings survive.
+ * @const checkboxTheme
+ * @type {ICheckboxTheme}
+ * @memberOf module:lib/components/form-elements/checkbox/theme
+ */
+export const checkboxTheme = {
+  readonlyGroup: 'space-y-1',
+  readonlyLabel: 'text-sm font-medium text-gray-700 dark:text-gray-400',
+  readonlyTextWrap: 'text-sm',
+  badge: {
+    on: 'inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-primary-100 text-primary-800 dark:bg-primary-900/30 dark:text-primary-300',
+    off: 'inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300',
+  },
+  group: 'flex flex-col gap-1',
+  optionsGroup: 'flex flex-col gap-2',
+  inlineGroup: 'flex flex-row gap-2',
+  boxLabel: {
+    base: 'flex group',
+    disabled: 'cursor-not-allowed opacity-60',
+    enabled: 'cursor-pointer',
+  },
+  switchLabel: {
+    base: 'flex cursor-pointer select-none gap-3 text-sm font-medium',
+    disabled: 'text-gray-400 cursor-not-allowed opacity-60',
+    enabled: 'text-gray-700 dark:text-gray-300',
+  },
+  hiddenInput:
+    'peer sr-only focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-shade dark:focus-visible:outline-primary-tint',
+  boxWrap: 'relative w-5 h-5 flex items-center justify-center',
+  boxInput:
+    'w-5 h-5 appearance-none cursor-pointer dark:border-gray-400 border border-gray-500 checked:border-transparent rounded-md disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-shade dark:focus-visible:outline-primary-tint focus:ring-2',
+  checkIcon:
+    'ti-check absolute pointer-events-none top-1/2 left-1/2 w-3 h-3 -translate-x-1/2 -translate-y-1/2 text-white',
+  minusIcon:
+    'ti-minus absolute pointer-events-none top-1/2 left-1/2 w-3 h-3 -translate-x-1/2 -translate-y-1/2 text-white',
+  optionText: 'text-sm font-medium text-gray-800 dark:text-gray-200',
+  requiredMark: 'text-error-500 ml-0.5',
+  hint: {
+    options: 'text-xs text-gray-500 dark:text-gray-400',
+    single: 'text-xs text-gray-500 dark:text-gray-400 ml-8',
+    switcher: 'text-xs text-gray-500 dark:text-gray-400 ml-14',
+  },
+  switch: {
+    trackBase:
+      'block shrink-0 transition duration-150 ease-linear h-6 w-11 rounded-full peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary-shade dark:peer-focus-visible:outline-primary-tint',
+    trackDisabled: 'bg-gray-100 pointer-events-none dark:bg-gray-800',
+    knobBase: 'absolute left-0.5 top-0.5 h-5 w-5 rounded-full shadow-theme-sm duration-150 ease-linear transform',
+  },
+  switchTrack: {
+    blue: {
+      on: 'bg-primary-500 dark:bg-primary-400',
+      off: 'bg-gray-500 dark:bg-gray-500',
+    },
+    gray: {
+      on: 'bg-gray-800 dark:bg-gray-200',
+      off: 'bg-gray-500 dark:bg-gray-500',
+    },
+  },
+  switchKnob: {
+    on: 'translate-x-full bg-white dark:bg-gray-900',
+    off: 'translate-x-0 bg-white',
+  },
+  boxChecked: {
+    blue: 'checked:bg-primary-500 focus:ring-primary-500/20',
+    gray: 'checked:bg-gray-800 dark:checked:bg-gray-200 focus:ring-gray-500/20 dark:focus:ring-gray-400/20',
+  },
+  justify: {
+    start: 'justify-start',
+    end: 'justify-end',
+    'space-between': 'justify-between',
+  },
+  alignment: {
+    start: 'items-start',
+    center: 'items-center',
+    end: 'items-end',
+  },
+} as const satisfies ICheckboxTheme;

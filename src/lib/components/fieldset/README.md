@@ -1,0 +1,115 @@
+# DcfFieldsetComponent (`ngx-decaf-fieldset`)
+
+Guide for LLM agents using this component. Read this before writing consumer code or
+touching the component internals. See the `MIGRATION NOTES` block at the top of
+`fieldset.component.ts` for every deliberate divergence from upstream.
+
+## What it is
+
+Dynamic, collapsible fieldset for grouping form controls over a parent `FormArray`.
+Extends `DcfFormDirective`. Adapts to the CRUD operation: CREATE/UPDATE (or single
+mode) render an inner `ngx-decaf-layout` edit area plus add/edit/remove actions;
+READ/DELETE with `multiple` render one read-only card block per entry. Owns item
+add/update-in-place/remove/drag-reorder on the `FormArray`, with delete confirmation
+through `presentModalConfirm` for repository-persisted items. Registered for dynamic
+rendering via `@Dynamic()`.
+
+## Consumer API
+
+Usually engine-rendered for a model child; direct bindings:
+
+```html
+<ngx-decaf-fieldset
+  [name]="'contacts'"
+  [operation]="operation()"
+  [session]="session"
+  [title]="'Contacts'" [description]="'Helper text'"
+  [multiple]="true"               <!-- forced off when max === 1 -->
+  [max]="5"                       <!-- add button hides at the limit -->
+  [ordenable]="true"              <!-- forced off when not multiple -->
+  [editable]="true"               <!-- hides the Edit action when false -->
+  [borders]="true"
+  [required]="false"
+  [pk]="'id'"                     <!-- persistence-aware removal gating -->
+  [repository]="repo"             <!-- enables confirm modal + DELETE event -->
+  [_data]="entries"               <!-- Model | KeyValue | KeyValue[] source data -->
+  [childOf]="'contacts'"          <!-- dotted path walked to find the FormArray -->
+  [mapper]="{ title: 'name', description: 'email' }"
+/>
+```
+
+- Display mapping is derived when absent: `pk` (input or first value key) -> `title`,
+  second distinct key -> `description`, `index` 1-based.
+- Labels translate under the `component.fieldset` namespace (`locale` model).
+
+### Behavior contracts
+
+- `ngOnInit` invariants: `max === 1` forces `multiple` off; not-multiple forces
+  `ordenable` off; `childOf` resolves the fieldset's own group without climbing to an
+  ancestor. Multiple mode requires a `FormArray` at that path and disables only that array
+  until an add/edit activates a page. A direct `FormArray` `parentForm` remains supported.
+- `handleCreateItem`: first call opens the form area; then validates the active group,
+  enforces uniqueness (`NgxFormService.isUniqueOnGroup`), stores the value; duplicates
+  set `isUniqueError` (rendered as positional `not_unique` interpolation). Update saves
+  in place without growing the array (active group re-points at the trailing empty
+  group); create appends a group bounded by `max`. Each active child receives its
+  `activeFormGroupIndex`, selected `formGroup`, named `formControl` and current `value`.
+  Activation tears down the old layout, builds copied child definitions with these bindings
+  synchronously, and assigns the list once; it does not render the original list and then
+  re-render it after a 10 ms timer. Input child definitions remain unchanged.
+  At `max`, the add action disappears and the mounted layout is hidden unless editing an item.
+- Edit flow: `handleUpdateItem` snapshots the group value; cancel patches the snapshot
+  back (AC 9 revert).
+- Remove: persisted items (explicit `pk` input + non-empty pk value + repository
+  bound) confirm via modal (role `confirm`); everything else removes silently. A
+  repository-backed removal during UPDATE additionally emits the Submit event with
+  role DELETE and the repository in `context`. Removing the last entry calls
+  `handleClear`; while entries remain, removal activates an empty trailing group when
+  `max` permits.
+- Reorder (`ionItemReorder`): moves both the visual item and the `FormArray` control,
+  then `setValue()` re-derives value + items with contiguous 1-based display indices in
+  current FormArray order.
+- `setValue()` preserves valid, disabled/persisted groups and populated earlier groups;
+  it drops an invalid empty trailing group (for example, a defaulted radio control).
+- `NgxFormService.getFormData()` serializes a multiple `FormArray` as an ordered array and omits
+  untouched rows recursively. Partially filled rows remain for validation; persisted rows remain
+  with their primary key.
+- Per-item actions use the nested list-item popover. Keep `ion-reorder` on its far-right
+  handle only; wrapping the row in `ion-reorder` stops child clicks and blocks Actions.
+
+## Gotchas (do not regress)
+
+1. **The owning `session` must reach the inner layout** — nested fields resolve their
+   controls from the tree's root form group (BUG-22-09-2026-11; C22).
+2. **`name` is the FIELD name under the engine, never a locale anchor** — the `locale`
+   model defaults to `component.fieldset`; name-based keys like `user.add` exist nowhere
+   (BUG-22-09-2026-06; C21).
+3. **`isPersisted` trusts only an explicitly bound `pk` input** — the display-key
+   fallback from `getMapper` is display-only; `null`/`undefined`/`''` pk values mean
+   unsaved (fresh rows must not hit the confirm modal or DELETE event).
+4. **Do not override the base `getActivePage(page)`** — signature divergence; the
+   fieldset keeps its own `activatePage()`, which copies child metadata once to wire
+   `activeFormGroupIndex`, `formGroup`, `formControl` and `value`. Re-activation synchronously
+   tears down the prior layout before binding the new group.
+5. `not_unique` interpolation is positional `{ '0': value }` (I18nParser convention),
+   not `{ value }`.
+
+## Testing
+
+Spec: `fieldset.component.spec.ts` (C1–C25) — group resolution, mode forcing, branch
+rendering, add/unique/max, field rebinding, update-in-place + cancel revert, reorder,
+clear, remove, Actions clicks, setValue retention, confirm modal flows, DELETE event
+gating, refresh per operation, mapper/pk, engine registration, theme contract. Run:
+
+```bash
+npm test -- --include="**/fieldset.component.spec.ts"
+```
+
+The read-branch loading spinner is announced as a translated status and marked busy.
+
+## Hidden fields
+
+`props.visibility.hidden === true` creates nothing (no component, control, column or `render` hook); authored `props.hidden` is read only by the legacy rule kept by AD-024: a field hidden on CREATE renders as read-only text outside CREATE (differs from upstream Variant-B, which renders an editable control).
+With `includeHidden: true` the node is created visually hidden, validated and submitted; the `render`
+hook stays skipped. Both flags are inherited by the subtree. Shared rule: `resolveDefinitionVisibility`
+(`src/lib/shared/helpers.ts`). Spec: `src/lib/engine/visibility.spec.ts`.

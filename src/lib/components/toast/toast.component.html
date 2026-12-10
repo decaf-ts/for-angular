@@ -1,0 +1,114 @@
+@if (isRendered()) {
+  <div
+    class="dcf-toast-container"
+    [class.position-top]="position() === 'top'"
+    [class.position-bottom]="position() === 'bottom'"
+    [class.position-middle]="position() === 'middle'"
+  >
+    <div
+      [class]="elementClass"
+      [class.toast-visible]="isAnimActive()"
+      [class.toast-hiding]="isHiding()"
+      [class.no-anim]="!animated()"
+      [class.translucent]="translucent()"
+      [class.layout-stacked]="layout() === 'stacked'"
+      [class.layout-baseline]="layout() === 'baseline'"
+      [class.relative]="layout() === 'stacked'"
+      role="status"
+      aria-live="polite"
+    >
+      @if (startButtons().length > 0) {
+        <div
+          class="toast-button-group toast-button-group-start flex items-center gap-2"
+          [class.mb-2]="layout() === 'stacked'"
+        >
+          @for (btn of startButtons(); track $index) {
+            <ngx-decaf-button
+              [fill]="getButtonFill(btn)"
+              [size]="'small'"
+              [color]="getButtonColor(btn)"
+              [className]="getButtonClasses(btn)"
+              (clickEvent)="handleButtonClick(btn)"
+            >
+              @if (getButtonIcon(btn)) {
+                <ngx-decaf-icon
+                  [name]="getButtonIcon(btn)!"
+                  [size]="16"
+                />
+              }
+              {{ getButtonText(btn) }}
+            </ngx-decaf-button>
+          }
+        </div>
+      }
+
+      @if (icon() || contextualIcon()) {
+        <div
+          class="toast-icon-container inline-flex items-center justify-center shrink-0 w-8 h-8 rounded-lg"
+          [class]="iconBadgeClasses()"
+          [class.mb-2]="layout() === 'stacked'"
+          aria-hidden="true"
+        >
+          <ngx-decaf-icon
+            [name]="iconName()"
+            [size]="20"
+          />
+        </div>
+      }
+
+      <div [class]="contentClasses">
+        @if (header()) {
+          <div class="toast-header font-semibold text-gray-900 dark:text-white">
+            {{ header() }}
+          </div>
+        }
+        @if (message()) {
+          <div class="toast-message text-gray-500 dark:text-gray-400">
+            {{ message() }}
+          </div>
+        }
+        <ng-content></ng-content>
+      </div>
+
+      @if (endButtons().length > 0) {
+        <div
+          class="toast-button-group toast-button-group-end flex items-center gap-2"
+          [class.ms-auto]="layout() === 'baseline'"
+          [class.mt-3]="layout() === 'stacked'"
+        >
+          @for (btn of endButtons(); track $index) {
+            <ngx-decaf-button
+              [fill]="getButtonFill(btn)"
+              [size]="'small'"
+              [color]="getButtonColor(btn)"
+              [className]="getButtonClasses(btn)"
+              (clickEvent)="handleButtonClick(btn)"
+            >
+              @if (getButtonIcon(btn)) {
+                <ngx-decaf-icon
+                  [name]="getButtonIcon(btn)!"
+                  [size]="16"
+                />
+              }
+              {{ getButtonText(btn) }}
+            </ngx-decaf-button>
+          }
+        </div>
+      } @else {
+        <ngx-decaf-button
+          [fill]="'clear'"
+          [size]="'small'"
+          [color]="'medium'"
+          [className]="closeButtonClasses"
+          (clickEvent)="dismiss(undefined, 'cancel')"
+        >
+          <span class="sr-only">{{ 'component.toast.close' | translate }}</span>
+          <ngx-decaf-icon
+            name="x"
+            [size]="24"
+          />
+        </ngx-decaf-button>
+      }
+    </div>
+  </div>
+}

@@ -1,0 +1,86 @@
+/**
+ * Styles of the loading overlay component.
+ *
+ * The host is the fixed full-viewport overlay (like the `ion-loading` host). Enter/leave
+ * transitions are driven by the native `animate.enter`/`animate.leave` bindings in the
+ * template: Angular adds the animation class on insert and holds DOM removal until the leave
+ * `animationend` fires, so no timing lives in the component class.
+ */
+:host {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-index, 40000);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  outline: none;
+
+  &.dcf-loading-hidden {
+    display: none;
+  }
+}
+
+:host(.dcf-loading-translucent) .dcf-loading-wrapper {
+  background-color: rgb(255 255 255 / 0.8);
+  backdrop-filter: saturate(180%) blur(20px);
+}
+
+:host(.dcf-loading-translucent.dcf-palette-dark) .dcf-loading-wrapper {
+  background-color: rgb(31 41 55 / 0.8);
+}
+
+@keyframes dcf-loading-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes dcf-loading-backdrop-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes dcf-loading-wrapper-in {
+  from {
+    opacity: 0;
+    transform: scale(1.1);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes dcf-loading-wrapper-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+.dcf-loading-backdrop-enter {
+  animation: dcf-loading-backdrop-in 0.2s ease-in-out;
+}
+
+.dcf-loading-backdrop-leave {
+  animation: dcf-loading-backdrop-out 0.2s ease-in-out;
+}
+
+.dcf-loading-wrapper-enter {
+  animation: dcf-loading-wrapper-in 0.2s ease-in-out;
+}
+
+.dcf-loading-wrapper-leave {
+  animation: dcf-loading-wrapper-out 0.2s ease-in-out;
+}

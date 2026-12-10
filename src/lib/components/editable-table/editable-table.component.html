@@ -1,0 +1,237 @@
+@if (showSearchbar()) {
+  <div [class]="theme.gridActions">
+    <ngx-decaf-searchbar
+      [model]="resolvedModel()"
+      [locale]="locale()"
+      [emitEventToWindow]="false"
+      [isModalChild]="isModalChild()"
+      [debounce]="isModalChild() ? 800 : 500"
+      (searchEvent)="handleSearch($event)"
+    />
+    @if (filterModel()) {
+      <div [class]="theme.filterContainer">
+        <ngx-decaf-select
+          [class]="theme.filterSelect"
+          [value]="filterValue() ?? ''"
+          [options]="filterSelectOptions()"
+          [translatable]="true"
+          [placeholder]="
+            filterLabel() || (locale() + '.table.filter.label' | translate)
+          "
+          (changeEvent)="handleFilterSelectChange($event)"
+        />
+        @if (filterValue()) {
+          <button
+            type="button"
+            [attr.aria-label]="locale() + '.table.filter.clear' | translate"
+            (click)="clearFilter($event)"
+          >
+            <ngx-decaf-icon name="ti-input-x" />
+          </button>
+        }
+      </div>
+    }
+  </div>
+}
+
+<div
+  [class]="theme.tableContainer"
+  [class.dcf-empty]="!items().length"
+  tabindex="-1"
+  #component
+>
+  @if (items().length || !searching()) {
+    <table [class]="theme.table">
+      <caption [class]="theme.srOnly">
+        {{ tableCaption() | translate }}
+      </caption>
+      <thead>
+        <tr [class]="theme.headerRow">
+          @for (column of resolvedColumns(); track column.key) {
+            <th
+              scope="col"
+              [class]="headerCellClass(column.key)"
+            >
+              {{ columnLabel(column) | translate }}
+            </th>
+          }
+          @if (showRemoveColumn()) {
+            <th
+              scope="col"
+              [class]="theme.headerActionCell"
+            >
+              <span [class]="theme.srOnly">
+                {{ removeColumnLabel() | translate }}
+              </span>
+            </th>
+          }
+          @if (rowOperations().length) {
+            <th
+              scope="col"
+              [class]="headerCellClass('actions')"
+            >
+              {{ locale() + '.actions.label' | translate }}
+            </th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (
+          row of items();
+          track trackItemFn($index, row);
+          let rowIndex = $index
+        ) {
+          <tr [class]="theme.bodyRow">
+            @for (
+              column of resolvedColumns();
+              track column.key;
+              let colIndex = $index
+            ) {
+              @let cell = row[colIndex];
+              <td [class]="theme.bodyCell">
+                <label
+                  [class]="theme.srOnly"
+                  [attr.for]="cellId(column, rowIndex)"
+                >
+                  {{ columnLabel(column) | translate }} {{ rowIndex + 1 }}
+                </label>
+                <ngx-decaf-input
+                  [class]="cellInputClass(column)"
+                  [name]="column.key"
+                  [type]="column.type ?? 'text'"
+                  size="small"
+                  [required]="column.required ?? required()"
+                  [readonly]="readonly() || column.readonly || false"
+                  [disabled]="disabled() || column.disabled || false"
+                  [placeholder]="column.placeholder ?? ''"
+                  [min]="column.min ?? ''"
+                  [max]="column.max ?? ''"
+                  [step]="column.step"
+                  [for]="cellId(column, rowIndex)"
+                  [value]="cell?.value"
+                  (inputEvent)="handleCellInput(rowIndex, column, $event)"
+                />
+              </td>
+            }
+            @if (showRemoveColumn()) {
+              <td [class]="theme.actionCell">
+                <ngx-decaf-icon
+                  [button]="true"
+                  name="ti-trash"
+                  color="danger"
+                  [disabled]="disabled()"
+                  [className]="theme.removeIcon"
+                  [ariaLabel]="
+                    removeRowLabel() | translate: { index: rowIndex + 1 }
+                  "
+                  (clickEvent)="handleRemoveRow(rowIndex)"
+                />
+              </td>
+            }
+            @if (rowOperations().length) {
+              <td [class]="theme.colActions">
+                @if (rowOperations().includes(OperationKeys.UPDATE)) {
+                  <ngx-decaf-icon
+                    [button]="true"
+                    name="ti-edit"
+                    color="primary"
+                    [ariaLabel]="'operations.update.title' | translate"
+                    (clickEvent)="
+                      handleRowAction(
+                        $event,
+                        row['uid']?.['value'],
+                        OperationKeys.UPDATE
+                      )
+                    "
+                  />
+                } @else if (
+                  rowOperations().includes(OperationKeys.READ) &&
+                  !rowOperations().includes(OperationKeys.DELETE)
+                ) {
+                  <ngx-decaf-icon
+                    [button]="true"
+                    name="ti-eye"
+                    color="primary"
+                    [ariaLabel]="'operations.read.title' | translate"
+                    (clickEvent)="
+                      handleRowAction(
+                        $event,
+                        row['uid']?.['value'],
+                        OperationKeys.READ
+                      )
+                    "
+                  />
+                }
+                @if (rowOperations().includes(OperationKeys.DELETE)) {
+                  <ngx-decaf-icon
+                    [button]="true"
+                    name="ti-trash"
+                    color="danger"
+                    [ariaLabel]="'operations.delete.title' | translate"
+                    (clickEvent)="
+                      handleRowAction(
+                        $event,
+                        row['uid']?.['value'],
+                        OperationKeys.DELETE
+                      )
+                    "
+                  />
+                }
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  } @else {
+    <ngx-decaf-empty-state
+      [class]="theme.emptyState"
+      [translatable]="true"
+      [title]="locale() + '.list.search.title'"
+      [subtitle]="locale() + '.list.search.subtitle'"
+      icon="search"
+      [searchValue]="parseSearchValue()"
+    />
+  }
+</div>
+
+@if (showAddRow()) {
+  <div [class]="theme.addRowContainer">
+    <ngx-decaf-button
+      size="small"
+      fill="outline"
+      [disabled]="disabled()"
+      [label]="addRowLabel()"
+      (clickEvent)="handleAddRow()"
+    />
+  </div>
+}
+
+<div [class]="theme.pagination">
+  @if (type() === ListComponentsTypes.PAGINATED || bookMarkPagination()) {
+    <ngx-decaf-pagination
+      [totalPages]="pages()"
+      [current]="currentPage()"
+      [disablePages]="disablePaginationPages()"
+      [truncatePages]="truncatePaginationPages()"
+      [bookMarkPagination]="bookMarkPagination()"
+      [nextBookmark]="nextBookmark()"
+      [table]="tableRef()"
+      (clickEvent)="handlePaginate($event)"
+    />
+  }
+</div>
+@if (
+  type() === ListComponentsTypes.INFINITE && loadMoreData() && !searching()
+) {
+  <ion-infinite-scroll
+    [threshold]="scrollThreshold()"
+    [position]="scrollPosition()"
+    (ionInfinite)="handleInfinite($event)"
+  >
+    <ion-infinite-scroll-content
+      [loadingSpinner]="loadingSpinner()"
+      [loadingText]="loadingText()"
+    />
+  </ion-infinite-scroll>
+}

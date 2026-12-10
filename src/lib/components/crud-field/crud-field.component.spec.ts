@@ -1,602 +1,577 @@
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { By } from '@angular/platform-browser';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { provideRouter } from '@angular/router';
-import { FormControl, FormGroup } from '@angular/forms';
-import { NavController } from '@ionic/angular/standalone';
-import { TranslateLoader, TranslateModule } from '@ngx-translate/core';
-import { OperationKeys } from '@decaf-ts/db-decorators';
-import { CrudFieldComponent } from './crud-field.component';
-import { AngularFieldDefinition } from '../../engine/types';
-import { NgxTranslateService } from '../../services/NgxTranslateService';
-import { ForAngularCommonModule } from '../../for-angular-common.module';
-import { NgxFormService } from '../../services/NgxFormService';
-import { I18nFakeLoader, MockedEnTranslations } from '../../i18n/FakeLoader';
+import { TranslateModule } from '@ngx-translate/core';
+import { TranslateService } from '@ngx-translate/core';
+import { firstValueFrom } from 'rxjs';
+import { NgxRenderingEngine } from '../../engine/NgxRenderingEngine';
+import { DcfCheckboxComponent } from '../form-elements/checkbox/checkbox.component';
+import { DcfFileInputComponent } from '../form-elements/file-input/file-input.component';
+import { DcfInputFieldComponent } from '../form-elements/input-field/input-field.component';
+import { DcfMultiSelectComponent } from '../form-elements/multi-select/multi-select.component';
+import { DcfPasswordFieldComponent } from '../form-elements/password-field/password-field.component';
+import { DcfSelectComponent } from '../form-elements/select/select.component';
+import { DcfFileUploadComponent } from '../file-upload/file-upload.component';
+import { DcfCrudFieldComponent } from './crud-field.component';
+import { crudFieldTheme } from './theme';
 
-const navControllerMock = {
-  navigateRoot: jest.fn(),
-  navigateForward: jest.fn(),
-  navigateBack: jest.fn(),
-};
-
-const imports = [
-  ForAngularCommonModule,
-  CrudFieldComponent,
-  TranslateModule.forRoot({
-    loader: {
-      provide: TranslateLoader,
-      useClass: I18nFakeLoader,
-    },
-  }),
-];
-
-async function getErrorMessage(
-  fixture: ComponentFixture<CrudFieldComponent>,
-  selector: string = 'ion-input',
-): Promise<HTMLElement> {
-  const ionInput = fixture.debugElement.query(By.css(selector)).componentInstance;
-  await ionInput.getInputElement();
-  const errorText = ionInput.errorText;
-  const errorElement = fixture.nativeElement.querySelector('.error-text');
-  fixture.detectChanges();
-  return errorElement?.textContent || errorText;
-}
-
-function updateFieldValidators(
-  fixture: ComponentFixture<CrudFieldComponent>,
-  component: CrudFieldComponent,
-): void {
-  (component as any).initialized = true;
-  fixture.detectChanges();
-  const validators = NgxFormService['validatorsFromProps'](component);
-  component.formControl = new FormControl(component.value, validators);
-  component.formGroup = new FormGroup({
-    [component.name]: component.formControl,
-  });
-  component.formGroup.get(component.name)?.markAsTouched();
-  component.formGroup.get(component.name)?.markAsDirty();
-
-  fixture.detectChanges();
-}
-
-describe('CrudFieldComponent', () => {
-  let component: CrudFieldComponent;
-  let fixture: ComponentFixture<CrudFieldComponent>;
-  // let formBuilder: FormBuilder;
-  let translateService: NgxTranslateService;
+describe('DcfCrudFieldComponent', () => {
+  let fixture: ComponentFixture<DcfCrudFieldComponent>;
+  let component: DcfCrudFieldComponent;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports,
-      schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [
-        provideRouter([]),
-        { provide: NavController, useValue: navControllerMock },
+      imports: [
+        DcfCrudFieldComponent,
+        DcfInputFieldComponent,
+        DcfPasswordFieldComponent,
+        ReactiveFormsModule,
+        TranslateModule.forRoot(),
       ],
+      providers: [provideRouter([])],
     }).compileComponents();
 
-    translateService = TestBed.inject(NgxTranslateService);
-    fixture = TestBed.createComponent(CrudFieldComponent);
+    fixture = TestBed.createComponent(DcfCrudFieldComponent);
     component = fixture.componentInstance;
-    translateService = component['translateService'];
-    translateService.setFallbackLang('en');
-    component.name = 'test_field';
-    component.type = 'text';
-    component.operation = OperationKeys.CREATE;
-    component.formControl = new FormControl('value');
-    component.formGroup = new FormGroup({
-      [component.name]: component.formControl,
+  });
+
+  it('is registered under the selector ngx-decaf-crud-field in NgxRenderingEngine', () => {
+    const entry = NgxRenderingEngine.components('ngx-decaf-crud-field');
+    expect(entry).toBeDefined();
+    expect(entry.constructor).toBe(DcfCrudFieldComponent);
+  });
+
+  it('renders translated helper text and omits an empty helper', async () => {
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', { 'field.helper': 'Helpful guidance' });
+    await firstValueFrom(translate.use('en'));
+
+    fixture.componentRef.setInput('helperText', 'field.helper');
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const helper = fixture.nativeElement.querySelector('p.dcf-input-helper') as HTMLParagraphElement;
+    expect(helper?.textContent?.trim()).toBe('Helpful guidance');
+    expect(helper.classList.contains('dcf-invalid')).toBe(false);
+
+    fixture.componentRef.setInput('helperText', undefined);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('p.dcf-input-helper')).toBeNull();
+  });
+
+  it('binds to a formControl provided via parentForm and renders text input', async () => {
+    const formGroup = new FormGroup({
+      username: new FormControl('InitialUser', [Validators.required]),
+    });
+
+    fixture.componentRef.setInput('name', 'username');
+    fixture.componentRef.setInput('type', 'text');
+    fixture.componentRef.setInput('parentForm', formGroup);
+    fixture.componentRef.setInput('label', 'Username');
+    fixture.componentRef.setInput('placeholder', 'Type your username');
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(component.isPassword()).toBe(false);
+    const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+    expect(input).toBeTruthy();
+    expect(input.type).toBe('text');
+    expect(input.value).toBe('InitialUser');
+  });
+
+  it('delegates password rendering to DcfPasswordFieldComponent when type is password', async () => {
+    const formGroup = new FormGroup({
+      password: new FormControl('Secret-123', [Validators.required]),
+    });
+
+    fixture.componentRef.setInput('name', 'password');
+    fixture.componentRef.setInput('type', 'password');
+    fixture.componentRef.setInput('parentForm', formGroup);
+    fixture.componentRef.setInput('label', 'Password');
+    fixture.componentRef.setInput('placeholder', 'Type your password');
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(component.isPassword()).toBe(true);
+    const passwordField = fixture.nativeElement.querySelector('ngx-decaf-password-field');
+    expect(passwordField).toBeTruthy();
+    const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+    expect(input.type).toBe('password');
+    expect(input.value).toBe('Secret-123');
+  });
+
+  it('resolves form control from a supplied parentForm', async () => {
+    const formGroup = new FormGroup({ username: new FormControl('ServiceUser') });
+
+    fixture.componentRef.setInput('name', 'username');
+    fixture.componentRef.setInput('parentForm', formGroup);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(component.formControl()?.value).toBe('ServiceUser');
+    expect(component.formControl()).toBe(formGroup.get('username'));
+  });
+
+  it('forwards input events from child component', () => {
+    let emittedValue: unknown;
+    component.inputEvent.subscribe((e) => {
+      emittedValue = e.value;
+    });
+
+    component.handleChildInput({ value: 'NewValue', event: new Event('input') });
+    expect(emittedValue).toBe('NewValue');
+    expect(component.value()).toBe('NewValue');
+  });
+
+  it('delegates textarea rendering to DcfTextAreaComponent when type is textarea', async () => {
+    const formGroup = new FormGroup({
+      description: new FormControl('Initial text'),
+    });
+
+    fixture.componentRef.setInput('name', 'description');
+    fixture.componentRef.setInput('type', 'textarea');
+    fixture.componentRef.setInput('parentForm', formGroup);
+    fixture.componentRef.setInput('label', 'Description');
+    fixture.componentRef.setInput('placeholder', 'Enter description');
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(component.isTextarea()).toBe(true);
+    const textareaField = fixture.nativeElement.querySelector('ngx-decaf-text-area');
+    expect(textareaField).toBeTruthy();
+    const textarea = fixture.nativeElement.querySelector('textarea') as HTMLTextAreaElement;
+    expect(textarea).toBeTruthy();
+    expect(textarea.value).toBe('Initial text');
+  });
+
+  it('delegates radio rendering to DcfRadioComponent when type is radio and forwards options', async () => {
+    const formGroup = new FormGroup({
+      period: new FormControl('all'),
+    });
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', { 'period.options.all': 'All periods' });
+    await firstValueFrom(translate.use('en'));
+    const options = [
+      { text: 'period.options.all', value: 'all' },
+      { text: 'Plain fallback', value: 'other' },
+    ];
+
+    fixture.componentRef.setInput('name', 'period');
+    fixture.componentRef.setInput('type', 'radio');
+    fixture.componentRef.setInput('options', options);
+    fixture.componentRef.setInput('translatable', true);
+    fixture.componentRef.setInput('parentForm', formGroup);
+    fixture.componentRef.setInput('label', 'Period');
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(component.isRadio()).toBe(true);
+    const radioField = fixture.nativeElement.querySelector('ngx-decaf-radio');
+    expect(radioField).toBeTruthy();
+    const radioInputs = fixture.nativeElement.querySelectorAll('input[type="radio"]');
+    expect(radioInputs.length).toBe(2);
+    expect(radioField.textContent).toContain('All periods');
+    expect(radioField.textContent).toContain('Plain fallback');
+  });
+
+  it('forwards the mode input to the dispatched radio field', async () => {
+    fixture.componentRef.setInput('name', 'period');
+    fixture.componentRef.setInput('type', 'radio');
+    fixture.componentRef.setInput('options', [
+      { text: 'Option A', value: 'a' },
+      { text: 'Option B', value: 'b' },
+    ]);
+    fixture.componentRef.setInput('mode', 'switcher');
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(component.isRadio()).toBe(true);
+    const radioField = fixture.nativeElement.querySelector('ngx-decaf-radio');
+    expect(radioField).toBeTruthy();
+    const track = Array.from(radioField.querySelectorAll('div') as NodeListOf<HTMLDivElement>).find(
+      (d) => d.classList.contains('w-11') && d.classList.contains('rounded-full')
+    );
+    expect(track).toBeTruthy();
+  });
+
+  it('forwards translatable options to a single select with plain-text fallback', async () => {
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', { 'period.options.all': 'All periods' });
+    await firstValueFrom(translate.use('en'));
+
+    fixture.componentRef.setInput('name', 'period');
+    fixture.componentRef.setInput('type', 'select');
+    fixture.componentRef.setInput('translatable', true);
+    fixture.componentRef.setInput('options', [
+      { text: 'period.options.all', value: 'all' },
+      { text: 'Plain fallback', value: 'other' },
+    ]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const select = fixture.debugElement.query(By.directive(DcfSelectComponent)).componentInstance;
+    expect(select.translatable()).toBe(true);
+    (fixture.nativeElement.querySelector('ngx-decaf-select [role="combobox"]') as HTMLElement).click();
+    fixture.detectChanges();
+    const optionTexts = Array.from(
+      fixture.nativeElement.querySelectorAll('ngx-decaf-select [role="option"]') as NodeListOf<HTMLElement>
+    ).map((option) => option.textContent?.trim());
+    expect(optionTexts).toContain('All periods');
+    expect(optionTexts).toContain('Plain fallback');
+  });
+
+  it('forwards translatable options to a multiselect with plain-text fallback', async () => {
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', { 'period.options.all': 'All periods' });
+    await firstValueFrom(translate.use('en'));
+
+    fixture.componentRef.setInput('name', 'period');
+    fixture.componentRef.setInput('type', 'select');
+    fixture.componentRef.setInput('multiple', true);
+    fixture.componentRef.setInput('translatable', true);
+    fixture.componentRef.setInput('options', [
+      { text: 'period.options.all', value: 'all' },
+      { text: 'Plain fallback', value: 'other' },
+    ]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const select = fixture.debugElement.query(By.directive(DcfMultiSelectComponent)).componentInstance;
+    select.isOpen.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(select.translatable()).toBe(true);
+    const optionTexts = Array.from(
+      fixture.nativeElement.querySelectorAll('[role="option"]') as NodeListOf<HTMLElement>
+    ).map((option) => option.textContent?.trim());
+    expect(optionTexts).toContain('All periods');
+    expect(optionTexts).toContain('Plain fallback');
+  });
+
+  it('forwards translatable options to checkbox with plain-text fallback', async () => {
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', { 'period.options.all': 'All periods' });
+    await firstValueFrom(translate.use('en'));
+
+    fixture.componentRef.setInput('name', 'period');
+    fixture.componentRef.setInput('type', 'checkbox');
+    fixture.componentRef.setInput('translatable', true);
+    fixture.componentRef.setInput('options', [
+      { text: 'period.options.all', value: 'all' },
+      { text: 'Plain fallback', value: 'other' },
+    ]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const checkbox = fixture.debugElement.query(By.directive(DcfCheckboxComponent)).componentInstance;
+    expect(checkbox.translatable()).toBe(true);
+    expect(fixture.nativeElement.textContent).toContain('All periods');
+    expect(fixture.nativeElement.textContent).toContain('Plain fallback');
+  });
+
+  it('seeds an uninitialized checkbox group from checked options', async () => {
+    const formGroup = new FormGroup({ features: new FormControl(null) });
+    fixture.componentRef.setInput('name', 'features');
+    fixture.componentRef.setInput('type', 'checkbox');
+    fixture.componentRef.setInput('parentForm', formGroup);
+    fixture.componentRef.setInput('options', [
+      { text: 'Feature A', value: 'a', checked: true },
+      { text: 'Feature B', value: 'b', checked: false },
+    ]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(component.value()).toEqual(['a']);
+    expect(formGroup.get('features')?.value).toEqual(['a']);
+    const checkbox = fixture.debugElement.query(By.directive(DcfCheckboxComponent)).componentInstance;
+    expect(checkbox.isOptionChecked('a')).toBe(true);
+    expect(checkbox.isOptionChecked('b')).toBe(false);
+  });
+
+  it('delegates single file rendering to DcfFileInputComponent when type is file without multiple', async () => {
+    const formGroup = new FormGroup({
+      document: new FormControl(''),
+    });
+
+    fixture.componentRef.setInput('name', 'document');
+    fixture.componentRef.setInput('type', 'file');
+    fixture.componentRef.setInput('parentForm', formGroup);
+    fixture.componentRef.setInput('label', 'Attachments');
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(component.isFile()).toBe(true);
+    expect(fixture.nativeElement.querySelector('ngx-decaf-file-input')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('ngx-decaf-file-upload')).toBeNull();
+  });
+
+  it('delegates multiple file rendering to DcfFileUploadComponent when type is file with multiple', async () => {
+    const formGroup = new FormGroup({
+      avatar: new FormControl(''),
+    });
+
+    fixture.componentRef.setInput('name', 'avatar');
+    fixture.componentRef.setInput('type', 'file');
+    fixture.componentRef.setInput('multiple', true);
+    fixture.componentRef.setInput('parentForm', formGroup);
+    fixture.componentRef.setInput('label', 'Avatar');
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(component.isFile()).toBe(true);
+    expect(fixture.nativeElement.querySelector('ngx-decaf-file-upload')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('ngx-decaf-file-input')).toBeNull();
+  });
+
+  it('forwards file options to the multiple file-upload child', async () => {
+    fixture.componentRef.setInput('name', 'avatar');
+    fixture.componentRef.setInput('type', 'file');
+    fixture.componentRef.setInput('multiple', true);
+    fixture.componentRef.setInput('parentForm', new FormGroup({ avatar: new FormControl('') }));
+    fixture.componentRef.setInput('accept', ['image/png', 'image/jpeg']);
+    fixture.componentRef.setInput('valueType', 'files');
+    fixture.componentRef.setInput('maxFileSize', 5);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const child = fixture.debugElement.query(By.directive(DcfFileUploadComponent)).componentInstance;
+    expect(child.accept()).toEqual(['image/png', 'image/jpeg']);
+    expect(child.valueType()).toBe('files');
+    expect(child.maxFileSize()).toBe(5 * 1024 * 1024);
+  });
+
+  it('defaults accept to image/* on the multiple file-upload child', async () => {
+    fixture.componentRef.setInput('name', 'avatar');
+    fixture.componentRef.setInput('type', 'file');
+    fixture.componentRef.setInput('multiple', true);
+    fixture.componentRef.setInput('parentForm', new FormGroup({ avatar: new FormControl('') }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const child = fixture.debugElement.query(By.directive(DcfFileUploadComponent)).componentInstance;
+    expect(child.accept()).toEqual(['image/*']);
+  });
+
+  it('forwards file options to the single file-input child', async () => {
+    fixture.componentRef.setInput('name', 'document');
+    fixture.componentRef.setInput('type', 'file');
+    fixture.componentRef.setInput('parentForm', new FormGroup({ document: new FormControl('') }));
+    fixture.componentRef.setInput('accept', 'application/pdf');
+    fixture.componentRef.setInput('valueType', 'base64');
+    fixture.componentRef.setInput('maxFileSize', 3);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const child = fixture.debugElement.query(By.directive(DcfFileInputComponent)).componentInstance;
+    expect(child.accept()).toBe('application/pdf');
+    expect(child.valueType()).toBe('base64');
+    expect(child.maxFileSize()).toBe(3 * 1024 * 1024);
+  });
+
+  it('delegates single select rendering to DcfSelectComponent when type is select without multiple', async () => {
+    const formGroup = new FormGroup({
+      contact: new FormControl('morning'),
+    });
+    const options = [
+      { text: 'Morning', value: 'morning' },
+      { text: 'All', value: 'all' },
+    ];
+
+    fixture.componentRef.setInput('name', 'contact');
+    fixture.componentRef.setInput('type', 'select');
+    fixture.componentRef.setInput('options', options);
+    fixture.componentRef.setInput('parentForm', formGroup);
+    fixture.componentRef.setInput('label', 'Contact');
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(component.isSelect()).toBe(true);
+    expect(fixture.nativeElement.querySelector('ngx-decaf-select')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('ngx-decaf-multi-select')).toBeNull();
+  });
+
+  it('delegates multiple select rendering to DcfMultiSelectComponent when type is select with multiple', async () => {
+    const formGroup = new FormGroup({
+      tags: new FormControl<string[]>([]),
+    });
+    const options = [
+      { text: 'Urgent', value: 'urgent' },
+      { text: 'Review', value: 'review' },
+    ];
+
+    fixture.componentRef.setInput('name', 'tags');
+    fixture.componentRef.setInput('type', 'select');
+    fixture.componentRef.setInput('multiple', true);
+    fixture.componentRef.setInput('options', options);
+    fixture.componentRef.setInput('parentForm', formGroup);
+    fixture.componentRef.setInput('label', 'Tags');
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(component.isSelect()).toBe(true);
+    expect(fixture.nativeElement.querySelector('ngx-decaf-multi-select')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('ngx-decaf-select')).toBeNull();
+  });
+
+  it('syncs the multi-select selection array into the field value and the form control', () => {
+    const formGroup = new FormGroup({
+      tags: new FormControl<string[]>([]),
+    });
+    fixture.componentRef.setInput('name', 'tags');
+    fixture.componentRef.setInput('parentForm', formGroup);
+    fixture.detectChanges();
+
+    let emittedValue: unknown;
+    component.changeEvent.subscribe((e) => {
+      emittedValue = e.value;
+    });
+
+    component.handleChildSelection(['urgent', 'review']);
+    expect(component.value()).toEqual(['urgent', 'review']);
+    expect(formGroup.get('tags')?.value).toEqual(['urgent', 'review']);
+    expect(formGroup.get('tags')?.dirty).toBe(true);
+    expect(emittedValue).toEqual(['urgent', 'review']);
+  });
+
+  it('marks the form control dirty when a child change updates its value', () => {
+    const formGroup = new FormGroup({ title: new FormControl('before') });
+    fixture.componentRef.setInput('name', 'title');
+    fixture.componentRef.setInput('parentForm', formGroup);
+    fixture.detectChanges();
+
+    component.handleChildChange({ value: 'after', event: new Event('change') });
+
+    expect(formGroup.get('title')?.value).toBe('after');
+    expect(formGroup.get('title')?.dirty).toBe(true);
+  });
+
+  describe('crudFieldTheme contract', () => {
+    /**
+     * @description Finds the rendered element carrying every class token of a theme slot.
+     * @summary Scans the fixture subtree for an element whose class list contains all tokens
+     * of the given class string, proving the slot renders token-complete through the DOM.
+     * @param {string} classes - The theme slot class string.
+     * @return {HTMLElement | null} The matching element, or null when absent.
+     */
+    function elementWithClasses(classes: string): HTMLElement | null {
+      const tokens = classes.split(' ');
+      const all = Array.from(fixture.nativeElement.querySelectorAll('*')) as HTMLElement[];
+      return all.find((el) => tokens.every((token) => el.classList.contains(token))) ?? null;
+    }
+
+    /**
+     * @description Asserts a theme slot renders token-complete on a single element.
+     * @param {string} classes - The theme slot class string.
+     * @return {void} Throws when no element carries every token.
+     */
+    function expectSlotRendered(classes: string): void {
+      const el = elementWithClasses(classes);
+      expect(el, `slot not rendered: "${classes}"`).toBeTruthy();
+      for (const token of classes.split(' ')) {
+        expect(el?.classList.contains(token)).toBe(true);
+      }
+    }
+
+    it('renders the field wrapper slot', () => {
+      fixture.componentRef.setInput('name', 'username');
+      fixture.componentRef.setInput('type', 'text');
+      fixture.componentRef.setInput('parentForm', new FormGroup({ username: new FormControl('x') }));
+      fixture.componentRef.setInput('label', 'Username');
+      fixture.detectChanges();
+      expectSlotRendered(crudFieldTheme.field);
     });
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
-
-  it('baseline groups and error element', () => {
-    // 1. Checkbox group (3 options)
-    component.type = 'checkbox';
-    component.label = 'Checkboxes';
-    component.options = [
-      { value: 'opt1', text: 'Option 1' },
-      { value: 'opt2', text: 'Option 2' },
-      { value: 'opt3', text: 'Option 3' },
-    ];
-    component.required = true;
-    component.value = [];
-    updateFieldValidators(fixture, component);
-
-    const checkboxes = fixture.nativeElement.querySelectorAll('.dcf-checkbox-group ion-checkbox');
-    expect(checkboxes.length).toBe(3);
-    const checkboxGroup = fixture.nativeElement.querySelector('.dcf-checkbox-group');
-    expect(checkboxGroup.getAttribute('role')).toBe('group');
-    const checkboxError = fixture.nativeElement.querySelector('.dcf-checkbox-group .dcf-input-error');
-    expect(checkboxError).toBeTruthy();
-
-    // 2. Radio group (3 options)
-    component.type = 'radio';
-    component.label = 'Radios';
-    component.options = [
-      { value: 'opt1', text: 'Option 1' },
-      { value: 'opt2', text: 'Option 2' },
-      { value: 'opt3', text: 'Option 3' },
-    ];
-    component.required = true;
-    component.value = '';
-    updateFieldValidators(fixture, component);
-
-    const radios = fixture.nativeElement.querySelectorAll('ion-radio-group ion-radio');
-    expect(radios.length).toBe(3);
-    const radioError = fixture.nativeElement.querySelector('.dcf-input-error');
-    expect(radioError).toBeTruthy();
-
-    // 3. Select (3 options)
-    component.type = 'select';
-    component.label = 'Select Field';
-    (component as any).initialized = false;
-    component.options = [
-      { value: 'opt1', text: 'Option 1' },
-      { value: 'opt2', text: 'Option 2' },
-      { value: 'opt3', text: 'Option 3' },
-    ];
-    component.required = true;
-    component.value = '';
-    fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('.dcf-input-error')).toBeNull();
-    const uninitializedSelect = fixture.nativeElement.querySelector('ion-select');
-    expect(uninitializedSelect.getAttribute('aria-describedby')).toBeNull();
-
-    (component as any).initialized = true;
-    updateFieldValidators(fixture, component);
-
-    const select = fixture.nativeElement.querySelector('ion-select');
-    expect(select).toBeTruthy();
-    const selectOptions = fixture.nativeElement.querySelectorAll('ion-select-option');
-    expect(selectOptions.length).toBe(3);
-    const selectError = fixture.nativeElement.querySelector('.dcf-input-error');
-    expect(selectError).toBeTruthy();
-    expect(select.getAttribute('aria-describedby')).toBe(selectError.id);
-  });
-
-  it('regression option ids unique', () => {
-    component.type = 'checkbox';
-    component.label = 'Checkboxes';
-    component.options = [
-      { value: 'opt1', text: 'Option 1' },
-      { value: 'opt2', text: 'Option 2' },
-      { value: 'opt3', text: 'Option 3' },
-    ];
-    updateFieldValidators(fixture, component);
-
-    const checkboxes = Array.from(
-      fixture.nativeElement.querySelectorAll('.dcf-checkbox-group ion-checkbox')
-    ) as HTMLElement[];
-    expect(checkboxes.length).toBe(3);
-    const ids = checkboxes.map((cb) => cb.getAttribute('id') || cb.id);
-    const uniqueIds = new Set(ids);
-    expect(uniqueIds.size).toBe(3);
-    expect(ids).not.toContain(component.path);
-  });
-
-  it('error is announced and described', () => {
-    const cases = [
-      {
-        type: 'checkbox',
-        selector: '.dcf-checkbox-group',
-        value: [],
-        options: [
-          { value: 'opt1', text: 'Option 1' },
-          { value: 'opt2', text: 'Option 2' },
-          { value: 'opt3', text: 'Option 3' },
-        ],
-      },
-      {
-        type: 'radio',
-        selector: 'ion-radio-group',
-        value: '',
-        options: [
-          { value: 'opt1', text: 'Option 1' },
-          { value: 'opt2', text: 'Option 2' },
-          { value: 'opt3', text: 'Option 3' },
-        ],
-      },
-      {
-        type: 'select',
-        selector: 'ion-select',
-        value: '',
-        options: [
-          { value: 'opt1', text: 'Option 1' },
-          { value: 'opt2', text: 'Option 2' },
-          { value: 'opt3', text: 'Option 3' },
-        ],
-      },
-    ];
-
-    for (const c of cases) {
-      component.type = c.type;
-      component.label = `${c.type} label`;
-      component.options = c.options;
-      component.required = true;
-      component.value = c.value;
-      updateFieldValidators(fixture, component);
-
-      const errorEl = fixture.nativeElement.querySelector('.dcf-input-error');
-      expect(errorEl).not.toBeNull();
-      expect(errorEl.getAttribute('id')).toBe(`${component.path}-error`);
-      expect(errorEl.getAttribute('role')).toBe('alert');
-
-      const control = fixture.nativeElement.querySelector(c.selector);
-      expect(control).not.toBeNull();
-      expect(control.getAttribute('aria-invalid')).toBe('true');
-      expect(control.getAttribute('aria-describedby')).toBe(`${component.path}-error`);
+  describe('error announcement contract (S4)', () => {
+    /**
+     * @description Renders the text field in an invalid touched state.
+     * @summary Clears the required control, marks it touched and runs the error pipeline the
+     * templates drive (`getErrors`), so the error model and the rendered error element settle.
+     * @param {FormGroup} formGroup - Host form carrying the `username` control.
+     * @return {void}
+     */
+    function renderInvalid(formGroup: FormGroup): void {
+      fixture.componentRef.setInput('name', 'username');
+      fixture.componentRef.setInput('type', 'text');
+      fixture.componentRef.setInput('parentForm', formGroup);
+      fixture.componentRef.setInput('label', 'Username');
+      fixture.detectChanges();
+      const control = formGroup.get('username')!;
+      control.setValue('');
+      control.markAsTouched();
+      component.getErrors();
+      fixture.detectChanges();
+      fixture.detectChanges();
     }
-  });
 
-  it('no error no aria', () => {
-    const cases = [
-      {
-        type: 'checkbox',
-        selector: '.dcf-checkbox-group',
-        value: ['opt1'],
-        options: [
-          { value: 'opt1', text: 'Option 1' },
-          { value: 'opt2', text: 'Option 2' },
-          { value: 'opt3', text: 'Option 3' },
-        ],
-      },
-      {
-        type: 'radio',
-        selector: 'ion-radio-group',
-        value: 'opt1',
-        options: [
-          { value: 'opt1', text: 'Option 1' },
-          { value: 'opt2', text: 'Option 2' },
-          { value: 'opt3', text: 'Option 3' },
-        ],
-      },
-      {
-        type: 'select',
-        selector: 'ion-select',
-        value: 'opt1',
-        options: [
-          { value: 'opt1', text: 'Option 1' },
-          { value: 'opt2', text: 'Option 2' },
-          { value: 'opt3', text: 'Option 3' },
-        ],
-      },
-    ];
+    it('error announced and associated: role=alert, id and describedby link (C11)', () => {
+      const formGroup = new FormGroup({ username: new FormControl('', [Validators.required]) });
+      renderInvalid(formGroup);
 
-    for (const c of cases) {
-      component.type = c.type;
-      component.label = `${c.type} label`;
-      component.options = c.options;
-      component.required = true;
-      component.value = c.value;
-      updateFieldValidators(fixture, component);
+      const alert = fixture.nativeElement.querySelector('[role="alert"]');
+      expect(alert).toBeTruthy();
+      expect(alert.id).toBe('username-error');
 
-      const control = fixture.nativeElement.querySelector(c.selector);
-      expect(control).not.toBeNull();
-      expect(control.getAttribute('aria-invalid')).toBeNull();
-      expect(control.getAttribute('aria-describedby')).toBeNull();
-    }
-  });
+      const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+      expect(input.getAttribute('aria-invalid')).toBe('true');
+      expect(input.getAttribute('aria-describedby')).toBe('username-error');
+    });
 
-  it('option ids and group label', () => {
-    const cases = [
-      {
-        type: 'checkbox',
-        groupSelector: '.dcf-checkbox-group',
-        itemSelector: '.dcf-checkbox-group ion-checkbox',
-        labelSelector: '.dcf-label',
-      },
-      {
-        type: 'radio',
-        groupSelector: 'ion-radio-group',
-        itemSelector: 'ion-radio-group ion-radio',
-        labelSelector: '.dcf-radio-group-label',
-      },
-    ];
+    it('no error no aria: attributes are absent once the control is valid (C12)', () => {
+      const formGroup = new FormGroup({ username: new FormControl('', [Validators.required]) });
+      renderInvalid(formGroup);
+      expect(fixture.nativeElement.querySelector('[role="alert"]')).toBeTruthy();
 
-    const options = [
-      { value: 'opt1', text: 'Option 1' },
-      { value: 'opt2', text: 'Option 2' },
-      { value: 'opt3', text: 'Option 3' },
-    ];
-
-    for (const c of cases) {
-      component.type = c.type;
-      component.label = `${c.type} label`;
-      component.options = options;
-      component.required = false;
-      component.value = '';
-      updateFieldValidators(fixture, component);
-
-      const group = fixture.nativeElement.querySelector(c.groupSelector);
-      expect(group).not.toBeNull();
-      expect(group.getAttribute('aria-labelledby')).toBe(`${component.path}-label`);
-      if (c.type === 'checkbox') {
-        expect(group.getAttribute('role')).toBe('group');
-      }
-
-      const label = fixture.nativeElement.querySelector(c.labelSelector);
-      expect(label).not.toBeNull();
-      expect(label.getAttribute('id')).toBe(`${component.path}-label`);
-
-      const items = Array.from(fixture.nativeElement.querySelectorAll(c.itemSelector)) as HTMLElement[];
-      expect(items.length).toBe(3);
-      items.forEach((item, index) => {
-        expect(item.getAttribute('id')).toBe(`${component.path}-${index}`);
-      });
-    }
-  });
-
-  it('text input keeps error text', () => {
-    component.type = 'text';
-    component.label = 'Text Field';
-    component.required = true;
-    component.value = '';
-    updateFieldValidators(fixture, component);
-
-    const input = fixture.nativeElement.querySelector('ion-input');
-    expect(input).not.toBeNull();
-    expect(typeof (input as any).errorText).toBe('string');
-    expect(((input as any).errorText as string).trim().length).toBeGreaterThan(0);
-
-    const alert = fixture.nativeElement.querySelector('[role="alert"]');
-    expect(alert).toBeNull();
-  });
-
-  const testCases: { type: string; selector: string; value: any }[] = [
-    { type: 'textarea', selector: 'ion-textarea', value: 'textarea value' },
-    { type: 'checkbox', selector: 'ion-checkbox', value: 'checkbox value' },
-    { type: 'radio', selector: 'ion-radio-group', value: 'checkbox value' },
-    { type: 'select', selector: 'ion-select', value: 'select value' },
-    { type: 'text', selector: 'ion-input', value: 'text value' },
-    { type: 'number', selector: 'ion-input', value: 100 },
-    { type: 'email', selector: 'ion-input', value: 'mail@mail.com' },
-    { type: 'password', selector: 'ion-input', value: 'P@ssw0rd' },
-    { type: 'date', selector: 'ion-input', value: '2025-01-01' },
-  ];
-
-  testCases.forEach(({ type, selector, value }) => {
-    it(`should render ${type} when type is ${type}`, () => {
-      const props: AngularFieldDefinition = {
-        name: `test_${type}`,
-        type: type as string,
-        label: `Test.${type}`,
-      } as unknown as AngularFieldDefinition;
-      if (type === 'radio' || type === 'select') {
-        props['options'] = [
-          { value: 'option1', text: 'Option 1' },
-          { value: 'option2', text: 'Option 2' },
-        ];
-        fixture.detectChanges();
-      }
-
-      component.formControl = new FormControl(value);
-      component.formGroup = new FormGroup({
-        [props.name]: component.formControl,
-      });
-      component.translatable = false;
-
-      Object.entries(props).forEach(([key, value]) => ((component as any)[key] = value));
-      // component.props = props;
+      formGroup.get('username')!.setValue('valid value');
+      component.getErrors();
+      fixture.detectChanges();
       fixture.detectChanges();
 
-      const element = fixture.nativeElement.querySelector(selector);
-      expect(element).toBeTruthy();
-      if (type === 'radio') {
-        const radioButtons = fixture.nativeElement.querySelectorAll('ion-radio');
-        expect(radioButtons.length).toBe(2);
-      } else if (type === 'select') {
-        const options = fixture.nativeElement.querySelectorAll('ion-select-option');
-        expect(options.length).toBe(2);
-      }
+      expect(fixture.nativeElement.querySelector('[role="alert"]')).toBeNull();
+      const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+      expect(input.getAttribute('aria-invalid')).toBeNull();
+      expect(input.getAttribute('aria-describedby')).toBeNull();
     });
   });
 
-  it('should show error message when required field is empty', async () => {
-    component.label = 'Required Field';
-    component.required = true;
-    component.value = '';
+  describe('resolved visibility input', () => {
+    it('hides the rendered field from visibility.hidden === true and leaves authored hidden untouched', () => {
+      const authored = ['create'];
+      fixture.componentRef.setInput('hidden', authored);
+      fixture.componentRef.setInput('visibility', { hidden: true });
+      fixture.detectChanges();
 
-    updateFieldValidators(fixture, component);
+      expect(component.isHidden).toBe(true);
+      expect(component.hidden()).toBe(authored);
+      const fieldEl = fixture.nativeElement.querySelector('[data-testid="field"]') as HTMLElement;
+      expect(fieldEl.classList.contains('dcf-hidden')).toBe(true);
+      expect(fieldEl.hidden).toBe(true);
+    });
 
-    const errorMessage = await getErrorMessage(fixture);
-    expect(errorMessage).toBeTruthy();
-    expect(errorMessage).toContain('required');
-  });
+    it('shows the rendered field when visibility.hidden is false regardless of authored hidden', () => {
+      const authored = ['create'];
+      fixture.componentRef.setInput('hidden', authored);
+      fixture.componentRef.setInput('visibility', { hidden: false });
+      fixture.detectChanges();
 
-  it('should show error message when minlength is not met', async () => {
-    component.label = 'Minlength Field';
-    component.minlength = 5;
-    component.value = 'abc';
+      expect(component.isHidden).toBe(false);
+      expect(component.hidden()).toBe(authored);
+      const fieldEl = fixture.nativeElement.querySelector('[data-testid="field"]') as HTMLElement;
+      expect(fieldEl.classList.contains('dcf-hidden')).toBe(false);
+    });
 
-    updateFieldValidators(fixture, component);
+    it('defaults to visible when visibility is undefined and ignores plain boolean authored hidden', () => {
+      fixture.componentRef.setInput('visibility', undefined);
+      fixture.detectChanges();
+      expect(component.isHidden).toBe(false);
 
-    const errorMessage = await getErrorMessage(fixture);
-    expect(errorMessage).toBeTruthy();
-    expect(errorMessage).toContain('minlength');
-  });
-
-  it('should show error message when maxlength is exceeded', async () => {
-    component.label = 'Maxlength Field';
-    component.maxlength = 5;
-    component.value = 'abcdef';
-
-    updateFieldValidators(fixture, component);
-
-    const errorMessage = await getErrorMessage(fixture);
-    expect(errorMessage).toBeTruthy();
-    expect(errorMessage).toContain('maxlength');
-  });
-
-  it('should show error message when pattern is not matched', async () => {
-    component.label = 'Pattern Field';
-    component.pattern = '^[A-Za-z]+$';
-    component.value = '123';
-
-    updateFieldValidators(fixture, component);
-
-    const errorMessage = await getErrorMessage(fixture);
-    expect(errorMessage).toBeTruthy();
-    expect(errorMessage).toContain('pattern');
-  });
-
-  it('should show error message when min value is not met', async () => {
-    component.type = 'number';
-    component.label = 'Min Field';
-    component.min = 5;
-    component.value = 3;
-    updateFieldValidators(fixture, component);
-    const errorMessage = await getErrorMessage(fixture);
-    expect(component.formControl.errors?.['min']).toBeTruthy();
-    expect(errorMessage).toContain('min');
-  });
-
-  it('should show error message when max value is exceeded', async () => {
-    component.type = 'number';
-    component.label = 'Min Field';
-    component.max = 5;
-    component.value = 13;
-
-    updateFieldValidators(fixture, component);
-    const errorMessage = await getErrorMessage(fixture);
-    expect(component.formControl.errors?.['max']).toBeTruthy();
-    expect(errorMessage).toContain('max');
-  });
-
-  it('should not show error message when field is valid', async () => {
-    component.label = 'Valid Field';
-    component.value = 'Valid input';
-    updateFieldValidators(fixture, component);
-
-    const errorMessage = await getErrorMessage(fixture);
-    expect(errorMessage).toBeFalsy();
-    expect(component.formControl.errors).toBeNull();
-  });
-
-  it('should translate labels and placeholders', () => {
-    // Mock translate service
-    // spyOn(translateService, 'instant').mockImplementation((key) => {
-    //   if (key === 'FIELD_LABEL') return 'Translated Label';
-    //   if (key === 'FIELD_PLACEHOLDER') return 'Translated Placeholder';
-    //   return key;
-    // });
-
-    fixture.detectChanges();
-    component.label = MockedEnTranslations.FIELD_LABEL;
-    component.placeholder = MockedEnTranslations.FIELD_PLACEHOLDER;
-    component.value = '';
-    component.translatable = true;
-    fixture.detectChanges();
-
-    jest.spyOn(component, 'ngOnInit');
-    component.ngOnInit(); // Aciona manualmente o método
-    expect(component.ngOnInit).toHaveBeenCalled(); // Testa se foi chamado
-    fixture.detectChanges();
-
-    const input = fixture.nativeElement.querySelector('ion-input');
-    expect(input.label).toBe('Translated Label');
-    expect(input.placeholder).toBe('Translated Placeholder');
-  });
-
-  it('should handle readonly attribute correctly', () => {
-    component.label = 'Readonly Field';
-    component.value = '';
-    component.readonly = true;
-
-    updateFieldValidators(fixture, component);
-
-    const input =
-      fixture.nativeElement.querySelector('ion-input') ||
-      fixture.nativeElement.querySelector('ion-item');
-    if (input.tagName.toLowerCase() === 'ion-input') {
-      expect(input.readonly).toBeTruthy();
-    } else {
-      expect(input.classList.contains('dcf-item-readonly')).toBeTruthy();
-    }
-  });
-
-  it('should handle disabled attribute correctly', () => {
-    component.label = 'Disabled Field';
-    component.value = '';
-    fixture.detectChanges();
-
-    if (!component.formGroup) component.formGroup = new FormGroup({});
-
-    component.formGroup.disable();
-    const input = fixture.nativeElement.querySelector('ion-input');
-    expect(component.formGroup.disabled).toBeTruthy();
-    expect(input.disabled).toBeTruthy();
-  });
-
-  // Contract v2: rendering reads the engine-resolved `visibility.hidden` input,
-  // never the authored `hidden` union. `ngOnInit` must not rewrite authored
-  // metadata (the SAA-3049 array -> boolean mutation is gone).
-  it('hides the rendered field from the resolved visibility input and preserves authored hidden', () => {
-    const authored: any = [OperationKeys.CREATE];
-    component.hidden = authored;
-    component.visibility = { hidden: true };
-    fixture.detectChanges();
-
-    expect(component.isHidden).toBe(true);
-    // Authored metadata is left verbatim: same reference, same array shape.
-    expect(component.hidden).toBe(authored);
-    expect(component.hidden).toEqual([OperationKeys.CREATE]);
-
-    const input = fixture.nativeElement.querySelector('ion-input');
-    expect(input).toBeTruthy();
-    expect(input.hidden).toBe(true);
-  });
-
-  it('shows the rendered field when resolved visibility.hidden is false, regardless of authored hidden', () => {
-    const authored: any = [OperationKeys.CREATE];
-    component.hidden = authored;
-    component.visibility = { hidden: false };
-    fixture.detectChanges();
-
-    expect(component.isHidden).toBe(false);
-    expect(component.hidden).toBe(authored);
-    expect(component.hidden).toEqual([OperationKeys.CREATE]);
-
-    const input = fixture.nativeElement.querySelector('ion-input');
-    expect(input).toBeTruthy();
-    expect(input.hidden).toBe(false);
-  });
-
-  it('defaults to visible when visibility is undefined and never rewrites authored hidden', () => {
-    const authored: any = [OperationKeys.CREATE];
-    component.hidden = authored;
-    component.visibility = undefined;
-    fixture.detectChanges();
-
-    expect(component.isHidden).toBe(false);
-    expect(component.hidden).toBe(authored);
-    expect(component.hidden).toEqual([OperationKeys.CREATE]);
-  });
-
-  it('ignores a plain boolean authored hidden when visibility is absent', () => {
-    component.hidden = true;
-    component.visibility = undefined;
-    fixture.detectChanges();
-
-    expect(component.isHidden).toBe(false);
-    expect(component.hidden).toBe(true);
-  });
-});
-
-describe('NgxFormService.getFormData checkbox group', () => {
-  it('returns an array (never a boolean) for checkbox fields with options', () => {
-    const group = new FormGroup({ features: new FormControl<string[] | null>(null), agree: new FormControl(null) });
-    NgxFormService.register(group.get('features')!, {
-      name: 'features',
-      type: 'checkbox',
-      options: [{ text: 'a', value: 'a' }],
-    } as any);
-    NgxFormService.register(group.get('agree')!, { name: 'agree', type: 'checkbox' } as any);
-    expect(NgxFormService.getFormData(group)).toEqual({ features: [], agree: false });
-    group.get('features')!.setValue(['a']);
-    expect(NgxFormService.getFormData(group)['features']).toEqual(['a']);
+      fixture.componentRef.setInput('hidden', true);
+      fixture.detectChanges();
+      expect(component.isHidden).toBe(false);
+      expect(component.hidden()).toBe(true);
+    });
   });
 });

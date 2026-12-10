@@ -1,0 +1,536 @@
+@if (
+  operation() === OperationKeys.READ ||
+  operation() === OperationKeys.DELETE ||
+  readonly()
+) {
+  <div [class]="theme.readonlyGroup">
+    @if (label()) {
+      <ngx-decaf-label
+        [for]="inputId()"
+        [label]="label()"
+        [className]="className()"
+      />
+    }
+    <div [class]="theme.readonlyText">
+      <span>
+        {{
+          translatable() && hasSelectedOption(value())
+            ? (getSelectedOptionLabel(value()) | translate)
+            : getSelectedOptionLabel(value()) || value() || '-'
+        }}
+      </span>
+    </div>
+  </div>
+} @else {
+  @if (options() && options()!.length > 0) {
+    @if (resolvedFormGroup) {
+      <div
+        [formGroup]="resolvedFormGroup"
+        #container
+        role="radiogroup"
+        [attr.aria-labelledby]="inputId() + '-label'"
+        [class]="
+          theme.optionsGroup.base +
+          ' ' +
+          (size() === 'sm'
+            ? theme.optionsGroup.sm
+            : theme.optionsGroup.md)
+        "
+      >
+        @if (label()) {
+          <ngx-decaf-label
+            [id]="inputId() + '-label'"
+            [label]="label()"
+            [required]="required()"
+            [className]="className()"
+          />
+        }
+
+        <div
+          [class]="
+            (inline()
+              ? theme.optionsGroup.inline
+              : theme.optionsGroup.base) +
+            ' ' +
+            (size() === 'sm'
+              ? theme.optionsGroup.sm
+              : theme.optionsGroup.md)
+          "
+        >
+          @for (opt of options(); track opt.value) {
+            <label
+              [attr.for]="inputId() + '-' + $index"
+              [class]="
+                theme.optionLabel.base +
+                ' ' +
+                (size() === 'sm'
+                  ? theme.optionLabel.sm
+                  : theme.optionLabel.md) +
+                ' ' +
+                (disabled() || opt.disabled
+                  ? theme.optionLabel.disabled
+                  : theme.optionLabel.enabled) +
+                ' ' +
+                layoutRowClasses
+              "
+            >
+              @if (mode() === 'checkbox') {
+                <div [class]="theme.modeControl.checkbox + ' ' + controlOrderClasses">
+                  <input
+                    type="radio"
+                    [id]="inputId() + '-' + $index"
+                    [name]="name()"
+                    [value]="opt.value"
+                    [checked]="isSelected(opt.value)"
+                    (change)="handleSelectOption(opt.value, $event)"
+                    [class]="modeInputClasses"
+                    [disabled]="disabled() || opt.disabled"
+                    [attr.aria-invalid]="error() ? true : null"
+                    [attr.aria-describedby]="error() ? name() + '-error' : null"
+                  />
+                  @if (isSelected(opt.value)) {
+                    <svg [class]="theme.modeCheckIcon" aria-hidden="true" viewBox="0 0 12 12" fill="none">
+                      <path
+                        d="m2.5 6.25 2.1 2.1 4.9-4.9"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                  }
+                </div>
+              } @else {
+                <input
+                  type="radio"
+                  [id]="inputId() + '-' + $index"
+                  [name]="name()"
+                  [value]="opt.value"
+                  [checked]="isSelected(opt.value)"
+                  (change)="handleSelectOption(opt.value, $event)"
+                  [class]="modeInputClasses"
+                  [disabled]="disabled() || opt.disabled"
+                  [attr.aria-invalid]="error() ? true : null"
+                  [attr.aria-describedby]="error() ? name() + '-error' : null"
+                />
+                @if (mode() === 'switcher') {
+                  <div [class]="modeSwitchTrackClasses(isSelected(opt.value)) + ' ' + controlOrderClasses">
+                    <div [class]="modeSwitchKnobClasses(isSelected(opt.value))"></div>
+                  </div>
+                } @else {
+                  <span
+                    [class]="
+                      theme.control.base +
+                      ' ' +
+                      (size() === 'sm'
+                        ? theme.control.sm
+                        : theme.control.md) +
+                      ' ' +
+                      (disabled() || opt.disabled
+                        ? theme.control.disabled
+                        : isSelected(opt.value)
+                          ? controlColorClasses
+                          : theme.control.unchecked) +
+                      ' ' +
+                      controlOrderClasses
+                    "
+                  >
+                    <span
+                      [class]="
+                        theme.dot.base +
+                        ' ' +
+                        (size() === 'sm' ? theme.dot.sm : theme.dot.md) +
+                        ' ' +
+                        (disabled() || opt.disabled
+                          ? theme.dot.disabled
+                          : dotColorClasses)
+                      "
+                    ></span>
+                  </span>
+                }
+              }
+              <span [class]="labelOrderClasses">
+                {{ translatable() ? (opt.text | translate) : opt.text }}
+              </span>
+            </label>
+          }
+        </div>
+
+        @if (hint() || helperText()) {
+          <p [class]="theme.hint.options">
+            {{ hint() || helperText() | translate }}
+          </p>
+        }
+      </div>
+    } @else {
+      <div
+        #container
+        role="radiogroup"
+        [attr.aria-labelledby]="inputId() + '-label'"
+        [class]="
+          theme.optionsGroup.base +
+          ' ' +
+          (size() === 'sm'
+            ? theme.optionsGroup.sm
+            : theme.optionsGroup.md)
+        "
+      >
+        @if (label()) {
+          <ngx-decaf-label
+            [id]="inputId() + '-label'"
+            [label]="label()"
+            [required]="required()"
+            [className]="className()"
+          />
+        }
+
+        <div
+          [class]="
+            (inline()
+              ? theme.optionsGroup.inline
+              : theme.optionsGroup.base) +
+            ' ' +
+            (size() === 'sm'
+              ? theme.optionsGroup.sm
+              : theme.optionsGroup.md)
+          "
+        >
+          @for (opt of options(); track opt.value) {
+            <label
+              [attr.for]="inputId() + '-' + $index"
+              [class]="
+                theme.optionLabel.base +
+                ' ' +
+                (size() === 'sm'
+                  ? theme.optionLabel.sm
+                  : theme.optionLabel.md) +
+                ' ' +
+                (disabled() || opt.disabled
+                  ? theme.optionLabel.disabled
+                  : theme.optionLabel.enabled) +
+                ' ' +
+                layoutRowClasses
+              "
+            >
+              @if (mode() === 'checkbox') {
+                <div [class]="theme.modeControl.checkbox + ' ' + controlOrderClasses">
+                  <input
+                    type="radio"
+                    [id]="inputId() + '-' + $index"
+                    [name]="name()"
+                    [value]="opt.value"
+                    [checked]="isSelected(opt.value)"
+                    (change)="handleSelectOption(opt.value, $event)"
+                    [class]="modeInputClasses"
+                    [disabled]="disabled() || opt.disabled"
+                    [attr.aria-invalid]="error() ? true : null"
+                    [attr.aria-describedby]="error() ? name() + '-error' : null"
+                  />
+                  @if (isSelected(opt.value)) {
+                    <svg [class]="theme.modeCheckIcon" aria-hidden="true" viewBox="0 0 12 12" fill="none">
+                      <path
+                        d="m2.5 6.25 2.1 2.1 4.9-4.9"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                  }
+                </div>
+              } @else {
+                <input
+                  type="radio"
+                  [id]="inputId() + '-' + $index"
+                  [name]="name()"
+                  [value]="opt.value"
+                  [checked]="isSelected(opt.value)"
+                  (change)="handleSelectOption(opt.value, $event)"
+                  [class]="modeInputClasses"
+                  [disabled]="disabled() || opt.disabled"
+                  [attr.aria-invalid]="error() ? true : null"
+                  [attr.aria-describedby]="error() ? name() + '-error' : null"
+                />
+                @if (mode() === 'switcher') {
+                  <div [class]="modeSwitchTrackClasses(isSelected(opt.value)) + ' ' + controlOrderClasses">
+                    <div [class]="modeSwitchKnobClasses(isSelected(opt.value))"></div>
+                  </div>
+                } @else {
+                  <span
+                    [class]="
+                      theme.control.base +
+                      ' ' +
+                      (size() === 'sm'
+                        ? theme.control.sm
+                        : theme.control.md) +
+                      ' ' +
+                      (disabled() || opt.disabled
+                        ? theme.control.disabled
+                        : isSelected(opt.value)
+                          ? controlColorClasses
+                          : theme.control.unchecked) +
+                      ' ' +
+                      controlOrderClasses
+                    "
+                  >
+                    <span
+                      [class]="
+                        theme.dot.base +
+                        ' ' +
+                        (size() === 'sm' ? theme.dot.sm : theme.dot.md) +
+                        ' ' +
+                        (disabled() || opt.disabled
+                          ? theme.dot.disabled
+                          : dotColorClasses)
+                      "
+                    ></span>
+                  </span>
+                }
+              }
+              <span [class]="labelOrderClasses">
+                {{ translatable() ? (opt.text | translate) : opt.text }}
+              </span>
+            </label>
+          }
+        </div>
+
+        @if (hint() || helperText()) {
+          <p [class]="theme.hint.options">
+            {{ hint() || helperText() | translate }}
+          </p>
+        }
+      </div>
+    }
+  } @else {
+    @if (resolvedFormGroup) {
+      <div
+        [formGroup]="resolvedFormGroup"
+        #container
+        [class]="theme.group"
+      >
+        <label
+          [attr.for]="inputId()"
+          [class]="
+            theme.label.base +
+            ' ' +
+            (size() === 'sm' ? theme.label.sm : theme.label.md) +
+            ' ' +
+            (disabled()
+              ? theme.label.disabled
+              : theme.label.enabled) +
+            ' ' +
+            layoutRowClasses +
+            ' ' +
+            className()
+          "
+        >
+          @if (mode() === 'checkbox') {
+            <div [class]="theme.modeControl.checkbox + ' ' + controlOrderClasses">
+              <input
+                [id]="inputId()"
+                [name]="name()"
+                type="radio"
+                [value]="value()"
+                [checked]="checked()"
+                (change)="handleChange($event)"
+                (blur)="handleBlur($event)"
+                (focus)="handleFocus($event)"
+                [class]="modeInputClasses"
+                [disabled]="disabled()"
+                [attr.aria-invalid]="error() ? true : null"
+                [attr.aria-describedby]="error() ? name() + '-error' : null"
+              />
+              @if (checked()) {
+                <svg [class]="theme.modeCheckIcon" aria-hidden="true" viewBox="0 0 12 12" fill="none">
+                  <path
+                    d="m2.5 6.25 2.1 2.1 4.9-4.9"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              }
+            </div>
+          } @else {
+            <input
+              [id]="inputId()"
+              [name]="name()"
+              type="radio"
+              [value]="value()"
+              [checked]="checked()"
+              (change)="handleChange($event)"
+              (blur)="handleBlur($event)"
+              (focus)="handleFocus($event)"
+              [class]="modeInputClasses"
+              [disabled]="disabled()"
+              [attr.aria-invalid]="error() ? true : null"
+              [attr.aria-describedby]="error() ? name() + '-error' : null"
+            />
+            @if (mode() === 'switcher') {
+              <div [class]="modeSwitchTrackClasses(checked()) + ' ' + controlOrderClasses">
+                <div [class]="modeSwitchKnobClasses(checked())"></div>
+              </div>
+            } @else {
+              <span
+                [class]="
+                  theme.control.base +
+                  ' ' +
+                  (size() === 'sm'
+                    ? theme.control.sm
+                    : theme.control.md) +
+                  ' ' +
+                  (disabled()
+                    ? theme.control.disabled
+                    : checked()
+                      ? controlColorClasses
+                      : theme.control.unchecked) +
+                  ' ' +
+                  controlOrderClasses
+                "
+              >
+                <span
+                  [class]="
+                    theme.dot.base +
+                    ' ' +
+                    (size() === 'sm' ? theme.dot.sm : theme.dot.md) +
+                    ' ' +
+                    (disabled() ? theme.dot.disabled : dotColorClasses)
+                  "
+                ></span>
+              </span>
+            }
+          }
+          @if (label()) {
+            <span [class]="labelOrderClasses">
+              <span>{{ label() | translate }}</span>
+              @if (required()) {
+                <span [class]="theme.requiredMark">*</span>
+              }
+            </span>
+          }
+        </label>
+
+        @if (hint() || helperText()) {
+          <p [class]="theme.hint.single">
+            {{ hint() || helperText() | translate }}
+          </p>
+        }
+      </div>
+    } @else {
+      <div
+        #container
+        [class]="theme.group"
+      >
+        <label
+          [attr.for]="inputId()"
+          [class]="
+            theme.label.base +
+            ' ' +
+            (size() === 'sm' ? theme.label.sm : theme.label.md) +
+            ' ' +
+            (disabled()
+              ? theme.label.disabled
+              : theme.label.enabled) +
+            ' ' +
+            layoutRowClasses +
+            ' ' +
+            className()
+          "
+        >
+          @if (mode() === 'checkbox') {
+            <div [class]="theme.modeControl.checkbox + ' ' + controlOrderClasses">
+              <input
+                [id]="inputId()"
+                [name]="name()"
+                type="radio"
+                [value]="value()"
+                [checked]="checked()"
+                (change)="handleChange($event)"
+                (blur)="handleBlur($event)"
+                (focus)="handleFocus($event)"
+                [class]="modeInputClasses"
+                [disabled]="disabled()"
+                [attr.aria-invalid]="error() ? true : null"
+                [attr.aria-describedby]="error() ? name() + '-error' : null"
+              />
+              @if (checked()) {
+                <svg [class]="theme.modeCheckIcon" aria-hidden="true" viewBox="0 0 12 12" fill="none">
+                  <path
+                    d="m2.5 6.25 2.1 2.1 4.9-4.9"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              }
+            </div>
+          } @else {
+            <input
+              [id]="inputId()"
+              [name]="name()"
+              type="radio"
+              [value]="value()"
+              [checked]="checked()"
+              (change)="handleChange($event)"
+              (blur)="handleBlur($event)"
+              (focus)="handleFocus($event)"
+              [class]="modeInputClasses"
+              [disabled]="disabled()"
+              [attr.aria-invalid]="error() ? true : null"
+              [attr.aria-describedby]="error() ? name() + '-error' : null"
+            />
+            @if (mode() === 'switcher') {
+              <div [class]="modeSwitchTrackClasses(checked()) + ' ' + controlOrderClasses">
+                <div [class]="modeSwitchKnobClasses(checked())"></div>
+              </div>
+            } @else {
+              <span
+                [class]="
+                  theme.control.base +
+                  ' ' +
+                  (size() === 'sm'
+                    ? theme.control.sm
+                    : theme.control.md) +
+                  ' ' +
+                  (disabled()
+                    ? theme.control.disabled
+                    : checked()
+                      ? controlColorClasses
+                      : theme.control.unchecked) +
+                  ' ' +
+                  controlOrderClasses
+                "
+              >
+                <span
+                  [class]="
+                    theme.dot.base +
+                    ' ' +
+                    (size() === 'sm' ? theme.dot.sm : theme.dot.md) +
+                    ' ' +
+                    (disabled() ? theme.dot.disabled : dotColorClasses)
+                  "
+                ></span>
+              </span>
+            }
+          }
+          @if (label()) {
+            <span [class]="labelOrderClasses">
+              <span>{{ label() | translate }}</span>
+              @if (required()) {
+                <span [class]="theme.requiredMark">*</span>
+              }
+            </span>
+          }
+        </label>
+
+        @if (hint() || helperText()) {
+          <p [class]="theme.hint.single">
+            {{ hint() || helperText() | translate }}
+          </p>
+        }
+      </div>
+    }
+  }
+}

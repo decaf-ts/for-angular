@@ -1,0 +1,183 @@
+<ul
+  [class]="theme.list"
+  [class.ml-4]="depth() > 0 && !menu().collapsed()"
+>
+  @for (item of items(); track menu().trackByItem($index, item)) {
+    @let translatedLabel = item.label | translate;
+    @let expanded = menu().isItemExpanded(item);
+    @let groupId = menu().getGroupId(item);
+    @let leafActive = menu().isLeafActive(item);
+    @let dropdownActive = menu().isDropdownActive(item);
+
+    <li>
+      @if (item.children && item.children.length > 0) {
+        <!-- Depth-0 groups share a collapsed marker. Nested dropdowns keep their icon. -->
+        <div
+          [class]="
+            item.separator ? theme.separatorSection : theme.dropdownSection
+          "
+        >
+          @if (menu().collapsed() && depth() === 0) {
+            <div
+              [class]="theme.separatorCollapsedMarker"
+              [attr.title]="translatedLabel"
+              [attr.aria-label]="translatedLabel"
+            >
+              <ngx-decaf-icon
+                name="ti-dots"
+                [size]="16"
+              />
+            </div>
+          }
+          @if (item.separator) {
+            <button
+              type="button"
+              [class]="theme.separatorButton"
+              [class.hidden]="menu().collapsed()"
+              [class.group-hover:flex]="menu().collapsed()"
+              [class.group-focus-within:flex]="menu().collapsed()"
+              [attr.aria-expanded]="expanded"
+              [attr.aria-controls]="groupId"
+              [attr.title]="menu().collapsed() ? translatedLabel : null"
+              [attr.aria-label]="menu().collapsed() ? translatedLabel : null"
+              (click)="menu().toggleItem(item)"
+            >
+              <ngx-decaf-icon
+                name="chevron-down"
+                [class]="theme.separatorChevron"
+                [class.rotate-180]="!expanded"
+                [size]="16"
+              />
+              <span [class]="theme.separatorLabel">
+                {{ translatedLabel }}
+              </span>
+            </button>
+          } @else {
+            <button
+              type="button"
+              [class]="theme.dropdownButton"
+              [class.menu-item-active]="dropdownActive && depth() === 0"
+              [class.menu-item-child-active]="dropdownActive && depth() > 0"
+              [class.menu-item-inactive]="!dropdownActive && depth() === 0"
+              [class.menu-item-child-inactive]="!dropdownActive && depth() > 0"
+              [class.justify-center]="menu().collapsed()"
+              [class.group-hover:justify-start]="menu().collapsed()"
+              [class.group-focus-within:justify-start]="menu().collapsed()"
+              [class.hidden]="menu().collapsed() && depth() === 0"
+              [class.group-hover:flex]="menu().collapsed() && depth() === 0"
+              [class.group-focus-within:flex]="
+                menu().collapsed() && depth() === 0
+              "
+              [attr.aria-expanded]="expanded"
+              [attr.aria-controls]="groupId"
+              [attr.title]="menu().collapsed() ? translatedLabel : null"
+              [attr.aria-label]="menu().collapsed() ? translatedLabel : null"
+              (click)="menu().toggleItem(item)"
+            >
+              @if (item.icon) {
+                <ngx-decaf-icon
+                  [name]="item.icon"
+                  [class]="theme.itemIcon"
+                  [ngClass]="
+                    dropdownActive
+                      ? theme.iconState.active
+                      : theme.iconState.inactive
+                  "
+                />
+              }
+              <span
+                [class]="theme.dropdownLabel"
+                [class.hidden]="menu().collapsed()"
+                [class.group-hover:inline]="menu().collapsed()"
+                [class.group-focus-within:inline]="menu().collapsed()"
+              >
+                {{ translatedLabel }}
+              </span>
+              <ngx-decaf-icon
+                name="chevron-down"
+                [class]="theme.chevron"
+                [size]="20"
+                [class.rotate-180]="expanded"
+                [ngClass]="[
+                  expanded
+                    ? theme.chevronState.active
+                    : theme.chevronState.inactive,
+                  menu().collapsed()
+                    ? 'hidden hidden! group-hover:inline-block group-hover:inline-block! group-focus-within:inline-block group-focus-within:inline-block!'
+                    : '',
+                ]"
+              />
+            </button>
+          }
+          <div
+            [id]="groupId"
+            [attr.inert]="!expanded && !menu().collapsed() ? '' : null"
+            [class]="theme.childGroup"
+            [class.dcf-group-closed]="!expanded"
+            [class.grid-rows-[1fr]]="expanded"
+            [class.grid-rows-[0fr]]="!expanded"
+            [class.hidden]="menu().collapsed()"
+            [class.group-hover:grid]="menu().collapsed()"
+            [class.group-focus-within:grid]="menu().collapsed()"
+          >
+            <div class="overflow-hidden">
+              <ngx-decaf-menu-list
+                class="block"
+                [menu]="menu()"
+                [items]="item.children"
+                [depth]="depth() + 1"
+              />
+            </div>
+          </div>
+        </div>
+      } @else if (item.separator) {
+        <!-- Childless separator: plain non-interactive heading without aria-controls -->
+        <div [class]="theme.separatorSection">
+          <div
+            [class]="theme.separatorHeading"
+            [class.hidden]="menu().collapsed()"
+            [class.group-hover:block]="menu().collapsed()"
+            [class.group-focus-within:block]="menu().collapsed()"
+          >
+            {{ translatedLabel }}
+          </div>
+        </div>
+      } @else {
+        <!-- Leaf navigation link -->
+        <a
+          [routerLink]="item.url"
+          [class]="theme.leafLink"
+          [class.menu-item-active]="leafActive && depth() === 0"
+          [class.menu-item-child-active]="leafActive && depth() > 0"
+          [class.menu-item-inactive]="!leafActive && depth() === 0"
+          [class.menu-item-child-inactive]="!leafActive && depth() > 0"
+          [class.justify-center]="menu().collapsed()"
+          [class.group-hover:justify-start]="menu().collapsed()"
+          [class.group-focus-within:justify-start]="menu().collapsed()"
+          [attr.aria-current]="leafActive ? 'page' : null"
+          [attr.title]="menu().collapsed() ? translatedLabel : null"
+          [attr.aria-label]="menu().collapsed() ? translatedLabel : null"
+          (click)="menu().onLeafClick(item)"
+        >
+          @if (item.icon) {
+            <ngx-decaf-icon
+              [name]="item.icon"
+              [class]="theme.itemIcon"
+              [ngClass]="
+                leafActive ? theme.iconState.active : theme.iconState.inactive
+              "
+            />
+          }
+          <span
+            [class]="theme.leafLabel"
+            [class.hidden]="menu().collapsed()"
+            [class.group-hover:inline]="menu().collapsed()"
+            [class.group-focus-within:inline]="menu().collapsed()"
+          >
+            {{ translatedLabel }}
+          </span>
+        </a>
+      }
+    </li>
+  }
+</ul>

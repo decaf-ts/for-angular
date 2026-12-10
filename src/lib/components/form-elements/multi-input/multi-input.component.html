@@ -1,0 +1,146 @@
+@if (
+  operation() === OperationKeys.READ ||
+  operation() === OperationKeys.DELETE ||
+  resolvedReadonly()
+) {
+  <div [class]="theme.readonlyGroup">
+    @if (label()) {
+      <ngx-decaf-label
+        [for]="inputId()"
+        [label]="label()"
+        [className]="className()"
+      />
+    }
+    @if (!readValues.length) {
+      <div [class]="theme.readonlyText">
+        <span>-</span>
+      </div>
+    } @else {
+      @for (entry of readValues; track $index) {
+        <div [class]="theme.readonlyText">
+          <span>{{ entry }}</span>
+        </div>
+      }
+    }
+  </div>
+} @else {
+  <div
+    [class]="theme.component"
+    #container
+  >
+    @if (label()) {
+      <ngx-decaf-label
+        [for]="inputId()"
+        [label]="label()"
+        [required]="required()"
+        [className]="className()"
+      />
+    }
+
+    <div [class]="theme.rowsList">
+      <ion-reorder-group
+        [disabled]="!ordenable() || disabled()"
+        (ionReorderEnd)="handleReorderRows($any($event))"
+      >
+        @for (row of rows(); track $index) {
+          <div [class]="theme.row">
+            <input
+              [type]="$any(type())"
+              [id]="$index === 0 ? inputId() : null"
+              [value]="row"
+              [placeholder]="placeholder() ? (placeholder() | translate) : ''"
+              [attr.maxlength]="maxlength() ?? null"
+              [pattern]="pattern() ?? ''"
+              [autocomplete]="autocomplete()"
+              [attr.inputmode]="inputmode() || null"
+              [spellcheck]="spellcheck()"
+              [ngClass]="elementClass"
+              (input)="handleRowInput($index, $event)"
+              (blur)="handleRowBlur($event)"
+              (keydown.enter)="handleRowEnter($event)"
+              [disabled]="disabled()"
+              [attr.aria-label]="rowAriaLabel($index)"
+              [attr.aria-invalid]="error() ? true : null"
+              [attr.aria-describedby]="error() ? name() + '-error' : null"
+            />
+
+            @if (canRemove) {
+              <ngx-decaf-icon
+                name="ti-trash"
+                [button]="true"
+                [className]="theme.removeButton"
+                [ariaLabel]="locale() + '.remove' | translate"
+                (clickEvent)="handleRemoveRow($index)"
+              />
+            }
+
+            @if (ordenable() && !disabled()) {
+              <ion-reorder [class]="theme.dragHandle">
+                <ngx-decaf-icon
+                  name="switch-vertical"
+                  data-multi-input-handle="true"
+                  [button]="true"
+                  [disabled]="rows().length < 2"
+                  [ariaLabel]="locale() + '.reorder' | translate"
+                  (keydown.arrowup)="handleKeyReorder($event, $index, -1)"
+                  (keydown.arrowdown)="handleKeyReorder($event, $index, 1)"
+                />
+              </ion-reorder>
+            }
+          </div>
+        }
+      </ion-reorder-group>
+    </div>
+
+    @if (maxItems()) {
+      <div [class]="theme.maxMessageContainer">
+        <span
+          [class]="theme.maxMessageText"
+          [ngClass]="
+            rows().length !== maxItems()
+              ? theme.maxMessage.pending
+              : theme.maxMessage.reached
+          "
+        >
+          {{
+            locale() +
+              (rows().length !== maxItems()
+                ? '.max_items'
+                : '.max_items_reached') | translate: { '0': maxItems() }
+          }}
+        </span>
+      </div>
+    }
+
+    @if (canAdd) {
+      <div [class]="theme.buttonsRow">
+        <ngx-decaf-button
+          size="small"
+          fill="light"
+          [class]="theme.addButton"
+          color="primary"
+          (clickEvent)="handleAddRow()"
+          [aria-label]="locale() + '.add' | translate"
+        >
+          <ngx-decaf-icon name="ti-code-plus" />
+          {{ (readValues.length ? locale() + '.add' : locale() + '.add_first') | translate }}
+        </ngx-decaf-button>
+      </div>
+    }
+
+    @if (hint() || helperText()) {
+      <p
+        [class]="theme.hint"
+        [ngClass]="
+          error() ? theme.hintState.error : theme.hintState.neutral
+        "
+      >
+        {{ hint() || helperText() | translate }}
+      </p>
+    }
+
+    @if (getErrors(container)) {
+      <!-- error message is rendered by ngx-decaf-crud-field; keeps error() signal fresh for styling -->
+    }
+  </div>
+}

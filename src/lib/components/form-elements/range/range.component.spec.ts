@@ -1,0 +1,173 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
+import { WindowColorSchemes } from '../../../shared';
+import { NgxMediaService } from '../../../services/media/media.service';
+import { DcfRangeComponent } from './range.component';
+import { rangeTheme, type RangeSize } from './theme';
+
+describe('DcfRangeComponent', () => {
+  let fixture: ComponentFixture<DcfRangeComponent>;
+  let component: DcfRangeComponent;
+  const originalDarkMode = document.documentElement.classList.contains('dcf-palette-dark');
+
+  beforeEach(async () => {
+    document.documentElement.classList.remove('dcf-palette-dark');
+    await TestBed.configureTestingModule({
+      providers: [provideRouter([])],
+      imports: [DcfRangeComponent, TranslateModule.forRoot()],
+    }).compileComponents();
+    fixture = TestBed.createComponent(DcfRangeComponent);
+    component = fixture.componentInstance;
+    fixture.componentRef.setInput('name', 'volume');
+    TestBed.inject(NgxMediaService).setColorScheme(WindowColorSchemes.light);
+    fixture.detectChanges();
+  });
+
+  afterAll(() => {
+    document.documentElement.classList.toggle('dcf-palette-dark', originalDarkMode);
+  });
+
+  it('renders a native range input with the translated fallback accessible name', () => {
+    const input = rangeInput();
+    expect(input.type).toBe('range');
+    expect(input.id).toBe(component.inputId());
+    expect(input.getAttribute('aria-label')).toBe('component.range.aria_label');
+  });
+
+  it('associates the translated label with the native input', () => {
+    fixture.componentRef.setInput('label', 'Volume');
+    fixture.detectChanges();
+    const input = rangeInput();
+    const label = fixture.nativeElement.querySelector('label') as HTMLLabelElement;
+    expect(input.id).toBeTruthy();
+    expect(label.htmlFor).toBe(input.id);
+    expect(input.hasAttribute('aria-label')).toBe(false);
+  });
+
+  it('renders the size theme slot for every supported size', () => {
+    (Object.keys(rangeTheme.size) as RangeSize[]).forEach((size) => {
+      fixture.componentRef.setInput('size', size);
+      fixture.detectChanges();
+      const expectedClasses = rangeTheme.size[size].split(' ');
+      expect(expectedClasses.every((className) => rangeInput().classList.contains(className))).toBe(true);
+    });
+  });
+
+  it('renders native disabled semantics and the disabled theme slot', () => {
+    fixture.componentRef.setInput('disabled', true);
+    fixture.detectChanges();
+    const input = rangeInput();
+    expect(input.disabled).toBe(true);
+    expect(rangeTheme.disabled.split(' ').every((className) => input.classList.contains(className))).toBe(true);
+  });
+
+  it('reflects model value and range constraints in the native input', () => {
+    fixture.componentRef.setInput('min', 10);
+    fixture.componentRef.setInput('max', 90);
+    fixture.componentRef.setInput('step', 5);
+    fixture.componentRef.setInput('value', 35);
+    fixture.detectChanges();
+    expect(rangeInput().value).toBe('35');
+    expect(rangeInput().getAttribute('aria-valuenow')).toBe('35');
+    expect(rangeInput().min).toBe('10');
+    expect(rangeInput().max).toBe('90');
+    expect(rangeInput().step).toBe('5');
+  });
+
+  it('renders and clears the linked error alert without leaving a dangling id', () => {
+    fixture.componentRef.setInput('hint', 'Choose a valid volume');
+    fixture.componentRef.setInput('error', true);
+    fixture.detectChanges();
+
+    const input = rangeInput();
+    const alert = fixture.nativeElement.querySelector('ngx-decaf-field-error [role="alert"]') as HTMLElement;
+    expect(alert).toBeTruthy();
+    expect(alert.id).toBe('volume-error');
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+    expect(input.getAttribute('aria-describedby')).toBe('volume-error');
+    expect(fixture.nativeElement.querySelector(`#${input.getAttribute('aria-describedby')}`)).toBe(alert);
+
+    fixture.componentRef.setInput('error', false);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('ngx-decaf-field-error')).toBeNull();
+    expect(input.getAttribute('aria-invalid')).toBeNull();
+    expect(input.getAttribute('aria-describedby')).toBeNull();
+    expect(fixture.nativeElement.querySelector('#volume-error')).toBeNull();
+  });
+
+  it('updates the number model and emits inputEvent and changeEvent', () => {
+    let inputDetail: { value: string } | undefined;
+    let changeDetail: { value: string } | undefined;
+    component.inputEvent.subscribe((event) => (inputDetail = event as { value: string }));
+    component.changeEvent.subscribe((event) => (changeDetail = event as { value: string }));
+
+    const input = rangeInput();
+    input.value = '64';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(component.value()).toBe(64);
+    expect(inputDetail?.value).toBe('64');
+    expect(input.getAttribute('aria-valuenow')).toBe('64');
+
+    input.dispatchEvent(new Event('change'));
+    expect(changeDetail?.value).toBe('64');
+  });
+
+  it('uses dark palette track classes and reacts when the dark palette is toggled', () => {
+    const mediaService = TestBed.inject(NgxMediaService);
+    const input = rangeInput();
+    mediaService.setColorScheme(WindowColorSchemes.light);
+    fixture.detectChanges();
+    expect(input.classList.contains('dark:bg-gray-700')).toBe(true);
+    expect(input.classList.contains('dcf-palette-dark')).toBe(false);
+    mediaService.setColorScheme(WindowColorSchemes.dark);
+    fixture.detectChanges();
+    expect(input.classList.contains('dcf-palette-dark')).toBe(true);
+    mediaService.setColorScheme(WindowColorSchemes.light);
+  });
+
+  it('paints the filled track up to the thumb and drops the fill when disabled', () => {
+    const input = rangeInput();
+    fixture.componentRef.setInput('value', 35);
+    fixture.detectChanges();
+    expect(input.style.getPropertyValue('--dcf-range-fill')).toBe('35%');
+
+    fixture.componentRef.setInput('value', 150);
+    fixture.detectChanges();
+    expect(input.style.getPropertyValue('--dcf-range-fill')).toBe('100%');
+
+    fixture.componentRef.setInput('value', -5);
+    fixture.detectChanges();
+    expect(input.style.getPropertyValue('--dcf-range-fill')).toBe('0%');
+
+    fixture.componentRef.setInput('disabled', true);
+    fixture.componentRef.setInput('value', 80);
+    fixture.detectChanges();
+    expect(input.style.getPropertyValue('--dcf-range-fill')).toBe('0%');
+  });
+
+  it('renders the live value readout when enabled and keeps it in sync with the model', () => {
+    fixture.componentRef.setInput('showValue', true);
+    fixture.componentRef.setInput('valueSuffix', '×');
+    fixture.componentRef.setInput('value', 4);
+    fixture.detectChanges();
+    const readout = fixture.nativeElement.querySelector('[data-testid="range-value"]') as HTMLElement;
+    expect(readout?.textContent?.trim()).toBe('4×');
+    expect(readout.getAttribute('aria-hidden')).toBe('true');
+
+    const input = rangeInput();
+    input.value = '7';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(readout.textContent?.trim()).toBe('7×');
+
+    fixture.componentRef.setInput('showValue', false);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[data-testid="range-value"]')).toBeNull();
+  });
+
+  function rangeInput(): HTMLInputElement {
+    return fixture.nativeElement.querySelector('input[type="range"]') as HTMLInputElement;
+  }
+});

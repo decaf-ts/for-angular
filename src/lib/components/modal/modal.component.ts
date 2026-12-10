@@ -1,113 +1,92 @@
-import {
-  AfterViewChecked,
-  Component,
-  effect,
-  ElementRef,
-  EnvironmentInjector,
-  EventEmitter,
-  inject,
-  Input,
-  isDevMode,
-  OnInit,
-  Output,
-  QueryList,
-  runInInjectionContext,
-  ViewChild,
-  ViewChildren,
-} from '@angular/core';
-import { Color, modalController, OverlayEventDetail } from '@ionic/core';
-import { TranslatePipe } from '@ngx-translate/core';
+/**
+ * @module lib/components/modal/modal.component
+ * @description Modal component for displaying dynamic content in a modal dialog.
+ * @summary Exposes {@link DcfModalComponent}, extending {@link DcfParentComponentDirective} with an
+ * Ionic overlay (`ion-modal`) that renders dynamic content through the unified renderer, plus the
+ * presentation helpers `getNgxModalComponent`, `getNgxModalCrudComponent`, `presentNgxLightBoxModal`,
+ * `presentNgxInlineModal`, `getNgxInlineModal` and `getNgxSelectOptionsModal` used by callers and
+ * later feature specs.
+ */
 
+/*
+ * MIGRATION NOTES — decisions taken while porting from `for-angular`, to revisit as the port advances.
+ *
+ * 1. Upstream `@Input()` properties are signal inputs/models here (repo-wide convention), so the
+ *    presentation helpers stage caller props in a plain `KeyValue` record before engine hydration
+ *    instead of mutating `Partial<ModalComponent>` fields: upstream read `props.globals` and wrote
+ *    `props.operation` as plain properties, locally those are signals on the directive chain.
+ * 2. `prepare()` no longer appends `dcf-modal-expand` to `className`: `className` is a read-only
+ *    `InputSignal` on `DcfBaseDirective`, so the class is bound in the template instead (the
+ *    upstream `this.className = `${this.className} dcf-modal-expand`` mutation would not survive).
+ * 3. `handleEvent`'s renderer emissions carry the child event spread over `{ component, name }`
+ *    (see `DcfRendererComponent.attachSink`), so the upstream `CustomEvent` shape arrives as a
+ *    plain object here; the `instanceof Event` guard is kept for real DOM events and the `data`
+ *    routing reads the spread payload.
+ */
+
+import { NgClass } from '@angular/common';
+import type { AfterViewChecked, EffectRef } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  computed,
+  effect,
+  EnvironmentInjector,
+  inject,
+  input,
+  isDevMode,
+  model,
+  OnInit,
+  output,
+  runInInjectionContext,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { OperationKeys } from '@decaf-ts/db-decorators';
 import { Model } from '@decaf-ts/decorator-validation';
-import { ComponentEventNames, IDecafModal, UIFunctionLike, uihandlers } from '@decaf-ts/ui-decorators';
-import {
-  IonButton,
-  IonButtons,
-  IonContent,
-  IonHeader,
-  IonModal,
-  IonSpinner,
-  IonTitle,
-  IonToolbar,
-  ModalOptions,
-} from '@ionic/angular/standalone';
-import { ActionRoles, DefaultModalOptions, ListComponentsTypes } from '../../engine/constants';
+import { ComponentEventNames, UIFunctionLike, uihandlers } from '@decaf-ts/ui-decorators';
+import { IonModal, ModalOptions } from '@ionic/angular';
+import type { Color } from '@ionic/core';
+import { modalController, OverlayEventDetail } from '@ionic/core';
+import { TranslatePipe } from '@ngx-translate/core';
+import { DcfFormDirective } from '../../directives/form/form.directive';
+import { DcfParentComponentDirective } from '../../directives/parent-component/parent-component.directive';
 import { Dynamic } from '../../engine/decorators';
-import { IBaseCustomEvent } from '../../engine/interfaces';
-import { NgxFormDirective } from '../../engine/NgxFormDirective';
-import { NgxParentComponentDirective } from '../../engine/NgxParentComponentDirective';
 import { NgxRenderingEngine } from '../../engine/NgxRenderingEngine';
-import { CrudEvent, KeyValue, SelectOption } from '../../engine/types';
-import { removeFocusTrap } from '../../utils/helpers';
-import { ComponentRendererComponent } from '../component-renderer/component-renderer.component';
-import { CrudFormComponent } from '../crud-form/crud-form.component';
-import { IconComponent } from '../icon/icon.component';
-import { ListComponent } from '../list/list.component';
-import { ModelRendererComponent } from '../model-renderer/model-renderer.component';
+import { ActionRoles, DefaultModalOptions, ListComponentsTypes } from '../../shared/constants';
+import { removeFocusTrap } from '../../shared/helpers';
+import type { IBaseCustomEvent } from '../../shared/interfaces';
+import type { CrudEvent, KeyValue, SelectOption } from '../../shared/types';
+import { DcfButtonComponent } from '../button/button.component';
+import { DcfCrudFormComponent } from '../crud-form/crud-form.component';
+import { DcfIconComponent } from '../icon/icon.component';
+import { DcfListComponent } from '../list/list.component';
+import { DcfRendererComponent } from '../renderer/renderer.component';
+import { DcfSpinnerComponent } from '../spinner/spinner.component';
+import type { IModalTheme, ModalOverlayElement } from './theme';
+import { modalTheme } from './theme';
 
-/**
- * @description Modal component for displaying dynamic content in a modal dialog.
- * @summary This component provides a flexible and reusable modal dialog implementation
- * for Angular applications. It supports dynamic content rendering, customizable options,
- * and event handling for modal lifecycle events. The modal can be used for various purposes,
- * such as displaying forms, lightboxes, or selection dialogs.
- *
- * @class ModalComponent
- * @example
- * ```typescript
- * <ngx-decaf-modal [isOpen]="true" [title]="'Example Modal'"></ngx-decaf-modal>
- * ```
- * @mermaid
- * sequenceDiagram
- *   participant User
- *   participant ModalComponent
- *   User->>ModalComponent: Open modal
- *   ModalComponent->>ModalController: Initialize modal
- *   ModalController-->>ModalComponent: Modal options set
- *   User->>ModalComponent: Interact with modal
- *   ModalComponent->>ModalController: Handle dismiss event
- */
+/** Data-less events a field emits while the user interacts with it; the modal must not dismiss on them. */
+const MODAL_FIELD_EVENTS: readonly string[] = ['focusEvent', 'blurEvent', 'inputEvent', 'changeEvent', 'clickEvent'];
 
-@Dynamic()
-@Component({
-  selector: 'ngx-decaf-modal',
-  templateUrl: 'modal.component.html',
-  styleUrls: ['modal.component.scss'],
-  standalone: true,
-  imports: [
-    IonModal,
-    ComponentRendererComponent,
-    ModelRendererComponent,
-    TranslatePipe,
-    IconComponent,
-    IonSpinner,
-    IonButton,
-    IonButtons,
-    IonContent,
-    IonHeader,
-    IonTitle,
-    IonToolbar,
-  ],
-  host: { '[attr.id]': 'uid' },
-})
 /**
  * @description A reusable modal component that wraps Ionic's IonModal functionality.
- * @summary Provides a flexible modal dialog implementation with support for custom content, positioning, fullscreen mode, and lightbox mode. Extends NgxParentComponentDirective to inherit common component functionality.
+ * @summary Provides a flexible modal dialog implementation with support for custom content, positioning, fullscreen mode, and lightbox mode. Extends DcfParentComponentDirective to inherit common component functionality.
  *
- * @extends {NgxParentComponentDirective}
+ * @extends {DcfParentComponentDirective}
  * @implements {OnInit}
  *
  * @example
  * ```typescript
  * // Basic usage in template
- * <app-modal
+ * <ngx-decaf-modal
  *   [isOpen]="showModal"
  *   [title]="'Confirmation'"
  *   [inlineContent]="'Are you sure?'"
  *   (willDismissEvent)="handleDismiss($event)">
- * </app-modal>
+ * </ngx-decaf-modal>
  *
  * // Programmatic usage
  * const modal = await modalComponent.create({ title: 'Settings' });
@@ -122,56 +101,132 @@ import { ModelRendererComponent } from '../model-renderer/model-renderer.compone
  *
  * @public
  */
-export class ModalComponent extends NgxParentComponentDirective implements IDecafModal, OnInit, AfterViewChecked {
+@Dynamic()
+@Component({
+  selector: 'ngx-decaf-modal',
+  templateUrl: './modal.component.html',
+  styleUrl: './modal.component.scss',
+  standalone: true,
+  imports: [
+    NgClass,
+    DcfSpinnerComponent,
+    IonModal,
+    TranslatePipe,
+    DcfButtonComponent,
+    DcfIconComponent,
+    DcfRendererComponent,
+  ],
+})
+export class DcfModalComponent extends DcfParentComponentDirective implements OnInit, AfterViewChecked {
+  /**
+   * @description Template class slots of the modal component.
+   * @summary Carries the theme map consumed by the template (overlay host, Flowbite-style panel
+   * with its header row and scrollable body, header action buttons, content body, loading-state
+   * container and inline content wrappers).
+   * @type {IModalTheme}
+   * @memberOf DcfModalComponent
+   */
+  protected override get theme(): IModalTheme {
+    return modalTheme;
+  }
+
   /**
    * @description Reference to the rendered Ionic modal instance.
    * @summary Captures the underlying `IonModal` so the component can control presentation and dismissal.
-   * @type {IonModal}
+   * @type {Signal<IonModal | undefined>}
    * @private
    */
-  @ViewChild('component')
-  modal!: IonModal;
+  readonly modal = viewChild('component', { read: IonModal });
 
   /**
-   * @description Title of the modal dialog.
-   * @summary Specifies the title text displayed in the modal header.
-   * @type {string | undefined}
+   * @description Reference to the rendered Ionic modal host element.
+   * @summary Read as an `ElementRef` because a presented modal is moved to `document.body` by
+   * Ionic, outside this component's view: the teardown on destroy removes it from there.
+   * @type {Signal<ElementRef<ModalOverlayElement> | undefined>}
+   * @private
    */
-  @Input()
-  title?: string;
+  readonly modalElement = viewChild('component', { read: ElementRef<ModalOverlayElement> });
+
+  private pendingDismiss?: OverlayEventDetail;
+
+  /**
+   * @description Registers the overlay teardown of the modal.
+   * @summary A presented inline modal is moved to `document.body` by Ionic and outlives this
+   * component: its focus trap would keep pulling focus into the orphan overlay. When the modal is
+   * destroyed while still open, the overlay is dismissed and removed. Ionic completes a
+   * presentation on a deferred animation frame and that call re-attaches a removed overlay, so
+   * `present` is replaced on the dead element before the frame runs. The removal waits one
+   * animation frame as well: a presentation that is still starting resolves its framework
+   * delegate on that frame and fails with an unhandled rejection when the element is detached
+   * earlier (BUG-24-11-2026-01).
+   */
+  constructor() {
+    super();
+    inject(DestroyRef).onDestroy(() => {
+      const modal = this.modal();
+      const element = this.modalElement()?.nativeElement;
+      if (!modal || !element || !this.isOpen()) return;
+      modal.isOpen = false;
+      void modal.dismiss();
+      element.present = (): Promise<void> => Promise.resolve();
+      requestAnimationFrame(() => element.remove());
+    });
+  }
 
   /**
    * @description Determines whether the modal is open.
    * @summary Controls the visibility of the modal dialog. When set to true, the modal is displayed.
-   * @type {boolean}
+   * @type {ModelSignal<boolean>}
    * @default false
    */
-  @Input()
-  isOpen: boolean = false;
+  readonly isOpen = model<boolean>(false);
 
   /**
    * @description Tag identifier for the modal.
-   * @summary Provides a unique tag for identifying the modal instance.
+   * @summary Provides the selector of a component to render inside the modal through the renderer.
    * @type {string | undefined}
    */
-  @Input()
-  tag?: string;
+  readonly tag = input<string | undefined>();
 
   /**
    * @description Options for configuring the modal.
    * @summary Allows customization of modal behavior and appearance through the ModalOptions interface.
-   * @type {ModalOptions | undefined}
+   * @type {ModelSignal<Partial<ModalOptions> | undefined>}
    */
-  @Input()
-  options?: Partial<ModalOptions>;
+  readonly options = model<Partial<ModalOptions> | undefined>();
+
+  /**
+   * @description Resolves the effective Ionic modal options.
+   * @summary Merges {@link DefaultModalOptions} under the caller's `options`; without this merge
+   * template-based usage (`<ngx-decaf-modal>` without `prepare()`) writes `undefined` into the
+   * `canDismiss`/`backdropDismiss` element props, overriding the Ionic defaults and silently
+   * blocking every dismissal (close button, cancel and backdrop).
+   * @type {Partial<ModalOptions>}
+   */
+  get resolvedOptions(): Partial<ModalOptions> {
+    return Object.assign({}, DefaultModalOptions, this.options());
+  }
 
   /**
    * @description Global key-value pairs for modal configuration.
    * @summary Stores global settings that can be accessed within the modal instance.
-   * @type {KeyValue | undefined}
+   * @type {ModelSignal<KeyValue | undefined>}
    */
-  @Input()
-  globals?: KeyValue;
+  readonly globals = model<KeyValue | undefined>();
+
+  /**
+   * @description Host element where rebuilt inline images are mounted when `inlineContent` is an `HTMLElement`.
+   * @summary Resolved via `viewChild` from the top or bottom inline-content container.
+   * @type {Signal<ElementRef<HTMLElement> | undefined>}
+   * @private
+   */
+  readonly inlineContentHost = viewChild<ElementRef<HTMLElement>>('inlineContentHost');
+
+  /** Whether the images-only element content was already attached (or dropped) for the current element. */
+  private inlineElementAttached = false;
+
+  /** Tracks the last element instance attached so swapping `inlineContent` re-runs extraction. */
+  private lastAttachedInlineElement?: HTMLElement;
 
   /**
    * @description Inline content to be displayed in the modal.
@@ -182,10 +237,18 @@ export class ModalComponent extends NgxParentComponentDirective implements IDeca
    * node are dropped) and non-image content fails closed with a dev warning — safe for untrusted
    * data by construction. `SafeHtml` is rendered as-is and is NOT sanitized: developer-trusted,
    * never build it from untrusted data.
-   * @type {string | HTMLElement | SafeHtml | undefined}
+   * @type {ModelSignal<string | HTMLElement | SafeHtml | undefined>}
    */
-  @Input()
-  inlineContent?: string | HTMLElement | SafeHtml;
+  readonly inlineContent = model<string | HTMLElement | SafeHtml | undefined>();
+
+  /**
+   * @description Whether the inline content is an `HTMLElement` routed through the images-only channel.
+   * @summary Element content no longer attaches live or passes through `outerHTML`: every
+   * `img`/`svg`/`canvas` is rebuilt as a fresh, inert `<img>` via {@link DcfModalComponent.extractRenderableImages}.
+   */
+  get inlineContentIsElement(): boolean {
+    return typeof HTMLElement !== 'undefined' && this.inlineContent() instanceof HTMLElement;
+  }
 
   /**
    * @description Position of the inline content within the modal.
@@ -193,8 +256,7 @@ export class ModalComponent extends NgxParentComponentDirective implements IDeca
    * @type {'top' | 'bottom'}
    * @default 'bottom'
    */
-  @Input()
-  inlineContentPosition: 'top' | 'bottom' = 'bottom';
+  readonly inlineContentPosition = input<'top' | 'bottom'>('bottom');
 
   /**
    * @description Enables fullscreen mode for the modal.
@@ -202,8 +264,7 @@ export class ModalComponent extends NgxParentComponentDirective implements IDeca
    * @type {boolean}
    * @default false
    */
-  @Input()
-  fullscreen: boolean = false;
+  readonly fullscreen = input<boolean>(false);
 
   /**
    * @description Enables expandable mode for the modal.
@@ -211,18 +272,7 @@ export class ModalComponent extends NgxParentComponentDirective implements IDeca
    * @type {boolean}
    * @default false
    */
-  @Input()
-  expandable: boolean = false;
-
-  /**
-   * @description Controls whether modal content renders with visual borders.
-   * @summary When set to true, border styles are applied according to inherited
-   * component styling rules; when false, border rendering is disabled.
-   * @type {boolean}
-   * @default true
-   */
-  @Input()
-  override borders: boolean = true;
+  readonly expandable = input<boolean>(false);
 
   /**
    * @description Enables lightbox mode for the modal.
@@ -230,17 +280,18 @@ export class ModalComponent extends NgxParentComponentDirective implements IDeca
    * @type {boolean}
    * @default false
    */
-  @Input()
-  lightBox: boolean = false;
+  readonly lightBox = input<boolean>(false);
 
   /**
    * @description Controls the transparency of the modal header.
-   * @summary When set to true, the modal header is rendered with a transparent background.
+   * @summary When set to true, the header row floats above the panel edge with chip-styled
+   * title and action buttons (the lightbox/transparent-header pattern). The floating close
+   * button applies to every variant that receives this flag (including the confirm helpers);
+   * only the body spacing compensation is conditional on a floating title.
    * @type {boolean}
    * @default false
    */
-  @Input()
-  headerTransparent: boolean = false;
+  readonly headerTransparent = input<boolean>(false);
 
   /**
    * @description Sets the background color of the modal header.
@@ -248,8 +299,20 @@ export class ModalComponent extends NgxParentComponentDirective implements IDeca
    * @type {Color}
    * @default 'transparent'
    */
-  @Input()
-  headerBackground: Color = 'transparent';
+  readonly headerBackground = input<Color>('transparent');
+
+  /**
+   * @description Background color of the solid lightbox header bar.
+   * @summary Resolves the `headerBackground` color name into an Ionic palette CSS variable so
+   * the lightbox top bar (which carries the action buttons) keeps the legacy colored look.
+   * Transparent when the component is not in lightbox mode (the standard panel header renders).
+   *
+   * @type {ComputedSignal<string>}
+   * @memberOf DcfModalComponent
+   */
+  protected readonly lightboxHeaderBackground = computed<string>(() =>
+    this.lightBox() ? `var(--ion-color-${this.headerBackground()})` : 'transparent'
+  );
 
   /**
    * @description Controls the visibility of the modal header.
@@ -257,8 +320,7 @@ export class ModalComponent extends NgxParentComponentDirective implements IDeca
    * @type {boolean}
    * @default true
    */
-  @Input()
-  showHeader: boolean = true;
+  readonly showHeader = input<boolean>(true);
 
   /**
    * @description Controls the visibility of the modal close button.
@@ -266,16 +328,14 @@ export class ModalComponent extends NgxParentComponentDirective implements IDeca
    * @type {boolean}
    * @default true
    */
-  @Input()
-  showCloseButton: boolean = true;
+  readonly showCloseButton = input<boolean>(true);
 
   /**
    * @description Event emitted when the modal is about to be dismissed.
    * @summary Emits an OverlayEventDetail object containing details about the dismiss event.
-   * @type {EventEmitter<OverlayEventDetail>}
+   * @type {OutputEmitterRef<OverlayEventDetail>}
    */
-  @Output()
-  willDismissEvent: EventEmitter<OverlayEventDetail> = new EventEmitter<OverlayEventDetail>();
+  readonly willDismissEvent = output<OverlayEventDetail>();
 
   /**
    * @description Sanitizer instance for bypassing security and sanitizing HTML content.
@@ -292,6 +352,15 @@ export class ModalComponent extends NgxParentComponentDirective implements IDeca
   expanded: boolean = false;
 
   /**
+   * @description Teardown handle for the browser popstate listener effect.
+   * @summary Guarantees `create()` registers the popstate effect at most once per instance, so
+   * repeated `create()` calls never stack duplicate cancel listeners.
+   * @type {EffectRef | undefined}
+   * @private
+   */
+  private popStateEffect?: EffectRef;
+
+  /**
    * @description Defines the color used for icons within the modal.
    * @summary Controls the Ionic color of icons rendered in the modal (for example, in the header or action buttons).
    * @type {Color}
@@ -299,55 +368,44 @@ export class ModalComponent extends NgxParentComponentDirective implements IDeca
   iconColor: Color = 'dark';
 
   /**
-   * @description Event handlers registered on the modal instance.
-   * @summary Allows consumers to attach custom UI handler functions to the modal lifecycle and actions.
-   * @type {Record<string, UIFunctionLike>}
+   * @description Name identifier for the component instance.
+   * @summary Overrides the inherited name with the modal locale anchor, resolving locale
+   * `component.modal` so the `component.modal.confirm.*` catalog keys resolve unchanged.
+   * @type {InputSignal<string>}
    */
-  @Input()
-  override handlers: Record<string, UIFunctionLike> = {};
-
-  /**
-   * @description Creates a new modal component instance.
-   * @summary Initializes the base parent directive with the component name used by the rendering engine.
-   */
-  constructor() {
-    super('ModalComponent');
-  }
+  override readonly name = input<string>('ModalComponent');
 
   /**
    * @description Lifecycle hook that initializes the modal component.
-   * @summary Sets up the modal controller and sanitizes inline content if provided.
+   * @summary Sets up the modal controller and normalizes inline content if provided.
    *
    * @returns {Promise<void>} - A promise that resolves when initialization is complete.
    */
-  @ViewChildren('inlineContentHost')
-  inlineContentHost?: QueryList<ElementRef<HTMLElement>>;
-
-  /**
-   * @description Whether the inline content is a live DOM element.
-   * @summary Element content no longer attaches live: the element path is
-   * images-only and every image is rebuilt as a fresh, inert `<img>` (see
-   * {@link ModalComponent.extractRenderableImages}).
-   */
-  get inlineContentIsElement(): boolean {
-    return typeof HTMLElement !== 'undefined' && this.inlineContent instanceof HTMLElement;
-  }
-
-  ngAfterViewChecked(): void {
-    this.attachInlineElementContent();
-  }
-
   async ngOnInit(): Promise<void> {
     // SafeHtml still bypasses Angular's sanitizer via [innerHTML]: developer-trusted only.
-    if (isDevMode() && this.inlineContent && typeof this.inlineContent !== 'string' && !this.inlineContentIsElement)
+    if (
+      isDevMode() &&
+      this.inlineContent() &&
+      typeof this.inlineContent() !== 'string' &&
+      !this.inlineContentIsElement
+    ) {
       console.warn(
         '[ngx-decaf-modal] inlineContent is SafeHtml and bypasses Angular sanitization (developer-trusted only). Never build it from untrusted data.'
       );
-    await super.initialize();
+    }
+    // Apply the modal locale anchor only when a subclass or consumer has not declared a locale.
+    if (!untracked(() => this.locale())) this.getLocale(this.name());
+    await this.initialize();
+    this.parseInlineContent();
   }
 
-  /** Whether the images-only element content was already attached (or dropped) for this content. */
-  private inlineElementAttached = false;
+  /**
+   * @description Mounts rebuilt inert images once the inline host container exists in the view.
+   * @returns {void}
+   */
+  ngAfterViewChecked(): void {
+    this.attachInlineElementContent();
+  }
 
   /**
    * @description Attaches element inline content into the rendered host.
@@ -360,20 +418,28 @@ export class ModalComponent extends NgxParentComponentDirective implements IDeca
    * and cannot load external resources, per the browser image sandbox). Any
    * non-image content fails closed: it is dropped with a dev-mode warning —
    * text/HTML inline content belongs on the sanitized string path.
-   * Idempotent: runs after every view check but attaches (or warns) only once per content.
+   * Idempotent: runs after every view check but attaches (or warns) only once per element.
    */
   private attachInlineElementContent(): void {
-    if (!this.inlineContentIsElement || this.inlineElementAttached) return;
-    const host = this.inlineContentHost?.first?.nativeElement;
-    const element = this.inlineContent as HTMLElement;
+    if (!this.inlineContentIsElement) {
+      this.inlineElementAttached = false;
+      this.lastAttachedInlineElement = undefined;
+      return;
+    }
+    const element = this.inlineContent() as HTMLElement;
+    if (this.inlineElementAttached && this.lastAttachedInlineElement === element) return;
+    const host = this.inlineContentHost()?.nativeElement;
     if (!host) return;
-    const images = ModalComponent.extractRenderableImages(element);
+    const images = DcfModalComponent.extractRenderableImages(element);
     this.inlineElementAttached = true;
+    this.lastAttachedInlineElement = element;
+    host.replaceChildren();
     if (!images.length) {
-      if (isDevMode())
+      if (isDevMode()) {
         console.warn(
           '[ngx-decaf-modal] HTMLElement inlineContent contained no renderable image and was dropped (images-only element path; use the string inlineContent path for text/HTML).'
         );
+      }
       return;
     }
     for (const img of images) host.appendChild(img);
@@ -390,19 +456,18 @@ export class ModalComponent extends NgxParentComponentDirective implements IDeca
    * Nodes that cannot be converted (e.g. a tainted canvas) are skipped.
    *
    * @param {HTMLElement} element - The element content passed to the modal.
-   * @return {HTMLDivElement[]} Fresh image nodes, in document order; empty when
+   * @return {HTMLImageElement[]} Fresh image nodes, in document order; empty when
    * the element contains no renderable image.
    */
-  static extractRenderableImages(element: HTMLElement): HTMLDivElement[] {
-    const tag = (el: Element) => el.tagName.toLowerCase();
-    const isImageTag = (el: Element) => ['img', 'svg', 'canvas'].includes(tag(el));
+  static extractRenderableImages(element: HTMLElement): HTMLImageElement[] {
+    const tag = (el: Element): string => el.tagName.toLowerCase();
+    const isImageTag = (el: Element): boolean => ['img', 'svg', 'canvas'].includes(tag(el));
     const candidates: Element[] = isImageTag(element)
       ? [element]
       : Array.from(element.querySelectorAll('img, svg, canvas'));
 
-    const out: HTMLDivElement[] = [];
+    const out: HTMLImageElement[] = [];
     for (const el of candidates) {
-      const container = document.createElement("div");
       const img = document.createElement('img');
       try {
         if (tag(el) === 'img') {
@@ -410,30 +475,20 @@ export class ModalComponent extends NgxParentComponentDirective implements IDeca
           img.alt = el.getAttribute('alt') ?? '';
         } else if (tag(el) === 'svg') {
           const serialized = new XMLSerializer().serializeToString(el);
-          img.src = `data:image/svg+xml;base64,${ModalComponent.encodeBase64Utf8(serialized)}`;
+          img.src = `data:image/svg+xml;base64,${DcfModalComponent.encodeBase64Utf8(serialized)}`;
           img.alt = 'inline svg content';
         } else {
           img.src = (el as HTMLCanvasElement).toDataURL('image/png');
           img.alt = 'inline canvas content';
         }
-      } catch (e: unknown) {
+      } catch {
         continue;
       }
       const width = Number(el.getAttribute('width'));
       const height = Number(el.getAttribute('height'));
-      if (width > 0) {
-        img.style.width = `${width}px`;
-        img.width = width;
-        if (height > 0) {
-           img.style.height = `${height}px`;
-           img.height = height;
-        }
-      } else {
-        img.classList.add('dcf-auto');
-      }
-      container.classList.add('dcf-safe-parsed-image');
-      container.append(img);
-      out.push(container);
+      if (width > 0) img.width = width;
+      if (height > 0) img.height = height;
+      out.push(img);
     }
     return out;
   }
@@ -462,29 +517,31 @@ export class ModalComponent extends NgxParentComponentDirective implements IDeca
    * @returns {Promise<void>} - A promise that resolves when initialization is complete.
    */
   async prepare(options: KeyValue = {}): Promise<void> {
-    this.options = Object.assign({}, DefaultModalOptions, this.options, options);
-    this.globals = Object.assign({}, this.globals || {}, { isModalChild: true });
-    let handlers = this.globals?.['handlers'] || this.handlers;
+    this.options.set(Object.assign({}, DefaultModalOptions, this.options(), options));
+    this.globals.set(Object.assign({}, this.globals() || {}, { isModalChild: true }));
+    let handlers = this.globals()?.['handlers'] || this.handlers();
 
     // binding custom handlers to the model
     if (Object.keys(handlers).length) {
-      handlers = typeof this.handlers === 'function' ? { confirm: handlers } : handlers;
-      uihandlers(handlers)((this.model as Model).constructor);
+      handlers = typeof this.handlers() === 'function' ? { confirm: handlers } : handlers;
+      const currentModel = this.model();
+      if (currentModel) uihandlers(handlers as Record<string, UIFunctionLike>)(currentModel.constructor);
     }
-    if (this.globals?.['props']) {
-      this.globals['props'] = Object.assign({}, this.globals['props'], { isModalChild: true });
+    const globals = this.globals();
+    if (globals?.['props']) {
+      globals['props'] = Object.assign({}, globals['props'], { isModalChild: true });
     }
-    if (!this.model && this.globals?.['model']) this.model = this.globals?.['model'];
+    if (!this.model() && globals?.['model']) this.model.set(globals['model']);
 
-    if (this.expandable && !this.className.includes('dcf-modal-expand'))
-      this.className = `${this.className} dcf-modal-expand`;
-    if (['primary', 'secondary', 'tertiary', 'danger', 'medium', 'dark'].includes(this.headerBackground))
+    if (['primary', 'secondary', 'tertiary', 'danger', 'medium', 'dark'].includes(this.headerBackground()))
       this.iconColor = 'light';
+    // over the transparent header or the lightbox bar the backdrop is dark: icons need a light contrast color
+    if (this.headerTransparent() || this.lightBox()) this.iconColor = 'light';
   }
 
   /**
-   * @description Normalizes inline modal content.
-   * @summary Superseded: `string` content is sanitized by Angular's [innerHTML] binding;
+   * @description Normalizes inline modal content for safe rendering.
+   * @summary Superseded: `string` content is sanitized by Angular's `[innerHTML]` binding;
    * `HTMLElement` content is rebuilt images-only by `attachInlineElementContent` (fresh inert
    * `<img>`, non-image content fails closed); `SafeHtml` remains developer-trusted and is never
    * sanitized — never build it from untrusted data.
@@ -493,9 +550,8 @@ export class ModalComponent extends NgxParentComponentDirective implements IDeca
    * @deprecated
    */
   parseInlineContent(): void {
-    // HTMLElement content no longer attaches live: attachInlineElementContent rebuilds every
-    // img/svg/canvas as a fresh inert <img> (a sanitizer round-trip would strip SVG and empty
-    // the modal body — the barcode-preview regression this deprecated method once caused).
+    // HTMLElement content no longer attaches live or via outerHTML: attachInlineElementContent
+    // rebuilds every img/svg/canvas as a fresh inert <img>.
   }
 
   /**
@@ -503,20 +559,22 @@ export class ModalComponent extends NgxParentComponentDirective implements IDeca
    * @summary Initializes the modal with the provided properties and displays it.
    *
    * @param {KeyValue} [props={}] - Properties to initialize the modal.
-   * @returns {Promise<ModalComponent>} - A promise that resolves with the modal instance.
+   * @returns {Promise<DcfModalComponent>} - A promise that resolves with the modal instance.
    */
-  async create(props: KeyValue = {}): Promise<ModalComponent> {
+  async create(props: KeyValue = {}): Promise<DcfModalComponent> {
     await this.prepare(props);
     await this.present();
-    const modal = this as ModalComponent;
-    runInInjectionContext(this.injector, () => {
-      effect(async () => {
-        const event = this.popStateSignal();
-        if (event) {
-          await modal.cancel();
-        }
-      });
-    });
+    const modal = this as DcfModalComponent;
+    if (!this.popStateEffect) {
+      this.popStateEffect = runInInjectionContext(this.injector, () =>
+        effect(async () => {
+          const event = this.popStateSignal();
+          if (event) {
+            await modal.cancel();
+          }
+        })
+      );
+    }
     return modal;
   }
 
@@ -529,7 +587,18 @@ export class ModalComponent extends NgxParentComponentDirective implements IDeca
   async present(): Promise<void> {
     removeFocusTrap();
     this.parseInlineContent();
-    this.isOpen = true;
+    this.isOpen.set(true);
+    this.changeDetectorRef.detectChanges();
+  }
+
+  /**
+   * @description Synchronizes the component view without presenting the modal.
+   * @summary Runs one change detection pass so template queries (`modal`) resolve for
+   * prepare-only helper flows that must never call `present()` themselves.
+   *
+   * @returns {void} - Does not return a value.
+   */
+  syncView(): void {
     this.changeDetectorRef.detectChanges();
   }
 
@@ -537,27 +606,51 @@ export class ModalComponent extends NgxParentComponentDirective implements IDeca
    * @description Handles custom events for the modal.
    * @summary Stops event propagation and triggers confirm or cancel actions based on event data.
    *
-   * @param {IBaseCustomEvent} event - The custom event to handle.
+   * @param {CustomEvent} event - The custom event to handle, carrying the {@link IBaseCustomEvent} payload fields.
    * @returns {Promise<void>} - A promise that resolves when the event is handled.
    */
   override async handleEvent(event: CustomEvent & IBaseCustomEvent): Promise<void> {
     if (event instanceof Event) {
       event.stopImmediatePropagation();
     }
-    await (event?.data ? this.confirm(event) : this.cancel());
+    if ((event as KeyValue)?.['data']) return this.confirm(event);
+    // Field interaction events bubble through the renderer sink without data; they are not a dismissal.
+    if (MODAL_FIELD_EVENTS.includes((event as KeyValue)?.['name'] as string)) return;
+    await this.cancel();
   }
 
   /**
    * @description Handles the modal dismiss event.
-   * @summary This method is triggered when the modal is about to be dismissed. It emits the `willDismissEvent` with the event details.
+   * @summary This method is triggered when the modal is about to be dismissed. It resets `isOpen`
+   * so two-way bound callers can reopen the modal, and emits the `willDismissEvent` with the event
+   * details.
    *
    * @param {CustomEvent<OverlayEventDetail>} event - The dismiss event containing overlay details.
    * @returns {Promise<OverlayEventDetail>} - A promise that resolves with the overlay event details.
    */
   async handleWillDismiss(event: CustomEvent<OverlayEventDetail>): Promise<OverlayEventDetail> {
     const { detail } = event;
+    this.isOpen.set(false);
+    const pendingDismiss = this.pendingDismiss;
+    this.pendingDismiss = undefined;
+    if (detail?.role === undefined && pendingDismiss) {
+      this.willDismissEvent.emit({ data: pendingDismiss.data, role: pendingDismiss.role });
+      return detail;
+    }
     this.willDismissEvent.emit((detail?.data || event) as OverlayEventDetail);
     return detail;
+  }
+
+  /**
+   * @description Handles the modal dismissal completion event.
+   * @summary Tears the engine-created host component down after the overlay finished dismissing,
+   * so repeated helper calls do not leak host elements, detached views or popstate listeners.
+   * Instances not created through the engine host path (template or view container) are ignored.
+   *
+   * @returns {void} - Does not return a value.
+   */
+  handleDidDismiss(): void {
+    NgxRenderingEngine.destroyHostComponent(this);
   }
 
   /**
@@ -573,25 +666,38 @@ export class ModalComponent extends NgxParentComponentDirective implements IDeca
 
   /**
    * @description Cancels the modal and dismisses it with a cancel action.
-   * @summary This method is used to programmatically close the modal with a cancel action.
+   * @summary Dismisses the modal with the cancel role. The shared controller handles instances
+   * without a modal element; `handleWillDismiss` resets `isOpen` and emits the dismissal event.
    *
    * @returns {Promise<void>} - A promise that resolves when the modal is dismissed.
    */
   async cancel(): Promise<void> {
-    const modal = this.modal || modalController;
-    await modal.dismiss(undefined, ActionRoles.cancel);
+    const modalElement = this.modal();
+    const dismissed = await (modalElement ?? modalController).dismiss(undefined, ActionRoles.cancel);
+    if (dismissed === false && modalElement && this.isOpen()) {
+      this.pendingDismiss = { data: undefined, role: ActionRoles.cancel };
+      this.isOpen.set(false);
+      this.changeDetectorRef.detectChanges();
+    }
   }
 
   /**
    * @description Confirms the modal and dismisses it with a confirm action.
-   * @summary This method is used to programmatically close the modal with a confirm action, passing optional event data.
+   * @summary Dismisses the modal with the confirm role and optional event data. The shared
+   * controller handles instances without a modal element; `handleWillDismiss` resets `isOpen`.
    *
-   * @param {IBaseCustomEvent} event - The custom event containing data to pass during confirmation.
+   * @param {IBaseCustomEvent} [event] - The custom event containing data to pass during confirmation.
    * @returns {Promise<void>} - A promise that resolves when the modal is dismissed.
    */
   async confirm(event?: IBaseCustomEvent): Promise<void> {
-    const modal = this.modal || modalController;
-    await modal.dismiss(event?.data || undefined, ActionRoles.confirm);
+    const data = event?.data || undefined;
+    const modalElement = this.modal();
+    const dismissed = await (modalElement ?? modalController).dismiss(data, ActionRoles.confirm);
+    if (dismissed === false && modalElement && this.isOpen()) {
+      this.pendingDismiss = { data, role: ActionRoles.confirm };
+      this.isOpen.set(false);
+      this.changeDetectorRef.detectChanges();
+    }
   }
 }
 
@@ -599,158 +705,172 @@ export class ModalComponent extends NgxParentComponentDirective implements IDeca
  * @description Retrieves a modal component instance.
  * @summary Creates and initializes a modal component with the provided properties and options.
  *
- * @param {Partial<ModalComponent>}- Properties to initialize the modal component.
+ * @param {Partial<DcfModalComponent>}- Properties to initialize the modal component.
  * @param {Partial<ModalOptions>} [modalProps={}] - Additional modal options.
  * @param {EnvironmentInjector} [injector] - Optional environment injector for dependency injection.
  * @returns {Promise<IonModal>} - A promise that resolves with the modal instance.
  */
 export async function getNgxModalComponent(
-  props: Partial<ModalComponent> = {},
+  props: KeyValue = {},
   modalProps: Partial<ModalOptions> = {},
   injector?: EnvironmentInjector
 ): Promise<IonModal> {
-  const { globals } = { ...props };
-  if (!globals || !globals?.['operation']) props.globals = { ...(globals || {}), operation: OperationKeys.CREATE };
-  const component = await (
-    NgxRenderingEngine.createComponent(ModalComponent, props, injector || undefined) as ModalComponent
-  ).create(modalProps);
-  return component.modal;
+  const inputs = { ...props } as KeyValue;
+  const globals = (inputs['globals'] || {}) as KeyValue;
+  if (!globals['operation']) inputs['globals'] = { ...globals, operation: OperationKeys.CREATE };
+  const component = NgxRenderingEngine.createComponent(
+    DcfModalComponent,
+    inputs,
+    injector || undefined
+  ) as DcfModalComponent;
+  await component.create(modalProps as KeyValue);
+  return component.modal() as IonModal;
 }
 
 /**
- * @description Retrieves a modal component instance.
- * @summary Creates and initializes a modal component with the provided properties and options.
+ * @description Retrieves a modal component instance rendering a CRUD form for a model.
+ * @summary Creates and initializes a modal component with the provided model, binding a generic
+ * submit handler to the model class when no custom handlers are supplied.
  *
- * @param {Partial<ModalComponent>} [props={}] - Properties to initialize the modal component.
+ * @param {Partial<M>} model - The model to render inside the modal.
+ * @param {Partial<DcfModalComponent>} [props={}] - Properties to initialize the modal component.
+ * @param {Partial<DcfCrudFormComponent>} [formProps={}] - Properties applied to the rendered form.
  * @param {Partial<ModalOptions>} [modalProps={}] - Additional modal options.
  * @param {EnvironmentInjector} [injector] - Optional environment injector for dependency injection.
  * @returns {Promise<IonModal>} - A promise that resolves with the modal instance.
  */
 export async function getNgxModalCrudComponent<M extends Model>(
   model: Partial<M>,
-  props: Partial<ModalComponent> = {},
-  formProps: Partial<CrudFormComponent> = {},
+  props: KeyValue = {},
+  formProps: Partial<DcfCrudFormComponent> = {},
   modalProps: Partial<ModalOptions> = {},
   injector?: EnvironmentInjector
 ): Promise<IonModal> {
-  if (!props || !props?.['operation']) {
-    props.operation = OperationKeys.CREATE;
+  const inputs = { ...props } as KeyValue;
+  if (!inputs || !inputs['operation']) {
+    inputs['operation'] = OperationKeys.CREATE;
   }
-  const { handlers } = props;
+  const { handlers } = inputs;
   // if has not custom handlers passed, create a generic confirm handler for crud operations and bind it to the model using uihandlers decorator
   if (Model.isModel(model) && !handlers) {
     uihandlers({
-      [ComponentEventNames.Submit]: (event: CrudEvent<M>, data: M, instance: NgxFormDirective) => {
+      [ComponentEventNames.Submit]: (event: CrudEvent<M>, data: M, instance: DcfFormDirective): void => {
         instance.listenEvent.emit(event);
       },
     })(model.constructor);
   }
-  const component = await (
-    NgxRenderingEngine.createComponent(
-      ModalComponent,
-      {
-        model,
-        globals: formProps,
-        props: props,
-      },
-      injector || undefined
-    ) as ModalComponent
-  ).create(modalProps);
-  return component.modal;
+  const component = NgxRenderingEngine.createComponent(
+    DcfModalComponent,
+    {
+      model,
+      globals: formProps as KeyValue,
+      props: inputs,
+    },
+    injector || undefined
+  ) as DcfModalComponent;
+  await component.create(modalProps as KeyValue);
+  return component.modal() as IonModal;
 }
 
 /**
  * @description Presents a lightbox modal with inline content.
  * @summary Displays a modal in lightbox mode with the specified content and properties.
- * `string` content is sanitized by Angular. `HTMLElement` content is images-only: every
- * img/svg/canvas is rebuilt as a fresh inert `<img>` (handlers dropped; non-image content fails
- * closed with a dev warning), so it is safe for untrusted data. `SafeHtml` is NOT sanitized:
- * developer-trusted — never build it from untrusted data.
  *
  * @param {string | HTMLElement | SafeHtml} inlineContent - The content to display in the lightbox modal.
- * @param {Partial<ModalComponent>} [props={}] - Properties to initialize the modal component.
+ * @param {Partial<DcfModalComponent>} [props={}] - Properties to initialize the modal component.
  * @param {EnvironmentInjector} [injector] - Optional environment injector for dependency injection.
  * @returns {Promise<void>} - A promise that resolves when the modal is presented.
  */
 export async function presentNgxLightBoxModal(
   inlineContent: string | HTMLElement | SafeHtml,
-  props: Partial<ModalComponent> = {},
+  props: KeyValue = {},
   injector?: EnvironmentInjector
 ): Promise<void> {
   return (
-    await getNgxModalComponent({ ...props, inlineContent, lightBox: true }, {}, injector || undefined)
+    await getNgxModalComponent(
+      { ...props, inlineContent, lightBox: true } as unknown as Partial<DcfModalComponent>,
+      {},
+      injector || undefined
+    )
   ).present();
 }
 
 /**
  * @description Presents modal with inline content.
- * @summary Displays a modal with the specified content and properties.
+ * @summary Prepares the modal through {@link getNgxInlineModal} and then presents it, so the
+ * presentation is awaited instead of left fire-and-forget.
  * `string` content is sanitized by Angular. `HTMLElement` content is images-only: every
  * img/svg/canvas is rebuilt as a fresh inert `<img>` (handlers dropped; non-image content fails
  * closed with a dev warning), so it is safe for untrusted data. `SafeHtml` is NOT sanitized:
  * developer-trusted — never build it from untrusted data.
  *
  * @param {string | HTMLElement | SafeHtml} inlineContent - The content to display in the modal.
- * @param {Partial<ModalComponent>} [props={}] - Properties to initialize the modal component.
+ * @param {Partial<DcfModalComponent>} [props={}] - Properties to initialize the modal component.
  * @param {EnvironmentInjector} [injector] - Optional environment injector for dependency injection.
  * @returns {Promise<void>} - A promise that resolves when the modal is presented.
  */
 export async function presentNgxInlineModal(
   inlineContent: string | HTMLElement | SafeHtml,
-  props: Partial<ModalComponent> = {},
+  props: KeyValue = {},
   injector?: EnvironmentInjector
 ): Promise<void> {
-  (await getNgxInlineModal(inlineContent, props, injector)).present();
+  const modal = await getNgxInlineModal(inlineContent, props, injector);
+  await modal.present();
 }
 
 /**
  * @description get modal with inline content instance.
- * @summary Get modal component instance for show inline content.
- * `string` content is sanitized by Angular. `HTMLElement` content is images-only: every
- * img/svg/canvas is rebuilt as a fresh inert `<img>` (handlers dropped; non-image content fails
- * closed with a dev warning), so it is safe for untrusted data. `SafeHtml` is NOT sanitized:
- * developer-trusted — never build it from untrusted data.
+ * @summary Get modal component instance for show inline content. The modal is prepared but never
+ * presented: callers decide when to call `present()` on the returned `IonModal` (as
+ * {@link presentNgxInlineModal} does). Empty content falls back to an empty `<div></div>` so the
+ * body never sits on the loading spinner.
  *
  * @param {string | HTMLElement | SafeHtml} inlineContent - The content to display in the lightbox modal.
- * @param {Partial<ModalComponent>} [props={}] - Properties to initialize the modal component.
+ * @param {Partial<DcfModalComponent>} [props={}] - Properties to initialize the modal component.
  * @param {EnvironmentInjector} [injector] - Optional environment injector for dependency injection.
- * @returns {Promise<IonModal>} - A promise that resolves when the modal is presented.
+ * @returns {Promise<IonModal>} - A promise that resolves with the prepared, not presented, modal instance.
  */
 export async function getNgxInlineModal(
   inlineContent: string | HTMLElement | SafeHtml,
-  props: Partial<ModalComponent> = {},
+  props: Partial<DcfModalComponent> = {},
   injector?: EnvironmentInjector
 ): Promise<IonModal> {
-  return await getNgxModalComponent(
-    {
-      ...props,
-      inlineContent: inlineContent ?? '<div></div>',
-      className: `${props?.className ?? ''} dcf-modal`,
-    },
-    {},
-    injector || undefined
-  );
+  const inputs = {
+    ...props,
+    inlineContent: inlineContent || '<div></div>',
+    className: `${props?.['className'] ?? ''} dcf-modal`,
+  } as KeyValue;
+  const globals = (inputs['globals'] || {}) as KeyValue;
+  if (!globals['operation']) inputs['globals'] = { ...globals, operation: OperationKeys.CREATE };
+  const component = NgxRenderingEngine.createComponent(DcfModalComponent, inputs, injector) as DcfModalComponent;
+  await component.prepare();
+  component.syncView();
+  return component.modal() as IonModal;
 }
 
 /**
  * @description Retrieves a modal for selecting options.
  * @summary Creates and initializes a modal component for displaying a list of selectable options.
  *
- * @param {SelectOption[]} options - The list of options to display in the modal.
- * @param {EnvironmentInjector} injector - Optional environment injector for dependency injection.
+ * @param {string} title - The title displayed in the modal header.
+ * @param {SelectOption[] | Model | string} options - The list of options, a model instance or a registered model name to display in the modal.
+ * @param {Partial<DcfListComponent<Model>>} [globals={}] - Globals applied to the rendered list.
+ * @param {string} [uid] - Optional unique identifier appended to the modal class list.
+ * @param {EnvironmentInjector} [injector] - Optional environment injector for dependency injection.
  * @returns {Promise<IonModal>} - A promise that resolves with the modal instance.
  */
 export async function getNgxSelectOptionsModal(
   title: string,
   options: SelectOption[] | Model | string,
-  globals: Partial<ListComponent> = {},
+  globals: Partial<DcfListComponent<Model>> = {},
   uid?: string,
   injector?: EnvironmentInjector
 ): Promise<IonModal> {
+  const globalProps = { ...globals } as KeyValue;
   if (Array.isArray(options)) {
-    globals.data = options;
+    globalProps['data'] = options;
   } else {
-    globals.model = options;
+    globalProps['model'] = options;
   }
   const props = {
     tag: 'ngx-decaf-list',
@@ -758,26 +878,27 @@ export async function getNgxSelectOptionsModal(
     globals: {
       data: [],
       showSearchbar: true,
-      // showSearchbar: options?.length > 10,
-      item: { tag: true, emitEvent: true, pk: globals?.['pk'] },
+      item: { tag: true, emitEvent: true, pk: globalProps?.['pk'] },
       pk: 'value',
       mapper: { title: 'text', uid: 'value' },
-      ...globals,
+      ...globalProps,
       empty: { showButton: false },
       limit: 25,
       type: ListComponentsTypes.INFINITE,
       isModalChild: true,
-    } as Partial<ListComponent>,
+    } as KeyValue,
     className: `dcf-modal dcf-modal-select-interface ${uid ? `dcf-modal-${uid.toLowerCase()}` : ''}`,
   };
-  const component = await (
-    NgxRenderingEngine.createComponent(ModalComponent, props, injector || undefined) as ModalComponent
-  ).create(props);
-  const modal = component.modal;
-  await modal.present();
-  const childComponent = component.component?.nativeElement;
+  const component = NgxRenderingEngine.createComponent(
+    DcfModalComponent,
+    props as KeyValue,
+    injector || undefined
+  ) as DcfModalComponent;
+  await component.create();
+  const modal = component.modal() as IonModal;
+  const childComponent = component.viewComponent()?.nativeElement;
   if (childComponent) {
-    const searchbar = childComponent.querySelector('ion-searchbar input') as HTMLInputElement;
+    const searchbar = childComponent.querySelector('ngx-decaf-searchbar input') as HTMLInputElement;
     if (searchbar) {
       searchbar.focus();
     }

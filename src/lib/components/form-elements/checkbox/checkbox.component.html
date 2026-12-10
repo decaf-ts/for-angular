@@ -1,0 +1,349 @@
+@if (
+  operation() === OperationKeys.READ ||
+  operation() === OperationKeys.DELETE ||
+  readonly()
+) {
+  <div [class]="theme.readonlyGroup">
+    @if (label()) {
+      <div [class]="theme.readonlyLabel + ' ' + className()">
+        <span>{{ label() | translate }}</span>
+      </div>
+    }
+    <div [class]="theme.readonlyTextWrap">
+      <span
+        [ngClass]="checked() ? theme.badge.on : theme.badge.off"
+      >
+        {{ badgeTranslationKey | translate }}
+      </span>
+    </div>
+  </div>
+} @else {
+  @if (switcher()) {
+    @if (resolvedFormGroup) {
+      <div
+        [formGroup]="resolvedFormGroup"
+        #container
+        [class]="theme.group"
+      >
+        <label
+          [attr.for]="for() || name() ? inputId() : null"
+          [class]="switchLabelClasses"
+        >
+          <input
+            [id]="inputId()"
+            [name]="name()"
+            type="checkbox"
+            role="switch"
+            [class]="theme.hiddenInput"
+            [disabled]="disabled()"
+            [checked]="checked()"
+            (change)="handleChange($event)"
+            (input)="handleInput($event)"
+            (blur)="handleBlur($event)"
+            (focus)="handleFocus($event)"
+            [formControlName]="name()"
+            [attr.aria-invalid]="error() ? true : null"
+            [attr.aria-describedby]="error() ? name() + '-error' : null"
+          />
+          <div
+            [class]="switchTrackClasses + ' relative ' + controlOrderClasses"
+          >
+            <div [class]="switchKnobClasses"></div>
+          </div>
+          @if (label()) {
+            <span [class]="labelOrderClasses">
+              <span>{{ label() | translate }}</span>
+              @if (required()) {
+                <span [class]="theme.requiredMark">*</span>
+              }
+            </span>
+          }
+        </label>
+
+        @if (hint() || helperText()) {
+          <p [class]="theme.hint.switcher">
+            {{ hint() || helperText() | translate }}
+          </p>
+        }
+      </div>
+    } @else {
+      <div
+        #container
+        [class]="theme.group"
+      >
+        <label
+          [attr.for]="for() || name() ? inputId() : null"
+          [class]="switchLabelClasses"
+        >
+          <input
+            [id]="inputId()"
+            [name]="name()"
+            type="checkbox"
+            role="switch"
+            [class]="theme.hiddenInput"
+            [disabled]="disabled()"
+            [checked]="checked()"
+            (change)="handleChange($event)"
+            (input)="handleInput($event)"
+            (blur)="handleBlur($event)"
+            (focus)="handleFocus($event)"
+            [attr.aria-invalid]="error() ? true : null"
+            [attr.aria-describedby]="error() ? name() + '-error' : null"
+          />
+          <div
+            [class]="switchTrackClasses + ' relative ' + controlOrderClasses"
+          >
+            <div [class]="switchKnobClasses"></div>
+          </div>
+          @if (label()) {
+            <span [class]="labelOrderClasses">
+              <span>{{ label() | translate }}</span>
+              @if (required()) {
+                <span [class]="theme.requiredMark">*</span>
+              }
+            </span>
+          }
+        </label>
+
+        @if (hint() || helperText()) {
+          <p [class]="theme.hint.switcher">
+            {{ hint() || helperText() | translate }}
+          </p>
+        }
+      </div>
+    }
+  } @else if (options()?.length) {
+    <div
+      #container
+      role="group"
+      [attr.aria-labelledby]="label() ? inputId() + '-label' : null"
+      [class]="
+        inline() ? theme.inlineGroup : theme.optionsGroup
+      "
+    >
+      @if (label()) {
+        <ngx-decaf-label
+          [id]="inputId() + '-label'"
+          [label]="label()"
+          [required]="required()"
+          [className]="className()"
+        />
+      }
+      @for (opt of options(); track opt.value) {
+        <label
+          [class]="
+            theme.boxLabel.base +
+            ' ' +
+            (disabled() || opt.disabled
+              ? theme.boxLabel.disabled
+              : theme.boxLabel.enabled) +
+            ' ' +
+            layoutRowClasses +
+            ' ' +
+            className()
+          "
+        >
+          <div [class]="theme.boxWrap + ' ' + controlOrderClasses">
+            <input
+              type="checkbox"
+              [value]="opt.value"
+              [checked]="isOptionChecked(opt.value)"
+              (change)="toggleOptionSelection(opt.value, $event)"
+              [disabled]="disabled() || opt.disabled"
+              [class]="theme.boxInput + ' ' + boxColorClasses"
+              [attr.aria-invalid]="error() ? true : null"
+              [attr.aria-describedby]="error() ? name() + '-error' : null"
+            />
+            @if (isOptionChecked(opt.value)) {
+              <svg
+                [class]="theme.checkIcon"
+                aria-hidden="true"
+                viewBox="0 0 12 12"
+                fill="none"
+              >
+                <path
+                  d="m2.5 6.25 2.1 2.1 4.9-4.9"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            }
+          </div>
+          <span [class]="theme.optionText + ' ' + labelOrderClasses">
+            {{ translatable() ? (opt.text | translate) : opt.text }}
+          </span>
+        </label>
+      }
+      @if (hint() || helperText()) {
+        <p [class]="theme.hint.options">
+          {{ hint() || helperText() | translate }}
+        </p>
+      }
+    </div>
+  } @else if (resolvedFormGroup) {
+    <div
+      [formGroup]="resolvedFormGroup"
+      #container
+      [class]="theme.group"
+    >
+      <label
+        [attr.for]="for() || name() ? inputId() : null"
+        [class]="
+          theme.boxLabel.base +
+          ' ' +
+          (disabled()
+            ? theme.boxLabel.disabled
+            : theme.boxLabel.enabled) +
+          ' ' +
+          layoutRowClasses +
+          ' ' +
+          className()
+        "
+      >
+        <div [class]="theme.boxWrap + ' ' + controlOrderClasses">
+          <input
+            [id]="inputId()"
+            type="checkbox"
+            [class]="theme.boxInput + ' ' + boxColorClasses"
+            [checked]="checked()"
+            (change)="handleChange($event)"
+            (input)="handleInput($event)"
+            (blur)="handleBlur($event)"
+            (focus)="handleFocus($event)"
+            [disabled]="disabled()"
+            [formControlName]="name()"
+            [attr.aria-invalid]="error() ? true : null"
+            [attr.aria-describedby]="error() ? name() + '-error' : null"
+          />
+          @if (checked() && !indeterminate()) {
+            <svg
+              [class]="theme.checkIcon"
+              aria-hidden="true"
+              viewBox="0 0 12 12"
+              fill="none"
+            >
+              <path
+                d="m2.5 6.25 2.1 2.1 4.9-4.9"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          } @else if (indeterminate()) {
+            <svg
+              [class]="theme.minusIcon"
+              aria-hidden="true"
+              viewBox="0 0 12 12"
+              fill="none"
+            >
+              <path
+                d="M2.5 6h7"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+              />
+            </svg>
+          }
+        </div>
+        @if (label()) {
+          <span [class]="theme.optionText + ' ' + labelOrderClasses">
+            <span>{{ label() | translate }}</span>
+            @if (required()) {
+              <span [class]="theme.requiredMark">*</span>
+            }
+          </span>
+        }
+      </label>
+
+      @if (hint() || helperText()) {
+        <p [class]="theme.hint.single">
+          {{ hint() || helperText() | translate }}
+        </p>
+      }
+    </div>
+  } @else {
+    <div
+      #container
+      [class]="theme.group"
+    >
+      <label
+        [attr.for]="for() || name() ? inputId() : null"
+        [class]="
+          theme.boxLabel.base +
+          ' ' +
+          (disabled()
+            ? theme.boxLabel.disabled
+            : theme.boxLabel.enabled) +
+          ' ' +
+          layoutRowClasses +
+          ' ' +
+          className()
+        "
+      >
+        <div [class]="theme.boxWrap + ' ' + controlOrderClasses">
+          <input
+            [id]="inputId()"
+            [name]="name()"
+            type="checkbox"
+            [class]="theme.boxInput + ' ' + boxColorClasses"
+            [checked]="checked()"
+            (change)="handleChange($event)"
+            (input)="handleInput($event)"
+            (blur)="handleBlur($event)"
+            (focus)="handleFocus($event)"
+            [disabled]="disabled()"
+            [attr.aria-invalid]="error() ? true : null"
+            [attr.aria-describedby]="error() ? name() + '-error' : null"
+          />
+          @if (checked() && !indeterminate()) {
+            <svg
+              [class]="theme.checkIcon"
+              aria-hidden="true"
+              viewBox="0 0 12 12"
+              fill="none"
+            >
+              <path
+                d="m2.5 6.25 2.1 2.1 4.9-4.9"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          } @else if (indeterminate()) {
+            <svg
+              [class]="theme.minusIcon"
+              aria-hidden="true"
+              viewBox="0 0 12 12"
+              fill="none"
+            >
+              <path
+                d="M2.5 6h7"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+              />
+            </svg>
+          }
+        </div>
+        @if (label()) {
+          <span [class]="theme.optionText + ' ' + labelOrderClasses">
+            <span>{{ label() | translate }}</span>
+            @if (required()) {
+              <span [class]="theme.requiredMark">*</span>
+            }
+          </span>
+        }
+      </label>
+
+      @if (hint() || helperText()) {
+        <p [class]="theme.hint.single">
+          {{ hint() || helperText() | translate }}
+        </p>
+      }
+    </div>
+  }
+}

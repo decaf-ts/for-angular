@@ -1,0 +1,72 @@
+# DcfShellComponent
+
+`DcfShellComponent` (`ngx-decaf-shell`) renders the shared app shell: Ionic split pane, route-driven
+`ngx-decaf-imenu`, shared header, and router outlet. It contains no `ion-app`; the application root
+owns the single Ionic root element.
+
+## Current app wiring
+
+The shell is rendered by `src/app/shell/app.component`, outside the `AppRoutes` route table.
+`AppRoutes` contains only route declarations decorated with `@uiroutes()` and `@uipage()` (plus optional `@uiguard()`). Do not
+describe the shell as a route parent. The shell component remains available to applications that
+choose to host it around their outlet.
+
+## Inputs and behavior
+
+`model` accepts a `ShellModel` instance or registered name; `modelId` can request a repository
+record; `className` adds classes to the content column. The resolved `shellModel()` feeds nested
+menu/header/logo inputs. `NgxMenuService.visible()` controls the menu, while
+`NgxMenuService.headerVisible()` controls the header independently. Route `showMenu` and
+`showHeader` flags resolve from the deepest active route that defines each flag; both default to
+visible, and `showHeader` does not depend on `showMenu`.
+
+`ShellHeader({ mobileOnly: true })` hides the header while the side menu is always visible
+(`ShellMenu.when`), keeping it on small screens for the menu toggle. Theme and language buttons are
+hidden with it on large screens.
+
+A `modelId` read pins the inherited operation to `read`. If no repository resolves, the model
+class defaults remain. Async writes stop after destruction.
+
+## Menu route filter
+
+The shell reads global config from `provideDecafMenu({ handlers })` and binds `build`, `filter`, and
+`refresh` to the three individual menu inputs. `ShellModel.menu.filterHandler` takes precedence over
+the global filter. A standalone menu does not read global config. The shell model filter is a
+runtime function, so it requires a `ShellModel` instance passed through `[model]`; repository
+records cannot serialize it. The menu applies the filter before the build handler. Custom build
+handlers receive filtered routes.
+
+```typescript
+// The shell binds these config handlers to individual menu inputs.
+provideDecafMenu({ handlers: { filter: routeFilter } });
+```
+
+```html
+<!-- Standalone menu configuration; global config is not read -->
+<ngx-decaf-imenu contentId="main-content" [filterHandler]="routeFilter" />
+```
+
+```typescript
+const shellModel = new ShellModel({
+  menu: new ShellMenu({ filterHandler: routeFilter }),
+});
+```
+
+```html
+<ngx-decaf-shell [model]="shellModel" />
+```
+
+## Menu footer
+
+`provideDecafMenu({ footer: MyFooterComponent })` renders `MyFooterComponent` via
+`ngComponentOutlet` inside the menu's `menuFooter` slot (replacing any `footer: true` route items).
+When `footer` is omitted, the shell leaves `menuFooter` unprojected so `footer: true` route items
+render as fallback content. The footer component receives no inputs; inject `NgxMenuService` (for
+`collapsed()` / `fixed()`) or style via `:host-context(.dcf-collapsed)`.
+
+## Theme and specs
+
+`shellTheme` defines `shell`, `shellFull`, `header`, and `content` slots. The shell spec asserts the
+rendered structure, model updates, visibility bridge, state bridge, and each slot. Route visibility
+resolution lives in `src/lib/services/menu.service.spec.ts`; route shape lives in
+`src/app/shell/app.routes.spec.ts`.

@@ -1,0 +1,80 @@
+# DcfInputFieldComponent (`ngx-decaf-input`)
+
+Guide for LLM agents using this component. Read this before writing consumer code or
+touching the component internals.
+
+## What it is
+
+General-purpose text/number input element. Extends `DcfFormFieldDirective`; supports
+the HTML5 input types, validation-state styling (error/success/disabled), reactive
+form binding in both group and standalone modes, inline clear button and hint text.
+This is the workhorse input the CRUD field adapter dispatches to for the default
+(text) branch. Registered for dynamic rendering via `@Dynamic()`.
+
+## Consumer API
+
+```html
+<ngx-decaf-input
+  [name]="'email'"
+  [type]="'email'"           <!-- HTML5 types; default 'text' -->
+  [formGroup]="group" [formControl]="ctrl"  <!-- form branch when a group resolves -->
+  [label]="'Email'" [required]="true"
+  [placeholder]="'you@x.com'"  <!-- translated -->
+  [size]="'small'"             <!-- 'small' (h-9) | 'default' (h-11, default) | 'large' (h-14) -->
+  [minlength]="3" [maxlength]="80"
+  [min]="0" [max]="10" [step]="1"
+  [pattern]="pattern"
+  [spellcheck]="false" [autocomplete]="'off'" [inputmode]="'email'"
+  [autofocus]="false"
+  [clearInput]="true"          <!-- force the inline clear button even when required -->
+  [ariaDescribedBy]="'email-help'" <!-- description IDs; combined with the error ID -->
+  [hint]="'Used for sign-in'"  <!-- or helperText; translated -->
+  [operation]="operation()"    <!-- READ/DELETE or [readonly] -> plain text view -->
+  (inputEvent)="onInput($event)"   <!-- { value: raw string, event } -->
+  (changeEvent)="onChange($event)" <!-- committed value; Ionic detail shape -->
+  (blurEvent)=".." (focusEvent)=".."/>
+```
+
+- Validation-state classes: `error` -> error border/ring, `success` -> success
+  border/ring, `disabled` -> muted/opacity, else the neutral focus-primary set
+  (see the `elementClass` override). Focus contract (single indicator, do not
+  regress): the control carries `focus:outline-none` (browser default outline
+  suppressed), the strong focus border (`focus:border-primary-500` /
+  `dark:focus:border-primary-300`) and the `focus:ring-3` glow width — the ring
+  color utility alone renders nothing.
+- `size` accepts `InputFieldSize`: `'small' | 'default' | 'large'`. Its height,
+  font size and line height are `h-9 text-sm leading-5`, `h-11 text-sm leading-5`
+  and `h-14 text-base leading-6`, respectively.
+- Clear button shows only when a value exists, not disabled/readonly, and (`clearInput`
+  or not required); it runs the inherited `handleClearValue`.
+
+### Behavior contracts
+
+- `type="number"` coercion: `value` receives a number (empty string -> `null`) while
+  `inputEvent`/`changeEvent` details keep the RAW string value — the split is
+  deliberate, both spec-pinned paths exist.
+- READ/DELETE operations and `readonly` render label + `value() || '-'`; readonly
+  inputs also set the `readonly` attribute in edit branches.
+- Two template branches: `resolvedFormGroup` (formControlName) and standalone
+  (name-bound input, `disabled()` forwarded).
+
+## Gotchas (do not regress)
+
+1. **Event details carry the raw string even for `type="number"`** — consumers
+   converting again would double-coerce; the `value` signal is the numeric side.
+2. Use `size="small"` for the compact field; the former `'sm'` and `'md'` values
+   are not part of `InputFieldSize`.
+3. The password variant is a separate component (`ngx-decaf-password-field`); the crud
+   field dispatches on `type` — do not grow this component into it.
+
+## Testing
+
+Spec: `input-field.component.spec.ts` — creation, error/success/disabled classes,
+default type, label rendering, password type acceptance, all four event outputs, and
+the theme contract (readonly, standalone and form-group branches, hint slot). Run:
+
+```bash
+npm test -- --include="**/input-field.component.spec.ts"
+```
+
+Stories: `src/stories/input-field.stories.ts`.

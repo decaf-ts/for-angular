@@ -1,0 +1,96 @@
+<div
+  role="status"
+  aria-live="polite"
+  [class]="elementClass"
+  [ngClass]="sizeClasses()"
+  [style.width.px]="pixelSize()"
+  [style.height.px]="pixelSize()"
+>
+  @if (resolvedName() === 'crescent') {
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      class="dcf-spinner-svg"
+      [ngClass]="svgClasses()"
+      [style.animation-duration.ms]="duration()"
+      [style.animation-play-state]="playState()"
+      aria-hidden="true"
+    >
+      <circle
+        class="dcf-spinner-crescent-track"
+        [ngClass]="theme.crescentTrack"
+        cx="12"
+        cy="12"
+        [attr.r]="crescentRadius()"
+        stroke="currentColor"
+        [attr.stroke-width]="stroke()"
+      />
+      <path
+        [attr.d]="crescentArcPath()"
+        stroke="currentColor"
+        [attr.stroke-width]="stroke()"
+        stroke-linecap="round"
+        [style.animation-duration.ms]="duration()"
+        [style.animation-play-state]="playState()"
+      />
+    </svg>
+  } @else if (resolvedName() === 'dots') {
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      class="dcf-spinner-svg"
+      [ngClass]="svgClasses()"
+      aria-hidden="true"
+    >
+      <circle
+        class="dcf-spinner-dot"
+        [ngClass]="theme.variants.dots"
+        cx="6"
+        cy="13"
+        [attr.r]="stroke()"
+        fill="currentColor"
+        [style.animation-duration.ms]="duration()"
+        [style.animation-play-state]="playState()"
+      />
+      <circle
+        class="dcf-spinner-dot"
+        [ngClass]="theme.variants.dots"
+        cx="12"
+        cy="13"
+        [attr.r]="stroke()"
+        fill="currentColor"
+        [style.animation-duration.ms]="duration()"
+        [style.animation-play-state]="playState()"
+      />
+      <circle
+        class="dcf-spinner-dot"
+        [ngClass]="theme.variants.dots"
+        cx="18"
+        cy="13"
+        [attr.r]="stroke()"
+        fill="currentColor"
+        [style.animation-duration.ms]="duration()"
+        [style.animation-play-state]="playState()"
+      />
+    </svg>
+  } @else {
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      class="dcf-spinner-svg"
+      [ngClass]="svgClasses()"
+      aria-hidden="true"
+    >
+      <circle
+        cx="12"
+        cy="12"
+        r="10"
+        fill="currentColor"
+        [ngClass]="theme.variants.pulse"
+        [style.animation-duration.ms]="duration()"
+        [style.animation-play-state]="playState()"
+      />
+    </svg>
+  }
+  <span class="sr-only">{{ resolvedLabel() }}</span>
+</div>

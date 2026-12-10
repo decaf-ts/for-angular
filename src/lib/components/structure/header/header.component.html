@@ -1,0 +1,51 @@
+<header [class]="theme.header + ' ' + elementClass()">
+  @if (showMenuButton()) {
+    <ngx-decaf-button
+      [class]="theme.menuToggle"
+      fill="clear"
+      shape="round"
+      className="text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/[0.03] dark:hover:text-gray-300"
+      [ariaLabel]="'menu.collapse' | translate"
+      (clickEvent)="handleMenuToggle()"
+    >
+      <ngx-decaf-icon name="menu-deep" />
+    </ngx-decaf-button>
+  }
+  @if (showBackButton()) {
+    <ngx-decaf-button
+      [class]="theme.backButton"
+      fill="clear"
+      shape="round"
+      className="text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/[0.03] dark:hover:text-gray-300"
+      [ariaLabel]="'component.crud_form.back' | translate"
+      (clickEvent)="handleNavigationBack()"
+    >
+      <ngx-decaf-icon name="chevron-left" />
+    </ngx-decaf-button>
+  }
+  <ng-content select="[slot='start']" />
+  @if (title()) {
+    <h1 [class]="theme.title">
+      {{ title() }}
+    </h1>
+  }
+
+  <div [class]="theme.controls">
+    @if (showSearch()) {
+      <ngx-decaf-searchbar
+        [class]="searchClass()"
+        [showShortcutBadge]="true"
+      />
+    }
+    @if (showThemeButton()) {
+      <ngx-decaf-theme-toggle-button [class]="theme.themeToggle" />
+    }
+    @if (showLangButton()) {
+      <ngx-decaf-lang-toggle-button
+        [class]="theme.themeToggle"
+        [mode]="showLangButton() === 'full' ? 'full' : 'icon'"
+      />
+    }
+  </div>
+  <ng-content select="[slot='end']" />
+</header>

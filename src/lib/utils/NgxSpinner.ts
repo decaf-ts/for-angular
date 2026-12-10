@@ -1,290 +1,227 @@
-import { IDecafSpinner } from '@decaf-ts/ui-decorators';
-import type { LoadingOptions } from '@ionic/angular/standalone';
-import { loadingController } from '@ionic/core';
-import { getLogger } from '../engine/helpers';
+import type { DcfLoadingComponent } from '../components/loading/loading.component';
+import type { EnvironmentInjector, Type } from '@angular/core';
+import { DEFAULT_SPINNER_OPTIONS } from '../shared/constants';
+import { getLogger } from '../shared/helpers';
+import type { DecafSpinnerOptions, IDecafSpinner } from '../shared/types';
 
 /**
  * @module lib/utils/NgxSpinner
- * @description Loading overlay utility for Ionic Angular applications.
- * @summary Exposes the `NgxSpinner` singleton helper and the `getNgxSpinner()` factory used
- * to manage Ionic loading overlays with progress updates, message changes, and safe dismissal.
- * The module centralizes loading state so components can request a shared spinner instance
- * instead of handling overlay lifecycles directly.
+ * @description Loading overlay helper backed by the first-party loading component.
+ * @summary Exposes the `NgxSpinner` singleton and the `getNgxSpinner()` factory used by the
+ * rendering engine to show, update and dismiss a single shared loading overlay rendered by
+ * {@link DcfLoadingComponent}.
  */
 
-/**
- * @description Cached singleton factory instance for the loading utility.
- * @summary Holds the shared `NgxSpinner` reference returned by `getNgxSpinner()`. This
- * ensures the application reuses the same loading controller wrapper across calls and
- * avoids competing overlays or inconsistent progress state.
- *
- * @private
- * @type {NgxSpinner}
- */
-let instance: NgxSpinner;
+/** @description Cached singleton returned by {@link getNgxSpinner}. */
+let instance: NgxSpinner | undefined;
 
 /**
- * @description Loading overlay manager for Ionic UI flows.
- * @summary Wraps `loadingController` with a singleton-friendly API for showing, updating,
- * and dismissing loading overlays. It keeps track of the active message and progress value
- * so callers can update the same overlay instead of creating new ones.
- *
+ * @description In-flight presentation promise serializing concurrent show calls.
+ * @summary Module-level lock (the helper is a singleton) preventing overlapping overlay creation
+ * while allowing later calls to update the message.
+ */
+let inFlightShow: Promise<void> | undefined;
+
+/**
+ * @description Loading overlay manager for first-party UI flows.
+ * @summary Keeps a single overlay alive across calls, tracking its message and progress so
+ * callers update the existing spinner instead of stacking new ones.
  * @class NgxSpinner
+ * @param {Partial<DecafSpinnerOptions>} [options={}] - Default loading overlay options.
  * @implements {IDecafSpinner}
+ * @example
+ * ```typescript
+ * const spinner = getNgxSpinner();
+ * await spinner.show('Loading data...');
+ * await spinner.update('Processing...', 50);
+ * await spinner.remove();
+ * ```
  */
 export class NgxSpinner implements IDecafSpinner {
   /**
-   * @description Active Ionic loading element reference.
-   * @summary Stores the overlay currently presented to the user so it can be updated or
-   * dismissed later. The value is `undefined` when no spinner is visible.
-   *
-   * @private
-   * @type {HTMLIonLoadingElement | undefined}
-   * @memberOf NgxSpinner
+   * @description Loading overlay currently presented, or `undefined` when none is visible.
+   * @summary Tracks the single loading overlay managed by this helper.
    */
-  private instance!: HTMLIonLoadingElement | undefined;
+  private overlay?: DcfLoadingComponent;
 
   /**
-   * @description Current loading message.
-   * @summary Mirrors the latest message shown by the overlay so follow-up updates can reuse
-   * it when progress mode is enabled.
-   *
-   * @private
-   * @type {string}
-   * @memberOf NgxSpinner
+   * @description Latest message shown, reused by progress updates.
+   * @summary Preserves the current status text when a progress-only update is requested.
    */
-  private message!: string;
+  private message = '';
 
   /**
-   * @description Current progress percentage for the visible overlay.
-   * @summary Tracks the last emitted progress value so callers can advance the spinner in
-   * controlled increments without regressing or exceeding the expected range.
-   *
-   * @private
-   * @type {number}
-   * @default 0
-   * @memberOf NgxSpinner
+   * @description Last progress percentage emitted for the visible overlay.
+   * @summary Prevents numeric progress updates from moving backwards.
    */
-  private progress: number = 0;
+  private progress = 0;
 
   /**
-   * @description Default Ionic loading configuration.
-   * @summary Provides the baseline overlay styling and behavior used whenever no explicit
-   * options are supplied. Callers can override individual fields per invocation.
-   *
-   * @private
-   * @type {LoadingOptions}
-   * @memberOf NgxSpinner
+   * @description Overlay defaults merged into every `show()` call.
+   * @summary Stores the instance-level configuration applied before per-call overrides.
    */
-  private options: LoadingOptions = {
-    cssClass: 'aeon-loading',
-    duration: undefined,
-    message: 'Loading...',
-    spinner: 'crescent',
-    backdropDismiss: false,
-    showBackdrop: true,
-    animated: true,
-  };
+  private readonly options: DecafSpinnerOptions;
+
+  /** Lazy import avoids the engine → helper → component → engine module cycle. */
+  private readonly loading: Promise<Type<DcfLoadingComponent>> = import('../components/loading/loading.component').then(
+    (module) => module.DcfLoadingComponent
+  );
+
+  constructor(options: Partial<DecafSpinnerOptions> = {}) {
+    this.options = { ...DEFAULT_SPINNER_OPTIONS, ...options };
+  }
 
   /**
-   * @description Checks whether a loading overlay is visible.
-   * @summary Returns `true` when the singleton has an active Ionic loading element and
-   * `false` otherwise. Useful for preventing duplicate overlays before starting a new task.
-   *
-   * @returns {boolean} True if loading overlay is visible, false otherwise
-   * @memberOf NgxSpinner
-   *
-   * @example
-   * ```typescript
-   * const loading = getCmxLoading();
-   *
-   * if (!loading.isVisible()) {
-   *   await loading.show('Loading data...');
-   * }
-   *
-   * // Conditional operations based on loading state
-   * if (loading.isVisible()) {
-   *   await loading.update('Processing...', 50);
-   * }
-   * ```
+   * @description Reports whether an overlay is currently visible.
+   * @summary Checks whether the helper currently owns a presented loading overlay.
+   * @return {boolean} True when a loading overlay is presented.
    */
   isVisible(): boolean {
-    return !!this.instance;
+    return !!this.overlay;
   }
 
   /**
-   * @description Presents the loading overlay with a message and optional options.
-   * @summary Creates the overlay on first call and reuses the existing one on subsequent
-   * calls. When a loading object is passed as the first argument, its message becomes the
-   * displayed text and the remaining fields are treated as options.
-   *
-   * @param {string | LoadingOptions} message - Message text or a full loading options object
-   * @param {LoadingOptions} [options] - Optional configuration for the loading overlay
-   * @returns {Promise<void>} Promise that resolves when the loading overlay is displayed
-   * @memberOf NgxSpinner
-   *
-   * @example
-   * ```typescript
-   * const loading = getCmxLoading();
-   *
-   * // Simple loading with message
-   * await loading.show('Loading...');
-   *
-   * // Loading with custom options
-   * await loading.show('Processing data...', {
-   *   duration: 5000,
-   *   spinner: 'bubbles',
-   *   cssClass: 'custom-loading'
-   * });
-   *
-   * // Loading with backdrop dismiss
-   * await loading.show('Please wait...', {
-   *   backdropDismiss: true
-   * });
-   * ```
+   * @description Presents the loading overlay, or updates it when one is already visible.
+   * @summary Serializes presentation, updates an existing overlay, and applies effective options to a new overlay.
+   * When a show call is already in flight, concurrent calls apply only their message, not their options.
+   * @param {string | DecafSpinnerOptions} message - Message text, or a full options object whose
+   * `message` becomes the displayed text
+   * @param {DecafSpinnerOptions} [options] - Overlay configuration overrides
+   * @return {Promise<void>} Resolves once the overlay is presented.
    */
-  async show(message: string | LoadingOptions, options?: LoadingOptions): Promise<void> {
+  async show(message?: string | DecafSpinnerOptions, options?: DecafSpinnerOptions): Promise<void> {
     if (typeof message === 'object') {
       options = message;
-      message = options.message as string;
+      message = options['message'];
     }
-    try {
-      this.message = message;
-      if (this.isVisible()) return this.update(message);
-      this.instance = (await loadingController.create(
-        await this.getOptions(options, message)
-      )) as HTMLIonLoadingElement;
-      await this.instance.present();
-    } catch (error: unknown) {
-      getLogger(this.show).error((error as Error)?.message || String(error));
+    const visibleMessage = typeof message === 'string' && message.trim() ? message : undefined;
+    this.message = visibleMessage ?? '';
+    if (inFlightShow) {
+      await inFlightShow;
+      return this.update(visibleMessage);
     }
-  }
-
-  /**
-   * @description Updates the overlay message and optionally advances progress.
-   * @summary Reuses the current loading element when one is visible, otherwise opens a new
-   * one with a fallback duration. A numeric second argument advances the stored progress,
-   * while `true` treats the first argument as the progress label suffix.
-   *
-   * @param {string} message - The new message to display
-   * @param {boolean | number} [isProgressUpdate=false] - Progress update mode or percentage value
-   * @returns {Promise<void>} Promise that resolves when the update is complete
-   * @memberOf NgxSpinner
-   *
-   * @example
-   * ```typescript
-   * const loading = getCmxLoading();
-   * await loading.show('Starting process...');
-   *
-   * // Simple message update
-   * await loading.update('Processing data...');
-   *
-   * // Progress update with percentage
-   * await loading.update('Loading files...', 25);
-   * await loading.update('Processing files...', 50);
-   * await loading.update('Finalizing...', 90);
-   *
-   * // Progress update with boolean flag
-   * await loading.update('75', true); // Shows "Original Message (75%)"
-   * ```
-   */
-  async update(message: string, isProgressUpdate: boolean | number = false): Promise<void> {
-    if (!this.instance) return await this.show(message, { duration: 5000 });
-
-    if (isProgressUpdate) {
-      if (typeof isProgressUpdate === 'number' && Number(isProgressUpdate)) {
-        if (isProgressUpdate <= this.progress) isProgressUpdate = this.progress + 10;
-        this.progress = isProgressUpdate;
-        if (this.progress > 100) this.progress = 99;
-        this.instance.message = `${message} (${this.progress}%)`;
-      } else {
-        this.instance.message = `${this.message} (${message}%)`;
+    const presentation = (async () => {
+      try {
+        if (this.isVisible()) return await this.update(visibleMessage);
+        const effective = await this.getOptions(options, visibleMessage);
+        const { injector, cssClass, ...loadingOptions } = effective as DecafSpinnerOptions & {
+          injector?: EnvironmentInjector;
+        };
+        const LoadingComponent = await this.loading;
+        const { NgxRenderingEngine } = await import('../engine/NgxRenderingEngine');
+        const componentInjector = NgxRenderingEngine.injectProviders(LoadingComponent, injector);
+        const optionKeys = [
+          'overlayIndex',
+          'id',
+          'spinner',
+          'spinnerColor',
+          'message',
+          'className',
+          'showBackdrop',
+          'backdropDismiss',
+          'duration',
+          'translucent',
+          'animated',
+          'keyboardClose',
+          'htmlAttributes',
+        ] as const;
+        const props: Record<string, unknown> = {};
+        for (const key of optionKeys) {
+          if (loadingOptions[key] !== undefined) props[key] = loadingOptions[key];
+        }
+        const className = cssClass ?? props['className'];
+        if (className !== undefined) props['className'] = className;
+        const overlay = NgxRenderingEngine.createHostComponent<DcfLoadingComponent>(
+          LoadingComponent,
+          props,
+          componentInjector
+        );
+        this.overlay = overlay;
+        overlay.didDismissEvent.subscribe(() => {
+          setTimeout(() => NgxRenderingEngine.destroyHostComponent(overlay), 50);
+        });
+        await overlay.present();
+      } catch (error: unknown) {
+        getLogger(this.show).error((error as Error)?.message || String(error));
       }
-    } else {
-      this.message = this.instance.message = message;
+    })();
+    inFlightShow = presentation;
+    try {
+      await presentation;
+    } finally {
+      inFlightShow = undefined;
     }
   }
 
   /**
-   * @description Dismisses the current loading overlay.
-   * @summary Clears the cached overlay reference, resets progress, and dismisses the visible
-   * Ionic loading element if one exists.
-   *
-   * @returns {Promise<void>} Promise that resolves when the loading overlay is removed
-   * @memberOf NgxSpinner
-   *
-   * @example
-   * ```typescript
-   * const loading = getCmxLoading();
-   * await loading.show('Loading...');
-   *
-   * // Perform some async operation
-   * await performDataOperation();
-   *
-   * // Remove loading overlay
-   * await loading.remove();
-   *
-   * // Safe to call even if no loading is present
-   * await loading.remove(); // Logs warning but doesn't throw error
-   * ```
+   * @description Updates the overlay message, optionally advancing progress.
+   * @summary Opens a new overlay when none is visible. A numeric `isProgressUpdate` sets the
+   * percentage (never regressing, capped at 99); `true` treats `message` as the percentage.
+   * @param {string} message - The new message to display
+   * @param {boolean | number} [isProgressUpdate] - Progress percentage, or progress-label mode
+   * @return {Promise<void>} Resolves once the overlay is updated.
+   */
+  async update(message?: string, isProgressUpdate: boolean | number = false): Promise<void> {
+    const visibleMessage = typeof message === 'string' && message.trim() ? message : undefined;
+    if (!this.overlay) return await this.show(visibleMessage, { duration: 5000 });
+
+    if (!isProgressUpdate) {
+      this.message = visibleMessage ?? '';
+      this.overlay.message.set(visibleMessage);
+      return;
+    }
+
+    if (typeof isProgressUpdate === 'number') {
+      if (isProgressUpdate <= this.progress) isProgressUpdate = this.progress + 10;
+      this.progress = Math.min(isProgressUpdate, 99);
+      this.overlay.message.set(
+        visibleMessage ? `${visibleMessage} (${this.progress}%)` : `Progress (${this.progress}%)`
+      );
+      return;
+    }
+
+    this.overlay.message.set(
+      visibleMessage
+        ? this.message
+          ? `${this.message} (${visibleMessage}%)`
+          : `Progress (${visibleMessage}%)`
+        : this.message || 'Progress'
+    );
+  }
+
+  /**
+   * @description Dismisses the overlay and resets progress.
+   * @summary Clears the tracked overlay and progress state, safely handling an already-empty spinner.
+   * @return {Promise<void>} Resolves once the overlay is removed. Safe to call when none exists.
    */
   async remove(): Promise<void> {
-    const loading = this.instance;
-    this.instance = undefined;
+    const overlay = this.overlay;
+    this.overlay = undefined;
     this.progress = 0;
-    if (loading) {
-      await loading.dismiss();
-    }
+    if (overlay) await overlay.dismiss();
   }
 
   /**
-   * @description Merges custom loading options with the defaults.
-   * @summary Produces the final overlay configuration by combining the class defaults,
-   * caller-provided overrides, and the effective message value.
-   *
-   * @param {LoadingOptions} [options={}] - Custom loading options to merge
-   * @param {string} [message] - Optional message to override options.message
-   * @returns {LoadingOptions} The merged configuration object
-   * @memberOf NgxSpinner
-   *
-   * @example
-   * ```typescript
-   * // Internal usage - automatically called by show() method
-   * const config = await loading.getOptions({
-   *   duration: 3000,
-   *   spinner: 'bubbles'
-   * }, 'Custom message');
-   *
-   * // Result: default options + custom options + message override
-   * ```
+   * @description Merges caller options over the defaults.
+   * @summary Produces the effective loading configuration forwarded to
+   * {@link NgxRenderingEngine.createHostComponent}.
+   * @param {DecafSpinnerOptions} [options] - Custom overlay options
+   * @param {string} [message] - Message overriding `options.message`
+   * @return {Promise<DecafSpinnerOptions>} The merged configuration.
    */
-  async getOptions(options: LoadingOptions = {}, message?: string): Promise<LoadingOptions> {
-    return Object.assign({}, this.options, options, {
-      message: message || this.options['message'],
-    });
+  async getOptions(options: DecafSpinnerOptions = {}, message?: string): Promise<DecafSpinnerOptions> {
+    const resolvedMessage = message ?? options['message'];
+    return {
+      ...this.options,
+      ...options,
+      message: typeof resolvedMessage === 'string' && resolvedMessage.trim() ? resolvedMessage : undefined,
+    };
   }
 
   /**
-   * @description Retrieves the current loading message.
-   * @summary Returns the latest message tracked by the spinner instance so callers can
-   * inspect the overlay state without accessing the Ionic element directly.
-   *
-   * @returns {Promise<string>} Promise resolving to the current loading message
-   * @memberOf NgxSpinner
-   *
-   * @example
-   * ```typescript
-   * const loading = getCmxLoading();
-   * await loading.show('Processing...');
-   *
-   * const currentMessage = await loading.getMessage();
-   * console.log('Current loading message:', currentMessage); // "Processing..."
-   *
-   * // Useful for debugging or state management
-   * if (await loading.getMessage() === 'Processing...') {
-   *   await loading.update('Almost done...', 90);
-   * }
-   * ```
+   * @description Returns the message currently tracked by the spinner.
+   * @summary Exposes the latest status text independently of the overlay element.
+   * @return {Promise<string>} The current loading message.
    */
   async getMessage(): Promise<string> {
     return this.message;
@@ -292,34 +229,14 @@ export class NgxSpinner implements IDecafSpinner {
 }
 
 /**
- * @description Returns the shared `NgxSpinner` instance.
- * @summary Lazily creates the singleton on first call and reuses it afterwards. The
- * optional options argument is accepted for API compatibility but does not alter the
- * cached instance once it exists.
- *
- * @param {Partial<LoadingOptions>} [options={}] - Optional spinner configuration placeholder
- * @returns {NgxSpinner} The singleton NgxSpinner instance
- * @memberOf NgxSpinner
- *
- * @example
- * ```typescript
- * // Get the singleton instance
- * const loading = getCmxLoading();
- *
- * // All calls return the same instance
- * const loading1 = getCmxLoading();
- * const loading2 = getCmxLoading();
- * console.log(loading1 === loading2); // true
- *
- * // Use throughout the application
- * await loading.show('Loading...');
- * // ... later in another component ...
- * await getCmxLoading().update('Still loading...', 50);
- * ```
+ * @description Returns the shared spinner helper.
+ * @summary Creates the singleton on first call; options passed afterwards are ignored because
+ * the instance already exists.
+ * @param {Partial<DecafSpinnerOptions>} [options] - Configuration applied on first creation only
+ * @return {NgxSpinner} The singleton instance.
+ * @memberOf module:lib/utils/NgxSpinner
  */
-export function getNgxSpinner(options: Partial<LoadingOptions> = {}): NgxSpinner {
-  if (!instance) {
-    instance = new NgxSpinner();
-  }
+export function getNgxSpinner(options: Partial<DecafSpinnerOptions> = {}): NgxSpinner {
+  if (!instance) instance = new NgxSpinner(options);
   return instance;
 }

@@ -1,0 +1,136 @@
+@if (
+  operation() === OperationKeys.READ ||
+  operation() === OperationKeys.DELETE ||
+  readonly()
+) {
+  <div [class]="theme.readonlyGroup">
+    @if (label()) {
+      <ngx-decaf-label
+        [for]="inputId()"
+        [label]="label()"
+        [className]="className()"
+      />
+    }
+    <div [class]="theme.readonlyText">
+      <span>{{ value() || '-' }}</span>
+    </div>
+  </div>
+} @else {
+  @if (resolvedFormGroup) {
+    @if (label()) {
+      <ngx-decaf-label
+        [for]="inputId()"
+        [label]="label()"
+        [required]="required()"
+        [className]="className()"
+      />
+    }
+    <div
+      [class]="theme.group.form"
+      [formGroup]="resolvedFormGroup"
+      #container
+    >
+      <input
+        #dateInput
+        [id]="inputId()"
+        [placeholder]="placeholder() ? (placeholder() | translate) : ''"
+        [ngClass]="elementClass"
+        [formControlName]="name()"
+        autocomplete="off"
+        [attr.readonly]="readonly() ? true : null"
+        [attr.aria-invalid]="error() ? true : null"
+        [attr.aria-describedby]="error() ? name() + '-error' : null"
+      />
+
+      @if (
+        (clearInput() || (!required() && value())) &&
+        value() &&
+        !disabled() &&
+        !readonly()
+      ) {
+        <button
+          type="button"
+          (click)="handleClearValue($event)"
+          [class]="theme.clearButton"
+          [attr.aria-label]="'component.date_picker.clear' | translate"
+        >
+          <span
+            [class]="theme.clearIcon"
+            aria-hidden="true"
+          ></span>
+        </button>
+      }
+
+      <span [class]="theme.iconWrap">
+        <span
+          aria-hidden="true"
+          [class]="theme.icon"
+        ></span>
+      </span>
+
+      @if (hint() || helperText()) {
+        <p [class]="theme.hint">
+          {{ hint() || helperText() | translate }}
+        </p>
+      }
+    </div>
+  } @else {
+    @if (label()) {
+      <ngx-decaf-label
+        [for]="inputId()"
+        [label]="label()"
+        [required]="required()"
+        [className]="className()"
+      />
+    }
+    <div
+      [class]="theme.group.standalone"
+      #container
+    >
+      <input
+        #dateInput
+        [id]="inputId()"
+        [name]="name()"
+        [placeholder]="placeholder() ? (placeholder() | translate) : ''"
+        [ngClass]="elementClass"
+        [disabled]="disabled()"
+        autocomplete="off"
+        [attr.readonly]="readonly() ? true : null"
+        [attr.aria-invalid]="error() ? true : null"
+        [attr.aria-describedby]="error() ? name() + '-error' : null"
+      />
+
+      @if (
+        (clearInput() || (!required() && value())) &&
+        value() &&
+        !disabled() &&
+        !readonly()
+      ) {
+        <button
+          type="button"
+          (click)="handleClearValue($event)"
+          [class]="theme.clearButton"
+          [attr.aria-label]="'component.date_picker.clear' | translate"
+        >
+          <span
+            [class]="theme.clearIcon"
+            aria-hidden="true"
+          ></span>
+        </button>
+      }
+
+      <span [class]="theme.iconWrap">
+        <span
+          aria-hidden="true"
+          [class]="theme.icon"
+        ></span>
+      </span>
+
+      @if (hint() || helperText()) {
+        <p [class]="theme.hint">
+          {{ hint() || helperText() | translate }}
+        </p>
+      }
+    </div>
+  }
+}

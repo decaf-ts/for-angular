@@ -1,87 +1,380 @@
 /**
- * @module module:lib/components/crud-form/crud-form.component
- * @description CRUD form component module.
- * @summary Provides `CrudFormComponent` — a wrapper that composes dynamic form
- * fields and layout to produce create/read/update/delete forms with validation
- * and submission handling.
- *
- * @link {@link CrudFormComponent}
+ * @module lib/components/crud-form/crud-form.component
+ * @description Dynamic CRUD form container component.
+ * @summary Provides {@link DcfCrudFormComponent} which extends {@link DcfFormDirective} and
+ * coordinates reactive form group binding, nested layout rendering via {@link DcfLayoutComponent},
+ * validation before submission, and `submitEvent` emission for dispatch by the inherited model
+ * directive.
  */
-
-import { Component, Input, OnInit } from '@angular/core';
-import { ReactiveFormsModule } from '@angular/forms';
+import { CommonModule } from '@angular/common';
+import {
+  ApplicationRef,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  model,
+  OnChanges,
+  OnInit,
+  output,
+  signal,
+  SimpleChanges,
+} from '@angular/core';
+import { FormGroup, ReactiveFormsModule } from '@angular/forms';
+import type { Router } from '@angular/router';
 import { OperationKeys } from '@decaf-ts/db-decorators';
+import { Model } from '@decaf-ts/decorator-validation';
 import { ComponentEventNames } from '@decaf-ts/ui-decorators';
-import { IonButton } from '@ionic/angular/standalone';
 import { TranslatePipe } from '@ngx-translate/core';
-import { DefaultFormButtonsOptions } from '../../engine/constants';
+import { DcfFormDirective } from '../../directives/form/form.directive';
 import { Dynamic } from '../../engine/decorators';
-import { NgxFormDirective } from '../../engine/NgxFormDirective';
-import { IconComponent } from '../icon/icon.component';
-import { LayoutComponent } from '../layout/layout.component';
+import type { RenderDefinition } from '../../engine/types';
+import type { IDcfRenderSession } from '../../engine/interfaces';
+import { isDefinitionVisibilityHidden } from '../../shared/helpers';
+import { DcfButtonComponent } from '../button/button.component';
+import { DcfCrudFieldComponent } from '../crud-field/crud-field.component';
+import { DcfLayoutComponent } from '../layout/layout.component';
+import type { ICrudFormTheme } from './theme';
+import { crudFormTheme } from './theme';
 
-import { getModelAndRepository } from '../../engine/helpers';
-
+/**
+ * @description Standalone CRUD form component managing dynamic form layout and submissions.
+ * @summary Extends {@link DcfFormDirective} to bind reactive forms, render nested child definitions
+ * using {@link DcfLayoutComponent}, and emit validated submit events for the inherited model
+ * directive to dispatch.
+ *
+ * @class DcfCrudFormComponent
+ * @extends {DcfFormDirective}
+ * @implements {OnInit}
+ * @memberOf module:lib/components/crud-form/crud-form.component
+ * @category Decorators
+ */
 @Dynamic()
 @Component({
-  standalone: true,
   selector: 'ngx-decaf-crud-form',
   templateUrl: './crud-form.component.html',
-  styleUrls: ['./crud-form.component.scss'],
-  imports: [TranslatePipe, ReactiveFormsModule, LayoutComponent, IonButton, IconComponent],
-  host: { '[attr.id]': 'uid' },
+  styleUrl: './crud-form.component.scss',
+  imports: [CommonModule, ReactiveFormsModule, TranslatePipe, DcfButtonComponent, DcfLayoutComponent],
+  providers: [DcfCrudFieldComponent],
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class CrudFormComponent extends NgxFormDirective implements OnInit {
-  @Input()
-  showCancelButton = true;
-
-  constructor() {
-    super('CrudFormComponent');
+export class DcfCrudFormComponent extends DcfFormDirective implements OnChanges, OnInit {
+  /** @description Application reference used to trigger zoneless change detection after validation. */
+  private readonly appRef = inject(ApplicationRef);
+  /**
+   * @description Template class slots of the crud form component.
+   * @summary Carries the theme map consumed by the template (the per-branch button bar grid,
+   * keyed by its horizontal alignment).
+   *
+   * @type {ICrudFormTheme}
+   * @memberOf DcfCrudFormComponent
+   */
+  protected override get theme(): ICrudFormTheme {
+    return crudFormTheme;
   }
 
   /**
-   * @description Component initialization lifecycle method.
-   * @summary Initializes the component by setting up the logger, configuring form state
-   * based on the operation type, and merging configuration options. For READ and DELETE
-   * operations, the formGroup is set to undefined since these operations don't require
-   * form input. Configuration options are merged with default settings.
-   *
-   * @returns {Promise<void>}
-   * @memberOf CrudFormComponent
+   * @description Whether the cancel / back button is displayed in the form button bar.
    */
-  async ngOnInit(): Promise<void> {
-    this.buttons = Object.assign(
-      {},
-      DefaultFormButtonsOptions,
-      { submit: { text: this.operation.toLowerCase() } },
-      this.buttons || {}
-    );
-    if (!this.pk && this.modelName) {
-      const repo = getModelAndRepository(this.modelName);
-      if (repo) {
-        this.pk = repo.pk;
-      }
-    }
+  readonly showCancelButton = input<boolean>(true);
 
+  /**
+   * @description Locale root used to resolve translated labels.
+   * @summary Prefixes CRUD button label keys and defaults to the bundled CRUD form catalog.
+   * @type {ModelSignal<string>}
+   * @default 'component.crud_form'
+   */
+  override locale = model<string>('component.crud_form');
+
+  /**
+   * @description Helper text rendered under the form content.
+   * @summary Accepts a static string or a function of the bound model resolved to a string —
+   * `(model) => string` — re-evaluated whenever the model changes. Static strings and returned
+   * strings go through the translation pipe (unknown keys render as-is).
+   */
+  readonly helperText = input<string | ((model: Model | undefined) => string) | undefined>(undefined);
+
+  /**
+   * @description Resolved helper text of the form.
+   * @summary Static strings pass through; functions are invoked with the current model.
+   */
+  readonly resolvedHelperText = computed<string | undefined>(() => {
+    const helper = this.helperText();
+    if (typeof helper === 'function') return helper(this.model() as Model);
+    return helper;
+  });
+
+  /**
+   * @description Owning render session forwarded from the engine.
+   */
+  readonly session = input<IDcfRenderSession | undefined>(undefined);
+
+  /**
+   * @description Whether this form is rendered as a child inside a modal dialog.
+   */
+  override readonly isModalChild = input<boolean>(false);
+
+  /**
+   * @description Emitted when a form submission attempt fails due to invalid field controls.
+   */
+  readonly submitInvalidEvent = output<void>();
+
+  /**
+   * @description Fallback form group instance used when no external parent form is provided.
+   */
+  private fallbackFormGroup?: FormGroup;
+
+  /**
+   * @description Resolves the applicable reactive FormGroup instance for the form element.
+   * @summary Checks the bound formGroup, parent form and render session in order, then falls back
+   * to a newly created empty FormGroup so template binding never receives null.
+   * @return {FormGroup} The resolved active form group.
+   */
+  get resolvedFormGroup(): FormGroup {
+    if (this.formGroup instanceof FormGroup) {
+      return this.formGroup;
+    }
+    const inherited = this.parentForm();
+    if (inherited instanceof FormGroup) {
+      this.formGroup = inherited;
+      return inherited;
+    }
+    const sessionForm = this.session()?.formGroup;
+    if (sessionForm instanceof FormGroup) {
+      this.formGroup = sessionForm;
+      return sessionForm;
+    }
+    if (!this.fallbackFormGroup) {
+      this.fallbackFormGroup = new FormGroup({});
+    }
+    this.formGroup = this.fallbackFormGroup;
+    return this.fallbackFormGroup;
+  }
+
+  /**
+   * @description Computes the visible label text for the primary submit action button.
+   * @summary Derives the action label from an explicit action, a login handler, button configuration,
+   * or the current CRUD operation. Non-action labels are translation keys under `locale`.
+   */
+  readonly submitText = computed<string>(() => {
+    const act = this.action();
+    if (act) {
+      return act;
+    }
+    const handlers = this.handlers() || {};
+    const keys = Object.keys(handlers);
+    if (keys.includes('login') || (keys.length === 1 && keys[0] === 'login')) {
+      return 'login';
+    }
+    const btns = this.buttons();
+    if (btns?.submit?.text) {
+      return btns.submit.text;
+    }
+    const op = this.operation();
+    if (op) {
+      return op.toLowerCase();
+    }
+    return 'submit';
+  });
+
+  /**
+   * @description Whether the clear / back button renders in the form button bar.
+   * @summary Hidden when the caller passes `false` to `buttons.clear` — the upstream contract
+   * removed the button on a falsy `options.buttons.clear` — and independently controlled by
+   * `showCancelButton`.
+   */
+  readonly showClearButton = computed<boolean>(() => this.showCancelButton() && this.buttons()?.clear !== false);
+
+  /**
+   * @description Resolved label of the clear / back button.
+   * @summary Reads the custom label from `buttons.clear` when given as an object; a `false`
+   * value hides the button and falls back to the default `common.back` key.
+   */
+  readonly clearButtonLabel = computed<string>(() => {
+    const clear = this.buttons()?.clear;
+    return typeof clear === 'object' && clear.text ? clear.text : 'common.back';
+  });
+
+  /**
+   * @description Children decorated with the resolved page form group.
+   * @summary The renderer materializes definition props as component inputs, so injecting
+   * `parentForm` here gives every crud-field the exact form group the form validates — without
+   * it the fields mount disconnected control-less instances and error messages never render.
+   * Cached in a `computed` so the renderer receives stable references between change detections
+   * (fresh clones per cycle would loop re-materialization forever).
+   */
+  protected readonly decoratedChildren = signal<RenderDefinition[]>([]);
+
+  /**
+   * @description Publishes children decorated with the resolved form group.
+   * @summary The renderer materializes definition props as component inputs, so injecting
+   * `parentForm` here gives every crud-field the exact form group the form validates — without
+   * it the fields mount disconnected control-less instances and error messages never render.
+   * Published into a signal (once per children/form change): handing the renderer fresh clones
+   * per change detection would loop re-materialization forever.
+   * @return {void}
+   */
+  private publishDecoratedChildren(): void {
+    const list = (this.children() || []) as RenderDefinition[];
+    const parentHidden = this.visibility()?.hidden === true || isDefinitionVisibilityHidden(this.props());
+    const parentIncludeHidden =
+      this.includeHidden() ||
+      this.props()?.['includeHidden'] === true ||
+      this.session()?.globals?.['includeHidden'] === true;
+    const extraProps: Record<string, unknown> = {
+      ...(parentHidden ? { visibility: { hidden: true } } : {}),
+      ...(parentIncludeHidden ? { includeHidden: true } : {}),
+    };
+    const hasExtra = Object.keys(extraProps).length > 0;
+    if (!this.isFormOperation) {
+      if (!hasExtra) {
+        if (this.decoratedChildren() !== list) this.decoratedChildren.set(list);
+        return;
+      }
+      this.decoratedChildren.set(
+        list.map((child) => ({
+          ...child,
+          props: { ...(child.props ?? {}), ...extraProps },
+        }))
+      );
+      return;
+    }
+    // Only a REAL provisioned group is injected: the session owns engine-rendered trees, and
+    // template-mounted usage provides one through the inherited parentForm input. The empty
+    // fallback must NEVER be injected — fields would bind to a control-less group and throw on materialization.
+    const form =
+      this.formGroup instanceof FormGroup
+        ? this.formGroup
+        : this.parentForm() instanceof FormGroup
+          ? (this.parentForm() as FormGroup)
+          : undefined;
+    if (!(form instanceof FormGroup)) {
+      if (!hasExtra) {
+        if (this.decoratedChildren() !== list) this.decoratedChildren.set(list);
+        return;
+      }
+      this.decoratedChildren.set(
+        list.map((child) => ({
+          ...child,
+          props: { ...(child.props ?? {}), ...extraProps },
+        }))
+      );
+      return;
+    }
+    const current = this.decoratedChildren();
+    const sameEntries = (left: Record<string, unknown>, right: Record<string, unknown>): boolean =>
+      Object.keys(left).length === Object.keys(right).length &&
+      Object.keys(left).every(
+        (key) => Object.prototype.hasOwnProperty.call(right, key) && Object.is(left[key], right[key])
+      );
+    // Stable definitions keep nested renderers from rebuilding fields on repeated form publication.
+    const unchanged =
+      current.length === list.length &&
+      current.every((published, index) => {
+        const child = list[index];
+        const childRecord = child as unknown as Record<string, unknown>;
+        const publishedRecord = published as unknown as Record<string, unknown>;
+        const childKeys = Object.keys(child).filter((key) => key !== 'props');
+        const publishedKeys = Object.keys(published).filter((key) => key !== 'props');
+        const sameChild =
+          childKeys.length === publishedKeys.length &&
+          childKeys.every(
+            (key) =>
+              Object.prototype.hasOwnProperty.call(published, key) && Object.is(childRecord[key], publishedRecord[key])
+          );
+        const props: Record<string, unknown> = { ...(child.props ?? {}), ...extraProps, parentForm: form };
+        if (this.operation()) props['operation'] = this.operation();
+        return sameChild && sameEntries(props, published.props ?? {});
+      });
+    if (unchanged) return;
+    this.decoratedChildren.set(
+      list.map((child) => ({
+        ...child,
+        props: { ...(child.props ?? {}), ...extraProps, parentForm: form },
+      }))
+    );
+  }
+
+  /**
+   * @description Reacts to children/form input changes re-publishing the decorated children.
+   * @param {SimpleChanges} changes - The input changes.
+   * @return {void}
+   */
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['children'] || changes['parentForm']) this.publishDecoratedChildren();
+  }
+
+  /**
+   * @description Lifecycle hook initializing the form directive and resolving initial form group state.
+   * @return {Promise<void>} Resolves when initialization completes.
+   */
+  override async initialize(): Promise<void> {
+    if (!this.formGroup && this.session()?.formGroup) this.formGroup = this.session()?.formGroup;
     await super.initialize();
   }
 
   /**
-   * @description Handles delete operations by emitting delete events.
-   * @summary Processes delete requests by emitting a submit event with the
-   * record's unique identifier as data. This allows parent components to
-   * handle the actual deletion logic while maintaining separation of concerns.
-   * The event includes the uid and standard component identification.
-   *
-   * @returns {void}
-   * @memberOf CrudFormComponent
+   * @description Angular OnInit lifecycle hook initializing the form state.
+   * @return {void}
+   */
+  async ngOnInit(): Promise<void> {
+    this.publishDecoratedChildren();
+    await this.initialize();
+    this.publishDecoratedChildren();
+  }
+
+  /**
+   * @description Validates and submits the active reactive form.
+   * @summary Evaluates form validity; on validation failure emits submitInvalidEvent and returns false;
+   * on success emits submitEvent for the model directive to dispatch.
+   * @param {SubmitEvent} [event] Optional native form submission event.
+   * @param {string} [eventName] Optional event name override.
+   * @param {string} [componentName] Optional component name override.
+   * @return {Promise<boolean | void>} Resolution status of the submission.
+   */
+  override async submit(event?: SubmitEvent, eventName?: string, componentName?: string): Promise<boolean | void> {
+    if (event) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+    const fg = this.resolvedFormGroup;
+    if (!this.formGroup) {
+      this.formGroup = fg;
+    }
+
+    const handlerKeys = Object.keys(this.handlers() || {});
+    const resolvedEventName =
+      eventName ||
+      this.action() ||
+      (handlerKeys.includes('login')
+        ? 'login'
+        : handlerKeys.length === 1
+          ? handlerKeys[0]
+          : ComponentEventNames.Submit);
+
+    const result = await super.submit(event, resolvedEventName, componentName || 'DcfCrudFormComponent');
+    if (result === false) {
+      // zoneless: markAsTouched alone never re-renders engine-materialized fields
+      this.appRef.tick();
+      this.submitInvalidEvent.emit();
+      return false;
+    }
+
+    return result;
+  }
+
+  /**
+   * @description Handles delete operations by emitting delete submit events.
+   * @return {void}
    */
   handleDelete(): void {
     super.submitEventEmit(
-      this.model,
-      'CrudFormComponent',
+      this.model(),
+      'DcfCrudFormComponent',
       ComponentEventNames.Submit,
-      this.handlers,
+      this.handlers(),
       OperationKeys.DELETE
     );
   }

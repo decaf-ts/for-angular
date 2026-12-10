@@ -1,0 +1,103 @@
+# DcfCrudFormComponent (`ngx-decaf-crud-form`)
+
+Guide for LLM agents using this component. Read this before writing consumer code or
+touching the component internals.
+
+## What it is
+
+Dynamic CRUD form container. Extends `DcfFormDirective`; binds a reactive FormGroup,
+renders nested child definitions through `ngx-decaf-layout` (engine-materialized), and
+validates/dispatches submissions to registered handlers. Registered for dynamic
+rendering via `@Dynamic()` — the renderer instantiates it for `@form()` decorated views.
+
+## Consumer API
+
+```html
+<ngx-decaf-crud-form
+  [parentForm]="group"          <!-- explicit group when no session group is supplied -->
+  [children]="modelMetadata"    <!-- UIModelMetadata[] rendered by ngx-decaf-layout -->
+  [session]="session"           <!-- engine session carries the root form group -->
+  [operation]="operation()"     <!-- create | update | read | delete -->
+  [action]="'login'"            <!-- overrides submit label + event name -->
+  [handlers]="handlers"         <!-- event-name -> function or handler class -->
+  [buttons]="{ submit: { text }, clear: { text } }"
+  <!-- buttons.clear accepts `false` to REMOVE the back/clear button (upstream parity) -->
+  [showCancelButton]="true"     <!-- back/clear button; default true -->
+  [target]="'_self'"            <!-- native form target -->
+  [isModalChild]="false"
+  (submitEvent)="onSubmit($event)"          <!-- ICrudFormEvent -->
+  (submitInvalidEvent)="onInvalid()"        <!-- validation failure -->
+  (listenEvent)="onEvent($event)"           <!-- child event bubbling -->
+/>
+```
+
+Template-mounted usage (no `children`) projects content via `ng-content` inside the
+same reactive form.
+
+- Submit label: explicit `action` renders as literal text; otherwise `login` handler, `buttons.submit.text`,
+  operation (`create`, `update`, ...) or `submit` is translated under `locale` (default
+  `component.crud_form`). Missing translation keys render the raw label.
+- Event name resolution on submit: explicit `action` -> `login` handler key -> single
+  handler key -> `ComponentEventNames.Submit`.
+- Back/clear button: hidden when `buttons.clear === false` (upstream removed the button on
+  a falsy `options.buttons.clear`) or `showCancelButton` is `false`; `buttons.clear.text`
+  overrides the `common.back` translation key. Clear labels remain full translation keys for
+  compatibility. The submit button always renders.
+
+### Behavior contracts
+
+- CREATE/UPDATE render a real `<form>` (ngSubmit, `dcf-form-grid` + operation class);
+  READ/DELETE render a `<section>` with only the layout and a back button.
+- `submit()` preventDefaults, validates via `NgxFormService.validateFields`; invalid
+  -> `appRef.tick()` + `submitInvalidEvent` + `false`; valid -> one `submitEvent` carrying
+  `handler`, `role` and `handlers`. The model directive dispatches it. A matching handler
+  owns persistence; without a handler, the model directive persists the submit itself.
+  Handler classes resolve by event key (or `handle` fallback), and the renderer's model directive
+  binds the callback to itself. Functions use the same target. A submit handler must call
+  `this.submit(event)` when it wants that directive's transaction pipeline to persist.
+  The transaction handler receives `event.handlers` over its captured handler registry, per key,
+  so form-level before/after hooks reach persistence without changing the directive's registry.
+  Handled events do not bubble; unhandled non-submit events bubble through `listenEvent`.
+- CREATE/UPDATE children are re-published through the `decoratedChildren` signal with `parentForm`
+  injected into each child's props, so crud-fields mount with the exact group the form validates;
+  the renderer caches them to avoid re-materialization loops. READ/DELETE are not forms: they
+  publish the raw children array without injecting a parent form or creating a fallback group.
+  The engine does not copy parent handlers into
+  children; each child inherits its linked model's class `@uihandlers`, with declared `@uichild`
+  handlers replacing them wholesale (shallow props merge). Its own `@uion*` decorators populate `props.events`.
+- Consumer handlers may extend `NgxEventHandler<Adapter, FormModel>` to type `this.adapter` and
+  `event.data`; both generic parameters default to the existing library-wide types. `ICrudFormEvent`
+  also accepts a model type, with `data` typed as that model or a partial model.
+- `NgxToast.create(options)` creates and presents its toast, returning its typed lifecycle API.
+  It uses `NgxRenderingEngine.createHostComponent` for component creation.
+- Back button: with handlers -> emits `ActionRoles.cancel`; without -> resets the group
+  via `NgxFormService.reset`.
+
+## Gotchas (do not regress)
+
+1. **READ/DELETE have no form group**: `DcfFormDirective.isFormOperation` is the shared
+   operation predicate. The crud-form keeps READ/DELETE children raw and does not resolve a
+   fallback group; CREATE/UPDATE may use the fallback for their form template.
+2. **`decoratedChildren` must stay a signal, not a computed per-CD-cycle**: fresh clones
+   per change detection make the renderer re-materialize forever.
+3. Invalid submit needs `appRef.tick()` — zoneless `markAsTouched` alone never
+   re-renders engine-materialized fields.
+
+## Testing
+
+Spec: `crud-form.component.spec.ts` — engine registration, group binding, translated submit labels
+derivation, invalid submit blocking + `submitInvalidEvent`, valid `submitEvent` emission,
+reset/back, theme contract. Run:
+
+```bash
+npm test -- --include="**/crud-form.component.spec.ts"
+```
+
+Stories: `src/stories/crud-form.stories.ts`.
+
+## Hidden fields
+
+`props.visibility.hidden === true` creates nothing (no component, control, column or `render` hook); authored `props.hidden` is read only by the legacy rule kept by AD-024: a field hidden on CREATE renders as read-only text outside CREATE (differs from upstream Variant-B, which renders an editable control).
+With `includeHidden: true` the node is created visually hidden, validated and submitted; the `render`
+hook stays skipped. Both flags are inherited by the subtree. Shared rule: `resolveDefinitionVisibility`
+(`src/lib/shared/helpers.ts`). Spec: `src/lib/engine/visibility.spec.ts`.

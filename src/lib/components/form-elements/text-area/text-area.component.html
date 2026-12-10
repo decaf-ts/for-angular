@@ -1,0 +1,170 @@
+@if (
+  operation() === OperationKeys.READ ||
+  operation() === OperationKeys.DELETE ||
+  readonly()
+) {
+  <div [class]="theme.readonlyGroup">
+    @if (label()) {
+      <ngx-decaf-label
+        [for]="inputId()"
+        [label]="label()"
+        [className]="className()"
+      />
+    }
+    <div [class]="theme.readonlyText">
+      <span>{{ value() || '-' }}</span>
+    </div>
+  </div>
+} @else {
+  @if (resolvedFormGroup) {
+    @if (label()) {
+      <ngx-decaf-label
+        [for]="inputId()"
+        [label]="label()"
+        [required]="required()"
+        [className]="className()"
+      />
+    }
+    <div
+      [class]="theme.group.form"
+      [formGroup]="resolvedFormGroup"
+      #container
+    >
+      <!-- eslint-disable @angular-eslint/template/no-autofocus -->
+      <textarea
+        #textareaControl
+        [id]="inputId()"
+        [placeholder]="placeholder() ? (placeholder() | translate) : ''"
+        [rows]="rows()"
+        [cols]="cols() ?? null"
+        [value]="value() ?? ''"
+        [attr.minlength]="minlength() ?? null"
+        [attr.maxlength]="maxlength() ?? null"
+        [autocomplete]="autocomplete()"
+        [attr.inputmode]="inputmode() || null"
+        [autofocus]="autofocus()"
+        [spellcheck]="spellcheck()"
+        [attr.readonly]="readonly() ? true : null"
+        [ngClass]="elementClass"
+        (input)="handleInput($event)"
+        (change)="handleChange($event)"
+        (blur)="handleBlur($event)"
+        (focus)="handleFocus($event)"
+        [formControlName]="name()"
+      ></textarea>
+      <!-- eslint-enable @angular-eslint/template/no-autofocus -->
+
+      @if (
+        (clearInput() || (!required() && value())) &&
+        value() &&
+        !disabled() &&
+        !readonly()
+      ) {
+        <button
+          type="button"
+          (click)="handleClearValue($event)"
+          [class]="theme.clearButton"
+          [attr.aria-label]="'component.text_area.clear' | translate"
+        >
+          <span
+            [class]="theme.clearIcon"
+            aria-hidden="true"
+          ></span>
+        </button>
+      }
+
+      @if (hint() || helperText()) {
+        <p
+          [class]="theme.hint"
+          [ngClass]="
+            error()
+              ? theme.hintState.error
+              : theme.hintState.neutral
+          "
+        >
+          {{ hint() || helperText() | translate }}
+        </p>
+      }
+
+      @if (getErrors(container)) {
+        <!-- error message is rendered by ngx-decaf-crud-field; keeps error() signal fresh for styling -->
+      }
+    </div>
+  } @else {
+    @if (label()) {
+      <ngx-decaf-label
+        [for]="inputId()"
+        [label]="label()"
+        [required]="required()"
+        [className]="className()"
+        [attr.aria-invalid]="error() ? true : null"
+        [attr.aria-describedby]="error() ? name() + '-error' : null"
+      />
+    }
+    <div
+      [class]="theme.group.standalone"
+      #container
+    >
+      <!-- eslint-disable @angular-eslint/template/no-autofocus -->
+      <textarea
+        #textareaControl
+        [id]="inputId()"
+        [name]="name()"
+        [placeholder]="placeholder() ? (placeholder() | translate) : ''"
+        [rows]="rows()"
+        [cols]="cols() ?? null"
+        [value]="value() ?? ''"
+        [attr.minlength]="minlength() ?? null"
+        [attr.maxlength]="maxlength() ?? null"
+        [autocomplete]="autocomplete()"
+        [attr.inputmode]="inputmode() || null"
+        [autofocus]="autofocus()"
+        [spellcheck]="spellcheck()"
+        [attr.readonly]="readonly() ? true : null"
+        [ngClass]="elementClass"
+        (input)="handleInput($event)"
+        (change)="handleChange($event)"
+        (blur)="handleBlur($event)"
+        (focus)="handleFocus($event)"
+        [disabled]="disabled()"
+      ></textarea>
+      <!-- eslint-enable @angular-eslint/template/no-autofocus -->
+
+      @if (
+        (clearInput() || (!required() && value())) &&
+        value() &&
+        !disabled() &&
+        !readonly()
+      ) {
+        <button
+          type="button"
+          (click)="handleClearValue($event)"
+          [class]="theme.clearButton"
+          [attr.aria-label]="'component.text_area.clear' | translate"
+        >
+          <span
+            [class]="theme.clearIcon"
+            aria-hidden="true"
+          ></span>
+        </button>
+      }
+
+      @if (hint() || helperText()) {
+        <p
+          [class]="theme.hint"
+          [ngClass]="
+            error()
+              ? theme.hintState.error
+              : theme.hintState.neutral
+          "
+        >
+          {{ hint() || helperText() | translate }}
+        </p>
+      }
+
+      @if (getErrors(container)) {
+        <!-- error message is rendered by ngx-decaf-crud-field; keeps error() signal fresh for styling -->
+      }
+    </div>
+  }
+}

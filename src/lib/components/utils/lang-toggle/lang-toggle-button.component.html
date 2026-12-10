@@ -1,0 +1,51 @@
+<div class="relative">
+  <ngx-decaf-button
+    type="button"
+    class="dropdown-toggle"
+    [fill]="resolvedFill()"
+    [shape]="mode() === 'full' ? 'rounded-lg' : shape()"
+    [color]="color()"
+    [size]="size()"
+    [className]="elementClass"
+    [ariaLabel]="'component.lang_toggle.change_language' | translate"
+    [aria-expanded]="isOpen()"
+    (clickEvent)="toggleDropdown()"
+  >
+    @if (mode() === 'full') {
+      <span class="text-sm font-medium">{{ currentLabel() }}</span>
+      <ngx-decaf-icon
+        name="chevron-down"
+        [size]="16"
+      />
+    } @else {
+      <ngx-decaf-icon
+        name="language"
+        [size]="20"
+      />
+    }
+  </ngx-decaf-button>
+
+  <ngx-decaf-dropdown
+    [isOpen]="isOpen()"
+    (closeEvent)="closeDropdown()"
+  >
+    @for (lang of languages(); track lang.code) {
+      <ngx-decaf-dropdown-item
+        [className]="
+          lang.code === currentLang()
+            ? 'font-medium text-gray-900 dark:text-white'
+            : ''
+        "
+        (clickEvent)="selectLanguage(lang.code)"
+      >
+        <span class="flex items-center gap-2">
+          <ngx-decaf-icon
+            [name]="lang.code === currentLang() ? 'check' : 'language'"
+            [size]="16"
+          />
+          {{ lang.label }}
+        </span>
+      </ngx-decaf-dropdown-item>
+    }
+  </ngx-decaf-dropdown>
+</div>

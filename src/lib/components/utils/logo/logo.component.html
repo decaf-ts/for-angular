@@ -1,0 +1,46 @@
+<div [class]="elementClass">
+  <!-- Rail state: icon logo only, centered by the header brand slot. While the menu is
+       collapsed it is swapped out by the rail's group hover/focus expansion, mirroring the
+       app-sidebar reference where the icon and the wordmark are exclusive states. -->
+  <img
+    [class]="collapsed() ? theme.iconCollapsed : theme.iconExpanded"
+    [style.width]="resolveDimension(iconSize())"
+    [style.height]="resolveDimension(iconSize())"
+    [src]="iconSrc()"
+    [attr.alt]="resolveAlt()"
+  />
+
+  <!-- Expanded state: full logo image with a light/dark source swap; hidden while the menu
+       is collapsed and revealed by the menu rail's group hover expansion, exactly like the
+       menu item labels. -->
+  <div [class]="collapsed() ? theme.fullCollapsed : theme.fullExpanded">
+    <img
+      [class]="resolveLogoClass(false)"
+      [style.width]="resolveDimension(logoWidth())"
+      [style.height]="resolveDimension(logoHeight())"
+      [src]="logoSrc()"
+      [attr.alt]="resolveAlt()"
+    />
+    <img
+      [class]="resolveLogoClass(true)"
+      [style.width]="resolveDimension(logoWidth())"
+      [style.height]="resolveDimension(logoHeight())"
+      [src]="logoSrcDark()"
+      [attr.alt]="resolveAlt()"
+    />
+  </div>
+
+  <!-- Text block: same collapsed-hidden / hover-reveal contract as the full logo -->
+  <div [class]="collapsed() ? theme.textCollapsed : theme.textExpanded">
+    @if (title()) {
+      <span [class]="theme.title">
+        {{ title() }}
+      </span>
+    }
+    @if (subtitle()) {
+      <span [class]="theme.subtitle">
+        {{ subtitle() }}
+      </span>
+    }
+  </div>
+</div>

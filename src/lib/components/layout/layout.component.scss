@@ -1,47 +1,37 @@
-// .dcf-layout-container {
-//   display: flow-root;
-// }
-
+// Ported from upstream layout.component.scss, adapted to the local DOM: the grid host is
+// `ngx-decaf-grid.dcf-grid`, columns are direct `ngx-decaf-col` children (upstream `> div`) and
+// the column content is its first child (upstream `> div > div`).
 .dcf-grid {
+  &.dcf-crud-form-grid.dcf-grid-collapse ngx-decaf-col,
+  &.dcf-crud-wizard-form.dcf-grid-collapse ngx-decaf-grid ngx-decaf-col {
+    margin-bottom: 1.65rem;
+    padding-left: 0.75rem;
+  }
+
+  // nested grid inside the first grid: fix the top padding of the first columns
   &:first-of-type .dcf-grid .dcf-first-column {
-    // fix top padding when first grid
     padding-top: 0.25rem !important;
-    + div {
+    + ngx-decaf-col {
       padding-top: 0.5rem !important;
-      ~ div {
+      ~ ngx-decaf-col {
         padding-top: 0.25rem !important;
       }
     }
   }
 
-  &.dcf-grid-collapse {
-    &.read {
-      &:not(.dcf-accordion) {
-        // remove margin for operation read mode
-        > div {
-          margin: var(--dcf-margin-small) 0 !important ;
-        }
-      }
-      &.dcf-accordion {
-        // remove margin for operation read mode
-        > div {
-          margin: var(--dcf-margin-xsmall) 0 !important ;
-        }
-      }
-    }
-  }
-  // put borders on grid childs
+  // frame on the column content
   &.dcf-grid-bordered {
-    > div > div {
+    > ngx-decaf-col > * {
+      // upstream wraps the content in a block `div`; the local renderer element is inline
+      display: block;
       padding: var(--dcf-padding-small) var(--dcf-padding);
-      border-radius: var(--dcf-border-radius-sm);
+      // same radius as the card (`rounded-lg`); `--dcf-border-radius-sm` is not defined here
+      border-radius: var(--radius-lg);
       border: 1px solid var(--dcf-color-gray-2);
       background: var(--dcf-card-background) !important;
     }
   }
-  // @media (max-width: 575px) {
-  //
-  // }
+
   // row with title
   .dcf-grid-title {
     padding: unset;
@@ -54,8 +44,6 @@
       font-weight: 600;
       background: none;
       box-shadow: none;
-
-      // color: var(--dcf-color-dark);
       display: flex;
       align-items: center;
       white-space: nowrap;
@@ -65,128 +53,29 @@
   }
 
   &.dcf-grid-match {
-    ::ng-deep ngx-decaf-component-renderer > * > * {
+    ::ng-deep ngx-decaf-renderer > * > * {
       height: 100% !important;
     }
-  }
-
-  // &.dcf-grid-nested {
-  //   padding: 0rem 0.325rem;
-  // }
-
-  &:first-of-type:not(.dcf-grid-nested) {
-    // margin-top: -1rem !important;
-    // ::ng-deep ngx-decaf-fieldset {
-    //   margin-top: 110px !important;
-    // }
   }
 
   &.dcf-grid-small {
     // fix padding for forms
     &.dcf-grid-nested {
       padding: 0 0.5rem !important;
-      // &.read {
-      //   // remove margin for operation read mode
-      //   > div:last-child {
-      //     margin-bottom: 0px;
-      //   }
-      // }
-
-      // border: 1px solid red !important;
-      // margin: unset;
-      // padding: unset;
-
-      // @media (max-width: 575px) {
-      //   margin: unset;
-      //   padding: unset;
-      //   > div {
-      //     padding-left: -30px !important;
-      //     padding-right: 0px !important;
-      //     // > * {
-      //     //   width: calc(100% + 25px) !important;
-      //     // }
-      //   }
-      // }
     }
-    > div {
+    > ngx-decaf-col {
+      margin-bottom: 1.75rem;
       &:last-child {
-        margin-bottom: 0px;
-      }
-      &.dcf-layout-separator {
-        margin-bottom: 1rem;
-        // &:not(:first-of-type).dcf-separator-bordered {
-        //   > * {
-        //     border-bottom: 1px solid var(--dcf-color-gray-2);
-        //     padding-bottom: 0.25rem;
-        //   }
-        // }
-      }
-
-      margin-bottom: 1.75rem;
-      &.dcf-grid-bordered {
-        &:last-child {
-          margin-bottom: 0px;
-        }
+        margin-bottom: 0;
       }
     }
-    // removing margin top of sequenced small grids
+    // sequenced small grids keep the same row spacing
     + .dcf-grid-small {
-      &.dcf-layout-separator {
-        margin-bottom: 1rem;
-      }
       margin-bottom: 1.75rem;
     }
   }
 }
 
-::ng-deep ngx-decaf-component-renderer > * > div {
-  margin-bottom: 0px !important;
-}
-
-// collapsable grid
-.dcf-accordion {
-  > div {
-    &:first-of-type {
-      position: relative;
-      top: -0.375rem;
-    }
-  }
-
-  &.open {
-    > div {
-      &:first-of-type {
-        + div {
-          margin-top: -0.25rem !important;
-        }
-      }
-    }
-  }
-
-  .dcf-button-toggle-visibility {
-    position: relative;
-    z-index: 2 !important;
-    > * {
-      position: absolute; /* o filho pode ser posicionado livremente */
-      margin-top: -1rem;
-      right: 0;
-      cursor: pointer;
-    }
-  }
-
-  > div > div:first-of-type {
-    ::ng-deep ion-item {
-      --border-color: transparent !important;
-    }
-  }
-
-  &:not(.open) {
-    .dcf-collapsed {
-      display: none !important;
-    }
-    // > div > div:first-of-type {
-    //   ::ng-deep ion-item {
-    //     --border-color: transparent !important;
-    //   }
-    // }
-  }
+::ng-deep ngx-decaf-renderer > * > div {
+  margin-bottom: 0 !important;
 }

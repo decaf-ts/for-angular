@@ -1,0 +1,21 @@
+// :host {
+//   display: flex;
+//   flex-wrap: wrap;
+// }
+
+// .dcf-grid-bordered > ::ng-deep * > * {
+//   padding: var(--dcf-padding-small, 0.5rem) var(--dcf-padding, 1rem);
+//   border: 1px solid var(--dcf-color-gray-2, #e5e7eb);
+//   border-radius: var(--dcf-border-radius-sm, 0.375rem);
+//   background: var(--dcf-card-background, transparent);
+// }
+
+:host ::ng-deep .dcf-grid-title > * {
+  margin: 0;
+  padding-left: var(--dcf-padding-small, 0.5rem);
+  overflow: hidden;
+  font-size: 1.05rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

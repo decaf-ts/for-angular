@@ -1,16 +1,3 @@
-.dcf-palette-dark {
-  .dcf-pagination {
-    > * {
-      &.dcf-active .page-item {
-        background: var(--dcf-color-dark) !important;
-      }
-      &:hover:not(.dcf-active) * {
-        color: var(--dcf-color-primary) !important;
-      }
-    }
-  }
-}
-
 .dcf-paginator-container {
   margin-bottom: 1rem;
 }
@@ -19,101 +6,79 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  margin-left: 0;
-  padding: 0;
+  justify-content: center;
+  gap: 0.125rem;
+  padding: 0.5rem 0;
   list-style: none;
 
   &.dcf-bookmark-pagination {
     justify-content: flex-end;
-    margin: 1.5rem 0px;
-  }
-  .page-item {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    font-weight: 600;
-    width: var(--dcf-size-touch);
-    line-height: var(--dcf-size-touch);
-    padding: 0px !important;
-    border-radius: 50%;
-    box-sizing: border-box;
-  }
-
-  // Low-specificity reset (:where adds 0 specificity) allows .dcf-nav background/padding to take precedence
-  :where(button) {
-    background: transparent;
-    border: 0;
-    font: inherit;
-    color: inherit;
-  }
-
-  > button:not(.dcf-nav) {
-    padding: 0;
-  }
-
-  button:focus-visible {
-    outline: 2px solid var(--dcf-color-primary);
-    outline-offset: 2px;
+    margin: 1.5rem 0;
   }
 
   > * {
-    flex: none;
-    padding-left: 0;
-    position: relative;
-    margin: 0px 0.15rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--dcf-size-touch);
+    height: var(--dcf-size-touch);
+    padding: 0 0.5rem;
+    border-radius: 0.5rem;
+    font-weight: 500;
+    color: var(--dcf-color-gray-7);
     cursor: pointer;
+    user-select: none;
+    transition:
+      color 0.15s ease-in-out,
+      background-color 0.15s ease-in-out;
 
-    &.dcf-disabled,
-    &:disabled {
+    &:hover:not(.dcf-active):not(.dcf-disabled) {
+      background: var(--dcf-color-gray-2);
+    }
+
+    &.dcf-disabled {
       pointer-events: none;
       touch-action: none;
-      cursor: not-allowed;
+      cursor: text;
+      opacity: 0.5;
     }
+
+    /* active page: hover's fill in primary at 20% alpha */
     &.dcf-active {
       pointer-events: none;
       touch-action: none;
+      background: rgba(var(--dcf-color-primary-rgb), 0.2);
     }
-    &.dcf-active .page-item {
-      background: rgba(var(--dcf-color-primary-rgb), 0.15);
-    }
-    &:hover:not(.dcf-active) * {
-      color: var(--dcf-color-primary) !important;
+  }
+
+  .page-item {
+    font-weight: inherit;
+    text-decoration: inherit;
+  }
+}
+
+.dcf-palette-dark {
+  .dcf-pagination {
+    > * {
+      color: var(--dcf-color-gray-3);
+
+      &:hover:not(.dcf-active):not(.dcf-disabled) {
+        background: rgba(var(--dcf-color-contrast-white-rgb), 0.05);
+      }
     }
   }
 }
 
 .dcf-pagination-resume {
-  margin: 1rem 0px;
+  margin: 1rem 0;
   text-align: center;
 }
 
 .dcf-nav {
-  background: var(--dcf-color-gray-2);
-  padding: 0.5rem;
-  border-radius: var(--dcf-radius-elements) !important;
-  display: flex;
-  align-items: center;
   column-gap: 0.25em;
-  padding: 5px 10px;
-  transition: color 0.1s ease-in-out;
+
   ::ng-deep .ti {
     position: relative;
     top: 1px;
-  }
-
-  &.dcf-nav-next {
-    padding-left: 1rem !important;
-    padding-right: 0.5rem !important;
-  }
-
-  &.dcf-nav-prev {
-    padding-right: 1rem !important;
-    padding-left: 0.5rem !important;
-  }
-
-  &:hover,
-  &:active {
-    color: var(--dcf-color-primary) !important;
   }
 }

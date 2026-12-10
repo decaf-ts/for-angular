@@ -1,0 +1,47 @@
+# DcfSectionComponent
+
+`DcfSectionComponent` (`ngx-decaf-section`) wraps one `ngx-decaf-layout` in a themed `<section>`
+without form semantics. It extends `DcfCrudFormComponent` to reuse the child pipeline (decorated
+children, render session, events) but renders no form group, helper text or button bar. Use it as
+the root `@uilayout` tag or as a `@uichild` tag of a layout-only model (for example a filter bar
+above a board).
+
+## Inputs
+
+| Input                                                 | Default     | Effect                                                                          |
+| ----------------------------------------------------- | ----------- | ------------------------------------------------------------------------------- |
+| `className`                                           | `''`        | Appended to the root classes.                                                   |
+| `framed`                                              | `false`     | Master switch: turns `outline`, `rounded` and the default `padding` on.         |
+| `outline`                                             | `undefined` | Outer border. `undefined` follows `framed`; `true`/`false` forces it.           |
+| `rounded`                                             | `undefined` | Rounded corners. Same rule as `outline`.                                        |
+| `padding`                                             | `undefined` | `blank`, `small`, `default`, `large`. Unset: `default` if framed, else `blank`. |
+| `centered`                                            | `true`      | Vertical centering of the layout columns.                                       |
+| `match`                                               | `false`     | Forwarded to the layout: columns match the height of the tallest one.           |
+| `borders`                                             | `false`     | Forwarded to the layout: rows render bordered (cell borders, not the frame).    |
+| `gap`                                                 | `small`     | Gap between the layout columns.                                                 |
+| `cols`, `rows`, `breakpoint`, `modelProps().flexMode` |             | Forwarded to the layout.                                                        |
+
+Every visual part is switchable on its own, following the card: an unset knob follows the default
+surface, an explicit value forces it.
+
+## Theme
+
+`theme.ts` exports `sectionTheme`: `root`, `outline`, `rounded`, `padding(scale)`, `layout` (row gap and
+removal of the ported grid's form-oriented column bottom margin) and `centered`. Change classes
+there, never in the template.
+
+## Gotchas
+
+- A `@uichild` replaces the linked model's class props wholesale. `className`, `flexMode`, `match`,
+  `framed` and the other knobs of a child section must be declared on the `@uichild` props, not on the child model's
+  `@uilayout`; otherwise they never reach the component.
+- `DcfSectionComponent` is a library component and is NEVER listed in any `providers` (route, model or `app.config.ts`): it registers itself through `@Dynamic()` when its declaring module is evaluated. The primary barrel `src/lib/components/index.ts` does NOT export `section`, so a bare import of `@decaf-ts/for-angular` does NOT register `ngx-decaf-section` — the model that renders it deep-imports `src/lib/components/section/section.component` (L-305). Registration for app components rendered by tag goes once in the rendering model's `static ngxProviders`; always prefer a lazy route model.
+- The layout always renders in `read` operation: the section is presentation only.
+- The uid is the `id` of the host element only (the base directive binds it there). The inner
+  `<section>` carries no id: it used to bind `[id]="uid"` too, so every section rendered the same
+  id twice on a page, as the list and the layout did.
+
+## Tests
+
+`section.component.spec.ts` covers every theme slot (root, outline, rounded, padding scale, layout, centered), the `className`
+append and the forwarding of `match`, `borders` and `gap` to the layout.

@@ -1,243 +1,220 @@
-import { DecafToastOptions, DecafToastRole, IDecafToast } from '@decaf-ts/ui-decorators';
-import { ToastOptions } from '@ionic/angular/standalone';
-import { OverlayEventDetail, toastController } from '@ionic/core';
+import type { DcfToastComponent } from '../components/toast/toast.component';
+import { DEFAULT_TOAST_OPTIONS } from '../shared/constants';
+import type { DecafToastOptions, DecafToastRole, IDecafToast, IToastEventDetail } from '../shared/types';
+
+/** Toast component API returned by {@link NgxToast.create} after presentation. */
+export type NgxToastInstance = DcfToastComponent;
 
 /**
- * @description Default toast configuration used by the toast utility.
- * @summary Provides the baseline Ionic toast settings applied before caller overrides are
- * merged. These defaults keep toast behavior consistent across the application.
- * @const {DecafToastOptions} DefaulOptions
+ * @module lib/utils/NgxToast
+ * @description Toast notification helper backed by the first-party {@link DcfToastComponent}.
+ * @summary Exposes the `NgxToast` singleton and the `getNgxToast()` factory used by the
+ * rendering engine to show informational, success, warning and error messages.
  */
-const DefaulOptions = {
-  duration: 3000,
-  position: 'top',
-  animated: true,
-};
 
 /**
- * @description Cached singleton toast helper instance.
- * @summary Stores the shared `NgxToast` object returned by the factory so every caller uses
- * the same overlay state and toast lifecycle.
- *
- * @private
- * @type {NgxToast}
+ * @description Cached singleton returned by {@link getNgxToast}.
+ * @summary Keeps toast presentation state shared across library consumers.
  */
-let instance!: NgxToast;
+let instance: NgxToast | undefined;
 
 /**
- * @description Active Ionic toast element reference.
- * @summary Tracks the toast element currently visible on screen so it can be dismissed,
- * replaced, or observed for dismissal events.
- *
- * @private
- * @type {HTMLIonToastElement | null}
- */
-let component: HTMLIonToastElement | null;
-
-/**
- * @description Toast notification helper for Ionic applications.
- * @summary Wraps Ionic's toast controller with a singleton-friendly API for showing
- * informational, success, warning, and error messages. The class centralizes overlay
- * creation, dismissal handling, and role extraction so application code stays small.
+ * @description Toast notification helper for Decaf Angular applications.
+ * @summary Wraps engine-created {@link DcfToastComponent} instances with a small API for semantic messages.
+ * `error` and `warn` await dismissal and return the role, so callers can react to user interaction.
  * @class NgxToast
+ * @param {Partial<DecafToastOptions>} [options={}] - Default toast options.
  * @implements {IDecafToast}
- *
  * @example
  * ```typescript
- * // Basic usage
- * const toast = getNgxToastComponent();
- * await toast.success('Operation completed successfully!');
- * await toast.error('Something went wrong!');
- *
- * // With custom options
- * const toast = getNgxToastComponent({
- *   duration: 5000,
- *   position: 'bottom'
- * });
- * await toast.inform('Custom toast message');
- *
- * // Handling dismissal role
- * const role = await toast.warn('Are you sure?');
- * if (role === 'cancel') {
- *   console.log('User cancelled');
- * }
+ * const toast = getNgxToast();
+ * await toast.success('Saved.');
+ * if ((await toast.warn('This cannot be undone')) !== 'cancel') proceed();
  * ```
- *
- * @features
- * - Multiple toast types with semantic colors (error, success, warning, info)
- * - Automatic dismissal handling
- * - Singleton pattern for consistent behavior
- * - Promise-based API for better async handling
- * - Customizable options with sensible defaults
- * - Role-based dismissal tracking
- *
- * @since 1.0.0
- * @version 1.0.0
  */
 export class NgxToast implements IDecafToast {
   /**
-   * @description Merged toast options used when creating overlays.
-   * @summary Holds the current configuration base that each toast operation reuses before
-   * applying action-specific overrides such as color or duration.
-   * @type {DecafToastOptions}
+   * @description Base configuration reused by every toast operation.
+   * @summary Stores the effective defaults merged into each toast request.
    */
   options: DecafToastOptions;
 
   /**
-   * @description Creates a toast helper instance.
-   * @summary Merges the provided options with the default toast configuration so all
-   * subsequent notifications share the same baseline settings.
-   * @param {Partial<ToastOptions>} [options={}] - Custom toast options to merge with defaults
+   * @description Toast currently on screen, so it can be dismissed or replaced.
+   * @summary Tracks the active toast component for serialized replacement and dismissal.
    */
-  constructor(options: Partial<ToastOptions> = {}) {
-    this.options = Object.assign(DefaulOptions, options as DecafToastOptions);
+  private current: DcfToastComponent | null = null;
+
+  /**
+   * @description In-flight presentation promise used to serialize concurrent toast requests.
+   * @summary Prevents overlapping toast creation while allowing requests to run in order.
+   */
+  private showPromise?: Promise<DcfToastComponent>;
+
+  constructor(options: Partial<DecafToastOptions> = {}) {
+    this.options = { ...DEFAULT_TOAST_OPTIONS, ...options } as DecafToastOptions;
   }
 
   /**
-   * @description Displays an error toast.
-   * @summary Presents a toast using the danger color and returns the dismissal role so
-   * callers can react to user interaction after the toast closes.
+   * @description Displays an error toast and waits for its dismissal.
+   * @summary Presents the danger-colored message and returns the role that dismissed it.
    * @param {string} message - The error message to display
-   * @returns {Promise<DecafToastRole>} Promise that resolves with the dismissal role
-   * @example
-   * ```typescript
-   * const role = await toast.error('Failed to save data');
-   * if (role === 'cancel') {
-   *   // Handle cancellation
-   * }
-   * ```
+   * @return {Promise<DecafToastRole>} The role that dismissed the toast.
    */
   async error(message: string): Promise<DecafToastRole> {
-    (component as HTMLIonToastElement) = await this.create(
-      Object.assign(this.options, { message: message, color: 'danger' })
-    );
-    const { role } = await this.handleDidDismiss(component as HTMLIonToastElement);
-    return role;
+    return this.showAndAwaitDismiss(message, 'danger');
   }
 
   /**
-   * @description Presents a toast using the supplied options.
-   * @summary Creates the Ionic toast element, dismisses any active toast, and presents the
-   * new overlay. The `message` argument is merged into the final toast configuration so the
-   * displayed text always reflects the caller input.
-   * @param {string} message - Toast message to display
-   * @param {Partial<ToastOptions>} [options] - Toast configuration options
-   * @returns {Promise<void>} Promise that resolves when the toast is presented
+   * @description Displays a warning toast and waits for its dismissal.
+   * @summary Presents the warning-colored message and returns the role that dismissed it.
+   * @param {string} message - The warning message to display
+   * @return {Promise<DecafToastRole>} The role that dismissed the toast.
    */
-  async show(message: string, options?: Partial<ToastOptions>): Promise<void> {
-    const config = Object.assign({}, this.options, { duration: 5000 }, options, { message });
-    if (component) {
-      await component.dismiss();
-      component = null;
-    }
-    component = await this.create(config);
-    await component.present();
-  }
-
-  /**
-   * @description Creates a toast element.
-   * @summary Builds and stores the Ionic toast element for later presentation or dismissal.
-   * This helper is used internally by the public toast methods.
-   * @param {Partial<ToastOptions>} options - Toast configuration options
-   * @returns {Promise<HTMLIonToastElement>} Promise that resolves with the toast element
-   */
-  async create(options: Partial<ToastOptions>): Promise<HTMLIonToastElement> {
-    return (component = await toastController.create(options));
-  }
-
-  /**
-   * @description Displays an informational toast.
-   * @summary Presents a neutral message with dark styling and any caller-provided options.
-   * @param {string} message - The informational message to display
-   * @param {Partial<ToastOptions>} [options={}] - Additional toast configuration
-   * @returns {Promise<void>} Promise that resolves when toast is presented
-   * @example
-   * ```typescript
-   * await toast.inform('Data loaded successfully');
-   * ```
-   */
-  async inform(message: string, options: Partial<ToastOptions> = {}): Promise<void> {
-    await this.show(message, { ...options, color: 'dark' });
+  async warn(message: string): Promise<DecafToastRole> {
+    return this.showAndAwaitDismiss(message, 'warning');
   }
 
   /**
    * @description Displays a success toast.
-   * @summary Presents a toast with success styling to confirm positive outcomes or completed
-   * operations.
+   * @summary Presents the message with the success semantic color.
    * @param {string} message - The success message to display
-   * @returns {Promise<void>} Promise that resolves when toast is presented
-   * @example
-   * ```typescript
-   * await toast.success('Operation completed successfully!');
-   * ```
+   * @return {Promise<void>} Resolves once the toast is presented.
    */
   async success(message: string): Promise<void> {
-    await this.show(message, { color: 'success' });
+    await this.show(message, { color: 'success' } as DecafToastOptions);
   }
 
   /**
-   * @description Displays a warning toast.
-   * @summary Presents a toast with warning styling and returns the dismissal role after
-   * the user closes it.
-   * @param {string} message - The warning message to display
-   * @returns {Promise<DecafToastRole>} Promise that resolves with the dismissal role
-   * @example
-   * ```typescript
-   * const role = await toast.warn('This action cannot be undone');
-   * if (role !== 'cancel') {
-   *   // Proceed with action
-   * }
-   * ```
+   * @description Displays a neutral, informational toast.
+   * @summary Presents the message with a dark neutral color while preserving caller options.
+   * @param {string} message - The message to display
+   * @param {DecafToastOptions} [options] - Extra toast configuration
+   * @return {Promise<void>} Resolves once the toast is presented.
    */
-  async warn(message: string): Promise<DecafToastRole> {
-    (component as HTMLIonToastElement) = await this.create(Object.assign(this.options, { color: 'warning', message }));
-    const { role } = await this.handleDidDismiss(component as HTMLIonToastElement);
+  async inform(message: string, options: Partial<DecafToastOptions> = {}): Promise<void> {
+    await this.show(message, { ...DEFAULT_TOAST_OPTIONS, ...options, color: 'dark' } as DecafToastOptions);
+  }
+
+  /**
+   * @description Presents a toast, dismissing any toast still on screen.
+   * @summary Serializes concurrent requests, replaces the active toast and waits for presentation.
+   * @param {string} message - The message to display
+   * @param {DecafToastOptions} [options] - Toast configuration overrides
+   * @return {Promise<void>} Resolves once the toast is presented.
+   */
+  async show(message: string, options?: DecafToastOptions): Promise<void> {
+    if (this.showPromise) {
+      await this.showPromise;
+      return this.show(message, options);
+    }
+    await this.present(message, options);
+  }
+
+  /**
+   * @description Presents a toast after dismissing the current toast.
+   * @summary Serializes toast creation and returns the presented toast component.
+   * @param {string} message - Message to display.
+   * @param {DecafToastOptions} [options] - Toast configuration overrides.
+   * @return {Promise<DcfToastComponent>} The presented toast component.
+   */
+  private async present(message: string, options?: DecafToastOptions): Promise<DcfToastComponent> {
+    if (this.showPromise) {
+      await this.showPromise;
+      return this.present(message, options);
+    }
+    this.showPromise = (async () => {
+      await this.dismissCurrent();
+      const toast = (await this.create({
+        ...this.options,
+        ...options,
+        message,
+      } as DecafToastOptions)) as DcfToastComponent;
+      return toast;
+    })();
+    try {
+      return await this.showPromise;
+    } finally {
+      this.showPromise = undefined;
+    }
+  }
+
+  /**
+   * @description Creates and presents a toast component, then tracks it as the active one.
+   * @summary Creates the component through the rendering engine, presents it, maps the legacy
+   * `cssClass` option to its `className` input, and records the instance for later lifecycle operations.
+   * @param {DecafToastOptions} options - Toast configuration
+   * @return {Promise<NgxToastInstance>} The created and presented toast lifecycle API.
+   */
+  async create(options: DecafToastOptions): Promise<NgxToastInstance> {
+    // Load after module evaluation to avoid the toast → engine → helper → toast cycle.
+    const { DcfToastComponent } = await import('../components/toast/toast.component');
+    const { NgxRenderingEngine } = await import('../engine/NgxRenderingEngine');
+    const { cssClass, ...rest } = options as DecafToastOptions & { cssClass?: string | string[] };
+    const resolvedOptions = { ...DEFAULT_TOAST_OPTIONS, ...rest } as DecafToastOptions & Record<string, unknown>;
+    const optionKeys = [
+      'message',
+      'header',
+      'color',
+      'duration',
+      'position',
+      'animated',
+      'className',
+      'buttons',
+      'icon',
+      'layout',
+      'translucent',
+    ] as const;
+    const props: Record<string, unknown> = {};
+    for (const key of optionKeys) {
+      if (resolvedOptions[key] !== undefined) props[key] = resolvedOptions[key];
+    }
+    if (cssClass !== undefined) props['className'] = cssClass;
+    const injector = NgxRenderingEngine.injectProviders(DcfToastComponent);
+    const toast = NgxRenderingEngine.createHostComponent<DcfToastComponent>(DcfToastComponent, props, injector);
+    this.current = toast;
+    toast.didDismissEvent.subscribe(() => {
+      setTimeout(() => NgxRenderingEngine.destroyHostComponent(toast), 50);
+    });
+    await toast.present();
+    return toast;
+  }
+
+  /**
+   * @description Creates a colored toast, presents it and resolves with the dismissal role.
+   * @summary Uses a semantic color for convenience methods and clears the active reference after dismissal.
+   * @param {string} message - Message to display.
+   * @param {string} color - Semantic color passed to the toast component.
+   * @return {Promise<DecafToastRole>} Role returned by the dismissal event.
+   */
+  private async showAndAwaitDismiss(message: string, color: string): Promise<DecafToastRole> {
+    const toast = await this.present(message, { color } as DecafToastOptions);
+    const { role }: IToastEventDetail = await toast.onDidDismiss();
+    if (this.current === toast) this.current = null;
     return role;
   }
 
   /**
-   * @description Resolves the toast dismissal event.
-   * @summary Waits for the Ionic dismissal promise, clears the cached toast element, and
-   * returns the overlay event detail used by the public methods.
-   * @param {HTMLIonToastElement} toast - The toast element to handle dismissal for
-   * @returns {Promise<OverlayEventDetail>} Promise that resolves with dismissal event data
-   * @private
+   * @description Dismisses the toast currently on screen, if any.
+   * @summary Removes the active toast and clears the tracked reference.
+   * @return {Promise<void>} Resolves after the active toast is dismissed.
    */
-  private async handleDidDismiss(toast: HTMLIonToastElement): Promise<OverlayEventDetail> {
-    const didDismiss = await toast.onDidDismiss();
-    component = null;
-    return didDismiss as OverlayEventDetail;
+  private async dismissCurrent(): Promise<void> {
+    if (!this.current) return;
+    await this.current.dismiss();
+    this.current = null;
   }
 }
 
 /**
- * @description Returns the shared toast helper instance.
- * @summary Lazily creates the singleton on first call and reuses it for subsequent toast
- * operations. Any options passed after the first call are ignored because the instance
- * has already been initialized.
- * @function getNgxToastComponent
- * @param {Partial<ToastOptions>} [options={}] - Optional toast configuration options
- * @returns {NgxToast} Singleton NgxToast instance
- * @example
- * ```typescript
- * // Get default instance
- * const toast = getNgxToastComponent();
- *
- * // Get instance with custom options
- * const toast = getNgxToastComponent({
- *   duration: 5000,
- *   position: 'bottom',
- *   animated: false
- * });
- *
- * // All subsequent calls return the same instance
- * const sameToast = getNgxToastComponent(); // Returns existing instance
- * ```
- * @memberOf utils.toast
+ * @description Returns the shared toast helper.
+ * @summary Creates the singleton on first call; options passed afterwards are ignored because
+ * the instance already exists.
+ * @param {DecafToastOptions} [options] - Configuration applied on first creation only
+ * @return {NgxToast} The singleton instance.
+ * @memberOf module:lib/utils/NgxToast
  */
-export function getNgxToast(options: Partial<ToastOptions> = {}): NgxToast {
-  if (!instance) {
-    instance = new NgxToast(options);
-  }
+export function getNgxToast(options: Partial<DecafToastOptions> = {}): NgxToast {
+  if (!instance) instance = new NgxToast(options);
   return instance;
 }

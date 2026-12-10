@@ -1,0 +1,385 @@
+@if (
+  operation() === OperationKeys.READ ||
+  operation() === OperationKeys.DELETE ||
+  readonly()
+) {
+  <div [class]="theme.readonlyGroup">
+    @if (label()) {
+      <ngx-decaf-label
+        [for]="inputId()"
+        [label]="label()"
+        [className]="className()"
+      />
+    }
+    <div [class]="theme.readonlyChipsRow">
+      @if (selectedValuesText.length > 0) {
+        @for (text of selectedValuesText; track $index) {
+          <span [class]="theme.chipStatic">
+            {{ text }}
+          </span>
+        }
+      } @else {
+        <span [class]="theme.readonlyEmpty">-</span>
+      }
+    </div>
+  </div>
+} @else {
+  @if (resolvedFormGroup) {
+    <div
+      [class]="theme.row"
+      [formGroup]="resolvedFormGroup"
+      #container
+    >
+      @if (label()) {
+        <ngx-decaf-label
+          [id]="inputId() + '-label'"
+          [label]="label()"
+          [required]="required()"
+          [className]="className()"
+        />
+      }
+      <div
+        [class]="theme.dropdownWrap"
+        [class.z-30]="isOpen()"
+      >
+        <div [class]="theme.triggerCol">
+          <div
+            #comboboxEl
+            [id]="inputId()"
+            role="combobox"
+            [attr.aria-expanded]="isOpen()"
+            [attr.aria-controls]="inputId() + '-listbox'"
+            [attr.aria-labelledby]="inputId() + '-label'"
+            [attr.aria-invalid]="error() ? true : null"
+            [attr.aria-describedby]="error() ? name() + '-error' : null"
+            [attr.aria-activedescendant]="
+              isOpen() ? inputId() + '-option-' + activeIndex() : null
+            "
+            tabindex="0"
+            (click)="toggleDropdown()"
+            (keydown.enter)="handleTriggerEnter($event)"
+            (keydown.space)="$event.preventDefault(); toggleDropdown()"
+            (keydown.arrowdown)="$event.preventDefault(); moveActive(1)"
+            (keydown.arrowup)="$event.preventDefault(); moveActive(-1)"
+            (keydown.home)="$event.preventDefault(); setActive(0)"
+            (keydown.end)="
+              $event.preventDefault(); setActive((options() ?? []).length - 1)
+            "
+            class="w-full"
+          >
+            <div [class]="triggerClasses">
+              <div [class]="theme.chipsWrap">
+                @if (selectedValuesText.length > 0) {
+                  @for (
+                    text of selectedValuesText;
+                    track $index;
+                    let i = $index
+                  ) {
+                    <div [class]="theme.chip">
+                      <span [class]="theme.chipText">
+                        {{ text }}
+                      </span>
+                      @if (!disabled() && !readonly()) {
+                        <div [class]="theme.chipRemoveWrap">
+                          <div
+                            role="button"
+                            tabindex="0"
+                            [attr.aria-label]="
+                              'component.multi_select.remove_option' | translate
+                            "
+                            (click)="
+                              removeOption(selectedOptions()[i]);
+                              $event.stopPropagation()
+                            "
+                            (keydown.enter)="
+                              removeOption(selectedOptions()[i]);
+                              $event.stopPropagation()
+                            "
+                            (keydown.space)="
+                              $event.preventDefault();
+                              removeOption(selectedOptions()[i]);
+                              $event.stopPropagation()
+                            "
+                            [class]="
+                              theme.chipRemove +
+                              ' dcf-touch-target-hit'
+                            "
+                          >
+                            <span
+                              aria-hidden="true"
+                              [class]="theme.chipRemoveIcon"
+                            ></span>
+                          </div>
+                        </div>
+                      }
+                    </div>
+                  }
+                } @else {
+                  <span [class]="theme.placeholder">
+                    {{
+                      placeholder()
+                        ? (placeholder() | translate)
+                        : ('common.select' | translate)
+                    }}
+                  </span>
+                }
+              </div>
+              <div [class]="theme.chevronWrap">
+                <button
+                  type="button"
+                  (click)="toggleDropdown(); $event.stopPropagation()"
+                  [class]="theme.chevronButton"
+                  [attr.aria-label]="
+                    'component.multi_select.toggle_options' | translate
+                  "
+                  [attr.aria-expanded]="isOpen()"
+                >
+                  <span
+                    aria-hidden="true"
+                    [class]="chevronClasses"
+                  ></span>
+                </button>
+              </div>
+            </div>
+          </div>
+          @if (isOpen()) {
+            <div
+              [id]="inputId() + '-listbox'"
+              role="listbox"
+              [attr.aria-labelledby]="inputId() + '-label'"
+              tabindex="0"
+              (keydown.escape)="handleEscape()"
+              [class]="theme.dropdown"
+              (click)="$event.stopPropagation()"
+            >
+              <div [class]="theme.dropdownInner">
+                @for (option of options(); track $index) {
+                  <div
+                    role="option"
+                    tabindex="-1"
+                    [id]="inputId() + '-option-' + $index"
+                    [attr.aria-selected]="
+                      selectedOptions().includes(option.value)
+                    "
+                    (click)="handleSelect(option.value)"
+                    (keydown.enter)="handleSelect(option.value)"
+                    (keydown.space)="
+                      $event.preventDefault(); handleSelect(option.value)
+                    "
+                    (keydown.escape)="handleEscape()"
+                    [class]="theme.option"
+                    [ngClass]="optionStateClasses(option.value)"
+                  >
+                    <span>
+                      {{
+                        translatable() ? (option.text | translate) : option.text
+                      }}
+                    </span>
+                    @if (selectedOptions().includes(option.value)) {
+                      <span [class]="theme.optionCheck"></span>
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+      @if (error() && !inCrudField) {
+        <ngx-decaf-field-error
+          [error]="
+            errorMessage || getErrors() || (hint() || helperText() | translate)
+          "
+          [errorId]="name() + '-error'"
+        />
+      } @else if (hint() || helperText()) {
+        <p [class]="theme.hint">
+          {{ hint() || helperText() | translate }}
+        </p>
+      }
+
+      @if (getErrors(container)) {
+        <!-- error message is rendered by ngx-decaf-crud-field; keeps error() signal fresh for styling -->
+      }
+    </div>
+  } @else {
+    <div
+      [class]="theme.row"
+      #container
+    >
+      @if (label()) {
+        <ngx-decaf-label
+          [id]="inputId() + '-label'"
+          [label]="label()"
+          [required]="required()"
+          [className]="className()"
+        />
+      }
+      <div
+        [class]="theme.dropdownWrap"
+        [class.z-30]="isOpen()"
+      >
+        <div [class]="theme.triggerCol">
+          <div
+            #comboboxEl
+            [id]="inputId()"
+            role="combobox"
+            [attr.aria-expanded]="isOpen()"
+            [attr.aria-controls]="inputId() + '-listbox'"
+            [attr.aria-labelledby]="inputId() + '-label'"
+            [attr.aria-invalid]="error() ? true : null"
+            [attr.aria-describedby]="error() ? name() + '-error' : null"
+            [attr.aria-activedescendant]="
+              isOpen() ? inputId() + '-option-' + activeIndex() : null
+            "
+            tabindex="0"
+            (click)="toggleDropdown()"
+            (keydown.enter)="handleTriggerEnter($event)"
+            (keydown.space)="$event.preventDefault(); toggleDropdown()"
+            (keydown.arrowdown)="$event.preventDefault(); moveActive(1)"
+            (keydown.arrowup)="$event.preventDefault(); moveActive(-1)"
+            (keydown.home)="$event.preventDefault(); setActive(0)"
+            (keydown.end)="
+              $event.preventDefault(); setActive((options() ?? []).length - 1)
+            "
+            class="w-full"
+          >
+            <div [class]="triggerClasses">
+              <div [class]="theme.chipsWrap">
+                @if (selectedValuesText.length > 0) {
+                  @for (
+                    text of selectedValuesText;
+                    track $index;
+                    let i = $index
+                  ) {
+                    <div [class]="theme.chip">
+                      <span [class]="theme.chipText">
+                        {{ text }}
+                      </span>
+                      @if (!disabled() && !readonly()) {
+                        <div [class]="theme.chipRemoveWrap">
+                          <div
+                            role="button"
+                            tabindex="0"
+                            [attr.aria-label]="
+                              'component.multi_select.remove_option' | translate
+                            "
+                            (click)="
+                              removeOption(selectedOptions()[i]);
+                              $event.stopPropagation()
+                            "
+                            (keydown.enter)="
+                              removeOption(selectedOptions()[i]);
+                              $event.stopPropagation()
+                            "
+                            (keydown.space)="
+                              $event.preventDefault();
+                              removeOption(selectedOptions()[i]);
+                              $event.stopPropagation()
+                            "
+                            [class]="
+                              theme.chipRemove +
+                              ' dcf-touch-target-hit'
+                            "
+                          >
+                            <span
+                              aria-hidden="true"
+                              [class]="theme.chipRemoveIcon"
+                            ></span>
+                          </div>
+                        </div>
+                      }
+                    </div>
+                  }
+                } @else {
+                  <span [class]="theme.placeholder">
+                    {{
+                      placeholder()
+                        ? (placeholder() | translate)
+                        : ('common.select' | translate)
+                    }}
+                  </span>
+                }
+              </div>
+              <div [class]="theme.chevronWrap">
+                <button
+                  type="button"
+                  (click)="toggleDropdown(); $event.stopPropagation()"
+                  [class]="theme.chevronButton"
+                  [attr.aria-label]="
+                    'component.multi_select.toggle_options' | translate
+                  "
+                  [attr.aria-expanded]="isOpen()"
+                >
+                  <span
+                    aria-hidden="true"
+                    [class]="chevronClasses"
+                  ></span>
+                </button>
+              </div>
+            </div>
+          </div>
+          @if (isOpen()) {
+            <div
+              [id]="inputId() + '-listbox'"
+              role="listbox"
+              [attr.aria-labelledby]="inputId() + '-label'"
+              tabindex="0"
+              (keydown.escape)="handleEscape()"
+              [class]="theme.dropdown"
+              (click)="$event.stopPropagation()"
+            >
+              <div [class]="theme.dropdownInner">
+                @for (option of options(); track $index) {
+                  <div
+                    role="option"
+                    tabindex="-1"
+                    [id]="inputId() + '-option-' + $index"
+                    [attr.aria-selected]="
+                      selectedOptions().includes(option.value)
+                    "
+                    (click)="handleSelect(option.value)"
+                    (keydown.enter)="handleSelect(option.value)"
+                    (keydown.space)="
+                      $event.preventDefault(); handleSelect(option.value)
+                    "
+                    (keydown.escape)="handleEscape()"
+                    [class]="theme.option"
+                    [ngClass]="optionStateClasses(option.value)"
+                  >
+                    <span>
+                      {{
+                        translatable() ? (option.text | translate) : option.text
+                      }}
+                    </span>
+                    @if (selectedOptions().includes(option.value)) {
+                      <span [class]="theme.optionCheck"></span>
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+      @if (error() && !inCrudField) {
+        <ngx-decaf-field-error
+          [error]="
+            errorMessage || getErrors() || (hint() || helperText() | translate)
+          "
+          [errorId]="name() + '-error'"
+        />
+      } @else if (hint() || helperText()) {
+        <p [class]="theme.hint">
+          {{ hint() || helperText() | translate }}
+        </p>
+      }
+
+      @if (getErrors(container)) {
+        <!-- error message is rendered by ngx-decaf-crud-field; keeps error() signal fresh for styling -->
+      }
+    </div>
+  }
+}

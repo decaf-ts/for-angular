@@ -1,0 +1,87 @@
+# Image components (`ngx-decaf-image`, `ngx-decaf-image-grid`)
+
+Guide for LLM agents using these components. Read this before writing consumer code or
+touching the component internals.
+
+This folder exports **five standalone components**: the two parameterized ones in
+`image.component.ts` and three hard-coded demo/grid variants in subfolders.
+
+## What it is
+
+- `DcfImageComponent` (`ngx-decaf-image`) — single `<img>` in a cropping wrapper; fluid
+  width unless an explicit `width` is given.
+- `DcfImageGridComponent` (`ngx-decaf-image-grid`) — responsive grid (1/2/3 logical
+  columns) over an `images` array.
+- Subfolder variants (`responsive-image/`, `two-column-image-grid/`,
+  `three-column-image-grid/`) — fixed-layout demo components with **no inputs**; they render
+  hard-coded `/assets/images/grid-image/image-0N.svg` assets.
+
+None of them extend `DcfBaseDirective`; they are plain standalone components (no
+`@Dynamic()` registration, no outputs, no theming service).
+
+## Consumer API
+
+```html
+<ngx-decaf-image
+  [src]="'https://example.com/image.jpg'"   <!-- required -->
+  [alt]="'Describe the image'"              <!-- default '' -->
+  [width]="320"                             <!-- optional; without it the img is w-full -->
+  [className]="'extra-class'"               <!-- appended on the img -->
+/>
+
+<ngx-decaf-image-grid
+  [images]="[{ src: 'a.jpg', alt: 'A' }, { src: 'b.jpg' }]"  <!-- required -->
+  [columns]="2"                             <!-- 1 | 2 | 3, default 2 -->
+  [className]="'extra-class'"               <!-- appended on the grid wrapper -->
+/>
+```
+
+Grid columns map to responsive classes: `1` → `grid-cols-1`; `2` →
+`grid-cols-1 sm:grid-cols-2`; `3` → `grid-cols-1 sm:grid-cols-2 xl:grid-cols-3` (always
+`grid gap-5` base).
+
+Subfolder variants: `<ngx-decaf-responsive-image />`,
+`<ngx-decaf-two-column-image-grid />`, `<ngx-decaf-three-column-image-grid />` — no
+bindings at all.
+
+### Behavior contracts
+
+- **Single image**: without `width`, the img gets `imageFluid` (`w-full`) + `imageBase`
+  (`rounded-xl`) inside a `relative overflow-hidden` wrapper. With `width`, the fluid class
+  is dropped and `width` is set as the attribute.
+- **Grid**: renders one `<div><img/></div>` per entry, tracked by `image.src`; each img
+  carries `imageGridTheme.image` (`w-full` + border + `rounded-xl`, with `dark:` variants).
+  Missing `alt` renders as empty string.
+- **Theme slots** (`imageTheme`, `imageGridTheme`, plus per-variant themes) are plain class
+  strings applied via `[class]`; `className` inputs are appended next to them.
+
+## Gotchas (do not regress)
+
+- **The grid tracks by `image.src`** — duplicate `src` values in one grid break Angular's
+  `@for` uniqueness. Deduplicate before binding.
+- **The subfolder variants are hard-coded demos**, not data-driven components. Do not
+  "reuse" them for user content — they always render their fixed `/assets/images/grid-image/*`
+  assets. For real content use `ngx-decaf-image` / `ngx-decaf-image-grid`.
+- **`width` only accepts what `[width]` on `<img>` accepts**; passing a non-numeric string
+  has undefined rendering behavior (no validation exists).
+- **`className` lands on the `<img>`** (and on the grid wrapper for the grid component), not
+  on the outer `ngx-decaf-image` host.
+
+## Testing
+
+Specs:
+- `image.component.spec.ts` — both `DcfImageComponent` (src/alt/className, theme slots with
+  and without `width`) and `DcfImageGridComponent` (render count, default 2-column and 3-column
+  classes, image slot on every img).
+- Subfolder specs (`responsive-image.component.spec.ts`,
+  `two-column-image-grid.component.spec.ts`,
+  `three-column-image-grid.component.spec.ts`) — render checks + theme slot contracts.
+
+Run:
+
+```bash
+npm test -- --include="**/image.component.spec.ts"
+```
+
+Stories: no dedicated `image.stories.ts` exists in `src/stories/` (the subfolder variants
+correspond to fixed-layout story demos).

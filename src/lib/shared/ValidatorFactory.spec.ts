@@ -1,0 +1,453 @@
+import { FormControl, FormGroup } from '@angular/forms';
+import {
+  DEFAULT_PATTERNS,
+  model,
+  Model,
+  Validation,
+  ValidationKeys,
+  type ModelArg,
+  type ValidatorOptions,
+} from '@decaf-ts/decorator-validation';
+import { RenderingEngine, type FieldProperties } from '@decaf-ts/ui-decorators';
+import { NgxRenderingEngine } from '../engine/NgxRenderingEngine';
+import { ValidatorFactory } from './ValidatorFactory';
+
+function field(properties: Partial<FieldProperties>): FieldProperties {
+  return { name: 'field', path: 'field', value: '', ...properties, type: properties.type ?? 'text' };
+}
+
+/** Builds a FormGroup whose leaf controls mirror the values passed in, for comparison validators. */
+function group(values: Record<string, unknown>): FormGroup {
+  return new FormGroup(
+    Object.fromEntries(Object.entries(values).map(([name, value]) => [name, new FormControl(value)]))
+  );
+}
+
+describe('ValidatorFactory', () => {
+  it('maps required validation metadata to an Angular validator', () => {
+    const validator = ValidatorFactory.spawn(field({ type: 'text', required: true }), ValidationKeys.REQUIRED);
+
+    expect(validator(new FormControl(''))).toEqual({ [ValidationKeys.REQUIRED]: true });
+    expect(validator(new FormControl('value'))).toBeNull();
+  });
+
+  it('maps a type validation with an email subtype to its pattern validator', () => {
+    const validator = ValidatorFactory.spawn(field({ type: 'text', subType: 'email' }), ValidationKeys.TYPE);
+
+    expect(validator(new FormControl('not-an-email'))).toEqual({ email: true });
+    expect(validator(new FormControl('person@example.test'))).toBeNull();
+  });
+
+  it('uses a custom validation message for subtype validators', () => {
+    const validator = ValidatorFactory.spawn(
+      field({ type: 'text', subType: 'email', validationMessage: 'Invalid email' }),
+      ValidationKeys.TYPE
+    );
+
+    expect(validator(new FormControl('not-an-email'))).toEqual({ email: 'Invalid email' });
+  });
+
+  it('maps a pattern-backed field type to its matching validator', () => {
+    const validator = ValidatorFactory.spawn(field({ type: 'url' }), ValidationKeys.TYPE);
+
+    expect(validator(new FormControl('not-a-url'))).toEqual({ url: true });
+    expect(validator(new FormControl('https://example.test'))).toBeNull();
+  });
+
+  it('maps minimum validation metadata to an Angular validator', () => {
+    const validator = ValidatorFactory.spawn(field({ type: 'number', min: 10 }), ValidationKeys.MIN);
+
+    expect(validator(new FormControl(9))).toEqual({ [ValidationKeys.MIN]: true });
+    expect(validator(new FormControl(10))).toBeNull();
+  });
+
+  it('maps maximum validation metadata to an Angular validator', () => {
+    const validator = ValidatorFactory.spawn(field({ type: 'number', max: 10 }), ValidationKeys.MAX);
+
+    expect(validator(new FormControl(11))).toEqual({ [ValidationKeys.MAX]: true });
+    expect(validator(new FormControl(10))).toBeNull();
+  });
+
+  it('maps minimum-length validation metadata to an Angular validator', () => {
+    const validator = ValidatorFactory.spawn(
+      Object.assign(field({ type: 'text', minLength: 3 }), { [ValidationKeys.MIN_LENGTH]: 3 }),
+      ValidationKeys.MIN_LENGTH
+    );
+
+    expect(validator(new FormControl('ab'))).toEqual({ [ValidationKeys.MIN_LENGTH]: true });
+    expect(validator(new FormControl('abc'))).toBeNull();
+  });
+
+  it('maps maximum-length validation metadata to an Angular validator', () => {
+    const validator = ValidatorFactory.spawn(
+      Object.assign(field({ type: 'text', maxLength: 3 }), { [ValidationKeys.MAX_LENGTH]: 3 }),
+      ValidationKeys.MAX_LENGTH
+    );
+
+    expect(validator(new FormControl('abcd'))).toEqual({ [ValidationKeys.MAX_LENGTH]: true });
+    expect(validator(new FormControl('abc'))).toBeNull();
+  });
+
+  it('maps pattern validation metadata to an Angular validator', () => {
+    const validator = ValidatorFactory.spawn(field({ type: 'text', pattern: '^[A-Z]+$' }), ValidationKeys.PATTERN);
+
+    expect(validator(new FormControl('lowercase'))).toEqual({ [ValidationKeys.PATTERN]: true });
+    expect(validator(new FormControl('UPPERCASE'))).toBeNull();
+  });
+
+  it('returns an Angular validation error when a validator throws', () => {
+    const validator = ValidatorFactory.spawn(field({ type: 'text' }), ValidationKeys.PATTERN);
+
+    expect(validator(new FormControl('value'))).toEqual({ [ValidationKeys.PATTERN]: true });
+  });
+
+  it('maps step validation metadata to an Angular validator', () => {
+    const validator = ValidatorFactory.spawn(field({ type: 'number', step: 5 }), ValidationKeys.STEP);
+
+    expect(validator(new FormControl(12))).toEqual({ [ValidationKeys.STEP]: true });
+    expect(validator(new FormControl(15))).toBeNull();
+  });
+
+  it('maps comparison validation metadata through the parent form group', () => {
+    const group = new FormGroup({ password: new FormControl('same'), confirmation: new FormControl('different') });
+    const validator = ValidatorFactory.spawn(field({ type: 'text', equals: 'password' }), ValidationKeys.EQUALS);
+
+    expect(validator(group.controls.confirmation)).toEqual({ [ValidationKeys.EQUALS]: true });
+    group.controls.confirmation.setValue('same');
+    expect(validator(group.controls.confirmation)).toBeNull();
+  });
+
+  it('rejects an unknown validation key', () => {
+    expect(() => ValidatorFactory.spawn(field({ type: 'text' }), 'unknown-validator')).toThrow(
+      'Unsupported custom validation'
+    );
+  });
+
+  describe('registry coverage', () => {
+    it('spawns a validator for every key registered in Validation.keys()', () => {
+      const keys = Validation.keys();
+      expect(keys.length).toBeGreaterThan(15);
+      for (const key of keys) {
+        expect(() => ValidatorFactory.spawn(field({ type: 'text' }), key), `key: ${key}`).not.toThrow();
+      }
+    });
+
+    it('spawns the TypeValidator under the legacy design:type metadata key', () => {
+      const validator = ValidatorFactory.spawn(field({ type: 'text' }), 'design:type');
+      // The legacy key routes to the TypeValidator, whose options carry no expected type here,
+      // so any parsed value fails the type check under the design:type error key.
+      expect(validator(new FormControl('x'))).toEqual({ 'design:type': true });
+    });
+  });
+
+  describe('customTypes through the factory TYPE path', () => {
+    @model()
+    class ProbeModel extends Model {
+      name?: string;
+
+      constructor(e?: ModelArg<Record<string, unknown>>) {
+        super(e);
+      }
+    }
+
+    const run = (v: unknown, props: Partial<FieldProperties> = {}): string | Record<string, unknown> | null =>
+      ValidatorFactory.spawn(
+        { customTypes: [ProbeModel], ...props } as unknown as FieldProperties,
+        ValidationKeys.TYPE
+      )(new FormControl(v));
+
+    it('validates instance types: instance passes, same-shape object and primitive fail', () => {
+      expect(run(new ProbeModel({ name: 'x' }))).toBeNull();
+      expect(run({ name: 'x' })).toBeTruthy(); // same shape, not the declared class
+      expect(run('nope')).toBeTruthy();
+    });
+
+    it('customTypes win over the html type collision; the html type stays raw under props.type', () => {
+      const { validatorKey, props } = ValidatorFactory.resolveValidatorKeyProps(
+        ValidationKeys.TYPE,
+        'text',
+        { type: 'text', customTypes: [ProbeModel] } as unknown as FieldProperties,
+        undefined
+      );
+      expect(validatorKey).toBe(ValidationKeys.TYPE);
+      expect(props['customTypes']).toEqual([ProbeModel]);
+      expect(props['type']).toBe('text');
+      const validator = ValidatorFactory.spawn(
+        { type: 'text', customTypes: [ProbeModel] } as unknown as FieldProperties,
+        ValidationKeys.TYPE
+      );
+      expect(validator(new FormControl(new ProbeModel()))).toBeNull();
+      expect(validator(new FormControl('nope'))).toBeTruthy();
+    });
+
+    it('skips null and undefined without engine translation on the customTypes path', () => {
+      const { props } = ValidatorFactory.resolveValidatorKeyProps(
+        ValidationKeys.TYPE,
+        undefined as never,
+        { customTypes: [ProbeModel] } as unknown as FieldProperties,
+        undefined
+      );
+      expect(props['customTypes']).toEqual([ProbeModel]);
+      const validator = ValidatorFactory.spawn(
+        { customTypes: [ProbeModel] } as unknown as FieldProperties,
+        ValidationKeys.TYPE
+      );
+      expect(validator(new FormControl(undefined))).toBeNull();
+      expect(validator(new FormControl(null))).toBeNull(); // an empty control is null, not undefined
+    });
+  });
+
+  describe('boundary behavior', () => {
+    it('accepts the exact min value (5 with min 5) and rejects one below', () => {
+      const validator = ValidatorFactory.spawn(field({ type: 'number', min: 5 }), ValidationKeys.MIN);
+
+      expect(validator(new FormControl(5))).toBeNull();
+      expect(validator(new FormControl(4))).toEqual({ [ValidationKeys.MIN]: true });
+    });
+
+    it('accepts the exact max value and rejects one above', () => {
+      const validator = ValidatorFactory.spawn(field({ type: 'number', max: 100 }), ValidationKeys.MAX);
+
+      expect(validator(new FormControl(100))).toBeNull();
+      expect(validator(new FormControl(101))).toEqual({ [ValidationKeys.MAX]: true });
+    });
+
+    it('accepts the exact min/max length values and rejects one step beyond each', () => {
+      const minValidator = ValidatorFactory.spawn(
+        Object.assign(field({ type: 'text' }), { [ValidationKeys.MIN_LENGTH]: 5 }),
+        ValidationKeys.MIN_LENGTH
+      );
+      const maxValidator = ValidatorFactory.spawn(
+        Object.assign(field({ type: 'text' }), { [ValidationKeys.MAX_LENGTH]: 5 }),
+        ValidationKeys.MAX_LENGTH
+      );
+
+      expect(minValidator(new FormControl('abcde'))).toBeNull();
+      expect(minValidator(new FormControl('abcd'))).toEqual({ [ValidationKeys.MIN_LENGTH]: true });
+      expect(maxValidator(new FormControl('abcde'))).toBeNull();
+      expect(maxValidator(new FormControl('abcdef'))).toEqual({ [ValidationKeys.MAX_LENGTH]: true });
+    });
+
+    it('accepts zero as a valid step multiple', () => {
+      const validator = ValidatorFactory.spawn(field({ type: 'number', step: 5 }), ValidationKeys.STEP);
+
+      expect(validator(new FormControl(0))).toBeNull();
+      expect(validator(new FormControl(5))).toBeNull();
+      expect(validator(new FormControl(12))).toEqual({ [ValidationKeys.STEP]: true });
+    });
+
+    it('treats number zero and boolean false as filled for required validation', () => {
+      // RequiredValidator only checks typeof undefined for number/boolean values.
+      const numberRequired = ValidatorFactory.spawn(field({ type: 'number', required: true }), ValidationKeys.REQUIRED);
+      const textRequired = ValidatorFactory.spawn(field({ type: 'text', required: true }), ValidationKeys.REQUIRED);
+
+      expect(numberRequired(new FormControl(0))).toBeNull();
+      expect(textRequired(new FormControl(''))).toEqual({ [ValidationKeys.REQUIRED]: true });
+    });
+  });
+
+  describe('date validator', () => {
+    it('rejects an unparseable value and accepts a valid date string', () => {
+      const validator = ValidatorFactory.spawn(
+        Object.assign(field({ type: 'date', format: 'yyyy-MM-dd' }), {
+          [ValidationKeys.DATE]: { format: 'yyyy-MM-dd' },
+        }),
+        ValidationKeys.DATE
+      );
+
+      expect(validator(new FormControl('not-a-date'))).toEqual({ [ValidationKeys.DATE]: true });
+      expect(validator(new FormControl('2026-01-15'))).toBeNull();
+    });
+
+    it('throws when the control value cannot be parsed as a date', () => {
+      const validator = ValidatorFactory.spawn(
+        Object.assign(field({ type: 'date' }), { [ValidationKeys.DATE]: {} }),
+        ValidationKeys.DATE
+      );
+
+      // getFieldValue runs OUTSIDE the factory's try/catch, so parseValueByType's
+      // InternalError for null control values propagates to the caller instead of
+      // surfacing as a validation error (documented guard gap).
+      expect(() => validator(new FormControl(undefined))).toThrow(/Failed to parse value of type date/);
+    });
+  });
+
+  describe('pattern-backed validators addressed by their own key', () => {
+    it('validates email addresses through the email key', () => {
+      const validator = ValidatorFactory.spawn(
+        Object.assign(field({ type: 'text' }), { [ValidationKeys.EMAIL]: { pattern: DEFAULT_PATTERNS.EMAIL } }),
+        ValidationKeys.EMAIL
+      );
+
+      expect(validator(new FormControl('not-an-email'))).toEqual({ [ValidationKeys.EMAIL]: true });
+      expect(validator(new FormControl('person@example.test'))).toBeNull();
+    });
+
+    it('validates URLs through the url key', () => {
+      const validator = ValidatorFactory.spawn(
+        Object.assign(field({ type: 'text' }), { [ValidationKeys.URL]: { pattern: DEFAULT_PATTERNS.URL } }),
+        ValidationKeys.URL
+      );
+
+      expect(validator(new FormControl('not-a-url'))).toEqual({ [ValidationKeys.URL]: true });
+      expect(validator(new FormControl('https://example.test'))).toBeNull();
+    });
+
+    it('validates password strength through the password key', () => {
+      const validator = ValidatorFactory.spawn(
+        Object.assign(field({ type: 'text' }), {
+          [ValidationKeys.PASSWORD]: { pattern: DEFAULT_PATTERNS.PASSWORD.CHAR8_ONE_OF_EACH },
+        }),
+        ValidationKeys.PASSWORD
+      );
+
+      expect(validator(new FormControl('weak'))).toEqual({ [ValidationKeys.PASSWORD]: true });
+      // One of each: upper, lower, digit, special; 8+ chars.
+      expect(validator(new FormControl('Str0ng!pw'))).toBeNull();
+    });
+  });
+
+  describe('type-based validation via ValidationKeys.TYPE', () => {
+    it('resolves the email field type to the email pattern validator', () => {
+      const validator = ValidatorFactory.spawn(field({ type: 'email' }), ValidationKeys.TYPE);
+
+      expect(validator(new FormControl('not-an-email'))).toEqual({ email: true });
+      expect(validator(new FormControl('person@example.test'))).toBeNull();
+    });
+
+    it('resolves the password field type to the password pattern validator', () => {
+      const validator = ValidatorFactory.spawn(field({ type: 'password' }), ValidationKeys.TYPE);
+
+      expect(validator(new FormControl('weak'))).toEqual({ password: true });
+      expect(validator(new FormControl('Str0ng!pw'))).toBeNull();
+    });
+
+    it('validates the generic type of number fields through the rendering engine', () => {
+      try {
+        RenderingEngine.register(new NgxRenderingEngine());
+      } catch {
+        // 'angular' flavour already registered by another suite sharing this worker
+      }
+      const validator = ValidatorFactory.spawn(field({ type: 'number' }), ValidationKeys.TYPE);
+
+      expect(validator(new FormControl(5))).toBeNull();
+    });
+
+    it('accepts a boolean value on a checkbox field and still accepts the string payload', () => {
+      try {
+        RenderingEngine.register(new NgxRenderingEngine());
+      } catch {
+        // 'angular' flavour already registered by another suite sharing this worker
+      }
+      const validator = ValidatorFactory.spawn(field({ type: 'checkbox' }), ValidationKeys.TYPE);
+
+      expect(validator(new FormControl(true))).toBeNull();
+      expect(validator(new FormControl(false))).toBeNull();
+      expect(validator(new FormControl('true'))).toBeNull();
+    });
+
+    it('reports the expected and received types from the TypeValidator message', () => {
+      const typeValidator = Validation.get(ValidationKeys.TYPE);
+
+      expect(typeValidator).toBeDefined();
+      expect(typeValidator?.hasErrors(5, { type: 'string' } as ValidatorOptions)).toBe(
+        'Invalid type. Expected string, received number'
+      );
+      expect(typeValidator?.hasErrors('abc', { type: 'string' } as ValidatorOptions)).toBeUndefined();
+    });
+  });
+
+  describe('comparison validators through the parent form group', () => {
+    function spawnComparison(
+      key: string,
+      fieldType: string,
+      target: string,
+      values: Record<string, unknown>,
+      controlName: string
+    ) {
+      const validator = ValidatorFactory.spawn(field({ type: fieldType, [key]: target }), key);
+      return validator(group(values).controls[controlName]);
+    }
+
+    it('rejects equal and passes different values for the different key', () => {
+      expect(
+        spawnComparison(ValidationKeys.DIFF, 'text', 'username', { username: 'x', confirm: 'x' }, 'confirm')
+      ).toEqual({ [ValidationKeys.DIFF]: true });
+      expect(
+        spawnComparison(ValidationKeys.DIFF, 'text', 'username', { username: 'x', confirm: 'y' }, 'confirm')
+      ).toBeNull();
+    });
+
+    it('rejects an equal value for the strictly-less-than comparison', () => {
+      expect(spawnComparison(ValidationKeys.LESS_THAN, 'number', 'start', { start: 10, end: 10 }, 'end')).toEqual({
+        [ValidationKeys.LESS_THAN]: true,
+      });
+      expect(spawnComparison(ValidationKeys.LESS_THAN, 'number', 'start', { start: 10, end: 9 }, 'end')).toBeNull();
+    });
+
+    it('accepts an equal value for the less-than-or-equal comparison', () => {
+      expect(
+        spawnComparison(ValidationKeys.LESS_THAN_OR_EQUAL, 'number', 'start', { start: 10, end: 10 }, 'end')
+      ).toBeNull();
+      expect(
+        spawnComparison(ValidationKeys.LESS_THAN_OR_EQUAL, 'number', 'start', { start: 10, end: 11 }, 'end')
+      ).toEqual({ [ValidationKeys.LESS_THAN_OR_EQUAL]: true });
+    });
+
+    it('rejects an equal value for the strictly-greater-than comparison', () => {
+      expect(spawnComparison(ValidationKeys.GREATER_THAN, 'number', 'start', { start: 10, end: 10 }, 'end')).toEqual({
+        [ValidationKeys.GREATER_THAN]: true,
+      });
+      expect(spawnComparison(ValidationKeys.GREATER_THAN, 'number', 'start', { start: 10, end: 11 }, 'end')).toBeNull();
+    });
+
+    it('accepts an equal value for the greater-than-or-equal comparison', () => {
+      expect(
+        spawnComparison(ValidationKeys.GREATER_THAN_OR_EQUAL, 'number', 'start', { start: 10, end: 10 }, 'end')
+      ).toBeNull();
+      expect(
+        spawnComparison(ValidationKeys.GREATER_THAN_OR_EQUAL, 'number', 'start', { start: 10, end: 9 }, 'end')
+      ).toEqual({ [ValidationKeys.GREATER_THAN_OR_EQUAL]: true });
+    });
+
+    it('resolves dotted comparison paths into nested groups', () => {
+      const formGroup = new FormGroup({
+        password: new FormControl('Str0ng!pw'),
+        user: new FormGroup({ secret: new FormControl('other') }),
+      });
+      const validator = ValidatorFactory.spawn(field({ type: 'text', equals: 'user.secret' }), ValidationKeys.EQUALS);
+
+      expect(validator(formGroup.controls.password)).toEqual({ [ValidationKeys.EQUALS]: true });
+      (formGroup.controls.user as FormGroup).controls['secret'].setValue('Str0ng!pw');
+      expect(validator(formGroup.controls.password)).toBeNull();
+    });
+  });
+
+  describe('enum and list validators', () => {
+    it('validates enum membership through the enum key', () => {
+      const validator = ValidatorFactory.spawn(
+        Object.assign(field({ type: 'text' }), { [ValidationKeys.ENUM]: ['morning', 'evening'] }),
+        ValidationKeys.ENUM
+      );
+
+      expect(validator(new FormControl('night'))).toEqual({ [ValidationKeys.ENUM]: true });
+      expect(validator(new FormControl('morning'))).toBeNull();
+    });
+
+    it('validates list item types through the list validator contract', () => {
+      // Validator-level contract: options.clazz carries the accepted type names.
+      const listValidator = Validation.get(ValidationKeys.LIST);
+
+      expect(listValidator).toBeDefined();
+      expect(listValidator?.hasErrors(['a', 'b'], { clazz: ['String'] } as ValidatorOptions)).toBeUndefined();
+      expect(listValidator?.hasErrors([], { clazz: ['String'] } as ValidatorOptions)).toBeUndefined();
+      expect(listValidator?.hasErrors(['a', 1], { clazz: ['String'] } as ValidatorOptions)).toBe(
+        'Invalid list of String'
+      );
+    });
+
+    // List item validation happens at the model level (Model.hasErrors + ListValidator),
+    // never through the factory — upstream for-angular never wires LIST into ValidatorFactory,
+    // and the form path flattens arrays to CSV strings before any validator sees them.
+  });
+});

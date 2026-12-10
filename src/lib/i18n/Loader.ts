@@ -8,26 +8,30 @@
  * @link {@link I18nLoader}
  */
 import { HttpClient, provideHttpClient } from '@angular/common/http';
-import { inject } from '@angular/core';
+import { inject, provideAppInitializer } from '@angular/core';
 import { Primitives } from '@decaf-ts/decorator-validation';
 import { sf } from '@decaf-ts/logging';
+import { UIFunctionLike } from '@decaf-ts/ui-decorators';
 import {
   provideTranslateParser,
   provideTranslateService,
   RootTranslateServiceConfig,
   TranslateLoader,
   TranslateParser,
+  TranslateService,
   TranslationObject,
 } from '@ngx-translate/core';
-import { forkJoin, Observable, of } from 'rxjs';
+import { firstValueFrom, forkJoin, Observable, of } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
-import { I18N_CONFIG_TOKEN } from '../engine/constants';
-import { I18nResourceConfig } from '../engine/interfaces';
-import { AngularProvider, FunctionLike, I18nResourceConfigType, KeyValue } from '../engine/types';
-import { cleanSpaces, getLocaleFromClassName } from '../utils';
+import { DCF_LANG_STORAGE_KEY, I18N_CONFIG_TOKEN } from '../shared/constants';
+import { cleanSpaces, getLocaleFromClassName } from '../shared/helpers';
+import { I18nResourceConfig } from '../shared/interfaces';
+import { AngularProvider, I18nResourceConfigType, KeyValue } from '../shared/types';
+import { NgxStorage } from '../storage/NgxStorage';
 import en from './data/en.json';
+import pt from './data/pt.json';
 
-const libLanguage: Record<string, TranslationObject> = { en };
+const libLanguage: Record<string, TranslationObject> = { en, pt };
 
 /**
  * @description Retrieves the locale context for a given class, object, or string.
@@ -35,9 +39,11 @@ const libLanguage: Record<string, TranslationObject> = { en };
  *
  * @param {FunctionLike | object | string} clazz - The class, object, or string to derive the locale context from.
  * @param {string} [suffix] - An optional suffix to append to the locale context.
- * @returns {string} - The resolved locale context string.
+ * @return {string} The resolved locale context string.
+ * @function getLocaleContext
+ * @memberOf module:lib/i18n/Loader
  */
-export function getLocaleContext(clazz: FunctionLike | object | string, suffix?: string): string {
+export function getLocaleContext(clazz: UIFunctionLike | object | string, suffix?: string): string {
   return getLocaleFromClassName(clazz, suffix);
 }
 
@@ -48,12 +54,11 @@ export function getLocaleContext(clazz: FunctionLike | object | string, suffix?:
  * missing locales, and phrases that already include the locale prefix. This function
  * is useful for ensuring consistent formatting of localized strings throughout the application.
  *
- * @param {string} locale - The locale identifier (e.g., 'en', 'fr')
- * @param {string | undefined} phrase - The phrase to localize
- * @return {string} The formatted locale string, or empty string if phrase is undefined
- *
- * @function generateLocaleFromString
- * @memberOf module:for-angular
+ * @param {string} locale - The locale identifier (e.g., 'en', 'fr').
+ * @param {string | undefined} phrase - The phrase to localize.
+ * @return {string} The locale-prefixed phrase, or the original locale when no phrase is supplied.
+ * @function getLocaleContextByKey
+ * @memberOf module:lib/i18n/Loader
  */
 export function getLocaleContextByKey(locale: string, phrase: string | undefined): string {
   if (!phrase) return locale;
@@ -67,14 +72,16 @@ export function getLocaleContextByKey(locale: string, phrase: string | undefined
  * @summary Configures and returns an I18nLoader instance with the specified HTTP client and translation resources.
  *
  * @param {HttpClient} http - The HTTP client used to fetch translation resources.
- * @returns {TranslateLoader} - An instance of I18nLoader configured with the provided HTTP client and resources.
+ * @return {TranslateLoader} An instance of I18nLoader configured with the provided HTTP client and resources.
+ * @function I18nLoaderFactory
+ * @memberOf module:lib/i18n/Loader
  */
 export function I18nLoaderFactory(http: HttpClient): TranslateLoader {
   const { resources, versionedSuffix } =
     inject(I18N_CONFIG_TOKEN, { optional: true }) ?? provideDecafI18nLoader().useValue;
   return new I18nLoader(
     http,
-    resources?.length ? resources : [{ prefix: './assets/i18n/', suffix: '.json' }],
+    resources?.length ? resources : [{ prefix: './app/assets/i18n/', suffix: '.json' }],
     versionedSuffix
   );
 }
@@ -85,7 +92,9 @@ export function I18nLoaderFactory(http: HttpClient): TranslateLoader {
  *
  * @param {I18nResourceConfigType} [resources=[]] - The translation resources to be used by the loader.
  * @param {boolean} [versionedSuffix=false] - Whether to append a versioned suffix to resource URLs.
- * @returns {object} - The configuration object for the I18nLoader.
+ * @return {object} The configuration object for the I18nLoader.
+ * @function provideDecafI18nLoader
+ * @memberOf module:lib/i18n/Loader
  */
 export function provideDecafI18nLoader(
   resources: I18nResourceConfigType = [],
@@ -106,6 +115,14 @@ export function provideDecafI18nLoader(
 /**
  * @description Custom implementation of TranslateLoader for loading translations.
  * @summary Fetches and merges translation resources, supporting versioned suffixes and recursive merging.
+ * @class I18nLoader
+ * @param {HttpClient} http - HTTP client used to fetch resources.
+ * @param {I18nResourceConfig[]} [resources=[]] - Resource path configurations.
+ * @param {boolean} [versionedSuffix=false] - Whether resource URLs receive a version suffix.
+ * @example
+ * ```typescript
+ * const loader = new I18nLoader(http, [{ prefix: './assets/i18n/', suffix: '.json' }]);
+ * ```
  */
 export class I18nLoader implements TranslateLoader {
   static enabled: boolean = true;
@@ -128,7 +145,7 @@ export class I18nLoader implements TranslateLoader {
    * @summary Generates a versioned suffix based on the current date.
    *
    * @param {string} suffix - The original suffix of the resource URL.
-   * @returns {string} - The modified suffix with a version string appended.
+   * @return {string} - The modified suffix with a version string appended.
    */
   private getSuffix(suffix: string): string {
     if (!this.versionedSuffix) {
@@ -140,10 +157,11 @@ export class I18nLoader implements TranslateLoader {
 
   /**
    * @description Fetches and merges translations for the specified language.
-   * @summary Loads translation resources, merges them recursively, and includes library keys.
+   * @summary Loads translation resources, deep-merges every app resource on top of the
+   * library defaults (later resources win), and caches the merged catalog.
    *
    * @param {string} lang - The language code for the translations to load.
-   * @returns {Observable<TranslationObject>} - An observable that emits the merged translation object.
+   * @return {Observable<TranslationObject>} - An observable that emits the merged translation object.
    */
   getTranslation(lang: string): Observable<TranslationObject> {
     const libKeys: KeyValue = !I18nLoader.enabled ? {} : libLanguage[lang] || libLanguage['en'] || {};
@@ -157,75 +175,48 @@ export class I18nLoader implements TranslateLoader {
       )
     );
 
-    /**
-     * @description Recursively merges two translation objects.
-     * @summary Combines the properties of the source object into the target object.
-     *
-     * @param {KeyValue} target - The target object to merge into.
-     * @param {KeyValue} source - The source object to merge from.
-     * @returns {KeyValue} - The merged object.
-     */
-    // blocks prototype-pollution keys from untrusted translation JSON
-    const isUnsafeKey = (key: string): boolean =>
-      key === "__proto__" || key === "constructor" || key === "prototype";
-
-    function recursiveMerge(target: KeyValue, source: KeyValue): KeyValue {
-      for (const key of Object.keys(source)) {
-        if (isUnsafeKey(key)) continue;
-        if (source[key] instanceof Object) {
-          if (
-            !Object.prototype.hasOwnProperty.call(target, key) ||
-            !(target[key] instanceof Object)
-          )
-            Object.assign(target, { [key]: {} });
-          recursiveMerge(target[key], source[key]);
-        } else {
-          Object.assign(target, { [key]: source[key] });
-        }
-      }
-      return target;
-    }
-
     return httpRequests$.pipe(
-      map((res) => {
-        const merged = {
-          ...libKeys,
-          ...res.reduce((acc: KeyValue, current: KeyValue) => {
-            for (const key in current) {
-              if (
-                !Object.prototype.hasOwnProperty.call(current, key) ||
-                isUnsafeKey(key)
-              )
-                continue;
-              let value = current[key] || {};
-              if (libKeys[key]) {
-                value = {
-                  ...libKeys[key],
-                  ...recursiveMerge(libKeys[key] as KeyValue, current[key] as KeyValue),
-                };
-              }
-              // Several resources may contribute to the same top-level key
-              // (the app's `graph` strings and a package's `graph.node`
-              // strings): merge them instead of letting the last one win.
-              if (
-                acc[key] instanceof Object &&
-                value instanceof Object &&
-                !Array.isArray(acc[key]) &&
-                !Array.isArray(value)
-              ) {
-                recursiveMerge(acc[key] as KeyValue, value as KeyValue);
-              } else {
-                acc[key] = value;
-              }
-            }
-            return acc;
-          }, {}),
-        };
+      map((results) => {
+        // The lib catalog is deep-copied first so app resources never mutate the
+        // module-level defaults; each resource then merges recursively at any depth.
+        const merged = (results as KeyValue[]).reduce(
+          (acc, resource) => recursiveMerge(acc, resource),
+          recursiveMerge({}, libKeys)
+        );
         I18nLoader.cache[lang] = merged;
-        return merged;
+        return merged as TranslationObject;
       })
     );
   }
+}
+
+/**
+ * @description Recursively merges the source object into the target object.
+ * @summary Plain objects are merged key by key at every depth; any other value type
+ * (string, number, boolean, null, array) replaces the target value wholesale, so a
+ * scalar from the app can override an entire library section. Values already inside
+ * `target` are reused — pass a fresh target (e.g. `{}`) when the inputs must not be
+ * mutated.
+ *
+ * @param {KeyValue} target - The object to merge into.
+ * @param {KeyValue} source - The object to merge from.
+ * @return {KeyValue} The `target` reference with `source` merged in.
+ * @function recursiveMerge
+ * @memberOf module:lib/i18n/Loader
+ */
+export function recursiveMerge(target: KeyValue, source: KeyValue): KeyValue {
+  for (const key of Object.keys(source)) {
+    const sourceValue: unknown = source[key];
+    const sourceIsPlainObject = sourceValue !== null && typeof sourceValue === 'object' && !Array.isArray(sourceValue);
+    if (!sourceIsPlainObject) {
+      target[key] = sourceValue;
+      continue;
+    }
+    const targetValue: unknown = target[key];
+    const targetIsPlainObject = targetValue !== null && typeof targetValue === 'object' && !Array.isArray(targetValue);
+    target[key] = recursiveMerge(targetIsPlainObject ? (targetValue as KeyValue) : {}, sourceValue as KeyValue);
+  }
+  return target;
 }
 
 /**
@@ -239,7 +230,7 @@ export class I18nParser extends TranslateParser {
    *
    * @param {string} value - The translation string to interpolate.
    * @param {object | string} [params={}] - The parameters to replace placeholders with.
-   * @returns {string} - The interpolated translation string.
+   * @return {string} - The interpolated translation string.
    */
   interpolate(value: string, params: object | string = {}): string {
     return sf(value, params === Primitives.STRING ? { '0': params } : params).replace(/undefined/g, '');
@@ -253,7 +244,8 @@ export class I18nParser extends TranslateParser {
  * @param {RootTranslateServiceConfig} [config={fallbackLang: 'en', lang: 'en'}] - The configuration for the translation service, including fallback and default languages.
  * @param {I18nResourceConfigType} [resources=[]] - The translation resources to be used by the loader.
  * @param {boolean} [versionedSuffix=false] - Whether to append a versioned suffix to resource URLs.
- * @returns {AngularProvider[]} - An array of providers for the translation service and loader.
+ * @param {boolean} [enabled=true] - Whether bundled library translations are enabled.
+ * @return {AngularProvider[]} - An array of providers for the translation service and loader.
  */
 export function provideDecafI18nConfig(
   config: RootTranslateServiceConfig = { fallbackLang: 'en', lang: 'en' },
@@ -266,7 +258,7 @@ export function provideDecafI18nConfig(
     provideHttpClient(),
     provideTranslateService({
       fallbackLang: config.fallbackLang,
-      lang: config.lang,
+      // Select the stored language in the awaited initializer before rendering.
       parser: provideTranslateParser(I18nParser),
       loader: {
         provide: TranslateLoader,
@@ -275,5 +267,18 @@ export function provideDecafI18nConfig(
       },
     }),
     provideDecafI18nLoader(resources, versionedSuffix),
+    provideAppInitializer(() => {
+      const translate = inject(TranslateService);
+      return (async () => {
+        const lang = (await NgxStorage.get(DCF_LANG_STORAGE_KEY)) || config.lang;
+        if (lang) {
+          try {
+            await firstValueFrom(translate.use(lang));
+          } catch {
+            // Catalog failures previously did not block bootstrap; retain the selected language.
+          }
+        }
+      })();
+    }),
   ];
 }

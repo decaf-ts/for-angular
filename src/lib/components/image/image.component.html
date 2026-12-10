@@ -1,0 +1,14 @@
+<div [class]="theme.wrap">
+  <img
+    [src]="src()"
+    [alt]="alt()"
+    [width]="width()"
+    [class]="
+      (!width() ? theme.imageFluid : '') +
+      ' ' +
+      theme.imageBase +
+      ' ' +
+      className()
+    "
+  />
+</div>

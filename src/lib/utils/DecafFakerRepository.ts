@@ -1,137 +1,67 @@
-import { Repository } from '@decaf-ts/core';
-import { InternalError } from '@decaf-ts/db-decorators';
-import { Metadata, uses } from '@decaf-ts/decoration';
-import { Model, Primitives } from '@decaf-ts/decorator-validation';
-import { LoggedClass } from '@decaf-ts/logging';
-import { parseToNumber } from '@decaf-ts/ui-decorators';
+/** @module lib/utils/DecafFakerRepository */
+import { DBKeys, InternalError, OperationKeys, Operations } from '@decaf-ts/db-decorators';
+import { Constructor, Metadata } from '@decaf-ts/decoration';
+import { Model } from '@decaf-ts/decorator-validation';
 import { faker } from '@faker-js/faker/locale/en';
-import { getDbAdapterFlavour } from '../engine/helpers';
-import { DecafRepository, FunctionLike, KeyValue } from '../engine/types';
-import { formatDate } from './helpers';
+import { formatDate } from '../shared/helpers';
+import { FunctionLike } from '../shared/types';
 
-export class DecafFakerRepository<T extends Model> extends LoggedClass {
-  protected propFnMapper?: KeyValue;
+type FakerModel<T extends Model> = string | Model | Constructor<T>;
 
-  protected data: T[] = [];
-
-  protected _repository: DecafRepository<Model> | undefined = undefined;
-
-  protected pk: string | undefined = undefined;
-
-  protected pkType?: string;
-
-  constructor(
-    protected model: string | Model,
-    protected limit: number = 36
-  ) {
-    super();
-  }
-
-  protected get repository(): DecafRepository<Model> {
-    if (!this._repository) {
-      const modelName = typeof this.model === Primitives.STRING ? this.model : (this.model as Model).constructor.name;
-      const constructor = Model.get(String(modelName));
-      if (!constructor) throw new InternalError(`Cannot find model ${modelName}. was it registered with @model?`);
-      try {
-        this.model = new constructor();
-        const dbAdapterFlavour = getDbAdapterFlavour() || undefined;
-        if (dbAdapterFlavour) {
-          uses(String(dbAdapterFlavour))(constructor);
-        }
-        this._repository = Repository.forModel(
-          constructor,
-          typeof dbAdapterFlavour === Primitives.STRING ? String(dbAdapterFlavour) : undefined
-        ) as DecafRepository<Model>;
-        this.pk = Model.pk(constructor) as string;
-        this.pkType = Metadata.type(this._repository.class, this.pk).name.toLowerCase();
-      } catch (error: unknown) {
-        throw new InternalError((error as Error)?.message || (error as string));
-      }
-    }
-    return this._repository;
-  }
-
-  public async initialize(): Promise<void> {
-    if (!this._repository) this._repository = this.repository;
-  }
-
-  async generateData<T extends Model>(values?: KeyValue, key?: string, keyType?: string): Promise<T[]> {
-    const limit = values ? Object.values(values || {}).length : this.limit;
-    if (!key) key = Model.pk(this.repository.class) as string;
-
-    if (!keyType) keyType = Metadata.type(this.repository.class, key).name.toLowerCase() as string;
-
-    const modelProperties = this.getModelProperties(key, keyType);
-    const dataFunctions: Record<string, FunctionLike> = {};
-    for (const prop of modelProperties) {
-      const fn = (this.propFnMapper?.[prop] as FunctionLike) || undefined;
-      if (fn && typeof fn === Function.name.toLowerCase()) {
-        dataFunctions[prop] = () => fn() as FunctionLike;
-        continue;
-      }
-      dataFunctions[prop] = this.getPropValueFn(prop, key);
-    }
-
-    const data = getFakerData<T>(
-      limit,
-      dataFunctions,
-      typeof this.model === Primitives.STRING ? String(this.model) : this.model?.constructor.name
-    );
-
-    if (!values) return data;
-
-    const _values = Object.values(values as KeyValue);
-    const iterated: (string | number)[] = [];
-
-    function getPkValue(item: KeyValue): T {
-      if (_values.length > 0) {
-        const randomIndex = Math.floor(Math.random() * _values.length);
-        const selected = _values.splice(randomIndex, 1)[0];
-        const value =
-          keyType === Primitives.STRING
-            ? selected
-            : keyType === Primitives.NUMBER
-              ? parseToNumber(selected)
-              : keyType === Array.name
-                ? [selected]
-                : selected;
-        item[key as string] = value;
-      }
-      if (!iterated.includes(item[key as string])) {
-        iterated.push(item[key as string]);
-        return item as T;
-      }
-      return undefined as unknown as T;
-    }
-    const uids = new Set();
-    return data
-      .map((d) => getPkValue(d))
-      .filter((item: KeyValue) => {
-        if (!item || uids.has(item[key]) || !item[key] || item[key] === undefined) return false;
-        uids.add(item[key]);
-        return true;
-      })
-      .filter(Boolean) as T[];
-  }
-
-  protected pickRandomValue(source: string[] | KeyValue): string {
-    const values: string[] = Array.isArray(source) ? source : Object.values(source);
-    return !values?.length ? '' : `${values[Math.floor(Math.random() * values.length)]}`;
-  }
-
-  protected getModelProperties(pk: string, pkType: string): string[] {
-    return Object.keys(this.model as KeyValue).filter((k) => {
-      if (pkType === Primitives.STRING) return !['updatedBy', 'createdAt', 'createdBy', 'updatedAt'].includes(k);
-      return ![pk, 'updatedBy', 'createdAt', 'createdBy', 'updatedAt'].includes(k);
+/** Static Faker helpers for generating records from Decaf model metadata. */
+export class DecafFakerRepository {
+  /** Generates Faker-backed model instances. */
+  static generateData<T extends Model>(model: FakerModel<T>, limit = 12, operation?: OperationKeys): T[] {
+    const modelName =
+      typeof model === 'string' ? model : typeof model === 'function' ? model.name : model.constructor.name;
+    const constructor = Model.get(modelName);
+    if (!constructor) throw new InternalError(`Cannot find model ${modelName}. Was it registered with @model?`);
+    const instance = new constructor();
+    const pk = Model.pk(constructor) as string;
+    const generated = this.generatedProps(instance, constructor, operation);
+    const properties = Object.keys(instance).filter((prop) => {
+      if (operation && generated[prop]) return false;
+      return prop !== pk;
     });
+    const generators: Record<string, FunctionLike> = { [pk]: this.getPkValueFn(constructor, pk) };
+    for (const prop of properties) {
+      generators[prop] = generated[prop]
+        ? this.getGeneratedValueFn(constructor, prop, generated[prop])
+        : this.getPropValueFn(constructor, prop, pk);
+    }
+
+    return this.getFakerData<T>(limit, generators, modelName);
   }
 
-  protected getPropValueFn(propName: string, pkName: string): FunctionLike {
-    const type = Metadata.type(this.repository.class, propName);
-    switch (type && type.name.toLowerCase()) {
+  private static getPkValueFn(constructor: Constructor<Model>, pk: string): FunctionLike {
+    const type = Metadata.type(constructor, pk)?.name.toLowerCase();
+    switch (type) {
+      case 'number': {
+        let value = 0;
+        return () => ++value;
+      }
+      case 'array':
+        return () => [faker.string.uuid()];
+      case 'boolean':
+        return () => faker.datatype.boolean();
+      default:
+        return () => faker.string.uuid();
+    }
+  }
+
+  /** Generates Faker values for model properties. */
+  private static getPropValueFn(constructor: Constructor<Model>, prop: string, pk: string): FunctionLike {
+    const property = prop.toLowerCase();
+    if (property.includes('email')) return () => faker.internet.email();
+    if (property.includes('url') || property.includes('website')) return () => faker.internet.url();
+    if (property.includes('password') || property.includes('secret')) {
+      return () => `${faker.string.alpha({ length: 1, casing: 'upper' })}${faker.string.alpha({ length: 5, casing: 'lower' })}${faker.number.int({ min: 0, max: 9 })}@`;
+    }
+    if (property === 'name') return () => faker.person.fullName();
+    const type = Metadata.type(constructor, prop)?.name.toLowerCase();
+    switch (type) {
       case 'string':
-        return () =>
-          `${faker.lorem.word()} ${pkName === propName ? ' - ' + faker.number.int({ min: 1, max: 200 }) : ''}`;
+        return () => `${faker.lorem.word()} ${pk === prop ? ` - ${faker.number.int({ min: 1, max: 200 })}` : ''}`;
       case 'step':
         return () => faker.lorem.word();
       case 'email':
@@ -141,7 +71,7 @@ export class DecafFakerRepository<T extends Model> extends LoggedClass {
       case 'boolean':
         return () => faker.datatype.boolean();
       case 'date':
-        return () => faker.date.past();
+        return () => new Date();
       case 'url':
         return () => faker.internet.url();
       case 'array':
@@ -150,18 +80,42 @@ export class DecafFakerRepository<T extends Model> extends LoggedClass {
         return () => undefined;
     }
   }
-}
 
-export function getFakerData<T extends Model>(limit = 100, data: Record<string, FunctionLike>, model?: string): T[] {
-  let index = 1;
-  return Array.from({ length: limit }, () => {
-    const item: Record<string, unknown> = {};
-    for (const [key, value] of Object.entries(data)) {
-      const val = value();
-      item[key] =
-        val?.constructor === Date ? formatDate(val) : typeof val === Primitives.STRING ? String(val)?.trim() : val;
+  /** Generates values for properties managed by repository decorators. */
+  private static getGeneratedValueFn(constructor: Constructor<Model>, prop: string, kind: string): FunctionLike {
+    if (kind !== DBKeys.TIMESTAMP) return () => faker.internet.username();
+    const handlers = Operations.get(constructor, prop, OperationKeys.ON + OperationKeys.UPDATE) as
+      unknown[] | undefined;
+    return handlers?.length ? () => faker.date.recent() : () => faker.date.past();
+  }
+
+  /** Builds generated values as plain records or registered Decaf model instances. */
+  private static getFakerData<T extends Model>(limit: number, data: Record<string, FunctionLike>, model: string): T[] {
+    return Array.from({ length: limit }, () => {
+      const item: Record<string, unknown> = {};
+      for (const [key, generate] of Object.entries(data)) {
+        const value = generate();
+        item[key] = value?.constructor === Date ? formatDate(value) : typeof value === 'string' ? value.trim() : value;
+      }
+      return Model.build(item, model) as T;
+    });
+  }
+
+  private static generatedProps(
+    model: Model,
+    constructor: Constructor<Model>,
+    operation?: OperationKeys
+  ): Record<string, string> {
+    const props: Record<string, string> = {};
+    for (const prop of Object.keys(model)) {
+      const kind = Metadata.get(constructor, Metadata.key(DBKeys.GENERATED, prop));
+      if (typeof kind !== 'string') continue;
+      if (operation) {
+        const handlers = Operations.get(constructor, prop, OperationKeys.ON + operation) as unknown[] | undefined;
+        if (!handlers?.length) continue;
+      }
+      props[prop] = kind;
     }
-    index = index + 1;
-    return (!model ? item : Model.build(item, model)) as T;
-  });
+    return props;
+  }
 }

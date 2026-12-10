@@ -1,36 +1,186 @@
-<ion-card
-  [class]="'dcf-card-component ' + className + ' ' + 'dcf-card-' + body"
-  [color]="color"
-  mode="md"
-  [class.dcf-card-shadow]="type === 'shadow'"
-  [class.dcf-card-bordered]="borders"
-  [class.dcf-card-separator]="separator"
-  [class.dcf-remove-margins]="!margins"
-  #component
->
-  @if (title || subtitle) {
-    <ion-card-header>
-      @if (title) {
-        <ion-card-title>
-          {{ translatable ? (title | translate) : title }}
-        </ion-card-title>
-      }
-      @if (subtitle) {
-        <ion-card-subtitle>
-          {{ translatable ? (subtitle | translate) : subtitle }}
-        </ion-card-subtitle>
-      }
-    </ion-card-header>
-  }
-  <ion-card-content>
-    @if (inlineContent && inlineContentPosition === 'top') {
-      <div [innerHTML]="inlineContent"></div>
+@if (isAnchor()) {
+  <a
+    [class]="elementClass"
+    [href]="disabled() ? null : href()"
+    [target]="target()"
+    [rel]="rel()"
+    [attr.download]="download()"
+    [attr.aria-disabled]="disabled() || null"
+    (click)="handleClick($event)"
+  >
+    @if (image() && imagePosition() === 'top') {
+      <img
+        [src]="image()"
+        [alt]="imageAlt()"
+        [class]="theme.imageFull"
+      />
+    }
+    @if (image() && imagePosition() === 'left') {
+      <img
+        [src]="image()"
+        [alt]="imageAlt()"
+        [class]="theme.imageSide"
+      />
     }
 
-    <ng-content slot="content"></ng-content>
+    <div [class]="contentClasses">
+      @if (title()) {
+        <div
+          [class]="
+            theme.titleWrap +
+            (showDivider()
+              ? ' ' + theme.titleDivider + ' ' + dividerClasses
+              : '')
+          "
+        >
+          <h3 [class]="titleClasses">{{ title() }}</h3>
+          @if (description()) {
+            <p [class]="descriptionClasses">{{ description() }}</p>
+          }
+        </div>
+      }
+      <div
+        [class]="theme.bodyWrap(size())"
+      >
+        <div [class]="theme.bodyContent">
+          <ng-content></ng-content>
+        </div>
+      </div>
+    </div>
 
-    @if (inlineContent && inlineContentPosition === 'bottom') {
-      <div [innerHTML]="inlineContent"></div>
+    @if (image() && imagePosition() === 'right') {
+      <img
+        [src]="image()"
+        [alt]="imageAlt()"
+        [class]="theme.imageSide"
+      />
     }
-  </ion-card-content>
-</ion-card>
+    @if (image() && imagePosition() === 'bottom') {
+      <img
+        [src]="image()"
+        [alt]="imageAlt()"
+        [class]="theme.imageFull"
+      />
+    }
+  </a>
+} @else if (button()) {
+  <button
+    [type]="type()"
+    [class]="elementClass"
+    [disabled]="disabled()"
+    [attr.aria-disabled]="disabled() || null"
+    (click)="handleClick($event)"
+  >
+    @if (image() && imagePosition() === 'top') {
+      <img
+        [src]="image()"
+        [alt]="imageAlt()"
+        [class]="theme.imageFull"
+      />
+    }
+    @if (image() && imagePosition() === 'left') {
+      <img
+        [src]="image()"
+        [alt]="imageAlt()"
+        [class]="theme.imageSide"
+      />
+    }
+
+    <div [class]="contentClasses">
+      @if (title()) {
+        <div
+          [class]="
+            theme.titleWrap +
+            (showDivider()
+              ? ' ' + theme.titleDivider + ' ' + dividerClasses
+              : '')
+          "
+        >
+          <h3 [class]="titleClasses">{{ title() }}</h3>
+          @if (description()) {
+            <p [class]="descriptionClasses">{{ description() }}</p>
+          }
+        </div>
+      }
+      <div
+        [class]="theme.bodyWrap(size())"
+      >
+        <div [class]="theme.bodyContent">
+          <ng-content></ng-content>
+        </div>
+      </div>
+    </div>
+
+    @if (image() && imagePosition() === 'right') {
+      <img
+        [src]="image()"
+        [alt]="imageAlt()"
+        [class]="theme.imageSide"
+      />
+    }
+    @if (image() && imagePosition() === 'bottom') {
+      <img
+        [src]="image()"
+        [alt]="imageAlt()"
+        [class]="theme.imageFull"
+      />
+    }
+  </button>
+} @else {
+  <div [class]="elementClass">
+    @if (image() && imagePosition() === 'top') {
+      <img
+        [src]="image()"
+        [alt]="imageAlt()"
+        [class]="theme.imageFull"
+      />
+    }
+    @if (image() && imagePosition() === 'left') {
+      <img
+        [src]="image()"
+        [alt]="imageAlt()"
+        [class]="theme.imageSide"
+      />
+    }
+
+    <div [class]="contentClasses">
+      @if (title()) {
+        <div
+          [class]="
+            theme.titleWrap +
+            (showDivider()
+              ? ' ' + theme.titleDivider + ' ' + dividerClasses
+              : '')
+          "
+        >
+          <h3 [class]="titleClasses">{{ title() }}</h3>
+          @if (description()) {
+            <p [class]="descriptionClasses">{{ description() }}</p>
+          }
+        </div>
+      }
+      <div
+        [class]="theme.bodyWrap(size())"
+      >
+        <div [class]="theme.bodyContent">
+          <ng-content></ng-content>
+        </div>
+      </div>
+    </div>
+
+    @if (image() && imagePosition() === 'right') {
+      <img
+        [src]="image()"
+        [alt]="imageAlt()"
+        [class]="theme.imageSide"
+      />
+    }
+    @if (image() && imagePosition() === 'bottom') {
+      <img
+        [src]="image()"
+        [alt]="imageAlt()"
+        [class]="theme.imageFull"
+      />
+    }
+  </div>
+}

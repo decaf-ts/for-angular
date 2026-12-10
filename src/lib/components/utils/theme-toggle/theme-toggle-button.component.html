@@ -1,0 +1,25 @@
+<ngx-decaf-button
+  [fill]="resolvedFill()"
+  [shape]="shape()"
+  [color]="color()"
+  [size]="size()"
+  [className]="elementClass"
+  [ariaLabel]="
+    isDark()
+      ? ('component.theme_toggle.to_light' | translate)
+      : ('component.theme_toggle.to_dark' | translate)
+  "
+  (clickEvent)="toggleTheme()"
+>
+  @if (isDark()) {
+    <ngx-decaf-icon
+      [name]="darkIcon()"
+      [size]="20"
+    />
+  } @else {
+    <ngx-decaf-icon
+      [name]="lightIcon()"
+      [size]="20"
+    />
+  }
+</ngx-decaf-button>

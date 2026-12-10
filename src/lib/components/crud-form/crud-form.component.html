@@ -1,172 +1,128 @@
-@if (operation !== 'read' && operation !== 'delete') {
+@if (operation() !== 'read' && operation() !== 'delete') {
   <form
-    [class]="'dcf-form-grid ' + operation"
+    data-testid="crud-form"
+    [class]="'dcf-form-grid ' + (operation() || 'create')"
     #component
-    [id]="rendererId"
-    [formGroup]="formGroup"
+    [id]="'container-' + uid()"
+    [formGroup]="resolvedFormGroup"
     (ngSubmit)="submit($event)"
     novalidate
-    [target]="target"
+    [target]="target()"
   >
-    @if (!children?.length) {
+    @if (!children()?.length) {
       <ng-content #formContent></ng-content>
     } @else {
       <ngx-decaf-layout
-        [className]="'dcf-crud-form-grid dcf-grid-nested '"
-        [children]="children || []"
-        [isModalChild]="isModalChild"
-        [pk]="pk"
+        [className]="'dcf-crud-form-grid dcf-grid-nested'"
+        [children]="decoratedChildren()"
+        [session]="session()"
+        [includeHidden]="includeHidden()"
+        [isModalChild]="isModalChild()"
         (listenEvent)="handleEvent($event)"
-        [parentForm]="formGroup || parentForm"
-        [operation]="operation"
-        [modelId]="modelId"
-        [cardType]="cardType ?? 'blank'"
-        [match]="match ?? false"
-        [refreshing]="refreshing"
-        [gap]="'small'"
-        [flexMode]="props.flexMode || false"
-        [rows]="rows"
-        [borders]="borders ?? false"
-        [breakpoint]="breakpoint ?? 'large'"
-        [cols]="cols"
+        [parentForm]="resolvedFormGroup"
+        [operation]="operation()"
+        [modelId]="modelId()"
+        [match]="match()"
+        [gap]="'collapse'"
+        [flexMode]="modelProps()['flexMode'] || false"
+        [rows]="rows()"
+        [borders]="borders()"
+        [breakpoint]="breakpoint()"
+        [cols]="cols()"
       />
     }
-    @if (initialized) {
-      <div
-        class="dcf-buttons-grid dcf-grid dcf-grid-small dcf-flex dcf-flex-right"
-      >
-        @if (!action) {
-          <div [class.dcf-hidden]="!showCancelButton">
-            <ion-button
-              fill="clear"
-              (click)="handleReset()"
-            >
-              @if (buttons.clear?.icon) {
-                <ngx-decaf-icon
-                  [slot]="buttons.clear?.iconSlot"
-                  [name]="buttons.clear?.icon"
-                />
-              }
-              {{
-                locale + '.' + (allowClear ? buttons.clear?.text : 'back')
-                  | translate
-              }}
-            </ion-button>
-          </div>
-        }
-        <div>
-          <ion-button
-            type="submit"
-            [expand]="action ? 'block' : 'default'"
-          >
-            @if (buttons.submit.icon) {
-              <ngx-decaf-icon
-                [slot]="buttons.submit.iconSlot"
-                [name]="buttons.submit.icon"
-              />
-            }
-            {{
-              action ? action : (locale + '.' + buttons.submit.text | translate)
-            }}
-          </ion-button>
-        </div>
-      </div>
+    @if (resolvedHelperText()) {
+      <p [class]="theme.helperText">
+        {{ resolvedHelperText() | translate }}
+      </p>
     }
+    <div [class]="theme.buttonsGrid">
+      @if (showClearButton()) {
+        <div>
+          <ngx-decaf-button
+            fill="clear"
+            type="button"
+            color="primary"
+            data-testid="back-btn"
+            (clickEvent)="handleReset()"
+          >
+            {{ clearButtonLabel() | translate }}
+          </ngx-decaf-button>
+        </div>
+      }
+      <div>
+        @let submitLabel = submitText();
+        @let submitKey = locale() + '.' + submitLabel;
+        @let translatedSubmitLabel = submitKey | translate;
+        <ngx-decaf-button
+          type="submit"
+          data-testid="submit-btn"
+          color="primary"
+          [expand]="action() ? 'block' : 'default'"
+        >
+          {{
+            action() || translatedSubmitLabel === submitKey
+              ? submitLabel
+              : translatedSubmitLabel
+          }}
+        </ngx-decaf-button>
+      </div>
+    </div>
   </form>
 } @else {
   <section
+    data-testid="crud-form"
+    class="dcf-form-grid"
+    [class.read]="operation() === 'read'"
+    [class.delete]="operation() === 'delete'"
     #component
-    [id]="uid"
+    [id]="uid()"
   >
     <ngx-decaf-layout
-      [className]="''"
-      [pk]="pk"
-      [isModalChild]="isModalChild"
-      [modelId]="modelId"
-      [children]="children || []"
-      [operation]="operation"
-      [cardType]="cardType ?? 'blank'"
-      [modelId]="modelId"
-      [match]="match ?? false"
-      [gap]="'small'"
-      [isModalChild]="isModalChild"
+      [className]="'dcf-crud-form-grid dcf-grid-nested'"
+      [children]="decoratedChildren()"
+      [session]="session()"
+      [includeHidden]="includeHidden()"
+      [isModalChild]="isModalChild()"
       (listenEvent)="handleEvent($event)"
-      [flexMode]="props.flexMode || false"
-      [rows]="rows"
-      [borders]="borders ?? false"
-      [breakpoint]="breakpoint ?? 'large'"
-      [cols]="cols"
+      [parentForm]="isFormOperation ? resolvedFormGroup : undefined"
+      [operation]="operation()"
+      [modelId]="modelId()"
+      [wrapItems]="true"
+      [match]="match()"
+      [gap]="'collapse'"
+      [flexMode]="modelProps()['flexMode'] || false"
+      [rows]="rows()"
+      [borders]="borders()"
+      [breakpoint]="breakpoint()"
+      [cols]="cols()"
     />
-  </section>
-
-  <section
-    [class]="
-      'dcf-buttons-grid dcf-grid dcf-grid-small dcf-flex dcf-flex-left ' +
-      operation
-    "
-    [id]="uid + '-actions'"
-  >
-    @if ([OperationKeys.DELETE].includes(operation) && modelId) {
-      <div>
-        <ion-button
-          (click)="handleDelete()"
+    @if (resolvedHelperText()) {
+      <p [class]="theme.helperText">
+        {{ resolvedHelperText() | translate }}
+      </p>
+    }
+    <div [class]="theme.buttonsGrid">
+      @if (showClearButton()) {
+        <ngx-decaf-button
+          fill="clear"
+          type="button"
+          data-testid="back-btn"
+          (clickEvent)="handleReset()"
+        >
+          {{ clearButtonLabel() | translate }}
+        </ngx-decaf-button>
+      }
+      @if (operation() === 'delete' && modelId()) {
+        <ngx-decaf-button
           color="danger"
           type="button"
+          data-testid="delete-btn"
+          (clickEvent)="handleDelete()"
         >
-          @if (buttons.submit.icon) {
-            <ngx-decaf-icon
-              [slot]="buttons.submit.iconSlot"
-              [name]="buttons.submit.icon"
-            />
-          }
-          {{ locale + '.delete' | translate }}
-        </ion-button>
-      </div>
-    }
-    @if (
-      operation === OperationKeys.CREATE || operation === OperationKeys.UPDATE
-    ) {
-      <div>
-        <ion-button type="submit">
-          @if (buttons.submit.icon) {
-            <ngx-decaf-icon
-              [slot]="buttons.submit.iconSlot"
-              [name]="buttons.submit.icon"
-            />
-          }
-          {{
-            action
-              ? action
-              : !translatable
-                ? buttons.submit.text
-                : (locale + '.' + buttons.submit.text | translate)
-          }}
-        </ion-button>
-      </div>
-    }
-    <div>
-      <ion-button
-        fill="clear"
-        (click)="handleReset()"
-      >
-        @if (buttons.clear?.icon) {
-          <ngx-decaf-icon
-            [slot]="buttons.clear?.iconSlot"
-            [name]="buttons.clear?.icon"
-          />
-        }
-        {{
-          !translatable
-            ? buttons.clear?.text
-            : [
-                  OperationKeys.DELETE,
-                  OperationKeys.READ,
-                  OperationKeys.UPDATE,
-                ].includes(operation)
-              ? (locale + '.back' | translate)
-              : (locale + '.' + buttons.clear.text | translate)
-        }}
-      </ion-button>
+          {{ 'common.delete' | translate }}
+        </ngx-decaf-button>
+      }
     </div>
   </section>
 }
