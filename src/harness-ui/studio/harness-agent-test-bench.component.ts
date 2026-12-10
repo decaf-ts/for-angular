@@ -8,7 +8,7 @@ import {
 } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { FormsModule } from "@angular/forms";
-import { DecafTranslatePipe } from "@decaf-ts/for-angular";
+import { DcfTranslatePipe } from "@decaf-ts/for-angular";
 import { HarnessUiApi } from "../api/harness-api.service";
 import { harnessErrorMessage } from "../api/errors";
 import type { AgentProfileView, AgentTestBenchResult } from "../api/types";
@@ -24,7 +24,7 @@ import type { AgentProfileView, AgentTestBenchResult } from "../api/types";
   selector: "ngx-decaf-harness-agent-test-bench",
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, DecafTranslatePipe],
+  imports: [FormsModule, DcfTranslatePipe],
   template: `
     <section class="harness-test-bench" [attr.aria-label]="'harness.studio.test.title' | translate">
       <h2 class="harness-test-bench__title">

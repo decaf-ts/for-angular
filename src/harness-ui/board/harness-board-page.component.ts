@@ -10,10 +10,10 @@ import {
 } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { TranslateService } from "@ngx-translate/core";
-import { DecafTranslatePipe } from "@decaf-ts/for-angular";
+import { DcfTranslatePipe } from "@decaf-ts/for-angular";
 import {
-  DecafKanbanCardDirective,
-  KanbanBoardComponent,
+  DcfKanbanCardDirective,
+  DcfKanbanBoardComponent,
   type KanbanConfig,
   type TaskMoveEvent,
   type TaskMoveRejectedEvent,
@@ -55,7 +55,7 @@ const NEXT_ACTIONS: Partial<Record<TaskStatus, TransitionAction[]>> = {
   selector: "ngx-decaf-harness-board-page",
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DecafTranslatePipe, KanbanBoardComponent, DecafKanbanCardDirective],
+  imports: [DcfTranslatePipe, DcfKanbanBoardComponent, DcfKanbanCardDirective],
   host: { class: "harness-board" },
   template: `
     <section class="harness-board" [attr.aria-busy]="loading()">
@@ -136,7 +136,7 @@ const NEXT_ACTIONS: Partial<Record<TaskStatus, TransitionAction[]>> = {
         </div>
       } @else {
         <div class="harness-board__board">
-          <decaf-kanban-board
+          <ngx-decaf-kanban-board
             [items]="tasks()"
             [config]="kanbanConfig()"
             [selectedId]="selectedId()"
@@ -150,7 +150,7 @@ const NEXT_ACTIONS: Partial<Record<TaskStatus, TransitionAction[]>> = {
             (taskMoved)="onMoved($event)"
             (taskMoveRejected)="onMoveRejected($event)"
           >
-            <ng-template decafKanbanCard let-task>
+            <ng-template ngx-decaf-kanban-card let-task>
               <div class="harness-board__card" [class.is-busy]="busy()">
                 <span class="harness-board__card-title">{{ task.title }}</span>
                 <span class="harness-board__card-meta">
@@ -167,7 +167,7 @@ const NEXT_ACTIONS: Partial<Record<TaskStatus, TransitionAction[]>> = {
                 </span>
               </div>
             </ng-template>
-          </decaf-kanban-board>
+          </ngx-decaf-kanban-board>
         </div>
       }
     </section>
@@ -285,11 +285,19 @@ const NEXT_ACTIONS: Partial<Record<TaskStatus, TransitionAction[]>> = {
         min-width: 0;
         min-height: 0;
         overflow-x: auto;
-        --dcf-kanban-column-grow: 1;
-        --dcf-kanban-column-shrink: 1;
-        --dcf-kanban-column-basis: 16rem;
-        --dcf-kanban-column-min-width: 13rem;
-        --dcf-kanban-column-max-width: 22rem;
+      }
+      /* Our kanban columns fill the board and expose no --dcf-kanban-column-*
+         width variables (dropped with the column-width inputs), so this page
+         forces its fixed-ish column widths here, in its own styles, keeping
+         the intended look: fixed-width columns inside the horizontal scroll.
+         Scoped above the board's own max-[640px] breakpoint so the mobile
+         stack (full-width columns) keeps the library behavior. */
+      @media (min-width: 641px) {
+        .harness-board__board ngx-decaf-kanban-column {
+          flex: 1 1 16rem;
+          min-width: 13rem;
+          max-width: 22rem;
+        }
       }
       .harness-board__card {
         display: flex;

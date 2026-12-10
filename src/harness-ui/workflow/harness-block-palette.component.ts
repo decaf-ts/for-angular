@@ -3,7 +3,7 @@ import {
   Component,
   output,
 } from "@angular/core";
-import { DecafTranslatePipe } from "@decaf-ts/for-angular";
+import { DcfTranslatePipe } from "@decaf-ts/for-angular";
 import { BLOCK_PALETTE, type BlockKind } from "../api/types";
 
 /**
@@ -17,7 +17,7 @@ import { BLOCK_PALETTE, type BlockKind } from "../api/types";
   selector: "ngx-decaf-harness-block-palette",
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DecafTranslatePipe],
+  imports: [DcfTranslatePipe],
   template: `
     <section class="harness-palette" [attr.aria-label]="'harness.workflow.palette.title' | translate">
       <h2 class="harness-palette__title">

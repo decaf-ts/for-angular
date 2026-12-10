@@ -14,7 +14,7 @@ import {
   ReactiveFormsModule,
   Validators,
 } from "@angular/forms";
-import { DecafTranslatePipe } from "@decaf-ts/for-angular";
+import { DcfTranslatePipe } from "@decaf-ts/for-angular";
 import { HarnessUiApi } from "../api/harness-api.service";
 import { harnessErrorMessage } from "../api/errors";
 import type {
@@ -43,7 +43,7 @@ type EditorMode = "idle" | "create" | "edit";
   selector: "ngx-decaf-harness-projects-page",
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DecafTranslatePipe, ReactiveFormsModule],
+  imports: [DcfTranslatePipe, ReactiveFormsModule],
   host: { class: "harness-projects" },
   template: `
     <section class="harness-projects" [attr.aria-busy]="loading()">

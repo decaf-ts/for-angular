@@ -9,7 +9,7 @@ import {
 } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { FormsModule } from "@angular/forms";
-import { DecafTranslatePipe } from "@decaf-ts/for-angular";
+import { DcfTranslatePipe } from "@decaf-ts/for-angular";
 import { HarnessUiApi, type WorkflowValidationResponse } from "../api/harness-api.service";
 import { harnessErrorMessage } from "../api/errors";
 import {
@@ -37,7 +37,7 @@ import { defaultDocument, deriveBlockMix, newBlock } from "./block-mix";
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     FormsModule,
-    DecafTranslatePipe,
+    DcfTranslatePipe,
     HarnessBlockPalette,
     HarnessBlockInspector,
   ],

@@ -5,7 +5,7 @@ import {
   output,
 } from "@angular/core";
 import { FormsModule } from "@angular/forms";
-import { DecafTranslatePipe } from "@decaf-ts/for-angular";
+import { DcfTranslatePipe } from "@decaf-ts/for-angular";
 import type { AgentProfileView, WorkflowBlock } from "../api/types";
 
 /**
@@ -19,7 +19,7 @@ import type { AgentProfileView, WorkflowBlock } from "../api/types";
   selector: "ngx-decaf-harness-block-inspector",
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, DecafTranslatePipe],
+  imports: [FormsModule, DcfTranslatePipe],
   template: `
     <section class="harness-inspector" [attr.aria-label]="'harness.workflow.inspector.title' | translate">
       <h2 class="harness-inspector__title">

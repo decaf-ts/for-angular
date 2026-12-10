@@ -7,8 +7,8 @@ import {
   signal,
 } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
-import { DecafTranslatePipe } from "@decaf-ts/for-angular";
-import { CodeEditorComponent } from "@decaf-ts/for-angular/code-editor";
+import { DcfTranslatePipe } from "@decaf-ts/for-angular";
+import { DcfCodeEditorComponent } from "@decaf-ts/for-angular/code-editor";
 import {
   TerminalSurfaceComponent,
   type TerminalInteractionSnapshot,
@@ -34,7 +34,7 @@ import type {
   selector: "ngx-decaf-harness-workspaces-page",
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DecafTranslatePipe, CodeEditorComponent, TerminalSurfaceComponent],
+  imports: [DcfTranslatePipe, DcfCodeEditorComponent, TerminalSurfaceComponent],
   host: { class: "harness-workspaces" },
   template: `
     <section class="harness-workspaces">

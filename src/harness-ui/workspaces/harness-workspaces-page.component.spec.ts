@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { Subject, of, throwError } from "rxjs";
 
-import { CodeEditorComponent } from "@decaf-ts/for-angular/code-editor";
+import { DcfCodeEditorComponent } from "@decaf-ts/for-angular/code-editor";
 import { HarnessWorkspacesPage } from "@decaf-ts/for-angular/harness-ui";
 import { TerminalSurfaceComponent } from "@decaf-ts/for-angular/terminal";
 import type { WorkspaceDirectoryEntry } from "../api/types";
@@ -40,7 +40,7 @@ describe("HarnessWorkspacesPage", () => {
     });
     TestBed.overrideComponent(HarnessWorkspacesPage, {
       remove: {
-        imports: [CodeEditorComponent, TerminalSurfaceComponent],
+        imports: [DcfCodeEditorComponent, TerminalSurfaceComponent],
       },
       add: {
         imports: [StubCodeEditorComponent, StubTerminalSurfaceComponent],

@@ -639,11 +639,11 @@ export class StubTerminalSurfaceComponent {
 }
 
 /**
- * Lightweight stand-in for `decaf-kanban-board` used only where the real CDK
+ * Lightweight stand-in for `ngx-decaf-kanban-board` used only where the real CDK
  * drag-drop surface is irrelevant to the page shell under test.
  */
 @Component({
-  selector: "decaf-kanban-board",
+  selector: "ngx-decaf-kanban-board",
   standalone: true,
   template: `
     <div

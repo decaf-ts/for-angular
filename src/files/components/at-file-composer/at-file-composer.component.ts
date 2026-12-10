@@ -9,7 +9,7 @@ import {
   signal,
   viewChild,
 } from "@angular/core";
-import { AgentTranslateFallbackPipe, ChatComposerComponent } from "@decaf-ts/for-angular/agent";
+import { AgentTranslateFallbackPipe, DcfChatComposerComponent } from "@decaf-ts/for-angular/agent";
 import { AtFileDockComponent } from "../at-file-dock/at-file-dock.component.js";
 import { AtFilePickerComponent } from "../at-file-picker/at-file-picker.component.js";
 import { AtFileService } from "../../services/AtFileService.js";
@@ -51,7 +51,7 @@ import { protectPastedMentions } from "../../utils.js";
   styleUrls: ["./at-file-composer.component.scss"],
   imports: [
     AgentTranslateFallbackPipe,
-    ChatComposerComponent,
+    DcfChatComposerComponent,
     AtFilePickerComponent,
     AtFileDockComponent,
   ],
@@ -80,7 +80,7 @@ export class AtFileComposerComponent implements OnInit {
 
   private readonly service = inject(AtFileService);
   /** The wrapped chat composer that owns the textarea. */
-  readonly composer = viewChild(ChatComposerComponent);
+  readonly composer = viewChild(DcfChatComposerComponent);
   /** The path picker shown for an active `@` query. */
   readonly picker = viewChild(AtFilePickerComponent);
 

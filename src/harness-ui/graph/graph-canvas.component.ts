@@ -13,7 +13,7 @@ import {
 } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { TranslateService } from "@ngx-translate/core";
-import { DecafTranslatePipe } from "@decaf-ts/for-angular";
+import { DcfTranslatePipe } from "@decaf-ts/for-angular";
 import { HarnessUiApi } from "../api/harness-api.service";
 import { harnessErrorMessage } from "../api/errors";
 import { layoutGraph, type GraphLayoutNode } from "./graph-layout";
@@ -44,7 +44,7 @@ const MAX_SCALE = 3;
   selector: "ngx-decaf-graph-canvas",
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DecafTranslatePipe],
+  imports: [DcfTranslatePipe],
   host: { class: "harness-graph" },
   template: `
     <section class="harness-graph" [attr.aria-busy]="loading()">

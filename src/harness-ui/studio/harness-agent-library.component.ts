@@ -8,7 +8,7 @@ import {
   signal,
 } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
-import { DecafTranslatePipe } from "@decaf-ts/for-angular";
+import { DcfTranslatePipe } from "@decaf-ts/for-angular";
 import { HarnessUiApi } from "../api/harness-api.service";
 import { harnessErrorMessage } from "../api/errors";
 import type {
@@ -30,7 +30,7 @@ import { HarnessAgentTestBench } from "./harness-agent-test-bench.component";
   selector: "ngx-decaf-harness-agent-library",
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DecafTranslatePipe, HarnessAgentEditor, HarnessAgentTestBench],
+  imports: [DcfTranslatePipe, HarnessAgentEditor, HarnessAgentTestBench],
   host: { class: "harness-studio-agents" },
   template: `
     <section class="harness-studio-agents" [attr.aria-busy]="loading()">

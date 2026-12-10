@@ -7,7 +7,7 @@ import {
   signal,
 } from "@angular/core";
 import { FormsModule } from "@angular/forms";
-import { DecafTranslatePipe } from "@decaf-ts/for-angular";
+import { DcfTranslatePipe } from "@decaf-ts/for-angular";
 import type { AgentProfileRequest, AgentProfileView } from "../api/types";
 
 /**
@@ -21,7 +21,7 @@ import type { AgentProfileRequest, AgentProfileView } from "../api/types";
   selector: "ngx-decaf-harness-agent-editor",
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, DecafTranslatePipe],
+  imports: [FormsModule, DcfTranslatePipe],
   template: `
     <form class="harness-agent-editor" (submit)="$event.preventDefault(); onSubmit()">
       <header class="harness-agent-editor__header">

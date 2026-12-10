@@ -10,7 +10,7 @@ import {
   untracked,
 } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
-import { DecafTranslatePipe } from "@decaf-ts/for-angular";
+import { DcfTranslatePipe } from "@decaf-ts/for-angular";
 import { HarnessUiApi } from "../api/harness-api.service";
 import { harnessErrorMessage } from "../api/errors";
 import type {
@@ -30,7 +30,7 @@ import type {
   selector: "ngx-decaf-harness-workspace-files-tab",
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DecafTranslatePipe],
+  imports: [DcfTranslatePipe],
   host: { class: "harness-workspace-files" },
   template: `
     <section class="harness-workspace-files" [attr.aria-busy]="loading()">

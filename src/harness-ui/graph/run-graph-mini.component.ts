@@ -11,7 +11,7 @@ import {
 } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { TranslateService } from "@ngx-translate/core";
-import { DecafTranslatePipe } from "@decaf-ts/for-angular";
+import { DcfTranslatePipe } from "@decaf-ts/for-angular";
 import { HarnessUiApi } from "../api/harness-api.service";
 import { harnessErrorMessage } from "../api/errors";
 import { layoutGraph } from "./graph-layout";
@@ -29,7 +29,7 @@ import type { TaskGraphView } from "../api/types";
   selector: "ngx-decaf-run-graph-mini",
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DecafTranslatePipe],
+  imports: [DcfTranslatePipe],
   host: { class: "harness-run-graph" },
   template: `
     <section class="harness-run-graph" [attr.aria-busy]="loading()">

@@ -5,7 +5,7 @@ import {
   input,
   output,
 } from "@angular/core";
-import { DecafTranslatePipe } from "@decaf-ts/for-angular";
+import { DcfTranslatePipe } from "@decaf-ts/for-angular";
 import type {
   HarnessContributionCatalogLike,
   HarnessModelProvider,
@@ -43,7 +43,7 @@ let nextProvidersId = 0;
   selector: "ngx-decaf-harness-providers-page",
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DecafTranslatePipe],
+  imports: [DcfTranslatePipe],
   template: `
     <section class="harness-ai-page" [attr.aria-labelledby]="headingId">
       <header class="harness-ai-page__header">
