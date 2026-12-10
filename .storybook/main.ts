@@ -42,8 +42,17 @@ const config: StorybookConfig = {
       // Runs last, so TypeScript sources are already compiled.
       plugins: [zoneAsyncAwait(/\.[cm]?[jt]sx?($|\?)/)],
       // The dev server pre-bundles dependencies outside the plugin pipeline above. Its scan also
-      // runs these plugins on raw TypeScript, so match JavaScript files only.
-      optimizeDeps: { rolldownOptions: { plugins: [zoneAsyncAwait(/\.[cm]?js$/)] } },
+      // runs these plugins on raw TypeScript, so match JavaScript files only. shimMissingExports:
+      // the scanned graph reaches @decaf-ts/as-graph/workflows -> node manifests ->
+      // @decaf-ts/integrations/blob/azure -> @azure/storage-blob, whose browser build drops the
+      // Node-only `generateBlobSASQueryParameters` export; those modules are never executed in a
+      // story, so shimming them (same policy as `build.rolldownOptions` below) is safe.
+      optimizeDeps: {
+        rolldownOptions: {
+          plugins: [zoneAsyncAwait(/\.[cm]?js$/)],
+          shimMissingExports: true,
+        },
+      },
       resolve: {
         // Same mapping as the tsconfig `paths`: Vite does not read them.
         alias: [

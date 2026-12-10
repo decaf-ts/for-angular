@@ -1,17 +1,13 @@
-import { HttpClient } from '@angular/common/http';
-import { APP_INITIALIZER, importProvidersFrom, inject, provideZoneChangeDetection } from '@angular/core';
-import { IonApp, provideIonicAngular } from '@ionic/angular';
+import { HttpClient, provideHttpClient } from '@angular/common/http';
+import { importProvidersFrom, inject, provideAppInitializer, provideZoneChangeDetection } from '@angular/core';
 import { provideRouter, withDisabledInitialNavigation } from '@angular/router';
+import { IonApp, provideIonicAngular } from '@ionic/angular';
 import { TranslateLoader, TranslateModule, TranslateParser, TranslateService } from '@ngx-translate/core';
-import { provideHttpClient } from '@angular/common/http';
 import { applicationConfig, moduleMetadata, type IStory, type Preview } from '@storybook/angular-vite';
 import { take } from 'rxjs';
 import { Environment } from '../src/environments/environment';
-import {
-  provideDecafDarkMode,
-  provideDecafDynamicComponents,
-  provideDecafEnvironment,
-} from '../src/lib/shared/providers';
+import { provideDecafDynamicComponents } from '../src/lib/shared/dynamic-components';
+import { provideDecafDarkMode, provideDecafEnvironment } from '../src/lib/shared/providers';
 // The lib loader deep-merges the library's bundled translations (lib/i18n/data/*.json — the
 // component.* namespaces) under the app resources, exactly like the running app does; the
 // plain HTTP loader would render every component.* key raw.
@@ -59,15 +55,11 @@ const preview: Preview = {
         // (see I18nLoader) — the same resources config the running app passes.
         provideDecafI18nLoader([{ prefix: './assets/i18n/', suffix: '.json' }]),
         // ngx-translate v17 only fetches translations when a language is activated.
-        {
-          provide: APP_INITIALIZER,
-          multi: true,
-          deps: [TranslateService],
-          useFactory: (svc: TranslateService) => () => {
-            svc.setDefaultLang('en');
-            svc.use('en').pipe(take(1)).subscribe();
-          },
-        },
+        provideAppInitializer(() => {
+          const svc = inject(TranslateService);
+          svc.setFallbackLang('en');
+          svc.use('en').pipe(take(1)).subscribe();
+        }),
         importProvidersFrom(
           TranslateModule.forRoot({
             // Without this, ngx-translate probes the browser locale (e.g. en-US.json) and shows raw keys.
