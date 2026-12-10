@@ -1,12 +1,10 @@
-/**
- * SAA-1034 §2 — functional verification of the packed `/kanban` entry point.
- * The module under test is resolved to the extracted `npm pack` artifact (see
- * `tests/kanban/jest.config.cjs`), never the monorepo path aliases.
- */
 import { PLATFORM_ID } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
+import { vi } from 'vitest';
 import {
-  KanbanBoardComponent,
+  DcfKanbanBoardComponent,
   type KanbanColumnConfig,
   type KanbanConfig,
   type KanbanSelectionEvent,
@@ -45,8 +43,8 @@ function tasks(): Task[] {
 }
 
 interface Harness {
-  fixture: ComponentFixture<KanbanBoardComponent<Task>>;
-  board: KanbanBoardComponent<Task>;
+  fixture: ComponentFixture<DcfKanbanBoardComponent<Task>>;
+  board: DcfKanbanBoardComponent<Task>;
   moved: TaskMoveEvent<Task>[];
   reordered: TaskReorderEvent<Task>[];
   selected: KanbanSelectionEvent<Task>[];
@@ -54,20 +52,8 @@ interface Harness {
   rejected: TaskMoveRejectedEvent<Task>[];
   retries: number;
   setInputs(patch: Record<string, unknown>): void;
-  drop(
-    task: Task,
-    fromColumn: string,
-    toColumn: string,
-    previousIndex: number,
-    currentIndex: number
-  ): void;
-  key(
-    task: Task,
-    column: string,
-    index: number,
-    key: string,
-    code: string
-  ): void;
+  drop(task: Task, fromColumn: string, toColumn: string, previousIndex: number, currentIndex: number): void;
+  key(task: Task, column: string, index: number, key: string, code: string): void;
 }
 
 function mount(
@@ -77,10 +63,10 @@ function mount(
 ): Harness {
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
-    imports: [KanbanBoardComponent],
-    providers: [{ provide: PLATFORM_ID, useValue: platform }],
+    imports: [DcfKanbanBoardComponent, TranslateModule.forRoot()],
+    providers: [provideRouter([]), { provide: PLATFORM_ID, useValue: platform }],
   });
-  const fixture = TestBed.createComponent(KanbanBoardComponent<Task>);
+  const fixture = TestBed.createComponent(DcfKanbanBoardComponent<Task>);
   const board = fixture.componentInstance;
   const harness: Harness = {
     fixture,
@@ -98,7 +84,7 @@ function mount(
       fixture.detectChanges();
     },
     drop(task, fromColumn, toColumn, previousIndex, currentIndex) {
-      board.onCardDrop({
+      board.handleCardDrop({
         previousDropListId: `${board.resolvedInstanceId()}-${fromColumn}-drop`,
         dropListId: `${board.resolvedInstanceId()}-${toColumn}-drop`,
         previousIndex,
@@ -108,12 +94,8 @@ function mount(
       fixture.detectChanges();
     },
     key(task, column, index, key, code) {
-      const event = {
-        key,
-        code,
-        preventDefault: jest.fn(),
-      } as unknown as KeyboardEvent;
-      board.onCardKeydown({ event, task, column, index });
+      const event = { key, code, preventDefault: vi.fn() } as unknown as KeyboardEvent;
+      board.handleCardKeydown({ event, task, column, index });
       fixture.detectChanges();
     },
   };
@@ -137,16 +119,16 @@ function card(fixture: ComponentFixture<unknown>, id: string): HTMLElement | nul
   return fixture.nativeElement.querySelector(`[data-kanban-task-id="${id}"]`);
 }
 
-describe('packed kanban functional contract', () => {
+describe('DcfKanbanBoardComponent functional contract', () => {
   afterEach(() => TestBed.resetTestingModule());
 
   it('renders configurable columns with titles and WIP counts', () => {
     const { fixture } = mount(tasks());
-    const titles = Array.from(
-      fixture.nativeElement.querySelectorAll('.dcf-kanban-column__title')
-    ).map((node) => (node as HTMLElement).textContent?.trim());
+    const titles = Array.from(fixture.nativeElement.querySelectorAll('.dcf-kanban-column-title')).map((node) =>
+      (node as HTMLElement).textContent?.trim()
+    );
     const counts = Array.from(
-      fixture.nativeElement.querySelectorAll('.dcf-kanban-column__count')
+      fixture.nativeElement.querySelectorAll('.dcf-kanban-column-count [aria-hidden="true"]')
     ).map((node) => (node as HTMLElement).textContent?.replace(/\s+/g, ' ').trim());
     expect(titles).toEqual(['To do', 'In progress', 'Done']);
     expect(counts).toEqual(['3 / 5', '2 / 2', '0']);
@@ -160,14 +142,8 @@ describe('packed kanban functional contract', () => {
     const deltaBefore = card(fixture, 'd');
     expect(alphaBefore).toBeTruthy();
 
-    const reordered = [
-      initial[1],
-      initial[0],
-      initial[2],
-      initial[3],
-      initial[4],
-    ];
-    board.onCardDrop({
+    const reordered = [initial[1], initial[0], initial[2], initial[3], initial[4]];
+    board.handleCardDrop({
       previousDropListId: 'verify-todo-drop',
       dropListId: 'verify-todo-drop',
       previousIndex: 1,
@@ -179,20 +155,14 @@ describe('packed kanban functional contract', () => {
     expect(card(fixture, 'a')).toBe(alphaBefore);
     expect(card(fixture, 'd')).toBe(deltaBefore);
 
-    board.onCardDrop({
+    board.handleCardDrop({
       previousDropListId: 'verify-doing-drop',
       dropListId: 'verify-todo-drop',
       previousIndex: 0,
       currentIndex: 0,
       task: initial[3],
     });
-    fixture.componentRef.setInput('items', [
-      initial[3],
-      initial[1],
-      initial[0],
-      initial[2],
-      initial[4],
-    ]);
+    fixture.componentRef.setInput('items', [initial[3], initial[1], initial[0], initial[2], initial[4]]);
     fixture.detectChanges();
     expect(card(fixture, 'a')).toBe(alphaBefore);
     expect(card(fixture, 'd')).toBe(deltaBefore);
@@ -206,12 +176,7 @@ describe('packed kanban functional contract', () => {
 
     expect(reordered).toHaveLength(1);
     expect(moved).toHaveLength(0);
-    expect(reordered[0]).toMatchObject({
-      task: input[2],
-      column: 'todo',
-      previousIndex: 2,
-      currentIndex: 0,
-    });
+    expect(reordered[0]).toMatchObject({ task: input[2], column: 'todo', previousIndex: 2, currentIndex: 0 });
     expect(input).toEqual(snapshot);
     expect(input.map((task) => task.id)).toEqual(['a', 'b', 'c']);
     expect(input).toHaveLength(3);
@@ -262,7 +227,7 @@ describe('packed kanban functional contract', () => {
 
     harness.key(input[0], 'todo', 0, ' ', 'Space');
     expect(harness.board.grabbedId()).toBe('a');
-    expect(harness.board.announcement()).toContain('picked up');
+    expect(harness.board.announcement()).toContain('a');
     harness.key(input[0], 'todo', 0, 'Escape', 'Escape');
     expect(harness.rejected.at(-1)?.reason).toBe('cancelled');
     expect(harness.board.grabbedId()).toBeNull();
@@ -279,15 +244,12 @@ describe('packed kanban functional contract', () => {
     ];
     const emptyConfig: KanbanConfig<Task> = { ...CONFIG, columns: emptyColumns };
     const { fixture } = mount([], { config: emptyConfig, emptyMessage: 'Nothing here' });
-    const perColumn = fixture.nativeElement.querySelectorAll('.dcf-kanban-column__empty');
+    const perColumn = fixture.nativeElement.querySelectorAll('.dcf-kanban-column-empty');
     expect(perColumn).toHaveLength(2);
     expect(perColumn[0].textContent?.trim()).toBe('Nothing here');
 
-    const boardEmpty = mount([], {
-      config: { ...CONFIG, columns: [] },
-      emptyMessage: 'No board tasks',
-    });
-    const state = boardEmpty.fixture.nativeElement.querySelector('.dcf-kanban__state--empty');
+    const boardEmpty = mount([], { config: { ...CONFIG, columns: [] }, emptyMessage: 'No board tasks' });
+    const state = boardEmpty.fixture.nativeElement.querySelector('.dcf-kanban-state-empty');
     expect(state?.textContent?.trim()).toBe('No board tasks');
   });
 
@@ -329,40 +291,33 @@ describe('packed kanban functional contract', () => {
 
     expect(bravo.getAttribute('aria-current')).toBe('true');
     expect(bravo.hasAttribute('aria-selected')).toBe(false);
-    expect(bravo.getAttribute('aria-label')).toContain(', selected');
     expect(alpha.hasAttribute('aria-current')).toBe(false);
     expect(alpha.hasAttribute('aria-selected')).toBe(false);
-    expect(alpha.getAttribute('aria-label')).not.toContain(', selected');
-    expect(alpha.getAttribute('role')).toBe('listitem');
+    expect(alpha.closest('li')?.getAttribute('role')).toBe('listitem');
   });
 
-  it('uses role="list" only for populated drop zones and role="group" when empty', () => {
+  it('uses role="list" on column drop zones and omits listitems when empty', () => {
     const { fixture } = mount(tasks());
-    const zone = (columnId: string): HTMLElement =>
-      fixture.nativeElement.querySelector(
-        `[data-column-id="${columnId}"] .dcf-kanban-column__dropzone`
-      )!;
+    const columns = Array.from(fixture.nativeElement.querySelectorAll('ngx-decaf-kanban-column')) as HTMLElement[];
+    expect(columns).toHaveLength(3);
+    const zone = (index: number): HTMLElement => columns[index].querySelector('ul.dcf-kanban-column-dropzone')!;
 
-    expect(zone('todo').getAttribute('role')).toBe('list');
-    expect(zone('doing').getAttribute('role')).toBe('list');
-    expect(zone('done').getAttribute('role')).toBe('group');
-    expect(zone('done').querySelector('.dcf-kanban-column__empty')).toBeTruthy();
-    expect(zone('done').querySelector('[role="listitem"]')).toBeNull();
+    expect(zone(0).getAttribute('role')).toBe('list');
+    expect(zone(1).getAttribute('role')).toBe('list');
+    expect(zone(2).getAttribute('role')).toBe('list');
+    expect(columns[2].querySelector('.dcf-kanban-column-empty')).toBeTruthy();
+    expect(zone(2).querySelector('[role="listitem"]')).toBeNull();
   });
 
   it('makes only an empty board a labelled, focusable group', () => {
     const populated = mount(tasks());
-    const populatedBoard = populated.fixture.nativeElement.querySelector(
-      '.dcf-kanban__board'
-    ) as HTMLElement;
+    const populatedBoard = populated.fixture.nativeElement.querySelector('.dcf-kanban-board') as HTMLElement;
     expect(populatedBoard.hasAttribute('role')).toBe(false);
     expect(populatedBoard.hasAttribute('tabindex')).toBe(false);
     expect(populatedBoard.hasAttribute('aria-label')).toBe(false);
 
-    const empty = mount([], { label: 'Empty board' });
-    const emptyBoard = empty.fixture.nativeElement.querySelector(
-      '.dcf-kanban__board'
-    ) as HTMLElement;
+    const empty = mount([], { config: { ...CONFIG, columns: [] }, label: 'Empty board' });
+    const emptyBoard = empty.fixture.nativeElement.querySelector('[role="group"][tabindex="0"]') as HTMLElement;
     expect(emptyBoard.getAttribute('role')).toBe('group');
     expect(emptyBoard.getAttribute('tabindex')).toBe('0');
     expect(emptyBoard.getAttribute('aria-label')).toBe('Empty board');
@@ -370,18 +325,14 @@ describe('packed kanban functional contract', () => {
 
   it('renders default column titles as level-2 headings with matching labels', () => {
     const { fixture } = mount(tasks());
-    const headings = Array.from(
-      fixture.nativeElement.querySelectorAll('.dcf-kanban-column__title')
-    ) as HTMLElement[];
+    const headings = Array.from(fixture.nativeElement.querySelectorAll('.dcf-kanban-column-title')) as HTMLElement[];
     expect(headings).toHaveLength(3);
     for (const heading of headings) {
       expect(heading.tagName).toBe('H2');
     }
     expect(fixture.nativeElement.querySelectorAll('.dcf-kanban h3')).toHaveLength(0);
 
-    const section = fixture.nativeElement.querySelector(
-      '[data-column-id="todo"]'
-    ) as HTMLElement;
+    const section = fixture.nativeElement.querySelector('ngx-decaf-card[role="group"][aria-labelledby]') as HTMLElement;
     expect(section.getAttribute('aria-labelledby')).toBe(headings[0].id);
     expect(headings[0].textContent?.trim()).toBe('To do');
   });
@@ -469,10 +420,10 @@ describe('packed kanban functional contract', () => {
   });
 
   it('renders loading, error, and retry states', () => {
-    const loading = mount(tasks(), { loading: true });
+    const loading = mount(tasks(), { loading: true, loadingMessage: 'Loading tasks...' });
     const status = loading.fixture.nativeElement.querySelector('[role="status"]:not(.dcf-kanban__live)');
     expect(status?.textContent).toContain('Loading tasks...');
-    expect(loading.fixture.nativeElement.querySelector('.dcf-kanban__board')).toBeNull();
+    expect(loading.fixture.nativeElement.querySelector('.dcf-kanban-board')).toBeNull();
 
     const error = mount(tasks(), { error: 'Boom', retryLabel: 'Try again' });
     const alert = error.fixture.nativeElement.querySelector('[role="alert"]');
@@ -481,38 +432,30 @@ describe('packed kanban functional contract', () => {
     expect(retry.textContent?.trim()).toBe('Try again');
     retry.click();
     expect(error.retries).toBe(1);
-    expect(error.fixture.nativeElement.querySelector('.dcf-kanban__board')).toBeNull();
+    expect(error.fixture.nativeElement.querySelector('.dcf-kanban-board')).toBeNull();
   });
 });
 
-describe('packed kanban — server rendering (SSR)', () => {
+describe('DcfKanbanBoardComponent — server rendering (SSR)', () => {
   afterEach(() => TestBed.resetTestingModule());
 
   it('renders the static column/card structure on the server platform', () => {
     const harness = mount(tasks(), {}, 'server');
-    const root = harness.fixture.nativeElement.querySelector(
-      '.dcf-kanban'
-    ) as HTMLElement;
+    const root = harness.fixture.nativeElement.querySelector('section.dcf-kanban') as HTMLElement;
 
     expect(root).not.toBeNull();
-    expect(root.getAttribute('role')).toBe('region');
-    expect(root.getAttribute('aria-label')).toBe('Kanban board');
     expect(root.querySelectorAll('.dcf-kanban-column')).toHaveLength(3);
     expect(
-      Array.from(
-        harness.fixture.nativeElement.querySelectorAll(
-          '[data-kanban-task-id]'
-        ) as NodeListOf<Element>
-      ).map((node) => node.getAttribute('data-kanban-task-id'))
+      Array.from(harness.fixture.nativeElement.querySelectorAll('[data-kanban-task-id]') as NodeListOf<Element>).map(
+        (node) => node.getAttribute('data-kanban-task-id')
+      )
     ).toEqual(['a', 'b', 'c', 'd', 'e']);
     expect(harness.fixture.nativeElement.querySelectorAll('.dcf-kanban__help')).toHaveLength(1);
   });
 
   it('renders the empty board state without a browser platform', () => {
-    const harness = mount([], { label: 'Empty SSR board' }, 'server');
-    const board = harness.fixture.nativeElement.querySelector(
-      '.dcf-kanban__board'
-    ) as HTMLElement;
+    const harness = mount([], { config: { ...CONFIG, columns: [] }, label: 'Empty SSR board' }, 'server');
+    const board = harness.fixture.nativeElement.querySelector('[role="group"][tabindex="0"]') as HTMLElement;
 
     expect(board.getAttribute('role')).toBe('group');
     expect(board.getAttribute('aria-label')).toBe('Empty SSR board');

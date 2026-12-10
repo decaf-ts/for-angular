@@ -1,14 +1,5 @@
-/**
- * SAA-1045 — unit coverage for the `/gantt` mapping layer.
- * Pure functions only: no Angular fixture, no vendor rendering.
- */
 import { GanttViewType } from '@worktile/gantt';
-
-import {
-  buildGanttMapping,
-  ganttViewScale,
-  ganttViewType,
-} from '../../../src/gantt/components/gantt-mapping';
+import { buildGanttMapping, ganttViewScale, ganttViewType } from '../../../src/gantt/components/gantt/gantt-mapping';
 import {
   ganttConfigFromFields,
   ganttDateOnly,
@@ -17,7 +8,7 @@ import {
   toGanttDateRange,
   validateGanttModel,
   type GanttConfig,
-} from '../../../src/gantt/components/gantt.types';
+} from '@decaf-ts/for-angular/gantt';
 
 interface Task {
   id: string;
@@ -169,10 +160,7 @@ describe('date normalization', () => {
     expect(ganttDependencyType('a')).toEqual({ id: 'a', type: 'fs' });
     expect(ganttDependencyType('  a  ')).toEqual({ id: 'a', type: 'fs' });
     expect(ganttDependencyType({ id: 'a' })).toEqual({ id: 'a', type: 'fs' });
-    expect(ganttDependencyType({ id: 'a', type: 'ss' })).toEqual({
-      id: 'a',
-      type: 'ss',
-    });
+    expect(ganttDependencyType({ id: 'a', type: 'ss' })).toEqual({ id: 'a', type: 'ss' });
     expect(ganttDependencyType('')).toBeNull();
     expect(ganttDependencyType({ id: '  ' })).toBeNull();
     expect(ganttDependencyType(null)).toBeNull();
@@ -193,106 +181,45 @@ describe('buildGanttMapping', () => {
   it('builds parent/child hierarchy and expands parents only', () => {
     const tasks: Task[] = [
       { id: 'root', name: 'Root', from: '2026-10-01', to: '2026-10-31' },
-      {
-        id: 'child',
-        name: 'Child',
-        from: '2026-10-05',
-        to: '2026-10-09',
-        parentId: 'root',
-      },
-      {
-        id: 'grandchild',
-        name: 'Grandchild',
-        from: '2026-10-06',
-        to: '2026-10-07',
-        parentId: 'child',
-      },
+      { id: 'child', name: 'Child', from: '2026-10-05', to: '2026-10-09', parentId: 'root' },
+      { id: 'grandchild', name: 'Grandchild', from: '2026-10-06', to: '2026-10-07', parentId: 'child' },
     ];
 
     const mapping = buildGanttMapping(tasks, CONFIG, OPTIONS);
     expect(mapping.items).toHaveLength(1);
     expect(mapping.items[0].id).toBe('root');
     expect(mapping.items[0].expandable).toBe(true);
-    expect(mapping.items[0].children?.map((child) => child.id)).toEqual([
-      'child',
-    ]);
-    expect(mapping.items[0].children?.[0].children?.map((c) => c.id)).toEqual([
-      'grandchild',
-    ]);
+    expect(mapping.items[0].children?.map((child) => child.id)).toEqual(['child']);
+    expect(mapping.items[0].children?.[0].children?.map((c) => c.id)).toEqual(['grandchild']);
     expect(mapping.byId.get('grandchild')?.editable).toBe(true);
   });
 
   it('drops unknown and cyclic parents so those tasks stay as roots', () => {
     const tasks: Task[] = [
-      {
-        id: 'a',
-        name: 'A',
-        from: '2026-10-01',
-        to: '2026-10-02',
-        parentId: 'missing',
-      },
-      {
-        id: 'b',
-        name: 'B',
-        from: '2026-10-01',
-        to: '2026-10-02',
-        parentId: 'c',
-      },
-      {
-        id: 'c',
-        name: 'C',
-        from: '2026-10-01',
-        to: '2026-10-02',
-        parentId: 'b',
-      },
+      { id: 'a', name: 'A', from: '2026-10-01', to: '2026-10-02', parentId: 'missing' },
+      { id: 'b', name: 'B', from: '2026-10-01', to: '2026-10-02', parentId: 'c' },
+      { id: 'c', name: 'C', from: '2026-10-01', to: '2026-10-02', parentId: 'b' },
     ];
 
     const mapping = buildGanttMapping(tasks, CONFIG, OPTIONS);
-    expect(mapping.items.map((item) => item.id).sort()).toEqual([
-      'a',
-      'b',
-      'c',
-    ]);
+    expect(mapping.items.map((item) => item.id).sort()).toEqual(['a', 'b', 'c']);
   });
 
   it('collapses milestones to a single-day instant', () => {
-    const tasks: Task[] = [
-      {
-        id: 'm',
-        name: 'Milestone',
-        from: '2026-10-28',
-        to: '2026-10-31',
-        flag: true,
-        done: 0,
-      },
-    ];
+    const tasks: Task[] = [{ id: 'm', name: 'Milestone', from: '2026-10-28', to: '2026-10-31', flag: true, done: 0 }];
 
     const mapping = buildGanttMapping(tasks, CONFIG, OPTIONS);
     const mapped = mapping.byId.get('m');
     expect(mapped?.milestone).toBe(true);
     expect(mapped?.start?.getTime()).toBe(mapped?.end?.getTime());
-    expect(new Date(mapped?.item.start as Date).getTime()).toBe(
-      new Date(mapped?.item.end as Date).getTime()
-    );
+    expect(new Date(mapped?.item.start as Date).getTime()).toBe(new Date(mapped?.item.end as Date).getTime());
   });
 
   it('emits predecessor -> successor links with the configured type', () => {
     const tasks: Task[] = [
       { id: 'a', name: 'A', from: '2026-10-01', to: '2026-10-03' },
-      {
-        id: 'b',
-        name: 'B',
-        from: '2026-10-05',
-        to: '2026-10-08',
-        deps: ['a'],
-      },
-      {
-        id: 'c',
-        name: 'C',
-        from: '2026-10-06',
-        to: '2026-10-09',
-        deps: [{ id: 'a', type: 'ss' }],
-      },
+      { id: 'b', name: 'B', from: '2026-10-05', to: '2026-10-08', deps: ['a'] },
+      { id: 'c', name: 'C', from: '2026-10-06', to: '2026-10-09', deps: [{ id: 'a', type: 'ss' }] },
     ];
 
     const mapping = buildGanttMapping(tasks, CONFIG, OPTIONS);
@@ -310,13 +237,7 @@ describe('buildGanttMapping', () => {
     const tasks: Task[] = [
       { id: 'a', name: 'First', from: '2026-10-01', to: '2026-10-03' },
       { id: 'a', name: 'Duplicate', from: '2026-10-10', to: '2026-10-12' },
-      {
-        id: 'b',
-        name: 'B',
-        from: '2026-10-05',
-        to: '2026-10-08',
-        deps: ['b', 'missing', 'a'],
-      },
+      { id: 'b', name: 'B', from: '2026-10-05', to: '2026-10-08', deps: ['b', 'missing', 'a'] },
     ];
 
     const mapping = buildGanttMapping(tasks, CONFIG, OPTIONS);
@@ -337,9 +258,7 @@ describe('buildGanttMapping', () => {
     expect(mapping.byId.get('bad')?.item.start).toBeUndefined();
     expect(mapping.byId.get('reverse')?.end).toBeNull();
     expect(mapping.hasValidTasks).toBe(true);
-    expect(validateGanttModel(tasks, CONFIG).map((issue) => issue.code)).toEqual(
-      ['invalid-date', 'invalid-date']
-    );
+    expect(validateGanttModel(tasks, CONFIG).map((issue) => issue.code)).toEqual(['invalid-date', 'invalid-date']);
   });
 
   it('clamps unusable progress to null and reports the invalid value', () => {
@@ -353,9 +272,10 @@ describe('buildGanttMapping', () => {
     expect(mapping.byId.get('a')?.progress).toBeNull();
     expect(mapping.byId.get('b')?.progress).toBeNull();
     expect(mapping.byId.get('c')?.progress).toBe(0.5);
-    expect(validateGanttModel(tasks, CONFIG).map((issue) => issue.code)).toEqual(
-      ['invalid-progress', 'invalid-progress']
-    );
+    expect(validateGanttModel(tasks, CONFIG).map((issue) => issue.code)).toEqual([
+      'invalid-progress',
+      'invalid-progress',
+    ]);
   });
 
   it('derives a padded timeline from the valid task range', () => {
@@ -385,20 +305,8 @@ describe('validateGanttModel', () => {
       { id: '', name: 'Empty', from: '2026-10-01', to: '2026-10-02' },
       { id: 'a', name: 'A', from: '2026-10-01', to: '2026-10-02' },
       { id: 'a', name: 'A2', from: '2026-10-01', to: '2026-10-02' },
-      {
-        id: 'b',
-        name: 'B',
-        from: '2026-10-01',
-        to: '2026-10-02',
-        parentId: 'missing',
-      },
-      {
-        id: 'c',
-        name: 'C',
-        from: '2026-10-01',
-        to: '2026-10-02',
-        parentId: 'c',
-      },
+      { id: 'b', name: 'B', from: '2026-10-01', to: '2026-10-02', parentId: 'missing' },
+      { id: 'c', name: 'C', from: '2026-10-01', to: '2026-10-02', parentId: 'c' },
     ];
 
     const codes = validateGanttModel(tasks, CONFIG).map((issue) => issue.code);
@@ -411,13 +319,7 @@ describe('validateGanttModel', () => {
   it('reports unknown, self, invalid-type, cyclic, and violated dependencies', () => {
     const tasks: Task[] = [
       { id: 'a', name: 'A', from: '2026-10-01', to: '2026-10-09' },
-      {
-        id: 'b',
-        name: 'B',
-        from: '2026-10-05',
-        to: '2026-10-12',
-        deps: ['a'],
-      },
+      { id: 'b', name: 'B', from: '2026-10-05', to: '2026-10-12', deps: ['a'] },
       {
         id: 'c',
         name: 'C',
@@ -436,20 +338,8 @@ describe('validateGanttModel', () => {
 
     const cyclic = validateGanttModel<Task>(
       [
-        {
-          id: 'x',
-          name: 'X',
-          from: '2026-10-01',
-          to: '2026-10-02',
-          deps: ['y'],
-        },
-        {
-          id: 'y',
-          name: 'Y',
-          from: '2026-10-01',
-          to: '2026-10-02',
-          deps: ['x'],
-        },
+        { id: 'x', name: 'X', from: '2026-10-01', to: '2026-10-02', deps: ['y'] },
+        { id: 'y', name: 'Y', from: '2026-10-01', to: '2026-10-02', deps: ['x'] },
       ],
       CONFIG
     );

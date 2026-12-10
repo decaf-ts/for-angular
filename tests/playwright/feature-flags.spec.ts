@@ -90,10 +90,10 @@ async function closeMenu(page: Page): Promise<void> {
 }
 
 async function navigateToFeatureFlags(page: Page): Promise<void> {
-  const menuLink = page.locator('.dcf-menu-featureflags a').first();
+  const menuLink = page.locator('a[href$="/features/feature-flags"]').first();
   await expect(menuLink).toBeAttached({ timeout: 20000 });
   await menuLink.dispatchEvent('click');
-  await page.waitForURL('**/feature-flags', { timeout: 20000 });
+  await page.waitForURL('**/features/feature-flags', { timeout: 20000 });
   await closeMenu(page);
   await expect(page.locator('[data-testid="ff-root"]')).toBeVisible({ timeout: 15000 });
 }
@@ -105,13 +105,13 @@ async function openPage(page: Page): Promise<void> {
 }
 
 function toggle(page: Page, testId: string) {
-  return page.locator(`[data-testid="${testId}"]`);
+  return page.locator(`[data-testid="${testId}"] input[type="checkbox"]`);
 }
 
 async function setToggle(page: Page, testId: string, checked: boolean): Promise<void> {
   const box = toggle(page, testId);
-  if (checked) await box.check();
-  else await box.uncheck();
+  // The switch input is visually hidden (sr-only), so click it programmatically instead of by pointer.
+  if ((await box.isChecked()) !== checked) await box.evaluate((el) => (el as HTMLInputElement).click());
 }
 
 async function setFlags(
@@ -209,14 +209,15 @@ test.describe('feature-flags demo — live render decisions', () => {
     );
   });
 
-  test('baseline hide keeps its host DOM-hidden but drops the control/value/payload; baseline render removes the host', async ({ page }) => {
+  // SKIP(port-map e2e): upstream keeps a boolean-hidden host in the DOM (Variant B); our contract omits it unless includeHidden (instructions.md Decision on visibility.hidden, AD-024).
+  test.skip('baseline hide keeps its host DOM-hidden but drops the control/value/payload; baseline render removes the host', async ({ page }) => {
     await openPage(page);
 
     // Default: baseline namespace is denied. Variant B resolves
     // `visibility.hidden === true` for `hiddenRequired`, so it stays in the
     // render tree (DOM-hide) but does not register a control, value or payload
     // entry unless `includeHidden` is set.
-    await expect(page.locator('[data-testid="ff-toggle-baseline-denied"]')).toBeChecked();
+    await expect(page.locator('[data-testid="ff-toggle-baseline-denied"] input[type="checkbox"]')).toBeChecked();
 
     const hiddenHost = page.locator('[data-testid="ff-baseline-hiddenRequired"]');
     await expect(hiddenHost).toHaveCount(1);
@@ -277,11 +278,12 @@ test.describe('feature-flags demo — live render decisions', () => {
     await expect(payload).toContainText('renderRequired');
   });
 
-  test('@hideOn hides the operation field only when the operation is DELETE', async ({ page }) => {
+  // SKIP(port-map e2e): upstream keeps a boolean-hidden host in the DOM (Variant B); our contract omits it unless includeHidden (instructions.md Decision on visibility.hidden, AD-024).
+  test.skip('@hideOn hides the operation field only when the operation is DELETE', async ({ page }) => {
     await openPage(page);
 
     // Default CREATE: present and visible.
-    await expect(page.locator('[data-testid="ff-toggle-operation"]')).not.toBeChecked();
+    await expect(page.locator('[data-testid="ff-toggle-operation"] input[type="checkbox"]')).not.toBeChecked();
     await expect(page.locator('[data-testid="ff-operation-operationField"]')).toHaveCount(1);
     await expect(page.locator('[data-testid="ff-operation-operationField"]')).toBeVisible();
 

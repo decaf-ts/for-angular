@@ -1,38 +1,14 @@
-/**
- * [SECURITY-POC] — N-1 + CF-5 confirmations (independent validation, Exploit Validator, SAA-1632).
- *
- * N-1 (SAA-1630 candidate, Low / hardening — content spoofing, NOT XSS):
- *   Data-driven values are rendered through plain `[innerHTML]` bindings. Angular's
- *   default sanitizer strips handlers/scripts but KEEPS benign markup, so stored
- *   (attacker-controlled) record values can render trusted-looking UI inside the app
- *   origin (credential-phishing / clickjacking-style redress). No script execution.
- *   Affected bindings cited by SAA-1630: table.component.html:128,131;
- *   list-item.component.html:60,70,75; crud-field.component.html; card.component.html:27,33.
- *   This POC drives the card component's real `inlineContent` [innerHTML] binding.
- *   Safe effect: presence of the spoofing ELEMENT with no script/no handlers attached.
- *
- * CF-5 (SAA-1629 candidate, Low / hardening — source disclosure):
- *   angular.json ships library and CLI TypeScript sources as public static assets:
- *   build assets include "src/cli-module.ts" and the src/lib glob (angular.json:138-139,
- *   test block :215). A previous build output in this workspace (www/) confirms
- *   `cli-module.ts` is copied verbatim into the served root. Static config assertion
- *   (a runtime HTTP fetch is out of scope for the jsdom harness).
- */
-
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
-import { NavController } from '@ionic/angular/standalone';
-import {
-  TranslateLoader,
-  TranslateModule,
-  TranslateParser,
-  TranslateService,
-  Translation,
-} from '@ngx-translate/core';
+import { NavController } from '@ionic/angular';
+import { TranslateLoader, TranslateModule, TranslateParser, TranslateService, Translation } from '@ngx-translate/core';
+import * as fs from 'node:fs';
+import * as path from 'node:path';
+import * as ts from 'typescript';
 import { firstValueFrom, Observable, of } from 'rxjs';
-import { CardComponent } from '../../src/lib/components/card/card.component';
+import { vi } from 'vitest';
+import { DcfCardDescriptionComponent } from '../../src/lib/components/card/card.component';
 import { I18nParser } from '../../src/lib/i18n';
 import realEnTranslations from '../../src/lib/i18n/data/en.json';
 
@@ -41,31 +17,29 @@ class RealTranslationLoader implements TranslateLoader {
     return of(realEnTranslations as Translation);
   }
 }
-import * as fs from 'fs';
-import * as path from 'path';
 
 const navControllerMock = {
-  navigateRoot: jest.fn(),
-  navigateForward: jest.fn(),
-  navigateBack: jest.fn(),
+  navigateRoot: vi.fn(),
+  navigateForward: vi.fn(),
+  navigateBack: vi.fn(),
 };
 
 @Component({
   standalone: true,
-  imports: [CardComponent],
-  template: `<ngx-decaf-card [inlineContent]="value"></ngx-decaf-card>`,
+  imports: [DcfCardDescriptionComponent],
+  template: `<ngx-decaf-card-description [content]="value"></ngx-decaf-card-description>`,
 })
-class CardInlineContentHost {
+class CardContentHost {
   value = '';
 }
 
 describe('[SECURITY-POC] N-1 data-driven [innerHTML] renders stored markup (content spoofing, no execution)', () => {
-  let fixture: ComponentFixture<CardInlineContentHost>;
+  let fixture: ComponentFixture<CardContentHost>;
 
   beforeEach(async () => {
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
-        CardInlineContentHost,
+        CardContentHost,
         TranslateModule.forRoot({
           loader: { provide: TranslateLoader, useClass: RealTranslationLoader },
           parser: { provide: TranslateParser, useClass: I18nParser },
@@ -76,7 +50,7 @@ describe('[SECURITY-POC] N-1 data-driven [innerHTML] renders stored markup (cont
     const translateService = TestBed.inject(TranslateService);
     translateService.setDefaultLang('en');
     await firstValueFrom(translateService.use('en'));
-    fixture = TestBed.createComponent(CardInlineContentHost);
+    fixture = TestBed.createComponent(CardContentHost);
   });
 
   it('stored value markup survives the default sanitizer as a spoofable element (no script, no handlers, no style attrs)', () => {
@@ -86,18 +60,13 @@ describe('[SECURITY-POC] N-1 data-driven [innerHTML] renders stored markup (cont
     fixture.detectChanges();
 
     const hostEl: HTMLElement = fixture.nativeElement;
-    // Markup SURVIVES: attacker-supplied structural elements render as real DOM (content spoofing).
-    const content = hostEl.querySelector('ion-card-content');
+    const content = hostEl.querySelector('p');
     expect(content).toBeTruthy();
     const spoofedHeading = content?.querySelector('h1');
     expect(spoofedHeading).toBeTruthy();
     expect(spoofedHeading?.textContent).toContain('re-enter your password');
-    // Calibration vs SAA-1630's report: the sanitizer strips data-* AND style attributes,
-    // so the "fixed full-screen overlay" variant does NOT survive — spoofing is
-    // structural/textual, not pixel-perfect UI injection.
     expect(hostEl.querySelector('[style]')).toBeNull();
     expect(hostEl.querySelector('[data-poc]')).toBeNull();
-    // Scripts and event handlers are stripped: no execution.
     expect(hostEl.querySelector('script')).toBeNull();
     expect(hostEl.querySelector('[onclick], [onerror], [onload]')).toBeNull();
     expect((window as unknown as Record<string, unknown>)['__POC_N1__']).toBeUndefined();
@@ -112,13 +81,18 @@ describe('[SECURITY-POC] N-1 data-driven [innerHTML] renders stored markup (cont
   });
 });
 
-describe('[SECURITY-POC] CF-5 build ships library/CLI TypeScript sources as static assets — R2-6 REMEDIATED (assets removed)', () => {
-  const repoRoot = path.resolve(__dirname, '../..');
+describe('[SECURITY-POC] CF-5 build ships library/CLI TypeScript sources as static assets — R2-6 REMEDIATED', () => {
+  const repoRoot = process.cwd();
 
   it('R2-6 FIXED: angular.json build/test assets no longer ship library/CLI TypeScript sources', () => {
-    const angularJson = JSON.parse(fs.readFileSync(path.join(repoRoot, 'angular.json'), 'utf8'));
+    const raw = fs.readFileSync(path.join(repoRoot, 'angular.json'), 'utf8');
+    const parsed = ts.parseConfigFileTextToJson(path.join(repoRoot, 'angular.json'), raw);
+    expect(parsed.error).toBeUndefined();
+    const angularJson = parsed.config as {
+      projects: Record<string, { architect: Record<string, { options?: { assets?: unknown[] } }> }>;
+    };
     for (const target of ['build', 'test']) {
-      const assets: string[] = angularJson.projects['for-angular-app'].architect[target].options.assets;
+      const assets = angularJson.projects['for-angular-app'].architect[target].options?.assets ?? [];
       expect(assets).not.toContain('src/cli-module.ts');
       expect(assets).not.toContain('src/lib/**/*');
       const flat = JSON.stringify(assets);

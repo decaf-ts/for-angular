@@ -6,7 +6,7 @@ import { expect, type Page } from '@playwright/test';
 import { login as kanbanLogin } from '../kanban/helpers';
 
 export const BASE_URL = 'http://localhost:8110';
-export const SCRUM_URL = `${BASE_URL}/scrum`;
+export const SCRUM_URL = `${BASE_URL}/features/scrum`;
 
 export const ARTIFACTS = 'test-results/scrum-artifacts';
 

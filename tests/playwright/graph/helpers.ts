@@ -1,6 +1,6 @@
 import { Page, Locator, expect } from '@playwright/test';
 
-export const GRAPH_URL = 'http://localhost:8110/graph';
+export const GRAPH_URL = 'http://localhost:8110/features/graph';
 
 export interface NodeInfo {
   id: string;

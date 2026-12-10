@@ -12,18 +12,18 @@ test.setTimeout(180_000);
 
 const ROUTES = [
   { name: 'dashboard', path: '/dashboard', ready: 'ngx-decaf-layout' },
-  { name: 'dashboard-builder', path: '/dashboard-builder', ready: 'main.dashboard-builder' },
-  { name: 'graph', path: '/graph', ready: '.graph-page' },
-  { name: 'kanban', path: '/kanban', ready: '[data-testid="kanban-board"]' },
-  { name: 'scrum', path: '/scrum', ready: '[data-testid="scrum-backlog"]' },
-  { name: 'gantt', path: '/gantt', ready: '[data-testid="gantt-timeline"]' },
-  { name: 'barcode', path: '/barcode', ready: 'main.barcode-page' },
-  { name: 'charts', path: '/charts', ready: 'main.charts-page' },
-  { name: 'code-editor', path: '/code-editor', ready: 'main.code-editor-page' },
-  { name: 'math', path: '/math', ready: 'main.math-page' },
-  { name: 'storyboard', path: '/storyboard', ready: 'main.storyboard-page' },
-  { name: 'diagrams', path: '/diagrams', ready: 'main.diagrams-page' },
-  { name: 'calendar', path: '/calendar', ready: '[data-testid="calendar-grid"]' },
+  { name: 'dashboard-builder', path: '/builders/dashboard', ready: '[data-testid="decaf-page"]' },
+  { name: 'graph', path: '/features/graph', ready: '.graph-page' },
+  { name: 'kanban', path: '/features/kanban', ready: '[data-testid="kanban-board"]' },
+  { name: 'scrum', path: '/features/scrum', ready: '[data-testid="scrum-backlog"]' },
+  { name: 'gantt', path: '/features/gantt', ready: '[data-testid="gantt-chart"]' },
+  { name: 'barcode', path: '/features/barcode', ready: '[data-testid="barcode-page"]' },
+  { name: 'charts', path: '/features/charts', ready: '[data-testid="charts-page"]' },
+  { name: 'code-editor', path: '/features/code-editor', ready: '[data-testid="code-editor-page"]' },
+  { name: 'math', path: '/features/math', ready: '[data-testid="math-page"]' },
+  { name: 'storyboard', path: '/features/storyboard', ready: '[data-testid="storyboard-page"]' },
+  { name: 'diagrams', path: '/features/diagrams', ready: '[data-testid="diagrams-page"]' },
+  { name: 'calendar', path: '/features/calendar', ready: '[data-testid="calendar-grid"]' },
 ] as const;
 
 const MENU_ITEMS = [
@@ -65,9 +65,9 @@ test.describe('all demo routes load', () => {
 });
 
 test('the app menu exposes every feature-demo entry', async ({ page }) => {
-  await openRoute(page, '/barcode', 'main.barcode-page');
+  await openRoute(page, '/features/barcode', '[data-testid="barcode-page"]');
 
   for (const item of MENU_ITEMS) {
-    await expect(page.locator(`.dcf-menu-${item}`)).toHaveCount(1);
+    await expect(page.locator(`a.dcf-menu-leaf-link[href="/features/${item.replace('_', '-')}"]`)).toHaveCount(1);
   }
 });

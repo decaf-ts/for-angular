@@ -5,7 +5,7 @@
 import { expect, type Page } from '@playwright/test';
 
 export const BASE_URL = 'http://localhost:8110';
-export const KANBAN_URL = `${BASE_URL}/kanban`;
+export const KANBAN_URL = `${BASE_URL}/features/kanban`;
 
 async function gotoStable(page: Page, url: string): Promise<void> {
   for (let attempt = 0; attempt < 3; attempt += 1) {
@@ -96,7 +96,8 @@ export async function dragHandleTo(
 }
 
 export function column(page: Page, columnId: string) {
-  return page.locator(`[data-column-id="${columnId}"]`);
+  // Our column exposes its id only through the heading id (`<instance>-<columnId>-heading`).
+  return page.locator('ngx-decaf-kanban-column').filter({ has: page.locator(`[id$="-${columnId}-heading"]`) });
 }
 
 export function dropzone(page: Page, columnId: string) {

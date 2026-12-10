@@ -15,7 +15,7 @@ const axeVersion = (
   }
 ).version;
 
-const SCOPE = 'main.scrum-page';
+const SCOPE = '[data-testid="scrum-page"]';
 
 async function audit(page: Page, state: string) {
   const results = await new AxeBuilder({ page }).include(SCOPE).analyze();
@@ -62,28 +62,28 @@ test('default /scrum has 0 axe violations (all impacts)', async ({ page }) => {
 
 test('readonly /scrum has 0 axe violations (all impacts)', async ({ page }) => {
   await openScrum(page);
-  await page.locator('[data-testid="scrum-readonly"]').check();
+  await page.locator('[data-testid="scrum-readonly"]').locator('input[type="checkbox"]').check();
   const results = await audit(page, 'readonly');
   console.log(`axe-core ${axeVersion} readonly: ${results.violations.length} violations`);
 });
 
 test('loading /scrum has 0 axe violations (all impacts)', async ({ page }) => {
   await openScrum(page);
-  await page.locator('[data-testid="scrum-loading"]').check();
+  await page.locator('[data-testid="scrum-loading"]').locator('input[type="checkbox"]').check();
   const results = await audit(page, 'loading');
   console.log(`axe-core ${axeVersion} loading: ${results.violations.length} violations`);
 });
 
 test('error /scrum has 0 axe violations (all impacts)', async ({ page }) => {
   await openScrum(page);
-  await page.locator('[data-testid="scrum-error"]').check();
+  await page.locator('[data-testid="scrum-error"]').locator('input[type="checkbox"]').check();
   const results = await audit(page, 'error');
   console.log(`axe-core ${axeVersion} error: ${results.violations.length} violations`);
 });
 
 test('empty-filter /scrum has 0 axe violations (all impacts)', async ({ page }) => {
   await openScrum(page);
-  await page.locator('[data-testid="scrum-search"]').fill('zzzz-no-match');
+  await page.locator('[data-testid="scrum-search"] input').fill('zzzz-no-match');
   const results = await audit(page, 'empty-filter');
   console.log(`axe-core ${axeVersion} empty-filter: ${results.violations.length} violations`);
 });

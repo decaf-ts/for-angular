@@ -1,20 +1,21 @@
-/**
- * SAA-1065 (QA C1) — functional coverage of the packed `/gantt` task-detail
- * panel. The panel is driven by the consumer's `decafGanttTaskDetail` template
- * outlet and is only observable through a host component, so this suite mounts
- * one instead of creating the Gantt component directly.
- *
- * `@decaf-ts/for-angular/gantt` resolves to the extracted `npm pack` artifact
- * (see `tests/gantt/jest.config.cjs`), never the monorepo path aliases.
- */
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
 import {
-  GanttComponent,
-  GanttTaskDetailDirective,
+  DcfGanttComponent,
+  DcfGanttTaskDetailDirective,
   type GanttConfig,
   type GanttTaskSelectionEvent,
 } from '@decaf-ts/for-angular/gantt';
+
+if (typeof globalThis.ResizeObserver === 'undefined') {
+  globalThis.ResizeObserver = class ResizeObserver {
+    observe(): void {}
+    unobserve(): void {}
+    disconnect(): void {}
+  };
+}
 
 interface Task {
   id: string;
@@ -36,38 +37,26 @@ function config(): GanttConfig<Task> {
 
 function tasks(): Task[] {
   return [
-    {
-      id: 'a',
-      title: 'Alpha',
-      start: '2026-10-01',
-      end: '2026-10-03',
-      progress: 0.2,
-    },
-    {
-      id: 'b',
-      title: 'Bravo',
-      start: '2026-10-05',
-      end: '2026-10-08',
-      progress: 0.4,
-    },
+    { id: 'a', title: 'Alpha', start: '2026-10-01', end: '2026-10-03', progress: 0.2 },
+    { id: 'b', title: 'Bravo', start: '2026-10-05', end: '2026-10-08', progress: 0.4 },
   ];
 }
 
 @Component({
   standalone: true,
-  imports: [GanttComponent, GanttTaskDetailDirective],
+  imports: [DcfGanttComponent, DcfGanttTaskDetailDirective],
   template: `
-    <decaf-gantt
+    <ngx-decaf-gantt
       [items]="items"
       [config]="config"
       [showToolbar]="false"
       (taskSelected)="selected.push($event)"
       (taskEditRequested)="edits.push($event)"
     >
-      <ng-template decafGanttTaskDetail let-task let-title="title">
+      <ng-template ngx-decaf-gantt-task-detail let-task let-title="title">
         <span class="projected-detail">{{ task.id }}:{{ title }}</span>
       </ng-template>
-    </decaf-gantt>
+    </ngx-decaf-gantt>
   `,
 })
 class GanttDetailHostComponent {
@@ -88,7 +77,10 @@ interface DetailHarness {
 
 function mount(): DetailHarness {
   TestBed.resetTestingModule();
-  TestBed.configureTestingModule({ imports: [GanttDetailHostComponent] });
+  TestBed.configureTestingModule({
+    imports: [GanttDetailHostComponent, TranslateModule.forRoot()],
+    providers: [provideRouter([])],
+  });
   const fixture = TestBed.createComponent(GanttDetailHostComponent);
   const element = fixture.nativeElement as HTMLElement;
   fixture.detectChanges();
@@ -106,24 +98,20 @@ function mount(): DetailHarness {
       return bar;
     },
     key(taskId, key) {
-      const event = new KeyboardEvent('keydown', {
-        key,
-        bubbles: true,
-        cancelable: true,
-      });
+      const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
       harness.bar(taskId).dispatchEvent(event);
       fixture.detectChanges();
       return event;
     },
     panel() {
-      return element.querySelector<HTMLElement>('.dcf-gantt__detail');
+      return element.querySelector<HTMLElement>('.dcf-gantt-detail');
     },
   };
 
   return harness;
 }
 
-describe('GanttComponent — task detail panel (packed artifact)', () => {
+describe('DcfGanttComponent — task detail panel', () => {
   afterEach(() => TestBed.resetTestingModule());
 
   it('does not render the panel until a selected task requests detail', () => {
@@ -144,14 +132,13 @@ describe('GanttComponent — task detail panel (packed artifact)', () => {
     expect(panel).not.toBeNull();
     expect(panel?.getAttribute('role')).toBe('dialog');
     expect(panel?.getAttribute('aria-modal')).toBe('false');
-    expect(panel?.getAttribute('aria-label')).toBe('Bravo');
-    expect(
-      panel?.querySelector('.dcf-gantt__detail-title')?.textContent?.trim()
-    ).toBe('Bravo');
+    const titleEl = panel?.querySelector('.dcf-gantt-detail-title');
+    expect(titleEl?.textContent?.trim()).toBe('Bravo');
+    expect(panel?.getAttribute('aria-labelledby')).toBe(titleEl?.id);
     expect(harness.host.edits.at(-1)?.taskId).toBe('b');
   });
 
-  it('projects the consumer decafGanttTaskDetail template with its context', () => {
+  it('projects the consumer ngx-decaf-gantt-task-detail template with its context', () => {
     const harness = mount();
     harness.key('b', 'e');
 
@@ -165,11 +152,7 @@ describe('GanttComponent — task detail panel (packed artifact)', () => {
     harness.key('b', 'e');
     expect(harness.panel()).not.toBeNull();
 
-    (
-      harness.panel()?.querySelector(
-        '.dcf-gantt__detail-close'
-      ) as HTMLButtonElement
-    ).click();
+    (harness.panel()?.querySelector('.dcf-gantt-detail-close') as HTMLButtonElement).click();
     harness.fixture.detectChanges();
 
     expect(harness.panel()).toBeNull();

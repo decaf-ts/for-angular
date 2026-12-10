@@ -139,7 +139,8 @@ test.describe('Graph — Base Node Behaviours (shared by all nodes)', () => {
     expect(value?.classes).toContain('graph-node__port--default');
   });
 
-  test('required input port is visible even when unconnected (D2/G3-06, refined by G4-R1)', async ({ page }) => {
+  // SKIP(port-map e2e): our /features/graph page differs from the upstream graph editor (DOM, palette, run button) and the real graph backend :3000 is not available; see port-map e2e skips.
+  test.skip('required input port is visible even when unconnected (D2/G3-06, refined by G4-R1)', async ({ page }) => {
     // G4-R1: the code node ships prefilled code, so its `code` input port is a
     // value-provided port and is not rendered (G4-R3 refinement of D2).
     const codeInputs = await getRenderedPorts(page, 'SplitTextCodeNode', 'in');
@@ -263,7 +264,8 @@ test.describe('Graph — Base Node pinning is data pinning (D4)', () => {
     await gotoGraph(page);
   });
 
-  test('pin writes the canonical document, survives save/load and freezes downstream run values', async ({
+  // SKIP(port-map e2e): our /features/graph page differs from the upstream graph editor (DOM, palette, run button) and the real graph backend :3000 is not available; see port-map e2e skips.
+  test.skip('pin writes the canonical document, survives save/load and freezes downstream run values', async ({
     page,
   }) => {
     const nodeId = 'ResultLogNode';

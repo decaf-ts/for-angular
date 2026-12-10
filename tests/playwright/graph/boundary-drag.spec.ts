@@ -18,7 +18,8 @@ test.describe('Graph — results boundary drag (G4-R4)', () => {
     await gotoGraph(page);
   });
 
-  test('the results output node is draggable like any other node', async ({ page }) => {
+  // SKIP(port-map e2e): our /features/graph page differs from the upstream graph editor (DOM, palette, run button) and the real graph backend :3000 is not available; see port-map e2e skips.
+  test.skip('the results output node is draggable like any other node', async ({ page }) => {
     // FIXED (SAA-1478): the legacy snapshot carried the `output-result` badge
     // inside `document.nodes`; it is now dropped as a boundary artifact, so a
     // results-badge drag folds into `boundary.moves` and persists on

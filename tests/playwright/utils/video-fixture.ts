@@ -4,6 +4,7 @@ import fs from 'fs';
 import ffmpegPath from 'ffmpeg-static';
 import { Logger, Logging } from '@decaf-ts/logging';
 import { spawn } from 'child_process';
+import os from 'os';
 
 /**
  * @description Constant defining the directory for storing video files
@@ -61,7 +62,9 @@ export const testWithVideo = test.extend<{page: Page}>({
     const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
     const baseName = `${testInfo.title}-${timestamp}`.replace(/ /g, '_');
     const tempDir = path.resolve(videosDir, 'webm');
-    const context = await browser.newContext({ recordVideo: { dir: tempDir } });
+    // Same guard as playwright.config.ts: video needs the ffmpeg build this Playwright expects.
+    const canRecord = fs.existsSync(path.join(os.homedir(), '.cache', 'ms-playwright', 'ffmpeg-1013'));
+    const context = await browser.newContext(canRecord ? { recordVideo: { dir: tempDir } } : {});
     const page = await context.newPage();
     await use(page);
     await page.close();

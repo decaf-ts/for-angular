@@ -1,20 +1,40 @@
-/**
- * SAA-1045 — functional Jest verification of the packed `/gantt` entry point.
- * The module under test resolves to the extracted `npm pack` artifact (see
- * `tests/gantt/jest.config.cjs`), never the monorepo path aliases.
- */
 import { PLATFORM_ID } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import {
-  GanttComponent,
+  TranslateLoader,
+  TranslateModule,
+  TranslateParser,
+  TranslateService,
+  type Translation,
+} from '@ngx-translate/core';
+import { of, type Observable } from 'rxjs';
+import { I18nParser } from '../../../src/lib/i18n';
+import realEnTranslations from '../../../src/lib/i18n/data/en.json';
+
+class RealTranslationLoader implements TranslateLoader {
+  getTranslation(): Observable<Translation> {
+    return of(realEnTranslations as Translation);
+  }
+}
+import {
+  DcfGanttComponent,
   type GanttConfig,
-  type GanttTaskDateChangeRejectedEvent,
   type GanttModelIssue,
-  type GanttTaskProgressChangeRejectedEvent,
   type GanttTaskDateChangeEvent,
+  type GanttTaskDateChangeRejectedEvent,
   type GanttTaskProgressChangeEvent,
+  type GanttTaskProgressChangeRejectedEvent,
   type GanttTaskSelectionEvent,
 } from '@decaf-ts/for-angular/gantt';
+
+if (typeof globalThis.ResizeObserver === 'undefined') {
+  globalThis.ResizeObserver = class ResizeObserver {
+    observe(): void {}
+    unobserve(): void {}
+    disconnect(): void {}
+  };
+}
 
 interface Task {
   id: string;
@@ -45,13 +65,7 @@ function config(): GanttConfig<Task> {
 
 function tasks(): Task[] {
   return [
-    {
-      id: 'a',
-      title: 'Alpha',
-      start: '2026-10-01',
-      end: '2026-10-03',
-      progress: 0.2,
-    },
+    { id: 'a', title: 'Alpha', start: '2026-10-01', end: '2026-10-03', progress: 0.2 },
     {
       id: 'b',
       title: 'Bravo',
@@ -61,20 +75,13 @@ function tasks(): Task[] {
       parentId: 'a',
       dependencies: ['a'],
     },
-    {
-      id: 'm',
-      title: 'Milestone',
-      start: '2026-10-10',
-      end: '2026-10-10',
-      progress: 0,
-      milestone: true,
-    },
+    { id: 'm', title: 'Milestone', start: '2026-10-10', end: '2026-10-10', progress: 0, milestone: true },
   ];
 }
 
 interface Harness {
-  fixture: ComponentFixture<GanttComponent<Task>>;
-  gantt: GanttComponent<Task>;
+  fixture: ComponentFixture<DcfGanttComponent<Task>>;
+  gantt: DcfGanttComponent<Task>;
   selected: GanttTaskSelectionEvent<Task>[];
   edits: GanttTaskSelectionEvent<Task>[];
   dateChanged: GanttTaskDateChangeEvent<Task>[];
@@ -89,12 +96,7 @@ interface Harness {
   bar(taskId: string): HTMLElement | null;
   injectBar(taskId: string): HTMLElement;
   key(taskId: string, key: string, init?: KeyboardEventInit): KeyboardEvent;
-  date(
-    taskId: string,
-    start: string | null,
-    end: string | null,
-    mode?: 'move' | 'resize'
-  ): boolean;
+  date(taskId: string, start: string | null, end: string | null, mode?: 'move' | 'resize'): boolean;
   progress(taskId: string, value: number): boolean;
 }
 
@@ -105,10 +107,19 @@ function mount(
 ): Harness {
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
-    imports: [GanttComponent],
-    providers: [{ provide: PLATFORM_ID, useValue: platform }],
+    imports: [
+      DcfGanttComponent,
+      TranslateModule.forRoot({
+        loader: { provide: TranslateLoader, useClass: RealTranslationLoader },
+        parser: { provide: TranslateParser, useClass: I18nParser },
+      }),
+    ],
+    providers: [provideRouter([]), { provide: PLATFORM_ID, useValue: platform }],
   });
-  const fixture = TestBed.createComponent(GanttComponent<Task>);
+  const translateService = TestBed.inject(TranslateService);
+  translateService.setDefaultLang('en');
+  translateService.use('en');
+  const fixture = TestBed.createComponent(DcfGanttComponent<Task>);
   const gantt = fixture.componentInstance;
   const harness: Harness = {
     fixture,
@@ -142,20 +153,14 @@ function mount(
       const bar = document.createElement('span');
       bar.className = 'gantt-bar-content';
       bar.setAttribute('data-gantt-task-id', taskId);
-      (harness.element.querySelector('.dcf-gantt') as HTMLElement).appendChild(
-        bar
-      );
+      (harness.element.querySelector('.dcf-gantt') as HTMLElement).appendChild(bar);
       fixture.detectChanges();
+      (gantt as unknown as { decorateBars: () => void }).decorateBars();
       return bar;
     },
     key(taskId, key, init = {}) {
       const bar = harness.bar(taskId) ?? harness.injectBar(taskId);
-      const event = new KeyboardEvent('keydown', {
-        key,
-        bubbles: true,
-        cancelable: true,
-        ...init,
-      });
+      const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init });
       (bar ?? harness.element).dispatchEvent(event);
       fixture.detectChanges();
       return event;
@@ -181,15 +186,9 @@ function mount(
   gantt.taskSelected.subscribe((event) => harness.selected.push(event));
   gantt.taskEditRequested.subscribe((event) => harness.edits.push(event));
   gantt.taskDateChanged.subscribe((event) => harness.dateChanged.push(event));
-  gantt.taskDateChangeRejected.subscribe((event) =>
-    harness.dateRejected.push(event)
-  );
-  gantt.taskProgressChanged.subscribe((event) =>
-    harness.progressChanged.push(event)
-  );
-  gantt.taskProgressChangeRejected.subscribe((event) =>
-    harness.progressRejected.push(event)
-  );
+  gantt.taskDateChangeRejected.subscribe((event) => harness.dateRejected.push(event));
+  gantt.taskProgressChanged.subscribe((event) => harness.progressChanged.push(event));
+  gantt.taskProgressChangeRejected.subscribe((event) => harness.progressRejected.push(event));
   gantt.modelIssuesChange.subscribe((event) => harness.issues.push([...event]));
   gantt.retryRequested.subscribe(() => (harness.retries += 1));
 
@@ -197,79 +196,61 @@ function mount(
   return harness;
 }
 
-describe('GanttComponent — rendered states', () => {
+describe('DcfGanttComponent — rendered states', () => {
+  afterEach(() => TestBed.resetTestingModule());
+
   it('renders the empty state when there are no tasks', () => {
     const harness = mount([]);
-    expect(
-      harness.element.querySelector('.dcf-gantt__state--empty')
-    ).not.toBeNull();
+    expect(harness.element.querySelector('.dcf-gantt-state-empty')).not.toBeNull();
     expect(harness.element.querySelector('ngx-gantt')).toBeNull();
   });
 
   it('renders the loading state without the toolbar or renderer', () => {
     const harness = mount(tasks(), { loading: true });
-    const loading = harness.element.querySelector(
-      '.dcf-gantt__state--loading'
-    );
+    const loading = harness.element.querySelector('.dcf-gantt-state-loading');
     expect(loading).not.toBeNull();
-    expect(loading?.getAttribute('role')).toBe('status');
-    expect(harness.element.querySelector('.dcf-gantt__toolbar')).toBeNull();
+    expect(loading?.querySelector('[role="status"]')).not.toBeNull();
+    expect(harness.element.querySelector('.dcf-gantt-toolbar')).toBeNull();
     expect(harness.element.querySelector('ngx-gantt')).toBeNull();
-    expect(harness.element.querySelector('.dcf-gantt')?.getAttribute('aria-busy')).toBe(
-      'true'
-    );
+    expect(harness.element.querySelector('.dcf-gantt')?.getAttribute('aria-busy')).toBe('true');
   });
 
   it('renders the error state and emits retryRequested', () => {
     const harness = mount(tasks(), { error: 'Timeline failed' });
-    const alert = harness.element.querySelector(
-      '.dcf-gantt__state--error'
-    ) as HTMLElement;
+    const alert = harness.element.querySelector('.dcf-gantt-state-error') as HTMLElement;
     expect(alert).not.toBeNull();
     expect(alert.getAttribute('role')).toBe('alert');
     expect(alert.textContent).toContain('Timeline failed');
-    (alert.querySelector('.dcf-gantt__retry') as HTMLButtonElement).click();
+    (alert.querySelector('.dcf-gantt-retry') as HTMLButtonElement).click();
     expect(harness.retries).toBe(1);
   });
 
   it('reflects readOnly and disabled on the host', () => {
     const readOnly = mount(tasks(), { readonly: true });
-    expect(
-      readOnly.element.querySelector('.dcf-gantt--readonly')
-    ).not.toBeNull();
+    expect(readOnly.element.querySelector('.dcf-gantt-readonly')).not.toBeNull();
     TestBed.resetTestingModule();
 
     const disabled = mount(tasks(), { disabled: true });
-    expect(
-      disabled.element.querySelector('.dcf-gantt--disabled')
-    ).not.toBeNull();
+    expect(disabled.element.querySelector('.dcf-gantt-disabled')).not.toBeNull();
   });
 
   it('emits model issues for invalid tasks', () => {
-    const harness = mount([
-      { id: 'a', title: 'A', start: '2026-10-01', end: '2026-10-02', progress: 2 },
-    ]);
-    expect(harness.issues.at(-1)?.map((issue) => issue.code)).toContain(
-      'invalid-progress'
-    );
-    expect(
-      harness.element.querySelectorAll('.dcf-gantt__issue').length
-    ).toBeGreaterThan(0);
+    const harness = mount([{ id: 'a', title: 'A', start: '2026-10-01', end: '2026-10-02', progress: 2 }]);
+    expect(harness.issues.at(-1)?.map((issue) => issue.code)).toContain('invalid-progress');
+    expect(harness.element.querySelectorAll('.dcf-gantt-issue').length).toBeGreaterThan(0);
   });
 
   it('renders a sized placeholder and no vendor DOM during SSR', () => {
     const harness = mount(tasks(), {}, 'server');
-    expect(
-      harness.element.querySelector('.dcf-gantt__ssr-placeholder')
-    ).not.toBeNull();
+    expect(harness.element.querySelector('.dcf-gantt-ssr-placeholder')).not.toBeNull();
     expect(harness.element.querySelector('ngx-gantt')).toBeNull();
-    expect(
-      harness.element.querySelector('.dcf-gantt__toolbar')
-    ).not.toBeNull();
+    expect(harness.element.querySelector('.dcf-gantt-toolbar')).not.toBeNull();
   });
 });
 
-describe('GanttComponent — accessibility contract', () => {
+describe('DcfGanttComponent — accessibility contract', () => {
+  afterEach(() => TestBed.resetTestingModule());
+
   it('decorates rendered bars with role, tabindex, aria state, and shortcuts', () => {
     const harness = mount(tasks(), { selectedId: 'b' });
     expect(harness.element.querySelector('ngx-gantt')).not.toBeNull();
@@ -302,7 +283,9 @@ describe('GanttComponent — accessibility contract', () => {
   });
 });
 
-describe('GanttComponent — date changes', () => {
+describe('DcfGanttComponent — date changes', () => {
+  afterEach(() => TestBed.resetTestingModule());
+
   it('emits accepted control events with Date values and stable strings', () => {
     const harness = mount(tasks());
     expect(harness.date('b', '2026-10-06', '2026-10-09')).toBe(true);
@@ -387,7 +370,7 @@ describe('GanttComponent — date changes', () => {
     expect(reverse?.dependencyId).toBe('b');
   });
 
-  it('reports unchanged dates as a rejection (documented contract)', () => {
+  it('reports unchanged dates as a rejection', () => {
     const harness = mount(tasks());
     expect(harness.date('b', '2026-10-05', '2026-10-08')).toBe(false);
     expect(harness.dateChanged).toHaveLength(0);
@@ -421,27 +404,27 @@ describe('GanttComponent — date changes', () => {
     };
     (
       harness.gantt as unknown as {
-        onDragStarted(event: unknown): void;
-        onDragEnded(event: unknown): void;
+        handleDragStarted(event: unknown): void;
+        handleDragEnded(event: unknown): void;
       }
-    ).onDragStarted({ item });
+    ).handleDragStarted({ item });
     (
       harness.gantt as unknown as {
-        onDragEnded(event: unknown): void;
+        handleDragEnded(event: unknown): void;
       }
-    ).onDragEnded({ item });
+    ).handleDragEnded({ item });
     harness.render();
 
     expect(harness.dateChanged).toHaveLength(0);
     expect(harness.dateRejected.at(-1)?.reason).toBe('dependency-violation');
     expect(bar.getAttribute('data-gantt-task-id')).toBe('b');
-    expect(
-      harness.gantt.items().find((task) => task.id === 'b')?.start
-    ).toBe('2026-10-05');
+    expect(harness.gantt.items().find((task) => task.id === 'b')?.start).toBe('2026-10-05');
   });
 });
 
-describe('GanttComponent — progress changes', () => {
+describe('DcfGanttComponent — progress changes', () => {
+  afterEach(() => TestBed.resetTestingModule());
+
   it('emits accepted progress changes', () => {
     const harness = mount(tasks());
     expect(harness.progress('b', 0.6)).toBe(true);
@@ -472,7 +455,7 @@ describe('GanttComponent — progress changes', () => {
     expect(disabled.progressRejected.at(-1)?.reason).toBe('disabled');
   });
 
-  it('reports unchanged progress as a rejection (documented contract)', () => {
+  it('reports unchanged progress as a rejection', () => {
     const harness = mount(tasks());
     expect(harness.progress('b', 0.4)).toBe(false);
     expect(harness.progressChanged).toHaveLength(0);
