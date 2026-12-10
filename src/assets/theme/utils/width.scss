@@ -1,0 +1,674 @@
+@use "../variables" as *;
+
+[class*="dcf-child-width"] > * {
+  box-sizing: border-box;
+  width: 100%;
+}
+.dcf-child-width-1-2 > * {
+  width: 50%;
+}
+.dcf-child-width-1-3 > * {
+  width: calc(100% / 3);
+}
+.dcf-child-width-1-4 > * {
+  width: 25%;
+}
+.dcf-child-width-1-5 > * {
+  width: 20%;
+}
+.dcf-child-width-1-6 > * {
+  width: calc(100% / 6);
+}
+.dcf-child-width-auto > * {
+  width: auto;
+}
+
+.dcf-child-width-expand > :not([class*="dcf-width"]) {
+  flex: 1;
+
+  min-width: 1px;
+}
+
+@media (min-width: $dcf-width-xs) {
+  .dcf-child-width-1-1\@s > * {
+    width: 100%;
+  }
+  .dcf-child-width-1-2\@s > * {
+    width: 50%;
+  }
+  .dcf-child-width-1-3\@s > * {
+    width: calc(100% / 3);
+  }
+  .dcf-child-width-1-4\@s > * {
+    width: 25%;
+  }
+  .dcf-child-width-1-5\@s > * {
+    width: 20%;
+  }
+  .dcf-child-width-1-6\@s > * {
+    width: calc(100% / 6);
+  }
+  .dcf-child-width-auto\@s > * {
+    width: auto;
+  }
+  .dcf-child-width-expand\@s > :not([class*="dcf-width"]) {
+    flex: 1;
+    min-width: 1px;
+  }
+
+  .dcf-child-width-1-1\@s > :not([class*="dcf-width"]),
+  .dcf-child-width-1-2\@s > :not([class*="dcf-width"]),
+  .dcf-child-width-1-3\@s > :not([class*="dcf-width"]),
+  .dcf-child-width-1-4\@s > :not([class*="dcf-width"]),
+  .dcf-child-width-1-5\@s > :not([class*="dcf-width"]),
+  .dcf-child-width-1-6\@s > :not([class*="dcf-width"]),
+  .dcf-child-width-auto\@s > :not([class*="dcf-width"]) {
+    flex: initial;
+  }
+}
+
+@media (min-width: $dcf-width-sm) {
+  .dcf-child-width-1-1\@m > * {
+    width: 100%;
+  }
+  .dcf-child-width-1-2\@m > * {
+    width: 50%;
+  }
+  .dcf-child-width-1-3\@m > * {
+    width: calc(100% / 3);
+  }
+  .dcf-child-width-1-4\@m > * {
+    width: 25%;
+  }
+  .dcf-child-width-1-5\@m > * {
+    width: 20%;
+  }
+  .dcf-child-width-1-6\@m > * {
+    width: calc(100% / 6);
+  }
+  .dcf-child-width-auto\@m > * {
+    width: auto;
+  }
+  .dcf-child-width-expand\@m > :not([class*="dcf-width"]) {
+    flex: 1;
+    min-width: 1px;
+  }
+
+  .dcf-child-width-1-1\@m > :not([class*="dcf-width"]),
+  .dcf-child-width-1-2\@m > :not([class*="dcf-width"]),
+  .dcf-child-width-1-3\@m > :not([class*="dcf-width"]),
+  .dcf-child-width-1-4\@m > :not([class*="dcf-width"]),
+  .dcf-child-width-1-5\@m > :not([class*="dcf-width"]),
+  .dcf-child-width-1-6\@m > :not([class*="dcf-width"]),
+  .dcf-child-width-auto\@m > :not([class*="dcf-width"]) {
+    flex: initial;
+  }
+}
+
+@media (min-width: $dcf-width-lg) {
+  .dcf-child-width-1-1\@l > * {
+    width: 100%;
+  }
+  .dcf-child-width-1-2\@l > * {
+    width: 50%;
+  }
+  .dcf-child-width-1-3\@l > * {
+    width: calc(100% / 3);
+  }
+  .dcf-child-width-1-4\@l > * {
+    width: 25%;
+  }
+  .dcf-child-width-1-5\@l > * {
+    width: 20%;
+  }
+  .dcf-child-width-1-6\@l > * {
+    width: calc(100% / 6);
+  }
+  .dcf-child-width-auto\@l > * {
+    width: auto;
+  }
+  .dcf-child-width-expand\@l > :not([class*="dcf-width"]) {
+    flex: 1;
+    min-width: 1px;
+  }
+
+  .dcf-child-width-1-1\@l > :not([class*="dcf-width"]),
+  .dcf-child-width-1-2\@l > :not([class*="dcf-width"]),
+  .dcf-child-width-1-3\@l > :not([class*="dcf-width"]),
+  .dcf-child-width-1-4\@l > :not([class*="dcf-width"]),
+  .dcf-child-width-1-5\@l > :not([class*="dcf-width"]),
+  .dcf-child-width-1-6\@l > :not([class*="dcf-width"]),
+  .dcf-child-width-auto\@l > :not([class*="dcf-width"]) {
+    flex: initial;
+  }
+}
+
+@media (min-width: $dcf-width-xl) {
+  .dcf-child-width-1-1\@xl > * {
+    width: 100%;
+  }
+  .dcf-child-width-1-2\@xl > * {
+    width: 50%;
+  }
+  .dcf-child-width-1-3\@xl > * {
+    width: calc(100% / 3);
+  }
+  .dcf-child-width-1-4\@xl > * {
+    width: 25%;
+  }
+  .dcf-child-width-1-5\@xl > * {
+    width: 20%;
+  }
+  .dcf-child-width-1-6\@xl > * {
+    width: calc(100% / 6);
+  }
+  .dcf-child-width-auto\@xl > * {
+    width: auto;
+  }
+  .dcf-child-width-expand\@xl > :not([class*="dcf-width"]) {
+    flex: 1;
+    min-width: 1px;
+  }
+
+  .dcf-child-width-1-1\@xl > :not([class*="dcf-width"]),
+  .dcf-child-width-1-2\@xl > :not([class*="dcf-width"]),
+  .dcf-child-width-1-3\@xl > :not([class*="dcf-width"]),
+  .dcf-child-width-1-4\@xl > :not([class*="dcf-width"]),
+  .dcf-child-width-1-5\@xl > :not([class*="dcf-width"]),
+  .dcf-child-width-1-6\@xl > :not([class*="dcf-width"]),
+  .dcf-child-width-auto\@xl > :not([class*="dcf-width"]) {
+    flex: initial;
+  }
+}
+
+[class*="dcf-width"] {
+  box-sizing: border-box;
+  width: 100%;
+
+  max-width: 100%;
+}
+
+.dcf-width-1-2 {
+  width: 50%;
+}
+
+.dcf-width-1-3 {
+  width: calc(100% / 3);
+}
+.dcf-width-2-3 {
+  width: calc(200% / 3);
+}
+
+.dcf-width-1-4 {
+  width: 25%;
+}
+
+.dcf-width-2-4 {
+  width: 50%;
+}
+
+.dcf-width-3-4 {
+  width: 75%;
+}
+
+.dcf-width-1-5 {
+  width: 20%;
+}
+.dcf-width-2-5 {
+  width: 40%;
+}
+.dcf-width-3-5 {
+  width: 60%;
+}
+.dcf-width-4-5 {
+  width: 80%;
+}
+
+.dcf-width-1-6 {
+  width: calc(100% / 6);
+}
+.dcf-width-5-6 {
+  width: calc(500% / 6);
+}
+
+.dcf-width-small {
+  width: 150px;
+}
+.dcf-width-medium {
+  width: 300px;
+}
+.dcf-width-large {
+  width: 450px;
+}
+.dcf-width-xlarge {
+  width: 600px;
+}
+.dcf-width-2xlarge {
+  width: 750px;
+}
+
+.dcf-width-auto {
+  width: auto;
+}
+
+.dcf-width-expand {
+  flex: 1;
+  min-width: 1px;
+}
+
+@media (min-width: $dcf-width-xs) {
+  .dcf-width-1-1\@s {
+    width: 100%;
+  }
+  .dcf-width-1-2\@s {
+    width: 50%;
+  }
+  .dcf-width-1-3\@s {
+    width: calc(100% / 3);
+  }
+  .dcf-width-2-3\@s {
+    width: calc(200% / 3);
+  }
+
+  .dcf-width-1-4\@s {
+    width: 25%;
+  }
+  .dcf-width-2-4\@s {
+    width: 50%;
+  }
+  .dcf-width-3-4\@s {
+    width: 75%;
+  }
+
+  .dcf-width-1-5\@s {
+    width: 20%;
+  }
+  .dcf-width-2-5\@s {
+    width: 40%;
+  }
+  .dcf-width-3-5\@s {
+    width: 60%;
+  }
+  .dcf-width-4-5\@s {
+    width: 80%;
+  }
+
+  .dcf-width-1-6\@s {
+    width: calc(100% / 6);
+  }
+  .dcf-width-5-6\@s {
+    width: calc(500% / 6);
+  }
+
+  .dcf-width-small\@s {
+    width: 150px;
+  }
+  .dcf-width-medium\@s {
+    width: 300px;
+  }
+  .dcf-width-large\@s {
+    width: 450px;
+  }
+  .dcf-width-xlarge\@s {
+    width: 600px;
+  }
+  .dcf-width-2xlarge\@s {
+    width: 750px;
+  }
+
+  .dcf-width-auto\@s {
+    width: auto;
+  }
+
+  .dcf-width-expand\@s {
+    flex: 1;
+    min-width: 1px;
+  }
+
+  .dcf-width-1-1\@s,
+  .dcf-width-1-2\@s,
+  .dcf-width-1-3\@s,
+  .dcf-width-2-3\@s,
+  .dcf-width-1-4\@s,
+  .dcf-width-3-4\@s,
+  .dcf-width-1-5\@s,
+  .dcf-width-2-5\@s,
+  .dcf-width-3-5\@s,
+  .dcf-width-4-5\@s,
+  .dcf-width-1-6\@s,
+  .dcf-width-5-6\@s,
+  .dcf-width-small\@s,
+  .dcf-width-medium\@s,
+  .dcf-width-large\@s,
+  .dcf-width-xlarge\@s,
+  .dcf-width-2xlarge\@s,
+  .dcf-width-auto\@s {
+    flex: initial;
+  }
+}
+
+@media (min-width: $dcf-width-sm) {
+  .dcf-width-1-1\@m {
+    width: 100%;
+  }
+
+  .dcf-width-1-2\@m {
+    width: 50%;
+  }
+
+  .dcf-width-1-3\@m {
+    width: calc(100% / 3);
+  }
+  .dcf-width-2-3\@m {
+    width: calc(200% / 3);
+  }
+
+  .dcf-width-1-4\@m {
+    width: 25%;
+  }
+  .dcf-width-3-4\@m {
+    width: 75%;
+  }
+  .dcf-width-2-4\@m {
+    width: 50%;
+  }
+
+  .dcf-width-1-5\@m {
+    width: 20%;
+  }
+  .dcf-width-2-5\@m {
+    width: 40%;
+  }
+  .dcf-width-3-5\@m {
+    width: 60%;
+  }
+  .dcf-width-4-5\@m {
+    width: 80%;
+  }
+
+  .dcf-width-1-6\@m {
+    width: calc(100% / 6);
+  }
+  .dcf-width-5-6\@m {
+    width: calc(500% / 6);
+  }
+
+  .dcf-width-small\@m {
+    width: 150px;
+  }
+  .dcf-width-medium\@m {
+    width: 300px;
+  }
+  .dcf-width-large\@m {
+    width: 450px;
+  }
+  .dcf-width-xlarge\@m {
+    width: 600px;
+  }
+  .dcf-width-2xlarge\@m {
+    width: 750px;
+  }
+
+  .dcf-width-auto\@m {
+    width: auto;
+  }
+
+  .dcf-width-expand\@m {
+    flex: 1;
+    min-width: 1px;
+  }
+
+  .dcf-width-1-1\@m,
+  .dcf-width-1-2\@m,
+  .dcf-width-1-3\@m,
+  .dcf-width-2-3\@m,
+  .dcf-width-1-4\@m,
+  .dcf-width-3-4\@m,
+  .dcf-width-1-5\@m,
+  .dcf-width-2-5\@m,
+  .dcf-width-3-5\@m,
+  .dcf-width-4-5\@m,
+  .dcf-width-1-6\@m,
+  .dcf-width-5-6\@m,
+  .dcf-width-small\@m,
+  .dcf-width-medium\@m,
+  .dcf-width-large\@m,
+  .dcf-width-xlarge\@m,
+  .dcf-width-2xlarge\@m,
+  .dcf-width-auto\@m {
+    flex: initial;
+  }
+}
+
+@media (min-width: $dcf-width-lg) {
+  .dcf-width-1-1\@l {
+    width: 100%;
+  }
+
+  .dcf-width-1-2\@l {
+    width: 50%;
+  }
+
+  .dcf-width-1-3\@l {
+    width: calc(100% / 3);
+  }
+  .dcf-width-2-3\@l {
+    width: calc(200% / 3);
+  }
+
+  .dcf-width-1-4\@l {
+    width: 25%;
+  }
+  .dcf-width-2-4\@l {
+    width: 50%;
+  }
+  .dcf-width-3-4\@l {
+    width: 75%;
+  }
+
+  .dcf-width-1-5\@l {
+    width: 20%;
+  }
+  .dcf-width-2-5\@l {
+    width: 40%;
+  }
+  .dcf-width-3-5\@l {
+    width: 60%;
+  }
+  .dcf-width-4-5\@l {
+    width: 80%;
+  }
+
+  .dcf-width-1-6\@l {
+    width: calc(100% / 6);
+  }
+  .dcf-width-5-6\@l {
+    width: calc(500% / 6);
+  }
+
+  .dcf-width-small\@l {
+    width: 150px;
+  }
+  .dcf-width-medium\@l {
+    width: 300px;
+  }
+  .dcf-width-large\@l {
+    width: 450px;
+  }
+  .dcf-width-xlarge\@l {
+    width: 600px;
+  }
+  .dcf-width-2xlarge\@l {
+    width: 750px;
+  }
+
+  .dcf-width-auto\@l {
+    width: auto;
+  }
+
+  .dcf-width-expand\@l {
+    flex: 1;
+    min-width: 1px;
+  }
+
+  .dcf-width-1-1\@l,
+  .dcf-width-1-2\@l,
+  .dcf-width-1-3\@l,
+  .dcf-width-2-3\@l,
+  .dcf-width-1-4\@l,
+  .dcf-width-3-4\@l,
+  .dcf-width-1-5\@l,
+  .dcf-width-2-5\@l,
+  .dcf-width-3-5\@l,
+  .dcf-width-4-5\@l,
+  .dcf-width-1-6\@l,
+  .dcf-width-5-6\@l,
+  .dcf-width-small\@l,
+  .dcf-width-medium\@l,
+  .dcf-width-large\@l,
+  .dcf-width-xlarge\@l,
+  .dcf-width-2xlarge\@l,
+  .dcf-width-auto\@l {
+    flex: initial;
+  }
+}
+
+@media (min-width: $dcf-width-xl) {
+  .dcf-width-1-1\@xl {
+    width: 100%;
+  }
+
+  .dcf-width-1-2\@xl {
+    width: 50%;
+  }
+
+  .dcf-width-1-3\@xl {
+    width: calc(100% / 3);
+  }
+  .dcf-width-2-3\@xl {
+    width: calc(200% / 3);
+  }
+
+  .dcf-width-1-4\@xl {
+    width: 25%;
+  }
+  .dcf-width-2-4\@xl {
+    width: 50%;
+  }
+  .dcf-width-3-4\@xl {
+    width: 75%;
+  }
+
+  .dcf-width-1-5\@xl {
+    width: 20%;
+  }
+  .dcf-width-2-5\@xl {
+    width: 40%;
+  }
+  .dcf-width-3-5\@xl {
+    width: 60%;
+  }
+  .dcf-width-4-5\@xl {
+    width: 80%;
+  }
+
+  .dcf-width-1-6\@xl {
+    width: calc(100% / 6);
+  }
+  .dcf-width-5-6\@xl {
+    width: calc(500% / 6);
+  }
+
+  .dcf-width-small\@xl {
+    width: 150px;
+  }
+  .dcf-width-medium\@xl {
+    width: 300px;
+  }
+  .dcf-width-large\@xl {
+    width: 450px;
+  }
+  .dcf-width-xlarge\@xl {
+    width: 600px;
+  }
+  .dcf-width-2xlarge\@xl {
+    width: 750px;
+  }
+
+  .dcf-width-auto\@xl {
+    width: auto;
+  }
+
+  .dcf-width-expand\@xl {
+    flex: 1;
+    min-width: 1px;
+  }
+
+  .dcf-width-1-1\@xl,
+  .dcf-width-1-2\@xl,
+  .dcf-width-1-3\@xl,
+  .dcf-width-2-3\@xl,
+  .dcf-width-1-4\@xl,
+  .dcf-width-3-4\@xl,
+  .dcf-width-1-5\@xl,
+  .dcf-width-2-5\@xl,
+  .dcf-width-3-5\@xl,
+  .dcf-width-4-5\@xl,
+  .dcf-width-1-6\@xl,
+  .dcf-width-5-6\@xl,
+  .dcf-width-small\@xl,
+  .dcf-width-medium\@xl,
+  .dcf-width-large\@xl,
+  .dcf-width-xlarge\@xl,
+  .dcf-width-2xlarge\@xl,
+  .dcf-width-auto\@xl {
+    flex: initial;
+  }
+}
+
+.dcf-width-max-content {
+  width: max-content;
+}
+.dcf-width-min-content {
+  width: min-content;
+}
+
+[class*="dcf-height"] {
+  box-sizing: border-box;
+}
+
+.dcf-height-1-1 {
+  height: 100%;
+}
+
+.dcf-height-viewport {
+  min-height: 100vh;
+}
+.dcf-height-viewport-2 {
+  min-height: 200vh;
+}
+.dcf-height-viewport-3 {
+  min-height: 300vh;
+}
+.dcf-height-viewport-4 {
+  min-height: 400vh;
+}
+
+.dcf-height-small {
+  height: 150px;
+}
+.dcf-height-medium {
+  height: 300px;
+}
+.dcf-height-large {
+  height: 450px;
+}
+.dcf-height-max-small {
+  max-height: 150px;
+}
+.dcf-height-max-medium {
+  max-height: 300px;
+}
+.dcf-height-max-large {
+  max-height: 450px;
+}

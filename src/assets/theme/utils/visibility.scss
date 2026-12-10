@@ -1,0 +1,114 @@
+@use "../variables" as *;
+
+// @mixin hiddenOn($breakpoint, $rule: min-width) {
+//   $width: if($rule == "min-width", $breakpoint - 1px, $breakpoint);
+//   @media (#{$rule}: $width) {
+//     @content;
+//   }
+// }
+
+@mixin hiddenOn($breakpoint, $rule: min-width) {
+  $width: $breakpoint;
+
+  @if $rule == min-width {
+    $width: $breakpoint - 1px;
+  }
+
+  @media (#{$rule}: #{$width}) {
+    @content;
+  }
+}
+
+@mixin visibleOn($breakpoint) {
+  @include hiddenOn($breakpoint, max-width) {
+    @content;
+  }
+}
+
+[hidden],
+.dcf-hidden,
+.dcf-hidden-empty:empty {
+  display: none !important;
+}
+
+@include hiddenOn($dcf-width-xs) {
+  .dcf-hidden\@s {
+    display: none !important;
+  }
+}
+
+// @media (min-width: 576px) {
+//   .dcf-hidden\@s {
+//     display: none !important;
+//   }
+// }
+
+@include hiddenOn($dcf-width-sm) {
+  .dcf-hidden\@m {
+    display: none !important;
+  }
+}
+
+@include hiddenOn($dcf-width-lg) {
+  .dcf-hidden\@l {
+    display: none !important;
+  }
+}
+
+@include hiddenOn($dcf-width-xl) {
+  .dcf-hidden\@xl {
+    display: none !important;
+  }
+}
+
+@include hiddenOn($dcf-width-2xl) {
+  .dcf-hidden\@2xl {
+    display: none !important;
+  }
+}
+
+@include visibleOn($dcf-width-xs) {
+  .dcf-visible\@s {
+    display: none !important;
+  }
+}
+
+@include visibleOn($dcf-width-sm) {
+  .dcf-visible\@m {
+    display: none !important;
+  }
+}
+
+@include visibleOn($dcf-width-lg) {
+  .dcf-visible\@l {
+    display: none !important;
+  }
+}
+
+@include visibleOn($dcf-width-xl) {
+  .dcf-visible\@xl {
+    display: none !important;
+  }
+}
+
+@include visibleOn($dcf-width-2xl) {
+  .dcf-visible\@2xl {
+    display: none !important;
+  }
+}
+
+.dcf-invisible {
+  visibility: hidden !important;
+}
+
+@media (hover: none) {
+  .dcf-hidden-touch {
+    display: none !important;
+  }
+}
+
+@media (hover) {
+  .dcf-hidden-notouch {
+    display: none !important;
+  }
+}

@@ -1,0 +1,71 @@
+/*
+ * Tooltip styles for the DcfTooltipDirective (src/lib/directives/tooltip.directive.ts).
+ * ----------------------------------------------------------------------------
+ * The directive appends a `.dcf-tooltip` span INSIDE the host element at runtime
+ * (Renderer2-created content is unreachable by component style encapsulation),
+ * so these rules must live in the global stylesheet.
+ *
+ * Visual shape (radius, padding, typography, shadow) comes from the Tailwind
+ * utilities in `tooltipTheme` (src/lib/directives/tooltip/config.ts) — flowbite tooltip
+ * surface. This sheet owns the non-Tailwind parts: absolute positioning,
+ * hover-reveal visibility and the `dcf-tooltip` arrow, drawn as a rotated
+ * `::after` square whose `background-color: inherit` picks up whatever tinted
+ * surface class (light OR dark palette) the theme applied.
+ *
+ * The directive only creates/removes the span — it never toggles a visible
+ * state — so visibility is CSS-only: hidden by default, shown while the
+ * `.dcf-tooltip-parent` host is hovered.
+ *
+ * Deliberately low specificity (single class selectors, no !important) so host
+ * apps that ship their own `.dcf-tooltip` styles keep winning over these.
+ */
+
+.dcf-tooltip-parent {
+  position: relative;
+}
+
+.dcf-tooltip {
+  position: absolute;
+  /* Above the highest layer in the app (DcfToastComponent overlay, 20000). */
+  z-index: 20001;
+  /* Abspos shrink-to-fit would cap the span at the host's half-width; max-content
+     lets it size to the text up to the theme's max-w-xs cap, then wrap. */
+  width: max-content;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease-in-out;
+}
+
+.dcf-tooltip-top {
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.dcf-tooltip-bottom {
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.dcf-tooltip::after {
+  content: '';
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background-color: inherit;
+  transform: translateX(-50%) rotate(45deg);
+  left: 50%;
+}
+
+.dcf-tooltip-top::after {
+  bottom: -4px;
+}
+
+.dcf-tooltip-bottom::after {
+  top: -4px;
+}
+
+.dcf-tooltip-parent:hover .dcf-tooltip {
+  opacity: 1;
+}

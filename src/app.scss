@@ -1,0 +1,84 @@
+/*
+ * App Global CSS
+ * ----------------------------------------------------------------------------
+ * Put style rules here that you want to apply globally. These styles are for
+ * the entire app and not just one component. Additionally, this file can be
+ * used as an entry point to import other CSS/Sass files to be included in the
+ * output CSS.
+ * For more information on global stylesheets, visit the documentation:
+ * https://ionicframework.com/docs/layout/global-stylesheets
+ */
+
+/*
+ * [REMOVIDO / COMENTADO] Ionic Core, Normalize e Structure
+ * Arquitetura 100% Tailwind-First: nenhum CSS global do Ionic importado.
+ */
+/* @import "@ionic/angular/css/core.css"; */
+/* @import "@ionic/angular/css/normalize.css"; */
+/* @import "@ionic/angular/css/structure.css"; */
+
+/*
+ * [REMOVIDO / COMENTADO] Ionic Typography e Display
+ * Motivo: Em uma arquitetura Tailwind-first, tipografia e responsividade de exibição
+ * (show/hide, flex, block) são controladas nativamente pelas classes utilitárias do Tailwind.
+ */
+/* @import "@ionic/angular/css/typography.css"; */
+/* @import "@ionic/angular/css/display.css"; */
+
+/*
+ * [REMOVIDO / COMENTADO] Ionic CSS Utils (padding, float, text-align, text-transform, flex)
+ * Motivo: Redundantes com o Tailwind CSS 4. O Tailwind já fornece `p-*`, `m-*`, `float-*`,
+ * `text-*`, `uppercase`, `flex`, `items-*`, `justify-*`, etc.
+ * Manter esses arquivos gerava CSS duplicado e morto no bundle final.
+ */
+/* @import "@ionic/angular/css/padding.css"; */
+/* @import "@ionic/angular/css/float-elements.css"; */
+/* @import "@ionic/angular/css/text-alignment.css"; */
+/* @import "@ionic/angular/css/text-transformation.css"; */
+/* @import "@ionic/angular/css/flex-utils.css"; */
+
+/*
+ * [REMOVIDO / COMENTADO] Ionic Dark Mode Palette
+ * Motivo: O tema escuro oficial do projeto agora é gerado pelos nossos próprios design tokens
+ * Decaf/Tailwind no arquivo `src/theme/overrides/ionic.scss` via mixin `@include dcf-ionic-dark-overrides()`.
+ * Manter o palette padrão do Ionic injetava cores hardcoded (como primary #4d8dff e background #121212)
+ * que colidiam e desregulavam a identidade visual da nossa lib.
+ */
+/* @import "@ionic/angular/css/palettes/dark.always.css"; */
+/* @import "@ionic/angular/css/palettes/dark.class.css"; */
+/* @import "@ionic/angular/css/palettes/dark.system.css"; */
+
+/*
+ * Structural Ionic page layout (html/body sizing, `.ion-page` family, `.ion-page-invisible`,
+ * `can-go-back` back-button) MOVED to `src/assets/main.scss` (TICKET-05-10-2026-02) so it ships
+ * with the package via `dist/lib/assets/main.scss`. This file is loaded after `main.scss` by
+ * every target (app, storybook), so the single definition there covers both — do not re-declare
+ * the rules here.
+ */
+
+.dcf-storyboard__overlay--soft {
+  background-color: color-mix(in srgb, var(--color-dark) 35%, transparent);
+  backdrop-filter: blur(4px);
+}
+
+.dcf-storyboard__focus-target {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 3px;
+  border-radius: 0.375rem;
+}
+
+.dcf-card:has(.dcf-storyboard-model-controls.dcf-storyboard__focus-target) {
+  overflow: visible;
+}
+
+.dcf-storyboard-model-controls .dcf-grid-collapse {
+  gap: var(--dcf-spacement-xsmall);
+
+  > ngx-decaf-col {
+    width: auto;
+  }
+}
+
+.dcf-palette-dark app-storyboard-demo {
+  color: var(--ion-text-color);
+}

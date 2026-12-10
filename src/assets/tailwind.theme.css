@@ -1,0 +1,186 @@
+/**
+ * @file Shared Tailwind theme contract for every @decaf-ts/for-angular compile.
+ * @summary Imported by the app/storybook entry (src/tailwind.css) and by the shipped
+ * utilities entry (src/lib/tailwind.lib.css), so the app and every consumer render the
+ * components from ONE theme definition. The `@custom-variant dark` is keyed on
+ * `.dcf-palette-dark` (NgxMediaService toggles it on documentElement).
+ */
+
+/* NOTE: the `@custom-variant dark` is declared in each compile ENTRY (src/tailwind.css and
+   src/lib/tailwind.lib.css), not here — a variant declared inside an @import-ed file is not
+   picked up by the utilities compile. */
+
+@layer base {
+  button,
+  [type="button"],
+  [type="reset"],
+  [type="submit"] {
+    appearance: none;
+    -webkit-appearance: none;
+    background-color: transparent;
+    background-image: none;
+    border-style: solid;
+    border-width: 0;
+  }
+}
+
+@theme {
+  --color-primary: #5b2ecc;
+  --color-primary-shade: #4c25b8;
+  --color-primary-tint: #f0eaff;
+
+  --color-secondary: #2563eb;
+  --color-secondary-shade: #1d4ed8;
+  --color-secondary-tint: #dbeafe;
+
+  --color-tertiary: #0891b2;
+  --color-tertiary-shade: #0e7490;
+  --color-tertiary-tint: #cffafe;
+
+  --color-success: #00bfa5;
+  --color-success-shade: #009e89;
+  --color-success-tint: #d9f8f3;
+
+  --color-warning: #ffa420;
+  --color-warning-shade: #e28600;
+  --color-warning-tint: #fff1d6;
+
+  --color-danger: #dc2626;
+  --color-danger-shade: #b91c1c;
+  --color-danger-tint: #fee2e2;
+
+  --color-info: #2563eb;
+  --color-info-shade: #1d4ed8;
+  --color-info-tint: #dbeafe;
+
+  --color-light: #f5f5f5;
+  --color-light-shade: #d5d7da;
+  --color-light-tint: #f9fafb;
+
+  --color-medium: #535862;
+  --color-medium-shade: #475467;
+  --color-medium-tint: #98a2b3;
+
+  --color-dark: #182230;
+  --color-dark-shade: #101828;
+  --color-dark-tint: #414651;
+
+  --text-theme-xs: 12px;
+  --text-theme-xs--line-height: 16px;
+  --text-theme-sm: 14px;
+  --text-theme-sm--line-height: 20px;
+}
+
+/*
+ * Scales for component color variants. Utilities like bg-primary-500 stay named
+ * after the variant (brand = primary), but resolve from the dcf-color-* CSS
+ * variables so themes can override the base color at runtime.
+ */
+@theme inline {
+  --color-primary-25: color-mix(in oklch, var(--dcf-color-primary, #5b2ecc) 5%, white);
+  --color-primary-50: color-mix(in oklch, var(--dcf-color-primary, #5b2ecc) 10%, white);
+  --color-primary-100: color-mix(in oklch, var(--dcf-color-primary, #5b2ecc) 20%, white);
+  --color-primary-200: color-mix(in oklch, var(--dcf-color-primary, #5b2ecc) 35%, white);
+  --color-primary-300: color-mix(in oklch, var(--dcf-color-primary, #5b2ecc) 50%, white);
+  --color-primary-400: color-mix(in oklch, var(--dcf-color-primary, #5b2ecc) 70%, white);
+  --color-primary-500: var(--dcf-color-primary, #5b2ecc);
+  --color-primary-600: color-mix(in oklch, var(--dcf-color-primary, #5b2ecc) 85%, black);
+  --color-primary-700: color-mix(in oklch, var(--dcf-color-primary, #5b2ecc) 65%, black);
+  --color-primary-800: color-mix(in oklch, var(--dcf-color-primary, #5b2ecc) 45%, black);
+  --color-primary-900: color-mix(in oklch, var(--dcf-color-primary, #5b2ecc) 30%, black);
+  --color-primary-950: color-mix(in oklch, var(--dcf-color-primary, #5b2ecc) 15%, black);
+
+  --color-secondary-light-25: color-mix(in oklch, var(--dcf-color-secondary, #2563eb) 5%, white);
+  --color-secondary-light-50: color-mix(in oklch, var(--dcf-color-secondary, #2563eb) 10%, white);
+  --color-secondary-light-100: color-mix(in oklch, var(--dcf-color-secondary, #2563eb) 20%, white);
+  --color-secondary-light-200: color-mix(in oklch, var(--dcf-color-secondary, #2563eb) 35%, white);
+  --color-secondary-light-300: color-mix(in oklch, var(--dcf-color-secondary, #2563eb) 50%, white);
+  --color-secondary-light-400: color-mix(in oklch, var(--dcf-color-secondary, #2563eb) 70%, white);
+  --color-secondary-light-500: var(--dcf-color-secondary, #2563eb);
+  --color-secondary-light-600: color-mix(in oklch, var(--dcf-color-secondary, #2563eb) 85%, black);
+  --color-secondary-light-700: color-mix(in oklch, var(--dcf-color-secondary, #2563eb) 65%, black);
+  --color-secondary-light-800: color-mix(in oklch, var(--dcf-color-secondary, #2563eb) 45%, black);
+  --color-secondary-light-900: color-mix(in oklch, var(--dcf-color-secondary, #2563eb) 30%, black);
+  --color-secondary-light-950: color-mix(in oklch, var(--dcf-color-secondary, #2563eb) 15%, black);
+
+  --color-success-25: color-mix(in oklch, var(--dcf-color-success, #00bfa5) 5%, white);
+  --color-success-50: color-mix(in oklch, var(--dcf-color-success, #00bfa5) 10%, white);
+  --color-success-100: color-mix(in oklch, var(--dcf-color-success, #00bfa5) 20%, white);
+  --color-success-200: color-mix(in oklch, var(--dcf-color-success, #00bfa5) 35%, white);
+  --color-success-300: color-mix(in oklch, var(--dcf-color-success, #00bfa5) 50%, white);
+  --color-success-400: color-mix(in oklch, var(--dcf-color-success, #00bfa5) 70%, white);
+  --color-success-500: var(--dcf-color-success, #00bfa5);
+  --color-success-600: color-mix(in oklch, var(--dcf-color-success, #00bfa5) 85%, black);
+  --color-success-700: color-mix(in oklch, var(--dcf-color-success, #00bfa5) 65%, black);
+  --color-success-800: color-mix(in oklch, var(--dcf-color-success, #00bfa5) 45%, black);
+  --color-success-900: color-mix(in oklch, var(--dcf-color-success, #00bfa5) 30%, black);
+  --color-success-950: color-mix(in oklch, var(--dcf-color-success, #00bfa5) 15%, black);
+
+  --color-error-25: color-mix(in oklch, var(--dcf-color-danger, #dc2626) 5%, white);
+  --color-error-50: color-mix(in oklch, var(--dcf-color-danger, #dc2626) 10%, white);
+  --color-error-100: color-mix(in oklch, var(--dcf-color-danger, #dc2626) 20%, white);
+  --color-error-200: color-mix(in oklch, var(--dcf-color-danger, #dc2626) 35%, white);
+  --color-error-300: color-mix(in oklch, var(--dcf-color-danger, #dc2626) 50%, white);
+  --color-error-400: color-mix(in oklch, var(--dcf-color-danger, #dc2626) 70%, white);
+  --color-error-500: var(--dcf-color-danger, #dc2626);
+  --color-error-600: color-mix(in oklch, var(--dcf-color-danger, #dc2626) 85%, black);
+  --color-error-700: color-mix(in oklch, var(--dcf-color-danger, #dc2626) 65%, black);
+  --color-error-800: color-mix(in oklch, var(--dcf-color-danger, #dc2626) 45%, black);
+  --color-error-900: color-mix(in oklch, var(--dcf-color-danger, #dc2626) 30%, black);
+  --color-error-950: color-mix(in oklch, var(--dcf-color-danger, #dc2626) 15%, black);
+
+  --color-warning-25: color-mix(in oklch, var(--dcf-color-warning, #ffa420) 5%, white);
+  --color-warning-50: color-mix(in oklch, var(--dcf-color-warning, #ffa420) 10%, white);
+  --color-warning-100: color-mix(in oklch, var(--dcf-color-warning, #ffa420) 20%, white);
+  --color-warning-200: color-mix(in oklch, var(--dcf-color-warning, #ffa420) 35%, white);
+  --color-warning-300: color-mix(in oklch, var(--dcf-color-warning, #ffa420) 50%, white);
+  --color-warning-400: color-mix(in oklch, var(--dcf-color-warning, #ffa420) 70%, white);
+  --color-warning-500: var(--dcf-color-warning, #ffa420);
+  --color-warning-600: color-mix(in oklch, var(--dcf-color-warning, #ffa420) 85%, black);
+  --color-warning-700: color-mix(in oklch, var(--dcf-color-warning, #ffa420) 65%, black);
+  --color-warning-800: color-mix(in oklch, var(--dcf-color-warning, #ffa420) 45%, black);
+  --color-warning-900: color-mix(in oklch, var(--dcf-color-warning, #ffa420) 30%, black);
+  --color-warning-950: color-mix(in oklch, var(--dcf-color-warning, #ffa420) 15%, black);
+
+  --shadow-focus-ring: 0px 0px 0px 4px
+    color-mix(in srgb, var(--dcf-color-primary, #5b2ecc) 12%, transparent);
+
+  --shadow-theme-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-theme-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+
+  --animate-slide-top: slide-top 0.25s ease-out both;
+}
+
+@keyframes slide-top {
+  from {
+    opacity: 0;
+    transform: translateY(50%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@utility menu-item {
+  @apply relative flex items-center w-full gap-3 px-3 py-2 font-medium rounded-lg text-theme-sm;
+}
+
+@utility menu-item-active {
+  @apply bg-primary-50 text-primary-500 dark:bg-primary-500/[0.12] dark:text-primary-400;
+}
+
+/* Child items (nested depth > 0) mark the active state with the text color only —
+   no background pill. */
+@utility menu-item-child-active {
+  @apply text-primary-500 dark:text-primary-400;
+}
+
+/* Child items (nested depth > 0) hover with the text color only — no background. */
+@utility menu-item-child-inactive {
+  @apply text-gray-700 hover:text-primary-500 dark:text-gray-300 dark:hover:text-primary-400;
+}
+
+@utility menu-item-inactive {
+  @apply text-gray-700 hover:bg-gray-100 group-hover:text-gray-700 dark:text-gray-300 dark:hover:bg-white/5 dark:hover:text-gray-300;
+}

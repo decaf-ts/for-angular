@@ -1,0 +1,25 @@
+/**
+ * @module assets/theme/breakpoints
+ * @description Breakpoint-only token partial for library component stylesheets.
+ * @summary Components compiled with `ViewEncapsulation.None` emit their stylesheets into the
+ * consumer document, so those stylesheets must never `@use` the full theme
+ * (`src/assets/theme/variables.scss`): Sass would inline its `:root { --dcf-*: ... }` palette
+ * block after the consumer's own palette, where the same `:root` specificity wins by document
+ * order and silently reverts every consumer palette override. This partial carries only the
+ * SCSS breakpoint variables component media queries need — it emits zero CSS. Values mirror
+ * `variables.scss`, which stays the single source of truth.
+ */
+
+$dcf-media-xs: 480px;
+$dcf-media-sm: 640px;
+$dcf-media-md: 992px;
+$dcf-media-lg: 1024px;
+$dcf-media-xl: 1200px;
+$dcf-media-2xl: 1536px;
+
+$dcf-width-xs: $dcf-media-xs;
+$dcf-width-sm: $dcf-media-sm;
+$dcf-width-md: $dcf-media-sm;
+$dcf-width-lg: $dcf-media-md;
+$dcf-width-xl: $dcf-media-lg;
+$dcf-width-2xl: $dcf-media-2xl;

@@ -1,140 +1,85 @@
 {
-  "featureFlags": {
-    "title": "Feature Flags",
-    "intro": "Toggle the builtin in-memory provider and watch each gate react live. Feature-flag gates always remove the gated element from the DOM, while the pre-existing hide decorators keep it in the DOM but hidden and exclude it from form participation unless includeHidden.",
-    "provider_active": "Active provider",
-    "provider_default": "Default provider",
-    "loading": "Configuring the builtin feature-flag provider…",
-    "on": "on",
-    "off": "off",
-    "panel": {
-      "title": "Flag controls",
-      "hint": "Every change calls the provider setFlag and re-warms the client snapshot; the gated UI updates without a reload."
-    },
-    "flags": {
-      "demoClass": "demo.class — class gate",
-      "demoField": "demo.field — field gate",
-      "demoRender": "demo.render — featureRender",
-      "demoHideAlias": "demo.hideAlias — featureHide alias",
-      "demoStackA": "demo.stack.a — stacked gate",
-      "demoStackB": "demo.stack.b — stacked gate",
-      "demoComposeA": "demo.compose.a — composition",
-      "demoComposeB": "demo.compose.b — composition",
-      "demoFormFlag": "demo.form.flag — form field gate",
-      "baselineDenied": "Deny baseline hide/render namespace",
-      "operationDelete": "Operation is DELETE (@hideOn)"
-    },
-    "states": {
-      "renderAllowed": "render gate satisfied — host rendered",
-      "renderDenied": "render gate denied — host absent from the DOM"
-    },
-    "sections": {
-      "class": {
-        "title": "Class-level feature flag",
-        "hint": "@featureFlag(\"demo.class\") on the model class. Toggling it off removes the whole rendered component; no host, no control, no submitted value."
-      },
-      "field": {
-        "title": "Field-level feature flags",
-        "hint": "demo.field (default @featureFlag), demo.render (@featureRender) and demo.hideAlias (@featureHide) are all render gates: off means the field host is absent from the DOM."
-      },
-      "baseline": {
-        "title": "Baseline hide vs render",
-        "hint": "@hideFor/@hideOn stay in the DOM but hidden and are excluded from form registration and the submitted payload unless includeHidden; @renderIf removes the host. @hideOn(DELETE) shows the operation-scoped hide path."
-      },
-      "stacked": {
-        "title": "Stacked gates, both orders",
-        "hint": "Two @featureFlag decorators on one property, declared a→b and b→a. The result is identical: both flags must be on."
-      },
-      "composition": {
-        "title": "match any vs match all",
-        "hint": "The same two flags evaluated with match:\"any\" (OR) and match:\"all\" (AND)."
-      },
-      "form": {
-        "title": "Form participation",
-        "hint": "A hidden field contributes no control, validator or value unless includeHidden; a render-removed field has no host at all; a feature-flag field always behaves like a render gate."
-      },
-      "evaluation": {
-        "title": "Evaluation details",
-        "hint": "Live getBooleanDetails readouts (value, reason, errorCode), the default for an unknown flag, and the PROVIDER_NOT_READY path of an uninitialised engine."
-      },
-      "backend": {
-        "title": "Service boot and route gates",
-        "hint": "Backend gating status is evaluated server-side; this browser demo only labels the decision state and never boots a server."
-      }
-    },
-    "form": {
-      "controls": "Controls",
-      "values": "form.value",
-      "valid": "Valid",
-      "submit": "Submit demo form",
-      "submitted_valid": "Submitted payload valid"
-    },
-    "evaluation": {
-      "flag": "Flag",
-      "value": "Value",
-      "reason": "Reason",
-      "error": "Error code",
-      "unknown": "Unknown flag default (demo.unknown)",
-      "notReady": "Uninitialised engine (PROVIDER_NOT_READY)"
-    },
-    "backend": {
-      "status": "Service.boot filtering and route gating are provided by @decaf-ts/core, @decaf-ts/for-nest and @decaf-ts/for-express. Descriptor and decision state are evaluated server-side; no backend is booted for this page."
-    },
-    "fields": {
-      "classField": "Class-gated field",
-      "flagField": "featureFlag field",
-      "renderField": "featureRender field",
-      "hideAliasField": "featureHide alias field",
-      "alwaysField": "Always-visible field",
-      "forwardStack": "Stacked a→b",
-      "reverseStack": "Stacked b→a",
-      "anyField": "match:any field",
-      "allField": "match:all field",
-      "hiddenRequired": "Mandatory field under hide gate",
-      "renderRequired": "Mandatory field under render gate",
-      "flagRequired": "Mandatory field under feature flag",
-      "formAlways": "Always-visible form field",
-      "operationField": "Field hidden only on DELETE"
-    }
+  "app": {
+    "title": "for-angular"
   },
-  "component": {
-    "switcher": {
-      "leaflet": "Create new document"
-    },
-    "cron_selector": {
-      "frequency": "Medication frequency",
-      "close": "Close",
-      "close_schedule": "Close schedule",
-      "clear_schedule": "Clear schedule",
-      "modes": {
-        "daily": "Daily",
-        "hourly": "Interval",
-        "weekly": "Weekly"
-      },
-      "dose": "Dose {0}",
-      "remove": "Remove",
-      "add_ocurrence": "Add another ocurrence",
-      "repeat_every": "Repeat every",
-      "start_date_time": "Start date and time",
-      "hours": "hours",
-      "time": "Time",
-      "generated_schedule": "Generated schedule:",
-      "enable_schedule": "Enable schedule",
-      "remove_schedule": "Remove schedule",
-      "disable_schedule": "Disable schedule",
-      "weekdays": {
-        "sunday": "Sunday",
-        "monday": "Monday",
-        "tuesday": "Tuesday",
-        "wednesday": "Wednesday",
-        "thursday": "Thursday",
-        "friday": "Friday",
-        "saturday": "Saturday"
-      }
-    }
+  "common": {
+    "select": "Select",
+    "yes": "Yes",
+    "no": "No",
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "delete": "Delete"
   },
   "menu": {
+    "collapse": "Collapse sidebar",
+    "fixed": "Pin sidebar",
     "dashboard": "Dashboard",
+    "alfred": "Alfred",
+    "categories": "Categories",
+    "users": "Users",
+    "builders": {
+      "label": "Builders"
+    },
+    "features": {
+      "label": "Features",
+      "models": "Models",
+      "kanban": "Kanban",
+      "barcode": "Barcode",
+      "math": "Math",
+      "gantt": "Gantt",
+      "scrum": "Scrum",
+      "calendar": "Calendar",
+      "codeEditor": "Code Editor",
+      "charts": "Charts",
+      "storyboard": "Storyboard tutorial",
+      "graph": "Graph",
+      "workflows": "Workflows",
+      "diagrams": "Diagrams",
+      "cronSelector": "Cron selector",
+      "medicationSchedule": "Medication schedule",
+      "featureFlags": "Feature flags",
+      "stepsForm": "Stepped form",
+      "userRequest": "User request"
+    },
+    "demos": {
+      "label": "Demos",
+      "categories": "Categories",
+      "categoriesLazy": "Categories (lazy)",
+      "listOnly": "List only",
+      "fieldset": "Fieldset",
+      "overrides": "View overrides",
+      "fieldsetCrud": "Fieldset CRUD model",
+      "noOperation": "Form only (default create)"
+    },
+    "layouts": {
+      "label": "Layouts",
+      "grid": "Grid",
+      "flex": "Flex"
+    },
+    "accounts": "Accounts",
+    "studio": "Dashboard Studio",
+    "builder": "Dashboard Builder",
+    "model_builder": "Model Builder",
+    "access": "Access",
+    "reports": "Reports",
+    "layout_replica": "Layout Replica",
+    "layout_replica_grid": "Layout Replica (grid)",
+    "handlers": {
+      "label": "Handlers",
+      "classes": "Classes (@uihandlers)",
+      "property": "Property (@uionrender)",
+      "route": "Route override",
+      "children": "Children (@uichild)"
+    },
+    "render_hook_demo": "Render hook demo",
+    "scrum": "Scrum",
+    "math": "Math",
+    "barcode": "Barcode",
+    "kanban": "Kanban",
+    "gantt": "Gantt",
+    "chat": "Chat",
+    "calendar": "Calendar",
+    "codeEditor": "Code Editor",
     "graph": "Graph",
     "product": "Products",
     "batch": "Batches",
@@ -151,24 +96,53 @@
     "models": "Sample Models",
     "medicationschedule": "Medication Schedule",
     "dashboard-builder": "Dashboard Builder",
-    "features": "Feature demos",
     "featureflags": "Feature Flags",
-    "kanban": "Kanban",
-    "scrum": "Scrum",
-    "gantt": "Gantt",
-    "barcode": "Barcode",
     "charts": "Charts",
     "code_editor": "Code editor",
-    "math": "Math input",
     "storyboard": "Storyboard tutorial",
-    "diagrams": "Diagrams",
-    "calendar": "Calendar",
-    "chat": "Agent chat"
+    "diagrams": "Diagrams"
   },
-  "kanban": {
-    "add_card": "Add card"
+  "codeEditorPage": {
+    "intro": "Edit JavaScript code or a compact formula expression, then load an example to explore the editor.",
+    "mode_label": "Editor mode",
+    "mode_code": "Code",
+    "mode_formula": "Formula",
+    "source_label": "Source input",
+    "placeholder_input": "Type code to sync with the editor",
+    "placeholder_code": "Enter JavaScript code",
+    "placeholder_formula": "Enter a formula",
+    "reset": "Clear editor",
+    "snippets_label": "Examples",
+    "snippet_transform": "Value transform",
+    "snippet_filter": "Filter items",
+    "snippet_formula": "Range formula",
+    "status_title": "Editor status",
+    "lines_label": "Lines",
+    "characters_label": "Characters",
+    "syntax_title": "Syntax",
+    "syntax_ok": "Syntax is valid.",
+    "syntax_error": "Syntax error: {message}",
+    "syntax_formula": "Formula mode is active.",
+    "syntax_empty": "Enter code to check its syntax.",
+    "emitted_title": "Latest emitted code",
+    "emitted_empty": "Edit the document to see its latest emitted value."
   },
-  "barcode": {
+  "mathPage": {
+    "title": "Math",
+    "intro": "Write a formula in LaTeX, or choose an example to evaluate it.",
+    "input_label": "LaTeX formula",
+    "placeholder": "Enter a formula",
+    "clear": "Clear",
+    "examples_label": "Examples",
+    "example_quadratic": "Quadratic expression",
+    "example_fraction": "Fractions",
+    "example_integral": "Definite integral",
+    "latex_label": "LaTeX",
+    "result_label": "Result",
+    "error": "This formula could not be evaluated.",
+    "empty": "Enter a formula to see its result."
+  },
+  "barcodePage": {
     "title": "Barcode",
     "intro": "Render a barcode from the payload you type. Switch symbologies and rendering options and the SVG updates immediately.",
     "payload_label": "Payload",
@@ -181,8 +155,7 @@
     "char_count": "{count} characters encoded",
     "reset": "Reset"
   },
-  "charts": {
-    "title": "Charts",
+  "chartsPage": {
     "intro": "Edit the dataset and the chart configuration to see every chart family update live. The curve editor below samples its own formula and control points.",
     "type_label": "Chart family",
     "type_line": "Line",
@@ -192,6 +165,7 @@
     "data_title": "Dataset",
     "add_row": "Add row",
     "remove_row": "Remove row {index}",
+    "remove_column": "Remove",
     "column_category": "Category",
     "column_value": "Value",
     "column_weight": "Weight",
@@ -202,7 +176,17 @@
     "legend_label": "Show legend",
     "tooltip_label": "Show tooltip",
     "chart_title": "Live chart",
-    "chart_aria": "{type} chart preview",
+    "chart_error": "The chart could not be rendered.",
+    "apex_title": "Apex bar chart",
+    "apex_intro": "The same rows rendered by the ApexCharts bar chart. It follows the stack, legend and tooltip switches above.",
+    "apex_line_title": "Apex line chart",
+    "apex_line_intro": "The same rows rendered as an ApexCharts line chart with a filled area.",
+    "apex_pie_title": "Apex pie chart",
+    "apex_pie_intro": "The same rows rendered as an ApexCharts donut chart.",
+    "apex_radar_title": "Apex radar chart",
+    "apex_radar_intro": "The same rows rendered as a filled ApexCharts radar chart.",
+    "apex_radial_title": "Apex radial chart",
+    "apex_radial_intro": "The same values rendered as full ApexCharts radial rings.",
     "curve_title": "Curve editor",
     "curve_intro": "Drag the control points on the canvas or type a formula in x. The formula and the interpolated curve stay in sync.",
     "interpolation_label": "Interpolation",
@@ -212,113 +196,295 @@
     "formula_placeholder": "For example: x^2",
     "points_count": "{count} control points"
   },
-  "code_editor": {
-    "title": "Code editor",
-    "intro": "Edit code or a formula in the CodeMirror surface and inspect the emitted value, syntax status, and size counters live.",
-    "mode_label": "Editing mode",
-    "mode_code": "Code",
-    "mode_formula": "Formula",
-    "placeholder_code": "Write JavaScript code or an expression",
-    "placeholder_formula": "Write a condition such as $input.value > 0",
-    "snippets_label": "Load a snippet",
-    "snippet_transform": "Transform input",
-    "snippet_filter": "Filter items",
-    "snippet_formula": "Formula condition",
-    "reset": "Clear editor",
-    "status_title": "Editor status",
-    "lines_label": "Lines",
-    "characters_label": "Characters",
-    "syntax_ok": "Syntax valid",
-    "syntax_error": "Syntax error: {message}",
-    "syntax_empty": "Start typing to run the syntax check.",
-    "syntax_formula": "Formula mode edits a LaTeX-like condition; the JavaScript syntax check does not apply.",
-    "emitted_title": "Last emitted value",
-    "emitted_empty": "No edits emitted yet."
+  "scrumPage": {
+    "controls": "Scrum demo controls",
+    "reset": "Reset",
+    "search": "Search",
+    "filterTasks": "Filter tasks",
+    "readOnly": "Read only",
+    "loading": "Loading",
+    "error": "Error",
+    "sprintSelection": "Sprint selection",
+    "sprint": "Sprint",
+    "selectSprint": "Select a sprint",
+    "backlog": "Backlog",
+    "backlogTasks": "Backlog tasks",
+    "sprintBoard": "Sprint board",
+    "sprintBoardTasks": "Sprint board tasks",
+    "selectSprintHint": "Select a sprint to open its board."
   },
-  "math": {
-    "title": "Math input",
-    "intro": "Type a LaTeX formula in the MathLive field and evaluate it with the compute engine.",
-    "input_label": "Formula",
-    "placeholder": "For example: \\frac{1}{2} x^{2}",
-    "latex_label": "LaTeX value",
-    "evaluate": "Evaluate",
-    "result_label": "Result",
-    "empty": "Type a formula to evaluate.",
-    "error": "This formula cannot be evaluated.",
-    "clear": "Clear",
-    "examples_label": "Examples",
-    "example_quadratic": "Quadratic",
-    "example_fraction": "Fraction",
-    "example_integral": "Integral"
+  "calendarPage": {
+    "title": "Calendar",
+    "intro": "Select a date to see its events, or add a new event.",
+    "controls": "Calendar demo controls",
+    "month_view": "Calendar month view",
+    "aria_label": "Events calendar",
+    "events_title": "Events on the selected date",
+    "event_title_label": "Event title",
+    "event_title_placeholder": "Enter an event title",
+    "event_color_label": "Event color",
+    "event_add": "Add event",
+    "add_event": "Add an event",
+    "event_remove": "Remove {title}",
+    "event_count": "Number of events: {count}",
+    "selected_date": "Selected date",
+    "selected_range": "Selected range",
+    "range_pending": "Choose an end date",
+    "no_events": "No events on this date.",
+    "reset": "Reset calendar",
+    "colors_blue": "Blue",
+    "colors_green": "Green",
+    "colors_amber": "Amber",
+    "colors_red": "Red",
+    "status_none": "Calendar reset.",
+    "status_month": "Showing {month} ({direction}).",
+    "status_selected": "Selected {date}.",
+    "status_range_selected": "Selected {start} through {end}.",
+    "status_event_added": "Added {title}.",
+    "status_event_removed": "Removed {title}.",
+    "direction_previous": "previous month",
+    "direction_next": "next month",
+    "direction_today": "today",
+    "clear_date": "Clear day events"
   },
-  "storyboard": {
-    "title": "Storyboard tutorial",
-    "intro": "Start the guided flow. The tutorial dims the page, highlights the current step target, and stays in sync with the tour controls.",
-    "start": "Start tutorial",
-    "next": "Next step",
-    "previous": "Previous step",
-    "abort": "Abort",
-    "end": "End tutorial",
-    "close": "Close tutorial",
-    "status_label": "Status",
-    "status_idle": "Idle",
-    "status_running": "Running",
-    "status_completed": "Completed",
-    "status_aborted": "Aborted",
-    "step_label": "Active step",
-    "step_none": "No step is active.",
-    "event_label": "Last event",
-    "event_none": "No tutorial event yet.",
-    "event_started": "Tutorial started: {id}",
-    "event_stepped": "Now on step: {step}",
-    "event_finished": "Tutorial finished: {status}",
-    "scenario_name": "Feature page tour",
-    "welcome_title": "Welcome to the feature page",
-    "welcome_content": "This tour is driven by the storyboard tutorial engine. Follow the highlighted control and move on with Next step.",
-    "name_title": "Type your name",
-    "name_content": "The highlighted field is the focus of this step. Fill it in and continue with Next step.",
-    "confirm_title": "Confirm the value",
-    "confirm_content": "Click the highlighted confirmation button, then continue with Next step.",
-    "finish_title": "Tour complete",
-    "finish_content": "You exercised the scripted tutorial, its focus overlay, and its completion rules.",
-    "demo_title": "Tutorial playground",
-    "demo_intro": "This form is the tour target. Its values stay on the page after the tour ends.",
-    "name_label": "Your name",
-    "name_placeholder": "At least three characters",
-    "confirm": "Confirm",
-    "confirmed": "Value confirmed: {value}"
+  "errors": {
+    "required": "This field is required.",
+    "pattern": "The provided value does not match the pattern.",
+    "min": "The minimum value for this field is {0}.",
+    "max": "The maximum value for this field is {0}.",
+    "minlength": "The minimum length for this field is {0}.",
+    "maxlength": "The maximum length for this field is {0}.",
+    "date": "This field must be a valid date.",
+    "step": "This field must be a multiple of {0}.",
+    "list": "This field contains invalid values.",
+    "enum": "This field must be one of the allowed values.",
+    "equal": "This field must be equal to {0}",
+    "default": "This value appears to be invalid.",
+    "unique": "Field {0} must be unique",
+    "password": "Password must be at least 8 characters and contain one of number, lower and upper case letters, and special character (@$!%*?&_-.,)",
+    "email": "This field must be a valid email address.",
+    "url": "This field must be a valid URL.",
+    "number": "This field must be a valid number.",
+    "integer": "This field must be a valid integer.",
+    "digits": "This field must contain only digits.",
+    "alphanum": "This field must be alphanumeric.",
+    "file": "Only {0} files are allowed",
+    "equals": "This field must be equal to field {0}",
+    "different": "This field must be different from field {0}",
+    "lessThan": "This field must be less than field {0}",
+    "lessThanOrEqual": "This field must be less than or equal to field {0}",
+    "greaterThan": "This field must be greater than field {0}",
+    "greaterThanOrEqual": "This field must be greater than or equal to field {0}",
+    "form_control": "Controlador do formulário não encontrado para {0}.",
+    "empty_options": "No options available for required field {0}. Fix the data source.",
+    "bad_request": "Invalid request. Please review the submitted data.",
+    "unauthorized": "You are not authorized. Please log in and try again.",
+    "forbidden": "You do not have permission to perform this action.",
+    "not_found": "No records found with <span class=\"font-bold\">{0}: {1} in {2}</span>.",
+    "method_not_allowed": "This action is not allowed for the requested resource.",
+    "request_timeout": "The request took too long to complete. Please try again.",
+    "conflict": "Resource with {0} {1} already exists.",
+    "gone": "The requested resource is no longer available.",
+    "payload_too_large": "The submitted data is too large. Please reduce its size and try again.",
+    "too_many_requests": "Too many requests were sent. Please wait a moment and try again.",
+    "internal_server_error": "An unexpected server error occurred. Please try again later.",
+    "not_implemented": "This feature is not available yet.",
+    "bad_gateway": "The server received an invalid response from an upstream service.",
+    "service_unavailable": "The service is temporarily unavailable. Please try again later.",
+    "gateway_timeout": "The upstream service took too long to respond. Please try again.",
+    "http_version_not_supported": "The HTTP version used in this request is not supported.",
+    "generic": "An error occurred while processing your request. Please try again."
   },
-  "diagrams": {
-    "title": "Diagrams",
-    "intro": "A small workflow rendered by the diagrams canvas renderer with its own document store, separate from the /graph workflow editor. Drag nodes, pan, and zoom to inspect the projection.",
-    "node_count": "{count} nodes",
-    "edge_count": "{count} connections",
-    "workflow_name": "Two-step pipeline",
-    "legend": "This preview mounts the diagrams renderer directly with an isolated document store, an in-memory node catalogue, and a no-op validator. It never touches the /graph editor document, saves, or runs."
-  },
-  "medication_schedule": {
-    "title": "Medication Schedule",
-    "description": "Create, read, update, or delete a medication reminder schedule.",
-    "id": {
-      "label": "Identifier",
-      "placeholder": "Enter a schedule identifier"
+  "date": {
+    "weekdays": {
+      "sunday": "Sunday",
+      "monday": "Monday",
+      "tuesday": "Tuesday",
+      "wednesday": "Wednesday",
+      "thursday": "Thursday",
+      "friday": "Friday",
+      "saturday": "Saturday"
     },
-    "name": {
-      "label": "Name",
-      "placeholder": "Enter a reminder name"
-    },
-    "cron_expression": {
-      "label": "Cron expression"
+    "months": {
+      "january": "January",
+      "february": "February",
+      "march": "March",
+      "april": "April",
+      "may": "May",
+      "june": "June",
+      "july": "July",
+      "august": "August",
+      "september": "September",
+      "october": "October",
+      "november": "November",
+      "december": "December"
     }
   },
-  "login": {
-    "username": {
-      "label": "Username",
-      "placeholder": "Type your username"
+  "operations": {
+    "read": {
+      "title": "Read",
+      "success": "Successfully read item with {0} {1}.",
+      "error": "Error reading item with {0} {1}."
     },
-    "password": {
-      "label": "Password",
-      "placeholder": "Type your password"
+    "create": {
+      "title": "Create",
+      "success": "Successfully created item.",
+      "error": "Error creating item."
+    },
+    "update": {
+      "title": "Update",
+      "success": "Successfully updated item with {0} {1}.",
+      "error": "Error updating item with {0} {1}."
+    },
+    "delete": {
+      "title": "Delete",
+      "success": "Successfully deleted item with {0} {1}.",
+      "error": "Error deleting item with {0} {1}."
+    },
+    "multiple": {
+      "success": "Successfully processed all operations.",
+      "error": "Error processing operations."
+    },
+    "processing": "Processing {0}..."
+  },
+  "category": {
+    "title": "Manage Categories",
+    "period": {
+      "label": "Period",
+      "options": {
+        "all": "All",
+        "fifteen": "15 Days",
+        "month": "30 Days",
+        "year": "Year"
+      }
+    },
+    "name": {
+      "label": "Category name",
+      "placeholder": "Type the category"
+    },
+    "id": {
+      "label": "Category ID",
+      "placeholder": "Type the category id"
+    },
+    "description": {
+      "label": "Category Description",
+      "placeholder": "Describe the category (optional)"
+    },
+    "created": {
+      "label": "Creation date",
+      "placeholder": "Select the creation date"
+    }
+  },
+  "Category": {
+    "title": "Categories",
+    "create": "New Category",
+    "read": "Category Details",
+    "update": "Edit Category",
+    "delete": "Delete Category"
+  },
+  "created": {
+    "label": "Created at"
+  },
+  "updated": {
+    "label": "Updated at"
+  },
+  "model": {
+    "category": {
+      "title": "Categories"
+    },
+    "medication_schedule": {
+      "title": "Medication Schedule"
+    }
+  },
+  "account": {
+    "id": {
+      "label": "Account ID",
+      "placeholder": "Type the account id"
+    },
+    "email": {
+      "label": "Email",
+      "placeholder": "Type the email"
+    },
+    "vat": {
+      "label": "VAT number",
+      "placeholder": "Type the VAT number"
+    },
+    "commercialDiscount": {
+      "label": "Commercial discount (%)",
+      "placeholder": "Type the discount"
+    },
+    "locale": {
+      "label": "Locale",
+      "placeholder": "Type the locale"
+    },
+    "countryCode": {
+      "label": "Country code",
+      "placeholder": "Type the country code"
+    }
+  },
+  "personalityTrait": {
+    "name": {
+      "label": "Personality trait name"
+    },
+    "level": {
+      "label": "Personality level"
+    },
+    "description": {
+      "label": "Personality trait description"
+    }
+  },
+  "pricing": {
+    "tier": {
+      "label": "Pricing tier"
+    },
+    "currency": {
+      "label": "Currency"
+    },
+    "monthlyRate": {
+      "label": "Monthly rate"
+    },
+    "execution": {
+      "label": "Price per execution"
+    },
+    "inputTokenRate": {
+      "label": "Input token rate"
+    },
+    "outputTokenRate": {
+      "label": "Output token rate"
+    },
+    "tokenRate": {
+      "label": "Token rate"
+    }
+  },
+  "product": {
+    "strengths": {
+      "label": "Strengths"
+    },
+    "markets": {
+      "label": "Markets"
+    },
+    "documents": {
+      "title": "Documents"
+    },
+    "countries": {
+      "title": "Countries"
+    },
+    "traits": {
+      "label": "Personality traits"
+    },
+    "pricing": {
+      "label": "Pricing"
+    }
+  },
+  "alfred": {
+    "createdAt": {
+      "label": "Created at"
+    },
+    "updatedAt": {
+      "label": "Updated at"
+    },
+    "active": {
+      "label": "Active"
     }
   },
   "demo": {
@@ -365,6 +531,25 @@
     "agree": {
       "label": "I accept the terms and conditions."
     },
+    "avatar": {
+      "label": "Avatar",
+      "placeholder": "Choose an image (max 1 MB)"
+    },
+    "document": {
+      "label": "Attachments",
+      "placeholder": "Select a file"
+    },
+    "tags": {
+      "label": "Tags",
+      "options": {
+        "urgent": "Urgent",
+        "review": "Review",
+        "archived": "Archived"
+      }
+    },
+    "overrides": {
+      "formHint": "CRUD view props are active."
+    },
     "chat": {
       "eyebrow": "Scripted agent surface",
       "title": "Agent chat demo",
@@ -389,31 +574,36 @@
       }
     }
   },
-  "category": {
-    "name": {
-      "label": "Category name",
-      "placeholder": "Type the category"
-    },
-    "id": {
-      "label": "Category ID",
-      "placeholder": "Type the category id"
-    },
-    "description": {
-      "label": "Category Description",
-      "placeholder": "Describe the category (optional)"
-    },
-    "created": {
-      "label": "Creation date",
-      "placeholder": "Select the creation date"
-    }
-  },
   "employee": {
+    "id": {
+      "label": "Employee ID",
+      "placeholder": "Type the employee ID"
+    },
     "name": {
       "label": "Employee name",
       "placeholder": "Type the employee name"
     },
     "occupation": {
-      "label": "Employee occupation"
+      "label": "Occupation",
+      "placeholder": "Select an occupation"
+    }
+  },
+  "noOperationDemo": {
+    "id": {
+      "label": "ID",
+      "placeholder": "Generated record ID"
+    },
+    "name": {
+      "label": "Name",
+      "placeholder": "Enter a name"
+    },
+    "department": {
+      "label": "Department",
+      "placeholder": "Enter a department"
+    },
+    "notes": {
+      "label": "Notes",
+      "placeholder": "Add optional notes"
     }
   },
   "user": {
@@ -429,141 +619,56 @@
       "placeholder": "Type user ID"
     }
   },
-  "stepped-form": {
-    "step1": {
-      "title": "Step 1",
-      "description": "This is the first step"
-    },
-    "step2": {
-      "title": "Step 2",
-      "description": "This is the second step"
-    },
-    "step3": {
-      "title": "Step 3",
-      "description": "This is the last step"
+  "notFound": {
+    "title": "ERROR",
+    "message": "We can’t seem to find the page you are looking for!",
+    "back": "Back to Home Page"
+  },
+  "layouts": {
+    "dashboard": {
+      "first_title": "First component - full width",
+      "first_subtitle": "Using all layout columns",
+      "second_title": "Second component",
+      "second_subtitle": "Second component subtitle",
+      "third_title": "Title of third Line"
     }
   },
-  "aimodel": {
-    "name": {
-      "label": "Name",
-      "placeholder": "Type model name"
-    },
-    "features": {
-      "label": "Features",
-      "placeholder": "Select model features",
-      "options": {
-        "personal-identifiers": "Personal Identifiers",
-        "summarization": "Summarization",
-        "contextualization": "Contextualization",
-        "keywords": "Keywords",
-        "reranking": "Reranking",
-        "text-to-speech": "Text To Speech",
-        "speech-to-text": "Speech To Text",
-        "image-to-text": "Image To Text",
-        "text-to-image": "Text To Image",
-        "text-to-video": "Text To Video",
-        "vision-to-text": "Vision To Text",
-        "object-recognition": "Object Recognition",
-        "reasoning": "Reasoning",
-        "question-answering": "Question Answering",
-        "chat": "Chat",
-        "translation": "Translation",
-        "planning": "Planning",
-        "research": "Research",
-        "deep-research": "Deep Research",
-        "tool-usage": "Tool Usage",
-        "coding": "Coding",
-        "lightweight": "Lightweight",
-        "heavyweight": "Heavyweight"
-      }
-    }
+  "access": {
+    "title": "Reports (guarded route)",
+    "requirement": "Visible through the route requirement",
+    "allowed": "Export allowed",
+    "denied": "Export not allowed"
   },
-  "model": {
-    "category": {
-      "title": "Categories"
-    },
-    "medication_schedule": {
-      "title": "Medication Schedule"
-    }
+  "cron_selector": {
+    "title": "Cron Selector",
+    "current_cron": "Current cron:"
   },
-  "aivendors": {
-    "name": {
-      "label": "Name",
-      "placeholder": "Select vendor",
-      "options": {
-        "google": "Google",
-        "openai": "OpenAI",
-        "anthropic": "Anthropic",
-        "perplexity": "Perplexity",
-        "midjourney": "Midjourney",
-        "runway": "Runway",
-        "ollama": "Ollama",
-        "mistralai": "Mistral AI"
-      }
-    },
-    "models": {
-      "label": "Models",
-      "placeholder": "Select model",
-      "options": {
-        "personal-identifiers": "Personal Identifiers",
-        "summarization": "Summarization",
-        "contextualization": "Contextualization",
-        "keywords": "Keywords",
-        "reranking": "Reranking",
-        "text-to-speech": "Text To Speech",
-        "speech-to-text": "Speech To Text",
-        "image-to-text": "Image To Text",
-        "text-to-image": "Text To Image",
-        "text-to-video": "Text To Video",
-        "vision-to-text": "Vision To Text",
-        "object-recognition": "Object Recognition",
-        "reasoning": "Reasoning",
-        "question-answering": "Question Answering",
-        "chat": "Chat",
-        "translation": "Translation",
-        "planning": "Planning",
-        "research": "Research",
-        "deep-research": "Deep Research",
-        "tool-usage": "Tool Usage",
-        "coding": "Coding",
-        "lightweight": "Lightweight",
-        "heavyweight": "Heavyweight"
-      }
-    }
-  },
-  "user-request": {
-    "title": "User Request",
-    "cancel": "Cancel",
-    "step1": {
-      "title": "Name",
-      "description": "Tell us your name."
-    },
-    "step2": {
-      "title": "Email",
-      "description": "Tell us your email."
+  "medication_schedule": {
+    "title": "Medication Schedule",
+    "create": "Create Medication Schedule",
+    "read": "Medication Schedule",
+    "update": "Update Medication Schedule",
+    "delete": "Delete Medication Schedule",
+    "id": {
+      "label": "Identifier",
+      "placeholder": "Enter a schedule identifier"
     },
     "name": {
       "label": "Name",
-      "placeholder": "Your name"
+      "placeholder": "Enter a reminder name"
     },
-    "email": {
-      "label": "Email",
-      "placeholder": "Your email"
-    }
+    "cron_expression": {
+      "label": "Cron expression"
+    },
+    "description": "Create, read, update, or delete a medication reminder schedule."
   },
-  "dashboard-builder": {
-    "title": "Dashboard Builder",
-    "create": "Create",
-    "read": "Read",
-    "update": "Update",
-    "delete": "Delete"
-  },
-  "dashboard": {
-    "demo": {
-      "stats": "Stat",
-      "list": "List",
-      "note": "Note"
-    }
+  "diagramsPage": {
+    "title": "Diagrams",
+    "intro": "A small workflow rendered by the diagrams canvas renderer with its own document store, separate from the graph editor.",
+    "workflowName": "Two-step pipeline",
+    "nodeCount": "{count} nodes",
+    "edgeCount": "{count} connections",
+    "legend": "Drag nodes, pan, and zoom to inspect the workflow."
   },
   "graph": {
     "breadcrumbs": {
@@ -729,6 +834,524 @@
           "malformed": "The engine capability manifest is out of contract."
         }
       }
+    }
+  },
+  "kanbanPage": {
+    "controls": "Kanban controls",
+    "reset": "Reset board",
+    "filterTasks": "Filter tasks by title",
+    "readOnly": "Read-only",
+    "loading": "Loading",
+    "error": "Error",
+    "board": "Board",
+    "boardTasks": "Kanban board tasks"
+  },
+  "ganttPage": {
+    "controls": "Gantt controls",
+    "viewScale": "View scale",
+    "chart": "Gantt chart",
+    "chartTasks": "Gantt chart tasks"
+  },
+  "demoChat": {
+    "subtitle": "Every response on this page is generated locally from deterministic fixtures. No backend, network, or model call is made.",
+    "scenarioLabel": "Demo scenario",
+    "scenarioConversation": "Full roundtrip",
+    "scenarioStructured": "Structured object",
+    "hostAria": "Fake agent chat",
+    "panelsAria": "Roundtrip components",
+    "header": "Agent chat (fake mode)",
+    "panelsTools": "Tool results",
+    "panelsWorkflow": "Workflow status",
+    "panelsProgress": "Progress",
+    "panelsAgent": "Agent step",
+    "panelsNested": "Nested agent",
+    "panelsApproval": "Approval"
+  },
+  "storyboardPage": {
+    "title": "Storyboard tutorial",
+    "intro": "Start the guided flow. The tutorial dims the page, highlights the current step target, and stays in sync with the tour controls.",
+    "start": "Start tutorial",
+    "next": "Next step",
+    "previous": "Previous step",
+    "abort": "Abort",
+    "end": "End tutorial",
+    "close": "Close tutorial",
+    "status_label": "Status",
+    "status_idle": "Idle",
+    "status_running": "Running",
+    "status_completed": "Completed",
+    "status_aborted": "Aborted",
+    "step_label": "Active step",
+    "step_none": "No step is active.",
+    "event_label": "Last event",
+    "event_none": "No tutorial event yet.",
+    "event_started": "Tutorial started: {id}",
+    "event_stepped": "Now on step: {step}",
+    "event_finished": "Tutorial finished: {status}",
+    "scenario_name": "Feature page tour",
+    "welcome_title": "Welcome to the feature page",
+    "welcome_content": "This tour is driven by the storyboard tutorial engine. Follow the highlighted control and move on with Next step.",
+    "name_title": "Type your name",
+    "name_content": "The highlighted field is the focus of this step. Fill it in and continue with Next step.",
+    "confirm_title": "Confirm the value",
+    "confirm_content": "Click the highlighted confirmation button, then continue with Next step.",
+    "finish_title": "Tour complete",
+    "finish_content": "You exercised the scripted tutorial, its focus overlay, and its completion rules.",
+    "demo_title": "Tutorial playground",
+    "demo_intro": "This form is the tour target. Its values stay on the page after the tour ends.",
+    "name_label": "Your name",
+    "name_placeholder": "At least three characters",
+    "confirm": "Confirm",
+    "confirmed": "Value confirmed: {value}"
+  },
+  "featureFlags": {
+    "title": "Feature Flags",
+    "intro": "Toggle the builtin in-memory provider and watch each gate react live. Feature-flag gates remove the gated definition before materialization, while boolean props.hidden gates (@hideFor/@hideOn) also skip component creation, form control registration, validation, and submit payload unless includeHidden is enabled (which creates the element visually hidden with dcf-hidden and includes it in the form).",
+    "provider_active": "Active provider",
+    "provider_default": "Default provider",
+    "loading": "Configuring the builtin feature-flag provider…",
+    "on": "on",
+    "off": "off",
+    "panel": {
+      "title": "Flag controls",
+      "hint": "Every change calls the provider setFlag and re-warms the client snapshot; the gated UI updates without a reload.",
+      "reset": "Reset defaults"
+    },
+    "flags": {
+      "demoClass": "demo.class — class gate",
+      "demoField": "demo.field — field gate",
+      "demoRender": "demo.render — featureRender",
+      "demoHideAlias": "demo.hideAlias — featureHide alias",
+      "demoStackA": "demo.stack.a — stacked gate",
+      "demoStackB": "demo.stack.b — stacked gate",
+      "demoComposeA": "demo.compose.a — composition",
+      "demoComposeB": "demo.compose.b — composition",
+      "demoFormFlag": "demo.form.flag — form field gate",
+      "baselineDenied": "Deny baseline hide/render namespace",
+      "operationDelete": "Operation is DELETE (@hideOn)",
+      "includeHidden": "Include hidden fields (includeHidden)"
+    },
+    "states": {
+      "renderAllowed": "render gate satisfied — host rendered",
+      "renderDenied": "render gate denied — host absent from the DOM",
+      "skippedHidden": "hidden (no component created unless includeHidden)",
+      "renderedHidden": "rendered hidden (includeHidden active)",
+      "visible": "visible"
+    },
+    "sections": {
+      "class": {
+        "title": "Class-level feature flag",
+        "hint": "@featureFlag(\"demo.class\") on the model class. Toggling it off removes the whole rendered component; no host, no control, no submitted value."
+      },
+      "field": {
+        "title": "Field-level feature flags",
+        "hint": "demo.field (default @featureFlag), demo.render (@featureRender) and demo.hideAlias (@featureHide) are all render gates: off means the field host is absent from the DOM."
+      },
+      "baseline": {
+        "title": "Baseline hide vs render",
+        "hint": "With boolean props.hidden, @hideFor/@hideOn omit component creation, controls, and payload unless includeHidden is enabled (then the host renders hidden with dcf-hidden); @renderIf removes the definition regardless of includeHidden. @hideOn(DELETE) shows the operation-scoped hide path."
+      },
+      "stacked": {
+        "title": "Stacked gates, both orders",
+        "hint": "Two @featureFlag decorators on one property, declared a→b and b→a. The result is identical: both flags must be on."
+      },
+      "composition": {
+        "title": "match any vs match all",
+        "hint": "The same two flags evaluated with match:\"any\" (OR) and match:\"all\" (AND)."
+      },
+      "form": {
+        "title": "Form participation",
+        "hint": "A boolean-hidden field creates no component, control, validator, or value unless includeHidden is enabled (when enabled it validates and submits); a render-removed field (@renderIf or @featureFlag) is omitted before materialization regardless of includeHidden."
+      },
+      "evaluation": {
+        "title": "Evaluation details",
+        "hint": "Live getBooleanDetails readouts (value, reason, errorCode), the default for an unknown flag, and the PROVIDER_NOT_READY path of an uninitialised engine."
+      },
+      "backend": {
+        "title": "Service boot and route gates",
+        "hint": "Backend gating status is evaluated server-side; this browser demo only labels the decision state and never boots a server."
+      }
+    },
+    "form": {
+      "controls": "Controls",
+      "values": "form.value",
+      "valid": "Valid",
+      "submit": "Submit demo form",
+      "submitted_valid": "Submitted payload valid",
+      "not_submitted": "Not submitted yet."
+    },
+    "evaluation": {
+      "flag": "Flag",
+      "value": "Value",
+      "reason": "Reason",
+      "error": "Error code",
+      "unknown": "Unknown flag default (demo.unknown)",
+      "notReady": "Uninitialised engine (PROVIDER_NOT_READY)"
+    },
+    "backend": {
+      "status": "Service.boot filtering and route gating are provided by @decaf-ts/core, @decaf-ts/for-nest and @decaf-ts/for-express. Descriptor and decision state are evaluated server-side; no backend is booted for this page."
+    },
+    "fields": {
+      "classField": "Class-gated field",
+      "flagField": "featureFlag field",
+      "renderField": "featureRender field",
+      "hideAliasField": "featureHide alias field",
+      "alwaysField": "Always-visible field",
+      "forwardStack": "Stacked a→b",
+      "reverseStack": "Stacked b→a",
+      "anyField": "match:any field",
+      "allField": "match:all field",
+      "hiddenRequired": "Mandatory field under hide gate",
+      "renderRequired": "Mandatory field under render gate",
+      "flagRequired": "Mandatory field under feature flag",
+      "formAlways": "Always-visible form field",
+      "operationField": "Field hidden only on DELETE"
+    }
+  },
+  "stepped-form": {
+    "title": "Stepped Form",
+    "submitted": "Submitted payload",
+    "step1": {
+      "title": "Step 1",
+      "description": "This is the first step"
+    },
+    "step2": {
+      "title": "Step 2",
+      "description": "This is the second step"
+    },
+    "step3": {
+      "title": "Step 3",
+      "description": "This is the last step"
+    }
+  },
+  "user-request": {
+    "title": "User Request",
+    "description": "Launch the modal user-request flow backed by UserRequestHandler and UserDataForm to exercise positive submission, cancellation, and validation error paths.",
+    "action": "Request user data",
+    "cancel": "Cancel",
+    "step1": {
+      "title": "Name",
+      "description": "Tell us your name."
+    },
+    "step2": {
+      "title": "Email",
+      "description": "Tell us your email."
+    },
+    "name": {
+      "label": "Name",
+      "placeholder": "Your name"
+    },
+    "email": {
+      "label": "Email",
+      "placeholder": "Your email"
+    }
+  },
+  "component": {
+    "cron_selector": {
+      "clear_schedule": "Clear schedule",
+      "frequency": "Medication frequency",
+      "close": "Close",
+      "close_schedule": "Close schedule",
+      "modes": {
+        "daily": "Daily",
+        "hourly": "Interval",
+        "weekly": "Weekly"
+      },
+      "dose": "Dose {0}",
+      "remove": "Remove",
+      "add_ocurrence": "Add another ocurrence",
+      "repeat_every": "Repeat every",
+      "start_date_time": "Start date and time",
+      "hours": "hours",
+      "time": "Time",
+      "generated_schedule": "Generated schedule:",
+      "enable_schedule": "Enable schedule",
+      "remove_schedule": "Remove schedule",
+      "disable_schedule": "Disable schedule",
+      "weekdays": {
+        "sunday": "Sunday",
+        "monday": "Monday",
+        "tuesday": "Tuesday",
+        "wednesday": "Wednesday",
+        "thursday": "Thursday",
+        "friday": "Friday",
+        "saturday": "Saturday"
+      }
+    },
+    "switcher": {
+      "leaflet": "Create new document"
+    }
+  },
+  "camera": {
+    "preview": "Camera preview",
+    "loading": "Starting the camera",
+    "errors": {
+      "permission-denied": "Camera access was refused. Allow the camera in the browser settings and try again.",
+      "no-camera": "No camera was found on this device.",
+      "in-use": "The camera is being used by another application.",
+      "not-supported": "This browser cannot open the camera.",
+      "unknown": "The camera could not be started."
+    }
+  },
+  "scanner": {
+    "preview": "Code scanner preview",
+    "loading": "Starting the camera",
+    "actions": {
+      "switchCamera": "Switch camera",
+      "torchOn": "Turn the torch on",
+      "torchOff": "Turn the torch off",
+      "close": "Close the scanner"
+    },
+    "manual": {
+      "open": "Enter code",
+      "title": "Enter the code",
+      "label": "Code",
+      "placeholder": "Type the code",
+      "confirm": "Confirm",
+      "cancel": "Cancel"
+    },
+    "errors": {
+      "title": "The scanner cannot read codes",
+      "retry": "Try again",
+      "close": "Close",
+      "permission-denied": "Camera access was refused. Allow the camera in the browser settings and try again.",
+      "no-camera": "No camera was found on this device. You can still enter the code by hand.",
+      "unknown": "The code could not be read. Try again or enter the code by hand."
+    }
+  },
+  "kanban": {
+    "add_card": "Add card"
+  },
+  "barcode": {
+    "title": "Barcode",
+    "intro": "Render a barcode from the payload you type. Switch symbologies and rendering options and the SVG updates immediately.",
+    "payload_label": "Payload",
+    "payload_placeholder": "Type the content to encode",
+    "symbology_label": "Symbology",
+    "scale_label": "Scale",
+    "empty": "Type a payload to render a barcode.",
+    "error": "This payload cannot be encoded with the selected symbology.",
+    "preview_aria": "Rendered barcode preview",
+    "char_count": "{count} characters encoded",
+    "reset": "Reset"
+  },
+  "charts": {
+    "title": "Charts",
+    "intro": "Edit the dataset and the chart configuration to see every chart family update live. The curve editor below samples its own formula and control points.",
+    "type_label": "Chart family",
+    "type_line": "Line",
+    "type_bar": "Bar",
+    "type_pie": "Pie",
+    "type_scatter": "Scatter",
+    "data_title": "Dataset",
+    "add_row": "Add row",
+    "remove_row": "Remove row {index}",
+    "column_category": "Category",
+    "column_value": "Value",
+    "column_weight": "Weight",
+    "column_series": "Series",
+    "smooth_label": "Smooth line",
+    "area_label": "Fill area",
+    "stack_label": "Stack series",
+    "legend_label": "Show legend",
+    "tooltip_label": "Show tooltip",
+    "chart_title": "Live chart",
+    "chart_aria": "{type} chart preview",
+    "curve_title": "Curve editor",
+    "curve_intro": "Drag the control points on the canvas or type a formula in x. The formula and the interpolated curve stay in sync.",
+    "interpolation_label": "Interpolation",
+    "interpolation_linear": "Linear",
+    "interpolation_monotonic": "Monotonic cubic",
+    "formula_label": "Formula",
+    "formula_placeholder": "For example: x^2",
+    "points_count": "{count} control points"
+  },
+  "code_editor": {
+    "title": "Code editor",
+    "intro": "Edit code or a formula in the CodeMirror surface and inspect the emitted value, syntax status, and size counters live.",
+    "mode_label": "Editing mode",
+    "mode_code": "Code",
+    "mode_formula": "Formula",
+    "placeholder_code": "Write JavaScript code or an expression",
+    "placeholder_formula": "Write a condition such as $input.value > 0",
+    "snippets_label": "Load a snippet",
+    "snippet_transform": "Transform input",
+    "snippet_filter": "Filter items",
+    "snippet_formula": "Formula condition",
+    "reset": "Clear editor",
+    "status_title": "Editor status",
+    "lines_label": "Lines",
+    "characters_label": "Characters",
+    "syntax_ok": "Syntax valid",
+    "syntax_error": "Syntax error: {message}",
+    "syntax_empty": "Start typing to run the syntax check.",
+    "syntax_formula": "Formula mode edits a LaTeX-like condition; the JavaScript syntax check does not apply.",
+    "emitted_title": "Last emitted value",
+    "emitted_empty": "No edits emitted yet."
+  },
+  "math": {
+    "title": "Math input",
+    "intro": "Type a LaTeX formula in the MathLive field and evaluate it with the compute engine.",
+    "input_label": "Formula",
+    "placeholder": "For example: \\frac{1}{2} x^{2}",
+    "latex_label": "LaTeX value",
+    "evaluate": "Evaluate",
+    "result_label": "Result",
+    "empty": "Type a formula to evaluate.",
+    "error": "This formula cannot be evaluated.",
+    "clear": "Clear",
+    "examples_label": "Examples",
+    "example_quadratic": "Quadratic",
+    "example_fraction": "Fraction",
+    "example_integral": "Integral"
+  },
+  "storyboard": {
+    "title": "Storyboard tutorial",
+    "intro": "Start the guided flow. The tutorial dims the page, highlights the current step target, and stays in sync with the tour controls.",
+    "start": "Start tutorial",
+    "next": "Next step",
+    "previous": "Previous step",
+    "abort": "Abort",
+    "end": "End tutorial",
+    "close": "Close tutorial",
+    "status_label": "Status",
+    "status_idle": "Idle",
+    "status_running": "Running",
+    "status_completed": "Completed",
+    "status_aborted": "Aborted",
+    "step_label": "Active step",
+    "step_none": "No step is active.",
+    "event_label": "Last event",
+    "event_none": "No tutorial event yet.",
+    "event_started": "Tutorial started: {id}",
+    "event_stepped": "Now on step: {step}",
+    "event_finished": "Tutorial finished: {status}",
+    "scenario_name": "Feature page tour",
+    "welcome_title": "Welcome to the feature page",
+    "welcome_content": "This tour is driven by the storyboard tutorial engine. Follow the highlighted control and move on with Next step.",
+    "name_title": "Type your name",
+    "name_content": "The highlighted field is the focus of this step. Fill it in and continue with Next step.",
+    "confirm_title": "Confirm the value",
+    "confirm_content": "Click the highlighted confirmation button, then continue with Next step.",
+    "finish_title": "Tour complete",
+    "finish_content": "You exercised the scripted tutorial, its focus overlay, and its completion rules.",
+    "demo_title": "Tutorial playground",
+    "demo_intro": "This form is the tour target. Its values stay on the page after the tour ends.",
+    "name_label": "Your name",
+    "name_placeholder": "At least three characters",
+    "confirm": "Confirm",
+    "confirmed": "Value confirmed: {value}"
+  },
+  "diagrams": {
+    "title": "Diagrams",
+    "intro": "A small workflow rendered by the diagrams canvas renderer with its own document store, separate from the /graph workflow editor. Drag nodes, pan, and zoom to inspect the projection.",
+    "node_count": "{count} nodes",
+    "edge_count": "{count} connections",
+    "workflow_name": "Two-step pipeline",
+    "legend": "This preview mounts the diagrams renderer directly with an isolated document store, an in-memory node catalogue, and a no-op validator. It never touches the /graph editor document, saves, or runs."
+  },
+  "login": {
+    "username": {
+      "label": "Username",
+      "placeholder": "Type your username"
+    },
+    "password": {
+      "label": "Password",
+      "placeholder": "Type your password"
+    }
+  },
+  "aimodel": {
+    "name": {
+      "label": "Name",
+      "placeholder": "Type model name"
+    },
+    "features": {
+      "label": "Features",
+      "placeholder": "Select model features",
+      "options": {
+        "personal-identifiers": "Personal Identifiers",
+        "summarization": "Summarization",
+        "contextualization": "Contextualization",
+        "keywords": "Keywords",
+        "reranking": "Reranking",
+        "text-to-speech": "Text To Speech",
+        "speech-to-text": "Speech To Text",
+        "image-to-text": "Image To Text",
+        "text-to-image": "Text To Image",
+        "text-to-video": "Text To Video",
+        "vision-to-text": "Vision To Text",
+        "object-recognition": "Object Recognition",
+        "reasoning": "Reasoning",
+        "question-answering": "Question Answering",
+        "chat": "Chat",
+        "translation": "Translation",
+        "planning": "Planning",
+        "research": "Research",
+        "deep-research": "Deep Research",
+        "tool-usage": "Tool Usage",
+        "coding": "Coding",
+        "lightweight": "Lightweight",
+        "heavyweight": "Heavyweight"
+      }
+    }
+  },
+  "aivendors": {
+    "name": {
+      "label": "Name",
+      "placeholder": "Select vendor",
+      "options": {
+        "google": "Google",
+        "openai": "OpenAI",
+        "anthropic": "Anthropic",
+        "perplexity": "Perplexity",
+        "midjourney": "Midjourney",
+        "runway": "Runway",
+        "ollama": "Ollama",
+        "mistralai": "Mistral AI"
+      }
+    },
+    "models": {
+      "label": "Models",
+      "placeholder": "Select model",
+      "options": {
+        "personal-identifiers": "Personal Identifiers",
+        "summarization": "Summarization",
+        "contextualization": "Contextualization",
+        "keywords": "Keywords",
+        "reranking": "Reranking",
+        "text-to-speech": "Text To Speech",
+        "speech-to-text": "Speech To Text",
+        "image-to-text": "Image To Text",
+        "text-to-image": "Text To Image",
+        "text-to-video": "Text To Video",
+        "vision-to-text": "Vision To Text",
+        "object-recognition": "Object Recognition",
+        "reasoning": "Reasoning",
+        "question-answering": "Question Answering",
+        "chat": "Chat",
+        "translation": "Translation",
+        "planning": "Planning",
+        "research": "Research",
+        "deep-research": "Deep Research",
+        "tool-usage": "Tool Usage",
+        "coding": "Coding",
+        "lightweight": "Lightweight",
+        "heavyweight": "Heavyweight"
+      }
+    }
+  },
+  "dashboard-builder": {
+    "title": "Dashboard Builder",
+    "create": "Create",
+    "read": "Read",
+    "update": "Update",
+    "delete": "Delete"
+  },
+  "dashboard": {
+    "demo": {
+      "stats": "Stat",
+      "list": "List",
+      "note": "Note"
     }
   },
   "agent": {

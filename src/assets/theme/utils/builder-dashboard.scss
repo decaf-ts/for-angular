@@ -1,0 +1,141 @@
+/* Builder dashboard (GridStack) tile styling.
+   GridStack creates item DOM outside Angular, so this lives in the global utility layer —
+   scoped under the component hook `.dcf-builder-dashboard-canvas` to never leak app-wide.
+   Palette-dependent rules key off `.dcf-palette-dark`, the class-based dark variant. */
+
+/* Delete chip reveal: GridStack items are outside Angular so the `group-hover` pattern is not
+   available — reveal the chip on tile hover/focus, and keep it visible on touch devices. */
+.dcf-builder-dashboard-canvas .dcf-builder-dashboard-tile .dcf-builder-dashboard-tile-delete {
+  opacity: 0;
+  transition:
+    opacity 150ms ease,
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.dcf-builder-dashboard-canvas .dcf-builder-dashboard-tile:hover .dcf-builder-dashboard-tile-delete,
+.dcf-builder-dashboard-canvas
+  .dcf-builder-dashboard-tile:focus-within
+  .dcf-builder-dashboard-tile-delete {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .dcf-builder-dashboard-canvas .dcf-builder-dashboard-tile .dcf-builder-dashboard-tile-delete {
+    opacity: 1;
+  }
+}
+
+/* South-east resize grip: the handle element belongs to the GridStack ITEM (sibling of
+   `.grid-stack-item-content`), so the selector keys off the item — keying off the tile card
+   never matches. The default GridStack arrow is replaced by the shared Tabler icon injected by
+   the component (`.dcf-builder-dashboard-resize-icon`), which darkens while the tile is hovered,
+   focused or actively resized. */
+.dcf-builder-dashboard-canvas .grid-stack-item > .ui-resizable-se {
+  right: 0;
+  bottom: 0;
+  width: 1rem;
+  height: 1rem;
+  background-image: none;
+  opacity: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dcf-builder-dashboard-canvas
+  .grid-stack-item
+  > .ui-resizable-se
+  .dcf-builder-dashboard-resize-icon {
+  width: 0.75rem;
+  height: 0.75rem;
+  color: var(--color-gray-300);
+  transition: color 150ms ease;
+}
+
+.dcf-builder-dashboard-canvas
+  .grid-stack-item:hover
+  > .ui-resizable-se
+  .dcf-builder-dashboard-resize-icon,
+.dcf-builder-dashboard-canvas
+  .grid-stack-item.ui-resizable-resizing
+  > .ui-resizable-se
+  .dcf-builder-dashboard-resize-icon {
+  color: var(--color-gray-500);
+}
+
+.dcf-palette-dark
+  .dcf-builder-dashboard-canvas
+  .grid-stack-item
+  > .ui-resizable-se
+  .dcf-builder-dashboard-resize-icon {
+  color: var(--color-gray-600);
+}
+
+.dcf-palette-dark
+  .dcf-builder-dashboard-canvas
+  .grid-stack-item:hover
+  > .ui-resizable-se
+  .dcf-builder-dashboard-resize-icon,
+.dcf-palette-dark
+  .dcf-builder-dashboard-canvas
+  .grid-stack-item.ui-resizable-resizing
+  > .ui-resizable-se
+  .dcf-builder-dashboard-resize-icon {
+  color: var(--color-gray-400);
+}
+
+/* Editing grid guides: faint column/row lines over the canvas, only rendered while the grid is
+   editable (the component toggles `.dcf-builder-dashboard-show-grid`). The geometry reuses the
+   engine's own CSS variables, so the guides follow columns, density and gap changes for free. */
+.dcf-builder-dashboard-canvas.dcf-builder-dashboard-show-grid {
+  background-image:
+    linear-gradient(to right, var(--color-gray-200) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-gray-200) 1px, transparent 1px);
+  background-size: calc(100% / var(--gs-columns, 4)) var(--gs-cell-height, 72px);
+}
+
+.dcf-palette-dark .dcf-builder-dashboard-canvas.dcf-builder-dashboard-show-grid {
+  background-image:
+    linear-gradient(to right, var(--color-gray-800) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-gray-800) 1px, transparent 1px);
+}
+
+/* Tile while being dragged: lift it above the grid with a primary edge so the gesture reads
+   as intentional (replaces the default GridStack content shadow, which never applies here —
+   the tile markup has no `.grid-stack-item-content` wrapper). */
+.dcf-builder-dashboard-canvas .dcf-builder-dashboard-tile.ui-draggable-dragging {
+  z-index: 10;
+  cursor: grabbing;
+  opacity: 0.95;
+  transform: scale(1.01);
+  background-color: var(--dcf-background-color);
+  border-color: var(--color-primary-400);
+  box-shadow:
+    0 0 0 3px color-mix(in oklab, var(--color-primary-500) 15%, transparent),
+    var(--shadow-theme-sm);
+  transition: none;
+}
+
+.dcf-palette-dark .dcf-builder-dashboard-canvas .dcf-builder-dashboard-tile.ui-draggable-dragging {
+  border-color: var(--color-primary-500);
+}
+
+/* Tile while being resized: keep the elevation quiet, mark the active edge. */
+.dcf-builder-dashboard-canvas .dcf-builder-dashboard-tile.ui-resizable-resizing {
+  border-color: var(--color-primary-400);
+  box-shadow: var(--shadow-theme-sm);
+  transition: none;
+}
+
+/* Placeholder shown while dragging. */
+.dcf-builder-dashboard-canvas .grid-stack-placeholder > .placeholder-content {
+  background-color: color-mix(in oklab, var(--color-primary-100) 60%, transparent);
+  border: 2px dashed var(--color-primary-500);
+  border-radius: var(--radius-lg, 0.5rem);
+}
+
+.dcf-palette-dark .dcf-builder-dashboard-canvas .grid-stack-placeholder > .placeholder-content {
+  background-color: color-mix(in oklab, var(--color-primary-500) 15%, transparent);
+  border-color: var(--color-primary-400);
+}

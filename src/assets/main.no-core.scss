@@ -1,0 +1,178 @@
+/*
+ * App Global CSS
+ * ----------------------------------------------------------------------------
+ * Put style rules here that you want to apply globally. These styles are for
+ * the entire app and not just one component. Additionally, this file can be
+ * used as an entry point to import other CSS/Sass files to be included in the
+ * output CSS.
+ * For more information on global stylesheets, visit the documentation:
+ * https://ionicframework.com/docs/layout/global-stylesheets
+ */
+
+/* Core CSS required for Ionic components to work properly */
+@use "./theme/utils/grid.scss";
+@use "./theme/utils/flex.scss";
+@use "./theme/utils/visibility.scss";
+@use "./theme/utils/width.scss";
+@use "./theme/utils/builder-dashboard.scss";
+@use "./theme/utils/tooltip.scss";
+@use "./theme/utils/a11y.scss";
+/* Ionic structural + token overrides merged into one file: loaded via the angular.json
+   styles array (src/assets/theme/overrides/ionic.scss), not from here. */
+@use "./theme/variables.scss";
+
+// @use "./theme/externals/ng-diagram.scss";
+
+/*
+ * [REMOVIDO / COMENTADO] Ionic Core, Normalize e Structure
+ * Arquitetura 100% Tailwind-First: nenhum CSS global do Ionic importado.
+ */
+// @use "@ionic/angular/css/core.css";
+// @forward "@ionic/angular/css/normalize.css";
+// @forward "@ionic/angular/css/structure.css";
+// @forward "@ionic/angular/css/typography.css";
+// @forward "@ionic/angular/css/display.css";
+
+/*
+ * [REMOVIDO / COMENTADO] Decaf Styles legado (UIkit)
+ * No @decaf-ts/for-angular, componentes usam Tailwind CSS e tokens do tema.
+ */
+// @forward "@decaf-ts/styles/dist/main.css";
+
+/* Tabler icons render as inline SVG (see icon.component.html) via the bundled
+   assets/tabler-sprite.svg — no webfont CSS needed. */
+/* ng-diagram/styles.css is loaded via angular.json — its internal
+   relative @import './tokens.css' cannot resolve when inlined by Sass */
+
+html {
+  --ion-dynamic-font: var(--dcf-default-dynamic-font);
+}
+html,
+body,
+* {
+  font-family: var(--dcf-default-dynamic-font);
+  font-style: normal;
+}
+
+/* Make ng-diagram node wrapper transparent so only the custom node template is visible */
+:root {
+  --ngd-node-bg-primary-default: transparent !important;
+  --ngd-node-stroke-primary-default: transparent !important;
+  --ngd-node-stroke-primary-hover: transparent !important;
+}
+
+.ng-diagram-node-wrapper,
+.ng-diagram-node-wrapper.node {
+  background: transparent !important;
+  border: none !important;
+}
+
+ng-diagram-base-node-template,
+ng-diagram-node-resize-adornment {
+  background: transparent !important;
+}
+
+/*
+ * Overflow scrollbars: thin, rounded thumb on a transparent track.
+ * Ported from the decaf-ts styles core (`html:not(.dcf-palette-dark)` block) and extended
+ * with the dark palette: the thumb tokens flip under `.dark` / `.dcf-palette-dark`, the
+ * rules themselves never change.
+ */
+:root {
+  --dcf-scrollbar-thumb: rgba(0, 0, 0, 0.35);
+  --dcf-scrollbar-thumb-hover: rgba(0, 0, 0, 0.5);
+  --dcf-scrollbar-thumb-firefox: var(--dcf-color-gray-4);
+}
+
+.dark,
+.dcf-palette-dark,
+body.dark {
+  --dcf-scrollbar-thumb: rgba(255, 255, 255, 0.25);
+  --dcf-scrollbar-thumb-hover: rgba(255, 255, 255, 0.4);
+  --dcf-scrollbar-thumb-firefox: var(--dcf-color-gray-6);
+}
+
+* {
+  /* Firefox: auto | thin | none, then thumb and track */
+  scrollbar-width: thin;
+  scrollbar-color: var(--dcf-scrollbar-thumb-firefox) transparent;
+}
+
+/* Chrome, Edge, Safari (WebKit) */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--dcf-scrollbar-thumb);
+  border-radius: 8px;
+  /* the transparent border plus content-box clip leaves a visual gap around the thumb */
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--dcf-scrollbar-thumb-hover);
+}
+
+.dcf-button-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  user-select: none;
+  text-decoration: none;
+  color: inherit;
+  &.locked {
+    span {
+      background: var(--dcf-color-primary);
+      opacity: 0.5;
+    }
+  }
+  span {
+    position: relative;
+    display: inline-block;
+    width: 40px;
+    height: 22px;
+    background: #ccc;
+    border-radius: 999px;
+    transition: background 0.25s ease;
+
+    &::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      background: #fff;
+      border-radius: 50%;
+      transition: transform 0.25s ease;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+  }
+
+  /* estado ativo — adicione .active no <a> ou no <span> */
+  &.dcf-active {
+    span {
+      background: var(--dcf-color-primary);
+      &::after {
+        transform: translateX(18px);
+      }
+    }
+  }
+}
+
+// form field spacing: ONLY forms that carry a collapsed grid inside.
+// margins live on the col (never inherited, never summed across nesting levels);
+// the grid compensates side edges with the negative half, so nested grids realign.
+// TailAdmin form-elements spacing: fields 1.5rem apart (space-y-6), column half-gap 0.75rem
+// .dcf-crud-form-grid,
+// .dcf-crud-wizard-form ngx-decaf-grid {
+//   margin-inline: -0.75rem;
+// }

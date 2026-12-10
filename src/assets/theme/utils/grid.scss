@@ -1,0 +1,375 @@
+@use "../variables" as *;
+
+$dcf-grid-gutter-large-desktop: $dcf-spacement-large + $dcf-spacement-medium;
+
+/* ========================================================================
+   Component: Grid
+ ========================================================================== */
+/*
+ * 1. Allow cells to wrap into the next line
+ * 2. Reset list
+ */
+.dcf-grid {
+  display: flex;
+  /* 1 */
+  flex-wrap: wrap;
+  /* 2 */
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/*
+ * Grid cell
+ * Note: Space is allocated solely based on content dimensions, but shrinks: 0 1 auto
+ * Reset margin for e.g. paragraphs
+ */
+.dcf-grid > * {
+  margin: 0;
+}
+/*
+ * Remove margin from the last-child
+ */
+.dcf-grid > * > :last-child {
+  margin-bottom: 0;
+}
+/* Gutter
+ ========================================================================== */
+/*
+ * Default
+ */
+/* Horizontal */
+.dcf-grid {
+  margin-left: -$dcf-spacement-medium;
+}
+.dcf-grid > * {
+  padding-left: $dcf-spacement-medium;
+}
+/* Vertical */
+.dcf-grid + .dcf-grid,
+.dcf-grid > .dcf-grid-margin,
+* + .dcf-grid-margin {
+  margin-top: $dcf-spacement-medium;
+}
+/* Desktop and bigger */
+@media (min-width: $dcf-media-xl) {
+  /* Horizontal */
+  .dcf-grid {
+    margin-left: -$dcf-spacement-large;
+  }
+  .dcf-grid > * {
+    padding-left: $dcf-spacement-large;
+  }
+  /* Vertical */
+  .dcf-grid + .dcf-grid,
+  .dcf-grid > .dcf-grid-margin,
+  * + .dcf-grid-margin {
+    margin-top: $dcf-spacement-large;
+  }
+}
+/*
+ * Small
+ */
+/* Horizontal */
+.dcf-grid-small,
+.dcf-grid-column-small {
+  margin-left: -$dcf-spacement-small;
+}
+.dcf-grid-small > *,
+.dcf-grid-column-small > * {
+  padding-left: $dcf-spacement-small;
+}
+/* Vertical */
+.dcf-grid + .dcf-grid-small,
+.dcf-grid + .dcf-grid-row-small,
+.dcf-grid-small > .dcf-grid-margin,
+.dcf-grid-row-small > .dcf-grid-margin,
+* + .dcf-grid-margin-small {
+  margin-top: $dcf-spacement-small;
+}
+/*
+ * Medium
+ */
+/* Horizontal */
+.dcf-grid-medium,
+.dcf-grid-column-medium {
+  margin-left: -$dcf-spacement-medium;
+}
+.dcf-grid-medium > *,
+.dcf-grid-column-medium > * {
+  padding-left: $dcf-spacement-medium;
+}
+/* Vertical */
+.dcf-grid + .dcf-grid-medium,
+.dcf-grid + .dcf-grid-row-medium,
+.dcf-grid-medium > .dcf-grid-margin,
+.dcf-grid-row-medium > .dcf-grid-margin,
+* + .dcf-grid-margin-medium {
+  margin-top: $dcf-spacement-medium;
+}
+/*
+ * Large
+ */
+/* Horizontal */
+.dcf-grid-large,
+.dcf-grid-column-large {
+  margin-left: -$dcf-spacement-large;
+}
+.dcf-grid-large > *,
+.dcf-grid-column-large > * {
+  padding-left: $dcf-spacement-large;
+}
+/* Vertical */
+.dcf-grid + .dcf-grid-large,
+.dcf-grid + .dcf-grid-row-large,
+.dcf-grid-large > .dcf-grid-margin,
+.dcf-grid-row-large > .dcf-grid-margin,
+* + .dcf-grid-margin-large {
+  margin-top: $dcf-spacement-large;
+}
+/* Desktop and bigger */
+@media (min-width: $dcf-media-xl) {
+  /* Horizontal */
+  .dcf-grid-large,
+  .dcf-grid-column-large {
+    margin-left: -$dcf-grid-gutter-large-desktop;
+  }
+  .dcf-grid-large > *,
+  .dcf-grid-column-large > * {
+    padding-left: $dcf-grid-gutter-large-desktop;
+  }
+  /* Vertical */
+  .dcf-grid + .dcf-grid-large,
+  .dcf-grid + .dcf-grid-row-large,
+  .dcf-grid-large > .dcf-grid-margin,
+  .dcf-grid-row-large > .dcf-grid-margin,
+  * + .dcf-grid-margin-large {
+    margin-top: $dcf-grid-gutter-large-desktop;
+  }
+}
+/*
+ * Collapse
+ */
+/* Horizontal */
+.dcf-grid-collapse,
+.dcf-grid-column-collapse {
+  margin-left: 0;
+}
+.dcf-grid-collapse > *,
+.dcf-grid-column-collapse > * {
+  padding-left: 0;
+}
+/* Vertical */
+.dcf-grid + .dcf-grid-collapse,
+.dcf-grid + .dcf-grid-row-collapse,
+.dcf-grid-collapse > .dcf-grid-margin,
+.dcf-grid-row-collapse > .dcf-grid-margin {
+  margin-top: 0;
+}
+/* Divider
+ ========================================================================== */
+.dcf-grid-divider > * {
+  position: relative;
+}
+.dcf-grid-divider > :not(.dcf-first-column)::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 1px solid #e5e5e5;
+}
+/* Vertical */
+.dcf-grid-divider.dcf-grid-stack > .dcf-grid-margin::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid #e5e5e5;
+}
+/*
+ * Default
+ */
+/* Horizontal */
+.dcf-grid-divider {
+  margin-left: -$dcf-spacement-medium * 2;
+}
+.dcf-grid-divider > * {
+  padding-left: $dcf-spacement-medium * 2;
+}
+.dcf-grid-divider > :not(.dcf-first-column)::before {
+  left: $dcf-spacement-medium;
+}
+/* Vertical */
+.dcf-grid-divider.dcf-grid-stack > .dcf-grid-margin {
+  margin-top: $dcf-spacement-medium * 2;
+}
+.dcf-grid-divider.dcf-grid-stack > .dcf-grid-margin::before {
+  top: -$dcf-spacement-medium;
+  left: $dcf-spacement-medium * 2;
+}
+/* Desktop and bigger */
+@media (min-width: $dcf-media-xl) {
+  /* Horizontal */
+  .dcf-grid-divider {
+    margin-left: -$dcf-spacement-large * 2;
+  }
+  .dcf-grid-divider > * {
+    padding-left: $dcf-spacement-large * 2;
+  }
+  .dcf-grid-divider > :not(.dcf-first-column)::before {
+    left: $dcf-spacement-large;
+  }
+  /* Vertical */
+  .dcf-grid-divider.dcf-grid-stack > .dcf-grid-margin {
+    margin-top: $dcf-spacement-large * 2;
+  }
+  .dcf-grid-divider.dcf-grid-stack > .dcf-grid-margin::before {
+    top: -$dcf-spacement-large;
+    left: $dcf-spacement-large * 2;
+  }
+}
+/*
+ * Small
+ */
+/* Horizontal */
+.dcf-grid-divider.dcf-grid-small,
+.dcf-grid-divider.dcf-grid-column-small {
+  margin-left: -$dcf-spacement-medium;
+}
+.dcf-grid-divider.dcf-grid-small > *,
+.dcf-grid-divider.dcf-grid-column-small > * {
+  padding-left: $dcf-spacement-medium;
+}
+.dcf-grid-divider.dcf-grid-small > :not(.dcf-first-column)::before,
+.dcf-grid-divider.dcf-grid-column-small > :not(.dcf-first-column)::before {
+  left: $dcf-spacement-small;
+}
+/* Vertical */
+.dcf-grid-divider.dcf-grid-small.dcf-grid-stack > .dcf-grid-margin,
+.dcf-grid-divider.dcf-grid-row-small.dcf-grid-stack > .dcf-grid-margin {
+  margin-top: $dcf-spacement-medium;
+}
+.dcf-grid-divider.dcf-grid-small.dcf-grid-stack > .dcf-grid-margin::before {
+  top: -$dcf-spacement-small;
+  left: $dcf-spacement-medium;
+}
+.dcf-grid-divider.dcf-grid-row-small.dcf-grid-stack > .dcf-grid-margin::before {
+  top: -$dcf-spacement-small;
+}
+.dcf-grid-divider.dcf-grid-column-small.dcf-grid-stack > .dcf-grid-margin::before {
+  left: $dcf-spacement-medium;
+}
+/*
+ * Medium
+ */
+/* Horizontal */
+.dcf-grid-divider.dcf-grid-medium,
+.dcf-grid-divider.dcf-grid-column-medium {
+  margin-left: -$dcf-spacement-medium * 2;
+}
+.dcf-grid-divider.dcf-grid-medium > *,
+.dcf-grid-divider.dcf-grid-column-medium > * {
+  padding-left: $dcf-spacement-medium * 2;
+}
+.dcf-grid-divider.dcf-grid-medium > :not(.dcf-first-column)::before,
+.dcf-grid-divider.dcf-grid-column-medium > :not(.dcf-first-column)::before {
+  left: $dcf-spacement-medium;
+}
+/* Vertical */
+.dcf-grid-divider.dcf-grid-medium.dcf-grid-stack > .dcf-grid-margin,
+.dcf-grid-divider.dcf-grid-row-medium.dcf-grid-stack > .dcf-grid-margin {
+  margin-top: $dcf-spacement-medium * 2;
+}
+.dcf-grid-divider.dcf-grid-medium.dcf-grid-stack > .dcf-grid-margin::before {
+  top: -$dcf-spacement-medium;
+  left: $dcf-spacement-medium * 2;
+}
+.dcf-grid-divider.dcf-grid-row-medium.dcf-grid-stack > .dcf-grid-margin::before {
+  top: -$dcf-spacement-medium;
+}
+.dcf-grid-divider.dcf-grid-column-medium.dcf-grid-stack > .dcf-grid-margin::before {
+  left: $dcf-spacement-medium * 2;
+}
+/*
+ * Large
+ */
+/* Horizontal */
+.dcf-grid-divider.dcf-grid-large,
+.dcf-grid-divider.dcf-grid-column-large {
+  margin-left: -$dcf-spacement-large * 2;
+}
+.dcf-grid-divider.dcf-grid-large > *,
+.dcf-grid-divider.dcf-grid-column-large > * {
+  padding-left: $dcf-spacement-large * 2;
+}
+.dcf-grid-divider.dcf-grid-large > :not(.dcf-first-column)::before,
+.dcf-grid-divider.dcf-grid-column-large > :not(.dcf-first-column)::before {
+  left: $dcf-spacement-large;
+}
+/* Vertical */
+.dcf-grid-divider.dcf-grid-large.dcf-grid-stack > .dcf-grid-margin,
+.dcf-grid-divider.dcf-grid-row-large.dcf-grid-stack > .dcf-grid-margin {
+  margin-top: $dcf-spacement-large * 2;
+}
+.dcf-grid-divider.dcf-grid-large.dcf-grid-stack > .dcf-grid-margin::before {
+  top: -$dcf-spacement-large;
+  left: $dcf-spacement-large * 2;
+}
+.dcf-grid-divider.dcf-grid-row-large.dcf-grid-stack > .dcf-grid-margin::before {
+  top: -$dcf-spacement-large;
+}
+.dcf-grid-divider.dcf-grid-column-large.dcf-grid-stack > .dcf-grid-margin::before {
+  left: $dcf-spacement-large * 2;
+}
+/* Desktop and bigger */
+@media (min-width: $dcf-media-xl) {
+  /* Horizontal */
+  .dcf-grid-divider.dcf-grid-large,
+  .dcf-grid-divider.dcf-grid-column-large {
+    margin-left: -$dcf-grid-gutter-large-desktop * 2;
+  }
+  .dcf-grid-divider.dcf-grid-large > *,
+  .dcf-grid-divider.dcf-grid-column-large > * {
+    padding-left: $dcf-grid-gutter-large-desktop * 2;
+  }
+  .dcf-grid-divider.dcf-grid-large > :not(.dcf-first-column)::before,
+  .dcf-grid-divider.dcf-grid-column-large > :not(.dcf-first-column)::before {
+    left: $dcf-grid-gutter-large-desktop;
+  }
+  /* Vertical */
+  .dcf-grid-divider.dcf-grid-large.dcf-grid-stack > .dcf-grid-margin,
+  .dcf-grid-divider.dcf-grid-row-large.dcf-grid-stack > .dcf-grid-margin {
+    margin-top: $dcf-grid-gutter-large-desktop * 2;
+  }
+  .dcf-grid-divider.dcf-grid-large.dcf-grid-stack > .dcf-grid-margin::before {
+    top: -$dcf-grid-gutter-large-desktop;
+    left: $dcf-grid-gutter-large-desktop * 2;
+  }
+  .dcf-grid-divider.dcf-grid-row-large.dcf-grid-stack > .dcf-grid-margin::before {
+    top: -$dcf-grid-gutter-large-desktop;
+  }
+  .dcf-grid-divider.dcf-grid-column-large.dcf-grid-stack > .dcf-grid-margin::before {
+    left: $dcf-grid-gutter-large-desktop * 2;
+  }
+}
+/* Match child of a grid cell
+ ========================================================================== */
+/*
+ * Behave like a block element
+ * 1. Wrap into the next line
+ * 2. Take the full width, at least 100%. Only if no class from the Width component is set.
+ * 3. Expand width even if larger than 100%, e.g. because of negative margin (Needed for nested grids)
+ */
+.dcf-grid-match > *,
+.dcf-grid-item-match {
+  display: flex;
+  /* 1 */
+  flex-wrap: wrap;
+}
+.dcf-grid-match > * > :not([class*="dcf-width"]),
+.dcf-grid-item-match > :not([class*="dcf-width"]) {
+  /* 2 */
+  box-sizing: border-box;
+  width: 100%;
+  /* 3 */
+  flex: auto;
+}

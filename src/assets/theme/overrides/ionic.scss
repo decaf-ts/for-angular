@@ -1,0 +1,976 @@
+@use "../variables" as vars;
+
+/**
+ * Ionic Token Overrides — Tailwind-First Strategy
+ *
+ * All Ionic tokens are overridden using the Decaf variables and tokens from variables.scss.
+ * Retains only what is strictly necessary for ion-content, ion-modal, and framework overlay architecture.
+ *
+ * Also carries the structural Ionic page layout and the ngx-decaf-imenu pane rules
+ * (merged from the former src/assets/theme/ionic.scss): Tailwind-first consumers do
+ * not import Ionic's global stylesheets, so the .ion-page structural rules (page
+ * transitions and hidden state) and the split-pane/drawer/collapsed-rail layout live
+ * here. Structure only — no palette declarations; colors stay in variables.scss.
+ */
+
+/* ==========================================================================
+   0. Structural Ionic page layout (Tailwind-first replacement for structure.css/core.css)
+   ion-router-outlet coordinates page transitions through these classes: the leaving page
+   gets `.ion-page-hidden` and the entering one is absolutely positioned inside the outlet.
+   Without these rules neither happens visually — the new page stacks BELOW the old one and
+   navigation looks dead (the URL changes, the screen does not). Shipped with the package
+   via the ng-packagr assets glob (TICKET-05-10-2026-02). Do not remove without an
+   equivalent substitute.
+   ========================================================================== */
+html {
+  width: 100%;
+  height: 100%;
+}
+
+body {
+  position: fixed;
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  max-height: 100%;
+  overflow: hidden;
+}
+
+.ion-page {
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  position: absolute;
+  flex-direction: column;
+  justify-content: space-between;
+  contain: layout size style;
+  z-index: 0;
+}
+
+.ion-page.ion-page-overlay-passthrough {
+  pointer-events: none;
+}
+
+ion-modal > .ion-page {
+  position: relative;
+  contain: layout style;
+  min-height: 0;
+  height: 100%;
+}
+
+.split-pane-visible > .ion-page.split-pane-main {
+  position: relative;
+}
+
+.ion-page-hidden {
+  display: none !important;
+}
+
+.ion-page-invisible {
+  opacity: 0;
+}
+
+.can-go-back > ion-header ion-back-button {
+  display: block;
+}
+
+/* ==========================================================================
+   1. Global Ionic Theme Variables Overrides (from Decaf Tokens)
+   ========================================================================== */
+
+:root {
+  /* Typography */
+  --ion-font-family: var(--dcf-default-dynamic-font, #{vars.$dcf-default-dynamic-font});
+
+  /* Global Surface & Text Colors */
+  --ion-background-color: var(--dcf-background-color);
+  --ion-background-color-rgb: var(--dcf-background-color-rgb);
+  --ion-text-color: var(--dcf-color-gray-9);
+  --ion-text-color-rgb: 17, 24, 39;
+  --ion-border-color: var(--dcf-color-gray-2);
+
+  /* Overlays & Backdrops */
+  --ion-backdrop-color: var(--dcf-color-dark);
+  --ion-backdrop-opacity: 0.5;
+
+  /* Card, Item & Toolbar Foundation */
+  --ion-card-background: var(--dcf-color-gray-0);
+  --ion-item-background: var(--dcf-color-gray-0);
+  --ion-item-color: var(--dcf-color-gray-9);
+  --ion-toolbar-background: var(--dcf-color-gray-0);
+  --ion-toolbar-color: var(--dcf-color-gray-9);
+  --ion-toolbar-border-color: var(--dcf-color-gray-2);
+
+  /* Tab Bar Foundation */
+  --ion-tab-bar-background: var(--dcf-color-gray-0);
+  --ion-tab-bar-border-color: var(--ion-border-color);
+  --ion-tab-bar-color: var(--dcf-color-medium);
+  --ion-tab-bar-color-selected: var(--dcf-color-primary);
+
+  /* Input Foundation */
+  --ion-input-fill-background: var(--dcf-input-fill-background, var(--ion-card-background));
+
+  /* Step Colors (Grayscale Steps 50 - 950 mapped to Decaf Grayscale Tokens) */
+  --ion-color-step-50: var(--dcf-color-gray-0);
+  --ion-color-step-100: var(--dcf-color-gray-1);
+  --ion-color-step-150: var(--dcf-color-gray-1);
+  --ion-color-step-200: var(--dcf-color-gray-2);
+  --ion-color-step-250: var(--dcf-color-gray-2);
+  --ion-color-step-300: var(--dcf-color-gray-3);
+  --ion-color-step-350: var(--dcf-color-gray-3);
+  --ion-color-step-400: var(--dcf-color-gray-4);
+  --ion-color-step-450: var(--dcf-color-gray-4);
+  --ion-color-step-500: var(--dcf-color-gray-5);
+  --ion-color-step-550: var(--dcf-color-gray-5);
+  --ion-color-step-600: var(--dcf-color-gray-6);
+  --ion-color-step-650: var(--dcf-color-gray-6);
+  --ion-color-step-700: var(--dcf-color-gray-7);
+  --ion-color-step-750: var(--dcf-color-gray-7);
+  --ion-color-step-800: var(--dcf-color-gray-8);
+  --ion-color-step-850: var(--dcf-color-gray-8);
+  --ion-color-step-900: var(--dcf-color-gray-9);
+  --ion-color-step-950: var(--dcf-color-gray-10);
+
+  /* Ionic Semantic Colors (Derived from Decaf Tokens) */
+  --ion-color-primary: var(--dcf-color-primary);
+  --ion-color-primary-rgb: var(--dcf-color-primary-rgb);
+  --ion-color-primary-contrast: var(--dcf-color-primary-contrast);
+  --ion-color-primary-contrast-rgb: var(--dcf-color-primary-contrast-rgb);
+  --ion-color-primary-shade: var(--dcf-color-primary-shade);
+  --ion-color-primary-tint: var(--dcf-color-primary-tint);
+
+  --ion-color-secondary: var(--dcf-color-secondary);
+  --ion-color-secondary-rgb: var(--dcf-color-secondary-rgb);
+  --ion-color-secondary-contrast: var(--dcf-color-secondary-contrast);
+  --ion-color-secondary-contrast-rgb: var(--dcf-color-secondary-contrast-rgb);
+  --ion-color-secondary-shade: var(--dcf-color-secondary-shade);
+  --ion-color-secondary-tint: var(--dcf-color-secondary-tint);
+
+  --ion-color-tertiary: var(--dcf-color-tertiary);
+  --ion-color-tertiary-rgb: var(--dcf-color-tertiary-rgb);
+  --ion-color-tertiary-contrast: var(--dcf-color-tertiary-contrast);
+  --ion-color-tertiary-contrast-rgb: var(--dcf-color-tertiary-contrast-rgb);
+  --ion-color-tertiary-shade: var(--dcf-color-tertiary-shade);
+  --ion-color-tertiary-tint: var(--dcf-color-tertiary-tint);
+
+  --ion-color-success: var(--dcf-color-success);
+  --ion-color-success-rgb: var(--dcf-color-success-rgb);
+  --ion-color-success-contrast: var(--dcf-color-success-contrast);
+  --ion-color-success-contrast-rgb: var(--dcf-color-success-contrast-rgb);
+  --ion-color-success-shade: var(--dcf-color-success-shade);
+  --ion-color-success-tint: var(--dcf-color-success-tint);
+
+  --ion-color-warning: var(--dcf-color-warning);
+  --ion-color-warning-rgb: var(--dcf-color-warning-rgb);
+  --ion-color-warning-contrast: var(--dcf-color-warning-contrast);
+  --ion-color-warning-contrast-rgb: var(--dcf-color-warning-contrast-rgb);
+  --ion-color-warning-shade: var(--dcf-color-warning-shade);
+  --ion-color-warning-tint: var(--dcf-color-warning-tint);
+
+  --ion-color-danger: var(--dcf-color-danger);
+  --ion-color-danger-rgb: var(--dcf-color-danger-rgb);
+  --ion-color-danger-contrast: var(--dcf-color-danger-contrast);
+  --ion-color-danger-contrast-rgb: var(--dcf-color-danger-contrast-rgb);
+  --ion-color-danger-shade: var(--dcf-color-danger-shade);
+  --ion-color-danger-tint: var(--dcf-color-danger-tint);
+
+  --ion-color-light: var(--dcf-color-light);
+  --ion-color-light-rgb: var(--dcf-color-light-rgb);
+  --ion-color-light-contrast: var(--dcf-color-light-contrast);
+  --ion-color-light-contrast-rgb: var(--dcf-color-light-contrast-rgb);
+  --ion-color-light-shade: var(--dcf-color-light-shade);
+  --ion-color-light-tint: var(--dcf-color-light-tint);
+
+  --ion-color-medium: var(--dcf-color-medium);
+  --ion-color-medium-rgb: var(--dcf-color-medium-rgb);
+  --ion-color-medium-contrast: var(--dcf-color-medium-contrast);
+  --ion-color-medium-contrast-rgb: var(--dcf-color-medium-contrast-rgb);
+  --ion-color-medium-shade: var(--dcf-color-medium-shade);
+  --ion-color-medium-tint: var(--dcf-color-medium-tint);
+
+  --ion-color-dark: var(--dcf-color-dark);
+  --ion-color-dark-rgb: var(--dcf-color-dark-rgb);
+  --ion-color-dark-contrast: var(--dcf-color-dark-contrast);
+  --ion-color-dark-contrast-rgb: var(--dcf-color-dark-contrast-rgb);
+  --ion-color-dark-shade: var(--dcf-color-dark-shade);
+  --ion-color-dark-tint: var(--dcf-color-dark-tint);
+}
+
+ion-split-pane {
+  /* The split pane hosts the shell and the glass rail; in dark it carries the themed
+       page surface itself, so the translucent rail blurs over the design-system color
+       instead of the raw body background. */
+  background: var(--ion-background-color);
+}
+/* ==========================================================================
+   2. ion-content Overrides (Tailwind-First container)
+   ========================================================================== */
+
+ion-content {
+  --background: var(--ion-background-color);
+  --color: var(--ion-text-color);
+  --padding-top: 0;
+  --padding-bottom: 0;
+  --padding-start: 0;
+  --padding-end: 0;
+}
+
+/* ==========================================================================
+   3. ion-modal Overrides (Tailwind-First modal overlay)
+   ========================================================================== */
+
+ion-modal {
+  --background: var(--dcf-color-gray-0);
+  --border-color: var(--dcf-color-gray-2);
+  --border-radius: 12px;
+  --box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+  --backdrop-opacity: 0.5;
+
+  &::part(backdrop) {
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(4px);
+  }
+
+  &::part(content) {
+    border: 1px solid var(--ion-border-color);
+    border-radius: var(--border-radius);
+    box-shadow: var(--box-shadow);
+    color: var(--ion-text-color);
+  }
+
+  // ngx-decaf-modal: the shell is a full-screen transparent stage, so a border on it frames the
+  // whole overlay. The panel inside carries its own border.
+  &.dcf-modal-component::part(content) {
+    border: 0;
+  }
+}
+
+/* ==========================================================================
+   4. Dark Mode Overrides for Ionic (Using Decaf Grayscale Tokens)
+   ========================================================================== */
+
+@mixin dcf-ionic-dark-overrides() {
+  --ion-background-color: var(--dcf-color-gray-9);
+  --ion-background-color-rgb: 17, 24, 39;
+  --ion-text-color: var(--dcf-color-gray-1);
+  --ion-text-color-rgb: 243, 244, 246;
+  --ion-border-color: var(--dcf-color-gray-7);
+
+  --ion-card-background: var(--dcf-color-gray-8);
+  --ion-item-background: var(--dcf-color-gray-8);
+  --ion-item-color: var(--dcf-color-gray-1);
+  --ion-toolbar-background: var(--dcf-color-gray-9);
+  --ion-toolbar-color: var(--dcf-color-gray-1);
+  --ion-toolbar-border-color: var(--dcf-color-gray-7);
+
+  --ion-tab-bar-background: var(--dcf-color-gray-9);
+  --ion-tab-bar-border-color: var(--dcf-color-gray-7);
+  --ion-tab-bar-color: var(--dcf-color-gray-4);
+
+  --ion-input-fill-background: var(--dcf-input-fill-background, var(--ion-card-background));
+
+  /* Inverted Step Colors in Dark Mode mapped to Decaf tokens */
+  --ion-color-step-50: var(--dcf-color-gray-9);
+  --ion-color-step-100: var(--dcf-color-gray-8);
+  --ion-color-step-150: var(--dcf-color-gray-8);
+  --ion-color-step-200: var(--dcf-color-gray-7);
+  --ion-color-step-250: var(--dcf-color-gray-7);
+  --ion-color-step-300: var(--dcf-color-gray-6);
+  --ion-color-step-350: var(--dcf-color-gray-6);
+  --ion-color-step-400: var(--dcf-color-gray-5);
+  --ion-color-step-450: var(--dcf-color-gray-5);
+  --ion-color-step-500: var(--dcf-color-gray-4);
+  --ion-color-step-550: var(--dcf-color-gray-4);
+  --ion-color-step-600: var(--dcf-color-gray-3);
+  --ion-color-step-650: var(--dcf-color-gray-3);
+  --ion-color-step-700: var(--dcf-color-gray-2);
+  --ion-color-step-750: var(--dcf-color-gray-2);
+  --ion-color-step-800: var(--dcf-color-gray-1);
+  --ion-color-step-850: var(--dcf-color-gray-1);
+  --ion-color-step-900: var(--dcf-color-gray-0);
+  --ion-color-step-950: var(--dcf-color-contrast-white);
+
+  ion-modal {
+    --border-color: var(--ion-border-color);
+    --ion-background-color: var(--ion-color-step-100);
+    --ion-toolbar-background: var(--ion-color-step-150);
+    --ion-toolbar-border-color: var(--ion-color-step-250);
+  }
+
+  ion-split-pane {
+    /* The split pane hosts the shell and the glass rail; in dark it carries the themed
+       page surface itself, so the translucent rail blurs over the design-system color
+       instead of the raw body background. */
+    background: var(--ion-background-color);
+  }
+}
+
+body.dark,
+.dark,
+.dcf-palette-dark,
+.dcf-palette-dark.ios body,
+.dcf-palette-dark.md body,
+.ios body.dark,
+.md body.dark {
+  @include dcf-ionic-dark-overrides();
+}
+
+ion-list {
+  // transparent: the list surface shows whatever it is placed on (app page, card) —
+  // painting the app background here leaked gray-50 onto white cards
+  background: transparent !important;
+  padding: 0 !important;
+  margin: 0px !important;
+}
+
+/*
+ * DcfListItem rows (TailAdmin /list examples). Padding, height and text color
+ * apply to every item; the divider colors surface only when lines="full" or
+ * "inset" (lines="none" removes the border). Last item drops its bottom border
+ * (last:border-b-0).
+ */
+/*
+ * DcfListItem rows — the `lines` input picks the row treatment:
+ *   full  = outlined card (border wrapping the whole row) + bottom margin gap
+ *   inset = bottom border only, tight rows
+ *   none  = no border at all
+ * The outline lives on the host element; Ionic's native divider
+ * (--border-width) stays off so lines never double up.
+ */
+ion-item.dcf-list-item {
+  --min-height: 2.5rem;
+  --padding-top: 0.625rem;
+  --padding-bottom: 0.625rem;
+  --padding-start: 0.75rem;
+  --padding-end: 0.75rem;
+  --inner-padding-start: 0 !important;
+  --inner-padding-end: 0 !important;
+  --background: transparent;
+  /* State feedback (TailAdmin list rows): Ionic paints hover/focus/pressed as an
+     ::after overlay over .item-native, so each state is a color + opacity pair.
+     Solid token colors at opacity 1 keep the overlay predictable; without them
+     hover is a 4% black veil and tab-focus paints currentColor at full opacity. */
+  --background-hover: var(--dcf-color-gray-1);
+  --background-hover-opacity: 1;
+  --background-focused: var(--dcf-color-gray-2);
+  --background-focused-opacity: 1;
+  --background-activated: var(--dcf-color-gray-3);
+  --background-activated-opacity: 1;
+  --color: var(--dcf-color-gray-5);
+  --border-width: 0;
+  /* md paints a hairline on .item-inner that ignores --border-width; this is
+     the only way to keep the shadow dividers fully off. */
+  --border-color: transparent;
+
+  font-size: 0.875rem;
+}
+
+ion-item.dcf-list-item.dcf-lines-full {
+  border: 1px solid var(--dcf-border-color);
+  border-radius: 0.5rem;
+  margin-block-end: 0.5rem;
+}
+
+/* inset = single bottom rule on the host. Do NOT restore Ionic's
+   --border-width here: md paints the divider on BOTH .item-native and
+   .item-inner (two lines, since content height separates them). The base
+   --border-width: 0 keeps the shadow dividers off. */
+ion-item.dcf-list-item.dcf-lines-inset {
+  border-bottom: 1px solid var(--dcf-border-color);
+}
+
+ion-item.dcf-list-item.dcf-lines-none {
+  border: none;
+}
+
+.dcf-palette-dark ion-item.dcf-list-item.dcf-lines-inset,
+.dark ion-item.dcf-list-item.dcf-lines-inset {
+  border-bottom-color: var(--dcf-border-color);
+}
+
+.dcf-palette-dark ion-item.dcf-list-item.dcf-lines-full,
+.dark ion-item.dcf-list-item.dcf-lines-full {
+  border-color: var(--dcf-border-color);
+}
+
+/* Dark state feedback: same overlay knobs, white alpha instead of gray tokens. */
+.dcf-palette-dark ion-item.dcf-list-item,
+.dark ion-item.dcf-list-item {
+  --background-hover: var(--dcf-color-contrast-white);
+  --background-hover-opacity: 0.03;
+  --background-focused: var(--dcf-color-contrast-white);
+  --background-focused-opacity: 0.06;
+  --background-activated: var(--dcf-color-contrast-white);
+  --background-activated-opacity: 0.08;
+}
+
+/* Never re-enable --border-color in dark: the .item-inner hairline ignores
+   --border-width and would paint a second line. It stays transparent always. */
+
+ion-item.dcf-list-item ion-label {
+  margin: 0;
+}
+
+ion-loading.dcf-loading-component .loading-content:empty {
+  display: none;
+}
+
+/* ==========================================================================
+   Element Overrides — ion-popover action menu (.dcf-actions-popover)
+   Shared skin for every popover that opens an actions menu (list item today,
+   future consumers add class="dcf-actions-popover"). TailAdmin dropdown look:
+   rounded card, 1px alternating border, soft shadow, compact rows. The card
+   properties land through ::part(content) because Ionic redefines the popover
+   vars inside its shadow host. Surface/border use the alternating theme
+   tokens (--dcf-card-background / --dcf-border-color).
+   ========================================================================== */
+
+ion-popover.dcf-actions-popover {
+  --width: 13rem;
+
+  &::part(content) {
+    border-radius: 0.75rem;
+    border: 1px solid var(--dcf-border-color);
+    background: var(--dcf-card-background);
+    box-shadow:
+      0 10px 15px -3px rgb(0 0 0 / 0.1),
+      0 4px 6px -4px rgb(0 0 0 / 0.1);
+    overflow: hidden;
+  }
+
+  ion-content {
+    --padding-start: 0.25rem;
+    --padding-end: 0.25rem;
+    --padding-top: 0.25rem;
+    --padding-bottom: 0.25rem;
+  }
+
+  ion-list {
+    background: transparent;
+    padding: 0;
+  }
+
+  ion-list-header {
+    --background: transparent;
+    min-height: auto;
+    padding: 0.375rem 0.5rem 0.25rem;
+  }
+
+  ion-list-header h4 {
+    margin: 0;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 500;
+    color: var(--dcf-color-gray-5);
+  }
+
+  ion-item {
+    --background: transparent;
+    --background-hover: var(--dcf-color-gray-1);
+    --background-hover-opacity: 1;
+    --background-activated: var(--dcf-color-gray-2);
+    --background-activated-opacity: 1;
+    --background-focused: var(--dcf-color-gray-1);
+    --background-focused-opacity: 1;
+    --color: var(--dcf-color-gray-7);
+    --color-hover: var(--dcf-color-gray-9);
+    --color-focused: var(--dcf-color-gray-9);
+    --color-activated: var(--dcf-color-gray-9);
+    --min-height: 2.25rem;
+    --padding-start: 0.75rem;
+    --padding-end: 0.75rem;
+    --border-radius: 0.375rem;
+    cursor: pointer;
+    font-size: 0.875rem;
+    color: var(--dcf-color-gray-7);
+    transition: color 150ms ease-in-out;
+
+    &:hover {
+      color: var(--dcf-color-gray-9);
+    }
+
+    [slot="start"] {
+      margin-inline-end: 0.625rem;
+      display: inline-flex;
+      align-items: center;
+      color: inherit;
+    }
+  }
+
+  ion-label {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: inherit;
+  }
+}
+
+.dcf-palette-dark ion-popover.dcf-actions-popover,
+.dark ion-popover.dcf-actions-popover {
+  ion-list-header h4 {
+    color: var(--dcf-color-gray-4);
+  }
+
+  ion-item {
+    --background-hover: var(--dcf-color-contrast-white);
+    --background-hover-opacity: 0.08;
+    --background-activated: var(--dcf-color-contrast-white);
+    --background-activated-opacity: 0.12;
+    --background-focused: var(--dcf-color-contrast-white);
+    --background-focused-opacity: 0.08;
+    --color: var(--dcf-color-gray-3);
+    --color-hover: var(--dcf-color-contrast-white);
+    --color-focused: var(--dcf-color-contrast-white);
+    --color-activated: var(--dcf-color-contrast-white);
+    color: var(--dcf-color-gray-3);
+
+    &:hover {
+      color: var(--dcf-color-contrast-white);
+    }
+  }
+}
+
+/* ==========================================================================
+   Element Overrides — ion-select trigger (ngx-decaf-select ion branch)
+   Skins the ion-select rendered by DcfSelectComponent ([native]="false") to the
+   shared form field look (formFieldTheme): rounded-lg card, 1px gray border,
+   text-sm, theme-xs shadow, primary focus ring, error/success/disabled states
+   through the dcf-select-* hook classes bound in the component template.
+   The gray dcf tokens do NOT flip in dark mode (they alias the Tailwind scale
+   verbatim), so every dark value is an explicit .dcf-palette-dark/.dark rule.
+   ========================================================================== */
+
+ion-select.dcf-select {
+  --color: var(--dcf-color-gray-8);
+  --placeholder-color: var(--dcf-color-gray-4);
+  --placeholder-opacity: 1;
+  --ripple-color: transparent;
+  /* Ionic's own focused underline/border (select-highlight): never takes the
+     active color — focus feedback is ours (the focus-within ring below). */
+  --highlight-color: transparent;
+  --highlight-color-focused: transparent;
+  --highlight-color-invalid: transparent;
+  --highlight-color-valid: transparent;
+  --padding-start: 1rem;
+  --padding-end: 4.5rem;
+  --padding-top: 0.625rem;
+  --padding-bottom: 0.625rem;
+
+  /* Block host: the inline-block default ignores width:100% inside the
+     form-row flex container and shrinks the control to its text. */
+  display: block;
+  width: 100%;
+  min-height: 2.625rem;
+  font-size: 0.875rem;
+  background: transparent;
+  border: 1px solid var(--dcf-color-gray-3);
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+/* Reserve room for the overlay chevron and clear action, then hide Ionic's sprite icon. Ionic 9 shadow layout:
+   label.select-wrapper (flex space-between) > select-start | select-control >
+   native-wrapper (text + hidden button + icon) | select-end. The space-between
+   spreads the SLOT containers, not text vs icon, so the control and the
+   native wrapper must grow, and the wrapper spreads text against the icon. */
+ion-select.dcf-select::part(control),
+ion-select.dcf-select::part(container) {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+ion-select.dcf-select::part(container) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+ion-select.dcf-select::part(icon) {
+  display: none;
+}
+
+ion-select.dcf-select::part(text),
+ion-select.dcf-select::part(placeholder) {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+ion-select.dcf-select:focus-within {
+  border-color: color-mix(in srgb, var(--dcf-color-primary) 55%, white);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dcf-color-primary) 20%, transparent);
+}
+
+ion-select.dcf-select.dcf-select-error {
+  border-color: var(--dcf-color-danger);
+}
+
+ion-select.dcf-select.dcf-select-error:focus-within {
+  border-color: color-mix(in srgb, var(--dcf-color-danger) 60%, white);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dcf-color-danger) 20%, transparent);
+}
+
+ion-select.dcf-select.dcf-select-success {
+  border-color: var(--dcf-color-success);
+}
+
+ion-select.dcf-select.dcf-select-success:focus-within {
+  border-color: color-mix(in srgb, var(--dcf-color-success) 60%, white);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dcf-color-success) 20%, transparent);
+}
+
+ion-select.dcf-select.dcf-select-disabled {
+  --color: var(--dcf-color-gray-5);
+  --placeholder-color: var(--dcf-color-gray-4);
+  background: var(--dcf-color-gray-1);
+  border-color: var(--dcf-color-gray-3);
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.dcf-palette-dark ion-select.dcf-select,
+.dark ion-select.dcf-select {
+  --color: rgb(255 255 255 / 0.9);
+  --placeholder-color: rgb(255 255 255 / 0.3);
+  background: var(--dcf-color-gray-10);
+  border-color: var(--dcf-color-gray-7);
+}
+
+.dcf-palette-dark ion-select.dcf-select:focus-within,
+.dark ion-select.dcf-select:focus-within {
+  border-color: color-mix(in srgb, var(--dcf-color-primary) 65%, black);
+  outline-color: var(--dcf-color-primary-tint);
+}
+
+.dcf-palette-dark ion-select.dcf-select.dcf-select-error,
+.dark ion-select.dcf-select.dcf-select-error {
+  border-color: color-mix(in srgb, var(--dcf-color-danger) 80%, white);
+}
+
+.dcf-palette-dark ion-select.dcf-select.dcf-select-success,
+.dark ion-select.dcf-select.dcf-select-success {
+  border-color: color-mix(in srgb, var(--dcf-color-success) 80%, white);
+}
+
+.dcf-palette-dark ion-select.dcf-select.dcf-select-disabled,
+.dark ion-select.dcf-select.dcf-select-disabled {
+  --color: var(--dcf-color-gray-4);
+  background: var(--dcf-color-gray-8);
+  border-color: var(--dcf-color-gray-7);
+}
+
+/* ==========================================================================
+   Element Overrides — ion-select options popover (.dcf-select-popover)
+   Panel skin for the ion branch's popover interface; the cssClass is injected
+   through the component's resolvedInterfaceOptions. Mirrors the TailAdmin
+   dropdown look of .dcf-actions-popover: rounded card, 1px border, soft
+   shadow, compact radio rows with primary checked state.
+   ========================================================================== */
+
+ion-popover.dcf-select-popover {
+  &::part(content) {
+    border-radius: 0.5rem;
+    border: 1px solid var(--dcf-border-color);
+    background: var(--dcf-card-background);
+    box-shadow:
+      0 10px 15px -3px rgb(0 0 0 / 0.1),
+      0 4px 6px -4px rgb(0 0 0 / 0.1);
+    overflow: hidden;
+  }
+
+  ion-list {
+    background: transparent;
+    padding: 0.25rem;
+  }
+
+  ion-item {
+    --background: transparent;
+    --background-hover: var(--dcf-color-gray-1);
+    --background-hover-opacity: 1;
+    --background-activated: var(--dcf-color-gray-2);
+    --background-activated-opacity: 1;
+    --background-focused: var(--dcf-color-gray-1);
+    --background-focused-opacity: 1;
+    --color: var(--dcf-color-gray-8);
+    --min-height: 2.5rem;
+    --padding-start: 0.5rem;
+    --inner-padding-end: 0.5rem;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+
+  ion-radio {
+    --color: var(--dcf-color-gray-3);
+    --color-checked: var(--dcf-color-primary);
+    --border-width: 1.5px;
+  }
+
+  ion-radio.radio-checked {
+    --color: var(--dcf-color-primary);
+  }
+}
+
+.dcf-palette-dark ion-popover.dcf-select-popover,
+.dark ion-popover.dcf-select-popover {
+  &::part(content) {
+    background: var(--dcf-background-color);
+    border-color: var(--dcf-color-gray-7);
+  }
+
+  ion-item {
+    --background-hover: var(--dcf-color-contrast-white);
+    --background-hover-opacity: 0.08;
+    --background-activated: var(--dcf-color-contrast-white);
+    --background-activated-opacity: 0.12;
+    --background-focused: var(--dcf-color-contrast-white);
+    --background-focused-opacity: 0.08;
+    --color: var(--dcf-color-gray-1);
+  }
+
+  ion-radio {
+    --color: var(--dcf-color-gray-6);
+  }
+}
+
+@layer utilities {
+  :where(
+    button,
+    a[href],
+    [role="button"],
+    [role="link"],
+    [role="tab"],
+    [role="menuitem"],
+    summary,
+    label[for],
+    select,
+    input[type="checkbox"],
+    input[type="radio"],
+    input[type="file"],
+    input[type="submit"],
+    input[type="button"],
+    input[type="reset"],
+    input[type="range"],
+    ion-button,
+    ion-item[button],
+    ion-tab-button,
+    ion-fab-button,
+    ion-back-button
+  ):where(:not(:disabled, [disabled], [aria-disabled="true"], .disabled, .ion-disabled)) {
+    cursor: pointer;
+  }
+
+  :where(
+    button,
+    a[href],
+    [role="button"],
+    [role="link"],
+    [role="tab"],
+    [role="menuitem"],
+    summary,
+    label[for],
+    select,
+    input[type="checkbox"],
+    input[type="radio"],
+    input[type="file"],
+    input[type="submit"],
+    input[type="button"],
+    input[type="reset"],
+    input[type="range"],
+    ion-button,
+    ion-item[button],
+    ion-tab-button,
+    ion-fab-button,
+    ion-back-button
+  ):where(:disabled, [disabled], [aria-disabled="true"], .disabled, .ion-disabled) {
+    cursor: not-allowed;
+  }
+}
+
+:root {
+  /* Shared shell metric: the app header and the imenu header row consume the same height
+     (imenu.component.scss reads it with a 4rem fallback). */
+  --dcf-shell-header-height: 64px;
+}
+
+/*
+ * Structural ngx-decaf-imenu layout (Tailwind-first replacement for the split-pane inline-menu
+ * rules Ionic ships in structure.css). This package does not import Ionic's global stylesheets,
+ * so without these rules a consumer gets the live symptom: the closed menu parks off-screen but
+ * still intercepts pointer events, the split-pane main area renders unstyled and the collapsed
+ * rail has no width or behavior. Above the breakpoint the ion-menu inside ngx-decaf-imenu
+ * renders as a fixed overlay on the left edge; below it the component is a plain drawer. The
+ * open state itself is driven by DcfIMenuComponent (the menu controller keeps the menu open
+ * while the breakpoint matches; a closed desktop menu parks its content off-screen and empties
+ * the rail, so the pane is never controller-closed). Every rule is scoped under ngx-decaf-imenu
+ * so consumer ion-menus are untouched, and every state rule keys on the classes the COMPONENT
+ * binds on the ion-menu (dcf-collapsed / dcf-collapsable / dcf-fixed) — never on a
+ * consumer-side class. The breakpoint must mirror the component's default `breakpoint` input
+ * (1200) and any ion-split-pane [when] binding the consumer places it in. Do not remove without
+ * an equivalent substitute.
+ */
+@media (min-width: 1200px) {
+  /* Desktop pane mode mirrors the reference sidebar: the ion-menu is a fixed overlay on the
+     left edge (z above the content), so the rail hover-expansion covers the content instead
+     of being clipped by it or pushing it. */
+  ion-split-pane ngx-decaf-imenu > ion-menu {
+    display: block !important;
+    position: fixed;
+    /* The pane is a flex item of the split pane: never let content pressure shrink it. */
+    flex: 0 0 auto;
+    inset: 0 auto 0 0;
+    z-index: 1001;
+    /* Ionic's shadow :host clamps split-pane-side menus with its own min/max-width defaults
+       (270px/28%); zero them so the widths below rule. */
+    min-width: 0;
+    max-width: none;
+    /* --width stays constant: custom properties do not transition, and changing it desyncs
+       the panel background from the menu content. The host animates its own width while
+       clipping the inner panel, so background and content reveal together. */
+    --width: 290px;
+    width: 290px;
+    height: 100%;
+    overflow: hidden;
+    /* Same animation contract as the reference sidebar: transition-all duration-300
+       ease-in-out on the fixed element itself. */
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* Collapsed rail: the component binds dcf-collapsed on the ion-menu itself while
+     collapsed() && !fixed(), so the width follows component state, never a consumer-side
+     class or a CSS :hover (the hover expansion is a real state write). */
+  ion-split-pane ngx-decaf-imenu > ion-menu.dcf-collapsed {
+    width: 64px;
+    min-width: 0;
+  }
+
+  /* Pinned (dcf-fixed, bound by the component): the menu rejoins the flow and pushes the
+     content instead of overlaying it. */
+  ion-split-pane ngx-decaf-imenu > ion-menu.dcf-fixed {
+    position: relative;
+    inset: auto;
+  }
+
+  /* The collapsed rail is a fixed overlay: without this the rail covers the first 64px of
+     the split-pane main page. The margin clears it and keeps the rail easing, so the
+     content slides with the pane. :has keys on the class the COMPONENT binds on the
+     ion-menu — no consumer-side split-pane class. Only the collapsed state clears: pinned
+     rejoins the flow (the menu pushes the content) and the expanded unpinned pane is an
+     intentional overlay, so neither reserves a margin. */
+  ion-split-pane:has(ngx-decaf-imenu > ion-menu.dcf-collapsed) > .split-pane-main {
+    margin-left: 64px;
+    transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+}
+
+/* Mobile drawer (< 1200px): the desktop block does not apply here, so Ionic's own default
+   --width (304px) would win on the ion-menu host and the 290px sidebar panel leaves a strip
+   of menu background on the right. Pin the drawer to the sidebar width and let the inner
+   panel fill it. */
+@media (max-width: 1199.98px) {
+  ion-split-pane ngx-decaf-imenu > ion-menu {
+    --width: 290px;
+  }
+
+  ion-split-pane ngx-decaf-imenu > ion-menu aside {
+    width: 100%;
+    max-width: 100%;
+  }
+}
+
+/* Collapsed-rail presentation (< 1200px keeps the plain drawer look): state-driven hides and
+   centering. Labels and chevrons come back while the expanded pane is hovered — the pane
+   widens because the component writes real state, never because of a CSS :hover. */
+@media (min-width: 1200px) {
+  /* The imenu header keeps the brand stacked above the pin button in every desktop state
+     (rail, hover-expanded, pinned). */
+  ion-split-pane ngx-decaf-imenu ion-menu .dcf-menu-header {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  /* Collapsed rail: every item group renders (no inert) so all icons stay clickable, while
+     labels and chevrons stay hidden below. */
+  ion-split-pane ngx-decaf-imenu ion-menu.dcf-collapsed {
+    .dcf-menu-header-brand,
+    [menuHeader] {
+      width: 100%;
+      justify-content: center;
+    }
+
+    .dcf-menu-collapse-button {
+      width: 100%;
+    }
+
+    .dcf-menu-child-group {
+      display: grid !important;
+      grid-template-rows: 1fr !important;
+    }
+
+    /* Nested lists lose the depth indent so every icon centers in the 64px rail. */
+    ul.ml-4 {
+      margin-left: 0 !important;
+    }
+
+    /* Depth-3+ levels stay hidden in the rail: only the first nested level turns into
+       icons; deeper items have no icon and would render as blank rows. */
+    ul.ml-4 ul.ml-4 {
+      display: none !important;
+    }
+
+    .dcf-menu-leaf-label,
+    .dcf-menu-dropdown-label,
+    .dcf-menu-chevron,
+    .dcf-menu-collapse-label {
+      display: none !important;
+    }
+
+    .dcf-menu-leaf-link,
+    .dcf-menu-dropdown-button,
+    .dcf-menu-collapse-button {
+      justify-content: center;
+    }
+  }
+
+  /* Expanded by state (hover-expanded unpinned or pinned): labels and chevrons come back
+     and items align left. */
+  ion-split-pane ngx-decaf-imenu ion-menu:not(.dcf-collapsed) {
+    .dcf-menu-leaf-label,
+    .dcf-menu-dropdown-label,
+    .dcf-menu-collapse-label {
+      display: inline;
+    }
+
+    .dcf-menu-chevron {
+      display: inline-block;
+    }
+
+    .dcf-menu-leaf-link,
+    .dcf-menu-dropdown-button {
+      justify-content: flex-start;
+    }
+  }
+
+  /* Pinned state: the pin icon rotates to point at the collapse action. */
+  ion-split-pane ngx-decaf-imenu ion-menu.dcf-fixed .dcf-menu-collapse-button ngx-decaf-icon {
+    transform: rotate(-90deg);
+  }
+}
+
+ion-split-pane ngx-decaf-imenu ion-menu.dcf-collapsed:hover [menuHeader] .logo-icon {
+  display: none !important;
+}
+
+ion-split-pane ngx-decaf-imenu ion-menu.dcf-collapsed:hover [menuHeader] .logo-full {
+  display: block !important;
+}
+
+ion-split-pane ngx-decaf-imenu ion-menu.dcf-collapsed:hover [menuHeader] .brand-text {
+  display: block !important;
+}

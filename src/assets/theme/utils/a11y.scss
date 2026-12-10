@@ -1,0 +1,38 @@
+/**
+ * Global a11y utilities (S6B).
+ *
+ * 1. prefers-reduced-motion guard (A15/C32): covers every library animation source
+ *    (loading, spinner, toast, menu, shell, logo, file-upload, pagination, filter,
+ *    builder-dashboard); when the OS asks for reduced motion, durations collapse.
+ * 2. Touch-target helpers (A18/C35): the `--dcf-size-touch` token is the WCAG 2.5.8
+ *    floor. `.dcf-touch-target` grows the control itself; `.dcf-touch-target-hit`
+ *    keeps the visual size and expands the hit area through an invisible overlay.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.dcf-touch-target {
+  min-width: var(--dcf-size-touch);
+  min-height: var(--dcf-size-touch);
+}
+
+.dcf-touch-target-hit {
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: calc((var(--dcf-size-touch) - 100%) / -2);
+
+    /* Fallback when percentage resolution is unavailable: a fixed 11px outward pad. */
+    inset: -11px;
+  }
+}

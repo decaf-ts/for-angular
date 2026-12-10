@@ -1,0 +1,80 @@
+/**
+ * ApexCharts third-party overrides (charts entry point).
+ *
+ * Port of the "third-party libraries CSS" block of the TailAdmin Angular demo, expressed with the
+ * Decaf CSS variables so one rule serves both palettes: variables.scss redefines `--dcf-text-color`,
+ * `--dcf-border-color` and `--dcf-card-background` under `.dark`, so no dark-mode counterpart is
+ * needed here. Apex writes inline styles and its own stylesheet, hence the `!important`s.
+ *
+ * Wire it after ionic.scss in the consumer's angular.json `styles` array, next to the Decaf theme
+ * variables entry (the variables must be defined for the rules to resolve).
+ */
+
+.apexcharts-legend-text {
+  padding-left: 1.25rem !important;
+  color: var(--dcf-text-color) !important;
+}
+
+.apexcharts-text {
+  fill: var(--dcf-text-color) !important;
+}
+
+.apexcharts-gridline {
+  stroke: var(--dcf-border-color) !important;
+}
+
+/* radial and donut hole labels: the value (second text) stays strong */
+.apexcharts-datalabels-group .apexcharts-text {
+  font-weight: 600;
+}
+
+.apexcharts-tooltip,
+.apexcharts-tooltip.apexcharts-theme-light,
+.apexcharts-tooltip.apexcharts-theme-dark {
+  gap: 0.25rem;
+  padding: 0.75rem;
+  border: 1px solid var(--dcf-border-color) !important;
+  border-radius: 0.5rem !important;
+  background: var(--dcf-card-background) !important;
+  box-shadow:
+    0 1px 3px 0 rgb(16 24 40 / 10%),
+    0 1px 2px 0 rgb(16 24 40 / 6%) !important;
+  color: var(--dcf-text-color) !important;
+}
+
+.apexcharts-tooltip-marker {
+  width: 6px;
+  height: 6px;
+  margin-right: 6px;
+}
+
+.apexcharts-tooltip-series-group,
+.apexcharts-tooltip-y-group {
+  padding: 0 !important;
+}
+
+.apexcharts-tooltip-title {
+  margin-bottom: 0 !important;
+  padding: 0 !important;
+  border-bottom: 0 !important;
+  background: transparent !important;
+  font-size: 10px !important;
+  line-height: 1rem !important;
+  color: var(--dcf-text-color) !important;
+}
+
+.apexcharts-tooltip-text {
+  font-size: 0.75rem !important;
+  color: var(--dcf-text-color) !important;
+}
+
+.apexcharts-tooltip-text-y-value {
+  font-weight: 500 !important;
+}
+
+.apexcharts-xaxistooltip,
+.apexcharts-yaxistooltip {
+  border-color: var(--dcf-border-color) !important;
+  background: var(--dcf-card-background) !important;
+  color: var(--dcf-text-color) !important;
+}

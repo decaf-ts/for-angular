@@ -1,145 +1,90 @@
 {
-  "featureFlags": {
-    "title": "Feature Flags",
-    "intro": "Ative e desative o fornecedor em memória integrado e veja cada gate reagir ao vivo. Os gates de feature flag removem sempre o elemento do DOM, enquanto os decoradores de ocultação existentes o mantêm no DOM mas oculto e excluído da participação no formulário, a menos que includeHidden.",
-    "provider_active": "Fornecedor ativo",
-    "provider_default": "Fornecedor predefinido",
-    "loading": "A configurar o fornecedor de feature flags integrado…",
-    "on": "ligado",
-    "off": "desligado",
-    "panel": {
-      "title": "Controlo de flags",
-      "hint": "Cada alteração chama setFlag no fornecedor e recarrega o snapshot do cliente; a UI condicionada atualiza sem recarregar a página."
-    },
-    "flags": {
-      "demoClass": "demo.class — gate de classe",
-      "demoField": "demo.field — gate de campo",
-      "demoRender": "demo.render — featureRender",
-      "demoHideAlias": "demo.hideAlias — alias featureHide",
-      "demoStackA": "demo.stack.a — gate empilhado",
-      "demoStackB": "demo.stack.b — gate empilhado",
-      "demoComposeA": "demo.compose.a — composição",
-      "demoComposeB": "demo.compose.b — composição",
-      "demoFormFlag": "demo.form.flag — gate de campo do formulário",
-      "baselineDenied": "Negar namespace de ocultação/renderização base",
-      "operationDelete": "Operação é DELETE (@hideOn)"
-    },
-    "states": {
-      "renderAllowed": "gate de renderização satisfeito — host renderizado",
-      "renderDenied": "gate de renderização negado — host ausente do DOM"
-    },
-    "sections": {
-      "class": {
-        "title": "Feature flag ao nível da classe",
-        "hint": "@featureFlag(\"demo.class\") na classe do modelo. Desativar remove todo o componente renderizado; sem host, sem controlo, sem valor submetido."
-      },
-      "field": {
-        "title": "Feature flags ao nível do campo",
-        "hint": "demo.field (@featureFlag predefinido), demo.render (@featureRender) e demo.hideAlias (@featureHide) são gates de renderização: desligado significa que o host do campo está ausente do DOM."
-      },
-      "baseline": {
-        "title": "Ocultação vs renderização base",
-        "hint": "@hideFor/@hideOn permanecem no DOM mas ocultos e ficam excluídos do registo do formulário e do payload submetido, a menos que includeHidden; @renderIf remove o host. @hideOn(DELETE) mostra o caminho de ocultação por operação."
-      },
-      "stacked": {
-        "title": "Gates empilhados, ambas as ordens",
-        "hint": "Dois decoradores @featureFlag na mesma propriedade, declarados a→b e b→a. O resultado é idêntico: ambas as flags têm de estar ligadas."
-      },
-      "composition": {
-        "title": "match any vs match all",
-        "hint": "As mesmas duas flags avaliadas com match:\"any\" (OU) e match:\"all\" (E)."
-      },
-      "form": {
-        "title": "Participação no formulário",
-        "hint": "Um campo oculto não contribui com controlo, validador nem valor, a menos que includeHidden; um campo removido por renderização não tem host algum; um campo de feature flag comporta-se sempre como gate de renderização."
-      },
-      "evaluation": {
-        "title": "Detalhes de avaliação",
-        "hint": "Leituras ao vivo de getBooleanDetails (valor, motivo, errorCode), o valor predefinido para uma flag desconhecida e o caminho PROVIDER_NOT_READY de um motor não inicializado."
-      },
-      "backend": {
-        "title": "Arranque de serviços e gates de rota",
-        "hint": "O estado dos gates de backend é avaliado no servidor; esta demonstração no navegador apenas identifica o estado e nunca arranca um servidor."
-      }
-    },
-    "form": {
-      "controls": "Controlos",
-      "values": "form.value",
-      "valid": "Válido",
-      "submit": "Submeter formulário de demonstração",
-      "submitted_valid": "Payload submetido válido"
-    },
-    "evaluation": {
-      "flag": "Flag",
-      "value": "Valor",
-      "reason": "Motivo",
-      "error": "Código de erro",
-      "unknown": "Predefinição para flag desconhecida (demo.unknown)",
-      "notReady": "Motor não inicializado (PROVIDER_NOT_READY)"
-    },
-    "backend": {
-      "status": "A filtragem de Service.boot e os gates de rota são fornecidos por @decaf-ts/core, @decaf-ts/for-nest e @decaf-ts/for-express. O estado é avaliado no servidor; nenhum backend é arrancado para esta página."
-    },
-    "fields": {
-      "classField": "Campo condicionado por classe",
-      "flagField": "Campo featureFlag",
-      "renderField": "Campo featureRender",
-      "hideAliasField": "Campo alias featureHide",
-      "alwaysField": "Campo sempre visível",
-      "forwardStack": "Empilhado a→b",
-      "reverseStack": "Empilhado b→a",
-      "anyField": "Campo match:any",
-      "allField": "Campo match:all",
-      "hiddenRequired": "Campo obrigatório sob gate de ocultação",
-      "renderRequired": "Campo obrigatório sob gate de renderização",
-      "flagRequired": "Campo obrigatório sob feature flag",
-      "formAlways": "Campo de formulário sempre visível",
-      "operationField": "Campo oculto apenas em DELETE"
-    }
+  "app": {
+    "title": "for-angular"
   },
-  "component": {
-    "switcher": {
-      "leaflet": "Criar novo documento"
-    },
-    "cron_selector": {
-      "frequency": "Frequência da medicação",
-      "close": "Fechar",
-      "close_schedule": "Fechar plano",
-      "clear_schedule": "Limpar plano",
-      "modes": {
-        "daily": "Diário",
-        "hourly": "Intervalo",
-        "weekly": "Semanal"
-      },
-      "dose": "Dose {0}",
-      "remove": "Remover",
-      "add_time": "Adicionar outro horário",
-      "repeat_every": "Repetir a cada",
-      "start_date_time": "Data e hora de início",
-      "hours": "horas",
-      "time": "Hora",
-      "generated_schedule": "Horário gerado:",
-      "enable_schedule": "Ativar plano",
-      "remove_schedule": "Remover plano",
-      "disable_schedule": "Desativar plano",
-      "weekdays": {
-        "sunday": "Domingo",
-        "monday": "Segunda-feira",
-        "tuesday": "Terça-feira",
-        "wednesday": "Quarta-feira",
-        "thursday": "Quinta-feira",
-        "friday": "Sexta-feira",
-        "saturday": "Sábado"
-      }
-    }
+  "common": {
+    "select": "Selecionar",
+    "yes": "Sim",
+    "no": "Não",
+    "enabled": "Ativado",
+    "disabled": "Desativado",
+    "delete": "Excluir"
   },
   "menu": {
+    "collapse": "Reduzir barra lateral",
+    "fixed": "Fixar menu",
     "dashboard": "Painel",
+    "alfred": "Alfred",
+    "categories": "Categorias",
+    "users": "Usuários",
+    "builders": {
+      "label": "Construtores"
+    },
+    "features": {
+      "label": "Recursos",
+      "kanban": "Kanban",
+      "barcode": "Barcode",
+      "math": "Matemática",
+      "gantt": "Gantt",
+      "scrum": "Scrum",
+      "calendar": "Calendário",
+      "codeEditor": "Editor de código",
+      "charts": "Gráficos",
+      "storyboard": "Tutorial storyboard",
+      "graph": "Grafo",
+      "workflows": "Fluxos de trabalho",
+      "diagrams": "Diagramas",
+      "cronSelector": "Seletor de cron",
+      "medicationSchedule": "Plano de medicação",
+      "featureFlags": "Feature flags",
+      "stepsForm": "Formulário em etapas",
+      "userRequest": "Pedido de utilizador"
+    },
+    "demos": {
+      "label": "Demos",
+      "categories": "Categorias",
+      "categoriesLazy": "Categorias (carregamento tardio)",
+      "listOnly": "Somente listagem",
+      "fieldset": "Conjunto de campos",
+      "overrides": "Substituições de visualização",
+      "fieldsetCrud": "Modelo CRUD de conjunto de campos",
+      "noOperation": "Somente formulário (criação padrão)"
+    },
+    "layouts": {
+      "label": "Layouts",
+      "grid": "Grade",
+      "flex": "Flexível"
+    },
+    "accounts": "Contas",
+    "studio": "Estúdio de Dashboards",
+    "builder": "Construtor de Dashboards",
+    "model_builder": "Construtor de Modelos",
+    "access": "Acesso",
+    "reports": "Relatórios",
+    "layout_replica": "Réplica de layout",
+    "layout_replica_grid": "Réplica de layout (grid)",
+    "handlers": {
+      "label": "Handlers",
+      "classes": "Classes (@uihandlers)",
+      "property": "Propriedade (@uionrender)",
+      "route": "Substituição pela rota",
+      "children": "Filhos (@uichild)"
+    },
+    "render_hook_demo": "Demo do hook de render",
+    "scrum": "Scrum",
+    "math": "Matemática",
+    "barcode": "Barcode",
+    "kanban": "Kanban",
+    "kanban_model": "Kanban (modelo)",
+    "gantt": "Gantt",
+    "chat": "Chat",
+    "calendar": "Calendário",
+    "codeEditor": "Editor de código",
     "graph": "Grafo",
     "product": "Produtos",
     "batch": "Lotes",
     "medication_schedule": "Plano de medicação",
-    "logout": "Terminar sessão",
+    "logout": "Sair",
     "account": "Conta",
     "leaflets": "Folhetos",
     "user": "Utilizadores",
@@ -149,24 +94,53 @@
     "aivendor": "Fornecedores de IA",
     "product_management": "Gestão de produtos",
     "dashboard-builder": "Construtor de Dashboard",
-    "features": "Demonstrações de funcionalidades",
     "featureflags": "Feature Flags",
-    "kanban": "Kanban",
-    "scrum": "Scrum",
-    "gantt": "Gantt",
-    "barcode": "Código de barras",
     "charts": "Gráficos",
     "code_editor": "Editor de código",
-    "math": "Entrada matemática",
     "storyboard": "Tutorial storyboard",
-    "diagrams": "Diagramas",
-    "calendar": "Calendário",
-    "chat": "Chat de agente"
+    "diagrams": "Diagramas"
   },
-  "kanban": {
-    "add_card": "Adicionar cartão"
+  "codeEditorPage": {
+    "intro": "Edite código JavaScript ou uma expressão compacta e carregue um exemplo para explorar o editor.",
+    "mode_label": "Modo do editor",
+    "mode_code": "Código",
+    "mode_formula": "Fórmula",
+    "source_label": "Entrada do código",
+    "placeholder_input": "Digite código para sincronizar com o editor",
+    "placeholder_code": "Digite código JavaScript",
+    "placeholder_formula": "Digite uma fórmula",
+    "reset": "Limpar editor",
+    "snippets_label": "Exemplos",
+    "snippet_transform": "Transformar valor",
+    "snippet_filter": "Filtrar itens",
+    "snippet_formula": "Fórmula de intervalo",
+    "status_title": "Status do editor",
+    "lines_label": "Linhas",
+    "characters_label": "Caracteres",
+    "syntax_title": "Sintaxe",
+    "syntax_ok": "A sintaxe é válida.",
+    "syntax_error": "Erro de sintaxe: {message}",
+    "syntax_formula": "O modo de fórmula está ativo.",
+    "syntax_empty": "Digite código para verificar a sintaxe.",
+    "emitted_title": "Último código emitido",
+    "emitted_empty": "Edite o documento para ver o último valor emitido."
   },
-  "barcode": {
+  "mathPage": {
+    "title": "Matemática",
+    "intro": "Digite uma fórmula em LaTeX ou escolha um exemplo para calculá-la.",
+    "input_label": "Fórmula em LaTeX",
+    "placeholder": "Digite uma fórmula",
+    "clear": "Limpar",
+    "examples_label": "Exemplos",
+    "example_quadratic": "Expressão quadrática",
+    "example_fraction": "Frações",
+    "example_integral": "Integral definida",
+    "latex_label": "LaTeX",
+    "result_label": "Resultado",
+    "error": "Não foi possível calcular esta fórmula.",
+    "empty": "Digite uma fórmula para ver o resultado."
+  },
+  "barcodePage": {
     "title": "Código de barras",
     "intro": "Gere um código de barras a partir do conteúdo introduzido. Altere a simbologia e as opções de renderização e o SVG atualiza imediatamente.",
     "payload_label": "Conteúdo",
@@ -179,8 +153,7 @@
     "char_count": "{count} caracteres codificados",
     "reset": "Reiniciar"
   },
-  "charts": {
-    "title": "Gráficos",
+  "chartsPage": {
     "intro": "Edite o conjunto de dados e a configuração para ver cada família de gráficos a atualizar em tempo real. O editor de curvas abaixo calcula a partir da sua própria fórmula e pontos de controlo.",
     "type_label": "Família de gráfico",
     "type_line": "Linhas",
@@ -190,6 +163,7 @@
     "data_title": "Conjunto de dados",
     "add_row": "Adicionar linha",
     "remove_row": "Remover linha {index}",
+    "remove_column": "Remover",
     "column_category": "Categoria",
     "column_value": "Valor",
     "column_weight": "Peso",
@@ -200,7 +174,17 @@
     "legend_label": "Mostrar legenda",
     "tooltip_label": "Mostrar dica",
     "chart_title": "Gráfico em tempo real",
-    "chart_aria": "Pré-visualização do gráfico {type}",
+    "chart_error": "Não foi possível renderizar o gráfico.",
+    "apex_title": "Gráfico de barras Apex",
+    "apex_intro": "As mesmas linhas renderizadas pelo gráfico de barras ApexCharts. Segue as opções Empilhar séries, Mostrar legenda e Mostrar dica acima.",
+    "apex_line_title": "Gráfico de linhas Apex",
+    "apex_line_intro": "As mesmas linhas renderizadas como um gráfico de linhas ApexCharts com área preenchida.",
+    "apex_pie_title": "Gráfico circular Apex",
+    "apex_pie_intro": "As mesmas linhas renderizadas como um gráfico de rosca ApexCharts.",
+    "apex_radar_title": "Gráfico radar Apex",
+    "apex_radar_intro": "As mesmas linhas renderizadas como um gráfico radar ApexCharts preenchido.",
+    "apex_radial_title": "Gráfico radial Apex",
+    "apex_radial_intro": "Os mesmos valores renderizados como anéis radiais completos do ApexCharts.",
     "curve_title": "Editor de curvas",
     "curve_intro": "Arraste os pontos de controlo na tela ou escreva uma fórmula em x. A fórmula e a curva interpolada mantêm-se sincronizadas.",
     "interpolation_label": "Interpolação",
@@ -210,113 +194,297 @@
     "formula_placeholder": "Por exemplo: x^2",
     "points_count": "{count} pontos de controlo"
   },
-  "code_editor": {
-    "title": "Editor de código",
-    "intro": "Edite código ou uma fórmula na superfície CodeMirror e inspecione em tempo real o valor emitido, o estado sintático e os contadores de tamanho.",
-    "mode_label": "Modo de edição",
-    "mode_code": "Código",
-    "mode_formula": "Fórmula",
-    "placeholder_code": "Escreva código JavaScript ou uma expressão",
-    "placeholder_formula": "Escreva uma condição como $input.value > 0",
-    "snippets_label": "Carregar um exemplo",
-    "snippet_transform": "Transformar entrada",
-    "snippet_filter": "Filtrar itens",
-    "snippet_formula": "Condição de fórmula",
-    "reset": "Limpar editor",
-    "status_title": "Estado do editor",
-    "lines_label": "Linhas",
-    "characters_label": "Caracteres",
-    "syntax_ok": "Sintaxe válida",
-    "syntax_error": "Erro de sintaxe: {message}",
-    "syntax_empty": "Comece a escrever para executar a verificação sintática.",
-    "syntax_formula": "O modo de fórmula edita uma condição do tipo LaTeX; a verificação sintática de JavaScript não se aplica.",
-    "emitted_title": "Último valor emitido",
-    "emitted_empty": "Ainda não foram emitidas edições."
+  "scrumPage": {
+    "controls": "Controles da demonstração de Scrum",
+    "reset": "Redefinir",
+    "search": "Buscar",
+    "filterTasks": "Filtrar tarefas",
+    "readOnly": "Somente leitura",
+    "loading": "Carregando",
+    "error": "Erro",
+    "sprintSelection": "Seleção de sprint",
+    "sprint": "Sprint",
+    "selectSprint": "Selecione uma sprint",
+    "backlog": "Backlog",
+    "backlogTasks": "Tarefas do backlog",
+    "sprintBoard": "Quadro da sprint",
+    "sprintBoardTasks": "Tarefas do quadro da sprint",
+    "selectSprintHint": "Selecione uma sprint para abrir seu quadro."
   },
-  "math": {
-    "title": "Entrada matemática",
-    "intro": "Escreva uma fórmula LaTeX no campo MathLive e avalie-a com o motor de cálculo.",
-    "input_label": "Fórmula",
-    "placeholder": "Por exemplo: \\frac{1}{2} x^{2}",
-    "latex_label": "Valor LaTeX",
-    "evaluate": "Avaliar",
-    "result_label": "Resultado",
-    "empty": "Escreva uma fórmula para avaliar.",
-    "error": "Esta fórmula não pode ser avaliada.",
-    "clear": "Limpar",
-    "examples_label": "Exemplos",
-    "example_quadratic": "Quadrática",
-    "example_fraction": "Fração",
-    "example_integral": "Integral"
+  "calendarPage": {
+    "title": "Calendário",
+    "intro": "Selecione uma data para ver os eventos ou adicione um novo evento.",
+    "controls": "Controlos da demonstração do calendário",
+    "month_view": "Vista mensal do calendário",
+    "aria_label": "Calendário de eventos",
+    "events_title": "Eventos da data selecionada",
+    "event_title_label": "Título do evento",
+    "event_title_placeholder": "Introduza o título do evento",
+    "event_color_label": "Cor do evento",
+    "event_add": "Adicionar evento",
+    "add_event": "Adicionar evento",
+    "event_remove": "Remover {title}",
+    "event_count": "Número de eventos: {count}",
+    "selected_date": "Data selecionada",
+    "selected_range": "Intervalo selecionado",
+    "range_pending": "Escolha a data final",
+    "no_events": "Não há eventos nesta data.",
+    "reset": "Redefinir calendário",
+    "colors_blue": "Azul",
+    "colors_green": "Verde",
+    "colors_amber": "Âmbar",
+    "colors_red": "Vermelho",
+    "status_none": "Calendário redefinido.",
+    "status_month": "A mostrar {month} ({direction}).",
+    "status_selected": "Data selecionada: {date}.",
+    "status_range_selected": "Intervalo selecionado de {start} a {end}.",
+    "status_event_added": "Evento adicionado: {title}.",
+    "status_event_removed": "Evento removido: {title}.",
+    "direction_previous": "mês anterior",
+    "direction_next": "próximo mês",
+    "direction_today": "hoje",
+    "clear_date": "Limpar eventos do dia"
   },
-  "storyboard": {
-    "title": "Tutorial storyboard",
-    "intro": "Inicie o fluxo guiado. O tutorial escurece a página, destaca o alvo do passo atual e mantém-se sincronizado com os controlos do tutorial.",
-    "start": "Iniciar tutorial",
-    "next": "Passo seguinte",
-    "previous": "Passo anterior",
-    "abort": "Cancelar",
-    "end": "Terminar tutorial",
-    "close": "Fechar tutorial",
-    "status_label": "Estado",
-    "status_idle": "Inativo",
-    "status_running": "Em execução",
-    "status_completed": "Concluído",
-    "status_aborted": "Cancelado",
-    "step_label": "Passo ativo",
-    "step_none": "Nenhum passo ativo.",
-    "event_label": "Último evento",
-    "event_none": "Ainda não há eventos do tutorial.",
-    "event_started": "Tutorial iniciado: {id}",
-    "event_stepped": "Agora no passo: {step}",
-    "event_finished": "Tutorial terminado: {status}",
-    "scenario_name": "Visita à página de funcionalidades",
-    "welcome_title": "Bem-vindo à página de funcionalidades",
-    "welcome_content": "Esta visita é conduzida pelo motor de tutorial storyboard. Siga o controlo destacado e avance com o Passo seguinte.",
-    "name_title": "Escreva o seu nome",
-    "name_content": "O campo destacado é o foco deste passo. Preencha-o e continue com o Passo seguinte.",
-    "confirm_title": "Confirme o valor",
-    "confirm_content": "Clique no botão de confirmação destacado e continue com o Passo seguinte.",
-    "finish_title": "Visita concluída",
-    "finish_content": "Exercitou o tutorial com guião, a sobreposição de foco e as regras de conclusão.",
-    "demo_title": "Campo de exploração do tutorial",
-    "demo_intro": "Este formulário é o alvo da visita. Os valores permanecem na página após o tutorial terminar.",
-    "name_label": "O seu nome",
-    "name_placeholder": "Pelo menos três caracteres",
-    "confirm": "Confirmar",
-    "confirmed": "Valor confirmado: {value}"
+  "notFound": {
+    "title": "ERRO",
+    "message": "Não conseguimos encontrar a página que você procura!",
+    "back": "Voltar para a página inicial"
   },
-  "diagrams": {
-    "title": "Diagramas",
-    "intro": "Um pequeno fluxo de trabalho renderizado pelo renderizador de tela de diagramas com o seu próprio armazenamento de documentos, separado do editor de fluxos /graph. Arraste os nós, desloque e amplie para inspecionar a projeção.",
-    "node_count": "{count} nós",
-    "edge_count": "{count} ligações",
-    "workflow_name": "Pipeline de dois passos",
-    "legend": "Esta pré-visualização monta o renderizador de diagramas diretamente com um armazenamento de documentos isolado, um catálogo de nós em memória e um validador sem efeito. Nunca toca no documento, gravações ou execuções do editor /graph."
+  "errors": {
+    "required": "Este campo é obrigatório.",
+    "pattern": "O valor fornecido não corresponde ao padrão.",
+    "min": "O valor mínimo para este campo é {0}.",
+    "max": "O valor máximo para este campo é {0}.",
+    "minlength": "O comprimento mínimo para este campo é {0}.",
+    "maxlength": "O comprimento máximo para este campo é {0}.",
+    "equal": "Este campo deve ser igual a {0}",
+    "default": "Este valor parece ser inválido.",
+    "unique": "O campo {0} deve ser único",
+    "password": "A palavra-passe deve ter pelo menos 8 caracteres e conter um número, letras maiúsculas e minúsculas, e um carácter especial (@$!%*?&_-.,)",
+    "email": "Este campo deve conter um endereço de e-mail válido.",
+    "url": "Este campo deve conter um URL válido.",
+    "number": "Este campo deve conter um número válido.",
+    "integer": "Este campo deve conter um número inteiro válido.",
+    "digits": "Este campo deve conter apenas dígitos.",
+    "alphanum": "Este campo deve ser alfanumérico.",
+    "file": "Apenas {0} ficheiros são permitidos",
+    "equals": "Este campo deve ser igual ao campo {0}",
+    "different": "Este campo deve ser diferente do campo {0}",
+    "lessThan": "Este campo deve ser inferior ao campo {0}",
+    "lessThanOrEqual": "Este campo deve ser inferior ou igual ao campo {0}",
+    "greaterThan": "Este campo deve ser superior ao campo {0}",
+    "greaterThanOrEqual": "Este campo deve ser superior ou igual ao campo {0}",
+    "form_control": "Controlador de formulário não localizado para {0}.",
+    "empty_options": "Sem opções disponíveis para o campo {0}. Corrija a fonte de dados.",
+    "bad_request": "Pedido inválido. Reveja os dados submetidos.",
+    "unauthorized": "Não está autorizado. Inicie sessão e tente novamente.",
+    "forbidden": "Não tem permissão para executar esta ação.",
+    "not_found": "Não foram encontrados registos com <span class=\"font-bold\">{0}: {1} em {2}</span>.",
+    "method_not_allowed": "Esta ação não é permitida para o recurso solicitado.",
+    "request_timeout": "O pedido demorou demasiado tempo a ser concluído. Tente novamente.",
+    "conflict": "Já existe um recurso com {0} {1}.",
+    "gone": "O recurso solicitado já não está disponível.",
+    "payload_too_large": "Os dados submetidos são demasiado grandes. Reduza o tamanho e tente novamente.",
+    "too_many_requests": "Foram enviados demasiados pedidos. Aguarde um momento e tente novamente.",
+    "internal_server_error": "Ocorreu um erro inesperado no servidor. Tente novamente mais tarde.",
+    "not_implemented": "Esta funcionalidade ainda não está disponível.",
+    "bad_gateway": "O servidor recebeu uma resposta inválida de um serviço a montante.",
+    "service_unavailable": "O serviço está temporariamente indisponível. Tente novamente mais tarde.",
+    "gateway_timeout": "O serviço a montante demorou demasiado tempo a responder. Tente novamente.",
+    "http_version_not_supported": "A versão HTTP utilizada neste pedido não é suportada.",
+    "generic": "Ocorreu um erro ao processar o seu pedido. Tente novamente.",
+    "date": "Este campo tem de ser uma data válida.",
+    "step": "Este campo tem de ser múltiplo de {0}.",
+    "list": "Este campo contém valores inválidos.",
+    "enum": "Este campo tem de ser um dos valores permitidos."
   },
-  "medication_schedule": {
-    "title": "Plano de medicação",
-    "description": "Criar, ler, atualizar ou eliminar um plano de medicação.",
-    "id": {
-      "label": "Identificador",
-      "placeholder": "Introduza um identificador do plano"
+  "date": {
+    "weekdays": {
+      "sunday": "Domingo",
+      "monday": "Segunda-feira",
+      "tuesday": "Terça-feira",
+      "wednesday": "Quarta-feira",
+      "thursday": "Quinta-feira",
+      "friday": "Sexta-feira",
+      "saturday": "Sábado"
     },
-    "name": {
-      "label": "Nome",
-      "placeholder": "Introduza o nome do lembrete"
-    },
-    "cron_expression": {
-      "label": "Expressão cron"
+    "months": {
+      "january": "Janeiro",
+      "february": "Fevereiro",
+      "march": "Março",
+      "april": "Abril",
+      "may": "Maio",
+      "june": "Junho",
+      "july": "Julho",
+      "august": "Agosto",
+      "september": "Setembro",
+      "october": "Outubro",
+      "november": "Novembro",
+      "december": "Dezembro"
     }
   },
-  "login": {
-    "username": {
-      "label": "Nome de utilizador",
-      "placeholder": "Introduza o seu nome de utilizador"
+  "operations": {
+    "read": {
+      "title": "Ler",
+      "success": "Item {0} {1} encontrado.",
+      "error": "Item {0} {1} não encontrado."
     },
-    "password": {
-      "label": "Palavra-passe",
-      "placeholder": "Introduza a sua palavra-passe"
+    "create": {
+      "title": "Criar",
+      "success": "Item com {0} {1} criado com sucesso.",
+      "error": "Erro ao criar o item com {0} {1}."
+    },
+    "update": {
+      "title": "Atualizar",
+      "success": "Item com {0} {1} atualizado com sucesso.",
+      "error": "Erro ao atualizar o item com {0} {1}."
+    },
+    "delete": {
+      "title": "Eliminar",
+      "success": "Item com {0} {1} eliminado com sucesso.",
+      "error": "Erro ao eliminar o item com {0} {1}."
+    },
+    "multiple": {
+      "success": "Todas as operações foram processadas com sucesso.",
+      "error": "Erro ao processar as operações."
+    },
+    "processing": "A processar {0}..."
+  },
+  "category": {
+    "title": "Gerenciar categorias",
+    "period": {
+      "label": "Período",
+      "options": {
+        "all": "Todos",
+        "fifteen": "15 Dias",
+        "month": "30 Dias",
+        "year": "Ano"
+      }
+    },
+    "name": {
+      "label": "Nome da categoria",
+      "placeholder": "Introduza a categoria"
+    },
+    "id": {
+      "label": "ID da categoria",
+      "placeholder": "Introduza o ID da categoria"
+    },
+    "description": {
+      "label": "Descrição da categoria",
+      "placeholder": "Descreva a categoria (opcional)"
+    },
+    "created": {
+      "label": "Data de criação",
+      "placeholder": "Selecione a data de criação"
+    }
+  },
+  "Category": {
+    "title": "Categorias",
+    "create": "Nova Categoria",
+    "read": "Detalhes da Categoria",
+    "update": "Editar Categoria",
+    "delete": "Eliminar Categoria"
+  },
+  "created": {
+    "label": "Criado em"
+  },
+  "updated": {
+    "label": "Atualizado em"
+  },
+  "model": {
+    "category": {
+      "title": "Categorias"
+    }
+  },
+  "account": {
+    "id": {
+      "label": "ID da conta",
+      "placeholder": "Introduza o ID da conta"
+    },
+    "email": {
+      "label": "Email",
+      "placeholder": "Introduza o email"
+    },
+    "vat": {
+      "label": "NIF",
+      "placeholder": "Introduza o NIF"
+    },
+    "commercialDiscount": {
+      "label": "Desconto comercial (%)",
+      "placeholder": "Introduza o desconto"
+    },
+    "locale": {
+      "label": "Idioma",
+      "placeholder": "Introduza o idioma"
+    },
+    "countryCode": {
+      "label": "Código do país",
+      "placeholder": "Introduza o código do país"
+    }
+  },
+  "personalityTrait": {
+    "name": {
+      "label": "Nome do traço de personalidade"
+    },
+    "level": {
+      "label": "Nível de personalidade"
+    },
+    "description": {
+      "label": "Descrição do traço de personalidade"
+    }
+  },
+  "pricing": {
+    "tier": {
+      "label": "Plano de preços"
+    },
+    "currency": {
+      "label": "Moeda"
+    },
+    "monthlyRate": {
+      "label": "Taxa mensal"
+    },
+    "execution": {
+      "label": "Preço por execução"
+    },
+    "inputTokenRate": {
+      "label": "Taxa por tokens de entrada"
+    },
+    "outputTokenRate": {
+      "label": "Taxa por tokens de saída"
+    },
+    "tokenRate": {
+      "label": "Taxa por token"
+    }
+  },
+  "product": {
+    "strengths": {
+      "label": "Forças"
+    },
+    "markets": {
+      "label": "Mercados"
+    },
+    "documents": {
+      "title": "Documentos"
+    },
+    "countries": {
+      "title": "Países"
+    },
+    "traits": {
+      "label": "Traços de personalidade"
+    },
+    "pricing": {
+      "label": "Preços"
+    }
+  },
+  "alfred": {
+    "createdAt": {
+      "label": "Criado em"
+    },
+    "updatedAt": {
+      "label": "Atualizado em"
+    },
+    "active": {
+      "label": "Ativo"
     }
   },
   "demo": {
@@ -362,6 +530,26 @@
     "agree": {
       "label": "Aceito os termos e condições."
     },
+    "avatar": {
+      "label": "Avatar",
+      "placeholder": "Escolha uma imagem (máx. 1 MB)"
+    },
+    "document": {
+      "label": "Anexos",
+      "placeholder": "Selecione um arquivo"
+    },
+    "tags": {
+      "label": "Tags",
+      "options": {
+        "urgent": "Urgente",
+        "review": "Revisão",
+        "archived": "Arquivado"
+      }
+    },
+    "overrides": {
+      "formHint": "As propriedades da visualização CRUD estão ativas."
+    },
+    "title": "Formulário de demonstração",
     "chat": {
       "eyebrow": "Superfície de agente simulada",
       "title": "Demonstração de chat de agente",
@@ -386,27 +574,36 @@
       }
     }
   },
-  "category": {
-    "name": {
-      "label": "Nome da categoria",
-      "placeholder": "Introduza a categoria"
-    },
-    "description": {
-      "label": "Descrição da categoria",
-      "placeholder": "Descreva a categoria (opcional)"
-    },
-    "created": {
-      "label": "Data de criação",
-      "placeholder": "Selecione a data de criação"
-    }
-  },
   "employee": {
+    "id": {
+      "label": "ID do colaborador",
+      "placeholder": "Introduza o ID do colaborador"
+    },
     "name": {
       "label": "Nome do colaborador",
       "placeholder": "Introduza o nome do colaborador"
     },
     "occupation": {
-      "label": "Função do colaborador"
+      "label": "Profissão",
+      "placeholder": "Selecione uma profissão"
+    }
+  },
+  "noOperationDemo": {
+    "id": {
+      "label": "Identificador",
+      "placeholder": "Identificador gerado do registo"
+    },
+    "name": {
+      "label": "Nome",
+      "placeholder": "Introduza um nome"
+    },
+    "department": {
+      "label": "Departamento",
+      "placeholder": "Introduza um departamento"
+    },
+    "notes": {
+      "label": "Notas",
+      "placeholder": "Adicione notas opcionais"
     }
   },
   "user": {
@@ -422,133 +619,51 @@
       "placeholder": "Introduza o ID do utilizador"
     }
   },
-  "stepped-form": {
-    "step1": {
-      "title": "Etapa 1",
-      "description": "Esta é a primeira etapa"
-    },
-    "step2": {
-      "title": "Etapa 2",
-      "description": "Esta é a segunda etapa"
-    },
-    "step3": {
-      "title": "Etapa 3",
-      "description": "Esta é a última etapa"
+  "layouts": {
+    "dashboard": {
+      "first_title": "Primeiro componente - largura total",
+      "first_subtitle": "Usando todas as colunas do layout",
+      "second_title": "Segundo componente",
+      "second_subtitle": "Subtítulo do segundo componente",
+      "third_title": "Título da terceira linha"
     }
   },
-  "aimodel": {
-    "name": {
-      "label": "Nome",
-      "placeholder": "Introduza o nome do modelo"
-    },
-    "features": {
-      "label": "Funcionalidades",
-      "placeholder": "Selecione as funcionalidades do modelo",
-      "options": {
-        "personal-identifiers": "Identificadores pessoais",
-        "summarization": "Resumo",
-        "contextualization": "Contextualização",
-        "keywords": "Palavras-chave",
-        "reranking": "Reordenação",
-        "text-to-speech": "Texto para fala",
-        "speech-to-text": "Fala para texto",
-        "image-to-text": "Imagem para texto",
-        "text-to-image": "Texto para imagem",
-        "text-to-video": "Texto para vídeo",
-        "vision-to-text": "Visão para texto",
-        "object-recognition": "Reconhecimento de objetos",
-        "reasoning": "Raciocínio",
-        "question-answering": "Resposta a perguntas",
-        "chat": "Chat",
-        "translation": "Tradução",
-        "planning": "Planeamento",
-        "research": "Pesquisa",
-        "deep-research": "Pesquisa aprofundada",
-        "tool-usage": "Utilização de ferramentas",
-        "coding": "Programação",
-        "lightweight": "Leve",
-        "heavyweight": "Pesado"
-      }
-    }
+  "access": {
+    "title": "Relatórios (rota protegida)",
+    "requirement": "Visível pelo requisito da rota",
+    "allowed": "Exportação permitida",
+    "denied": "Exportação não permitida"
   },
-  "aivendors": {
-    "name": {
-      "label": "Nome",
-      "placeholder": "Selecione o fornecedor",
-      "options": {
-        "google": "Google",
-        "openai": "OpenAI",
-        "anthropic": "Anthropic",
-        "perplexity": "Perplexity",
-        "midjourney": "Midjourney",
-        "runway": "Runway",
-        "ollama": "Ollama",
-        "mistralai": "Mistral AI"
-      }
-    },
-    "models": {
-      "label": "Modelos",
-      "placeholder": "Selecione o modelo",
-      "options": {
-        "personal-identifiers": "Identificadores pessoais",
-        "summarization": "Resumo",
-        "contextualization": "Contextualização",
-        "keywords": "Palavras-chave",
-        "reranking": "Reordenação",
-        "text-to-speech": "Texto para fala",
-        "speech-to-text": "Fala para texto",
-        "image-to-text": "Imagem para texto",
-        "text-to-image": "Texto para imagem",
-        "text-to-video": "Texto para vídeo",
-        "vision-to-text": "Visão para texto",
-        "object-recognition": "Reconhecimento de objetos",
-        "reasoning": "Raciocínio",
-        "question-answering": "Resposta a perguntas",
-        "chat": "Chat",
-        "translation": "Tradução",
-        "planning": "Planeamento",
-        "research": "Pesquisa",
-        "deep-research": "Pesquisa aprofundada",
-        "tool-usage": "Utilização de ferramentas",
-        "coding": "Programação",
-        "lightweight": "Leve",
-        "heavyweight": "Pesado"
-      }
-    }
+  "cron_selector": {
+    "title": "Seletor de cron",
+    "current_cron": "Cron atual:"
   },
-  "user-request": {
-    "title": "User Request",
-    "cancel": "Cancelar",
-    "step1": {
-      "title": "Name",
-      "description": "Diz-nos o teu nome."
-    },
-    "step2": {
-      "title": "Email",
-      "description": "Diz-nos o teu email."
+  "medication_schedule": {
+    "title": "Plano de medicação",
+    "create": "Criar plano de medicação",
+    "read": "Plano de medicação",
+    "update": "Atualizar plano de medicação",
+    "delete": "Eliminar plano de medicação",
+    "id": {
+      "label": "Identificador",
+      "placeholder": "Introduza um identificador do plano"
     },
     "name": {
       "label": "Nome",
-      "placeholder": "O teu nome"
+      "placeholder": "Introduza o nome do lembrete"
     },
-    "email": {
-      "label": "Email",
-      "placeholder": "O teu email"
-    }
+    "cron_expression": {
+      "label": "Expressão cron"
+    },
+    "description": "Criar, ler, atualizar ou eliminar um plano de medicação."
   },
-  "dashboard-builder": {
-    "title": "Construtor de Dashboard",
-    "create": "Criar",
-    "read": "Ler",
-    "update": "Actualizar",
-    "delete": "Apagar"
-  },
-  "dashboard": {
-    "demo": {
-      "stats": "Estatística",
-      "list": "Lista",
-      "note": "Nota"
-    }
+  "diagramsPage": {
+    "title": "Diagramas",
+    "intro": "Um pequeno fluxo exibido pelo renderizador de diagramas, com armazenamento de documento próprio e separado do editor de grafos.",
+    "workflowName": "Fluxo em duas etapas",
+    "nodeCount": "{count} nós",
+    "edgeCount": "{count} conexões",
+    "legend": "Arraste os nós, mova o canvas e use o zoom para inspecionar o fluxo."
   },
   "graph": {
     "breadcrumbs": {
@@ -714,6 +829,524 @@
           "malformed": "O manifesto de capacidades do motor está fora do contrato."
         }
       }
+    }
+  },
+  "kanbanPage": {
+    "controls": "Controles do kanban",
+    "reset": "Resetar board",
+    "filterTasks": "Filtrar tarefas por título",
+    "readOnly": "Somente leitura",
+    "loading": "Carregando",
+    "error": "Erro",
+    "board": "Board",
+    "boardTasks": "Tarefas do board kanban"
+  },
+  "ganttPage": {
+    "controls": "Controles do gantt",
+    "viewScale": "Escala de visualização",
+    "chart": "Gráfico de Gantt",
+    "chartTasks": "Tarefas do gráfico de Gantt"
+  },
+  "demoChat": {
+    "subtitle": "Toda resposta desta página é gerada localmente a partir de fixtures determinísticas. Nenhum backend, rede ou modelo é chamado.",
+    "scenarioLabel": "Cenário de demonstração",
+    "scenarioConversation": "Roundtrip completo",
+    "scenarioStructured": "Objeto estruturado",
+    "hostAria": "Chat de agente (modo fake)",
+    "panelsAria": "Componentes do roundtrip",
+    "header": "Chat de agente (modo fake)",
+    "panelsTools": "Resultados de ferramentas",
+    "panelsWorkflow": "Status do workflow",
+    "panelsProgress": "Progresso",
+    "panelsAgent": "Passo do agente",
+    "panelsNested": "Agente aninhado",
+    "panelsApproval": "Aprovação"
+  },
+  "storyboardPage": {
+    "title": "Tutorial storyboard",
+    "intro": "Inicie o fluxo guiado. O tutorial escurece a página, destaca o alvo do passo atual e mantém-se sincronizado com os controlos do tutorial.",
+    "start": "Iniciar tutorial",
+    "next": "Passo seguinte",
+    "previous": "Passo anterior",
+    "abort": "Cancelar",
+    "end": "Terminar tutorial",
+    "close": "Fechar tutorial",
+    "status_label": "Estado",
+    "status_idle": "Inativo",
+    "status_running": "Em execução",
+    "status_completed": "Concluído",
+    "status_aborted": "Cancelado",
+    "step_label": "Passo ativo",
+    "step_none": "Nenhum passo ativo.",
+    "event_label": "Último evento",
+    "event_none": "Ainda não há eventos do tutorial.",
+    "event_started": "Tutorial iniciado: {id}",
+    "event_stepped": "Agora no passo: {step}",
+    "event_finished": "Tutorial terminado: {status}",
+    "scenario_name": "Visita à página de funcionalidades",
+    "welcome_title": "Bem-vindo à página de funcionalidades",
+    "welcome_content": "Esta visita é conduzida pelo motor de tutorial storyboard. Siga o controlo destacado e avance com o Passo seguinte.",
+    "name_title": "Escreva o seu nome",
+    "name_content": "O campo destacado é o foco deste passo. Preencha-o e continue com o Passo seguinte.",
+    "confirm_title": "Confirme o valor",
+    "confirm_content": "Clique no botão de confirmação destacado e continue com o Passo seguinte.",
+    "finish_title": "Visita concluída",
+    "finish_content": "Exercitou o tutorial com guião, a sobreposição de foco e as regras de conclusão.",
+    "demo_title": "Campo de exploração do tutorial",
+    "demo_intro": "Este formulário é o alvo da visita. Os valores permanecem na página após o tutorial terminar.",
+    "name_label": "O seu nome",
+    "name_placeholder": "Pelo menos três caracteres",
+    "confirm": "Confirmar",
+    "confirmed": "Valor confirmado: {value}"
+  },
+  "featureFlags": {
+    "title": "Feature Flags",
+    "intro": "Ative e desative o fornecedor em memória integrado e veja cada gate reagir ao vivo. Os gates de feature flag removem a definição antes da materialização, enquanto os gates booleanos props.hidden (@hideFor/@hideOn) também omitem a criação do componente, o registo no formulário, a validação e o payload submetido, a menos que includeHidden esteja ativo (caso em que cria o elemento oculto visualmente com dcf-hidden e o inclui no formulário).",
+    "provider_active": "Fornecedor ativo",
+    "provider_default": "Fornecedor predefinido",
+    "loading": "A configurar o fornecedor integrado de feature flags…",
+    "on": "ligado",
+    "off": "desligado",
+    "panel": {
+      "title": "Controlos de flags",
+      "hint": "Cada alteração invoca setFlag no fornecedor e atualiza o snapshot do cliente; a interface reage sem recarregar.",
+      "reset": "Repor predefinições"
+    },
+    "flags": {
+      "demoClass": "demo.class — gate de classe",
+      "demoField": "demo.field — gate de campo",
+      "demoRender": "demo.render — featureRender",
+      "demoHideAlias": "demo.hideAlias — alias featureHide",
+      "demoStackA": "demo.stack.a — gate empilhado",
+      "demoStackB": "demo.stack.b — gate empilhado",
+      "demoComposeA": "demo.compose.a — composição",
+      "demoComposeB": "demo.compose.b — composição",
+      "demoFormFlag": "demo.form.flag — gate de campo do formulário",
+      "baselineDenied": "Negar namespace de ocultação/renderização base",
+      "operationDelete": "Operação é DELETE (@hideOn)",
+      "includeHidden": "Incluir campos ocultos (includeHidden)"
+    },
+    "states": {
+      "renderAllowed": "gate de renderização satisfeito — host renderizado",
+      "renderDenied": "gate de renderização negado — host ausente do DOM",
+      "skippedHidden": "oculto (sem componente criado salvo includeHidden)",
+      "renderedHidden": "renderizado oculto (includeHidden ativo)",
+      "visible": "visível"
+    },
+    "sections": {
+      "class": {
+        "title": "Feature flag ao nível da classe",
+        "hint": "@featureFlag(\"demo.class\") na classe do modelo. Desativar remove todo o componente renderizado; sem host, sem controlo, sem valor submetido."
+      },
+      "field": {
+        "title": "Feature flags ao nível do campo",
+        "hint": "demo.field (@featureFlag predefinido), demo.render (@featureRender) e demo.hideAlias (@featureHide) são gates de renderização: desligado significa que o host do campo está ausente do DOM."
+      },
+      "baseline": {
+        "title": "Ocultação vs renderização base",
+        "hint": "Com props.hidden booleano, @hideFor/@hideOn omitem a criação do componente, os controlos e o payload, a menos que includeHidden esteja ativo (caso em que o host é renderizado oculto com dcf-hidden); @renderIf remove a definição independentemente de includeHidden. @hideOn(DELETE) mostra o caminho de ocultação por operação."
+      },
+      "stacked": {
+        "title": "Gates empilhados, ambas as ordens",
+        "hint": "Dois decoradores @featureFlag na mesma propriedade, declarados a→b e b→a. O resultado é idêntico: ambas as flags têm de estar ligadas."
+      },
+      "composition": {
+        "title": "match any vs match all",
+        "hint": "As mesmas duas flags avaliadas com match:\"any\" (OU) e match:\"all\" (E)."
+      },
+      "form": {
+        "title": "Participação no formulário",
+        "hint": "Um campo com ocultação booleana não cria componente, controlo, validador nem valor, a menos que includeHidden esteja ativo (quando ativo, participa na validação e submissão); um campo removido por renderização (@renderIf ou @featureFlag) é omitido antes da materialização independentemente de includeHidden."
+      },
+      "evaluation": {
+        "title": "Detalhes de avaliação",
+        "hint": "Leituras ao vivo de getBooleanDetails (valor, motivo, errorCode), o valor predefinido para uma flag desconhecida e o caminho PROVIDER_NOT_READY de um motor não inicializado."
+      },
+      "backend": {
+        "title": "Arranque de serviços e gates de rota",
+        "hint": "O estado dos gates de backend é avaliado no servidor; esta demonstração no navegador apenas identifica o estado e nunca arranca um servidor."
+      }
+    },
+    "form": {
+      "controls": "Controlos",
+      "values": "form.value",
+      "valid": "Válido",
+      "submit": "Submeter formulário de demonstração",
+      "submitted_valid": "Payload submetido válido",
+      "not_submitted": "Ainda não submetido."
+    },
+    "evaluation": {
+      "flag": "Flag",
+      "value": "Valor",
+      "reason": "Motivo",
+      "error": "Código de erro",
+      "unknown": "Predefinição para flag desconhecida (demo.unknown)",
+      "notReady": "Motor não inicializado (PROVIDER_NOT_READY)"
+    },
+    "backend": {
+      "status": "A filtragem de Service.boot e os gates de rota são fornecidos por @decaf-ts/core, @decaf-ts/for-nest e @decaf-ts/for-express. O estado é avaliado no servidor; nenhum backend é arrancado para esta página."
+    },
+    "fields": {
+      "classField": "Campo condicionado por classe",
+      "flagField": "Campo featureFlag",
+      "renderField": "Campo featureRender",
+      "hideAliasField": "Campo alias featureHide",
+      "alwaysField": "Campo sempre visível",
+      "forwardStack": "Empilhado a→b",
+      "reverseStack": "Empilhado b→a",
+      "anyField": "Campo match:any",
+      "allField": "Campo match:all",
+      "hiddenRequired": "Campo obrigatório sob gate de ocultação",
+      "renderRequired": "Campo obrigatório sob gate de renderização",
+      "flagRequired": "Campo obrigatório sob feature flag",
+      "formAlways": "Campo de formulário sempre visível",
+      "operationField": "Campo oculto apenas em DELETE"
+    }
+  },
+  "stepped-form": {
+    "title": "Formulário em etapas",
+    "submitted": "Dados submetidos",
+    "step1": {
+      "title": "Etapa 1",
+      "description": "Esta é a primeira etapa"
+    },
+    "step2": {
+      "title": "Etapa 2",
+      "description": "Esta é a segunda etapa"
+    },
+    "step3": {
+      "title": "Etapa 3",
+      "description": "Esta é a última etapa"
+    }
+  },
+  "user-request": {
+    "title": "Pedido de utilizador",
+    "description": "Inicia o fluxo modal de pedido de utilizador com UserRequestHandler e UserDataForm para testar submissão válida, cancelamento e erro de validação.",
+    "action": "Pedir dados do utilizador",
+    "cancel": "Cancelar",
+    "step1": {
+      "title": "Nome",
+      "description": "Indique o seu nome."
+    },
+    "step2": {
+      "title": "E-mail",
+      "description": "Indique o seu endereço de e-mail."
+    },
+    "name": {
+      "label": "Nome",
+      "placeholder": "O seu nome"
+    },
+    "email": {
+      "label": "E-mail",
+      "placeholder": "O seu e-mail"
+    }
+  },
+  "component": {
+    "cron_selector": {
+      "clear_schedule": "Limpar agendamento",
+      "frequency": "Frequência da medicação",
+      "close": "Fechar",
+      "close_schedule": "Fechar plano",
+      "modes": {
+        "daily": "Diário",
+        "hourly": "Intervalo",
+        "weekly": "Semanal"
+      },
+      "dose": "Dose {0}",
+      "remove": "Remover",
+      "add_time": "Adicionar outro horário",
+      "repeat_every": "Repetir a cada",
+      "start_date_time": "Data e hora de início",
+      "hours": "horas",
+      "time": "Hora",
+      "generated_schedule": "Horário gerado:",
+      "enable_schedule": "Ativar plano",
+      "remove_schedule": "Remover plano",
+      "disable_schedule": "Desativar plano",
+      "weekdays": {
+        "sunday": "Domingo",
+        "monday": "Segunda-feira",
+        "tuesday": "Terça-feira",
+        "wednesday": "Quarta-feira",
+        "thursday": "Quinta-feira",
+        "friday": "Sexta-feira",
+        "saturday": "Sábado"
+      }
+    },
+    "switcher": {
+      "leaflet": "Criar novo documento"
+    }
+  },
+  "camera": {
+    "preview": "Pré-visualização da câmera",
+    "loading": "A iniciar a câmera",
+    "errors": {
+      "permission-denied": "O acesso à câmera foi recusado. Permita a câmera nas definições do navegador e tente novamente.",
+      "no-camera": "Não foi encontrada nenhuma câmera neste dispositivo.",
+      "in-use": "A câmera está a ser usada por outra aplicação.",
+      "not-supported": "Este navegador não consegue abrir a câmera.",
+      "unknown": "Não foi possível iniciar a câmera."
+    }
+  },
+  "scanner": {
+    "preview": "Pré-visualização do leitor de códigos",
+    "loading": "A iniciar a câmera",
+    "actions": {
+      "switchCamera": "Trocar de câmera",
+      "torchOn": "Ligar a lanterna",
+      "torchOff": "Desligar a lanterna",
+      "close": "Fechar o leitor"
+    },
+    "manual": {
+      "open": "Introduzir código",
+      "title": "Introduza o código",
+      "label": "Código",
+      "placeholder": "Escreva o código",
+      "confirm": "Confirmar",
+      "cancel": "Cancelar"
+    },
+    "errors": {
+      "title": "O leitor não consegue ler códigos",
+      "retry": "Tentar novamente",
+      "close": "Fechar",
+      "permission-denied": "O acesso à câmera foi recusado. Permita a câmera nas definições do navegador e tente novamente.",
+      "no-camera": "Não foi encontrada nenhuma câmera neste dispositivo. Pode introduzir o código manualmente.",
+      "unknown": "Não foi possível ler o código. Tente novamente ou introduza o código manualmente."
+    }
+  },
+  "kanban": {
+    "add_card": "Adicionar cartão"
+  },
+  "barcode": {
+    "title": "Código de barras",
+    "intro": "Gere um código de barras a partir do conteúdo introduzido. Altere a simbologia e as opções de renderização e o SVG atualiza imediatamente.",
+    "payload_label": "Conteúdo",
+    "payload_placeholder": "Introduza o conteúdo a codificar",
+    "symbology_label": "Simbologia",
+    "scale_label": "Escala",
+    "empty": "Introduza um conteúdo para gerar um código de barras.",
+    "error": "Este conteúdo não pode ser codificado com a simbologia selecionada.",
+    "preview_aria": "Pré-visualização do código de barras",
+    "char_count": "{count} caracteres codificados",
+    "reset": "Reiniciar"
+  },
+  "charts": {
+    "title": "Gráficos",
+    "intro": "Edite o conjunto de dados e a configuração para ver cada família de gráficos a atualizar em tempo real. O editor de curvas abaixo calcula a partir da sua própria fórmula e pontos de controlo.",
+    "type_label": "Família de gráfico",
+    "type_line": "Linhas",
+    "type_bar": "Barras",
+    "type_pie": "Circular",
+    "type_scatter": "Dispersão",
+    "data_title": "Conjunto de dados",
+    "add_row": "Adicionar linha",
+    "remove_row": "Remover linha {index}",
+    "column_category": "Categoria",
+    "column_value": "Valor",
+    "column_weight": "Peso",
+    "column_series": "Série",
+    "smooth_label": "Linha suavizada",
+    "area_label": "Preencher área",
+    "stack_label": "Empilhar séries",
+    "legend_label": "Mostrar legenda",
+    "tooltip_label": "Mostrar dica",
+    "chart_title": "Gráfico em tempo real",
+    "chart_aria": "Pré-visualização do gráfico {type}",
+    "curve_title": "Editor de curvas",
+    "curve_intro": "Arraste os pontos de controlo na tela ou escreva uma fórmula em x. A fórmula e a curva interpolada mantêm-se sincronizadas.",
+    "interpolation_label": "Interpolação",
+    "interpolation_linear": "Linear",
+    "interpolation_monotonic": "Cúbica monótona",
+    "formula_label": "Fórmula",
+    "formula_placeholder": "Por exemplo: x^2",
+    "points_count": "{count} pontos de controlo"
+  },
+  "code_editor": {
+    "title": "Editor de código",
+    "intro": "Edite código ou uma fórmula na superfície CodeMirror e inspecione em tempo real o valor emitido, o estado sintático e os contadores de tamanho.",
+    "mode_label": "Modo de edição",
+    "mode_code": "Código",
+    "mode_formula": "Fórmula",
+    "placeholder_code": "Escreva código JavaScript ou uma expressão",
+    "placeholder_formula": "Escreva uma condição como $input.value > 0",
+    "snippets_label": "Carregar um exemplo",
+    "snippet_transform": "Transformar entrada",
+    "snippet_filter": "Filtrar itens",
+    "snippet_formula": "Condição de fórmula",
+    "reset": "Limpar editor",
+    "status_title": "Estado do editor",
+    "lines_label": "Linhas",
+    "characters_label": "Caracteres",
+    "syntax_ok": "Sintaxe válida",
+    "syntax_error": "Erro de sintaxe: {message}",
+    "syntax_empty": "Comece a escrever para executar a verificação sintática.",
+    "syntax_formula": "O modo de fórmula edita uma condição do tipo LaTeX; a verificação sintática de JavaScript não se aplica.",
+    "emitted_title": "Último valor emitido",
+    "emitted_empty": "Ainda não foram emitidas edições."
+  },
+  "math": {
+    "title": "Entrada matemática",
+    "intro": "Escreva uma fórmula LaTeX no campo MathLive e avalie-a com o motor de cálculo.",
+    "input_label": "Fórmula",
+    "placeholder": "Por exemplo: \\frac{1}{2} x^{2}",
+    "latex_label": "Valor LaTeX",
+    "evaluate": "Avaliar",
+    "result_label": "Resultado",
+    "empty": "Escreva uma fórmula para avaliar.",
+    "error": "Esta fórmula não pode ser avaliada.",
+    "clear": "Limpar",
+    "examples_label": "Exemplos",
+    "example_quadratic": "Quadrática",
+    "example_fraction": "Fração",
+    "example_integral": "Integral"
+  },
+  "storyboard": {
+    "title": "Tutorial storyboard",
+    "intro": "Inicie o fluxo guiado. O tutorial escurece a página, destaca o alvo do passo atual e mantém-se sincronizado com os controlos do tutorial.",
+    "start": "Iniciar tutorial",
+    "next": "Passo seguinte",
+    "previous": "Passo anterior",
+    "abort": "Cancelar",
+    "end": "Terminar tutorial",
+    "close": "Fechar tutorial",
+    "status_label": "Estado",
+    "status_idle": "Inativo",
+    "status_running": "Em execução",
+    "status_completed": "Concluído",
+    "status_aborted": "Cancelado",
+    "step_label": "Passo ativo",
+    "step_none": "Nenhum passo ativo.",
+    "event_label": "Último evento",
+    "event_none": "Ainda não há eventos do tutorial.",
+    "event_started": "Tutorial iniciado: {id}",
+    "event_stepped": "Agora no passo: {step}",
+    "event_finished": "Tutorial terminado: {status}",
+    "scenario_name": "Visita à página de funcionalidades",
+    "welcome_title": "Bem-vindo à página de funcionalidades",
+    "welcome_content": "Esta visita é conduzida pelo motor de tutorial storyboard. Siga o controlo destacado e avance com o Passo seguinte.",
+    "name_title": "Escreva o seu nome",
+    "name_content": "O campo destacado é o foco deste passo. Preencha-o e continue com o Passo seguinte.",
+    "confirm_title": "Confirme o valor",
+    "confirm_content": "Clique no botão de confirmação destacado e continue com o Passo seguinte.",
+    "finish_title": "Visita concluída",
+    "finish_content": "Exercitou o tutorial com guião, a sobreposição de foco e as regras de conclusão.",
+    "demo_title": "Campo de exploração do tutorial",
+    "demo_intro": "Este formulário é o alvo da visita. Os valores permanecem na página após o tutorial terminar.",
+    "name_label": "O seu nome",
+    "name_placeholder": "Pelo menos três caracteres",
+    "confirm": "Confirmar",
+    "confirmed": "Valor confirmado: {value}"
+  },
+  "diagrams": {
+    "title": "Diagramas",
+    "intro": "Um pequeno fluxo de trabalho renderizado pelo renderizador de tela de diagramas com o seu próprio armazenamento de documentos, separado do editor de fluxos /graph. Arraste os nós, desloque e amplie para inspecionar a projeção.",
+    "node_count": "{count} nós",
+    "edge_count": "{count} ligações",
+    "workflow_name": "Pipeline de dois passos",
+    "legend": "Esta pré-visualização monta o renderizador de diagramas diretamente com um armazenamento de documentos isolado, um catálogo de nós em memória e um validador sem efeito. Nunca toca no documento, gravações ou execuções do editor /graph."
+  },
+  "login": {
+    "username": {
+      "label": "Nome de utilizador",
+      "placeholder": "Introduza o seu nome de utilizador"
+    },
+    "password": {
+      "label": "Palavra-passe",
+      "placeholder": "Introduza a sua palavra-passe"
+    }
+  },
+  "aimodel": {
+    "name": {
+      "label": "Nome",
+      "placeholder": "Introduza o nome do modelo"
+    },
+    "features": {
+      "label": "Funcionalidades",
+      "placeholder": "Selecione as funcionalidades do modelo",
+      "options": {
+        "personal-identifiers": "Identificadores pessoais",
+        "summarization": "Resumo",
+        "contextualization": "Contextualização",
+        "keywords": "Palavras-chave",
+        "reranking": "Reordenação",
+        "text-to-speech": "Texto para fala",
+        "speech-to-text": "Fala para texto",
+        "image-to-text": "Imagem para texto",
+        "text-to-image": "Texto para imagem",
+        "text-to-video": "Texto para vídeo",
+        "vision-to-text": "Visão para texto",
+        "object-recognition": "Reconhecimento de objetos",
+        "reasoning": "Raciocínio",
+        "question-answering": "Resposta a perguntas",
+        "chat": "Chat",
+        "translation": "Tradução",
+        "planning": "Planeamento",
+        "research": "Pesquisa",
+        "deep-research": "Pesquisa aprofundada",
+        "tool-usage": "Utilização de ferramentas",
+        "coding": "Programação",
+        "lightweight": "Leve",
+        "heavyweight": "Pesado"
+      }
+    }
+  },
+  "aivendors": {
+    "name": {
+      "label": "Nome",
+      "placeholder": "Selecione o fornecedor",
+      "options": {
+        "google": "Google",
+        "openai": "OpenAI",
+        "anthropic": "Anthropic",
+        "perplexity": "Perplexity",
+        "midjourney": "Midjourney",
+        "runway": "Runway",
+        "ollama": "Ollama",
+        "mistralai": "Mistral AI"
+      }
+    },
+    "models": {
+      "label": "Modelos",
+      "placeholder": "Selecione o modelo",
+      "options": {
+        "personal-identifiers": "Identificadores pessoais",
+        "summarization": "Resumo",
+        "contextualization": "Contextualização",
+        "keywords": "Palavras-chave",
+        "reranking": "Reordenação",
+        "text-to-speech": "Texto para fala",
+        "speech-to-text": "Fala para texto",
+        "image-to-text": "Imagem para texto",
+        "text-to-image": "Texto para imagem",
+        "text-to-video": "Texto para vídeo",
+        "vision-to-text": "Visão para texto",
+        "object-recognition": "Reconhecimento de objetos",
+        "reasoning": "Raciocínio",
+        "question-answering": "Resposta a perguntas",
+        "chat": "Chat",
+        "translation": "Tradução",
+        "planning": "Planeamento",
+        "research": "Pesquisa",
+        "deep-research": "Pesquisa aprofundada",
+        "tool-usage": "Utilização de ferramentas",
+        "coding": "Programação",
+        "lightweight": "Leve",
+        "heavyweight": "Pesado"
+      }
+    }
+  },
+  "dashboard-builder": {
+    "title": "Construtor de Dashboard",
+    "create": "Criar",
+    "read": "Ler",
+    "update": "Actualizar",
+    "delete": "Apagar"
+  },
+  "dashboard": {
+    "demo": {
+      "stats": "Estatística",
+      "list": "Lista",
+      "note": "Nota"
     }
   },
   "agent": {
