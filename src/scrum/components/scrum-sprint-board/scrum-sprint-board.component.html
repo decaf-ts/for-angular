@@ -1,0 +1,54 @@
+<div
+  [class]="elementClass()"
+  [attr.data-sprint-id]="sprintId()"
+>
+  <ngx-decaf-kanban-board
+    [items]="scopedItems()"
+    [config]="config()"
+    [selectedId]="selectedId()"
+    [readonly]="readonly()"
+    [disabled]="disabled()"
+    [loading]="loading()"
+    [error]="error()"
+    [filter]="filter()"
+    [label]="resolvedLabel() | translate"
+    [emptyMessage]="resolvedEmptyMessage() | translate"
+    [loadingMessage]="resolvedLoadingMessage() | translate"
+    [errorMessage]="resolvedErrorMessage() | translate"
+    [retryLabel]="resolvedRetryLabel() | translate"
+    [showDragHandles]="showDragHandles()"
+    [instanceId]="idPrefix()"
+    (taskMoved)="handleMoved($event)"
+    (taskReordered)="handleReordered($event)"
+    (taskSelected)="handleSelected($event)"
+    (taskEditRequested)="handleEditRequested($event)"
+    (selectionCleared)="selectionCleared.emit()"
+    (taskMoveRejected)="handleRejected($event)"
+    (retryRequested)="retryRequested.emit()"
+  >
+    <ng-template
+      ngx-decaf-kanban-card
+      let-task
+      let-column="column"
+      let-index="index"
+      let-selected="selected"
+      let-isReadOnly="readOnly"
+    >
+      @if (cardTemplate(); as template) {
+        <ng-container
+          [ngTemplateOutlet]="template"
+          [ngTemplateOutletContext]="{
+            $implicit: task,
+            task: task,
+            column: column,
+            index: index,
+            selected: selected,
+            readOnly: isReadOnly,
+          }"
+        />
+      } @else {
+        <span [class]="theme.title">{{ titleOf(task) }}</span>
+      }
+    </ng-template>
+  </ngx-decaf-kanban-board>
+</div>

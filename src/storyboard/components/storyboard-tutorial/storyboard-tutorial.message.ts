@@ -1,23 +1,18 @@
 /**
- * @module module:lib/components/storyboard-tutorial/storyboard-tutorial.message
+ * @module module:storyboard/components/storyboard-tutorial/storyboard-tutorial.message
  * @description Built-in pluggable instruction/message strategy.
  * @summary `BubbleMessageStrategy` renders a text bubble/tooltip anchored to the
  * active step's target, together with the previous/next/abort controls. The
  * scenario provides it as the default and each step may override it.
  */
 
+import { TUTORIAL_BUBBLE_CLASS } from './theme';
 import type {
   StoryboardTutorialLabels,
   TutorialContext,
   TutorialMessageContext,
   TutorialMessageStrategy,
 } from './storyboard-tutorial.types';
-
-/**
- * @description CSS class of the bubble root element.
- * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.message
- */
-export const TUTORIAL_BUBBLE_CLASS = 'dcf-storyboard-tutorial__bubble';
 
 /**
  * @description Instruction strategy rendering a text bubble/tooltip.
@@ -27,11 +22,9 @@ export const TUTORIAL_BUBBLE_CLASS = 'dcf-storyboard-tutorial__bubble';
  * @class BubbleMessageStrategy
  * @implements {TutorialMessageStrategy}
  * @template C the tutorial context type
- * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.message
+ * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.message
  */
-export class BubbleMessageStrategy<C extends TutorialContext = TutorialContext>
-  implements TutorialMessageStrategy<C>
-{
+export class BubbleMessageStrategy<C extends TutorialContext = TutorialContext> implements TutorialMessageStrategy<C> {
   /** @inheritdoc */
   readonly name: string = 'bubble';
 
@@ -41,7 +34,7 @@ export class BubbleMessageStrategy<C extends TutorialContext = TutorialContext>
   /**
    * @description Renders the instruction bubble for the active step.
    * @param context the active message context.
-   * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.message
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.message
    */
   render(context: TutorialMessageContext<C>): void {
     const { step, state, anchor, container, controls, labels } = context;
@@ -54,7 +47,6 @@ export class BubbleMessageStrategy<C extends TutorialContext = TutorialContext>
     bubble.setAttribute('aria-live', 'polite');
     bubble.tabIndex = -1;
 
-    // dialog semantics: Escape aborts, Tab cycles inside the bubble only
     bubble.addEventListener('keydown', (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
@@ -62,17 +54,19 @@ export class BubbleMessageStrategy<C extends TutorialContext = TutorialContext>
         return;
       }
       if (event.key !== 'Tab') return;
-      const focusables = Array.from(
-        bubble.querySelectorAll<HTMLButtonElement>('button:not([disabled])')
-      );
-      if (!focusables.length) return;
+      const focusables = Array.from(bubble.querySelectorAll<HTMLButtonElement>('button:not([disabled])'));
+      if (!focusables.length) {
+        event.preventDefault();
+        bubble.focus();
+        return;
+      }
       const first = focusables[0];
       const last = focusables[focusables.length - 1];
       const active = bubble.ownerDocument.activeElement;
       if (!bubble.contains(active)) {
         event.preventDefault();
         first.focus();
-      } else if (event.shiftKey && active === first) {
+      } else if (event.shiftKey && (active === first || active === bubble)) {
         event.preventDefault();
         last.focus();
       } else if (!event.shiftKey && active === last) {
@@ -116,13 +110,9 @@ export class BubbleMessageStrategy<C extends TutorialContext = TutorialContext>
     actions.appendChild(previous);
 
     if (context.completion) {
-      const close = this.createButton(
-        container,
-        labels.close ?? DEFAULT_LABELS.close!,
-        () => {
-          void controls.complete('close');
-        }
-      );
+      const close = this.createButton(container, labels.close ?? DEFAULT_LABELS.close!, () => {
+        void controls.complete('close');
+      });
       close.classList.add('dcf-storyboard-tutorial__bubble-close');
       close.setAttribute('aria-label', labels.close ?? DEFAULT_LABELS.close!);
       bubble.appendChild(close);
@@ -131,7 +121,7 @@ export class BubbleMessageStrategy<C extends TutorialContext = TutorialContext>
     const isLast = !!step.final || state.steps.length <= 1;
     const advance = this.createButton(
       container,
-      isLast ? labels.finish ?? DEFAULT_LABELS.finish! : labels.next ?? DEFAULT_LABELS.next!,
+      isLast ? (labels.finish ?? DEFAULT_LABELS.finish!) : (labels.next ?? DEFAULT_LABELS.next!),
       () => {
         void controls.complete('next');
       }
@@ -156,23 +146,17 @@ export class BubbleMessageStrategy<C extends TutorialContext = TutorialContext>
   /**
    * @description Removes the rendered bubble.
    * @param context the active message context.
-   * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.message
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.message
    */
   clear(context: TutorialMessageContext<C>): void {
-    context.container
-      .querySelectorAll(`.${TUTORIAL_BUBBLE_CLASS}`)
-      .forEach((bubble) => bubble.remove());
+    context.container.querySelectorAll(`.${TUTORIAL_BUBBLE_CLASS}`).forEach((bubble) => bubble.remove());
   }
 
   /**
    * @description Creates a labelled control button.
-   * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.message
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.message
    */
-  private createButton(
-    container: HTMLElement,
-    label: string,
-    handler: () => void
-  ): HTMLButtonElement {
+  private createButton(container: HTMLElement, label: string, handler: () => void): HTMLButtonElement {
     const button = container.ownerDocument.createElement('button');
     button.type = 'button';
     button.className = 'dcf-storyboard-tutorial__bubble-button';
@@ -185,13 +169,9 @@ export class BubbleMessageStrategy<C extends TutorialContext = TutorialContext>
    * @description Positions the bubble relative to its anchor.
    * @summary Falls back to centering the bubble when there is no anchor or when
    * the environment provides no layout information (e.g. jsdom).
-   * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.message
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.message
    */
-  private position(
-    bubble: HTMLElement,
-    anchor: HTMLElement | null,
-    placement?: string
-  ): void {
+  private position(bubble: HTMLElement, anchor: HTMLElement | null, placement?: string): void {
     if (!anchor || typeof anchor.getBoundingClientRect !== 'function') {
       bubble.style.top = '50%';
       bubble.style.left = '50%';
@@ -232,7 +212,7 @@ export class BubbleMessageStrategy<C extends TutorialContext = TutorialContext>
 /**
  * @description Fallback labels used when neither the step nor the scenario
  * provide one.
- * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.message
+ * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.message
  */
 export const DEFAULT_LABELS: Required<StoryboardTutorialLabels> = {
   previous: 'Previous',

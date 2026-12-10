@@ -1,5 +1,5 @@
 /**
- * @module module:lib/components/storyboard-tutorial/storyboard-tutorial.completion.spec
+ * @module module:storyboard/components/storyboard-tutorial/storyboard-tutorial.completion.spec
  * @description Unit spec for the storyboard tutorial completion resolver and the
  * DOM-aware user-action detector.
  * @summary Covers the scenario/step completion merge and each detected interaction
@@ -31,9 +31,9 @@ function makeElement(tag: string, id: string): HTMLElement {
 function makeContext(
   config: TutorialActionDetection,
   options: { step?: StoryboardTutorialStep<Ctx>; root?: HTMLElement } = {}
-): { context: TutorialActionContext<Ctx>; complete: jest.Mock; root: HTMLElement } {
+): { context: TutorialActionContext<Ctx>; complete: ReturnType<typeof vi.fn>; root: HTMLElement } {
   const root = options.root ?? makeElement('div', `root-${Math.random().toString(36).slice(2)}`);
-  const complete = jest.fn().mockResolvedValue(true);
+  const complete = vi.fn().mockResolvedValue(true);
   const controls = { complete } as unknown as StoryboardTutorialControls<Ctx>;
   return {
     root,

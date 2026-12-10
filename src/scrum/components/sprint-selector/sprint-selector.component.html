@@ -1,0 +1,30 @@
+<div
+  [class]="elementClass()"
+  [attr.aria-busy]="loading() ? 'true' : null"
+>
+  <div [class]="theme.control">
+    <ngx-decaf-select
+      [name]="selectName()"
+      [for]="selectName()"
+      [label]="resolvedLabel()"
+      [placeholder]="resolvedPlaceholder()"
+      [options]="options()"
+      [(value)]="selectValue"
+      [controlled]="true"
+      [ariaDescribedBy]="statusVisible() ? statusId() : undefined"
+      [disabled]="isDisabled()"
+      [className]="''"
+      (changeEvent)="handleSelection($event.value)"
+    />
+  </div>
+  @if (statusVisible()) {
+    <span
+      [class]="theme.status"
+      [id]="statusId()"
+      role="status"
+      aria-live="polite"
+    >
+      {{ statusKey() | translate }}
+    </span>
+  }
+</div>

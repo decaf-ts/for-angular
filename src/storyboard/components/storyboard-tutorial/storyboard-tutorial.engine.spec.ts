@@ -1,5 +1,5 @@
 /**
- * @module module:lib/components/storyboard-tutorial/storyboard-tutorial.engine.spec
+ * @module module:storyboard/components/storyboard-tutorial/storyboard-tutorial.engine.spec
  * @description Unit spec for the framework-agnostic storyboard tutorial engine.
  * @summary Covers step chaining, mid-storyboard mutation (insert/skip/context),
  * the non-advancing guard, history navigation, terminal transitions and restore.
@@ -259,7 +259,7 @@ describe('StoryboardTutorialEngine', () => {
 
   it('emits aborted and clears the state on abort()', () => {
     const changes: Array<[StoryboardTutorialState<Ctx> | null, string]> = [];
-    const onAbort = jest.fn();
+    const onAbort = vi.fn();
     const scenario: StoryboardTutorialScenario<Ctx> = {
       id: 'abort',
       steps: [{ id: 'one' }],
@@ -275,13 +275,13 @@ describe('StoryboardTutorialEngine', () => {
     expect(engine.active).toBeNull();
     expect(engine.status).toBe('aborted');
     expect(onAbort).toHaveBeenCalledTimes(1);
-    expect(changes.at(-1)?.[0]).toBeNull();
-    expect(changes.at(-1)?.[1]).toBe('aborted');
+    expect(changes[changes.length - 1]?.[0]).toBeNull();
+    expect(changes[changes.length - 1]?.[1]).toBe('aborted');
   });
 
   it('emits completed and clears the state on end()', async () => {
     const changes: Array<[StoryboardTutorialState<Ctx> | null, string]> = [];
-    const onEnd = jest.fn();
+    const onEnd = vi.fn();
     const scenario: StoryboardTutorialScenario<Ctx> = {
       id: 'end',
       steps: [{ id: 'one' }],
@@ -295,8 +295,8 @@ describe('StoryboardTutorialEngine', () => {
     expect(engine.state).toBeNull();
     expect(engine.status).toBe('completed');
     expect(onEnd).toHaveBeenCalledTimes(1);
-    expect(changes.at(-1)?.[0]).toBeNull();
-    expect(changes.at(-1)?.[1]).toBe('completed');
+    expect(changes[changes.length - 1]?.[0]).toBeNull();
+    expect(changes[changes.length - 1]?.[1]).toBe('completed');
   });
 
   it('restores a persisted snapshot from completed ids and the registered scenario', () => {
@@ -373,11 +373,7 @@ describe('StoryboardTutorialEngine', () => {
       const engine = new StoryboardTutorialEngine<Ctx>(undefined, clock);
       engine.start({
         id: 'double',
-        steps: [
-          { id: 'one', completion: { minTime: 1000 } },
-          { id: 'two' },
-          { id: 'three' },
-        ],
+        steps: [{ id: 'one', completion: { minTime: 1000 } }, { id: 'two' }, { id: 'three' }],
       });
 
       expect(await engine.complete('close')).toBe(false);
@@ -395,11 +391,7 @@ describe('StoryboardTutorialEngine', () => {
       const engine = new StoryboardTutorialEngine<Ctx>(undefined, clock);
       engine.start({
         id: 'any',
-        steps: [
-          { id: 'one', completion: { timeout: 5000 } },
-          { id: 'two' },
-          { id: 'three' },
-        ],
+        steps: [{ id: 'one', completion: { timeout: 5000 } }, { id: 'two' }, { id: 'three' }],
       });
 
       expect(await engine.complete('action')).toBe(true);

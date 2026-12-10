@@ -15,6 +15,9 @@ Install it only in applications that import `/math`. If the dynamic import
 fails (for example in a non-browser environment), the field stays inert instead
 of throwing.
 
+The math input imports MathLive's font stylesheet and enables static fonts in its
+own component styles. Consumers only need to install the optional `mathlive` peer.
+
 ### Compatibility
 
 | Package | Tested range |
@@ -37,7 +40,7 @@ package (see [`/kanban`](../kanban/README.md) for the full explanation).
 
 ## Controlled-view contract
 
-`MathInputComponent` is a form control surface with no persistence and no
+`DcfMathInputComponent` is a form control surface with no persistence and no
 validation policy of its own.
 
 - `value` is a two-way `model<string>` holding LaTeX. Writing it updates the
@@ -51,13 +54,13 @@ validation policy of its own.
 
 ```ts
 import { Component, signal } from '@angular/core';
-import { MathInputComponent } from '@decaf-ts/for-angular/math';
+import { DcfMathInputComponent } from '@decaf-ts/for-angular/math';
 
 @Component({
   standalone: true,
-  imports: [MathInputComponent],
+  imports: [DcfMathInputComponent],
   template: `
-    <decaf-math-input
+    <ngx-decaf-math-input
       [(value)]="latex"
       placeholder="\\frac{a}{b}"
       [disabled]="readOnly()"
@@ -78,7 +81,7 @@ export class FormulaFieldComponent {
 | `placeholder` | `string` (input) | Placeholder text when empty. |
 | `disabled` | `boolean` (input) | Render but reject edits. |
 
-Selector: `<decaf-math-input>`.
+Selector: `<ngx-decaf-math-input>`.
 
 ## Accessibility and SSR
 

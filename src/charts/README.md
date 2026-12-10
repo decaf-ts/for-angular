@@ -1,10 +1,11 @@
 # `@decaf-ts/for-angular/charts`
 
-CRD-ready chart layout components, a virtual-dataset layer over the decaf core
+CRUD-ready chart layout components, a virtual-dataset layer over the decaf core
 query types, an interactive curve editor and interpolation helpers backed by
-Apache ECharts and the Cortex compute engine. The entry point keeps both engines
-out of the root bundle and exposes only plain data and option types — no ECharts,
-MathLive or compute-engine types leak through the public API.
+Apache ECharts, ApexCharts and the Cortex compute engine. The entry point keeps
+chart engines out of the root bundle. Component inputs and outputs use plain
+data and configuration types; the explicitly exported Apex option builders
+return ApexCharts' `ApexOptions` type.
 
 ## Install
 
@@ -14,8 +15,9 @@ npm install @decaf-ts/for-angular echarts@^6.1.0 @cortex-js/compute-engine@^0.14
 
 `echarts` and `@cortex-js/compute-engine` are **optional peer dependencies** of
 `@decaf-ts/for-angular`. Install them only in applications that import
-`/charts`. The compute engine is used to evaluate LaTeX formulas against the
-control points; the editor still renders points when the formula is empty.
+`/charts`. `apexcharts` is a package dependency and is loaded lazily by the Apex
+bar chart. The compute engine evaluates LaTeX formulas against the control
+points; the editor still renders points when the formula is empty.
 
 ### Compatibility
 
@@ -23,6 +25,7 @@ control points; the editor still renders points when the formula is empty.
 | --- | --- |
 | `@angular/*` | `21.2.17` – `21.2.25` |
 | `echarts` | `^6.1.0` (optional peer) |
+| `apexcharts` | `^8.9.1` (package dependency) |
 | `@cortex-js/compute-engine` | `^0.147.0` (optional peer) |
 | `@decaf-ts/for-angular` | `1.0.x` |
 
@@ -60,16 +63,16 @@ the formula; the component reports what the user did.
 ```ts
 import { Component, signal } from '@angular/core';
 import {
-  CurveEditorComponent,
+  DcfCurveEditorComponent,
   type CurvePoint,
   type CurveEditorPointEvent,
 } from '@decaf-ts/for-angular/charts';
 
 @Component({
   standalone: true,
-  imports: [CurveEditorComponent],
+  imports: [DcfCurveEditorComponent],
   template: `
-    <decaf-curve-editor
+    <ngx-decaf-curve-editor
       [(points)]="points"
       [(formula)]="formula"
       interpolation="monotonic"
@@ -124,10 +127,12 @@ export class CurveEditorDemoComponent {
 ### Imperative API
 
 `setPoints(points, { regenerateFormula? })`, `addPoint(x, y)`,
-`removePoint(index)`, `movePoint(index, x, y)`, `applyFormula(latex, { emit? })`,
-`formulaToPoints(latex)`, `generateFormula()` and `resize()`. Use them only when
-a host control must drive the editor; normal interaction flows through bindings
-and outputs.
+`removePoint(index)`, `movePoint(index, x, y)`, `applyFormula(latex, { emit? })`
+(async, `Promise<void>`), `formulaToPoints(latex)` (async, `Promise<CurvePoint[]>`),
+`generateFormula()` and `resize()`. `applyFormula` and `formulaToPoints` lazily
+import `@cortex-js/compute-engine` on first non-empty formula evaluation. Use
+imperative methods only when a host control must drive the editor; normal
+interaction flows through bindings and outputs.
 
 ### Pure helpers
 
@@ -138,48 +143,90 @@ need the same math or coordinate mapping outside the component.
 
 ## Chart components
 
-Four CRD wrappers render a chart from a query-backed dataset and, in
-`CREATE`/`UPDATE` operation, render their decorated configuration model through
-`ngx-decaf-model-renderer`:
+`DcfChartComponent` and its four wrappers render charts from direct rows or a
+query-backed dataset. In `CREATE`/`UPDATE`, each component also renders its
+decorated configuration model through `ngx-decaf-renderer`:
 
-| Selector | Family | Configuration model |
-| --- | --- | --- |
-| `ngx-decaf-line-chart` | line | `LineChartConfigModel` |
-| `ngx-decaf-bar-chart` | bar | `BarChartConfigModel` |
-| `ngx-decaf-pie-chart` | pie | `PieChartConfigModel` |
-| `ngx-decaf-scatter-chart` | scatter | `ScatterChartConfigModel` |
+| Component | Selector | Family | Configuration model |
+| --- | --- | --- | --- |
+| `DcfChartComponent` | `ngx-decaf-chart` | Line by default | `LineChartConfigModel` |
+| `DcfLineChartComponent` | `ngx-decaf-line-chart` | line | `LineChartConfigModel` |
+| `DcfBarChartComponent` | `ngx-decaf-bar-chart` | bar | `BarChartConfigModel` |
+| `DcfPieChartComponent` | `ngx-decaf-pie-chart` | pie | `PieChartConfigModel` |
+| `DcfScatterChartComponent` | `ngx-decaf-scatter-chart` | scatter | `ScatterChartConfigModel` |
 
-All wrappers extend `BaseChartComponent`; the base itself is registered as
-`ngx-decaf-chart` and defaults to a line chart, so it can also be used directly
-through `@uielement`. Every chart inherits the standard decaf component inputs,
-including the required `operation` (`CREATE`, `READ`, `UPDATE`, `DELETE`).
+The components live in `components/echarts/` and share one template and theme.
+`config` is a model; Angular's `configChange` output is available alongside the
+preserved `configChanged` output. `chartError` emits data-loading or rendering
+failures. `READ` hides the form; `CREATE` and `UPDATE` render it.
 
 | Input | Type | Default | Purpose |
 | --- | --- | --- | --- |
-| `[operation]` | `CrudOperations` | `CREATE` | `READ` renders the chart; `CREATE`/`UPDATE` also render the configuration form. |
-| `[config]` | `ChartConfig \| Model` | family defaults | Plain configuration or a decorated configuration model instance. |
-| `[dataset]` | `VirtualDataset \| VirtualDatasetView` | – | Query source to sub-query or an already narrowed view. |
-| `[datasetQuery]` | `VirtualDatasetQuery` | `{}` | Sub-query applied to a `VirtualDataset` source. |
-| `[data]` | `readonly unknown[]` | – | Direct rows; takes precedence over `dataset`. |
-| `[height]` | `number \| string` | `320` | Canvas height; numbers are pixels. |
+| `config` | `ChartConfigInput` | Family defaults | Plain config or decorated model; submitted form values are written back. |
+| `dataset` | `ChartDatasetBinding` | `undefined` | Query source to sub-query or already narrowed view. |
+| `datasetQuery` | `VirtualDatasetQuery` | `{}` | Query applied to a source only. |
+| `data` | `readonly unknown[]` | `undefined` | Direct rows; takes precedence over `dataset`. |
+| `height` | `number \| string` | `320` | Root height; numbers use CSS pixels. |
 
-Outputs: `configChanged` (`ChartConfig`) after a submitted configuration,
-`chartError` (`unknown`) for dataset/render failures, plus the inherited
-`listenEvent` and `submitEvent` emitters.
+### Configuration fields
 
-```html
-<ngx-decaf-line-chart
-  operation="READ"
-  [dataset]="salesDataset"
-  [datasetQuery]="{ where: regionCondition }"
-  [config]="{ title: 'Sales', xField: 'month', yField: 'revenue', seriesField: 'region' }"
-  (chartError)="onChartError($event)">
-</ngx-decaf-line-chart>
-```
+The decorated create/update form uses these family-specific fields. `title` is
+optional and defaults to `''`; `legend` and `tooltip` default to `true` in
+every family. `seriesField` splits rows into series when present.
+
+| Family | Fields and defaults |
+| --- | --- |
+| Line | `xField: 'x'`, `yField: 'y'`, `seriesField: ''`, `smooth: false`, `area: false` |
+| Bar | `xField: 'x'`, `yField: 'y'`, `seriesField: ''`, `stack: false`, `horizontal: false` |
+| Pie | `nameField: 'name'`, `valueField: 'value'`, `radius: '60%'` |
+| Scatter | `xField: 'x'`, `yField: 'y'`, `seriesField: ''`, `symbolSize: 10` |
+
+The ApexCharts adapter uses the same bar configuration fields.
+
+Direct data wins over a dataset. A source is sub-queried with `datasetQuery`; a
+view from `subQuery` executes as supplied. A newer request discards an earlier
+result. The ECharts canvas has a translated accessible name and references a
+visually hidden data table with the current chart label, mapped field headers and
+row values. The table shows at most 200 rows and announces the full count when
+truncated; empty results show translated text. Text, axes, split lines and series
+colors follow the app palette tokens. Reduced motion and forced colors are
+respected.
+
+The chart classes, theme types, model builders, option builders and
+virtual-dataset helpers are exported explicitly from `public-api.ts`.
+
+### ApexCharts charts (bar, line, pie, radar, radial)
+
+`DcfApexChartComponent` (`ngx-decaf-apex-chart`) and its concrete
+`DcfApexBarChartComponent`, `DcfApexLineChartComponent`, `DcfApexPieChartComponent`,
+`DcfApexRadarChartComponent` and `DcfApexRadialChartComponent` (`ngx-decaf-apex-*-chart`) render
+their family with ApexCharts, in the look of the TailAdmin Angular demo (the colors are ours). They share the chart configuration models, query-backed datasets,
+accessible data table and CRUD form behavior described above; ApexCharts is
+loaded when the chart first renders.
+
+| Binding | Type | Default | Contract |
+| --- | --- | --- | --- |
+| `config` | `ChartConfigInput` model | Family defaults | Plain config or decorated model; submitted form values are written back and emit `configChanged`. |
+| `dataset` | `ChartDatasetBinding` | `undefined` | Query source to sub-query or already narrowed view. |
+| `datasetQuery` | `VirtualDatasetQuery` | `{}` | Query applied to a source only. |
+| `data` | `readonly unknown[]` | `undefined` | Direct rows; takes precedence over `dataset`. |
+| `colors` | `readonly string[]` | `undefined` | Series colors (any CSS color or `var(--token)`); unset uses the design tokens. |
+| `height` | `number \| string` | `320` | Root height; numbers use CSS pixels. |
+| `configChanged` | `ChartConfig` output | — | Emits the effective config after a create/update submission. |
+| `chartError` | `unknown` output | — | Emits dataset-loading or chart-rendering failures. |
+
+Pie, radar and radial have their own configuration (`ApexPieChartConfig`, `ApexRadarChartConfig`,
+`ApexRadialChartConfig`) and form models, see `components/apex/README.md`. Wire
+`src/assets/theme/overrides/apexcharts.scss` into the consumer styles for the `.apexcharts-*` rules.
+
+The `config` model also exposes Angular's `configChange` output. The family is
+currently restricted to bars; the base selector also renders bars by default.
+`buildApexBarOptions` and `buildApexOptions` are exported for hosts that need to
+build the same Apex bar-chart options outside the component.
 
 ### Virtual datasets
 
-`VirtualDataset` is a thin pavement over `@decaf-ts/core` query types. It does not
+`VirtualDataset` is a thin wrapper over `@decaf-ts/core` query types. It does not
 re-implement query execution: a sub-query is merged over the source's global
 query (conditions are AND-combined, projections are intersected, limits take the
 smaller bound, offsets add) and the source's loader owns execution. `QueryOptions`
@@ -215,14 +262,13 @@ const north: VirtualDatasetQuery = {
 hosts that need the same composition or option mapping outside the components.
 
 
-## Accessibility and SSR
+## Chart lifecycle and accessibility
 
-- The ECharts host is labelled and focusable; control points are added/moved by
-  pointer and the formula input is a normal keyboard-editable field.
-- Rendering runs outside the Angular zone and a `ResizeObserver` refits the
-  chart; the instance is disposed on destroy.
-- The chart is only instantiated after the view initializes. Import-time code
-  does not touch `window` or `document`.
+Rendering runs outside Angular's zone, resizes with its container, and disposes
+the ECharts instance and resize observer on destroy. The canvas is a named image;
+the mapped data table is its screen-reader alternative and is not in the tab
+order. Configuration fields retain their translated labels and native form
+behavior.
 
 ## License
 

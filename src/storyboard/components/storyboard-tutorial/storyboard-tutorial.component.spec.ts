@@ -1,34 +1,27 @@
 /**
- * @module module:lib/components/storyboard-tutorial/storyboard-tutorial.component.spec
+ * @module module:storyboard/components/storyboard-tutorial/storyboard-tutorial.component.spec
  * @description Component spec for the storyboard tutorial host.
  * @summary Covers interaction blocking/whitelisting, pluggable strategy swap and
  * the start/step/finish lifecycle including navigation survival and the
  * sessionStorage restore path.
  */
 
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
-import { NavController } from '@ionic/angular/standalone';
-import { TranslateLoader, TranslateModule } from '@ngx-translate/core';
-import { ForAngularCommonModule } from '@decaf-ts/for-angular';
-import { I18nFakeLoader } from '../../../../src/lib/i18n';
-import { StoryboardTutorialComponent } from './storyboard-tutorial.component';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZonelessChangeDetection } from '@angular/core';
+import { DcfStoryboardTutorialComponent } from './storyboard-tutorial.component';
 import { StoryboardTutorialService } from './storyboard-tutorial.service';
+import { BubbleMessageStrategy } from './storyboard-tutorial.message';
+import { TUTORIAL_BUBBLE_CLASS } from './theme';
+import { FadeFocusStrategy, HighlightFocusStrategy } from './storyboard-tutorial.focus';
 import {
-  BubbleMessageStrategy,
-  TUTORIAL_BUBBLE_CLASS,
-} from './storyboard-tutorial.message';
-import {
-  FadeFocusStrategy,
-  HighlightFocusStrategy,
+  TUTORIAL_ACTIVE_CLASS,
   TUTORIAL_FADE_CLASS,
   TUTORIAL_FADE_TARGET_CLASS,
   TUTORIAL_HIGHLIGHT_CLASS,
   TUTORIAL_HIGHLIGHT_TARGET_CLASS,
-} from './storyboard-tutorial.focus';
+} from './theme';
 import {
   StoryboardTutorialScenario,
-  TUTORIAL_ACTIVE_CLASS,
   TUTORIAL_STORAGE_KEY,
   TUTORIAL_WHITELIST_ATTRIBUTE,
   TutorialFocusContext,
@@ -39,16 +32,10 @@ import {
 
 type Ctx = Record<string, unknown>;
 
-const navControllerMock = {
-  navigateRoot: jest.fn(),
-  navigateForward: jest.fn(),
-  navigateBack: jest.fn(),
-};
-
 class SpyFocusStrategy implements TutorialFocusStrategy<Ctx> {
   readonly name: string;
-  readonly apply = jest.fn();
-  readonly clear = jest.fn();
+  readonly apply = vi.fn();
+  readonly clear = vi.fn();
 
   constructor(name: string) {
     this.name = name;
@@ -57,8 +44,8 @@ class SpyFocusStrategy implements TutorialFocusStrategy<Ctx> {
 
 class SpyMessageStrategy implements TutorialMessageStrategy<Ctx> {
   readonly name: string;
-  readonly render = jest.fn();
-  readonly clear = jest.fn();
+  readonly render = vi.fn();
+  readonly clear = vi.fn();
 
   constructor(name: string) {
     this.name = name;
@@ -69,7 +56,7 @@ function makeTarget(id: string): HTMLElement {
   const target = document.createElement('button');
   target.id = id;
   target.className = 'spec-target';
-  jest.spyOn(target, 'getBoundingClientRect').mockReturnValue({
+  vi.spyOn(target, 'getBoundingClientRect').mockReturnValue({
     left: 10,
     top: 20,
     right: 110,
@@ -90,9 +77,9 @@ function dispatchKeydown(target: EventTarget): KeyboardEvent {
   return event;
 }
 
-describe('StoryboardTutorialComponent', () => {
-  let fixture: ComponentFixture<StoryboardTutorialComponent>;
-  let component: StoryboardTutorialComponent;
+describe('DcfStoryboardTutorialComponent', () => {
+  let fixture: ComponentFixture<DcfStoryboardTutorialComponent>;
+  let component: DcfStoryboardTutorialComponent;
 
   async function boot(
     scenario: StoryboardTutorialScenario<Ctx>,
@@ -102,7 +89,7 @@ describe('StoryboardTutorialComponent', () => {
       messageStrategy?: TutorialMessageStrategy<Ctx>;
     } = {}
   ): Promise<void> {
-    fixture = TestBed.createComponent(StoryboardTutorialComponent);
+    fixture = TestBed.createComponent(DcfStoryboardTutorialComponent);
     component = fixture.componentInstance;
     if (options.focusStrategy) fixture.componentRef.setInput('focusStrategy', options.focusStrategy);
     if (options.messageStrategy) fixture.componentRef.setInput('messageStrategy', options.messageStrategy);
@@ -114,31 +101,118 @@ describe('StoryboardTutorialComponent', () => {
     fixture.detectChanges();
   }
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      imports: [
-        ForAngularCommonModule,
-        StoryboardTutorialComponent,
-        TranslateModule.forRoot({ loader: { provide: TranslateLoader, useClass: I18nFakeLoader } }),
-      ],
-      providers: [provideRouter([]), { provide: NavController, useValue: navControllerMock }],
+  beforeEach(async () => {
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({
+      imports: [DcfStoryboardTutorialComponent],
+      providers: [provideZonelessChangeDetection()],
     }).compileComponents();
-  }));
+  });
 
-  beforeEach(() => {
+  beforeEach(async () => {
     sessionStorage.clear();
   });
 
   afterEach(() => {
     document.querySelectorAll('.spec-target').forEach((element) => element.remove());
     sessionStorage.clear();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 
   it('should create', () => {
-    fixture = TestBed.createComponent(StoryboardTutorialComponent);
+    fixture = TestBed.createComponent(DcfStoryboardTutorialComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
     expect(component).toBeTruthy();
+  });
+
+  describe('viewport overlay lifecycle', () => {
+    for (const stop of ['end', 'abort', 'complete', 'destroy'] as const) {
+      it(`escapes contained ancestors and restores its location on ${stop}`, async () => {
+        await boot({ id: `portal-${stop}`, steps: [{ id: 'name' }] }, { autoStart: false });
+        const host = fixture.nativeElement as HTMLElement;
+        const parent = document.createElement('div');
+        parent.style.contain = 'strict';
+        document.body.appendChild(parent);
+        parent.appendChild(host);
+        const sibling = document.createElement('span');
+        parent.appendChild(sibling);
+        try {
+          component.start();
+          fixture.detectChanges();
+          await fixture.whenStable();
+          expect(host.parentNode).toBe(document.body);
+          expect(parent.contains(host)).toBe(false);
+          expect(host.querySelector(`.${TUTORIAL_BUBBLE_CLASS}`)).not.toBeNull();
+
+          if (stop === 'destroy') fixture.destroy();
+          else {
+            if (stop === 'complete') await component.next();
+            else component[stop]();
+            fixture.detectChanges();
+            await fixture.whenStable();
+          }
+          expect(host.parentNode).toBe(parent);
+          expect(host.nextSibling).toBe(sibling);
+          expect(host.querySelector(`.${TUTORIAL_BUBBLE_CLASS}`)).toBeNull();
+          expect(parent.childNodes.length).toBe(2);
+          expect(document.body.contains(host)).toBe(true);
+
+          if (stop !== 'destroy') {
+            component.start();
+            fixture.detectChanges();
+            await fixture.whenStable();
+            expect(host.parentNode).toBe(document.body);
+            fixture.destroy();
+            expect(host.parentNode).toBe(parent);
+            expect(parent.childNodes.length).toBe(2);
+          }
+        } finally {
+          fixture.destroy();
+          parent.remove();
+        }
+        expect(document.body.contains(host)).toBe(false);
+      });
+    }
+
+    it('keeps bottom and top bubbles aligned with viewport target coordinates', async () => {
+      makeTarget('portal-anchor');
+      await boot({
+        id: 'portal-placement',
+        steps: [
+          { id: 'name', target: '#portal-anchor', placement: 'bottom' },
+          { id: 'confirm', target: '#portal-anchor', placement: 'top' },
+        ],
+      });
+      const bubble = () => fixture.nativeElement.querySelector(`.${TUTORIAL_BUBBLE_CLASS}`) as HTMLElement;
+      expect(fixture.nativeElement.parentNode).toBe(document.body);
+      expect(bubble().style.left).toBe('10px');
+      expect(bubble().style.top).toBe('82px');
+      await component.next();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(bubble().style.left).toBe('10px');
+      expect(bubble().style.top).toBe('8px');
+      expect(bubble().style.transform).toBe('translateY(-100%)');
+    });
+
+    it('styles the rendered primary button and highlight with the defined primary token', async () => {
+      await boot({ id: 'primary-token', steps: [{ id: 's1' }] });
+      const button = fixture.nativeElement.querySelector('.dcf-storyboard-tutorial__bubble-primary');
+      expect(button).not.toBeNull();
+      const rules = Array.from(document.styleSheets).flatMap((sheet) => Array.from(sheet.cssRules));
+      const primary = rules.find(
+        (rule) => rule instanceof CSSStyleRule && rule.selectorText === '.dcf-storyboard-tutorial__bubble-primary'
+      ) as CSSStyleRule;
+      expect(primary.style.getPropertyValue('background')).toBe('var(--dcf-color-primary)');
+      expect(primary.style.getPropertyValue('border-color')).toBe('var(--dcf-color-primary)');
+      expect(primary.style.getPropertyValue('color')).toBe('var(--color-white)');
+      const highlight = rules.find(
+        (rule) => rule instanceof CSSStyleRule && rule.selectorText === '.dcf-storyboard-tutorial__target--highlighted'
+      ) as CSSStyleRule;
+      expect(highlight.style.getPropertyValue('outline')).toBe('2px solid var(--dcf-color-primary)');
+    });
   });
 
   describe('interaction blocking', () => {
@@ -148,9 +222,9 @@ describe('StoryboardTutorialComponent', () => {
 
       expect(target.getAttribute(TUTORIAL_WHITELIST_ATTRIBUTE)).toBe('true');
       expect(target.style.pointerEvents).toBe('auto');
-      expect(component.overlayRef?.nativeElement.style.clipPath).toContain('polygon(evenodd');
-      expect(component.overlayRef?.nativeElement.style.clipPath).toContain('10px 20px');
-      expect(component.overlayRef?.nativeElement.style.clipPath).toContain('110px 70px');
+      expect(component['overlayRef']()?.nativeElement.style.clipPath).toContain('polygon(evenodd');
+      expect(component['overlayRef']()?.nativeElement.style.clipPath).toContain('10px 20px');
+      expect(component['overlayRef']()?.nativeElement.style.clipPath).toContain('110px 70px');
     });
 
     it('leaves every element unmarked when a step has no whitelist', async () => {
@@ -159,7 +233,7 @@ describe('StoryboardTutorialComponent', () => {
 
       expect(target.getAttribute(TUTORIAL_WHITELIST_ATTRIBUTE)).toBeNull();
       expect(target.style.pointerEvents).toBe('');
-      expect(component.overlayRef?.nativeElement.style.clipPath).toBe('');
+      expect(component['overlayRef']()?.nativeElement.style.clipPath).toBe('');
     });
 
     it('clears the whitelist attribute and overlay clip-path on end', async () => {
@@ -173,8 +247,10 @@ describe('StoryboardTutorialComponent', () => {
       fixture.detectChanges();
 
       expect(target.getAttribute(TUTORIAL_WHITELIST_ATTRIBUTE)).toBeNull();
-      expect(component.overlayRef?.nativeElement.style.clipPath).toBe('');
-      expect(fixture.nativeElement.classList.contains(TUTORIAL_ACTIVE_CLASS)).toBe(false);
+      expect(component['overlayRef']()?.nativeElement.style.clipPath).toBe('');
+      expect(
+        fixture.nativeElement.querySelector('.dcf-storyboard-tutorial')?.classList.contains(TUTORIAL_ACTIVE_CLASS)
+      ).toBe(false);
     });
 
     it('clears the whitelist attribute and overlay clip-path on abort', async () => {
@@ -187,7 +263,7 @@ describe('StoryboardTutorialComponent', () => {
       fixture.detectChanges();
 
       expect(target.getAttribute(TUTORIAL_WHITELIST_ATTRIBUTE)).toBeNull();
-      expect(component.overlayRef?.nativeElement.style.clipPath).toBe('');
+      expect(component['overlayRef']()?.nativeElement.style.clipPath).toBe('');
     });
   });
 
@@ -245,7 +321,7 @@ describe('StoryboardTutorialComponent', () => {
 
   describe('bubble navigation controls', () => {
     function bubble(): HTMLElement {
-      const element = component.messageHostRef?.nativeElement.querySelector<HTMLElement>(
+      const element = component['messageHostRef']()?.nativeElement.querySelector<HTMLElement>(
         `.${TUTORIAL_BUBBLE_CLASS}`
       );
       if (!element) throw new Error('bubble not rendered');
@@ -271,9 +347,7 @@ describe('StoryboardTutorialComponent', () => {
     }
 
     function progressText(): string | null {
-      return (
-        bubble().querySelector('.dcf-storyboard-tutorial__bubble-progress')?.textContent ?? null
-      );
+      return bubble().querySelector('.dcf-storyboard-tutorial__bubble-progress')?.textContent ?? null;
     }
 
     async function flush(): Promise<void> {
@@ -285,7 +359,11 @@ describe('StoryboardTutorialComponent', () => {
     it('advances the active step when the bubble Next control is clicked', async () => {
       await boot({
         id: 'bubble-next',
-        steps: [{ id: 's1', title: 'One' }, { id: 's2', title: 'Two' }, { id: 's3', title: 'Three' }],
+        steps: [
+          { id: 's1', title: 'One' },
+          { id: 's2', title: 'Two' },
+          { id: 's3', title: 'Three' },
+        ],
       });
       expect(progressText()).toBe('1 / 3');
       expect(previousButton().disabled).toBe(true);
@@ -319,7 +397,7 @@ describe('StoryboardTutorialComponent', () => {
     });
 
     it('emits finished(aborted) when the bubble Skip control is clicked', async () => {
-      const finished = jest.fn();
+      const finished = vi.fn();
       await boot({ id: 'bubble-skip', steps: [{ id: 's1' }, { id: 's2' }] });
       component.finished.subscribe(finished);
       expect(skipButton().textContent).toBe('Skip');
@@ -329,40 +407,6 @@ describe('StoryboardTutorialComponent', () => {
 
       expect(finished).toHaveBeenCalledWith('aborted');
       expect(component.isRunning()).toBe(false);
-    });
-
-    it('focuses the bubble, traps Tab, aborts on Escape and restores prior focus', async () => {
-      const opener = document.createElement('button');
-      opener.textContent = 'opener';
-      document.body.appendChild(opener);
-      opener.focus();
-      const finished = jest.fn();
-      try {
-        await boot({ id: 'bubble-focus', steps: [{ id: 's1' }, { id: 's2' }] });
-        await flush();
-        component.finished.subscribe(finished);
-
-        expect(document.activeElement).toBe(bubble());
-
-        const bubbleButtons = Array.from(
-          bubble().querySelectorAll<HTMLButtonElement>('button:not([disabled])')
-        );
-        bubbleButtons[bubbleButtons.length - 1].focus();
-        bubble().dispatchEvent(
-          new KeyboardEvent('keydown', { key: 'Tab', cancelable: true })
-        );
-        expect(document.activeElement).toBe(bubbleButtons[0]);
-
-        bubble().dispatchEvent(
-          new KeyboardEvent('keydown', { key: 'Escape', cancelable: true })
-        );
-        await flush();
-
-        expect(finished).toHaveBeenCalledWith('aborted');
-        expect(document.activeElement).toBe(opener);
-      } finally {
-        opener.remove();
-      }
     });
 
     it('shows Finish on a final step and reports the progress text', async () => {
@@ -389,6 +433,158 @@ describe('StoryboardTutorialComponent', () => {
       expect(component.active()?.id).toBe('s2');
       expect(advanceButton().textContent).toBe('Finish');
       expect(progressText()).toBe('2 / 2');
+    });
+
+    it('focuses the bubble, traps Tab, aborts on Escape and restores prior focus', async () => {
+      const opener = document.createElement('button');
+      document.body.appendChild(opener);
+      opener.focus();
+      const finished = vi.fn();
+      await boot({ id: 'bubble-focus', steps: [{ id: 's1' }, { id: 's2' }] });
+      component.finished.subscribe(finished);
+
+      expect(bubble().tabIndex).toBe(-1);
+      expect(document.activeElement).toBe(bubble());
+      const buttons = bubble().querySelectorAll<HTMLButtonElement>('button:not([disabled])');
+      buttons[buttons.length - 1].focus();
+      const tab = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+      bubble().dispatchEvent(tab);
+      expect(tab.defaultPrevented).toBe(true);
+      expect(document.activeElement).toBe(buttons[0]);
+
+      const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+      bubble().dispatchEvent(escape);
+      await flush();
+      expect(finished).toHaveBeenCalledWith('aborted');
+      expect(document.activeElement).toBe(opener);
+      opener.remove();
+    });
+  });
+
+  describe('bubble accessibility', () => {
+    function bubble(): HTMLElement {
+      const element = component['messageHostRef']()?.nativeElement.querySelector<HTMLElement>(
+        `.${TUTORIAL_BUBBLE_CLASS}`
+      );
+      if (!element) throw new Error('bubble not rendered');
+      return element;
+    }
+
+    function focusableButtons(): HTMLButtonElement[] {
+      return Array.from(bubble().querySelectorAll<HTMLButtonElement>('button:not([disabled])'));
+    }
+
+    async function flush(): Promise<void> {
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+    }
+
+    it('wraps Tab from the last button to the first', async () => {
+      await boot({ id: 'tab-wrap', steps: [{ id: 's1' }, { id: 's2' }] });
+      const buttons = focusableButtons();
+      buttons.at(-1)!.focus();
+      const event = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+      bubble().dispatchEvent(event);
+      expect(document.activeElement).toBe(buttons[0]);
+      expect(event.defaultPrevented).toBe(true);
+    });
+
+    it('wraps Shift+Tab from the first button to the last', async () => {
+      await boot({ id: 'shift-tab-wrap', steps: [{ id: 's1' }, { id: 's2' }] });
+      const buttons = focusableButtons();
+      buttons[0].focus();
+      const event = new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true });
+      bubble().dispatchEvent(event);
+      expect(document.activeElement).toBe(buttons.at(-1));
+      expect(event.defaultPrevented).toBe(true);
+    });
+
+    it('keeps Shift+Tab from the bubble itself inside the dialog', async () => {
+      await boot({ id: 'shift-tab-bubble', steps: [{ id: 's1' }, { id: 's2' }] });
+      const buttons = focusableButtons();
+      bubble().focus();
+      expect(document.activeElement).toBe(bubble());
+      const event = new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true });
+      bubble().dispatchEvent(event);
+      expect(document.activeElement).toBe(buttons.at(-1));
+      expect(event.defaultPrevented).toBe(true);
+    });
+
+    it('keeps focus on the bubble when no button is enabled', async () => {
+      await boot({ id: 'no-enabled-button', steps: [{ id: 's1' }, { id: 's2' }] });
+      bubble()
+        .querySelectorAll<HTMLButtonElement>('button')
+        .forEach((button) => (button.disabled = true));
+      bubble().focus();
+      const event = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+      bubble().dispatchEvent(event);
+      expect(document.activeElement).toBe(bubble());
+      expect(event.defaultPrevented).toBe(true);
+    });
+
+    it('moves focus to the first button when Tab is pressed from outside the bubble', async () => {
+      await boot({ id: 'tab-from-outside', steps: [{ id: 's1' }, { id: 's2' }] });
+      const outside = document.createElement('button');
+      document.body.appendChild(outside);
+      outside.focus();
+      const event = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+      bubble().dispatchEvent(event);
+      expect(document.activeElement).toBe(focusableButtons()[0]);
+      expect(event.defaultPrevented).toBe(true);
+      outside.remove();
+    });
+
+    it('aborts on Escape and emits aborted', async () => {
+      const finished = vi.fn();
+      await boot({ id: 'escape-abort', steps: [{ id: 's1' }, { id: 's2' }] });
+      component.finished.subscribe(finished);
+      bubble().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+      await flush();
+      expect(finished).toHaveBeenCalledWith('aborted');
+    });
+
+    it('restores prior focus on finish', async () => {
+      const opener = document.createElement('button');
+      document.body.appendChild(opener);
+      opener.focus();
+      await boot({ id: 'restore-finish', steps: [{ id: 's1' }] });
+      component.end();
+      await flush();
+      expect(document.activeElement).toBe(opener);
+      opener.remove();
+    });
+
+    it('restores prior focus on abort', async () => {
+      const opener = document.createElement('button');
+      document.body.appendChild(opener);
+      opener.focus();
+      await boot({ id: 'restore-abort', steps: [{ id: 's1' }] });
+      component.abort();
+      await flush();
+      expect(document.activeElement).toBe(opener);
+      opener.remove();
+    });
+
+    it('restores prior focus on destroy', async () => {
+      const opener = document.createElement('button');
+      document.body.appendChild(opener);
+      opener.focus();
+      await boot({ id: 'restore-destroy', steps: [{ id: 's1' }] });
+      fixture.destroy();
+      expect(document.activeElement).toBe(opener);
+      opener.remove();
+    });
+
+    it('does not focus a disconnected opener', async () => {
+      const opener = document.createElement('button');
+      document.body.appendChild(opener);
+      opener.focus();
+      await boot({ id: 'disconnected-opener', steps: [{ id: 's1' }] });
+      opener.remove();
+      component.abort();
+      await flush();
+      expect(document.activeElement).not.toBe(opener);
     });
   });
 
@@ -468,7 +664,7 @@ describe('StoryboardTutorialComponent', () => {
         steps: [{ id: 's1' }, { id: 's2' }],
       });
 
-      const close = component.messageHostRef?.nativeElement.querySelector<HTMLButtonElement>(
+      const close = component['messageHostRef']()?.nativeElement.querySelector<HTMLButtonElement>(
         '.dcf-storyboard-tutorial__bubble-close'
       );
       expect(close).toBeTruthy();
@@ -568,10 +764,8 @@ describe('StoryboardTutorialComponent', () => {
       expect(new FadeFocusStrategy().name).toBe('fade');
       expect(new HighlightFocusStrategy().name).toBe('highlight');
       expect(new BubbleMessageStrategy().name).toBe('bubble');
-      expect(component.overlayRef?.nativeElement.classList.contains(TUTORIAL_FADE_CLASS)).toBe(true);
-      expect(
-        component.messageHostRef?.nativeElement.querySelector(`.${TUTORIAL_BUBBLE_CLASS}`)
-      ).toBeTruthy();
+      expect(component['overlayRef']()?.nativeElement.classList.contains(TUTORIAL_FADE_CLASS)).toBe(true);
+      expect(component['messageHostRef']()?.nativeElement.querySelector(`.${TUTORIAL_BUBBLE_CLASS}`)).toBeTruthy();
     });
 
     it('applies the highlight classes when a step overrides with a highlight strategy', async () => {
@@ -590,8 +784,8 @@ describe('StoryboardTutorialComponent', () => {
 
       await boot(scenario);
 
-      expect(component.overlayRef?.nativeElement.classList.contains(TUTORIAL_HIGHLIGHT_CLASS)).toBe(true);
-      expect(component.overlayRef?.nativeElement.classList.contains(TUTORIAL_FADE_CLASS)).toBe(false);
+      expect(component['overlayRef']()?.nativeElement.classList.contains(TUTORIAL_HIGHLIGHT_CLASS)).toBe(true);
+      expect(component['overlayRef']()?.nativeElement.classList.contains(TUTORIAL_FADE_CLASS)).toBe(false);
       expect(target.classList.contains(TUTORIAL_HIGHLIGHT_TARGET_CLASS)).toBe(true);
       expect(target.classList.contains(TUTORIAL_FADE_TARGET_CLASS)).toBe(false);
     });
@@ -599,9 +793,9 @@ describe('StoryboardTutorialComponent', () => {
 
   describe('lifecycle', () => {
     it('emits started, stepped and finished(completed) across a run', async () => {
-      const started = jest.fn();
-      const stepped = jest.fn();
-      const finished = jest.fn();
+      const started = vi.fn();
+      const stepped = vi.fn();
+      const finished = vi.fn();
       const scenario: StoryboardTutorialScenario<Ctx> = {
         id: 'lifecycle',
         steps: [{ id: 's1' }, { id: 's2' }],
@@ -628,7 +822,7 @@ describe('StoryboardTutorialComponent', () => {
     });
 
     it('emits finished(aborted) on abort', async () => {
-      const finished = jest.fn();
+      const finished = vi.fn();
       await boot({ id: 'aborted', steps: [{ id: 's1' }, { id: 's2' }] });
       component.finished.subscribe(finished);
 
@@ -642,13 +836,13 @@ describe('StoryboardTutorialComponent', () => {
     });
 
     it('emits started exactly once for the initial autoStart', async () => {
-      const started = jest.fn();
+      const started = vi.fn();
       const scenario: StoryboardTutorialScenario<Ctx> = {
         id: 'auto-start',
         steps: [{ id: 's1' }, { id: 's2' }],
       };
 
-      fixture = TestBed.createComponent(StoryboardTutorialComponent);
+      fixture = TestBed.createComponent(DcfStoryboardTutorialComponent);
       component = fixture.componentInstance;
       component.started.subscribe(started);
       fixture.componentRef.setInput('scenario', scenario);
@@ -682,8 +876,8 @@ describe('StoryboardTutorialComponent', () => {
       expect(service.active()?.id).toBe('s2');
       expect(service.isRunning()).toBe(true);
 
-      const resumedStarted = jest.fn();
-      fixture = TestBed.createComponent(StoryboardTutorialComponent);
+      const resumedStarted = vi.fn();
+      fixture = TestBed.createComponent(DcfStoryboardTutorialComponent);
       component = fixture.componentInstance;
       component.started.subscribe(resumedStarted);
       fixture.componentRef.setInput('scenario', scenario);
@@ -694,7 +888,9 @@ describe('StoryboardTutorialComponent', () => {
       fixture.detectChanges();
 
       expect(service.active()?.id).toBe('s2');
-      expect(fixture.nativeElement.classList.contains(TUTORIAL_ACTIVE_CLASS)).toBe(true);
+      expect(
+        fixture.nativeElement.querySelector('.dcf-storyboard-tutorial')?.classList.contains(TUTORIAL_ACTIVE_CLASS)
+      ).toBe(true);
       expect(resumedStarted).toHaveBeenCalledTimes(1);
     });
 
@@ -727,5 +923,24 @@ describe('StoryboardTutorialComponent', () => {
       reloaded.clearPersisted();
       expect(sessionStorage.getItem(TUTORIAL_STORAGE_KEY)).toBeNull();
     });
+  });
+  it('ignores malformed snapshots and keeps the normal auto-start behavior', async () => {
+    sessionStorage.setItem(TUTORIAL_STORAGE_KEY, '{invalid');
+    const service = new StoryboardTutorialService<Ctx>();
+    const scenario: StoryboardTutorialScenario<Ctx> = { id: 'invalid-snapshot', steps: [{ id: 'first' }] };
+    service.bind(scenario, { autoStart: true, persist: false });
+    expect(service.active()?.id).toBe('first');
+  });
+
+  it('keeps scenario binding compatible and exposes writable handler registries', () => {
+    fixture = TestBed.createComponent(DcfStoryboardTutorialComponent);
+    component = fixture.componentInstance;
+    const scenario: StoryboardTutorialScenario<Ctx> = { id: 'model-route', steps: [] };
+    component.scenario.set(scenario);
+    component.handlers.set({ render: vi.fn() });
+    component.events.set({});
+    expect(component.scenario()).toBe(scenario);
+    expect(component.handlers()).toHaveProperty('render');
+    expect(component.events()).toEqual({});
   });
 });

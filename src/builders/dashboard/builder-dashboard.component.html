@@ -1,0 +1,300 @@
+<section [class]="elementClass">
+  @if (isDelete()) {
+    <div [class]="theme.delete">
+      <div [class]="theme.confirmCard">
+        <h2 [class]="theme.confirmTitle">
+          {{ 'component.dashboard.deleteTitle' | translate }}
+        </h2>
+        <p [class]="theme.confirmText">
+          {{ 'component.dashboard.deleteConfirm' | translate }}
+        </p>
+        <div [class]="theme.confirmActions">
+          <ngx-decaf-button
+            fill="clear"
+            color="default"
+            (clickEvent)="handleReset()"
+          >
+            {{ 'component.dashboard.cancel' | translate }}
+          </ngx-decaf-button>
+          <ngx-decaf-button
+            color="danger"
+            (clickEvent)="handleDelete()"
+          >
+            {{ 'component.dashboard.delete' | translate }}
+          </ngx-decaf-button>
+        </div>
+      </div>
+    </div>
+  } @else if (isEditing()) {
+    <div [class]="theme.editor">
+      <aside [class]="theme.palette">
+        <h2 [class]="theme.paletteHeading">
+          <span
+            [class]="theme.paletteIcon"
+            aria-hidden="true"
+          >
+            <ngx-decaf-icon
+              [name]="panel() === 'settings' ? 'ti-settings' : 'ti-layout-grid'"
+              [size]="18"
+            />
+          </span>
+          {{
+            (panel() === 'settings'
+              ? 'component.dashboard.settings'
+              : 'component.dashboard.palette'
+            ) | translate
+          }}
+          <ngx-decaf-button
+            fill="clear"
+            color="default"
+            size="small"
+            [className]="theme.paletteToggle"
+            [attr.aria-label]="
+              (panel() === 'settings'
+                ? 'component.dashboard.palette'
+                : 'component.dashboard.settings'
+              ) | translate
+            "
+            (clickEvent)="togglePanel()"
+          >
+            <ngx-decaf-icon
+              [name]="panel() === 'settings' ? 'ti-layout-grid' : 'ti-settings'"
+              [size]="16"
+              aria-hidden="true"
+            />
+          </ngx-decaf-button>
+        </h2>
+
+        @if (panel() === 'settings') {
+          <div [class]="theme.settingsGroup">
+            <div class="flex items-center gap-2">
+              <ngx-decaf-checkbox
+                [value]="allowDuplicates()"
+                [checked]="allowDuplicates()"
+                (changeEvent)="handleDuplicatesChange($event)"
+              />
+              <span [class]="theme.settingsLabel">
+                {{ 'component.dashboard.duplicates' | translate }}
+                <span
+                  [class]="theme.settingsHelp"
+                  tabindex="0"
+                  [ngx-decaf-tooltip]="
+                    'component.dashboard.duplicates_help' | translate
+                  "
+                >
+                  <ngx-decaf-icon
+                    name="ti-info-circle"
+                    [size]="14"
+                    aria-hidden="true"
+                  />
+                </span>
+              </span>
+            </div>
+            <div class="flex items-center gap-2">
+              <ngx-decaf-checkbox
+                [value]="showGrid()"
+                [checked]="showGrid()"
+                (changeEvent)="handleShowGridChange($event)"
+              />
+              <span [class]="theme.settingsLabel">
+                {{ 'component.dashboard.grid_lines' | translate }}
+                <span
+                  [class]="theme.settingsHelp"
+                  tabindex="0"
+                  [ngx-decaf-tooltip]="
+                    'component.dashboard.grid_lines_help' | translate
+                  "
+                >
+                  <ngx-decaf-icon
+                    name="ti-info-circle"
+                    [size]="14"
+                    aria-hidden="true"
+                  />
+                </span>
+              </span>
+            </div>
+            <span [class]="theme.settingsLabel">
+              {{ 'component.dashboard.gap' | translate }}
+              <span
+                [class]="theme.settingsHelp"
+                tabindex="0"
+                [ngx-decaf-tooltip]="'component.dashboard.gap_help' | translate"
+              >
+                <ngx-decaf-icon
+                  name="ti-info-circle"
+                  [size]="14"
+                  aria-hidden="true"
+                />
+              </span>
+            </span>
+            <ngx-decaf-select
+              [options]="gapOptions"
+              [value]="gap()"
+              (changeEvent)="handleGapChange($event)"
+            />
+            <span [class]="theme.settingsLabel">
+              {{ 'component.dashboard.cols' | translate }}
+              <span
+                [class]="theme.settingsHelp"
+                tabindex="0"
+                [ngx-decaf-tooltip]="
+                  'component.dashboard.cols_help' | translate
+                "
+              >
+                <ngx-decaf-icon
+                  name="ti-info-circle"
+                  [size]="14"
+                  aria-hidden="true"
+                />
+              </span>
+            </span>
+            <ngx-decaf-select
+              [options]="colsOptions"
+              [value]="gridCols()"
+              (changeEvent)="handleColsChange($event)"
+            />
+            <span [class]="theme.settingsLabel">
+              {{ 'component.dashboard.density' | translate }}
+              <span
+                [class]="theme.settingsHelp"
+                tabindex="0"
+                [ngx-decaf-tooltip]="
+                  'component.dashboard.density_help' | translate
+                "
+              >
+                <ngx-decaf-icon
+                  name="ti-info-circle"
+                  [size]="14"
+                  aria-hidden="true"
+                />
+              </span>
+            </span>
+            <ngx-decaf-select
+              [options]="densityOptions"
+              [value]="density()"
+              (changeEvent)="handleDensityChange($event)"
+            />
+            <span [class]="theme.settingsLabel">
+              {{ 'component.dashboard.layout' | translate }}
+              <span
+                [class]="theme.settingsHelp"
+                tabindex="0"
+                [ngx-decaf-tooltip]="
+                  'component.dashboard.layout_help' | translate
+                "
+              >
+                <ngx-decaf-icon
+                  name="ti-info-circle"
+                  [size]="14"
+                  aria-hidden="true"
+                />
+              </span>
+            </span>
+            <ngx-decaf-select
+              [options]="layoutOptions"
+              [value]="layout()"
+              (changeEvent)="handleLayoutChange($event)"
+            />
+          </div>
+        } @else if (palette().length) {
+          <div [class]="theme.paletteItems">
+            @for (entry of paletteView(); track entry.tag) {
+              <ngx-decaf-button
+                fill="outline"
+                color="default"
+                class="dcf-builder-dashboard-palette-drag"
+                [className]="theme.paletteItem"
+                [disabled]="isEntryDisabled(entry.tag)"
+                [attr.data-tag]="entry.tag"
+                [attr.gs-w]="1"
+                [attr.gs-h]="entry.defaultSize.rows"
+                (clickEvent)="handleAddFromPalette(entry)"
+              >
+                <ngx-decaf-icon
+                  name="ti-layout-grid"
+                  [size]="18"
+                  aria-hidden="true"
+                />
+                <span>{{ entry.label || entry.name | translate }}</span>
+              </ngx-decaf-button>
+            }
+          </div>
+        } @else {
+          <p [class]="theme.paletteEmpty">
+            {{ 'component.dashboard.emptyPalette' | translate }}
+          </p>
+        }
+      </aside>
+
+      <div [class]="theme.workspace">
+        <div [class]="theme.configSummary">
+          @for (item of settingsSummary(); track item.labelKey) {
+            <span [class]="theme.configSummaryItem">
+              <ngx-decaf-icon
+                [name]="item.icon"
+                [size]="14"
+                aria-hidden="true"
+              />
+              {{ item.labelKey | translate }}:
+              {{ item.valueKey | translate }}
+            </span>
+          }
+        </div>
+        <div [class]="theme.canvasWrap">
+          <div
+            #gridEl
+            class="grid-stack"
+            [class]="theme.canvas"
+            role="group"
+            [attr.aria-label]="'component.dashboard.canvas' | translate"
+          ></div>
+        </div>
+
+        <div [class]="theme.actions">
+          <ngx-decaf-button
+            fill="clear"
+            color="default"
+            [className]="theme.closeButton"
+            (clickEvent)="handleExitEditMode()"
+          >
+            {{ 'component.dashboard.close' | translate }}
+          </ngx-decaf-button>
+          <ngx-decaf-button (clickEvent)="handleSave()">
+            <ngx-decaf-icon
+              name="ti-device-floppy"
+              [size]="18"
+              aria-hidden="true"
+            />
+            {{ 'component.dashboard.save' | translate }}
+          </ngx-decaf-button>
+        </div>
+      </div>
+    </div>
+  } @else {
+    <div [class]="theme.read">
+      @if (viewModel(); as model) {
+        <ngx-decaf-renderer
+          [model]="model"
+          [operation]="operation()"
+        />
+      }
+    </div>
+    <button
+      type="button"
+      [ngClass]="[
+        theme.editButton,
+        theme.editButtonPositions[buttonEditPosition()],
+      ]"
+      (click)="handleEnterEditMode()"
+    >
+      <ngx-decaf-icon
+        name="ti-settings"
+        [size]="20"
+        aria-hidden="true"
+      />
+      <span [class]="theme.editButtonLabel">
+        {{ 'component.dashboard.edit_dashboard' | translate }}
+      </span>
+    </button>
+  }
+</section>

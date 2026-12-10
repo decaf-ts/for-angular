@@ -1,0 +1,69 @@
+# DcfMathInputComponent (`ngx-decaf-math-input`)
+
+Guide for LLM agents using this component. Read this before writing consumer code or
+touching the component internals.
+
+## What it is
+
+LaTeX formula input backed by [MathLive](https://mathlive.io). Wraps the `<math-field>`
+custom element, loaded after the first render through a dynamic `import('mathlive')`.
+The package is a declared dependency. If the import fails, the field stays inert and the
+component does not throw. Extends `DcfInputFieldComponent`, so it inherits the input field
+contract and appearance, and is registered for dynamic rendering via `@Dynamic()`.
+
+The component loads MathLive's font stylesheet and enables static fonts itself; consumers
+need no global stylesheet or CSS variable setup. See [`../README.md`](../README.md).
+
+## Consumer API
+
+```html
+<ngx-decaf-math-input
+  [(value)]="latex"                  <!-- inherited model, type unknown; LaTeX string in practice -->
+  [name]="'formula'" [label]="'Formula'"
+  [placeholder]="'Type a formula'"   <!-- raw string passed to MathLive -->
+  [required]="true" [disabled]="false" [readonly]="false"
+  [hint]="'Enter a formula'" [helperText]="'Optional help text'"
+  [size]="'large'"                   <!-- small | default | large; defaults to large -->
+  [error]="false" [success]="false"
+  (inputEvent)="onInput($event)"     <!-- inherited { value, event } output -->
+/>
+```
+
+- The inherited `value` model is typed `unknown`; its value is a LaTeX string in
+  normal use. Input edits update it and emit the inherited `inputEvent`.
+- `size` uses the input field scale and classes, but defaults to `'large'`.
+- `elementClass` combines the input field classes with `mathInputTheme.field` and is
+  bound to `<math-field>`. The template theme property is the inherited `theme` slot.
+- `disabled || readonly` sets MathLive's `readOnly` property.
+- The component declares `schemas: []`; it does not add `CUSTOM_ELEMENTS_SCHEMA`.
+
+### Behavior contracts
+
+- The initial value is pushed through MathLive commands even when the custom
+  element already holds the same string, so its rendered formula cannot remain
+  blank. Later external `value` writes are pushed only when they differ.
+- `placeholder`, `readOnly` and `mathVirtualKeyboardPolicy='manual'` are synchronized
+  imperatively after MathLive loads and when the inherited inputs change.
+- SCSS styles MathLive through CSS custom properties (including caret, selection,
+  placeholder, UI font size and line height) and the `menu-toggle` and
+  `virtual-keyboard-toggle` parts. MathLive exposes no input for swapping those icons.
+
+## Gotchas (do not regress)
+
+1. **Do not type the field against `import('mathlive')` types** — the structural
+   `IMathfieldElementLike` interface keeps MathLive types out of the public API.
+2. The dynamic import failure is swallowed on purpose; do not "fix" the empty catch.
+3. Attribute sync is imperative on the custom element. Keep placeholder and read-only
+   synchronization in `syncAttributes()`.
+4. The placeholder is resolved imperatively (the `<math-field>` template never pipes
+   `translate`): `syncAttributes()` translates the key when `translatable` is on and the
+   constructor re-resolves it on `onLangChange` (searchbar pattern, L-064). Model routes pass
+   translation keys as props. Proof: "translates a placeholder key on the field" in the spec.
+
+## Testing
+
+Spec: `math-input.component.spec.ts` — creation, field render, LaTeX input and two-way
+value, placeholder/disabled sync, translated placeholder keys, inherited theme + `className`
+classes, translated `aria-label`, inherited `IDecafComponent` signals and dark-palette wiring.
+
+Stories: `src/stories/math-input.stories.ts`.

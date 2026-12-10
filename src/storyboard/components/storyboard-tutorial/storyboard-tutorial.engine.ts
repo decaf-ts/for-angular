@@ -1,5 +1,5 @@
 /**
- * @module module:lib/components/storyboard-tutorial/storyboard-tutorial.engine
+ * @module module:storyboard/components/storyboard-tutorial/storyboard-tutorial.engine
  * @description Framework-agnostic storyboard tutorial engine.
  * @summary Runs a scenario as an ordered list of steps. Each step receives the
  * whole state output by the previous step (step 1 receives the scenario's initial
@@ -27,7 +27,7 @@ import type {
  * @summary Keeps the engine deterministic and testable: tests can supply a fake
  * clock and advance it without waiting on real time.
  * @interface StoryboardTutorialClock
- * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.engine
+ * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.engine
  */
 export interface StoryboardTutorialClock {
   /** Returns the current time in milliseconds. */
@@ -40,7 +40,7 @@ export interface StoryboardTutorialClock {
 
 /**
  * @description Default clock backed by `Date.now` and the global timers.
- * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.engine
+ * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.engine
  */
 export const defaultStoryboardTutorialClock: StoryboardTutorialClock = {
   now: () => Date.now(),
@@ -54,7 +54,7 @@ export const defaultStoryboardTutorialClock: StoryboardTutorialClock = {
  * stops) and the new status, on every engine transition.
  * @typedef {Function} StoryboardTutorialChangeListener
  * @template C the tutorial context type
- * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.engine
+ * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.engine
  */
 export type StoryboardTutorialChangeListener<C extends TutorialContext = TutorialContext> = (
   state: StoryboardTutorialState<C> | null,
@@ -67,7 +67,7 @@ export type StoryboardTutorialChangeListener<C extends TutorialContext = Tutoria
  * before it, so {@link StoryboardTutorialEngine.previous} can restore both.
  * @interface HistoryEntry
  * @template C the tutorial context type
- * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.engine
+ * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.engine
  */
 interface HistoryEntry<C extends TutorialContext> {
   state: StoryboardTutorialState<C>;
@@ -82,11 +82,11 @@ interface HistoryEntry<C extends TutorialContext> {
  * restore logic unit-testable in isolation.
  * @class StoryboardTutorialEngine
  * @template C the tutorial context type
- * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.engine
+ * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.engine
  */
-export class StoryboardTutorialEngine<C extends TutorialContext = TutorialContext>
-  implements StoryboardTutorialControls<C>
-{
+export class StoryboardTutorialEngine<
+  C extends TutorialContext = TutorialContext,
+> implements StoryboardTutorialControls<C> {
   /** Registered scenarios, keyed by id, used to restore persisted runs. */
   private readonly registry = new Map<string, StoryboardTutorialScenario<C>>();
 
@@ -121,7 +121,7 @@ export class StoryboardTutorialEngine<C extends TutorialContext = TutorialContex
    * @description Creates an engine instance.
    * @param onChange optional listener notified on every state/status transition.
    * @param clock injectable time source; defaults to the global timers.
-   * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.engine
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.engine
    */
   constructor(
     private readonly onChange?: StoryboardTutorialChangeListener<C>,
@@ -149,7 +149,7 @@ export class StoryboardTutorialEngine<C extends TutorialContext = TutorialContex
    * rebuilt after a hard reload, once the host re-supplies the scenario.
    * @param scenario the scenario to register.
    * @returns the registered scenario.
-   * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.engine
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.engine
    */
   register(scenario: StoryboardTutorialScenario<C>): StoryboardTutorialScenario<C> {
     if (!scenario?.id) throw new BadRequestError('A storyboard tutorial scenario requires an id');
@@ -161,7 +161,7 @@ export class StoryboardTutorialEngine<C extends TutorialContext = TutorialContex
    * @description Resolves a registered scenario by id.
    * @param id the scenario id.
    * @returns the registered scenario or undefined.
-   * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.engine
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.engine
    */
   registered(id: string): StoryboardTutorialScenario<C> | undefined {
     return this.registry.get(id);
@@ -175,16 +175,11 @@ export class StoryboardTutorialEngine<C extends TutorialContext = TutorialContex
    * @param scenarioOrId the scenario instance or a registered scenario id.
    * @param context optional initial context overriding the scenario's own context.
    * @returns the initial storyboard state.
-   * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.engine
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.engine
    */
-  start(
-    scenarioOrId: StoryboardTutorialScenario<C> | string,
-    context?: C
-  ): StoryboardTutorialState<C> {
-    const scenario =
-      typeof scenarioOrId === 'string' ? this.registry.get(scenarioOrId) : this.register(scenarioOrId);
-    if (!scenario)
-      throw new NotFoundError(`Storyboard tutorial scenario "${String(scenarioOrId)}" is not registered`);
+  start(scenarioOrId: StoryboardTutorialScenario<C> | string, context?: C): StoryboardTutorialState<C> {
+    const scenario = typeof scenarioOrId === 'string' ? this.registry.get(scenarioOrId) : this.register(scenarioOrId);
+    if (!scenario) throw new NotFoundError(`Storyboard tutorial scenario "${String(scenarioOrId)}" is not registered`);
 
     this.scenario = scenario;
     this.history = [];
@@ -211,7 +206,7 @@ export class StoryboardTutorialEngine<C extends TutorialContext = TutorialContex
    * @param scenario the scenario to restore against.
    * @param snapshot the persisted state snapshot.
    * @returns the restored storyboard state.
-   * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.engine
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.engine
    */
   restore(
     scenario: StoryboardTutorialScenario<C>,
@@ -244,7 +239,7 @@ export class StoryboardTutorialEngine<C extends TutorialContext = TutorialContex
    * before advancing. A returned state that keeps the executed step active is
    * rejected as a non-advancing loop.
    * @returns the resulting state, or null when the tutorial has ended.
-   * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.engine
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.engine
    */
   async next(): Promise<StoryboardTutorialState<C> | null> {
     const state = this.current;
@@ -286,7 +281,7 @@ export class StoryboardTutorialEngine<C extends TutorialContext = TutorialContex
    * elapses. `next()` remains the explicit, unconditional navigation control.
    * @param reason why the completion is being requested; defaults to `external`.
    * @returns true when the step advanced, false when deferred or ignored.
-   * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.engine
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.engine
    */
   async complete(reason: TutorialCompletionReason = 'external'): Promise<boolean> {
     const state = this.current;
@@ -318,7 +313,7 @@ export class StoryboardTutorialEngine<C extends TutorialContext = TutorialContex
    * @summary Restores the state captured before the last executed step. No-op
    * when there is no history.
    * @returns the restored state.
-   * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.engine
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.engine
    */
   previous(): StoryboardTutorialState<C> | null {
     const state = this.current;
@@ -336,7 +331,7 @@ export class StoryboardTutorialEngine<C extends TutorialContext = TutorialContex
    * @description Jumps to the step with the given id.
    * @param stepId the id of the step to jump to.
    * @returns the resulting state.
-   * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.engine
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.engine
    */
   goTo(stepId: string): StoryboardTutorialState<C> | null {
     const state = this.current;
@@ -354,7 +349,7 @@ export class StoryboardTutorialEngine<C extends TutorialContext = TutorialContex
   /**
    * @description Aborts the running tutorial.
    * @returns null, always.
-   * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.engine
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.engine
    */
   abort(): StoryboardTutorialState<C> | null {
     const state = this.current;
@@ -372,7 +367,7 @@ export class StoryboardTutorialEngine<C extends TutorialContext = TutorialContex
   /**
    * @description Ends the running tutorial successfully.
    * @returns null, always.
-   * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.engine
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.engine
    */
   end(): StoryboardTutorialState<C> | null {
     const state = this.current;
@@ -392,7 +387,7 @@ export class StoryboardTutorialEngine<C extends TutorialContext = TutorialContex
    * @summary Resets the fired/pending flags, records when the step became active
    * and schedules the auto-advance timer at `max(timeout, minTime)`. Called after
    * every state transition so a timeout is never carried over from a prior step.
-   * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.engine
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.engine
    */
   private armCompletion(): void {
     this.clearCompletionTimer();
@@ -417,7 +412,7 @@ export class StoryboardTutorialEngine<C extends TutorialContext = TutorialContex
 
   /**
    * @description Cancels the active auto-advance timer, when any.
-   * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.engine
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.engine
    */
   private clearCompletionTimer(): void {
     if (this.completionTimer === null) return;
@@ -427,7 +422,7 @@ export class StoryboardTutorialEngine<C extends TutorialContext = TutorialContex
 
   /**
    * @description Resolves the completion policy for a step against the scenario.
-   * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.engine
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.engine
    */
   private resolveCompletion(step: StoryboardTutorialStep<C>): TutorialCompletionConfig | undefined {
     return resolveTutorialCompletion(step, this.scenario ?? undefined);
@@ -439,7 +434,7 @@ export class StoryboardTutorialEngine<C extends TutorialContext = TutorialContex
    * @param step the executed step.
    * @param result the step's return value.
    * @returns the resulting whole storyboard state.
-   * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.engine
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.engine
    */
   private applyResult(
     state: StoryboardTutorialState<C>,
@@ -450,9 +445,7 @@ export class StoryboardTutorialEngine<C extends TutorialContext = TutorialContex
     if (Array.isArray(result.steps)) {
       const next = { ...state, ...result } as StoryboardTutorialState<C>;
       if (next.steps[0]?.id === step.id)
-        throw new InternalError(
-          `Storyboard tutorial step "${step.id}" returned a non-advancing storyboard`
-        );
+        throw new InternalError(`Storyboard tutorial step "${step.id}" returned a non-advancing storyboard`);
       return next;
     }
     return this.advance({ ...state, ...result } as StoryboardTutorialState<C>, step);
@@ -460,12 +453,9 @@ export class StoryboardTutorialEngine<C extends TutorialContext = TutorialContex
 
   /**
    * @description Consumes the active step and moves to the next one.
-   * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.engine
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.engine
    */
-  private advance(
-    state: StoryboardTutorialState<C>,
-    step: StoryboardTutorialStep<C>
-  ): StoryboardTutorialState<C> {
+  private advance(state: StoryboardTutorialState<C>, step: StoryboardTutorialStep<C>): StoryboardTutorialState<C> {
     return {
       ...state,
       steps: state.steps.slice(1),
@@ -476,7 +466,7 @@ export class StoryboardTutorialEngine<C extends TutorialContext = TutorialContex
 
   /**
    * @description Emits the current state/status to the host.
-   * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.engine
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.engine
    */
   private emit(status?: TutorialStatus): void {
     if (status) this.lastStatus = status;

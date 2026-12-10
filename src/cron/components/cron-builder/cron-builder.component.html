@@ -1,179 +1,189 @@
 <div
-  class="dcf-cron-builder"
-  role="group"
-  [class.dcf-readonly]="isReadOnlyOperation()"
+  [class]="elementClass"
   [class.dcf-cron-builder-compact]="compact()"
-  [class.dcf-cron-builder-disabled]="disabled() && !isReadOnlyOperation()"
+  role="group"
 >
   @if (isReadOnlyOperation()) {
-    <ion-item class="dcf-input-item read">
-      <ion-label [id]="name">
-        @if (refreshing) {
-          <ion-skeleton-text [animated]="true" />
-        } @else {
-          {{ label() | translate }}
-          <br />
-          <code [class.dcf-empty]="!value()?.length">{{ value() || '-' }}</code>
-          @if (describeCron() && value()) {
-            <br />
-            <p class="dcf-cron-builder-description">{{ describeValue() }}</p>
-          }
-        }
-      </ion-label>
-    </ion-item>
+    <div [class]="theme.readonlyGroup">
+      <span [class]="theme.readonlyLabel">
+        {{ label() | translate }}
+      </span>
+      <code [class]="theme.readonlyCode">{{ value() || '-' }}</code>
+      @if (describeCron() && value()) {
+        <p [class]="theme.readonlyDescription">{{ describeValue() }}</p>
+      }
+    </div>
   } @else {
     <div class="dcf-cron-builder-presets">
       @if (!compact()) {
-        <p class="dcf-cron-builder-label">
+        <p [class]="theme.presetsTitle">
           {{ 'component.cron_builder.quick_presets' | translate }}
         </p>
       }
-      <div class="dcf-grid-fields presets">
+      <div [class]="theme.presetsGrid">
         @for (field of fields(); track $index) {
-          @let fieldValue = getFieldValue(field);
-          @let step = stepValue(field);
+          @let fieldValue = fieldValues()[field];
           @let every = isEvery(field);
+          @let step = stepValue(field);
 
-          @if (field === 'hour' || field === (compact() ? 'day' : 'minute')) {
-            <div>
-              <div class="dcf-cron-builder-preset">
-                <button type="button"
-                  class="dcf-every"
-                  (click)="toggleEvery(field)"
-                  [class.dcf-color-primary]="every"
+          @if (
+            (field === 'hour' || field === (compact() ? 'day' : 'minute')) &&
+            !isPresetHidden(field === 'minute' ? 'minutes' : 'hour')
+          ) {
+            <div [class]="compact() ? theme.presetCardCompact : theme.presetCard">
+              <div class="flex items-center justify-between">
+                <button
+                  type="button"
                   [attr.aria-pressed]="every"
-                  [ngx-decaf-tooltip]="
-                    'component.cron_builder.enable_step' | translate
+                  [ngClass]="
+                    every
+                      ? theme.everyToggleActive
+                      : theme.everyToggle
                   "
+                  (click)="toggleEvery(field)"
                 >
                   {{ 'component.cron_builder.every' | translate }}
                 </button>
-
-                <div class="dcf-flex dcf-flex-middle">
-                  <input
-                    #everyHourInput
-                    type="text"
-                    minlength="1"
-                    [pattern]="field === 'hour' ? '[0-9.,]+' : '[0-9]+'"
-                    [maxlength]="field === 'hour' ? 4 : 2"
-                    class="dcf-cron-builder-preset-input"
-                    [value]="step"
-                    [disabled]="disabled()"
-                    [attr.aria-label]="('component.cron_builder.step_value.' + field) | translate"
-                    [attr.inputmode]="field === 'hour' ? 'decimal' : 'numeric'"
-                    (input)="applyStep(field, $any($event.target).value)"
-                  />
-                  <div class="dcf-input-controls">
-                    <button type="button"
-                      [attr.aria-label]="'component.cron_builder.increment' | translate"
-                      (click)="applyStep(field, +step + (field === 'hour' ? 0.5 : 1))"
-                    >
-                      <span
-                        class="ti ti-chevron-up"
-                        aria-hidden="true"
-                      ></span>
-                    </button>
-                    <button type="button"
-                      [attr.aria-label]="'component.cron_builder.decrement' | translate"
-                      (click)="applyStep(field, +step - (field === 'hour' ? 0.5 : 1))"
-                    >
-                      <span
-                        class="ti ti-chevron-down"
-                        aria-hidden="true"
-                      ></span>
-                    </button>
-                  </div>
-                </div>
-                <span>{{ 'component.cron_builder.' + (field === 'day' ? 'days' : field) | translate }}</span>
+                <span [class]="theme.presetHint">
+                  {{
+                    'component.cron_builder.' + (field === 'day' ? 'days' : field)
+                      | translate
+                  }}
+                </span>
               </div>
-            </div>
-          }
-          @if (field === (compact() ? 'minute' : 'day')) {
-            <div>
-              <div class="dcf-cron-builder-preset selectable">
-                <div>
-                  <ion-select
-                    [label]="(compact() ? 'component.cron_builder.at' : 'component.cron_builder.daily_at') | translate"
-                    interface="popover"
-                    [value]="atValue()"
-                    placeholder="--:--"
-                    fill="clear"
+              <div class="flex items-center gap-2">
+                <input
+                  type="text"
+                  [attr.inputmode]="field === 'hour' ? 'decimal' : 'numeric'"
+                  [pattern]="field === 'hour' ? '[0-9.,]+' : '[0-9]+'"
+                  [maxlength]="field === 'hour' ? 4 : 2"
+                  [class]="theme.presetInput"
+                  [value]="step"
+                  [disabled]="disabled()"
+                  [attr.aria-label]="
+                    ('component.cron_builder.step_value.' + field) | translate
+                  "
+                  (input)="applyStep(field, $any($event.target).value)"
+                  (keydown.arrowUp)="
+                    incrementTime(field, every)
+                  "
+                  (keydown.arrowDown)="
+                    decrementTime(field, every)
+                  "
+                />
+                <div [class]="theme.stepper">
+                  <button
+                    type="button"
+                    [class]="theme.stepperButton"
                     [disabled]="disabled()"
-                    (ionChange)="applyAt($event.detail.value)"
+                    [attr.aria-label]="
+                      'component.cron_builder.increment' | translate
+                    "
+                    (click)="incrementTime(field, every)"
                   >
-                    @for (hour of hourOptions; track hour) {
-                      <ion-select-option [value]="hour">
-                        {{ hour.toString().padStart(2, '0') }}:00
-                      </ion-select-option>
-                    }
-                  </ion-select>
-                  @if (atValue() !== null) {
-                    <ion-button
-                      class="dcf-cron-builder-clear-at"
-                      fill="clear"
-                      size="small"
-                      [attr.aria-label]="'component.cron_builder.clear_at' | translate"
-                      [attr.title]="'component.cron_builder.clear_at' | translate"
-                      [disabled]="disabled()"
-                      (click)="clearAt()"
-                    >
-                      <ngx-decaf-icon slot="icon-only" name="ti-x" />
-                    </ion-button>
-                  }
+                    <ngx-decaf-icon
+                      name="ti-chevron-up"
+                      [size]="14"
+                      aria-hidden="true"
+                    />
+                  </button>
+                  <button
+                    type="button"
+                    [class]="theme.stepperButton"
+                    [disabled]="disabled()"
+                    [attr.aria-label]="
+                      'component.cron_builder.decrement' | translate
+                    "
+                    (click)="decrementTime(field, every)"
+                  >
+                    <ngx-decaf-icon
+                      name="ti-chevron-down"
+                      [size]="14"
+                      aria-hidden="true"
+                    />
+                  </button>
                 </div>
               </div>
             </div>
           }
 
-          @if (field === 'weekday' && !compact()) {
-            <div>
-              <div class="dcf-cron-builder-preset selectable">
-                <div>
-                  <ion-button
-                    [fill]="fieldValue === '*' ? 'solid' : 'clear'"
-                    size="small"
-                    slot="start"
-                    (click)="handleSelectionPreset(['all'], field, element)"
-                  >
-                    {{ 'component.cron_builder.all' | translate }}
-                  </ion-button>
-                  <ion-select
-                    multiple="true"
-                    interface="popover"
-                    placeholder="{{ 'component.cron_builder.all' | translate }}"
-                    justify="start"
-                    [label]="
-                      'component.cron_builder.weekdays_preset' | translate
-                    "
-                    [selectedText]=""
+          @if (
+            field === (compact() ? 'minute' : 'day') && !isPresetHidden('daily')
+          ) {
+            <div [class]="compact() ? theme.presetCardCompact : theme.presetCard">
+              <span [class]="theme.presetHint">
+                {{
+                  (compact()
+                    ? 'component.cron_builder.at'
+                    : 'component.cron_builder.daily_at'
+                  ) | translate
+                }}
+              </span>
+              <div class="flex items-center gap-2">
+                <ngx-decaf-select
+                  class="min-w-0 flex-1"
+                  [options]="hourOptions"
+                  [value]="atValue() ?? ''"
+                  [disabled]="disabled()"
+                  (changeEvent)="handleDailyAtPreset($event)"
+                />
+                @if (atValue() !== null) {
+                  <ngx-decaf-button
+                    [fill]="'clear'"
+                    [size]="'small'"
                     [disabled]="disabled()"
-                    (ionChange)="
-                      handleSelectionPreset($event.detail.value, field, element)
+                    [attr.aria-label]="
+                      'component.cron_builder.clear_at' | translate
                     "
-                    #element
+                    [attr.title]="'component.cron_builder.clear_at' | translate"
+                    (clickEvent)="clearAt()"
                   >
-                    @for (day of weekdays; track day.value) {
-                      <ion-select-option [value]="day.value">
-                        {{ day.text | translate }}
-                      </ion-select-option>
-                    }
-                  </ion-select>
-                </div>
+                    <ngx-decaf-icon
+                      name="ti-x"
+                      [size]="16"
+                      aria-hidden="true"
+                    />
+                  </ngx-decaf-button>
+                }
+              </div>
+            </div>
+          }
+
+          @if (field === 'weekday' && !compact() && !isPresetHidden('weekdays')) {
+            <div [class]="compact() ? theme.presetCardCompact : theme.presetCard">
+              <span [class]="theme.presetHint">
+                {{ 'component.cron_builder.weekdays_preset' | translate }}
+              </span>
+              <div class="flex items-center gap-2">
+                <ngx-decaf-button
+                  [size]="'small'"
+                  [fill]="fieldValue === '*' ? 'solid' : 'clear'"
+                  [disabled]="disabled()"
+                  (clickEvent)="handleSelectionPreset(['all'], field)"
+                >
+                  {{ 'component.cron_builder.all' | translate }}
+                </ngx-decaf-button>
+                <ngx-decaf-multi-select
+                  class="min-w-0 flex-1"
+                  [options]="weekdays"
+                  [disabled]="disabled()"
+                  (selectionChangeEvent)="handleSelectionPreset($event, field)"
+                />
               </div>
             </div>
           }
 
           @if (field === 'month' && !compact()) {
-            <div>
-              <div class="dcf-cron-builder-preset dcf-flex dcf-flex-center">
-                <ion-button
-                  fill="clear"
-                  size="small"
+            <div [class]="compact() ? theme.presetCardCompact : theme.presetCard">
+              <div class="flex flex-1 items-center justify-center">
+                <ngx-decaf-button
+                  [fill]="'clear'"
+                  [size]="'small'"
                   [disabled]="disabled()"
-                  (click)="applyMonthly()"
+                  (clickEvent)="applyMonthly()"
                 >
                   {{ 'component.cron_builder.monthly' | translate }}
-                </ion-button>
+                </ngx-decaf-button>
               </div>
             </div>
           }
@@ -182,23 +192,22 @@
     </div>
 
     @if (!hideFields()) {
-    <div
-      class="dcf-grid-fields"
-      [formGroup]="form"
-    >
+    <div [class]="theme.fieldsGrid">
       @for (field of fields(); track $index) {
-        <div class="dcf-cron-builder-field">
+        <div class="flex flex-col gap-1">
           <label
-            class="dcf-cron-builder-field-label"
-            for="cron-builder-{{ field }}"
+            [class]="theme.fieldLabel"
+            for="cron-builder-{{ field }}-{{ uid() }}"
           >
             {{ 'component.cron_builder.fields.' + field | translate }}
           </label>
           <input
-            id="cron-builder-{{ field }}"
+            id="cron-builder-{{ field }}-{{ uid() }}"
             type="text"
-            class="dcf-cron-builder-field-input"
-            [formControlName]="field"
+            [class]="theme.fieldInput"
+            [value]="fieldValues()[field]"
+            [disabled]="disabled()"
+            (input)="setFieldValue(field, $any($event.target).value)"
           />
         </div>
       }
@@ -206,100 +215,95 @@
     }
 
     <div
-      class="dcf-cron-builder-result"
+      [class]="theme.resultBlock"
       aria-live="polite"
     >
-      <div class="dcf-cron-description">
-        <code class="dcf-cron-builder-expression">{{
-          currentCron() || '-'
-        }}</code>
-        <ion-button
-          class="dcf-copy-button"
-          [disabled]="!currentCron()"
-          fill="outline"
-          size="small"
+      <div [class]="theme.expressionRow">
+        <code [class]="theme.expressionCode">
+          {{ currentCron() || '-' }}
+        </code>
+        <ngx-decaf-button
+          [fill]="'outline'"
+          [size]="'small'"
           [color]="copied() ? 'primary' : 'medium'"
-          (click)="handleCopyToClipBoard()"
+          [disabled]="!currentCron()"
+          (clickEvent)="handleCopyToClipBoard()"
         >
-          <span
+          <ngx-decaf-icon
+            [name]="copied() ? 'ti-clipboard-check' : 'ti-clipboard-copy'"
+            [size]="16"
             aria-hidden="true"
-            class="ti"
-            [ngClass]="
-              copied()
-                ? 'ti-clipboard-check dcf-text-primary'
-                : 'ti-clipboard-copy'
-            "
-          ></span>
-
-          {{
-            (copied()
-              ? 'component.cron_builder.copied'
-              : 'component.cron_builder.copy'
-            ) | translate
-          }}
-        </ion-button>
+          />
+          <span class="ml-1">
+            {{
+              (copied()
+                ? 'component.cron_builder.copied'
+                : 'component.cron_builder.copy'
+              ) | translate
+            }}
+          </span>
+        </ngx-decaf-button>
       </div>
       @if (describeCron()) {
-        <p class="dcf-cron-builder-description">{{ displayedSchedule() }}</p>
+        <p [class]="theme.description">{{ displayedSchedule() }}</p>
       }
     </div>
 
     @if (multiple()) {
-      <div class="dcf-cron-builder-multiple">
-        @if (accumulatedCrons.length) {
-          <ion-list class="dcf-cron-builder-accumulated">
-            @for (cron of accumulatedCrons; track $index; let index = $index) {
-              <ion-item
-                class="dcf-cron-item dcf-animation dcf-animation-slide-bottom-small dcf-animation-medium"
-              >
-                <ngx-decaf-icon
-                  class="dcf-task-icon"
-                  name="ti-clock-2"
-                  color="primary"
-                  [button]="false"
-                  aria-hidden="true"
-                />
+      <div class="flex flex-col gap-2">
+        @if (accumulatedCrons().length) {
+          <div [class]="theme.accumulatedList">
+            @for (
+              cron of accumulatedCrons();
+              track $index;
+              let index = $index
+            ) {
+              <div [class]="theme.accumulatedRow">
+                <span [class]="theme.accumulatedIconWrap">
+                  <ngx-decaf-icon
+                    name="ti-clock-2"
+                    [size]="16"
+                    aria-hidden="true"
+                  />
+                </span>
 
-                <ion-label>
-                  <code>{{ cron }}</code>
-                </ion-label>
+                <code [class]="theme.readonlyCode">{{ cron }}</code>
 
-                <div
-                  class="dcf-flex dcf-cron-builder-item-end"
-                  slot="end"
-                >
-                  <span class="dcf-cron-builder-item-readable">
+                <div [class]="theme.accumulatedControls">
+                  <span [class]="theme.accumulatedReadable">
                     {{ describeAccumulatedCron(cron) }}
                   </span>
 
-                  <ion-button
-                    fill="clear"
-                    size="small"
-                    color="danger"
-                    class="dcf-button-delete"
+                  <ngx-decaf-button
+                    [fill]="'clear'"
+                    [size]="'small'"
+                    [color]="'danger'"
                     [disabled]="disabled()"
-                    (click)="removeAccumulated(index)"
+                    (clickEvent)="handleRemoveAccumulated(index)"
                   >
                     <ngx-decaf-icon
                       name="ti-trash"
-                      color="danger"
+                      [size]="16"
+                      aria-hidden="true"
                     />
-                    <span class="dcf-text">
+                    <span class="ml-1">
                       {{ 'component.cron_selector.remove' | translate }}
                     </span>
-                  </ion-button>
+                  </ngx-decaf-button>
                 </div>
-              </ion-item>
+              </div>
             }
-          </ion-list>
+          </div>
         }
-        <ion-button
-          [disabled]="disabled()"
-          (click)="addAnother()"
-          fill="clear"
-        >
-          {{ 'component.cron_builder.add_another' | translate }}
-        </ion-button>
+        <div>
+          <ngx-decaf-button
+            [fill]="'clear'"
+            [disabled]="disabled()"
+            (clickEvent)="handleAddAnother()"
+          >
+            {{ 'component.cron_builder.add_another' | translate }}
+          </ngx-decaf-button>
+        </div>
       </div>
     }
   }

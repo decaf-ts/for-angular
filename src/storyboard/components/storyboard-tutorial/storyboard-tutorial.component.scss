@@ -1,3 +1,14 @@
+/**
+ * Storyboard tutorial styling — REBUILT on the library's Tailwind design tokens.
+ * Upstream SCSS is never ported (decaf-angular-styling rule): structure and hook
+ * selectors are functional and kept; colors come from Tailwind CSS variables, with
+ * dark mode through the class-based `dcf-palette-dark` palette.
+ *
+ * Encapsulation is None for this component: the `__target--*` classes land on
+ * whitelisted page elements OUTSIDE the host, which scoped styles can never reach.
+ * Every rule is namespaced under a `dcf-storyboard-tutorial*` hook to avoid leaks.
+ */
+
 .dcf-storyboard-tutorial {
   position: fixed;
   inset: 0;
@@ -14,7 +25,7 @@
   position: absolute;
   inset: 0;
   pointer-events: auto;
-  background: var(--dcf-tutorial-overlay, rgba(0, 0, 0, 0.45));
+  background: color-mix(in oklab, var(--color-gray-950) 45%, transparent);
   transition: background 150ms ease;
 
   &--fade {
@@ -22,7 +33,7 @@
   }
 
   &--highlight {
-    background: var(--dcf-tutorial-overlay-soft, rgba(0, 0, 0, 0.25));
+    background: color-mix(in oklab, var(--color-gray-950) 25%, transparent);
   }
 }
 
@@ -39,12 +50,19 @@
   min-width: 220px;
   max-width: 340px;
   padding: 0.75rem 0.9rem;
-  border: 1px solid var(--dcf-border-color, #e0e0e0);
-  border-radius: var(--dcf-tutorial-radius, 8px);
-  background: var(--dcf-surface, #fff);
-  color: var(--dcf-text-color, #1a1a1a);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--color-gray-200);
+  border-radius: 0.5rem;
+  background: var(--color-white);
+  color: var(--color-gray-800);
+  box-shadow: 0 8px 24px color-mix(in oklab, var(--color-gray-950) 25%, transparent);
   pointer-events: auto;
+}
+
+.dcf-storyboard-tutorial__bubble:focus-visible,
+.dcf-storyboard-tutorial__bubble-button:focus-visible,
+.dcf-storyboard-tutorial__bubble-close:focus-visible {
+  outline: 2px solid var(--dcf-color-primary);
+  outline-offset: 2px;
 }
 
 .dcf-storyboard-tutorial__bubble-close {
@@ -94,8 +112,8 @@
 
 .dcf-storyboard-tutorial__bubble-button {
   padding: 0.3rem 0.7rem;
-  border: 1px solid var(--dcf-border-color, #ccc);
-  border-radius: var(--dcf-tutorial-radius, 8px);
+  border: 1px solid var(--color-gray-300);
+  border-radius: 0.5rem;
   background: transparent;
   color: inherit;
   font: inherit;
@@ -109,9 +127,9 @@
 }
 
 .dcf-storyboard-tutorial__bubble-primary {
-  border-color: var(--dcf-primary, #5b8def);
-  background: var(--dcf-primary, #5b8def);
-  color: var(--dcf-on-primary, #fff);
+  border-color: var(--dcf-color-primary);
+  background: var(--dcf-color-primary);
+  color: var(--color-white);
 }
 
 .dcf-storyboard-tutorial__bubble-abort {
@@ -120,11 +138,22 @@
 }
 
 .dcf-storyboard-tutorial__target--focused {
-  border-radius: var(--dcf-tutorial-radius, 8px);
+  border-radius: 0.5rem;
 }
 
 .dcf-storyboard-tutorial__target--highlighted {
-  outline: 2px solid var(--dcf-tutorial-highlight, #5b8def);
+  outline: 2px solid var(--dcf-color-primary);
   outline-offset: 2px;
-  border-radius: var(--dcf-tutorial-radius, 8px);
+  border-radius: 0.5rem;
+}
+
+/* Dark palette: class-based, toggled by NgxMediaService on the app root. */
+:host-context(.dcf-palette-dark) .dcf-storyboard-tutorial__bubble {
+  border-color: var(--color-gray-700);
+  background: var(--color-gray-900);
+  color: var(--color-gray-100);
+}
+
+:root:has(.dcf-palette-dark) .dcf-storyboard-tutorial__bubble-button {
+  border-color: var(--color-gray-600);
 }

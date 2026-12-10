@@ -1,0 +1,27 @@
+<div
+  [class]="elementClass()"
+  [attr.data-uid]="uid()"
+>
+  @if (errorMessage()) {
+    <p
+      [class]="theme.error"
+      role="alert"
+    >
+      {{ 'component.barcode.error' | translate }}
+    </p>
+  } @else if (!value().trim()) {
+    <ngx-decaf-empty-state
+      [className]="theme.empty"
+      [title]="'component.barcode.empty' | translate"
+      [translatable]="false"
+      [showIcon]="false"
+    />
+  }
+  <div
+    #barcodeContainer
+    [class]="theme.container"
+    [hidden]="!!errorMessage() || !value().trim()"
+    role="img"
+    [attr.aria-label]="(label() || 'component.barcode.label') | translate"
+  ></div>
+</div>

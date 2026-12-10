@@ -1,0 +1,295 @@
+import {
+  apexCompact,
+  apexCycleColors,
+  buildApexBarOptions,
+  buildApexLineOptions,
+  buildApexOptions,
+  buildApexPieOptions,
+  buildApexRadarOptions,
+  buildApexRadialOptions,
+  type IApexPalette,
+} from './apex-options';
+
+const palette: IApexPalette = {
+  colors: ['rgb(1, 2, 3)', 'rgb(4, 5, 6)'],
+  text: 'rgb(0, 0, 0)',
+  grid: 'rgb(9, 9, 9)',
+  mode: 'dark',
+  fontFamily: 'Outfit',
+};
+const rows = [
+  { x: 'Jan', y: 10, s: 'a' },
+  { x: 'Feb', y: 20, s: 'a' },
+  { x: 'Jan', y: 5, s: 'b' },
+];
+
+describe('buildApexBarOptions', () => {
+  it('maps rows to one series per seriesField value over shared categories', () => {
+    const options = buildApexBarOptions({ xField: 'x', yField: 'y', seriesField: 's' }, rows, palette, 300);
+    expect(options.series).toEqual([
+      { name: 'a', data: [10, 20] },
+      { name: 'b', data: [5, null] },
+    ]);
+    expect(options.xaxis?.categories).toEqual(['Jan', 'Feb']);
+  });
+
+  it('applies the reference bar look and the palette', () => {
+    const options = buildApexBarOptions({}, rows, palette, 300);
+    expect(options.plotOptions?.bar).toMatchObject({
+      columnWidth: '39%',
+      borderRadius: 8,
+      borderRadiusApplication: 'end',
+    });
+    expect(options.chart).toMatchObject({ type: 'bar', height: 300, toolbar: { show: false } });
+    expect(options.colors).toEqual(palette.colors);
+    expect(options.theme?.mode).toBe('dark');
+    expect(options.grid?.borderColor).toBe(palette.grid);
+  });
+
+  it('rotates the x-axis labels below 480px of container width and keeps them horizontal from that width on (BUG-23-11-2026-09)', () => {
+    const narrow = buildApexBarOptions({}, rows, palette, 300, 479);
+    expect(narrow.xaxis?.labels).toEqual({ rotate: -45, rotateAlways: true, hideOverlappingLabels: false });
+
+    // exactly the threshold, and a container wider than it, keep the default overlap handling
+    for (const width of [480, 1280]) {
+      expect(buildApexBarOptions({}, rows, palette, 300, width).xaxis?.labels, String(width)).toEqual({
+        rotate: 0,
+        hideOverlappingLabels: true,
+      });
+    }
+
+    // an unknown width (a host that is not laid out yet) keeps the labels horizontal
+    expect(buildApexOptions('bar', {}, rows, palette, 300).xaxis?.labels).toEqual({
+      rotate: 0,
+      hideOverlappingLabels: true,
+    });
+    expect(buildApexBarOptions({}, rows, palette, 300, 0).xaxis?.labels).toEqual({
+      rotate: 0,
+      hideOverlappingLabels: true,
+    });
+  });
+
+  it('sends no x-axis label settings to a horizontal bar chart, whose categories sit on the y-axis', () => {
+    const options = buildApexBarOptions({ horizontal: true }, rows, palette, 300, 390);
+    expect(options.plotOptions?.bar?.horizontal).toBe(true);
+    // the labels of a horizontal bar chart's x-axis are values: compact, never the rotation settings
+    expect(options.xaxis?.labels).not.toHaveProperty('rotate');
+    expect(options.xaxis?.labels?.formatter?.('20000')).toBe('20K');
+  });
+
+  it('spaces grouped columns with a transparent stroke and leaves a stack without one', () => {
+    expect(buildApexBarOptions({}, rows, palette, 300).stroke).toEqual({
+      show: true,
+      width: 4,
+      colors: ['transparent'],
+    });
+    expect(buildApexBarOptions({ stack: true }, rows, palette, 300).stroke).toEqual({ show: false });
+  });
+
+  it('formats the value axis compactly and hides the legend markers behind round 5px dots', () => {
+    const options = buildApexBarOptions({}, rows, palette, 300);
+    const format = options.yaxis as { labels?: { formatter?: (value: number) => string } };
+    expect([0, 5, 20000].map((value) => format.labels?.formatter?.(value))).toEqual(['0', '5', '20K']);
+    expect(options.legend).toMatchObject({ position: 'top', horizontalAlign: 'left', markers: { shape: 'circle' } });
+  });
+
+  it('honours stack, horizontal, legend and tooltip flags', () => {
+    const options = buildApexBarOptions(
+      { stack: true, horizontal: true, legend: false, tooltip: false },
+      rows,
+      palette,
+      300
+    );
+    expect(options.chart?.stacked).toBe(true);
+    expect(options.plotOptions?.bar?.horizontal).toBe(true);
+    expect(options.legend?.show).toBe(false);
+    expect(options.tooltip?.enabled).toBe(false);
+  });
+});
+
+describe('buildApexLineOptions', () => {
+  it('maps rows to one series per seriesField value over shared categories', () => {
+    const options = buildApexLineOptions({ xField: 'x', yField: 'y', seriesField: 's' }, rows, palette, 300);
+    expect(options.series).toEqual([
+      { name: 'a', data: [10, 20] },
+      { name: 'b', data: [5, null] },
+    ]);
+    expect(options.xaxis?.categories).toEqual(['Jan', 'Feb']);
+  });
+
+  it('applies the reference line look: plain line, straight 2px stroke, no markers, no vertical grid', () => {
+    const options = buildApexLineOptions({}, rows, palette, 300);
+    expect(options.chart).toMatchObject({ type: 'line', height: 300, toolbar: { show: false } });
+    expect(options.stroke).toEqual({ curve: 'straight', width: 2 });
+    expect(options.markers).toMatchObject({ size: 0 });
+    expect(options.grid?.xaxis?.lines?.show).toBe(false);
+    expect(options.colors).toEqual(palette.colors);
+    expect(options.theme?.mode).toBe('dark');
+  });
+
+  it('smooth selects the smooth curve and area switches to an area chart with the gradient fill', () => {
+    const options = buildApexLineOptions({ smooth: true, area: true }, rows, palette, 300);
+    expect(options.stroke).toMatchObject({ curve: 'smooth' });
+    expect(options.chart?.type).toBe('area');
+    expect(options.fill).toEqual({ type: 'gradient', gradient: { opacityFrom: 0.55, opacityTo: 0 } });
+  });
+
+  it('honors legend and tooltip switches and the narrow-container label rotation', () => {
+    const options = buildApexLineOptions({ legend: false, tooltip: false }, rows, palette, 300, 300);
+    expect(options.legend?.show).toBe(false);
+    expect(options.tooltip?.enabled).toBe(false);
+    expect(options.xaxis?.labels).toMatchObject({ rotate: -45, rotateAlways: true });
+  });
+
+  it('draws the demo look: back grid without dashes, white filled markers ringed by the palette, shared tooltip', () => {
+    const options = buildApexLineOptions({}, rows, palette, 300);
+    expect(options.grid).toMatchObject({ position: 'back', strokeDashArray: 0, borderColor: palette.grid });
+    expect(options.markers).toMatchObject({ colors: ['#ffffff'], strokeColors: palette.colors, hover: { size: 5 } });
+    expect(options.tooltip).toMatchObject({ shared: true, intersect: false });
+  });
+
+  it('buildApexOptions dispatches the line family to the line builder', () => {
+    expect(buildApexOptions('line', { area: true }, rows, palette, 300).chart?.type).toBe('area');
+  });
+});
+
+describe('apexCompact and apexCycleColors', () => {
+  it('compacts ticks to 0, plain numbers and thousands', () => {
+    expect([0, 5, 2.5, 999, 1000, 20000, -3000].map(apexCompact)).toEqual(['0', '5', '2.5', '999', '1K', '20K', '-3K']);
+  });
+
+  it('cycles the palette to exactly one color per item and always yields at least one', () => {
+    expect(apexCycleColors(['a', 'b'], 5)).toEqual(['a', 'b', 'a', 'b', 'a']);
+    expect(apexCycleColors(['a', 'b'], 0)).toEqual(['a']);
+  });
+});
+
+const slices = [
+  { name: 'Desktop', value: 48 },
+  { name: 'Mobile', value: 33 },
+  { name: 'Tablet', value: 19 },
+];
+
+describe('buildApexPieOptions', () => {
+  it('maps one slice per row and cycles the palette colors', () => {
+    const options = buildApexPieOptions({}, slices, palette, 300);
+    expect(options.series).toEqual([48, 33, 19]);
+    expect(options.labels).toEqual(['Desktop', 'Mobile', 'Tablet']);
+    expect(options.colors).toEqual(['rgb(1, 2, 3)', 'rgb(4, 5, 6)', 'rgb(1, 2, 3)']);
+    expect(options.theme?.mode).toBe('dark');
+  });
+
+  it('is a donut by default with the compact total and the given caption in the hole, and a plain pie when donut is off', () => {
+    const donut = buildApexPieOptions({}, slices, palette, 300, 'Soma');
+    expect(donut.chart?.type).toBe('donut');
+    const total = donut.plotOptions?.pie?.donut?.labels?.total;
+    expect(total).toMatchObject({ show: true, showAlways: true, label: 'Soma' });
+    expect(total?.formatter?.({ globals: { seriesTotals: [12000, 500] } } as never)).toBe('13K');
+    expect(donut.plotOptions?.pie?.donut).toMatchObject({ size: '72%' });
+
+    const plain = buildApexPieOptions({ donut: false }, slices, palette, 300);
+    expect(plain.chart?.type).toBe('pie');
+    expect(plain.plotOptions?.pie?.donut).toEqual({});
+  });
+
+  it('reads the configured fields and coerces missing values to 0', () => {
+    const options = buildApexPieOptions(
+      { nameField: 'n', valueField: 'v' },
+      [{ n: 'a', v: '7' }, { n: 'b' }],
+      palette,
+      300
+    );
+    expect(options.series).toEqual([7, 0]);
+    expect(options.labels).toEqual(['a', 'b']);
+  });
+
+  it('honors legend and tooltip flags and keeps the legend at the bottom', () => {
+    const options = buildApexPieOptions({ legend: false, tooltip: false }, slices, palette, 300);
+    expect(options.legend?.show).toBe(false);
+    expect(options.tooltip?.enabled).toBe(false);
+    expect(buildApexPieOptions({}, slices, palette, 300).legend).toMatchObject({ show: true, position: 'bottom' });
+  });
+});
+
+describe('buildApexRadarOptions', () => {
+  it('maps one series per seriesField value over shared axes and one color each', () => {
+    const options = buildApexRadarOptions({ xField: 'x', yField: 'y', seriesField: 's' }, rows, palette, 300);
+    expect(options.series).toEqual([
+      { name: 'a', data: [10, 20] },
+      { name: 'b', data: [5, null] },
+    ]);
+    expect(options.labels).toEqual(['Jan', 'Feb']);
+    expect(options.colors).toEqual(palette.colors);
+    expect(options.stroke).toMatchObject({ width: 2, colors: palette.colors });
+    expect(options.markers).toMatchObject({ size: 3, colors: palette.colors, strokeWidth: 0 });
+  });
+
+  it('draws the demo polygons in the grid color and hides the zero tick', () => {
+    const options = buildApexRadarOptions({}, rows, palette, 300);
+    expect(options.chart?.type).toBe('radar');
+    expect(options.plotOptions?.radar?.polygons).toMatchObject({
+      strokeColors: palette.grid,
+      connectorColors: palette.grid,
+    });
+    const labels = (options.yaxis as { labels?: { formatter?: (value: number) => string } }).labels;
+    expect([0, 30].map((value) => labels?.formatter?.(value))).toEqual(['', '30']);
+  });
+
+  it('filled switches the translucent fill on and off, legend and tooltip flags apply', () => {
+    expect(buildApexRadarOptions({}, rows, palette, 300).fill).toEqual({ opacity: 0.15 });
+    expect(buildApexRadarOptions({ filled: false }, rows, palette, 300).fill).toEqual({ opacity: 0 });
+    const options = buildApexRadarOptions({ legend: false, tooltip: false }, rows, palette, 300);
+    expect(options.legend?.show).toBe(false);
+    expect(options.tooltip?.enabled).toBe(false);
+  });
+});
+
+describe('buildApexRadialOptions', () => {
+  it('maps one ring per row and colors the track with the grid color', () => {
+    const options = buildApexRadialOptions({}, slices, palette, 300);
+    expect(options.chart?.type).toBe('radialBar');
+    expect(options.series).toEqual([48, 33, 19]);
+    expect(options.labels).toEqual(['Desktop', 'Mobile', 'Tablet']);
+    expect(options.colors).toHaveLength(3);
+    expect(options.plotOptions?.radialBar?.track).toMatchObject({ background: palette.grid });
+  });
+
+  it('draws full rings with the name above the value, or half gauges with only the value when semi is on', () => {
+    const full = buildApexRadialOptions({}, slices.slice(0, 1), palette, 300).plotOptions?.radialBar;
+    expect(full).toMatchObject({ startAngle: 0, endAngle: 360, hollow: { size: '70%' } });
+    expect(full?.dataLabels?.name?.show).toBe(true);
+
+    const options = buildApexRadialOptions({ semi: true }, slices.slice(0, 1), palette, 300);
+    expect(options.plotOptions?.radialBar).toMatchObject({ startAngle: -90, endAngle: 90, hollow: { size: '82%' } });
+    expect(options.plotOptions?.radialBar?.dataLabels?.name?.show).toBe(false);
+    expect(options.plotOptions?.radialBar?.dataLabels?.value).toMatchObject({ fontSize: '40px' });
+    expect(options.stroke).toEqual({ lineCap: 'round' });
+  });
+
+  it('shows the average as total only with several rings, in the given caption', () => {
+    const many = buildApexRadialOptions({}, slices, palette, 300, 'Soma').plotOptions?.radialBar?.dataLabels?.total;
+    expect(many).toMatchObject({ show: true, label: 'Soma' });
+    expect(many?.formatter?.({ globals: { seriesTotals: [50, 25] } } as never)).toBe('37.5%');
+    expect(
+      buildApexRadialOptions({}, slices.slice(0, 1), palette, 300).plotOptions?.radialBar?.dataLabels?.total?.show
+    ).toBe(false);
+  });
+
+  it('formats the value as a percentage and keeps the legend hidden unless asked for', () => {
+    const options = buildApexRadialOptions({}, slices, palette, 300);
+    expect(options.plotOptions?.radialBar?.dataLabels?.value?.formatter?.(62.25 as never, undefined as never)).toBe(
+      '62.25%'
+    );
+    expect(options.legend?.show).toBe(false);
+    expect(buildApexRadialOptions({ legend: true }, slices, palette, 300).legend?.show).toBe(true);
+  });
+});
+
+describe('buildApexOptions dispatch', () => {
+  it('routes every family to its builder', () => {
+    expect(buildApexOptions('pie', {}, slices, palette, 300).chart?.type).toBe('donut');
+    expect(buildApexOptions('radar', {}, rows, palette, 300).chart?.type).toBe('radar');
+    expect(buildApexOptions('radial', {}, slices, palette, 300).chart?.type).toBe('radialBar');
+    expect(buildApexOptions('bar', {}, rows, palette, 300).chart?.type).toBe('bar');
+  });
+});

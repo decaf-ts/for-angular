@@ -1,0 +1,488 @@
+/**
+ * @module charts/components/apex/apex-options
+ * @description Pure ApexCharts option builders.
+ * @summary Framework-free mapping from a chart configuration plus rows onto an ApexCharts options
+ * object, reusing the row grouping helpers of the ECharts builders. The look follows the TailAdmin
+ * Angular demo (rounded end columns, 2px strokes with a gradient under the line, donut with the
+ * total in its hole, light radar polygons, radial gauges); only the look is taken from it, every
+ * color comes from the palette.
+ */
+
+import type { ApexLegend, ApexOptions } from 'apexcharts';
+import { chartCategories, groupChartRows, seriesValues } from '../echarts/chart-options';
+import type { BarChartConfig, ChartRow, LineChartConfig } from '../echarts/theme';
+import type { ApexChartType, ApexPieChartConfig, ApexRadarChartConfig, ApexRadialChartConfig } from './apex-config';
+
+export type { ApexChartType } from './apex-config';
+
+/** Container width, in pixels, below which the x-axis labels are rotated. */
+export const APEX_LABEL_ROTATION_WIDTH = 480;
+
+/** Label settings of a category axis. */
+export interface IApexAxisLabels {
+  /** Rotation of the labels in degrees. */
+  readonly rotate: number;
+  /** Whether the rotation is applied whatever the space available. */
+  readonly rotateAlways?: boolean;
+  /** Whether a label that would overlap the previous one is hidden. */
+  readonly hideOverlappingLabels: boolean;
+}
+
+/**
+ * @description Builds the x-axis label settings for the width of the chart container.
+ * @summary Below {@link APEX_LABEL_ROTATION_WIDTH} the labels are rotated and never hidden, so
+ * they neither collide nor disappear on a narrow container (BUG-23-11-2026-09). From that width on
+ * they stay horizontal with the default overlap handling. Upstream sends no label settings and
+ * keeps the ApexCharts defaults, which collide and hide labels on narrow containers.
+ * @param containerWidth the content width of the chart container in pixels; unknown (or not laid
+ * out yet) keeps the labels horizontal.
+ * @returns the ApexCharts `xaxis.labels` settings.
+ * @memberOf module:charts/components/apex/apex-options
+ */
+export function apexXAxisLabels(containerWidth?: number): IApexAxisLabels {
+  // a zero or negative width belongs to a host that is not laid out yet: unknown, like `undefined`
+  if (containerWidth !== undefined && containerWidth > 0 && containerWidth < APEX_LABEL_ROTATION_WIDTH) {
+    return { rotate: -45, rotateAlways: true, hideOverlappingLabels: false };
+  }
+  return { rotate: 0, hideOverlappingLabels: true };
+}
+
+/** Colors and font resolved from the active palette, handed to the builders. */
+export interface IApexPalette {
+  /** Series colors in order. */
+  readonly colors: readonly string[];
+  /** Text color of axes, legend and tooltip. */
+  readonly text: string;
+  /** Grid line color. */
+  readonly grid: string;
+  /** Apex theme mode. */
+  readonly mode: 'light' | 'dark';
+  /** Font family inherited from the host. */
+  readonly fontFamily: string;
+}
+
+/**
+ * @description Formats an axis tick compactly: `0`, `5`, `20K`.
+ * @param value the tick value.
+ * @returns the label.
+ * @memberOf module:charts/components/apex/apex-options
+ */
+export function apexCompact(value: number): string {
+  if (value === 0) return '0';
+  return Math.abs(value) >= 1000 ? `${Math.round(value / 1000)}K` : String(value);
+}
+
+/**
+ * @description Repeats the palette so there is one color per series or slice.
+ * @param colors the palette colors.
+ * @param count the number of series or slices.
+ * @returns exactly `count` colors, cycling through the palette.
+ * @memberOf module:charts/components/apex/apex-options
+ */
+export function apexCycleColors(colors: readonly string[], count: number): string[] {
+  return Array.from({ length: Math.max(count, 1) }, (_, index) => colors[index % colors.length]);
+}
+
+/** Legend look shared by every family: round 5px markers and the demo spacing. */
+function apexLegend(show: boolean, position: 'top' | 'bottom', horizontalAlign: 'left' | 'center'): ApexLegend {
+  return {
+    show,
+    position,
+    horizontalAlign,
+    fontSize: '14px',
+    markers: { size: 5, shape: 'circle', strokeWidth: 0, offsetX: -2 },
+    itemMargin: { horizontal: 10, vertical: 0 },
+  };
+}
+
+/**
+ * @description Builds the ApexCharts options of a bar chart.
+ * @param config the bar configuration.
+ * @param rows the rows to render.
+ * @param palette the resolved palette.
+ * @param height the chart height in pixels.
+ * @param containerWidth the content width of the chart container in pixels; it drives the x-axis
+ * label settings, and an unknown width keeps the labels horizontal.
+ * @returns the ApexCharts options.
+ * @memberOf module:charts/components/apex/apex-options
+ */
+export function buildApexBarOptions(
+  config: BarChartConfig,
+  rows: readonly ChartRow[],
+  palette: IApexPalette,
+  height: number | string,
+  containerWidth?: number
+): ApexOptions {
+  const xField = config.xField || 'x';
+  const yField = config.yField || 'y';
+  const categories = chartCategories(rows, xField);
+  const groups = groupChartRows(rows, config.seriesField || undefined);
+  return {
+    series: groups.map((group) => ({
+      name: group.name ?? yField,
+      data: seriesValues(group.rows, xField, yField, categories) as (number | null)[],
+    })),
+    chart: {
+      type: 'bar',
+      height,
+      fontFamily: palette.fontFamily,
+      foreColor: palette.text,
+      background: 'transparent',
+      stacked: config.stack === true,
+      toolbar: { show: false },
+    },
+    theme: { mode: palette.mode },
+    colors: [...palette.colors],
+    title: config.title ? { text: config.title, align: 'center' } : undefined,
+    plotOptions: {
+      bar: {
+        horizontal: config.horizontal === true,
+        columnWidth: '39%',
+        borderRadius: 8,
+        borderRadiusApplication: 'end',
+      },
+    },
+    dataLabels: { enabled: false },
+    // the transparent stroke spaces grouped columns; on a stack it would cut a gap into every column
+    stroke: config.stack === true ? { show: false } : { show: true, width: 4, colors: ['transparent'] },
+    xaxis: {
+      categories: categories.map(String),
+      // the categories sit on the y-axis of a horizontal bar chart: its x-axis labels are values
+      labels:
+        config.horizontal === true
+          ? { formatter: (value: string) => apexCompact(Number(value)) }
+          : apexXAxisLabels(containerWidth),
+      axisBorder: { show: false },
+      axisTicks: { show: false },
+    },
+    yaxis: {
+      title: { text: undefined },
+      // the value axis of a horizontal bar chart is the x-axis, so its labels are left alone here
+      labels: config.horizontal === true ? undefined : { formatter: apexCompact, style: { fontSize: '12px' } },
+    },
+    legend: apexLegend(config.legend !== false, 'top', 'left'),
+    grid: { borderColor: palette.grid, strokeDashArray: 0, yaxis: { lines: { show: true } } },
+    fill: { opacity: 1 },
+    tooltip: { enabled: config.tooltip !== false, theme: palette.mode, x: { show: false } },
+  };
+}
+
+/**
+ * @description Builds the ApexCharts options of a line chart.
+ * @summary Follows the tailwind-angular `line-chart-one` reference: 2px strokes, hidden markers,
+ * hidden toolbar, only horizontal grid lines and a gradient fill under the line when `area` is on.
+ * `smooth` selects the smooth curve, a straight one otherwise.
+ * @param config the line configuration.
+ * @param rows the rows to render.
+ * @param palette the resolved palette.
+ * @param height the chart height in pixels.
+ * @param containerWidth the content width of the chart container in pixels; it drives the x-axis
+ * label settings, and an unknown width keeps the labels horizontal.
+ * @returns the ApexCharts options.
+ * @memberOf module:charts/components/apex/apex-options
+ */
+export function buildApexLineOptions(
+  config: LineChartConfig,
+  rows: readonly ChartRow[],
+  palette: IApexPalette,
+  height: number | string,
+  containerWidth?: number
+): ApexOptions {
+  const xField = config.xField || 'x';
+  const yField = config.yField || 'y';
+  const categories = chartCategories(rows, xField);
+  const groups = groupChartRows(rows, config.seriesField || undefined);
+  const area = config.area === true;
+  return {
+    series: groups.map((group) => ({
+      name: group.name ?? yField,
+      data: seriesValues(group.rows, xField, yField, categories) as (number | null)[],
+    })),
+    chart: {
+      type: area ? 'area' : 'line',
+      height,
+      fontFamily: palette.fontFamily,
+      foreColor: palette.text,
+      background: 'transparent',
+      toolbar: { show: false },
+    },
+    theme: { mode: palette.mode },
+    colors: [...palette.colors],
+    title: config.title ? { text: config.title, align: 'center' } : undefined,
+    stroke: { curve: config.smooth === true ? 'smooth' : 'straight', width: 2 },
+    fill: area ? { type: 'gradient', gradient: { opacityFrom: 0.55, opacityTo: 0 } } : { opacity: 1 },
+    markers: {
+      size: 0,
+      colors: ['#ffffff'],
+      strokeColors: [...palette.colors],
+      strokeWidth: 2,
+      hover: { size: 5 },
+    },
+    dataLabels: { enabled: false },
+    xaxis: {
+      type: 'category',
+      categories: categories.map(String),
+      labels: apexXAxisLabels(containerWidth),
+      axisBorder: { show: false },
+      axisTicks: { show: false },
+      tooltip: { enabled: false },
+    },
+    yaxis: { title: { text: undefined }, labels: { formatter: apexCompact, style: { fontSize: '12px' } } },
+    legend: apexLegend(config.legend !== false, 'top', 'left'),
+    grid: {
+      position: 'back',
+      borderColor: palette.grid,
+      strokeDashArray: 0,
+      xaxis: { lines: { show: false } },
+      yaxis: { lines: { show: true } },
+    },
+    tooltip: { enabled: config.tooltip !== false, theme: palette.mode, shared: true, intersect: false },
+  };
+}
+
+/**
+ * @description Builds the ApexCharts options of a pie chart.
+ * @summary A donut (default) with the total of the slices in its hole, or a full pie. One slice per
+ * row; the slice colors cycle through the palette.
+ * @param config the pie configuration.
+ * @param rows the rows to render.
+ * @param palette the resolved palette.
+ * @param height the chart height in pixels.
+ * @param totalLabel the caption under the total in the donut hole.
+ * @returns the ApexCharts options.
+ * @memberOf module:charts/components/apex/apex-options
+ */
+export function buildApexPieOptions(
+  config: ApexPieChartConfig,
+  rows: readonly ChartRow[],
+  palette: IApexPalette,
+  height: number | string,
+  totalLabel = 'Total'
+): ApexOptions {
+  const nameField = config.nameField || 'name';
+  const valueField = config.valueField || 'value';
+  const donut = config.donut !== false;
+  const total = (w: { globals: { seriesTotals: number[] } }): string =>
+    apexCompact(w.globals.seriesTotals.reduce((sum, value) => sum + value, 0));
+  return {
+    series: rows.map((row) => Number(row[valueField]) || 0),
+    labels: rows.map((row) => String(row[nameField] ?? '')),
+    chart: {
+      type: donut ? 'donut' : 'pie',
+      height,
+      fontFamily: palette.fontFamily,
+      foreColor: palette.text,
+      background: 'transparent',
+    },
+    theme: { mode: palette.mode },
+    colors: apexCycleColors(palette.colors, rows.length),
+    title: config.title ? { text: config.title, align: 'center' } : undefined,
+    plotOptions: {
+      pie: {
+        expandOnClick: false,
+        // a plain pie carries no hole, so no total label either
+        donut: donut
+          ? {
+              size: '72%',
+              background: 'transparent',
+              labels: {
+                show: true,
+                name: { show: true, offsetY: 20, fontSize: '14px', fontWeight: '400', color: palette.text },
+                value: {
+                  show: true,
+                  offsetY: -14,
+                  fontSize: '24px',
+                  fontWeight: '600',
+                  color: palette.text,
+                  formatter: (value: string) => apexCompact(Number(value)),
+                },
+                total: {
+                  show: true,
+                  showAlways: true,
+                  label: totalLabel,
+                  fontSize: '14px',
+                  fontWeight: '400',
+                  color: palette.text,
+                  formatter: total,
+                },
+              },
+            }
+          : {},
+      },
+    },
+    states: { hover: { filter: { type: 'none' } }, active: { filter: { type: 'none' } } },
+    dataLabels: { enabled: false },
+    stroke: { show: false, width: 0 },
+    legend: apexLegend(config.legend !== false, 'bottom', 'center'),
+    tooltip: { enabled: config.tooltip !== false, theme: palette.mode, fillSeriesColor: false },
+  };
+}
+
+/**
+ * @description Builds the ApexCharts options of a radar chart.
+ * @summary Light polygons, 2px strokes, small markers and a translucent fill, one series per
+ * `seriesField` value over shared axes.
+ * @param config the radar configuration.
+ * @param rows the rows to render.
+ * @param palette the resolved palette.
+ * @param height the chart height in pixels.
+ * @returns the ApexCharts options.
+ * @memberOf module:charts/components/apex/apex-options
+ */
+export function buildApexRadarOptions(
+  config: ApexRadarChartConfig,
+  rows: readonly ChartRow[],
+  palette: IApexPalette,
+  height: number | string
+): ApexOptions {
+  const xField = config.xField || 'x';
+  const yField = config.yField || 'y';
+  const categories = chartCategories(rows, xField);
+  const groups = groupChartRows(rows, config.seriesField || undefined);
+  const colors = apexCycleColors(palette.colors, groups.length);
+  return {
+    series: groups.map((group) => ({
+      name: group.name ?? yField,
+      data: seriesValues(group.rows, xField, yField, categories) as (number | null)[],
+    })),
+    labels: categories.map(String),
+    chart: {
+      type: 'radar',
+      height,
+      fontFamily: palette.fontFamily,
+      foreColor: palette.text,
+      background: 'transparent',
+      toolbar: { show: false },
+    },
+    theme: { mode: palette.mode },
+    colors,
+    title: config.title ? { text: config.title, align: 'center' } : undefined,
+    fill: { opacity: config.filled === false ? 0 : 0.15 },
+    stroke: { show: true, width: 2, colors },
+    markers: { size: 3, colors, strokeWidth: 0 },
+    dataLabels: { enabled: false },
+    plotOptions: {
+      radar: {
+        polygons: { strokeColors: palette.grid, connectorColors: palette.grid, fill: { colors: ['transparent'] } },
+      },
+    },
+    yaxis: {
+      show: true,
+      min: 0,
+      labels: { style: { fontSize: '11px' }, formatter: (value: number) => (value === 0 ? '' : apexCompact(value)) },
+    },
+    xaxis: { labels: { style: { fontSize: '13px' } } },
+    legend: apexLegend(config.legend !== false, 'bottom', 'center'),
+    tooltip: { enabled: config.tooltip !== false, theme: palette.mode },
+  };
+}
+
+/**
+ * @description Builds the ApexCharts options of a radial chart (`radialBar`).
+ * @summary One ring per row sized by its percentage, over a full-width track. `semi` draws half
+ * circle gauges with the value in the middle; otherwise full rings with the name above the value.
+ * @param config the radial configuration.
+ * @param rows the rows to render.
+ * @param palette the resolved palette.
+ * @param height the chart height in pixels.
+ * @param totalLabel the caption of the total shown in the middle when there are several rings.
+ * @returns the ApexCharts options.
+ * @memberOf module:charts/components/apex/apex-options
+ */
+export function buildApexRadialOptions(
+  config: ApexRadialChartConfig,
+  rows: readonly ChartRow[],
+  palette: IApexPalette,
+  height: number | string,
+  totalLabel = 'Total'
+): ApexOptions {
+  const nameField = config.nameField || 'name';
+  const valueField = config.valueField || 'value';
+  const semi = config.semi === true;
+  const percent = (value: number): string => `${value}%`;
+  return {
+    series: rows.map((row) => Number(row[valueField]) || 0),
+    labels: rows.map((row) => String(row[nameField] ?? '')),
+    chart: {
+      type: 'radialBar',
+      height,
+      fontFamily: palette.fontFamily,
+      foreColor: palette.text,
+      background: 'transparent',
+      toolbar: { show: false },
+    },
+    theme: { mode: palette.mode },
+    colors: apexCycleColors(palette.colors, rows.length),
+    title: config.title ? { text: config.title, align: 'center' } : undefined,
+    plotOptions: {
+      radialBar: {
+        startAngle: semi ? -90 : 0,
+        endAngle: semi ? 90 : 360,
+        hollow: { size: semi ? '82%' : '70%', background: 'transparent' },
+        track: { background: palette.grid, strokeWidth: '100%' },
+        dataLabels: {
+          show: true,
+          name: { show: !semi, fontSize: '16px', fontWeight: '700', color: palette.text, offsetY: -8 },
+          value: {
+            show: true,
+            fontSize: semi ? '40px' : '16px',
+            fontWeight: semi ? '600' : '400',
+            color: palette.text,
+            offsetY: semi ? -30 : 8,
+            formatter: (value: number) => percent(value),
+          },
+          total: {
+            show: rows.length > 1,
+            label: totalLabel,
+            color: palette.text,
+            formatter: (w: { globals: { seriesTotals: number[] } }) =>
+              percent(
+                Math.round(
+                  (w.globals.seriesTotals.reduce((sum, value) => sum + value, 0) / w.globals.seriesTotals.length) * 100
+                ) / 100
+              ),
+          },
+        },
+      },
+    },
+    stroke: { lineCap: semi ? 'round' : 'butt' },
+    legend: apexLegend(config.legend === true, 'bottom', 'center'),
+    tooltip: { enabled: config.tooltip !== false, theme: palette.mode },
+  };
+}
+
+/**
+ * @description Builds the ApexCharts options for a chart family.
+ * @param type the chart family.
+ * @param config the family configuration.
+ * @param rows the rows to render.
+ * @param palette the resolved palette.
+ * @param height the chart height in pixels.
+ * @param containerWidth the content width of the chart container in pixels; it drives the x-axis
+ * label settings of the cartesian families, and an unknown width keeps the labels horizontal.
+ * @param totalLabel the translated caption of the total of the pie and radial families.
+ * @returns the ApexCharts options.
+ * @memberOf module:charts/components/apex/apex-options
+ */
+export function buildApexOptions(
+  type: ApexChartType,
+  config: BarChartConfig | LineChartConfig | ApexPieChartConfig | ApexRadarChartConfig | ApexRadialChartConfig,
+  rows: readonly ChartRow[],
+  palette: IApexPalette,
+  height: number | string,
+  containerWidth?: number,
+  totalLabel?: string
+): ApexOptions {
+  switch (type) {
+    case 'line':
+      return buildApexLineOptions(config as LineChartConfig, rows, palette, height, containerWidth);
+    case 'bar':
+      return buildApexBarOptions(config as BarChartConfig, rows, palette, height, containerWidth);
+    case 'pie':
+      return buildApexPieOptions(config as ApexPieChartConfig, rows, palette, height, totalLabel);
+    case 'radar':
+      return buildApexRadarOptions(config as ApexRadarChartConfig, rows, palette, height);
+    case 'radial':
+      return buildApexRadialOptions(config as ApexRadialChartConfig, rows, palette, height, totalLabel);
+  }
+}

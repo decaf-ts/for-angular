@@ -1,0 +1,405 @@
+<div
+  [ngClass]="elementClass()"
+  [class.dcf-gantt-readonly]="readOnly()"
+  [class.dcf-gantt-disabled]="disabled()"
+  [class.dcf-gantt-busy]="loading() || refreshing()"
+  role="region"
+  tabindex="-1"
+  [attr.aria-label]="labelText(label(), 'label')"
+  [attr.aria-busy]="loading() || refreshing()"
+  [attr.aria-describedby]="helpId()"
+  [attr.data-gantt-instance]="resolvedInstanceId()"
+  (keydown)="handleKeydown($event)"
+>
+  @if (showToolbar() && !loading() && !error()) {
+    <div
+      class="dcf-gantt-toolbar"
+      [ngClass]="theme.toolbar"
+      role="toolbar"
+      tabindex="-1"
+      [attr.aria-label]="labelText(toolbarLabel(), 'toolbar')"
+      aria-orientation="horizontal"
+      (keydown)="handleToolbarKeydown($event)"
+    >
+      <span
+        class="dcf-gantt-title"
+        [ngClass]="theme.title"
+      >
+        {{ labelText(label(), 'label') }}
+      </span>
+      <div
+        class="dcf-gantt-views"
+        [ngClass]="theme.views"
+      >
+        @for (scale of viewScales; track scale) {
+          <ngx-decaf-button
+            [className]="viewClass(scale)"
+            [unstyled]="true"
+            [ariaPressed]="viewType() === scale"
+            [tabIndex]="toolbarTabIndex(scale)"
+            [attr.data-gantt-view]="scale"
+            [disabled]="isBusy()"
+            (focusin)="handleToolbarFocus(scale)"
+            (clickEvent)="setViewType(scale)"
+          >
+            {{ viewLabel(scale) }}
+          </ngx-decaf-button>
+        }
+      </div>
+      @if (isEditable()) {
+        <ngx-decaf-button
+          [className]="theme.toolbarEdit"
+          [disabled]="!selectedTask() || !selectedTask()?.editable"
+          [aria-label]="editTaskLabel()"
+          (clickEvent)="handleEditSelectedTask()"
+        >
+          {{ editTaskLabel() }}
+        </ngx-decaf-button>
+      }
+    </div>
+  }
+
+  @if (loading()) {
+    <div
+      class="dcf-gantt-state dcf-gantt-state-loading"
+      [ngClass]="[theme.state, theme.loading]"
+      aria-busy="true"
+    >
+      <ngx-decaf-spinner
+        [label]="labelText(loadingLabel(), 'loading')"
+        [className]="theme.spinner"
+      />
+    </div>
+  } @else if (error()) {
+    <div
+      class="dcf-gantt-state dcf-gantt-state-error"
+      [ngClass]="[theme.state, theme.error]"
+      role="alert"
+    >
+      <p>{{ error() }}</p>
+      <ngx-decaf-button
+        [className]="'dcf-gantt-retry ' + theme.retry"
+        (clickEvent)="retry()"
+      >
+        {{ labelText(retryLabel(), 'retry') }}
+      </ngx-decaf-button>
+    </div>
+  } @else if (!hasTasks()) {
+    <div
+      class="dcf-gantt-state dcf-gantt-state-empty"
+      [ngClass]="[theme.state, theme.empty]"
+    >
+      @if (emptyTemplate(); as empty) {
+        <ng-container [ngTemplateOutlet]="empty.templateRef" />
+      } @else {
+        <ngx-decaf-empty-state
+          [title]="labelText(emptyLabel(), 'empty')"
+          [translatable]="false"
+          [showIcon]="false"
+        />
+      }
+    </div>
+  } @else {
+    <div
+      class="dcf-gantt-canvas"
+      [ngClass]="theme.canvas"
+    >
+      @if (isBrowser) {
+        <ngx-gantt
+          [items]="$any(mappedItems())"
+          [viewType]="vendorViewType()"
+          [start]="timelineStartMs()"
+          [end]="timelineEndMs()"
+          [draggable]="draggable() && isEditable()"
+          [selectable]="selectable()"
+          [showToolbar]="false"
+          [showTodayLine]="showTodayLine()"
+          (viewTypeChange)="handleVendorViewTypeChange($event)"
+          (selectedChange)="handleSelectionChange($any($event))"
+          (barClick)="handleBarClick($any($event))"
+          (dragStarted)="handleDragStarted($any($event))"
+          (dragEnded)="handleDragEnded($any($event))"
+        >
+          <ngx-gantt-table
+            [width]="sideWidth()"
+            [draggable]="false"
+          >
+            <ngx-gantt-column
+              [name]="labelText(taskColumnLabel(), 'task_column')"
+              [width]="taskColumnWidth()"
+            >
+              <ng-template
+                #cell
+                let-item="item"
+              >
+                <span
+                  class="dcf-gantt-table-title"
+                  [ngClass]="theme.tableTitle"
+                  [class.font-semibold]="isMilestone(item)"
+                  [attr.title]="taskTooltip(item)"
+                >
+                  {{ taskTitle(item) }}
+                </span>
+              </ng-template>
+            </ngx-gantt-column>
+            <ngx-gantt-column
+              [name]="labelText(progressColumnLabel(), 'progress_column')"
+              width="96"
+            >
+              <ng-template
+                #cell
+                let-item="item"
+              >
+                <span
+                  class="dcf-gantt-table-progress"
+                  [ngClass]="theme.tableProgress"
+                >
+                  {{ progressLabel(item) }}
+                </span>
+              </ng-template>
+            </ngx-gantt-column>
+          </ngx-gantt-table>
+
+          <ng-template
+            #bar
+            let-item="item"
+          >
+            @let context = barContext(item);
+            <span
+              class="dcf-gantt-bar-marker"
+              [ngClass]="
+                context.milestone ? theme.barMilestone : theme.bar
+              "
+              [attr.data-gantt-task-id]="context.taskId"
+            >
+              @if (context.milestone) {
+                <span
+                  aria-hidden="true"
+                  [ngClass]="theme.barMilestoneDiamond"
+                ></span>
+              }
+              @if (barTemplate(); as bar) {
+                <ng-container
+                  [ngTemplateOutlet]="bar.templateRef"
+                  [ngTemplateOutletContext]="context"
+                />
+              } @else {
+                <span
+                  class="dcf-gantt-bar-label"
+                  [ngClass]="theme.barLabel"
+                >
+                  {{ context.title }}
+                </span>
+              }
+            </span>
+          </ng-template>
+        </ngx-gantt>
+      } @else {
+        <div
+          class="dcf-gantt-ssr-placeholder"
+          [ngClass]="theme.ssrPlaceholder"
+          aria-hidden="true"
+        ></div>
+      }
+    </div>
+  }
+
+  @if (issues().length > 0) {
+    <ul
+      class="dcf-gantt-issues"
+      [ngClass]="theme.issues"
+      [attr.aria-label]="text('issues')"
+    >
+      @for (issue of issues(); track issue.taskId + issue.code + issue.detail) {
+        <li
+          class="dcf-gantt-issue"
+          [ngClass]="theme.issue"
+        >
+          {{ issue.detail }}
+        </li>
+      }
+    </ul>
+  }
+
+  @if (editing(); as editingTask) {
+    <aside
+      class="dcf-gantt-detail"
+      [ngClass]="theme.detail"
+      role="dialog"
+      aria-modal="false"
+      tabindex="-1"
+      [attr.aria-labelledby]="detailTitleId()"
+    >
+      <div
+        class="dcf-gantt-detail-header"
+        [ngClass]="theme.detailHeader"
+      >
+        <h3
+          class="dcf-gantt-detail-title"
+          [ngClass]="theme.detailTitle"
+          [id]="detailTitleId()"
+        >
+          {{ editingTask.title }}
+        </h3>
+        <ngx-decaf-button
+          [className]="'dcf-gantt-detail-close ' + theme.detailClose"
+          [aria-label]="text('close')"
+          (clickEvent)="closeDetail()"
+        >
+          {{ text('close') }}
+        </ngx-decaf-button>
+      </div>
+      <div
+        class="dcf-gantt-detail-fields"
+        [ngClass]="theme.detailFields"
+      >
+        <div
+          role="group"
+          [attr.aria-label]="
+            detailReadOnly(editingTask) ? text('detail_start') : null
+          "
+        >
+          @if (detailReadOnly(editingTask)) {
+            <span>{{ text('detail_start') }}</span>
+          }
+          <!-- TODO(AD-022): browser-check the editable date input after the lib date-picker fix for input editability and app-locale formatting. -->
+          @for (
+            version of [
+              editingTask.taskId + ':' + detailDateValue(editingTask.start),
+            ];
+            track version
+          ) {
+            <ngx-decaf-date-picker
+              [name]="'gantt-start-' + resolvedInstanceId()"
+              [label]="
+                detailReadOnly(editingTask)
+                  ? ''
+                  : 'component.gantt.detail_start'
+              "
+              [defaultDate]="detailDateValue(editingTask.start)"
+              [value]="detailDateValue(editingTask.start)"
+              [readonly]="detailReadOnly(editingTask)"
+              [error]="detailDateError()?.field === 'start'"
+              (dateChangeEvent)="
+                handleDetailDateChange('start', $event.dateStr)
+              "
+            />
+          }
+        </div>
+        @if (!editingTask.milestone) {
+          <div
+            role="group"
+            [attr.aria-label]="
+              detailReadOnly(editingTask) ? text('detail_end') : null
+            "
+          >
+            @if (detailReadOnly(editingTask)) {
+              <span>{{ text('detail_end') }}</span>
+            }
+            @for (
+              version of [
+                editingTask.taskId + ':' + detailDateValue(editingTask.end),
+              ];
+              track version
+            ) {
+              <ngx-decaf-date-picker
+                [name]="'gantt-end-' + resolvedInstanceId()"
+                [label]="
+                  detailReadOnly(editingTask)
+                    ? ''
+                    : 'component.gantt.detail_end'
+                "
+                [defaultDate]="detailDateValue(editingTask.end)"
+                [value]="detailDateValue(editingTask.end)"
+                [readonly]="detailReadOnly(editingTask)"
+                [error]="detailDateError()?.field === 'end'"
+                (dateChangeEvent)="
+                  handleDetailDateChange('end', $event.dateStr)
+                "
+              />
+            }
+          </div>
+        }
+        @if (detailDateError(); as dateError) {
+          <p
+            class="dcf-gantt-field-error"
+            [ngClass]="theme.fieldError"
+            [id]="
+              'gantt-' + dateError.field + '-' + resolvedInstanceId() + '-error'
+            "
+            role="alert"
+          >
+            {{
+              text('detail_rejected', {
+                reason: rejectionText(dateError.reason),
+              })
+            }}
+          </p>
+        }
+        <div
+          role="group"
+          [attr.aria-label]="
+            detailReadOnly(editingTask) ? text('detail_progress') : null
+          "
+        >
+          @if (detailReadOnly(editingTask)) {
+            <span>{{ text('detail_progress') }}</span>
+          }
+          <ngx-decaf-input
+            [name]="'gantt-progress-' + resolvedInstanceId()"
+            [type]="'number'"
+            [label]="
+              detailReadOnly(editingTask)
+                ? ''
+                : 'component.gantt.detail_progress'
+            "
+            [min]="'0'"
+            [max]="'100'"
+            [step]="1"
+            [value]="detailProgressValue(editingTask.progress)"
+            [readonly]="detailReadOnly(editingTask)"
+            [error]="detailProgressError() !== null"
+            (changeEvent)="handleDetailProgressChange($event.value)"
+          />
+        </div>
+        @if (detailProgressError(); as progressError) {
+          <p
+            class="dcf-gantt-field-error"
+            [ngClass]="theme.fieldError"
+            [id]="'gantt-progress-' + resolvedInstanceId() + '-error'"
+            role="alert"
+          >
+            {{
+              text('detail_rejected', { reason: rejectionText(progressError) })
+            }}
+          </p>
+        }
+      </div>
+      @if (detailTemplate(); as detail) {
+        <ng-container
+          [ngTemplateOutlet]="detail.templateRef"
+          [ngTemplateOutletContext]="detailContext(editingTask)"
+        />
+      }
+    </aside>
+  }
+
+  <p
+    class="dcf-gantt-help"
+    [ngClass]="theme.help"
+    [id]="helpId()"
+  >
+    {{ labelText(keyboardHelp(), 'keyboard_help') }}
+  </p>
+  @if (!loading()) {
+    <div
+      class="dcf-gantt-sr-only"
+      [ngClass]="theme.srOnly"
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+    >
+      {{ announcement() }}
+    </div>
+  }
+</div>

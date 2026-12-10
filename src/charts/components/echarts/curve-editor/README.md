@@ -1,0 +1,112 @@
+# Curve Editor (`ngx-decaf-curve-editor`)
+
+## What it is
+
+`DcfCurveEditorComponent` (src/charts/components/echarts/curve-editor/) renders an
+Apache ECharts line series over a fixed x/y domain with **draggable control
+points**. It supports linear and monotone cubic (Fritsch–Carlson) interpolation
+and a **bidirectional formula/points flow**: points regenerate the LaTeX
+formula, and setting the formula resamples it into points. It talks to ECharts
+directly (`echarts.init` — no `ngx-echarts`) and evaluates LaTeX through
+`@cortex-js/compute-engine`. No ECharts or compute-engine types leak through the
+public API — only plain `CurvePoint` data.
+
+## Consumer API
+
+```html
+<ngx-decaf-curve-editor
+  [(points)]="pts"          <!-- two-way; written back x-sorted -->
+  [(formula)]="latex"       <!-- two-way; LaTeX sampled over xRange -->
+  [(interpolation)]="interpolation" <!-- writable model; also accepts one-way [interpolation] -->
+  [xRange]="[0, 1]"
+  [yRange]="[0, 1]"
+  [lockEndpoints]="true"    <!-- first/last pinned to xRange bounds, not removable -->
+  [height]="320"            <!-- chart height in px -->
+  [className]="'...'"       <!-- IDecafComponent caller classes -->
+  (pointAdded)="..."        <!-- CurvePoint -->
+  (pointRemoved)="..."      <!-- CurvePoint -->
+  (pointMoved)="..."        <!-- { index, point, previous } -->
+  (curveChanged)="..."      <!-- sampled CurvePoint[] (121 samples, not control points) -->
+  (formulaChanged)="..."    <!-- regenerated or applied LaTeX string -->
+/>
+```
+
+`points` is `CurvePoint[]` = `{ x: number; y: number }`. The component also
+exposes imperative methods: `setPoints(points, { regenerateFormula })`,
+`addPoint(x, y)`, `removePoint(index)`, `movePoint(index, x, y)`,
+`await applyFormula(latex, { emit })` (`Promise<void>`), `await formulaToPoints(latex)`
+(`Promise<CurvePoint[]>`), `generateFormula()`, `resize()`,
+`onPointDragEnd(index, pixelX, pixelY)`.
+
+## Behavior contracts
+
+- **ECharts lifecycle**: the chart is initialized in `ngAfterViewInit` (outside
+  the Angular zone), resized by a `ResizeObserver` on the wrapper, and disposed
+  in `ngOnDestroy` (idempotent). Each render sets up axes and series before
+  converting handle positions, and resize recalculates them against the new plot
+  rectangle. A failed init leaves the component inert; all render paths no-op
+  while `chart` is `null`.
+- **Interpolation** (`curve-interpolation.ts`, pure math, unit-testable without
+  ECharts): `monotonic` is Fritsch–Carlson monotone cubic Hermite — no overshoot
+  beyond control-point y bounds; `linear` is piecewise linear. `curveChanged`
+  emits 121 samples across the full x range (not just control points). The
+  generated formula is an evaluable LaTeX `cases` piecewise polynomial;
+  `curveToLatex` → `await formulaToPoints` round-trips within tolerance.
+- **Clamping**: added/moved points clamp to `xRange`/`yRange`; interior points
+  cannot cross their neighbours' `x`. Endpoints keep `y` free but `x` pinned
+  when `lockEndpoints` is on.
+- **Dark mode**: implements `IDecafComponent`; a constructor effect toggles
+  `dcf-palette-dark` on the host and re-renders the chart with the palette for
+  the active scheme, read from `NgxMediaService.isDarkModeSignal()` — never
+  `matchMedia`. Chart colors live in `theme.ts` (`curveEditorTheme`), keyed by
+  `'light' | 'dark'` (canvas colors cannot use `dark:` utilities).
+- **Formula model sync (async, lazy compute-engine)**: `@cortex-js/compute-engine`
+  is loaded via `import()` on first non-empty `formulaToPoints`/`applyFormula` call
+  with the load promise cached (and cleared on failure so retries work). Internal
+  writes carry `pointsSource`/`formulaSource` sentinels so the model effects do
+  not loop. `applyFormula` updates `formulaSource`, `formulaGenerated`, and
+  `formula` synchronously before awaiting the engine, wraps the async work in
+  Angular `PendingTasks` (so `fixture.whenStable()` waits for it), and drops the
+  result if superseded (`formulaSource !== latex` or a newer call) or if the
+  component is destroyed. `await formulaToPoints` samples 21 points and returns
+  `[]` for invalid/empty formulas or failed loads (points stay untouched).
+- **Formula follows the interpolation** (BUG-23-11-2026-11, deliberate
+  divergence from upstream): when `interpolation`, `xRange` or `yRange` changes,
+  a formula the component generated from the points is regenerated and emitted
+  through `formulaChanged`, so the formula keeps describing the drawn curve. A
+  formula the caller supplied through the `formula` model or `applyFormula` is
+  kept as it is; the curve is still re-rendered with the new interpolation over
+  the sampled points. Upstream only re-renders and keeps a stale formula. The
+  flag flips back to "generated" with the next point edit, which regenerates.
+- **Model routes**: `interpolation` is a writable `model()` so a render handler
+  can update it. `handlers` and `events` are writable registries so the engine
+  can run `@uionrender` hooks on this hosted component.
+
+## Gotchas (do not regress)
+
+- **Do not bind a ternary through `[class]`** — the wrapper joins
+  `curveEditorTheme.root` + `className()` in the `elementClass` getter and binds
+  once. Two `[class]` bindings on one element overwrite each other.
+- **The chart canvas ignores CSS classes**: palette changes must go through a
+  full `setOption(..., { notMerge: true })` re-render, driven by the dark-mode
+  effect.
+- **`renderCurve` runs outside the zone**; never rely on zone-driven CD after
+  chart work — template-read signals only (there are none today; state lives in
+  models).
+- **The interpolation effect regenerates only a generated formula, and only when
+  the LaTeX would change**: without the `formulaGenerated` guard a typed formula
+  is overwritten, and without the value comparison the first change detection
+  emits `formulaChanged` a second time with the same formula.
+- `echarts` is aliased to `tools/tests/echarts-mock.ts` by `vitest.config.ts`; the mock
+  chart is returned by `vi.mocked(echarts.init)`.
+
+## Tests and story
+
+- Spec: `curve-editor.component.spec.ts` (component, outputs, locking, drag,
+  dark palette, formula regeneration on interpolation change for a generated
+  and for a typed formula) and `curve-interpolation.spec.ts` (pure math + LaTeX
+  round-trip).
+  Run with `npx ng test for-angular-app --no-watch --include='**/charts/components/echarts/curve-editor/**'`
+  (full suite before closing a task).
+- Story: `src/stories/curve-editor.stories.ts` — Default, Linear, Formula
+  driven, Unlocked endpoints, Custom ranges, Empty, Dark mode.

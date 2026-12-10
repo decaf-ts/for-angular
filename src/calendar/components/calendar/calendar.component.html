@@ -1,0 +1,157 @@
+<section
+  [ngClass]="elementClass()"
+  [attr.aria-label]="label() || ('component.calendar.label' | translate)"
+>
+  <header [ngClass]="theme.header">
+    <button
+      type="button"
+      [ngClass]="theme.nav"
+      data-calendar-nav="previous"
+      [attr.aria-label]="
+        previousMonthLabel() ||
+        ('component.calendar.previous_month' | translate)
+      "
+      (click)="handlePreviousMonth()"
+    >
+      <svg
+        [ngClass]="theme.icon"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path
+          d="M15 18l-6-6 6-6"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </button>
+    <h2
+      [ngClass]="theme.title"
+      [id]="resolvedInstanceId() + '-title'"
+      aria-live="polite"
+    >
+      {{ monthTitle() }}
+    </h2>
+    <button
+      type="button"
+      [ngClass]="theme.nav"
+      data-calendar-nav="next"
+      [attr.aria-label]="
+        nextMonthLabel() || ('component.calendar.next_month' | translate)
+      "
+      (click)="handleNextMonth()"
+    >
+      <svg
+        [ngClass]="theme.icon"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path
+          d="M9 18l6-6-6-6"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </button>
+    <button
+      type="button"
+      [ngClass]="theme.today"
+      data-calendar-nav="today"
+      (click)="handleGoToToday()"
+    >
+      {{ todayLabel() || ('component.calendar.today' | translate) }}
+    </button>
+  </header>
+
+  <div
+    [ngClass]="theme.grid"
+    [id]="resolvedInstanceId() + '-grid'"
+    role="grid"
+    [attr.aria-label]="monthTitle()"
+    [attr.aria-multiselectable]="selectionMode() === 'range' ? true : null"
+  >
+    <div
+      [ngClass]="[theme.row, theme.weekdays]"
+      role="row"
+    >
+      @for (weekday of weekdays(); track weekday.long) {
+        <span
+          [ngClass]="theme.weekday"
+          role="columnheader"
+          [attr.aria-label]="weekday.long"
+        >
+          {{ weekday.short }}
+        </span>
+      }
+    </div>
+    @for (week of weeks(); track week.key) {
+      <div
+        [ngClass]="[theme.row, 'dcf-calendar__week']"
+        role="row"
+      >
+        @for (day of week.days; track day.date) {
+          <button
+            type="button"
+            role="gridcell"
+            [ngClass]="[
+              theme.day,
+              day.isRangeStart && day.isRangeEnd
+                ? theme.daySelected
+                : day.isRangeStart
+                  ? theme.dayRangeStart
+                  : day.isRangeEnd
+                    ? theme.dayRangeEnd
+                    : day.isInRange
+                      ? theme.dayInRange
+                      : day.isSelected
+                        ? theme.daySelected
+                        : day.isToday
+                          ? theme.dayToday
+                          : !day.inMonth
+                            ? theme.dayOutside
+                            : theme.dayDefault,
+              day.isDisabled ? theme.dayDisabled : '',
+            ]"
+            [attr.data-calendar-date]="day.date"
+            [attr.aria-label]="dayAriaLabel(day)"
+            [attr.aria-selected]="day.isSelected"
+            [attr.aria-disabled]="day.isDisabled"
+            [disabled]="day.isDisabled"
+            [attr.aria-current]="day.isToday ? 'date' : null"
+            [attr.tabindex]="day.date === tabbableDate() ? 0 : -1"
+            (click)="handleSelect(day)"
+            (keydown)="handleDayKeydown($event, day)"
+          >
+            <span [ngClass]="theme.dayNumber">{{ day.day }}</span>
+            @if (day.events.length) {
+              <span
+                [ngClass]="theme.markers"
+                aria-hidden="true"
+              >
+                @for (marker of day.events.slice(0, 3); track marker.id) {
+                  <span
+                    [ngClass]="theme.marker"
+                    [style.background]="marker.color || null"
+                  ></span>
+                }
+                @if (day.events.length > 3) {
+                  <span [ngClass]="theme.markerMore">
+                    +{{ day.events.length - 3 }}
+                  </span>
+                }
+              </span>
+            }
+          </button>
+        }
+      </div>
+    }
+  </div>
+</section>

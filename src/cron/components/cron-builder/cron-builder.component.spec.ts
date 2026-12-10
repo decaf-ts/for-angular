@@ -1,14 +1,16 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { FormBuilder, FormControl } from '@angular/forms';
-import { IonSelect } from '@ionic/angular/standalone';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormControl } from '@angular/forms';
+import { provideRouter } from '@angular/router';
 import { TranslateLoader, TranslateModule, TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
-import { I18nFakeLoader } from '../../../lib/i18n';
-import { CronBuilderComponent } from './cron-builder.component';
+import { vi } from 'vitest';
+import { I18nFakeLoader, NgxRenderingEngine } from '@decaf-ts/for-angular';
+import { cronBuilderTheme } from './theme';
+import { DcfCronBuilderComponent } from './cron-builder.component';
 
 async function waitForScheduleValue(
-  fixture: ComponentFixture<CronBuilderComponent>,
-  component: CronBuilderComponent,
+  fixture: ComponentFixture<DcfCronBuilderComponent>,
+  component: DcfCronBuilderComponent,
   expected: string
 ): Promise<void> {
   for (let attempts = 0; attempts < 20; attempts += 1) {
@@ -24,14 +26,14 @@ async function waitForScheduleValue(
   fixture.detectChanges();
 }
 
-describe('CronBuilderComponent', () => {
-  let component: CronBuilderComponent;
-  let fixture: ComponentFixture<CronBuilderComponent>;
+describe('DcfCronBuilderComponent', () => {
+  let component: DcfCronBuilderComponent;
+  let fixture: ComponentFixture<DcfCronBuilderComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       imports: [
-        CronBuilderComponent,
+        DcfCronBuilderComponent,
         TranslateModule.forRoot({
           loader: {
             provide: TranslateLoader,
@@ -39,71 +41,105 @@ describe('CronBuilderComponent', () => {
           },
         }),
       ],
-      providers: [FormBuilder],
+      providers: [provideRouter([])],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(CronBuilderComponent);
+    fixture = TestBed.createComponent(DcfCronBuilderComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-  }));
+  });
 
   it('should create', () => {
     expect(component).toBeTruthy();
   });
 
-  it('cron builder role activation', () => {
-    const every = fixture.nativeElement.querySelector('.dcf-every') as HTMLButtonElement;
-    const increment = fixture.nativeElement.querySelector('.dcf-input-controls button') as HTMLButtonElement;
-    expect(every.tagName.toLowerCase()).toBe('button');
-    expect(every.type).toBe('button');
-    expect(increment.tagName.toLowerCase()).toBe('button');
-    expect(increment.type).toBe('button');
+  it('exposes writable handler and event registries for model-driven render hooks', () => {
+    expect(component.handlers()).toEqual({});
+    expect(component.events()).toEqual({});
 
-    const toggle = jest.spyOn(component, 'toggleEvery');
-    every.click();
-    expect(toggle).toHaveBeenCalledTimes(1);
+    component.handlers.set({ render: () => undefined });
+    component.events.set({ changeEvent: () => undefined });
+
+    expect(component.handlers()).toHaveProperty('render');
+    expect(component.events()).toHaveProperty('changeEvent');
+  });
+
+  it('cron builder role activation', () => {
+    const root = fixture.nativeElement.querySelector('[role="group"]') as HTMLElement;
+    const everyClass = cronBuilderTheme.everyToggle.split(' ').filter(Boolean)[0];
+    const everyButton = root.querySelector(`button.${everyClass}`) as HTMLButtonElement;
+    const toggleEvery = vi.spyOn(component, 'toggleEvery');
+
+    expect(root.getAttribute('role')).toBe('group');
+    expect(everyButton.tagName).toBe('BUTTON');
+    expect(everyButton.type).toBe('button');
+
+    everyButton.click();
+    expect(toggleEvery).toHaveBeenCalledTimes(1);
+
+    toggleEvery.mockClear();
     for (const key of ['Enter', ' ']) {
-      toggle.mockClear();
-      every.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
-      // JSDOM does not implement native button key activation; click models the browser default.
-      every.click();
-      expect(toggle).toHaveBeenCalledTimes(1);
+      everyButton.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+      expect(toggleEvery).not.toHaveBeenCalled();
+
+      everyButton.click();
+      expect(toggleEvery).toHaveBeenCalledTimes(1);
+      toggleEvery.mockClear();
     }
-    toggle.mockClear();
-    every.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', bubbles: true, cancelable: true }));
-    expect(toggle).not.toHaveBeenCalled();
-    expect(fixture.nativeElement.querySelector('[role="button"]')).toBeNull();
+
+    everyButton.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', bubbles: true }));
+    expect(toggleEvery).not.toHaveBeenCalled();
+    expect(root.querySelector('[role="button"]')).toBeNull();
   });
 
   it('should label the every-step input and the increment/decrement buttons', () => {
-    const inputs = fixture.nativeElement.querySelectorAll(
-      '.dcf-cron-builder-preset-input'
+    const root = fixture.nativeElement as HTMLElement;
+    const hasThemeClasses = (element: Element, classes: string): boolean =>
+      classes
+        .split(' ')
+        .filter(Boolean)
+        .every((className) => element.classList.contains(className));
+    const presetCards = Array.from(root.querySelectorAll('div')).filter((element) =>
+      hasThemeClasses(element, cronBuilderTheme.presetCard)
     );
-    const buttons = fixture.nativeElement.querySelectorAll(
-      '.dcf-input-controls button'
+    const stepInputs = presetCards.flatMap((card) =>
+      Array.from(card.querySelectorAll<HTMLInputElement>('input')).filter((input) =>
+        hasThemeClasses(input, cronBuilderTheme.presetInput)
+      )
+    );
+    const steppers = Array.from(root.querySelectorAll('*')).filter((element) =>
+      hasThemeClasses(element, cronBuilderTheme.stepper)
+    );
+    const stepperButtons = steppers.flatMap((stepper) =>
+      Array.from(stepper.querySelectorAll<HTMLButtonElement>('button'))
     );
 
-    expect(inputs.length).toBeGreaterThan(0);
-    inputs.forEach((input: Element) => {
-      expect(input.getAttribute('aria-label')?.trim().length).toBeGreaterThan(0);
-    });
-    expect(buttons.length).toBe(inputs.length * 2);
-    buttons.forEach((button: Element) => {
-      expect(button.getAttribute('aria-label')?.trim().length).toBeGreaterThan(0);
-    });
+    expect(stepInputs.length).toBeGreaterThan(0);
+    expect(stepperButtons).toHaveLength(stepInputs.length * 2);
+    expect(stepInputs.every((input) => input.getAttribute('aria-label')?.trim())).toBe(true);
+    expect(stepperButtons.every((button) => button.getAttribute('aria-label')?.trim())).toBe(true);
   });
 
   it('should not render unnamed focusable controls inside aria-hidden content', () => {
     fixture.componentRef.setInput('multiple', true);
-    component.addAnother();
+    fixture.detectChanges();
+    component.handleAddAnother();
     fixture.detectChanges();
 
-    const decorativeIcons = fixture.nativeElement.querySelectorAll('.dcf-task-icon');
-    expect(decorativeIcons.length).toBeGreaterThan(0);
-    decorativeIcons.forEach((icon: Element) => {
-      expect(icon.getAttribute('aria-hidden')).toBe('true');
-      expect(icon.querySelector('button, ion-button, [role="button"], [tabindex]')).toBeNull();
-    });
+    const hiddenElements = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('[aria-hidden="true"]')
+    );
+
+    expect(hiddenElements.length).toBeGreaterThan(0);
+    for (const element of hiddenElements) {
+      expect(element.querySelector('button, ion-button, [role="button"], [tabindex]')).toBeNull();
+    }
+  });
+
+  it('is registered under the selector ngx-decaf-cron-builder in NgxRenderingEngine', () => {
+    const entry = NgxRenderingEngine.components('ngx-decaf-cron-builder');
+    expect(entry).toBeDefined();
+    expect(entry.constructor).toBe(DcfCronBuilderComponent);
   });
 
   it('should parse the initial value into the five raw cron fields', () => {
@@ -177,24 +213,41 @@ describe('CronBuilderComponent', () => {
     expect(component.value()).toBe('0 14 * * *');
   });
 
-  it('should toggle weekdays and apply the weekdays preset', () => {
-    const selector = { value: '' } as unknown as IonSelect;
+  it('should step the minute preset up and down from its chevron controls', () => {
+    component.incrementTime('minute');
+    expect(component.getFieldValue('minute')).toBe('1');
 
-    component.handleSelectionPreset(['1', '3'], 'weekday', selector);
+    component.decrementTime('minute');
+    component.decrementTime('minute');
+    expect(component.getFieldValue('minute')).toBe('*');
+  });
+
+  it('should step a half-hour step with the arrows without losing the decimal', () => {
+    component.applyStep('hour', 2.5);
+    expect(component.getFieldValue('hour')).toBe('*/2.5');
+
+    component.incrementTime('hour', true);
+    expect(component.getFieldValue('hour')).toBe('*/3.5');
+
+    component.decrementTime('hour', true);
+    component.decrementTime('hour', true);
+    expect(component.getFieldValue('hour')).toBe('*/1.5');
+  });
+
+  it('should apply the weekdays preset from a multi-value selection', () => {
+    component.handleSelectionPreset(['1', '3'], 'weekday');
     fixture.detectChanges();
 
     expect(component.value()).toBe('0 9 * * 1,3');
 
-    component.handleSelectionPreset(['3'], 'weekday', selector);
+    component.handleSelectionPreset(['3'], 'weekday');
     fixture.detectChanges();
 
     expect(component.value()).toBe('0 9 * * 3');
   });
 
-  it('should treat all weekdays selected as *', () => {
-    const selector = { value: '' } as unknown as IonSelect;
-
-    component.handleSelectionPreset(['all'], 'weekday', selector);
+  it('should treat the all marker as *', () => {
+    component.handleSelectionPreset(['all'], 'weekday');
     fixture.detectChanges();
 
     expect(component.value()).toBe('0 9 * * *');
@@ -232,7 +285,7 @@ describe('CronBuilderComponent', () => {
 
   it('should propagate changes to a bound formControl', () => {
     const formControl = new FormControl('');
-    fixture.componentRef.instance.formControl = formControl;
+    fixture.componentRef.setInput('formControl', formControl);
 
     component.applyMonthly();
     fixture.detectChanges();
@@ -278,10 +331,10 @@ describe('CronBuilderComponent', () => {
 
   it('should not accumulate crons when multiple is disabled', () => {
     component.applyDailyAt(14);
-    component.addAnother();
+    component.handleAddAnother();
     fixture.detectChanges();
 
-    expect(component.accumulatedCrons).toEqual([]);
+    expect(component.accumulatedCrons()).toEqual([]);
     expect(component.value()).toBe('0 14 * * *');
   });
 
@@ -290,10 +343,10 @@ describe('CronBuilderComponent', () => {
     fixture.detectChanges();
 
     component.applyDailyAt(14);
-    component.addAnother();
+    component.handleAddAnother();
     fixture.detectChanges();
 
-    expect(component.accumulatedCrons).toEqual(['0 14 * * *']);
+    expect(component.accumulatedCrons()).toEqual(['0 14 * * *']);
     expect(component.getFieldValue('hour')).toBe('9');
     expect(component.value()).toBe('0 14 * * *;0 9 * * *');
 
@@ -302,10 +355,10 @@ describe('CronBuilderComponent', () => {
 
     expect(component.value()).toBe('0 14 * * *;*/5 * * * *');
 
-    component.addAnother();
+    component.handleAddAnother();
     fixture.detectChanges();
 
-    expect(component.accumulatedCrons).toEqual(['0 14 * * *', '*/5 * * * *']);
+    expect(component.accumulatedCrons()).toEqual(['0 14 * * *', '*/5 * * * *']);
     expect(component.value()).toBe('0 14 * * *;*/5 * * * *;0 9 * * *');
   });
 
@@ -314,16 +367,16 @@ describe('CronBuilderComponent', () => {
     fixture.detectChanges();
 
     component.applyDailyAt(14);
-    component.addAnother();
+    component.handleAddAnother();
     fixture.detectChanges();
 
-    expect(component.accumulatedCrons).toEqual(['0 14 * * *']);
+    expect(component.accumulatedCrons()).toEqual(['0 14 * * *']);
 
     component.applyDailyAt(14);
-    component.addAnother();
+    component.handleAddAnother();
     fixture.detectChanges();
 
-    expect(component.accumulatedCrons).toEqual(['0 14 * * *']);
+    expect(component.accumulatedCrons()).toEqual(['0 14 * * *']);
     expect(component.value()).toBe('0 14 * * *');
   });
 
@@ -332,7 +385,7 @@ describe('CronBuilderComponent', () => {
     fixture.detectChanges();
 
     component.applyDailyAt(14);
-    component.addAnother();
+    component.handleAddAnother();
     fixture.detectChanges();
 
     expect(component.currentCron()).toBe('0 9 * * *');
@@ -345,16 +398,19 @@ describe('CronBuilderComponent', () => {
     expect(component.value()).toBe('0 14 * * *;*/5 * * * *');
   });
 
-  it('should describe each accumulated cron with a readable label', async () => {
+  it('should describe each accumulated cron after the lazy locale module loads', async () => {
     await firstValueFrom(TestBed.inject(TranslateService).use('en'));
     fixture.componentRef.setInput('multiple', true);
     fixture.detectChanges();
 
     component.applyDailyAt(14);
-    component.addAnother();
+    component.handleAddAnother();
     fixture.detectChanges();
 
-    expect(component.describeAccumulatedCron(component.accumulatedCrons[0])).toBe('At 14:00');
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(component.describeAccumulatedCron(component.accumulatedCrons()[0])).toBe('At 14:00');
+    });
   });
 
   it('should remove an accumulated cron by index', () => {
@@ -362,37 +418,40 @@ describe('CronBuilderComponent', () => {
     fixture.detectChanges();
 
     component.applyDailyAt(14);
-    component.addAnother();
+    component.handleAddAnother();
     component.applyEveryMinutes(5);
-    component.addAnother();
+    component.handleAddAnother();
     fixture.detectChanges();
 
-    expect(component.accumulatedCrons).toEqual(['0 14 * * *', '*/5 * * * *']);
+    expect(component.accumulatedCrons()).toEqual(['0 14 * * *', '*/5 * * * *']);
 
-    component.removeAccumulated(0);
+    component.handleRemoveAccumulated(0);
     fixture.detectChanges();
 
-    expect(component.accumulatedCrons).toEqual(['*/5 * * * *']);
+    expect(component.accumulatedCrons()).toEqual(['*/5 * * * *']);
     expect(component.value()).toBe('*/5 * * * *;0 9 * * *');
   });
 
   it('should parse a semicolon separated value into accumulated crons on init when multiple is enabled', () => {
-    const freshFixture = TestBed.createComponent(CronBuilderComponent);
+    const freshFixture = TestBed.createComponent(DcfCronBuilderComponent);
     freshFixture.componentRef.setInput('multiple', true);
     freshFixture.componentRef.setInput('value', '0 14 * * *;*/5 * * * *');
     freshFixture.detectChanges();
 
     const freshComponent = freshFixture.componentInstance;
 
-    expect(freshComponent.accumulatedCrons).toEqual(['0 14 * * *']);
+    expect(freshComponent.accumulatedCrons()).toEqual(['0 14 * * *']);
     expect(freshComponent.getFieldValue('minute')).toBe('*/5');
     expect(freshComponent.getFieldValue('hour')).toBe('*');
   });
 
   const typeStep = (index: number, text: string) => {
-    const input = fixture.nativeElement.querySelectorAll('.dcf-cron-builder-preset-input')[index] as HTMLInputElement;
-    input.value = text;
-    input.dispatchEvent(new Event('input'));
+    const root = fixture.nativeElement as HTMLElement;
+    const inputs = Array.from(root.querySelectorAll<HTMLInputElement>('input')).filter((input) =>
+      cronBuilderTheme.presetInput.split(' ').every((token) => input.classList.contains(token))
+    );
+    inputs[index].value = text;
+    inputs[index].dispatchEvent(new Event('input'));
     fixture.detectChanges();
   };
 
@@ -415,7 +474,9 @@ describe('CronBuilderComponent', () => {
     component.clearAt();
     expect(component.value()).toBe('');
     expect(component.stepValue('day')).toBe('3');
-    expect(fixture.nativeElement.querySelector('.dcf-cron-builder-label')).toBeNull();
+    expect(
+      (fixture.nativeElement as HTMLElement).textContent?.includes('component.cron_builder.quick_presets')
+    ).toBe(false);
   });
 
   it('should store a half-hour step as two expressions and load it back', async () => {
@@ -424,7 +485,7 @@ describe('CronBuilderComponent', () => {
     const expected = '0 0,5,10,15,20 * * *;30 2,7,12,17,22 * * *';
     expect(component.value()).toBe(expected);
 
-    const loaded = TestBed.createComponent(CronBuilderComponent);
+    const loaded = TestBed.createComponent(DcfCronBuilderComponent);
     loaded.componentRef.setInput('value', expected);
     loaded.detectChanges();
     await loaded.whenStable();
@@ -435,6 +496,124 @@ describe('CronBuilderComponent', () => {
   it('should hide the raw fields when hideFields is set', () => {
     fixture.componentRef.setInput('hideFields', true);
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('.dcf-cron-builder-field-input')).toBeNull();
+    const rawFields = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('input')).filter((input) =>
+      cronBuilderTheme.fieldInput.split(' ').every((token) => input.classList.contains(token))
+    );
+    expect(rawFields).toHaveLength(0);
+  });
+
+  describe('theme contract', () => {
+    function elementWithClasses(classes: string): HTMLElement | null {
+      const tokens = classes.split(' ').filter(Boolean);
+      const all = Array.from(fixture.nativeElement.querySelectorAll('*')) as HTMLElement[];
+      return all.find((el) => tokens.every((token) => el.classList.contains(token))) ?? null;
+    }
+
+    function expectSlotRendered(classes: string): void {
+      const el = elementWithClasses(classes);
+      expect(el, `slot not rendered: "${classes}"`).toBeTruthy();
+      for (const token of classes.split(' ').filter(Boolean)) {
+        expect(el?.classList.contains(token), `token "${token}" of slot "${classes}"`).toBe(true);
+      }
+    }
+
+    it('renders the root, presets and result slots on the default editor branch', () => {
+      expectSlotRendered(cronBuilderTheme.root);
+      expectSlotRendered(cronBuilderTheme.presetsTitle);
+      expectSlotRendered(cronBuilderTheme.presetCard);
+      expectSlotRendered(cronBuilderTheme.everyToggle);
+      expectSlotRendered(cronBuilderTheme.presetInput);
+      expectSlotRendered(cronBuilderTheme.stepper);
+      expectSlotRendered(cronBuilderTheme.stepperButton);
+      expectSlotRendered(cronBuilderTheme.presetHint);
+      expectSlotRendered(cronBuilderTheme.fieldsGrid);
+      expectSlotRendered(cronBuilderTheme.fieldLabel);
+      expectSlotRendered(cronBuilderTheme.fieldInput);
+      expectSlotRendered(cronBuilderTheme.resultBlock);
+      expectSlotRendered(cronBuilderTheme.expressionRow);
+      expectSlotRendered(cronBuilderTheme.expressionCode);
+    });
+
+    it('renders the description slot when describeCron is enabled', () => {
+      fixture.componentRef.setInput('describeCron', true);
+      fixture.detectChanges();
+      expectSlotRendered(cronBuilderTheme.description);
+    });
+
+    it('renders the active every-toggle slot when a step value is applied', () => {
+      component.setFieldValue('minute', '5');
+      component.toggleEvery('minute');
+      fixture.detectChanges();
+      expectSlotRendered(cronBuilderTheme.everyToggleActive);
+    });
+
+    it('renders the disabled root slot when the builder is disabled', () => {
+      fixture.componentRef.setInput('disabled', true);
+      fixture.detectChanges();
+      expectSlotRendered(`${cronBuilderTheme.root} ${cronBuilderTheme.rootDisabled}`);
+    });
+
+    it('renders the read-only slots on the read-only branch', () => {
+      fixture.componentRef.setInput('isReadOnlyOperation', true);
+      fixture.componentRef.setInput('label', 'Schedule');
+      fixture.detectChanges();
+      expectSlotRendered(cronBuilderTheme.readonlyGroup);
+      expectSlotRendered(cronBuilderTheme.readonlyLabel);
+      expectSlotRendered(cronBuilderTheme.readonlyCode);
+    });
+
+    it('renders the accumulated list slots when a cron is accumulated', () => {
+      fixture.componentRef.setInput('multiple', true);
+      fixture.detectChanges();
+      component.applyDailyAt(14);
+      component.handleAddAnother();
+      fixture.detectChanges();
+      expectSlotRendered(cronBuilderTheme.accumulatedList);
+      expectSlotRendered(cronBuilderTheme.accumulatedRow);
+      expectSlotRendered(cronBuilderTheme.accumulatedIconWrap);
+      expectSlotRendered(cronBuilderTheme.accumulatedReadable);
+      expectSlotRendered(cronBuilderTheme.accumulatedControls);
+    });
+  });
+
+  describe('blank value', () => {
+    async function blank(): Promise<void> {
+      fixture = TestBed.createComponent(DcfCronBuilderComponent);
+      component = fixture.componentInstance;
+      fixture.componentRef.setInput('value', '');
+      fixture.detectChanges();
+      await fixture.whenStable();
+    }
+
+    it('starts without an expression and disables copy', async () => {
+      await blank();
+      expect(component.currentCron()).toBe('');
+      expect(fixture.nativeElement.textContent).toContain('-');
+    });
+
+    it('does not accumulate an empty expression', async () => {
+      await blank();
+      fixture.componentRef.setInput('multiple', true);
+      component.handleAddAnother();
+      expect(component.accumulatedCrons()).toEqual([]);
+    });
+
+    it('completes the untouched fields with the defaults on the first edit', async () => {
+      await blank();
+      component.setFieldValue('hour', '8');
+      expect(component.value()).toBe('0 8 * * *');
+    });
+  });
+
+  it('describes a stored value with several expressions for the read-only view', async () => {
+    fixture = TestBed.createComponent(DcfCronBuilderComponent);
+    component = fixture.componentInstance;
+    fixture.componentRef.setInput('isReadOnlyOperation', true);
+    fixture.componentRef.setInput('value', '0 8 * * *;0 20 * * *');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(component.describeValue().split('; ')).toHaveLength(2);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.' + cronBuilderTheme.readonlyDescription.split(' ')[0])).toBeTruthy();
   });
 });

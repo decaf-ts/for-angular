@@ -1,0 +1,132 @@
+# `DcfGanttComponent`
+
+`DcfGanttComponent` (`ngx-decaf-gantt`) is a typed, controlled adapter over
+`@worktile/gantt`. The host owns task data and persistence. This folder contains the component,
+theme, pure utility and mapping modules, vendor locale adapter and their specs.
+
+## Basic use
+
+```ts
+import { type GanttConfig } from '@decaf-ts/for-angular/gantt';
+
+const config: GanttConfig<Task> = {
+  id: (task) => task.id,
+  title: (task) => task.title,
+  start: (task) => task.start,
+  end: (task) => task.end,
+};
+```
+
+```html
+<ngx-decaf-gantt [items]="tasks()" [config]="config"
+  [(viewType)]="scale" (taskDateChanged)="commitDates($event)" />
+```
+
+Persist an accepted output and update the `items` input. The component never mutates a task or
+pretends the host change has been saved. A refused date or progress request emits its rejection
+output and no accepted-change output.
+
+## Inputs
+
+The component retains the upstream inputs: `items`, required `config`, `selectedId`, `readonly`
+(the `readOnly` signal alias), `disabled`, `loading`, `error`, `viewType`, `start`, `end`,
+`showToolbar`, `draggable`, `selectable`, `showTodayLine`, `sideWidth`, `label`, `emptyLabel`,
+`loadingLabel`, `retryLabel`, `taskColumnLabel`, `progressColumnLabel`, `toolbarLabel`,
+`keyboardHelp`, `instanceId` and `viewTypeLabels`.
+
+It also implements `IDecafComponent`: `className`, `elementClass`, `uid`, `locale`, `refreshing`
+and `enableDarkMode`. Caller classes follow the root theme classes. The template id prefix is
+`instanceId()` when set, otherwise `uid()`.
+
+`items`, `selectedId` and `viewType` are writable `model()` signals (backward compatible with the
+template bindings above) so an event handler holding the instance can drive them on model routes;
+`handlers` and `events` are the engine-written handler registries that make `render` hooks fire on
+this component (it does not extend `DcfBaseDirective`; see
+`workdocs/ai/skills/decaf-angular-renderer/references/handler-driven-state.md`).
+
+An empty label input uses its translated `component.gantt.*` value. A non-empty value overrides
+that value. Scale labels may be overridden individually through `viewTypeLabels`.
+
+## Outputs and methods
+
+The eight upstream outputs are `taskSelected`, `taskEditRequested`, `taskDateChanged`,
+`taskDateChangeRejected`, `taskProgressChanged`, `taskProgressChangeRejected`, `modelIssuesChange`
+and `retryRequested`. Date events include prior and current ranges, reason (`control`, `drag` or
+`keyboard`) and mode (`move` or `resize`). Progress events include prior/current values and reason.
+
+`applyDateChange`, `setProgress` and `requestTaskEdit` provide the same controlled operations to
+the host. Date and progress refusal reasons are typed in `theme.ts`; the component does not mutate
+items when these methods are called.
+
+## Projected templates
+
+- `[ngx-decaf-gantt-bar]` replaces the default bar label. Its context includes the task, id, dates,
+  progress, milestone, selection, read-only state and tooltip. Milestones render a separate diamond
+  before the label, so the label stays unrotated; bar content can overflow to the right without
+  changing the duration-based bar width.
+- `[ngx-decaf-gantt-task-detail]` renders in a non-modal detail dialog opened by an edit request.
+- The built-in detail dialog opens even without a projected detail template. It includes translated
+  start date, end date and progress fields; milestones show one date field. Each field uses the
+  library date picker or number input and routes commits through the same controlled change rules
+  as the public methods. A rejected value is announced beside its field. The host's projected
+  detail template renders after these built-in fields. After selecting a task, users can also
+  open the editor with the visible Edit button in the toolbar.
+- `[ngx-decaf-gantt-empty]` replaces the default library empty-state component.
+
+## States and locale
+
+The toolbar has day, week, month, quarter and year scales. It is hidden while loading or in an
+error state. Loading is a status; errors use an alert and a retry control. If no valid tasks map,
+the component renders the projected empty template or its translated empty label. Validation
+issues are listed with a translated list name; issue details remain English helper output so a
+host can translate by the stable issue `code`.
+
+When `locale` is empty, the vendor timeline follows the app language and updates on a language
+change: English, German, Japanese, Russian, Simplified Chinese, Traditional Chinese and Portuguese
+use their available vendor tables. Portuguese has a local date-fns-backed table. Other languages
+fall back to `en-US`. A set `locale` takes precedence.
+
+## Keyboard and accessibility
+
+The region name comes from `label`; its description points to the visible keyboard help. The scale
+picker is a named `toolbar`; its buttons expose `aria-pressed`. Loading and errors use status and
+alert semantics. Warnings have a translated accessible name. There is one polite live region for
+announcements.
+
+| Focused bar action | Keyboard | Pointer equivalent |
+| --- | --- | --- |
+| Select | `Enter` or `Space` | Click the bar |
+| Request edit | `E` | Select a task and activate the toolbar Edit button, or double-click the bar |
+| Close detail | `Escape` | Activate the named Close button |
+| Move one day | `Alt` + `ArrowLeft` / `ArrowRight` | Drag the bar |
+| Resize one edge by a day | `Alt` + `Shift` + arrow | Drag a bar edge |
+| Change progress by 10% | `[` / `]` | Edit the percentage in the detail panel |
+| Change dates | `Alt` + arrow keys | Edit the date fields in the detail panel |
+| Move between scale controls | `ArrowLeft` / `ArrowRight` | Focus a scale button |
+
+The toolbar follows the standard roving-tabindex pattern: Tab enters at the focused scale, arrow
+keys move between its buttons, and Enter or Space activates the focused scale.
+
+Bars are keyboard reachable and expose button role, translated name, selected state and busy state.
+The non-modal detail dialog is named by its heading, receives focus on open and returns focus to
+its bar on close. Its date and percentage controls have translated labels, keyboard support and
+translated inline rejection messages; when the board is read-only or disabled, the field values are
+presented as read-only text. The scale controls use `ngx-decaf-button`, which forwards their
+pressed state and roving tab order to its rendered native button. Retry and close use the library
+button, loading uses the library spinner, and the default empty state uses the library empty-state
+component. Visible focus rings include an offset. Interactive controls meet the 24 CSS pixel
+minimum target. Tailwind provides forced-colors and reduced-motion variants; responsive dimensions
+support a 320 CSS pixel viewport. Light/dark text and border utilities use the shared token palette.
+
+## Styling and regression tests
+
+`theme.ts` owns the Gantt Tailwind slots and uses flat `dcf-gantt-*` hook names, including separate
+`barMilestone` and `barMilestoneDiamond` slots for the milestone label wrapper and diamond. State
+classes are chosen exclusively where a base class would otherwise set the same visual property. Component
+SCSS imports the vendor stylesheet and keeps selectors for the timeline elements ngx-gantt creates;
+`gantt-theme.scss` maps the vendor palette variables.
+
+`gantt.component.spec.ts` proves public signals, event behavior, rendered theme slots, translations,
+locale updates and accessibility. `gantt.utils.spec.ts`, `gantt-mapping.spec.ts` and
+`gantt-locale.spec.ts` cover pure helpers, mapping and locale tables. Keep these tests aligned with
+the behavior documented here when changing the component.

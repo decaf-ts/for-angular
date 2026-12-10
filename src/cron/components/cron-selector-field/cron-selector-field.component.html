@@ -1,69 +1,62 @@
 <div
-  #component
   #container
-  [class]="'dcf-input-item ' + operation + ' ' + className"
-  [class.dcf-field-required]="required"
-  [class.dcf-field-readonly]="isReadOnlyOperation"
-  class="dcf-cron-selector-field"
+  [class]="theme.field + ' ' + operation() + ' ' + className()"
 >
   @if (!isReadOnlyOperation) {
-    <div class="dcf-cron-selector-header">
-      <ion-label
-        class="dcf-cron-selector-label"
-        [class.dcf-label-fixed]="!collapsable"
+    <div [class]="theme.header">
+      <span
+        [class]="
+          collapsable() ? theme.label : theme.label + ' ' + theme.labelFixed
+        "
       >
-        {{ label | translate }}
-      </ion-label>
+        {{ label() | translate }}
+        @if (required()) {
+          <span [class]="theme.requiredMark">*</span>
+        }
+      </span>
 
-      @if (!required && hasCronValue) {
-        <ion-button
+      @if (!required() && hasCronValue) {
+        <ngx-decaf-button
           class="dcf-cron-selector-clear"
           fill="clear"
           size="small"
-          [attr.aria-label]="
-            'component.cron_selector.clear_schedule' | translate
-          "
+          [aria-label]="'component.cron_selector.clear_schedule' | translate"
           [attr.title]="'component.cron_selector.clear_schedule' | translate"
-          (click)="clearValue()"
+          (clickEvent)="clearValue()"
         >
-          <ngx-decaf-icon
-            slot="icon-only"
-            name="ti-trash"
-          />
-        </ion-button>
-      } @else if (collapsable && allowEmpty) {
-        <ion-button
+          <ngx-decaf-icon name="ti-trash" />
+        </ngx-decaf-button>
+      } @else if (collapsable() && effectiveAllowEmpty()) {
+        <ngx-decaf-button
           class="dcf-cron-selector-toggle"
           fill="clear"
           size="small"
-          [attr.aria-label]="toggleLabel | translate"
+          [aria-label]="toggleLabel | translate"
           [attr.title]="toggleLabel | translate"
-          (click)="toggleVisibility()"
+          (clickEvent)="handleToggleVisibility()"
         >
-          <ngx-decaf-icon
-            slot="icon-only"
-            [name]="open ? 'ti-eye-off' : 'ti-eye'"
-          />
-        </ion-button>
+          <ngx-decaf-icon [name]="open() ? 'ti-eye-off' : 'ti-eye'" />
+        </ngx-decaf-button>
       }
     </div>
   }
-  @if (open) {
-    <div [class.dcf-cron-selector-body]="!isReadOnlyOperation">
-      @for (key of [builderKey]; track key) {
+
+  @if (open()) {
+    <div [class]="theme.body">
+      @for (key of [builderKey()]; track key) {
         <ngx-decaf-cron-builder
-          [label]="label"
-          [formControl]="formControl"
+          [label]="label() || ''"
+          [formControl]="formControl()"
           [isReadOnlyOperation]="isReadOnlyOperation"
           [value]="cronValue"
-          [describeCron]="describeCron"
+          [describeCron]="describeCron()"
           [disabled]="isReadOnlyOperation"
-          [hideDaily]="hideDaily"
-          [hideInterval]="hideInterval"
-          [hideWeekly]="hideWeekly"
-          [hideFields]="hideFields"
-          [compact]="compact"
-          [multiple]="multiple"
+          [hideDaily]="hideDaily()"
+          [hideInterval]="hideInterval()"
+          [hideWeekly]="hideWeekly()"
+          [hideFields]="hideFields()"
+          [compact]="compact()"
+          [multiple]="multiple()"
           (changeEvent)="handleCronChange($event)"
         />
       }
@@ -71,10 +64,6 @@
   }
 
   @if (!isReadOnlyOperation) {
-    <div
-      class="dcf-input-error"
-      role="alert"
-      [innerHTML]="getErrors(container)"
-    ></div>
+    <ngx-decaf-field-error [error]="errorMessage || getErrors() || ''" />
   }
 </div>

@@ -5,3 +5,4 @@
  * before importing this entry point.
  */
 export * from './components/math-input/math-input.component';
+export * from './components/math-input/theme';

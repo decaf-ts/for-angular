@@ -1,44 +1,62 @@
 /**
- * @module module:lib/components/storyboard-tutorial/storyboard-tutorial.component
+ * @module module:storyboard/components/storyboard-tutorial/storyboard-tutorial.component
  * @description Game-style scripted storyboard tutorial component.
- * @summary `StoryboardTutorialComponent` (selector `ngx-decaf-storyboard-tutorial`)
+ * @summary `DcfStoryboardTutorialComponent` (selector `ngx-decaf-storyboard-tutorial`)
  * drives a {@link StoryboardTutorialScenario}: it renders the active step's
  * pluggable focus and message strategies, blocks all page interaction except the
  * step's whitelisted selectors via a pointer-events overlay, and delegates run
  * state to the root-provided {@link StoryboardTutorialService} so tutorials
  * survive Angular route navigation.
+ *
+ * MIGRATION NOTES:
+ * - Ported from `for-angular/src/lib/components/storyboard-tutorial/` (2026-10-19).
+ * - Class renamed `StoryboardTutorialComponent` → `DcfStoryboardTutorialComponent` per the
+ *   repository `Dcf` component-prefix rule; selector and file names unchanged.
+ * - Decorator API migrated to signals (`input()`, `output()`, `viewChild()`); output names
+ *   `started`/`stepped`/`finished` kept verbatim for API fidelity.
+ * - Label defaults are resolved from the `component.storyboard_tutorial.*` i18n namespace through
+ *   `NgxTranslateService` (upstream hardcoded English strings in `DEFAULT_LABELS`, which remain
+ *   as last-resort fallbacks in the message strategy).
+ * - `ViewEncapsulation.None` is set so the highlight/focus target classes style whitelisted page
+ *   elements OUTSIDE the component host (scoped styles never match external elements).
+ * - `IDecafComponent` implemented: `className`, `elementClass`, `uid`, `locale`, `refreshing`.
  */
 
+import type { AfterViewInit, OnDestroy, OnInit } from '@angular/core';
 import {
-  AfterViewInit,
+  ChangeDetectionStrategy,
   Component,
-  effect,
   ElementRef,
-  EventEmitter,
   HostListener,
-  inject,
-  Input,
-  OnDestroy,
-  OnInit,
-  Output,
-  ViewChild,
   ViewEncapsulation,
+  effect,
+  inject,
+  input,
+  model,
+  output,
+  untracked,
+  viewChild,
 } from '@angular/core';
-import { Dynamic, generateRandomValue } from '@decaf-ts/for-angular';
+import { CommonModule } from '@angular/common';
+import {
+  AngularEngineKeys,
+  Dynamic,
+  generateRandomValue,
+  NgxMediaService,
+  NgxTranslateService,
+} from '@decaf-ts/for-angular';
+import type { IDecafComponent } from '@decaf-ts/for-angular';
 import { StoryboardTutorialService } from './storyboard-tutorial.service';
 import { BubbleMessageStrategy } from './storyboard-tutorial.message';
 import { FadeFocusStrategy } from './storyboard-tutorial.focus';
-import {
-  resolveTutorialCompletion,
-  StoryboardTutorialActionDetector,
-} from './storyboard-tutorial.completion';
-import {
+import { resolveTutorialCompletion, StoryboardTutorialActionDetector } from './storyboard-tutorial.completion';
+import { storyboardTutorialLabelsKey, storyboardTutorialTheme, TUTORIAL_ACTIVE_CLASS } from './theme';
+import { TUTORIAL_WHITELIST_ATTRIBUTE } from './storyboard-tutorial.types';
+import type {
   StoryboardTutorialLabels,
   StoryboardTutorialScenario,
   StoryboardTutorialState,
   StoryboardTutorialStep,
-  TUTORIAL_ACTIVE_CLASS,
-  TUTORIAL_WHITELIST_ATTRIBUTE,
   TutorialCompletionReason,
   TutorialContext,
   TutorialFocusContext,
@@ -47,6 +65,7 @@ import {
   TutorialMessageStrategy,
   TutorialStatus,
 } from './storyboard-tutorial.types';
+import type { UIFunctionLike } from '@decaf-ts/ui-decorators';
 
 /**
  * @description Game-style scripted storyboard tutorial component.
@@ -55,96 +74,205 @@ import {
  * page interaction except the step's whitelisted selectors. When the component is
  * destroyed by a route change the service keeps the run alive, so the next host
  * instance resumes the same step.
- * @class StoryboardTutorialComponent
+ * @class DcfStoryboardTutorialComponent
  * @template C the tutorial context type
- * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.component
+ * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.component
  */
 @Dynamic()
 @Component({
   standalone: true,
   selector: 'ngx-decaf-storyboard-tutorial',
   templateUrl: './storyboard-tutorial.component.html',
-  styleUrls: ['./storyboard-tutorial.component.scss'],
-  imports: [],
+  styleUrl: './storyboard-tutorial.component.scss',
+  imports: [CommonModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  host: { '[attr.id]': 'uid' },
 })
-export class StoryboardTutorialComponent<C extends TutorialContext = TutorialContext>
-  implements OnInit, AfterViewInit, OnDestroy
+export class DcfStoryboardTutorialComponent<C extends TutorialContext = TutorialContext>
+  implements IDecafComponent, OnInit, AfterViewInit, OnDestroy
 {
-  /** The scenario to run. */
-  @Input() scenario?: StoryboardTutorialScenario<C>;
+  /**
+   * @description The scenario to run.
+   * @summary Bound to the root service on init; the service registers it so persisted runs can
+   * rebuild and, with `autoStart`, starts it when nothing is running.
+   */
+  scenario = model<StoryboardTutorialScenario<C> | undefined>(undefined);
 
-  /** Starts the scenario automatically when nothing is running. */
-  @Input() autoStart: boolean = false;
+  /** Registries let the model renderer invoke the handler-driven output subscriptions. */
+  readonly handlers = model<Record<string, UIFunctionLike>>({});
+  readonly events = model<Record<string, UIFunctionLike>>({});
 
-  /** Persists the run to sessionStorage for hard-reload survival. */
-  @Input() persist: boolean = true;
+  /**
+   * @description Starts the scenario automatically when nothing is running.
+   */
+  autoStart = input<boolean>(false);
 
-  /** Default focus/attention strategy; scenario/step may override. */
-  @Input() focusStrategy?: TutorialFocusStrategy<C>;
+  /**
+   * @description Persists the run to storage for hard-reload survival.
+   */
+  persist = input<boolean>(true);
 
-  /** Default instruction strategy; scenario/step may override. */
-  @Input() messageStrategy?: TutorialMessageStrategy<C>;
+  /**
+   * @description Default focus/attention strategy; scenario/step may override.
+   */
+  focusStrategy = input<TutorialFocusStrategy<C> | undefined>(undefined);
 
-  /** Emits when a tutorial starts or resumes. */
-  @Output() started: EventEmitter<StoryboardTutorialState<C>> = new EventEmitter<StoryboardTutorialState<C>>();
+  /**
+   * @description Default instruction strategy; scenario/step may override.
+   */
+  messageStrategy = input<TutorialMessageStrategy<C> | undefined>(undefined);
 
-  /** Emits on every step transition. */
-  @Output() stepped: EventEmitter<StoryboardTutorialState<C>> = new EventEmitter<StoryboardTutorialState<C>>();
+  /**
+   * @description Emits when a tutorial starts or resumes.
+   */
+  readonly started = output<StoryboardTutorialState<C>>();
 
-  /** Emits with the terminal status when the tutorial ends or is aborted. */
-  @Output() finished: EventEmitter<TutorialStatus> = new EventEmitter<TutorialStatus>();
+  /**
+   * @description Emits on every step transition.
+   */
+  readonly stepped = output<StoryboardTutorialState<C>>();
 
-  /** The overlay element that blocks interaction. */
-  @ViewChild('overlay', { static: true }) overlayRef?: ElementRef<HTMLElement>;
+  /**
+   * @description Emits with the terminal status when the tutorial ends or is aborted.
+   */
+  readonly finished = output<TutorialStatus>();
 
-  /** The container the message strategy renders into. */
-  @ViewChild('messageHost', { static: true }) messageHostRef?: ElementRef<HTMLElement>;
+  /**
+   * @description The overlay element that blocks interaction.
+   */
+  private readonly overlayRef = viewChild<ElementRef<HTMLElement>>('overlay');
 
-  /** Component instance identifier. */
-  uid: string = generateRandomValue(8);
+  /**
+   * @description The container the message strategy renders into.
+   */
+  private readonly messageHostRef = viewChild<ElementRef<HTMLElement>>('messageHost');
 
-  /** The root tutorial service. */
+  /**
+   * @description Additional classes appended to the overlay root, supplied by the caller.
+   */
+  className = input<string>('');
+
+  /**
+   * @description Stable identifier for the component instance.
+   * @summary Defaults to a generated random value; rendered as the root element `id`.
+   */
+  uid = input<string>(generateRandomValue(8));
+
+  /**
+   * @description Current locale identifier for the component.
+   * @summary Reserved by the {@link IDecafComponent} contract; label translation follows the
+   * active `NgxTranslateService` language.
+   */
+  locale = model<string>('en');
+
+  /**
+   * @description Whether the component is refreshing its data.
+   * @summary Reserved by the {@link IDecafComponent} contract; the tutorial reads live service
+   * signals, so no refresh cycle exists.
+   */
+  refreshing = model<boolean>(false);
+
+  /**
+   * @description Resolved composite class string for the overlay root element.
+   * @summary Joins the theme root hook with the caller-supplied {@link className}.
+   */
+  get elementClass(): string {
+    return `${storyboardTutorialTheme.root} ${this.className()}`.trim();
+  }
+
+  /**
+   * @description Template class slots of the storyboard tutorial.
+   * @summary Exposes the hook classes consumed by the template.
+   */
+  protected readonly theme = storyboardTutorialTheme;
+
+  /**
+   * @description The root tutorial service.
+   */
   readonly service = inject(StoryboardTutorialService<C>);
 
-  /** Reactive run status. */
+  /**
+   * @description Reactive run status.
+   */
   readonly status = this.service.status;
 
-  /** Reactive active step. */
+  /**
+   * @description Reactive active step.
+   */
   readonly active = this.service.active;
 
-  /** True while a tutorial is running. */
+  /**
+   * @description True while a tutorial is running.
+   */
   readonly isRunning = this.service.isRunning;
 
-  /** The tutorial host element. */
-  private readonly hostRef = inject(ElementRef<HTMLElement>);
+  /**
+   * @description The tutorial host element.
+   */
+  private readonly hostRef = inject<ElementRef<HTMLElement>>(ElementRef);
 
-  /** Fallback focus strategy when neither the step, scenario nor input provides one. */
+  /**
+   * @description Translate service used to resolve the default label catalog values.
+   * @summary Falls back to the raw catalog key when the host application registers no
+   * translation backend, in which case the strategy's built-in English labels apply.
+   */
+  private readonly translateService = inject(NgxTranslateService);
+
+  /**
+   * @description Media service used to observe the active color scheme.
+   * @summary Source of the dark-mode signal consumed by the constructor effect.
+   */
+  private readonly mediaService = inject(NgxMediaService);
+
+  /**
+   * @description Fallback focus strategy when neither the step, scenario nor input provides one.
+   */
   private readonly defaultFocus = new FadeFocusStrategy<C>();
 
-  /** Fallback message strategy when neither the step, scenario nor input provides one. */
+  /**
+   * @description Fallback message strategy when neither the step, scenario nor input provides one.
+   */
   private readonly defaultMessage = new BubbleMessageStrategy<C>();
 
-  /** Detects the active step's declared user interaction and completes it. */
+  /**
+   * @description Detects the active step's declared user interaction and completes it.
+   */
   private readonly actionDetector = new StoryboardTutorialActionDetector<C>();
 
-  /** Focus strategy currently applied, with its context, so it can be cleared. */
+  /**
+   * @description Focus strategy currently applied, with its context, so it can be cleared.
+   */
   private appliedFocus?: { strategy: TutorialFocusStrategy<C>; context: TutorialFocusContext<C> };
 
-  /** Message strategy currently applied, with its context, so it can be cleared. */
-  private appliedMessage?: { strategy: TutorialMessageStrategy<C>; context: TutorialMessageContext<C> };
+  /**
+   * @description Message strategy currently applied, with its context, so it can be cleared.
+   */
+  private appliedMessage?: {
+    strategy: TutorialMessageStrategy<C>;
+    context: TutorialMessageContext<C>;
+  };
 
-  /** Original `pointer-events` styles of whitelisted targets, restored on teardown. */
+  /**
+   * @description Original `pointer-events` styles of whitelisted targets, restored on teardown.
+   */
   private readonly originalTargetStyles = new Map<HTMLElement, string>();
 
-  /** Id of the last rendered step, used to detect start/step transitions. */
+  /**
+   * @description Id of the last rendered step, used to detect start/step transitions.
+   */
   private lastStepId: string | null = null;
 
-  /** Element focused before the tutorial started; restored on teardown. */
+  /** Marks the host's original location while it escapes Ionic layout containment. */
+  private hostPlaceholder: Comment | null = null;
+
+  /** Element focused before the first step, restored when the tutorial ends. */
   private lastFocusedElement: HTMLElement | null = null;
 
   constructor() {
+    effect(() => {
+      const isDark = this.mediaService.isDarkModeSignal();
+      untracked(() => this.mediaService.toggleClass(this.hostRef, AngularEngineKeys.DARK_PALETTE_CLASS, isDark));
+    });
     effect(() => {
       const state = this.service.state();
       this.render(state);
@@ -153,25 +281,24 @@ export class StoryboardTutorialComponent<C extends TutorialContext = TutorialCon
 
   /**
    * @description Angular lifecycle hook: binds the scenario input to the root service.
-   * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.component
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.component
    */
   ngOnInit(): void {
-    if (!this.scenario) return;
-    this.service.bind(this.scenario, {
-      persist: this.persist,
-      autoStart: this.autoStart,
-    });
+    const scenario = this.scenario();
+    if (!scenario) return;
+    const options = { persist: this.persist(), autoStart: this.autoStart() };
+    this.service.bind(scenario, options);
   }
 
   /**
    * @description Angular lifecycle hook: repaints the restored/resumed step.
    * @summary Ensures the active step paints even if the reactive effect ran
    * before the static view queries were resolved.
-   * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.component
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.component
    */
   ngAfterViewInit(): void {
     // Ensure the restored/resumed step paints even if the effect ran before the
-    // static view queries were resolved.
+    // view queries were resolved.
     this.render(this.service.state());
   }
 
@@ -179,26 +306,28 @@ export class StoryboardTutorialComponent<C extends TutorialContext = TutorialCon
    * @description Angular lifecycle hook: tears down visuals while keeping the run alive.
    * @summary Navigation survival: the service keeps the run, so the next host
    * instance resumes the same step.
-   * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.component
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.component
    */
   ngOnDestroy(): void {
     // Navigation survival: tear down the visual effects but keep the run alive.
     this.teardown();
+    this.restoreFocus();
   }
 
   /**
    * @description Starts the bound scenario.
-   * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.component
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.component
    */
   start(): void {
-    if (!this.scenario) return;
-    const state = this.service.start(this.scenario);
+    const scenario = this.scenario();
+    if (!scenario) return;
+    const state = this.service.start(scenario);
     this.started.emit(state);
   }
 
   /**
    * @description Advances to the next step.
-   * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.component
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.component
    */
   async next(): Promise<void> {
     await this.service.next();
@@ -211,7 +340,7 @@ export class StoryboardTutorialComponent<C extends TutorialContext = TutorialCon
    * double-advances; `next()` remains the explicit unconditional navigation.
    * @param reason why the completion is being requested.
    * @returns true when the step advanced, false when deferred or ignored.
-   * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.component
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.component
    */
   async complete(reason?: TutorialCompletionReason): Promise<boolean> {
     return this.service.complete(reason);
@@ -219,7 +348,7 @@ export class StoryboardTutorialComponent<C extends TutorialContext = TutorialCon
 
   /**
    * @description Returns to the previous step.
-   * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.component
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.component
    */
   previous(): void {
     this.service.previous();
@@ -227,7 +356,7 @@ export class StoryboardTutorialComponent<C extends TutorialContext = TutorialCon
 
   /**
    * @description Aborts the running tutorial.
-   * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.component
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.component
    */
   abort(): void {
     this.service.abort();
@@ -235,7 +364,7 @@ export class StoryboardTutorialComponent<C extends TutorialContext = TutorialCon
 
   /**
    * @description Ends the running tutorial.
-   * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.component
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.component
    */
   end(): void {
     this.service.end();
@@ -243,7 +372,7 @@ export class StoryboardTutorialComponent<C extends TutorialContext = TutorialCon
 
   /**
    * @description Recomputes the whitelist holes after a viewport resize.
-   * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.component
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.component
    */
   @HostListener('window:resize')
   onResize(): void {
@@ -256,7 +385,7 @@ export class StoryboardTutorialComponent<C extends TutorialContext = TutorialCon
    * target is inside a whitelisted element or inside the tutorial host, so the
    * instruction controls and the whitelisted page elements stay usable.
    * @param event the keydown event.
-   * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.component
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.component
    */
   @HostListener('document:keydown', ['$event'])
   onKeydown(event: KeyboardEvent): void {
@@ -271,11 +400,11 @@ export class StoryboardTutorialComponent<C extends TutorialContext = TutorialCon
 
   /**
    * @description Renders the active step's focus and message strategies.
-   * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.component
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.component
    */
   private render(state: StoryboardTutorialState<C> | null): void {
-    const overlay = this.overlayRef?.nativeElement;
-    const messageHost = this.messageHostRef?.nativeElement;
+    const overlay = this.overlayRef()?.nativeElement;
+    const messageHost = this.messageHostRef()?.nativeElement;
     const root = this.hostRef.nativeElement;
     if (!overlay || !messageHost) return;
 
@@ -284,22 +413,34 @@ export class StoryboardTutorialComponent<C extends TutorialContext = TutorialCon
       const wasRunning = this.lastStepId !== null;
       this.teardown();
       this.lastStepId = null;
-      if (wasRunning) this.finished.emit(this.service.status());
+      if (wasRunning) {
+        this.restoreFocus();
+        this.finished.emit(this.service.status());
+      }
       return;
     }
 
+    if (this.lastStepId === null && !this.lastFocusedElement) {
+      const active = root.ownerDocument.activeElement;
+      this.lastFocusedElement = active instanceof HTMLElement ? active : null;
+    }
+
+    if (!this.hostPlaceholder) {
+      this.hostPlaceholder = root.ownerDocument.createComment('storyboard tutorial host');
+      root.parentNode?.insertBefore(this.hostPlaceholder, root);
+      root.ownerDocument.body.appendChild(root);
+    }
+
     const step = state!.steps[0];
-    if (this.lastStepId === null)
-      this.lastFocusedElement = root.ownerDocument.activeElement as HTMLElement | null;
     root.classList.add(TUTORIAL_ACTIVE_CLASS);
 
     this.clearStrategies();
     const targets = this.resolveTargets(step.whitelist, root);
     this.applyInteractionBlock(overlay, targets);
 
-    const scenario = this.scenario;
-    const focus = step.focus ?? scenario?.focus ?? this.focusStrategy ?? this.defaultFocus;
-    const message = step.message ?? scenario?.message ?? this.messageStrategy ?? this.defaultMessage;
+    const scenario = this.scenario();
+    const focus = step.focus ?? scenario?.focus ?? this.focusStrategy() ?? this.defaultFocus;
+    const message = step.message ?? scenario?.message ?? this.messageStrategy() ?? this.defaultMessage;
     const completion = resolveTutorialCompletion(step, scenario);
 
     const focusContext: TutorialFocusContext<C> = { step, state: state!, targets, overlay, root };
@@ -339,18 +480,31 @@ export class StoryboardTutorialComponent<C extends TutorialContext = TutorialCon
 
   /**
    * @description Resolves the labels for the active step.
-   * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.component
+   * @summary The step labels override the scenario labels; every label still omitted resolves
+   * from the `component.storyboard_tutorial.*` catalog namespace. When the catalog carries no value (no
+   * translation backend registered) the key echoes back and the message strategy's built-in
+   * fallback labels apply.
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.component
    */
   private resolveLabels(step: StoryboardTutorialStep<C>): StoryboardTutorialLabels {
-    return {
-      ...(this.scenario?.labels ?? {}),
+    const merged: StoryboardTutorialLabels = {
+      ...(this.scenario()?.labels ?? {}),
       ...(step.labels ?? {}),
     };
+    const labelKeys = ['previous', 'next', 'finish', 'abort', 'close', 'progress'] as const;
+    const resolved: StoryboardTutorialLabels = { ...merged };
+    labelKeys.forEach((key) => {
+      if (resolved[key] !== undefined) return;
+      const catalogKey = `${storyboardTutorialLabelsKey}.${key}`;
+      const translated = this.translateService.instant(catalogKey);
+      if (translated !== catalogKey) resolved[key] = translated;
+    });
+    return resolved;
   }
 
   /**
    * @description Resolves the whitelisted target elements for a step.
-   * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.component
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.component
    */
   private resolveTargets(whitelist: string[] | undefined, root: HTMLElement): HTMLElement[] {
     if (!whitelist?.length) return [];
@@ -366,7 +520,7 @@ export class StoryboardTutorialComponent<C extends TutorialContext = TutorialCon
 
   /**
    * @description Resolves the message anchor for a step.
-   * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.component
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.component
    */
   private resolveAnchor(step: StoryboardTutorialStep<C>, targets: HTMLElement[]): HTMLElement | null {
     const root = this.hostRef.nativeElement;
@@ -383,12 +537,11 @@ export class StoryboardTutorialComponent<C extends TutorialContext = TutorialCon
    * whitelisted target is marked and re-enabled, and an evenodd clip-path cuts a
    * hole over it so pointer events pass through to the underlying element without
    * disturbing the page's stacking contexts (router/Ionic safe).
-   * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.component
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.component
    */
   private applyInteractionBlock(overlay: HTMLElement, targets: HTMLElement[]): void {
     targets.forEach((target) => {
-      if (!this.originalTargetStyles.has(target))
-        this.originalTargetStyles.set(target, target.style.pointerEvents);
+      if (!this.originalTargetStyles.has(target)) this.originalTargetStyles.set(target, target.style.pointerEvents);
       target.setAttribute(TUTORIAL_WHITELIST_ATTRIBUTE, 'true');
       target.style.pointerEvents = 'auto';
     });
@@ -411,7 +564,7 @@ export class StoryboardTutorialComponent<C extends TutorialContext = TutorialCon
 
   /**
    * @description Restores the whitelisted targets' original styles.
-   * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.component
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.component
    */
   private clearInteractionBlock(overlay: HTMLElement | undefined): void {
     if (overlay) overlay.style.clipPath = '';
@@ -424,7 +577,7 @@ export class StoryboardTutorialComponent<C extends TutorialContext = TutorialCon
 
   /**
    * @description Clears the applied focus and message strategies.
-   * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.component
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.component
    */
   private clearStrategies(): void {
     this.actionDetector.disarm();
@@ -440,13 +593,24 @@ export class StoryboardTutorialComponent<C extends TutorialContext = TutorialCon
 
   /**
    * @description Removes all tutorial visuals from the page.
-   * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.component
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.component
    */
   private teardown(): void {
     this.clearStrategies();
-    this.clearInteractionBlock(this.overlayRef?.nativeElement);
-    this.hostRef.nativeElement.classList.remove(TUTORIAL_ACTIVE_CLASS);
-    if (this.lastFocusedElement?.isConnected) this.lastFocusedElement.focus();
+    this.clearInteractionBlock(this.overlayRef()?.nativeElement);
+    const root = this.hostRef.nativeElement;
+    root.classList.remove(TUTORIAL_ACTIVE_CLASS);
+    if (this.hostPlaceholder) {
+      if (this.hostPlaceholder.parentNode) this.hostPlaceholder.replaceWith(root);
+      else root.remove();
+      this.hostPlaceholder = null;
+    }
+  }
+
+  /** Restores the opener only while it remains attached to the document. */
+  private restoreFocus(): void {
+    const opener = this.lastFocusedElement;
     this.lastFocusedElement = null;
+    if (opener?.isConnected) opener.focus();
   }
 }

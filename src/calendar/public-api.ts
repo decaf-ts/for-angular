@@ -1,10 +1,8 @@
 /**
  * Public API for the `@decaf-ts/for-angular/calendar` secondary entry point.
  *
- * A controlled month-grid calendar: month navigation, single-date selection and
- * host-owned event/marker projection. The entry point adds no runtime peer of
- * its own and imports only `@angular/*`.
+ * The controlled month-grid calendar and its date helpers, types and theme.
  */
-export * from './components/calendar.types';
-export * from './components/calendar.utils';
-export * from './components/calendar.component';
+export * from './components/calendar/calendar.component';
+export * from './components/calendar/calendar.utils';
+export * from './components/calendar/theme';

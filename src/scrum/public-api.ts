@@ -1,11 +1,23 @@
-/**
- * Public API for the `@decaf-ts/for-angular/scrum` secondary entry point.
- *
- * Scrum surfaces composed from the `/kanban` entry point: sprint selector,
- * backlog triage board and per-sprint boards. Requires `@decaf-ts/for-angular/kanban`
- * peer tooling but only re-exports its own components and contracts.
- */
-export * from './components/scrum.types';
-export * from './components/sprint-selector.component';
-export * from './components/backlog.component';
-export * from './components/sprint-board.component';
+/** Public API for `@decaf-ts/for-angular/scrum`. */
+export { DcfSprintSelectorComponent } from './components/sprint-selector/sprint-selector.component';
+export { sprintSelectorTheme } from './components/sprint-selector/theme';
+export { DcfScrumSprintBoardComponent } from './components/scrum-sprint-board/scrum-sprint-board.component';
+export { scrumSprintBoardTheme } from './components/scrum-sprint-board/theme';
+export { DcfScrumBacklogComponent } from './components/scrum-backlog/scrum-backlog.component';
+export { scrumBacklogTheme } from './components/scrum-backlog/theme';
+export { SCRUM_BACKLOG_COLUMN_ID } from './constants';
+export { scrumSprintIdOf } from './helpers';
+export type {
+  BacklogReorderEvent,
+  BacklogReorderRejectedEvent,
+  ScrumConfig,
+  ScrumSprint,
+  SprintAssignmentRejectedEvent,
+  SprintAssignmentRequestedEvent,
+  SprintBoardMoveEvent,
+  SprintBoardMoveRejectedEvent,
+  SprintBoardReorderEvent,
+  SprintBoardSelectionEvent,
+  SprintSelectionEvent,
+} from './interfaces';
+export type { ScrumAssignmentRejectionReason } from './types';

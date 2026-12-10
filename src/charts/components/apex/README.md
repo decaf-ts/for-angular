@@ -1,0 +1,105 @@
+# ApexCharts chart components (`ngx-decaf-apex-chart`, `-bar-chart`, `-line-chart`, `-pie-chart`, `-radar-chart`, `-radial-chart`)
+
+## What it is
+
+ApexCharts-backed chart components. `DcfApexChartComponent` mirrors the ECharts base
+(`DcfChartComponent`): it owns data loading, configuration editing, the accessible data table and
+palette-aware rendering, and shares the ECharts template, theme, configuration models and dataset
+layer. Only the rendering engine differs, so a consumer installs `apexcharts` and never needs
+`echarts` for these components. The family wrappers (`DcfApexBarChartComponent`, `DcfApexLineChartComponent`, `DcfApexPieChartComponent`, `DcfApexRadarChartComponent`, `DcfApexRadialChartComponent`) only select the chart family. The look (not the colors) follows the TailAdmin Angular demo.
+
+## Consumer API
+
+Same bindings as the ECharts components:
+
+| Binding         | Type                      | Default         | Contract                                               |
+| --------------- | ------------------------- | --------------- | ------------------------------------------------------ |
+| `config`        | `model<ChartConfigInput>` | Family defaults | Plain configuration or decorated model                 |
+| `dataset`       | `ChartDatasetBinding`     | `undefined`     | Query source to sub-query, or an already narrowed view |
+| `datasetQuery`  | `VirtualDatasetQuery`     | `{}`            | Additional query, used only with a source              |
+| `data`          | `model<readonly unknown[] | undefined>` | `undefined` | Direct rows; takes precedence over `dataset`; writable for model-route handlers |
+| `colors`        | `readonly string[]`       | `undefined`     | Series colors, any CSS color or `var(--token)`; unset uses the `CHART_*_SERIES_TOKENS` design tokens |
+| `height`        | `number \| string`        | `320`           | Root height; numbers are CSS pixels                    |
+| `configChanged` | `ChartConfig`             | —               | Emits the merged config after a form submission        |
+| `chartError`    | `unknown`                 | —               | Emits dataset load or ApexCharts rendering failures    |
+
+```html
+<ngx-decaf-apex-bar-chart
+  [operation]="readOperation"
+  [data]="rows"
+  [config]="{ xField: 'x', yField: 'y' }"
+  [height]="360"
+/>
+```
+
+## Families and configuration
+
+| Wrapper | Config interface | Notes |
+| --- | --- | --- |
+| bar, line | `BarChartConfig`, `LineChartConfig` | shared with ECharts |
+| `ngx-decaf-apex-pie-chart` | `ApexPieChartConfig` (`nameField`, `valueField`, `donut`) | donut with the compact total in the hole by default; `donut: false` is a plain pie; `radius` is ignored |
+| `ngx-decaf-apex-radar-chart` | `ApexRadarChartConfig` (`xField` axes, `yField`, `seriesField`, `filled`) | one polygon per series |
+| `ngx-decaf-apex-radial-chart` | `ApexRadialChartConfig` (`nameField`, `valueField` 0-100, `semi`) | `radialBar`; `semi` draws half gauges |
+
+The Apex-only families live in `apex-config.ts` (interfaces, defaults, `Apex*ChartConfigModel` form models,
+`normalizeApexConfig`, `buildApexConfigModel`). The ECharts `ChartType`/`CHART_TYPES` are NOT extended, because the
+charts page builds its family select from them. The create/update form of every family is its decorated model.
+
+## Behavior contracts
+
+- **Colors**: unset `colors` resolves the design tokens (`cssColor`); a set `colors` replaces them and each entry is
+  resolved the same way (hex, `rgb()`, `oklch()`, `var(--x)`). Pie slices and radial rings cycle through the palette.
+- **Model routes**: `data` is a writable `model()` so render handlers can update shared chart rows. Existing one-way
+  `[data]` bindings remain supported.
+- **CSS**: `src/assets/theme/overrides/apexcharts.scss` carries the `.apexcharts-*` rules (legend, axis text, gridline,
+  tooltip). Add it to the consumer's `angular.json` styles after `ionic.scss`; it only uses `--dcf-*` variables, which
+  flip in dark mode by themselves.
+
+- **Options are pure functions** (`apex-options.ts`): `buildApexBarOptions`, `buildApexLineOptions`, `buildApexPieOptions`,
+  `buildApexRadarOptions`, `buildApexRadialOptions` and `buildApexOptions`
+  map a configuration, rows, the resolved palette, the height and the container width onto
+  ApexCharts options. The bar look follows the `bar-chart-one` reference (rounded end columns,
+  hidden toolbar, light grid); the line look follows the `line-chart-one` reference (2px strokes, no
+  markers, no vertical grid, gradient fill under the line when `area` is on, `smooth` picks the
+  smooth curve). Row grouping reuses the ECharts helpers.
+- **X-axis labels follow the container width** (BUG-23-11-2026-09, deliberate divergence from
+  upstream, which sends no label settings): below `APEX_LABEL_ROTATION_WIDTH` (480px) the labels
+  are rotated (`rotate: -45`, `rotateAlways: true`) and never hidden, so they neither collide nor
+  disappear on a narrow container. From that width on they stay horizontal (`rotate: 0`) with the
+  default overlap handling. An unknown width keeps the labels horizontal. A horizontal bar chart
+  carries its categories on the y-axis and sends no x-axis label settings.
+- **The width is re-evaluated on resize**: the component measures its host in `ngAfterViewInit`
+  and again from a `ResizeObserver`; every width change goes through the same `updateOptions`
+  path as a configuration change, so the chart and its labels follow the container. A width that
+  did not change renders nothing. No input was added for this.
+- **Accessible data and palette** are shared with the ECharts components: the canvas carries
+  `role="img"` with the chart title or the translated family as its name, the hidden table
+  repeats the mapped rows, and colors come from the `--dcf-*` tokens.
+
+## Gotchas (do not regress)
+
+- Keep the label settings width-driven in `apexXAxisLabels` and keep passing `containerWidth`
+  from the component; a static setting either rotates labels on wide containers or lets them
+  collide on narrow ones.
+- **Specs load the wrapper through `@decaf-ts/for-angular/charts`**, never by path. A second entry
+  importing the wrapper directly creates a bundle chunk cycle that leaves
+  `DcfChartComponent.tableRowLimit` undefined when `chart.component.spec.ts` runs in the same
+  worker (seen 2026-11-23 with a spec whose only content was the import).
+- ApexCharts stays real under the unit-test runner: the builder pre-bundles it, so
+  `vi.mock('apexcharts')` cannot intercept the lazy `import('apexcharts')`.
+- jsdom ships no canvas: specs stub `HTMLCanvasElement.prototype.getContext` to answer `null`,
+  otherwise every palette lookup logs an error.
+
+## Tests
+
+`apex-config.spec.ts` (family registry), `apex-families.spec.ts` (every wrapper renders its family, `colors` input),
+`apex-options.spec.ts` (pure mapping, label settings below, at and above the width, unknown width,
+horizontal bars) and `apex-chart.component.spec.ts` (real ApexCharts: labels re-applied when the
+host width crosses 480px, no render without a width change, observer disconnected on destroy).
+Page coverage lives in `src/app/pages/charts/charts.page.spec.ts`. Run:
+
+```bash
+npx ng test for-angular-app --no-watch --include='**/charts/components/apex/**'
+```
+
+Model routes can write `data` and `config`; both are writable models. The inherited operation model remains writable for handler-driven READ presentation. `handlers` and `events` are writable registries required for engine render hooks.

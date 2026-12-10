@@ -1,5 +1,36 @@
-<math-field
-  #field
-  class="decaf-math-input__field"
-  (input)="onInput($event)"
-></math-field>
+@if (label()) {
+  <ngx-decaf-label
+    [for]="inputId()"
+    [label]="label()"
+    [required]="required()"
+    [className]="className()"
+  />
+}
+<div
+  [class]="theme.group.standalone"
+  #container
+>
+  <math-field
+    #field
+    [attr.data-size]="size()"
+    [id]="inputId()"
+    [ngClass]="elementClass"
+    [attr.aria-label]="label() ? null : ('component.math_input.field' | translate)"
+    [attr.aria-invalid]="error() ? true : null"
+    [attr.aria-describedby]="describedBy()"
+    (input)="handleInput($event)"
+    (change)="handleChange($event)"
+    (blur)="handleBlur($event)"
+    (focus)="handleFocus($event)"
+  />
+
+  @if (hint() || helperText()) {
+    <p [class]="theme.hint">
+      {{ (hint() || helperText() || '') | translate }}
+    </p>
+  }
+
+  @if (getErrors(container)) {
+    <!-- error message is rendered by ngx-decaf-crud-field; keeps error() signal fresh for styling -->
+  }
+</div>

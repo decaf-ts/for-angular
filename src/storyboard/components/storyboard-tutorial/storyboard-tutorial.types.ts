@@ -1,5 +1,5 @@
 /**
- * @module module:lib/components/storyboard-tutorial/storyboard-tutorial.types
+ * @module module:storyboard/components/storyboard-tutorial/storyboard-tutorial.types
  * @description Shared types for the game-style scripted storyboard tutorial engine.
  * @summary Defines the scenario/step/state model, the pluggable focus and message
  * strategy contracts, and the controls surface exposed to steps and strategies.
@@ -15,7 +15,7 @@
  * may return a rewritten state whose `context` becomes the input context of the
  * following step.
  * @typedef {Record<string, unknown>} TutorialContext
- * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.types
+ * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.types
  */
 export type TutorialContext = Record<string, unknown>;
 
@@ -25,14 +25,14 @@ export type TutorialContext = Record<string, unknown>;
  * `completed` when the last step has been consumed, and `aborted` when the user
  * stops the tutorial early.
  * @typedef {('idle'|'running'|'completed'|'aborted')} TutorialStatus
- * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.types
+ * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.types
  */
 export type TutorialStatus = 'idle' | 'running' | 'completed' | 'aborted';
 
 /**
  * @description Preferred placement of an instruction message relative to its anchor.
  * @typedef {('top'|'bottom'|'left'|'right'|'center')} TutorialPlacement
- * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.types
+ * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.types
  */
 export type TutorialPlacement = 'top' | 'bottom' | 'left' | 'right' | 'center';
 
@@ -40,7 +40,7 @@ export type TutorialPlacement = 'top' | 'bottom' | 'left' | 'right' | 'center';
  * @description Localizable labels used by the built-in message strategies.
  * @summary Any label omitted falls back to the strategy default.
  * @interface StoryboardTutorialLabels
- * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.types
+ * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.types
  */
 export interface StoryboardTutorialLabels {
   /** Label for the "previous step" control. */
@@ -64,7 +64,7 @@ export interface StoryboardTutorialLabels {
  * key press. Each is scoped to the step's whitelist/action selector so detection
  * respects the same blocking semantics as the overlay.
  * @typedef {('click'|'drag'|'input'|'keys')} TutorialActionType
- * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.types
+ * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.types
  */
 export type TutorialActionType = 'click' | 'drag' | 'input' | 'keys';
 
@@ -77,7 +77,7 @@ export type TutorialActionType = 'click' | 'drag' | 'input' | 'keys';
  * tutorial host counts. `keys` filters keyboard keys, `minLength` the minimum typed
  * characters and `threshold`/`button` refine drag distance and mouse button.
  * @interface TutorialActionDetection
- * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.types
+ * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.types
  */
 export interface TutorialActionDetection {
   /** The interaction kind to detect. */
@@ -103,7 +103,7 @@ export interface TutorialActionDetection {
  * both `action` and `timeout` set the first trigger wins; with `minTime` alone the
  * step completes on an explicit close/imperative trigger after the floor.
  * @interface TutorialCompletionConfig
- * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.types
+ * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.types
  */
 export interface TutorialCompletionConfig {
   /** Auto-advance after this many milliseconds. */
@@ -121,7 +121,7 @@ export interface TutorialCompletionConfig {
  * message strategy's advance control and `external` for an app-driven imperative
  * trigger.
  * @typedef {('timeout'|'action'|'close'|'next'|'external')} TutorialCompletionReason
- * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.types
+ * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.types
  */
 export type TutorialCompletionReason = 'timeout' | 'action' | 'close' | 'next' | 'external';
 
@@ -133,7 +133,7 @@ export type TutorialCompletionReason = 'timeout' | 'action' | 'close' | 'next' |
  * original scenario and `completed` lists the ids already consumed.
  * @interface StoryboardTutorialState
  * @template C the tutorial context type
- * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.types
+ * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.types
  */
 export interface StoryboardTutorialState<C extends TutorialContext = TutorialContext> {
   /** Identifier of the scenario this state belongs to. */
@@ -156,7 +156,7 @@ export interface StoryboardTutorialState<C extends TutorialContext = TutorialCon
  * engine internals. `state` and `active` always reflect the current run.
  * @interface StoryboardTutorialControls
  * @template C the tutorial context type
- * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.types
+ * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.types
  */
 export interface StoryboardTutorialControls<C extends TutorialContext = TutorialContext> {
   /** The current whole storyboard state, or null when no tutorial is running. */
@@ -193,7 +193,7 @@ export interface StoryboardTutorialControls<C extends TutorialContext = Tutorial
  * engine for advanced mutation.
  * @interface StoryboardTutorialStepInput
  * @template C the tutorial context type
- * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.types
+ * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.types
  */
 export interface StoryboardTutorialStepInput<C extends TutorialContext = TutorialContext> {
   /** The step being executed. */
@@ -217,12 +217,10 @@ export interface StoryboardTutorialStepInput<C extends TutorialContext = Tutoria
  * is rejected as a non-advancing loop.
  * @typedef {(StoryboardTutorialState<C>|Partial<StoryboardTutorialState<C>>|void)} StoryboardTutorialStepResult
  * @template C the tutorial context type
- * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.types
+ * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.types
  */
 export type StoryboardTutorialStepResult<C extends TutorialContext = TutorialContext> =
-  | StoryboardTutorialState<C>
-  | Partial<StoryboardTutorialState<C>>
-  | void;
+  StoryboardTutorialState<C> | Partial<StoryboardTutorialState<C>> | void;
 
 /**
  * @description Executable step function.
@@ -231,7 +229,7 @@ export type StoryboardTutorialStepResult<C extends TutorialContext = TutorialCon
  * runner's consumer/producer phase generator.
  * @typedef {Function} StoryboardTutorialStepRunner
  * @template C the tutorial context type
- * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.types
+ * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.types
  */
 export type StoryboardTutorialStepRunner<C extends TutorialContext = TutorialContext> = (
   input: StoryboardTutorialStepInput<C>
@@ -245,7 +243,7 @@ export type StoryboardTutorialStepRunner<C extends TutorialContext = TutorialCon
  * step belongs to, which the host uses to survive navigation.
  * @interface StoryboardTutorialStep
  * @template C the tutorial context type
- * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.types
+ * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.types
  */
 export interface StoryboardTutorialStep<C extends TutorialContext = TutorialContext> {
   /** Stable step identifier, unique within a scenario. */
@@ -286,7 +284,7 @@ export interface StoryboardTutorialStep<C extends TutorialContext = TutorialCont
  * survival; the root service always survives Angular route navigation in memory.
  * @interface StoryboardTutorialScenario
  * @template C the tutorial context type
- * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.types
+ * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.types
  */
 export interface StoryboardTutorialScenario<C extends TutorialContext = TutorialContext> {
   /** Stable scenario identifier, used to restore persisted runs. */
@@ -319,7 +317,7 @@ export interface StoryboardTutorialScenario<C extends TutorialContext = Tutorial
  * @description Context passed to a focus/attention strategy.
  * @interface TutorialFocusContext
  * @template C the tutorial context type
- * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.types
+ * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.types
  */
 export interface TutorialFocusContext<C extends TutorialContext = TutorialContext> {
   /** The active step. */
@@ -342,7 +340,7 @@ export interface TutorialFocusContext<C extends TutorialContext = TutorialContex
  * may override it.
  * @interface TutorialFocusStrategy
  * @template C the tutorial context type
- * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.types
+ * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.types
  */
 export interface TutorialFocusStrategy<C extends TutorialContext = TutorialContext> {
   /** Strategy name, surfaced for diagnostics and tests. */
@@ -357,7 +355,7 @@ export interface TutorialFocusStrategy<C extends TutorialContext = TutorialConte
  * @description Context passed to an instruction/message strategy.
  * @interface TutorialMessageContext
  * @template C the tutorial context type
- * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.types
+ * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.types
  */
 export interface TutorialMessageContext<C extends TutorialContext = TutorialContext> {
   /** The active step. */
@@ -384,7 +382,7 @@ export interface TutorialMessageContext<C extends TutorialContext = TutorialCont
  * controls. A scenario provides the default and each step may override it.
  * @interface TutorialMessageStrategy
  * @template C the tutorial context type
- * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.types
+ * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.types
  */
 export interface TutorialMessageStrategy<C extends TutorialContext = TutorialContext> {
   /** Strategy name, surfaced for diagnostics and tests. */
@@ -397,42 +395,43 @@ export interface TutorialMessageStrategy<C extends TutorialContext = TutorialCon
 
 /**
  * @description Default focus strategy name.
- * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.types
+ * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.types
  */
 export const DEFAULT_TUTORIAL_FOCUS = 'fade';
 
 /**
  * @description Default message strategy name.
- * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.types
+ * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.types
  */
 export const DEFAULT_TUTORIAL_MESSAGE = 'bubble';
 
 /**
  * @description CSS class applied to the tutorial host while a tutorial is active.
- * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.types
+ * @summary Moved to `theme.ts` (component hook class); re-exported here is avoided on purpose —
+ * import it from `./theme`.
+ * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.types
  */
-export const TUTORIAL_ACTIVE_CLASS = 'dcf-storyboard-tutorial--active';
 
 /**
  * @description Attribute set on elements whitelisted by the active step.
- * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.types
+ * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.types
  */
 export const TUTORIAL_WHITELIST_ATTRIBUTE = 'data-dcf-tutorial-whitelisted';
 
 /**
  * @description sessionStorage key used to persist the active run across reloads.
- * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.types
+ * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.types
  */
 export const TUTORIAL_STORAGE_KEY = 'dcf-storyboard-tutorial';
 
 /**
  * @description Default minimum pointer travel, in pixels, for a `drag` action.
- * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.types
+ * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.types
  */
 export const DEFAULT_TUTORIAL_DRAG_THRESHOLD = 10;
 
 /**
  * @description Default minimum typed characters for an `input` action.
- * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.types
+ * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.types
  */
 export const DEFAULT_TUTORIAL_INPUT_LENGTH = 1;

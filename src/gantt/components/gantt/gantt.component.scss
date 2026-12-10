@@ -1,0 +1,80 @@
+@use '@worktile/gantt/styles/index';
+@use './gantt-theme';
+
+:host {
+  display: block;
+}
+
+/* The library creates these timeline elements, so Tailwind classes cannot reach them. */
+.dcf-gantt-canvas .gantt {
+  height: 100%;
+}
+
+.dcf-gantt .gantt-bar-content {
+  display: flex;
+  align-items: center;
+  min-width: 24px;
+  min-height: 24px;
+  overflow: visible;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.dcf-gantt .gantt-bar-content:focus-visible {
+  outline: 2px solid var(--gantt-color-highlight);
+  outline-offset: 2px;
+}
+
+.dcf-gantt .gantt-bar.dcf-gantt-bar-selected {
+  outline: 2px solid var(--gantt-color-highlight);
+  outline-offset: 2px;
+}
+
+.dcf-gantt .gantt-bar.dcf-gantt-bar-milestone {
+  min-width: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.dcf-gantt .gantt-bar.dcf-gantt-bar-milestone .gantt-bar-content {
+  width: 12px;
+  min-width: 0;
+  overflow: visible;
+  background: transparent;
+  box-shadow: none;
+}
+
+.dcf-gantt .gantt-bar.dcf-gantt-bar-milestone .gantt-bar-content-progress,
+.dcf-gantt .gantt-bar.dcf-gantt-bar-milestone .gantt-bar-border {
+  display: none;
+}
+
+.dcf-gantt .gantt-bar.dcf-gantt-bar-readonly .gantt-bar-content {
+  cursor: default;
+}
+
+.dcf-gantt .gantt-bar-content-progress {
+  /* Primary fill occupies the progress amount; the vendor paints this track primary by default. */
+  background: var(--gantt-color-primary);
+}
+
+@keyframes dcf-gantt-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.dcf-palette-dark .dcf-gantt .gantt-bar-content-progress {
+  background: var(--dcf-color-gray-9);
+}
+
+@media (forced-colors: active) {
+  .dcf-gantt .gantt-bar.dcf-gantt-bar-selected {
+    outline-color: Highlight;
+  }
+
+  .dcf-gantt .gantt-bar.dcf-gantt-bar-milestone,
+  .dcf-gantt .gantt-bar.dcf-gantt-bar-milestone .gantt-bar-content {
+    background: Canvas;
+  }
+}

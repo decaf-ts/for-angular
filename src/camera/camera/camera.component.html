@@ -1,0 +1,42 @@
+<div
+  [ngClass]="elementClass()"
+  [attr.data-uid]="uid()"
+  [attr.data-state]="state()"
+>
+  <div
+    [ngClass]="frameClass()"
+    [hidden]="state() === 'error'"
+  >
+    <video
+      #preview
+      [ngClass]="previewClass()"
+      [muted]="true"
+      autoplay
+      playsinline
+      [attr.aria-label]="(label() || 'camera.preview') | translate"
+    ></video>
+    @if (state() === 'starting') {
+      <div
+        [class]="theme.status"
+        role="status"
+        aria-busy="true"
+        [attr.aria-label]="'camera.loading' | translate"
+      >
+        <ion-spinner
+          [class]="theme.spinner"
+          name="crescent"
+          aria-hidden="true"
+        />
+        <span [class]="theme.srOnly">{{ 'camera.loading' | translate }}</span>
+      </div>
+    }
+  </div>
+  @if (state() === 'error' && errorReason()) {
+    <p
+      [class]="theme.error"
+      role="alert"
+    >
+      {{ 'camera.errors.' + errorReason() | translate }}
+    </p>
+  }
+</div>

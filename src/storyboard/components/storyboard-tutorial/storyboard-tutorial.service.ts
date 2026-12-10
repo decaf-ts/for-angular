@@ -63,9 +63,7 @@ export class StoryboardTutorialService<C extends TutorialContext = TutorialConte
   private persistEnabled: boolean = true;
 
   /** The wrapped engine owning the actual run state. */
-  private readonly engine = new StoryboardTutorialEngine<C>((state, status) =>
-    this.handleChange(state, status)
-  );
+  private readonly engine = new StoryboardTutorialEngine<C>((state, status) => this.handleChange(state, status));
 
   /**
    * @description Controls surface handed to steps, strategies and the host.
@@ -110,10 +108,7 @@ export class StoryboardTutorialService<C extends TutorialContext = TutorialConte
    * @returns the initial storyboard state.
    * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.service
    */
-  start(
-    scenarioOrId: StoryboardTutorialScenario<C> | string,
-    context?: C
-  ): StoryboardTutorialState<C> {
+  start(scenarioOrId: StoryboardTutorialScenario<C> | string, context?: C): StoryboardTutorialState<C> {
     return this.engine.start(scenarioOrId, context);
   }
 
@@ -190,10 +185,7 @@ export class StoryboardTutorialService<C extends TutorialContext = TutorialConte
    * the serializable snapshot.
    * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.service
    */
-  private handleChange(
-    state: StoryboardTutorialState<C> | null,
-    status: TutorialStatus
-  ): void {
+  private handleChange(state: StoryboardTutorialState<C> | null, status: TutorialStatus): void {
     this.state.set(state);
     this.status.set(status);
     this.writeSnapshot(state);

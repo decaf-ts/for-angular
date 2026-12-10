@@ -1,0 +1,91 @@
+.dcf-gantt {
+  --dcf-gantt-primary: var(--dcf-color-primary, var(--color-primary));
+  --dcf-gantt-danger: var(--dcf-color-danger, var(--color-danger));
+  --dcf-gantt-highlight: var(--dcf-color-primary, var(--color-primary));
+  --dcf-gantt-background: var(--dcf-color-gray-0, var(--color-gray-50));
+  --dcf-gantt-text-main: var(--dcf-text-color, var(--color-gray-900));
+  --dcf-gantt-text-muted: var(--dcf-color-gray-7, var(--color-gray-700));
+  --dcf-gantt-text-light: var(--dcf-color-gray-6, var(--color-gray-600));
+  --dcf-gantt-text-inverse: var(--dcf-color-contrast-white, var(--color-gray-50));
+  --dcf-gantt-gray-100: var(--dcf-color-gray-0, var(--color-gray-50));
+  --dcf-gantt-gray-200: var(--dcf-color-gray-1, var(--color-gray-100));
+  --dcf-gantt-gray-300: var(--dcf-color-gray-2, var(--color-gray-200));
+  --dcf-gantt-gray-400: var(--dcf-color-gray-3, var(--color-gray-300));
+  --dcf-gantt-gray-500: var(--dcf-color-gray-3, var(--color-gray-300));
+  --dcf-gantt-gray-600: var(--dcf-color-gray-4, var(--color-gray-400));
+  --gantt-color-primary: var(--dcf-gantt-primary);
+  --gantt-color-danger: var(--dcf-gantt-danger);
+  --gantt-color-highlight: var(--dcf-gantt-highlight);
+  --gantt-color-background: var(--dcf-gantt-background);
+  --gantt-color-text-main: var(--dcf-gantt-text-main);
+  --gantt-color-text-muted: var(--dcf-gantt-text-muted);
+  --gantt-color-text-light: var(--dcf-gantt-text-light);
+  --gantt-color-text-inverse: var(--dcf-gantt-text-inverse);
+  --gantt-color-gray-100: var(--dcf-gantt-gray-100);
+  --gantt-color-gray-200: var(--dcf-gantt-gray-200);
+  --gantt-color-gray-300: var(--dcf-gantt-gray-300);
+  --gantt-color-gray-400: var(--dcf-gantt-gray-400);
+  --gantt-color-gray-500: var(--dcf-gantt-gray-500);
+  --gantt-color-gray-600: var(--dcf-gantt-gray-600);
+
+  --gantt-header-height: 44px;
+  --gantt-row-height: 44px;
+  --gantt-bar-height: 24px;
+}
+
+.dark .dcf-gantt,
+.dcf-palette-dark .dcf-gantt {
+  --dcf-gantt-highlight: var(--dcf-color-gray-0, var(--color-gray-50));
+  --dcf-gantt-background: var(--dcf-color-gray-9, var(--color-gray-900));
+  --dcf-gantt-text-main: var(--dcf-text-color, var(--color-gray-50));
+  --dcf-gantt-text-muted: var(--dcf-color-gray-1, var(--color-gray-100));
+  --dcf-gantt-text-light: var(--dcf-color-gray-2, var(--color-gray-200));
+  --dcf-gantt-text-inverse: var(--dcf-color-contrast-black, var(--color-gray-900));
+  --dcf-gantt-gray-100: var(--dcf-color-gray-9, var(--color-gray-900));
+  --dcf-gantt-gray-200: var(--dcf-color-gray-8, var(--color-gray-800));
+  --dcf-gantt-gray-300: var(--dcf-color-gray-7, var(--color-gray-700));
+  --dcf-gantt-gray-400: var(--dcf-color-gray-6, var(--color-gray-600));
+  --dcf-gantt-gray-500: var(--dcf-color-gray-5, var(--color-gray-500));
+  --dcf-gantt-gray-600: var(--dcf-color-gray-4, var(--color-gray-400));
+}
+
+/* Bar colors: light track tinted from primary, mid primary tint for the progress amount (dark label stays readable), dark readable label.
+   ngx-gantt writes inline backgrounds on both elements, so only !important can override them. */
+.dcf-gantt .gantt-bar-content {
+  background: color-mix(
+    in srgb,
+    var(--gantt-color-primary) 22%,
+    var(--gantt-color-background)
+  ) !important;
+  padding: 0 0.25rem;
+  font-weight: var(--dcf-font-weight-medium);
+}
+
+.gantt-expand-icon {
+  display: flex;
+  align-content: center;
+  color: var(--dcf-color-primary) !important;
+}
+
+.dcf-gantt .gantt-bar-content-progress {
+  background: color-mix(
+    in srgb,
+    var(--gantt-color-primary) 60%,
+    var(--gantt-color-background)
+  ) !important;
+}
+
+.dcf-gantt .dcf-gantt-bar-label {
+  background: transparent;
+  position: relative; /* paint above the absolutely positioned progress fill */
+  z-index: 1;
+  color: var(--gantt-color-text-main);
+  text-shadow: none;
+}
+
+/* Custom bar templates (and the default label) paint above the absolutely positioned progress fill. */
+.dcf-gantt .dcf-gantt-bar-marker {
+  position: relative;
+  z-index: 1;
+  color: var(--gantt-color-text-main);
+}

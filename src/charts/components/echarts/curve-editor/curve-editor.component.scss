@@ -1,0 +1,9 @@
+/**
+ * Curve editor styling is Tailwind-first: every class string lives in `theme.ts`
+ * (`curveEditorTheme.root` / `.chart`). Only the host element itself — unreachable
+ * by template utilities — is styled here.
+ */
+:host {
+  display: block;
+  width: 100%;
+}

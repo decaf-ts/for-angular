@@ -1,0 +1,11 @@
+/*
+ * Component styles for the builder dashboard.
+ * The GridStack functional stylesheet (gridstack.min.css) is loaded globally by the application
+ * (angular.json styles array, node_modules/gridstack/dist/gridstack.min.css): the library creates item DOM outside Angular, which component-scoped
+ * styles could never reach. Thematic tile styling travels inside the tile markup built by the
+ * component (builder-dashboard.theme.ts).
+ */
+
+:host {
+  display: block;
+}

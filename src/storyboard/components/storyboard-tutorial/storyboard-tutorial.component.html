@@ -1,8 +1,8 @@
 <div
-  class="dcf-storyboard-tutorial"
-  [class.dcf-storyboard-tutorial--active]="isRunning()"
+  [ngClass]="[elementClass, isRunning() ? theme.active : '']"
   [attr.aria-hidden]="!isRunning()"
+  [attr.id]="uid() || null"
 >
-  <div #overlay class="dcf-storyboard-tutorial__overlay"></div>
-  <div #messageHost class="dcf-storyboard-tutorial__message-host"></div>
+  <div #overlay [class]="theme.overlay"></div>
+  <div #messageHost [class]="theme.messageHost"></div>
 </div>

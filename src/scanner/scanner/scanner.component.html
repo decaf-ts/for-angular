@@ -1,0 +1,222 @@
+<div
+  [ngClass]="elementClass()"
+  [attr.data-uid]="uid()"
+>
+  <div
+    [class]="theme.toolbar"
+    role="toolbar"
+    [attr.aria-label]="'scanner.preview' | translate"
+  >
+    <button
+      type="button"
+      data-action="switch-camera"
+      [class]="theme.iconButton"
+      [disabled]="!canSwitchCamera()"
+      [attr.aria-label]="'scanner.actions.switchCamera' | translate"
+      (click)="handleSwitchCamera()"
+    >
+      <ngx-decaf-icon
+        name="ti-camera-rotate"
+        aria-hidden="true"
+      />
+    </button>
+    <button
+      type="button"
+      data-action="torch"
+      [class]="theme.iconButton"
+      [disabled]="!canToggleTorch()"
+      [attr.aria-pressed]="torch()"
+      [attr.aria-label]="(torch() ? 'scanner.actions.torchOff' : 'scanner.actions.torchOn') | translate"
+      (click)="handleToggleTorch()"
+    >
+      <ngx-decaf-icon
+        [name]="torch() ? 'ti-bolt-off' : 'ti-bolt'"
+        aria-hidden="true"
+      />
+    </button>
+    @if (allowManualInput()) {
+      <button
+        #manualOpener
+        type="button"
+        data-action="manual"
+        [class]="theme.textButton"
+        (click)="openManual($event)"
+      >
+        <ngx-decaf-icon
+          name="ti-keyboard"
+          aria-hidden="true"
+        />
+        <span>{{ 'scanner.manual.open' | translate }}</span>
+      </button>
+    }
+    @if (showClose()) {
+      <button
+        type="button"
+        data-action="close"
+        [class]="theme.iconButton"
+        [attr.aria-label]="'scanner.actions.close' | translate"
+        (click)="handleClose()"
+      >
+        <ngx-decaf-icon
+          name="ti-x"
+          aria-hidden="true"
+        />
+      </button>
+    }
+  </div>
+
+  <div [class]="theme.frame">
+    @if (!errorReason()) {
+      <zxing-scanner
+        #zxing
+        [class]="theme.preview"
+        [formats]="zxingFormats()"
+        [device]="selectedDevice()"
+        [torch]="torch()"
+        [previewFitMode]="'cover'"
+        [attr.aria-label]="'scanner.preview' | translate"
+        (permissionResponse)="handlePermissionResponse($event)"
+        (camerasFound)="handleCamerasFound($event)"
+        (camerasNotFound)="handleCamerasNotFound()"
+        (scanComplete)="handleScanComplete($event)"
+        (scanError)="handleScanError()"
+        (torchCompatible)="handleTorchCompatible($event)"
+      />
+      @if (showCropMask()) {
+        <div
+          [class]="theme.mask"
+          aria-hidden="true"
+        >
+          <div [class]="theme.maskArea"></div>
+        </div>
+      }
+      @if (permission() !== true) {
+        <div
+          [class]="theme.status"
+          role="status"
+          aria-busy="true"
+          [attr.aria-label]="'scanner.loading' | translate"
+        >
+          <ion-spinner
+            [class]="theme.spinner"
+            name="crescent"
+            aria-hidden="true"
+          />
+          <span [class]="theme.srOnly">{{ 'scanner.loading' | translate }}</span>
+        </div>
+      }
+    }
+  </div>
+
+  <ion-modal
+    #errorModal
+    [isOpen]="errorModalOpen()"
+    [backdropDismiss]="true"
+    (didPresent)="handleModalPresented()"
+    (didDismiss)="handleErrorModalDismiss()"
+  >
+    <ng-template>
+      <section
+        [class]="theme.dialog"
+        data-modal="error"
+        [attr.aria-labelledby]="uid() + '-error-title'"
+      >
+        <h2
+          [id]="uid() + '-error-title'"
+          [class]="theme.dialogTitle"
+        >
+          {{ 'scanner.errors.title' | translate }}
+        </h2>
+        @if (errorReason(); as reason) {
+          <p
+            [class]="theme.dialogText"
+            data-error-message
+          >
+            {{ 'scanner.errors.' + reason | translate }}
+          </p>
+        }
+        <div [class]="theme.dialogActions">
+          <button
+            #errorFocusTarget
+            type="button"
+            data-action="error-close"
+            [class]="theme.secondaryButton"
+            (click)="closeErrorModal()"
+          >
+            {{ 'scanner.errors.close' | translate }}
+          </button>
+          @if (errorReason() !== 'no-camera') {
+            <button
+              type="button"
+              data-action="retry"
+              [class]="theme.primaryButton"
+              (click)="handleRetry()"
+            >
+              {{ 'scanner.errors.retry' | translate }}
+            </button>
+          }
+        </div>
+      </section>
+    </ng-template>
+  </ion-modal>
+
+  <ion-modal
+    #manualModal
+    [isOpen]="manualOpen()"
+    [backdropDismiss]="true"
+    (didPresent)="handleModalPresented()"
+    (didDismiss)="handleManualDismiss($event)"
+  >
+    <ng-template>
+      <form
+        [class]="theme.dialog"
+        data-modal="manual"
+        [attr.aria-labelledby]="uid() + '-manual-title'"
+        (submit)="handleManualConfirm($event)"
+      >
+        <h2
+          [id]="uid() + '-manual-title'"
+          [class]="theme.dialogTitle"
+        >
+          {{ 'scanner.manual.title' | translate }}
+        </h2>
+        <label
+          [for]="uid() + '-manual-input'"
+          [class]="theme.inputLabel"
+        >
+          {{ 'scanner.manual.label' | translate }}
+        </label>
+        <input
+          #manualInput
+          type="text"
+          autocomplete="off"
+          [id]="uid() + '-manual-input'"
+          [class]="theme.input"
+          [value]="manualValue()"
+          [attr.maxlength]="manualMaxLength()"
+          [attr.placeholder]="'scanner.manual.placeholder' | translate"
+          (input)="handleManualInput($event)"
+          (keydown.enter)="handleManualConfirm($event)"
+        />
+        <div [class]="theme.dialogActions">
+          <button
+            type="button"
+            data-action="manual-cancel"
+            [class]="theme.secondaryButton"
+            (click)="closeManual()"
+          >
+            {{ 'scanner.manual.cancel' | translate }}
+          </button>
+          <button
+            type="submit"
+            data-action="manual-confirm"
+            [class]="theme.primaryButton"
+            [disabled]="!canConfirmManual()"
+          >
+            {{ 'scanner.manual.confirm' | translate }}
+          </button>
+        </div>
+      </form>
+    </ng-template>
+  </ion-modal>
+</div>

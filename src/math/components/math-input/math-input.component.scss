@@ -1,6 +1,72 @@
-.decaf-math-input__field {
+@import url('mathlive/fonts.css');
+
+::ng-deep :root {
+  --ML__static-fonts: true;
+}
+
+// MathLive exposes CSS custom properties and the parts `menu-toggle` and `virtual-keyboard-toggle`,
+// but no input to swap its icons. The tokens below align the field with the input field
+// (`DcfInputFieldComponent`); the border, radius, height and padding come from `elementClass`.
+:host {
   display: block;
-  width: 100%;
-  min-height: 48px;
-  font-size: 1.25rem;
+}
+
+math-field {
+  --text-font-family: inherit;
+  --caret-color: var(--dcf-color-primary, #5b2ecc);
+  --selection-background-color: color-mix(in srgb, var(--dcf-color-primary, #5b2ecc) 20%, transparent);
+  --selection-color: inherit;
+  --contains-highlight-background-color: transparent;
+  --smart-fence-color: currentcolor;
+  --placeholder-color: #9ca3af; // gray-400, same as the input placeholder
+  --placeholder-opacity: 1;
+  --hue: 258; // purple of the primary palette for the remaining MathLive accents
+
+  &:focus-within {
+    outline: 2px solid var(--color-primary-shade, #4c25b8);
+    outline-offset: 2px;
+    border-color: color-mix(in oklch, var(--dcf-color-primary, #5b2ecc) 50%, white);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--dcf-color-primary, #5b2ecc) 20%, transparent);
+  }
+
+  &::part(virtual-keyboard-toggle),
+  &::part(menu-toggle) {
+    color: #6b7280; // gray-500
+  }
+
+  &::part(virtual-keyboard-toggle):hover,
+  &::part(menu-toggle):hover {
+    color: var(--dcf-color-primary, #5b2ecc);
+  }
+
+  // Same size variations as the input field (small h-9, default h-11, large h-14). The font size
+  // follows the `text-*` class of `elementClass`; the line height is set here as well because
+  // MathLive lays its content out inside the shadow root and does not always inherit it.
+  &[data-size='small'],
+  &[data-size='default'] {
+    --ui-font-size: 0.875rem;
+    --ui-line-height: 1.25rem;
+    line-height: 1.25rem;
+  }
+
+  &[data-size='large'] {
+    --ui-font-size: 1rem;
+    --ui-line-height: 1.5rem;
+    line-height: 1.5rem;
+  }
+}
+
+:host(.dcf-palette-dark) math-field {
+  --placeholder-color: rgb(255 255 255 / 30%);
+  --selection-background-color: color-mix(in srgb, var(--dcf-color-primary, #5b2ecc) 35%, transparent);
+
+  &:focus-within {
+    outline-color: var(--color-primary-tint, #f0eaff);
+    border-color: color-mix(in oklch, var(--dcf-color-primary, #5b2ecc) 45%, black);
+  }
+
+  &::part(virtual-keyboard-toggle),
+  &::part(menu-toggle) {
+    color: #9ca3af;
+  }
 }

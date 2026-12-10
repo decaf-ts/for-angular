@@ -1,0 +1,89 @@
+<div [class]="elementClass()">
+  <ngx-decaf-kanban-board
+    [items]="backlogItems()"
+    [config]="boardConfig()"
+    [selectedId]="selectedId()"
+    [readonly]="readonly()"
+    [disabled]="disabled()"
+    [loading]="loading()"
+    [error]="error()"
+    [filter]="filter()"
+    [label]="resolvedLabel() | translate"
+    [emptyMessage]="resolvedEmptyMessage() | translate"
+    [loadingMessage]="resolvedLoadingMessage() | translate"
+    [errorMessage]="resolvedErrorMessage() | translate"
+    [retryLabel]="resolvedRetryLabel() | translate"
+    [showDragHandles]="showDragHandles()"
+    [instanceId]="idPrefix()"
+    (taskReordered)="handleReordered($event)"
+    (taskMoveRejected)="handleRejected($event)"
+    (taskSelected)="taskSelected.emit($event)"
+    (taskEditRequested)="taskEditRequested.emit($event)"
+    (selectionCleared)="selectionCleared.emit()"
+    (retryRequested)="retryRequested.emit()"
+  >
+    <ng-template
+      ngx-decaf-kanban-card
+      let-task
+      let-column="column"
+      let-index="index"
+      let-selected="selected"
+      let-isReadOnly="readOnly"
+    >
+      <div
+        [class]="theme.card"
+        [attr.data-scrum-backlog-task-id]="taskIdOf(task)"
+      >
+        @if (cardTemplate(); as template) {
+          <ng-container
+            [ngTemplateOutlet]="template"
+            [ngTemplateOutletContext]="{
+              $implicit: task,
+              task: task,
+              column: column,
+              index: index,
+              selected: selected,
+              readOnly: isReadOnly,
+            }"
+          />
+        } @else {
+          <span [class]="theme.title">{{ titleOf(task) }}</span>
+        }
+        <div [class]="theme.assignment">
+          <div [class]="theme.control">
+            <ngx-decaf-select
+              #assignmentSelect
+              [name]="idPrefix() + '-assignment-' + taskIdOf(task)"
+              [for]="idPrefix() + '-assignment-' + taskIdOf(task)"
+              [label]="
+                'component.scrum.backlog.assignment_name'
+                  | translate
+                    : {
+                        label: (resolvedAssignmentLabel() | translate),
+                        taskTitle: titleOf(task),
+                      }
+              "
+              [placeholder]="resolvedAssignmentPlaceholder()"
+              [options]="assignmentOptions()"
+              [value]="sprintIdOf(task) ?? ''"
+              [controlled]="true"
+              [disabled]="!canAssign()"
+              [translatable]="false"
+              [className]="''"
+              (click)="handleStopInteractivePropagation($event)"
+              (dblclick)="handleStopInteractivePropagation($event)"
+              (mousedown)="handleStopInteractivePropagation($event)"
+              (pointerdown)="handleStopInteractivePropagation($event)"
+              (keydown)="handleStopInteractivePropagation($event)"
+              (touchstart)="handleStopInteractivePropagation($event)"
+              (valueChange)="restoreAssignmentValue(task, assignmentSelect)"
+              (changeEvent)="
+                handleAssignment(task, $event.value, assignmentSelect)
+              "
+            />
+          </div>
+        </div>
+      </div>
+    </ng-template>
+  </ngx-decaf-kanban-board>
+</div>

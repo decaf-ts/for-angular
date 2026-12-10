@@ -1,5 +1,5 @@
 /**
- * @module module:lib/components/storyboard-tutorial/storyboard-tutorial.completion
+ * @module module:storyboard/components/storyboard-tutorial/storyboard-tutorial.completion
  * @description Pluggable step-completion support for the storyboard tutorial.
  * @summary Resolves the per-step completion policy (timeout, minimum time and
  * expected user action) from the scenario default and the step override, and
@@ -9,10 +9,7 @@
  */
 
 import { BadRequestError } from '@decaf-ts/db-decorators';
-import {
-  DEFAULT_TUTORIAL_DRAG_THRESHOLD,
-  DEFAULT_TUTORIAL_INPUT_LENGTH,
-} from './storyboard-tutorial.types';
+import { DEFAULT_TUTORIAL_DRAG_THRESHOLD, DEFAULT_TUTORIAL_INPUT_LENGTH } from './storyboard-tutorial.types';
 import type {
   StoryboardTutorialControls,
   StoryboardTutorialScenario,
@@ -30,7 +27,7 @@ import type {
  * @param step the active step.
  * @param scenario the running scenario, when there is one.
  * @returns the merged completion policy, or undefined when none applies.
- * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.completion
+ * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.completion
  */
 export function resolveTutorialCompletion<C extends TutorialContext = TutorialContext>(
   step: StoryboardTutorialStep<C>,
@@ -51,7 +48,7 @@ export function resolveTutorialCompletion<C extends TutorialContext = TutorialCo
  * @description Context handed to the action detector when a step is armed.
  * @interface TutorialActionContext
  * @template C the tutorial context type
- * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.completion
+ * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.completion
  */
 export interface TutorialActionContext<C extends TutorialContext = TutorialContext> {
   /** The active step declaring the expected interaction. */
@@ -77,7 +74,7 @@ export interface TutorialActionContext<C extends TutorialContext = TutorialConte
  * Completion is delegated to `controls.complete('action')`, which is idempotent and
  * honours the step's `minTime` floor, so a detection can never double-advance.
  * @class StoryboardTutorialActionDetector
- * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.completion
+ * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.completion
  */
 export class StoryboardTutorialActionDetector<C extends TutorialContext = TutorialContext> {
   /** Strategy name, surfaced for diagnostics and tests. */
@@ -95,7 +92,7 @@ export class StoryboardTutorialActionDetector<C extends TutorialContext = Tutori
   /**
    * @description Arms detection for the active step's expected interaction.
    * @param context the action detection context.
-   * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.completion
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.completion
    */
   arm(context: TutorialActionContext<C>): void {
     this.disarm();
@@ -139,14 +136,12 @@ export class StoryboardTutorialActionDetector<C extends TutorialContext = Tutori
 
   /**
    * @description Removes every listener attached by {@link arm}.
-   * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.completion
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.completion
    */
   disarm(): void {
     const document = this.document;
     if (document) {
-      this.listeners.forEach(({ type, handler }) =>
-        document.removeEventListener(type, handler, true)
-      );
+      this.listeners.forEach(({ type, handler }) => document.removeEventListener(type, handler, true));
     }
     this.listeners = [];
     this.document = undefined;
@@ -155,20 +150,13 @@ export class StoryboardTutorialActionDetector<C extends TutorialContext = Tutori
 
   /**
    * @description Attaches drag detection through a mousedown/mouseup distance check.
-   * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.completion
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.completion
    */
-  private armDrag(
-    config: TutorialActionDetection,
-    selectors: string[],
-    root: HTMLElement,
-    complete: () => void
-  ): void {
+  private armDrag(config: TutorialActionDetection, selectors: string[], root: HTMLElement, complete: () => void): void {
     const threshold = config.threshold ?? DEFAULT_TUTORIAL_DRAG_THRESHOLD;
     this.listen('mousedown', (event) => {
       const mouse = event as MouseEvent;
-      this.dragStart = this.matches(event, selectors, root)
-        ? { x: mouse.clientX, y: mouse.clientY }
-        : null;
+      this.dragStart = this.matches(event, selectors, root) ? { x: mouse.clientX, y: mouse.clientY } : null;
     });
     this.listen('mouseup', (event) => {
       const mouse = event as MouseEvent;
@@ -183,7 +171,7 @@ export class StoryboardTutorialActionDetector<C extends TutorialContext = Tutori
    * @description Resolves the selectors an interaction must target.
    * @summary Prefers the action's own selector, then the step's whitelist, then the
    * step's message target; an empty list means any interaction outside the host.
-   * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.completion
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.completion
    */
   private resolveSelectors(context: TutorialActionContext<C>): string[] {
     const { config, step } = context;
@@ -195,7 +183,7 @@ export class StoryboardTutorialActionDetector<C extends TutorialContext = Tutori
 
   /**
    * @description Checks whether an event targets a whitelisted/selected element.
-   * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.completion
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.completion
    */
   private matches(event: Event, selectors: string[], root: HTMLElement): boolean {
     const target = event.target;
@@ -207,7 +195,7 @@ export class StoryboardTutorialActionDetector<C extends TutorialContext = Tutori
 
   /**
    * @description Checks whether a keyboard event matches the configured key(s).
-   * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.completion
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.completion
    */
   private matchesKeys(keys: string | string[] | undefined, pressed: string): boolean {
     if (!keys) return true;
@@ -217,7 +205,7 @@ export class StoryboardTutorialActionDetector<C extends TutorialContext = Tutori
 
   /**
    * @description Attaches a capture-phase document listener.
-   * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.completion
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.completion
    */
   private listen(type: string, handler: EventListener): void {
     const document = this.document;

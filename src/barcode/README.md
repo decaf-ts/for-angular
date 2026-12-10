@@ -1,9 +1,12 @@
 # `@decaf-ts/for-angular/barcode`
 
-Framework-agnostic barcode helpers backed by `@bwip-js/browser`. This entry
-point has no Angular component and no Decaf model dependency: it renders GS1
-DataMatrix, DataMatrix and QR payloads to SVG markup so any host (Angular,
-Fabric canvas, print pipeline) can use the same encoder.
+Barcode rendering API backed by `@bwip-js/browser`. The entry point includes
+the Angular `DcfBarcodeComponent` and framework-agnostic helpers for GS1
+DataMatrix, DataMatrix and QR payloads.
+
+Helper contracts are documented in [`barcode-renderer/README.md`](./barcode-renderer/README.md).
+For the Angular component API and security behavior, see
+[`components/barcode/README.md`](./components/barcode/README.md).
 
 ## Install
 
@@ -48,16 +51,18 @@ const options: BarcodeRenderOptions = {
   options: { scale: 4, height: 16 },
 };
 
-const svg = renderBarcodeSvg('(01)09501101530003(17)261231', options);
-document.querySelector('#barcode')!.innerHTML = svg;
+const svg = await renderBarcodeSvg('(01)09501101530003(17)261231', options);
 ```
+
+Angular consumers should use `<ngx-decaf-barcode [value]="payload" [type]="type" [options]="options" />`;
+the component parses and attaches the validated SVG node itself.
 
 For a ready-made detached element (browser only):
 
 ```ts
 import { createBarcodeContainer } from '@decaf-ts/for-angular/barcode';
 
-const container = createBarcodeContainer('(01)09501101530003', {
+const container = await createBarcodeContainer('(01)09501101530003', {
   bcid: 'gs1datamatrix',
   width: '280px',
   height: '280px',
@@ -78,7 +83,7 @@ does not match the expected shape — throws a `ValidationError`; keys set to
 | --- | --- | --- |
 | Numeric | `scale`, `scaleX`, `scaleY`, `height`, `width`, `padding`, `paddingwidth`, `paddingheight`, `paddingtop`, `paddingleft`, `paddingright`, `paddingbottom`, `textsize`, `textgaps`, `textxoffset`, `textyoffset`, `borderwidth`, `borderleft`, `borderright`, `bordertop`, `borderbottom`, `addontextxoffset`, `addontextyoffset`, `addontextsize`, `guardwidth`, `guardheight`, `guardleftpos`, `guardrightpos`, `guardleftypos`, `guardrightypos`, `inkspread`, `inkspreadh`, `inkspreadv`, `sizelimit` | Finite number, or a string matching `-?\d+(\.\d+)?` (coerced to a number), within its inclusive range (see below) |
 | Boolean | `includeBarcodeText`, `includecheck`, `includecheckintext`, `includetext`, `parse`, `parsefnc`, `dotty`, `binarytext`, `showborder`, `guardwhitespace`, `monochrome` | `true` / `false` |
-| Hex colour | `backgroundcolor`, `barcolor`, `textcolor`, `bordercolor` | 3, 6 or 8 hex digits with an optional leading `#` |
+| Hex colour | `backgroundcolor`, `barcolor`, `textcolor`, `bordercolor` | 3, 6 or 8 hex digits with an optional leading `#`; `backgroundcolor` is validated, but output stays white |
 | Font | `textfont`, `addontextfont` | 1–64 characters of letters, digits, spaces and `_.,+-` |
 | Enum | `textxalign`, `textyalign`, `rotate` | `textxalign`: `offleft`, `left`, `center`, `right`, `offright`, `justify` — `textyalign`: `below`, `center`, `above` — `rotate`: `N`, `R`, `L`, `I` |
 | Bounded text | `alttext` | At most 1024 characters with no angle brackets |
@@ -101,10 +106,7 @@ anything else — or a numeric option outside its inclusive range — throws a
 
 ## Safe output
 
-Barcode SVG is typically injected through Angular's
-`DomSanitizer.bypassSecurityTrustHtml` (or raw `innerHTML`), which disables
-sanitization. This entry point therefore validates its own output centrally
-before returning it:
+The helper validates its output centrally before returning it:
 
 - `renderBarcodeSvg` runs every result through `validateBarcodeSvg` before
   returning it.
@@ -137,8 +139,8 @@ On violation it throws a `ValidationError`; otherwise it returns the trimmed
 markup. Validation fails closed: when no `DOMParser` is available in the
 runtime, it throws instead of returning unvalidated markup.
 
-If a host renders or transforms barcode markup by other means, it must pass
-the final string through `validateBarcodeSvg` before trusting it as HTML.
+If a host transforms barcode markup, it must pass the final string through
+`validateBarcodeSvg` before use. Angular consumers should use the component.
 
 ## API
 
@@ -148,16 +150,18 @@ the final string through `validateBarcodeSvg` before trusting it as HTML.
 | `BarcodeType` | Union of the supported symbology names. |
 | `DEFAULT_BARCODE_OPTIONS` | Baseline `@bwip-js/browser` options (scale, padding, text alignment, background). |
 | `BarcodeRenderOptions` | `{ bcid?, options? }` accepted by both helpers; `options` overrides are validated against the allowlist (see [Options](#options)). |
-| `renderBarcodeSvg(text, options?)` | Returns SVG markup for the payload. Defaults to `datamatrix`; the result is validated against the output allowlist (see [Safe output](#safe-output)). |
+| `renderBarcodeSvg(text, options?)` | Resolves to SVG markup for the payload. Defaults to `datamatrix`; the result is validated against the output allowlist (see [Safe output](#safe-output)). |
 | `validateBarcodeSvg(svg)` | Validates SVG markup against the output allowlist and returns the trimmed markup; throws `ValidationError` on any disallowed element, attribute, event handler or URI. |
-| `createBarcodeContainer(text, options?)` | Returns a detached `HTMLElement` containing the SVG, or `undefined` when the payload cannot be encoded. |
+| `createBarcodeContainer(text, options?)` | Resolves to a detached `HTMLElement` containing the SVG, or `undefined` when the payload cannot be encoded. |
 
 ### Behaviour
 
 - These helpers do not validate GS1 application identifiers or check digits;
   they encode exactly the payload they are given. Validate business rules in
   the host.
-- Invalid payloads throw from `renderBarcodeSvg` (the barcode library's
+- Both helpers are asynchronous: `@bwip-js/browser` is loaded on the first render, so errors
+  arrive as rejected promises.
+- Invalid payloads reject from `renderBarcodeSvg` (the barcode library's
   contract); invalid arguments, disallowed option keys, out-of-range option
   values, or a payload over 4096 characters throw a `ValidationError` before
   encoding starts (see [Options](#options)).

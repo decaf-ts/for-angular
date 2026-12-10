@@ -1,0 +1,75 @@
+<div
+  [class]="elementClass"
+  [style.height]="chartHeight()"
+  [attr.aria-busy]="refreshing() ? 'true' : null"
+>
+  @if (isEditing()) {
+    <ngx-decaf-renderer
+      [ngClass]="theme.form"
+      [model]="configModel()"
+      [globals]="rendererGlobals()"
+      (listenEvent)="handleEvent($any($event))"
+    />
+  }
+  <div
+    #canvas
+    [ngClass]="theme.canvas"
+    role="img"
+    [attr.aria-label]="ariaLabel()"
+    [attr.aria-details]="chartRows().length ? tableId() : null"
+  ></div>
+  <span
+    class="sr-only"
+    role="status"
+    aria-live="polite"
+    aria-atomic="true"
+    data-chart-status
+  >
+    {{ statusKey() | translate }}
+  </span>
+  @if (chartRows().length) {
+    <div [ngClass]="theme.tableWrapper">
+      <table
+        [ngClass]="theme.table"
+        [id]="tableId()"
+      >
+        <caption [ngClass]="theme.caption">
+          {{ ariaLabel() }}
+          @if (tableIsTruncated()) {
+            <span>
+              {{
+                'component.chart.table_truncated'
+                  | translate
+                    : { shown: tableRowLimit, total: chartRows().length }
+              }}
+            </span>
+          }
+        </caption>
+        <thead>
+          <tr>
+            @for (field of tableFields(); track field) {
+              <th scope="col">{{ field }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of tableRows(); track $index) {
+            <tr>
+              @for (field of tableFields(); track field) {
+                <td>{{ formatCellValue(row[field]) }}</td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+  @if (showEmptyState()) {
+    <ngx-decaf-empty-state
+      [title]="emptyStateTitle()"
+      [translatable]="true"
+      [showIcon]="false"
+      [className]="theme.emptyText"
+    />
+  }
+</div>

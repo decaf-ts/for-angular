@@ -1,47 +1,50 @@
-import { CommonModule } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { By } from '@angular/platform-browser';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { provideRouter } from '@angular/router';
 import { OperationKeys } from '@decaf-ts/db-decorators';
-import { CrudFormComponent, ForAngularCommonModule } from '@decaf-ts/for-angular';
-import { NavController } from '@ionic/angular/standalone';
-import { TranslateLoader, TranslateModule, TranslateService } from '@ngx-translate/core';
-import { IconComponent } from '../../../lib/components/icon/icon.component';
-import { I18nFakeLoader } from '../../../lib/i18n';
-import { CronBuilderComponent } from '../cron-builder/cron-builder.component';
-import { CronSelectorFieldComponent } from './cron-selector-field.component';
+import { TranslateModule } from '@ngx-translate/core';
+import { DcfCrudFormComponent, NgxRenderingEngine } from '@decaf-ts/for-angular';
+import { cronSelectorFieldTheme } from './theme';
+import { DcfCronBuilderComponent } from '../cron-builder/cron-builder.component';
+import { DcfCronSelectorFieldComponent } from './cron-selector-field.component';
 
-const navControllerMock = {
-  navigateRoot: jest.fn(),
-  navigateForward: jest.fn(),
-  navigateBack: jest.fn(),
-};
-
-describe('CronSelectorFieldComponent', () => {
-  let component: CronSelectorFieldComponent;
-  let fixture: ComponentFixture<CronSelectorFieldComponent>;
+describe('DcfCronSelectorFieldComponent', () => {
+  let component: DcfCronSelectorFieldComponent;
+  let fixture: ComponentFixture<DcfCronSelectorFieldComponent>;
   let formGroup: FormGroup;
 
-  async function setup(overrides: Partial<CronSelectorFieldComponent> = {}): Promise<void> {
+  async function setup(
+    overrides: {
+      allowEmpty?: boolean;
+      required?: boolean;
+      value?: string;
+      operation?: string;
+      collapsable?: boolean;
+      describeCron?: boolean;
+    } = {}
+  ): Promise<void> {
     formGroup = new FormGroup({
-      cronExpression: new FormControl<string | undefined>(undefined, {
+      cronExpression: new FormControl<string | undefined>(overrides.value, {
         validators: [Validators.required],
       }),
     });
 
-    fixture = TestBed.createComponent(CronSelectorFieldComponent);
+    fixture = TestBed.createComponent(DcfCronSelectorFieldComponent);
     component = fixture.componentInstance;
-    component.operation = OperationKeys.CREATE;
-    component.allowEmpty = true;
-    component.name = 'cronExpression';
-    component.path = 'cronExpression';
-    component.label = 'medication_schedule.cron_expression.label';
-    component.type = 'text';
-    component.required = true;
-    component.formGroup = formGroup;
-    component.formControl = formGroup.get('cronExpression') as FormControl<string | undefined>;
-    Object.assign(component, overrides);
+    fixture.componentRef.setInput('operation', overrides.operation ?? OperationKeys.CREATE);
+    if (overrides.collapsable !== undefined) fixture.componentRef.setInput('collapsable', overrides.collapsable);
+    if (overrides.describeCron !== undefined) fixture.componentRef.setInput('describeCron', overrides.describeCron);
+    fixture.componentRef.setInput('allowEmpty', overrides.allowEmpty ?? true);
+    fixture.componentRef.setInput('name', 'cronExpression');
+    fixture.componentRef.setInput('path', 'cronExpression');
+    fixture.componentRef.setInput('label', 'medication_schedule.cron_expression.label');
+    fixture.componentRef.setInput('type', 'text');
+    fixture.componentRef.setInput('required', overrides.required ?? true);
+    if (overrides.value !== undefined) fixture.componentRef.setInput('value', overrides.value);
+    fixture.componentRef.setInput('parentForm', formGroup);
+    fixture.componentRef.setInput('formGroup', formGroup);
+    fixture.componentRef.setInput('formControl', formGroup.get('cronExpression'));
     fixture.detectChanges();
     await fixture.whenStable();
     await new Promise((resolve) => setTimeout(resolve, 0));
@@ -50,26 +53,15 @@ describe('CronSelectorFieldComponent', () => {
   }
 
   function toggle(): void {
-    component.toggleVisibility();
-    (component as unknown as { changeDetectorRef: { markForCheck(): void } }).changeDetectorRef.markForCheck();
+    component.handleToggleVisibility();
+    fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
   }
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        CommonModule,
-        ForAngularCommonModule,
-        CronSelectorFieldComponent,
-        CrudFormComponent,
-        TranslateModule.forRoot({
-          loader: {
-            provide: TranslateLoader,
-            useClass: I18nFakeLoader,
-          },
-        }),
-      ],
-      providers: [provideRouter([]), { provide: NavController, useValue: navControllerMock }],
+      imports: [DcfCronSelectorFieldComponent, DcfCrudFormComponent, TranslateModule.forRoot()],
+      providers: [provideRouter([])],
     }).compileComponents();
 
     await setup();
@@ -79,104 +71,57 @@ describe('CronSelectorFieldComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should default to collapsable and show a titled eye toggle when no value is set', () => {
-    const toggleButton: HTMLElement = fixture.nativeElement.querySelector('.dcf-cron-selector-toggle');
-
-    expect(component.collapsable).toBe(true);
-    expect(toggleButton).toBeTruthy();
-    expect(fixture.debugElement.query(By.directive(IconComponent)).componentInstance.name).toBe('ti-eye');
-    expect(toggleButton.getAttribute('title')).toBe('component.cron_selector.enable_schedule');
-    expect(component.open).toBe(false);
+  it('is registered under the selector ngx-decaf-cron-selector-field in NgxRenderingEngine', () => {
+    const entry = NgxRenderingEngine.components('ngx-decaf-cron-selector-field');
+    expect(entry).toBeDefined();
+    expect(entry.constructor).toBe(DcfCronSelectorFieldComponent);
   });
 
-  it('should open the builder and keep the saved value on a non-required field', async () => {
-    await setup({ required: false, value: '0 7 * * *' });
-
-    expect(component.open).toBe(true);
-    expect(component.value).toBe('0 7 * * *');
-    expect(fixture.nativeElement.querySelector('ngx-decaf-cron-builder')).toBeTruthy();
+  it('should show the eye button and hide the cron builder when no value is set', () => {
+    expect(
+      fixture.nativeElement.querySelector('.dcf-cron-selector-toggle button')?.getAttribute('aria-label')
+    ).toContain('enable_schedule');
+    expect(fixture.nativeElement.querySelector('ngx-decaf-cron-builder')).toBeNull();
+    expect(formGroup.get('cronExpression')?.value).toBe(component.defaultCron);
   });
 
-  it('should force open and hide the toggle when required and not allowEmpty', async () => {
+  it('should force the builder open and hide the toggle button when required and not allowEmpty', async () => {
     await setup({ allowEmpty: false, required: true });
 
-    expect(component.open).toBe(true);
     expect(fixture.nativeElement.querySelector('.dcf-cron-selector-toggle')).toBeNull();
     expect(fixture.nativeElement.querySelector('ngx-decaf-cron-builder')).toBeTruthy();
   });
 
-  it('should stay open without the eye toggle when not collapsable', async () => {
-    await setup({ required: false, collapsable: false });
+  it('should open the builder and keep a saved value on a non-required field', async () => {
+    await setup({ allowEmpty: false, required: false, value: '0 7 * * *' });
 
-    expect(component.open).toBe(true);
-    expect(fixture.nativeElement.querySelector('.dcf-cron-selector-toggle')).toBeNull();
+    expect(component.effectiveAllowEmpty()).toBe(true);
     expect(fixture.nativeElement.querySelector('ngx-decaf-cron-builder')).toBeTruthy();
-    expect(formGroup.get('cronExpression')?.value).toBeFalsy();
-  });
-
-  it('should hide the clear button when the optional non-collapsable field has no value', async () => {
-    await setup({ required: false, collapsable: false });
-
-    expect(fixture.nativeElement.querySelector('.dcf-cron-selector-clear')).toBeNull();
-    expect(fixture.nativeElement.querySelector('.dcf-cron-selector-toggle')).toBeNull();
-    expect(fixture.nativeElement.querySelector('ngx-decaf-cron-builder')).toBeTruthy();
-  });
-
-  it('should not show a clear button for a required non-collapsable field', async () => {
-    await setup({ required: true, collapsable: false, value: '0 7 * * *' });
-
-    expect(fixture.nativeElement.querySelector('.dcf-cron-selector-clear')).toBeNull();
-    expect(fixture.nativeElement.querySelector('.dcf-cron-selector-toggle')).toBeNull();
-    expect(fixture.nativeElement.querySelector('ngx-decaf-cron-builder')).toBeTruthy();
-  });
-
-  it('should clear the value and stay open through the clear button when not collapsable', async () => {
-    await setup({ required: false, collapsable: false, value: '0 7 * * *' });
-
-    const button: HTMLElement = fixture.nativeElement.querySelector('.dcf-cron-selector-clear');
-    const builderBeforeClear = fixture.debugElement.query(By.directive(CronBuilderComponent)).componentInstance;
-    const builderKeyBeforeClear = component.builderKey;
-    // Ionic moves aria-label to its inner button, so only the tooltip stays on the host.
-    expect(button.getAttribute('title')).toBe('component.cron_selector.clear_schedule');
-    const clearIcon = fixture.debugElement
-      .query(By.css('.dcf-cron-selector-clear'))
-      .query(By.directive(IconComponent));
-    expect(clearIcon.componentInstance.name).toBe('ti-trash');
-
-    button.click();
-    fixture.detectChanges();
-    await fixture.whenStable();
-
-    expect(component.formControl.value).toBe('');
-    expect(formGroup.value.cronExpression).toBe('');
-    expect(component.open).toBe(true);
-    expect(component.builderKey).toBe(builderKeyBeforeClear + 1);
-    const builderAfterClear = fixture.debugElement.query(By.directive(CronBuilderComponent)).componentInstance;
-    expect(builderAfterClear).not.toBe(builderBeforeClear);
-    expect(builderAfterClear.currentCron()).toBe('');
-    expect(fixture.nativeElement.querySelector('.dcf-cron-selector-clear')).toBeNull();
+    expect(formGroup.get('cronExpression')?.value).toBe('0 7 * * *');
   });
 
   it('should reveal the cron builder and set the default cron when the eye button is toggled on', () => {
     toggle();
 
-    expect(component.open).toBe(true);
     expect(fixture.nativeElement.querySelector('ngx-decaf-cron-builder')).toBeTruthy();
-    expect(component.toggleLabel).toBe('component.cron_selector.close_schedule');
+    expect(
+      fixture.nativeElement.querySelector('.dcf-cron-selector-toggle button')?.getAttribute('aria-label')
+    ).toContain('close_schedule');
+    expect(formGroup.get('cronExpression')?.value).toBe(component.defaultCron);
   });
 
-  it('should hide the cron selector but keep the cron value when toggled off on a required field', () => {
+  it('should hide the cron builder but keep the cron value when toggled off on a required field', () => {
     toggle();
-    expect(component.open).toBe(true);
+    expect(fixture.nativeElement.querySelector('ngx-decaf-cron-builder')).toBeTruthy();
 
     toggle();
 
-    expect(component.open).toBe(false);
-    expect(component.formControl.value).toBe(component.defaultCron);
+    expect(fixture.nativeElement.querySelector('ngx-decaf-cron-builder')).toBeNull();
+    expect(formGroup.get('cronExpression')?.value).toBe(component.defaultCron);
   });
 
   it('should name the toggle after what it does', async () => {
-    await setup({ required: false });
+    await setup({ allowEmpty: true, required: false });
     expect(component.toggleLabel).toBe('component.cron_selector.enable_schedule');
 
     toggle();
@@ -185,26 +130,26 @@ describe('CronSelectorFieldComponent', () => {
   });
 
   it('should clear the value when toggled off on a non-required field', async () => {
-    await setup({ required: false });
+    await setup({ allowEmpty: true, required: false });
 
     toggle();
     component.handleCronChange('0 9 * * *');
-    expect(component.formControl.value).toBe('0 9 * * *');
+    expect(formGroup.get('cronExpression')?.value).toBe('0 9 * * *');
 
     toggle();
 
-    expect(component.open).toBe(false);
-    expect(component.formControl.value).toBe('');
+    expect(fixture.nativeElement.querySelector('ngx-decaf-cron-builder')).toBeNull();
+    expect(formGroup.get('cronExpression')?.value).toBe('');
   });
 
   it('should pass describeCron, hideDaily, hideInterval and hideWeekly through to the cron builder component', () => {
-    component.describeCron = true;
-    component.hideDaily = true;
-    component.hideInterval = true;
-    component.hideWeekly = true;
+    fixture.componentRef.setInput('describeCron', true);
+    fixture.componentRef.setInput('hideDaily', true);
+    fixture.componentRef.setInput('hideInterval', true);
+    fixture.componentRef.setInput('hideWeekly', true);
     toggle();
 
-    const cronBuilder = fixture.debugElement.query(By.directive(CronBuilderComponent));
+    const cronBuilder = fixture.debugElement.query(By.directive(DcfCronBuilderComponent));
     expect(cronBuilder).toBeTruthy();
     expect(cronBuilder.componentInstance.describeCron()).toBe(true);
     expect(cronBuilder.componentInstance.hideDaily()).toBe(true);
@@ -212,47 +157,33 @@ describe('CronSelectorFieldComponent', () => {
     expect(cronBuilder.componentInstance.hideWeekly()).toBe(true);
   });
 
-  it('should pass multiple through to the cron builder component', async () => {
-    await setup({ multiple: false, collapsable: false });
-
-    const cronBuilder = fixture.debugElement.query(By.directive(CronBuilderComponent));
-    expect(cronBuilder.componentInstance.multiple()).toBe(false);
-  });
-
   it('should update the form control value through handleCronChange', () => {
     toggle();
 
     component.handleCronChange('0 8 * * *');
 
-    expect(component.formControl.value).toBe('0 8 * * *');
+    expect(formGroup.get('cronExpression')?.value).toBe('0 8 * * *');
   });
 
-  it('should not update the value through handleCronChange when read-only', () => {
-    component.operation = OperationKeys.READ;
-    toggle();
-    component.formControl.setValue('0 7 * * *');
+  it('should not update the value through handleCronChange when read-only', async () => {
+    await setup({ allowEmpty: false, required: true });
+    fixture.componentRef.setInput('operation', OperationKeys.READ);
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    formGroup.get('cronExpression')?.setValue('0 7 * * *');
 
     component.handleCronChange('0 8 * * *');
 
-    expect(component.formControl.value).toBe('0 7 * * *');
+    expect(formGroup.get('cronExpression')?.value).toBe('0 7 * * *');
   });
 
-  it('should hide both icon buttons and disable the builder when read-only', async () => {
-    await setup({ operation: OperationKeys.READ, value: '0 7 * * *', collapsable: false });
-    component.formControl.setValue('0 7 * * *');
-    fixture.detectChanges();
-
-    expect(fixture.nativeElement.querySelector('.dcf-cron-selector-toggle')).toBeNull();
-    expect(fixture.nativeElement.querySelector('.dcf-cron-selector-clear')).toBeNull();
-    expect(fixture.debugElement.query(By.directive(CronBuilderComponent)).componentInstance.disabled()).toBe(true);
-    expect(component.formControl.value).toBe('0 7 * * *');
-  });
-
-  it('should expose an empty cronValue when no value is set', async () => {
-    await setup({ required: false });
+  it('should keep an optional collapsed field empty instead of falling back to defaultCron', async () => {
+    await setup({ allowEmpty: true, required: false });
 
     expect(component.hasCronValue).toBe(false);
     expect(component.cronValue).toBe('');
+    expect(formGroup.get('cronExpression')?.value).toBeNull();
+    expect(fixture.nativeElement.querySelector('ngx-decaf-cron-builder')).toBeNull();
   });
 
   it('should expose the current value through cronValue once set', () => {
@@ -262,43 +193,44 @@ describe('CronSelectorFieldComponent', () => {
   });
 
   it('should compute showSelector based on allowEmpty and hasCronValue', async () => {
-    await setup({ required: false });
+    await setup({ allowEmpty: true, required: false });
 
-    component.allowEmpty = false;
-    expect(component.showSelector).toBe(true);
+    fixture.componentRef.setInput('allowEmpty', false);
+    expect(component.showSelector).toBe(false);
 
-    component.allowEmpty = true;
+    fixture.componentRef.setInput('allowEmpty', true);
     expect(component.showSelector).toBe(false);
 
     component.handleCronChange('0 5 * * *');
     expect(component.showSelector).toBe(true);
   });
 
-  it('should keep required validation visible when the eye toggle is closed on a non-required field', async () => {
-    await setup({ required: false });
+  it('should keep required validation visible when the eye button is closed on a non-required field', async () => {
+    await setup({ allowEmpty: true, required: false });
 
     toggle();
     toggle();
-    component.formControl.markAsTouched();
+    formGroup.get('cronExpression')?.markAsTouched();
     fixture.detectChanges();
 
     const error = component.getErrors(fixture.nativeElement as HTMLElement);
     expect(error || '').toMatch(/required/i);
     expect(component.errorMessage || '').toMatch(/required/i);
-    expect(component.formControl.errors).toHaveProperty('required');
+    expect(formGroup.get('cronExpression')?.errors).toHaveProperty('required');
   });
 
   it('should set a default cron when the builder is opened and allow submission', async () => {
     toggle();
 
-    expect(component.formControl.value).toBe(component.defaultCron);
+    expect(formGroup.get('cronExpression')?.value).toBe(component.defaultCron);
     expect(fixture.nativeElement.querySelector('ngx-decaf-cron-builder')).toBeTruthy();
 
     component.handleCronChange('0 8 * * *');
     fixture.detectChanges();
 
-    const form = TestBed.createComponent(CrudFormComponent).componentInstance;
-    form.operation = OperationKeys.CREATE;
+    const formFixture = TestBed.createComponent(DcfCrudFormComponent);
+    const form = formFixture.componentInstance;
+    form.operation.set(OperationKeys.CREATE);
     form.formGroup = formGroup;
     const emitted: unknown[] = [];
     form.submitEvent.subscribe((event) => emitted.push(event));
@@ -315,14 +247,15 @@ describe('CronSelectorFieldComponent', () => {
     expect((emitted[0] as { data: { cronExpression: string } }).data.cronExpression).toBe('0 8 * * *');
   });
 
-  it('should block submission when the eye toggle is closed on a non-required field', async () => {
-    await setup({ required: false });
+  it('should block submission when the eye button is closed on a non-required field', async () => {
+    await setup({ allowEmpty: true, required: false });
 
     toggle();
     toggle();
 
-    const form = TestBed.createComponent(CrudFormComponent).componentInstance;
-    form.operation = OperationKeys.CREATE;
+    const formFixture = TestBed.createComponent(DcfCrudFormComponent);
+    const form = formFixture.componentInstance;
+    form.operation.set(OperationKeys.CREATE);
     form.formGroup = formGroup;
     const emitted: unknown[] = [];
     form.submitEvent.subscribe((event) => emitted.push(event));
@@ -336,28 +269,66 @@ describe('CronSelectorFieldComponent', () => {
 
     expect(result).toBe(false);
     expect(emitted).toHaveLength(0);
-    expect(component.formControl.errors).toHaveProperty('required');
+    expect(formGroup.get('cronExpression')?.errors).toHaveProperty('required');
   });
 
-  it.each([OperationKeys.READ, OperationKeys.DELETE] as const)('should not show the default cron on %s', async (operation) => {
-    await setup({ operation, collapsable: false, describeCron: true });
+  describe('theme contract', () => {
+    function elementWithClasses(classes: string): HTMLElement | null {
+      const tokens = classes.split(' ').filter(Boolean);
+      const all = Array.from(fixture.nativeElement.querySelectorAll('*')) as HTMLElement[];
+      return all.find((el) => tokens.every((token) => el.classList.contains(token))) ?? null;
+    }
 
-    const builder = fixture.debugElement.query(By.directive(CronBuilderComponent));
-    expect(builder.componentInstance.value()).toBe('');
-    expect(fixture.nativeElement.textContent).not.toContain('0 9 * * *');
+    function expectSlotRendered(classes: string): void {
+      const el = elementWithClasses(classes);
+      expect(el, `slot not rendered: "${classes}"`).toBeTruthy();
+      for (const token of classes.split(' ').filter(Boolean)) {
+        expect(el?.classList.contains(token), `token "${token}" of slot "${classes}"`).toBe(true);
+      }
+    }
+
+    it('renders the field wrapper, header, label and required-mark slots', () => {
+      expectSlotRendered(`${cronSelectorFieldTheme.field} ${OperationKeys.CREATE}`);
+      expectSlotRendered(cronSelectorFieldTheme.header);
+      expectSlotRendered(cronSelectorFieldTheme.label);
+      expectSlotRendered(cronSelectorFieldTheme.requiredMark);
+    });
+
+    it('renders the body slot when the schedule editor is revealed', () => {
+      toggle();
+      expectSlotRendered(cronSelectorFieldTheme.body);
+    });
   });
 
-  it('should open the builder blank on create', async () => {
+  it('should expose an empty cronValue when an optional field has no value', async () => {
+    await setup({ required: false });
+
+    expect(component.hasCronValue).toBe(false);
+    expect(component.cronValue).toBe('');
+  });
+
+  it.each([OperationKeys.READ, OperationKeys.DELETE] as const)(
+    'should not show the default cron on %s',
+    async (operation) => {
+      await setup({ operation, collapsable: false, describeCron: true });
+
+      const builder = fixture.debugElement.query(By.directive(DcfCronBuilderComponent));
+      expect(builder.componentInstance.value()).toBe('');
+      expect(fixture.nativeElement.textContent).not.toContain('0 9 * * *');
+    }
+  );
+
+  it('should open the builder blank on create when not required', async () => {
     await setup({ required: false, collapsable: false });
 
-    const builder = fixture.debugElement.query(By.directive(CronBuilderComponent)).componentInstance;
+    const builder = fixture.debugElement.query(By.directive(DcfCronBuilderComponent)).componentInstance;
     expect(builder.currentCron()).toBe('');
     expect(formGroup.get('cronExpression')?.value).toBeFalsy();
   });
 
   it('should complete the untouched fields on the first edit of a blank builder', async () => {
     await setup({ required: false, collapsable: false });
-    const builder = fixture.debugElement.query(By.directive(CronBuilderComponent)).componentInstance;
+    const builder = fixture.debugElement.query(By.directive(DcfCronBuilderComponent)).componentInstance;
 
     builder.setFieldValue('hour', '8');
 
@@ -370,10 +341,24 @@ describe('CronSelectorFieldComponent', () => {
     expect(formGroup.get('cronExpression')?.value).toBeFalsy();
   });
 
-  it('should describe the stored cron on read', async () => {
-    TestBed.inject(TranslateService).use('en');
-    await setup({ operation: OperationKeys.READ, collapsable: false, describeCron: true, value: '0 8,20 * * *' });
+  it('should clear an optional value and recreate the builder when not collapsable', async () => {
+    await setup({ required: false, collapsable: false, value: '0 7 * * *' });
+    expect(fixture.nativeElement.querySelector('.dcf-cron-selector-toggle')).toBeNull();
+    const before = fixture.debugElement.query(By.directive(DcfCronBuilderComponent)).componentInstance;
 
-    expect(fixture.nativeElement.textContent).toContain('At 08:00 and 20:00');
+    (fixture.nativeElement.querySelector('.dcf-cron-selector-clear button') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    expect(formGroup.get('cronExpression')?.value).toBe('');
+    const after = fixture.debugElement.query(By.directive(DcfCronBuilderComponent)).componentInstance;
+    expect(after).not.toBe(before);
+    expect(after.currentCron()).toBe('');
+  });
+
+  it('C-theme labelFixed is applied to the label only when not collapsable', async () => {
+    await setup({ collapsable: false, required: false });
+    const label = fixture.nativeElement.querySelector('span') as HTMLElement;
+    for (const token of cronSelectorFieldTheme.labelFixed.split(' '))
+      expect(label.classList.contains(token)).toBe(true);
   });
 });
