@@ -2,14 +2,14 @@
   display: contents;
 }
 
-.dsw-settings-drawer__scrim {
+.dcf-dsw-settings-drawer__scrim {
   position: fixed;
   inset: 0;
   z-index: 40;
   background: var(--dsw-alias-bg-mask-1);
 }
 
-.dsw-settings-drawer {
+.dcf-dsw-settings-drawer {
   position: fixed;
   top: 0;
   right: 0;
@@ -27,7 +27,7 @@
   animation: dsw-settings-drawer-in var(--ds-transition-duration-slow) var(--ds-ease-in-out);
 }
 
-.dsw-settings-drawer--panel {
+.dcf-dsw-settings-drawer--panel {
   position: relative;
   inset: auto;
   z-index: auto;
@@ -44,7 +44,7 @@
   }
 }
 
-.dsw-settings-drawer__header {
+.dcf-dsw-settings-drawer__header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -54,7 +54,7 @@
   border-bottom: 0.5px solid var(--dsw-alias-border-l3);
 }
 
-.dsw-settings-drawer__title {
+.dcf-dsw-settings-drawer__title {
   margin: 0;
   font-size: 16px;
   font-weight: 600;
@@ -62,7 +62,7 @@
   color: var(--dsw-alias-label-primary);
 }
 
-.dsw-settings-drawer__close {
+.dcf-dsw-settings-drawer__close {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -79,12 +79,13 @@
   cursor: pointer;
 }
 
-.dsw-settings-drawer__close:focus-visible {
-  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+.dcf-dsw-settings-drawer__close:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid
+    var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
   outline-offset: -2px;
 }
 
-.dsw-settings-drawer__body {
+.dcf-dsw-settings-drawer__body {
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -94,7 +95,7 @@
   overflow-y: auto;
 }
 
-.dsw-settings-drawer__card {
+.dcf-dsw-settings-drawer__card {
   box-sizing: border-box;
   padding: 16px;
   border: 0.5px solid var(--dsw-alias-settings-card-stroke);
@@ -102,7 +103,7 @@
   background: var(--dsw-alias-settings-card-fill);
 }
 
-.dsw-settings-drawer__empty {
+.dcf-dsw-settings-drawer__empty {
   margin: 0;
   padding: 24px 8px;
   text-align: center;
@@ -111,14 +112,14 @@
 }
 
 @media (hover: hover) {
-  .dsw-settings-drawer__close:hover {
+  .dcf-dsw-settings-drawer__close:hover {
     background: var(--dsw-alias-interactive-bg-hover);
     color: var(--dsw-alias-label-primary);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dsw-settings-drawer {
+  .dcf-dsw-settings-drawer {
     animation: none;
   }
 }

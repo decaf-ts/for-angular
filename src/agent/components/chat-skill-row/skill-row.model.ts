@@ -1,4 +1,4 @@
-import type { AgentChatToolPartStatus } from "../../types";
+import type { AgentChatToolPartStatus } from '../../types';
 
 /**
  * @description Derived display state for a `skill` tool call row
@@ -13,7 +13,7 @@ export interface SkillRowView {
   /** Display name of the invoked skill (falls back to the raw call name/id). */
   readonly title: string;
   /** Collapsed lifecycle state derived from the tool status. */
-  readonly state: "running" | "ok" | "error" | "stopped";
+  readonly state: 'running' | 'ok' | 'error' | 'stopped';
   /** Instructions/result body offered in the disclosure, or `null`. */
   readonly instructions: string | null;
   /** First line of the error, shown when the call failed. */
@@ -48,7 +48,7 @@ export interface SkillRowInput {
  * @memberOf module:for-angular.agent
  */
 export function firstLine(text: string): string {
-  const newline = text.indexOf("\n");
+  const newline = text.indexOf('\n');
   return newline === -1 ? text : text.slice(0, newline);
 }
 
@@ -64,17 +64,17 @@ export function firstLine(text: string): string {
  * @memberOf module:for-angular.agent
  */
 export function resolveSkillName(input: unknown, name: string): string {
-  if (input !== null && typeof input === "object") {
-    const candidate = (input as Record<string, unknown>)["name"];
-    if (typeof candidate === "string" && candidate.length > 0) {
+  if (input !== null && typeof input === 'object') {
+    const candidate = (input as Record<string, unknown>)['name'];
+    if (typeof candidate === 'string' && candidate.length > 0) {
       return firstLine(candidate);
     }
   }
-  if (typeof input === "string" && input.length > 0) {
+  if (typeof input === 'string' && input.length > 0) {
     try {
       const parsed = JSON.parse(input) as Record<string, unknown>;
-      if (parsed && typeof parsed["name"] === "string" && parsed["name"].length > 0) {
-        return firstLine(parsed["name"] as string);
+      if (parsed && typeof parsed['name'] === 'string' && parsed['name'].length > 0) {
+        return firstLine(parsed['name'] as string);
       }
     } catch {
       return firstLine(input);
@@ -93,7 +93,7 @@ export function resolveSkillName(input: unknown, name: string): string {
  */
 export function resolveSkillInstructions(output: unknown): string | null {
   if (output === undefined || output === null) return null;
-  if (typeof output === "string") return output === "" ? null : output;
+  if (typeof output === 'string') return output === '' ? null : output;
   try {
     return JSON.stringify(output, null, 2) ?? String(output);
   } catch {
@@ -108,18 +108,16 @@ export function resolveSkillInstructions(output: unknown): string | null {
  * @function resolveSkillState
  * @memberOf module:for-angular.agent
  */
-export function resolveSkillState(
-  status: AgentChatToolPartStatus,
-): SkillRowView["state"] {
+export function resolveSkillState(status: AgentChatToolPartStatus): SkillRowView['state'] {
   switch (status) {
-    case "succeeded":
-      return "ok";
-    case "failed":
-      return "error";
-    case "running":
-    case "queued":
+    case 'succeeded':
+      return 'ok';
+    case 'failed':
+      return 'error';
+    case 'running':
+    case 'queued':
     default:
-      return "running";
+      return 'running';
   }
 }
 
@@ -133,15 +131,12 @@ export function resolveSkillState(
 export function resolveSkillRowView(input: SkillRowInput): SkillRowView {
   const state = resolveSkillState(input.status);
   const instructions = resolveSkillInstructions(input.output);
-  const error =
-    typeof input.error === "string" && input.error.length > 0
-      ? input.error
-      : null;
+  const error = typeof input.error === 'string' && input.error.length > 0 ? input.error : null;
   return {
     title: resolveSkillName(input.input, input.name),
     state,
     instructions,
-    errorSummary: state === "error" ? (error ? firstLine(error) : (instructions ? firstLine(instructions) : null)) : null,
+    errorSummary: state === 'error' ? (error ? firstLine(error) : instructions ? firstLine(instructions) : null) : null,
     expandable: instructions !== null && instructions.length > 0,
   };
 }

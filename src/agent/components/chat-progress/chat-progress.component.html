@@ -1,38 +1,46 @@
 <section
-  class="chat-progress"
+  [class]="elementClass()"
   role="status"
   aria-live="polite"
   [attr.data-done]="isDone() ? 'true' : null"
-  [attr.aria-label]="'agent.chat.progress.title' | translateFallback: 'Progress'"
+  [attr.aria-label]="'component.agent.progress.title' | translate"
 >
   @if (current(); as event) {
-    <div class="chat-progress__row">
-      <span class="chat-progress__icon" [class.chat-progress__icon--done]="isDone()" aria-hidden="true">
-        <ngx-decaf-chat-icon [name]="isDone() ? 'check' : 'loader'" [size]="15" />
-      </span>
-      <span class="chat-progress__label">{{ labelKey() | translateFallback: labelFallback() }}</span>
+    <div [class]="theme.row">
+      @if (isDone()) {
+        <span [class]="theme.iconDone" aria-hidden="true">
+          <ngx-decaf-icon name="check" [className]="theme.doneIcon" />
+        </span>
+      } @else {
+        <span [class]="theme.icon" aria-hidden="true">
+          <ngx-decaf-spinner aria-hidden="true" [label]="labelKey() ? (labelKey() | translate) : labelFallback()" [className]="theme.spinner" />
+        </span>
+      }
+      <span [class]="theme.label">{{ labelKey() ? (labelKey() | translate) : labelFallback() }}</span>
       @if (percent() !== null) {
-        <span class="chat-progress__percent">{{ percent() }}%</span>
+        <span [class]="theme.percent">{{ percent() }}%</span>
       }
     </div>
     @if (percent() !== null) {
       <div
-        class="chat-progress__track"
+        [class]="theme.track"
         role="progressbar"
-        [attr.aria-label]="labelKey() | translateFallback: labelFallback()"
+        [attr.aria-label]="labelKey() ? (labelKey() | translate) : labelFallback()"
         [attr.aria-valuemin]="0"
         [attr.aria-valuemax]="100"
         [attr.aria-valuenow]="percent()"
       >
-        <span class="chat-progress__fill" [style.width.%]="percent()"></span>
+        <span [class]="isDone() ? theme.fillDone : theme.fill" [style.width.%]="percent()"></span>
       </div>
     }
     @if (event.message) {
-      <p class="chat-progress__message">{{ event.message }}</p>
+      <p [class]="theme.message">{{ event.message }}</p>
     }
   } @else {
-    <p class="chat-progress__empty">
-      {{ "agent.chat.progress.empty" | translateFallback: "Waiting for progress…" }}
-    </p>
+    <ngx-decaf-empty-state
+      [title]="'component.agent.progress.empty'"
+      [showIcon]="false"
+      [className]="theme.empty"
+    />
   }
 </section>

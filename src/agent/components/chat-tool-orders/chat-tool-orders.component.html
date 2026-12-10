@@ -1,55 +1,50 @@
-<section
-  class="chat-tool-orders"
-  [attr.aria-label]="title() || ('agent.chat.tool.orders.title' | translateFallback: 'Orders')"
->
-  <header class="chat-tool-orders__header">
-    <ngx-decaf-chat-icon name="invoice" [size]="16" />
-    <h3 class="chat-tool-orders__title">
-      {{ title() || ("agent.chat.tool.orders.title" | translateFallback: "Orders") }}
-    </h3>
-    <span class="chat-tool-orders__count">{{ orders().length }}</span>
+<section [ngClass]="elementClass()" [attr.aria-label]="resolvedTitle() | translate">
+  <header [ngClass]="theme.header">
+    <ngx-decaf-icon name="receipt" [size]="16" ariaLabel="" />
+    <h3 [ngClass]="theme.title">{{ resolvedTitle() | translate }}</h3>
+    <span [ngClass]="theme.count">{{ orders().length }}</span>
   </header>
 
   @if (hasOrders()) {
-    <ul class="chat-tool-orders__list">
+    <ul [ngClass]="theme.list">
       @for (order of orders(); track order.id) {
-        <li class="chat-tool-orders__item">
-          <button
+        <li [ngClass]="theme.item">
+          <ngx-decaf-button
             type="button"
-            class="chat-tool-orders__row"
-            (click)="select(order)"
+            [unstyled]="true"
+            [className]="theme.row"
+            [aria-label]="order.name"
+            (clickEvent)="handleSelect(order)"
           >
-            <span class="chat-tool-orders__thumb" aria-hidden="true">
+            <span [ngClass]="theme.thumb" aria-hidden="true">
               @if (imageUrl(order); as url) {
-                <img
-                  class="chat-tool-orders__image"
-                  [src]="url"
-                  [alt]="order.name"
-                  loading="lazy"
-                />
+                <img [ngClass]="theme.image" [src]="url" [alt]="order.name" loading="lazy" />
               } @else {
-                <ngx-decaf-chat-icon [name]="order.icon || 'box'" [size]="18" />
+                <ngx-decaf-icon [name]="order.icon || 'box'" [size]="18" ariaLabel="" />
               }
             </span>
-            <span class="chat-tool-orders__details">
-              <span class="chat-tool-orders__name">{{ order.name }}</span>
+            <span [ngClass]="theme.details">
+              <span [ngClass]="theme.name">{{ order.name }}</span>
               @if (order.date) {
-                <time class="chat-tool-orders__date" [attr.datetime]="order.date">
-                  {{ order.date }}
-                </time>
+                <time [ngClass]="theme.date" [attr.datetime]="order.date">{{ order.date }}</time>
               }
             </span>
             @if (order.status) {
-              <span class="chat-tool-orders__status">{{ order.status }}</span>
+              <span [ngClass]="theme.status">{{ order.status }}</span>
             }
-            <span class="chat-tool-orders__id">{{ order.id }}</span>
-          </button>
+            <span [ngClass]="theme.id">{{ order.id }}</span>
+          </ngx-decaf-button>
         </li>
       }
     </ul>
   } @else {
-    <p class="chat-tool-orders__empty">
-      {{ "agent.chat.tool.orders.empty" | translateFallback: "No orders found." }}
-    </p>
+    <div [ngClass]="theme.empty">
+      <ngx-decaf-empty-state
+        [title]="'component.agent.chat_tool_orders.empty' | translate"
+        icon="inbox"
+        [showIcon]="false"
+        [translatable]="false"
+      />
+    </div>
   }
 </section>

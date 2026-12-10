@@ -1,9 +1,15 @@
+import { ElementRef, isSignal, signal } from '@angular/core';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { By } from "@angular/platform-browser";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { TranslateService } from '@ngx-translate/core';
+import { Subject, of } from 'rxjs';
+import { AngularEngineKeys, DcfButtonComponent, DcfIconComponent, DcfSpinnerComponent, NgxMediaService } from '@decaf-ts/for-angular';
 
 import type { AgentChatHistoryEntry } from "../../types";
-import { ChatIconComponent } from "../chat-icon/chat-icon.component";
-import { ChatHistoryItemComponent } from "./chat-history-item.component";
+import { DcfChatHistoryItemComponent } from "./chat-history-item.component";
+import { chatHistoryItemTheme } from './theme';
 
 const ENTRY: AgentChatHistoryEntry = {
   id: "c1",
@@ -13,12 +19,34 @@ const ENTRY: AgentChatHistoryEntry = {
   messageCount: 6,
   visibility: "private",
 };
+let testModuleConfigured = false;
 
 function mount(
   inputs: Record<string, unknown> = {},
-): ComponentFixture<ChatHistoryItemComponent> {
-  TestBed.configureTestingModule({ imports: [ChatHistoryItemComponent] });
-  const fixture = TestBed.createComponent(ChatHistoryItemComponent);
+): ComponentFixture<DcfChatHistoryItemComponent> {
+  const langChange = new Subject<{lang: string}>();
+  const strings: Record<string, string> = {
+    'component.agent.history_item.untitled': 'Untitled chat',
+    'component.agent.history_item.message': 'message',
+    'component.agent.history_item.messages': 'messages',
+    'component.agent.history_item.visibility.private': 'Private',
+    'component.agent.history_item.visibility.shared': 'Shared',
+    'component.agent.history_item.visibility.public': 'Public',
+    'component.agent.history_item.delete': 'Delete chat',
+    'component.agent.history_item.deleting': 'Deleting chat',
+    'component.agent.history_item.confirm': 'Delete this chat?',
+    'component.agent.history_item.confirm_delete': 'Delete',
+    'component.agent.history_item.cancel': 'Cancel',
+  };
+  if (!testModuleConfigured) TestBed.configureTestingModule({
+    imports: [DcfChatHistoryItemComponent],
+    providers: [
+      { provide: TranslateService, useValue: {currentLang: 'en', onLangChange: langChange, onTranslationChange: langChange, onDefaultLangChange: langChange, get: (key: string) => of(strings[key] ?? key), instant: (key: string) => strings[key] ?? key} },
+      { provide: NgxMediaService, useValue: {isDarkModeSignal: signal(false), toggleClass: (e: ElementRef<HTMLElement>, c: string, v: boolean) => e.nativeElement.classList.toggle(c, v)} },
+    ],
+  });
+  testModuleConfigured = true;
+  const fixture = TestBed.createComponent(DcfChatHistoryItemComponent);
   fixture.componentRef.setInput("entry", ENTRY);
   for (const [key, value] of Object.entries(inputs)) {
     fixture.componentRef.setInput(key, value);
@@ -28,7 +56,7 @@ function mount(
 }
 
 function element(
-  fixture: ComponentFixture<ChatHistoryItemComponent>,
+  fixture: ComponentFixture<DcfChatHistoryItemComponent>,
 ): HTMLElement {
   return fixture.nativeElement as HTMLElement;
 }
@@ -38,54 +66,54 @@ function normalize(value: string | null | undefined): string {
 }
 
 function articleOf(
-  fixture: ComponentFixture<ChatHistoryItemComponent>,
+  fixture: ComponentFixture<DcfChatHistoryItemComponent>,
 ): HTMLElement {
-  return element(fixture).querySelector(".chat-history-item") as HTMLElement;
+  return element(fixture).querySelector(".dcf-chat-history-item") as HTMLElement;
 }
 
 function mainOf(
-  fixture: ComponentFixture<ChatHistoryItemComponent>,
+  fixture: ComponentFixture<DcfChatHistoryItemComponent>,
 ): HTMLButtonElement {
   return element(fixture).querySelector(
-    ".chat-history-item__main",
+    ".dcf-chat-history-item__main",
   ) as HTMLButtonElement;
 }
 
 function deleteOf(
-  fixture: ComponentFixture<ChatHistoryItemComponent>,
+  fixture: ComponentFixture<DcfChatHistoryItemComponent>,
 ): HTMLButtonElement {
   return element(fixture).querySelector(
-    ".chat-history-item__delete",
+    ".dcf-chat-history-item__delete",
   ) as HTMLButtonElement;
 }
 
 function confirmOf(
-  fixture: ComponentFixture<ChatHistoryItemComponent>,
+  fixture: ComponentFixture<DcfChatHistoryItemComponent>,
 ): HTMLElement | null {
-  return element(fixture).querySelector(".chat-history-item__confirm");
+  return element(fixture).querySelector(".dcf-chat-history-item__confirm");
 }
 
 function confirmButtonOf(
-  fixture: ComponentFixture<ChatHistoryItemComponent>,
+  fixture: ComponentFixture<DcfChatHistoryItemComponent>,
   label: string,
 ): HTMLButtonElement {
   const buttons = Array.from(
-    element(fixture).querySelectorAll(".chat-history-item__confirm-button"),
+    element(fixture).querySelectorAll(".dcf-chat-history-item__confirm-delete, .dcf-chat-history-item__cancel"),
   ) as HTMLButtonElement[];
   const button = buttons.find((candidate) => candidate.textContent?.trim() === label);
   return button as HTMLButtonElement;
 }
 
 function iconNames(
-  fixture: ComponentFixture<ChatHistoryItemComponent>,
+  fixture: ComponentFixture<DcfChatHistoryItemComponent>,
 ): string[] {
   return fixture.debugElement
-    .queryAll(By.directive(ChatIconComponent))
-    .map((debug) => (debug.componentInstance as ChatIconComponent).name());
+    .queryAll(By.directive(DcfIconComponent))
+    .map((debug) => (debug.componentInstance as DcfIconComponent).name());
 }
 
 function watch<T>(
-  fixture: ComponentFixture<ChatHistoryItemComponent>,
+  fixture: ComponentFixture<DcfChatHistoryItemComponent>,
   output: "open" | "delete" | "confirmChange",
 ): T[] {
   const seen: T[] = [];
@@ -96,9 +124,10 @@ function watch<T>(
   return seen;
 }
 
-describe("ChatHistoryItemComponent", () => {
+describe("DcfChatHistoryItemComponent", () => {
   afterEach(() => {
     TestBed.resetTestingModule();
+    testModuleConfigured = false;
   });
 
   describe("rendering", () => {
@@ -106,27 +135,27 @@ describe("ChatHistoryItemComponent", () => {
       const fixture = mount();
 
       expect(
-        element(fixture).querySelector(".chat-history-item__title")?.textContent?.trim(),
+        element(fixture).querySelector(".dcf-chat-history-item__title")?.textContent?.trim(),
       ).toBe("Quarterly revenue review");
       expect(
-        element(fixture).querySelector(".chat-history-item__preview")?.textContent?.trim(),
+        element(fixture).querySelector(".dcf-chat-history-item__preview")?.textContent?.trim(),
       ).toBe("How did EMEA perform last quarter?");
 
-      const time = element(fixture).querySelector("time.chat-history-item__time");
+      const time = element(fixture).querySelector("time.dcf-chat-history-item__time");
       expect(time?.getAttribute("datetime")).toBe(ENTRY.updatedAt);
       expect(time?.textContent?.trim().length).toBeGreaterThan(0);
 
       expect(
-        element(fixture).querySelector(".chat-history-item__count")?.textContent,
+        element(fixture).querySelector(".dcf-chat-history-item__count")?.textContent,
       ).toContain("6 messages");
 
       const visibility = element(fixture).querySelector(
-        ".chat-history-item__visibility",
+        ".dcf-chat-history-item__visibility",
       ) as HTMLElement;
       expect(visibility.getAttribute("data-visibility")).toBe("private");
       expect(visibility.textContent).toContain("Private");
       expect(
-        visibility.querySelector(".chat-history-item__visibility-dot"),
+        visibility.querySelector(".dcf-chat-history-item__visibility-dot"),
       ).not.toBeNull();
       expect(visibility.getAttribute("title")).toBeNull();
     });
@@ -135,18 +164,18 @@ describe("ChatHistoryItemComponent", () => {
       const fixture = mount({ entry: { ...ENTRY, title: "" } });
 
       expect(
-        element(fixture).querySelector(".chat-history-item__title")?.textContent?.trim(),
+        element(fixture).querySelector(".dcf-chat-history-item__title")?.textContent?.trim(),
       ).toBe(ENTRY.preview);
-      expect(element(fixture).querySelector(".chat-history-item__preview")).toBeNull();
+      expect(element(fixture).querySelector(".dcf-chat-history-item__preview")).toBeNull();
     });
 
     it("falls back to the untitled label when title and preview are blank", () => {
       const fixture = mount({ entry: { ...ENTRY, title: "", preview: "" } });
 
       expect(
-        element(fixture).querySelector(".chat-history-item__title")?.textContent?.trim(),
+        element(fixture).querySelector(".dcf-chat-history-item__title")?.textContent?.trim(),
       ).toBe("Untitled chat");
-      expect(element(fixture).querySelector(".chat-history-item__preview")).toBeNull();
+      expect(element(fixture).querySelector(".dcf-chat-history-item__preview")).toBeNull();
     });
 
     it("hides the preview when it duplicates the title", () => {
@@ -154,17 +183,17 @@ describe("ChatHistoryItemComponent", () => {
         entry: { ...ENTRY, title: "Same text", preview: "Same text" },
       });
 
-      expect(element(fixture).querySelector(".chat-history-item__preview")).toBeNull();
+      expect(element(fixture).querySelector(".dcf-chat-history-item__preview")).toBeNull();
     });
 
     it("pluralizes the message count", () => {
       const fixture = mount({ entry: { ...ENTRY, messageCount: 1 } });
 
       expect(
-        element(fixture).querySelector(".chat-history-item__count")?.textContent,
+        element(fixture).querySelector(".dcf-chat-history-item__count")?.textContent,
       ).toContain("1 message");
       expect(
-        element(fixture).querySelector(".chat-history-item__count")?.textContent,
+        element(fixture).querySelector(".dcf-chat-history-item__count")?.textContent,
       ).not.toContain("messages");
     });
 
@@ -177,7 +206,7 @@ describe("ChatHistoryItemComponent", () => {
         },
       });
       const visibility = element(fixture).querySelector(
-        ".chat-history-item__visibility",
+        ".dcf-chat-history-item__visibility",
       ) as HTMLElement;
 
       expect(visibility.getAttribute("data-visibility")).toBe("shared");
@@ -191,15 +220,16 @@ describe("ChatHistoryItemComponent", () => {
       const fixture = mount({ entry: { ...ENTRY, visibility: "public" } });
 
       expect(
-        element(fixture).querySelector(".chat-history-item__visibility")?.textContent,
+        element(fixture).querySelector(".dcf-chat-history-item__visibility")?.textContent,
       ).toContain("Public");
     });
 
     it("applies the active class and aria-current when active", () => {
       const fixture = mount({ active: true });
 
-      expect(articleOf(fixture).classList.contains("chat-history-item--active")).toBe(true);
-      expect(mainOf(fixture).getAttribute("aria-current")).toBe("true");
+      expect(articleOf(fixture).classList.contains("dcf-chat-history-item--active")).toBe(true);
+      expect(articleOf(fixture).getAttribute("aria-current")).toBe("true");
+      expect(mainOf(fixture).hasAttribute("aria-pressed")).toBe(false);
       expect(mainOf(fixture).hasAttribute("aria-label")).toBe(false);
       expect(normalize(mainOf(fixture).textContent)).toContain(
         "Quarterly revenue review",
@@ -212,8 +242,8 @@ describe("ChatHistoryItemComponent", () => {
     it("omits active chrome when inactive", () => {
       const fixture = mount({ active: false });
 
-      expect(articleOf(fixture).classList.contains("chat-history-item--active")).toBe(false);
-      expect(mainOf(fixture).getAttribute("aria-current")).toBeNull();
+      expect(articleOf(fixture).classList.contains("dcf-chat-history-item--active")).toBe(false);
+      expect(articleOf(fixture).getAttribute("aria-current")).toBeNull();
     });
   });
 
@@ -268,9 +298,7 @@ describe("ChatHistoryItemComponent", () => {
       deleteOf(fixture).click();
       fixture.detectChanges();
       const second = deleteOf(fixture);
-      expect(second.getAttribute("aria-label")).toBe(
-        "Delete chat: Quarterly revenue review",
-      );
+      expect(second.getAttribute("aria-label")).toBe("Delete chat: Quarterly revenue review");
       second.click();
       fixture.detectChanges();
 
@@ -328,19 +356,117 @@ describe("ChatHistoryItemComponent", () => {
       const fixture = mount({ deleting: true });
 
       expect(deleteOf(fixture).disabled).toBe(true);
-      expect(iconNames(fixture)).toContain("loader");
+      expect(fixture.debugElement.query(By.directive(DcfSpinnerComponent))).toBeTruthy();
     });
 
     it("ignores delete and confirm calls while deleting", () => {
       const fixture = mount({ deleting: true });
       const deleted = watch<AgentChatHistoryEntry>(fixture, "delete");
 
-      fixture.componentInstance.onDelete();
-      fixture.componentInstance.onConfirm();
+      fixture.componentInstance.handleDelete();
+      fixture.componentInstance.handleConfirm();
       fixture.detectChanges();
 
       expect(deleted).toHaveLength(0);
       expect(confirmOf(fixture)).toBeNull();
     });
+  });
+
+  it('exposes the upstream inputs and outputs and the IDecafComponent members as signals', () => {
+    const component = mount().componentInstance;
+    for (const name of ['entry', 'active', 'confirmDelete', 'deleting', 'className', 'uid', 'locale', 'refreshing', 'enableDarkMode']) {
+      expect(isSignal(component[name as keyof typeof component])).toBe(true);
+    }
+    for (const name of ['open', 'delete', 'confirmChange'] as const) expect(typeof component[name].subscribe).toBe('function');
+  });
+
+  it('joins the theme root classes with the caller className in elementClass', () => {
+    const fixture = mount({ className: 'caller-class' });
+    expect(fixture.componentInstance.elementClass()).toContain(chatHistoryItemTheme.root);
+    expect(fixture.componentInstance.elementClass()).toContain('caller-class');
+  });
+
+  it('renders every theme slot and every union key with its fallback', () => {
+    const fixture = mount({ deleting: true });
+    const root = element(fixture);
+    const observed = [root.innerHTML];
+    fixture.componentRef.setInput('active', true);
+    fixture.detectChanges();
+    observed.push(root.innerHTML);
+    fixture.componentRef.setInput('active', false);
+    fixture.componentInstance.confirming.set(true);
+    fixture.detectChanges();
+    observed.push(root.innerHTML);
+    for (const classes of Object.values(chatHistoryItemTheme)) {
+      const tokens = classes.split(/\s+/).filter(Boolean);
+      expect(observed.some((html) => tokens.every((token) => html.includes(token))), classes).toBe(true);
+    }
+    for (const visibility of ['private', 'shared', 'public'] as const) {
+      fixture.componentRef.setInput('entry', { ...ENTRY, visibility });
+      fixture.detectChanges();
+      expect(root.querySelector(`[data-visibility="${visibility}"]`)).toBeTruthy();
+    }
+    expect(chatHistoryItemTheme.defaultState).toContain('border-transparent');
+  });
+
+  it('keeps one state class over its base slot in computed style with core.css loaded', () => {
+    const core = readFileSync(join(process.cwd(), 'src/assets/core.css'), 'utf8');
+    const fixture = mount();
+    const article = element(fixture).querySelector('article') as HTMLElement;
+    const base = article.className;
+    fixture.componentRef.setInput('active', true);
+    fixture.detectChanges();
+    const active = article.className;
+    fixture.componentRef.setInput('active', false);
+    fixture.componentInstance.confirming.set(true);
+    fixture.detectChanges();
+    const confirming = article.className;
+    const borders = (classes: string) => classes.split(/\s+/).filter((token: string) => token.startsWith('border-'));
+    expect(borders(base)).toEqual(['border-transparent']);
+    expect(borders(active)).toEqual(['border-primary-500']);
+    expect(borders(confirming)).toEqual(['border-gray-400']);
+    for (const token of ['border-transparent', 'border-primary-500', 'border-gray-400']) expect(core).toContain(`.${token}`);
+  });
+
+  it('receives the dark palette class and ignores it when enableDarkMode is false', async () => {
+    const fixture = mount();
+    const media = TestBed.inject(NgxMediaService) as unknown as { isDarkModeSignal: ReturnType<typeof signal<boolean>> };
+    media.isDarkModeSignal.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(fixture.nativeElement.classList.contains(AngularEngineKeys.DARK_PALETTE_CLASS)).toBe(true);
+    fixture.componentRef.setInput('enableDarkMode', false);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(fixture.nativeElement.classList.contains(AngularEngineKeys.DARK_PALETTE_CLASS)).toBe(false);
+  });
+
+  it('renders library components for every control and state', () => {
+    const fixture = mount({ deleting: true });
+    fixture.componentInstance.confirming.set(true);
+    fixture.detectChanges();
+    expect(fixture.debugElement.queryAll(By.directive(DcfButtonComponent)).length).toBeGreaterThanOrEqual(2);
+    expect(fixture.debugElement.query(By.directive(DcfSpinnerComponent))).toBeTruthy();
+    expect(fixture.debugElement.query(By.directive(DcfIconComponent))).toBeTruthy();
+  });
+
+  it('exposes accessible names and states from translated keys and lets inputs override them', () => {
+    const fixture = mount({ active: true });
+    expect(articleOf(fixture).getAttribute('aria-current')).toBe('true');
+    expect(deleteOf(fixture).getAttribute('aria-label')).toBe('Delete chat: Quarterly revenue review');
+    fixture.componentRef.setInput('entry', { ...ENTRY, title: 'Caller title' });
+    fixture.detectChanges();
+    expect(deleteOf(fixture).getAttribute('aria-label')).toBe('Delete chat: Caller title');
+  });
+
+  it('shows a visible focus outline and a 24 by 24 target on every interactive element', () => {
+    const fixture = mount();
+    const controls = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('button'));
+    expect(controls.length).toBeGreaterThanOrEqual(2);
+    for (const control of controls) {
+      expect(control.className).toContain('focus-visible:outline-2');
+      expect(control.getAttribute('aria-label') || normalize(control.textContent)).toBeTruthy();
+      expect(control.className).toMatch(/min-(?:h|w)-(?:11|\[24px\])/);
+    }
   });
 });

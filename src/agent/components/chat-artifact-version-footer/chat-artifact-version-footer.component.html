@@ -1,46 +1,32 @@
-<footer
-  class="chat-artifact-version-footer"
-  role="navigation"
-  [attr.aria-label]="'agent.chat.artifact.version.label' | translateFallback: 'Artifact versions'"
->
-  <button
-    type="button"
-    class="chat-artifact-version-footer__button"
+<footer [class]="elementClass()" role="navigation" [attr.aria-label]="'component.agent.artifact_version_footer.navigation' | translate">
+  <ngx-decaf-button
+    [unstyled]="true"
+    [className]="theme.button"
     [disabled]="!canGoOlder()"
-    (click)="goOlder()"
-    [attr.aria-label]="'agent.chat.artifact.version.older' | translateFallback: 'Older version'"
+    [aria-label]="'component.agent.artifact_version_footer.older' | translate"
+    type="button"
+    (clickEvent)="goOlder()"
   >
-    <ngx-decaf-chat-icon name="chevron-up" [size]="14" />
-    <span class="chat-artifact-version-footer__button-label">
-      {{ "agent.chat.artifact.version.older" | translateFallback: "Older" }}
-    </span>
-  </button>
-
-  <div class="chat-artifact-version-footer__status">
-    <span
-      class="chat-artifact-version-footer__count"
-      [attr.aria-label]="('agent.chat.artifact.version.current' | translateFallback: 'Version') + ' ' + current() + ' ' + ('agent.chat.artifact.version.of' | translateFallback: 'of') + ' ' + total()"
-    >
-      {{ "agent.chat.artifact.version.current" | translateFallback: "Version" }}
-      {{ current() }}
-      {{ "agent.chat.artifact.version.of" | translateFallback: "of" }}
-      {{ total() }}
+    <ngx-decaf-icon name="chevron-up" [size]="14" [className]="theme.icon" />
+    <span>{{ 'component.agent.artifact_version_footer.older_short' | translate }}</span>
+  </ngx-decaf-button>
+  <div [class]="theme.status">
+    <span [class]="theme.count" aria-live="polite">
+      {{ 'component.agent.artifact_version_footer.position' | translate: { current: current(), total: total() } }}
     </span>
     @if (activeLabel()) {
-      <span class="chat-artifact-version-footer__label">{{ activeLabel() }}</span>
+      <span [class]="theme.label">{{ activeLabel() }}</span>
     }
   </div>
-
-  <button
-    type="button"
-    class="chat-artifact-version-footer__button"
+  <ngx-decaf-button
+    [unstyled]="true"
+    [className]="theme.button"
     [disabled]="!canGoNewer()"
-    (click)="goNewer()"
-    [attr.aria-label]="'agent.chat.artifact.version.newer' | translateFallback: 'Newer version'"
+    [aria-label]="'component.agent.artifact_version_footer.newer' | translate"
+    type="button"
+    (clickEvent)="goNewer()"
   >
-    <span class="chat-artifact-version-footer__button-label">
-      {{ "agent.chat.artifact.version.newer" | translateFallback: "Newer" }}
-    </span>
-    <ngx-decaf-chat-icon name="chevron-down" [size]="14" />
-  </button>
+    <span>{{ 'component.agent.artifact_version_footer.newer_short' | translate }}</span>
+    <ngx-decaf-icon name="chevron-down" [size]="14" [className]="theme.icon" />
+  </ngx-decaf-button>
 </footer>

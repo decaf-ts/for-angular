@@ -1,49 +1,52 @@
 @if (attachment(); as attachment) {
   <figure
-    class="chat-attachment-part"
-    [attr.data-kind]="isImage() ? 'image' : isText() ? 'text' : 'file'"
-    [attr.aria-label]="'agent.chat.attachmentPart.label' | translateFallback: 'Attachment'"
+    [ngClass]="[elementClass(), kindClass()]"
+    [attr.data-kind]="kind()"
+    role="group"
+    [attr.aria-label]="resolvedAriaLabel() | translate"
   >
     @if (isImage()) {
       @if (imageUrl(); as url) {
         <img
-          class="chat-attachment-part__image"
+          [ngClass]="theme.image"
           [src]="url"
           [alt]="attachment.name"
           loading="lazy"
         />
       } @else {
-        <div class="chat-attachment-part__fallback">
-          <ngx-decaf-chat-icon name="image" [size]="18" />
-          <span>{{ attachment.name }}</span>
+        <div [ngClass]="theme.fallback">
+          <ngx-decaf-chat-icon name="image" [size]="18" aria-hidden="true" />
+          <span [ngClass]="theme.name">{{ attachment.name }}</span>
         </div>
       }
     } @else if (isText()) {
-      <div class="chat-attachment-part__text">
-        <figcaption class="chat-attachment-part__caption">
-          <ngx-decaf-chat-icon name="file" [size]="14" />
-          <span>{{ attachment.name }}</span>
+      <div [ngClass]="theme.text">
+        <figcaption [ngClass]="theme.caption">
+          <ngx-decaf-chat-icon name="file" [size]="14" aria-hidden="true" />
+          <span [ngClass]="theme.name">{{ attachment.name }}</span>
         </figcaption>
         @if (hasText()) {
-          <pre class="chat-attachment-part__content">{{ textContent() }}</pre>
+          <pre [ngClass]="theme.content">{{ textContent() }}</pre>
         } @else {
-          <p class="chat-attachment-part__empty">
-            {{ "agent.chat.attachmentPart.empty" | translateFallback: "No text preview available." }}
-          </p>
+          <ngx-decaf-empty-state
+            [ngClass]="theme.emptyState"
+            [title]="'component.agent.attachment_part.empty_preview'"
+            [showIcon]="false"
+          />
         }
       </div>
     } @else {
-      <div class="chat-attachment-part__fallback">
-        <ngx-decaf-chat-icon name="file" [size]="18" />
-        <span class="chat-attachment-part__name">{{ attachment.name }}</span>
-        <span class="chat-attachment-part__chip">{{ attachment.mime }}</span>
+      <div [ngClass]="theme.fallback">
+        <ngx-decaf-chat-icon name="file" [size]="18" aria-hidden="true" />
+        <span [ngClass]="theme.name">{{ attachment.name }}</span>
+        <span [ngClass]="theme.chip">{{ attachment.mime }}</span>
       </div>
     }
 
     @if (isImage()) {
-      <figcaption class="chat-attachment-part__caption">
-        <span>{{ attachment.name }}</span>
-        <span class="chat-attachment-part__chip">{{ attachment.mime }}</span>
+      <figcaption [ngClass]="theme.caption">
+        <span [ngClass]="theme.name">{{ attachment.name }}</span>
+        <span [ngClass]="theme.chip">{{ attachment.mime }}</span>
       </figcaption>
     }
   </figure>

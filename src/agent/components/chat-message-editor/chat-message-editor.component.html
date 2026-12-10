@@ -1,40 +1,15 @@
-<form class="chat-message-editor" (submit)="onSubmit($event)">
-  <label class="chat-message-editor__label" [for]="textareaId">
-    {{ "agent.chat.messageEditor.label" | translateFallback: "Edit message" }}
-  </label>
-  <textarea
-    #textarea
-    class="chat-message-editor__input"
-    [id]="textareaId"
-    rows="3"
-    [value]="draft()"
-    [disabled]="running() || saving()"
-    [placeholder]="'agent.chat.messageEditor.placeholder' | translateFallback: 'Update your message…'"
-    (input)="onInput($any($event.target).value)"
-    (keydown)="onKeydown($event)"
-  ></textarea>
-
-  @if (error()) {
-    <p class="chat-message-editor__error" role="alert">{{ error() }}</p>
-  }
-
-  <div class="chat-message-editor__actions">
-    <button
-      type="submit"
-      class="chat-message-editor__button chat-message-editor__button--save"
-      [disabled]="!canSave()"
-    >
-      <ngx-decaf-chat-icon name="check" [size]="15" />
-      <span>{{ "agent.chat.messageEditor.save" | translateFallback: "Save and resend" }}</span>
-    </button>
-    <button
-      type="button"
-      class="chat-message-editor__button"
-      [disabled]="saving()"
-      (click)="cancelEdit()"
-    >
-      <ngx-decaf-chat-icon name="x" [size]="15" />
-      <span>{{ "agent.chat.messageEditor.cancel" | translateFallback: "Cancel" }}</span>
-    </button>
+<form [ngClass]="elementClass()" (submit)="handleSubmit($event)">
+  <ngx-decaf-text-area [uid]="textareaId()" [for]="textareaId()" name="chat_message_editor" [label]="'component.agent.chat_message_editor.label' | translate"
+    [placeholder]="'component.agent.chat_message_editor.placeholder' | translate" [rows]="3" [value]="draft()"
+    (valueChange)="handleInput($event)" [disabled]="running() || saving()" [autofocus]="autoFocus()"
+    [className]="theme.input" (inputEvent)="handleInput($event.value)" (keydown)="handleKeydown($event)" />
+  @if (error()) { <p [ngClass]="theme.error" role="alert">{{ error() }}</p> }
+  <div [ngClass]="theme.actions">
+    <ngx-decaf-button type="submit" [unstyled]="true" [className]="theme.save" [disabled]="!canSave()" [ariaLabel]="'component.agent.chat_message_editor.save' | translate">
+      <ngx-decaf-icon name="check" [size]="15" /><span>{{ 'component.agent.chat_message_editor.save' | translate }}</span>
+    </ngx-decaf-button>
+    <ngx-decaf-button type="button" [unstyled]="true" [className]="theme.cancel" [disabled]="saving()" [ariaLabel]="'component.agent.chat_message_editor.cancel' | translate" (clickEvent)="handleCancel()">
+      <ngx-decaf-icon name="x" [size]="15" /><span>{{ 'component.agent.chat_message_editor.cancel' | translate }}</span>
+    </ngx-decaf-button>
   </div>
 </form>

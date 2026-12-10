@@ -1,106 +1,61 @@
 <nav
-  class="chat-history"
-  [class.chat-history--drawer]="isDrawer()"
-  [class.chat-history--open]="open()"
+  [ngClass]="[elementClass(), isDrawer() ? (open() ? theme.drawerOpen : theme.drawerClosed) : '']"
   [attr.aria-hidden]="isDrawer() && !open() ? 'true' : null"
   [attr.inert]="isDrawer() && !open() ? '' : null"
-  [attr.aria-label]="title() || ('agent.chat.history.aria' | translateFallback: 'Chat history')"
+  [attr.aria-label]="title() || ('component.agent.history.aria' | translate)"
 >
-  <header class="chat-history__header">
-    <h2 class="chat-history__title">
-      {{ title() || ("agent.chat.history.title" | translateFallback: "Chat history") }}
-    </h2>
-
-    <div class="chat-history__header-actions">
-      <button
-        type="button"
-        class="chat-history__new"
-        [attr.aria-label]="'agent.chat.history.newChat' | translateFallback: 'New chat'"
-        (click)="onNewChat()"
-      >
-        <ngx-decaf-chat-icon name="sparkles" [size]="15" />
-        <span>{{ "agent.chat.history.newChat" | translateFallback: "New chat" }}</span>
-      </button>
-
+  <header [ngClass]="theme.header">
+    <h2 [ngClass]="theme.title">{{ title() || ('component.agent.history.title' | translate) }}</h2>
+    <div [ngClass]="theme.headerActions">
+      <ngx-decaf-button [unstyled]="true" [className]="theme.newChat" [aria-label]="'component.agent.history.new_chat' | translate" (clickEvent)="handleNewChat()">
+        <ngx-decaf-icon name="sparkles" size="small" aria-hidden="true" />
+        <span>{{ 'component.agent.history.new_chat' | translate }}</span>
+      </ngx-decaf-button>
       @if (isDrawer()) {
-        <button
-          type="button"
-          class="chat-history__close"
-          [attr.aria-label]="'agent.chat.history.close' | translateFallback: 'Close chat history'"
-          (click)="requestClose()"
-        >
-          <ngx-decaf-chat-icon name="x" [size]="16" />
-        </button>
+        <ngx-decaf-button [unstyled]="true" [className]="theme.close" [aria-label]="'component.agent.history.close' | translate" (clickEvent)="handleClose()">
+          <ngx-decaf-icon name="x" size="small" aria-hidden="true" />
+        </ngx-decaf-button>
       }
     </div>
   </header>
-
-  <ul
-    class="chat-history__list"
-    [attr.aria-busy]="isLoading() ? 'true' : 'false'"
-  >
+  <ul [ngClass]="theme.list" [attr.aria-busy]="isLoading() ? 'true' : 'false'">
     @if (isLoading()) {
       @for (_ of skeletonRowList(); track $index) {
-        <li class="chat-history__skeleton-row" aria-hidden="true">
-          <span class="chat-history__skeleton-avatar"></span>
-          <span class="chat-history__skeleton-lines">
-            <span class="chat-history__skeleton-line"></span>
-            <span class="chat-history__skeleton-line chat-history__skeleton-line--short"></span>
-          </span>
+        <li [ngClass]="theme.skeletonRow" aria-hidden="true">
+          <span [ngClass]="theme.skeletonAvatar"></span>
+          <span [ngClass]="theme.skeletonLines"><span [ngClass]="theme.skeletonLine"></span><span [ngClass]="[theme.skeletonLine, theme.skeletonShort]"></span></span>
         </li>
       }
-      <li class="chat-history__status">
-        {{ "agent.chat.history.loading" | translateFallback: "Loading chats…" }}
+      <li [ngClass]="theme.status">
+        <ngx-decaf-spinner [label]="'component.agent.history.loading' | translate" size="small" />
       </li>
     } @else if (isEmpty()) {
-      <li class="chat-history__empty">
-        <ngx-decaf-chat-icon name="bot" [size]="22" />
-        <p class="chat-history__empty-text">
-          {{ "agent.chat.history.empty" | translateFallback: "No chats found" }}
-        </p>
-        <button
-          type="button"
-          class="chat-history__empty-action"
-          (click)="onNewChat()"
-        >
-          {{ "agent.chat.history.newChat" | translateFallback: "New chat" }}
-        </button>
+      <li [ngClass]="theme.empty">
+        <ngx-decaf-empty-state
+          [className]="theme.emptyComponent"
+          [title]="'component.agent.history.empty_title'"
+          [subtitle]="'component.agent.history.empty_message'"
+          [buttonText]="'component.agent.history.empty_action'"
+          icon="message-circle"
+          iconSize="small"
+          (buttonEvent)="handleNewChat()"
+        />
       </li>
     } @else {
       @for (entry of visibleEntries(); track entry.id) {
-        <li class="chat-history__entry">
-          <ngx-decaf-chat-history-item
-            [entry]="entry"
-            [active]="entry.id === activeId()"
-            (open)="onOpen($event)"
-            (delete)="onDelete($event)"
-          />
+        <li [ngClass]="theme.entry">
+          <ngx-decaf-chat-history-item [entry]="entry" [active]="entry.id === activeId()" (open)="handleOpen($event)" (delete)="handleDelete($event)" />
         </li>
       }
-
       @if (canLoadMore()) {
-        <li class="chat-history__more">
-          <button
-            type="button"
-            class="chat-history__load-more"
-            [disabled]="loadingMore()"
-            (click)="requestMore()"
-          >
-            @if (loadingMore()) {
-              <ngx-decaf-chat-icon name="loader" [size]="14" />
-            }
-            {{ "agent.chat.history.loadMore" | translateFallback: "Load more" }}
-          </button>
+        <li [ngClass]="theme.more">
+          <ngx-decaf-button [unstyled]="true" [className]="theme.loadMore" [disabled]="loadingMore()" (clickEvent)="handleLoadMore()">
+            @if (loadingMore()) { <ngx-decaf-spinner [label]="'component.agent.history.loading_more' | translate" size="small" /> }
+            {{ 'component.agent.history.load_more' | translate }}
+          </ngx-decaf-button>
         </li>
       }
     }
   </ul>
 </nav>
-
-@if (isDrawer() && open()) {
-  <div
-    class="chat-history__backdrop"
-    aria-hidden="true"
-    (click)="requestClose()"
-  ></div>
-}
+@if (isDrawer() && open()) { <div [ngClass]="theme.backdrop" aria-hidden="true" (click)="handleClose()"></div> }

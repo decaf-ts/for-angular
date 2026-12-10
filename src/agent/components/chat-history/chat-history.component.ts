@@ -1,39 +1,55 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
   OnInit,
   computed,
   effect,
   inject,
   input,
   linkedSignal,
+  model,
   output,
   signal,
+  untracked,
 } from "@angular/core";
+import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { AngularEngineKeys, DcfButtonComponent, DcfEmptyStateComponent, DcfIconComponent, DcfSpinnerComponent, DcfTranslatePipe, Dynamic, NgxMediaService } from '@decaf-ts/for-angular';
+import type { IDecafComponent } from '@decaf-ts/for-angular';
 import type { Observable, Subscription } from "rxjs";
-import { AgentTranslateFallbackPipe } from "../../i18n/agent-translate-fallback.pipe";
 import { AGENT_CHAT_HISTORY_SOURCE } from "../../tokens/agent-chat.tokens";
 import type {
   AgentChatHistoryEntry,
   AgentChatHistorySource,
 } from "../../types";
-import { ChatHistoryItemComponent } from "../chat-history-item/chat-history-item.component";
-import { ChatIconComponent } from "../chat-icon/chat-icon.component";
+import { DcfChatHistoryItemComponent } from "../chat-history-item/chat-history-item.component";
+import { chatHistoryTheme } from './theme';
+import type { IChatHistoryTheme } from './theme';
 
 /** Conversation history sidebar/drawer. Accepts entries directly, an observable stream, or falls back to the injected `AGENT_CHAT_HISTORY_SOURCE`, with paging, loading, and empty states. */
+@Dynamic()
 @Component({
   selector: "ngx-decaf-chat-history",
   templateUrl: "./chat-history.component.html",
-  styleUrls: ["./chat-history.component.scss"],
+  styleUrl: "./chat-history.component.scss",
   imports: [
-    ChatHistoryItemComponent,
-    ChatIconComponent,
-    AgentTranslateFallbackPipe,
+    CommonModule,
+    DcfButtonComponent,
+    DcfEmptyStateComponent,
+    DcfIconComponent,
+    DcfSpinnerComponent,
+    DcfTranslatePipe,
+    DcfChatHistoryItemComponent,
   ],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ChatHistoryComponent implements OnInit {
+export class DcfChatHistoryComponent implements OnInit, IDecafComponent {
+  protected readonly theme: IChatHistoryTheme = chatHistoryTheme;
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly mediaService = inject(NgxMediaService);
   /** Directly supplied entries; `null` delegates to a stream or the injected source. */
   readonly entries = input<AgentChatHistoryEntry[] | null>(null);
   /** Observable stream of entries; takes precedence over `routes$`. */
@@ -54,6 +70,11 @@ export class ChatHistoryComponent implements OnInit {
   readonly skeletonRows = input<number>(4);
   /** Optional heading override. */
   readonly title = input<string | null>(null);
+  readonly className = input('');
+  readonly uid = input('');
+  readonly locale = model('');
+  readonly refreshing = model(false);
+  readonly enableDarkMode = input(true);
 
   /** Emits the conversation selected by the user. */
   readonly selectChat = output<AgentChatHistoryEntry>();
@@ -103,6 +124,7 @@ export class ChatHistoryComponent implements OnInit {
   );
   /** Whether the drawer layout is active. */
   readonly isDrawer = computed(() => this.variant() === "drawer");
+  readonly elementClass = computed(() => `${chatHistoryTheme.root} ${chatHistoryTheme.variant[this.variant()] ?? chatHistoryTheme.variant.panel} ${this.className()}`.trim());
   /** Resolved observable stream, if any. */
   readonly historyStream = computed(() => this.entries$() ?? this.routes$());
   /** Whether the component falls back to the injected history source. */
@@ -118,6 +140,11 @@ export class ChatHistoryComponent implements OnInit {
   private streamSubscription: Subscription | null = null;
 
   constructor() {
+    effect(() => {
+      const enabled = this.enableDarkMode();
+      const dark = enabled && this.mediaService.isDarkModeSignal();
+      untracked(() => this.mediaService.toggleClass(this.host, AngularEngineKeys.DARK_PALETTE_CLASS, dark));
+    });
     effect(() => {
       const stream = this.historyStream();
       this.streamSubscription?.unsubscribe();
@@ -149,13 +176,13 @@ export class ChatHistoryComponent implements OnInit {
   }
 
   /** Selects a conversation and closes the drawer variant. */
-  onOpen(entry: AgentChatHistoryEntry): void {
+  handleOpen(entry: AgentChatHistoryEntry): void {
     this.selectChat.emit(entry);
-    if (this.isDrawer()) this.requestClose();
+    if (this.isDrawer()) this.handleClose();
   }
 
   /** Removes an entry locally and delegates deletion to the source. */
-  onDelete(entry: AgentChatHistoryEntry): void {
+  handleDelete(entry: AgentChatHistoryEntry): void {
     this.stored.update((entries) =>
       entries.filter((candidate) => candidate.id !== entry.id),
     );
@@ -173,13 +200,13 @@ export class ChatHistoryComponent implements OnInit {
   }
 
   /** Requests a new conversation and closes the drawer variant. */
-  onNewChat(): void {
+  handleNewChat(): void {
     this.newChat.emit();
-    if (this.isDrawer()) this.requestClose();
+    if (this.isDrawer()) this.handleClose();
   }
 
   /** Advances paging locally or loads the next source page. */
-  requestMore(): void {
+  handleLoadMore(): void {
     this.loadMore.emit();
     if (this.hasMore()) {
       this.page.update((page) => page + 1);
@@ -190,7 +217,7 @@ export class ChatHistoryComponent implements OnInit {
   }
 
   /** Requests the drawer to close. */
-  requestClose(): void {
+  handleClose(): void {
     if (!this.open()) return;
     this.openChange.emit(false);
   }

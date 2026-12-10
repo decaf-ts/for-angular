@@ -1,4 +1,7 @@
-<section class="agent-chat" [attr.aria-label]="title()">
+<section
+  [ngClass]="elementClass()"
+  [attr.aria-label]="title()"
+>
   <ngx-decaf-chat-header
     [titleKey]="headerTitleKey()"
     [titleFallback]="headerTitleFallback()"
@@ -15,18 +18,28 @@
   />
 
   @if (error()) {
-    <div class="agent-chat__banner agent-chat__banner--error" role="alert">
+    <div
+      [ngClass]="theme.banner"
+      role="alert"
+    >
       {{ error() }}
     </div>
   } @else if (backendAvailable() === false) {
-    <div class="agent-chat__banner agent-chat__banner--error" role="alert">
-      {{ "agent.chat.error.backendUnavailable" | translateFallback: "Agent backend is not reachable. Reconnect and try again." }}
+    <div
+      [ngClass]="theme.banner"
+      role="alert"
+    >
+      {{
+        'agent.chat.error.backendUnavailable'
+          | translateFallback
+            : 'Agent backend is not reachable. Reconnect and try again.'
+      }}
     </div>
   }
 
-  <div class="agent-chat__body">
+  <div [ngClass]="theme.body">
     @if (showHistory() && historyOpen()) {
-      <aside class="agent-chat__history">
+      <aside [ngClass]="theme.history">
         <ngx-decaf-chat-history
           variant="panel"
           [entries]="historyEntries()"
@@ -38,27 +51,40 @@
       </aside>
     }
 
-    <div class="agent-chat__main">
+    <div [ngClass]="theme.main">
       <ngx-decaf-chat-conversation
         [messages]="messages()"
         [running]="running()"
         [showEmptyMessage]="false"
         (download)="onDownload($event)"
       >
-        <ngx-decaf-chat-greeting
+        <div
           chatConversationEmpty
-          class="agent-chat__empty"
-          [title]="'agent.chat.greeting.title' | translateFallback: 'How can I help?'"
-          [message]="'agent.chat.greeting.message' | translateFallback: 'Ask a question, attach a file, or pick a suggestion to get started.'"
-        />
+          [ngClass]="theme.empty"
+        >
+          <ngx-decaf-chat-greeting
+            [title]="
+              'agent.chat.greeting.title' | translateFallback: 'How can I help?'
+            "
+            [message]="
+              'agent.chat.greeting.message'
+                | translateFallback
+                  : 'Ask a question, attach a file, or pick a suggestion to get started.'
+            "
+          />
+        </div>
 
         @for (message of messages(); track trackMessage($index, message)) {
           <div
-            class="agent-chat__message"
-            [class.agent-chat__message--user]="message.role === 'user'"
-            [class.agent-chat__message--assistant]="message.role === 'assistant'"
-            [class.agent-chat__message--error]="message.role === 'error'"
-            [class.agent-chat__message--system]="message.role === 'system'"
+            [ngClass]="[
+              theme.message,
+              message.role === 'user' ? theme.userMessage : '',
+              message.role === 'assistant'
+                ? theme.assistantMessage
+                : '',
+              message.role === 'error' ? theme.errorMessage : '',
+              message.role === 'system' ? theme.systemMessage : '',
+            ]"
           >
             @if (editingMessageId() === message.id) {
               <ngx-decaf-chat-message-editor
@@ -70,7 +96,7 @@
                 (cancel)="cancelEdit()"
               />
             } @else {
-              <div class="agent-chat__message-content">
+              <div [ngClass]="theme.messageContent">
                 <ngx-decaf-chat-message
                   [role]="message.role"
                   [content]="message.content"
@@ -97,24 +123,22 @@
         }
 
         @if (showThinking()) {
-          <ngx-decaf-chat-thinking-message class="agent-chat__typing" />
+          <ngx-decaf-chat-thinking-message [ngClass]="theme.typing" />
         }
       </ngx-decaf-chat-conversation>
 
       <ngx-decaf-chat-telemetry
-        class="agent-chat__telemetry"
+        [ngClass]="theme.telemetry"
         [roundtrips]="roundtrips()"
         [open]="telemetryOpen()"
         (toggle)="telemetryOpen.set($event)"
       />
 
       @if (structuredObject()) {
-        <section
-          class="agent-chat__structured"
-        >
+        <section [ngClass]="theme.structured">
           <ngx-decaf-chat-structured-object
             [value]="structuredObject()?.value"
-            [runId]="structuredObject()?.runId"
+            [runId]="structuredObject()?.runId ?? ''"
             [partial]="structuredPartial()"
             [streaming]="running()"
           />
@@ -123,7 +147,7 @@
     </div>
   </div>
 
-  <footer class="agent-chat__composer">
+  <footer [ngClass]="theme.composer">
     @if (showSuggestions()) {
       <ngx-decaf-chat-suggested-actions
         [suggestions]="suggestions()"
@@ -147,28 +171,32 @@
       (remove)="removeAttachment($event)"
     />
 
-    <div class="agent-chat__composer-toolbar">
+    <ngx-decaf-chat-composer
+      [value]="draft()"
+      [running]="running()"
+      (valueChange)="onDraftInput($event)"
+      (send)="send($event)"
+      (stop)="cancel()"
+      (slashQuery)="onSlashQuery($event)"
+    >
       <ngx-decaf-chat-attachment-input
+        chatComposerStart
         [disabled]="running()"
         (filesSelected)="onFilesSelected($event)"
       />
 
-      <ngx-decaf-chat-composer
-        [value]="draft()"
-        [running]="running()"
-        (valueChange)="onDraftInput($event)"
-        (send)="send($event)"
-        (stop)="cancel()"
-        (slashQuery)="onSlashQuery($event)"
-      />
-
-      <div class="agent-chat__composer-selectors">
+      <div
+        chatComposerEnd
+        [ngClass]="theme.composerSelectors"
+      >
         @if (models().length) {
           <ngx-decaf-chat-model-selector
             [models]="models()"
             [model]="selectedModel()"
+            [effort]="selectedEffort() ?? null"
             [disabled]="running()"
             (modelChange)="onModelChange($event)"
+            (effortChange)="onEffortChange($event)"
           />
         }
         <ngx-decaf-chat-visibility-selector
@@ -177,7 +205,7 @@
           (visibilityChange)="onVisibilityChange($event)"
         />
       </div>
-    </div>
+    </ngx-decaf-chat-composer>
   </footer>
 
   @if (showKnowledgeBase()) {

@@ -6,7 +6,7 @@
  * @typedef {"file" | "folder" | "skill"} ReferenceTokenKind
  * @memberOf module:for-angular.agent
  */
-export type ReferenceTokenKind = "file" | "folder" | "skill";
+export type ReferenceTokenKind = 'file' | 'folder' | 'skill';
 
 /**
  * @description A plain text run between reference chips
@@ -15,7 +15,7 @@ export type ReferenceTokenKind = "file" | "folder" | "skill";
  */
 export interface ReferenceTextToken {
   /** Discriminator. */
-  readonly kind: "text";
+  readonly kind: 'text';
   /** Literal text to render. */
   readonly value: string;
 }
@@ -27,7 +27,7 @@ export interface ReferenceTextToken {
  */
 export interface ReferenceChipToken {
   /** Discriminator. */
-  readonly kind: "reference";
+  readonly kind: 'reference';
   /** Reference category. */
   readonly reference: ReferenceTokenKind;
   /** Decoded value without the leading `@`/`/`. */
@@ -59,7 +59,7 @@ const REFERENCE_PATTERN = /(^|\s)(@[^\s@]+|\/[A-Za-z][\w./-]*)/gu;
  * @memberOf module:for-angular.agent
  */
 export function referenceBasename(path: string): string {
-  const index = path.lastIndexOf("/");
+  const index = path.lastIndexOf('/');
   return index < 0 ? path : path.slice(index + 1);
 }
 
@@ -88,25 +88,25 @@ export function parseReferenceTokens(text: string): ReferenceToken[] {
   let match: RegExpExecArray | null;
   REFERENCE_PATTERN.lastIndex = 0;
   while ((match = REFERENCE_PATTERN.exec(text)) !== null) {
-    const lead = match[1] ?? "";
-    const rawCandidate = match[2] ?? "";
+    const lead = match[1] ?? '';
+    const rawCandidate = match[2] ?? '';
     const start = match.index + lead.length;
     let raw = rawCandidate;
-    if (raw.startsWith("@")) {
+    if (raw.startsWith('@')) {
       const trailing = TRAILING_PUNCTUATION.exec(raw);
       if (trailing) raw = raw.slice(0, raw.length - trailing[0].length);
     }
-    if (raw === "" || raw === "@" || raw === "/") continue;
+    if (raw === '' || raw === '@' || raw === '/') continue;
     if (start < cursor) continue;
     const before = text.slice(cursor, start);
-    if (before) tokens.push({ kind: "text", value: before });
-    if (raw.startsWith("@")) {
+    if (before) tokens.push({ kind: 'text', value: before });
+    if (raw.startsWith('@')) {
       const path = raw.slice(1);
-      const folder = path.endsWith("/");
+      const folder = path.endsWith('/');
       const value = folder ? path.slice(0, -1) : path;
       tokens.push({
-        kind: "reference",
-        reference: folder ? "folder" : "file",
+        kind: 'reference',
+        reference: folder ? 'folder' : 'file',
         value,
         label: referenceBasename(value),
         raw,
@@ -114,8 +114,8 @@ export function parseReferenceTokens(text: string): ReferenceToken[] {
     } else {
       const name = raw.slice(1);
       tokens.push({
-        kind: "reference",
-        reference: "skill",
+        kind: 'reference',
+        reference: 'skill',
         value: name,
         label: raw,
         raw,
@@ -124,7 +124,7 @@ export function parseReferenceTokens(text: string): ReferenceToken[] {
     cursor = start + raw.length;
   }
   if (cursor < text.length) {
-    tokens.push({ kind: "text", value: text.slice(cursor) });
+    tokens.push({ kind: 'text', value: text.slice(cursor) });
   }
   return tokens;
 }
@@ -137,5 +137,5 @@ export function parseReferenceTokens(text: string): ReferenceToken[] {
  * @memberOf module:for-angular.agent
  */
 export function hasReferenceTokens(text: string): boolean {
-  return parseReferenceTokens(text).some((token) => token.kind === "reference");
+  return parseReferenceTokens(text).some((token) => token.kind === 'reference');
 }

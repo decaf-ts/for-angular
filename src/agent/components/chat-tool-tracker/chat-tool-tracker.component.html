@@ -1,59 +1,20 @@
-<section
-  class="chat-tool-tracker"
-  [attr.data-status]="status()"
-  [attr.aria-label]="label() || ('agent.chat.tool.tracker.title' | translateFallback: 'Shipment tracking')"
->
-  <header class="chat-tool-tracker__header">
-    <ngx-decaf-chat-icon name="gps" [size]="16" />
-    <h3 class="chat-tool-tracker__title">
-      {{ "agent.chat.tool.tracker.title" | translateFallback: "Shipment tracking" }}
-    </h3>
-    <span class="chat-tool-tracker__status">
-      {{ ("agent.chat.tool.tracker.status." + status()) | translateFallback: statusFallback() }}
-    </span>
-  </header>
-
-  <div class="chat-tool-tracker__timeline">
+<section [ngClass]="elementClass()" [attr.data-status]="resolvedStatus()" [attr.aria-label]="label() || ('component.agent.chat_tool_tracker.title' | translate)">
+  <header [ngClass]="theme.header"><ngx-decaf-chat-icon name="gps" [size]="16" /><h3 [ngClass]="theme.title">{{ 'component.agent.chat_tool_tracker.title' | translate }}</h3>
+    <span [ngClass]="theme.status">{{ ('component.agent.chat_tool_tracker.status.' + resolvedStatus()) | translate }}</span></header>
+  <div [ngClass]="theme.timeline">
     @for (step of steps(); track step.id; let index = $index, last = $last) {
-      <div class="chat-tool-tracker__step" [attr.data-step]="step.id" [attr.data-state]="stepState(index)">
-        <span class="chat-tool-tracker__node" aria-hidden="true">
-          <ngx-decaf-chat-icon [name]="step.icon" [size]="18" />
-        </span>
-        <span class="chat-tool-tracker__step-label">
-          {{ ("agent.chat.tool.tracker.step." + step.id) | translateFallback: step.labelFallback }}
-        </span>
+      <div [ngClass]="theme.step" [attr.data-step]="step.id" [attr.data-state]="stepState(index)">
+        <span [ngClass]="[theme.node, theme.stepState[stepState(index)]]" aria-hidden="true"><ngx-decaf-chat-icon [name]="step.icon" [size]="18" /></span>
+        <span [ngClass]="theme.stepLabel">{{ ('component.agent.chat_tool_tracker.step.' + step.id) | translate }}</span>
       </div>
-      @if (!last) {
-        <div class="chat-tool-tracker__connector" aria-hidden="true">
-          <span class="chat-tool-tracker__connector-fill" [style.width.%]="progressValue()"></span>
-        </div>
-      }
+      @if (!last) { <div [ngClass]="theme.connector" aria-hidden="true"><span [ngClass]="theme.connectorFill" [style.width.%]="progressValue()"></span></div> }
     }
   </div>
-
-  <div
-    class="chat-tool-tracker__progress"
-    role="progressbar"
-    [attr.aria-label]="'agent.chat.tool.tracker.progress' | translateFallback: 'Shipment progress'"
-    [attr.aria-valuemin]="0"
-    [attr.aria-valuemax]="100"
-    [attr.aria-valuenow]="progressValue()"
-    [attr.aria-valuetext]="progressValue() + '%'"
-  >
-    <span class="chat-tool-tracker__progress-fill" [style.width.%]="progressValue()"></span>
+  <div [class]="theme.progress" role="progressbar" [attr.aria-label]="'component.agent.chat_tool_tracker.progress' | translate"
+    [attr.aria-valuemin]="0" [attr.aria-valuemax]="100" [attr.aria-valuenow]="progressValue()"
+    [attr.aria-valuetext]="progressValue() + '%'">
+    <span [class]="theme.progressFill" [style.width.%]="progressValue()" aria-hidden="true"></span>
   </div>
-
-  <footer class="chat-tool-tracker__footer">
-    <span class="chat-tool-tracker__progress-label">
-      @if (label()) {
-        {{ label() }}
-      } @else {
-        {{ progressValue() }}% ·
-        {{ ("agent.chat.tool.tracker.status." + status()) | translateFallback: statusFallback() }}
-      }
-    </span>
-    <p class="chat-tool-tracker__description">
-      {{ description() || (("agent.chat.tool.tracker.description." + status()) | translateFallback: descriptionFallback()) }}
-    </p>
-  </footer>
+  <footer [ngClass]="theme.footer"><span [ngClass]="theme.progressLabel">{{ label() || (progressValue() + '% · ' + (('component.agent.chat_tool_tracker.status.' + resolvedStatus()) | translate)) }}</span>
+    <p [ngClass]="theme.description">{{ description() || (('component.agent.chat_tool_tracker.description.' + resolvedStatus()) | translate) }}</p></footer>
 </section>

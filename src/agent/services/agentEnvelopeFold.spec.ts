@@ -1,3 +1,4 @@
+import { describe, expect, it } from "vitest";
 import type { GraphRunEventEnvelope } from "@decaf-ts/as-graph/shared";
 import { GraphExecutionEventType } from "@decaf-ts/as-graph/shared";
 

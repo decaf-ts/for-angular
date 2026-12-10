@@ -1,11 +1,19 @@
-import { Component } from "@angular/core";
+import { Component, Input } from "@angular/core";
+import { ElementRef, isSignal, signal } from '@angular/core';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { By } from '@angular/platform-browser';
+import { TranslateService } from '@ngx-translate/core';
+import { Subject, of } from 'rxjs';
+import { AngularEngineKeys, DcfButtonComponent, DcfIconComponent, NgxMediaService } from '@decaf-ts/for-angular';
 
 import type {
   AgentChatMessageView,
   AgentChatTranscriptDownload,
 } from "../../types";
-import { ChatConversationComponent } from "./chat-conversation.component";
+import { DcfChatConversationComponent } from "./chat-conversation.component";
+import { chatConversationTheme } from './theme';
 
 const urlApi = URL as unknown as {
   createObjectURL?: (blob: Blob) => string;
@@ -17,7 +25,7 @@ const originalRevokeObjectURL = urlApi.revokeObjectURL;
 
 @Component({
   standalone: true,
-  imports: [ChatConversationComponent],
+  imports: [DcfChatConversationComponent],
   template: `
     <ngx-decaf-chat-conversation
       [messages]="messages"
@@ -28,7 +36,7 @@ const originalRevokeObjectURL = urlApi.revokeObjectURL;
   `,
 })
 class ChatConversationHostComponent {
-  messages: AgentChatMessageView[] = [];
+  @Input() messages: AgentChatMessageView[] = [];
   emptyMessage: string | null = null;
 }
 
@@ -47,29 +55,42 @@ function message(
   };
 }
 
-function mount(): ComponentFixture<ChatConversationComponent> {
-  const fixture = TestBed.createComponent(ChatConversationComponent);
+function mount(): ComponentFixture<DcfChatConversationComponent> {
+  const fixture = TestBed.createComponent(DcfChatConversationComponent);
   fixture.detectChanges();
   return fixture;
 }
 
+function providers(): unknown[] {
+  const strings: Record<string, string> = {
+    'component.agent.conversation.aria': 'Conversation',
+    'component.agent.conversation.empty': 'Start the conversation by sending a message.',
+    'component.agent.conversation.scroll_to_bottom': 'Scroll to the newest message',
+    'component.agent.conversation.download': 'Download transcript',
+  };
+  return [
+    { provide: TranslateService, useValue: { currentLang: 'en', onLangChange: new Subject(), onTranslationChange: new Subject(), onDefaultLangChange: new Subject(), get: (key: string) => of(strings[key] ?? key), instant: (key: string) => strings[key] ?? key } },
+    { provide: NgxMediaService, useValue: { isDarkModeSignal: signal(false), toggleClass: (element: ElementRef<HTMLElement>, className: string, enabled: boolean) => element.nativeElement.classList.toggle(className, enabled) } },
+  ];
+}
+
 function element(
-  fixture: ComponentFixture<ChatConversationComponent>,
+  fixture: ComponentFixture<DcfChatConversationComponent>,
 ): HTMLElement {
   return fixture.nativeElement as HTMLElement;
 }
 
 function transcriptOf(
-  fixture: ComponentFixture<ChatConversationComponent>,
+  fixture: ComponentFixture<DcfChatConversationComponent>,
 ): HTMLElement {
   return element(fixture).querySelector(
-    ".chat-conversation__transcript",
+    ".dcf-chat-conversation__transcript",
   ) as HTMLElement;
 }
 
-describe("ChatConversationComponent", () => {
+describe("DcfChatConversationComponent", () => {
   beforeEach(() => {
-    TestBed.configureTestingModule({ imports: [ChatConversationComponent] });
+    TestBed.configureTestingModule({ imports: [DcfChatConversationComponent], providers: providers() });
   });
 
   afterEach(() => {
@@ -88,16 +109,16 @@ describe("ChatConversationComponent", () => {
     expect(transcript.getAttribute("aria-busy")).not.toBe("true");
 
     fixture.componentRef.setInput("running", true);
-    fixture.detectChanges();
+    fixture.detectChanges(false);
     expect(transcript.getAttribute("aria-busy")).toBe("true");
   });
 
   it("renders the default empty message when there are no messages", () => {
     const fixture = mount();
 
-    expect(element(fixture).querySelector(".chat-conversation__empty")).not.toBeNull();
+    expect(element(fixture).querySelector(".dcf-chat-conversation__empty")).not.toBeNull();
     expect(
-      element(fixture).querySelector(".chat-conversation__empty-message")
+      element(fixture).querySelector(".dcf-chat-conversation__empty-message")
         ?.textContent?.trim(),
     ).toBe("Start the conversation by sending a message.");
   });
@@ -108,7 +129,7 @@ describe("ChatConversationComponent", () => {
     fixture.detectChanges();
 
     expect(
-      element(fixture).querySelector(".chat-conversation__empty-message")
+      element(fixture).querySelector(".dcf-chat-conversation__empty-message")
         ?.textContent?.trim(),
     ).toBe("Nothing here yet");
   });
@@ -119,16 +140,16 @@ describe("ChatConversationComponent", () => {
     fixture.detectChanges();
 
     expect(
-      element(fixture).querySelector(".chat-conversation__empty"),
+      element(fixture).querySelector(".dcf-chat-conversation__empty"),
     ).not.toBeNull();
     expect(
-      element(fixture).querySelector(".chat-conversation__empty-message"),
+      element(fixture).querySelector(".dcf-chat-conversation__empty-message"),
     ).toBeNull();
   });
 
   it("projects a custom empty slot and hides the empty state once messages exist", () => {
     TestBed.resetTestingModule();
-    TestBed.configureTestingModule({ imports: [ChatConversationHostComponent] });
+    TestBed.configureTestingModule({ imports: [ChatConversationHostComponent], providers: providers() });
     const fixture = TestBed.createComponent(ChatConversationHostComponent);
     fixture.detectChanges();
 
@@ -136,11 +157,11 @@ describe("ChatConversationComponent", () => {
       fixture.nativeElement.querySelector(".custom-empty")?.textContent?.trim(),
     ).toBe("Custom empty slot");
 
-    fixture.componentInstance.messages = [message("m-1")];
-    fixture.detectChanges();
+    fixture.componentRef.setInput('messages', [message("m-1")]);
+    fixture.detectChanges(false);
 
     expect(
-      fixture.nativeElement.querySelector(".chat-conversation__empty"),
+      fixture.nativeElement.querySelector(".dcf-chat-conversation__empty"),
     ).toBeNull();
   });
 
@@ -195,7 +216,7 @@ describe("ChatConversationComponent", () => {
     fixture.detectChanges();
 
     const button = element(fixture).querySelector(
-      ".chat-conversation__scroll",
+      ".dcf-chat-conversation__scroll",
     ) as HTMLButtonElement;
     expect(button).not.toBeNull();
     expect(button.getAttribute("aria-label")).toBe(
@@ -207,7 +228,7 @@ describe("ChatConversationComponent", () => {
 
     expect(scrollTop).toBe(1000);
     expect(
-      element(fixture).querySelector(".chat-conversation__scroll"),
+      element(fixture).querySelector(".dcf-chat-conversation__scroll"),
     ).toBeNull();
   });
 
@@ -226,7 +247,7 @@ describe("ChatConversationComponent", () => {
       downloads.push(event),
     );
 
-    fixture.componentInstance.downloadTranscript();
+    fixture.componentInstance.handleDownloadTranscript();
 
     expect(downloads).toHaveLength(1);
     expect(downloads[0].filename).toBe("session.md");
@@ -248,17 +269,17 @@ describe("ChatConversationComponent", () => {
       downloads.push(event),
     );
 
-    fixture.componentInstance.downloadTranscript();
+    fixture.componentInstance.handleDownloadTranscript();
 
     expect(downloads[0].markdown).toBe("custom transcript");
   });
 
   it("creates and revokes an object URL when the browser supports it", () => {
-    const createObjectURL = jest.fn(() => "blob:mock");
-    const revokeObjectURL = jest.fn();
+    const createObjectURL = vi.fn(() => "blob:mock");
+    const revokeObjectURL = vi.fn();
     urlApi.createObjectURL = createObjectURL;
     urlApi.revokeObjectURL = revokeObjectURL;
-    const anchorClick = jest
+    const anchorClick = vi
       .spyOn(HTMLAnchorElement.prototype, "click")
       .mockImplementation(() => undefined);
 
@@ -267,7 +288,7 @@ describe("ChatConversationComponent", () => {
     fixture.componentRef.setInput("downloadFilename", "session.md");
     fixture.detectChanges();
 
-    fixture.componentInstance.downloadTranscript();
+    fixture.componentInstance.handleDownloadTranscript();
 
     expect(createObjectURL).toHaveBeenCalledTimes(1);
     expect((createObjectURL.mock.calls[0] as unknown as [Blob])[0]).toBeInstanceOf(Blob);
@@ -283,10 +304,93 @@ describe("ChatConversationComponent", () => {
     fixture.detectChanges();
 
     expect(
-      element(fixture).querySelector(".chat-conversation__toolbar"),
+      element(fixture).querySelector(".dcf-chat-conversation__toolbar"),
     ).toBeNull();
     expect(
-      element(fixture).querySelector(".chat-conversation__download"),
+      element(fixture).querySelector(".dcf-chat-conversation__download"),
     ).toBeNull();
+  });
+
+  it('exposes the upstream inputs and outputs and the IDecafComponent members as signals', () => {
+    const component = mount().componentInstance;
+    for (const name of ['messages', 'running', 'autoscroll', 'downloadFilename', 'downloadTitle', 'downloadText', 'downloadEnabled', 'emptyMessage', 'showEmptyMessage', 'scrollThreshold', 'className', 'uid', 'locale', 'refreshing', 'enableDarkMode']) expect(isSignal(component[name as keyof typeof component])).toBe(true);
+    expect(typeof component.download.subscribe).toBe('function');
+  });
+
+  it('joins the theme root classes with the caller className in elementClass', () => {
+    const fixture = mount();
+    fixture.componentRef.setInput('className', 'caller-class');
+    fixture.detectChanges();
+    expect(fixture.componentInstance.elementClass()).toContain(chatConversationTheme.root);
+    expect(fixture.componentInstance.elementClass()).toContain('caller-class');
+    expect(element(fixture).querySelector('section')?.className).toContain('caller-class');
+  });
+
+  it('renders every theme slot and every union key with its fallback', () => {
+    const fixture = mount();
+    fixture.componentInstance.scrolledUp.set(true);
+    fixture.detectChanges();
+    for (const classes of Object.values(chatConversationTheme)) {
+      const tokens = classes.split(/\s+/).filter(Boolean);
+      expect(Array.from(element(fixture).querySelectorAll<HTMLElement>('*')).some((node) => tokens.every((token) => node.classList.contains(token))), classes).toBe(true);
+    }
+  });
+
+  it('keeps one state class over its base slot in computed style with core.css loaded', () => {
+    const core = readFileSync(join(process.cwd(), 'src/assets/core.css'), 'utf8');
+    const fixture = mount();
+    const transcript = transcriptOf(fixture);
+    expect(transcript.className).toContain('focus-visible:outline-2');
+    expect(core).toContain('.focus-visible\\:outline-2');
+    expect(chatConversationTheme.root).toContain('bg-white');
+    expect(core).toContain('.bg-white');
+    expect(chatConversationTheme.transcript).toContain('motion-reduce:scroll-auto');
+  });
+
+  it('receives the dark palette class and ignores it when enableDarkMode is false', async () => {
+    const fixture = mount();
+    const media = TestBed.inject(NgxMediaService) as unknown as { isDarkModeSignal: ReturnType<typeof signal<boolean>> };
+    media.isDarkModeSignal.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(fixture.nativeElement.classList.contains(AngularEngineKeys.DARK_PALETTE_CLASS)).toBe(true);
+    fixture.componentRef.setInput('enableDarkMode', false);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(fixture.nativeElement.classList.contains(AngularEngineKeys.DARK_PALETTE_CLASS)).toBe(false);
+  });
+
+  it('renders library components for every control and state', () => {
+    const fixture = mount();
+    fixture.componentInstance.scrolledUp.set(true);
+    fixture.detectChanges();
+    expect(fixture.debugElement.queryAll(By.directive(DcfButtonComponent))).toHaveLength(2);
+    expect(fixture.debugElement.queryAll(By.directive(DcfIconComponent))).toHaveLength(2);
+  });
+
+  it('exposes accessible names and states from translated keys and lets inputs override them', () => {
+    const fixture = mount();
+    expect(element(fixture).querySelector('section')?.getAttribute('aria-label')).toBe('Conversation');
+    expect(element(fixture).querySelector('.dcf-chat-conversation__empty-message')?.textContent?.trim()).toBe('Start the conversation by sending a message.');
+    fixture.componentRef.setInput('emptyMessage', 'Caller message');
+    fixture.detectChanges();
+    expect(element(fixture).querySelector('.dcf-chat-conversation__empty-message')?.textContent?.trim()).toBe('Caller message');
+    fixture.componentInstance.scrolledUp.set(true);
+    fixture.detectChanges();
+    expect((element(fixture).querySelector('.dcf-chat-conversation__scroll') as HTMLButtonElement).getAttribute('aria-label')).toBe('Scroll to the newest message');
+  });
+
+  it('shows a visible focus outline and a 24 by 24 target on every interactive element', () => {
+    const fixture = mount();
+    fixture.componentInstance.scrolledUp.set(true);
+    fixture.detectChanges();
+    const controls = Array.from(element(fixture).querySelectorAll<HTMLButtonElement>('button'));
+    expect(controls).toHaveLength(2);
+    for (const control of controls) {
+      expect(control.className).toContain('focus-visible:outline-2');
+      expect(control.getAttribute('aria-label') || control.textContent?.trim()).toBeTruthy();
+      expect(control.className).toContain('min-h-11');
+      expect(control.className).toContain('min-w-11');
+    }
   });
 });

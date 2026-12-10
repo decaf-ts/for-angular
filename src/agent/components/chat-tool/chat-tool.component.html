@@ -1,60 +1,22 @@
-<section
-  class="chat-tool"
-  [attr.data-state]="state()"
-  [attr.data-tone]="tone()"
->
-  <header class="chat-tool__header">
-    <span class="chat-tool__icon" aria-hidden="true">
-      <ngx-decaf-chat-icon name="box" [size]="16" />
-    </span>
-    <div class="chat-tool__heading">
-      <span class="chat-tool__name">{{ title() || name() }}</span>
-      @if (title() && name()) {
-        <span class="chat-tool__tool-name">{{ name() }}</span>
-      }
-    </div>
-    <span class="chat-tool__status" [class.chat-tool__status--busy]="busy()">
-      <ngx-decaf-chat-icon [name]="statusIcon()" [size]="13" />
-      {{ ("agent.chat.tool.state." + state()) | translateFallback: stateFallback() }}
-    </span>
+<section [ngClass]="elementClass()" [attr.data-state]="resolvedState()" [attr.data-tone]="tone()">
+  <header [ngClass]="theme.header">
+    <span [ngClass]="theme.icon" aria-hidden="true"><ngx-decaf-icon name="box" [size]="16" /></span>
+    <div [ngClass]="theme.heading"><span [ngClass]="theme.name">{{ title() || name() }}</span>@if (title() && name()) { <span [ngClass]="theme.toolName">{{ name() }}</span> }</div>
+    <span [ngClass]="[theme.status, toneClass()]" [attr.data-tone]="tone()" [class.dcf-chat-tool__status--busy]="busy()"><ngx-decaf-icon [name]="statusIcon()" [size]="13" />{{ ('component.agent.chat_tool.state.' + resolvedState()) | translate }}</span>
     @if (hasInput() || hasOutput() || error()) {
-      <button
-        type="button"
-        class="chat-tool__trigger"
-        [attr.aria-expanded]="expanded()"
-        [attr.aria-controls]="contentId"
-        (click)="onTrigger()"
-      >
-        <ngx-decaf-chat-icon [name]="expanded() ? 'chevron-up' : 'chevron-down'" [size]="15" />
-        <span class="chat-tool__trigger-label">
-          {{ (expanded() ? "agent.chat.tool.hideDetails" : "agent.chat.tool.showDetails") | translateFallback: (expanded() ? "Hide details" : "Show details") }}
-        </span>
-      </button>
+      <ngx-decaf-button type="button" [unstyled]="true" [className]="theme.trigger"
+        [ariaLabel]="('component.agent.chat_tool.' + (expanded() ? 'hide_details' : 'show_details')) | translate"
+        [ariaExpanded]="expanded()" [ariaControls]="contentId()" (clickEvent)="handleToggle()">
+        <ngx-decaf-icon [name]="expanded() ? 'chevron-up' : 'chevron-down'" [size]="15" />
+        <span [ngClass]="theme.triggerLabel">{{ ('component.agent.chat_tool.' + (expanded() ? 'hide_details' : 'show_details')) | translate }}</span>
+      </ngx-decaf-button>
     }
   </header>
-
-  @if (error()) {
-    <p class="chat-tool__error" role="alert">{{ error() }}</p>
-  }
-
+  @if (error()) { <p [ngClass]="theme.error" role="alert">{{ error() }}</p> }
   @if (expanded()) {
-    <div class="chat-tool__content" [id]="contentId">
-      @if (hasInput()) {
-        <div class="chat-tool__pane">
-          <h4 class="chat-tool__pane-title">
-            {{ "agent.chat.tool.input" | translateFallback: "Input" }}
-          </h4>
-          <pre class="chat-tool__json" data-pane="input">{{ stringify(toolInput()) }}</pre>
-        </div>
-      }
-      @if (hasOutput()) {
-        <div class="chat-tool__pane">
-          <h4 class="chat-tool__pane-title">
-            {{ "agent.chat.tool.output" | translateFallback: "Output" }}
-          </h4>
-          <pre class="chat-tool__json" data-pane="output">{{ stringify(toolOutput()) }}</pre>
-        </div>
-      }
+    <div [ngClass]="theme.content" [id]="contentId()">
+      @if (hasInput()) { <div [ngClass]="theme.pane"><h4 [ngClass]="theme.paneTitle">{{ 'component.agent.chat_tool.input' | translate }}</h4><pre [ngClass]="theme.json" data-pane="input" tabindex="0">{{ stringify(toolInput()) }}</pre></div> }
+      @if (hasOutput()) { <div [ngClass]="theme.pane"><h4 [ngClass]="theme.paneTitle">{{ 'component.agent.chat_tool.output' | translate }}</h4><pre [ngClass]="theme.json" data-pane="output" tabindex="0">{{ stringify(toolOutput()) }}</pre></div> }
     </div>
   }
 </section>

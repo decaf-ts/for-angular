@@ -29,16 +29,13 @@
  * terminal envelope (or a synchronous connect failure) settles the stream and
  * disconnects.
  */
-import { Injectable, inject } from "@angular/core";
-import { GraphRunClient } from "@decaf-ts/for-angular/diagrams";
-import {
-  GraphRunEventClient,
-  type GraphRunEventClientSubscriber,
-} from "@decaf-ts/for-angular/diagrams";
-import { GraphBackendUnavailableError } from "@decaf-ts/for-angular/diagrams";
-import { GraphExecutionEventType } from "@decaf-ts/as-graph/shared";
-import type { GraphRunEventEnvelope } from "@decaf-ts/as-graph/shared";
-import type { ChatTransport, UIMessageChunk } from "ai";
+import { Injectable, inject } from '@angular/core';
+import { GraphRunClient } from '@decaf-ts/for-angular/diagrams';
+import { GraphRunEventClient, type GraphRunEventClientSubscriber } from '@decaf-ts/for-angular/diagrams';
+import { GraphBackendUnavailableError } from '@decaf-ts/for-angular/diagrams';
+import { GraphExecutionEventType } from '@decaf-ts/as-graph/shared';
+import type { GraphRunEventEnvelope } from '@decaf-ts/as-graph/shared';
+import type { ChatTransport, UIMessageChunk } from 'ai';
 import type {
   AgentChatAttachment,
   AgentChatRunDescriptor,
@@ -47,13 +44,11 @@ import type {
   AgentChatSideChannelHandlers,
   AgentChatTransport,
   AgentChatTransportHandlers,
+  AgentChatModelSelection,
   AgentChatUIMessage,
-} from "../types";
-import type { GraphWorkflowDocument } from "@decaf-ts/as-graph/shared";
-import {
-  AgentChatEnvelopeChunkProducer,
-  type AgentChatChunkProducerOptions,
-} from "./agentEnvelopeChunks";
+} from '../types';
+import type { GraphWorkflowDocument } from '@decaf-ts/as-graph/shared';
+import { AgentChatEnvelopeChunkProducer, type AgentChatChunkProducerOptions } from './agentEnvelopeChunks';
 
 /** Decaf request body the agent service attaches to SDK chat requests. */
 export interface AgentChatTransportBody {
@@ -69,11 +64,13 @@ export interface AgentChatTransportBody {
   attachments?: AgentChatAttachment[];
   /** Selected knowledge-base ids forwarded as run inputs. */
   knowledgeSourceIds?: string[];
+  /** Optional model and reasoning choice forwarded as run inputs. */
+  modelSelection?: AgentChatModelSelection;
   /** Replay target used by `reconnectToStream`. */
   descriptor?: AgentChatRunDescriptor;
 }
 
-type MessagesOptions = Parameters<ChatTransport<AgentChatUIMessage>["sendMessages"]>[0];
+type MessagesOptions = Parameters<ChatTransport<AgentChatUIMessage>['sendMessages']>[0];
 
 /**
  * Root-provided default transport implementing {@link AgentChatSdkTransport}
@@ -81,10 +78,8 @@ type MessagesOptions = Parameters<ChatTransport<AgentChatUIMessage>["sendMessage
  * {@link GraphRunClient} and {@link GraphRunEventClient}. Override via the
  * `AGENT_CHAT_TRANSPORT` injection token for custom transports.
  */
-@Injectable({ providedIn: "root" })
-export class GraphRunAgentChatTransport
-  implements AgentChatSdkTransport, AgentChatTransport
-{
+@Injectable({ providedIn: 'root' })
+export class GraphRunAgentChatTransport implements AgentChatSdkTransport, AgentChatTransport {
   /** Complete `reconnectToStream` replays reset the streaming message state. */
   readonly resumeStreamIsReplay = true;
 
@@ -105,9 +100,7 @@ export class GraphRunAgentChatTransport
    * @param {MessagesOptions} options - SDK send request (message list, decaf body, metadata, abort signal).
    * @returns {Promise<ReadableStream<UIMessageChunk>>} Chunk stream for the SDK `Chat` state machine.
    */
-  async sendMessages(
-    options: MessagesOptions,
-  ): Promise<ReadableStream<UIMessageChunk>> {
+  async sendMessages(options: MessagesOptions): Promise<ReadableStream<UIMessageChunk>> {
     const body = (options.body ?? {}) as AgentChatTransportBody;
     const request = requestFromMessages(options.messages, body);
     return this.openStream({
@@ -116,18 +109,15 @@ export class GraphRunAgentChatTransport
       handlers: sideChannelOf(options.metadata) ?? this.sideChannel,
       create: async () => {
         const created = await this.runClient.createRun({
-          ...(isWorkflowDocument(request.workflow)
-            ? { workflow: request.workflow }
-            : {}),
+          ...(isWorkflowDocument(request.workflow) ? { workflow: request.workflow } : {}),
           ...(request.workflowId ? { workflowId: request.workflowId } : {}),
           inputs: {
             message: request.message,
             sessionId: request.sessionId,
             userId: request.userId,
             ...(request.attachments.length ? { attachments: request.attachments } : {}),
-            ...(request.knowledgeSourceIds.length
-              ? { knowledgeBaseIds: request.knowledgeSourceIds }
-              : {}),
+            ...(request.knowledgeSourceIds.length ? { knowledgeBaseIds: request.knowledgeSourceIds } : {}),
+            ...modelInputs(request.modelSelection),
           },
         });
         return { runId: created.runId, eventsUrl: created.eventsUrl };
@@ -144,7 +134,7 @@ export class GraphRunAgentChatTransport
    * @returns {Promise<ReadableStream<UIMessageChunk> | null>} Replay chunk stream, or `null` with no descriptor.
    */
   async reconnectToStream(
-    options: Parameters<ChatTransport<AgentChatUIMessage>["reconnectToStream"]>[0],
+    options: Parameters<ChatTransport<AgentChatUIMessage>['reconnectToStream']>[0]
   ): Promise<ReadableStream<UIMessageChunk> | null> {
     const body = (options.body ?? {}) as AgentChatTransportBody;
     const descriptor = body.descriptor;
@@ -166,10 +156,7 @@ export class GraphRunAgentChatTransport
    * @param {AgentChatTransportHandlers} handlers - Envelope callbacks for the streamed run.
    * @returns {Promise<AgentChatRunDescriptor>} Descriptor of the created run.
    */
-  async send(
-    request: AgentChatSendRequest,
-    handlers: AgentChatTransportHandlers,
-  ): Promise<AgentChatRunDescriptor> {
+  async send(request: AgentChatSendRequest, handlers: AgentChatTransportHandlers): Promise<AgentChatRunDescriptor> {
     const workflow = request.workflow as GraphWorkflowDocument | undefined;
     const created = await this.runClient.createRun({
       ...(workflow ? { workflow } : {}),
@@ -179,9 +166,8 @@ export class GraphRunAgentChatTransport
         sessionId: request.sessionId,
         userId: request.userId,
         ...(request.attachments.length ? { attachments: request.attachments } : {}),
-        ...(request.knowledgeSourceIds.length
-          ? { knowledgeBaseIds: request.knowledgeSourceIds }
-          : {}),
+        ...(request.knowledgeSourceIds.length ? { knowledgeBaseIds: request.knowledgeSourceIds } : {}),
+        ...modelInputs(request.modelSelection),
       },
     });
     void this.stream(created.runId, created.eventsUrl, handlers);
@@ -195,10 +181,7 @@ export class GraphRunAgentChatTransport
    * @param {AgentChatTransportHandlers} handlers - Envelope callbacks for the replayed run.
    * @returns Resolves once the event client is connected.
    */
-  async replay(
-    descriptor: { runId: string; eventsUrl: string },
-    handlers: AgentChatTransportHandlers,
-  ): Promise<void> {
+  async replay(descriptor: { runId: string; eventsUrl: string }, handlers: AgentChatTransportHandlers): Promise<void> {
     return this.stream(descriptor.runId, descriptor.eventsUrl, handlers);
   }
 
@@ -250,7 +233,7 @@ export class GraphRunAgentChatTransport
       }
     };
 
-    const finish = (reason: "stop" | "error" | "other" = "stop"): void => {
+    const finish = (reason: 'stop' | 'error' | 'other' = 'stop'): void => {
       if (!producer) return;
       enqueue(producer.finish(reason));
       if (controllerRef && !closed) {
@@ -264,7 +247,7 @@ export class GraphRunAgentChatTransport
     };
 
     const unsubscribeAbort = (): void => {
-      abortSignal?.removeEventListener("abort", onAbort);
+      abortSignal?.removeEventListener('abort', onAbort);
     };
     const onAbort = (): void => {
       if (runId) {
@@ -272,14 +255,14 @@ export class GraphRunAgentChatTransport
         void this.cancel(runId).catch(() => undefined);
         this.eventClient.disconnect(runId);
       }
-      finish("other");
+      finish('other');
       unsubscribeAbort();
     };
 
     return new ReadableStream<UIMessageChunk>({
       start: (controller) => {
         controllerRef = controller;
-        abortSignal?.addEventListener("abort", onAbort);
+        abortSignal?.addEventListener('abort', onAbort);
         void (async () => {
           try {
             const descriptor = await create();
@@ -308,7 +291,7 @@ export class GraphRunAgentChatTransport
                   lastSequence = envelope.sequence;
                   enqueue(producer?.push(envelope) ?? []);
                 }
-                finish("stop");
+                finish('stop');
                 unsubscribeAbort();
                 this.activeRuns.delete(descriptor.runId);
                 this.eventClient.disconnect(descriptor.runId);
@@ -319,7 +302,7 @@ export class GraphRunAgentChatTransport
             };
             this.eventClient.connect(
               { runId: descriptor.runId, eventsUrl: descriptor.eventsUrl, afterSequence: 0 },
-              subscriber,
+              subscriber
             );
           } catch (err) {
             const error =
@@ -343,7 +326,7 @@ export class GraphRunAgentChatTransport
             });
             enqueue(producer.start());
             enqueue(producer.push(syntheticFailure(errorRunId, error.message)));
-            finish("error");
+            finish('error');
             unsubscribeAbort();
           }
         })();
@@ -364,11 +347,7 @@ export class GraphRunAgentChatTransport
    * Connects the event client for `runId` and forwards envelopes to
    * `handlers` (legacy contract), disconnecting after the terminal envelope.
    */
-  private async stream(
-    runId: string,
-    eventsUrl: string,
-    handlers: AgentChatTransportHandlers,
-  ): Promise<void> {
+  private async stream(runId: string, eventsUrl: string, handlers: AgentChatTransportHandlers): Promise<void> {
     let settled = false;
     const settle = (): void => {
       if (settled) return;
@@ -388,9 +367,7 @@ export class GraphRunAgentChatTransport
     try {
       this.eventClient.connect({ runId, eventsUrl, afterSequence: 0 }, subscriber);
     } catch (err) {
-      handlers.onError(
-        err instanceof GraphBackendUnavailableError ? err : new GraphBackendUnavailableError(),
-      );
+      handlers.onError(err instanceof GraphBackendUnavailableError ? err : new GraphBackendUnavailableError());
       settle();
     }
   }
@@ -409,50 +386,57 @@ export class GraphRunAgentChatTransport
  */
 export function requestFromMessages(
   messages: AgentChatUIMessage[],
-  body: AgentChatTransportBody,
+  body: AgentChatTransportBody
 ): AgentChatSendRequest {
-  const lastUser = [...messages].reverse().find((message) => message.role === "user");
+  const lastUser = [...messages].reverse().find((message) => message.role === 'user');
   const text = lastUser
     ? lastUser.parts
-        .filter((part): part is { type: "text"; text: string } => part.type === "text")
+        .filter((part): part is { type: 'text'; text: string } => part.type === 'text')
         .map((part) => part.text)
-        .join("")
-    : "";
+        .join('')
+    : '';
   const metadata = lastUser?.metadata ?? {};
   return {
     workflow: body.workflow,
     workflowId: body.workflowId,
     message: text,
     attachments: body.attachments ?? metadata.attachments ?? [],
-    knowledgeSourceIds:
-      body.knowledgeSourceIds ?? metadata.knowledgeSourceIds ?? [],
-    sessionId: body.sessionId ?? metadata.sessionId ?? lastUser?.id ?? "",
+    knowledgeSourceIds: body.knowledgeSourceIds ?? metadata.knowledgeSourceIds ?? [],
+    sessionId: body.sessionId ?? metadata.sessionId ?? lastUser?.id ?? '',
     userId: body.userId ?? null,
+    ...(body.modelSelection ? { modelSelection: body.modelSelection } : {}),
+  };
+}
+
+/** Run inputs for the optional model, provider and reasoning-effort selection (omitted when unset). */
+function modelInputs(selection: AgentChatModelSelection | undefined): Record<string, unknown> {
+  return {
+    ...(selection?.model !== undefined ? { model: selection.model } : {}),
+    ...(selection?.provider !== undefined ? { provider: selection.provider } : {}),
+    ...(selection?.reasoningEffort !== undefined ? { reasoningEffort: selection.reasoningEffort } : {}),
   };
 }
 
 /** Reads the per-request decaf side-channel handed over via request metadata. */
 function sideChannelOf(metadata: unknown): AgentChatSideChannelHandlers | undefined {
-  if (!metadata || typeof metadata !== "object") return undefined;
+  if (!metadata || typeof metadata !== 'object') return undefined;
   const candidate = (metadata as { sideChannel?: unknown }).sideChannel;
-  return candidate && typeof candidate === "object"
-    ? (candidate as AgentChatSideChannelHandlers)
-    : undefined;
+  return candidate && typeof candidate === 'object' ? (candidate as AgentChatSideChannelHandlers) : undefined;
 }
 
 /** Builds a terminal failure envelope used when a run cannot be created. */
 function syntheticFailure(runId: string, message: string): GraphRunEventEnvelope {
   return {
     runId,
-    workflowId: "",
+    workflowId: '',
     sequence: 1,
     type: GraphExecutionEventType.WORKFLOW_FAILED,
     timestamp: new Date().toISOString(),
-    error: { name: "Error", message },
+    error: { name: 'Error', message },
   };
 }
 
 /** Narrows an unknown workflow value to a graph workflow document. */
 function isWorkflowDocument(value: unknown): value is GraphWorkflowDocument {
-  return !!value && typeof value === "object";
+  return !!value && typeof value === 'object';
 }

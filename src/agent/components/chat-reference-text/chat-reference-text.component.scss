@@ -2,16 +2,16 @@
   display: inline;
 }
 
-.chat-reference-text {
+.dcf-chat-reference-text {
   white-space: pre-wrap;
   word-break: break-word;
 }
 
-.chat-reference-text__run {
+.dcf-chat-reference-text__run {
   white-space: pre-wrap;
 }
 
-.chat-reference-text__chip {
+.dcf-chat-reference-text__chip {
   display: inline-flex;
   align-items: center;
   gap: 0.2rem;
@@ -29,20 +29,20 @@
   overflow: hidden;
 }
 
-.chat-reference-text__chip--file {
+.dcf-chat-reference-text__chip--file {
   border-color: var(--gx-teal-focus-strong, #2f9e9e);
 }
 
-.chat-reference-text__chip--folder {
+.dcf-chat-reference-text__chip--folder {
   border-style: dashed;
 }
 
-.chat-reference-text__chip--skill {
+.dcf-chat-reference-text__chip--skill {
   border-color: var(--gx-accent, #6b5bd2);
   color: var(--gx-accent, #6b5bd2);
 }
 
-.chat-reference-text__label {
+.dcf-chat-reference-text__label {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

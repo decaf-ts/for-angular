@@ -2,7 +2,7 @@
   display: block;
 }
 
-.chat-skill-row {
+.dcf-chat-skill-row {
   border: 1px solid var(--gx-border-soft);
   border-left: 3px solid var(--gx-teal-focus-strong, #2f9e9e);
   border-radius: 8px;
@@ -11,15 +11,15 @@
   overflow: hidden;
 }
 
-.chat-skill-row[data-state="error"] {
+.dcf-chat-skill-row[data-state="error"] {
   border-left-color: var(--gx-danger, #d9534f);
 }
 
-.chat-skill-row[data-state="ok"] {
+.dcf-chat-skill-row[data-state="ok"] {
   border-left-color: var(--gx-success, #3c9a5f);
 }
 
-.chat-skill-row__trigger {
+.dcf-chat-skill-row__trigger {
   display: flex;
   align-items: center;
   gap: 0.4rem;
@@ -34,25 +34,25 @@
   cursor: pointer;
 }
 
-.chat-skill-row__trigger:disabled {
+.dcf-chat-skill-row__trigger:disabled {
   cursor: default;
 }
 
-.chat-skill-row__trigger:focus-visible {
+.dcf-chat-skill-row__trigger:focus-visible {
   outline: 2px solid var(--gx-teal-focus-strong, #2f9e9e);
   outline-offset: -2px;
 }
 
-.chat-skill-row__label {
+.dcf-chat-skill-row__label {
   font-weight: 600;
   color: var(--gx-text-strong);
 }
 
-.chat-skill-row__separator {
+.dcf-chat-skill-row__separator {
   opacity: 0.5;
 }
 
-.chat-skill-row__name {
+.dcf-chat-skill-row__name {
   font-family: var(--gx-font-mono, ui-monospace, monospace);
   color: var(--gx-text-strong);
   overflow: hidden;
@@ -61,11 +61,11 @@
   max-width: 22rem;
 }
 
-.chat-skill-row__name--running {
+.dcf-chat-skill-row__name--running {
   opacity: 0.75;
 }
 
-.chat-skill-row__status {
+.dcf-chat-skill-row__status {
   margin-left: auto;
   display: inline-flex;
   align-items: center;
@@ -75,28 +75,28 @@
   opacity: 0.8;
 }
 
-.chat-skill-row__chevron {
+.dcf-chat-skill-row__chevron {
   flex: none;
 }
 
-.chat-skill-row__error {
+.dcf-chat-skill-row__error {
   margin: 0;
   padding: 0 0.6rem 0.45rem;
   color: var(--gx-danger, #d9534f);
   font-size: 0.78rem;
 }
 
-.chat-skill-row__instructions {
+.dcf-chat-skill-row__instructions {
   border-top: 1px solid var(--gx-border-soft);
   padding: 0.5rem 0.6rem;
   background: var(--gx-surface, rgba(0, 0, 0, 0.02));
 }
 
-.chat-skill-row__instructions[data-state="error"] {
+.dcf-chat-skill-row__instructions[data-state="error"] {
   border-top-color: var(--gx-danger, #d9534f);
 }
 
-.chat-skill-row__body {
+.dcf-chat-skill-row__body {
   margin: 0;
   max-height: 18rem;
   overflow: auto;

@@ -1,94 +1,30 @@
-<article
-  class="chat-history-item"
-  [class.chat-history-item--active]="active()"
-  [class.chat-history-item--confirming]="confirming()"
-  [attr.data-chat-id]="entry().id"
->
-  <div class="chat-history-item__row">
-    <button
-      type="button"
-      class="chat-history-item__main"
-      [attr.aria-current]="active() ? 'true' : null"
-      (click)="onOpen()"
-    >
-      <span class="chat-history-item__icon" aria-hidden="true">
-        <ngx-decaf-chat-icon name="bot" [size]="16" />
-      </span>
-
-      <span class="chat-history-item__body">
-        <span class="chat-history-item__title">
-          {{ title() || ("agent.chat.history.untitled" | translateFallback: "Untitled chat") }}
-        </span>
-
-        @if (preview()) {
-          <span class="chat-history-item__preview">{{ preview() }}</span>
-        }
-
-        <span class="chat-history-item__meta">
-          @if (entry().updatedAt; as updatedAt) {
-            <time class="chat-history-item__time" [attr.datetime]="updatedAt">
-              {{ updatedAt | date: "short" }}
-            </time>
-          }
-
-          @if (entry().messageCount; as count) {
-            <span class="chat-history-item__count">
-              {{ count }}
-              {{ (count === 1 ? "agent.chat.history.item.message" : "agent.chat.history.item.messages") | translateFallback: (count === 1 ? "message" : "messages") }}
-            </span>
-          }
-
-          <span
-            class="chat-history-item__visibility"
-            [attr.data-visibility]="visibility()"
-            [attr.title]="sharedWith().length ? sharedWith().join(', ') : null"
-          >
-            <span class="chat-history-item__visibility-dot" aria-hidden="true"></span>
-            {{ visibilityKey() | translateFallback: visibilityFallback() }}
+<article [ngClass]="[theme.root, active() ? theme.active : confirming() ? theme.confirming : theme.defaultState]" [attr.data-chat-id]="entry().id" [attr.aria-current]="active() ? 'true' : null">
+  <div [ngClass]="theme.row">
+    <ngx-decaf-button [unstyled]="true" [className]="theme.main" (clickEvent)="handleOpen()">
+      <span [ngClass]="theme.icon" aria-hidden="true"><ngx-decaf-chat-icon name="bot" [size]="16" /></span>
+      <span [ngClass]="theme.body">
+        <span [ngClass]="theme.title">{{ title() || ('component.agent.history_item.untitled' | translate) }}</span>
+        @if (preview()) { <span [ngClass]="theme.preview">{{ preview() }}</span> }
+        <span [ngClass]="theme.meta">
+          @if (entry().updatedAt; as updatedAt) { <time [ngClass]="theme.time" [attr.datetime]="updatedAt">{{ updatedAt | date: 'short' }}</time> }
+          @if (entry().messageCount; as count) { <span [ngClass]="theme.count">{{ count }} {{ (count === 1 ? 'component.agent.history_item.message' : 'component.agent.history_item.messages') | translate }}</span> }
+          <span [ngClass]="theme.visibility" [attr.data-visibility]="visibility()" [attr.title]="sharedWith().length ? sharedWith().join(', ') : null">
+            <span [ngClass]="theme.visibilityDot" aria-hidden="true"></span>{{ ('component.agent.history_item.visibility.' + visibility()) | translate }}
           </span>
         </span>
       </span>
-    </button>
-
-    <button
-      type="button"
-      class="chat-history-item__delete"
-      [disabled]="deleting()"
-      [attr.aria-label]="('agent.chat.history.item.delete' | translateFallback: 'Delete chat') + ': ' + title()"
-      (click)="onDelete()"
-    >
-      @if (deleting()) {
-        <ngx-decaf-chat-icon name="loader" [size]="15" />
-      } @else {
-        <ngx-decaf-chat-icon name="trash" [size]="15" />
-      }
-    </button>
+    </ngx-decaf-button>
+    <ngx-decaf-button [unstyled]="true" [className]="theme.delete" [aria-label]="('component.agent.history_item.delete' | translate) + ': ' + title()" [disabled]="deleting()" (clickEvent)="handleDelete()">
+      @if (deleting()) { <ngx-decaf-spinner className="h-4 w-4" [label]="'component.agent.history_item.deleting' | translate" /> }
+      @else { <ngx-decaf-icon name="trash" size="small" aria-hidden="true" /> }
+    </ngx-decaf-button>
   </div>
-
   @if (confirming()) {
-    <div
-      class="chat-history-item__confirm"
-      role="alertdialog"
-      [attr.aria-label]="'agent.chat.history.item.confirm' | translateFallback: 'Delete this chat?'"
-    >
-      <p class="chat-history-item__confirm-text">
-        {{ "agent.chat.history.item.confirm" | translateFallback: "Delete this chat?" }}
-      </p>
-      <div class="chat-history-item__confirm-actions">
-        <button
-          type="button"
-          class="chat-history-item__confirm-button chat-history-item__confirm-button--danger"
-          (click)="onConfirm()"
-        >
-          {{ "agent.chat.history.item.confirmDelete" | translateFallback: "Delete" }}
-        </button>
-        <button
-          type="button"
-          class="chat-history-item__confirm-button"
-          (click)="onCancel()"
-        >
-          {{ "agent.chat.history.item.cancel" | translateFallback: "Cancel" }}
-        </button>
+    <div [ngClass]="theme.confirm" role="alertdialog" [attr.aria-label]="'component.agent.history_item.confirm' | translate">
+      <p [ngClass]="theme.confirmText">{{ 'component.agent.history_item.confirm' | translate }}</p>
+      <div [ngClass]="theme.confirmActions">
+        <ngx-decaf-button [unstyled]="true" [className]="theme.confirmDelete" (clickEvent)="handleConfirm()">{{ 'component.agent.history_item.confirm_delete' | translate }}</ngx-decaf-button>
+        <ngx-decaf-button [unstyled]="true" [className]="theme.cancel" (clickEvent)="handleCancel()">{{ 'component.agent.history_item.cancel' | translate }}</ngx-decaf-button>
       </div>
     </div>
   }

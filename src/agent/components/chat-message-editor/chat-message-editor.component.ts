@@ -1,31 +1,26 @@
-import {
-  AfterViewInit,
-  Component,
-  ElementRef,
-  computed,
-  inject,
-  input,
-  linkedSignal,
-  output,
-  signal,
-  viewChild,
-} from "@angular/core";
-import { AgentTranslateFallbackPipe } from "../../i18n/agent-translate-fallback.pipe";
-import { AgentChatService } from "../../services/AgentChatService";
-import type { AgentChatMessageEdit, AgentChatMessageView } from "../../types";
-import { ChatIconComponent } from "../chat-icon/chat-icon.component";
+import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, input, linkedSignal, model, output, signal, untracked } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
+import { AngularEngineKeys, DcfButtonComponent, DcfIconComponent, DcfTextAreaComponent, Dynamic, NgxMediaService } from '@decaf-ts/for-angular';
+import type { IDecafComponent } from '@decaf-ts/for-angular';
+import { AgentChatService } from '../../services/AgentChatService';
+import type { AgentChatMessageEdit, AgentChatMessageView } from '../../types';
+import { chatMessageEditorTheme } from './theme';
 
 let editorSequence = 0;
 
 /** Inline message editor: drafts new text, saves through `AgentChatService.editMessage` when available, and emits the edit payload. Supports Escape to cancel and Ctrl/Cmd+Enter to save. */
+@Dynamic()
 @Component({
-  selector: "ngx-decaf-chat-message-editor",
-  templateUrl: "./chat-message-editor.component.html",
-  styleUrls: ["./chat-message-editor.component.scss"],
-  imports: [ChatIconComponent, AgentTranslateFallbackPipe],
-  standalone: true,
+  selector: 'ngx-decaf-chat-message-editor', standalone: true,
+  imports: [CommonModule, DcfButtonComponent, DcfIconComponent, DcfTextAreaComponent, TranslatePipe],
+  templateUrl: './chat-message-editor.component.html', styleUrl: './chat-message-editor.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ChatMessageEditorComponent implements AfterViewInit {
+export class DcfChatMessageEditorComponent implements IDecafComponent {
+  readonly theme = chatMessageEditorTheme;
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly mediaService = inject(NgxMediaService);
   /** Message being edited. */
   readonly message = input<AgentChatMessageView | null>(null);
   /** Explicit message id used when no message object is supplied. */
@@ -42,6 +37,7 @@ export class ChatMessageEditorComponent implements AfterViewInit {
   /** Emits the id of the message whose edit was cancelled. */
   // eslint-disable-next-line @angular-eslint/no-output-native -- Public event name is already in use.
   readonly cancel = output<string>();
+  readonly className = input(''); readonly uid = input(''); readonly locale = model(''); readonly refreshing = model(false); readonly enableDarkMode = input(true);
 
   /** Current draft text. */
   readonly draft = linkedSignal(
@@ -55,9 +51,8 @@ export class ChatMessageEditorComponent implements AfterViewInit {
   readonly error = signal<string | null>(null);
 
   /** Stable id linking the editor label and textarea. */
-  readonly textareaId = `agent-chat-message-editor-${++editorSequence}`;
-  /** Editor textarea element. */
-  readonly textarea = viewChild<ElementRef<HTMLTextAreaElement>>("textarea");
+  readonly textareaId = computed(() => this.uid() || `dcf-chat-message-editor-${editorSequence}`);
+  readonly elementClass = computed(() => `${this.theme.root} ${this.className()}`.trim());
 
   private readonly service = inject(AgentChatService, { optional: true });
 
@@ -74,39 +69,42 @@ export class ChatMessageEditorComponent implements AfterViewInit {
     () => !this.running() && !this.saving() && this.draft().trim().length > 0,
   );
 
-  /** Focuses the textarea when `autoFocus` is enabled. */
-  ngAfterViewInit(): void {
-    if (!this.autoFocus()) return;
-    this.textarea()?.nativeElement.focus();
+  constructor() {
+    editorSequence++;
+    effect(() => {
+      const isDark = this.enableDarkMode() && this.mediaService.isDarkModeSignal();
+      untracked(() => this.mediaService.toggleClass(this.host, AngularEngineKeys.DARK_PALETTE_CLASS, isDark));
+    });
   }
 
   /** Updates the draft and dirty state. */
-  onInput(value: string): void {
-    this.draft.set(value);
-    this.dirty.set(value !== this.original());
+  handleInput(value: unknown): void {
+    const text = typeof value === 'string' ? value : '';
+    this.draft.set(text);
+    this.dirty.set(text !== this.original());
   }
 
   /** Prevents native submission and saves the draft. */
-  onSubmit(event: Event): void {
+  handleSubmit(event: Event): void {
     event.preventDefault();
-    void this.saveEdit();
+    void this.handleSave();
   }
 
   /** Handles Escape and Ctrl/Cmd+Enter shortcuts. */
-  onKeydown(event: KeyboardEvent): void {
+  handleKeydown(event: KeyboardEvent): void {
     if (event.key === "Escape") {
       event.preventDefault();
-      this.cancelEdit();
+      this.handleCancel();
       return;
     }
     if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
       event.preventDefault();
-      void this.saveEdit();
+      void this.handleSave();
     }
   }
 
   /** Persists the edit through the optional chat service and emits it. */
-  async saveEdit(): Promise<void> {
+  async handleSave(): Promise<void> {
     if (!this.canSave()) return;
     const messageId = this.targetId();
     const text = this.draft().trim();
@@ -126,7 +124,7 @@ export class ChatMessageEditorComponent implements AfterViewInit {
   }
 
   /** Resets the draft and emits the cancel event. */
-  cancelEdit(): void {
+  handleCancel(): void {
     if (this.saving()) return;
     this.draft.set(this.original());
     this.dirty.set(false);

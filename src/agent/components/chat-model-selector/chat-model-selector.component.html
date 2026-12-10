@@ -1,78 +1,262 @@
-<div class="chat-model-selector">
+<div
+  [class]="elementClass()"
+  [attr.data-uid]="uid()"
+>
   <button
     type="button"
-    class="chat-model-selector__trigger"
-    data-action="trigger"
+    [class]="theme.trigger"
     [disabled]="disabled()"
     [attr.aria-expanded]="isOpen()"
-    aria-haspopup="listbox"
+    [attr.aria-label]="ariaLabel() || null"
+    aria-haspopup="menu"
+    data-action="trigger"
     (click)="toggle()"
   >
-    <span class="chat-model-selector__label">
-      {{ "agent.chat.modelSelector.label" | translateFallback: "Model" }}:
+    <span [class]="theme.label">
+      {{ 'component.agent.model_selector.label' | translate }}:
     </span>
-    @if (selected(); as model) {
-      <span class="chat-model-selector__current">{{ model.name }}</span>
-      @if (model.provider) {
-        <span class="chat-model-selector__provider">{{ model.provider }}</span>
-      }
-    } @else {
-      <span class="chat-model-selector__placeholder">
-        {{ "agent.chat.modelSelector.trigger" | translateFallback: "Select model" }}
-      </span>
-    }
-    <ngx-decaf-chat-icon name="chevron-down" [size]="14" />
+    <ngx-decaf-chat-icon
+      name="bolt"
+      [size]="16"
+      aria-hidden="true"
+    />
+    <span
+      [class]="
+        selected()
+          ? theme.current
+          : theme.placeholder
+      "
+    >
+      {{
+        selected()?.name ??
+          ('component.agent.model_selector.trigger' | translate)
+      }}
+    </span>
+    <ngx-decaf-chat-icon
+      name="chevron-down"
+      [size]="14"
+      aria-hidden="true"
+    />
   </button>
 
   @if (isOpen()) {
-    <div class="chat-model-selector__panel">
-      <input
-        #searchField
-        type="search"
-        class="chat-model-selector__search"
-        data-role="search"
-        [value]="search()"
-        [attr.placeholder]="'agent.chat.modelSelector.search' | translateFallback: 'Search models…'"
-        [attr.aria-label]="'agent.chat.modelSelector.search' | translateFallback: 'Search models…'"
-        (input)="onSearchInput($event)"
-        (keydown)="onPanelKeydown($event)"
-      />
-
-      <div
-        class="chat-model-selector__list"
-        role="listbox"
-        [attr.aria-label]="'agent.chat.modelSelector.label' | translateFallback: 'Model'"
-      >
-        @if (filtered().length > 0) {
-          @for (model of filtered(); track model.id; let index = $index) {
+    <div
+      [class]="theme.panel"
+      role="menu"
+      [attr.aria-label]="'component.agent.model_selector.label' | translate"
+      (keydown)="onPanelKeydown($event)"
+    >
+      @if (pane() === 'root') {
+        <button
+          type="button"
+          role="menuitem"
+          [class]="theme.row"
+          (click)="showPane('model')"
+        >
+          <span [class]="theme.rowLabel">
+            {{ 'component.agent.model_selector.model' | translate }}
+          </span>
+          <span [class]="theme.rowValue">
+            {{
+              selected()?.name ??
+                ('component.agent.model_selector.trigger' | translate)
+            }}
+          </span>
+          <ngx-decaf-chat-icon
+            name="chevron-right"
+            [size]="14"
+            aria-hidden="true"
+          />
+        </button>
+        @if (selected()?.reasoning; as reasoning) {
+          <button
+            type="button"
+            role="menuitem"
+            [class]="theme.row"
+            (click)="showPane('effort')"
+          >
+            <span [class]="theme.rowLabel">
+              {{ 'component.agent.model_selector.effort' | translate }}
+            </span>
+            <span [class]="theme.rowValue">
+              {{
+                currentEffort()?.name ??
+                  (reasoning.defaultEffort
+                    ? ''
+                    : ('component.agent.model_selector.provider_default'
+                      | translate))
+              }}
+            </span>
+            <ngx-decaf-chat-icon
+              name="chevron-right"
+              [size]="14"
+              aria-hidden="true"
+            />
+          </button>
+        }
+      } @else if (pane() === 'model') {
+        <div [class]="theme.header">
+          <button
+            type="button"
+            [class]="theme.back"
+            (click)="goToRoot()"
+          >
+            <span [class]="theme.backIcon">
+              <ngx-decaf-chat-icon
+                name="chevron-left"
+                [size]="14"
+                aria-hidden="true"
+              />
+            </span>
+            <span [class]="theme.paneTitle">
+              {{ 'component.agent.model_selector.model' | translate }}
+            </span>
+          </button>
+        </div>
+        <ngx-decaf-input
+          type="search"
+          size="small"
+          [className]="theme.searchField"
+          name="model-search"
+          [label]="'component.agent.model_selector.search'"
+          [placeholder]="'component.agent.model_selector.search'"
+          [value]="search()"
+          data-role="search"
+          (inputEvent)="onSearchInput($event.value)"
+        />
+        <div [class]="theme.list">
+          @if (hasModelMatches()) {
+            @for (group of providerGroups(); track group.name) {
+              <div
+                role="group"
+                [attr.aria-label]="
+                  group.name.startsWith('component.')
+                    ? (group.name | translate)
+                    : group.name
+                "
+                [class]="theme.group"
+              >
+                <div [class]="theme.groupTitle">
+                  {{
+                    group.name.startsWith('component.')
+                      ? (group.name | translate)
+                      : group.name
+                  }}
+                </div>
+                @for (item of group.models; track item.id) {
+                  <button
+                    type="button"
+                    role="menuitem"
+                    [class]="theme.row"
+                    [attr.aria-current]="
+                      selected()?.id === item.id ? 'true' : null
+                    "
+                    [attr.data-model-id]="item.id"
+                    (click)="selectModel(item)"
+                  >
+                    <span [class]="theme.rowCheck">
+                      @if (selected()?.id === item.id) {
+                        <ngx-decaf-chat-icon
+                          name="check"
+                          [size]="16"
+                          aria-hidden="true"
+                        />
+                      }
+                    </span>
+                    <span [class]="theme.optionLabel">
+                      {{ item.name }}
+                    </span>
+                  </button>
+                }
+              </div>
+            }
+          } @else {
+            <div
+              role="status"
+              [class]="theme.empty"
+            >
+              <ngx-decaf-empty-state
+                [title]="'component.agent.model_selector.no_matching'"
+                [showIcon]="false"
+                [className]="theme.emptyState"
+              />
+            </div>
+          }
+        </div>
+      } @else {
+        <div [class]="theme.header">
+          <button
+            type="button"
+            [class]="theme.back"
+            (click)="goToRoot()"
+          >
+            <span [class]="theme.backIcon">
+              <ngx-decaf-chat-icon
+                name="chevron-left"
+                [size]="14"
+                aria-hidden="true"
+              />
+            </span>
+            <span [class]="theme.paneTitle">
+              {{ 'component.agent.model_selector.effort' | translate }}
+            </span>
+          </button>
+        </div>
+        <div [class]="theme.list">
+          @if (!selected()?.reasoning?.defaultEffort) {
             <button
               type="button"
-              class="chat-model-selector__option"
-              role="option"
-              [class.chat-model-selector__option--active]="activeIndex() === index"
-              [attr.aria-selected]="selected()?.id === model.id"
-              [attr.data-model-id]="model.id"
-              tabindex="-1"
-              (mousemove)="setActive(index)"
-              (click)="selectModel(model)"
+              role="menuitem"
+              [class]="theme.row"
+              [attr.aria-current]="effort() ? null : 'true'"
+              (click)="selectEffort(undefined)"
             >
-              <span class="chat-model-selector__name">{{ model.name }}</span>
-              @if (model.description) {
-                <span class="chat-model-selector__description">
-                  {{ model.description }}
-                </span>
-              }
-              @if (model.provider) {
-                <span class="chat-model-selector__provider">{{ model.provider }}</span>
-              }
+              <span [class]="theme.rowCheck">
+                @if (!effort()) {
+                  <ngx-decaf-chat-icon
+                    name="check"
+                    [size]="16"
+                    aria-hidden="true"
+                  />
+                }
+              </span>
+              <span [class]="theme.optionLabel">
+                {{
+                  'component.agent.model_selector.provider_default' | translate
+                }}
+              </span>
             </button>
           }
-        } @else {
-          <p class="chat-model-selector__empty" role="status">
-            {{ "agent.chat.modelSelector.empty" | translateFallback: "No models match your search." }}
-          </p>
-        }
-      </div>
+          @for (item of efforts(); track item.id) {
+            <button
+              type="button"
+              role="menuitem"
+              [class]="theme.row"
+              [attr.aria-current]="
+                (effort() ?? selected()?.reasoning?.defaultEffort) === item.id
+                  ? 'true'
+                  : null
+              "
+              (click)="selectEffort(item.id)"
+            >
+              <span [class]="theme.rowCheck">
+                @if (
+                  (effort() ?? selected()?.reasoning?.defaultEffort) === item.id
+                ) {
+                  <ngx-decaf-chat-icon
+                    name="check"
+                    [size]="16"
+                    aria-hidden="true"
+                  />
+                }
+              </span>
+              <span [class]="theme.optionLabel">
+                {{ item.name }}
+              </span>
+            </button>
+          }
+        </div>
+      }
     </div>
   }
 </div>

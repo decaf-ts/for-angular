@@ -1,94 +1,68 @@
 <section
-  class="chat-artifact-document"
+  [class]="elementClass()"
   [attr.data-status]="effectiveStatus()"
   [attr.aria-busy]="effectiveStatus() === 'loading' ? 'true' : null"
-  [attr.aria-label]="'agent.chat.artifact.document.label' | translateFallback: 'Document artifact'"
+  [attr.aria-label]="'component.agent.artifact_document.label' | translate"
 >
-  <header class="chat-artifact-document__header">
-    <span class="chat-artifact-document__tool">
+  <header [class]="theme.header">
+    <span [class]="theme.tool">
       <ngx-decaf-chat-icon name="file" [size]="13" />
-      {{ "agent.chat.artifact.document.toolCall" | translateFallback: "Tool call" }}
-      @if (toolName()) {
-        <code class="chat-artifact-document__tool-name">{{ toolName() }}</code>
-      }
+      {{ 'component.agent.artifact_document.tool_call' | translate }}
+      @if (toolName()) { <code [class]="theme.toolName">{{ toolName() }}</code> }
     </span>
-    <span class="chat-artifact-document__status">
-      {{ ("agent.chat.artifact.document.status." + effectiveStatus()) | translateFallback: effectiveStatus() }}
+    <span [class]="theme.status + ' ' + theme.statusState[effectiveStatus()]">
+      {{ ('component.agent.artifact_document.status.' + effectiveStatus()) | translate }}
     </span>
   </header>
 
   @switch (effectiveStatus()) {
-    @case ("loading") {
+    @case ('loading') {
       <ngx-decaf-chat-artifact-skeleton
-        variant="full"
-        [lines]="3"
-        [label]="'agent.chat.artifact.document.loading' | translateFallback: 'Fetching document…'"
+        variant="full" [lines]="3"
+        [label]="'component.agent.artifact_document.loading' | translate"
       />
     }
-    @case ("failed") {
-      <div class="chat-artifact-document__error" role="alert">
-        <span class="chat-artifact-document__error-icon" aria-hidden="true">
-          <ngx-decaf-chat-icon name="x" [size]="16" />
-        </span>
-        <p class="chat-artifact-document__error-message">{{ errorMessage() }}</p>
+    @case ('failed') {
+      <div [class]="theme.error" role="alert">
+        <span [class]="theme.errorIcon" aria-hidden="true"><ngx-decaf-chat-icon name="x" [size]="16" /></span>
+        <p [class]="theme.errorMessage">{{ errorMessage() || ('component.agent.artifact_document.error' | translate) }}</p>
         @if (documentId() && loader()) {
-          <button
-            type="button"
-            class="chat-artifact-document__retry"
-            (click)="reload()"
-          >
-            {{ "agent.chat.artifact.document.retry" | translateFallback: "Retry" }}
-          </button>
+          <ngx-decaf-button type="button" [className]="theme.retry" (clickEvent)="reload()">
+            {{ 'component.agent.artifact_document.retry' | translate }}
+          </ngx-decaf-button>
         }
       </div>
     }
-    @case ("succeeded") {
+    @case ('succeeded') {
       @if (effectiveDocument(); as document) {
-        <article class="chat-artifact-document__preview">
-          <header class="chat-artifact-document__preview-header">
-            <span
-              class="chat-artifact-document__kind"
-              [attr.data-kind]="document.kind"
-            >
-              {{ kindLabelKey(document) | translateFallback: document.kind }}
+        <article [class]="theme.preview">
+          <header [class]="theme.previewHeader">
+            <span [class]="theme.kind + ' ' + theme.kindState[document.kind]" [attr.data-kind]="document.kind">
+              {{ kindLabelKey(document) | translate }}
             </span>
-            <h4 class="chat-artifact-document__title">{{ document.title }}</h4>
-            @if (document.version) {
-              <span class="chat-artifact-document__version">v{{ document.version }}</span>
-            }
+            <h4 [class]="theme.title">{{ document.title }}</h4>
+            @if (document.version) { <span [class]="theme.version">v{{ document.version }}</span> }
           </header>
-          @if (document.kind === "image" && (document.url || document.content)) {
+          @if (document.kind === 'image' && (document.url || document.content)) {
             @if (imageUrl(); as url) {
-              <img
-                class="chat-artifact-document__image"
-                [src]="url"
-                [alt]="document.title"
-              />
+              <img [class]="theme.image" [src]="url" [alt]="document.title" />
             } @else {
-              <p class="chat-artifact-document__empty">
-                {{ "agent.chat.artifact.document.empty" | translateFallback: "The document is empty." }}
-              </p>
+              <ngx-decaf-empty-state [title]="'component.agent.artifact_document.empty'" icon="file" [className]="theme.empty" />
             }
           } @else if (document.content) {
-            <pre class="chat-artifact-document__content">{{ previewOf(document) }}</pre>
+            <pre [class]="theme.content">{{ previewOf(document) }}</pre>
           } @else {
-            <p class="chat-artifact-document__empty">
-              {{ "agent.chat.artifact.document.empty" | translateFallback: "The document is empty." }}
-            </p>
+            <ngx-decaf-empty-state [title]="'component.agent.artifact_document.empty'" icon="file" [className]="theme.empty" />
           }
         </article>
       } @else {
-        <p class="chat-artifact-document__empty">
-          {{ "agent.chat.artifact.document.empty" | translateFallback: "The document is empty." }}
-        </p>
+        <ngx-decaf-empty-state [title]="'component.agent.artifact_document.empty'" icon="file" [className]="theme.empty" />
       }
     }
     @default {
-      <div class="chat-artifact-document__placeholder">
+      <div [class]="theme.placeholder" role="status">
         <ngx-decaf-chat-icon name="loader" [size]="16" />
-        <span>
-          {{ "agent.chat.artifact.document.pending" | translateFallback: "Waiting for the tool result…" }}
-        </span>
+        <span>{{ 'component.agent.artifact_document.pending' | translate }}</span>
       </div>
     }
   }

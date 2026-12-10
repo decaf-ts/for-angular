@@ -1,30 +1,31 @@
-import {
-  Component,
-  DestroyRef,
-  computed,
-  inject,
-  input,
-  linkedSignal,
-  output,
-  signal,
-} from "@angular/core";
-import { AgentTranslateFallbackPipe } from "../../i18n/agent-translate-fallback.pipe";
+import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, effect, inject, input, linkedSignal, model, output, signal, untracked } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
+import { AngularEngineKeys, DcfButtonComponent, Dynamic, NgxMediaService, generateRandomValue } from '@decaf-ts/for-angular';
+import type { IDecafComponent } from '@decaf-ts/for-angular';
 import type {
   AgentChatMessageVoteChange,
   AgentChatRole,
   AgentChatVote,
 } from "../../types";
-import { ChatIconComponent } from "../chat-icon/chat-icon.component";
+import { DcfChatIconComponent } from "../chat-icon/chat-icon.component";
+import { chatMessageActionsTheme } from './theme';
+import type { IChatMessageActionsTheme } from './theme';
 
 /** Per-message action bar: copy, vote, edit, and delete, with role-aware defaults and a temporary copied state. */
+@Dynamic()
 @Component({
   selector: "ngx-decaf-chat-message-actions",
   templateUrl: "./chat-message-actions.component.html",
-  styleUrls: ["./chat-message-actions.component.scss"],
-  imports: [ChatIconComponent, AgentTranslateFallbackPipe],
+  styleUrl: './chat-message-actions.component.scss',
+  imports: [CommonModule, TranslatePipe, DcfButtonComponent, DcfChatIconComponent],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ChatMessageActionsComponent {
+export class DcfChatMessageActionsComponent implements IDecafComponent {
+  protected readonly theme: IChatMessageActionsTheme = chatMessageActionsTheme;
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly mediaService = inject(NgxMediaService);
   /** Id of the message the actions apply to. */
   readonly messageId = input<string>("");
   /** Role of the message author, driving default capabilities. */
@@ -45,6 +46,11 @@ export class ChatMessageActionsComponent {
   readonly canDelete = input<boolean | null>(null);
   /** Whether the action bar remains visible without hover/focus. */
   readonly persistent = input<boolean>(false);
+  readonly className = input('');
+  readonly uid = input(`dcf-chat-message-actions-${generateRandomValue()}`);
+  readonly locale = model('');
+  readonly refreshing = model(false);
+  readonly enableDarkMode = input(true);
 
   /** Emits the copied text. */
   // eslint-disable-next-line @angular-eslint/no-output-native -- Public event name is already in use.
@@ -75,11 +81,16 @@ export class ChatMessageActionsComponent {
   );
   /** Effective delete capability. */
   readonly canDeleteNow = computed(() => this.canDelete() ?? true);
+  readonly elementClass = computed(() => `${chatMessageActionsTheme.root} ${this.persistent() ? chatMessageActionsTheme.state.persistent : ''} ${this.className()}`);
 
   private readonly destroyRef = inject(DestroyRef);
   private copiedTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
+    effect(() => {
+      const dark = this.enableDarkMode() && this.mediaService.isDarkModeSignal();
+      untracked(() => this.mediaService.toggleClass(this.host, AngularEngineKeys.DARK_PALETTE_CLASS, dark));
+    });
     this.destroyRef.onDestroy(() => {
       if (this.copiedTimer) clearTimeout(this.copiedTimer);
     });

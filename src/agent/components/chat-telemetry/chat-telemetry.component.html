@@ -1,99 +1,88 @@
-<section class="chat-telemetry" [attr.aria-label]="title() || ('agent.chat.telemetry.title' | translateFallback: 'Run telemetry')">
-  <button
-    type="button"
-    class="chat-telemetry__trigger"
-    [attr.aria-expanded]="expanded()"
-    [attr.aria-controls]="contentId"
-    (click)="onTrigger()"
-  >
+<section [ngClass]="elementClass()" [attr.aria-label]="title() || ('component.agent.chat_telemetry.title' | translate)">
+  <ngx-decaf-button type="button" [unstyled]="true" [className]="theme.trigger"
+    [ariaLabel]="title() || ('component.agent.chat_telemetry.title' | translate)" [ariaExpanded]="expanded()"
+    [ariaControls]="contentId()" (clickEvent)="handleToggle()">
     <ngx-decaf-chat-icon name="info" [size]="15" />
-    <span class="chat-telemetry__title">
-      {{ title() || ("agent.chat.telemetry.title" | translateFallback: "Run telemetry") }}
-    </span>
-    <span class="chat-telemetry__count">{{ roundtrips().length }}</span>
-    <ngx-decaf-chat-icon
-      class="chat-telemetry__chevron"
-      [name]="expanded() ? 'chevron-up' : 'chevron-down'"
-      [size]="15"
-    />
-  </button>
-
+    <span [ngClass]="theme.title">{{ title() || ('component.agent.chat_telemetry.title' | translate) }}</span>
+    <span [ngClass]="theme.count">{{ roundtrips().length }}</span>
+    <ngx-decaf-icon [name]="expanded() ? 'chevron-up' : 'chevron-down'" [size]="15" />
+  </ngx-decaf-button>
   @if (expanded()) {
-    <div class="chat-telemetry__content" [id]="contentId" role="region" [attr.aria-label]="'agent.chat.telemetry.title' | translateFallback: 'Run telemetry'">
+    <div [ngClass]="theme.content" [id]="contentId()" role="region" [attr.aria-label]="title() || ('component.agent.chat_telemetry.title' | translate)">
       @if (hasRows()) {
-        <ul class="chat-telemetry__rows">
+          <ul [ngClass]="theme.rows">
           @for (row of roundtrips(); track row.runId) {
-            <li class="chat-telemetry__row" [attr.data-status]="row.status" [attr.data-replayed]="row.replayed ? 'true' : null">
-              <div class="chat-telemetry__summary">
-                <span class="chat-telemetry__run">{{ row.runId }}</span>
+            <li [ngClass]="theme.row" [attr.data-status]="row.status" [attr.data-replayed]="row.replayed ? 'true' : null">
+              <div [ngClass]="theme.summary">
+                <span [ngClass]="theme.run">{{ row.runId }}</span>
                 @if (durationOf(row); as duration) {
-                  <span class="chat-telemetry__duration">
+                  <span [ngClass]="theme.duration">
                     {{ duration.value }}
-                    {{ duration.unitKey | translateFallback: duration.unitFallback }}
+                    {{ duration.unitKey | translate }}
                   </span>
                 }
-                <span class="chat-telemetry__status">
-                  {{ ("agent.chat.status." + row.status) | translateFallback: row.status }}
+                <span [ngClass]="[theme.status, handleStatusTone(row.status)]">
+                  {{ ('component.agent.chat_telemetry.status.' + row.status) | translate }}
                 </span>
                 @if (row.replayed) {
-                  <span class="chat-telemetry__replayed">
-                    {{ "agent.chat.telemetry.replayed" | translateFallback: "Replayed" }}
+                  <span [ngClass]="theme.replayed">
+                    {{ 'component.agent.chat_telemetry.replayed' | translate }}
                   </span>
                 }
-                <span class="chat-telemetry__nodes">
+                <span [ngClass]="theme.nodes">
                   {{ row.completedNodeCount ?? 0 }}/{{ row.nodeCount ?? 0 }}
                 </span>
                 @if (row.totalTokens !== undefined) {
-                  <span class="chat-telemetry__tokens">
+                  <span [ngClass]="theme.tokens">
                     {{ row.totalTokens }}
-                    {{ "agent.chat.telemetry.tokensShort" | translateFallback: "tokens" }}
+                    {{ 'component.agent.chat_telemetry.tokens_short' | translate }}
                   </span>
                 }
               </div>
 
               @if (row.error?.message) {
-                <p class="chat-telemetry__error" role="alert">{{ row.error?.message }}</p>
+                <p [ngClass]="theme.error" role="alert">{{ row.error?.message }}</p>
               }
 
               @if (hasMetadata(row)) {
-                <dl class="chat-telemetry__metadata">
+                <dl [ngClass]="theme.metadata">
                   @if (row.functionId) {
-                    <div class="chat-telemetry__meta">
-                      <dt>{{ "agent.chat.telemetry.functionId" | translateFallback: "Function" }}</dt>
+                    <div [ngClass]="theme.meta">
+                      <dt>{{ 'component.agent.chat_telemetry.function_id' | translate }}</dt>
                       <dd>{{ row.functionId }}</dd>
                     </div>
                   }
                   @if (row.traceId) {
-                    <div class="chat-telemetry__meta">
-                      <dt>{{ "agent.chat.telemetry.traceId" | translateFallback: "Trace" }}</dt>
-                      <dd class="chat-telemetry__mono">{{ row.traceId }}</dd>
+                    <div [ngClass]="theme.meta">
+                      <dt>{{ 'component.agent.chat_telemetry.trace_id' | translate }}</dt>
+                      <dd [ngClass]="theme.mono">{{ row.traceId }}</dd>
                     </div>
                   }
                   @if (row.promptTokens !== undefined) {
-                    <div class="chat-telemetry__meta">
-                      <dt>{{ "agent.chat.telemetry.promptTokens" | translateFallback: "Prompt tokens" }}</dt>
+                    <div [ngClass]="theme.meta">
+                      <dt>{{ 'component.agent.chat_telemetry.prompt_tokens' | translate }}</dt>
                       <dd>{{ row.promptTokens }}</dd>
                     </div>
                   }
                   @if (row.completionTokens !== undefined) {
-                    <div class="chat-telemetry__meta">
-                      <dt>{{ "agent.chat.telemetry.completionTokens" | translateFallback: "Completion tokens" }}</dt>
+                    <div [ngClass]="theme.meta">
+                      <dt>{{ 'component.agent.chat_telemetry.completion_tokens' | translate }}</dt>
                       <dd>{{ row.completionTokens }}</dd>
                     </div>
                   }
                   @if (row.totalTokens !== undefined) {
-                    <div class="chat-telemetry__meta">
-                      <dt>{{ "agent.chat.telemetry.totalTokens" | translateFallback: "Total tokens" }}</dt>
+                    <div [ngClass]="theme.meta">
+                      <dt>{{ 'component.agent.chat_telemetry.total_tokens' | translate }}</dt>
                       <dd>{{ row.totalTokens }}</dd>
                     </div>
                   }
                 </dl>
                 @if (row.runtimeContext !== undefined) {
-                  <div class="chat-telemetry__context">
-                    <span class="chat-telemetry__context-title">
-                      {{ "agent.chat.telemetry.runtimeContext" | translateFallback: "Runtime context" }}
+                  <div [ngClass]="theme.context">
+                    <span [ngClass]="theme.contextTitle">
+                      {{ 'component.agent.chat_telemetry.runtime_context' | translate }}
                     </span>
-                    <pre class="chat-telemetry__json">{{ contextText(row.runtimeContext) }}</pre>
+                    <pre [ngClass]="theme.json" tabindex="0">{{ contextText(row.runtimeContext) }}</pre>
                   </div>
                 }
               }
@@ -101,9 +90,7 @@
           }
         </ul>
       } @else {
-        <p class="chat-telemetry__empty">
-          {{ "agent.chat.roundtrip.empty" | translateFallback: "No roundtrips yet." }}
-        </p>
+        <div [ngClass]="theme.empty"><ngx-decaf-empty-state [title]="'component.agent.chat_telemetry.empty' | translate" [showIcon]="false" [translatable]="false" /></div>
       }
     </div>
   }

@@ -10,11 +10,11 @@ the transport seam onward, and `AgentChatService` projects it into the
 component read model.
 
 The component composes the graph I/O viewer from
-[`/diagrams`](../diagrams), the artifact editor from
-[`/code-editor`](../code-editor), and structured message rendering from
-[`/gen-ui`](../gen-ui), all through their public entry-point specifiers.
-The packed bundle isolation tests allow these three cross-feature imports
-and check `/gen-ui` independently against the shared core peers.
+[`/diagrams`](../diagrams) and the artifact editor from
+[`/code-editor`](../code-editor), through their public entry-point specifiers.
+Upstream also composes structured message rendering from `/gen-ui`; that entry
+point is not part of this repository, so the GenUI fence and `render_ui`
+presentation hooks of `DcfChatMessageComponent` are not ported.
 
 ## Install
 
@@ -51,13 +51,13 @@ for the shared optional-peer guidance.
 import { Component } from '@angular/core';
 import {
   AGENT_CHAT_TRANSPORT,
-  AgentChatComponent,
+  DcfAgentChatComponent,
   AgentChatTransport,
 } from '@decaf-ts/for-angular/agent';
 
 @Component({
   standalone: true,
-  imports: [AgentChatComponent],
+  imports: [DcfAgentChatComponent],
   template: `
     <ngx-decaf-agent-chat
       [workflowId]="workflowId"
@@ -98,9 +98,10 @@ Selector: `<ngx-decaf-agent-chat>`.
 
 ### Exported surface
 
-- `AgentChatComponent`
+- `DcfAgentChatComponent`
 - `AgentChatTransport`, `AgentChatTransportHandlers`, `AgentChatRunDescriptor`,
-  `AgentChatSendRequest`, and the supporting view/attachment types
+  `AgentChatSendRequest`, `AgentChatModelSelection`, `AgentChatModelReasoning`,
+  `AgentChatModelEffort`, and the supporting view/attachment types
 - `AgentChatSdkTransport`, `AgentChatUIMessage` (with its metadata/data
   types), `AgentChatSideChannelHandlers`, `AgentChatSideChannelSource`
 - `AgentChatLegacyChatTransportAdapter`, `AgentChatEnvelopeChunkProducer`
@@ -108,6 +109,19 @@ Selector: `<ngx-decaf-agent-chat>`.
 - `AgentChatService`, `GraphRunAgentChatTransport`, `agentChatFoldEnvelope`
 - `AgentChatComposerModel`, `AgentChatMessageModel`
 - `AgentTranslateFallbackPipe`
+- `DcfChatMessageComponent`, `DcfChatMessageActionsComponent`
+- `DcfChatMessageEditorComponent`, `DcfChatThinkingMessageComponent`, `DcfChatReasoningComponent`, `DcfChatGreetingComponent`
+- `DcfChatSuggestedActionsComponent`, `DcfChatStructuredObjectComponent`
+- `DcfChatProgressComponent`, `DcfChatCodeBlockComponent`
+- `DcfChatIconComponent` and `chatIconTheme`
+- `DcfChatArtifactComponent` and `chatArtifactTheme`
+- `DcfChatArtifactEditorComponent` and `chatArtifactEditorTheme`
+- `DcfChatArtifactConsoleComponent` and `chatArtifactConsoleTheme`
+- `DcfChatArtifactDiffComponent` and `chatArtifactDiffTheme`
+- `DcfChatArtifactDocumentComponent` and `chatArtifactDocumentTheme`
+- `DcfChatArtifactSkeletonComponent` and `chatArtifactSkeletonTheme`
+- `DcfChatArtifactToolbarComponent` and `chatArtifactToolbarTheme`
+- `DcfChatArtifactVersionFooterComponent` and `chatArtifactVersionFooterTheme`
 
 ## Controlled-view contract
 
@@ -119,7 +133,66 @@ signal. File attachments are metadata only — their contents are
 never read. Override `AGENT_CHAT_TRANSPORT` to plug in a scripted or
 application-specific transport.
 
+## Agent tool presentation components
+
+The `@decaf-ts/for-angular/agent` entry point also exports these standalone
+tool and run-state renderers:
+
+- `DcfChatToolComponent`
+- `DcfChatToolOrdersComponent`
+- `DcfChatToolTrackerComponent`
+- `DcfChatToolWeatherComponent`
+- `DcfChatApprovalComponent`
+- `DcfChatAgentStepComponent`
+- `DcfChatNestedAgentComponent`
+- `DcfChatWorkflowStatusComponent`
+- `DcfChatTelemetryComponent`
+
+## Chat input components
+
+The entry point exports these standalone chat input and selector components:
+
+- `DcfChatAttachmentPartComponent`
+- `DcfChatVisibilitySelectorComponent`
+- `DcfChatSlashCommandsComponent`
+- `DcfChatSuggestionDialogComponent`
+- `DcfChatAttachmentPreviewComponent`
+- `DcfChatModelSelectorComponent`
+- `DcfChatAttachmentInputComponent`
+- `DcfChatComposerComponent`
+- `DcfChatKnowledgeBaseSelectorComponent`
+
+Each component README documents its inputs, outputs and accessibility
+contracts. Their unit specs run with the `agent` component family include.
+
+## Agent message presentation components
+
+- `DcfChatMessageComponent`
+- `DcfChatMessageActionsComponent`
+- `DcfChatMessageEditorComponent`
+- `DcfChatThinkingMessageComponent`
+- `DcfChatReasoningComponent`
+- `DcfChatGreetingComponent`
+- `DcfChatCodeBlockComponent`
+- `DcfChatStructuredObjectComponent`
+- `DcfChatSuggestedActionsComponent`
+- `DcfChatProgressComponent`
+
+Each message component has its own README, translated labels, and Storybook stories. The editor and
+reasoning specs are enabled individually with the completed message family checks.
+
 ## License
 
 `@decaf-ts/as-graph` and `ng-diagram` are external optional peers and are not
 vendored.
+
+## Reference and skill rows, DSW shells
+
+- `ngx-decaf-chat-reference-text` renders user text with `@path`, `@folder/` and `/skill` chips
+  (`parseReferenceTokens`, `hasReferenceTokens`); `ngx-decaf-chat-message` uses it for user text only.
+- `ngx-decaf-chat-skill-row` renders a `skill` tool call as a disclosure row (`resolveSkillRowView`).
+- `DcfChatComposerComponent` accepts an `@path` picker from the host: `atFileEnabled`, outputs `atQuery`,
+  `atNavigate`, `atPick`, `atDismiss`, and the methods `acceptAtFileReference`, `setDraft`,
+  `removeAtFileToken`, `insertAtCursor`, `clearAtQuery`.
+- `ngx-decaf-dsw-sidebar`, `-session-header`, `-settings-drawer` and `-composer-shell` are layout shells
+  for the DSW harness; their stylesheets read `--dsw-alias-*` tokens supplied by the host application.

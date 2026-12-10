@@ -1,15 +1,13 @@
-import {
-  Component,
-  computed,
-  effect,
-  input,
-  output,
-  signal,
-} from "@angular/core";
+import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, input, model, output, signal, untracked } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { GraphIoViewerComponent } from "@decaf-ts/for-angular/diagrams";
-import { AgentTranslateFallbackPipe } from "../../i18n/agent-translate-fallback.pipe";
+import { AngularEngineKeys, DcfButtonComponent, Dynamic, NgxMediaService, generateRandomValue } from '@decaf-ts/for-angular';
+import type { IDecafComponent } from '@decaf-ts/for-angular';
 import type { AgentChatStructuredObjectEntry } from "../../types";
-import { ChatIconComponent } from "../chat-icon/chat-icon.component";
+import { DcfChatIconComponent } from "../chat-icon/chat-icon.component";
+import { chatStructuredObjectTheme } from './theme';
+import type { IChatStructuredObjectTheme } from './theme';
 
 /** Kind of a flattened structured-object row. */
 export type AgentChatStructuredRowKind = "primitive" | "object" | "array";
@@ -157,18 +155,25 @@ export function summarizeAgentChatStructuredValue(
 }
 
 /** Structured-object viewer for streamed/committed agent output. Flattens nested values into rows, shows a streaming ghost state, and keeps a selectable commit history. */
+@Dynamic()
 @Component({
   selector: "ngx-decaf-chat-structured-object",
   templateUrl: "./chat-structured-object.component.html",
-  styleUrls: ["./chat-structured-object.component.scss"],
+  styleUrl: './chat-structured-object.component.scss',
   imports: [
-    AgentTranslateFallbackPipe,
-    ChatIconComponent,
+    CommonModule,
+    TranslatePipe,
+    DcfButtonComponent,
+    DcfChatIconComponent,
     GraphIoViewerComponent,
   ],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ChatStructuredObjectComponent {
+export class DcfChatStructuredObjectComponent implements IDecafComponent {
+  protected readonly theme: IChatStructuredObjectTheme = chatStructuredObjectTheme;
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly mediaService = inject(NgxMediaService);
   /** Structured value to render. */
   readonly value = input<unknown>(null);
   /** Whether the value is a partial (still streaming) preview. */
@@ -187,6 +192,12 @@ export class ChatStructuredObjectComponent {
   readonly showHistory = input<boolean>(true);
   /** Whether the empty state uses the compact variant. */
   readonly emptyVariant = input<boolean>(true);
+  readonly className = input('');
+  readonly uid = input(`dcf-chat-structured-object-${generateRandomValue()}`);
+  readonly locale = model('');
+  readonly refreshing = model(false);
+  readonly enableDarkMode = input(true);
+  readonly elementClass = computed(() => `${chatStructuredObjectTheme.root} ${this.ghost() ? chatStructuredObjectTheme.state.ghost : ''} ${this.className()}`);
 
   /** Emits a structured object when streaming completes. */
   readonly committed = output<AgentChatStructuredObjectEntry>();
@@ -218,19 +229,18 @@ export class ChatStructuredObjectComponent {
   /** i18n key for the current state label. */
   readonly stateLabelKey = computed(() =>
     this.ghost()
-      ? "agent.chat.structuredObject.ghost"
-      : "agent.chat.structuredObject.committed",
-  );
-
-  /** English fallback for the current state label. */
-  readonly stateLabelFallback = computed(() =>
-    this.ghost() ? "Streaming preview" : "Committed",
+      ? "component.agent.structuredObject.ghost"
+      : "component.agent.structuredObject.committed",
   );
 
   private wasStreaming = false;
   private initialized = false;
 
   constructor() {
+    effect(() => {
+      const dark = this.enableDarkMode() && this.mediaService.isDarkModeSignal();
+      untracked(() => this.mediaService.toggleClass(this.host, AngularEngineKeys.DARK_PALETTE_CLASS, dark));
+    });
     effect(() => {
       const streaming = this.streaming() || this.partial();
       const value = this.value();

@@ -1,56 +1,75 @@
-import {
-  Component,
-  DestroyRef,
-  effect,
-  inject,
-  input,
-  output,
-  signal,
-} from "@angular/core";
-import { AgentTranslateFallbackPipe } from "../../i18n/agent-translate-fallback.pipe";
-import type { AgentChatStagedAttachment } from "../../types";
-import { ChatIconComponent } from "../chat-icon/chat-icon.component";
-import { safeMediaUrl } from "../../utils/agentMediaUrl";
+/**
+ * @module agent/components/chat-attachment-preview
+ * @description Preview strip for staged chat attachments.
+ */
+import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, effect, inject, input, model, output, signal, untracked } from '@angular/core';
+import { AngularEngineKeys, DcfButtonComponent, DcfTranslatePipe, Dynamic, generateRandomValue, NgxMediaService } from '@decaf-ts/for-angular';
+import type { IDecafComponent } from '@decaf-ts/for-angular';
+import type { AgentChatStagedAttachment } from '../../types';
+import { DcfChatIconComponent } from '../chat-icon/chat-icon.component';
+import { safeMediaUrl } from '../../utils/agentMediaUrl';
+import { chatAttachmentPreviewTheme } from './theme';
+import type { IChatAttachmentPreviewTheme } from './theme';
 
 const DEFAULT_TEXT_PREVIEW = 100;
 
-/**
- * Staged-attachment strip rendered above the composer: image thumbnails via
- * object URLs, text-file preview cards (first 100 characters), size/MIME chips,
- * and per-item removal. Cleared implicitly when the parent empties the input.
- */
+/** Staged-attachment strip rendered above the composer. */
+@Dynamic()
 @Component({
-  selector: "ngx-decaf-chat-attachment-preview",
-  templateUrl: "./chat-attachment-preview.component.html",
-  styleUrls: ["./chat-attachment-preview.component.scss"],
-  imports: [ChatIconComponent, AgentTranslateFallbackPipe],
+  selector: 'ngx-decaf-chat-attachment-preview',
   standalone: true,
+  imports: [CommonModule, DcfButtonComponent, DcfTranslatePipe, DcfChatIconComponent],
+  templateUrl: './chat-attachment-preview.component.html',
+  styleUrl: './chat-attachment-preview.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ChatAttachmentPreviewComponent {
+export class DcfChatAttachmentPreviewComponent implements IDecafComponent {
+  private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly mediaService = inject(NgxMediaService);
+  private readonly destroyRef = inject(DestroyRef);
+
   /** Attachments staged for the next send. */
   readonly attachments = input<AgentChatStagedAttachment[]>([]);
   /** Maximum characters rendered in a text-file preview card. */
-  readonly maxTextPreview = input<number>(DEFAULT_TEXT_PREVIEW);
+  readonly maxTextPreview = input(DEFAULT_TEXT_PREVIEW);
+  /** Optional accessible name override for the preview strip. */
+  readonly ariaLabel = input('');
+  /** Caller-provided classes appended to the root theme slot. */
+  readonly className = input('');
+  /** Per-instance identifier for the shared component contract. */
+  readonly uid = input(`dcf-chat-attachment-preview-${generateRandomValue()}`);
+  /** Current locale model for the shared component contract. */
+  readonly locale = model('');
+  /** Refreshing model for the shared component contract. */
+  readonly refreshing = model(false);
+  /** Whether this component follows the media service's dark palette. */
+  readonly enableDarkMode = input(true);
 
   /** Emits the id of the attachment the user removed. */
   readonly remove = output<string>();
 
-  /** Object URLs keyed by attachment id (`blob:` URLs are revoked on removal). */
+  protected readonly theme: IChatAttachmentPreviewTheme = chatAttachmentPreviewTheme;
+  readonly elementClass = computed(() => `${chatAttachmentPreviewTheme.root} ${this.className()}`.trim());
+  /** Object URLs keyed by attachment id; removed and destroyed entries are revoked. */
   readonly imageUrls = signal<Record<string, string>>({});
   /** Decoded text excerpts keyed by attachment id. */
   readonly textPreviews = signal<Record<string, string>>({});
 
   private readonly objectUrls = new Map<string, string>();
   private readonly pendingReads = new Set<string>();
-  private readonly destroyRef = inject(DestroyRef);
 
   constructor() {
     effect(() => {
-      const list = this.attachments();
-      const alive = new Set(list.map((attachment) => attachment.id));
+      const dark = this.enableDarkMode() && this.mediaService.isDarkModeSignal();
+      untracked(() => this.mediaService.toggleClass(this.elementRef, AngularEngineKeys.DARK_PALETTE_CLASS, dark));
+    });
+    effect(() => {
+      const attachments = this.attachments();
+      const alive = new Set(attachments.map((attachment) => attachment.id));
       this.revokeStale(alive);
       const next: Record<string, string> = {};
-      for (const attachment of list) {
+      for (const attachment of attachments) {
         if (isImageMime(attachment.mime)) {
           const url = this.previewUrl(attachment);
           if (url) next[attachment.id] = url;
@@ -59,10 +78,7 @@ export class ChatAttachmentPreviewComponent {
       }
       this.imageUrls.set(next);
     });
-
-    this.destroyRef.onDestroy(() => {
-      this.revokeStale(new Set());
-    });
+    this.destroyRef.onDestroy(() => this.revokeStale(new Set()));
   }
 
   /** Whether the attachment is rendered as an image thumbnail. */
@@ -75,23 +91,20 @@ export class ChatAttachmentPreviewComponent {
     return isTextMime(attachment.mime);
   }
 
-  /**
-   * Safely addressable image URL used for the thumbnail (the attachment URL or
-   * its generated `blob:` object URL), or `null` when none passes the allowlist.
-   */
+  /** Safely addressable image URL, or null when no URL passes the allowlist. */
   imageUrl(attachment: AgentChatStagedAttachment): string | null {
     return safeMediaUrl(attachment.url ?? this.imageUrls()[attachment.id]);
   }
 
   /** Truncated text excerpt shown in a text preview card. */
   textPreview(attachment: AgentChatStagedAttachment): string {
-    const text = attachment.textPreview ?? this.textPreviews()[attachment.id] ?? "";
+    const text = attachment.textPreview ?? this.textPreviews()[attachment.id] ?? '';
     return truncate(text, this.maxTextPreview());
   }
 
   /** Human-readable file size (B/KB/MB). */
   formatSize(bytes: number): string {
-    if (!Number.isFinite(bytes) || bytes <= 0) return "0 B";
+    if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
     if (bytes < 1024) return `${bytes} B`;
     if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
@@ -108,19 +121,15 @@ export class ChatAttachmentPreviewComponent {
     if (cached) return cached;
     const file = attachment.file;
     if (!file) return null;
-    const urlApi = URL as typeof URL & {
-      createObjectURL?: (blob: Blob) => string;
-    };
-    if (typeof urlApi.createObjectURL !== "function") return null;
+    const urlApi = URL as typeof URL & { createObjectURL?: (blob: Blob) => string };
+    if (typeof urlApi.createObjectURL !== 'function') return null;
     const url = urlApi.createObjectURL(file);
     this.objectUrls.set(attachment.id, url);
     return url;
   }
 
   private revokeStale(alive: Set<string>): void {
-    const urlApi = URL as typeof URL & {
-      revokeObjectURL?: (url: string) => void;
-    };
+    const urlApi = URL as typeof URL & { revokeObjectURL?: (url: string) => void };
     for (const [id, url] of Array.from(this.objectUrls.entries())) {
       if (alive.has(id)) continue;
       urlApi.revokeObjectURL?.(url);
@@ -129,23 +138,14 @@ export class ChatAttachmentPreviewComponent {
   }
 
   private readTextPreview(attachment: AgentChatStagedAttachment): void {
-    if (attachment.textPreview) return;
-    if (this.pendingReads.has(attachment.id)) return;
+    if (attachment.textPreview || this.pendingReads.has(attachment.id)) return;
     const file = attachment.file;
-    if (!file || typeof file.text !== "function") return;
+    if (!file || typeof file.text !== 'function') return;
     this.pendingReads.add(attachment.id);
-    void file
-      .text()
-      .then((text) => {
-        this.pendingReads.delete(attachment.id);
-        this.textPreviews.update((current) => ({
-          ...current,
-          [attachment.id]: text,
-        }));
-      })
-      .catch(() => {
-        this.pendingReads.delete(attachment.id);
-      });
+    void file.text().then((text) => {
+      this.pendingReads.delete(attachment.id);
+      this.textPreviews.update((current) => ({ ...current, [attachment.id]: text }));
+    }).catch(() => this.pendingReads.delete(attachment.id));
   }
 }
 
@@ -154,17 +154,12 @@ function isImageMime(mime: string): boolean {
 }
 
 function isTextMime(mime: string): boolean {
-  const normalized = (mime || "").toLowerCase();
-  return (
-    normalized.startsWith("text/") ||
-    normalized === "application/json" ||
-    normalized === "application/xml" ||
-    normalized === "application/javascript"
-  );
+  const normalized = (mime || '').toLowerCase();
+  return normalized.startsWith('text/') || normalized === 'application/json' || normalized === 'application/xml' || normalized === 'application/javascript';
 }
 
 function truncate(text: string, max: number): string {
-  if (max <= 0) return "";
+  if (max <= 0) return '';
   if (text.length <= max) return text;
   return `${text.slice(0, max)}…`;
 }

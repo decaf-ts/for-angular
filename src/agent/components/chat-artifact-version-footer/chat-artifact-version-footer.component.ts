@@ -1,60 +1,56 @@
-import { Component, computed, input, output } from "@angular/core";
-import { AgentTranslateFallbackPipe } from "../../i18n/agent-translate-fallback.pipe";
-import type { AgentChatArtifactVersionEntry } from "../../types";
-import { ChatIconComponent } from "../chat-icon/chat-icon.component";
+import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, input, model, output, untracked } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
+import { AngularEngineKeys, DcfButtonComponent, DcfIconComponent, Dynamic, generateRandomValue, NgxMediaService } from '@decaf-ts/for-angular';
+import type { IDecafComponent } from '@decaf-ts/for-angular';
+import type { AgentChatArtifactVersionEntry } from '../../types';
+import { chatArtifactVersionFooterTheme } from './theme';
+import type { IChatArtifactVersionFooterTheme } from './theme';
 
-/** Artifact version footer: current/total version navigation, active version label, and older/newer controls. */
+/** Artifact version navigation with host-controlled current position and version labels. */
+@Dynamic()
 @Component({
-  selector: "ngx-decaf-chat-artifact-version-footer",
-  templateUrl: "./chat-artifact-version-footer.component.html",
-  styleUrls: ["./chat-artifact-version-footer.component.scss"],
-  imports: [AgentTranslateFallbackPipe, ChatIconComponent],
+  selector: 'ngx-decaf-chat-artifact-version-footer',
   standalone: true,
+  imports: [CommonModule, DcfButtonComponent, DcfIconComponent, TranslatePipe],
+  templateUrl: './chat-artifact-version-footer.component.html',
+  styleUrl: './chat-artifact-version-footer.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ChatArtifactVersionFooterComponent {
-  /** One-based index of the displayed version. */
+export class DcfChatArtifactVersionFooterComponent implements IDecafComponent {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly mediaService = inject(NgxMediaService);
   readonly currentVersion = input<number>(1);
-  /** Total version count used when no version list is supplied. */
   readonly totalVersions = input<number>(1);
-  /** Known version entries, indexed oldest to newest. */
   readonly versions = input<AgentChatArtifactVersionEntry[]>([]);
-
-  /** Emits the requested one-based version index. */
   readonly versionChange = output<number>();
-
-  /** Effective total version count (at least one). */
-  readonly total = computed(() => {
-    const explicit = this.totalVersions();
-    const listed = this.versions().length;
-    return Math.max(1, listed || explicit);
-  });
-
-  /** Effective current version clamped to the available range. */
-  readonly current = computed(() =>
-    Math.min(Math.max(1, Math.floor(this.currentVersion())), this.total()),
-  );
-
-  /** Whether an older version exists. */
+  readonly className = input('');
+  readonly uid = input(`dcf-chat-artifact-version-footer-${generateRandomValue()}`);
+  readonly locale = model('');
+  readonly refreshing = model(false);
+  readonly enableDarkMode = input(true);
+  protected readonly theme: IChatArtifactVersionFooterTheme = chatArtifactVersionFooterTheme;
+  readonly elementClass = computed(() => `${chatArtifactVersionFooterTheme.root} ${this.className()}`.trim());
+  readonly total = computed(() => Math.max(1, this.versions().length || this.totalVersions()));
+  readonly current = computed(() => Math.min(Math.max(1, Math.floor(this.currentVersion())), this.total()));
   readonly canGoOlder = computed(() => this.current() > 1);
-  /** Whether a newer version exists. */
   readonly canGoNewer = computed(() => this.current() < this.total());
+  readonly activeLabel = computed(() => this.versions()[this.current() - 1]?.label ?? null);
 
-  /** Label of the displayed version entry, when known. */
-  readonly activeLabel = computed(() => {
-    const entries = this.versions();
-    if (!entries.length) return null;
-    return entries[this.current() - 1]?.label ?? null;
-  });
-
-  /** Requests the previous version when available. */
-  goOlder(): void {
-    if (!this.canGoOlder()) return;
-    this.versionChange.emit(this.current() - 1);
+  constructor() {
+    effect(() => {
+      const dark = this.enableDarkMode() && this.mediaService.isDarkModeSignal();
+      untracked(() => this.mediaService.toggleClass(this.host, AngularEngineKeys.DARK_PALETTE_CLASS, dark));
+    });
   }
 
-  /** Requests the next version when available. */
+  /** Requests the previous version when it is available. */
+  goOlder(): void {
+    if (this.canGoOlder()) this.versionChange.emit(this.current() - 1);
+  }
+
+  /** Requests the next version when it is available. */
   goNewer(): void {
-    if (!this.canGoNewer()) return;
-    this.versionChange.emit(this.current() + 1);
+    if (this.canGoNewer()) this.versionChange.emit(this.current() + 1);
   }
 }

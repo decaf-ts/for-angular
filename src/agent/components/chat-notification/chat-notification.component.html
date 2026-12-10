@@ -1,46 +1,18 @@
-<section
-  class="chat-notifications"
-  role="status"
-  aria-live="polite"
-  aria-atomic="false"
-  aria-relevant="additions"
-  [attr.aria-label]="'agent.chat.notification.label' | translateFallback: 'Notifications'"
->
+<section [ngClass]="[elementClass(), theme.list]" role="status" aria-live="polite" aria-atomic="false" aria-relevant="additions" [attr.aria-label]="'component.agent.notification.label' | translate">
   @for (notification of visible(); track trackNotification($index, notification)) {
-    <article
-      class="chat-notification"
-      [class.chat-notification--error]="severityOf(notification) === 'error'"
-      [class.chat-notification--warning]="severityOf(notification) === 'warning'"
-      [class.chat-notification--success]="severityOf(notification) === 'success'"
-      [attr.data-severity]="severityOf(notification)"
-    >
-      <span class="chat-notification__icon" aria-hidden="true">
-        <ngx-decaf-chat-icon [name]="iconOf(notification)" [size]="16" />
-      </span>
-      <div class="chat-notification__body">
-        @if (notification.title) {
-          <p class="chat-notification__title">{{ notification.title }}</p>
-        }
-        <p class="chat-notification__message">{{ notification.message }}</p>
+    <article [ngClass]="[theme.notification, theme.severity[severityOf(notification)]]" [attr.data-severity]="severityOf(notification)">
+      <span [ngClass]="theme.icon" aria-hidden="true"><ngx-decaf-chat-icon [name]="iconOf(notification)" [size]="16" /></span>
+      <div [ngClass]="theme.body">
+        @if (notification.title) { <p [ngClass]="theme.title">{{ notification.title }}</p> }
+        <p [ngClass]="theme.message">{{ notification.message }}</p>
       </div>
       @if (notification.actionLabel) {
-        <button
-          type="button"
-          class="chat-notification__action"
-          (click)="runAction(notification.id)"
-        >
-          {{ notification.actionLabel }}
-        </button>
+        <ngx-decaf-button [unstyled]="true" [className]="theme.action" (clickEvent)="handleAction(notification.id)">{{ notification.actionLabel }}</ngx-decaf-button>
       }
       @if (dismissible()) {
-        <button
-          type="button"
-          class="chat-notification__close"
-          (click)="dismiss(notification.id)"
-          [attr.aria-label]="'agent.chat.notification.dismiss' | translateFallback: 'Dismiss notification'"
-        >
-          <ngx-decaf-chat-icon name="x" [size]="14" />
-        </button>
+        <ngx-decaf-button [unstyled]="true" [className]="theme.close" [aria-label]="'component.agent.notification.dismiss' | translate" (clickEvent)="handleDismiss(notification.id)">
+          <ngx-decaf-icon name="x" size="small" aria-hidden="true" />
+        </ngx-decaf-button>
       }
     </article>
   }

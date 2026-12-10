@@ -1,91 +1,66 @@
-import { Component, computed, inject, input, output } from "@angular/core";
-import { GraphTranslateService } from "@decaf-ts/for-angular/diagrams";
-import { CodeEditorComponent } from "@decaf-ts/for-angular/code-editor";
-import { AgentTranslateFallbackPipe } from "../../i18n/agent-translate-fallback.pipe";
-import type { AgentChatArtifactKind } from "../../types";
-import { ChatIconComponent } from "../chat-icon/chat-icon.component";
-import { safeMediaUrl } from "../../utils/agentMediaUrl";
+import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, input, model, output, untracked } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
+import { AngularEngineKeys, DcfEmptyStateComponent, Dynamic, generateRandomValue, NgxMediaService } from '@decaf-ts/for-angular';
+import type { IDecafComponent } from '@decaf-ts/for-angular';
+import { DcfCodeEditorComponent } from '@decaf-ts/for-angular/code-editor';
+import type { AgentChatArtifactKind } from '../../types';
+import { safeMediaUrl } from '../../utils/agentMediaUrl';
+import { DcfChatIconComponent } from '../chat-icon/chat-icon.component';
+import { chatArtifactEditorTheme } from './theme';
+import type { IChatArtifactEditorTheme } from './theme';
 
 const KIND_ICONS: Record<AgentChatArtifactKind, string> = {
-  text: "file",
-  code: "pencil",
-  image: "image",
-  sheet: "box",
+  text: 'file',
+  code: 'pencil',
+  image: 'image',
+  sheet: 'box',
 };
 
-/** Artifact content editor: switches between the code editor and a plain formula field based on artifact kind, renders image sources, and emits every content change. */
+/** Edits text, code and sheet artifacts, and previews safe image sources. */
+@Dynamic()
 @Component({
-  selector: "ngx-decaf-chat-artifact-editor",
-  templateUrl: "./chat-artifact-editor.component.html",
-  styleUrls: ["./chat-artifact-editor.component.scss"],
-  imports: [
-    AgentTranslateFallbackPipe,
-    ChatIconComponent,
-    CodeEditorComponent,
-  ],
+  selector: 'ngx-decaf-chat-artifact-editor',
   standalone: true,
+  imports: [CommonModule, DcfChatIconComponent, DcfCodeEditorComponent, DcfEmptyStateComponent, TranslatePipe],
+  templateUrl: './chat-artifact-editor.component.html',
+  styleUrl: './chat-artifact-editor.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ChatArtifactEditorComponent {
-  /** Kind of artifact being edited. */
-  readonly kind = input<AgentChatArtifactKind>("text");
-  /** Current artifact content. */
-  readonly content = input<string>("");
-  /** Language hint passed to the code editor. */
+export class DcfChatArtifactEditorComponent implements IDecafComponent {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly mediaService = inject(NgxMediaService);
+  readonly kind = input<AgentChatArtifactKind>('text');
+  readonly content = input('');
   readonly language = input<string | null>(null);
-  /** Whether the content can be edited. */
-  readonly editable = input<boolean>(true);
-  /** Explicit image source override. */
+  readonly editable = input(true);
   readonly src = input<string | null>(null);
-  /** Alternative text for image artifacts. */
   readonly imageAlt = input<string | null>(null);
-  /** Editor placeholder override. */
   readonly placeholder = input<string | null>(null);
-  /** Accessible label override for the editor. */
   readonly ariaLabel = input<string | null>(null);
-
-  /** Emits every content change. */
   readonly contentChange = output<string>();
 
-  private readonly translate = inject(GraphTranslateService);
-
-  /** Editor mode derived from the artifact kind. */
-  readonly editorMode = computed<"code" | "formula">(() =>
-    this.kind() === "code" ? "code" : "formula",
-  );
-
-  /** Icon name for the artifact kind. */
+  readonly className = input('');
+  readonly uid = input(`dcf-chat-artifact-editor-${generateRandomValue()}`);
+  readonly locale = model('');
+  readonly refreshing = model(false);
+  readonly enableDarkMode = input(true);
+  protected readonly theme: IChatArtifactEditorTheme = chatArtifactEditorTheme;
+  readonly elementClass = computed(() => `${chatArtifactEditorTheme.root} ${this.className()}`.trim());
+  readonly editorMode = computed<'code' | 'formula'>(() => this.kind() === 'code' ? 'code' : 'formula');
   readonly kindIcon = computed(() => KIND_ICONS[this.kind()]);
-
-  /**
-   * Image source to render for image artifacts: the explicit `src` when set,
-   * otherwise the content, both restricted to allowlisted `http(s)`, `blob`,
-   * and `data:image` URLs. `null` for other kinds or blocked sources.
-   */
   readonly imageSrc = computed(() => {
-    if (this.kind() !== "image") return null;
-    const explicit = this.src();
-    if (explicit) return safeMediaUrl(explicit);
-    return safeMediaUrl(this.content());
+    if (this.kind() !== 'image') return null;
+    return safeMediaUrl(this.src() || this.content());
   });
 
-  /** Accessible label with translated fallback. */
-  readonly resolvedAriaLabel = computed(
-    () =>
-      this.ariaLabel() ??
-      this.translate.key("agent.chat.artifact.editor.label", "Artifact editor"),
-  );
+  constructor() {
+    effect(() => {
+      const dark = this.enableDarkMode() && this.mediaService.isDarkModeSignal();
+      untracked(() => this.mediaService.toggleClass(this.host, AngularEngineKeys.DARK_PALETTE_CLASS, dark));
+    });
+  }
 
-  /** Placeholder with translated fallback. */
-  readonly resolvedPlaceholder = computed(
-    () =>
-      this.placeholder() ??
-      this.translate.key(
-        "agent.chat.artifact.editor.placeholder",
-        "Start writing…",
-      ),
-  );
-
-  /** Forwards editor content changes to consumers. */
   onContentChange(value: string): void {
     this.contentChange.emit(value);
   }

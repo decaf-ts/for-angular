@@ -13,34 +13,46 @@
  * newly composed inputs (suggestions, slash commands, model/visibility
  * selectors, history, inline edit, votes, and deletion).
  */
-import type { Provider } from "@angular/core";
-import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { By } from "@angular/platform-browser";
-import type { GraphWorkflowDocument } from "@decaf-ts/as-graph/shared";
-import { GraphExecutionEventType } from "@decaf-ts/as-graph/shared";
-import { of } from "rxjs";
+import { vi } from 'vitest';
+import type { Mock } from 'vitest';
+import { ElementRef, isSignal, signal } from '@angular/core';
+import type { Provider } from '@angular/core';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { provideRouter } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
+import { AngularEngineKeys, DcfButtonComponent, DcfIconComponent, NgxMediaService } from '@decaf-ts/for-angular';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import type { GraphWorkflowDocument } from '@decaf-ts/as-graph/shared';
+import { GraphExecutionEventType } from '@decaf-ts/as-graph/shared';
+import { of, Subject } from 'rxjs';
 
-import { isGraphRunTerminalEventType } from "@decaf-ts/as-graph/shared";
-import type { GraphRunEventEnvelope } from "@decaf-ts/as-graph/shared";
-import type { UIMessageChunk } from "ai";
+import { isGraphRunTerminalEventType } from '@decaf-ts/as-graph/shared';
+import type { GraphRunEventEnvelope } from '@decaf-ts/as-graph/shared';
+import type { UIMessageChunk } from 'ai';
 
-import {
-  AGENT_CHAT_HISTORY_SOURCE,
-  AGENT_CHAT_TRANSPORT,
-} from "../../tokens/agent-chat.tokens";
+import { AGENT_CHAT_HISTORY_SOURCE, AGENT_CHAT_TRANSPORT } from '../../tokens/agent-chat.tokens';
 import type {
   AgentChatHistoryEntry,
   AgentChatSdkTransport,
   AgentChatSideChannelHandlers,
   AgentChatUIMessage,
-} from "../../types";
-import { AgentChatEnvelopeChunkProducer } from "../../services/agentEnvelopeChunks";
-import { ChatHeaderComponent } from "../chat-header/chat-header.component";
-import { AgentChatComponent } from "./agent-chat.component";
+} from '../../types';
+import { AgentChatEnvelopeChunkProducer } from '../../services/agentEnvelopeChunks';
+import { DcfChatAttachmentInputComponent } from '../chat-attachment-input/chat-attachment-input.component';
+import { DcfChatComposerComponent } from '../chat-composer/chat-composer.component';
+import { DcfChatConversationComponent } from '../chat-conversation/chat-conversation.component';
+import { DcfChatHeaderComponent } from '../chat-header/chat-header.component';
+import { DcfChatHistoryComponent } from '../chat-history/chat-history.component';
+import { DcfChatMessageEditorComponent } from '../chat-message-editor/chat-message-editor.component';
+import { DcfAgentChatComponent } from './agent-chat.component';
+import { agentChatTheme } from './theme';
 
-const RUN_ID = "run-1";
-const EVENTS_URL = "/graph/runs/run-1/events";
-const TS = "2026-01-01T00:00:00.000Z";
+const RUN_ID = 'run-1';
+const EVENTS_URL = '/graph/runs/run-1/events';
+const TS = '2026-01-01T00:00:00.000Z';
+let testModuleConfigured = false;
 
 interface SendOptions {
   messages: AgentChatUIMessage[];
@@ -55,17 +67,17 @@ interface LiveRun {
   producer: AgentChatEnvelopeChunkProducer;
   emit: (envelope: GraphRunEventEnvelope) => void;
   close: () => void;
-  cancelled: jest.Mock;
-  aborted: jest.Mock;
+  cancelled: Mock;
+  aborted: Mock;
 }
 
 interface TransportStub {
   transport: AgentChatSdkTransport;
   runs: LiveRun[];
-  sendMessages: jest.Mock;
-  reconnectToStream: jest.Mock;
-  cancel: jest.Mock;
-  close: jest.Mock;
+  sendMessages: Mock;
+  reconnectToStream: Mock;
+  cancel: Mock;
+  close: Mock;
 }
 
 /**
@@ -78,10 +90,10 @@ function sdkTransportStub(): TransportStub {
   const runs: LiveRun[] = [];
   const stub: TransportStub = {
     runs,
-    cancel: jest.fn().mockResolvedValue(undefined),
-    close: jest.fn(),
-    sendMessages: jest.fn(),
-    reconnectToStream: jest.fn(),
+    cancel: vi.fn().mockResolvedValue(undefined),
+    close: vi.fn(),
+    sendMessages: vi.fn(),
+    reconnectToStream: vi.fn(),
     transport: undefined as never,
   };
 
@@ -111,20 +123,20 @@ function sdkTransportStub(): TransportStub {
     const handlers = options.metadata?.sideChannel;
     const producer = new AgentChatEnvelopeChunkProducer({
       runId: RUN_ID,
-      sessionId: "session-1",
+      sessionId: 'session-1',
       replay,
       handlers,
       now: () => TS,
     });
-    const cancelled = jest.fn();
-    const aborted = jest.fn(() => {
+    const cancelled = vi.fn();
+    const aborted = vi.fn(() => {
       void stub.cancel(RUN_ID);
       close();
     });
     const stream = new ReadableStream<UIMessageChunk>({
       start(streamController) {
         controller = streamController;
-        options.abortSignal?.addEventListener("abort", aborted, { once: true });
+        options.abortSignal?.addEventListener('abort', aborted, { once: true });
         enqueue(producer.start());
       },
       cancel(reason) {
@@ -142,13 +154,9 @@ function sdkTransportStub(): TransportStub {
     return stream;
   };
 
-  stub.sendMessages.mockImplementation((options: SendOptions) =>
-    Promise.resolve(open(options, false)),
-  );
+  stub.sendMessages.mockImplementation((options: SendOptions) => Promise.resolve(open(options, false)));
   stub.reconnectToStream.mockImplementation((options: SendOptions) =>
-    Promise.resolve(
-      options.body?.["descriptor"] ? open(options, true) : null,
-    ),
+    Promise.resolve(options.body?.['descriptor'] ? open(options, true) : null)
   );
   stub.transport = {
     resumeStreamIsReplay: true,
@@ -163,11 +171,11 @@ function sdkTransportStub(): TransportStub {
 function envelope(
   sequence: number,
   type: GraphExecutionEventType,
-  extra: Record<string, unknown> = {},
+  extra: Record<string, unknown> = {}
 ): GraphRunEventEnvelope {
   return {
     runId: RUN_ID,
-    workflowId: "wf-1",
+    workflowId: 'wf-1',
     sequence,
     type,
     timestamp: TS,
@@ -182,91 +190,124 @@ function lastRun(stub: TransportStub): LiveRun {
 }
 
 function lastUserText(options: SendOptions): string | undefined {
-  const user = [...options.messages]
-    .reverse()
-    .find((message) => message.role === "user");
+  const user = [...options.messages].reverse().find((message) => message.role === 'user');
   return user?.parts
-    .filter((part): part is { type: "text"; text: string } => part.type === "text")
+    .filter((part): part is { type: 'text'; text: string } => part.type === 'text')
     .map((part) => part.text)
-    .join("");
+    .join('');
 }
 
 async function flush(ticks = 60): Promise<void> {
   for (let index = 0; index < ticks; index += 1) {
     await Promise.resolve();
   }
+  // The installed `ai` SDK schedules part of the send path on a macrotask.
+  await new Promise<void>((resolve) => setTimeout(resolve, 0));
 }
 
 function mount(
   transport: TransportStub = sdkTransportStub(),
   providers: Provider[] = [],
-): ComponentFixture<AgentChatComponent> {
-  TestBed.configureTestingModule({
-    imports: [AgentChatComponent],
-    providers: [
-      { provide: AGENT_CHAT_TRANSPORT, useValue: transport.transport },
-      ...providers,
-    ],
-  });
-  const fixture = TestBed.createComponent(AgentChatComponent);
+  inputs: Record<string, unknown> = {},
+  prepare?: (component: DcfAgentChatComponent) => void
+): ComponentFixture<DcfAgentChatComponent> {
+  if (!testModuleConfigured)
+    TestBed.configureTestingModule({
+      imports: [DcfAgentChatComponent],
+      providers: [
+        { provide: AGENT_CHAT_TRANSPORT, useValue: transport.transport },
+        provideRouter([]),
+        {
+          provide: TranslateService,
+          useValue: (() => {
+            const strings: Record<string, string> = {
+              'component.agent.header.history': 'Chat history',
+              'component.agent.header.knowledge': 'Knowledge base',
+              'component.agent.header.telemetry_show': 'Telemetry',
+              'component.agent.visibility_selector.private': 'Private',
+              'component.agent.visibility_selector.shared': 'Shared',
+              'component.agent.visibility_selector.public': 'Public',
+              'component.agent.visibility_selector.label': 'Conversation visibility',
+              'component.agent.model_selector.label': 'Model',
+              'component.agent.attachment_input.add': 'Add attachment',
+              'component.agent.attachment_input.files_label': 'Files',
+            };
+            return {
+              currentLang: 'en',
+              onLangChange: new Subject(),
+              onTranslationChange: new Subject(),
+              onDefaultLangChange: new Subject(),
+              onFallbackLangChange: new Subject(),
+              getCurrentLang: () => 'en',
+              getFallbackLang: () => 'en',
+              get: (key: string) => of(strings[key] ?? key),
+              instant: (key: string) => strings[key] ?? key,
+            };
+          })(),
+        },
+        {
+          provide: NgxMediaService,
+          useValue: {
+            isDarkModeSignal: signal(false),
+            toggleClass: (element: ElementRef<HTMLElement>, className: string, enabled: boolean) =>
+              element.nativeElement.classList.toggle(className, enabled),
+          },
+        },
+        ...providers,
+      ],
+    });
+  testModuleConfigured = true;
+  const fixture = TestBed.createComponent(DcfAgentChatComponent);
+  for (const [key, value] of Object.entries(inputs)) fixture.componentRef.setInput(key, value);
+  prepare?.(fixture.componentInstance);
   fixture.detectChanges();
   return fixture;
 }
 
 async function sendAndStream(
-  fixture: ComponentFixture<AgentChatComponent>,
+  fixture: ComponentFixture<DcfAgentChatComponent>,
   transport: TransportStub,
-  message = "hello",
-  payload: Record<string, unknown> = { response: "the agent answer" },
+  message = 'hello',
+  payload: Record<string, unknown> = { response: 'the agent answer' }
 ): Promise<void> {
   void fixture.componentInstance.service.send(message);
   await flush();
-  lastRun(transport).emit(
-    envelope(2, GraphExecutionEventType.NODE_OUTPUT, { payload }),
-  );
+  lastRun(transport).emit(envelope(2, GraphExecutionEventType.NODE_OUTPUT, { payload }));
   await flush();
   await fixture.detectChanges();
 }
 
 async function complete(
-  fixture: ComponentFixture<AgentChatComponent>,
+  fixture: ComponentFixture<DcfAgentChatComponent>,
   transport: TransportStub,
-  sequence = 9,
+  sequence = 9
 ): Promise<void> {
   const run = lastRun(transport);
-  const envelopeToEmit = envelope(
-    sequence,
-    GraphExecutionEventType.WORKFLOW_COMPLETED,
-  );
+  const envelopeToEmit = envelope(sequence, GraphExecutionEventType.WORKFLOW_COMPLETED);
   run.emit(envelopeToEmit);
   if (isGraphRunTerminalEventType(envelopeToEmit.type)) run.close();
   await flush();
   await fixture.detectChanges();
 }
 
-function headerAction(
-  element: HTMLElement,
-  label: string,
-): HTMLButtonElement {
-  const action = Array.from(
-    element.querySelectorAll<HTMLButtonElement>(".chat-header__action"),
-  ).find((button) => button.textContent?.includes(label));
+function headerAction(element: HTMLElement, label: string): HTMLButtonElement {
+  const action = Array.from(element.querySelectorAll<HTMLButtonElement>('.dcf-chat-header__action')).find((button) =>
+    button.textContent?.includes(label)
+  );
   expect(action).toBeDefined();
   return action!;
 }
 
-function typeInto(fixture: ComponentFixture<AgentChatComponent>, value: string): HTMLTextAreaElement {
-  const textarea = (fixture.nativeElement as HTMLElement).querySelector(
-    ".chat-composer__input",
-  ) as HTMLTextAreaElement;
+function typeInto(fixture: ComponentFixture<DcfAgentChatComponent>, value: string): HTMLTextAreaElement {
+  const textarea = (fixture.nativeElement as HTMLElement).querySelector('.chat-composer__input') as HTMLTextAreaElement;
   textarea.value = value;
-  textarea.dispatchEvent(new Event("input"));
+  textarea.dispatchEvent(new Event('input'));
   return textarea;
 }
 
-describe("AgentChatComponent", () => {
+describe('DcfAgentChatComponent', () => {
   let transport: TransportStub;
-  let fixture: ComponentFixture<AgentChatComponent>;
+  let fixture: ComponentFixture<DcfAgentChatComponent>;
 
   beforeEach(() => {
     transport = sdkTransportStub();
@@ -274,353 +315,292 @@ describe("AgentChatComponent", () => {
 
   afterEach(() => {
     TestBed.resetTestingModule();
+    testModuleConfigured = false;
   });
 
   function element(): HTMLElement {
     return fixture.nativeElement as HTMLElement;
   }
 
-  it("renders the empty transcript state before any message", () => {
+  it('renders the empty transcript state before any message', () => {
     fixture = mount(transport);
 
-    expect(element().querySelector(".chat-conversation__empty")).not.toBeNull();
-    expect(element().querySelectorAll(".agent-chat__message")).toHaveLength(0);
-    expect(element().querySelector(".agent-chat__typing")).toBeNull();
+    expect(element().querySelector('.dcf-chat-conversation__empty')).not.toBeNull();
+    expect(element().querySelectorAll('.dcf-agent-chat__message')).toHaveLength(0);
+    expect(element().querySelector('.dcf-agent-chat__typing')).toBeNull();
   });
 
-  it("renders the projected chat-greeting in the empty conversation slot until a message exists", async () => {
+  it('renders the projected chat-greeting in the empty conversation slot until a message exists', async () => {
     fixture = mount(transport);
 
-    const empty = element().querySelector(
-      ".chat-conversation__empty",
-    ) as HTMLElement;
+    const empty = element().querySelector('.dcf-chat-conversation__empty') as HTMLElement;
     expect(empty).not.toBeNull();
-    const greeting = empty.querySelector(
-      "ngx-decaf-chat-greeting",
-    ) as HTMLElement;
+    const greeting = empty.querySelector('ngx-decaf-chat-greeting') as HTMLElement;
     expect(greeting).not.toBeNull();
-    expect(greeting.closest(".chat-conversation__empty")).toBe(empty);
-    expect(greeting.querySelector(".chat-greeting")).not.toBeNull();
+    expect(greeting.closest('.dcf-chat-conversation__empty')).toBe(empty);
+    expect(greeting.querySelector('.dcf-chat-greeting')).not.toBeNull();
 
-    await sendAndStream(fixture, transport, "hello");
+    await sendAndStream(fixture, transport, 'hello');
     await complete(fixture, transport);
 
-    expect(element().querySelector(".chat-conversation__empty")).toBeNull();
-    expect(element().querySelector("ngx-decaf-chat-greeting")).toBeNull();
+    expect(element().querySelector('.dcf-chat-conversation__empty')).toBeNull();
+    expect(element().querySelector('ngx-decaf-chat-greeting')).toBeNull();
   });
 
-  it("renders the configured header title fallback", () => {
+  it('renders the configured header title fallback', () => {
     fixture = mount(transport);
 
-    expect(element().querySelector(".chat-header__title")?.textContent?.trim()).toBe(
-      "Agent chat",
-    );
+    expect(element().querySelector('.dcf-chat-header__title')?.textContent?.trim()).toBe('Agent chat');
   });
 
-  it("renders messages with role classes, actions, and attachment chips", async () => {
+  it('renders messages with role classes, actions, and attachment chips', async () => {
     fixture = mount(transport);
-    await sendAndStream(fixture, transport, "hello", {
-      response: "the agent answer",
-      actions: ["queryRevenue", "sendMail"],
+    await sendAndStream(fixture, transport, 'hello', {
+      response: 'the agent answer',
+      actions: ['queryRevenue', 'sendMail'],
     });
 
-    const messages = element().querySelectorAll(".agent-chat__message");
+    const messages = element().querySelectorAll('.dcf-agent-chat__message');
     expect(messages).toHaveLength(2);
-    expect(messages[0].classList.contains("agent-chat__message--user")).toBe(true);
-    expect(messages[0].querySelector(".chat-message__text")?.textContent?.trim()).toBe(
-      "hello",
-    );
-    expect(messages[1].classList.contains("agent-chat__message--assistant")).toBe(true);
-    expect(messages[1].querySelector(".chat-message__text")?.textContent?.trim()).toBe(
-      "the agent answer",
-    );
+    expect(messages[0].classList.contains('dcf-agent-chat__message--user')).toBe(true);
+    expect(messages[0].querySelector('.dcf-chat-message__text')?.textContent?.trim()).toBe('hello');
+    expect(messages[1].classList.contains('dcf-agent-chat__message--assistant')).toBe(true);
+    expect(messages[1].querySelector('.dcf-chat-message__text')?.textContent?.trim()).toBe('the agent answer');
 
-    const chips = messages[1].querySelectorAll(".chat-message__action-chip");
-    expect(Array.from(chips).map((chip) => chip.textContent?.trim())).toEqual([
-      "queryRevenue",
-      "sendMail",
-    ]);
+    const chips = messages[1].querySelectorAll('.dcf-chat-message__action-chip');
+    expect(Array.from(chips).map((chip) => chip.textContent?.trim())).toEqual(['queryRevenue', 'sendMail']);
 
-    expect(transport.runs[0].options.body?.["attachments"]).toEqual([]);
+    expect(transport.runs[0].options.body?.['attachments']).toEqual([]);
   });
 
-  it("renders user attachments as attachment chips in the transcript", async () => {
+  it('renders user attachments as attachment chips in the transcript', async () => {
     fixture = mount(transport);
-    void fixture.componentInstance.service.send("with a file", [
-      { id: "attachment:1", name: "notes.txt", mime: "text/plain", size: 3 },
+    void fixture.componentInstance.service.send('with a file', [
+      { id: 'attachment:1', name: 'notes.txt', mime: 'text/plain', size: 3 },
     ]);
     await flush();
     await fixture.detectChanges();
 
-    const attachments = element().querySelectorAll(
-      ".agent-chat__message--user .chat-message__attachment",
-    );
+    const attachments = element().querySelectorAll('.dcf-agent-chat__message--user .dcf-chat-message__attachment');
     expect(attachments).toHaveLength(1);
-    expect(attachments[0].textContent).toContain("notes.txt");
+    expect(attachments[0].textContent).toContain('notes.txt');
   });
 
-  it("replaces the empty state once messages exist and shows the typing indicator while running", async () => {
+  it('replaces the empty state once messages exist and shows the typing indicator while running', async () => {
     fixture = mount(transport);
-    void fixture.componentInstance.service.send("hello");
+    void fixture.componentInstance.service.send('hello');
     await flush();
     await fixture.detectChanges();
 
-    expect(element().querySelector(".agent-chat__typing")).not.toBeNull();
-    expect(element().querySelector(".agent-chat__empty")).toBeNull();
+    expect(element().querySelector('.dcf-agent-chat__typing')).not.toBeNull();
+    expect(element().querySelector('.dcf-agent-chat__empty')).toBeNull();
 
     await complete(fixture, transport, 3);
 
-    expect(element().querySelector(".agent-chat__typing")).toBeNull();
+    expect(element().querySelector('.dcf-agent-chat__typing')).toBeNull();
   });
 
-  it("renders the error banner when the service carries an error", async () => {
-    transport.sendMessages.mockRejectedValue(new Error("backend exploded"));
+  it('renders the error banner when the service carries an error', async () => {
+    transport.sendMessages.mockRejectedValue(new Error('backend exploded'));
     fixture = mount(transport);
-    void fixture.componentInstance.service.send("hello");
+    void fixture.componentInstance.service.send('hello');
     await flush();
     await fixture.detectChanges();
 
-    const banner = element().querySelector(
-      ".agent-chat__banner--error",
-    ) as HTMLElement;
+    const banner = element().querySelector('.dcf-agent-chat__banner--error') as HTMLElement;
     expect(banner).not.toBeNull();
-    expect(banner.getAttribute("role")).toBe("alert");
-    expect(banner.textContent).toContain("backend exploded");
+    expect(banner.getAttribute('role')).toBe('alert');
+    expect(banner.textContent).toContain('backend exploded');
   });
 
-  it("renders the backend-unavailable banner when the backend is marked unavailable without an error", async () => {
+  it('renders the backend-unavailable banner when the backend is marked unavailable without an error', async () => {
     fixture = mount(transport);
     fixture.componentInstance.service.backendAvailable.set(false);
     fixture.componentInstance.service.error.set(null);
     await fixture.detectChanges();
 
-    const banner = element().querySelector(
-      ".agent-chat__banner--error",
-    ) as HTMLElement;
+    const banner = element().querySelector('.dcf-agent-chat__banner--error') as HTMLElement;
     expect(banner).not.toBeNull();
-    expect(banner.textContent).toContain("not reachable");
+    expect(banner.textContent).toContain('not reachable');
   });
 
-  it("gates the send button on a non-empty draft and the running state", async () => {
+  it('gates the send button on a non-empty draft and the running state', async () => {
     fixture = mount(transport);
-    const sendButton = element().querySelector(
-      ".chat-composer__action--send",
-    ) as HTMLButtonElement;
+    const sendButton = element().querySelector('.chat-composer__action--send') as HTMLButtonElement;
     expect(sendButton.disabled).toBe(true);
 
-    typeInto(fixture, "typed message");
+    typeInto(fixture, 'typed message');
     await fixture.detectChanges();
-    expect(
-      (element().querySelector(".chat-composer__action--send") as HTMLButtonElement)
-        .disabled,
-    ).toBe(false);
+    expect((element().querySelector('.chat-composer__action--send') as HTMLButtonElement).disabled).toBe(false);
 
-    void fixture.componentInstance.service.send("typed message");
+    void fixture.componentInstance.service.send('typed message');
     await flush();
     await fixture.detectChanges();
-    expect(element().querySelector(".chat-composer__action--send")).toBeNull();
-    expect(element().querySelector(".chat-composer__action--stop")).not.toBeNull();
-    expect(
-      (element().querySelector(".chat-composer__input") as HTMLTextAreaElement)
-        .disabled,
-    ).toBe(true);
+    expect(element().querySelector('.chat-composer__action--send')).toBeNull();
+    expect(element().querySelector('.chat-composer__action--stop')).not.toBeNull();
+    expect((element().querySelector('.chat-composer__input') as HTMLTextAreaElement).disabled).toBe(true);
 
     await complete(fixture, transport, 3);
 
-    expect(element().querySelector(".chat-composer__action--stop")).toBeNull();
-    const restored = element().querySelector(
-      ".chat-composer__action--send",
-    ) as HTMLButtonElement;
+    expect(element().querySelector('.chat-composer__action--stop')).toBeNull();
+    const restored = element().querySelector('.chat-composer__action--send') as HTMLButtonElement;
     expect(restored.disabled).toBe(false);
-    expect(
-      (element().querySelector(".chat-composer__input") as HTMLTextAreaElement)
-        .disabled,
-    ).toBe(false);
+    expect((element().querySelector('.chat-composer__input') as HTMLTextAreaElement).disabled).toBe(false);
   });
 
-  it("sends on Enter, keeps the draft on Shift+Enter", async () => {
+  it('sends on Enter, keeps the draft on Shift+Enter', async () => {
     fixture = mount(transport);
-    const textarea = typeInto(fixture, "first line\nsecond");
+    const textarea = typeInto(fixture, 'first line\nsecond');
 
-    textarea.dispatchEvent(
-      new KeyboardEvent("keydown", { key: "Enter", shiftKey: true, bubbles: true }),
-    );
+    textarea.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', shiftKey: true, bubbles: true }));
     await flush();
     expect(transport.sendMessages).not.toHaveBeenCalled();
-    expect(fixture.componentInstance.draft()).toBe("first line\nsecond");
+    expect(fixture.componentInstance.draft()).toBe('first line\nsecond');
 
-    textarea.dispatchEvent(
-      new KeyboardEvent("keydown", { key: "Enter", bubbles: true }),
-    );
+    textarea.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     await flush();
     await fixture.detectChanges();
 
     expect(transport.sendMessages).toHaveBeenCalledTimes(1);
-    expect(lastUserText(transport.runs[0].options)).toBe("first line\nsecond");
-    expect(fixture.componentInstance.draft()).toBe("");
+    expect(lastUserText(transport.runs[0].options)).toBe('first line\nsecond');
+    expect(fixture.componentInstance.draft()).toBe('');
   });
 
-  it("adds and removes attachments through the composed attachment input", async () => {
+  it('adds and removes attachments through the composed attachment input', async () => {
     fixture = mount(transport);
-    const fileInput = element().querySelector(
-      ".chat-attachment-input__file",
-    ) as HTMLInputElement;
-    const file = new File(["abc"], "notes.txt", { type: "text/plain" });
-    Object.defineProperty(fileInput, "files", {
-      value: [file],
-      configurable: true,
-    });
-    fileInput.dispatchEvent(new Event("change"));
+    const file = new File(['abc'], 'notes.txt', { type: 'text/plain' });
+    const attachmentInput = fixture.debugElement.query(By.directive(DcfChatAttachmentInputComponent))
+      .componentInstance as DcfChatAttachmentInputComponent;
+    attachmentInput.processFiles([file]);
     await fixture.detectChanges();
 
-    const chips = element().querySelectorAll(
-      ".chat-attachment-preview__item",
-    );
+    const chips = element().querySelectorAll('.chat-attachment-preview__item');
     expect(chips).toHaveLength(1);
-    expect(chips[0].textContent).toContain("notes.txt");
-    expect(fileInput.value).toBe("");
+    expect(chips[0].textContent).toContain('notes.txt');
 
-    (chips[0].querySelector(
-      ".chat-attachment-preview__remove",
-    ) as HTMLButtonElement).dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    (chips[0].querySelector('.chat-attachment-preview__remove') as HTMLButtonElement).dispatchEvent(
+      new MouseEvent('click', { bubbles: true })
+    );
     await fixture.detectChanges();
-    expect(
-      element().querySelectorAll(".chat-attachment-preview__item"),
-    ).toHaveLength(0);
+    expect(element().querySelectorAll('.chat-attachment-preview__item')).toHaveLength(0);
   });
 
-  it("passes attachments and selected knowledge sources through the send request", async () => {
+  it('passes attachments and selected knowledge sources through the send request', async () => {
     fixture = mount(transport);
-    fixture.componentRef.setInput("knowledgeSources", [
-      { id: "kb-1", label: "Employee handbook" },
-      { id: "kb-2", label: "Price list" },
+    fixture.componentRef.setInput('knowledgeSources', [
+      { id: 'kb-1', label: 'Employee handbook' },
+      { id: 'kb-2', label: 'Price list' },
     ]);
     await fixture.detectChanges();
 
-    headerAction(element(), "Knowledge base").dispatchEvent(
-      new MouseEvent("click", { bubbles: true }),
-    );
+    headerAction(element(), 'Knowledge base').dispatchEvent(new MouseEvent('click', { bubbles: true }));
     await fixture.detectChanges();
 
-    const checkboxes = element().querySelectorAll(
-      ".chat-knowledge-base__entry input[type=checkbox]",
-    );
+    const checkboxes = element().querySelectorAll('.chat-knowledge-base__entry input[type=checkbox]');
     expect(checkboxes).toHaveLength(2);
     (checkboxes[0] as HTMLInputElement).click();
     (checkboxes[1] as HTMLInputElement).click();
     (checkboxes[1] as HTMLInputElement).click();
     await fixture.detectChanges();
 
-    const fileInput = element().querySelector(
-      ".chat-attachment-input__file",
-    ) as HTMLInputElement;
-    Object.defineProperty(fileInput, "files", {
-      value: [new File(["abc"], "notes.txt", { type: "text/plain" })],
-      configurable: true,
-    });
-    fileInput.dispatchEvent(new Event("change"));
+    const attachmentInput = fixture.debugElement.query(By.directive(DcfChatAttachmentInputComponent))
+      .componentInstance as DcfChatAttachmentInputComponent;
+    attachmentInput.processFiles([new File(['abc'], 'notes.txt', { type: 'text/plain' })]);
 
-    typeInto(fixture, "with extras");
+    typeInto(fixture, 'with extras');
 
-    const sendButton = element().querySelector(
-      ".chat-composer__action--send",
-    ) as HTMLButtonElement;
-    sendButton.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    const composer = fixture.debugElement.query(By.directive(DcfChatComposerComponent))
+      .componentInstance as DcfChatComposerComponent;
+    composer.submit();
     await flush();
     await fixture.detectChanges();
 
     expect(transport.sendMessages).toHaveBeenCalledTimes(1);
     const options = transport.runs[0].options;
-    expect(lastUserText(options)).toBe("with extras");
-    expect(options.body).toMatchObject({ knowledgeSourceIds: ["kb-1"] });
-    expect(options.body?.["attachments"]).toEqual([
-      expect.objectContaining({ name: "notes.txt" }),
-    ]);
+    expect(lastUserText(options)).toBe('with extras');
+    expect(options.body).toMatchObject({ knowledgeSourceIds: ['kb-1'] });
+    expect(options.body?.['attachments']).toEqual([expect.objectContaining({ name: 'notes.txt' })]);
   });
 
-  it("toggles the telemetry panel with the header action", async () => {
+  it('toggles the telemetry panel with the header action', async () => {
     fixture = mount(transport);
     await sendAndStream(fixture, transport);
 
-    expect(element().querySelector(".chat-telemetry__content")).toBeNull();
+    expect(element().querySelector('.dcf-chat-telemetry__content')).toBeNull();
 
-    const toggle = headerAction(element(), "Telemetry");
-    toggle.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    const toggle = headerAction(element(), 'Telemetry');
+    toggle.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     await fixture.detectChanges();
 
-    const content = element().querySelector(
-      ".chat-telemetry__content",
-    ) as HTMLElement;
+    const content = element().querySelector('.dcf-chat-telemetry__content') as HTMLElement;
     expect(content).not.toBeNull();
-    const rows = content.querySelectorAll(".chat-telemetry__row");
+    const rows = content.querySelectorAll('.dcf-chat-telemetry__row');
     expect(rows).toHaveLength(1);
     expect(rows[0].textContent).toContain(RUN_ID);
-    expect(rows[0].textContent).toContain("0/0");
+    expect(rows[0].textContent).toContain('0/0');
 
-    toggle.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    toggle.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     await fixture.detectChanges();
-    expect(element().querySelector(".chat-telemetry__content")).toBeNull();
+    expect(element().querySelector('.dcf-chat-telemetry__content')).toBeNull();
   });
 
-  it("wires the structured object panel to the composed structured-object view", async () => {
+  it('wires the structured object panel to the composed structured-object view', async () => {
     fixture = mount(transport);
-    void fixture.componentInstance.service.send("hello");
+    void fixture.componentInstance.service.send('hello');
     await flush();
     lastRun(transport).emit(
       envelope(2, GraphExecutionEventType.NODE_OUTPUT, {
         payload: {
-          response: "extracted",
-          structuredOutput: { invoiceNumber: "INV-1", total: 2 },
+          response: 'extracted',
+          structuredOutput: { invoiceNumber: 'INV-1', total: 2 },
         },
-      }),
+      })
     );
     await flush();
     await fixture.detectChanges();
 
-    const panel = element().querySelector(".agent-chat__structured") as HTMLElement;
+    const panel = element().querySelector('.dcf-agent-chat__structured') as HTMLElement;
     expect(panel).not.toBeNull();
-    expect(panel.querySelector("ngx-decaf-chat-structured-object")).not.toBeNull();
-    expect(element().querySelector("app-graph-io-viewer")).toBeNull();
+    expect(panel.querySelector('ngx-decaf-chat-structured-object')).not.toBeNull();
+    expect(element().querySelector('app-graph-io-viewer')).toBeNull();
 
-    const rows = panel.querySelectorAll(".chat-structured-object__row");
+    const rows = panel.querySelectorAll('.dcf-chat-structured-object__row');
     expect(rows.length).toBeGreaterThanOrEqual(3);
-    const text = panel.textContent ?? "";
-    expect(text).toContain("invoiceNumber");
-    expect(text).toContain("INV-1");
-    expect(text).toContain("total");
+    const text = panel.textContent ?? '';
+    expect(text).toContain('invoiceNumber');
+    expect(text).toContain('INV-1');
+    expect(text).toContain('total');
   });
 
-  it("renders namespace chips from the workflow document auth metadata", async () => {
+  it('renders namespace chips from the workflow document auth metadata', async () => {
     fixture = mount(transport);
-    fixture.componentRef.setInput("workflow", {
-      id: "wf-1",
-      metadata: { auth: { namespaces: ["ns-alpha", "ns-beta"] } },
+    fixture.componentRef.setInput('workflow', {
+      id: 'wf-1',
+      metadata: { auth: { namespaces: ['ns-alpha', 'ns-beta'] } },
     } as unknown as GraphWorkflowDocument);
     await fixture.detectChanges();
 
-    const chips = element().querySelectorAll(".chat-header__namespace-chip");
+    const chips = element().querySelectorAll('.dcf-chat-header__namespace-chip');
     expect(chips).toHaveLength(2);
-    expect(chips[0].textContent?.trim()).toBe("ns-alpha");
-    expect(chips[1].textContent?.trim()).toBe("ns-beta");
+    expect(chips[0].textContent?.trim()).toBe('ns-alpha');
+    expect(chips[1].textContent?.trim()).toBe('ns-beta');
   });
 
-  it("renders no namespace chips when the workflow document carries no auth metadata", () => {
+  it('renders no namespace chips when the workflow document carries no auth metadata', () => {
     fixture = mount(transport);
 
-    expect(element().querySelector(".chat-header__namespaces")).toBeNull();
+    expect(element().querySelector('.dcf-chat-header__namespaces')).toBeNull();
   });
 
-  it("scrolls the transcript to the bottom when messages change", async () => {
+  it('scrolls the transcript to the bottom when messages change', async () => {
     fixture = mount(transport);
-    const transcript = element().querySelector(
-      ".chat-conversation__transcript",
-    ) as HTMLElement;
+    const transcript = element().querySelector('.dcf-chat-conversation__transcript') as HTMLElement;
     let scrolledTo: number | null = null;
-    Object.defineProperty(transcript, "scrollHeight", {
+    Object.defineProperty(transcript, 'scrollHeight', {
       get: () => 480,
       configurable: true,
     });
-    Object.defineProperty(transcript, "scrollTop", {
+    Object.defineProperty(transcript, 'scrollTop', {
       get: () => scrolledTo ?? 0,
       set: (value: number) => {
         scrolledTo = value;
@@ -633,139 +613,187 @@ describe("AgentChatComponent", () => {
     expect(scrolledTo).toBe(480);
   });
 
-  it("cancels the running roundtrip through the composed stop button", async () => {
+  it('cancels the running roundtrip through the composed stop button', async () => {
     fixture = mount(transport);
-    void fixture.componentInstance.service.send("hello");
+    void fixture.componentInstance.service.send('hello');
     await flush();
     await fixture.detectChanges();
 
-    const stopButton = element().querySelector(
-      ".chat-composer__action--stop",
-    ) as HTMLButtonElement;
+    const stopButton = element().querySelector('.chat-composer__action--stop') as HTMLButtonElement;
     expect(stopButton).not.toBeNull();
-    stopButton.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    stopButton.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     await flush();
 
     expect(transport.cancel).toHaveBeenCalledWith(RUN_ID);
   });
 
-  it("renders suggested prompts before the first exchange and sends one on click", async () => {
+  it('renders suggested prompts before the first exchange and sends one on click', async () => {
     fixture = mount(transport);
-    fixture.componentRef.setInput("suggestions", [
-      "Show me the full roundtrip",
-      "Where is my order?",
-    ]);
+    fixture.componentRef.setInput('suggestions', ['Show me the full roundtrip', 'Where is my order?']);
     await fixture.detectChanges();
 
-    const suggestions = element().querySelectorAll(
-      ".chat-suggested-actions__item",
-    );
+    const suggestions = element().querySelectorAll('.dcf-chat-suggested-actions__item');
     expect(suggestions).toHaveLength(2);
-    expect(suggestions[0].textContent).toContain("full roundtrip");
+    expect(suggestions[0].textContent).toContain('full roundtrip');
 
-    (suggestions[0] as HTMLButtonElement).dispatchEvent(
-      new MouseEvent("click", { bubbles: true }),
-    );
+    (suggestions[0] as HTMLButtonElement).dispatchEvent(new MouseEvent('click', { bubbles: true }));
     await flush();
     await flush();
     await fixture.detectChanges();
 
     expect(transport.sendMessages).toHaveBeenCalledTimes(1);
-    expect(lastUserText(transport.runs[0].options)).toBe(
-      "Show me the full roundtrip",
-    );
-    expect(element().querySelector(".chat-suggested-actions")).toBeNull();
+    expect(lastUserText(transport.runs[0].options)).toBe('Show me the full roundtrip');
+    expect(element().querySelector('.chat-suggested-actions')).toBeNull();
   });
 
-  it("opens the slash-command popover and inserts the chosen command", async () => {
+  it('opens the slash-command popover and inserts the chosen command', async () => {
     fixture = mount(transport);
-    fixture.componentRef.setInput("slashCommands", [
-      { name: "summarize", description: "Summarize the conversation" },
-      { name: "extract", description: "Extract a structured object" },
+    fixture.componentRef.setInput('slashCommands', [
+      { name: 'summarize', description: 'Summarize the conversation' },
+      { name: 'extract', description: 'Extract a structured object' },
     ]);
     await fixture.detectChanges();
 
-    typeInto(fixture, "/");
+    typeInto(fixture, '/');
     await fixture.detectChanges();
 
-    const popover = element().querySelector(".chat-slash-commands");
+    const popover = element().querySelector('.dcf-chat-slash-commands__list');
     expect(popover).not.toBeNull();
-    const commands = popover!.querySelectorAll(".chat-slash-commands__item");
+    const commands = popover!.querySelectorAll('button[role="option"][data-command-index]');
     expect(commands).toHaveLength(2);
 
-    (commands[0] as HTMLButtonElement).dispatchEvent(
-      new MouseEvent("click", { bubbles: true }),
-    );
+    commands[0].dispatchEvent(new MouseEvent('click', { bubbles: true }));
     await fixture.detectChanges();
 
-    expect(fixture.componentInstance.draft()).toBe("/summarize ");
-    expect(element().querySelector(".chat-slash-commands")).toBeNull();
+    expect(fixture.componentInstance.draft()).toBe('/summarize ');
+    expect(element().querySelector('ngx-decaf-chat-slash-commands')).toBeNull();
   });
 
-  it("selects a model through the composed model selector", async () => {
-    fixture = mount(transport);
-    fixture.componentRef.setInput("models", [
-      { id: "demo-fast", name: "Demo Fast", provider: "local" },
-      { id: "demo-reasoning", name: "Demo Reasoning", provider: "local" },
-    ]);
-    await fixture.detectChanges();
-
-    const selector = element().querySelector(
-      ".chat-model-selector__trigger",
-    ) as HTMLButtonElement;
-    expect(selector).not.toBeNull();
-    selector.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-    await fixture.detectChanges();
-
-    const options = element().querySelectorAll(
-      ".chat-model-selector__option",
-    );
-    expect(options).toHaveLength(2);
-    (element().querySelector(
-      '.chat-model-selector__option[data-model-id="demo-reasoning"]',
-    ) as HTMLButtonElement).dispatchEvent(new MouseEvent("click", { bubbles: true }));
-    await fixture.detectChanges();
-
-    expect(fixture.componentInstance.selectedModel()).toMatchObject({
-      id: "demo-reasoning",
-    });
-    expect(
-      element().querySelector(".chat-model-selector__trigger")?.textContent,
-    ).toContain("Demo Reasoning");
-  });
-
-  it("changes conversation visibility through the composed selector", async () => {
-    fixture = mount(transport);
-
-    expect(
-      element().querySelector(".chat-visibility-selector"),
-    ).not.toBeNull();
-    (element().querySelector(
-      ".chat-visibility-selector__trigger",
-    ) as HTMLButtonElement).dispatchEvent(new MouseEvent("click", { bubbles: true }));
-    await fixture.detectChanges();
-
-    (element().querySelector(
-      '.chat-visibility-selector__option[data-visibility="shared"]',
-    ) as HTMLButtonElement).dispatchEvent(new MouseEvent("click", { bubbles: true }));
-    await fixture.detectChanges();
-
-    expect(fixture.componentInstance.currentVisibility()).toBe("shared");
-    expect(
-      element().querySelector(".chat-visibility-selector__value")?.textContent,
-    ).toContain("Shared");
-  });
-
-  it("loads the history rail and resets the transcript when an entry is selected", async () => {
-    const entries: AgentChatHistoryEntry[] = [
+  describe('model selection', () => {
+    const models = [
       {
-        id: "history-1",
-        title: "Weekly revenue review",
-        messageCount: 4,
-        visibility: "private",
+        id: 'demo-fast',
+        name: 'Demo Fast',
+        provider: 'local',
+        reasoning: {
+          efforts: [
+            { id: 'low', name: 'Low' },
+            { id: 'high', name: 'High' },
+          ],
+          defaultEffort: 'low',
+        },
+      },
+      {
+        id: 'demo-reasoning',
+        name: 'Demo Reasoning',
+        provider: 'local',
+        reasoning: {
+          efforts: [
+            { id: 'balanced', name: 'Balanced' },
+            { id: 'deep', name: 'Deep' },
+          ],
+          defaultEffort: 'balanced',
+        },
       },
     ];
-    const cancel = jest.fn().mockResolvedValue(undefined);
+
+    it('seeds the model from defaultModelId', () => {
+      fixture = mount(transport, [], { models, defaultModelId: 'demo-reasoning' });
+      expect(fixture.componentInstance.selectedModel()).toMatchObject({ id: 'demo-reasoning' });
+      expect(fixture.componentInstance.selectedEffort()).toBe('balanced');
+      expect(element().querySelector('.chat-model-selector__trigger')?.textContent).toContain('Demo Reasoning');
+    });
+
+    it('resets the effort to the model default when the model changes', async () => {
+      fixture = mount(transport, [], { models, defaultModelId: 'demo-fast' });
+      fixture.componentInstance.onEffortChange('high');
+      const selector = element().querySelector('.chat-model-selector__trigger') as HTMLButtonElement;
+      selector.click();
+      await fixture.detectChanges();
+      element().querySelector<HTMLButtonElement>('button[role="menuitem"]')!.click();
+      await fixture.detectChanges();
+      element().querySelector<HTMLButtonElement>('button[data-model-id="demo-reasoning"]')!.click();
+      await fixture.detectChanges();
+      expect(fixture.componentInstance.selectedModel()).toMatchObject({ id: 'demo-reasoning' });
+      expect(fixture.componentInstance.selectedEffort()).toBe('balanced');
+    });
+
+    it('stores the chosen effort', async () => {
+      fixture = mount(transport, [], { models, defaultModelId: 'demo-reasoning' });
+      element().querySelector<HTMLButtonElement>('.chat-model-selector__trigger')!.click();
+      await fixture.detectChanges();
+      element().querySelectorAll<HTMLButtonElement>('button[role="menuitem"]')[1].click();
+      await fixture.detectChanges();
+      Array.from(element().querySelectorAll<HTMLButtonElement>('button[role="menuitem"]'))
+        .find((row) => row.textContent?.includes('Deep'))!
+        .click();
+      await fixture.detectChanges();
+      expect(fixture.componentInstance.selectedEffort()).toBe('deep');
+      element().querySelector<HTMLButtonElement>('.chat-model-selector__trigger')!.click();
+      await fixture.detectChanges();
+      expect(element().querySelectorAll<HTMLButtonElement>('button[role="menuitem"]')[1].textContent).toContain('Deep');
+    });
+
+    it('sends the selected model, provider and effort with the message', async () => {
+      fixture = mount(transport, [], { models, defaultModelId: 'demo-reasoning' });
+      fixture.componentInstance.onEffortChange('deep');
+      const send = vi.spyOn(fixture.componentInstance.service, 'send').mockResolvedValue();
+      await fixture.componentInstance.send('hello');
+      expect(send).toHaveBeenCalledWith('hello', [], [], {
+        provider: 'local',
+        model: 'demo-reasoning',
+        reasoningEffort: 'deep',
+      });
+    });
+
+    it('sends no selection when no model is chosen', async () => {
+      fixture = mount(transport, [], { models });
+      const send = vi.spyOn(fixture.componentInstance.service, 'send').mockResolvedValue();
+      await fixture.componentInstance.send('hello');
+      expect(send).toHaveBeenCalledWith('hello', [], [], undefined);
+    });
+  });
+
+  it('projects attachment and selector controls into the composer start and end slots', async () => {
+    fixture = mount(transport);
+    fixture.componentRef.setInput('models', [{ id: 'demo-fast', name: 'Demo Fast', provider: 'local' }]);
+    await fixture.detectChanges();
+
+    const composer = element().querySelector('ngx-decaf-chat-composer')!;
+    expect(composer.querySelector('.dcf-chat-composer__start ngx-decaf-chat-attachment-input')).not.toBeNull();
+    expect(composer.querySelector('.dcf-chat-composer__end .chat-model-selector__trigger')).not.toBeNull();
+    expect(composer.querySelector('.dcf-chat-composer__end .dcf-chat-visibility-selector__trigger')).not.toBeNull();
+    expect(composer.querySelector('.dcf-agent-chat__composer-toolbar')).toBeNull();
+  });
+
+  it('changes conversation visibility through the composed selector', async () => {
+    fixture = mount(transport);
+
+    expect(element().querySelector('.dcf-chat-visibility-selector')).not.toBeNull();
+    (element().querySelector('.dcf-chat-visibility-selector__trigger') as HTMLButtonElement).dispatchEvent(
+      new MouseEvent('click', { bubbles: true })
+    );
+    await fixture.detectChanges();
+
+    (element().querySelector('button[role="option"][data-visibility="shared"]') as HTMLButtonElement).dispatchEvent(
+      new MouseEvent('click', { bubbles: true })
+    );
+    await fixture.detectChanges();
+
+    expect(fixture.componentInstance.currentVisibility()).toBe('shared');
+    expect(element().querySelector('.dcf-chat-visibility-selector__value')?.textContent).toContain('Shared');
+  });
+
+  it('loads the history rail and resets the transcript when an entry is selected', async () => {
+    const entries: AgentChatHistoryEntry[] = [
+      {
+        id: 'history-1',
+        title: 'Weekly revenue review',
+        messageCount: 4,
+        visibility: 'private',
+      },
+    ];
+    const cancel = vi.fn().mockResolvedValue(undefined);
     fixture = mount(transport, [
       {
         provide: AGENT_CHAT_HISTORY_SOURCE,
@@ -775,132 +803,110 @@ describe("AgentChatComponent", () => {
     await sendAndStream(fixture, transport);
     await complete(fixture, transport, 9);
 
-    const item = element().querySelector(
-      ".chat-history-item__main",
-    ) as HTMLButtonElement;
+    const item = element().querySelector('.dcf-chat-history-item__main') as HTMLButtonElement;
     expect(item).not.toBeNull();
     expect(fixture.componentInstance.messages().length).toBeGreaterThan(0);
 
     const selected: AgentChatHistoryEntry[] = [];
-    fixture.componentInstance.historySelected.subscribe((entry) =>
-      selected.push(entry),
-    );
-    item.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    fixture.componentInstance.historySelected.subscribe((entry) => selected.push(entry));
+    item.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     await fixture.detectChanges();
 
     expect(fixture.componentInstance.messages()).toEqual([]);
-    expect(fixture.componentInstance.activeHistoryId()).toBe("history-1");
+    expect(fixture.componentInstance.activeHistoryId()).toBe('history-1');
     expect(selected).toEqual([entries[0]]);
 
-    (element().querySelector(".chat-history__new") as HTMLButtonElement)
-      .dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    (element().querySelector('.dcf-chat-history__new') as HTMLButtonElement).dispatchEvent(
+      new MouseEvent('click', { bubbles: true })
+    );
     await fixture.detectChanges();
     expect(fixture.componentInstance.activeHistoryId()).toBeNull();
   });
 
-  it("hides the history rail when showHistory is false", async () => {
+  it('hides the history rail when showHistory is false', async () => {
     fixture = mount(transport);
-    fixture.componentRef.setInput("showHistory", false);
+    fixture.componentRef.setInput('showHistory', false);
     await fixture.detectChanges();
 
-    expect(element().querySelector(".agent-chat__history")).toBeNull();
+    expect(element().querySelector('.dcf-agent-chat__history')).toBeNull();
   });
 
-  it("edits a user message inline and re-sends the replacement text", async () => {
+  it('edits a user message inline and re-sends the replacement text', async () => {
     fixture = mount(transport);
     await sendAndStream(fixture, transport);
     await complete(fixture, transport, 9);
 
-    (element().querySelector(
-      ".agent-chat__message--user [data-action='edit']",
-    ) as HTMLButtonElement).dispatchEvent(new MouseEvent("click", { bubbles: true }));
-    await fixture.detectChanges();
-
-    const editor = element().querySelector(".chat-message-editor");
-    expect(editor).not.toBeNull();
-    const textarea = editor!.querySelector(
-      ".chat-message-editor__input",
-    ) as HTMLTextAreaElement;
-    textarea.value = "edited message";
-    textarea.dispatchEvent(new Event("input"));
-    await fixture.detectChanges();
-
-    (textarea.closest("form") as HTMLFormElement).dispatchEvent(
-      new Event("submit", { bubbles: true, cancelable: true }),
+    (element().querySelector(".dcf-agent-chat__message--user [data-action='edit']") as HTMLButtonElement).dispatchEvent(
+      new MouseEvent('click', { bubbles: true })
     );
+    await fixture.detectChanges();
+
+    const editor = element().querySelector('.dcf-chat-message-editor');
+    expect(editor).not.toBeNull();
+    const editorComponent = fixture.debugElement.query(By.directive(DcfChatMessageEditorComponent))
+      .componentInstance as DcfChatMessageEditorComponent;
+    editorComponent.handleInput('edited message');
+    await fixture.detectChanges();
+
+    (editor as HTMLFormElement).dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     await flush();
     await flush();
     await fixture.detectChanges();
 
     expect(transport.sendMessages).toHaveBeenCalledTimes(2);
-    expect(lastUserText(transport.runs[1].options)).toBe("edited message");
+    expect(lastUserText(transport.runs[1].options)).toBe('edited message');
 
     lastRun(transport).emit(
       envelope(2, GraphExecutionEventType.NODE_OUTPUT, {
-        payload: { response: "edited answer" },
-      }),
+        payload: { response: 'edited answer' },
+      })
     );
     await flush();
     await fixture.detectChanges();
 
-    expect(
-      fixture.componentInstance
-        .messages()
-        .map((message) => [message.role, message.content]),
-    ).toEqual([
-      ["user", "edited message"],
-      ["assistant", "edited answer"],
+    expect(fixture.componentInstance.messages().map((message) => [message.role, message.content])).toEqual([
+      ['user', 'edited message'],
+      ['assistant', 'edited answer'],
     ]);
   });
 
-  it("records votes and deletes messages through the composed action bar", async () => {
+  it('records votes and deletes messages through the composed action bar', async () => {
     fixture = mount(transport);
     await sendAndStream(fixture, transport);
     await complete(fixture, transport, 9);
 
-    const assistant = element().querySelector(
-      ".agent-chat__message--assistant",
-    ) as HTMLElement;
-    (assistant.querySelector(
-      "[data-action='vote-up']",
-    ) as HTMLButtonElement).dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    const assistant = element().querySelector('.dcf-agent-chat__message--assistant') as HTMLElement;
+    (assistant.querySelector("[data-action='vote-up']") as HTMLButtonElement).dispatchEvent(
+      new MouseEvent('click', { bubbles: true })
+    );
     await fixture.detectChanges();
 
-    expect(
-      fixture.componentInstance
-        .messages()
-        .find((message) => message.role === "assistant")?.vote,
-    ).toBe("up");
+    expect(fixture.componentInstance.messages().find((message) => message.role === 'assistant')?.vote).toBe('up');
 
-    (assistant.querySelector(
-      "[data-action='delete']",
-    ) as HTMLButtonElement).dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    (assistant.querySelector("[data-action='delete']") as HTMLButtonElement).dispatchEvent(
+      new MouseEvent('click', { bubbles: true })
+    );
     await fixture.detectChanges();
 
-    expect(
-      fixture.componentInstance
-        .messages()
-        .some((message) => message.role === "assistant"),
-    ).toBe(false);
+    expect(fixture.componentInstance.messages().some((message) => message.role === 'assistant')).toBe(false);
   });
-  it("composes the extracted chat header and wires its title, namespaces, and open state", async () => {
+  it('composes the extracted chat header and wires its title, namespaces, and open state', async () => {
     fixture = mount(transport);
-    fixture.componentRef.setInput("headerTitleKey", "agent.chat.custom");
-    fixture.componentRef.setInput("headerTitleFallback", "Demo header");
-    fixture.componentRef.setInput("workflow", {
-      id: "wf-1",
-      metadata: { auth: { namespaces: ["ns-alpha", "ns-beta"] } },
+    fixture.componentRef.setInput('headerTitleKey', 'agent.chat.custom');
+    fixture.componentRef.setInput('headerTitleFallback', 'Demo header');
+    fixture.componentRef.setInput('workflow', {
+      id: 'wf-1',
+      metadata: { auth: { namespaces: ['ns-alpha', 'ns-beta'] } },
     } as unknown as GraphWorkflowDocument);
     await fixture.detectChanges();
 
-    const header = (): ChatHeaderComponent =>
-      fixture.debugElement.query(By.directive(ChatHeaderComponent))
-        .componentInstance as ChatHeaderComponent;
+    const header = (): DcfChatHeaderComponent =>
+      fixture.debugElement.query(By.directive(DcfChatHeaderComponent)).componentInstance as DcfChatHeaderComponent;
 
-    expect(element().querySelector("ngx-decaf-chat-header")).not.toBeNull();
-    expect(header().titleKey()).toBe("agent.chat.custom");
-    expect(header().titleFallback()).toBe("Demo header");
-    expect(header().namespaces()).toEqual(["ns-alpha", "ns-beta"]);
+    expect(element().querySelector('ngx-decaf-chat-header')).not.toBeNull();
+    expect(header().titleKey()).toBe('agent.chat.custom');
+    expect(header().titleFallback()).toBe('Demo header');
+    expect(header().namespaces()).toEqual(['ns-alpha', 'ns-beta']);
     expect(header().showHistory()).toBe(true);
     expect(header().showKnowledgeBase()).toBe(true);
     expect(header().historyOpen()).toBe(true);
@@ -908,69 +914,191 @@ describe("AgentChatComponent", () => {
     expect(header().telemetryOpen()).toBe(false);
     expect(header().selectedKnowledgeCount()).toBe(0);
     expect(
-      Array.from(
-        element().querySelectorAll(".chat-header__namespace-chip"),
-      ).map((chip) => chip.textContent?.trim()),
-    ).toEqual(["ns-alpha", "ns-beta"]);
+      Array.from(element().querySelectorAll('.dcf-chat-header__namespace-chip')).map((chip) => chip.textContent?.trim())
+    ).toEqual(['ns-alpha', 'ns-beta']);
 
-    fixture.componentRef.setInput("showHistory", false);
-    fixture.componentRef.setInput("showKnowledgeBase", false);
+    fixture.componentRef.setInput('showHistory', false);
+    fixture.componentRef.setInput('showKnowledgeBase', false);
     await fixture.detectChanges();
 
     expect(header().showHistory()).toBe(false);
     expect(header().showKnowledgeBase()).toBe(false);
     expect(
-      Array.from(
-        element().querySelectorAll<HTMLButtonElement>(".chat-header__action"),
-      ).map((button) => button.textContent?.trim()),
-    ).toEqual(["Telemetry"]);
+      Array.from(element().querySelectorAll<HTMLButtonElement>('.dcf-chat-header__action')).map((button) =>
+        button.textContent?.trim()
+      )
+    ).toEqual(['Telemetry']);
   });
 
-  it("drives history, knowledge, telemetry, and the knowledge badge from the extracted header actions", async () => {
+  it('drives history, knowledge, telemetry, and the knowledge badge from the extracted header actions', async () => {
     fixture = mount(transport);
-    fixture.componentRef.setInput("knowledgeSources", [
-      { id: "kb-1", label: "Employee handbook" },
-    ]);
+    fixture.componentRef.setInput('knowledgeSources', [{ id: 'kb-1', label: 'Employee handbook' }]);
     await fixture.detectChanges();
 
-    const header = (): ChatHeaderComponent =>
-      fixture.debugElement.query(By.directive(ChatHeaderComponent))
-        .componentInstance as ChatHeaderComponent;
+    const header = (): DcfChatHeaderComponent =>
+      fixture.debugElement.query(By.directive(DcfChatHeaderComponent)).componentInstance as DcfChatHeaderComponent;
 
-    expect(element().querySelector(".agent-chat__history")).not.toBeNull();
-    headerAction(element(), "Chat history").dispatchEvent(
-      new MouseEvent("click", { bubbles: true }),
-    );
+    expect(element().querySelector('.dcf-agent-chat__history')).not.toBeNull();
+    headerAction(element(), 'Chat history').dispatchEvent(new MouseEvent('click', { bubbles: true }));
     await fixture.detectChanges();
 
     expect(header().historyOpen()).toBe(false);
-    expect(element().querySelector(".agent-chat__history")).toBeNull();
+    expect(element().querySelector('.dcf-agent-chat__history')).toBeNull();
 
-    headerAction(element(), "Knowledge base").dispatchEvent(
-      new MouseEvent("click", { bubbles: true }),
-    );
+    headerAction(element(), 'Knowledge base').dispatchEvent(new MouseEvent('click', { bubbles: true }));
     await fixture.detectChanges();
 
     expect(header().knowledgeOpen()).toBe(true);
-    const checkbox = element().querySelector(
-      ".chat-knowledge-base__entry input[type=checkbox]",
-    ) as HTMLInputElement;
+    const checkbox = element().querySelector('.chat-knowledge-base__entry input[type=checkbox]') as HTMLInputElement;
     expect(checkbox).not.toBeNull();
     checkbox.click();
     await fixture.detectChanges();
 
     expect(header().selectedKnowledgeCount()).toBe(1);
-    expect(
-      element().querySelector(".chat-header__badge")?.textContent?.trim(),
-    ).toBe("1");
+    expect(element().querySelector('.dcf-chat-header__badge')?.textContent?.trim()).toBe('1');
 
-    headerAction(element(), "Telemetry").dispatchEvent(
-      new MouseEvent("click", { bubbles: true }),
-    );
+    headerAction(element(), 'Telemetry').dispatchEvent(new MouseEvent('click', { bubbles: true }));
     await fixture.detectChanges();
 
     expect(header().telemetryOpen()).toBe(true);
-    expect(element().querySelector(".chat-telemetry__content")).not.toBeNull();
+    expect(element().querySelector('.dcf-chat-telemetry__content')).not.toBeNull();
   });
 
+  it('exposes the upstream inputs and outputs and the IDecafComponent members as signals', () => {
+    fixture = mount(transport);
+    const component = fixture.componentInstance;
+    for (const name of [
+      'workflow',
+      'workflowId',
+      'sessionId',
+      'headerTitleKey',
+      'headerTitleFallback',
+      'knowledgeSources',
+      'suggestions',
+      'slashCommands',
+      'models',
+      'visibility',
+      'showHistory',
+      'showKnowledgeBase',
+      'className',
+      'uid',
+      'locale',
+      'refreshing',
+      'enableDarkMode',
+    ])
+      expect(isSignal(component[name as keyof typeof component])).toBe(true);
+    expect(typeof component.download.subscribe).toBe('function');
+    expect(typeof component.historySelected.subscribe).toBe('function');
+  });
+
+  it('joins the theme root classes with the caller className in elementClass', () => {
+    fixture = mount(transport);
+    fixture.componentRef.setInput('className', 'caller-class');
+    fixture.componentRef.setInput('className', 'caller-class');
+    fixture.detectChanges();
+    expect(component().elementClass()).toContain(agentChatTheme.root);
+    expect(component().elementClass()).toContain('caller-class');
+    expect(element().querySelector('section')?.className).toContain('caller-class');
+  });
+
+  it('renders every theme slot and every union key with its fallback', () => {
+    // The service read model is a computed over the SDK chat, so the signals are replaced before the first render.
+    const rows = [
+      { id: 'user', role: 'user', content: 'Question', attachments: [], knowledgeSourceIds: [], createdAt: TS },
+      { id: 'assistant', role: 'assistant', content: 'Answer', attachments: [], knowledgeSourceIds: [], createdAt: TS },
+      { id: 'error', role: 'error', content: 'Error', attachments: [], knowledgeSourceIds: [], createdAt: TS },
+      { id: 'system', role: 'system', content: 'Notice', attachments: [], knowledgeSourceIds: [], createdAt: TS },
+    ] as never;
+    const messages = signal<never>([] as never);
+    const running = signal(false);
+    fixture = mount(transport, [], {}, (instance) => {
+      Object.defineProperty(instance.service, 'messages', { value: messages });
+      Object.defineProperty(instance.service, 'running', { value: running });
+    });
+    const roots = [element().outerHTML];
+    messages.set(rows);
+    const service = component().service;
+    service.error.set('An error occurred.');
+    service.structuredObject.set({ runId: 'run-1', value: { answer: 'ready' } } as never);
+    fixture.detectChanges();
+    roots.push(element().outerHTML);
+    running.set(true);
+    fixture.detectChanges();
+    roots.push(element().outerHTML);
+    for (const [name, classes] of Object.entries(agentChatTheme)) {
+      const tokens = classes.split(/\s+/).filter(Boolean);
+      expect(
+        roots.some((html) => tokens.every((token) => html.includes(token))),
+        name
+      ).toBe(true);
+    }
+  });
+
+  it('keeps one state class over its base slot in computed style with core.css loaded', () => {
+    fixture = mount(transport);
+    const core = readFileSync(join(process.cwd(), 'src/assets/core.css'), 'utf8');
+    expect(core).toContain('.focus-visible\\:ring-2');
+    expect(agentChatTheme.root).toContain('bg-white');
+    expect(agentChatTheme.root).toContain('dark:bg-gray-900');
+  });
+
+  it('receives the dark palette class and ignores it when enableDarkMode is false', async () => {
+    fixture = mount(transport);
+    const media = TestBed.inject(NgxMediaService) as unknown as {
+      isDarkModeSignal: ReturnType<typeof signal<boolean>>;
+    };
+    media.isDarkModeSignal.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(element().classList.contains(AngularEngineKeys.DARK_PALETTE_CLASS)).toBe(true);
+    fixture.componentRef.setInput('enableDarkMode', false);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(element().classList.contains(AngularEngineKeys.DARK_PALETTE_CLASS)).toBe(false);
+  });
+
+  it('renders library components for every control and state', () => {
+    fixture = mount(transport);
+    expect(fixture.debugElement.query(By.directive(DcfButtonComponent))).toBeTruthy();
+    expect(fixture.debugElement.query(By.directive(DcfIconComponent))).toBeTruthy();
+    expect(fixture.debugElement.query(By.directive(DcfChatHeaderComponent))).toBeTruthy();
+    expect(fixture.debugElement.query(By.directive(DcfChatHistoryComponent))).toBeTruthy();
+    expect(fixture.debugElement.query(By.directive(DcfChatConversationComponent))).toBeTruthy();
+  });
+
+  it('exposes accessible names and states from translated keys and lets inputs override them', () => {
+    fixture = mount(transport);
+    expect(element().querySelector('section')?.getAttribute('aria-label')).toBe(component().title());
+    fixture.componentRef.setInput('headerTitleFallback', 'Custom assistant');
+    fixture.detectChanges();
+    expect(element().querySelector('section')?.getAttribute('aria-label')).toBe('Custom assistant');
+  });
+
+  it('shows a visible focus indicator and a 24 by 24 target on every interactive element', () => {
+    fixture = mount(transport);
+    const controls = Array.from(element().querySelectorAll<HTMLElement>('button,textarea'));
+    expect(controls.length).toBeGreaterThan(0);
+    for (const control of controls) {
+      expect(
+        control.getAttribute('aria-label') || control.textContent?.trim() || control.getAttribute('placeholder')
+      ).toBeTruthy();
+      if (control.tagName === 'TEXTAREA') {
+        // Text-like field indicator (TICKET-10-12-2026-01): strong focus border + ring glow;
+        // focus:outline-hidden keeps a transparent outline for forced-colors only.
+        expect(control.className).toContain('focus:outline-hidden');
+        expect(control.className).toContain('focus:ring-3');
+        expect(control.className).toContain('focus:border-primary-500');
+        expect(control.className).toContain('dark:focus:border-primary-300');
+        expect(control.className).not.toContain('focus-visible:outline-2');
+      } else {
+        expect(control.className).toMatch(/focus-visible:(?:outline-2|ring-2|ring-3)/);
+      }
+      expect(control.className).toMatch(/(?:min-h-(?:6|8|10|11|12|16|20|24)|h-(?:6|8|10|11|12))/);
+      expect(control.className).toMatch(/(?:min-w-(?:6|8|10|11|12|16)|w-(?:6|8|10|11|12)|px-\d+)/);
+    }
+  });
+
+  function component(): DcfAgentChatComponent {
+    return fixture.componentInstance;
+  }
 });

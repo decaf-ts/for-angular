@@ -13,12 +13,12 @@
  * both the default transport and scripted storybook transports can implement
  * {@link AgentChatTransport} against the same contract.
  */
-import type { GraphRunEventEnvelope } from "@decaf-ts/as-graph/shared";
-import type { ChatTransport, UIMessage } from "ai";
-import type { Observable } from "rxjs";
+import type { GraphRunEventEnvelope } from '@decaf-ts/as-graph/shared';
+import type { ChatTransport, UIMessage } from 'ai';
+import type { Observable } from 'rxjs';
 
 /** Role a {@link AgentChatMessageView} plays in the transcript. */
-export type AgentChatRole = "user" | "assistant" | "system" | "error";
+export type AgentChatRole = 'user' | 'assistant' | 'system' | 'error';
 
 /** File attached to a chat message (UI-only metadata; contents are never read). */
 export interface AgentChatAttachment {
@@ -43,9 +43,9 @@ export interface AgentChatStagedAttachment extends AgentChatAttachment {
 }
 
 /** Reason a dropped/pasted/selected file was rejected by the attachment input. */
-export type AgentChatAttachmentRejectionReason = "mime" | "size";
+export type AgentChatAttachmentRejectionReason = 'mime' | 'size';
 
-/** A file rejected by {@link AgentChatAttachmentInputComponent} validation. */
+/** A file rejected by {@link DcfChatAttachmentInputComponent} validation. */
 export interface AgentChatAttachmentRejection {
   /** Original file name. */
   name: string;
@@ -77,10 +77,38 @@ export interface AgentChatModel {
   description?: string;
   /** Optional provider label shown as a chip. */
   provider?: string;
+  /** Optional reasoning effort choices supported by this model. */
+  reasoning?: AgentChatModelReasoning;
+}
+
+/** One reasoning effort supported by a model. */
+export interface AgentChatModelEffort {
+  /** Stable effort identifier passed through on run inputs. */
+  id: string;
+  /** Human-readable effort label. */
+  name: string;
+}
+
+/** Reasoning configuration advertised by a model. */
+export interface AgentChatModelReasoning {
+  /** Effort choices in display order. */
+  efforts: AgentChatModelEffort[];
+  /** Effort selected by default when the user has not chosen one. */
+  defaultEffort?: string;
+}
+
+/** Model and optional reasoning choice sent with a chat message. */
+export interface AgentChatModelSelection {
+  /** Provider label identifying the model catalogue group. */
+  provider?: string;
+  /** Stable selected model identifier. */
+  model: string;
+  /** Stable reasoning effort identifier. */
+  reasoningEffort?: string;
 }
 
 /** Conversation visibility shared with the visibility selector. */
-export type AgentChatVisibility = "private" | "shared";
+export type AgentChatVisibility = 'private' | 'shared';
 
 /** Knowledge-base entry the composer can attach to outgoing messages. */
 export interface AgentChatKnowledgeSource {
@@ -121,7 +149,7 @@ export interface AgentChatMessageView {
 }
 
 /** User feedback a message can carry. */
-export type AgentChatVote = "up" | "down";
+export type AgentChatVote = 'up' | 'down';
 
 /** Common shape of a nested message part. */
 export interface AgentChatMessagePartBase {
@@ -132,7 +160,7 @@ export interface AgentChatMessagePartBase {
 /** Plain text part of a message (may still be streaming). */
 export interface AgentChatTextPart extends AgentChatMessagePartBase {
   /** Discriminator. */
-  kind: "text";
+  kind: 'text';
   /** Displayed text. */
   text: string;
   /** While `true` the text is still streaming in. */
@@ -142,22 +170,18 @@ export interface AgentChatTextPart extends AgentChatMessagePartBase {
 /** Attachment part of a message (image, document, or generic file). */
 export interface AgentChatAttachmentPart extends AgentChatMessagePartBase {
   /** Discriminator. */
-  kind: "attachment";
+  kind: 'attachment';
   /** Attachment metadata rendered as a nested chip. */
   attachment: AgentChatAttachment;
 }
 
 /** Lifecycle status of a tool invocation rendered inside a message. */
-export type AgentChatToolPartStatus =
-  | "queued"
-  | "running"
-  | "succeeded"
-  | "failed";
+export type AgentChatToolPartStatus = 'queued' | 'running' | 'succeeded' | 'failed';
 
 /** Tool invocation part of a message. */
 export interface AgentChatToolPart extends AgentChatMessagePartBase {
   /** Discriminator. */
-  kind: "tool";
+  kind: 'tool';
   /** Tool name shown in the nested summary. */
   name: string;
   /** Current invocation status. */
@@ -170,8 +194,8 @@ export interface AgentChatToolPart extends AgentChatMessagePartBase {
    * @description Optional tool result metadata
    * @summary Opaque to the transport. A GenUI `render_ui` result uses this to
    * carry a repaired presentation spec either as the value itself or under
-   * `presentationMeta`; see
-   * `ChatMessageComponent.presentationSpec`. Left generic so other tools can
+   * `presentationMeta`. The GenUI renderer (`for-angular/gen-ui`) is not part of
+   * this repository, so nothing here reads it yet. Left generic so other tools can
    * attach their own metadata without changing this contract.
    */
   meta?: unknown;
@@ -182,7 +206,7 @@ export interface AgentChatToolPart extends AgentChatMessagePartBase {
 /** Collapsible reasoning/thinking part of a message. */
 export interface AgentChatReasoningPart extends AgentChatMessagePartBase {
   /** Discriminator. */
-  kind: "reasoning";
+  kind: 'reasoning';
   /** Optional title overriding the default reasoning label. */
   title?: string;
   /** Reasoning text. */
@@ -196,7 +220,7 @@ export interface AgentChatReasoningPart extends AgentChatMessagePartBase {
 /** Code block part of a message. */
 export interface AgentChatCodePart extends AgentChatMessagePartBase {
   /** Discriminator. */
-  kind: "code";
+  kind: 'code';
   /** Raw code text. */
   code: string;
   /** Language hint used for lightweight highlighting. */
@@ -209,11 +233,7 @@ export interface AgentChatCodePart extends AgentChatMessagePartBase {
 
 /** A nested part rendered inside a chat message. */
 export type AgentChatMessagePart =
-  | AgentChatTextPart
-  | AgentChatAttachmentPart
-  | AgentChatToolPart
-  | AgentChatReasoningPart
-  | AgentChatCodePart;
+  AgentChatTextPart | AgentChatAttachmentPart | AgentChatToolPart | AgentChatReasoningPart | AgentChatCodePart;
 
 /** Transcript download payload emitted by the conversation container. */
 export interface AgentChatTranscriptDownload {
@@ -242,13 +262,7 @@ export interface AgentChatMessageVoteChange {
 /** Lifecycle status of a chat roundtrip's underlying graph run. `replayed` is
  * reserved and never set by the current fold pipeline — replays are flagged
  * via `replayed` on the telemetry row instead. */
-export type AgentChatRoundtripStatus =
-  | "queued"
-  | "running"
-  | "succeeded"
-  | "failed"
-  | "cancelled"
-  | "replayed";
+export type AgentChatRoundtripStatus = 'queued' | 'running' | 'succeeded' | 'failed' | 'cancelled' | 'replayed';
 
 /** Per-run telemetry surfaced by the chat's telemetry strip. */
 export interface AgentChatRoundtripTelemetry {
@@ -310,6 +324,8 @@ export interface AgentChatSendRequest {
   sessionId: string;
   /** Resolved `loggedUser` id, or `null` when unauthenticated. */
   userId: string | null;
+  /** Optional model choice for this run. */
+  modelSelection?: AgentChatModelSelection;
 }
 
 /** Minimal handle identifying a created run for streaming, replay, and cancel. */
@@ -350,7 +366,7 @@ export interface AgentChatUIMessageMetadata {
  */
 export interface AgentChatUIMessageData extends Record<string, unknown> {
   /** Structured object (use-object style) extracted from a run. */
-  "structured-object": unknown;
+  'structured-object': unknown;
   /** Error text projected as a transcript error message (no protocol error role). */
   error: { message: string; name?: string };
   /** Per-run telemetry snapshot emitted alongside the chunk stream. */
@@ -368,10 +384,7 @@ export interface AgentChatUIMessageData extends Record<string, unknown> {
  * The message envelope the Angular agent chat uses from the transport seam
  * onward: an @ai-sdk {@link UIMessage} with decaf metadata and data parts.
  */
-export type AgentChatUIMessage = UIMessage<
-  AgentChatUIMessageMetadata,
-  AgentChatUIMessageData
->;
+export type AgentChatUIMessage = UIMessage<AgentChatUIMessageMetadata, AgentChatUIMessageData>;
 
 /**
  * Decaf side-channel a transport/fold can push alongside the `UIMessageChunk`
@@ -403,9 +416,7 @@ export interface AgentChatSideChannelSource {
  * legacy `AgentChatTransport` implementations are bridged through
  * {@link AgentChatLegacyChatTransportAdapter}.
  */
-export interface AgentChatSdkTransport
-  extends ChatTransport<AgentChatUIMessage>,
-    AgentChatSideChannelSource {}
+export interface AgentChatSdkTransport extends ChatTransport<AgentChatUIMessage>, AgentChatSideChannelSource {}
 
 /** Callbacks a transport invokes while streaming a run's envelopes. */
 export interface AgentChatTransportHandlers {
@@ -430,15 +441,9 @@ export interface AgentChatTransport {
    * Creates a run for the request and resolves to its descriptor as soon as
    * the backend accepts it; envelope streaming continues in the background.
    */
-  send(
-    request: AgentChatSendRequest,
-    handlers: AgentChatTransportHandlers
-  ): Promise<AgentChatRunDescriptor>;
+  send(request: AgentChatSendRequest, handlers: AgentChatTransportHandlers): Promise<AgentChatRunDescriptor>;
   /** Re-streams a previously created run's recorded events from sequence zero. */
-  replay(
-    descriptor: AgentChatRunDescriptor,
-    handlers: AgentChatTransportHandlers
-  ): Promise<void>;
+  replay(descriptor: AgentChatRunDescriptor, handlers: AgentChatTransportHandlers): Promise<void>;
   /** Requests cancellation of a live run (idempotent for terminal runs). */
   cancel(runId: string): Promise<void>;
 }
@@ -454,7 +459,7 @@ export interface AgentChatConfiguration {
 }
 
 /** Visibility state of a chat history entry. */
-export type AgentChatHistoryVisibility = "private" | "shared" | "public";
+export type AgentChatHistoryVisibility = 'private' | 'shared' | 'public';
 
 /** One conversation entry rendered by the chat history sidebar. */
 export interface AgentChatHistoryEntry {
@@ -491,7 +496,7 @@ export interface AgentChatHistorySource {
 }
 
 /** Lifecycle status of a knowledge-base entry. */
-export type AgentChatKnowledgeEntryStatus = "ready" | "uploading" | "error";
+export type AgentChatKnowledgeEntryStatus = 'ready' | 'uploading' | 'error';
 
 /** Knowledge-base document entry rendered by the knowledge-base selector. */
 export interface AgentChatKnowledgeBaseEntry extends AgentChatKnowledgeSource {
@@ -510,11 +515,7 @@ export interface AgentChatKnowledgeBaseEntry extends AgentChatKnowledgeSource {
 }
 
 /** Lifecycle status of one upload queue row. */
-export type AgentChatKnowledgeUploadStatus =
-  | "queued"
-  | "uploading"
-  | "done"
-  | "error";
+export type AgentChatKnowledgeUploadStatus = 'queued' | 'uploading' | 'done' | 'error';
 
 /** Upload queue row rendered by the knowledge-base selector. */
 export interface AgentChatKnowledgeUpload {
@@ -541,17 +542,17 @@ export interface AgentChatKnowledgeBaseSource {
   /** Uploads a file, optionally updating an existing entry. */
   upload?(
     entryId: string | undefined,
-    file: File,
+    file: File
   ): Observable<AgentChatKnowledgeBaseEntry | void> | Promise<AgentChatKnowledgeBaseEntry | void>;
   /** Removes a knowledge-base entry. */
   remove?(entryId: string): Observable<void> | Promise<void>;
 }
 
 /** Kind of content an artifact holds. */
-export type AgentChatArtifactKind = "text" | "code" | "image" | "sheet";
+export type AgentChatArtifactKind = 'text' | 'code' | 'image' | 'sheet';
 
 /** Sharing scope of an artifact. */
-export type AgentChatArtifactVisibility = "private" | "shared" | "public";
+export type AgentChatArtifactVisibility = 'private' | 'shared' | 'public';
 
 /** Recursively optional version of a record type, preserving array element shapes. */
 export type AgentChatDeepPartial<T> = {
@@ -573,11 +574,7 @@ export interface AgentChatStructuredObjectEntry {
 }
 
 /** Severity level of a chat notification. */
-export type AgentChatNotificationSeverity =
-  | "info"
-  | "success"
-  | "warning"
-  | "error";
+export type AgentChatNotificationSeverity = 'info' | 'success' | 'warning' | 'error';
 
 /** Toast-style notification rendered by the notification stack. */
 export interface AgentChatNotification {
@@ -596,7 +593,7 @@ export interface AgentChatNotification {
 }
 
 /** Lifecycle state of an artifact tool action. */
-export type AgentChatArtifactToolState = "idle" | "running" | "done" | "error";
+export type AgentChatArtifactToolState = 'idle' | 'running' | 'done' | 'error';
 
 /** One artifact tool rendered by the artifact toolbar. */
 export interface AgentChatArtifactTool {
@@ -627,11 +624,7 @@ export interface AgentChatArtifactDocument {
 }
 
 /** Load lifecycle of an artifact document. */
-export type AgentChatArtifactDocumentStatus =
-  | "pending"
-  | "loading"
-  | "succeeded"
-  | "failed";
+export type AgentChatArtifactDocumentStatus = 'pending' | 'loading' | 'succeeded' | 'failed';
 
 /** One version of an artifact shown by the version footer. */
 export interface AgentChatArtifactVersionEntry {
@@ -644,7 +637,7 @@ export interface AgentChatArtifactVersionEntry {
 }
 
 /** Kind of a rendered diff row. */
-export type AgentChatDiffLineKind = "equal" | "added" | "removed" | "changed";
+export type AgentChatDiffLineKind = 'equal' | 'added' | 'removed' | 'changed';
 
 /** One numbered line on a side of a text diff. */
 export interface AgentChatDiffLine {
@@ -665,7 +658,7 @@ export interface AgentChatDiffRow {
 }
 
 /** Severity level of a console row. */
-export type AgentChatConsoleLevel = "log" | "info" | "warn" | "error" | "debug";
+export type AgentChatConsoleLevel = 'log' | 'info' | 'warn' | 'error' | 'debug';
 
 /** One console output row rendered by the artifact console. */
 export interface AgentChatConsoleRow {
@@ -681,11 +674,7 @@ export interface AgentChatConsoleRow {
 
 /** Lifecycle state of a generic tool call rendered by `ngx-decaf-chat-tool`. */
 export type AgentChatToolCallState =
-  | "input-streaming"
-  | "input-available"
-  | "output-available"
-  | "output-error"
-  | "output-denied";
+  'input-streaming' | 'input-available' | 'output-available' | 'output-error' | 'output-denied';
 
 /** One order row rendered by the orders tool result card. */
 export interface AgentChatOrder {
@@ -704,19 +693,10 @@ export interface AgentChatOrder {
 }
 
 /** Shipping status driving the tracker timeline and its progress percentage. */
-export type AgentChatTrackerStatus =
-  | "ordered"
-  | "shipped"
-  | "delivered"
-  | "cancelled";
+export type AgentChatTrackerStatus = 'ordered' | 'shipped' | 'delivered' | 'cancelled';
 
 /** Lifecycle status shared by workflow and agent-network steps. */
-export type AgentChatWorkflowStepStatus =
-  | "running"
-  | "success"
-  | "failed"
-  | "suspended"
-  | "waiting";
+export type AgentChatWorkflowStepStatus = 'running' | 'success' | 'failed' | 'suspended' | 'waiting';
 
 /** One workflow step row rendered by `ngx-decaf-chat-workflow-status`. */
 export interface AgentChatWorkflowStep {
@@ -752,7 +732,7 @@ export interface AgentChatAgentStep {
 }
 
 /** Data state of a weather result card. */
-export type AgentChatWeatherState = "loading" | "success" | "error";
+export type AgentChatWeatherState = 'loading' | 'success' | 'error';
 
 /** Weather payload rendered by `ngx-decaf-chat-weather`. */
 export interface AgentChatWeather {
@@ -819,12 +799,12 @@ export interface AgentChatProgressEvent {
 }
 
 /** Approval decision states rendered by `ngx-decaf-chat-approval`. */
-export type AgentChatApprovalStatus = "pending" | "approved" | "rejected";
+export type AgentChatApprovalStatus = 'pending' | 'approved' | 'rejected';
 
 /** Typed resume outcome emitted when a suspended run is approved. */
 export interface AgentChatApprovalResume {
   /** Decision discriminator (`resume`). */
-  readonly type: "resume";
+  readonly type: 'resume';
   /** Run being resumed. */
   readonly runId: string;
   /** Payload sent back to the suspended run. */
@@ -834,7 +814,7 @@ export interface AgentChatApprovalResume {
 /** Typed deny outcome emitted when a suspended run is rejected. */
 export interface AgentChatApprovalDenial {
   /** Decision discriminator (`deny`). */
-  readonly type: "deny";
+  readonly type: 'deny';
   /** Run being denied. */
   readonly runId: string;
   /** Optional denial reason. */
@@ -842,7 +822,7 @@ export interface AgentChatApprovalDenial {
 }
 
 /** Scripted demo scenario selectable in the fake transport. */
-export type AgentChatDemoScenario = "conversation" | "structured-object";
+export type AgentChatDemoScenario = 'conversation' | 'structured-object';
 
 /** Demo options accepted by {@link AgentChatFakeTransport.configure}. */
 export interface AgentChatDemoOptions {
@@ -862,27 +842,27 @@ export interface AgentChatDemoOptions {
 export type AgentChatDemoEvent =
   | {
       /** Workflow step snapshot after a state transition. */
-      readonly kind: "workflow-steps";
+      readonly kind: 'workflow-steps';
       readonly steps: AgentChatWorkflowStep[];
     }
   | {
       /** Agent-network step snapshot after a state transition. */
-      readonly kind: "agent-step";
+      readonly kind: 'agent-step';
       readonly step: AgentChatAgentStep;
     }
   | {
       /** Nested-agent snapshot after a state transition. */
-      readonly kind: "nested-agent";
+      readonly kind: 'nested-agent';
       readonly snapshot: AgentChatNestedAgentSnapshot;
     }
   | {
       /** Latest custom data progress event. */
-      readonly kind: "progress";
+      readonly kind: 'progress';
       readonly event: AgentChatProgressEvent;
     }
   | {
       /** Human-in-the-loop approval prompt. */
-      readonly kind: "approval";
+      readonly kind: 'approval';
       readonly status: AgentChatApprovalStatus;
       readonly runId: string;
       readonly payload?: unknown;
@@ -890,12 +870,12 @@ export type AgentChatDemoEvent =
     }
   | {
       /** Orders tool result card payload. */
-      readonly kind: "orders";
+      readonly kind: 'orders';
       readonly orders: AgentChatOrder[];
     }
   | {
       /** Shipment tracker tool result card payload. */
-      readonly kind: "tracker";
+      readonly kind: 'tracker';
       readonly status: AgentChatTrackerStatus;
       readonly progress: number;
       readonly label?: string;
@@ -903,15 +883,15 @@ export type AgentChatDemoEvent =
     }
   | {
       /** Weather tool result card payload. */
-      readonly kind: "weather";
+      readonly kind: 'weather';
       readonly weather: AgentChatWeather;
     }
   | {
       /** Toast-style notification. */
-      readonly kind: "notification";
+      readonly kind: 'notification';
       readonly notification: AgentChatNotification;
     }
   | {
       /** Clears every demo side-channel panel before a new scripted run. */
-      readonly kind: "reset";
+      readonly kind: 'reset';
     };

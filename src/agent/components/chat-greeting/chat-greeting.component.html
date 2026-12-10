@@ -1,29 +1,35 @@
 <section
-  class="chat-greeting"
-  [class.chat-greeting--info]="variant() === 'info'"
-  [class.chat-greeting--animated]="animated()"
+  [class]="elementClass()"
   role="note"
-  [attr.aria-label]="title() || ('agent.chat.greeting.title' | translateFallback: 'How can I help?')"
+  [attr.aria-label]="title() || ('component.agent.greeting.title' | translate)"
 >
-  @if (variant() === "info") {
-    <span class="chat-greeting__icon" aria-hidden="true">
-      <ngx-decaf-chat-icon [name]="icon()" [size]="iconSize()" />
+  @if (resolvedVariant() === 'info') {
+    <span [class]="theme.iconContainer" aria-hidden="true">
+      <ngx-decaf-icon [name]="icon()" [size]="iconSize()" [className]="theme.icon" />
     </span>
   }
 
-  <h2 class="chat-greeting__title">
-    {{ title() || ("agent.chat.greeting.title" | translateFallback: "How can I help?") }}
+  <h2 [class]="resolvedVariant() === 'info' ? theme.titleInfo : theme.title">
+    {{ title() || ('component.agent.greeting.title' | translate) }}
   </h2>
-  <p class="chat-greeting__message">
-    {{ message() || ("agent.chat.greeting.message" | translateFallback: "Ask a question, attach a file, or pick a suggestion to get started.") }}
+  <p [class]="theme.message">
+    {{ message() || ('component.agent.greeting.message' | translate) }}
   </p>
 
-  <ng-content />
+  <div [class]="theme.content[resolvedVariant()]">
+    <ng-content />
+  </div>
 
   @if (linkHref()) {
-    <a class="chat-greeting__link" [href]="linkHref()" (click)="onLinkClick($event)">
-      <span>{{ linkLabel() || ("agent.chat.greeting.link" | translateFallback: "Learn more") }}</span>
-      <ngx-decaf-chat-icon name="chevron-down" [size]="14" />
-    </a>
+    <div class="inline-flex items-center gap-1">
+    <ngx-decaf-button
+      [href]="linkHref() ?? undefined"
+      [unstyled]="true"
+      [className]="theme.link"
+      [label]="linkLabel() || 'component.agent.greeting.link'"
+      (clickEvent)="handleLinkClick($event)"
+    />
+    <ngx-decaf-icon name="chevron-down" [className]="theme.linkIcon" ariaLabel="" aria-hidden="true" />
+    </div>
   }
 </section>

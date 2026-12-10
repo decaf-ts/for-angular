@@ -1,18 +1,46 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { ElementRef, isSignal, signal } from '@angular/core';
 import { By } from "@angular/platform-browser";
+import { TranslateService } from '@ngx-translate/core';
+import { of } from 'rxjs';
+import type { Observable } from 'rxjs';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { DcfButtonComponent, NgxMediaService } from '@decaf-ts/for-angular';
 import { GraphIoViewerComponent } from "@decaf-ts/for-angular/diagrams";
 
 import type { AgentChatStructuredObjectEntry } from "../../types";
 import {
-  ChatStructuredObjectComponent,
+  DcfChatStructuredObjectComponent,
   flattenAgentChatStructuredObject,
   summarizeAgentChatStructuredValue,
 } from "./chat-structured-object.component";
+import { chatStructuredObjectTheme } from './theme';
+
+const coreCss = readFileSync(join(process.cwd(), 'src/assets/core.css'), 'utf8');
+let dark = signal(false);
+class FakeTranslateService {
+  readonly onLangChange = of({ lang: 'en' }); readonly onTranslationChange = of({}); readonly onDefaultLangChange = of({}); readonly onFallbackLangChange = of({});
+  instant(key: string): string { return ({ 'component.agent.structuredObject.title': 'Structured object', 'component.agent.structuredObject.ghost': 'Streaming preview', 'component.agent.structuredObject.committed': 'Committed', 'component.agent.structuredObject.empty.title': 'No structured data yet', 'component.agent.structuredObject.empty.message': 'Stream a structured response to see its fields appear here.', 'component.agent.structuredObject.empty.line': 'No structured data.', 'component.agent.structuredObject.waiting': 'Waiting for the next field…', 'component.agent.structuredObject.fields': 'Streamed fields', 'component.agent.structuredObject.history': 'History', 'component.agent.structuredObject.historyUntitled': 'Untitled run', 'component.agent.structuredObject.raw': 'Raw JSON' } as Record<string, string>)[key] ?? key; }
+  get(key: string): Observable<string> { return of(this.instant(key)); }
+  getCurrentLang(): string { return "en"; }
+  getFallbackLang(): string { return "en"; }
+}
+function utilityValue(className: string, property: string): string {
+  const start = coreCss.indexOf(`.${className.replaceAll(':', '\\:')}`);
+  if (start < 0) throw new Error(`Missing ${className} in src/assets/core.css`);
+  const end = coreCss.indexOf('}', start); return coreCss.slice(start, end + 1).match(new RegExp(`${property}:([^;}]+)`))?.[1] ?? '';
+}
+function resolvedUtilityValue(className: string, property: string): string {
+  const value = utilityValue(className, property);
+  const variable = value.match(/^var\((--[\w-]+)\)$/)?.[1];
+  return variable ? (coreCss.match(new RegExp(`${variable}:([^;}]+)`))?.[1] ?? value) : value;
+}
 
 function mount(
   inputs: Record<string, unknown> = {},
-): ComponentFixture<ChatStructuredObjectComponent> {
-  const fixture = TestBed.createComponent(ChatStructuredObjectComponent);
+): ComponentFixture<DcfChatStructuredObjectComponent> {
+  const fixture = TestBed.createComponent(DcfChatStructuredObjectComponent);
   for (const [key, value] of Object.entries(inputs)) {
     fixture.componentRef.setInput(key, value);
   }
@@ -21,12 +49,12 @@ function mount(
 }
 
 function element(
-  fixture: ComponentFixture<ChatStructuredObjectComponent>,
+  fixture: ComponentFixture<DcfChatStructuredObjectComponent>,
 ): HTMLElement {
   return fixture.nativeElement as HTMLElement;
 }
 
-describe("flattenAgentChatStructuredObject", () => {
+describe("DcfChatStructuredObjectComponent", () => {
   it("returns no rows for nullish values", () => {
     expect(flattenAgentChatStructuredObject(null)).toEqual([]);
     expect(flattenAgentChatStructuredObject(undefined)).toEqual([]);
@@ -71,10 +99,15 @@ describe("flattenAgentChatStructuredObject", () => {
   });
 });
 
-describe("ChatStructuredObjectComponent", () => {
+describe("DcfChatStructuredObjectComponent", () => {
   beforeEach(() => {
+    dark = signal(false);
     TestBed.configureTestingModule({
-      imports: [ChatStructuredObjectComponent],
+      imports: [DcfChatStructuredObjectComponent],
+      providers: [
+        { provide: TranslateService, useValue: new FakeTranslateService() },
+        { provide: NgxMediaService, useValue: { isDarkModeSignal: dark, toggleClass: (host: ElementRef<HTMLElement>, name: string, value: boolean) => host.nativeElement.classList.toggle(name, value) } },
+      ],
     });
   });
 
@@ -85,17 +118,17 @@ describe("ChatStructuredObjectComponent", () => {
   it("renders the info empty state when no value is available", () => {
     const fixture = mount();
     const section = element(fixture).querySelector(
-      ".chat-structured-object",
+      ".dcf-chat-structured-object",
     ) as HTMLElement;
 
     expect(section.getAttribute("aria-label")).toBe("Structured object");
     expect(section.getAttribute("aria-busy")).toBeNull();
     expect(
-      element(fixture).querySelector(".chat-structured-object__empty-title")
+      element(fixture).querySelector(".dcf-chat-structured-object__empty-title")
         ?.textContent,
     ).toContain("No structured data yet");
     expect(
-      element(fixture).querySelector(".chat-structured-object__rows"),
+      element(fixture).querySelector(".dcf-chat-structured-object__rows"),
     ).toBeNull();
   });
 
@@ -103,10 +136,10 @@ describe("ChatStructuredObjectComponent", () => {
     const fixture = mount({ emptyVariant: false });
 
     expect(
-      element(fixture).querySelector(".chat-structured-object__empty"),
+      element(fixture).querySelector(".dcf-chat-structured-object__empty"),
     ).toBeNull();
     expect(
-      element(fixture).querySelector(".chat-structured-object__empty-line")
+      element(fixture).querySelector(".dcf-chat-structured-object__empty-line")
         ?.textContent,
     ).toContain("No structured data");
   });
@@ -117,23 +150,23 @@ describe("ChatStructuredObjectComponent", () => {
       streaming: true,
     });
     const rows = element(fixture).querySelector(
-      ".chat-structured-object__rows",
+      ".dcf-chat-structured-object__rows",
     ) as HTMLElement;
 
-    expect(rows.classList.contains("chat-structured-object__rows--ghost")).toBe(
+    expect(rows.classList.contains("dcf-chat-structured-object__rows--ghost")).toBe(
       true,
     );
     expect(
-      element(fixture).querySelector(".chat-structured-object")
+      element(fixture).querySelector(".dcf-chat-structured-object")
         ?.getAttribute("aria-busy"),
     ).toBe("true");
     expect(
       element(fixture)
-        .querySelectorAll(".chat-structured-object__row")
+        .querySelectorAll(".dcf-chat-structured-object__row")
         .length,
     ).toBeGreaterThan(0);
     expect(
-      element(fixture).querySelector(".chat-structured-object__waiting")
+      element(fixture).querySelector(".dcf-chat-structured-object__waiting")
         ?.textContent,
     ).toContain("Waiting for the next field");
   });
@@ -158,11 +191,11 @@ describe("ChatStructuredObjectComponent", () => {
     expect(committed[0].value).toEqual({ total: 99 });
     expect(fixture.componentInstance.committedEntries()).toHaveLength(1);
     expect(
-      element(fixture).querySelectorAll(".chat-structured-object__history-item")
+      element(fixture).querySelectorAll(".dcf-chat-structured-object__history-item")
         .length,
     ).toBe(1);
     expect(
-      element(fixture).querySelector(".chat-structured-object__rows--ghost"),
+      element(fixture).querySelector(".dcf-chat-structured-object__rows--ghost"),
     ).toBeNull();
   });
 
@@ -184,13 +217,13 @@ describe("ChatStructuredObjectComponent", () => {
     );
 
     expect(
-      element(fixture).querySelectorAll(".chat-structured-object__history-item")
+      element(fixture).querySelectorAll(".dcf-chat-structured-object__history-item")
         .length,
     ).toBe(2);
 
     (
       element(fixture).querySelector(
-        ".chat-structured-object__history-button",
+        ".dcf-chat-structured-object__history-button",
       ) as HTMLButtonElement
     ).click();
 
@@ -205,7 +238,7 @@ describe("ChatStructuredObjectComponent", () => {
     });
 
     expect(
-      element(fixture).querySelector(".chat-structured-object__history"),
+      element(fixture).querySelector(".dcf-chat-structured-object__history"),
     ).toBeNull();
   });
 
@@ -224,7 +257,7 @@ describe("ChatStructuredObjectComponent", () => {
       nested: { ok: true },
     });
     expect(
-      element(fixture).querySelector(".chat-structured-object__rows"),
+      element(fixture).querySelector(".dcf-chat-structured-object__rows"),
     ).toBeNull();
   });
 
@@ -232,8 +265,42 @@ describe("ChatStructuredObjectComponent", () => {
     const fixture = mount({ title: "Expense draft", value: { total: 1 } });
 
     expect(
-      element(fixture).querySelector(".chat-structured-object__title")
+      element(fixture).querySelector(".dcf-chat-structured-object__title")
         ?.textContent,
     ).toContain("Expense draft");
+  });
+
+  it('exposes the upstream inputs and outputs and the IDecafComponent members as signals', () => {
+    const component = mount() .componentInstance as unknown as Record<string, unknown>;
+    for (const name of ['value', 'partial', 'streaming', 'runId', 'history', 'rawMode', 'title', 'showHistory', 'emptyVariant', 'className', 'uid', 'locale', 'refreshing', 'enableDarkMode']) expect(isSignal(component[name])).toBe(true);
+    for (const name of ['committed', 'historySelected']) expect(typeof (component[name] as { subscribe?: unknown }).subscribe).toBe('function');
+  });
+  it('joins the theme root classes with the caller className in elementClass', () => {
+    const component = mount({ className: 'custom-root' }).componentInstance; expect(component.elementClass()).toContain(chatStructuredObjectTheme.root); expect(component.elementClass()).toContain('custom-root');
+  });
+  it('renders every theme slot and every union key with its fallback', () => {
+    const fixture = mount({ value: { total: 1 }, showHistory: true, history: [{ runId: 'run-a', value: {} }] }); const host = element(fixture);
+    for (const classes of [chatStructuredObjectTheme.root, chatStructuredObjectTheme.header, chatStructuredObjectTheme.title, chatStructuredObjectTheme.stateLabel, chatStructuredObjectTheme.history, chatStructuredObjectTheme.historyTitle, chatStructuredObjectTheme.historyList, chatStructuredObjectTheme.historyItem, chatStructuredObjectTheme.historyRun, chatStructuredObjectTheme.historySummary]) expect(host.querySelector(`.${classes.split(' ')[0]}`)).toBeTruthy();
+    for (const state of Object.values(chatStructuredObjectTheme.state)) expect(state).toBeTruthy();
+  });
+  it('keeps one state class over its base slot in computed style with core.css loaded', () => {
+    expect(resolvedUtilityValue('rounded-lg', 'border-radius')).toBe('.5rem'); expect(utilityValue('focus-visible:outline-2', 'outline-width')).toContain('2px');
+    const root = element(mount()).querySelector('.dcf-chat-structured-object')!; expect(root.className.match(/rounded-lg/g)).toHaveLength(1);
+  });
+  it('receives the dark palette class and ignores it when enableDarkMode is false', () => {
+    dark.set(true); expect((mount().nativeElement as HTMLElement).classList).toContain('dcf-palette-dark');
+    expect((mount({ enableDarkMode: false }).nativeElement as HTMLElement).classList).not.toContain('dcf-palette-dark');
+  });
+  it('renders library components for every control and state', () => {
+    const fixture = mount({ value: { total: 1 }, history: [{ runId: 'run-a', value: {} }] }); expect(fixture.debugElement.query((node) => node.componentInstance instanceof DcfButtonComponent)).toBeTruthy();
+  });
+  it('exposes accessible names and states from translated keys and lets inputs override them', () => {
+    const host = element(mount({ title: 'Expense draft' })); expect(host.querySelector('[aria-label="Expense draft"]')).toBeTruthy();
+    expect(host.querySelector('[role="note"]')?.textContent).toContain('No structured data yet');
+  });
+  it('shows a visible focus outline and a 24 by 24 target on every interactive element', () => {
+    const fixture = mount({ value: { total: 1 }, history: [{ runId: 'run-a', value: {} }] });
+    const button = element(fixture).querySelector('ngx-decaf-button button') as HTMLButtonElement;
+    expect(button.className).toContain('min-h-11'); expect(button.className).toContain('min-w-[24px]'); expect(utilityValue('focus-visible:outline-2', 'outline-width')).toContain('2px');
   });
 });

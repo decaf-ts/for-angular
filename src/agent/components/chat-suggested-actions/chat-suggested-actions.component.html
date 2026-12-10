@@ -1,22 +1,10 @@
 @if (visible()) {
-  <section
-    class="chat-suggested-actions"
-    [attr.aria-label]="'agent.chat.suggestedActions.label' | translateFallback: 'Suggested prompts'"
-  >
-    <h3 class="chat-suggested-actions__title">
-      {{ title() || ("agent.chat.suggestedActions.title" | translateFallback: "Try asking") }}
-    </h3>
-    <ul class="chat-suggested-actions__grid">
+  <section [class]="elementClass()" [attr.aria-label]="accessibleLabel() | translate">
+    <h3 [class]="theme.title">{{ title() || (titleText() | translate) }}</h3>
+    <ul [class]="theme.grid">
       @for (suggestion of suggestions(); track suggestion) {
         <li>
-          <button
-            type="button"
-            class="chat-suggested-actions__item"
-            [disabled]="disabled()"
-            (click)="choose(suggestion)"
-          >
-            {{ suggestion }}
-          </button>
+          <ngx-decaf-button [unstyled]="true" [className]="theme.item" [label]="suggestion" [aria-label]="suggestion" [disabled]="disabled()" (clickEvent)="choose(suggestion)" />
         </li>
       }
     </ul>

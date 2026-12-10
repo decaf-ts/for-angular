@@ -22,23 +22,19 @@
  * service falls back to `getOnWindow('loggedUser')` and sends `null` when no
  * user is logged in.
  */
-import { Injectable, computed, effect, inject, signal } from "@angular/core";
-import { Chat } from "@ai-sdk/angular";
-import { getOnWindow } from "@decaf-ts/for-angular";
-import { GraphBackendUnavailableError } from "@decaf-ts/for-angular/diagrams";
-import {
-  AGENT_CHAT_SESSION_PREFIX,
-  AGENT_CHAT_TRANSPORT,
-} from "../tokens/agent-chat.tokens";
-import {
-  AgentChatLegacyChatTransportAdapter,
-} from "./AgentChatLegacyChatTransportAdapter";
-import type { AgentChatTransportBody } from "./GraphRunAgentChatTransport";
+import { Injectable, computed, effect, inject, signal } from '@angular/core';
+import { Chat } from '@ai-sdk/angular';
+import { getOnWindow } from '@decaf-ts/for-angular';
+import { GraphBackendUnavailableError } from '@decaf-ts/for-angular/diagrams';
+import { AGENT_CHAT_SESSION_PREFIX, AGENT_CHAT_TRANSPORT } from '../tokens/agent-chat.tokens';
+import { AgentChatLegacyChatTransportAdapter } from './AgentChatLegacyChatTransportAdapter';
+import type { AgentChatTransportBody } from './GraphRunAgentChatTransport';
 import type {
   AgentChatAttachment,
   AgentChatConfiguration,
   AgentChatMessagePart,
   AgentChatMessageView,
+  AgentChatModelSelection,
   AgentChatRole,
   AgentChatRoundtripTelemetry,
   AgentChatRunDescriptor,
@@ -49,13 +45,13 @@ import type {
   AgentChatUIMessage,
   AgentChatUIMessageMetadata,
   AgentChatVote,
-} from "../types";
+} from '../types';
 
 /** Module-level counter backing generated session ids and fallbacks. */
 let agentChatMessageSequence = 0;
 
 /** Lifecycle statuses after which the run is no longer active. */
-const TERMINAL_ROUNDTRIP_STATUSES = new Set(["succeeded", "failed", "cancelled"]);
+const TERMINAL_ROUNDTRIP_STATUSES = new Set(['succeeded', 'failed', 'cancelled']);
 
 /**
  * Conversation state service provided per `ngx-decaf-agent-chat` instance
@@ -102,9 +98,7 @@ export class AgentChatService {
   });
 
   /** Transcript messages projected from the SDK `UIMessage` list. */
-  readonly messages = computed<AgentChatMessageView[]>(() =>
-    agentChatMessagesFromUI(this.chat.messages),
-  );
+  readonly messages = computed<AgentChatMessageView[]>(() => agentChatMessagesFromUI(this.chat.messages));
   /** Per-run telemetry rows rendered by the telemetry strip (decaf-owned). */
   readonly roundtrips = signal<AgentChatRoundtripTelemetry[]>([]);
   /** Latest structured object extracted from a run, or `null` (decaf-owned). */
@@ -112,7 +106,7 @@ export class AgentChatService {
   /** `true` while a send/replay is in flight (SDK status submitted/streaming). */
   readonly running = computed(() => {
     const status = this.chat.status;
-    return status === "submitted" || status === "streaming";
+    return status === 'submitted' || status === 'streaming';
   });
   /** Run id of the in-flight roundtrip, or `null`. */
   readonly activeRunId = signal<string | null>(null);
@@ -166,12 +160,14 @@ export class AgentChatService {
    * @param {string} message - Prompt text (trimmed before sending).
    * @param {AgentChatAttachment[]} [attachments] - Attachments staged for the message.
    * @param {string[]} [knowledgeSourceIds] - Knowledge-base ids selected for the message.
+   * @param {AgentChatModelSelection} [modelSelection] - Optional model and reasoning choice for the run.
    * @returns Resolves when the send request has been handed to the SDK chat.
    */
   async send(
     message: string,
     attachments: AgentChatAttachment[] = [],
     knowledgeSourceIds: string[] = [],
+    modelSelection?: AgentChatModelSelection
   ): Promise<void> {
     const text = message.trim();
     if (!text || this.running()) return;
@@ -187,9 +183,9 @@ export class AgentChatService {
       .sendMessage(
         { text, metadata },
         {
-          body: this.requestBody(attachments, knowledgeSourceIds),
+          body: this.requestBody(attachments, knowledgeSourceIds, undefined, modelSelection),
           metadata: { sideChannel: this.sideChannel },
-        },
+        }
       )
       .catch((err) => this.surfaceStreamError(err));
   }
@@ -242,16 +238,12 @@ export class AgentChatService {
     const index = messages.findIndex((message) => message.id === messageId);
     if (index < 0) return;
     const target = messages[index];
-    if (target.role !== "user") return;
+    if (target.role !== 'user') return;
     const text = newText.trim();
     if (!text) return;
     const metadata = target.metadata ?? {};
     this.chat.messages = messages.slice(0, index);
-    await this.send(
-      text,
-      metadata.attachments ?? [],
-      metadata.knowledgeSourceIds ?? [],
-    );
+    await this.send(text, metadata.attachments ?? [], metadata.knowledgeSourceIds ?? []);
   }
 
   /** Removes one message from the local transcript (no backend call).
@@ -307,13 +299,9 @@ export class AgentChatService {
     const rows = this.roundtrips();
     const index = rows.findIndex((row) => row.runId === telemetry.runId);
     this.roundtrips.set(
-      index >= 0
-        ? rows.map((row, position) => (position === index ? telemetry : row))
-        : [...rows, telemetry],
+      index >= 0 ? rows.map((row, position) => (position === index ? telemetry : row)) : [...rows, telemetry]
     );
-    this.activeRunId.set(
-      TERMINAL_ROUNDTRIP_STATUSES.has(telemetry.status) ? null : telemetry.runId,
-    );
+    this.activeRunId.set(TERMINAL_ROUNDTRIP_STATUSES.has(telemetry.status) ? null : telemetry.runId);
   }
 
   /** Records a stream-level error on the `error` signal and availability tri-state. */
@@ -327,6 +315,7 @@ export class AgentChatService {
     attachments: AgentChatAttachment[],
     knowledgeSourceIds: string[],
     descriptor?: AgentChatRunDescriptor,
+    modelSelection?: AgentChatModelSelection
   ): AgentChatTransportBody {
     return {
       workflow: this.configuration.workflow,
@@ -335,6 +324,7 @@ export class AgentChatService {
       userId: this.userId(),
       attachments,
       knowledgeSourceIds,
+      ...(modelSelection ? { modelSelection } : {}),
       ...(descriptor ? { descriptor } : {}),
     };
   }
@@ -347,16 +337,14 @@ export class AgentChatService {
   private userId(): string | null {
     const configured = this.configuration.userId;
     if (configured !== undefined) return configured;
-    const logged = getOnWindow("loggedUser");
-    return typeof logged === "string" && logged.length > 0 ? logged : null;
+    const logged = getOnWindow('loggedUser');
+    return typeof logged === 'string' && logged.length > 0 ? logged : null;
   }
 }
 
 /** Detects a transport that already implements the @ai-sdk `ChatTransport` seam. */
-function isSdkTransport(
-  transport: AgentChatTransport | AgentChatSdkTransport,
-): transport is AgentChatSdkTransport {
-  return typeof (transport as AgentChatSdkTransport).sendMessages === "function";
+function isSdkTransport(transport: AgentChatTransport | AgentChatSdkTransport): transport is AgentChatSdkTransport {
+  return typeof (transport as AgentChatSdkTransport).sendMessages === 'function';
 }
 
 /** Extracts a displayable message from an unknown thrown value. */
@@ -371,37 +359,25 @@ function agentChatMessagesFromUI(messages: AgentChatUIMessage[]): AgentChatMessa
   return messages.map((message) => {
     const metadata = message.metadata ?? {};
     const errorPart = message.parts.find(
-      (part): part is { type: "data-error"; data: { message: string; name?: string } } =>
-        part.type === "data-error",
+      (part): part is { type: 'data-error'; data: { message: string; name?: string } } => part.type === 'data-error'
     );
     const role: AgentChatRole =
-      message.role === "user"
-        ? "user"
-        : message.role === "system"
-          ? "system"
-          : errorPart
-            ? "error"
-            : "assistant";
+      message.role === 'user' ? 'user' : message.role === 'system' ? 'system' : errorPart ? 'error' : 'assistant';
     const text = message.parts
-      .filter((part): part is { type: "text"; text: string; state?: "streaming" | "done" } =>
-        part.type === "text",
-      )
+      .filter((part): part is { type: 'text'; text: string; state?: 'streaming' | 'done' } => part.type === 'text')
       .map((part) => part.text)
-      .join("");
-    const parts = role === "assistant" ? projectParts(message.parts) : undefined;
+      .join('');
+    const parts = role === 'assistant' ? projectParts(message.parts) : undefined;
     const streaming = message.parts.some(
-      (part) =>
-        (part.type === "text" || part.type === "reasoning") &&
-        "state" in part &&
-        part.state === "streaming",
+      (part) => (part.type === 'text' || part.type === 'reasoning') && 'state' in part && part.state === 'streaming'
     );
     return {
       id: message.id,
       role,
-      content: role === "error" ? (errorPart?.data.message ?? "") : text,
+      content: role === 'error' ? (errorPart?.data.message ?? '') : text,
       attachments: metadata.attachments ?? [],
       knowledgeSourceIds: metadata.knowledgeSourceIds ?? [],
-      createdAt: metadata.createdAt ?? "",
+      createdAt: metadata.createdAt ?? '',
       ...(metadata.runId ? { runId: metadata.runId } : {}),
       ...(parts && parts.length ? { parts } : {}),
       ...(streaming ? { streaming } : {}),
@@ -413,63 +389,55 @@ function agentChatMessagesFromUI(messages: AgentChatUIMessage[]): AgentChatMessa
 }
 
 /** Projects SDK message parts into decaf nested parts. */
-function projectParts(parts: AgentChatUIMessage["parts"]): AgentChatMessagePart[] {
+function projectParts(parts: AgentChatUIMessage['parts']): AgentChatMessagePart[] {
   const projected: AgentChatMessagePart[] = [];
   parts.forEach((part, index) => {
     const record = part as unknown as Record<string, unknown>;
-    switch (record["type"]) {
-      case "text":
+    switch (record['type']) {
+      case 'text':
         projected.push({
           id: `text:${index}`,
-          kind: "text",
-          text: typeof record["text"] === "string" ? (record["text"] as string) : "",
-          ...(record["state"] === "streaming" ? { streaming: true } : {}),
+          kind: 'text',
+          text: typeof record['text'] === 'string' ? (record['text'] as string) : '',
+          ...(record['state'] === 'streaming' ? { streaming: true } : {}),
         });
         break;
-      case "reasoning":
+      case 'reasoning':
         projected.push({
           id:
-            typeof record["id"] === "string" && record["id"].length > 0
-              ? (record["id"] as string)
+            typeof record['id'] === 'string' && record['id'].length > 0
+              ? (record['id'] as string)
               : `reasoning:${index}`,
-          kind: "reasoning",
-          content: typeof record["text"] === "string" ? (record["text"] as string) : "",
-          ...(record["state"] === "streaming" ? { streaming: true } : {}),
+          kind: 'reasoning',
+          content: typeof record['text'] === 'string' ? (record['text'] as string) : '',
+          ...(record['state'] === 'streaming' ? { streaming: true } : {}),
         });
         break;
-      case "custom":
-        if (record["kind"] === "decaf.code") {
-          const provider = record["providerMetadata"] as
-            | { decaf?: Record<string, unknown> }
-            | undefined;
+      case 'custom':
+        if (record['kind'] === 'decaf.code') {
+          const provider = record['providerMetadata'] as { decaf?: Record<string, unknown> } | undefined;
           const decaf = provider?.decaf ?? {};
           projected.push({
             id: `code:${index}`,
-            kind: "code",
-            code: typeof decaf["code"] === "string" ? (decaf["code"] as string) : "",
-            ...(typeof decaf["language"] === "string"
-              ? { language: decaf["language"] as string }
-              : {}),
-            ...(typeof decaf["filename"] === "string"
-              ? { filename: decaf["filename"] as string }
-              : {}),
-            ...(typeof decaf["title"] === "string" ? { title: decaf["title"] as string } : {}),
+            kind: 'code',
+            code: typeof decaf['code'] === 'string' ? (decaf['code'] as string) : '',
+            ...(typeof decaf['language'] === 'string' ? { language: decaf['language'] as string } : {}),
+            ...(typeof decaf['filename'] === 'string' ? { filename: decaf['filename'] as string } : {}),
+            ...(typeof decaf['title'] === 'string' ? { title: decaf['title'] as string } : {}),
           });
         }
         break;
-      case "file": {
-        const url = typeof record["url"] === "string" ? (record["url"] as string) : "";
+      case 'file': {
+        const url = typeof record['url'] === 'string' ? (record['url'] as string) : '';
         if (!url) break;
         projected.push({
           id: `file:${index}`,
-          kind: "attachment",
+          kind: 'attachment',
           attachment: {
             id: `file:${index}`,
-            name: url.split("/").pop() ?? "attachment",
+            name: url.split('/').pop() ?? 'attachment',
             mime:
-              typeof record["mediaType"] === "string"
-                ? (record["mediaType"] as string)
-                : "application/octet-stream",
+              typeof record['mediaType'] === 'string' ? (record['mediaType'] as string) : 'application/octet-stream',
             size: 0,
             url,
           },
@@ -477,7 +445,7 @@ function projectParts(parts: AgentChatUIMessage["parts"]): AgentChatMessagePart[
         break;
       }
       default:
-        if (typeof record["type"] === "string" && (record["type"] as string).startsWith("tool-")) {
+        if (typeof record['type'] === 'string' && (record['type'] as string).startsWith('tool-')) {
           projected.push(projectToolPart(record, index));
         }
         break;
@@ -487,35 +455,31 @@ function projectParts(parts: AgentChatUIMessage["parts"]): AgentChatMessagePart[
 }
 
 /** Projects an SDK tool part into a decaf tool part. */
-function projectToolPart(
-  record: Record<string, unknown>,
-  index: number,
-): AgentChatMessagePart {
-  const state = typeof record["state"] === "string" ? (record["state"] as string) : "";
+function projectToolPart(record: Record<string, unknown>, index: number): AgentChatMessagePart {
+  const state = typeof record['state'] === 'string' ? (record['state'] as string) : '';
   const status =
-    state === "output-available"
-      ? "succeeded"
-      : state === "output-error" || state === "output-denied"
-        ? "failed"
-        : state === "input-streaming" || state === "input-available"
-          ? state === "input-available"
-            ? "running"
-            : "queued"
-          : "running";
-  const toolCallId =
-    typeof record["toolCallId"] === "string" ? (record["toolCallId"] as string) : `tool:${index}`;
-  const typeName = (record["type"] as string).slice("tool-".length);
+    state === 'output-available'
+      ? 'succeeded'
+      : state === 'output-error' || state === 'output-denied'
+        ? 'failed'
+        : state === 'input-streaming' || state === 'input-available'
+          ? state === 'input-available'
+            ? 'running'
+            : 'queued'
+          : 'running';
+  const toolCallId = typeof record['toolCallId'] === 'string' ? (record['toolCallId'] as string) : `tool:${index}`;
+  const typeName = (record['type'] as string).slice('tool-'.length);
   const toolName =
-    typeof record["toolName"] === "string" && (record["toolName"] as string).length > 0
-      ? (record["toolName"] as string)
+    typeof record['toolName'] === 'string' && (record['toolName'] as string).length > 0
+      ? (record['toolName'] as string)
       : typeName;
   return {
     id: toolCallId,
-    kind: "tool",
+    kind: 'tool',
     name: toolName,
     status,
-    ...(record["input"] !== undefined ? { input: record["input"] } : {}),
-    ...(record["output"] !== undefined ? { output: record["output"] } : {}),
-    ...(typeof record["errorText"] === "string" ? { error: record["errorText"] as string } : {}),
+    ...(record['input'] !== undefined ? { input: record['input'] } : {}),
+    ...(record['output'] !== undefined ? { output: record['output'] } : {}),
+    ...(typeof record['errorText'] === 'string' ? { error: record['errorText'] as string } : {}),
   };
 }

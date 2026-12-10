@@ -1,8 +1,24 @@
-import { Component, computed, input, linkedSignal, output } from "@angular/core";
-import { AgentTranslateFallbackPipe } from "../../i18n/agent-translate-fallback.pipe";
-import type { AgentChatToolPartStatus } from "../../types";
-import { ChatIconComponent } from "../chat-icon/chat-icon.component";
-import { resolveSkillRowView } from "./skill-row.model";
+import {
+  Component,
+  computed,
+  input,
+  linkedSignal,
+  output,
+  ChangeDetectionStrategy,
+  ElementRef,
+  effect,
+  inject,
+  model,
+  untracked,
+} from '@angular/core';
+import { AngularEngineKeys, Dynamic, NgxMediaService, generateRandomValue } from '@decaf-ts/for-angular';
+import type { IDecafComponent } from '@decaf-ts/for-angular';
+import { chatSkillRowTheme } from './theme';
+import type { IChatSkillRowTheme } from './theme';
+import { AgentTranslateFallbackPipe } from '../../i18n/agent-translate-fallback.pipe';
+import type { AgentChatToolPartStatus } from '../../types';
+import { DcfChatIconComponent } from '../chat-icon/chat-icon.component';
+import { resolveSkillRowView } from './skill-row.model';
 
 let skillRowSequence = 0;
 
@@ -13,7 +29,7 @@ let skillRowSequence = 0;
  * view model is derived only from the durable call slice, so replay renders the
  * same row. The trigger is a native button, so Enter/Space activation and
  * `aria-expanded`/`aria-controls` work without extra key handlers.
- * @class ChatSkillRowComponent
+ * @class DcfChatSkillRowComponent
  * @example
  * ```html
  * <ngx-decaf-chat-skill-row
@@ -25,18 +41,44 @@ let skillRowSequence = 0;
  * />
  * ```
  */
+@Dynamic()
 @Component({
-  selector: "ngx-decaf-chat-skill-row",
-  templateUrl: "./chat-skill-row.component.html",
-  styleUrls: ["./chat-skill-row.component.scss"],
-  imports: [ChatIconComponent, AgentTranslateFallbackPipe],
+  selector: 'ngx-decaf-chat-skill-row',
+  templateUrl: './chat-skill-row.component.html',
+  styleUrl: './chat-skill-row.component.scss',
+  imports: [DcfChatIconComponent, AgentTranslateFallbackPipe],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ChatSkillRowComponent {
+export class DcfChatSkillRowComponent implements IDecafComponent {
+  protected readonly theme: IChatSkillRowTheme = chatSkillRowTheme;
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly mediaService = inject(NgxMediaService);
+
+  /** Caller-provided classes joined to the root slot. */
+  readonly className = input('');
+  /** Unique component instance id. */
+  readonly uid = input(`dcf-chat-skill-row-${generateRandomValue()}`);
+  /** Application locale. */
+  readonly locale = model('');
+  /** Whether the component is refreshing. */
+  readonly refreshing = model(false);
+  /** Whether the component follows the media service dark palette. */
+  readonly enableDarkMode = input(true);
+  /** Root theme classes joined with caller classes. */
+  readonly elementClass = computed(() => `${chatSkillRowTheme.root} ${this.className()}`.trim());
+
+  constructor() {
+    effect(() => {
+      const dark = this.enableDarkMode() && this.mediaService.isDarkModeSignal();
+      untracked(() => this.mediaService.toggleClass(this.host, AngularEngineKeys.DARK_PALETTE_CLASS, dark));
+    });
+  }
+
   /** Raw tool name (usually `skill`). */
-  readonly name = input<string>("skill");
+  readonly name = input<string>('skill');
   /** Lifecycle status of the skill call. */
-  readonly status = input<AgentChatToolPartStatus>("queued");
+  readonly status = input<AgentChatToolPartStatus>('queued');
   /** Raw tool arguments; a `{ name }` object names the skill. */
   readonly toolInput = input<unknown>(undefined);
   /** Raw tool result (the injected instructions). */
@@ -61,26 +103,26 @@ export class ChatSkillRowComponent {
       input: this.toolInput(),
       output: this.toolOutput(),
       error: this.error(),
-    }),
+    })
   );
 
   /** Effective expanded state, initialized from `open`. */
   readonly expanded = linkedSignal(() => this.open());
 
   /** Whether the row is currently running. */
-  readonly running = computed(() => this.view().state === "running");
+  readonly running = computed(() => this.view().state === 'running');
 
   /** Icon name derived from the lifecycle state. */
   readonly statusIcon = computed(() => {
     switch (this.view().state) {
-      case "ok":
-        return "check";
-      case "error":
-        return "x";
-      case "stopped":
-        return "stop";
+      case 'ok':
+        return 'check';
+      case 'error':
+        return 'x';
+      case 'stopped':
+        return 'stop';
       default:
-        return "loader";
+        return 'loader';
     }
   });
 

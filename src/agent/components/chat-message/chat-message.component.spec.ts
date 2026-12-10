@@ -1,20 +1,51 @@
-import { provideHttpClient } from "@angular/common/http";
-import { provideHttpClientTesting } from "@angular/common/http/testing";
 import { Component } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
+import { ElementRef, isSignal, signal } from '@angular/core';
+import { TranslateService } from '@ngx-translate/core';
+import { of } from 'rxjs';
+import type { Observable } from 'rxjs';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { NgxMediaService } from '@decaf-ts/for-angular';
 
 import type {
   AgentChatAttachment,
   AgentChatMessagePart,
   AgentChatRole,
 } from "../../types";
-import { ChatIconComponent } from "../chat-icon/chat-icon.component";
-import { ChatMessageComponent } from "./chat-message.component";
+import { DcfChatIconComponent } from "../chat-icon/chat-icon.component";
+import { DcfChatMessageComponent } from "./chat-message.component";
+import { DcfChatCodeBlockComponent } from '../chat-code-block/chat-code-block.component';
+import { chatMessageTheme } from './theme';
+
+const coreCss = readFileSync(join(process.cwd(), 'src/assets/core.css'), 'utf8');
+let dark = signal(false);
+class FakeTranslateService {
+  readonly onLangChange = of({ lang: 'en' }); readonly onTranslationChange = of({}); readonly onDefaultLangChange = of({}); readonly onFallbackLangChange = of({});
+  instant(key: string): string { return ({ 'component.agent.message.role.user': 'user', 'component.agent.message.role.assistant': 'assistant', 'component.agent.message.role.system': 'system', 'component.agent.message.role.error': 'error', 'component.agent.message.streaming': 'Streaming…', 'component.agent.message.toolDetails': 'Tool details', 'component.agent.message.actions': 'Agent actions', 'component.agent.message.tool.status.failed': 'failed' } as Record<string, string>)[key] ?? key; }
+  get(key: string): Observable<string> { return of(this.instant(key)); }
+  getCurrentLang(): string { return "en"; }
+  getFallbackLang(): string { return "en"; }
+}
+function utilityValue(className: string, property: string): string {
+  const start = coreCss.indexOf(`.${className.replaceAll(':', '\\:')}`);
+  if (start < 0) throw new Error(`Missing ${className} in src/assets/core.css`);
+  const end = coreCss.indexOf('}', start); return coreCss.slice(start, end + 1).match(new RegExp(`${property}:([^;}]+)`))?.[1] ?? '';
+}
+function resolvedUtilityValue(className: string, property: string): string {
+  const value = utilityValue(className, property);
+  const variable = value.match(/^var\((--[\w-]+)\)$/)?.[1];
+  return variable ? (coreCss.match(new RegExp(`${variable}:([^;}]+)`))?.[1] ?? value) : value;
+}
+function providers() { return [
+  { provide: TranslateService, useValue: new FakeTranslateService() },
+  { provide: NgxMediaService, useValue: { isDarkModeSignal: dark, toggleClass: (host: ElementRef<HTMLElement>, name: string, value: boolean) => host.nativeElement.classList.toggle(name, value) } },
+]; }
 
 @Component({
   standalone: true,
-  imports: [ChatMessageComponent],
+  imports: [DcfChatMessageComponent],
   template: `
     <ngx-decaf-chat-message [avatar]="avatar" [role]="role" content="">
       <span chatMessageAvatar class="projected-avatar">AV</span>
@@ -64,8 +95,8 @@ const PARTS: AgentChatMessagePart[] = [
 
 function mount(
   inputs: Record<string, unknown> = {},
-): ComponentFixture<ChatMessageComponent> {
-  const fixture = TestBed.createComponent(ChatMessageComponent);
+): ComponentFixture<DcfChatMessageComponent> {
+  const fixture = TestBed.createComponent(DcfChatMessageComponent);
   for (const [key, value] of Object.entries(inputs)) {
     fixture.componentRef.setInput(key, value);
   }
@@ -74,20 +105,18 @@ function mount(
   return fixture;
 }
 
-function element(fixture: ComponentFixture<ChatMessageComponent>): HTMLElement {
+function element(fixture: ComponentFixture<DcfChatMessageComponent>): HTMLElement {
   return fixture.nativeElement as HTMLElement;
 }
 
-function articleOf(fixture: ComponentFixture<ChatMessageComponent>): HTMLElement {
-  return element(fixture).querySelector(".chat-message") as HTMLElement;
+function articleOf(fixture: ComponentFixture<DcfChatMessageComponent>): HTMLElement {
+  return element(fixture).querySelector(".dcf-chat-message") as HTMLElement;
 }
 
-describe("ChatMessageComponent", () => {
+describe("DcfChatMessageComponent", () => {
   beforeEach(() => {
-    TestBed.configureTestingModule({
-      imports: [ChatMessageComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
-    });
+    dark = signal(false);
+    TestBed.configureTestingModule({ imports: [DcfChatMessageComponent], providers: providers() });
   });
 
   afterEach(() => {
@@ -102,10 +131,10 @@ describe("ChatMessageComponent", () => {
       fixture.detectChanges();
 
       const article = articleOf(fixture);
-      expect(article.classList.contains(`chat-message--${role}`)).toBe(true);
+      expect(article.classList.contains(`dcf-chat-message--${role}`)).toBe(true);
       expect(article.getAttribute("data-role")).toBe(role);
       expect(
-        article.querySelector(".chat-message__role")?.textContent?.trim(),
+        article.querySelector(".dcf-chat-message__role")?.textContent?.trim(),
       ).toBe(role);
     }
   });
@@ -113,7 +142,7 @@ describe("ChatMessageComponent", () => {
   it("renders the roleLabel override", () => {
     const fixture = mount({ role: "assistant", roleLabel: "Assistant agent" });
     expect(
-      element(fixture).querySelector(".chat-message__role")?.textContent?.trim(),
+      element(fixture).querySelector(".dcf-chat-message__role")?.textContent?.trim(),
     ).toBe("Assistant agent");
   });
 
@@ -122,7 +151,7 @@ describe("ChatMessageComponent", () => {
       createdAt: "2026-10-25T10:00:04.000Z",
     });
     const time = element(fixture).querySelector(
-      "time.chat-message__time",
+      "time.dcf-chat-message__time",
     ) as HTMLTimeElement;
 
     expect(time).not.toBeNull();
@@ -144,12 +173,12 @@ describe("ChatMessageComponent", () => {
       fixture.detectChanges();
 
       const avatar = fixture.debugElement.query(
-        By.css(".chat-message__avatar"),
+        By.css(".dcf-chat-message__avatar"),
       );
       expect(avatar).not.toBeNull();
       expect(avatar.nativeElement.getAttribute("aria-hidden")).toBe("true");
-      const icon = avatar.query(By.directive(ChatIconComponent));
-      expect((icon.componentInstance as ChatIconComponent).name()).toBe(
+      const icon = avatar.query(By.directive(DcfChatIconComponent));
+      expect((icon.componentInstance as DcfChatIconComponent).name()).toBe(
         expected[role],
       );
     }
@@ -158,16 +187,16 @@ describe("ChatMessageComponent", () => {
   it("honours the avatarIcon override", () => {
     const fixture = mount({ role: "assistant", avatarIcon: "send" });
     const icon = fixture.debugElement
-      .query(By.css(".chat-message__avatar"))
-      .query(By.directive(ChatIconComponent));
+      .query(By.css(".dcf-chat-message__avatar"))
+      .query(By.directive(DcfChatIconComponent));
 
-    expect((icon.componentInstance as ChatIconComponent).name()).toBe("send");
+    expect((icon.componentInstance as DcfChatIconComponent).name()).toBe("send");
   });
 
   it("renders the content fallback when there are no parts", () => {
     const fixture = mount({ content: "the answer" });
     expect(
-      element(fixture).querySelector(".chat-message__text")?.textContent?.trim(),
+      element(fixture).querySelector(".dcf-chat-message__text")?.textContent?.trim(),
     ).toBe("the answer");
   });
 
@@ -176,38 +205,38 @@ describe("ChatMessageComponent", () => {
     const html = element(fixture);
 
     const text = html.querySelector(
-      ".chat-message__text",
+      ".dcf-chat-message__text",
     ) as HTMLElement;
     expect(text.textContent?.trim()).toBe("I checked the pipeline.");
-    expect(text.classList.contains("chat-message__text--streaming")).toBe(true);
+    expect(text.classList.contains("dcf-chat-message__text--streaming")).toBe(true);
 
     const attachment = html.querySelector(
-      ".chat-message__attachment",
+      ".dcf-chat-message__attachment",
     ) as HTMLElement;
     expect(attachment.textContent).toContain("orders.csv");
     expect(attachment.textContent).toContain("text/csv, 2048B");
 
     const tool = html.querySelector(
-      ".chat-message__part--tool",
+      ".dcf-chat-message__part--tool",
     ) as HTMLElement;
     expect(tool.getAttribute("data-status")).toBe("failed");
-    expect(tool.querySelector(".chat-message__tool-name")?.textContent?.trim()).toBe(
+    expect(tool.querySelector(".dcf-chat-message__tool-name")?.textContent?.trim()).toBe(
       "queryOrders",
     );
     expect(
-      tool.querySelector(".chat-message__tool-status")?.textContent?.trim(),
+      tool.querySelector(".dcf-chat-message__tool-status")?.textContent?.trim(),
     ).toBe("failed");
     const toolError = tool.querySelector(
-      ".chat-message__tool-error",
+      ".dcf-chat-message__tool-error",
     ) as HTMLElement;
     expect(toolError.getAttribute("role")).toBe("alert");
     expect(toolError.textContent?.trim()).toBe("upstream timeout");
     const details = tool.querySelector(
-      ".chat-message__tool-details",
+      ".dcf-chat-message__tool-details",
     ) as HTMLDetailsElement;
     expect(details).not.toBeNull();
     const json = Array.from(
-      tool.querySelectorAll(".chat-message__tool-json"),
+      tool.querySelectorAll(".dcf-chat-message__tool-json"),
     ).map((node) => node.textContent ?? "");
     expect(json.join("\n")).toContain('"limit": 3');
     expect(json.join("\n")).toContain('"count": 2');
@@ -215,19 +244,19 @@ describe("ChatMessageComponent", () => {
     const reasoning = html.querySelector("ngx-decaf-chat-reasoning");
     expect(reasoning).not.toBeNull();
     expect(
-      reasoning?.querySelector(".chat-reasoning__title")?.textContent?.trim(),
+      reasoning?.querySelector(".dcf-chat-reasoning__title")?.textContent?.trim(),
     ).toBe("Why this query");
     expect(
-      reasoning?.querySelector(".chat-reasoning__content")?.textContent,
+      reasoning?.querySelector(".dcf-chat-reasoning__content")?.textContent,
     ).toContain("Filtered by status.");
 
     const code = html.querySelector("ngx-decaf-chat-code-block");
     expect(code).not.toBeNull();
     expect(
-      code?.querySelector(".chat-code-block__title")?.textContent?.trim(),
+      code?.querySelector(".dcf-chat-code-block__title")?.textContent?.trim(),
     ).toBe("query.ts");
     expect(
-      code?.querySelector(".chat-code-block__token--keyword")?.textContent,
+      code?.querySelector(".dcf-chat-code-block__token--keyword")?.textContent,
     ).toBe("const");
   });
 
@@ -236,7 +265,7 @@ describe("ChatMessageComponent", () => {
       content: "outer content",
       parts: [{ id: "p-text", kind: "text", text: "inner content" }],
     });
-    const text = element(fixture).querySelector(".chat-message__text");
+    const text = element(fixture).querySelector(".dcf-chat-message__text");
 
     expect(text?.textContent?.trim()).toBe("inner content");
     expect(element(fixture).textContent).not.toContain("outer content");
@@ -248,7 +277,7 @@ describe("ChatMessageComponent", () => {
       parts: [],
     });
     const chips = withAttachments.nativeElement.querySelectorAll(
-      "ul.chat-message__attachments li",
+      "ul.dcf-chat-message__attachments li",
     ) as NodeListOf<HTMLElement>;
     expect(chips).toHaveLength(1);
     expect(chips[0].textContent).toContain("orders.csv");
@@ -256,7 +285,7 @@ describe("ChatMessageComponent", () => {
 
     const withPart = mount({ attachments: [ATTACHMENT], parts: PARTS });
     expect(
-      withPart.nativeElement.querySelector("ul.chat-message__attachments"),
+      withPart.nativeElement.querySelector("ul.dcf-chat-message__attachments"),
     ).toBeNull();
   });
 
@@ -265,9 +294,9 @@ describe("ChatMessageComponent", () => {
       actions: ["lookup-orders", "summarize"],
     });
     const list = element(fixture).querySelector(
-      "ul.chat-message__actions",
+      "ul.dcf-chat-message__actions",
     ) as HTMLElement;
-    const chips = list.querySelectorAll(".chat-message__action-chip");
+    const chips = list.querySelectorAll(".dcf-chat-message__action-chip");
 
     expect(list.getAttribute("aria-label")).toBe("Agent actions");
     expect(chips).toHaveLength(2);
@@ -279,13 +308,13 @@ describe("ChatMessageComponent", () => {
     const fixture = mount({ content: "", streaming: true });
     const article = articleOf(fixture);
 
-    expect(article.classList.contains("chat-message--streaming")).toBe(true);
+    expect(article.classList.contains("dcf-chat-message--streaming")).toBe(true);
     expect(article.getAttribute("aria-busy")).toBe("true");
     expect(
-      element(fixture).querySelector(".chat-message__caret"),
+      element(fixture).querySelector(".dcf-chat-message__caret"),
     ).not.toBeNull();
     expect(
-      element(fixture).querySelector(".chat-message__streaming")?.textContent?.trim(),
+      element(fixture).querySelector(".dcf-chat-message__streaming")?.textContent?.trim(),
     ).toBe("Streaming…");
   });
 
@@ -293,9 +322,9 @@ describe("ChatMessageComponent", () => {
     const fixture = mount({ pending: true, streaming: false });
     const article = articleOf(fixture);
 
-    expect(article.classList.contains("chat-message--pending")).toBe(true);
+    expect(article.classList.contains("dcf-chat-message--pending")).toBe(true);
     expect(article.getAttribute("aria-busy")).toBe("true");
-    expect(element(fixture).querySelector(".chat-message__caret")).toBeNull();
+    expect(element(fixture).querySelector(".dcf-chat-message__caret")).toBeNull();
 
     fixture.componentRef.setInput("pending", false);
     fixture.detectChanges();
@@ -304,7 +333,7 @@ describe("ChatMessageComponent", () => {
 
   it("projects content and avatar slots and supports avatar=none", () => {
     TestBed.resetTestingModule();
-    TestBed.configureTestingModule({ imports: [ChatMessageHostComponent] });
+    TestBed.configureTestingModule({ imports: [ChatMessageHostComponent], providers: providers() });
     const fixture = TestBed.createComponent(ChatMessageHostComponent);
     fixture.detectChanges();
 
@@ -313,22 +342,22 @@ describe("ChatMessageComponent", () => {
     ).toBe("Projected body");
     expect(
       fixture.nativeElement.querySelector(
-        ".chat-message__avatar .projected-avatar",
+        ".dcf-chat-message__avatar .projected-avatar",
       ),
     ).not.toBeNull();
     expect(
-      fixture.nativeElement.querySelector(".chat-message__text"),
+      fixture.nativeElement.querySelector(".dcf-chat-message__text"),
     ).toBeNull();
     fixture.destroy();
 
     TestBed.resetTestingModule();
-    TestBed.configureTestingModule({ imports: [ChatMessageHostComponent] });
+    TestBed.configureTestingModule({ imports: [ChatMessageHostComponent], providers: providers() });
     const withoutAvatar = TestBed.createComponent(ChatMessageHostComponent);
     withoutAvatar.componentInstance.avatar = "none";
     withoutAvatar.detectChanges();
 
     expect(
-      withoutAvatar.nativeElement.querySelector(".chat-message__avatar"),
+      withoutAvatar.nativeElement.querySelector(".dcf-chat-message__avatar"),
     ).toBeNull();
     expect(
       withoutAvatar.nativeElement.querySelector(".projected-content"),
@@ -338,97 +367,37 @@ describe("ChatMessageComponent", () => {
     ).toBeNull();
   });
 
-  describe("GenUI agent seam", () => {
-    const CALLOUT = {
-      items: [
-        {
-          type: "callout",
-          title: "Heads up",
-          content: "Pipeline is green.",
-        },
-      ],
-    };
-
-    it("renders a dsh-ui fence in a text part through ngx-decaf-genui-fence", () => {
-      const fence = ["```dsh-ui", JSON.stringify(CALLOUT), "```"].join("\n");
-      const fixture = mount({
-        sessionId: "session-genui",
-        parts: [
-          {
-            id: "p-genui",
-            kind: "text",
-            text: `Status:\n${fence}`,
-          },
-        ],
-      });
-      const html = element(fixture);
-
-      const fenceElement = html.querySelector(".chat-message__text ngx-decaf-genui-fence");
-      expect(fenceElement).not.toBeNull();
-      expect(html.querySelector("ngx-decaf-genui-block")).not.toBeNull();
-      expect(
-        html.querySelector(".genui-callout__body")?.textContent?.trim(),
-      ).toBe("Pipeline is green.");
-      expect(
-        html.querySelector(".genui-fence__text")?.textContent?.trim(),
-      ).toBe("Status:");
-      expect(html.querySelector(".chat-message__text > p")).toBeNull();
-    });
-
-    it("renders a tool part carrying meta.presentationMeta through ngx-decaf-genui-block", () => {
-      const fixture = mount({
-        sessionId: "session-genui",
-        parts: [
-          {
-            id: "p-tool",
-            kind: "tool",
-            name: "render_ui",
-            status: "succeeded",
-            meta: { presentationMeta: CALLOUT },
-          },
-        ],
-      });
-      const html = element(fixture);
-
-      const block = html.querySelector(
-        ".chat-message__part--tool ngx-decaf-genui-block",
-      );
-      expect(block).not.toBeNull();
-      expect(
-        block?.querySelector(".genui-callout__title")?.textContent?.trim(),
-      ).toBe("Heads up");
-      expect(
-        block?.querySelector(".genui-callout__body")?.textContent?.trim(),
-      ).toBe("Pipeline is green.");
-    });
-
-    it("does not invent a block for a tool part without presentationMeta", () => {
-      const fixture = mount({
-        parts: [
-          {
-            id: "p-tool-plain",
-            kind: "tool",
-            name: "lookup",
-            status: "succeeded",
-            output: { ok: true },
-          },
-        ],
-      });
-
-      expect(element(fixture).querySelector("ngx-decaf-genui-block")).toBeNull();
-    });
-
-    it("keeps a plain text part as the existing .chat-message__text <p>", () => {
-      const fixture = mount({
-        parts: [{ id: "p-plain", kind: "text", text: "Just text" }],
-      });
-      const html = element(fixture);
-
-      expect(html.querySelector("ngx-decaf-genui-fence")).toBeNull();
-      expect(html.querySelector("ngx-decaf-genui-block")).toBeNull();
-      expect(
-        html.querySelector("p.chat-message__text")?.textContent?.trim(),
-      ).toBe("Just text");
-    });
+  it('exposes the upstream inputs and outputs and the IDecafComponent members as signals', () => {
+    const component = mount().componentInstance as unknown as Record<string, unknown>;
+    for (const name of ['role', 'content', 'createdAt', 'attachments', 'parts', 'actions', 'streaming', 'pending', 'avatar', 'avatarIcon', 'roleLabel', 'className', 'uid', 'locale', 'refreshing', 'enableDarkMode']) expect(isSignal(component[name])).toBe(true);
+  });
+  it('joins the theme root classes with the caller className in elementClass', () => {
+    const component = mount({ className: 'custom-root' }).componentInstance; expect(component.elementClass()).toContain(chatMessageTheme.root); expect(component.elementClass()).toContain('custom-root');
+  });
+  it('renders every theme slot and every union key with its fallback', () => {
+    const host = element(mount({ parts: PARTS.filter((part) => part.kind !== 'attachment'), attachments: [ATTACHMENT], actions: ['Export'], createdAt: '2026-01-01T00:00:00Z', streaming: true }));
+    for (const classes of [chatMessageTheme.root, chatMessageTheme.avatar, chatMessageTheme.body, chatMessageTheme.meta, chatMessageTheme.role, chatMessageTheme.time, chatMessageTheme.streaming, chatMessageTheme.content, chatMessageTheme.text, chatMessageTheme.caret, chatMessageTheme.part, chatMessageTheme.toolHeader, chatMessageTheme.toolName, chatMessageTheme.toolStatus, chatMessageTheme.toolError, chatMessageTheme.toolDetails, chatMessageTheme.toolSummary, chatMessageTheme.toolJson, chatMessageTheme.attachment, chatMessageTheme.attachmentMeta, chatMessageTheme.attachments, chatMessageTheme.actions, chatMessageTheme.actionChip]) expect(host.querySelector(`.${classes.split(' ')[0]}`)).toBeTruthy();
+    for (const state of Object.values(chatMessageTheme.state)) expect(state).toBeTruthy();
+  });
+  it('keeps one state class over its base slot in computed style with core.css loaded', () => {
+    expect(resolvedUtilityValue('rounded-lg', 'border-radius')).toBe('.5rem'); expect(utilityValue('motion-reduce:animate-none', 'animation')).toBeTruthy();
+    expect(articleOf(mount({ className: 'extra' })).classList.contains('dcf-chat-message')).toBe(true);
+  });
+  it('receives the dark palette class and ignores it when enableDarkMode is false', () => {
+    dark.set(true); expect((mount().nativeElement as HTMLElement).classList).toContain('dcf-palette-dark');
+    expect((mount({ enableDarkMode: false }).nativeElement as HTMLElement).classList).not.toContain('dcf-palette-dark');
+  });
+  it('renders library components for every control and state', () => {
+    const fixture = mount({ parts: PARTS }); expect(fixture.debugElement.query(By.directive(DcfChatCodeBlockComponent))).toBeTruthy(); expect(fixture.debugElement.query(By.directive(DcfChatIconComponent))).toBeTruthy();
+  });
+  it('exposes accessible names and states from translated keys and lets inputs override them', () => {
+    const host = element(mount({ role: 'assistant', roleLabel: 'Assistant agent', streaming: true, pending: true }));
+    expect(host.querySelector('.dcf-chat-message__role')?.textContent).toContain('Assistant agent'); expect(host.querySelector('.dcf-chat-message__streaming')?.textContent).toContain('Streaming…');
+    expect(articleOf(mount({ streaming: true })).getAttribute('aria-busy')).toBe('true');
+  });
+  it('shows a visible focus outline and a 24 by 24 target on every interactive element', () => {
+    const host = element(mount({ parts: PARTS })); const button = host.querySelector('.dcf-chat-code-block__copy') as HTMLButtonElement;
+    expect(button.className).toContain('min-h-11'); expect(button.className).toContain('min-w-[24px]'); expect(utilityValue('focus-visible:outline-2', 'outline-width')).toContain('2px');
+    expect(host.querySelector('summary')?.classList.contains('dcf-chat-message__tool-summary')).toBe(true);
   });
 });

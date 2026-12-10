@@ -1,14 +1,11 @@
-import {
-  Component,
-  DestroyRef,
-  computed,
-  inject,
-  input,
-  output,
-  signal,
-} from "@angular/core";
-import { AgentTranslateFallbackPipe } from "../../i18n/agent-translate-fallback.pipe";
-import { ChatIconComponent } from "../chat-icon/chat-icon.component";
+import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, effect, inject, input, model, output, signal, untracked } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
+import { AngularEngineKeys, DcfButtonComponent, Dynamic, NgxMediaService, generateRandomValue } from '@decaf-ts/for-angular';
+import type { IDecafComponent } from '@decaf-ts/for-angular';
+import { DcfChatIconComponent } from "../chat-icon/chat-icon.component";
+import { chatCodeBlockTheme } from './theme';
+import type { IChatCodeBlockTheme } from './theme';
 
 /** Token categories produced by `tokenizeAgentChatCode`. */
 export type AgentChatCodeTokenType =
@@ -293,14 +290,19 @@ export function tokenizeAgentChatCode(
 }
 
 /** Syntax-highlighted code block: optional filename/title header, a lightweight tokenizer for common languages, and copy-to-clipboard with a temporary confirmation state. */
+@Dynamic()
 @Component({
   selector: "ngx-decaf-chat-code-block",
   templateUrl: "./chat-code-block.component.html",
-  styleUrls: ["./chat-code-block.component.scss"],
-  imports: [ChatIconComponent, AgentTranslateFallbackPipe],
+  styleUrl: './chat-code-block.component.scss',
+  imports: [CommonModule, TranslatePipe, DcfButtonComponent, DcfChatIconComponent],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ChatCodeBlockComponent {
+export class DcfChatCodeBlockComponent implements IDecafComponent {
+  protected readonly theme: IChatCodeBlockTheme = chatCodeBlockTheme;
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly mediaService = inject(NgxMediaService);
   /** Source code rendered by the block. */
   readonly code = input<string>("");
   /** Fence language used to pick keywords and comment syntax. */
@@ -315,6 +317,12 @@ export class ChatCodeBlockComponent {
   readonly highlight = input<boolean>(true);
   /** Whether the block header is rendered. */
   readonly showHeader = input<boolean>(true);
+  readonly className = input('');
+  readonly uid = input(`dcf-chat-code-block-${generateRandomValue()}`);
+  readonly locale = model('');
+  readonly refreshing = model(false);
+  readonly enableDarkMode = input(true);
+  readonly elementClass = computed(() => `${chatCodeBlockTheme.root} ${this.className()}`);
 
   /** Emits the copied source code. */
   // eslint-disable-next-line @angular-eslint/no-output-native -- Public event name is already in use.
@@ -331,6 +339,10 @@ export class ChatCodeBlockComponent {
   private copiedTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
+    effect(() => {
+      const dark = this.enableDarkMode() && this.mediaService.isDarkModeSignal();
+      untracked(() => this.mediaService.toggleClass(this.host, AngularEngineKeys.DARK_PALETTE_CLASS, dark));
+    });
     this.destroyRef.onDestroy(() => {
       if (this.copiedTimer) clearTimeout(this.copiedTimer);
     });

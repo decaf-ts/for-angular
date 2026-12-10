@@ -1,3 +1,5 @@
+import { describe, expect, it, vi } from "vitest";
+import type { Mock, MockInstance } from "vitest";
 /**
  * @module for-angular/agent/services/AgentChatFakeTransport.spec
  * @summary Contract tests for the deterministic scripted agent-chat transport
@@ -121,26 +123,26 @@ async function play(
 ): Promise<{ descriptor: AgentChatRunDescriptor; handlers: RecordingHandlers }> {
   const handlers = recordingHandlers();
   const descriptor = await transport.send({ ...REQUEST, message }, handlers);
-  await jest.advanceTimersByTimeAsync(60_000);
+  await vi.advanceTimersByTimeAsync(60_000);
   return { descriptor, handlers };
 }
 
 describe("AgentChatFakeTransport", () => {
-  let fetchSpy: jest.Mock;
-  let xhrOpenSpy: jest.SpyInstance;
-  let xhrSendSpy: jest.SpyInstance;
+  let fetchSpy: Mock;
+  let xhrOpenSpy: MockInstance;
+  let xhrSendSpy: MockInstance;
 
   beforeEach(() => {
-    jest.useFakeTimers();
-    fetchSpy = jest.fn();
+    vi.useFakeTimers();
+    fetchSpy = vi.fn();
     globalThis.fetch = fetchSpy as unknown as typeof fetch;
-    xhrOpenSpy = jest.spyOn(XMLHttpRequest.prototype, "open");
-    xhrSendSpy = jest.spyOn(XMLHttpRequest.prototype, "send");
+    xhrOpenSpy = vi.spyOn(XMLHttpRequest.prototype, "open");
+    xhrSendSpy = vi.spyOn(XMLHttpRequest.prototype, "send");
   });
 
   afterEach(() => {
-    jest.useRealTimers();
-    jest.restoreAllMocks();
+    vi.useRealTimers();
+    vi.restoreAllMocks();
   });
 
   it("resolves a deterministic run id without performing any network call", async () => {
@@ -401,7 +403,7 @@ describe("AgentChatFakeTransport", () => {
     const handlers = recordingHandlers();
     const descriptor = await transport.send(REQUEST, handlers);
 
-    await jest.advanceTimersByTimeAsync(100);
+    await vi.advanceTimersByTimeAsync(100);
     expect(handlers.events.length).toBeGreaterThan(0);
     expect(transport.isRunning(descriptor.runId)).toBe(true);
 
@@ -422,7 +424,7 @@ describe("AgentChatFakeTransport", () => {
     );
 
     const afterCancel = handlers.events.length;
-    await jest.advanceTimersByTimeAsync(60_000);
+    await vi.advanceTimersByTimeAsync(60_000);
 
     expect(handlers.events).toHaveLength(afterCancel);
     expect(handlers.terminals).toHaveLength(1);
@@ -439,7 +441,7 @@ describe("AgentChatFakeTransport", () => {
     };
     const replayHandlers = recordingHandlers();
     await transport.replay(descriptor, replayHandlers);
-    await jest.advanceTimersByTimeAsync(60_000);
+    await vi.advanceTimersByTimeAsync(60_000);
 
     expect(replayHandlers.events.length).toBeGreaterThan(0);
     expect(
@@ -467,7 +469,7 @@ describe("AgentChatFakeTransport", () => {
     await slow.send(REQUEST, slowHandlers);
     await fast.send(REQUEST, fastHandlers);
 
-    await jest.advanceTimersByTimeAsync(400);
+    await vi.advanceTimersByTimeAsync(400);
 
     expect(slowHandlers.terminals).toHaveLength(0);
     expect(fastHandlers.terminals).toHaveLength(1);
@@ -475,7 +477,7 @@ describe("AgentChatFakeTransport", () => {
       slowHandlers.events.length,
     );
 
-    await jest.advanceTimersByTimeAsync(60_000);
+    await vi.advanceTimersByTimeAsync(60_000);
 
     expect(typesOf(fastHandlers.events)).toEqual(typesOf(slowHandlers.events));
     expect(fastHandlers.terminals[0].type).toBe(

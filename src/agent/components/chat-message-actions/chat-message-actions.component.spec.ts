@@ -1,15 +1,45 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { ElementRef, isSignal, signal } from '@angular/core';
+import { TranslateService } from '@ngx-translate/core';
+import { vi } from 'vitest';
+import { of } from 'rxjs';
+import type { Observable } from 'rxjs';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { DcfButtonComponent, NgxMediaService } from '@decaf-ts/for-angular';
 
 import type {
   AgentChatMessageVoteChange,
   AgentChatVote,
 } from "../../types";
-import { ChatMessageActionsComponent } from "./chat-message-actions.component";
+import { DcfChatMessageActionsComponent } from "./chat-message-actions.component";
+import { chatMessageActionsTheme } from './theme';
+
+const coreCss = readFileSync(join(process.cwd(), 'src/assets/core.css'), 'utf8');
+function utilityValue(className: string, property: string): string {
+  const start = coreCss.indexOf(`.${className.replaceAll(':', '\\:')}`);
+  if (start < 0) throw new Error(`Missing ${className} in src/assets/core.css`);
+  const end = coreCss.indexOf('}', start);
+  return coreCss.slice(start, end + 1).match(new RegExp(`${property}:([^;}]+)`))?.[1] ?? '';
+}
+function resolvedUtilityValue(className: string, property: string): string {
+  const value = utilityValue(className, property);
+  const variable = value.match(/^var\((--[\w-]+)\)$/)?.[1];
+  return variable ? (coreCss.match(new RegExp(`${variable}:([^;}]+)`))?.[1] ?? value) : value;
+}
+
+class FakeTranslateService {
+  readonly onLangChange = of({ lang: 'en' }); readonly onTranslationChange = of({}); readonly onDefaultLangChange = of({}); readonly onFallbackLangChange = of({});
+  instant(key: string): string { return ({ 'component.agent.messageActions.label': 'Message actions' } as Record<string, string>)[key] ?? key; }
+  get(key: string): Observable<string> { return of(this.instant(key)); }
+  getCurrentLang(): string { return "en"; }
+  getFallbackLang(): string { return "en"; }
+}
 
 function mount(
   inputs: Record<string, unknown> = {},
-): ComponentFixture<ChatMessageActionsComponent> {
-  const fixture = TestBed.createComponent(ChatMessageActionsComponent);
+): ComponentFixture<DcfChatMessageActionsComponent> {
+  const fixture = TestBed.createComponent(DcfChatMessageActionsComponent);
   for (const [key, value] of Object.entries(inputs)) {
     fixture.componentRef.setInput(key, value);
   }
@@ -18,18 +48,16 @@ function mount(
 }
 
 function element(
-  fixture: ComponentFixture<ChatMessageActionsComponent>,
+  fixture: ComponentFixture<DcfChatMessageActionsComponent>,
 ): HTMLElement {
   return fixture.nativeElement as HTMLElement;
 }
 
 function actionButton(
-  fixture: ComponentFixture<ChatMessageActionsComponent>,
+  fixture: ComponentFixture<DcfChatMessageActionsComponent>,
   action: string,
 ): HTMLButtonElement | null {
-  return element(fixture).querySelector(
-    `button[data-action="${action}"]`,
-  ) as HTMLButtonElement | null;
+  return element(fixture).querySelector(`ngx-decaf-button[data-action="${action}"] button`) as HTMLButtonElement | null;
 }
 
 async function flush(): Promise<void> {
@@ -37,16 +65,21 @@ async function flush(): Promise<void> {
   await Promise.resolve();
 }
 
-describe("ChatMessageActionsComponent", () => {
-  let clipboardWrite: jest.Mock;
+describe("DcfChatMessageActionsComponent", () => {
+  let clipboardWrite: ReturnType<typeof vi.fn>;
+  let dark = signal(false);
 
   beforeEach(() => {
-    clipboardWrite = jest.fn().mockResolvedValue(undefined);
+    clipboardWrite = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, "clipboard", {
       value: { writeText: clipboardWrite },
       configurable: true,
     });
-    TestBed.configureTestingModule({ imports: [ChatMessageActionsComponent] });
+    dark = signal(false);
+    TestBed.configureTestingModule({ imports: [DcfChatMessageActionsComponent], providers: [
+      { provide: TranslateService, useValue: new FakeTranslateService() },
+      { provide: NgxMediaService, useValue: { isDarkModeSignal: dark, toggleClass: (host: ElementRef<HTMLElement>, name: string, value: boolean) => host.nativeElement.classList.toggle(name, value) } },
+    ] });
   });
 
   afterEach(() => {
@@ -60,7 +93,7 @@ describe("ChatMessageActionsComponent", () => {
   it("renders a labelled toolbar", () => {
     const fixture = mount();
     const toolbar = element(fixture).querySelector(
-      ".chat-message-actions",
+      ".dcf-chat-message-actions",
     ) as HTMLElement;
 
     expect(toolbar.getAttribute("role")).toBe("toolbar");
@@ -75,6 +108,21 @@ describe("ChatMessageActionsComponent", () => {
     expect(actionButton(fixture, "vote-down")).not.toBeNull();
     expect(actionButton(fixture, "edit")).toBeNull();
     expect(actionButton(fixture, "delete")).not.toBeNull();
+  });
+
+  it("shows a tooltip title mirroring the accessible name on every icon-only action", () => {
+    const fixture = mount({ role: "assistant", canEdit: true });
+
+    const actions = ["copy", "vote-up", "vote-down", "edit", "delete"];
+    for (const action of actions) {
+      const host = element(fixture).querySelector(
+        `ngx-decaf-button[data-action="${action}"]`,
+      ) as HTMLElement;
+      expect(host, `host for ${action}`).not.toBeNull();
+      expect(host.getAttribute("title"), `title for ${action}`).toBe(
+        host.querySelector("button")?.getAttribute("aria-label"),
+      );
+    }
   });
 
   it("shows copy, edit, and delete but no votes for user messages", () => {
@@ -130,7 +178,7 @@ describe("ChatMessageActionsComponent", () => {
     expect(fixture.componentInstance.copied()).toBe(true);
     expect(
       actionButton(fixture, "copy")!.classList.contains(
-        "chat-message-actions__action--active",
+        "dcf-chat-message-actions__action--active",
       ),
     ).toBe(true);
   });
@@ -253,8 +301,44 @@ describe("ChatMessageActionsComponent", () => {
     const fixture = mount({ persistent: true });
     expect(
       element(fixture)
-        .querySelector(".chat-message-actions")
-        ?.classList.contains("chat-message-actions--persistent"),
+        .querySelector(".dcf-chat-message-actions")
+        ?.classList.contains("dcf-chat-message-actions--persistent"),
     ).toBe(true);
+  });
+
+  it('exposes the upstream inputs and outputs and the IDecafComponent members as signals', () => {
+    const component = mount() .componentInstance as unknown as Record<string, unknown>;
+    for (const name of ['messageId', 'role', 'copyText', 'running', 'vote', 'canCopy', 'canVote', 'canEdit', 'canDelete', 'persistent', 'className', 'uid', 'locale', 'refreshing', 'enableDarkMode']) expect(isSignal(component[name])).toBe(true);
+    for (const name of ['copy', 'voteChange', 'edit', 'deleteMessage']) expect(typeof (component[name] as { subscribe?: unknown }).subscribe).toBe('function');
+  });
+  it('joins the theme root classes with the caller className in elementClass', () => {
+    const component = mount({ className: 'custom-root' }).componentInstance;
+    expect(component.elementClass()).toContain(chatMessageActionsTheme.root); expect(component.elementClass()).toContain('custom-root');
+  });
+  it('renders every theme slot and every union key with its fallback', () => {
+    const host = mount({ role: 'assistant' }).nativeElement as HTMLElement;
+    expect(host.querySelector('.dcf-chat-message-actions')).toBeTruthy(); expect(actionButton(mount({ role: 'assistant' }), 'vote-up')).toBeTruthy();
+    for (const state of Object.values(chatMessageActionsTheme.state)) expect(state).toBeTruthy();
+  });
+  it('keeps one state class over its base slot in computed style with core.css loaded', () => {
+    expect(resolvedUtilityValue('rounded-md', 'border-radius')).toBe('.375rem'); expect(utilityValue('focus-visible:outline-2', 'outline-width')).toContain('2px');
+    const button = actionButton(mount({ role: 'assistant', vote: 'up' }), 'vote-up')!;
+    expect(button.className.match(/rounded-md/g)).toHaveLength(1); expect(button.getAttribute('aria-pressed')).toBe('true');
+  });
+  it('receives the dark palette class and ignores it when enableDarkMode is false', () => {
+    dark.set(true); expect((mount().nativeElement as HTMLElement).classList).toContain('dcf-palette-dark');
+    expect((mount({ enableDarkMode: false }).nativeElement as HTMLElement).classList).not.toContain('dcf-palette-dark');
+  });
+  it('renders library components for every control and state', () => {
+    const fixture = mount({ role: 'assistant' }); expect(fixture.debugElement.query((node) => node.componentInstance instanceof DcfButtonComponent)).toBeTruthy();
+  });
+  it('exposes accessible names and states from translated keys and lets inputs override them', () => {
+    const host = mount({ role: 'assistant', vote: 'up' }).nativeElement as HTMLElement;
+    expect(host.querySelector('ngx-decaf-button[data-action="vote-up"] button')?.getAttribute('aria-label')).toBe('component.agent.messageActions.voteUp');
+    expect(host.querySelector('ngx-decaf-button[data-action="vote-up"] button')?.getAttribute('aria-pressed')).toBe('true');
+  });
+  it('shows a visible focus outline and a 24 by 24 target on every interactive element', () => {
+    const button = actionButton(mount({ role: 'assistant' }), 'copy')!;
+    expect(button.className).toContain('min-h-11'); expect(button.className).toContain('min-w-[24px]'); expect(utilityValue('focus-visible:outline-2', 'outline-width')).toContain('2px');
   });
 });

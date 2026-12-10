@@ -1,3 +1,4 @@
+import { describe, expect, it, vi } from "vitest";
 import { Component, signal } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { TranslateService } from "@ngx-translate/core";
@@ -30,7 +31,7 @@ describe("AgentTranslateFallbackPipe", () => {
   });
 
   it("resolves the key through the translate service", () => {
-    const keyFn = jest.fn().mockReturnValue("translated title");
+    const keyFn = vi.fn().mockReturnValue("translated title");
     const fixture = mountHost([
       { provide: GraphTranslateService, useValue: { key: keyFn } },
     ]);
@@ -41,7 +42,7 @@ describe("AgentTranslateFallbackPipe", () => {
   });
 
   it("returns the fallback when the translate service falls back", () => {
-    const keyFn = jest.fn().mockReturnValue("agent.chat.missing");
+    const keyFn = vi.fn().mockReturnValue("agent.chat.missing");
     const fixture = mountHost([
       { provide: GraphTranslateService, useValue: { key: keyFn } },
     ]);
@@ -51,7 +52,7 @@ describe("AgentTranslateFallbackPipe", () => {
   });
 
   it("returns the fallback for an undefined key without consulting the service", () => {
-    const keyFn = jest.fn();
+    const keyFn = vi.fn();
     const fixture = mountHost([
       { provide: GraphTranslateService, useValue: { key: keyFn } },
     ]);
@@ -63,7 +64,7 @@ describe("AgentTranslateFallbackPipe", () => {
   });
 
   it("reacts to key changes (impure pipe)", () => {
-    const keyFn = jest.fn().mockReturnValue("translated title");
+    const keyFn = vi.fn().mockReturnValue("translated title");
     const fixture = mountHost([
       { provide: GraphTranslateService, useValue: { key: keyFn } },
     ]);

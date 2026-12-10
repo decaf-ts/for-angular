@@ -1,78 +1,94 @@
+import { CommonModule } from "@angular/common";
 import {
+  ChangeDetectionStrategy,
   Component,
   ElementRef,
   HostListener,
   computed,
+  effect,
   inject,
   input,
+  model,
   output,
   signal,
+  untracked,
 } from "@angular/core";
-import { AgentTranslateFallbackPipe } from "../../i18n/agent-translate-fallback.pipe";
+import {
+  AngularEngineKeys,
+  DcfButtonComponent,
+  DcfFileInputComponent,
+  DcfTranslatePipe,
+  Dynamic,
+  generateRandomValue,
+  NgxMediaService,
+} from "@decaf-ts/for-angular";
+import type { IDecafComponent } from "@decaf-ts/for-angular";
 import type { AgentChatAttachmentRejection } from "../../types";
-import { ChatIconComponent } from "../chat-icon/chat-icon.component";
+import { DcfChatIconComponent } from "../chat-icon/chat-icon.component";
+import { chatAttachmentInputTheme } from "./theme";
+import type { IChatAttachmentInputTheme } from './theme';
 
 const DEFAULT_ACCEPT = ["image/*", "text/*"];
 
-/**
- * Attachment intake for the chat composer: paperclip button with a hidden
- * multi-file input, a full-screen drag-and-drop overlay, and clipboard paste of
- * files. Validates MIME type and optional size before emitting.
- */
+/** Validated file intake for the chat composer, including paste and drag/drop. */
+@Dynamic()
 @Component({
   selector: "ngx-decaf-chat-attachment-input",
-  templateUrl: "./chat-attachment-input.component.html",
-  styleUrls: ["./chat-attachment-input.component.scss"],
-  imports: [ChatIconComponent, AgentTranslateFallbackPipe],
   standalone: true,
+  templateUrl: "./chat-attachment-input.component.html",
+  styleUrl: "./chat-attachment-input.component.scss",
+  imports: [CommonModule, DcfButtonComponent, DcfFileInputComponent, DcfTranslatePipe, DcfChatIconComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ChatAttachmentInputComponent {
-  /** Accepted MIME patterns (`image/*`, `text/plain`, `.csv`, or a wildcard for any type). */
+export class DcfChatAttachmentInputComponent implements IDecafComponent {
+  protected readonly theme: IChatAttachmentInputTheme = chatAttachmentInputTheme;
+  readonly uid = input<string>(generateRandomValue());
+  readonly locale = model<string>("en");
+  readonly refreshing = model(false);
+  readonly enableDarkMode = input<boolean>(true);
+  readonly className = input<string>("");
+  readonly ariaLabel = input<string | undefined>(undefined);
   readonly accept = input<string[]>([...DEFAULT_ACCEPT]);
-  /** Whether more than one file can be selected at a time. */
   readonly multiple = input<boolean>(true);
-  /** Disables the picker, drop zone, and paste handling. */
   readonly disabled = input<boolean>(false);
-  /** Also accept pasted files when the paste target is outside this host. */
   readonly globalPaste = input<boolean>(false);
-  /** Optional maximum file size in bytes; larger files are rejected. */
   readonly maxSize = input<number | null>(null);
-
-  /** Emits files that passed validation. */
   readonly filesSelected = output<File[]>();
-  /** Emits every rejected file with its reason. */
   readonly rejected = output<AgentChatAttachmentRejection[]>();
-  /** Emits the i18n key describing the rejection (no hardcoded UI text). */
-  // eslint-disable-next-line @angular-eslint/no-output-native -- Public event name is already in use.
+  // eslint-disable-next-line @angular-eslint/no-output-native -- Kept for API compatibility.
   readonly error = output<string>();
-
-  /** Whether the full-screen drop overlay is visible. */
   readonly dragging = signal(false);
-  /** Number of files rejected by the last intake. */
   readonly rejectedCount = signal(0);
-
-  /** `accept` attribute for the hidden file input. */
+  readonly elementClass = computed(() => `${chatAttachmentInputTheme.root} ${this.className()}`.trim());
   readonly acceptAttr = computed(() => this.accept().join(","));
 
-  private readonly host = inject(ElementRef<HTMLElement>);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly media = inject(NgxMediaService);
   private dragDepth = 0;
-  private readonly errorKey = "agent.chat.attachments.invalidType";
+  private readonly errorKey = "component.agent.attachment_input.invalid_type";
+  private readonly seenFileEvents = new WeakSet<Event>();
 
-  /** Opens the hidden file picker. */
-  openPicker(event: Event, input: HTMLInputElement): void {
-    event.preventDefault();
-    if (this.disabled()) return;
-    input.click();
+  constructor() {
+    effect(() => {
+      const dark = this.enableDarkMode() && this.media.isDarkModeSignal();
+      untracked(() => this.media.toggleClass(this.host, AngularEngineKeys.DARK_PALETTE_CLASS, dark));
+    });
   }
 
-  /** Handles files chosen through the hidden input. */
+  openPicker(event: Event): void {
+    event.preventDefault();
+    if (this.disabled()) return;
+    this.host.nativeElement.querySelector<HTMLInputElement>('input[type="file"]')?.click();
+  }
+
   onFileInputChange(event: Event): void {
+    if (this.seenFileEvents.has(event)) return;
+    this.seenFileEvents.add(event);
     const input = event.target as HTMLInputElement;
     this.processFiles(input.files);
     input.value = "";
   }
 
-  /** Handles a window drag-enter, showing the overlay once files are present. */
   @HostListener("window:dragenter", ["$event"])
   onWindowDragEnter(event: DragEvent): void {
     if (this.disabled() || !hasFiles(event)) return;
@@ -80,7 +96,6 @@ export class ChatAttachmentInputComponent {
     this.dragging.set(true);
   }
 
-  /** Keeps the browser from opening dropped files. */
   @HostListener("window:dragover", ["$event"])
   onWindowDragOver(event: DragEvent): void {
     if (this.disabled() || !hasFiles(event)) return;
@@ -89,15 +104,13 @@ export class ChatAttachmentInputComponent {
     this.dragging.set(true);
   }
 
-  /** Hides the overlay once the drag leaves the window. */
   @HostListener("window:dragleave", ["$event"])
-  onWindowDragLeave(event: DragEvent): void {
+  onWindowDragLeave(_event?: DragEvent): void {
     if (this.disabled()) return;
     this.dragDepth = Math.max(0, this.dragDepth - 1);
-    if (this.dragDepth === 0) this.dragging.set(false);
+    if (!this.dragDepth) this.dragging.set(false);
   }
 
-  /** Accepts dropped files and hides the overlay. */
   @HostListener("window:drop", ["$event"])
   onWindowDrop(event: DragEvent): void {
     if (this.disabled()) return;
@@ -107,76 +120,49 @@ export class ChatAttachmentInputComponent {
     if (hasFiles(event)) this.processFiles(event.dataTransfer?.files ?? null);
   }
 
-  /** Accepts files pasted from the clipboard. */
   @HostListener("document:paste", ["$event"])
   onPaste(event: ClipboardEvent): void {
     if (this.disabled()) return;
     const target = event.target as Node | null;
-    const insideHost = !!target && this.host.nativeElement.contains(target);
-    if (!insideHost && !this.globalPaste()) return;
+    if ((!target || !this.host.nativeElement.contains(target)) && !this.globalPaste()) return;
     const files = event.clipboardData?.files ?? null;
-    if (!files || files.length === 0) return;
+    if (!files?.length) return;
     event.preventDefault();
     this.processFiles(files);
   }
 
-  /** Validates and emits a file list. */
   processFiles(files: FileList | File[] | null): void {
     if (this.disabled() || !files) return;
-    const list = Array.from(files);
-    if (list.length === 0) return;
-    const selected = this.multiple() ? list : list.slice(0, 1);
+    const selected = Array.from(files).slice(0, this.multiple() ? undefined : 1);
     const accepted: File[] = [];
     const rejected: AgentChatAttachmentRejection[] = [];
     for (const file of selected) {
       const reason = this.rejectReason(file);
-      if (reason) {
-        rejected.push({
-          name: file.name,
-          mime: mimeOf(file),
-          size: file.size,
-          reason,
-        });
-      } else {
-        accepted.push(file);
-      }
+      if (reason) rejected.push({ name: file.name, mime: file.type || "application/octet-stream", size: file.size, reason });
+      else accepted.push(file);
     }
     this.rejectedCount.set(rejected.length);
-    if (accepted.length > 0) this.filesSelected.emit(accepted);
-    if (rejected.length > 0) {
+    if (accepted.length) this.filesSelected.emit(accepted);
+    if (rejected.length) {
       this.rejected.emit(rejected);
       this.error.emit(this.errorKey);
     }
   }
 
-  /** Returns the rejection reason for a file, or `null` when accepted. */
   rejectReason(file: File): AgentChatAttachmentRejection["reason"] | null {
-    const maxSize = this.maxSize();
-    if (maxSize !== null && file.size > maxSize) return "size";
-    const mime = mimeOf(file);
-    if (!this.accept().some((pattern) => matchesAccept(pattern, mime, file.name))) {
-      return "mime";
-    }
-    return null;
+    if (this.maxSize() !== null && file.size > this.maxSize()!) return "size";
+    const mime = file.type || "application/octet-stream";
+    return this.accept().some((pattern) => matchesAccept(pattern, mime, file.name)) ? null : "mime";
   }
-}
-
-function mimeOf(file: File): string {
-  return file.type || "application/octet-stream";
 }
 
 function matchesAccept(pattern: string, mime: string, name: string): boolean {
   const normalized = pattern.trim().toLowerCase();
   if (!normalized) return false;
   if (normalized === "*/*" || normalized === "*") return true;
-  if (normalized.startsWith(".")) {
-    return name.toLowerCase().endsWith(normalized);
-  }
+  if (normalized.startsWith(".")) return name.toLowerCase().endsWith(normalized);
   const actual = mime.toLowerCase();
-  if (normalized.endsWith("/*")) {
-    return actual.startsWith(normalized.slice(0, -1));
-  }
-  return actual === normalized;
+  return normalized.endsWith("/*") ? actual.startsWith(normalized.slice(0, -1)) : actual === normalized;
 }
 
 function hasFiles(event: DragEvent): boolean {

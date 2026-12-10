@@ -1,4 +1,10 @@
+/**
+ * @module agent/components/chat-model-selector
+ * @description Two-level model and reasoning-effort selector for agent chat.
+ */
+import { CommonModule } from '@angular/common';
 import {
+  ChangeDetectionStrategy,
   Component,
   ElementRef,
   HostListener,
@@ -6,168 +12,242 @@ import {
   effect,
   inject,
   input,
-  linkedSignal,
+  model,
   output,
   signal,
-  viewChild,
-} from "@angular/core";
-import { AgentTranslateFallbackPipe } from "../../i18n/agent-translate-fallback.pipe";
-import type { AgentChatModel } from "../../types";
-import { ChatIconComponent } from "../chat-icon/chat-icon.component";
+  untracked,
+} from '@angular/core';
+import {
+  AngularEngineKeys,
+  DcfEmptyStateComponent,
+  DcfInputFieldComponent,
+  DcfTranslatePipe,
+  Dynamic,
+  generateRandomValue,
+  NgxMediaService,
+} from '@decaf-ts/for-angular';
+import type { IDecafComponent } from '@decaf-ts/for-angular';
+import type { AgentChatModel, AgentChatModelEffort } from '../../types';
+import { DcfChatIconComponent } from '../chat-icon/chat-icon.component';
+import { chatModelSelectorTheme } from './theme';
+import type { IChatModelSelectorTheme } from './theme';
 
-/**
- * Searchable model dropdown for the chat composer. The trigger shows the
- * current model, the panel filters by name/id/provider/description, and an
- * empty-result state is rendered when nothing matches.
- */
+/** Two-level model and effort menu for the chat composer. */
+@Dynamic()
 @Component({
-  selector: "ngx-decaf-chat-model-selector",
-  templateUrl: "./chat-model-selector.component.html",
-  styleUrls: ["./chat-model-selector.component.scss"],
-  imports: [ChatIconComponent, AgentTranslateFallbackPipe],
+  selector: 'ngx-decaf-chat-model-selector',
   standalone: true,
+  imports: [CommonModule, DcfEmptyStateComponent, DcfInputFieldComponent, DcfTranslatePipe, DcfChatIconComponent],
+  templateUrl: './chat-model-selector.component.html',
+  styleUrl: './chat-model-selector.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ChatModelSelectorComponent {
+export class DcfChatModelSelectorComponent implements IDecafComponent {
+  private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly mediaService = inject(NgxMediaService);
+
   /** Models offered by the selector. */
   readonly models = input<AgentChatModel[]>([]);
   /** Current model id or model object. */
   readonly model = input<AgentChatModel | string | null>(null);
+  /** Current reasoning effort id, or `null` for the provider default. */
+  readonly effort = input<string | null>(null);
   /** Disables the trigger and panel. */
-  readonly disabled = input<boolean>(false);
+  readonly disabled = input(false);
+  /** Optional accessible name override for the trigger. */
+  readonly ariaLabel = input('');
+  /** Caller-provided classes appended to the root theme slot. */
+  readonly className = input('');
+  /** Per-instance identifier for the shared component contract. */
+  readonly uid = input(`dcf-chat-model-selector-${generateRandomValue()}`);
+  /** Current locale model for the shared component contract. */
+  readonly locale = model('');
+  /** Refreshing model for the shared component contract. */
+  readonly refreshing = model(false);
+  /** Whether this component follows the media service's dark palette. */
+  readonly enableDarkMode = input(true);
 
   /** Emits the selected model. */
   readonly modelChange = output<AgentChatModel>();
+  /** Emits the selected effort id, or `undefined` for provider default. */
+  readonly effortChange = output<string | undefined>();
   /** Emits every open/closed transition. */
   readonly openChange = output<boolean>();
 
-  /** Whether the panel is open. */
+  protected readonly theme: IChatModelSelectorTheme = chatModelSelectorTheme;
+  readonly elementClass = computed(() => `${chatModelSelectorTheme.root} ${this.className()}`.trim());
   readonly isOpen = signal(false);
-  /** Current search text. */
-  readonly search = signal("");
-
-  /** Resolved current model. */
+  readonly pane = signal<'root' | 'model' | 'effort'>('root');
+  readonly search = signal('');
   readonly selected = computed<AgentChatModel | null>(() => {
     const current = this.model();
     if (!current) return null;
-    if (typeof current !== "string") return current;
-    return this.models().find((model) => model.id === current) ?? null;
+    if (typeof current !== 'string') return current;
+    return this.models().find((item) => item.id === current) ?? null;
   });
-  /** Models matching the search text. */
-  readonly filtered = computed<AgentChatModel[]>(() => {
-    const query = this.search().trim().toLowerCase();
-    if (!query) return this.models();
-    return this.models().filter((model) =>
-      [model.name, model.id, model.provider ?? "", model.description ?? ""]
-        .join(" ")
-        .toLowerCase()
-        .includes(query),
-    );
+  readonly currentEffort = computed(() => {
+    const model = this.selected();
+    const effortId = this.effort() ?? model?.reasoning?.defaultEffort;
+    return model?.reasoning?.efforts.find((item) => item.id === effortId) ?? null;
   });
-  /** Index of the highlighted model. */
-  readonly activeIndex = linkedSignal<AgentChatModel[], number>({
-    source: () => this.filtered(),
-    computation: () => 0,
+  readonly providerGroups = computed(() => {
+    const groups = new Map<string, AgentChatModel[]>();
+    const withoutProvider: AgentChatModel[] = [];
+    for (const item of this.models()) {
+      if (!item.provider) {
+        withoutProvider.push(item);
+        continue;
+      }
+      const group = groups.get(item.provider) ?? [];
+      group.push(item);
+      groups.set(item.provider, group);
+    }
+    const query = this.search().trim().toLocaleLowerCase();
+    const matches = (item: AgentChatModel) =>
+      !query ||
+      [item.name, item.id, item.description ?? '', item.provider ?? ''].join(' ').toLocaleLowerCase().includes(query);
+    const result = [...groups]
+      .map(([name, items]) => ({ name, models: items.filter(matches) }))
+      .filter((group) => group.models.length);
+    const other = withoutProvider.filter(matches);
+    if (other.length) result.push({ name: 'component.agent.model_selector.other', models: other });
+    return result;
   });
-
-  /** Search field used for filtering and keyboard navigation. */
-  readonly searchInput = viewChild<ElementRef<HTMLInputElement>>("searchField");
-
-  private readonly host = inject(ElementRef<HTMLElement>);
+  readonly hasModelMatches = computed(() => this.providerGroups().some((group) => group.models.length));
+  readonly efforts = computed<AgentChatModelEffort[]>(() => this.selected()?.reasoning?.efforts ?? []);
 
   constructor() {
     effect(() => {
-      if (!this.isOpen()) return;
-      queueMicrotask(() => this.searchInput()?.nativeElement.focus());
+      const dark = this.enableDarkMode() && this.mediaService.isDarkModeSignal();
+      untracked(() => this.mediaService.toggleClass(this.elementRef, AngularEngineKeys.DARK_PALETTE_CLASS, dark));
     });
   }
 
-  /** Toggles the panel. */
+  /** Toggles the root menu unless disabled. */
   toggle(): void {
-    if (this.disabled()) return;
-    this.setOpen(!this.isOpen());
-  }
-
-  /** Opens the panel and focuses the search field. */
-  openPanel(): void {
-    if (this.disabled()) return;
-    this.setOpen(true);
-  }
-
-  /** Closes the panel and clears the search. */
-  closePanel(): void {
-    if (!this.isOpen()) return;
-    this.setOpen(false);
-  }
-
-  /** Emits the chosen model and closes the panel. */
-  selectModel(model: AgentChatModel): void {
-    if (this.disabled()) return;
-    this.search.set("");
-    this.modelChange.emit(model);
-    this.closePanel();
-  }
-
-  /** Updates the search text. */
-  onSearchInput(event: Event): void {
-    this.search.set((event.target as HTMLInputElement).value);
-  }
-
-  /** Keyboard navigation for the search field / panel. */
-  onPanelKeydown(event: KeyboardEvent): void {
-    switch (event.key) {
-      case "ArrowDown":
-        event.preventDefault();
-        this.move(1);
-        break;
-      case "ArrowUp":
-        event.preventDefault();
-        this.move(-1);
-        break;
-      case "Enter":
-        event.preventDefault();
-        this.selectActive();
-        break;
-      case "Escape":
-        event.preventDefault();
-        this.closePanel();
-        break;
-      default:
-        break;
+    if (!this.disabled()) {
+      if (this.isOpen()) this.closePanel();
+      else this.openPanel();
     }
   }
 
-  /** Highlights the next/previous model, wrapping at the ends. */
-  move(delta: number): void {
-    const total = this.filtered().length;
-    if (total === 0) return;
-    this.activeIndex.set((this.activeIndex() + delta + total) % total);
+  /** Opens the root menu and focuses its first row. */
+  openPanel(): void {
+    if (this.disabled() || this.isOpen()) return;
+    this.pane.set('root');
+    this.search.set('');
+    this.isOpen.set(true);
+    this.openChange.emit(true);
+    setTimeout(() => this.focusFirstRow(), 0);
   }
 
-  /** Highlights an explicit index. */
-  setActive(index: number): void {
-    if (index < 0 || index >= this.filtered().length) return;
-    this.activeIndex.set(index);
+  /** Closes the menu and returns focus to the trigger when requested. */
+  closePanel(returnFocus = false): void {
+    if (!this.isOpen()) return;
+    this.isOpen.set(false);
+    this.pane.set('root');
+    this.search.set('');
+    this.openChange.emit(false);
+    if (returnFocus) queueMicrotask(() => this.triggerElement()?.focus());
   }
 
-  /** Emits the highlighted model. */
-  selectActive(): void {
-    const model = this.filtered()[this.activeIndex()];
-    if (model) this.selectModel(model);
+  /** Opens the requested nested pane and moves focus into it. */
+  showPane(pane: 'model' | 'effort'): void {
+    this.pane.set(pane);
+    if (pane === 'model') {
+      this.search.set('');
+      setTimeout(() => this.searchInput()?.focus(), 0);
+    } else {
+      setTimeout(() => this.focusFirstRow(), 0);
+    }
   }
 
-  /** Closes the panel on clicks outside the component. */
-  @HostListener("document:click", ["$event"])
+  /** Returns from a nested pane to the root and restores its first-row focus. */
+  goToRoot(): void {
+    this.pane.set('root');
+    setTimeout(() => this.focusFirstRow(), 0);
+  }
+
+  /** Emits the chosen model and closes the menu. */
+  selectModel(item: AgentChatModel): void {
+    if (this.disabled()) return;
+    this.modelChange.emit(item);
+    this.closePanel(true);
+  }
+
+  /** Emits the selected effort and closes the menu. */
+  selectEffort(effortId: string | undefined): void {
+    if (this.disabled()) return;
+    this.effortChange.emit(effortId);
+    this.closePanel(true);
+  }
+
+  /** Updates the search text from the library input event. */
+  onSearchInput(value: string | null | undefined): void {
+    this.search.set(value ?? '');
+  }
+
+  /** Handles nested-menu Escape, arrow navigation, and Tab dismissal. */
+  onPanelKeydown(event: KeyboardEvent): void {
+    const inSearch = (event.target as HTMLElement | null)?.matches('input[type="search"]') ?? false;
+    if (inSearch && [' ', 'Home', 'End'].includes(event.key)) {
+      event.stopPropagation();
+      return;
+    }
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      if (this.pane() !== 'root') {
+        this.pane.set('root');
+        setTimeout(() => this.focusFirstRow(), 0);
+      } else {
+        this.closePanel(true);
+      }
+      return;
+    }
+    if (event.key === 'Tab') {
+      this.closePanel();
+      return;
+    }
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      this.moveFocus(event.key === 'ArrowDown' ? 1 : -1, event.target as HTMLElement);
+    }
+  }
+
+  /** Closes the panel when a pointer click lands outside the selector. */
+  @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
     if (!this.isOpen()) return;
     const target = event.target as Node | null;
-    if (target && this.host.nativeElement.contains(target)) return;
+    if (target && this.elementRef.nativeElement.contains(target)) return;
     this.closePanel();
   }
 
-  private setOpen(open: boolean): void {
-    if (this.isOpen() === open) return;
-    this.isOpen.set(open);
-    if (!open) this.search.set("");
-    this.openChange.emit(open);
+  /** Returns the localized current effort value or provider default key. */
+  effortLabel(): string {
+    return this.currentEffort()?.name ?? 'component.agent.model_selector.provider_default';
+  }
+
+  private moveFocus(delta: number, current: HTMLElement): void {
+    const panel = this.elementRef.nativeElement.querySelector<HTMLElement>('[role="menu"]');
+    if (!panel) return;
+    const items = Array.from(panel.querySelectorAll<HTMLElement>('input[type="search"], button[role="menuitem"]'));
+    if (!items.length) return;
+    const index = items.indexOf(current);
+    const next = index < 0 ? 0 : (index + delta + items.length) % items.length;
+    items[next]?.focus();
+  }
+
+  private focusFirstRow(): void {
+    this.elementRef.nativeElement.querySelector<HTMLButtonElement>('[role="menu"] button[role="menuitem"]')?.focus();
+  }
+
+  private searchInput(): HTMLInputElement | null {
+    return this.elementRef.nativeElement.querySelector<HTMLInputElement>('input[type="search"]');
+  }
+
+  private triggerElement(): HTMLButtonElement | null {
+    return this.elementRef.nativeElement.querySelector<HTMLButtonElement>('[data-action="trigger"]');
   }
 }

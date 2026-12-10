@@ -1,46 +1,17 @@
-<section
-  class="chat-reasoning"
-  [class.chat-reasoning--inline]="inline()"
-  [class.chat-reasoning--standalone]="!inline()"
-  [class.chat-reasoning--open]="isOpen()"
->
-  <button
-    type="button"
-    class="chat-reasoning__trigger"
-    [attr.aria-expanded]="isOpen()"
-    [attr.aria-controls]="contentId"
-    (click)="onTrigger()"
-  >
-    <ngx-decaf-chat-icon name="sparkles" [size]="16" />
-    <span class="chat-reasoning__title">
-      {{ title() || ("agent.chat.reasoning.title" | translateFallback: "Reasoning") }}
-    </span>
-    @if (meta()) {
-      <span class="chat-reasoning__meta">{{ meta() }}</span>
-    }
-    @if (streaming()) {
-      <span class="chat-reasoning__streaming">
-        {{ "agent.chat.reasoning.streaming" | translateFallback: "Thinking…" }}
-      </span>
-    }
-    <ngx-decaf-chat-icon
-      class="chat-reasoning__chevron"
-      [name]="isOpen() ? 'chevron-up' : 'chevron-down'"
-      [size]="16"
-    />
-  </button>
-
+<section [ngClass]="elementClass()">
+  <ngx-decaf-button type="button" [unstyled]="true" [className]="theme.trigger"
+    [ariaLabel]="title() || ('component.agent.chat_reasoning.title' | translate)"
+    [ariaExpanded]="isOpen()" [ariaControls]="contentId()" (clickEvent)="handleToggle()">
+    <ngx-decaf-icon name="sparkles" [size]="16" />
+    <span [ngClass]="theme.title">{{ title() || ('component.agent.chat_reasoning.title' | translate) }}</span>
+    @if (meta()) { <span [ngClass]="theme.meta">{{ meta() }}</span> }
+    @if (streaming()) { <span [ngClass]="theme.streaming">{{ 'component.agent.chat_reasoning.streaming' | translate }}</span> }
+    <ngx-decaf-icon [name]="isOpen() ? 'chevron-up' : 'chevron-down'" [size]="16" />
+  </ngx-decaf-button>
   @if (isOpen()) {
-    <div
-      class="chat-reasoning__content"
-      [id]="contentId"
-      role="region"
-      [attr.aria-label]="title() || ('agent.chat.reasoning.title' | translateFallback: 'Reasoning')"
-    >
+    <div [ngClass]="theme.content" [id]="contentId()" role="region" [attr.aria-label]="title() || ('component.agent.chat_reasoning.title' | translate)">
       <ng-content select="[chatReasoningContent]" />
-      @if (content()) {
-        <p class="chat-reasoning__text">{{ content() }}</p>
-      }
+      @if (content()) { <p [ngClass]="theme.text">{{ content() }}</p> }
     </div>
   }
 </section>

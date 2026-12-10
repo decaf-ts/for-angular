@@ -1,63 +1,62 @@
 @if (open()) {
   <div
-    class="chat-suggestion-dialog"
+    [class]="elementClass()"
     data-role="overlay"
+    [attr.data-uid]="uid()"
     tabindex="-1"
     (click)="onBackdropClick($event)"
-    (keydown.enter)="onBackdropKeydown($event)"
-    (keydown.space)="onBackdropKeydown($event)"
+    (keydown.enter)="onBackdropKeydown($any($event))"
+    (keydown.space)="onBackdropKeydown($any($event))"
   >
     <div
       #dialog
-      class="chat-suggestion-dialog__panel"
+      [class]="theme.panel"
       role="dialog"
       aria-modal="true"
       [attr.aria-labelledby]="titleId"
       [attr.aria-describedby]="descriptionId"
       tabindex="-1"
     >
-      <header class="chat-suggestion-dialog__header">
-        <h2 class="chat-suggestion-dialog__title" [id]="titleId">
-          {{ title() || ("agent.chat.suggestionDialog.title" | translateFallback: "Suggested change") }}
+      <header [class]="theme.header">
+        <h2 [class]="theme.title" [id]="titleId">
+          {{ title() || ('component.agent.suggestion_dialog.title' | translate) }}
         </h2>
-        <button
-          type="button"
-          class="chat-suggestion-dialog__close"
+        <ngx-decaf-button
+          [className]="theme.closeButton"
+          [unstyled]="true"
+          [aria-label]="'component.agent.suggestion_dialog.close' | translate"
+          [attr.title]="'component.agent.suggestion_dialog.close' | translate"
           data-action="close"
-          [attr.aria-label]="'agent.chat.suggestionDialog.close' | translateFallback: 'Close'"
-          [attr.title]="'agent.chat.suggestionDialog.close' | translateFallback: 'Close'"
-          (click)="ignoreSuggestion()"
+          (clickEvent)="ignoreSuggestion()"
         >
-          <ngx-decaf-chat-icon name="x" [size]="14" />
-        </button>
+          <ngx-decaf-chat-icon name="x" [size]="14" aria-hidden="true" />
+        </ngx-decaf-button>
       </header>
 
-      <p class="chat-suggestion-dialog__description" [id]="descriptionId">
-        {{ description() || ("agent.chat.suggestionDialog.description" | translateFallback: "Review the AI-generated suggestion before applying it.") }}
+      <p [class]="theme.description" [id]="descriptionId">
+        {{ description() || ('component.agent.suggestion_dialog.description' | translate) }}
       </p>
 
-      <blockquote class="chat-suggestion-dialog__suggestion">
-        {{ suggestion() }}
-      </blockquote>
+      <blockquote [class]="theme.suggestion">{{ suggestion() }}</blockquote>
 
-      <footer class="chat-suggestion-dialog__actions">
-        <button
-          type="button"
-          class="chat-suggestion-dialog__action chat-suggestion-dialog__action--secondary"
+      <footer [class]="theme.actions">
+        <ngx-decaf-button
+          [className]="theme.secondaryAction"
+          [unstyled]="true"
           data-action="ignore"
-          (click)="ignoreSuggestion()"
+          (clickEvent)="ignoreSuggestion()"
         >
-          {{ "agent.chat.suggestionDialog.ignore" | translateFallback: "Ignore" }}
-        </button>
-        <button
-          type="button"
-          class="chat-suggestion-dialog__action chat-suggestion-dialog__action--primary"
-          data-action="apply"
+          {{ 'component.agent.suggestion_dialog.ignore' | translate }}
+        </ngx-decaf-button>
+        <ngx-decaf-button
+          [className]="canApply() ? theme.primaryAction : theme.primaryActionDisabled"
+          [unstyled]="true"
           [disabled]="!canApply()"
-          (click)="applySuggestion()"
+          data-action="apply"
+          (clickEvent)="applySuggestion()"
         >
-          {{ "agent.chat.suggestionDialog.apply" | translateFallback: "Apply" }}
-        </button>
+          {{ 'component.agent.suggestion_dialog.apply' | translate }}
+        </ngx-decaf-button>
       </footer>
     </div>
   </div>

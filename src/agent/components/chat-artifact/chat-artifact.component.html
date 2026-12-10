@@ -1,63 +1,64 @@
 <aside
-  class="chat-artifact"
-  [class.chat-artifact--streaming]="streaming()"
+  [class]="elementClass()"
+  [ngClass]="streaming() ? theme.streaming : ''"
   [attr.aria-busy]="streaming() ? 'true' : null"
-  [attr.aria-label]="title() || ('agent.chat.artifact.title' | translateFallback: 'Artifact')"
+  [attr.aria-label]="title() || ('component.agent.artifact.title' | translate)"
 >
-  <header class="chat-artifact__header">
-    <span class="chat-artifact__kind" [attr.data-kind]="kind()">
-      <ngx-decaf-chat-icon [name]="kindIcon()" [size]="14" />
-      {{ kindLabelKey() | translateFallback: kind() }}
+  <header [class]="theme.header">
+    <span
+      [class]="theme.kind"
+      [ngClass]="kindState()"
+      [attr.data-kind]="resolvedKind()"
+    >
+      <ngx-decaf-chat-icon [name]="kindIcon()" [size]="14" [className]="theme.icon" />
+      {{ kindLabelKey() | translate }}
     </span>
-    <h3 class="chat-artifact__title">
-      {{ title() || ("agent.chat.artifact.untitled" | translateFallback: "Untitled artifact") }}
+    <h3 [class]="theme.title">
+      {{ title() || ('component.agent.artifact.untitled' | translate) }}
     </h3>
-    <div class="chat-artifact__actions">
+    <div [class]="theme.actions">
       <ng-content select="[artifact-actions]" />
-      <span
-        class="chat-artifact__visibility"
-        [attr.data-visibility]="visibility()"
-      >
-        <ngx-decaf-chat-icon [name]="visibilityIcon()" [size]="12" />
-        {{ visibilityLabelKey() | translateFallback: visibility() }}
+      <span [class]="theme.visibility" [attr.data-visibility]="resolvedVisibility()">
+        <ngx-decaf-chat-icon [name]="visibilityIcon()" [size]="12" [className]="theme.icon" />
+        {{ visibilityLabelKey() | translate }}
       </span>
       @if (closable()) {
-        <button
+        <ngx-decaf-button
+          [unstyled]="true"
+          [className]="theme.close"
+          [aria-label]="'component.agent.artifact.close' | translate"
           type="button"
-          class="chat-artifact__close"
-          (click)="closeArtifact()"
-          [attr.aria-label]="'agent.chat.artifact.close' | translateFallback: 'Close artifact'"
+          (clickEvent)="handleCloseArtifact()"
         >
           <ngx-decaf-chat-icon name="x" [size]="15" />
-        </button>
+        </ngx-decaf-button>
       }
     </div>
   </header>
 
-  <div class="chat-artifact__body">
+  <div [class]="theme.body">
     @if (hasMedia()) {
       @if (imageUrl(); as url) {
-        <img
-          class="chat-artifact__image"
-          [src]="url"
-          [alt]="imageAlt() || title() || ('agent.chat.artifact.imageAlt' | translateFallback: 'Artifact preview')"
-        />
+        <img [class]="theme.image" [src]="url" [alt]="resolvedImageAlt() | translate" />
       } @else {
-        <p class="chat-artifact__content" role="status">
-          {{ "agent.chat.artifact.imageUnavailable" | translateFallback: "Image preview unavailable." }}
-        </p>
+        <ngx-decaf-empty-state [title]="'component.agent.artifact.image_unavailable'" icon="photo" [className]="theme.empty" />
       }
-    } @else if (content() !== null && content() !== "") {
-      <pre class="chat-artifact__content" tabindex="0">{{ content() }}</pre>
+    } @else if (content() !== null && content() !== '') {
+      <pre
+        [class]="theme.content"
+        [ngClass]="streaming() ? theme.streamingContent : ''"
+        [attr.tabindex]="0"
+        [attr.aria-label]="title() || ('component.agent.artifact.content' | translate)"
+      >{{ content() }}</pre>
     } @else {
       <ng-content />
     }
   </div>
 
   @if (streaming()) {
-    <footer class="chat-artifact__footer" aria-live="polite">
-      <ngx-decaf-chat-icon name="loader" [size]="13" />
-      {{ "agent.chat.artifact.streaming" | translateFallback: "Streaming content…" }}
+    <footer [class]="theme.footer" aria-live="polite">
+      <ngx-decaf-chat-icon name="loader" [size]="13" [className]="theme.icon" />
+      {{ 'component.agent.artifact.streaming' | translate }}
     </footer>
   }
 </aside>

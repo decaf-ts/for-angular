@@ -1,91 +1,55 @@
-import { Component, computed, input, output } from "@angular/core";
-import { AgentTranslateFallbackPipe } from "../../i18n/agent-translate-fallback.pipe";
-import type {
-  AgentChatApprovalDenial,
-  AgentChatApprovalResume,
-  AgentChatApprovalStatus,
-} from "../../types";
-import { ChatIconComponent } from "../chat-icon/chat-icon.component";
+import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, input, model, output, untracked } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
+import { AngularEngineKeys, DcfButtonComponent, DcfEmptyStateComponent, DcfIconComponent, Dynamic, NgxMediaService } from '@decaf-ts/for-angular';
+import type { IDecafComponent } from '@decaf-ts/for-angular';
+import { DcfChatIconComponent } from "../chat-icon/chat-icon.component";
+import type { AgentChatApprovalDenial, AgentChatApprovalResume, AgentChatApprovalStatus } from '../../types';
+import { chatApprovalTheme } from './theme';
 
-/** Approval prompt for a suspended graph run: shows the tool awaiting approval plus its payload, and emits resume/deny decisions through the transport contract. */
+/** Approval prompt for a suspended graph run; emits resume or denial decisions. */
+@Dynamic()
 @Component({
-  selector: "ngx-decaf-chat-approval",
-  templateUrl: "./chat-approval.component.html",
-  styleUrls: ["./chat-approval.component.scss"],
-  imports: [AgentTranslateFallbackPipe, ChatIconComponent],
-  standalone: true,
+  selector: 'ngx-decaf-chat-approval', standalone: true,
+  imports: [CommonModule, DcfChatIconComponent, DcfButtonComponent, DcfEmptyStateComponent, DcfIconComponent, TranslatePipe],
+  templateUrl: './chat-approval.component.html', styleUrl: './chat-approval.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ChatApprovalComponent {
-  /** Identifier of the run awaiting approval. */
-  readonly runId = input<string>("");
-  /** Name of the tool requesting approval. */
-  readonly toolName = input<string | null>(null);
-  /** Payload preview shown to the approver. */
-  readonly payload = input<unknown>(undefined);
-  /** Optional override for the resume payload; defaults to `payload`. */
-  readonly resumeData = input<unknown>(undefined);
-  /** Optional reason included in the denial. */
-  readonly rejectReason = input<string | null>(null);
-  /** Current approval decision state. */
-  readonly status = input<AgentChatApprovalStatus>("pending");
-  /** Disables both decision buttons without changing the status. */
-  readonly disabled = input<boolean>(false);
-
-  /** Emits a resume request for the run. */
-  readonly approve = output<AgentChatApprovalResume>();
-  /** Emits a denial request for the run. */
-  readonly reject = output<AgentChatApprovalDenial>();
-
-  /** Whether a decision has already been recorded. */
-  readonly decided = computed(() => this.status() !== "pending");
-  /** Whether the approver may still act (pending and not disabled). */
+export class DcfChatApprovalComponent implements IDecafComponent {
+  readonly theme = chatApprovalTheme;
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly mediaService = inject(NgxMediaService);
+  readonly runId = input(''); readonly toolName = input<string | null>(null); readonly payload = input<unknown>(undefined);
+  readonly resumeData = input<unknown>(undefined); readonly rejectReason = input<string | null>(null);
+  readonly status = input<AgentChatApprovalStatus>('pending'); readonly disabled = input(false);
+  readonly className = input(''); readonly uid = input(''); readonly locale = model('');
+  readonly refreshing = model(false); readonly enableDarkMode = input(true);
+  readonly decided = computed(() => this.status() !== 'pending');
   readonly canDecide = computed(() => !this.decided() && !this.disabled());
-  /** Whether a payload preview is available. */
   readonly hasPayload = computed(() => this.payload() !== undefined);
-  /** Resume payload sent on approval, using the override when provided. */
-  readonly resolvedResumeData = computed(() => {
-    const override = this.resumeData();
-    return override === undefined ? this.payload() : override;
-  });
-  /** English fallback label for the current approval state. */
-  readonly statusFallback = computed(() => {
-    switch (this.status()) {
-      case "approved":
-        return "Approved";
-      case "rejected":
-        return "Rejected";
-      default:
-        return "Awaiting approval";
-    }
-  });
+  readonly resolvedResumeData = computed(() => this.resumeData() === undefined ? this.payload() : this.resumeData());
+  readonly resolvedStatus = computed<AgentChatApprovalStatus>(() => this.theme.status[this.status()] ? this.status() : 'pending');
+  readonly elementClass = computed(() => `${this.theme.root} ${this.theme.status[this.resolvedStatus()]} ${this.className()}`.trim());
 
-  /** Emits the resume decision when the prompt still allows it. */
-  onApprove(): void {
-    if (!this.canDecide()) return;
-    this.approve.emit({
-      type: "resume",
-      runId: this.runId(),
-      resumeData: this.resolvedResumeData(),
+  constructor() {
+    effect(() => {
+      const isDark = this.enableDarkMode() && this.mediaService.isDarkModeSignal();
+      untracked(() => this.mediaService.toggleClass(this.host, AngularEngineKeys.DARK_PALETTE_CLASS, isDark));
     });
   }
-
-  /** Emits the denial decision when the prompt still allows it. */
-  onReject(): void {
+  handleApprove(): void {
+    if (!this.canDecide()) return;
+    this.approve.emit({ type: 'resume', runId: this.runId(), resumeData: this.resolvedResumeData() });
+  }
+  handleReject(): void {
     if (!this.canDecide()) return;
     const reason = this.rejectReason();
-    this.reject.emit({
-      type: "deny",
-      runId: this.runId(),
-      ...(reason ? { reason } : {}),
-    });
+    this.reject.emit({ type: 'deny', runId: this.runId(), ...(reason ? { reason } : {}) });
   }
-
-  /** Serializes the payload for display, falling back to `String` on cyclic values. */
   stringify(value: unknown): string {
-    try {
-      return JSON.stringify(value, null, 2) ?? String(value);
-    } catch {
-      return String(value);
-    }
+    try { return JSON.stringify(value, null, 2) ?? String(value); }
+    catch { return String(value); }
   }
+  readonly approve = output<AgentChatApprovalResume>();
+  readonly reject = output<AgentChatApprovalDenial>();
 }

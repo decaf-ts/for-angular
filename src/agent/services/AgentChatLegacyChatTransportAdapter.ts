@@ -9,11 +9,9 @@
  * consumer-supplied legacy transport participate in the SDK message model
  * without reimplementing streaming.
  */
-import type { ChatTransport, UIMessageChunk } from "ai";
-import {
-  AgentChatEnvelopeChunkProducer,
-} from "./agentEnvelopeChunks";
-import { requestFromMessages, type AgentChatTransportBody } from "./GraphRunAgentChatTransport";
+import type { ChatTransport, UIMessageChunk } from 'ai';
+import { AgentChatEnvelopeChunkProducer } from './agentEnvelopeChunks';
+import { requestFromMessages, type AgentChatTransportBody } from './GraphRunAgentChatTransport';
 import type {
   AgentChatRunDescriptor,
   AgentChatSdkTransport,
@@ -21,15 +19,13 @@ import type {
   AgentChatTransport,
   AgentChatTransportHandlers,
   AgentChatUIMessage,
-} from "../types";
+} from '../types';
 
 /** Reads the per-request decaf side-channel handed over via request metadata. */
 function sideChannelOf(metadata: unknown): AgentChatSideChannelHandlers | undefined {
-  if (!metadata || typeof metadata !== "object") return undefined;
+  if (!metadata || typeof metadata !== 'object') return undefined;
   const candidate = (metadata as { sideChannel?: unknown }).sideChannel;
-  return candidate && typeof candidate === "object"
-    ? (candidate as AgentChatSideChannelHandlers)
-    : undefined;
+  return candidate && typeof candidate === 'object' ? (candidate as AgentChatSideChannelHandlers) : undefined;
 }
 
 /**
@@ -59,7 +55,7 @@ export class AgentChatLegacyChatTransportAdapter implements AgentChatSdkTranspor
    * @returns {Promise<ReadableStream<UIMessageChunk>>} Chunk stream bridging the legacy envelope callbacks.
    */
   async sendMessages(
-    options: Parameters<ChatTransport<AgentChatUIMessage>["sendMessages"]>[0],
+    options: Parameters<ChatTransport<AgentChatUIMessage>['sendMessages']>[0]
   ): Promise<ReadableStream<UIMessageChunk>> {
     const body = (options.body ?? {}) as AgentChatTransportBody;
     const request = requestFromMessages(options.messages, body);
@@ -79,7 +75,7 @@ export class AgentChatLegacyChatTransportAdapter implements AgentChatSdkTranspor
    * @returns {Promise<ReadableStream<UIMessageChunk> | null>} Replay chunk stream, or `null` with no descriptor.
    */
   async reconnectToStream(
-    options: Parameters<ChatTransport<AgentChatUIMessage>["reconnectToStream"]>[0],
+    options: Parameters<ChatTransport<AgentChatUIMessage>['reconnectToStream']>[0]
   ): Promise<ReadableStream<UIMessageChunk> | null> {
     const body = (options.body ?? {}) as AgentChatTransportBody;
     const descriptor = body.descriptor;
@@ -138,7 +134,7 @@ export class AgentChatLegacyChatTransportAdapter implements AgentChatSdkTranspor
       }
     };
 
-    const closeStream = (reason: "stop" | "error" | "other" = "stop"): void => {
+    const closeStream = (reason: 'stop' | 'error' | 'other' = 'stop'): void => {
       enqueue(producer?.finish(reason) ?? []);
       if (controllerRef && !closed) {
         closed = true;
@@ -152,14 +148,14 @@ export class AgentChatLegacyChatTransportAdapter implements AgentChatSdkTranspor
 
     const onAbort = (): void => {
       if (runId) void this.legacy.cancel(runId).catch(() => undefined);
-      closeStream("other");
-      abortSignal?.removeEventListener("abort", onAbort);
+      closeStream('other');
+      abortSignal?.removeEventListener('abort', onAbort);
     };
 
     return new ReadableStream<UIMessageChunk>({
       start: (controller) => {
         controllerRef = controller;
-        abortSignal?.addEventListener("abort", onAbort);
+        abortSignal?.addEventListener('abort', onAbort);
         void (async () => {
           try {
             const handlers: AgentChatTransportHandlers = {
@@ -173,13 +169,13 @@ export class AgentChatLegacyChatTransportAdapter implements AgentChatSdkTranspor
                   lastSequence = envelope.sequence;
                   enqueue(producer?.push(envelope) ?? []);
                 }
-                closeStream("stop");
-                abortSignal?.removeEventListener("abort", onAbort);
+                closeStream('stop');
+                abortSignal?.removeEventListener('abort', onAbort);
               },
               onError: (error) => sideChannel?.onError?.(error),
             };
             const descriptor = await run(handlers);
-            if (descriptor && "runId" in descriptor) runId = descriptor.runId;
+            if (descriptor && 'runId' in descriptor) runId = descriptor.runId;
             sideChannel?.onBackendAvailable?.(true);
             if (abortSignal?.aborted) {
               onAbort();
@@ -204,24 +200,24 @@ export class AgentChatLegacyChatTransportAdapter implements AgentChatSdkTranspor
             enqueue(
               producer.push({
                 runId: producer.runId,
-                workflowId: "",
+                workflowId: '',
                 sequence: 1,
-                type: "workflow.failed" as never,
+                type: 'workflow.failed' as never,
                 timestamp: new Date().toISOString(),
                 error: {
-                  name: err instanceof Error ? err.name : "Error",
+                  name: err instanceof Error ? err.name : 'Error',
                   message: err instanceof Error ? err.message : String(err),
                 },
-              }),
+              })
             );
-            closeStream("error");
+            closeStream('error');
           }
         })();
       },
       cancel: () => {
         closed = true;
         if (runId) void this.legacy.cancel(runId).catch(() => undefined);
-        abortSignal?.removeEventListener("abort", onAbort);
+        abortSignal?.removeEventListener('abort', onAbort);
       },
     });
   }

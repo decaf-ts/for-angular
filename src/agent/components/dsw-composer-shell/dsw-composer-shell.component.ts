@@ -1,29 +1,71 @@
-import { Component, computed, contentChild, input, output } from "@angular/core";
-import { AgentTranslateFallbackPipe } from "../../i18n/agent-translate-fallback.pipe";
-import { ChatComposerComponent } from "../chat-composer/chat-composer.component";
+import {
+  Component,
+  computed,
+  contentChild,
+  input,
+  output,
+  ChangeDetectionStrategy,
+  ElementRef,
+  effect,
+  inject,
+  model,
+  untracked,
+} from '@angular/core';
+import { AngularEngineKeys, Dynamic, NgxMediaService, generateRandomValue } from '@decaf-ts/for-angular';
+import type { IDecafComponent } from '@decaf-ts/for-angular';
+import { dswComposerShellTheme } from './theme';
+import type { IDswComposerShellTheme } from './theme';
+import { AgentTranslateFallbackPipe } from '../../i18n/agent-translate-fallback.pipe';
+import { DcfChatComposerComponent } from '../chat-composer/chat-composer.component';
 
+@Dynamic()
 @Component({
-  selector: "ngx-decaf-dsw-composer-shell",
-  templateUrl: "./dsw-composer-shell.component.html",
-  styleUrls: ["./dsw-composer-shell.component.scss"],
-  imports: [ChatComposerComponent, AgentTranslateFallbackPipe],
+  selector: 'ngx-decaf-dsw-composer-shell',
+  templateUrl: './dsw-composer-shell.component.html',
+  styleUrl: './dsw-composer-shell.component.scss',
+  imports: [DcfChatComposerComponent, AgentTranslateFallbackPipe],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class DswComposerShellComponent {
-  readonly value = input<string>("");
+export class DcfDswComposerShellComponent implements IDecafComponent {
+  protected readonly theme: IDswComposerShellTheme = dswComposerShellTheme;
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly mediaService = inject(NgxMediaService);
+
+  /** Caller-provided classes joined to the root slot. */
+  readonly className = input('');
+  /** Unique component instance id. */
+  readonly uid = input(`dcf-dsw-composer-shell-${generateRandomValue()}`);
+  /** Application locale. */
+  readonly locale = model('');
+  /** Whether the component is refreshing. */
+  readonly refreshing = model(false);
+  /** Whether the component follows the media service dark palette. */
+  readonly enableDarkMode = input(true);
+  /** Root theme classes joined with caller classes. */
+  readonly elementClass = computed(() => `${dswComposerShellTheme.root} ${this.className()}`.trim());
+
+  constructor() {
+    effect(() => {
+      const dark = this.enableDarkMode() && this.mediaService.isDarkModeSignal();
+      untracked(() => this.mediaService.toggleClass(this.host, AngularEngineKeys.DARK_PALETTE_CLASS, dark));
+    });
+  }
+
+  readonly value = input<string>('');
   readonly running = input<boolean>(false);
   readonly disabled = input<boolean>(false);
   readonly placeholder = input<string | null>(null);
   readonly minRows = input<number>(1);
   readonly maxRows = input<number>(6);
 
-  readonly notice = input<string>("");
-  readonly noticeKey = input<string>("");
+  readonly notice = input<string>('');
+  readonly noticeKey = input<string>('');
 
   readonly showPermissions = input<boolean>(false);
   readonly permissionsActive = input<boolean>(false);
-  readonly permissionsLabelKey = input<string>("agent.dsw.composer.permissions");
-  readonly permissionsLabelFallback = input<string>("Permissions");
+  readonly permissionsLabelKey = input<string>('agent.dsw.composer.permissions');
+  readonly permissionsLabelFallback = input<string>('Permissions');
 
   readonly send = output<string>();
   readonly stop = output<void>();
@@ -31,17 +73,15 @@ export class DswComposerShellComponent {
   readonly slashQuery = output<string | null>();
   readonly permissionsOpen = output<void>();
 
-  readonly accessory = contentChild("[dswComposerAccessory]");
-  readonly dock = contentChild("[dswComposerDock]");
-  readonly tools = contentChild("[dswComposerTools]");
-  readonly footer = contentChild("[dswComposerFooter]");
+  readonly accessory = contentChild('[dswComposerAccessory]');
+  readonly dock = contentChild('[dswComposerDock]');
+  readonly tools = contentChild('[dswComposerTools]');
+  readonly footer = contentChild('[dswComposerFooter]');
 
   readonly hasAccessory = computed(() => this.accessory() !== undefined);
   readonly hasDock = computed(() => this.dock() !== undefined);
   readonly hasTools = computed(() => this.tools() !== undefined);
   readonly hasFooter = computed(() => this.footer() !== undefined);
   readonly hasNotice = computed(() => !!this.notice() || !!this.noticeKey());
-  readonly showsToolsRow = computed(
-    () => this.showPermissions() || this.hasTools(),
-  );
+  readonly showsToolsRow = computed(() => this.showPermissions() || this.hasTools());
 }

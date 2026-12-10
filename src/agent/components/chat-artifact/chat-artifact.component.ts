@@ -1,81 +1,60 @@
-import { Component, computed, input, output } from "@angular/core";
-import { AgentTranslateFallbackPipe } from "../../i18n/agent-translate-fallback.pipe";
-import type {
-  AgentChatArtifactKind,
-  AgentChatArtifactVisibility,
-} from "../../types";
-import { ChatIconComponent } from "../chat-icon/chat-icon.component";
-import { safeMediaUrl } from "../../utils/agentMediaUrl";
+import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, input, model, output, untracked } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
+import { AngularEngineKeys, DcfButtonComponent, DcfEmptyStateComponent, Dynamic, generateRandomValue, NgxMediaService } from '@decaf-ts/for-angular';
+import type { IDecafComponent } from '@decaf-ts/for-angular';
+import type { AgentChatArtifactKind, AgentChatArtifactVisibility } from '../../types';
+import { safeMediaUrl } from '../../utils/agentMediaUrl';
+import { DcfChatIconComponent } from '../chat-icon/chat-icon.component';
+import { chatArtifactTheme } from './theme';
+import type { IChatArtifactTheme } from './theme';
 
-const KIND_ICONS: Record<AgentChatArtifactKind, string> = {
-  text: "file",
-  code: "pencil",
-  image: "image",
-  sheet: "box",
-};
-
-const VISIBILITY_ICONS: Record<AgentChatArtifactVisibility, string> = {
-  private: "user",
-  shared: "file",
-  public: "bot",
-};
-
-/** Artifact panel header/content shell: title, kind and visibility badges, streamed text or image media, and an optional close action. */
+/** Artifact panel shell with kind and visibility badges, content projection and an optional close action. */
+@Dynamic()
 @Component({
-  selector: "ngx-decaf-chat-artifact",
-  templateUrl: "./chat-artifact.component.html",
-  styleUrls: ["./chat-artifact.component.scss"],
-  imports: [AgentTranslateFallbackPipe, ChatIconComponent],
+  selector: 'ngx-decaf-chat-artifact',
   standalone: true,
+  imports: [CommonModule, DcfButtonComponent, DcfEmptyStateComponent, DcfChatIconComponent, TranslatePipe],
+  templateUrl: './chat-artifact.component.html',
+  styleUrl: './chat-artifact.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ChatArtifactComponent {
-  /** Artifact title. */
-  readonly title = input<string>("");
-  /** Artifact kind controlling the icon and label. */
-  readonly kind = input<AgentChatArtifactKind>("text");
-  /** Artifact visibility controlling the icon and label. */
-  readonly visibility = input<AgentChatArtifactVisibility>("private");
-  /** Whether the artifact content is still streaming. */
-  readonly streaming = input<boolean>(false);
-  /** Artifact text content or image source. */
+export class DcfChatArtifactComponent implements IDecafComponent {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly mediaService = inject(NgxMediaService);
+  readonly title = input<string>('');
+  readonly kind = input<AgentChatArtifactKind>('text');
+  readonly visibility = input<AgentChatArtifactVisibility>('private');
+  readonly streaming = input(false);
   readonly content = input<string | null>(null);
-  /** Alternative text for image artifacts. */
   readonly imageAlt = input<string | null>(null);
-  /** Whether the close action is rendered. */
-  readonly closable = input<boolean>(true);
-
-  /** Emits when the artifact is closed. */
-  // eslint-disable-next-line @angular-eslint/no-output-native -- Public event name is already in use.
+  readonly closable = input(true);
   readonly close = output<void>();
+  readonly className = input('');
+  readonly uid = input(`dcf-chat-artifact-${generateRandomValue()}`);
+  readonly locale = model('');
+  readonly refreshing = model(false);
+  readonly enableDarkMode = input(true);
+  protected readonly theme: IChatArtifactTheme = chatArtifactTheme;
+  readonly elementClass = computed(() => `${chatArtifactTheme.root} ${this.className()}`.trim());
+  readonly resolvedKind = computed<AgentChatArtifactKind>(() => this.kind() in chatArtifactTheme.kindIcons ? this.kind() : 'text');
+  readonly resolvedVisibility = computed<AgentChatArtifactVisibility>(() => this.visibility() in chatArtifactTheme.visibilityIcons ? this.visibility() : 'private');
+  readonly kindIcon = computed(() => chatArtifactTheme.kindIcons[this.resolvedKind()]);
+  readonly kindState = computed(() => chatArtifactTheme.kindState[this.resolvedKind()]);
+  readonly kindLabelKey = computed(() => `component.agent.artifact.kind.${this.resolvedKind()}`);
+  readonly visibilityIcon = computed(() => chatArtifactTheme.visibilityIcons[this.resolvedVisibility()]);
+  readonly visibilityLabelKey = computed(() => `component.agent.artifact.visibility.${this.resolvedVisibility()}`);
+  readonly imageUrl = computed(() => this.kind() === 'image' ? safeMediaUrl(this.content()) : null);
+  readonly hasMedia = computed(() => this.kind() === 'image' && Boolean(this.content()));
+  readonly resolvedImageAlt = computed(() => this.imageAlt() || this.title() || 'component.agent.artifact.image_alt');
 
-  /** Icon name for the current kind. */
-  readonly kindIcon = computed(() => KIND_ICONS[this.kind()]);
-  /** i18n key for the current kind label. */
-  readonly kindLabelKey = computed(
-    () => `agent.chat.artifact.kind.${this.kind()}`,
-  );
-  /** Icon name for the current visibility. */
-  readonly visibilityIcon = computed(
-    () => VISIBILITY_ICONS[this.visibility()],
-  );
-  /** i18n key for the current visibility label. */
-  readonly visibilityLabelKey = computed(
-    () => `agent.chat.artifact.visibility.${this.visibility()}`,
-  );
-  /** Image source when the artifact is a safely addressable image. */
-  readonly imageUrl = computed(() =>
-    this.kind() === "image" ? safeMediaUrl(this.content()) : null,
-  );
-  /**
-   * Whether the artifact declares image media; the actual render still depends
-   * on {@link imageUrl} accepting the content through the media-URL allowlist.
-   */
-  readonly hasMedia = computed(
-    () => this.kind() === "image" && Boolean(this.content()),
-  );
-
-  /** Emits the close request. */
-  closeArtifact(): void {
-    this.close.emit();
+  constructor() {
+    effect(() => {
+      const dark = this.enableDarkMode() && this.mediaService.isDarkModeSignal();
+      untracked(() => this.mediaService.toggleClass(this.host, AngularEngineKeys.DARK_PALETTE_CLASS, dark));
+    });
   }
+
+  /** Emits the host's close request. */
+  handleCloseArtifact(): void { this.close.emit(); }
 }

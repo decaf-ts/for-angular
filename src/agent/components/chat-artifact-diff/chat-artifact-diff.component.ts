@@ -1,10 +1,15 @@
-import { Component, computed, input, output, signal } from "@angular/core";
-import { AgentTranslateFallbackPipe } from "../../i18n/agent-translate-fallback.pipe";
+import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, input, model, output, signal, untracked } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
+import { AngularEngineKeys, DcfButtonComponent, DcfEmptyStateComponent, Dynamic, generateRandomValue, NgxMediaService } from '@decaf-ts/for-angular';
+import type { IDecafComponent } from '@decaf-ts/for-angular';
 import type {
   AgentChatDiffLine,
   AgentChatDiffRow,
 } from "../../types";
-import { ChatIconComponent } from "../chat-icon/chat-icon.component";
+import { DcfChatIconComponent } from "../chat-icon/chat-icon.component";
+import { chatArtifactDiffTheme } from './theme';
+import type { IChatArtifactDiffTheme } from './theme';
 
 /** Diff layout mode: side-by-side columns or a single inline column. */
 export type ChatArtifactDiffMode = "side-by-side" | "inline";
@@ -159,14 +164,18 @@ export function hasAgentChatArtifactChanges(rows: AgentChatDiffRow[]): boolean {
 }
 
 /** Text diff viewer for artifact versions, supporting side-by-side and inline modes with line statistics and an LCS-based diff (falling back to whole-block replace for very large inputs). */
+@Dynamic()
 @Component({
   selector: "ngx-decaf-chat-artifact-diff",
   templateUrl: "./chat-artifact-diff.component.html",
-  styleUrls: ["./chat-artifact-diff.component.scss"],
-  imports: [AgentTranslateFallbackPipe, ChatIconComponent],
+  styleUrl: "./chat-artifact-diff.component.scss",
+  imports: [CommonModule, DcfButtonComponent, DcfEmptyStateComponent, TranslatePipe, DcfChatIconComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
 })
-export class ChatArtifactDiffComponent {
+export class DcfChatArtifactDiffComponent implements IDecafComponent {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly mediaService = inject(NgxMediaService);
   /** Previous artifact text. */
   readonly previous = input<string>("");
   /** Current artifact text. */
@@ -175,6 +184,14 @@ export class ChatArtifactDiffComponent {
   readonly mode = input<ChatArtifactDiffMode | null>(null);
   /** Whether the mode toggle is rendered. */
   readonly showToggle = input<boolean>(true);
+
+  readonly className = input('');
+  readonly uid = input(`dcf-chat-artifact-diff-${generateRandomValue()}`);
+  readonly locale = model('');
+  readonly refreshing = model(false);
+  readonly enableDarkMode = input(true);
+  protected readonly theme: IChatArtifactDiffTheme = chatArtifactDiffTheme;
+  readonly elementClass = computed(() => `${chatArtifactDiffTheme.root} ${this.className()}`.trim());
 
   /** Emits the selected diff mode. */
   readonly modeChange = output<ChatArtifactDiffMode>();
@@ -208,6 +225,13 @@ export class ChatArtifactDiffComponent {
     }
     return { added, removed };
   });
+
+  constructor() {
+    effect(() => {
+      const dark = this.enableDarkMode() && this.mediaService.isDarkModeSignal();
+      untracked(() => this.mediaService.toggleClass(this.host, AngularEngineKeys.DARK_PALETTE_CLASS, dark));
+    });
+  }
 
   /** Sets the diff mode and emits the change. */
   setMode(mode: ChatArtifactDiffMode): void {

@@ -1,59 +1,85 @@
 <form
-  class="chat-composer"
-  [class.chat-composer--running]="running()"
-  [class.chat-composer--disabled]="disabled()"
+  [class]="elementClass()"
+  [attr.data-uid]="uid()"
   [attr.aria-busy]="running()"
   (submit)="onFormSubmit($event)"
 >
-  <label class="chat-composer__label" [attr.for]="textareaId">
-    {{ "agent.chat.composer.message.label" | translateFallback: "Message" }}
+  <label
+    [class]="theme.label"
+    [attr.for]="textareaId()"
+  >
+    {{ ariaLabel() || ('component.agent.composer.label' | translate) }}
   </label>
-  <textarea
+  <ngx-decaf-text-area
     #textarea
-    class="chat-composer__input"
-    [id]="textareaId"
+    [for]="textareaId()"
     [value]="draft()"
-    [attr.rows]="minRows()"
-    [attr.placeholder]="placeholder() || ('agent.chat.composer.message.placeholder' | translateFallback: 'Type a message…')"
-    [attr.aria-label]="'agent.chat.composer.message.placeholder' | translateFallback: 'Type a message…'"
+    [rows]="minRows()"
+    [autoGrow]="false"
+    [label]="''"
+    [placeholder]="
+      placeholder() ||
+      ('component.agent.composer.promptPlaceholder' | translate)
+    "
     [disabled]="inputDisabled()"
-    (input)="onInput($event)"
+    [className]="theme.input"
+    (inputEvent)="onInputValue($event.value)"
     (keydown)="onKeydown($event)"
-  ></textarea>
-
-  <div class="chat-composer__actions">
-    <span class="chat-composer__hint" aria-live="polite">
-      {{ hintKey() | translateFallback: hintFallback() }}
-    </span>
-
-    @if (running()) {
-      <button
-        type="button"
-        class="chat-composer__action chat-composer__action--stop"
-        data-action="stop"
-        [disabled]="!canStop()"
-        [attr.aria-label]="'agent.chat.composer.stop' | translateFallback: 'Stop response'"
-        [attr.title]="'agent.chat.composer.stop' | translateFallback: 'Stop response'"
-        (click)="submit()"
+  />
+  <div [class]="theme.actions">
+    <div [class]="theme.start">
+      <ng-content select="[chatComposerStart]" />
+    </div>
+    <div [class]="theme.end">
+      <ng-content select="[chatComposerEnd]" />
+      <span
+        [class]="theme.hint"
+        aria-live="polite"
       >
-        <ngx-decaf-chat-icon name="stop" [size]="16" />
-        <span>{{ "agent.chat.composer.stop" | translateFallback: "Stop response" }}</span>
-      </button>
-    } @else {
-      <button
-        type="button"
-        class="chat-composer__action chat-composer__action--send"
-        data-action="send"
-        [disabled]="!canSend()"
-        [attr.aria-label]="'agent.chat.composer.send' | translateFallback: 'Send'"
-        [attr.title]="'agent.chat.composer.send' | translateFallback: 'Send'"
-        (click)="submit()"
-      >
-        <ngx-decaf-chat-icon name="send" [size]="16" />
-        <span>{{ "agent.chat.composer.send" | translateFallback: "Send" }}</span>
-      </button>
-    }
+        {{ hintKey() | translate }}
+      </span>
+      @if (running()) {
+        <ngx-decaf-button
+          type="button"
+          [className]="theme.stop"
+          [unstyled]="true"
+          [disabled]="!canStop()"
+          [aria-label]="'component.agent.composer.stop' | translate"
+          [attr.title]="'component.agent.composer.stop' | translate"
+          data-action="stop"
+          (clickEvent)="submit()"
+        >
+          <ngx-decaf-chat-icon
+            name="stop"
+            [size]="16"
+            aria-hidden="true"
+          />
+          <span class="sr-only">
+            {{ 'component.agent.composer.stop' | translate }}
+          </span>
+        </ngx-decaf-button>
+      } @else {
+        <ngx-decaf-button
+          type="button"
+          [className]="theme.send"
+          [unstyled]="true"
+          [disabled]="!canSend()"
+          [aria-label]="'component.agent.composer.send' | translate"
+          [attr.title]="'component.agent.composer.send' | translate"
+          data-action="send"
+          (clickEvent)="submit()"
+        >
+          <ngx-decaf-chat-icon
+            name="arrow-up"
+            [size]="16"
+            aria-hidden="true"
+          />
+          <span class="sr-only">
+            {{ 'component.agent.composer.send' | translate }}
+          </span>
+        </ngx-decaf-button>
+      }
+    </div>
   </div>
-
   <ng-content />
 </form>

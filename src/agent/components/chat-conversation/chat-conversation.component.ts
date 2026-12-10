@@ -1,31 +1,43 @@
 import {
   AfterViewChecked,
+  ChangeDetectionStrategy,
   Component,
   ElementRef,
+  inject,
   computed,
   effect,
   input,
+  model,
   output,
   signal,
+  untracked,
   viewChild,
 } from "@angular/core";
-import { AgentTranslateFallbackPipe } from "../../i18n/agent-translate-fallback.pipe";
+import { CommonModule } from '@angular/common';
+import { AngularEngineKeys, DcfButtonComponent, DcfIconComponent, DcfTranslatePipe, Dynamic, NgxMediaService } from '@decaf-ts/for-angular';
+import type { IDecafComponent } from '@decaf-ts/for-angular';
 import { agentChatTranscriptMarkdown } from "../../services/agentTranscriptMarkdown";
 import type {
   AgentChatMessageView,
   AgentChatTranscriptDownload,
 } from "../../types";
-import { ChatIconComponent } from "../chat-icon/chat-icon.component";
+import { chatConversationTheme } from './theme';
+import type { IChatConversationTheme } from './theme';
 
 /** Scrollable transcript container: renders the message list, empty state, scroll-to-bottom affordance, and transcript download (markdown export). */
+@Dynamic()
 @Component({
   selector: "ngx-decaf-chat-conversation",
   templateUrl: "./chat-conversation.component.html",
-  styleUrls: ["./chat-conversation.component.scss"],
-  imports: [ChatIconComponent, AgentTranslateFallbackPipe],
+  styleUrl: "./chat-conversation.component.scss",
+  imports: [CommonModule, DcfButtonComponent, DcfIconComponent, DcfTranslatePipe],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ChatConversationComponent implements AfterViewChecked {
+export class DcfChatConversationComponent implements AfterViewChecked, IDecafComponent {
+  protected readonly theme: IChatConversationTheme = chatConversationTheme;
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly mediaService = inject(NgxMediaService);
   /** Messages rendered in the transcript. */
   readonly messages = input<AgentChatMessageView[]>([]);
   /** Whether a response is currently streaming (suppresses the empty state). */
@@ -46,6 +58,11 @@ export class ChatConversationComponent implements AfterViewChecked {
   readonly showEmptyMessage = input<boolean>(true);
   /** Distance in pixels from the bottom before the user is considered scrolled up. */
   readonly scrollThreshold = input<number>(48);
+  readonly className = input('');
+  readonly uid = input('');
+  readonly locale = model('');
+  readonly refreshing = model(false);
+  readonly enableDarkMode = input(true);
 
   /** Emits the downloaded transcript payload. */
   readonly download = output<AgentChatTranscriptDownload>();
@@ -58,10 +75,16 @@ export class ChatConversationComponent implements AfterViewChecked {
   readonly isEmpty = computed(
     () => this.messages().length === 0 && !this.running(),
   );
+  readonly elementClass = computed(() => `${chatConversationTheme.root} ${this.className()}`.trim());
 
   private scrollPending = false;
 
   constructor() {
+    effect(() => {
+      const enabled = this.enableDarkMode();
+      const dark = enabled && this.mediaService.isDarkModeSignal();
+      untracked(() => this.mediaService.toggleClass(this.host, AngularEngineKeys.DARK_PALETTE_CLASS, dark));
+    });
     effect(() => {
       this.messages();
       this.running();
@@ -77,7 +100,7 @@ export class ChatConversationComponent implements AfterViewChecked {
   }
 
   /** Tracks whether the container is scrolled away from the bottom. */
-  onScroll(event: Event): void {
+  handleScroll(event: Event): void {
     const element = event.target as HTMLElement;
     const distance =
       element.scrollHeight - element.scrollTop - element.clientHeight;
@@ -93,7 +116,7 @@ export class ChatConversationComponent implements AfterViewChecked {
   }
 
   /** Emits and saves the transcript as markdown. */
-  downloadTranscript(): void {
+  handleDownloadTranscript(): void {
     const filename = this.downloadFilename();
     const markdown =
       this.downloadText() ??

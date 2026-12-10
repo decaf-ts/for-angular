@@ -1,78 +1,17 @@
-<div
-  class="chat-message-actions"
-  [class.chat-message-actions--persistent]="persistent()"
-  role="toolbar"
-  [attr.aria-label]="'agent.chat.messageActions.label' | translateFallback: 'Message actions'"
->
+<div [class]="elementClass()" role="toolbar" [attr.aria-label]="'component.agent.messageActions.label' | translate">
   @if (canCopyNow()) {
-    <button
-      type="button"
-      class="chat-message-actions__action"
-      data-action="copy"
-      [class.chat-message-actions__action--active]="copied()"
-      [disabled]="running()"
-      [attr.aria-label]="'agent.chat.messageActions.copy' | translateFallback: 'Copy message'"
-      [attr.title]="'agent.chat.messageActions.copy' | translateFallback: 'Copy message'"
-      (click)="copyMessage()"
-    >
+    <ngx-decaf-button data-action="copy" [unstyled]="true" [className]="theme.action + ' ' + (copied() ? theme.state.active : '')" [aria-label]="'component.agent.messageActions.copy' | translate" [attr.title]="'component.agent.messageActions.copy' | translate" [disabled]="running()" (clickEvent)="copyMessage()">
       <ngx-decaf-chat-icon [name]="copied() ? 'check' : 'copy'" [size]="15" />
-    </button>
+    </ngx-decaf-button>
   }
-
   @if (canVoteNow()) {
-    <button
-      type="button"
-      class="chat-message-actions__action"
-      data-action="vote-up"
-      [class.chat-message-actions__action--active]="activeVote() === 'up'"
-      [attr.aria-pressed]="activeVote() === 'up'"
-      [disabled]="running()"
-      [attr.aria-label]="'agent.chat.messageActions.voteUp' | translateFallback: 'Good response'"
-      [attr.title]="'agent.chat.messageActions.voteUp' | translateFallback: 'Good response'"
-      (click)="toggleVote('up')"
-    >
-      <ngx-decaf-chat-icon name="vote-up" [size]="15" />
-    </button>
-    <button
-      type="button"
-      class="chat-message-actions__action"
-      data-action="vote-down"
-      [class.chat-message-actions__action--active]="activeVote() === 'down'"
-      [attr.aria-pressed]="activeVote() === 'down'"
-      [disabled]="running()"
-      [attr.aria-label]="'agent.chat.messageActions.voteDown' | translateFallback: 'Bad response'"
-      [attr.title]="'agent.chat.messageActions.voteDown' | translateFallback: 'Bad response'"
-      (click)="toggleVote('down')"
-    >
-      <ngx-decaf-chat-icon name="vote-down" [size]="15" />
-    </button>
+    <ngx-decaf-button data-action="vote-up" [unstyled]="true" [className]="theme.action + ' ' + (activeVote() === 'up' ? theme.state.active : '')" [aria-label]="'component.agent.messageActions.voteUp' | translate" [attr.title]="'component.agent.messageActions.voteUp' | translate" [ariaPressed]="activeVote() === 'up'" [disabled]="running()" (clickEvent)="toggleVote('up')"><ngx-decaf-chat-icon name="vote-up" [size]="15" /></ngx-decaf-button>
+    <ngx-decaf-button data-action="vote-down" [unstyled]="true" [className]="theme.action + ' ' + (activeVote() === 'down' ? theme.state.active : '')" [aria-label]="'component.agent.messageActions.voteDown' | translate" [attr.title]="'component.agent.messageActions.voteDown' | translate" [ariaPressed]="activeVote() === 'down'" [disabled]="running()" (clickEvent)="toggleVote('down')"><ngx-decaf-chat-icon name="vote-down" [size]="15" /></ngx-decaf-button>
   }
-
   @if (canEditNow()) {
-    <button
-      type="button"
-      class="chat-message-actions__action"
-      data-action="edit"
-      [disabled]="running()"
-      [attr.aria-label]="'agent.chat.messageActions.edit' | translateFallback: 'Edit message'"
-      [attr.title]="'agent.chat.messageActions.edit' | translateFallback: 'Edit message'"
-      (click)="editMessage()"
-    >
-      <ngx-decaf-chat-icon name="pencil" [size]="15" />
-    </button>
+    <ngx-decaf-button data-action="edit" [unstyled]="true" [className]="theme.action" [aria-label]="'component.agent.messageActions.edit' | translate" [attr.title]="'component.agent.messageActions.edit' | translate" [disabled]="running()" (clickEvent)="editMessage()"><ngx-decaf-chat-icon name="pencil" [size]="15" /></ngx-decaf-button>
   }
-
   @if (canDeleteNow()) {
-    <button
-      type="button"
-      class="chat-message-actions__action chat-message-actions__action--danger"
-      data-action="delete"
-      [disabled]="running()"
-      [attr.aria-label]="'agent.chat.messageActions.delete' | translateFallback: 'Delete message'"
-      [attr.title]="'agent.chat.messageActions.delete' | translateFallback: 'Delete message'"
-      (click)="removeMessage()"
-    >
-      <ngx-decaf-chat-icon name="trash" [size]="15" />
-    </button>
+    <ngx-decaf-button data-action="delete" [unstyled]="true" [className]="theme.action + ' ' + theme.danger" [aria-label]="'component.agent.messageActions.delete' | translate" [attr.title]="'component.agent.messageActions.delete' | translate" [disabled]="running()" (clickEvent)="removeMessage()"><ngx-decaf-chat-icon name="trash" [size]="15" /></ngx-decaf-button>
   }
 </div>

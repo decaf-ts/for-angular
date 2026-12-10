@@ -1,18 +1,18 @@
+import { isSignal, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { TranslateService } from "@ngx-translate/core";
+import { By } from '@angular/platform-browser';
+import { provideRouter } from '@angular/router';
+import { TranslateModule, TranslateService } from "@ngx-translate/core";
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { AngularEngineKeys, DcfButtonComponent, DcfEmptyStateComponent, DcfIconComponent, NgxMediaService } from '@decaf-ts/for-angular';
 
 import type { AgentChatRoundtripTelemetry } from "../../types";
-import { ChatTelemetryComponent } from "./chat-telemetry.component";
+import { DcfChatTelemetryComponent } from "./chat-telemetry.component";
+import { chatTelemetryTheme } from './theme';
 
-class FakeTranslateService {
-  readonly dictionary: Record<string, string> = {};
-
-  instant(key: string): string {
-    return this.dictionary[key] ?? key;
-  }
-}
-
-let translate: FakeTranslateService;
+let translate: TranslateService;
+let darkMode: ReturnType<typeof signal<boolean>>;
 
 const ROUNDTRIPS: AgentChatRoundtripTelemetry[] = [
   {
@@ -55,8 +55,8 @@ const ROUNDTRIPS: AgentChatRoundtripTelemetry[] = [
 
 function mount(
   inputs: Record<string, unknown> = {},
-): ComponentFixture<ChatTelemetryComponent> {
-  const fixture = TestBed.createComponent(ChatTelemetryComponent);
+): ComponentFixture<DcfChatTelemetryComponent> {
+  const fixture = TestBed.createComponent(DcfChatTelemetryComponent);
   for (const [key, value] of Object.entries(inputs)) {
     fixture.componentRef.setInput(key, value);
   }
@@ -65,21 +65,21 @@ function mount(
   return fixture;
 }
 
-function element(fixture: ComponentFixture<ChatTelemetryComponent>): HTMLElement {
+function element(fixture: ComponentFixture<DcfChatTelemetryComponent>): HTMLElement {
   return fixture.nativeElement as HTMLElement;
 }
 
 function trigger(
-  fixture: ComponentFixture<ChatTelemetryComponent>,
+  fixture: ComponentFixture<DcfChatTelemetryComponent>,
 ): HTMLButtonElement {
   return element(fixture).querySelector(
-    ".chat-telemetry__trigger",
+    "button.dcf-chat-telemetry__trigger",
   ) as HTMLButtonElement;
 }
 
-function rows(fixture: ComponentFixture<ChatTelemetryComponent>): HTMLElement[] {
+function rows(fixture: ComponentFixture<DcfChatTelemetryComponent>): HTMLElement[] {
   return Array.from(
-    element(fixture).querySelectorAll(".chat-telemetry__row"),
+    element(fixture).querySelectorAll(".dcf-chat-telemetry__row"),
   ) as HTMLElement[];
 }
 
@@ -87,13 +87,16 @@ function normalize(value: string | null | undefined): string {
   return (value ?? "").replace(/\s+/g, " ").trim();
 }
 
-describe("ChatTelemetryComponent", () => {
+describe("DcfChatTelemetryComponent", () => {
   beforeEach(() => {
-    translate = new FakeTranslateService();
+    darkMode = signal(false);
     TestBed.configureTestingModule({
-      imports: [ChatTelemetryComponent],
-      providers: [{ provide: TranslateService, useValue: translate }],
+      imports: [DcfChatTelemetryComponent, TranslateModule.forRoot()],
+      providers: [provideRouter([]), { provide: NgxMediaService, useValue: { isDarkModeSignal: darkMode, toggleClass: (ref: { nativeElement: HTMLElement }, name: string, on: boolean) => ref.nativeElement.classList.toggle(name, on) } }],
     });
+    translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', { component: { agent: { chat_telemetry: { title: 'Run telemetry', empty: 'No roundtrips yet.', replayed: 'Replayed', tokens_short: 'tokens', function_id: 'Function', trace_id: 'Trace', prompt_tokens: 'Prompt tokens', completion_tokens: 'Completion tokens', total_tokens: 'Total tokens', runtime_context: 'Runtime context', milliseconds_short: 'ms', seconds_short: 's', status: { succeeded: 'Succeeded', failed: 'Failed', running: 'Running', queued: 'Queued' } } } } }, true);
+    translate.use('en');
   });
 
   afterEach(() => {
@@ -105,14 +108,14 @@ describe("ChatTelemetryComponent", () => {
 
     expect(trigger(fixture).getAttribute("aria-expanded")).toBe("false");
     expect(trigger(fixture).getAttribute("aria-controls")).toBe(
-      fixture.componentInstance.contentId,
+      fixture.componentInstance.contentId(),
     );
-    expect(element(fixture).querySelector(".chat-telemetry__content")).toBeNull();
+    expect(element(fixture).querySelector(".dcf-chat-telemetry__content")).toBeNull();
     expect(
-      normalize(trigger(fixture).querySelector(".chat-telemetry__title")?.textContent),
+      normalize(trigger(fixture).querySelector(".dcf-chat-telemetry__title")?.textContent),
     ).toBe("Run telemetry");
     expect(
-      element(fixture).querySelector(".chat-telemetry__count")?.textContent?.trim(),
+      element(fixture).querySelector(".dcf-chat-telemetry__count")?.textContent?.trim(),
     ).toBe("3");
   });
 
@@ -127,17 +130,17 @@ describe("ChatTelemetryComponent", () => {
     expect(toggles).toEqual([true]);
     expect(trigger(fixture).getAttribute("aria-expanded")).toBe("true");
     expect(
-      element(fixture).querySelector(".chat-telemetry__content")?.getAttribute(
+      element(fixture).querySelector(".dcf-chat-telemetry__content")?.getAttribute(
         "id",
       ),
-    ).toBe(fixture.componentInstance.contentId);
+    ).toBe(fixture.componentInstance.contentId());
     expect(rows(fixture)).toHaveLength(3);
 
     trigger(fixture).click();
     fixture.detectChanges();
 
     expect(toggles).toEqual([true, false]);
-    expect(element(fixture).querySelector(".chat-telemetry__content")).toBeNull();
+    expect(element(fixture).querySelector(".dcf-chat-telemetry__content")).toBeNull();
     expect(rows(fixture)).toHaveLength(0);
   });
 
@@ -147,13 +150,13 @@ describe("ChatTelemetryComponent", () => {
 
     expect(items).toHaveLength(3);
     expect(
-      items[0].querySelector(".chat-telemetry__run")?.textContent?.trim(),
+      items[0].querySelector(".dcf-chat-telemetry__run")?.textContent?.trim(),
     ).toBe("run-001");
     expect(
-      normalize(items[0].querySelector(".chat-telemetry__status")?.textContent),
-    ).toBe("succeeded");
+      normalize(items[0].querySelector(".dcf-chat-telemetry__status")?.textContent),
+    ).toBe("Succeeded");
     expect(
-      normalize(items[0].querySelector(".chat-telemetry__nodes")?.textContent),
+      normalize(items[0].querySelector(".dcf-chat-telemetry__nodes")?.textContent),
     ).toBe("6/6");
     expect(
       items[0].getAttribute("data-status"),
@@ -165,21 +168,21 @@ describe("ChatTelemetryComponent", () => {
     const items = rows(fixture);
 
     expect(
-      normalize(items[0].querySelector(".chat-telemetry__duration")?.textContent),
+      normalize(items[0].querySelector(".dcf-chat-telemetry__duration")?.textContent),
     ).toBe("2.5 s");
     expect(
-      normalize(items[1].querySelector(".chat-telemetry__duration")?.textContent),
+      normalize(items[1].querySelector(".dcf-chat-telemetry__duration")?.textContent),
     ).toBe("840 ms");
-    expect(items[2].querySelector(".chat-telemetry__duration")).toBeNull();
+    expect(items[2].querySelector(".dcf-chat-telemetry__duration")).toBeNull();
   });
 
   it("resolves the duration unit through AgentTranslateFallbackPipe", () => {
-    translate.dictionary["agent.chat.telemetry.secondsShort"] = "seg";
+    translate.setTranslation('en', { component: { agent: { chat_telemetry: { seconds_short: 'seg' } } } }, true);
     const fixture = mount({ roundtrips: [ROUNDTRIPS[0]], open: true });
 
     expect(
       normalize(
-        element(fixture).querySelector(".chat-telemetry__duration")
+        element(fixture).querySelector(".dcf-chat-telemetry__duration")
           ?.textContent,
       ),
     ).toBe("2.5 seg");
@@ -190,17 +193,17 @@ describe("ChatTelemetryComponent", () => {
     const items = rows(fixture);
 
     expect(
-      normalize(items[2].querySelector(".chat-telemetry__replayed")?.textContent),
+      normalize(items[2].querySelector(".dcf-chat-telemetry__replayed")?.textContent),
     ).toBe("Replayed");
     expect(items[2].getAttribute("data-replayed")).toBe("true");
-    expect(items[0].querySelector(".chat-telemetry__replayed")).toBeNull();
+    expect(items[0].querySelector(".dcf-chat-telemetry__replayed")).toBeNull();
     expect(items[0].getAttribute("data-replayed")).toBeNull();
   });
 
   it("renders a run error as an alert", () => {
     const fixture = mount({ roundtrips: ROUNDTRIPS, open: true });
     const alert = rows(fixture)[1].querySelector(
-      ".chat-telemetry__error",
+      ".dcf-chat-telemetry__error",
     ) as HTMLElement;
 
     expect(alert).not.toBeNull();
@@ -214,12 +217,12 @@ describe("ChatTelemetryComponent", () => {
     const fixture = mount({ roundtrips: [ROUNDTRIPS[0]], open: true });
     const row = rows(fixture)[0];
     const metadata = row.querySelector(
-      ".chat-telemetry__metadata",
+      ".dcf-chat-telemetry__metadata",
     ) as HTMLElement;
 
     expect(metadata).not.toBeNull();
     const entries = Array.from(
-      metadata.querySelectorAll(".chat-telemetry__meta"),
+      metadata.querySelectorAll(".dcf-chat-telemetry__meta"),
     ).map((entry) => ({
       label: normalize(entry.querySelector("dt")?.textContent),
       value: normalize(entry.querySelector("dd")?.textContent),
@@ -232,10 +235,10 @@ describe("ChatTelemetryComponent", () => {
       { label: "Total tokens", value: "1560" },
     ]);
     expect(
-      normalize(row.querySelector(".chat-telemetry__tokens")?.textContent),
+      normalize(row.querySelector(".dcf-chat-telemetry__tokens")?.textContent),
     ).toBe("1560 tokens");
     expect(
-      row.querySelector(".chat-telemetry__json")?.textContent,
+      row.querySelector(".dcf-chat-telemetry__json")?.textContent,
     ).toContain('"model": "gpt-5-mini"');
   });
 
@@ -246,9 +249,9 @@ describe("ChatTelemetryComponent", () => {
     });
     const row = rows(fixture)[0];
 
-    expect(row.querySelector(".chat-telemetry__metadata")).toBeNull();
-    expect(row.querySelector(".chat-telemetry__context")).toBeNull();
-    expect(row.querySelector(".chat-telemetry__tokens")).toBeNull();
+    expect(row.querySelector(".dcf-chat-telemetry__metadata")).toBeNull();
+    expect(row.querySelector(".dcf-chat-telemetry__context")).toBeNull();
+    expect(row.querySelector(".dcf-chat-telemetry__tokens")).toBeNull();
   });
 
   it("renders the empty state when there are no roundtrips", () => {
@@ -256,19 +259,19 @@ describe("ChatTelemetryComponent", () => {
 
     expect(
       normalize(
-        element(fixture).querySelector(".chat-telemetry__empty")?.textContent,
+        element(fixture).querySelector(".dcf-chat-telemetry__empty")?.textContent,
       ),
     ).toBe("No roundtrips yet.");
     expect(rows(fixture)).toHaveLength(0);
   });
 
   it("resolves the empty state through AgentTranslateFallbackPipe", () => {
-    translate.dictionary["agent.chat.roundtrip.empty"] = "Sem roundtrips.";
+    translate.setTranslation('en', { component: { agent: { chat_telemetry: { empty: 'Sem roundtrips.' } } } }, true);
     const fixture = mount({ roundtrips: [], open: true });
 
     expect(
       normalize(
-        element(fixture).querySelector(".chat-telemetry__empty")?.textContent,
+        element(fixture).querySelector(".dcf-chat-telemetry__empty")?.textContent,
       ),
     ).toBe("Sem roundtrips.");
   });
@@ -277,23 +280,78 @@ describe("ChatTelemetryComponent", () => {
     const fixture = mount({ roundtrips: ROUNDTRIPS, title: "Refund run" });
 
     expect(
-      normalize(trigger(fixture).querySelector(".chat-telemetry__title")?.textContent),
+      normalize(trigger(fixture).querySelector(".dcf-chat-telemetry__title")?.textContent),
     ).toBe("Refund run");
     expect(
-      element(fixture).querySelector(".chat-telemetry")?.getAttribute(
+      element(fixture).querySelector(".dcf-chat-telemetry")?.getAttribute(
         "aria-label",
       ),
     ).toBe("Refund run");
   });
 
   it("resolves the status label through AgentTranslateFallbackPipe", () => {
-    translate.dictionary["agent.chat.status.failed"] = "Falhou";
+    translate.setTranslation('en', { component: { agent: { chat_telemetry: { status: { failed: 'Falhou' } } } } }, true);
     const fixture = mount({ roundtrips: [ROUNDTRIPS[1]], open: true });
 
     expect(
       normalize(
-        element(fixture).querySelector(".chat-telemetry__status")?.textContent,
+        element(fixture).querySelector(".dcf-chat-telemetry__status")?.textContent,
       ),
     ).toBe("Falhou");
+  });
+
+  it('exposes the upstream inputs and outputs and the IDecafComponent members as signals', () => {
+    const c = mount().componentInstance;
+    for (const name of ['roundtrips', 'open', 'title', 'className', 'uid', 'locale', 'refreshing', 'enableDarkMode']) expect(isSignal(c[name as keyof typeof c])).toBe(true);
+    expect(typeof c.toggle.subscribe).toBe('function');
+  });
+
+  it('joins the theme root classes with the caller className in elementClass', () => {
+    const c = mount({ className: 'caller-class' }).componentInstance;
+    expect(c.elementClass()).toContain(chatTelemetryTheme.root); expect(c.elementClass()).toContain('caller-class');
+  });
+
+  it('renders every theme slot and every union key with its fallback', () => {
+    const f = mount({ roundtrips: ROUNDTRIPS, open: true }); const root = element(f).querySelector('section')!;
+    for (const key of ['trigger', 'title', 'count', 'content', 'rows', 'row', 'summary', 'run', 'duration', 'status', 'replayed', 'nodes', 'tokens', 'error', 'metadata', 'meta', 'mono', 'context', 'contextTitle', 'json'] as const) expect(root.outerHTML).toContain(chatTelemetryTheme[key].split(' ')[0]);
+    for (const status of Object.keys(chatTelemetryTheme.statusTone) as Array<keyof typeof chatTelemetryTheme.statusTone>) {
+      const fixture = mount({ roundtrips: [{ runId: `run-${status}`, status }], open: true });
+      expect(element(fixture).querySelector('.dcf-chat-telemetry__status')?.className).toContain(chatTelemetryTheme.statusTone[status]);
+    }
+    expect(element(mount({ roundtrips: [], open: true })).outerHTML).toContain(chatTelemetryTheme.empty);
+  });
+
+  it('keeps one state class over its base slot in computed style with core.css loaded', () => {
+    const style = document.createElement('style'); style.textContent = readFileSync(join(process.cwd(), 'src/assets/core.css'), 'utf8'); document.head.append(style);
+    for (const status of Object.keys(chatTelemetryTheme.statusTone) as Array<keyof typeof chatTelemetryTheme.statusTone>) {
+      const f = mount({ roundtrips: [{ runId: `run-${status}`, status }], open: true });
+      const label = element(f).querySelector('.dcf-chat-telemetry__status')!;
+      expect(getComputedStyle(label).color).not.toBe('');
+      expect(chatTelemetryTheme.statusTone[status].split(' ').filter((token) => token.startsWith('text-'))).toHaveLength(1);
+    }
+    style.remove();
+  });
+
+  it('receives the dark palette class and ignores it when enableDarkMode is false', () => {
+    const f = mount(); darkMode.set(true); f.detectChanges(); expect(f.nativeElement.classList.contains(AngularEngineKeys.DARK_PALETTE_CLASS)).toBe(true);
+    f.componentRef.setInput('enableDarkMode', false); f.detectChanges(); expect(f.nativeElement.classList.contains(AngularEngineKeys.DARK_PALETTE_CLASS)).toBe(false);
+  });
+
+  it('renders library components for every control and state', () => {
+    expect(mount().debugElement.query(By.directive(DcfButtonComponent))).not.toBeNull();
+    expect(mount().debugElement.query(By.directive(DcfIconComponent))).not.toBeNull();
+    expect(mount({ open: true, roundtrips: [] }).debugElement.query(By.directive(DcfEmptyStateComponent))).not.toBeNull();
+  });
+
+  it('exposes accessible names and states from translated keys and lets inputs override them', () => {
+    const f = mount({ title: 'Caller title' }); const button = trigger(f);
+    expect(button.getAttribute('aria-label')).toBe('Caller title'); expect(button.getAttribute('aria-expanded')).toBe('false');
+    f.componentRef.setInput('title', null); f.detectChanges(); expect(button.getAttribute('aria-label')).toBe('Run telemetry');
+  });
+
+  it('shows a visible focus outline and a 24 by 24 target on every interactive element', () => {
+    const button = trigger(mount());
+    expect(button.className).toContain('focus-visible:outline-2'); expect(button.className).toContain('min-h-11');
+    expect(readFileSync(join(process.cwd(), 'src/assets/core.css'), 'utf8')).toContain('.focus-visible\\:outline-2');
   });
 });

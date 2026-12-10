@@ -1,3 +1,4 @@
+import { describe, expect, it } from "vitest";
 import { Model } from "@decaf-ts/decorator-validation";
 import "@decaf-ts/overrides/ui-decorators";
 import {

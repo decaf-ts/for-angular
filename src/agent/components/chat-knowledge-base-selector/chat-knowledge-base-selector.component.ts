@@ -1,19 +1,26 @@
+import { CommonModule } from "@angular/common";
 import {
+  ChangeDetectionStrategy,
   Component,
   DestroyRef,
   ElementRef,
   HostListener,
   OnInit,
+  afterRenderEffect,
   computed,
+  effect,
   inject,
   input,
   linkedSignal,
+  model,
   output,
   signal,
+  untracked,
 } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { firstValueFrom, isObservable } from "rxjs";
-import { AgentTranslateFallbackPipe } from "../../i18n/agent-translate-fallback.pipe";
+import { AngularEngineKeys, DcfButtonComponent, DcfCheckboxComponent, DcfEmptyStateComponent, DcfFileInputComponent, DcfTranslatePipe, Dynamic, generateRandomValue, NgxMediaService } from "@decaf-ts/for-angular";
+import type { IDecafComponent } from "@decaf-ts/for-angular";
 import { AGENT_CHAT_KNOWLEDGE_BASE_SOURCE } from "../../tokens/agent-chat.tokens";
 import type {
   AgentChatKnowledgeBaseEntry,
@@ -21,19 +28,30 @@ import type {
   AgentChatKnowledgeSource,
   AgentChatKnowledgeUpload,
 } from "../../types";
-import { ChatIconComponent } from "../chat-icon/chat-icon.component";
+import { DcfChatIconComponent } from "../chat-icon/chat-icon.component";
+import { chatKnowledgeBaseSelectorTheme } from "./theme";
+import type { IChatKnowledgeBaseSelectorTheme } from './theme';
 
 let uploadSequence = 0;
 
 /** Knowledge-base picker: lists and selects entries, supports select-all/clear, uploads files (through the injected `AGENT_CHAT_KNOWLEDGE_BASE_SOURCE` when no entries are supplied), and removes entries. */
+@Dynamic()
 @Component({
   selector: "ngx-decaf-chat-knowledge-base-selector",
-  templateUrl: "./chat-knowledge-base-selector.component.html",
-  styleUrls: ["./chat-knowledge-base-selector.component.scss"],
-  imports: [ChatIconComponent, AgentTranslateFallbackPipe],
   standalone: true,
+  templateUrl: "./chat-knowledge-base-selector.component.html",
+  styleUrl: "./chat-knowledge-base-selector.component.scss",
+  imports: [CommonModule, DcfButtonComponent, DcfCheckboxComponent, DcfEmptyStateComponent, DcfFileInputComponent, DcfTranslatePipe, DcfChatIconComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ChatKnowledgeBaseSelectorComponent implements OnInit {
+export class DcfChatKnowledgeBaseSelectorComponent implements OnInit, IDecafComponent {
+  readonly className = input("");
+  readonly uid = input(`dcf-chat-knowledge-base-selector-${generateRandomValue()}`);
+  readonly locale = model("");
+  readonly refreshing = model(false);
+  readonly enableDarkMode = input(true);
+  protected readonly theme: IChatKnowledgeBaseSelectorTheme = chatKnowledgeBaseSelectorTheme;
+  readonly elementClass = computed(() => `${chatKnowledgeBaseSelectorTheme.root} ${this.className()}`.trim());
   /** Whether the selector panel is open. */
   readonly open = input<boolean>(true);
   /** Directly supplied entries; `null` delegates to `sources` or the injected source. */
@@ -122,12 +140,27 @@ export class ChatKnowledgeBaseSelectorComponent implements OnInit {
     { optional: true },
   );
   private readonly destroyRef = inject(DestroyRef);
-  private readonly host = inject(ElementRef<HTMLElement>);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly mediaService = inject(NgxMediaService);
   private readonly queued = new Map<
     string,
     { file: File; entryId?: string }
   >();
   private pendingEntryId: string | undefined;
+  private readonly seenFileEvents = new WeakSet<Event>();
+
+  constructor() {
+    effect(() => {
+      const dark = this.enableDarkMode() && this.mediaService.isDarkModeSignal();
+      untracked(() => this.mediaService.toggleClass(this.host, AngularEngineKeys.DARK_PALETTE_CLASS, dark));
+    });
+    afterRenderEffect(() => {
+      const input = this.host.nativeElement.querySelector<HTMLInputElement>(
+        'ngx-decaf-checkbox[data-role="select-all"] input[type="checkbox"]',
+      );
+      if (input) input.indeterminate = this.someSelected();
+    });
+  }
 
   /** Loads entries from the injected source when no entries are supplied. */
   ngOnInit(): void {
@@ -207,6 +240,8 @@ export class ChatKnowledgeBaseSelectorComponent implements OnInit {
 
   /** Queues files chosen in the file input. */
   onFilesSelected(event: Event): void {
+    if (this.seenFileEvents.has(event)) return;
+    this.seenFileEvents.add(event);
     const input = event.target as HTMLInputElement;
     const files = Array.from(input.files ?? []);
     this.pendingEntryId = this.pendingEntryId ?? undefined;
@@ -275,7 +310,7 @@ export class ChatKnowledgeBaseSelectorComponent implements OnInit {
 
   /** i18n key for an upload row status. */
   statusKey(upload: AgentChatKnowledgeUpload): string {
-    return `agent.chat.knowledgeBase.status.${upload.status}`;
+    return `component.agent.knowledge_base_selector.status.${upload.status}`;
   }
 
   /** English fallback for an upload row status. */

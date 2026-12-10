@@ -3,7 +3,7 @@
   width: 100%;
 }
 
-.dsw-composer-shell {
+.dcf-dsw-composer-shell {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -12,7 +12,7 @@
   padding: 0 24px 4px;
 }
 
-.dsw-composer-shell__notice {
+.dcf-dsw-composer-shell__notice {
   box-sizing: border-box;
   width: 100%;
   max-width: 760px;
@@ -25,7 +25,7 @@
   line-height: 18px;
 }
 
-.dsw-composer-shell__dock {
+.dcf-dsw-composer-shell__dock {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -35,7 +35,7 @@
   color: var(--dsw-alias-label-secondary);
 }
 
-.dsw-composer-shell__card {
+.dcf-dsw-composer-shell__card {
   --gx-border-soft: var(--dsw-alias-border-l3);
   --gx-surface: transparent;
   --gx-surface-wash: transparent;
@@ -61,25 +61,25 @@
   box-shadow: var(--dsw-elevation-soft);
 }
 
-.dsw-composer-shell__accessory {
+.dcf-dsw-composer-shell__accessory {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 10px 16px 0;
 }
 
-.dsw-composer-shell__editor {
+.dcf-dsw-composer-shell__editor {
   min-width: 0;
 }
 
-.dsw-composer-shell__tools {
+.dcf-dsw-composer-shell__tools {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 4px 16px 12px;
 }
 
-.dsw-composer-shell__tools-slot {
+.dcf-dsw-composer-shell__tools-slot {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -87,7 +87,7 @@
   min-width: 0;
 }
 
-.dsw-composer-shell__permissions {
+.dcf-dsw-composer-shell__permissions {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -103,18 +103,19 @@
   cursor: pointer;
 }
 
-.dsw-composer-shell__permissions--active {
+.dcf-dsw-composer-shell__permissions--active {
   border-color: var(--dsw-alias-state-business-primary);
   background: var(--dsw-alias-state-business-tertiary);
   color: var(--dsw-alias-state-business-primary);
 }
 
-.dsw-composer-shell__permissions:focus-visible {
-  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+.dcf-dsw-composer-shell__permissions:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid
+    var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
   outline-offset: 1px;
 }
 
-.dsw-composer-shell__footer {
+.dcf-dsw-composer-shell__footer {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -126,7 +127,7 @@
   line-height: 18px;
 }
 
-.dsw-composer-shell__editor ::ng-deep .chat-composer {
+.dcf-dsw-composer-shell__editor ::ng-deep .chat-composer {
   box-sizing: border-box;
   gap: 8px;
   padding: 8px 16px 12px;
@@ -136,28 +137,28 @@
   box-shadow: none;
 }
 
-.dsw-composer-shell__editor ::ng-deep .chat-composer:focus-within {
+.dcf-dsw-composer-shell__editor ::ng-deep .chat-composer:focus-within {
   border-color: transparent;
   box-shadow: none;
 }
 
-.dsw-composer-shell__editor ::ng-deep .chat-composer__action--send {
+.dcf-dsw-composer-shell__editor ::ng-deep .chat-composer__action--send {
   background: var(--dsw-alias-brand-primary);
   color: var(--dsw-alias-label-primary-foreground);
 }
 
-.dsw-composer-shell__editor ::ng-deep .chat-composer__action--send:hover:not(:disabled) {
+.dcf-dsw-composer-shell__editor ::ng-deep .chat-composer__action--send:hover:not(:disabled) {
   background: var(--dsw-alias-button-primary-hover);
   color: var(--dsw-alias-label-primary-foreground);
 }
 
 @media (hover: hover) {
-  .dsw-composer-shell__permissions:hover {
+  .dcf-dsw-composer-shell__permissions:hover {
     background: var(--dsw-alias-interactive-bg-hover);
     color: var(--dsw-alias-label-primary);
   }
 
-  .dsw-composer-shell__permissions--active:hover {
+  .dcf-dsw-composer-shell__permissions--active:hover {
     background: var(--dsw-alias-state-business-tertiary);
     color: var(--dsw-alias-state-business-primary);
   }

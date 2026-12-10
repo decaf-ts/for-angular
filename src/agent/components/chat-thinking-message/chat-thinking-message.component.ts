@@ -1,33 +1,57 @@
-import { Component, computed, input } from "@angular/core";
-import { AgentTranslateFallbackPipe } from "../../i18n/agent-translate-fallback.pipe";
-import { ChatIconComponent } from "../chat-icon/chat-icon.component";
+/**
+ * @module agent/components/chat-thinking-message/chat-thinking-message.component
+ * @description Accessible typing placeholder shown while the agent composes a response.
+ */
+import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, input, model, untracked } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
+import { AngularEngineKeys, Dynamic, NgxMediaService, generateRandomValue } from '@decaf-ts/for-angular';
+import type { IDecafComponent } from '@decaf-ts/for-angular';
+import { DcfChatIconComponent } from '../chat-icon/chat-icon.component';
+import { chatThinkingMessageTheme } from './theme';
+import type { IChatThinkingMessageTheme } from './theme';
 
-/** Typing/thinking placeholder shown while the agent is composing a response, with an optional avatar and animated line widths. */
+/** Typing/thinking placeholder with an optional avatar and animated line widths. */
+@Dynamic()
 @Component({
-  selector: "ngx-decaf-chat-thinking-message",
-  templateUrl: "./chat-thinking-message.component.html",
-  styleUrls: ["./chat-thinking-message.component.scss"],
-  imports: [ChatIconComponent, AgentTranslateFallbackPipe],
+  selector: 'ngx-decaf-chat-thinking-message',
   standalone: true,
+  imports: [CommonModule, TranslatePipe, DcfChatIconComponent],
+  templateUrl: './chat-thinking-message.component.html',
+  styleUrl: './chat-thinking-message.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ChatThinkingMessageComponent {
-  /** Optional label override; defaults to `agent.chat.thinking`. */
-  readonly label = input<string | null>(null);
-  /** Number of placeholder lines to render (minimum one). */
-  readonly lines = input<number>(2);
-  /** Whether the placeholder lines animate. */
-  readonly animated = input<boolean>(true);
-  /** Whether the agent avatar is rendered. */
-  readonly showAvatar = input<boolean>(true);
-  /** Icon name used for the avatar. */
-  readonly avatarIcon = input<string>("bot");
+export class DcfChatThinkingMessageComponent implements IDecafComponent {
+  protected readonly theme: IChatThinkingMessageTheme = chatThinkingMessageTheme;
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly mediaService = inject(NgxMediaService);
 
-  /** Zero-based indexes of the placeholder lines. */
+  readonly label = input<string | null>(null);
+  readonly lines = input(2);
+  readonly animated = input(true);
+  readonly showAvatar = input(true);
+  readonly avatarIcon = input('bot');
+  readonly className = input('');
+  readonly uid = input(`dcf-chat-thinking-message-${generateRandomValue()}`);
+  readonly locale = model('');
+  readonly refreshing = model(false);
+  readonly enableDarkMode = input(true);
+
   readonly lineIndexes = computed(() =>
-    Array.from({ length: Math.max(1, Math.floor(this.lines())) }, (_, i) => i),
+    Array.from({ length: Math.max(1, Math.floor(this.lines())) }, (_, index) => index),
+  );
+  readonly accessibleLabel = computed(() => this.label() || 'component.agent.thinking.label');
+  readonly elementClass = computed(() =>
+    `${chatThinkingMessageTheme.root} ${this.animated() ? chatThinkingMessageTheme.state.animated : chatThinkingMessageTheme.state.static} ${this.className()}`,
   );
 
-  /** Width percentage for the given line index, tapering down the block. */
+  constructor() {
+    effect(() => {
+      const dark = this.enableDarkMode() && this.mediaService.isDarkModeSignal();
+      untracked(() => this.mediaService.toggleClass(this.host, AngularEngineKeys.DARK_PALETTE_CLASS, dark));
+    });
+  }
+
   lineWidth(index: number): number {
     return Math.max(35, 100 - index * 20);
   }

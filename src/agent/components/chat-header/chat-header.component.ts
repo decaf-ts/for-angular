@@ -1,38 +1,49 @@
-import { Component, input, output } from "@angular/core";
-import { AgentTranslateFallbackPipe } from "../../i18n/agent-translate-fallback.pipe";
+import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, input, model, output, untracked } from '@angular/core';
+import { AngularEngineKeys, DcfButtonComponent, DcfTranslatePipe, Dynamic, generateRandomValue, NgxMediaService } from '@decaf-ts/for-angular';
+import type { IDecafComponent } from '@decaf-ts/for-angular';
+import { AgentTranslateFallbackPipe } from '../../i18n/agent-translate-fallback.pipe';
+import { chatHeaderTheme } from './theme';
+import type { IChatHeaderTheme } from './theme';
 
-/** Chat header bar: title, namespace badges, and the history, knowledge-base, and telemetry toggles. */
+/** Chat header bar with title, namespace badges, and history, knowledge-base, and telemetry actions. */
+@Dynamic()
 @Component({
-  selector: "ngx-decaf-chat-header",
-  templateUrl: "./chat-header.component.html",
-  styleUrls: ["./chat-header.component.scss"],
-  imports: [AgentTranslateFallbackPipe],
-  standalone: true,
+  selector: 'ngx-decaf-chat-header', standalone: true,
+  imports: [CommonModule, DcfButtonComponent, DcfTranslatePipe, AgentTranslateFallbackPipe],
+  templateUrl: './chat-header.component.html', styleUrl: './chat-header.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ChatHeaderComponent {
-  /** i18n key for the header title. */
-  readonly titleKey = input<string>("agent.chat.title");
-  /** Fallback title rendered when the key is missing. */
-  readonly titleFallback = input<string>("Agent chat");
-  /** Namespace labels rendered as context badges. */
+export class DcfChatHeaderComponent implements IDecafComponent {
+  protected readonly theme: IChatHeaderTheme = chatHeaderTheme;
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly mediaService = inject(NgxMediaService);
+  readonly titleKey = input('component.agent.header.title');
+  readonly titleFallback = input('');
   readonly namespaces = input<string[]>([]);
-  /** Whether the history toggle is offered. */
-  readonly showHistory = input<boolean>(true);
-  /** Whether the knowledge-base toggle is offered. */
-  readonly showKnowledgeBase = input<boolean>(true);
-  /** Whether the history rail is currently open. */
-  readonly historyOpen = input<boolean>(false);
-  /** Whether the knowledge-base selector is currently open. */
-  readonly knowledgeOpen = input<boolean>(false);
-  /** Whether the telemetry panel is currently open. */
-  readonly telemetryOpen = input<boolean>(false);
-  /** Number of knowledge sources staged for the next send. */
-  readonly selectedKnowledgeCount = input<number>(0);
-
-  /** Emits when the history toggle is activated. */
+  readonly showHistory = input(true);
+  readonly showKnowledgeBase = input(true);
+  readonly historyOpen = input(false);
+  readonly knowledgeOpen = input(false);
+  readonly telemetryOpen = input(false);
+  readonly selectedKnowledgeCount = input(0);
+  readonly className = input('');
+  readonly uid = input(`dcf-chat-header-${generateRandomValue()}`);
+  readonly locale = model('');
+  readonly refreshing = model(false);
+  readonly enableDarkMode = input(true);
   readonly historyToggle = output<void>();
-  /** Emits when the knowledge-base toggle is activated. */
   readonly knowledgeBaseOpen = output<void>();
-  /** Emits when the telemetry toggle is activated. */
   readonly telemetryToggle = output<void>();
+  readonly elementClass = computed(() => `${chatHeaderTheme.root} ${this.className()}`.trim());
+  constructor() {
+    effect(() => {
+      const enabled = this.enableDarkMode();
+      const dark = enabled && this.mediaService.isDarkModeSignal();
+      untracked(() => this.mediaService.toggleClass(this.host, AngularEngineKeys.DARK_PALETTE_CLASS, dark));
+    });
+  }
+  handleHistoryToggle(): void { this.historyToggle.emit(); }
+  handleKnowledgeBaseOpen(): void { this.knowledgeBaseOpen.emit(); }
+  handleTelemetryToggle(): void { this.telemetryToggle.emit(); }
 }
