@@ -1,20 +1,7 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  ElementRef,
-  HostListener,
-  ViewChild,
-  input,
-  output,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostListener, ViewChild, input, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import {
-  IonBreadcrumb,
-  IonBreadcrumbs,
-  IonIcon,
-  IonInput,
-} from '@ionic/angular/standalone';
+import { IonBreadcrumb, IonBreadcrumbs, IonIcon, IonInput } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
 
 /**
@@ -40,15 +27,7 @@ export interface GraphBreadcrumbStep {
 @Component({
   selector: 'app-graph-breadcrumbs',
   standalone: true,
-  imports: [
-    FormsModule,
-    RouterLink,
-    TranslatePipe,
-    IonBreadcrumbs,
-    IonBreadcrumb,
-    IonIcon,
-    IonInput,
-  ],
+  imports: [FormsModule, RouterLink, TranslatePipe, IonBreadcrumbs, IonBreadcrumb, IonIcon, IonInput],
   templateUrl: './graph-breadcrumbs.component.html',
   styleUrl: './graph-breadcrumbs.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -69,8 +48,8 @@ export class GraphBreadcrumbsComponent {
   draftName = '';
 
   @ViewChild('renameInput')
-  set renameInputRef(ref: ElementRef<HTMLInputElement> | undefined) {
-    if (ref) queueMicrotask(() => ref.nativeElement.focus());
+  set renameInputRef(ref: IonInput | undefined) {
+    if (ref) queueMicrotask(() => void ref.setFocus());
   }
 
   startRename(): void {

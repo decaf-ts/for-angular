@@ -1,0 +1,74 @@
+/**
+ * @module app/components/chart-controls/chart-controls.component
+ * @description Family-aware ECharts option controls for model-driven demos.
+ */
+import { ChangeDetectionStrategy, Component, model, output } from '@angular/core';
+import type { UIFunctionLike } from '@decaf-ts/ui-decorators';
+import { DcfBaseDirective } from 'src/lib/directives';
+import { DcfCheckboxComponent } from 'src/lib/components/form-elements/checkbox/checkbox.component';
+import { Dynamic } from 'src/lib/engine/decorators';
+import type { ChartType } from '../../../charts/components/echarts/theme';
+import { appChartControlsTheme } from './theme';
+
+/** Renders only the option switches supported by the active ECharts family. */
+@Dynamic()
+@Component({
+  selector: 'app-chart-controls',
+  standalone: true,
+  imports: [DcfCheckboxComponent],
+  styleUrl: './chart-controls.component.scss',
+  template: `
+    @if (family() === 'line') {
+      <ngx-decaf-checkbox
+        [class]="appChartControlsTheme.checkbox"
+        label="chartsPage.smooth_label"
+        [checked]="smooth()"
+        (changeEvent)="smoothChanged.emit($event)"
+      />
+      <ngx-decaf-checkbox
+        [class]="appChartControlsTheme.checkbox"
+        label="chartsPage.area_label"
+        [checked]="area()"
+        (changeEvent)="areaChanged.emit($event)"
+      />
+    }
+    @if (family() === 'bar') {
+      <ngx-decaf-checkbox
+        class="pb-3"
+        label="chartsPage.stack_label"
+        [checked]="stack()"
+        (changeEvent)="stackChanged.emit($event)"
+      />
+    }
+    <ngx-decaf-checkbox
+      [class]="appChartControlsTheme.checkbox"
+      label="chartsPage.legend_label"
+      [checked]="legend()"
+      (changeEvent)="legendChanged.emit($event)"
+    />
+    <ngx-decaf-checkbox
+      [class]="appChartControlsTheme.checkbox"
+      label="chartsPage.tooltip_label"
+      [checked]="tooltip()"
+      (changeEvent)="tooltipChanged.emit($event)"
+    />
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class AppChartControlsComponent extends DcfBaseDirective {
+  override readonly handlers = model<Record<string, UIFunctionLike>>({});
+  override readonly events = model<Record<string, UIFunctionLike>>({});
+  readonly family = model<ChartType>('line');
+  readonly smooth = model(true);
+  readonly area = model(false);
+  readonly stack = model(false);
+  readonly legend = model(true);
+  readonly tooltip = model(true);
+  readonly smoothChanged = output<{ value?: unknown }>();
+  readonly areaChanged = output<{ value?: unknown }>();
+  readonly stackChanged = output<{ value?: unknown }>();
+  readonly legendChanged = output<{ value?: unknown }>();
+  readonly tooltipChanged = output<{ value?: unknown }>();
+
+  protected readonly appChartControlsTheme = appChartControlsTheme;
+}

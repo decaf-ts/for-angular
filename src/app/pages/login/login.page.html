@@ -1,24 +1,28 @@
-<ion-content [fullscreen]="true">
-  <main>
-    <ngx-decaf-container>
-      <div class="dcf-card-container">
-        <ngx-decaf-card>
-          <div
-            class="dcf-animation dcf-animation-slide-top-small dcf-animation-medium"
-            id="dcf-logo"
-          >
-            <app-logo width="220"></app-logo>
-          </div>
-          <div
-            class="dcf-animation dcf-animation-slide-bottom-small dcf-animation-medium"
-          >
-            <ngx-decaf-model-renderer
-              [model]="model"
-              [globals]="{action: 'login'}"
-            ></ngx-decaf-model-renderer>
-          </div>
-        </ngx-decaf-card>
+<ion-content
+  [fullscreen]="true"
+  data-testid="login-page"
+>
+  <div class="dcf-login-page">
+    <div class="dcf-card-container">
+      <div
+        class="dcf-card bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-100 dark:border-gray-700 p-6"
+      >
+        <div id="dcf-logo">
+          <img
+            src="assets/images/decaf-logo.svg"
+            alt="Decaf Logo"
+            width="220"
+          />
+        </div>
+        <div>
+          <ngx-decaf-renderer
+            [model]="model"
+            [globals]="globals"
+            [operation]="operation"
+            (listenEvent)="handleEvent($event)"
+          />
+        </div>
       </div>
-    </ngx-decaf-container>
-  </main>
+    </div>
+  </div>
 </ion-content>

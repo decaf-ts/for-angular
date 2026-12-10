@@ -1,8 +1,10 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, computed, input, inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { IonButton } from '@ionic/angular/standalone';
-import { IconComponent, ListItemComponent } from 'src/lib/components';
-import { Dynamic, KeyValue } from 'src/lib/engine';
+import { IonButton } from '@ionic/angular';
+import { DcfIconComponent, DcfListItemComponent } from 'src/lib/components';
+import { Dynamic } from 'src/lib/engine';
+import type { KeyValue } from 'src/lib/shared/types';
 import { GraphEngineCapabilityService } from 'src/diagrams/components/graph/capabilities';
 
 /**
@@ -23,11 +25,14 @@ import { GraphEngineCapabilityService } from 'src/diagrams/components/graph/capa
   selector: 'app-graph-workflow-item',
   templateUrl: './graph-workflow-item.component.html',
   standalone: true,
-  imports: [TranslatePipe, IconComponent, IonButton],
+  imports: [TranslatePipe, DcfIconComponent, IonButton],
 })
-export class GraphWorkflowItemComponent extends ListItemComponent implements OnInit {
+export class GraphWorkflowItemComponent extends DcfListItemComponent {
   /** Capability facade driving the run gate for the selected engine. */
   private readonly capabilities = inject(GraphEngineCapabilityService);
+  override readonly locale = input('graph.workflows');
+  readonly row = computed(() => (this.model() ?? this.item()) as KeyValue | undefined);
+  readonly pageRouter = inject(Router);
 
   /** Whether the selected engine allows running a workflow scenario. */
   readonly canRunWorkflow = this.capabilities.canRunWorkflow;
@@ -38,7 +43,9 @@ export class GraphWorkflowItemComponent extends ListItemComponent implements OnI
    * while already-deployed jobs stay runnable.
    */
   canRunScenario(): boolean {
-    return this.capabilities.canRunListedWorkflow(this.item);
+    return this.capabilities.canRunListedWorkflow(
+      this.row() as Parameters<GraphEngineCapabilityService['canRunListedWorkflow']>[0]
+    );
   }
 
   /**
@@ -50,17 +57,8 @@ export class GraphWorkflowItemComponent extends ListItemComponent implements OnI
    * @return {string} The translation key naming the Run action.
    */
   runLabelKey(): string {
-    if (this.canRunScenario()) return `${this.locale}.run`;
-    return this.canRunWorkflow()
-      ? `${this.locale}.runBlockedReadOnly`
-      : `${this.locale}.runBlocked`;
-  }
-
-  /** Binds the workflows i18n subtree and the served row to the list item. */
-  override async ngOnInit(): Promise<void> {
-    await super.ngOnInit();
-    this.locale = 'graph.workflows';
-    this.item = this.model as KeyValue;
+    if (this.canRunScenario()) return `${this.locale()}.run`;
+    return this.canRunWorkflow() ? `${this.locale()}.runBlockedReadOnly` : `${this.locale()}.runBlocked`;
   }
 
   /**
@@ -81,20 +79,20 @@ export class GraphWorkflowItemComponent extends ListItemComponent implements OnI
    */
   openWorkflowPage(event: Event): void {
     event.stopImmediatePropagation();
-    const workflowId = this.item?.['workflowId'];
+    const workflowId = this.row()?.['workflowId'];
     if (!workflowId) return;
     const engine = this.capabilities.selectedEngineId();
-    void this.router.navigate(['/workflows', `${workflowId}`], {
+    void this.pageRouter.navigate(['/features/workflows', `${workflowId}`], {
       queryParams: engine ? { engine } : {},
     });
   }
 
   openWorkflow(event: Event): void {
     event.stopImmediatePropagation();
-    const workflowId = this.item?.['workflowId'];
+    const workflowId = this.row()?.['workflowId'];
     if (!workflowId) return;
     const engine = this.capabilities.selectedEngineId();
-    void this.router.navigate([`/graph/read/${workflowId}`], {
+    void this.pageRouter.navigate([`/features/graph/read/${workflowId}`], {
       queryParams: engine ? { engine } : {},
     });
   }
@@ -107,10 +105,10 @@ export class GraphWorkflowItemComponent extends ListItemComponent implements OnI
   runScenario(event: Event): void {
     event.stopImmediatePropagation();
     if (!this.canRunScenario()) return;
-    const workflowId = this.item?.['workflowId'];
+    const workflowId = this.row()?.['workflowId'];
     if (!workflowId) return;
     const engine = this.capabilities.selectedEngineId();
-    void this.router.navigate([`/graph/read/${workflowId}`], {
+    void this.pageRouter.navigate([`/features/graph/read/${workflowId}`], {
       queryParams: engine ? { engine, autorun: '1' } : { autorun: '1' },
     });
   }
@@ -118,8 +116,8 @@ export class GraphWorkflowItemComponent extends ListItemComponent implements OnI
   /** Navigates to the listed workflow's execution list. */
   pastExecutions(event: Event): void {
     event.stopImmediatePropagation();
-    const workflowId = this.item?.['workflowId'];
+    const workflowId = this.row()?.['workflowId'];
     if (!workflowId) return;
-    void this.router.navigate([`/workflows/${workflowId}/runs`]);
+    void this.pageRouter.navigate([`/features/workflows/${workflowId}/runs`]);
   }
 }

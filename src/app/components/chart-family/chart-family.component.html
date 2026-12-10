@@ -1,0 +1,42 @@
+@switch (family()) {
+  @case ('bar') {
+    <ngx-decaf-bar-chart
+      data-testid="charts-chart"
+      [operation]="readOperation"
+      [data]="data()"
+      [config]="config()"
+      [height]="chartHeight()"
+      (chartError)="handleChartError($event)"
+    />
+  }
+  @case ('pie') {
+    <ngx-decaf-pie-chart
+      data-testid="charts-chart"
+      [operation]="readOperation"
+      [data]="data()"
+      [config]="config()"
+      [height]="chartHeight()"
+      (chartError)="handleChartError($event)"
+    />
+  }
+  @case ('scatter') {
+    <ngx-decaf-scatter-chart
+      data-testid="charts-chart"
+      [operation]="readOperation"
+      [data]="data()"
+      [config]="config()"
+      [height]="chartHeight()"
+      (chartError)="handleChartError($event)"
+    />
+  }
+  @default {
+    <ngx-decaf-line-chart
+      data-testid="charts-chart"
+      [operation]="readOperation"
+      [data]="data()"
+      [config]="config()"
+      [height]="chartHeight()"
+      (chartError)="handleChartError($event)"
+    />
+  }
+}

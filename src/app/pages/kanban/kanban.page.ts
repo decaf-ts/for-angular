@@ -1,167 +1,121 @@
-import { Component, signal } from '@angular/core';
-import { IonContent } from '@ionic/angular/standalone';
+/**
+ * @module app/pages/kanban/kanban.page
+ * @description Kanban demo page for the controlled board component.
+ */
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { IonContent } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
-import {
-  DecafKanbanCardDirective,
-  KanbanBoardComponent,
-  type KanbanConfig,
-  type KanbanSelectionEvent,
-  type TaskMoveEvent,
-  type TaskMoveRejectedEvent,
-  type TaskReorderEvent,
-} from '@decaf-ts/for-angular/kanban';
-import { HeaderComponent } from 'src/app/components/header/header.component';
+import { DcfKanbanBoardComponent, type KanbanConfig, type TaskMoveEvent, type TaskReorderEvent } from '../../../kanban/public-api';
+import { DcfBadgeComponent } from '../../../lib/components/badge/badge.component';
+import { DcfButtonComponent } from '../../../lib/components/button/button.component';
+import { DcfCardComponent, DcfCardTitleComponent } from '../../../lib/components/card/card.component';
+import { DcfContainerComponent } from '../../../lib/components/container/container.component';
+import { DcfCheckboxComponent } from '../../../lib/components/form-elements/checkbox/checkbox.component';
+import { DcfSearchbarComponent } from '../../../lib/components/searchbar/searchbar.component';
 
-interface DemoTask {
+interface KanbanTask {
   id: string;
   title: string;
   status: string;
-  assignee: string;
 }
 
 const COLUMNS = [
-  { id: 'todo', title: 'To do', wipLimit: 4 },
+  { id: 'todo', title: 'To do' },
   { id: 'doing', title: 'In progress', wipLimit: 2 },
   { id: 'review', title: 'Review' },
   { id: 'done', title: 'Done' },
 ];
 
-const INITIAL_TASKS: DemoTask[] = [
-  { id: 'task-1', title: 'Draft Kanban API contract', status: 'todo', assignee: 'Ada' },
-  { id: 'task-2', title: 'Wire CDK drag/drop', status: 'todo', assignee: 'Grace' },
-  { id: 'task-3', title: 'Document keyboard move flow', status: 'todo', assignee: 'Linus' },
-  { id: 'task-4', title: 'Project card templates', status: 'doing', assignee: 'Ada' },
-  { id: 'task-5', title: 'Enforce WIP limits', status: 'doing', assignee: 'Grace' },
-  { id: 'task-6', title: 'Screen reader announcements', status: 'review', assignee: 'Linus' },
-  { id: 'task-7', title: 'Phase 2 bundle isolation', status: 'done', assignee: 'Ada' },
+const DEFAULT_TASKS: KanbanTask[] = [
+  { id: '1', title: 'Write project brief', status: 'todo' },
+  { id: '2', title: 'Review requirements', status: 'todo' },
+  { id: '3', title: 'Build navigation', status: 'doing' },
+  { id: '4', title: 'Add keyboard support', status: 'doing' },
+  { id: '5', title: 'Check contrast', status: 'review' },
+  { id: '6', title: 'Update documentation', status: 'review' },
+  { id: '7', title: 'Publish release', status: 'done' },
 ];
 
-/**
- * `/kanban` demo page: exercises `KanbanBoardComponent` from
- * `@decaf-ts/for-angular/kanban` with host-owned task state, WIP limits,
- * read-only and loading states, and an add-card playground.
- *
- * @category Demo Pages
- */
+const BOARD_CONFIG: KanbanConfig<KanbanTask> = {
+  id: (task) => task.id,
+  title: (task) => task.title,
+  status: (task) => task.status,
+  columns: COLUMNS,
+};
+
+/** Kanban demo page. */
 @Component({
-  selector: 'app-kanban-page',
+  selector: 'app-kanban',
+  templateUrl: './kanban.page.html',
   imports: [
     IonContent,
-    HeaderComponent,
     TranslatePipe,
-    KanbanBoardComponent,
-    DecafKanbanCardDirective,
+    DcfContainerComponent,
+    DcfCardComponent,
+    DcfCardTitleComponent,
+    DcfButtonComponent,
+    DcfSearchbarComponent,
+    DcfCheckboxComponent,
+    DcfBadgeComponent,
+    DcfKanbanBoardComponent,
   ],
-  templateUrl: './kanban.page.html',
-  styleUrl: './kanban.page.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class KanbanPage {
-  private nextTaskNumber = INITIAL_TASKS.length + 1;
-
-  protected readonly tasks = signal<DemoTask[]>(INITIAL_TASKS);
+  protected readonly tasks = signal<KanbanTask[]>(DEFAULT_TASKS.map((task) => ({ ...task })));
   protected readonly selectedId = signal<string | null>(null);
   protected readonly readOnly = signal(false);
   protected readonly loading = signal(false);
   protected readonly error = signal<string | null>(null);
-  protected readonly lastEvent = signal('No board event yet.');
+  protected readonly search = signal('');
+  protected readonly lastEvent = signal('Ready');
 
-  protected readonly config: KanbanConfig<DemoTask> = {
-    id: (task) => task.id,
-    title: (task) => task.title,
-    status: (task) => task.status,
-    columns: COLUMNS,
+  protected readonly config: KanbanConfig<KanbanTask> = BOARD_CONFIG;
+
+  protected readonly filter = (): ((task: KanbanTask) => boolean) | null => {
+    const term = this.search().trim().toLowerCase();
+    if (!term) return null;
+    return (task) => task.title.toLowerCase().includes(term);
   };
 
-  protected onMoved(event: TaskMoveEvent<DemoTask>): void {
-    this.tasks.update((tasks) => {
-      const next = tasks.filter((task) => task.id !== event.task.id);
-      const target = next.filter((task) => task.status === event.toColumn);
-      const insertAt =
-        event.currentIndex >= 0 && event.currentIndex <= target.length
-          ? event.currentIndex
-          : target.length;
-      const moved = { ...event.task, status: event.toColumn };
-      const targetIndex = next.findIndex((task) => task.status === event.toColumn);
-      const before =
-        targetIndex < 0
-          ? next.length
-          : targetIndex + Math.min(insertAt, target.length);
-      next.splice(before, 0, moved);
-      return next;
+  /** Commits a moved or reordered task into the items signal. */
+  private commitTaskPosition(task: KanbanTask, column: string, index: number): void {
+    this.tasks.update((all) => {
+      const remaining = all.filter((entry) => entry.id !== task.id);
+      const destination = remaining.filter((entry) => entry.status === column);
+      const nextTask = { ...task, status: column };
+      destination.splice(Math.max(0, Math.min(index, destination.length)), 0, nextTask);
+      const before = destination[destination.indexOf(nextTask) + 1];
+      const insertionIndex = before
+        ? remaining.indexOf(before)
+        : remaining.reduce((last, entry, position) => (entry.status === column ? position + 1 : last), remaining.length);
+      remaining.splice(insertionIndex, 0, nextTask);
+      return remaining;
     });
-    this.lastEvent.set(`taskMoved: ${event.task.id} -> ${event.toColumn} @ ${event.currentIndex}`);
   }
 
-  protected onReordered(event: TaskReorderEvent<DemoTask>): void {
-    this.tasks.update((tasks) => {
-      const columnTasks = tasks.filter((task) => task.status === event.column);
-      const others = tasks.filter((task) => task.status !== event.column);
-      const from = columnTasks.findIndex((task) => task.id === event.task.id);
-      if (from < 0) {
-        return tasks;
-      }
-      const reordered = columnTasks.slice();
-      const [moved] = reordered.splice(from, 1);
-      reordered.splice(
-        Math.min(Math.max(event.currentIndex, 0), reordered.length),
-        0,
-        moved
-      );
-      return [...others, ...reordered];
-    });
-    this.lastEvent.set(
-      `taskReordered: ${event.task.id} @ ${event.currentIndex}`
-    );
+  protected onMoved(event: TaskMoveEvent<KanbanTask>): void {
+    this.commitTaskPosition(event.task, event.toColumn, event.currentIndex);
+    this.lastEvent.set(`Moved ${event.task.title} → ${event.toColumn}`);
   }
 
-  protected onSelected(event: KanbanSelectionEvent<DemoTask>): void {
+  protected onReordered(event: TaskReorderEvent<KanbanTask>): void {
+    this.commitTaskPosition(event.task, event.column, event.currentIndex);
+    this.lastEvent.set(`Reordered ${event.task.title} in ${event.column}`);
+  }
+
+  protected onSelected(event: { task: KanbanTask }): void {
     this.selectedId.set(event.task.id);
-    this.lastEvent.set(`taskSelected: ${event.task.id}`);
+    this.lastEvent.set(`Selected ${event.task.title}`);
   }
 
-  protected onEditRequested(event: KanbanSelectionEvent<DemoTask>): void {
-    this.lastEvent.set(`taskEditRequested: ${event.task.id}`);
-  }
-
-  protected onRejected(event: TaskMoveRejectedEvent<DemoTask>): void {
-    this.lastEvent.set(`taskMoveRejected: ${event.task.id} ${event.reason}`);
-  }
-
-  protected onRetry(): void {
-    this.error.set(null);
-    this.lastEvent.set('retryRequested');
-  }
-
-  protected addTask(): void {
-    const id = `task-${this.nextTaskNumber++}`;
-    this.tasks.update((tasks) => [
-      ...tasks,
-      {
-        id,
-        title: `New task ${this.nextTaskNumber - 1}`,
-        status: 'todo',
-        assignee: 'You',
-      },
-    ]);
-    this.lastEvent.set(`taskAdded: ${id}`);
-  }
-
-  protected clear(): void {
-    this.tasks.set([]);
-    this.lastEvent.set('All tasks cleared.');
-  }
-
-  protected reset(): void {
-    this.tasks.set(INITIAL_TASKS);
+  protected onSelectionCleared(): void {
     this.selectedId.set(null);
-    this.readOnly.set(false);
-    this.loading.set(false);
-    this.error.set(null);
-    this.lastEvent.set('Board reset.');
+    this.lastEvent.set('Selection cleared');
   }
 
-  protected toggleReadOnly(): void {
-    this.readOnly.update((value) => !value);
+  protected onRejected(): void {
+    this.lastEvent.set('Move rejected (WIP limit)');
   }
 
   protected toggleLoading(): void {
@@ -169,8 +123,21 @@ export class KanbanPage {
   }
 
   protected toggleError(): void {
-    this.error.update((value) =>
-      value ? null : 'The board could not be loaded. Try again.'
-    );
+    this.error.update((value) => (value ? null : 'error'));
+  }
+
+  protected toggleReadOnly(): void {
+    this.readOnly.update((value) => !value);
+    this.lastEvent.set(this.readOnly() ? 'Read-only on' : 'Read-only off');
+  }
+
+  protected reset(): void {
+    this.tasks.set(DEFAULT_TASKS.map((task) => ({ ...task })));
+    this.selectedId.set(null);
+    this.search.set('');
+    this.readOnly.set(false);
+    this.loading.set(false);
+    this.error.set(null);
+    this.lastEvent.set('Board reset');
   }
 }

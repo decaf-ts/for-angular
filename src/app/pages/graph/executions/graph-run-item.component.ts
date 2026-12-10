@@ -1,8 +1,10 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { IonButton } from '@ionic/angular/standalone';
-import { IconComponent, ListItemComponent } from 'src/lib/components';
-import { Dynamic, IListItemCustomEvent, KeyValue } from 'src/lib/engine';
+import { IonButton } from '@ionic/angular';
+import { DcfIconComponent, DcfListItemComponent } from 'src/lib/components';
+import { Dynamic } from 'src/lib/engine';
+import type { IListItemCustomEvent } from 'src/lib/shared/interfaces';
+import type { KeyValue } from 'src/lib/shared/types';
 
 /**
  * Custom `ngx-decaf-list` item renderer for a workflow execution row
@@ -18,24 +20,17 @@ import { Dynamic, IListItemCustomEvent, KeyValue } from 'src/lib/engine';
   selector: 'app-graph-run-item',
   templateUrl: './graph-run-item.component.html',
   standalone: true,
-  imports: [TranslatePipe, IonButton, IconComponent],
+  imports: [TranslatePipe, IonButton, DcfIconComponent],
 })
-export class GraphRunItemComponent extends ListItemComponent implements OnInit {
+export class GraphRunItemComponent extends DcfListItemComponent {
   /** Binds the executions i18n subtree and the served row to the list item. */
-  override async ngOnInit(): Promise<void> {
-    await super.ngOnInit();
-    this.locale = 'graph.executions';
-    this.item = this.model as KeyValue;
-  }
+  override readonly locale = input('graph.executions');
+  readonly row = computed(() => (this.model() ?? this.item()) as KeyValue | undefined);
 
-  /**
-   * Emits the `replay` action with the row's `runId` so the executions page
-   * replays the run through mastra time travel.
-   */
   /** Whether the row's run has finished, so it can be deleted. */
-  get deletable(): boolean {
-    return ['succeeded', 'failed', 'cancelled'].includes(String(this.item?.['status'] ?? ''));
-  }
+  readonly deletable = computed(() =>
+    ['succeeded', 'failed', 'cancelled'].includes(String(this.row()?.['status'] ?? ''))
+  );
 
   /**
    * Emits the `delete` action with the row's `runId`; the page deletes the
@@ -43,27 +38,31 @@ export class GraphRunItemComponent extends ListItemComponent implements OnInit {
    */
   remove(event: Event): void {
     event.stopImmediatePropagation();
-    const runId = this.item?.['runId'];
-    if (!runId || !this.deletable) return;
+    const runId = this.row()?.['runId'];
+    if (!runId || !this.deletable()) return;
     this.clickEvent.emit({
       action: 'delete',
       data: runId,
-      pk: this.pk,
+      pk: this.pk(),
       name: 'click',
-      component: this.componentName,
+      component: 'GraphRunItemComponent',
     } as IListItemCustomEvent);
   }
 
+  /**
+   * Emits the `replay` action with the row's `runId` so the executions page
+   * replays the run through mastra time travel.
+   */
   replay(event: Event): void {
     event.stopImmediatePropagation();
-    const runId = this.item?.['runId'];
+    const runId = this.row()?.['runId'];
     if (!runId) return;
     this.clickEvent.emit({
       action: 'replay',
       data: runId,
-      pk: this.pk,
+      pk: this.pk(),
       name: 'click',
-      component: this.componentName,
+      component: 'GraphRunItemComponent',
     } as IListItemCustomEvent);
   }
 }

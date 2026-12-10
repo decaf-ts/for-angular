@@ -1,3 +1,5 @@
+import type { Mock, Mocked } from 'vitest';
+import { vi } from 'vitest';
 /**
  * @module for-angular/app/pages/graph/executions/workflow-execution-list.page.spec
  * @summary SAA-68 D2 execution list page contract.
@@ -7,10 +9,7 @@
  * the `replayRun` query param.
  */
 import type { ActivatedRoute, Router } from '@angular/router';
-import type {
-  GraphListService,
-  GraphRunRow,
-} from 'src/app/services/graph-list/graph-list.service';
+import type { GraphListService, GraphRunRow } from 'src/app/services/graph-list/graph-list.service';
 import { WorkflowExecutionListPage } from './workflow-execution-list.page';
 
 const rows: GraphRunRow[] = [
@@ -19,29 +18,31 @@ const rows: GraphRunRow[] = [
 ];
 
 /** Builds the page with a mocked route, router, and list service. */
-function createPage(options: {
-  workflowId?: string;
-  listRuns?: jest.Mock;
-  deleteRun?: jest.Mock;
-  navigate?: jest.Mock;
-} = {}): {
+function createPage(
+  options: {
+    workflowId?: string;
+    listRuns?: Mock;
+    deleteRun?: Mock;
+    navigate?: Mock;
+  } = {}
+): {
   page: WorkflowExecutionListPage;
-  service: { listRuns: jest.Mock; deleteRun: jest.Mock };
-  router: { navigate: jest.Mock };
+  service: { listRuns: Mock; deleteRun: Mock };
+  router: { navigate: Mock };
 } {
   const route = {
     snapshot: {
       paramMap: {
-        get: jest.fn().mockReturnValue(options.workflowId ?? 'wf-1'),
+        get: vi.fn().mockReturnValue(options.workflowId ?? 'wf-1'),
       },
     },
   };
   const router = {
-    navigate: options.navigate ?? jest.fn().mockResolvedValue(true),
+    navigate: options.navigate ?? vi.fn().mockResolvedValue(true),
   };
   const service = {
-    listRuns: options.listRuns ?? jest.fn().mockResolvedValue(rows),
-    deleteRun: options.deleteRun ?? jest.fn().mockResolvedValue(undefined),
+    listRuns: options.listRuns ?? vi.fn().mockResolvedValue(rows),
+    deleteRun: options.deleteRun ?? vi.fn().mockResolvedValue(undefined),
   };
   const page = new WorkflowExecutionListPage(
     route as unknown as ActivatedRoute,
@@ -96,7 +97,7 @@ describe('WorkflowExecutionListPage — execution list (SAA-68 D2)', () => {
 
     await page.onListEvent({ action: 'replay', data: 'run-1' } as never);
 
-    expect(router.navigate).toHaveBeenCalledWith(['/graph/read/wf-1'], {
+    expect(router.navigate).toHaveBeenCalledWith(['/features/graph/read/wf-1'], {
       queryParams: { replayRun: 'run-1' },
     });
     expect(page.replayError()).toBeNull();
@@ -122,7 +123,7 @@ describe('WorkflowExecutionListPage — execution list (SAA-68 D2)', () => {
 
   it('surfaces a replay failure without throwing', async () => {
     const { page } = createPage({
-      navigate: jest.fn().mockRejectedValue(new Error('backend down')),
+      navigate: vi.fn().mockRejectedValue(new Error('backend down')),
     });
     await page.ngOnInit();
 
@@ -140,7 +141,7 @@ describe('WorkflowExecutionListPage — execution list (SAA-68 D2)', () => {
   });
 
   it('deletes a run on a delete event and reloads the list', async () => {
-    const listRuns = jest.fn().mockResolvedValueOnce(rows).mockResolvedValueOnce([rows[1]]);
+    const listRuns = vi.fn().mockResolvedValueOnce(rows).mockResolvedValueOnce([rows[1]]);
     const { page, service } = createPage({ listRuns });
     await page.ngOnInit();
 
@@ -152,7 +153,7 @@ describe('WorkflowExecutionListPage — execution list (SAA-68 D2)', () => {
   });
 
   it('surfaces a failed delete without dropping the list', async () => {
-    const deleteRun = jest.fn().mockRejectedValue(new Error('409 still running'));
+    const deleteRun = vi.fn().mockRejectedValue(new Error('409 still running'));
     const { page } = createPage({ deleteRun });
     await page.ngOnInit();
 

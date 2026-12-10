@@ -1,3 +1,4 @@
+import { vi } from 'vitest';
 /**
  * @module for-angular/app/pages/graph/graph-workflow-create.modal.spec
  * @summary SAA-68 D3 first-save create modal contract.
@@ -8,10 +9,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { NavController } from '@ionic/angular/standalone';
+import { NavController } from '@ionic/angular';
 import { TranslateLoader, TranslateModule } from '@ngx-translate/core';
 import { I18nFakeLoader } from 'src/lib/i18n';
-import type { IBaseCustomEvent } from 'src/lib/engine';
+import type { IBaseCustomEvent } from 'src/lib/shared/interfaces';
 import {
   GraphWorkflowFormModel,
   GRAPH_WORKFLOW_PRIVATE_NAMESPACE,
@@ -40,9 +41,9 @@ async function render(inputs: {
       {
         provide: NavController,
         useValue: {
-          navigateRoot: jest.fn(),
-          navigateForward: jest.fn(),
-          navigateBack: jest.fn(),
+          navigateRoot: vi.fn(),
+          navigateForward: vi.fn(),
+          navigateBack: vi.fn(),
         },
       },
     ],

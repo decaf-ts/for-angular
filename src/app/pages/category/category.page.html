@@ -1,0 +1,12 @@
+<ion-content [fullscreen]="true">
+  <ngx-decaf-container size="large">
+    <ngx-decaf-card>
+      <ngx-decaf-renderer
+        [model]="model()"
+        [modelId]="modelId() ?? ''"
+        [operation]="operation()"
+        [globals]="{operation: operation(), modelId: modelId()}"
+      />
+    </ngx-decaf-card>
+  </ngx-decaf-container>
+</ion-content>

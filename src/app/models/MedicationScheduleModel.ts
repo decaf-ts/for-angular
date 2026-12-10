@@ -1,12 +1,28 @@
-import { column, pk } from '@decaf-ts/core';
+/**
+ * @module app/models/MedicationScheduleModel
+ * @description Medication reminder schedule model ported from upstream for-angular.
+ * @summary List and CRUD-form decorated model whose `cronExpression` field is rendered by the
+ * cron selector field (`ngx-decaf-cron-selector-field`). Upstream declared the field under the
+ * unregistered tag `app-cron-selector-field`, which rendered no field at all; the registered
+ * tag is used here.
+ */
+import { pk } from '@decaf-ts/core';
 import { model, Model, ModelArg, required } from '@decaf-ts/decorator-validation';
+import '@decaf-ts/for-angular';
+import '@decaf-ts/for-angular/cron';
 import { uielement, uilistmodel, uilistprop, uimodel } from '@decaf-ts/ui-decorators';
 
-// @table('medication_schedules')
+/**
+ * @description Medication schedule: identifier, reminder name and cron expression.
+ * @class MedicationScheduleModel
+ * @extends {Model}
+ * @memberOf module:app/models/MedicationScheduleModel
+ */
 @uilistmodel('ngx-decaf-list-item', { icon: 'ti-cup' })
 @uimodel('ngx-decaf-crud-form', { empty: { showButton: true } })
 @model()
 export class MedicationScheduleModel extends Model {
+  /** @description User-supplied string primary key; list description. */
   @pk({ type: String, generated: false })
   @uielement('ngx-decaf-crud-field', {
     label: 'medication_schedule.id.label',
@@ -15,7 +31,7 @@ export class MedicationScheduleModel extends Model {
   @uilistprop('description')
   id!: string;
 
-  @column()
+  /** @description Required reminder name; list title. */
   @required()
   @uielement('ngx-decaf-crud-field', {
     label: 'medication_schedule.name.label',
@@ -24,16 +40,15 @@ export class MedicationScheduleModel extends Model {
   @uilistprop('title')
   name!: string;
 
-  @column()
+  /** @description Required cron expression edited by the cron selector field. */
   @required()
   @uielement('ngx-decaf-cron-selector-field', {
     label: 'medication_schedule.cron_expression.label',
-    // allowEmpty: true,
     describeCron: true,
   })
   cronExpression!: string;
 
-  constructor(model?: ModelArg<MedicationScheduleModel>) {
-    super(model);
+  constructor(args: ModelArg<MedicationScheduleModel> = {}) {
+    super(args);
   }
 }

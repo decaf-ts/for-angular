@@ -1,3 +1,4 @@
+import { vi } from 'vitest';
 /**
  * @module for-angular/app/pages/graph/executions/graph-run-item.component.spec
  * @summary SAA-68 D2 execution list item contract.
@@ -8,14 +9,16 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { TranslateLoader, TranslateModule, TranslateService } from '@ngx-translate/core';
+import { firstValueFrom } from 'rxjs';
 import { I18nFakeLoader } from 'src/lib/i18n';
-import type { IListItemCustomEvent, KeyValue } from 'src/lib/engine';
+import type { IListItemCustomEvent } from 'src/lib/shared/interfaces';
+import type { KeyValue } from 'src/lib/shared/types';
 import { GraphRunItemComponent } from './graph-run-item.component';
 
 /** Mounts the run item with the given row and lets its async init settle. */
 async function render(row: KeyValue): Promise<ComponentFixture<GraphRunItemComponent>> {
   const fixture = TestBed.createComponent(GraphRunItemComponent);
-  fixture.componentInstance.model = row as never;
+  fixture.componentRef.setInput('model', row);
   fixture.detectChanges();
   await fixture.whenStable();
   fixture.detectChanges();
@@ -23,7 +26,7 @@ async function render(row: KeyValue): Promise<ComponentFixture<GraphRunItemCompo
 }
 
 describe('GraphRunItemComponent — execution row (SAA-68 D2)', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     TestBed.configureTestingModule({
       imports: [
         GraphRunItemComponent,
@@ -33,6 +36,7 @@ describe('GraphRunItemComponent — execution row (SAA-68 D2)', () => {
       ],
       providers: [provideRouter([])],
     });
+    await firstValueFrom(TestBed.inject(TranslateService).use('en'));
   });
 
   afterEach(() => {
@@ -75,10 +79,11 @@ describe('GraphRunItemComponent — execution row (SAA-68 D2)', () => {
 
     const replayLabel = TestBed.inject(TranslateService).instant('graph.executions.replay');
     expect(replayLabel.trim()).not.toBe('');
-    const replay = buttons[0];
+    const replayHost = buttons[0];
+    const replay = replayHost.shadowRoot?.querySelector('button.button-native') as HTMLElement;
     expect(replay.getAttribute('aria-label')).toBe(replayLabel);
 
-    const icon = replay.querySelector('ngx-decaf-icon') as HTMLElement;
+    const icon = replayHost.querySelector('ngx-decaf-icon svg') as HTMLElement;
     expect(icon).not.toBeNull();
     expect(icon.getAttribute('aria-hidden')).toBe('true');
   });
@@ -96,7 +101,7 @@ describe('GraphRunItemComponent — execution row (SAA-68 D2)', () => {
   it('keeps the replay click from bubbling to the list', async () => {
     const fixture = await render({ runId: 'run-1', status: 'completed' });
     const event = new Event('click');
-    const stop = jest.spyOn(event, 'stopImmediatePropagation');
+    const stop = vi.spyOn(event, 'stopImmediatePropagation');
 
     fixture.componentInstance.replay(event);
 

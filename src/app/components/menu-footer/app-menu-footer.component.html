@@ -1,0 +1,13 @@
+<div [class]="theme.root">
+  <ngx-decaf-button
+    fill="clear"
+    expand="block"
+    [ariaLabel]="logoutKey | translate"
+    (clickEvent)="handleLogout()"
+  >
+    <ngx-decaf-icon name="ti-logout" [class]="theme.icon" />
+    @if (!menuService.collapsed()) {
+      <span [class]="theme.label">{{ logoutKey | translate }}</span>
+    }
+  </ngx-decaf-button>
+</div>

@@ -1,10 +1,20 @@
-import { Component, computed, signal } from '@angular/core';
-import { IonContent } from '@ionic/angular/standalone';
+/**
+ * @module app/pages/math/math.page
+ * @description Math demo page for entering and evaluating LaTeX formulas.
+ */
+import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { IonContent } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ComputeEngine } from '@cortex-js/compute-engine';
-import { MathInputComponent } from '@decaf-ts/for-angular/math';
-import { HeaderComponent } from 'src/app/components/header/header.component';
-import { ContainerComponent } from 'src/lib/components';
+import { DcfMathInputComponent as MathInputComponent } from '../../../math/public-api';
+import {
+  DcfCardComponent,
+  DcfCardSubtitleComponent,
+  DcfCardTitleComponent,
+} from '../../../lib/components/card/card.component';
+import { DcfContainerComponent } from '../../../lib/components/container/container.component';
+import { DcfButtonComponent } from '../../../lib/components/button/button.component';
+import { DcfEmptyStateComponent } from '../../../lib/components/empty-state/empty-state.component';
 
 interface MathEvaluation {
   state: 'empty' | 'ok' | 'error';
@@ -20,47 +30,32 @@ interface MathExample {
 const DEFAULT_LATEX = '\\frac{1}{2} x^{2} + 3';
 
 const EXAMPLES: MathExample[] = [
-  {
-    id: 'quadratic',
-    labelKey: 'math.example_quadratic',
-    latex: 'x^{2} - 4x + 4',
-  },
-  {
-    id: 'fraction',
-    labelKey: 'math.example_fraction',
-    latex: '\\frac{3}{4} + \\frac{1}{8}',
-  },
-  {
-    id: 'integral',
-    labelKey: 'math.example_integral',
-    latex: '\\int_0^1 x^{2} \\, dx',
-  },
+  { id: 'quadratic', labelKey: 'mathPage.example_quadratic', latex: 'x^{2} - 4x + 4' },
+  { id: 'fraction', labelKey: 'mathPage.example_fraction', latex: '\\frac{3}{4} + \\frac{1}{8}' },
+  { id: 'integral', labelKey: 'mathPage.example_integral', latex: '\\int_0^1 x^{2} \\, dx' },
 ];
 
-/**
- * `/math` demo page: hosts `MathInputComponent` from
- * `@decaf-ts/for-angular/math` and evaluates the entered LaTeX with the Cortex
- * compute engine, offering example formulas and a clear action.
- *
- * @category Demo Pages
- */
+/** Math demo page. */
 @Component({
-  selector: 'app-math-page',
-  imports: [
-    IonContent,
-    HeaderComponent,
-    ContainerComponent,
-    TranslatePipe,
-    MathInputComponent,
-  ],
+  selector: 'app-math',
   templateUrl: './math.page.html',
   styleUrl: './math.page.scss',
+  imports: [
+    IonContent,
+    TranslatePipe,
+    MathInputComponent,
+    DcfContainerComponent,
+    DcfCardComponent,
+    DcfCardTitleComponent,
+    DcfCardSubtitleComponent,
+    DcfButtonComponent,
+    DcfEmptyStateComponent,
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MathPage {
   protected readonly examples = EXAMPLES;
-
   protected readonly value = signal(DEFAULT_LATEX);
-
   private readonly engine = new ComputeEngine();
 
   protected readonly evaluation = computed<MathEvaluation>(() => {
@@ -90,11 +85,11 @@ export class MathPage {
     }
   });
 
-  protected applyExample(example: MathExample): void {
+  protected handleApplyExample(example: MathExample): void {
     this.value.set(example.latex);
   }
 
-  protected clear(): void {
+  protected handleClear(): void {
     this.value.set('');
   }
 }

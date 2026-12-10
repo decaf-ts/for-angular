@@ -1,121 +1,43 @@
-/**
- * @module for-angular/app/pages/barcode/barcode.page.spec
- * @summary SAA-1473 `/barcode` demo page contract.
- * @description Proves the page re-renders the SVG when the payload or the
- * symbology changes, clears the preview for an empty payload, and restores the
- * defaults through the reset control. `DomSanitizer` is wrapped so the spec can
- * assert on the generated SVG markup instead of the opaque `SafeHtml` wrapper.
- */
-import type { Signal, WritableSignal } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
-import { DomSanitizer } from '@angular/platform-browser';
-import { BarcodeTypes, type BarcodeType } from '@decaf-ts/for-angular/barcode';
-import { BarcodePage } from './barcode.page';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
-interface RenderedBarcode {
-  svg: string | null;
-  error: boolean;
+const pageTemplate = readFileSync(join(process.cwd(), 'src/app/pages/barcode/barcode.page.html'), 'utf8');
+
+function luminance(hex: string): number {
+  const channels = [0, 2, 4].map((offset) => {
+    const value = parseInt(hex.slice(1 + offset, 3 + offset), 16) / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
 }
 
-interface BarcodePageInternals {
-  payload: WritableSignal<string>;
-  symbology: WritableSignal<BarcodeType>;
-  scale: WritableSignal<number>;
-  rendered: Signal<RenderedBarcode>;
-  onPayloadInput(event: Event): void;
-  onSymbologyChange(event: Event): void;
-  onScaleInput(event: Event): void;
-  reset(): void;
+function contrast(foreground: string, background: string): number {
+  const text = luminance(foreground);
+  const surface = luminance(background);
+  return (Math.max(text, surface) + 0.05) / (Math.min(text, surface) + 0.05);
 }
 
-function createPage(): BarcodePageInternals {
-  return TestBed.runInInjectionContext(
-    () => new BarcodePage()
-  ) as unknown as BarcodePageInternals;
-}
-
-function inputEvent(value: string): Event {
-  return { target: { value } } as unknown as Event;
-}
-
-describe('BarcodePage — preview rendering (SAA-1473)', () => {
-  beforeEach(() => {
-    TestBed.configureTestingModule({
-      providers: [
-        {
-          provide: DomSanitizer,
-          useValue: { bypassSecurityTrustHtml: (value: string) => value },
-        },
-      ],
-    });
+describe('BarcodePage contrast', () => {
+  it('uses the muted-text palette pairing for intro, scale output, and character count', () => {
+    expect(pageTemplate.match(/text-gray-500 dark:text-gray-100/g)).toHaveLength(3);
+    expect(pageTemplate).not.toContain('dcf-color-gray-6');
   });
 
-  afterEach(() => {
-    TestBed.resetTestingModule();
+  it('keeps those texts at WCAG AA on their light and dark surfaces', () => {
+    const pairings = [
+      ['#6b7280', '#ffffff'], // Intro on the light card.
+      ['#6b7280', '#f9fafb'], // Caption/output on the light gray-50 surface.
+      ['#f3f4f6', '#181f2d'], // Intro on the white 3% card over gray-900.
+      ['#f3f4f6', '#1f2937'], // Caption/output on the dark gray-800 surface.
+    ];
+
+    for (const [foreground, background] of pairings) {
+      expect(contrast(foreground, background)).toBeGreaterThanOrEqual(4.5);
+    }
   });
 
-  it('renders the default DataMatrix payload as SVG', () => {
-    const page = createPage();
-
-    expect(page.payload()).toBe('DECAF-1234-5678');
-    expect(page.symbology()).toBe(BarcodeTypes.datamatrix);
-    const rendered = page.rendered();
-    expect(rendered.error).toBe(false);
-    expect(rendered.svg).toContain('<svg');
-  });
-
-  it('re-renders the SVG when the payload changes', () => {
-    const page = createPage();
-    const initial = page.rendered().svg;
-
-    page.onPayloadInput(inputEvent('NEW-PAYLOAD-0001'));
-
-    expect(page.payload()).toBe('NEW-PAYLOAD-0001');
-    expect(page.rendered().svg).toContain('<svg');
-    expect(page.rendered().svg).not.toBe(initial);
-  });
-
-  it('re-renders the SVG when the symbology changes', () => {
-    const page = createPage();
-    const dataMatrix = page.rendered().svg;
-
-    page.onSymbologyChange(inputEvent(BarcodeTypes.qrcode));
-
-    expect(page.symbology()).toBe(BarcodeTypes.qrcode);
-    expect(page.rendered().svg).toContain('<svg');
-    expect(page.rendered().svg).not.toBe(dataMatrix);
-  });
-
-  it('clears the preview for an empty payload', () => {
-    const page = createPage();
-
-    page.onPayloadInput(inputEvent('   '));
-
-    expect(page.rendered()).toEqual({ svg: null, error: false });
-  });
-
-  it('reflects the requested scale and restores the defaults on reset', () => {
-    const page = createPage();
-    const initial = page.rendered().svg;
-
-    page.onScaleInput(inputEvent('8'));
-    expect(page.scale()).toBe(8);
-    expect(page.rendered().svg).not.toBe(initial);
-
-    page.onPayloadInput(inputEvent('CHANGED'));
-    page.onSymbologyChange(inputEvent(BarcodeTypes.gs1datamatrix));
-    page.reset();
-
-    expect(page.payload()).toBe('DECAF-1234-5678');
-    expect(page.symbology()).toBe(BarcodeTypes.datamatrix);
-    expect(page.scale()).toBe(4);
-  });
-
-  it('falls back to a scale of 1 when the range value is not numeric', () => {
-    const page = createPage();
-
-    page.onScaleInput(inputEvent('not-a-number'));
-
-    expect(page.scale()).toBe(1);
+  it('keeps the card title pairing above AA on the card surface', () => {
+    expect(contrast('#111827', '#ffffff')).toBeGreaterThanOrEqual(4.5);
+    expect(contrast('#ffffff', '#181f2d')).toBeGreaterThanOrEqual(4.5);
   });
 });

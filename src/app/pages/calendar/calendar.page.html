@@ -1,99 +1,131 @@
-<app-header title="{{ 'calendar.title' | translate }}" />
-
-<ion-content fullscreen="true" [scrollY]="true">
-  <div class="calendar-page">
+<ion-content data-testid="calendar-page">
+  <div>
     <ngx-decaf-container>
-      <header class="calendar-page__intro">
-        <h2>{{ 'calendar.title' | translate }}</h2>
-        <p>{{ 'calendar.intro' | translate }}</p>
-      </header>
+      <ngx-decaf-card>
+        <ngx-decaf-card-title
+          data-testid="calendar-title"
+          [content]="'menu.calendar'"
+          [translatable]="true"
+        />
 
-      <section
-        class="calendar-page__toolbar"
-        [attr.aria-label]="'calendar.controls' | translate"
-      >
-        <button
-          type="button"
-          class="calendar-page__reset"
-          data-testid="calendar-reset"
-          (click)="reset()"
-        >
-          {{ 'calendar.reset' | translate }}
-        </button>
-        <output
-          class="calendar-page__status"
-          data-testid="calendar-last-event"
-          aria-live="polite"
-        >
-          {{ lastEventKey() | translate: lastEventParams() }}
-        </output>
-      </section>
-
-      <div class="calendar-page__layout">
-        <section
-          class="calendar-page__panel"
-          [attr.aria-label]="'calendar.month_view' | translate"
-        >
-          <decaf-calendar
-            data-testid="calendar-grid"
-            [year]="year()"
-            [month]="month()"
-            [selectedDate]="selectedDate()"
-            [events]="events()"
-            [today]="todayKey"
-            [locale]="locale()"
-            [label]="'calendar.aria_label' | translate"
-            [previousMonthLabel]="'calendar.previous_month' | translate"
-            [nextMonthLabel]="'calendar.next_month' | translate"
-            [todayLabel]="'calendar.today' | translate"
-            (dateSelected)="onDateSelected($event)"
-            (monthChange)="onMonthChange($event)"
-          />
-        </section>
-
-        <aside
-          class="calendar-page__panel calendar-page__events"
-          [attr.aria-label]="'calendar.events_title' | translate"
-        >
-          <header class="calendar-page__events-header">
-            <h3 class="calendar-page__heading">
-              {{ 'calendar.events_title' | translate }}
-            </h3>
-            <p class="calendar-page__selected">
-              <span>{{ 'calendar.selected_date' | translate }}</span>
-              <time
-                data-testid="calendar-selected-date"
-                [attr.datetime]="selectedDate()"
-              >
-                {{ selectedDate() }}
-              </time>
-            </p>
-            <p class="calendar-page__count">
-              {{
-                'calendar.event_count'
-                  | translate: { count: selectedEventCount() }
-              }}
+        <div class="dcf-calendar-page">
+          <header class="dcf-calendar-page__intro">
+            <p class="text-gray-500 dark:text-gray-100">
+              {{ 'calendarPage.intro' | translate }}
             </p>
           </header>
 
-          @if (selectedEvents().length) {
-            <ul class="calendar-page__event-list" data-testid="calendar-event-list">
-              @for (event of selectedEvents(); track event.id) {
-                <li class="calendar-page__event">
+          <section
+            class="dcf-calendar-page__toolbar"
+            [attr.aria-label]="'calendarPage.controls' | translate"
+          >
+            <button
+              type="button"
+              class="dcf-calendar-page__reset"
+              data-testid="calendar-reset"
+              (click)="handleReset()"
+            >
+              {{ 'calendarPage.reset' | translate }}
+            </button>
+            <output
+              class="dcf-calendar-page__status text-gray-500 dark:text-gray-100"
+              data-testid="calendar-last-event"
+              aria-live="polite"
+            >
+              {{ lastEventKey() | translate: lastEventParams() }}
+            </output>
+          </section>
+
+          <div class="dcf-calendar-page__layout">
+            <section
+              class="dcf-calendar-page__panel"
+              [attr.aria-label]="'calendarPage.month_view' | translate"
+            >
+              <ngx-decaf-calendar
+                data-testid="calendar-grid"
+                selectionMode="range"
+                [year]="year()"
+                [month]="month()"
+                [selectedDate]="selectedDate()"
+                [(selectedRange)]="selectedRange"
+                [calendarEvents]="events()"
+                [today]="todayKey"
+                [minDate]="todayKey"
+                [locale]="locale()"
+                [label]="'calendarPage.aria_label' | translate"
+                [previousMonthLabel]="'component.calendar.previous_month' | translate"
+                [nextMonthLabel]="'component.calendar.next_month' | translate"
+                [todayLabel]="'component.calendar.today' | translate"
+                (dateSelected)="handleDateSelected($event)"
+                (rangeSelected)="handleRangeSelected($event)"
+                (monthNavigate)="handleMonthChange($event)"
+              />
+            </section>
+
+            <aside
+              class="dcf-calendar-page__panel dcf-calendar-page__events"
+              [attr.aria-label]="'calendarPage.events_title' | translate"
+            >
+              <header class="dcf-calendar-page__events-header">
+                <h2 class="dcf-calendar-page__heading">
+                  {{ 'calendarPage.events_title' | translate }}
+                </h2>
+                <p
+                  class="dcf-calendar-page__selected text-gray-500 dark:text-gray-100"
+                >
+                  <span>{{ 'calendarPage.selected_date' | translate }}</span>
+                  <time
+                    data-testid="calendar-selected-date"
+                    [attr.datetime]="selectedDate()"
+                  >
+                    {{ selectedDate() }}
+                  </time>
+                </p>
+                <p
+                  class="dcf-calendar-page__selected-range text-gray-500 dark:text-gray-100"
+                  data-testid="calendar-selected-range"
+                >
+                  <span>{{ 'calendarPage.selected_range' | translate }}</span>
+                  @if (selectedRange(); as range) {
+                  <time [attr.datetime]="range.start">{{ range.start }}</time>
+                  <span aria-hidden="true">–</span>
+                  @if (range.end) {
+                  <time [attr.datetime]="range.end">{{ range.end }}</time>
+                  } @else {
+                  <span>{{ 'calendarPage.range_pending' | translate }}</span>
+                  } } @else {
+                  <span>—</span>
+                  }
+                </p>
+                <p
+                  class="dcf-calendar-page__count text-gray-500 dark:text-gray-100"
+                >
+                  {{ 'calendarPage.event_count' | translate: { count:
+                  selectedEventCount() } }}
+                </p>
+              </header>
+
+              @if (selectedEvents().length) {
+              <ul
+                class="dcf-calendar-page__event-list"
+                data-testid="calendar-event-list"
+              >
+                @for (event of selectedEvents(); track event.id) {
+                <li class="dcf-calendar-page__event">
                   <span
-                    class="calendar-page__event-dot"
+                    class="dcf-calendar-page__event-dot"
                     aria-hidden="true"
                     [style.background]="event.color || null"
                   ></span>
-                  <span class="calendar-page__event-title">{{ event.title }}</span>
+                  <span class="dcf-calendar-page__event-title">
+                    {{ event.title }}
+                  </span>
                   <button
                     type="button"
-                    class="calendar-page__event-remove"
+                    class="dcf-calendar-page__event-remove text-gray-500 dark:text-gray-100"
                     data-testid="calendar-remove-event"
-                    [attr.aria-label]="
-                      'calendar.event_remove' | translate: { title: event.title }
-                    "
-                    (click)="onRemoveEvent(event)"
+                    [attr.aria-label]="'calendarPage.event_remove' | translate: { title: event.title }"
+                    (click)="handleRemoveEvent(event)"
                   >
                     <svg
                       viewBox="0 0 24 24"
@@ -110,57 +142,66 @@
                     </svg>
                   </button>
                 </li>
-              }
-            </ul>
-          } @else {
-            <p class="calendar-page__empty" data-testid="calendar-no-events">
-              {{ 'calendar.no_events' | translate }}
-            </p>
-          }
-
-          <form class="calendar-page__form" (submit)="onAddEvent($event)">
-            <h4 class="calendar-page__subheading">
-              {{ 'calendar.add_event' | translate }}
-            </h4>
-
-            <label class="calendar-page__field">
-              <span>{{ 'calendar.event_title_label' | translate }}</span>
-              <input
-                #eventTitleInput
-                type="text"
-                data-testid="calendar-event-title"
-                [value]="newEventTitle()"
-                [placeholder]="'calendar.event_title_placeholder' | translate"
-                (input)="onEventTitleInput($event)"
-              />
-            </label>
-
-            <label class="calendar-page__field">
-              <span>{{ 'calendar.event_color_label' | translate }}</span>
-              <select
-                data-testid="calendar-event-color"
-                [value]="newEventColor()"
-                (change)="onEventColorChange($event)"
-              >
-                @for (color of colors; track color.id) {
-                  <option [value]="color.value">
-                    {{ color.labelKey | translate }}
-                  </option>
                 }
-              </select>
-            </label>
+              </ul>
+              } @else {
+              <p
+                class="dcf-calendar-page__empty text-gray-500 dark:text-gray-100"
+                data-testid="calendar-no-events"
+              >
+                {{ 'calendarPage.no_events' | translate }}
+              </p>
+              }
 
-            <button
-              type="submit"
-              class="calendar-page__add"
-              data-testid="calendar-add-event"
-              [disabled]="!canAddEvent()"
-            >
-              {{ 'calendar.event_add' | translate }}
-            </button>
-          </form>
-        </aside>
-      </div>
+              <form
+                class="dcf-calendar-page__form"
+                (submit)="handleAddEvent($event)"
+              >
+                <h3 class="dcf-calendar-page__subheading">
+                  {{ 'calendarPage.add_event' | translate }}
+                </h3>
+                <label class="dcf-calendar-page__field">
+                  <span>
+                    {{ 'calendarPage.event_title_label' | translate }}
+                  </span>
+                  <input
+                    #eventTitleInput
+                    type="text"
+                    data-testid="calendar-event-title"
+                    [value]="newEventTitle()"
+                    [placeholder]="'calendarPage.event_title_placeholder' | translate"
+                    (input)="handleEventTitleInput($event)"
+                  />
+                </label>
+                <label class="dcf-calendar-page__field">
+                  <span>
+                    {{ 'calendarPage.event_color_label' | translate }}
+                  </span>
+                  <select
+                    data-testid="calendar-event-color"
+                    [value]="newEventColor()"
+                    (change)="handleEventColorChange($event)"
+                  >
+                    @for (color of colors; track color.id) {
+                    <option [value]="color.value">
+                      {{ color.labelKey | translate }}
+                    </option>
+                    }
+                  </select>
+                </label>
+                <button
+                  type="submit"
+                  class="dcf-calendar-page__add"
+                  data-testid="calendar-add-event"
+                  [disabled]="!canAddEvent()"
+                >
+                  {{ 'calendarPage.event_add' | translate }}
+                </button>
+              </form>
+            </aside>
+          </div>
+        </div>
+      </ngx-decaf-card>
     </ngx-decaf-container>
   </div>
 </ion-content>

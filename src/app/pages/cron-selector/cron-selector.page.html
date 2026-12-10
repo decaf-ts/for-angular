@@ -1,0 +1,25 @@
+<ion-content data-testid="cron-selector-page">
+  <div>
+    <ngx-decaf-container>
+      <ngx-decaf-card>
+        <ngx-decaf-card-title
+          data-testid="cron-selector-title"
+          content="cron_selector.title"
+          [translatable]="true"
+        />
+        <ngx-decaf-cron-builder
+          [cron]="medicationCron()"
+          [describeCron]="false"
+          (changeEvent)="handleCronChange($event)"
+        />
+        <p
+          class="mt-4 text-sm font-semibold"
+          data-testid="cron-selector-current"
+        >
+          {{ 'cron_selector.current_cron' | translate }}
+          <code>{{ medicationCron() }}</code>
+        </p>
+      </ngx-decaf-card>
+    </ngx-decaf-container>
+  </div>
+</ion-content>

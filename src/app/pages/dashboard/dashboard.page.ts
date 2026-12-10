@@ -1,40 +1,25 @@
-import { Component, OnInit } from '@angular/core';
-import { IonContent } from '@ionic/angular/standalone';
-import { HeaderComponent } from 'src/app/components/header/header.component';
-import { DashboardLayout } from 'src/app/layouts/Dashboard';
-import { ContainerComponent, LayoutComponent } from 'src/lib/components';
-import { NgxPageDirective } from 'src/lib/engine';
+/**
+ * @module app/pages/dashboard/dashboard.page
+ * @description Dashboard route rendering the metadata-driven dashboard layout.
+ */
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { IonContent } from '@ionic/angular';
+import '../../../lib/components';
+import { DcfContainerComponent } from '../../../lib/components';
+import { DcfCardComponent, DcfCardTitleComponent } from '../../../lib/components/card/card.component';
+import { DcfLayoutComponent } from '../../../lib/components/layout/layout.component';
+import { NgxRenderingEngine } from '../../../lib/engine/NgxRenderingEngine';
+import { DashboardLayout } from '../../layouts/DashboardLayout';
+
+/** Dashboard host for the end-to-end layout demonstration. */
 @Component({
   selector: 'app-dashboard',
   templateUrl: './dashboard.page.html',
-  styleUrls: ['./dashboard.page.scss'],
-  standalone: true,
-  imports: [HeaderComponent, ContainerComponent, IonContent, LayoutComponent],
+  styleUrl: './dashboard.page.scss',
+  imports: [IonContent, DcfCardComponent, DcfCardTitleComponent, DcfContainerComponent, DcfLayoutComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class DashboardPage extends NgxPageDirective implements OnInit {
-  users!: number;
-  incoming!: number;
-  tasks!: number;
-  lastUsage!: string;
-
-  constructor() {
-    super('DashboardPage');
-  }
-
-  async ngOnInit(): Promise<void> {
-    this.getData();
-    this.model = new DashboardLayout();
-    await super.initialize();
-  }
-
-  getData() {
-    this.users = this.random(120, 580);
-    this.incoming = this.random(15000, 58000);
-    this.tasks = this.random(3, 20);
-    this.lastUsage = new Date().toLocaleString();
-  }
-
-  private random(min: number, max: number): number {
-    return Math.floor(Math.random() * (max - min + 1)) + min;
-  }
+export class DashboardPage {
+  readonly model = new DashboardLayout();
+  readonly definition = NgxRenderingEngine.instance().getDecorators(this.model, {});
 }

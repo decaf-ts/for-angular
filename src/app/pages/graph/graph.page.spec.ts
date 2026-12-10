@@ -1,3 +1,5 @@
+import type { Mock, Mocked } from 'vitest';
+import { vi } from 'vitest';
 /**
  * @module for-angular/app/pages/graph/graph.page.spec
  * @summary Graph page save/rename, per-workflow run gate, and route-bound
@@ -43,13 +45,13 @@ const document = fixture as unknown as GraphWorkflowDocument;
 /** Builds a GraphPage without running the Angular injector. */
 function createPage(operation: string): {
   page: GraphPage;
-  saveDocument: jest.Mock;
-  configure: jest.Mock;
+  saveDocument: Mock;
+  configure: Mock;
   documentStore: GraphWorkflowDocumentStore;
 } {
   const page = Object.create(GraphPage.prototype) as GraphPage;
-  const saveDocument = jest.fn().mockResolvedValue(undefined);
-  const configure = jest.fn();
+  const saveDocument = vi.fn().mockResolvedValue(undefined);
+  const configure = vi.fn();
   const documentStore = new GraphWorkflowDocumentStore();
   documentStore.initialize(document);
   Object.assign(page as unknown as Record<string, unknown>, {
@@ -189,13 +191,13 @@ function injectedPage(runnable: boolean, engineAllows: boolean): GraphPage {
       {
         provide: GraphEngineCapabilityService,
         useValue: {
-          canRunWorkflowOn: jest.fn(() => engineAllows),
-          selectedEngineId: jest.fn(() => 'engine-a'),
+          canRunWorkflowOn: vi.fn(() => engineAllows),
+          selectedEngineId: vi.fn(() => 'engine-a'),
           engines: signal([]),
           workflows: signal([]),
-          load: jest.fn(),
-          getWorkflow: jest.fn(),
-          workflowSummary: jest.fn(),
+          load: vi.fn(),
+          getWorkflow: vi.fn(),
+          workflowSummary: vi.fn(),
         },
       },
     ],
@@ -217,18 +219,16 @@ function injectedPage(runnable: boolean, engineAllows: boolean): GraphPage {
  * @param summary - The catalogue row summary (or `undefined` when unlisted).
  * @return The constructed page.
  */
-function catalogPage(
-  summary: { workflowId: string; runnable?: boolean } | undefined,
-): GraphPage {
+function catalogPage(summary: { workflowId: string; runnable?: boolean } | undefined): GraphPage {
   TestBed.configureTestingModule({
     providers: [
       {
         provide: GraphExecutionService,
-        useValue: { backendAvailable: signal(true), checkBackend: jest.fn() },
+        useValue: { backendAvailable: signal(true), checkBackend: vi.fn() },
       },
-      { provide: GraphSaveService, useValue: { loadDocument: jest.fn(async () => undefined) } },
+      { provide: GraphSaveService, useValue: { loadDocument: vi.fn(async () => undefined) } },
       { provide: GraphAutoSaveService, useValue: {} },
-      { provide: GraphMutationDetectorService, useValue: { configure: jest.fn() } },
+      { provide: GraphMutationDetectorService, useValue: { configure: vi.fn() } },
       {
         provide: GraphWorkflowDocumentStore,
         useValue: new GraphWorkflowDocumentStore(),
@@ -238,18 +238,18 @@ function catalogPage(
       { provide: GraphWorkflowValidateClient, useValue: {} },
       {
         provide: GraphNodeCatalogService,
-        useValue: { manifests: signal([]), load: jest.fn() },
+        useValue: { manifests: signal([]), load: vi.fn() },
       },
       {
         provide: GraphEngineCapabilityService,
         useValue: {
-          canRunWorkflowOn: jest.fn(() => true),
-          selectedEngineId: jest.fn(() => 'dagster'),
+          canRunWorkflowOn: vi.fn(() => true),
+          selectedEngineId: vi.fn(() => 'dagster'),
           engines: signal([]),
           workflows: signal([]),
-          load: jest.fn(async () => undefined),
-          getWorkflow: jest.fn(async () => document),
-          workflowSummary: jest.fn(async () => summary),
+          load: vi.fn(async () => undefined),
+          getWorkflow: vi.fn(async () => document),
+          workflowSummary: vi.fn(async () => summary),
         },
       },
     ],
@@ -262,9 +262,7 @@ function catalogPage(
 
 /** Runs the page's private catalogue load and lets it settle. */
 async function loadCatalogue(page: GraphPage): Promise<void> {
-  await (
-    page as unknown as { catalogBackendWorkflowLoad(): Promise<void> }
-  ).catalogBackendWorkflowLoad();
+  await (page as unknown as { catalogBackendWorkflowLoad(): Promise<void> }).catalogBackendWorkflowLoad();
 }
 
 describe('GraphPage — per-workflow run gate (SAA-1359 D5)', () => {
@@ -340,27 +338,25 @@ describe('GraphPage — per-workflow run gate (SAA-1359 D5)', () => {
  * @param url - Route URL to activate (with or without a `runAllowed` query).
  * @return The harness, the routed page, and the rendered Run control.
  */
-async function mountGraphRoute(
-  url: string,
-): Promise<{
+async function mountGraphRoute(url: string): Promise<{
   harness: RouterTestingHarness;
   page: GraphPage;
   runButton: HTMLButtonElement;
 }> {
   const execution = {
     backendAvailable: signal<boolean | undefined>(true),
-    checkBackend: jest.fn(async () => undefined),
+    checkBackend: vi.fn(async () => undefined),
   };
   const capabilities = {
-    selectedEngineId: jest.fn(() => 'local'),
-    canRunWorkflowOn: jest.fn(() => true),
+    selectedEngineId: vi.fn(() => 'local'),
+    canRunWorkflowOn: vi.fn(() => true),
     canRunWorkflow: signal(true),
     canUpdateWorkflow: signal(true),
     canTestStep: signal(false),
     engineLabel: signal('local'),
-    load: jest.fn(async () => undefined),
-    getWorkflow: jest.fn(async () => undefined),
-    workflowSummary: jest.fn(async () => ({
+    load: vi.fn(async () => undefined),
+    getWorkflow: vi.fn(async () => undefined),
+    workflowSummary: vi.fn(async () => ({
       workflowId: 'fixture-manual-log',
       runnable: true,
     })),
@@ -371,13 +367,14 @@ async function mountGraphRoute(
     manifests: signal([]),
     status: signal('ready'),
     failure: signal(null),
-    load: jest.fn(async () => undefined),
-    refresh: jest.fn(async () => undefined),
+    load: vi.fn(async () => undefined),
+    refresh: vi.fn(async () => undefined),
+    reader: () => ({ get: () => undefined }),
   };
   const save = {
     saving: signal(false),
-    loadDocument: jest.fn(async () => undefined),
-    saveDocument: jest.fn(async () => undefined),
+    loadDocument: vi.fn(async () => undefined),
+    saveDocument: vi.fn(async () => undefined),
   };
 
   TestBed.configureTestingModule({
@@ -390,22 +387,22 @@ async function mountGraphRoute(
       provideRouter(
         [
           {
-            path: 'graph/read/:workflowId',
+            path: 'features/graph/read/:workflowId',
             component: GraphPage,
             data: { operation: 'read' },
           },
         ],
-        withComponentInputBinding(),
+        withComponentInputBinding()
       ),
       { provide: GraphExecutionService, useValue: execution },
       { provide: GraphSaveService, useValue: save },
       {
         provide: GraphAutoSaveService,
-        useValue: { enabled: signal(false), setEnabled: jest.fn() },
+        useValue: { enabled: signal(false), setEnabled: vi.fn() },
       },
       {
         provide: GraphMutationDetectorService,
-        useValue: { configure: jest.fn() },
+        useValue: { configure: vi.fn() },
       },
       {
         provide: GraphWorkflowDocumentStore,
@@ -419,16 +416,16 @@ async function mountGraphRoute(
       {
         provide: GraphHistoryService,
         useValue: {
-          setActiveWorkflow: jest.fn(),
-          canUndoFor: jest.fn(() => false),
-          canRedoFor: jest.fn(() => false),
-          undo: jest.fn(),
-          redo: jest.fn(),
+          setActiveWorkflow: vi.fn(),
+          canUndoFor: vi.fn(() => false),
+          canRedoFor: vi.fn(() => false),
+          undo: vi.fn(),
+          redo: vi.fn(),
         },
       },
       {
         provide: GraphKeyboardShortcutsService,
-        useValue: { configure: jest.fn(), attach: jest.fn(), detach: jest.fn() },
+        useValue: { configure: vi.fn(), attach: vi.fn(), detach: vi.fn() },
       },
       { provide: GRAPH_DEV_MODE, useValue: false },
     ],
@@ -453,7 +450,7 @@ async function mountGraphRoute(
 
   const page = harness.routeDebugElement?.componentInstance as GraphPage;
   const runButton = harness.fixture.nativeElement.querySelector(
-    'button.graph-float-btn--run',
+    'button.graph-float-btn--run'
   ) as HTMLButtonElement | null;
   if (!runButton) {
     throw new Error(`Run control not rendered for ${url}`);
@@ -468,9 +465,7 @@ describe('GraphPage — runAllowed route binding (SAA-1425 regression)', () => {
   });
 
   it('keeps Run enabled on /graph/read/:id when the route has no runAllowed input', async () => {
-    const { page, runButton } = await mountGraphRoute(
-      '/graph/read/fixture-manual-log',
-    );
+    const { page, runButton } = await mountGraphRoute('/features/graph/read/fixture-manual-log');
 
     expect(page.runAllowed()).toBe(true);
     expect(page.canRun()).toBe(true);
@@ -481,9 +476,7 @@ describe('GraphPage — runAllowed route binding (SAA-1425 regression)', () => {
   });
 
   it('keeps Run disabled when ?runAllowed=false is bound from the route', async () => {
-    const { page, runButton } = await mountGraphRoute(
-      '/graph/read/fixture-manual-log?runAllowed=false',
-    );
+    const { page, runButton } = await mountGraphRoute('/features/graph/read/fixture-manual-log?runAllowed=false');
 
     expect(page.runAllowed()).toBe(false);
     expect(page.canRun()).toBe(false);

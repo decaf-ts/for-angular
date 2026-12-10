@@ -1,167 +1,127 @@
-:host {
-  display: block;
+/* Page styles for the code-editor demo. Spacing/radius use the real --dcf
+   token vocabulary from src/assets/theme/variables.scss; font sizes use rem
+   literals like the upstream page. The CodeMirror surface is height:100% of
+   its host, so the page owns the editor's height: it is set through the
+   component's `className` input in the template, because the mount element is
+   created by the component and a selector in this stylesheet never reaches it. */
+
+.dcf-code-editor-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dcf-margin-medium);
 }
 
-.code-editor-page {
-  padding-bottom: var(--dcf-space-6);
+.dcf-code-editor-page__intro {
+  margin: 0;
+  max-width: 68ch;
+  font-size: 0.86rem;
+  line-height: 1.45;
 }
 
-.code-editor-page__intro {
-  margin-bottom: var(--dcf-space-4);
-
-  h2 {
-    margin: 0 0 var(--dcf-space-2);
-    font-size: var(--dcf-font-size-h2);
-    font-weight: 700;
-  }
-
-  p {
-    margin: 0;
-    color: var(--dcf-color-text-secondary);
-    font-size: var(--dcf-font-size-sm);
-    max-width: 68ch;
-  }
-}
-
-.code-editor-page__layout {
+.dcf-code-editor-page__layout {
   display: grid;
-  gap: var(--dcf-space-4);
-  grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr);
-
-  @media (max-width: 960px) {
-    grid-template-columns: minmax(0, 1fr);
-  }
+  grid-template-columns: minmax(0, 1.7fr) minmax(18rem, 1fr);
+  gap: var(--dcf-margin-medium);
+  align-items: start;
 }
 
-.code-editor-page__panel {
-  background: var(--dcf-color-surface);
-  border: 1px solid var(--dcf-color-border);
+.dcf-code-editor-page__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dcf-margin-small);
+  padding: var(--dcf-padding-medium);
+  border: 1px solid var(--dcf-color-gray-2, #d7dbe0);
   border-radius: var(--dcf-radius-md);
-  padding: var(--dcf-space-4);
+  background: var(--dcf-card-background, #ffffff);
+  min-width: 0;
 }
 
-.code-editor-page__toolbar {
+.dcf-code-editor-page__toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: var(--dcf-space-3);
-  margin-bottom: var(--dcf-space-3);
+  gap: var(--dcf-margin-small);
 }
 
-.code-editor-page__field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--dcf-space-2);
-  font-size: var(--dcf-font-size-sm);
-  font-weight: 600;
-
-  select {
-    border: 1px solid var(--dcf-color-outline);
-    border-radius: var(--dcf-radius-sm);
-    padding: var(--dcf-space-2);
-    font: inherit;
-    font-weight: 400;
-    background: var(--dcf-color-surface);
-    color: var(--dcf-color-text-primary);
-  }
+.dcf-code-editor-page__snippets {
+  margin-top: var(--dcf-margin-small);
 }
 
-.code-editor-page__reset {
-  border: 1px solid var(--dcf-color-primary);
-  background: transparent;
-  color: var(--dcf-color-primary);
-  border-radius: var(--dcf-radius-sm);
-  padding: var(--dcf-space-2) var(--dcf-space-4);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.code-editor-page__snippets {
-  margin-top: var(--dcf-space-4);
-
-  h3 {
-    margin: 0 0 var(--dcf-space-2);
-    font-size: var(--dcf-font-size-sm);
-    font-weight: 600;
-  }
-}
-
-.code-editor-page__snippet-list {
+.dcf-code-editor-page__snippet-list {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--dcf-space-2);
+  gap: var(--dcf-margin-xsmall);
 }
 
-.code-editor-page__snippet {
-  border: 1px solid var(--dcf-color-outline);
-  background: transparent;
-  color: var(--dcf-color-text-primary);
-  border-radius: var(--dcf-radius-sm);
-  padding: var(--dcf-space-1) var(--dcf-space-3);
-  font-size: var(--dcf-font-size-sm);
-  cursor: pointer;
+.dcf-code-editor-page__section-title {
+  margin: 0 0 var(--dcf-margin-xsmall);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
-.code-editor-page__status {
+.dcf-code-editor-page__status {
+  background: var(--dcf-content-background, #f3f5f7);
+}
+
+.dcf-code-editor-page__stats {
+  display: flex;
+  gap: var(--dcf-margin-large);
+  margin: 0;
+}
+
+.dcf-code-editor-page__stats div {
   display: flex;
   flex-direction: column;
-  gap: var(--dcf-space-3);
-
-  h3 {
-    margin: 0;
-    font-size: var(--dcf-font-size-sm);
-    font-weight: 700;
-  }
+  gap: 0.15rem;
 }
 
-.code-editor-page__stats {
-  display: flex;
-  gap: var(--dcf-space-5);
+.dcf-code-editor-page__stats dt {
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.dcf-code-editor-page__stats dd {
   margin: 0;
-
-  dt {
-    font-size: var(--dcf-font-size-caption);
-    color: var(--dcf-color-text-secondary);
-    text-transform: uppercase;
-  }
-
-  dd {
-    margin: 0;
-    font-size: var(--dcf-font-size-h3);
-    font-weight: 700;
-  }
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--dcf-color-text, #1f2933);
+  font-variant-numeric: tabular-nums;
 }
 
-.code-editor-page__syntax {
+.dcf-code-editor-page__syntax,
+.dcf-code-editor-page__empty {
   margin: 0;
-  font-size: var(--dcf-font-size-sm);
-  color: var(--dcf-color-text-secondary);
+  font-size: 0.86rem;
 }
 
-.code-editor-page__syntax--ok {
-  color: #00796b;
+.dcf-code-editor-page__syntax--ok {
+  color: var(--dcf-color-primary, #5b2ecc);
   font-weight: 600;
 }
 
-.code-editor-page__syntax--error {
-  color: var(--dcf-color-danger);
+.dcf-code-editor-page__syntax--error {
+  color: var(--dcf-color-danger, #dc2626);
   font-weight: 600;
 }
 
-.code-editor-page__emitted {
+.dcf-code-editor-page__emitted {
+  max-height: 320px;
   margin: 0;
-  padding: var(--dcf-space-3);
-  background: var(--dcf-color-surface-subtle);
+  padding: var(--dcf-padding-small);
+  border: 1px solid var(--dcf-color-gray-2, #d7dbe0);
   border-radius: var(--dcf-radius-sm);
-  font-size: var(--dcf-font-size-sm);
+  background: var(--dcf-card-background, #ffffff);
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+  font-size: 0.8125rem;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  max-height: 320px;
   overflow: auto;
 }
 
-.code-editor-page__empty {
-  margin: 0;
-  color: var(--dcf-color-text-secondary);
-  font-size: var(--dcf-font-size-sm);
+@media (max-width: 1100px) {
+  .dcf-code-editor-page__layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

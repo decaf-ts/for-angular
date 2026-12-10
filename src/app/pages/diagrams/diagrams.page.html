@@ -1,30 +1,45 @@
-<app-header title="{{ 'diagrams.title' | translate }}" />
-
-<ion-content fullscreen="true" [scrollY]="true">
-  <main class="diagrams-page">
+<ion-content data-testid="diagrams-page">
+  <div class="p-4 md:p-6">
     <ngx-decaf-container>
-      <header class="diagrams-page__intro">
-        <h2>{{ 'diagrams.title' | translate }}</h2>
-        <p>{{ 'diagrams.intro' | translate }}</p>
-      </header>
+      <ngx-decaf-card>
+        <ngx-decaf-card-title
+          data-testid="diagrams-title"
+          content="diagramsPage.title"
+          [translatable]="true"
+        />
+        <ngx-decaf-card-description
+          content="diagramsPage.intro"
+          [translatable]="true"
+        />
 
-      <section class="diagrams-page__panel">
-        <div class="diagrams-page__meta">
-          <strong>{{ 'diagrams.workflow_name' | translate }}</strong>
-          <span>{{ 'diagrams.node_count' | translate: { count: nodeCount } }}</span>
-          <span>{{ 'diagrams.edge_count' | translate: { count: edgeCount } }}</span>
+        <div
+          class="mb-3 flex flex-wrap items-baseline gap-3 text-theme-sm text-gray-500 dark:text-gray-400"
+        >
+          <ngx-decaf-card-meta>
+            {{ 'diagramsPage.workflowName' | translate }}
+          </ngx-decaf-card-meta>
+          <ngx-decaf-card-meta>
+            {{ 'diagramsPage.nodeCount' | translate: { count: nodeCount } }}
+          </ngx-decaf-card-meta>
+          <ngx-decaf-card-meta>
+            {{ 'diagramsPage.edgeCount' | translate: { count: edgeCount } }}
+          </ngx-decaf-card-meta>
         </div>
 
-        <div class="diagrams-page__canvas">
+        <div
+          class="diagrams-page__canvas relative h-[560px] min-h-[420px] overflow-hidden rounded-md"
+        >
           <app-graph-renderer
             data-testid="diagrams-canvas"
             [graphRoot]="workflowRoot"
-            [availableNodes]="manifests"
+            [availableNodes]="manifests()"
           />
         </div>
-
-        <p class="diagrams-page__legend">{{ 'diagrams.legend' | translate }}</p>
-      </section>
+        <ngx-decaf-card-description
+          content="diagramsPage.legend"
+          [translatable]="true"
+        />
+      </ngx-decaf-card>
     </ngx-decaf-container>
-  </main>
+  </div>
 </ion-content>

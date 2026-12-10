@@ -1,19 +1,25 @@
-main {
+.dcf-login-page {
   display: flex;
   justify-content: center;
-  height: 100vh;
+  min-height: 100vh;
   padding-top: 15vh;
+
   #dcf-logo {
     display: flex;
     justify-content: center;
-    margin-bottom: 4rem !important;
-    ion-img {
+    margin-bottom: 2rem;
+
+    img {
       max-width: 310px;
       min-width: 220px;
+      height: auto;
     }
   }
+
   .dcf-card-container {
+    width: 100%;
     max-width: 95vw;
+
     @media (min-width: 420px) {
       max-width: 400px;
     }

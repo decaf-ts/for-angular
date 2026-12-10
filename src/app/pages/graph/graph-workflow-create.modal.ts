@@ -14,10 +14,10 @@ import {
   IonModal,
   IonTitle,
   IonToolbar,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
-import { ModelRendererComponent } from 'src/lib/components';
-import type { IBaseCustomEvent } from 'src/lib/engine';
+import { DcfRendererComponent } from 'src/lib/components';
+import type { IBaseCustomEvent } from 'src/lib/shared/interfaces';
 import {
   GraphWorkflowFormModel,
   GRAPH_WORKFLOW_PRIVATE_NAMESPACE,
@@ -52,7 +52,7 @@ export interface GraphWorkflowCreateResult {
     IonButtons,
     IonButton,
     IonContent,
-    ModelRendererComponent,
+    DcfRendererComponent,
   ],
   templateUrl: './graph-workflow-create.modal.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

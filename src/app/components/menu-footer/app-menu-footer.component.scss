@@ -1,0 +1,8 @@
+/**
+ * Component-owned styling. Visual contract lives in `theme.ts` Tailwind utilities; this
+ * stylesheet only guarantees the icon inherits the button's current color in both palettes.
+ */
+:host {
+  display: block;
+  width: 100%;
+}

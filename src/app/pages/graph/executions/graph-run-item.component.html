@@ -1,4 +1,4 @@
-@if (item) {
+@if (row(); as item) {
   <div
     class="graph-run-item"
     role="listitem"
@@ -11,16 +11,16 @@
     </div>
     <div class="graph-run-item__content">
       <p class="graph-run-item__status">
-        {{ item.status }}
+        {{ item['status'] }}
       </p>
       <span class="graph-run-item__meta">
-        {{ locale + '.createdAt.label' | translate }}: {{ item.createdAt }}
+        {{ locale() + '.createdAt.label' | translate }}: {{ item['createdAt'] }}
       </span>
     </div>
     <div class="graph-run-item__actions">
       <ion-button
         (click)="replay($event)"
-        [attr.aria-label]="locale + '.replay' | translate"
+        [attr.aria-label]="locale() + '.replay' | translate"
         fill="clear"
         shape="round"
         color="primary"
@@ -30,11 +30,11 @@
           color="primary"
         />
       </ion-button>
-      @if (deletable) {
+      @if (deletable()) {
         <ion-button
           class="graph-run-item__delete"
           (click)="remove($event)"
-          [attr.aria-label]="locale + '.delete' | translate"
+          [attr.aria-label]="locale() + '.delete' | translate"
           fill="clear"
           shape="round"
           color="danger"

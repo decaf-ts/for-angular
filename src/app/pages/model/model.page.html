@@ -1,41 +1,80 @@
-<app-header
-  [model]="model"
-  [title]="modelName + ' ' + (operation ? operation : ' List')"
-  [operation]="operation"
-  [modelId]="modelId"
-/>
+<ion-content data-testid="model-page">
+  <div class="dcf-model-page">
+    <div class="dcf-page-container">
+      <ngx-decaf-card>
+        @if (errorMessage()) {
+        <div
+          data-testid="error-state"
+          class="p-8 text-center"
+        >
+          <h2 class="text-2xl font-bold text-red-600 mb-2">404 - Not Found</h2>
+          <p
+            data-testid="error-message"
+            class="text-gray-600 dark:text-gray-400"
+          >
+            {{ errorMessage() }}
+          </p>
+        </div>
+        } @else if (isList()) {
+        <div
+          class="space-y-6"
+          data-testid="list-view"
+        >
+          <div
+            class="flex justify-between items-center pb-4 border-b border-gray-200 dark:border-gray-700"
+          >
+            <h1
+              class="text-2xl font-bold text-gray-900 dark:text-white"
+              data-testid="page-title"
+            >
+              {{ resolvedModelName }}
+            </h1>
+          </div>
 
-<ion-content [fullscreen]="true">
-  <main>
-    <ngx-decaf-container>
-      <ngx-decaf-card [title]="pageTitle | translate">
-        @if(model) { @if(!operation) {
-        <ngx-decaf-list
-          [model]="model"
-          [operation]="operation"
-          [createButton]="true"
-          type="infinite"
-          [operations]="['create', 'read', 'update', 'delete']"
-          (listenEvent)="handleEvent($event)"
-        />
-        } @else { @if(!errorMessage) {
-        <ngx-decaf-model-renderer
-          [model]="model"
-          (listenEvent)="handleEvent($event)"
-          [globals]="{operation: operation, operations, modelId, allowClear: false}"
-        />
+          <ngx-decaf-list
+            data-testid="list-container"
+            [model]="listModel()"
+            [operations]="allowedOperations"
+            type="infinite"
+            [createButton]="true"
+            [searchbarHeight]="'40px'"
+            [route]="'/model/' + resolvedModelName"
+            [item]="{ tag: listMetadata?.tag }"
+            [mapper]="listMetadata?.mapper ?? {}"
+            (createEvent)="onCreateClick()"
+          />
+        </div>
         } @else {
-        <ngx-decaf-empty-state
-          [model]="model"
-          title="404 - Not Found"
-          iconColor="danger"
-          icon="ti-mood-sad"
-          [subtitle]="'errors.not_found' | translate:{'0': pk, '1': modelId, '2': modelName}"
-        />
-        } } } @else {
-        <div>No Model</div>
+        <div
+          class="space-y-6"
+          data-testid="form-view"
+        >
+          <div
+            class="flex justify-between items-center pb-4 border-b border-gray-200 dark:border-gray-700"
+          >
+            <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+              {{ resolvedModelName }} {{ pageOperation | uppercase }}
+            </h1>
+          </div>
+
+          @if (loading()) {
+          <div
+            data-testid="loading-state"
+            class="py-12 text-center text-gray-500"
+          >
+            <span>Loading...</span>
+          </div>
+          } @else if (model()) {
+          <ngx-decaf-renderer
+            [model]="model()"
+            [operation]="operation()"
+            [modelId]="currentModelId"
+            [globals]="{ operation: operation(), operations: allowedOperations, modelId: currentModelId, allowClear: false }"
+          />
+          }
+        </div>
         }
       </ngx-decaf-card>
-    </ngx-decaf-container>
-  </main>
+    </div>
+  </div>
 </ion-content>

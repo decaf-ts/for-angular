@@ -1,3 +1,5 @@
+import type { Mock, Mocked } from 'vitest';
+import { vi } from 'vitest';
 /**
  * @module for-angular/app/pages/graph/list/workflow-list.page.spec
  * @summary SAA-68 D1 workflow list page contract.
@@ -6,15 +8,30 @@
  * and the display mapper, and routes the create action to `/graph/create`.
  */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Component, input } from '@angular/core';
 import { provideRouter, Router } from '@angular/router';
-import { NavController } from '@ionic/angular/standalone';
+import { NavController } from '@ionic/angular';
 import { TranslateLoader, TranslateModule, TranslateService } from '@ngx-translate/core';
+import { AppCardTitleComponent } from 'src/app/components/card-title/card-title.component';
 import { GraphListService, type GraphWorkflowSummary } from 'src/app/services/graph-list/graph-list.service';
 import { GraphEngineCapabilityService } from 'src/diagrams/components/graph/capabilities';
 import { I18nFakeLoader } from 'src/lib/i18n';
 import en from '../../../../assets/i18n/en.json';
 import pt from '../../../../assets/i18n/pt.json';
 import { WorkflowListPage } from './workflow-list.page';
+
+/** Keeps the unrelated create header out of the workflow-row integration fixture. */
+@Component({ selector: 'app-card-title', standalone: true, template: '' })
+class CardTitleTestHost {
+  readonly locale = input('');
+  readonly route = input('');
+  readonly title = input('');
+  readonly subtitle = input('');
+  readonly allowCreate = input(false);
+  readonly hideCreate = input(false);
+  readonly createTitle = input('');
+  readonly createButton = input<unknown>();
+}
 
 const rows: GraphWorkflowSummary[] = [
   { workflowId: 'wf-1', name: 'Text Pipeline', updatedAt: '2026-01-02T00:00:00.000Z' },
@@ -29,10 +46,10 @@ interface CapabilityFake {
   canCreateWorkflow: () => boolean;
   canBrowseWorkflows: () => boolean;
   failure: () => { kind: string; message: string } | null;
-  load: jest.Mock;
-  refresh: jest.Mock;
-  listWorkflows: jest.Mock;
-  selectEngine: jest.Mock;
+  load: Mock;
+  refresh: Mock;
+  listWorkflows: Mock;
+  selectEngine: Mock;
   canRunWorkflow: () => boolean;
   canRunListedWorkflow: (row?: { runnable?: boolean }) => boolean;
 }
@@ -46,10 +63,10 @@ function capabilityFake(overrides: Partial<CapabilityFake> = {}): CapabilityFake
     canCreateWorkflow: () => true,
     canBrowseWorkflows: () => true,
     failure: () => null,
-    load: jest.fn().mockResolvedValue(undefined),
-    refresh: jest.fn().mockResolvedValue(undefined),
-    listWorkflows: jest.fn().mockResolvedValue([]),
-    selectEngine: jest.fn(),
+    load: vi.fn().mockResolvedValue(undefined),
+    refresh: vi.fn().mockResolvedValue(undefined),
+    listWorkflows: vi.fn().mockResolvedValue([]),
+    selectEngine: vi.fn(),
     canRunWorkflow: () => true,
     canRunListedWorkflow: (row?: { runnable?: boolean }) => row?.runnable !== false,
     ...overrides,
@@ -58,16 +75,16 @@ function capabilityFake(overrides: Partial<CapabilityFake> = {}): CapabilityFake
 
 /** Builds the page with mocked list service, router, and optional capabilities. */
 function createPage(
-  listWorkflows: jest.Mock = jest.fn().mockResolvedValue(rows),
+  listWorkflows: Mock = vi.fn().mockResolvedValue(rows),
   capabilities?: CapabilityFake
 ): {
   page: WorkflowListPage;
-  service: { listWorkflows: jest.Mock };
-  router: { navigate: jest.Mock };
+  service: { listWorkflows: Mock };
+  router: { navigate: Mock };
   capabilities?: CapabilityFake;
 } {
   const service = { listWorkflows };
-  const router = { navigate: jest.fn().mockResolvedValue(true) };
+  const router = { navigate: vi.fn().mockResolvedValue(true) };
   const page = new WorkflowListPage(
     service as unknown as GraphListService,
     router as unknown as Router,
@@ -84,6 +101,15 @@ describe('WorkflowListPage — workflow list (SAA-68 D1)', () => {
 
     expect(service.listWorkflows).toHaveBeenCalledTimes(1);
     expect(page.workflows()).toEqual(rows);
+  });
+
+  it('keeps an empty fallback when the legacy workflow request fails', async () => {
+    const { page, service } = createPage(vi.fn().mockRejectedValue(new Error('backend offline')));
+
+    await expect(page.ngOnInit()).resolves.toBeUndefined();
+
+    expect(service.listWorkflows).toHaveBeenCalledTimes(1);
+    expect(page.workflows()).toEqual([]);
   });
 
   it('refreshes the workflow rows on page entry', async () => {
@@ -116,7 +142,7 @@ describe('WorkflowListPage — workflow list (SAA-68 D1)', () => {
 
     await page.onCreate();
 
-    expect(router.navigate).toHaveBeenCalledWith(['/graph/create']);
+    expect(router.navigate).toHaveBeenCalledWith(['/features/graph/create']);
   });
 
   it('binds the loaded rows to the list as custom-source data', async () => {
@@ -124,7 +150,7 @@ describe('WorkflowListPage — workflow list (SAA-68 D1)', () => {
 
     await page.ngOnInit();
 
-    const list = { data: undefined as unknown, refresh: jest.fn() };
+    const list = { data: undefined as unknown, refresh: vi.fn() };
     page.list = list as unknown as typeof page.list;
     await page.ngAfterViewInit();
 
@@ -136,7 +162,7 @@ describe('WorkflowListPage — workflow list (SAA-68 D1)', () => {
 describe('WorkflowListPage — engine capability catalogue (SAA-707)', () => {
   it('loads the manifest then the engine catalogue rows when the engine can browse', async () => {
     const capabilities = capabilityFake({
-      listWorkflows: jest
+      listWorkflows: vi
         .fn()
         .mockResolvedValue([{ workflowId: 'cat-1', name: 'Catalogue One' }, { workflowId: 'cat-2' }]),
     });
@@ -170,7 +196,7 @@ describe('WorkflowListPage — engine capability catalogue (SAA-707)', () => {
   it('still loads legacy rows when the manifest load fails', async () => {
     const capabilities = capabilityFake({
       canBrowseWorkflows: () => false,
-      load: jest.fn().mockRejectedValue(new Error('backend down')),
+      load: vi.fn().mockRejectedValue(new Error('backend down')),
     });
     const { page, service } = createPage(undefined, capabilities);
 
@@ -181,8 +207,8 @@ describe('WorkflowListPage — engine capability catalogue (SAA-707)', () => {
   });
 
   it('re-selects the engine and reloads its catalogue on engine change', async () => {
-    const listWorkflows = jest.fn().mockResolvedValue([{ workflowId: 'wf-b' }]);
-    const selectEngine = jest.fn();
+    const listWorkflows = vi.fn().mockResolvedValue([{ workflowId: 'wf-b' }]);
+    const selectEngine = vi.fn();
     const capabilities = capabilityFake({ listWorkflows, selectEngine });
     const { page } = createPage(undefined, capabilities);
 
@@ -204,7 +230,7 @@ describe('WorkflowListPage — engine capability catalogue (SAA-707)', () => {
   });
 
   it('retries the manifest and reloads the rows on onRetry', async () => {
-    const refresh = jest.fn().mockResolvedValue(undefined);
+    const refresh = vi.fn().mockResolvedValue(undefined);
     const capabilities = capabilityFake({ refresh });
     const { page } = createPage(undefined, capabilities);
 
@@ -215,7 +241,7 @@ describe('WorkflowListPage — engine capability catalogue (SAA-707)', () => {
   });
 
   it('keeps the legacy fallback when the retry fails', async () => {
-    const refresh = jest.fn().mockRejectedValue(new Error('still down'));
+    const refresh = vi.fn().mockRejectedValue(new Error('still down'));
     const capabilities = capabilityFake({
       refresh,
       canBrowseWorkflows: () => false,
@@ -263,7 +289,7 @@ describe('WorkflowListPage — engine capability catalogue (SAA-707)', () => {
     const second = createPage(undefined, allowed);
 
     await second.page.onCreate();
-    expect(second.router.navigate).toHaveBeenCalledWith(['/graph/create']);
+    expect(second.router.navigate).toHaveBeenCalledWith(['/features/graph/create']);
   });
 
   it('defaults the create gate to allowed when no capability service is bound', async () => {
@@ -271,7 +297,7 @@ describe('WorkflowListPage — engine capability catalogue (SAA-707)', () => {
 
     await page.onCreate();
 
-    expect(router.navigate).toHaveBeenCalledWith(['/graph/create']);
+    expect(router.navigate).toHaveBeenCalledWith(['/features/graph/create']);
   });
 });
 
@@ -305,7 +331,7 @@ describe('WorkflowListPage — per-row run gate (SAA-1359 D5)', () => {
   /** Mounts the real page with the engine catalogue serving the given rows. */
   async function renderPage(rows: GraphWorkflowSummary[]): Promise<WorkflowListPage> {
     const capabilities = capabilityFake({
-      listWorkflows: jest.fn().mockResolvedValue(rows),
+      listWorkflows: vi.fn().mockResolvedValue(rows),
     });
     TestBed.configureTestingModule({
       imports: [
@@ -319,17 +345,21 @@ describe('WorkflowListPage — per-row run gate (SAA-1359 D5)', () => {
         {
           provide: NavController,
           useValue: {
-            navigateRoot: jest.fn(),
-            navigateForward: jest.fn(),
-            navigateBack: jest.fn(),
+            navigateRoot: vi.fn(),
+            navigateForward: vi.fn(),
+            navigateBack: vi.fn(),
           },
         },
         {
           provide: GraphListService,
-          useValue: { listWorkflows: jest.fn().mockResolvedValue([]) },
+          useValue: { listWorkflows: vi.fn().mockResolvedValue([]) },
         },
         { provide: GraphEngineCapabilityService, useValue: capabilities },
       ],
+    });
+    TestBed.overrideComponent(WorkflowListPage, {
+      remove: { imports: [AppCardTitleComponent] },
+      add: { imports: [CardTitleTestHost] },
     });
 
     fixture = TestBed.createComponent(WorkflowListPage);
@@ -338,10 +368,6 @@ describe('WorkflowListPage — per-row run gate (SAA-1359 D5)', () => {
     // the real page, whose catalogue arrives before `ngAfterViewInit` refreshes
     // the list.
     await fixture.componentInstance.loadWorkflows();
-    fixture.detectChanges();
-    await fixture.whenStable();
-    fixture.detectChanges();
-    await fixture.whenStable();
     fixture.detectChanges();
     return fixture.componentInstance;
   }
@@ -354,28 +380,31 @@ describe('WorkflowListPage — per-row run gate (SAA-1359 D5)', () => {
    * have to settle before the row is asserted.
    */
   async function renderedRow(name: string): Promise<HTMLElement> {
-    for (let attempt = 0; attempt < 50; attempt += 1) {
-      fixture.detectChanges();
-      await fixture.whenStable();
+    try {
+      return await vi.waitFor(
+        () => {
+          fixture.detectChanges();
+          const rows = Array.from(fixture.nativeElement.querySelectorAll('.graph-workflow-item')) as HTMLElement[];
+          const row = rows.find((candidate) => candidate.textContent?.includes(name));
+          expect(row).toBeTruthy();
+          const run = runButton(row!);
+          const disabled = (run as unknown as { disabled?: unknown }).disabled === true;
+          const ariaDisabled = run.getAttribute('aria-disabled');
+          const labelled = !!run.shadowRoot?.querySelector('button.button-native')?.getAttribute('aria-label');
+          expect(labelled).toBe(true);
+          expect(disabled ? ariaDisabled === 'true' : ariaDisabled !== 'true').toBe(true);
+          return row!;
+        },
+        { timeout: 2000, interval: 10 }
+      );
+    } catch {
       const rows = Array.from(fixture.nativeElement.querySelectorAll('.graph-workflow-item')) as HTMLElement[];
-      const row = rows.find((candidate) => candidate.textContent?.includes(name));
-      if (row) {
-        const run = runButton(row);
-        const disabled = (run as unknown as { disabled?: unknown }).disabled === true;
-        const ariaDisabled = run.getAttribute('aria-disabled');
-        const labelled = !!run.getAttribute('aria-label');
-        if (labelled && (disabled ? ariaDisabled === 'true' : ariaDisabled !== 'true')) {
-          return row;
-        }
-      }
-      await new Promise((resolve) => setTimeout(resolve, 10));
+      throw new Error(
+        `row "${name}" not rendered; rows=${JSON.stringify(
+          rows.map((candidate) => candidate.textContent?.trim())
+        )}; pageRows=${JSON.stringify(fixture.componentInstance.workflows())}`
+      );
     }
-    const rows = Array.from(fixture.nativeElement.querySelectorAll('.graph-workflow-item')) as HTMLElement[];
-    throw new Error(
-      `row "${name}" not rendered; rows=${JSON.stringify(
-        rows.map((candidate) => candidate.textContent?.trim())
-      )}; pageRows=${JSON.stringify(fixture.componentInstance.workflows())}`
-    );
   }
 
   /** The row's Run control (second action button: runs, run, edit). */
@@ -399,39 +428,35 @@ describe('WorkflowListPage — per-row run gate (SAA-1359 D5)', () => {
     const translate = TestBed.inject(TranslateService);
     const seededRow = await renderedRow('Seeded fixture');
     const run = runButton(seededRow);
+    const runControl = run.shadowRoot?.querySelector('button.button-native') as HTMLElement;
     expect(run.hasAttribute('disabled')).toBe(true);
     expect(run.getAttribute('aria-disabled')).toBe('true');
-    expect(run.getAttribute('aria-label')).toBe(
-      translate.instant('graph.workflows.runBlockedReadOnly')
-    );
-    expect(run.getAttribute('title')).toBe(
-      translate.instant('graph.workflows.runBlockedReadOnly')
-    );
-    expect(run.getAttribute('aria-label')).not.toBe(
-      translate.instant('graph.workflows.runBlocked')
-    );
-    expect(run.getAttribute('aria-label')).not.toBe(translate.instant('graph.workflows.run'));
-    expect(run.getAttribute('aria-label')?.trim()).not.toBe('');
+    expect(runControl.getAttribute('aria-label')).toBe(translate.instant('graph.workflows.runBlockedReadOnly'));
+    expect(run.getAttribute('title')).toBe(translate.instant('graph.workflows.runBlockedReadOnly'));
+    expect(runControl.getAttribute('aria-label')).not.toBe(translate.instant('graph.workflows.runBlocked'));
+    expect(runControl.getAttribute('aria-label')).not.toBe(translate.instant('graph.workflows.run'));
+    expect(runControl.getAttribute('aria-label')?.trim()).not.toBe('');
   });
 
   it('keeps Run enabled and named for a runnable:true catalogue row', async () => {
     await renderPage(catalogueRows);
     const translate = TestBed.inject(TranslateService);
     const run = runButton(await renderedRow('Deployed job'));
+    const runControl = run.shadowRoot?.querySelector('button.button-native') as HTMLElement;
 
     expect(run.hasAttribute('disabled')).toBe(false);
     expect(run.getAttribute('aria-disabled')).not.toBe('true');
-    expect(run.getAttribute('aria-label')).toBe(translate.instant('graph.workflows.run'));
+    expect(runControl.getAttribute('aria-label')).toBe(translate.instant('graph.workflows.run'));
   });
 
   it('keeps a runnable:false row from opening the autorun editor', async () => {
     const page = await renderPage(catalogueRows);
-    const navigate = jest.spyOn(TestBed.inject(Router) as unknown as { navigate: jest.Mock }, 'navigate');
+    const navigate = vi.spyOn(TestBed.inject(Router) as unknown as { navigate: Mock }, 'navigate');
     const run = runButton(await renderedRow('Seeded fixture'));
 
     run.click();
 
-    expect(navigate).not.toHaveBeenCalledWith(['/graph/read/fixture-manual-log'], {
+    expect(navigate).not.toHaveBeenCalledWith(['/features/graph/read/fixture-manual-log'], {
       queryParams: expect.objectContaining({ autorun: '1' }),
     });
     expect(page.workflows()[0].runnable).toBe(false);
@@ -452,40 +477,44 @@ describe('Per-workflow run-block i18n strings (SAA-1359 D5)', () => {
     ['pt', pt],
   ] as const;
 
-  it.each(locales)(
-    'ships a workflow-specific read-only explanation in %s',
-    (_locale, translations) => {
-      const workflows = translations.graph.workflows as {
-        run: string;
-        runBlocked: string;
-        runBlockedReadOnly: string;
-      };
+  it.each(locales)('ships a workflow-specific read-only explanation in %s', (_locale, translations) => {
+    const workflows = (
+      translations as unknown as {
+        graph: {
+          workflows: {
+            run: string;
+            runBlocked: string;
+            runBlockedReadOnly: string;
+          };
+        };
+      }
+    ).graph.workflows;
 
-      expect(workflows.runBlockedReadOnly.trim()).not.toBe('');
-      expect(workflows.runBlockedReadOnly).not.toBe(workflows.runBlocked);
-      expect(workflows.runBlockedReadOnly).not.toBe(workflows.run);
-      expect(workflows.runBlockedReadOnly.toLowerCase()).toMatch(
-        /read-only|leitura/,
-      );
-      expect(workflows.runBlockedReadOnly.toLowerCase()).toMatch(
-        /canonical|canónico/,
-      );
-    },
-  );
+    expect(workflows.runBlockedReadOnly.trim()).not.toBe('');
+    expect(workflows.runBlockedReadOnly).not.toBe(workflows.runBlocked);
+    expect(workflows.runBlockedReadOnly).not.toBe(workflows.run);
+    expect(workflows.runBlockedReadOnly.toLowerCase()).toMatch(/read-only|leitura/);
+    expect(workflows.runBlockedReadOnly.toLowerCase()).toMatch(/canonical|canónico/);
+  });
 
-  it.each(locales)(
-    'ships the picker per-row and engine-level run blocks in %s',
-    (_locale, translations) => {
-      const picker = translations.graph.engines.picker as {
-        run: string;
-        runBlocked: string;
-        runBlockedReadOnly: string;
-      };
+  it.each(locales)('ships the picker per-row and engine-level run blocks in %s', (_locale, translations) => {
+    const picker = (
+      translations as unknown as {
+        graph: {
+          engines: {
+            picker: {
+              run: string;
+              runBlocked: string;
+              runBlockedReadOnly: string;
+            };
+          };
+        };
+      }
+    ).graph.engines.picker;
 
-      expect(picker.runBlocked.trim()).not.toBe('');
-      expect(picker.runBlockedReadOnly.trim()).not.toBe('');
-      expect(picker.runBlockedReadOnly).not.toBe(picker.runBlocked);
-      expect(picker.runBlocked).not.toBe(picker.run);
-    },
-  );
+    expect(picker.runBlocked.trim()).not.toBe('');
+    expect(picker.runBlockedReadOnly.trim()).not.toBe('');
+    expect(picker.runBlockedReadOnly).not.toBe(picker.runBlocked);
+    expect(picker.runBlocked).not.toBe(picker.run);
+  });
 });

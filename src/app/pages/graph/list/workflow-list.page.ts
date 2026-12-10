@@ -1,16 +1,13 @@
 import { AfterViewInit, Component, OnInit, ViewChild, computed, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { IonContent, IonSelect, IonSelectOption } from '@ionic/angular/standalone';
+import { IonContent, IonSelect, IonSelectOption } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AppCardTitleComponent } from 'src/app/components/card-title/card-title.component';
-import { ContainerComponent } from 'src/lib/components';
-import { ListComponent } from 'src/lib/components/list/list.component';
-import { KeyValue } from 'src/lib/engine';
+import { DcfContainerComponent } from 'src/lib/components';
+import { DcfListComponent } from 'src/lib/components/list/list.component';
+import type { KeyValue } from 'src/lib/shared/types';
 import { GraphWorkflowListModel } from 'src/app/models/GraphListModels';
-import {
-  GraphListService,
-  GraphWorkflowSummary,
-} from 'src/app/services/graph-list/graph-list.service';
+import { GraphListService, GraphWorkflowSummary } from 'src/app/services/graph-list/graph-list.service';
 import { GraphEngineCapabilityService } from 'src/diagrams/components/graph/capabilities';
 import { GraphWorkflowItemComponent } from './graph-workflow-item.component';
 
@@ -41,12 +38,12 @@ import { GraphWorkflowItemComponent } from './graph-workflow-item.component';
     IonSelectOption,
     AppCardTitleComponent,
     TranslatePipe,
-    ListComponent,
-    ContainerComponent,
+    DcfListComponent,
+    DcfContainerComponent,
   ],
 })
 export class WorkflowListPage implements OnInit, AfterViewInit {
-  @ViewChild(ListComponent) list?: ListComponent;
+  @ViewChild(DcfListComponent) list?: DcfListComponent<GraphWorkflowListModel>;
 
   /** i18n key prefix for this page. */
   readonly locale = 'graph.workflows';
@@ -58,6 +55,8 @@ export class WorkflowListPage implements OnInit, AfterViewInit {
   readonly subtitle = `${this.locale}.subtitle`;
   /** UI list metadata (custom item tag + icon). */
   readonly listModel = new GraphWorkflowListModel();
+  /** Empty state key path matching the app catalog's scalar `graph.workflows.empty` key. */
+  readonly emptyOptions = { title: 'empty', subtitle: '' };
   /** Workflow rows loaded from the engine catalogue or the legacy endpoint. */
   readonly workflows = signal<GraphWorkflowSummary[]>([]);
   /** Whether the rows came from the selected engine's catalogue. */
@@ -72,17 +71,11 @@ export class WorkflowListPage implements OnInit, AfterViewInit {
   /** Served engine descriptors, for the engine selector. */
   readonly engines = computed(() => this.capabilities?.engines() ?? []);
   /** The selected engine id, or an empty string before a manifest arrives. */
-  readonly selectedEngineId = computed(
-    () => this.capabilities?.selectedEngineId() ?? ''
-  );
+  readonly selectedEngineId = computed(() => this.capabilities?.selectedEngineId() ?? '');
   /** Whether more than one engine is advertised. */
-  readonly canSelectEngine = computed(
-    () => this.capabilities?.canSelectEngine() ?? false
-  );
+  readonly canSelectEngine = computed(() => this.capabilities?.canSelectEngine() ?? false);
   /** Whether the selected engine allows creating a workflow. */
-  readonly canCreateWorkflow = computed(
-    () => this.capabilities?.canCreateWorkflow() ?? true
-  );
+  readonly canCreateWorkflow = computed(() => this.capabilities?.canCreateWorkflow() ?? true);
   /** The classified capability failure, when degraded/failed. */
   readonly failure = computed(() => this.capabilities?.failure() ?? null);
 
@@ -143,13 +136,18 @@ export class WorkflowListPage implements OnInit, AfterViewInit {
           workflowId: workflow.workflowId,
           name: workflow.name,
           updatedAt: workflow.updatedAt ?? '',
-          ...(workflow.runnable !== undefined
-            ? { runnable: workflow.runnable }
-            : {}),
-        })),
+          ...(workflow.runnable !== undefined ? { runnable: workflow.runnable } : {}),
+        }))
       );
     } else {
-      this.workflows.set(await this.service.listWorkflows());
+      try {
+        this.workflows.set(await this.service.listWorkflows());
+      } catch {
+        // The capability banner explains backend failure; keep the list empty so
+        // the page can still render its empty-state fallback without an unhandled
+        // lifecycle rejection.
+        this.workflows.set([]);
+      }
     }
     await this.list?.refresh(true);
   }
@@ -186,6 +184,6 @@ export class WorkflowListPage implements OnInit, AfterViewInit {
   /** Routes to the create canvas when the engine allows creating workflows. */
   async onCreate(): Promise<void> {
     if (!this.canCreateWorkflow()) return;
-    await this.router.navigate(['/graph/create']);
+    await this.router.navigate(['/features/graph/create']);
   }
 }

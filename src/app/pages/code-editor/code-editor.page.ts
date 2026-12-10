@@ -1,123 +1,100 @@
-import { Component, computed, signal } from '@angular/core';
-import { IonContent } from '@ionic/angular/standalone';
+/**
+ * @module app/pages/code-editor/code-editor.page
+ * @description Hand-written code editor demo page.
+ * @summary Hosts the code editor with mode selection, example snippets, syntax status and edit statistics.
+ */
+import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { IonContent } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
-import {
-  CodeEditorComponent,
-  type CodeEditorMode,
-} from '@decaf-ts/for-angular/code-editor';
-import { HeaderComponent } from 'src/app/components/header/header.component';
-import { ContainerComponent } from 'src/lib/components';
-
-interface EditorStatus {
-  state: 'empty' | 'valid' | 'invalid' | 'formula';
-  message?: string;
-}
+import { DcfCodeEditorComponent } from '../../../code-editor/public-api';
+import type { CodeEditorMode } from '../../../code-editor/public-api';
+import { DcfButtonComponent, DcfSelectComponent } from '../../../lib/components';
+import { DcfCardComponent, DcfCardTitleComponent } from '../../../lib/components/card/card.component';
+import { DcfContainerComponent } from '../../../lib/components/container/container.component';
 
 interface CodeSnippet {
-  id: string;
-  labelKey: string;
-  mode: CodeEditorMode;
-  code: string;
+  readonly id: string;
+  readonly label: string;
+  readonly mode: CodeEditorMode;
+  readonly code: string;
 }
 
 const SNIPPETS: CodeSnippet[] = [
   {
     id: 'transform',
-    labelKey: 'code_editor.snippet_transform',
+    label: 'codeEditorPage.snippet_transform',
     mode: 'code',
     code: 'const value = Number($input.value ?? 0);\nreturn value * 2 + 1;',
   },
   {
     id: 'filter',
-    labelKey: 'code_editor.snippet_filter',
+    label: 'codeEditorPage.snippet_filter',
     mode: 'code',
     code: 'const items = Array.isArray($input.items) ? $input.items : [];\nreturn items.filter((item) => item.active);',
   },
   {
     id: 'formula',
-    labelKey: 'code_editor.snippet_formula',
+    label: 'codeEditorPage.snippet_formula',
     mode: 'formula',
     code: '$input.value > 0 && $input.value < 100',
   },
 ];
 
-const DEFAULT_CODE = SNIPPETS[0].code;
-
-/**
- * `/code-editor` demo page: hosts `CodeEditorComponent` from
- * `@decaf-ts/for-angular/code-editor`, switches between code and formula modes,
- * loads snippets and syntax-checks the edited script in place.
- *
- * @category Demo Pages
- */
+/** Code editor demo page. */
 @Component({
-  selector: 'app-code-editor-page',
+  selector: 'app-code-editor',
   imports: [
     IonContent,
-    HeaderComponent,
-    ContainerComponent,
     TranslatePipe,
-    CodeEditorComponent,
+    DcfContainerComponent,
+    DcfCardComponent,
+    DcfCardTitleComponent,
+    DcfCodeEditorComponent,
+    DcfSelectComponent,
+    DcfButtonComponent,
   ],
   templateUrl: './code-editor.page.html',
   styleUrl: './code-editor.page.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CodeEditorPage {
   protected readonly snippets = SNIPPETS;
-
+  protected readonly modeOptions = [
+    { value: 'code', text: 'codeEditorPage.mode_code' },
+    { value: 'formula', text: 'codeEditorPage.mode_formula' },
+  ];
   protected readonly mode = signal<CodeEditorMode>('code');
-
-  protected readonly code = signal(DEFAULT_CODE);
-
+  protected readonly code = signal(SNIPPETS[0].code);
   protected readonly lastEmitted = signal('');
-
-  protected readonly lineCount = computed(() => {
-    const code = this.code();
-    return code.length ? code.split('\n').length : 0;
-  });
-
+  protected readonly lineCount = computed(() => (this.code() ? this.code().split('\n').length : 0));
   protected readonly characterCount = computed(() => this.code().length);
-
-  protected readonly placeholderKey = computed(() =>
-    this.mode() === 'formula'
-      ? 'code_editor.placeholder_formula'
-      : 'code_editor.placeholder_code'
-  );
-
-  protected readonly status = computed<EditorStatus>(() => {
-    if (this.mode() === 'formula') {
-      return { state: 'formula' };
-    }
+  protected readonly status = computed(() => {
+    if (this.mode() === 'formula') return { state: 'formula' as const };
     const code = this.code().trim();
-    if (!code) {
-      return { state: 'empty' };
-    }
+    if (!code) return { state: 'empty' as const };
     try {
       new Function(code);
-      return { state: 'valid' };
+      return { state: 'valid' as const };
     } catch (error) {
-      return {
-        state: 'invalid',
-        message: (error as Error).message,
-      };
+      return { state: 'invalid' as const, message: (error as Error).message };
     }
   });
 
-  protected onModeChange(event: Event): void {
-    this.mode.set((event.target as HTMLSelectElement).value as CodeEditorMode);
-  }
-
-  protected onCodeChange(value: string): void {
+  /** Updates the editor mode from the native mode selector. */
+  /** Stores the latest editor output for the emitted-code panel. */
+  protected handleCodeChange(value: string): void {
     this.code.set(value);
     this.lastEmitted.set(value);
   }
 
-  protected loadSnippet(snippet: CodeSnippet): void {
+  /** Loads a built-in code or formula example. */
+  protected handleLoadSnippet(snippet: CodeSnippet): void {
     this.mode.set(snippet.mode);
     this.code.set(snippet.code);
   }
 
-  protected reset(): void {
+  /** Clears the editor and restores code mode. */
+  protected handleReset(): void {
     this.mode.set('code');
     this.code.set('');
     this.lastEmitted.set('');

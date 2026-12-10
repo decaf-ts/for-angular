@@ -1,14 +1,20 @@
-import { Component, inject, input, signal, computed, Input, isDevMode, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { IonContent } from '@ionic/angular/standalone';
-import { GraphRendererComponent } from 'src/diagrams/components/graph';
 import {
-  GraphExecutionService,
-  GraphBackendUnavailableError,
-} from 'src/diagrams/components/graph';
+  Component,
+  inject,
+  input,
+  signal,
+  computed,
+  Input,
+  isDevMode,
+  OnDestroy,
+  OnInit,
+  ViewChild,
+} from '@angular/core';
+import { IonContent } from '@ionic/angular';
+import { GraphRendererComponent } from 'src/diagrams/components/graph';
+import { GraphExecutionService, GraphBackendUnavailableError } from 'src/diagrams/components/graph';
 import { graphExecutionState } from 'src/diagrams/components/graph';
-import type {
-  GraphRunEventClientSubscriber,
-} from 'src/diagrams/components/graph';
+import type { GraphRunEventClientSubscriber } from 'src/diagrams/components/graph';
 import {
   GraphRunClient,
   GraphRunEventClient,
@@ -26,10 +32,7 @@ import {
   graphWorkflowDocumentWithPinnedParameters,
 } from 'src/diagrams/components/graph';
 import type { GraphWorkflowDocument } from '@decaf-ts/as-graph/shared';
-import {
-  isGraphRunStatus,
-  type GraphRunEventEnvelope,
-} from '@decaf-ts/as-graph/shared';
+import { isGraphRunStatus, type GraphRunEventEnvelope } from '@decaf-ts/as-graph/shared';
 import type { GraphRunLogEntry } from '@decaf-ts/as-graph/shared';
 import { GraphToolbarComponent } from 'src/diagrams/components/graph';
 import { GraphSaveService } from 'src/diagrams/components/graph';
@@ -48,19 +51,10 @@ import {
   graphInspection,
   GraphEngineCapabilityService,
 } from 'src/diagrams/components/graph';
-import type {
-  GraphInspectionRunState,
-  GraphRunValidationIssue,
-} from 'src/diagrams/components/graph';
+import type { GraphInspectionRunState, GraphRunValidationIssue } from 'src/diagrams/components/graph';
 import type { GraphNodeManifest } from '@decaf-ts/as-graph/shared';
-import {
-  GraphBreadcrumbsComponent,
-  type GraphBreadcrumbStep,
-} from './graph-breadcrumbs.component';
-import {
-  GraphWorkflowCreateModalComponent,
-  type GraphWorkflowCreateResult,
-} from './graph-workflow-create.modal';
+import { GraphBreadcrumbsComponent, type GraphBreadcrumbStep } from './graph-breadcrumbs.component';
+import { GraphWorkflowCreateModalComponent, type GraphWorkflowCreateResult } from './graph-workflow-create.modal';
 import { GRAPH_WORKFLOW_PRIVATE_NAMESPACE } from 'src/app/models/GraphWorkflowFormModel';
 
 @Component({
@@ -120,19 +114,13 @@ export class GraphPage implements OnInit, OnDestroy {
    * Workflow id route param (read/update); demo default otherwise.
    *
    * `withComponentInputBinding()` writes every component input from the merged
-   * route data/params/query params, including absent keys as `undefined`. A
-   * plain `@Input() workflowId = 'text-pipeline-workflow'` is therefore
-   * overwritten with `undefined` on the bare `/graph` route, so the page would
-   * load and save `/graph/workflows/undefined`. The setter restores the demo id
-   * for an absent/blank value while still accepting the route param (and the
-   * first-save create id assigned here).
+   * route data/params/query params, including absent keys as `undefined`. The
+   * setter restores the demo id for an absent/blank value while still accepting
+   * the route param (and the first-save create id assigned here).
    */
   @Input()
   set workflowId(value: string | null | undefined) {
-    this.workflowIdValue =
-      value === undefined || value === null || value === ''
-        ? GraphPage.DEMO_WORKFLOW_ID
-        : value;
+    this.workflowIdValue = value === undefined || value === null || value === '' ? GraphPage.DEMO_WORKFLOW_ID : value;
   }
   /** Returns the effective workflow id: route param, created id, or the demo default. */
   get workflowId(): string {
@@ -160,9 +148,7 @@ export class GraphPage implements OnInit, OnDestroy {
    */
   readonly runAllowed = input<boolean, boolean | string | null | undefined>(true, {
     transform: (value: boolean | string | null | undefined): boolean =>
-      value === undefined || value === null || value === ''
-        ? true
-        : value === true || value === 'true',
+      value === undefined || value === null || value === '' ? true : value === true || value === 'true',
   });
   /**
    * Recorded run id to replay in mastra time-travel mode (SAA-836 U1 AC3):
@@ -217,9 +203,7 @@ export class GraphPage implements OnInit, OnDestroy {
     () =>
       this.runAllowed() &&
       this.backendAvailable() !== false &&
-      this.capabilities.canRunWorkflowOn(
-        this.engine ?? this.capabilities.selectedEngineId(),
-      ) &&
+      this.capabilities.canRunWorkflowOn(this.engine ?? this.capabilities.selectedEngineId()) &&
       this.workflowRunnable() &&
       !graphValidity.isInvalid()
   );
@@ -236,9 +220,7 @@ export class GraphPage implements OnInit, OnDestroy {
    * return-to-edit-mode affordance.
    */
   readonly hasRun = computed(
-    () =>
-      this.runResultState() !== 'idle' ||
-      Object.keys(graphExecutionState.nodeStates()).length > 0
+    () => this.runResultState() !== 'idle' || Object.keys(graphExecutionState.nodeStates()).length > 0
   );
 
   /** Current workflow display name for the breadcrumb trail (§13). */
@@ -246,7 +228,7 @@ export class GraphPage implements OnInit, OnDestroy {
 
   /** Breadcrumb trail: the workflow list root (leading steps) only. */
   readonly breadcrumbSteps = computed<GraphBreadcrumbStep[]>(() => [
-    { id: 'workflows', labelKey: 'graph.breadcrumbs.workflows', route: '/workflows' },
+    { id: 'workflows', labelKey: 'graph.breadcrumbs.workflows', route: '/features/workflows' },
   ]);
 
   /** Whether the current workflow name may be renamed in place (§13). */
@@ -327,9 +309,7 @@ export class GraphPage implements OnInit, OnDestroy {
       // while older/editor saves wrap it as `{ document, editor?, metadata? }`.
       // Accept both so a fixture opened without the capability catalogue still
       // restores its real document instead of keeping the demo seed.
-      const document = loaded
-        ? (loaded.document ?? (loaded as unknown as GraphWorkflowDocument))
-        : null;
+      const document = loaded ? (loaded.document ?? (loaded as unknown as GraphWorkflowDocument)) : null;
       if (!document) return;
       this.workflowName.set(document.name ?? '');
       this.renderer?.restoreFromDocument({ document });
@@ -498,9 +478,7 @@ export class GraphPage implements OnInit, OnDestroy {
     if (
       !this.runAllowed() ||
       !this.workflowRunnable() ||
-      !this.capabilities.canRunWorkflowOn(
-        this.engine ?? this.capabilities.selectedEngineId(),
-      )
+      !this.capabilities.canRunWorkflowOn(this.engine ?? this.capabilities.selectedEngineId())
     ) {
       return;
     }
@@ -595,10 +573,7 @@ export class GraphPage implements OnInit, OnDestroy {
    * @param document The run's own canonical workflow document.
    * @param inputs Inputs for the workflow run.
    */
-  private async runCanonicalWorkflow(
-    document: GraphWorkflowDocument,
-    inputs: Record<string, unknown>,
-  ): Promise<void> {
+  private async runCanonicalWorkflow(document: GraphWorkflowDocument, inputs: Record<string, unknown>): Promise<void> {
     const created = await this.runClient.createRun({ workflow: document, inputs });
     graphRunState.beginObservation({
       runId: created.runId,
@@ -609,10 +584,7 @@ export class GraphPage implements OnInit, OnDestroy {
     const subscriber = this.runEventSubscriber(created.runId, document);
     this.runEventSubscribers.set(created.runId, subscriber);
     try {
-      this.runEventClient.connect(
-        { runId: created.runId, eventsUrl: created.eventsUrl },
-        subscriber,
-      );
+      this.runEventClient.connect({ runId: created.runId, eventsUrl: created.eventsUrl }, subscriber);
     } catch (err) {
       this.runEventSubscribers.delete(created.runId);
       throw err;
@@ -628,10 +600,7 @@ export class GraphPage implements OnInit, OnDestroy {
    * @param runId The recorded run's id.
    * @param document The currently loaded workflow document (replay context).
    */
-  private async replayRecordedRun(
-    runId: string,
-    document: GraphWorkflowDocument,
-  ): Promise<void> {
+  private async replayRecordedRun(runId: string, document: GraphWorkflowDocument): Promise<void> {
     this.isRunning.set(true);
     graphRunState.beginObservation({
       runId,
@@ -639,11 +608,7 @@ export class GraphPage implements OnInit, OnDestroy {
       status: null,
     });
     this.armRunStuckTimeout(runId);
-    graphRunLog.recordLifecycle(
-      'replay',
-      `Replaying recorded run '${runId}'.`,
-      { runId, workflowId: document.id },
-    );
+    graphRunLog.recordLifecycle('replay', `Replaying recorded run '${runId}'.`, { runId, workflowId: document.id });
     const subscriber = this.runEventSubscriber(runId, document, true);
     this.runEventSubscribers.set(runId, subscriber);
     try {
@@ -653,7 +618,7 @@ export class GraphPage implements OnInit, OnDestroy {
           eventsUrl: `/graph/runs/${encodeURIComponent(runId)}/events`,
           afterSequence: 0,
         },
-        subscriber,
+        subscriber
       );
     } catch (err) {
       this.runEventSubscribers.delete(runId);
@@ -680,7 +645,7 @@ export class GraphPage implements OnInit, OnDestroy {
   private runEventSubscriber(
     runId: string,
     document: GraphWorkflowDocument,
-    replay = false,
+    replay = false
   ): GraphRunEventClientSubscriber {
     return {
       onEvent: (envelope: GraphRunEventEnvelope): void => {
@@ -717,7 +682,7 @@ export class GraphPage implements OnInit, OnDestroy {
   private async finishCanonicalRun(
     runId: string,
     document: GraphWorkflowDocument,
-    envelope: GraphRunEventEnvelope,
+    envelope: GraphRunEventEnvelope
   ): Promise<void> {
     this.clearRunStuckTimeout();
     this.runStatus.set(envelope.type);
@@ -727,10 +692,7 @@ export class GraphPage implements OnInit, OnDestroy {
         runId,
       });
     }
-    if (
-      envelope.type === 'workflow.completed' ||
-      envelope.type === 'workflow.failed'
-    ) {
+    if (envelope.type === 'workflow.completed' || envelope.type === 'workflow.failed') {
       graphRunLog.setOpen(true);
     }
     if (envelope.type === 'workflow.failed') {
@@ -770,10 +732,7 @@ export class GraphPage implements OnInit, OnDestroy {
    * @param runId The replayed run's id.
    * @param envelope The replayed run's terminal envelope.
    */
-  private async finishReplayRun(
-    runId: string,
-    envelope: GraphRunEventEnvelope,
-  ): Promise<void> {
+  private async finishReplayRun(runId: string, envelope: GraphRunEventEnvelope): Promise<void> {
     this.clearRunStuckTimeout();
     this.runStatus.set(envelope.type);
     graphRunLog.setOpen(true);
@@ -792,15 +751,11 @@ export class GraphPage implements OnInit, OnDestroy {
       this.lastResult.set((result.outputs ?? null) as Record<string, unknown> | null);
       const executed = graphWorkflowDocumentSemanticHashOf(result.document);
       const loaded = graphWorkflowDocumentSemanticHashOf(
-        this.documentStore.document() ?? ({} as GraphWorkflowDocument),
+        this.documentStore.document() ?? ({} as GraphWorkflowDocument)
       );
       if (executed !== loaded) {
         this.renderer?.restoreFromDocument({ document: result.document });
-        graphRunLog.recordLifecycle(
-          'restored',
-          `Restored the version executed by run '${runId}'.`,
-          { runId },
-        );
+        graphRunLog.recordLifecycle('restored', `Restored the version executed by run '${runId}'.`, { runId });
       }
     }
     this.runEventClient.disconnect(runId);

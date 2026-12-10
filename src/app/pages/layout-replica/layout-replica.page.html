@@ -1,0 +1,29 @@
+<ion-content data-testid="layout-replica-page">
+  <div>
+    <ngx-decaf-container>
+      <ngx-decaf-card>
+        <ngx-decaf-card-title
+          data-testid="layout-replica-title"
+          [content]="'menu.layout_replica' | translate"
+        />
+        @if (!operation()) {
+        <ngx-decaf-list
+          data-testid="layout-replica-list"
+          [model]="entityModel"
+          [operations]="operations"
+          type="infinite"
+          [createButton]="true"
+          [item]="{ tag: 'ngx-decaf-list-item' }"
+        />
+        } @else {
+        <ngx-decaf-renderer
+          data-testid="layout-replica-form"
+          [model]="layoutModel"
+          [operation]="operation()"
+          [modelId]="modelId()"
+        />
+        }
+      </ngx-decaf-card>
+    </ngx-decaf-container>
+  </div>
+</ion-content>

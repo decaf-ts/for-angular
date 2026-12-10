@@ -1,12 +1,16 @@
-<app-header
-  title="Dashboard"
-  [showBackButton]="false"
-/>
-
-<ion-content [fullscreen]="true">
-  <main>
-    <ngx-decaf-container>
-      <ngx-decaf-layout [model]="model" />
+<ion-content data-testid="dashboard-page">
+  <div class="dcf-dashboard-page">
+    <ngx-decaf-container size="expand">
+      <ngx-decaf-card-title
+        data-testid="dashboard-title"
+        [content]="'Dashboard'"
+      />
+      <ngx-decaf-layout
+        [children]="definition.children || []"
+        [rows]="definition.props['rows'] || 1"
+        [cols]="definition.props['cols'] || 1"
+        breakpoint="medium"
+      />
     </ngx-decaf-container>
-  </main>
+  </div>
 </ion-content>

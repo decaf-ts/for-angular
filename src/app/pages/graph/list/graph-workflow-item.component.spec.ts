@@ -1,3 +1,5 @@
+import type { Mock, Mocked } from 'vitest';
+import { vi } from 'vitest';
 /**
  * @module for-angular/app/pages/graph/list/graph-workflow-item.component.spec
  * @summary SAA-68 D1 workflow list item contract.
@@ -8,22 +10,23 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { TranslateLoader, TranslateModule, TranslateService } from '@ngx-translate/core';
+import { firstValueFrom } from 'rxjs';
 import { I18nFakeLoader } from 'src/lib/i18n';
-import type { KeyValue } from 'src/lib/engine';
+import type { KeyValue } from 'src/lib/shared/types';
 import { GraphEngineCapabilityService } from 'src/diagrams/components/graph/capabilities';
 import { GraphWorkflowItemComponent } from './graph-workflow-item.component';
 
 /** Run-gate double backing the item's injected capability facade. */
-let canRunWorkflow: jest.Mock;
+let canRunWorkflow: Mock;
 /** Per-row run-gate double backing the item's injected capability facade. */
-let canRunListedWorkflow: jest.Mock;
+let canRunListedWorkflow: Mock;
 /** Selected-engine double backing the item's injected capability facade. */
-let selectedEngineId: jest.Mock;
+let selectedEngineId: Mock;
 
 /** Mounts the workflow item with the given row and lets its async init settle. */
 async function render(row: KeyValue): Promise<ComponentFixture<GraphWorkflowItemComponent>> {
   const fixture = TestBed.createComponent(GraphWorkflowItemComponent);
-  fixture.componentInstance.model = row as never;
+  fixture.componentRef.setInput('model', row);
   fixture.detectChanges();
   await fixture.whenStable();
   fixture.detectChanges();
@@ -31,12 +34,10 @@ async function render(row: KeyValue): Promise<ComponentFixture<GraphWorkflowItem
 }
 
 describe('GraphWorkflowItemComponent — workflow row (SAA-68 D1)', () => {
-  beforeEach(() => {
-    canRunWorkflow = jest.fn(() => true);
-    canRunListedWorkflow = jest.fn(
-      (row?: { runnable?: boolean }) => canRunWorkflow() && row?.runnable !== false,
-    );
-    selectedEngineId = jest.fn(() => 'engine-a');
+  beforeEach(async () => {
+    canRunWorkflow = vi.fn(() => true);
+    canRunListedWorkflow = vi.fn((row?: { runnable?: boolean }) => canRunWorkflow() && row?.runnable !== false);
+    selectedEngineId = vi.fn(() => 'engine-a');
     TestBed.configureTestingModule({
       imports: [
         GraphWorkflowItemComponent,
@@ -52,6 +53,7 @@ describe('GraphWorkflowItemComponent — workflow row (SAA-68 D1)', () => {
         },
       ],
     });
+    await firstValueFrom(TestBed.inject(TranslateService).use('en'));
   });
 
   afterEach(() => {
@@ -71,11 +73,11 @@ describe('GraphWorkflowItemComponent — workflow row (SAA-68 D1)', () => {
 
   it('opens the workflow in the edit canvas with the selected engine query param (SAA-722)', async () => {
     const fixture = await render({ workflowId: 'wf-9', name: 'Flow' });
-    const navigate = jest.spyOn(fixture.componentInstance.router, 'navigate').mockResolvedValue(true);
+    const navigate = vi.spyOn(fixture.componentInstance.pageRouter, 'navigate').mockResolvedValue(true);
 
     fixture.componentInstance.openWorkflow(new Event('click'));
 
-    expect(navigate).toHaveBeenCalledWith(['/graph/read/wf-9'], {
+    expect(navigate).toHaveBeenCalledWith(['/features/graph/read/wf-9'], {
       queryParams: { engine: 'engine-a' },
     });
   });
@@ -83,27 +85,27 @@ describe('GraphWorkflowItemComponent — workflow row (SAA-68 D1)', () => {
   it('opens the workflow without an engine query param when no engine is selected (SAA-722)', async () => {
     selectedEngineId.mockReturnValue(null);
     const fixture = await render({ workflowId: 'wf-9', name: 'Flow' });
-    const navigate = jest.spyOn(fixture.componentInstance.router, 'navigate').mockResolvedValue(true);
+    const navigate = vi.spyOn(fixture.componentInstance.pageRouter, 'navigate').mockResolvedValue(true);
 
     fixture.componentInstance.openWorkflow(new Event('click'));
 
-    expect(navigate).toHaveBeenCalledWith(['/graph/read/wf-9'], {
+    expect(navigate).toHaveBeenCalledWith(['/features/graph/read/wf-9'], {
       queryParams: {},
     });
   });
 
   it('navigates to the workflow past executions', async () => {
     const fixture = await render({ workflowId: 'wf-9', name: 'Flow' });
-    const navigate = jest.spyOn(fixture.componentInstance.router, 'navigate').mockResolvedValue(true);
+    const navigate = vi.spyOn(fixture.componentInstance.pageRouter, 'navigate').mockResolvedValue(true);
 
     fixture.componentInstance.pastExecutions(new Event('click'));
 
-    expect(navigate).toHaveBeenCalledWith(['/workflows/wf-9/runs']);
+    expect(navigate).toHaveBeenCalledWith(['/features/workflows/wf-9/runs']);
   });
 
   it('does not navigate when the row has no workflow id', async () => {
     const fixture = await render({ name: 'No id' });
-    const navigate = jest.spyOn(fixture.componentInstance.router, 'navigate').mockResolvedValue(true);
+    const navigate = vi.spyOn(fixture.componentInstance.pageRouter, 'navigate').mockResolvedValue(true);
 
     fixture.componentInstance.openWorkflow(new Event('click'));
     fixture.componentInstance.pastExecutions(new Event('click'));
@@ -114,7 +116,7 @@ describe('GraphWorkflowItemComponent — workflow row (SAA-68 D1)', () => {
   it('keeps the row click from bubbling to the list', async () => {
     const fixture = await render({ workflowId: 'wf-9', name: 'Flow' });
     const event = new Event('click');
-    const stop = jest.spyOn(event, 'stopImmediatePropagation');
+    const stop = vi.spyOn(event, 'stopImmediatePropagation');
 
     fixture.componentInstance.openWorkflow(event);
 
@@ -139,13 +141,11 @@ describe('GraphWorkflowItemComponent — workflow row (SAA-68 D1)', () => {
   describe('gated run action (SAA-707)', () => {
     it('navigates to the graph editor with the engine and autorun query params', async () => {
       const fixture = await render({ workflowId: 'wf-9', name: 'Flow' });
-      const navigate = jest
-        .spyOn(fixture.componentInstance.router, 'navigate')
-        .mockResolvedValue(true);
+      const navigate = vi.spyOn(fixture.componentInstance.pageRouter, 'navigate').mockResolvedValue(true);
 
       fixture.componentInstance.runScenario(new Event('click'));
 
-      expect(navigate).toHaveBeenCalledWith(['/graph/read/wf-9'], {
+      expect(navigate).toHaveBeenCalledWith(['/features/graph/read/wf-9'], {
         queryParams: { engine: 'engine-a', autorun: '1' },
       });
     });
@@ -153,13 +153,11 @@ describe('GraphWorkflowItemComponent — workflow row (SAA-68 D1)', () => {
     it('omits the engine query param when no engine is selected', async () => {
       selectedEngineId.mockReturnValue(null);
       const fixture = await render({ workflowId: 'wf-9', name: 'Flow' });
-      const navigate = jest
-        .spyOn(fixture.componentInstance.router, 'navigate')
-        .mockResolvedValue(true);
+      const navigate = vi.spyOn(fixture.componentInstance.pageRouter, 'navigate').mockResolvedValue(true);
 
       fixture.componentInstance.runScenario(new Event('click'));
 
-      expect(navigate).toHaveBeenCalledWith(['/graph/read/wf-9'], {
+      expect(navigate).toHaveBeenCalledWith(['/features/graph/read/wf-9'], {
         queryParams: { autorun: '1' },
       });
     });
@@ -167,9 +165,7 @@ describe('GraphWorkflowItemComponent — workflow row (SAA-68 D1)', () => {
     it('does not navigate when the selected engine blocks running', async () => {
       canRunWorkflow.mockReturnValue(false);
       const fixture = await render({ workflowId: 'wf-9', name: 'Flow' });
-      const navigate = jest
-        .spyOn(fixture.componentInstance.router, 'navigate')
-        .mockResolvedValue(true);
+      const navigate = vi.spyOn(fixture.componentInstance.pageRouter, 'navigate').mockResolvedValue(true);
 
       fixture.componentInstance.runScenario(new Event('click'));
 
@@ -178,9 +174,7 @@ describe('GraphWorkflowItemComponent — workflow row (SAA-68 D1)', () => {
 
     it('does not navigate when the row has no workflow id', async () => {
       const fixture = await render({ name: 'No id' });
-      const navigate = jest
-        .spyOn(fixture.componentInstance.router, 'navigate')
-        .mockResolvedValue(true);
+      const navigate = vi.spyOn(fixture.componentInstance.pageRouter, 'navigate').mockResolvedValue(true);
 
       fixture.componentInstance.runScenario(new Event('click'));
 
@@ -190,7 +184,7 @@ describe('GraphWorkflowItemComponent — workflow row (SAA-68 D1)', () => {
     it('keeps the run click from bubbling to the list', async () => {
       const fixture = await render({ workflowId: 'wf-9', name: 'Flow' });
       const event = new Event('click');
-      const stop = jest.spyOn(event, 'stopImmediatePropagation');
+      const stop = vi.spyOn(event, 'stopImmediatePropagation');
 
       fixture.componentInstance.runScenario(event);
 
@@ -200,30 +194,26 @@ describe('GraphWorkflowItemComponent — workflow row (SAA-68 D1)', () => {
     it('disables the run affordance when the engine blocks running (SAA-905)', async () => {
       canRunWorkflow.mockReturnValue(false);
       const fixture = await render({ workflowId: 'wf-9', name: 'Flow' });
-      const actions = fixture.nativeElement.querySelectorAll(
-        '.graph-workflow-item__actions ion-button'
-      );
+      const actions = fixture.nativeElement.querySelectorAll('.graph-workflow-item__actions ion-button');
       const run = actions[1] as HTMLElement;
+      const runButton = run.shadowRoot?.querySelector('button.button-native') as HTMLElement;
 
       expect(run.hasAttribute('disabled')).toBe(true);
       expect(run.classList.contains('button-disabled')).toBe(true);
-      const blockedLabel = TestBed.inject(TranslateService).instant(
-        'graph.workflows.runBlocked'
-      );
-      expect(run.getAttribute('aria-label')).toBe(blockedLabel);
+      const blockedLabel = TestBed.inject(TranslateService).instant('graph.workflows.runBlocked');
+      expect(runButton.getAttribute('aria-label')).toBe(blockedLabel);
       expect(blockedLabel.trim()).not.toBe('');
     });
 
     it('keeps the run affordance enabled and named when the engine allows running (SAA-905)', async () => {
       const fixture = await render({ workflowId: 'wf-9', name: 'Flow' });
-      const actions = fixture.nativeElement.querySelectorAll(
-        '.graph-workflow-item__actions ion-button'
-      );
+      const actions = fixture.nativeElement.querySelectorAll('.graph-workflow-item__actions ion-button');
       const run = actions[1] as HTMLElement;
+      const runButton = run.shadowRoot?.querySelector('button.button-native') as HTMLElement;
 
       expect(run.hasAttribute('disabled')).toBe(false);
       const runLabel = TestBed.inject(TranslateService).instant('graph.workflows.run');
-      expect(run.getAttribute('aria-label')).toBe(runLabel);
+      expect(runButton.getAttribute('aria-label')).toBe(runLabel);
       expect(runLabel.trim()).not.toBe('');
     });
 
@@ -233,23 +223,16 @@ describe('GraphWorkflowItemComponent — workflow row (SAA-68 D1)', () => {
         name: 'Seeded doc',
         runnable: false,
       });
-      const actions = fixture.nativeElement.querySelectorAll(
-        '.graph-workflow-item__actions ion-button'
-      );
+      const actions = fixture.nativeElement.querySelectorAll('.graph-workflow-item__actions ion-button');
       const run = actions[1] as HTMLElement;
+      const runButton = run.shadowRoot?.querySelector('button.button-native') as HTMLElement;
 
       expect(canRunListedWorkflow).toHaveBeenCalledWith(
-        expect.objectContaining({ workflowId: 'seeded-doc', runnable: false }),
+        expect.objectContaining({ workflowId: 'seeded-doc', runnable: false })
       );
-      expect(run.getAttribute('aria-label')).toBe(
-        'graph.workflows.runBlockedReadOnly',
-      );
-      expect(run.getAttribute('title')).toBe(
-        'graph.workflows.runBlockedReadOnly',
-      );
-      expect(run.getAttribute('aria-label')).not.toBe(
-        'graph.workflows.runBlocked',
-      );
+      expect(runButton.getAttribute('aria-label')).toBe('graph.workflows.runBlockedReadOnly');
+      expect(run.getAttribute('title')).toBe('graph.workflows.runBlockedReadOnly');
+      expect(runButton.getAttribute('aria-label')).not.toBe('graph.workflows.runBlocked');
       expect(fixture.componentInstance.canRunScenario()).toBe(false);
     });
 
@@ -259,9 +242,7 @@ describe('GraphWorkflowItemComponent — workflow row (SAA-68 D1)', () => {
         name: 'Seeded doc',
         runnable: false,
       });
-      const navigate = jest
-        .spyOn(fixture.componentInstance.router, 'navigate')
-        .mockResolvedValue(true);
+      const navigate = vi.spyOn(fixture.componentInstance.pageRouter, 'navigate').mockResolvedValue(true);
 
       fixture.componentInstance.runScenario(new Event('click'));
 
@@ -274,13 +255,12 @@ describe('GraphWorkflowItemComponent — workflow row (SAA-68 D1)', () => {
         name: 'Deployed job',
         runnable: true,
       });
-      const actions = fixture.nativeElement.querySelectorAll(
-        '.graph-workflow-item__actions ion-button'
-      );
+      const actions = fixture.nativeElement.querySelectorAll('.graph-workflow-item__actions ion-button');
       const run = actions[1] as HTMLElement;
+      const runButton = run.shadowRoot?.querySelector('button.button-native') as HTMLElement;
 
       expect(run.hasAttribute('disabled')).toBe(false);
-      expect(run.getAttribute('aria-label')).toBe('graph.workflows.run');
+      expect(runButton.getAttribute('aria-label')).toBe('graph.workflows.run');
       expect(run.getAttribute('title')).toBe('graph.workflows.run');
     });
   });

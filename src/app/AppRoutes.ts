@@ -1,0 +1,483 @@
+/**
+ * @module app/AppRoutes
+ * @description Demo application route declarations.
+ * @summary Defines decorated route trees for application pages, model demonstrations, menus,
+ * route guards and route-scoped handlers.
+ */
+import { OperationKeys } from '@decaf-ts/db-decorators';
+import { ComponentEventNames } from '@decaf-ts/ui-decorators';
+import type { DcfPageComponent } from '../lib/components/page/page.component';
+import type { IDcfUiRouteConfig } from '../lib/engine/interfaces';
+import { uiguard, uipage, uiroutes } from '../lib/engine/uidecorators';
+import { RouteHandlersDemoHandler } from './handlers/RouteHandlersDemoHandler';
+
+// replaced by uidecorators/@uipage (2026-09-29)
+// import { UiRoute } from '../../lib/engine/decorators';
+// import type { UiRouteConfig } from '../../lib/engine/types';
+
+/**
+ * Children of the `access` group. Class-based children + inheritance: `namespaces` and
+ * `canActivate` are inherited from the group; the child's own `requires` is what the app's
+ * guard and menu filter read.
+ */
+@uiroutes()
+export class AccessRoutes {
+  @uipage({
+    path: 'reports',
+    loadComponent: () => import('./pages/access/access-demo.page').then((m) => m.AccessDemoPage),
+    menu: { label: 'menu.reports', icon: 'ti-chart-bar' },
+  })
+  @uiguard({ requires: 'reports.view' })
+  reports!: IDcfUiRouteConfig;
+}
+
+/**
+ * Application routes hosted inside one Decaf shell layout.
+ * Each field's type is the routed page: a component class is used (eagerly imported) as the
+ * page; a type-only import (`Object` at runtime) falls back to `loadComponent` or the default
+ * lazy `DcfPageComponent`.
+ */
+@uiroutes()
+export class AppRoutes {
+  @uipage({ path: '', redirectTo: 'login', pathMatch: 'full' })
+  root!: IDcfUiRouteConfig;
+
+  // @uipage<DcfPageComponent>({
+  //   path: 'login',
+  //   model: () => import('./forms/LoginForm').then((module) => module.LoginForm),
+  //   showMenu: false,
+  // })
+  // login!: IDcfUiRouteConfig;
+
+  @uipage({
+    path: 'login',
+    loadComponent: () => import('./pages/login/login.page').then((module) => module.LoginPage),
+    showMenu: false,
+    showHeader: false,
+  })
+  login!: IDcfUiRouteConfig;
+
+  // Explicit CRUD view tag overrides LoginForm's decorated renderer.
+  @uipage<DcfPageComponent>({
+    path: 'login-form',
+    model: () => import('./forms/LoginForm').then((m) => m.LoginForm),
+    isCrud: false,
+    views: { crud: { tag: 'ngx-decaf-crud-form' } },
+  })
+  loginForm!: IDcfUiRouteConfig;
+
+  @uipage({
+    path: 'dashboard',
+    loadComponent: () => import('./pages/dashboard/dashboard.page').then((module) => module.DashboardPage),
+    menu: { label: 'menu.dashboard', icon: 'ti-layout-dashboard' },
+  })
+  dashboard!: IDcfUiRouteConfig;
+
+  @uipage<DcfPageComponent>({
+    path: 'features',
+    menu: { label: 'menu.features.label', icon: 'components' },
+    children: [
+      {
+        path: 'scrum',
+        loadComponent: () => import('./pages/scrum/scrum.page').then((m) => m.ScrumPage),
+        menu: { label: 'menu.scrum', icon: 'ti-layout-kanban' },
+      },
+
+      {
+        path: 'math',
+        loadComponent: () => import('./pages/math/math.page').then((m) => m.MathPage),
+        menu: { label: 'menu.math', icon: 'ti-math' },
+      },
+
+      {
+        path: 'barcode',
+        loadComponent: () => import('./pages/barcode/barcode.page').then((m) => m.BarcodePage),
+        menu: { label: 'menu.barcode', icon: 'ti-file-barcode' },
+      },
+
+      {
+        path: 'kanban',
+        loadComponent: () => import('./pages/kanban/kanban.page').then((m) => m.KanbanPage),
+        menu: { label: 'menu.kanban', icon: 'ti-layout-board' },
+      },
+
+      {
+        path: 'gantt',
+        loadComponent: () => import('./pages/gantt/gantt.page').then((m) => m.GanttPage),
+        menu: { label: 'menu.gantt', icon: 'ti-chart-arrows' },
+      },
+
+      {
+        path: 'chat',
+        loadComponent: () => import('./pages/chat/chat.page').then((m) => m.ChatPage),
+        menu: { label: 'menu.chat', icon: 'ti-message-circle' },
+      },
+      {
+        path: 'calendar',
+        loadComponent: () => import('./pages/calendar/calendar.page').then((m) => m.CalendarPage),
+        menu: { label: 'menu.calendar', icon: 'ti-calendar' },
+      },
+      {
+        path: 'code-editor',
+        loadComponent: () => import('./pages/code-editor/code-editor.page').then((m) => m.CodeEditorPage),
+        menu: { label: 'menu.codeEditor', icon: 'ti-code' },
+      },
+      {
+        path: 'charts',
+        loadComponent: () => import('./pages/charts/charts.page').then((m) => m.ChartsPage),
+        menu: { label: 'menu.features.charts', icon: 'ti-chart-bar' },
+      },
+      {
+        path: 'storyboard',
+        loadComponent: () => import('./pages/storyboard/storyboard.page').then((m) => m.StoryboardPage),
+        menu: { label: 'menu.features.storyboard', icon: 'ti-help-circle' },
+      },
+      {
+        path: 'graph',
+        loadComponent: () => import('./pages/graph/graph.page').then((m) => m.GraphPage),
+        menu: { label: 'menu.features.graph', icon: 'ti-hierarchy-3' },
+      },
+      {
+        path: 'diagrams',
+        loadComponent: () => import('./pages/diagrams/diagrams.page').then((m) => m.DiagramsPage),
+        menu: { label: 'menu.features.diagrams', icon: 'ti-hierarchy-3' },
+      },
+      {
+        path: 'graph/create',
+        loadComponent: () => import('./pages/graph/graph.page').then((m) => m.GraphPage),
+        data: { operation: OperationKeys.CREATE },
+      },
+      {
+        path: 'graph/read/:workflowId',
+        loadComponent: () => import('./pages/graph/graph.page').then((m) => m.GraphPage),
+        data: { operation: OperationKeys.READ },
+      },
+      {
+        path: 'graph/update/:workflowId',
+        loadComponent: () => import('./pages/graph/graph.page').then((m) => m.GraphPage),
+        data: { operation: OperationKeys.UPDATE },
+      },
+      {
+        path: 'workflows',
+        loadComponent: () => import('./pages/graph/list/workflow-list.page').then((m) => m.WorkflowListPage),
+        menu: { label: 'menu.features.workflows', icon: 'ti-list-details' },
+      },
+      {
+        path: 'workflows/:workflowId/runs',
+        loadComponent: () =>
+          import('./pages/graph/executions/workflow-execution-list.page').then((m) => m.WorkflowExecutionListPage),
+      },
+      {
+        path: 'workflows/:workflowId',
+        loadComponent: () => import('./pages/graph/graph.page').then((m) => m.GraphPage),
+        data: { operation: OperationKeys.READ },
+      },
+      {
+        path: 'cron-selector',
+        loadComponent: () => import('./pages/cron-selector/cron-selector.page').then((m) => m.CronSelectorPage),
+        menu: { label: 'menu.features.cronSelector', icon: 'ti-clock-cog' },
+      },
+      {
+        path: 'feature-flags',
+        loadComponent: () => import('./pages/feature-flags/feature-flags.page').then((m) => m.FeatureFlagsPage),
+        menu: { label: 'menu.features.featureFlags', icon: 'ti-flag' },
+      },
+      {
+        path: 'steps-form',
+        loadComponent: () => import('./pages/steps-form/steps-form.page').then((m) => m.StepsFormPage),
+        menu: { label: 'menu.features.stepsForm', icon: 'ti-list-numbers' },
+      },
+      {
+        path: 'user-request',
+        loadComponent: () => import('./pages/user-request/user-request.page').then((m) => m.UserRequestPage),
+        menu: { label: 'menu.features.userRequest', icon: 'ti-user-question' },
+      },
+    ],
+  })
+  features!: IDcfUiRouteConfig;
+
+  @uipage<DcfPageComponent>({
+    menu: { label: 'menu.features.models', icon: 'components' },
+    children: [
+      {
+        path: 'kanban-model',
+        model: () => import('./models/KanbanPageModel').then((m) => m.KanbanPageModel),
+        isCrud: false,
+        title: 'menu.features.kanban',
+        menu: { label: 'menu.features.kanban', icon: 'ti-layout-board' },
+      },
+      {
+        path: 'scrum-model',
+        model: () => import('./models/ScrumPageModel').then((m) => m.ScrumPageModel),
+        isCrud: false,
+        title: 'menu.features.scrum',
+        menu: { label: 'menu.features.scrum', icon: 'ti-layout-kanban' },
+      },
+
+      {
+        path: 'math-model',
+        model: () => import('./models/MathPageModel').then((m) => m.MathPageModel),
+        isCrud: false,
+        title: 'menu.features.math',
+        menu: { label: 'menu.features.math', icon: 'ti-math' },
+      },
+
+      {
+        path: 'barcode-model',
+        model: () => import('./models/BarcodePageModel').then((m) => m.BarcodePageModel),
+        isCrud: false,
+        title: 'menu.features.barcode',
+        menu: { label: 'menu.features.barcode', icon: 'ti-file-barcode' },
+      },
+      {
+        path: 'gantt-model',
+        model: () => import('./models/GanttPageModel').then((m) => m.GanttPageModel),
+        isCrud: false,
+        title: 'menu.features.gantt',
+        menu: { label: 'menu.features.gantt', icon: 'ti-chart-arrows' },
+      },
+      {
+        path: 'calendar-model',
+        model: () => import('./models/CalendarPageModel').then((m) => m.CalendarPageModel),
+        isCrud: false,
+        title: 'menu.features.calendar',
+        menu: { label: 'menu.features.calendar', icon: 'ti-calendar' },
+      },
+      {
+        path: 'code-editor-model',
+        model: () => import('./models/CodeEditorPageModel').then((m) => m.CodeEditorPageModel),
+        isCrud: false,
+        title: 'menu.features.codeEditor',
+        menu: { label: 'menu.features.codeEditor', icon: 'ti-code' },
+      },
+      {
+        path: 'charts-model',
+        model: () => import('./models/ChartsPageModel').then((m) => m.ChartsPageModel),
+        isCrud: false,
+        title: 'menu.features.charts',
+        menu: { label: 'menu.features.charts', icon: 'ti-chart-bar' },
+      },
+      {
+        path: 'storyboard-model',
+        model: () => import('./models/StoryboardPageModel').then((m) => m.StoryboardPageModel),
+        isCrud: false,
+        title: 'menu.features.storyboard',
+        menu: { label: 'menu.features.storyboard', icon: 'ti-help-circle' },
+        page: { card: 'blank' },
+      },
+      {
+        path: 'medication-schedule',
+        model: () => import('./models/MedicationScheduleModel').then((m) => m.MedicationScheduleModel),
+        locale: 'medication_schedule',
+        menu: { label: 'menu.features.medicationSchedule', icon: 'ti-pill' },
+      },
+      {
+        path: 'cron-selector-model',
+        model: () => import('./models/CronSelectorPageModel').then((m) => m.CronSelectorPageModel),
+        isCrud: false,
+        menu: { label: 'menu.features.cronSelector', icon: 'ti-clock-cog' },
+      },
+      {
+        path: 'feature-flags-model',
+        model: () => import('./models/FeatureFlagsPageModel').then((m) => m.FeatureFlagsPageModel),
+        isCrud: false,
+        menu: { label: 'menu.features.featureFlags', icon: 'ti-flag' },
+      },
+      {
+        path: 'steps-form-model',
+        model: () => import('./forms/SteppedForm').then((m) => m.SteppedForm),
+        isCrud: false,
+        title: 'stepped-form.title',
+        menu: { label: 'menu.features.stepsForm', icon: 'ti-list-numbers' },
+      },
+      {
+        path: 'user-request-model',
+        model: () => import('./models/UserRequestPageModel').then((m) => m.UserRequestPageModel),
+        isCrud: false,
+        menu: { label: 'menu.features.userRequest', icon: 'ti-user-question' },
+      },
+    ],
+  })
+  models!: IDcfUiRouteConfig;
+
+  @uipage<DcfPageComponent>({
+    path: 'builders',
+    menu: { label: 'menu.builders.label', icon: 'layers-union' },
+    children: [
+      {
+        path: 'dashboard',
+        model: () => import('./models/BuilderDashboardModel').then((m) => m.BuilderDashboardModel),
+        isCrud: false,
+        operation: OperationKeys.CREATE,
+        menu: { label: 'menu.builder', icon: 'ti-tool' },
+      },
+      {
+        path: 'model',
+        model: () => import('./models/ModelBuilderPageModel').then((m) => m.ModelBuilderPageModel),
+        isCrud: false,
+        operation: OperationKeys.READ,
+        page: {
+          size: 'blank',
+          props: { preview: true },
+        },
+        menu: { label: 'menu.model_builder', icon: 'ti-tool' },
+      },
+    ],
+  })
+  builders!: IDcfUiRouteConfig;
+
+  @uipage<DcfPageComponent>({
+    path: 'demos',
+    menu: { label: 'menu.demos.label', icon: 'color-swatch' },
+    separator: true,
+    children: [
+      {
+        path: 'categories',
+        model: () => import('./models/CategoryModel').then((m) => m.CategoryModel),
+        locale: 'category',
+        menu: { label: 'menu.demos.categories' },
+      },
+      {
+        path: 'categoriesLazy',
+        loadComponent: () => import('./pages/category/category.page').then((m) => m.CategoryPage),
+        isCrud: true,
+        menu: { label: 'menu.demos.categoriesLazy' },
+      },
+
+      {
+        path: 'listOnly',
+        model: () => import('./models/ListOnlyModel').then((m) => m.ListOnlyModel),
+        menu: { label: 'menu.demos.listOnly' },
+      },
+      {
+        path: 'fieldset',
+        model: () => import('./models/FieldSetModel').then((m) => m.FieldSetModel),
+        menu: { label: 'menu.demos.fieldset' },
+        // views: { list: { model: () => import('./models/CategoryModel').then((m) => m.CategoryModel) } },
+      },
+      {
+        path: 'overrides',
+        model: () => import('./models/EmployeeModel').then((m) => m.EmployeeModel),
+        // Hides the table search bar; proves list-view props reach the explicit table tag.
+        list: { tag: 'ngx-decaf-table', props: { showSearchbar: false } },
+        // Shows translated helper text; proves CRUD-view props reach the rendered form.
+        views: { crud: { props: { helperText: 'demo.overrides.formHint' } } },
+        menu: { label: 'menu.demos.overrides' },
+      },
+      {
+        path: 'fieldsetCrud',
+        model: () => import('./models/CategoryModel').then((m) => m.CategoryModel),
+        crud: { model: () => import('./models/FieldSetModel').then((m) => m.FieldSetModel) },
+        // Category list; FieldSetModel forms and persistence use their own repository.
+        menu: { label: 'menu.demos.fieldsetCrud' },
+      },
+      {
+        path: 'noOperation',
+        model: () => import('./models/NoOperationDemoModel').then((m) => m.NoOperationDemoModel),
+        isCrud: false,
+        menu: { label: 'menu.demos.noOperation' },
+      },
+    ],
+  })
+  @uiguard(
+    {
+      roles: ['unit.reader'],
+      namespaces: ['unit'],
+    },
+    ['roles', 'namespaces']
+  )
+  demos!: IDcfUiRouteConfig;
+
+  @uipage<DcfPageComponent>({
+    path: 'layouts',
+    menu: { label: 'menu.layouts.label', icon: 'layout' },
+    separator: true,
+    children: [
+      {
+        path: 'grid',
+        model: () => import('./layouts/ProductGridLayout').then((m) => m.ProductGridLayout),
+        isCrud: false,
+        menu: { label: 'menu.layouts.grid' },
+      },
+      {
+        path: 'flex',
+        isCrud: true,
+        loadComponent: () =>
+          import('./pages/layout-replica/layout-replica.page').then((module) => module.LayoutReplicaPage),
+        menu: { label: 'menu.layouts.flex' },
+      },
+    ],
+  })
+  layouts!: IDcfUiRouteConfig;
+
+  @uipage<DcfPageComponent>({
+    path: 'handlers',
+    menu: { label: 'menu.handlers.label', icon: 'ease-in-out-control-points' },
+    separator: true,
+    children: [
+      {
+        path: 'classes',
+        model: () => import('./models/HandlersDemoModel').then((m) => m.HandlersDemoModel),
+        menu: { label: 'menu.handlers.classes', icon: 'ti-bug' },
+      },
+      {
+        path: 'property',
+        model: () => import('./models/PropertyEventsDemoModel').then((m) => m.PropertyEventsDemoModel),
+        isCrud: false,
+        menu: { label: 'menu.handlers.property', icon: 'ti-bug' },
+      },
+      {
+        path: 'route',
+        model: () => import('./models/HandlersDemoModel').then((m) => m.HandlersDemoModel),
+        // Eager by contract: route handlers merge after toFieldDefinition and need the class at
+        // declaration; no lazy form exists in the route transformation (toPageProps copies
+        // config.handlers into route data, src/lib/engine/routes.ts).
+        handlers: { [ComponentEventNames.Submit]: RouteHandlersDemoHandler },
+        menu: { label: 'menu.handlers.route', icon: 'ti-route' },
+      },
+      {
+        path: 'children',
+        model: () => import('./models/ChildHandlersDemoModel').then((m) => m.ChildHandlersDemoModel),
+        isCrud: false,
+        menu: { label: 'menu.handlers.children', icon: 'ti-bug' },
+      },
+    ],
+  })
+  handlers!: IDcfUiRouteConfig;
+
+  // Access-control demo as a GROUP: exercises class-based children, build-time key inheritance
+  // (`namespaces` and `canActivate` descend; the child's own `requires` wins) and the metadata-driven
+  // menu (the app's menu filter hides the child by its inherited `requires`).
+  // @uipage({ path: 'access', children: AccessRoutes, menu: { label: 'menu.access', icon: 'ti-shield' } })
+  // @uiguard({ namespaces: ['demo'] }, ['namespaces'])
+  // @uicanactivate(appAccessGuard)
+  // access!: unknown;
+
+  /**
+   * Model Sampple Routes
+   */
+  @uipage({
+    path: 'model/:modelName',
+    loadComponent: () => import('./pages/model/model.page').then((module) => module.ModelPage),
+  })
+  modelPage!: IDcfUiRouteConfig;
+
+  @uipage({
+    path: 'model/:modelName/:operation',
+    loadComponent: () => import('./pages/model/model.page').then((module) => module.ModelPage),
+  })
+  modelPageOperation!: IDcfUiRouteConfig;
+
+  @uipage({
+    path: 'model/:modelName/:operation/:modelId',
+    loadComponent: () => import('./pages/model/model.page').then((module) => module.ModelPage),
+  })
+  modelPageRecord!: IDcfUiRouteConfig;
+
+  @uipage({
+    path: '**',
+    loadComponent: () =>
+      import('../lib/components/utils/not-found/not-found.component').then((module) => module.DcfNotFoundComponent),
+  })
+  notFound!: IDcfUiRouteConfig;
+}

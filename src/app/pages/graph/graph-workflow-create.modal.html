@@ -14,11 +14,11 @@
     </ion-toolbar>
   </ion-header>
   <ion-content class="ion-padding">
-    <ngx-decaf-model-renderer
+    <ngx-decaf-renderer
       [model]="model()"
       [projectable]="false"
       [globals]="globals"
-      (listenEvent)="onSubmit($event)"
-    ></ngx-decaf-model-renderer>
+      (listenEvent)="onSubmit($any($event))"
+    ></ngx-decaf-renderer>
   </ion-content>
 </ion-modal>

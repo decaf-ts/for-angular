@@ -1,80 +1,104 @@
-<app-header title="{{ 'math.title' | translate }}" />
-
-<ion-content fullscreen="true" [scrollY]="true">
-  <main class="math-page">
+<ion-content data-testid="math-page">
+  <div class="dcf-math-page">
     <ngx-decaf-container>
-      <header class="math-page__intro">
-        <h2>{{ 'math.title' | translate }}</h2>
-        <p>{{ 'math.intro' | translate }}</p>
-      </header>
+      <ngx-decaf-card>
+        <ngx-decaf-card-title
+          data-testid="math-title"
+          [content]="'mathPage.title'"
+          [translatable]="true"
+        />
 
-      <div class="math-page__layout">
-        <section class="math-page__panel">
-          <label class="math-page__label" id="math-input-label">
-            {{ 'math.input_label' | translate }}
-          </label>
-          <decaf-math-input
-            id="math-input"
-            data-testid="math-input"
-            aria-labelledby="math-input-label"
-            [(value)]="value"
-            [placeholder]="'math.placeholder' | translate"
-          />
+        <p class="text-gray-500 dark:text-gray-100">{{ 'mathPage.intro' | translate }}</p>
 
-          <div class="math-page__actions">
-            <button
-              type="button"
-              class="math-page__button"
-              data-testid="math-clear"
-              (click)="clear()"
+        <div class="dcf-math-page__layout">
+          <section class="dcf-math-page__panel">
+            <label
+              class="dcf-math-page__input-label"
+              id="math-input-label"
             >
-              {{ 'math.clear' | translate }}
-            </button>
-          </div>
+              {{ 'mathPage.input_label' | translate }}
+            </label>
+            <ngx-decaf-math-input
+              id="math-input"
+              data-testid="math-input"
+              aria-labelledby="math-input-label"
+              [(value)]="value"
+              [placeholder]="'mathPage.placeholder' | translate"
+            />
 
-          <section class="math-page__examples">
-            <h3>{{ 'math.examples_label' | translate }}</h3>
-            <div class="math-page__example-list">
-              @for (example of examples; track example.id) {
-                <button
-                  type="button"
-                  class="math-page__example"
-                  [attr.data-testid]="'math-example-' + example.id"
-                  (click)="applyExample(example)"
-                >
-                  {{ example.labelKey | translate }}
-                </button>
-              }
+            <div class="dcf-math-page__actions">
+              <ngx-decaf-button
+                data-testid="math-clear"
+                size="small"
+                fill="outline"
+                [label]="'mathPage.clear' | translate"
+                (clickEvent)="handleClear()"
+              />
             </div>
+
+            <section class="dcf-math-page__examples">
+              <ngx-decaf-card-subtitle>
+                {{ 'mathPage.examples_label' | translate }}
+              </ngx-decaf-card-subtitle>
+              <div class="dcf-math-page__example-list">
+                @for (example of examples; track example.id) {
+                <ngx-decaf-button
+                  size="small"
+                  fill="outline"
+                  [attr.data-testid]="'math-example-' + example.id"
+                  [label]="example.labelKey | translate"
+                  (clickEvent)="handleApplyExample(example)"
+                />
+                }
+              </div>
+            </section>
           </section>
-        </section>
 
-        <aside class="math-page__panel math-page__output" aria-live="polite">
-          <div>
-            <h3>{{ 'math.latex_label' | translate }}</h3>
-            <code class="math-page__latex" data-testid="math-latex">{{ value() }}</code>
-          </div>
+          <aside
+            class="dcf-math-page__panel dcf-math-page__output"
+            aria-live="polite"
+          >
+            <div>
+              <ngx-decaf-card-subtitle>
+                {{ 'mathPage.latex_label' | translate }}
+              </ngx-decaf-card-subtitle>
+              <code
+                class="dcf-math-page__latex"
+                data-testid="math-latex"
+              >
+                {{ value() }}
+              </code>
+            </div>
 
-          <div>
-            <h3>{{ 'math.result_label' | translate }}</h3>
-            @switch (evaluation().state) {
-              @case ('ok') {
-                <output class="math-page__result" data-testid="math-result">
-                  {{ evaluation().result }}
-                </output>
-              }
-              @case ('error') {
-                <p class="math-page__error" role="alert">
-                  {{ 'math.error' | translate }}
-                </p>
-              }
-              @default {
-                <p class="math-page__empty">{{ 'math.empty' | translate }}</p>
-              }
-            }
-          </div>
-        </aside>
-      </div>
+            <div>
+              <ngx-decaf-card-subtitle>
+                {{ 'mathPage.result_label' | translate }}
+              </ngx-decaf-card-subtitle>
+              @switch (evaluation().state) { @case ('ok') {
+              <output
+                class="dcf-math-page__result"
+                data-testid="math-result"
+              >
+                {{ evaluation().result }}
+              </output>
+              } @case ('error') {
+              <p
+                class="dcf-math-page__error"
+                role="alert"
+              >
+                {{ 'mathPage.error' | translate }}
+              </p>
+              } @default {
+              <ngx-decaf-empty-state
+                [title]="'mathPage.empty' | translate"
+                [translatable]="false"
+                [showIcon]="false"
+              />
+              } }
+            </div>
+          </aside>
+        </div>
+      </ngx-decaf-card>
     </ngx-decaf-container>
-  </main>
+  </div>
 </ion-content>

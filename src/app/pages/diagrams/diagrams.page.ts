@@ -1,81 +1,49 @@
-import { AfterViewInit, Component, OnInit, ViewChild, inject } from '@angular/core';
-import { IonContent } from '@ionic/angular/standalone';
+/**
+ * @module app/pages/diagrams/diagrams.page
+ * @description Fixture-backed preview of the diagrams renderer.
+ */
+import { AfterViewInit, ChangeDetectionStrategy, Component, OnInit, ViewChild, inject } from '@angular/core';
+import { IonContent } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
-import { InternalError, NotFoundError } from '@decaf-ts/db-decorators';
-import type { GraphJsonValue } from '@decaf-ts/as-graph/shared';
 import {
-  GRAPH_NODE_MANIFEST_FIXTURES,
   GRAPH_DEV_MODE,
   GRAPH_NODE_CATALOG_SOURCE,
+  GraphNodeCatalogFixtureSource,
   GraphNodeCatalogService,
   GraphNodeCatalogStore,
   GraphRendererComponent,
   GraphWorkflowDocumentStore,
   GraphWorkflowValidateClient,
-  resolveGraphNodeManifest,
-  type GraphNodeCatalogSource,
 } from '@decaf-ts/for-angular/diagrams';
-import { HeaderComponent } from 'src/app/components/header/header.component';
-import { ContainerComponent } from 'src/lib/components';
+import {
+  DcfCardComponent,
+  DcfCardDescriptionComponent,
+  DcfCardMetaComponent,
+  DcfCardTitleComponent,
+} from '../../../lib/components/card/card.component';
+import { DcfContainerComponent } from '../../../lib/components/container/container.component';
 import { DiagramPreviewWorkflow } from './diagram-preview.workflow';
 
-const MANIFESTS = GRAPH_NODE_MANIFEST_FIXTURES;
-
-function manifestOf(kind: string) {
-  return MANIFESTS.find((manifest) => manifest.kind === kind);
-}
-
-const FIXTURE_CATALOG_SOURCE: GraphNodeCatalogSource = {
-  async fetchManifests() {
-    return MANIFESTS;
-  },
-  async fetchManifest(kind: string) {
-    return manifestOf(kind);
-  },
-  async resolveManifest(
-    kind: string,
-    instance: { parameters?: Record<string, GraphJsonValue> }
-  ) {
-    const manifest = manifestOf(kind);
-    if (!manifest) {
-      throw new NotFoundError(
-        `Node kind '${kind}' is not registered in the preview catalogue.`
-      );
-    }
-    return resolveGraphNodeManifest(
-      manifest,
-      (instance.parameters ?? {}) as Record<string, GraphJsonValue>
-    );
-  },
-  async invokeMethod(kind: string, method: string) {
-    throw new InternalError(
-      `Node method '${method}' on '${kind}' is not available in the diagrams preview.`
-    );
-  },
-};
-
-/**
- * `/diagrams` demo page: renders the fixture-backed two-node
- * `DiagramPreviewWorkflow` through `GraphRendererComponent`, supplying an
- * in-memory node catalogue and a no-op validation client so the canvas can be
- * inspected without a graph backend.
- *
- * @category Demo Pages
- */
+/** Diagrams renderer demo page. */
 @Component({
   selector: 'app-diagrams-page',
+  standalone: true,
   imports: [
     IonContent,
-    HeaderComponent,
-    ContainerComponent,
     TranslatePipe,
+    DcfContainerComponent,
+    DcfCardComponent,
+    DcfCardTitleComponent,
+    DcfCardDescriptionComponent,
+    DcfCardMetaComponent,
     GraphRendererComponent,
   ],
   providers: [
     GraphWorkflowDocumentStore,
     GraphNodeCatalogStore,
+    GraphNodeCatalogFixtureSource,
     GraphNodeCatalogService,
-    { provide: GRAPH_NODE_CATALOG_SOURCE, useValue: FIXTURE_CATALOG_SOURCE },
+    { provide: GRAPH_NODE_CATALOG_SOURCE, useExisting: GraphNodeCatalogFixtureSource },
     {
       provide: GraphWorkflowValidateClient,
       useValue: {
@@ -88,20 +56,18 @@ const FIXTURE_CATALOG_SOURCE: GraphNodeCatalogSource = {
   ],
   templateUrl: './diagrams.page.html',
   styleUrl: './diagrams.page.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DiagramsPage implements OnInit, AfterViewInit {
   @ViewChild(GraphRendererComponent)
   private renderer?: GraphRendererComponent;
 
   protected readonly workflowRoot = DiagramPreviewWorkflow;
-
-  protected readonly manifests = MANIFESTS;
-
   protected readonly nodeCount = 2;
-
   protected readonly edgeCount = 1;
 
   private readonly catalogService = inject(GraphNodeCatalogService);
+  protected readonly manifests = this.catalogService.manifests;
 
   async ngOnInit(): Promise<void> {
     await this.catalogService.load();

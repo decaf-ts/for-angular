@@ -1,18 +1,14 @@
+/**
+ * @module app/pages/scrum/scrum.page
+ * @description Scrum demo page for the backlog and sprint board components.
+ */
+import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { IonContent } from '@ionic/angular';
+import { TranslatePipe } from '@ngx-translate/core';
 import {
-  Component,
-  DestroyRef,
-  ElementRef,
-  afterNextRender,
-  computed,
-  inject,
-  signal,
-  ViewChild,
-} from '@angular/core';
-import { IonContent } from '@ionic/angular/standalone';
-import {
-  BacklogComponent,
-  SprintBoardComponent,
-  SprintSelectorComponent,
+  DcfScrumBacklogComponent,
+  DcfScrumSprintBoardComponent,
+  DcfSprintSelectorComponent,
   type BacklogReorderEvent,
   type BacklogReorderRejectedEvent,
   type ScrumConfig,
@@ -23,8 +19,14 @@ import {
   type SprintBoardMoveRejectedEvent,
   type SprintBoardReorderEvent,
   type SprintSelectionEvent,
-} from '@decaf-ts/for-angular/scrum';
-import { HeaderComponent } from 'src/app/components/header/header.component';
+} from '../../../scrum/public-api';
+import { DcfCardComponent, DcfCardTitleComponent } from '../../../lib/components/card/card.component';
+import { DcfContainerComponent } from '../../../lib/components/container/container.component';
+import { DcfButtonComponent } from '../../../lib/components/button/button.component';
+import { DcfBadgeComponent } from '../../../lib/components/badge/badge.component';
+import { DcfEmptyStateComponent } from '../../../lib/components/empty-state/empty-state.component';
+import { DcfSearchbarComponent } from '../../../lib/components/searchbar/searchbar.component';
+import { DcfCheckboxComponent } from '../../../lib/components/form-elements/checkbox/checkbox.component';
 
 interface DemoTask {
   id: string;
@@ -60,23 +62,29 @@ const INITIAL_TASKS: DemoTask[] = [
   { id: 'task-10', title: 'Backlog grooming session', status: 'doing', sprintId: 'sprint-2', assignee: 'Linus' },
 ];
 
+/** Scrum demo page. */
 @Component({
-  selector: 'app-scrum-page',
-  imports: [
-    IonContent,
-    HeaderComponent,
-    SprintSelectorComponent,
-    BacklogComponent,
-    SprintBoardComponent,
-  ],
+  selector: 'app-scrum',
   templateUrl: './scrum.page.html',
   styleUrl: './scrum.page.scss',
+  imports: [
+    IonContent,
+    TranslatePipe,
+    DcfContainerComponent,
+    DcfCardComponent,
+    DcfCardTitleComponent,
+    DcfButtonComponent,
+    DcfBadgeComponent,
+    DcfEmptyStateComponent,
+    DcfSearchbarComponent,
+    DcfCheckboxComponent,
+    DcfSprintSelectorComponent,
+    DcfScrumBacklogComponent,
+    DcfScrumSprintBoardComponent,
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ScrumPage {
-  @ViewChild('scrumContent', { read: ElementRef })
-  private content?: ElementRef<HTMLElement>;
-  private readonly destroyRef = inject(DestroyRef);
-
   protected readonly tasks = signal<DemoTask[]>(INITIAL_TASKS);
   protected readonly sprints = SPRINTS;
   protected readonly selectedSprintId = signal<string | null>('sprint-1');
@@ -86,24 +94,6 @@ export class ScrumPage {
   protected readonly error = signal<string | null>(null);
   protected readonly search = signal('');
   protected readonly lastEvent = signal('No scrum event yet.');
-
-  constructor() {
-    afterNextRender(() => {
-      const element = this.content?.nativeElement;
-      if (!element) {
-        return;
-      }
-      const stripMainLandmark = () => {
-        if (element.getAttribute('role') === 'main') {
-          element.removeAttribute('role');
-        }
-      };
-      stripMainLandmark();
-      const observer = new MutationObserver(stripMainLandmark);
-      observer.observe(element, { attributes: true, attributeFilter: ['role'] });
-      this.destroyRef.onDestroy(() => observer.disconnect());
-    });
-  }
 
   protected readonly config: ScrumConfig<DemoTask> = {
     id: (task) => task.id,
@@ -118,9 +108,7 @@ export class ScrumPage {
     if (!term) {
       return null;
     }
-    return (task: DemoTask) =>
-      task.title.toLowerCase().includes(term) ||
-      task.assignee.toLowerCase().includes(term);
+    return (task: DemoTask) => task.title.toLowerCase().includes(term) || task.assignee.toLowerCase().includes(term);
   });
 
   protected onSprintSelected(event: SprintSelectionEvent): void {
@@ -129,48 +117,28 @@ export class ScrumPage {
   }
 
   protected onBacklogReordered(event: BacklogReorderEvent<DemoTask>): void {
-    this.tasks.update((tasks) =>
-      reorderWithin(tasks, event.task.id, (task) => !task.sprintId, event.currentIndex)
-    );
-    this.lastEvent.set(
-      `backlogReordered: ${event.task.id} @ ${event.currentIndex}`
-    );
+    this.tasks.update((tasks) => reorderWithin(tasks, event.task.id, (task) => !task.sprintId, event.currentIndex));
+    this.lastEvent.set(`backlogReordered: ${event.task.id} @ ${event.currentIndex}`);
   }
 
   protected onBacklogRejected(event: BacklogReorderRejectedEvent<DemoTask>): void {
-    this.lastEvent.set(
-      `backlogReorderRejected: ${event.task.id} ${event.reason}`
-    );
+    this.lastEvent.set(`backlogReorderRejected: ${event.task.id} ${event.reason}`);
   }
 
-  protected onAssignmentRequested(
-    event: SprintAssignmentRequestedEvent<DemoTask>
-  ): void {
+  protected onAssignmentRequested(event: SprintAssignmentRequestedEvent<DemoTask>): void {
     this.tasks.update((tasks) =>
-      tasks.map((task) =>
-        task.id === event.task.id ? { ...task, sprintId: event.sprintId } : task
-      )
+      tasks.map((task) => (task.id === event.task.id ? { ...task, sprintId: event.sprintId } : task))
     );
-    this.lastEvent.set(
-      `sprintAssignmentRequested: ${event.task.id} -> ${event.sprintId}`
-    );
+    this.lastEvent.set(`sprintAssignmentRequested: ${event.task.id} -> ${event.sprintId}`);
   }
 
-  protected onAssignmentRejected(
-    event: SprintAssignmentRejectedEvent<DemoTask>
-  ): void {
-    this.lastEvent.set(
-      `sprintAssignmentRejected: ${event.task.id} ${event.reason}`
-    );
+  protected onAssignmentRejected(event: SprintAssignmentRejectedEvent<DemoTask>): void {
+    this.lastEvent.set(`sprintAssignmentRejected: ${event.task.id} ${event.reason}`);
   }
 
   protected onMoved(event: SprintBoardMoveEvent<DemoTask>): void {
-    this.tasks.update((tasks) =>
-      moveWithin(tasks, event.task.id, event.sprintId, event.toColumn, event.currentIndex)
-    );
-    this.lastEvent.set(
-      `taskMoved: ${event.task.id} -> ${event.toColumn} @ ${event.currentIndex}`
-    );
+    this.tasks.update((tasks) => moveWithin(tasks, event.task.id, event.sprintId, event.toColumn, event.currentIndex));
+    this.lastEvent.set(`taskMoved: ${event.task.id} -> ${event.toColumn} @ ${event.currentIndex}`);
   }
 
   protected onReordered(event: SprintBoardReorderEvent<DemoTask>): void {
@@ -182,9 +150,7 @@ export class ScrumPage {
         event.currentIndex
       )
     );
-    this.lastEvent.set(
-      `taskReordered: ${event.task.id} @ ${event.currentIndex}`
-    );
+    this.lastEvent.set(`taskReordered: ${event.task.id} @ ${event.currentIndex}`);
   }
 
   protected onSelected(event: { task: DemoTask }): void {
@@ -230,9 +196,7 @@ export class ScrumPage {
   }
 
   protected toggleError(): void {
-    this.error.update((value) =>
-      value ? null : 'The sprint could not be loaded. Try again.'
-    );
+    this.error.update((value) => (value ? null : 'error'));
   }
 }
 
@@ -258,10 +222,7 @@ function reorderWithin(
   return next;
 }
 
-function lastMatchingIndex(
-  tasks: DemoTask[],
-  matches: (task: DemoTask) => boolean
-): number {
+function lastMatchingIndex(tasks: DemoTask[], matches: (task: DemoTask) => boolean): number {
   for (let index = tasks.length - 1; index >= 0; index -= 1) {
     if (matches(tasks[index])) {
       return index;
@@ -284,17 +245,13 @@ function moveWithin(
   const next = tasks.slice();
   const [task] = next.splice(index, 1);
   const moved = { ...task, status };
-  const group = next.filter(
-    (candidate) => candidate.sprintId === sprintId && candidate.status === status
-  );
+  const matches = (candidate: DemoTask) => candidate.sprintId === sprintId && candidate.status === status;
+  const group = next.filter(matches);
   const insertAt = Math.min(Math.max(currentIndex, 0), group.length);
   const anchor = group[insertAt];
   const targetIndex = anchor
     ? next.findIndex((candidate) => candidate.id === anchor.id)
-    : lastMatchingIndex(
-        next,
-        (candidate) => candidate.sprintId === sprintId && candidate.status === status
-      ) + 1;
+    : lastMatchingIndex(next, matches) + 1;
   next.splice(targetIndex < 0 ? next.length : targetIndex, 0, moved);
   return next;
 }

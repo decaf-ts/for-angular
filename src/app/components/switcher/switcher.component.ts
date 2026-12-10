@@ -1,126 +1,140 @@
+/**
+ * @module app/components/switcher/switcher.component
+ * @description App-level tab and child switcher.
+ */
 import { CommonModule } from '@angular/common';
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
-import { RouterModule } from '@angular/router';
-import { Model } from '@decaf-ts/decorator-validation';
-import { ComponentEventNames, ElementPositions, IPagedComponentProperties } from '@decaf-ts/ui-decorators';
-import { IonButton } from '@ionic/angular/standalone';
+import { ChangeDetectionStrategy, Component, effect, input, model, output, inject, untracked } from '@angular/core';
+import { Router } from '@angular/router';
+import { ComponentEventNames } from '@decaf-ts/ui-decorators';
 import { TranslatePipe } from '@ngx-translate/core';
-import { ComponentRendererComponent } from 'src/lib/components/component-renderer/component-renderer.component';
-import { ElementPosition, NgxParentComponentDirective } from 'src/lib/engine';
-import { Dynamic } from 'src/lib/engine/decorators';
-import { IBaseCustomEvent } from 'src/lib/engine/interfaces';
+import { DcfCrudFormComponent } from '../../../lib/components/crud-form/crud-form.component';
+import { DcfFieldsetComponent } from '../../../lib/components/fieldset/fieldset.component';
+import { DcfIconComponent } from '../../../lib/components/icon/icon.component';
+import { DcfListComponent } from '../../../lib/components/list/list.component';
+import { DcfRendererComponent } from '../../../lib/components/renderer/renderer.component';
+import { DcfTabComponent } from '../../../lib/components/tab/tab.component';
+import { Dynamic } from '../../../lib/engine/decorators';
+import type { RenderDefinition } from '../../../lib/engine/types';
+import type { IDcfRenderSession } from '../../../lib/engine/interfaces';
+import type { FormParent, KeyValue } from '../../../lib/shared/types';
+import type { AppSwitcherType, IAppSwitcherItem } from './theme';
+import { appSwitcherTheme } from './theme';
 
-export interface ITabItem {
-  title?: string;
-  description?: string;
-  url?: string;
-  value?: string;
-  icon?: string;
-  showTitle?: boolean;
-}
+/**
+ * @description Renders child definitions as selectable tabs, routed tabs, or stacked columns.
+ * @summary Extends the library tab behavior and reuses the owning renderer session for nested children.
+ * @class AppSwitcherComponent
+ */
 @Dynamic()
 @Component({
   selector: 'app-switcher',
-  templateUrl: './switcher.component.html',
-  styleUrls: ['./switcher.component.scss'],
   standalone: true,
-  imports: [CommonModule, RouterModule, TranslatePipe, ComponentRendererComponent, IonButton],
+  imports: [CommonModule, TranslatePipe, DcfIconComponent, DcfRendererComponent],
+  providers: [DcfRendererComponent, DcfCrudFormComponent, DcfFieldsetComponent, DcfListComponent],
+  templateUrl: './switcher.component.html',
+  styleUrl: './switcher.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AppSwitcherComponent extends NgxParentComponentDirective implements OnInit, OnDestroy {
-  @Input()
-  items: ITabItem[] = [];
+export class AppSwitcherComponent extends DcfTabComponent {
+  /** @description Tab items, or items derived from each child definition's props. */
+  override readonly items = model<IAppSwitcherItem[]>([]);
 
-  @Input()
-  position: Extract<ElementPosition, 'top' | 'left'> = ElementPositions.top;
+  /** @description Dynamic children owned by the parent rendering session. */
+  readonly children = input<RenderDefinition[]>([]);
 
-  @Input()
-  mode: 'button' | 'toggle' | 'default' = 'default';
+  /** @description Shared render session supplied by the parent renderer. */
+  readonly session = input<IDcfRenderSession | undefined>();
 
-  @Input()
-  type: 'tabs' | 'switcher' | 'column' = 'switcher';
+  /** @description Parent form context forwarded to each nested renderer. */
+  readonly parentForm = input<FormParent | undefined>();
 
-  @Input()
-  leafletParam: 'productCode' | 'batchNumber' = 'productCode';
+  /** @description Operation forwarded to every child renderer. */
+  readonly operation = input<string>('create');
 
-  data: Partial<Model>[] | undefined;
+  /** @description Presentation strategy for children. */
+  readonly type = input<AppSwitcherType>('switcher');
 
-  override value: string | undefined;
+  /** @description Bubbled event emitted by rendered child components. */
+  readonly listenEvent = output<unknown>();
 
-  override activeIndex: number = 0;
+  /** @description Styling class hooks for the switcher template. */
+  protected readonly appSwitcherTheme = appSwitcherTheme;
 
-  handleTabKeydown(event: KeyboardEvent, index: number): void {
-    let target = index;
-    if (event.key === 'ArrowRight') target = (index + 1) % this.items.length;
-    else if (event.key === 'ArrowLeft') target = (index - 1 + this.items.length) % this.items.length;
-    else if (event.key === 'Home') target = 0;
-    else if (event.key === 'End') target = this.items.length - 1;
-    else if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      if (this.type === 'switcher') void this.getActivePage(index, false);
-      else void this.navigate(index);
-      return;
-    } else return;
-    event.preventDefault();
-    (event.currentTarget as HTMLElement).closest('ul')?.querySelectorAll<HTMLElement>('[role="tab"]')[target]?.focus();
-  }
+  private readonly router = inject(Router);
 
   constructor() {
-    super('SwitcherComponent');
-  }
-
-  async ngOnInit() {
-    // await super.ngOnInit();
-    // Initialize items based on children and existing items input
-    if (!this.items.length || this.items.length < this.children.length) {
-      this.items = this.children.map(({ props }, index) => {
-        const tab = this.items[index];
-        const { title, description, url, value, showTitle } = tab ? tab : props;
+    super();
+    effect(() => {
+      const children = this.children();
+      const current = this.items();
+      if (current.length >= children.length) return;
+      const derived = children.map((child, index) => {
+        const props = (child.props ?? {}) as KeyValue;
+        const supplied = current[index] as IAppSwitcherItem | undefined;
+        const source = supplied ?? (props as IAppSwitcherItem);
         return {
-          title,
-          description,
-          value,
-          url,
+          title: source.title ?? '',
+          icon: source.icon,
+          description: source.description,
+          value: source.value,
+          url: source.url,
+          disabled: source.disabled,
+          showTitle: source.showTitle ?? true,
           index,
-          showTitle: showTitle ?? true,
-        } as IPagedComponentProperties;
+        } satisfies IAppSwitcherItem;
       });
-      if (this.type === 'switcher') this.activePage = this.getActivePage(this.activeIndex);
-    }
-    if (this.type === 'tabs') {
-      this.items.forEach((item, index) => {
-        const { url } = item;
-        if (url && this.router.url.includes(url)) this.activeIndex = index;
-      });
-    }
-    await super.initialize();
+      untracked(() => this.items.set(derived));
+    });
+    effect(() => {
+      if (this.type() !== 'tabs') return;
+      const index = this.items().findIndex((item) => item.url && this.router.url.includes(item.url));
+      if (index >= 0 && index !== this.activeIndex()) untracked(() => this.activeIndex.set(index));
+    });
   }
 
-  override async handleEvent(event: IBaseCustomEvent): Promise<void> {
-    this.data = event.data as Partial<Model>[];
+  /** @description Root classes combining switcher hooks with caller classes. */
+  override get elementClass(): string {
+    const orientation = this.position() === 'left' ? 'flex flex-row gap-4' : 'flex flex-col';
+    return `${orientation} ${appSwitcherTheme.root} ${this.className()}`.trim();
+  }
+
+  /** @description Activates a tab and applies switcher events or route navigation. */
+  override handleClick(index: number): void {
+    const item = this.items()[index];
+    const selectedIndex = this.selectedIndex();
+    if (!item || item.disabled || index === selectedIndex) return;
+    super.handleClick(index);
+
+    if (this.type() === 'tabs') {
+      if (item.url) void this.navigateToUrl(item.url, selectedIndex);
+      return;
+    }
+    if (this.type() !== 'switcher' || item.url || item.value === this.selectedValue) return;
+    this.selectedValue = item.value;
+    this.listenEvent.emit({ name: ComponentEventNames.Change, data: item.value, component: 'AppSwitcherComponent' });
+  }
+
+  /** @description Navigates to a tab URL and reconciles the active index with the resulting route. */
+  private async navigateToUrl(url: string, previousIndex: number): Promise<void> {
+    const navigated = await this.router.navigateByUrl(url);
+    if (!navigated) {
+      this.activeIndex.set(previousIndex);
+      return;
+    }
+    const matchingIndex = this.items().findIndex((item) => item.url && this.router.url.includes(item.url));
+    if (matchingIndex >= 0) this.activeIndex.set(matchingIndex);
+  }
+
+  /** @description Forwards events emitted by a rendered child. */
+  handleChildEvent(event: unknown): void {
     this.listenEvent.emit(event);
   }
 
-  override async ngOnDestroy(): Promise<void> {
-    await super.ngOnDestroy();
-    if (this.timerSubscription) this.timerSubscription.unsubscribe();
+  /** @description Derives a stable DOM id for a rendered child. */
+  childId(child: RenderDefinition, index: number): string {
+    const name = child.props?.['name'];
+    return `${typeof name === 'string' ? name.toLowerCase() : `${this.uid()}-${index}`}-switcher`;
   }
 
-  async handleNavigateToLeaflet() {
-    const param = `${this.modelId ? `?${this.leafletParam}=${this.modelId}` : ''}`;
-    await this.router.navigateByUrl(`/leaflets/create${param}`);
-  }
-
-  async navigate(page: number): Promise<void | boolean> {
-    const { url, value } = this.items[page];
-    if (url) return await this.router.navigateByUrl(url || '/');
-    if (value !== this.value) {
-      this.value = value;
-      this.activeIndex = page;
-      this.listenEvent.emit({
-        name: ComponentEventNames.Change,
-        data: value,
-        component: this.constructor.name,
-      });
-    }
-  }
+  private selectedValue: unknown;
 }

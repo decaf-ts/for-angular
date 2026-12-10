@@ -1,5 +1,5 @@
 <ion-content fullscreen="true">
-  <main class="graph-page">
+  <div class="graph-page">
     @if (backendAvailable() === false) {
       <div class="graph-page__backend-warning">
         <strong>Graph backend not running.</strong>
@@ -56,5 +56,5 @@
         (cancelled)="onCreateCancelled()"
       />
     }
-  </main>
+  </div>
 </ion-content>

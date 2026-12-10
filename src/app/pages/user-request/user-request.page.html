@@ -1,19 +1,45 @@
-<app-header [title]="title" />
+<ion-content data-testid="user-request-page">
+  <div>
+    <ngx-decaf-container>
+      <ngx-decaf-card>
+        <ngx-decaf-card-title
+          data-testid="user-request-title"
+          content="user-request.title"
+          [translatable]="true"
+        />
+        <ngx-decaf-card-description
+          className="mb-4 max-w-[72ch] text-sm text-gray-500 dark:text-gray-100"
+          content="user-request.description"
+          [translatable]="true"
+        />
 
-<ion-content [fullscreen]="true">
-  <main>
-    <ion-button
-      data-testid="request-user-data"
-      (click)="requestUserData()"
-    >
-      Request user data
-    </ion-button>
+        <div class="flex flex-col items-start gap-4">
+          <ngx-decaf-button
+            data-testid="request-user-data"
+            type="button"
+            label="user-request.action"
+            [disabled]="pending()"
+            (clickEvent)="handleRequestUserData()"
+          />
 
-    @if (result) {
-      <pre data-testid="user-request-result">{{ result | json }}</pre>
-    }
-    @if (error) {
-      <pre data-testid="user-request-error">ERROR: {{ error.name }}: {{ error.message }}</pre>
-    }
-  </main>
+          @if (result(); as resolved) {
+          <pre
+            class="w-full overflow-x-auto rounded-lg border border-gray-200 bg-gray-50 p-3 text-xs text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
+            data-testid="user-request-result"
+            role="status"
+            aria-live="polite"
+          >
+{{ resolved | json }}</pre>
+          } @if (error(); as err) {
+          <pre
+            class="w-full overflow-x-auto rounded-lg border border-error-200 bg-error-50 p-3 text-xs text-error-700 dark:border-error-800 dark:bg-error-950/30 dark:text-error-300"
+            data-testid="user-request-error"
+            role="alert"
+          >
+ERROR: {{ err.name }}: {{ err.message }}</pre>
+          }
+        </div>
+      </ngx-decaf-card>
+    </ngx-decaf-container>
+  </div>
 </ion-content>

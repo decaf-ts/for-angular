@@ -1,12 +1,18 @@
 import { pk } from '@decaf-ts/core';
-import { OperationKeys, timestamp } from '@decaf-ts/db-decorators';
-import { Model, model, ModelArg, required } from '@decaf-ts/decorator-validation';
+import { model, ModelArg, required } from '@decaf-ts/decorator-validation';
 import { HTML5InputTypes, uielement, uilistmodel, uilistprop, uimodel } from '@decaf-ts/ui-decorators';
+import { AppBaseModel } from './BaseModel';
+
+// Registers the primary-entry components this model's routes render (ngx-decaf-table as the
+// list tag on /demos/overrides, ngx-decaf-list-item, ngx-decaf-crud-form): any import from
+// '@decaf-ts/for-angular' evaluates the primary barrel and runs every @Dynamic(). Route
+// providers have no registry effect.
+import '@decaf-ts/for-angular';
 
 @uilistmodel('ngx-decaf-list-item', { icon: 'ti-user' })
 @uimodel('ngx-decaf-crud-form', { rows: 1, cols: 1 })
 @model()
-export class EmployeeModel extends Model {
+export class EmployeeModel extends AppBaseModel {
   @uilistprop('uid')
   @uielement('ngx-decaf-crud-field', {
     label: 'employee.id.label',
@@ -22,15 +28,6 @@ export class EmployeeModel extends Model {
   })
   @uilistprop('title')
   name!: string;
-
-  // @required()
-  // @email()
-  // @eq('../../email')
-  // @uielement('ngx-decaf-crud-field', {
-  //   label: 'employee.companyEmail.label',
-  //   placeholder: 'employee.companyEmail.placeholder',
-  // })
-  // companyEmail!: string;
 
   @required()
   @uielement('ngx-decaf-crud-field', {
@@ -51,12 +48,6 @@ export class EmployeeModel extends Model {
   birthdate!: Date | string;
 
   hiredAt!: Date;
-
-  @timestamp([OperationKeys.CREATE])
-  createdAt!: Date;
-
-  @timestamp()
-  updateAt!: Date;
 
   constructor(args: ModelArg<EmployeeModel> = {}) {
     super(args);

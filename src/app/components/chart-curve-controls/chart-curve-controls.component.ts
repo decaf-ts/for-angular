@@ -1,0 +1,59 @@
+/**
+ * @module app/components/chart-curve-controls/chart-curve-controls.component
+ * @description Model-driven curve editor controls.
+ */
+import { ChangeDetectionStrategy, Component, model, output } from '@angular/core';
+import type { UIFunctionLike } from '@decaf-ts/ui-decorators';
+import { DcfBaseDirective } from 'src/lib/directives';
+import { DcfBadgeComponent } from 'src/lib/components/badge/badge.component';
+import { DcfInputFieldComponent } from 'src/lib/components/form-elements/input-field/input-field.component';
+import { DcfSelectComponent } from 'src/lib/components/form-elements/select/select.component';
+import { Dynamic } from 'src/lib/engine/decorators';
+import type { CurveInterpolation } from '../../../charts/components/echarts/curve-editor/curve-interpolation';
+import { appChartCurveControlsTheme, INTERPOLATION_OPTIONS } from './theme';
+
+/** Renders the same interpolation/formula/count row as the charts demo page. */
+@Dynamic()
+@Component({
+  selector: 'app-chart-curve-controls',
+  standalone: true,
+  imports: [DcfSelectComponent, DcfInputFieldComponent, DcfBadgeComponent],
+  template: `
+    <div [class]="appChartCurveControlsTheme.row">
+      <ngx-decaf-select
+        [class]="appChartCurveControlsTheme.interpolation"
+        label="chartsPage.interpolation_label"
+        [options]="interpolationOptions"
+        [translatable]="true"
+        [value]="interpolation()"
+        (valueChange)="interpolationChanged.emit($event)"
+      />
+      <ngx-decaf-input
+        [class]="appChartCurveControlsTheme.formula"
+        label="chartsPage.formula_label"
+        placeholder="chartsPage.formula_placeholder"
+        for="charts-model-formula"
+        [value]="formula()"
+        (inputEvent)="formulaInput.emit($event)"
+      />
+      <ngx-decaf-badge
+        [class]="appChartCurveControlsTheme.pointsCount"
+        color="light"
+        size="small"
+        [content]="pointsCount()"
+      />
+    </div>
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class AppChartCurveControlsComponent extends DcfBaseDirective {
+  override readonly handlers = model<Record<string, UIFunctionLike>>({});
+  override readonly events = model<Record<string, UIFunctionLike>>({});
+  readonly interpolation = model<CurveInterpolation>('monotonic');
+  readonly formula = model('');
+  readonly pointsCount = model('5 control points');
+  readonly interpolationChanged = output<{ value?: unknown }>();
+  readonly formulaInput = output<{ value?: unknown }>();
+  protected readonly appChartCurveControlsTheme = appChartCurveControlsTheme;
+  protected readonly interpolationOptions = INTERPOLATION_OPTIONS;
+}

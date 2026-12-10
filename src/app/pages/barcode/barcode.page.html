@@ -1,91 +1,85 @@
-<app-header title="{{ 'barcode.title' | translate }}" />
-
-<ion-content fullscreen="true" [scrollY]="true">
-  <main class="barcode-page">
+<ion-content data-testid="barcode-page">
+  <div class="dcf-barcode-page">
     <ngx-decaf-container>
-      <header class="barcode-page__intro">
-        <h2>{{ 'barcode.title' | translate }}</h2>
-        <p>{{ 'barcode.intro' | translate }}</p>
-      </header>
+      <ngx-decaf-card>
+        <ngx-decaf-card-title
+          data-testid="barcode-title"
+          [content]="'menu.barcode'"
+          [translatable]="true"
+        />
 
-      <div class="barcode-page__layout">
-        <section
-          class="barcode-page__controls"
-          [attr.aria-label]="'barcode.title' | translate"
-        >
-          <label class="barcode-page__field">
-            <span>{{ 'barcode.payload_label' | translate }}</span>
-            <textarea
-              data-testid="barcode-payload"
-              rows="3"
-              [value]="payload()"
-              [placeholder]="'barcode.payload_placeholder' | translate"
-              (input)="onPayloadInput($event)"
-            ></textarea>
-          </label>
+        <header class="dcf-barcode-page__intro">
+          <p class="text-gray-500 dark:text-gray-100">
+            {{ 'barcodePage.intro' | translate }}
+          </p>
+        </header>
 
-          <label class="barcode-page__field">
-            <span>{{ 'barcode.symbology_label' | translate }}</span>
-            <select
-              data-testid="barcode-symbology"
-              (change)="onSymbologyChange($event)"
-            >
-              @for (type of symbologies; track type) {
-                <option [value]="type" [selected]="type === symbology()">
-                  {{ type }}
-                </option>
-              }
-            </select>
-          </label>
-
-          <label class="barcode-page__field">
-            <span>{{ 'barcode.scale_label' | translate }}</span>
-            <input
-              data-testid="barcode-scale"
-              type="range"
-              min="1"
-              max="10"
-              step="1"
-              [value]="scale()"
-              (input)="onScaleInput($event)"
-            />
-            <output>{{ scale() }}&times;</output>
-          </label>
-
-          <button
-            type="button"
-            class="barcode-page__reset"
-            data-testid="barcode-reset"
-            (click)="reset()"
+        <div class="dcf-barcode-page__layout">
+          <section
+            class="dcf-barcode-page__controls"
+            [attr.aria-label]="'barcodePage.title' | translate"
           >
-            {{ 'barcode.reset' | translate }}
-          </button>
-        </section>
+            <ngx-decaf-text-area
+              data-testid="barcode-payload"
+              [rows]="3"
+              [label]="'barcodePage.payload_label' | translate"
+              [placeholder]="'barcodePage.payload_placeholder' | translate"
+              [(value)]="payload"
+            />
 
-        <section class="barcode-page__preview" aria-live="polite">
-          @if (rendered().svg) {
-            <div
-              class="barcode-page__canvas"
+            <ngx-decaf-select
+              data-testid="barcode-symbology"
+              [label]="'barcodePage.symbology_label' | translate"
+              [options]="symbologyOptions"
+              [(value)]="symbology"
+            />
+
+            <label class="dcf-barcode-page__field">
+              <span>{{ 'barcodePage.scale_label' | translate }}</span>
+              <input
+                data-testid="barcode-scale"
+                type="range"
+                min="1"
+                max="10"
+                step="1"
+                [value]="scale()"
+                (input)="handleScaleInput($event)"
+              />
+              <output class="text-gray-500 dark:text-gray-100">
+                {{ scale() }}×
+              </output>
+            </label>
+
+            <ngx-decaf-button
+              data-testid="barcode-reset"
+              class="dcf-barcode-page__reset"
+              size="small"
+              fill="outline"
+              [label]="'barcodePage.reset' | translate"
+              (clickEvent)="handleReset()"
+            />
+          </section>
+
+          <section
+            class="dcf-barcode-page__preview"
+            aria-live="polite"
+          >
+            <ngx-decaf-barcode
               data-testid="barcode-preview"
-              role="img"
-              [attr.aria-label]="'barcode.preview_aria' | translate"
-              [innerHTML]="rendered().svg"
-            ></div>
-            <p class="barcode-page__meta">
-              {{
-                'barcode.char_count'
-                  | translate: { count: payload().length }
-              }}
+              [value]="payload()"
+              [type]="symbology()"
+              [options]="{ scale: scale() }"
+              label="barcodePage.preview_aria"
+            />
+            @if (payload().trim()) {
+            <p class="dcf-barcode-page__meta text-gray-500 dark:text-gray-100">
+              {{ 'barcodePage.char_count' | translate: { count: payload().length
+              } }}
             </p>
-          } @else if (rendered().error) {
-            <p class="barcode-page__error" role="alert">
-              {{ 'barcode.error' | translate }}
-            </p>
-          } @else {
-            <p class="barcode-page__empty">{{ 'barcode.empty' | translate }}</p>
-          }
-        </section>
-      </div>
+            }
+          </section>
+        </div>
+      </ngx-decaf-card>
     </ngx-decaf-container>
-  </main>
+  </div>
 </ion-content>

@@ -142,10 +142,7 @@ export class GraphListService {
    * @param runId The run to delete.
    */
   async deleteRun(runId: string): Promise<void> {
-    await this.request<unknown>(
-      `/graph/runs/${encodeURIComponent(runId)}?purge=true`,
-      'DELETE'
-    );
+    await this.request<unknown>(`/graph/runs/${encodeURIComponent(runId)}?purge=true`, 'DELETE');
   }
 
   private async request<T>(path: string, method: 'GET' | 'DELETE' = 'GET'): Promise<T> {

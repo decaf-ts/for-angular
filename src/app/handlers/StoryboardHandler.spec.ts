@@ -1,0 +1,193 @@
+import { Component, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { TranslateModule } from '@ngx-translate/core';
+import { Subject } from 'rxjs';
+import { DcfRendererComponent } from '../../lib/components/renderer/renderer.component';
+import type { StoryboardTutorialState, TutorialStatus } from '../../storyboard/public-api';
+import { provideTestEngine } from '../../tests/TestEngine';
+import { StoryboardControlsModel } from '../models/StoryboardPageModel';
+import { StoryboardHandler } from './StoryboardHandler';
+
+@Component({
+  imports: [DcfRendererComponent],
+  template: `<ngx-decaf-renderer [model]="controls" />`,
+})
+class StoryboardControlsHost {
+  readonly controls = new StoryboardControlsModel();
+}
+
+function output<T>() {
+  const subject = new Subject<T>();
+  return subject;
+}
+
+function fakeDemo() {
+  return {
+    personName: signal(''),
+    confirmedValue: signal(''),
+    statusKey: signal(''),
+    activeStep: signal<{ title: string } | undefined>(undefined),
+    lastEvent: signal(''),
+    nameInputEvent: output<string>(),
+    confirmEvent: output<void>(),
+  };
+}
+
+function fakeButton(name: string) {
+  return { className: signal(`dcf-storyboard-model-${name}`), disabled: signal(name !== 'start') };
+}
+
+function fakeTutorial() {
+  let status: TutorialStatus = 'idle';
+  let active: { title: string } | undefined;
+  const started = output<StoryboardTutorialState>();
+  const stepped = output<StoryboardTutorialState>();
+  const finished = output<TutorialStatus>();
+  const service = { clearPersisted: vi.fn(), bind: vi.fn() };
+  const scenario = signal(undefined);
+  const tutorial = {
+    start: vi.fn(() => {
+      status = 'running';
+    }),
+    next: vi.fn(async () => undefined),
+    previous: vi.fn(),
+    abort: vi.fn(),
+    end: vi.fn(),
+    status: () => status,
+    active: () => active,
+    started,
+    stepped,
+    finished,
+    service,
+    scenario,
+  };
+  return {
+    tutorial,
+    started,
+    stepped,
+    finished,
+    service,
+    scenario,
+    setStatus: (next: TutorialStatus) => {
+      status = next;
+    },
+    setActive: (next?: { title: string }) => {
+      active = next;
+    },
+  };
+}
+
+function reset() {
+  StoryboardHandler.tutorial = undefined;
+  StoryboardHandler.demo = undefined;
+  StoryboardHandler.buttons.clear();
+}
+
+async function render(handler: StoryboardHandler, component: object): Promise<void> {
+  await handler.render.call(component, component);
+}
+
+describe('StoryboardHandler', () => {
+  beforeEach(reset);
+
+  it('subscribes once to all tutorial outputs and mirrors lifecycle state', async () => {
+    const handler = new StoryboardHandler();
+    const demo = fakeDemo();
+    const { tutorial, started, stepped, finished, service, scenario, setStatus, setActive } = fakeTutorial();
+    await render(handler, demo);
+    await render(handler, tutorial);
+
+    expect(service.clearPersisted).toHaveBeenCalledOnce();
+    expect(scenario()).toBeDefined();
+    expect(demo.statusKey()).toBe('storyboardPage.status_idle');
+    expect(demo.activeStep()).toBeUndefined();
+
+    const state = { scenarioId: 'tour', cursor: 1, steps: [{ title: 'Welcome' }] } as StoryboardTutorialState;
+    setStatus('running');
+    setActive({ title: 'Welcome' });
+    started.next(state);
+    expect(demo.lastEvent()).toBe('storyboardPage.event_started');
+    expect(demo.statusKey()).toBe('storyboardPage.status_running');
+    expect(demo.activeStep()).toEqual({ title: 'Welcome' });
+
+    stepped.next({ ...state, steps: [{ title: 'Name' }] } as StoryboardTutorialState);
+    expect(demo.lastEvent()).toBe('storyboardPage.event_stepped');
+    finished.next('completed');
+    expect(demo.lastEvent()).toBe('storyboardPage.event_finished');
+
+    await render(handler, tutorial);
+    expect(started.observers).toHaveLength(1);
+    expect(stepped.observers).toHaveLength(1);
+    expect(finished.observers).toHaveLength(1);
+  });
+
+  it('handles the name input and confirmation outputs once', async () => {
+    const handler = new StoryboardHandler();
+    const demo = fakeDemo();
+    await render(handler, demo);
+    demo.nameInputEvent.next('Ada');
+    demo.confirmEvent.next();
+    expect(demo.personName()).toBe('Ada');
+    expect(demo.confirmedValue()).toBe('Ada');
+
+    await render(handler, demo);
+    demo.nameInputEvent.next('Grace');
+    demo.confirmEvent.next();
+    expect(demo.personName()).toBe('Grace');
+    expect(demo.confirmedValue()).toBe('Grace');
+    expect(demo.nameInputEvent.observers).toHaveLength(1);
+    expect(demo.confirmEvent.observers).toHaveLength(1);
+  });
+
+  it('drives all five tutorial buttons and their disabled state', async () => {
+    const handler = new StoryboardHandler();
+    const { tutorial, setStatus } = fakeTutorial();
+    await render(handler, tutorial);
+    for (const name of ['start', 'next', 'previous', 'abort', 'end']) await render(handler, fakeButton(name));
+    expect(StoryboardHandler.buttons.get('start')?.disabled()).toBe(false);
+    expect(StoryboardHandler.buttons.get('next')?.disabled()).toBe(true);
+
+    await handler.handleClick(undefined, undefined, 'start');
+    expect(tutorial.start).toHaveBeenCalledOnce();
+    setStatus('running');
+    StoryboardHandler.sync();
+    expect(StoryboardHandler.buttons.get('start')?.disabled()).toBe(true);
+    expect(StoryboardHandler.buttons.get('next')?.disabled()).toBe(false);
+    await handler.handleClick(undefined, undefined, 'next');
+    await handler.handleClick(undefined, undefined, 'previous');
+    await handler.handleClick(undefined, undefined, 'abort');
+    await handler.handleClick(undefined, undefined, 'end');
+    expect(tutorial.next).toHaveBeenCalledOnce();
+    expect(tutorial.previous).toHaveBeenCalledOnce();
+    expect(tutorial.abort).toHaveBeenCalledOnce();
+    expect(tutorial.end).toHaveBeenCalledOnce();
+  });
+
+  it('registers rendered controls and enables the row actions when Start is clicked', async () => {
+    await TestBed.configureTestingModule({
+      imports: [StoryboardControlsHost, TranslateModule.forRoot()],
+      providers: provideTestEngine(),
+    }).compileComponents();
+    const { tutorial } = fakeTutorial();
+    await render(new StoryboardHandler(), tutorial);
+    const fixture = TestBed.createComponent(StoryboardControlsHost);
+    const host = fixture.nativeElement as HTMLElement;
+    const button = (action: string) => host.querySelector<HTMLButtonElement>(`button.dcf-storyboard-model-${action}`)!;
+
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(button('start')?.disabled).toBe(false);
+      expect(button('next')?.disabled).toBe(true);
+    });
+    button('start').click();
+    fixture.detectChanges();
+
+    expect(button('start').disabled).toBe(true);
+    for (const action of ['next', 'previous', 'abort', 'end'] as const) {
+      const control = button(action);
+      expect(control.disabled).toBe(false);
+      control.click();
+      expect(tutorial[action]).toHaveBeenCalledOnce();
+    }
+  });
+});

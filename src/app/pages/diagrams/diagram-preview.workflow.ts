@@ -1,11 +1,11 @@
+/**
+ * @module app/pages/diagrams/diagram-preview.workflow
+ * @description Minimal workflow used by the diagrams renderer demo.
+ */
 import { Model, model } from '@decaf-ts/decorator-validation';
 import { graph } from '@decaf-ts/as-graph/shared';
 
-/**
- * Minimal two-node workflow used by the standalone `/diagrams` demo page.
- * It intentionally uses the same decorated-root authoring contract as the
- * `/graph` editor but stays independent from the editor's saved documents.
- */
+/** Two-node workflow shown by the standalone diagrams demo page. */
 @graph('Two-step pipeline', {
   kind: 'workflow',
   category: 'Workflow',
@@ -14,8 +14,7 @@ import { graph } from '@decaf-ts/as-graph/shared';
   labels: ['workflow', 'preview'],
   metadata: {
     title: 'Two-step pipeline',
-    description:
-      'A code node feeds a log node so the diagrams canvas can be inspected outside the workflow editor.',
+    description: 'A code node feeds a log node so the diagrams canvas can be inspected outside the workflow editor.',
   },
   nodes: [
     {

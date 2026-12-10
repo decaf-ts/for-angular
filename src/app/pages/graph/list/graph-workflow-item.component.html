@@ -1,4 +1,4 @@
-@if (item) {
+@if (row(); as item) {
   <div
     class="graph-workflow-item"
     role="listitem"
@@ -16,17 +16,17 @@
       </span>
       <span class="graph-workflow-item__content">
         <span class="graph-workflow-item__name">
-          {{ item.name || (locale + '.untitled' | translate) }}
+          {{ item['name'] || (locale() + '.untitled' | translate) }}
         </span>
         <span class="graph-workflow-item__meta">
-          {{ locale + '.updatedAt.label' | translate }}: {{ item.updatedAt }}
+          {{ locale() + '.updatedAt.label' | translate }}: {{ item['updatedAt'] }}
         </span>
       </span>
     </button>
     <div class="graph-workflow-item__actions">
       <ion-button
         (click)="pastExecutions($event)"
-        [attr.aria-label]="locale + '.runs' | translate"
+        [attr.aria-label]="locale() + '.runs' | translate"
         fill="clear"
         shape="round"
         color="primary"
@@ -52,7 +52,7 @@
       </ion-button>
       <ion-button
         (click)="openWorkflow($event)"
-        [attr.aria-label]="locale + '.open' | translate"
+        [attr.aria-label]="locale() + '.open' | translate"
         fill="clear"
         shape="round"
         color="primary"

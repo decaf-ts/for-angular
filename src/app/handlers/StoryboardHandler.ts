@@ -1,0 +1,230 @@
+/**
+ * @module app/handlers/StoryboardHandler
+ * @description State handler for the storyboard model route.
+ * @summary Captures the tutorial, form input, controls and status badges; subscribes once to outputs and mirrors page state.
+ */
+import { EnvironmentInjector } from '@angular/core';
+import { TranslateService } from '@ngx-translate/core';
+import type { StoryboardTutorialScenario, StoryboardTutorialState, TutorialStatus } from '../../storyboard/public-api';
+import { NgxEventHandler } from 'src/lib/handlers';
+import { NgxRenderingEngine } from 'src/lib/engine';
+
+interface Writable<T> {
+  (): T;
+  set(value: T): void;
+}
+interface Output<T> {
+  subscribe(listener: (event: T) => void): unknown;
+}
+interface Tutorial {
+  start(): void;
+  next(): Promise<void>;
+  previous(): void;
+  abort(): void;
+  end(): void;
+  scenario: Writable<StoryboardTutorialScenario | undefined>;
+  status: () => TutorialStatus;
+  active: () => { title: string } | undefined;
+  started: Output<StoryboardTutorialState>;
+  stepped: Output<StoryboardTutorialState>;
+  finished: Output<TutorialStatus>;
+  service: {
+    clearPersisted(): void;
+    bind(scenario: StoryboardTutorialScenario, options: { persist: boolean; autoStart: boolean }): unknown;
+  };
+}
+interface Button {
+  disabled: Writable<boolean>;
+  className: () => string;
+}
+interface DemoView {
+  personName: Writable<string>;
+  confirmedValue: Writable<string>;
+  statusKey: Writable<string>;
+  activeStep: Writable<{ title: string } | undefined>;
+  lastEvent: Writable<string>;
+  nameInputEvent: Output<string>;
+  confirmEvent: Output<void>;
+}
+
+const wired = new WeakSet<object>();
+const wiredOutputs = new WeakSet<object>();
+const NO_STATUS: TutorialStatus = 'idle';
+
+class SoftSpotlightFocusStrategy {
+  readonly name = 'soft-spotlight';
+  apply(context: { overlay: HTMLElement; targets: HTMLElement[] }): void {
+    context.overlay.classList.add('dcf-storyboard__overlay--soft');
+    context.overlay.style.pointerEvents = 'none';
+    context.overlay.style.clipPath = 'none';
+    context.targets.forEach((target) => target.classList.add('dcf-storyboard__focus-target'));
+  }
+  clear(context: { overlay: HTMLElement; targets: HTMLElement[] }): void {
+    context.overlay.classList.remove('dcf-storyboard__overlay--soft');
+    context.overlay.style.pointerEvents = '';
+    context.overlay.style.clipPath = '';
+    context.targets.forEach((target) => target.classList.remove('dcf-storyboard__focus-target'));
+  }
+}
+
+function translator(): TranslateService | undefined {
+  const injector = NgxRenderingEngine.environment as EnvironmentInjector | undefined;
+  if (!injector || injector.destroyed) return undefined;
+  return injector.get(TranslateService, { optional: true }) ?? undefined;
+}
+
+function t(key: string, params?: Record<string, unknown>): string {
+  return String(translator()?.instant(key, params) ?? key);
+}
+
+/** Drives storyboard controls and status for the model route. */
+export class StoryboardHandler extends NgxEventHandler {
+  static tutorial?: Tutorial;
+  static demo?: DemoView;
+  static buttons = new Map<string, Button>();
+  static readonly tutorialScenario: StoryboardTutorialScenario = {
+    id: 'for-angular-feature-page-tour',
+    name: 'storyboardPage.scenario_name',
+    persist: false,
+    focus: new SoftSpotlightFocusStrategy(),
+    labels: {
+      previous: 'storyboardPage.previous',
+      next: 'storyboardPage.next',
+      finish: 'storyboardPage.end',
+      abort: 'storyboardPage.abort',
+      close: 'storyboardPage.close',
+      progress: '{current} / {total}',
+    },
+    steps: [
+      {
+        id: 'welcome',
+        title: 'storyboardPage.welcome_title',
+        content: 'storyboardPage.welcome_content',
+        target: '[data-tutorial="playground"]',
+        placement: 'bottom',
+        whitelist: ['.dcf-storyboard-model-controls'],
+      },
+      {
+        id: 'name',
+        title: 'storyboardPage.name_title',
+        content: 'storyboardPage.name_content',
+        target: '#tutorial-name',
+        placement: 'bottom',
+        whitelist: ['#tutorial-name', '.dcf-storyboard-model-controls'],
+      },
+      {
+        id: 'confirm',
+        title: 'storyboardPage.confirm_title',
+        content: 'storyboardPage.confirm_content',
+        target: '[data-tutorial="confirm"]',
+        placement: 'top',
+        whitelist: ['[data-tutorial="confirm"]', '.dcf-storyboard-model-controls'],
+      },
+      {
+        id: 'finish',
+        title: 'storyboardPage.finish_title',
+        content: 'storyboardPage.finish_content',
+        placement: 'center',
+        final: true,
+        whitelist: ['.dcf-storyboard-model-controls'],
+      },
+    ],
+  };
+
+  private static localizedScenario(): StoryboardTutorialScenario {
+    return {
+      ...StoryboardHandler.tutorialScenario,
+      name: t('storyboardPage.scenario_name'),
+      labels: Object.fromEntries(
+        Object.entries(StoryboardHandler.tutorialScenario.labels ?? {}).map(([key, value]) => [
+          key,
+          key === 'progress' ? value : t(value),
+        ])
+      ),
+      steps: StoryboardHandler.tutorialScenario.steps.map((step) => ({
+        ...step,
+        title: t(String(step.title)),
+        content: t(String(step.content)),
+      })),
+    };
+  }
+
+  static sync(): void {
+    const running = StoryboardHandler.tutorial?.status() === 'running';
+    StoryboardHandler.buttons.get('start')?.disabled.set(running);
+    for (const name of ['next', 'previous', 'abort', 'end'])
+      StoryboardHandler.buttons.get(name)?.disabled.set(!running);
+    const status = StoryboardHandler.tutorial?.status() ?? NO_STATUS;
+    StoryboardHandler.demo?.statusKey.set(`storyboardPage.status_${status}`);
+    StoryboardHandler.demo?.activeStep.set(StoryboardHandler.tutorial?.active());
+  }
+
+  override async render(component: unknown): Promise<void> {
+    const target = component as Partial<Tutorial & Button & DemoView>;
+    if (target.started && target.stepped && target.finished && target.service) {
+      const tutorial = target as Tutorial;
+      StoryboardHandler.tutorial = tutorial;
+      if (!wired.has(tutorial)) {
+        wired.add(tutorial);
+        tutorial.service.clearPersisted();
+        const scenario = StoryboardHandler.localizedScenario();
+        tutorial.scenario.set(scenario);
+        tutorial.service.bind(scenario, { persist: false, autoStart: false });
+        tutorial.started.subscribe((state) => {
+          StoryboardHandler.demo?.lastEvent.set(t('storyboardPage.event_started', { id: state.scenarioId }));
+          StoryboardHandler.sync();
+        });
+        tutorial.stepped.subscribe((state) => {
+          StoryboardHandler.demo?.lastEvent.set(
+            t('storyboardPage.event_stepped', { step: state.steps[0]?.title ?? String(state.cursor) })
+          );
+          StoryboardHandler.sync();
+        });
+        tutorial.finished.subscribe((status) => {
+          StoryboardHandler.demo?.lastEvent.set(
+            t('storyboardPage.event_finished', { status: t(`storyboardPage.status_${status}`) })
+          );
+          StoryboardHandler.sync();
+        });
+      }
+    } else if (target.nameInputEvent && target.confirmEvent && target.personName && target.confirmedValue) {
+      const demo = target as DemoView;
+      StoryboardHandler.demo = demo;
+      if (!wiredOutputs.has(component as object)) {
+        wiredOutputs.add(component as object);
+        demo.nameInputEvent.subscribe((value) => demo.personName.set(value ?? ''));
+        demo.confirmEvent.subscribe(() => demo.confirmedValue.set(demo.personName()));
+      }
+      StoryboardHandler.sync();
+    } else if (target.disabled && target.className) {
+      const className = target.className();
+      const buttonName = ['start', 'next', 'previous', 'abort', 'end'].find((name) =>
+        className.includes(`storyboard-model-${name}`)
+      );
+      if (buttonName) StoryboardHandler.buttons.set(buttonName, target as Button);
+    }
+    StoryboardHandler.sync();
+  }
+
+  override async handleClick(_component: unknown, _event: unknown, prop: unknown): Promise<void> {
+    const tutorial = StoryboardHandler.tutorial;
+    switch (prop) {
+      case 'start':
+        tutorial?.start();
+        break;
+      case 'next':
+        await tutorial?.next();
+        break;
+      case 'previous':
+        tutorial?.previous();
+        break;
+      case 'abort':
+        tutorial?.abort();
+        break;
+      case 'end':
+        tutorial?.end();
+        break;
+    }
+    StoryboardHandler.sync();
+  }
+}

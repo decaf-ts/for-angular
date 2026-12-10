@@ -1,5 +1,5 @@
 <ion-content [fullscreen]="true">
-  <main>
+  <div>
     <ngx-decaf-container>
       <app-card-title
         [locale]="locale"
@@ -8,25 +8,30 @@
         [subtitle]="subtitle | translate"
       />
       @if (replayError()) {
-        <p class="graph-executions__error">{{ replayError() }}</p>
-      }
-      @if (deleteError()) {
-        <p class="graph-executions__error" role="alert">{{ deleteError() }}</p>
+      <p class="graph-executions__error">{{ replayError() }}</p>
+      } @if (deleteError()) {
+      <p
+        class="graph-executions__error"
+        role="alert"
+      >
+        {{ deleteError() }}
+      </p>
       }
       <div class="dcf-list-container">
         <ngx-decaf-list
           [model]="listModel"
           [data]="runs()"
+          [empty]="emptyOptions"
           [mapper]="mapper"
           [route]="route"
           [locale]="locale"
           [customSource]="true"
-          [enableFilter]="false"
+          [showSearchbar]="false"
           [loadMoreData]="false"
           [showRefresher]="true"
           (listenEvent)="onListEvent($event)"
         />
       </div>
     </ngx-decaf-container>
-  </main>
+  </div>
 </ion-content>

@@ -1,114 +1,149 @@
-<app-header title="Scrum" />
+<ion-content data-testid="scrum-page">
+  <div>
+    <ngx-decaf-container>
+      <ngx-decaf-card>
+        <ngx-decaf-card-title
+          data-testid="scrum-title"
+          [content]="'menu.scrum'"
+          [translatable]="true"
+        />
 
-<ion-content #scrumContent fullscreen="true" [scrollY]="true">
-  <main class="scrum-page">
-    <section class="scrum-page__toolbar" aria-label="Scrum demo controls">
-      <button type="button" data-testid="scrum-reset" (click)="reset()">
-        Reset
-      </button>
-      <label class="scrum-page__search">
-        <span>Search</span>
-        <input
-          type="search"
-          data-testid="scrum-search"
-          placeholder="Filter tasks"
-          [value]="search()"
-          (input)="search.set($any($event.target).value)"
-        />
-      </label>
-      <label>
-        <input
-          type="checkbox"
-          data-testid="scrum-readonly"
-          [checked]="readOnly()"
-          (change)="toggleReadOnly()"
-        />
-        Read only
-      </label>
-      <label>
-        <input
-          type="checkbox"
-          data-testid="scrum-loading"
-          [checked]="loading()"
-          (change)="toggleLoading()"
-        />
-        Loading
-      </label>
-      <label>
-        <input
-          type="checkbox"
-          data-testid="scrum-error"
-          [checked]="!!error()"
-          (change)="toggleError()"
-        />
-        Error
-      </label>
-      <output data-testid="scrum-last-event">{{ lastEvent() }}</output>
-    </section>
+        <section
+          class="flex flex-wrap items-center gap-3 rounded-md border border-gray-200 p-3 dark:border-gray-700"
+          [attr.aria-label]="'scrumPage.controls' | translate"
+        >
+          <ngx-decaf-button
+            data-testid="scrum-reset"
+            size="small"
+            fill="outline"
+            [label]="'scrumPage.reset'"
+            (clickEvent)="reset()"
+          />
+          <ngx-decaf-searchbar
+            data-testid="scrum-search"
+            [placeholder]="'scrumPage.filterTasks' | translate"
+            [debounce]="200"
+            (searchEvent)="search.set($event ?? '')"
+          />
+          <ngx-decaf-checkbox
+            data-testid="scrum-readonly"
+            name="scrum-readonly"
+            [label]="'scrumPage.readOnly'"
+            [checked]="readOnly()"
+            (changeEvent)="toggleReadOnly()"
+          />
+          <ngx-decaf-checkbox
+            data-testid="scrum-loading"
+            name="scrum-loading"
+            [label]="'scrumPage.loading'"
+            [checked]="loading()"
+            (changeEvent)="toggleLoading()"
+          />
+          <ngx-decaf-checkbox
+            data-testid="scrum-error"
+            name="scrum-error"
+            [label]="'scrumPage.error'"
+            [checked]="!!error()"
+            (changeEvent)="toggleError()"
+          />
+          <ngx-decaf-badge
+            data-testid="scrum-last-event"
+            class="ms-auto"
+            color="light"
+            size="small"
+          >
+            {{ lastEvent() }}
+          </ngx-decaf-badge>
+        </section>
 
-    <section class="scrum-page__section" aria-label="Sprint selection">
-      <decaf-sprint-selector
-        data-testid="scrum-sprint-selector"
-        [sprints]="sprints"
-        [selectedSprintId]="selectedSprintId()"
-        [disabled]="loading()"
-        [loading]="loading()"
-        (sprintSelected)="onSprintSelected($event)"
-      />
-    </section>
+        <section
+          class="mt-4"
+          [attr.aria-label]="'scrumPage.sprintSelection' | translate"
+        >
+          <ngx-decaf-sprint-selector
+            data-testid="scrum-sprint-selector"
+            [sprints]="sprints"
+            [selectedSprintId]="selectedSprintId()"
+            [label]="'scrumPage.sprint'"
+            [placeholder]="'scrumPage.selectSprint'"
+            [disabled]="loading()"
+            [loading]="loading()"
+            (sprintSelected)="onSprintSelected($event)"
+          />
+        </section>
 
-    <section class="scrum-page__section" aria-label="Backlog">
-      <h2 class="scrum-page__heading">Backlog</h2>
-      <decaf-scrum-backlog
-        data-testid="scrum-backlog"
-        [items]="tasks()"
-        [config]="config"
-        [sprints]="sprints"
-        [selectedId]="selectedId()"
-        [readonly]="readOnly()"
-        [loading]="loading()"
-        [error]="error()"
-        [filter]="filter()"
-        label="Backlog tasks"
-        columnTitle="Backlog"
-        (backlogReordered)="onBacklogReordered($event)"
-        (backlogReorderRejected)="onBacklogRejected($event)"
-        (sprintAssignmentRequested)="onAssignmentRequested($event)"
-        (sprintAssignmentRejected)="onAssignmentRejected($event)"
-        (taskSelected)="onSelected($event)"
-        (taskEditRequested)="onEditRequested($event)"
-        (selectionCleared)="onSelectionCleared()"
-        (retryRequested)="onRetry()"
-      />
-    </section>
+        <section
+          class="mt-4"
+          [attr.aria-label]="'scrumPage.backlog' | translate"
+        >
+          <ngx-decaf-card-title
+            ariaLevel="2"
+            [content]="'scrumPage.backlog'"
+            [translatable]="true"
+          />
+          <ngx-decaf-scrum-backlog
+            data-testid="scrum-backlog"
+            [items]="tasks()"
+            [config]="config"
+            [sprints]="sprints"
+            [selectedId]="selectedId()"
+            [readonly]="readOnly()"
+            [loading]="loading()"
+            [error]="error()"
+            [filter]="filter()"
+            [label]="'scrumPage.backlogTasks'"
+            [columnTitle]="'scrumPage.backlog'"
+            (backlogReordered)="onBacklogReordered($event)"
+            (backlogReorderRejected)="onBacklogRejected($event)"
+            (sprintAssignmentRequested)="onAssignmentRequested($event)"
+            (sprintAssignmentRejected)="onAssignmentRejected($event)"
+            (taskSelected)="onSelected($event)"
+            (taskEditRequested)="onEditRequested($event)"
+            (selectionCleared)="onSelectionCleared()"
+            (retryRequested)="onRetry()"
+          />
+        </section>
 
-    @if (selectedSprintId(); as sprintId) {
-      <section class="scrum-page__section" aria-label="Sprint board">
-        <h2 class="scrum-page__heading">Sprint board</h2>
-        <decaf-scrum-sprint-board
-          data-testid="scrum-sprint-board"
-          [items]="tasks()"
-          [config]="config"
-          [sprintId]="sprintId"
-          [selectedId]="selectedId()"
-          [readonly]="readOnly()"
-          [loading]="loading()"
-          [error]="error()"
-          [filter]="filter()"
-          label="Sprint board tasks"
-          (taskMoved)="onMoved($event)"
-          (taskReordered)="onReordered($event)"
-          (taskSelected)="onSelected($event)"
-          (taskEditRequested)="onEditRequested($event)"
-          (selectionCleared)="onSelectionCleared()"
-          (taskMoveRejected)="onBoardRejected($event)"
-          (retryRequested)="onRetry()"
+        @if (selectedSprintId(); as sprintId) {
+        <section
+          class="mt-4"
+          [attr.aria-label]="'scrumPage.sprintBoard' | translate"
+        >
+          <ngx-decaf-card-title
+            ariaLevel="2"
+            [content]="'scrumPage.sprintBoard'"
+            [translatable]="true"
+          />
+          <ngx-decaf-scrum-sprint-board
+            data-testid="scrum-sprint-board"
+            [items]="tasks()"
+            [config]="config"
+            [sprintId]="sprintId"
+            [selectedId]="selectedId()"
+            [readonly]="readOnly()"
+            [loading]="loading()"
+            [error]="error()"
+            [filter]="filter()"
+            [label]="'scrumPage.sprintBoardTasks'"
+            (taskMoved)="onMoved($event)"
+            (taskReordered)="onReordered($event)"
+            (taskSelected)="onSelected($event)"
+            (taskEditRequested)="onEditRequested($event)"
+            (selectionCleared)="onSelectionCleared()"
+            (taskMoveRejected)="onBoardRejected($event)"
+            (retryRequested)="onRetry()"
+          />
+        </section>
+        } @else {
+        <ngx-decaf-empty-state
+          data-testid="scrum-no-sprint"
+          class="mt-4"
+          [title]="'scrumPage.selectSprintHint' | translate"
+          [translatable]="false"
+          [showIcon]="false"
         />
-      </section>
-    } @else {
-      <p class="scrum-page__hint" data-testid="scrum-no-sprint">
-        Select a sprint to open its board.
-      </p>
-    }
-  </main>
+        }
+      </ngx-decaf-card>
+    </ngx-decaf-container>
+  </div>
 </ion-content>

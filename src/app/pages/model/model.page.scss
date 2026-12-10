@@ -1,0 +1,25 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+/*
+ * Without the Ionic global stylesheets (Tailwind-first architecture), ion-content has no
+ * intrinsic page height: give the page's content area the viewport height explicitly so
+ * layout, scrolling and pointer hit-testing behave like a full-height page.
+ */
+ion-content {
+  display: block;
+  height: 100vh;
+}
+
+.dcf-model-page {
+  display: flex;
+  justify-content: center;
+  padding: 1.5rem 1rem;
+
+  .dcf-page-container {
+    width: 100%;
+    max-width: 56rem;
+  }
+}

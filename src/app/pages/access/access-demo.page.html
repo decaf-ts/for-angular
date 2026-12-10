@@ -1,0 +1,25 @@
+<ion-content data-testid="access-demo-page">
+  <div class="p-6 flex flex-col gap-4">
+    <h1
+      data-testid="access-demo-title"
+      class="text-xl font-semibold"
+    >
+      {{ 'access.title' | translate }}
+    </h1>
+    <p
+      *visibleWhen
+      data-testid="access-demo-route-requirement"
+    >
+      {{ 'access.requirement' | translate }}
+    </p>
+    <p
+      *visibleWhen="'reports.export'; else exportDenied"
+      data-testid="access-demo-export"
+    >
+      {{ 'access.allowed' | translate }}
+    </p>
+    <ng-template #exportDenied>
+      <p data-testid="access-demo-export-denied">{{ 'access.denied' | translate }}</p>
+    </ng-template>
+  </div>
+</ion-content>

@@ -1,133 +1,73 @@
-:host {
-  display: block;
+.dcf-barcode-page {
+  padding-bottom: var(--dcf-padding);
 }
 
-.barcode-page {
-  padding-bottom: var(--dcf-space-6);
-}
-
-.barcode-page__intro {
-  margin-bottom: var(--dcf-space-4);
-
-  h2 {
-    margin: 0 0 var(--dcf-space-2);
-    font-size: var(--dcf-font-size-h2);
-    font-weight: 700;
-  }
+.dcf-barcode-page__intro {
+  margin-bottom: var(--dcf-margin);
 
   p {
-    margin: 0;
-    color: var(--dcf-color-text-secondary);
-    font-size: var(--dcf-font-size-sm);
     max-width: 68ch;
+    margin: 0;
   }
 }
 
-.barcode-page__layout {
+.dcf-barcode-page__layout {
   display: grid;
-  gap: var(--dcf-space-4);
-  grid-template-columns: minmax(240px, 320px) minmax(0, 1fr);
-
-  @media (max-width: 900px) {
-    grid-template-columns: minmax(0, 1fr);
-  }
+  grid-template-columns: minmax(15rem, 20rem) minmax(0, 1fr);
+  gap: var(--dcf-margin);
 }
 
-.barcode-page__controls,
-.barcode-page__preview {
-  background: var(--dcf-color-surface);
-  border: 1px solid var(--dcf-color-border);
+.dcf-barcode-page__controls,
+.dcf-barcode-page__preview {
+  min-width: 0;
+  padding: var(--dcf-padding);
+  border: 1px solid var(--dcf-color-outline);
   border-radius: var(--dcf-radius-md);
-  padding: var(--dcf-space-4);
+  background: var(--dcf-color-surface);
 }
 
-.barcode-page__controls {
+.dcf-barcode-page__controls {
   display: flex;
   flex-direction: column;
-  gap: var(--dcf-space-4);
+  gap: var(--dcf-margin);
 }
 
-.barcode-page__field {
+.dcf-barcode-page__field {
   display: flex;
   flex-direction: column;
-  gap: var(--dcf-space-2);
-  font-size: var(--dcf-font-size-sm);
+  gap: var(--dcf-margin-small);
+  font-size: 0.875rem;
   font-weight: 600;
 
-  textarea,
-  select {
+  input[type='range'] {
     width: 100%;
-    border: 1px solid var(--dcf-color-text-secondary);
-    border-radius: var(--dcf-radius-sm);
-    padding: var(--dcf-space-2);
-    font: inherit;
-    font-weight: 400;
-    background: var(--dcf-color-surface);
-    color: inherit;
+    accent-color: var(--dcf-color-primary);
   }
 
   output {
     font-weight: 400;
-    color: var(--dcf-color-text-secondary);
   }
 }
 
-.barcode-page__checkbox {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--dcf-space-2);
-  font-size: var(--dcf-font-size-sm);
-  line-height: 1.4;
-}
-
-.barcode-page__reset {
+.dcf-barcode-page__reset {
   align-self: flex-start;
-  border: 1px solid var(--dcf-color-primary);
-  background: transparent;
-  color: var(--dcf-color-primary);
-  border-radius: var(--dcf-radius-sm);
-  padding: var(--dcf-space-2) var(--dcf-space-4);
-  font-weight: 600;
-  cursor: pointer;
 }
 
-.barcode-page__preview {
+.dcf-barcode-page__preview {
   display: flex;
+  min-height: 20rem;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  flex-direction: column;
-  min-height: 320px;
-  gap: var(--dcf-space-3);
+  gap: var(--dcf-margin-small);
 }
 
-.barcode-page__canvas {
-  width: 100%;
-  max-width: 100%;
-  overflow: auto;
-  display: flex;
-  justify-content: center;
+.dcf-barcode-page__meta {
+  margin: 0;
+}
 
-  ::ng-deep svg {
-    display: block;
-    width: auto;
-    height: 240px;
-    max-width: 100%;
+@media (max-width: 56.25rem) {
+  .dcf-barcode-page__layout {
+    grid-template-columns: minmax(0, 1fr);
   }
-}
-
-.barcode-page__meta {
-  margin: 0;
-  font-size: var(--dcf-font-size-sm);
-  color: var(--dcf-color-text-secondary);
-}
-
-.barcode-page__empty {
-  margin: 0;
-  color: var(--dcf-color-text-secondary);
-}
-
-.barcode-page__error {
-  margin: 0;
-  color: var(--dcf-color-danger);
-  font-weight: 600;
 }

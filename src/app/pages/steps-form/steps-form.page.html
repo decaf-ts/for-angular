@@ -1,16 +1,36 @@
-<app-header [title]="title" />
-
-<ion-content [fullscreen]="true">
-  <main>
+<ion-content data-testid="steps-form-page">
+  <div>
     <ngx-decaf-container>
-      <ion-card class="dcf-card-default dcf-padding-small">
-        <ngx-decaf-model-renderer
+      <ngx-decaf-card>
+        <ngx-decaf-card-title
+          data-testid="steps-form-title"
+          content="stepped-form.title"
+          [translatable]="true"
+        />
+        <ngx-decaf-renderer
           [model]="model"
-          [projectable]="false"
-          (listenEvent)="handleSubmit($event)"
           [globals]="globals"
-        ></ngx-decaf-model-renderer>
-      </ion-card>
+          (listenEvent)="handleSubmit($event)"
+        />
+        @if (submittedData(); as submitted) {
+        <div
+          class="mt-6 border-t border-gray-200 pt-4 dark:border-gray-700"
+          data-testid="steps-form-result"
+          role="status"
+          aria-live="polite"
+        >
+          <ngx-decaf-card-title
+            ariaLevel="2"
+            content="stepped-form.submitted"
+            [translatable]="true"
+          />
+          <pre
+            class="overflow-x-auto rounded-lg border border-gray-200 bg-gray-50 p-3 text-xs text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
+          >
+{{ submitted | json }}</pre>
+        </div>
+        }
+      </ngx-decaf-card>
     </ngx-decaf-container>
-  </main>
+  </div>
 </ion-content>

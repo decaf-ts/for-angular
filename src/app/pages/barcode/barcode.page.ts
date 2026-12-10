@@ -1,85 +1,57 @@
-import { Component, computed, inject, signal } from '@angular/core';
-import { DomSanitizer, type SafeHtml } from '@angular/platform-browser';
-import { IonContent } from '@ionic/angular/standalone';
+/**
+ * @module app/pages/barcode/barcode.page
+ * @description Barcode demo page for rendering and configuring barcode symbologies.
+ */
+import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { IonContent } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
 import {
   BarcodeTypes,
+  DcfBarcodeComponent,
+  type BarcodeRenderOptions,
   type BarcodeType,
-  renderBarcodeSvg,
-} from '@decaf-ts/for-angular/barcode';
-import { HeaderComponent } from 'src/app/components/header/header.component';
-import { ContainerComponent } from 'src/lib/components';
-
-interface RenderedBarcode {
-  svg: SafeHtml | null;
-  error: boolean;
-}
+} from '../../../barcode/public-api';
+import { DcfCardComponent, DcfCardTitleComponent } from '../../../lib/components/card/card.component';
+import { DcfContainerComponent } from '../../../lib/components/container/container.component';
+import { DcfButtonComponent } from '../../../lib/components/button/button.component';
+import { DcfSelectComponent } from '../../../lib/components/form-elements/select/select.component';
+import { DcfTextAreaComponent } from '../../../lib/components/form-elements/text-area/text-area.component';
 
 const DEFAULT_PAYLOAD = 'DECAF-1234-5678';
 
-/**
- * `/barcode` demo page: renders 1D/2D barcodes through the
- * `@decaf-ts/for-angular/barcode` entry point, with symbology, payload and scale
- * controls plus a reset to the demo defaults.
- *
- * @category Demo Pages
- */
+/** Barcode demo page. */
 @Component({
-  selector: 'app-barcode-page',
-  imports: [
-    IonContent,
-    HeaderComponent,
-    ContainerComponent,
-    TranslatePipe,
-  ],
+  selector: 'app-barcode',
   templateUrl: './barcode.page.html',
   styleUrl: './barcode.page.scss',
+  imports: [
+    IonContent,
+    TranslatePipe,
+    DcfContainerComponent,
+    DcfCardComponent,
+    DcfCardTitleComponent,
+    DcfButtonComponent,
+    DcfBarcodeComponent,
+    DcfSelectComponent,
+    DcfTextAreaComponent,
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BarcodePage {
   protected readonly payload = signal(DEFAULT_PAYLOAD);
-
   protected readonly symbology = signal<BarcodeType>(BarcodeTypes.datamatrix);
-
   protected readonly scale = signal(4);
-
+  protected readonly barcodeOptions = computed<BarcodeRenderOptions['options']>(() => ({
+    scale: this.scale(),
+  }));
   protected readonly symbologies: BarcodeType[] = Object.values(BarcodeTypes);
+  protected readonly symbologyOptions = this.symbologies.map((type) => ({ value: type, text: type }));
 
-  private readonly sanitizer: DomSanitizer = inject(DomSanitizer);
-
-  protected readonly rendered = computed<RenderedBarcode>(() => {
-    const value = this.payload().trim();
-    if (!value) {
-      return { svg: null, error: false };
-    }
-    try {
-      const svg = renderBarcodeSvg(value, {
-        bcid: this.symbology(),
-        options: {
-          scale: this.scale(),
-        } as never,
-      });
-      return {
-        svg: this.sanitizer.bypassSecurityTrustHtml(svg),
-        error: false,
-      };
-    } catch {
-      return { svg: null, error: true };
-    }
-  });
-
-  protected onPayloadInput(event: Event): void {
-    this.payload.set((event.target as HTMLInputElement).value);
-  }
-
-  protected onSymbologyChange(event: Event): void {
-    this.symbology.set((event.target as HTMLSelectElement).value as BarcodeType);
-  }
-
-  protected onScaleInput(event: Event): void {
+  protected handleScaleInput(event: Event): void {
     this.scale.set(Number((event.target as HTMLInputElement).value) || 1);
   }
 
-  protected reset(): void {
+  protected handleReset(): void {
     this.payload.set(DEFAULT_PAYLOAD);
     this.symbology.set(BarcodeTypes.datamatrix);
     this.scale.set(4);
