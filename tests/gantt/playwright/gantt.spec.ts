@@ -255,7 +255,7 @@ test.describe('Gantt interactions', () => {
     const selections = (await events(page)).filter(
       (event) => event.kind === 'selected'
     );
-    expect(selections.map((event) => event.taskId)).toEqual(['a', 'a']);
+    expect(selections.map((event) => event['taskId'])).toEqual(['a', 'a']);
     expect(await waitForCount(page, 'edit-requested', 1)).toMatchObject({
       taskId: 'a',
     });

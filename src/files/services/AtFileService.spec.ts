@@ -5,6 +5,8 @@ import {
   provideHttpClientTesting,
 } from "@angular/common/http/testing";
 import type { Observable } from "rxjs";
+import { vi } from "vitest";
+import type { MockInstance } from "vitest";
 import { AtFileService } from "./AtFileService";
 import { INDEX_TTL_MS } from "../utils";
 import type { AtFileSearchResult, AtFileSettings } from "../types";
@@ -24,14 +26,19 @@ const SETTINGS: AtFileSettings = {
 
 function collect<T>(observable: Observable<T>): { values: T[] } {
   const bag = { values: [] as T[] };
-  observable.subscribe((value) => bag.values.push(value));
+  observable.subscribe({
+    next: (value) => bag.values.push(value),
+    // Error-path tests assert the empty value list; the HttpErrorResponse
+    // itself must not escape as an unhandled exception.
+    error: () => undefined,
+  });
   return bag;
 }
 
 describe("AtFileService", () => {
   let service: AtFileService;
   let http: HttpTestingController;
-  let now: jest.SpyInstance<number, []>;
+  let now: MockInstance<() => number>;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -43,7 +50,7 @@ describe("AtFileService", () => {
     });
     service = TestBed.inject(AtFileService);
     http = TestBed.inject(HttpTestingController);
-    now = jest.spyOn(Date, "now").mockReturnValue(1_000);
+    now = vi.spyOn(Date, "now").mockReturnValue(1_000);
   });
 
   afterEach(() => {

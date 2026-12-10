@@ -10,9 +10,13 @@ import {
   Type,
 } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { ActivatedRoute, Router, convertToParamMap } from "@angular/router";
 import { TranslateService } from "@ngx-translate/core";
 import axe from "axe-core";
 import { of } from "rxjs";
+import type { Observable } from "rxjs";
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 
 import { HarnessUiApi } from "@decaf-ts/for-angular/harness-ui";
 import type {
@@ -94,16 +98,25 @@ export type HarnessApiMethod =
   | "workflowRun"
   | "resumeWorkflowRun";
 
-export type FakeHarnessApi = Record<HarnessApiMethod, jest.Mock>;
+export type FakeHarnessApi = Record<HarnessApiMethod, Mock>;
 
 /**
  * Translation stub: returns the key itself, with any interpolation params
  * appended in a stable `key param=value` shape. That keeps every rendered
  * label non-empty for axe while remaining fully deterministic.
  */
-export function createTranslateStub(): { instant: jest.Mock } {
+export function createTranslateStub(): {
+  instant: Mock;
+  get: Mock;
+  getCurrentLang: () => string;
+  getFallbackLang: () => string;
+  onLangChange: Observable<unknown>;
+  onTranslationChange: Observable<unknown>;
+  onDefaultLangChange: Observable<unknown>;
+  onFallbackLangChange: Observable<unknown>;
+} {
   return {
-    instant: jest.fn((key: string, params?: Record<string, unknown>) => {
+    instant: vi.fn((key: string, params?: Record<string, unknown>) => {
       if (!key) return key;
       if (!params) return key;
       const rendered = Object.keys(params)
@@ -112,6 +125,15 @@ export function createTranslateStub(): { instant: jest.Mock } {
         .join(" ");
       return rendered ? `${key} ${rendered}` : key;
     }),
+    get: vi.fn((key: string) => of(key)),
+    getCurrentLang: () => "en",
+    getFallbackLang: () => "en",
+    // DcfTranslatePipe subscribes to these in its constructor; ngx-translate's
+    // own pipe reads getFallbackLang on default-lang events.
+    onLangChange: of({ lang: "en" }),
+    onTranslationChange: of({}),
+    onDefaultLangChange: of({}),
+    onFallbackLangChange: of({}),
   };
 }
 
@@ -441,80 +463,98 @@ export function workflowValidation(
  * network and no observable timing is involved.
  */
 export function createFakeHarnessApi(
-  overrides: Partial<Record<HarnessApiMethod, jest.Mock>> = {}
+  overrides: Partial<Record<HarnessApiMethod, Mock>> = {}
 ): FakeHarnessApi {
   const intake: BoardIntakeResult = { sourceId: "src", imported: [], skipped: 0 };
   const cycle: CycleReport = { hasCycle: false, cycle: [] };
 
   const base: FakeHarnessApi = {
-    board: jest.fn(() => of(boardView())),
-    boardSources: jest.fn(() => of([])),
-    boardIntake: jest.fn(() => of(intake)),
-    tasks: jest.fn(() => of([])),
-    createTask: jest.fn(() => of(taskView({ id: "created", title: "Created", status: "todo" }))),
-    updateTask: jest.fn(() => of(taskView({ id: "updated", title: "Updated", status: "todo" }))),
-    transitionTask: jest.fn(() => of(taskView({ id: "transitioned", title: "Transitioned", status: "todo" }))),
-    decomposeTask: jest.fn(() => of([])),
-    taskDependencies: jest.fn(() => of([])),
-    setTaskDependencies: jest.fn(() => of([])),
-    graph: jest.fn(() => of(graphView())),
-    validateGraph: jest.fn(() => of(cycle)),
-    projects: jest.fn(() => of([])),
-    project: jest.fn(() => of(projectView({ id: "p1", name: "Project", key: "PRJ" }))),
-    createProject: jest.fn(() => of(projectView({ id: "p1", name: "Project", key: "PRJ" }))),
-    updateProject: jest.fn(() => of(projectView({ id: "p1", name: "Project", key: "PRJ" }))),
-    workspaces: jest.fn(() => of([])),
-    workspaceFiles: jest.fn(() => of(directoryResult())),
-    workspaceFile: jest.fn(() => of(fileText())),
-    agents: jest.fn(() => of([])),
-    agent: jest.fn(() => of(agentProfileView({ id: "agent-1", name: "Agent" }))),
-    createAgent: jest.fn(() =>
+    board: vi.fn(() => of(boardView())),
+    boardSources: vi.fn(() => of([])),
+    boardIntake: vi.fn(() => of(intake)),
+    tasks: vi.fn(() => of([])),
+    createTask: vi.fn(() => of(taskView({ id: "created", title: "Created", status: "todo" }))),
+    updateTask: vi.fn(() => of(taskView({ id: "updated", title: "Updated", status: "todo" }))),
+    transitionTask: vi.fn(() => of(taskView({ id: "transitioned", title: "Transitioned", status: "todo" }))),
+    decomposeTask: vi.fn(() => of([])),
+    taskDependencies: vi.fn(() => of([])),
+    setTaskDependencies: vi.fn(() => of([])),
+    graph: vi.fn(() => of(graphView())),
+    validateGraph: vi.fn(() => of(cycle)),
+    projects: vi.fn(() => of([])),
+    project: vi.fn(() => of(projectView({ id: "p1", name: "Project", key: "PRJ" }))),
+    createProject: vi.fn(() => of(projectView({ id: "p1", name: "Project", key: "PRJ" }))),
+    updateProject: vi.fn(() => of(projectView({ id: "p1", name: "Project", key: "PRJ" }))),
+    workspaces: vi.fn(() => of([])),
+    workspaceFiles: vi.fn(() => of(directoryResult())),
+    workspaceFile: vi.fn(() => of(fileText())),
+    agents: vi.fn(() => of([])),
+    agent: vi.fn(() => of(agentProfileView({ id: "agent-1", name: "Agent" }))),
+    createAgent: vi.fn(() =>
       of(agentProfileView({ id: "agent-1", name: "Agent" }))
     ),
-    updateAgent: jest.fn(() =>
+    updateAgent: vi.fn(() =>
       of(agentProfileView({ id: "agent-1", name: "Agent" }))
     ),
-    publishAgent: jest.fn(() =>
+    publishAgent: vi.fn(() =>
       of(agentProfileVersion({ id: "agent-1", agentProfileId: "agent-1", revision: 1 }))
     ),
-    agentVersions: jest.fn(() => of([])),
-    testAgent: jest.fn(() => of(agentTestBenchResult())),
-    workflows: jest.fn(() => of([])),
-    workflow: jest.fn(() => of(workflowView({ id: "wf-1", name: "Workflow" }))),
-    createWorkflow: jest.fn(() =>
+    agentVersions: vi.fn(() => of([])),
+    testAgent: vi.fn(() => of(agentTestBenchResult())),
+    workflows: vi.fn(() => of([])),
+    workflow: vi.fn(() => of(workflowView({ id: "wf-1", name: "Workflow" }))),
+    createWorkflow: vi.fn(() =>
       of(workflowView({ id: "wf-1", name: "Workflow" }))
     ),
-    updateWorkflow: jest.fn(() =>
+    updateWorkflow: vi.fn(() =>
       of(workflowView({ id: "wf-1", name: "Workflow" }))
     ),
-    deleteWorkflow: jest.fn(() => of({ removed: true })),
-    validateWorkflowDocument: jest.fn(() => of(workflowValidation())),
-    publishWorkflow: jest.fn(() =>
+    deleteWorkflow: vi.fn(() => of({ removed: true })),
+    validateWorkflowDocument: vi.fn(() => of(workflowValidation())),
+    publishWorkflow: vi.fn(() =>
       of(workflowVersion({ id: "wf-1:v1", workflowId: "wf-1", revision: 1 }))
     ),
-    workflowVersions: jest.fn(() => of([])),
-    runWorkflow: jest.fn(() =>
+    workflowVersions: vi.fn(() => of([])),
+    runWorkflow: vi.fn(() =>
       of(workflowRunView({ id: "run-1", workflowId: "wf-1" }))
     ),
-    workflowRuns: jest.fn(() => of([])),
-    workflowRun: jest.fn(() =>
+    workflowRuns: vi.fn(() => of([])),
+    workflowRun: vi.fn(() =>
       of(workflowRunView({ id: "run-1", workflowId: "wf-1" }))
     ),
-    resumeWorkflowRun: jest.fn(() =>
+    resumeWorkflowRun: vi.fn(() =>
       of(workflowRunView({ id: "run-1", workflowId: "wf-1" }))
     ),
   };
 
   for (const [method, override] of Object.entries(overrides)) {
     if (!override) continue;
-    (base as unknown as Record<string, jest.Mock>)[method] = override;
+    (base as unknown as Record<string, Mock>)[method] = override;
   }
 
   return base;
 }
 
 export function harnessTestProviders(api: FakeHarnessApi): Provider[] {
+  // Components reachable from the harness pages inject NgxRouterService,
+  // which requires Router and ActivatedRoute; provide inert stand-ins.
+  const routeStub = {
+    snapshot: {
+      params: {},
+      queryParams: {},
+      paramMap: convertToParamMap({}),
+      queryParamMap: convertToParamMap({}),
+    },
+  };
+  const routerStub = {
+    url: "/",
+    events: of(),
+    currentNavigation: (): null => null,
+    getCurrentNavigation: (): null => null,
+  };
   return [
+    { provide: Router, useValue: routerStub },
+    { provide: ActivatedRoute, useValue: routeStub },
     { provide: HarnessUiApi, useValue: api },
     { provide: TranslateService, useValue: createTranslateStub() },
   ];

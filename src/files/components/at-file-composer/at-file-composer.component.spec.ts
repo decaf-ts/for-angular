@@ -5,6 +5,8 @@ import {
   provideHttpClientTesting,
 } from "@angular/common/http/testing";
 import { of, throwError } from "rxjs";
+import { TranslateService } from "@ngx-translate/core";
+import { provideRouter } from "@angular/router";
 import { AtFileComposerComponent } from "./at-file-composer.component";
 import { AtFileService } from "../../services/AtFileService";
 import type { AtFileSearchResult, AtFileSettings } from "../../types";
@@ -29,6 +31,22 @@ const SEARCH: AtFileSearchResult = {
 interface MountOptions {
   settings?: AtFileSettings;
   search?: AtFileSearchResult;
+}
+
+function fakeTranslate(): TranslateService {
+  const translations: Record<string, string> = {};
+  return {
+    instant: (key: string): string => translations[key] ?? key,
+    get: (key: string) => of(translations[key] ?? key),
+    onLangChange: of({ lang: "en" }),
+    onTranslationChange: of({}),
+    onDefaultLangChange: of({}),
+    onFallbackLangChange: of({}),
+    getCurrentLang: (): string => "en",
+    getFallbackLang: (): string => "en",
+    getParsedResult: (translations: unknown) => (key: string): string =>
+      (translations as Record<string, string>)[key] ?? key,
+  } as unknown as TranslateService;
 }
 
 function mount(
@@ -85,7 +103,12 @@ describe("AtFileComposerComponent", () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [AtFileComposerComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: TranslateService, useValue: fakeTranslate() },
+      ],
     });
   });
 
@@ -228,8 +251,10 @@ describe("AtFileComposerComponent", () => {
     TestBed.configureTestingModule({
       imports: [AtFileComposerComponent],
       providers: [
+        provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
+        { provide: TranslateService, useValue: fakeTranslate() },
         {
           provide: AtFileService,
           useValue: {
@@ -260,8 +285,10 @@ describe("AtFileComposerComponent", () => {
     TestBed.configureTestingModule({
       imports: [AtFileComposerComponent],
       providers: [
+        provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
+        { provide: TranslateService, useValue: fakeTranslate() },
         {
           provide: AtFileService,
           useValue: {

@@ -81,7 +81,7 @@ import { defaultDocument, deriveBlockMix, newBlock } from "./block-mix";
         <p class="harness-workflow__status" role="status">{{ message() }}</p>
       }
 
-      <div class="harness-workflow__list" role="list">
+      <div class="harness-workflow__list">
         @for (workflow of workflows(); track workflow.id) {
           <button
             type="button"
@@ -133,19 +133,19 @@ import { defaultDocument, deriveBlockMix, newBlock } from "./block-mix";
               {{ "harness.workflow.edges.title" | translate }}
             </h3>
             <div class="harness-workflow__edge-form">
-              <select class="harness-workflow__input" [ngModel]="edgeFrom()" (ngModelChange)="edgeFrom.set($event)">
+              <select class="harness-workflow__input" [attr.aria-label]="'harness.workflow.edges.from' | translate" [ngModel]="edgeFrom()" (ngModelChange)="edgeFrom.set($event)">
                 <option value="">{{ "harness.workflow.edges.from" | translate }}</option>
                 @for (node of doc().nodes; track node.id) {
                   <option [value]="node.id">{{ node.id }}</option>
                 }
               </select>
-              <select class="harness-workflow__input" [ngModel]="edgeTo()" (ngModelChange)="edgeTo.set($event)">
+              <select class="harness-workflow__input" [attr.aria-label]="'harness.workflow.edges.to' | translate" [ngModel]="edgeTo()" (ngModelChange)="edgeTo.set($event)">
                 <option value="">{{ "harness.workflow.edges.to" | translate }}</option>
                 @for (node of doc().nodes; track node.id) {
                   <option [value]="node.id">{{ node.id }}</option>
                 }
               </select>
-              <select class="harness-workflow__input" [ngModel]="edgeBranch()" (ngModelChange)="edgeBranch.set($event)">
+              <select class="harness-workflow__input" [attr.aria-label]="'harness.workflow.edges.always' | translate" [ngModel]="edgeBranch()" (ngModelChange)="edgeBranch.set($event)">
                 <option value="">{{ "harness.workflow.edges.always" | translate }}</option>
                 <option value="true">true</option>
                 <option value="false">false</option>

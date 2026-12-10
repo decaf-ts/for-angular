@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { Component } from "@angular/core";
+import { Component, signal } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 
 import { HarnessShellComponent } from "@decaf-ts/for-angular/harness-ui";
@@ -11,11 +11,11 @@ import { HarnessShellComponent } from "@decaf-ts/for-angular/harness-ui";
   imports: [HarnessShellComponent],
   template: `
     <ngx-decaf-harness-shell
-      [showSidebar]="showSidebar"
-      [showInspector]="showInspector"
-      [showDock]="showDock"
-      [sidebarLabel]="sidebarLabel"
-      [inspectorLabel]="inspectorLabel"
+      [showSidebar]="showSidebar()"
+      [showInspector]="showInspector()"
+      [showDock]="showDock()"
+      [sidebarLabel]="sidebarLabel()"
+      [inspectorLabel]="inspectorLabel()"
     >
       <span harnessRail class="projected-rail">Rail</span>
       <span harnessTopbar class="projected-topbar">Topbar</span>
@@ -27,11 +27,13 @@ import { HarnessShellComponent } from "@decaf-ts/for-angular/harness-ui";
   `,
 })
 class HarnessShellHostComponent {
-  showSidebar = true;
-  showInspector = true;
-  showDock = true;
-  sidebarLabel = "Context";
-  inspectorLabel = "Inspector";
+  // Zoneless: plain-field mutation never reaches change detection here, so the
+  // host exposes signal-backed inputs instead.
+  readonly showSidebar = signal(true);
+  readonly showInspector = signal(true);
+  readonly showDock = signal(true);
+  readonly sidebarLabel = signal("Context");
+  readonly inspectorLabel = signal("Inspector");
 }
 
 // jsdom does not evaluate component-scoped media queries and the jest preset
@@ -110,8 +112,8 @@ describe("HarnessShellComponent", () => {
       root.querySelector(".harness-shell__inspector")?.getAttribute("aria-label"),
     ).toBe("Inspector");
 
-    fixture.componentInstance.sidebarLabel = "Sections";
-    fixture.componentInstance.inspectorLabel = "Details";
+    fixture.componentInstance.sidebarLabel.set("Sections");
+    fixture.componentInstance.inspectorLabel.set("Details");
     fixture.detectChanges();
 
     expect(
@@ -140,7 +142,7 @@ describe("HarnessShellComponent", () => {
     const fixture = mount();
     const element = shellElement(fixture);
 
-    fixture.componentInstance.showSidebar = false;
+    fixture.componentInstance.showSidebar.set(false);
     fixture.detectChanges();
 
     expect(element.classList.contains("harness-shell--sidebar-hidden")).toBe(
@@ -158,7 +160,7 @@ describe("HarnessShellComponent", () => {
     const fixture = mount();
     const element = shellElement(fixture);
 
-    fixture.componentInstance.showInspector = false;
+    fixture.componentInstance.showInspector.set(false);
     fixture.detectChanges();
 
     expect(element.classList.contains("harness-shell--inspector-hidden")).toBe(
@@ -176,7 +178,7 @@ describe("HarnessShellComponent", () => {
     const fixture = mount();
     const element = shellElement(fixture);
 
-    fixture.componentInstance.showDock = false;
+    fixture.componentInstance.showDock.set(false);
     fixture.detectChanges();
 
     expect(element.classList.contains("harness-shell--dock-hidden")).toBe(true);

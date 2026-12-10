@@ -40,7 +40,11 @@ describe("HarnessBoardPage", () => {
   });
 
   function mount(): ComponentFixture<HarnessBoardPage> {
-    return mountHarness(HarnessBoardPage, {});
+    const fixture = mountHarness(HarnessBoardPage, {});
+    // Second pass: the impure translate pipe feeds kanban inputs whose rendered
+    // state settles only after the child's own change detection.
+    fixture.detectChanges();
+    return fixture;
   }
 
   it("renders the loading state while the board request is in flight", () => {
@@ -53,8 +57,12 @@ describe("HarnessBoardPage", () => {
 
     expect(fixture.componentInstance.loading()).toBe(true);
     expect(section.getAttribute("aria-busy")).toBe("true");
+    // The kanban renders the loading text twice (spinner label + visible span);
+    // assert the visible span's own text.
     expect(
-      normalizeText(root.querySelector(".dcf-kanban__state--loading")?.textContent)
+      normalizeText(
+        root.querySelector(".dcf-kanban-state-loading > span")?.textContent
+      )
     ).toBe("harness.board.loading");
     expect(api.board).toHaveBeenCalledTimes(1);
   });
@@ -63,7 +71,7 @@ describe("HarnessBoardPage", () => {
     api.board.mockReturnValue(of(boardView([])));
 
     const fixture = mount();
-    const empty = harnessRoot(fixture).querySelector(".dcf-kanban__state--empty");
+    const empty = harnessRoot(fixture).querySelector(".dcf-kanban-state-empty");
 
     expect(fixture.componentInstance.loading()).toBe(false);
     expect(normalizeText(empty?.textContent)).toBe("harness.board.empty");

@@ -4,6 +4,8 @@ import {
   type HarnessCostClientOptions,
   type HarnessCostRow,
 } from "@decaf-ts/for-angular/harness-ui";
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 
 const ROWS: HarnessCostRow[] = [
   {
@@ -34,7 +36,7 @@ function jsonResponse(
 }
 
 function createClient(
-  fetchImpl: jest.Mock,
+  fetchImpl: Mock,
   overrides: Partial<HarnessCostClientOptions> = {},
 ) {
   return createHarnessCostClient({
@@ -46,7 +48,7 @@ function createClient(
 
 describe("createHarnessCostClient", () => {
   it("issues a GET to ${baseUrl}/ai/cost and returns the cost row array", async () => {
-    const fetchImpl = jest.fn().mockResolvedValue(jsonResponse(ROWS));
+    const fetchImpl = vi.fn().mockResolvedValue(jsonResponse(ROWS));
     const client = createClient(fetchImpl);
 
     const result = await client.list();
@@ -63,7 +65,7 @@ describe("createHarnessCostClient", () => {
   });
 
   it("drops malformed rows and returns only the valid normalized rows", async () => {
-    const fetchImpl = jest.fn().mockResolvedValue(
+    const fetchImpl = vi.fn().mockResolvedValue(
       jsonResponse([
         null,
         42,
@@ -79,7 +81,7 @@ describe("createHarnessCostClient", () => {
   });
 
   it("coerces a non-string currency and non-finite numbers instead of throwing", async () => {
-    const fetchImpl = jest.fn().mockResolvedValue(
+    const fetchImpl = vi.fn().mockResolvedValue(
       jsonResponse([
         {
           provider: "openai",
@@ -108,7 +110,7 @@ describe("createHarnessCostClient", () => {
   });
 
   it("throws HarnessCostClientError when response.json() rejects with malformed JSON", async () => {
-    const fetchImpl = jest.fn().mockResolvedValue({
+    const fetchImpl = vi.fn().mockResolvedValue({
       ok: true,
       status: 200,
       json: async () => {
@@ -121,7 +123,7 @@ describe("createHarnessCostClient", () => {
   });
 
   it("serializes query filters and skips empty or undefined values", async () => {
-    const fetchImpl = jest.fn().mockResolvedValue(jsonResponse([]));
+    const fetchImpl = vi.fn().mockResolvedValue(jsonResponse([]));
     const client = createClient(fetchImpl);
 
     await client.list({
@@ -150,7 +152,7 @@ describe("createHarnessCostClient", () => {
   });
 
   it("merges configured headers and honors a custom path", async () => {
-    const fetchImpl = jest.fn().mockResolvedValue(jsonResponse([]));
+    const fetchImpl = vi.fn().mockResolvedValue(jsonResponse([]));
     const client = createClient(fetchImpl, {
       path: "/v1/cost",
       headers: { "X-Tenant": "acme" },
@@ -167,7 +169,7 @@ describe("createHarnessCostClient", () => {
   });
 
   it("throws HarnessCostClientError on a non-2xx response", async () => {
-    const fetchImpl = jest
+    const fetchImpl = vi
       .fn()
       .mockResolvedValue(jsonResponse({ error: "boom" }, { ok: false, status: 503 }));
     const client = createClient(fetchImpl);
@@ -177,7 +179,7 @@ describe("createHarnessCostClient", () => {
   });
 
   it("throws HarnessCostClientError when the payload is not an array", async () => {
-    const fetchImpl = jest
+    const fetchImpl = vi
       .fn()
       .mockResolvedValue(jsonResponse({ rows: ROWS }));
     const client = createClient(fetchImpl);

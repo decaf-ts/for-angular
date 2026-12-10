@@ -165,7 +165,7 @@ describe("GenuiScheduleComponent", () => {
 
   it("opens a tooltip for an actionless event instead of firing", () => {
     const blockState = state();
-    const onAction = jest.fn();
+    const onAction = vi.fn();
     blockState.onAction = onAction;
     const fixture = mount(WEEK_SPEC, blockState);
 
