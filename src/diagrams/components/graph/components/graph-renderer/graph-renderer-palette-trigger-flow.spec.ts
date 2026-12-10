@@ -118,6 +118,13 @@ function entryOf(component: GraphRendererComponent, kind: string): GraphPaletteE
 }
 
 function pressKey(key: string, init: KeyboardEventInit = {}): void {
+  // `N` and `?` are deliberately ignored while focus sits in an editable field
+  // (that guard is proven by GraphKeyboardShortcutsService.spec.ts), unlike
+  // Cmd/Ctrl+K. A focus trap left behind by an earlier spec can hold focus in an
+  // editable control here — and a spec must not depend on ambient focus either
+  // way — so the dispatch tests release focus first (BUG-09-12-2026-01).
+  const active = document.activeElement;
+  if (active instanceof HTMLElement) active.blur();
   window.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init }));
 }
 
@@ -395,6 +402,24 @@ describe('GraphRendererComponent — trigger-first picker (P1-09)', () => {
 
       expect(component.paletteOpen()).toBe(true);
       expect(component.paletteShortcutsVisible()).toBe(true);
+    });
+  });
+
+  describe('focus left by another spec', () => {
+    it('still dispatches the plain-key shortcuts after releasing a leftover focused field', () => {
+      const fixture = render(storeStub());
+      activeFixture = fixture;
+      TestBed.inject(GraphKeyboardShortcutsService);
+      const component = fixture.componentInstance;
+      const input = document.createElement('input');
+      document.body.appendChild(input);
+      input.focus();
+
+      pressKey('n');
+
+      expect(component.paletteOpen()).toBe(true);
+      expect(component.paletteStep()).toBe('trigger');
+      input.remove();
     });
   });
 });
