@@ -253,5 +253,26 @@ describe('DcfEmptyStateComponent', () => {
       fixture.detectChanges();
       expectSlotRendered(emptyStateTheme.spinnerContainer);
     });
+
+    it('renders the action button slot for every size so a wrapped label grows the pill (BUG-10-12-2026-01)', () => {
+      fixture.componentRef.setInput('buttonText', 'Start new chat');
+      const sizes = ['small', 'default', 'large'] as const;
+      for (const size of sizes) {
+        fixture.componentRef.setInput('size', size);
+        fixture.detectChanges();
+        const button = fixture.nativeElement.querySelector('ngx-decaf-button button') as HTMLButtonElement;
+        expect(button, `action button missing for size "${size}"`).toBeTruthy();
+        expectSlotRendered(emptyStateTheme.actionButton[size]);
+        for (const token of emptyStateTheme.actionButton[size].split(' ')) {
+          expect(button.classList.contains(token), `size "${size}" is missing "${token}"`).toBe(true);
+        }
+        expect(emptyStateTheme.actionButton[size], `size "${size}" keeps a fixed height`).not.toMatch(
+          /(^|\s)h-(10|\[34px\])/
+        );
+      }
+      expect(emptyStateTheme.actionButton.default).toBe('h-auto min-h-10');
+      expect(emptyStateTheme.actionButton.small).toBe('h-auto min-h-[34px]');
+      expect(emptyStateTheme.actionButton.large).toBe('h-auto');
+    });
   });
 });

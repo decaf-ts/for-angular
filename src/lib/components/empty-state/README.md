@@ -46,6 +46,11 @@ While refreshing, the spinner wrapper exposes a translated `status` announcement
 ### Behavior contracts
 
 - While `refreshing()` (inherited) only an `ion-spinner` renders; the card is withheld.
+- The action button carries `emptyStateTheme.actionButton[size()]` after the button size preset
+  (`h-auto` plus a `min-h-*` matching that preset: `min-h-10` default, `min-h-[34px]` small,
+  none large). A label that wraps in a narrow container grows the pill instead of painting outside
+  the preset's fixed height (`h-10` / `h-[34px]`); a single-line label keeps the preset's height.
+  BUG-10-12-2026-01; spec case inside the theme contract block.
 - Subtitle translation receives the search term as `{ '0': searchValue() }` and is
   bound through `[innerHTML]` (Angular sanitizes it).
 - Title/subtitle render conditionally — all three content blocks can be absent.
@@ -58,6 +63,9 @@ While refreshing, the spinner wrapper exposes a translated `status` announcement
 2. The create-by-model-route path silently depends on the granted `operations` list
    (default is READ only): a missing button with `model`+`route` set is usually a
    permissions default, not a rendering bug.
+3. Do not pin a fixed height back onto the action button: the size preset's `h-10` is
+   neutralized by `emptyStateTheme.actionButton` and a wrapped label must be allowed to
+   grow it (do not regress BUG-10-12-2026-01).
 
 ## Testing
 

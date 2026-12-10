@@ -2,19 +2,28 @@
  * @module lib/components/empty-state/theme
  * @description Theme of the empty state component.
  * @summary Holds the template class slots consumed by {@link DcfEmptyStateComponent}: the
- * spinner container shown while the underlying data refreshes.
+ * spinner container shown while the underlying data refreshes and the action button that must
+ * grow with its label.
  */
+import type { ButtonSize } from '../button/theme';
 
 /**
  * @description Class map describing the visual contract of the empty state component.
  * @summary The remaining visuals of the component come from the card primitives it projects
- * into; only the spinner wrapper owns a class slot here.
+ * into and from the button size preset the caller selects.
  * @property {string} spinnerContainer - Wrapper of the refresh spinner rendered above the card.
+ * @property {Readonly<Record<ButtonSize, string>>} actionButton - Applied to the action button
+ * after the size preset, one entry per preset. A narrow container (agent history rail, kanban
+ * column) wraps the label, and every size preset except `large` pins a fixed height (`h-10`,
+ * `h-[34px]`): without `h-auto` the wrapped lines paint outside the pill (BUG-10-12-2026-01).
+ * The `min-h-*` keeps each preset's height for a single-line label, so only a wrapping label
+ * makes the pill grow.
  * @interface IEmptyStateTheme
  * @memberOf module:lib/components/empty-state/theme
  */
 export interface IEmptyStateTheme {
   readonly spinnerContainer: string;
+  readonly actionButton: Readonly<Record<ButtonSize, string>>;
 }
 
 /**
@@ -27,4 +36,9 @@ export interface IEmptyStateTheme {
  */
 export const emptyStateTheme = {
   spinnerContainer: 'dcf-spinner-container',
+  actionButton: {
+    small: 'h-auto min-h-[34px]',
+    default: 'h-auto min-h-10',
+    large: 'h-auto',
+  },
 } as const satisfies IEmptyStateTheme;

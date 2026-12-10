@@ -51,6 +51,7 @@
         [fill]="fill()"
         [color]="color()"
         [size]="size()"
+        [className]="theme.actionButton[size()]"
         (clickEvent)="handleButtonClick()"
       >
         @if (buttonText()) {
