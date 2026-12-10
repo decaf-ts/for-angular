@@ -133,6 +133,19 @@ export const Colors: Story = {
   }),
 };
 
+export const BoxShadows: Story = {
+  name: 'Box shadows',
+  render: () => ({
+    template: `
+      <div class="grid grid-cols-2 gap-8 bg-gray-50 p-8 md:grid-cols-5 dark:bg-gray-900">
+        @for (shadow of ['none', 'small', 'default', 'medium', 'large']; track shadow) {
+          <ngx-decaf-card [title]="shadow" description="boxShadow" [boxShadow]="shadow"></ngx-decaf-card>
+        }
+      </div>
+    `,
+  }),
+};
+
 export const ImagePositions: Story = {
   name: 'Image positions',
   render: () => ({

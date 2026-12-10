@@ -95,6 +95,16 @@ export type ElementColor =
 export type ElementFill = 'clear' | 'light' | 'outline' | 'solid';
 
 /**
+ * @description Elevation scale of a surface drop shadow.
+ * @summary Selects how strong the box-shadow of a component is, from flat (`none`) to the most
+ * pronounced (`large`). Each component maps the steps to its own theme classes; the card uses the
+ * Tailwind scale (`shadow-theme-xs`, `shadow-theme-sm`, `shadow-md`, `shadow-lg`).
+ * @typeDef ElementBoxShadow
+ * @memberOf module:lib/shared/types
+ */
+export type ElementBoxShadow = 'none' | 'small' | 'default' | 'medium' | 'large';
+
+/**
  * @description Semantic palette names accepted by the tooltip surface.
  * @summary Restricts the tooltip color input to the subset of {@link ElementColor} the tooltip
  * theme defines a light-tinted palette for, mirroring the badge `light` fill treatment; an

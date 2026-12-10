@@ -24,7 +24,7 @@ import { Dynamic } from '../../engine/decorators';
 import { NgxMediaService } from '../../services/media/media.service';
 import { AngularEngineKeys } from '../../shared/constants';
 import type { IDecafComponent } from '../../shared/interfaces';
-import type { ElementColor } from '../../shared/types';
+import type { ElementBoxShadow, ElementColor } from '../../shared/types';
 import type { ButtonTarget, ButtonType } from '../button/theme';
 import type { CardRouterDirection, CardSize, ICardTheme } from './theme';
 import { CARD_BORDER_SHADES, CARD_COLOR_CLASSES, cardTheme } from './theme';
@@ -373,6 +373,16 @@ export class DcfCardComponent implements IDecafComponent {
    */
   private mediaService = inject(NgxMediaService);
 
+  /**
+   * @description Elevation of the card surface.
+   * @summary Picks the drop shadow from the theme scale: `none` is flat, `small` is the subtlest
+   * and `large` the most pronounced; `default` sits between `small` and `medium`. The class map
+   * lives in `cardTheme.shadow`. An interactive card still deepens its shadow on hover.
+   * @type {InputSignal<ElementBoxShadow>}
+   * @default 'default'
+   */
+  boxShadow = input<ElementBoxShadow>('default');
+
   constructor() {
     effect(() => {
       if (!this.enableDarkMode()) return;
@@ -417,14 +427,14 @@ export class DcfCardComponent implements IDecafComponent {
    */
   get elementClass(): string {
     const color = this.color();
-    // Flowbite default surface: border-gray-100 bg-white shadow-gray-100 (light),
-    // translucent white in dark
+    // Flowbite default surface: border-gray-100 bg-white (light), translucent white in dark;
+    // the shadow size comes from the boxShadow input, left uncolored so it stays visible
     const surface =
       this.size() === 'blank'
         ? CARD_COLOR_CLASSES['transparent']
         : color
           ? CARD_COLOR_CLASSES[color]
-          : 'border-gray-100 bg-white shadow-gray-100 dark:border-gray-700 dark:bg-white/[0.03] dark:shadow-gray-800';
+          : 'border-gray-100 bg-white dark:border-gray-700 dark:bg-white/[0.03]';
 
     // one knob for the outer outline: hasBorder resolves the same rule as the divider
     const border = this.hasBorder() ? 'border' : '';
@@ -437,7 +447,7 @@ export class DcfCardComponent implements IDecafComponent {
       : this.isInteractive()
         ? 'cursor-pointer transition hover:shadow-theme-sm'
         : '';
-    return `dcf-card overflow-hidden rounded-lg ${border} ${surface} ${layout} ${interaction} ${this.className()}`.trim();
+    return `dcf-card overflow-hidden rounded-lg ${border} ${surface} ${cardTheme.shadow[this.boxShadow()]} ${layout} ${interaction} ${this.className()}`.trim();
   }
 
   /**

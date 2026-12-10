@@ -5,7 +5,7 @@
  * direction hints and the template class slots consumed by {@link DcfCardComponent} at
  * `lib/components/card`.
  */
-import { ElementColor } from '../../shared/types';
+import { ElementBoxShadow, ElementColor } from '../../shared/types';
 
 /**
  * @description Navigation direction hints accepted by {@link DcfCardComponent}.
@@ -44,8 +44,7 @@ export const CARD_COLOR_CLASSES: Record<ElementColor, string> = {
   medium: 'bg-gray-500 text-white',
   dark: 'bg-gray-900 text-white',
   transparent: 'border-gray-200 bg-transparent text-gray-900 dark:border-gray-700 dark:text-white',
-  default:
-    'border-gray-100 bg-white shadow-gray-100 text-gray-900 dark:border-gray-700 dark:bg-white/[0.03] dark:shadow-gray-800',
+  default: 'border-gray-100 bg-white text-gray-900 dark:border-gray-700 dark:bg-white/[0.03]',
 };
 
 /**
@@ -79,6 +78,7 @@ export const CARD_BORDER_SHADES: Record<ElementColor, string> = {
  * @property {string} bodyWrap - Body block below the header.
  * @property {string} titleDivider - Hairline appended to the header when `divider` is on.
  * @property {string} bodyContent - Vertical rhythm wrapper of the projected content.
+ * @property {Record<ElementBoxShadow, string>} shadow - Drop shadow classes, one per `boxShadow` step.
  * @interface ICardTheme
  * @memberOf module:lib/components/card/card.theme
  */
@@ -89,6 +89,7 @@ export interface ICardTheme {
   readonly bodyWrap: (size: CardSize) => string;
   readonly titleDivider: string;
   readonly bodyContent: string;
+  readonly shadow: Readonly<Record<ElementBoxShadow, string>>;
 }
 
 /**
@@ -124,4 +125,12 @@ export const cardTheme = {
   },
   titleDivider: 'border-b',
   bodyContent: 'space-y-6',
+  // Tailwind scale: theme-xs < theme-sm < md < lg
+  shadow: {
+    none: 'shadow-none',
+    small: 'shadow-theme-xs',
+    default: 'shadow-theme-sm',
+    medium: 'shadow-md',
+    large: 'shadow-lg',
+  },
 } as const satisfies ICardTheme;
