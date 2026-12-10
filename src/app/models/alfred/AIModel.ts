@@ -8,10 +8,12 @@
  * every model it imports):
  * - The createdAt/updatedAt audit re-declarations are kept so rendering is unchanged (audit labels
  *   and the list timestamp `subinfo` slot come from them).
+ * - `features` is a plain column, not `@manyToMany`: the demo RAM adapter cannot run that relation
+ *   on create (owner decision 2026-12-10).
  */
 
 import { min, model, type ModelArg, required, type } from '@decaf-ts/decorator-validation';
-import { Cascade, column, manyToMany, manyToOne, pk } from '@decaf-ts/core';
+import { Cascade, column, manyToOne, pk } from '@decaf-ts/core';
 import { AIFeature } from './AIFeature';
 import { AIVendor } from './AIVendor';
 import { ActivatableModel } from './ActivatableModel';
@@ -127,14 +129,7 @@ export class AIModel extends ActivatableModel {
   @uilayoutprop(1)
   @uilistprop('description')
   @uiorder(UIKeys.LAST)
-  @manyToMany(
-    () => AIFeature,
-    {
-      update: Cascade.NONE,
-      delete: Cascade.NONE,
-    },
-    true
-  )
+  @column('features')
   @required()
   features!: AIFeature[];
 
