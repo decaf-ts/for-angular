@@ -21,7 +21,6 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import type { IDecafComponent } from '@decaf-ts/for-angular';
-import type { UIFunctionLike } from '@decaf-ts/ui-decorators';
 import {
   AngularEngineKeys,
   DcfCardComponent,
@@ -40,6 +39,7 @@ import type {
   TaskReorderEvent,
 } from '@decaf-ts/for-angular/kanban';
 import { DcfKanbanBoardComponent, DcfKanbanCardDirective } from '@decaf-ts/for-angular/kanban';
+import type { UIFunctionLike } from '@decaf-ts/ui-decorators';
 import { TranslateService } from '@ngx-translate/core';
 import { SCRUM_BACKLOG_COLUMN_ID } from '../../constants';
 import { scrumSprintIdOf } from '../../helpers';
@@ -62,14 +62,9 @@ import { scrumBacklogTheme } from './theme';
 @Dynamic()
 @Component({
   selector: 'ngx-decaf-scrum-backlog',
-  imports: [
-    CommonModule,
-    DcfKanbanBoardComponent,
-    DcfKanbanCardDirective,
-    DcfSelectComponent,
-    DcfTranslatePipe,
-    DcfCardComponent,
-  ],
+  imports: [CommonModule, DcfKanbanBoardComponent, DcfKanbanCardDirective, DcfSelectComponent, DcfTranslatePipe],
+  providers: [DcfCardComponent],
+
   templateUrl: './scrum-backlog.component.html',
   styleUrl: './scrum-backlog.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

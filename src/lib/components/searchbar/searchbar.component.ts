@@ -57,7 +57,6 @@ import { Dynamic } from '../../engine/decorators';
 import { getModelAndRepository } from '../../engine/helpers';
 import { getWindow, windowEventEmitter } from '../../shared/helpers';
 import type { InputFieldSize } from '../../shared/types';
-import { DcfButtonComponent } from '../button/button.component';
 import { DcfIconComponent } from '../icon/icon.component';
 import type { DebounceReturnType, ISearchbarTheme } from './theme';
 import { searchbarTheme } from './theme';
@@ -89,7 +88,7 @@ import { searchbarTheme } from './theme';
   templateUrl: './searchbar.component.html',
   styleUrl: './searchbar.component.scss',
   standalone: true,
-  imports: [DcfIconComponent, DcfButtonComponent, TranslatePipe],
+  imports: [DcfIconComponent, TranslatePipe],
 })
 export class DcfSearchbarComponent extends DcfBaseDirective implements OnInit {
   /** @description Theme classes consumed by the search bar template. */

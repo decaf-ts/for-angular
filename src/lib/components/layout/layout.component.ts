@@ -12,8 +12,8 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { DcfParentComponentDirective } from '../../directives/parent-component/parent-component.directive';
 import { Dynamic } from '../../engine/decorators';
 import type { IDcfRenderSession } from '../../engine/interfaces';
-import type { KeyValue, LayoutGridGap } from '../../shared/types';
 import { isDefinitionVisibilityHidden, resolveDefinitionVisibility } from '../../shared/helpers';
+import type { KeyValue, LayoutGridGap } from '../../shared/types';
 import { DcfCardComponent } from '../card/card.component';
 import { DcfListItemComponent } from '../list/list-item/list-item.component';
 import { DcfRendererComponent } from '../renderer/renderer.component';
@@ -43,10 +43,10 @@ import { resolveFlexWidth, resolveGridWidth } from './layout.helpers';
     DcfRendererComponent,
     DcfListItemComponent,
     DcfGridComponent,
-    DcfCardComponent,
     CommonModule,
     DcfColComponent,
   ],
+  providers: [DcfCardComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DcfLayoutComponent extends DcfParentComponentDirective implements OnInit {

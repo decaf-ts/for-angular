@@ -41,6 +41,9 @@ export default tseslint.config(
       'unused-imports': unusedImports,
     },
     rules: {
+      // warn (not error) when a rethrown error does not pass the caught error as `cause`;
+      // a catch without a parameter stays valid (requireCatchParameter: false is the default)
+      'preserve-caught-error': ['warn', { requireCatchParameter: false }],
       'prefer-const': 'warn',
       '@typescript-eslint/no-explicit-any': 'warn',
       'no-useless-constructor': 'off',

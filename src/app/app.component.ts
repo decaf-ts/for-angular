@@ -1,11 +1,10 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { IonApp, IonRouterOutlet } from '@ionic/angular';
-import { DcfShellComponent } from 'src/lib/components/structure/shell/shell.component';
+import { DcfShellComponent } from '../../src/lib/components/structure/shell/shell.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [IonApp, DcfShellComponent, IonRouterOutlet],
+  imports: [DcfShellComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

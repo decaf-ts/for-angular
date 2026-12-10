@@ -17,12 +17,11 @@ import {
   AngularEngineKeys,
   DcfBadgeComponent,
   DcfCardComponent,
-  DcfCardTitleComponent,
   DcfEmptyStateComponent,
   DcfTranslatePipe,
   Dynamic,
   generateRandomValue,
-  NgxMediaService,
+  NgxMediaService
 } from '@decaf-ts/for-angular';
 import type {
   KanbanCardKeyboardEvent,
@@ -61,8 +60,8 @@ import { kanbanColumnTheme } from './theme';
     DcfTranslatePipe,
     DcfBadgeComponent,
     DcfCardComponent,
-    DcfCardTitleComponent,
   ],
+
   templateUrl: './kanban-column.component.html',
   styleUrl: './kanban-column.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

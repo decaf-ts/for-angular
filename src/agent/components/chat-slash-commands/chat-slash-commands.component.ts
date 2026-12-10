@@ -3,13 +3,32 @@
  * @description Filterable slash-command list for the chat composer.
  */
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, input, linkedSignal, model, output, untracked, viewChild } from '@angular/core';
-import { AngularEngineKeys, DcfEmptyStateComponent, DcfTranslatePipe, Dynamic, generateRandomValue, NgxMediaService } from '@decaf-ts/for-angular';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  input,
+  linkedSignal,
+  model,
+  output,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import type { IDecafComponent } from '@decaf-ts/for-angular';
+import {
+  AngularEngineKeys,
+  DcfEmptyStateComponent,
+  DcfTranslatePipe,
+  Dynamic,
+  generateRandomValue,
+  NgxMediaService,
+} from '@decaf-ts/for-angular';
 import type { AgentChatSlashCommand } from '../../types';
-import { DcfChatIconComponent } from '../chat-icon/chat-icon.component';
-import { chatSlashCommandsTheme } from './theme';
 import type { IChatSlashCommandsTheme } from './theme';
+import { chatSlashCommandsTheme } from './theme';
 
 let slashSequence = 0;
 
@@ -18,7 +37,7 @@ let slashSequence = 0;
 @Component({
   selector: 'ngx-decaf-chat-slash-commands',
   standalone: true,
-  imports: [CommonModule, DcfEmptyStateComponent, DcfTranslatePipe, DcfChatIconComponent],
+  imports: [CommonModule, DcfEmptyStateComponent, DcfTranslatePipe],
   templateUrl: './chat-slash-commands.component.html',
   styleUrl: './chat-slash-commands.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -67,7 +86,7 @@ export class DcfChatSlashCommandsComponent implements IDecafComponent {
   });
   readonly list = viewChild<ElementRef<HTMLElement>>('list');
   private readonly instance = ++slashSequence;
-  readonly activeDescendant = computed(() => this.filtered().length > 0 ? this.optionId(this.activeIndex()) : null);
+  readonly activeDescendant = computed(() => (this.filtered().length > 0 ? this.optionId(this.activeIndex()) : null));
   readonly emptyLabelKey = 'component.agent.slash_commands.empty';
 
   constructor() {
