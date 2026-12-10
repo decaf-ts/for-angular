@@ -29,7 +29,7 @@ are `@Dynamic()` registered.
   [type]="'button'"             <!-- native type on the button branch -->
   [color]="color"               <!-- colored surface; 'transparent' = surfaceless card -->
   [borders]="true"               <!-- undefined follows the surface -->
-  [boxShadow]="'default'"       <!-- 'none' | 'small' | 'default' (default) | 'medium' | 'large' -->
+  [boxShadow]="'default'"       <!-- 'none' | 'small' | 'default' (default) | 'medium' | 'large'; ignored on size blank -->
   [disabled]="disabled"
   [routerDirection]="'forward'" <!-- router state for internal navigation -->
   [className]="extra"

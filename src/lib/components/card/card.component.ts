@@ -377,7 +377,8 @@ export class DcfCardComponent implements IDecafComponent {
    * @description Elevation of the card surface.
    * @summary Picks the drop shadow from the theme scale: `none` is flat, `small` is the subtlest
    * and `large` the most pronounced; `default` sits between `small` and `medium`. The class map
-   * lives in `cardTheme.shadow`. An interactive card still deepens its shadow on hover.
+   * lives in `cardTheme.shadow`. A `blank` card never casts a shadow. An interactive card
+   * still deepens its shadow on hover.
    * @type {InputSignal<ElementBoxShadow>}
    * @default 'default'
    */
@@ -436,6 +437,9 @@ export class DcfCardComponent implements IDecafComponent {
           ? CARD_COLOR_CLASSES[color]
           : 'border-gray-100 bg-white dark:border-gray-700 dark:bg-white/[0.03]';
 
+    // a blank card has no surface, so it never casts a shadow, whatever boxShadow says
+    const shadow = this.size() === 'blank' ? 'none' : this.boxShadow();
+
     // one knob for the outer outline: hasBorder resolves the same rule as the divider
     const border = this.hasBorder() ? 'border' : '';
     const pos = this.imagePosition();
@@ -447,7 +451,7 @@ export class DcfCardComponent implements IDecafComponent {
       : this.isInteractive()
         ? 'cursor-pointer transition hover:shadow-theme-sm'
         : '';
-    return `dcf-card overflow-hidden rounded-lg ${border} ${surface} ${cardTheme.shadow[this.boxShadow()]} ${layout} ${interaction} ${this.className()}`.trim();
+    return `dcf-card overflow-hidden rounded-lg ${border} ${surface} ${cardTheme.shadow[shadow]} ${layout} ${interaction} ${this.className()}`.trim();
   }
 
   /**
