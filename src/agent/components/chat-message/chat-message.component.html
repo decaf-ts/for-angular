@@ -46,6 +46,10 @@
               <p class="dcf-chat-message__text">
                 <ngx-decaf-chat-reference-text [text]="text.text" />
               </p>
+            } @else if (hasGenui(text.text)) {
+              <div class="dcf-chat-message__text" [class.dcf-chat-message__text--streaming]="text.streaming">
+                <ngx-decaf-genui-fence [text]="text.text" [context]="genuiContext(part)" />
+              </div>
             } @else {
               <p class="dcf-chat-message__text" [class.dcf-chat-message__text--streaming]="text.streaming">
                 {{ text.text }}
@@ -96,6 +100,9 @@
                     <pre class="dcf-chat-message__tool-json">{{ stringify(tool.output) }}</pre>
                   }
                 </details>
+              }
+              @if (presentationSpec(tool); as spec) {
+                <ngx-decaf-genui-block [spec]="spec" [context]="genuiContext(part)" />
               }
             </div>
             }

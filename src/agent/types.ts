@@ -194,9 +194,10 @@ export interface AgentChatToolPart extends AgentChatMessagePartBase {
    * @description Optional tool result metadata
    * @summary Opaque to the transport. A GenUI `render_ui` result uses this to
    * carry a repaired presentation spec either as the value itself or under
-   * `presentationMeta`. The GenUI renderer (`for-angular/gen-ui`) is not part of
-   * this repository, so nothing here reads it yet. Left generic so other tools can
-   * attach their own metadata without changing this contract.
+   * `presentationMeta`. The GenUI renderer (`for-angular/gen-ui`) reads it:
+   * `DcfChatMessageComponent.presentationSpec` turns a valid spec into an
+   * inline `ngx-decaf-genui-block` presentation on the tool row. Left generic so
+   * other tools can attach their own metadata without changing this contract.
    */
   meta?: unknown;
   /** Optional error message for a failed invocation. */
