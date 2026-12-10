@@ -1,10 +1,14 @@
+@use "../genui-palette";
+
+@include genui-palette.dark-palette;
+
 /* Social post previews. Surfaces and text follow the host theme tokens (light
    and dark); only the platforms' brand accents are literal. */
 .genui-social {
-  --social-text: var(--dsw-alias-label-primary, #0f1419);
-  --social-muted: var(--dsw-alias-label-secondary, #536471);
-  --social-border: var(--dsl-g-border, #cfd9de);
-  --social-surface: var(--dsl-g-surface, #fff);
+  --social-text: var(--dsw-alias-label-primary, var(--decaf-text-color, #0f1419));
+  --social-muted: var(--dsw-alias-label-secondary, var(--decaf-muted-color, #536471));
+  --social-border: var(--dsl-g-border, var(--decaf-border-color, #cfd9de));
+  --social-surface: var(--dsl-g-surface, var(--decaf-surface-color, #fff));
   box-sizing: border-box;
   min-width: 0;
   color: var(--social-text);
@@ -125,9 +129,9 @@
 .genui-social__li-actions span { padding: 6px 8px; }
 .genui-social__li-wrap[data-device='mobile'] .genui-social__li-actions { font-size: 12px; }
 
-.genui-social__fold-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: var(--dsl-g-font-meta, 12px); color: var(--dsw-alias-label-secondary, #667085); }
+.genui-social__fold-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: var(--dsl-g-font-meta, 12px); color: var(--dsw-alias-label-secondary, var(--decaf-muted-color, #667085)); }
 .genui-social__fold-note { flex: 1 1 260px; line-height: 1.45; }
 .genui-social__fold-note[data-level='over'] { flex-basis: 100%; color: var(--dsw-alias-state-error-primary, #b42318); font-weight: 600; }
-.genui-social__device-switch { display: inline-flex; border: 1px solid var(--dsl-g-border, #c6ced8); border-radius: 999px; overflow: hidden; }
+.genui-social__device-switch { display: inline-flex; border: 1px solid var(--dsl-g-border, var(--decaf-border-color, #c6ced8)); border-radius: 999px; overflow: hidden; }
 .genui-social__device-switch button { padding: 3px 10px; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
 .genui-social__device-switch button[aria-pressed='true'] { background: var(--dsl-g-tint-strong, var(--dsl-g-hover, rgb(0 0 0 / 8%))); color: var(--dsw-alias-label-primary, inherit); font-weight: 600; }

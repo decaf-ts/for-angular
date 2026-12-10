@@ -96,6 +96,19 @@ extraction) is a bundled runtime dependency of `@decaf-ts/for-angular`, listed
 in `src/ng-package.json` `allowedNonPeerDependencies` — it is not a peer dependency
 and needs no extra install by the host; `@types/twitter-text` is dev-only.
 
+## Theming and dark palette
+
+Every gen-ui stylesheet resolves colors through optional host tokens (`--dsl-g-*`, `--dsw-alias-*`)
+that fall back to the `--decaf-*` vocabulary, whose literal fallbacks are the light palette. The dark
+values of `--decaf-*` (surface, surface-alt, border, text, muted, accent, on-accent) are defined once in
+`components/_genui-palette.scss` and compiled into each component stylesheet under
+`:host-context(.dcf-palette-dark)`. A consumer therefore gets dark renderers with no extra `styles`
+entry: it only needs the library's global theme (`assets/theme/variables.scss`, for the
+`--dcf-color-gray-*` / `--dcf-color-secondary` tokens) and the `dcf-palette-dark` class on an ancestor
+(NgxMediaService sets it on `<html>`). Host tokens set on an ancestor still win, since they come first in
+each chain; to change a `--decaf-*` value in dark, target the component host, e.g.
+`.dcf-palette-dark ngx-decaf-genui-schedule { --decaf-surface-color: ... }`.
+
 ## Security boundaries (SAA-2026)
 
 - SVG sinks use the allowlist sanitizer in `sanitize.ts` (A-1), never a regex

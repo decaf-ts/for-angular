@@ -1,3 +1,7 @@
+@use "../genui-palette";
+
+@include genui-palette.dark-palette;
+
 :host {
   display: block;
   color: var(--decaf-text-color, #1f2430);

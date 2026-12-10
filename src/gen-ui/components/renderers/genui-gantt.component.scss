@@ -1,3 +1,7 @@
+@use "../genui-palette";
+
+@include genui-palette.dark-palette;
+
 .genui-gantt {
   --gantt-left-col: clamp(max(9.5rem, calc(10 * var(--dsl-g-font-data, 0.75rem))), 30.5%, 16.5rem);
   --gantt-track-pad: 1.5rem;
@@ -180,7 +184,7 @@
   padding: 2px 7px;
   border-radius: var(--dsl-g-radius-pill, 999px);
   background: var(--dsl-g-accent, var(--decaf-accent-color, #2563eb));
-  color: #fff;
+  color: var(--decaf-on-accent-color, #fff);
   font-weight: 650;
   line-height: 1.3;
 }
@@ -348,22 +352,27 @@
 .genui-gantt__tooltip-progress-fill {
   --tone-fill: color-mix(in srgb, var(--dsl-g-accent, var(--decaf-accent-color, #2563eb)) 86%, #0b1630);
   --bar-fill: var(--event-color, var(--tone-fill));
+  --bar-ink: var(--decaf-on-accent-color, #fff);
 }
 
 :is(.genui-gantt__swatch, .genui-gantt__swatch-diamond, .genui-gantt__tooltip-swatch, .genui-gantt__tooltip-diamond, .genui-gantt__bar, .genui-gantt__milestone, .genui-gantt__jump-chip, .genui-gantt__tooltip-progress-fill)[data-tone='success'] {
-  --tone-fill: color-mix(in srgb, var(--dsw-alias-state-success-primary, #16a34a) 78%, #042f14);
+  --tone-fill: color-mix(in srgb, var(--dsw-alias-state-success-primary, #16a34a) 76%, #042f14);
+  --bar-ink: #fff;
 }
 
 :is(.genui-gantt__swatch, .genui-gantt__swatch-diamond, .genui-gantt__tooltip-swatch, .genui-gantt__tooltip-diamond, .genui-gantt__bar, .genui-gantt__milestone, .genui-gantt__jump-chip, .genui-gantt__tooltip-progress-fill)[data-tone='warning'] {
   --tone-fill: color-mix(in srgb, var(--dsw-alias-state-warn-primary, #d97706) 80%, #451a03);
+  --bar-ink: #fff;
 }
 
 :is(.genui-gantt__swatch, .genui-gantt__swatch-diamond, .genui-gantt__tooltip-swatch, .genui-gantt__tooltip-diamond, .genui-gantt__bar, .genui-gantt__milestone, .genui-gantt__jump-chip, .genui-gantt__tooltip-progress-fill)[data-tone='danger'] {
   --tone-fill: color-mix(in srgb, var(--dsw-alias-state-error-primary, #dc2626) 86%, #450a0a);
+  --bar-ink: #fff;
 }
 
 :is(.genui-gantt__swatch, .genui-gantt__swatch-diamond, .genui-gantt__tooltip-swatch, .genui-gantt__tooltip-diamond, .genui-gantt__bar, .genui-gantt__milestone, .genui-gantt__jump-chip, .genui-gantt__tooltip-progress-fill)[data-tone='muted'] {
   --tone-fill: color-mix(in srgb, var(--dsw-alias-label-secondary, #64748b) 84%, #0f172a);
+  --bar-ink: #fff;
 }
 
 .genui-gantt__swatch,

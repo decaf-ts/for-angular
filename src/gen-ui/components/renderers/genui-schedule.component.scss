@@ -1,10 +1,14 @@
+@use "../genui-palette";
+
+@include genui-palette.dark-palette;
+
 .genui-schedule {
   --genui-schedule-axis: 2.75rem;
   --genui-schedule-head-size: 2.75rem;
   --genui-schedule-slot-size: 3.5rem;
   --genui-schedule-heading-surface: color-mix(
     in srgb,
-    var(--dsw-alias-label-primary, #101828) 3%,
+    var(--dsw-alias-label-primary, var(--decaf-text-color, #101828)) 3%,
     var(--dsl-g-surface, var(--decaf-surface-color, #fff))
   );
   margin: 0;
@@ -154,7 +158,7 @@
   --tone-color: var(--dsw-alias-state-error-primary, #d64c65);
 }
 .genui-schedule__event[data-tone="muted"] {
-  --tone-color: var(--dsw-alias-label-tertiary, #777);
+  --tone-color: var(--dsw-alias-label-tertiary, var(--decaf-muted-color, #777));
 }
 .genui-schedule__event:hover {
   background: color-mix(

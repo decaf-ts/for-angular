@@ -1,0 +1,27 @@
+/*
+ * gen-ui dark palette.
+ *
+ * The gen-ui stylesheets resolve every color through `--dsl-g-*` / `--dsw-alias-*`
+ * (host design-system tokens, optional) and end each chain in the `--decaf-*`
+ * vocabulary, whose literal fallbacks are the light palette. This mixin defines that
+ * `--decaf-*` vocabulary for the dark palette (`.dcf-palette-dark`, toggled by
+ * NgxMediaService on <html>), mapped to the library grayscale tokens.
+ *
+ * It is compiled into each gen-ui component stylesheet, so a consumer of the published
+ * package gets dark renderers with no extra `styles` entry. Host tokens (`--dsl-g-*`,
+ * `--dsw-alias-*`) set on an ancestor still win, because they come first in each chain.
+ */
+@mixin dark-palette {
+  :host-context(.dcf-palette-dark) {
+    --decaf-surface-color: var(--dcf-color-gray-8);
+    --decaf-surface-alt: var(--dcf-color-gray-9);
+    --decaf-border-color: var(--dcf-color-gray-7);
+    --decaf-text-color: var(--dcf-color-gray-0);
+    /* Between gray-400 and gray-300: gray-400 alone falls under 4.5:1 on tinted event fills. */
+    --decaf-muted-color: color-mix(in srgb, var(--dcf-color-gray-4) 70%, var(--dcf-color-gray-3));
+    /* Lighter step of the light accent: readable as text on the dark surface. */
+    --decaf-accent-color: color-mix(in srgb, var(--dcf-color-secondary) 55%, white);
+    /* Text painted on an accent fill. */
+    --decaf-on-accent-color: var(--dcf-color-gray-9);
+  }
+}

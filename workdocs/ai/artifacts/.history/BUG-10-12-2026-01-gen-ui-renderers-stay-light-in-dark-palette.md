@@ -39,3 +39,17 @@ through `var()`, so one definition flips all of them. Alternative: per-renderer 
 `src/diagrams/components/graph/tokens/graph-design.tokens.scss`.
 
 The agent that resolves this MUST move this file to `workdocs/ai/artifacts/.history/` in the same change that completes it.
+
+## Resolution (2026-12-10)
+
+Dark `--decaf-*` vocabulary defined once in `src/gen-ui/components/_genui-palette.scss` (mixin under
+`:host-context(.dcf-palette-dark)`, values from `--dcf-color-*` tokens) and `@include`d by the 8 gen-ui component
+stylesheets, so it ships compiled with the components (no consumer `styles` entry). Hex-terminated chains in
+social-post/schedule rerouted through `--decaf-*`; gantt today-pill text uses `--decaf-on-accent-color`.
+Contract spec: `src/gen-ui/components/genui-palette.spec.ts` (10 tests).
+
+Evidence:
+- `npm run build:lib`: exit 0; dark rule present in `dist/lib/fesm2022/decaf-ts-for-angular-gen-ui.mjs`.
+- `npm run test:fast`: Test Files 428 passed (428), Tests 6528 passed | 1 skipped | 1 todo (6530).
+- Storybook (this repo, :6016) dark screenshots of dark-mode, schedule-week, gantt, x-post, linked-in-post stories:
+  canvas-composited contrast shows no dark-only text below 4.5:1 (remaining sub-4.5 items also fail in light, pre-existing).
