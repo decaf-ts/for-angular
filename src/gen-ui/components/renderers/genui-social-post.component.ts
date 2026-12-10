@@ -37,14 +37,19 @@ interface TextPart {
 /** Upper bound applied to a model-supplied X character limit to keep previews sane. */
 const MAX_X_POST_LIMIT = 25_000;
 
+/**
+ * Fill palette for initial-only avatars. Every literal fallback keeps the white
+ * initials at 4.5:1 or better (measured on canvas-composited pixels), in both
+ * palettes: the fills are solid, so the surface behind them does not matter.
+ */
 const AVATAR_COLORS = [
-  "var(--dsw-static-deepseek-400, #5b6ee1)",
+  "var(--dsw-static-deepseek-400, #4a58cf)",
   "var(--dsw-static-deepseek-450, #4f5bd5)",
-  "var(--dsw-static-blue-450, #2f7de1)",
-  "var(--dsw-static-green-400, #2f9e68)",
-  "var(--dsw-static-amber-400, #d99a1f)",
-  "var(--dsw-static-red-400, #d9534f)",
-  "var(--dsw-static-deepseek-300, #7c8bf0)",
+  "var(--dsw-static-blue-450, #2f6fd0)",
+  "var(--dsw-static-green-400, #1f7a4f)",
+  "var(--dsw-static-amber-400, #8a6100)",
+  "var(--dsw-static-red-400, #b03a36)",
+  "var(--dsw-static-deepseek-300, #5b6bc4)",
   "var(--dsw-static-neutral-bluish-400, #64748b)",
 ];
 

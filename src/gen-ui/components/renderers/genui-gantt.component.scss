@@ -48,7 +48,8 @@
   padding: 1px 7px;
   border-radius: var(--dsl-g-radius-pill, 999px);
   background: color-mix(in srgb, var(--dsl-g-accent, var(--decaf-accent-color, #2563eb)) var(--dsl-g-tint, 14%), transparent);
-  color: var(--dsl-g-accent, var(--decaf-accent-color, #2563eb));
+  /* Darker step of the accent: the accent itself is 4.24:1 on its own 14% tint. */
+  color: var(--dsl-g-accent, var(--decaf-accent-color, #1d4ed8));
   font-weight: 600;
 }
 
@@ -245,7 +246,7 @@
 }
 
 .genui-gantt__group-toggle:hover {
-  background: var(--dsl-g-hover, rgb(0 0 0 / 6%));
+  background: var(--dsl-g-hover, var(--decaf-hover-color, rgb(0 0 0 / 6%)));
 }
 
 .genui-gantt__group-toggle:focus-visible {
@@ -276,7 +277,7 @@
   padding: 0 6px;
   border-radius: var(--dsl-g-radius-pill, 999px);
   background: color-mix(in srgb, var(--dsw-alias-label-primary, var(--decaf-text-color, #111827)) 7%, transparent);
-  color: var(--dsw-alias-label-secondary, var(--decaf-muted-color, #6b7280));
+  color: var(--dsw-alias-label-secondary, var(--decaf-muted-strong-color, #4b5563));
   font-size: 11px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;

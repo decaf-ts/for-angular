@@ -33,7 +33,7 @@
 .genui-social__entity { color: var(--social-link); }
 
 .genui-social__media { display: grid; gap: 2px; overflow: hidden; border: 1px solid var(--social-border); }
-.genui-social__media img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; background: var(--dsl-g-tint, rgb(0 0 0 / 4%)); }
+.genui-social__media img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; background: var(--dsl-g-tint, var(--decaf-tint-color, rgb(0 0 0 / 4%))); }
 .genui-social__media[data-count='1'] img { max-height: 510px; height: auto; }
 .genui-social__media[data-count='2'] { grid-template-columns: 1fr 1fr; aspect-ratio: 16 / 9; }
 .genui-social__media[data-count='3'] { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; aspect-ratio: 16 / 9; }
@@ -42,10 +42,15 @@
 
 /* ---------------- X ---------------- */
 .genui-social--x {
-  --social-link: #1d9bf0;
+  /* X's brand blue in a step dark enough for link text on white (4.83:1). */
+  --social-link: #0f77b8;
   max-width: 598px;
   border-radius: 16px;
   overflow: hidden;
+}
+/* On dark surfaces the brand blue itself reaches 4.89:1, so the brand value stays. */
+:host-context(.dcf-palette-dark) .genui-social--x {
+  --social-link: #1d9bf0;
 }
 .genui-social__x-post { display: flex; gap: 12px; padding: 12px 16px 4px; }
 .genui-social__x-post + .genui-social__x-post { padding-top: 4px; }
@@ -55,7 +60,7 @@
 .genui-social__x-header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 15px; line-height: 20px; min-width: 0; }
 .genui-social__x-name { font-weight: 700; overflow-wrap: anywhere; }
 .genui-social__x-meta { color: var(--social-muted); }
-.genui-social__verified { width: 18px; height: 18px; color: #1d9bf0; flex: none; }
+.genui-social__verified { width: 18px; height: 18px; color: var(--social-link); flex: none; }
 .genui-social__x-text {
   margin-top: 2px;
   font-size: 15px;
@@ -69,7 +74,7 @@
 .genui-social__x-footer { display: flex; justify-content: flex-end; margin-top: 8px; }
 .genui-social__counter { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; line-height: 16px; color: var(--social-muted); font-variant-numeric: tabular-nums; }
 .genui-social__counter-track { fill: none; stroke: var(--social-border); stroke-width: 2; }
-.genui-social__counter-fill { fill: none; stroke: #1d9bf0; stroke-width: 2; stroke-linecap: round; }
+.genui-social__counter-fill { fill: none; stroke: var(--social-link); stroke-width: 2; stroke-linecap: round; }
 .genui-social__counter[data-level='near'] .genui-social__counter-fill { stroke: #ffad1f; }
 .genui-social__counter[data-level='near'] .genui-social__counter-text { color: #c98a00; }
 .genui-social__counter[data-level='over'] .genui-social__counter-fill { stroke: #f4212e; }
@@ -113,7 +118,20 @@
   cursor: pointer;
 }
 .genui-social__see-more:hover { color: var(--social-link); text-decoration: underline; }
-.genui-social__see-more:focus-visible, .genui-social__device-switch button:focus-visible { outline: 2px solid var(--dsl-g-accent, #0a66c2); outline-offset: 2px; border-radius: 2px; }
+.genui-social__see-more:focus-visible {
+  outline: 2px solid var(--dsl-g-accent, var(--decaf-accent-color, #0a66c2));
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+/* The switch clips (overflow: hidden), so the ring is drawn inside the segment; the pressed
+   segment's ring takes its ink so it stays visible on the solid fill. */
+.genui-social__device-switch button:focus-visible {
+  outline: 2px solid var(--dsl-g-focus-ring, var(--decaf-accent-color, #0a66c2));
+  outline-offset: -2px;
+}
+.genui-social__device-switch button[aria-pressed='true']:focus-visible {
+  outline-color: var(--dsl-g-device-switch-active-ink, var(--decaf-device-switch-active-ink, #fff));
+}
 .genui-social__li-media { margin-top: 8px; border-left: 0; border-right: 0; }
 .genui-social__li-actions {
   display: flex;
@@ -133,5 +151,17 @@
 .genui-social__fold-note { flex: 1 1 260px; line-height: 1.45; }
 .genui-social__fold-note[data-level='over'] { flex-basis: 100%; color: var(--dsw-alias-state-error-primary, #b42318); font-weight: 600; }
 .genui-social__device-switch { display: inline-flex; border: 1px solid var(--dsl-g-border, var(--decaf-border-color, #c6ced8)); border-radius: 999px; overflow: hidden; }
-.genui-social__device-switch button { padding: 3px 10px; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
-.genui-social__device-switch button[aria-pressed='true'] { background: var(--dsl-g-tint-strong, var(--dsl-g-hover, rgb(0 0 0 / 8%))); color: var(--dsw-alias-label-primary, inherit); font-weight: 600; }
+.genui-social__device-switch button {
+  padding: 3px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary, var(--decaf-muted-strong-color, #4b5563));
+  font: inherit;
+  cursor: pointer;
+}
+/* The active segment is a solid brand fill: a tint cannot reach the 3:1 that separates the states. */
+.genui-social__device-switch button[aria-pressed='true'] {
+  background: var(--dsl-g-device-switch-active, var(--decaf-device-switch-active, #0a66c2));
+  color: var(--dsl-g-device-switch-active-ink, var(--decaf-device-switch-active-ink, #fff));
+  font-weight: 600;
+}

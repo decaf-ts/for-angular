@@ -23,5 +23,13 @@
     --decaf-accent-color: color-mix(in srgb, var(--dcf-color-secondary) 55%, white);
     /* Text painted on an accent fill. */
     --decaf-on-accent-color: var(--dcf-color-gray-9);
+    /* Interaction tints: light alpha over a dark surface (black alpha is invisible there). */
+    --decaf-hover-color: rgb(255 255 255 / 10%);
+    --decaf-tint-color: rgb(255 255 255 / 6%);
+    /* Deeper muted step for small text on tinted fills; the base muted above is the value to keep. */
+    --decaf-muted-strong-color: var(--decaf-muted-color);
+    /* Active segment of the social device switch: solid fill plus its ink. */
+    --decaf-device-switch-active: #70b5f9;
+    --decaf-device-switch-active-ink: #08243d;
   }
 }

@@ -100,7 +100,8 @@ and needs no extra install by the host; `@types/twitter-text` is dev-only.
 
 Every gen-ui stylesheet resolves colors through optional host tokens (`--dsl-g-*`, `--dsw-alias-*`)
 that fall back to the `--decaf-*` vocabulary, whose literal fallbacks are the light palette. The dark
-values of `--decaf-*` (surface, surface-alt, border, text, muted, accent, on-accent) are defined once in
+values of `--decaf-*` (surface, surface-alt, border, text, muted, muted-strong, accent, on-accent,
+hover, tint, device-switch-active, device-switch-active-ink) are defined once in
 `components/_genui-palette.scss` and compiled into each component stylesheet under
 `:host-context(.dcf-palette-dark)`. A consumer therefore gets dark renderers with no extra `styles`
 entry: it only needs the library's global theme (`assets/theme/variables.scss`, for the

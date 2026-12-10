@@ -25,6 +25,11 @@ const DARK_TOKENS = [
   "--decaf-muted-color",
   "--decaf-accent-color",
   "--decaf-on-accent-color",
+  "--decaf-hover-color",
+  "--decaf-tint-color",
+  "--decaf-muted-strong-color",
+  "--decaf-device-switch-active",
+  "--decaf-device-switch-active-ink",
 ];
 
 const COMPONENTS: Array<[string, Type<unknown>]> = [

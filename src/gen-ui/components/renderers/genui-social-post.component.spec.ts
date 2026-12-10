@@ -36,6 +36,32 @@ function counters(fixture: ComponentFixture<GenuiSocialPostComponent>): HTMLElem
   return Array.from(root(fixture).querySelectorAll(".genui-social__counter")) as HTMLElement[];
 }
 
+/** WCAG 2.2 relative luminance (L-267: compute, never eyeball). */
+function luminance([r, g, b]: readonly number[]): number {
+  return [r, g, b]
+    .map((value) => {
+      const channel = (value ?? 0) / 255;
+      return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+    })
+    .reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index]!, 0);
+}
+
+function contrast(a: readonly number[], b: readonly number[]): number {
+  const [lighter, darker] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (lighter! + 0.05) / (darker! + 0.05);
+}
+
+/** Resolves the fill of an initial-only avatar, `var(--host-token, #fallback)` included. */
+function avatarFill(element: HTMLElement): number[] | null {
+  const value = `${element.style.backgroundColor} ${element.getAttribute("style") ?? ""}`;
+  const rgb = value.match(/rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/u);
+  if (rgb) return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])];
+  const hex = value.match(/#([0-9a-f]{6})\b/iu)?.[1];
+  if (!hex) return null;
+  const number = Number.parseInt(hex, 16);
+  return [(number >> 16) & 255, (number >> 8) & 255, number & 255];
+}
+
 const X_THREAD: GenuiNode = {
   type: "x-post",
   author: { name: "Alex Example", handle: "@alex", verified: true, avatar: "https://cdn.example/avatar.png" },
@@ -198,6 +224,24 @@ describe("GenuiSocialPostComponent", () => {
       expect(images[0]?.getAttribute("src")).toBe("https://cdn.example/ok.png");
       expect(root(fixture).querySelector("img.genui-social__avatar")).toBeNull();
     });
+  });
+
+  it("keeps every avatar fill at 4.5:1 against the white initials, in both palettes", () => {
+    const fills = new Map<string, readonly number[]>();
+    for (let index = 0; index < 200 && fills.size < 8; index += 1) {
+      const fixture = mount({ type: "linkedin-post", author: { name: `Avatar ${index}` }, text: "hello" });
+      const avatar = root(fixture).querySelector("span.genui-social__avatar") as HTMLElement | null;
+      const fill = avatar ? avatarFill(avatar) : null;
+      if (fill) fills.set(fill.join(","), fill);
+      fixture.destroy();
+    }
+
+    expect(fills.size, "did not exercise the avatar palette").toBeGreaterThanOrEqual(6);
+    for (const [key, fill] of fills) {
+      expect(contrast(fill, [255, 255, 255]), `avatar fill rgb(${key}) against white initials`).toBeGreaterThanOrEqual(
+        4.5,
+      );
+    }
   });
 
   it("dispatches all four additive kinds without the fallback text", () => {
