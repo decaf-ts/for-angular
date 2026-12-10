@@ -663,7 +663,9 @@ Always run checks through these scripts (not `ng`, `vitest` or `playwright` dire
 - `npm start`: clean `.angular` and serve the demo app on http://localhost:8110 (`prestart` applies the local environment).
 - `npm run start:backend`: start the `@decaf-ts/as-graph` backend (`start:backend:local`, `:mastra` and `:dagster` select the engine).
 - `npm run start:dev`: backend and demo app together through `concurrently` (`start:dev:mastra` and `start:dev:dagster` pick the engine).
-- `npm test`: unit tests (runs `test:all`, Vitest through `ng test for-angular-app`: library, demo app and `tests/**`; Playwright excluded).
+- `npm test`: unit tests (runs `test:all`, Vitest through `ng test for-angular-app`: library and `tests/**`; demo app and Playwright excluded).
+- `npm run test:app`: demo app unit tests (`src/app/**`).
+- `npm run test:fast`: the library suite with one worker per 5 GB of free memory, at most 8 (`test:fast -- app` for the demo app).
 - `npm run coverage`: the same suite with v8 coverage (`workdocs/reports/coverage`) and a JUnit report (`workdocs/reports/junit`).
 - `npm run test:components`, `test:services`, `test:graph`: scoped unit suites.
 - `npm run playwright` (`playwright-ui` for the UI): end-to-end tests against `npm start`.

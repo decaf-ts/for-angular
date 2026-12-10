@@ -259,7 +259,7 @@
             "setupFiles": ["src/test-setup.ts"],
             "runnerConfig": "vitest.config.ts",
             "include": ["src/**/*.spec.ts", "../tests/**/*.spec.ts"],
-            "exclude": ["../tests/**/playwright/**"],
+            "exclude": ["../tests/playwright/**"],
             "coverageInclude": ["src/**/*.{js,jsx,ts,tsx}"],
             "coverageExclude": ["src/bin/**", "src/stories/**"]
           }

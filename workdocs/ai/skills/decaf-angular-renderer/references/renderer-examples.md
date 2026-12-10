@@ -1,10 +1,10 @@
 # Renderer examples
 
-These examples are intentionally small usage patterns for [`DcfRendererComponent`](file:///home/demerson/development/saaskit/angular/src/lib/components/renderer/renderer.component.ts). They document the public contract; implementation details remain in the canonical [renderer architecture reference](file:///home/demerson/development/saaskit/angular/workdocs/ai/skills/decaf-angular-renderer/references/renderer-architecture.md).
+Small usage patterns for [`DcfRendererComponent`](file:///home/demerson/development/saaskit/angular/src/lib/components/renderer/renderer.component.ts). Public contract only; implementation lives in the [renderer architecture reference](file:///home/demerson/development/saaskit/angular/workdocs/ai/skills/decaf-angular-renderer/references/renderer-architecture.md).
 
 ## Model source
 
-Use a decorated model instance or a registered model name when model metadata should produce the root and descendants.
+Use a decorated model instance or a registered model name when model metadata must produce the root and descendants.
 
 ```html
 <ngx-decaf-renderer
@@ -22,8 +22,7 @@ Do not copy model decorator metadata into `props` to force a direct component pa
 
 ## Direct component source
 
-Use a selector/tag or Angular `Type` for a self-contained component. An explicit tag also
-overrides the component selected from a model's decoration.
+Use a selector/tag or Angular `Type` for a self-contained component. An explicit tag also overrides the component selected from a model's decoration.
 
 ```html
 <ngx-decaf-renderer
@@ -50,7 +49,7 @@ Composite components pass prepared definitions to nested renderers and share the
 />
 ```
 
-The root renderer owns the session. Descendants borrow it and never destroy it. A standalone `[definition]` without `[session]` is a new root and does not inherit the full request context.
+The root renderer owns the session. Descendants borrow it, never destroy it. A standalone `[definition]` without `[session]` is a new root and does not inherit the full request context.
 
 ## Globals
 
@@ -77,9 +76,7 @@ Never register components imperatively through `NgxRenderingEngine` in a constru
 
 ## Page boundary
 
-The renderer inherits model CRUD through `DcfRenderableComponentDirective`. The engine binds
-outputs once; `subscribeEvents(session)` routes their payloads to `DcfModelDirective.handleEvent`.
-Submit is handled there. A page listener handles the remaining bubbled domain/navigation events.
+The renderer inherits model CRUD through `DcfRenderableComponentDirective`. The engine binds outputs once; `subscribeEvents(session)` routes their payloads to `DcfModelDirective.handleEvent`. Submit is handled there. A page listener handles the remaining bubbled domain/navigation events.
 
 ```ts
 handleRendererEvent(event: unknown): void {

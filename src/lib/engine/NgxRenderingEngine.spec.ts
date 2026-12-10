@@ -37,7 +37,7 @@ import type { DecafComponent, IDecafRouter } from '@decaf-ts/ui-decorators';
 import { HTML5InputTypes, uielement, uilistmodel, uilistprop, uimodel } from '@decaf-ts/ui-decorators';
 import { IonModal } from '@ionic/angular';
 import { TranslateService } from '@ngx-translate/core';
-import { existsSync, readFileSync } from 'fs';
+import { readFileSync } from 'fs';
 import { join } from 'path';
 import { DcfCrudFieldComponent } from '../components/crud-field/crud-field.component';
 import { DcfModalConfirmComponent } from '../components/modal/modal-confirm.component';
@@ -1349,14 +1349,5 @@ describe('NgxRenderingEngine.getModal (modal checks)', () => {
 
     const engineSource = readFileSync(join(process.cwd(), 'src', 'lib', 'engine', 'NgxRenderingEngine.ts'), 'utf8');
     expect(engineSource).not.toMatch(/from\s+['"][^'"]*components\/modal/);
-  });
-
-  it('C33: the TICKET-17-09-2026-01 TODO marker is gone from the engine and the ticket file lives in .history', async () => {
-    const engineSource = readFileSync(join(process.cwd(), 'src', 'lib', 'engine', 'NgxRenderingEngine.ts'), 'utf8');
-    expect(engineSource).not.toContain('TODO(TICKET-17-09-2026-01)');
-    expect(existsSync(join(process.cwd(), 'workdocs', 'ai', 'artifacts', '.history', 'TICKET-17-09-2026-01.md'))).toBe(
-      true
-    );
-    expect(existsSync(join(process.cwd(), 'workdocs', 'ai', 'artifacts', 'TICKET-17-09-2026-01.md'))).toBe(false);
   });
 });

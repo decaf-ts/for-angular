@@ -25,7 +25,8 @@ export default tseslint.config(
       parserOptions: {
         // tsconfig.json is solution-style (project references), so let the
         // project service resolve tsconfig.lib/app/spec per file.
-        projectService: true,
+        // root config files belong to no tsconfig: lint them with the default project
+        projectService: { allowDefaultProject: ['*.config.ts'] },
         tsconfigRootDir: import.meta.dirname,
       },
     },
@@ -41,9 +42,7 @@ export default tseslint.config(
       'unused-imports': unusedImports,
     },
     rules: {
-      // warn (not error) when a rethrown error does not pass the caught error as `cause`;
-      // a catch without a parameter stays valid (requireCatchParameter: false is the default)
-      'preserve-caught-error': ['warn', { requireCatchParameter: false }],
+      'preserve-caught-error': 'warn',
       'prefer-const': 'warn',
       '@typescript-eslint/no-explicit-any': 'warn',
       'no-useless-constructor': 'off',

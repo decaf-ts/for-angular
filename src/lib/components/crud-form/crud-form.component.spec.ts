@@ -150,12 +150,12 @@ describe('DcfCrudFormComponent', () => {
     const submitBtn = fixture.nativeElement.querySelector('[data-testid="submit-btn"]');
     expect(submitBtn?.textContent?.trim()).toBe('Create localized');
 
-    fixture.componentRef.setInput('buttons', { submit: { text: 'Save Draft' } });
+    fixture.componentRef.setInput('buttons', { submit: { label: 'Save Draft' } });
     fixture.detectChanges();
     await fixture.whenStable();
     expect(submitBtn?.textContent?.trim()).toBe('Save Draft');
 
-    fixture.componentRef.setInput('buttons', { submit: { text: 'save' } });
+    fixture.componentRef.setInput('buttons', { submit: { label: 'save' } });
     fixture.detectChanges();
     await fixture.whenStable();
     expect(submitBtn?.textContent?.trim()).toBe('Save localized');
@@ -164,6 +164,20 @@ describe('DcfCrudFormComponent', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     expect(submitBtn?.textContent?.trim()).toBe('GoNow');
+  });
+
+  it('strips a locale-prefixed submit text before composing the translation key', async () => {
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', { login: { button: 'Sign in localized' } });
+    translate.setDefaultLang('en');
+    fixture.componentRef.setInput('locale', 'login');
+    fixture.componentRef.setInput('buttons', { submit: { label: 'login.button' } });
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(component.submitText()).toBe('button');
+    const submitBtn = fixture.nativeElement.querySelector('[data-testid="submit-btn"]');
+    expect(submitBtn?.textContent?.trim()).toBe('Sign in localized');
   });
 
   it('blocks submit and emits submitInvalidEvent when form controls are invalid', async () => {
@@ -362,18 +376,32 @@ describe('DcfCrudFormComponent', () => {
     });
 
     it('removes the back button when buttons.clear is false', async () => {
-      renderWithButtons({ submit: { text: 'Go' }, clear: false });
+      renderWithButtons({ submit: { label: 'Go' }, clear: false });
       await fixture.whenStable();
       expect(fixture.nativeElement.querySelector('[data-testid="back-btn"]')).toBeNull();
     });
 
     it('keeps the back button when buttons.clear carries a custom label', async () => {
-      renderWithButtons({ submit: { text: 'Go' }, clear: { text: 'cancel_key' } });
+      renderWithButtons({ submit: { label: 'Go' }, clear: { text: 'cancel_key' } });
       fixture.detectChanges();
       const back = fixture.nativeElement.querySelector('[data-testid="back-btn"]');
       expect(back).toBeTruthy();
       expect(back.textContent.trim()).toContain('cancel_key');
     });
+
+    it.each([
+      { showCancelButton: true, clear: false, rendered: true },
+      { showCancelButton: false, clear: true, rendered: true },
+      { showCancelButton: false, clear: undefined, rendered: false },
+    ])(
+      'with showCancelButton $showCancelButton and buttons.clear $clear renders the back button: $rendered',
+      async ({ showCancelButton, clear, rendered }) => {
+        fixture.componentRef.setInput('showCancelButton', showCancelButton);
+        renderWithButtons({ submit: { label: 'Go' }, clear });
+        await fixture.whenStable();
+        expect(!!fixture.nativeElement.querySelector('[data-testid="back-btn"]')).toBe(rendered);
+      }
+    );
   });
 
   describe('crudFormTheme contract', () => {

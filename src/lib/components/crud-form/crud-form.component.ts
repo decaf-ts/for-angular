@@ -22,15 +22,14 @@ import {
   SimpleChanges,
 } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
-import type { Router } from '@angular/router';
 import { OperationKeys } from '@decaf-ts/db-decorators';
 import { Model } from '@decaf-ts/decorator-validation';
 import { ComponentEventNames } from '@decaf-ts/ui-decorators';
 import { TranslatePipe } from '@ngx-translate/core';
 import { DcfFormDirective } from '../../directives/form/form.directive';
 import { Dynamic } from '../../engine/decorators';
-import type { RenderDefinition } from '../../engine/types';
 import type { IDcfRenderSession } from '../../engine/interfaces';
+import type { RenderDefinition } from '../../engine/types';
 import { isDefinitionVisibilityHidden } from '../../shared/helpers';
 import { DcfButtonComponent } from '../button/button.component';
 import { DcfCrudFieldComponent } from '../crud-field/crud-field.component';
@@ -76,9 +75,9 @@ export class DcfCrudFormComponent extends DcfFormDirective implements OnChanges,
   }
 
   /**
-   * @description Whether the cancel / back button is displayed in the form button bar.
+   * @description short handof for clearButton Whether the cancel / back button is displayed in the form button bar.
    */
-  readonly showCancelButton = input<boolean>(true);
+  readonly showCancelButton = input<boolean | undefined>(undefined);
 
   /**
    * @description Locale root used to resolve translated labels.
@@ -156,7 +155,8 @@ export class DcfCrudFormComponent extends DcfFormDirective implements OnChanges,
   /**
    * @description Computes the visible label text for the primary submit action button.
    * @summary Derives the action label from an explicit action, a login handler, button configuration,
-   * or the current CRUD operation. Non-action labels are translation keys under `locale`.
+   * or the current CRUD operation. Non-action labels are translation keys under `locale`; a text
+   * that already carries the `locale.` prefix is stripped before the key is composed.
    */
   readonly submitText = computed<string>(() => {
     const act = this.action();
@@ -169,8 +169,17 @@ export class DcfCrudFormComponent extends DcfFormDirective implements OnChanges,
       return 'login';
     }
     const btns = this.buttons();
-    if (btns?.submit?.text) {
-      return btns.submit.text;
+    if (btns?.submit?.label) {
+      const loc = this.locale();
+      const label = btns.submit.label;
+      // The template composes the translation key as `locale + '.' + label`; a label that
+      // already carries the locale prefix would double it (login.login.button), miss the
+      // catalog entry and render the raw label. Strip the prefix when it matches the declared
+      // locale so `locale: 'login'` + `label: 'login.button'` resolves the `login.button` key.
+      if (loc && label.startsWith(`${loc}.`)) {
+        return label.slice(loc.length + 1);
+      }
+      return label;
     }
     const op = this.operation();
     if (op) {
@@ -181,11 +190,15 @@ export class DcfCrudFormComponent extends DcfFormDirective implements OnChanges,
 
   /**
    * @description Whether the clear / back button renders in the form button bar.
-   * @summary Hidden when the caller passes `false` to `buttons.clear` — the upstream contract
-   * removed the button on a falsy `options.buttons.clear` — and independently controlled by
-   * `showCancelButton`.
+   * @summary Either `showCancelButton` or `buttons.clear` shows it on its own. It is hidden only
+   * when one of them is `false` and the other does not ask for it. With neither set it renders.
    */
-  readonly showClearButton = computed<boolean>(() => this.showCancelButton() && this.buttons()?.clear !== false);
+  readonly showClearButton = computed<boolean>(() => {
+    const cancel = this.showCancelButton();
+    const clear = this.buttons()?.clear;
+    if (cancel || clear) return true;
+    return cancel === undefined && clear === undefined;
+  });
 
   /**
    * @description Resolved label of the clear / back button.

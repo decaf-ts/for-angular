@@ -87,6 +87,14 @@ So `dark:` utilities react to the service with no component code.
   component animations are covered automatically — do NOT add per-component guards, and do not
   remove the global one.
 
+## Text-field focus pattern
+
+- A text-like field (input, textarea, search/filter field, select trigger/filter, file/multi input) shows ONE focus indicator: strong focus border (`focus:border-primary-500` light, 7.76:1 on white; `dark:focus:border-primary-300` dark, ~7.3:1 on gray-900) + glow (`focus:ring-3 focus:ring-primary-500/20`) + `focus:outline-hidden`. Error/success states keep their own focus borders (`focus:border-error-300`, `focus:border-success-300`), untouched (TICKET-10-12-2026-01/-02).
+- `focus:outline-hidden` is the Tailwind 4 form: it keeps a transparent outline visible in forced-colors/Windows high contrast; `focus:outline-none` removes it entirely.
+- Controls whose outline is the only focus indicator (button, checkbox, radio, switch, tab, menu item, link, the select `ionicTrigger`) KEEP their outline — never apply this pattern to them.
+- Pitfalls: removing the explicit `focus-visible:outline-*` tokens alone leaves the BROWSER DEFAULT outline (double border); `focus:ring-<color>/20` sets only the ring COLOR, the width needs `focus:ring-3`; the old `focus:border-primary-300` (2.44:1 light) and dark `primary-800` (1.08:1) failed WCAG 2.2 non-text contrast 3:1.
+- Open: `src/agent`, `src/kanban` and `src/scrum` themes still carry the old `focus-visible:outline-*`-next-to-border pattern (excluded by the owner, not part of the fix).
+
 ## Gotchas recovered from LESSONS (apply)
 
 - When a base class string sets `hover:*` (surface, border), every state variant (selected, in range, range end,

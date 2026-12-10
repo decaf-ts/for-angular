@@ -1,5 +1,5 @@
-import { resolve } from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
+import { resolve } from 'path';
 
 /**
  * SAA-1045 — functional/a11y verification of the `/gantt` stories.
@@ -7,7 +7,7 @@ import { defineConfig, devices } from '@playwright/test';
  * demo application or graph backend.
  */
 export default defineConfig({
-  testDir: './playwright',
+  testDir: '.',
   fullyParallel: false,
   workers: 1,
   retries: 0,
@@ -30,6 +30,7 @@ export default defineConfig({
   webServer: {
     command: `python3 -m http.server 6007 --bind 127.0.0.1 --directory "${resolve(
       __dirname,
+      '..',
       '..',
       '..',
       'dist',

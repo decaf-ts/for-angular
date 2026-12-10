@@ -1,42 +1,30 @@
 # Component `theme.ts` — illustrative example
 
-**This is an example of HOW to write a `theme.ts`. It is not a spec and not a source of
-values.** Copy the structure, naming, typing and JSDoc style. Never copy the class strings, keys or
-slots: they are placeholders written to show the shape and are not the real classes of any component.
+**This is an example of HOW to write a `theme.ts`. It is not a spec and not a source of values.** Copy the structure, naming, typing and JSDoc style. Never copy the class strings, keys or slots: they are placeholders written to show the shape and are not the real classes of any component.
 
 ## What to copy and what never to copy
 
-| Copy                                                                                | Never copy                                                                                              |
-| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| File name and location (`theme.ts` beside `<name>.component.ts`)                    | Any Tailwind class string                                                                               |
+| Copy | Never copy |
+| --- | --- |
+| File name and location (`theme.ts` beside `<name>.component.ts`) | Any Tailwind class string |
 | Interface name pattern (`I<Name>Theme`) and object constant pattern (`<name>Theme`) | The slots (`base`, `defaultSurface`, `surface`, `borderShade`): a real component has the slots it needs |
-| `readonly` members, `Readonly<Record<SharedUnion, string>>` keyed by a shared union | The `tertiary` cyan fallback or any other value comment                                                 |
-| `as const satisfies I<Name>Theme`                                                   | The module path in the header                                                                           |
-| JSDoc tag order and detailed `@property` descriptions                               | The card wording                                                                                        |
+| `readonly` members, `Readonly<Record<SharedUnion, string>>` keyed by a shared union | The `tertiary` cyan fallback or any other value comment |
+| `as const satisfies I<Name>Theme` | The module path in the header |
+| JSDoc tag order and detailed `@property` descriptions | The card wording |
 
 Where the real class strings come from:
 
-1. **Consolidating or migrating an existing component:** the component's current code, moved byte for
-   byte. Never merge, deduplicate or tidy them. Two code paths with similar strings keep two strings.
-   A change forced by a rule is flagged, never made silently.
+1. **Consolidating or migrating an existing component:** the component's current code, moved byte for byte. Never merge, deduplicate or tidy them. Two code paths with similar strings keep two strings. A change forced by a rule is flagged, never made silently.
 2. **A new component:** the design source (`refs/`, Figma), see `decaf-angular-styling`.
 
 ## Rules the example demonstrates
 
-- The theme replaces the folder's `interfaces.ts`, `types.ts` and `constants.ts` trio for one
-  component. `.component.ts` keeps logic only.
-- Anything used by more than one component lives in `src/lib/shared/` instead. Anything that already
-  exists there is imported, never redeclared (`ElementColor`, `ElementSizes`, `RouteDirections`).
-- Naming: interface = `I` + PascalCase (no `Dcf`, which is reserved for component, directive and
-  service class names); object constant = camelCase; non-object constant = `UPPER_SNAKE_CASE`; no
-  enums; `import type` in its own statement, from the real file, never a barrel.
-- A class that changes between palettes carries its `dark:` counterpart in the same string. The
-  `dark:` variant is class-based (`dcf-palette-dark`, toggled by `NgxMediaService`).
-- `as const satisfies` keeps the class strings literal while the compiler forces every member of the
-  shared union to be covered: adding a color to `ElementColor` fails here until handled.
-- JSDoc follows the global documentation prompts: `@description`, `@summary`, `@property {type} name -
-detailed description` for every property, then `@interface` or `@const`, then
-  `@memberOf module:<path>`. An object constant references its interface with `@type`.
+- The theme replaces the folder's `interfaces.ts`, `types.ts` and `constants.ts` trio for one component. `.component.ts` keeps logic only.
+- Anything used by more than one component lives in `src/lib/shared/` instead. Anything that already exists there is imported, never redeclared (`ElementColor`, `ElementSizes`, `RouteDirections`).
+- Naming: interface = `I` + PascalCase (no `Dcf`, which is reserved for component, directive and service class names); object constant = camelCase; non-object constant = `UPPER_SNAKE_CASE`; no enums; `import type` in its own statement, from the real file, never a barrel.
+- A class that changes between palettes carries its `dark:` counterpart in the same string. The `dark:` variant is class-based (`dcf-palette-dark`, toggled by `NgxMediaService`).
+- `as const satisfies` keeps the class strings literal while the compiler forces every member of the shared union to be covered: adding a color to `ElementColor` fails here until handled.
+- JSDoc follows the global documentation prompts: `@description`, `@summary`, `@property {type} name - detailed description` for every property, then `@interface` or `@const`, then `@memberOf module:<path>`. An object constant references its interface with `@type`.
 
 ## Example
 
@@ -116,13 +104,8 @@ export const cardTheme = {
 } as const satisfies ICardTheme;
 ```
 
-The class values above are deliberately fake (`EXAMPLE-...`) so nobody mistakes them for real
-classes. Replace every one following "Where the real class strings come from".
+The class values above are deliberately fake (`EXAMPLE-...`) so nobody mistakes them for real classes. Replace every one following "Where the real class strings come from".
 
 ## Validation note
 
-The shape (interface plus `as const satisfies` over `Readonly<Record<ElementColor, string>>`) was
-compiled against `tsconfig.lib.json` when this example was first written. Later edits (renaming the
-interface to `ICardTheme`, the constant to `cardTheme`, replacing the values with placeholders) were
-not compiled again. This file is documentation: nothing compiles it, so re-check the shape when
-`ElementColor` or the shared naming rules change.
+The shape (interface plus `as const satisfies` over `Readonly<Record<ElementColor, string>>`) was compiled against `tsconfig.lib.json` when this example was first written. Later edits (renaming the interface to `ICardTheme`, the constant to `cardTheme`, replacing the values with placeholders) were not compiled again. This file is documentation: nothing compiles it, so re-check the shape when `ElementColor` or the shared naming rules change.

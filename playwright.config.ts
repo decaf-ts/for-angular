@@ -48,8 +48,8 @@ const chromiumPath = expectedMissing ? cachedChromium() : undefined;
 
 export default defineConfig({
   testDir: './tests/playwright',
-  /* The per-engine lane has its own config and needs a real graph backend. */
-  testIgnore: ['**/per-engine/**'],
+  /* The per-engine and gantt lanes have their own config (real graph backend / static Storybook). */
+  testIgnore: ['**/per-engine/**', '**/gantt/**'],
   /* Run tests in files in parallel */
   fullyParallel: true,
   /* Fail the build on CI if you accidentally left test.only in the source code. */

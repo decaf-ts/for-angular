@@ -206,7 +206,6 @@ export const selectUsersLoading = createSelector(selectUsersState, (s) => s.load
 - Use the `override` modifier when redeclaring inherited signal inputs (`input()`), models (`model()`), or properties from a base class/directive in TypeScript strict mode (`TS4114`)
 - Keep abstract base form directives focused strictly on universal validation constraints, reactive form control bindings, and layout; keep control-specific properties in concrete components
 - Use signals for reactive state where appropriate
-- Register dynamic rendering-engine elements as providers: boot via `provideDecafDynamicComponents(...)` in `app.config.ts`, passing app-local dynamic components as arguments — the engine registry must be wired through DI
 - Use OnPush change detection strategy
 - Use strict TypeScript configuration
 - Implement proper error handling in RxJS streams
@@ -214,12 +213,11 @@ export const selectUsersLoading = createSelector(selectUsersState, (s) => s.load
 - Write tests with >85% coverage
 - Follow Angular style guide
 - Put component and page styles in a dedicated stylesheet (`*.component.scss` / `*.page.scss`, or `.css` when the project has no Sass) referenced by `styleUrl`, and style through classes defined there
-- Key dark-palette CSS overrides to the `.dcf-palette-dark` class (or `.dark`), never to a `prefers-color-scheme` media query — the class is the single source of truth, toggled by `NgxMediaService` (app) and the Storybook theme toolbar (canvas)
+- Key dark-palette CSS overrides to a theme class (e.g. `.dark`), never to a `prefers-color-scheme` media query — the class is the single source of truth, toggled by one app-level service (and the Storybook theme toolbar, when the project has Storybook)
 - Style Ionic component state backgrounds (hover/focus/pressed) through the native `--background-hover`/`--background-focused`/`--background-activated` custom properties plus their `-opacity` pairs (Ionic paints them as an `::after` overlay over the inner native element) in the shared override stylesheet; note md's `--background-activated` also drives the ripple and `ion-color` items paint their contrast color instead
 - Make routed page components embeddable: resolve state from component inputs (`input()`/`model()` signals) as a fallback when the route paramMap carries no identity, so Storybook stories and modals can drive the same component without a router
 
 ### MUST NOT DO
-- Call `NgxRenderingEngine.registerComponent(...)` from a constructor (worse with the force-override flag) to register dynamic elements — registration races route activation and is the wrong engine behavior; dynamic elements MUST be served as providers via `provideDecafDynamicComponents(...)` (pages pin nothing: DI boots the registry)
 - Write a user-visible string inline in a template or component (labels, placeholders, buttons, messages, `aria-label`); use a translation key per `references/i18n.md`
 - Use NgModule-based components (except when required for compatibility)
 - Prefix event handling methods with `on` (e.g. `onInput`, `onChange`, `onSelect`)

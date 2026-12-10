@@ -20,8 +20,8 @@ import type {
   FieldUpdateMode,
   FormParent,
   KeyValue,
-  MenuFilterHandler,
   MenuBuildHandler,
+  MenuFilterHandler,
   MenuRefreshHandler,
   TooltipColor,
 } from './types';
@@ -753,7 +753,7 @@ export interface IDcfMenuItem {
  * @property {Object} buttons.submit - Submit button configuration
  * @property {string} [buttons.submit.icon] - Optional icon for the submit button
  * @property {'start' | 'end'} [buttons.submit.iconSlot] - Position of the icon relative to text
- * @property {string} [buttons.submit.text] - Text label for the submit button
+ * @property {string} [buttons.submit.label] - Text label for the submit button
  * @property {Object} [buttons.clear] - Optional clear button configuration
  * @property {string} [buttons.clear.icon] - Optional icon for the clear button
  * @property {'start' | 'end'} [buttons.clear.iconSlot] - Position of the icon relative to text
@@ -768,12 +768,12 @@ export interface ICrudFormButtons {
     /** @description Side of the label where the icon is rendered. */
     iconSlot?: 'start' | 'end';
     /** @description Optional visible submit button label. */
-    text?: string;
+    label?: string;
   };
   /**
    * @description Optional configuration for the form's clear action.
-   * @summary Pass `false` to remove the clear / back button from the form, matching the upstream
-   * contract where a falsy `options.buttons.clear` skipped the button entirely.
+   * @summary `true` or an object shows the clear / back button. `false` removes it, unless
+   * `showCancelButton` is `true`.
    */
   // prettier-ignore
   clear?: {
@@ -783,7 +783,7 @@ export interface ICrudFormButtons {
     iconSlot?: 'start' | 'end';
     /** @description Optional visible clear button label. */
     text?: string;
-  } | false;
+  } | boolean;
 }
 
 /**

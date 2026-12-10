@@ -163,6 +163,12 @@ dashboard / products list / product create / product READ / leaflets / batches).
 - **crud-form submit label** is translated under `locale` (default `component.crud_form`) and is no
   longer uppercased in TypeScript; an explicit `action` renders as written.
 
+## Upstream merge and graph imports (2026-12-09/10)
+
+- Angular code may import `@decaf-ts/as-graph` ONLY from its `/shared` export; `@decaf-ts/as-graph/workflows` pulls backend code (`xml2js`) and broke 3 specs and `storybook:build` until `xml2js` was added as a devDependency. `src/stories/utils/graph-backend-mock.ts` still imports `/workflows`: known deviation — snapshotting the fixtures is the clean alternative.
+- Upstream `package.json` rule during the merge: ADD ONLY, never remove. `npm install` reorders keys alphabetically and may dedupe lock entries — check `diff` against a saved copy before committing.
+- Delegated agents cannot write into the upstream repository (the permission classifier blocks it and AGENTS.md marks it read-only): the orchestrator does the copying.
+
 ## Iron rules
 
 - **Never touch the consumer's routing config** (route tables, root providers) unless the owner

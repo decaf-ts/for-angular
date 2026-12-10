@@ -419,7 +419,7 @@ export const CssClasses = {
  * @type {ICrudFormButtons}
  * @property {Object} buttons - Configuration for form action buttons
  * @property {Object} buttons.submit - Submit button configuration
- * @property {string} buttons.submit.text - Default text for submit button
+ * @property {string} buttons.submit.label - Default text for submit button
  * @property {Object} buttons.clear - Clear button configuration
  * @property {string} buttons.clear.text - Default text for clear button
  * @const DefaultFormButtonsOptions
@@ -427,7 +427,7 @@ export const CssClasses = {
  */
 export const DefaultFormButtonsOptions: ICrudFormButtons = {
   submit: {
-    text: 'Submit',
+    label: 'Submit',
   },
   clear: {
     text: 'Clear',

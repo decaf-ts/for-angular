@@ -52,7 +52,7 @@ export function provideDecafDynamicComponents(...components: unknown[]): Constru
     }
     setOnWindow(AngularEngineKeys.LOADED, true);
   } catch (e: unknown) {
-    throw new Error(`Failed to load rendering engine: ${e}`);
+    throw new Error(`Failed to load rendering engine: ${e}`, { cause: e });
   }
   return [...new Set([...DECAF_DYNAMIC_COMPONENTS, ...(components as Constructor<unknown>[])])];
 }

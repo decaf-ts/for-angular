@@ -20,9 +20,9 @@ rendering via `@Dynamic()` — the renderer instantiates it for `@form()` decora
   [operation]="operation()"     <!-- create | update | read | delete -->
   [action]="'login'"            <!-- overrides submit label + event name -->
   [handlers]="handlers"         <!-- event-name -> function or handler class -->
-  [buttons]="{ submit: { text }, clear: { text } }"
-  <!-- buttons.clear accepts `false` to REMOVE the back/clear button (upstream parity) -->
-  [showCancelButton]="true"     <!-- back/clear button; default true -->
+  [buttons]="{ submit: { label }, clear: { text } }"
+  <!-- buttons.clear accepts `true` / `false` to show or remove the back/clear button -->
+  [showCancelButton]="true"     <!-- back/clear button; unset by default (button renders) -->
   [target]="'_self'"            <!-- native form target -->
   [isModalChild]="false"
   (submitEvent)="onSubmit($event)"          <!-- ICrudFormEvent -->
@@ -34,13 +34,16 @@ rendering via `@Dynamic()` — the renderer instantiates it for `@form()` decora
 Template-mounted usage (no `children`) projects content via `ng-content` inside the
 same reactive form.
 
-- Submit label: explicit `action` renders as literal text; otherwise `login` handler, `buttons.submit.text`,
+- Submit label: explicit `action` renders as literal text; otherwise `login` handler, `buttons.submit.label`,
   operation (`create`, `update`, ...) or `submit` is translated under `locale` (default
-  `component.crud_form`). Missing translation keys render the raw label.
+  `component.crud_form`). A `buttons.submit.label` that already carries the `locale.` prefix is
+  stripped before the key is composed, so `locale: 'login'` + `label: 'login.button'` resolves the
+  `login.button` catalog key. Missing translation keys render the raw label.
 - Event name resolution on submit: explicit `action` -> `login` handler key -> single
   handler key -> `ComponentEventNames.Submit`.
-- Back/clear button: hidden when `buttons.clear === false` (upstream removed the button on
-  a falsy `options.buttons.clear`) or `showCancelButton` is `false`; `buttons.clear.text`
+- Back/clear button: `showCancelButton` `true` or a truthy `buttons.clear` shows it, each on its
+  own. It is hidden only when one is `false` and the other does not ask for it; with neither set
+  it renders. `buttons.clear.text`
   overrides the `common.back` translation key. Clear labels remain full translation keys for
   compatibility. The submit button always renders.
 
