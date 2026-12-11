@@ -1,7 +1,12 @@
 /**
  * @module lib/components/crud-wizard/theme
  * @description Tailwind class slots for the CRUD wizard.
+ * @summary `layoutRowGap` is the row gap between wrapped fields of the wizard's own layout grids
+ * (step fields and sections), keyed by the `gap` input. Nested fieldsets and forms declare their
+ * own.
  */
+import type { FormLayoutGap } from '../../shared/types';
+
 export interface ICrudWizardTheme {
   readonly host: string;
   readonly form: string;
@@ -22,6 +27,8 @@ export interface ICrudWizardTheme {
   readonly currentStepTitle: string;
   readonly currentStepDescription: string;
   readonly fieldsContainer: string;
+  /** @description Row gap between wrapped fields of the own layout grid, per `gap` value. */
+  readonly layoutRowGap: Readonly<Record<FormLayoutGap, string>>;
   readonly section: string;
   readonly loadingContainer: string;
   readonly buttonsContainer: string;
@@ -49,6 +56,13 @@ export const crudWizardTheme = {
   currentStepTitle: 'text-lg font-semibold text-gray-800 dark:text-white/90',
   currentStepDescription: 'text-sm text-gray-500 dark:text-gray-400',
   fieldsContainer: 'dcf-crud-wizard-fields',
+  layoutRowGap: {
+    default: 'gap-y-6 min-[1200px]:gap-y-8',
+    small: 'gap-y-3',
+    medium: 'gap-y-6',
+    large: 'gap-y-8',
+    none: '',
+  },
   section:
     'dcf-crud-wizard-section mb-4 rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-white/[0.03]',
   sectionTitle: 'text-lg font-semibold text-gray-800 dark:text-white/90',

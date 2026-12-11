@@ -1,15 +1,15 @@
+import { DcfContainerComponent } from '../../../../lib/components/container/container.component';
 import { AfterViewInit, Component, OnInit, ViewChild, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { IonContent } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AppCardTitleComponent } from 'src/app/components/card-title/card-title.component';
-import { DcfContainerComponent } from 'src/lib/components';
-import { DcfListComponent } from 'src/lib/components/list/list.component';
-import type { IListItemCustomEvent } from 'src/lib/shared/interfaces';
-import type { KeyValue } from 'src/lib/shared/types';
 import { GraphRunListModel } from 'src/app/models/GraphListModels';
 import { GraphListService, GraphRunRow } from 'src/app/services/graph-list/graph-list.service';
+import type { IListItemCustomEvent } from 'src/lib/shared/interfaces';
+import type { KeyValue } from 'src/lib/shared/types';
 import { GraphRunItemComponent } from './graph-run-item.component';
+import { DcfListComponent } from '../../../../lib/components/list/list.component';
 
 /**
  * Workflow execution list page (SAA-68 D2): lists a workflow's past executions

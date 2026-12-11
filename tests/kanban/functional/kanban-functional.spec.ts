@@ -1,7 +1,9 @@
 import { PLATFORM_ID } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateParser, TranslateService } from '@ngx-translate/core';
+import { I18nParser } from '../../../src/lib/i18n';
+import realEnTranslations from '../../../src/lib/i18n/data/en.json';
 import { vi } from 'vitest';
 import {
   DcfKanbanBoardComponent,
@@ -63,7 +65,10 @@ function mount(
 ): Harness {
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
-    imports: [DcfKanbanBoardComponent, TranslateModule.forRoot()],
+    imports: [
+      DcfKanbanBoardComponent,
+      TranslateModule.forRoot({ parser: { provide: TranslateParser, useClass: I18nParser } }),
+    ],
     providers: [provideRouter([]), { provide: PLATFORM_ID, useValue: platform }],
   });
   const fixture = TestBed.createComponent(DcfKanbanBoardComponent<Task>);
@@ -225,9 +230,13 @@ describe('DcfKanbanBoardComponent functional contract', () => {
     expect(harness.moved).toHaveLength(0);
     expect(harness.reordered).toHaveLength(0);
 
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', realEnTranslations);
+    translate.use('en');
     harness.key(input[0], 'todo', 0, ' ', 'Space');
     expect(harness.board.grabbedId()).toBe('a');
-    expect(harness.board.announcement()).toContain('a');
+    const column = harness.board.columns().find((entry) => entry.id === 'todo');
+    expect(harness.board.announcement()).toBe(`${input[0].title} picked up in ${column?.title}`);
     harness.key(input[0], 'todo', 0, 'Escape', 'Escape');
     expect(harness.rejected.at(-1)?.reason).toBe('cancelled');
     expect(harness.board.grabbedId()).toBeNull();

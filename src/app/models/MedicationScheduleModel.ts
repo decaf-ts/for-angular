@@ -8,8 +8,8 @@
  */
 import { pk } from '@decaf-ts/core';
 import { model, Model, ModelArg, required } from '@decaf-ts/decorator-validation';
-import '@decaf-ts/for-angular';
-import '@decaf-ts/for-angular/cron';
+
+import '../../cron/components/cron-selector-field/cron-selector-field.component';
 import { uielement, uilistmodel, uilistprop, uimodel } from '@decaf-ts/ui-decorators';
 
 /**

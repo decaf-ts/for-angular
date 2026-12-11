@@ -106,3 +106,22 @@ describe('escapeHtml', () => {
     expect(helpers.escapeHtml('<b>&')).toBe('&lt;b&gt;&amp;');
   });
 });
+
+describe('resolveFormLayoutGap', () => {
+  it('keeps every form gap value', () => {
+    for (const gap of ['default', 'small', 'medium', 'large', 'none']) {
+      expect(helpers.resolveFormLayoutGap(gap)).toBe(gap);
+    }
+  });
+
+  it('reads the grid vocabulary with its grid meaning: collapse is none, empty is default', () => {
+    expect(helpers.resolveFormLayoutGap('collapse')).toBe('none');
+    expect(helpers.resolveFormLayoutGap('')).toBe('default');
+  });
+
+  it('falls back to medium when unset or outside the vocabulary', () => {
+    expect(helpers.resolveFormLayoutGap(undefined)).toBe('medium');
+    expect(helpers.resolveFormLayoutGap('xlarge')).toBe('medium');
+    expect(helpers.resolveFormLayoutGap(3)).toBe('medium');
+  });
+});

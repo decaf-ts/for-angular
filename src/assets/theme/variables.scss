@@ -113,6 +113,9 @@ $dcf-spacement-2xlarge: 5rem; /* p-12 */
    ========================================================================== */
 
 :root {
+  /* Native controls (autofill, scrollbars, pickers) follow the app palette, not the OS */
+  color-scheme: light;
+
   /* Typography */
   --dcf-size-touch: 42px;
   --dcf-default-dynamic-font: #{$dcf-default-dynamic-font};
@@ -297,6 +300,13 @@ $dcf-spacement-2xlarge: 5rem; /* p-12 */
   --dcf-font-weight-medium: 500;
 }
 
+/* No autofill background: the browser's paint is delayed so the field keeps its own colors */
+input:-webkit-autofill,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  transition: background-color 0s 600000s, color 0s 600000s;
+}
+
 /* ==========================================================================
    Decaf Dark Palette (.dcf-palette-dark, .dark, body.dark)
    All values strictly mapped to Decaf and Tailwind design tokens.
@@ -305,6 +315,7 @@ $dcf-spacement-2xlarge: 5rem; /* p-12 */
 .dcf-palette-dark,
 .dark,
 body.dark {
+  color-scheme: dark;
   --dcf-content-background: transparent;
   --dcf-input-fill-background: var(--dcf-color-step-100);
   --dcf-text-color: var(--dcf-color-contrast-white);

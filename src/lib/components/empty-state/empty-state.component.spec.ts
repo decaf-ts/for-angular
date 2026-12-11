@@ -55,6 +55,9 @@ describe('DcfEmptyStateComponent', () => {
     fixture.componentRef.setInput('refreshing', false);
     fixture.componentRef.setInput('buttonText', 'Continue');
     fixture.detectChanges();
+    // idle: the live region stays mounted but no longer reports busy
+    expect(fixture.nativeElement.querySelector('[role="status"]').getAttribute('aria-busy')).toBe('false');
+    expect(fixture.nativeElement.querySelector('ion-spinner')).toBeNull();
     const emitted: void[] = [];
     fixture.componentInstance.buttonEvent.subscribe(() => emitted.push(undefined));
     await fixture.componentInstance.handleButtonClick();

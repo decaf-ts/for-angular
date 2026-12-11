@@ -3,15 +3,15 @@
  * @description App-only playground and status view for the storyboard model route.
  */
 import { ChangeDetectionStrategy, Component, inject, model, OnDestroy, output } from '@angular/core';
-import { TranslatePipe } from '@ngx-translate/core';
 import type { UIFunctionLike } from '@decaf-ts/ui-decorators';
+import { TranslatePipe } from '@ngx-translate/core';
 import { DcfBaseDirective } from 'src/lib/directives';
-import { DcfButtonComponent } from 'src/lib/components/button/button.component';
-import { DcfInputFieldComponent } from 'src/lib/components/form-elements/input-field/input-field.component';
-import { Dynamic } from 'src/lib/engine/decorators';
 import type { InputInputEventDetail } from 'src/lib/directives/form-field/form-field.directive';
+import { Dynamic } from 'src/lib/engine/decorators';
 import { StoryboardTutorialService } from 'src/storyboard/public-api';
 import { appStoryboardDemoTheme } from './theme';
+import { DcfButtonComponent } from '../../../lib/components/button/button.component';
+import { DcfInputFieldComponent } from '../../../lib/components/form-elements/input-field/input-field.component';
 
 /** Hosts the feature page's tutorial playground and live status panel. */
 @Dynamic()

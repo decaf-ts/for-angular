@@ -25,6 +25,7 @@ rendering via `@Dynamic()` — the renderer instantiates it for `@form()` decora
   [showCancelButton]="true"     <!-- back/clear button; unset by default (button renders) -->
   [target]="'_self'"            <!-- native form target -->
   [isModalChild]="false"
+  [gap]="'medium'"              <!-- default | small | medium | large | none; default medium -->
   (submitEvent)="onSubmit($event)"          <!-- ICrudFormEvent -->
   (submitInvalidEvent)="onInvalid()"        <!-- validation failure -->
   (listenEvent)="onEvent($event)"           <!-- child event bubbling -->
@@ -33,6 +34,17 @@ rendering via `@Dynamic()` — the renderer instantiates it for `@form()` decora
 
 Template-mounted usage (no `children`) projects content via `ng-content` inside the
 same reactive form.
+
+Spacing of the component's own layout grid: the `gap` input (`FormLayoutGap`, the
+`FormLayoutGaps` values `default | small | medium | large | none`). Unset, the `gap` model prop
+applies (`@uimodel`, `@uilayout` or `@uichild` props); a value outside the vocabulary (e.g.
+`CategoryModel`'s `gap: 'xlarge'`) falls back to `medium`, the default. The preset follows the grid
+contract (`src/assets/theme/utils/grid.scss`) through `FORM_LAYOUT_GRID_GAPS`: `default` = base
+gutter with no modifier class, `small`/`medium`/`large` = `dcf-grid-<gap>`, `none` =
+`dcf-grid-collapse` (no spacing). The row gap between wrapped fields of that same grid is the
+`layoutRowGap` theme slot of the same value (`gap-y-3`, `gap-y-6`, `gap-y-8`, `default` =
+`gap-y-6 min-[1200px]:gap-y-8`, `none` = none). Nested grids (child forms, fieldsets) declare
+their own gap: nothing leaks into them.
 
 - Submit label: explicit `action` renders as literal text; otherwise `login` handler, `buttons.submit.label`,
   operation (`create`, `update`, ...) or `submit` is translated under `locale` (default
@@ -83,7 +95,10 @@ same reactive form.
    fallback group; CREATE/UPDATE may use the fallback for their form template.
 2. **`decoratedChildren` must stay a signal, not a computed per-CD-cycle**: fresh clones
    per change detection make the renderer re-materialize forever.
-3. Invalid submit needs `appRef.tick()` — zoneless `markAsTouched` alone never
+3. **Spacing is per grid** (TICKET-08-12-2026-02, 2026-12-10): do not reintroduce
+   descendant spacing rules on `ngx-decaf-col` or a global `ngx-decaf-renderer > * > div`
+   reset in the layout stylesheet; spacing comes from this component's `gap`.
+4. Invalid submit needs `appRef.tick()` — zoneless `markAsTouched` alone never
    re-renders engine-materialized fields.
 
 ## Testing

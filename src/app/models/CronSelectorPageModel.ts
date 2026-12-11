@@ -5,10 +5,8 @@
  */
 import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
 import { uielement, uilayout, uilayoutprop, uionrender } from '@decaf-ts/ui-decorators';
-import '@decaf-ts/for-angular';
 // Not exported by the primary barrel: evaluating the module directly is what registers ngx-decaf-section.
 import '../../lib/components/section/section.component';
-import '@decaf-ts/for-angular/cron';
 import { AppCronCurrentComponent } from '../components/cron-current/cron-current.component';
 import { CronSelectorHandler } from '../handlers/CronSelectorHandler';
 

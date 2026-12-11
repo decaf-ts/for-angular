@@ -37,6 +37,18 @@ until the form directive finishes initializing. Registered for dynamic rendering
 - Button labels are translated under `locale()`: `.previous` / `.next` / `.submit` /
   `.cancel`.
 
+Spacing of the component's own layout grid: the `gap` input (`FormLayoutGap`, the
+`FormLayoutGaps` values `default | small | medium | large | none`). Unset, the `gap` model prop
+applies (`@uimodel`, `@uilayout` or `@uichild` props); a value outside the vocabulary (e.g.
+`CategoryModel`'s `gap: 'xlarge'`) falls back to `medium`, the default. The preset follows the grid
+contract (`src/assets/theme/utils/grid.scss`) through `FORM_LAYOUT_GRID_GAPS`: `default` = base
+gutter with no modifier class, `small`/`medium`/`large` = `dcf-grid-<gap>`, `none` =
+`dcf-grid-collapse` (no spacing). The row gap between wrapped fields of that same grid is the
+`layoutRowGap` theme slot of the same value (`gap-y-3`, `gap-y-6`, `gap-y-8`, `default` =
+`gap-y-6 min-[1200px]:gap-y-8`, `none` = none). Nested grids (child forms, fieldsets) declare
+their own gap: nothing leaks into them.
+Applies to both the paginated step layout and the sectioned layouts.
+
 ### Behavior contracts
 
 - **Paginated mode**: step indicator (active/passed/upcoming tokens) + per-page current

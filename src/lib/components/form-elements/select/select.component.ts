@@ -29,7 +29,6 @@ import { Dynamic } from '../../../engine/decorators';
 import { ActionRoles, SelectFieldInterfaces } from '../../../shared/constants';
 import { sanitizeHtml } from '../../../shared/helpers';
 import type { SelectOption } from '../../../shared/types';
-import { DCF_CRUD_FIELD_HOST } from '../../../shared/tokens';
 import { DcfFieldErrorComponent } from '../error-message/error.component';
 import { DcfLabelComponent } from '../label/label.component';
 import { DcfIconComponent } from '../../icon/icon.component';
@@ -92,14 +91,6 @@ export class DcfSelectComponent extends DcfFormSelectorFieldDirective {
   protected get SelectFieldInterfaces(): typeof SelectFieldInterfaces {
     return SelectFieldInterfaces;
   }
-
-  /**
-   * @description Whether this instance is hosted inside a `DcfCrudFieldComponent`.
-   * @summary When true, the error message rendering is deferred to the crud-field (it owns the
-   * shared `ngx-decaf-field-error` block); this component only paints its error state and the
-   * aria attributes. Standalone instances render their own message.
-   */
-  protected readonly inCrudField = Boolean(inject(DCF_CRUD_FIELD_HOST, { optional: true }));
 
   /** Caller-provided description ids, combined with the rendered error id when present. */
   ariaDescribedBy = input<string | undefined>(undefined);

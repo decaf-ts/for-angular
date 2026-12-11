@@ -24,7 +24,7 @@ import type { IonCheckbox, IonInput, IonSelect, IonTextarea } from '@ionic/angul
 import type { TextFieldTypes } from '@ionic/core';
 import { AxiosInstance } from 'axios';
 import type { DcfBaseDirective } from '../directives/base/base.directive';
-import { ListItemPositions } from './constants';
+import { FormLayoutGaps, ListItemPositions } from './constants';
 import type {
   FormServiceControl,
   I18nResourceConfig,
@@ -519,6 +519,14 @@ export type ActionRole = (typeof ActionRoles)[keyof typeof ActionRoles];
  * @memberOf module:lib/shared/types
  */
 export type LayoutGridGap = (typeof LayoutGridGaps)[keyof typeof LayoutGridGaps];
+
+/**
+ * @description Gap value accepted by the form components' `gap` input.
+ * @summary Derived from `FormLayoutGaps`: `default | small | medium | large | none`.
+ * @typedef {string} FormLayoutGap
+ * @memberOf module:lib/shared/types
+ */
+export type FormLayoutGap = (typeof FormLayoutGaps)[keyof typeof FormLayoutGaps];
 
 /**
  * @description Represents the possible positions for a list item.

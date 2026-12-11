@@ -1,15 +1,15 @@
+import { DcfContainerComponent } from '../../../../lib/components/container/container.component';
 import { AfterViewInit, Component, OnInit, ViewChild, computed, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { IonContent, IonSelect, IonSelectOption } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AppCardTitleComponent } from 'src/app/components/card-title/card-title.component';
-import { DcfContainerComponent } from 'src/lib/components';
-import { DcfListComponent } from 'src/lib/components/list/list.component';
-import type { KeyValue } from 'src/lib/shared/types';
 import { GraphWorkflowListModel } from 'src/app/models/GraphListModels';
 import { GraphListService, GraphWorkflowSummary } from 'src/app/services/graph-list/graph-list.service';
 import { GraphEngineCapabilityService } from 'src/diagrams/components/graph/capabilities';
+import type { KeyValue } from 'src/lib/shared/types';
 import { GraphWorkflowItemComponent } from './graph-workflow-item.component';
+import { DcfListComponent } from '../../../../lib/components/list/list.component';
 
 /**
  * Workflow list page (SAA-68 D1, SAA-707): lists every workflow the selected

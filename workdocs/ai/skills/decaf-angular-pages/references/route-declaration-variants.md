@@ -43,7 +43,7 @@ Always prefer lazy loading: loaders for models, `loadComponent: () => import(...
 - Rendering engine does NOT read `ngxProviders`; nothing in library reads model property of that kind. Reference only keeps component's import alive, so evaluating model module runs component's `@Dynamic()` and registers its selector. Remove property, or keep only unused named import, and TypeScript drops import: component does not load.
 - Never declare it twice: not in `app.config.ts` and a model, not in two models of one route, not when another listed component already imports or renders it. Static template children are not listed.
 - What registers component is its module being evaluated (`@Dynamic()` side effect), wherever import sits. Importing it in route table works too, but that import is static, so component lands in initial bundle and route stops being lazy. Keep import in model: model chunk loads at route resolution and carries registration with it (lazy-load reason, always preferred). Route `providers` key is forwarded verbatim to Angular's `Route.providers` (`RouteReservedKeys` in `src/lib/engine/routes.ts`) and feeds route injector; in eager form registration comes from model module being evaluated with route table, and spread of `ngxProviders` is supported reference form.
-- Library components (`Dcf*` / `ngx-decaf-*`) are never listed: `@Dynamic()` registers them when their entry module is evaluated. Secondary entry (`/kanban`, `/camera`, `/scanner`, ...) is evaluated by any app value import from it; when only tag string references it, add `import '@decaf-ts/for-angular/<entry>';` to model module (package declares `sideEffects: true`).
+- Library components (`Dcf*` / `ngx-decaf-*`) are never listed: `@Dynamic()` registers them when their component file is evaluated. No bare barrel or entry imports (owner rule): register through providers, and when an import is needed, import the defining component/module file directly by relative path (never `@decaf-ts/for-angular` or `@decaf-ts/for-angular/<entry>`).
 - View models (`list: { model }`, `crud: { model }`) carry own `static ngxProviders` (eager class view model's list is spread into route `providers` too); no component may appear in lists of two models of one route.
 
 ```ts
@@ -84,7 +84,7 @@ Bare root model carries component tag and its inputs as `@uimodel` props; defaul
 
 ```ts
 // src/app/models/KanbanPageModel.ts
-import '@decaf-ts/for-angular/kanban'; // only if no other app file imports the /kanban entry
+import '../../kanban/components/kanban-board/kanban-board.component'; // direct file, never the entry barrel
 @uimodel('ngx-decaf-kanban-board', {
   items: TASKS,
   config: { id: (t: KanbanTask) => t.id, title: (t: KanbanTask) => t.title, status: (t: KanbanTask) => t.status, columns: [/* ... */] },

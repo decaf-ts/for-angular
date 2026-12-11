@@ -1,11 +1,12 @@
-import { Component, computed, input, inject } from '@angular/core';
+import { DcfIconComponent } from '../../../../lib/components/icon/icon.component';
+import { DcfListItemComponent } from '../../../../lib/components/list/list-item/list-item.component';
+import { Component, computed, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
-import { TranslatePipe } from '@ngx-translate/core';
 import { IonButton } from '@ionic/angular';
-import { DcfIconComponent, DcfListItemComponent } from 'src/lib/components';
+import { TranslatePipe } from '@ngx-translate/core';
+import { GraphEngineCapabilityService } from 'src/diagrams/components/graph/capabilities';
 import { Dynamic } from 'src/lib/engine';
 import type { KeyValue } from 'src/lib/shared/types';
-import { GraphEngineCapabilityService } from 'src/diagrams/components/graph/capabilities';
 
 /**
  * Custom `ngx-decaf-list` item renderer for a workflow summary (SAA-68 D1,

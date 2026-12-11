@@ -7,11 +7,10 @@
  */
 import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
 import { uielement, uilayout, uilayoutprop, uionclick, uionrender } from '@decaf-ts/ui-decorators';
-import '@decaf-ts/for-angular';
 // Not exported by the primary barrel: evaluating the module directly is what registers
 // ngx-decaf-section and ngx-decaf-crud-wizard (the handler opens the wizard modal by tag).
-import '../../lib/components/section/section.component';
 import '../../lib/components/crud-wizard/crud-wizard.component';
+import '../../lib/components/section/section.component';
 import { USER_REQUEST_OUTPUT_CLASS, UserRequestPageHandler } from '../handlers/UserRequestPageHandler';
 
 /**

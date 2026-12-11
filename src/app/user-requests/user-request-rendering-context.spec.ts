@@ -9,9 +9,6 @@ import { OperationKeys, ValidationError } from '@decaf-ts/db-decorators';
 import { ComponentEventNames, RenderingEngine } from '@decaf-ts/ui-decorators';
 import { CancelledError, UserRequestHandler } from '@decaf-ts/ui-decorators/user-requests';
 import { TranslateLoader, TranslateModule } from '@ngx-translate/core';
-import { DcfCrudFieldComponent } from 'src/lib/components/crud-field/crud-field.component';
-import { DcfCrudWizardComponent } from 'src/lib/components/crud-wizard/crud-wizard.component';
-import { DcfModalComponent } from 'src/lib/components/modal/modal.component';
 import { NgxRenderingEngine } from 'src/lib/engine/NgxRenderingEngine';
 import { I18nFakeLoader } from 'src/lib/i18n';
 import { NgxRouterService } from 'src/lib/services/router/router.service';
@@ -21,6 +18,9 @@ import { getNgxToast } from 'src/lib/utils/NgxToast';
 import { UserDataForm } from '../forms/UserDataForm';
 import './handlers/user-data-handler';
 import { AngularUserRequestRenderingContext, resolveRequestModel } from './user-request-rendering-context';
+import { DcfCrudFieldComponent } from '../../lib/components/crud-field/crud-field.component';
+import { DcfCrudWizardComponent } from '../../lib/components/crud-wizard/crud-wizard.component';
+import { DcfModalComponent } from '../../lib/components/modal/modal.component';
 
 describe('AngularUserRequestRenderingContext', () => {
   let context: AngularUserRequestRenderingContext;

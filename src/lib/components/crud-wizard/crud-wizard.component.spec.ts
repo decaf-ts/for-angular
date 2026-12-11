@@ -11,6 +11,7 @@ import { DcfCrudWizardComponent } from './crud-wizard.component';
 import { NgxRenderingEngine } from '../../engine/NgxRenderingEngine';
 import { registerProductionRendererComponents } from '../../../tests/TestEngine';
 import { crudWizardTheme } from './theme';
+import { FORM_LAYOUT_GRID_GAPS, FormLayoutGaps } from '../../shared/constants';
 
 const metadata = (page: number) => ({ tag: 'input', props: { name: `field${page}`, page } }) as never;
 
@@ -313,15 +314,21 @@ describe('DcfCrudWizardComponent', () => {
       fixture.detectChanges();
       states.push([...fixture.nativeElement.querySelectorAll('*')]);
 
-      // state 3: non-paginated renders sectioned cards with cancel/submit
+      // state 3: non-paginated renders sectioned cards with cancel/submit; one field per section
+      // so the layout grid (layoutGrid slot) renders
       fixture.componentRef.setInput('paginated', false);
-      fixture.componentRef.setInput('children', []);
+      fixture.componentRef.setInput('children', [{ tag: 'input', props: { name: 'field', page: 1 } }] as never);
       await component.ngOnInit();
-      fixture.detectChanges();
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(fixture.nativeElement.querySelector('ngx-decaf-grid')).toBeTruthy();
+      });
       states.push([...fixture.nativeElement.querySelectorAll('*')]);
 
       const elements = states.flat();
-      for (const [slot, classes] of Object.entries(crudWizardTheme)) {
+      for (const [slot, value] of Object.entries(crudWizardTheme)) {
+        // keyed slots (layoutRowGap) render the entry of the default gap
+        const classes = typeof value === 'string' ? value : value[FormLayoutGaps.medium];
         const tokens = classes.split(/\s+/).filter(Boolean);
         expect(
           elements.some((element) => tokens.every((token) => element.classList.contains(token))),
@@ -354,5 +361,34 @@ describe('DcfCrudWizardComponent', () => {
       expect(cols[0].classList.contains('dcf-hidden')).toBe(true);
       expect(cols[1].classList.contains('dcf-hidden')).toBe(false);
     });
+  });
+
+  it.each(
+    [true, false].flatMap((paginated) =>
+      [undefined, ...Object.values(FormLayoutGaps)].map((gap) => [paginated, gap] as const)
+    )
+  )('renders the gap preset and row gap on its own grids (paginated: %s, gap: %s)', async (paginated, gap) => {
+    fixture.componentRef.setInput('paginated', paginated);
+    fixture.componentRef.setInput('pages', [{ title: 'Step', description: '' }]);
+    if (gap) fixture.componentRef.setInput('gap', gap);
+    fixture.componentRef.setInput('children', [
+      { tag: 'input', props: { name: 'first', page: 1 } },
+      { tag: 'input', props: { name: 'second', page: 1 } },
+    ] as never);
+    await component.ngOnInit();
+    component.initialized.set(true);
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelectorAll('ngx-decaf-grid').length).toBeGreaterThan(0);
+    });
+    const resolved = gap ?? FormLayoutGaps.medium;
+    const preset = FORM_LAYOUT_GRID_GAPS[resolved];
+    const rowGap = crudWizardTheme.layoutRowGap[resolved].split(' ').filter(Boolean);
+    for (const grid of Array.from(fixture.nativeElement.querySelectorAll('ngx-decaf-grid')) as HTMLElement[]) {
+      const presets = Array.from(grid.classList).filter((c) => /^dcf-grid-(small|medium|large|collapse)$/.test(c));
+      expect(presets).toEqual(preset ? [`dcf-grid-${preset}`] : []);
+      for (const token of rowGap) expect(grid.classList.contains(token), token).toBe(true);
+      if (!rowGap.length) expect(Array.from(grid.classList).some((c) => c.includes('gap-y-'))).toBe(false);
+    }
   });
 });

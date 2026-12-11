@@ -68,7 +68,10 @@ export class AppRoutes {
 
   @uipage({
     path: 'dashboard',
-    loadComponent: () => import('./pages/dashboard/dashboard.page').then((module) => module.DashboardPage),
+    model: () => import('./layouts/DashboardLayout').then((m) => m.DashboardLayout),
+    isCrud: false,
+    page: { card: 'blank' },
+    title: 'menu.dashboard',
     menu: { label: 'menu.dashboard', icon: 'ti-layout-dashboard' },
   })
   dashboard!: IDcfUiRouteConfig;
@@ -309,6 +312,7 @@ export class AppRoutes {
         model: () => import('./models/BuilderDashboardModel').then((m) => m.BuilderDashboardModel),
         isCrud: false,
         operation: OperationKeys.CREATE,
+        page: { card: 'blank', fullscreen: true },
         menu: { label: 'menu.builder', icon: 'ti-tool' },
       },
       {

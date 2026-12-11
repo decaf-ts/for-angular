@@ -6,6 +6,7 @@
  * list and action buttons, the not-unique alert, the max-items message area (with its pending
  * and reached palettes) and the read-mode loading and item blocks.
  */
+import type { FormLayoutGap } from '../../shared/types';
 
 /**
  * @description Class map describing the visual contract of the fieldset component.
@@ -17,6 +18,9 @@
  * @property {string} headerRow - Header row holding the title column and the clear button.
  * @property {string} titleColumn - Title/description column of the header row.
  * @property {string} formArea - Wrapper of the active form page.
+ * @property {Readonly<Record<FormLayoutGap, string>>} layoutRowGap - Row gap between wrapped fields
+ * of the component's own layout grid, one entry per `gap` value: it follows the grid.scss gutter
+ * (`default` also takes its 1200px step, `none` has no row gap). Never reaches a nested grid.
  * @property {string} fieldsList - Ionic list wrapping the reorderable items.
  * @property {string} itemCard - Reorderable item card; the `not-unique`, `updating`,
  * `cursor-grab` and `dcf-reorder-disabled` states are toggled separately.
@@ -43,6 +47,8 @@ export interface IFieldsetTheme {
   readonly headerRow: string;
   readonly titleColumn: string;
   readonly formArea: string;
+  /** @description Row gap between wrapped fields of the own layout grid, per `gap` value. */
+  readonly layoutRowGap: Readonly<Record<FormLayoutGap, string>>;
   readonly fieldsList: string;
   readonly itemCard: string;
   readonly itemWrap: string;
@@ -73,6 +79,13 @@ export const fieldsetTheme = {
   headerRow: 'flex items-start justify-between gap-2',
   titleColumn: 'min-w-0',
   formArea: 'pt-2',
+  layoutRowGap: {
+    default: 'gap-y-6 min-[1200px]:gap-y-8',
+    small: 'gap-y-3',
+    medium: 'gap-y-6',
+    large: 'gap-y-8',
+    none: '',
+  },
   fieldsList: 'dcf-fields-list',
   itemCard:
     'dcf-fieldset-item-card rounded-lg border border-gray-200 bg-white pt-2 pb-2 pl-2 pr-2 shadow-theme-xs transition-[border-color,box-shadow] duration-150 dark:border-gray-700 dark:bg-gray-800',

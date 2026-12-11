@@ -38,6 +38,20 @@ describe('DcfLayoutComponent', () => {
     }).compileComponents();
   });
 
+  it('keeps the margin a rendered component declares on its own root element (no global reset)', async () => {
+    const style = document.createElement('style');
+    style.textContent = '.dcf-spinner-container { margin-bottom: 32px; }';
+    document.head.appendChild(style);
+    try {
+      const root = await render({ rows: 1, children: [child(1, 1), child(1, 1)] });
+      const wrappers = Array.from(root.querySelectorAll('ngx-decaf-renderer > ngx-decaf-empty-state > div'));
+      expect(wrappers.length).toBe(2);
+      for (const wrapper of wrappers) expect(getComputedStyle(wrapper).marginBottom).toBe('32px');
+    } finally {
+      style.remove();
+    }
+  });
+
   it('C12: groups children into ordered row containers and renderer cols', async () => {
     const root = await render({ rows: 2, children: [child(1, 1), child(2, 1), child(1, 1)] });
     const rows = root.querySelectorAll('ngx-decaf-grid');

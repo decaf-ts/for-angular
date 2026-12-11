@@ -73,7 +73,7 @@
  */
 
 import { CommonModule } from '@angular/common';
-import { Component, HostListener, OnInit, input, model } from '@angular/core';
+import { Component, HostListener, OnInit, computed, input, model } from '@angular/core';
 import { FormArray, FormControl, FormGroup } from '@angular/forms';
 import { CrudOperations, OperationKeys } from '@decaf-ts/db-decorators';
 import { Model } from '@decaf-ts/decorator-validation';
@@ -84,8 +84,14 @@ import { DcfFormDirective } from '../../directives/form/form.directive';
 import { Dynamic } from '../../engine/decorators';
 import type { IDcfRenderSession } from '../../engine/interfaces';
 import { NgxFormService } from '../../services/NgxFormService/NgxFormService';
-import { ActionRoles } from '../../shared/constants';
-import { getByPath, isDefinitionVisibilityHidden, itemMapper, resolveDefinitionVisibility } from '../../shared/helpers';
+import { ActionRoles, FORM_LAYOUT_GRID_GAPS } from '../../shared/constants';
+import {
+  getByPath,
+  isDefinitionVisibilityHidden,
+  itemMapper,
+  resolveDefinitionVisibility,
+  resolveFormLayoutGap,
+} from '../../shared/helpers';
 import type { IFieldSetItem, IFieldSetValidationEvent, IListItemCustomEvent } from '../../shared/interfaces';
 import type { DecafRepository, FormParent, KeyValue, MapperLike } from '../../shared/types';
 import { DcfButtonComponent } from '../button/button.component';
@@ -96,6 +102,7 @@ import { DcfListItemComponent } from '../list/list-item/list-item.component';
 import { presentModalConfirm } from '../modal/modal-confirm.component';
 import type { IFieldsetTheme } from './theme';
 import { fieldsetTheme } from './theme';
+import type { FormLayoutGap, LayoutGridGap } from '../../shared/types';
 
 /**
  * @description Dynamic fieldset component with collapsible functionality.
@@ -196,6 +203,27 @@ export class DcfFieldsetComponent extends DcfFormDirective implements OnInit {
   protected override get theme(): IFieldsetTheme {
     return fieldsetTheme;
   }
+
+  /**
+   * @description Spacing of this component's own layout grid.
+   * @summary `default | small | medium | large | none` (`FormLayoutGaps`). Unset, the `gap` model
+   * prop (`@uimodel`, `@uilayout`, `@uichild`) applies; values outside the vocabulary fall back to
+   * `medium`. The preset sets the grid.scss gutter and the space between row grids, and the
+   * `layoutRowGap` theme slot of the same value spaces wrapped fields. Nested grids keep their own.
+   * @type {InputSignal<FormLayoutGap | undefined>}
+   */
+  readonly gap = input<FormLayoutGap | undefined>(undefined);
+
+  /** @description Resolved form gap: the input, else the `gap` model prop, else `medium`. */
+  protected readonly layoutGap = computed<FormLayoutGap>(() =>
+    resolveFormLayoutGap(this.gap() ?? this.modelProps()['gap'])
+  );
+
+  /** @description Grid gap preset handed to the layout (`dcf-grid-<gap>`; empty for `default`). */
+  protected readonly layoutGridGap = computed<LayoutGridGap>(() => FORM_LAYOUT_GRID_GAPS[this.layoutGap()]);
+
+  /** @description Row-gap utility of the resolved gap, applied to the own layout grid only. */
+  protected readonly layoutRowGap = computed<string>(() => this.theme.layoutRowGap[this.layoutGap()]);
 
   /**
    * @description Name identifier for the component instance.

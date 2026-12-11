@@ -4,13 +4,11 @@
  * @summary Recreates the feature page's tutorial controls, playground and status panel through the default renderer.
  */
 import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
-import '@decaf-ts/for-angular';
-// Not exported by the primary barrel: evaluating the module directly is what registers ngx-decaf-section.
 import '../../lib/components/section/section.component';
-import '@decaf-ts/for-angular/storyboard';
-import { uielement, uichild, uilayout, uilayoutprop, uion, uionrender } from '@decaf-ts/ui-decorators';
-import { StoryboardHandler } from '../handlers/StoryboardHandler';
+
+import { uichild, uielement, uilayout, uilayoutprop, uion, uionrender } from '@decaf-ts/ui-decorators';
 import { AppStoryboardDemoComponent } from '../components/storyboard-demo/storyboard-demo.component';
+import { StoryboardHandler } from '../handlers/StoryboardHandler';
 
 const CONTROL = { color: 'medium', fill: 'outline' };
 const storyboardControlEvents = uion({ render: () => StoryboardHandler, handleClick: () => StoryboardHandler });
@@ -101,7 +99,7 @@ export class StoryboardPageModel extends Model {
 
   @uichild(StoryboardControlsModel.name, 'ngx-decaf-section', {
     flexMode: true,
-    className: 'dcf-storyboard-model-controls w-full -mb-3!',
+    className: 'dcf-storyboard-model-controls w-full',
     gap: 'collapse',
   })
   @uilayoutprop('full', 2)

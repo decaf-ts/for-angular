@@ -16,8 +16,7 @@ import {
   uipageprop,
   uisteppedmodel,
 } from '@decaf-ts/ui-decorators';
-import '@decaf-ts/for-angular';
-// Not exported by the primary barrel: evaluating the module directly is what registers ngx-decaf-crud-wizard.
+
 import '../../lib/components/crud-wizard/crud-wizard.component';
 import { StepsFormHandler } from '../handlers/StepsFormHandler';
 import { CategoryModel } from '../models/CategoryModel';

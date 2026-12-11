@@ -1,27 +1,10 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  input,
-  output,
-} from '@angular/core';
+import { DcfRendererComponent } from '../../../lib/components/renderer/renderer.component';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { OperationKeys } from '@decaf-ts/db-decorators';
-import {
-  IonButton,
-  IonButtons,
-  IonContent,
-  IonHeader,
-  IonModal,
-  IonTitle,
-  IonToolbar,
-} from '@ionic/angular';
+import { IonButton, IonButtons, IonContent, IonHeader, IonModal, IonTitle, IonToolbar } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
-import { DcfRendererComponent } from 'src/lib/components';
+import { GRAPH_WORKFLOW_PRIVATE_NAMESPACE, GraphWorkflowFormModel } from 'src/app/models/GraphWorkflowFormModel';
 import type { IBaseCustomEvent } from 'src/lib/shared/interfaces';
-import {
-  GraphWorkflowFormModel,
-  GRAPH_WORKFLOW_PRIVATE_NAMESPACE,
-} from 'src/app/models/GraphWorkflowFormModel';
 
 /** Values collected by the first-save workflow create modal. */
 export interface GraphWorkflowCreateResult {
@@ -76,7 +59,7 @@ export class GraphWorkflowCreateModalComponent {
       new GraphWorkflowFormModel({
         name: this.name(),
         namespace: this.defaultNamespace(),
-      }),
+      })
   );
 
   /** Globals handed to the renderer (create operation). */
@@ -89,8 +72,7 @@ export class GraphWorkflowCreateModalComponent {
   onSubmit(event: IBaseCustomEvent): void {
     const role = event?.role;
     const name = event?.name;
-    const isSubmit =
-      role === 'confirm' || role === 'submit' || name === 'submit';
+    const isSubmit = role === 'confirm' || role === 'submit' || name === 'submit';
     if (!isSubmit) return;
     const data = (event?.data ?? {}) as Partial<GraphWorkflowFormModel>;
     this.submitted.emit({

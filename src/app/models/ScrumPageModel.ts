@@ -7,12 +7,13 @@
  * {@link ScrumHandler}.
  */
 import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
-import '@decaf-ts/for-angular';
-// Not exported by the primary barrel: evaluating the module directly is what registers ngx-decaf-section.
+import { uichild, uielement, uilayout, uilayoutprop, uionrender } from '@decaf-ts/ui-decorators';
+
 import '../../lib/components/section/section.component';
-import '@decaf-ts/for-angular/scrum';
-import type { ScrumConfig, ScrumSprint } from '@decaf-ts/for-angular/scrum';
-import { uichild, uielement, uilayout, uilayoutprop, uionclick, uionrender } from '@decaf-ts/ui-decorators';
+import '../../scrum/components/scrum-backlog/scrum-backlog.component';
+import '../../scrum/components/scrum-sprint-board/scrum-sprint-board.component';
+import '../../scrum/components/sprint-selector/sprint-selector.component';
+import type { ScrumConfig, ScrumSprint } from '../../scrum/interfaces';
 import { ScrumHandler } from '../handlers/ScrumHandler';
 
 /** @description Demo task row the config accessors read. */

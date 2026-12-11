@@ -5,7 +5,7 @@
  * to enable form field integration with Angular's reactive forms system.
  * This directive handles form control lifecycle, validation state, multi-entry forms, and CRUD operations.
  */
-import { Directive, computed, effect, input, model, output } from '@angular/core';
+import { Directive, computed, effect, inject, input, model, output } from '@angular/core';
 import {
   AbstractControl,
   FormArray,
@@ -17,6 +17,7 @@ import {
 import { OperationKeys } from '@decaf-ts/db-decorators';
 import { Primitives } from '@decaf-ts/decorator-validation';
 import { CrudOperationKeys, HTML5InputTypes } from '@decaf-ts/ui-decorators';
+import { DCF_CRUD_FIELD_HOST } from '../../shared/tokens';
 import { FormParent, KeyValue } from '../../shared/types';
 import { DcfBaseDirective } from '../base/base.directive';
 import type { InputChangeEventDetail, InputInputEventDetail, SelectCustomEvent } from './config';
@@ -51,6 +52,16 @@ export abstract class DcfFormFieldDirective extends DcfBaseDirective {
    * @summary Overrides the base directive input type, defaulting to text.
    */
   type = input<unknown>('text' as string);
+
+  /**
+   * @description Whether this instance is hosted inside a `DcfCrudFieldComponent`.
+   * @summary When true, the error message rendering is deferred to the crud-field (it owns the
+   * shared `ngx-decaf-field-error` block); the element only paints its error state and the aria
+   * attributes. `skipSelf` is required: the crud-field extends this directive and provides the
+   * token itself, so resolving on its own node would be circular.
+   */
+  protected readonly inCrudField = Boolean(inject(DCF_CRUD_FIELD_HOST, { optional: true, skipSelf: true }));
+
 
   /**
    * @description Emitted each time the user modifies the input's value (keystroke / input).

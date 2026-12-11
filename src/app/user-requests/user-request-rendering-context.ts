@@ -10,17 +10,16 @@ import { EnvironmentInjector, Injectable } from '@angular/core';
 import { OperationKeys, ValidationError } from '@decaf-ts/db-decorators';
 import { Model } from '@decaf-ts/decorator-validation';
 import {
-  ComponentEventNames,
-  DecafComponent,
-  DecafSpinnerOptions,
-  DecafToastOptions,
-  IDecafModal,
-  IDecafRouter,
-  IDecafSpinner,
-  IDecafToast,
+    ComponentEventNames,
+    DecafComponent,
+    DecafSpinnerOptions,
+    DecafToastOptions,
+    IDecafModal,
+    IDecafRouter,
+    IDecafSpinner,
+    IDecafToast,
 } from '@decaf-ts/ui-decorators';
 import type { RenderingFacade } from '@decaf-ts/ui-decorators/user-requests';
-import { DcfModalComponent } from 'src/lib/components/modal/modal.component';
 import type { DcfBaseDirective } from 'src/lib/directives/base/base.directive';
 import { NgxRenderingEngine } from 'src/lib/engine/NgxRenderingEngine';
 import { NgxRouterService } from 'src/lib/services/router/router.service';
@@ -28,6 +27,7 @@ import type { IBaseCustomEvent } from 'src/lib/shared/interfaces';
 import type { CrudEvent, KeyValue } from 'src/lib/shared/types';
 import { getNgxSpinner } from 'src/lib/utils/NgxSpinner';
 import { getNgxToast } from 'src/lib/utils/NgxToast';
+import { DcfModalComponent } from '../../lib/components/modal/modal.component';
 
 /**
  * Resolves the model a generic modal should render, reading it wherever the shared request

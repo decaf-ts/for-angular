@@ -1,7 +1,7 @@
 <div
   [class]="theme.spinnerContainer"
   role="status"
-  aria-busy="true"
+  [attr.aria-busy]="refreshing()"
   [attr.aria-label]="loadingLabel"
 >
   @if (refreshing()) {

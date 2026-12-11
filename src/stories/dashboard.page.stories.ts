@@ -1,47 +1,42 @@
 /**
  * @module stories/dashboard.page
- * @description Storybook stories for the demo app DashboardPage in the standard meta pattern
- * (helper-owned shell, no hand-rolled decorators).
- * @summary The routed dashboard page host is the meta component and `Default` renders it with no
- * extra wiring: the layout model's metadata drives the canvas (empty states plus the seeded
- * child CRUD forms), the dynamic registry resolves the rendered components, and every i18n key
- * (`layouts.dashboard.*`) comes from the app catalogs loaded by `preview.ts` — the legacy
- * story-level i18n config provider was a duplicate of that global wiring and is gone. The
- * page already renders its own `ion-content` page chrome, so the helper's bare `ion-app` frame
- * (the `component` shell) is its exact routed habitat: the `page` shell would nest `ion-content`
- * inside `ion-content`, which collapses (`contain: size` + `height: 100%` against an auto-height
- * card). The closing `Dark mode` story enters in dark (a story decorator forces
- * `dcf-palette-dark` on mount); the page fills the canvas, so it renders without the
- * `darkModeTemplate` frame — the toolbar Theme global flips back to light.
+ * @description Storybook stories for the model-driven dashboard (`/dashboard` route) in the
+ * standard meta pattern (helper-owned shell, no hand-rolled decorators).
+ * @summary The route has no page component of its own: the default page renders the
+ * `DashboardLayout` model through `ngx-decaf-renderer`. These stories do the same inside the
+ * helper's `page` shell (`ion-content` + container + card, the default page habitat): the model's
+ * `@uilayout` metadata drives the canvas (three titled rows of empty states and child CRUD
+ * forms, spaced by the gap the layout declares), the dynamic registry resolves the rendered
+ * components (the model module imports the library), and every i18n key (`layouts.dashboard.*`)
+ * comes from the app catalogs loaded by `preview.ts`. The operation is CREATE, the operation the
+ * route resolves for a form-only model. The closing `Dark mode` story enters in dark (a story
+ * decorator forces `dcf-palette-dark` on mount); the toolbar Theme global flips back to light.
  */
+import { OperationKeys } from '@decaf-ts/db-decorators';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
-import { DashboardPage } from '../app/pages/dashboard/dashboard.page';
+import { DashboardLayout } from '../app/layouts/DashboardLayout';
+import { DcfRendererComponent } from '../lib/components/renderer/renderer.component';
 import { getStoryMeta } from './utils/story-meta';
 
-const meta: Meta<DashboardPage> = {
+const render = (): { props: Record<string, unknown>; template: string } => ({
+  props: { model: new DashboardLayout(), operation: OperationKeys.CREATE },
+  template: `<ngx-decaf-renderer [model]="model" [operation]="operation" />`,
+});
+
+const meta: Meta<DcfRendererComponent> = {
   title: 'Pages/Dashboard',
-  component: DashboardPage,
-  ...getStoryMeta(
-    [],
-    [],
-    {
-      render: () => ({
-        props: {},
-        template: `<app-dashboard class="ion-page h-full" />`,
-      }),
-    }
-  ),
+  component: DcfRendererComponent,
+  ...getStoryMeta([], [], { render }, 'page'),
 };
 export default meta;
-type Story = StoryObj<DashboardPage>;
+type Story = StoryObj<DcfRendererComponent>;
 
 export const Default: Story = {};
 
 /**
- * Dark mode: the routed dashboard page under the dark palette. Enters in dark — the story
- * decorator applies `dcf-palette-dark` on mount (the same contract the toolbar global uses). The
- * page fills the canvas, so it renders without the `darkModeTemplate` frame; the toolbar Theme
- * global flips back to light.
+ * Dark mode: the model-driven dashboard under the dark palette. Enters in dark — the story
+ * decorator applies `dcf-palette-dark` on mount (the same contract the toolbar global uses); the
+ * toolbar Theme global flips back to light.
  */
 export const DarkMode: Story = {
   name: 'Dark mode',
@@ -54,8 +49,5 @@ export const DarkMode: Story = {
       return Story();
     },
   ],
-  render: () => ({
-    props: {},
-    template: `<app-dashboard class="ion-page h-full" />`,
-  }),
+  render,
 };

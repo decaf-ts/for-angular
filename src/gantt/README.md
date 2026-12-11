@@ -10,6 +10,22 @@ Applications that import this optional entry point need `@worktile/gantt` 21, `d
 `@date-fns/tz` 1 and `html2canvas` 1.4. The latter is needed by the vendor's lazy print import.
 The repository already declares these packages for its development build.
 
+### Bare-host install note
+
+A plain `npm install @decaf-ts/for-angular` in an empty directory (no `@angular/*` packages yet) can
+fail with `ERESOLVE` because npm 11 auto-installs the optional `@angular/cdk` peer, resolves it to a
+newer CDK that accepts Angular 22, and then picks `@angular/common@22` against this package's
+`^21.2.0` peer. This is an npm optional-peer resolution artifact, not a manifest error. It does not
+occur in an Angular 21 host that already pins `@angular/core`, `@angular/common`, and
+`@angular/cdk` to 21.x. For a scratch or non-Angular host, use:
+
+```bash
+npm install @decaf-ts/for-angular --legacy-peer-deps
+```
+
+The packed-package hygiene test documents this contract; do not replace the optional peer with a
+regular dependency.
+
 ## Usage
 
 ```ts

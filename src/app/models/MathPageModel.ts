@@ -6,11 +6,10 @@
  * that the page kept in a computed lives in {@link MathHandler}.
  */
 import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
-import '@decaf-ts/for-angular';
-// Not exported by the primary barrel: evaluating the module directly is what registers ngx-decaf-section.
-import '../../lib/components/section/section.component';
-import '@decaf-ts/for-angular/math';
+
+import '../../math/components/math-input/math-input.component';
 import { uichild, uielement, uilayout, uilayoutprop, uionclick, uionrender } from '@decaf-ts/ui-decorators';
+import '../../lib/components/section/section.component';
 import { MathHandler } from '../handlers/MathHandler';
 
 /** @description LaTeX the demo starts with. */

@@ -10,8 +10,9 @@ button. Built on `ngx-decaf-card` companions; extends `DcfBaseDirective` (so it 
 `refreshing`, `translatable`, `model`, `route`, `operations`, router helpers).
 Registered for dynamic rendering via `@Dynamic()`.
 
-While refreshing, the spinner wrapper exposes a translated `status` announcement with
-`aria-busy="true"`.
+The spinner wrapper is a `role="status"` live region that stays mounted with a translated label;
+`aria-busy` follows `refreshing()`, and the wrapper takes no height while idle (only while the
+spinner renders).
 
 ## Consumer API
 
@@ -79,5 +80,6 @@ npm test -- --include="**/empty-state.component.spec.ts"
 
 Stories: `src/stories/empty-state.stories.ts`.
 
-While refreshing, the spinner wrapper exposes a translated `status` announcement with
-`aria-busy="true"`.
+The spinner wrapper is a `role="status"` live region that stays mounted with a translated label;
+`aria-busy` follows `refreshing()`, and the wrapper takes no height while idle (only while the
+spinner renders).

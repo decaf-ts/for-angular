@@ -1,6 +1,6 @@
 # Page template
 
-Single source of truth for new pages under `src/app/pages`, derived from `dashboard.page.ts`. Copy three blocks below into `<name>.page.ts` / `<name>.page.html` / `<name>.page.scss`, then replace placeholders:
+Single source of truth for new pages under `src/app/pages`, derived from the dashboard page kept in [`references/dashboard-page.md`](./references/dashboard-page.md). Copy three blocks below into `<name>.page.ts` / `<name>.page.html` / `<name>.page.scss`, then replace placeholders:
 
 - `<name>` — kebab-case route/folder name (`dashboard-builder`)
 - `<Name>` — PascalCase class prefix (`DashboardBuilder`)

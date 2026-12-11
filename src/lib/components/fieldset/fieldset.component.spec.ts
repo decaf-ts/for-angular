@@ -36,7 +36,7 @@ import type { IDcfRenderSession } from '../../engine/interfaces';
 import { DcfEmptyStateComponent } from '../empty-state/empty-state.component';
 import libEn from '../../i18n/data/en.json';
 import * as api from '../../public-apis';
-import { ActionRoles, BaseComponentProps } from '../../shared/constants';
+import { ActionRoles, BaseComponentProps, FORM_LAYOUT_GRID_GAPS, FormLayoutGaps } from '../../shared/constants';
 import type { IFormComponentProperties } from '../../shared/interfaces';
 import type { DecafRepository, KeyValue } from '../../shared/types';
 import { DcfLayoutComponent } from '../layout/layout.component';
@@ -1456,22 +1456,40 @@ describe('DcfFieldsetComponent (fieldset checks)', () => {
     expect(layouts().length).toBe(1);
   });
 
-  it('C17 edit and read layouts both use the collapse gap', async () => {
-    await createFieldset({
-      operation: OperationKeys.CREATE,
-      parentForm: buildFormArray(1, ['name']),
-      multiple: false,
-      children: [child('name')],
-    });
-    await fixture.whenStable();
-    fixture.detectChanges();
-    expect(layouts()[0].gap()).toBe('collapse');
+  it.each([undefined, ...Object.values(FormLayoutGaps)])(
+    'C17 edit layout renders the %s gap preset and row gap on its own grid',
+    async (gap) => {
+      await createFieldset({
+        operation: OperationKeys.CREATE,
+        parentForm: buildFormArray(1, ['name']),
+        multiple: false,
+        children: [child('name')],
+        ...(gap ? { gap } : {}),
+      });
+      const resolved = gap ?? FormLayoutGaps.medium;
+      const preset = FORM_LAYOUT_GRID_GAPS[resolved];
+      const rowGap = fieldsetTheme.layoutRowGap[resolved].split(' ').filter(Boolean);
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        const grid = fixture.nativeElement.querySelector('ngx-decaf-grid') as HTMLElement | null;
+        expect(grid).toBeTruthy();
+        const classes = Array.from(grid!.classList);
+        expect(classes.filter((c) => /^dcf-grid-(small|medium|large|collapse)$/.test(c))).toEqual(
+          preset ? [`dcf-grid-${preset}`] : []
+        );
+        for (const token of rowGap) expect(classes, token).toContain(token);
+        if (!rowGap.length) expect(classes.some((c) => c.includes('gap-y-'))).toBe(false);
+      });
+    }
+  );
 
+  it('C17 read layout keeps collapse whatever the gap input', async () => {
     await createFieldset({
       operation: OperationKeys.READ,
       parentForm: buildFormArray(1, ['name']),
       children: [child('name')],
       _data: [{ name: 'Read value' }],
+      gap: FormLayoutGaps.large,
     });
     expect(layouts()[0].gap()).toBe('collapse');
   });

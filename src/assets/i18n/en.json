@@ -626,11 +626,11 @@
   },
   "layouts": {
     "dashboard": {
-      "first_title": "First component - full width",
+      "first_title": "Title of first line",
       "first_subtitle": "Using all layout columns",
-      "second_title": "Second component",
+      "second_title": "Title of second line",
       "second_subtitle": "Second component subtitle",
-      "third_title": "Title of third Line"
+      "third_title": "Title of third line"
     }
   },
   "access": {

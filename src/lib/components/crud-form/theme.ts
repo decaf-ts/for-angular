@@ -5,12 +5,18 @@
  * bar grid of each rendering branch, keyed by its horizontal alignment.
  */
 
+import type { FormLayoutGap } from '../../shared/types';
+
 /**
  * @description Class map describing the visual contract of the crud form component.
  * @summary The `buttonsGrid` string carries the shared grid classes of the button bar, always
  * right-aligned across every rendering branch (create, update, read and delete).
  * @property {string} buttonsGrid - Button bar of the form, right-aligned in every branch.
  * @property {string} helperText - Helper text rendered under the form content.
+ * @property {string} layoutGrid - Marker hooks of each row grid of the form's own layout.
+ * @property {Readonly<Record<FormLayoutGap, string>>} layoutRowGap - Row gap between wrapped fields
+ * of the component's own layout grid, one entry per `gap` value: it follows the grid.scss gutter
+ * (`default` also takes its 1200px step, `none` has no row gap). Never reaches a nested grid.
  * @interface ICrudFormTheme
  * @memberOf module:lib/components/crud-form/theme
  */
@@ -19,6 +25,10 @@ export interface ICrudFormTheme {
   readonly buttonsGrid: string;
   /** @description Text classes used for the helper message beneath the form content. */
   readonly helperText: string;
+  /** @description Marker hooks of each row grid of the form's own layout. */
+  readonly layoutGrid: string;
+  /** @description Row gap between wrapped fields of the own layout grid, per `gap` value. */
+  readonly layoutRowGap: Readonly<Record<FormLayoutGap, string>>;
 }
 
 /**
@@ -32,4 +42,12 @@ export interface ICrudFormTheme {
 export const crudFormTheme = {
   buttonsGrid: 'dcf-buttons-grid dcf-grid dcf-grid-small dcf-flex dcf-flex-right',
   helperText: 'text-xs text-gray-500 dark:text-gray-400',
+  layoutGrid: 'dcf-crud-form-grid dcf-grid-nested',
+  layoutRowGap: {
+    default: 'gap-y-6 min-[1200px]:gap-y-8',
+    small: 'gap-y-3',
+    medium: 'gap-y-6',
+    large: 'gap-y-8',
+    none: '',
+  },
 } as const satisfies ICrudFormTheme;

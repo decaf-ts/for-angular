@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { DcfShellComponent } from '../../src/lib/components/structure/shell/shell.component';
+import { DcfShellComponent } from '../lib/components/structure/shell/shell.component';
 
 @Component({
   selector: 'app-root',

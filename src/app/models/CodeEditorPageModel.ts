@@ -7,20 +7,18 @@
  * renderer with no page class; state is driven by {@link CodeEditorHandler}.
  */
 import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
-import '@decaf-ts/for-angular';
-// Not exported by the primary barrel: evaluating the module directly is what registers ngx-decaf-section.
-import '../../lib/components/section/section.component';
-import '@decaf-ts/for-angular/code-editor';
+
 import {
+  HTML5InputTypes,
   uichild,
   uielement,
   uilayout,
   uilayoutprop,
   uionclick,
   uionrender,
-  HTML5InputTypes,
 } from '@decaf-ts/ui-decorators';
-import { CodeEditorHandler, CODE_EDITOR_SNIPPETS } from '../handlers/CodeEditorHandler';
+import '../../lib/components/section/section.component';
+import { CODE_EDITOR_SNIPPETS, CodeEditorHandler } from '../handlers/CodeEditorHandler';
 
 /** @description Available modes for the editor selector. */
 const MODE_OPTIONS = [

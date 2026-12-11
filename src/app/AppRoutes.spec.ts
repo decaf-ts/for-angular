@@ -318,7 +318,8 @@ describe('AppRoutes — login variants', () => {
 
     // 28 loaders: the previous 27 plus builders/dashboard, now a lazy component-model route
     // (`BuilderDashboardModel` loader).
-    expect(declaredLoaders.size).toBe(28);
+    // 29: plus /dashboard, now a lazy model route (`DashboardLayout` loader, TICKET-08-12-2026-02).
+    expect(declaredLoaders.size).toBe(29);
     expect(lazyRoutes).toHaveLength(declaredLoaders.size);
 
     for (const { fullPath, route } of lazyRoutes) {

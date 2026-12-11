@@ -6,12 +6,11 @@
  * @summary The route lazy-loads this model with `isCrud: false` plus a fixed `operation: CREATE`
  * (the loader's decoration is unreadable at declaration, so the explicit keys suppress CRUD child
  * expansion and keep the page in CRUD mode exactly as before the component-model conversion).
- * The two bare imports below are the registration path: evaluating the `/builders` entry runs
- * `DcfBuilderDashboardComponent`'s `@Dynamic()` (the primary barrel does not export
- * `./components/builders`), and evaluating `dashboard-palette` fills the `@dashcomponent()`
+ * The two side-effect imports below are the registration path: evaluating the component file runs
+ * `DcfBuilderDashboardComponent`'s `@Dynamic()`, and evaluating `dashboard-palette` fills the `@dashcomponent()`
  * palette catalog the builder reads through `DcfDashboardCatalogService`.
  */
-import '@decaf-ts/for-angular/builders';
+import '../../builders/dashboard/builder-dashboard.component';
 import '../dashboard-palette';
 import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
 import { uimodel } from '@decaf-ts/ui-decorators';

@@ -21,11 +21,11 @@ import { OperationKeys } from '@decaf-ts/db-decorators';
 import { Primitives } from '@decaf-ts/decorator-validation';
 import { InjectablesRegistry } from '@decaf-ts/injectable-decorators';
 import { Logger, Logging } from '@decaf-ts/logging';
-import { UIFunctionLike } from '@decaf-ts/ui-decorators';
+import { LayoutGridGaps, UIFunctionLike } from '@decaf-ts/ui-decorators';
 import { NgxTranslateService } from '../services';
-import { ComponentKeys, InputComponentErrors } from './constants';
+import { ComponentKeys, FORM_LAYOUT_GAP, FormLayoutGaps, InputComponentErrors } from './constants';
 import type { IDcfMenuItem } from './interfaces';
-import type { KeyValue, MapperEntry, StringOrBoolean } from './types';
+import type { FormLayoutGap, KeyValue, MapperEntry, StringOrBoolean } from './types';
 
 /**
  * @description Determines whether an operation owns reactive form state.
@@ -1033,4 +1033,21 @@ export function resolveDefinitionVisibility(
     shouldSkip: renderDenied || (isBooleanHidden && !includeHidden),
     shouldRenderHidden: !renderDenied && isBooleanHidden && includeHidden,
   };
+}
+
+/**
+ * @description Resolves the gap of a form component's own layout grid.
+ * @summary Returns the value when it is one of `FormLayoutGaps`. The grid vocabulary of
+ * `LayoutGridGaps` is accepted too, with its grid meaning: `collapse` resolves to `none` and the
+ * empty `LayoutGridGaps.none` (no modifier class) to `default`. Anything else (unset, or e.g. a
+ * breakpoint name declared as `gap` on a model) resolves to {@link FORM_LAYOUT_GAP} (`medium`).
+ * @param {unknown} value - The `gap` input, or the `gap` model prop when the input is unset.
+ * @return {FormLayoutGap} A valid form gap.
+ * @function resolveFormLayoutGap
+ * @memberOf module:lib/shared/helpers
+ */
+export function resolveFormLayoutGap(value: unknown): FormLayoutGap {
+  if (value === LayoutGridGaps.collapse) return FormLayoutGaps.none;
+  if (value === LayoutGridGaps.none) return FormLayoutGaps.default;
+  return (Object.values(FormLayoutGaps) as unknown[]).includes(value) ? (value as FormLayoutGap) : FORM_LAYOUT_GAP;
 }

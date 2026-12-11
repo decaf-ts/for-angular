@@ -8,6 +8,7 @@ import {
   ApplicationRef,
   ChangeDetectionStrategy,
   Component,
+  computed,
   input,
   model,
   OnDestroy,
@@ -25,11 +26,13 @@ import { DcfFormDirective } from '../../directives/form/form.directive';
 import { Dynamic } from '../../engine/decorators';
 import type { IDcfRenderSession } from '../../engine/interfaces';
 import { NgxFormService } from '../../services/NgxFormService/NgxFormService';
-import { isDefinitionVisibilityHidden } from '../../shared/helpers';
+import { isDefinitionVisibilityHidden, resolveFormLayoutGap } from '../../shared/helpers';
 import { DcfButtonComponent } from '../button/button.component';
 import { DcfLayoutComponent } from '../layout/layout.component';
 import { DcfSpinnerComponent } from '../spinner/spinner.component';
 import { crudWizardTheme, ICrudWizardTheme } from './theme';
+import { FORM_LAYOUT_GRID_GAPS } from '../../shared/constants';
+import type { FormLayoutGap, LayoutGridGap } from '../../shared/types';
 
 /**
  * @description Title and optional field metadata displayed for one wizard section.
@@ -88,6 +91,27 @@ export class DcfCrudWizardComponent extends DcfFormDirective implements OnInit, 
   protected override get theme(): ICrudWizardTheme {
     return crudWizardTheme;
   }
+
+  /**
+   * @description Spacing of this component's own layout grid.
+   * @summary `default | small | medium | large | none` (`FormLayoutGaps`). Unset, the `gap` model
+   * prop (`@uimodel`, `@uilayout`, `@uichild`) applies; values outside the vocabulary fall back to
+   * `medium`. The preset sets the grid.scss gutter and the space between row grids, and the
+   * `layoutRowGap` theme slot of the same value spaces wrapped fields. Nested grids keep their own.
+   * @type {InputSignal<FormLayoutGap | undefined>}
+   */
+  readonly gap = input<FormLayoutGap | undefined>(undefined);
+
+  /** @description Resolved form gap: the input, else the `gap` model prop, else `medium`. */
+  protected readonly layoutGap = computed<FormLayoutGap>(() =>
+    resolveFormLayoutGap(this.gap() ?? this.modelProps()['gap'])
+  );
+
+  /** @description Grid gap preset handed to the layout (`dcf-grid-<gap>`; empty for `default`). */
+  protected readonly layoutGridGap = computed<LayoutGridGap>(() => FORM_LAYOUT_GRID_GAPS[this.layoutGap()]);
+
+  /** @description Row-gap utility of the resolved gap, applied to the own layout grid only. */
+  protected readonly layoutRowGap = computed<string>(() => this.theme.layoutRowGap[this.layoutGap()]);
   /** @description One-based index of the currently selected page. */
   protected readonly currentPage = signal(1);
   /** @description Page titles resolved from explicit input or configured page count. */

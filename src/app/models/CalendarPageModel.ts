@@ -16,10 +16,8 @@ import {
   uionclick,
   uionrender,
 } from '@decaf-ts/ui-decorators';
-import '@decaf-ts/for-angular';
-// Not exported by the primary barrel: evaluating the module directly is what registers ngx-decaf-section.
+
 import '../../lib/components/section/section.component';
-import '@decaf-ts/for-angular/calendar';
 import { CalendarHandler } from '../handlers/CalendarHandler';
 
 /** @description Color choices of the event editor, mirroring the handler seed colors. */

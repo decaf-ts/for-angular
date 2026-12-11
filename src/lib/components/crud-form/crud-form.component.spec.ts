@@ -8,12 +8,30 @@ import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { provideRouter } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { OperationKeys } from '@decaf-ts/db-decorators';
+import { Model, model, required, type ModelArg } from '@decaf-ts/decorator-validation';
+import { uielement, uimodel } from '@decaf-ts/ui-decorators';
 import { NgxRenderingEngine } from '../../engine/NgxRenderingEngine';
 import { NgxFormService } from '../../services/NgxFormService/NgxFormService';
 import type { RenderDefinition } from '../../engine/types';
 import { DcfCrudFormComponent } from './crud-form.component';
 import { crudFormTheme } from './theme';
+import { FORM_LAYOUT_GRID_GAPS, FormLayoutGaps } from '../../shared/constants';
+import type { FormLayoutGap } from '../../shared/types';
 import { DcfLayoutComponent } from '../layout/layout.component';
+import { vi } from 'vitest';
+
+/** @description Local fixture declaring the form gap through its `@uimodel` props. */
+@uimodel('ngx-decaf-crud-form', { gap: 'large' })
+@model()
+class GapPropsFixture extends Model {
+  @required()
+  @uielement('ngx-decaf-crud-field', { label: 'name' })
+  name!: string;
+
+  constructor(args: ModelArg<GapPropsFixture> = {}) {
+    super(args);
+  }
+}
 
 describe('DcfCrudFormComponent', () => {
   let component: DcfCrudFormComponent;
@@ -440,6 +458,74 @@ describe('DcfCrudFormComponent', () => {
       fixture.componentRef.setInput('operation', 'read');
       fixture.detectChanges();
       expectSlotRendered(crudFormTheme.buttonsGrid);
+    });
+
+    /**
+     * @description Asserts the rendered grid classes of one resolved form gap.
+     * @param {FormLayoutGap} gap - The resolved form gap.
+     * @return {void} Throws when the grid misses the preset, the row gap or carries another preset.
+     */
+    function expectGridGap(gap: FormLayoutGap): void {
+      const grid = fixture.nativeElement.querySelector('ngx-decaf-grid') as HTMLElement;
+      const preset = FORM_LAYOUT_GRID_GAPS[gap];
+      const presets = Array.from(grid.classList).filter((c) => /^dcf-grid-(small|medium|large|collapse)$/.test(c));
+      expect(presets, gap).toEqual(preset ? [`dcf-grid-${preset}`] : []);
+      expectSlotRendered(`dcf-grid ${crudFormTheme.layoutGrid}`);
+      const rowGap = crudFormTheme.layoutRowGap[gap].split(' ').filter(Boolean);
+      for (const token of rowGap) expect(grid.classList.contains(token), `${gap}: ${token}`).toBe(true);
+      if (!rowGap.length)
+        expect(
+          Array.from(grid.classList).some((c) => c.includes('gap-y-')),
+          gap
+        ).toBe(false);
+    }
+
+    /**
+     * @description Renders the form with one field and waits for its layout grid.
+     * @param {Record<string, unknown>} inputs - Inputs set before rendering.
+     * @return {Promise<void>} Resolves once the grid is in the DOM.
+     */
+    async function renderWithField(inputs: Record<string, unknown>): Promise<void> {
+      component.formGroup = new FormGroup({ name: new FormControl('') });
+      fixture.componentRef.setInput('children', [
+        { tag: 'ngx-decaf-crud-field', props: { name: 'name' } },
+      ] as unknown as RenderDefinition[]);
+      for (const [name, value] of Object.entries(inputs)) fixture.componentRef.setInput(name, value);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(fixture.nativeElement.querySelector('ngx-decaf-grid')).toBeTruthy();
+      });
+    }
+
+    it.each(Object.values(FormLayoutGaps))('renders the %s gap preset and row gap on its own grid', async (gap) => {
+      await renderWithField({ gap });
+      expectGridGap(gap);
+    });
+
+    it('keeps medium when the gap is unset or outside the vocabulary, in the edit and read branches', async () => {
+      await renderWithField({});
+      expectGridGap(FormLayoutGaps.medium);
+      fixture.componentRef.setInput('operation', OperationKeys.READ);
+      fixture.componentRef.setInput('gap', 'xlarge' as never);
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expectGridGap(FormLayoutGaps.medium);
+      });
+    });
+
+    it('takes the gap from the model decoration props when the input is unset, the input wins when set', async () => {
+      await renderWithField({ model: new GapPropsFixture() });
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expectGridGap(FormLayoutGaps.large);
+      });
+      fixture.componentRef.setInput('gap', FormLayoutGaps.none);
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expectGridGap(FormLayoutGaps.none);
+      });
     });
 
     it('renders helper text from a static string or a model function', () => {

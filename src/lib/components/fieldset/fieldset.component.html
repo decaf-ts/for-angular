@@ -59,10 +59,10 @@
           >
             <ngx-decaf-layout
               [isModalChild]="isModalChild()"
-              [className]="''"
+              [className]="layoutRowGap()"
               [flexMode]="modelProps()['flexMode'] ?? false"
               [match]="false"
-              [gap]="'collapse'"
+              [gap]="layoutGridGap()"
               [modelId]="modelId()"
               [operation]="operation()"
               [children]="$any(activePage) || []"

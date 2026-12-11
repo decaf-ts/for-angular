@@ -118,6 +118,14 @@ contract, byte for byte:
 - **Raw fractions are the contract** (upstream parity, owner decision 2026-10-05): do
   not reintroduce GCD reduction, a fraction whitelist or an `expand` fallback — emitted
   classes must match the upstream CSS contract byte for byte.
+- **Spacing contract is `src/assets/theme/utils/grid.scss`** (UIkit grid,
+  TICKET-08-12-2026-02, 2026-12-10): each row grid gets its gutter and the space to the next
+  row grid from its own `gap` (`collapse` = no spacing), and a caller that wants vertical rhythm
+  between wrapped columns passes a row-gap utility through `className` (the form components and
+  the section do it from their theme). The layout stylesheet only frames bordered columns, the
+  direct title column and the direct `match` columns: no descendant `ngx-decaf-col` margin, no
+  nested `.dcf-first-column` padding, no global `ngx-decaf-renderer > * > div` reset (a rendered
+  component keeps its own margins; spec "keeps the margin a rendered component declares").
 - **Scoped row-order divergence**: upstream defaults a missing row to row 1. Locally,
   only `order: UIKeys.LAST` without an explicit row moves to the final effective row;
   every other missing-row child still uses row 1. This keeps ordered audit fields after

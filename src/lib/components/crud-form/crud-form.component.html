@@ -13,7 +13,7 @@
       <ng-content #formContent></ng-content>
     } @else {
       <ngx-decaf-layout
-        [className]="'dcf-crud-form-grid dcf-grid-nested'"
+        [className]="theme.layoutGrid + ' ' + layoutRowGap()"
         [children]="decoratedChildren()"
         [session]="session()"
         [includeHidden]="includeHidden()"
@@ -23,7 +23,7 @@
         [operation]="operation()"
         [modelId]="modelId()"
         [match]="match()"
-        [gap]="'collapse'"
+        [gap]="layoutGridGap()"
         [flexMode]="modelProps()['flexMode'] || false"
         [rows]="rows()"
         [borders]="borders()"
@@ -79,7 +79,7 @@
     [id]="uid()"
   >
     <ngx-decaf-layout
-      [className]="'dcf-crud-form-grid dcf-grid-nested'"
+      [className]="theme.layoutGrid + ' ' + layoutRowGap()"
       [children]="decoratedChildren()"
       [session]="session()"
       [includeHidden]="includeHidden()"
@@ -90,7 +90,7 @@
       [modelId]="modelId()"
       [wrapItems]="true"
       [match]="match()"
-      [gap]="'collapse'"
+      [gap]="layoutGridGap()"
       [flexMode]="modelProps()['flexMode'] || false"
       [rows]="rows()"
       [borders]="borders()"

@@ -5,12 +5,11 @@
  * {@link DcfFormSelectorFieldDirective} with a native accessible range input.
  */
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, input, model } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { DcfFormSelectorFieldDirective } from '../../../directives/form-selector-field/form-selector-field.directive';
 import { Dynamic } from '../../../engine/decorators';
-import { DCF_CRUD_FIELD_HOST } from '../../../shared/tokens';
 import { DcfFieldErrorComponent } from '../error-message/error.component';
 import { DcfLabelComponent } from '../label/label.component';
 import type { IRangeTheme, RangeSize } from './theme';
@@ -36,14 +35,6 @@ import { rangeTheme } from './theme';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DcfRangeComponent extends DcfFormSelectorFieldDirective {
-  /**
-   * @description Whether the slider is rendered inside a CRUD field wrapper.
-   * @summary Defers error message rendering to the wrapper when present, while retaining the
-   * slider's own ARIA error state.
-   * @memberOf DcfRangeComponent
-   */
-  protected readonly inCrudField = Boolean(inject(DCF_CRUD_FIELD_HOST, { optional: true }));
-
   /**
    * @description Template class slots for the range track.
    * @summary Holds the immutable size and disabled class maps rendered by the template.

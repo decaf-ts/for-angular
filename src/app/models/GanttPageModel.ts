@@ -6,12 +6,10 @@
  * kept in signals lives in {@link GanttHandler}.
  */
 import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
-import '@decaf-ts/for-angular';
-// Not exported by the primary barrel: evaluating the module directly is what registers ngx-decaf-section.
-import '../../lib/components/section/section.component';
-import '@decaf-ts/for-angular/gantt';
-import type { GanttConfig, GanttViewScale } from '@decaf-ts/for-angular/gantt';
+
+import type { GanttConfig, GanttViewScale } from '../../gantt/components/gantt/theme';
 import { HTML5InputTypes, uichild, uielement, uilayout, uilayoutprop, uionrender } from '@decaf-ts/ui-decorators';
+import '../../lib/components/section/section.component';
 import { GanttHandler } from '../handlers/GanttHandler';
 
 /** @description Demo task row the config accessors read. */

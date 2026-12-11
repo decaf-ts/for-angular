@@ -17,5 +17,10 @@ ngx-decaf-button {
 .dcf-spinner-container {
   display: flex;
   justify-content: center;
-  min-height: 2rem;
+
+  // The live region stays mounted for announcements, but reserves height only while the spinner
+  // renders (`:empty` ignores the comment node left by the idle `@if`).
+  &:not(:empty) {
+    min-height: 2rem;
+  }
 }

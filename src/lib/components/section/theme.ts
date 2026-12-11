@@ -58,8 +58,9 @@ export const sectionTheme = {
         return 'p-3';
     }
   },
-  // The ported small grid gives every column a form-oriented bottom margin; the section spaces rows with gap-y.
-  layout: 'gap-y-3 [&>ngx-decaf-col]:mb-0!',
+  // Row gap between wrapped columns of the section's own grid; the small gap preset already gives
+  // the gutter and the 12px between consecutive row grids (grid.scss).
+  layout: 'gap-y-3',
   centered: 'dcf-flex dcf-flex-midlle items-center',
   match: 'dcf-grid-match-item',
 } as const satisfies ISectionTheme;

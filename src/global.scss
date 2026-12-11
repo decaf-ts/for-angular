@@ -89,19 +89,6 @@ ion-button:not([shape="round"]) {
   --border-radius: var(--dcf-border-radius) !important;
 }
 
-// fix fieldset margin issue
-form .dcf-layout-container {
-  margin-top: 0.25rem;
-}
-//TODO: Provisory, remove on next for angular release
-.dcf-grid {
-  &:first-of-type .dcf-grid .dcf-first-column {
-    + div {
-      margin-top: -0.25rem !important;
-    }
-  }
-}
-
 main {
   .dcf-page-title-container {
     margin-bottom: 1rem !important;

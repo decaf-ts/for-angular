@@ -93,11 +93,25 @@ describe('bare-host install hygiene', () => {
       peerDependencies?: Record<string, string>;
     };
     expect(cdkManifest.version).toMatch(/^21\./);
-    expect(cdkManifest.peerDependencies?.['@angular/core']).toMatch(/21\.|22\./);
+    // CDK accepting Angular 22 is what lets npm float an empty host to 22 (see the gantt README note).
+    expect(cdkManifest.peerDependencies?.['@angular/core']).toMatch(/\^22\./);
+    expect(cdkManifest.peerDependencies?.['@angular/common']).toMatch(/\^22\./);
   });
 
   it('documents the optional gantt peers in the packed /gantt README', () => {
     expect(artifact.ganttReadme).toContain('@worktile/gantt');
     expect(artifact.ganttReadme).toContain('html2canvas');
+  });
+
+  it('documents the bare-host ERESOLVE artifact and --legacy-peer-deps fallback in the packed /gantt README', () => {
+    expect(artifact.ganttReadme).toMatch(/Bare-host install note/);
+    expect(artifact.ganttReadme).toContain('ERESOLVE');
+    expect(artifact.ganttReadme).toContain('npm 11');
+    expect(artifact.ganttReadme).toContain('@angular/cdk');
+    expect(artifact.ganttReadme).toMatch(/optional `@angular\/cdk` peer/);
+    expect(artifact.ganttReadme).toMatch(/empty\s+directory/);
+    expect(artifact.ganttReadme).toMatch(/npm install @decaf-ts\/for-angular --legacy-peer-deps/);
+    expect(artifact.ganttReadme).toMatch(/does not\s+occur in an Angular 21 host/);
+    expect(artifact.ganttReadme).toMatch(/do not replace the optional peer with a\s+regular dependency/);
   });
 });

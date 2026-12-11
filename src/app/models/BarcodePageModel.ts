@@ -6,10 +6,7 @@
  * `src/app/pages/barcode`; state and actions live in {@link BarcodeHandler}.
  */
 import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
-import '@decaf-ts/for-angular';
-// Not exported by the primary barrel: evaluating the module directly is what registers ngx-decaf-section.
-import '../../lib/components/section/section.component';
-import { BarcodeTypes, type BarcodeType } from '@decaf-ts/for-angular/barcode';
+
 import {
   HTML5InputTypes,
   uichild,
@@ -19,6 +16,9 @@ import {
   uionclick,
   uionrender,
 } from '@decaf-ts/ui-decorators';
+import { BarcodeTypes } from '../../barcode/barcode-renderer/constants';
+import type { BarcodeType } from '../../barcode/barcode-renderer/types';
+import '../../lib/components/section/section.component';
 import { BarcodeHandler } from '../handlers/BarcodeHandler';
 
 /** @description Payload the demo starts with and resets to. */

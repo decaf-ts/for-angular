@@ -10,6 +10,7 @@ import type { Constructor } from '@decaf-ts/decoration';
 import type { Model } from '@decaf-ts/decorator-validation';
 import { DEFAULT_PATTERNS, VALIDATION_PARENT_KEY, ValidationKeys } from '@decaf-ts/decorator-validation';
 import type { DecafSpinnerOptions, DecafToastOptions } from '@decaf-ts/ui-decorators';
+import { LayoutGridGaps } from '@decaf-ts/ui-decorators';
 import { ModalOptions } from '@ionic/angular';
 import type { NgxTransactionHandler } from '../handlers/NgxTransactionHandler';
 import type { I18nToken, ICrudFormButtons, IDecafMenuConfig, IListEmptyOptions } from './interfaces';
@@ -433,6 +434,51 @@ export const DefaultFormButtonsOptions: ICrudFormButtons = {
     text: 'Clear',
   },
 };
+
+/**
+ * @description Gap values accepted by the `gap` input of the form components.
+ * @summary Extends the ui-decorators `LayoutGridGaps` (`small`, `medium`, `large`) with the form
+ * vocabulary: `default` is the base grid gutter with no modifier class and `none` collapses the
+ * grid (no gutter, no row gap). Used by the crud form, the fieldset edit layout and the crud
+ * wizard; settable as an input or through model props (`@uimodel`, `@uilayout`, `@uichild`).
+ * @property {string} default - Base `dcf-grid` gutter (grid.scss default, with its xl step).
+ * @property {string} small - `dcf-grid-small`.
+ * @property {string} medium - `dcf-grid-medium` (the default of the form components).
+ * @property {string} large - `dcf-grid-large`.
+ * @property {string} none - `dcf-grid-collapse`: no spacing at all.
+ * @const FormLayoutGaps
+ * @memberOf module:lib/shared/constants
+ */
+export const FormLayoutGaps = {
+  default: 'default',
+  small: LayoutGridGaps.small,
+  medium: LayoutGridGaps.medium,
+  large: LayoutGridGaps.large,
+  none: 'none',
+} as const;
+
+/**
+ * @description Gap a form component uses when its `gap` input and model props declare none.
+ * @const FORM_LAYOUT_GAP
+ * @memberOf module:lib/shared/constants
+ */
+export const FORM_LAYOUT_GAP = FormLayoutGaps.medium;
+
+/**
+ * @description Grid gap preset (`dcf-grid-<gap>`, grid.scss) handed to the layout per form gap.
+ * @summary `default` maps to `LayoutGridGaps.none` (empty: no modifier, base gutter) and `none`
+ * to `collapse`. The row gap between wrapped fields of the same grid is the component's
+ * `layoutRowGap` theme slot keyed by the same value.
+ * @const FORM_LAYOUT_GRID_GAPS
+ * @memberOf module:lib/shared/constants
+ */
+export const FORM_LAYOUT_GRID_GAPS = {
+  default: LayoutGridGaps.none,
+  small: LayoutGridGaps.small,
+  medium: LayoutGridGaps.medium,
+  large: LayoutGridGaps.large,
+  none: LayoutGridGaps.collapse,
+} as const;
 
 /**
  * @description Mapping of select field interface types used in Ionic components.

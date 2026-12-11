@@ -520,6 +520,11 @@ describe('DcfCrudFieldComponent', () => {
       expect(input.getAttribute('aria-describedby')).toBe('username-error');
     });
 
+    it('renders exactly one error message for a hosted input', () => {
+      renderInvalid(new FormGroup({ username: new FormControl('', [Validators.required]) }));
+      expect(fixture.nativeElement.querySelectorAll('ngx-decaf-field-error')).toHaveLength(1);
+    });
+
     it('no error no aria: attributes are absent once the control is valid (C12)', () => {
       const formGroup = new FormGroup({ username: new FormControl('', [Validators.required]) });
       renderInvalid(formGroup);

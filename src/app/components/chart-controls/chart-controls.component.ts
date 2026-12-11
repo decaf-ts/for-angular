@@ -5,10 +5,10 @@
 import { ChangeDetectionStrategy, Component, model, output } from '@angular/core';
 import type { UIFunctionLike } from '@decaf-ts/ui-decorators';
 import { DcfBaseDirective } from 'src/lib/directives';
-import { DcfCheckboxComponent } from 'src/lib/components/form-elements/checkbox/checkbox.component';
 import { Dynamic } from 'src/lib/engine/decorators';
 import type { ChartType } from '../../../charts/components/echarts/theme';
 import { appChartControlsTheme } from './theme';
+import { DcfCheckboxComponent } from '../../../lib/components/form-elements/checkbox/checkbox.component';
 
 /** Renders only the option switches supported by the active ECharts family. */
 @Dynamic()

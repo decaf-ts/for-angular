@@ -5,12 +5,12 @@
 import { ChangeDetectionStrategy, Component, model, output } from '@angular/core';
 import type { UIFunctionLike } from '@decaf-ts/ui-decorators';
 import { DcfBaseDirective } from 'src/lib/directives';
-import { DcfBadgeComponent } from 'src/lib/components/badge/badge.component';
-import { DcfInputFieldComponent } from 'src/lib/components/form-elements/input-field/input-field.component';
-import { DcfSelectComponent } from 'src/lib/components/form-elements/select/select.component';
 import { Dynamic } from 'src/lib/engine/decorators';
 import type { CurveInterpolation } from '../../../charts/components/echarts/curve-editor/curve-interpolation';
 import { appChartCurveControlsTheme, INTERPOLATION_OPTIONS } from './theme';
+import { DcfBadgeComponent } from '../../../lib/components/badge/badge.component';
+import { DcfInputFieldComponent } from '../../../lib/components/form-elements/input-field/input-field.component';
+import { DcfSelectComponent } from '../../../lib/components/form-elements/select/select.component';
 
 /** Renders the same interpolation/formula/count row as the charts demo page. */
 @Dynamic()

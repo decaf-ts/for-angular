@@ -5,6 +5,7 @@
  * themselves depend on `providers.ts`; keeping it separate avoids an import cycle.
  */
 import { Constructor } from '@decaf-ts/decoration';
+import { DcfEmptyStateComponent } from '../components';
 import { DcfLoadingComponent } from '../components/loading/loading.component';
 import { DcfPageComponent } from '../components/page/page.component';
 import { DcfRendererComponent } from '../components/renderer/renderer.component';
@@ -22,6 +23,7 @@ const DECAF_DYNAMIC_COMPONENTS: Constructor<unknown>[] = [
   DcfRendererComponent,
   DcfPageComponent,
   DcfToastComponent,
+  DcfEmptyStateComponent,
   DcfLoadingComponent,
 ];
 

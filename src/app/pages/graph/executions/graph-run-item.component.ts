@@ -1,7 +1,8 @@
+import { DcfIconComponent } from '../../../../lib/components/icon/icon.component';
+import { DcfListItemComponent } from '../../../../lib/components/list/list-item/list-item.component';
 import { Component, computed, input } from '@angular/core';
-import { TranslatePipe } from '@ngx-translate/core';
 import { IonButton } from '@ionic/angular';
-import { DcfIconComponent, DcfListItemComponent } from 'src/lib/components';
+import { TranslatePipe } from '@ngx-translate/core';
 import { Dynamic } from 'src/lib/engine';
 import type { IListItemCustomEvent } from 'src/lib/shared/interfaces';
 import type { KeyValue } from 'src/lib/shared/types';

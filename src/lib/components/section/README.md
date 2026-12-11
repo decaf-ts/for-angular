@@ -18,7 +18,7 @@ above a board).
 | `centered`                                            | `true`      | Vertical centering of the layout columns.                                       |
 | `match`                                               | `false`     | Forwarded to the layout: columns match the height of the tallest one.           |
 | `borders`                                             | `false`     | Forwarded to the layout: rows render bordered (cell borders, not the frame).    |
-| `gap`                                                 | `small`     | Gap between the layout columns.                                                 |
+| `gap`                                                 | `small`     | Grid gap preset in the form vocabulary inherited from the crud form (`default \| small \| medium \| large \| none`); the row gap stays the `layout` slot. |
 | `cols`, `rows`, `breakpoint`, `modelProps().flexMode` |             | Forwarded to the layout.                                                        |
 
 Every visual part is switchable on its own, following the card: an unset knob follows the default
@@ -26,8 +26,8 @@ surface, an explicit value forces it.
 
 ## Theme
 
-`theme.ts` exports `sectionTheme`: `root`, `outline`, `rounded`, `padding(scale)`, `layout` (row gap and
-removal of the ported grid's form-oriented column bottom margin) and `centered`. Change classes
+`theme.ts` exports `sectionTheme`: `root`, `outline`, `rounded`, `padding(scale)`, `layout` (row gap
+between wrapped columns of the section's own grid) and `centered`. Change classes
 there, never in the template.
 
 ## Gotchas

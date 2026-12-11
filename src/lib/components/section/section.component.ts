@@ -7,9 +7,9 @@
  * layout-only model.
  */
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { ElementSizes } from '@decaf-ts/ui-decorators';
 import { Dynamic } from '../../engine/decorators';
-import { ElementSize } from '../../shared/types';
+import { FormLayoutGaps } from '../../shared/constants';
+import type { FormLayoutGap } from '../../shared/types';
 import { DcfCrudFormComponent } from '../crud-form/crud-form.component';
 import { DcfLayoutComponent } from '../layout/layout.component';
 import type { SectionPadding } from './theme';
@@ -59,8 +59,12 @@ export class DcfSectionComponent extends DcfCrudFormComponent {
   /** @description Whether the layout columns are vertically centered. */
   readonly centered = input<boolean>(true);
 
-  /** @description Gap between the layout columns. */
-  readonly gap = input<ElementSize>(ElementSizes.small);
+  /**
+   * @description Gap between the layout columns, in the form gap vocabulary of the inherited crud
+   * form (`default | small | medium | large | none`); the section defaults to `small`. The row
+   * gap between wrapped columns stays the section theme `layout` slot.
+   */
+  override readonly gap = input<FormLayoutGap | undefined>(FormLayoutGaps.small);
 
   /** @description Root classes: theme root, enabled frame parts and the caller `className`. */
   protected readonly sectionClass = computed(() => {

@@ -323,6 +323,7 @@ describe('packed bundle isolation (Phase 2)', () => {
     expect(peers['@angular-builders/custom-esbuild']).toBeUndefined();
     expect(peers['@decaf-ts/as-zod']).toBeUndefined();
     expect(peers['zod']).toBeUndefined();
+    expect(peers['@faker-js/faker']).toBeUndefined();
   });
 
   it.each(['./agent', './cron', './storyboard', './barcode', './charts', './code-editor', './diagrams', './math'])(
@@ -364,6 +365,12 @@ describe('packed bundle isolation (Phase 2)', () => {
         NON_SCRUM_FEATURE_DIRECTORIES.some((directory) => specifier.includes(`for-angular/${directory}`))
       );
       expect(leakedImports).toEqual([]);
+
+      const source = scrumSource();
+      const featureEntryPattern = new RegExp(
+        `@decaf-ts/for-angular/(?:${NON_SCRUM_FEATURE_DIRECTORIES.join('|')})`
+      );
+      expect(source).not.toMatch(featureEntryPattern);
     });
 
     it('imports no @angular/cdk code directly', () => {
@@ -371,6 +378,7 @@ describe('packed bundle isolation (Phase 2)', () => {
         (specifier) => specifier === '@angular/cdk' || specifier.startsWith('@angular/cdk/')
       );
       expect(cdkImports).toEqual([]);
+      expect(scrumSource()).not.toMatch(/@angular\/cdk/);
     });
 
     it('composes Kanban without defining or re-exporting its components', () => {
@@ -379,6 +387,7 @@ describe('packed bundle isolation (Phase 2)', () => {
         /import\s*\{[^}]*DcfKanbanBoardComponent[^}]*\}\s*from\s*'@decaf-ts\/for-angular\/kanban'/
       );
       expect(source).not.toMatch(/class\s+DcfKanban(?:Board|Card|Column)Component\b/);
+      expect(source).not.toMatch(/export\s*\{[^}]*\bDcfKanban(?:Board|Card|Column)Component\b/);
     });
 
     it('ships ./scrum with its README, declarations, and no new peer or dependency', () => {

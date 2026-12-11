@@ -30,12 +30,14 @@ import { DcfFormDirective } from '../../directives/form/form.directive';
 import { Dynamic } from '../../engine/decorators';
 import type { IDcfRenderSession } from '../../engine/interfaces';
 import type { RenderDefinition } from '../../engine/types';
-import { isDefinitionVisibilityHidden } from '../../shared/helpers';
+import { isDefinitionVisibilityHidden, resolveFormLayoutGap } from '../../shared/helpers';
 import { DcfButtonComponent } from '../button/button.component';
 import { DcfCrudFieldComponent } from '../crud-field/crud-field.component';
 import { DcfLayoutComponent } from '../layout/layout.component';
 import type { ICrudFormTheme } from './theme';
 import { crudFormTheme } from './theme';
+import { FORM_LAYOUT_GRID_GAPS } from '../../shared/constants';
+import type { FormLayoutGap, LayoutGridGap } from '../../shared/types';
 
 /**
  * @description Standalone CRUD form component managing dynamic form layout and submissions.
@@ -73,6 +75,27 @@ export class DcfCrudFormComponent extends DcfFormDirective implements OnChanges,
   protected override get theme(): ICrudFormTheme {
     return crudFormTheme;
   }
+
+  /**
+   * @description Spacing of this component's own layout grid.
+   * @summary `default | small | medium | large | none` (`FormLayoutGaps`). Unset, the `gap` model
+   * prop (`@uimodel`, `@uilayout`, `@uichild`) applies; values outside the vocabulary fall back to
+   * `medium`. The preset sets the grid.scss gutter and the space between row grids, and the
+   * `layoutRowGap` theme slot of the same value spaces wrapped fields. Nested grids keep their own.
+   * @type {InputSignal<FormLayoutGap | undefined>}
+   */
+  readonly gap = input<FormLayoutGap | undefined>(undefined);
+
+  /** @description Resolved form gap: the input, else the `gap` model prop, else `medium`. */
+  protected readonly layoutGap = computed<FormLayoutGap>(() =>
+    resolveFormLayoutGap(this.gap() ?? this.modelProps()['gap'])
+  );
+
+  /** @description Grid gap preset handed to the layout (`dcf-grid-<gap>`; empty for `default`). */
+  protected readonly layoutGridGap = computed<LayoutGridGap>(() => FORM_LAYOUT_GRID_GAPS[this.layoutGap()]);
+
+  /** @description Row-gap utility of the resolved gap, applied to the own layout grid only. */
+  protected readonly layoutRowGap = computed<string>(() => this.theme.layoutRowGap[this.layoutGap()]);
 
   /**
    * @description short handof for clearButton Whether the cancel / back button is displayed in the form button bar.

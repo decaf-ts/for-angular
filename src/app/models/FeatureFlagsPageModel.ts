@@ -5,8 +5,6 @@
  */
 import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
 import { uichild, uielement, uilayout, uilayoutprop, uionclick, uionrender } from '@decaf-ts/ui-decorators';
-import '@decaf-ts/for-angular';
-// Not exported by the primary barrel: evaluating the module directly is what registers ngx-decaf-section.
 import '../../lib/components/section/section.component';
 import { FeatureFlagsHandler } from '../handlers/FeatureFlagsHandler';
 

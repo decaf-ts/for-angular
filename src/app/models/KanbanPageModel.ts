@@ -7,9 +7,8 @@
  * route has no host, so this version renders the board and its events only.
  */
 import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
-import '@decaf-ts/for-angular';
-// Not exported by the primary barrel: evaluating the module directly is what registers ngx-decaf-section.
-import '@decaf-ts/for-angular/kanban';
+
+import '../../kanban/components/kanban-board/kanban-board.component';
 import { uichild, uielement, uilayout, uilayoutprop, uionclick, uionrender } from '@decaf-ts/ui-decorators';
 import '../../lib/components/section/section.component';
 import { KanbanHandler } from '../handlers/KanbanHandler';

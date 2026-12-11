@@ -621,9 +621,9 @@
   },
   "layouts": {
     "dashboard": {
-      "first_title": "Primeiro componente - largura total",
+      "first_title": "Título da primeira linha",
       "first_subtitle": "Usando todas as colunas do layout",
-      "second_title": "Segundo componente",
+      "second_title": "Título da segunda linha",
       "second_subtitle": "Subtítulo do segundo componente",
       "third_title": "Título da terceira linha"
     }

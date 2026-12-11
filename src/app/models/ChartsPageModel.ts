@@ -6,16 +6,9 @@
  */
 import { OperationKeys } from '@decaf-ts/db-decorators';
 import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
-import '@decaf-ts/for-angular';
-// Not exported by the primary barrel: evaluating the module directly is what registers ngx-decaf-section.
-import '../../lib/components/section/section.component';
-import '@decaf-ts/for-angular/charts';
+
 import { HTML5InputTypes, uichild, uielement, uilayout, uilayoutprop, uionrender } from '@decaf-ts/ui-decorators';
-import type { IEditableTableColumn } from 'src/lib/components/editable-table/theme';
-import { AppChartControlsComponent } from '../components/chart-controls/chart-controls.component';
-import { AppChartCurveControlsComponent } from '../components/chart-curve-controls/chart-curve-controls.component';
 import { curveToLatex } from '../../charts/components/echarts/curve-editor/curve-interpolation';
-import { AppChartFamilyComponent } from '../components/chart-family/chart-family.component';
 import type {
   ApexPieChartConfig,
   ApexRadarChartConfig,
@@ -29,10 +22,14 @@ import type {
   DcfApexPieChartComponent,
   DcfApexRadarChartComponent,
   DcfApexRadialChartComponent,
-  DcfCurveEditorComponent,
   LineChartConfig,
 } from '../../charts/public-api';
+import '../../lib/components/section/section.component';
+import { AppChartControlsComponent } from '../components/chart-controls/chart-controls.component';
+import { AppChartCurveControlsComponent } from '../components/chart-curve-controls/chart-curve-controls.component';
+import { AppChartFamilyComponent } from '../components/chart-family/chart-family.component';
 import { ChartsHandler } from '../handlers/ChartsHandler';
+import type { IEditableTableColumn } from '../../lib/components/editable-table/theme';
 
 /** Demo dataset columns. */
 const COLUMNS: IEditableTableColumn[] = [

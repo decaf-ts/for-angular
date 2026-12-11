@@ -395,6 +395,9 @@ describe('DcfScrumBacklogComponent — composition and rendering', () => {
     expect(cardIds(harness.fixture)).toEqual(['a', 'c', 'd']);
     expect(harness.card('b')).toBeNull();
     expect(queryAll(harness.fixture, '.dcf-kanban-column')).toHaveLength(1);
+    expect(query<HTMLElement>(harness.fixture, '[data-column-id="backlog"]')?.getAttribute('data-column-title')).toBe(
+      'Backlog'
+    );
     expect(query<HTMLElement>(harness.fixture, '.dcf-kanban-column-title')?.textContent?.trim()).toBe('Backlog');
     expect(
       query<HTMLElement>(harness.fixture, '.dcf-kanban-column-count [aria-hidden="true"]')?.textContent?.trim()
@@ -489,6 +492,50 @@ describe('DcfScrumBacklogComponent — composition and rendering', () => {
   });
 });
 
+describe('DcfScrumBacklogComponent — ordering', () => {
+  afterEach(() => TestBed.resetTestingModule());
+
+  it('emits backlogReordered with task and indices and never mutates the task', async () => {
+    const items = backlogTasks();
+    const snapshot = items.map((task) => ({ ...task }));
+    const harness = await mountBacklog(items);
+
+    drop(harness.board(), items[2], 'backlog', 'backlog', 1, 0);
+    harness.fixture.detectChanges();
+
+    expect(harness.reordered).toEqual([{ task: items[2], previousIndex: 1, currentIndex: 0 }]);
+    expect(harness.reorderRejected).toHaveLength(0);
+    expect(items).toEqual(snapshot);
+  });
+
+  it('forwards the Kanban rejection reason to backlogReorderRejected', async () => {
+    const items = backlogTasks();
+    const harness = await mountBacklog(items);
+
+    drop(harness.board(), items[0], 'backlog', 'backlog', 0, 0);
+    harness.fixture.detectChanges();
+
+    expect(harness.reordered).toHaveLength(0);
+    expect(harness.reorderRejected.at(-1)).toMatchObject({
+      task: items[0],
+      previousIndex: 0,
+      currentIndex: 0,
+      reason: 'unchanged',
+    });
+  });
+
+  it('forwards a readonly rejection reason from the composed board', async () => {
+    const items = backlogTasks();
+    const harness = await mountBacklog(items, { readonly: true });
+
+    drop(harness.board(), items[1], 'backlog', 'backlog', 1, 0);
+    harness.fixture.detectChanges();
+
+    expect(harness.reordered).toHaveLength(0);
+    expect(harness.reorderRejected.at(-1)?.reason).toBe('readonly');
+  });
+});
+
 describe('DcfScrumBacklogComponent — selection, ordering, and sprint assignment', () => {
   afterEach(() => TestBed.resetTestingModule());
 
@@ -549,6 +596,7 @@ describe('DcfScrumBacklogComponent — selection, ordering, and sprint assignmen
     expect(harness.requested).toEqual([{ task: items[0], sprintId: 's2', previousSprintId: null }]);
     expect(harness.rejected).toHaveLength(0);
     expect(items[0].sprintId).toBeNull();
+    expect(harness.comboboxes()[0].textContent?.trim()).toBe('Select a sprint');
 
     const stubSelect = { setValue: () => undefined } as never;
     harness.backlog.handleAssignment(items[0], 'missing', stubSelect);
@@ -578,6 +626,35 @@ describe('DcfScrumBacklogComponent — selection, ordering, and sprint assignmen
     error.backlog.handleAssignment(items[0], 's1', stubSelect);
     expect(error.rejected.at(-1)?.reason).toBe('error');
   });
+
+  it('offers the placeholder and every configured sprint on each backlog card', async () => {
+    const harness = await mountBacklog(backlogTasks());
+
+    expect(harness.comboboxes()[0].textContent?.trim()).toBe('Select a sprint');
+    expect(harness.comboboxes()[2].textContent?.trim()).toBe('Select a sprint');
+
+    harness.comboboxes()[0].click();
+    harness.fixture.detectChanges();
+    const options = Array.from(
+      (harness.comboboxes()[0].closest('ngx-decaf-select') as HTMLElement).querySelectorAll('[role="option"]')
+    ).map((el) => el.textContent?.trim());
+    expect(options).toEqual(['Sprint 1', 'Sprint 2']);
+  });
+
+  it('reports a non-backlog task current sprint as unchanged', async () => {
+    const harness = await mountBacklog(backlogTasks());
+    const sprintTask: Task = { id: 'z', title: 'Zulu', status: 'todo', sprintId: 's1' };
+
+    harness.backlog.handleAssignment(sprintTask, 's1', { setValue: () => undefined } as never);
+
+    expect(harness.requested).toHaveLength(0);
+    expect(harness.rejected.at(-1)).toEqual({
+      task: sprintTask,
+      sprintId: 's1',
+      previousSprintId: 's1',
+      reason: 'unchanged',
+    });
+  });
 });
 
 describe('DcfScrumSprintBoardComponent — scoping, events, and template', () => {
@@ -591,6 +668,14 @@ describe('DcfScrumSprintBoardComponent — scoping, events, and template', () =>
     expect(cardIds(harness.fixture)).toEqual(['a', 'f', 'b', 'e']);
     expect(harness.card('c')).toBeNull();
     expect(harness.card('d')).toBeNull();
+    expect(
+      queryAll<HTMLElement>(harness.fixture, '[data-column-id]').map((node) => node.getAttribute('data-column-id'))
+    ).toEqual(['todo', 'doing', 'done']);
+    expect(
+      queryAll<HTMLElement>(harness.fixture, '.dcf-kanban-column-count [aria-hidden="true"]').map((node) =>
+        node.textContent?.replace(/\s+/g, ' ').trim()
+      )
+    ).toEqual(['2', '1', '1']);
 
     harness.card('a')?.click();
     expect(harness.selected.at(-1)).toMatchObject({ task: items[0], column: 'todo', sprintId: 's1' });
@@ -616,7 +701,14 @@ describe('DcfScrumSprintBoardComponent — scoping, events, and template', () =>
     });
 
     drop(harness.child(), items[0], 'todo', 'todo', 0, 0);
-    expect(harness.rejected.at(-1)?.sprintId).toBe('s1');
+    expect(harness.moved).toHaveLength(1); // only the earlier todo→doing move; the unchanged drop adds none
+    expect(harness.rejected.at(-1)).toMatchObject({
+      task: items[0],
+      fromColumn: 'todo',
+      toColumn: 'todo',
+      reason: 'unchanged',
+      sprintId: 's1',
+    });
   });
 
   it('projects a custom card template through [ngx-decaf-kanban-card]', async () => {
@@ -639,8 +731,89 @@ describe('DcfScrumSprintBoardComponent — scoping, events, and template', () =>
   });
 });
 
+describe('DcfScrumSprintBoardComponent — input forwarding', () => {
+  afterEach(() => TestBed.resetTestingModule());
+
+  it('forwards every documented input to the composed board', async () => {
+    const filter = (task: Task): boolean => task.id !== 'e';
+    const harness = await mountSprintBoard(sprintTasks(), {
+      selectedId: 'f',
+      readonly: true,
+      disabled: true,
+      error: null,
+      filter,
+      label: 'Sprint one',
+      emptyMessage: 'No sprint tasks',
+      loadingMessage: 'Fetching sprint',
+      errorMessage: 'Sprint failed',
+      retryLabel: 'Reload sprint',
+      showDragHandles: false,
+    });
+    const board = harness.child();
+
+    expect(board.selectedId()).toBe('f');
+    expect(board.readOnly()).toBe(true);
+    expect(board.disabled()).toBe(true);
+    expect(board.loading()).toBe(false);
+    expect(board.error()).toBeNull();
+    expect(board.filter()).toBe(filter);
+    expect(board.label()).toBe('Sprint one');
+    expect(board.emptyMessage()).toBe('No sprint tasks');
+    expect(board.loadingMessage()).toBe('Fetching sprint');
+    expect(board.errorMessage()).toBe('Sprint failed');
+    expect(board.retryLabel()).toBe('Reload sprint');
+    expect(board.showDragHandles()).toBe(false);
+    expect(board.instanceId()).toBe('sprint-verify');
+    expect(board.config()).toBe(harness.board.config());
+    expect(board.config().columns).toBe(COLUMNS);
+    expect(board.config().status(sprintTasks()[2])).toBe('doing');
+
+    expect(harness.card('e')).toBeNull();
+    expect(harness.card('a')).not.toBeNull();
+  });
+
+  it('renders loading, empty, and error states from the forwarded messages', async () => {
+    const loading = await mountSprintBoard(sprintTasks(), { loading: true, loadingMessage: 'Fetching sprint' });
+    expect(query(loading.fixture, '.dcf-kanban-board')).toBeNull();
+    const loadingBox = query<HTMLElement>(loading.fixture, '.dcf-kanban-state-loading');
+    expect(loadingBox?.querySelector('[role="status"]')).toBeTruthy();
+    expect(loadingBox?.textContent).toContain('Fetching sprint');
+
+    const empty = await mountSprintBoard([], { emptyMessage: 'No sprint tasks' });
+    expect(query<HTMLElement>(empty.fixture, '.dcf-kanban-column-empty')?.textContent?.trim()).toBe('No sprint tasks');
+
+    const error = await mountSprintBoard(sprintTasks(), { error: 'Sprint exploded', retryLabel: 'Reload sprint' });
+    const alert = query<HTMLElement>(error.fixture, '[role="alert"]');
+    expect(alert?.textContent).toContain('Sprint exploded');
+    const retry = alert?.querySelector('button') as HTMLButtonElement;
+    expect(retry.textContent?.trim()).toBe('Reload sprint');
+    retry.click();
+    error.fixture.detectChanges();
+    expect(error.retries).toBe(1);
+  });
+});
+
 describe('DcfSprintSelectorComponent', () => {
   afterEach(() => TestBed.resetTestingModule());
+
+  it('renders the placeholder and every sprint option through the combobox', async () => {
+    const harness = await mountSelector();
+    expect(harness.combobox().textContent?.trim()).toBe('Select a sprint');
+
+    harness.combobox().click();
+    harness.fixture.detectChanges();
+    expect(
+      queryAll<HTMLElement>(harness.fixture, 'ngx-decaf-select [role="option"]').map((option) =>
+        option.textContent?.trim()
+      )
+    ).toEqual(['Sprint 1', 'Sprint 2']);
+  });
+
+  it('reflects the controlled selectedSprintId on first render', async () => {
+    const harness = await mountSelector({ selectedSprintId: 's1' });
+    expect(harness.combobox().textContent?.trim()).toBe('Sprint 1');
+    expect(harness.selector.selectValue()).toBe('s1');
+  });
 
   it('renders sprint options via ngx-decaf-select and emits controlled sprintSelected', async () => {
     const harness = await mountSelector({ selectedSprintId: 's1', label: 'Choose sprint' });
@@ -657,8 +830,60 @@ describe('DcfSprintSelectorComponent', () => {
     expect(event).toEqual({ sprintId: 's2' });
     expect(harness.selector.selectValue()).toBe('s1');
 
+    const again = harness.choose(1);
+    expect(again).toEqual({ sprintId: 's2' });
+    expect(harness.selector.selectValue()).toBe('s1');
+
     harness.selector.handleSelection('');
     expect(harness.emitted.at(-1)).toEqual({ sprintId: null });
+  });
+
+  it('is disabled while disabled or loading and exposes aria-busy only while loading', async () => {
+    const disabled = await mountSelector({ disabled: true });
+    const disabledCombobox = disabled.combobox();
+    expect(disabledCombobox.getAttribute('aria-disabled')).toBe('true');
+    expect(disabledCombobox.getAttribute('tabindex')).toBe('-1');
+    expect(disabled.fixture.nativeElement.querySelector('[aria-busy]')).toBeNull();
+
+    const loading = await mountSelector({ loading: true });
+    expect(loading.combobox().getAttribute('aria-disabled')).toBe('true');
+    expect(loading.fixture.nativeElement.querySelector('[aria-busy="true"]')).toBeTruthy();
+
+    const enabled = await mountSelector({ disabled: false, loading: false });
+    expect(enabled.combobox().getAttribute('aria-disabled')).toBeNull();
+    expect(enabled.fixture.nativeElement.querySelector('[aria-busy]')).toBeNull();
+  });
+
+  it('wires the label and the control ids without a status description', async () => {
+    const harness = await mountSelector({ label: 'Choose sprint' });
+    const combobox = harness.combobox();
+    const label = query<HTMLLabelElement>(harness.fixture, 'label');
+
+    expect(label?.textContent?.trim()).toBe('Choose sprint');
+    expect(label?.getAttribute('for')).toBe('selector-verify-select');
+    expect(combobox.id).toBe('selector-verify-select');
+    expect(combobox.getAttribute('aria-labelledby')).toBe('selector-verify-select-label');
+    expect(combobox.getAttribute('aria-describedby')).toBeNull();
+    expect(query<HTMLElement>(harness.fixture, '.dcf-sprint-selector__status')).toBeNull();
+  });
+
+  it('describes the select with the loading status', async () => {
+    const harness = await mountSelector({ loading: true });
+    const status = query<HTMLElement>(harness.fixture, '.dcf-sprint-selector__status');
+    expect(status?.getAttribute('role')).toBe('status');
+    expect(status?.getAttribute('aria-live')).toBe('polite');
+    expect(status?.textContent?.trim()).toBe('Loading sprints...');
+    expect(status?.id).toBe('selector-verify-status');
+    expect(harness.combobox().getAttribute('aria-describedby')).toBe(status?.id);
+  });
+
+  it('describes the select with the empty-sprints status', async () => {
+    const harness = await mountSelector({ sprints: [] });
+    const status = query<HTMLElement>(harness.fixture, '.dcf-sprint-selector__status');
+    expect(status?.getAttribute('role')).toBe('status');
+    expect(status?.textContent?.trim()).toBe('No sprints available.');
+    expect(harness.combobox().getAttribute('aria-describedby')).toBe(status?.id);
+    expect(harness.selector.options()).toHaveLength(0);
   });
 
   it('renders loading and empty statuses cleanly', async () => {
@@ -678,16 +903,26 @@ describe('packed scrum — server rendering (SSR)', () => {
 
   it('renders backlog, sprint board, and selector on the server platform', async () => {
     const backlog = await mountBacklog(backlogTasks(), {}, 'server');
-    expect(query<HTMLElement>(backlog.fixture, 'section.dcf-kanban')).not.toBeNull();
+    const root = query<HTMLElement>(backlog.fixture, 'section.dcf-kanban');
+    expect(root).not.toBeNull();
+    expect(root?.getAttribute('aria-label')).toBe('Backlog');
     expect(queryAll(backlog.fixture, '.dcf-kanban-column')).toHaveLength(1);
+    expect(query<HTMLElement>(backlog.fixture, '.dcf-kanban-column-title')?.textContent?.trim()).toBe('Backlog');
+    expect(
+      queryAll<HTMLElement>(backlog.fixture, '.dcf-scrum-backlog__card').map((node) =>
+        node.getAttribute('data-scrum-backlog-task-id')
+      )
+    ).toEqual(['a', 'c', 'd']);
     expect(cardIds(backlog.fixture)).toEqual(['a', 'c', 'd']);
 
     const board = await mountSprintBoard(sprintTasks(), {}, 'server');
     expect(query<HTMLElement>(board.fixture, 'section.dcf-kanban')).not.toBeNull();
     expect(queryAll(board.fixture, '.dcf-kanban-column')).toHaveLength(3);
     expect(cardIds(board.fixture)).toEqual(['a', 'f', 'b', 'e']);
+    expect(queryAll(board.fixture, '.dcf-scrum-sprint-board__title')).toHaveLength(4);
 
     const selector = await mountSelector({}, 'server');
     expect(selector.combobox()).toBeTruthy();
+    expect(selector.combobox().textContent?.trim()).toBe('Select a sprint');
   });
 });

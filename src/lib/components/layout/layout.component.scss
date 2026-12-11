@@ -1,24 +1,12 @@
 // Ported from upstream layout.component.scss, adapted to the local DOM: the grid host is
 // `ngx-decaf-grid.dcf-grid`, columns are direct `ngx-decaf-col` children (upstream `> div`) and
 // the column content is its first child (upstream `> div > div`).
+//
+// Spacing contract: `src/assets/theme/utils/grid.scss` (UIkit grid). Each grid gets its gutter
+// from its own `gap` (`dcf-grid-<gap>`, `collapse` = no spacing) and a component that needs
+// vertical rhythm between wrapped columns passes a row-gap utility to its own grid through a
+// theme slot. No rule here reaches a nested grid or a rendered component.
 .dcf-grid {
-  &.dcf-crud-form-grid.dcf-grid-collapse ngx-decaf-col,
-  &.dcf-crud-wizard-form.dcf-grid-collapse ngx-decaf-grid ngx-decaf-col {
-    margin-bottom: 1.65rem;
-    padding-left: 0.75rem;
-  }
-
-  // nested grid inside the first grid: fix the top padding of the first columns
-  &:first-of-type .dcf-grid .dcf-first-column {
-    padding-top: 0.25rem !important;
-    + ngx-decaf-col {
-      padding-top: 0.5rem !important;
-      ~ ngx-decaf-col {
-        padding-top: 0.25rem !important;
-      }
-    }
-  }
-
   // frame on the column content
   &.dcf-grid-bordered {
     > ngx-decaf-col > * {
@@ -32,14 +20,12 @@
     }
   }
 
-  // row with title
-  .dcf-grid-title {
-    padding: unset;
-    margin: unset;
+  // row with title (direct column only, so a nested grid keeps its own title rules)
+  // The title column keeps the grid gutter (grid.scss), only its heading is reset.
+  > .dcf-grid-title {
     > * {
       padding: unset;
       margin: unset;
-      padding-left: var(--dcf-padding-small);
       font-size: 1.05rem !important;
       font-weight: 600;
       background: none;
@@ -52,30 +38,10 @@
     }
   }
 
+  // match: the component rendered in each direct column fills the column height
   &.dcf-grid-match {
-    ::ng-deep ngx-decaf-renderer > * > * {
+    > ngx-decaf-col > ngx-decaf-renderer > ::ng-deep * > * {
       height: 100% !important;
     }
   }
-
-  &.dcf-grid-small {
-    // fix padding for forms
-    &.dcf-grid-nested {
-      padding: 0 0.5rem !important;
-    }
-    > ngx-decaf-col {
-      margin-bottom: 1.75rem;
-      &:last-child {
-        margin-bottom: 0;
-      }
-    }
-    // sequenced small grids keep the same row spacing
-    + .dcf-grid-small {
-      margin-bottom: 1.75rem;
-    }
-  }
-}
-
-::ng-deep ngx-decaf-renderer > * > div {
-  margin-bottom: 0 !important;
 }
