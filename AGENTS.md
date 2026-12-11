@@ -186,6 +186,11 @@ TODO format:
   check whether port 8110 already responds (`curl -s -o /dev/null -w '%{http_code}' http://localhost:8110/`);
   if it does, reuse that server. If a restart is needed, stop the server on port 8110 first, then run
   `npm start` again. Include this rule in every delegation prompt.
+- **Use live reload — never build to see a change.** The dev server (`npm start`, app pages) and the Storybook
+  dev server (`npm run storybook`, stories) both compile from `src` and reload on save: check every visual or
+  behavior change there, reusing a server of this repository that is already up. `npm run build:lib` and the full
+  suite are for the final verification only, once; rerun them only when they fail. State this in every
+  delegation prompt.
 - Do not write files until the startup chain above has been completed.
 - Keep changes inside the repository root unless a higher-priority instruction explicitly allows an external path.
 - This file is the source of truth for repository-specific behavior such as caveman mode, command usage, and startup preferences.
