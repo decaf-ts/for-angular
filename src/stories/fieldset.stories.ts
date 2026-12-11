@@ -82,6 +82,11 @@ const meta: Meta<DcfFieldsetComponent> = {
       _data: items,
     },
     argTypes: {
+      gap: {
+        control: 'select',
+        options: ['default', 'small', 'medium', 'large', 'none'],
+        description: 'Grid gutter and wrapped-row spacing of the form layout (unset resolves to medium)',
+      },
       operation: {
         control: 'radio',
         options: [OperationKeys.CREATE, OperationKeys.READ, OperationKeys.UPDATE, OperationKeys.DELETE],
@@ -111,6 +116,7 @@ const meta: Meta<DcfFieldsetComponent> = {
         [ordenable]="ordenable"
         [required]="required"
         [borders]="borders"
+        [gap]="gap"
         [children]="children"
         [_data]="_data"
         [parentForm]="parentForm"
@@ -160,6 +166,43 @@ export const EngineChild: Story = {
     name: 'user',
     title: 'User',
     description: undefined,
+  },
+};
+
+/** Every `gap` value side by side. Single-entry mode keeps the fields, and so the spacing, on screen. */
+export const Gaps: Story = {
+  render: () => {
+    const gaps = ['default', 'small', 'medium', 'large', 'none'];
+    return {
+      props: {
+        gaps,
+        forms: gaps.map(() => buildFieldsetFormArray([items[0]])),
+        children,
+        entries: [items[0]],
+        createOperation: OperationKeys.CREATE,
+      },
+      template: `
+        <div class="grid gap-6 xl:grid-cols-2">
+          @for (gap of gaps; track gap) {
+            <div>
+              <h4 class="mb-4 text-sm font-medium text-gray-700 dark:text-gray-300">{{ gap }}</h4>
+              <ngx-decaf-fieldset
+                [operation]="createOperation"
+                name="FieldsetComponent"
+                title="Contacts"
+                pk="id"
+                [multiple]="false"
+                [borders]="true"
+                [gap]="gap"
+                [children]="children"
+                [_data]="entries"
+                [parentForm]="forms[$index]"
+              />
+            </div>
+          }
+        </div>
+      `,
+    };
   },
 };
 

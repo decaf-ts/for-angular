@@ -42,6 +42,19 @@ describe('DcfCrudFieldComponent', () => {
     expect(entry.constructor).toBe(DcfCrudFieldComponent);
   });
 
+  it('marks the hosted element, not itself, as inside a crud field', () => {
+    fixture.componentRef.setInput('name', 'username');
+    fixture.componentRef.setInput('type', 'text');
+    fixture.componentRef.setInput('parentForm', new FormGroup({ username: new FormControl('') }));
+    fixture.detectChanges();
+
+    const inCrudField = (instance: unknown) => (instance as { inCrudField: boolean }).inCrudField;
+    const child = fixture.debugElement.query(By.directive(DcfInputFieldComponent));
+    // `skipSelf`: the crud field provides the token and must not resolve it on its own node.
+    expect(inCrudField(component)).toBe(false);
+    expect(inCrudField(child.componentInstance)).toBe(true);
+  });
+
   it('renders translated helper text and omits an empty helper', async () => {
     const translate = TestBed.inject(TranslateService);
     translate.setTranslation('en', { 'field.helper': 'Helpful guidance' });

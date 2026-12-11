@@ -172,15 +172,14 @@ describe('AppRoutes — login variants', () => {
     for (const child of medication.children ?? []) expect(child.menu).toBeUndefined();
 
     expect(models.children?.map((child) => child.path)).toEqual([
-      'kanban-model',
+      'kanban',
       'scrum-model',
       'math-model',
       'barcode-model',
       'gantt-model',
-      'calendar-model',
       'code-editor-model',
       'charts-model',
-      'storyboard-model',
+      'storyboard',
       'medication-schedule',
       'cron-selector-model',
       'feature-flags-model',
@@ -257,7 +256,7 @@ describe('AppRoutes — login variants', () => {
   });
 
   it('wires the storyboard model page with the feature menu entry', async () => {
-    const route = nestedByPath('storyboard-model')!;
+    const route = nestedByPath('storyboard')!;
 
     expect(route.data).not.toHaveProperty('modelName');
     expect(await resolveModelName(route)).toBe(StoryboardPageModel.name);
@@ -319,7 +318,8 @@ describe('AppRoutes — login variants', () => {
     // 28 loaders: the previous 27 plus builders/dashboard, now a lazy component-model route
     // (`BuilderDashboardModel` loader).
     // 29: plus /dashboard, now a lazy model route (`DashboardLayout` loader, TICKET-08-12-2026-02).
-    expect(declaredLoaders.size).toBe(29);
+    // 28: minus calendar-model, whose route was removed.
+    expect(declaredLoaders.size).toBe(28);
     expect(lazyRoutes).toHaveLength(declaredLoaders.size);
 
     for (const { fullPath, route } of lazyRoutes) {

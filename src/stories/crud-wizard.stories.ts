@@ -140,6 +140,11 @@ const meta: Meta<DcfCrudWizardComponent> = {
       submitEvent: fn(),
     },
     argTypes: {
+      gap: {
+        control: 'select',
+        options: ['default', 'small', 'medium', 'large', 'none'],
+        description: 'Grid gutter and wrapped-row spacing of the form layout (unset resolves to medium)',
+      },
       operation: {
         control: 'select',
         options: [OperationKeys.CREATE, OperationKeys.READ, OperationKeys.UPDATE, OperationKeys.DELETE],
@@ -177,6 +182,7 @@ const meta: Meta<DcfCrudWizardComponent> = {
             [paginated]="paginated"
             [operation]="operation"
             [parentForm]="parentForm"
+            [gap]="gap"
             (submitEvent)="submitEvent($event)"
           />
         </div>
@@ -265,6 +271,40 @@ export const sectioned: Story = {
       { title: 'Account', description: 'Your login credentials', items: toChildren(ACCOUNT_FIELDS) },
       { title: 'Profile', description: 'Where you live', items: toChildren(PROFILE_FIELDS) },
     ] as never,
+  },
+};
+
+/** Every `gap` value side by side. */
+export const Gaps: Story = {
+  render: () => {
+    const gaps = ['default', 'small', 'medium', 'large', 'none'];
+    return {
+      props: {
+        gaps,
+        forms: gaps.map(() => buildParentForm([ACCOUNT_FIELDS, PROFILE_FIELDS])),
+        children: toChildren([...ACCOUNT_FIELDS, ...PROFILE_FIELDS]),
+        pages: [PAGE_DEFS[0], PAGE_DEFS[1]],
+        createOperation: OperationKeys.CREATE,
+      },
+      template: `
+        <div class="grid gap-6 xl:grid-cols-2">
+          @for (gap of gaps; track gap) {
+            <div class="rounded-lg bg-white p-6 shadow-theme-xs dark:bg-gray-800">
+              <h4 class="mb-4 text-sm font-medium text-gray-700 dark:text-gray-300">{{ gap }}</h4>
+              <ngx-decaf-crud-wizard
+                [children]="children"
+                [pages]="pages"
+                [startPage]="1"
+                [paginated]="true"
+                [operation]="createOperation"
+                [parentForm]="forms[$index]"
+                [gap]="gap"
+              />
+            </div>
+          }
+        </div>
+      `,
+    };
   },
 };
 

@@ -2,6 +2,10 @@
 author: claude/opus-5.5
 session: d4ee6d61-ec4b-4742-9691-eb94796fb4c6
 date: 2026-12-11
+resolved_by: "claude/sonnet-5.5"
+resolved_session: "d4ee6d61-ec4b-4742-9691-eb94796fb4c6"
+resolved_at: "2026-12-11"
+resolution: "fixed"
 ---
 
 # TICKET-11-12-2026-01: story gallery for the form `gap` input
@@ -21,3 +25,7 @@ Resolving TICKET-08-12-2026-02 (layout spacing).
 - Follow the `decaf-angular-storybook` skill for the story conventions.
 
 The agent that resolves this MUST move this file to `<bugs-history-dir>` in the same change that completes it.
+
+## Verification
+
+`Gaps` stories added to `crud-form`, `fieldset` and `crud-wizard`. `npm run storybook:build`: "Storybook build completed successfully"; the three galleries were screenshotted.

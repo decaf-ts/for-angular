@@ -2,6 +2,10 @@
 author: claude-code/glm-5.4
 session: unknown
 date: 2026-12-11
+resolved_by: "claude/sonnet-5.5"
+resolved_session: "d4ee6d61-ec4b-4742-9691-eb94796fb4c6"
+resolved_at: "2026-12-11"
+resolution: "fixed"
 ---
 
 # TICKET-11-12-2026-02: update the ngxProviders spec to the static ngxProviders rule
@@ -28,3 +32,7 @@ date: 2026-12-11
 - Run it with `npm run test:all -- --include='app/models/ngx-providers.spec.ts'` and follow the `decaf-angular-testing` skill.
 
 The agent that resolves this MUST move this file to `<bugs-history-dir>` in the same change that completes it.
+
+## Verification
+
+`npm run test:app`: `Test Files  57 passed (57)`, `Tests  359 passed (359)`.

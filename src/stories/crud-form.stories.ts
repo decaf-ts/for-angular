@@ -27,7 +27,8 @@ import { getStoryMeta } from './utils/story-meta';
  * break docs-page serialization (same pattern as the layout and fieldset stories). `submitEvent`
  * and `submitInvalidEvent` are wired with `fn()` for the Actions panel. The closing `Dark mode`
  * story enters in dark (a story decorator forces `dcf-palette-dark` on mount) and carries the
- * in-canvas theme toggle button.
+ * in-canvas theme toggle button. The `gap` and `card` galleries render every value of each input and
+ * `Fullscreen` wraps the card in the fullscreen container.
  */
 
 interface DemoField {
@@ -88,11 +89,24 @@ const meta: Meta<DcfCrudFormComponent> = {
       operation: OperationKeys.CREATE,
       children: toChildren(DEMO_FIELDS) as never,
       showCancelButton: true,
+      card: 'blank',
+      fullscreen: false,
       modelId: '',
       submitEvent: fn(),
       submitInvalidEvent: fn(),
     },
     argTypes: {
+      gap: {
+        control: 'select',
+        options: ['default', 'small', 'medium', 'large', 'none'],
+        description: 'Grid gutter and wrapped-row spacing of the form layout (unset resolves to medium)',
+      },
+      card: {
+        control: 'select',
+        options: ['blank', 'small', 'default', 'medium', 'large'],
+        description: 'Size preset of the card wrapping the form',
+      },
+      fullscreen: { control: 'boolean', description: 'Wraps the card in a fullscreen container' },
       operation: {
         control: 'radio',
         options: [OperationKeys.CREATE, OperationKeys.READ, OperationKeys.UPDATE, OperationKeys.DELETE],
@@ -117,6 +131,9 @@ const meta: Meta<DcfCrudFormComponent> = {
             [parentForm]="parentForm"
             [helperText]="helperText"
             [modelId]="modelId"
+            [gap]="gap"
+            [card]="card"
+            [fullscreen]="fullscreen"
             (submitEvent)="submitEvent($event)"
             (submitInvalidEvent)="submitInvalidEvent()"
           />
@@ -224,6 +241,72 @@ export const States: Story = {
       </div>
     `,
   }),
+};
+
+/** Every `gap` value side by side. */
+export const Gaps: Story = {
+  render: () => {
+    const gaps = ['default', 'small', 'medium', 'large', 'none'];
+    return {
+      props: {
+        gaps,
+        forms: gaps.map(() => buildDemoFormGroup(DEMO_FIELDS)),
+        children: toChildren(DEMO_FIELDS),
+        createOperation: OperationKeys.CREATE,
+      },
+      template: `
+        <div class="grid gap-6 xl:grid-cols-2">
+          @for (gap of gaps; track gap) {
+            <div class="rounded-lg bg-white p-6 shadow-theme-xs dark:bg-gray-800">
+              <h4 class="mb-4 text-sm font-medium text-gray-700 dark:text-gray-300">{{ gap }}</h4>
+              <ngx-decaf-crud-form
+                [children]="children"
+                [operation]="createOperation"
+                [parentForm]="forms[$index]"
+                [gap]="gap"
+              />
+            </div>
+          }
+        </div>
+      `,
+    };
+  },
+};
+
+/** Every `card` size preset wrapping the form. */
+export const CardSizes: Story = {
+  name: 'Card sizes',
+  render: () => {
+    const sizes = ['blank', 'small', 'default', 'medium', 'large'];
+    return {
+      props: {
+        sizes,
+        forms: sizes.map(() => buildDemoFormGroup(DEMO_FIELDS)),
+        children: toChildren(DEMO_FIELDS),
+        createOperation: OperationKeys.CREATE,
+      },
+      template: `
+        <div class="space-y-8">
+          @for (size of sizes; track size) {
+            <div>
+              <h4 class="mb-4 text-sm font-medium text-gray-700 dark:text-gray-300">{{ size }}</h4>
+              <ngx-decaf-crud-form
+                [children]="children"
+                [operation]="createOperation"
+                [parentForm]="forms[$index]"
+                [card]="size"
+              />
+            </div>
+          }
+        </div>
+      `,
+    };
+  },
+};
+
+/** The card inside a fullscreen container. */
+export const Fullscreen: Story = {
+  args: { fullscreen: true, card: 'default' },
 };
 
 /**

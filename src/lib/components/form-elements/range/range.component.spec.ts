@@ -2,7 +2,9 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { WindowColorSchemes } from '../../../shared';
+import { DCF_CRUD_FIELD_HOST } from '../../../shared/tokens';
 import { NgxMediaService } from '../../../services/media/media.service';
+import { labelTheme } from '../label/theme';
 import { DcfRangeComponent } from './range.component';
 import { rangeTheme, type RangeSize } from './theme';
 
@@ -43,6 +45,20 @@ describe('DcfRangeComponent', () => {
     expect(input.id).toBeTruthy();
     expect(label.htmlFor).toBe(input.id);
     expect(input.hasAttribute('aria-label')).toBe(false);
+  });
+
+  it('renders its own inline label with the label theme slot and the required mark', () => {
+    fixture.componentRef.setInput('label', 'Volume');
+    fixture.componentRef.setInput('required', true);
+    fixture.detectChanges();
+    const label = fixture.nativeElement.querySelector('label') as HTMLLabelElement;
+    const mark = label.querySelector('span') as HTMLSpanElement;
+
+    expect(fixture.nativeElement.querySelector('ngx-decaf-label')).toBeNull();
+    expect(rangeTheme.label.split(' ').filter((c) => !label.classList.contains(c))).toEqual([]);
+    expect(labelTheme.requiredMark.split(' ').filter((c) => !mark.classList.contains(c))).toEqual([]);
+    expect(mark.textContent).toBe('*');
+    expect(mark.getAttribute('aria-hidden')).toBe('true');
   });
 
   it('renders the size theme slot for every supported size', () => {
@@ -175,6 +191,21 @@ describe('DcfRangeComponent', () => {
     fixture.componentRef.setInput('showValue', false);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('[data-testid="range-value"]')).toBeNull();
+  });
+
+  it('leaves the error message to the hosting crud field', () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), { provide: DCF_CRUD_FIELD_HOST, useValue: {} }],
+      imports: [DcfRangeComponent, TranslateModule.forRoot()],
+    });
+    fixture = TestBed.createComponent(DcfRangeComponent);
+    fixture.componentRef.setInput('name', 'volume');
+    fixture.componentRef.setInput('error', true);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('ngx-decaf-field-error')).toBeNull();
+    expect(rangeInput().getAttribute('aria-describedby')).toBe('volume-error');
   });
 
   function rangeInput(): HTMLInputElement {
