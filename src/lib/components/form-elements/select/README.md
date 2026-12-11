@@ -20,7 +20,12 @@ form control and the rendered control in sync. Registered with the Decaf engine 
 - **`native: false`** — an `ion-select` (the upstream crud-field control surface), skinned to
   the library's field look via the `ionic.scss` overrides. Its chevron and clear action are
   overlay `ngx-decaf-icon` sprite icons, aligned over the select without changing its height.
-  This needs no ionicons asset from the consuming app.
+  This needs no ionicons asset from the consuming app. The `chevronIcon` slot carries `z-10`:
+  Ionic paints the `ion-select` host as a positioned element with `z-index: 2`, so without it
+  the opaque dark surface covers the chevron (BUG-10-12-2026-03). Focus uses `:focus-within`
+  because the real focus lands on a button inside the element's shadow root; per
+  `decaf-angular-styling` the ionic trigger KEEPS its outline (it is one of the controls whose
+  outline is the indicator), alongside the 3 px primary/20 ring from `ionic.scss`.
 
 ## Consumer API
 

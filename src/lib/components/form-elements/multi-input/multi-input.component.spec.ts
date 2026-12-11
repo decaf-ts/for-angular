@@ -68,6 +68,17 @@ describe('DcfMultiInputComponent', () => {
     expect(component.elementClass).toContain('focus:border-success-300');
   });
 
+  it('paints the reference dark surface from the state entries, never from the base list', () => {
+    // Rows share the text input reference: gray-900 enabled, gray-800 disabled.
+    expect(component.elementClass).toContain('dark:bg-gray-900');
+    expect(component.elementClass).not.toContain('dark:bg-gray-950');
+
+    fixture.componentRef.setInput('disabled', true);
+    fixture.detectChanges();
+    expect(component.elementClass).toContain('dark:bg-gray-800');
+    expect(component.elementClass).not.toContain('dark:bg-gray-900');
+  });
+
   it('renders one row per bound value', () => {
     fixture.componentRef.setInput('value', ['alpha', 'beta']);
     fixture.detectChanges();

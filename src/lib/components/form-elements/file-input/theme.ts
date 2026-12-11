@@ -17,9 +17,12 @@
  * @property {string} group - Outer width wrapper shared by both editable branches.
  * @property {string} inputWrap - Positioning wrapper of the native file input.
  * @property {string} input - Base classes of the native file input (`file:` variants for the
- * picker button included); trailing space kept for the template's state concatenation.
- * @property {string} inputDisabled - Classes appended to the input when `disabled` (the
- * template's ternary falls back to an empty string otherwise).
+ * picker button included); trailing space kept for the template's state concatenation. Carries no
+ * background: the surface belongs to `inputDefault`/`inputDisabled` so the state always wins.
+ * @property {string} inputDefault - Surface of the enabled input, matching the text input
+ * reference (`transparent` in light, `gray-900` in dark).
+ * @property {string} inputDisabled - Classes appended to the input when `disabled`: the shared
+ * disabled surface (`gray-100` in light, `gray-800` in dark) and the non-interactive cursor.
  * @property {string} hint - Helper/hint text classes below the field.
  * @interface IFileInputTheme
  * @memberOf module:lib/components/form-elements/file-input/theme
@@ -30,6 +33,7 @@ export interface IFileInputTheme {
   readonly group: string;
   readonly inputWrap: string;
   readonly input: string;
+  readonly inputDefault: string;
   readonly inputDisabled: string;
   readonly hint: string;
 }
@@ -48,7 +52,8 @@ export const fileInputTheme = {
   group: 'w-full',
   inputWrap: 'relative',
   input:
-    'focus:outline-hidden focus:ring-3 focus:border-primary-500 focus:ring-primary-500/20 dark:focus:border-primary-300 h-11 w-full overflow-hidden rounded-lg border border-gray-300 bg-transparent text-sm text-gray-500 shadow-theme-xs transition-colors file:mr-5 file:border-collapse file:cursor-pointer file:rounded-l-lg file:border-0 file:border-r file:border-solid file:border-gray-200 file:bg-gray-50 file:py-3 file:pl-3.5 file:pr-3 file:text-sm file:text-gray-700 placeholder:text-gray-400 hover:file:bg-gray-100 focus:file:ring-primary-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-400 dark:text-white/90 dark:file:border-gray-800 dark:file:bg-white/[0.03] dark:file:text-gray-400 dark:placeholder:text-gray-400 ',
-  inputDisabled: 'opacity-50 cursor-not-allowed ',
+    'focus:outline-hidden focus:ring-3 focus:border-primary-500 focus:ring-primary-500/20 dark:focus:border-primary-300 h-11 w-full overflow-hidden rounded-lg border border-gray-300 text-sm text-gray-500 shadow-theme-xs transition-colors file:mr-5 file:border-collapse file:cursor-pointer file:rounded-l-lg file:border-0 file:border-r file:border-solid file:border-gray-200 file:bg-gray-50 file:py-3 file:pl-3.5 file:pr-3 file:text-sm file:text-gray-700 placeholder:text-gray-400 hover:file:bg-gray-100 focus:file:ring-primary-300 dark:border-gray-700 dark:text-gray-400 dark:text-white/90 dark:file:border-gray-800 dark:file:bg-white/[0.03] dark:file:text-gray-400 dark:placeholder:text-gray-400 ',
+  inputDefault: 'bg-transparent dark:bg-gray-900 ',
+  inputDisabled: 'bg-gray-100 dark:bg-gray-800 opacity-50 cursor-not-allowed ',
   hint: 'mt-1 text-xs text-gray-500 dark:text-gray-400',
 } as const satisfies IFileInputTheme;

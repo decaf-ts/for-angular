@@ -178,13 +178,33 @@ describe('DcfMultiSelectComponent', () => {
       fixture.detectChanges();
       expect(component.triggerClasses).toContain('focus:outline-hidden');
       expect(component.triggerClasses).toContain('focus:ring-3');
+      expect(component.triggerClasses).toContain('focus:ring-primary-500/20');
       expect(component.triggerClasses).toContain('focus:border-primary-500');
       expect(component.triggerClasses).toContain('dark:focus:border-primary-300');
       fixture.componentRef.setInput('error', true);
       fixture.detectChanges();
       expect(component.triggerClasses).toContain('focus:outline-hidden');
       expect(component.triggerClasses).toContain('focus:ring-3');
+      expect(component.triggerClasses).toContain('focus:ring-error-500/20');
       expect(component.triggerClasses).toContain('focus:border-error-300');
+    });
+
+    it('paints the trigger classes on the element that actually receives focus', () => {
+      fixture.detectChanges();
+      const combobox = fixture.nativeElement.querySelector('[role="combobox"]') as HTMLElement;
+      expect(combobox).toBeTruthy();
+      expect(combobox.getAttribute('tabindex')).toBe('0');
+      for (const token of multiSelectTheme.trigger.base.split(' ')) {
+        expect(combobox.classList.contains(token)).toBe(true);
+      }
+      expect(combobox.classList.contains('focus:ring-3')).toBe(true);
+      expect(combobox.classList.contains('focus:border-primary-500')).toBe(true);
+      // The old markup nested the focusable wrapper around an unfocusable box; the ring never matched.
+      expect(combobox.querySelector('[role="combobox"]')).toBeNull();
+
+      fixture.componentRef.setInput('disabled', true);
+      fixture.detectChanges();
+      expect(combobox.getAttribute('tabindex')).toBe('-1');
     });
 
     it('should append the open rotation to the chevron while the dropdown is open', () => {

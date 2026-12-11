@@ -134,8 +134,10 @@ export class DcfMultiSelectComponent extends DcfSelectComponent implements OnIni
   }
   /**
    * @description Resolves the trigger box classes for the current state.
-   * @summary Appends the theme state entry matching the disabled/error inputs to the trigger base
-   * and appends the caller-supplied classes.
+   * @summary Appends the theme state entry matching the disabled/error inputs, the width slot and
+   * the caller-supplied classes to the trigger base. The returned string is applied to the
+   * `role="combobox"` element itself, which is the element that receives focus, so the `focus:`
+   * state classes paint on it (a ring on a child never matches while the parent holds focus).
    * @return {string} CSS classes applied to the multi-select trigger box.
    */
   override get triggerClasses(): string {
@@ -144,7 +146,7 @@ export class DcfMultiSelectComponent extends DcfSelectComponent implements OnIni
       : this.error()
         ? multiSelectTheme.trigger['error']
         : multiSelectTheme.trigger['default'];
-    return `${multiSelectTheme.trigger['base']} ${state} ${this.className()}`.trim();
+    return `${multiSelectTheme.trigger['base']} ${state} ${multiSelectTheme.triggerWrap} ${this.className()}`.trim();
   }
 
   /**

@@ -1,7 +1,18 @@
+---
+id: BUG-10-12-2026-03
+title: Form element colors differ from the text input
+type: bug
+status: resolved
+date: 2026-12-10
+resolved_at: "2026-12-10"
+scope: src/lib/components/form-elements, src/lib/directives/form-field, src/assets/theme/overrides/ionic.scss
+resolution: "Shared surface moved into the state entries, duplicated surfaces aligned, multi-select ring moved to the focusable element, range focus indicator added, ion-select chevron z-order fixed."
+---
+
 # BUG-10-12-2026-03 — Form element colors differ from the text input
 
 **Date:** 2026-12-10
-**Status:** Open
+**Status:** Resolved
 **Severity:** Medium (visual inconsistency, dark palette)
 **Area:** `src/lib/components/form-elements/**`, `src/lib/directives/form-field/**`, `src/assets/theme/overrides/ionic.scss`
 
@@ -126,3 +137,39 @@ Raw measurements (all 82 targets, both palettes, background/border/ring):
    border and ring.
 
 The agent that resolves this MUST move this file to `workdocs/ai/artifacts/.history/` in the same change that completes it.
+
+## Resolution (2026-12-10)
+
+- `formFieldTheme` (`src/lib/directives/form-field/config.ts`): the dark surface left `base`;
+  `default`/`error`/`success` now carry `dark:bg-gray-900`, `disabled` keeps `dark:bg-gray-800`,
+  so the disabled token can no longer be overridden by the base list.
+- `input-field` and `multi-input` own `elementClass` strings follow the same rule (state entries
+  carry `dark:bg-gray-900` / `dark:bg-gray-800`).
+- `ionic.scss`: the dark `ion-select` surface moved `gray-10` -> `gray-9`; all other rules are
+  untouched. Its focus keeps the 2 px outline PLUS the 3 px ring: `decaf-angular-styling` names
+  the select `ionicTrigger` among the controls that KEEP their outline, because the real focus
+  lands on a button inside its shadow root. The extra outline is therefore a documented
+  exception, not a defect.
+- `multi-select`: the `role="combobox"` element is the bordered trigger itself, so the ring
+  paints on the focused element; the ring alpha is `/20` like the reference; `tabindex` is `-1`
+  while disabled.
+- `range`: added `rangeTheme.focus` (2 px primary / primary-tint outline), the same indicator as
+  the other custom-drawn controls.
+- `file-input`: added `inputDefault` (`bg-transparent dark:bg-gray-900`) and gave
+  `inputDisabled` the shared disabled surface (`bg-gray-100 dark:bg-gray-800`); the base `input`
+  no longer carries a background.
+- `select`: `chevronIcon` gained `z-10`. Ionic paints the `ion-select` host with
+  `position: relative; z-index: 2`, so the opaque dark surface covered the chevron; the
+  placeholder was always rendered (the "empty box" was the missing chevron plus the dim 30 %
+  placeholder).
+- Verified with `npm run build:lib` (`Build at: 2026-12-10T~21:00Z`, `Built Angular Package`)
+  and `npm run test:fast` (`Test Files 428 passed (428)`, `Tests 6539 passed | 1 skipped | 1
+  todo (6541)`), and with the gallery story measured in Chrome through canvas-composited
+  pixels: every text-like control now reports `#101828` enabled and `#1e2939` disabled in dark,
+  `#f3f4f6` disabled in light, one 3 px primary/20 ring for the bordered controls and a 2 px
+  primary outline for the range.
+
+Remaining, not fixed here: the placeholder text colour (`gray-400` light, `white/30` dark)
+measures 2.60:1 and 2.68:1 against its surface, below WCAG 1.4.3 — a pre-existing value shared
+by every text-like control and by the searchbar; it needs an owner decision because it changes
+the reference control's appearance.

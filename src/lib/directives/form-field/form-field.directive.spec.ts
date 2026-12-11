@@ -592,7 +592,7 @@ describe('form-field focus', () => {
   it('the shared field classes keep a strong focus border and the ring, with no second outline', () => {
     // WCAG 2.2 AA non-text contrast: the focused border must reach >= 3:1 against adjacent colours.
     const lightRatio = contrast(token('primary'), '#ffffff'); // focus:border-primary-500
-    const darkRatio = contrast(oklchMix(token('primary'), 50, '#ffffff'), gray('gray-950')); // dark:focus:border-primary-300
+    const darkRatio = contrast(oklchMix(token('primary'), 50, '#ffffff'), gray('gray-900')); // dark:focus:border-primary-300 over the dark surface
     expect(lightRatio).toBeGreaterThanOrEqual(3);
     expect(darkRatio).toBeGreaterThanOrEqual(3);
     expect(formFieldTheme.base).not.toContain('focus-visible:outline');
@@ -601,6 +601,16 @@ describe('form-field focus', () => {
     expect(formFieldTheme.default).toContain('focus:border-primary-500');
     expect(formFieldTheme.default).toContain('dark:focus:border-primary-300');
     expect(formFieldTheme.default).toContain('focus:ring-primary-500/20');
+  });
+
+  it('owns the dark surface in the state entries, so a state class always beats the base', () => {
+    // The text input is the reference: gray-900 enabled, gray-800 disabled, never gray-950.
+    expect(formFieldTheme.base).not.toContain('dark:bg-');
+    for (const state of [formFieldTheme.default, formFieldTheme.error, formFieldTheme.success]) {
+      expect(state).toContain('dark:bg-gray-900');
+      expect(state).not.toContain('dark:bg-gray-950');
+    }
+    expect(formFieldTheme.disabled).toContain('dark:bg-gray-800');
   });
 
   it('puts the focus indicator on the focusable control of every field family', async () => {
@@ -660,11 +670,12 @@ describe('form-field focus', () => {
     expect(combobox).not.toBeNull();
     combobox!.focus();
     expect(combobox!.classList.contains('focus-visible:outline-2')).toBe(false);
-    const triggerBox = combobox!.querySelector(':scope > div') as HTMLElement;
-    expect(triggerBox.className).toContain('focus:outline-hidden');
-    expect(triggerBox.className).toContain('focus:border-primary-500');
-    expect(triggerBox.className).toContain('dark:focus:border-primary-300');
-    expect(triggerBox.className).toContain('focus:ring-3');
+    // The combobox IS the bordered trigger box: a ring on a child never matches while the
+    // parent element holds focus (BUG-10-12-2026-03).
+    expect(combobox!.className).toContain('focus:outline-hidden');
+    expect(combobox!.className).toContain('focus:border-primary-500');
+    expect(combobox!.className).toContain('dark:focus:border-primary-300');
+    expect(combobox!.className).toContain('focus:ring-3');
     fixture.destroy();
   });
 

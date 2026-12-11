@@ -44,6 +44,11 @@ multi-file grids and previews). Registered for dynamic rendering via `@Dynamic()
   strong border `focus:border-primary-500` / `dark:focus:border-primary-300` and the
   `focus:ring-3 focus:ring-primary-500/20` glow. Do not reintroduce a `focus-visible`
   outline next to the border (double indicator).
+- **Surface** — the base `input` slot carries no background; the template appends
+  `inputDefault` (`bg-transparent dark:bg-gray-900`) or `inputDisabled`
+  (`bg-gray-100 dark:bg-gray-800`) so the state always wins. This matches the text-input
+  reference: a background in the base list competes with the state entry and Tailwind's
+  emitted order decides the winner (BUG-10-12-2026-03).
 - `maxFileSize` MB->bytes conversion is guarded by `initialized()` (never converts
   twice); `0`/`undefined` skips the size check.
 - READ/DELETE operations and `readonly` render label + `value() || '-'`.

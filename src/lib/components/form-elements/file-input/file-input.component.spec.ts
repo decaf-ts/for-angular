@@ -179,10 +179,24 @@ describe('DcfFileInputComponent', () => {
       expectSlotRendered(fileInputTheme.readonlyText);
     });
 
-    it('renders the editable branch slots: group wrapper, input wrapper and input base', () => {
+    it('renders the editable branch slots: group wrapper, input wrapper, input base and enabled surface', () => {
       expectSlotRendered(fileInputTheme.group);
       expectSlotRendered(fileInputTheme.inputWrap);
-      expectSlotRendered(fileInputTheme.input);
+      expectSlotRendered(fileInputTheme.input + fileInputTheme.inputDefault);
+    });
+
+    it('paints the reference surface per state and never carries a background in the base list', () => {
+      expect(fileInputTheme.input).not.toContain('bg-transparent');
+      expect(fileInputTheme.input).not.toContain('dark:bg-gray-900');
+      const input = fixture.nativeElement.querySelector('input[type="file"]') as HTMLInputElement;
+      expect(input.classList.contains('dark:bg-gray-900')).toBe(true);
+      expect(input.classList.contains('bg-transparent')).toBe(true);
+
+      fixture.componentRef.setInput('disabled', true);
+      fixture.detectChanges();
+      expect(input.classList.contains('bg-gray-100')).toBe(true);
+      expect(input.classList.contains('dark:bg-gray-800')).toBe(true);
+      expect(input.classList.contains('dark:bg-gray-900')).toBe(false);
     });
 
     it('keeps a single focus indicator on the file input: browser outline suppressed, strong border and ring width', () => {

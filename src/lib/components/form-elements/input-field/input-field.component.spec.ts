@@ -97,6 +97,27 @@ describe('DcfInputFieldComponent', () => {
     expect(component.elementClass).toContain('cursor-not-allowed');
   });
 
+  it('paints the reference dark surface from the state entries, never from the base list', () => {
+    // The text input is the reference: gray-900 enabled, gray-800 disabled.
+    expect(component.elementClass).toContain('dark:bg-gray-900');
+    expect(component.elementClass).not.toContain('dark:bg-gray-950');
+
+    fixture.componentRef.setInput('disabled', true);
+    fixture.detectChanges();
+    expect(component.elementClass).toContain('dark:bg-gray-800');
+    expect(component.elementClass).not.toContain('dark:bg-gray-900');
+
+    fixture.componentRef.setInput('disabled', false);
+    fixture.componentRef.setInput('error', true);
+    fixture.detectChanges();
+    expect(component.elementClass).toContain('dark:bg-gray-900');
+
+    fixture.componentRef.setInput('error', false);
+    fixture.componentRef.setInput('success', true);
+    fixture.detectChanges();
+    expect(component.elementClass).toContain('dark:bg-gray-900');
+  });
+
   it('accepts a password type (Password story)', () => {
     fixture.componentRef.setInput('type', 'password');
     expect(component.type()).toBe('password');

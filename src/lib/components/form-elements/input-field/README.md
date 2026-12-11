@@ -42,6 +42,12 @@ This is the workhorse input the CRUD field adapter dispatches to for the default
   suppressed), the strong focus border (`focus:border-primary-500` /
   `dark:focus:border-primary-300`) and the `focus:ring-3` glow width — the ring
   color utility alone renders nothing.
+- Surface contract (this control is the library reference): `dark:bg-gray-900` when
+  enabled and `dark:bg-gray-800` when disabled, `bg-transparent` in light. The dark
+  surface lives in each STATE branch, never in the base list: a background in the base
+  competes with the state entry in the same class list and Tailwind's emitted order
+  decides the winner, which made `disabled` paint the enabled surface
+  (BUG-10-12-2026-03). Every other text-like form element uses the same values.
 - `size` accepts `InputFieldSize`: `'small' | 'default' | 'large'`. Its height,
   font size and line height are `h-9 text-sm leading-5`, `h-11 text-sm leading-5`
   and `h-14 text-base leading-6`, respectively.

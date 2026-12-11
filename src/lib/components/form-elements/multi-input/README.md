@@ -51,6 +51,9 @@ keyboard reorder, `maxItems` cap, read-only branch) and a flat array value contr
   (byte-for-byte the input-field visual contract). The first row carries
   `id=inputId()` so the label's `for` resolves; other rows are named through
   `aria-label` only (`Value {0}` / label + position).
+- **Surface** — the row input follows the text-input reference: `dark:bg-gray-900` enabled,
+  `dark:bg-gray-800` disabled, `bg-transparent` in light. Each state branch carries its own
+  background so the disabled entry always wins over the enabled one (BUG-10-12-2026-03).
 - **Focus** — the row input keeps ONE focus indicator (text-field pattern,
   TICKET-10-12-2026-01): `focus:outline-hidden`, strong border
   `focus:border-primary-500` / `dark:focus:border-primary-300`, `focus:ring-3` glow

@@ -27,12 +27,12 @@ export const SELECT_SEARCH_THRESHOLD = 6;
  * @property {string} comboOpen - Stacking raise appended to `combo` while the panel is open.
  * @property {string} trigger - Layout classes appended to the form-field classes of the trigger.
  * @property {string} triggerClearable - Right padding appended to the trigger while the clear button shows.
- * @property {string} ionicTrigger - Classes of the `ion-select` trigger of the Ionic branch: the `dcf-select` marker read by the stylesheet overrides and the focus outline. Keyboard focus lands on a button inside the element's shadow root, so the host outlines on `focus-within`.
+ * @property {string} ionicTrigger - Classes of the `ion-select` trigger of the Ionic branch: the `dcf-select` marker read by the stylesheet overrides and the focus outline. Keyboard focus lands on a button inside the element's shadow root, so the host outlines on `focus-within` — per `decaf-angular-styling`, the ionicTrigger is one of the controls that KEEP their outline.
  * @property {string} triggerText - Selected label inside the trigger.
  * @property {string} placeholder - Placeholder text inside the trigger.
  * @property {string} chevron - Chevron icon classes; `chevronOpen` is appended when open.
  * @property {string} chevronOpen - Rotation applied to the chevron while the panel is open.
- * @property {string} chevronIcon - Classes of the select's `ngx-decaf-icon` chevron (the `chevron` slot, a font glyph class, stays for the multi-select).
+ * @property {string} chevronIcon - Classes of the select's `ngx-decaf-icon` chevron (the `chevron` slot, a font glyph class, stays for the multi-select). Its `z-10` keeps it above the `ion-select` host, which Ionic paints as a positioned element with `z-index: 2`: without it the opaque ion surface covers the chevron in dark mode.
  * @property {string} dropdown - Options panel; callers append their own scrolling rules.
  * @property {string} dropdownGap - Offset between the trigger and the panel of the select.
  * @property {string} search - Wrapper of the search box.
@@ -109,7 +109,7 @@ export const selectTheme: ISelectTheme = {
     'ti ti-chevron-down shrink-0 text-base text-primary-shade dark:text-primary-tint transition-transform motion-reduce:transition-none',
   chevronOpen: 'rotate-180',
   chevronIcon:
-    'pointer-events-none absolute right-3 top-1/2 inline-flex shrink-0 -translate-y-1/2 text-primary-shade dark:text-primary-tint transition-transform motion-reduce:transition-none',
+    'pointer-events-none absolute right-3 top-1/2 z-10 inline-flex shrink-0 -translate-y-1/2 text-primary-shade dark:text-primary-tint transition-transform motion-reduce:transition-none',
   dropdown:
     'absolute left-0 z-40 w-full bg-white rounded-lg shadow-lg border border-gray-200 top-full dark:bg-gray-900 dark:border-gray-700 forced-colors:border-[CanvasText]',
   dropdownGap: 'mt-1',

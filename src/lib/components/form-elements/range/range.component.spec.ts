@@ -62,6 +62,16 @@ describe('DcfRangeComponent', () => {
     expect(rangeTheme.disabled.split(' ').every((className) => input.classList.contains(className))).toBe(true);
   });
 
+  it('renders the keyboard focus indicator from the theme slot', () => {
+    const input = rangeInput();
+    expect(rangeTheme.focus.split(' ').every((className) => input.classList.contains(className))).toBe(true);
+    input.focus();
+    fixture.detectChanges();
+    expect(input.className).toContain('focus-visible:outline-2');
+    expect(input.className).toContain('focus-visible:outline-primary-shade');
+    expect(input.className).toContain('dark:focus-visible:outline-primary-tint');
+  });
+
   it('reflects model value and range constraints in the native input', () => {
     fixture.componentRef.setInput('min', 10);
     fixture.componentRef.setInput('max', 90);

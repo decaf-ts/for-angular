@@ -44,8 +44,11 @@ for dynamic rendering via `@Dynamic()`.
 - **Focus** — the trigger keeps ONE focus indicator (text-field pattern,
   TICKET-10-12-2026-01): `focus:outline-hidden`, strong border
   `focus:border-primary-500` / `dark:focus:border-primary-300`, `focus:ring-3` glow
-  (`focus:ring-primary-500/10`). Do not reintroduce a `focus-visible` outline on the
-  bordered trigger (double indicator).
+  (`focus:ring-primary-500/20`). The `role="combobox"` element IS the bordered trigger
+  box, so the `focus:` classes paint on the element that receives focus; do not wrap it
+  in a second focusable div (a ring on a child never matches while its parent holds
+  focus). Do not reintroduce a `focus-visible` outline on the bordered trigger (double
+  indicator), and keep `tabindex` at `-1` while disabled.
 - `selectedValuesText` uses the dropdown's option labels for editable and read-only
   chips. With `translatable` enabled, chips update when the language changes. With
   it disabled, chips show literal option text. Unknown values render no chip text.

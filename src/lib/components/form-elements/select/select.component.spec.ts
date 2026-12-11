@@ -943,6 +943,19 @@ describe('DcfSelectComponent', () => {
       expect(chevron().classList.contains(selectTheme.chevronOpen)).toBe(true);
     });
 
+    it('keeps the overlay chevron above the ion-select host, which Ionic paints with z-index 2', () => {
+      // The ion branch renders the chevron as a sibling of ion-select; without a z-index the
+      // opaque ion surface covers it in dark mode (BUG-10-12-2026-03).
+      expect(selectTheme.chevronIcon.split(' ')).toContain('z-10');
+    });
+
+    it('keeps the focus outline on the ion branch, one of the controls the styling skill excludes', () => {
+      // decaf-angular-styling: the select ionicTrigger KEEPS its outline (focus lands in the shadow root).
+      expect(selectTheme.ionicTrigger).toContain('dcf-select');
+      expect(selectTheme.ionicTrigger).toContain('focus-within:outline-2');
+      expect(selectTheme.ionicTrigger).toContain('focus-within:outline-primary-shade');
+    });
+
     it('should render the hint with the theme classes when provided', () => {
       fixture.componentRef.setInput('hint', 'Pick a country');
       fixture.detectChanges();

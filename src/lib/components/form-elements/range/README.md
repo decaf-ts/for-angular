@@ -53,6 +53,11 @@ component model stays numeric.
   standalone sliders render the shared alert, while CRUD-field wrappers render that alert.
 - Fill and thumb colors: light uses `primary-500`, dark mode brightens to `primary-400` with a
   `gray-700` remainder (`.dcf-palette-dark` on the input element is the dark trigger).
+- **Focus** — the native range has no border to highlight, so it uses the same shared outline as
+  the other custom-drawn controls (checkbox/radio): `rangeTheme.focus` carries
+  `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-shade`
+  / `dark:focus-visible:outline-primary-tint`. Do not rely on the browser default outline
+  (1 px `auto` in the current colour) and do not stack a ring on top of it.
 - The range track is FILLED: a `background-image` gradient covers the track with the primary
   color up to the thumb and the neutral palette after it, driven by the `--dcf-range-fill`
   custom property computed from `value/min/max` (clamped 0-100%, `'0%'` when disabled or with

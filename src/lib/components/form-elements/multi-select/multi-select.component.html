@@ -55,7 +55,7 @@
             [attr.aria-activedescendant]="
               isOpen() ? inputId() + '-option-' + activeIndex() : null
             "
-            tabindex="0"
+            [attr.tabindex]="disabled() ? -1 : 0"
             (click)="toggleDropdown()"
             (keydown.enter)="handleTriggerEnter($event)"
             (keydown.space)="$event.preventDefault(); toggleDropdown()"
@@ -65,81 +65,76 @@
             (keydown.end)="
               $event.preventDefault(); setActive((options() ?? []).length - 1)
             "
-            class="w-full"
+            [class]="triggerClasses"
           >
-            <div [class]="triggerClasses">
-              <div [class]="theme.chipsWrap">
-                @if (selectedValuesText.length > 0) {
-                  @for (
-                    text of selectedValuesText;
-                    track $index;
-                    let i = $index
-                  ) {
-                    <div [class]="theme.chip">
-                      <span [class]="theme.chipText">
-                        {{ text }}
-                      </span>
-                      @if (!disabled() && !readonly()) {
-                        <div [class]="theme.chipRemoveWrap">
-                          <div
-                            role="button"
-                            tabindex="0"
-                            [attr.aria-label]="
-                              'component.multi_select.remove_option' | translate
-                            "
-                            (click)="
-                              removeOption(selectedOptions()[i]);
-                              $event.stopPropagation()
-                            "
-                            (keydown.enter)="
-                              removeOption(selectedOptions()[i]);
-                              $event.stopPropagation()
-                            "
-                            (keydown.space)="
-                              $event.preventDefault();
-                              removeOption(selectedOptions()[i]);
-                              $event.stopPropagation()
-                            "
-                            [class]="
-                              theme.chipRemove +
-                              ' dcf-touch-target-hit'
-                            "
-                          >
-                            <span
-                              aria-hidden="true"
-                              [class]="theme.chipRemoveIcon"
-                            ></span>
-                          </div>
+            <div [class]="theme.chipsWrap">
+              @if (selectedValuesText.length > 0) {
+                @for (
+                  text of selectedValuesText;
+                  track $index;
+                  let i = $index
+                ) {
+                  <div [class]="theme.chip">
+                    <span [class]="theme.chipText">
+                      {{ text }}
+                    </span>
+                    @if (!disabled() && !readonly()) {
+                      <div [class]="theme.chipRemoveWrap">
+                        <div
+                          role="button"
+                          tabindex="0"
+                          [attr.aria-label]="
+                            'component.multi_select.remove_option' | translate
+                          "
+                          (click)="
+                            removeOption(selectedOptions()[i]);
+                            $event.stopPropagation()
+                          "
+                          (keydown.enter)="
+                            removeOption(selectedOptions()[i]);
+                            $event.stopPropagation()
+                          "
+                          (keydown.space)="
+                            $event.preventDefault();
+                            removeOption(selectedOptions()[i]);
+                            $event.stopPropagation()
+                          "
+                          [class]="theme.chipRemove + ' dcf-touch-target-hit'"
+                        >
+                          <span
+                            aria-hidden="true"
+                            [class]="theme.chipRemoveIcon"
+                          ></span>
                         </div>
-                      }
-                    </div>
-                  }
-                } @else {
-                  <span [class]="theme.placeholder">
-                    {{
-                      placeholder()
-                        ? (placeholder() | translate)
-                        : ('common.select' | translate)
-                    }}
-                  </span>
+                      </div>
+                    }
+                  </div>
                 }
-              </div>
-              <div [class]="theme.chevronWrap">
-                <button
-                  type="button"
-                  (click)="toggleDropdown(); $event.stopPropagation()"
-                  [class]="theme.chevronButton"
-                  [attr.aria-label]="
-                    'component.multi_select.toggle_options' | translate
-                  "
-                  [attr.aria-expanded]="isOpen()"
-                >
-                  <span
-                    aria-hidden="true"
-                    [class]="chevronClasses"
-                  ></span>
-                </button>
-              </div>
+              } @else {
+                <span [class]="theme.placeholder">
+                  {{
+                    placeholder()
+                      ? (placeholder() | translate)
+                      : ('common.select' | translate)
+                  }}
+                </span>
+              }
+            </div>
+            <div [class]="theme.chevronWrap">
+              <button
+                type="button"
+                (click)="toggleDropdown(); $event.stopPropagation()"
+                [class]="theme.chevronButton"
+                [attr.aria-label]="
+                  'component.multi_select.toggle_options' | translate
+                "
+                [attr.aria-expanded]="isOpen()"
+              >
+                <span
+                  aria-hidden="true"
+                  [class]="chevronClasses"
+                ></span>
+              </button>
             </div>
           </div>
           @if (isOpen()) {
@@ -233,7 +228,7 @@
             [attr.aria-activedescendant]="
               isOpen() ? inputId() + '-option-' + activeIndex() : null
             "
-            tabindex="0"
+            [attr.tabindex]="disabled() ? -1 : 0"
             (click)="toggleDropdown()"
             (keydown.enter)="handleTriggerEnter($event)"
             (keydown.space)="$event.preventDefault(); toggleDropdown()"
@@ -243,81 +238,76 @@
             (keydown.end)="
               $event.preventDefault(); setActive((options() ?? []).length - 1)
             "
-            class="w-full"
+            [class]="triggerClasses"
           >
-            <div [class]="triggerClasses">
-              <div [class]="theme.chipsWrap">
-                @if (selectedValuesText.length > 0) {
-                  @for (
-                    text of selectedValuesText;
-                    track $index;
-                    let i = $index
-                  ) {
-                    <div [class]="theme.chip">
-                      <span [class]="theme.chipText">
-                        {{ text }}
-                      </span>
-                      @if (!disabled() && !readonly()) {
-                        <div [class]="theme.chipRemoveWrap">
-                          <div
-                            role="button"
-                            tabindex="0"
-                            [attr.aria-label]="
-                              'component.multi_select.remove_option' | translate
-                            "
-                            (click)="
-                              removeOption(selectedOptions()[i]);
-                              $event.stopPropagation()
-                            "
-                            (keydown.enter)="
-                              removeOption(selectedOptions()[i]);
-                              $event.stopPropagation()
-                            "
-                            (keydown.space)="
-                              $event.preventDefault();
-                              removeOption(selectedOptions()[i]);
-                              $event.stopPropagation()
-                            "
-                            [class]="
-                              theme.chipRemove +
-                              ' dcf-touch-target-hit'
-                            "
-                          >
-                            <span
-                              aria-hidden="true"
-                              [class]="theme.chipRemoveIcon"
-                            ></span>
-                          </div>
+            <div [class]="theme.chipsWrap">
+              @if (selectedValuesText.length > 0) {
+                @for (
+                  text of selectedValuesText;
+                  track $index;
+                  let i = $index
+                ) {
+                  <div [class]="theme.chip">
+                    <span [class]="theme.chipText">
+                      {{ text }}
+                    </span>
+                    @if (!disabled() && !readonly()) {
+                      <div [class]="theme.chipRemoveWrap">
+                        <div
+                          role="button"
+                          tabindex="0"
+                          [attr.aria-label]="
+                            'component.multi_select.remove_option' | translate
+                          "
+                          (click)="
+                            removeOption(selectedOptions()[i]);
+                            $event.stopPropagation()
+                          "
+                          (keydown.enter)="
+                            removeOption(selectedOptions()[i]);
+                            $event.stopPropagation()
+                          "
+                          (keydown.space)="
+                            $event.preventDefault();
+                            removeOption(selectedOptions()[i]);
+                            $event.stopPropagation()
+                          "
+                          [class]="theme.chipRemove + ' dcf-touch-target-hit'"
+                        >
+                          <span
+                            aria-hidden="true"
+                            [class]="theme.chipRemoveIcon"
+                          ></span>
                         </div>
-                      }
-                    </div>
-                  }
-                } @else {
-                  <span [class]="theme.placeholder">
-                    {{
-                      placeholder()
-                        ? (placeholder() | translate)
-                        : ('common.select' | translate)
-                    }}
-                  </span>
+                      </div>
+                    }
+                  </div>
                 }
-              </div>
-              <div [class]="theme.chevronWrap">
-                <button
-                  type="button"
-                  (click)="toggleDropdown(); $event.stopPropagation()"
-                  [class]="theme.chevronButton"
-                  [attr.aria-label]="
-                    'component.multi_select.toggle_options' | translate
-                  "
-                  [attr.aria-expanded]="isOpen()"
-                >
-                  <span
-                    aria-hidden="true"
-                    [class]="chevronClasses"
-                  ></span>
-                </button>
-              </div>
+              } @else {
+                <span [class]="theme.placeholder">
+                  {{
+                    placeholder()
+                      ? (placeholder() | translate)
+                      : ('common.select' | translate)
+                  }}
+                </span>
+              }
+            </div>
+            <div [class]="theme.chevronWrap">
+              <button
+                type="button"
+                (click)="toggleDropdown(); $event.stopPropagation()"
+                [class]="theme.chevronButton"
+                [attr.aria-label]="
+                  'component.multi_select.toggle_options' | translate
+                "
+                [attr.aria-expanded]="isOpen()"
+              >
+                <span
+                  aria-hidden="true"
+                  [class]="chevronClasses"
+                ></span>
+              </button>
             </div>
           </div>
           @if (isOpen()) {

@@ -18,7 +18,9 @@ import { selectTheme } from '../select/theme';
  * @property {string} row - Control row of each rendering branch.
  * @property {string} dropdownWrap - Positioning wrapper of the trigger and dropdown panel.
  * @property {string} triggerCol - Column wrapper holding the trigger and the dropdown panel.
- * @property {string} triggerWrap - Click/keyboard target wrapping the trigger box.
+ * @property {string} triggerWrap - Width/focus target appended to the trigger box: the box itself
+ * is the `role="combobox"` element, because focus rings only paint on the element that receives
+ * focus (`focus:` on a child never matches when its parent is the focused one).
  * @property {Readonly<Record<'base' | 'disabled' | 'error' | 'default', string>>} trigger - Trigger
  * box classes; `base` is always applied and exactly one state entry is appended.
  * @property {string} chipsWrap - Chip container inside the trigger box.
@@ -94,9 +96,9 @@ export const multiSelectTheme: IMultiSelectTheme = {
     disabled:
       'bg-gray-100 opacity-50 text-gray-500 border-gray-300 cursor-not-allowed dark:bg-gray-800 dark:border-gray-700',
     error:
-      'border-error-500 focus:outline-hidden focus:border-error-300 focus:ring-3 focus:ring-error-500/10 dark:bg-gray-900 dark:border-error-500',
+      'border-error-500 focus:outline-hidden focus:border-error-300 focus:ring-3 focus:ring-error-500/20 dark:bg-gray-900 dark:border-error-500',
     default:
-      'border-gray-300 bg-transparent cursor-pointer focus:outline-hidden focus:border-primary-500 focus:ring-3 focus:ring-primary-500/10 dark:border-gray-700 dark:bg-gray-900 dark:focus:border-primary-300',
+      'border-gray-300 bg-transparent cursor-pointer focus:outline-hidden focus:border-primary-500 focus:ring-3 focus:ring-primary-500/20 dark:border-gray-700 dark:bg-gray-900 dark:focus:border-primary-300',
   },
   chipsWrap: 'flex flex-wrap flex-auto items-center gap-1.5',
   chip: 'group flex items-center justify-center rounded-md bg-gray-100 py-0.5 pl-2 pr-1 text-xs text-gray-800 dark:bg-gray-800 dark:text-white/90',
