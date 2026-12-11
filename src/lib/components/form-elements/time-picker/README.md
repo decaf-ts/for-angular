@@ -63,8 +63,9 @@ export class DcfTimePickerComponent extends DcfFormFieldDirective
 - **Sprite icons, not font glyphs**: the clock and clear mark are `ngx-decaf-icon`
   elements (`clock` / `x`); the `ti ti-*` webfont is not loaded. Both anchor to
   `theme.inputWrap` (control only), so a hint/error line below never shifts them.
-- **Error message**: while `error() && !inCrudField` the shared
-  `ngx-decaf-field-error` renders it; otherwise the neutral hint renders.
+- **Error message**: No error message is rendered by this element: inside a CRUD field
+  `ngx-decaf-crud-field` shows it, standalone nothing is shown. The hint stays visible
+  while `error()` is set.
 - **`handleClearValue` is overridden** to also call `flatpickrInstance.clear()` after the
   inherited model/control reset.
 - **Cleanup**: `ngOnDestroy` destroys the Flatpickr instance before delegating to

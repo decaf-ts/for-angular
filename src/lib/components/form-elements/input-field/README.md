@@ -47,9 +47,9 @@ This is the workhorse input the CRUD field adapter dispatches to for the default
   `group` makes the icon drop as soon as an error/hint line renders below the input.
 - Icons are `ngx-decaf-icon` sprite icons (`x`), not `ti ti-*` font glyphs: this app
   does not load the icon webfont, so a glyph span is an invisible zero-size box.
-- While `error() && !inCrudField` the shared `ngx-decaf-field-error` renders the message
-  (same component/palette/weight as every other form element); otherwise `theme.hint`
-  renders. Inside a CRUD field the message belongs to `ngx-decaf-crud-field`.
+- No error message is rendered by this element: inside a CRUD field
+  `ngx-decaf-crud-field` shows it, standalone nothing is shown. The `theme.hint` stays visible
+  while `error()` is set.
 - Surface contract (this control is the library reference): `dark:bg-gray-900` when
   enabled and `dark:bg-gray-800` when disabled, `bg-transparent` in light. The dark
   surface lives in each STATE branch, never in the base list: a background in the base

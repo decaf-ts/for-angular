@@ -8,9 +8,9 @@
  */
 import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
 
-import '../../kanban/components/kanban-board/kanban-board.component';
+import { DcfKanbanBoardComponent } from '../../kanban/components/kanban-board/kanban-board.component';
 import { uichild, uielement, uilayout, uilayoutprop, uionclick, uionrender } from '@decaf-ts/ui-decorators';
-import '../../lib/components/section/section.component';
+import { DcfSectionComponent } from '../../lib/components/section/section.component';
 import { KanbanHandler } from '../handlers/KanbanHandler';
 
 interface KanbanTask {
@@ -88,6 +88,14 @@ export class KanbanFilterModel extends Model {
 @uilayout('ngx-decaf-section', true)
 @model()
 export class KanbanPageModel extends Model {
+  /**
+   * @description Components this route renders by tag that are not served at boot: the board and
+   * `section`, both outside the boot barrel. The rendering engine does not read this property; the
+   * reference keeps each component's import alive, so evaluating this module runs its `@Dynamic()`
+   * and registers its selector.
+   */
+  static ngxProviders = [DcfSectionComponent, DcfKanbanBoardComponent];
+
   constructor(args: ModelArg<KanbanPageModel> = {}) {
     super(args);
   }

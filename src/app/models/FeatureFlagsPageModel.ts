@@ -5,7 +5,7 @@
  */
 import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
 import { uichild, uielement, uilayout, uilayoutprop, uionclick, uionrender } from '@decaf-ts/ui-decorators';
-import '../../lib/components/section/section.component';
+import { DcfSectionComponent } from '../../lib/components/section/section.component';
 import { FeatureFlagsHandler } from '../handlers/FeatureFlagsHandler';
 
 const RESULT_BADGE_CLASSES =
@@ -481,6 +481,14 @@ export class FeatureFlagsEvaluationSectionModel extends Model {
 @uilayout('ngx-decaf-section', true, 1, { gap: 'small' })
 @model()
 export class FeatureFlagsPageModel extends Model {
+  /**
+   * @description Component this route renders by tag that is not served at boot: `section`, outside
+   * the boot barrel. The rendering engine does not read this property; the reference keeps the
+   * component's import alive, so evaluating this module runs its `@Dynamic()` and registers its
+   * selector.
+   */
+  static ngxProviders = [DcfSectionComponent];
+
   constructor(args: ModelArg<FeatureFlagsPageModel> = {}) {
     super(args);
   }

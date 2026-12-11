@@ -77,7 +77,7 @@ Registered for dynamic rendering via `@Dynamic()`.
    renders the other branch — keep the guards aligned if either changes.
 3. The calendar icon and clear button anchor to `theme.inputWrap`, never to the outer
    `group`: the group also holds the hint, so `top-1/2` there shifts the icons down as
-   soon as the error message renders.
+   soon as the hint renders.
 
 ## Testing
 

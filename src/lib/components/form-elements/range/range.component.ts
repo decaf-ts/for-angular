@@ -11,7 +11,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { DcfFormSelectorFieldDirective } from '../../../directives/form-selector-field/form-selector-field.directive';
 import { Dynamic } from '../../../engine/decorators';
 import { DcfFieldErrorComponent } from '../error-message/error.component';
-import { DcfLabelComponent } from '../label/label.component';
+import { labelTheme } from '../label/theme';
 import type { IRangeTheme, RangeSize } from './theme';
 import { rangeTheme } from './theme';
 
@@ -29,7 +29,7 @@ import { rangeTheme } from './theme';
 @Dynamic()
 @Component({
   selector: 'ngx-decaf-range',
-  imports: [CommonModule, ReactiveFormsModule, TranslatePipe, DcfFieldErrorComponent, DcfLabelComponent],
+  imports: [CommonModule, ReactiveFormsModule, TranslatePipe, DcfFieldErrorComponent],
   templateUrl: './range.component.html',
   styleUrl: './range.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -43,6 +43,16 @@ export class DcfRangeComponent extends DcfFormSelectorFieldDirective {
    */
   protected override get theme(): IRangeTheme {
     return rangeTheme;
+  }
+
+  /**
+   * @description Classes of the required asterisk.
+   * @summary Reuses the shared label theme so the range marks required fields like the other fields.
+   * @type {string}
+   * @memberOf DcfRangeComponent
+   */
+  protected get requiredMarkClass(): string {
+    return labelTheme.requiredMark;
   }
 
   /**

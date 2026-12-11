@@ -75,13 +75,12 @@ describe('DcfTextAreaComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('Max 200 chars');
   });
 
-  it('renders the shared field error instead of the neutral hint when invalid', () => {
+  it('keeps the hint and renders no field error when invalid', () => {
     fixture.componentRef.setInput('error', true);
-    fixture.componentRef.setInput('hint', 'This field is required');
+    fixture.componentRef.setInput('hint', 'Max 200 chars');
     fixture.detectChanges();
-    const error = fixture.nativeElement.querySelector('ngx-decaf-field-error') as HTMLElement;
-    expect(error).toBeTruthy();
-    expect(error.textContent).toContain('This field is required');
+    expect(fixture.nativeElement.querySelector('ngx-decaf-field-error')).toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('Max 200 chars');
   });
 
   it('applies disabled classes via elementClass', () => {
@@ -179,7 +178,7 @@ describe('DcfTextAreaComponent', () => {
       expectSlotRendered(textAreaTheme.clearIcon);
     });
 
-    it('renders the neutral hint palette and swaps it for the shared field error when invalid', () => {
+    it('keeps the neutral hint slot and renders no field error when invalid', () => {
       fixture.componentRef.setInput('hint', 'Max 200 chars');
       fixture.detectChanges();
       expectSlotRendered(textAreaTheme.hint);
@@ -187,7 +186,8 @@ describe('DcfTextAreaComponent', () => {
 
       fixture.componentRef.setInput('error', true);
       fixture.detectChanges();
-      expect(fixture.nativeElement.querySelector('ngx-decaf-field-error')).toBeTruthy();
+      expect(fixture.nativeElement.querySelector('ngx-decaf-field-error')).toBeNull();
+      expectSlotRendered(textAreaTheme.hint);
     });
   });
 });

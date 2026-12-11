@@ -11,7 +11,6 @@ import { TranslateModule } from '@ngx-translate/core';
 import { DcfFormSelectorFieldDirective } from '../../../directives/form-selector-field/form-selector-field.directive';
 import { Dynamic } from '../../../engine/decorators';
 
-import { DcfFieldErrorComponent } from '../error-message/error.component';
 import { DcfLabelComponent } from '../label/label.component';
 import type { ICheckboxTheme } from './theme';
 import { checkboxTheme } from './theme';
@@ -40,7 +39,7 @@ import { checkboxTheme } from './theme';
 @Dynamic()
 @Component({
   selector: 'ngx-decaf-checkbox',
-  imports: [CommonModule, ReactiveFormsModule, TranslateModule, DcfLabelComponent, DcfFieldErrorComponent],
+  imports: [CommonModule, ReactiveFormsModule, TranslateModule, DcfLabelComponent],
   templateUrl: './checkbox.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

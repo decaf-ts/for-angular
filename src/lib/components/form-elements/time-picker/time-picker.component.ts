@@ -21,7 +21,6 @@ import { Dynamic } from '../../../engine/decorators';
 import { DcfFormFieldDirective } from '../../../directives/form-field/form-field.directive';
 
 import { DcfIconComponent } from '../../icon/icon.component';
-import { DcfFieldErrorComponent } from '../error-message/error.component';
 import { DcfLabelComponent } from '../label/label.component';
 import { timePickerTheme } from './theme';
 import type { ITimePickerTheme } from './theme';
@@ -54,7 +53,6 @@ import type { ITimePickerTheme } from './theme';
     ReactiveFormsModule,
     TranslateModule,
     DcfLabelComponent,
-    DcfFieldErrorComponent,
     DcfIconComponent,
   ],
   templateUrl: './time-picker.component.html',

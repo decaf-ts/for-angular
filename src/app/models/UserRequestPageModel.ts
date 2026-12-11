@@ -7,10 +7,8 @@
  */
 import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
 import { uielement, uilayout, uilayoutprop, uionclick, uionrender } from '@decaf-ts/ui-decorators';
-// Not exported by the primary barrel: evaluating the module directly is what registers
-// ngx-decaf-section and ngx-decaf-crud-wizard (the handler opens the wizard modal by tag).
-import '../../lib/components/crud-wizard/crud-wizard.component';
-import '../../lib/components/section/section.component';
+import { DcfCrudWizardComponent } from '../../lib/components/crud-wizard/crud-wizard.component';
+import { DcfSectionComponent } from '../../lib/components/section/section.component';
 import { USER_REQUEST_OUTPUT_CLASS, UserRequestPageHandler } from '../handlers/UserRequestPageHandler';
 
 /**
@@ -22,6 +20,15 @@ import { USER_REQUEST_OUTPUT_CLASS, UserRequestPageHandler } from '../handlers/U
 @uilayout('ngx-decaf-section', true)
 @model()
 export class UserRequestPageModel extends Model {
+  /**
+   * @description Components this route renders by tag that are not served at boot: `section` and
+   * `crud-wizard` (the root tag of `UserDataForm`, which the handler opens inside the modal), both
+   * outside the boot barrel. The rendering engine does not read this property; the reference keeps
+   * each component's import alive, so evaluating this module runs its `@Dynamic()` and registers
+   * its selector.
+   */
+  static ngxProviders = [DcfSectionComponent, DcfCrudWizardComponent];
+
   constructor(args: ModelArg<UserRequestPageModel> = {}) {
     super(args);
   }

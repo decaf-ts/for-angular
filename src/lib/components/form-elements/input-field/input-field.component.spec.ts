@@ -239,13 +239,12 @@ describe('DcfInputFieldComponent', () => {
       expectSlotRendered(inputFieldTheme.hint);
     });
 
-    it('renders the shared field error instead of the neutral hint when invalid', () => {
+    it('keeps the hint and renders no field error when invalid', () => {
       fixture.componentRef.setInput('hint', 'Invalid value');
       fixture.componentRef.setInput('error', true);
       fixture.detectChanges();
-      const error = fixture.nativeElement.querySelector('ngx-decaf-field-error');
-      expect(error).toBeTruthy();
-      expect(error.textContent).toContain('Invalid value');
+      expect(fixture.nativeElement.querySelector('ngx-decaf-field-error')).toBeNull();
+      expect(fixture.nativeElement.textContent).toContain('Invalid value');
     });
   });
 });

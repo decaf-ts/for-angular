@@ -9,7 +9,8 @@ import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
 
 import type { GanttConfig, GanttViewScale } from '../../gantt/components/gantt/theme';
 import { HTML5InputTypes, uichild, uielement, uilayout, uilayoutprop, uionrender } from '@decaf-ts/ui-decorators';
-import '../../lib/components/section/section.component';
+import { DcfGanttComponent } from '../../gantt/components/gantt/gantt.component';
+import { DcfSectionComponent } from '../../lib/components/section/section.component';
 import { GanttHandler } from '../handlers/GanttHandler';
 
 /** @description Demo task row the config accessors read. */
@@ -120,6 +121,14 @@ export class GanttControlsModel extends Model {
 @uilayout('ngx-decaf-section', true)
 @model()
 export class GanttPageModel extends Model {
+  /**
+   * @description Components this route renders by tag that are not served at boot: `section` and the
+   * `src/gantt` chart, both outside the boot barrel. The rendering engine does not read this
+   * property; the reference keeps each component's import alive, so evaluating this module runs its
+   * `@Dynamic()` and registers its selector.
+   */
+  static ngxProviders = [DcfSectionComponent, DcfGanttComponent];
+
   constructor(args: ModelArg<GanttPageModel> = {}) {
     super(args);
   }

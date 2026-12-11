@@ -17,7 +17,7 @@ import {
   uisteppedmodel,
 } from '@decaf-ts/ui-decorators';
 
-import '../../lib/components/crud-wizard/crud-wizard.component';
+import { DcfCrudWizardComponent } from '../../lib/components/crud-wizard/crud-wizard.component';
 import { StepsFormHandler } from '../handlers/StepsFormHandler';
 import { CategoryModel } from '../models/CategoryModel';
 
@@ -42,6 +42,14 @@ import { CategoryModel } from '../models/CategoryModel';
 })
 @model()
 export class SteppedForm extends Model {
+  /**
+   * @description Component this form renders by tag that is not served at boot: the wizard, outside
+   * the boot barrel. The rendering engine does not read this property; the reference keeps the
+   * component's import alive, so evaluating this module runs its `@Dynamic()` and registers its
+   * selector.
+   */
+  static ngxProviders = [DcfCrudWizardComponent];
+
   /** @description Step 1 nested category group rendered inside a bordered fieldset. */
   @uilayoutprop(2, 1)
   @uipageprop(1)

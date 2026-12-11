@@ -85,9 +85,9 @@ export class DcfRadioComponent extends DcfFormSelectorFieldDirective { ... }
 - **Form integration**: `formControl`/`formGroup` inputs come from
   `DcfFormFieldDirective`; when a parent FormGroup resolves, the group branch wraps the
   options in `[formGroup]`. Error/success states sync from control status events.
-- **Error message**: while `error() && !inCrudField` the shared
-  `ngx-decaf-field-error` renders the message (identical to every other form element);
-  otherwise the per-mode `theme.hint` entry renders.
+- **Error message**: No error message is rendered by this element: inside a CRUD field
+  `ngx-decaf-crud-field` shows it, standalone nothing is shown. The `theme.hint` entry stays visible
+  while `error()` is set.
 - **Checkbox/switcher modes reuse the checkbox theme**, including `modeCheckIcon`, which
   is keyed by `color`: the gray mode fills the box with a light neutral in dark mode, so
   its glyph inverts (`dark:text-gray-900`) while the blue glyph stays white.

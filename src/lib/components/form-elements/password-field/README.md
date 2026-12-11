@@ -64,8 +64,9 @@ defaults for password semantics. Registered for dynamic rendering via `@Dynamic(
    wrapper that contains only the control. Anchored to the outer `group`, its `top-1/2`
    centres on control + hint, so the eye drops out of vertical centre exactly in the
    error state (BUG item 5).
-4. While `error() && !inCrudField` the shared `ngx-decaf-field-error` renders the
-   message (identical everywhere); otherwise the neutral `theme.hint` renders.
+4. No error message is rendered by this element: inside a CRUD field
+   `ngx-decaf-crud-field` shows it, standalone nothing is shown. The `theme.hint` stays visible
+   while `error()` is set.
 
 ## Testing
 

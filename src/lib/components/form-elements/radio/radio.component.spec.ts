@@ -617,4 +617,12 @@ describe('DcfRadioComponent', () => {
       });
     });
   });
+
+  it('keeps the hint and renders no field error when invalid', () => {
+    fixture.componentRef.setInput('hint', 'Some hint');
+    fixture.componentRef.setInput('error', true);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('ngx-decaf-field-error')).toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('Some hint');
+  });
 });

@@ -16,9 +16,10 @@ import {
   uionclick,
   uionrender,
 } from '@decaf-ts/ui-decorators';
+import { DcfBarcodeComponent } from '../../barcode/components/barcode/barcode.component';
 import { BarcodeTypes } from '../../barcode/barcode-renderer/constants';
 import type { BarcodeType } from '../../barcode/barcode-renderer/types';
-import '../../lib/components/section/section.component';
+import { DcfSectionComponent } from '../../lib/components/section/section.component';
 import { BarcodeHandler } from '../handlers/BarcodeHandler';
 
 /** @description Payload the demo starts with and resets to. */
@@ -130,6 +131,8 @@ export class BarcodePreviewModel extends Model {
 @uilayout('ngx-decaf-section', true, 1, { match: true, gap: 'small' })
 @model()
 export class BarcodePageModel extends Model {
+  static ngxProviders = [DcfSectionComponent, DcfBarcodeComponent];
+
   constructor(args: ModelArg<BarcodePageModel> = {}) {
     super(args);
   }

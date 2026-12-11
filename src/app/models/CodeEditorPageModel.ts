@@ -17,7 +17,8 @@ import {
   uionclick,
   uionrender,
 } from '@decaf-ts/ui-decorators';
-import '../../lib/components/section/section.component';
+import { DcfCodeEditorComponent } from '../../code-editor/components/code-editor/code-editor.component';
+import { DcfSectionComponent } from '../../lib/components/section/section.component';
 import { CODE_EDITOR_SNIPPETS, CodeEditorHandler } from '../handlers/CodeEditorHandler';
 
 /** @description Available modes for the editor selector. */
@@ -216,6 +217,14 @@ export class CodeEditorStatusModel extends Model {
 @uilayout('ngx-decaf-section', true, 1, { match: false, centered: false, gap: 'small' })
 @model()
 export class CodeEditorPageModel extends Model {
+  /**
+   * @description Components this route renders by tag that are not served at boot: `section` and the
+   * `src/code-editor` editor, both outside the boot barrel. The rendering engine does not read this
+   * property; the reference keeps each component's import alive, so evaluating this module runs its
+   * `@Dynamic()` and registers its selector.
+   */
+  static ngxProviders = [DcfSectionComponent, DcfCodeEditorComponent];
+
   constructor(args: ModelArg<CodeEditorPageModel> = {}) {
     super(args);
   }

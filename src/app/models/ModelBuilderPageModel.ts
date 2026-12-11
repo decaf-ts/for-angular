@@ -8,12 +8,7 @@
  */
 import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
 import { uimodel } from '@decaf-ts/ui-decorators';
-
-// Evaluating this module runs the model-builder's `@Dynamic()` and registers
-// `ngx-decaf-model-builder`. The primary barrel does not export `./components/builders` and the
-// `/builders` entry exports the dashboard builder only, so this deep source import is the only
-// registration path.
-import '../../lib/components/builders/model/model-builder.component';
+import { DcfModelBuilderComponent } from '../../lib/components/builders/model/model-builder.component';
 
 /**
  * Root model for the model-builder route.
@@ -22,6 +17,15 @@ import '../../lib/components/builders/model/model-builder.component';
 @uimodel('ngx-decaf-model-builder', { operation: 'read' })
 @model()
 export class ModelBuilderPageModel extends Model {
+  /**
+   * @description Component this route renders by tag that is not served at boot: the model builder,
+   * outside the boot barrel (the primary barrel does not export `./components/builders` and the
+   * `/builders` entry exports the dashboard builder only). The rendering engine does not read this
+   * property; the reference keeps the component's import alive, so evaluating this module runs its
+   * `@Dynamic()` and registers `ngx-decaf-model-builder`.
+   */
+  static ngxProviders = [DcfModelBuilderComponent];
+
   constructor(args: ModelArg<ModelBuilderPageModel> = {}) {
     super(args);
   }

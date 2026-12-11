@@ -11,6 +11,7 @@ import { CrudOperations, OperationKeys } from '@decaf-ts/db-decorators';
 import { Model } from '@decaf-ts/decorator-validation';
 import { ComponentEventNames, FieldDefinition, UIFunctionLike, UIModelMetadata } from '@decaf-ts/ui-decorators';
 import { timer } from 'rxjs';
+import type { CardSize } from '../../components/card/theme';
 import { NgxFormService } from '../../services/NgxFormService/NgxFormService';
 import { isFormOperation } from '../../shared/helpers';
 import { ActionRoles } from '../../shared/constants';
@@ -39,6 +40,19 @@ export abstract class DcfFormDirective
    * @description Injected platform Location service for navigation back actions.
    */
   protected readonly location = inject(Location);
+
+  /** @description Card size preset of the card wrapping the form; `blank` (no surface) by default. */
+  readonly card = input<CardSize, CardSize | undefined>('blank', {
+    transform: (value) => value ?? 'blank',
+  });
+
+  /**
+   * @description Whether the form fills the viewport height.
+   * @summary When true the card renders inside a fullscreen `ngx-decaf-container`; when false (default)
+   * no container is added.
+   * @type {boolean}
+   */
+  readonly fullscreen = input(false, { transform: (value: boolean | undefined) => value ?? false });
 
   /**
    * @description Bound FormGroup or FormArray instance managed by this directive.

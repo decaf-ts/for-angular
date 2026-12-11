@@ -11,7 +11,6 @@ import { Dynamic } from '../../../engine/decorators';
 import { DcfFormFieldDirective } from '../../../directives/form-field/form-field.directive';
 
 import { DcfIconComponent } from '../../icon/icon.component';
-import { DcfFieldErrorComponent } from '../error-message/error.component';
 import { DcfLabelComponent } from '../label/label.component';
 import { textAreaTheme } from './theme';
 import type { ITextAreaTheme } from './theme';
@@ -40,7 +39,6 @@ import type { ITextAreaTheme } from './theme';
     ReactiveFormsModule,
     TranslateModule,
     DcfLabelComponent,
-    DcfFieldErrorComponent,
     DcfIconComponent,
   ],
   templateUrl: './text-area.component.html',

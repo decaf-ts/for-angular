@@ -8,6 +8,12 @@ import { OperationKeys } from '@decaf-ts/db-decorators';
 import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
 
 import { HTML5InputTypes, uichild, uielement, uilayout, uilayoutprop, uionrender } from '@decaf-ts/ui-decorators';
+import { DcfApexBarChartComponent } from '../../charts/components/apex/bar/apex-bar-chart.component';
+import { DcfApexLineChartComponent } from '../../charts/components/apex/line/apex-line-chart.component';
+import { DcfApexPieChartComponent } from '../../charts/components/apex/pie/apex-pie-chart.component';
+import { DcfApexRadarChartComponent } from '../../charts/components/apex/radar/apex-radar-chart.component';
+import { DcfApexRadialChartComponent } from '../../charts/components/apex/radial/apex-radial-chart.component';
+import { DcfCurveEditorComponent } from '../../charts/components/echarts/curve-editor/curve-editor.component';
 import { curveToLatex } from '../../charts/components/echarts/curve-editor/curve-interpolation';
 import type {
   ApexPieChartConfig,
@@ -17,14 +23,9 @@ import type {
   ChartRow,
   ChartType,
   CurvePoint,
-  DcfApexBarChartComponent,
-  DcfApexLineChartComponent,
-  DcfApexPieChartComponent,
-  DcfApexRadarChartComponent,
-  DcfApexRadialChartComponent,
   LineChartConfig,
 } from '../../charts/public-api';
-import '../../lib/components/section/section.component';
+import { DcfSectionComponent } from '../../lib/components/section/section.component';
 import { AppChartControlsComponent } from '../components/chart-controls/chart-controls.component';
 import { AppChartCurveControlsComponent } from '../components/chart-curve-controls/chart-curve-controls.component';
 import { AppChartFamilyComponent } from '../components/chart-family/chart-family.component';
@@ -423,12 +424,25 @@ export class ChartsPageModel extends Model {
   }
 
   /**
-   * @description App components this model renders by tag. The rendering engine does not read this
-   * property; the reference keeps each component's import alive, so evaluating this module runs its
-   * `@Dynamic()` and registers its selector. Removing it lets TypeScript drop the import, and the
-   * component never loads.
+   * @description Components this route renders by tag that are not served at boot: the app chart
+   * components and the library components outside the boot barrel (`section`, the `src/charts` Apex
+   * charts and the curve editor). The rendering engine does not read this property; the reference
+   * keeps each component's import alive, so evaluating this module runs its `@Dynamic()` and
+   * registers its selector. Removing it lets TypeScript drop the import, and the component never
+   * loads.
    */
-  static ngxProviders = [AppChartFamilyComponent, AppChartControlsComponent, AppChartCurveControlsComponent];
+  static ngxProviders = [
+    DcfSectionComponent,
+    DcfApexBarChartComponent,
+    DcfApexLineChartComponent,
+    DcfApexPieChartComponent,
+    DcfApexRadarChartComponent,
+    DcfApexRadialChartComponent,
+    DcfCurveEditorComponent,
+    AppChartFamilyComponent,
+    AppChartControlsComponent,
+    AppChartCurveControlsComponent,
+  ];
 
   @uielement('ngx-decaf-card-description', { content: 'chartsPage.intro', translatable: true })
   @uilayoutprop('full')

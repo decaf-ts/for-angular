@@ -25,12 +25,20 @@ rendering via `@Dynamic()` — the renderer instantiates it for `@form()` decora
   [showCancelButton]="true"     <!-- back/clear button; unset by default (button renders) -->
   [target]="'_self'"            <!-- native form target -->
   [isModalChild]="false"
+  [card]="'blank'"              <!-- CardSize of the wrapping card; default blank -->
+  [fullscreen]="false"          <!-- wraps the card in a fullscreen container; default false -->
   [gap]="'medium'"              <!-- default | small | medium | large | none; default medium -->
   (submitEvent)="onSubmit($event)"          <!-- ICrudFormEvent -->
   (submitInvalidEvent)="onInvalid()"        <!-- validation failure -->
   (listenEvent)="onEvent($event)"           <!-- child event bubbling -->
 />
 ```
+
+The whole content (both branches) sits inside one `ngx-decaf-card` sized by `card`
+(`blank | small | default | medium | large`; unset or `undefined` resolves to `blank`).
+With `fullscreen` the card sits inside `ngx-decaf-container [fullscreen]="true"`; otherwise no
+container is added. `card` and `fullscreen` are declared on `DcfFormDirective`; the body is one
+`ng-template`, so keep a single `ng-content`.
 
 Template-mounted usage (no `children`) projects content via `ng-content` inside the
 same reactive form.

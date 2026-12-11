@@ -32,6 +32,8 @@ import type { IDcfRenderSession } from '../../engine/interfaces';
 import type { RenderDefinition } from '../../engine/types';
 import { isDefinitionVisibilityHidden, resolveFormLayoutGap } from '../../shared/helpers';
 import { DcfButtonComponent } from '../button/button.component';
+import { DcfCardComponent } from '../card/card.component';
+import { DcfContainerComponent } from '../container/container.component';
 import { DcfCrudFieldComponent } from '../crud-field/crud-field.component';
 import { DcfLayoutComponent } from '../layout/layout.component';
 import type { ICrudFormTheme } from './theme';
@@ -56,7 +58,15 @@ import type { FormLayoutGap, LayoutGridGap } from '../../shared/types';
   selector: 'ngx-decaf-crud-form',
   templateUrl: './crud-form.component.html',
   styleUrl: './crud-form.component.scss',
-  imports: [CommonModule, ReactiveFormsModule, TranslatePipe, DcfButtonComponent, DcfLayoutComponent],
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    TranslatePipe,
+    DcfButtonComponent,
+    DcfCardComponent,
+    DcfContainerComponent,
+    DcfLayoutComponent,
+  ],
   providers: [DcfCrudFieldComponent],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,

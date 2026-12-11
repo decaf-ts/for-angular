@@ -12,7 +12,6 @@ import { TranslateModule } from '@ngx-translate/core';
 import { DcfFormSelectorFieldDirective } from '../../../directives/form-selector-field/form-selector-field.directive';
 import { Dynamic } from '../../../engine/decorators';
 
-import { DcfFieldErrorComponent } from '../error-message/error.component';
 import { DcfLabelComponent } from '../label/label.component';
 import type { IRadioTheme, RadioMode } from './theme';
 import { radioModes, radioTheme } from './theme';
@@ -36,7 +35,7 @@ import { radioModes, radioTheme } from './theme';
 @Dynamic()
 @Component({
   selector: 'ngx-decaf-radio',
-  imports: [CommonModule, ReactiveFormsModule, TranslateModule, DcfLabelComponent, DcfFieldErrorComponent],
+  imports: [CommonModule, ReactiveFormsModule, TranslateModule, DcfLabelComponent],
   templateUrl: './radio.component.html',
   styleUrl: './radio.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -99,12 +99,6 @@ export class AppRoutes {
       },
 
       {
-        path: 'kanban',
-        loadComponent: () => import('./pages/kanban/kanban.page').then((m) => m.KanbanPage),
-        menu: { label: 'menu.kanban', icon: 'ti-layout-board' },
-      },
-
-      {
         path: 'gantt',
         loadComponent: () => import('./pages/gantt/gantt.page').then((m) => m.GanttPage),
         menu: { label: 'menu.gantt', icon: 'ti-chart-arrows' },
@@ -130,11 +124,7 @@ export class AppRoutes {
         loadComponent: () => import('./pages/charts/charts.page').then((m) => m.ChartsPage),
         menu: { label: 'menu.features.charts', icon: 'ti-chart-bar' },
       },
-      {
-        path: 'storyboard',
-        loadComponent: () => import('./pages/storyboard/storyboard.page').then((m) => m.StoryboardPage),
-        menu: { label: 'menu.features.storyboard', icon: 'ti-help-circle' },
-      },
+
       {
         path: 'graph',
         loadComponent: () => import('./pages/graph/graph.page').then((m) => m.GraphPage),
@@ -203,7 +193,7 @@ export class AppRoutes {
     menu: { label: 'menu.features.models', icon: 'components' },
     children: [
       {
-        path: 'kanban-model',
+        path: 'kanban',
         model: () => import('./models/KanbanPageModel').then((m) => m.KanbanPageModel),
         isCrud: false,
         title: 'menu.features.kanban',
@@ -239,13 +229,7 @@ export class AppRoutes {
         title: 'menu.features.gantt',
         menu: { label: 'menu.features.gantt', icon: 'ti-chart-arrows' },
       },
-      {
-        path: 'calendar-model',
-        model: () => import('./models/CalendarPageModel').then((m) => m.CalendarPageModel),
-        isCrud: false,
-        title: 'menu.features.calendar',
-        menu: { label: 'menu.features.calendar', icon: 'ti-calendar' },
-      },
+
       {
         path: 'code-editor-model',
         model: () => import('./models/CodeEditorPageModel').then((m) => m.CodeEditorPageModel),
@@ -261,7 +245,7 @@ export class AppRoutes {
         menu: { label: 'menu.features.charts', icon: 'ti-chart-bar' },
       },
       {
-        path: 'storyboard-model',
+        path: 'storyboard',
         model: () => import('./models/StoryboardPageModel').then((m) => m.StoryboardPageModel),
         isCrud: false,
         title: 'menu.features.storyboard',

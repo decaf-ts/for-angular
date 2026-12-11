@@ -58,16 +58,7 @@
           }
         </label>
 
-        @if (error() && !inCrudField) {
-          <ngx-decaf-field-error
-            [error]="
-              errorMessage ||
-              getErrors() ||
-              (hint() || helperText() | translate)
-            "
-            [errorId]="name() + '-error'"
-          />
-        } @else if (hint() || helperText()) {
+        @if (hint() || helperText()) {
           <p [class]="theme.hint.switcher">
             {{ hint() || helperText() | translate }}
           </p>
@@ -112,16 +103,7 @@
           }
         </label>
 
-        @if (error() && !inCrudField) {
-          <ngx-decaf-field-error
-            [error]="
-              errorMessage ||
-              getErrors() ||
-              (hint() || helperText() | translate)
-            "
-            [errorId]="name() + '-error'"
-          />
-        } @else if (hint() || helperText()) {
+        @if (hint() || helperText()) {
           <p [class]="theme.hint.switcher">
             {{ hint() || helperText() | translate }}
           </p>
@@ -190,14 +172,7 @@
           </span>
         </label>
       }
-      @if (error() && !inCrudField) {
-        <ngx-decaf-field-error
-          [error]="
-            errorMessage || getErrors() || (hint() || helperText() | translate)
-          "
-          [errorId]="name() + '-error'"
-        />
-      } @else if (hint() || helperText()) {
+      @if (hint() || helperText()) {
         <p [class]="theme.hint.options">
           {{ hint() || helperText() | translate }}
         </p>
@@ -277,14 +252,7 @@
         }
       </label>
 
-      @if (error() && !inCrudField) {
-        <ngx-decaf-field-error
-          [error]="
-            errorMessage || getErrors() || (hint() || helperText() | translate)
-          "
-          [errorId]="name() + '-error'"
-        />
-      } @else if (hint() || helperText()) {
+      @if (hint() || helperText()) {
         <p [class]="theme.hint.single">
           {{ hint() || helperText() | translate }}
         </p>
@@ -363,14 +331,7 @@
         }
       </label>
 
-      @if (error() && !inCrudField) {
-        <ngx-decaf-field-error
-          [error]="
-            errorMessage || getErrors() || (hint() || helperText() | translate)
-          "
-          [errorId]="name() + '-error'"
-        />
-      } @else if (hint() || helperText()) {
+      @if (hint() || helperText()) {
         <p [class]="theme.hint.single">
           {{ hint() || helperText() | translate }}
         </p>

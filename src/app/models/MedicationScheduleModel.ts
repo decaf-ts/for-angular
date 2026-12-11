@@ -9,7 +9,7 @@
 import { pk } from '@decaf-ts/core';
 import { model, Model, ModelArg, required } from '@decaf-ts/decorator-validation';
 
-import '../../cron/components/cron-selector-field/cron-selector-field.component';
+import { DcfCronSelectorFieldComponent } from '../../cron/components/cron-selector-field/cron-selector-field.component';
 import { uielement, uilistmodel, uilistprop, uimodel } from '@decaf-ts/ui-decorators';
 
 /**
@@ -22,6 +22,14 @@ import { uielement, uilistmodel, uilistprop, uimodel } from '@decaf-ts/ui-decora
 @uimodel('ngx-decaf-crud-form', { empty: { showButton: true } })
 @model()
 export class MedicationScheduleModel extends Model {
+  /**
+   * @description Component this route renders by tag that is not served at boot: the `src/cron`
+   * selector field. The rendering engine does not read this property; the reference keeps the
+   * component's import alive, so evaluating this module runs its `@Dynamic()` and registers its
+   * selector.
+   */
+  static ngxProviders = [DcfCronSelectorFieldComponent];
+
   /** @description User-supplied string primary key; list description. */
   @pk({ type: String, generated: false })
   @uielement('ngx-decaf-crud-field', {

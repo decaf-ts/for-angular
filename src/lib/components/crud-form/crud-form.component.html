@@ -1,17 +1,97 @@
-@if (operation() !== 'read' && operation() !== 'delete') {
-  <form
-    data-testid="crud-form"
-    [class]="'dcf-form-grid ' + (operation() || 'create')"
-    #component
-    [id]="'container-' + uid()"
-    [formGroup]="resolvedFormGroup"
-    (ngSubmit)="submit($event)"
-    novalidate
-    [target]="target()"
-  >
-    @if (!children()?.length) {
-      <ng-content #formContent></ng-content>
-    } @else {
+@if (fullscreen()) {
+  <ngx-decaf-container [fullscreen]="true">
+    <ngx-decaf-card [size]="card()">
+      <ng-container [ngTemplateOutlet]="formBody" />
+    </ngx-decaf-card>
+  </ngx-decaf-container>
+} @else {
+  <ngx-decaf-card [size]="card()">
+    <ng-container [ngTemplateOutlet]="formBody" />
+  </ngx-decaf-card>
+}
+
+<!-- one template so the single ng-content is declared once for both wrappers -->
+<ng-template #formBody>
+  @if (operation() !== 'read' && operation() !== 'delete') {
+    <form
+      data-testid="crud-form"
+      [class]="'dcf-form-grid ' + (operation() || 'create')"
+      #component
+      [id]="'container-' + uid()"
+      [formGroup]="resolvedFormGroup"
+      (ngSubmit)="submit($event)"
+      novalidate
+      [target]="target()"
+    >
+      @if (!children()?.length) {
+        <ng-content #formContent></ng-content>
+      } @else {
+        <ngx-decaf-layout
+          [className]="theme.layoutGrid + ' ' + layoutRowGap()"
+          [children]="decoratedChildren()"
+          [session]="session()"
+          [includeHidden]="includeHidden()"
+          [isModalChild]="isModalChild()"
+          (listenEvent)="handleEvent($event)"
+          [parentForm]="resolvedFormGroup"
+          [operation]="operation()"
+          [modelId]="modelId()"
+          [match]="match()"
+          [gap]="layoutGridGap()"
+          [flexMode]="modelProps()['flexMode'] || false"
+          [rows]="rows()"
+          [borders]="borders()"
+          [breakpoint]="breakpoint()"
+          [cols]="cols()"
+        />
+      }
+      @if (resolvedHelperText()) {
+        <p [class]="theme.helperText">
+          {{ resolvedHelperText() | translate }}
+        </p>
+      }
+      <div [class]="theme.buttonsGrid">
+        @if (showClearButton()) {
+          <div>
+            <ngx-decaf-button
+              fill="clear"
+              type="button"
+              color="primary"
+              data-testid="back-btn"
+              (clickEvent)="handleReset()"
+            >
+              {{ clearButtonLabel() | translate }}
+            </ngx-decaf-button>
+          </div>
+        }
+        <div>
+          @let submitLabel = submitText();
+          @let submitKey = locale() + '.' + submitLabel;
+          @let translatedSubmitLabel = submitKey | translate;
+          <ngx-decaf-button
+            type="submit"
+            data-testid="submit-btn"
+            color="primary"
+            [expand]="action() ? 'block' : 'default'"
+          >
+            {{
+              action() || translatedSubmitLabel === submitKey
+                ? submitLabel
+                : translatedSubmitLabel
+            }}
+          </ngx-decaf-button>
+        </div>
+      </div>
+    </form>
+  } @else {
+    <section
+      data-testid="crud-form"
+      class="dcf-form-grid"
+      [class.read]="operation() === 'read'"
+      [class.delete]="operation() === 'delete'"
+      #component
+      [id]="uid()"
+    >
       <ngx-decaf-layout
         [className]="theme.layoutGrid + ' ' + layoutRowGap()"
         [children]="decoratedChildren()"
@@ -19,9 +99,10 @@
         [includeHidden]="includeHidden()"
         [isModalChild]="isModalChild()"
         (listenEvent)="handleEvent($event)"
-        [parentForm]="resolvedFormGroup"
+        [parentForm]="isFormOperation ? resolvedFormGroup : undefined"
         [operation]="operation()"
         [modelId]="modelId()"
+        [wrapItems]="true"
         [match]="match()"
         [gap]="layoutGridGap()"
         [flexMode]="modelProps()['flexMode'] || false"
@@ -30,99 +111,33 @@
         [breakpoint]="breakpoint()"
         [cols]="cols()"
       />
-    }
-    @if (resolvedHelperText()) {
-      <p [class]="theme.helperText">
-        {{ resolvedHelperText() | translate }}
-      </p>
-    }
-    <div [class]="theme.buttonsGrid">
-      @if (showClearButton()) {
-        <div>
+      @if (resolvedHelperText()) {
+        <p [class]="theme.helperText">
+          {{ resolvedHelperText() | translate }}
+        </p>
+      }
+      <div [class]="theme.buttonsGrid">
+        @if (showClearButton()) {
           <ngx-decaf-button
             fill="clear"
             type="button"
-            color="primary"
             data-testid="back-btn"
             (clickEvent)="handleReset()"
           >
             {{ clearButtonLabel() | translate }}
           </ngx-decaf-button>
-        </div>
-      }
-      <div>
-        @let submitLabel = submitText();
-        @let submitKey = locale() + '.' + submitLabel;
-        @let translatedSubmitLabel = submitKey | translate;
-        <ngx-decaf-button
-          type="submit"
-          data-testid="submit-btn"
-          color="primary"
-          [expand]="action() ? 'block' : 'default'"
-        >
-          {{
-            action() || translatedSubmitLabel === submitKey
-              ? submitLabel
-              : translatedSubmitLabel
-          }}
-        </ngx-decaf-button>
+        }
+        @if (operation() === 'delete' && modelId()) {
+          <ngx-decaf-button
+            color="danger"
+            type="button"
+            data-testid="delete-btn"
+            (clickEvent)="handleDelete()"
+          >
+            {{ 'common.delete' | translate }}
+          </ngx-decaf-button>
+        }
       </div>
-    </div>
-  </form>
-} @else {
-  <section
-    data-testid="crud-form"
-    class="dcf-form-grid"
-    [class.read]="operation() === 'read'"
-    [class.delete]="operation() === 'delete'"
-    #component
-    [id]="uid()"
-  >
-    <ngx-decaf-layout
-      [className]="theme.layoutGrid + ' ' + layoutRowGap()"
-      [children]="decoratedChildren()"
-      [session]="session()"
-      [includeHidden]="includeHidden()"
-      [isModalChild]="isModalChild()"
-      (listenEvent)="handleEvent($event)"
-      [parentForm]="isFormOperation ? resolvedFormGroup : undefined"
-      [operation]="operation()"
-      [modelId]="modelId()"
-      [wrapItems]="true"
-      [match]="match()"
-      [gap]="layoutGridGap()"
-      [flexMode]="modelProps()['flexMode'] || false"
-      [rows]="rows()"
-      [borders]="borders()"
-      [breakpoint]="breakpoint()"
-      [cols]="cols()"
-    />
-    @if (resolvedHelperText()) {
-      <p [class]="theme.helperText">
-        {{ resolvedHelperText() | translate }}
-      </p>
-    }
-    <div [class]="theme.buttonsGrid">
-      @if (showClearButton()) {
-        <ngx-decaf-button
-          fill="clear"
-          type="button"
-          data-testid="back-btn"
-          (clickEvent)="handleReset()"
-        >
-          {{ clearButtonLabel() | translate }}
-        </ngx-decaf-button>
-      }
-      @if (operation() === 'delete' && modelId()) {
-        <ngx-decaf-button
-          color="danger"
-          type="button"
-          data-testid="delete-btn"
-          (clickEvent)="handleDelete()"
-        >
-          {{ 'common.delete' | translate }}
-        </ngx-decaf-button>
-      }
-    </div>
-  </section>
-}
+    </section>
+  }
+</ng-template>

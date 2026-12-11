@@ -2,6 +2,7 @@
  * @module lib/components/crud-form/crud-form.component.spec
  * @description Unit tests for DcfCrudFormComponent.
  */
+import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
@@ -18,6 +19,8 @@ import { crudFormTheme } from './theme';
 import { FORM_LAYOUT_GRID_GAPS, FormLayoutGaps } from '../../shared/constants';
 import type { FormLayoutGap } from '../../shared/types';
 import { DcfLayoutComponent } from '../layout/layout.component';
+import { DcfCardComponent } from '../card/card.component';
+import { DcfContainerComponent } from '../container/container.component';
 import { vi } from 'vitest';
 
 /** @description Local fixture declaring the form gap through its `@uimodel` props. */
@@ -31,6 +34,15 @@ class GapPropsFixture extends Model {
   constructor(args: ModelArg<GapPropsFixture> = {}) {
     super(args);
   }
+}
+
+/** @description Host projecting content into a template-mounted crud form. */
+@Component({
+  imports: [DcfCrudFormComponent],
+  template: `<ngx-decaf-crud-form [fullscreen]="fullscreen"><input data-testid="projected" /></ngx-decaf-crud-form>`,
+})
+class ProjectionHostFixture {
+  fullscreen = false;
 }
 
 describe('DcfCrudFormComponent', () => {
@@ -51,6 +63,45 @@ describe('DcfCrudFormComponent', () => {
     const entry = NgxRenderingEngine.components('ngx-decaf-crud-form');
     expect(entry).toBeDefined();
     expect(entry.constructor).toBe(DcfCrudFormComponent);
+  });
+
+  it('wraps the form in a blank card by default and forwards the card size', () => {
+    fixture.detectChanges();
+    const card = fixture.debugElement.query(By.directive(DcfCardComponent));
+    expect(card.componentInstance.size()).toBe('blank');
+    expect(card.nativeElement.querySelector('[data-testid="crud-form"]')).toBeTruthy();
+
+    fixture.componentRef.setInput('card', 'small');
+    fixture.detectChanges();
+    expect(card.componentInstance.size()).toBe('small');
+
+    fixture.componentRef.setInput('card', undefined);
+    fixture.detectChanges();
+    expect(card.componentInstance.size()).toBe('blank');
+  });
+
+  it('adds no container by default and wraps the card in a fullscreen container when fullscreen', () => {
+    fixture.detectChanges();
+    expect(fixture.debugElement.query(By.directive(DcfContainerComponent))).toBeNull();
+
+    fixture.componentRef.setInput('fullscreen', true);
+    fixture.detectChanges();
+
+    const container = fixture.debugElement.query(By.directive(DcfContainerComponent));
+    expect(container.componentInstance.fullscreen()).toBe(true);
+    const card = container.query(By.directive(DcfCardComponent));
+    expect(card.nativeElement.querySelector('form [data-testid="submit-btn"]')).toBeTruthy();
+  });
+
+  it.each([false, true])('keeps projected content and the submit button in one form (fullscreen %s)', (full) => {
+    const host = TestBed.createComponent(ProjectionHostFixture);
+    host.componentInstance.fullscreen = full;
+    host.detectChanges();
+
+    const forms = host.nativeElement.querySelectorAll('form');
+    expect(forms).toHaveLength(1);
+    expect(forms[0].querySelector('[data-testid="projected"]')).toBeTruthy();
+    expect(forms[0].querySelector('[data-testid="submit-btn"]')).toBeTruthy();
   });
 
   it('binds to a reactive FormGroup and renders the crud-form element', async () => {

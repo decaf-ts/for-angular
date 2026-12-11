@@ -27,7 +27,6 @@ import { Dynamic } from '../../../engine/decorators';
 import { DcfFormFieldDirective } from '../../../directives/form-field/form-field.directive';
 
 import { DcfIconComponent } from '../../icon/icon.component';
-import { DcfFieldErrorComponent } from '../error-message/error.component';
 import { DcfLabelComponent } from '../label/label.component';
 import { datePickerTheme } from './theme';
 import type { IDatePickerTheme } from './theme';
@@ -60,7 +59,6 @@ import type { IDatePickerTheme } from './theme';
     ReactiveFormsModule,
     TranslateModule,
     DcfLabelComponent,
-    DcfFieldErrorComponent,
     DcfIconComponent,
   ],
   templateUrl: './date-picker.component.html',

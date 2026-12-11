@@ -302,7 +302,7 @@ describe('DcfMultiInputComponent', () => {
     expect(component.rowStateClasses).toContain('border-error-500');
   });
 
-  it('renders the neutral hint without error and the shared field error when invalid', () => {
+  it('keeps the hint and renders no field error when invalid', () => {
     fixture.componentRef.setInput('hint', 'One per line');
     fixture.detectChanges();
     expectSlotRendered(multiInputTheme.hint);
@@ -310,9 +310,8 @@ describe('DcfMultiInputComponent', () => {
 
     fixture.componentRef.setInput('error', true);
     fixture.detectChanges();
-    const error = fixture.nativeElement.querySelector('ngx-decaf-field-error');
-    expect(error).toBeTruthy();
-    expect(error.textContent).toContain('One per line');
+    expect(fixture.nativeElement.querySelector('ngx-decaf-field-error')).toBeNull();
+    expectSlotRendered(multiInputTheme.hint);
   });
 
   it('carries every ungated theme slot in the edit-branch DOM', () => {
