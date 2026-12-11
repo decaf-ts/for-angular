@@ -41,7 +41,7 @@
             (focus)="handleFocus($event)"
             [formControlName]="name()"
             [attr.aria-invalid]="error() ? true : null"
-            [attr.aria-describedby]="error() ? name() + '-error' : null"
+            [attr.aria-describedby]="error() && inCrudField ? name() + '-error' : null"
           />
           <div
             [class]="switchTrackClasses + ' relative ' + controlOrderClasses"
@@ -86,7 +86,7 @@
             (blur)="handleBlur($event)"
             (focus)="handleFocus($event)"
             [attr.aria-invalid]="error() ? true : null"
-            [attr.aria-describedby]="error() ? name() + '-error' : null"
+            [attr.aria-describedby]="error() && inCrudField ? name() + '-error' : null"
           />
           <div
             [class]="switchTrackClasses + ' relative ' + controlOrderClasses"
@@ -148,7 +148,7 @@
               [disabled]="disabled() || opt.disabled"
               [class]="theme.boxInput + ' ' + boxColorClasses"
               [attr.aria-invalid]="error() ? true : null"
-              [attr.aria-describedby]="error() ? name() + '-error' : null"
+              [attr.aria-describedby]="error() && inCrudField ? name() + '-error' : null"
             />
             @if (isOptionChecked(opt.value)) {
               <svg
@@ -209,7 +209,7 @@
             [disabled]="disabled()"
             [formControlName]="name()"
             [attr.aria-invalid]="error() ? true : null"
-            [attr.aria-describedby]="error() ? name() + '-error' : null"
+            [attr.aria-describedby]="error() && inCrudField ? name() + '-error' : null"
           />
           @if (checked() && !indeterminate()) {
             <svg
@@ -288,7 +288,7 @@
             (focus)="handleFocus($event)"
             [disabled]="disabled()"
             [attr.aria-invalid]="error() ? true : null"
-            [attr.aria-describedby]="error() ? name() + '-error' : null"
+            [attr.aria-describedby]="error() && inCrudField ? name() + '-error' : null"
           />
           @if (checked() && !indeterminate()) {
             <svg

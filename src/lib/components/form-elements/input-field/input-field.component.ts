@@ -72,10 +72,15 @@ export class DcfInputFieldComponent extends DcfFormFieldDirective {
   /** IDs of elements describing the native input, in addition to its validation error. */
   readonly ariaDescribedBy = input<string | undefined>(undefined);
 
-  /** Combines caller descriptions with the validation error without duplicate IDs. */
+  /**
+   * Combines caller descriptions with the validation error without duplicate IDs.
+   * The `<name>-error` id is included only when it exists in the DOM: this component renders no
+   * error message of its own, so the id resolves only while the field is hosted in a crud-field
+   * (which owns the shared error element). Standalone in error the attribute is omitted entirely.
+   */
   protected readonly describedBy = computed(() => {
     const ids = (this.ariaDescribedBy() ?? '').trim().split(/\s+/).filter(Boolean);
-    if (this.error()) ids.push(`${this.name()}-error`);
+    if (this.error() && this.inCrudField) ids.push(`${this.name()}-error`);
     return [...new Set(ids)].join(' ') || null;
   });
 

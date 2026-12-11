@@ -77,7 +77,25 @@ describe('DcfDatePickerComponent', () => {
     expect(input.id).toBe(component.inputId());
     expect(label?.htmlFor).toBe(input.id);
     expect(input.getAttribute('aria-invalid')).toBe('true');
-    expect(input.getAttribute('aria-describedby')).toBe('dob-error');
+    // Standalone (no crud-field host) the component renders no error element, so the error id
+    // is not referenced; inside a crud-field the host owns the message and the id resolves.
+    expect(input.hasAttribute('aria-describedby')).toBe(false);
+  });
+
+  it('standalone invalid field has no aria-describedby pointing to a missing id', async () => {
+    fixture.componentRef.setInput('error', true);
+    fixture.detectChanges();
+    await settlePicker();
+
+    const input = visibleInput();
+    const described = input.getAttribute('aria-describedby');
+    const renderedIds = new Set(
+      Array.from(fixture.nativeElement.querySelectorAll('[id]')).map((el) => (el as HTMLElement).id)
+    );
+    for (const id of (described ?? '').split(/\s+/).filter(Boolean)) {
+      expect(renderedIds.has(id), `dangling aria-describedby reference: ${id}`).toBe(true);
+    }
+    expect(fixture.nativeElement.querySelector(`#${component.name()}-error`)).toBeNull();
   });
 
   it('does not render an editable input when readonly is enabled', async () => {

@@ -27,7 +27,7 @@ This is the workhorse input the CRUD field adapter dispatches to for the default
   [spellcheck]="false" [autocomplete]="'off'" [inputmode]="'email'"
   [autofocus]="false"
   [clearInput]="true"          <!-- force the inline clear button even when required -->
-  [ariaDescribedBy]="'email-help'" <!-- description IDs; combined with the error ID -->
+  [ariaDescribedBy]="'email-help'" <!-- description IDs; the error ID is added only inside a crud-field -->
   [hint]="'Used for sign-in'"  <!-- or helperText; translated -->
   [operation]="operation()"    <!-- READ/DELETE or [readonly] -> plain text view -->
   (inputEvent)="onInput($event)"   <!-- { value: raw string, event } -->
@@ -49,7 +49,7 @@ This is the workhorse input the CRUD field adapter dispatches to for the default
   does not load the icon webfont, so a glyph span is an invisible zero-size box.
 - No error message is rendered by this element: inside a CRUD field
   `ngx-decaf-crud-field` shows it, standalone nothing is shown. The `theme.hint` stays visible
-  while `error()` is set.
+  while `error()` is set. Standalone in error the control also carries no `aria-describedby="<name>-error"` reference: the id exists only while the crud-field renders the error element (`inCrudField`), so a standalone reference would dangle (BUG-11-12-2026-06).
 - Surface contract (this control is the library reference): `dark:bg-gray-900` when
   enabled and `dark:bg-gray-800` when disabled, `bg-transparent` in light. The dark
   surface lives in each STATE branch, never in the base list: a background in the base

@@ -92,7 +92,7 @@
         [required]="required()"
         [className]="className()"
         [attr.aria-invalid]="error() ? true : null"
-        [attr.aria-describedby]="error() ? name() + '-error' : null"
+        [attr.aria-describedby]="error() && inCrudField ? name() + '-error' : null"
       />
     }
     <div

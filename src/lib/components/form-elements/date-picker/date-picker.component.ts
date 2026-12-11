@@ -292,7 +292,9 @@ export class DcfDatePickerComponent extends DcfFormFieldDirective implements Aft
     visible.readOnly = this.readonly();
     visible.required = this.required() ?? false;
 
-    const describedBy = this.error() ? `${this.name()}-error` : null;
+    // The `<name>-error` id exists only while the field is hosted in a crud-field (which owns the
+    // shared error element); standalone the component renders no message, so the reference is omitted.
+    const describedBy = this.error() && this.inCrudField ? `${this.name()}-error` : null;
     const attributes: Record<string, string | null> = {
       'aria-invalid': this.error() ? 'true' : null,
       'aria-describedby': describedBy,

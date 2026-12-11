@@ -293,12 +293,14 @@ describe('DcfMultiInputComponent', () => {
     expect(fixture.nativeElement.querySelectorAll(`#${labelFor}`).length).toBe(1);
   });
 
-  it('exposes the error state on the rows through aria-invalid and aria-describedby', () => {
+  it('exposes the error state on the rows through aria-invalid, with no dangling aria-describedby', () => {
     fixture.componentRef.setInput('error', true);
     fixture.detectChanges();
     const input = rowInputs()[0];
     expect(input.getAttribute('aria-invalid')).toBe('true');
-    expect(input.getAttribute('aria-describedby')).toBe('tags-error');
+    // Standalone (no crud-field host) the component renders no error element, so the error id
+    // is not referenced.
+    expect(input.hasAttribute('aria-describedby')).toBe(false);
     expect(component.rowStateClasses).toContain('border-error-500');
   });
 

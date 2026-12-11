@@ -161,4 +161,23 @@ describe('DcfPasswordFieldComponent', () => {
       expectSlotRendered(passwordFieldTheme.hint);
     });
   });
+
+  it('standalone invalid field has no aria-describedby pointing to a missing id', () => {
+    fixture.componentRef.setInput('error', true);
+    fixture.detectChanges();
+    const described = Array.from(fixture.nativeElement.querySelectorAll('[aria-describedby]')) as HTMLElement[];
+    const renderedIds = new Set(
+      Array.from(fixture.nativeElement.querySelectorAll('[id]')).map((el) => (el as HTMLElement).id)
+    );
+    // Standalone (no crud-field host) no error element renders, so the `<name>-error` id
+    // must not exist and no aria-describedby reference may dangle.
+    expect(fixture.nativeElement.querySelector('#password-error')).toBeNull();
+    const invalid = Array.from(fixture.nativeElement.querySelectorAll('[aria-invalid="true"]'));
+    expect(invalid.length, 'error state did not render on any element').toBeGreaterThan(0);
+    for (const el of described) {
+      for (const id of (el.getAttribute('aria-describedby') ?? '').split(/\s+/).filter(Boolean)) {
+        expect(renderedIds.has(id), `dangling aria-describedby reference: ${id}`).toBe(true);
+      }
+    }
+  });
 });

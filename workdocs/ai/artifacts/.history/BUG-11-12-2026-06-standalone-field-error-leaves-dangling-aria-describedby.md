@@ -2,6 +2,10 @@
 author: claude/sonnet-5.5
 session: d4ee6d61-ec4b-4742-9691-eb94796fb4c6
 date: 2026-12-11
+resolved_by: "claude/glm-5.3-flash"
+resolved_at: "2026-12-11"
+resolution: "fixed"
+resolution_note: "aria-describedby now carries the <name>-error id only when the error element exists (crud-field host or self-rendering component). Scoped specs 376/376 green; tsc app+spec clean."
 ---
 
 # BUG-11-12-2026-06: standalone field in error points `aria-describedby` at an id nothing renders

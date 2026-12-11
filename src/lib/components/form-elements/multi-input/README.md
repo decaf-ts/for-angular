@@ -91,8 +91,9 @@ keyboard reorder, `maxItems` cap, read-only branch) and a flat array value contr
   `-` when empty; no inputs rendered.
 - **Errors** — No error message is rendered by this element: inside a CRUD field
   `ngx-decaf-crud-field` shows it, standalone nothing is shown. The hint stays visible
-  while `error()` is set. The rows
-  bind `aria-invalid` / `aria-describedby="name-error"`.
+  while `error()` is set. The rows bind `aria-invalid` always, and
+  `aria-describedby="name-error"` only while the crud-field renders the error element
+  (`inCrudField`): standalone the reference would dangle (BUG-11-12-2026-06).
 - **FormArray machinery is intentionally unused** — the component never participates in
   the base `multiple` FormArray coordination. Do not wire `resolvedFormGroup` /
   `formControlName` into it: the value contract is the model, not a control.

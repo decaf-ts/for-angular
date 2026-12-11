@@ -68,7 +68,7 @@ export class DcfTextAreaComponent extends DcfFormFieldDirective { ... }
 - **Hint / error message**: the hint uses `theme.hint`. No error message is rendered by this element: inside a CRUD field
   `ngx-decaf-crud-field` shows it, standalone nothing is shown. The hint stays visible
   while `error()` is set. The `error` signal is kept
-  fresh by the template calling `getErrors(container)`.
+  fresh by the template calling `getErrors(container)`. Standalone in error the control also carries no `aria-describedby="<name>-error"` reference: the id exists only while the crud-field renders the error element (`inCrudField`), so a standalone reference would dangle (BUG-11-12-2026-06).
 - **State styling**: the textarea carries `elementClass` — `formFieldTheme` base plus
   disabled/error/success/default derived from control status (e.g. disabled yields
   `cursor-not-allowed`).

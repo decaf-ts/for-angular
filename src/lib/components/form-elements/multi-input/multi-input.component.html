@@ -65,7 +65,7 @@
               [disabled]="disabled()"
               [attr.aria-label]="rowAriaLabel($index)"
               [attr.aria-invalid]="error() ? true : null"
-              [attr.aria-describedby]="error() ? name() + '-error' : null"
+              [attr.aria-describedby]="error() && inCrudField ? name() + '-error' : null"
             />
 
             @if (canRemove) {

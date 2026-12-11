@@ -59,7 +59,7 @@ yes/no (or enabled/disabled) badge. Registered for dynamic rendering via `@Dynam
   `checkIcon.gray` makes the check vanish (BUG item 10).
 - No error message is rendered by this element: inside a CRUD field
   `ngx-decaf-crud-field` shows it, standalone nothing is shown. The `theme.hint` entry stays visible
-  while `error()` is set.
+  while `error()` is set. Standalone in error the control also carries no `aria-describedby="<name>-error"` reference: the id exists only while the crud-field renders the error element (`inCrudField`), so a standalone reference would dangle (BUG-11-12-2026-06).
 - READ/DELETE/readonly render label + translated badge instead of any input;
   `badgeTranslationKey`: switch -> `common.enabled/disabled`, box ->
   `common.yes/no`.

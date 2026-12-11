@@ -22,26 +22,45 @@ describe('DcfInputFieldComponent', () => {
 
   it('creates', () => expect(component).toBeTruthy());
 
-  it.each([false, true])('combines description IDs and error ID without duplicates (form group: %s)', (form) => {
-    if (form) fixture.componentRef.setInput('formGroup', new FormGroup({ email: new FormControl('') }));
-    fixture.detectChanges();
-    const nativeInput = fixture.nativeElement.querySelector('input') as HTMLInputElement;
-    expect(nativeInput.hasAttribute('aria-describedby')).toBe(false);
-    fixture.componentRef.setInput('ariaDescribedBy', 'help  email-error help');
-    fixture.detectChanges();
-    expect(nativeInput.getAttribute('aria-describedby')).toBe('help email-error');
+  it.each([false, true])(
+    'combines description IDs without duplicates and adds the error ID only when it exists (form group: %s)',
+    (form) => {
+      if (form) fixture.componentRef.setInput('formGroup', new FormGroup({ email: new FormControl('') }));
+      fixture.detectChanges();
+      const nativeInput = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+      expect(nativeInput.hasAttribute('aria-describedby')).toBe(false);
+      fixture.componentRef.setInput('ariaDescribedBy', 'help  email-error help');
+      fixture.detectChanges();
+      expect(nativeInput.getAttribute('aria-describedby')).toBe('help email-error');
+      // Standalone (no crud-field host) the component renders no error element, so the error id
+      // is NOT added; caller-provided description ids are kept as-is.
+      fixture.componentRef.setInput('error', true);
+      fixture.detectChanges();
+      expect(nativeInput.getAttribute('aria-describedby')).toBe('help email-error');
+      fixture.componentRef.setInput('ariaDescribedBy', 'help other');
+      fixture.detectChanges();
+      expect(nativeInput.getAttribute('aria-describedby')).toBe('help other');
+      fixture.componentRef.setInput('ariaDescribedBy', undefined);
+      fixture.detectChanges();
+      expect(nativeInput.hasAttribute('aria-describedby')).toBe(false);
+      fixture.componentRef.setInput('error', false);
+      fixture.detectChanges();
+      expect(nativeInput.hasAttribute('aria-describedby')).toBe(false);
+    }
+  );
+
+  it('standalone invalid field has no aria-describedby pointing to a missing id', () => {
     fixture.componentRef.setInput('error', true);
     fixture.detectChanges();
-    expect(nativeInput.getAttribute('aria-describedby')).toBe('help email-error');
-    fixture.componentRef.setInput('ariaDescribedBy', 'help other');
-    fixture.detectChanges();
-    expect(nativeInput.getAttribute('aria-describedby')).toBe('help other email-error');
-    fixture.componentRef.setInput('ariaDescribedBy', undefined);
-    fixture.detectChanges();
-    expect(nativeInput.getAttribute('aria-describedby')).toBe('email-error');
-    fixture.componentRef.setInput('error', false);
-    fixture.detectChanges();
-    expect(nativeInput.hasAttribute('aria-describedby')).toBe(false);
+    const nativeInput = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+    expect(nativeInput.getAttribute('aria-invalid')).toBe('true');
+    const described = nativeInput.getAttribute('aria-describedby');
+    const renderedIds = new Set(
+      Array.from(fixture.nativeElement.querySelectorAll('[id]')).map((el) => (el as HTMLElement).id)
+    );
+    for (const id of (described ?? '').split(/\s+/).filter(Boolean)) {
+      expect(renderedIds.has(id), `dangling aria-describedby reference: ${id}`).toBe(true);
+    }
   });
 
   it('applies error classes when error=true', () => {
