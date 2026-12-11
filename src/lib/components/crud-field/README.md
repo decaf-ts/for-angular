@@ -61,6 +61,16 @@ control using the translated text.
 - Errors: when the `error` model is true, renders `ngx-decaf-field-error` with
   `errorMessage || getErrors()`. State sync subscribes to `StatusChangeEvent` /
   `TouchedChangeEvent` on the control.
+- `validationMessage` (`ValidatorFactory.spawn`, `src/lib/shared/ValidatorFactory.ts`): with a
+  `subType`, the message is that custom validator's failure text. WITHOUT a `subType`, a string
+  message customizes the field's OWN type validation — the validator resolved from the declared
+  type (email/url/password pattern validators, the generic TypeValidator, a customTypes
+  mismatch). Every other validator (required, min, max, minlength, maxlength, pattern,
+  comparisons, date) keeps its own translated message, and a non-string (array) message is
+  ignored on the own-type path. Never default `subType` to the field type to make this work:
+  resolving validators by type name makes `number`, `checkbox`, `select`, `textarea` and `time`
+  fields always invalid. Proof: the `validationMessage` describe in
+  `src/lib/shared/ValidatorFactory.spec.ts`.
 - Multiple-file dispatch defaults `accept` to `['image/*']`.
 
 ## Gotchas (do not regress)

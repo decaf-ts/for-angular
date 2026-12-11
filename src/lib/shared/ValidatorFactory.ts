@@ -82,6 +82,14 @@ export class ValidatorFactory {
    * Resolves the appropriate validator based on field type, parses the control value, constructs validation properties,
    * and handles comparison validators through proxy access to parent/child form values.
    *
+   * A string `validationMessage` rides the validator's `message` option only when it belongs to the
+   * field's OWN type validation: either a `subType` custom validator is declared (the message names
+   * that validator's failure), or the key is TYPE with no `subType` and the message customizes the
+   * validator resolved from the declared type (email/url/password pattern validators, the generic
+   * TypeValidator, customTypes). It never leaks into required/min/max/minlength/maxlength/pattern
+   * or comparison validators, which keep their own messages, and a non-string message is ignored on
+   * the own-type path.
+   *
    * @param {FieldProperties} fieldProps - The field properties containing type and validation metadata.
    * @param {string} key - The validation key to create a validator for.
    * @return {ValidatorFn} A validator function that returns ValidationErrors or null.
@@ -101,6 +109,10 @@ export class ValidatorFactory {
           ? Primitives.BOOLEAN
           : declaredType;
       const customValidator = key === UIKeys.TYPE && subType;
+      const validationMessage = fieldProps?.validationMessage;
+      // A string validationMessage with no subType customizes the field's OWN type validation
+      // (the validator resolved from the declared type); other validators keep their own messages.
+      const ownType = key === UIKeys.TYPE && !subType && typeof validationMessage === 'string';
       const { validatorKey, props } = this.resolveValidatorKeyProps(
         key,
         fieldType,
@@ -119,8 +131,7 @@ export class ValidatorFactory {
       const proxy = ValidatorFactory.getValidatorProxy(control, key as ComparisonValidationKey);
       let errs: string | undefined;
       try {
-        const validationMessage = fieldProps?.validationMessage;
-        if (validationMessage && customValidator) {
+        if (validationMessage && (customValidator || ownType)) {
           Object.assign(props, { message: validationMessage });
         }
         errs = validator.hasErrors(value, props, proxy);

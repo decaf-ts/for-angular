@@ -21,7 +21,9 @@ import { getStoryMeta } from './utils/story-meta';
  * `MultiSelectField` (`multiple: true`), `FileField` (single input) and `FileUploadField`
  * (`multiple: true`) (TICKET-22-09-2026-04) — the `Disabled` state, the `Validation error` edge
  * case (an invalid touched control rendering the translated `errors.minlength` message through
- * the decorator layer's own {@link ValidatorFactory}) and the closing `Dark mode` story, which
+ * the decorator layer's own {@link ValidatorFactory}), the `Validation message` edge case pair
+ * (the same invalid email field with and without a string `validationMessage`, proving the
+ * message customizes the field's own type validation) and the closing `Dark mode` story, which
  * enters in dark (a story decorator forces `dcf-palette-dark` on mount) and carries the in-canvas
  * theme toggle button. Each canvas wires a fixture FormGroup/FormControl pair built inside the
  * render props (never in `args`): a live FormGroup is circular
@@ -59,6 +61,28 @@ function buildInvalidFormState(name: string, initialValue: unknown): KeyValue {
   const formControl = new FormControl(initialValue, [
     ValidatorFactory.spawn({ type: 'text', minlength: 5 } as never, 'minlength'),
   ]);
+  formControl.markAsTouched();
+  const formGroup = new FormGroup({ [name]: formControl });
+  return { formGroup, formControl };
+}
+
+/**
+ * @description Builds an already-invalid email form state for the validation-message comparison.
+ * @summary The control is seeded with a value failing the `type` validator spawned through
+ * {@link ValidatorFactory.spawn} (the same factory the decorators feed) and marked touched, so
+ * the field mounts straight into the error branch. With a string `validationMessage` and no
+ * `subType`, the own-type error carries the custom sentence; without it the translated
+ * `errors.email` default renders.
+ * @param {string} name - The control name inside the fixture group.
+ * @param {string} initialValue - The failing seed value.
+ * @param {string} [validationMessage] - Optional custom own-type validation message.
+ * @return {KeyValue} The input bag carrying the invalid `formGroup`/`formControl` pair.
+ */
+function buildEmailFormState(name: string, initialValue: string, validationMessage?: string): KeyValue {
+  const formControl = new FormControl(
+    initialValue,
+    [ValidatorFactory.spawn({ type: 'email', validationMessage } as never, 'type')],
+  );
   formControl.markAsTouched();
   const formGroup = new FormGroup({ [name]: formControl });
   return { formGroup, formControl };
@@ -432,6 +456,52 @@ export const ValidationError: Story = {
             [formGroup]="formGroup"
             [formControl]="formControl"
           />
+        </div>
+      `,
+    };
+  },
+};
+
+/**
+ * Edge case pair: the same invalid email field with and without a string `validationMessage`.
+ * Without one, the own-type error renders the translated `errors.email` default; with one (and
+ * no `subType`), the custom sentence replaces it — the message belongs to the field's OWN type
+ * validation and never leaks into required/min/max/pattern (other validators keep their own
+ * messages).
+ */
+export const ValidationMessage: Story = {
+  name: 'Validation message',
+  render: () => {
+    const states = {
+      defaultEmail: buildEmailFormState('defaultEmail', 'not-an-email'),
+      customEmail: buildEmailFormState('customEmail', 'not-an-email', 'Please enter a valid work email'),
+    };
+    return {
+      props: states,
+      template: `
+        <div class="grid max-w-3xl gap-6 sm:grid-cols-2">
+          <div>
+            <h4 class="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-400">default message</h4>
+            <ngx-decaf-crud-field
+              type="email"
+              label="Work email"
+              name="defaultEmail"
+              placeholder="you@company.com"
+              [formGroup]="defaultEmail.formGroup"
+              [formControl]="defaultEmail.formControl"
+            />
+          </div>
+          <div>
+            <h4 class="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-400">validationMessage</h4>
+            <ngx-decaf-crud-field
+              type="email"
+              label="Work email"
+              name="customEmail"
+              placeholder="you@company.com"
+              [formGroup]="customEmail.formGroup"
+              [formControl]="customEmail.formControl"
+            />
+          </div>
         </div>
       `,
     };

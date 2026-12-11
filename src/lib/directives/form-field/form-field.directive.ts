@@ -336,7 +336,12 @@ export abstract class DcfFormFieldDirective extends DcfBaseDirective {
 
   /**
    * @description Custom validation error message or array of messages.
-   * @summary Overrides standard generated validation error text for this field.
+   * @summary Overrides standard generated validation error text for this field. With a
+   * `subType`, the message belongs to that custom validator's failure. Without a `subType`,
+   * a string message customizes the field's OWN type validation (the validator resolved from
+   * the declared type, e.g. email/url/password or a customTypes mismatch); every other
+   * validator (required, min, max, minlength, maxlength, pattern, comparisons) keeps its own
+   * translated message. A non-string message is ignored on the own-type path.
    */
   validationMessage = input<string | string[] | undefined>();
 

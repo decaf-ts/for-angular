@@ -450,4 +450,210 @@ describe('ValidatorFactory', () => {
     // never through the factory — upstream for-angular never wires LIST into ValidatorFactory,
     // and the form path flattens arrays to CSV strings before any validator sees them.
   });
+
+  describe('validationMessage', () => {
+    const MESSAGE = 'Please enter a valid value';
+
+    @model()
+    class ValidationMessageProbeModel extends Model {
+      name?: string;
+
+      constructor(e?: ModelArg<Record<string, unknown>>) {
+        super(e);
+      }
+    }
+
+    describe('own type validation (no subType)', () => {
+      beforeAll(() => {
+        try {
+          RenderingEngine.register(new NgxRenderingEngine());
+        } catch {
+          // 'angular' flavour already registered by another suite sharing this worker
+        }
+      });
+
+      it.each<{ type: string; invalid: string; errorKey: string; valid: string }>([
+        { type: 'email', invalid: 'not-an-email', errorKey: ValidationKeys.EMAIL, valid: 'person@example.test' },
+        { type: 'url', invalid: 'not-a-url', errorKey: ValidationKeys.URL, valid: 'https://example.test' },
+        { type: 'password', invalid: 'weak', errorKey: ValidationKeys.PASSWORD, valid: 'Str0ng!pw' },
+      ])('carries the message on the own type error of a $type field', ({ type, invalid, errorKey, valid }) => {
+        const validator = ValidatorFactory.spawn(field({ type, validationMessage: MESSAGE }), ValidationKeys.TYPE);
+
+        expect(validator(new FormControl(invalid))).toEqual({ [errorKey]: MESSAGE });
+        expect(validator(new FormControl(valid))).toBeNull();
+      });
+
+      it('carries the message when the value fails the field own type check (text receiving a boolean)', () => {
+        const validator = ValidatorFactory.spawn(
+          field({ type: 'text', validationMessage: 'Text values only' }),
+          ValidationKeys.TYPE
+        );
+
+        expect(validator(new FormControl(true))).toEqual({ [ValidationKeys.TYPE]: 'Text values only' });
+        expect(validator(new FormControl('a text value'))).toBeNull();
+      });
+
+      it('carries the message when a customTypes value fails the model type check', () => {
+        const validator = ValidatorFactory.spawn(
+          Object.assign(field({ type: 'text', validationMessage: 'Must be a probe instance' }), {
+            customTypes: [ValidationMessageProbeModel],
+          }) as unknown as FieldProperties,
+          ValidationKeys.TYPE
+        );
+
+        expect(validator(new FormControl('not-an-instance'))).toEqual({
+          [ValidationKeys.TYPE]: 'Must be a probe instance',
+        });
+        expect(validator(new FormControl(new ValidationMessageProbeModel({ name: 'x' })))).toBeNull();
+      });
+
+      it('keeps a date field on its own date validator: the type spawn stays null and the date error keeps its key', () => {
+        // A date field never fails the TYPE spawn: parseValueByType yields Date instances that
+        // match the translated 'date' type even when the value is garbage, so the date error
+        // surfaces through the separate DateValidator under the date key, message untouched.
+        const typeSpawn = ValidatorFactory.spawn(
+          field({ type: 'date', validationMessage: 'Custom date message' }),
+          ValidationKeys.TYPE
+        );
+        expect(typeSpawn(new FormControl('2026-01-15'))).toBeNull();
+
+        const dateSpawn = ValidatorFactory.spawn(
+          Object.assign(field({ type: 'date', validationMessage: 'Custom date message' }), {
+            [ValidationKeys.DATE]: { format: 'yyyy-MM-dd' },
+          }),
+          ValidationKeys.DATE
+        );
+        expect(dateSpawn(new FormControl('not-a-date'))).toEqual({ [ValidationKeys.DATE]: true });
+        expect(dateSpawn(new FormControl('2026-01-15'))).toBeNull();
+      });
+    });
+
+    describe('regression guards', () => {
+      it.each<{ type: string; invalid: string; errorKey: string; valid: string }>([
+        { type: 'email', invalid: 'not-an-email', errorKey: ValidationKeys.EMAIL, valid: 'person@example.test' },
+        { type: 'url', invalid: 'not-a-url', errorKey: ValidationKeys.URL, valid: 'https://example.test' },
+        { type: 'password', invalid: 'weak', errorKey: ValidationKeys.PASSWORD, valid: 'Str0ng!pw' },
+      ])('keeps the bare $errorKey error without a validationMessage', ({ type, invalid, errorKey, valid }) => {
+        const validator = ValidatorFactory.spawn(field({ type }), ValidationKeys.TYPE);
+
+        expect(validator(new FormControl(invalid))).toEqual({ [errorKey]: true });
+        expect(validator(new FormControl(valid))).toBeNull();
+      });
+
+      it('keeps the bare date error without a validationMessage', () => {
+        const validator = ValidatorFactory.spawn(
+          Object.assign(field({ type: 'date' }), { [ValidationKeys.DATE]: { format: 'yyyy-MM-dd' } }),
+          ValidationKeys.DATE
+        );
+
+        expect(validator(new FormControl('not-a-date'))).toEqual({ [ValidationKeys.DATE]: true });
+        expect(validator(new FormControl('2026-01-15'))).toBeNull();
+      });
+
+      it('keeps the subType behaviour: the message still rides the custom email validator', () => {
+        const validator = ValidatorFactory.spawn(
+          field({ type: 'text', subType: 'email', validationMessage: 'Invalid email' }),
+          ValidationKeys.TYPE
+        );
+
+        expect(validator(new FormControl('not-an-email'))).toEqual({ email: 'Invalid email' });
+        expect(validator(new FormControl('person@example.test'))).toBeNull();
+      });
+
+      it.each<{ key: string; props: FieldProperties; invalid: unknown; valid: unknown }>([
+        {
+          key: ValidationKeys.REQUIRED,
+          props: field({ type: 'text', validationMessage: MESSAGE, required: true }),
+          invalid: '',
+          valid: 'filled',
+        },
+        {
+          key: ValidationKeys.MIN,
+          props: field({ type: 'number', validationMessage: MESSAGE, min: 10 }),
+          invalid: 9,
+          valid: 10,
+        },
+        {
+          key: ValidationKeys.MAX,
+          props: field({ type: 'number', validationMessage: MESSAGE, max: 10 }),
+          invalid: 11,
+          valid: 10,
+        },
+        {
+          key: ValidationKeys.MIN_LENGTH,
+          props: Object.assign(field({ type: 'text', validationMessage: MESSAGE }), {
+            [ValidationKeys.MIN_LENGTH]: 3,
+          }),
+          invalid: 'ab',
+          valid: 'abc',
+        },
+        {
+          key: ValidationKeys.MAX_LENGTH,
+          props: Object.assign(field({ type: 'text', validationMessage: MESSAGE }), {
+            [ValidationKeys.MAX_LENGTH]: 3,
+          }),
+          invalid: 'abcd',
+          valid: 'abc',
+        },
+        {
+          key: ValidationKeys.PATTERN,
+          props: field({ type: 'text', validationMessage: MESSAGE, pattern: '^[A-Z]+$' }),
+          invalid: 'lowercase',
+          valid: 'UPPERCASE',
+        },
+      ])('never leaks the message into the $key validator', ({ key, props, invalid, valid }) => {
+        const validator = ValidatorFactory.spawn(props, key);
+
+        expect(validator(new FormControl(invalid))).toEqual({ [key]: true });
+        expect(validator(new FormControl(valid))).toBeNull();
+      });
+
+      it('ignores a non-string validationMessage on the own type path', () => {
+        const validator = ValidatorFactory.spawn(
+          field({ type: 'email', validationMessage: ['first message', 'second message'] }),
+          ValidationKeys.TYPE
+        );
+
+        expect(validator(new FormControl('not-an-email'))).toEqual({ [ValidationKeys.EMAIL]: true });
+        expect(validator(new FormControl('person@example.test'))).toBeNull();
+      });
+    });
+
+    describe('types without a same-named validator stay valid', () => {
+      beforeAll(() => {
+        try {
+          RenderingEngine.register(new NgxRenderingEngine());
+        } catch {
+          // 'angular' flavour already registered by another suite sharing this worker
+        }
+      });
+
+      it.each<{ type: string; value: unknown }>([
+        { type: 'number', value: 5 },
+        { type: 'checkbox', value: true },
+        { type: 'checkbox', value: 'true' },
+        { type: 'select', value: 'a' },
+        { type: 'textarea', value: 'some text' },
+      ])('keeps a $type field valid with a validationMessage set', ({ type, value }) => {
+        const validator = ValidatorFactory.spawn(field({ type, validationMessage: MESSAGE }), ValidationKeys.TYPE);
+
+        expect(validator(new FormControl(value))).toBeNull();
+      });
+
+      it('keeps the pre-existing time behaviour unchanged under the type spawn', () => {
+        // Characterization (pre-existing, untouched by validationMessage): parseValueByType has
+        // no 'time' case, so any filled value reaches the generic TypeValidator as a string
+        // while translate maps time -> date. The message only relabels that own-type failure;
+        // without a validationMessage the error stays bare.
+        const withMessage = ValidatorFactory.spawn(
+          field({ type: 'time', validationMessage: MESSAGE }),
+          ValidationKeys.TYPE
+        );
+        expect(withMessage(new FormControl('10:30'))).toEqual({ type: MESSAGE });
+
+        const withoutMessage = ValidatorFactory.spawn(field({ type: 'time' }), ValidationKeys.TYPE);
+        expect(withoutMessage(new FormControl('10:30'))).toEqual({ type: true });
+      });
+    });
+  });
 });

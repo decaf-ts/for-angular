@@ -435,6 +435,37 @@ describe('DcfFormFieldDirective error messages', () => {
     expect(component.error()).toBe(true);
   });
 
+  it('renders a custom validationMessage without a subType from the field own type validation', () => {
+    const message = renderField({
+      props: {
+        name: 'field',
+        path: 'field',
+        type: 'email',
+        validationMessage: 'Please enter a valid email address',
+      },
+      value: 'not-an-email',
+    });
+
+    expect(message).toBe('* Please enter a valid email address');
+    expect(component.error()).toBe(true);
+  });
+
+  it('keeps the translated required message when a validationMessage is set without a subType', () => {
+    const message = renderField({
+      props: {
+        name: 'field',
+        path: 'field',
+        type: 'text',
+        required: true,
+        validationMessage: 'Custom message that must not leak into required',
+      },
+      value: '',
+    });
+
+    expect(message).toBe('* This field is required.');
+    expect(component.error()).toBe(true);
+  });
+
   it('localizes messages when the active language is pt', async () => {
     const translate = TestBed.inject(TranslateService);
     await firstValueFrom(translate.use('pt'));
