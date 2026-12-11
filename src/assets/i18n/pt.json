@@ -38,7 +38,8 @@
       "medicationSchedule": "Plano de medicação",
       "featureFlags": "Feature flags",
       "stepsForm": "Formulário em etapas",
-      "userRequest": "Pedido de utilizador"
+      "userRequest": "Pedido de utilizador",
+      "formElements": "Elementos de formulário"
     },
     "demos": {
       "label": "Demos",
@@ -486,6 +487,56 @@
     "active": {
       "label": "Ativo"
     }
+  },
+  "formElementsPage": {
+    "title": "Elementos de formulário",
+    "wrapped_title": "Encapsulados (ngx-decaf-crud-field)",
+    "unwrapped_title": "Sem encapsulamento (tags diretas)",
+    "options": {
+      "red": "Vermelho",
+      "green": "Verde",
+      "blue": "Azul"
+    },
+    "text_label": "Texto",
+    "text_placeholder": "Escreva pelo menos 3 caracteres",
+    "text_hint": "Obrigatório, pelo menos 3 caracteres.",
+    "number_label": "Número",
+    "number_placeholder": "0 a 10",
+    "number_hint": "Obrigatório, entre 0 e 10.",
+    "email_label": "E-mail",
+    "email_placeholder": "nome@example.com",
+    "email_hint": "Obrigatório, formato de e-mail válido.",
+    "password_label": "Senha",
+    "password_placeholder": "Escreva a sua senha",
+    "password_hint": "Segredo obrigatório.",
+    "textarea_label": "Área de texto",
+    "textarea_placeholder": "Escreva pelo menos 5 caracteres",
+    "textarea_hint": "Obrigatório, pelo menos 5 caracteres.",
+    "select_label": "Seleção",
+    "select_placeholder": "Escolha uma opção",
+    "select_hint": "Escolha única obrigatória.",
+    "multiSelect_label": "Seleção múltipla",
+    "multiSelect_placeholder": "Escolha opções",
+    "multiSelect_hint": "Opcional, zero ou mais escolhas.",
+    "checkbox_label": "Caixa de seleção",
+    "checkbox_hint": "Aceitação obrigatória.",
+    "radio_label": "Botões de opção",
+    "radio_hint": "Escolha única obrigatória.",
+    "range_label": "Intervalo",
+    "range_hint": "Controle deslizante opcional de 0 a 100.",
+    "date_label": "Seletor de data",
+    "date_placeholder": "Escolha uma data",
+    "date_hint": "Data obrigatória.",
+    "time_label": "Seletor de hora",
+    "time_placeholder": "Escolha uma hora",
+    "time_hint": "Hora obrigatória.",
+    "file_label": "Entrada de arquivo",
+    "file_hint": "Arquivo único opcional.",
+    "files_label": "Envio de arquivos",
+    "files_hint": "Opcional, vários arquivos.",
+    "multiInput_label": "Entrada múltipla",
+    "multiInput_placeholder": "Escreva um valor",
+    "multiInput_hint": "Lista de valores opcional, até 5."
   },
   "demo": {
     "id": {

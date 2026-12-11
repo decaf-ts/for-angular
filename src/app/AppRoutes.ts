@@ -181,6 +181,11 @@ export class AppRoutes {
         loadComponent: () => import('./pages/user-request/user-request.page').then((m) => m.UserRequestPage),
         menu: { label: 'menu.features.userRequest', icon: 'ti-user-question' },
       },
+      {
+        path: 'form-elements',
+        loadComponent: () => import('./pages/form-elements/form-elements.page').then((m) => m.FormElementsPage),
+        menu: { label: 'menu.features.formElements', icon: 'ti-list-numbers' },
+      },
     ],
   })
   features!: IDcfUiRouteConfig;

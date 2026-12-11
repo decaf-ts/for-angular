@@ -1,0 +1,15 @@
+<ion-content data-testid="form-elements-page">
+  <main>
+    <ngx-decaf-container>
+      <ngx-decaf-card>
+        <ngx-decaf-card-title data-testid="form-elements-title" [content]="'formElementsPage.title'" [translatable]="true" />
+
+        <ngx-decaf-card-title ariaLevel="2" [content]="'formElementsPage.wrapped_title'" [translatable]="true" />
+        <ngx-decaf-renderer data-testid="form-elements-wrapped" [model]="wrappedForm" [operation]="createOperation" />
+
+        <ngx-decaf-card-title ariaLevel="2" [content]="'formElementsPage.unwrapped_title'" [translatable]="true" />
+        <ngx-decaf-renderer data-testid="form-elements-unwrapped" [model]="unwrappedForm" [operation]="createOperation" />
+      </ngx-decaf-card>
+    </ngx-decaf-container>
+  </main>
+</ion-content>
