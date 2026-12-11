@@ -35,6 +35,11 @@ Extends `DcfBaseDirective`; registered for dynamic rendering via `@Dynamic()`.
 
 ### Behavior contracts
 
+- **Placeholder palette (owner decision 2026-12-10)**: the search input placeholder is
+  `--dcf-color-gray-5` (4.84:1 on white) in light and `contrast-white` at 50% opacity
+  (5.26:1 on the dark surface); gray-400 and 30% white fail WCAG 2.2 AA. The disabled
+  input keeps its transparent placeholder.
+
 - `submit()` emits a **copy** of committed filters only (never partials, never the live
   array); with none, `query` is `undefined` while `sort` still carries value + direction.
 - Chip removal is positional (`removeFilter(index)`): removing one of two same-valued

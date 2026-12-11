@@ -213,6 +213,29 @@ describe('DcfMultiSelectComponent', () => {
       expect(component.chevronClasses).toContain(multiSelectTheme.chevronOpen);
     });
 
+    it('should render the AA placeholder palette and normalise the chip and chevron glyph sizes', () => {
+      const placeholder = fixture.nativeElement.querySelector('span.select-none') as HTMLElement;
+      expect(placeholder).toBeTruthy();
+      for (const token of ['text-gray-500', 'dark:text-white/50'])
+        expect(placeholder.classList.contains(token)).toBe(true);
+      expect(placeholder.className).not.toContain('text-gray-400');
+      expect(placeholder.className).not.toContain('dark:text-gray-100');
+
+      const chevron = fixture.nativeElement.querySelector('button[aria-expanded] svg') as SVGElement;
+      expect(chevron.getAttribute('width')).toBe('18');
+
+      component.selectedOptions.set(['a']);
+      fixture.detectChanges();
+      const chipRemove = fixture.nativeElement.querySelector('[role="button"]') as HTMLElement;
+      expect(chipRemove).toBeTruthy();
+      for (const token of multiSelectTheme.chipRemove.split(' ')) {
+        expect(chipRemove.classList.contains(token), `missing ${token}`).toBe(true);
+      }
+      expect(chipRemove.classList.contains('focus-visible:outline-2')).toBe(true);
+      const chipSvg = chipRemove.querySelector('svg') as SVGElement;
+      expect(chipSvg.getAttribute('width')).toBe('14');
+    });
+
     it('should resolve option accents from the theme for selected and unselected values', () => {
       component.selectedOptions.set(['a']);
       expect(component.optionStateClasses('a')).toBe(multiSelectTheme.optionSelected);

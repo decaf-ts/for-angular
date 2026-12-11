@@ -63,6 +63,14 @@ emitting `openEvent` / `dismissEvent`. Public shared state: `isOpen`, `activeInd
 
 ### Behavior contracts
 
+- **Placeholder palette (owner decision 2026-12-10)**: `placeholder:text-gray-500` /
+  `dark:placeholder:text-white/50` — 4.84:1 on white and 5.26:1 on the dark surface,
+  measured on canvas-composited pixels. The earlier `gray-400` (2.60:1) and
+  `white/30` (2.68:1) fail WCAG 2.2 AA and must not come back; disabled controls
+  are exempt and keep their own muted color.
+- **Icon roles**: trailing chevron and clear X are 18px (`size="small"`); the clear
+  button is a 28px square so the glyph is centred.
+
 - **Combobox contract (born compliant, same as multi-select)**: the trigger carries
   `role="combobox"`, `aria-haspopup="listbox"`, `aria-expanded`, `aria-controls` (only while
   open), `aria-labelledby` (the label host `${inputId()}-label`, else an `aria-label` from the

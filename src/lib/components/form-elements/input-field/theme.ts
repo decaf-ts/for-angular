@@ -59,7 +59,7 @@ export const inputFieldTheme = {
     large: 'h-14 text-base leading-6',
   },
   clearButton:
-    'absolute right-3 top-1/2 -translate-y-1/2 text-primary-shade hover:text-primary dark:text-primary-tint dark:hover:text-primary-tint cursor-pointer p-1 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-shade dark:focus-visible:outline-primary-tint',
-  clearIcon: 'text-sm leading-none',
+    'absolute right-3 top-1/2 inline-flex size-7 -translate-y-1/2 items-center justify-center p-0 text-primary-shade hover:text-primary dark:text-primary-tint dark:hover:text-primary-tint cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-shade dark:focus-visible:outline-primary-tint',
+  clearIcon: 'leading-none',
   hint: 'mt-1 text-xs text-gray-500 dark:text-gray-400',
 } as const satisfies IInputFieldTheme;

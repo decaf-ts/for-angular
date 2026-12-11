@@ -52,6 +52,7 @@ export type IconShape = 'circled' | 'rounded';
  */
 export interface IIconTheme {
   readonly fillBase: string;
+  readonly buttonFocus: string;
   readonly shape: Readonly<Record<IconShape, string>>;
   readonly fill: Readonly<Record<ElementFill, Readonly<Record<IconColor, string>>>>;
 }
@@ -67,6 +68,9 @@ export interface IIconTheme {
  */
 export const iconTheme = {
   fillBase: 'p-2',
+  // The icon-as-button default keyboard indicator: primary-shade/tint over either palette, 3:1+.
+  buttonFocus:
+    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-shade dark:focus-visible:outline-primary-tint',
   shape: {
     circled: 'rounded-full',
     rounded: 'rounded-lg',

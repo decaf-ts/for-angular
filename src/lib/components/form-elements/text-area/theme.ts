@@ -49,7 +49,7 @@ export const textAreaTheme = {
     standalone: 'relative',
   },
   clearButton:
-    'absolute right-3 top-3 text-primary-shade hover:text-primary dark:text-primary-tint dark:hover:text-primary-tint cursor-pointer p-1 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-shade dark:focus-visible:outline-primary-tint',
-  clearIcon: 'text-sm leading-none',
+    'absolute right-3 top-3 inline-flex size-7 items-center justify-center p-0 text-primary-shade hover:text-primary dark:text-primary-tint dark:hover:text-primary-tint cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-shade dark:focus-visible:outline-primary-tint',
+  clearIcon: 'leading-none',
   hint: 'mt-1 text-xs text-gray-500 dark:text-gray-400',
 } as const satisfies ITextAreaTheme;

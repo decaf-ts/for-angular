@@ -576,6 +576,16 @@ describe('DcfSearchbarComponent (searchbar checks)', () => {
       assertClassTokens(root.querySelector('.pointer-events-none'), searchbarTheme.icon);
     });
 
+    it('should carry the AA placeholder palette and an 18px leading find icon', async () => {
+      const root = await createSearchbar();
+      const input = root.querySelector('input') as HTMLInputElement;
+      for (const token of ['placeholder:text-gray-500', 'dark:placeholder:text-white/50'])
+        expect(input.classList.contains(token)).toBe(true);
+      expect(input.className).not.toContain('placeholder:text-gray-400');
+      expect(input.className).not.toContain('placeholder:text-white/30');
+      expect((root.querySelector('ngx-decaf-icon svg') as SVGElement).getAttribute('width')).toBe('18');
+    });
+
     it.each(['small', 'default', 'large'] as const)('should apply the %s size to the shell and the input', async size => {
       const root = await createSearchbar({ size });
       assertClassTokens(root.querySelector('[class*="dcf-searchbar-shell"]'), searchbarTheme.size[size].shell);

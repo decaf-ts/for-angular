@@ -18,7 +18,7 @@ math-field {
   --selection-color: inherit;
   --contains-highlight-background-color: transparent;
   --smart-fence-color: currentcolor;
-  --placeholder-color: #9ca3af; // gray-400, same as the input placeholder
+  --placeholder-color: var(--dcf-color-gray-5, #6a7282); // gray-500, same as the input placeholder
   --placeholder-opacity: 1;
   --hue: 258; // purple of the primary palette for the remaining MathLive accents
 
@@ -57,7 +57,7 @@ math-field {
 }
 
 :host(.dcf-palette-dark) math-field {
-  --placeholder-color: rgb(255 255 255 / 30%);
+  --placeholder-color: rgb(255 255 255 / 50%);
   --selection-background-color: color-mix(in srgb, var(--dcf-color-primary, #5b2ecc) 35%, transparent);
 
   &:focus-within {

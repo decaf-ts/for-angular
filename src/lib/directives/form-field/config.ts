@@ -39,7 +39,7 @@ export interface IFormFieldTheme {
  * @memberOf module:lib/directives/form-field/config
  */
 export const formFieldTheme: IFormFieldTheme = {
-  base: 'w-full rounded-lg border appearance-none px-4 py-2.5 text-sm shadow-theme-xs placeholder:text-gray-400 focus:outline-hidden focus:ring-3 dark:text-white/90 dark:placeholder:text-white/30',
+  base: 'w-full rounded-lg border appearance-none px-4 py-2.5 text-sm shadow-theme-xs placeholder:text-gray-500 focus:outline-hidden focus:ring-3 dark:text-white/90 dark:placeholder:text-white/50',
   disabled:
     'text-gray-500 border-gray-300 opacity-40 bg-gray-100 cursor-not-allowed dark:bg-gray-800 dark:text-gray-400 dark:border-gray-700',
   error:

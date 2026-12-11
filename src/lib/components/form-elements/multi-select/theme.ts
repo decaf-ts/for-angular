@@ -105,9 +105,10 @@ export const multiSelectTheme: IMultiSelectTheme = {
   chip: 'group flex items-center justify-center rounded-md bg-gray-100 py-0.5 pl-2 pr-1 text-xs text-gray-800 dark:bg-gray-800 dark:text-white/90',
   chipText: 'flex-initial max-w-full',
   chipRemoveWrap: 'flex flex-row-reverse flex-auto',
-  chipRemove: 'pl-1.5 text-gray-500 cursor-pointer hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200',
+  chipRemove:
+    'inline-flex items-center justify-center pl-1.5 text-gray-500 cursor-pointer hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-shade dark:focus-visible:outline-primary-tint',
   chipRemoveIcon: 'text-xs leading-none',
-  placeholder: 'flex items-center text-sm text-gray-500 dark:text-gray-100 select-none',
+  placeholder: 'flex items-center text-sm text-gray-500 dark:text-white/50 select-none',
   chevronWrap: 'flex items-center pl-1 w-7',
   chevronButton:
     'flex h-6 w-6 items-center justify-center rounded-md text-primary-shade cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-shade dark:text-primary-tint dark:focus-visible:outline-primary-tint',

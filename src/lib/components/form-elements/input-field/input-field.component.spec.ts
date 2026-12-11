@@ -217,6 +217,22 @@ describe('DcfInputFieldComponent', () => {
       expectSlotRendered(inputFieldTheme.clearIcon);
     });
 
+    it('renders the AA placeholder palette and a centered clear button around an 18px glyph', () => {
+      fixture.componentRef.setInput('value', 'some text');
+      fixture.detectChanges();
+
+      const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+      expect(input.className).toContain('placeholder:text-gray-500');
+      expect(input.className).toContain('dark:placeholder:text-white/50');
+      expect(input.className).not.toContain('placeholder:text-gray-400');
+      expect(input.className).not.toContain('placeholder:text-white/30');
+
+      expectSlotRendered(inputFieldTheme.clearButton);
+      const svg = fixture.nativeElement.querySelector('button ngx-decaf-icon svg') as SVGElement;
+      expect(svg.getAttribute('width')).toBe('18');
+      expect(svg.getAttribute('height')).toBe('18');
+    });
+
     it('renders the hint slot', () => {
       fixture.componentRef.setInput('hint', 'Max 40 chars');
       fixture.detectChanges();

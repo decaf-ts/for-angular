@@ -856,12 +856,13 @@ describe('DcfSelectComponent', () => {
       hasClasses(trigger().querySelector('span'), selectTheme.triggerText);
     });
 
-    it('should render the placeholder with AA muted text, never gray-400 or translucent white (BUG-08-12-2026-08)', () => {
+    it('should render the placeholder with the AA palette, never gray-400 or translucent white (owner decision 2026-12-10)', () => {
       const placeholder = trigger().querySelector('span') as HTMLElement;
-      for (const token of ['text-gray-500', 'dark:text-gray-100'])
+      for (const token of ['text-gray-500', 'dark:text-white/50'])
         expect(placeholder.classList.contains(token)).toBe(true);
       expect(placeholder.className).not.toContain('text-gray-400');
       expect(placeholder.className).not.toContain('white/30');
+      expect(placeholder.className).not.toContain('dark:text-gray-100');
     });
 
     it('should raise the wrapper above sibling fields only while open', () => {

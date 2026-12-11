@@ -48,8 +48,13 @@ Decorator registration: `@Dynamic()` on the component class.
 - **Accessibility contract**: `ariaLabel` set → `role="img"` + `aria-label`; empty →
   `aria-hidden="true"`.
 - **Button reset**: full box reset (`bg-transparent border-none p-0 m-0 ...`) when no fill;
-  with a fill the box resets are dropped so fill classes win the cascade (margin, cursor,
-  outline resets always stay).
+  with a fill the box resets are dropped so fill classes win the cascade (margin and cursor
+  resets always stay).
+- **Keyboard focus**: every `button` rendering carries `iconTheme.buttonFocus`
+  (`focus-visible:outline-2 outline-offset-2 outline-primary-shade`, dark
+  `outline-primary-tint`). The reset used to ship `outline-none`, which sets
+  `outline-style: none` and cancelled the slot's own `focus-visible:outline-2` — icon
+  buttons (trash, reorder, eye) painted no focus indicator at all.
 
 ## Gotchas (do not regress)
 
@@ -64,6 +69,8 @@ Decorator registration: `@Dynamic()` on the component class.
   IconColor` via `as const satisfies`; adding a fill or color without a palette entry is a
   type error, and the spec sweeps every pair (4 fills × 7 colors).
 - **`shape` without `fill` is a silent no-op** — documented, not an error.
+- **Never put `outline-none` in the button reset again** — it overrides the
+  `focus-visible:outline-*` every consumer slot declares (spec-pinned).
 
 ## Testing
 

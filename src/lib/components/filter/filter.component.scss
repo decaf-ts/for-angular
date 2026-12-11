@@ -37,7 +37,7 @@ input:disabled::placeholder {
       input {
         color: var(--dcf-color-gray-8);
         &::placeholder {
-          color: var(--dcf-color-gray-4);
+          color: var(--dcf-color-gray-5);
         }
       }
     }
@@ -76,7 +76,7 @@ input:disabled::placeholder {
     background-color: var(--dcf-color-gray-8);
     ::-webkit-input-placeholder,
     ::placeholder {
-      color: rgba(var(--dcf-color-contrast-white-rgb), 0.3) !important;
+      color: rgba(var(--dcf-color-contrast-white-rgb), 0.5) !important;
     }
     &:focus-within {
       border-color: color-mix(in oklch, var(--dcf-color-primary, #5b2ecc) 45%, black);

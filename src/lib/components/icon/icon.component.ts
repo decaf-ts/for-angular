@@ -193,13 +193,15 @@ export class DcfIconComponent implements IDecafComponent {
    * @description Reset classes of the rendered button, yielding the box resets to the fill palette.
    * @summary Renders the full reset while no `fill` is set. Once a fill container is active, the
    * background, border and padding resets are dropped so the fill map's box classes win the
-   * cascade; the margin, cursor and outline resets always stay and the fill classes are appended.
+   * cascade; the margin, cursor and focus resets always stay and the fill classes are appended.
+   * The previous reset carried `outline-none`, which sets `outline-style: none` and killed the
+   * `focus-visible:outline-2` every icon-button slot declares; the default indicator now lives
+   * here so an icon button can never be keyboard-invisible.
    */
   protected readonly buttonClasses = computed(() => {
     const fill = this.fillClasses();
-    return fill
-      ? `${fill} m-0 cursor-pointer outline-none`
-      : 'bg-transparent border-none p-0 m-0 cursor-pointer outline-none';
+    const focus = iconTheme.buttonFocus;
+    return fill ? `${fill} m-0 cursor-pointer ${focus}` : `bg-transparent border-none p-0 m-0 cursor-pointer ${focus}`;
   });
 
   /**

@@ -40,6 +40,14 @@ Programmatic: `search()` (emit current value), `setFocus()` (focus + select),
 
 ### Behavior contracts
 
+- **Placeholder palette (owner decision 2026-12-10)**: `placeholder:text-gray-500` /
+  `dark:placeholder:text-white/50` — 4.84:1 on white and 5.26:1 on the dark surface,
+  measured on canvas-composited pixels. The earlier `gray-400` (2.60:1) and
+  `white/30` (2.68:1) fail WCAG 2.2 AA and must not come back; disabled controls
+  are exempt and keep their own muted color.
+- **Icon roles**: leading find icon and clear X are both 18px, so the glyph pairs with
+  the 14px input text.
+
 - **Debounced emissions**: typing re-arms a `debounce` window (default 500 ms); an emission
   fires only when the debounced value differs from `currentValue`. Empty input emits
   `undefined`. Clear emits `undefined` immediately and cancels any pending debounce.

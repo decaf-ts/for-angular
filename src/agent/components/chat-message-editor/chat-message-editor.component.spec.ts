@@ -449,7 +449,10 @@ describe('DcfChatMessageEditorComponent', () => {
     const clear = element(f).querySelector('ngx-decaf-text-area button');
     if (clear) {
       expect(clear.className).toContain('focus-visible:outline-2');
-      expect(clear.className).toContain('p-1');
+      // The clear affordance is a centred 28px square (one icon size per role, 2026-12-10).
+      expect(clear.className).toContain('size-7');
+      expect(clear.className).toContain('inline-flex');
+      expect(clear.className).toContain('p-0');
     }
     // Text-like field indicator (TICKET-10-12-2026-01): strong focus border + ring glow;
     // focus:outline-hidden keeps a transparent outline for forced-colors only.

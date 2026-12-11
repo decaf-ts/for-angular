@@ -125,7 +125,32 @@ describe('DcfIconComponent', () => {
     expect(buttonEl.classList.contains('p-0')).toBe(true);
     expect(buttonEl.classList.contains('m-0')).toBe(true);
     expect(buttonEl.classList.contains('cursor-pointer')).toBe(true);
-    expect(buttonEl.classList.contains('outline-none')).toBe(true);
+    expect(buttonEl.classList.contains('outline-none')).toBe(false);
+  });
+
+  it('keeps a keyboard focus indicator on every icon button, never cancelling the outline', () => {
+    fixture.componentRef.setInput('name', 'x');
+    fixture.componentRef.setInput('button', true);
+    fixture.detectChanges();
+
+    const buttonEl = fixture.nativeElement.querySelector('button') as HTMLElement;
+    // `outline-none` set outline-style: none and killed the slot's focus-visible:outline-2.
+    expect(buttonEl.classList.contains('outline-none')).toBe(false);
+    for (const token of iconTheme.buttonFocus.split(' ')) {
+      expect(buttonEl.classList.contains(token), `missing ${token}`).toBe(true);
+    }
+    expect(iconTheme.buttonFocus).toContain('focus-visible:outline-2');
+    expect(iconTheme.buttonFocus).toContain('focus-visible:outline-primary-shade');
+    expect(iconTheme.buttonFocus).toContain('dark:focus-visible:outline-primary-tint');
+
+    fixture.componentRef.setInput('fill', 'solid');
+    fixture.componentRef.setInput('color', 'primary');
+    fixture.detectChanges();
+    const filled = fixture.nativeElement.querySelector('button') as HTMLElement;
+    expect(filled.classList.contains('outline-none')).toBe(false);
+    for (const token of iconTheme.buttonFocus.split(' ')) {
+      expect(filled.classList.contains(token), `filled button missing ${token}`).toBe(true);
+    }
   });
 
   it('applies caller-supplied classes to the icon wrapper', () => {

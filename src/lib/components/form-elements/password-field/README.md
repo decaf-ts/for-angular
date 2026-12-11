@@ -37,6 +37,14 @@ defaults for password semantics. Registered for dynamic rendering via `@Dynamic(
 
 ### Behavior contracts
 
+- **Placeholder palette (owner decision 2026-12-10)**: `placeholder:text-gray-500` /
+  `dark:placeholder:text-white/50` — 4.84:1 on white and 5.26:1 on the dark surface,
+  measured on canvas-composited pixels. The earlier `gray-400` (2.60:1) and
+  `white/30` (2.68:1) fail WCAG 2.2 AA and must not come back; disabled controls
+  are exempt and keep their own muted color.
+- **Icon roles**: the clear X and the show/hide eye are both 18px icons inside the
+  shared actions overlay.
+
 - All value/event behavior is inherited from `DcfInputFieldComponent` (`handleInput`,
   `handleChange`, blur/focus forwarding, inherited `handleClearValue`).
 - `size` is inherited from `DcfInputFieldComponent`; it accepts `'small'`, `'default'`

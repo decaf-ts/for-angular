@@ -462,6 +462,15 @@ describe('DcfFormFieldDirective error messages', () => {
       expect(component.elementClass).toContain('extra-class');
     });
 
+    it('should carry the AA placeholder palette, never gray-400 or white/30 (owner decision 2026-12-10)', () => {
+      expect(formFieldTheme.base).toContain('placeholder:text-gray-500');
+      expect(formFieldTheme.base).toContain('dark:placeholder:text-white/50');
+      expect(formFieldTheme.base).not.toContain('placeholder:text-gray-400');
+      expect(formFieldTheme.base).not.toContain('placeholder:text-white/30');
+      // The disabled state is exempt from the placeholder rule but keeps its own text color.
+      expect(formFieldTheme.disabled).toContain('dark:text-gray-400');
+    });
+
     it('should swap the state classes from the theme per disabled, error and success inputs', () => {
       fixture.componentRef.setInput('disabled', true);
       fixture.detectChanges();

@@ -46,6 +46,86 @@ const GRAY_500 = '#6b7280';
 const WHITE = '#ffffff';
 const DARK_SURFACE = '#101828'; // gray-900 app surface in dark palette
 
+// Placeholder palette (owner decision 2026-12-10). Computed by the browser from the Tailwind 4
+// scales: gray-500 renders #6a7282 on white (4.84:1) and white/50 composites to #888c94 over the
+// dark surface (5.26:1). gray-400 (2.60:1) and white/30 (2.68:1) are the rejected values.
+const GRAY_500_V4 = '#6a7282';
+const WHITE_50_ON_DARK = '#888c94';
+const WHITE_30_ON_DARK = '#575d68';
+
+describe('placeholder contrast (owner decision 2026-12-10)', () => {
+  it('the shipped placeholder palette passes AA in both palettes', () => {
+    expect(contrast(GRAY_500_V4, WHITE)).toBeGreaterThanOrEqual(4.5); // 4.84
+    expect(contrast(WHITE_50_ON_DARK, DARK_SURFACE)).toBeGreaterThanOrEqual(4.5); // 5.26
+  });
+
+  it('the rejected placeholders fail AA, which is why they were replaced', () => {
+    expect(contrast(GRAY_400, WHITE)).toBeLessThan(4.5); // 2.60
+    expect(contrast(WHITE_30_ON_DARK, DARK_SURFACE)).toBeLessThan(4.5); // 2.68
+  });
+
+  it('keeps the placeholder visibly different from a typed value', () => {
+    // Typed text is gray-800 (#1e2939) in light and white/90 in dark.
+    expect(contrast(GRAY_500_V4, '#1e2939')).toBeGreaterThan(1.5);
+    expect(contrast(WHITE_50_ON_DARK, '#e8e8ea')).toBeGreaterThan(1.5);
+  });
+
+  it('enumerates every text-like placeholder home and rejects the failing colors', () => {
+    const sites: Array<[string, RegExp]> = [
+      ['src/lib/directives/form-field/config.ts', /placeholder:text-gray-500[^']*dark:placeholder:text-white\/50/],
+      [
+        'src/lib/components/form-elements/input-field/input-field.component.ts',
+        /placeholder:text-gray-500[^`]*dark:placeholder:text-white\/50/,
+      ],
+      [
+        'src/lib/components/form-elements/multi-input/theme.ts',
+        /placeholder:text-gray-500[^']*dark:placeholder:text-white\/50/,
+      ],
+      [
+        'src/lib/components/form-elements/file-input/theme.ts',
+        /placeholder:text-gray-500[^']*dark:placeholder:text-white\/50/,
+      ],
+      [
+        'src/lib/components/form-elements/select/theme.ts',
+        /placeholder:text-gray-500[^']*dark:placeholder:text-white\/50/,
+      ],
+      ['src/lib/components/searchbar/theme.ts', /placeholder:text-gray-500[^'`]*dark:placeholder:text-white\/50/],
+      [
+        'src/lib/components/form-elements/select/theme.ts',
+        /placeholder: 'min-w-0 flex-1 truncate text-gray-500 dark:text-white\/50/,
+      ],
+      [
+        'src/lib/components/form-elements/multi-select/theme.ts',
+        /placeholder: 'flex items-center text-sm text-gray-500 dark:text-white\/50/,
+      ],
+      ['src/lib/components/filter/filter.component.scss', /color: var\(--dcf-color-gray-5\);/],
+      ['src/assets/theme/overrides/ionic.scss', /--placeholder-color: var\(--dcf-color-gray-5\);/],
+      ['src/assets/theme/overrides/ionic.scss', /--placeholder-color: rgb\(255 255 255 \/ 0\.5\);/],
+    ];
+    for (const [relativePath, pattern] of sites) {
+      const content = readFileSync(join(process.cwd(), relativePath), 'utf-8');
+      expect(content, `${relativePath} carries the AA-passing placeholder pairing`).toMatch(pattern);
+    }
+
+    const forbidden: Array<[string, RegExp]> = [
+      ['src/lib/directives/form-field/config.ts', /placeholder:text-gray-400|placeholder:text-white\/30/],
+      ['src/lib/components/form-elements/multi-input/theme.ts', /placeholder:text-gray-400|placeholder:text-white\/30/],
+      ['src/lib/components/form-elements/file-input/theme.ts', /placeholder:text-gray-400|placeholder:text-white\/30/],
+      ['src/lib/components/form-elements/select/theme.ts', /placeholder:text-gray-400|placeholder:text-white\/30/],
+      ['src/lib/components/searchbar/theme.ts', /placeholder:text-gray-400|placeholder:text-white\/30/],
+      [
+        'src/lib/components/form-elements/input-field/input-field.component.ts',
+        /placeholder:text-gray-400|placeholder:text-white\/30/,
+      ],
+      ['src/assets/theme/overrides/ionic.scss', /--placeholder-color: rgb\(255 255 255 \/ 0\.3\);/],
+    ];
+    for (const [relativePath, pattern] of forbidden) {
+      const content = readFileSync(join(process.cwd(), relativePath), 'utf-8');
+      expect(content, `${relativePath} no longer carries a failing placeholder color`).not.toMatch(pattern);
+    }
+  });
+});
+
 describe('muted text token contrast (S8)', () => {
   it('text contrast: the shipped pairing passes AA in both palettes (C22)', () => {
     // Light: gray-500 on white.

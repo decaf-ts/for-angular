@@ -89,7 +89,7 @@ export class DcfInputFieldComponent extends DcfFormFieldDirective {
    * decides the winner (the reference control paints `gray-900`, `gray-800` when disabled).
    */
   override get elementClass(): string {
-    let inputClasses = `${inputFieldTheme.size[this.size()]} w-full rounded-lg border appearance-none px-4 shadow-theme-xs placeholder:text-gray-400 focus:outline-hidden focus:ring-3 dark:text-white/90 dark:placeholder:text-white/30 ${this.className()}`;
+    let inputClasses = `${inputFieldTheme.size[this.size()]} w-full rounded-lg border appearance-none px-4 shadow-theme-xs placeholder:text-gray-500 focus:outline-hidden focus:ring-3 dark:text-white/90 dark:placeholder:text-white/50 ${this.className()}`;
 
     if (this.disabled()) {
       inputClasses += ` text-gray-500 border-gray-300 bg-gray-100 cursor-not-allowed opacity-40 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-700`;

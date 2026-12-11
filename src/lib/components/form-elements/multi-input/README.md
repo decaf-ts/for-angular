@@ -47,6 +47,14 @@ keyboard reorder, `maxItems` cap, read-only branch) and a flat array value contr
 
 ## Behavior contracts
 
+- **Placeholder palette (owner decision 2026-12-10)**: `placeholder:text-gray-500` /
+  `dark:placeholder:text-white/50` — 4.84:1 on white and 5.26:1 on the dark surface,
+  measured on canvas-composited pixels. The earlier `gray-400` (2.60:1) and
+  `white/30` (2.68:1) fail WCAG 2.2 AA and must not come back; disabled controls
+  are exempt and keep their own muted color.
+- **Icon roles**: row actions (trash, reorder handle) are 16px and rely on the icon
+  component's default focus outline.
+
 - **Rendering** — one bordered row SURFACE per value, `h-11` (44px, the text-input
   height) holding a borderless inner `<input>` plus the remove and drag affordances
   inside the same box. The first row carries `id=inputId()` so the label's `for`

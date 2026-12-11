@@ -54,8 +54,8 @@ export const timePickerTheme = {
   },
   inputWrap: 'relative flex w-full',
   clearButton:
-    'absolute right-9 top-1/2 -translate-y-1/2 text-primary-shade hover:text-primary dark:text-primary-tint dark:hover:text-primary-tint cursor-pointer p-1 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-shade dark:focus-visible:outline-primary-tint',
-  clearIcon: 'text-sm leading-none',
+    'absolute right-9 top-1/2 inline-flex size-7 -translate-y-1/2 items-center justify-center p-0 text-primary-shade hover:text-primary dark:text-primary-tint dark:hover:text-primary-tint cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-shade dark:focus-visible:outline-primary-tint',
+  clearIcon: 'leading-none',
   iconWrap:
     'absolute inline-flex items-center text-gray-500 -translate-y-1/2 pointer-events-none right-3 top-1/2 dark:text-gray-400',
   icon: 'text-lg leading-none',

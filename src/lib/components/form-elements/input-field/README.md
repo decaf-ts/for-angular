@@ -64,6 +64,14 @@ This is the workhorse input the CRUD field adapter dispatches to for the default
 
 ### Behavior contracts
 
+- **Placeholder palette (owner decision 2026-12-10)**: `placeholder:text-gray-500` /
+  `dark:placeholder:text-white/50` — 4.84:1 on white and 5.26:1 on the dark surface,
+  measured on canvas-composited pixels. The earlier `gray-400` (2.60:1) and
+  `white/30` (2.68:1) fail WCAG 2.2 AA and must not come back; disabled controls
+  are exempt and keep their own muted color.
+- **Icon roles**: the clear X is 18px inside a 28px square `inline-flex` button, so
+  the glyph is exactly centred on the field axis.
+
 - `type="number"` coercion: `value` receives a number (empty string -> `null`) while
   `inputEvent`/`changeEvent` details keep the RAW string value — the split is
   deliberate, both spec-pinned paths exist.

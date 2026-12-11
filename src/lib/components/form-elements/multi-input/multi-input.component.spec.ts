@@ -46,6 +46,26 @@ describe('DcfMultiInputComponent', () => {
 
   it('creates', () => expect(component).toBeTruthy());
 
+  it('carries the AA placeholder palette on the row input and a focusable 16px row action', () => {
+    const input = rowInputs()[0];
+    for (const token of ['placeholder:text-gray-500', 'dark:placeholder:text-white/50'])
+      expect(input.classList.contains(token)).toBe(true);
+    expect(input.className).not.toContain('placeholder:text-gray-400');
+    expect(input.className).not.toContain('placeholder:text-white/30');
+
+    // The remove affordance only renders past the last-row invariant (one row stays undeletable).
+    fixture.componentRef.setInput('value', ['alpha', 'beta']);
+    fixture.detectChanges();
+    const remove = fixture.nativeElement.querySelector('button.dcf-multi-input-remove') as HTMLElement;
+    expect(remove).toBeTruthy();
+    for (const token of multiInputTheme.removeButton.split(' ')) {
+      expect(remove.classList.contains(token), `missing ${token}`).toBe(true);
+    }
+    // The icon-as-button reset must not cancel the slot's focus-visible outline.
+    expect(remove.classList.contains('outline-none')).toBe(false);
+    expect((remove.querySelector('svg') as SVGElement).getAttribute('width')).toBe('16');
+  });
+
   /** Returns the rendered row surfaces in order (direct children of the reorder group). */
   function rowSurfaces(): HTMLElement[] {
     return Array.from(fixture.nativeElement.querySelectorAll('ion-reorder-group > div')) as HTMLElement[];

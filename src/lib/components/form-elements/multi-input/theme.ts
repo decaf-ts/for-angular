@@ -93,7 +93,7 @@ export const multiInputTheme = {
       'bg-transparent border-success-500 focus-within:border-success-300 focus-within:ring-success-500/20 dark:bg-gray-900 dark:text-success-400 dark:border-success-500 dark:focus-within:border-success-800',
   },
   rowInput:
-    'h-full min-w-0 flex-1 appearance-none border-0 bg-transparent p-0 text-sm leading-5 outline-hidden placeholder:text-gray-400 disabled:cursor-not-allowed dark:placeholder:text-white/30',
+    'h-full min-w-0 flex-1 appearance-none border-0 bg-transparent p-0 text-sm leading-5 outline-hidden placeholder:text-gray-500 disabled:cursor-not-allowed dark:placeholder:text-white/50',
   dragHandle: 'dcf-drag-handle shrink-0 cursor-grab text-gray-400 dark:text-gray-500',
   dragHandleButton:
     'rounded-md p-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-shade dark:focus-visible:outline-primary-tint',

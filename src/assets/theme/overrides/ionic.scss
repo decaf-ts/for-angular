@@ -544,7 +544,7 @@ ion-popover.dcf-actions-popover {
 
 ion-select.dcf-select {
   --color: var(--dcf-color-gray-8);
-  --placeholder-color: var(--dcf-color-gray-4);
+  --placeholder-color: var(--dcf-color-gray-5);
   --placeholder-opacity: 1;
   --ripple-color: transparent;
   /* Ionic's own focused underline/border (select-highlight): never takes the
@@ -637,7 +637,7 @@ ion-select.dcf-select.dcf-select-disabled {
 .dcf-palette-dark ion-select.dcf-select,
 .dark ion-select.dcf-select {
   --color: rgb(255 255 255 / 0.9);
-  --placeholder-color: rgb(255 255 255 / 0.3);
+  --placeholder-color: rgb(255 255 255 / 0.5);
   background: var(--dcf-color-gray-9);
   border-color: var(--dcf-color-gray-7);
 }
