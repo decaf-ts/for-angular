@@ -15,10 +15,12 @@
  * @property {Readonly<Record<'form' | 'standalone', string>>} group - Positioning wrapper of
  * the editable field; `form` is the flex variant used by the FormGroup branch, `standalone`
  * the plain variant of the branch without a form group.
+ * @property {string} inputWrap - Wrapper of the control and its overlaid affordances: the
+ * overlay anchors to the control box only, so an error/hint line below never shifts the icons.
  * @property {string} clearButton - Inline clear button overlaid on the input.
- * @property {string} clearIcon - Close glyph inside the clear button.
+ * @property {string} clearIcon - Class string of the clear icon (`className` input).
  * @property {string} iconWrap - Absolutely positioned wrapper of the calendar icon.
- * @property {string} icon - Calendar glyph indicating the date picker.
+ * @property {string} icon - Class string of the calendar icon (`className` input).
  * @property {string} hint - Helper/hint text below the field.
  * @interface IDatePickerTheme
  * @memberOf module:lib/components/form-elements/date-picker/theme
@@ -27,6 +29,7 @@ export interface IDatePickerTheme {
   readonly readonlyGroup: string;
   readonly readonlyText: string;
   readonly group: Readonly<Record<'form' | 'standalone', string>>;
+  readonly inputWrap: string;
   readonly clearButton: string;
   readonly clearIcon: string;
   readonly iconWrap: string;
@@ -49,11 +52,12 @@ export const datePickerTheme = {
     form: 'relative flex',
     standalone: 'relative',
   },
+  inputWrap: 'relative flex w-full',
   clearButton:
     'absolute right-9 top-1/2 -translate-y-1/2 text-primary-shade hover:text-primary dark:text-primary-tint dark:hover:text-primary-tint cursor-pointer p-1 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-shade dark:focus-visible:outline-primary-tint',
-  clearIcon: 'ti ti-x text-sm leading-none',
+  clearIcon: 'text-sm leading-none',
   iconWrap:
-    'absolute text-gray-500 -translate-y-1/2 pointer-events-none right-3 top-1/2 dark:text-gray-400',
-  icon: 'ti ti-calendar text-lg leading-none',
+    'absolute inline-flex items-center text-gray-500 -translate-y-1/2 pointer-events-none right-3 top-1/2 dark:text-gray-400',
+  icon: 'text-lg leading-none',
   hint: 'mt-1 text-xs text-gray-500 dark:text-gray-400',
 } as const satisfies IDatePickerTheme;

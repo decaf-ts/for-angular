@@ -18,16 +18,16 @@ keyboard reorder, `maxItems` cap, read-only branch) and a flat array value contr
 ></ngx-decaf-multi-input>
 ```
 
-| Binding       | Kind   | Default     | Contract                                                             |
-| ------------- | ------ | ----------- | -------------------------------------------------------------------- |
-| `value`       | model  | `undefined` | Clean payload array — see the value contract below                   |
-| `type`        | input  | `'text'`    | HTML input type forwarded to every row; `number` parses the payload  |
-| `maxItems` |  input  | `undefined` | Row cap; named `maxItems` (not the fieldset's `max`) because the base field directive owns `max` as the row-level HTML attribute     |
-| `ordenable`   | model  | `true`      | Drag handle + ArrowUp/ArrowDown keyboard reorder                     |
-| `label` / `placeholder` / `hint` / `helperText` / `required` / `disabled` / `readonly` / `error` / `success` / `maxlength` / `pattern` / `autocomplete` / `inputmode` / `spellcheck` | inherited from `DcfFormFieldDirective` | — | Same semantics as `ngx-decaf-input` |
-| `operation`   | model  | `CREATE`    | `READ`/`DELETE` or `readonly` renders the read-only branch           |
-| `inputEvent`  | output | —           | `{ value: rawRowString, event }` on every keystroke                  |
-| `changeEvent` | output | —           | `{ value: payloadArray }` on add / remove / reorder / row blur       |
+| Binding                                                                                                                                                                              | Kind                                   | Default     | Contract                                                                                                                         |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `value`                                                                                                                                                                              | model                                  | `undefined` | Clean payload array — see the value contract below                                                                               |
+| `type`                                                                                                                                                                               | input                                  | `'text'`    | HTML input type forwarded to every row; `number` parses the payload                                                              |
+| `maxItems`                                                                                                                                                                           | input                                  | `undefined` | Row cap; named `maxItems` (not the fieldset's `max`) because the base field directive owns `max` as the row-level HTML attribute |
+| `ordenable`                                                                                                                                                                          | model                                  | `true`      | Drag handle + ArrowUp/ArrowDown keyboard reorder                                                                                 |
+| `label` / `placeholder` / `hint` / `helperText` / `required` / `disabled` / `readonly` / `error` / `success` / `maxlength` / `pattern` / `autocomplete` / `inputmode` / `spellcheck` | inherited from `DcfFormFieldDirective` | —           | Same semantics as `ngx-decaf-input`                                                                                              |
+| `operation`                                                                                                                                                                          | model                                  | `CREATE`    | `READ`/`DELETE` or `readonly` renders the read-only branch                                                                       |
+| `inputEvent`                                                                                                                                                                         | output                                 | —           | `{ value: rawRowString, event }` on every keystroke                                                                              |
+| `changeEvent`                                                                                                                                                                        | output                                 | —           | `{ value: payloadArray }` on add / remove / reorder / row blur                                                                   |
 
 ## Value contract (do not regress)
 
@@ -47,33 +47,44 @@ keyboard reorder, `maxItems` cap, read-only branch) and a flat array value contr
 
 ## Behavior contracts
 
-- **Rendering** — one `<input>` per row styled by the component's `elementClass`
-  (byte-for-byte the input-field visual contract). The first row carries
-  `id=inputId()` so the label's `for` resolves; other rows are named through
-  `aria-label` only (`Value {0}` / label + position).
-- **Surface** — the row input follows the text-input reference: `dark:bg-gray-900` enabled,
-  `dark:bg-gray-800` disabled, `bg-transparent` in light. Each state branch carries its own
-  background so the disabled entry always wins over the enabled one (BUG-10-12-2026-03).
-- **Focus** — the row input keeps ONE focus indicator (text-field pattern,
-  TICKET-10-12-2026-01): `focus:outline-hidden`, strong border
-  `focus:border-primary-500` / `dark:focus:border-primary-300`, `focus:ring-3` glow
-  (`focus:ring-primary-500/20`). Do not reintroduce a `focus-visible` outline next to
-  the border (double indicator).
+- **Rendering** — one bordered row SURFACE per value, `h-11` (44px, the text-input
+  height) holding a borderless inner `<input>` plus the remove and drag affordances
+  inside the same box. The first row carries `id=inputId()` so the label's `for`
+  resolves; other rows are named through `aria-label` only (`Value {0}` / label +
+  position).
+- **Row gap** — every variant (orderable, not orderable, disabled, error) renders the
+  rows inside the same `theme.reorderGroup` column with `gap-2`; never add per-row
+  margins or a `space-y-*` on the outer list, which only reach the group element.
+- **Surface** — the row follows the text-input reference: `dark:bg-gray-900` enabled,
+  `dark:bg-gray-800` disabled, `bg-transparent` in light, one state entry appended to
+  `theme.row` (`rowStates`); the disabled entry always wins over error/success.
+- **Focus** — the row SURFACE owns the one focus indicator (text-field pattern,
+  TICKET-10-12-2026-01): `focus-within:outline-hidden`, strong border
+  `focus-within:border-primary-500` / `dark:focus-within:border-primary-300`,
+  `focus-within:ring-3` glow. Focusing the input OR one of the inline icon buttons lights
+  the row, so the icons need no second ring; do not reintroduce a `focus:` outline on the
+  inner input (double indicator).
 - **Add** — button hidden at `maxItems`; `maxItems=1` renders a single row with no add button.
   The counter message shows `max_items` while below the cap and `max_items_reached`
   (pending/reached palettes) when the cap binds.
-- **Remove** — trash icon per row, only while there is more than one row; emits
-  `changeEvent` with the new payload.
+- **Remove / reorder inside the row** — the trash and the drag handle are sprite icon
+  buttons inside the row surface (28x28 hit area), not flex siblings outside the border.
+  Remove shows only while there is more than one row.
 - **Reorder** — `ion-reorder-group` disabled when `!ordenable()` or `disabled`; the
   handle icon disables itself below two rows; `handleKeyReorder` reuses the same
   pipeline as drag and refocuses `[data-multi-input-handle] button` (the icon host is
-  not focusable — the button inside is).
+  not focusable — the button inside is). Drag and keyboard are both proved in the
+  browser (ArrowDown swaps the rows and keeps focus on the landed handle).
+  `handleReorderRows` MUST complete with `complete(false)`: Angular renders the new order
+  from `rows`, and letting Ionic also move the DOM behind the `@for` left the inputs
+  showing the previous order. The component's scss hides `ion-reorder::part(icon)` so the
+  shadow glyph does not paint beside the projected sprite icon.
 - **Read branch** — `READ`/`DELETE` operation or `readonly` renders one line per value,
   `-` when empty; no inputs rendered.
-- **Errors** — the error MESSAGE element is rendered by `ngx-decaf-crud-field`
-  (standalone usage has no message element); the rows bind
-  `aria-invalid` / `aria-describedby="name-error"` only while `error()` is true, and the
-  hint turns error-colored.
+- **Errors** — while `error() && !inCrudField` the shared `ngx-decaf-field-error` renders
+  the message (same component, palette and weight as every other form element); otherwise
+  the neutral hint renders. Outside a CRUD field the rows bind `aria-invalid` /
+  `aria-describedby="name-error"`; inside one, `ngx-decaf-crud-field` renders the message.
 - **FormArray machinery is intentionally unused** — the component never participates in
   the base `multiple` FormArray coordination. Do not wire `resolvedFormGroup` /
   `formControlName` into it: the value contract is the model, not a control.
@@ -86,7 +97,7 @@ keyboard reorder, `maxItems` cap, read-only branch) and a flat array value contr
 `multi-input.component.spec.ts` — run:
 
 ```bash
-npx ng test for-angular-app --no-watch --include='**/multi-input/**'
+npm run test:all -- --include='lib/components/form-elements/multi-input/**/*.spec.ts'
 ```
 
 Stories: `src/stories/multi-input.stories.ts` (`Form Elements/Multi Input`) — Default,

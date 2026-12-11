@@ -47,7 +47,16 @@
           (change)="handleChange($event)"
         />
 
-        @if (hint() || helperText()) {
+        @if (error() && !inCrudField) {
+          <ngx-decaf-field-error
+            [error]="
+              errorMessage ||
+              getErrors() ||
+              (hint() || helperText() | translate)
+            "
+            [errorId]="name() + '-error'"
+          />
+        } @else if (hint() || helperText()) {
           <p [class]="theme.hint">
             {{ hint() || helperText() | translate }}
           </p>
@@ -83,7 +92,16 @@
           (change)="handleChange($event)"
         />
 
-        @if (hint() || helperText()) {
+        @if (error() && !inCrudField) {
+          <ngx-decaf-field-error
+            [error]="
+              errorMessage ||
+              getErrors() ||
+              (hint() || helperText() | translate)
+            "
+            [errorId]="name() + '-error'"
+          />
+        } @else if (hint() || helperText()) {
           <p [class]="theme.hint">
             {{ hint() || helperText() | translate }}
           </p>

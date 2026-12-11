@@ -31,14 +31,12 @@ export interface ITextAreaTheme {
   readonly clearButton: string;
   readonly clearIcon: string;
   readonly hint: string;
-  readonly hintState: Readonly<Record<'error' | 'neutral', string>>;
 }
 
 /**
  * @description Theme of the text area component.
- * @summary Written with `as const satisfies`: the `group` and `hintState` maps key on closed
- * unions, so the compiler forces every member to be covered while the literal class strings
- * survive.
+ * @summary Written with `as const satisfies`: the `group` map keys on a closed union, so the
+ * compiler forces every member to be covered while the literal class strings survive.
  * @const textAreaTheme
  * @type {ITextAreaTheme}
  * @memberOf module:lib/components/form-elements/text-area/theme
@@ -52,10 +50,6 @@ export const textAreaTheme = {
   },
   clearButton:
     'absolute right-3 top-3 text-primary-shade hover:text-primary dark:text-primary-tint dark:hover:text-primary-tint cursor-pointer p-1 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-shade dark:focus-visible:outline-primary-tint',
-  clearIcon: 'ti ti-x text-sm leading-none',
-  hint: 'mt-1 text-xs',
-  hintState: {
-    error: 'text-error-500',
-    neutral: 'text-gray-500 dark:text-gray-400',
-  },
+  clearIcon: 'text-sm leading-none',
+  hint: 'mt-1 text-xs text-gray-500 dark:text-gray-400',
 } as const satisfies ITextAreaTheme;

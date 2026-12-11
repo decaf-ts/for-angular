@@ -12,6 +12,7 @@ import { DcfFormSelectorFieldDirective } from '../../../directives/form-selector
 import { Dynamic } from '../../../engine/decorators';
 import { DCF_CRUD_FIELD_HOST } from '../../../shared/tokens';
 import { DcfFieldErrorComponent } from '../error-message/error.component';
+import { DcfLabelComponent } from '../label/label.component';
 import type { IRangeTheme, RangeSize } from './theme';
 import { rangeTheme } from './theme';
 
@@ -29,7 +30,7 @@ import { rangeTheme } from './theme';
 @Dynamic()
 @Component({
   selector: 'ngx-decaf-range',
-  imports: [CommonModule, ReactiveFormsModule, TranslatePipe, DcfFieldErrorComponent],
+  imports: [CommonModule, ReactiveFormsModule, TranslatePipe, DcfFieldErrorComponent, DcfLabelComponent],
   templateUrl: './range.component.html',
   styleUrl: './range.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

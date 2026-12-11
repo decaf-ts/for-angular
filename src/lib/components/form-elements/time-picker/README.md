@@ -53,6 +53,11 @@ export class DcfTimePickerComponent extends DcfFormFieldDirective
   `[formGroup]`; standalone it binds `[name]`/`[disabled]`. Both editable branches render
   the clear button (same visibility rule as text-area), the trailing clock icon, and the
   hint.
+- **Sprite icons, not font glyphs**: the clock and clear mark are `ngx-decaf-icon`
+  elements (`clock` / `x`); the `ti ti-*` webfont is not loaded. Both anchor to
+  `theme.inputWrap` (control only), so a hint/error line below never shifts them.
+- **Error message**: while `error() && !inCrudField` the shared
+  `ngx-decaf-field-error` renders it; otherwise the neutral hint renders.
 - **`handleClearValue` is overridden** to also call `flatpickrInstance.clear()` after the
   inherited model/control reset.
 - **Cleanup**: `ngOnDestroy` destroys the Flatpickr instance before delegating to
@@ -66,7 +71,7 @@ export class DcfTimePickerComponent extends DcfFormFieldDirective
 - **`defaultTime` is only read once, at `ngAfterViewInit`** — changing it later has no
   effect on the live picker. There is no reactive re-config path.
 - **Emitted value format is 12-hour display, `'H:i'` string** — Flatpickr's `dateFormat:
-  'H:i'` produces a 24-hour `HH:mm` string regardless of `time_24hr: false` (which only
+'H:i'` produces a 24-hour `HH:mm` string regardless of `time_24hr: false` (which only
   affects the picker UI). Consumers comparing times must not assume AM/PM suffixes.
 - **The spec does not exercise Flatpickr interaction** (jsdom has no real layout); it
   covers creation, label, input presence, `defaultTime` reflection and the `timePickerTheme`

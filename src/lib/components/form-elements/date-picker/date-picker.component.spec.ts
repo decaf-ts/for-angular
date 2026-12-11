@@ -37,6 +37,13 @@ describe('DcfDatePickerComponent', () => {
     return input!;
   }
 
+  it('carries the control placeholder onto the flatpickr visible input', async () => {
+    fixture.componentRef.setInput('placeholder', 'Pick a date');
+    fixture.detectChanges();
+    await settlePicker();
+    expect(visibleInput().placeholder).toBe('Pick a date');
+  });
+
   function enterDate(value: string): void {
     const input = visibleInput();
     input.value = value;

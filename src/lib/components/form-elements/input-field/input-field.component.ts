@@ -12,6 +12,8 @@ import { Dynamic } from '../../../engine/decorators';
 
 import { ElementSizes } from '@decaf-ts/ui-decorators';
 import type { InputFieldSize } from '../../../shared/types';
+import { DcfIconComponent } from '../../icon/icon.component';
+import { DcfFieldErrorComponent } from '../error-message/error.component';
 import { DcfLabelComponent } from '../label/label.component';
 import type { IInputFieldTheme } from './theme';
 import { inputFieldTheme } from './theme';
@@ -35,7 +37,14 @@ import { inputFieldTheme } from './theme';
 @Dynamic()
 @Component({
   selector: 'ngx-decaf-input',
-  imports: [CommonModule, ReactiveFormsModule, TranslatePipe, DcfLabelComponent],
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    TranslatePipe,
+    DcfLabelComponent,
+    DcfFieldErrorComponent,
+    DcfIconComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './input-field.component.html',
 })

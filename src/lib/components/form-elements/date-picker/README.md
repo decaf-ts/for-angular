@@ -39,7 +39,14 @@ Registered for dynamic rendering via `@Dynamic()`.
 - Typing commits a valid date on Enter or blur. Invalid text stays visible and leaves the
   form control, `value`, and outputs unchanged.
 - Flatpickr's generated visible input receives the component input's id (so its label stays
-  associated), `aria-invalid`, and `aria-describedby` state.
+  associated), its placeholder, `aria-invalid`, and `aria-describedby` state. The
+  placeholder is resolved from the `placeholder` input, never read back from the hidden
+  original: Flatpickr creates the alt input before the first binding pass settles, so a
+  DOM read copies the initial empty placeholder and never repairs it (BUG item 6).
+- The trailing calendar icon and the clear mark are `ngx-decaf-icon` sprite icons
+  (`calendar` / `x`), not `ti ti-*` font glyphs (the webfont is not loaded). They live
+  inside `theme.inputWrap`, the wrapper that contains ONLY the control, so the overlay
+  stays centred when an error/hint line below grows the field.
 - The calendar is created with `static: true` and `monthSelectorType: 'static'`.
 - Clear button shows only when a value exists, the field is not disabled/readonly, and
   (`clearInput` or not required); it runs the inherited `handleClearValue` plus
@@ -61,6 +68,9 @@ Registered for dynamic rendering via `@Dynamic()`.
    intended read-only path, not a bug to "fix".
 2. The clear button condition duplicates the `readonly()` guard even though readonly
    renders the other branch — keep the guards aligned if either changes.
+3. The calendar icon and clear button anchor to `theme.inputWrap`, never to the outer
+   `group`: the group also holds the hint, so `top-1/2` there shifts the icons down as
+   soon as the error message renders.
 
 ## Testing
 

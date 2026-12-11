@@ -30,45 +30,54 @@
       [formGroup]="resolvedFormGroup"
       #container
     >
-      <input
-        #timeInput
-        [id]="inputId()"
-        [placeholder]="placeholder() ? (placeholder() | translate) : ''"
-        [ngClass]="elementClass"
-        [formControlName]="name()"
-        autocomplete="off"
-        [attr.readonly]="readonly() ? true : null"
-        [attr.aria-invalid]="error() ? true : null"
-        [attr.aria-describedby]="error() ? name() + '-error' : null"
-      />
+      <div [class]="theme.inputWrap">
+        <input
+          #timeInput
+          [id]="inputId()"
+          [placeholder]="placeholder() ? (placeholder() | translate) : ''"
+          [ngClass]="elementClass"
+          [formControlName]="name()"
+          autocomplete="off"
+          [attr.readonly]="readonly() ? true : null"
+          [attr.aria-invalid]="error() ? true : null"
+          [attr.aria-describedby]="error() ? name() + '-error' : null"
+        />
 
-      @if (
-        (clearInput() || (!required() && value())) &&
-        value() &&
-        !disabled() &&
-        !readonly()
-      ) {
-        <button
-          type="button"
-          (click)="handleClearValue($event)"
-          [class]="theme.clearButton"
-          [attr.aria-label]="'component.time_picker.clear' | translate"
-        >
-          <span
-            [class]="theme.clearIcon"
-            aria-hidden="true"
-          ></span>
-        </button>
-      }
+        @if (
+          (clearInput() || (!required() && value())) &&
+          value() &&
+          !disabled() &&
+          !readonly()
+        ) {
+          <button
+            type="button"
+            (click)="handleClearValue($event)"
+            [class]="theme.clearButton"
+            [attr.aria-label]="'component.time_picker.clear' | translate"
+          >
+            <ngx-decaf-icon
+              name="x"
+              [class]="theme.clearIcon"
+            />
+          </button>
+        }
 
-      <span [class]="theme.iconWrap">
-        <span
-          aria-hidden="true"
-          [class]="theme.icon"
-        ></span>
-      </span>
+        <span [class]="theme.iconWrap">
+          <ngx-decaf-icon
+            name="clock"
+            [class]="theme.icon"
+          />
+        </span>
+      </div>
 
-      @if (hint() || helperText()) {
+      @if (error() && !inCrudField) {
+        <ngx-decaf-field-error
+          [error]="
+            errorMessage || getErrors() || (hint() || helperText() | translate)
+          "
+          [errorId]="name() + '-error'"
+        />
+      } @else if (hint() || helperText()) {
         <p [class]="theme.hint">
           {{ hint() || helperText() | translate }}
         </p>
@@ -87,46 +96,55 @@
       [class]="theme.group.standalone"
       #container
     >
-      <input
-        #timeInput
-        [id]="inputId()"
-        [name]="name()"
-        [placeholder]="placeholder() ? (placeholder() | translate) : ''"
-        [ngClass]="elementClass"
-        [disabled]="disabled()"
-        autocomplete="off"
-        [attr.readonly]="readonly() ? true : null"
-        [attr.aria-invalid]="error() ? true : null"
-        [attr.aria-describedby]="error() ? name() + '-error' : null"
-      />
+      <div [class]="theme.inputWrap">
+        <input
+          #timeInput
+          [id]="inputId()"
+          [name]="name()"
+          [placeholder]="placeholder() ? (placeholder() | translate) : ''"
+          [ngClass]="elementClass"
+          [disabled]="disabled()"
+          autocomplete="off"
+          [attr.readonly]="readonly() ? true : null"
+          [attr.aria-invalid]="error() ? true : null"
+          [attr.aria-describedby]="error() ? name() + '-error' : null"
+        />
 
-      @if (
-        (clearInput() || (!required() && value())) &&
-        value() &&
-        !disabled() &&
-        !readonly()
-      ) {
-        <button
-          type="button"
-          (click)="handleClearValue($event)"
-          [class]="theme.clearButton"
-          [attr.aria-label]="'component.time_picker.clear' | translate"
-        >
-          <span
-            [class]="theme.clearIcon"
-            aria-hidden="true"
-          ></span>
-        </button>
-      }
+        @if (
+          (clearInput() || (!required() && value())) &&
+          value() &&
+          !disabled() &&
+          !readonly()
+        ) {
+          <button
+            type="button"
+            (click)="handleClearValue($event)"
+            [class]="theme.clearButton"
+            [attr.aria-label]="'component.time_picker.clear' | translate"
+          >
+            <ngx-decaf-icon
+              name="x"
+              [class]="theme.clearIcon"
+            />
+          </button>
+        }
 
-      <span [class]="theme.iconWrap">
-        <span
-          aria-hidden="true"
-          [class]="theme.icon"
-        ></span>
-      </span>
+        <span [class]="theme.iconWrap">
+          <ngx-decaf-icon
+            name="clock"
+            [class]="theme.icon"
+          />
+        </span>
+      </div>
 
-      @if (hint() || helperText()) {
+      @if (error() && !inCrudField) {
+        <ngx-decaf-field-error
+          [error]="
+            errorMessage || getErrors() || (hint() || helperText() | translate)
+          "
+          [errorId]="name() + '-error'"
+        />
+      } @else if (hint() || helperText()) {
         <p [class]="theme.hint">
           {{ hint() || helperText() | translate }}
         </p>

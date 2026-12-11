@@ -25,8 +25,11 @@
  * @property {string} hiddenInput - Visually hidden native input of the switch appearance.
  * @property {string} boxWrap - Positioning wrapper of the native box input and its icon.
  * @property {string} boxInput - Native box input (appearance-none custom checkbox).
- * @property {string} checkIcon - Check glyph overlaid on a checked box.
- * @property {string} minusIcon - Minus glyph overlaid on an indeterminate box.
+ * @property {Readonly<Record<'blue' | 'gray', string>>} checkIcon - Class string of the check
+ * sprite overlaid on a checked box, keyed by the `color` input: the gray variant fills the box
+ * with a light neutral in dark mode, so its glyph must invert there.
+ * @property {Readonly<Record<'blue' | 'gray', string>>} minusIcon - Class string of the minus
+ * sprite overlaid on an indeterminate box, keyed by the `color` input.
  * @property {string} optionText - Option/label text beside a box.
  * @property {string} requiredMark - Required asterisk appended to the label.
  * @property {Readonly<Record<'options' | 'single' | 'switcher', string>>} hint - Helper/hint
@@ -59,8 +62,8 @@ export interface ICheckboxTheme {
   readonly hiddenInput: string;
   readonly boxWrap: string;
   readonly boxInput: string;
-  readonly checkIcon: string;
-  readonly minusIcon: string;
+  readonly checkIcon: Readonly<Record<'blue' | 'gray', string>>;
+  readonly minusIcon: Readonly<Record<'blue' | 'gray', string>>;
   readonly optionText: string;
   readonly requiredMark: string;
   readonly hint: Readonly<Record<'options' | 'single' | 'switcher', string>>;
@@ -107,10 +110,14 @@ export const checkboxTheme = {
   boxWrap: 'relative w-5 h-5 flex items-center justify-center',
   boxInput:
     'w-5 h-5 appearance-none cursor-pointer dark:border-gray-400 border border-gray-500 checked:border-transparent rounded-md disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-shade dark:focus-visible:outline-primary-tint focus:ring-2',
-  checkIcon:
-    'ti-check absolute pointer-events-none top-1/2 left-1/2 w-3 h-3 -translate-x-1/2 -translate-y-1/2 text-white',
-  minusIcon:
-    'ti-minus absolute pointer-events-none top-1/2 left-1/2 w-3 h-3 -translate-x-1/2 -translate-y-1/2 text-white',
+  checkIcon: {
+    blue: 'absolute pointer-events-none top-1/2 left-1/2 w-3 h-3 -translate-x-1/2 -translate-y-1/2 text-white',
+    gray: 'absolute pointer-events-none top-1/2 left-1/2 w-3 h-3 -translate-x-1/2 -translate-y-1/2 text-white dark:text-gray-900',
+  },
+  minusIcon: {
+    blue: 'absolute pointer-events-none top-1/2 left-1/2 w-3 h-3 -translate-x-1/2 -translate-y-1/2 text-white',
+    gray: 'absolute pointer-events-none top-1/2 left-1/2 w-3 h-3 -translate-x-1/2 -translate-y-1/2 text-white dark:text-gray-900',
+  },
   optionText: 'text-sm font-medium text-gray-800 dark:text-gray-200',
   requiredMark: 'text-error-500 ml-0.5',
   hint: {

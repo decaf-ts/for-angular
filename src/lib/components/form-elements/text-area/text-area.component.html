@@ -66,22 +66,22 @@
           [class]="theme.clearButton"
           [attr.aria-label]="'component.text_area.clear' | translate"
         >
-          <span
+          <ngx-decaf-icon
+            name="x"
             [class]="theme.clearIcon"
-            aria-hidden="true"
-          ></span>
+          />
         </button>
       }
 
-      @if (hint() || helperText()) {
-        <p
-          [class]="theme.hint"
-          [ngClass]="
-            error()
-              ? theme.hintState.error
-              : theme.hintState.neutral
+      @if (error() && !inCrudField) {
+        <ngx-decaf-field-error
+          [error]="
+            errorMessage || getErrors() || (hint() || helperText() | translate)
           "
-        >
+          [errorId]="name() + '-error'"
+        />
+      } @else if (hint() || helperText()) {
+        <p [class]="theme.hint">
           {{ hint() || helperText() | translate }}
         </p>
       }
@@ -142,22 +142,22 @@
           [class]="theme.clearButton"
           [attr.aria-label]="'component.text_area.clear' | translate"
         >
-          <span
+          <ngx-decaf-icon
+            name="x"
             [class]="theme.clearIcon"
-            aria-hidden="true"
-          ></span>
+          />
         </button>
       }
 
-      @if (hint() || helperText()) {
-        <p
-          [class]="theme.hint"
-          [ngClass]="
-            error()
-              ? theme.hintState.error
-              : theme.hintState.neutral
+      @if (error() && !inCrudField) {
+        <ngx-decaf-field-error
+          [error]="
+            errorMessage || getErrors() || (hint() || helperText() | translate)
           "
-        >
+          [errorId]="name() + '-error'"
+        />
+      } @else if (hint() || helperText()) {
+        <p [class]="theme.hint">
           {{ hint() || helperText() | translate }}
         </p>
       }

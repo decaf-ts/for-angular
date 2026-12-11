@@ -202,6 +202,7 @@ describe('DcfInputFieldComponent', () => {
       fixture.componentRef.setInput('value', 'some text');
       fixture.detectChanges();
       expectSlotRendered(inputFieldTheme.group.standalone);
+      expectSlotRendered(inputFieldTheme.inputWrap);
       expectSlotRendered(inputFieldTheme.clearButton);
       expectSlotRendered(inputFieldTheme.clearIcon);
     });
@@ -211,6 +212,7 @@ describe('DcfInputFieldComponent', () => {
       fixture.componentRef.setInput('value', 'some text');
       fixture.detectChanges();
       expectSlotRendered(inputFieldTheme.group.form);
+      expectSlotRendered(inputFieldTheme.inputWrap);
       expectSlotRendered(inputFieldTheme.clearButton);
       expectSlotRendered(inputFieldTheme.clearIcon);
     });
@@ -219,6 +221,15 @@ describe('DcfInputFieldComponent', () => {
       fixture.componentRef.setInput('hint', 'Max 40 chars');
       fixture.detectChanges();
       expectSlotRendered(inputFieldTheme.hint);
+    });
+
+    it('renders the shared field error instead of the neutral hint when invalid', () => {
+      fixture.componentRef.setInput('hint', 'Invalid value');
+      fixture.componentRef.setInput('error', true);
+      fixture.detectChanges();
+      const error = fixture.nativeElement.querySelector('ngx-decaf-field-error');
+      expect(error).toBeTruthy();
+      expect(error.textContent).toContain('Invalid value');
     });
   });
 });

@@ -60,10 +60,15 @@ for dynamic rendering via `@Dynamic()`.
   with `elementFromPoint` in the live story).
 - **Shared code**: the combobox state and keyboard model (`isOpen`, `activeIndex`,
   `comboboxEl`, `toggleDropdown`, `moveActive`, `setActive`, `handleTriggerEnter`,
-  `handleEscape`) and the chevron/panel/option/hint theme slots live in
-  `DcfSelectComponent` / `select/theme.ts` and are inherited here; this component only
-  overrides `initialActiveIndex` (keeps the last active index on open) and `handleSelect`
-  (toggle). See the select README.
+  `handleEscape`) and the panel/option/hint theme slots live in `DcfSelectComponent` /
+  `select/theme.ts` and are inherited here; this component only overrides
+  `initialActiveIndex` (keeps the last active index on open), `handleSelect` (toggle) and
+  `chevronClasses`. See the select README.
+- **Icons are sprite icons, never font glyphs**: the chevron and the chip remove mark are
+  `ngx-decaf-icon` elements (`chevron-down` / `x`); the `ti ti-*` webfont is not loaded by
+  this app, so a font-glyph span renders as an invisible zero-size box (the panel and
+  option slots that still name font classes are unused). The chevron toggle keeps a 24x24
+  box and the trigger stays `min-h-11` (44px), matching the text input.
 - **Accessibility (born compliant, S4/S5)**: trigger is `role="combobox"` with
   `aria-expanded`/`aria-controls`/`aria-labelledby` and `aria-activedescendant`
   pointing at `${inputId()}-option-${activeIndex()}`; the panel is `role="listbox"`

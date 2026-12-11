@@ -1,3 +1,9 @@
 :host {
   display: block;
 }
+
+// The drag handle renders its own sprite icon inside ion-reorder; Ionic's shadow part would
+// paint a second glyph beside it, so the shadow icon is hidden and only the projected one shows.
+ion-reorder::part(icon) {
+  display: none;
+}

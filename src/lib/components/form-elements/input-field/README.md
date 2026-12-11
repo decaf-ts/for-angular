@@ -42,6 +42,14 @@ This is the workhorse input the CRUD field adapter dispatches to for the default
   suppressed), the strong focus border (`focus:border-primary-500` /
   `dark:focus:border-primary-300`) and the `focus:ring-3` glow width — the ring
   color utility alone renders nothing.
+- Overlays (the clear mark, and the same pattern in password/date/time) live inside
+  `theme.inputWrap`, which contains ONLY the control: anchoring `top-1/2` to the outer
+  `group` makes the icon drop as soon as an error/hint line renders below the input.
+- Icons are `ngx-decaf-icon` sprite icons (`x`), not `ti ti-*` font glyphs: this app
+  does not load the icon webfont, so a glyph span is an invisible zero-size box.
+- While `error() && !inCrudField` the shared `ngx-decaf-field-error` renders the message
+  (same component/palette/weight as every other form element); otherwise `theme.hint`
+  renders. Inside a CRUD field the message belongs to `ngx-decaf-crud-field`.
 - Surface contract (this control is the library reference): `dark:bg-gray-900` when
   enabled and `dark:bg-gray-800` when disabled, `bg-transparent` in light. The dark
   surface lives in each STATE branch, never in the base list: a background in the base

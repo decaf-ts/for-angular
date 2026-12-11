@@ -15,6 +15,7 @@ import { Dynamic } from '../../../engine/decorators';
 
 import { DcfButtonComponent } from '../../button/button.component';
 import { DcfIconComponent } from '../../icon/icon.component';
+import { DcfFieldErrorComponent } from '../error-message/error.component';
 import { DcfLabelComponent } from '../label/label.component';
 import { multiInputTheme } from './theme';
 import type { IMultiInputTheme } from './theme';
@@ -59,6 +60,7 @@ import type { IMultiInputTheme } from './theme';
     IonReorder,
     IonReorderGroup,
     DcfLabelComponent,
+    DcfFieldErrorComponent,
     DcfButtonComponent,
     DcfIconComponent,
   ],
@@ -146,26 +148,19 @@ export class DcfMultiInputComponent extends DcfFormFieldDirective {
   }
 
   /**
-   * @description Computes CSS class names for styling the row input elements.
-   * @summary Mirrors the input-field visual contract byte for byte: same layout, border,
-   * theme tokens and disabled/error/success state classes, so a multi-input row is visually
-   * indistinguishable from a standalone `ngx-decaf-input`.
-   * @return {string} The composed class string for one row input.
+   * @description Resolves the state palette of the row surface.
+   * @summary The row itself is the bounded surface (border, height, focus ring); the inner
+   * input is borderless and fills it, so the state palette — including the `focus-within`
+   * border and ring — is appended to `theme.row` instead of the input. Disabled wins over
+   * error and success, exactly like the input-field contract.
+   * @return {string} The state classes of one row surface.
    * @memberOf DcfMultiInputComponent
    */
-  override get elementClass(): string {
-    let inputClasses = `w-full rounded-lg border appearance-none px-4 text-sm shadow-theme-xs placeholder:text-gray-400 focus:outline-hidden focus:ring-3 dark:text-white/90 dark:placeholder:text-white/30 ${this.className()}`;
-
-    if (this.disabled()) {
-      inputClasses += ` text-gray-500 border-gray-300 bg-gray-100 cursor-not-allowed opacity-40 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-700`;
-    } else if (this.error()) {
-      inputClasses += ` bg-transparent border-error-500 focus:border-error-300 focus:ring-error-500/20 dark:bg-gray-900 dark:text-error-400 dark:border-error-500 dark:focus:border-error-800`;
-    } else if (this.success()) {
-      inputClasses += ` bg-transparent border-success-500 focus:border-success-300 focus:ring-success-500/20 dark:bg-gray-900 dark:text-success-400 dark:border-success-500 dark:focus:border-success-800`;
-    } else {
-      inputClasses += ` bg-transparent text-gray-800 border-gray-300 focus:border-primary-500 focus:ring-primary-500/20 dark:bg-gray-900 dark:border-gray-700 dark:text-white/90 dark:focus:border-primary-300`;
-    }
-    return inputClasses;
+  get rowStateClasses(): string {
+    if (this.disabled()) return this.theme.rowStates.disabled;
+    if (this.error()) return this.theme.rowStates.error;
+    if (this.success()) return this.theme.rowStates.success;
+    return this.theme.rowStates.default;
   }
 
   /**
@@ -298,7 +293,10 @@ export class DcfMultiInputComponent extends DcfFormFieldDirective {
   /**
    * @description Handles drag reordering of the rows.
    * @summary Applies the Ionic reorder permutation to the editing surface, commits the clean
-   * payload (order is part of the value contract) and emits `changeEvent`.
+   * payload (order is part of the value contract) and emits `changeEvent`. The reorder is
+   * completed with `complete(false)`: Angular renders the new order from the updated rows, so
+   * Ionic must not also move the DOM nodes behind the `@for` view (doing both left the inputs
+   * showing the previous order).
    * @param {CustomEvent<ItemReorderEventDetail>} event - Ionic reorder end event.
    * @return {void} Does not return a value.
    * @memberOf DcfMultiInputComponent
@@ -306,7 +304,7 @@ export class DcfMultiInputComponent extends DcfFormFieldDirective {
   handleReorderRows(event: CustomEvent<ItemReorderEventDetail>): void {
     const { from, to } = event.detail;
     if (from === to) {
-      event.detail.complete();
+      event.detail.complete(false);
       return;
     }
     const next = [...this.rows()];
@@ -315,7 +313,7 @@ export class DcfMultiInputComponent extends DcfFormFieldDirective {
     this.rows.set(next);
     this.value.set(this.payload());
     this.changeEvent.emit({ value: this.payload() });
-    event.detail.complete();
+    event.detail.complete(false);
   }
 
   /**

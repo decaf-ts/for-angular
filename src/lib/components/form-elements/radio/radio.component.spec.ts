@@ -255,8 +255,12 @@ describe('DcfRadioComponent', () => {
       fixture.componentRef.setInput('hint', 'Some hint');
       fixture.detectChanges();
       expectSlotRendered(`${radioTheme.optionsGroup.base} ${radioTheme.optionsGroup.md}`);
-      expectSlotRendered(`${radioTheme.optionLabel.base} ${radioTheme.optionLabel.md} ${radioTheme.optionLabel.enabled}`);
-      expectSlotRendered(`${radioTheme.optionLabel.base} ${radioTheme.optionLabel.md} ${radioTheme.optionLabel.disabled}`);
+      expectSlotRendered(
+        `${radioTheme.optionLabel.base} ${radioTheme.optionLabel.md} ${radioTheme.optionLabel.enabled}`
+      );
+      expectSlotRendered(
+        `${radioTheme.optionLabel.base} ${radioTheme.optionLabel.md} ${radioTheme.optionLabel.disabled}`
+      );
       expectSlotRendered(`${radioTheme.control.base} ${radioTheme.control.md} ${radioTheme.control.checked}`);
       expectSlotRendered(`${radioTheme.control.base} ${radioTheme.control.md} ${radioTheme.control.unchecked}`);
       expectSlotRendered(`${radioTheme.control.base} ${radioTheme.control.md} ${radioTheme.control.disabled}`);
@@ -267,7 +271,9 @@ describe('DcfRadioComponent', () => {
       fixture.componentRef.setInput('size', 'sm');
       fixture.detectChanges();
       expectSlotRendered(`${radioTheme.optionsGroup.base} ${radioTheme.optionsGroup.sm}`);
-      expectSlotRendered(`${radioTheme.optionLabel.base} ${radioTheme.optionLabel.sm} ${radioTheme.optionLabel.enabled}`);
+      expectSlotRendered(
+        `${radioTheme.optionLabel.base} ${radioTheme.optionLabel.sm} ${radioTheme.optionLabel.enabled}`
+      );
       expectSlotRendered(`${radioTheme.control.base} ${radioTheme.control.sm} ${radioTheme.control.checked}`);
       expectSlotRendered(`${radioTheme.dot.base} ${radioTheme.dot.sm} ${radioTheme.dot.enabled}`);
     });
@@ -290,7 +296,9 @@ describe('DcfRadioComponent', () => {
       fixture.componentRef.setInput('justify', 'space-between');
       fixture.componentRef.setInput('alignment', 'end');
       fixture.detectChanges();
-      const row = fixture.nativeElement.querySelector('label[role="radiogroup"] + div label, div[role="radiogroup"] label, label') as HTMLElement;
+      const row = fixture.nativeElement.querySelector(
+        'label[role="radiogroup"] + div label, div[role="radiogroup"] label, label'
+      ) as HTMLElement;
       expect(row.classList.contains('justify-between')).toBe(true);
       expect(row.classList.contains('items-end')).toBe(true);
 
@@ -363,9 +371,7 @@ describe('DcfRadioComponent', () => {
      * @return {void} Throws listing the missing tokens.
      */
     function expectTokens(el: Element, classes: string): void {
-      const missing = classes
-        .split(' ')
-        .filter((token) => token && !el.classList.contains(token));
+      const missing = classes.split(' ').filter((token) => token && !el.classList.contains(token));
       expect(missing).toEqual([]);
     }
 
@@ -405,7 +411,7 @@ describe('DcfRadioComponent', () => {
       const input = fixture.nativeElement.querySelector('input[type="radio"]') as Element;
       expectTokens(input, `${radioTheme.modeInput.checkbox} ${radioTheme.modeChecked.blue}`);
       expect(elementWithClasses(radioTheme.modeControl.checkbox)).toBeTruthy();
-      expect(elementWithClasses(radioTheme.modeCheckIcon)).toBeTruthy();
+      expect(elementWithClasses(radioTheme.modeCheckIcon.blue)).toBeTruthy();
 
       fixture.componentRef.setInput('value', 'b');
       fixture.detectChanges();
@@ -427,28 +433,38 @@ describe('DcfRadioComponent', () => {
       setupGroup('switcher', 'a');
       const input = fixture.nativeElement.querySelector('input[type="radio"]') as Element;
       expectTokens(input, radioTheme.modeInput.switcher);
-      expect(elementWithClasses(`${radioTheme.modeControl.switcher} ${radioTheme.modeSwitchTrack.blue.on}`)).toBeTruthy();
+      expect(
+        elementWithClasses(`${radioTheme.modeControl.switcher} ${radioTheme.modeSwitchTrack.blue.on}`)
+      ).toBeTruthy();
       expect(elementWithClasses(radioTheme.modeSwitchKnob.on)).toBeTruthy();
 
       fixture.componentRef.setInput('value', 'b');
       fixture.detectChanges();
-      expect(elementWithClasses(`${radioTheme.modeControl.switcher} ${radioTheme.modeSwitchTrack.blue.off}`)).toBeTruthy();
+      expect(
+        elementWithClasses(`${radioTheme.modeControl.switcher} ${radioTheme.modeSwitchTrack.blue.off}`)
+      ).toBeTruthy();
       expect(elementWithClasses(radioTheme.modeSwitchKnob.off)).toBeTruthy();
 
       fixture.componentRef.setInput('color', 'gray');
       fixture.detectChanges();
-      expect(elementWithClasses(`${radioTheme.modeControl.switcher} ${radioTheme.modeSwitchTrack.gray.off}`)).toBeTruthy();
+      expect(
+        elementWithClasses(`${radioTheme.modeControl.switcher} ${radioTheme.modeSwitchTrack.gray.off}`)
+      ).toBeTruthy();
 
       fixture.componentRef.setInput('value', 'a');
       fixture.detectChanges();
-      expect(elementWithClasses(`${radioTheme.modeControl.switcher} ${radioTheme.modeSwitchTrack.gray.on}`)).toBeTruthy();
+      expect(
+        elementWithClasses(`${radioTheme.modeControl.switcher} ${radioTheme.modeSwitchTrack.gray.on}`)
+      ).toBeTruthy();
     });
 
     it('renders the disabled switcher track when the group is disabled', () => {
       setupGroup('switcher');
       fixture.componentRef.setInput('disabled', true);
       fixture.detectChanges();
-      expect(elementWithClasses(`${radioTheme.modeControl.switcher} ${radioTheme.modeSwitchTrackDisabled}`)).toBeTruthy();
+      expect(
+        elementWithClasses(`${radioTheme.modeControl.switcher} ${radioTheme.modeSwitchTrackDisabled}`)
+      ).toBeTruthy();
     });
 
     it('keeps single radio selection and the change event in checkbox mode', () => {
@@ -505,13 +521,24 @@ describe('DcfRadioComponent', () => {
       }
     });
 
+    it('inverts the checkbox-mode check glyph of the gray palette in dark mode', () => {
+      fixture.componentRef.setInput('color', 'gray');
+      setupGroup('checkbox');
+      expectTokens(elementWithClasses(radioTheme.modeCheckIcon.gray) as Element, radioTheme.modeCheckIcon.gray);
+      expect(radioTheme.modeCheckIcon.gray).toContain('dark:text-gray-900');
+      expect(radioTheme.modeCheckIcon.blue).not.toContain('dark:text-gray-900');
+    });
+
     it('keeps the single-box branch in checkbox and switcher modes', () => {
       fixture.componentRef.setInput('mode', 'checkbox');
       fixture.componentRef.setInput('checked', true);
       fixture.detectChanges();
       expect(elementWithClasses(radioTheme.modeControl.checkbox)).toBeTruthy();
-      expect(elementWithClasses(radioTheme.modeCheckIcon)).toBeTruthy();
-      expectTokens(fixture.nativeElement.querySelector('input[type="radio"]') as Element, radioTheme.modeInput.checkbox);
+      expect(elementWithClasses(radioTheme.modeCheckIcon.blue)).toBeTruthy();
+      expectTokens(
+        fixture.nativeElement.querySelector('input[type="radio"]') as Element,
+        radioTheme.modeInput.checkbox
+      );
 
       fixture.componentRef.setInput('mode', 'switcher');
       fixture.detectChanges();
@@ -548,7 +575,7 @@ describe('DcfRadioComponent', () => {
        */
       function expectTrackRelative(checked: boolean, where: string): void {
         const track = elementWithClasses(
-          `${radioTheme.modeControl.switcher} ${radioTheme.modeSwitchTrack.blue[checked ? 'on' : 'off']}`,
+          `${radioTheme.modeControl.switcher} ${radioTheme.modeSwitchTrack.blue[checked ? 'on' : 'off']}`
         );
         expect(track, `track not rendered (${where})`).toBeTruthy();
         expect(track?.classList.contains('relative'), `${where}: track missing "relative"`).toBe(true);

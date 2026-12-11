@@ -32,9 +32,7 @@
         [class]="
           theme.optionsGroup.base +
           ' ' +
-          (size() === 'sm'
-            ? theme.optionsGroup.sm
-            : theme.optionsGroup.md)
+          (size() === 'sm' ? theme.optionsGroup.sm : theme.optionsGroup.md)
         "
       >
         @if (label()) {
@@ -48,13 +46,9 @@
 
         <div
           [class]="
-            (inline()
-              ? theme.optionsGroup.inline
-              : theme.optionsGroup.base) +
+            (inline() ? theme.optionsGroup.inline : theme.optionsGroup.base) +
             ' ' +
-            (size() === 'sm'
-              ? theme.optionsGroup.sm
-              : theme.optionsGroup.md)
+            (size() === 'sm' ? theme.optionsGroup.sm : theme.optionsGroup.md)
           "
         >
           @for (opt of options(); track opt.value) {
@@ -75,7 +69,11 @@
               "
             >
               @if (mode() === 'checkbox') {
-                <div [class]="theme.modeControl.checkbox + ' ' + controlOrderClasses">
+                <div
+                  [class]="
+                    theme.modeControl.checkbox + ' ' + controlOrderClasses
+                  "
+                >
                   <input
                     type="radio"
                     [id]="inputId() + '-' + $index"
@@ -89,7 +87,12 @@
                     [attr.aria-describedby]="error() ? name() + '-error' : null"
                   />
                   @if (isSelected(opt.value)) {
-                    <svg [class]="theme.modeCheckIcon" aria-hidden="true" viewBox="0 0 12 12" fill="none">
+                    <svg
+                      [class]="theme.modeCheckIcon[color()]"
+                      aria-hidden="true"
+                      viewBox="0 0 12 12"
+                      fill="none"
+                    >
                       <path
                         d="m2.5 6.25 2.1 2.1 4.9-4.9"
                         stroke="currentColor"
@@ -114,17 +117,23 @@
                   [attr.aria-describedby]="error() ? name() + '-error' : null"
                 />
                 @if (mode() === 'switcher') {
-                  <div [class]="modeSwitchTrackClasses(isSelected(opt.value)) + ' ' + controlOrderClasses">
-                    <div [class]="modeSwitchKnobClasses(isSelected(opt.value))"></div>
+                  <div
+                    [class]="
+                      modeSwitchTrackClasses(isSelected(opt.value)) +
+                      ' ' +
+                      controlOrderClasses
+                    "
+                  >
+                    <div
+                      [class]="modeSwitchKnobClasses(isSelected(opt.value))"
+                    ></div>
                   </div>
                 } @else {
                   <span
                     [class]="
                       theme.control.base +
                       ' ' +
-                      (size() === 'sm'
-                        ? theme.control.sm
-                        : theme.control.md) +
+                      (size() === 'sm' ? theme.control.sm : theme.control.md) +
                       ' ' +
                       (disabled() || opt.disabled
                         ? theme.control.disabled
@@ -156,7 +165,16 @@
           }
         </div>
 
-        @if (hint() || helperText()) {
+        @if (error() && !inCrudField) {
+          <ngx-decaf-field-error
+            [error]="
+              errorMessage ||
+              getErrors() ||
+              (hint() || helperText() | translate)
+            "
+            [errorId]="name() + '-error'"
+          />
+        } @else if (hint() || helperText()) {
           <p [class]="theme.hint.options">
             {{ hint() || helperText() | translate }}
           </p>
@@ -170,9 +188,7 @@
         [class]="
           theme.optionsGroup.base +
           ' ' +
-          (size() === 'sm'
-            ? theme.optionsGroup.sm
-            : theme.optionsGroup.md)
+          (size() === 'sm' ? theme.optionsGroup.sm : theme.optionsGroup.md)
         "
       >
         @if (label()) {
@@ -186,13 +202,9 @@
 
         <div
           [class]="
-            (inline()
-              ? theme.optionsGroup.inline
-              : theme.optionsGroup.base) +
+            (inline() ? theme.optionsGroup.inline : theme.optionsGroup.base) +
             ' ' +
-            (size() === 'sm'
-              ? theme.optionsGroup.sm
-              : theme.optionsGroup.md)
+            (size() === 'sm' ? theme.optionsGroup.sm : theme.optionsGroup.md)
           "
         >
           @for (opt of options(); track opt.value) {
@@ -213,7 +225,11 @@
               "
             >
               @if (mode() === 'checkbox') {
-                <div [class]="theme.modeControl.checkbox + ' ' + controlOrderClasses">
+                <div
+                  [class]="
+                    theme.modeControl.checkbox + ' ' + controlOrderClasses
+                  "
+                >
                   <input
                     type="radio"
                     [id]="inputId() + '-' + $index"
@@ -227,7 +243,12 @@
                     [attr.aria-describedby]="error() ? name() + '-error' : null"
                   />
                   @if (isSelected(opt.value)) {
-                    <svg [class]="theme.modeCheckIcon" aria-hidden="true" viewBox="0 0 12 12" fill="none">
+                    <svg
+                      [class]="theme.modeCheckIcon[color()]"
+                      aria-hidden="true"
+                      viewBox="0 0 12 12"
+                      fill="none"
+                    >
                       <path
                         d="m2.5 6.25 2.1 2.1 4.9-4.9"
                         stroke="currentColor"
@@ -252,17 +273,23 @@
                   [attr.aria-describedby]="error() ? name() + '-error' : null"
                 />
                 @if (mode() === 'switcher') {
-                  <div [class]="modeSwitchTrackClasses(isSelected(opt.value)) + ' ' + controlOrderClasses">
-                    <div [class]="modeSwitchKnobClasses(isSelected(opt.value))"></div>
+                  <div
+                    [class]="
+                      modeSwitchTrackClasses(isSelected(opt.value)) +
+                      ' ' +
+                      controlOrderClasses
+                    "
+                  >
+                    <div
+                      [class]="modeSwitchKnobClasses(isSelected(opt.value))"
+                    ></div>
                   </div>
                 } @else {
                   <span
                     [class]="
                       theme.control.base +
                       ' ' +
-                      (size() === 'sm'
-                        ? theme.control.sm
-                        : theme.control.md) +
+                      (size() === 'sm' ? theme.control.sm : theme.control.md) +
                       ' ' +
                       (disabled() || opt.disabled
                         ? theme.control.disabled
@@ -294,7 +321,16 @@
           }
         </div>
 
-        @if (hint() || helperText()) {
+        @if (error() && !inCrudField) {
+          <ngx-decaf-field-error
+            [error]="
+              errorMessage ||
+              getErrors() ||
+              (hint() || helperText() | translate)
+            "
+            [errorId]="name() + '-error'"
+          />
+        } @else if (hint() || helperText()) {
           <p [class]="theme.hint.options">
             {{ hint() || helperText() | translate }}
           </p>
@@ -315,9 +351,7 @@
             ' ' +
             (size() === 'sm' ? theme.label.sm : theme.label.md) +
             ' ' +
-            (disabled()
-              ? theme.label.disabled
-              : theme.label.enabled) +
+            (disabled() ? theme.label.disabled : theme.label.enabled) +
             ' ' +
             layoutRowClasses +
             ' ' +
@@ -325,7 +359,9 @@
           "
         >
           @if (mode() === 'checkbox') {
-            <div [class]="theme.modeControl.checkbox + ' ' + controlOrderClasses">
+            <div
+              [class]="theme.modeControl.checkbox + ' ' + controlOrderClasses"
+            >
               <input
                 [id]="inputId()"
                 [name]="name()"
@@ -341,7 +377,12 @@
                 [attr.aria-describedby]="error() ? name() + '-error' : null"
               />
               @if (checked()) {
-                <svg [class]="theme.modeCheckIcon" aria-hidden="true" viewBox="0 0 12 12" fill="none">
+                <svg
+                  [class]="theme.modeCheckIcon[color()]"
+                  aria-hidden="true"
+                  viewBox="0 0 12 12"
+                  fill="none"
+                >
                   <path
                     d="m2.5 6.25 2.1 2.1 4.9-4.9"
                     stroke="currentColor"
@@ -368,7 +409,11 @@
               [attr.aria-describedby]="error() ? name() + '-error' : null"
             />
             @if (mode() === 'switcher') {
-              <div [class]="modeSwitchTrackClasses(checked()) + ' ' + controlOrderClasses">
+              <div
+                [class]="
+                  modeSwitchTrackClasses(checked()) + ' ' + controlOrderClasses
+                "
+              >
                 <div [class]="modeSwitchKnobClasses(checked())"></div>
               </div>
             } @else {
@@ -376,9 +421,7 @@
                 [class]="
                   theme.control.base +
                   ' ' +
-                  (size() === 'sm'
-                    ? theme.control.sm
-                    : theme.control.md) +
+                  (size() === 'sm' ? theme.control.sm : theme.control.md) +
                   ' ' +
                   (disabled()
                     ? theme.control.disabled
@@ -411,7 +454,16 @@
           }
         </label>
 
-        @if (hint() || helperText()) {
+        @if (error() && !inCrudField) {
+          <ngx-decaf-field-error
+            [error]="
+              errorMessage ||
+              getErrors() ||
+              (hint() || helperText() | translate)
+            "
+            [errorId]="name() + '-error'"
+          />
+        } @else if (hint() || helperText()) {
           <p [class]="theme.hint.single">
             {{ hint() || helperText() | translate }}
           </p>
@@ -429,9 +481,7 @@
             ' ' +
             (size() === 'sm' ? theme.label.sm : theme.label.md) +
             ' ' +
-            (disabled()
-              ? theme.label.disabled
-              : theme.label.enabled) +
+            (disabled() ? theme.label.disabled : theme.label.enabled) +
             ' ' +
             layoutRowClasses +
             ' ' +
@@ -439,7 +489,9 @@
           "
         >
           @if (mode() === 'checkbox') {
-            <div [class]="theme.modeControl.checkbox + ' ' + controlOrderClasses">
+            <div
+              [class]="theme.modeControl.checkbox + ' ' + controlOrderClasses"
+            >
               <input
                 [id]="inputId()"
                 [name]="name()"
@@ -455,7 +507,12 @@
                 [attr.aria-describedby]="error() ? name() + '-error' : null"
               />
               @if (checked()) {
-                <svg [class]="theme.modeCheckIcon" aria-hidden="true" viewBox="0 0 12 12" fill="none">
+                <svg
+                  [class]="theme.modeCheckIcon[color()]"
+                  aria-hidden="true"
+                  viewBox="0 0 12 12"
+                  fill="none"
+                >
                   <path
                     d="m2.5 6.25 2.1 2.1 4.9-4.9"
                     stroke="currentColor"
@@ -482,7 +539,11 @@
               [attr.aria-describedby]="error() ? name() + '-error' : null"
             />
             @if (mode() === 'switcher') {
-              <div [class]="modeSwitchTrackClasses(checked()) + ' ' + controlOrderClasses">
+              <div
+                [class]="
+                  modeSwitchTrackClasses(checked()) + ' ' + controlOrderClasses
+                "
+              >
                 <div [class]="modeSwitchKnobClasses(checked())"></div>
               </div>
             } @else {
@@ -490,9 +551,7 @@
                 [class]="
                   theme.control.base +
                   ' ' +
-                  (size() === 'sm'
-                    ? theme.control.sm
-                    : theme.control.md) +
+                  (size() === 'sm' ? theme.control.sm : theme.control.md) +
                   ' ' +
                   (disabled()
                     ? theme.control.disabled
@@ -525,7 +584,16 @@
           }
         </label>
 
-        @if (hint() || helperText()) {
+        @if (error() && !inCrudField) {
+          <ngx-decaf-field-error
+            [error]="
+              errorMessage ||
+              getErrors() ||
+              (hint() || helperText() | translate)
+            "
+            [errorId]="name() + '-error'"
+          />
+        } @else if (hint() || helperText()) {
           <p [class]="theme.hint.single">
             {{ hint() || helperText() | translate }}
           </p>

@@ -46,37 +46,53 @@ describe('DcfMultiInputComponent', () => {
 
   it('creates', () => expect(component).toBeTruthy());
 
-  it('keeps a single focus indicator on each row: browser outline suppressed, strong border and ring width', () => {
+  /** Returns the rendered row surfaces in order (direct children of the reorder group). */
+  function rowSurfaces(): HTMLElement[] {
+    return Array.from(fixture.nativeElement.querySelectorAll('ion-reorder-group > div')) as HTMLElement[];
+  }
+
+  it('keeps a single focus indicator per row: the surface owns the ring, the inner input has no outline', () => {
     const input = rowInputs()[0];
     input.focus();
     fixture.detectChanges();
-    expect(input.className).toContain('focus:outline-hidden');
-    expect(input.className).toContain('focus:ring-3');
-    expect(input.className).toContain('focus:border-primary-500');
-    expect(input.className).toContain('dark:focus:border-primary-300');
+    expect(multiInputTheme.row).toContain('focus-within:ring-3');
+    expect(multiInputTheme.row).toContain('focus-within:outline-hidden');
+    expect(component.rowStateClasses).toContain('focus-within:border-primary-500');
+    expect(component.rowStateClasses).toContain('dark:focus-within:border-primary-300');
+    expect(input.className).toContain('outline-hidden');
+    expect(input.className).not.toContain('focus:ring-3');
   });
 
-  it('keeps the outline suppressed in the error and success focus states', () => {
+  it('keeps the outline suppressed and the state borders in the error and success focus states', () => {
     fixture.componentRef.setInput('error', true);
     fixture.detectChanges();
-    expect(component.elementClass).toContain('focus:outline-hidden');
-    expect(component.elementClass).toContain('focus:border-error-300');
+    expect(multiInputTheme.row).toContain('focus-within:outline-hidden');
+    expect(component.rowStateClasses).toContain('focus-within:border-error-300');
+
     fixture.componentRef.setInput('error', false);
     fixture.componentRef.setInput('success', true);
     fixture.detectChanges();
-    expect(component.elementClass).toContain('focus:outline-hidden');
-    expect(component.elementClass).toContain('focus:border-success-300');
+    expect(component.rowStateClasses).toContain('focus-within:border-success-300');
   });
 
   it('paints the reference dark surface from the state entries, never from the base list', () => {
     // Rows share the text input reference: gray-900 enabled, gray-800 disabled.
-    expect(component.elementClass).toContain('dark:bg-gray-900');
-    expect(component.elementClass).not.toContain('dark:bg-gray-950');
+    expect(component.rowStateClasses).toContain('dark:bg-gray-900');
+    expect(multiInputTheme.rowStates.default).not.toContain('dark:bg-gray-950');
 
     fixture.componentRef.setInput('disabled', true);
     fixture.detectChanges();
-    expect(component.elementClass).toContain('dark:bg-gray-800');
-    expect(component.elementClass).not.toContain('dark:bg-gray-900');
+    expect(component.rowStateClasses).toContain('dark:bg-gray-800');
+    expect(component.rowStateClasses).not.toContain('dark:bg-gray-900');
+  });
+
+  it('renders a 44px row surface that matches the text input height', () => {
+    expect(multiInputTheme.row).toContain('h-11');
+    expect(multiInputTheme.row).toContain('rounded-lg');
+    expect(multiInputTheme.row).toContain('border');
+    expect(multiInputTheme.reorderGroup).toContain('gap-2');
+    expect(rowSurfaces().length).toBe(1);
+    expect(rowSurfaces()[0].querySelector('input')).toBe(rowInputs()[0]);
   });
 
   it('renders one row per bound value', () => {
@@ -231,7 +247,7 @@ describe('DcfMultiInputComponent', () => {
     expect(fixture.nativeElement.querySelector('.dcf-multi-input-remove')).toBeNull();
     expect(fixture.nativeElement.querySelector('[data-multi-input-handle]')).toBeNull();
     expect(rowInputs().every((input) => input.disabled)).toBe(true);
-    expect(component.elementClass).toContain('cursor-not-allowed');
+    expect(component.rowStateClasses).toContain('cursor-not-allowed');
   });
 
   it('omits the drag handles when ordenable is false', () => {
@@ -263,16 +279,20 @@ describe('DcfMultiInputComponent', () => {
     const input = rowInputs()[0];
     expect(input.getAttribute('aria-invalid')).toBe('true');
     expect(input.getAttribute('aria-describedby')).toBe('tags-error');
-    expect(component.elementClass).toContain('border-error-500');
+    expect(component.rowStateClasses).toContain('border-error-500');
   });
 
-  it('renders the hint and switches its palette with the error state', () => {
+  it('renders the neutral hint without error and the shared field error when invalid', () => {
     fixture.componentRef.setInput('hint', 'One per line');
     fixture.detectChanges();
     expectSlotRendered(multiInputTheme.hint);
+    expect(fixture.nativeElement.querySelector('ngx-decaf-field-error')).toBeNull();
+
     fixture.componentRef.setInput('error', true);
     fixture.detectChanges();
-    expectSlotRendered(multiInputTheme.hintState.error);
+    const error = fixture.nativeElement.querySelector('ngx-decaf-field-error');
+    expect(error).toBeTruthy();
+    expect(error.textContent).toContain('One per line');
   });
 
   it('carries every ungated theme slot in the edit-branch DOM', () => {
@@ -282,8 +302,12 @@ describe('DcfMultiInputComponent', () => {
     [
       multiInputTheme.component,
       multiInputTheme.rowsList,
+      multiInputTheme.reorderGroup,
       multiInputTheme.row,
+      multiInputTheme.rowStates.default,
+      multiInputTheme.rowInput,
       multiInputTheme.dragHandle,
+      multiInputTheme.dragHandleButton,
       multiInputTheme.removeButton,
       multiInputTheme.buttonsRow,
       multiInputTheme.addButton,
@@ -291,6 +315,31 @@ describe('DcfMultiInputComponent', () => {
       multiInputTheme.maxMessageText,
       multiInputTheme.maxMessageContainer,
     ].forEach((slot) => expectSlotRendered(slot));
+  });
+
+  it('covers every row state palette through the component', () => {
+    const expectState = (slot: string): void => {
+      const row = rowSurfaces()[0];
+      slot
+        .split(/\s+/)
+        .filter(Boolean)
+        .forEach((token) => expect(row.classList.contains(token), `row is missing ${token}`).toBe(true));
+    };
+    expectState(multiInputTheme.rowStates.default);
+
+    fixture.componentRef.setInput('error', true);
+    fixture.detectChanges();
+    expectState(multiInputTheme.rowStates.error);
+
+    fixture.componentRef.setInput('error', false);
+    fixture.componentRef.setInput('success', true);
+    fixture.detectChanges();
+    expectState(multiInputTheme.rowStates.success);
+
+    fixture.componentRef.setInput('success', false);
+    fixture.componentRef.setInput('disabled', true);
+    fixture.detectChanges();
+    expectState(multiInputTheme.rowStates.disabled);
   });
 
   it('keeps the add button label on the add_first key while empty', () => {

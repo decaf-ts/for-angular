@@ -15,6 +15,7 @@ import {
   input,
   OnDestroy,
   output,
+  signal,
   ViewChild,
 } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -25,6 +26,8 @@ import type { CustomLocale } from 'flatpickr/dist/types/locale';
 import { Dynamic } from '../../../engine/decorators';
 import { DcfFormFieldDirective } from '../../../directives/form-field/form-field.directive';
 
+import { DcfIconComponent } from '../../icon/icon.component';
+import { DcfFieldErrorComponent } from '../error-message/error.component';
 import { DcfLabelComponent } from '../label/label.component';
 import { datePickerTheme } from './theme';
 import type { IDatePickerTheme } from './theme';
@@ -52,7 +55,14 @@ import type { IDatePickerTheme } from './theme';
 @Dynamic()
 @Component({
   selector: 'ngx-decaf-date-picker',
-  imports: [CommonModule, ReactiveFormsModule, TranslateModule, DcfLabelComponent],
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    TranslateModule,
+    DcfLabelComponent,
+    DcfFieldErrorComponent,
+    DcfIconComponent,
+  ],
   templateUrl: './date-picker.component.html',
   styleUrls: ['./date-picker.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -111,6 +121,15 @@ export class DcfDatePickerComponent extends DcfFormFieldDirective implements Aft
 
   private visibleInput: HTMLInputElement | undefined;
 
+  /**
+   * @description Readiness of the Flatpickr instance.
+   * @summary Flatpickr only creates the visible `altInput` in its `onReady` hook, after the
+   * first change detection pass. The attribute sync effect reads this signal so it runs again
+   * once the instance exists, which is what carries the control placeholder onto the visible
+   * input (otherwise the alt input keeps its empty placeholder).
+   */
+  private readonly flatpickrReady = signal(false);
+
   private pendingTypedValue = '';
 
   private applyingLocale = false;
@@ -130,6 +149,7 @@ export class DcfDatePickerComponent extends DcfFormFieldDirective implements Aft
       this.disabled();
       this.readonly();
       this.placeholder();
+      this.flatpickrReady();
       this.syncVisibleInputAttributes();
     });
   }
@@ -185,6 +205,7 @@ export class DcfDatePickerComponent extends DcfFormFieldDirective implements Aft
         this.visibleInput = instance.altInput ?? instance.input;
         this.visibleInput.addEventListener('input', this.handleTypedInput);
         this.visibleInput.addEventListener('keydown', this.handleInvalidEnter, true);
+        this.flatpickrReady.set(true);
         this.syncVisibleInputAttributes();
       },
       onClose: (_dates, _dateStr, instance) => {
@@ -265,7 +286,10 @@ export class DcfDatePickerComponent extends DcfFormFieldDirective implements Aft
 
     visible.id = this.inputId();
     original.removeAttribute('id');
-    visible.placeholder = original.placeholder;
+    // The placeholder is resolved from the input, not read back from the original element:
+    // Flatpickr creates the alt input before the first binding pass settles, so reading the
+    // DOM here would copy the initial empty placeholder and never repair it (BUG item 6).
+    visible.placeholder = this.placeholder() ? this.appTranslateService.instant(this.placeholder()) : '';
     visible.disabled = this.disabled();
     visible.readOnly = this.readonly();
     visible.required = this.required() ?? false;

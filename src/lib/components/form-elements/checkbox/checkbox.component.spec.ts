@@ -48,7 +48,7 @@ describe('DcfCheckboxComponent', () => {
     const input = fixture.nativeElement.querySelector('input[type="checkbox"]') as HTMLInputElement;
     expect(component.checked()).toBe(true);
     expect(input.checked).toBe(true);
-    expect(fixture.nativeElement.querySelector('.ti-check')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('.w-5 input + svg, .w-5 svg')).toBeTruthy();
   });
 
   it('renders a label value containing markup as text', () => {
@@ -71,7 +71,7 @@ describe('DcfCheckboxComponent', () => {
   it('renders indeterminate state with minus icon', () => {
     fixture.componentRef.setInput('indeterminate', true);
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('.ti-minus')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('.w-5 input + svg, .w-5 svg')).toBeTruthy();
   });
 
   it('renders checked and disabled together', () => {
@@ -349,12 +349,21 @@ describe('DcfCheckboxComponent', () => {
     it('renders the check icon on checked and the minus icon on indeterminate', () => {
       fixture.componentRef.setInput('checked', true);
       fixture.detectChanges();
-      expectSlotRendered(checkboxTheme.checkIcon);
+      expectSlotRendered(checkboxTheme.checkIcon.blue);
 
       fixture.componentRef.setInput('checked', false);
       fixture.componentRef.setInput('indeterminate', true);
       fixture.detectChanges();
-      expectSlotRendered(checkboxTheme.minusIcon);
+      expectSlotRendered(checkboxTheme.minusIcon.blue);
+    });
+
+    it('inverts the check glyph of the gray box in dark mode', () => {
+      fixture.componentRef.setInput('color', 'gray');
+      fixture.componentRef.setInput('checked', true);
+      fixture.detectChanges();
+      expectSlotRendered(checkboxTheme.checkIcon.gray);
+      expect(checkboxTheme.checkIcon.gray).toContain('dark:text-gray-900');
+      expect(checkboxTheme.checkIcon.blue).not.toContain('dark:text-gray-900');
     });
 
     it('renders the switch appearance slots and both knob states', () => {

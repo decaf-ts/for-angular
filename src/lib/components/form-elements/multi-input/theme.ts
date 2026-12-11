@@ -2,20 +2,38 @@
  * @module lib/components/form-elements/multi-input/theme
  * @description Theme of the multi-input component.
  * @summary Holds the template class slots consumed by {@link DcfMultiInputComponent}: the
- * read-only branch, the reorderable row list and its rows, the row drag handle, the row
- * remove affordance, the action buttons row, the max-items message area (with its pending
- * and reached palettes) and the hint text.
+ * read-only branch, the reorderable row list and its rows, each row's bordered surface and
+ * state palettes, the row drag handle, the row remove affordance, the action buttons row, the
+ * max-items message area (with its pending and reached palettes) and the hint text.
  */
 
 /**
+ * @description Row state palettes of the multi-input surface.
+ * @summary Keyed by the resolved row state; exactly one entry is appended to `row` per row.
+ * @interface IMultiInputRowStates
+ * @memberOf module:lib/components/form-elements/multi-input/theme
+ */
+export interface IMultiInputRowStates {
+  readonly default: string;
+  readonly disabled: string;
+  readonly error: string;
+  readonly success: string;
+}
+
+/**
  * @description Class map describing the visual contract of the multi-input component.
- * @summary Every slot is a plain Tailwind class string or a state record; the row input
- * styling itself comes from the component's `elementClass` (same visual contract as
- * {@link DcfInputFieldComponent}).
+ * @summary Every slot is a plain Tailwind class string or a state record. The row surface
+ * carries the border, height and state palette (the same visual contract as the text input
+ * reference, with the focus ring moved to `focus-within` because the row also holds the action
+ * icons), while `rowInput` is the borderless inner input that fills it.
  * @property {string} component - Outer shell of the component.
  * @property {string} rowsList - Wrapper of the reorderable row list.
- * @property {string} row - One editable row (input + remove + drag handle).
- * @property {string} dragHandle - Ordering icon beside an ordenable row.
+ * @property {string} reorderGroup - Column layout and row gap of the `ion-reorder-group`.
+ * @property {string} row - One editable row surface (input + remove + drag handle).
+ * @property {IMultiInputRowStates} rowStates - State palettes appended to `row`.
+ * @property {string} rowInput - Borderless inner input of one row.
+ * @property {string} dragHandle - Ordering icon wrapper beside an ordenable row.
+ * @property {string} dragHandleButton - Focusable reorder icon inside the drag handle.
  * @property {string} removeButton - Icon button that removes one row.
  * @property {string} buttonsRow - Right-aligned row holding the add button.
  * @property {string} addButton - The add-row button.
@@ -26,16 +44,18 @@
  * @property {string} readonlyGroup - Wrapper of the read-only rendering branch.
  * @property {string} readonlyText - Wrapper of one read-only value line.
  * @property {string} hint - Helper/hint text classes below the rows.
- * @property {Readonly<Record<'error' | 'neutral', string>>} hintState - Hint palette keyed by
- * the field error state.
  * @interface IMultiInputTheme
  * @memberOf module:lib/components/form-elements/multi-input/theme
  */
 export interface IMultiInputTheme {
   readonly component: string;
   readonly rowsList: string;
+  readonly reorderGroup: string;
   readonly row: string;
+  readonly rowStates: IMultiInputRowStates;
+  readonly rowInput: string;
   readonly dragHandle: string;
+  readonly dragHandleButton: string;
   readonly removeButton: string;
   readonly buttonsRow: string;
   readonly addButton: string;
@@ -45,12 +65,11 @@ export interface IMultiInputTheme {
   readonly readonlyGroup: string;
   readonly readonlyText: string;
   readonly hint: string;
-  readonly hintState: Readonly<Record<'error' | 'neutral', string>>;
 }
 
 /**
  * @description Theme of the multi-input component.
- * @summary Written with `as const satisfies`: the `maxMessage` and `hintState` maps key on
+ * @summary Written with `as const satisfies`: the `maxMessage` and `rowStates` maps key on
  * closed unions, so the compiler forces every member to be covered while the literal class
  * strings survive. Shared strings (readonly group/text, hint, max message) carry the same
  * literals as the input-field and fieldset themes by design.
@@ -60,10 +79,26 @@ export interface IMultiInputTheme {
  */
 export const multiInputTheme = {
   component: 'dcf-multi-input-component',
-  rowsList: 'dcf-multi-input-rows space-y-2 pt-1',
-  row: 'flex items-center gap-2',
+  rowsList: 'pt-1',
+  reorderGroup: 'flex flex-col gap-2',
+  row: 'flex h-11 w-full items-center gap-1 rounded-lg border px-3 shadow-theme-xs transition focus-within:outline-hidden focus-within:ring-3',
+  rowStates: {
+    default:
+      'bg-transparent text-gray-800 border-gray-300 focus-within:border-primary-500 focus-within:ring-primary-500/20 dark:bg-gray-900 dark:border-gray-700 dark:text-white/90 dark:focus-within:border-primary-300',
+    disabled:
+      'text-gray-500 border-gray-300 bg-gray-100 cursor-not-allowed opacity-40 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-700',
+    error:
+      'bg-transparent border-error-500 focus-within:border-error-300 focus-within:ring-error-500/20 dark:bg-gray-900 dark:text-error-400 dark:border-error-500 dark:focus-within:border-error-800',
+    success:
+      'bg-transparent border-success-500 focus-within:border-success-300 focus-within:ring-success-500/20 dark:bg-gray-900 dark:text-success-400 dark:border-success-500 dark:focus-within:border-success-800',
+  },
+  rowInput:
+    'h-full min-w-0 flex-1 appearance-none border-0 bg-transparent p-0 text-sm leading-5 outline-hidden placeholder:text-gray-400 disabled:cursor-not-allowed dark:placeholder:text-white/30',
   dragHandle: 'dcf-drag-handle shrink-0 cursor-grab text-gray-400 dark:text-gray-500',
-  removeButton: 'dcf-multi-input-remove shrink-0 text-gray-400 hover:text-error-500 dark:text-gray-500 dark:hover:text-error-400',
+  dragHandleButton:
+    'rounded-md p-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-shade dark:focus-visible:outline-primary-tint',
+  removeButton:
+    'dcf-multi-input-remove shrink-0 rounded-md p-1.5 text-gray-400 hover:text-error-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-shade dark:text-gray-500 dark:hover:text-error-400 dark:focus-visible:outline-primary-tint',
   buttonsRow: 'flex justify-end pt-2 dcf-buttons-container',
   addButton: 'dcf-button-add',
   maxMessage: {
@@ -75,8 +110,4 @@ export const multiInputTheme = {
   readonlyGroup: 'space-y-1',
   readonlyText: 'text-sm text-gray-900 dark:text-gray-100 font-medium',
   hint: 'mt-1 text-xs text-gray-500 dark:text-gray-400',
-  hintState: {
-    error: 'text-error-500 dark:text-error-400',
-    neutral: '',
-  },
 } as const satisfies IMultiInputTheme;

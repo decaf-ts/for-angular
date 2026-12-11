@@ -70,7 +70,7 @@ export class DcfRadioComponent extends DcfFormSelectorFieldDirective { ... }
 - `inline` arranges an options group in a horizontal row with a gap; it defaults to
   `false` (vertical list) and does not affect the single radio branch.
 - **`mode` changes only the drawn control, never the behavior** (`'default' | 'checkbox' |
-  'switcher'`, default `'default'`): every mode still renders native `input type="radio"`
+'switcher'`, default `'default'`): every mode still renders native `input type="radio"`
   elements with the same `name`/value/form-control wiring, single choice, native arrow-key
   group semantics and the same ARIA radiogroup/radio semantics. `'checkbox'` reuses the
   checkbox box appearance (`checkboxTheme.boxInput` + `boxChecked[color]`, check mark overlaid
@@ -85,6 +85,12 @@ export class DcfRadioComponent extends DcfFormSelectorFieldDirective { ... }
 - **Form integration**: `formControl`/`formGroup` inputs come from
   `DcfFormFieldDirective`; when a parent FormGroup resolves, the group branch wraps the
   options in `[formGroup]`. Error/success states sync from control status events.
+- **Error message**: while `error() && !inCrudField` the shared
+  `ngx-decaf-field-error` renders the message (identical to every other form element);
+  otherwise the per-mode `theme.hint` entry renders.
+- **Checkbox/switcher modes reuse the checkbox theme**, including `modeCheckIcon`, which
+  is keyed by `color`: the gray mode fills the box with a light neutral in dark mode, so
+  its glyph inverts (`dark:text-gray-900`) while the blue glyph stays white.
 - **i18n**: `label`, `hint`/`helperText` and option `text` (when `translatable`) are piped
   through `translate`. Required mark (`*`) renders in the single-box branch only.
 

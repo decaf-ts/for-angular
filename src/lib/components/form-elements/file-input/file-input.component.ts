@@ -11,6 +11,7 @@ import { Dynamic } from '../../../engine/decorators';
 import { DcfFormFieldDirective } from '../../../directives/form-field/form-field.directive';
 import { resolveAcceptAttribute, validateFileConstraints } from '../../../shared/helpers';
 
+import { DcfFieldErrorComponent } from '../error-message/error.component';
 import { DcfLabelComponent } from '../label/label.component';
 import { fileInputTheme } from './theme';
 import type { IFileInputTheme } from './theme';
@@ -34,7 +35,7 @@ import type { IFileInputTheme } from './theme';
 @Dynamic()
 @Component({
   selector: 'ngx-decaf-file-input',
-  imports: [CommonModule, ReactiveFormsModule, TranslateModule, DcfLabelComponent],
+  imports: [CommonModule, ReactiveFormsModule, TranslateModule, DcfLabelComponent, DcfFieldErrorComponent],
   templateUrl: './file-input.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

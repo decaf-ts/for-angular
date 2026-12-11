@@ -13,6 +13,7 @@ import { DcfIconComponent } from '../../icon/icon.component';
 
 import { DcfInputFieldComponent } from '../input-field/input-field.component';
 import type { IInputFieldTheme } from '../input-field/theme';
+import { DcfFieldErrorComponent } from '../error-message/error.component';
 import { DcfLabelComponent } from '../label/label.component';
 import { passwordFieldTheme } from './theme';
 import type { IPasswordFieldTheme } from './theme';
@@ -35,7 +36,14 @@ import type { IPasswordFieldTheme } from './theme';
 @Dynamic()
 @Component({
   selector: 'ngx-decaf-password-field, ngx-decaf-password',
-  imports: [CommonModule, ReactiveFormsModule, TranslateModule, DcfIconComponent, DcfLabelComponent],
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    TranslateModule,
+    DcfIconComponent,
+    DcfLabelComponent,
+    DcfFieldErrorComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './password-field.component.html',
 })

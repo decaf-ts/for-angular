@@ -53,6 +53,13 @@ yes/no (or enabled/disabled) badge. Registered for dynamic rendering via `@Dynam
   (`toggleOptionSelection`) emits the full selection array
   (`{ value: (string | number)[] }`) instead.
 - Disabled (and readonly, and group mode under disabled/readonly) paths no-op.
+- The check/minus glyph is keyed by `color`: the `gray` box fills with a LIGHT neutral in
+  dark mode (`dark:checked:bg-gray-200`), so its glyph inverts to `dark:text-gray-900`
+  while the blue box keeps `text-white`. Changing `boxChecked.gray` without changing
+  `checkIcon.gray` makes the check vanish (BUG item 10).
+- While `error() && !inCrudField` the shared `ngx-decaf-field-error` renders the message
+  (identical to every other form element); otherwise the per-branch `theme.hint` entry
+  renders. Inside a CRUD field the message belongs to `ngx-decaf-crud-field`.
 - READ/DELETE/readonly render label + translated badge instead of any input;
   `badgeTranslationKey`: switch -> `common.enabled/disabled`, box ->
   `common.yes/no`.

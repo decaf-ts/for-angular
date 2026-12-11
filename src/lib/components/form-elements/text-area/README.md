@@ -57,9 +57,11 @@ export class DcfTextAreaComponent extends DcfFormFieldDirective { ... }
 - **Clear button**: shown when a value is present and the control is editable and either
   `clearInput` is true or the field is not required. Inherited `handleClearValue` sets
   `value` to `undefined` and the control to `null`.
-- **Hint palette**: base hint classes + `hintState.error` when the `error` signal is true,
-  `hintState.neutral` otherwise. The `error` signal is kept fresh by the template calling
-  `getErrors(container)` (the message itself is rendered by `ngx-decaf-crud-field`).
+- **Hint / error message**: the neutral hint uses `theme.hint`; while `error() &&
+!inCrudField` the shared `ngx-decaf-field-error` renders the message instead, so the
+  text is identical to every other form element (palette and weight included). Inside a
+  CRUD field the message belongs to `ngx-decaf-crud-field`. The `error` signal is kept
+  fresh by the template calling `getErrors(container)`.
 - **State styling**: the textarea carries `elementClass` — `formFieldTheme` base plus
   disabled/error/success/default derived from control status (e.g. disabled yields
   `cursor-not-allowed`).

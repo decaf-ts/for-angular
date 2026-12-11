@@ -17,6 +17,7 @@ import { multiSelectTheme } from './theme';
 
 import { DcfLabelComponent } from '../label/label.component';
 import { DcfFieldErrorComponent } from '../error-message/error.component';
+import { DcfIconComponent } from '../../icon/icon.component';
 
 /**
  * @description Standalone multi-select dropdown component.
@@ -38,7 +39,14 @@ import { DcfFieldErrorComponent } from '../error-message/error.component';
 @Dynamic()
 @Component({
   selector: 'ngx-decaf-multi-select',
-  imports: [CommonModule, ReactiveFormsModule, TranslateModule, DcfLabelComponent, DcfFieldErrorComponent],
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    TranslateModule,
+    DcfLabelComponent,
+    DcfFieldErrorComponent,
+    DcfIconComponent,
+  ],
   templateUrl: './multi-select.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -154,7 +162,7 @@ export class DcfMultiSelectComponent extends DcfSelectComponent implements OnIni
    * @summary Appends the open-state rotation class while the dropdown is open.
    * @return {string} CSS classes applied to the chevron icon.
    */
-  override get chevronClasses(): string {
+  get chevronClasses(): string {
     return this.isOpen() ? `${multiSelectTheme.chevron} ${multiSelectTheme.chevronOpen}` : multiSelectTheme.chevron;
   }
 

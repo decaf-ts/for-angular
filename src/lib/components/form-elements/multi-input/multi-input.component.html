@@ -39,12 +39,17 @@
 
     <div [class]="theme.rowsList">
       <ion-reorder-group
+        [class]="theme.reorderGroup"
         [disabled]="!ordenable() || disabled()"
         (ionReorderEnd)="handleReorderRows($any($event))"
       >
         @for (row of rows(); track $index) {
-          <div [class]="theme.row">
+          <div
+            [class]="theme.row"
+            [ngClass]="rowStateClasses"
+          >
             <input
+              [class]="theme.rowInput"
               [type]="$any(type())"
               [id]="$index === 0 ? inputId() : null"
               [value]="row"
@@ -54,7 +59,6 @@
               [autocomplete]="autocomplete()"
               [attr.inputmode]="inputmode() || null"
               [spellcheck]="spellcheck()"
-              [ngClass]="elementClass"
               (input)="handleRowInput($index, $event)"
               (blur)="handleRowBlur($event)"
               (keydown.enter)="handleRowEnter($event)"
@@ -68,6 +72,7 @@
               <ngx-decaf-icon
                 name="ti-trash"
                 [button]="true"
+                [size]="16"
                 [className]="theme.removeButton"
                 [ariaLabel]="locale() + '.remove' | translate"
                 (clickEvent)="handleRemoveRow($index)"
@@ -80,7 +85,9 @@
                   name="switch-vertical"
                   data-multi-input-handle="true"
                   [button]="true"
+                  [size]="16"
                   [disabled]="rows().length < 2"
+                  [className]="theme.dragHandleButton"
                   [ariaLabel]="locale() + '.reorder' | translate"
                   (keydown.arrowup)="handleKeyReorder($event, $index, -1)"
                   (keydown.arrowdown)="handleKeyReorder($event, $index, 1)"
@@ -123,18 +130,23 @@
           [aria-label]="locale() + '.add' | translate"
         >
           <ngx-decaf-icon name="ti-code-plus" />
-          {{ (readValues.length ? locale() + '.add' : locale() + '.add_first') | translate }}
+          {{
+            (readValues.length ? locale() + '.add' : locale() + '.add_first')
+              | translate
+          }}
         </ngx-decaf-button>
       </div>
     }
 
-    @if (hint() || helperText()) {
-      <p
-        [class]="theme.hint"
-        [ngClass]="
-          error() ? theme.hintState.error : theme.hintState.neutral
+    @if (error() && !inCrudField) {
+      <ngx-decaf-field-error
+        [error]="
+          errorMessage || getErrors() || (hint() || helperText() | translate)
         "
-      >
+        [errorId]="name() + '-error'"
+      />
+    } @else if (hint() || helperText()) {
+      <p [class]="theme.hint">
         {{ hint() || helperText() | translate }}
       </p>
     }

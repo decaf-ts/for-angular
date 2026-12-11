@@ -1,9 +1,10 @@
 /**
  * @module lib/components/form-elements/multi-select/theme
  * @description Theme of the multi-select component.
- * @summary Holds the template class slots consumed by {@link DcfMultiSelectComponent}; shared
- * slots such as the chevron, the panel and the option rows come from the select theme
- * (`../select/theme`), never redeclared.
+ * @summary Holds the template class slots consumed by {@link DcfMultiSelectComponent}; the
+ * panel and option rows come from the select theme (`../select/theme`), never redeclared. The
+ * chevron slot is local because the multi-select paints it as an inline sprite icon inside its
+ * toggle button, not as the select's absolutely positioned overlay.
  */
 import { selectTheme } from '../select/theme';
 
@@ -105,12 +106,12 @@ export const multiSelectTheme: IMultiSelectTheme = {
   chipText: 'flex-initial max-w-full',
   chipRemoveWrap: 'flex flex-row-reverse flex-auto',
   chipRemove: 'pl-1.5 text-gray-500 cursor-pointer hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200',
-  chipRemoveIcon: 'ti ti-x text-xs leading-none',
+  chipRemoveIcon: 'text-xs leading-none',
   placeholder: 'flex items-center text-sm text-gray-500 dark:text-gray-100 select-none',
-  chevronWrap: 'flex items-center py-1 pl-1 pr-1 w-7',
+  chevronWrap: 'flex items-center pl-1 w-7',
   chevronButton:
-    'w-5 h-5 text-primary-shade cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-shade dark:text-primary-tint dark:focus-visible:outline-primary-tint',
-  chevron: selectTheme.chevron,
+    'flex h-6 w-6 items-center justify-center rounded-md text-primary-shade cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-shade dark:text-primary-tint dark:focus-visible:outline-primary-tint',
+  chevron: 'text-base text-primary-shade dark:text-primary-tint transition-transform motion-reduce:transition-none',
   chevronOpen: selectTheme.chevronOpen,
   dropdown: `${selectTheme.dropdown} overflow-y-auto max-h-60`,
   dropdownInner: 'flex flex-col py-1',

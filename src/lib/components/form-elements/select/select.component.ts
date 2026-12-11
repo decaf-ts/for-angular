@@ -227,11 +227,6 @@ export class DcfSelectComponent extends DcfFormSelectorFieldDirective {
     return `${this.elementClass} ${this.theme.trigger}${this.showClear() ? ` ${this.theme.triggerClearable}` : ''}`;
   }
 
-  /** @description Chevron classes, rotated while the panel is open. */
-  get chevronClasses(): string {
-    return this.isOpen() ? `${this.theme.chevron} ${this.theme.chevronOpen}` : this.theme.chevron;
-  }
-
   /** @description Classes of the chevron `ngx-decaf-icon`, rotated while the panel is open. */
   get chevronIconClasses(): string {
     return this.isOpen() ? `${this.theme.chevronIcon} ${this.theme.chevronOpen}` : this.theme.chevronIcon;

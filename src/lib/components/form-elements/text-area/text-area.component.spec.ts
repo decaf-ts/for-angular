@@ -4,7 +4,10 @@ import { FormControl, FormGroup } from '@angular/forms';
 import { DcfTextAreaComponent } from './text-area.component';
 import { textAreaTheme } from './theme';
 import { TranslateModule } from '@ngx-translate/core';
-import type { InputInputEventDetail, InputChangeEventDetail } from '../../../directives/form-field/form-field.directive';
+import type {
+  InputInputEventDetail,
+  InputChangeEventDetail,
+} from '../../../directives/form-field/form-field.directive';
 
 describe('DcfTextAreaComponent', () => {
   let fixture: ComponentFixture<DcfTextAreaComponent>;
@@ -72,13 +75,13 @@ describe('DcfTextAreaComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('Max 200 chars');
   });
 
-  it('styles the hint as error when error=true', () => {
+  it('renders the shared field error instead of the neutral hint when invalid', () => {
     fixture.componentRef.setInput('error', true);
     fixture.componentRef.setInput('hint', 'This field is required');
     fixture.detectChanges();
-    const hint = fixture.nativeElement.querySelector('p') as HTMLElement;
-    expect(hint.textContent).toContain('This field is required');
-    expect(hint.className).toContain('text-error-500');
+    const error = fixture.nativeElement.querySelector('ngx-decaf-field-error') as HTMLElement;
+    expect(error).toBeTruthy();
+    expect(error.textContent).toContain('This field is required');
   });
 
   it('applies disabled classes via elementClass', () => {
@@ -176,15 +179,15 @@ describe('DcfTextAreaComponent', () => {
       expectSlotRendered(textAreaTheme.clearIcon);
     });
 
-    it('renders the hint base classes with both error and neutral palettes', () => {
+    it('renders the neutral hint palette and swaps it for the shared field error when invalid', () => {
       fixture.componentRef.setInput('hint', 'Max 200 chars');
+      fixture.detectChanges();
+      expectSlotRendered(textAreaTheme.hint);
+      expect(fixture.nativeElement.querySelector('ngx-decaf-field-error')).toBeNull();
+
       fixture.componentRef.setInput('error', true);
       fixture.detectChanges();
-      expectSlotRendered(`${textAreaTheme.hint} ${textAreaTheme.hintState.error}`);
-
-      fixture.componentRef.setInput('error', false);
-      fixture.detectChanges();
-      expectSlotRendered(`${textAreaTheme.hint} ${textAreaTheme.hintState.neutral}`);
+      expect(fixture.nativeElement.querySelector('ngx-decaf-field-error')).toBeTruthy();
     });
   });
 });

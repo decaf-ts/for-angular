@@ -52,6 +52,12 @@ defaults for password semantics. Registered for dynamic rendering via `@Dynamic(
    showing the stored password in READ/DELETE or `readonly` is a security regression.
 2. `readonly`/`clearInput`/`autocomplete` are deliberate overrides of the base
    defaults; changing the base input defaults silently changes this component too.
+3. The actions overlay (`theme.actionsWrap`) must stay inside `theme.inputWrap`, the
+   wrapper that contains only the control. Anchored to the outer `group`, its `top-1/2`
+   centres on control + hint, so the eye drops out of vertical centre exactly in the
+   error state (BUG item 5).
+4. While `error() && !inCrudField` the shared `ngx-decaf-field-error` renders the
+   message (identical everywhere); otherwise the neutral `theme.hint` renders.
 
 ## Testing
 

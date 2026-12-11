@@ -1,11 +1,10 @@
 <div class="space-y-1">
   @if (label()) {
-    <label
-      [attr.for]="inputId()"
-      class="text-sm font-medium text-gray-700 dark:text-gray-300"
-    >
-      {{ label() | translate }}
-    </label>
+    <ngx-decaf-label
+      [for]="inputId()"
+      [label]="label()"
+      [required]="required()"
+    />
   }
   @if (resolvedFormGroup) {
     <div

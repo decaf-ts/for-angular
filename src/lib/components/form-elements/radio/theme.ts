@@ -73,8 +73,8 @@ export const radioModes = ['default', 'checkbox', 'switcher'] as const;
  * `switcher` the checkbox track base plus `relative` for the knob).
  * @property {Readonly<Record<'blue' | 'gray', string>>} modeChecked - Checked palette of the
  * checkbox-mode box input per `color` input (reused from the checkbox theme).
- * @property {string} modeCheckIcon - Check glyph overlaid on a checked checkbox-mode box
- * (reused from the checkbox theme).
+ * @property {Readonly<Record<'blue' | 'gray', string>>} modeCheckIcon - Check glyph overlaid
+ * on a checked checkbox-mode box, per `color` input (reused from the checkbox theme).
  * @property {Readonly<Record<'blue' | 'gray', Readonly<Record<'on' | 'off', string>>>>} modeSwitchTrack -
  * Switcher-mode track palette per `color` input and checked state (reused from the checkbox
  * theme).
@@ -106,7 +106,7 @@ export interface IRadioTheme {
   readonly modeInput: Readonly<Record<'checkbox' | 'switcher', string>>;
   readonly modeControl: Readonly<Record<'checkbox' | 'switcher', string>>;
   readonly modeChecked: Readonly<Record<'blue' | 'gray', string>>;
-  readonly modeCheckIcon: string;
+  readonly modeCheckIcon: Readonly<Record<'blue' | 'gray', string>>;
   readonly modeSwitchTrack: Readonly<Record<'blue' | 'gray', Readonly<Record<'on' | 'off', string>>>>;
   readonly modeSwitchTrackDisabled: string;
   readonly modeSwitchKnobBase: string;

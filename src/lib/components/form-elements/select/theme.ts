@@ -30,9 +30,8 @@ export const SELECT_SEARCH_THRESHOLD = 6;
  * @property {string} ionicTrigger - Classes of the `ion-select` trigger of the Ionic branch: the `dcf-select` marker read by the stylesheet overrides and the focus outline. Keyboard focus lands on a button inside the element's shadow root, so the host outlines on `focus-within` — per `decaf-angular-styling`, the ionicTrigger is one of the controls that KEEP their outline.
  * @property {string} triggerText - Selected label inside the trigger.
  * @property {string} placeholder - Placeholder text inside the trigger.
- * @property {string} chevron - Chevron icon classes; `chevronOpen` is appended when open.
  * @property {string} chevronOpen - Rotation applied to the chevron while the panel is open.
- * @property {string} chevronIcon - Classes of the select's `ngx-decaf-icon` chevron (the `chevron` slot, a font glyph class, stays for the multi-select). Its `z-10` keeps it above the `ion-select` host, which Ionic paints as a positioned element with `z-index: 2`: without it the opaque ion surface covers the chevron in dark mode.
+ * @property {string} chevronIcon - Classes of the select's `ngx-decaf-icon` chevron. Its `z-10` keeps it above the `ion-select` host, which Ionic paints as a positioned element with `z-index: 2`: without it the opaque ion surface covers the chevron in dark mode.
  * @property {string} dropdown - Options panel; callers append their own scrolling rules.
  * @property {string} dropdownGap - Offset between the trigger and the panel of the select.
  * @property {string} search - Wrapper of the search box.
@@ -64,7 +63,6 @@ export interface ISelectTheme {
   readonly ionicTrigger: string;
   readonly triggerText: string;
   readonly placeholder: string;
-  readonly chevron: string;
   readonly chevronOpen: string;
   readonly chevronIcon: string;
   readonly dropdown: string;
@@ -105,8 +103,6 @@ export const selectTheme: ISelectTheme = {
   ionicTrigger: 'dcf-select focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary-shade',
   triggerText: 'min-w-0 flex-1 truncate',
   placeholder: 'min-w-0 flex-1 truncate text-gray-500 dark:text-gray-100 select-none',
-  chevron:
-    'ti ti-chevron-down shrink-0 text-base text-primary-shade dark:text-primary-tint transition-transform motion-reduce:transition-none',
   chevronOpen: 'rotate-180',
   chevronIcon:
     'pointer-events-none absolute right-3 top-1/2 z-10 inline-flex shrink-0 -translate-y-1/2 text-primary-shade dark:text-primary-tint transition-transform motion-reduce:transition-none',

@@ -426,7 +426,9 @@ describe('DcfChatMessageEditorComponent', () => {
     const f = mount({ message: MESSAGE });
     expect(f.debugElement.query(By.directive(DcfTextAreaComponent))).not.toBeNull();
     expect(f.debugElement.queryAll(By.directive(DcfButtonComponent))).toHaveLength(2);
-    expect(f.debugElement.queryAll(By.directive(DcfIconComponent))).toHaveLength(2);
+    // save check, cancel x, and the text-area clear mark (a sprite ngx-decaf-icon since the
+    // form-element icons stopped using the unloaded ti-* webfont)
+    expect(f.debugElement.queryAll(By.directive(DcfIconComponent))).toHaveLength(3);
   });
 
   it('exposes accessible names and states from translated keys and lets inputs override them', () => {

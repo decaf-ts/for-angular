@@ -17,9 +17,11 @@ import { InputFieldSize } from '../../../shared/types';
  * @property {Readonly<Record<'form' | 'standalone', string>>} group - Positioning wrapper of
  * the editable field; `form` is the flex variant used by the FormGroup branch, `standalone`
  * the plain variant of the branch without a form group.
+ * @property {string} inputWrap - Wrapper of the control and its overlaid affordances: the
+ * overlay anchors to the control box only, so an error/hint line below never shifts the icon.
  * @property {Readonly<Record<InputFieldSize, string>>} size - Height, font size and line-height classes per field size.
  * @property {string} clearButton - Inline clear button overlaid on the input.
- * @property {string} clearIcon - Close glyph inside the clear button.
+ * @property {string} clearIcon - Class string of the clear icon (`className` input).
  * @property {string} hint - Helper/hint text classes below the field.
  * @interface IInputFieldTheme
  * @memberOf module:lib/components/form-elements/input-field/theme
@@ -28,6 +30,7 @@ export interface IInputFieldTheme {
   readonly readonlyGroup: string;
   readonly readonlyText: string;
   readonly group: Readonly<Record<'form' | 'standalone', string>>;
+  readonly inputWrap: string;
   readonly size: Readonly<Record<InputFieldSize, string>>;
   readonly clearButton: string;
   readonly clearIcon: string;
@@ -49,6 +52,7 @@ export const inputFieldTheme = {
     form: 'relative flex',
     standalone: 'relative',
   },
+  inputWrap: 'relative flex w-full',
   size: {
     small: 'h-9 text-sm leading-5',
     default: 'h-11 text-sm leading-5',
@@ -56,6 +60,6 @@ export const inputFieldTheme = {
   },
   clearButton:
     'absolute right-3 top-1/2 -translate-y-1/2 text-primary-shade hover:text-primary dark:text-primary-tint dark:hover:text-primary-tint cursor-pointer p-1 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-shade dark:focus-visible:outline-primary-tint',
-  clearIcon: 'ti ti-x text-sm leading-none',
+  clearIcon: 'text-sm leading-none',
   hint: 'mt-1 text-xs text-gray-500 dark:text-gray-400',
 } as const satisfies IInputFieldTheme;

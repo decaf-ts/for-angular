@@ -10,9 +10,7 @@
       </div>
     }
     <div [class]="theme.readonlyTextWrap">
-      <span
-        [ngClass]="checked() ? theme.badge.on : theme.badge.off"
-      >
+      <span [ngClass]="checked() ? theme.badge.on : theme.badge.off">
         {{ badgeTranslationKey | translate }}
       </span>
     </div>
@@ -60,7 +58,16 @@
           }
         </label>
 
-        @if (hint() || helperText()) {
+        @if (error() && !inCrudField) {
+          <ngx-decaf-field-error
+            [error]="
+              errorMessage ||
+              getErrors() ||
+              (hint() || helperText() | translate)
+            "
+            [errorId]="name() + '-error'"
+          />
+        } @else if (hint() || helperText()) {
           <p [class]="theme.hint.switcher">
             {{ hint() || helperText() | translate }}
           </p>
@@ -105,7 +112,16 @@
           }
         </label>
 
-        @if (hint() || helperText()) {
+        @if (error() && !inCrudField) {
+          <ngx-decaf-field-error
+            [error]="
+              errorMessage ||
+              getErrors() ||
+              (hint() || helperText() | translate)
+            "
+            [errorId]="name() + '-error'"
+          />
+        } @else if (hint() || helperText()) {
           <p [class]="theme.hint.switcher">
             {{ hint() || helperText() | translate }}
           </p>
@@ -117,9 +133,7 @@
       #container
       role="group"
       [attr.aria-labelledby]="label() ? inputId() + '-label' : null"
-      [class]="
-        inline() ? theme.inlineGroup : theme.optionsGroup
-      "
+      [class]="inline() ? theme.inlineGroup : theme.optionsGroup"
     >
       @if (label()) {
         <ngx-decaf-label
@@ -156,7 +170,7 @@
             />
             @if (isOptionChecked(opt.value)) {
               <svg
-                [class]="theme.checkIcon"
+                [class]="theme.checkIcon[color()]"
                 aria-hidden="true"
                 viewBox="0 0 12 12"
                 fill="none"
@@ -176,7 +190,14 @@
           </span>
         </label>
       }
-      @if (hint() || helperText()) {
+      @if (error() && !inCrudField) {
+        <ngx-decaf-field-error
+          [error]="
+            errorMessage || getErrors() || (hint() || helperText() | translate)
+          "
+          [errorId]="name() + '-error'"
+        />
+      } @else if (hint() || helperText()) {
         <p [class]="theme.hint.options">
           {{ hint() || helperText() | translate }}
         </p>
@@ -193,9 +214,7 @@
         [class]="
           theme.boxLabel.base +
           ' ' +
-          (disabled()
-            ? theme.boxLabel.disabled
-            : theme.boxLabel.enabled) +
+          (disabled() ? theme.boxLabel.disabled : theme.boxLabel.enabled) +
           ' ' +
           layoutRowClasses +
           ' ' +
@@ -219,7 +238,7 @@
           />
           @if (checked() && !indeterminate()) {
             <svg
-              [class]="theme.checkIcon"
+              [class]="theme.checkIcon[color()]"
               aria-hidden="true"
               viewBox="0 0 12 12"
               fill="none"
@@ -234,7 +253,7 @@
             </svg>
           } @else if (indeterminate()) {
             <svg
-              [class]="theme.minusIcon"
+              [class]="theme.minusIcon[color()]"
               aria-hidden="true"
               viewBox="0 0 12 12"
               fill="none"
@@ -258,7 +277,14 @@
         }
       </label>
 
-      @if (hint() || helperText()) {
+      @if (error() && !inCrudField) {
+        <ngx-decaf-field-error
+          [error]="
+            errorMessage || getErrors() || (hint() || helperText() | translate)
+          "
+          [errorId]="name() + '-error'"
+        />
+      } @else if (hint() || helperText()) {
         <p [class]="theme.hint.single">
           {{ hint() || helperText() | translate }}
         </p>
@@ -274,9 +300,7 @@
         [class]="
           theme.boxLabel.base +
           ' ' +
-          (disabled()
-            ? theme.boxLabel.disabled
-            : theme.boxLabel.enabled) +
+          (disabled() ? theme.boxLabel.disabled : theme.boxLabel.enabled) +
           ' ' +
           layoutRowClasses +
           ' ' +
@@ -300,7 +324,7 @@
           />
           @if (checked() && !indeterminate()) {
             <svg
-              [class]="theme.checkIcon"
+              [class]="theme.checkIcon[color()]"
               aria-hidden="true"
               viewBox="0 0 12 12"
               fill="none"
@@ -315,7 +339,7 @@
             </svg>
           } @else if (indeterminate()) {
             <svg
-              [class]="theme.minusIcon"
+              [class]="theme.minusIcon[color()]"
               aria-hidden="true"
               viewBox="0 0 12 12"
               fill="none"
@@ -339,7 +363,14 @@
         }
       </label>
 
-      @if (hint() || helperText()) {
+      @if (error() && !inCrudField) {
+        <ngx-decaf-field-error
+          [error]="
+            errorMessage || getErrors() || (hint() || helperText() | translate)
+          "
+          [errorId]="name() + '-error'"
+        />
+      } @else if (hint() || helperText()) {
         <p [class]="theme.hint.single">
           {{ hint() || helperText() | translate }}
         </p>

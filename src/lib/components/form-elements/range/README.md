@@ -39,8 +39,11 @@ component model stays numeric.
 
 ## Behavior contracts
 
-- A provided label renders a translated `<label for="…">`; without one, the native input uses
-  the translated `component.range.aria_label` fallback.
+- A provided label renders through the shared `ngx-decaf-label` (translated, `required`
+  marker, same classes/brightness as every other field label); without one, the native
+  input uses the translated `component.range.aria_label` fallback. Do not hand-roll a
+  label with its own palette: `dark:text-gray-300` there reads brighter than the
+  `dark:text-gray-400` every other field label uses.
 - The native input `id` uses `inputId()`, which honors explicit `for`, then `name` plus `uid`, then
   `uid` alone.
 - Updating `value` updates the input and `aria-valuenow`; native input/change events update the
