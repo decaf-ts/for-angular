@@ -114,11 +114,7 @@ export class AppRoutes {
         loadComponent: () => import('./pages/calendar/calendar.page').then((m) => m.CalendarPage),
         menu: { label: 'menu.calendar', icon: 'ti-calendar' },
       },
-      {
-        path: 'code-editor',
-        loadComponent: () => import('./pages/code-editor/code-editor.page').then((m) => m.CodeEditorPage),
-        menu: { label: 'menu.codeEditor', icon: 'ti-code' },
-      },
+
       {
         path: 'charts',
         loadComponent: () => import('./pages/charts/charts.page').then((m) => m.ChartsPage),

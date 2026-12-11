@@ -285,3 +285,4 @@ testem.log
 .tlc/harness/state/
 CLAUDE.md
 lefthook-local.yml
+workdocs/ai/project/instructions.md

@@ -19,7 +19,8 @@ import { getStoryMeta } from './utils/story-meta';
  * resolved dynamically by `ngx-decaf-layout` against the `NgxRenderingEngine` registry (global
  * wiring stays in `preview.ts`). The closing `Dark mode` story enters in dark (a story
  * decorator forces `dcf-palette-dark` on mount) and carries the in-canvas theme toggle button
- * over the edit-mode and read-mode canvases.
+ * over the edit-mode and read-mode canvases. The `flexMode` control renders the item fields in
+ * the row-flex layout when set; unset keeps the model decoration (grid).
  *
  * The `parentForm` FormArray is deliberately **not** part of `args`: a live FormArray carries
  * circular references (`FormArray -> controls -> FormGroup -> _parent`) and Storybook
@@ -87,6 +88,10 @@ const meta: Meta<DcfFieldsetComponent> = {
         options: ['default', 'small', 'medium', 'large', 'none'],
         description: 'Grid gutter and wrapped-row spacing of the form layout (unset resolves to medium)',
       },
+      flexMode: {
+        control: 'boolean',
+        description: 'Row-flex layout for the item fields; unset resolves to the model decoration (grid)',
+      },
       operation: {
         control: 'radio',
         options: [OperationKeys.CREATE, OperationKeys.READ, OperationKeys.UPDATE, OperationKeys.DELETE],
@@ -117,6 +122,7 @@ const meta: Meta<DcfFieldsetComponent> = {
         [required]="required"
         [borders]="borders"
         [gap]="gap"
+        [flexMode]="flexMode"
         [children]="children"
         [_data]="_data"
         [parentForm]="parentForm"

@@ -30,7 +30,8 @@ import { getStoryMeta } from './utils/story-meta';
  * registration — only the wizard, which page-indexes its children, tolerates it).
  * `notifyOnInvalidSubmit` is deliberately omitted from dedicated stories: it only fires when the
  * wizard is a modal child (`isModalChild`), which the standalone canvas cannot express.
- * `submitEvent` is wired with `fn()` for the Actions panel.
+ * `submitEvent` is wired with `fn()` for the Actions panel. The `flexMode` control renders the
+ * wizard fields in the row-flex layout when set; unset keeps the model decoration (grid).
  */
 
 interface WizardField {
@@ -145,6 +146,10 @@ const meta: Meta<DcfCrudWizardComponent> = {
         options: ['default', 'small', 'medium', 'large', 'none'],
         description: 'Grid gutter and wrapped-row spacing of the form layout (unset resolves to medium)',
       },
+      flexMode: {
+        control: 'boolean',
+        description: 'Row-flex layout for the wizard fields; unset resolves to the model decoration (grid)',
+      },
       operation: {
         control: 'select',
         options: [OperationKeys.CREATE, OperationKeys.READ, OperationKeys.UPDATE, OperationKeys.DELETE],
@@ -183,6 +188,7 @@ const meta: Meta<DcfCrudWizardComponent> = {
             [operation]="operation"
             [parentForm]="parentForm"
             [gap]="gap"
+            [flexMode]="flexMode"
             (submitEvent)="submitEvent($event)"
           />
         </div>

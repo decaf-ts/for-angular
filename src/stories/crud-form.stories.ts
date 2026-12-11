@@ -28,7 +28,8 @@ import { getStoryMeta } from './utils/story-meta';
  * and `submitInvalidEvent` are wired with `fn()` for the Actions panel. The closing `Dark mode`
  * story enters in dark (a story decorator forces `dcf-palette-dark` on mount) and carries the
  * in-canvas theme toggle button. The `gap` and `card` galleries render every value of each input and
- * `Fullscreen` wraps the card in the fullscreen container.
+ * `Fullscreen` wraps the card in the fullscreen container. `Flex mode` renders the row-flex layout
+ * next to the default grid, showing the `flexMode` input overriding the model decoration.
  */
 
 interface DemoField {
@@ -106,6 +107,10 @@ const meta: Meta<DcfCrudFormComponent> = {
         options: ['blank', 'small', 'default', 'medium', 'large'],
         description: 'Size preset of the card wrapping the form',
       },
+      flexMode: {
+        control: 'boolean',
+        description: 'Row-flex layout for the form fields; unset resolves to the model decoration (grid)',
+      },
       fullscreen: { control: 'boolean', description: 'Wraps the card in a fullscreen container' },
       operation: {
         control: 'radio',
@@ -133,6 +138,7 @@ const meta: Meta<DcfCrudFormComponent> = {
             [modelId]="modelId"
             [gap]="gap"
             [card]="card"
+            [flexMode]="flexMode"
             [fullscreen]="fullscreen"
             (submitEvent)="submitEvent($event)"
             (submitInvalidEvent)="submitInvalidEvent()"
@@ -302,6 +308,44 @@ export const CardSizes: Story = {
       `,
     };
   },
+};
+
+/**
+ * Layout mode side by side: the default grid (`flexMode` unset, resolved from the model
+ * decoration) next to the row-flex layout (`flexMode: true`). An explicit input value wins over
+ * the decoration.
+ */
+export const FlexMode: Story = {
+  name: 'Flex mode',
+  render: () => ({
+    props: {
+      children: toChildren(DEMO_FIELDS),
+      gridForm: buildDemoFormGroup(DEMO_FIELDS),
+      flexForm: buildDemoFormGroup(DEMO_FIELDS),
+      createOperation: OperationKeys.CREATE,
+    },
+    template: `
+      <div class="grid gap-6 xl:grid-cols-2">
+        <div class="rounded-lg bg-white p-6 shadow-theme-xs dark:bg-gray-800">
+          <h4 class="mb-4 text-xs font-semibold uppercase tracking-wider text-gray-400">grid (flexMode unset)</h4>
+          <ngx-decaf-crud-form
+            [children]="children"
+            [operation]="createOperation"
+            [parentForm]="gridForm"
+          />
+        </div>
+        <div class="rounded-lg bg-white p-6 shadow-theme-xs dark:bg-gray-800">
+          <h4 class="mb-4 text-xs font-semibold uppercase tracking-wider text-gray-400">flex (flexMode true)</h4>
+          <ngx-decaf-crud-form
+            [children]="children"
+            [operation]="createOperation"
+            [parentForm]="flexForm"
+            [flexMode]="true"
+          />
+        </div>
+      </div>
+    `,
+  }),
 };
 
 /** The card inside a fullscreen container. */
