@@ -85,6 +85,34 @@ class FlexRootWithGridChild extends Model {
   }
 }
 
+/** @description GRID root wrapping the GRID-declaring child whose `@uichild` asks for flex. */
+@uilayout('ngx-decaf-layout', 3, 1)
+@model()
+class GridRootWithFlexDeclaredChild extends Model {
+  /** @description Child whose declared `@uichild` props must beat its own grid decoration. */
+  @uichild(ChildDeclaresGrid.name, 'ngx-decaf-fieldset', { flexMode: true, required: true })
+  @uilayoutprop(2)
+  child!: ChildDeclaresGrid;
+
+  constructor(args: ModelArg<GridRootWithFlexDeclaredChild> = {}) {
+    super(args);
+  }
+}
+
+/** @description FLEX root wrapping the FLEX-declaring child whose `@uichild` forces grid. */
+@uilayout('ngx-decaf-layout', true, 1)
+@model()
+class FlexRootWithGridDeclaredChild extends Model {
+  /** @description Child whose declared `@uichild` props must beat its own flex decoration. */
+  @uichild(ChildDeclaresFlex.name, 'ngx-decaf-fieldset', { flexMode: false, required: true })
+  @uilayoutprop(2)
+  child!: ChildDeclaresFlex;
+
+  constructor(args: ModelArg<FlexRootWithGridDeclaredChild> = {}) {
+    super(args);
+  }
+}
+
 /** @description Model a list child is declared over (ew-frontend `Leaflet` shape). */
 @uilistmodel('ngx-decaf-list-item', {})
 @uilayout('ngx-decaf-crud-form', true, 1)
@@ -235,6 +263,22 @@ describe('child model contract — @uichild and the session model at runtime', (
 
   it('flex root + grid-declaring child: the layout INSIDE the fieldset is grid from the child model', async () => {
     await render(new FlexRootWithGridChild());
+    const layouts = fixture.debugElement.queryAll(By.directive(DcfLayoutComponent));
+    const inner = layouts[layouts.length - 1].componentInstance as DcfLayoutComponent;
+    expect(layouts.length).toBeGreaterThan(1);
+    expect(inner.flexMode()).toBe(false);
+  });
+
+  it('a flexMode declared on the @uichild makes the layout INSIDE the fieldset flex over the child grid', async () => {
+    await render(new GridRootWithFlexDeclaredChild());
+    const layouts = fixture.debugElement.queryAll(By.directive(DcfLayoutComponent));
+    const inner = layouts[layouts.length - 1].componentInstance as DcfLayoutComponent;
+    expect(layouts.length).toBeGreaterThan(1);
+    expect(inner.flexMode()).toBe(true);
+  });
+
+  it('a flexMode: false declared on the @uichild keeps the layout INSIDE the fieldset in grid over the child flex', async () => {
+    await render(new FlexRootWithGridDeclaredChild());
     const layouts = fixture.debugElement.queryAll(By.directive(DcfLayoutComponent));
     const inner = layouts[layouts.length - 1].componentInstance as DcfLayoutComponent;
     expect(layouts.length).toBeGreaterThan(1);

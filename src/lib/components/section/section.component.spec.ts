@@ -73,6 +73,18 @@ describe('DcfSectionComponent', () => {
     expect(layout.gap()).toBe('large');
   });
 
+  it('forwards flexMode to the inner layout and falls back to grid when unset', async () => {
+    const grid = await createSection();
+    const gridLayout = grid.debugElement.query(By.directive(DcfLayoutComponent))
+      .componentInstance as DcfLayoutComponent;
+    expect(gridLayout.flexMode()).toBe(false);
+    TestBed.resetTestingModule();
+    const flex = await createSection({ flexMode: true });
+    const flexLayout = flex.debugElement.query(By.directive(DcfLayoutComponent))
+      .componentInstance as DcfLayoutComponent;
+    expect(flexLayout.flexMode()).toBe(true);
+  });
+
   it('drops the centering class when centered is false', async () => {
     const fixture = await createSection({ centered: false });
     const layout = fixture.debugElement.query(By.directive(DcfLayoutComponent)).componentInstance as DcfLayoutComponent;

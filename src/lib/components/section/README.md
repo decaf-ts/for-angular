@@ -19,7 +19,8 @@ above a board).
 | `match`                                               | `false`     | Forwarded to the layout: columns match the height of the tallest one.           |
 | `borders`                                             | `false`     | Forwarded to the layout: rows render bordered (cell borders, not the frame).    |
 | `gap`                                                 | `small`     | Grid gap preset in the form vocabulary inherited from the crud form (`default \| small \| medium \| large \| none`); the row gap stays the `layout` slot. |
-| `cols`, `rows`, `breakpoint`, `modelProps().flexMode` |             | Forwarded to the layout.                                                        |
+| `flexMode`                                            | `undefined` | Flex row mode of the layout: the input, else the model's `flexMode` prop, else grid (`false`). An explicit value wins. |
+| `cols`, `rows`, `breakpoint`                          |             | Forwarded to the layout.                                                        |
 
 Every visual part is switchable on its own, following the card: an unset knob follows the default
 surface, an explicit value forces it.
@@ -44,4 +45,5 @@ there, never in the template.
 ## Tests
 
 `section.component.spec.ts` covers every theme slot (root, outline, rounded, padding scale, layout, centered), the `className`
-append and the forwarding of `match`, `borders` and `gap` to the layout.
+append and the forwarding of `match`, `borders`, `gap` and `flexMode` to the layout. The
+`@uichild` precedence is proven in `src/lib/engine/contract/child-model-contract.spec.ts`.

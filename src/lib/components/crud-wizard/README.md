@@ -49,6 +49,10 @@ gutter with no modifier class, `small`/`medium`/`large` = `dcf-grid-<gap>`, `non
 their own gap: nothing leaks into them.
 Applies to both the paginated step layout and the sectioned layouts.
 
+Layout mode of those grids: the inherited `flexMode` input (declared on `DcfFormDirective`).
+Unset, the model's `flexMode` prop applies (`@uimodel`, `@uilayout` or `@uichild` props); else
+the layouts stay in grid mode (`false`). An explicit value wins in both directions.
+
 ### Behavior contracts
 
 - **Paginated mode**: step indicator (active/passed/upcoming tokens) + per-page current

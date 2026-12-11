@@ -5,7 +5,7 @@
  * FormGroup/FormArray initialization, validation, action buttons, and event submissions.
  */
 import { Location } from '@angular/common';
-import { AfterViewInit, Directive, inject, input, OnDestroy, output } from '@angular/core';
+import { AfterViewInit, computed, Directive, inject, input, OnDestroy, output } from '@angular/core';
 import { FormArray, FormGroup } from '@angular/forms';
 import { CrudOperations, OperationKeys } from '@decaf-ts/db-decorators';
 import { Model } from '@decaf-ts/decorator-validation';
@@ -53,6 +53,24 @@ export abstract class DcfFormDirective
    * @type {boolean}
    */
   readonly fullscreen = input(false, { transform: (value: boolean | undefined) => value ?? false });
+
+  /**
+   * @description Whether the layout rendered by this form uses the flex row mode.
+   * @summary Unset, the `flexMode` model prop applies (`@uimodel`, `@uilayout` or `@uichild`
+   * props); an explicit value wins. A `@uichild` therefore overrides the linked model's own
+   * layout exactly like every other declared prop this directive exposes as an input.
+   * @type {InputSignal<boolean | undefined>}
+   */
+  readonly flexMode = input<boolean | undefined>(undefined);
+
+  /**
+   * @description Effective layout mode handed to `ngx-decaf-layout`: the `flexMode` input, else
+   * the model's `flexMode` prop, else grid (`false`).
+   * @type {Signal<boolean>}
+   */
+  protected readonly layoutFlexMode = computed<boolean>(
+    () => this.flexMode() ?? (this.modelProps()['flexMode'] as boolean | undefined) ?? false
+  );
 
   /**
    * @description Bound FormGroup or FormArray instance managed by this directive.

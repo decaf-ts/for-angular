@@ -28,6 +28,7 @@ rendering via `@Dynamic()` — the renderer instantiates it for `@form()` decora
   [card]="'blank'"              <!-- CardSize of the wrapping card; default blank -->
   [fullscreen]="false"          <!-- wraps the card in a fullscreen container; default false -->
   [gap]="'medium'"              <!-- default | small | medium | large | none; default medium -->
+  [flexMode]="true"             <!-- flex rows; unset follows the model's flexMode prop, else grid -->
   (submitEvent)="onSubmit($event)"          <!-- ICrudFormEvent -->
   (submitInvalidEvent)="onInvalid()"        <!-- validation failure -->
   (listenEvent)="onEvent($event)"           <!-- child event bubbling -->
@@ -53,6 +54,12 @@ gutter with no modifier class, `small`/`medium`/`large` = `dcf-grid-<gap>`, `non
 `layoutRowGap` theme slot of the same value (`gap-y-3`, `gap-y-6`, `gap-y-8`, `default` =
 `gap-y-6 min-[1200px]:gap-y-8`, `none` = none). Nested grids (child forms, fieldsets) declare
 their own gap: nothing leaks into them.
+
+Layout mode of the same grid: the `flexMode` input (declared on `DcfFormDirective`, so every
+form, wizard, fieldset and section inherits it). Unset, the `flexMode` model prop applies
+(`@uimodel`, `@uilayout` or `@uichild` props); else the layout stays in grid mode (`false`). An
+explicit input value wins in both directions, so a `@uichild` declaring `flexMode` overrides the
+linked model's own `@uilayout`. Proof: `src/lib/engine/contract/child-model-contract.spec.ts`.
 
 - Submit label: explicit `action` renders as literal text; otherwise `login` handler, `buttons.submit.label`,
   operation (`create`, `update`, ...) or `submit` is translated under `locale` (default

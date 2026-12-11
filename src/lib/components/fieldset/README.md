@@ -54,6 +54,11 @@ gutter with no modifier class, `small`/`medium`/`large` = `dcf-grid-<gap>`, `non
 their own gap: nothing leaks into them.
 The READ layout (multiple items) stays `collapse` whatever `gap` is.
 
+Layout mode of the edit layout: the inherited `flexMode` input (declared on `DcfFormDirective`).
+Unset, the model's `flexMode` prop applies (`@uimodel`, `@uilayout` or `@uichild` props); else
+the layout stays in grid mode (`false`). An explicit value wins in both directions. The READ
+layout keeps the per-item `props.flexMode` (it belongs to each entry definition).
+
 ### Behavior contracts
 
 - `ngOnInit` invariants: `max === 1` forces `multiple` off; not-multiple forces

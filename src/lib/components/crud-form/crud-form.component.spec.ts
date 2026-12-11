@@ -36,6 +36,19 @@ class GapPropsFixture extends Model {
   }
 }
 
+/** @description Local fixture declaring the layout flex mode through its `@uimodel` props. */
+@uimodel('ngx-decaf-crud-form', { flexMode: true })
+@model()
+class FlexModePropsFixture extends Model {
+  @required()
+  @uielement('ngx-decaf-crud-field', { label: 'name' })
+  name!: string;
+
+  constructor(args: ModelArg<FlexModePropsFixture> = {}) {
+    super(args);
+  }
+}
+
 /** @description Host projecting content into a template-mounted crud form. */
 @Component({
   imports: [DcfCrudFormComponent],
@@ -592,6 +605,27 @@ describe('DcfCrudFormComponent', () => {
       fixture.detectChanges();
       helper = fixture.nativeElement.querySelector('p');
       expect(helper?.textContent).toContain('Bound: none');
+    });
+  });
+
+  it('takes flexMode from the model decoration when the input is unset and lets the input win', async () => {
+    component.formGroup = new FormGroup({ name: new FormControl('') });
+    fixture.componentRef.setInput('children', [
+      { tag: 'ngx-decaf-crud-field', props: { name: 'name' } },
+    ] as unknown as RenderDefinition[]);
+    fixture.componentRef.setInput('model', new FlexModePropsFixture());
+    fixture.detectChanges();
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(fixture.debugElement.query(By.directive(DcfLayoutComponent))).toBeTruthy();
+    });
+    const layout = () =>
+      fixture.debugElement.query(By.directive(DcfLayoutComponent)).componentInstance as DcfLayoutComponent;
+    expect(layout().flexMode()).toBe(true);
+    fixture.componentRef.setInput('flexMode', false);
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(layout().flexMode()).toBe(false);
     });
   });
 });

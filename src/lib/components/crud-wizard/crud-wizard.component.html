@@ -78,7 +78,7 @@
             [match]="false"
             [gap]="layoutGridGap()"
             [className]="layoutRowGap()"
-            [flexMode]="modelProps()['flexMode'] || false"
+            [flexMode]="layoutFlexMode()"
             [rows]="rows()"
             [cols]="cols()"
           />
@@ -124,7 +124,7 @@
               [isModalChild]="isModalChild()"
               [gap]="layoutGridGap()"
               [className]="layoutRowGap()"
-              [flexMode]="modelProps()['flexMode'] || false"
+              [flexMode]="layoutFlexMode()"
               [rows]="rows()"
               [cols]="cols()"
             />
