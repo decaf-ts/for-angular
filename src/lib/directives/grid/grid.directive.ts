@@ -4,14 +4,15 @@
  * self-contained Angular directive. On mount and on every mutation/resize batch it groups the
  * host's direct children into visual rows and toggles the classes the vendored
  * `src/assets/theme/utils/grid.scss` consumes: `dcf-grid-margin` (vertical gutter on
- * wrapped rows) and `dcf-first-column` (consumed by `.dcf-grid-divider`). The directive only
- * toggles classes; the CSS supplies the spacing.
+ * wrapped rows) and `dcf-first-column` (consumed by `.dcf-grid-divider`). On an attribute-form
+ * host it also adds the base `dcf-grid` class, which owns the flex layout in `grid.scss`; the
+ * directive adds and toggles classes only, the CSS supplies the spacing.
  */
 import { AfterViewInit, DestroyRef, Directive, ElementRef, NgZone, inject } from '@angular/core';
-import { FIRST_COLUMN_CLASS, GRID_MARGIN_CLASS, GRID_SKIP_SELECTORS } from './constants';
+import { FIRST_COLUMN_CLASS, GRID_CLASS, GRID_MARGIN_CLASS, GRID_SKIP_SELECTORS } from './constants';
 import { getRows } from './helpers';
 
-export { FIRST_COLUMN_CLASS, GRID_MARGIN_CLASS, GRID_SKIP_SELECTORS } from './constants';
+export { FIRST_COLUMN_CLASS, GRID_CLASS, GRID_MARGIN_CLASS, GRID_SKIP_SELECTORS } from './constants';
 export { getRows } from './helpers';
 export type { IGridOffset, IGridRowItem } from './interfaces';
 
@@ -28,10 +29,11 @@ export type { IGridOffset, IGridRowItem } from './interfaces';
  * connected, and {@link DestroyRef} disconnects everything on destroy. No inputs; the spacing is
  * owned by the CSS contract in `src/assets/theme/utils/grid.scss`.
  *
- * @summary Selector `[dcf-grid], .dcf-grid`: the attribute marks a grid explicitly, while the
- * `.dcf-grid` class part also matches library elements that carry the class. Hosts listed in
- * {@link GRID_SKIP_SELECTORS} already own their row classes and are left untouched: the directive
- * registers no observer and toggles no class on them.
+ * @summary Selector `[dcf-grid], .dcf-grid`: the attribute marks a grid explicitly and gets the
+ * `dcf-grid` class added to the host, while the `.dcf-grid` class part also matches library
+ * elements that carry the class. Hosts listed in {@link GRID_SKIP_SELECTORS} already own their
+ * row classes and are left untouched: the directive registers no observer and toggles no class on
+ * them.
  *
  * @class DcfGridDirective
  */
@@ -52,8 +54,9 @@ export class DcfGridDirective implements AfterViewInit {
   }
 
   /**
-   * @description Skips hosts listed in {@link GRID_SKIP_SELECTORS}; otherwise registers the
-   * observers and schedules the first row computation outside the Angular zone.
+   * @description Skips hosts listed in {@link GRID_SKIP_SELECTORS}; otherwise adds the base
+   * `dcf-grid` class (a no-op for hosts already carrying it and for the class selector form),
+   * then registers the observers and schedules the first row computation outside the Angular zone.
    * @return {void}
    */
   ngAfterViewInit(): void {
@@ -61,6 +64,8 @@ export class DcfGridDirective implements AfterViewInit {
     if (GRID_SKIP_SELECTORS.some((selector) => host.matches(selector))) {
       return;
     }
+    // The attribute selects the directive but supplies no layout: grid.scss styles `.dcf-grid` only.
+    host.classList.add(GRID_CLASS);
     this.zone.runOutsideAngular(() => {
       this.observe(host);
       this.scheduleUpdate();

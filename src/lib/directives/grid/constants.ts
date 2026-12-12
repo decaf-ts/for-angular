@@ -1,9 +1,20 @@
 /**
  * @module lib/directives/grid/constants
  * @description Class names and host guard consumed by {@link DcfGridDirective}.
- * @summary Exposes the two row classes the directive toggles and the selector list of library
- * hosts that already own their row classes, where the directive must stay inert.
+ * @summary Exposes the base grid class the directive adds to an attribute-form host, the two row
+ * classes it toggles, and the selector list of library hosts that already own their row classes,
+ * where the directive must stay inert.
  */
+
+/**
+ * @description Base grid class, added by {@link DcfGridDirective} to a host that matches the
+ * `dcf-grid` attribute without carrying the class. `src/assets/theme/utils/grid.scss` supplies the
+ * flex layout through this class only; `classList.add` keeps a host that already has it untouched.
+ * @const GRID_CLASS
+ * @type {string}
+ * @memberOf module:lib/directives/grid/constants
+ */
+export const GRID_CLASS = 'dcf-grid';
 
 /**
  * @description Class toggled on every direct child that is not in the first row. Consumed by

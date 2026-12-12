@@ -2,13 +2,13 @@
  * @module lib/directives/grid/grid.directive.spec
  * @description Unit tests for `DcfGridDirective`: the pure `getRows` grouping over plain metric
  * stubs (jsdom has no real layout, so offsetTop is always 0 in DOM-based checks), TestBed smoke
- * tests for class toggling and clean observer teardown, and the host guard that keeps the
- * directive inert on library hosts that already own their row classes.
+ * tests for the base-class addition, row-class toggling and clean observer teardown, and the host
+ * guard that keeps the directive inert on library hosts that already own their row classes.
  */
 import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { FIRST_COLUMN_CLASS, GRID_MARGIN_CLASS, GRID_SKIP_SELECTORS } from './constants';
+import { FIRST_COLUMN_CLASS, GRID_CLASS, GRID_MARGIN_CLASS, GRID_SKIP_SELECTORS } from './constants';
 import { DcfGridDirective } from './grid.directive';
 import { getRows } from './helpers';
 import type { IGridRowItem } from './interfaces';
@@ -38,6 +38,12 @@ function stub(
   imports: [DcfGridDirective],
 })
 class GridHostComponent {}
+
+@Component({
+  template: `<div class="dcf-grid"><div class="cell one"></div></div>`,
+  imports: [DcfGridDirective],
+})
+class GridClassHostComponent {}
 
 @Component({
   template: `<ngx-decaf-grid class="dcf-grid"><div class="cell one"></div><div class="cell two"></div></ngx-decaf-grid>`,
@@ -109,6 +115,20 @@ describe('DcfGridDirective', () => {
     vi.restoreAllMocks();
   });
 
+  it('adds the dcf-grid class to an attribute-form host', () => {
+    const fixture = TestBed.createComponent(GridHostComponent);
+    fixture.detectChanges();
+    const grid = fixture.nativeElement.querySelector('[dcf-grid]') as HTMLElement;
+    expect(grid.classList.contains(GRID_CLASS)).toBe(true);
+  });
+
+  it('does not duplicate dcf-grid when the class form already carries it', () => {
+    const fixture = TestBed.createComponent(GridClassHostComponent);
+    fixture.detectChanges();
+    const grid = fixture.nativeElement.querySelector('.dcf-grid') as HTMLElement;
+    expect(grid.className.split(/\s+/).filter((name) => name === GRID_CLASS)).toHaveLength(1);
+  });
+
   it('keeps a single-row grid margin-free and tags the first column (jsdom smoke)', async () => {
     const fixture = TestBed.createComponent(GridHostComponent);
     fixture.detectChanges();
@@ -171,6 +191,7 @@ describe('DcfGridDirective', () => {
 
   it('exposes constants, helpers and types from their own files', () => {
     const item: IGridRowItem = stub(0, 0, 10);
+    expect(GRID_CLASS).toBe('dcf-grid');
     expect(GRID_MARGIN_CLASS).toBe('dcf-grid-margin');
     expect(FIRST_COLUMN_CLASS).toBe('dcf-first-column');
     expect(GRID_SKIP_SELECTORS).toContain('ngx-decaf-grid');

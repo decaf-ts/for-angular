@@ -14,6 +14,7 @@ import { DcfCardComponent, DcfCardTitleComponent } from '../../../lib/components
 import { DcfContainerComponent } from '../../../lib/components/container/container.component';
 import { DcfCheckboxComponent } from '../../../lib/components/form-elements/checkbox/checkbox.component';
 import { DcfSpinnerComponent } from '../../../lib/components/spinner/spinner.component';
+import { DcfGridDirective } from '../../../lib/directives/grid/grid.directive';
 import { NgxRenderingEngine } from '../../../lib/engine/NgxRenderingEngine';
 import { resolveDefinitionVisibility } from '../../../lib/shared/helpers';
 import type { KeyValue } from '../../../lib/shared/types';
@@ -66,6 +67,7 @@ interface IEvaluationRow {
     DcfButtonComponent,
     DcfBadgeComponent,
     DcfSpinnerComponent,
+    DcfGridDirective,
   ],
   templateUrl: './feature-flags.page.html',
   styleUrl: './feature-flags.page.scss',

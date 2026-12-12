@@ -76,7 +76,9 @@
           {{ 'featureFlags.panel.hint' | translate }}
         </p>
 
-        <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        <div
+          class="dcf-grid dcf-grid-small mt-3 dcf-child-width-1-1 dcf-child-width-1-2@s dcf-child-width-1-3@l"
+        >
           @for (toggle of toggles; track toggle.key) {
           <div
             class="flex items-center justify-between gap-2 rounded-md border border-gray-200 px-3 py-2 dark:border-gray-700"
@@ -141,7 +143,7 @@
         </div>
       </ngx-decaf-card>
 
-      <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div class="dcf-grid dcf-grid-medium mt-4 dcf-child-width-1-1 dcf-child-width-1-2@m">
         <ngx-decaf-card data-testid="ff-section-class">
           <ngx-decaf-card-title
             ariaLevel="2"

@@ -12,6 +12,7 @@ import { OperationKeys } from '@decaf-ts/db-decorators';
 import { DcfCardComponent, DcfCardTitleComponent } from '../../../lib/components/card/card.component';
 import { DcfContainerComponent } from '../../../lib/components/container/container.component';
 import { DcfRendererComponent } from '../../../lib/components/renderer/renderer.component';
+import { DcfGridDirective } from '../../../lib/directives/grid/grid.directive';
 import { FormElementsDynamicForm } from '../../forms/FormElementsDynamicForm';
 import { FormElementsUnwrappedForm } from '../../forms/FormElementsUnwrappedForm';
 import { FormElementsWrappedForm } from '../../forms/FormElementsWrappedForm';
@@ -26,7 +27,7 @@ import { FormElementsWrappedForm } from '../../forms/FormElementsWrappedForm';
   selector: 'app-form-elements',
   templateUrl: './form-elements.page.html',
   styleUrl: './form-elements.page.scss',
-  imports: [IonContent, DcfCardComponent, DcfCardTitleComponent, DcfContainerComponent, DcfRendererComponent],
+  imports: [IonContent, DcfCardComponent, DcfCardTitleComponent, DcfContainerComponent, DcfRendererComponent, DcfGridDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FormElementsPage {
