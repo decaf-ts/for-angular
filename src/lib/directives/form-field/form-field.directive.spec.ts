@@ -415,6 +415,14 @@ describe('DcfFormFieldDirective error messages', () => {
         '* Password must be at least 8 characters and contain one of number, lower and upper case letters, and special character (@$!%*?&_-.,)',
     },
     {
+      // Regression pin (BUG-11-12-2026-05): the model-derived shape declares `type` before
+      // `required`, so the type/pattern validator is registered first. On an EMPTY value the
+      // required message must still be the one shown.
+      props: { name: 'field', path: 'field', type: 'password', required: true },
+      value: '',
+      expected: '* This field is required.',
+    },
+    {
       props: { name: 'field', path: 'field', type: 'number', step: 5 },
       value: 12,
       inputs: { step: 5 },

@@ -6,6 +6,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { NgxRenderingEngine } from '../../engine/NgxRenderingEngine';
+import { patternValidators } from '../../shared/constants';
 import { DcfCheckboxComponent } from '../form-elements/checkbox/checkbox.component';
 import { DcfFileInputComponent } from '../form-elements/file-input/file-input.component';
 import { DcfInputFieldComponent } from '../form-elements/input-field/input-field.component';
@@ -604,6 +605,35 @@ describe('DcfCrudFieldComponent', () => {
       expect(alerts).toHaveLength(1);
       expect(alerts[0].textContent.trim()).toContain('maxlength');
       expect(alerts[0].textContent.trim()).not.toBe(first);
+    });
+
+    it('shows required, then the password pattern, then required again as the value changes (BUG-11-12-2026-05)', () => {
+      // Regression pin: two validators fail on their own values, so the rendered message must
+      // follow the CURRENT value instead of the first message ever produced.
+      const formGroup = new FormGroup({
+        username: new FormControl('', [Validators.required, Validators.pattern(patternValidators['password'])]),
+      });
+      renderInvalid(formGroup);
+      const alertText = (): string => fixture.nativeElement.querySelector('[role="alert"]').textContent.trim();
+      // The status stays INVALID across these value changes, so no control event marks the
+      // OnPush view: a label input change stands in for the input event that does it live.
+      const refresh = (label: string): void => {
+        fixture.componentRef.setInput('label', label);
+        fixture.detectChanges();
+      };
+
+      expect(alertText()).toContain('required');
+      expect(alertText()).not.toContain('pattern');
+
+      formGroup.get('username')!.setValue('weak');
+      refresh('Username typed');
+      expect(alertText()).toContain('pattern');
+      expect(alertText()).not.toContain('required');
+
+      formGroup.get('username')!.setValue('');
+      refresh('Username cleared');
+      expect(alertText()).toContain('required');
+      expect(alertText()).not.toContain('pattern');
     });
 
     it('no error no aria: attributes are absent once the control is valid (C12)', () => {

@@ -2,6 +2,11 @@
 author: claude/sonnet-5.5
 session: d4ee6d61-ec4b-4742-9691-eb94796fb4c6
 date: 2026-12-11
+resolved_by: "claude/neutron"
+resolved_session: "117d1f96-f88b-4116-a5bb-eb7fd9aa4789"
+resolved_at: "2026-12-12"
+resolution: "fixed"
+resolution_note: "Already fixed by the error display rework; regression specs added"
 ---
 
 # Login password shows pattern message instead of required
