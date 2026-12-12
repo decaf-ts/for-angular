@@ -18,14 +18,14 @@ description: Project rules for unit tests (*.spec.ts) and the end-of-task valida
 
 | Need | Command |
 | --- | --- |
-| Whole suite | `npm test` (library and `tests/**`) and `npm run test:app` (`src/app/**`). `npm run test:fast` runs the library suite with one worker per 5 GB of free memory, at most 8 |
+| Whole suite | `npm run test:fast` (library and `tests/**`; same suite as `npm test` / `test:all`, with one worker per 5 GB of free memory, at most 8) and `npm run test:app` (`src/app/**`). Never plain `npm run test:all` (owner rule 2026-12-12) |
 | App specs | `npm run test:app -- --include='<glob>'`: `test:all` excludes `src/app/**` |
-| Subset | `npm run test:all -- --include='<spec glob relative to src>'` (runs `ng test for-angular-app --watch=false`) or `--filter "<regex>"` (no `-t` here). Glob must match spec files only (`**/camera.component.spec.ts`): glob also matching `.md`/`.html` makes builder bundle them and fail (L-101) |
+| Subset | ONE call with every affected spec: `npm run test:fast -- --include='<spec glob relative to src>' --include='<another glob>'` (the runner forwards the arguments to `ng test for-angular-app --watch=false`) or `--filter "<regex>"` (no `-t` here). Never one call per spec: each call boots the test builder again (~1.5 min). Glob must match spec files only (`**/camera.component.spec.ts`): glob also matching `.md`/`.html` makes builder bundle them and fail (L-101) |
 | Type-check specs | `npx tsc -p tsconfig.spec.json --noEmit` (ESLint and app build both skip `*.spec.ts`) |
 
 Never run `npx vitest` directly for Angular specs: bypassing the `@angular/build:unit-test` target skips the Angular Linker, so partially-compiled packages such as Ionic fail with "needs JIT compiler". Read that error as a bypassed builder, not a broken dependency; `npx ng test for-angular-app` stays the only supported way to run Angular specs (`npm run test:tools` and `npm run test:patch-env` are standalone non-Angular Vitest runs). Specs run on shared workers (`isolate: false`); `echarts` is mocked globally in `src/test-setup.ts` and spied per test.
 
-During DELEGATED edits run only the scoped specs of what changed (`npm run test:all -- --include='**/<name>.spec.ts'`, ~20 s each). The full suite (~6 min, ~440 spec files) and `storybook:build` run only at the END of the task, one heavy job at a time — a parallel full suite plus builds got the terminal OOM-killed (2026-12-09).
+Never build before testing: the test run already compiles what the specs import (owner rule 2026-12-12). During DELEGATED edits run only the scoped specs of what changed, all in ONE call (`npm run test:fast -- --include='**/<name>.spec.ts' --include='**/<other>.spec.ts'`). The full suite (~6 min, ~440 spec files) and `storybook:build` run only at the END of the task, one heavy job at a time — a parallel full suite plus builds got the terminal OOM-killed (2026-12-09).
 
 ## Mandatory end-of-task validation
 
@@ -83,7 +83,7 @@ Zero errors, zero warnings. Run one full `ng test for-angular-app --no-watch` wi
 - Compare routes structurally (tags + console errors) as the regression net; random Faker list text varies per load, never compare text.
 - Use `npm run probe:routes` and `npm run probe:compare` on runs from same tree state; start the server with `setsid`, stop its process group with `kill -TERM -<pgid>`; compare structure only, never text.
 - `@hideOn` on a fixture property needs a `@uielement` on the same property.
-- Gates before closing: `npm run build:lib` and `npm run storybook:build` (to a temp dir) in addition to `ng test for-angular-app`; a delegate that cannot run `ng serve` can still run both.
+- Gates before closing: the specs (`npm run test:fast`, scoped or whole) and `npm run storybook:build` (to a temp dir). `npm run build:lib` only when the change is one that only the packaging catches (a new export in a barrel or `public-apis.ts`, a secondary entry point, `ng-package.json`), once, at the end: an internal component or directive change needs no library build, and work outside `src/lib` never builds the library (owner rule 2026-12-12); a delegate that cannot run `ng serve` can still run both.
 - `npm run prepare-release` (and `prepare-pr`) chains `lint-fix`, `build:prod` (lint, `build:lib`, `build:app:prod`), `npm test` and `docs`; `npm run release` runs `bin/tag-release.sh`, which publishes `dist/lib`. `build:prod` regenerates `src/assets/icons-sprites.svg` through `build:icons`: review that diff before committing.
 
 ## Pre-commit documentation gate
