@@ -1,3 +1,19 @@
+<!-- Shared message lines of both wrappers: the error and the helper are independent blocks,
+     so the helper stays visible while the error shows. -->
+<ng-template #fieldMessages>
+  @if (error() && !inCrudField) {
+    <ngx-decaf-field-error
+      [error]="getErrors() || errorMessage || ''"
+      [errorId]="name() + '-error'"
+    />
+  }
+  @if (hint() || helperText()) {
+    <p [class]="theme.hint" [attr.id]="name() + '-helper'">
+      {{ hint() || helperText() | translate }}
+    </p>
+  }
+</ng-template>
+
 @if (
   operation() === OperationKeys.READ ||
   operation() === OperationKeys.DELETE ||
@@ -40,7 +56,7 @@
           autocomplete="off"
           [attr.readonly]="readonly() ? true : null"
           [attr.aria-invalid]="error() ? true : null"
-          [attr.aria-describedby]="error() ? name() + '-error' : null"
+          [attr.aria-describedby]="describedBy()"
         />
 
         @if (
@@ -72,18 +88,7 @@
         </span>
       </div>
 
-      @if (error() && !inCrudField) {
-        <ngx-decaf-field-error
-          [error]="
-            errorMessage || getErrors() || (hint() || helperText() | translate)
-          "
-          [errorId]="name() + '-error'"
-        />
-      } @else if (hint() || helperText()) {
-        <p [class]="theme.hint">
-          {{ hint() || helperText() | translate }}
-        </p>
-      }
+      <ng-container [ngTemplateOutlet]="fieldMessages" />
     </div>
   } @else {
     @if (label()) {
@@ -109,7 +114,7 @@
           autocomplete="off"
           [attr.readonly]="readonly() ? true : null"
           [attr.aria-invalid]="error() ? true : null"
-          [attr.aria-describedby]="error() ? name() + '-error' : null"
+          [attr.aria-describedby]="describedBy()"
         />
 
         @if (
@@ -141,18 +146,7 @@
         </span>
       </div>
 
-      @if (error() && !inCrudField) {
-        <ngx-decaf-field-error
-          [error]="
-            errorMessage || getErrors() || (hint() || helperText() | translate)
-          "
-          [errorId]="name() + '-error'"
-        />
-      } @else if (hint() || helperText()) {
-        <p [class]="theme.hint">
-          {{ hint() || helperText() | translate }}
-        </p>
-      }
+      <ng-container [ngTemplateOutlet]="fieldMessages" />
     </div>
   }
 }

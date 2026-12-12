@@ -4,7 +4,7 @@
  * @summary Exposes {@link DcfRadioComponent}, a radio button input control extending {@link DcfFormSelectorFieldDirective} with custom styling and model synchronization.
  */
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, effect, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, input } from '@angular/core';
 import type { InputSignalWithTransform } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { OperationKeys } from '@decaf-ts/db-decorators';
@@ -60,6 +60,35 @@ export class DcfRadioComponent extends DcfFormSelectorFieldDirective {
    * setting does not affect a single radio control.
    */
   readonly inline = input<boolean>(false);
+
+  /**
+   * @description Hint classes of the current rendering branch.
+   * @summary The options group keeps the message aligned to the group; the single box
+   * indents it under the drawn control. Derived from the same signal the template branches
+   * on, so the shared message template receives the right margin without an outlet context.
+   * @return {string} The hint class string of the active branch.
+   */
+  protected get hintClasses(): string {
+    return this.options()?.length ? radioTheme.hint.options : radioTheme.hint.single;
+  }
+
+  /** IDs of elements describing the control, in addition to its validation error. */
+  readonly ariaDescribedBy = input<string | undefined>(undefined);
+
+  /**
+   * Combines caller descriptions with the validation error and the helper without duplicate
+   * IDs. Order is always: caller ids, then `<name>-error` while `error()` is set, then
+   * `<name>-helper` LAST, matching the text input reference. Attribute omitted when empty.
+   */
+  protected readonly describedBy = computed(() => {
+    const helperId = `${this.name()}-helper`;
+    const callerIds = (this.ariaDescribedBy() ?? '').trim().split(/\s+/).filter(Boolean);
+    const callerHasHelper = callerIds.includes(helperId);
+    const ids = callerIds.filter((id) => id !== helperId);
+    if (this.error()) ids.push(`${this.name()}-error`);
+    if (callerHasHelper || this.hint() || this.helperText()) ids.push(helperId);
+    return [...new Set(ids)].join(' ') || null;
+  });
 
   /**
    * @description Guards the one-time first-option auto-selection on CREATE.

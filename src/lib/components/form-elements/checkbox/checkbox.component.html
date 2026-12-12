@@ -1,3 +1,20 @@
+<!-- Shared message lines of every branch: the error and the helper are independent blocks, so
+     the helper stays visible while the error shows. Each branch passes its own hint margin
+     through the outlet context. -->
+<ng-template #fieldMessages>
+  @if (error() && !inCrudField) {
+    <ngx-decaf-field-error
+      [error]="getErrors() || errorMessage || ''"
+      [errorId]="name() + '-error'"
+    />
+  }
+  @if (hint() || helperText()) {
+    <p [class]="hintClasses" [attr.id]="name() + '-helper'">
+      {{ hint() || helperText() | translate }}
+    </p>
+  }
+</ng-template>
+
 @if (
   operation() === OperationKeys.READ ||
   operation() === OperationKeys.DELETE ||
@@ -41,7 +58,7 @@
             (focus)="handleFocus($event)"
             [formControlName]="name()"
             [attr.aria-invalid]="error() ? true : null"
-            [attr.aria-describedby]="error() ? name() + '-error' : null"
+            [attr.aria-describedby]="describedBy()"
           />
           <div
             [class]="switchTrackClasses + ' relative ' + controlOrderClasses"
@@ -58,20 +75,7 @@
           }
         </label>
 
-        @if (error() && !inCrudField) {
-          <ngx-decaf-field-error
-            [error]="
-              errorMessage ||
-              getErrors() ||
-              (hint() || helperText() | translate)
-            "
-            [errorId]="name() + '-error'"
-          />
-        } @else if (hint() || helperText()) {
-          <p [class]="theme.hint.switcher">
-            {{ hint() || helperText() | translate }}
-          </p>
-        }
+        <ng-container [ngTemplateOutlet]="fieldMessages" />
       </div>
     } @else {
       <div
@@ -95,7 +99,7 @@
             (blur)="handleBlur($event)"
             (focus)="handleFocus($event)"
             [attr.aria-invalid]="error() ? true : null"
-            [attr.aria-describedby]="error() ? name() + '-error' : null"
+            [attr.aria-describedby]="describedBy()"
           />
           <div
             [class]="switchTrackClasses + ' relative ' + controlOrderClasses"
@@ -112,20 +116,7 @@
           }
         </label>
 
-        @if (error() && !inCrudField) {
-          <ngx-decaf-field-error
-            [error]="
-              errorMessage ||
-              getErrors() ||
-              (hint() || helperText() | translate)
-            "
-            [errorId]="name() + '-error'"
-          />
-        } @else if (hint() || helperText()) {
-          <p [class]="theme.hint.switcher">
-            {{ hint() || helperText() | translate }}
-          </p>
-        }
+        <ng-container [ngTemplateOutlet]="fieldMessages" />
       </div>
     }
   } @else if (options()?.length) {
@@ -166,7 +157,7 @@
               [disabled]="disabled() || opt.disabled"
               [class]="theme.boxInput + ' ' + boxColorClasses"
               [attr.aria-invalid]="error() ? true : null"
-              [attr.aria-describedby]="error() ? name() + '-error' : null"
+              [attr.aria-describedby]="describedBy()"
             />
             @if (isOptionChecked(opt.value)) {
               <svg
@@ -190,18 +181,7 @@
           </span>
         </label>
       }
-      @if (error() && !inCrudField) {
-        <ngx-decaf-field-error
-          [error]="
-            errorMessage || getErrors() || (hint() || helperText() | translate)
-          "
-          [errorId]="name() + '-error'"
-        />
-      } @else if (hint() || helperText()) {
-        <p [class]="theme.hint.options">
-          {{ hint() || helperText() | translate }}
-        </p>
-      }
+      <ng-container [ngTemplateOutlet]="fieldMessages" />
     </div>
   } @else if (resolvedFormGroup) {
     <div
@@ -234,7 +214,7 @@
             [disabled]="disabled()"
             [formControlName]="name()"
             [attr.aria-invalid]="error() ? true : null"
-            [attr.aria-describedby]="error() ? name() + '-error' : null"
+            [attr.aria-describedby]="describedBy()"
           />
           @if (checked() && !indeterminate()) {
             <svg
@@ -277,18 +257,7 @@
         }
       </label>
 
-      @if (error() && !inCrudField) {
-        <ngx-decaf-field-error
-          [error]="
-            errorMessage || getErrors() || (hint() || helperText() | translate)
-          "
-          [errorId]="name() + '-error'"
-        />
-      } @else if (hint() || helperText()) {
-        <p [class]="theme.hint.single">
-          {{ hint() || helperText() | translate }}
-        </p>
-      }
+      <ng-container [ngTemplateOutlet]="fieldMessages" />
     </div>
   } @else {
     <div
@@ -320,7 +289,7 @@
             (focus)="handleFocus($event)"
             [disabled]="disabled()"
             [attr.aria-invalid]="error() ? true : null"
-            [attr.aria-describedby]="error() ? name() + '-error' : null"
+            [attr.aria-describedby]="describedBy()"
           />
           @if (checked() && !indeterminate()) {
             <svg
@@ -363,18 +332,7 @@
         }
       </label>
 
-      @if (error() && !inCrudField) {
-        <ngx-decaf-field-error
-          [error]="
-            errorMessage || getErrors() || (hint() || helperText() | translate)
-          "
-          [errorId]="name() + '-error'"
-        />
-      } @else if (hint() || helperText()) {
-        <p [class]="theme.hint.single">
-          {{ hint() || helperText() | translate }}
-        </p>
-      }
+      <ng-container [ngTemplateOutlet]="fieldMessages" />
     </div>
   }
 }

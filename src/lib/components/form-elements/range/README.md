@@ -51,8 +51,11 @@ component model stays numeric.
   the live value followed by the caller-supplied `valueSuffix` (rendered verbatim, never
   translated; unit symbols like `'×'`). It is `aria-hidden` — screen readers read the input's own
   value — and tracks the model on every input event.
-- When `error()` is set, the input exposes `aria-invalid` and references `name() + '-error'`;
-  standalone sliders render the shared alert, while CRUD-field wrappers render that alert.
+- When `error()` is set, the input exposes `aria-invalid`; `aria-describedby` lists
+  caller ids, then `name() + '-error'` while in error, then `name() + '-helper'` last.
+  The error and the hint are INDEPENDENT blocks: standalone sliders render the shared
+  alert (never falling back to the hint text) and the rendered hint (id `<name>-helper`)
+  keeps describing the control; CRUD-field wrappers render the alert.
 - Fill and thumb colors: light uses `primary-500`, dark mode brightens to `primary-400` with a
   `gray-700` remainder (`.dcf-palette-dark` on the input element is the dark trigger).
 - **Focus** — the native range has no border to highlight, so it uses the same shared outline as

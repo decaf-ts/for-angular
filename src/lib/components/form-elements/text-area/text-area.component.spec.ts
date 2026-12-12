@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { FormControl, FormGroup } from '@angular/forms';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { DCF_CRUD_FIELD_HOST } from '../../../shared/tokens';
 import { DcfTextAreaComponent } from './text-area.component';
 import { textAreaTheme } from './theme';
@@ -77,13 +77,17 @@ describe('DcfTextAreaComponent', () => {
     expect(fixture.nativeElement.querySelector('ngx-decaf-field-error')).toBeNull();
   });
 
-  it('renders the shared field error instead of the hint when invalid', () => {
-    fixture.componentRef.setInput('error', true);
+  it('renders the shared field error and keeps the hint visible when invalid', () => {
+    const ctrl = new FormControl('', { validators: Validators.required });
+    fixture.componentRef.setInput('formControl', ctrl);
     fixture.componentRef.setInput('hint', 'Max 200 chars');
+    ctrl.markAsTouched();
     fixture.detectChanges();
     const error = fixture.nativeElement.querySelector('ngx-decaf-field-error');
     expect(error).toBeTruthy();
-    expect(error.textContent).toContain('Max 200 chars');
+    // real validation message: never a fallback to the helper text
+    expect(error.textContent).toContain('required');
+    expect(fixture.nativeElement.textContent).toContain('Max 200 chars');
   });
 
   it('applies disabled classes via elementClass', () => {
@@ -181,7 +185,7 @@ describe('DcfTextAreaComponent', () => {
       expectSlotRendered(textAreaTheme.clearIcon);
     });
 
-    it('keeps the neutral hint slot without an error and swaps it for the shared error when invalid', () => {
+    it('keeps the neutral hint slot visible next to the shared error when invalid', () => {
       fixture.componentRef.setInput('hint', 'Max 200 chars');
       fixture.detectChanges();
       expectSlotRendered(textAreaTheme.hint);
@@ -190,31 +194,30 @@ describe('DcfTextAreaComponent', () => {
       fixture.componentRef.setInput('error', true);
       fixture.detectChanges();
       expect(fixture.nativeElement.querySelector('ngx-decaf-field-error')).toBeTruthy();
-      expect(elementWithClasses(textAreaTheme.hint)).toBeNull();
+      expectSlotRendered(textAreaTheme.hint);
     });
   });
 
-  it('standalone in error renders one shared field error and the control points at its id', () => {
+  it('standalone in error renders one shared field error, keeps the helper visible and points at both ids', () => {
+    const ctrl = new FormControl('', { validators: Validators.required });
     fixture.componentRef.setInput('label', 'Bio');
+    fixture.componentRef.setInput('formControl', ctrl);
     fixture.componentRef.setInput('hint', 'Some hint');
-    fixture.componentRef.setInput('error', true);
+    ctrl.markAsTouched();
     fixture.detectChanges();
 
     const root = fixture.nativeElement as HTMLElement;
     const errors = root.querySelectorAll('ngx-decaf-field-error');
     expect(errors.length, 'exactly one own error element').toBe(1);
     expect(root.querySelector('[id="bio-error"]')).toBeTruthy();
-    expect(errors[0].textContent).toContain('Some hint');
-    const renderedIds = new Set(Array.from(root.querySelectorAll('[id]')).map((el) => el.id));
-    const described = Array.from(root.querySelectorAll('[aria-describedby]')) as HTMLElement[];
-    expect(described.length, 'error state did not describe any control').toBeGreaterThan(0);
-    for (const el of described) {
-      const ids = (el.getAttribute('aria-describedby') ?? '').split(/\s+/).filter(Boolean);
-      expect(ids, 'control must point at its own error id').toContain('bio-error');
-      for (const id of ids) {
-        expect(renderedIds.has(id), `dangling aria-describedby reference: ${id}`).toBe(true);
-      }
-    }
+    // real validation message: the error text never falls back to the helper text
+    expect(errors[0].textContent).toContain('required');
+    expect(root.textContent).toContain('Some hint');
+    const textarea = root.querySelector('textarea') as HTMLTextAreaElement;
+    expect(textarea.getAttribute('aria-invalid')).toBe('true');
+    // order: caller ids (none), then the error id, then the helper id
+    expect(textarea.getAttribute('aria-describedby')).toBe('bio-error bio-helper');
+    expect(root.querySelector('[id="bio-helper"]')).toBeTruthy();
   });
 
   it('inside a crud-field host renders no own error and still points at the shared error id', () => {

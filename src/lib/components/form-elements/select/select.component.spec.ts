@@ -1,4 +1,4 @@
-import { FormControl, FormGroup, RequiredValidator } from '@angular/forms';
+import { FormControl, FormGroup, RequiredValidator, Validators } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
@@ -410,17 +410,23 @@ describe('DcfSelectComponent', () => {
     expect(component.resolvedInterfaceOptions()['mode']).toBe('md');
   });
 
-  it('renders the field error through ngx-decaf-field-error while error is set', () => {
+  it('renders the field error through ngx-decaf-field-error and keeps the hint visible', () => {
+    const ctrl = new FormControl('', { validators: Validators.required });
+    fixture.componentRef.setInput('formControl', ctrl);
     fixture.componentRef.setInput('hint', 'This field is invalid');
-    fixture.componentRef.setInput('error', true);
+    ctrl.markAsTouched();
     fixture.detectChanges();
     const alertEl = fixture.nativeElement.querySelector('ngx-decaf-field-error [role="alert"]');
     expect(alertEl).toBeTruthy();
     expect(alertEl.id).toBe('country-error');
-    expect(alertEl.textContent).toContain('This field is invalid');
+    // real validation message: never a fallback to the helper text
+    expect(alertEl.textContent).toContain('required');
+    const hint = fixture.nativeElement.querySelector(`[id="country-helper"]`);
+    expect(hint).toBeTruthy();
+    expect(hint.textContent).toContain('This field is invalid');
     const control = trigger();
     expect(control.getAttribute('aria-invalid')).toBe('true');
-    expect(control.getAttribute('aria-describedby')).toBe('country-error');
+    expect(control.getAttribute('aria-describedby')).toBe('country-error country-helper');
   });
 
   it('drops the error element and the aria error attributes when the error clears', () => {
@@ -432,7 +438,7 @@ describe('DcfSelectComponent', () => {
     expect(fixture.nativeElement.querySelector('ngx-decaf-field-error')).toBeNull();
     const control = trigger();
     expect(control.getAttribute('aria-invalid')).toBeNull();
-    expect(control.getAttribute('aria-describedby')).toBeNull();
+    expect(control.getAttribute('aria-describedby')).toBe('country-helper');
     const hint = fixture.nativeElement.querySelector('p');
     expect(hint).toBeTruthy();
     expect(hint.textContent).toContain('This field is invalid');

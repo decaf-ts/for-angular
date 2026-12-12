@@ -49,6 +49,10 @@ export type OffcanvasState = 'open' | 'closed';
  * @property {Readonly<Record<OffcanvasState, string>>} maskState - Mask opacity and pointer
  * interaction keyed by open state.
  * @property {string} panel - Side panel surface (column layout, height, surface, transition).
+ * The shadow is NOT here: a closed off-screen panel would still paint it and leak a faint
+ * vertical shadow on the viewport edge, so it lives in `panelState`.
+ * @property {Readonly<Record<OffcanvasState, string>>} panelState - Panel elevation keyed by
+ * open state: the shadow exists only while open, and a closed panel paints none.
  * @property {Readonly<Record<OffcanvasSide, string>>} panelPosition - Border side of the panel
  * keyed by the anchored side.
  * @property {Readonly<Record<OffcanvasSide, Readonly<Record<OffcanvasState, string>>>>}
@@ -74,6 +78,7 @@ export interface IOffcanvasTheme {
   readonly mask: string;
   readonly maskState: Readonly<Record<OffcanvasState, string>>;
   readonly panel: string;
+  readonly panelState: Readonly<Record<OffcanvasState, string>>;
   readonly panelPosition: Readonly<Record<OffcanvasSide, string>>;
   readonly panelTransform: Readonly<Record<OffcanvasSide, Readonly<Record<OffcanvasState, string>>>>;
   readonly panelPush: string;
@@ -116,7 +121,11 @@ export const offcanvasTheme = {
     closed: 'pointer-events-none opacity-0',
   },
   panel:
-    'dcf-offcanvas-panel pointer-events-auto relative z-10 flex h-full flex-col bg-white text-gray-900 shadow-xl transition-transform duration-300 ease-in-out dark:bg-gray-900 dark:text-gray-100 motion-reduce:transition-none',
+    'dcf-offcanvas-panel pointer-events-auto relative z-10 flex h-full flex-col bg-white text-gray-900 transition-transform duration-300 ease-in-out dark:bg-gray-900 dark:text-gray-100 motion-reduce:transition-none',
+  panelState: {
+    open: 'shadow-xl',
+    closed: 'shadow-none',
+  },
   panelPosition: {
     left: 'border-r border-gray-200 dark:border-gray-700',
     right: 'border-l border-gray-200 dark:border-gray-700',

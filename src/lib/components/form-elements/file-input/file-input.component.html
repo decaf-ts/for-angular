@@ -1,3 +1,19 @@
+<!-- Shared message lines of both wrappers: the error and the helper are independent blocks,
+     so the helper stays visible while the error shows. -->
+<ng-template #fieldMessages>
+  @if (error() && !inCrudField) {
+    <ngx-decaf-field-error
+      [error]="getErrors() || errorMessage || ''"
+      [errorId]="name() + '-error'"
+    />
+  }
+  @if (hint() || helperText()) {
+    <p [class]="theme.hint" [attr.id]="name() + '-helper'">
+      {{ hint() || helperText() | translate }}
+    </p>
+  }
+</ng-template>
+
 @if (
   operation() === OperationKeys.READ ||
   operation() === OperationKeys.DELETE ||
@@ -39,7 +55,7 @@
           [multiple]="multiple()"
           [disabled]="disabled()"
           [attr.aria-invalid]="error() ? true : null"
-          [attr.aria-describedby]="error() ? name() + '-error' : null"
+          [attr.aria-describedby]="describedBy()"
           [formControlName]="name()"
           [class]="
             theme.input +
@@ -49,20 +65,7 @@
           (change)="handleChange($event)"
         />
 
-        @if (error() && !inCrudField) {
-          <ngx-decaf-field-error
-            [error]="
-              errorMessage ||
-              getErrors() ||
-              (hint() || helperText() | translate)
-            "
-            [errorId]="name() + '-error'"
-          />
-        } @else if (hint() || helperText()) {
-          <p [class]="theme.hint">
-            {{ hint() || helperText() | translate }}
-          </p>
-        }
+        <ng-container [ngTemplateOutlet]="fieldMessages" />
       </div>
     </div>
   } @else {
@@ -87,7 +90,7 @@
           [multiple]="multiple()"
           [disabled]="disabled()"
           [attr.aria-invalid]="error() ? true : null"
-          [attr.aria-describedby]="error() ? name() + '-error' : null"
+          [attr.aria-describedby]="describedBy()"
           [class]="
             theme.input +
             (disabled() ? theme.inputDisabled : theme.inputDefault) +
@@ -96,20 +99,7 @@
           (change)="handleChange($event)"
         />
 
-        @if (error() && !inCrudField) {
-          <ngx-decaf-field-error
-            [error]="
-              errorMessage ||
-              getErrors() ||
-              (hint() || helperText() | translate)
-            "
-            [errorId]="name() + '-error'"
-          />
-        } @else if (hint() || helperText()) {
-          <p [class]="theme.hint">
-            {{ hint() || helperText() | translate }}
-          </p>
-        }
+        <ng-container [ngTemplateOutlet]="fieldMessages" />
       </div>
     </div>
   }

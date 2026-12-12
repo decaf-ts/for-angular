@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormControl } from '@angular/forms';
+import { FormControl, Validators } from '@angular/forms';
 import { provideRouter } from '@angular/router';
 import { DcfFileInputComponent } from './file-input.component';
 import { TranslateModule } from '@ngx-translate/core';
@@ -223,19 +223,24 @@ describe('DcfFileInputComponent', () => {
     });
   });
 
-  it('standalone in error renders one shared field error and the input points at its id', () => {
+  it('standalone in error renders one shared field error, keeps the helper visible and describes both ids', () => {
+    const ctrl = new FormControl('', { validators: Validators.required });
+    fixture.componentRef.setInput('formControl', ctrl);
     fixture.componentRef.setInput('hint', 'Some hint');
-    fixture.componentRef.setInput('error', true);
+    ctrl.markAsTouched();
     fixture.detectChanges();
 
     const root = fixture.nativeElement as HTMLElement;
     const errors = root.querySelectorAll('ngx-decaf-field-error');
     expect(errors.length, 'exactly one own error element').toBe(1);
     expect(root.querySelector('[id="upload-error"]')).toBeTruthy();
-    expect(errors[0].textContent).toContain('Some hint');
+    // real validation message: never a fallback to the helper text
+    expect(errors[0].textContent).toContain('required');
+    expect(root.textContent).toContain('Some hint');
+    expect(root.querySelector('[id="upload-helper"]')).toBeTruthy();
     const input = root.querySelector('input[type="file"]') as HTMLInputElement;
     expect(input.getAttribute('aria-invalid')).toBe('true');
-    expect(input.getAttribute('aria-describedby')).toContain('upload-error');
+    expect(input.getAttribute('aria-describedby')).toBe('upload-error upload-helper');
   });
 
   it('inside a crud-field host renders no own error and still points at the shared error id', () => {

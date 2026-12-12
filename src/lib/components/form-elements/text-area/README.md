@@ -56,34 +56,41 @@ export class DcfTextAreaComponent extends DcfFormFieldDirective { ... }
   to the top-right corner (`top-3 right-3`).
 
 - **Three rendering branches**: READ/DELETE/`readonly` renders the value as
-  `whitespace-pre-wrap` text (`'-'` when empty — line breaks preserved); with a resolved
-  FormGroup the textarea binds via `[formControlName]="name()"` inside `[formGroup]`;
-  standalone it binds `[name]`/`[disabled]` directly.
+  `whitespace-pre-wrap` text (`'-'` when empty — line breaks preserved); otherwise ONE
+  shared `<ng-template>` renders the textarea inside either wrapper (`theme.group.form`
+  with `[formGroup]`, or `theme.group.standalone`). The textarea binds the standalone
+  `[formControl]` directive to `resolvedControl()` (`formControl` → group control by
+  `path() || name()` → internal fallback), never `formControlName` (NG01050 in a shared
+  template).
 - **Two write paths**: `handleInput` (keystrokes) sets `value` and emits `inputEvent`;
-  `handleChange` (commit) sets `value` and emits `changeEvent`. Neither touches the form
-  control directly — the FormGroup branch relies on `formControlName` binding.
+  `handleChange` (commit) sets `value` and emits `changeEvent`. The internal fallback
+  control is kept equal to `value()`/`disabled()` by a constructor effect; a real bound
+  control stays caller-owned.
 - **Clear button**: shown when a value is present and the control is editable and either
   `clearInput` is true or the field is not required. Inherited `handleClearValue` sets
   `value` to `undefined` and the control to `null`.
-- **Hint / error message**: the neutral hint uses `theme.hint`; while `error() &&
-!inCrudField` the shared `ngx-decaf-field-error` renders the message instead, so the
-  text is identical to every other form element (palette and weight included). Inside a
-  CRUD field the message belongs to `ngx-decaf-crud-field`. The `error` signal is kept
-  fresh by the template calling `getErrors(container)`.
+- **Hint / error message**: independent blocks. While `error() && !inCrudField` the
+  shared `ngx-decaf-field-error` renders the validation message (never a fallback to the
+  hint text) and the neutral `theme.hint` (id `<name>-helper`) keeps rendering below it.
+  Inside a CRUD field the message belongs to `ngx-decaf-crud-field`. `aria-describedby`
+  lists caller ids, then `<name>-error` while in error, then `<name>-helper` last. The
+  `error` signal is kept fresh outside the template by the `DcfFormFieldDirective`
+  control-events effect.
 - **State styling**: the textarea carries `elementClass` — `formFieldTheme` base plus
   disabled/error/success/default derived from control status (e.g. disabled yields
   `cursor-not-allowed`).
 - **`autoGrow` is declared but has no template effect** — it is an exposed input only; no
   grow behavior is implemented in this component today.
-- **`autofocus` is forwarded to the editable textarea** in both form-group and standalone
-  branches; it has no effect in the read-only display branch.
+- **`autofocus` is forwarded to the editable textarea** in the shared editable template
+  (both wrappers); it has no effect in the read-only display branch.
 
 ## Gotchas (do not regress)
 
-- **Keep the `getErrors(container)` template call** even though its block is empty: it is
-  the reactive trigger that keeps the `error()` signal (and therefore the hint palette and
-  textarea border state) in sync with control validity. Removing it silently kills error
-  styling.
+- **Do not reintroduce a `getErrors(container)` side-effect block.** The
+  `DcfFormFieldDirective` effect (`form-field.directive.ts`, control `events`
+  subscription → `syncErrorState`) already keeps `error()`/`success()` fresh; the empty
+  block was removed and the full suite stays green with the error border and
+  `aria-invalid` flows intact.
 - **The clear button hides for required fields with a value** unless `clearInput` is set —
   that condition (`(clearInput() || (!required() && value())) && value()`) is intentional;
   don't "simplify" it to always show.

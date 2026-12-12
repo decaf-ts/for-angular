@@ -165,6 +165,24 @@
   </div>
 </ng-template>
 
+<!-- Shared message lines of both wrappers: the error and the helper are independent blocks,
+     so the helper stays visible while the error shows. `formControlName` cannot live in a
+     shared template (a shared ng-template resolves its parent ControlContainer at the
+     DECLARATION site, NG01050), so each wrapper keeps its own control markup. -->
+<ng-template #fieldMessages>
+  @if (error() && !inCrudField) {
+    <ngx-decaf-field-error
+      [error]="getErrors() || errorMessage || ''"
+      [errorId]="name() + '-error'"
+    />
+  }
+  @if (hint() || helperText()) {
+    <p [class]="theme.hint" [attr.id]="name() + '-helper'">
+      {{ hint() || helperText() | translate }}
+    </p>
+  }
+</ng-template>
+
 @if (
   operation() === OperationKeys.READ ||
   operation() === OperationKeys.DELETE ||
@@ -276,18 +294,7 @@
         </div>
       }
 
-      @if (error() && !inCrudField) {
-        <ngx-decaf-field-error
-          [error]="
-            errorMessage || getErrors() || (hint() || helperText() | translate)
-          "
-          [errorId]="name() + '-error'"
-        />
-      } @else if (hint() || helperText()) {
-        <p [class]="theme.hint">
-          {{ hint() || helperText() | translate }}
-        </p>
-      }
+      <ng-container [ngTemplateOutlet]="fieldMessages" />
     </div>
   } @else {
     @if (label()) {
@@ -375,18 +382,7 @@
         </div>
       }
 
-      @if (error() && !inCrudField) {
-        <ngx-decaf-field-error
-          [error]="
-            errorMessage || getErrors() || (hint() || helperText() | translate)
-          "
-          [errorId]="name() + '-error'"
-        />
-      } @else if (hint() || helperText()) {
-        <p [class]="theme.hint">
-          {{ hint() || helperText() | translate }}
-        </p>
-      }
+      <ng-container [ngTemplateOutlet]="fieldMessages" />
     </div>
   }
 }

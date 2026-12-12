@@ -4,8 +4,16 @@
  * @summary Exposes {@link DcfTextAreaComponent}, a multi-line text input control extending {@link DcfFormFieldDirective} with rows, hint, and stateful styling.
  */
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, ElementRef, effect, input, viewChild } from '@angular/core';
-import { ReactiveFormsModule } from '@angular/forms';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  ElementRef,
+  effect,
+  input,
+  viewChild,
+} from '@angular/core';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { Dynamic } from '../../../engine/decorators';
 import { DcfFormFieldDirective } from '../../../directives/form-field/form-field.directive';
@@ -65,8 +73,64 @@ export class DcfTextAreaComponent extends DcfFormFieldDirective {
    */
   private readonly textareaControl = viewChild<ElementRef<HTMLTextAreaElement>>('textareaControl');
 
+  /**
+   * @description Internal fallback control of the no-form branch.
+   * @summary Binds the shared template's `[formControl]` when neither a forwarded `formControl`
+   * nor a group control resolves, so the shared `ng-template` needs no `formControlName`.
+   * Created in the constructor (never as a field initializer, whose import binding can be lost
+   * at template render under the TS 6 emit, L-251).
+   * @type {FormControl}
+   * @memberOf DcfTextAreaComponent
+   */
+  protected internalControl!: FormControl;
+
+  /**
+   * @description Resolves the FormControl bound to the shared textarea template.
+   * @summary Takes the forwarded `formControl` when set, else the field's control from the
+   * resolved FormGroup looked up by `path() || name()`, else the internal fallback control.
+   * @return {FormControl} The control driving the rendered textarea.
+   * @memberOf DcfTextAreaComponent
+   */
+  protected readonly resolvedControl = computed<FormControl>(() => {
+    const forwarded = this.formControl();
+    if (forwarded) return forwarded;
+    const group = this.resolvedFormGroup;
+    if (group) {
+      const resolved = group.get(this.controlLookupPath());
+      if (resolved) return resolved as FormControl;
+    }
+    return this.internalControl;
+  });
+
+  /** IDs of elements describing the textarea, in addition to its validation error. */
+  readonly ariaDescribedBy = input<string | undefined>(undefined);
+
+  /**
+   * Combines caller descriptions with the validation error and the helper without duplicate
+   * IDs. Order is always: caller ids, then `<name>-error` while `error()` is set, then
+   * `<name>-helper` LAST, matching the text input reference. Attribute omitted when empty.
+   */
+  protected readonly describedBy = computed(() => {
+    const helperId = `${this.name()}-helper`;
+    const callerIds = (this.ariaDescribedBy() ?? '').trim().split(/\s+/).filter(Boolean);
+    const callerHasHelper = callerIds.includes(helperId);
+    const ids = callerIds.filter((id) => id !== helperId);
+    if (this.error()) ids.push(`${this.name()}-error`);
+    if (callerHasHelper || this.hint() || this.helperText()) ids.push(helperId);
+    return [...new Set(ids)].join(' ') || null;
+  });
+
   constructor() {
     super();
+    this.internalControl = new FormControl();
+    effect(() => {
+      if (this.resolvedControl() !== this.internalControl) return;
+      // Keep the fallback control equal to the [value] contract: the FormControlDirective's
+      // initial writeValue would otherwise clobber the [value] prefill.
+      this.internalControl.setValue((this.value() ?? '') as string, { emitEvent: false });
+      if (this.disabled()) this.internalControl.disable({ emitEvent: false });
+      else this.internalControl.enable({ emitEvent: false });
+    });
     effect(() => {
       if (this.autofocus()) this.textareaControl()?.nativeElement.focus();
     });

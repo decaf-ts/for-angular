@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormControl, Validators } from '@angular/forms';
 import { provideRouter } from '@angular/router';
 import { DcfMultiSelectComponent } from './multi-select.component';
 import { multiSelectTheme } from './theme';
@@ -350,16 +351,20 @@ describe('DcfMultiSelectComponent', () => {
     expect(wrapper.classList.contains('z-30')).toBe(true);
   });
 
-  it('renders the field error through ngx-decaf-field-error while standalone and error is set', () => {
+  it('renders the field error through ngx-decaf-field-error and keeps the hint visible', () => {
+    const ctrl = new FormControl('', { validators: Validators.required });
+    fixture.componentRef.setInput('formControl', ctrl);
     fixture.componentRef.setInput('hint', 'This field is invalid');
-    fixture.componentRef.setInput('error', true);
+    ctrl.markAsTouched();
     fixture.detectChanges();
     const alertEl = fixture.nativeElement.querySelector('ngx-decaf-field-error [role="alert"]');
     expect(alertEl).toBeTruthy();
     expect(alertEl.id).toBe('opts-error');
+    expect(alertEl.textContent).toContain('required');
+    expect(fixture.nativeElement.querySelector('[id="opts-helper"]')).toBeTruthy();
     const control = fixture.nativeElement.querySelector('[role="combobox"]');
     expect(control.getAttribute('aria-invalid')).toBe('true');
-    expect(control.getAttribute('aria-describedby')).toBe('opts-error');
+    expect(control.getAttribute('aria-describedby')).toBe('opts-error opts-helper');
   });
 
   it('closes on focusout to an element outside the wrapper and stays open for focus inside', () => {

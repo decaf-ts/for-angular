@@ -70,6 +70,10 @@ body content source the body shows the translated `component.offcanvas.empty` me
 
 ## Gotchas (do not regress)
 
+- **The panel shadow is state-driven (`panelState`), never part of the `panel` base.** A base
+  `shadow-xl` still paints while the panel is translated off-screen and leaks a faint vertical
+  shadow on the viewport edge (owner report on the `Closed` story); `closed` carries
+  `shadow-none`, `open` carries `shadow-xl`, and `push` (in flow) paints none.
 - **Scroll lock (`overlay` in `slide`/`none`) writes `body.style.overflow`.** The kit has no
   scroll-lock helper; the previous inline value is saved and restored exactly on close and on
   destroy. Nothing else outside the component's subtree is touched.

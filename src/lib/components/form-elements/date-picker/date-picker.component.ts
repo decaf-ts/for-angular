@@ -8,6 +8,7 @@ import {
   AfterViewInit,
   ChangeDetectionStrategy,
   Component,
+  computed,
   DestroyRef,
   ElementRef,
   effect,
@@ -86,6 +87,24 @@ export class DcfDatePickerComponent extends DcfFormFieldDirective implements Aft
    */
   mode = input<'single' | 'multiple' | 'range' | 'time'>('single');
 
+  /** IDs of elements describing the input, in addition to its validation error. */
+  readonly ariaDescribedBy = input<string | undefined>(undefined);
+
+  /**
+   * Combines caller descriptions with the validation error and the helper without duplicate
+   * IDs. Order is always: caller ids, then `<name>-error` while `error()` is set, then
+   * `<name>-helper` LAST, matching the text input reference. Attribute omitted when empty.
+   */
+  protected readonly describedBy = computed(() => {
+    const helperId = `${this.name()}-helper`;
+    const callerIds = (this.ariaDescribedBy() ?? '').trim().split(/\s+/).filter(Boolean);
+    const callerHasHelper = callerIds.includes(helperId);
+    const ids = callerIds.filter((id) => id !== helperId);
+    if (this.error()) ids.push(`${this.name()}-error`);
+    if (callerHasHelper || this.hint() || this.helperText()) ids.push(helperId);
+    return [...new Set(ids)].join(' ') || null;
+  });
+
   /**
    * @description Initial default date value or array of values.
    * @summary Passes the initial date(s) to the underlying Flatpickr instance upon initialization.
@@ -149,6 +168,10 @@ export class DcfDatePickerComponent extends DcfFormFieldDirective implements Aft
       this.disabled();
       this.readonly();
       this.placeholder();
+      // The visible alt input receives `describedBy`, which reads these too.
+      this.hint();
+      this.helperText();
+      this.ariaDescribedBy();
       this.flatpickrReady();
       this.syncVisibleInputAttributes();
     });
@@ -294,9 +317,9 @@ export class DcfDatePickerComponent extends DcfFormFieldDirective implements Aft
     visible.readOnly = this.readonly();
     visible.required = this.required() ?? false;
 
-    // The `<name>-error` id is rendered by this component's own error element (standalone) or by
-    // the hosting crud-field (wrapped), so it exists whenever `error()` is true.
-    const describedBy = this.error() ? `${this.name()}-error` : null;
+    // Same description list as the hidden original: caller ids, the rendered error id and the
+    // helper id last (the helper is an independent block and stays visible in error).
+    const describedBy = this.describedBy();
     const attributes: Record<string, string | null> = {
       'aria-invalid': this.error() ? 'true' : null,
       'aria-describedby': describedBy,

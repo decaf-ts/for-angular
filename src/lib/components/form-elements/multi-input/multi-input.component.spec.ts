@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormControl, Validators } from '@angular/forms';
 import { provideRouter } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { DCF_CRUD_FIELD_HOST } from '../../../shared/tokens';
@@ -304,31 +305,35 @@ describe('DcfMultiInputComponent', () => {
   });
 
   it('exposes the error state on the rows through aria-invalid and aria-describedby, with no dangling reference', () => {
+    const ctrl = new FormControl('', { validators: Validators.required });
+    fixture.componentRef.setInput('formControl', ctrl);
     fixture.componentRef.setInput('hint', 'One per line');
-    fixture.componentRef.setInput('error', true);
+    ctrl.markAsTouched();
     fixture.detectChanges();
     const input = rowInputs()[0];
     expect(input.getAttribute('aria-invalid')).toBe('true');
-    expect(input.getAttribute('aria-describedby')).toContain('tags-error');
+    expect(input.getAttribute('aria-describedby')).toBe('tags-error tags-helper');
     const renderedIds = new Set(
       Array.from(fixture.nativeElement.querySelectorAll('[id]')).map((el) => (el as HTMLElement).id)
     );
     expect(renderedIds.has('tags-error'), 'own error element must carry the tags-error id').toBe(true);
+    expect(renderedIds.has('tags-helper'), 'the helper element must carry the tags-helper id').toBe(true);
     expect(component.rowStateClasses).toContain('border-error-500');
   });
 
-  it('keeps the hint without an error and swaps it for the shared field error when invalid', () => {
+  it('keeps the hint visible next to the shared field error when invalid', () => {
+    const ctrl = new FormControl('', { validators: Validators.required });
+    fixture.componentRef.setInput('formControl', ctrl);
     fixture.componentRef.setInput('hint', 'One per line');
+    ctrl.markAsTouched();
     fixture.detectChanges();
     expectSlotRendered(multiInputTheme.hint);
-    expect(fixture.nativeElement.querySelector('ngx-decaf-field-error')).toBeNull();
-
-    fixture.componentRef.setInput('error', true);
-    fixture.detectChanges();
     const error = fixture.nativeElement.querySelector('ngx-decaf-field-error');
     expect(error).toBeTruthy();
-    expect(error.textContent).toContain('One per line');
-    expect(elementWithClasses(multiInputTheme.hint)).toBeNull();
+    // real validation message: never a fallback to the helper text
+    expect(error.textContent).toContain('required');
+    expectSlotRendered(multiInputTheme.hint);
+    expect(fixture.nativeElement.textContent).toContain('One per line');
   });
 
   it('inside a crud-field host renders no own error and the rows still point at the shared error id', () => {

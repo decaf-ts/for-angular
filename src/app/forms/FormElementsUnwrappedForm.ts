@@ -6,7 +6,18 @@
  * error surface come from the element itself: a required element in error draws the shared
  * `ngx-decaf-field-error` below its control and points `aria-describedby` at it.
  */
-import { email, list, max, min, minlength, model, Model, type ModelArg, required } from '@decaf-ts/decorator-validation';
+import {
+  email,
+  list,
+  max,
+  min,
+  minlength,
+  model,
+  Model,
+  type ModelArg,
+  password,
+  required,
+} from '@decaf-ts/decorator-validation';
 import { ComponentEventNames, HTML5InputTypes, uielement, uihandlers, uimodel } from '@decaf-ts/ui-decorators';
 import { FormElementsSubmitHandler } from '../handlers/FormElementsSubmitHandler';
 
@@ -91,6 +102,7 @@ export class FormElementsUnwrappedForm extends Model {
    * @description Required password input with the visibility toggle.
    */
   @required()
+  @password()
   @uielement('ngx-decaf-password-field', {
     label: 'formElementsPage.password_label',
     placeholder: 'formElementsPage.password_placeholder',

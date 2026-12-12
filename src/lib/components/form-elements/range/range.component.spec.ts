@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { FormControl, FormGroup } from '@angular/forms';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { WindowColorSchemes } from '../../../shared';
 import { DCF_CRUD_FIELD_HOST } from '../../../shared/tokens';
@@ -102,24 +102,30 @@ describe('DcfRangeComponent', () => {
     expect(rangeInput().step).toBe('5');
   });
 
-  it('renders and clears the linked error alert without leaving a dangling id', () => {
+  it('renders and clears the linked error alert, keeping the helper described, without dangling ids', () => {
+    const ctrl = new FormControl('', { validators: Validators.required });
+    fixture.componentRef.setInput('formControl', ctrl);
     fixture.componentRef.setInput('hint', 'Choose a valid volume');
-    fixture.componentRef.setInput('error', true);
+    ctrl.markAsTouched();
     fixture.detectChanges();
 
     const input = rangeInput();
     const alert = fixture.nativeElement.querySelector('ngx-decaf-field-error [role="alert"]') as HTMLElement;
     expect(alert).toBeTruthy();
     expect(alert.id).toBe('volume-error');
+    // real validation message: never a fallback to the helper text
+    expect(alert.textContent).toContain('required');
     expect(input.getAttribute('aria-invalid')).toBe('true');
-    expect(input.getAttribute('aria-describedby')).toBe('volume-error');
-    expect(fixture.nativeElement.querySelector(`#${input.getAttribute('aria-describedby')}`)).toBe(alert);
+    expect(input.getAttribute('aria-describedby')).toBe('volume-error volume-helper');
+    expect(fixture.nativeElement.querySelector('#volume-error')).toBe(alert);
+    expect(fixture.nativeElement.querySelector('#volume-helper')).toBeTruthy();
 
+    ctrl.setValue('4');
     fixture.componentRef.setInput('error', false);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('ngx-decaf-field-error')).toBeNull();
     expect(input.getAttribute('aria-invalid')).toBeNull();
-    expect(input.getAttribute('aria-describedby')).toBeNull();
+    expect(input.getAttribute('aria-describedby')).toBe('volume-helper');
     expect(fixture.nativeElement.querySelector('#volume-error')).toBeNull();
   });
 

@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { FormControl, FormGroup } from '@angular/forms';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { DCF_CRUD_FIELD_HOST } from '../../../shared/tokens';
 import type { InputChangeEventDetail, InputInputEventDetail } from '../../../directives/form-field/form-field.directive';
@@ -168,26 +168,26 @@ describe('DcfPasswordFieldComponent', () => {
     });
   });
 
-  it('standalone in error renders one shared field error and the control points at its id', () => {
+  it('standalone in error renders one shared field error, keeps the helper visible and points at both ids', () => {
+    const ctrl = new FormControl('', { validators: Validators.required });
+    fixture.componentRef.setInput('formControl', ctrl);
     fixture.componentRef.setInput('hint', 'Some hint');
-    fixture.componentRef.setInput('error', true);
+    ctrl.markAsTouched();
     fixture.detectChanges();
 
     const root = fixture.nativeElement as HTMLElement;
     const errors = root.querySelectorAll('ngx-decaf-field-error');
     expect(errors.length, 'exactly one own error element').toBe(1);
     expect(root.querySelector('[id="password-error"]')).toBeTruthy();
-    expect(errors[0].textContent).toContain('Some hint');
-    const renderedIds = new Set(Array.from(root.querySelectorAll('[id]')).map((el) => el.id));
-    const described = Array.from(root.querySelectorAll('[aria-describedby]')) as HTMLElement[];
-    expect(described.length, 'error state did not describe any control').toBeGreaterThan(0);
-    for (const el of described) {
-      const ids = (el.getAttribute('aria-describedby') ?? '').split(/\s+/).filter(Boolean);
-      expect(ids, 'control must point at its own error id').toContain('password-error');
-      for (const id of ids) {
-        expect(renderedIds.has(id), `dangling aria-describedby reference: ${id}`).toBe(true);
-      }
-    }
+    // real validation message: the error text never falls back to the helper text
+    expect(errors[0].textContent).toContain('required');
+    // the helper stays visible next to the error
+    expect(root.textContent).toContain('Some hint');
+    const input = root.querySelector('input') as HTMLInputElement;
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+    // order: caller ids (none), then the error id, then the helper id
+    expect(input.getAttribute('aria-describedby')).toBe('password-error password-helper');
+    expect(root.querySelector('[id="password-helper"]')).toBeTruthy();
   });
 
   it('inside a crud-field host renders no own error and still points at the shared error id', () => {

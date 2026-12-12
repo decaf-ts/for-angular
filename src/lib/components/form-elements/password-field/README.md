@@ -55,8 +55,13 @@ renders it directly without the crud-field wrapper.
   or `'large'` and defaults to `'default'`.
 - The toggle button is disabled together with the input; `showToggle` removes it
   entirely.
-- Both template branches (with/without `resolvedFormGroup`) render the same actions
-  overlay (clear + toggle).
+- ONE shared `<ng-template #fieldBody>` renders the control and the message lines in
+  both wrappers (with/without `resolvedFormGroup`); the wrappers only carry the block
+  layout (`theme.group.form` / `theme.group.standalone`). The input binds the standalone
+  `[formControl]` directive to the control the inherited `resolvedControl()` resolves
+  (`formControl` → group control by `path() || name()` → internal fallback), never
+  `formControlName` — a shared template resolves its parent ControlContainer at the
+  declaration site (NG01050).
 
 ## Gotchas (do not regress)
 
@@ -68,8 +73,11 @@ renders it directly without the crud-field wrapper.
    wrapper that contains only the control. Anchored to the outer `group`, its `top-1/2`
    centres on control + hint, so the eye drops out of vertical centre exactly in the
    error state (BUG item 5).
-4. While `error() && !inCrudField` the shared `ngx-decaf-field-error` renders the
-   message (identical everywhere); otherwise the neutral `theme.hint` renders.
+4. The error and the helper are INDEPENDENT blocks: while `error() && !inCrudField` the
+   shared `ngx-decaf-field-error` renders the validation message, and the neutral
+   `theme.hint` (id `<name>-helper`) keeps rendering below it. The error text never falls
+   back to the helper text. `aria-describedby` lists caller ids, then `<name>-error`
+   while in error, then `<name>-helper` last; the attribute is omitted when empty.
 
 ## Testing
 

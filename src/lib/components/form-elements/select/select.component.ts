@@ -92,11 +92,24 @@ export class DcfSelectComponent extends DcfFormSelectorFieldDirective {
     return SelectFieldInterfaces;
   }
 
-  /** Caller-provided description ids, combined with the rendered error id when present. */
+  /** Caller-provided description ids, combined with the rendered error id and the helper id. */
   ariaDescribedBy = input<string | undefined>(undefined);
-  readonly resolvedAriaDescribedBy = computed(
-    () => [this.ariaDescribedBy(), this.error() ? `${this.name()}-error` : undefined].filter(Boolean).join(' ') || null
-  );
+  /**
+   * Combines caller descriptions with the validation error and the helper without duplicate
+   * IDs. Order is always: caller ids, then `<name>-error` while `error()` is set, then
+   * `<name>-helper` LAST (the same order the text input reference uses). A helper id arriving
+   * through `ariaDescribedBy` (the crud-field pass-through) is moved to the end. Attribute
+   * omitted when empty.
+   */
+  readonly resolvedAriaDescribedBy = computed(() => {
+    const helperId = `${this.name()}-helper`;
+    const callerIds = (this.ariaDescribedBy() ?? '').trim().split(/\s+/).filter(Boolean);
+    const callerHasHelper = callerIds.includes(helperId);
+    const ids = callerIds.filter((id) => id !== helperId);
+    if (this.error()) ids.push(`${this.name()}-error`);
+    if (callerHasHelper || this.hint() || this.helperText()) ids.push(helperId);
+    return [...new Set(ids)].join(' ') || null;
+  });
 
   /** When enabled, the host retains ownership of the rendered value after user changes. */
   controlled = input(false);

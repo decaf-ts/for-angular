@@ -194,8 +194,21 @@ describe('DcfOffcanvasComponent', () => {
         await set('isOpen', open);
         expectSlotRendered(offcanvasTheme.rootState[state]);
         expectSlotRendered(offcanvasTheme.panelTransform[side][state]);
+        expectSlotRendered(offcanvasTheme.panelState[state]);
       }
     }
+  });
+
+  it('paints the panel shadow only while open', async () => {
+    // Closed in slide/none mode the panel sits off-screen; a base shadow leaked a faint
+    // vertical line on the viewport edge (owner report on the Closed story).
+    expect(panel()?.classList.contains('shadow-xl')).toBe(false);
+    expect(panel()?.classList.contains('shadow-none')).toBe(true);
+    await set('isOpen', true);
+    expect(panel()?.classList.contains('shadow-xl')).toBe(true);
+    expect(panel()?.classList.contains('shadow-none')).toBe(false);
+    await set('isOpen', false);
+    expect(panel()?.classList.contains('shadow-xl')).toBe(false);
   });
 
   it('renders the title, close action and the empty message without content', async () => {

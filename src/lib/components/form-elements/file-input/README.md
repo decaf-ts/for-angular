@@ -58,9 +58,13 @@ multi-file grids and previews). Registered for dynamic rendering via `@Dynamic()
   (`bg-gray-100 dark:bg-gray-800`) so the state always wins. This matches the text-input
   reference: a background in the base list competes with the state entry and Tailwind's
   emitted order decides the winner (BUG-10-12-2026-03).
-- While `error() && !inCrudField` the shared `ngx-decaf-field-error` renders the message
-  (same component/palette/weight as every other form element); otherwise `theme.hint`
-  renders.
+- The two editable branches share ONE `ng-template` for the message lines. Error and
+  helper are INDEPENDENT blocks: while `error() && !inCrudField` the shared
+  `ngx-decaf-field-error` renders the validation message (never a fallback to the hint
+  text) and `theme.hint` (id `<name>-helper`) keeps rendering. `aria-describedby` lists
+  caller ids (`ariaDescribedBy`), then `<name>-error` while in error, then
+  `<name>-helper` last. The native file input keeps its `aria-invalid` /
+  `aria-describedby` pair (owner decision).
 - `maxFileSize` MB->bytes conversion is guarded by `initialized()` (never converts
   twice); `0`/`undefined` skips the size check.
 - READ/DELETE operations and `readonly` render label + `value() || '-'`.

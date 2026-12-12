@@ -31,7 +31,7 @@
         "
         [attr.aria-valuenow]="effectiveValue()"
         [attr.aria-invalid]="error() ? true : null"
-        [attr.aria-describedby]="error() ? name() + '-error' : null"
+        [attr.aria-describedby]="describedBy()"
         [class]="elementClass"
         [style.--dcf-range-fill]="fillPercent()"
         (input)="handleInput($event)"
@@ -57,7 +57,7 @@
       "
       [attr.aria-valuenow]="effectiveValue()"
       [attr.aria-invalid]="error() ? true : null"
-      [attr.aria-describedby]="error() ? name() + '-error' : null"
+      [attr.aria-describedby]="describedBy()"
       [class]="elementClass"
       [style.--dcf-range-fill]="fillPercent()"
       (input)="handleInput($event)"
@@ -77,12 +77,13 @@
   }
   @if (error() && !inCrudField) {
     <ngx-decaf-field-error
-      [error]="
-        errorMessage || getErrors() || (hint() || helperText() | translate)
-      "
+      [error]="getErrors() || errorMessage || ''"
       [errorId]="name() + '-error'"
     />
-  } @else if (hint() || helperText()) {
-    <p>{{ hint() || helperText() | translate }}</p>
+  }
+  @if (hint() || helperText()) {
+    <p [attr.id]="name() + '-helper'">
+      {{ hint() || helperText() | translate }}
+    </p>
   }
 </div>

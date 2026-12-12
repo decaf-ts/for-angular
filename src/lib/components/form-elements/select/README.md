@@ -125,8 +125,14 @@ emitting `openEvent` / `dismissEvent`. Public shared state: `isOpen`, `activeInd
   `undefined`, bound standalone or group control → `null`, marked dirty). The ion branch emits
   `changeEvent` with an empty value after clearing so controlled hosts can accept the clear.
   `handleClearValue` stops the click before it can open the select or trigger modal interception.
-- **Caller description**: `ariaDescribedBy` is forwarded to both select branches and combined
-  with the field error id while an error is present.
+- **Caller description**: `ariaDescribedBy` is forwarded to both select branches.
+  `resolvedAriaDescribedBy` lists caller ids, then `<name>-error` while in error, then
+  `<name>-helper` last (a helper id arriving through `ariaDescribedBy` from the crud-field
+  pass-through is moved to the end); the attribute is omitted when empty.
+- **Error and helper are independent**: both `@if` blocks render together — the shared
+  `ngx-decaf-field-error` shows the validation message (never a fallback to the hint
+  text) and the `<p id="<name>-helper">` keeps rendering below it. The two wrappers share
+  one `ng-template` for those message lines.
 - **Controlled mode**: with `controlled="true"`, change events emit the requested value while
   the control continues to display the host's `value` until the host updates it. The default
   `false` keeps the existing user-driven value update behavior.

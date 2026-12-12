@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { FormControl, FormGroup } from '@angular/forms';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { TranslateService } from '@ngx-translate/core';
 import { vi } from 'vitest';
 import { DCF_CRUD_FIELD_HOST } from '../../../shared/tokens';
@@ -82,9 +82,11 @@ describe('DcfDatePickerComponent', () => {
     expect(input.getAttribute('aria-describedby')).toBe('dob-error');
   });
 
-  it('standalone in error renders one shared field error and the control points at its id', async () => {
+  it('standalone in error renders one shared field error, keeps the helper visible and describes both ids', async () => {
+    const ctrl = new FormControl('', { validators: Validators.required });
+    fixture.componentRef.setInput('formControl', ctrl);
     fixture.componentRef.setInput('hint', 'Some hint');
-    fixture.componentRef.setInput('error', true);
+    ctrl.markAsTouched();
     fixture.detectChanges();
     await settlePicker();
 
@@ -92,7 +94,11 @@ describe('DcfDatePickerComponent', () => {
     const errors = root.querySelectorAll('ngx-decaf-field-error');
     expect(errors.length, 'exactly one own error element').toBe(1);
     expect(root.querySelector('[id="dob-error"]')).toBeTruthy();
-    expect(errors[0].textContent).toContain('Some hint');
+    // real validation message: never a fallback to the helper text
+    expect(errors[0].textContent).toContain('required');
+    expect(root.textContent).toContain('Some hint');
+    expect(root.querySelector('[id="dob-helper"]')).toBeTruthy();
+    expect(visibleInput().getAttribute('aria-describedby')).toBe('dob-error dob-helper');
     const renderedIds = new Set(Array.from(root.querySelectorAll('[id]')).map((el) => el.id));
     for (const id of (visibleInput().getAttribute('aria-describedby') ?? '').split(/\s+/).filter(Boolean)) {
       expect(renderedIds.has(id), `dangling aria-describedby reference: ${id}`).toBe(true);
@@ -115,7 +121,7 @@ describe('DcfDatePickerComponent', () => {
     await settlePicker();
 
     expect(fixture.nativeElement.querySelector('ngx-decaf-field-error')).toBeNull();
-    expect(visibleInput().getAttribute('aria-describedby')).toBe('dob-error');
+    expect(visibleInput().getAttribute('aria-describedby')).toBe('dob-error dob-helper');
   });
 
   it('without an error shows the hint and renders no error element', () => {

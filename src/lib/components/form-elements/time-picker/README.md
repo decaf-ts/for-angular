@@ -58,13 +58,16 @@ export class DcfTimePickerComponent extends DcfFormFieldDirective
 - **Three rendering branches**: READ/DELETE/`readonly` renders plain text (`'-'` when
   empty); with a resolved FormGroup the input binds `[formControlName]="name()"` inside
   `[formGroup]`; standalone it binds `[name]`/`[disabled]`. Both editable branches render
-  the clear button (same visibility rule as text-area), the trailing clock icon, and the
-  hint.
+  the clear button (same visibility rule as text-area), the trailing clock icon, and share
+  ONE `ng-template` for the message lines.
 - **Sprite icons, not font glyphs**: the clock and clear mark are `ngx-decaf-icon`
   elements (`clock` / `x`); the `ti ti-*` webfont is not loaded. Both anchor to
   `theme.inputWrap` (control only), so a hint/error line below never shifts them.
-- **Error message**: while `error() && !inCrudField` the shared
-  `ngx-decaf-field-error` renders it; otherwise the neutral hint renders.
+- **Error and helper**: independent blocks. While `error() && !inCrudField` the shared
+  `ngx-decaf-field-error` renders the validation message (never a fallback to the hint
+  text) and the hint (id `<name>-helper`) keeps rendering. `aria-describedby` lists
+  caller ids (`ariaDescribedBy`), then `<name>-error` while in error, then
+  `<name>-helper` last.
 - **`handleClearValue` is overridden** to also call `flatpickrInstance.clear()` after the
   inherited model/control reset.
 - **Cleanup**: `ngOnDestroy` destroys the Flatpickr instance before delegating to

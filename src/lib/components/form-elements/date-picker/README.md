@@ -64,8 +64,13 @@ Registered for dynamic rendering via `@Dynamic()`.
 - READ/DELETE operations and `readonly` render label + `value() || '-'` text — no
   input, no Flatpickr.
 - Two template branches: with `resolvedFormGroup` the input binds `formControlName`;
-  standalone uses a plain disabled-aware input. Flatpickr attaches in both, with
-  `allowInput: true` for editable fields. The readonly branch has no Flatpickr input.
+  standalone uses a plain disabled-aware input. Both share ONE `ng-template` for the
+  message lines. Flatpickr attaches in both, with `allowInput: true` for editable fields.
+  The readonly branch has no Flatpickr input.
+- Error and helper are INDEPENDENT blocks: the shared `ngx-decaf-field-error` renders the
+  validation message (never a fallback to the hint text) and the hint (id
+  `<name>-helper`) keeps rendering below it. `aria-describedby` lists caller ids
+  (`ariaDescribedBy`), then `<name>-error` while in error, then `<name>-helper` last.
 - `ngOnDestroy` destroys the Flatpickr instance before the base teardown.
 
 ## Gotchas (do not regress)

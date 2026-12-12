@@ -13,8 +13,9 @@
  * @property {string} readonlyGroup - Wrapper of the read-only rendering branch.
  * @property {string} readonlyText - Wrapper of the read-only masked value text.
  * @property {Readonly<Record<'form' | 'standalone', string>>} group - Positioning wrapper of
- * the editable field; `form` is the flex variant used by the FormGroup branch, `standalone`
- * the plain variant of the branch without a form group.
+ * the editable field; both variants are block containers that stack the error/helper lines
+ * BELOW the control: `form` wraps the FormGroup branch, `standalone` the branch without a
+ * form group. Never a row flex — a flex container placed the messages beside the input.
  * @property {string} inputWrap - Wrapper of the control and its overlaid affordances: the
  * overlay anchors to the control box only, so an error/hint line below never shifts the icon.
  * @property {string} actionsWrap - Overlay wrapper holding the clear and toggle icons.
@@ -48,7 +49,7 @@ export const passwordFieldTheme = {
   readonlyGroup: 'space-y-1',
   readonlyText: 'text-sm text-gray-900 dark:text-gray-100 font-medium tracking-wider',
   group: {
-    form: 'relative flex',
+    form: 'relative',
     standalone: 'relative',
   },
   inputWrap: 'relative flex w-full',

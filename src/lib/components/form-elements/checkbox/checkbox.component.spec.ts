@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormControl, Validators } from '@angular/forms';
 import { provideRouter } from '@angular/router';
 import { DCF_CRUD_FIELD_HOST } from '../../../shared/tokens';
 import { DcfCheckboxComponent } from './checkbox.component';
@@ -512,21 +513,27 @@ describe('DcfCheckboxComponent', () => {
     }
   });
 
-  it('standalone in error renders one shared field error and every described control points at its id', () => {
+  it('standalone in error renders one shared field error, keeps the helper visible and describes both ids', () => {
+    const ctrl = new FormControl('', { validators: Validators.required });
+    fixture.componentRef.setInput('formControl', ctrl);
     fixture.componentRef.setInput('hint', 'Some hint');
-    fixture.componentRef.setInput('error', true);
+    ctrl.markAsTouched();
     fixture.detectChanges();
     const root = fixture.nativeElement as HTMLElement;
     const errors = root.querySelectorAll('ngx-decaf-field-error');
     expect(errors.length, 'exactly one own error element').toBe(1);
     expect(root.querySelector('[id="agree-error"]')).toBeTruthy();
-    expect(errors[0].textContent).toContain('Some hint');
+    // real validation message: never a fallback to the helper text
+    expect(errors[0].textContent).toContain('required');
+    expect(root.textContent).toContain('Some hint');
+    expect(root.querySelector('[id="agree-helper"]')).toBeTruthy();
     const renderedIds = new Set(Array.from(root.querySelectorAll('[id]')).map((el) => el.id));
     const described = Array.from(root.querySelectorAll('[aria-describedby]')) as HTMLElement[];
     expect(described.length, 'error state did not describe any control').toBeGreaterThan(0);
     for (const el of described) {
       const ids = (el.getAttribute('aria-describedby') ?? '').split(/\s+/).filter(Boolean);
       expect(ids, 'control must point at its own error id').toContain('agree-error');
+      expect(ids, 'control must point at the rendered helper id').toContain('agree-helper');
       for (const id of ids) {
         expect(renderedIds.has(id), `dangling aria-describedby reference: ${id}`).toBe(true);
       }

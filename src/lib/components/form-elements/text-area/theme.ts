@@ -13,8 +13,9 @@
  * @property {string} readonlyGroup - Wrapper of the read-only rendering branch.
  * @property {string} readonlyText - Wrapper of the read-only value text (keeps line breaks).
  * @property {Readonly<Record<'form' | 'standalone', string>>} group - Positioning wrapper of
- * the editable field; `form` is the flex variant used by the FormGroup branch, `standalone`
- * the plain variant of the branch without a form group.
+ * the editable field; both variants are block containers that stack the error/helper lines
+ * BELOW the control: `form` wraps the FormGroup branch, `standalone` the branch without a
+ * form group. Never a row flex — a flex container placed the messages beside the control.
  * @property {string} clearButton - Inline clear button overlaid on the textarea.
  * @property {string} clearIcon - Close glyph inside the clear button.
  * @property {string} hint - Base helper/hint text classes; exactly one `hintState` entry is
@@ -45,7 +46,7 @@ export const textAreaTheme = {
   readonlyGroup: 'space-y-1',
   readonlyText: 'text-sm text-gray-900 dark:text-gray-100 font-medium whitespace-pre-wrap',
   group: {
-    form: 'relative flex',
+    form: 'relative',
     standalone: 'relative',
   },
   clearButton:

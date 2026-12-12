@@ -104,12 +104,16 @@ for dynamic rendering via `@Dynamic()`.
   model is ArrowUp/Down with wrap, Home/End, Enter selecting exactly once through the
   same `handleSelect` path a click uses, and Escape closing and returning focus to
   the trigger. Every user-visible string goes through the i18n catalogs.
-- **Error contract**: while `error()` is set the control carries
-  `aria-invalid="true"` + `aria-describedby="name()-error"`. The message itself is
-  ownership-split like the select: standalone instances render the shared
-  `ngx-decaf-field-error` (falling back to the translated hint); instances hosted in
-  a crud-field defer to it via the `DCF_CRUD_FIELD_HOST` token — crud-field keeps
-  rendering the single message.
+- **Error and helper contract**: while `error()` is set the control carries
+  `aria-invalid="true"`; `aria-describedby` lists caller ids, then `<name>-error` while
+  in error, then `<name>-helper` last. The error and the helper are INDEPENDENT blocks:
+  the shared `ngx-decaf-field-error` renders the validation message (never a fallback to
+  the hint text) and the `<p id="<name>-helper">` keeps rendering next to it. Instances
+  hosted in a crud-field defer the message to it via the `DCF_CRUD_FIELD_HOST` token,
+  referencing the wrapper's helper id through `ariaDescribedBy`.
+- **One control surface for form and standalone**: the combobox is not a native
+  ControlValueAccessor, so the template never needs a `[formGroup]`/`formControlName`
+  context; it writes the bound control directly in `handleSelect`/`removeOption`.
 
 ## Gotchas (do not regress)
 
@@ -127,10 +131,11 @@ for dynamic rendering via `@Dynamic()`.
 5. **The panel's `role="listbox"` sits on the inner list, not on the absolute panel
    `div`** — the search box (a text input) must never live inside `role="listbox"`;
    the panel div is a plain container and `theme.dropdownInner` is the listbox.
-6. **An error state with no message renders nothing** — the shared field-error
-   component hides itself on an empty message, so `error: true` without a validation
-   message or hint keeps only the error border and the aria attributes. Specs set a
-   hint alongside `error` on purpose.
+6. **An error state with no validation message renders nothing** — the shared
+   field-error component hides itself on an empty message, so `error()` without a
+   control error keeps only the error border and the aria attributes. The helper text is
+   NOT a fallback for the error anymore; specs drive the error through a real invalid
+   `FormControl`.
 
 ## Testing
 

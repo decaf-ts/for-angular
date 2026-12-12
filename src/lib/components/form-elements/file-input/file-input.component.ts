@@ -4,7 +4,7 @@
  * @summary Exposes {@link DcfFileInputComponent}, a file upload control extending {@link DcfFormFieldDirective} that emits change events on file selection.
  */
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnInit, input, model } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, OnInit, input, model } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { Dynamic } from '../../../engine/decorators';
@@ -57,6 +57,24 @@ export class DcfFileInputComponent extends DcfFormFieldDirective implements OnIn
    * @summary Entries may be `*`, `mime/*` wildcards, exact mime types or extensions.
    */
   accept = input<string | string[] | undefined>(undefined);
+
+  /** IDs of elements describing the input, in addition to its validation error. */
+  readonly ariaDescribedBy = input<string | undefined>(undefined);
+
+  /**
+   * Combines caller descriptions with the validation error and the helper without duplicate
+   * IDs. Order is always: caller ids, then `<name>-error` while `error()` is set, then
+   * `<name>-helper` LAST, matching the text input reference. Attribute omitted when empty.
+   */
+  protected readonly describedBy = computed(() => {
+    const helperId = `${this.name()}-helper`;
+    const callerIds = (this.ariaDescribedBy() ?? '').trim().split(/\s+/).filter(Boolean);
+    const callerHasHelper = callerIds.includes(helperId);
+    const ids = callerIds.filter((id) => id !== helperId);
+    if (this.error()) ids.push(`${this.name()}-error`);
+    if (callerHasHelper || this.hint() || this.helperText()) ids.push(helperId);
+    return [...new Set(ids)].join(' ') || null;
+  });
 
   /**
    * @description Determines the format in which the selected file's value is returned.

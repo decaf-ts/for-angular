@@ -56,6 +56,24 @@ export class DcfRangeComponent extends DcfFormSelectorFieldDirective {
    */
   private readonly controlValue = signal<unknown>(undefined);
 
+  /** IDs of elements describing the slider, in addition to its validation error. */
+  readonly ariaDescribedBy = input<string | undefined>(undefined);
+
+  /**
+   * Combines caller descriptions with the validation error and the helper without duplicate
+   * IDs. Order is always: caller ids, then `<name>-error` while `error()` is set, then
+   * `<name>-helper` LAST, matching the text input reference. Attribute omitted when empty.
+   */
+  protected readonly describedBy = computed(() => {
+    const helperId = `${this.name()}-helper`;
+    const callerIds = (this.ariaDescribedBy() ?? '').trim().split(/\s+/).filter(Boolean);
+    const callerHasHelper = callerIds.includes(helperId);
+    const ids = callerIds.filter((id) => id !== helperId);
+    if (this.error()) ids.push(`${this.name()}-error`);
+    if (callerHasHelper || this.hint() || this.helperText()) ids.push(helperId);
+    return [...new Set(ids)].join(' ') || null;
+  });
+
   constructor() {
     super();
     effect((onCleanup) => {

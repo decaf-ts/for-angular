@@ -4,7 +4,15 @@
  * @summary Exposes {@link DcfCheckboxComponent}, a checkbox control extending {@link DcfFormSelectorFieldDirective} for boolean or option-list form inputs.
  */
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, effect, input, InputSignal, model } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  input,
+  InputSignal,
+  model,
+} from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { OperationKeys } from '@decaf-ts/db-decorators';
 import { TranslateModule } from '@ngx-translate/core';
@@ -63,6 +71,24 @@ export class DcfCheckboxComponent extends DcfFormSelectorFieldDirective {
    * setting does not affect a single checkbox or switcher mode.
    */
   readonly inline = input<boolean>(false);
+
+  /** IDs of elements describing the control, in addition to its validation error. */
+  readonly ariaDescribedBy = input<string | undefined>(undefined);
+
+  /**
+   * Combines caller descriptions with the validation error and the helper without duplicate
+   * IDs. Order is always: caller ids, then `<name>-error` while `error()` is set, then
+   * `<name>-helper` LAST, matching the text input reference. Attribute omitted when empty.
+   */
+  protected readonly describedBy = computed(() => {
+    const helperId = `${this.name()}-helper`;
+    const callerIds = (this.ariaDescribedBy() ?? '').trim().split(/\s+/).filter(Boolean);
+    const callerHasHelper = callerIds.includes(helperId);
+    const ids = callerIds.filter((id) => id !== helperId);
+    if (this.error()) ids.push(`${this.name()}-error`);
+    if (callerHasHelper || this.hint() || this.helperText()) ids.push(helperId);
+    return [...new Set(ids)].join(' ') || null;
+  });
 
   /**
    * @description Two-way bindable model signal tracking the checked boolean state.
@@ -154,6 +180,20 @@ export class DcfCheckboxComponent extends DcfFormSelectorFieldDirective {
    */
   get boxColorClasses(): string {
     return checkboxTheme.boxChecked[this.color()];
+  }
+
+  /**
+   * @description Hint classes of the current rendering branch.
+   * @summary Each branch carries its own margin: the switcher row and the single box indent
+   * the message under the drawn control, the options group keeps it aligned to the group.
+   * Derived from the same signals the template branches on, so the shared message template
+   * receives the right margin without a per-branch outlet context.
+   * @return {string} The hint class string of the active branch.
+   */
+  protected get hintClasses(): string {
+    if (this.switcher()) return checkboxTheme.hint.switcher;
+    if (this.options()?.length) return checkboxTheme.hint.options;
+    return checkboxTheme.hint.single;
   }
 
   constructor() {

@@ -313,11 +313,12 @@ export class DcfOffcanvasComponent extends DcfBaseDirective implements AfterCont
    */
   get panelClasses(): string {
     const position = offcanvasTheme.panelPosition[this.side()];
-    const state =
-      this.mode() === 'push'
-        ? offcanvasTheme.panelPush
-        : offcanvasTheme.panelTransform[this.side()][this.isOpen() ? 'open' : 'closed'];
-    return `${offcanvasTheme.panel} ${position} ${state}`;
+    const open = this.isOpen() ? 'open' : 'closed';
+    const state = this.mode() === 'push' ? offcanvasTheme.panelPush : offcanvasTheme.panelTransform[this.side()][open];
+    // The elevation is state-driven, never part of the panel base: a closed panel slides off
+    // screen but still paints its shadow, leaking a faint vertical line on the viewport edge.
+    const elevation = this.mode() === 'push' ? '' : offcanvasTheme.panelState[open];
+    return `${offcanvasTheme.panel} ${position} ${state} ${elevation}`.trim();
   }
 
   /**
