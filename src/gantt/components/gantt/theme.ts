@@ -418,8 +418,6 @@ export interface IGanttTheme {
   readonly issues: string;
   readonly issue: string;
   readonly detail: string;
-  readonly detailHeader: string;
-  readonly detailTitle: string;
   readonly detailClose: string;
   readonly detailFields: string;
   readonly fieldError: string;
@@ -454,8 +452,6 @@ export const ganttTheme = {
   issues: 'dcf-gantt-issues m-0 border-l-[3px] border-[var(--gantt-color-danger)] bg-[var(--gantt-color-gray-100)] py-2 pl-8 pr-3 text-[0.8rem] [color:var(--gantt-color-text-muted)] forced-colors:border-[CanvasText]',
   issue: 'dcf-gantt-issue my-0.5',
   detail: 'dcf-gantt-detail flex flex-col gap-2 rounded-[var(--dcf-border-radius,6px)] border border-[var(--gantt-color-gray-400)] bg-[var(--gantt-color-background)] p-3 [color:var(--gantt-color-text-main)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:[outline-color:var(--gantt-color-primary)] forced-colors:border-[CanvasText] forced-colors:focus-visible:outline-[Highlight]',
-  detailHeader: 'dcf-gantt-detail-header flex items-center justify-between gap-2',
-  detailTitle: 'dcf-gantt-detail-title m-0 text-[0.95rem] font-semibold',
   detailClose: 'dcf-gantt-detail-close min-h-8 min-w-8 cursor-pointer rounded-[var(--dcf-border-radius,6px)] border border-[var(--gantt-color-gray-400)] bg-[var(--gantt-color-background)] px-3 [color:inherit] [font:inherit] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:[outline-color:var(--gantt-color-primary)] hover:bg-[var(--gantt-color-gray-100)] forced-colors:border-[ButtonText]',
   detailFields: 'dcf-gantt-detail-fields flex flex-col gap-3',
   fieldError: 'dcf-gantt-field-error m-0 text-sm text-error-700 dark:text-error-300 forced-colors:text-[MarkText]',

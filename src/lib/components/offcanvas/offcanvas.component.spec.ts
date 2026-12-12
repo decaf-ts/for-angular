@@ -268,6 +268,32 @@ describe('DcfOffcanvasComponent', () => {
     expect(component.isOpen()).toBe(true);
   });
 
+  it('leaves the panel open when an inner control already prevented the Escape key', async () => {
+    await set('isOpen', true);
+    // an inner control (a date-picker dropdown, a modal select) handles Escape at the target
+    // level; the bubble-phase document listener must honour the claimed event, not close again
+    const panel = fixture.nativeElement.querySelector('[role="dialog"]') as HTMLElement;
+    panel.addEventListener('keydown', (event): void => {
+      if ((event as KeyboardEvent).key === 'Escape') event.preventDefault();
+    }, { once: true });
+    panel.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    fixture.detectChanges();
+    expect(component.isOpen()).toBe(true);
+    // and the same keystroke without the inner claim still closes (negative control)
+    panel.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    fixture.detectChanges();
+    expect(component.isOpen()).toBe(false);
+  });
+
+  it('renders the title as text, never as HTML', async () => {
+    await set('title', '<b>Bold</b> & Title <img src=x>');
+    // the uid is numeric, so the id lookup must use the attribute selector, never `#...`
+    const title = fixture.nativeElement.querySelector(`[id="${component.uid()}-title"]`) as HTMLElement;
+    expect(title).not.toBeNull();
+    expect(title.textContent?.trim()).toBe('<b>Bold</b> & Title <img src=x>');
+    expect(title.querySelector('*'), 'no element may be injected through the title').toBeNull();
+  });
+
   it('closes on an outside click but not on a drag or a lone pointerup', async () => {
     await set('isOpen', true);
     const outside = document.createElement('div');

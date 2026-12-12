@@ -1,0 +1,7 @@
+Panel geometry on open (http://localhost:8110/models/gantt-model, viewport 1280x720):
+- offcanvas panel rect: top 69, right 1280 (viewport right edge), bottom 720, height 651
+- position: fixed ROOT anchored inside .ion-page (hypothesis 1 CONFIRMED: the fixed root resolves its containing block to the .ion-page, not the viewport, so the panel spans the page area below the app header)
+- app header (0-69px) paints above the z-50 panel (hypothesis 2 CONFIRMED): the header stays visible and usable above the open panel
+- role=dialog, aria-modal: null (non-modal), inert/aria-hidden only when closed
+- labelled by the task title: aria-labelledby=98512031-title -> 'Discovery and compatibility gate'
+- focus on open lands inside the panel: activeElement = the projected Close button (first focusable)

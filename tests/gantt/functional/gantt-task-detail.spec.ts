@@ -128,13 +128,19 @@ describe('DcfGanttComponent — task detail panel', () => {
     harness.key('b', 'Enter');
     harness.key('b', 'e');
 
+    // the dialog is the offcanvas aside (always mounted, inert when closed); the detail
+    // content is the `.dcf-gantt-detail` block inside its body
+    const dialog = harness.element.querySelector<HTMLElement>('[role="dialog"]');
+    expect(dialog).not.toBeNull();
+    expect(dialog?.getAttribute('aria-modal')).toBeNull();
+    expect(dialog?.hasAttribute('inert')).toBe(false);
     const panel = harness.panel();
     expect(panel).not.toBeNull();
-    expect(panel?.getAttribute('role')).toBe('dialog');
-    expect(panel?.getAttribute('aria-modal')).toBe('false');
-    const titleEl = panel?.querySelector('.dcf-gantt-detail-title');
+    expect(dialog?.contains(panel as Node)).toBe(true);
+    const labelId = dialog?.getAttribute('aria-labelledby') ?? '';
+    // the offcanvas uid is numeric, so the id lookup must use the attribute selector, never `#...`
+    const titleEl = labelId ? harness.element.querySelector(`[id="${labelId}"]`) : null;
     expect(titleEl?.textContent?.trim()).toBe('Bravo');
-    expect(panel?.getAttribute('aria-labelledby')).toBe(titleEl?.id);
     expect(harness.host.edits.at(-1)?.taskId).toBe('b');
   });
 
@@ -152,7 +158,13 @@ describe('DcfGanttComponent — task detail panel', () => {
     harness.key('b', 'e');
     expect(harness.panel()).not.toBeNull();
 
-    (harness.panel()?.querySelector('.dcf-gantt-detail-close') as HTMLButtonElement).click();
+    // the close button is projected into the offcanvas header, OUTSIDE the `.dcf-gantt-detail`
+    // content block: locate it from the dialog (the offcanvas aside), not from harness.panel()
+    const closeButton = harness.element.querySelector(
+      '[role="dialog"] .dcf-gantt-detail-close'
+    ) as HTMLButtonElement;
+    expect(closeButton).not.toBeNull();
+    closeButton.click();
     harness.fixture.detectChanges();
 
     expect(harness.panel()).toBeNull();

@@ -43,6 +43,7 @@ import {
   DcfDatePickerComponent,
   DcfEmptyStateComponent,
   DcfInputFieldComponent,
+  DcfOffcanvasComponent,
   DcfSpinnerComponent,
   Dynamic,
   generateRandomValue,
@@ -159,6 +160,7 @@ function ganttDayOrdinal(value: Date): number {
     DcfDatePickerComponent,
     DcfEmptyStateComponent,
     DcfInputFieldComponent,
+    DcfOffcanvasComponent,
     DcfSpinnerComponent,
     NgxGanttModule,
   ],
@@ -889,10 +891,6 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
     };
   }
 
-  protected detailTitleId(): string {
-    return `${this.resolvedInstanceId()}-detail-title`;
-  }
-
   protected taskTitle(item: { origin?: GanttTaskOrigin<T>; title: string }): string {
     const origin = item.origin as GanttTaskOrigin<T> | undefined;
     return origin ? String(this.config().title(origin.task) ?? item.title) : item.title;
@@ -1291,12 +1289,8 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
     this.detailProgressError.set(null);
     this.editingTaskId.set(mapped.taskId);
     this.announce(this.text('announcement_editing', { title: mapped.title }));
-    afterNextRender(
-      () => {
-        this.host.nativeElement.querySelector<HTMLElement>('.dcf-gantt-detail')?.focus();
-      },
-      { injector: this.injector },
-    );
+    // focus on open belongs to the offcanvas: it captures the opener and moves focus to the
+    // first focusable element of the panel once the closed-panel `inert` is lifted
   }
 
   private announce(message: string): void {

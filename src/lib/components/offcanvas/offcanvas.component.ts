@@ -378,12 +378,15 @@ export class DcfOffcanvasComponent extends DcfBaseDirective implements AfterCont
 
   /**
    * @description Handles the document keydown: Escape close and overlay focus containment.
+   * @summary The Escape close honours `event.defaultPrevented`: an inner control that handled the
+   * key first (a date-picker dropdown, a modal select) has already claimed it, so the panel stays
+   * open instead of closing twice for one keystroke.
    * @param {KeyboardEvent} event - The keydown event.
    * @return {void}
    */
   private handleDocumentKeydown(event: KeyboardEvent): void {
     if (!this.isOpen()) return;
-    if (event.key === 'Escape' && this.escClose()) {
+    if (event.key === 'Escape' && this.escClose() && !event.defaultPrevented) {
       event.preventDefault();
       this.close();
       return;

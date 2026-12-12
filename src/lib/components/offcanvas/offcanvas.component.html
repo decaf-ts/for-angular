@@ -32,8 +32,9 @@
           <h2
             [id]="uid() + '-title'"
             [class]="theme.title"
-            [innerHTML]="title() | translate"
-          ></h2>
+          >
+            {{ title() | translate }}
+          </h2>
         }
         <div #headerSlot>
           <ng-content select="[offcanvasHeader]" />

@@ -12,10 +12,10 @@ Tailwind-only side panel modelled on the UIkit Offcanvas. No Ionic overlay (`ion
 | `mode`            | `'slide' \| 'push' \| 'none'`  | `'slide'` | Presentation mode (see below).                                                       |
 | `overlay`         | `boolean`                      | `false`   | Full-viewport page mask while open. Never rendered in `push`.                        |
 | `width`           | `string`                       | `'290px'` | Panel width (any CSS length), capped at the viewport width.                          |
-| `escClose`        | `boolean`                      | `true`    | Escape closes the open panel.                                                        |
+| `escClose`        | `boolean`                      | `true`    | Escape closes the open panel. An Escape an inner control already claimed (`defaultPrevented`) is honoured, not closed again. |
 | `bgClose`         | `boolean`                      | `true`    | Outside click closes the panel (armed on `pointerdown`, confirmed on `click`). Ignored in `push`. |
 | `showCloseButton` | `boolean`                      | `true`    | Header close button.                                                                 |
-| `title`           | `string` (inherited)           | `''`      | Dialog title, translated and used as the accessible name.                            |
+| `title`           | `string` (inherited)           | `''`      | Dialog title, translated, rendered as TEXT (never HTML — titles may be user data) and used as the accessible name. |
 | `tag`             | `string \| undefined`          | —         | Component rendered in the body through `ngx-decaf-renderer`.                         |
 | `model`           | inherited `model` signal       | —         | Decorated model rendered in the body through `ngx-decaf-renderer`.                   |
 | `globals`         | `model<KeyValue \| undefined>` | —         | Renderer globals for `tag` (as `props`) or `model`.                                  |

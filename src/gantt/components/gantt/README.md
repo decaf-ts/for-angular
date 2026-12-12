@@ -64,7 +64,7 @@ items when these methods are called.
   progress, milestone, selection, read-only state and tooltip. Milestones render a separate diamond
   before the label, so the label stays unrotated; bar content can overflow to the right without
   changing the duration-based bar width.
-- `[ngx-decaf-gantt-task-detail]` renders in a non-modal detail dialog opened by an edit request.
+- `[ngx-decaf-gantt-task-detail]` renders in the non-modal `ngx-decaf-offcanvas` detail panel opened by an edit request.
 - The built-in detail dialog opens even without a projected detail template. It includes translated
   start date, end date and progress fields; milestones show one date field. Each field uses the
   library date picker or number input and routes commits through the same controlled change rules
@@ -108,8 +108,12 @@ The toolbar follows the standard roving-tabindex pattern: Tab enters at the focu
 keys move between its buttons, and Enter or Space activates the focused scale.
 
 Bars are keyboard reachable and expose button role, translated name, selected state and busy state.
-The non-modal detail dialog is named by its heading, receives focus on open and returns focus to
-its bar on close. Its date and percentage controls have translated labels, keyboard support and
+The task detail renders inside the library `ngx-decaf-offcanvas` side panel: anchored to the right
+viewport edge in `slide` mode, non-modal (`overlay` and `bgClose` off, `aria-modal` absent), always
+mounted and inert + `aria-hidden` while closed. The gantt stays the owner of Escape, of the close
+action (its named Close button is projected into the offcanvas header) and of returning focus to
+its bar on close; the offcanvas owns moving focus into the panel on open and is labelled by the
+task title. Its date and percentage controls have translated labels, keyboard support and
 translated inline rejection messages; when the board is read-only or disabled, the field values are
 presented as read-only text. The scale controls use `ngx-decaf-button`, which forwards their
 pressed state and roving tab order to its rendered native button. Retry and close use the library

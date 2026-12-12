@@ -221,38 +221,40 @@
     </ul>
   }
 
-  @if (editing(); as editingTask) {
-    <aside
-      class="dcf-gantt-detail"
-      [ngClass]="theme.detail"
-      role="dialog"
-      aria-modal="false"
-      tabindex="-1"
-      [attr.aria-labelledby]="detailTitleId()"
+  <!-- The task detail lives in an offcanvas anchored to the right viewport edge (owner decision
+       2026-12-12: slide mode, non-modal). The offcanvas stays ALWAYS mounted and the @if only
+       gates its content, or the slide cannot animate. Ownership: the gantt keeps Escape
+       (escClose=false) and the close action (showCloseButton=false, its own button projected
+       into the header slot); the offcanvas owns focus capture/restore and the open focus. -->
+  <ngx-decaf-offcanvas
+    [isOpen]="editing() !== null"
+    (closeEvent)="closeDetail()"
+    mode="slide"
+    side="right"
+    [overlay]="false"
+    [bgClose]="false"
+    [escClose]="false"
+    [showCloseButton]="false"
+    [width]="'22rem'"
+    [title]="editing()?.title ?? ''"
+  >
+    <ngx-decaf-button
+      offcanvasHeader
+      [className]="'dcf-gantt-detail-close ' + theme.detailClose"
+      [aria-label]="text('close')"
+      (clickEvent)="closeDetail()"
     >
+      {{ text('close') }}
+    </ngx-decaf-button>
+    @if (editing(); as editingTask) {
       <div
-        class="dcf-gantt-detail-header"
-        [ngClass]="theme.detailHeader"
+        class="dcf-gantt-detail"
+        [ngClass]="theme.detail"
       >
-        <h3
-          class="dcf-gantt-detail-title"
-          [ngClass]="theme.detailTitle"
-          [id]="detailTitleId()"
+        <div
+          class="dcf-gantt-detail-fields"
+          [ngClass]="theme.detailFields"
         >
-          {{ editingTask.title }}
-        </h3>
-        <ngx-decaf-button
-          [className]="'dcf-gantt-detail-close ' + theme.detailClose"
-          [aria-label]="text('close')"
-          (clickEvent)="closeDetail()"
-        >
-          {{ text('close') }}
-        </ngx-decaf-button>
-      </div>
-      <div
-        class="dcf-gantt-detail-fields"
-        [ngClass]="theme.detailFields"
-      >
         <div
           role="group"
           [attr.aria-label]="
@@ -396,8 +398,9 @@
           [ngTemplateOutletContext]="detailContext(editingTask)"
         />
       }
-    </aside>
-  }
+      </div>
+    }
+  </ngx-decaf-offcanvas>
 
   <p
     class="dcf-gantt-help"

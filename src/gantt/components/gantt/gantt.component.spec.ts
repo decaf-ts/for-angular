@@ -163,7 +163,9 @@ function render(options: RenderOptions = {}): ComponentFixture<DcfGanttComponent
 }
 
 function renderDetailHost(): ComponentFixture<DetailHost> {
-  if (!testModuleConfigured) configure({}, [DcfGanttComponent]);
+  // the offcanvas renders the task title through the translate pipe; the passthrough entry
+  // keeps the user-data title verbatim under the spec's fake TranslateService
+  if (!testModuleConfigured) configure({ translations: { 'Alpha': 'Alpha' } }, [DcfGanttComponent]);
   const fixture = TestBed.createComponent(DetailHost);
   fixture.detectChanges();
   return fixture;
@@ -546,7 +548,7 @@ describe('DcfGanttComponent', () => {
       component.taskEditRequested.subscribe(edits);
       bar.dispatchEvent(new KeyboardEvent('keydown', { key: 'e', bubbles: true }));
       fixture.detectChanges();
-      expect(fixture.nativeElement.querySelector('[role="dialog"]')).not.toBeNull();
+      expect(fixture.nativeElement.querySelector('.dcf-gantt-detail')).not.toBeNull();
       closeDetail(component);
       const privateComponent = component as unknown as { handleBarClick: (event: unknown) => void; mapping: () => { byId: Map<string, { item: unknown }> } };
       privateComponent.handleBarClick({ event: { detail: 2 }, item: { origin: (privateComponent.mapping().byId.get('a')!.item as { origin: unknown }).origin } });
@@ -562,6 +564,9 @@ describe('DcfGanttComponent', () => {
       const fixture = render({ translations: {
         'component.gantt.edit_task': 'Edit {{title}}',
         'component.gantt.edit_task_unselected': 'Select a task to edit',
+        // the task title is user data: the offcanvas renders it through the translate pipe,
+        // which passes unknown keys through — the map pins that passthrough for the assertion
+        'Alpha': 'Alpha',
       } });
       fixture.componentRef.setInput('selectedId', 'a');
       fixture.detectChanges();
@@ -572,7 +577,9 @@ describe('DcfGanttComponent', () => {
       expect(control.classList.contains('min-w-8')).toBe(true);
       control.click();
       fixture.detectChanges();
-      expect(fixture.nativeElement.querySelector('[role="dialog"] h3')?.textContent?.trim()).toBe('Alpha');
+      const detailDialog = fixture.nativeElement.querySelector('[role="dialog"]') as HTMLElement;
+      const labelId = detailDialog.getAttribute('aria-labelledby') ?? '';
+      expect(fixture.nativeElement.querySelector(`[id="${labelId}"]`)?.textContent?.trim()).toBe('Alpha');
 
       const readOnly = render();
       readOnly.componentRef.setInput('readonly', true);
@@ -591,22 +598,29 @@ describe('DcfGanttComponent', () => {
       component.requestTaskEdit('a');
       fixture.detectChanges();
       await fixture.whenStable();
+      // the panel is the offcanvas aside: it stays mounted and is only inert when closed
       const dialog = fixture.nativeElement.querySelector('[role="dialog"]') as HTMLElement;
-      expect(document.activeElement).toBe(dialog);
+      expect(dialog.hasAttribute('inert')).toBe(false);
+      // focus lands INSIDE the panel on open (the offcanvas moves it to the first focusable)
+      expect(dialog.contains(document.activeElement), 'focus inside the open panel').toBe(true);
       dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
       fixture.detectChanges();
       await fixture.whenStable();
-      expect(fixture.nativeElement.querySelector('[role="dialog"]')).toBeNull();
+      expect(fixture.nativeElement.querySelector('.dcf-gantt-detail')).toBeNull();
+      expect(dialog.hasAttribute('inert')).toBe(true);
+      expect(dialog.getAttribute('aria-hidden')).toBe('true');
       expect(document.activeElement).toBe(bar);
       component.requestTaskEdit('a');
       fixture.detectChanges();
       await fixture.whenStable();
-      expect(document.activeElement).toBe(fixture.nativeElement.querySelector('[role="dialog"]'));
+      expect(dialog.hasAttribute('inert')).toBe(false);
+      expect(dialog.contains(document.activeElement), 'focus back inside the reopened panel').toBe(true);
       const close = fixture.nativeElement.querySelector('.dcf-gantt-detail-close') as HTMLButtonElement;
       close.click();
       fixture.detectChanges();
       await fixture.whenStable();
-      expect(fixture.nativeElement.querySelector('[role="dialog"]')).toBeNull();
+      expect(fixture.nativeElement.querySelector('.dcf-gantt-detail')).toBeNull();
+      expect(dialog.hasAttribute('inert')).toBe(true);
       expect(document.activeElement).toBe(bar);
     });
 
@@ -618,7 +632,9 @@ describe('DcfGanttComponent', () => {
       fixture.componentInstance.items.set(TASKS.filter((task) => task.id !== 'a'));
       fixture.detectChanges();
       await fixture.whenStable();
-      expect(fixture.nativeElement.querySelector('[role="dialog"]')).toBeNull();
+      expect(fixture.nativeElement.querySelector('.dcf-gantt-detail')).toBeNull();
+      const dialog = fixture.nativeElement.querySelector('[role="dialog"]') as HTMLElement;
+      expect(dialog.hasAttribute('inert')).toBe(true);
       expect(document.activeElement).toBe(fixture.nativeElement.querySelector('[role="region"]'));
     });
   });
@@ -709,7 +725,7 @@ describe('DcfGanttComponent', () => {
       input.dispatchEvent(escape);
       fixture.detectChanges();
       expect(escape.defaultPrevented).toBe(true);
-      expect(fixture.nativeElement.querySelector('[role="dialog"]')).not.toBeNull();
+      expect(fixture.nativeElement.querySelector('.dcf-gantt-detail')).not.toBeNull();
     });
 
     it('commits date changes from pointer selection and keyboard calendar activation', async () => {
@@ -1155,8 +1171,6 @@ describe('DcfGanttComponent', () => {
     (detail.debugElement.children[0].componentInstance as DcfGanttComponent<Task>).requestTaskEdit('a');
     detail.detectChanges();
     expectSlotRendered(ganttTheme.detail, detail.nativeElement);
-    expectSlotRendered(ganttTheme.detailHeader, detail.nativeElement);
-    expectSlotRendered(ganttTheme.detailTitle, detail.nativeElement);
     expectSlotRendered(ganttTheme.detailClose, detail.nativeElement);
     expectSlotRendered(ganttTheme.detailFields, detail.nativeElement);
     const server = render({ platformId: 'server' });
@@ -1261,7 +1275,7 @@ describe('DcfGanttComponent', () => {
     });
 
     it('names the warnings list and the detail dialog and its close button from the catalog', () => {
-      const fixture = render({ items: [{ ...TASKS[0], progress: 3 }] });
+      const fixture = render({ items: [{ ...TASKS[0], progress: 3 }], translations: { 'Alpha': 'Alpha' } });
       expect(fixture.nativeElement.querySelector('ul[aria-label="translated:component.gantt.issues"]')).not.toBeNull();
       const host = renderDetailHost();
       const component = host.debugElement.children[0].componentInstance as DcfGanttComponent<Task>;
@@ -1269,7 +1283,7 @@ describe('DcfGanttComponent', () => {
       host.detectChanges();
       const dialog = host.nativeElement.querySelector('[role="dialog"]') as HTMLElement;
       const titleId = dialog.getAttribute('aria-labelledby') ?? '';
-      expect(host.nativeElement.querySelector(`#${titleId}`)?.textContent?.trim()).toBe('Alpha');
+      expect(host.nativeElement.querySelector(`[id="${titleId}"]`)?.textContent?.trim()).toBe('Alpha');
       expect(host.nativeElement.querySelector('.dcf-gantt-detail-close').getAttribute('aria-label')).toBe('translated:component.gantt.close');
     });
 
@@ -1281,7 +1295,8 @@ describe('DcfGanttComponent', () => {
       fixture.detectChanges();
       await fixture.whenStable();
       const dialog = fixture.nativeElement.querySelector('[role="dialog"]') as HTMLElement;
-      expect(document.activeElement).toBe(dialog);
+      // the offcanvas owns the open focus: it lands on the first focusable element of the panel
+      expect(dialog.contains(document.activeElement), 'focus inside the open panel').toBe(true);
       closeDetail(component);
       fixture.detectChanges();
       await fixture.whenStable();
