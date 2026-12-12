@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import { Component, input, isSignal, model } from '@angular/core';
+import { Component, ElementRef, input, isSignal, model, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
@@ -7,6 +7,7 @@ import { OperationKeys } from '@decaf-ts/db-decorators';
 import { of } from 'rxjs';
 import { DcfBaseDirective } from './base.directive';
 import { CrudOperationRoles } from '../../shared/constants';
+import type { IDcfRenderSession } from '../../engine/interfaces';
 
 @Component({
   template: '',
@@ -87,6 +88,61 @@ describe('DcfBaseDirective', () => {
   it('handles lifecycle methods initialize and ngOnDestroy without errors', async () => {
     await expect(component.initialize()).resolves.toBeUndefined();
     await expect(component.ngOnDestroy()).resolves.toBeUndefined();
+  });
+
+  describe('findElement', () => {
+    const element = (marker: string): HTMLElement => {
+      const host = document.createElement('div');
+      host.dataset['marker'] = marker;
+      return host;
+    };
+
+    const sessionWith = (entries: Array<{ instance: unknown; element: HTMLElement }>): IDcfRenderSession =>
+      ({
+        componentRefs: entries.map(({ instance, element }) => ({
+          instance,
+          location: new ElementRef(element),
+        })),
+      }) as unknown as IDcfRenderSession;
+
+    const named = (name: string): { name: () => string } => ({ name: signal(name) });
+
+    it('resolves the host element of the entry whose name signal matches a string target', () => {
+      const alpha = element('alpha');
+      const beta = element('beta');
+      fixture.componentRef.setInput('session', sessionWith([
+        { instance: named('alpha'), element: alpha },
+        { instance: named('beta'), element: beta },
+      ]));
+      expect(component.findElement('beta')).toBe(beta);
+      expect(component.findElement('alpha')).toBe(alpha);
+    });
+
+    it('resolves the host element of an instance target by identity', () => {
+      const instance = {};
+      const host = element('instance');
+      fixture.componentRef.setInput('session', sessionWith([{ instance, element: host }]));
+      expect(component.findElement(instance)).toBe(host);
+    });
+
+    it('returns undefined without a session', () => {
+      expect(component.findElement('anything')).toBeUndefined();
+      expect(component.findElement({})).toBeUndefined();
+    });
+
+    it('returns undefined for an empty session or a non-matching target', () => {
+      fixture.componentRef.setInput('session', sessionWith([]));
+      expect(component.findElement('anything')).toBeUndefined();
+      fixture.componentRef.setInput('session', sessionWith([{ instance: named('alpha'), element: element('alpha') }]));
+      expect(component.findElement('missing')).toBeUndefined();
+      expect(component.findElement({})).toBeUndefined();
+    });
+
+    it('does not match a string target against an instance without a name signal', () => {
+      const host = element('unnamed');
+      fixture.componentRef.setInput('session', sessionWith([{ instance: { name: 'not-a-signal' }, element: host }]));
+      expect(component.findElement('not-a-signal')).toBeUndefined();
+    });
   });
 
   describe('beforeInitialize propsMapperFn writes', () => {

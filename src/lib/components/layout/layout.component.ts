@@ -11,7 +11,6 @@ import { LayoutGridGaps, UIKeys } from '@decaf-ts/ui-decorators';
 import { TranslatePipe } from '@ngx-translate/core';
 import { DcfParentComponentDirective } from '../../directives/parent-component/parent-component.directive';
 import { Dynamic } from '../../engine/decorators';
-import type { IDcfRenderSession } from '../../engine/interfaces';
 import { isDefinitionVisibilityHidden, resolveDefinitionVisibility } from '../../shared/helpers';
 import type { KeyValue, LayoutGridGap } from '../../shared/types';
 import { DcfCardComponent } from '../card/card.component';
@@ -59,8 +58,6 @@ export class DcfLayoutComponent extends DcfParentComponentDirective implements O
   /** @description Maximum number of columns allowed in a rendered row. */
   readonly maxColsLength = input(6);
 
-  /** @description Render session shared with children materialized by the renderer. */
-  readonly session = input<IDcfRenderSession | undefined>();
   /** @description Whether children are allowed to wrap within their row. */
   readonly wrapItems = input<boolean>(false);
 

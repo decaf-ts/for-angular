@@ -24,7 +24,6 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { Subscription, timer } from 'rxjs';
 import { DcfFormDirective } from '../../directives/form/form.directive';
 import { Dynamic } from '../../engine/decorators';
-import type { IDcfRenderSession } from '../../engine/interfaces';
 import { NgxFormService } from '../../services/NgxFormService/NgxFormService';
 import { isDefinitionVisibilityHidden, resolveFormLayoutGap } from '../../shared/helpers';
 import { DcfButtonComponent } from '../button/button.component';
@@ -81,8 +80,6 @@ export class DcfCrudWizardComponent extends DcfFormDirective implements OnInit, 
   readonly pageTitles = input<CrudWizardSection[]>([]);
   /** @description One-based page selected when the wizard initializes. */
   readonly startPage = input<number>(1);
-  /** @description Render session that owns the engine-managed form tree. */
-  readonly session = input<IDcfRenderSession | undefined>();
   /** @description CRUD operation inherited by the base form directive. */
   override readonly operation = model<string>(OperationKeys.CREATE);
   /** @description Translation namespace used for wizard labels. */

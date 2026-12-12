@@ -82,7 +82,6 @@ import { IonList, IonReorder, IonReorderGroup, IonSpinner, ItemReorderEventDetai
 import { TranslatePipe } from '@ngx-translate/core';
 import { DcfFormDirective } from '../../directives/form/form.directive';
 import { Dynamic } from '../../engine/decorators';
-import type { IDcfRenderSession } from '../../engine/interfaces';
 import { NgxFormService } from '../../services/NgxFormService/NgxFormService';
 import { ActionRoles, FORM_LAYOUT_GRID_GAPS } from '../../shared/constants';
 import {
@@ -236,15 +235,6 @@ export class DcfFieldsetComponent extends DcfFormDirective implements OnInit {
    * @memberOf DcfFieldsetComponent
    */
   override readonly name = input<string>('FieldsetComponent');
-
-  /**
-   * @description Owning render session forwarded from the engine.
-   * @summary Forwarded to the inner layout so every nested renderer materializes through the
-   * same session (form registration and teardown owner).
-   * @type {InputSignal<IDcfRenderSession | undefined>}
-   * @memberOf DcfFieldsetComponent
-   */
-  readonly session = input<IDcfRenderSession | undefined>(undefined);
 
   /**
    * @description Locale namespace for the component's translated labels.

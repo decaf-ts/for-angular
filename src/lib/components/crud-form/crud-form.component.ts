@@ -28,7 +28,6 @@ import { ComponentEventNames } from '@decaf-ts/ui-decorators';
 import { TranslatePipe } from '@ngx-translate/core';
 import { DcfFormDirective } from '../../directives/form/form.directive';
 import { Dynamic } from '../../engine/decorators';
-import type { IDcfRenderSession } from '../../engine/interfaces';
 import type { RenderDefinition } from '../../engine/types';
 import { isDefinitionVisibilityHidden, resolveFormLayoutGap } from '../../shared/helpers';
 import { DcfButtonComponent } from '../button/button.component';
@@ -137,11 +136,6 @@ export class DcfCrudFormComponent extends DcfFormDirective implements OnChanges,
     if (typeof helper === 'function') return helper(this.model() as Model);
     return helper;
   });
-
-  /**
-   * @description Owning render session forwarded from the engine.
-   */
-  readonly session = input<IDcfRenderSession | undefined>(undefined);
 
   /**
    * @description Whether this form is rendered as a child inside a modal dialog.

@@ -32,6 +32,7 @@ import { CrudOperations, OperationKeys, PrimaryKeyType } from '@decaf-ts/db-deco
 import { Model, ModelConstructor } from '@decaf-ts/decorator-validation';
 import { UIKeys, type UIVisibilityProps } from '@decaf-ts/ui-decorators';
 import { debounceTime, fromEvent, shareReplay, Subject } from 'rxjs';
+import type { IDcfRenderSession } from '../../engine/interfaces';
 import { injectRepository } from '../../engine/decorators';
 import { NgxRenderingEngine } from '../../engine/NgxRenderingEngine';
 import { DecafComponent, type CallbackRegistry, runRenderHooks } from '../../engine/uidecorators/DecafComponent';
@@ -71,6 +72,17 @@ export abstract class DcfBaseDirective extends DecafComponent<Model> implements 
    * @description Contract-v2 resolved visibility decision (`{ hidden: boolean }`) from the rendering engine.
    */
   readonly visibility = input<UIVisibilityProps | undefined>(undefined);
+
+  /**
+   * @description Owning render session of the tree that created this node.
+   * @summary Supplied by the engine when it materializes the node (`NgxRenderingEngine` writes the
+   * session into every declared `session` input) and forwarded to descendants by the templates that
+   * render them, so the whole tree shares one teardown owner and one form group. Consumers read it
+   * for the root form group and for {@link findElement}; a node rendered outside the engine (direct
+   * `TestBed.createComponent` usage) receives nothing and the input stays `undefined`.
+   * @type {InputSignal<IDcfRenderSession | undefined>}
+   */
+  readonly session = input<IDcfRenderSession | undefined>(undefined);
 
   /**
    * @description Explicit page title override.
@@ -572,6 +584,35 @@ export abstract class DcfBaseDirective extends DecafComponent<Model> implements 
    */
   get localeContext(): string {
     return this.getLocale();
+  }
+
+  /**
+   * @description Resolves the host DOM element of a component rendered in the same render tree.
+   * @summary Looks up the session's tracked component references: a `string` target matches the
+   * first entry whose instance `name()` signal equals it (the engine sets a node's name from the
+   * model property key); any other target matches the entry whose `instance === target`. This is
+   * the supported way for a render hook (or any leaf instance) to reach a sibling's host element,
+   * since `viewComponent` only resolves a `#component` ref declared by the template that owns it.
+   * Synchronous. At `@uionrender` hook time the session (and its `componentRefs`) may not be
+   * populated yet — callers retry or wait a tick. Returns `undefined` when there is no session, the
+   * session tracks no components, or nothing matches; instances without a `name` signal never match
+   * a string target.
+   * @param {string | unknown} target - Node name or component instance to resolve.
+   * @return {HTMLElement | undefined} The host element, or `undefined` when it cannot be resolved.
+   */
+  findElement(target: string | unknown): HTMLElement | undefined {
+    const references = this.session()?.componentRefs;
+    if (!references?.length) return undefined;
+    const nameOf = (instance: unknown): string | undefined => {
+      if (!instance || typeof instance !== 'object') return undefined;
+      const candidate = (instance as { name?: unknown }).name;
+      return typeof candidate === 'function' ? (candidate as () => string)() : undefined;
+    };
+    const reference =
+      typeof target === 'string'
+        ? references.find((entry) => nameOf(entry.instance) === target)
+        : references.find((entry) => entry.instance === target);
+    return reference ? (reference.location.nativeElement as HTMLElement) : undefined;
   }
 
   /**

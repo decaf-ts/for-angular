@@ -16,7 +16,6 @@ import { DcfRenderableComponentDirective } from '../../directives/renderable-com
 import { Dynamic } from '../../engine/decorators';
 import { NgxRenderingEngine } from '../../engine/NgxRenderingEngine';
 import type { RenderDefinition } from '../../engine/types';
-import type { IDcfRenderSession } from '../../engine/interfaces';
 import type { FormParent, HandlerLike, KeyValue } from '../../shared';
 
 /**
@@ -65,13 +64,6 @@ export class DcfRendererComponent extends DcfRenderableComponentDirective<Model>
    * @summary Used by parent renderers to materialize child definitions through the same pipeline.
    */
   readonly definition = input<RenderDefinition | undefined>();
-
-  /**
-   * @description Owning session of the parent tree, when this renderer materializes a descendant.
-   * @summary When supplied, the whole nested tree shares one session: this renderer creates no
-   * session of its own and never destroys the tree — the root renderer owns the teardown.
-   */
-  readonly session = input<IDcfRenderSession | undefined>();
 
   /** @description Loaded data held outside the observed model input. */
   private ctx?: { key: string; data: Model };

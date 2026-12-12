@@ -18,7 +18,6 @@ import {
   InputInputEventDetail,
 } from '../../directives/form-field/form-field.directive';
 import { Dynamic } from '../../engine/decorators';
-import type { IDcfRenderSession } from '../../engine/interfaces';
 import type { InputOption } from '../../shared/interfaces';
 import { DCF_CRUD_FIELD_HOST } from '../../shared/tokens';
 import { DcfCheckboxComponent } from '../form-elements/checkbox/checkbox.component';
@@ -86,11 +85,6 @@ export class DcfCrudFieldComponent extends DcfFormFieldDirective implements OnIn
     super();
     effect(() => this.seedCheckedCheckboxOptions());
   }
-
-  /**
-   * @description Owning render session forwarded from the engine.
-   */
-  readonly session = input<IDcfRenderSession | undefined>(undefined);
 
   /**
    * @description Selectable options for selector fields like radio.
