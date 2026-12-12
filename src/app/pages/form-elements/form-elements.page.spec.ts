@@ -1,10 +1,15 @@
 /**
  * @module app/pages/form-elements/form-elements.page.spec
  * @description Contract spec for the form-elements validation page.
- * @summary Proves both model roots materialize: every crud-field-dispatchable element wrapped,
- * and every element by its own direct tag, with label and helper/hint text rendered.
+ * @summary Proves all three model roots materialize: every crud-field-dispatchable element
+ * wrapped, every element by its own direct tag, and the dynamic multiple fieldset whose row
+ * input joins the form group after the first render — typed value stored, required error on an
+ * empty submit.
  */
+import type { DebugElement } from '@angular/core';
+import { FormControl, FormGroup, NgControl } from '@angular/forms';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -15,10 +20,12 @@ import { vi } from 'vitest';
 // radio, file-input and file-upload through its template imports).
 import '../../../lib/components/crud-form/crud-form.component';
 import '../../../lib/components/crud-field/crud-field.component';
+import '../../../lib/components/fieldset/fieldset.component';
 import '../../../lib/components/form-elements/range/range.component';
 import '../../../lib/components/form-elements/date-picker/date-picker.component';
 import '../../../lib/components/form-elements/time-picker/time-picker.component';
 import '../../../lib/components/form-elements/multi-input/multi-input.component';
+import type { DcfInputFieldComponent } from '../../../lib/components/form-elements/input-field/input-field.component';
 import { FormElementsPage } from './form-elements.page';
 
 const LABELS = {
@@ -26,6 +33,11 @@ const LABELS = {
     title: 'Form elements',
     wrapped_title: 'Wrapped (ngx-decaf-crud-field)',
     unwrapped_title: 'Unwrapped (direct element tags)',
+    dynamic_title: 'Dynamic (late-joined input)',
+    dynamic_fieldset_title: 'Dynamic items',
+    dynamic_item_label: 'Dynamic value',
+    dynamic_item_placeholder: 'Type a value',
+    dynamic_item_hint: 'Required. The row control joins the form group after the first render.',
     options: { red: 'Red', green: 'Green', blue: 'Blue' },
     text_label: 'Text',
     text_placeholder: 'Type at least 3 characters',
@@ -93,13 +105,15 @@ describe('FormElementsPage', () => {
     return el as HTMLElement;
   }
 
-  it('renders the page title and both section headers translated', async () => {
+  it('renders the page title and every section header translated', async () => {
     await vi.waitFor(() => {
       fixture.detectChanges();
       const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
       expect(text).toContain('Form elements');
       expect(text).toContain('Wrapped (ngx-decaf-crud-field)');
       expect(text).toContain('Unwrapped (direct element tags)');
+      expect(text).toContain('Dynamic (late-joined input)');
+      expect(text).toContain('Dynamic items');
     });
   });
 
@@ -148,6 +162,71 @@ describe('FormElementsPage', () => {
       expect(text).toContain('Required, at least 3 characters.');
       expect(text).toContain('Required, between 0 and 10.');
       expect(text).toContain('Optional list of values, up to 5.');
+    });
+  });
+
+  it('renders one multiple fieldset with exactly one direct-tag input in the dynamic section', async () => {
+    const dynamic = section('form-elements-dynamic');
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(dynamic.querySelectorAll('ngx-decaf-fieldset').length).toBe(1);
+      expect(dynamic.querySelectorAll('ngx-decaf-input').length).toBe(1);
+      // required fieldset: the entry form opens on render (the row input's form area)
+      expect(dynamic.querySelector('ngx-decaf-fieldset form, ngx-decaf-fieldset ngx-decaf-layout')).toBeTruthy();
+    });
+    // the proof only holds on the direct tag: the crud-field wrapper resolves its control once
+    expect(dynamic.querySelectorAll('ngx-decaf-crud-field').length).toBe(0);
+  });
+
+  it('binds the late-joined row control and stores the typed value in the row form group', async () => {
+    const dynamic = section('form-elements-dynamic');
+    let inputDebug: DebugElement | undefined;
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      inputDebug = fixture.debugElement.query(By.css('[data-testid="form-elements-dynamic"] ngx-decaf-input input'));
+      expect(inputDebug).toBeTruthy();
+    });
+
+    const control = inputDebug!.injector.get(NgControl).control as FormControl;
+    // the fallback internalControl has no parent: a parent group is the late-joined row control
+    expect(control).toBeTruthy();
+    expect(control.parent).toBeInstanceOf(FormGroup);
+
+    const inputComponent = fixture.debugElement.query(
+      By.css('[data-testid="form-elements-dynamic"] ngx-decaf-input')
+    ).componentInstance as DcfInputFieldComponent;
+    expect(inputComponent.formControl()).toBe(control);
+
+    const native = inputDebug!.nativeElement as HTMLInputElement;
+    native.value = 'Dynamic row';
+    native.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    expect(control.value).toBe('Dynamic row');
+    expect((control.parent as FormGroup).value).toEqual(expect.objectContaining({ value: 'Dynamic row' }));
+  });
+
+  it('shows the required error on the dynamic row input after an empty submit', async () => {
+    const dynamic = section('form-elements-dynamic');
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(dynamic.querySelectorAll('ngx-decaf-input input').length).toBe(1);
+    });
+
+    const submitBtn = dynamic.querySelector('[data-testid="submit-btn"]') as HTMLElement;
+    expect(submitBtn).toBeTruthy();
+    submitBtn.click();
+
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      const input = dynamic.querySelector('ngx-decaf-input input') as HTMLInputElement;
+      expect(input.getAttribute('aria-invalid')).toBe('true');
+      const describedBy = input.getAttribute('aria-describedby') ?? '';
+      const errorId = describedBy.split(/\s+/).find((id) => id.endsWith('-error'));
+      expect(errorId, describedBy).toBeTruthy();
+      const errorEl = dynamic.querySelector(`[id="${errorId}"]`);
+      expect(errorEl).toBeTruthy();
+      expect(errorEl?.textContent ?? '').toContain('required');
     });
   });
 });

@@ -492,6 +492,11 @@
     "title": "Elementos de formulário",
     "wrapped_title": "Encapsulados (ngx-decaf-crud-field)",
     "unwrapped_title": "Sem encapsulamento (tags diretas)",
+    "dynamic_title": "Dinâmico (input com controle tardio)",
+    "dynamic_fieldset_title": "Itens dinâmicos",
+    "dynamic_item_label": "Valor dinâmico",
+    "dynamic_item_placeholder": "Escreva um valor",
+    "dynamic_item_hint": "Obrigatório. O controle da linha entra no grupo do formulário após a primeira renderização.",
     "options": {
       "red": "Vermelho",
       "green": "Verde",

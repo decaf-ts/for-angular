@@ -492,6 +492,11 @@
     "title": "Form elements",
     "wrapped_title": "Wrapped (ngx-decaf-crud-field)",
     "unwrapped_title": "Unwrapped (direct element tags)",
+    "dynamic_title": "Dynamic (late-joined input)",
+    "dynamic_fieldset_title": "Dynamic items",
+    "dynamic_item_label": "Dynamic value",
+    "dynamic_item_placeholder": "Type a value",
+    "dynamic_item_hint": "Required. The row control joins the form group after the first render.",
     "options": {
       "red": "Red",
       "green": "Green",
