@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { DcfMultiSelectComponent } from './multi-select.component';
 import { multiSelectTheme } from './theme';
+import { badgeTheme } from '../../badge/theme';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 describe('DcfMultiSelectComponent', () => {
@@ -359,5 +360,186 @@ describe('DcfMultiSelectComponent', () => {
     const control = fixture.nativeElement.querySelector('[role="combobox"]');
     expect(control.getAttribute('aria-invalid')).toBe('true');
     expect(control.getAttribute('aria-describedby')).toBe('opts-error');
+  });
+
+  it('closes on focusout to an element outside the wrapper and stays open for focus inside', () => {
+    const wrapper = fixture.nativeElement.querySelector('.z-20') as HTMLElement;
+    const trigger = fixture.nativeElement.querySelector('[role="combobox"]') as HTMLElement;
+    trigger.click();
+    fixture.detectChanges();
+    expect(component.isOpen()).toBe(true);
+
+    // Focus moves to an option row inside the wrapper: the dropdown stays open (multi selection).
+    wrapper.dispatchEvent(new FocusEvent('focusout', { relatedTarget: wrapper.querySelector('[role="option"]') }));
+    fixture.detectChanges();
+    expect(component.isOpen()).toBe(true);
+
+    // Focus leaves the wrapper entirely (click on a non-focusable area outside): it closes.
+    wrapper.dispatchEvent(new FocusEvent('focusout', { relatedTarget: null }));
+    fixture.detectChanges();
+    expect(component.isOpen()).toBe(false);
+  });
+
+  it('keeps the dropdown open when selecting an option', () => {
+    component.isOpen.set(true);
+    fixture.detectChanges();
+    const option = fixture.nativeElement.querySelector('[role="option"]') as HTMLElement;
+    option.click();
+    fixture.detectChanges();
+    expect(component.isOpen()).toBe(true);
+    expect(component.selectedOptions()).toContain('a');
+  });
+
+  it('paints the chips in the badge light primary palette (contrast proven in tokens.spec)', () => {
+    const badgePalette = badgeTheme.color.light.primary.split(' ');
+    // Same four class tokens as badgeTheme.color.light.primary; the WCAG 4.5:1 math over that
+    // pairing (light text-primary-500 on bg-primary-50, dark text-primary-300 over
+    // bg-primary-500/15 on the dark surface) is computed and locked by src/lib/tokens.spec.ts.
+    for (const slot of [multiSelectTheme.chip, multiSelectTheme.chipStatic]) {
+      for (const token of badgePalette) expect(slot.split(' '), slot).toContain(token);
+    }
+    for (const token of [
+      'text-primary-500',
+      'hover:text-primary-600',
+      'dark:text-primary-300',
+      'dark:hover:text-primary-200',
+    ]) {
+      expect(multiSelectTheme.chipRemove.split(' '), 'chipRemove').toContain(token);
+    }
+
+    component.selectedOptions.set(['a']);
+    fixture.detectChanges();
+    const chip = fixture.nativeElement.querySelector('[role="combobox"] .group') as HTMLElement;
+    expect(chip).toBeTruthy();
+    for (const token of badgePalette) expect(chip.classList.contains(token), token).toBe(true);
+
+    // The read-only branch renders chipStatic with the same palette.
+    fixture.componentRef.setInput('readonly', true);
+    fixture.detectChanges();
+    const staticChip = fixture.nativeElement.querySelector('.rounded-full') as HTMLElement;
+    expect(staticChip).toBeTruthy();
+    for (const token of badgePalette) expect(staticChip.classList.contains(token), token).toBe(true);
+  });
+
+  describe('search box (same rule as the single select)', () => {
+    const manyOptions = ['Alpha', 'Bravo', 'Charlie', 'Delta', 'Echo', 'Foxtrot', 'Golf'].map((text, index) => ({
+      value: `o${index + 1}`,
+      text,
+    }));
+
+    function openAndRender(): void {
+      const trigger = fixture.nativeElement.querySelector('[role="combobox"]') as HTMLElement;
+      trigger.click();
+      fixture.detectChanges();
+    }
+
+    it('renders no search box at or below the threshold', () => {
+      openAndRender();
+      expect(fixture.nativeElement.querySelector('input[type="text"]')).toBeNull();
+    });
+
+    it('renders the search box above the threshold, focused on open, with the theme slots', () => {
+      fixture.componentRef.setInput('options', manyOptions);
+      openAndRender();
+      const search = fixture.nativeElement.querySelector('input[type="text"]') as HTMLInputElement;
+      expect(search).toBeTruthy();
+      expect(document.activeElement).toBe(search);
+      const searchWrap = search.parentElement as HTMLElement;
+      for (const token of multiSelectTheme.search.split(' ')) {
+        expect(searchWrap.classList.contains(token), token).toBe(true);
+      }
+      for (const token of multiSelectTheme.searchInput.split(' ')) {
+        expect(search.classList.contains(token), token).toBe(true);
+      }
+      // While searchable, the search input carries activedescendant and the trigger does not.
+      const trigger = fixture.nativeElement.querySelector('[role="combobox"]') as HTMLElement;
+      expect(trigger.getAttribute('aria-activedescendant')).toBeNull();
+      expect(search.getAttribute('aria-activedescendant')).toBe(`${trigger.id}-option-0`);
+    });
+
+    it('filters the option rows case-insensitively by rendered text', () => {
+      fixture.componentRef.setInput('options', manyOptions);
+      openAndRender();
+      const search = fixture.nativeElement.querySelector('input[type="text"]') as HTMLInputElement;
+      search.value = 'AL';
+      search.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      const texts = Array.from(fixture.nativeElement.querySelectorAll('[role="option"] span')).map((span) =>
+        (span as HTMLElement).textContent?.trim()
+      );
+      expect(texts).toEqual(['Alpha']);
+    });
+
+    it('keeps keyboard navigation over the filtered list and selects through handleSelect', () => {
+      const emitted: unknown[] = [];
+      component.selectionChangeEvent.subscribe((event) => emitted.push(event));
+      const selectSpy = vi.spyOn(component, 'handleSelect');
+      fixture.componentRef.setInput('options', manyOptions);
+      openAndRender();
+      const trigger = fixture.nativeElement.querySelector('[role="combobox"]') as HTMLElement;
+      const search = fixture.nativeElement.querySelector('input[type="text"]') as HTMLInputElement;
+
+      // 'a' matches Alpha, Bravo, Charlie, Delta — the list shrinks to four rows.
+      search.value = 'a';
+      search.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelectorAll('[role="option"]').length).toBe(4);
+      expect(search.getAttribute('aria-activedescendant')).toBe(`${trigger.id}-option-0`);
+
+      // End jumps to the last row OF THE FILTERED LIST.
+      trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
+      fixture.detectChanges();
+      expect(search.getAttribute('aria-activedescendant')).toBe(`${trigger.id}-option-3`);
+
+      // Enter on the search box selects exactly once through the click path; the dropdown stays open.
+      search.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      fixture.detectChanges();
+      expect(selectSpy).toHaveBeenCalledTimes(1);
+      expect(component.selectedOptions()).toContain('o4'); // Delta
+      expect(component.isOpen()).toBe(true);
+      expect(emitted.length).toBe(1);
+
+      // Escape closes and clears the term; reopening shows the full list with an empty box.
+      search.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      fixture.detectChanges();
+      expect(component.isOpen()).toBe(false);
+      openAndRender();
+      const reopened = fixture.nativeElement.querySelector('input[type="text"]') as HTMLInputElement;
+      expect(reopened.value).toBe('');
+      expect(fixture.nativeElement.querySelectorAll('[role="option"]').length).toBe(7);
+    });
+
+    it('renders the no-results row when the term matches nothing', () => {
+      fixture.componentRef.setInput('options', manyOptions);
+      openAndRender();
+      const search = fixture.nativeElement.querySelector('input[type="text"]') as HTMLInputElement;
+      search.value = 'zzz';
+      search.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      const empty = fixture.nativeElement.querySelector('[role="status"]') as HTMLElement;
+      expect(empty).toBeTruthy();
+      for (const token of multiSelectTheme.empty.split(' ')) {
+        expect(empty.classList.contains(token), token).toBe(true);
+      }
+      expect(fixture.nativeElement.querySelectorAll('[role="option"]').length).toBe(0);
+    });
+
+    it('keeps already-selected options in the filtered list with their selected accent', () => {
+      fixture.componentRef.setInput('options', manyOptions);
+      component.handleSelect('o1'); // Alpha
+      openAndRender();
+      const search = fixture.nativeElement.querySelector('input[type="text"]') as HTMLInputElement;
+      search.value = 'alpha';
+      search.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      const rows = fixture.nativeElement.querySelectorAll('[role="option"]');
+      expect(rows.length).toBe(1);
+      expect(rows[0].getAttribute('aria-selected')).toBe('true');
+      // A second click on the selected option deselects it without closing the dropdown.
+      (rows[0] as HTMLElement).click();
+      fixture.detectChanges();
+      expect(component.selectedOptions()).toEqual([]);
+      expect(component.isOpen()).toBe(true);
+    });
   });
 });

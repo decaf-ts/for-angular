@@ -74,7 +74,14 @@
         </button>
       }
 
-      @if (hint() || helperText()) {
+      @if (error() && !inCrudField) {
+        <ngx-decaf-field-error
+          [error]="
+            errorMessage || getErrors() || (hint() || helperText() | translate)
+          "
+          [errorId]="name() + '-error'"
+        />
+      } @else if (hint() || helperText()) {
         <p [class]="theme.hint">
           {{ hint() || helperText() | translate }}
         </p>
@@ -92,7 +99,7 @@
         [required]="required()"
         [className]="className()"
         [attr.aria-invalid]="error() ? true : null"
-        [attr.aria-describedby]="error() && inCrudField ? name() + '-error' : null"
+        [attr.aria-describedby]="error() ? name() + '-error' : null"
       />
     }
     <div
@@ -144,7 +151,14 @@
         </button>
       }
 
-      @if (hint() || helperText()) {
+      @if (error() && !inCrudField) {
+        <ngx-decaf-field-error
+          [error]="
+            errorMessage || getErrors() || (hint() || helperText() | translate)
+          "
+          [errorId]="name() + '-error'"
+        />
+      } @else if (hint() || helperText()) {
         <p [class]="theme.hint">
           {{ hint() || helperText() | translate }}
         </p>

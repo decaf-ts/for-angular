@@ -4,8 +4,8 @@
  * @summary Exposes {@link DcfInputFieldComponent}, a dynamically renderable text/number input extending {@link DcfFormFieldDirective} with validation styling, reactive form binding, and standard input event outputs.
  */
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { ReactiveFormsModule } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, computed, effect, input } from '@angular/core';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { DcfFormFieldDirective } from '../../../directives/form-field/form-field.directive';
 import { Dynamic } from '../../../engine/decorators';
@@ -13,6 +13,7 @@ import { Dynamic } from '../../../engine/decorators';
 import { ElementSizes } from '@decaf-ts/ui-decorators';
 import type { InputFieldSize } from '../../../shared/types';
 import { DcfIconComponent } from '../../icon/icon.component';
+import { DcfFieldErrorComponent } from '../error-message/error.component';
 import { DcfLabelComponent } from '../label/label.component';
 import type { IInputFieldTheme } from './theme';
 import { inputFieldTheme } from './theme';
@@ -41,6 +42,7 @@ import { inputFieldTheme } from './theme';
     ReactiveFormsModule,
     TranslatePipe,
     DcfLabelComponent,
+    DcfFieldErrorComponent,
     DcfIconComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -60,6 +62,44 @@ export class DcfInputFieldComponent extends DcfFormFieldDirective {
   }
 
   /**
+   * @description Internal fallback control of the no-form branch.
+   * @summary Binds the single input template's `[formControl]` when neither a forwarded
+   * `formControl` nor a group control resolves, so the shared `ng-template` needs no
+   * `formControlName`. Created in the constructor (never as a field initializer, whose
+   * import binding can be lost at template render under the TS 6 emit, L-251). The
+   * `disabled()` input of the no-form branch applies through this control, never through
+   * the native attribute: a native disabled attribute next to a reactive form directive
+   * fires the reactive-forms disabled warning. Real controls are never touched here —
+   * their disabled state stays owned by the caller, exactly as before.
+   * @type {FormControl}
+   * @memberOf DcfInputFieldComponent
+   */
+  protected internalControl!: FormControl;
+
+  /**
+   * @description Resolves the FormControl bound to the single input template.
+   * @summary Takes the forwarded `formControl` when set, else the field's control from the
+   * resolved FormGroup looked up by `path() || name()`, else the internal fallback control
+   * of the no-form branch. The standalone `[formControl]` directive replaces the previous
+   * `formControlName`: inside a shared `ng-template` `formControlName` resolves its parent
+   * ControlContainer at the DECLARATION site (NG01050), and a directive cannot be switched
+   * off by a falsy binding value. A nested lookup result that is not a `FormControl` is
+   * still forwarded, matching the `formControlName` behaviour this replaces.
+   * @return {FormControl} The control driving the rendered input.
+   * @memberOf DcfInputFieldComponent
+   */
+  protected readonly resolvedControl = computed<FormControl>(() => {
+    const forwarded = this.formControl();
+    if (forwarded) return forwarded;
+    const group = this.resolvedFormGroup;
+    if (group) {
+      const resolved = group.get(this.controlLookupPath());
+      if (resolved) return resolved as FormControl;
+    }
+    return this.internalControl;
+  });
+
+  /**
    * @description Controls the height of the input control.
    * @summary `'small'` renders the compact variant (`h-9`); `'default'` renders the standard
    * height (`h-11`); `'large'` renders the taller variant (`h-14`). Defaults to `'default'`.
@@ -73,14 +113,22 @@ export class DcfInputFieldComponent extends DcfFormFieldDirective {
   readonly ariaDescribedBy = input<string | undefined>(undefined);
 
   /**
-   * Combines caller descriptions with the validation error without duplicate IDs.
-   * The `<name>-error` id is included only when it exists in the DOM: this component renders no
-   * error message of its own, so the id resolves only while the field is hosted in a crud-field
-   * (which owns the shared error element). Standalone in error the attribute is omitted entirely.
+   * Combines caller descriptions with the validation error and the helper without
+   * duplicate IDs. Order is always: caller ids, then `<name>-error` while `error()` is
+   * set (the component renders its own error element standalone, and inside a crud-field
+   * the wrapper renders it with the same id), then `<name>-helper` LAST — whatever its
+   * source. This element draws the helper standalone with that id; inside a crud-field
+   * the wrapper draws it with the same id and passes it in through the `ariaDescribedBy`
+   * input, and the id is moved out of the caller position to the end so the order is the
+   * same wrapped and unwrapped. Attribute omitted when empty.
    */
   protected readonly describedBy = computed(() => {
-    const ids = (this.ariaDescribedBy() ?? '').trim().split(/\s+/).filter(Boolean);
-    if (this.error() && this.inCrudField) ids.push(`${this.name()}-error`);
+    const helperId = `${this.name()}-helper`;
+    const callerIds = (this.ariaDescribedBy() ?? '').trim().split(/\s+/).filter(Boolean);
+    const callerHasHelper = callerIds.includes(helperId);
+    const ids = callerIds.filter((id) => id !== helperId);
+    if (this.error()) ids.push(`${this.name()}-error`);
+    if (callerHasHelper || this.hint() || this.helperText()) ids.push(helperId);
     return [...new Set(ids)].join(' ') || null;
   });
 
@@ -104,6 +152,20 @@ export class DcfInputFieldComponent extends DcfFormFieldDirective {
       inputClasses += ` bg-transparent text-gray-800 border-gray-300 focus:border-primary-500 focus:ring-primary-500/20 dark:bg-gray-900 dark:border-gray-700 dark:text-white/90 dark:focus:border-primary-300`;
     }
     return inputClasses;
+  }
+
+  constructor() {
+    super();
+    this.internalControl = new FormControl();
+    effect(() => {
+      if (this.resolvedControl() !== this.internalControl) return;
+      // Keep the fallback control equal to the [value] contract: the FormControlDirective's
+      // initial writeValue would otherwise clobber the [value] prefill with the empty
+      // control value (prefilled standalone inputs rendered blank).
+      this.internalControl.setValue((this.value() ?? '') as string, { emitEvent: false });
+      if (this.disabled()) this.internalControl.disable({ emitEvent: false });
+      else this.internalControl.enable({ emitEvent: false });
+    });
   }
 
   /**

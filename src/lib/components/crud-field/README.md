@@ -37,7 +37,14 @@ All base/directive inputs (`label`, `placeholder`, `value`, `required`, `readonl
 `disabled`, `minlength`, `maxlength`, `pattern`, `hint`, `className`, ...) come from
 `DcfFormFieldDirective`/`DcfBaseDirective` and are forwarded to the child element.
 `helperText` is also a form-field input; when non-empty, the component renders it below the
-control using the translated text.
+control using the translated text, TOGETHER WITH the error message while the field is
+invalid (the helper stays visible; the error belongs to this wrapper). The helper carries
+the `<name>-helper` id and, on the `ngx-decaf-input` branch only, the wrapper passes that
+id to the inner input through its `ariaDescribedBy` input, so the control references the
+helper while it renders (the input keeps the helper id last, after the error id — same
+order wrapped and unwrapped; other element branches keep their own error/helper
+contracts). The helper is styled by the `helper` theme slot, same classes as the
+unwrapped elements' hint, keeping the `dcf-input-helper` hook.
 
 - Control resolution order (`ngOnInit`): `session()?.formGroup`, then the `parentForm`
   input. Control is looked up with `path() || name()` — nested
@@ -59,8 +66,11 @@ control using the translated text.
 - Multi-select children emit `selectionChangeEvent` (a plain array) — never
   `changeEvent` — and the adapter re-wraps it as `{ value }`.
 - Errors: when the `error` model is true, renders `ngx-decaf-field-error` with
-  `errorMessage || getErrors()`. State sync subscribes to `StatusChangeEvent` /
-  `TouchedChangeEvent` on the control.
+  `getErrors() || errorMessage` ALONGSIDE the helper text (both render while the field is
+  invalid); the error disappears when the field turns valid, leaving the helper alone.
+  `getErrors()` comes first so the message follows the validator that fails now (the
+  cached `errorMessage` is only cleared when the control turns valid). State sync subscribes to
+  `StatusChangeEvent` / `TouchedChangeEvent` on the control.
 - `validationMessage` (`ValidatorFactory.spawn`, `src/lib/shared/ValidatorFactory.ts`): with a
   `subType`, the message is that custom validator's failure text. WITHOUT a `subType`, a string
   message customizes the field's OWN type validation — the validator resolved from the declared
@@ -82,6 +92,12 @@ control using the translated text.
    file-upload. Adding new type dispatches must respect both.
 3. The wrapper renders only a visually hidden (sr-only) label — the visible label
    belongs to the delegated child element.
+4. **Error and helper render independently**: two separate `@if` blocks — the helper stays
+   visible while the error shows (owner-approved behavior, 2026-12-11; a previous round
+   regressed this to `@else if`), and the error text is `getErrors() || errorMessage`, never
+   the cached `errorMessage` first (it showed "required" after the value started violating
+   `max`). Spec: "shows the error and the helper together while invalid" and "replaces the
+   message when the failing validator changes".
 
 ## Testing
 

@@ -464,6 +464,12 @@ describe('DcfCardComponent', () => {
 });
 
 describe('DcfCard content companions', () => {
+  beforeEach(() => {
+    // ngx-decaf-card-description extends DcfBaseDirective, which injects NgxRouterService ->
+    // ActivatedRoute; provideRouter satisfies that DI chain (same pattern as the main describe).
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+  });
+
   function render(type: unknown): HTMLElement {
     const fixture = TestBed.createComponent(type as never);
     fixture.componentRef.setInput('className', 'extra');
@@ -514,7 +520,9 @@ describe('DcfCardDescriptionComponent content input', () => {
   const para = (f: ComponentFixture<unknown>) => (f.nativeElement as HTMLElement).querySelector('p') as HTMLElement;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ imports: [TranslateModule.forRoot()] });
+    // DcfCardDescriptionComponent extends DcfBaseDirective, which injects NgxRouterService ->
+    // ActivatedRoute; provideRouter satisfies that DI chain.
+    TestBed.configureTestingModule({ imports: [TranslateModule.forRoot()], providers: [provideRouter([])] });
   });
 
   @Component({

@@ -84,7 +84,7 @@
                     [class]="modeInputClasses"
                     [disabled]="disabled() || opt.disabled"
                     [attr.aria-invalid]="error() ? true : null"
-                    [attr.aria-describedby]="error() && inCrudField ? name() + '-error' : null"
+                    [attr.aria-describedby]="error() ? name() + '-error' : null"
                   />
                   @if (isSelected(opt.value)) {
                     <svg
@@ -114,7 +114,7 @@
                   [class]="modeInputClasses"
                   [disabled]="disabled() || opt.disabled"
                   [attr.aria-invalid]="error() ? true : null"
-                  [attr.aria-describedby]="error() && inCrudField ? name() + '-error' : null"
+                  [attr.aria-describedby]="error() ? name() + '-error' : null"
                 />
                 @if (mode() === 'switcher') {
                   <div
@@ -165,7 +165,16 @@
           }
         </div>
 
-        @if (hint() || helperText()) {
+        @if (error() && !inCrudField) {
+          <ngx-decaf-field-error
+            [error]="
+              errorMessage ||
+              getErrors() ||
+              (hint() || helperText() | translate)
+            "
+            [errorId]="name() + '-error'"
+          />
+        } @else if (hint() || helperText()) {
           <p [class]="theme.hint.options">
             {{ hint() || helperText() | translate }}
           </p>
@@ -231,7 +240,7 @@
                     [class]="modeInputClasses"
                     [disabled]="disabled() || opt.disabled"
                     [attr.aria-invalid]="error() ? true : null"
-                    [attr.aria-describedby]="error() && inCrudField ? name() + '-error' : null"
+                    [attr.aria-describedby]="error() ? name() + '-error' : null"
                   />
                   @if (isSelected(opt.value)) {
                     <svg
@@ -261,7 +270,7 @@
                   [class]="modeInputClasses"
                   [disabled]="disabled() || opt.disabled"
                   [attr.aria-invalid]="error() ? true : null"
-                  [attr.aria-describedby]="error() && inCrudField ? name() + '-error' : null"
+                  [attr.aria-describedby]="error() ? name() + '-error' : null"
                 />
                 @if (mode() === 'switcher') {
                   <div
@@ -312,7 +321,16 @@
           }
         </div>
 
-        @if (hint() || helperText()) {
+        @if (error() && !inCrudField) {
+          <ngx-decaf-field-error
+            [error]="
+              errorMessage ||
+              getErrors() ||
+              (hint() || helperText() | translate)
+            "
+            [errorId]="name() + '-error'"
+          />
+        } @else if (hint() || helperText()) {
           <p [class]="theme.hint.options">
             {{ hint() || helperText() | translate }}
           </p>
@@ -356,7 +374,7 @@
                 [class]="modeInputClasses"
                 [disabled]="disabled()"
                 [attr.aria-invalid]="error() ? true : null"
-                [attr.aria-describedby]="error() && inCrudField ? name() + '-error' : null"
+                [attr.aria-describedby]="error() ? name() + '-error' : null"
               />
               @if (checked()) {
                 <svg
@@ -388,7 +406,7 @@
               [class]="modeInputClasses"
               [disabled]="disabled()"
               [attr.aria-invalid]="error() ? true : null"
-              [attr.aria-describedby]="error() && inCrudField ? name() + '-error' : null"
+              [attr.aria-describedby]="error() ? name() + '-error' : null"
             />
             @if (mode() === 'switcher') {
               <div
@@ -436,7 +454,16 @@
           }
         </label>
 
-        @if (hint() || helperText()) {
+        @if (error() && !inCrudField) {
+          <ngx-decaf-field-error
+            [error]="
+              errorMessage ||
+              getErrors() ||
+              (hint() || helperText() | translate)
+            "
+            [errorId]="name() + '-error'"
+          />
+        } @else if (hint() || helperText()) {
           <p [class]="theme.hint.single">
             {{ hint() || helperText() | translate }}
           </p>
@@ -477,7 +504,7 @@
                 [class]="modeInputClasses"
                 [disabled]="disabled()"
                 [attr.aria-invalid]="error() ? true : null"
-                [attr.aria-describedby]="error() && inCrudField ? name() + '-error' : null"
+                [attr.aria-describedby]="error() ? name() + '-error' : null"
               />
               @if (checked()) {
                 <svg
@@ -509,7 +536,7 @@
               [class]="modeInputClasses"
               [disabled]="disabled()"
               [attr.aria-invalid]="error() ? true : null"
-              [attr.aria-describedby]="error() && inCrudField ? name() + '-error' : null"
+              [attr.aria-describedby]="error() ? name() + '-error' : null"
             />
             @if (mode() === 'switcher') {
               <div
@@ -557,7 +584,16 @@
           }
         </label>
 
-        @if (hint() || helperText()) {
+        @if (error() && !inCrudField) {
+          <ngx-decaf-field-error
+            [error]="
+              errorMessage ||
+              getErrors() ||
+              (hint() || helperText() | translate)
+            "
+            [errorId]="name() + '-error'"
+          />
+        } @else if (hint() || helperText()) {
           <p [class]="theme.hint.single">
             {{ hint() || helperText() | translate }}
           </p>

@@ -495,7 +495,12 @@
     "options": {
       "red": "Red",
       "green": "Green",
-      "blue": "Blue"
+      "blue": "Blue",
+      "yellow": "Yellow",
+      "orange": "Orange",
+      "purple": "Purple",
+      "pink": "Pink",
+      "black": "Black"
     },
     "text_label": "Text",
     "text_placeholder": "Type at least 3 characters",

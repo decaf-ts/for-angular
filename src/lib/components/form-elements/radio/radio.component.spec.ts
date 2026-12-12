@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { FormControl, FormGroup } from '@angular/forms';
+import { DCF_CRUD_FIELD_HOST } from '../../../shared/tokens';
 import { DcfRadioComponent } from './radio.component';
 import { radioTheme } from './theme';
 import { checkboxTheme } from '../checkbox/theme';
@@ -618,30 +619,51 @@ describe('DcfRadioComponent', () => {
     });
   });
 
-  it('keeps the hint and renders no field error when invalid', () => {
+  it('standalone in error renders one shared field error and every described control points at its id', () => {
     fixture.componentRef.setInput('hint', 'Some hint');
     fixture.componentRef.setInput('error', true);
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('ngx-decaf-field-error')).toBeNull();
-    expect(fixture.nativeElement.textContent).toContain('Some hint');
-  });
-
-  it('standalone invalid field has no aria-describedby pointing to a missing id', () => {
-    fixture.componentRef.setInput('error', true);
-    fixture.detectChanges();
-    const described = Array.from(fixture.nativeElement.querySelectorAll('[aria-describedby]')) as HTMLElement[];
-    const renderedIds = new Set(
-      Array.from(fixture.nativeElement.querySelectorAll('[id]')).map((el) => (el as HTMLElement).id)
-    );
-    // Standalone (no crud-field host) no error element renders, so the `<name>-error` id
-    // must not exist and no aria-describedby reference may dangle.
-    expect(fixture.nativeElement.querySelector('#plan-error')).toBeNull();
-    const invalid = Array.from(fixture.nativeElement.querySelectorAll('[aria-invalid="true"]'));
-    expect(invalid.length, 'error state did not render on any element').toBeGreaterThan(0);
+    const root = fixture.nativeElement as HTMLElement;
+    const errors = root.querySelectorAll('ngx-decaf-field-error');
+    expect(errors.length, 'exactly one own error element').toBe(1);
+    expect(root.querySelector('[id="plan-error"]')).toBeTruthy();
+    expect(errors[0].textContent).toContain('Some hint');
+    const renderedIds = new Set(Array.from(root.querySelectorAll('[id]')).map((el) => el.id));
+    const described = Array.from(root.querySelectorAll('[aria-describedby]')) as HTMLElement[];
+    expect(described.length, 'error state did not describe any control').toBeGreaterThan(0);
     for (const el of described) {
-      for (const id of (el.getAttribute('aria-describedby') ?? '').split(/\s+/).filter(Boolean)) {
+      const ids = (el.getAttribute('aria-describedby') ?? '').split(/\s+/).filter(Boolean);
+      expect(ids, 'control must point at its own error id').toContain('plan-error');
+      for (const id of ids) {
         expect(renderedIds.has(id), `dangling aria-describedby reference: ${id}`).toBe(true);
       }
     }
+  });
+
+  it('inside a crud-field host renders no own error and still points at the shared error id', () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), { provide: DCF_CRUD_FIELD_HOST, useValue: {} }],
+      imports: [DcfRadioComponent, TranslateModule.forRoot()],
+    });
+    fixture = TestBed.createComponent(DcfRadioComponent);
+    fixture.componentRef.setInput('name', 'plan');
+    fixture.componentRef.setInput('hint', 'Some hint');
+    fixture.componentRef.setInput('error', true);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('ngx-decaf-field-error')).toBeNull();
+    const described = Array.from(fixture.nativeElement.querySelectorAll('[aria-describedby]')) as HTMLElement[];
+    expect(described.length, 'error state did not describe any control').toBeGreaterThan(0);
+    for (const el of described) {
+      expect(el.getAttribute('aria-describedby') ?? '', 'wrapped control still points at the shared error id').toContain('plan-error');
+    }
+  });
+
+  it('without an error shows the hint and renders no error element', () => {
+    fixture.componentRef.setInput('hint', 'Some hint');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('ngx-decaf-field-error')).toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('Some hint');
   });
 });

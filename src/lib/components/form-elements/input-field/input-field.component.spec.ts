@@ -1,8 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { DcfInputFieldComponent } from './input-field.component';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
+import { DCF_CRUD_FIELD_HOST } from '../../../shared/tokens';
+import { errorMessageTheme } from '../error-message/theme';
 import { inputFieldTheme } from './theme';
 
 describe('DcfInputFieldComponent', () => {
@@ -23,7 +25,7 @@ describe('DcfInputFieldComponent', () => {
   it('creates', () => expect(component).toBeTruthy());
 
   it.each([false, true])(
-    'combines description IDs without duplicates and adds the error ID only when it exists (form group: %s)',
+    'combines description IDs and the error ID without duplicates (form group: %s)',
     (form) => {
       if (form) fixture.componentRef.setInput('formGroup', new FormGroup({ email: new FormControl('') }));
       fixture.detectChanges();
@@ -32,35 +34,122 @@ describe('DcfInputFieldComponent', () => {
       fixture.componentRef.setInput('ariaDescribedBy', 'help  email-error help');
       fixture.detectChanges();
       expect(nativeInput.getAttribute('aria-describedby')).toBe('help email-error');
-      // Standalone (no crud-field host) the component renders no error element, so the error id
-      // is NOT added; caller-provided description ids are kept as-is.
       fixture.componentRef.setInput('error', true);
       fixture.detectChanges();
       expect(nativeInput.getAttribute('aria-describedby')).toBe('help email-error');
       fixture.componentRef.setInput('ariaDescribedBy', 'help other');
       fixture.detectChanges();
-      expect(nativeInput.getAttribute('aria-describedby')).toBe('help other');
+      expect(nativeInput.getAttribute('aria-describedby')).toBe('help other email-error');
       fixture.componentRef.setInput('ariaDescribedBy', undefined);
       fixture.detectChanges();
-      expect(nativeInput.hasAttribute('aria-describedby')).toBe(false);
+      expect(nativeInput.getAttribute('aria-describedby')).toBe('email-error');
       fixture.componentRef.setInput('error', false);
       fixture.detectChanges();
       expect(nativeInput.hasAttribute('aria-describedby')).toBe(false);
     }
   );
 
-  it('standalone invalid field has no aria-describedby pointing to a missing id', () => {
+  it('standalone in error renders one shared field error and keeps the helper visible', () => {
+    const ctrl = new FormControl('', { validators: Validators.required });
+    fixture.componentRef.setInput('formControl', ctrl);
+    fixture.componentRef.setInput('hint', 'Some hint');
+    ctrl.markAsTouched();
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    const errors = root.querySelectorAll('ngx-decaf-field-error');
+    expect(errors.length, 'exactly one own error element').toBe(1);
+    expect(root.querySelector('[id="email-error"]')).toBeTruthy();
+    // real validation message: the error text never falls back to the helper text
+    expect(errors[0].textContent).toContain('required');
+    // the helper stays visible next to the error
+    expect(root.textContent).toContain('Some hint');
+    const nativeInput = root.querySelector('input') as HTMLInputElement;
+    expect(nativeInput.getAttribute('aria-invalid')).toBe('true');
+    // order: caller ids (none), then the error id, then the helper id
+    expect(nativeInput.getAttribute('aria-describedby')).toBe('email-error email-helper');
+    expect(root.querySelector('[id="email-helper"]')).toBeTruthy();
+  });
+
+  it('references only the helper id while the helper renders without an error', () => {
+    fixture.componentRef.setInput('hint', 'Some hint');
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const input = root.querySelector('input') as HTMLInputElement;
+    expect(input.getAttribute('aria-describedby')).toBe('email-helper');
+    expect(root.querySelector('[id="email-helper"]')).toBeTruthy();
+    expect(input.getAttribute('aria-invalid')).toBeNull();
+  });
+
+  it('omits aria-describedby entirely without a helper and without an error', () => {
+    fixture.detectChanges();
+    const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+    expect(input.hasAttribute('aria-describedby')).toBe(false);
+    expect(input.getAttribute('aria-invalid')).toBeNull();
+  });
+
+  it('keeps the helper id last whatever its source', () => {
+    // a caller id in the helper position is moved after the error id, like the crud-field pass-through
+    fixture.componentRef.setInput('ariaDescribedBy', 'email-helper extra');
+    fixture.componentRef.setInput('hint', 'Some hint');
+    const ctrl = new FormControl('', { validators: Validators.required });
+    fixture.componentRef.setInput('formControl', ctrl);
+    ctrl.markAsTouched();
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const input = root.querySelector('input') as HTMLInputElement;
+    expect(input.getAttribute('aria-describedby')).toBe('extra email-error email-helper');
+    expect(root.querySelector('[id="email-helper"]')).toBeTruthy();
+  });
+
+  it('inside a crud-field host renders no own error and still points at the shared error id', () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), { provide: DCF_CRUD_FIELD_HOST, useValue: {} }],
+      imports: [DcfInputFieldComponent, ReactiveFormsModule, TranslateModule.forRoot()],
+    }).compileComponents();
+    fixture = TestBed.createComponent(DcfInputFieldComponent);
+    component = fixture.componentInstance;
+    fixture.componentRef.setInput('name', 'email');
+    fixture.componentRef.setInput('hint', 'Some hint');
     fixture.componentRef.setInput('error', true);
     fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('ngx-decaf-field-error')).toBeNull();
     const nativeInput = fixture.nativeElement.querySelector('input') as HTMLInputElement;
-    expect(nativeInput.getAttribute('aria-invalid')).toBe('true');
-    const described = nativeInput.getAttribute('aria-describedby');
-    const renderedIds = new Set(
-      Array.from(fixture.nativeElement.querySelectorAll('[id]')).map((el) => (el as HTMLElement).id)
-    );
-    for (const id of (described ?? '').split(/\s+/).filter(Boolean)) {
-      expect(renderedIds.has(id), `dangling aria-describedby reference: ${id}`).toBe(true);
+    expect(nativeInput.getAttribute('aria-describedby')).toContain('email-error');
+  });
+
+  it.each([false, true])(
+    'renders the same single input template in both branches (form group: %s)',
+    (form) => {
+      if (form) fixture.componentRef.setInput('formGroup', new FormGroup({ email: new FormControl('') }));
+      fixture.detectChanges();
+      const root = fixture.nativeElement as HTMLElement;
+      expect(root.querySelectorAll('input'), 'exactly one input element').toHaveLength(1);
     }
+  );
+
+  it('the form branch drives the group control through the standalone [formControl] directive', () => {
+    const group = new FormGroup({ email: new FormControl('') });
+    fixture.componentRef.setInput('formGroup', group);
+    fixture.detectChanges();
+    const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+    input.value = 'typed@x.com';
+    input.dispatchEvent(new Event('input'));
+    expect(group.get('email')!.value).toBe('typed@x.com');
+  });
+
+  it('the no-form branch applies disabled through the internal fallback control, never the native attribute', () => {
+    fixture.detectChanges();
+    const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+    expect(input.hasAttribute('disabled')).toBe(false);
+    fixture.componentRef.setInput('disabled', true);
+    fixture.detectChanges();
+    expect(input.disabled).toBe(true);
+    fixture.componentRef.setInput('disabled', false);
+    fixture.detectChanges();
+    expect(input.disabled).toBe(false);
   });
 
   it('applies error classes when error=true', () => {
@@ -258,12 +347,33 @@ describe('DcfInputFieldComponent', () => {
       expectSlotRendered(inputFieldTheme.hint);
     });
 
-    it('keeps the hint and renders no field error when invalid', () => {
+    it('renders the error and the hint together when invalid, stacked below the input', () => {
+      const ctrl = new FormControl('', { validators: Validators.required });
+      fixture.componentRef.setInput('formGroup', new FormGroup({ email: ctrl }));
+      fixture.componentRef.setInput('formControl', ctrl);
       fixture.componentRef.setInput('hint', 'Invalid value');
-      fixture.componentRef.setInput('error', true);
+      ctrl.markAsTouched();
       fixture.detectChanges();
-      expect(fixture.nativeElement.querySelector('ngx-decaf-field-error')).toBeNull();
-      expect(fixture.nativeElement.textContent).toContain('Invalid value');
+
+      const root = fixture.nativeElement as HTMLElement;
+      const input = root.querySelector('input') as HTMLInputElement;
+      const error = root.querySelector('ngx-decaf-field-error') as HTMLElement;
+      const hint = elementWithClasses(inputFieldTheme.hint) as HTMLElement;
+      // error AND helper visible together
+      expect(error, 'error element rendered').toBeTruthy();
+      expect(hint, 'helper stays visible while the error shows').toBeTruthy();
+      expect(root.textContent).toContain('Invalid value');
+      // real validation message: the error text never falls back to the helper text
+      expect(error.textContent).toContain('required');
+      // the error element carries its error classes (shared field-error theme)
+      expect(elementWithClasses(errorMessageTheme.text), 'error text classes rendered').toBeTruthy();
+      // both lines sit BELOW the input in document order, never beside it in a row
+      expect(input.compareDocumentPosition(error) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(input.compareDocumentPosition(hint) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      // the group wrapper is a block container, never a row flex
+      const group = error.parentElement as HTMLElement;
+      expect(group.classList.contains('flex'), 'error must not be a row-flex sibling of the input').toBe(false);
+      expectSlotRendered(inputFieldTheme.group.form);
     });
   });
 });

@@ -14,7 +14,8 @@ import { selectTheme } from '../select/theme';
  * entries are appended to `trigger.base` according to the disabled/error inputs.
  * @property {string} readonlyGroup - Wrapper of the read-only rendering branch.
  * @property {string} readonlyChipsRow - Chip row shown in the read-only branch.
- * @property {string} chipStatic - Read-only chip (no remove affordance).
+ * @property {string} chipStatic - Read-only chip (no remove affordance); badge light primary
+ * palette (owner direction 2026-12-11 — flagged: read-only chips previously gray).
  * @property {string} readonlyEmpty - Text shown when no value is selected in the read-only branch.
  * @property {string} row - Control row of each rendering branch.
  * @property {string} dropdownWrap - Positioning wrapper of the trigger and dropdown panel.
@@ -25,10 +26,13 @@ import { selectTheme } from '../select/theme';
  * @property {Readonly<Record<'base' | 'disabled' | 'error' | 'default', string>>} trigger - Trigger
  * box classes; `base` is always applied and exactly one state entry is appended.
  * @property {string} chipsWrap - Chip container inside the trigger box.
- * @property {string} chip - Selected-value chip rendered inside the trigger.
+ * @property {string} chip - Selected-value chip rendered inside the trigger; badge light primary
+ * palette (owner direction 2026-12-11).
  * @property {string} chipText - Text span of a selected-value chip.
  * @property {string} chipRemoveWrap - Wrapper aligning the chip remove affordance.
- * @property {string} chipRemove - Remove affordance of a chip.
+ * @property {string} chipRemove - Remove affordance of a chip; text steps of the same badge light
+ * primary palette (primary-500/600 light, primary-300/200 dark) so the icon keeps the chip text's
+ * proven 4.5:1 contrast over the chip background.
  * @property {string} chipRemoveIcon - Icon of the chip remove affordance.
  * @property {string} placeholder - Placeholder text shown when nothing is selected.
  * @property {string} chevronWrap - Wrapper of the chevron toggle button.
@@ -37,6 +41,10 @@ import { selectTheme } from '../select/theme';
  * @property {string} chevronOpen - Rotation applied to the chevron while the dropdown is open.
  * @property {string} dropdown - Options panel.
  * @property {string} dropdownInner - Inner list wrapper of the options panel.
+ * @property {string} search - Wrapper of the panel search box, rendered above
+ * {@link SELECT_SEARCH_THRESHOLD} options (same rule as the single select).
+ * @property {string} searchInput - Search box input.
+ * @property {string} empty - Row shown when the search matches no option.
  * @property {string} option - Option row classes.
  * @property {string} optionSelected - Accent classes appended to a selected option row.
  * @property {string} optionUnselected - Text classes appended to an unselected option row.
@@ -68,6 +76,9 @@ export interface IMultiSelectTheme {
   readonly chevronOpen: string;
   readonly dropdown: string;
   readonly dropdownInner: string;
+  readonly search: string;
+  readonly searchInput: string;
+  readonly empty: string;
   readonly option: string;
   readonly optionSelected: string;
   readonly optionUnselected: string;
@@ -86,7 +97,7 @@ export const multiSelectTheme: IMultiSelectTheme = {
   readonlyGroup: 'space-y-1',
   readonlyChipsRow: 'flex flex-wrap gap-1.5',
   chipStatic:
-    'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200',
+    'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary-50 text-primary-500 dark:bg-primary-500/15 dark:text-primary-300',
   readonlyEmpty: 'text-sm text-gray-500',
   row: 'w-full',
   dropdownWrap: 'relative z-20 inline-block w-full',
@@ -102,11 +113,11 @@ export const multiSelectTheme: IMultiSelectTheme = {
       'border-gray-300 bg-transparent cursor-pointer focus:outline-hidden focus:border-primary-500 focus:ring-3 focus:ring-primary-500/20 dark:border-gray-700 dark:bg-gray-900 dark:focus:border-primary-300',
   },
   chipsWrap: 'flex flex-wrap flex-auto items-center gap-1.5',
-  chip: 'group flex items-center justify-center rounded-md bg-gray-100 py-0.5 pl-2 pr-1 text-xs text-gray-800 dark:bg-gray-800 dark:text-white/90',
+  chip: 'group flex items-center justify-center rounded-md bg-primary-50 py-0.5 pl-2 pr-1 text-xs text-primary-500 dark:bg-primary-500/15 dark:text-primary-300',
   chipText: 'flex-initial max-w-full',
   chipRemoveWrap: 'flex flex-row-reverse flex-auto',
   chipRemove:
-    'inline-flex items-center justify-center pl-1.5 text-gray-500 cursor-pointer hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-shade dark:focus-visible:outline-primary-tint',
+    'inline-flex items-center justify-center pl-1.5 text-primary-500 cursor-pointer hover:text-primary-600 dark:text-primary-300 dark:hover:text-primary-200 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-shade dark:focus-visible:outline-primary-tint',
   chipRemoveIcon: 'text-xs leading-none',
   placeholder: 'flex items-center text-sm text-gray-500 dark:text-white/50 select-none',
   chevronWrap: 'flex items-center pl-1 w-7',
@@ -116,6 +127,9 @@ export const multiSelectTheme: IMultiSelectTheme = {
   chevronOpen: selectTheme.chevronOpen,
   dropdown: `${selectTheme.dropdown} overflow-y-auto max-h-60`,
   dropdownInner: 'flex flex-col py-1',
+  search: selectTheme.search,
+  searchInput: selectTheme.searchInput,
+  empty: selectTheme.empty,
   option: selectTheme.option,
   optionSelected: selectTheme.optionSelected,
   optionUnselected: selectTheme.optionUnselected,

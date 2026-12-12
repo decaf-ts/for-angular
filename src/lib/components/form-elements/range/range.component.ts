@@ -5,8 +5,8 @@
  * {@link DcfFormSelectorFieldDirective} with a native accessible range input.
  */
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core';
-import { ReactiveFormsModule } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, computed, effect, input, model, signal } from '@angular/core';
+import { type AbstractControl, ReactiveFormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { DcfFormSelectorFieldDirective } from '../../../directives/form-selector-field/form-selector-field.directive';
 import { Dynamic } from '../../../engine/decorators';
@@ -43,6 +43,39 @@ export class DcfRangeComponent extends DcfFormSelectorFieldDirective {
    */
   protected override get theme(): IRangeTheme {
     return rangeTheme;
+  }
+
+  /**
+   * @description Mirror of the bound form control's value.
+   * @summary When a `FormControl` is attached (directly or found through the form group, the
+   * control the template binds via `[formControlName]`), the control — not the model — drives
+   * the native input; the mirror keeps the fill computed reactive to control changes (same
+   * pattern as the select's `controlledFormValue`).
+   * @type {unknown}
+   * @memberOf DcfRangeComponent
+   */
+  private readonly controlValue = signal<unknown>(undefined);
+
+  constructor() {
+    super();
+    effect((onCleanup) => {
+      const control = this.activeControl();
+      if (!control) return;
+      this.controlValue.set(control.value);
+      const subscription = control.valueChanges.subscribe((value) => this.controlValue.set(value));
+      onCleanup(() => subscription.unsubscribe());
+    });
+  }
+
+  /**
+   * @description Resolves the form control this field's DOM input is bound to.
+   * @summary The explicit `formControl` when present, otherwise the group control named by the
+   * field (`resolvedFormGroup.get(controlLookupPath())`) — the one `[formControlName]` binds.
+   * @return {AbstractControl | null | undefined} The bound control, when one exists.
+   * @memberOf DcfRangeComponent
+   */
+  private activeControl(): AbstractControl | null | undefined {
+    return this.formControl() ?? this.resolvedFormGroup?.get(this.controlLookupPath());
   }
 
   /**
@@ -123,9 +156,32 @@ export class DcfRangeComponent extends DcfFormSelectorFieldDirective {
   valueSuffix = input('');
 
   /**
+   * @description The thumb position the native input actually draws.
+   * @summary Reads the bound form control's value when one is attached (the control owns the DOM
+   * through `[formControlName]`), otherwise the `value` model. An absent or non-numeric value
+   * (`undefined` from an untouched CREATE record, `null` control) makes the browser draw the thumb
+   * at its default position — the range midpoint — so that same midpoint is reported here; the
+   * fill and `aria-valuenow` must agree with the drawn thumb even before the first interaction.
+   * Never written back: an untouched range keeps submitting no value.
+   * @return {number} The numeric thumb position.
+   * @memberOf DcfRangeComponent
+   */
+  protected readonly effectiveValue = computed(() => {
+    const min = this.min();
+    const span = this.max() - min;
+    const midpoint = min + (Number.isFinite(span) && span > 0 ? span / 2 : 0);
+    const raw = this.activeControl() ? this.controlValue() : this.value();
+    const parsed =
+      typeof raw === 'number' ? raw : typeof raw === 'string' && raw.trim() !== '' ? Number(raw) : Number.NaN;
+    return Number.isFinite(parsed) ? parsed : midpoint;
+  });
+
+  /**
    * @description Filled portion of the track, as a percentage of the value range.
    * @summary Drives the `--dcf-range-fill` custom property painted by the stylesheet gradient:
    * the track is covered with the primary color up to the thumb and stays neutral after it.
+   * Percentages come from {@link effectiveValue}, so the fill matches the drawn thumb on first
+   * render (including no initial value, where the browser puts the thumb at the midpoint).
    * A disabled range keeps the neutral track (no fill).
    * @return {string} A CSS percentage length (e.g. `'35%'`).
    * @memberOf DcfRangeComponent
@@ -135,7 +191,7 @@ export class DcfRangeComponent extends DcfFormSelectorFieldDirective {
     const min = this.min();
     const span = this.max() - min;
     if (!Number.isFinite(span) || span <= 0) return '0%';
-    const percent = ((this.value() - min) / span) * 100;
+    const percent = ((this.effectiveValue() - min) / span) * 100;
     return `${Math.min(100, Math.max(0, percent))}%`;
   });
 

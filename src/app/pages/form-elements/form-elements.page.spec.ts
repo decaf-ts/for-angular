@@ -120,6 +120,7 @@ describe('FormElementsPage', () => {
     const unwrapped = section('form-elements-unwrapped');
     const expected: Record<string, number> = {
       'ngx-decaf-input': 3,
+      'ngx-decaf-password-field': 1,
       'ngx-decaf-text-area': 1,
       'ngx-decaf-select': 1,
       'ngx-decaf-multi-select': 1,

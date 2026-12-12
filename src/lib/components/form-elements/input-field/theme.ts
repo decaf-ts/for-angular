@@ -15,8 +15,10 @@ import { InputFieldSize } from '../../../shared/types';
  * @property {string} readonlyGroup - Wrapper of the read-only rendering branch.
  * @property {string} readonlyText - Wrapper of the read-only value text (masks password types).
  * @property {Readonly<Record<'form' | 'standalone', string>>} group - Positioning wrapper of
- * the editable field; `form` is the flex variant used by the FormGroup branch, `standalone`
- * the plain variant of the branch without a form group.
+ * the editable field; both variants are block containers that stack the error/hint lines
+ * BELOW the control: `form` wraps the FormGroup branch, `standalone` the branch without a
+ * form group. Never a row flex — a flex container placed the error beside the input and
+ * the squeezed side column read as an unstyled message.
  * @property {string} inputWrap - Wrapper of the control and its overlaid affordances: the
  * overlay anchors to the control box only, so an error/hint line below never shifts the icon.
  * @property {Readonly<Record<InputFieldSize, string>>} size - Height, font size and line-height classes per field size.
@@ -49,7 +51,7 @@ export const inputFieldTheme = {
   readonlyGroup: 'space-y-1',
   readonlyText: 'text-sm text-gray-900 dark:text-gray-100 font-medium',
   group: {
-    form: 'relative flex',
+    form: 'relative',
     standalone: 'relative',
   },
   inputWrap: 'relative flex w-full',

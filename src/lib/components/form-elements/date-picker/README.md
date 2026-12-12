@@ -40,9 +40,6 @@ Registered for dynamic rendering via `@Dynamic()`.
   form control, `value`, and outputs unchanged.
 - Flatpickr's generated visible input receives the component input's id (so its label stays
   associated), its placeholder, `aria-invalid`, and `aria-describedby` state. The
-  `aria-describedby` reference carries the `<name>-error` id only while the crud-field
-  renders the error element (`inCrudField`): this component renders no message of its
-  own, so standalone in error the reference is omitted entirely (BUG-11-12-2026-06). The
   placeholder is resolved from the `placeholder` input, never read back from the hidden
   original: Flatpickr creates the alt input before the first binding pass settles, so a
   DOM read copies the initial empty placeholder and never repairs it (BUG item 6).
@@ -80,7 +77,7 @@ Registered for dynamic rendering via `@Dynamic()`.
    renders the other branch — keep the guards aligned if either changes.
 3. The calendar icon and clear button anchor to `theme.inputWrap`, never to the outer
    `group`: the group also holds the hint, so `top-1/2` there shifts the icons down as
-   soon as the hint renders.
+   soon as the error message renders.
 
 ## Testing
 

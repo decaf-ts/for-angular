@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { FormControl, FormGroup } from '@angular/forms';
+import { DCF_CRUD_FIELD_HOST } from '../../../shared/tokens';
 import { DcfTextAreaComponent } from './text-area.component';
 import { textAreaTheme } from './theme';
 import { TranslateModule } from '@ngx-translate/core';
@@ -69,18 +70,20 @@ describe('DcfTextAreaComponent', () => {
     expect(blurred).toBe(true);
   });
 
-  it('shows hint', () => {
+  it('shows hint and renders no error element without an error', () => {
     fixture.componentRef.setInput('hint', 'Max 200 chars');
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Max 200 chars');
+    expect(fixture.nativeElement.querySelector('ngx-decaf-field-error')).toBeNull();
   });
 
-  it('keeps the hint and renders no field error when invalid', () => {
+  it('renders the shared field error instead of the hint when invalid', () => {
     fixture.componentRef.setInput('error', true);
     fixture.componentRef.setInput('hint', 'Max 200 chars');
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('ngx-decaf-field-error')).toBeNull();
-    expect(fixture.nativeElement.textContent).toContain('Max 200 chars');
+    const error = fixture.nativeElement.querySelector('ngx-decaf-field-error');
+    expect(error).toBeTruthy();
+    expect(error.textContent).toContain('Max 200 chars');
   });
 
   it('applies disabled classes via elementClass', () => {
@@ -178,7 +181,7 @@ describe('DcfTextAreaComponent', () => {
       expectSlotRendered(textAreaTheme.clearIcon);
     });
 
-    it('keeps the neutral hint slot and renders no field error when invalid', () => {
+    it('keeps the neutral hint slot without an error and swaps it for the shared error when invalid', () => {
       fixture.componentRef.setInput('hint', 'Max 200 chars');
       fixture.detectChanges();
       expectSlotRendered(textAreaTheme.hint);
@@ -186,28 +189,53 @@ describe('DcfTextAreaComponent', () => {
 
       fixture.componentRef.setInput('error', true);
       fixture.detectChanges();
-      expect(fixture.nativeElement.querySelector('ngx-decaf-field-error')).toBeNull();
-      expectSlotRendered(textAreaTheme.hint);
+      expect(fixture.nativeElement.querySelector('ngx-decaf-field-error')).toBeTruthy();
+      expect(elementWithClasses(textAreaTheme.hint)).toBeNull();
     });
   });
 
-  it('standalone invalid field has no aria-describedby pointing to a missing id', () => {
+  it('standalone in error renders one shared field error and the control points at its id', () => {
     fixture.componentRef.setInput('label', 'Bio');
+    fixture.componentRef.setInput('hint', 'Some hint');
     fixture.componentRef.setInput('error', true);
     fixture.detectChanges();
-    const described = Array.from(fixture.nativeElement.querySelectorAll('[aria-describedby]')) as HTMLElement[];
-    const renderedIds = new Set(
-      Array.from(fixture.nativeElement.querySelectorAll('[id]')).map((el) => (el as HTMLElement).id)
-    );
-    // Standalone (no crud-field host) no error element renders, so the `<name>-error` id
-    // must not exist and no aria-describedby reference may dangle.
-    expect(fixture.nativeElement.querySelector('#bio-error')).toBeNull();
-    const invalid = Array.from(fixture.nativeElement.querySelectorAll('[aria-invalid="true"]'));
-    expect(invalid.length, 'error state did not render on any element').toBeGreaterThan(0);
+
+    const root = fixture.nativeElement as HTMLElement;
+    const errors = root.querySelectorAll('ngx-decaf-field-error');
+    expect(errors.length, 'exactly one own error element').toBe(1);
+    expect(root.querySelector('[id="bio-error"]')).toBeTruthy();
+    expect(errors[0].textContent).toContain('Some hint');
+    const renderedIds = new Set(Array.from(root.querySelectorAll('[id]')).map((el) => el.id));
+    const described = Array.from(root.querySelectorAll('[aria-describedby]')) as HTMLElement[];
+    expect(described.length, 'error state did not describe any control').toBeGreaterThan(0);
     for (const el of described) {
-      for (const id of (el.getAttribute('aria-describedby') ?? '').split(/\s+/).filter(Boolean)) {
+      const ids = (el.getAttribute('aria-describedby') ?? '').split(/\s+/).filter(Boolean);
+      expect(ids, 'control must point at its own error id').toContain('bio-error');
+      for (const id of ids) {
         expect(renderedIds.has(id), `dangling aria-describedby reference: ${id}`).toBe(true);
       }
+    }
+  });
+
+  it('inside a crud-field host renders no own error and still points at the shared error id', () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), { provide: DCF_CRUD_FIELD_HOST, useValue: {} }],
+      imports: [DcfTextAreaComponent, TranslateModule.forRoot()],
+    }).compileComponents();
+    fixture = TestBed.createComponent(DcfTextAreaComponent);
+    component = fixture.componentInstance;
+    fixture.componentRef.setInput('name', 'bio');
+    fixture.componentRef.setInput('label', 'Bio');
+    fixture.componentRef.setInput('hint', 'Some hint');
+    fixture.componentRef.setInput('error', true);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('ngx-decaf-field-error')).toBeNull();
+    const described = Array.from(fixture.nativeElement.querySelectorAll('[aria-describedby]')) as HTMLElement[];
+    expect(described.length, 'error state did not describe any control').toBeGreaterThan(0);
+    for (const el of described) {
+      expect(el.getAttribute('aria-describedby') ?? '', 'wrapped control still points at the shared error id').toContain('bio-error');
     }
   });
 });

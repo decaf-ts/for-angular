@@ -65,7 +65,7 @@
               [disabled]="disabled()"
               [attr.aria-label]="rowAriaLabel($index)"
               [attr.aria-invalid]="error() ? true : null"
-              [attr.aria-describedby]="error() && inCrudField ? name() + '-error' : null"
+              [attr.aria-describedby]="error() ? name() + '-error' : null"
             />
 
             @if (canRemove) {
@@ -138,7 +138,14 @@
       </div>
     }
 
-    @if (hint() || helperText()) {
+    @if (error() && !inCrudField) {
+      <ngx-decaf-field-error
+        [error]="
+          errorMessage || getErrors() || (hint() || helperText() | translate)
+        "
+        [errorId]="name() + '-error'"
+      />
+    } @else if (hint() || helperText()) {
       <p [class]="theme.hint">
         {{ hint() || helperText() | translate }}
       </p>

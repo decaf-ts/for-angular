@@ -15,6 +15,7 @@ import { Dynamic } from '../../../engine/decorators';
 
 import { DcfButtonComponent } from '../../button/button.component';
 import { DcfIconComponent } from '../../icon/icon.component';
+import { DcfFieldErrorComponent } from '../error-message/error.component';
 import { DcfLabelComponent } from '../label/label.component';
 import { multiInputTheme } from './theme';
 import type { IMultiInputTheme } from './theme';
@@ -59,6 +60,7 @@ import type { IMultiInputTheme } from './theme';
     IonReorder,
     IonReorderGroup,
     DcfLabelComponent,
+    DcfFieldErrorComponent,
     DcfButtonComponent,
     DcfIconComponent,
   ],

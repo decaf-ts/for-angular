@@ -89,11 +89,10 @@ keyboard reorder, `maxItems` cap, read-only branch) and a flat array value contr
   shadow glyph does not paint beside the projected sprite icon.
 - **Read branch** — `READ`/`DELETE` operation or `readonly` renders one line per value,
   `-` when empty; no inputs rendered.
-- **Errors** — No error message is rendered by this element: inside a CRUD field
-  `ngx-decaf-crud-field` shows it, standalone nothing is shown. The hint stays visible
-  while `error()` is set. The rows bind `aria-invalid` always, and
-  `aria-describedby="name-error"` only while the crud-field renders the error element
-  (`inCrudField`): standalone the reference would dangle (BUG-11-12-2026-06).
+- **Errors** — while `error() && !inCrudField` the shared `ngx-decaf-field-error` renders
+  the message (same component, palette and weight as every other form element); otherwise
+  the neutral hint renders. Outside a CRUD field the rows bind `aria-invalid` /
+  `aria-describedby="name-error"`; inside one, `ngx-decaf-crud-field` renders the message.
 - **FormArray machinery is intentionally unused** — the component never participates in
   the base `multiple` FormArray coordination. Do not wire `resolvedFormGroup` /
   `formControlName` into it: the value contract is the model, not a control.

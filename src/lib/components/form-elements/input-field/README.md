@@ -27,7 +27,7 @@ This is the workhorse input the CRUD field adapter dispatches to for the default
   [spellcheck]="false" [autocomplete]="'off'" [inputmode]="'email'"
   [autofocus]="false"
   [clearInput]="true"          <!-- force the inline clear button even when required -->
-  [ariaDescribedBy]="'email-help'" <!-- description IDs; the error ID is added only inside a crud-field -->
+  [ariaDescribedBy]="'email-help'" <!-- description IDs; combined with the error ID -->
   [hint]="'Used for sign-in'"  <!-- or helperText; translated -->
   [operation]="operation()"    <!-- READ/DELETE or [readonly] -> plain text view -->
   (inputEvent)="onInput($event)"   <!-- { value: raw string, event } -->
@@ -47,9 +47,18 @@ This is the workhorse input the CRUD field adapter dispatches to for the default
   `group` makes the icon drop as soon as an error/hint line renders below the input.
 - Icons are `ngx-decaf-icon` sprite icons (`x`), not `ti ti-*` font glyphs: this app
   does not load the icon webfont, so a glyph span is an invisible zero-size box.
-- No error message is rendered by this element: inside a CRUD field
-  `ngx-decaf-crud-field` shows it, standalone nothing is shown. The `theme.hint` stays visible
-  while `error()` is set. Standalone in error the control also carries no `aria-describedby="<name>-error"` reference: the id exists only while the crud-field renders the error element (`inCrudField`), so a standalone reference would dangle (BUG-11-12-2026-06).
+- While `error() && !inCrudField` the shared `ngx-decaf-field-error` renders the message
+  (same component/palette/weight as every other form element) AND `theme.hint` keeps
+  rendering below it: the helper never swaps for the error, and the error text never falls
+  back to the helper text (that printed the same string twice). Error and hint stack under
+  the control — the `theme.group` wrappers are block containers, never a row flex (a row
+  flex squeezed the error into a side column beside the input and it read as unstyled). The
+  helper renders with the `<name>-helper` id and is referenced by `aria-describedby`
+  whenever it renders (order: caller ids, then `<name>-error`, then `<name>-helper`).
+  Inside a CRUD field the message and helper belong to `ngx-decaf-crud-field`, which draws
+  the helper with the same id and passes it to this input through the `ariaDescribedBy`
+  input; the input moves the helper id to the LAST position (after the error id) whatever
+  its source, so the order is the same wrapped and unwrapped.
 - Surface contract (this control is the library reference): `dark:bg-gray-900` when
   enabled and `dark:bg-gray-800` when disabled, `bg-transparent` in light. The dark
   surface lives in each STATE branch, never in the base list: a background in the base
@@ -77,8 +86,15 @@ This is the workhorse input the CRUD field adapter dispatches to for the default
   deliberate, both spec-pinned paths exist.
 - READ/DELETE operations and `readonly` render label + `value() || '-'`; readonly
   inputs also set the `readonly` attribute in edit branches.
-- Two template branches: `resolvedFormGroup` (formControlName) and standalone
-  (name-bound input, `disabled()` forwarded).
+- One shared input template is stamped into two wrappers chosen by `resolvedFormGroup`:
+  the form wrapper (`theme.group.form`, `[formGroup]`) and the standalone wrapper
+  (`theme.group.standalone`). The single input binds the standalone `[formControl]`
+  directive to the component-resolved control — the forwarded `formControl`, else the
+  group control by `path() || name()`, else an internal fallback control for the no-form
+  case. Never `formControlName`: inside a shared ng-template it resolves its parent
+  ControlContainer at the DECLARATION site (NG01050). In the no-form branch `disabled()`
+  applies through the internal control (a native disabled attribute next to a reactive
+  form directive fires the reactive-forms warning); real controls stay caller-owned.
 
 ## Gotchas (do not regress)
 

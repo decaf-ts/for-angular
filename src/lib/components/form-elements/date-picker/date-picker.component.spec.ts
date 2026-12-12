@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router';
 import { FormControl, FormGroup } from '@angular/forms';
 import { TranslateService } from '@ngx-translate/core';
 import { vi } from 'vitest';
+import { DCF_CRUD_FIELD_HOST } from '../../../shared/tokens';
 import { DcfDatePickerComponent } from './date-picker.component';
 import { datePickerTheme } from './theme';
 import { TranslateModule } from '@ngx-translate/core';
@@ -77,25 +78,51 @@ describe('DcfDatePickerComponent', () => {
     expect(input.id).toBe(component.inputId());
     expect(label?.htmlFor).toBe(input.id);
     expect(input.getAttribute('aria-invalid')).toBe('true');
-    // Standalone (no crud-field host) the component renders no error element, so the error id
-    // is not referenced; inside a crud-field the host owns the message and the id resolves.
-    expect(input.hasAttribute('aria-describedby')).toBe(false);
+    // The own error element renders below the control with the `<name>-error` id.
+    expect(input.getAttribute('aria-describedby')).toBe('dob-error');
   });
 
-  it('standalone invalid field has no aria-describedby pointing to a missing id', async () => {
+  it('standalone in error renders one shared field error and the control points at its id', async () => {
+    fixture.componentRef.setInput('hint', 'Some hint');
     fixture.componentRef.setInput('error', true);
     fixture.detectChanges();
     await settlePicker();
 
-    const input = visibleInput();
-    const described = input.getAttribute('aria-describedby');
-    const renderedIds = new Set(
-      Array.from(fixture.nativeElement.querySelectorAll('[id]')).map((el) => (el as HTMLElement).id)
-    );
-    for (const id of (described ?? '').split(/\s+/).filter(Boolean)) {
+    const root = fixture.nativeElement as HTMLElement;
+    const errors = root.querySelectorAll('ngx-decaf-field-error');
+    expect(errors.length, 'exactly one own error element').toBe(1);
+    expect(root.querySelector('[id="dob-error"]')).toBeTruthy();
+    expect(errors[0].textContent).toContain('Some hint');
+    const renderedIds = new Set(Array.from(root.querySelectorAll('[id]')).map((el) => el.id));
+    for (const id of (visibleInput().getAttribute('aria-describedby') ?? '').split(/\s+/).filter(Boolean)) {
       expect(renderedIds.has(id), `dangling aria-describedby reference: ${id}`).toBe(true);
     }
-    expect(fixture.nativeElement.querySelector(`#${component.name()}-error`)).toBeNull();
+  });
+
+  it('inside a crud-field host renders no own error and still points at the shared error id', async () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), { provide: DCF_CRUD_FIELD_HOST, useValue: {} }],
+      imports: [DcfDatePickerComponent, TranslateModule.forRoot()],
+    }).compileComponents();
+    fixture = TestBed.createComponent(DcfDatePickerComponent);
+    component = fixture.componentInstance;
+    fixture.componentRef.setInput('name', 'dob');
+    fixture.componentRef.setInput('mode', 'single');
+    fixture.componentRef.setInput('hint', 'Some hint');
+    fixture.componentRef.setInput('error', true);
+    fixture.detectChanges();
+    await settlePicker();
+
+    expect(fixture.nativeElement.querySelector('ngx-decaf-field-error')).toBeNull();
+    expect(visibleInput().getAttribute('aria-describedby')).toBe('dob-error');
+  });
+
+  it('without an error shows the hint and renders no error element', () => {
+    fixture.componentRef.setInput('hint', 'Some hint');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('ngx-decaf-field-error')).toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('Some hint');
   });
 
   it('does not render an editable input when readonly is enabled', async () => {

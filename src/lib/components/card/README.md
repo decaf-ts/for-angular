@@ -49,7 +49,8 @@ All companions accept a `className` input appended to their fixed classes;
 to level 3.
 
 `ngx-decaf-card-description` also accepts `content` (string) and `translatable` (boolean,
-default `false`) for hosts with no template to project text into (model routes):
+default `false` — set `translatable: true` to translate keys) for hosts with no template to
+project text into (model routes):
 `@uielement('ngx-decaf-card-description', { content: 'chartsPage.intro', translatable: true })`.
 A non-empty `content` replaces the projected text; empty keeps `<ng-content />`.
 With `translatable` the key goes through the translate pipe and follows language changes.

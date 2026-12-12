@@ -3,15 +3,14 @@
  * @description Form model rendering every form element UNWRAPPED, by its own tag.
  * @summary Each property declares its element tag directly (`ngx-decaf-input`,
  * `ngx-decaf-select`, ...) instead of the `ngx-decaf-crud-field` wrapper, so label, hint and
- * error surface come from the element itself. Outside the wrapper only `select`,
- * `multi-select` and `range` draw their own error text today; the other elements only paint
- * the error state (border + `aria-invalid`) — this page exists to expose that gap.
+ * error surface come from the element itself: a required element in error draws the shared
+ * `ngx-decaf-field-error` below its control and points `aria-describedby` at it.
  */
 import { email, list, max, min, minlength, model, Model, type ModelArg, required } from '@decaf-ts/decorator-validation';
 import { ComponentEventNames, HTML5InputTypes, uielement, uihandlers, uimodel } from '@decaf-ts/ui-decorators';
 import { FormElementsSubmitHandler } from '../handlers/FormElementsSubmitHandler';
 
-/** @description Shared choice options for select, multi-select and radio. */
+/** @description Shared choice options for select and radio. */
 const CHOICES = [
   { value: 'red', text: 'formElementsPage.options.red' },
   { value: 'green', text: 'formElementsPage.options.green' },
@@ -19,13 +18,25 @@ const CHOICES = [
 ];
 
 /**
+ * @description Choice options of the multi-select field.
+ * @summary Eight options so the multi-select search box renders on the page (it appears above
+ * `SELECT_SEARCH_THRESHOLD` = 6 options); the select and radio keep the smaller `CHOICES`.
+ */
+const MULTI_SELECT_CHOICES = [
+  { value: 'red', text: 'formElementsPage.options.red' },
+  { value: 'green', text: 'formElementsPage.options.green' },
+  { value: 'blue', text: 'formElementsPage.options.blue' },
+  { value: 'yellow', text: 'formElementsPage.options.yellow' },
+  { value: 'orange', text: 'formElementsPage.options.orange' },
+  { value: 'purple', text: 'formElementsPage.options.purple' },
+  { value: 'pink', text: 'formElementsPage.options.pink' },
+  { value: 'black', text: 'formElementsPage.options.black' },
+];
+
+/**
  * @description Form holding one direct-tag instance of every form element.
  * @summary Renders as an `ngx-decaf-crud-form` (form group + submit button) whose fields are
  * the bare elements; the submit is owned by {@link FormElementsSubmitHandler}.
- * @summary `ngx-decaf-password-field` is deliberately absent: the engine registers it under its
- * full multi-selector string (`ngx-decaf-password-field, ngx-decaf-password`) and looks tags up
- * by exact key, so no direct tag string resolves; only the crud-field wrapper (static template
- * branch) reaches it today.
  * @class FormElementsUnwrappedForm
  * @extends {Model}
  * @memberOf module:app/forms/FormElementsUnwrappedForm
@@ -77,6 +88,18 @@ export class FormElementsUnwrappedForm extends Model {
   email?: string;
 
   /**
+   * @description Required password input with the visibility toggle.
+   */
+  @required()
+  @uielement('ngx-decaf-password-field', {
+    label: 'formElementsPage.password_label',
+    placeholder: 'formElementsPage.password_placeholder',
+    hint: 'formElementsPage.password_hint',
+    type: HTML5InputTypes.PASSWORD,
+  })
+  password?: string;
+
+  /**
    * @description Required multi-line text, minimum length 5.
    */
   @required()
@@ -109,7 +132,7 @@ export class FormElementsUnwrappedForm extends Model {
   @uielement('ngx-decaf-multi-select', {
     label: 'formElementsPage.multiSelect_label',
     hint: 'formElementsPage.multiSelect_hint',
-    options: CHOICES,
+    options: MULTI_SELECT_CHOICES,
     placeholder: 'formElementsPage.multiSelect_placeholder',
   })
   multiSelect?: string[];

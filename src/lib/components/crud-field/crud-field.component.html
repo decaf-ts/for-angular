@@ -185,6 +185,7 @@
       [pattern]="pattern() ?? ''"
       [className]="className()"
       [operation]="operation()"
+      [ariaDescribedBy]="helperText() ? name() + '-helper' : undefined"
       (inputEvent)="handleChildInput($event)"
       (changeEvent)="handleChildChange($event)"
       (blurEvent)="handleChildBlur($event)"
@@ -193,15 +194,12 @@
   }
   @if (error()) {
     <ngx-decaf-field-error
-      [error]="errorMessage || getErrors() || ''"
+      [error]="getErrors() || errorMessage || ''"
       [errorId]="name() + '-error'"
     />
   }
   @if (helperText()) {
-    <p
-      class="dcf-input-helper"
-      [class.dcf-invalid]="errorMessage?.length"
-    >
+    <p [class]="theme.helper" [attr.id]="name() + '-helper'">
       {{ helperText() | translate }}
     </p>
   }

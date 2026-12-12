@@ -47,8 +47,28 @@ for dynamic rendering via `@Dynamic()`.
   value out. Both update `selectedOptions` + `selected` + `value` signals, set the
   form control and mark it dirty, then emit the new array.
 - Dropdown opens via click, Enter or Space on the trigger (`Space` preventDefaults);
-  closes via Escape; toggling emits `openEvent`/`dismissEvent`. Disabled/readonly
-  triggers never open.
+  closes via Escape (trigger, search box and panel rows), by focusout to an element
+  outside the wrapper (`handleFocusOut` on `dropdownWrap`, the same inherited mechanism
+  the single select uses) and emits `openEvent`/`dismissEvent`. Selecting or deselecting
+  an option NEVER closes it — multi selection stays open. Disabled/readonly triggers
+  never open.
+- **Search box (same rule as the single select)**: rendered only above
+  `SELECT_SEARCH_THRESHOLD` options (`searchable()`, inherited); filters by rendered
+  text case-insensitively (`visibleOptions()`); the box receives focus on open;
+  arrows/Home/End/Enter/Space/Escape and `aria-activedescendant` run over the FILTERED
+  list (while searchable, the search box carries `aria-activedescendant` and the trigger
+  drops it — mirror of the single select markup); the term clears on close; a
+  no-match search renders the `component.select.no_results` row. Already-selected
+  options stay in the list with their selected accent — never hide them.
+- **Chips carry the badge light primary palette** (`bg-primary-50 text-primary-500
+  dark:bg-primary-500/15 dark:text-primary-300`, owner direction 2026-12-11): the
+  `chip` and `chipStatic` slots duplicate the badge tokens (never import the badge
+  theme). The chip remove affordance uses the same palette's text steps
+  (`text-primary-500 hover:text-primary-600 dark:text-primary-300
+  dark:hover:text-primary-200`) so the icon keeps the chip text's proven 4.5:1
+  contrast (WCAG math locked in `src/lib/tokens.spec.ts` for this exact pairing).
+  FLAGGED for owner review: `chipStatic` (read-only chips) was gray before and now
+  reads like a selected badge.
 - **Focus** — the trigger keeps ONE focus indicator (text-field pattern,
   TICKET-10-12-2026-01): `focus:outline-hidden`, strong border
   `focus:border-primary-500` / `dark:focus:border-primary-300`, `focus:ring-3` glow
@@ -101,7 +121,13 @@ for dynamic rendering via `@Dynamic()`.
 3. **Do not remove the open-state `z-30` on `dropdownWrap`** — without it the panel's
    `z-40` is trapped in its own `z-20` stacking context and the next field paints
    over the open dropdown.
-4. **An error state with no message renders nothing** — the shared field-error
+4. **Do not remove the `(focusout)` binding on `dropdownWrap`** — it is the only
+   close-on-outside-interaction path the custom panel has; without it the dropdown
+   stays open when the user clicks elsewhere on the page.
+5. **The panel's `role="listbox"` sits on the inner list, not on the absolute panel
+   `div`** — the search box (a text input) must never live inside `role="listbox"`;
+   the panel div is a plain container and `theme.dropdownInner` is the listbox.
+6. **An error state with no message renders nothing** — the shared field-error
    component hides itself on an empty message, so `error: true` without a validation
    message or hint keeps only the error border and the aria attributes. Specs set a
    hint alongside `error` on purpose.
@@ -112,8 +138,11 @@ Spec: `multi-select.component.spec.ts` — creation, label, `defaultSelected` in
 toggle on select, Enter/Space open, Escape close, Enter select on an option row,
 value->text mapping, disabled no-open, chip removal emission, theme contract
 (trigger states, chevron rotation, option accents, panel/option classes), option
-semantics/keyboard model/select-once (C13–C15), the open-state wrapper z-raise, and
-the standalone field-error rendering. Run:
+semantics/keyboard model/select-once (C13–C15), the open-state wrapper z-raise, the
+standalone field-error rendering, close on focusout (open for focus inside), open-on
+select, the badge light primary chip palette, and the search-box suite (threshold,
+focus on open, filtered rendering/keyboard/selection, term cleared on close,
+no-results row, selected options kept). Run:
 
 ```bash
 npm test -- --include="**/multi-select.component.spec.ts"

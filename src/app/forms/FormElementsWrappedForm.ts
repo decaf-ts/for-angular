@@ -10,11 +10,27 @@ import { email, list, max, min, minlength, model, Model, type ModelArg, password
 import { ComponentEventNames, HTML5InputTypes, uielement, uihandlers, uimodel } from '@decaf-ts/ui-decorators';
 import { FormElementsSubmitHandler } from '../handlers/FormElementsSubmitHandler';
 
-/** @description Shared choice options for select, multi-select and radio. */
+/** @description Shared choice options for select and radio. */
 const CHOICES = [
   { value: 'red', text: 'formElementsPage.options.red' },
   { value: 'green', text: 'formElementsPage.options.green' },
   { value: 'blue', text: 'formElementsPage.options.blue' },
+];
+
+/**
+ * @description Choice options of the multi-select field.
+ * @summary Eight options so the multi-select search box renders on the page (it appears above
+ * `SELECT_SEARCH_THRESHOLD` = 6 options); the select and radio keep the smaller `CHOICES`.
+ */
+const MULTI_SELECT_CHOICES = [
+  { value: 'red', text: 'formElementsPage.options.red' },
+  { value: 'green', text: 'formElementsPage.options.green' },
+  { value: 'blue', text: 'formElementsPage.options.blue' },
+  { value: 'yellow', text: 'formElementsPage.options.yellow' },
+  { value: 'orange', text: 'formElementsPage.options.orange' },
+  { value: 'purple', text: 'formElementsPage.options.purple' },
+  { value: 'pink', text: 'formElementsPage.options.pink' },
+  { value: 'black', text: 'formElementsPage.options.black' },
 ];
 
 /**
@@ -120,7 +136,7 @@ export class FormElementsWrappedForm extends Model {
     helperText: 'formElementsPage.multiSelect_hint',
     type: HTML5InputTypes.SELECT,
     multiple: true,
-    options: CHOICES,
+    options: MULTI_SELECT_CHOICES,
     placeholder: 'formElementsPage.multiSelect_placeholder',
   })
   multiSelect?: string[];

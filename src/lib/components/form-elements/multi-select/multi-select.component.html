@@ -41,6 +41,7 @@
       <div
         [class]="theme.dropdownWrap"
         [class.z-30]="isOpen()"
+        (focusout)="handleFocusOut($event)"
       >
         <div [class]="theme.triggerCol">
           <div
@@ -53,17 +54,20 @@
             [attr.aria-invalid]="error() ? true : null"
             [attr.aria-describedby]="error() ? name() + '-error' : null"
             [attr.aria-activedescendant]="
-              isOpen() ? inputId() + '-option-' + activeIndex() : null
+              isOpen() && !searchable()
+                ? inputId() + '-option-' + activeIndex()
+                : null
             "
             [attr.tabindex]="disabled() ? -1 : 0"
             (click)="toggleDropdown()"
             (keydown.enter)="handleTriggerEnter($event)"
             (keydown.space)="$event.preventDefault(); toggleDropdown()"
+            (keydown.escape)="handleEscape()"
             (keydown.arrowdown)="$event.preventDefault(); moveActive(1)"
             (keydown.arrowup)="$event.preventDefault(); moveActive(-1)"
             (keydown.home)="$event.preventDefault(); setActive(0)"
             (keydown.end)="
-              $event.preventDefault(); setActive((options() ?? []).length - 1)
+              $event.preventDefault(); setActive(visibleOptions().length - 1)
             "
             [class]="triggerClasses"
           >
@@ -140,17 +144,40 @@
             </div>
           </div>
           @if (isOpen()) {
-            <div
-              [id]="inputId() + '-listbox'"
-              role="listbox"
-              [attr.aria-labelledby]="inputId() + '-label'"
-              tabindex="0"
-              (keydown.escape)="handleEscape()"
-              [class]="theme.dropdown"
-              (click)="$event.stopPropagation()"
-            >
-              <div [class]="theme.dropdownInner">
-                @for (option of options(); track $index) {
+            <div [class]="theme.dropdown">
+              @if (searchable()) {
+                <div [class]="theme.search">
+                  <input
+                    #searchEl
+                    type="text"
+                    autocomplete="off"
+                    [class]="theme.searchInput"
+                    [value]="searchTerm()"
+                    [attr.aria-label]="'component.select.search' | translate"
+                    [attr.aria-controls]="inputId() + '-listbox'"
+                    [attr.aria-activedescendant]="
+                      visibleOptions().length
+                        ? inputId() + '-option-' + activeIndex()
+                        : null
+                    "
+                    (input)="handleSearch($event)"
+                    (keydown.arrowdown)="handleTriggerArrow($event, 1)"
+                    (keydown.arrowup)="handleTriggerArrow($event, -1)"
+                    (keydown.enter)="handleTriggerEnter($event)"
+                    (keydown.escape)="handleEscape()"
+                    (keydown.tab)="handleTab()"
+                  />
+                </div>
+              }
+              <div
+                [id]="inputId() + '-listbox'"
+                role="listbox"
+                [attr.aria-labelledby]="inputId() + '-label'"
+                tabindex="0"
+                (keydown.escape)="handleEscape()"
+                [class]="theme.dropdownInner"
+              >
+                @for (option of visibleOptions(); track $index) {
                   <div
                     role="option"
                     tabindex="-1"
@@ -178,6 +205,14 @@
                   </div>
                 }
               </div>
+              @if (!visibleOptions().length) {
+                <div
+                  role="status"
+                  [class]="theme.empty"
+                >
+                  {{ 'component.select.no_results' | translate }}
+                </div>
+              }
             </div>
           }
         </div>
@@ -216,6 +251,7 @@
       <div
         [class]="theme.dropdownWrap"
         [class.z-30]="isOpen()"
+        (focusout)="handleFocusOut($event)"
       >
         <div [class]="theme.triggerCol">
           <div
@@ -228,17 +264,20 @@
             [attr.aria-invalid]="error() ? true : null"
             [attr.aria-describedby]="error() ? name() + '-error' : null"
             [attr.aria-activedescendant]="
-              isOpen() ? inputId() + '-option-' + activeIndex() : null
+              isOpen() && !searchable()
+                ? inputId() + '-option-' + activeIndex()
+                : null
             "
             [attr.tabindex]="disabled() ? -1 : 0"
             (click)="toggleDropdown()"
             (keydown.enter)="handleTriggerEnter($event)"
             (keydown.space)="$event.preventDefault(); toggleDropdown()"
+            (keydown.escape)="handleEscape()"
             (keydown.arrowdown)="$event.preventDefault(); moveActive(1)"
             (keydown.arrowup)="$event.preventDefault(); moveActive(-1)"
             (keydown.home)="$event.preventDefault(); setActive(0)"
             (keydown.end)="
-              $event.preventDefault(); setActive((options() ?? []).length - 1)
+              $event.preventDefault(); setActive(visibleOptions().length - 1)
             "
             [class]="triggerClasses"
           >
@@ -315,17 +354,40 @@
             </div>
           </div>
           @if (isOpen()) {
-            <div
-              [id]="inputId() + '-listbox'"
-              role="listbox"
-              [attr.aria-labelledby]="inputId() + '-label'"
-              tabindex="0"
-              (keydown.escape)="handleEscape()"
-              [class]="theme.dropdown"
-              (click)="$event.stopPropagation()"
-            >
-              <div [class]="theme.dropdownInner">
-                @for (option of options(); track $index) {
+            <div [class]="theme.dropdown">
+              @if (searchable()) {
+                <div [class]="theme.search">
+                  <input
+                    #searchEl
+                    type="text"
+                    autocomplete="off"
+                    [class]="theme.searchInput"
+                    [value]="searchTerm()"
+                    [attr.aria-label]="'component.select.search' | translate"
+                    [attr.aria-controls]="inputId() + '-listbox'"
+                    [attr.aria-activedescendant]="
+                      visibleOptions().length
+                        ? inputId() + '-option-' + activeIndex()
+                        : null
+                    "
+                    (input)="handleSearch($event)"
+                    (keydown.arrowdown)="handleTriggerArrow($event, 1)"
+                    (keydown.arrowup)="handleTriggerArrow($event, -1)"
+                    (keydown.enter)="handleTriggerEnter($event)"
+                    (keydown.escape)="handleEscape()"
+                    (keydown.tab)="handleTab()"
+                  />
+                </div>
+              }
+              <div
+                [id]="inputId() + '-listbox'"
+                role="listbox"
+                [attr.aria-labelledby]="inputId() + '-label'"
+                tabindex="0"
+                (keydown.escape)="handleEscape()"
+                [class]="theme.dropdownInner"
+              >
+                @for (option of visibleOptions(); track $index) {
                   <div
                     role="option"
                     tabindex="-1"
@@ -353,6 +415,14 @@
                   </div>
                 }
               </div>
+              @if (!visibleOptions().length) {
+                <div
+                  role="status"
+                  [class]="theme.empty"
+                >
+                  {{ 'component.select.no_results' | translate }}
+                </div>
+              }
             </div>
           }
         </div>

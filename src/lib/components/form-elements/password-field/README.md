@@ -1,4 +1,4 @@
-# DcfPasswordFieldComponent (`ngx-decaf-password-field`, alias `ngx-decaf-password`)
+# DcfPasswordFieldComponent (`ngx-decaf-password-field`)
 
 Guide for LLM agents using this component. Read this before writing consumer code or
 touching the component internals.
@@ -8,7 +8,11 @@ touching the component internals.
 Password input with an eye/eye-off visibility toggle. Extends
 `DcfInputFieldComponent` (so it inherits the full text-input contract: state styling,
 form/standalone branches, event outputs, number coercion — harmless here), narrowing
-defaults for password semantics. Registered for dynamic rendering via `@Dynamic()`.
+defaults for password semantics. Registered for dynamic rendering via `@Dynamic()` under
+the single `ngx-decaf-password-field` tag; the engine resolves it by that exact tag
+(`NgxRenderingEngine.components('ngx-decaf-password-field')`, spec: "registers under
+the ngx-decaf-password-field tag for dynamic rendering"), so `@uielement('ngx-decaf-password-field', ...)`
+renders it directly without the crud-field wrapper.
 
 ## Consumer API
 
@@ -64,9 +68,8 @@ defaults for password semantics. Registered for dynamic rendering via `@Dynamic(
    wrapper that contains only the control. Anchored to the outer `group`, its `top-1/2`
    centres on control + hint, so the eye drops out of vertical centre exactly in the
    error state (BUG item 5).
-4. No error message is rendered by this element: inside a CRUD field
-   `ngx-decaf-crud-field` shows it, standalone nothing is shown. The `theme.hint` stays visible
-   while `error()` is set. Standalone in error the control also carries no `aria-describedby="<name>-error"` reference: the id exists only while the crud-field renders the error element (`inCrudField`), so a standalone reference would dangle (BUG-11-12-2026-06).
+4. While `error() && !inCrudField` the shared `ngx-decaf-field-error` renders the
+   message (identical everywhere); otherwise the neutral `theme.hint` renders.
 
 ## Testing
 

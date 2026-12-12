@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
+import { DCF_CRUD_FIELD_HOST } from '../../../shared/tokens';
 import { DcfMultiInputComponent } from './multi-input.component';
 import { multiInputTheme } from './theme';
 
@@ -18,6 +19,15 @@ describe('DcfMultiInputComponent', () => {
       tokens.every((token) => el.classList.contains(token))
     );
     expect(matches.length, `no element carries every token of: ${slot}`).toBeGreaterThan(0);
+  }
+
+  /**
+   * Finds the element carrying every class token of a theme slot, or null when absent.
+   */
+  function elementWithClasses(slot: string): HTMLElement | null {
+    const tokens = slot.split(/\s+/).filter(Boolean);
+    const all = Array.from(fixture.nativeElement.querySelectorAll('*')) as HTMLElement[];
+    return all.find((el) => tokens.every((token) => el.classList.contains(token))) ?? null;
   }
 
   /** Returns the rendered row inputs in order. */
@@ -293,18 +303,21 @@ describe('DcfMultiInputComponent', () => {
     expect(fixture.nativeElement.querySelectorAll(`#${labelFor}`).length).toBe(1);
   });
 
-  it('exposes the error state on the rows through aria-invalid, with no dangling aria-describedby', () => {
+  it('exposes the error state on the rows through aria-invalid and aria-describedby, with no dangling reference', () => {
+    fixture.componentRef.setInput('hint', 'One per line');
     fixture.componentRef.setInput('error', true);
     fixture.detectChanges();
     const input = rowInputs()[0];
     expect(input.getAttribute('aria-invalid')).toBe('true');
-    // Standalone (no crud-field host) the component renders no error element, so the error id
-    // is not referenced.
-    expect(input.hasAttribute('aria-describedby')).toBe(false);
+    expect(input.getAttribute('aria-describedby')).toContain('tags-error');
+    const renderedIds = new Set(
+      Array.from(fixture.nativeElement.querySelectorAll('[id]')).map((el) => (el as HTMLElement).id)
+    );
+    expect(renderedIds.has('tags-error'), 'own error element must carry the tags-error id').toBe(true);
     expect(component.rowStateClasses).toContain('border-error-500');
   });
 
-  it('keeps the hint and renders no field error when invalid', () => {
+  it('keeps the hint without an error and swaps it for the shared field error when invalid', () => {
     fixture.componentRef.setInput('hint', 'One per line');
     fixture.detectChanges();
     expectSlotRendered(multiInputTheme.hint);
@@ -312,8 +325,28 @@ describe('DcfMultiInputComponent', () => {
 
     fixture.componentRef.setInput('error', true);
     fixture.detectChanges();
+    const error = fixture.nativeElement.querySelector('ngx-decaf-field-error');
+    expect(error).toBeTruthy();
+    expect(error.textContent).toContain('One per line');
+    expect(elementWithClasses(multiInputTheme.hint)).toBeNull();
+  });
+
+  it('inside a crud-field host renders no own error and the rows still point at the shared error id', () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), { provide: DCF_CRUD_FIELD_HOST, useValue: {} }],
+      imports: [DcfMultiInputComponent, TranslateModule.forRoot()],
+    }).compileComponents();
+    fixture = TestBed.createComponent(DcfMultiInputComponent);
+    component = fixture.componentInstance;
+    fixture.componentRef.setInput('name', 'tags');
+    fixture.componentRef.setInput('hint', 'One per line');
+    fixture.componentRef.setInput('error', true);
+    fixture.detectChanges();
+
     expect(fixture.nativeElement.querySelector('ngx-decaf-field-error')).toBeNull();
-    expectSlotRendered(multiInputTheme.hint);
+    const input = rowInputs()[0];
+    expect(input.getAttribute('aria-describedby')).toContain('tags-error');
   });
 
   it('carries every ungated theme slot in the edit-branch DOM', () => {

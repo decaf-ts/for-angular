@@ -55,10 +55,11 @@ export abstract class DcfFormFieldDirective extends DcfBaseDirective {
 
   /**
    * @description Whether this instance is hosted inside a `DcfCrudFieldComponent`.
-   * @summary When true, the error message rendering is deferred to the crud-field (it owns the
-   * shared `ngx-decaf-field-error` block); the element only paints its error state and the aria
-   * attributes. `skipSelf` is required: the crud-field extends this directive and provides the
-   * token itself, so resolving on its own node would be circular.
+   * @summary When true, the element renders no own `ngx-decaf-field-error` block — the crud-field
+   * draws the shared error (and helper) with the same `<name>-error` id the element references
+   * through `aria-describedby`. Standalone, the element draws both itself. `skipSelf` is
+   * required: the crud-field extends this directive and provides the token itself, so resolving
+   * on its own node would be circular.
    */
   protected readonly inCrudField = Boolean(inject(DCF_CRUD_FIELD_HOST, { optional: true, skipSelf: true }));
 

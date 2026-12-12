@@ -62,8 +62,17 @@ component model stays numeric.
   (1 px `auto` in the current colour) and do not stack a ring on top of it.
 - The range track is FILLED: a `background-image` gradient covers the track with the primary
   color up to the thumb and the neutral palette after it, driven by the `--dcf-range-fill`
-  custom property computed from `value/min/max` (clamped 0-100%, `'0%'` when disabled or with
-  an empty range). Dark mode swaps the remainder color via `.dcf-palette-dark`. The
+  custom property computed from `effectiveValue/min/max` (clamped 0-100%, `'0%'` when disabled
+  or with an empty range). **The fill always matches the thumb the browser actually draws**:
+  with no value yet (an untouched CREATE record hydrates `value` with `undefined` over the
+  model default) or a `null`/non-numeric control value, the browser sanitizes the DOM value to
+  the range midpoint, and `effectiveValue` reports that same midpoint — fill and `aria-valuenow`
+  agree on first render, before any interaction. When a form control is bound (directly or
+  found through `resolvedFormGroup` by `[formControlName]`), a `valueChanges` mirror keeps the
+  fill reactive to caller-driven `patchValue`; the component never writes a value back, so an
+  untouched range keeps submitting none. In the form-group branch the template does NOT bind
+  `[value]` — the control owns the DOM value; the standalone branch keeps `[value]="value()"`.
+  Dark mode swaps the remainder color via `.dcf-palette-dark`. The
   `bg-gray-200 dark:bg-gray-700` utility classes stay only as a no-CSS-var fallback underneath.
 - The thumb is styled in SCSS for WebKit and Gecko. Its primary color uses the `primary-600`
   token, and its border follows the track palette.
@@ -79,9 +88,16 @@ component model stays numeric.
 - Preserve exactly the `small`, `default`, and `large` size names.
 - Keep both thumb pseudo-element rules; `appearance-none` removes the browser's default thumb.
 - Keep the dark thumb border under `.dcf-palette-dark`; the base directive owns dark-mode state.
+- Keep the no-value fill at the browser midpoint (`effectiveValue`): painting `0%` (or `NaN%`)
+  while the thumb sits at the midpoint is the 2026-12-11 defect this fixed — never compute the
+  fill from a raw `value()` that can be `undefined`.
+- Never write the resolved display value back into the model or the control from render-side
+  logic (`effectiveValue`/`fillPercent` are read-only): an untouched range must keep submitting
+  no value.
 
 ## Spec
 
 See [range.component.spec.ts](./range.component.spec.ts) for the rendered size/disabled theme
-slots, input and output synchronization, accessible naming, native disabled state, and dark
-palette class contract.
+slots, input and output synchronization, accessible naming, native disabled state, dark
+palette class contract, the midpoint fill while no value exists yet, and the form-control /
+form-group fill tracking (no invented values).

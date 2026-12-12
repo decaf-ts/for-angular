@@ -20,148 +20,88 @@
     </div>
   </div>
 } @else {
+  @if (label()) {
+    <ngx-decaf-label
+      [for]="inputId()"
+      [label]="label()"
+      [required]="required()"
+      [className]="className()"
+    />
+  }
+
   @if (resolvedFormGroup) {
-    @if (label()) {
-      <ngx-decaf-label
-        [for]="inputId()"
-        [label]="label()"
-        [required]="required()"
-        [className]="className()"
-      />
-    }
-    <div
-      [class]="theme.group.form"
-      [formGroup]="resolvedFormGroup"
-      #container
-    >
-      <div [class]="theme.inputWrap">
-        <input
-          [type]="type()"
-          [id]="inputId()"
-          [name]="name()"
-          [placeholder]="placeholder() ? (placeholder() | translate) : ''"
-          [value]="value() ?? ''"
-          [min]="min() || null"
-          [max]="max() || null"
-          [step]="step() ?? null"
-          [attr.minlength]="minlength() ?? null"
-          [attr.maxlength]="maxlength() ?? null"
-          [pattern]="pattern() ?? ''"
-          [autocomplete]="autocomplete()"
-          [attr.inputmode]="inputmode() || null"
-          [spellcheck]="spellcheck()"
-          [attr.readonly]="readonly() ? true : null"
-          [ngClass]="elementClass"
-          (input)="handleInput($event)"
-          (change)="handleChange($event)"
-          (blur)="handleBlur($event)"
-          (focus)="handleFocus($event)"
-          [formControlName]="name()"
-          [attr.aria-invalid]="error() ? true : null"
-          [attr.aria-describedby]="describedBy()"
-        />
-
-        @if (
-          (clearInput() || (!required() && value())) &&
-          value() &&
-          !disabled() &&
-          !readonly()
-        ) {
-          <button
-            type="button"
-            (click)="handleClearValue($event)"
-            [class]="theme.clearButton"
-            [attr.aria-label]="'component.input_field.clear' | translate"
-          >
-            <ngx-decaf-icon
-              name="x"
-              [size]="18"
-              [class]="theme.clearIcon"
-            />
-          </button>
-        }
-      </div>
-
-      @if (hint() || helperText()) {
-        <p [class]="theme.hint">
-          {{ hint() || helperText() | translate }}
-        </p>
-      }
-
-      @if (getErrors(container)) {
-        <!-- error message is rendered by ngx-decaf-crud-field; keeps error() signal fresh for styling -->
-      }
+    <div [class]="theme.group.form" [formGroup]="resolvedFormGroup">
+      <ng-container [ngTemplateOutlet]="fieldBody" />
     </div>
   } @else {
-    @if (label()) {
-      <ngx-decaf-label
-        [for]="inputId()"
-        [label]="label()"
-        [required]="required()"
-        [className]="className()"
-      />
-    }
-    <div
-      [class]="theme.group.standalone"
-      #container
-    >
-      <div [class]="theme.inputWrap">
-        <input
-          [type]="type()"
-          [id]="inputId()"
-          [name]="name()"
-          [placeholder]="placeholder() ? (placeholder() | translate) : ''"
-          [value]="value() ?? ''"
-          [min]="min() || null"
-          [max]="max() || null"
-          [step]="step() ?? null"
-          [attr.minlength]="minlength() ?? null"
-          [attr.maxlength]="maxlength() ?? null"
-          [pattern]="pattern() ?? ''"
-          [autocomplete]="autocomplete()"
-          [attr.inputmode]="inputmode() || null"
-          [spellcheck]="spellcheck()"
-          [attr.readonly]="readonly() ? true : null"
-          [ngClass]="elementClass"
-          (input)="handleInput($event)"
-          (change)="handleChange($event)"
-          (blur)="handleBlur($event)"
-          (focus)="handleFocus($event)"
-          [disabled]="disabled()"
-          [attr.aria-invalid]="error() ? true : null"
-          [attr.aria-describedby]="describedBy()"
-        />
-
-        @if (
-          (clearInput() || (!required() && value())) &&
-          value() &&
-          !disabled() &&
-          !readonly()
-        ) {
-          <button
-            type="button"
-            (click)="handleClearValue($event)"
-            [class]="theme.clearButton"
-            [attr.aria-label]="'component.input_field.clear' | translate"
-          >
-            <ngx-decaf-icon
-              name="x"
-              [size]="18"
-              [class]="theme.clearIcon"
-            />
-          </button>
-        }
-      </div>
-
-      @if (hint() || helperText()) {
-        <p [class]="theme.hint">
-          {{ hint() || helperText() | translate }}
-        </p>
-      }
-
-      @if (getErrors(container)) {
-        <!-- error message is rendered by ngx-decaf-crud-field; keeps error() signal fresh for styling -->
-      }
+    <div [class]="theme.group.standalone">
+      <ng-container [ngTemplateOutlet]="fieldBody" />
     </div>
   }
 }
+
+<!-- Shared body of both wrappers: one input, its clear button and the message lines.
+     `formControlName` cannot live here (a shared ng-template resolves its parent
+     ControlContainer at the DECLARATION site, NG01050); the input binds the standalone
+     `[formControl]` directive to the component-resolved control instead. -->
+<ng-template #fieldBody>
+  <div [class]="theme.inputWrap">
+    <input
+      [type]="type()"
+      [id]="inputId()"
+      [name]="name()"
+      [placeholder]="placeholder() ? (placeholder() | translate) : ''"
+      [value]="value() ?? ''"
+      [min]="min() || null"
+      [max]="max() || null"
+      [step]="step() ?? null"
+      [attr.minlength]="minlength() ?? null"
+      [attr.maxlength]="maxlength() ?? null"
+      [pattern]="pattern() ?? ''"
+      [autocomplete]="autocomplete()"
+      [attr.inputmode]="inputmode() || null"
+      [spellcheck]="spellcheck()"
+      [attr.readonly]="readonly() ? true : null"
+      [ngClass]="elementClass"
+      [formControl]="resolvedControl()"
+      (input)="handleInput($event)"
+      (change)="handleChange($event)"
+      (blur)="handleBlur($event)"
+      (focus)="handleFocus($event)"
+      [attr.aria-invalid]="error() ? true : null"
+      [attr.aria-describedby]="describedBy()"
+    />
+
+    @if (
+      (clearInput() || (!required() && value())) &&
+      value() &&
+      !disabled() &&
+      !readonly()
+    ) {
+      <button
+        type="button"
+        (click)="handleClearValue($event)"
+        [class]="theme.clearButton"
+        [attr.aria-label]="'component.input_field.clear' | translate"
+      >
+        <ngx-decaf-icon
+          name="x"
+          [size]="18"
+          [class]="theme.clearIcon"
+        />
+      </button>
+    }
+  </div>
+
+  @if (error() && !inCrudField) {
+    <ngx-decaf-field-error
+      [error]="getErrors() || errorMessage || ''"
+      [errorId]="name() + '-error'"
+    />
+  }
+  @if (hint() || helperText()) {
+    <p [class]="theme.hint" [attr.id]="name() + '-helper'">
+      {{ hint() || helperText() | translate }}
+    </p>
+  }
+</ng-template>

@@ -7,7 +7,7 @@ touching the component internals.
 
 Multi-line text input form element built on a native `<textarea>`. Extends
 `DcfFormFieldDirective` (hence `DcfBaseDirective`), with rows/cols sizing, an inline clear
-button, a hint line, and reactive value sync. Registered with the Decaf engine
+button, error-aware hint styling, and reactive value sync. Registered with the Decaf engine
 via `@Dynamic()`.
 
 ## Consumer API
@@ -29,7 +29,7 @@ via `@Dynamic()`.
   [inputmode]="'text'"
   [autocomplete]="'off'"
   [clearInput]="true"                  <!-- force the inline clear button -->
-  [hint]="'errors.maxChars'"           <!-- or helperText -->
+  [hint]="'errors.maxChars'"           <!-- or helperText; styled red when error() -->
   (inputEvent)="onInput($event)"       <!-- per-keystroke { value, event } -->
   (changeEvent)="onChange($event)"     <!-- committed { value, event } -->
   (blurEvent)="onBlur($event)"
@@ -65,10 +65,11 @@ export class DcfTextAreaComponent extends DcfFormFieldDirective { ... }
 - **Clear button**: shown when a value is present and the control is editable and either
   `clearInput` is true or the field is not required. Inherited `handleClearValue` sets
   `value` to `undefined` and the control to `null`.
-- **Hint / error message**: the hint uses `theme.hint`. No error message is rendered by this element: inside a CRUD field
-  `ngx-decaf-crud-field` shows it, standalone nothing is shown. The hint stays visible
-  while `error()` is set. The `error` signal is kept
-  fresh by the template calling `getErrors(container)`. Standalone in error the control also carries no `aria-describedby="<name>-error"` reference: the id exists only while the crud-field renders the error element (`inCrudField`), so a standalone reference would dangle (BUG-11-12-2026-06).
+- **Hint / error message**: the neutral hint uses `theme.hint`; while `error() &&
+!inCrudField` the shared `ngx-decaf-field-error` renders the message instead, so the
+  text is identical to every other form element (palette and weight included). Inside a
+  CRUD field the message belongs to `ngx-decaf-crud-field`. The `error` signal is kept
+  fresh by the template calling `getErrors(container)`.
 - **State styling**: the textarea carries `elementClass` — `formFieldTheme` base plus
   disabled/error/success/default derived from control status (e.g. disabled yields
   `cursor-not-allowed`).
@@ -80,8 +81,8 @@ export class DcfTextAreaComponent extends DcfFormFieldDirective { ... }
 ## Gotchas (do not regress)
 
 - **Keep the `getErrors(container)` template call** even though its block is empty: it is
-  the reactive trigger that keeps the `error()` signal (and therefore the textarea
-  border state) in sync with control validity. Removing it silently kills error
+  the reactive trigger that keeps the `error()` signal (and therefore the hint palette and
+  textarea border state) in sync with control validity. Removing it silently kills error
   styling.
 - **The clear button hides for required fields with a value** unless `clearInput` is set —
   that condition (`(clearInput() || (!required() && value())) && value()`) is intentional;

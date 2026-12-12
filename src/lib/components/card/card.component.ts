@@ -20,6 +20,7 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { DcfBaseDirective } from '../../directives/base/base.directive';
 import { Dynamic } from '../../engine/decorators';
 import { NgxMediaService } from '../../services/media/media.service';
 import { AngularEngineKeys } from '../../shared/constants';
@@ -163,13 +164,7 @@ export class DcfCardTitleComponent implements IDecafComponent {
     }`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class DcfCardDescriptionComponent implements IDecafComponent {
-  /**
-   * @description Additional classes appended to the description.
-   * @summary Lets callers extend the generated utility classes without replacing them.
-   */
-  className = input<string>('');
-
+export class DcfCardDescriptionComponent extends DcfBaseDirective {
   /**
    * @description Description text as an input, for hosts with no template to project into.
    * @summary When it holds a non-empty string (or array of strings, one block line per item) it replaces the projected content. Parsed as HTML and sanitized by
@@ -185,7 +180,9 @@ export class DcfCardDescriptionComponent implements IDecafComponent {
    * and the result is sanitized HTML; when false (default) items render verbatim.
    * @default false
    */
-  translatable = input<boolean>(false);
+  override readonly translatable = input(false, {
+    transform: (value: boolean | undefined) => value ?? false,
+  });
 
   /**
    * @description Non-empty `content` items, one per rendered line.
@@ -241,6 +238,7 @@ export class DcfCardComponent implements IDecafComponent {
    * @summary When non-empty, renders the header block with this text and the optional description.
    */
   title = input<string>('');
+  
   /**
    * @description Muted paragraph rendered under the title.
    * @summary Only rendered together with a non-empty `title`, mirroring the upstream layout.

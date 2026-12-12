@@ -3,6 +3,7 @@ import { FormControl } from '@angular/forms';
 import { provideRouter } from '@angular/router';
 import { DcfFileInputComponent } from './file-input.component';
 import { TranslateModule } from '@ngx-translate/core';
+import { DCF_CRUD_FIELD_HOST } from '../../../shared/tokens';
 import { InputComponentErrors } from '../../../shared/constants';
 import { DcfFormFieldDirective } from '../../../directives/form-field/form-field.directive';
 import { afterEach, vi } from 'vitest';
@@ -220,5 +221,44 @@ describe('DcfFileInputComponent', () => {
       fixture.detectChanges();
       expectSlotRendered(fileInputTheme.hint);
     });
+  });
+
+  it('standalone in error renders one shared field error and the input points at its id', () => {
+    fixture.componentRef.setInput('hint', 'Some hint');
+    fixture.componentRef.setInput('error', true);
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    const errors = root.querySelectorAll('ngx-decaf-field-error');
+    expect(errors.length, 'exactly one own error element').toBe(1);
+    expect(root.querySelector('[id="upload-error"]')).toBeTruthy();
+    expect(errors[0].textContent).toContain('Some hint');
+    const input = root.querySelector('input[type="file"]') as HTMLInputElement;
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+    expect(input.getAttribute('aria-describedby')).toContain('upload-error');
+  });
+
+  it('inside a crud-field host renders no own error and still points at the shared error id', () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), { provide: DCF_CRUD_FIELD_HOST, useValue: {} }],
+      imports: [DcfFileInputComponent, TranslateModule.forRoot()],
+    }).compileComponents();
+    fixture = TestBed.createComponent(DcfFileInputComponent);
+    fixture.componentRef.setInput('name', 'upload');
+    fixture.componentRef.setInput('hint', 'Some hint');
+    fixture.componentRef.setInput('error', true);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('ngx-decaf-field-error')).toBeNull();
+    const input = fixture.nativeElement.querySelector('input[type="file"]') as HTMLInputElement;
+    expect(input.getAttribute('aria-describedby')).toContain('upload-error');
+  });
+
+  it('without an error shows the hint and renders no error element', () => {
+    fixture.componentRef.setInput('hint', 'PDF up to 1MB');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('ngx-decaf-field-error')).toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('PDF up to 1MB');
   });
 });

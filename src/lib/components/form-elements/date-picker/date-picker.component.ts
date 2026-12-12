@@ -27,6 +27,7 @@ import { Dynamic } from '../../../engine/decorators';
 import { DcfFormFieldDirective } from '../../../directives/form-field/form-field.directive';
 
 import { DcfIconComponent } from '../../icon/icon.component';
+import { DcfFieldErrorComponent } from '../error-message/error.component';
 import { DcfLabelComponent } from '../label/label.component';
 import { datePickerTheme } from './theme';
 import type { IDatePickerTheme } from './theme';
@@ -59,6 +60,7 @@ import type { IDatePickerTheme } from './theme';
     ReactiveFormsModule,
     TranslateModule,
     DcfLabelComponent,
+    DcfFieldErrorComponent,
     DcfIconComponent,
   ],
   templateUrl: './date-picker.component.html',
@@ -292,9 +294,9 @@ export class DcfDatePickerComponent extends DcfFormFieldDirective implements Aft
     visible.readOnly = this.readonly();
     visible.required = this.required() ?? false;
 
-    // The `<name>-error` id exists only while the field is hosted in a crud-field (which owns the
-    // shared error element); standalone the component renders no message, so the reference is omitted.
-    const describedBy = this.error() && this.inCrudField ? `${this.name()}-error` : null;
+    // The `<name>-error` id is rendered by this component's own error element (standalone) or by
+    // the hosting crud-field (wrapped), so it exists whenever `error()` is true.
+    const describedBy = this.error() ? `${this.name()}-error` : null;
     const attributes: Record<string, string | null> = {
       'aria-invalid': this.error() ? 'true' : null,
       'aria-describedby': describedBy,

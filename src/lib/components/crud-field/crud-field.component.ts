@@ -72,8 +72,8 @@ import type { ICrudFieldTheme } from './theme';
 export class DcfCrudFieldComponent extends DcfFormFieldDirective implements OnInit {
   /**
    * @description Template class slots of the crud field component.
-   * @summary Carries the theme map consumed by the template (the field wrapper and the visually
-   * hidden accessibility label).
+   * @summary Carries the theme map consumed by the template (the field wrapper, the helper
+   * text below the field and the visually hidden accessibility label).
    *
    * @type {ICrudFieldTheme}
    * @memberOf DcfCrudFieldComponent

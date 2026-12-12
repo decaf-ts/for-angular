@@ -6,11 +6,8 @@
     >
       {{ label() | translate }}
       @if (required()) {
-        <span
-          [class]="requiredMarkClass"
-          aria-hidden="true"
-          >*</span
-        >
+        <!-- @prettier-ignore -->
+        <span [class]="requiredMarkClass" aria-hidden="true">*</span>
       }
     </label>
   }
@@ -27,13 +24,12 @@
         [min]="min()"
         [max]="max()"
         [step]="step()"
-        [value]="value()"
         [disabled]="disabled()"
         [formControlName]="name()"
         [attr.aria-label]="
           label() ? null : ('component.range.aria_label' | translate)
         "
-        [attr.aria-valuenow]="value()"
+        [attr.aria-valuenow]="effectiveValue()"
         [attr.aria-invalid]="error() ? true : null"
         [attr.aria-describedby]="error() ? name() + '-error' : null"
         [class]="elementClass"
@@ -59,7 +55,7 @@
       [attr.aria-label]="
         label() ? null : ('component.range.aria_label' | translate)
       "
-      [attr.aria-valuenow]="value()"
+      [attr.aria-valuenow]="effectiveValue()"
       [attr.aria-invalid]="error() ? true : null"
       [attr.aria-describedby]="error() ? name() + '-error' : null"
       [class]="elementClass"

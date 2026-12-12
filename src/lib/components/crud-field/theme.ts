@@ -11,11 +11,17 @@
  * template so a rendered field can be asserted token-complete through the DOM.
  * @property {string} field - Wrapper of the whole field, carrying the test hooks and the
  * delegated child field.
+ * @property {string} [helper] - Helper text rendered below the field, styled like the
+ * unwrapped form elements' hint (`dcf-input-helper` hook kept for the global
+ * adjacent-sibling rules and the spec selectors). Optional: subclasses that override the
+ * theme with their own interface and do not render a helper (the cron selector field)
+ * omit the slot.
  * @interface ICrudFieldTheme
  * @memberOf module:lib/components/crud-field/theme
  */
 export interface ICrudFieldTheme {
   readonly field: string;
+  readonly helper?: string;
 }
 
 /**
@@ -28,4 +34,7 @@ export interface ICrudFieldTheme {
  */
 export const crudFieldTheme = {
   field: 'dcf-crud-field',
+  // same classes as inputFieldTheme.hint; deliberately duplicated (no import of the
+  // input theme) so the wrapped helper looks exactly like the unwrapped one.
+  helper: 'dcf-input-helper mt-1 text-xs text-gray-500 dark:text-gray-400',
 } as const satisfies ICrudFieldTheme;

@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { FormControl, FormGroup } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { WindowColorSchemes } from '../../../shared';
 import { DCF_CRUD_FIELD_HOST } from '../../../shared/tokens';
@@ -171,6 +172,53 @@ describe('DcfRangeComponent', () => {
     fixture.componentRef.setInput('value', 80);
     fixture.detectChanges();
     expect(input.style.getPropertyValue('--dcf-range-fill')).toBe('0%');
+  });
+
+  it('paints the browser-default midpoint fill while no value exists yet (untouched CREATE)', () => {
+    // The renderer hydrates `value` with the record property (undefined on an empty CREATE):
+    // the browser sanitizes the invalid DOM value to the range midpoint, so the painted fill
+    // and aria-valuenow must report that same midpoint until the first interaction.
+    fixture.componentRef.setInput('value', undefined);
+    fixture.detectChanges();
+    const input = rangeInput();
+    expect(input.style.getPropertyValue('--dcf-range-fill')).toBe('50%');
+    expect(input.getAttribute('aria-valuenow')).toBe('50');
+
+    input.value = '20';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(input.style.getPropertyValue('--dcf-range-fill')).toBe('20%');
+    expect(input.getAttribute('aria-valuenow')).toBe('20');
+  });
+
+  it('follows a bound form control without ever writing a value into it', () => {
+    const control = new FormControl<number | null>(null);
+    component.formControl.set(control);
+    fixture.detectChanges();
+
+    // A null control makes the browser draw the thumb at the midpoint: the fill matches it.
+    expect(rangeInput().style.getPropertyValue('--dcf-range-fill')).toBe('50%');
+    expect(component.value()).toBe(0); // the model stays untouched
+
+    control.setValue(30);
+    fixture.detectChanges();
+    expect(rangeInput().style.getPropertyValue('--dcf-range-fill')).toBe('30%');
+    expect(control.value).toBe(30); // only the caller wrote to the control
+  });
+
+  it('keeps the fill on the midpoint for an empty control in the form-group branch and tracks patchValue', () => {
+    const group = new FormGroup({ volume: new FormControl<number | null>(null) });
+    fixture.componentRef.setInput('formGroup', group);
+    fixture.detectChanges();
+
+    const input = rangeInput();
+    expect(input.style.getPropertyValue('--dcf-range-fill')).toBe('50%');
+    expect(group.get('volume')?.value).toBeNull(); // nothing invented on first render
+
+    group.patchValue({ volume: 30 });
+    fixture.detectChanges();
+    expect(input.style.getPropertyValue('--dcf-range-fill')).toBe('30%');
+    expect(input.getAttribute('aria-valuenow')).toBe('30');
   });
 
   it('renders the live value readout when enabled and keeps it in sync with the model', () => {

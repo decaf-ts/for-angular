@@ -496,6 +496,16 @@ describe('DcfCrudFieldComponent', () => {
       fixture.detectChanges();
       expectSlotRendered(crudFieldTheme.field);
     });
+
+    it('renders the helper slot', () => {
+      fixture.componentRef.setInput('name', 'username');
+      fixture.componentRef.setInput('type', 'text');
+      fixture.componentRef.setInput('parentForm', new FormGroup({ username: new FormControl('x') }));
+      fixture.componentRef.setInput('label', 'Username');
+      fixture.componentRef.setInput('helperText', 'Helpful guidance');
+      fixture.detectChanges();
+      expectSlotRendered(crudFieldTheme.helper);
+    });
   });
 
   describe('error announcement contract (S4)', () => {
@@ -536,6 +546,64 @@ describe('DcfCrudFieldComponent', () => {
     it('renders exactly one error message for a hosted input', () => {
       renderInvalid(new FormGroup({ username: new FormControl('', [Validators.required]) }));
       expect(fixture.nativeElement.querySelectorAll('ngx-decaf-field-error')).toHaveLength(1);
+    });
+
+    it('shows the error and the helper together while invalid, only the helper once valid', () => {
+      fixture.componentRef.setInput('helperText', 'Helpful guidance');
+      const formGroup = new FormGroup({ username: new FormControl('', [Validators.required]) });
+      renderInvalid(formGroup);
+
+      expect(fixture.nativeElement.querySelectorAll('ngx-decaf-field-error')).toHaveLength(1);
+      const invalidHelpers = fixture.nativeElement.querySelectorAll('p.dcf-input-helper');
+      expect(invalidHelpers).toHaveLength(1);
+      expect(invalidHelpers[0].textContent.trim()).toBe('Helpful guidance');
+
+      formGroup.get('username')!.setValue('valid value');
+      fixture.detectChanges();
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelector('ngx-decaf-field-error')).toBeNull();
+      const helpers = fixture.nativeElement.querySelectorAll('p.dcf-input-helper');
+      expect(helpers).toHaveLength(1);
+      expect(helpers[0].textContent.trim()).toBe('Helpful guidance');
+    });
+
+    it('inner input references the crud-field helper id while the helper renders', () => {
+      fixture.componentRef.setInput('helperText', 'Helpful guidance');
+      const formGroup = new FormGroup({ username: new FormControl('', [Validators.required]) });
+      renderInvalid(formGroup);
+
+      const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+      // same order wrapped and unwrapped: caller ids, then the error id, then the helper id
+      expect(input.getAttribute('aria-describedby')).toBe('username-error username-helper');
+      expect(fixture.nativeElement.querySelector('[id="username-helper"]')).toBeTruthy();
+      expect(fixture.nativeElement.querySelector('[id="username-error"]')).toBeTruthy();
+
+      formGroup.get('username')!.setValue('valid value');
+      fixture.detectChanges();
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelector('ngx-decaf-field-error')).toBeNull();
+      expect(input.getAttribute('aria-describedby')).toBe('username-helper');
+      expect(fixture.nativeElement.querySelector('[id="username-helper"]')).toBeTruthy();
+    });
+
+    it('replaces the message when the failing validator changes while the field stays invalid', () => {
+      const formGroup = new FormGroup({
+        username: new FormControl('', [Validators.required, Validators.maxLength(3)]),
+      });
+      renderInvalid(formGroup);
+      const first = fixture.nativeElement.querySelector('[role="alert"]').textContent.trim();
+      expect(first).toContain('required');
+
+      formGroup.get('username')!.setValue('too long');
+      fixture.componentRef.setInput('label', 'Username again'); // marks the OnPush wrapper for check
+      fixture.detectChanges();
+
+      const alerts = fixture.nativeElement.querySelectorAll('[role="alert"]');
+      expect(alerts).toHaveLength(1);
+      expect(alerts[0].textContent.trim()).toContain('maxlength');
+      expect(alerts[0].textContent.trim()).not.toBe(first);
     });
 
     it('no error no aria: attributes are absent once the control is valid (C12)', () => {
