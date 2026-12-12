@@ -56,7 +56,7 @@ Outside this repo: `/home/demerson/development/saaskit/utils` has uncommitted ru
 
 Owner decisions pending:
 
-- (a) Keep or git-ignore screenshot folders. The two newest folders are untracked; earlier ones are already committed. Also write the save-location rule.
+- (a) Decided 2026-12-12: screenshots are never committed and never git-ignored (see `AGENTS.md`, Working Rules). Open: whether to remove the already committed `*-shots` folders from git.
 - (b) Offcanvas: slot names; outside click ignored in push mode; fullscreen uses the Popover top layer (body overlays paint under it).
 - (c) Grid directive: where to wire it (no library template has a static `dcf-grid` class).
 - (d) Browser checks and other flagged decisions: see `workdocs/ai/reports/browser-validation-2026-12-12.md`.

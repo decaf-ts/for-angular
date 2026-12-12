@@ -189,6 +189,8 @@ TODO format:
 
 ## Working Rules
 
+- **Screenshots are never committed and never git-ignored** (owner rule 2026-12-12): save proof shots under
+  `workdocs/ai/reports/<task>-shots/` and leave them untracked. Include this rule in every delegation prompt.
 - Confirm the working directory before creating or modifying files.
 - **Test server — strict rule, no exceptions.** Start it only with `npm start` (port 8110). Never run
   `ng serve` directly and never start a second server on another port. Before running `npm start`,
