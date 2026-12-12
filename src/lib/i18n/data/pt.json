@@ -952,6 +952,11 @@
         "button": "Limpar pesquisa"
       }
     },
+    "offcanvas": {
+      "close": "Fechar",
+      "label": "Painel",
+      "empty": "Ainda sem conteúdo"
+    },
     "pagination": {
       "resume": "A mostrar página <span class=\"font-bold\">{0} de {1}</span>",
       "next": "Seguinte",

@@ -1,0 +1,608 @@
+/**
+ * @module lib/components/offcanvas/offcanvas.component
+ * @description Tailwind-only side panel (offcanvas) library component.
+ * @summary Exposes {@link DcfOffcanvasComponent}, a standalone `ngx-decaf-offcanvas` panel
+ * modelled on the UIkit Offcanvas: anchored to the left or right viewport edge, presented in
+ * `slide`, `push` or `none` mode, optionally behind a page mask, closed by its header button, the
+ * Escape key or a click outside. Content is projected (`ng-content` plus the `offcanvasHeader` and
+ * `offcanvasFooter` slots) or rendered through `ngx-decaf-renderer` by `tag` or `model`. No Ionic
+ * overlay, `ion-modal` or `ion-menu` is involved: the component only animates its own subtree.
+ */
+
+import type { AfterContentChecked, ElementRef, WritableSignal } from '@angular/core';
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  inject,
+  input,
+  model,
+  output,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
+import { DcfBaseDirective } from '../../directives/base/base.directive';
+import { Dynamic } from '../../engine/decorators';
+import type { KeyValue } from '../../shared/types';
+import { DcfButtonComponent } from '../button/button.component';
+import { DcfIconComponent } from '../icon/icon.component';
+import { DcfRendererComponent } from '../renderer/renderer.component';
+import type { IOffcanvasTheme, OffcanvasMode, OffcanvasSide } from './theme';
+import { offcanvasTheme } from './theme';
+
+/** Selector of the focusable elements honoured by the focus-in and Tab containment logic. */
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+/**
+ * @description Tailwind-only offcanvas side panel.
+ * @summary Anchors a panel to the left or right edge of the viewport (`slide`/`none`) or keeps it
+ * in flow so a flex sibling is pushed by layout reflow (`push`). The component never writes to
+ * `body`, `html` or any element outside its own subtree except the scroll lock the overlay mode
+ * documents in its README. Two-way `isOpen`, `open()`/`close()`/`toggle()` and the
+ * `willOpenEvent`/`openEvent`/`willCloseEvent`/`closeEvent` lifecycle outputs drive it.
+ * @class DcfOffcanvasComponent
+ * @extends {DcfBaseDirective}
+ * @example
+ * ```html
+ * <ngx-decaf-offcanvas [(isOpen)]="menuOpen" side="left" mode="slide" [overlay]="true" title="Filters">
+ *   <form offcanvasFooter><button type="button" (click)="menuOpen = false">Apply</button></form>
+ * </ngx-decaf-offcanvas>
+ * ```
+ */
+@Dynamic()
+@Component({
+  selector: 'ngx-decaf-offcanvas',
+  templateUrl: './offcanvas.component.html',
+  styleUrl: './offcanvas.component.scss',
+  standalone: true,
+  imports: [TranslatePipe, DcfButtonComponent, DcfIconComponent, DcfRendererComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class DcfOffcanvasComponent extends DcfBaseDirective implements AfterContentChecked {
+  /**
+   * @description Template class slots of the offcanvas component.
+   * @summary Carries the theme map consumed by the template (positioning root, mask, panel and
+   * its transform states, header, body, footer and empty message).
+   * @type {IOffcanvasTheme}
+   * @memberOf DcfOffcanvasComponent
+   */
+  protected override get theme(): IOffcanvasTheme {
+    return offcanvasTheme;
+  }
+
+  /**
+   * @description Open state of the panel.
+   * @summary Two-way model with the same name the modal uses; `open()`, `close()` and `toggle()`
+   * write it, and the mounting container may bind it directly.
+   * @type {ModelSignal<boolean>}
+   * @default false
+   */
+  readonly isOpen = model<boolean>(false);
+
+  /**
+   * @description Side the panel is anchored to.
+   * @summary Replaces the UIkit `flip` option. Only left and right placement exist.
+   * @type {'left' | 'right'}
+   * @default 'right'
+   */
+  readonly side = input<OffcanvasSide>('right');
+
+  /**
+   * @description Presentation mode.
+   * @summary `slide` fixes the panel over the page, `push` keeps it in flow and animates its
+   * width so a flex sibling is pushed by layout reflow, `none` fixes it with no transition.
+   * @type {OffcanvasMode}
+   * @default 'slide'
+   */
+  readonly mode = input<OffcanvasMode>('slide');
+
+  /**
+   * @description Whether a full-viewport page mask is rendered while the panel is open.
+   * @summary Never rendered in `push` mode, where the panel is in flow instead of over the page.
+   * @type {boolean}
+   * @default false
+   */
+  readonly overlay = input<boolean>(false);
+
+  /**
+   * @description Panel width.
+   * @summary Any CSS length; defaults to the sidebar width used by the kit. The panel is capped
+   * at the viewport width on small screens.
+   * @type {string}
+   * @default '290px'
+   */
+  readonly width = input<string>('290px');
+
+  /**
+   * @description Whether the Escape key closes the open panel.
+   * @type {boolean}
+   * @default true
+   */
+  readonly escClose = input<boolean>(true);
+
+  /**
+   * @description Whether an outside click closes the panel.
+   * @summary The close is armed on `pointerdown` and confirmed on the document `click` (bubble
+   * phase, after the target's own handlers) on the same target, so a drag never closes the
+   * panel and a clicked toggle control is not flipped back open. Never applies in `push` mode,
+   * where the panel is in flow and the user keeps working on the sibling content; Escape and the
+   * close button still close it there. With `overlay` the outside target is the mask.
+   * @type {boolean}
+   * @default true
+   */
+  readonly bgClose = input<boolean>(true);
+
+  /**
+   * @description Whether the header close button renders.
+   * @type {boolean}
+   * @default true
+   */
+  readonly showCloseButton = input<boolean>(true);
+
+  /**
+   * @description Selector of a component rendered inside the body through the renderer.
+   * @type {string | undefined}
+   */
+  readonly tag = input<string | undefined>();
+
+  /**
+   * @description Globals forwarded to the renderer content (`tag` or `model`).
+   * @type {ModelSignal<KeyValue | undefined>}
+   */
+  readonly globals = model<KeyValue | undefined>();
+
+  /**
+   * @description Emitted before the panel opens.
+   * @summary Not cancellable in this version: there is no cancelable output pattern in the kit.
+   * @type {OutputEmitterRef<void>}
+   */
+  readonly willOpenEvent = output<void>();
+
+  /**
+   * @description Emitted once the opening state has been applied.
+   * @summary The focus move is deferred one microtask (the closed panel is `inert` until the
+   * render pass removes it), so it lands right after this output.
+   * @type {OutputEmitterRef<void>}
+   */
+  readonly openEvent = output<void>();
+
+  /**
+   * @description Emitted before the panel closes.
+   * @summary Not cancellable in this version: there is no cancelable output pattern in the kit.
+   * @type {OutputEmitterRef<void>}
+   */
+  readonly willCloseEvent = output<void>();
+
+  /**
+   * @description Emitted once the closing state has been applied and focus returned.
+   * @type {OutputEmitterRef<void>}
+   */
+  readonly closeEvent = output<void>();
+
+  /**
+   * @description Overrides the inherited name so the component locale resolves to
+   * `component.offcanvas`.
+   * @type {InputSignal<string>}
+   */
+  override readonly name = input<string>('OffcanvasComponent');
+
+  /** @description Panel element that receives focus and contains the focus while open. */
+  private readonly panelRef = viewChild<ElementRef<HTMLElement>>('panel');
+
+  /** @description Body container scanned for projected content (empty-state detection). */
+  private readonly bodyContentRef = viewChild<ElementRef<HTMLElement>>('bodyContent');
+
+  /** @description Container of the `offcanvasHeader` projection slot. */
+  private readonly headerSlotRef = viewChild<ElementRef<HTMLElement>>('headerSlot');
+
+  /** @description Container of the `offcanvasFooter` projection slot. */
+  private readonly footerSlotRef = viewChild<ElementRef<HTMLElement>>('footerSlot');
+
+  /** @description Whether content was projected into the `offcanvasHeader` slot. */
+  private readonly hasProjectedHeader = signal<boolean>(false);
+
+  /** @description Whether content was projected into the `offcanvasFooter` slot. */
+  private readonly hasProjectedFooter = signal<boolean>(false);
+
+  /** @description Whether the header row renders (title, projected header or close button). */
+  protected readonly hasHeader = computed<boolean>(
+    () => this.title().length > 0 || this.showCloseButton() || this.hasProjectedHeader()
+  );
+
+  /** @description Whether the footer container renders projected content. */
+  protected readonly hasFooter = computed<boolean>(() => this.hasProjectedFooter());
+
+  /** @description Whether the page mask is active (overlay requested outside `push` mode). */
+  protected readonly hasOverlay = computed<boolean>(() => this.overlay() && this.mode() !== 'push');
+
+  /** @description Whether the panel is presented in flow (`push` mode). */
+  protected readonly isPush = computed<boolean>(() => this.mode() === 'push');
+
+  /** @description Resolved panel width. */
+  protected readonly panelWidth = computed<string>(() => this.width() || '290px');
+
+  /** @description Whether a projected body node exists (renderer content excluded). */
+  private readonly hasProjectedBody = signal<boolean>(false);
+
+  /** @description Whether the body shows the empty-content message. */
+  protected readonly isEmpty = computed<boolean>(() => !this.model() && !this.tag() && !this.hasProjectedBody());
+
+  /** @description Previous `body` inline overflow, restored when the scroll lock releases. */
+  private bodyOverflow: string | undefined;
+
+  /** @description Element that owned focus before the panel opened. */
+  private previousFocus: HTMLElement | null = null;
+
+  /** @description Last applied open state, so lifecycle outputs fire once per transition. */
+  private lastState: boolean | undefined;
+
+  /** @description Pointer-down target that armed the outside-click close. */
+  private pointerDownTarget: EventTarget | null = null;
+
+  /**
+   * @description Registers the document-level listeners and reacts to every open-state change.
+   * @summary Listeners are added after the first render and removed on destroy, together with
+   * any active scroll lock. The open-state effect runs the enter/leave sequence: lifecycle
+   * outputs, focus capture/restore, scroll lock and the panel focus move.
+   */
+  constructor() {
+    super();
+    const destroyRef = inject(DestroyRef);
+    const onKeydown = (event: KeyboardEvent): void => this.handleDocumentKeydown(event);
+    const onPointerDown = (event: PointerEvent): void => this.handleDocumentPointerDown(event);
+    const onClick = (event: MouseEvent): void => this.handleDocumentClick(event);
+    const onFocusIn = (event: FocusEvent): void => this.handleDocumentFocusIn(event);
+    afterNextRender(() => {
+      document.addEventListener('keydown', onKeydown);
+      document.addEventListener('pointerdown', onPointerDown);
+      document.addEventListener('click', onClick);
+      document.addEventListener('focusin', onFocusIn);
+      destroyRef.onDestroy(() => {
+        document.removeEventListener('keydown', onKeydown);
+        document.removeEventListener('pointerdown', onPointerDown);
+        document.removeEventListener('click', onClick);
+        document.removeEventListener('focusin', onFocusIn);
+        this.releaseScrollLock();
+      });
+    });
+    effect(() => {
+      const open = this.isOpen();
+      untracked(() => this.applyOpenState(open));
+    });
+  }
+
+  /**
+   * @description Root wrapper class set for the current side, mode and open state.
+   * @return {string} The composed root class string.
+   */
+  get rootClasses(): string {
+    const placement =
+      this.mode() === 'push' ? offcanvasTheme.rootPush[this.side()] : offcanvasTheme.rootPosition[this.side()];
+    const state = this.mode() === 'push' ? '' : offcanvasTheme.rootState[this.isOpen() ? 'open' : 'closed'];
+    return `${offcanvasTheme.root} ${placement} ${state} ${this.className()}`.trim();
+  }
+
+  /**
+   * @description Inline width of the root wrapper in `push` mode.
+   * @summary Animates from zero to the panel width so the sibling is pushed by reflow; `null`
+   * outside `push` mode.
+   * @return {string | null} The width value, or `null` when the panel is fixed.
+   */
+  get flowWidth(): string | null {
+    if (!this.isPush()) return null;
+    return this.isOpen() ? this.panelWidth() : '0px';
+  }
+
+  /**
+   * @description Page mask class set for the current open state.
+   * @return {string} The composed mask class string.
+   */
+  get maskClasses(): string {
+    return `${offcanvasTheme.mask} ${offcanvasTheme.maskState[this.isOpen() ? 'open' : 'closed']}`;
+  }
+
+  /**
+   * @description Panel class set for the current side, mode and open state.
+   * @return {string} The composed panel class string.
+   */
+  get panelClasses(): string {
+    const position = offcanvasTheme.panelPosition[this.side()];
+    const state =
+      this.mode() === 'push'
+        ? offcanvasTheme.panelPush
+        : offcanvasTheme.panelTransform[this.side()][this.isOpen() ? 'open' : 'closed'];
+    return `${offcanvasTheme.panel} ${position} ${state}`;
+  }
+
+  /**
+   * @description Opens the panel.
+   * @summary Writes the open state; the enter sequence (outputs, focus, scroll lock) runs from
+   * the state effect.
+   * @return {void}
+   */
+  open(): void {
+    this.isOpen.set(true);
+  }
+
+  /**
+   * @description Closes the panel.
+   * @summary Writes the closed state; the leave sequence (outputs, focus restore, scroll-lock
+   * release) runs from the state effect.
+   * @return {void}
+   */
+  close(): void {
+    this.isOpen.set(false);
+  }
+
+  /**
+   * @description Toggles the panel.
+   * @return {void}
+   */
+  toggle(): void {
+    this.isOpen.set(!this.isOpen());
+  }
+
+  /**
+   * @description Applies one open-state transition.
+   * @summary Emits the lifecycle outputs around the state change and performs focus capture and
+   * restoration plus the overlay scroll lock. The first observed state (`false` on mount) is a
+   * no-op so opening the page never emits close events.
+   * @param {boolean} open - The new open state.
+   * @return {void}
+   */
+  private applyOpenState(open: boolean): void {
+    if (open === this.lastState) return;
+    const first = this.lastState === undefined;
+    this.lastState = open;
+    if (open) {
+      this.willOpenEvent.emit();
+      this.captureFocus();
+      this.lockScroll();
+      this.schedulePanelFocus();
+      this.openEvent.emit();
+      return;
+    }
+    if (first) return;
+    this.willCloseEvent.emit();
+    this.releaseScrollLock();
+    this.restoreFocus();
+    this.closeEvent.emit();
+  }
+
+  /**
+   * @description Handles the document keydown: Escape close and overlay focus containment.
+   * @param {KeyboardEvent} event - The keydown event.
+   * @return {void}
+   */
+  private handleDocumentKeydown(event: KeyboardEvent): void {
+    if (!this.isOpen()) return;
+    if (event.key === 'Escape' && this.escClose()) {
+      event.preventDefault();
+      this.close();
+      return;
+    }
+    if (event.key !== 'Tab' || !this.hasOverlay()) return;
+    const panel = this.panelRef()?.nativeElement;
+    if (!panel) return;
+    const focusable = this.focusableElements(panel);
+    if (!focusable.length) {
+      event.preventDefault();
+      panel.focus({ preventScroll: true });
+      return;
+    }
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    const active = document.activeElement;
+    if (event.shiftKey && (active === first || active === panel)) {
+      event.preventDefault();
+      last.focus({ preventScroll: true });
+    } else if (!event.shiftKey && active === last) {
+      event.preventDefault();
+      first.focus({ preventScroll: true });
+    }
+  }
+
+  /**
+   * @description Whether an outside interaction may close the panel.
+   * @summary False with `bgClose` off and always false in `push` mode, where the panel is part of
+   * the layout and the user keeps working on the sibling content.
+   * @return {boolean} True when an outside click is allowed to close the panel.
+   */
+  private canCloseOnOutside(): boolean {
+    return this.bgClose() && !this.isPush();
+  }
+
+  /**
+   * @description Arms the outside-click close on `pointerdown`.
+   * @summary Only a press that starts outside the panel while it is open can arm the close; the
+   * matching `click` confirms it. Nothing is armed in `push` mode or with `bgClose` off.
+   * @param {PointerEvent} event - The pointerdown event.
+   * @return {void}
+   */
+  private handleDocumentPointerDown(event: PointerEvent): void {
+    this.pointerDownTarget = null;
+    const panel = this.panelRef()?.nativeElement;
+    const target = event.target;
+    if (!this.isOpen() || !this.canCloseOnOutside() || !panel || !(target instanceof Node) || panel.contains(target)) {
+      return;
+    }
+    this.pointerDownTarget = target;
+  }
+
+  /**
+   * @description Confirms the outside-click close on the document `click`.
+   * @summary The bubble-phase `click` runs after the target's own handlers, so a toggle control
+   * that opens or closes the panel itself is never flipped back. Closes only when the panel is
+   * still open, the click landed on the target that armed the check and the browser did not
+   * cancel the event; a drag (press on one element, release on another) never matches the armed
+   * target and therefore never closes.
+   * @param {MouseEvent} event - The click event.
+   * @return {void}
+   */
+  private handleDocumentClick(event: MouseEvent): void {
+    const armed = this.pointerDownTarget;
+    this.pointerDownTarget = null;
+    const panel = this.panelRef()?.nativeElement;
+    if (!armed || !this.isOpen() || !this.canCloseOnOutside() || event.defaultPrevented) return;
+    if (event.target !== armed || !panel || (event.target instanceof Node && panel.contains(event.target))) return;
+    this.close();
+  }
+
+  /**
+   * @description Pulls focus back into the panel when the overlay is on.
+   * @param {FocusEvent} event - The focusin event.
+   * @return {void}
+   */
+  private handleDocumentFocusIn(event: FocusEvent): void {
+    if (!this.isOpen() || !this.hasOverlay()) return;
+    const panel = this.panelRef()?.nativeElement;
+    const target = event.target;
+    if (!panel || !(target instanceof Node) || panel.contains(target)) return;
+    this.focusPanel();
+  }
+
+  /**
+   * @description Defers the focus move until the change-detection pass has removed `inert`.
+   * @summary The open-state effect runs inside the render pass, when the closed panel still
+   * carries `inert`; a browser refuses to focus inside an inert subtree, so the move waits one
+   * microtask, after the DOM update.
+   * @return {void}
+   */
+  private schedulePanelFocus(): void {
+    queueMicrotask(() => {
+      if (this.isOpen() && !this.isDestroyed) this.focusPanel();
+    });
+  }
+
+  /**
+   * @description Moves focus into the panel: first `autofocus` element, else the first focusable
+   * element, else the panel itself.
+   * @return {void}
+   */
+  private focusPanel(): void {
+    const panel = this.panelRef()?.nativeElement;
+    if (!panel) return;
+    const autofocus = panel.querySelector<HTMLElement>('[autofocus]');
+    const target = autofocus ?? this.focusableElements(panel)[0] ?? panel;
+    if (document.activeElement !== target) target.focus({ preventScroll: true });
+  }
+
+  /**
+   * @description Returns every focusable descendant of a container.
+   * @param {HTMLElement} root - Container to scan.
+   * @return {HTMLElement[]} Focusable elements in document order.
+   */
+  private focusableElements(root: HTMLElement): HTMLElement[] {
+    return Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
+      (element) => element.tabIndex >= 0 && !element.hasAttribute('inert')
+    );
+  }
+
+  /**
+   * @description Remembers the element that owned focus before the panel opened.
+   * @return {void}
+   */
+  private captureFocus(): void {
+    this.previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  }
+
+  /**
+   * @description Restores focus to the element that owned it before opening, when appropriate.
+   * @summary Focus returns to the opener only when it is still inside the panel, on the panel
+   * itself, or nowhere (`document.body` / no active element). When the user already moved focus
+   * to an element outside the panel (for example the control they clicked to close it), that
+   * focus is left where it is.
+   * @return {void}
+   */
+  private restoreFocus(): void {
+    const element = this.previousFocus;
+    this.previousFocus = null;
+    if (!element || !document.contains(element)) return;
+    const panel = this.panelRef()?.nativeElement;
+    const active = document.activeElement;
+    const focusInPanel = !!panel && !!active && (active === panel || panel.contains(active));
+    const focusNowhere = !active || active === document.body;
+    if (!focusInPanel && !focusNowhere) return;
+    element.focus({ preventScroll: true });
+  }
+
+  /**
+   * @description Locks page scrolling while the overlay mask is active.
+   * @summary No scroll-lock helper exists in the kit, so the body inline `overflow` is set and
+   * restored byte-for-byte; the deviation is documented in the component README.
+   * @return {void}
+   */
+  private lockScroll(): void {
+    if (!this.hasOverlay() || typeof document === 'undefined') return;
+    this.bodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+  }
+
+  /**
+   * @description Restores the body inline overflow captured by {@link lockScroll}.
+   * @return {void}
+   */
+  private releaseScrollLock(): void {
+    if (this.bodyOverflow === undefined || typeof document === 'undefined') return;
+    document.body.style.overflow = this.bodyOverflow;
+    this.bodyOverflow = undefined;
+  }
+
+  /**
+   * @description Synchronizes the projected-body detection after Angular content checks.
+   * @return {void}
+   */
+  ngAfterContentChecked(): void {
+    this.syncProjectedBody();
+    this.syncProjectedSlot(this.headerSlotRef()?.nativeElement, this.hasProjectedHeader);
+    this.syncProjectedSlot(this.footerSlotRef()?.nativeElement, this.hasProjectedFooter);
+  }
+
+  /**
+   * @description Detects projected content inside one named slot container.
+   * @param {HTMLElement | undefined} container - Slot container to scan.
+   * @param {WritableSignal<boolean>} target - Signal receiving the detection result.
+   * @return {void}
+   */
+  private syncProjectedSlot(container: HTMLElement | undefined, target: WritableSignal<boolean>): void {
+    if (!container) return;
+    const hasProjected = Array.from(container.childNodes).some((node) => {
+      if (node.nodeType === Node.ELEMENT_NODE) return true;
+      return node.nodeType === Node.TEXT_NODE && (node.textContent?.trim().length ?? 0) > 0;
+    });
+    if (hasProjected !== target()) {
+      target.set(hasProjected);
+      this.changeDetectorRef.markForCheck();
+    }
+  }
+
+  /**
+   * @description Detects projected body content for the empty state.
+   * @summary Element nodes that are neither the renderer host nor the empty message, and
+   * non-blank text nodes, count as content. Mirrors the menu footer detection.
+   * @return {void}
+   */
+  private syncProjectedBody(): void {
+    const container = this.bodyContentRef()?.nativeElement;
+    if (!container) return;
+    const hasProjected = Array.from(container.childNodes).some((node) => {
+      if (node.nodeType === Node.ELEMENT_NODE) {
+        const element = node as HTMLElement;
+        return (
+          element.tagName.toLowerCase() !== 'ngx-decaf-renderer' && !element.classList.contains('dcf-offcanvas-empty')
+        );
+      }
+      return node.nodeType === Node.TEXT_NODE && (node.textContent?.trim().length ?? 0) > 0;
+    });
+    if (hasProjected !== this.hasProjectedBody()) {
+      this.hasProjectedBody.set(hasProjected);
+      this.changeDetectorRef.markForCheck();
+    }
+  }
+}

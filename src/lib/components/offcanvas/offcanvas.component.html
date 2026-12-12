@@ -1,0 +1,96 @@
+<div
+  [class]="rootClasses"
+  [style.width]="flowWidth"
+>
+  @if (hasOverlay()) {
+    <div
+      [class]="maskClasses"
+      aria-hidden="true"
+    ></div>
+  }
+
+  <aside
+    #panel
+    [class]="panelClasses"
+    [style.width]="panelWidth()"
+    role="dialog"
+    [attr.aria-modal]="hasOverlay() ? 'true' : null"
+    [attr.aria-labelledby]="title().length ? uid() + '-title' : null"
+    [attr.aria-label]="
+      title().length ? null : ('component.offcanvas.label' | translate)
+    "
+    [attr.tabindex]="-1"
+    [attr.inert]="isOpen() ? null : ''"
+    [attr.aria-hidden]="isOpen() ? null : 'true'"
+  >
+    <div
+      [class]="theme.header"
+      [attr.hidden]="hasHeader() ? null : ''"
+    >
+      <div [class]="theme.headerContent">
+        @if (title().length) {
+          <h2
+            [id]="uid() + '-title'"
+            [class]="theme.title"
+            [innerHTML]="title() | translate"
+          ></h2>
+        }
+        <div #headerSlot>
+          <ng-content select="[offcanvasHeader]" />
+        </div>
+      </div>
+      @if (showCloseButton()) {
+        <div [class]="theme.actions">
+          <ngx-decaf-button
+            type="button"
+            fill="clear"
+            color="dark"
+            size="small"
+            [class]="theme.closeButton"
+            [aria-label]="'component.offcanvas.close' | translate"
+            (clickEvent)="close()"
+          >
+            <ngx-decaf-icon
+              [attr.aria-hidden]="true"
+              name="ti-x"
+            />
+          </ngx-decaf-button>
+        </div>
+      }
+    </div>
+
+    <div
+      #bodyContent
+      [class]="theme.body"
+    >
+      <ng-content />
+      @if (model(); as offcanvasModel) {
+        <ngx-decaf-renderer
+          [model]="offcanvasModel"
+          [globals]="globals() ?? {}"
+          (listenEvent)="handleEvent($any($event))"
+        />
+      } @else if (tag()) {
+        <ngx-decaf-renderer
+          [tag]="tag()!"
+          [props]="globals() ?? {}"
+          (listenEvent)="handleEvent($any($event))"
+        />
+      }
+      @if (isEmpty()) {
+        <p [class]="theme.empty">
+          {{ 'component.offcanvas.empty' | translate }}
+        </p>
+      }
+    </div>
+
+    <div
+      [class]="theme.footer"
+      [attr.hidden]="hasFooter() ? null : ''"
+    >
+      <div #footerSlot>
+        <ng-content select="[offcanvasFooter]" />
+      </div>
+    </div>
+  </aside>
+</div>

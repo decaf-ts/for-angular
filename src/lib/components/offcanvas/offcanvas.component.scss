@@ -1,0 +1,10 @@
+/**
+ * Offcanvas component styles.
+ *
+ * The viewport cap cannot be expressed with a shipped Tailwind utility: `max-w-full` resolves
+ * against the positioning root, which is as wide as the panel itself. One `dcf-` rule keeps the
+ * panel from exceeding the viewport on small screens in every mode.
+ */
+.dcf-offcanvas-panel {
+  max-width: 100vw;
+}

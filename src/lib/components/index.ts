@@ -55,6 +55,7 @@ export * from './menu/menu.builder';
 export * from './menu/menu.component';
 export * from './modal/modal-confirm.component';
 export * from './modal/modal.component';
+export * from './offcanvas/offcanvas.component';
 export * from './page/page.component';
 export * from './pagination/pagination.component';
 export * from './progress/progress.component';
