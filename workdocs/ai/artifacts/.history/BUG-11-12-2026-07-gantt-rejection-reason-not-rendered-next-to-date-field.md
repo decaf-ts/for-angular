@@ -2,6 +2,11 @@
 author: claude/opus-5.5
 session: e1398799-0596-495c-81a6-5f0d2ee245fc
 date: 2026-12-11
+resolved_by: "claude/sonnet-5.5"
+resolved_session: "fad93cfa"
+resolved_at: "2026-12-12"
+resolution: "fixed"
+resolution_note: "Fixed by earlier commits 55ccd7f0/157467b8 (date-picker errorId); gantt spec 66/66 green"
 ---
 
 # Gantt rejection reason is not linked to the date field
