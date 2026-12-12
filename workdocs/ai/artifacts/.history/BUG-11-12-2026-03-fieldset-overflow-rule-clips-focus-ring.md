@@ -2,6 +2,10 @@
 author: claude/opus-5.5
 session: d4ee6d61-ec4b-4742-9691-eb94796fb4c6
 date: 2026-12-11
+resolved_by: "claude/neutron"
+resolved_session: "cbac61cf-3ae2-4f86-ab93-b620817cabdb"
+resolved_at: "2026-12-12"
+resolution: "fixed"
 ---
 
 # BUG-11-12-2026-03: fieldset overflow rule clips the focus ring

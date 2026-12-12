@@ -37,8 +37,16 @@
     }
   }
 
-  * {
-    overflow-x: hidden !important;
+  // The layout grid carries a negative left margin equal to its gutter
+  // (assets/theme/utils/grid.scss: -1.5rem, -2rem from 1200px up), so it bleeds one gutter to
+  // the left of its box. Clip exactly that bleed on the fieldset content box, and only
+  // horizontally: `overflow-x: clip` leaves `overflow-y: visible` (the `hidden`/`auto` pair the
+  // old blanket rule produced computes overflow-y to auto, which clips a descendant's focus
+  // ring vertically). The 0.25rem inline padding gives the 3px focus-ring glow of descendant
+  // inputs room to paint inside the clip box (BUG-11-12-2026-03).
+  .dcf-fieldset-content {
+    overflow-x: clip;
+    padding-inline: 0.25rem;
   }
 }
 
@@ -77,6 +85,9 @@
   padding-bottom: var(--dcf-padding-small) !important;
   padding: 0.5rem !important;
   max-height: 260px;
+  // the old component-wide `* { overflow-x: hidden }` implicitly made this list scroll
+  // vertically (the other axis computes to auto); keep that intent explicit
+  overflow-y: auto;
 
   ion-reorder-group {
     display: flex;
@@ -93,10 +104,6 @@
     display: flex;
     align-items: flex-start;
     position: relative;
-
-    // the component-wide `* { overflow-x: hidden }` computes overflow-y to auto on this card,
-    // which would clip the ion-reorder affordance — restore visible
-    overflow: visible !important;
 
     &.cursor-grab:not(.updating):hover {
       border-color: var(--dcf-color-gray-4) !important;

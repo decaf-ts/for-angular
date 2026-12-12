@@ -93,6 +93,16 @@ layout keeps the per-item `props.flexMode` (it belongs to each entry definition)
   with their primary key.
 - Per-item actions use the nested list-item popover. Keep `ion-reorder` on its far-right
   handle only; wrapping the row in `ion-reorder` stops child clicks and blocks Actions.
+- Card presentation in both branches: the title is a level-3 ARIA heading
+  (`ngx-decaf-card-title` renders `role="heading"` + `aria-level="3"` via its `ariaLevel`
+  input). The card is `size="small"` (body `p-3`) when `borders` is true and `size="blank"`
+  (no card padding) when false, and always keeps `boxShadow="none"` (flat elevation, no drop
+  shadow) in both branches.
+- Horizontal overflow, edit branch: the inner layout grid bleeds one gutter to the left
+  through its negative margin (`src/assets/theme/utils/grid.scss`), so `.dcf-fieldset-content`
+  clips horizontally with `overflow-x: clip` plus `0.25rem` inline padding; the item list keeps
+  its own vertical scroll (`overflow-y: auto`). The read branch (`multiple` true) does not
+  render the `.dcf-fieldset-component` wrapper, so it has no clip — unchanged behavior.
 
 ## Gotchas (do not regress)
 
@@ -110,10 +120,15 @@ layout keeps the per-item `props.flexMode` (it belongs to each entry definition)
    tears down the prior layout before binding the new group.
 5. `not_unique` interpolation is positional `{ '0': value }` (I18nParser convention),
    not `{ value }`.
+6. **Never reintroduce a component-wide `* { overflow-x: hidden }`** — any ancestor
+   `overflow` clips a descendant input's focus-ring glow at its padding-box edge, and the
+   `hidden` pair computes `overflow-y: auto` (it also forced the item card's reorder
+   workaround). The clip lives only on `.dcf-fieldset-content`, horizontally
+   (`overflow-x: clip`), with inline padding as ring room (BUG-11-12-2026-03).
 
 ## Testing
 
-Spec: `fieldset.component.spec.ts` (C1–C25) — group resolution, mode forcing, branch
+Spec: `fieldset.component.spec.ts` (C1–C34) — group resolution, mode forcing, branch
 rendering, add/unique/max, field rebinding, update-in-place + cancel revert, reorder,
 clear, remove, Actions clicks, setValue retention, confirm modal flows, DELETE event
 gating, refresh per operation, mapper/pk, engine registration, theme contract. Run:

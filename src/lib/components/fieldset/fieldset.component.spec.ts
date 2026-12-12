@@ -39,6 +39,8 @@ import * as api from '../../public-apis';
 import { ActionRoles, BaseComponentProps, FORM_LAYOUT_GRID_GAPS, FormLayoutGaps } from '../../shared/constants';
 import type { IFormComponentProperties } from '../../shared/interfaces';
 import type { DecafRepository, KeyValue } from '../../shared/types';
+import { DcfCardComponent } from '../card/card.component';
+import { cardTheme } from '../card/theme';
 import { DcfLayoutComponent } from '../layout/layout.component';
 import { DcfListItemComponent } from '../list/list-item/list-item.component';
 import type { DcfModalConfirmComponent } from '../modal/modal-confirm.component';
@@ -1546,6 +1548,72 @@ describe('DcfFieldsetComponent (fieldset checks)', () => {
     expect(text).not.toContain('user.show_form');
     expect(text).not.toContain('user.hidden_form');
     expect(text).not.toContain('user.add');
+  });
+
+  /**
+   * @description Queries the card title's rendered heading element in the current fixture.
+   * @return {HTMLElement | null} The element carrying `role="heading"`, or null when absent.
+   */
+  function renderedHeading(): HTMLElement | null {
+    return fixture.nativeElement.querySelector('ngx-decaf-card-title [role="heading"]') as HTMLElement | null;
+  }
+
+  /**
+   * @description Queries the card body wrapper that carries the size padding of the card.
+   * @summary The card renders `theme.bodyWrap(size())` on the wrapper of `theme.bodyContent`.
+   * @return {HTMLElement | null} The body wrapper, or null when the card is absent.
+   */
+  function cardBodyWrap(): HTMLElement | null {
+    const content = fixture.nativeElement.querySelector('ngx-decaf-card .space-y-6');
+    return (content?.parentElement as HTMLElement | null) ?? null;
+  }
+
+  it('C33: the card title renders role="heading" with aria-level 3, and never role="3", in both branches', async () => {
+    await createFieldset({
+      operation: OperationKeys.CREATE,
+      parentForm: buildFormArray(1, ['name']),
+      multiple: false,
+    });
+    expect(renderedHeading()?.getAttribute('aria-level')).toBe('3');
+    expect(fixture.nativeElement.querySelector('[role="3"]')).toBeNull();
+
+    await createFieldset({
+      operation: OperationKeys.READ,
+      parentForm: buildFormArray(1, ['name']),
+      _data: [{ name: 'Ann' }],
+    });
+    expect(renderedHeading()?.getAttribute('aria-level')).toBe('3');
+    expect(fixture.nativeElement.querySelector('[role="3"]')).toBeNull();
+  });
+
+  it('C34: the card gets size small (p-3 body padding) with borders and stays blank (no padding) without, in both branches', async () => {
+    for (const operation of [OperationKeys.CREATE, OperationKeys.READ]) {
+      await createFieldset({
+        operation,
+        parentForm: buildFormArray(1, ['name']),
+        ...(operation === OperationKeys.CREATE ? { multiple: false } : { _data: [{ name: 'Ann' }] }),
+        borders: true,
+      });
+      const card = fixture.debugElement.query(By.directive(DcfCardComponent)).componentInstance as DcfCardComponent;
+      expect(card.size()).toBe('small');
+      expect(cardBodyWrap()?.classList.contains('p-3')).toBe(true);
+      // the size change must not change the elevation: the fieldset card stays flat
+      const cardRoot = (fixture.nativeElement.querySelector('ngx-decaf-card') as HTMLElement | null)
+        ?.firstElementChild as HTMLElement | null;
+      expect(cardRoot?.classList.contains('shadow-none')).toBe(true);
+      expect(cardRoot?.classList.contains(cardTheme.shadow.default)).toBe(false);
+
+      await createFieldset({
+        operation,
+        parentForm: buildFormArray(1, ['name']),
+        ...(operation === OperationKeys.CREATE ? { multiple: false } : { _data: [{ name: 'Ann' }] }),
+        borders: false,
+      });
+      const blankCard = fixture.debugElement.query(By.directive(DcfCardComponent))
+        .componentInstance as DcfCardComponent;
+      expect(blankCard.size()).toBe('blank');
+      expect(cardBodyWrap()?.classList.contains('p-3')).toBe(false);
+    }
   });
 
   describe('fieldsetTheme contract', () => {
