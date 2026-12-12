@@ -68,7 +68,10 @@ describe('DcfDatePickerComponent', () => {
 
   it('keeps the editable visible input writable and associates it with the rendered label', async () => {
     fixture.componentRef.setInput('label', 'Date of Birth');
-    fixture.componentRef.setInput('error', true);
+    // a real required touched control: the referenced error id must render a role=alert element
+    const ctrl = new FormControl('', { validators: Validators.required });
+    fixture.componentRef.setInput('formControl', ctrl);
+    ctrl.markAsTouched();
     fixture.detectChanges();
     await settlePicker();
 
@@ -78,8 +81,8 @@ describe('DcfDatePickerComponent', () => {
     expect(input.id).toBe(component.inputId());
     expect(label?.htmlFor).toBe(input.id);
     expect(input.getAttribute('aria-invalid')).toBe('true');
-    // The own error element renders below the control with the `<name>-error` id.
-    expect(input.getAttribute('aria-describedby')).toBe('dob-error');
+    // The own error element renders below the control with the instance-unique error id.
+    expect(input.getAttribute('aria-describedby')).toBe(component.errorDomId());
   });
 
   it('standalone in error renders one shared field error, keeps the helper visible and describes both ids', async () => {
@@ -93,12 +96,12 @@ describe('DcfDatePickerComponent', () => {
     const root = fixture.nativeElement as HTMLElement;
     const errors = root.querySelectorAll('ngx-decaf-field-error');
     expect(errors.length, 'exactly one own error element').toBe(1);
-    expect(root.querySelector('[id="dob-error"]')).toBeTruthy();
+    expect(root.querySelector(`[id="${component.errorDomId()}"]`)).toBeTruthy();
     // real validation message: never a fallback to the helper text
     expect(errors[0].textContent).toContain('required');
     expect(root.textContent).toContain('Some hint');
-    expect(root.querySelector('[id="dob-helper"]')).toBeTruthy();
-    expect(visibleInput().getAttribute('aria-describedby')).toBe('dob-error dob-helper');
+    expect(root.querySelector(`[id="${component.helperDomId()}"]`)).toBeTruthy();
+    expect(visibleInput().getAttribute('aria-describedby')).toBe(`${component.errorDomId()} ${component.helperDomId()}`);
     const renderedIds = new Set(Array.from(root.querySelectorAll('[id]')).map((el) => el.id));
     for (const id of (visibleInput().getAttribute('aria-describedby') ?? '').split(/\s+/).filter(Boolean)) {
       expect(renderedIds.has(id), `dangling aria-describedby reference: ${id}`).toBe(true);
@@ -108,7 +111,7 @@ describe('DcfDatePickerComponent', () => {
   it('inside a crud-field host renders no own error and still points at the shared error id', async () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: DCF_CRUD_FIELD_HOST, useValue: {} }],
+      providers: [provideRouter([]), { provide: DCF_CRUD_FIELD_HOST, useValue: { inputId: () => 'dob-host' } }],
       imports: [DcfDatePickerComponent, TranslateModule.forRoot()],
     }).compileComponents();
     fixture = TestBed.createComponent(DcfDatePickerComponent);
@@ -121,7 +124,7 @@ describe('DcfDatePickerComponent', () => {
     await settlePicker();
 
     expect(fixture.nativeElement.querySelector('ngx-decaf-field-error')).toBeNull();
-    expect(visibleInput().getAttribute('aria-describedby')).toBe('dob-error dob-helper');
+    expect(visibleInput().getAttribute('aria-describedby')).toBe(`${component.errorDomId()} ${component.helperDomId()}`);
   });
 
   it('without an error shows the hint and renders no error element', () => {

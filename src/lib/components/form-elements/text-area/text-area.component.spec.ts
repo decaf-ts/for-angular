@@ -209,21 +209,21 @@ describe('DcfTextAreaComponent', () => {
     const root = fixture.nativeElement as HTMLElement;
     const errors = root.querySelectorAll('ngx-decaf-field-error');
     expect(errors.length, 'exactly one own error element').toBe(1);
-    expect(root.querySelector('[id="bio-error"]')).toBeTruthy();
+    expect(root.querySelector(`[id="${component.errorDomId()}"]`)).toBeTruthy();
     // real validation message: the error text never falls back to the helper text
     expect(errors[0].textContent).toContain('required');
     expect(root.textContent).toContain('Some hint');
     const textarea = root.querySelector('textarea') as HTMLTextAreaElement;
     expect(textarea.getAttribute('aria-invalid')).toBe('true');
     // order: caller ids (none), then the error id, then the helper id
-    expect(textarea.getAttribute('aria-describedby')).toBe('bio-error bio-helper');
-    expect(root.querySelector('[id="bio-helper"]')).toBeTruthy();
+    expect(textarea.getAttribute('aria-describedby')).toBe(`${component.errorDomId()} ${component.helperDomId()}`);
+    expect(root.querySelector(`[id="${component.helperDomId()}"]`)).toBeTruthy();
   });
 
   it('inside a crud-field host renders no own error and still points at the shared error id', () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: DCF_CRUD_FIELD_HOST, useValue: {} }],
+      providers: [provideRouter([]), { provide: DCF_CRUD_FIELD_HOST, useValue: { inputId: () => 'bio-host' } }],
       imports: [DcfTextAreaComponent, TranslateModule.forRoot()],
     }).compileComponents();
     fixture = TestBed.createComponent(DcfTextAreaComponent);
@@ -238,7 +238,7 @@ describe('DcfTextAreaComponent', () => {
     const described = Array.from(fixture.nativeElement.querySelectorAll('[aria-describedby]')) as HTMLElement[];
     expect(described.length, 'error state did not describe any control').toBeGreaterThan(0);
     for (const el of described) {
-      expect(el.getAttribute('aria-describedby') ?? '', 'wrapped control still points at the shared error id').toContain('bio-error');
+      expect(el.getAttribute('aria-describedby') ?? '', 'wrapped control still points at the shared error id').toContain('bio-host-error');
     }
   });
 });

@@ -54,14 +54,27 @@ export abstract class DcfFormFieldDirective extends DcfBaseDirective {
   type = input<unknown>('text' as string);
 
   /**
+   * @description The `DcfCrudFieldComponent` hosting this field, when wrapped.
+   * @summary Resolved once (`skipSelf`): the crud-field provides itself under
+   * {@link DCF_CRUD_FIELD_HOST}, so a hosted field reads the wrapper instance directly. Only the
+   * members the shared id scheme reads are declared (structural cast, no component import — the
+   * crud-field imports this directive and the cycle must stay one-way). The wrapper's
+   * `inputId()` is the base of the shared error/helper ids (see {@link fieldDomId}).
+   */
+  private readonly crudFieldHost = inject(DCF_CRUD_FIELD_HOST, {
+    optional: true,
+    skipSelf: true,
+  }) as { readonly inputId: () => string } | undefined;
+
+  /**
    * @description Whether this instance is hosted inside a `DcfCrudFieldComponent`.
    * @summary When true, the element renders no own `ngx-decaf-field-error` block — the crud-field
-   * draws the shared error (and helper) with the same `<name>-error` id the element references
-   * through `aria-describedby`. Standalone, the element draws both itself. `skipSelf` is
-   * required: the crud-field extends this directive and provides the token itself, so resolving
-   * on its own node would be circular.
+   * draws the shared error (and helper) with the same instance-unique ids the element references
+   * through `aria-describedby` (see {@link fieldDomId}). Standalone, the element draws both
+   * itself. `skipSelf` is required: the crud-field extends this directive and provides the token
+   * itself, so resolving on its own node would be circular.
    */
-  protected readonly inCrudField = Boolean(inject(DCF_CRUD_FIELD_HOST, { optional: true, skipSelf: true }));
+  protected readonly inCrudField = Boolean(this.crudFieldHost);
 
 
   /**
@@ -195,6 +208,36 @@ export abstract class DcfFormFieldDirective extends DcfBaseDirective {
   readonly inputId = computed(
     () => this.for() || (this.name() ? `${this.name()}-${this.uid()}` : `${this.uid()}-control`)
   );
+
+  /**
+   * @description Instance-unique base id shared by the field's error and helper DOM ids.
+   * @summary Inside a crud-field the wrapper owns the shared error/helper elements, so the base
+   * is the crud-field host's `inputId()` and the inner control references exactly the ids the
+   * wrapper renders — the two never invent different ids. Standalone, the field's own
+   * `inputId()` is the base (already unique per instance through `uid`). Every error/helper id
+   * on the page derives here: one scheme, one place, unique per field instance.
+   */
+  readonly fieldDomId = computed(() => this.crudFieldHost?.inputId() ?? this.inputId());
+
+  /**
+   * @description DOM id of this field's error element (`role="alert"`), unique per field instance.
+   * @summary `${fieldDomId()}-error`; referenced by the control's `aria-describedby` while in
+   * error and bound by whichever element renders the error block (the field standalone, the
+   * crud-field when hosted). A `describedBy` computed only lists it when that element actually
+   * renders with a message: a form control or the crud-field wrapper carries the text — a
+   * standalone field whose caller only flips `error` (the gantt detail pattern, whose host
+   * renders its own `role="alert"` and passes its id through `ariaDescribedBy`) produces no
+   * message, so its own error id is never referenced and no dangling reference is created.
+   */
+  readonly errorDomId = computed(() => `${this.fieldDomId()}-error`);
+
+  /**
+   * @description DOM id of this field's helper/hint element, unique per field instance.
+   * @summary `${fieldDomId()}-helper`; referenced by the control's `aria-describedby` and bound
+   * by whichever element renders the helper block (the field standalone, the crud-field when
+   * hosted).
+   */
+  readonly helperDomId = computed(() => `${this.fieldDomId()}-helper`);
 
   /**
    * @description Placeholder text displayed when the input field is empty.

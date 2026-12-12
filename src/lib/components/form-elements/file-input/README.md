@@ -61,9 +61,9 @@ multi-file grids and previews). Registered for dynamic rendering via `@Dynamic()
 - The two editable branches share ONE `ng-template` for the message lines. Error and
   helper are INDEPENDENT blocks: while `error() && !inCrudField` the shared
   `ngx-decaf-field-error` renders the validation message (never a fallback to the hint
-  text) and `theme.hint` (id `<name>-helper`) keeps rendering. `aria-describedby` lists
-  caller ids (`ariaDescribedBy`), then `<name>-error` while in error, then
-  `<name>-helper` last. The native file input keeps its `aria-invalid` /
+  text) and `theme.hint` (id `<inputId>-helper`) keeps rendering. `aria-describedby` lists
+  caller ids (`ariaDescribedBy`), then `<inputId>-error` while in error, then
+  `<inputId>-helper` last. The native file input keeps its `aria-invalid` /
   `aria-describedby` pair (owner decision).
 - `maxFileSize` MB->bytes conversion is guarded by `initialized()` (never converts
   twice); `0`/`undefined` skips the size check.

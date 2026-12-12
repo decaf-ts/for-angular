@@ -93,7 +93,7 @@ export interface ISelectTheme {
 export const selectTheme: ISelectTheme = {
   readonlyGroup: 'space-y-1',
   readonlyText: 'text-sm text-gray-900 dark:text-gray-100 font-medium',
-  formRow: 'relative flex',
+  formRow: 'relative flex flex-col',
   row: 'relative',
   combo: 'relative z-20 w-full cursor-pointer',
   comboOpen: 'z-30',

@@ -38,12 +38,13 @@ All base/directive inputs (`label`, `placeholder`, `value`, `required`, `readonl
 `DcfFormFieldDirective`/`DcfBaseDirective` and are forwarded to the child element.
 `helperText` is also a form-field input; when non-empty, the component renders it below the
 control using the translated text, TOGETHER WITH the error message while the field is
-invalid (the helper stays visible; the error belongs to this wrapper). The helper carries
-the `<name>-helper` id and, on the `ngx-decaf-input` branch only, the wrapper passes that
-id to the inner input through its `ariaDescribedBy` input, so the control references the
-helper while it renders (the input keeps the helper id last, after the error id — same
-order wrapped and unwrapped; other element branches keep their own error/helper
-contracts). The helper is styled by the `helper` theme slot, same classes as the
+invalid (the helper stays visible; the error belongs to this wrapper). The error and the
+helper carry THIS wrapper's instance-unique ids (`<inputId>-error`, `<inputId>-helper` — the
+crud-field's own `inputId()`, so two same-named fields on one page never share an id), and
+the wrapper passes the helper id to the inner element through its `ariaDescribedBy` input on
+every element branch, so the control references exactly the blocks this wrapper renders while
+they render (the element keeps the helper id last, after the error id — same order wrapped and
+unwrapped). The helper is styled by the `helper` theme slot, same classes as the
 unwrapped elements' hint, keeping the `dcf-input-helper` hook.
 
 - Control resolution order (`ngOnInit`): `session()?.formGroup`, then the `parentForm`

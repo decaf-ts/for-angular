@@ -100,15 +100,18 @@ for dynamic rendering via `@Dynamic()`.
 - **Accessibility (born compliant, S4/S5)**: trigger is `role="combobox"` with
   `aria-expanded`/`aria-controls`/`aria-labelledby` and `aria-activedescendant`
   pointing at `${inputId()}-option-${activeIndex()}`; the panel is `role="listbox"`
-  with `role="option"` rows carrying `aria-selected` and per-instance ids; keyboard
+  with `aria-multiselectable="true"` and `role="option"` rows carrying `aria-selected`
+  and per-instance ids; keyboard
   model is ArrowUp/Down with wrap, Home/End, Enter selecting exactly once through the
   same `handleSelect` path a click uses, and Escape closing and returning focus to
-  the trigger. Every user-visible string goes through the i18n catalogs.
+  the trigger. Every chip remove button is named by `component.multi_select.remove_option`
+  interpolated with that chip's visible label (`{option}` param), so two chips never share
+  an accessible name. Every user-visible string goes through the i18n catalogs.
 - **Error and helper contract**: while `error()` is set the control carries
-  `aria-invalid="true"`; `aria-describedby` lists caller ids, then `<name>-error` while
-  in error, then `<name>-helper` last. The error and the helper are INDEPENDENT blocks:
+  `aria-invalid="true"`; `aria-describedby` lists caller ids, then `<inputId>-error` while
+  in error, then `<inputId>-helper` last. The error and the helper are INDEPENDENT blocks:
   the shared `ngx-decaf-field-error` renders the validation message (never a fallback to
-  the hint text) and the `<p id="<name>-helper">` keeps rendering next to it. Instances
+  the hint text) and the `<p id="<inputId>-helper">` keeps rendering next to it. Instances
   hosted in a crud-field defer the message to it via the `DCF_CRUD_FIELD_HOST` token,
   referencing the wrapper's helper id through `ariaDescribedBy`.
 - **One control surface for form and standalone**: the combobox is not a native

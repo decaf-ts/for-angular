@@ -78,11 +78,11 @@
   @if (error() && !inCrudField) {
     <ngx-decaf-field-error
       [error]="getErrors() || errorMessage || ''"
-      [errorId]="name() + '-error'"
+      [errorId]="errorDomId()"
     />
   }
   @if (hint() || helperText()) {
-    <p [attr.id]="name() + '-helper'">
+    <p [attr.id]="helperDomId()">
       {{ hint() || helperText() | translate }}
     </p>
   }

@@ -233,20 +233,22 @@ describe('DcfFileInputComponent', () => {
     const root = fixture.nativeElement as HTMLElement;
     const errors = root.querySelectorAll('ngx-decaf-field-error');
     expect(errors.length, 'exactly one own error element').toBe(1);
-    expect(root.querySelector('[id="upload-error"]')).toBeTruthy();
+    expect(root.querySelector(`[id="${fixture.componentInstance.errorDomId()}"]`)).toBeTruthy();
     // real validation message: never a fallback to the helper text
     expect(errors[0].textContent).toContain('required');
     expect(root.textContent).toContain('Some hint');
-    expect(root.querySelector('[id="upload-helper"]')).toBeTruthy();
+    expect(root.querySelector(`[id="${fixture.componentInstance.helperDomId()}"]`)).toBeTruthy();
     const input = root.querySelector('input[type="file"]') as HTMLInputElement;
     expect(input.getAttribute('aria-invalid')).toBe('true');
-    expect(input.getAttribute('aria-describedby')).toBe('upload-error upload-helper');
+    expect(input.getAttribute('aria-describedby')).toBe(
+      `${fixture.componentInstance.errorDomId()} ${fixture.componentInstance.helperDomId()}`
+    );
   });
 
   it('inside a crud-field host renders no own error and still points at the shared error id', () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: DCF_CRUD_FIELD_HOST, useValue: {} }],
+      providers: [provideRouter([]), { provide: DCF_CRUD_FIELD_HOST, useValue: { inputId: () => 'upload-host' } }],
       imports: [DcfFileInputComponent, TranslateModule.forRoot()],
     }).compileComponents();
     fixture = TestBed.createComponent(DcfFileInputComponent);
@@ -257,7 +259,7 @@ describe('DcfFileInputComponent', () => {
 
     expect(fixture.nativeElement.querySelector('ngx-decaf-field-error')).toBeNull();
     const input = fixture.nativeElement.querySelector('input[type="file"]') as HTMLInputElement;
-    expect(input.getAttribute('aria-describedby')).toContain('upload-error');
+    expect(input.getAttribute('aria-describedby')).toContain('upload-host-error');
   });
 
   it('without an error shows the hint and renders no error element', () => {

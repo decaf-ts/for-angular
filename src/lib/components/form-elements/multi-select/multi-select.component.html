@@ -86,7 +86,7 @@
                         role="button"
                         tabindex="0"
                         [attr.aria-label]="
-                          'component.multi_select.remove_option' | translate
+                          'component.multi_select.remove_option' | translate: { option: text }
                         "
                         (click)="
                           removeOption(selectedOptions()[i]);
@@ -170,6 +170,7 @@
             <div
               [id]="inputId() + '-listbox'"
               role="listbox"
+              aria-multiselectable="true"
               [attr.aria-labelledby]="inputId() + '-label'"
               tabindex="0"
               (keydown.escape)="handleEscape()"
@@ -219,11 +220,11 @@
     @if (error() && !inCrudField) {
       <ngx-decaf-field-error
         [error]="getErrors() || errorMessage || ''"
-        [errorId]="name() + '-error'"
+        [errorId]="errorDomId()"
       />
     }
     @if (hint() || helperText()) {
-      <p [class]="theme.hint" [attr.id]="name() + '-helper'">
+      <p [class]="theme.hint" [attr.id]="helperDomId()">
         {{ hint() || helperText() | translate }}
       </p>
     }

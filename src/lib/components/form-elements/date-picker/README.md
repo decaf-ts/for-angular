@@ -69,8 +69,8 @@ Registered for dynamic rendering via `@Dynamic()`.
   The readonly branch has no Flatpickr input.
 - Error and helper are INDEPENDENT blocks: the shared `ngx-decaf-field-error` renders the
   validation message (never a fallback to the hint text) and the hint (id
-  `<name>-helper`) keeps rendering below it. `aria-describedby` lists caller ids
-  (`ariaDescribedBy`), then `<name>-error` while in error, then `<name>-helper` last.
+  `<inputId>-helper`) keeps rendering below it. `aria-describedby` lists caller ids
+  (`ariaDescribedBy`), then `<inputId>-error` while in error, then `<inputId>-helper` last.
 - `ngOnDestroy` destroys the Flatpickr instance before the base teardown.
 
 ## Gotchas (do not regress)

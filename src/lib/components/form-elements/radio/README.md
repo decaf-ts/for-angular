@@ -88,8 +88,8 @@ export class DcfRadioComponent extends DcfFormSelectorFieldDirective { ... }
 - **Error and helper**: independent blocks (one shared `ng-template` for all four
   branches, each passing its `theme.hint` entry). While `error() && !inCrudField` the
   shared `ngx-decaf-field-error` renders the validation message (never a fallback to the
-  hint text) and the hint (id `<name>-helper`) keeps rendering. `aria-describedby` lists
-  caller ids, then `<name>-error` while in error, then `<name>-helper` last.
+  hint text) and the hint (id `<inputId>-helper`) keeps rendering. `aria-describedby` lists
+  caller ids, then `<inputId>-error` while in error, then `<inputId>-helper` last.
 - **Checkbox/switcher modes reuse the checkbox theme**, including `modeCheckIcon`, which
   is keyed by `color`: the gray mode fills the box with a light neutral in dark mode, so
   its glyph inverts (`dark:text-gray-900`) while the blue glyph stays white.

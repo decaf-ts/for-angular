@@ -92,9 +92,9 @@ keyboard reorder, `maxItems` cap, read-only branch) and a flat array value contr
 - **Errors** — the error and the helper are INDEPENDENT blocks: while
   `error() && !inCrudField` the shared `ngx-decaf-field-error` renders the validation
   message (never a fallback to the hint text) and the neutral hint (id
-  `<name>-helper`) keeps rendering. Outside a CRUD field the rows bind `aria-invalid`
-  and `aria-describedby` (caller ids, then `<name>-error` while in error, then
-  `<name>-helper` last); inside one, `ngx-decaf-crud-field` renders the message. The old
+  `<inputId>-helper`) keeps rendering. Outside a CRUD field the rows bind `aria-invalid`
+  and `aria-describedby` (caller ids, then `<inputId>-error` while in error, then
+  `<inputId>-helper` last); inside one, `ngx-decaf-crud-field` renders the message. The old
   `@if (getErrors(container))` side-effect block is gone — the base directive's control
   events already sync `error()`.
 - **FormArray machinery is intentionally unused** — the component never participates in

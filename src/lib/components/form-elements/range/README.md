@@ -52,9 +52,9 @@ component model stays numeric.
   translated; unit symbols like `'×'`). It is `aria-hidden` — screen readers read the input's own
   value — and tracks the model on every input event.
 - When `error()` is set, the input exposes `aria-invalid`; `aria-describedby` lists
-  caller ids, then `name() + '-error'` while in error, then `name() + '-helper'` last.
+  caller ids, then `errorDomId()` while in error, then `helperDomId()` last.
   The error and the hint are INDEPENDENT blocks: standalone sliders render the shared
-  alert (never falling back to the hint text) and the rendered hint (id `<name>-helper`)
+  alert (never falling back to the hint text) and the rendered hint (id `<inputId>-helper`)
   keeps describing the control; CRUD-field wrappers render the alert.
 - Fill and thumb colors: light uses `primary-500`, dark mode brightens to `primary-400` with a
   `gray-700` remainder (`.dcf-palette-dark` on the input element is the dark trigger).

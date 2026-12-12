@@ -312,12 +312,12 @@ describe('DcfMultiInputComponent', () => {
     fixture.detectChanges();
     const input = rowInputs()[0];
     expect(input.getAttribute('aria-invalid')).toBe('true');
-    expect(input.getAttribute('aria-describedby')).toBe('tags-error tags-helper');
+    expect(input.getAttribute('aria-describedby')).toBe(`${component.errorDomId()} ${component.helperDomId()}`);
     const renderedIds = new Set(
       Array.from(fixture.nativeElement.querySelectorAll('[id]')).map((el) => (el as HTMLElement).id)
     );
-    expect(renderedIds.has('tags-error'), 'own error element must carry the tags-error id').toBe(true);
-    expect(renderedIds.has('tags-helper'), 'the helper element must carry the tags-helper id').toBe(true);
+    expect(renderedIds.has(component.errorDomId()), 'own error element must carry the error id').toBe(true);
+    expect(renderedIds.has(component.helperDomId()), 'the helper element must carry the helper id').toBe(true);
     expect(component.rowStateClasses).toContain('border-error-500');
   });
 
@@ -339,7 +339,7 @@ describe('DcfMultiInputComponent', () => {
   it('inside a crud-field host renders no own error and the rows still point at the shared error id', () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: DCF_CRUD_FIELD_HOST, useValue: {} }],
+      providers: [provideRouter([]), { provide: DCF_CRUD_FIELD_HOST, useValue: { inputId: () => 'tags-host' } }],
       imports: [DcfMultiInputComponent, TranslateModule.forRoot()],
     }).compileComponents();
     fixture = TestBed.createComponent(DcfMultiInputComponent);
@@ -351,7 +351,7 @@ describe('DcfMultiInputComponent', () => {
 
     expect(fixture.nativeElement.querySelector('ngx-decaf-field-error')).toBeNull();
     const input = rowInputs()[0];
-    expect(input.getAttribute('aria-describedby')).toContain('tags-error');
+    expect(input.getAttribute('aria-describedby')).toContain('tags-host-error');
   });
 
   it('carries every ungated theme slot in the edit-branch DOM', () => {

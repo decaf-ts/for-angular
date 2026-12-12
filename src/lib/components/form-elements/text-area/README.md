@@ -71,9 +71,9 @@ export class DcfTextAreaComponent extends DcfFormFieldDirective { ... }
   `value` to `undefined` and the control to `null`.
 - **Hint / error message**: independent blocks. While `error() && !inCrudField` the
   shared `ngx-decaf-field-error` renders the validation message (never a fallback to the
-  hint text) and the neutral `theme.hint` (id `<name>-helper`) keeps rendering below it.
+  hint text) and the neutral `theme.hint` (id `<inputId>-helper`) keeps rendering below it.
   Inside a CRUD field the message belongs to `ngx-decaf-crud-field`. `aria-describedby`
-  lists caller ids, then `<name>-error` while in error, then `<name>-helper` last. The
+  lists caller ids, then `<inputId>-error` while in error, then `<inputId>-helper` last. The
   `error` signal is kept fresh outside the template by the `DcfFormFieldDirective`
   control-events effect.
 - **State styling**: the textarea carries `elementClass` — `formFieldTheme` base plus

@@ -122,8 +122,8 @@ export const checkboxTheme = {
   requiredMark: 'text-error-500 ml-0.5',
   hint: {
     options: 'text-xs text-gray-500 dark:text-gray-400',
-    single: 'text-xs text-gray-500 dark:text-gray-400 ml-8',
-    switcher: 'text-xs text-gray-500 dark:text-gray-400 ml-14',
+    single: 'text-xs text-gray-500 dark:text-gray-400',
+    switcher: 'text-xs text-gray-500 dark:text-gray-400',
   },
   switch: {
     trackBase:

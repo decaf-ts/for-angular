@@ -117,18 +117,18 @@ describe('DcfTimePickerComponent', () => {
     const root = fixture.nativeElement as HTMLElement;
     const errors = root.querySelectorAll('ngx-decaf-field-error');
     expect(errors.length, 'exactly one own error element').toBe(1);
-    expect(root.querySelector('[id="meeting-time-error"]')).toBeTruthy();
+    expect(root.querySelector(`[id="${component.errorDomId()}"]`)).toBeTruthy();
     // real validation message: never a fallback to the helper text
     expect(errors[0].textContent).toContain('required');
     expect(root.textContent).toContain('Some hint');
-    expect(root.querySelector('[id="meeting-time-helper"]')).toBeTruthy();
+    expect(root.querySelector(`[id="${component.helperDomId()}"]`)).toBeTruthy();
     const renderedIds = new Set(Array.from(root.querySelectorAll('[id]')).map((el) => el.id));
     const described = Array.from(root.querySelectorAll('[aria-describedby]')) as HTMLElement[];
     expect(described.length, 'error state did not describe any control').toBeGreaterThan(0);
     for (const el of described) {
       const ids = (el.getAttribute('aria-describedby') ?? '').split(/\s+/).filter(Boolean);
-      expect(ids, 'control must point at its own error id').toContain('meeting-time-error');
-      expect(ids, 'control must point at the rendered helper id').toContain('meeting-time-helper');
+      expect(ids, 'control must point at its own error id').toContain(component.errorDomId());
+      expect(ids, 'control must point at the rendered helper id').toContain(component.helperDomId());
       for (const id of ids) {
         expect(renderedIds.has(id), `dangling aria-describedby reference: ${id}`).toBe(true);
       }
@@ -138,7 +138,7 @@ describe('DcfTimePickerComponent', () => {
   it('inside a crud-field host renders no own error and still points at the shared error id', async () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: DCF_CRUD_FIELD_HOST, useValue: {} }],
+      providers: [provideRouter([]), { provide: DCF_CRUD_FIELD_HOST, useValue: { inputId: () => 'meeting-time-host' } }],
       imports: [DcfTimePickerComponent, TranslateModule.forRoot()],
     }).compileComponents();
     fixture = TestBed.createComponent(DcfTimePickerComponent);
@@ -154,7 +154,7 @@ describe('DcfTimePickerComponent', () => {
     const described = Array.from(fixture.nativeElement.querySelectorAll('[aria-describedby]')) as HTMLElement[];
     expect(described.length, 'error state did not describe any control').toBeGreaterThan(0);
     for (const el of described) {
-      expect(el.getAttribute('aria-describedby') ?? '', 'wrapped control still points at the shared error id').toContain('meeting-time-error');
+      expect(el.getAttribute('aria-describedby') ?? '', 'wrapped control still points at the shared error id').toContain('meeting-time-host-error');
     }
   });
 

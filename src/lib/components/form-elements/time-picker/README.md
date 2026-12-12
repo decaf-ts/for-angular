@@ -65,9 +65,9 @@ export class DcfTimePickerComponent extends DcfFormFieldDirective
   `theme.inputWrap` (control only), so a hint/error line below never shifts them.
 - **Error and helper**: independent blocks. While `error() && !inCrudField` the shared
   `ngx-decaf-field-error` renders the validation message (never a fallback to the hint
-  text) and the hint (id `<name>-helper`) keeps rendering. `aria-describedby` lists
-  caller ids (`ariaDescribedBy`), then `<name>-error` while in error, then
-  `<name>-helper` last.
+  text) and the hint (id `<inputId>-helper`) keeps rendering. `aria-describedby` lists
+  caller ids (`ariaDescribedBy`), then `<inputId>-error` while in error, then
+  `<inputId>-helper` last.
 - **`handleClearValue` is overridden** to also call `flatpickrInstance.clear()` after the
   inherited model/control reset.
 - **Cleanup**: `ngOnDestroy` destroys the Flatpickr instance before delegating to

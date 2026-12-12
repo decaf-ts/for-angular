@@ -1115,7 +1115,7 @@
       "change_language": "Alterar idioma"
     },
     "multi_select": {
-      "remove_option": "Remover opção",
+      "remove_option": "Remover opção {option}",
       "toggle_options": "Alternar opções"
     },
     "cron_selector": {

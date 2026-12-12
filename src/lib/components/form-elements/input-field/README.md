@@ -53,8 +53,8 @@ This is the workhorse input the CRUD field adapter dispatches to for the default
   back to the helper text (that printed the same string twice). Error and hint stack under
   the control — the `theme.group` wrappers are block containers, never a row flex (a row
   flex squeezed the error into a side column beside the input and it read as unstyled). The
-  helper renders with the `<name>-helper` id and is referenced by `aria-describedby`
-  whenever it renders (order: caller ids, then `<name>-error`, then `<name>-helper`).
+  helper renders with the `<inputId>-helper` id and is referenced by `aria-describedby`
+  whenever it renders (order: caller ids, then `<inputId>-error`, then `<inputId>-helper`).
   Inside a CRUD field the message and helper belong to `ngx-decaf-crud-field`, which draws
   the helper with the same id and passes it to this input through the `ariaDescribedBy`
   input; the input moves the helper id to the LAST position (after the error id) whatever

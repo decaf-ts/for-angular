@@ -418,15 +418,38 @@ describe('DcfSelectComponent', () => {
     fixture.detectChanges();
     const alertEl = fixture.nativeElement.querySelector('ngx-decaf-field-error [role="alert"]');
     expect(alertEl).toBeTruthy();
-    expect(alertEl.id).toBe('country-error');
+    expect(alertEl.id).toBe(component.errorDomId());
     // real validation message: never a fallback to the helper text
     expect(alertEl.textContent).toContain('required');
-    const hint = fixture.nativeElement.querySelector(`[id="country-helper"]`);
+    const hint = fixture.nativeElement.querySelector(`[id="${component.helperDomId()}"]`);
     expect(hint).toBeTruthy();
     expect(hint.textContent).toContain('This field is invalid');
     const control = trigger();
     expect(control.getAttribute('aria-invalid')).toBe('true');
-    expect(control.getAttribute('aria-describedby')).toBe('country-error country-helper');
+    expect(control.getAttribute('aria-describedby')).toBe(`${component.errorDomId()} ${component.helperDomId()}`);
+  });
+
+  it('stacks the field messages below the control: the shared wrapper flexes as a column, never a row', () => {
+    // the FormGroup branch wrapper (theme.formRow) is the shared control+messages container
+    fixture.componentRef.setInput('formGroup', new FormGroup({ country: new FormControl('') }));
+    const ctrl = new FormControl('', { validators: Validators.required });
+    fixture.componentRef.setInput('formControl', ctrl);
+    fixture.componentRef.setInput('hint', 'This field is invalid');
+    ctrl.markAsTouched();
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const control = root.querySelector('[role="combobox"]') as HTMLElement;
+    const alert = root.querySelector('[role="alert"]') as HTMLElement;
+    expect(alert, 'the error renders').toBeTruthy();
+    // walk up from the control to the element that also contains the rendered messages
+    let wrapper: HTMLElement | null = control.parentElement;
+    while (wrapper && !wrapper.contains(alert)) wrapper = wrapper.parentElement;
+    expect(wrapper, 'a common wrapper of control and messages exists').toBeTruthy();
+    expect(wrapper!.classList.contains('flex'), 'the wrapper is a flex group').toBe(true);
+    expect(
+      wrapper!.classList.contains('flex-col'),
+      'the wrapper flexes as a COLUMN so the messages stack below the control (a row flex put them beside it)'
+    ).toBe(true);
   });
 
   it('drops the error element and the aria error attributes when the error clears', () => {
@@ -438,7 +461,7 @@ describe('DcfSelectComponent', () => {
     expect(fixture.nativeElement.querySelector('ngx-decaf-field-error')).toBeNull();
     const control = trigger();
     expect(control.getAttribute('aria-invalid')).toBeNull();
-    expect(control.getAttribute('aria-describedby')).toBe('country-helper');
+    expect(control.getAttribute('aria-describedby')).toBe(component.helperDomId());
     const hint = fixture.nativeElement.querySelector('p');
     expect(hint).toBeTruthy();
     expect(hint.textContent).toContain('This field is invalid');
@@ -451,14 +474,17 @@ describe('DcfSelectComponent', () => {
       let control = trigger();
       expect(control.getAttribute('aria-describedby')).toBe('country-help country-status');
 
-      fixture.componentRef.setInput('error', true);
+      // a required touched control: its own error id joins AND the element really renders
+      const ctrl = new FormControl('', { validators: Validators.required });
+      ctrl.markAsTouched();
+      fixture.componentRef.setInput('formControl', ctrl);
       fixture.detectChanges();
-      expect(control.getAttribute('aria-describedby')).toBe('country-help country-status country-error');
+      expect(control.getAttribute('aria-describedby')).toBe(`country-help country-status ${component.errorDomId()}`);
 
       fixture.componentRef.setInput('native', false);
       fixture.detectChanges();
       control = fixture.nativeElement.querySelector('ion-select');
-      expect(control.getAttribute('aria-describedby')).toBe('country-help country-status country-error');
+      expect(control.getAttribute('aria-describedby')).toBe(`country-help country-status ${component.errorDomId()}`);
     });
 
     it('exposes the combobox contract on the trigger and the listbox contract on the panel', () => {
@@ -784,7 +810,7 @@ describe('DcfSelectComponent', () => {
   it('defers the error message to the crud-field when hosted by one', async () => {
     TestBed.resetTestingModule();
     await TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: DCF_CRUD_FIELD_HOST, useValue: {} }],
+      providers: [provideRouter([]), { provide: DCF_CRUD_FIELD_HOST, useValue: { inputId: () => 'hosted-base' } }],
       imports: [DcfSelectComponent, TranslateModule.forRoot()],
     }).compileComponents();
     const crudFixture = TestBed.createComponent(DcfSelectComponent);

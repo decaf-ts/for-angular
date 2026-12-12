@@ -166,7 +166,7 @@ export const radioTheme = {
   requiredMark: 'text-error-500 ml-0.5',
   hint: {
     options: 'text-xs text-gray-500 dark:text-gray-400',
-    single: 'text-xs text-gray-500 dark:text-gray-400 ml-8',
+    single: 'text-xs text-gray-500 dark:text-gray-400',
   },
   controlChecked: {
     blue: 'border-primary-500 ring-3 ring-primary-500/20',

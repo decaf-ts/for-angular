@@ -1,7 +1,7 @@
 import { HttpBackend, HttpEvent, HttpRequest, HttpResponse } from '@angular/common/http';
 import { Component, Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormArray, FormControl, FormGroup } from '@angular/forms';
+import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { provideRouter } from '@angular/router';
@@ -24,6 +24,9 @@ import { DcfPasswordFieldComponent } from '../../components/form-elements/passwo
 import { DcfFileInputComponent } from '../../components/form-elements/file-input/file-input.component';
 import { DcfCheckboxComponent } from '../../components/form-elements/checkbox/checkbox.component';
 import { DcfRadioComponent } from '../../components/form-elements/radio/radio.component';
+import { DcfMultiInputComponent } from '../../components/form-elements/multi-input/multi-input.component';
+import { DcfRangeComponent } from '../../components/form-elements/range/range.component';
+import { DcfCrudFieldComponent } from '../../components/crud-field/crud-field.component';
 import { inputFieldTheme } from '../../components/form-elements/input-field/theme';
 import { textAreaTheme } from '../../components/form-elements/text-area/theme';
 import { datePickerTheme } from '../../components/form-elements/date-picker/theme';
@@ -33,6 +36,7 @@ import { passwordFieldTheme } from '../../components/form-elements/password-fiel
 import { multiSelectTheme } from '../../components/form-elements/multi-select/theme';
 import { DcfFormFieldDirective } from './form-field.directive';
 import { formFieldTheme } from './config';
+import { DCF_CRUD_FIELD_HOST } from '../../shared/tokens';
 
 /**
  * Serves the real application translation catalogs so the production loader wiring
@@ -115,6 +119,139 @@ class FormFieldFocusHostComponent {}
   `,
 })
 class StandaloneFieldsHostComponent {}
+
+/**
+ * Two instances of every field family sharing ONE name per pair — the duplicate-id case the
+ * `name()`-derived error/helper ids used to break (TICKET-11-12-2026-05 item 5). Every field
+ * renders in error AND with a helper, so both ids exist and are referenced per instance.
+ */
+@Component({
+  standalone: true,
+  imports: [
+    DcfInputFieldComponent,
+    DcfSelectComponent,
+    DcfCheckboxComponent,
+    DcfDatePickerComponent,
+    DcfFileInputComponent,
+    DcfMultiInputComponent,
+    DcfRangeComponent,
+  ],
+  template: `
+    <ngx-decaf-input name="shared" label="One" hint="Hint one" [formControl]="controls['shared']" />
+    <ngx-decaf-input name="shared" label="Two" hint="Hint two" [formControl]="controls['shared']" />
+    <ngx-decaf-select
+      name="shared-select"
+      label="One"
+      hint="Hint one"
+      [formControl]="controls['shared-select']"
+      [options]="[{ value: 'a', text: 'A' }]"
+    />
+    <ngx-decaf-select
+      name="shared-select"
+      label="Two"
+      hint="Hint two"
+      [formControl]="controls['shared-select']"
+      [options]="[{ value: 'a', text: 'A' }]"
+    />
+    <ngx-decaf-checkbox name="shared-check" label="One" hint="Hint one" [formControl]="controls['shared-check']" />
+    <ngx-decaf-checkbox name="shared-check" label="Two" hint="Hint two" [formControl]="controls['shared-check']" />
+    <ngx-decaf-date-picker name="shared-date" label="One" hint="Hint one" [formControl]="controls['shared-date']" />
+    <ngx-decaf-date-picker name="shared-date" label="Two" hint="Hint two" [formControl]="controls['shared-date']" />
+    <ngx-decaf-file-input name="shared-file" label="One" hint="Hint one" [formControl]="controls['shared-file']" />
+    <ngx-decaf-file-input name="shared-file" label="Two" hint="Hint two" [formControl]="controls['shared-file']" />
+    <ngx-decaf-multi-input name="shared-multi" label="One" hint="Hint one" [formControl]="controls['shared-multi']" />
+    <ngx-decaf-multi-input name="shared-multi" label="Two" hint="Hint two" [formControl]="controls['shared-multi']" />
+    <ngx-decaf-range name="shared-range" label="One" hint="Hint one" [formControl]="controls['shared-range']" />
+    <ngx-decaf-range name="shared-range" label="Two" hint="Hint two" [formControl]="controls['shared-range']" />
+  `,
+})
+class DuplicateFieldNamesHostComponent {
+  /** Required touched controls so every field renders a REAL validation message: with an empty
+   * error text `ngx-decaf-field-error` renders nothing and the error id would dangle. */
+  readonly controls: Record<string, FormControl> = Object.fromEntries(
+    ['shared', 'shared-select', 'shared-check', 'shared-date', 'shared-file', 'shared-multi', 'shared-range'].map(
+      (name) => {
+        const control = new FormControl('', { validators: Validators.required });
+        control.markAsTouched();
+        return [name, control];
+      }
+    )
+  );
+}
+
+/**
+ * The wrapped case: two crud-fields per name pair. The wrapper renders the shared error and
+ * helper, so the ids the wrapper draws and the ids the inner control references must come from
+ * the SAME crud-field instance (the shared scheme's `fieldDomId` reads the host's `inputId`).
+ * Covers every family the crud-field can render (the pickers, range and multi-input are not
+ * crud-field types and stay covered by the standalone host above).
+ */
+@Component({
+  standalone: true,
+  imports: [DcfCrudFieldComponent],
+  template: `
+    <ngx-decaf-crud-field name="shared" label="One" type="text" helperText="Hint one" [formControl]="controls['shared']" />
+    <ngx-decaf-crud-field name="shared" label="Two" type="text" helperText="Hint two" [formControl]="controls['shared']" />
+    <ngx-decaf-crud-field
+      name="shared-select"
+      label="One"
+      type="select"
+      helperText="Hint one"
+      [formControl]="controls['shared-select']"
+      [options]="[{ value: 'a', text: 'A' }]"
+    />
+    <ngx-decaf-crud-field
+      name="shared-select"
+      label="Two"
+      type="select"
+      helperText="Hint two"
+      [formControl]="controls['shared-select']"
+      [options]="[{ value: 'a', text: 'A' }]"
+    />
+    <ngx-decaf-crud-field
+      name="shared-radio"
+      label="One"
+      type="radio"
+      helperText="Hint one"
+      [formControl]="controls['shared-radio']"
+      [options]="[{ value: 'a', text: 'A' }]"
+    />
+    <ngx-decaf-crud-field
+      name="shared-radio"
+      label="Two"
+      type="radio"
+      helperText="Hint two"
+      [formControl]="controls['shared-radio']"
+      [options]="[{ value: 'a', text: 'A' }]"
+    />
+    <ngx-decaf-crud-field
+      name="shared-check"
+      label="One"
+      type="checkbox"
+      helperText="Hint one"
+      [formControl]="controls['shared-check']"
+    />
+    <ngx-decaf-crud-field
+      name="shared-check"
+      label="Two"
+      type="checkbox"
+      helperText="Hint two"
+      [formControl]="controls['shared-check']"
+    />
+    <ngx-decaf-crud-field name="shared-file" label="One" type="file" helperText="Hint one" [formControl]="controls['shared-file']" />
+    <ngx-decaf-crud-field name="shared-file" label="Two" type="file" helperText="Hint two" [formControl]="controls['shared-file']" />
+  `,
+})
+class WrappedDuplicateFieldNamesHostComponent {
+  /** Required touched controls: the wrappers render the real validation message (see above). */
+  readonly controls: Record<string, FormControl> = Object.fromEntries(
+    ['shared', 'shared-select', 'shared-radio', 'shared-check', 'shared-file'].map((name) => {
+      const control = new FormControl('', { validators: Validators.required });
+      control.markAsTouched();
+      return [name, control];
+    })
+  );
+}
 
 interface FieldCase {
   /** Field properties handed to NgxFormService.addControlFromProps. */
@@ -902,6 +1039,24 @@ describe('form-field id associations', () => {
     expect(field.inputId()).toBe('custom-target');
   });
 
+  it('derives the error and helper ids from the crud-field host inputId when hosted, own inputId otherwise', async () => {
+    const fixture = await render(TestFieldComponent);
+    const field = fixture.componentInstance;
+
+    expect(field.errorDomId()).toBe(`${field.inputId()}-error`);
+    expect(field.helperDomId()).toBe(`${field.inputId()}-helper`);
+
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({
+      imports: [TestFieldComponent],
+      providers: [provideRouter([]), { provide: DCF_CRUD_FIELD_HOST, useValue: { inputId: () => 'host-base' } }],
+    }).compileComponents();
+    const hosted = TestBed.createComponent(TestFieldComponent);
+    expect(hosted.componentInstance.errorDomId()).toBe('host-base-error');
+    expect(hosted.componentInstance.helperDomId()).toBe('host-base-helper');
+    hosted.destroy();
+  });
+
   describe.each([
     ['named', FormFieldFocusHostComponent],
     ['standalone', StandaloneFieldsHostComponent],
@@ -934,6 +1089,55 @@ describe('form-field id associations', () => {
         expect(target, label.outerHTML).not.toBeNull();
         expect(target!.matches(CONTROL_SELECTOR), label.outerHTML).toBe(true);
         expect(target!.closest(FIELD_HOST_SELECTOR), label.outerHTML).toBe(label.closest(FIELD_HOST_SELECTOR));
+      }
+    });
+  });
+
+  describe('field instance id scheme', () => {
+    /** The audit selector plus the two families the shared audit list above does not carry. */
+    const SCHEME_FIELD_HOST_SELECTOR = `${FIELD_HOST_SELECTOR}, ngx-decaf-multi-input, ngx-decaf-range`;
+
+    /**
+     * Every `aria-describedby` reference of the tree must resolve to an element rendered inside
+     * the field scope the describing control belongs to — never to a same-named sibling's block.
+     * @param root - Rendered tree root.
+     * @param scopeSelector - Closest enclosing element that owns the referenced blocks.
+     */
+    function expectDescribedInsideOwnScope(root: HTMLElement, scopeSelector: string): void {
+      const describedElements = Array.from(root.querySelectorAll<HTMLElement>('[aria-describedby]'));
+      expect(describedElements.length).toBeGreaterThan(0);
+      for (const described of describedElements) {
+        const ids = (described.getAttribute('aria-describedby') ?? '').split(/\s+/).filter(Boolean);
+        expect(ids.length, described.tagName).toBeGreaterThan(0);
+        const scope = (described.closest(scopeSelector) ??
+          described.closest(SCHEME_FIELD_HOST_SELECTOR)) as HTMLElement | null;
+        expect(scope, described.tagName).not.toBeNull();
+        for (const id of ids) {
+          expect(scope!.querySelector(`[id="${id}"]`), `${described.tagName} -> ${id}`).not.toBeNull();
+        }
+      }
+    }
+
+    it('keeps two same-name fields error/helper ids unique and resolvable inside their own field', async () => {
+      const root = (await render(DuplicateFieldNamesHostComponent)).nativeElement as HTMLElement;
+
+      const audit = auditIds(root);
+      expect(audit.duplicates, audit.duplicates.join(', ')).toEqual([]);
+      expect(audit.dangling, audit.dangling.join(', ')).toEqual([]);
+      expectDescribedInsideOwnScope(root, SCHEME_FIELD_HOST_SELECTOR);
+    });
+
+    it('keeps the wrapped ids on the crud-field instance the inner control belongs to', async () => {
+      const root = (await render(WrappedDuplicateFieldNamesHostComponent)).nativeElement as HTMLElement;
+
+      const audit = auditIds(root);
+      expect(audit.duplicates, audit.duplicates.join(', ')).toEqual([]);
+      expect(audit.dangling, audit.dangling.join(', ')).toEqual([]);
+      expectDescribedInsideOwnScope(root, 'ngx-decaf-crud-field');
+      // the wrapper owns both shared blocks: exactly one error and one helper per crud-field
+      for (const wrapper of Array.from(root.querySelectorAll<HTMLElement>('ngx-decaf-crud-field'))) {
+        expect(wrapper.querySelectorAll('[role="alert"]').length, wrapper.id).toBe(1);
+        expect(wrapper.querySelectorAll('p[id$="-helper"]').length, wrapper.id).toBe(1);
       }
     });
   });

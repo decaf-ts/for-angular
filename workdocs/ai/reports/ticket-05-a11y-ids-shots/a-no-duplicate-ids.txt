@@ -1,0 +1,8 @@
+Audit of http://localhost:8110/features/form-elements after empty submit on both forms
+(duplicate id scan + aria-describedby dangling reference scan):
+{
+  "duplicateIds": [],
+  "describedByElements": 29,
+  "totalRefs": 46,
+  "danglingRefs": 0
+}

@@ -536,11 +536,11 @@ describe('DcfCrudFieldComponent', () => {
 
       const alert = fixture.nativeElement.querySelector('[role="alert"]');
       expect(alert).toBeTruthy();
-      expect(alert.id).toBe('username-error');
+      expect(alert.id).toBe(component.errorDomId());
 
       const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
       expect(input.getAttribute('aria-invalid')).toBe('true');
-      expect(input.getAttribute('aria-describedby')).toBe('username-error');
+      expect(input.getAttribute('aria-describedby')).toBe(component.errorDomId());
     });
 
     it('renders exactly one error message for a hosted input', () => {
@@ -575,17 +575,17 @@ describe('DcfCrudFieldComponent', () => {
 
       const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
       // same order wrapped and unwrapped: caller ids, then the error id, then the helper id
-      expect(input.getAttribute('aria-describedby')).toBe('username-error username-helper');
-      expect(fixture.nativeElement.querySelector('[id="username-helper"]')).toBeTruthy();
-      expect(fixture.nativeElement.querySelector('[id="username-error"]')).toBeTruthy();
+      expect(input.getAttribute('aria-describedby')).toBe(`${component.errorDomId()} ${component.helperDomId()}`);
+      expect(fixture.nativeElement.querySelector(`[id="${component.helperDomId()}"]`)).toBeTruthy();
+      expect(fixture.nativeElement.querySelector(`[id="${component.errorDomId()}"]`)).toBeTruthy();
 
       formGroup.get('username')!.setValue('valid value');
       fixture.detectChanges();
       fixture.detectChanges();
 
       expect(fixture.nativeElement.querySelector('ngx-decaf-field-error')).toBeNull();
-      expect(input.getAttribute('aria-describedby')).toBe('username-helper');
-      expect(fixture.nativeElement.querySelector('[id="username-helper"]')).toBeTruthy();
+      expect(input.getAttribute('aria-describedby')).toBe(component.helperDomId());
+      expect(fixture.nativeElement.querySelector(`[id="${component.helperDomId()}"]`)).toBeTruthy();
     });
 
     it('replaces the message when the failing validator changes while the field stays invalid', () => {

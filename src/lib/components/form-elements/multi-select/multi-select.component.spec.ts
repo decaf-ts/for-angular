@@ -4,7 +4,10 @@ import { provideRouter } from '@angular/router';
 import { DcfMultiSelectComponent } from './multi-select.component';
 import { multiSelectTheme } from './theme';
 import { badgeTheme } from '../../badge/theme';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslateModule, TranslateParser, TranslateService } from '@ngx-translate/core';
+import { I18nParser } from '../../../i18n/Loader';
+import libEn from '../../../i18n/data/en.json';
+import libPt from '../../../i18n/data/pt.json';
 
 describe('DcfMultiSelectComponent', () => {
   let fixture: ComponentFixture<DcfMultiSelectComponent>;
@@ -18,8 +21,16 @@ describe('DcfMultiSelectComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       providers: [provideRouter([])],
-      imports: [DcfMultiSelectComponent, TranslateModule.forRoot()],
+      imports: [
+        DcfMultiSelectComponent,
+        TranslateModule.forRoot({ parser: { provide: TranslateParser, useClass: I18nParser } }),
+      ],
     }).compileComponents();
+    // the real component catalog through the real parser: chip names interpolate `{option}`
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', libEn, true);
+    translate.setTranslation('pt', libPt, true);
+    translate.use('en');
     fixture = TestBed.createComponent(DcfMultiSelectComponent);
     component = fixture.componentInstance;
     fixture.componentRef.setInput('name', 'opts');
@@ -359,12 +370,35 @@ describe('DcfMultiSelectComponent', () => {
     fixture.detectChanges();
     const alertEl = fixture.nativeElement.querySelector('ngx-decaf-field-error [role="alert"]');
     expect(alertEl).toBeTruthy();
-    expect(alertEl.id).toBe('opts-error');
+    expect(alertEl.id).toBe(component.errorDomId());
     expect(alertEl.textContent).toContain('required');
-    expect(fixture.nativeElement.querySelector('[id="opts-helper"]')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector(`[id="${component.helperDomId()}"]`)).toBeTruthy();
     const control = fixture.nativeElement.querySelector('[role="combobox"]');
     expect(control.getAttribute('aria-invalid')).toBe('true');
-    expect(control.getAttribute('aria-describedby')).toBe('opts-error opts-helper');
+    expect(control.getAttribute('aria-describedby')).toBe(`${component.errorDomId()} ${component.helperDomId()}`);
+  });
+
+  it('exposes aria-multiselectable="true" on the open listbox', () => {
+    const trigger = fixture.nativeElement.querySelector('[role="combobox"]') as HTMLElement;
+    trigger.click();
+    fixture.detectChanges();
+    const listbox = fixture.nativeElement.querySelector('[role="listbox"]');
+    expect(listbox).toBeTruthy();
+    expect(listbox.getAttribute('aria-multiselectable')).toBe('true');
+  });
+
+  it('names every chip remove button after its own option label', () => {
+    fixture.componentRef.setInput('selected', ['a', 'b']);
+    component.ngOnInit();
+    fixture.detectChanges();
+    const buttons = Array.from(
+      fixture.nativeElement.querySelectorAll('[role="button"][aria-label]')
+    ) as HTMLElement[];
+    expect(buttons.length, 'one remove button per chip').toBe(2);
+    const names = buttons.map((button) => button.getAttribute('aria-label'));
+    expect(names[0]).toContain('Alpha');
+    expect(names[1]).toContain('Beta');
+    expect(new Set(names).size, 'the two names must differ').toBe(2);
   });
 
   it('closes on focusout to an element outside the wrapper and stays open for focus inside', () => {

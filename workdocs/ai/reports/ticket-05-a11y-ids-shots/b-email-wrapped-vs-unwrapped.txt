@@ -1,0 +1,16 @@
+{
+  "wrapped_ngx-decaf-crud-field": {
+    "controlId": "email-01078276",
+    "controlAriaDescribedBy": "email-20485662-error email-20485662-helper",
+    "controlOuterHTML": "<input type=\"email\" id=\"email-01078276\" name=\"email\" placeholder=\"name@example.com\" min=\"null\" max=\"null\" step=\"null\" autocomplete=\"off\" spellcheck=\"false\" inputmode=\"text\" aria-describedby=\"email-20485662-error email-20485662-helper\" class=\"h-11 text-sm leading-5 w-full rounded-lg border appearance-none px-4 shadow-theme-xs placeholder:text-gray-500 focus:outline-hidden focus:ring-3 dark:text-white/90 dark:placeholder:text-white/50 bg-transparent dark:bg-gray-900 ng-invalid border-error-500 focus:border-error-300 focus:ring-error-500/20 dark:text-error-400 dark:border-error-500 dark:focus:border-error-800 ng-touched ng-dirty\" pattern=\"\" aria-invalid=\"true\" style=\"\">",
+    "errorElement": "<div _ngcontent-ng-c591214861=\"\" role=\"alert\" class=\"animate-slide-top dcf-error-message mt-1 relative w-full\" id=\"email-20485662-error\"><p _ngcontent-ng-c591214861=\"\" class=\"break-words dark:text-error-400 font-semibold text-error-600 text-xs\"> * This field is required. </p></div>",
+    "helperElement": "<p _ngcontent-ng-c2898902191=\"\" class=\"dark:text-gray-400 dcf-input-helper mt-1 text-gray-500 text-xs\" id=\"email-20485662-helper\"> Required, valid e-mail format. </p>"
+  },
+  "unwrapped_ngx-decaf-input": {
+    "controlId": "email-61223603",
+    "controlAriaDescribedBy": "email-61223603-error email-61223603-helper",
+    "controlOuterHTML": "<input type=\"email\" id=\"email-61223603\" name=\"email\" placeholder=\"name@example.com\" min=\"null\" max=\"null\" step=\"null\" autocomplete=\"off\" spellcheck=\"false\" inputmode=\"text\" aria-describedby=\"email-61223603-error email-61223603-helper\" class=\"h-11 text-sm leading-5 w-full rounded-lg border appearance-none px-4 shadow-theme-xs placeholder:text-gray-500 focus:outline-hidden focus:ring-3 dark:text-white/90 dark:placeholder:text-white/50 bg-transparent dark:bg-gray-900 ng-invalid border-error-500 focus:border-error-300 focus:ring-error-500/20 dark:text-error-400 dark:border-error-500 dark:focus:border-error-800 ng-touched ng-dirty\" pattern=\"\" aria-invalid=\"true\" style=\"\">",
+    "errorElement": "<div _ngcontent-ng-c591214861=\"\" role=\"alert\" class=\"animate-slide-top dcf-error-message mt-1 relative w-full\" id=\"email-61223603-error\"><p _ngcontent-ng-c591214861=\"\" class=\"break-words dark:text-error-400 font-semibold text-error-600 text-xs\"> * This field is required. </p></div>",
+    "helperElement": "<p class=\"dark:text-gray-400 mt-1 text-gray-500 text-xs\" id=\"email-61223603-helper\"> Required, valid e-mail format. </p>"
+  }
+}

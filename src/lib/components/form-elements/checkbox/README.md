@@ -60,9 +60,9 @@ yes/no (or enabled/disabled) badge. Registered for dynamic rendering via `@Dynam
 - The error and the helper are INDEPENDENT blocks (one shared `ng-template` for all four
   branches, each passing its own `theme.hint` margin). While `error() && !inCrudField` the
   shared `ngx-decaf-field-error` renders the validation message (never a fallback to the
-  hint text) and the hint (id `<name>-helper`) keeps rendering. Inside a CRUD field the
+  hint text) and the hint (id `<inputId>-helper`) keeps rendering. Inside a CRUD field the
   message belongs to `ngx-decaf-crud-field`. `aria-describedby` lists caller ids, then
-  `<name>-error` while in error, then `<name>-helper` last.
+  `<inputId>-error` while in error, then `<inputId>-helper` last.
 - READ/DELETE/readonly render label + translated badge instead of any input;
   `badgeTranslationKey`: switch -> `common.enabled/disabled`, box ->
   `common.yes/no`.

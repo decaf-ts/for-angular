@@ -75,9 +75,9 @@ renders it directly without the crud-field wrapper.
    error state (BUG item 5).
 4. The error and the helper are INDEPENDENT blocks: while `error() && !inCrudField` the
    shared `ngx-decaf-field-error` renders the validation message, and the neutral
-   `theme.hint` (id `<name>-helper`) keeps rendering below it. The error text never falls
-   back to the helper text. `aria-describedby` lists caller ids, then `<name>-error`
-   while in error, then `<name>-helper` last; the attribute is omitted when empty.
+   `theme.hint` (id `<inputId>-helper`) keeps rendering below it. The error text never falls
+   back to the helper text. `aria-describedby` lists caller ids, then `<inputId>-error`
+   while in error, then `<inputId>-helper` last; the attribute is omitted when empty.
 
 ## Testing
 

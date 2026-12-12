@@ -1,0 +1,5 @@
+Gantt detail date rejection — http://localhost:8110/models/gantt-model
+picker input id: gantt-end-dcf-gantt-M8HYBOdD-58767758
+picker aria-describedby: gantt-end-dcf-gantt-M8HYBOdD-error
+alert id: gantt-end-dcf-gantt-M8HYBOdD-error (role=alert, text: Change rejected: dependency violation)
+resolution: the aria-describedby id IS the gantt-rendered alert id (explicit ariaDescribedBy link, no id collision)

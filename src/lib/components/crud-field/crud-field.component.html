@@ -21,7 +21,7 @@
       [maxlength]="maxlength()"
       [className]="className()"
       [operation]="operation()"
-      [ariaDescribedBy]="helperText() ? name() + '-helper' : undefined"
+      [ariaDescribedBy]="helperText() ? helperDomId() : undefined"
       (inputEvent)="handleChildInput($event)"
       (changeEvent)="handleChildChange($event)"
       (blurEvent)="handleChildBlur($event)"
@@ -42,7 +42,7 @@
       [maxlength]="maxlength()"
       [className]="className()"
       [operation]="operation()"
-      [ariaDescribedBy]="helperText() ? name() + '-helper' : undefined"
+      [ariaDescribedBy]="helperText() ? helperDomId() : undefined"
       (inputEvent)="handleChildInput($event)"
       (changeEvent)="handleChildChange($event)"
       (blurEvent)="handleChildBlur($event)"
@@ -63,7 +63,7 @@
       [required]="required() ?? false"
       [className]="className()"
       [operation]="operation()"
-      [ariaDescribedBy]="helperText() ? name() + '-helper' : undefined"
+      [ariaDescribedBy]="helperText() ? helperDomId() : undefined"
       (changeEvent)="handleChildChange($event)"
       (blurEvent)="handleChildBlur($event)"
       (focusEvent)="handleChildFocus($event)"
@@ -84,7 +84,7 @@
         [required]="required() ?? false"
         [className]="className()"
         [operation]="operation()"
-        [ariaDescribedBy]="helperText() ? name() + '-helper' : undefined"
+        [ariaDescribedBy]="helperText() ? helperDomId() : undefined"
         (selectionChangeEvent)="handleChildSelection($event)"
         (blurEvent)="handleChildBlur($event)"
         (focusEvent)="handleChildFocus($event)"
@@ -104,7 +104,7 @@
         [required]="required() ?? false"
         [className]="className()"
         [operation]="operation()"
-        [ariaDescribedBy]="helperText() ? name() + '-helper' : undefined"
+        [ariaDescribedBy]="helperText() ? helperDomId() : undefined"
         (changeEvent)="handleChildChange($event)"
         (blurEvent)="handleChildBlur($event)"
         (focusEvent)="handleChildFocus($event)"
@@ -149,7 +149,7 @@
         [required]="required() ?? false"
         [className]="className()"
         [operation]="operation()"
-        [ariaDescribedBy]="helperText() ? name() + '-helper' : undefined"
+        [ariaDescribedBy]="helperText() ? helperDomId() : undefined"
         (inputEvent)="handleChildInput($event)"
         (changeEvent)="handleChildChange($event)"
         (blurEvent)="handleChildBlur($event)"
@@ -170,7 +170,7 @@
       [required]="required() ?? false"
       [className]="className()"
       [operation]="operation()"
-      [ariaDescribedBy]="helperText() ? name() + '-helper' : undefined"
+      [ariaDescribedBy]="helperText() ? helperDomId() : undefined"
       (changeEvent)="handleChildChange($event)"
       (blurEvent)="handleChildBlur($event)"
       (focusEvent)="handleChildFocus($event)"
@@ -192,7 +192,7 @@
       [pattern]="pattern() ?? ''"
       [className]="className()"
       [operation]="operation()"
-      [ariaDescribedBy]="helperText() ? name() + '-helper' : undefined"
+      [ariaDescribedBy]="helperText() ? helperDomId() : undefined"
       (inputEvent)="handleChildInput($event)"
       (changeEvent)="handleChildChange($event)"
       (blurEvent)="handleChildBlur($event)"
@@ -202,11 +202,11 @@
   @if (error()) {
     <ngx-decaf-field-error
       [error]="getErrors() || errorMessage || ''"
-      [errorId]="name() + '-error'"
+      [errorId]="errorDomId()"
     />
   }
   @if (helperText()) {
-    <p [class]="theme.helper" [attr.id]="name() + '-helper'">
+    <p [class]="theme.helper" [attr.id]="helperDomId()">
       {{ helperText() | translate }}
     </p>
   }

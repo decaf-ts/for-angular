@@ -114,20 +114,20 @@ export class DcfInputFieldComponent extends DcfFormFieldDirective {
 
   /**
    * Combines caller descriptions with the validation error and the helper without
-   * duplicate IDs. Order is always: caller ids, then `<name>-error` while `error()` is
+   * duplicate IDs. Order is always: caller ids, then `<inputId>-error` while `error()` is
    * set (the component renders its own error element standalone, and inside a crud-field
-   * the wrapper renders it with the same id), then `<name>-helper` LAST — whatever its
+   * the wrapper renders it with the same id), then `<inputId>-helper` LAST — whatever its
    * source. This element draws the helper standalone with that id; inside a crud-field
    * the wrapper draws it with the same id and passes it in through the `ariaDescribedBy`
    * input, and the id is moved out of the caller position to the end so the order is the
    * same wrapped and unwrapped. Attribute omitted when empty.
    */
   protected readonly describedBy = computed(() => {
-    const helperId = `${this.name()}-helper`;
+    const helperId = this.helperDomId();
     const callerIds = (this.ariaDescribedBy() ?? '').trim().split(/\s+/).filter(Boolean);
     const callerHasHelper = callerIds.includes(helperId);
     const ids = callerIds.filter((id) => id !== helperId);
-    if (this.error()) ids.push(`${this.name()}-error`);
+    if (this.error() && (this.inCrudField || this.formControl())) ids.push(this.errorDomId());
     if (callerHasHelper || this.hint() || this.helperText()) ids.push(helperId);
     return [...new Set(ids)].join(' ') || null;
   });

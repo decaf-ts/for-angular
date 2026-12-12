@@ -96,17 +96,17 @@ export class DcfSelectComponent extends DcfFormSelectorFieldDirective {
   ariaDescribedBy = input<string | undefined>(undefined);
   /**
    * Combines caller descriptions with the validation error and the helper without duplicate
-   * IDs. Order is always: caller ids, then `<name>-error` while `error()` is set, then
-   * `<name>-helper` LAST (the same order the text input reference uses). A helper id arriving
+   * IDs. Order is always: caller ids, then `<inputId>-error` while `error()` is set and the error element renders, then
+   * `<inputId>-helper` LAST (the same order the text input reference uses). A helper id arriving
    * through `ariaDescribedBy` (the crud-field pass-through) is moved to the end. Attribute
    * omitted when empty.
    */
   readonly resolvedAriaDescribedBy = computed(() => {
-    const helperId = `${this.name()}-helper`;
+    const helperId = this.helperDomId();
     const callerIds = (this.ariaDescribedBy() ?? '').trim().split(/\s+/).filter(Boolean);
     const callerHasHelper = callerIds.includes(helperId);
     const ids = callerIds.filter((id) => id !== helperId);
-    if (this.error()) ids.push(`${this.name()}-error`);
+    if (this.error() && (this.inCrudField || this.formControl())) ids.push(this.errorDomId());
     if (callerHasHelper || this.hint() || this.helperText()) ids.push(helperId);
     return [...new Set(ids)].join(' ') || null;
   });

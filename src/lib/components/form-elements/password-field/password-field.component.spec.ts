@@ -178,7 +178,7 @@ describe('DcfPasswordFieldComponent', () => {
     const root = fixture.nativeElement as HTMLElement;
     const errors = root.querySelectorAll('ngx-decaf-field-error');
     expect(errors.length, 'exactly one own error element').toBe(1);
-    expect(root.querySelector('[id="password-error"]')).toBeTruthy();
+    expect(root.querySelector(`[id="${component.errorDomId()}"]`)).toBeTruthy();
     // real validation message: the error text never falls back to the helper text
     expect(errors[0].textContent).toContain('required');
     // the helper stays visible next to the error
@@ -186,14 +186,14 @@ describe('DcfPasswordFieldComponent', () => {
     const input = root.querySelector('input') as HTMLInputElement;
     expect(input.getAttribute('aria-invalid')).toBe('true');
     // order: caller ids (none), then the error id, then the helper id
-    expect(input.getAttribute('aria-describedby')).toBe('password-error password-helper');
-    expect(root.querySelector('[id="password-helper"]')).toBeTruthy();
+    expect(input.getAttribute('aria-describedby')).toBe(`${component.errorDomId()} ${component.helperDomId()}`);
+    expect(root.querySelector(`[id="${component.helperDomId()}"]`)).toBeTruthy();
   });
 
   it('inside a crud-field host renders no own error and still points at the shared error id', () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: DCF_CRUD_FIELD_HOST, useValue: {} }],
+      providers: [provideRouter([]), { provide: DCF_CRUD_FIELD_HOST, useValue: { inputId: () => 'password-host' } }],
       imports: [DcfPasswordFieldComponent, TranslateModule.forRoot()],
     }).compileComponents();
     fixture = TestBed.createComponent(DcfPasswordFieldComponent);
@@ -207,7 +207,7 @@ describe('DcfPasswordFieldComponent', () => {
     const described = Array.from(fixture.nativeElement.querySelectorAll('[aria-describedby]')) as HTMLElement[];
     expect(described.length, 'error state did not describe any control').toBeGreaterThan(0);
     for (const el of described) {
-      expect(el.getAttribute('aria-describedby') ?? '', 'wrapped control still points at the shared error id').toContain('password-error');
+      expect(el.getAttribute('aria-describedby') ?? '', 'wrapped control still points at the shared error id').toContain('password-host-error');
     }
   });
 

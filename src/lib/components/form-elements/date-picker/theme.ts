@@ -49,7 +49,7 @@ export const datePickerTheme = {
   readonlyGroup: 'space-y-1',
   readonlyText: 'text-sm text-gray-900 dark:text-gray-100 font-medium',
   group: {
-    form: 'relative flex',
+    form: 'relative flex flex-col',
     standalone: 'relative',
   },
   inputWrap: 'relative flex w-full',

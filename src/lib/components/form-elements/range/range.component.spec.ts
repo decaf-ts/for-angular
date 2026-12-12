@@ -112,21 +112,21 @@ describe('DcfRangeComponent', () => {
     const input = rangeInput();
     const alert = fixture.nativeElement.querySelector('ngx-decaf-field-error [role="alert"]') as HTMLElement;
     expect(alert).toBeTruthy();
-    expect(alert.id).toBe('volume-error');
+    expect(alert.id).toBe(component.errorDomId());
     // real validation message: never a fallback to the helper text
     expect(alert.textContent).toContain('required');
     expect(input.getAttribute('aria-invalid')).toBe('true');
-    expect(input.getAttribute('aria-describedby')).toBe('volume-error volume-helper');
-    expect(fixture.nativeElement.querySelector('#volume-error')).toBe(alert);
-    expect(fixture.nativeElement.querySelector('#volume-helper')).toBeTruthy();
+    expect(input.getAttribute('aria-describedby')).toBe(`${component.errorDomId()} ${component.helperDomId()}`);
+    expect(fixture.nativeElement.querySelector(`#${component.errorDomId()}`)).toBe(alert);
+    expect(fixture.nativeElement.querySelector(`#${component.helperDomId()}`)).toBeTruthy();
 
     ctrl.setValue('4');
     fixture.componentRef.setInput('error', false);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('ngx-decaf-field-error')).toBeNull();
     expect(input.getAttribute('aria-invalid')).toBeNull();
-    expect(input.getAttribute('aria-describedby')).toBe('volume-helper');
-    expect(fixture.nativeElement.querySelector('#volume-error')).toBeNull();
+    expect(input.getAttribute('aria-describedby')).toBe(component.helperDomId());
+    expect(fixture.nativeElement.querySelector(`#${component.errorDomId()}`)).toBeNull();
   });
 
   it('updates the number model and emits inputEvent and changeEvent', () => {
@@ -250,7 +250,7 @@ describe('DcfRangeComponent', () => {
   it('leaves the error message to the hosting crud field', () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: DCF_CRUD_FIELD_HOST, useValue: {} }],
+      providers: [provideRouter([]), { provide: DCF_CRUD_FIELD_HOST, useValue: { inputId: () => 'volume-host' } }],
       imports: [DcfRangeComponent, TranslateModule.forRoot()],
     });
     fixture = TestBed.createComponent(DcfRangeComponent);
@@ -259,7 +259,7 @@ describe('DcfRangeComponent', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('ngx-decaf-field-error')).toBeNull();
-    expect(rangeInput().getAttribute('aria-describedby')).toBe('volume-error');
+    expect(rangeInput().getAttribute('aria-describedby')).toBe('volume-host-error');
   });
 
   function rangeInput(): HTMLInputElement {

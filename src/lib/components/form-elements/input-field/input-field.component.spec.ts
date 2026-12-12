@@ -28,21 +28,25 @@ describe('DcfInputFieldComponent', () => {
     'combines description IDs and the error ID without duplicates (form group: %s)',
     (form) => {
       if (form) fixture.componentRef.setInput('formGroup', new FormGroup({ email: new FormControl('') }));
+      // the error id must be rendered, not just referenced: a required touched control carries it
+      const ctrl = new FormControl('', { validators: Validators.required });
+      ctrl.markAsTouched();
+      fixture.componentRef.setInput('formControl', ctrl);
       fixture.detectChanges();
       const nativeInput = fixture.nativeElement.querySelector('input') as HTMLInputElement;
-      expect(nativeInput.hasAttribute('aria-describedby')).toBe(false);
-      fixture.componentRef.setInput('ariaDescribedBy', 'help  email-error help');
+      // the required touched control already renders its own error id
+      expect(nativeInput.getAttribute('aria-describedby')).toBe(component.errorDomId());
+      fixture.componentRef.setInput('ariaDescribedBy', `help  ${component.helperDomId()} help`);
       fixture.detectChanges();
-      expect(nativeInput.getAttribute('aria-describedby')).toBe('help email-error');
-      fixture.componentRef.setInput('error', true);
-      fixture.detectChanges();
-      expect(nativeInput.getAttribute('aria-describedby')).toBe('help email-error');
+      expect(nativeInput.getAttribute('aria-describedby')).toBe(
+        `help ${component.errorDomId()} ${component.helperDomId()}`
+      );
       fixture.componentRef.setInput('ariaDescribedBy', 'help other');
       fixture.detectChanges();
-      expect(nativeInput.getAttribute('aria-describedby')).toBe('help other email-error');
+      expect(nativeInput.getAttribute('aria-describedby')).toBe(`help other ${component.errorDomId()}`);
       fixture.componentRef.setInput('ariaDescribedBy', undefined);
       fixture.detectChanges();
-      expect(nativeInput.getAttribute('aria-describedby')).toBe('email-error');
+      expect(nativeInput.getAttribute('aria-describedby')).toBe(component.errorDomId());
       fixture.componentRef.setInput('error', false);
       fixture.detectChanges();
       expect(nativeInput.hasAttribute('aria-describedby')).toBe(false);
@@ -59,7 +63,7 @@ describe('DcfInputFieldComponent', () => {
     const root = fixture.nativeElement as HTMLElement;
     const errors = root.querySelectorAll('ngx-decaf-field-error');
     expect(errors.length, 'exactly one own error element').toBe(1);
-    expect(root.querySelector('[id="email-error"]')).toBeTruthy();
+    expect(root.querySelector(`[id="${component.errorDomId()}"]`)).toBeTruthy();
     // real validation message: the error text never falls back to the helper text
     expect(errors[0].textContent).toContain('required');
     // the helper stays visible next to the error
@@ -67,8 +71,8 @@ describe('DcfInputFieldComponent', () => {
     const nativeInput = root.querySelector('input') as HTMLInputElement;
     expect(nativeInput.getAttribute('aria-invalid')).toBe('true');
     // order: caller ids (none), then the error id, then the helper id
-    expect(nativeInput.getAttribute('aria-describedby')).toBe('email-error email-helper');
-    expect(root.querySelector('[id="email-helper"]')).toBeTruthy();
+    expect(nativeInput.getAttribute('aria-describedby')).toBe(`${component.errorDomId()} ${component.helperDomId()}`);
+    expect(root.querySelector(`[id="${component.helperDomId()}"]`)).toBeTruthy();
   });
 
   it('references only the helper id while the helper renders without an error', () => {
@@ -76,8 +80,8 @@ describe('DcfInputFieldComponent', () => {
     fixture.detectChanges();
     const root = fixture.nativeElement as HTMLElement;
     const input = root.querySelector('input') as HTMLInputElement;
-    expect(input.getAttribute('aria-describedby')).toBe('email-helper');
-    expect(root.querySelector('[id="email-helper"]')).toBeTruthy();
+    expect(input.getAttribute('aria-describedby')).toBe(component.helperDomId());
+    expect(root.querySelector(`[id="${component.helperDomId()}"]`)).toBeTruthy();
     expect(input.getAttribute('aria-invalid')).toBeNull();
   });
 
@@ -90,7 +94,7 @@ describe('DcfInputFieldComponent', () => {
 
   it('keeps the helper id last whatever its source', () => {
     // a caller id in the helper position is moved after the error id, like the crud-field pass-through
-    fixture.componentRef.setInput('ariaDescribedBy', 'email-helper extra');
+    fixture.componentRef.setInput('ariaDescribedBy', `${component.helperDomId()} extra`);
     fixture.componentRef.setInput('hint', 'Some hint');
     const ctrl = new FormControl('', { validators: Validators.required });
     fixture.componentRef.setInput('formControl', ctrl);
@@ -98,14 +102,14 @@ describe('DcfInputFieldComponent', () => {
     fixture.detectChanges();
     const root = fixture.nativeElement as HTMLElement;
     const input = root.querySelector('input') as HTMLInputElement;
-    expect(input.getAttribute('aria-describedby')).toBe('extra email-error email-helper');
-    expect(root.querySelector('[id="email-helper"]')).toBeTruthy();
+    expect(input.getAttribute('aria-describedby')).toBe(`extra ${component.errorDomId()} ${component.helperDomId()}`);
+    expect(root.querySelector(`[id="${component.helperDomId()}"]`)).toBeTruthy();
   });
 
   it('inside a crud-field host renders no own error and still points at the shared error id', () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: DCF_CRUD_FIELD_HOST, useValue: {} }],
+      providers: [provideRouter([]), { provide: DCF_CRUD_FIELD_HOST, useValue: { inputId: () => 'email-host' } }],
       imports: [DcfInputFieldComponent, ReactiveFormsModule, TranslateModule.forRoot()],
     }).compileComponents();
     fixture = TestBed.createComponent(DcfInputFieldComponent);
@@ -117,7 +121,8 @@ describe('DcfInputFieldComponent', () => {
 
     expect(fixture.nativeElement.querySelector('ngx-decaf-field-error')).toBeNull();
     const nativeInput = fixture.nativeElement.querySelector('input') as HTMLInputElement;
-    expect(nativeInput.getAttribute('aria-describedby')).toContain('email-error');
+    expect(nativeInput.getAttribute('aria-describedby')).toContain('email-host-error');
+    expect(component.errorDomId()).toBe('email-host-error');
   });
 
   it.each([false, true])(

@@ -280,6 +280,11 @@
               [value]="detailDateValue(editingTask.start)"
               [readonly]="detailReadOnly(editingTask)"
               [error]="detailDateError()?.field === 'start'"
+              [ariaDescribedBy]="
+                detailDateError()?.field === 'start'
+                  ? 'gantt-start-' + resolvedInstanceId() + '-error'
+                  : undefined
+              "
               (dateChangeEvent)="
                 handleDetailDateChange('start', $event.dateStr)
               "
@@ -313,6 +318,11 @@
                 [value]="detailDateValue(editingTask.end)"
                 [readonly]="detailReadOnly(editingTask)"
                 [error]="detailDateError()?.field === 'end'"
+                [ariaDescribedBy]="
+                  detailDateError()?.field === 'end'
+                    ? 'gantt-end-' + resolvedInstanceId() + '-error'
+                    : undefined
+                "
                 (dateChangeEvent)="
                   handleDetailDateChange('end', $event.dateStr)
                 "
@@ -359,6 +369,11 @@
             [value]="detailProgressValue(editingTask.progress)"
             [readonly]="detailReadOnly(editingTask)"
             [error]="detailProgressError() !== null"
+            [ariaDescribedBy]="
+              detailProgressError() !== null
+                ? 'gantt-progress-' + resolvedInstanceId() + '-error'
+                : undefined
+            "
             (changeEvent)="handleDetailProgressChange($event.value)"
           />
         </div>
