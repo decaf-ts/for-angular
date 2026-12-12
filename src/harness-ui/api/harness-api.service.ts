@@ -2,27 +2,55 @@ import { HttpClient, HttpParams } from "@angular/common/http";
 import { Injectable, InjectionToken, inject } from "@angular/core";
 import { Observable } from "rxjs";
 import type {
+  AddAgentHierarchyNodeRequest,
+  AgentHierarchyView,
   AgentProfileRequest,
   AgentProfileVersionView,
   AgentProfileView,
   AgentTestBenchResult,
+  AgenticCancelResult,
+  AgenticRunRequest,
+  AgenticRunView,
+  AgenticSessionEvent,
+  BindingScopeSelector,
   BoardIntakeResult,
   BoardSourceDescriptor,
   BoardView,
+  CommandDescriptor,
+  CommandDispatchRequest,
+  CommandDispatchResult,
+  CreateAgentHierarchyRequest,
+  CreateCredentialBindingRequest,
+  CreateIntegrationBindingRequest,
   CreateProjectRequest,
   CreateTaskRequest,
   CreateWorkflowRequest,
+  CredentialBindingView,
   CycleReport,
+  EffectiveCredentialBinding,
+  EffectiveIntegrationBinding,
+  IntegrationBindingView,
   ProjectView,
+  ReorderAgentHierarchyRequest,
+  ResolvedAgentHierarchy,
+  RouteTaskRequest,
   RunWorkflowRequest,
   TaskGraphEdge,
   TaskGraphView,
+  TaskRouteCurrentView,
+  TaskRouteView,
   TaskStatus,
   TaskView,
+  UpdateAgentHierarchyNodeRequest,
+  UpdateAgentHierarchyRequest,
+  UpdateCredentialBindingRequest,
+  UpdateIntegrationBindingRequest,
   UpdateProjectRequest,
   UpdateTaskRequest,
   UpdateWorkflowRequest,
   WorkflowDocument,
+  WorkflowRunCancelResult,
+  WorkflowRunEvent,
   WorkflowRunView,
   WorkflowValidationIssue,
   WorkflowVersionView,
@@ -31,6 +59,17 @@ import type {
   WorkspaceFileText,
   WorkspaceView,
 } from "./types";
+import type { HarnessCostRow } from "../ai/types";
+import type {
+  EvalCaseResultView,
+  EvalCaseView,
+  EvalPromptCompareRequest,
+  EvalRunRequest,
+  EvalRunView,
+  EvalSuiteView,
+  EvalVariantResult,
+} from "../evals/types";
+import { readSseStream } from "./sse";
 
 /**
  * @description Result of validating an unsaved workflow document.
@@ -77,6 +116,22 @@ function withParam(params: HttpParams, key: string, value?: string | null): Http
 }
 
 /**
+ * @description Handlers for {@link HarnessUiApi.streamWorkflowRun}.
+ * @summary The stream replays a run's persisted events and then follows live
+ * frames until a terminal `workflow/run-end` or until `signal` aborts.
+ * @interface WorkflowRunStreamOptions
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
+export interface WorkflowRunStreamOptions {
+  signal: AbortSignal;
+  onEvent: (event: WorkflowRunEvent) => void;
+  onOpen?: () => void;
+  onError?: (error: unknown) => void;
+  onClose?: () => void;
+}
+
+/**
  * @description Typed HTTP client for the harness REST surface.
  * @summary Wraps the board, task, graph, project, workspace, agent Studio, and
  * workflow endpoints exposed by the harness server, returning typed RxJS
@@ -110,10 +165,25 @@ export class HarnessUiApi {
     return this.http.get<BoardSourceDescriptor[]>(this.url("/board/sources"));
   }
 
-  boardIntake(sourceId: string): Observable<BoardIntakeResult> {
+  /**
+   * @description Trigger a board source intake, optionally scoped to a project.
+   * @summary POSTs to `/board/intake/{sourceId}` with an empty body and, when a
+   * non-empty `projectId` is supplied, appends it as the `projectId` query
+   * parameter via `withParam`. Omitting the scope (or passing `null`/`""`)
+   * leaves the request unscoped, so the server imports the source items without
+   * a project binding.
+   * @param {string} sourceId - identifier of the board source to import from.
+   * @param {string} [projectId] - optional project scope; when set, the imported
+   * tasks are bound to this project.
+   * @return {Observable<BoardIntakeResult>} the imported tasks and skipped count.
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  boardIntake(sourceId: string, projectId?: string | null): Observable<BoardIntakeResult> {
     return this.http.post<BoardIntakeResult>(
       this.url(`/board/intake/${encodeURIComponent(sourceId)}`),
-      {}
+      {},
+      { params: withParam(new HttpParams(), "projectId", projectId) }
     );
   }
 
@@ -138,6 +208,75 @@ export class HarnessUiApi {
     return this.http.post<TaskView>(
       this.url(`/tasks/${encodeURIComponent(id)}/transition`),
       { status }
+    );
+  }
+
+  /**
+   * @description Read the current route of a task.
+   * @param {string} id - the task id.
+   * @return {Observable<TaskRouteCurrentView>} the task and its route target.
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  taskRoute(id: string): Observable<TaskRouteCurrentView> {
+    return this.http.get<TaskRouteCurrentView>(
+      this.url(`/tasks/${encodeURIComponent(id)}/route`)
+    );
+  }
+
+  /**
+   * @description Route a task to an agent, workflow, or chat.
+   * @param {string} id - the task id.
+   * @param {RouteTaskRequest} body - the route target and options.
+   * @return {Observable<TaskRouteView>} the persisted link and started run or session.
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  routeTask(id: string, body: RouteTaskRequest): Observable<TaskRouteView> {
+    return this.http.post<TaskRouteView>(
+      this.url(`/tasks/${encodeURIComponent(id)}/route`),
+      body
+    );
+  }
+
+  /**
+   * @description Clear every routing link on a task.
+   * @param {string} id - the task id.
+   * @return {Observable<TaskView>} the updated task with routing refs cleared.
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  unrouteTask(id: string): Observable<TaskView> {
+    return this.http.delete<TaskView>(
+      this.url(`/tasks/${encodeURIComponent(id)}/route`)
+    );
+  }
+
+  /**
+   * @description List every runnable plugin slash command.
+   * @return {Observable<CommandDescriptor[]>} the command descriptors.
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  commands(): Observable<CommandDescriptor[]> {
+    return this.http.get<CommandDescriptor[]>(this.url("/commands"));
+  }
+
+  /**
+   * @description Dispatch one plugin slash command.
+   * @param {string} id - the command id.
+   * @param {CommandDispatchRequest} body - optional session/task context and args.
+   * @return {Observable<CommandDispatchResult>} the redacted result.
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  dispatchCommand(
+    id: string,
+    body: CommandDispatchRequest = {}
+  ): Observable<CommandDispatchResult> {
+    return this.http.post<CommandDispatchResult>(
+      this.url(`/commands/${encodeURIComponent(id)}/dispatch`),
+      body
     );
   }
 
@@ -233,6 +372,288 @@ export class HarnessUiApi {
   }
 
   /**
+   * @description Assign or reassign a project's workspace through the P9-N
+   * scoping API.
+   * @summary The backend validates that the workspace exists and rejects a
+   * silent move of an already-assigned project with a 409 unless `reassign` is
+   * true.
+   * @param {string} projectId - project id.
+   * @param {string} workspaceId - workspace to assign.
+   * @param {boolean} [reassign] - allow moving an already-assigned project.
+   * @return {Observable<ProjectView>}
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  assignProjectWorkspace(
+    projectId: string,
+    workspaceId: string,
+    reassign = false
+  ): Observable<ProjectView> {
+    return this.http.put<ProjectView>(
+      this.url(`/projects/${encodeURIComponent(projectId)}/workspaces`),
+      { workspaceId, reassign }
+    );
+  }
+
+  /**
+   * @description Clear a project's workspace assignment.
+   * @param {string} projectId - project id.
+   * @return {Observable<ProjectView>}
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  clearProjectWorkspace(projectId: string): Observable<ProjectView> {
+    return this.http.delete<ProjectView>(
+      this.url(`/projects/${encodeURIComponent(projectId)}/workspaces`)
+    );
+  }
+
+  /**
+   * @description Reverse lookup: projects assigned to a workspace.
+   * @param {string} workspaceId - workspace id.
+   * @return {Observable<ProjectView[]>}
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  workspaceProjects(workspaceId: string): Observable<ProjectView[]> {
+    return this.http.get<ProjectView[]>(
+      this.url(`/workspaces/${encodeURIComponent(workspaceId)}/projects`)
+    );
+  }
+
+  /**
+   * @description Assign a project to a workspace from the workspace side.
+   * @param {string} workspaceId - workspace id.
+   * @param {string} projectId - project id.
+   * @param {boolean} [reassign] - allow moving an already-assigned project.
+   * @return {Observable<ProjectView>}
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  assignWorkspaceProject(
+    workspaceId: string,
+    projectId: string,
+    reassign = false
+  ): Observable<ProjectView> {
+    return this.http.post<ProjectView>(
+      this.url(`/workspaces/${encodeURIComponent(workspaceId)}/projects`),
+      { projectId, reassign }
+    );
+  }
+
+  /**
+   * @description Remove a project from a workspace.
+   * @param {string} workspaceId - workspace id.
+   * @param {string} projectId - project id.
+   * @return {Observable<ProjectView>}
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  unassignWorkspaceProject(
+    workspaceId: string,
+    projectId: string
+  ): Observable<ProjectView> {
+    return this.http.delete<ProjectView>(
+      this.url(
+        `/workspaces/${encodeURIComponent(workspaceId)}/projects/${encodeURIComponent(projectId)}`
+      )
+    );
+  }
+
+  private bindingPath(
+    resource: "credentials" | "integrations",
+    scope: BindingScopeSelector
+  ): string {
+    if (scope.projectId) {
+      return `/projects/${encodeURIComponent(scope.projectId)}/${resource}`;
+    }
+    if (scope.workspaceId) {
+      return `/workspaces/${encodeURIComponent(scope.workspaceId)}/${resource}`;
+    }
+    return `/${resource}`;
+  }
+
+  /**
+   * @description List credential bindings at the requested scope.
+   * @param {BindingScopeSelector} scope - project, workspace, or organization.
+   * @return {Observable<CredentialBindingView[]>}
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  credentials(scope: BindingScopeSelector = {}): Observable<CredentialBindingView[]> {
+    return this.http.get<CredentialBindingView[]>(this.url(this.bindingPath("credentials", scope)), {
+      params: withParam(new HttpParams(), "organizationId", scope.organizationId),
+    });
+  }
+
+  /**
+   * @description Create a credential binding at the requested scope.
+   * @param {BindingScopeSelector} scope - project, workspace, or organization.
+   * @param {CreateCredentialBindingRequest} body - key and secret reference.
+   * @return {Observable<CredentialBindingView>}
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  createCredential(
+    scope: BindingScopeSelector,
+    body: CreateCredentialBindingRequest
+  ): Observable<CredentialBindingView> {
+    return this.http.post<CredentialBindingView>(
+      this.url(this.bindingPath("credentials", scope)),
+      scope.organizationId ? { ...body, organizationId: scope.organizationId } : body
+    );
+  }
+
+  /**
+   * @description Patch a credential binding by id.
+   * @param {string} id - binding id.
+   * @param {UpdateCredentialBindingRequest} body - fields to replace.
+   * @param {string} [organizationId] - tenant id.
+   * @return {Observable<CredentialBindingView>}
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  updateCredential(
+    id: string,
+    body: UpdateCredentialBindingRequest,
+    organizationId?: string
+  ): Observable<CredentialBindingView> {
+    return this.http.patch<CredentialBindingView>(
+      this.url(`/credentials/${encodeURIComponent(id)}`),
+      body,
+      { params: withParam(new HttpParams(), "organizationId", organizationId) }
+    );
+  }
+
+  /**
+   * @description Delete a credential binding by id.
+   * @param {string} id - binding id.
+   * @param {string} [organizationId] - tenant id.
+   * @return {Observable<{ deleted: true }>}
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  deleteCredential(id: string, organizationId?: string): Observable<{ deleted: true }> {
+    return this.http.delete<{ deleted: true }>(
+      this.url(`/credentials/${encodeURIComponent(id)}`),
+      { params: withParam(new HttpParams(), "organizationId", organizationId) }
+    );
+  }
+
+  /**
+   * @description Resolve the effective credential binding for a key.
+   * @param {BindingScopeSelector} scope - scope selector to walk.
+   * @param {string} key - logical credential key.
+   * @return {Observable<EffectiveCredentialBinding>}
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  effectiveCredential(
+    scope: BindingScopeSelector,
+    key: string
+  ): Observable<EffectiveCredentialBinding> {
+    return this.http.get<EffectiveCredentialBinding>(
+      this.url(`/scoping/effective/credential/${encodeURIComponent(key)}`),
+      {
+        params: this.scopeParams(scope),
+      }
+    );
+  }
+
+  /**
+   * @description List integration bindings at the requested scope.
+   * @param {BindingScopeSelector} scope - project, workspace, or organization.
+   * @return {Observable<IntegrationBindingView[]>}
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  integrations(scope: BindingScopeSelector = {}): Observable<IntegrationBindingView[]> {
+    return this.http.get<IntegrationBindingView[]>(this.url(this.bindingPath("integrations", scope)), {
+      params: withParam(new HttpParams(), "organizationId", scope.organizationId),
+    });
+  }
+
+  /**
+   * @description Create an integration binding at the requested scope.
+   * @param {BindingScopeSelector} scope - project, workspace, or organization.
+   * @param {CreateIntegrationBindingRequest} body - provider, config, credential.
+   * @return {Observable<IntegrationBindingView>}
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  createIntegration(
+    scope: BindingScopeSelector,
+    body: CreateIntegrationBindingRequest
+  ): Observable<IntegrationBindingView> {
+    return this.http.post<IntegrationBindingView>(
+      this.url(this.bindingPath("integrations", scope)),
+      scope.organizationId ? { ...body, organizationId: scope.organizationId } : body
+    );
+  }
+
+  /**
+   * @description Patch an integration binding by id.
+   * @param {string} id - binding id.
+   * @param {UpdateIntegrationBindingRequest} body - fields to replace.
+   * @param {string} [organizationId] - tenant id.
+   * @return {Observable<IntegrationBindingView>}
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  updateIntegration(
+    id: string,
+    body: UpdateIntegrationBindingRequest,
+    organizationId?: string
+  ): Observable<IntegrationBindingView> {
+    return this.http.patch<IntegrationBindingView>(
+      this.url(`/integrations/${encodeURIComponent(id)}`),
+      body,
+      { params: withParam(new HttpParams(), "organizationId", organizationId) }
+    );
+  }
+
+  /**
+   * @description Delete an integration binding by id.
+   * @param {string} id - binding id.
+   * @param {string} [organizationId] - tenant id.
+   * @return {Observable<{ deleted: true }>}
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  deleteIntegration(id: string, organizationId?: string): Observable<{ deleted: true }> {
+    return this.http.delete<{ deleted: true }>(
+      this.url(`/integrations/${encodeURIComponent(id)}`),
+      { params: withParam(new HttpParams(), "organizationId", organizationId) }
+    );
+  }
+
+  /**
+   * @description Resolve the effective integration binding for a provider.
+   * @param {BindingScopeSelector} scope - scope selector to walk.
+   * @param {string} provider - provider identifier.
+   * @return {Observable<EffectiveIntegrationBinding>}
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  effectiveIntegration(
+    scope: BindingScopeSelector,
+    provider: string
+  ): Observable<EffectiveIntegrationBinding> {
+    return this.http.get<EffectiveIntegrationBinding>(
+      this.url(`/scoping/effective/integration/${encodeURIComponent(provider)}`),
+      { params: this.scopeParams(scope) }
+    );
+  }
+
+  private scopeParams(scope: BindingScopeSelector): HttpParams {
+    let params = new HttpParams();
+    params = withParam(params, "organizationId", scope.organizationId);
+    params = withParam(params, "projectId", scope.projectId);
+    params = withParam(params, "workspaceId", scope.workspaceId);
+    return params;
+  }
+
+  /**
    * @description List every agent profile.
    * @return {Observable<AgentProfileView[]>}
    * @method
@@ -316,6 +737,256 @@ export class HarnessUiApi {
     return this.http.post<AgentTestBenchResult>(
       this.url(`/agents/${encodeURIComponent(id)}/test`),
       body
+    );
+  }
+
+  /**
+   * @description Start a Studio agentic (team) run.
+   * @summary Posts the orchestrator, request, and optional budget/children to
+   * the P9-B `POST /agents/runs` contract and returns the async run view the
+   * SSE channel then streams.
+   * @param {AgenticRunRequest} body - root agent, prompt, and optional caps.
+   * @return {Observable<AgenticRunView>}
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  startAgenticRun(body: AgenticRunRequest): Observable<AgenticRunView> {
+    return this.http.post<AgenticRunView>(this.url("/agents/runs"), body);
+  }
+
+  /**
+   * @description Fetch the current view of an agentic run.
+   * @summary Reads run status, usage, budget, and the persisted parent/child
+   * session list; used to reconcile after a dropped stream.
+   * @param {string} runId - the run id.
+   * @return {Observable<AgenticRunView>}
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  agenticRun(runId: string): Observable<AgenticRunView> {
+    return this.http.get<AgenticRunView>(
+      this.url(`/agents/runs/${encodeURIComponent(runId)}`)
+    );
+  }
+
+  /**
+   * @description Cancel a running agentic run.
+   * @param {string} runId - the run id.
+   * @param {string} [reason] - optional human-readable cancel reason.
+   * @return {Observable<AgenticCancelResult>}
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  cancelAgenticRun(
+    runId: string,
+    reason?: string
+  ): Observable<AgenticCancelResult> {
+    return this.http.post<AgenticCancelResult>(
+      this.url(`/agents/runs/${encodeURIComponent(runId)}/cancel`),
+      reason ? { reason } : {}
+    );
+  }
+
+  /**
+   * @description Absolute (or same-origin) URL of the agentic run SSE channel.
+   * @summary The stream replays the persisted run then follows live frames; the
+   * component opens it with `fetch` to keep incremental frames.
+   * @param {string} runId - the run id.
+   * @return {string}
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  agenticRunStreamUrl(runId: string): string {
+    return this.url(`/agents/runs/${encodeURIComponent(runId)}/stream`);
+  }
+
+  /**
+   * @description Read the durable event history of one session.
+   * @summary Used to open a child conversation that is not present in the live
+   * run frames (for example a run loaded after completion).
+   * @param {string} sessionId - the session id.
+   * @return {Observable<AgenticSessionEvent[]>}
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  sessionEvents(sessionId: string): Observable<AgenticSessionEvent[]> {
+    return this.http.get<AgenticSessionEvent[]>(
+      this.url(`/sessions/${encodeURIComponent(sessionId)}/events`)
+    );
+  }
+
+  /**
+   * @description List persisted agent hierarchies, optionally filtered.
+   * @param {object} [filter] - optional namespace/owner/root-agent filter.
+   * @return {Observable<AgentHierarchyView[]>}
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  hierarchies(filter?: {
+    namespace?: string;
+    ownerId?: string;
+    rootAgentId?: string;
+  }): Observable<AgentHierarchyView[]> {
+    let params = new HttpParams();
+    params = withParam(params, "namespace", filter?.namespace);
+    params = withParam(params, "ownerId", filter?.ownerId);
+    params = withParam(params, "rootAgentId", filter?.rootAgentId);
+    return this.http.get<AgentHierarchyView[]>(this.url("/hierarchies"), {
+      params,
+    });
+  }
+
+  /**
+   * @description Fetch one persisted hierarchy with its node list.
+   * @param {string} id - the hierarchy id.
+   * @return {Observable<AgentHierarchyView>}
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  hierarchy(id: string): Observable<AgentHierarchyView> {
+    return this.http.get<AgentHierarchyView>(
+      this.url(`/hierarchies/${encodeURIComponent(id)}`)
+    );
+  }
+
+  /**
+   * @description Create a hierarchy (implicit root plus optional descendants).
+   * @param {CreateAgentHierarchyRequest} body - the create payload.
+   * @return {Observable<AgentHierarchyView>}
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  createHierarchy(
+    body: CreateAgentHierarchyRequest
+  ): Observable<AgentHierarchyView> {
+    return this.http.post<AgentHierarchyView>(this.url("/hierarchies"), body);
+  }
+
+  /**
+   * @description Patch hierarchy metadata and/or re-point the root agent.
+   * @param {string} id - the hierarchy id.
+   * @param {UpdateAgentHierarchyRequest} body - the fields to change.
+   * @return {Observable<AgentHierarchyView>}
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  updateHierarchy(
+    id: string,
+    body: UpdateAgentHierarchyRequest
+  ): Observable<AgentHierarchyView> {
+    return this.http.patch<AgentHierarchyView>(
+      this.url(`/hierarchies/${encodeURIComponent(id)}`),
+      body
+    );
+  }
+
+  /**
+   * @description Delete a hierarchy and every node it owns.
+   * @param {string} id - the hierarchy id.
+   * @return {Observable<{ id: string, removed: boolean }>}
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  deleteHierarchy(
+    id: string
+  ): Observable<{ id: string; removed: boolean }> {
+    return this.http.delete<{ id: string; removed: boolean }>(
+      this.url(`/hierarchies/${encodeURIComponent(id)}`)
+    );
+  }
+
+  /**
+   * @description Append one child node to a hierarchy.
+   * @param {string} id - the hierarchy id.
+   * @param {AddAgentHierarchyNodeRequest} body - the node to add.
+   * @return {Observable<AgentHierarchyView>}
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  addHierarchyNode(
+    id: string,
+    body: AddAgentHierarchyNodeRequest
+  ): Observable<AgentHierarchyView> {
+    return this.http.post<AgentHierarchyView>(
+      this.url(`/hierarchies/${encodeURIComponent(id)}/nodes`),
+      body
+    );
+  }
+
+  /**
+   * @description Patch one hierarchy node's instructions, label, parent, or
+   * order.
+   * @param {string} id - the hierarchy id.
+   * @param {string} nodeId - the node to patch.
+   * @param {UpdateAgentHierarchyNodeRequest} body - the fields to change.
+   * @return {Observable<AgentHierarchyView>}
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  updateHierarchyNode(
+    id: string,
+    nodeId: string,
+    body: UpdateAgentHierarchyNodeRequest
+  ): Observable<AgentHierarchyView> {
+    return this.http.patch<AgentHierarchyView>(
+      this.url(
+        `/hierarchies/${encodeURIComponent(id)}/nodes/${encodeURIComponent(
+          nodeId
+        )}`
+      ),
+      body
+    );
+  }
+
+  /**
+   * @description Remove a hierarchy node and its entire subtree.
+   * @param {string} id - the hierarchy id.
+   * @param {string} nodeId - the node to remove.
+   * @return {Observable<AgentHierarchyView>}
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  removeHierarchyNode(
+    id: string,
+    nodeId: string
+  ): Observable<AgentHierarchyView> {
+    return this.http.delete<AgentHierarchyView>(
+      this.url(
+        `/hierarchies/${encodeURIComponent(id)}/nodes/${encodeURIComponent(
+          nodeId
+        )}`
+      )
+    );
+  }
+
+  /**
+   * @description Apply a new sibling order under one parent.
+   * @param {string} id - the hierarchy id.
+   * @param {ReorderAgentHierarchyRequest} body - parent and ordered node ids.
+   * @return {Observable<AgentHierarchyView>}
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  reorderHierarchyNodes(
+    id: string,
+    body: ReorderAgentHierarchyRequest
+  ): Observable<AgentHierarchyView> {
+    return this.http.post<AgentHierarchyView>(
+      this.url(`/hierarchies/${encodeURIComponent(id)}/nodes/reorder`),
+      body
+    );
+  }
+
+  /**
+   * @description Resolve a hierarchy into its runnable tree.
+   * @param {string} id - the hierarchy id.
+   * @return {Observable<ResolvedAgentHierarchy>}
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  resolveHierarchy(id: string): Observable<ResolvedAgentHierarchy> {
+    return this.http.get<ResolvedAgentHierarchy>(
+      this.url(`/hierarchies/${encodeURIComponent(id)}/resolve`)
     );
   }
 
@@ -470,4 +1141,310 @@ export class HarnessUiApi {
       { decision }
     );
   }
+
+  /**
+   * @description Cancel a workflow run and drive it to a terminal `cancelled`.
+   * @summary An idempotent cancel of an already-terminal run reports its
+   * existing status instead of failing.
+   * @param {string} runId - the run id.
+   * @param {string} [reason] - optional human-readable cancel reason.
+   * @return {Observable<WorkflowRunCancelResult>}
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  cancelWorkflowRun(
+    runId: string,
+    reason?: string
+  ): Observable<WorkflowRunCancelResult> {
+    return this.http.post<WorkflowRunCancelResult>(
+      this.url(`/workflows/runs/${encodeURIComponent(runId)}/cancel`),
+      reason ? { reason } : {}
+    );
+  }
+
+  /**
+   * @description Absolute (or same-origin) URL of a workflow run SSE channel.
+   * @param {string} runId - the run id.
+   * @return {string}
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  workflowRunStreamUrl(runId: string): string {
+    return this.url(`/workflows/runs/${encodeURIComponent(runId)}/stream`);
+  }
+
+  /**
+   * @description Read a run's persisted lifecycle events after a cursor.
+   * @summary Backs history replay: opening a past run re-renders its block
+   * status, streamed text, and logs from the durable event log.
+   * @param {string} runId - the run id.
+   * @param {number} [after] - exclusive lower-bound `seq` cursor.
+   * @return {Observable<WorkflowRunEvent[]>}
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  workflowRunEvents(
+    runId: string,
+    after?: number
+  ): Observable<WorkflowRunEvent[]> {
+    return this.http.get<WorkflowRunEvent[]>(
+      this.url(`/workflows/runs/${encodeURIComponent(runId)}/events`),
+      {
+        params:
+          typeof after === "number"
+            ? new HttpParams().set("after", String(after))
+            : new HttpParams(),
+      }
+    );
+  }
+
+  /**
+   * @description Open a workflow run's SSE channel and dispatch typed events.
+   * @summary Replays persisted events, then follows live frames; resolves when
+   * the server completes the stream on a terminal `workflow/run-end` or when the
+   * supplied signal aborts.
+   * @param {string} runId - the run id.
+   * @param {WorkflowRunStreamOptions} options - abort signal and event handlers.
+   * @return {Promise<void>} resolves when the stream ends.
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  streamWorkflowRun(
+    runId: string,
+    options: WorkflowRunStreamOptions
+  ): Promise<void> {
+    return readSseStream(this.workflowRunStreamUrl(runId), {
+      signal: options.signal,
+      onOpen: options.onOpen,
+      onError: options.onError,
+      onClose: options.onClose,
+      onFrame: (frame) => {
+        const event = asWorkflowRunEvent(frame.data);
+        if (event) options.onEvent(event);
+      },
+    });
+  }
+
+  // ---- Eval plane -------------------------------------------------------
+
+  /**
+   * @description List eval suites, optionally scoped to a project.
+   * @param {string|null} [projectId] - restrict to suites owned by this project.
+   * @return {Observable<EvalSuiteView[]>}
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  evalSuites(projectId?: string | null): Observable<EvalSuiteView[]> {
+    return this.http.get<EvalSuiteView[]>(this.url("/evals"), {
+      params: withParam(new HttpParams(), "projectId", projectId),
+    });
+  }
+
+  /**
+   * @description Fetch one eval suite by id.
+   * @param {string} id - suite id.
+   * @return {Observable<EvalSuiteView>}
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  evalSuite(id: string): Observable<EvalSuiteView> {
+    return this.http.get<EvalSuiteView>(
+      this.url(`/evals/${encodeURIComponent(id)}`)
+    );
+  }
+
+  /**
+   * @description Create an eval suite.
+   * @param {Object} body - suite fields; `title` is required.
+   * @return {Observable<EvalSuiteView>}
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  createEvalSuite(body: Partial<EvalSuiteView> & { title: string }): Observable<EvalSuiteView> {
+    return this.http.post<EvalSuiteView>(this.url("/evals"), body);
+  }
+
+  /**
+   * @description Patch mutable fields of an eval suite.
+   * @param {string} id - suite id.
+   * @param {Object} body - suite fields to change.
+   * @return {Observable<EvalSuiteView>}
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  updateEvalSuite(id: string, body: Partial<EvalSuiteView>): Observable<EvalSuiteView> {
+    return this.http.patch<EvalSuiteView>(
+      this.url(`/evals/${encodeURIComponent(id)}`),
+      body
+    );
+  }
+
+  /**
+   * @description Delete an eval suite.
+   * @param {string} id - suite id.
+   * @return {Observable<{removed: boolean}>}
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  removeEvalSuite(id: string): Observable<{ removed: boolean }> {
+    return this.http.delete<{ removed: boolean }>(
+      this.url(`/evals/${encodeURIComponent(id)}`)
+    );
+  }
+
+  /**
+   * @description List the frozen dataset cases bound to a suite.
+   * @param {string} id - suite id.
+   * @return {Observable<EvalCaseView[]>}
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  evalCases(id: string): Observable<EvalCaseView[]> {
+    return this.http.get<EvalCaseView[]>(
+      this.url(`/evals/${encodeURIComponent(id)}/cases`)
+    );
+  }
+
+  /**
+   * @description List the runs recorded for a suite, newest first.
+   * @param {string} id - suite id.
+   * @return {Observable<EvalRunView[]>}
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  evalRuns(id: string): Observable<EvalRunView[]> {
+    return this.http.get<EvalRunView[]>(
+      this.url(`/evals/${encodeURIComponent(id)}/runs`)
+    );
+  }
+
+  /**
+   * @description Start a run of the suite.
+   * @param {string} id - suite id.
+   * @param {EvalRunRequest} [body] - optional model/provider, inline cases, and baseline run.
+   * @return {Observable<EvalRunView>}
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  runEvalSuite(id: string, body: EvalRunRequest = {}): Observable<EvalRunView> {
+    return this.http.post<EvalRunView>(
+      this.url(`/evals/${encodeURIComponent(id)}/run`),
+      body
+    );
+  }
+
+  /**
+   * @description Fetch one run by id.
+   * @param {string} runId - run id.
+   * @return {Observable<EvalRunView>}
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  evalRun(runId: string): Observable<EvalRunView> {
+    return this.http.get<EvalRunView>(
+      this.url(`/evals/runs/${encodeURIComponent(runId)}`)
+    );
+  }
+
+  /**
+   * @description Fetch the per-case results for a run.
+   * @param {string} runId - run id.
+   * @return {Observable<EvalCaseResultView[]>}
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  evalRunResults(runId: string): Observable<EvalCaseResultView[]> {
+    return this.http.get<EvalCaseResultView[]>(
+      this.url(`/evals/runs/${encodeURIComponent(runId)}/results`)
+    );
+  }
+
+  /**
+   * @description Compare prompt variants across the requested models.
+   * @param {EvalPromptCompareRequest} body - variants, optional suite/cases, and model ids.
+   * @return {Observable<EvalVariantResult[]>}
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  comparePromptVariants(
+    body: EvalPromptCompareRequest
+  ): Observable<EvalVariantResult[]> {
+    return this.http.post<EvalVariantResult[]>(
+      this.url("/evals/prompt/compare"),
+      body
+    );
+  }
+
+  // ---- Providers, routing and cost -------------------------------------
+
+  /**
+   * @description List the configured model providers.
+   * @return {Observable<unknown>} the provider catalog as returned by `GET /ai/providers`.
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  aiProviders(): Observable<unknown> {
+    return this.http.get<unknown>(this.url("/ai/providers"));
+  }
+
+  /**
+   * @description Read the provider routing configuration.
+   * @return {Observable<unknown>} the routing document as returned by `GET /ai/routing`.
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  aiRouting(): Observable<unknown> {
+    return this.http.get<unknown>(this.url("/ai/routing"));
+  }
+
+  /**
+   * @description List cost rows, optionally scoped to one session.
+   * @param {string|null} [sessionId] - restrict to calls from this session.
+   * @return {Observable<HarnessCostRow[]>}
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  aiCostRows(sessionId?: string | null): Observable<HarnessCostRow[]> {
+    return this.http.get<HarnessCostRow[]>(this.url("/ai/cost"), {
+      params: withParam(new HttpParams(), "sessionId", sessionId),
+    });
+  }
+}
+
+/**
+ * @description Coerce a streamed SSE data payload into a {@link WorkflowRunEvent}.
+ * @summary Returns `undefined` unless the payload carries the run id, workflow
+ * id, numeric sequence, and string event type that identify a workflow frame.
+ * @param {Record<string, unknown>} data - the parsed SSE `data` object.
+ * @return {WorkflowRunEvent|undefined} the typed event, or `undefined`.
+ * @function asWorkflowRunEvent
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
+export function asWorkflowRunEvent(
+  data: Record<string, unknown>
+): WorkflowRunEvent | undefined {
+  if (
+    typeof data["runId"] !== "string" ||
+    typeof data["workflowId"] !== "string" ||
+    typeof data["seq"] !== "number" ||
+    typeof data["type"] !== "string"
+  ) {
+    return undefined;
+  }
+  return {
+    runId: data["runId"],
+    workflowId: data["workflowId"],
+    seq: data["seq"],
+    type: data["type"] as WorkflowRunEvent["type"],
+    ...(typeof data["blockId"] === "string"
+      ? { blockId: data["blockId"] }
+      : {}),
+    ...(typeof data["status"] === "string" ? { status: data["status"] } : {}),
+    payload:
+      data["payload"] && typeof data["payload"] === "object"
+        ? (data["payload"] as Record<string, unknown>)
+        : {},
+    ts: typeof data["ts"] === "number" ? data["ts"] : Date.now(),
+  };
 }
