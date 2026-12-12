@@ -93,7 +93,7 @@ keyboard reorder, `maxItems` cap, read-only branch) and a flat array value contr
   `error() && !inCrudField` the shared `ngx-decaf-field-error` renders the validation
   message (never a fallback to the hint text) and the neutral hint (id
   `<inputId>-helper`) keeps rendering. Outside a CRUD field the rows bind `aria-invalid`
-  and `aria-describedby` (caller ids, then `<inputId>-error` while in error, then
+  and `aria-describedby` (caller ids (the `ariaDescribedBy` input), then `<inputId>-error` while in error, then
   `<inputId>-helper` last); inside one, `ngx-decaf-crud-field` renders the message. The old
   `@if (getErrors(container))` side-effect block is gone — the base directive's control
   events already sync `error()`.

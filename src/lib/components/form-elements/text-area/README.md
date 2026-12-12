@@ -73,7 +73,7 @@ export class DcfTextAreaComponent extends DcfFormFieldDirective { ... }
   shared `ngx-decaf-field-error` renders the validation message (never a fallback to the
   hint text) and the neutral `theme.hint` (id `<inputId>-helper`) keeps rendering below it.
   Inside a CRUD field the message belongs to `ngx-decaf-crud-field`. `aria-describedby`
-  lists caller ids, then `<inputId>-error` while in error, then `<inputId>-helper` last. The
+  lists caller ids (the `ariaDescribedBy` input), then `<inputId>-error` while in error, then `<inputId>-helper` last. The
   `error` signal is kept fresh outside the template by the `DcfFormFieldDirective`
   control-events effect.
 - **State styling**: the textarea carries `elementClass` — `formFieldTheme` base plus

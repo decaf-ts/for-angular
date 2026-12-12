@@ -224,8 +224,9 @@
   <!-- The task detail lives in an offcanvas anchored to the right viewport edge (owner decision
        2026-12-12: slide mode, non-modal). The offcanvas stays ALWAYS mounted and the @if only
        gates its content, or the slide cannot animate. Ownership: the gantt keeps Escape
-       (escClose=false) and the close action (showCloseButton=false, its own button projected
-       into the header slot); the offcanvas owns focus capture/restore and the open focus. -->
+       (escClose=false); the close control is the offcanvas `icon` variant carrying the gantt
+       close label and the dcf-gantt-detail-close hook through closeButtonProps (the old
+       projected button is gone). The offcanvas owns focus capture/restore and the open focus. -->
   <ngx-decaf-offcanvas
     [isOpen]="editing() !== null"
     (closeEvent)="closeDetail()"
@@ -234,18 +235,10 @@
     [overlay]="false"
     [bgClose]="false"
     [escClose]="false"
-    [showCloseButton]="false"
+    [closeButtonProps]="{ ariaLabel: text('close'), className: 'dcf-gantt-detail-close' }"
     [width]="'22rem'"
     [title]="editing()?.title ?? ''"
   >
-    <ngx-decaf-button
-      offcanvasHeader
-      [className]="'dcf-gantt-detail-close ' + theme.detailClose"
-      [aria-label]="text('close')"
-      (clickEvent)="closeDetail()"
-    >
-      {{ text('close') }}
-    </ngx-decaf-button>
     @if (editing(); as editingTask) {
       <div
         class="dcf-gantt-detail"

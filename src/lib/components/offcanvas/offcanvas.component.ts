@@ -3,10 +3,11 @@
  * @description Tailwind-only side panel (offcanvas) library component.
  * @summary Exposes {@link DcfOffcanvasComponent}, a standalone `ngx-decaf-offcanvas` panel
  * modelled on the UIkit Offcanvas: anchored to the left or right viewport edge, presented in
- * `slide`, `push` or `none` mode, optionally behind a page mask, closed by its header button, the
- * Escape key or a click outside. Content is projected (`ng-content` plus the `offcanvasHeader` and
- * `offcanvasFooter` slots) or rendered through `ngx-decaf-renderer` by `tag` or `model`. No Ionic
- * overlay, `ion-modal` or `ion-menu` is involved: the component only animates its own subtree.
+ * `slide`, `push` or `none` mode, optionally behind a page mask, optionally shown through the
+ * Popover API top layer (`fullscreen`), closed by its header button, the Escape key or a click
+ * outside. Content is projected (`ng-content` plus the `offcanvasHeader` and `offcanvasFooter`
+ * slots) or rendered through `ngx-decaf-renderer` by `tag` or `model`. No Ionic overlay,
+ * `ion-modal` or `ion-menu` is involved: the component only animates its own subtree.
  */
 
 import type { AfterContentChecked, ElementRef, WritableSignal } from '@angular/core';
@@ -32,12 +33,26 @@ import type { KeyValue } from '../../shared/types';
 import { DcfButtonComponent } from '../button/button.component';
 import { DcfIconComponent } from '../icon/icon.component';
 import { DcfRendererComponent } from '../renderer/renderer.component';
-import type { IOffcanvasTheme, OffcanvasMode, OffcanvasSide } from './theme';
+import type {
+  IOffcanvasCloseButtonProps,
+  IOffcanvasCloseSettings,
+  IOffcanvasTheme,
+  OffcanvasCloseVariant,
+  OffcanvasMode,
+  OffcanvasSide,
+} from './theme';
 import { offcanvasTheme } from './theme';
 
 /** Selector of the focusable elements honoured by the focus-in and Tab containment logic. */
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+/**
+ * Fallback delay for leaving the top layer after a fullscreen close, in milliseconds. The
+ * slide-out transition runs first; engines without CSS transitions (reduced-motion guards,
+ * jsdom) never fire `transitionend`, so the deferred `hidePopover` still happens.
+ */
+const FULLSCREEN_HIDE_FALLBACK_MS = 320;
 
 /**
  * @description Tailwind-only offcanvas side panel.
@@ -139,11 +154,37 @@ export class DcfOffcanvasComponent extends DcfBaseDirective implements AfterCont
   readonly bgClose = input<boolean>(true);
 
   /**
-   * @description Whether the header close button renders.
-   * @type {boolean}
-   * @default true
+   * @description Which header close control renders.
+   * @summary `icon` is the icon-only button (like the modal's), `button` is a text button with
+   * the translated close label, `none` renders no close control. Replaces the removed
+   * `showCloseButton` boolean input.
+   * @type {OffcanvasCloseVariant}
+   * @default 'icon'
    */
-  readonly showCloseButton = input<boolean>(true);
+  readonly closeButton = input<OffcanvasCloseVariant>('icon');
+
+  /**
+   * @description Caller overrides for the header close button.
+   * @summary Given keys override the defaults of the chosen variant; omitted keys keep them
+   * (see {@link IOffcanvasCloseButtonProps} for the key-by-key mapping).
+   * @type {IOffcanvasCloseButtonProps}
+   * @default {}
+   */
+  readonly closeButtonProps = input<IOffcanvasCloseButtonProps>({});
+
+  /**
+   * @description Whether the open panel escapes the page and covers the whole viewport height.
+   * @summary While open in `slide`/`none` mode the panel is shown through the Popover API top
+   * layer (`popover="manual"`), so it escapes the containing block an Ionic `.ion-page` imposes
+   * on fixed descendants and paints above the application header. Content styling that reads
+   * CSS custom properties from ancestors keeps resolving, because the DOM is never moved.
+   * Body-appended overlays of consumer content paint below the top-layer panel while it is
+   * open. In `push` mode the input has no effect: the panel is part of the flow and never
+   * leaves it. Hosts without the Popover API render today's fixed behaviour.
+   * @type {boolean}
+   * @default false
+   */
+  readonly fullscreen = input<boolean>(false);
 
   /**
    * @description Selector of a component rendered inside the body through the renderer.
@@ -195,6 +236,9 @@ export class DcfOffcanvasComponent extends DcfBaseDirective implements AfterCont
   /** @description Panel element that receives focus and contains the focus while open. */
   private readonly panelRef = viewChild<ElementRef<HTMLElement>>('panel');
 
+  /** @description Root wrapper shown in the Popover API top layer when `fullscreen` is on. */
+  private readonly rootRef = viewChild<ElementRef<HTMLElement>>('root');
+
   /** @description Body container scanned for projected content (empty-state detection). */
   private readonly bodyContentRef = viewChild<ElementRef<HTMLElement>>('bodyContent');
 
@@ -212,8 +256,41 @@ export class DcfOffcanvasComponent extends DcfBaseDirective implements AfterCont
 
   /** @description Whether the header row renders (title, projected header or close button). */
   protected readonly hasHeader = computed<boolean>(
-    () => this.title().length > 0 || this.showCloseButton() || this.hasProjectedHeader()
+    () => this.title().length > 0 || this.hasCloseButton() || this.hasProjectedHeader()
   );
+
+  /** @description Whether a close control renders (`closeButton` not `none`). */
+  protected readonly hasCloseButton = computed<boolean>(() => this.closeButton() !== 'none');
+
+  /**
+   * @description Resolved close-button settings for the current variant.
+   * @summary Variant defaults merged with the caller's `closeButtonProps`; every key is
+   * present so the template needs no fallback chains.
+   */
+  protected readonly closeSettings = computed<IOffcanvasCloseSettings>(() => {
+    const props = this.closeButtonProps() ?? {};
+    const defaults: IOffcanvasCloseSettings =
+      this.closeButton() === 'button'
+        ? {
+            fill: 'clear',
+            color: 'dark',
+            size: 'small',
+            text: 'component.offcanvas.close',
+            icon: undefined,
+            ariaLabel: undefined,
+            className: undefined,
+          }
+        : {
+            fill: 'clear',
+            color: 'dark',
+            size: 'small',
+            icon: 'ti-x',
+            ariaLabel: 'component.offcanvas.close',
+            text: undefined,
+            className: undefined,
+          };
+    return { ...defaults, ...props };
+  });
 
   /** @description Whether the footer container renders projected content. */
   protected readonly hasFooter = computed<boolean>(() => this.hasProjectedFooter());
@@ -245,6 +322,16 @@ export class DcfOffcanvasComponent extends DcfBaseDirective implements AfterCont
   /** @description Pointer-down target that armed the outside-click close. */
   private pointerDownTarget: EventTarget | null = null;
 
+  /** @description Whether the panel is currently shown in the top layer (`fullscreen`). */
+  private fullscreenShown = false;
+
+  /** @description Cancels the deferred top-layer exit (pending timer and listener). */
+  private fullscreenHideTeardown: (() => void) | undefined;
+
+  /** @description Whether the runtime implements the Popover API the fullscreen escape needs. */
+  private readonly popoverSupported =
+    typeof HTMLElement !== 'undefined' && typeof HTMLElement.prototype.showPopover === 'function';
+
   /**
    * @description Registers the document-level listeners and reacts to every open-state change.
    * @summary Listeners are added after the first render and removed on destroy, together with
@@ -268,12 +355,29 @@ export class DcfOffcanvasComponent extends DcfBaseDirective implements AfterCont
         document.removeEventListener('pointerdown', onPointerDown);
         document.removeEventListener('click', onClick);
         document.removeEventListener('focusin', onFocusIn);
+        this.cancelFullscreenHide();
         this.releaseScrollLock();
       });
     });
     effect(() => {
       const open = this.isOpen();
       untracked(() => this.applyOpenState(open));
+    });
+    effect(() => {
+      const fullscreen = this.fullscreen();
+      untracked(() => {
+        if (!this.isOpen()) return;
+        if (fullscreen) {
+          this.showFullscreenLayer();
+          return;
+        }
+        if (this.fullscreenShown) {
+          const root = this.rootRef()?.nativeElement;
+          if (!root) return;
+          this.fullscreenShown = false;
+          this.leaveFullscreenLayer(root);
+        }
+      });
     });
   }
 
@@ -284,8 +388,12 @@ export class DcfOffcanvasComponent extends DcfBaseDirective implements AfterCont
   get rootClasses(): string {
     const placement =
       this.mode() === 'push' ? offcanvasTheme.rootPush[this.side()] : offcanvasTheme.rootPosition[this.side()];
+    // while fullscreen may show the root in the top layer, the UA `[popover]` styles must be
+    // neutralized: the opposite side is pinned auto again and the UA box decorations are zeroed
+    const fullscreenLayer =
+      this.fullscreen() && !this.isPush() ? ` ${offcanvasTheme.rootFullscreen[this.side()]}` : '';
     const state = this.mode() === 'push' ? '' : offcanvasTheme.rootState[this.isOpen() ? 'open' : 'closed'];
-    return `${offcanvasTheme.root} ${placement} ${state} ${this.className()}`.trim();
+    return `${offcanvasTheme.root} ${placement} ${fullscreenLayer} ${state} ${this.className()}`.trim();
   }
 
   /**
@@ -367,6 +475,7 @@ export class DcfOffcanvasComponent extends DcfBaseDirective implements AfterCont
       this.lockScroll();
       this.schedulePanelFocus();
       this.openEvent.emit();
+      this.syncFullscreenLayer(true);
       return;
     }
     if (first) return;
@@ -374,6 +483,7 @@ export class DcfOffcanvasComponent extends DcfBaseDirective implements AfterCont
     this.releaseScrollLock();
     this.restoreFocus();
     this.closeEvent.emit();
+    this.syncFullscreenLayer(false);
   }
 
   /**
@@ -556,6 +666,81 @@ export class DcfOffcanvasComponent extends DcfBaseDirective implements AfterCont
     if (this.bodyOverflow === undefined || typeof document === 'undefined') return;
     document.body.style.overflow = this.bodyOverflow;
     this.bodyOverflow = undefined;
+  }
+
+  /**
+   * @description Applies the fullscreen top-layer state for one open-state transition.
+   * @summary On open the panel is shown through the Popover API so it escapes the `.ion-page`
+   * containing block; on close the exit is deferred until the slide-out transition ends, so the
+   * leaving panel does not vanish mid-animation.
+   * @param {boolean} open - The new open state.
+   * @return {void}
+   */
+  private syncFullscreenLayer(open: boolean): void {
+    if (open) {
+      this.showFullscreenLayer();
+      return;
+    }
+    if (!this.fullscreenShown) return;
+    const root = this.rootRef()?.nativeElement;
+    if (!root) return;
+    this.fullscreenShown = false;
+    const finalize = (): void => this.leaveFullscreenLayer(root);
+    const timer = setTimeout(finalize, FULLSCREEN_HIDE_FALLBACK_MS);
+    const onTransitionEnd = (event: TransitionEvent): void => {
+      // the slide-out transform transition lives on the panel and bubbles to the root listener
+      if (event.propertyName === 'transform') finalize();
+    };
+    root.addEventListener('transitionend', onTransitionEnd);
+    this.fullscreenHideTeardown = (): void => {
+      clearTimeout(timer);
+      root.removeEventListener('transitionend', onTransitionEnd);
+    };
+  }
+
+  /**
+   * @description Shows the open panel in the top layer when `fullscreen` is on.
+   * @summary Sets `popover="manual"` and calls `showPopover()`. `push` mode never leaves the
+   * flow, and hosts without the Popover API keep today's fixed behaviour. A failed show removes
+   * the attribute again: an unshown popover renders `display: none` and would swallow the panel.
+   * @return {void}
+   */
+  private showFullscreenLayer(): void {
+    if (!this.fullscreen() || this.isPush() || !this.popoverSupported || this.fullscreenShown) return;
+    this.cancelFullscreenHide();
+    const root = this.rootRef()?.nativeElement;
+    if (!root) return;
+    this.fullscreenShown = true;
+    root.setAttribute('popover', 'manual');
+    try {
+      root.showPopover();
+    } catch {
+      this.fullscreenShown = false;
+      root.removeAttribute('popover');
+    }
+  }
+
+  /**
+   * @description Leaves the top layer immediately and clears the popover state.
+   * @param {HTMLElement} panel - The panel element.
+   * @return {void}
+   */
+  private leaveFullscreenLayer(root: HTMLElement): void {
+    this.cancelFullscreenHide();
+    if (typeof root.hidePopover === 'function') {
+      try {
+        root.hidePopover();
+      } catch {
+        // already hidden: nothing to undo
+      }
+    }
+    root.removeAttribute('popover');
+  }
+
+  /** @description Cancels a pending deferred top-layer exit. */
+  private cancelFullscreenHide(): void {
+    this.fullscreenHideTeardown?.();
+    this.fullscreenHideTeardown = undefined;
   }
 
   /**

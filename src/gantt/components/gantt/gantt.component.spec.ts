@@ -1171,7 +1171,8 @@ describe('DcfGanttComponent', () => {
     (detail.debugElement.children[0].componentInstance as DcfGanttComponent<Task>).requestTaskEdit('a');
     detail.detectChanges();
     expectSlotRendered(ganttTheme.detail, detail.nativeElement);
-    expectSlotRendered(ganttTheme.detailClose, detail.nativeElement);
+    // the close hook now sits on the offcanvas's own icon button (closeButtonProps.className)
+    expect(detail.nativeElement.querySelector('.dcf-gantt-detail-close')).not.toBeNull();
     expectSlotRendered(ganttTheme.detailFields, detail.nativeElement);
     const server = render({ platformId: 'server' });
     expectSlotRendered(ganttTheme.ssrPlaceholder, server.nativeElement);

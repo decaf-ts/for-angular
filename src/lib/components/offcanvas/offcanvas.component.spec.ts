@@ -17,6 +17,7 @@ import { Component, isSignal, signal } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { Dynamic } from '../../engine/decorators';
 import { DcfOffcanvasComponent } from './offcanvas.component';
+import { DcfIconComponent } from '../icon/icon.component';
 import { DcfRendererComponent } from '../renderer/renderer.component';
 import { offcanvasTheme } from './theme';
 import type { OffcanvasMode, OffcanvasSide, OffcanvasState } from './theme';
@@ -106,7 +107,7 @@ class OffcanvasToggleHostComponent {
   imports: [DcfOffcanvasComponent],
   template: `
     <button id="d4-opener" type="button">Open</button>
-    <ngx-decaf-offcanvas [isOpen]="open()" [overlay]="true" [showCloseButton]="false" title="Contained">
+    <ngx-decaf-offcanvas [isOpen]="open()" [overlay]="true" closeButton="none" title="Contained">
       <button id="first-field" type="button">First</button>
       <button id="last-field" type="button">Last</button>
     </ngx-decaf-offcanvas>
@@ -119,6 +120,39 @@ class OffcanvasContainedHostComponent {
 describe('DcfOffcanvasComponent', () => {
   let fixture: ComponentFixture<DcfOffcanvasComponent>;
   let component: DcfOffcanvasComponent;
+
+  /**
+   * Recorded calls of the Popover API stub, as `show:<attr value>` and `hide`. The component
+   * reads `HTMLElement.prototype.showPopover` at construction, so the stub installs BEFORE the
+   * fixture is created; jsdom does not implement the API.
+   */
+  const popoverCalls: string[] = [];
+  const originalShowPopover = HTMLElement.prototype.showPopover;
+  const originalHidePopover = HTMLElement.prototype.hidePopover;
+
+  function installPopoverStub(): void {
+    Object.defineProperty(HTMLElement.prototype, 'showPopover', {
+      configurable: true,
+      writable: true,
+      value: function (this: HTMLElement): void {
+        popoverCalls.push(`show:${this.getAttribute('popover') ?? ''}`);
+      },
+    });
+    Object.defineProperty(HTMLElement.prototype, 'hidePopover', {
+      configurable: true,
+      writable: true,
+      value: function (this: HTMLElement): void {
+        popoverCalls.push('hide');
+      },
+    });
+  }
+
+  function restorePopoverStub(): void {
+    if (originalShowPopover === undefined) delete (HTMLElement.prototype as { showPopover?: unknown }).showPopover;
+    else HTMLElement.prototype.showPopover = originalShowPopover;
+    if (originalHidePopover === undefined) delete (HTMLElement.prototype as { hidePopover?: unknown }).hidePopover;
+    else HTMLElement.prototype.hidePopover = originalHidePopover;
+  }
 
   const panel = (): HTMLElement | null => fixture.nativeElement.querySelector('.dcf-offcanvas-panel');
 
@@ -139,6 +173,7 @@ describe('DcfOffcanvasComponent', () => {
   }
 
   beforeEach(async () => {
+    installPopoverStub();
     await TestBed.configureTestingModule({
       imports: [DcfOffcanvasComponent, TranslateModule.forRoot()],
       providers: [provideRouter([])],
@@ -153,6 +188,8 @@ describe('DcfOffcanvasComponent', () => {
     document.body.style.overflow = '';
     TestBed.resetTestingModule();
     vi.restoreAllMocks();
+    popoverCalls.length = 0;
+    restorePopoverStub();
   });
 
   it('has the documented defaults and renders an inert closed panel', () => {
@@ -162,7 +199,9 @@ describe('DcfOffcanvasComponent', () => {
     expect(component.overlay()).toBe(false);
     expect(component.escClose()).toBe(true);
     expect(component.bgClose()).toBe(true);
-    expect(component.showCloseButton()).toBe(true);
+    expect(component.closeButton()).toBe('icon');
+    expect(component.closeButtonProps()).toEqual({});
+    expect(component.fullscreen()).toBe(false);
     expect(component.width()).toBe('290px');
     expect(isSignal(component.isOpen)).toBe(true);
     expect(panel()).toBeTruthy();
@@ -471,7 +510,7 @@ describe('DcfOffcanvasComponent', () => {
   });
 
   it('keeps focus on the overlay panel when it has no focusable element', async () => {
-    await set('showCloseButton', false);
+    await set('closeButton', 'none');
     await set('overlay', true);
     await set('isOpen', true);
     const panelElement = panel() as HTMLElement;
@@ -559,5 +598,199 @@ describe('DcfOffcanvasComponent', () => {
     expect(removeSpy).toHaveBeenCalledWith('pointerdown', expect.any(Function));
     expect(removeSpy).toHaveBeenCalledWith('click', expect.any(Function));
     expect(removeSpy).toHaveBeenCalledWith('focusin', expect.any(Function));
+  });
+
+  describe('fullscreen (top layer through the Popover API)', () => {
+    // the popover element is the ROOT wrapper: it carries the fixed positioning the UA
+    // `[popover]` styles would otherwise fight, and the panel transition bubbles to it
+    const rootEl = (): HTMLElement | null => fixture.nativeElement.querySelector('.dcf-offcanvas');
+
+    it('never touches the popover layer by default and renders as today', async () => {
+      await set('isOpen', true);
+      expect(rootEl()?.getAttribute('popover')).toBeNull();
+      expect(popoverCalls).toEqual([]);
+    });
+
+    it('keeps the closed panel out of the popover layer even with fullscreen on', async () => {
+      await set('fullscreen', true);
+      expect(rootEl()?.getAttribute('popover')).toBeNull();
+      expect(popoverCalls).toEqual([]);
+    });
+
+    it('escapes into the top layer while open when fullscreen is on', async () => {
+      await set('fullscreen', true);
+      await set('isOpen', true);
+      expect(rootEl()?.getAttribute('popover')).toBe('manual');
+      // the attribute must be present when showPopover() runs, or the call throws
+      expect(popoverCalls).toEqual(['show:manual']);
+    });
+
+    it('applies the UA-neutralizing fullscreen root classes', async () => {
+      await set('fullscreen', true);
+      expectSlotRendered(offcanvasTheme.rootFullscreen.right);
+      await set('side', 'left');
+      expectSlotRendered(offcanvasTheme.rootFullscreen.left);
+    });
+
+    it('returns to the page only after the slide-out transition ends', async () => {
+      await set('fullscreen', true);
+      await set('isOpen', true);
+      await set('isOpen', false);
+      // the exit is deferred: the panel slides out in the top layer first
+      expect(rootEl()?.getAttribute('popover')).toBe('manual');
+      expect(popoverCalls).toEqual(['show:manual']);
+      // the transform transition lives on the panel and bubbles to the root listener
+      panel()!.dispatchEvent(
+        new TransitionEvent('transitionend', { propertyName: 'transform', bubbles: true })
+      );
+      fixture.detectChanges();
+      expect(rootEl()?.getAttribute('popover')).toBeNull();
+      expect(popoverCalls).toEqual(['show:manual', 'hide']);
+    });
+
+    it('falls back to the hide timer when no transitionend fires', async () => {
+      await set('fullscreen', true);
+      await set('isOpen', true);
+      await set('isOpen', false);
+      expect(rootEl()?.getAttribute('popover')).toBe('manual');
+      await vi.waitFor(() => expect(rootEl()?.getAttribute('popover')).toBeNull(), { timeout: 1500 });
+      expect(popoverCalls).toEqual(['show:manual', 'hide']);
+    });
+
+    it('re-shows after a close that is still sliding out', async () => {
+      await set('fullscreen', true);
+      await set('isOpen', true);
+      await set('isOpen', false);
+      await set('isOpen', true);
+      expect(rootEl()?.getAttribute('popover')).toBe('manual');
+      expect(popoverCalls).toEqual(['show:manual', 'show:manual']);
+      // the deferred exit was cancelled: no stray hide lands later
+      panel()!.dispatchEvent(
+        new TransitionEvent('transitionend', { propertyName: 'transform', bubbles: true })
+      );
+      fixture.detectChanges();
+      expect(rootEl()?.getAttribute('popover')).toBe('manual');
+      expect(popoverCalls).toEqual(['show:manual', 'show:manual']);
+    });
+
+    it('toggles the top layer while the panel stays open', async () => {
+      await set('isOpen', true);
+      expect(rootEl()?.getAttribute('popover')).toBeNull();
+      await set('fullscreen', true);
+      expect(rootEl()?.getAttribute('popover')).toBe('manual');
+      expect(popoverCalls).toEqual(['show:manual']);
+      await set('fullscreen', false);
+      // turning it off while open leaves the layer immediately, panel still open
+      expect(rootEl()?.getAttribute('popover')).toBeNull();
+      expect(component.isOpen()).toBe(true);
+      expect(popoverCalls).toEqual(['show:manual', 'hide']);
+    });
+
+    it('has no effect in push mode: the panel never leaves the flow', async () => {
+      await set('mode', 'push');
+      await set('fullscreen', true);
+      await set('isOpen', true);
+      expect(rootEl()?.getAttribute('popover')).toBeNull();
+      expect(popoverCalls).toEqual([]);
+    });
+
+    it('still closes on Escape while shown in the top layer', async () => {
+      await set('fullscreen', true);
+      await set('isOpen', true);
+      expect(rootEl()?.getAttribute('popover')).toBe('manual');
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      fixture.detectChanges();
+      expect(component.isOpen()).toBe(false);
+      await vi.waitFor(() => expect(rootEl()?.getAttribute('popover')).toBeNull(), { timeout: 1500 });
+    });
+
+    it('cancels the deferred exit on destroy: no stray hide lands later', async () => {
+      const doomed = TestBed.createComponent(DcfOffcanvasComponent);
+      doomed.componentRef.setInput('fullscreen', true);
+      doomed.componentRef.setInput('isOpen', true);
+      doomed.detectChanges();
+      await doomed.whenStable();
+      doomed.componentRef.setInput('isOpen', false);
+      doomed.detectChanges();
+      await doomed.whenStable();
+      expect(popoverCalls).toEqual(['show:manual']);
+      doomed.destroy(); // the deferred exit is still armed when the component dies
+      await new Promise((resolve) => setTimeout(resolve, 400)); // past the fallback timer
+      // the pending exit was cancelled: real browsers close the popover by removing the node
+      expect(popoverCalls).toEqual(['show:manual']);
+    });
+  });
+
+  describe('close button API', () => {
+    const closeButtonHost = (): HTMLElement | null =>
+      fixture.nativeElement.querySelector('.dcf-offcanvas-close');
+    const innerButton = (): HTMLButtonElement | null => closeButtonHost()?.querySelector('button') ?? null;
+
+    it('renders the icon variant by default: icon only, translated accessible name, no text', () => {
+      expect(closeButtonHost()).toBeTruthy();
+      expect(innerButton()?.getAttribute('aria-label')).toBe('component.offcanvas.close');
+      expect(innerButton()?.querySelector('ngx-decaf-icon')).toBeTruthy();
+      // the icon renders its own span wrapper: "no text" is proven by the empty text content
+      expect(innerButton()?.textContent?.trim()).toBe('');
+    });
+
+    it('renders the button variant as a text button without an icon', async () => {
+      await set('closeButton', 'button');
+      expect(innerButton()?.querySelector('ngx-decaf-icon')).toBeNull();
+      expect(innerButton()?.textContent?.trim()).toBe('component.offcanvas.close');
+      // the visible text names the button: no aria-label override
+      expect(innerButton()?.getAttribute('aria-label')).toBeNull();
+    });
+
+    it('renders no close control with none and keeps the title header working', async () => {
+      await set('closeButton', 'none');
+      expect(closeButtonHost()).toBeNull();
+      await set('title', 'No close');
+      expect(fixture.nativeElement.querySelector('[id$="-title"]')).toBeTruthy();
+    });
+
+    it('hides the whole header when none is set with no title and no projected header', async () => {
+      await set('closeButton', 'none');
+      expect(fixture.nativeElement.querySelector('[id$="-title"]')).toBeNull();
+      const header = fixture.nativeElement.querySelector('.dcf-offcanvas-header') as HTMLElement;
+      expect(header.getAttribute('hidden')).toBe('');
+    });
+
+    it('lets closeButtonProps override the variant defaults', async () => {
+      fixture.componentRef.setInput('closeButtonProps', {
+        fill: 'solid',
+        color: 'primary',
+        size: 'default',
+        icon: 'ti-plus',
+        text: 'Fechar',
+        ariaLabel: 'Custom close',
+        className: 'hook-class',
+      });
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(innerButton()?.getAttribute('aria-label')).toBe('Custom close');
+      expect(innerButton()?.textContent?.trim()).toBe('Fechar');
+      expect(fixture.nativeElement.querySelector('button.hook-class')).toBeTruthy();
+      const icon = fixture.debugElement.query(By.directive(DcfIconComponent));
+      expect((icon.componentInstance as DcfIconComponent).name()).toBe('ti-plus');
+      const settings = (component as unknown as { closeSettings(): unknown }).closeSettings();
+      expect(settings).toEqual({
+        fill: 'solid',
+        color: 'primary',
+        size: 'default',
+        icon: 'ti-plus',
+        text: 'Fechar',
+        ariaLabel: 'Custom close',
+        className: 'hook-class',
+      });
+    });
+
+    it('keeps closing through the rendered close control', async () => {
+      await set('isOpen', true);
+      innerButton()!.click();
+      fixture.detectChanges();
+      expect(component.isOpen()).toBe(false);
+    });
   });
 });

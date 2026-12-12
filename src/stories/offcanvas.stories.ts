@@ -2,12 +2,13 @@
  * @module stories/offcanvas
  * @description Storybook stories for {@link DcfOffcanvasComponent}.
  * @summary Covers the right and left anchors, the three presentation modes (`slide`, `push`,
- * `none`), the page mask on and off, the projected header/footer/body slots, renderer content by
- * `tag`, the closed state and the dark palette. The `Push` story mounts the panel as a flex
- * sibling so the layout-reflow behaviour is visible. The closing `Dark mode` story enters in dark
- * (a story decorator forces `dcf-palette-dark` on mount) and carries the in-canvas theme toggle.
- * Every lifecycle output is wired with `fn()` for the Actions panel. Deliberate omissions: none —
- * every declared input, output, mode, side and slot is exercised.
+ * `none`), the page mask on and off, the fullscreen top-layer presentation, the three
+ * close-button variants with a props override, the projected header/footer/body slots, renderer
+ * content by `tag`, the closed state and the dark palette. The `Push` story mounts the panel as
+ * a flex sibling so the layout-reflow behaviour is visible. The closing `Dark mode` story enters
+ * in dark (a story decorator forces `dcf-palette-dark` on mount) and carries the in-canvas theme
+ * toggle. Every lifecycle output is wired with `fn()` for the Actions panel. Deliberate
+ * omissions: none — every declared input, output, mode, side and slot is exercised.
  */
 
 import { signal } from '@angular/core';
@@ -31,7 +32,9 @@ const meta: Meta<DcfOffcanvasComponent> = {
       width: '290px',
       escClose: true,
       bgClose: true,
-      showCloseButton: true,
+      closeButton: 'icon',
+      closeButtonProps: {},
+      fullscreen: false,
       title: 'Filters',
       willOpenEvent: fn(),
       openEvent: fn(),
@@ -77,7 +80,9 @@ export const Default: Story = {
         [width]="width"
         [escClose]="escClose"
         [bgClose]="bgClose"
-        [showCloseButton]="showCloseButton"
+        [closeButton]="closeButton"
+        [closeButtonProps]="closeButtonProps"
+        [fullscreen]="fullscreen"
         [title]="title"
         (willOpenEvent)="willOpenEvent($event)"
         (openEvent)="openEvent($event)"
@@ -89,6 +94,59 @@ export const Default: Story = {
       </ngx-decaf-offcanvas>
     `,
   }),
+};
+
+/**
+ * @description Text close button.
+ * @summary The `button` variant: a text button carrying the translated close label, no icon.
+ */
+export const ButtonClose: Story = {
+  name: 'Close button — text',
+  args: { closeButton: 'button', title: 'Text close' },
+  render: Default.render,
+};
+
+/**
+ * @description No close control.
+ * @summary The `none` variant: the header renders only with a title or a projected header.
+ */
+export const NoClose: Story = {
+  name: 'Close button — none',
+  args: { closeButton: 'none', title: 'No close button' },
+  render: Default.render,
+};
+
+/**
+ * @description Close button with caller overrides.
+ * @summary `closeButtonProps` overrides the icon variant defaults: a solid primary default-size
+ * button with another icon, a visible label, a custom accessible name and a hook class.
+ */
+export const ClosePropsOverride: Story = {
+  name: 'Close button — props override',
+  args: {
+    title: 'Custom close',
+    closeButtonProps: {
+      fill: 'solid',
+      color: 'primary',
+      size: 'default',
+      icon: 'ti-plus',
+      text: 'Fechar',
+      ariaLabel: 'Close filters',
+      className: 'rounded-full!',
+    },
+  },
+  render: Default.render,
+};
+
+/**
+ * @description Full-viewport-height panel through the Popover API top layer.
+ * @summary While open the panel escapes the page containment and covers the whole viewport
+ * height, painting above an application header; `fullscreen` toggles live through Controls.
+ */
+export const Fullscreen: Story = {
+  name: 'Fullscreen',
+  args: { fullscreen: true, title: 'Fullscreen panel' },
+  render: Default.render,
 };
 
 /**

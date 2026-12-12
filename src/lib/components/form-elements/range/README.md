@@ -52,7 +52,7 @@ component model stays numeric.
   translated; unit symbols like `'×'`). It is `aria-hidden` — screen readers read the input's own
   value — and tracks the model on every input event.
 - When `error()` is set, the input exposes `aria-invalid`; `aria-describedby` lists
-  caller ids, then `errorDomId()` while in error, then `helperDomId()` last.
+  caller ids (the `ariaDescribedBy` input), then `errorDomId()` while in error, then `helperDomId()` last.
   The error and the hint are INDEPENDENT blocks: standalone sliders render the shared
   alert (never falling back to the hint text) and the rendered hint (id `<inputId>-helper`)
   keeps describing the control; CRUD-field wrappers render the alert.

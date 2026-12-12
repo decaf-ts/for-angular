@@ -1,4 +1,5 @@
 <div
+  #root
   [class]="rootClasses"
   [style.width]="flowWidth"
 >
@@ -40,21 +41,27 @@
           <ng-content select="[offcanvasHeader]" />
         </div>
       </div>
-      @if (showCloseButton()) {
+      @if (hasCloseButton()) {
         <div [class]="theme.actions">
           <ngx-decaf-button
             type="button"
-            fill="clear"
-            color="dark"
-            size="small"
+            [fill]="closeSettings().fill"
+            [color]="closeSettings().color"
+            [size]="closeSettings().size"
             [class]="theme.closeButton"
-            [aria-label]="'component.offcanvas.close' | translate"
+            [className]="closeSettings().className ?? ''"
+            [ariaLabel]="closeSettings().ariaLabel"
             (clickEvent)="close()"
           >
-            <ngx-decaf-icon
-              [attr.aria-hidden]="true"
-              name="ti-x"
-            />
+            @if (closeSettings().icon; as closeIcon) {
+              <ngx-decaf-icon
+                [attr.aria-hidden]="true"
+                [name]="closeIcon"
+              />
+            }
+            @if (closeSettings().text; as closeText) {
+              <span>{{ closeText | translate }}</span>
+            }
           </ngx-decaf-button>
         </div>
       }

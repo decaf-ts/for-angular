@@ -4,8 +4,12 @@
  * @summary Holds the template class slots consumed by {@link DcfOffcanvasComponent}: the
  * positioning root (fixed slide/none placement and in-flow push placement), the optional page
  * mask, the side panel with its open/closed transform states, the header row with title and
- * close action, the scrollable body, the footer and the empty-content message.
+ * close action, the scrollable body, the footer and the empty-content message. It also declares
+ * the close-control variant union and its caller-overridable settings.
  */
+
+import type { ElementColor, ElementFill } from '../../shared/types';
+import type { ButtonSize } from '../button/theme';
 
 /**
  * @description Side the offcanvas panel is anchored to.
@@ -34,6 +38,72 @@ export type OffcanvasMode = 'slide' | 'push' | 'none';
 export type OffcanvasState = 'open' | 'closed';
 
 /**
+ * @description Variant of the header close control.
+ * @summary `icon` renders the icon-only close button (today's look, like the modal's), `button`
+ * renders a text button carrying the translated close label, `none` renders no close control.
+ * The boolean `showCloseButton` input is replaced by this variant.
+ * @typedef OffcanvasCloseVariant
+ * @memberOf module:lib/components/offcanvas/theme
+ */
+export type OffcanvasCloseVariant = 'icon' | 'button' | 'none';
+
+/**
+ * @description Caller overrides for the header close button.
+ * @summary Every key maps to a real `ngx-decaf-button` input or to the icon/label content.
+ * Given keys override the defaults of the chosen variant; omitted keys keep them.
+ * @property {ElementColor} [color] - Button colour.
+ * @property {ElementFill} [fill] - Button fill.
+ * @property {ButtonSize} [size] - Button size.
+ * @property {string} [icon] - Icon NAME rendered inside the button (icon variant default
+ * `ti-x`). Rendered through `ngx-decaf-icon`, never inline SVG.
+ * @property {string} [text] - Visible label rendered inside the button; overrides the
+ * `button` variant's translated close label.
+ * @property {string} [ariaLabel] - Accessible name; overrides the `icon` variant's translated
+ * default. A button whose visible text names it needs no `ariaLabel`.
+ * @property {string} [className] - Extra classes forwarded to the button's `className` input
+ * (consumer hook classes, e.g. `dcf-gantt-detail-close`).
+ * @interface IOffcanvasCloseButtonProps
+ * @memberOf module:lib/components/offcanvas/theme
+ */
+export interface IOffcanvasCloseButtonProps {
+  readonly color?: ElementColor;
+  readonly fill?: ElementFill;
+  readonly size?: ButtonSize;
+  readonly icon?: string;
+  readonly text?: string;
+  readonly ariaLabel?: string;
+  readonly className?: string;
+}
+
+/**
+ * @description Resolved settings of the header close button for the current variant.
+ * @summary Variant defaults merged with {@link IOffcanvasCloseButtonProps}; every key is
+ * present so the template needs no fallback chains. `ariaLabel` and `text` may hold i18n KEYS
+ * (the variant defaults) or caller-given literals.
+ * @property {ElementColor} color - Button colour.
+ * @property {ElementFill} fill - Button fill.
+ * @property {ButtonSize} size - Button size.
+ * @property {string | undefined} icon - Icon name, `undefined` when the variant or the caller
+ * leaves it out.
+ * @property {string | undefined} text - Visible label key or literal, `undefined` when the
+ * button carries no text.
+ * @property {string | undefined} ariaLabel - Accessible-name key or literal, `undefined` when
+ * the button names itself.
+ * @property {string | undefined} className - Caller hook classes, `undefined` when none.
+ * @interface IOffcanvasCloseSettings
+ * @memberOf module:lib/components/offcanvas/theme
+ */
+export interface IOffcanvasCloseSettings {
+  readonly color: ElementColor;
+  readonly fill: ElementFill;
+  readonly size: ButtonSize;
+  readonly icon?: string;
+  readonly text?: string;
+  readonly ariaLabel?: string;
+  readonly className?: string;
+}
+
+/**
  * @description Class map describing the visual contract of the offcanvas component.
  * @summary Every slot is a plain Tailwind class string or a state record keyed on a component
  * union; a class that changes between palettes carries its `dark:` counterpart in the same
@@ -43,6 +113,12 @@ export type OffcanvasState = 'open' | 'closed';
  * the root in `slide` and `none` modes, keyed by side.
  * @property {Readonly<Record<OffcanvasSide, string>>} rootPush - In-flow placement of the root in
  * `push` mode (the width transition lives here), keyed by side.
+ * @property {Readonly<Record<OffcanvasSide, string>>} rootFullscreen - Extra root classes while
+ * `fullscreen` may show the root in the Popover API top layer, keyed by side. The UA stylesheet
+ * for `[popover]` declares `inset: 0` plus `margin: auto`, `border`, `padding`, `overflow: auto`
+ * and a `Canvas` background; the anchored side already carries `inset-y-0` and one side of the
+ * viewport, so the opposite side is pinned `auto` again, the untouched UA box decorations are
+ * zeroed and the background stays transparent (the panel paints, never the root).
  * @property {Readonly<Record<OffcanvasState, string>>} rootState - Pointer interaction of the
  * root keyed by open state; a closed root never blocks the page.
  * @property {string} mask - Full-viewport page mask rendered when `overlay` is on.
@@ -74,6 +150,7 @@ export interface IOffcanvasTheme {
   readonly root: string;
   readonly rootPosition: Readonly<Record<OffcanvasSide, string>>;
   readonly rootPush: Readonly<Record<OffcanvasSide, string>>;
+  readonly rootFullscreen: Readonly<Record<OffcanvasSide, string>>;
   readonly rootState: Readonly<Record<OffcanvasState, string>>;
   readonly mask: string;
   readonly maskState: Readonly<Record<OffcanvasState, string>>;
@@ -110,6 +187,10 @@ export const offcanvasTheme = {
     left: 'relative h-full shrink-0 overflow-hidden transition-all duration-300 ease-in-out motion-reduce:transition-none',
     right:
       'relative h-full shrink-0 overflow-hidden transition-all duration-300 ease-in-out motion-reduce:transition-none',
+  },
+  rootFullscreen: {
+    left: 'right-auto bg-transparent border-0 p-0 overflow-hidden',
+    right: 'left-auto bg-transparent border-0 p-0 overflow-hidden',
   },
   rootState: {
     open: 'pointer-events-auto',

@@ -14,7 +14,9 @@ Tailwind-only side panel modelled on the UIkit Offcanvas. No Ionic overlay (`ion
 | `width`           | `string`                       | `'290px'` | Panel width (any CSS length), capped at the viewport width.                          |
 | `escClose`        | `boolean`                      | `true`    | Escape closes the open panel. An Escape an inner control already claimed (`defaultPrevented`) is honoured, not closed again. |
 | `bgClose`         | `boolean`                      | `true`    | Outside click closes the panel (armed on `pointerdown`, confirmed on `click`). Ignored in `push`. |
-| `showCloseButton` | `boolean`                      | `true`    | Header close button.                                                                 |
+| `closeButton`      | `'icon' \| 'button' \| 'none'` | `'icon'`  | Header close control: icon-only button (like the modal's), text button with the translated close label, or none. Replaces the removed `showCloseButton` boolean. |
+| `closeButtonProps` | `IOffcanvasCloseButtonProps`   | `{}`      | Close-button overrides: `color`, `fill`, `size`, `icon` (NAME), `text` (label), `ariaLabel`, `className`. Given keys override the variant defaults; omitted keys keep them. |
+| `fullscreen`       | `boolean`                      | `false`   | Open panel covers the whole viewport height (see Fullscreen below).                  |
 | `title`           | `string` (inherited)           | `''`      | Dialog title, translated, rendered as TEXT (never HTML — titles may be user data) and used as the accessible name. |
 | `tag`             | `string \| undefined`          | —         | Component rendered in the body through `ngx-decaf-renderer`.                         |
 | `model`           | inherited `model` signal       | —         | Decorated model rendered in the body through `ngx-decaf-renderer`.                   |
@@ -39,8 +41,9 @@ from the state effect, so a consumer binding `[(isOpen)]` gets the same outputs.
 | default (`ng-content`) | Scrollable body, before the renderer content.        |
 | `[offcanvasFooter]`    | Footer row; rendered only when content is projected. |
 
-The header renders when there is a title, a projected header or the close button. Without any
-body content source the body shows the translated `component.offcanvas.empty` message.
+The header renders when there is a title, a projected header or a close control
+(`closeButton` ≠ `none`). Without any body content source the body shows the translated
+`component.offcanvas.empty` message.
 
 ## Modes
 
@@ -51,6 +54,32 @@ body content source the body shows the translated `component.offcanvas.empty` me
   outside click never closes the panel (`bgClose` is ignored): it is part of the layout, so the
   user keeps working on the sibling content. Escape and the close button still close it.
 - `none` — same fixed placement as `slide`, no transition.
+
+## Fullscreen
+
+With `fullscreen` on, the OPEN panel covers the full viewport height, including the application
+header — a `position: fixed` element inside an Ionic `.ion-page` normally anchors to the page
+area below the header and paints below it (verified on `/models/gantt-model`, see
+`workdocs/ai/reports/gantt-offcanvas-2026-12-12.md`).
+
+- **Technique: the Popover API top layer.** While open in `slide`/`none` mode the positioning
+  ROOT is shown with `popover="manual"` + `showPopover()` (the `rootFullscreen` theme slot
+  neutralizes the UA `[popover]` styles: opposite side `auto`, no UA border/padding/margins,
+  transparent background). The top layer escapes BOTH the containing block (geometry: full
+  viewport height) and the page stacking context (paints above the header) WITHOUT moving the
+  DOM, so CSS custom properties inherited from ancestors (e.g. a Gantt's `--gantt-*`) keep
+  resolving.
+- **The exit is deferred:** on close the panel slides out in the top layer first;
+  `hidePopover()` runs on `transitionend` (`transform`) or after a 320 ms fallback (reduced
+  motion and engines without transitions), so the leave animation is never cut.
+- **Toggling while open works:** turning `fullscreen` on moves the open panel into the top layer;
+  turning it off leaves the layer immediately (panel stays open, returns to the page).
+- **`push` ignores it:** the panel is in flow and never leaves the layout.
+- **Hosts without the Popover API** render today's fixed behaviour (the attribute is removed
+  again when `showPopover()` fails, because an unshown popover renders `display: none`).
+- **Body-appended overlays of consumer content paint below the top-layer panel while it is
+  open.** The kit date-picker is safe: its flatpickr runs in `static` mode, so the calendar
+  renders inside the panel. The kit toast/spinner are below the panel while it is open.
 
 ## Accessibility
 
@@ -63,8 +92,10 @@ body content source the body shows the translated `component.offcanvas.empty` me
 - With `overlay`, Tab is contained inside the panel (Tab on the last focusable wraps to the
   first, Shift+Tab on the first wraps to the last, and a panel with no focusable keeps focus on
   itself) and focus that leaves is pulled back.
-- Escape closes, the close button carries a translated `aria-label`, and the closed panel is
-  `inert` + `aria-hidden`, so it leaves the tab order and the accessibility tree.
+- Escape closes, the icon-variant close button carries a translated `aria-label`
+  (`closeButtonProps.ariaLabel` overrides it; a text button names itself through its visible
+  label), and the closed panel is `inert` + `aria-hidden`, so it leaves the tab order and the
+  accessibility tree.
 - Transitions are disabled by the global `prefers-reduced-motion` guard and by the
   `motion-reduce:transition-none` utilities in the theme.
 
@@ -93,6 +124,10 @@ body content source the body shows the translated `component.offcanvas.empty` me
   version has no cancelable output pattern to follow.
 - **Renderer content mounts with the component**, not on first open (the panel is rendered from
   the start so the slide transition can run).
+- **`fullscreen` never moves the DOM.** The escape is the Popover API top layer, not a host
+  relocation to `document.body` (which would drop ancestor CSS custom properties and need
+  destroy-time cleanup, see lesson L-262). Do not regress to a teleport; do not regress to
+  `showPopover` without removing the attribute on failure — an unshown popover hides the panel.
 - **Use `[(isOpen)]` (or `open()`/`toggle()`) when the panel closes itself.** With a one-way
   `[isOpen]` binding whose host value stays `true`, Angular does not re-apply the unchanged bound
   value after the panel closed itself; two-way binding and the methods always work.
@@ -103,7 +138,12 @@ body content source the body shows the translated `component.offcanvas.empty` me
 the rendered DOM), open/close/toggle and output order, Escape, outside click (toggle-control
 safety, lone `pointerup`, drag exemption, `defaultPrevented` veto, `push` exemption), overlay
 mask/`aria-modal`/scroll lock, overlay Tab wrap and focusin containment, conditional focus
-restore, `push` flow layout, projection and renderer content, and the destroy-time teardown.
+restore, `push` flow layout, projection and renderer content, and the destroy-time teardown, plus
+the fullscreen top-layer contract (default stays in the page, `popover="manual"` + `showPopover()`
+while open, deferred exit on `transitionend`/timer, re-show cancels the pending exit, toggle
+while open, `push` exemption, Escape and destroy cleanup), and the close-button API (each variant
+renders what it says, props override the variant defaults, `none` renders none and hides the
+header when nothing else carries it, the rendered control still closes).
 
 ```bash
 npm run test:fast -- --include='**/offcanvas.component.spec.ts'

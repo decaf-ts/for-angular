@@ -111,7 +111,7 @@ Bars are keyboard reachable and expose button role, translated name, selected st
 The task detail renders inside the library `ngx-decaf-offcanvas` side panel: anchored to the right
 viewport edge in `slide` mode, non-modal (`overlay` and `bgClose` off, `aria-modal` absent), always
 mounted and inert + `aria-hidden` while closed. The gantt stays the owner of Escape, of the close
-action (its named Close button is projected into the offcanvas header) and of returning focus to
+action (the offcanvas's own icon close button, given the gantt's translated label and the `dcf-gantt-detail-close` hook through `closeButtonProps`) and of returning focus to
 its bar on close; the offcanvas owns moving focus into the panel on open and is labelled by the
 task title. Its date and percentage controls have translated labels, keyboard support and
 translated inline rejection messages; when the board is read-only or disabled, the field values are
