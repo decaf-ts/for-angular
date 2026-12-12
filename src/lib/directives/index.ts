@@ -10,6 +10,7 @@ export * from './base/base.directive';
 export * from './form/form.directive';
 export * from './form-field/form-field.directive';
 export * from './form-selector-field/form-selector-field.directive';
+export * from './grid/grid.directive';
 export * from './list/list.directive';
 export * from './model/model.directive';
 export * from './page/page.directive';
