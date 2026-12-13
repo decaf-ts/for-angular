@@ -292,3 +292,7 @@ workdocs/ai/reports/**/*.png
 
 # Personal project instructions, local only
 workdocs/ai/project/instructions.md
+
+# Delegation prompts and screenshot evidence of task folders stay local
+workdocs/ai/tasks/**/*-PROMPT.md
+workdocs/ai/tasks/**/evidence/
