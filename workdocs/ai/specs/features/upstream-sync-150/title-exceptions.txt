@@ -1,0 +1,2 @@
+# <spec path> :: <title> :: <reason>. Any line added by the implementer is a DECISION FLAGGED FOR REVIEW.
+src/harness-ui/workflow/harness-workflow-canvas.component.spec.ts :: runs the workflow, renders per-block costs, and resumes the gate :: upstream replaced the synchronous run test with the live-run tests
