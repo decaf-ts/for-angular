@@ -1102,8 +1102,18 @@ export function harnessTestProviders(api: FakeHarnessApi): Provider[] {
   const routerStub = {
     url: '/',
     events: of(),
+    // `provideRouter`'s `rootRoute` factory reads `inject(Router).routerState.root`.
+    routerState: { root: {} },
     currentNavigation: (): null => null,
     getCurrentNavigation: (): null => null,
+    navigate: (): Promise<boolean> => Promise.resolve(true),
+    navigateByUrl: (): Promise<boolean> => Promise.resolve(true),
+    // `RouterLink` derives an anchor href from these two, so specs can assert it.
+    createUrlTree: (commands: unknown[] = []): { url: string } => {
+      const path = commands.map((command) => String(command)).join('/');
+      return { url: path.startsWith('/') ? path : `/${path}` };
+    },
+    serializeUrl: (tree: { url: string }): string => tree.url,
   };
   return [
     { provide: Router, useValue: routerStub },

@@ -8,15 +8,12 @@ import {
   output,
   signal,
   untracked,
-} from "@angular/core";
-import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
-import { DcfTranslatePipe } from "@decaf-ts/for-angular";
-import { HarnessUiApi } from "../api/harness-api.service";
-import { harnessErrorMessage } from "../api/errors";
-import type {
-  WorkspaceDirectoryEntry,
-  WorkspaceDirectoryResult,
-} from "../api/types";
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { DcfTranslatePipe } from '@decaf-ts/for-angular';
+import { HarnessUiApi } from '../api/harness-api.service';
+import { harnessErrorMessage } from '../api/errors';
+import type { WorkspaceDirectoryEntry, WorkspaceDirectoryResult } from '../api/types';
 
 /**
  * @description Harness workspace files tab (`ngx-decaf-harness-workspace-files-tab`).
@@ -27,11 +24,11 @@ import type {
  * @category Harness UI
  */
 @Component({
-  selector: "ngx-decaf-harness-workspace-files-tab",
+  selector: 'ngx-decaf-harness-workspace-files-tab',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DcfTranslatePipe],
-  host: { class: "harness-workspace-files" },
+  host: { class: 'harness-workspace-files' },
   template: `
     <section class="harness-workspace-files" [attr.aria-busy]="loading()">
       <header class="harness-workspace-files__header">
@@ -50,22 +47,22 @@ import type {
 
       @if (!workspaceId()) {
         <p class="harness-workspace-files__message" role="status">
-          {{ "harness.workspaces.pick" | translate }}
+          {{ 'harness.workspaces.pick' | translate }}
         </p>
       } @else if (error()) {
         <div class="harness-workspace-files__error" role="alert">
           <p>{{ error() }}</p>
           <button type="button" class="harness-workspace-files__retry" (click)="reload()">
-            {{ "harness.common.retry" | translate }}
+            {{ 'harness.common.retry' | translate }}
           </button>
         </div>
       } @else if (loading()) {
         <p class="harness-workspace-files__message" role="status">
-          {{ "harness.workspaces.filesLoading" | translate }}
+          {{ 'harness.workspaces.filesLoading' | translate }}
         </p>
       } @else if (!entries().length) {
         <p class="harness-workspace-files__message" role="status">
-          {{ "harness.workspaces.filesEmpty" | translate }}
+          {{ 'harness.workspaces.filesEmpty' | translate }}
         </p>
       } @else {
         <ul class="harness-workspace-files__list" role="list">
@@ -77,7 +74,7 @@ import type {
                 [class.is-directory]="entry.type === 'directory'"
                 (click)="activate(entry)"
               >
-                <span aria-hidden="true">{{ entry.type === "directory" ? "▸" : "·" }}</span>
+                <span aria-hidden="true">{{ entry.type === 'directory' ? '▸' : '·' }}</span>
                 <span>{{ entry.name }}</span>
               </button>
             </li>
@@ -114,8 +111,7 @@ import type {
         flex: none;
         width: 30px;
         height: 30px;
-        border: 1px solid
-          var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 16%, transparent));
+        border: 1px solid var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 16%, transparent));
         border-radius: var(--dcf-alias-radius-sm, 0.5rem);
         background: transparent;
         color: inherit;
@@ -146,10 +142,7 @@ import type {
         cursor: pointer;
       }
       .harness-workspace-files__entry:hover {
-        background: var(
-          --dcf-alias-surface-interactive-hover,
-          color-mix(in srgb, CanvasText 8%, transparent)
-        );
+        background: var(--dcf-alias-surface-interactive-hover, color-mix(in srgb, CanvasText 8%, transparent));
       }
       .harness-workspace-files__entry.is-directory {
         font-weight: 500;
@@ -173,8 +166,7 @@ import type {
         min-height: 32px;
         margin-top: var(--dcf-alias-space-2, 0.5rem);
         padding: 0 var(--dcf-alias-space-3, 0.75rem);
-        border: 1px solid
-          var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 16%, transparent));
+        border: 1px solid var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 16%, transparent));
         border-radius: var(--dcf-alias-radius-md, 0.625rem);
         background: transparent;
         color: inherit;
@@ -194,7 +186,7 @@ export class HarnessWorkspaceFilesTab {
   readonly entries = signal<WorkspaceDirectoryEntry[]>([]);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
-  readonly currentPath = signal(".");
+  readonly currentPath = signal('.');
   readonly history = signal<string[]>([]);
 
   readonly fileSelected = output<WorkspaceDirectoryEntry>();
@@ -204,9 +196,9 @@ export class HarnessWorkspaceFilesTab {
       const workspaceId = this.workspaceId();
       untracked(() => {
         this.history.set([]);
-        this.currentPath.set(".");
+        this.currentPath.set('.');
         this.entries.set([]);
-        if (workspaceId) this.load(workspaceId, ".");
+        if (workspaceId) this.load(workspaceId, '.');
       });
     });
   }
@@ -238,7 +230,7 @@ export class HarnessWorkspaceFilesTab {
   activate(entry: WorkspaceDirectoryEntry): void {
     const workspaceId = this.workspaceId();
     if (!workspaceId) return;
-    if (entry.type === "directory") {
+    if (entry.type === 'directory') {
       this.history.update((paths) => [...paths, this.currentPath()]);
       this.load(workspaceId, entry.path);
       return;

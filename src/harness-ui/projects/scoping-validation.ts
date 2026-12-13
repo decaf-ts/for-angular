@@ -1,8 +1,7 @@
 export const RAW_SECRET_VALUE =
   /^(sk-|sk_live_|sk_test_|rk_live_|ghp_|gho_|ghu_|ghs_|ghr_|github_pat_|glpat-|xox[baprs]-|AKIA|ASIA|AIza|ya29\.|npm_|pypi-|eyJ|-----BEGIN |Bearer )/i;
 
-export const HIGH_ENTROPY_SECRET =
-  /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[A-Za-z0-9+/=_-]{40,}$/;
+export const HIGH_ENTROPY_SECRET = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[A-Za-z0-9+/=_-]{40,}$/;
 
 export const MAX_CREDENTIAL_KEY_LENGTH = 120;
 
@@ -20,7 +19,7 @@ export function looksLikeRawSecret(value: string): boolean {
 }
 
 export function extractSecretReferenceName(value: unknown): string | null {
-  if (typeof value !== "string") return null;
+  if (typeof value !== 'string') return null;
   const trimmed = value.trim();
   if (!trimmed.length) return null;
   const credential = CREDENTIAL_TOKEN.exec(trimmed);
@@ -31,7 +30,7 @@ export function extractSecretReferenceName(value: unknown): string | null {
 }
 
 export function isSecretReference(value: unknown): value is string {
-  if (typeof value !== "string") return false;
+  if (typeof value !== 'string') return false;
   const trimmed = value.trim();
   if (!trimmed.length) return false;
   const name = extractSecretReferenceName(trimmed);
@@ -42,18 +41,10 @@ export function isSecretReference(value: unknown): value is string {
 
 export function isValidCredentialKey(value: string): boolean {
   const trimmed = value.trim();
-  return (
-    trimmed.length > 0 &&
-    trimmed.length <= MAX_CREDENTIAL_KEY_LENGTH &&
-    CREDENTIAL_KEY.test(trimmed)
-  );
+  return trimmed.length > 0 && trimmed.length <= MAX_CREDENTIAL_KEY_LENGTH && CREDENTIAL_KEY.test(trimmed);
 }
 
 export function isValidProvider(value: string): boolean {
   const normalized = value.trim().toLowerCase();
-  return (
-    normalized.length > 0 &&
-    normalized.length <= MAX_PROVIDER_LENGTH &&
-    PROVIDER.test(normalized)
-  );
+  return normalized.length > 0 && normalized.length <= MAX_PROVIDER_LENGTH && PROVIDER.test(normalized);
 }

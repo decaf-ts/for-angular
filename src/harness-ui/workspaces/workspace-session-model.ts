@@ -1,4 +1,4 @@
-import type { AgenticSessionEvent } from "../api/types";
+import type { AgenticSessionEvent } from '../api/types';
 
 /**
  * @description One rendered line of an inline unified diff.
@@ -6,7 +6,7 @@ import type { AgenticSessionEvent } from "../api/types";
  * @category Harness UI
  */
 export interface WorkspaceDiffRow {
-  type: "add" | "del" | "context" | "file";
+  type: 'add' | 'del' | 'context' | 'file';
   text: string;
 }
 
@@ -19,7 +19,7 @@ export interface WorkspaceChangedFile {
   path: string;
   added: number;
   removed: number;
-  kind: "add" | "update" | "delete";
+  kind: 'add' | 'update' | 'delete';
 }
 
 /**
@@ -30,16 +30,16 @@ export interface WorkspaceChangedFile {
  * @category Harness UI
  */
 export type WorkspaceTranscriptBlock =
-  | { kind: "text"; text: string }
-  | { kind: "reasoning"; text: string }
+  | { kind: 'text'; text: string }
+  | { kind: 'reasoning'; text: string }
   | {
-      kind: "tool";
+      kind: 'tool';
       callId?: string;
       name: string;
       input?: string;
       output?: string;
       error: boolean;
-      state: "pending" | "done" | "error";
+      state: 'pending' | 'done' | 'error';
       diff?: { file: string; rows: WorkspaceDiffRow[] };
     };
 
@@ -50,7 +50,7 @@ export type WorkspaceTranscriptBlock =
  */
 export interface WorkspaceTranscriptMessage {
   id: string;
-  role: "user" | "assistant";
+  role: 'user' | 'assistant';
   ts: number;
   blocks: WorkspaceTranscriptBlock[];
 }
@@ -79,39 +79,37 @@ export interface WorkspaceSessionProjection {
 }
 
 const MUTATING_TOOLS = new Set([
-  "apply_patch",
-  "write",
-  "edit",
-  "str-replace",
-  "str_replace",
-  "str_replace_editor",
-  "create_file",
+  'apply_patch',
+  'write',
+  'edit',
+  'str-replace',
+  'str_replace',
+  'str_replace_editor',
+  'create_file',
 ]);
 
 const CHECK_PATTERN = /(test|check|lint|build|typecheck|tsc|vitest|jest|pytest|eslint)/i;
 
 function asRecord(value: unknown): Record<string, any> | undefined {
-  return value && typeof value === "object" && !Array.isArray(value)
-    ? (value as Record<string, any>)
-    : undefined;
+  return value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, any>) : undefined;
 }
 
 function textOfContent(content: unknown): string {
-  if (typeof content === "string") return content;
-  if (!Array.isArray(content)) return "";
+  if (typeof content === 'string') return content;
+  if (!Array.isArray(content)) return '';
   const parts: string[] = [];
   for (const block of content) {
     const record = asRecord(block);
     if (!record) continue;
-    if (typeof record["text"] === "string") parts.push(record["text"]);
-    else if (typeof record["content"] === "string") parts.push(record["content"]);
+    if (typeof record['text'] === 'string') parts.push(record['text']);
+    else if (typeof record['content'] === 'string') parts.push(record['content']);
   }
-  return parts.join("\n");
+  return parts.join('\n');
 }
 
 function stringifyInput(input: unknown): string | undefined {
   if (input === undefined || input === null) return undefined;
-  if (typeof input === "string") return input;
+  if (typeof input === 'string') return input;
   try {
     return JSON.stringify(input, null, 2);
   } catch {
@@ -131,16 +129,13 @@ function stringifyInput(input: unknown): string | undefined {
  * @function resolveCallArgs
  * @category Harness UI
  */
-function resolveCallArgs(
-  call: Record<string, any> | undefined,
-  payload: Record<string, any>
-): unknown {
-  const args = call?.["args"];
+function resolveCallArgs(call: Record<string, any> | undefined, payload: Record<string, any>): unknown {
+  const args = call?.['args'];
   if (args !== undefined && args !== null) return args;
-  const raw = payload["arguments"];
-  if (typeof raw === "string") {
+  const raw = payload['arguments'];
+  if (typeof raw === 'string') {
     const trimmed = raw.trim();
-    if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
+    if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
       try {
         return JSON.parse(raw);
       } catch {
@@ -153,7 +148,7 @@ function resolveCallArgs(
 
 interface ParsedPatch {
   file: string;
-  kind: "add" | "update" | "delete";
+  kind: 'add' | 'update' | 'delete';
   rows: WorkspaceDiffRow[];
   added: number;
   removed: number;
@@ -171,11 +166,11 @@ interface ParsedPatch {
  * @category Harness UI
  */
 export function parsePatchFiles(patch: string): ParsedPatch[] {
-  if (!patch || typeof patch !== "string") return [];
+  if (!patch || typeof patch !== 'string') return [];
   const files: ParsedPatch[] = [];
   let current: ParsedPatch | undefined;
 
-  const start = (path: string, kind: ParsedPatch["kind"]): ParsedPatch => {
+  const start = (path: string, kind: ParsedPatch['kind']): ParsedPatch => {
     current = { file: path, kind, rows: [], added: 0, removed: 0 };
     files.push(current);
     return current;
@@ -184,44 +179,44 @@ export function parsePatchFiles(patch: string): ParsedPatch[] {
   for (const raw of patch.split(/\r?\n/)) {
     const structured = /^\*\*\* (Add|Update|Delete) File: (.+)$/.exec(raw.trim());
     if (structured) {
-      const kind: ParsedPatch["kind"] =
-        structured[1] === "Add" ? "add" : structured[1] === "Delete" ? "delete" : "update";
+      const kind: ParsedPatch['kind'] =
+        structured[1] === 'Add' ? 'add' : structured[1] === 'Delete' ? 'delete' : 'update';
       const entry = start(structured[2].trim(), kind);
-      entry.rows.push({ type: "file", text: `${structured[1]} ${structured[2].trim()}` });
+      entry.rows.push({ type: 'file', text: `${structured[1]} ${structured[2].trim()}` });
       continue;
     }
     const unified = /^(\+\+\+|---) [ab]\/(.+)$/.exec(raw);
     if (unified) {
-      if (unified[1] === "---") {
-        start(unified[2].trim(), "update");
-        current?.rows.push({ type: "file", text: unified[2].trim() });
+      if (unified[1] === '---') {
+        start(unified[2].trim(), 'update');
+        current?.rows.push({ type: 'file', text: unified[2].trim() });
       }
       continue;
     }
     if (!current) continue;
-    if (raw.startsWith("@@")) {
-      current.rows.push({ type: "context", text: raw });
+    if (raw.startsWith('@@')) {
+      current.rows.push({ type: 'context', text: raw });
       continue;
     }
-    if (raw.startsWith("+") && !raw.startsWith("+++")) {
+    if (raw.startsWith('+') && !raw.startsWith('+++')) {
       current.added += 1;
-      current.rows.push({ type: "add", text: raw });
+      current.rows.push({ type: 'add', text: raw });
       continue;
     }
-    if (raw.startsWith("-") && !raw.startsWith("---")) {
+    if (raw.startsWith('-') && !raw.startsWith('---')) {
       current.removed += 1;
-      current.rows.push({ type: "del", text: raw });
+      current.rows.push({ type: 'del', text: raw });
       continue;
     }
-    current.rows.push({ type: "context", text: raw });
+    current.rows.push({ type: 'context', text: raw });
   }
   return files;
 }
 
 function patchTextOf(input: unknown): string | undefined {
-  if (typeof input === "string") {
+  if (typeof input === 'string') {
     const trimmed = input.trim();
-    if (trimmed.startsWith("{")) {
+    if (trimmed.startsWith('{')) {
       try {
         const fromJson = patchFieldOf(asRecord(JSON.parse(input)));
         if (fromJson !== undefined) return fromJson;
@@ -236,8 +231,8 @@ function patchTextOf(input: unknown): string | undefined {
 
 function patchFieldOf(record: Record<string, any> | undefined): string | undefined {
   if (!record) return undefined;
-  for (const key of ["input", "patch", "diff", "content"]) {
-    if (typeof record[key] === "string") return record[key] as string;
+  for (const key of ['input', 'patch', 'diff', 'content']) {
+    if (typeof record[key] === 'string') return record[key] as string;
   }
   return undefined;
 }
@@ -254,11 +249,9 @@ function patchFieldOf(record: Record<string, any> | undefined): string | undefin
  * @function projectWorkspaceSession
  * @category Harness UI
  */
-export function projectWorkspaceSession(
-  events: readonly AgenticSessionEvent[]
-): WorkspaceSessionProjection {
+export function projectWorkspaceSession(events: readonly AgenticSessionEvent[]): WorkspaceSessionProjection {
   const messages: WorkspaceTranscriptMessage[] = [];
-  const toolBlocks = new Map<string, Extract<WorkspaceTranscriptBlock, { kind: "tool" }>>();
+  const toolBlocks = new Map<string, Extract<WorkspaceTranscriptBlock, { kind: 'tool' }>>();
   const changedByPath = new Map<string, WorkspaceChangedFile>();
   const checks: WorkspaceCheckResult[] = [];
   let pending = false;
@@ -267,19 +260,19 @@ export function projectWorkspaceSession(
     callId: string | undefined,
     name: string,
     input: string | undefined
-  ): Extract<WorkspaceTranscriptBlock, { kind: "tool" }> => {
+  ): Extract<WorkspaceTranscriptBlock, { kind: 'tool' }> => {
     if (callId && toolBlocks.has(callId)) {
       const existing = toolBlocks.get(callId)!;
       if (!existing.input && input) existing.input = input;
       return existing;
     }
-    const block: Extract<WorkspaceTranscriptBlock, { kind: "tool" }> = {
-      kind: "tool",
+    const block: Extract<WorkspaceTranscriptBlock, { kind: 'tool' }> = {
+      kind: 'tool',
       callId,
       name,
       input,
       error: false,
-      state: "pending",
+      state: 'pending',
     };
     if (callId) toolBlocks.set(callId, block);
     return block;
@@ -287,33 +280,33 @@ export function projectWorkspaceSession(
 
   for (const event of events) {
     const payload = event.payload ?? {};
-    if (event.type === "turn/start") pending = true;
-    if (event.type === "turn/end") pending = false;
+    if (event.type === 'turn/start') pending = true;
+    if (event.type === 'turn/end') pending = false;
 
-    if (event.type === "tool/call") {
-      const call = asRecord(payload["call"]);
-      const callId = typeof call?.["id"] === "string" ? call["id"] : undefined;
-      const name = typeof call?.["name"] === "string" ? call["name"] : "tool";
+    if (event.type === 'tool/call') {
+      const call = asRecord(payload['call']);
+      const callId = typeof call?.['id'] === 'string' ? call['id'] : undefined;
+      const name = typeof call?.['name'] === 'string' ? call['name'] : 'tool';
       const block = addToolBlock(callId, name, stringifyInput(resolveCallArgs(call, payload)));
       messages.push({
         id: `${event.id}:call`,
-        role: "assistant",
+        role: 'assistant',
         ts: event.ts,
         blocks: [block],
       });
       continue;
     }
 
-    if (event.type === "tool/result") {
-      const call = asRecord(payload["call"]);
-      const callId = typeof call?.["id"] === "string" ? call["id"] : undefined;
-      const result = asRecord(payload["result"]) ?? {};
+    if (event.type === 'tool/result') {
+      const call = asRecord(payload['call']);
+      const callId = typeof call?.['id'] === 'string' ? call['id'] : undefined;
+      const result = asRecord(payload['result']) ?? {};
       const block = callId ? toolBlocks.get(callId) : undefined;
       if (block) {
-        const isError = result["isError"] === true;
-        block.output = textOfContent(result["content"]);
+        const isError = result['isError'] === true;
+        block.output = textOfContent(result['content']);
         block.error = isError;
-        block.state = isError ? "error" : "done";
+        block.state = isError ? 'error' : 'done';
         if (MUTATING_TOOLS.has(block.name)) {
           const patchText = patchTextOf(block.input ?? block.output);
           const parsed = patchText ? parsePatchFiles(patchText) : [];
@@ -347,37 +340,36 @@ export function projectWorkspaceSession(
       continue;
     }
 
-    if (event.type !== "user/message" && event.type !== "assistant/message") {
+    if (event.type !== 'user/message' && event.type !== 'assistant/message') {
       continue;
     }
 
-    const role: WorkspaceTranscriptMessage["role"] =
-      event.type === "user/message" ? "user" : "assistant";
-    const body = role === "user" ? payload : asRecord(payload["message"]) ?? {};
-    const content = body["content"];
+    const role: WorkspaceTranscriptMessage['role'] = event.type === 'user/message' ? 'user' : 'assistant';
+    const body = role === 'user' ? payload : (asRecord(payload['message']) ?? {});
+    const content = body['content'];
     const blocks: WorkspaceTranscriptBlock[] = [];
     const rawBlocks: Record<string, any>[] = Array.isArray(content)
       ? (content as Record<string, any>[])
-      : [{ type: "text", text: content }];
+      : [{ type: 'text', text: content }];
 
     for (const rawBlock of rawBlocks) {
       const record = asRecord(rawBlock);
       if (!record) continue;
       if (
-        (record["type"] === "text" || record["type"] === "reasoning") &&
-        typeof record["text"] === "string" &&
-        record["text"].length
+        (record['type'] === 'text' || record['type'] === 'reasoning') &&
+        typeof record['text'] === 'string' &&
+        record['text'].length
       ) {
         blocks.push({
-          kind: record["type"] === "reasoning" ? "reasoning" : "text",
-          text: record["text"],
+          kind: record['type'] === 'reasoning' ? 'reasoning' : 'text',
+          text: record['text'],
         });
         continue;
       }
-      if (record["type"] === "tool-call") {
-        const callId = typeof record["id"] === "string" ? record["id"] : undefined;
-        const name = typeof record["name"] === "string" ? record["name"] : "tool";
-        const args = record["args"] !== undefined ? record["args"] : record["arguments"];
+      if (record['type'] === 'tool-call') {
+        const callId = typeof record['id'] === 'string' ? record['id'] : undefined;
+        const name = typeof record['name'] === 'string' ? record['name'] : 'tool';
+        const args = record['args'] !== undefined ? record['args'] : record['arguments'];
         blocks.push(addToolBlock(callId, name, stringifyInput(args)));
       }
     }

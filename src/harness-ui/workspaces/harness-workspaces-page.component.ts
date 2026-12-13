@@ -1,25 +1,13 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  inject,
-  input,
-  signal,
-} from "@angular/core";
-import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
-import { DcfTranslatePipe } from "@decaf-ts/for-angular";
-import { DcfCodeEditorComponent } from "@decaf-ts/for-angular/code-editor";
-import {
-  TerminalSurfaceComponent,
-  type TerminalInteractionSnapshot,
-} from "@decaf-ts/for-angular/terminal";
-import { HarnessUiApi } from "../api/harness-api.service";
-import { harnessErrorMessage } from "../api/errors";
-import type {
-  WorkspaceDirectoryEntry,
-  WorkspaceDirectoryResult,
-  WorkspaceView,
-} from "../api/types";
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { DcfTranslatePipe } from '@decaf-ts/for-angular';
+import { DcfCodeEditorComponent } from '@decaf-ts/for-angular/code-editor';
+import { TerminalSurfaceComponent, type TerminalInteractionSnapshot } from '@decaf-ts/for-angular/terminal';
+import { HarnessUiApi } from '../api/harness-api.service';
+import { harnessErrorMessage } from '../api/errors';
+import { HarnessScopedCredentialsComponent } from '../projects/harness-scoped-credentials.component';
+import { HarnessScopedIntegrationsComponent } from '../projects/harness-scoped-integrations.component';
+import type { ProjectView, WorkspaceDirectoryEntry, WorkspaceDirectoryResult, WorkspaceView } from '../api/types';
 
 /**
  * @description Harness workspaces page (`ngx-decaf-harness-workspaces-page`).
@@ -31,151 +19,203 @@ import type {
  * @category Harness UI
  */
 @Component({
-  selector: "ngx-decaf-harness-workspaces-page",
+  selector: 'ngx-decaf-harness-workspaces-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DcfTranslatePipe, DcfCodeEditorComponent, TerminalSurfaceComponent],
-  host: { class: "harness-workspaces" },
+  imports: [
+    DcfTranslatePipe,
+    DcfCodeEditorComponent,
+    TerminalSurfaceComponent,
+    HarnessScopedCredentialsComponent,
+    HarnessScopedIntegrationsComponent,
+  ],
+  host: { class: 'harness-workspaces' },
   template: `
-    <section class="harness-workspaces">
+    <section class="harness-workspaces" data-testid="workspaces-page">
       <header class="harness-workspaces__header">
         <h1 class="harness-workspaces__title">
-          {{ "harness.workspaces.title" | translate }}
+          {{ 'harness.workspaces.title' | translate }}
         </h1>
       </header>
 
       @if (error()) {
         <div class="harness-workspaces__state harness-workspaces__state--error" role="alert">
           <p>{{ error() }}</p>
-          <button type="button" class="harness-workspaces__button" (click)="loadWorkspaces()">
-            {{ "harness.common.retry" | translate }}
+          <button
+            type="button"
+            class="harness-workspaces__button"
+            data-testid="workspaces-retry"
+            (click)="loadWorkspaces()"
+          >
+            {{ 'harness.common.retry' | translate }}
           </button>
         </div>
       } @else {
-      <div class="harness-workspaces__layout">
-        <nav
-          class="harness-workspaces__list"
-          [attr.aria-label]="'harness.workspaces.list' | translate"
-        >
-          @if (loading()) {
-            <p role="status">{{ "harness.workspaces.loading" | translate }}</p>
-          } @else if (!workspaces().length) {
-            <p class="harness-workspaces__empty" role="status">
-              {{ "harness.workspaces.empty" | translate }}
-            </p>
-          } @else {
-            <ul role="list">
-              @for (workspace of workspaces(); track workspace.workspaceId) {
-                <li>
+        @if (activeId()) {
+          <section
+            class="harness-workspaces__resources"
+            data-testid="workspace-resources"
+            [attr.aria-label]="'harness.workspaces.resources' | translate"
+          >
+            <div class="harness-workspaces__projects">
+              <h2 class="harness-workspaces__section-title">
+                {{ 'harness.workspaces.projects.title' | translate }}
+              </h2>
+              @if (projectsLoading()) {
+                <p class="harness-workspaces__empty" role="status">
+                  {{ 'harness.workspaces.projects.loading' | translate }}
+                </p>
+              } @else if (projectsError()) {
+                <div role="alert" class="harness-workspaces__state harness-workspaces__state--error">
+                  <p>{{ projectsError() }}</p>
                   <button
                     type="button"
-                    class="harness-workspaces__workspace"
-                    [class.is-active]="workspace.workspaceId === activeId()"
-                    [attr.aria-current]="workspace.workspaceId === activeId() ? 'true' : null"
-                    (click)="selectWorkspace(workspace)"
+                    class="harness-workspaces__button"
+                    data-testid="workspace-projects-retry"
+                    (click)="loadProjects()"
                   >
-                    <span class="harness-workspaces__workspace-title">{{ workspace.title }}</span>
-                    <span class="harness-workspaces__workspace-path">{{ workspace.path }}</span>
+                    {{ 'harness.common.retry' | translate }}
                   </button>
-                </li>
+                </div>
+              } @else if (!projects().length) {
+                <p class="harness-workspaces__empty" role="status" data-testid="workspace-projects-empty">
+                  {{ 'harness.workspaces.projects.empty' | translate }}
+                </p>
+              } @else {
+                <ul class="harness-workspaces__project-list" role="list">
+                  @for (project of projects(); track project.id) {
+                    <li class="harness-workspaces__project" [attr.data-testid]="'workspace-project-' + project.id">
+                      <span class="harness-workspaces__project-name">{{ project.name }}</span>
+                      <span class="harness-workspaces__project-key">{{ project.key }}</span>
+                    </li>
+                  }
+                </ul>
               }
-            </ul>
-          }
-        </nav>
-
-        <section
-          class="harness-workspaces__files"
-          [attr.aria-label]="'harness.workspaces.files' | translate"
-        >
-          @if (!activeId()) {
-            <p class="harness-workspaces__empty" role="status">
-              {{ "harness.workspaces.pick" | translate }}
-            </p>
-          } @else if (filesError()) {
-            <div role="alert" class="harness-workspaces__state harness-workspaces__state--error">
-              <p>{{ filesError() }}</p>
-              <button type="button" class="harness-workspaces__button" (click)="reloadFiles()">
-                {{ "harness.common.retry" | translate }}
-              </button>
             </div>
-          } @else {
-            <div class="harness-workspaces__files-header">
-              <span class="harness-workspaces__path">{{ currentPath() }}</span>
-            </div>
-            @if (filesLoading()) {
-              <p role="status">{{ "harness.workspaces.filesLoading" | translate }}</p>
-            } @else if (!files().length) {
+            <ngx-decaf-harness-scoped-credentials
+              scopeKind="workspace"
+              [scopeId]="activeId()"
+            ></ngx-decaf-harness-scoped-credentials>
+            <ngx-decaf-harness-scoped-integrations
+              scopeKind="workspace"
+              [scopeId]="activeId()"
+            ></ngx-decaf-harness-scoped-integrations>
+          </section>
+        }
+        <div class="harness-workspaces__layout">
+          <nav class="harness-workspaces__list" [attr.aria-label]="'harness.workspaces.list' | translate">
+            @if (loading()) {
+              <p role="status">{{ 'harness.workspaces.loading' | translate }}</p>
+            } @else if (!workspaces().length) {
               <p class="harness-workspaces__empty" role="status">
-                {{ "harness.workspaces.filesEmpty" | translate }}
+                {{ 'harness.workspaces.empty' | translate }}
               </p>
             } @else {
-              <ul class="harness-workspaces__entries" role="list">
-                @for (entry of files(); track entry.path) {
+              <ul role="list">
+                @for (workspace of workspaces(); track workspace.workspaceId) {
                   <li>
                     <button
                       type="button"
-                      class="harness-workspaces__entry"
-                      [class.is-directory]="entry.type === 'directory'"
-                      (click)="openEntry(entry)"
+                      class="harness-workspaces__workspace"
+                      [attr.data-testid]="'workspace-' + workspace.workspaceId"
+                      [class.is-active]="workspace.workspaceId === activeId()"
+                      [attr.aria-current]="workspace.workspaceId === activeId() ? 'true' : null"
+                      (click)="selectWorkspace(workspace)"
                     >
-                      <span aria-hidden="true" class="harness-workspaces__entry-icon">
-                        {{ entry.type === "directory" ? "▸" : "·" }}
-                      </span>
-                      <span>{{ entry.name }}</span>
+                      <span class="harness-workspaces__workspace-title">{{ workspace.title }}</span>
+                      <span class="harness-workspaces__workspace-path">{{ workspace.path }}</span>
                     </button>
                   </li>
                 }
               </ul>
             }
-          }
-        </section>
+          </nav>
 
-        <section
-          class="harness-workspaces__editor"
-          [attr.aria-label]="'harness.workspaces.editor' | translate"
-        >
-          <div class="harness-workspaces__files-header">
-            <span class="harness-workspaces__path">{{ activeFilePath() ?? currentPath() }}</span>
-          </div>
-          @if (fileError()) {
-            <div class="harness-workspaces__state harness-workspaces__state--error" role="alert">
-              <p>{{ fileError() }}</p>
-              <button type="button" class="harness-workspaces__button" (click)="reloadActiveFile()">
-                {{ "harness.common.retry" | translate }}
-              </button>
-            </div>
-          } @else if (fileLoading()) {
-            <p class="harness-workspaces__empty" role="status">
-              {{ "harness.workspaces.fileLoading" | translate }}
-            </p>
-          } @else if (activeFilePath()) {
-            <div class="harness-workspaces__editor-surface">
-              <app-code-editor
-                class="harness-workspaces__code"
-                mode="code"
-                [code]="fileContent()"
-                [ariaLabel]="'harness.workspaces.editor' | translate"
-                [placeholder]="'harness.workspaces.editorPlaceholder' | translate"
-              ></app-code-editor>
-            </div>
-          } @else {
-            <div
-              class="harness-workspaces__editor-surface harness-workspaces__editor-surface--empty"
-            >
+          <section class="harness-workspaces__files" [attr.aria-label]="'harness.workspaces.files' | translate">
+            @if (!activeId()) {
               <p class="harness-workspaces__empty" role="status">
-                {{ "harness.workspaces.editorPlaceholder" | translate }}
+                {{ 'harness.workspaces.pick' | translate }}
               </p>
+            } @else if (filesError()) {
+              <div role="alert" class="harness-workspaces__state harness-workspaces__state--error">
+                <p>{{ filesError() }}</p>
+                <button type="button" class="harness-workspaces__button" (click)="reloadFiles()">
+                  {{ 'harness.common.retry' | translate }}
+                </button>
+              </div>
+            } @else {
+              <div class="harness-workspaces__files-header">
+                <span class="harness-workspaces__path">{{ currentPath() }}</span>
+              </div>
+              @if (filesLoading()) {
+                <p role="status">{{ 'harness.workspaces.filesLoading' | translate }}</p>
+              } @else if (!files().length) {
+                <p class="harness-workspaces__empty" role="status">
+                  {{ 'harness.workspaces.filesEmpty' | translate }}
+                </p>
+              } @else {
+                <ul class="harness-workspaces__entries" role="list">
+                  @for (entry of files(); track entry.path) {
+                    <li>
+                      <button
+                        type="button"
+                        class="harness-workspaces__entry"
+                        [class.is-directory]="entry.type === 'directory'"
+                        (click)="openEntry(entry)"
+                      >
+                        <span aria-hidden="true" class="harness-workspaces__entry-icon">
+                          {{ entry.type === 'directory' ? '▸' : '·' }}
+                        </span>
+                        <span>{{ entry.name }}</span>
+                      </button>
+                    </li>
+                  }
+                </ul>
+              }
+            }
+          </section>
+
+          <section class="harness-workspaces__editor" [attr.aria-label]="'harness.workspaces.editor' | translate">
+            <div class="harness-workspaces__files-header">
+              <span class="harness-workspaces__path">{{ activeFilePath() ?? currentPath() }}</span>
             </div>
-          }
-          <div class="harness-workspaces__terminal" [attr.aria-label]="'harness.workspaces.terminal' | translate">
-            <ngx-decaf-terminal-surface
-              [interactions]="terminalInteractions()"
-              [title]="'harness.workspaces.terminal' | translate"
-              [disabled]="true"
-            ></ngx-decaf-terminal-surface>
-          </div>
-        </section>
-      </div>
+            @if (fileError()) {
+              <div class="harness-workspaces__state harness-workspaces__state--error" role="alert">
+                <p>{{ fileError() }}</p>
+                <button type="button" class="harness-workspaces__button" (click)="reloadActiveFile()">
+                  {{ 'harness.common.retry' | translate }}
+                </button>
+              </div>
+            } @else if (fileLoading()) {
+              <p class="harness-workspaces__empty" role="status">
+                {{ 'harness.workspaces.fileLoading' | translate }}
+              </p>
+            } @else if (activeFilePath()) {
+              <div class="harness-workspaces__editor-surface">
+                <app-code-editor
+                  class="harness-workspaces__code"
+                  mode="code"
+                  [code]="fileContent()"
+                  [ariaLabel]="'harness.workspaces.editor' | translate"
+                  [placeholder]="'harness.workspaces.editorPlaceholder' | translate"
+                ></app-code-editor>
+              </div>
+            } @else {
+              <div class="harness-workspaces__editor-surface harness-workspaces__editor-surface--empty">
+                <p class="harness-workspaces__empty" role="status">
+                  {{ 'harness.workspaces.editorPlaceholder' | translate }}
+                </p>
+              </div>
+            }
+            <div class="harness-workspaces__terminal" [attr.aria-label]="'harness.workspaces.terminal' | translate">
+              <ngx-decaf-terminal-surface
+                [interactions]="terminalInteractions()"
+                [title]="'harness.workspaces.terminal' | translate"
+                [disabled]="true"
+              ></ngx-decaf-terminal-surface>
+            </div>
+          </section>
+        </div>
       }
     </section>
   `,
@@ -210,6 +250,50 @@ import type {
         min-height: 0;
         flex: 1;
       }
+      .harness-workspaces__resources {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: var(--dcf-alias-space-3, 0.75rem);
+        align-items: start;
+      }
+      .harness-workspaces__projects {
+        display: flex;
+        flex-direction: column;
+        gap: var(--dcf-alias-space-2, 0.5rem);
+        padding: var(--dcf-alias-space-3, 0.75rem);
+        border: 1px solid var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 14%, transparent));
+        border-radius: var(--dcf-alias-radius-lg, 0.875rem);
+        background: var(--dcf-alias-surface-layer-1, Canvas);
+      }
+      .harness-workspaces__section-title {
+        margin: 0;
+        font-size: 0.95rem;
+        font-weight: 600;
+      }
+      .harness-workspaces__project-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .harness-workspaces__project {
+        display: flex;
+        align-items: baseline;
+        gap: 0.4rem;
+        padding: 0.25rem 0.35rem;
+        border-radius: var(--dcf-alias-radius-sm, 0.5rem);
+        background: var(--dcf-alias-surface-layer-2, Canvas);
+      }
+      .harness-workspaces__project-name {
+        font-weight: 500;
+      }
+      .harness-workspaces__project-key {
+        font-family: var(--dcf-alias-font-mono, ui-monospace, monospace);
+        font-size: 0.75rem;
+        opacity: 0.75;
+      }
       .harness-workspaces__list,
       .harness-workspaces__files,
       .harness-workspaces__editor {
@@ -217,8 +301,7 @@ import type {
         min-height: 0;
         overflow: auto;
         padding: var(--dcf-alias-space-2, 0.5rem);
-        border: 1px solid
-          var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 14%, transparent));
+        border: 1px solid var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 14%, transparent));
         border-radius: var(--dcf-alias-radius-md, 0.625rem);
         background: var(--dcf-alias-surface-elevated, Canvas);
       }
@@ -239,8 +322,7 @@ import type {
         align-items: center;
         justify-content: center;
         padding: var(--dcf-alias-space-4, 1rem);
-        border: 1px dashed
-          var(--dcf-alias-border-strong, color-mix(in srgb, CanvasText 18%, transparent));
+        border: 1px dashed var(--dcf-alias-border-strong, color-mix(in srgb, CanvasText 18%, transparent));
         border-radius: var(--dcf-alias-radius-md, 0.625rem);
         text-align: center;
       }
@@ -286,10 +368,7 @@ import type {
       }
       .harness-workspaces__workspace:hover,
       .harness-workspaces__entry:hover {
-        background: var(
-          --dcf-alias-surface-interactive-hover,
-          color-mix(in srgb, CanvasText 8%, transparent)
-        );
+        background: var(--dcf-alias-surface-interactive-hover, color-mix(in srgb, CanvasText 8%, transparent));
       }
       .harness-workspaces__workspace.is-active {
         border-color: var(--dcf-alias-brand-primary, Highlight);
@@ -337,8 +416,7 @@ import type {
         min-height: 34px;
         margin-top: var(--dcf-alias-space-2, 0.5rem);
         padding: 0 var(--dcf-alias-space-3, 0.75rem);
-        border: 1px solid
-          var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 16%, transparent));
+        border: 1px solid var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 16%, transparent));
         border-radius: var(--dcf-alias-radius-md, 0.625rem);
         background: transparent;
         color: inherit;
@@ -376,14 +454,18 @@ export class HarnessWorkspacesPage {
   readonly error = signal<string | null>(null);
   readonly activeId = signal<string | null>(null);
 
+  readonly projects = signal<ProjectView[]>([]);
+  readonly projectsLoading = signal(false);
+  readonly projectsError = signal<string | null>(null);
+
   readonly files = signal<WorkspaceDirectoryEntry[]>([]);
   readonly filesLoading = signal(false);
   readonly filesError = signal<string | null>(null);
-  readonly currentPath = signal(".");
+  readonly currentPath = signal('.');
 
   readonly fileLoading = signal(false);
   readonly fileError = signal<string | null>(null);
-  readonly fileContent = signal("");
+  readonly fileContent = signal('');
   readonly activeFilePath = signal<string | null>(null);
 
   constructor() {
@@ -412,12 +494,44 @@ export class HarnessWorkspacesPage {
 
   selectWorkspace(workspace: WorkspaceView): void {
     this.activeId.set(workspace.workspaceId);
-    this.currentPath.set(".");
-    this.fileContent.set("");
+    this.currentPath.set('.');
+    this.fileContent.set('');
     this.activeFilePath.set(null);
     this.fileError.set(null);
     this.files.set([]);
-    this.loadFiles(".");
+    this.projects.set([]);
+    this.projectsError.set(null);
+    this.loadFiles('.');
+    this.loadProjects();
+  }
+
+  /**
+   * @description Load the projects assigned to the active workspace.
+   * @summary Uses the P9-N reverse lookup `GET /workspaces/:id/projects` so the
+   * workspace screen shows its real project assignment instead of a placeholder.
+   * @returns {void}
+   */
+  loadProjects(): void {
+    const workspaceId = this.activeId();
+    if (!workspaceId) {
+      this.projects.set([]);
+      return;
+    }
+    this.projectsLoading.set(true);
+    this.projectsError.set(null);
+    this.api
+      .workspaceProjects(workspaceId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (projects) => {
+          this.projects.set(projects);
+          this.projectsLoading.set(false);
+        },
+        error: (error: unknown) => {
+          this.projectsError.set(harnessErrorMessage(error));
+          this.projectsLoading.set(false);
+        },
+      });
   }
 
   reloadFiles(): void {
@@ -457,7 +571,7 @@ export class HarnessWorkspacesPage {
   }
 
   openEntry(entry: WorkspaceDirectoryEntry): void {
-    if (entry.type === "directory") {
+    if (entry.type === 'directory') {
       this.loadFiles(entry.path);
       return;
     }
