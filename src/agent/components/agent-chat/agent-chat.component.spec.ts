@@ -30,12 +30,15 @@ import {
 } from "../../tokens/agent-chat.tokens";
 import type {
   AgentChatHistoryEntry,
+  AgentChatMessageAction,
+  AgentChatMessageActionEvent,
   AgentChatSdkTransport,
   AgentChatSideChannelHandlers,
   AgentChatUIMessage,
 } from "../../types";
 import { AgentChatEnvelopeChunkProducer } from "../../services/agentEnvelopeChunks";
 import { ChatHeaderComponent } from "../chat-header/chat-header.component";
+import { ChatMessageActionsComponent } from "../chat-message-actions/chat-message-actions.component";
 import { AgentChatComponent } from "./agent-chat.component";
 
 const RUN_ID = "run-1";
@@ -883,6 +886,60 @@ describe("AgentChatComponent", () => {
         .some((message) => message.role === "assistant"),
     ).toBe(false);
   });
+
+  it("forwards messageActions to the action bars and re-emits messageAction", async () => {
+    fixture = mount(transport);
+    const actions: AgentChatMessageAction[] = [
+      {
+        id: "rewind",
+        title: "rewind.action",
+        label: "Retract this message",
+        order: 900,
+        data: {
+          action: "retract",
+          roles: ["user"],
+          destructive: true,
+        },
+      },
+    ];
+    fixture.componentRef.setInput("messageActions", actions);
+    await sendAndStream(fixture, transport);
+    await complete(fixture, transport, 9);
+
+    const bars = fixture.debugElement
+      .queryAll(By.directive(ChatMessageActionsComponent))
+      .map(
+        (debug) =>
+          debug.componentInstance as ChatMessageActionsComponent,
+      );
+    expect(bars.length).toBeGreaterThan(0);
+    for (const bar of bars) {
+      expect(bar.messageActions()).toEqual(actions);
+    }
+
+    const userBar = bars.find((bar) => bar.role() === "user");
+    expect(userBar).toBeDefined();
+    expect(
+      element().querySelector(
+        ".agent-chat__message--user [data-action='more']",
+      ),
+    ).not.toBeNull();
+
+    const emitted: AgentChatMessageActionEvent[] = [];
+    fixture.componentInstance.messageAction.subscribe((event) =>
+      emitted.push(event),
+    );
+    userBar!.runMessageAction(actions[0]);
+    await fixture.detectChanges();
+
+    expect(emitted).toHaveLength(1);
+    expect(emitted[0]).toMatchObject({
+      messageId: userBar!.messageId(),
+      actionId: "rewind",
+      action: actions[0],
+    });
+  });
+
   it("composes the extracted chat header and wires its title, namespaces, and open state", async () => {
     fixture = mount(transport);
     fixture.componentRef.setInput("headerTitleKey", "agent.chat.custom");

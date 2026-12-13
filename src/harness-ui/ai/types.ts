@@ -775,3 +775,170 @@ export interface HarnessRunnerAssignmentIntent {
   id: string;
   assigned: boolean;
 }
+
+/**
+ * @description Normalized persisted view of a custom model provider.
+ * @summary The B4 `/providers` record returned to the UI. `credentialRef` is a
+ * non-secret reference (`${credential:NAME}` / `secretRef:NAME`) into the secret
+ * store; key material is never carried. `hasCredential` reports whether a
+ * reference is configured so the form can require one only when none exists.
+ * `defaultModel` is one of {@link models}, and `createdAt`/`updatedAt` are epoch
+ * milliseconds.
+ * @interface HarnessProviderView
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/ai
+ */
+export interface HarnessProviderView {
+  id: string;
+  label: string;
+  baseUrl: string;
+  models: readonly string[];
+  defaultModel: string;
+  enabled: boolean;
+  order?: number;
+  credentialRef?: string;
+  hasCredential: boolean;
+  createdAt: number;
+  updatedAt: number;
+}
+
+/**
+ * @description Request body for creating a custom provider (`POST /providers`).
+ * @summary `id` and `baseUrl` are required; `id` must match
+ * `PROVIDER_ID_PATTERN` and must not be a reserved id. When `credentialRef` is
+ * present it is a secret-store reference, never the key itself.
+ * @interface HarnessProviderWriteRequest
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/ai
+ */
+export interface HarnessProviderWriteRequest {
+  id: string;
+  label?: string;
+  baseUrl: string;
+  models: string[];
+  defaultModel?: string;
+  enabled?: boolean;
+  order?: number;
+  credentialRef?: string;
+}
+
+/**
+ * @description Partial request body for updating a provider
+ * (`PUT /providers/:id`).
+ * @summary Every field is optional; omitted fields keep their stored value. A
+ * supplied `credentialRef` replaces the stored reference, while an omitted one
+ * preserves it.
+ * @interface HarnessProviderUpdateRequest
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/ai
+ */
+export interface HarnessProviderUpdateRequest {
+  label?: string;
+  baseUrl?: string;
+  models?: string[];
+  defaultModel?: string;
+  enabled?: boolean;
+  order?: number;
+  credentialRef?: string;
+}
+
+/**
+ * @description The provider/model selected as the global default.
+ * @summary Returned by `GET /providers/default` and written by
+ * `PUT /providers/default`; `provider` is a provider id and `model` a model id
+ * from that provider.
+ * @interface HarnessProviderDefault
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/ai
+ */
+export interface HarnessProviderDefault {
+  provider: string;
+  model: string;
+  updatedAt: number;
+}
+
+/**
+ * @description A chat session still pinned to a provider slated for removal.
+ * @summary Surfaced in the removal confirmation so the operator can see which
+ * sessions will fall back to the default provider before confirming.
+ * @interface HarnessProviderPinnedSession
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/ai
+ */
+export interface HarnessProviderPinnedSession {
+  sessionId: string;
+  title: string;
+  model: string;
+}
+
+/**
+ * @description Result of deleting a provider (`DELETE /providers/:id`).
+ * @summary `deleted` is the success discriminant; `sessionsPinned` lists the
+ * sessions that referenced the removed provider and will fall back to the
+ * default.
+ * @interface HarnessProviderRemovalResult
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/ai
+ */
+export interface HarnessProviderRemovalResult {
+  deleted: true;
+  providerId: string;
+  sessionsPinned: HarnessProviderPinnedSession[];
+}
+
+/**
+ * @description Secret-safe outcome of a provider connection test
+ * (`POST /providers/:id/test`).
+ * @summary `ok` is the success flag; `timedOut` marks a timeout distinctly from
+ * an outright failure. `reason` is a redacted explanation that never contains
+ * key material, and `models`/`latencyMs` summarise a successful probe.
+ * @interface HarnessProviderConnectionTestResult
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/ai
+ */
+export interface HarnessProviderConnectionTestResult {
+  ok: boolean;
+  providerId: string;
+  url: string;
+  status?: number;
+  latencyMs: number;
+  models?: number;
+  reason?: string;
+  timedOut?: boolean;
+}
+
+/**
+ * @description In-memory provider form draft used by client-side validation.
+ * @summary Field values exactly as edited before submission; `models` is the
+ * parsed, deduplicated list and `credentialRef` may be a raw reference string
+ * that {@link normalizeCredentialReference} has not yet accepted.
+ * @interface HarnessProviderDraft
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/ai
+ */
+export interface HarnessProviderDraft {
+  id: string;
+  label: string;
+  baseUrl: string;
+  models: readonly string[];
+  defaultModel?: string;
+  enabled: boolean;
+  credentialRef?: string;
+}
+
+/**
+ * @description Per-field validation messages keyed by draft field.
+ * @summary Each value is an i18n error token such as `id.invalid` or
+ * `credential.required`; an absent key means the field is valid.
+ * @interface HarnessProviderValidationErrors
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/ai
+ */
+export interface HarnessProviderValidationErrors {
+  id?: string;
+  label?: string;
+  baseUrl?: string;
+  models?: string;
+  defaultModel?: string;
+  credential?: string;
+}

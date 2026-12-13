@@ -75,4 +75,55 @@
       <ngx-decaf-chat-icon name="trash" [size]="15" />
     </button>
   }
+
+  @if (visibleMessageActions().length) {
+    <div class="chat-message-actions__overflow">
+      <button
+        type="button"
+        class="chat-message-actions__action"
+        data-action="more"
+        #moreButton
+        aria-haspopup="menu"
+        [attr.aria-expanded]="menuOpen()"
+        [attr.aria-label]="'agent.chat.messageActions.more' | translateFallback: 'More message actions'"
+        [attr.title]="'agent.chat.messageActions.more' | translateFallback: 'More message actions'"
+        (click)="toggleMenu()"
+      >
+        <ngx-decaf-chat-icon name="more" [size]="15" />
+      </button>
+
+      @if (menuOpen()) {
+        <div
+          class="chat-message-actions__backdrop"
+          aria-hidden="true"
+          (click)="closeMenu()"
+        ></div>
+        <div
+          class="chat-message-actions__menu"
+          role="menu"
+          [attr.aria-label]="'agent.chat.messageActions.more' | translateFallback: 'More message actions'"
+          (keydown.escape)="closeMenu()"
+        >
+          @for (action of visibleMessageActions(); track action.id) {
+            <button
+              type="button"
+              role="menuitem"
+              class="chat-message-actions__menu-item"
+              [class.chat-message-actions__menu-item--danger]="action.data.destructive"
+              [attr.data-action]="'message-action-' + action.id"
+              (click)="runMessageAction(action)"
+            >
+              @if (action.data.icon) {
+                <ngx-decaf-chat-icon [name]="action.data.icon" [size]="15" />
+              }
+              <span class="chat-message-actions__menu-label">{{
+                actionLabelKey(action)
+                  | translateFallback: actionLabelFallback(action)
+              }}</span>
+            </button>
+          }
+        </div>
+      }
+    </div>
+  }
 </div>

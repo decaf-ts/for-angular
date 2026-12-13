@@ -270,6 +270,95 @@ export interface UpdateProjectRequest {
   visibility?: ProjectVisibility;
 }
 
+/**
+ * @description Coarse display state of one workspace session.
+ * @summary `running` and `waiting` are reported by the workspace activity
+ * descriptors; `idle` is the fallback for a durable-but-not-running session.
+ * @typedef {("running"|"waiting"|"idle")} WorkspaceSessionActivityState
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
+export type WorkspaceSessionActivityState = "running" | "waiting" | "idle";
+
+/**
+ * @description One reason a session counts as active for archive admission.
+ * @summary Mirrors the workspace controller `workspace/session-activity`
+ * vocabulary: `kind` is a provider family (`turn`, `job`, `subagent`,
+ * `schedule`, …) and `items` lists per-item identities when the family has
+ * them.
+ * @interface WorkspaceSessionActivity
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
+export interface WorkspaceSessionActivity {
+  kind: string;
+  items?: { id: string; label?: string }[];
+}
+
+/**
+ * @description One active session of a workspace, as reported by the B9
+ * workspace descriptor.
+ * @summary Every field beyond `sessionId` is optional so the page can fall
+ * back to the durable `SessionSummary` projection when the descriptor is not
+ * available (no ghost content).
+ * @interface WorkspaceActiveSessionView
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
+export interface WorkspaceActiveSessionView {
+  sessionId: string;
+  title?: string;
+  state?: WorkspaceSessionActivityState | string;
+  agent?: string;
+  model?: string;
+  updatedAt?: string | number;
+  activity?: WorkspaceSessionActivity[];
+}
+
+/**
+ * @description Bounded workspace header-indexing progress and limits.
+ * @summary `indexConcurrency` is the maximum number of session cwd resolutions
+ * in flight and `indexLimit` is the maximum number of indexed sessions; the
+ * counts let the page render `indexed / indexLimit` plus in-flight work.
+ * @interface WorkspaceIndexStatus
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
+export interface WorkspaceIndexStatus {
+  indexConcurrency: number;
+  indexLimit: number;
+  indexed: number;
+  pending: number;
+  inFlight?: number;
+  complete?: boolean;
+}
+
+/**
+ * @description Optional workspace activity descriptor.
+ * @summary Additive descriptors the workspace controller may return for a
+ * workspace page. When `activeSessions` is present it is authoritative; when
+ * it is absent the page derives active rows from the durable session list.
+ * `archivedSessionIds` seeds the archive follow-up state and `index` drives the
+ * bounded-index tag. The whole object is optional, so a controller that does
+ * not expose it renders no activity surface at all.
+ * @interface WorkspaceActivityView
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
+export interface WorkspaceActivityView {
+  activeSessions?: WorkspaceActiveSessionView[];
+  archivedSessionIds?: string[];
+  index?: WorkspaceIndexStatus;
+}
+
+/**
+ * @description One registered workspace and its durable session lists
+ * @summary Mirrors the controller workspace view; `activity` is the additive
+ * activity descriptor and is absent when the controller omits it.
+ * @interface WorkspaceView
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
 export interface WorkspaceView {
   workspaceId: string;
   path: string;
@@ -277,6 +366,18 @@ export interface WorkspaceView {
   sessionIds: string[];
   createdAt: string;
   updatedAt: string;
+  /** Additive B9 activity descriptor; absent when the controller omits it. */
+  activity?: WorkspaceActivityView;
+}
+
+/**
+ * @description Result of archiving or unarchiving a workspace session.
+ * @interface WorkspaceArchiveValue
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
+export interface WorkspaceArchiveValue {
+  archivedSessionIds: string[];
 }
 
 export type WorkspaceFileEntryType = "file" | "directory" | "symlink" | "other";

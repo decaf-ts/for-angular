@@ -96,10 +96,16 @@ export type {
   WorkflowValidationIssue,
   WorkflowVersionView,
   WorkflowView,
+  WorkspaceActivityView,
+  WorkspaceActiveSessionView,
+  WorkspaceArchiveValue,
   WorkspaceDirectoryEntry,
   WorkspaceDirectoryResult,
   WorkspaceFileEntryType,
   WorkspaceFileText,
+  WorkspaceIndexStatus,
+  WorkspaceSessionActivity,
+  WorkspaceSessionActivityState,
   WorkspaceView,
 } from "./api/types";
 export {
@@ -110,6 +116,69 @@ export {
 } from "./api/types";
 
 export { HarnessProvidersPage } from "./providers/harness-providers.page";
+export {
+  HarnessProviderManagerComponent,
+  HarnessProviderManager,
+  PROVIDER_ID_PATTERN,
+  RESERVED_PROVIDER_IDS,
+  slugifyProviderId,
+  parseProviderModels,
+  normalizeCredentialReference,
+  isValidCredentialReference,
+  validateProviderDraft,
+  type ProviderDraftValidationOptions,
+} from "./providers/harness-provider-manager.component";
+export {
+  HarnessMemorySkillsComponent,
+  HarnessMemorySkills,
+} from "./memory/harness-memory-skills.component";
+export {
+  HARNESS_MEMORY_PLUGIN_ID,
+  HARNESS_MEMORY_ROUTE,
+  HARNESS_MEMORY_SKILLS_PATH,
+  HARNESS_MEMORY_LINKS_PATH,
+  HARNESS_MEMORY_DISCOVER_PATH,
+  HARNESS_MEMORY_SETTINGS_PATH,
+  HARNESS_MEMORY_RENAME_PREVIEW_PATH,
+  HARNESS_MEMORY_RENAME_APPLY_PATH,
+  HARNESS_MEMORY_MERGE_PREVIEW_PATH,
+  HARNESS_MEMORY_MERGE_APPLY_PATH,
+  HARNESS_MEMORY_HISTORY_PATH,
+  HARNESS_MEMORY_HISTORY_UNDO_PATH,
+  MEMORY_SKILL_NAME_PATTERN,
+  MEMORY_SKILL_NAME_MAX,
+  MEMORY_SKILL_ROOT_MAX,
+  normalizeMemorySkillName,
+  isValidMemorySkillName,
+  isValidMemorySkillRoot,
+  rewriteMemorySkillLink,
+  computeMemoryLinkRewrites,
+  diffMemoryLinkRewrites,
+  buildMemoryRenamePreview,
+  buildMemoryMergePreview,
+  isCustomMemorySkillRoot,
+  memoryPreviewBlockers,
+  canApplyMemoryPreview,
+  toMemoryApplyRequest,
+  emptyMemoryConfirmation,
+  type HarnessMemorySkillLayer,
+  type HarnessMemorySkillSource,
+  type HarnessMemorySkillRoot,
+  type HarnessMemorySkillView,
+  type HarnessMemoryDiscoveryLink,
+  type HarnessMemoryRewriteOp,
+  type HarnessMemoryRenameDraft,
+  type HarnessMemoryMergeDraft,
+  type HarnessMemoryLinkRewrite,
+  type HarnessMemoryLinkDiff,
+  type HarnessMemoryScopeSummary,
+  type HarnessMemoryPreview,
+  type HarnessMemoryConfirmation,
+  type HarnessMemoryHistoryEntry,
+  type HarnessMemorySkillSettings,
+  type HarnessMemorySkillSettingsUpdate,
+  type HarnessMemoryApplyRequest,
+} from "./memory/harness-memory.types";
 export { HarnessIntegrationsPage } from "./integrations/harness-integrations.page";
 export { HarnessRunnersPage } from "./runners/harness-runners.page";
 export { HarnessUsagePage } from "./usage/harness-usage.page";
@@ -127,6 +196,48 @@ export {
   type HarnessPlanStep,
   type HarnessPlanStepStatus,
 } from "./chat/harness-plan-table.component";
+export { HarnessRewindConfirmComponent } from "./chat/harness-rewind-confirm.component";
+export { HarnessSessionActivitiesComponent } from "./chat/session-activities/harness-session-activities.component";
+export {
+  SESSION_ACTIVITY_DEFAULT_ORDER,
+  SessionActivityRegistry,
+  isSessionActivityStatus,
+  normalizeSessionActivityItem,
+  orderSessionActivitySections,
+  projectSessionActivitySections,
+  sessionActivityViews,
+} from "./chat/session-activities/session-activities-model";
+export type {
+  HarnessSessionActivitySection,
+  HarnessSessionActivityView,
+} from "./chat/session-activities/session-activities-model";
+export {
+  HARNESS_RECOVERY_DECIDE_PATH,
+  HARNESS_RECOVERY_DESCRIPTOR,
+  HARNESS_RECOVERY_EVENT_CHANNEL,
+  HARNESS_RECOVERY_PLUGIN_ID,
+  HARNESS_RECOVERY_ROUTE,
+  HARNESS_RECOVERY_STREAM_PATH,
+  HARNESS_RECOVERY_VIEW_PATH,
+  recoveryEffectivePolicy,
+  recoveryHasWork,
+  recoveryStatusLabel,
+  recoveryUndecidedItems,
+} from "./recovery/harness-recovery.types";
+export type {
+  HarnessRecoveryDefaults,
+  HarnessRecoveryDescriptor,
+  SessionAutoResumeDecision,
+  SessionAutoResumeEarlierRun,
+  SessionAutoResumeItem,
+  SessionAutoResumePolicy,
+  SessionAutoResumePreviousRun,
+  SessionAutoResumeReportItem,
+  SessionAutoResumeStatus,
+  SessionAutoResumeView,
+} from "./recovery/harness-recovery.types";
+export { HarnessRecoveryCardComponent } from "./recovery/harness-recovery-card.component";
+export { HarnessRecoverableGroupComponent } from "./recovery/harness-recoverable-group.component";
 export { HarnessEvalsPage } from "./evals/harness-evals.page";
 export { HarnessEvalRunPage } from "./evals/harness-eval-run.page";
 export { HarnessEvalResultsPage } from "./evals/harness-eval-results.page";
@@ -185,6 +296,18 @@ export type {
   WorkspaceTranscriptBlock,
   WorkspaceTranscriptMessage,
 } from "./workspaces/workspace-session-model";
+export {
+  buildWorkspaceSessionRows,
+  isActiveArchiveConflict,
+  mergeArchivedSessionIds,
+  normalizeActivityState,
+  summarizeWorkspaceIndex,
+  withoutArchivedSessionId,
+} from "./workspaces/workspace-activity-model";
+export type {
+  WorkspaceIndexSummary,
+  WorkspaceSessionRow,
+} from "./workspaces/workspace-activity-model";
 export { GraphCanvas } from "./graph/graph-canvas.component";
 export { RunGraphMini } from "./graph/run-graph-mini.component";
 export {

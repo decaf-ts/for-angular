@@ -10,9 +10,11 @@
  * provenance, and the lazy SVG/Mermaid/ECharts/plot/3D/map/diagram engines.
  *
  * The vocabulary is a whitelist: every node maps to a real Angular/DOM
- * primitive and no arbitrary HTML path exists. The authoritative validator is
- * the server-side guard in `@decaf-ts/harness-genui`; this package consumes its
- * repaired output and degrades per node when a spec is malformed.
+ * primitive, with no host-DOM HTML sink. The `visual` node renders model-authored
+ * HTML only inside an isolated, sandboxed `srcdoc` iframe (no same-origin, no
+ * network). The authoritative validator is the server-side guard in
+ * `@decaf-ts/harness-genui`; this package consumes its repaired output and
+ * degrades per node when a spec is malformed.
  */
 export * from "./types";
 export * from "./limits";
@@ -36,6 +38,8 @@ export * from "./components/genui-fence/genui-fence.component";
 export * from "./components/genui-panel-dock/genui-panel-dock.component";
 export * from "./components/genui-action-provenance/genui-action-provenance.component";
 export * from "./components/engines/genui-svg.component";
+export * from "./components/engines/genui-visual.component";
+export * from "./visual-document";
 export * from "./components/engines/genui-mermaid.component";
 export * from "./components/engines/genui-echart.component";
 export * from "./components/engines/genui-plot.component";

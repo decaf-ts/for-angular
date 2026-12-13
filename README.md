@@ -874,7 +874,7 @@ targets** (rendered 45×45), no horizontal scroll, and the mobile bottom-sheet i
 | `HarnessBoardPage` | `ngx-decaf-harness-board-page` — board columns from `GET /board`, `projectId` input, source intake |
 | `HarnessProjectsPage` | `ngx-decaf-harness-projects-page` — project list/create/edit over `/projects` |
 | `HarnessProjectSettings` | `ngx-decaf-harness-project-settings` — project settings section |
-| `HarnessWorkspacesPage` | `ngx-decaf-harness-workspaces-page` — registry list/selection and session attachments |
+| `HarnessWorkspacesPage` | `ngx-decaf-harness-workspaces-page` — registry list/selection, session attachments, active/archived sessions and the bounded-index tag |
 | `HarnessWorkspaceFilesTab` | `ngx-decaf-harness-workspace-files-tab` — workspace files inspector tab (`workspaceId` input) |
 | `HarnessWorkspaceSessionPage` | `ngx-decaf-harness-workspace-session` — workspace session (files, diff, transcript) surface |
 | `HarnessWorkspacePickerComponent` | `ngx-decaf-harness-workspace-picker` — workspace selector control |
@@ -883,6 +883,12 @@ targets** (rendered 45×45), no horizontal scroll, and the mobile bottom-sheet i
 | `GraphCanvas` | `ngx-decaf-graph-canvas` — layered task-DAG canvas (`projectId`/`graph`/`height` inputs) |
 | `RunGraphMini` | `ngx-decaf-run-graph-mini` — compact read-only graph summary (`graph`/`projectId`/`label` inputs) |
 | `HarnessProvidersPage` | `ngx-decaf-harness-providers-page` — AI provider models and settings (`catalog`/`modelProviders` inputs; `settingsSave` output of `{ providerId, values }`) |
+| `HarnessProviderManagerComponent` | `ngx-decaf-harness-provider-manager` — presentation-only add/edit/test/set-default/remove surface for custom providers; emits intent outputs and never accepts key material (credential references only) |
+| `HarnessRecoveryCardComponent` | `ngx-decaf-harness-recovery-card` — inline auto-resume recovery card: undecided/progress rows, resume/dismiss/acknowledge, policy and crash-loop notes; renders nothing when empty |
+| `HarnessRecoverableGroupComponent` | `ngx-decaf-harness-recoverable-group` — sidebar **Recoverable** group of interrupted sessions; renders nothing when there is nothing to recover |
+| `HarnessSessionActivitiesComponent` | `ngx-decaf-harness-session-activities` — Session panel **Activities** sections from additive `session-activity` contributions; empty/hidden when nothing reports |
+| `HarnessRewindConfirmComponent` | `ngx-decaf-harness-rewind-confirm` — retract-message confirmation dialog for the `rewind` plugin; inert while `open` is `false` |
+| `HarnessMemorySkillsComponent` | `ngx-decaf-harness-memory-skills` — memory-plugin skill list, rename/merge before/after preview, reversible history, and custom-root/evolution settings |
 | `HarnessRunnersPage` | `ngx-decaf-harness-runners-page` — agent runner capabilities (`catalog`/`runners` inputs) |
 | `HarnessUsagePage` | `ngx-decaf-harness-usage-page` — cost rows and usage widgets (`rows`/`catalog`/`usageWidgets`/`loading`/`error` inputs) |
 | `HarnessCostAttributionPage` | `ngx-decaf-harness-cost-page` — cost attribution rows, provider limits and budget meter (`rows`/`providerLimits`/`guardrails` inputs) |

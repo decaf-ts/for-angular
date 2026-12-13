@@ -12,11 +12,18 @@ import type {
   HarnessContributionCatalogLike,
   HarnessModelProvider,
   HarnessProviderBudgetState,
+  HarnessProviderConnectionTestResult,
+  HarnessProviderDefault,
+  HarnessProviderRemovalResult,
   HarnessProviderSettingField,
   HarnessProviderSettingsSave,
+  HarnessProviderUpdateRequest,
+  HarnessProviderView,
+  HarnessProviderWriteRequest,
   HarnessProvidersBudget,
 } from "../ai/types";
 import { collectModelProviders } from "../ai/types";
+import { HarnessProviderManagerComponent } from "./harness-provider-manager.component";
 
 /**
  * @description Per-provider spend view resolved for a provider card.
@@ -86,7 +93,7 @@ let nextProvidersId = 0;
   selector: "ngx-decaf-harness-providers-page",
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DecafTranslatePipe],
+  imports: [DecafTranslatePipe, HarnessProviderManagerComponent],
   template: `
     <section class="harness-ai-page" [attr.aria-labelledby]="headingId">
       <header class="harness-ai-page__header">
@@ -659,6 +666,24 @@ let nextProvidersId = 0;
             >
               {{ "harness.ai.providers.addProvider" | translate }}
             </button>
+
+            @if (providerManagement()) {
+              <ngx-decaf-harness-provider-manager
+                [records]="providerRecords()"
+                [defaultSelection]="providerDefault()"
+                [testResults]="providerTestResults()"
+                [busyId]="providerBusyId()"
+                [removal]="providerRemoval()"
+                [submitError]="providerSubmitError()"
+                (create)="providerCreate.emit($event)"
+                (update)="providerUpdate.emit($event)"
+                (removeRequest)="providerRemoveRequest.emit($event)"
+                (removeConfirm)="providerRemoveConfirm.emit($event)"
+                (removeCancel)="providerRemoveCancel.emit()"
+                (test)="providerTest.emit($event)"
+                (defaultSet)="providerDefaultSet.emit($event)"
+              ></ngx-decaf-harness-provider-manager>
+            }
           </aside>
         </div>
       }
@@ -1147,6 +1172,30 @@ export class HarnessProvidersPage {
    * per-provider spend meters. `null` hides both rather than fabricating spend.
    */
   readonly budget = input<HarnessProvidersBudget | null>(null);
+  /**
+   * Whether to render the embedded {@link HarnessProviderManagerComponent}
+   * add/edit/remove/test/set-default surface. Defaults to `false`; a host turns
+   * it on only when the `providers` plugin is enabled so a disabled plugin shows
+   * no management controls.
+   */
+  readonly providerManagement = input(false);
+  /** Persisted provider records rendered by the manager. */
+  readonly providerRecords = input<readonly HarnessProviderView[]>([]);
+  /** Current default provider/model, used to badge and preselect the manager. */
+  readonly providerDefault = input<HarnessProviderDefault | null>(null);
+  /** Secret-safe connection-test results keyed by provider id. */
+  readonly providerTestResults = input<
+    Readonly<Record<string, HarnessProviderConnectionTestResult>>
+  >({});
+  /** Id of the provider whose Test action is in flight, disabling its button. */
+  readonly providerBusyId = input<string | null>(null);
+  /**
+   * Pending removal confirmation, including the sessions pinned to the provider,
+   * or `null` when no removal is awaiting confirmation.
+   */
+  readonly providerRemoval = input<HarnessProviderRemovalResult | null>(null);
+  /** Message from the last failed provider save, surfaced above the manager. */
+  readonly providerSubmitError = input<string | null>(null);
   /** Normalized, deduplicated providers sorted for display. */
   readonly providers = computed<HarnessModelProvider[]>(() =>
     collectModelProviders(this.catalog(), this.modelProviders()),
@@ -1254,6 +1303,24 @@ export class HarnessProvidersPage {
 
   /** Emits when the user asks to import provider configuration. */
   readonly importConfig = output<void>();
+
+  /** Emits the manager's create request (`POST /providers`). */
+  readonly providerCreate = output<HarnessProviderWriteRequest>();
+  /** Emits the manager's update request (`PUT /providers/:id`). */
+  readonly providerUpdate = output<{
+    id: string;
+    body: HarnessProviderUpdateRequest;
+  }>();
+  /** Emits a provider id when the operator asks to remove it (before confirm). */
+  readonly providerRemoveRequest = output<string>();
+  /** Emits a provider id when the operator confirms the pending removal. */
+  readonly providerRemoveConfirm = output<string>();
+  /** Emits when the operator cancels the pending removal. */
+  readonly providerRemoveCancel = output<void>();
+  /** Emits a provider id when the operator runs a connection test. */
+  readonly providerTest = output<string>();
+  /** Emits the provider/model pair when the operator sets a default. */
+  readonly providerDefaultSet = output<{ provider: string; model: string }>();
 
   /**
    * @description Resolve the presentation metadata (context, price, latency,

@@ -13,6 +13,7 @@ import { GenuiMermaidComponent } from "../engines/genui-mermaid.component";
 import { GenuiPlotComponent } from "../engines/genui-plot.component";
 import { GenuiScene3dComponent } from "../engines/genui-scene3d.component";
 import { GenuiSvgComponent } from "../engines/genui-svg.component";
+import { GenuiVisualComponent } from "../engines/genui-visual.component";
 import { GenuiGanttComponent } from "../renderers/genui-gantt.component";
 import { GenuiScheduleComponent } from "../renderers/genui-schedule.component";
 import { GenuiSocialPostComponent } from "../renderers/genui-social-post.component";
@@ -38,6 +39,7 @@ interface QuizGrade {
     GenuiPlotComponent,
     GenuiScene3dComponent,
     GenuiSvgComponent,
+    GenuiVisualComponent,
     GenuiScheduleComponent,
     GenuiGanttComponent,
     GenuiSocialPostComponent,
@@ -288,7 +290,50 @@ export class GenuiNodeComponent {
   }
 
   /**
-   * @description Toggle a choices-node selection, honoring mode and max
+   * @description Whether a grouped choices list records a multi-label answer
+   * @summary A graded group (one with `answer`) stays single-select; only an
+   * ungraded `mode: "multi"` group collects a label array.
+   * @returns {boolean} `true` when the group is multi-select.
+   */
+  isGroupedMulti(): boolean {
+    const node = this.node() as unknown as { group?: string; mode?: string; answer?: unknown };
+    return node.group !== undefined && node.mode === "multi" && node.answer === undefined;
+  }
+
+  /**
+   * @description Whether the choices node submits into a sibling form group
+   * @returns {boolean} `true` when the node declares a `group`.
+   */
+  hasGroup(): boolean {
+    return (this.node() as unknown as { group?: string }).group !== undefined;
+  }
+
+  /**
+   * @description Current choices selection, from the shared group when grouped
+   * @returns {string[]} Selected labels.
+   */
+  selectedChoiceLabels(): string[] {
+    const node = this.node() as unknown as { group?: string };
+    if (node.group === undefined) return this.selectedChoices();
+    if (this.isGroupedMulti()) return this.state().multiAnswers()[node.group] ?? [];
+    const answer = this.state().answers()[node.group];
+    return answer === undefined ? [] : [answer];
+  }
+
+  /**
+   * @description Number of selected choices for the footer count
+   * @returns {number} Selected count.
+   */
+  selectedChoiceCount(): number {
+    return this.selectedChoiceLabels().length;
+  }
+
+  /**
+   * @description Toggle a choices-node selection, honoring mode, groups, and max
+   * @summary A grouped choice records into the shared stores: an ungraded
+   * `mode: "multi"` group toggles {@link GenuiBlockState.multiAnswers}, while a
+   * single or graded group sets {@link GenuiBlockState.answers}. An ungrouped
+   * node keeps its selection locally in `selectedChoices`.
    * @param {string} label The option label.
    * @param {boolean} [disabled] Whether the option is disabled.
    * @param {number} [max] Maximum selections in multi mode.
@@ -296,25 +341,43 @@ export class GenuiNodeComponent {
    */
   toggleChoice(label: string, disabled?: boolean, max?: number): void {
     if (disabled === true) return;
+    const node = this.node() as unknown as { group?: string; mode?: string };
+    if (node.group !== undefined) {
+      if (this.isGroupedMulti()) {
+        const current = this.state().multiAnswers()[node.group] ?? [];
+        const selected = current.includes(label);
+        if (!selected && max !== undefined && current.length >= max) return;
+        this.state().toggleMulti(node.group, label, !selected);
+      } else {
+        this.state().setAnswer(node.group, label);
+      }
+      return;
+    }
     this.selectedChoices.update((current) => {
       if (current.includes(label)) return current.filter((entry) => entry !== label);
       if (max !== undefined && current.length >= max) return current;
-      const mode = (this.node() as unknown as { mode?: string }).mode ?? "single";
-      return mode === "multi" ? [...current, label] : [label];
+      return node.mode === "multi" ? [...current, label] : [label];
     });
   }
 
   /**
    * @description Whether a choices option is currently selected
+   * @summary Reads the effective selection through
+   * {@link GenuiNodeComponent.selectedChoiceLabels}, so grouped nodes reflect
+   * the shared answer store and ungrouped nodes reflect the local selection.
    * @param {string} label The option label.
    * @returns {boolean} Selection state.
    */
   isChosen(label: string): boolean {
-    return this.selectedChoices().includes(label);
+    return this.selectedChoiceLabels().includes(label);
   }
 
   /**
    * @description Submit the current choices-node selection as an action
+   * @summary Records the effective labels with the resolved `mode`: a single or
+   * graded group is recorded as `"single"`, an ungraded grouped
+   * `mode: "multi"` (or an ungrouped multi) as `"multi"`. Grouped selections
+   * come from the shared answer stores, ungrouped from the local selection.
    * @returns {void}
    */
   submittedChoices(): void {
@@ -325,14 +388,12 @@ export class GenuiNodeComponent {
       mode?: string;
       group?: string;
     };
-    const selected = this.selectedChoices();
-    if (node.group !== undefined) {
-      for (const label of selected) this.state().setAnswer(node.group, label);
-    }
+    const selected = this.selectedChoiceLabels();
+    const single = node.mode !== "multi" || (node.group !== undefined && !this.isGroupedMulti());
     this.fire(node.action, {
       question: node.prompt ?? node.title ?? "",
       selected,
-      mode: node.mode ?? "single",
+      mode: single ? "single" : "multi",
     });
   }
 

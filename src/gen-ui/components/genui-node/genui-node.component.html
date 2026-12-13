@@ -497,9 +497,9 @@
                 </li>
               }
             </ul>
-            @if (n().submit) {
+            @if (n().submit && !hasGroup()) {
               <button type="button" class="genui-choices__submit" (click)="submittedChoices()">
-                {{ n().submit }} ({{ selectedChoices().length }} {{ t("choices.selected") }})
+                {{ n().submit }} ({{ selectedChoiceCount() }} {{ t("choices.selected") }})
               </button>
             }
           </div>
@@ -753,6 +753,10 @@
 
         @case ("mermaid") {
           <ngx-decaf-genui-mermaid [code]="n().code" />
+        }
+
+        @case ("visual") {
+          <ngx-decaf-genui-visual [html]="n().html" [title]="n().title ?? null" />
         }
 
         @case ("plot") {

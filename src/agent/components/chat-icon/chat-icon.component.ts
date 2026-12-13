@@ -18,6 +18,7 @@ export const AGENT_CHAT_ICON_NAMES = [
   "invoice",
   "loader",
   "menu",
+  "more",
   "pencil",
   "refresh",
   "send",

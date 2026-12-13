@@ -465,7 +465,52 @@
         "catalogFilterTag": "Filtrar por tag",
         "allProviders": "Todos os provedores",
         "allTags": "Todas as tags",
-        "catalogFilterEmpty": "Nenhum modelo corresponde a estes filtros."
+        "catalogFilterEmpty": "Nenhum modelo corresponde a estes filtros.",
+        "manageTitle": "Gerenciar provedores",
+        "manageHint": "Adicione, edite, teste ou remova provedores compatíveis com OpenAI. As chaves são referenciadas, nunca exibidas.",
+        "addCustom": "Adicionar provedor",
+        "newProvider": "Novo provedor",
+        "editProvider": "Editar provedor",
+        "idLabel": "ID do provedor",
+        "idHint": "Letras minúsculas, dígitos, hífen ou sublinhado; começa com uma letra.",
+        "labelLabel": "Rótulo",
+        "baseUrlLabel": "URL base HTTPS",
+        "baseUrlHint": "Deve ser uma URL https:// sem credenciais embutidas.",
+        "modelsHint": "IDs de modelos separados por vírgula ou nova linha.",
+        "enabledLabel": "Habilitado",
+        "credentialLabel": "Referência de credencial",
+        "credentialPlaceholder": "${credential:NAME}",
+        "credentialHint": "Referencie a entrada do cofre de segredos; a chave em si nunca é digitada nem exibida aqui.",
+        "credentialKeepHint": "Configurado · não exibido — deixe em branco para manter a referência atual.",
+        "credentialConfigured": "Configurado · não exibido",
+        "credentialMissing": "Sem credencial",
+        "defaultBadge": "Padrão",
+        "enabledBadge": "Habilitado",
+        "disabledBadge": "Desabilitado",
+        "test": "Testar",
+        "testing": "Testando…",
+        "edit": "Editar",
+        "remove": "Remover",
+        "setDefault": "Definir como padrão",
+        "testSuccess": "Conectado · {{models}} modelos · {{latency}} ms",
+        "testFailure": "Falha na conexão · {{reason}}",
+        "testTimeout": "A conexão expirou — verifique a URL base e a rede.",
+        "removeTitle": "Remover o provedor “{{provider}}”?",
+        "removePinned": "{{count}} sessão(ões) estão fixadas neste provedor e usarão o padrão:",
+        "removeNoPinned": "Nenhuma sessão está fixada neste provedor.",
+        "removeConfirm": "Remover provedor",
+        "removeKeep": "Manter provedor",
+        "emptyRecords": "Nenhum provedor personalizado ainda.",
+        "modelsCount": "{{count}} modelos",
+        "cancel": "Cancelar",
+        "invalidId": "Use um ID de provedor válido.",
+        "duplicateId": "Já existe um provedor com este ID.",
+        "invalidBaseUrl": "Informe uma URL https:// válida e sem credenciais.",
+        "invalidModels": "Adicione ao menos um ID de modelo (sem espaços).",
+        "invalidDefaultModel": "O modelo padrão deve estar na lista de modelos.",
+        "invalidCredential": "Informe uma referência ${credential:NAME} ou secretRef:NAME, nunca a chave.",
+        "credentialRequired": "Uma referência de credencial é obrigatória.",
+        "submitError": "Não foi possível salvar o provedor: {{message}}"
       },
       "runners": {
         "title": "Executores",
@@ -1033,6 +1078,25 @@
       "terminal": "Terminal",
       "goUp": "Subir uma pasta",
       "resources": "Recursos do workspace",
+      "activity": {
+        "title": "Sessões ativas",
+        "indexing": "A indexar",
+        "indexComplete": "Indexado",
+        "archiveSelected": "Arquivar selecionadas",
+        "archiveStop": "Parar atividade e arquivar",
+        "archive": "Arquivar",
+        "restore": "Restaurar",
+        "open": "Abrir",
+        "archived": "Arquivadas",
+        "archivedNotice": "Sessões arquivadas.",
+        "empty": "Nenhuma sessão ativa neste workspace.",
+        "state": {
+          "running": "Em execução",
+          "waiting": "A aguardar",
+          "idle": "Inativa",
+          "archived": "Arquivada"
+        }
+      },
       "projects": {
         "title": "Projetos atribuídos",
         "loading": "A carregar projetos atribuídos…",
@@ -1588,6 +1652,91 @@
         "contributions": "contribuições",
         "mapSub": "Cada painel, página, fluxo, tema e locale contribuído por um plugin, resolvido ao vivo a partir do catálogo.",
         "mapEmpty": "Sem contribuições ao vivo no catálogo."
+      }
+    },
+    "memory": {
+      "skills": {
+        "title": "Habilidades de memória",
+        "hint": "Renomeie ou combine habilidades de memória com uma pré-visualização de reescrita de links, reveja o escopo e escolha onde elas vivem.",
+        "refresh": "Atualizar descoberta",
+        "cancel": "Cancelar",
+        "close": "Fechar",
+        "error": "Habilidades de memória indisponíveis: {{message}}",
+        "empty": "Nenhuma habilidade de memória foi descoberta ainda.",
+        "tableCaption": "Habilidades de memória com camada, raiz, número de links e versão.",
+        "col": {
+          "name": "Habilidade",
+          "layer": "Camada",
+          "root": "Raiz",
+          "links": "Links",
+          "version": "Versão",
+          "actions": "Ações"
+        },
+        "root": {
+          "button": "Raiz das habilidades",
+          "title": "Raiz personalizada de habilidades",
+          "label": "Raiz personalizada",
+          "hint": "Um caminho absoluto ou ~/. O plugin o deduplica contra as raízes internas com realpath; links simbólicos e escapes são rejeitados.",
+          "invalid": "Informe um caminho absoluto ou ~/ sem caracteres NUL.",
+          "deduped": "Raízes deduplicadas",
+          "save": "Salvar raiz"
+        },
+        "evolution": {
+          "toggle": "Permitir que habilidades de memória evoluam",
+          "hint": "Desativar opta todas as habilidades de memória por sair da evolução. Habilidades individuais ainda podem declarar disable-evolution.",
+          "optOutBadge": "evolução desativada"
+        },
+        "rename": {
+          "action": "Renomear",
+          "title": "Renomear {{name}}",
+          "label": "Novo nome da habilidade",
+          "hint": "Letras minúsculas, dígitos e hífens simples (por exemplo, release-checklist).",
+          "apply": "Renomear habilidade"
+        },
+        "merge": {
+          "action": "Combinar",
+          "title": "Combinar em {{name}}",
+          "sources": "Habilidades a combinar nesta",
+          "noSources": "Não há outras habilidades para combinar.",
+          "scopeTitle": "Escopo",
+          "inScope": "No escopo",
+          "outOfScope": "Fora do escopo",
+          "noScope": "Nenhum limite de escopo declarado.",
+          "evalTitle": "Etapa de avaliação",
+          "evalCount": "{{count}} casos de avaliação salvos",
+          "confirmScope": "Revisei os limites de escopo combinados.",
+          "confirmEval": "Confirmei a etapa de avaliação da habilidade combinada.",
+          "confirmEvolution": "Reconheço que uma habilidade afetada optou por sair da evolução.",
+          "apply": "Combinar habilidades"
+        },
+        "history": {
+          "action": "Histórico",
+          "title": "Histórico de {{name}}",
+          "empty": "Sem histórico de renomeação ou combinação para esta habilidade.",
+          "from": "de",
+          "undo": "Desfazer"
+        },
+        "preview": {
+          "title": "Reescrita de links antes / depois",
+          "summary": "{{changed}} alterados · {{unchanged}} inalterados · {{readOnly}} somente leitura",
+          "noLinks": "Nenhum link de descoberta aponta para estas habilidades.",
+          "before": "Antes",
+          "after": "Depois",
+          "state": "Estado",
+          "changed": "Vai mudar",
+          "unchanged": "Inalterado",
+          "readOnly": "Somente leitura"
+        },
+        "blocker": {
+          "invalid-name": "Informe um nome de habilidade kebab-case válido.",
+          "unchanged-name": "O novo nome é igual ao atual.",
+          "no-sources": "Selecione ao menos uma habilidade para combinar.",
+          "preview": "A operação está bloqueada; resolva os avisos da pré-visualização.",
+          "scope": "Revise os limites de escopo antes de aplicar.",
+          "eval": "Confirme a etapa de avaliação antes de aplicar.",
+          "evolution": "Reconheça a saída da evolução antes de aplicar.",
+          "root": "Reconheça a raiz personalizada antes de aplicar."
+        }
       }
     }
   }

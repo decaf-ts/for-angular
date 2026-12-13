@@ -15,8 +15,11 @@ import {
   mountHarness,
   normalizeText,
   projectView,
+  sessionSummary,
   StubCodeEditorComponent,
   StubTerminalSurfaceComponent,
+  workspaceActivity,
+  workspaceIndexStatus,
   workspaceView,
 } from "../testing/harness-ui-testing";
 
@@ -394,5 +397,465 @@ describe("HarnessWorkspacesPage", () => {
     const fixture = mount();
 
     await expectNoAxeViolations(harnessRoot(fixture));
+  });
+
+  describe("workspace activity", () => {
+    const SESSIONS = [
+      sessionSummary({
+        sessionId: "s-1",
+        title: "Fix login",
+        model: "gpt-x",
+        updatedAt: "2026-12-13T10:00:00.000Z",
+      }),
+      sessionSummary({
+        sessionId: "s-2",
+        title: "Refactor",
+        updatedAt: "2026-12-13T09:00:00.000Z",
+      }),
+      sessionSummary({
+        sessionId: "s-3",
+        title: "Idle one",
+        updatedAt: "2026-12-13T08:00:00.000Z",
+      }),
+    ];
+
+    function selectRow(
+      fixture: ComponentFixture<HarnessWorkspacesPage>,
+      sessionId: string
+    ): void {
+      const checkbox = byTestId<HTMLInputElement>(
+        fixture,
+        `workspace-session-${sessionId}`
+      )?.querySelector(
+        ".harness-workspaces__session-check"
+      ) as HTMLInputElement;
+      checkbox.dispatchEvent(new Event("change"));
+      fixture.detectChanges();
+    }
+
+    it("renders the active session rows and their state from the descriptor", () => {
+      api.workspaces.mockReturnValue(
+        of([
+          workspaceView({
+            workspaceId: "ws-1",
+            title: "Main workspace",
+            sessionIds: ["s-1", "s-2", "s-3"],
+            activity: workspaceActivity({
+              activeSessions: [
+                {
+                  sessionId: "s-1",
+                  state: "running",
+                  agent: "Back-End",
+                  activity: [{ kind: "turn", items: [{ id: "t-1" }] }],
+                },
+                { sessionId: "s-2", state: "waiting" },
+                { sessionId: "s-3", state: "idle" },
+              ],
+            }),
+          }),
+        ])
+      );
+      api.sessions.mockReturnValue(of(SESSIONS));
+      api.workspaceFiles.mockReturnValue(of(directoryResult({ entries: ENTRIES })));
+
+      const fixture = mount();
+
+      expect(byTestId(fixture, "workspace-activity")).not.toBeNull();
+      const rows = Array.from(
+        harnessRoot(fixture).querySelectorAll(
+          ".harness-workspaces__session:not(.harness-workspaces__session--archived)"
+        )
+      ) as HTMLElement[];
+
+      expect(rows).toHaveLength(3);
+      expect(rows.map((row) => row.getAttribute("data-state"))).toEqual([
+        "running",
+        "waiting",
+        "idle",
+      ]);
+      expect(rows[0].getAttribute("data-testid")).toBe("workspace-session-s-1");
+      expect(normalizeText(rows[0].textContent)).toContain("Fix login");
+      expect(normalizeText(rows[0].textContent)).toContain(
+        "harness.workspaces.activity.state.running"
+      );
+      expect(normalizeText(rows[0].textContent)).toContain("Back-End");
+      expect(normalizeText(rows[0].textContent)).toContain("turn");
+      expect(
+        rows[0].querySelector(".harness-workspaces__session-check")
+      ).not.toBeNull();
+      expect(byTestId(fixture, "workspace-archive-selected")).not.toBeNull();
+      expect(byTestId(fixture, "workspace-index-tag")).toBeNull();
+    });
+
+    it("falls back to the durable session snapshot when the descriptor is absent", () => {
+      api.workspaces.mockReturnValue(
+        of([
+          workspaceView({
+            workspaceId: "ws-1",
+            sessionIds: ["s-1", "s-2"],
+          }),
+        ])
+      );
+      api.sessions.mockReturnValue(of(SESSIONS.slice(0, 2)));
+      api.workspaceFiles.mockReturnValue(of(directoryResult()));
+
+      const fixture = mount();
+
+      expect(byTestId(fixture, "workspace-activity")).not.toBeNull();
+      const rows = Array.from(
+        harnessRoot(fixture).querySelectorAll(
+          ".harness-workspaces__session:not(.harness-workspaces__session--archived)"
+        )
+      ) as HTMLElement[];
+
+      expect(rows).toHaveLength(2);
+      expect(normalizeText(rows[0].textContent)).toContain("Fix login");
+      expect(normalizeText(rows[0].textContent)).toContain(
+        "harness.workspaces.activity.state.idle"
+      );
+      expect(byTestId(fixture, "workspace-index-tag")).toBeNull();
+      expect(byTestId(fixture, "workspace-archived")).toBeNull();
+    });
+
+    it("renders the empty activity state when the descriptor names no sessions", () => {
+      api.workspaces.mockReturnValue(
+        of([
+          workspaceView({
+            workspaceId: "ws-1",
+            activity: workspaceActivity({
+              activeSessions: [],
+              index: workspaceIndexStatus({ indexed: 0, pending: 0, indexLimit: 5 }),
+            }),
+          }),
+        ])
+      );
+      api.workspaceFiles.mockReturnValue(of(directoryResult()));
+
+      const fixture = mount();
+
+      expect(byTestId(fixture, "workspace-activity")).not.toBeNull();
+      expect(
+        normalizeText(byTestId(fixture, "workspace-activity-empty")?.textContent)
+      ).toBe("harness.workspaces.activity.empty");
+      expect(
+        harnessRoot(fixture).querySelectorAll(".harness-workspaces__session")
+      ).toHaveLength(0);
+    });
+
+    it("renders a running bounded-index tag with the in-flight ratio", () => {
+      api.workspaces.mockReturnValue(
+        of([
+          workspaceView({
+            workspaceId: "ws-1",
+            activity: workspaceActivity({
+              index: workspaceIndexStatus({
+                indexConcurrency: 3,
+                indexLimit: 25,
+                indexed: 7,
+                pending: 4,
+                inFlight: 2,
+              }),
+            }),
+          }),
+        ])
+      );
+      api.workspaceFiles.mockReturnValue(of(directoryResult()));
+
+      const fixture = mount();
+
+      const tag = byTestId(fixture, "workspace-index-tag");
+      expect(tag).not.toBeNull();
+      expect(tag?.getAttribute("data-indexing")).toBe("running");
+      expect(normalizeText(tag?.textContent)).toContain(
+        "harness.workspaces.activity.indexing"
+      );
+      expect(normalizeText(tag?.textContent)).toContain("7/25");
+      expect(normalizeText(tag?.textContent)).toContain("2/3");
+    });
+
+    it("renders a complete bounded-index tag without the in-flight ratio", () => {
+      api.workspaces.mockReturnValue(
+        of([
+          workspaceView({
+            workspaceId: "ws-1",
+            activity: workspaceActivity({
+              index: workspaceIndexStatus({
+                indexLimit: 25,
+                indexed: 25,
+                pending: 0,
+                complete: true,
+              }),
+            }),
+          }),
+        ])
+      );
+      api.workspaceFiles.mockReturnValue(of(directoryResult()));
+
+      const fixture = mount();
+
+      const tag = byTestId(fixture, "workspace-index-tag");
+      expect(tag?.getAttribute("data-indexing")).toBe("complete");
+      expect(normalizeText(tag?.textContent)).toContain(
+        "harness.workspaces.activity.indexComplete"
+      );
+      expect(normalizeText(tag?.textContent)).toContain("25/25");
+      expect(normalizeText(tag?.textContent)).not.toContain("/3");
+    });
+
+    it("seeds the archived list from the descriptor and restores a session", () => {
+      api.workspaces.mockReturnValue(
+        of([
+          workspaceView({
+            workspaceId: "ws-1",
+            sessionIds: ["s-1", "s-2"],
+            activity: workspaceActivity({ archivedSessionIds: ["s-2"] }),
+          }),
+        ])
+      );
+      api.sessions.mockReturnValue(of(SESSIONS.slice(0, 2)));
+      api.workspaceFiles.mockReturnValue(of(directoryResult()));
+      api.unarchiveWorkspaceSession.mockReturnValue(
+        of({ archivedSessionIds: [] })
+      );
+
+      const fixture = mount();
+
+      expect(byTestId(fixture, "workspace-archived")).not.toBeNull();
+      expect(byTestId(fixture, "workspace-archived-session-s-2")).not.toBeNull();
+      expect(byTestId(fixture, "workspace-session-s-2")).toBeNull();
+
+      (
+        byTestId<HTMLButtonElement>(
+          fixture,
+          "workspace-session-restore-s-2"
+        ) as HTMLButtonElement
+      ).click();
+      fixture.detectChanges();
+
+      expect(api.unarchiveWorkspaceSession).toHaveBeenCalledWith("s-2");
+      expect(byTestId(fixture, "workspace-archived")).toBeNull();
+      expect(byTestId(fixture, "workspace-session-s-2")).not.toBeNull();
+    });
+
+    it("archives one session and moves it into the archived list", () => {
+      api.workspaces.mockReturnValue(
+        of([
+          workspaceView({
+            workspaceId: "ws-1",
+            sessionIds: ["s-1", "s-2"],
+            activity: workspaceActivity({
+              activeSessions: [
+                { sessionId: "s-1", state: "running" },
+                { sessionId: "s-2", state: "idle" },
+              ],
+            }),
+          }),
+        ])
+      );
+      api.sessions.mockReturnValue(of(SESSIONS.slice(0, 2)));
+      api.workspaceFiles.mockReturnValue(of(directoryResult()));
+      api.archiveWorkspaceSession.mockReturnValue(
+        of({ archivedSessionIds: ["s-1"] })
+      );
+
+      const fixture = mount();
+
+      (
+        byTestId<HTMLButtonElement>(
+          fixture,
+          "workspace-session-archive-s-1"
+        ) as HTMLButtonElement
+      ).click();
+      fixture.detectChanges();
+
+      expect(api.archiveWorkspaceSession).toHaveBeenCalledWith("s-1", {
+        stopActivity: false,
+      });
+      expect(byTestId(fixture, "workspace-archived-session-s-1")).not.toBeNull();
+      expect(byTestId(fixture, "workspace-session-s-1")).toBeNull();
+      expect(
+        normalizeText(
+          harnessRoot(fixture).querySelector(".harness-workspaces__notice")
+            ?.textContent
+        )
+      ).toBe("harness.workspaces.activity.archivedNotice");
+    });
+
+    it("archives every selected active session", () => {
+      api.workspaces.mockReturnValue(
+        of([
+          workspaceView({
+            workspaceId: "ws-1",
+            sessionIds: ["s-1", "s-2"],
+            activity: workspaceActivity({
+              activeSessions: [
+                { sessionId: "s-1", state: "running" },
+                { sessionId: "s-2", state: "waiting" },
+              ],
+            }),
+          }),
+        ])
+      );
+      api.sessions.mockReturnValue(of(SESSIONS.slice(0, 2)));
+      api.workspaceFiles.mockReturnValue(of(directoryResult()));
+      api.archiveWorkspaceSession.mockImplementation((sessionId: string) =>
+        of({ archivedSessionIds: [sessionId] })
+      );
+
+      const fixture = mount();
+      selectRow(fixture, "s-1");
+      selectRow(fixture, "s-2");
+
+      const archiveSelected = byTestId<HTMLButtonElement>(
+        fixture,
+        "workspace-archive-selected"
+      ) as HTMLButtonElement;
+      expect(archiveSelected.disabled).toBe(false);
+      expect(normalizeText(archiveSelected.textContent)).toContain("(2)");
+
+      archiveSelected.click();
+      fixture.detectChanges();
+
+      expect(api.archiveWorkspaceSession).toHaveBeenCalledTimes(2);
+      expect(api.archiveWorkspaceSession).toHaveBeenNthCalledWith(1, "s-1", {
+        stopActivity: false,
+      });
+      expect(api.archiveWorkspaceSession).toHaveBeenNthCalledWith(2, "s-2", {
+        stopActivity: false,
+      });
+      expect(byTestId(fixture, "workspace-archived-session-s-1")).not.toBeNull();
+      expect(byTestId(fixture, "workspace-archived-session-s-2")).not.toBeNull();
+    });
+
+    it("offers the stop-activity retry when an active session refuses a 409", () => {
+      api.workspaces.mockReturnValue(
+        of([
+          workspaceView({
+            workspaceId: "ws-1",
+            sessionIds: ["s-1"],
+            activity: workspaceActivity({
+              activeSessions: [{ sessionId: "s-1", state: "running" }],
+            }),
+          }),
+        ])
+      );
+      api.sessions.mockReturnValue(of(SESSIONS.slice(0, 1)));
+      api.workspaceFiles.mockReturnValue(of(directoryResult()));
+      api.archiveWorkspaceSession
+        .mockReturnValueOnce(
+          throwError(() => ({ status: 409, error: "session is active" }))
+        )
+        .mockReturnValue(of({ archivedSessionIds: ["s-1"] }));
+
+      const fixture = mount();
+      selectRow(fixture, "s-1");
+      (
+        byTestId<HTMLButtonElement>(
+          fixture,
+          "workspace-archive-selected"
+        ) as HTMLButtonElement
+      ).click();
+      fixture.detectChanges();
+
+      const alert = byTestId(fixture, "workspace-activity-error");
+      expect(alert?.getAttribute("role")).toBe("alert");
+      expect(normalizeText(alert?.textContent)).toContain("session is active");
+      const force = byTestId<HTMLButtonElement>(fixture, "workspace-archive-force");
+      expect(force).not.toBeNull();
+
+      (force as HTMLButtonElement).click();
+      fixture.detectChanges();
+
+      expect(api.archiveWorkspaceSession).toHaveBeenLastCalledWith("s-1", {
+        stopActivity: true,
+      });
+      expect(byTestId(fixture, "workspace-archived-session-s-1")).not.toBeNull();
+      expect(byTestId(fixture, "workspace-activity-error")).toBeNull();
+    });
+
+    it("shows a plain error without the stop-activity retry for a non-409 failure", () => {
+      api.workspaces.mockReturnValue(
+        of([
+          workspaceView({
+            workspaceId: "ws-1",
+            sessionIds: ["s-1"],
+            activity: workspaceActivity({
+              activeSessions: [{ sessionId: "s-1", state: "idle" }],
+            }),
+          }),
+        ])
+      );
+      api.sessions.mockReturnValue(of(SESSIONS.slice(0, 1)));
+      api.workspaceFiles.mockReturnValue(of(directoryResult()));
+      api.archiveWorkspaceSession.mockReturnValue(
+        throwError(() => ({ status: 500, error: "boom" }))
+      );
+
+      const fixture = mount();
+      (
+        byTestId<HTMLButtonElement>(
+          fixture,
+          "workspace-session-archive-s-1"
+        ) as HTMLButtonElement
+      ).click();
+      fixture.detectChanges();
+
+      expect(
+        normalizeText(byTestId(fixture, "workspace-activity-error")?.textContent)
+      ).toContain("boom");
+      expect(byTestId(fixture, "workspace-archive-force")).toBeNull();
+    });
+
+    it("does not render the activity section when the workspace has no sessions, descriptor or index", () => {
+      api.workspaces.mockReturnValue(
+        of([
+          workspaceView({
+            workspaceId: "ws-1",
+            sessionIds: [],
+          }),
+        ])
+      );
+      api.sessions.mockReturnValue(of([]));
+      api.workspaceFiles.mockReturnValue(of(directoryResult({ entries: ENTRIES })));
+
+      const fixture = mount();
+
+      expect(byTestId(fixture, "workspace-activity")).toBeNull();
+      expect(byTestId(fixture, "workspace-index-tag")).toBeNull();
+      expect(byTestId(fixture, "workspace-archived")).toBeNull();
+      expect(
+        harnessRoot(fixture).querySelectorAll(".harness-workspaces__session")
+      ).toHaveLength(0);
+    });
+
+    it("has no WCAG A/AA axe violations for an activity screen", async () => {
+      api.workspaces.mockReturnValue(
+        of([
+          workspaceView({
+            workspaceId: "ws-1",
+            sessionIds: ["s-1", "s-2"],
+            activity: workspaceActivity({
+              activeSessions: [
+                { sessionId: "s-1", state: "running", agent: "Back-End" },
+                { sessionId: "s-2", state: "waiting" },
+              ],
+              archivedSessionIds: ["s-3"],
+              index: workspaceIndexStatus({
+                indexLimit: 10,
+                indexed: 4,
+                pending: 2,
+                inFlight: 1,
+              }),
+            }),
+          }),
+        ])
+      );
+      api.sessions.mockReturnValue(of(SESSIONS));
+      api.workspaceFiles.mockReturnValue(of(directoryResult({ entries: ENTRIES })));
+
+      const fixture = mount();
+
+      await expectNoAxeViolations(harnessRoot(fixture));
+    });
   });
 });

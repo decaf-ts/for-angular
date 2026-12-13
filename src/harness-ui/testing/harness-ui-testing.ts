@@ -35,13 +35,17 @@ import type {
   ProjectView,
   ResolvedAgentHierarchy,
   ResolvedAgentHierarchyNode,
+  SessionSummary,
   TaskGraphView,
   TaskPriority,
   TaskRouteCurrentView,
   TaskRouteView,
   TaskStatus,
   TaskView,
+  WorkspaceActivityView,
+  WorkspaceArchiveValue,
   WorkspaceDirectoryResult,
+  WorkspaceIndexStatus,
   WorkflowBlock,
   WorkflowDocument,
   WorkflowRunEvent,
@@ -67,6 +71,11 @@ import type {
 
 const NOW = 1700000000000;
 
+/**
+ * @description Names of the {@link HarnessUiApi} methods the fake implements.
+ * @summary Every method the {@link FakeHarnessApi} records as a `jest.Mock`.
+ * @typedef {string} HarnessApiMethod
+ */
 export type HarnessApiMethod =
   | "board"
   | "boardSources"
@@ -95,6 +104,8 @@ export type HarnessApiMethod =
   | "workspaces"
   | "workspaceFiles"
   | "workspaceFile"
+  | "archiveWorkspaceSession"
+  | "unarchiveWorkspaceSession"
   | "credentials"
   | "createCredential"
   | "updateCredential"
@@ -146,6 +157,11 @@ export type HarnessApiMethod =
   | "reorderHierarchyNodes"
   | "resolveHierarchy";
 
+/**
+ * @description A {@link HarnessUiApi} fake whose methods are `jest.Mock`s.
+ * @summary Lets a spec assert calls and stub each API method independently.
+ * @typedef {Object} FakeHarnessApi
+ */
 export type FakeHarnessApi = Record<HarnessApiMethod, jest.Mock>;
 
 /**
@@ -279,6 +295,56 @@ export function workspaceView(
     sessionIds: [],
     createdAt: new Date(NOW).toISOString(),
     updatedAt: new Date(NOW).toISOString(),
+    ...overrides,
+  };
+}
+
+/**
+ * @description a fake {@link SessionSummary} for specs.
+ * @summary Merges `overrides` onto a minimal durable session row; `sessionId`
+ * is required and seeds the default title.
+ * @returns {SessionSummary}
+ * @function sessionSummary
+ */
+export function sessionSummary(
+  overrides: Partial<SessionSummary> & { sessionId: string }
+): SessionSummary {
+  return {
+    title: overrides.sessionId,
+    createdAt: NOW,
+    updatedAt: NOW,
+    ...overrides,
+  };
+}
+
+/**
+ * @description a fake {@link WorkspaceActivityView} for specs.
+ * @summary Returns `overrides` as the activity payload; no fields are
+ * defaulted because every activity field is optional.
+ * @returns {WorkspaceActivityView}
+ * @function workspaceActivity
+ */
+export function workspaceActivity(
+  overrides: Partial<WorkspaceActivityView> = {}
+): WorkspaceActivityView {
+  return { ...overrides };
+}
+
+/**
+ * @description a fake {@link WorkspaceIndexStatus} for specs.
+ * @summary Merges `overrides` onto a two-slot indexer with zero indexed and
+ * pending entries.
+ * @returns {WorkspaceIndexStatus}
+ * @function workspaceIndexStatus
+ */
+export function workspaceIndexStatus(
+  overrides: Partial<WorkspaceIndexStatus> = {}
+): WorkspaceIndexStatus {
+  return {
+    indexConcurrency: 2,
+    indexLimit: 10,
+    indexed: 0,
+    pending: 0,
     ...overrides,
   };
 }
@@ -850,6 +916,12 @@ export function createFakeHarnessApi(
     workspaces: jest.fn(() => of([])),
     workspaceFiles: jest.fn(() => of(directoryResult())),
     workspaceFile: jest.fn(() => of(fileText())),
+    archiveWorkspaceSession: jest.fn(() =>
+      of({ archivedSessionIds: [] } satisfies WorkspaceArchiveValue)
+    ),
+    unarchiveWorkspaceSession: jest.fn(() =>
+      of({ archivedSessionIds: [] } satisfies WorkspaceArchiveValue)
+    ),
     assignProjectWorkspace: jest.fn(() =>
       of(projectView({ id: "p1", name: "Project", key: "PRJ", workspaceId: "ws-1" }))
     ),

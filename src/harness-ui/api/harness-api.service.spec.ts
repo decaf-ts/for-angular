@@ -75,3 +75,59 @@ describe("HarnessUiApi.boardIntake", () => {
     req.flush(RESULT);
   });
 });
+
+describe("HarnessUiApi.workspace session archive routes", () => {
+  let api: HarnessUiApi;
+  let httpMock: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: HARNESS_UI_API_BASE, useValue: "" },
+      ],
+    });
+    api = TestBed.inject(HarnessUiApi);
+    httpMock = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => {
+    httpMock.verify();
+    TestBed.resetTestingModule();
+  });
+
+  it("posts a plain archive without stopping activity by default", () => {
+    api.archiveWorkspaceSession("sess/1").subscribe();
+
+    const req = httpMock.expectOne(
+      "/workspaces/sessions/sess%2F1/archive"
+    );
+    expect(req.request.method).toBe("POST");
+    expect(req.request.body).toEqual({ stopActivity: false });
+    req.flush({ archivedSessionIds: ["sess/1"] });
+  });
+
+  it("asks the controller to stop activity when forced", () => {
+    api.archiveWorkspaceSession("sess-1", { stopActivity: true }).subscribe();
+
+    const req = httpMock.expectOne("/workspaces/sessions/sess-1/archive");
+    expect(req.request.body).toEqual({ stopActivity: true });
+    req.flush({ archivedSessionIds: ["sess-1"] });
+  });
+
+  it("posts to the unarchive route and returns the archived id set", () => {
+    const response = { archivedSessionIds: [] };
+    let received: unknown;
+    api.unarchiveWorkspaceSession("sess-2").subscribe((value) => {
+      received = value;
+    });
+
+    const req = httpMock.expectOne("/workspaces/sessions/sess-2/unarchive");
+    expect(req.request.method).toBe("POST");
+    expect(req.request.body).toEqual({});
+    req.flush(response);
+
+    expect(received).toEqual(response);
+  });
+});
