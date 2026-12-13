@@ -45,18 +45,14 @@ These two files are imported below, so they load with this file at session start
 is not optional and does not depend on the agent remembering to open them:
 
 @./workdocs/ai/project/instructions.md
-@./workdocs/ai/LESSONS.md
 
 `instructions.md` holds human-authored calibration (scope boundaries, vocabulary, decisions,
-gotchas, conventions). `CONTEXT.md` holds the shared-language reference. `LESSONS.md` holds the
-mistakes already made here — apply its Confirmed entries, ignore Candidates and Quarantined.
+gotchas, conventions). `CONTEXT.md` holds the shared-language reference.
 Follow the protocols, boundaries and conventions defined there.
 
 If an import above resolves to nothing, say so before proceeding on general knowledge.
 
-Durable project decisions go in `instructions.md` under Decisions. Recurring mistakes and
-non-obvious fixes go in `LESSONS.md` via the `learn` skill (`/dmc-learn`), never by hand —
-`LESSONS.md` is rendered from `workdocs/ai/lessons.json` and a hand edit is overwritten.
+Durable project decisions go in `instructions.md` under Decisions.
 
 ## Module Conventions
 
@@ -179,7 +175,7 @@ claimed `NgxFormService` was unported when it had been committed all along.
 
 When a ported file needs a type cast because local and upstream types disagree, record it in a
 `MIGRATION NOTES` comment block below that file's `@module` header, and delete each entry as the
-types converge — see `workdocs/ai/LESSONS.md` and `src/lib/engine/NgxRenderingEngine.ts`.
+types converge — see `src/lib/engine/NgxRenderingEngine.ts`.
 
 TODO format:
 
