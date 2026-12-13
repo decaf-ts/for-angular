@@ -168,7 +168,11 @@ type EditorMode = "idle" | "create" | "edit";
                     [class.is-active]="project.id === selectedProjectId()"
                     [attr.data-testid]="'project-card-' + project.id"
                     [attr.data-project-key]="project.key"
+                    role="button"
+                    tabindex="0"
                     (click)="selectProject(project)"
+                    (keydown.enter)="selectProject(project)"
+                    (keydown.space)="selectProject(project); $event.preventDefault()"
                   >
                     <div class="harness-projects__proj-head">
                       <span class="harness-projects__mark" [style.background]="projectMarkStyle(project).background" aria-hidden="true">

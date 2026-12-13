@@ -26,13 +26,13 @@ import { collectModelProviders } from "../ai/types";
  * @typedef HarnessProviderSpendView
  * @category Harness UI
  */
-type HarnessProviderSpendView = {
+interface HarnessProviderSpendView {
   spent: number;
   cap: number | null;
   currency: string;
   pct: number;
   state: HarnessProviderBudgetState;
-};
+}
 
 /** Presentation-only pricing/metadata for the model catalog. */
 interface HarnessModelCatalogMeta {
