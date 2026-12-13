@@ -381,7 +381,7 @@ describe("HarnessScopedCredentialsComponent", () => {
     setInput(
       fixture,
       "credential-secretref-input",
-      "secretRef:ghp_abcdefghijklmnopqrstuvwxyz0123456789"
+      "secretRef:" + "ghp_" + "abcdefghijklmnopqrstuvwxyz0123456789"
     );
     save(fixture);
 

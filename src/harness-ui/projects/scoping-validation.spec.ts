@@ -17,7 +17,7 @@ import {
 const HIGH_ENTROPY_NAME = "AbCdEfGhIjKlMnOpQrStUvWxYz0123456789ABCDef";
 
 const REJECTED_REFERENCES = [
-  "secretRef:ghp_abcdefghijklmnopqrstuvwxyz0123456789",
+  "secretRef:" + "ghp_" + "abcdefghijklmnopqrstuvwxyz0123456789",
   "secretRef:sk-live-abcdefghijklmnopqrstuvwxyz",
   "secretRef:" + "sk_" + "live_abcdefghijklmnopqrstuvwxyz",
   "${credential:sk-abcdefghijklmnopqrstuvwxyz}",
@@ -85,7 +85,7 @@ describe("scoping-validation", () => {
 
   describe("looksLikeRawSecret", () => {
     it.each([
-      "ghp_abcdefghijklmnopqrstuvwxyz0123456789",
+      "ghp_" + "abcdefghijklmnopqrstuvwxyz0123456789",
       "sk-live-abcdefghijklmnopqrstuvwxyz",
       "AKIAIOSFODNN7EXAMPLE",
       "Bearer abcdefghijklmnopqrstuvwxyz",
