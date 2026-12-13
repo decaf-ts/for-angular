@@ -148,31 +148,31 @@
 }
 
 /* Dark palette: class-based, toggled by NgxMediaService on the app root. */
-:host-context(.dcf-palette-dark) .dcf-storyboard-tutorial__bubble {
+:root.dcf-palette-dark .dcf-storyboard-tutorial__bubble {
   border-color: var(--color-gray-700);
   background: var(--color-gray-900);
   color: var(--color-gray-100);
 }
 
-:root:has(.dcf-palette-dark) .dcf-storyboard-tutorial__bubble-button {
+:root.dcf-palette-dark .dcf-storyboard-tutorial__bubble-button {
   border-color: var(--color-gray-600);
 }
 
 /* ---- Spotlight focus + guide callout ---------------------------------- */
-
-.dcf-storyboard-tutorial {
-  --dcf-spotlight-accent: var(--dcf-color-primary);
-}
 
 .dcf-storyboard-tutorial__overlay--spotlight {
   background: color-mix(in oklab, var(--color-gray-950) 55%, transparent);
 }
 
 .dcf-storyboard-tutorial__spotlight-layer {
+  /* The layer is appended to the host, outside the root div: keep it above the
+     root (which carries the tutorial z-index) and own the accent variable so
+     the outline, badge and arrow inherit a resolved colour. */
   position: fixed;
   inset: 0;
-  z-index: 2;
+  z-index: calc(var(--dcf-tutorial-z-index, 9998) + 1);
   pointer-events: none;
+  --dcf-spotlight-accent: var(--dcf-color-primary, Highlight);
 }
 
 .dcf-storyboard-tutorial__spotlight-outline {
@@ -220,8 +220,8 @@
   align-items: center;
   padding: 0.2rem 0.55rem;
   border-radius: 999px;
-  background: var(--color-gray-900);
-  color: var(--color-white);
+  background: var(--color-gray-900, #111827);
+  color: var(--color-white, #ffffff);
   font-size: 0.75rem;
   font-weight: 600;
   line-height: 1.2;
@@ -261,16 +261,16 @@
   opacity: 0.75;
 }
 
-:host-context(.dcf-palette-dark) .dcf-storyboard-tutorial {
-  --dcf-spotlight-accent: color-mix(in srgb, var(--dcf-color-primary) 40%, white);
+:root.dcf-palette-dark .dcf-storyboard-tutorial__spotlight-layer {
+  --dcf-spotlight-accent: color-mix(in srgb, var(--dcf-color-primary, #5b2ecc) 40%, white);
 }
 
-:host-context(.dcf-palette-dark) .dcf-storyboard-tutorial__spotlight-badge,
-:host-context(.dcf-palette-dark) .dcf-storyboard-tutorial__callout-badge {
-  color: var(--color-gray-950);
+:root.dcf-palette-dark .dcf-storyboard-tutorial__spotlight-badge,
+:root.dcf-palette-dark .dcf-storyboard-tutorial__callout-badge {
+  color: var(--color-gray-950, #030712);
 }
 
-:host-context(.dcf-palette-dark) .dcf-storyboard-tutorial__spotlight-hint {
-  background: var(--color-gray-100);
-  color: var(--color-gray-900);
+:root.dcf-palette-dark .dcf-storyboard-tutorial__spotlight-hint {
+  background: var(--color-gray-100, #f3f4f6);
+  color: var(--color-gray-900, #111827);
 }
