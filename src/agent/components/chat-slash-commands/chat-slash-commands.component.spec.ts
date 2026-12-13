@@ -51,7 +51,11 @@ function press(fixture: ComponentFixture<DcfChatSlashCommandsComponent>, key: st
 
 function expectSlotRendered(root: HTMLElement, classes: string): void {
   const tokens = classes.split(/\s+/).filter(Boolean);
-  expect(Array.from(root.querySelectorAll<HTMLElement>('*')).some((el) => tokens.every((token) => el.classList.contains(token)))).toBe(true);
+  expect(
+    Array.from(root.querySelectorAll<HTMLElement>('*')).some((el) =>
+      tokens.every((token) => el.classList.contains(token))
+    )
+  ).toBe(true);
 }
 
 function compiledRule(className: string): string {
@@ -74,16 +78,22 @@ describe('DcfChatSlashCommandsComponent', () => {
     darkMode = signal(false);
     TestBed.configureTestingModule({
       imports: [DcfChatSlashCommandsComponent, TranslateModule.forRoot()],
-      providers: [provideRouter([]), {
-        provide: NgxMediaService,
-        useValue: {
-          isDarkModeSignal: darkMode,
-          toggleClass: (elementRef: ElementRef<HTMLElement>, className: string, enabled: boolean) => elementRef.nativeElement.classList.toggle(className, enabled),
+      providers: [
+        provideRouter([]),
+        {
+          provide: NgxMediaService,
+          useValue: {
+            isDarkModeSignal: darkMode,
+            toggleClass: (elementRef: ElementRef<HTMLElement>, className: string, enabled: boolean) =>
+              elementRef.nativeElement.classList.toggle(className, enabled),
+          },
         },
-      }],
+      ],
     });
     const translate = TestBed.inject(TranslateService);
-    translate.setTranslation('en', { component: { agent: { slash_commands: { label: 'Slash commands', empty: 'No matching commands' } } } });
+    translate.setTranslation('en', {
+      component: { agent: { slash_commands: { label: 'Slash commands', empty: 'No matching commands' } } },
+    });
     translate.setDefaultLang('en');
     translate.use('en');
   });
@@ -106,6 +116,32 @@ describe('DcfChatSlashCommandsComponent', () => {
     expect(options[0].getAttribute('aria-selected')).toBe('true');
   });
 
+  it('renders the plugin owner and the stable per-command test id', () => {
+    const pluginCommand: AgentChatSlashCommand = {
+      name: 'dummy.echo',
+      description: 'Echo the trailing arguments back from the dummy plugin.',
+      pluginId: 'dummy',
+    };
+    const fixture = mount({
+      commands: [{ name: 'help', description: 'Show commands', builtin: true }, pluginCommand],
+    });
+
+    const echo = element(fixture).querySelector('[data-testid="chat-slash-command-dummy.echo"]') as HTMLElement | null;
+    expect(echo).not.toBeNull();
+    expect(echo?.getAttribute('data-command')).toBe('dummy.echo');
+    const owner = echo?.querySelector('[data-plugin]');
+    expect(owner?.textContent?.trim()).toBe('dummy');
+    expect(owner?.getAttribute('data-plugin')).toBe('dummy');
+    expect(element(fixture).querySelector('[data-testid="chat-slash-command-help"]')).not.toBeNull();
+  });
+
+  it('only renders the commands it is given, so a disabled plugin command is absent', () => {
+    const fixture = mount({ commands: [{ name: 'dummy.echo', pluginId: 'dummy' }] });
+
+    expect(element(fixture).querySelector('[data-testid="chat-slash-command-terminal.hidden"]')).toBeNull();
+    expect(optionsOf(fixture)).toHaveLength(1);
+  });
+
   it('filters by prefix, with or without the leading slash', () => {
     const withoutSlash = mount({ commands: COMMANDS, query: 'sum' });
     expect(optionsOf(withoutSlash).map((option) => option.getAttribute('data-command'))).toEqual(['summarise', 'sum']);
@@ -121,7 +157,8 @@ describe('DcfChatSlashCommandsComponent', () => {
   it('renders the empty state when nothing matches', () => {
     const fixture = mount({ commands: COMMANDS, query: 'zzz' });
     expect(optionsOf(fixture)).toHaveLength(0);
-    expect(element(fixture).querySelector('[role="status"]')?.textContent).toContain('No matching commands');
+    const empty = element(fixture).querySelector('[data-testid="chat-slash-empty"]');
+    expect(empty?.textContent).toContain('No matching commands');
     expect(fixture.componentInstance.activeDescendant()).toBeNull();
   });
 
@@ -226,7 +263,18 @@ describe('DcfChatSlashCommandsComponent', () => {
 
   it('exposes the upstream inputs and outputs and the IDecafComponent members as signals', () => {
     const component = mount().componentInstance;
-    for (const member of ['commands', 'query', 'open', 'ariaLabel', 'className', 'uid', 'locale', 'refreshing', 'enableDarkMode']) expect(isSignal(component[member as keyof typeof component])).toBe(true);
+    for (const member of [
+      'commands',
+      'query',
+      'open',
+      'ariaLabel',
+      'className',
+      'uid',
+      'locale',
+      'refreshing',
+      'enableDarkMode',
+    ])
+      expect(isSignal(component[member as keyof typeof component])).toBe(true);
     expect(typeof component.select.subscribe).toBe('function');
     expect(typeof component.close.subscribe).toBe('function');
     expect(isSignal(component.elementClass)).toBe(true);
@@ -241,16 +289,31 @@ describe('DcfChatSlashCommandsComponent', () => {
   });
 
   it('renders every theme slot and every union key with its fallback', () => {
-    const fixture = mount({ commands: COMMANDS });
-    for (const slot of ['root', 'list', 'emptyList', 'option', 'optionActive', 'name', 'description', 'empty', 'emptyState'] as const) {
-      if (slot === 'emptyList' || slot === 'empty' || slot === 'emptyState') fixture.componentRef.setInput('query', 'zzz');
+    const themedCommands: AgentChatSlashCommand[] = [...COMMANDS, { name: 'dummy.echo', pluginId: 'dummy' }];
+    const fixture = mount({ commands: themedCommands });
+    for (const slot of [
+      'root',
+      'list',
+      'emptyList',
+      'option',
+      'optionActive',
+      'name',
+      'description',
+      'plugin',
+      'empty',
+      'emptyState',
+    ] as const) {
+      if (slot === 'emptyList' || slot === 'empty' || slot === 'emptyState')
+        fixture.componentRef.setInput('query', 'zzz');
       else fixture.componentRef.setInput('query', '');
       fixture.detectChanges();
       expectSlotRendered(element(fixture), chatSlashCommandsTheme[slot]);
     }
     fixture.componentRef.setInput('query', '');
     fixture.detectChanges();
-    expect(fixture.componentInstance.filtered().map((command) => command.name)).toEqual(COMMANDS.map((command) => command.name));
+    expect(fixture.componentInstance.filtered().map((command) => command.name)).toEqual(
+      themedCommands.map((command) => command.name)
+    );
     fixture.componentRef.setInput('query', 'zzz');
     fixture.detectChanges();
     expect(element(fixture).textContent).toContain('No matching commands');

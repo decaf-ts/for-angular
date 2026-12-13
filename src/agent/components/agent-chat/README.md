@@ -13,3 +13,5 @@ Signal inputs are `workflow`, `workflowId`, `sessionId`, `headerTitleKey`, `head
 `theme.ts` defines all visual slots and message-role variants. Component SCSS only sizes the host. The spec retains all 28 upstream behavioral tests and adds the eight required contract proofs.
 
 The footer projects attachment intake into the composer's `chatComposerStart` slot, with model and visibility selectors in `chatComposerEnd`. Suggested actions, slash commands, and staged attachment previews stay above the composer card.
+
+Content marked `agentChatTrailing` is projected inside `ngx-decaf-chat-conversation`, after the thinking indicator, so a host can append its own trailing status row to the transcript (`agent-chat.component.spec.ts`, the `agentChatTrailing` test).

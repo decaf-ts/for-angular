@@ -1,7 +1,7 @@
-import { Component, computed, input, output } from "@angular/core";
-import { AgentTranslateFallbackPipe } from "@decaf-ts/for-angular/agent";
-import { TerminalApprovalComponent } from "../terminal-approval/terminal-approval.component";
-import { TerminalQuestionComponent } from "../terminal-question/terminal-question.component";
+import { Component, computed, input, output } from '@angular/core';
+import { AgentTranslateFallbackPipe } from '@decaf-ts/for-angular/agent';
+import { TerminalApprovalComponent } from '../terminal-approval/terminal-approval.component';
+import { TerminalQuestionComponent } from '../terminal-question/terminal-question.component';
 import type {
   TerminalAnswerSubmission,
   TerminalApprovalDecision,
@@ -11,7 +11,7 @@ import type {
   TerminalQuestionItem,
   TerminalQuestionPayload,
   TerminalQuestionResult,
-} from "../../types";
+} from '../../types';
 
 /**
  * @description Standalone composition root of the terminal surface
@@ -36,9 +36,9 @@ import type {
  * ```
  */
 @Component({
-  selector: "ngx-decaf-terminal-surface",
-  templateUrl: "./terminal-surface.component.html",
-  styleUrls: ["./terminal-surface.component.scss"],
+  selector: 'ngx-decaf-terminal-surface',
+  templateUrl: './terminal-surface.component.html',
+  styleUrls: ['./terminal-surface.component.scss'],
   imports: [AgentTranslateFallbackPipe, TerminalQuestionComponent, TerminalApprovalComponent],
   standalone: true,
 })
@@ -50,7 +50,7 @@ export class TerminalSurfaceComponent {
   readonly activeId = input<string | null>(null);
 
   /** Heading shown above the surface. */
-  readonly title = input<string>("");
+  readonly title = input<string>('');
 
   /** Disables every action while the host is busy. */
   readonly disabled = input<boolean>(false);
@@ -67,9 +67,10 @@ export class TerminalSurfaceComponent {
   readonly cancel = output<TerminalCancelRequest>();
 
   /** Pending interactions, in the order received. */
-  readonly pending = computed(() =>
-    this.interactions().filter((interaction) => interaction.status === "pending"),
-  );
+  readonly pending = computed(() => {
+    const interactions = this.interactions();
+    return (Array.isArray(interactions) ? interactions : []).filter((interaction) => interaction.status === 'pending');
+  });
 
   /** Number of pending interactions. */
   readonly pendingCount = computed(() => this.pending().length);
@@ -92,7 +93,7 @@ export class TerminalSurfaceComponent {
   /** Questions of the active interaction when it is a question, else an empty list. */
   readonly activeQuestions = computed<TerminalQuestionItem[]>(() => {
     const active = this.active();
-    if (!active || active.kind !== "question") return [];
+    if (!active || active.kind !== 'question') return [];
     const payload = active.payload as unknown as TerminalQuestionPayload;
     return Array.isArray(payload?.questions) ? payload.questions : [];
   });
@@ -100,7 +101,7 @@ export class TerminalSurfaceComponent {
   /** Approval payload of the active interaction when it is an approval, else `null`. */
   readonly activeApproval = computed<TerminalApprovalPayload | null>(() => {
     const active = this.active();
-    if (!active || active.kind !== "approval") return null;
+    if (!active || active.kind !== 'approval') return null;
     return active.payload as unknown as TerminalApprovalPayload;
   });
 
@@ -112,7 +113,7 @@ export class TerminalSurfaceComponent {
    * @returns {string} the display label.
    */
   label(interaction: TerminalInteractionSnapshot): string {
-    if (interaction.kind === "approval") {
+    if (interaction.kind === 'approval') {
       const payload = interaction.payload as unknown as TerminalApprovalPayload;
       return payload?.toolName || interaction.id;
     }

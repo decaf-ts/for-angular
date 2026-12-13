@@ -1,23 +1,10 @@
-import {
-  Component,
-  OnInit,
-  computed,
-  inject,
-  input,
-  linkedSignal,
-  output,
-  signal,
-  viewChild,
-} from "@angular/core";
-import { AgentTranslateFallbackPipe, DcfChatComposerComponent } from "@decaf-ts/for-angular/agent";
-import { AtFileDockComponent } from "../at-file-dock/at-file-dock.component.js";
-import { AtFilePickerComponent } from "../at-file-picker/at-file-picker.component.js";
-import { AtFileService } from "../../services/AtFileService.js";
-import type {
-  AtFileEntry,
-  AtFileSettings,
-} from "../../types.js";
-import { protectPastedMentions } from "../../utils.js";
+import { Component, OnInit, computed, inject, input, linkedSignal, output, signal, viewChild } from '@angular/core';
+import { AgentTranslateFallbackPipe, DcfChatComposerComponent } from '@decaf-ts/for-angular/agent';
+import { AtFileDockComponent } from '../at-file-dock/at-file-dock.component.js';
+import { AtFilePickerComponent } from '../at-file-picker/at-file-picker.component.js';
+import { AtFileService } from '../../services/AtFileService.js';
+import type { AtFileEntry, AtFileSettings } from '../../types.js';
+import { protectPastedMentions } from '../../utils.js';
 
 /**
  * @description Composer with Codex-style `@path` references
@@ -46,20 +33,15 @@ import { protectPastedMentions } from "../../utils.js";
  * ```
  */
 @Component({
-  selector: "ngx-decaf-at-file-composer",
-  templateUrl: "./at-file-composer.component.html",
-  styleUrls: ["./at-file-composer.component.scss"],
-  imports: [
-    AgentTranslateFallbackPipe,
-    DcfChatComposerComponent,
-    AtFilePickerComponent,
-    AtFileDockComponent,
-  ],
+  selector: 'ngx-decaf-at-file-composer',
+  templateUrl: './at-file-composer.component.html',
+  styleUrls: ['./at-file-composer.component.scss'],
+  imports: [AgentTranslateFallbackPipe, DcfChatComposerComponent, AtFilePickerComponent, AtFileDockComponent],
   standalone: true,
 })
 export class AtFileComposerComponent implements OnInit {
   /** Controlled draft value; local edits emit `valueChange`. */
-  readonly value = input<string>("");
+  readonly value = input<string>('');
   /** Session whose index is requested; `null` uses the global index. */
   readonly sessionId = input<string | null>(null);
   /** Fully disables the composer and the `@` helpers. */
@@ -75,6 +57,8 @@ export class AtFileComposerComponent implements OnInit {
   readonly send = output<string>();
   /** Emits when the user stops the running response. */
   readonly stop = output<void>();
+  /** Emits the active slash query (`/foo` -> `foo`) or `null`. */
+  readonly slashQuery = output<string | null>();
   /** Emits the relative path of a reference the user activated in the dock. */
   readonly openPath = output<string>();
 
@@ -102,13 +86,9 @@ export class AtFileComposerComponent implements OnInit {
   /** Whether `@path` mentions are enabled by the resolved settings. */
   readonly enabled = computed(() => this.settings()?.enabled !== false);
   /** Relative paths of the loaded entries, used by the dock. */
-  readonly indexed = computed(() =>
-    this.entries().map((entry) => entry.relative)
-  );
+  readonly indexed = computed(() => this.entries().map((entry) => entry.relative));
   /** Whether the picker is open for an active `@` query. */
-  readonly pickerOpen = computed(
-    () => this.enabled() && this.atQuery() !== null
-  );
+  readonly pickerOpen = computed(() => this.enabled() && this.atQuery() !== null);
 
   /**
    * @description Load settings and, when enabled, the workspace index
@@ -249,8 +229,8 @@ export class AtFileComposerComponent implements OnInit {
    */
   onPaste(event: ClipboardEvent): void {
     if (this.settings()?.ignorePastedMentions === false) return;
-    const text = event.clipboardData?.getData("text") ?? "";
-    if (!text.includes("@")) return;
+    const text = event.clipboardData?.getData('text') ?? '';
+    if (!text.includes('@')) return;
     event.preventDefault();
     this.composer()?.insertAtCursor(protectPastedMentions(text));
   }
@@ -260,13 +240,13 @@ export class AtFileComposerComponent implements OnInit {
       this.error.set(error.message);
       return;
     }
-    if (typeof error === "string") {
+    if (typeof error === 'string') {
       this.error.set(error);
       return;
     }
-    if (error && typeof error === "object") {
+    if (error && typeof error === 'object') {
       const message = (error as { message?: unknown }).message;
-      if (typeof message === "string" && message.trim().length > 0) {
+      if (typeof message === 'string' && message.trim().length > 0) {
         this.error.set(message);
         return;
       }

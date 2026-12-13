@@ -15,7 +15,7 @@
  */
 import { vi } from 'vitest';
 import type { Mock } from 'vitest';
-import { ElementRef, isSignal, signal } from '@angular/core';
+import { Component, ElementRef, isSignal, signal } from '@angular/core';
 import type { Provider } from '@angular/core';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -213,7 +213,7 @@ function mount(
 ): ComponentFixture<DcfAgentChatComponent> {
   if (!testModuleConfigured)
     TestBed.configureTestingModule({
-      imports: [DcfAgentChatComponent],
+      imports: [DcfAgentChatComponent, AgentChatTrailingHost],
       providers: [
         { provide: AGENT_CHAT_TRANSPORT, useValue: transport.transport },
         provideRouter([]),
@@ -304,6 +304,17 @@ function typeInto(fixture: ComponentFixture<DcfAgentChatComponent>, value: strin
   textarea.dispatchEvent(new Event('input'));
   return textarea;
 }
+
+@Component({
+  standalone: true,
+  imports: [DcfAgentChatComponent],
+  template: `
+    <ngx-decaf-agent-chat>
+      <p agentChatTrailing data-testid="trailing-probe">Trailing content</p>
+    </ngx-decaf-agent-chat>
+  `,
+})
+class AgentChatTrailingHost {}
 
 describe('DcfAgentChatComponent', () => {
   let transport: TransportStub;
@@ -398,6 +409,27 @@ describe('DcfAgentChatComponent', () => {
     await complete(fixture, transport, 3);
 
     expect(element().querySelector('.dcf-agent-chat__typing')).toBeNull();
+  });
+
+  it('renders agentChatTrailing content inside the conversation after the thinking indicator', async () => {
+    mount(transport);
+    const hostFixture = TestBed.createComponent(AgentChatTrailingHost);
+    hostFixture.detectChanges();
+    const chat = hostFixture.debugElement.query(By.directive(DcfAgentChatComponent))
+      .componentInstance as DcfAgentChatComponent;
+
+    void chat.service.send('hello');
+    await flush();
+    hostFixture.detectChanges();
+
+    const host = hostFixture.nativeElement as HTMLElement;
+    const conversation = host.querySelector('ngx-decaf-chat-conversation') as HTMLElement;
+    const probe = host.querySelector('[data-testid="trailing-probe"]') as HTMLElement;
+    const typing = conversation.querySelector('.dcf-agent-chat__typing') as HTMLElement;
+    expect(probe).not.toBeNull();
+    expect(conversation.contains(probe)).toBe(true);
+    expect(typing).not.toBeNull();
+    expect(typing.compareDocumentPosition(probe) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('renders the error banner when the service carries an error', async () => {

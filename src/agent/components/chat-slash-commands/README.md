@@ -12,7 +12,7 @@ import { DcfChatSlashCommandsComponent } from '@decaf-ts/for-angular/agent';
 
 | Member | Type | Default | Purpose |
 | --- | --- | --- | --- |
-| `commands` | `AgentChatSlashCommand[]` | `[]` | Commands, optional descriptions and aliases. |
+| `commands` | `AgentChatSlashCommand[]` | `[]` | Commands, optional descriptions, aliases, `id`, `pluginId` and `builtin`. |
 | `query` | `string` | `''` | Filters by a name or alias prefix, ignoring an optional leading slash. |
 | `open` | `boolean` | `true` | Controls whether the popover is rendered. |
 | `ariaLabel` | `string` | `''` | Optional accessible name override for the list. |
@@ -30,6 +30,10 @@ The list keeps DOM focus and exposes the active option with `aria-activedescenda
 Home/End jump to boundaries, Enter selects, and Escape requests closure. Native buttons carry the
 upstream `role="option"`, `aria-selected`, id and `tabindex`; the empty-results message uses the
 library empty-state component. The command list does not render when `open` is false.
+
+A command carrying `pluginId` renders that id as an owner badge (`data-plugin` on the badge, the id
+also in `title`). Every option carries `data-testid="chat-slash-command-<name>"` and the list
+`data-testid="chat-slash-commands"`; the empty state carries `data-testid="chat-slash-empty"`.
 
 ## Native-element exception
 

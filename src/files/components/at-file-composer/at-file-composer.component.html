@@ -1,4 +1,7 @@
-<div class="at-file-composer" (paste)="onPaste($event)">
+<div
+  class="at-file-composer"
+  (paste)="onPaste($event)"
+>
   <ngx-decaf-at-file-dock
     [draft]="draft()"
     [indexed]="indexed()"
@@ -30,6 +33,7 @@
       (valueChange)="onValueChange($event)"
       (send)="send.emit($event)"
       (stop)="stop.emit()"
+      (slashQuery)="slashQuery.emit($event)"
       (atQuery)="onAtQuery($event)"
       (atNavigate)="onNavigate($event)"
       (atPick)="onPick()"
@@ -38,8 +42,14 @@
   </div>
 
   @if (error()) {
-    <p class="at-file-composer__error" role="alert">
-      {{ "at.file.composer.error" | translateFallback: "Workspace paths are unavailable." }}
+    <p
+      class="at-file-composer__error"
+      role="alert"
+    >
+      {{
+        'at.file.composer.error'
+          | translateFallback: 'Workspace paths are unavailable.'
+      }}
       <span>{{ error() }}</span>
     </p>
   }

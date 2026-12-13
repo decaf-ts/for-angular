@@ -1,19 +1,16 @@
-import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { provideHttpClient } from "@angular/common/http";
-import {
-  HttpTestingController,
-  provideHttpClientTesting,
-} from "@angular/common/http/testing";
-import { of, throwError } from "rxjs";
-import { TranslateService } from "@ngx-translate/core";
-import { provideRouter } from "@angular/router";
-import { AtFileComposerComponent } from "./at-file-composer.component";
-import { AtFileService } from "../../services/AtFileService";
-import type { AtFileSearchResult, AtFileSettings } from "../../types";
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { of, throwError } from 'rxjs';
+import { TranslateService } from '@ngx-translate/core';
+import { provideRouter } from '@angular/router';
+import { AtFileComposerComponent } from './at-file-composer.component';
+import { AtFileService } from '../../services/AtFileService';
+import type { AtFileSearchResult, AtFileSettings } from '../../types';
 
 const SETTINGS: AtFileSettings = {
   enabled: true,
-  ignoreFiles: ["desktop.ini"],
+  ignoreFiles: ['desktop.ini'],
   ignoreFilesConfigured: false,
   workspaceIgnoreFiles: [],
   ignorePastedMentions: true,
@@ -21,9 +18,9 @@ const SETTINGS: AtFileSettings = {
 
 const SEARCH: AtFileSearchResult = {
   files: [
-    { path: "/workspace/README.md", relative: "README.md", kind: "file" },
-    { path: "/workspace/src", relative: "src", kind: "dir" },
-    { path: "/workspace/src/index.ts", relative: "src/index.ts", kind: "file" },
+    { path: '/workspace/README.md', relative: 'README.md', kind: 'file' },
+    { path: '/workspace/src', relative: 'src', kind: 'dir' },
+    { path: '/workspace/src/index.ts', relative: 'src/index.ts', kind: 'file' },
   ],
   truncated: false,
 };
@@ -38,14 +35,16 @@ function fakeTranslate(): TranslateService {
   return {
     instant: (key: string): string => translations[key] ?? key,
     get: (key: string) => of(translations[key] ?? key),
-    onLangChange: of({ lang: "en" }),
+    onLangChange: of({ lang: 'en' }),
     onTranslationChange: of({}),
     onDefaultLangChange: of({}),
     onFallbackLangChange: of({}),
-    getCurrentLang: (): string => "en",
-    getFallbackLang: (): string => "en",
-    getParsedResult: (translations: unknown) => (key: string): string =>
-      (translations as Record<string, string>)[key] ?? key,
+    getCurrentLang: (): string => 'en',
+    getFallbackLang: (): string => 'en',
+    getParsedResult:
+      (translations: unknown) =>
+      (key: string): string =>
+        (translations as Record<string, string>)[key] ?? key,
   } as unknown as TranslateService;
 }
 
@@ -59,9 +58,9 @@ function mount(
   }
   fixture.detectChanges();
   const http = TestBed.inject(HttpTestingController);
-  http.expectOne("/files/settings").flush(options.settings ?? SETTINGS);
+  http.expectOne('/files/settings').flush(options.settings ?? SETTINGS);
   if ((options.settings ?? SETTINGS).enabled !== false) {
-    http.expectOne("/files/search").flush(options.search ?? SEARCH);
+    http.expectOne('/files/search').flush(options.search ?? SEARCH);
   }
   fixture.detectChanges();
   return { fixture, http };
@@ -71,35 +70,28 @@ function element(fixture: ComponentFixture<AtFileComposerComponent>): HTMLElemen
   return fixture.nativeElement as HTMLElement;
 }
 
-function textarea(
-  fixture: ComponentFixture<AtFileComposerComponent>
-): HTMLTextAreaElement {
-  return element(fixture).querySelector(
-    ".chat-composer__input"
-  ) as HTMLTextAreaElement;
+function textarea(fixture: ComponentFixture<AtFileComposerComponent>): HTMLTextAreaElement {
+  return element(fixture).querySelector('.chat-composer__input') as HTMLTextAreaElement;
 }
 
-function typeInto(
-  fixture: ComponentFixture<AtFileComposerComponent>,
-  value: string
-): void {
+function typeInto(fixture: ComponentFixture<AtFileComposerComponent>, value: string): void {
   const input = textarea(fixture);
   input.value = value;
   input.selectionStart = value.length;
   input.selectionEnd = value.length;
-  input.dispatchEvent(new Event("input"));
+  input.dispatchEvent(new Event('input'));
   fixture.detectChanges();
 }
 
 function pasteEvent(text: string): Event {
-  const event = new Event("paste", { bubbles: true, cancelable: true });
-  Object.defineProperty(event, "clipboardData", {
+  const event = new Event('paste', { bubbles: true, cancelable: true });
+  Object.defineProperty(event, 'clipboardData', {
     value: { getData: () => text },
   });
   return event;
 }
 
-describe("AtFileComposerComponent", () => {
+describe('AtFileComposerComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [AtFileComposerComponent],
@@ -117,64 +109,73 @@ describe("AtFileComposerComponent", () => {
     TestBed.resetTestingModule();
   });
 
-  it("loads settings and the index on mount and renders the dock", () => {
-    const { fixture } = mount({ value: "hello @README.md" });
+  it('loads settings and the index on mount and renders the dock', () => {
+    const { fixture } = mount({ value: 'hello @README.md' });
 
     expect(fixture.componentInstance.enabled()).toBe(true);
     expect(fixture.componentInstance.entries()).toHaveLength(3);
-    expect(element(fixture).querySelector(".at-file-dock")).not.toBeNull();
-    expect(element(fixture).querySelector(".at-file-picker")).toBeNull();
+    expect(element(fixture).querySelector('.at-file-dock')).not.toBeNull();
+    expect(element(fixture).querySelector('.at-file-picker')).toBeNull();
   });
 
-  it("opens the picker when an @ query becomes active", () => {
+  it('re-emits the inner composer slashQuery value and null', () => {
+    const { fixture } = mount();
+    const emitted: Array<string | null> = [];
+    fixture.componentInstance.slashQuery.subscribe((value) => emitted.push(value));
+
+    typeInto(fixture, '/sum');
+    typeInto(fixture, '/sum x');
+
+    expect(emitted).toEqual(['sum', null]);
+  });
+
+  it('opens the picker when an @ query becomes active', () => {
     const { fixture } = mount();
 
-    typeInto(fixture, "@sr");
+    typeInto(fixture, '@sr');
     fixture.detectChanges();
 
-    expect(fixture.componentInstance.atQuery()).toBe("sr");
-    expect(element(fixture).querySelector(".at-file-picker")).not.toBeNull();
+    expect(fixture.componentInstance.atQuery()).toBe('sr');
+    expect(element(fixture).querySelector('.at-file-picker')).not.toBeNull();
     expect(
-      Array.from(
-        element(fixture).querySelectorAll(".at-file-picker__name")
-      ).map((node) => node.textContent?.trim())
-    ).toContain("src");
+      Array.from(element(fixture).querySelectorAll('.at-file-picker__name')).map((node) => node.textContent?.trim())
+    ).toContain('src');
   });
 
-  it("inserts a directory reference with a trailing slash", () => {
+  it('inserts a directory reference with a trailing slash', () => {
     const { fixture } = mount();
 
-    typeInto(fixture, "look @sr");
+    typeInto(fixture, 'look @sr');
     fixture.componentInstance.onPicked({
-      path: "/workspace/src",
-      relative: "src",
-      kind: "dir",
+      path: '/workspace/src',
+      relative: 'src',
+      kind: 'dir',
     });
     fixture.detectChanges();
 
-    expect(fixture.componentInstance.draft()).toBe("look @src/ ");
-    expect(textarea(fixture).value).toBe("look @src/ ");
+    expect(fixture.componentInstance.draft()).toBe('look @src/ ');
+    expect(textarea(fixture).value).toBe('look @src/ ');
     expect(fixture.componentInstance.atQuery()).toBeNull();
   });
 
-  it("inserts a file reference without a trailing slash", () => {
+  it('inserts a file reference without a trailing slash', () => {
     const { fixture } = mount();
 
-    typeInto(fixture, "look @RE");
+    typeInto(fixture, 'look @RE');
     fixture.componentInstance.onPicked({
-      path: "/workspace/README.md",
-      relative: "README.md",
-      kind: "file",
+      path: '/workspace/README.md',
+      relative: 'README.md',
+      kind: 'file',
     });
     fixture.detectChanges();
 
-    expect(fixture.componentInstance.draft()).toBe("look @README.md ");
+    expect(fixture.componentInstance.draft()).toBe('look @README.md ');
   });
 
-  it("delegates picker navigation and pick to the picker", () => {
+  it('delegates picker navigation and pick to the picker', () => {
     const { fixture } = mount();
 
-    typeInto(fixture, "@s");
+    typeInto(fixture, '@s');
     const picker = fixture.componentInstance.picker();
     const picked: string[] = [];
     picker?.pick.subscribe((entry) => picked.push(entry.relative));
@@ -183,70 +184,57 @@ describe("AtFileComposerComponent", () => {
     expect(picker?.activeIndex()).toBe(1);
     fixture.componentInstance.onPick();
 
-    expect(picked).toEqual(["src/index.ts"]);
+    expect(picked).toEqual(['src/index.ts']);
   });
 
-  it("protects pasted @ tokens when the setting is on", () => {
+  it('protects pasted @ tokens when the setting is on', () => {
     const { fixture } = mount();
-    const event = pasteEvent("look @README.md");
-    element(fixture).querySelector(".at-file-composer")!.dispatchEvent(event);
+    const event = pasteEvent('look @README.md');
+    element(fixture).querySelector('.at-file-composer')!.dispatchEvent(event);
     fixture.detectChanges();
 
     expect(event.defaultPrevented).toBe(true);
-    expect(fixture.componentInstance.draft()).toBe(
-      "look @\u2060README.md"
-    );
-    expect(textarea(fixture).value).toBe("look @\u2060README.md");
+    expect(fixture.componentInstance.draft()).toBe('look @\u2060README.md');
+    expect(textarea(fixture).value).toBe('look @\u2060README.md');
   });
 
-  it("leaves pasted text untouched when the setting is off", () => {
-    const { fixture } = mount(
-      {},
-      { settings: { ...SETTINGS, ignorePastedMentions: false } }
-    );
-    const event = pasteEvent("look @README.md");
-    element(fixture).querySelector(".at-file-composer")!.dispatchEvent(event);
+  it('leaves pasted text untouched when the setting is off', () => {
+    const { fixture } = mount({}, { settings: { ...SETTINGS, ignorePastedMentions: false } });
+    const event = pasteEvent('look @README.md');
+    element(fixture).querySelector('.at-file-composer')!.dispatchEvent(event);
     fixture.detectChanges();
 
     expect(event.defaultPrevented).toBe(false);
-    expect(fixture.componentInstance.draft()).toBe("");
+    expect(fixture.componentInstance.draft()).toBe('');
   });
 
-  it("removes a dock reference from the draft", () => {
-    const { fixture } = mount({ value: "hello @README.md" });
+  it('removes a dock reference from the draft', () => {
+    const { fixture } = mount({ value: 'hello @README.md' });
 
-    (
-      element(fixture).querySelector(
-        ".at-file-dock__remove"
-      ) as HTMLButtonElement
-    ).click();
+    (element(fixture).querySelector('.at-file-dock__remove') as HTMLButtonElement).click();
     fixture.detectChanges();
 
-    expect(fixture.componentInstance.draft()).toBe("hello ");
-    expect(textarea(fixture).value).toBe("hello ");
-    expect(element(fixture).querySelector(".at-file-dock")).toBeNull();
+    expect(fixture.componentInstance.draft()).toBe('hello ');
+    expect(textarea(fixture).value).toBe('hello ');
+    expect(element(fixture).querySelector('.at-file-dock')).toBeNull();
   });
 
-  it("shows the error state when settings cannot be loaded", () => {
+  it('shows the error state when settings cannot be loaded', () => {
     const fixture = TestBed.createComponent(AtFileComposerComponent);
     fixture.detectChanges();
     const http = TestBed.inject(HttpTestingController);
-    http
-      .expectOne("/files/settings")
-      .flush({ message: "settings down" }, { status: 500, statusText: "Server Error" });
+    http.expectOne('/files/settings').flush({ message: 'settings down' }, { status: 500, statusText: 'Server Error' });
     fixture.detectChanges();
 
-    const alert = element(fixture).querySelector(
-      ".at-file-composer__error"
-    ) as HTMLElement;
+    const alert = element(fixture).querySelector('.at-file-composer__error') as HTMLElement;
     expect(alert).not.toBeNull();
-    expect(alert.textContent).toContain("Workspace paths are unavailable.");
+    expect(alert.textContent).toContain('Workspace paths are unavailable.');
     expect(alert.textContent?.trim().length).toBeGreaterThan(0);
-    http.expectNone("/files/search");
-    expect(element(fixture).querySelector(".at-file-picker")).toBeNull();
+    http.expectNone('/files/search');
+    expect(element(fixture).querySelector('.at-file-picker')).toBeNull();
   });
 
-  it("renders a plain object error body as JSON, never [object Object]", () => {
+  it('renders a plain object error body as JSON, never [object Object]', () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       imports: [AtFileComposerComponent],
@@ -259,8 +247,7 @@ describe("AtFileComposerComponent", () => {
           provide: AtFileService,
           useValue: {
             getSettings: () => of(SETTINGS),
-            search: () =>
-              throwError(() => ({ code: "E_INDEX", detail: "index down" })),
+            search: () => throwError(() => ({ code: 'E_INDEX', detail: 'index down' })),
           },
         },
       ],
@@ -270,14 +257,12 @@ describe("AtFileComposerComponent", () => {
     fixture.detectChanges();
     fixture.detectChanges();
 
-    const alert = element(fixture).querySelector(
-      ".at-file-composer__error"
-    ) as HTMLElement;
+    const alert = element(fixture).querySelector('.at-file-composer__error') as HTMLElement;
     expect(alert).not.toBeNull();
-    const text = alert.textContent ?? "";
-    expect(text).not.toContain("[object Object]");
-    expect(text).toContain("E_INDEX");
-    expect(text).toContain("index down");
+    const text = alert.textContent ?? '';
+    expect(text).not.toContain('[object Object]');
+    expect(text).toContain('E_INDEX');
+    expect(text).toContain('index down');
   });
 
   it("renders an object error body's message field without JSON stringifying it", () => {
@@ -295,8 +280,8 @@ describe("AtFileComposerComponent", () => {
             getSettings: () => of(SETTINGS),
             search: () =>
               throwError(() => ({
-                message: "workspace index unavailable",
-                code: "E_INDEX",
+                message: 'workspace index unavailable',
+                code: 'E_INDEX',
               })),
           },
         },
@@ -307,43 +292,33 @@ describe("AtFileComposerComponent", () => {
     fixture.detectChanges();
     fixture.detectChanges();
 
-    const alert = element(fixture).querySelector(
-      ".at-file-composer__error"
-    ) as HTMLElement;
+    const alert = element(fixture).querySelector('.at-file-composer__error') as HTMLElement;
     expect(alert).not.toBeNull();
-    const text = alert.textContent ?? "";
-    expect(text).toContain("workspace index unavailable");
-    expect(text).not.toContain("[object Object]");
+    const text = alert.textContent ?? '';
+    expect(text).toContain('workspace index unavailable');
+    expect(text).not.toContain('[object Object]');
     expect(text).not.toContain('"message"');
   });
 
-  it("stays inert when the feature is disabled in settings", () => {
-    const { fixture, http } = mount(
-      {},
-      { settings: { ...SETTINGS, enabled: false } }
-    );
+  it('stays inert when the feature is disabled in settings', () => {
+    const { fixture, http } = mount({}, { settings: { ...SETTINGS, enabled: false } });
 
-    http.expectNone("/files/search");
-    expect(element(fixture).querySelector(".at-file-picker")).toBeNull();
+    http.expectNone('/files/search');
+    expect(element(fixture).querySelector('.at-file-picker')).toBeNull();
 
-    typeInto(fixture, "@src");
+    typeInto(fixture, '@src');
     fixture.detectChanges();
 
     expect(fixture.componentInstance.pickerOpen()).toBe(false);
-    expect(element(fixture).querySelector(".at-file-picker")).toBeNull();
+    expect(element(fixture).querySelector('.at-file-picker')).toBeNull();
   });
 
-  it("shows the truncated note in the open picker", () => {
-    const { fixture } = mount(
-      {},
-      { search: { ...SEARCH, truncated: true } }
-    );
+  it('shows the truncated note in the open picker', () => {
+    const { fixture } = mount({}, { search: { ...SEARCH, truncated: true } });
 
-    typeInto(fixture, "@s");
+    typeInto(fixture, '@s');
     fixture.detectChanges();
 
-    expect(
-      element(fixture).querySelector(".at-file-picker__status")?.textContent
-    ).toContain("truncated");
+    expect(element(fixture).querySelector('.at-file-picker__status')?.textContent).toContain('truncated');
   });
 });

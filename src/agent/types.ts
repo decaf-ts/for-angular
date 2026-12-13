@@ -65,6 +65,12 @@ export interface AgentChatSlashCommand {
   description?: string;
   /** Optional alternative names matched by the prefix filter. */
   aliases?: string[];
+  /** Plugin command id when the command is contributed by a plugin. */
+  id?: string;
+  /** Owning plugin id, shown as an owner badge in the popover. */
+  pluginId?: string;
+  /** True for host built-in commands handled without a plugin dispatch. */
+  builtin?: boolean;
 }
 
 /** A model offered by the composer's model selector. */
@@ -234,7 +240,11 @@ export interface AgentChatCodePart extends AgentChatMessagePartBase {
 
 /** A nested part rendered inside a chat message. */
 export type AgentChatMessagePart =
-  AgentChatTextPart | AgentChatAttachmentPart | AgentChatToolPart | AgentChatReasoningPart | AgentChatCodePart;
+  | AgentChatTextPart
+  | AgentChatAttachmentPart
+  | AgentChatToolPart
+  | AgentChatReasoningPart
+  | AgentChatCodePart;
 
 /** Transcript download payload emitted by the conversation container. */
 export interface AgentChatTranscriptDownload {
@@ -675,7 +685,11 @@ export interface AgentChatConsoleRow {
 
 /** Lifecycle state of a generic tool call rendered by `ngx-decaf-chat-tool`. */
 export type AgentChatToolCallState =
-  'input-streaming' | 'input-available' | 'output-available' | 'output-error' | 'output-denied';
+  | 'input-streaming'
+  | 'input-available'
+  | 'output-available'
+  | 'output-error'
+  | 'output-denied';
 
 /** One order row rendered by the orders tool result card. */
 export interface AgentChatOrder {

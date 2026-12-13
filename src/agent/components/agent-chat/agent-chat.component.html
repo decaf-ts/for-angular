@@ -79,9 +79,7 @@
             [ngClass]="[
               theme.message,
               message.role === 'user' ? theme.userMessage : '',
-              message.role === 'assistant'
-                ? theme.assistantMessage
-                : '',
+              message.role === 'assistant' ? theme.assistantMessage : '',
               message.role === 'error' ? theme.errorMessage : '',
               message.role === 'system' ? theme.systemMessage : '',
             ]"
@@ -125,6 +123,8 @@
         @if (showThinking()) {
           <ngx-decaf-chat-thinking-message [ngClass]="theme.typing" />
         }
+
+        <ng-content select="[agentChatTrailing]" />
       </ngx-decaf-chat-conversation>
 
       <ngx-decaf-chat-telemetry
