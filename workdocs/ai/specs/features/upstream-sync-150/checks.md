@@ -209,9 +209,9 @@ Proof: `python3 -I .specs/features/upstream-sync-150/port-check.py hygiene`
 
 ## Handoff
 
-- **Implementer:** the session delegate, one clean-context run, batches in order
+- **Implementer:** the session delegate, one clean-context run, batches in order, seven commits
 - **Settled mid-build:** none
 - **Dispatched:** none
-- **Boundary:** nothing closed
+- **Boundary:** all 34 checks closed; the reviewer round is next
 - **Abandoned:** none
-- **Walked:** not yet
+- **Walked:** 2026-12-13 — temporary uncommitted stories under `src/stories/` with a local harness-API fake (deleted before the final Storybook build), Storybook dev server on 6006: board, projects, project settings, workspace picker, scoped credentials/integrations, workspaces, workspace session, integrations, providers, runners, workflow canvas, agent library, agentic run, agent hierarchy, evals, eval run, eval results, prompt eval, cost attribution, decisions, plan table, shell, composer shell and the storyboard spotlight (callout placed right), each at 1440px and 390px, light and dark (`evidence/`); C7 walked by tabbing into the composer shell input and reading the computed 2px ring; C11 walked on the spotlight story.

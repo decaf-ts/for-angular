@@ -2,8 +2,7 @@
 Copyright (c) Tiago Venceslau and Contributors
 
 This package is distributed under the terms in LICENSE.md
-(SPDX-License-Identifier: MPL-2.0 OR AGPL-3.0), including the
-Decaf-TS Fair Usage Addendum that defines when the AGPL-3.0 option applies.
+(SPDX-License-Identifier: MPL-2.0).
 
 Third-party runtime libraries
 -----------------------------
