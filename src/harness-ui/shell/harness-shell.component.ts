@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from "@angular/core";
+import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
 
 /**
  * @description Responsive application shell with rail, topbar, sidebar, main,
@@ -20,14 +20,18 @@ import { ChangeDetectionStrategy, Component, input } from "@angular/core";
  * @category HarnessUI
  */
 @Component({
-  selector: "ngx-decaf-harness-shell",
+  selector: 'ngx-decaf-harness-shell',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    class: "harness-ui",
-    "[class.harness-shell--sidebar-hidden]": "!showSidebar()",
-    "[class.harness-shell--inspector-hidden]": "!showInspector()",
-    "[class.harness-shell--dock-hidden]": "!showDock()",
+    class: 'harness-ui',
+    'data-testid': 'harness-shell',
+    '[attr.data-sidebar]': "showSidebar() ? 'open' : 'closed'",
+    '[attr.data-inspector]': "showInspector() ? 'open' : 'closed'",
+    '[class.harness-shell--sidebar-hidden]': '!showSidebar()',
+    '[class.harness-shell--inspector-hidden]': '!showInspector()',
+    '[class.harness-shell--inspector-drawer-open]': 'showInspector() && mobileInspectorOpen()',
+    '[class.harness-shell--dock-hidden]': '!showDock()',
   },
   template: `
     <div class="harness-shell">
@@ -43,12 +47,36 @@ import { ChangeDetectionStrategy, Component, input } from "@angular/core";
       <main class="harness-shell__main">
         <ng-content></ng-content>
       </main>
-      <aside class="harness-shell__inspector" [attr.aria-label]="inspectorLabel()">
+      <aside id="harness-shell-inspector" class="harness-shell__inspector" [attr.aria-label]="inspectorLabel()">
+        <button
+          type="button"
+          class="harness-shell__inspector-drawer-close"
+          [attr.aria-label]="inspectorCloseLabel()"
+          [attr.title]="inspectorCloseLabel()"
+          (click)="closeMobileInspector()"
+        >
+          <span aria-hidden="true">✕</span>
+        </button>
         <ng-content select="[harnessInspector]"></ng-content>
       </aside>
       <footer class="harness-shell__dock">
         <ng-content select="[harnessDock]"></ng-content>
       </footer>
+      @if (showInspector()) {
+        <div class="harness-shell__inspector-backdrop" aria-hidden="true" (click)="closeMobileInspector()"></div>
+        <button
+          type="button"
+          class="harness-shell__inspector-toggle"
+          data-testid="inspector-toggle"
+          aria-controls="harness-shell-inspector"
+          [attr.aria-expanded]="mobileInspectorOpen()"
+          [attr.aria-label]="inspectorLabel()"
+          [attr.title]="inspectorLabel()"
+          (click)="toggleMobileInspector()"
+        >
+          <span aria-hidden="true">▤</span>
+        </button>
+      }
     </div>
   `,
   styles: [
@@ -72,9 +100,9 @@ import { ChangeDetectionStrategy, Component, input } from "@angular/core";
           minmax(0, 1fr)
           auto;
         grid-template-areas:
-          "rail topbar topbar topbar"
-          "rail sidebar main inspector"
-          "rail dock dock dock";
+          'rail topbar topbar topbar'
+          'rail sidebar main inspector'
+          'rail dock dock dock';
         background: var(--dcf-alias-surface-canvas, Canvas);
       }
       .harness-shell__rail {
@@ -92,8 +120,7 @@ import { ChangeDetectionStrategy, Component, input } from "@angular/core";
         min-width: 0;
         padding: 0 var(--dcf-alias-space-3, 0.75rem);
         background: var(--dcf-alias-surface-chrome, var(--dcf-alias-surface-elevated, Canvas));
-        border-bottom: 1px solid
-          var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 12%, transparent));
+        border-bottom: 1px solid var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 12%, transparent));
       }
       .harness-shell__sidebar {
         grid-area: sidebar;
@@ -101,8 +128,7 @@ import { ChangeDetectionStrategy, Component, input } from "@angular/core";
         min-height: 0;
         overflow-y: auto;
         background: var(--dcf-alias-surface-chrome, var(--dcf-alias-surface-elevated, Canvas));
-        border-right: 1px solid
-          var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 12%, transparent));
+        border-right: 1px solid var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 12%, transparent));
       }
       .harness-shell__main {
         grid-area: main;
@@ -116,8 +142,7 @@ import { ChangeDetectionStrategy, Component, input } from "@angular/core";
         min-height: 0;
         overflow-y: auto;
         background: var(--dcf-alias-surface-chrome, var(--dcf-alias-surface-elevated, Canvas));
-        border-left: 1px solid
-          var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 12%, transparent));
+        border-left: 1px solid var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 12%, transparent));
       }
       .harness-shell__dock {
         grid-area: dock;
@@ -125,8 +150,7 @@ import { ChangeDetectionStrategy, Component, input } from "@angular/core";
         max-height: var(--dcf-alias-shell-dock-height, 40vh);
         overflow: auto;
         background: var(--dcf-alias-surface-chrome, var(--dcf-alias-surface-elevated, Canvas));
-        border-top: 1px solid
-          var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 12%, transparent));
+        border-top: 1px solid var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 12%, transparent));
       }
       :host(.harness-shell--sidebar-hidden) {
         --dcf-alias-shell-sidebar-width: 0px;
@@ -140,8 +164,41 @@ import { ChangeDetectionStrategy, Component, input } from "@angular/core";
       :host(.harness-shell--inspector-hidden) .harness-shell__inspector {
         display: none;
       }
+      .harness-shell__inspector-drawer-close,
+      .harness-shell__inspector-toggle,
+      .harness-shell__inspector-backdrop {
+        display: none;
+      }
       :host(.harness-shell--dock-hidden) .harness-shell__dock {
         display: none;
+      }
+      @media (max-width: 1280px) {
+        .harness-shell {
+          grid-template-columns:
+            var(--dcf-alias-shell-rail-width, 64px)
+            minmax(220px, 248px)
+            minmax(0, 1fr);
+          grid-template-areas:
+            'rail topbar topbar'
+            'rail sidebar main'
+            'rail dock dock';
+        }
+        .harness-shell__inspector {
+          position: fixed;
+          inset-block: 0;
+          inset-inline-end: 0;
+          z-index: var(--dcf-z-overlay, 1000);
+          width: min(var(--dcf-alias-shell-inspector-width, 336px), 92vw);
+          box-shadow: var(--dcf-alias-elevation-overlay);
+        }
+        :host(.harness-shell--inspector-hidden) .harness-shell__inspector {
+          display: none;
+        }
+      }
+      @media (max-width: 1024px) {
+        .harness-shell {
+          --dcf-alias-shell-rail-width: 56px;
+        }
       }
       @media (max-width: 768px) {
         .harness-shell {
@@ -151,9 +208,9 @@ import { ChangeDetectionStrategy, Component, input } from "@angular/core";
             minmax(0, 1fr)
             auto;
           grid-template-areas:
-            "topbar"
-            "main"
-            "rail";
+            'topbar'
+            'main'
+            'rail';
         }
         .harness-shell__sidebar,
         .harness-shell__inspector,
@@ -161,8 +218,70 @@ import { ChangeDetectionStrategy, Component, input } from "@angular/core";
           display: none;
         }
         .harness-shell__rail {
-          border-top: 1px solid
-            var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 12%, transparent));
+          border-top: 1px solid var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 12%, transparent));
+        }
+        .harness-shell__inspector-toggle {
+          display: inline-flex;
+          position: fixed;
+          inset-block-start: calc(var(--dcf-alias-shell-topbar-height, 52px) + 0.5rem);
+          inset-inline-end: 0.75rem;
+          z-index: calc(var(--dcf-z-overlay, 1000) + 1);
+          align-items: center;
+          justify-content: center;
+          width: 44px;
+          height: 44px;
+          border: 1px solid var(--dcf-alias-border-default);
+          border-radius: 999px;
+          background: var(--dcf-alias-surface-elevated, Canvas);
+          color: var(--dcf-alias-text-primary, CanvasText);
+          box-shadow: var(--dcf-alias-elevation-overlay);
+          font: inherit;
+          font-size: 18px;
+          cursor: pointer;
+        }
+        .harness-shell__inspector-toggle:focus-visible {
+          outline: 2px solid var(--dcf-alias-brand-primary);
+          outline-offset: 2px;
+        }
+        :host(.harness-shell--inspector-drawer-open) .harness-shell__inspector {
+          display: block;
+          position: fixed;
+          inset-block: 0;
+          inset-inline-end: 0;
+          z-index: var(--dcf-z-overlay, 1000);
+          width: min(var(--dcf-alias-shell-inspector-width, 336px), 92vw);
+          overflow-y: auto;
+          border-left: 1px solid var(--dcf-alias-border-default);
+          background: var(--dcf-alias-surface-chrome, var(--dcf-alias-surface-elevated, Canvas));
+          box-shadow: var(--dcf-alias-elevation-overlay);
+        }
+        :host(.harness-shell--inspector-drawer-open) .harness-shell__inspector-drawer-close {
+          display: inline-flex;
+          position: absolute;
+          inset-block-start: 0.5rem;
+          inset-inline-end: 0.5rem;
+          z-index: 1;
+          align-items: center;
+          justify-content: center;
+          width: 32px;
+          height: 32px;
+          border: 1px solid var(--dcf-alias-border-default);
+          border-radius: 8px;
+          background: var(--dcf-alias-surface-layer-1, transparent);
+          color: var(--dcf-alias-text-secondary, CanvasText);
+          font: inherit;
+          cursor: pointer;
+        }
+        :host(.harness-shell--inspector-drawer-open) .harness-shell__inspector-drawer-close:focus-visible {
+          outline: 2px solid var(--dcf-alias-brand-primary);
+          outline-offset: 2px;
+        }
+        :host(.harness-shell--inspector-drawer-open) .harness-shell__inspector-backdrop {
+          display: block;
+          position: fixed;
+          inset: 0;
+          z-index: calc(var(--dcf-z-overlay, 1000) - 1);
+          background: color-mix(in srgb, black 38%, transparent);
         }
       }
     `,
@@ -176,7 +295,18 @@ export class HarnessShellComponent {
   /** Whether the dock region is shown. */
   readonly showDock = input(true);
   /** Accessible label applied to the sidebar region. */
-  readonly sidebarLabel = input("Context");
+  readonly sidebarLabel = input('Context');
   /** Accessible label applied to the inspector region. */
-  readonly inspectorLabel = input("Inspector");
+  readonly inspectorLabel = input('Inspector');
+  readonly inspectorCloseLabel = input('Close inspector');
+
+  protected readonly mobileInspectorOpen = signal(false);
+
+  protected toggleMobileInspector(): void {
+    this.mobileInspectorOpen.update((open) => !open);
+  }
+
+  protected closeMobileInspector(): void {
+    this.mobileInspectorOpen.set(false);
+  }
 }

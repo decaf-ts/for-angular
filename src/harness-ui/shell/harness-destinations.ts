@@ -1,4 +1,4 @@
-import type { HarnessRailItem, HarnessRailItemId } from "../types";
+import type { HarnessRailItem, HarnessRailItemId } from '../types';
 
 /**
  * @description One top-level harness destination (Sessions, Board, Studio…).
@@ -32,83 +32,83 @@ export interface HarnessDestination {
  * @category HarnessUI
  */
 export const HARNESS_DESTINATIONS: readonly HarnessDestination[] = [
-  { id: "chat", labelKey: "harness.nav.sessions", route: "/chat", icon: "◈" },
+  { id: 'chat', labelKey: 'harness.nav.sessions', route: '/chat', icon: '◈' },
   {
-    id: "workspaces",
-    labelKey: "harness.nav.workspaces",
-    route: "/workspaces",
-    icon: "▦",
-    plugins: ["harness-workspaces"],
+    id: 'workspaces',
+    labelKey: 'harness.nav.workspaces',
+    route: '/workspaces',
+    icon: '▦',
+    plugins: ['harness-workspaces'],
   },
   {
-    id: "projects",
-    labelKey: "harness.nav.projects",
-    route: "/projects",
-    icon: "⬡",
-    plugins: ["harness-projects"],
+    id: 'projects',
+    labelKey: 'harness.nav.projects',
+    route: '/projects',
+    icon: '⬡',
+    plugins: ['harness-projects'],
   },
   {
-    id: "board",
-    labelKey: "harness.nav.board",
-    route: "/board",
-    icon: "▤",
-    plugins: ["harness-board"],
+    id: 'board',
+    labelKey: 'harness.nav.board',
+    route: '/board',
+    icon: '▤',
+    plugins: ['harness-board'],
   },
   {
-    id: "graph",
-    labelKey: "harness.nav.graph",
-    route: "/graph",
-    icon: "⌗",
-    plugins: ["harness-board"],
+    id: 'graph',
+    labelKey: 'harness.nav.graph',
+    route: '/graph',
+    icon: '⌗',
+    plugins: ['harness-board'],
   },
   {
-    id: "studio",
-    labelKey: "harness.nav.studio",
-    route: "/studio",
-    icon: "✎",
-    plugins: ["harness-studio-agents", "harness-studio-workflows"],
+    id: 'studio',
+    labelKey: 'harness.nav.studio',
+    route: '/studio',
+    icon: '✎',
+    plugins: ['harness-studio-agents', 'harness-studio-workflows'],
   },
   {
-    id: "extensions",
-    labelKey: "harness.nav.extensions",
-    route: "/extensions",
-    icon: "▨",
-    plugins: ["harness-extensions-marketplace"],
+    id: 'extensions',
+    labelKey: 'harness.nav.extensions',
+    route: '/extensions',
+    icon: '▨',
+    plugins: ['harness-extensions-marketplace'],
   },
   {
-    id: "evals",
-    labelKey: "harness.nav.evals",
-    route: "/evals",
-    icon: "✓",
-    plugins: ["harness-evals"],
+    id: 'evals',
+    labelKey: 'harness.nav.evals',
+    route: '/evals',
+    icon: '✓',
+    plugins: ['harness-evals'],
   },
   {
-    id: "usage",
-    labelKey: "harness.nav.usage",
-    route: "/usage",
-    icon: "$",
-    plugins: ["harness-cost"],
+    id: 'usage',
+    labelKey: 'harness.nav.usage',
+    route: '/usage',
+    icon: '$',
+    plugins: ['harness-cost'],
   },
   {
-    id: "inbox",
-    labelKey: "harness.nav.inbox",
-    route: "/inbox",
-    icon: "◍",
-    plugins: ["harness-inbox"],
+    id: 'inbox',
+    labelKey: 'harness.nav.inbox',
+    route: '/inbox',
+    icon: '◍',
+    plugins: ['harness-inbox'],
   },
   {
-    id: "audit",
-    labelKey: "harness.nav.audit",
-    route: "/audit",
-    icon: "☰",
-    plugins: ["harness-audit"],
+    id: 'audit',
+    labelKey: 'harness.nav.audit',
+    route: '/audit',
+    icon: '☰',
+    plugins: ['harness-audit'],
   },
   {
-    id: "terminal",
-    labelKey: "harness.nav.terminal",
-    route: "/terminal",
-    icon: ">_",
-    plugins: ["harness-terminal"],
+    id: 'terminal',
+    labelKey: 'harness.nav.terminal',
+    route: '/terminal',
+    icon: '>_',
+    plugins: ['harness-terminal'],
   },
 ];
 
@@ -126,25 +126,22 @@ export const HARNESS_DESTINATIONS: readonly HarnessDestination[] = [
  */
 export function isHarnessDestinationEnabled(
   destination: HarnessDestination,
-  enabledPlugins: readonly string[],
+  enabledPlugins: readonly string[]
 ): boolean {
   const required = destination.plugins;
   if (!required || required.length === 0) {
     return true;
   }
-  return required.some((plugin) =>
-    enabledPlugins.some((enabled) => pluginNameMatches(enabled, plugin)),
-  );
+  return required.some((plugin) => enabledPlugins.some((enabled) => pluginNameMatches(enabled, plugin)));
 }
 
 function pluginNameMatches(enabled: string, required: string): boolean {
   const wanted = required.trim();
   if (!wanted) return false;
-  const short = (enabled.trim().split("/").pop() ?? enabled).trim();
+  const short = (enabled.trim().split('/').pop() ?? enabled).trim();
   if (short === wanted) return true;
   if (short === `harness-${wanted}`) return true;
-  return wanted.startsWith("harness-") &&
-    short === wanted.slice("harness-".length);
+  return wanted.startsWith('harness-') && short === wanted.slice('harness-'.length);
 }
 
 /**
@@ -171,9 +168,7 @@ export function buildHarnessRailItems(options: {
 }): readonly HarnessRailItem[] {
   const destinations = options.destinations ?? HARNESS_DESTINATIONS;
   return destinations
-    .filter((destination) =>
-      isHarnessDestinationEnabled(destination, options.enabledPlugins),
-    )
+    .filter((destination) => isHarnessDestinationEnabled(destination, options.enabledPlugins))
     .map((destination) => {
       const label = options.label(destination.labelKey);
       return {
@@ -199,12 +194,10 @@ export function buildHarnessRailItems(options: {
  */
 export function activeDestinationId(
   url: string,
-  destinations: readonly HarnessDestination[] = HARNESS_DESTINATIONS,
+  destinations: readonly HarnessDestination[] = HARNESS_DESTINATIONS
 ): HarnessRailItemId {
-  const path = url.split("?")[0] ?? "";
-  const first = path.split("/").filter((segment) => segment.length > 0)[0] ?? "";
-  const match = destinations.find(
-    (destination) => destination.route === `/${first}`,
-  );
-  return match ? match.id : "chat";
+  const path = url.split('?')[0] ?? '';
+  const first = path.split('/').filter((segment) => segment.length > 0)[0] ?? '';
+  const match = destinations.find((destination) => destination.route === `/${first}`);
+  return match ? match.id : 'chat';
 }

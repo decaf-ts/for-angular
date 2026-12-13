@@ -1,10 +1,6 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  output,
-} from "@angular/core";
-import { DcfTranslatePipe } from "@decaf-ts/for-angular";
-import { BLOCK_PALETTE, type BlockKind } from "../api/types";
+import { ChangeDetectionStrategy, Component, output } from '@angular/core';
+import { DcfTranslatePipe } from '@decaf-ts/for-angular';
+import { BLOCK_PALETTE, type BlockKind } from '../api/types';
 
 /**
  * @description Block palette (`ngx-decaf-harness-block-palette`).
@@ -14,14 +10,14 @@ import { BLOCK_PALETTE, type BlockKind } from "../api/types";
  * @category Harness UI
  */
 @Component({
-  selector: "ngx-decaf-harness-block-palette",
+  selector: 'ngx-decaf-harness-block-palette',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DcfTranslatePipe],
   template: `
     <section class="harness-palette" [attr.aria-label]="'harness.workflow.palette.title' | translate">
       <h2 class="harness-palette__title">
-        {{ "harness.workflow.palette.title" | translate }}
+        {{ 'harness.workflow.palette.title' | translate }}
       </h2>
       <ul class="harness-palette__list" role="list">
         @for (entry of palette; track entry.kind) {
@@ -37,7 +33,7 @@ import { BLOCK_PALETTE, type BlockKind } from "../api/types";
                 {{ entry.labelKey | translate }}
               </span>
               <span class="harness-palette__class">
-                {{ "harness.workflow.class." + entry.class | translate }}
+                {{ 'harness.workflow.class.' + entry.class | translate }}
               </span>
             </button>
           </li>
@@ -47,22 +43,58 @@ import { BLOCK_PALETTE, type BlockKind } from "../api/types";
   `,
   styles: [
     `
-      :host { display: block; min-width: 12rem; }
-      .harness-palette { display: flex; flex-direction: column; gap: 0.5rem; }
-      .harness-palette__title { margin: 0; font-size: 0.9375rem; font-weight: 650; }
-      .harness-palette__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.375rem; }
+      :host {
+        display: block;
+        min-width: 12rem;
+      }
+      .harness-palette {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+      .harness-palette__title {
+        margin: 0;
+        font-size: 0.9375rem;
+        font-weight: 650;
+      }
+      .harness-palette__list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.375rem;
+      }
       .harness-palette__item {
-        display: flex; flex-direction: column; align-items: flex-start; gap: 0.125rem;
-        width: 100%; padding: 0.5rem 0.625rem; text-align: left; cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.125rem;
+        width: 100%;
+        padding: 0.5rem 0.625rem;
+        text-align: left;
+        cursor: pointer;
         border: 1px solid var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 14%, transparent));
         border-radius: var(--dcf-alias-radius-md, 0.625rem);
         background: var(--dcf-alias-surface-elevated, Canvas);
         color: var(--dcf-alias-text-primary, CanvasText);
       }
-      .harness-palette__item[data-block-class="llm"] { border-left: 3px solid var(--dcf-alias-brand-primary, #2563eb); }
-      .harness-palette__item[data-block-class="deterministic"] { border-left: 3px solid var(--dcf-alias-state-success, #16a34a); }
-      .harness-palette__label { font-weight: 600; font-size: 0.8125rem; }
-      .harness-palette__class { font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--dcf-alias-text-secondary, #6b7280); }
+      .harness-palette__item[data-block-class='llm'] {
+        border-left: 3px solid var(--dcf-alias-brand-primary, #2563eb);
+      }
+      .harness-palette__item[data-block-class='deterministic'] {
+        border-left: 3px solid var(--dcf-alias-state-success, #16a34a);
+      }
+      .harness-palette__label {
+        font-weight: 600;
+        font-size: 0.8125rem;
+      }
+      .harness-palette__class {
+        font-size: 0.6875rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--dcf-alias-text-secondary, #6b7280);
+      }
     `,
   ],
 })

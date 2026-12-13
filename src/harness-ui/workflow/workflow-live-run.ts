@@ -4,7 +4,7 @@ import type {
   WorkflowRunEventType,
   WorkflowRunStatus,
   WorkflowRunView,
-} from "../api/types";
+} from '../api/types';
 
 /**
  * @description Per-block lifecycle state derived from a run's event stream.
@@ -78,38 +78,29 @@ export interface WorkflowLiveRun {
  * @memberOf module:for-angular/harness-ui/workflow
  */
 export function isWorkflowRunTerminal(status: WorkflowRunStatus | string): boolean {
-  return (
-    status === "succeeded" ||
-    status === "failed" ||
-    status === "blocked" ||
-    status === "cancelled"
-  );
+  return status === 'succeeded' || status === 'failed' || status === 'blocked' || status === 'cancelled';
 }
 
 const RUN_STATUSES: ReadonlySet<string> = new Set([
-  "pending",
-  "running",
-  "awaiting_human",
-  "succeeded",
-  "failed",
-  "blocked",
-  "cancelled",
+  'pending',
+  'running',
+  'awaiting_human',
+  'succeeded',
+  'failed',
+  'blocked',
+  'cancelled',
 ]);
 
 function asRunStatus(value: unknown, fallback: WorkflowRunStatus): WorkflowRunStatus {
-  return typeof value === "string" && RUN_STATUSES.has(value)
-    ? (value as WorkflowRunStatus)
-    : fallback;
+  return typeof value === 'string' && RUN_STATUSES.has(value) ? (value as WorkflowRunStatus) : fallback;
 }
 
 function textOf(value: unknown): string | undefined {
-  return typeof value === "string" ? value : undefined;
+  return typeof value === 'string' ? value : undefined;
 }
 
 function optionsOf(value: unknown): string[] | undefined {
-  return Array.isArray(value)
-    ? value.filter((option): option is string => typeof option === "string")
-    : undefined;
+  return Array.isArray(value) ? value.filter((option): option is string => typeof option === 'string') : undefined;
 }
 
 function blocksFromResults(results: WorkflowBlockResult[]): WorkflowLiveBlock[] {
@@ -117,7 +108,7 @@ function blocksFromResults(results: WorkflowBlockResult[]): WorkflowLiveBlock[] 
     nodeId: result.nodeId,
     kind: result.kind,
     status: result.status,
-    output: result.output ?? "",
+    output: result.output ?? '',
     logs: [],
     ...(result.error ? { error: result.error } : {}),
     ...(result.startedAt ? { startedAt: result.startedAt } : {}),
@@ -162,14 +153,12 @@ function withBlock(
   const existing = state.blocks.find((block) => block.nodeId === nodeId);
   const base: WorkflowLiveBlock = existing ?? {
     nodeId,
-    status: "pending",
-    output: "",
+    status: 'pending',
+    output: '',
     logs: [],
   };
   const next = update(base);
-  return existing
-    ? state.blocks.map((block) => (block.nodeId === nodeId ? next : block))
-    : [...state.blocks, next];
+  return existing ? state.blocks.map((block) => (block.nodeId === nodeId ? next : block)) : [...state.blocks, next];
 }
 
 /**
@@ -183,13 +172,10 @@ function withBlock(
  * @category Harness UI
  * @memberOf module:for-angular/harness-ui/workflow
  */
-export function applyWorkflowRunEvent(
-  state: WorkflowLiveRun,
-  event: WorkflowRunEvent
-): WorkflowLiveRun {
+export function applyWorkflowRunEvent(state: WorkflowLiveRun, event: WorkflowRunEvent): WorkflowLiveRun {
   if (event.seq <= state.lastSeq) return state;
   const payload = event.payload ?? {};
-  const blockId = event.blockId ?? textOf(payload["nodeId"]);
+  const blockId = event.blockId ?? textOf(payload['nodeId']);
   const log: WorkflowLiveLogEntry = {
     seq: event.seq,
     ts: event.ts,
@@ -198,29 +184,27 @@ export function applyWorkflowRunEvent(
   };
 
   switch (event.type) {
-    case "workflow/run-start": {
-      const status = asRunStatus(payload["status"], "running");
+    case 'workflow/run-start': {
+      const status = asRunStatus(payload['status'], 'running');
       return {
         ...state,
         status,
         startedAt: state.startedAt ?? event.ts,
         lastSeq: event.seq,
-        ...(status === "awaiting_human"
-          ? {}
-          : { pendingNodeId: undefined, pendingOptions: undefined }),
+        ...(status === 'awaiting_human' ? {} : { pendingNodeId: undefined, pendingOptions: undefined }),
         logs: [...state.logs, { ...log, status }],
       };
     }
-    case "workflow/block-start": {
+    case 'workflow/block-start': {
       if (!blockId) {
         return { ...state, lastSeq: event.seq, logs: [...state.logs, log] };
       }
-      const kind = textOf(payload["kind"]);
+      const kind = textOf(payload['kind']);
       return {
         ...state,
         blocks: withBlock(state, blockId, (block) => ({
           ...block,
-          status: "running",
+          status: 'running',
           startedAt: event.ts,
           ...(kind ? { kind } : {}),
         })),
@@ -228,8 +212,8 @@ export function applyWorkflowRunEvent(
         logs: [...state.logs, log],
       };
     }
-    case "workflow/chunk": {
-      const text = textOf(payload["text"]) ?? "";
+    case 'workflow/chunk': {
+      const text = textOf(payload['text']) ?? '';
       if (!blockId || !text) {
         return { ...state, lastSeq: event.seq };
       }
@@ -237,15 +221,14 @@ export function applyWorkflowRunEvent(
         ...state,
         blocks: withBlock(state, blockId, (block) => ({
           ...block,
-          status: block.status === "running" ? "running" : block.status,
+          status: block.status === 'running' ? 'running' : block.status,
           output: block.output + text,
         })),
         lastSeq: event.seq,
       };
     }
-    case "workflow/log": {
-      const text =
-        textOf(payload["message"]) ?? textOf(payload["line"]) ?? textOf(payload["text"]);
+    case 'workflow/log': {
+      const text = textOf(payload['message']) ?? textOf(payload['line']) ?? textOf(payload['text']);
       const next: WorkflowLiveRun = {
         ...state,
         lastSeq: event.seq,
@@ -260,17 +243,14 @@ export function applyWorkflowRunEvent(
         })),
       };
     }
-    case "workflow/block-end": {
-      const status = asRunStatus(payload["status"], "succeeded");
-      const error = textOf(payload["error"]);
-      const output = textOf(payload["output"]);
+    case 'workflow/block-end': {
+      const status = asRunStatus(payload['status'], 'succeeded');
+      const error = textOf(payload['error']);
+      const output = textOf(payload['output']);
       const next: WorkflowLiveRun = {
         ...state,
         lastSeq: event.seq,
-        logs: [
-          ...state.logs,
-          { ...log, status, ...(error ? { error } : {}) },
-        ],
+        logs: [...state.logs, { ...log, status, ...(error ? { error } : {}) }],
       };
       if (!blockId) return next;
       return {
@@ -284,11 +264,11 @@ export function applyWorkflowRunEvent(
         })),
       };
     }
-    case "workflow/gate": {
-      const options = optionsOf(payload["options"]);
+    case 'workflow/gate': {
+      const options = optionsOf(payload['options']);
       const next: WorkflowLiveRun = {
         ...state,
-        status: "awaiting_human",
+        status: 'awaiting_human',
         lastSeq: event.seq,
         ...(blockId ? { pendingNodeId: blockId } : {}),
         ...(options ? { pendingOptions: options } : {}),
@@ -299,12 +279,12 @@ export function applyWorkflowRunEvent(
         ...next,
         blocks: withBlock(next, blockId, (block) => ({
           ...block,
-          status: "awaiting_human",
+          status: 'awaiting_human',
         })),
       };
     }
-    case "workflow/notify": {
-      const text = textOf(payload["message"]);
+    case 'workflow/notify': {
+      const text = textOf(payload['message']);
       const next: WorkflowLiveRun = {
         ...state,
         lastSeq: event.seq,
@@ -319,11 +299,11 @@ export function applyWorkflowRunEvent(
         })),
       };
     }
-    case "workflow/cancel": {
-      const error = textOf(payload["reason"]);
+    case 'workflow/cancel': {
+      const error = textOf(payload['reason']);
       return {
         ...state,
-        status: "cancelled",
+        status: 'cancelled',
         finishedAt: state.finishedAt ?? event.ts,
         lastSeq: event.seq,
         pendingNodeId: undefined,
@@ -332,11 +312,10 @@ export function applyWorkflowRunEvent(
         logs: [...state.logs, { ...log, ...(error ? { error } : {}) }],
       };
     }
-    case "workflow/run-end": {
-      const status = asRunStatus(payload["status"], "succeeded");
-      const error = textOf(payload["error"]);
-      const totalCost =
-        typeof payload["totalCost"] === "number" ? payload["totalCost"] : undefined;
+    case 'workflow/run-end': {
+      const status = asRunStatus(payload['status'], 'succeeded');
+      const error = textOf(payload['error']);
+      const totalCost = typeof payload['totalCost'] === 'number' ? payload['totalCost'] : undefined;
       const terminal = isWorkflowRunTerminal(status);
       return {
         ...state,
@@ -368,10 +347,7 @@ export function applyWorkflowRunEvent(
  * @category Harness UI
  * @memberOf module:for-angular/harness-ui/workflow
  */
-export function replayWorkflowRunEvents(
-  seed: WorkflowLiveRun,
-  events: WorkflowRunEvent[]
-): WorkflowLiveRun {
+export function replayWorkflowRunEvents(seed: WorkflowLiveRun, events: WorkflowRunEvent[]): WorkflowLiveRun {
   return events.reduce(applyWorkflowRunEvent, seed);
 }
 
@@ -387,10 +363,7 @@ export function replayWorkflowRunEvents(
  * @category Harness UI
  * @memberOf module:for-angular/harness-ui/workflow
  */
-export function mergeWorkflowRunView(
-  live: WorkflowLiveRun,
-  view: WorkflowRunView
-): WorkflowLiveRun {
+export function mergeWorkflowRunView(live: WorkflowLiveRun, view: WorkflowRunView): WorkflowLiveRun {
   const authoritative = blocksFromResults(view.results ?? []);
   const blocks = live.blocks.map((block) => {
     const match = authoritative.find((entry) => entry.nodeId === block.nodeId);
@@ -411,14 +384,8 @@ export function mergeWorkflowRunView(
     }
   }
   const status = isWorkflowRunTerminal(view.status) ? view.status : live.status;
-  const pendingNodeId =
-    status === "awaiting_human"
-      ? view.pendingNodeId ?? live.pendingNodeId
-      : undefined;
-  const pendingOptions =
-    status === "awaiting_human"
-      ? view.pendingOptions ?? live.pendingOptions
-      : undefined;
+  const pendingNodeId = status === 'awaiting_human' ? (view.pendingNodeId ?? live.pendingNodeId) : undefined;
+  const pendingOptions = status === 'awaiting_human' ? (view.pendingOptions ?? live.pendingOptions) : undefined;
   return {
     ...live,
     status,

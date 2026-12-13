@@ -18,7 +18,7 @@ export interface HarnessSessionTimestamps {
  */
 export interface HarnessSessionGroup<T> {
   /** Stable bucket id: `today`, `yesterday`, or `earlier`. */
-  id: "today" | "yesterday" | "earlier";
+  id: 'today' | 'yesterday' | 'earlier';
   /** Translation key for the group heading. */
   labelKey: string;
   /** Sessions in the bucket, most recent first. */
@@ -26,9 +26,9 @@ export interface HarnessSessionGroup<T> {
 }
 
 const LABEL_KEYS = {
-  today: "harness.sessions.today",
-  yesterday: "harness.sessions.yesterday",
-  earlier: "harness.sessions.earlier",
+  today: 'harness.sessions.today',
+  yesterday: 'harness.sessions.yesterday',
+  earlier: 'harness.sessions.earlier',
 } as const;
 
 function timestampOf(entry: HarnessSessionTimestamps): number {
@@ -39,11 +39,7 @@ function timestampOf(entry: HarnessSessionTimestamps): number {
 }
 
 function startOfDay(date: Date): number {
-  return new Date(
-    date.getFullYear(),
-    date.getMonth(),
-    date.getDate(),
-  ).getTime();
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
 }
 
 /**
@@ -61,12 +57,12 @@ function startOfDay(date: Date): number {
  */
 export function groupSessionsByRecency<T extends HarnessSessionTimestamps>(
   sessions: readonly T[],
-  now: Date = new Date(),
+  now: Date = new Date()
 ): readonly HarnessSessionGroup<T>[] {
   const todayStart = startOfDay(now);
   const yesterdayStart = todayStart - 24 * 60 * 60 * 1000;
 
-  const buckets: Record<HarnessSessionGroup<T>["id"], T[]> = {
+  const buckets: Record<HarnessSessionGroup<T>['id'], T[]> = {
     today: [],
     yesterday: [],
     earlier: [],
@@ -92,11 +88,7 @@ export function groupSessionsByRecency<T extends HarnessSessionTimestamps>(
     return tb - ta;
   };
 
-  const order: HarnessSessionGroup<T>["id"][] = [
-    "today",
-    "yesterday",
-    "earlier",
-  ];
+  const order: HarnessSessionGroup<T>['id'][] = ['today', 'yesterday', 'earlier'];
 
   return order
     .map((id) => ({

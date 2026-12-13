@@ -1,10 +1,5 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  input,
-  output,
-} from "@angular/core";
-import type { HarnessRailItem } from "../types";
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import type { HarnessRailItem } from '../types';
 
 /**
  * @description Primary navigation rail rendering a vertical list of items.
@@ -23,7 +18,7 @@ import type { HarnessRailItem } from "../types";
  * @category HarnessUI
  */
 @Component({
-  selector: "ngx-decaf-harness-rail",
+  selector: 'ngx-decaf-harness-rail',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -47,7 +42,7 @@ import type { HarnessRailItem } from "../types";
                   {{ item.label.charAt(0) }}
                 }
               </span>
-              @if (item.badge !== null && item.badge !== undefined && item.badge !== "") {
+              @if (item.badge !== null && item.badge !== undefined && item.badge !== '') {
                 <span class="harness-rail__badge">{{ item.badge }}</span>
               }
             </button>
@@ -70,8 +65,7 @@ import type { HarnessRailItem } from "../types";
         height: 100%;
         padding: var(--dcf-alias-space-2, 0.5rem) 0;
         background: var(--dcf-alias-surface-rail, Canvas);
-        border-right: 1px solid
-          var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 12%, transparent));
+        border-right: 1px solid var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 12%, transparent));
       }
       .harness-rail__list {
         display: flex;
@@ -104,10 +98,7 @@ import type { HarnessRailItem } from "../types";
           color 120ms ease;
       }
       .harness-rail__button:hover:not(:disabled) {
-        background: var(
-          --dcf-alias-surface-interactive-hover,
-          color-mix(in srgb, CanvasText 8%, transparent)
-        );
+        background: var(--dcf-alias-surface-interactive-hover, color-mix(in srgb, CanvasText 8%, transparent));
         color: var(--dcf-alias-text-primary, CanvasText);
       }
       .harness-rail__button:focus-visible {
@@ -115,10 +106,7 @@ import type { HarnessRailItem } from "../types";
         outline-offset: 2px;
       }
       .harness-rail__button.is-active {
-        background: var(
-          --dcf-alias-brand-soft,
-          color-mix(in srgb, Highlight 16%, transparent)
-        );
+        background: var(--dcf-alias-brand-soft, color-mix(in srgb, Highlight 16%, transparent));
         color: var(--dcf-alias-brand-primary, CanvasText);
       }
       .harness-rail__button:disabled {
@@ -167,7 +155,7 @@ export class HarnessRailComponent {
   /** Items rendered in the rail, in display order. */
   readonly items = input<readonly HarnessRailItem[]>([]);
   /** Accessible label applied to the rail navigation landmark. */
-  readonly label = input("Primary");
+  readonly label = input('Primary');
 
   /** Emits the item the user activated; disabled items are never emitted. */
   readonly itemActivated = output<HarnessRailItem>();

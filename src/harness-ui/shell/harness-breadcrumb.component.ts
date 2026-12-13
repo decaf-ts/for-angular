@@ -1,10 +1,5 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  input,
-  output,
-} from "@angular/core";
-import type { HarnessBreadcrumbItem } from "../types";
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import type { HarnessBreadcrumbItem } from '../types';
 
 /**
  * @description Breadcrumb trail rendering a sequence of navigation items.
@@ -24,7 +19,7 @@ import type { HarnessBreadcrumbItem } from "../types";
  * @category HarnessUI
  */
 @Component({
-  selector: "ngx-decaf-harness-breadcrumb",
+  selector: 'ngx-decaf-harness-breadcrumb',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -34,18 +29,11 @@ import type { HarnessBreadcrumbItem } from "../types";
           <li class="harness-breadcrumb__item">
             @if (!item.current && !last) {
               @if (item.href) {
-                <a
-                  class="harness-breadcrumb__link"
-                  [href]="item.href"
-                  (click)="select($event, item)"
-                  >{{ item.label }}</a
-                >
+                <a class="harness-breadcrumb__link" [href]="item.href" (click)="select($event, item)">{{
+                  item.label
+                }}</a>
               } @else {
-                <button
-                  type="button"
-                  class="harness-breadcrumb__link"
-                  (click)="select($event, item)"
-                >
+                <button type="button" class="harness-breadcrumb__link" (click)="select($event, item)">
                   {{ item.label }}
                 </button>
               }
@@ -99,10 +87,7 @@ import type { HarnessBreadcrumbItem } from "../types";
         cursor: pointer;
       }
       .harness-breadcrumb__link:hover {
-        background: var(
-          --dcf-alias-surface-interactive-hover,
-          color-mix(in srgb, CanvasText 8%, transparent)
-        );
+        background: var(--dcf-alias-surface-interactive-hover, color-mix(in srgb, CanvasText 8%, transparent));
         color: var(--dcf-alias-text-primary, CanvasText);
       }
       .harness-breadcrumb__link:focus-visible {
@@ -127,7 +112,7 @@ export class HarnessBreadcrumbComponent {
   /** Items rendered in the trail, in display order. */
   readonly items = input<readonly HarnessBreadcrumbItem[]>([]);
   /** Accessible label applied to the breadcrumb navigation landmark. */
-  readonly label = input("Breadcrumb");
+  readonly label = input('Breadcrumb');
 
   /** Emits the item the user selected. */
   readonly navigate = output<HarnessBreadcrumbItem>();

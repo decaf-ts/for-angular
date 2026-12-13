@@ -1,8 +1,4 @@
-import type {
-  AgenticRunEventFrame,
-  AgenticSessionEvent,
-  AgenticSessionMeta,
-} from "../api/types";
+import type { AgenticRunEventFrame, AgenticSessionEvent, AgenticSessionMeta } from '../api/types';
 
 /**
  * @description Kind of one rendered transcript entry.
@@ -10,12 +6,7 @@ import type {
  * @category Harness UI
  * @memberOf module:for-angular/harness-ui/studio
  */
-export type AgenticTranscriptKind =
-  | "message"
-  | "tool-call"
-  | "tool-result"
-  | "delegation"
-  | "status";
+export type AgenticTranscriptKind = 'message' | 'tool-call' | 'tool-result' | 'delegation' | 'status';
 
 /**
  * @description One display-ready entry in an agent conversation.
@@ -28,7 +19,7 @@ export type AgenticTranscriptKind =
 export interface AgenticTranscriptEntry {
   id: string;
   kind: AgenticTranscriptKind;
-  role?: "user" | "assistant" | "system" | "tool";
+  role?: 'user' | 'assistant' | 'system' | 'tool';
   text: string;
   name?: string;
   status?: string;
@@ -63,17 +54,17 @@ export interface AgenticFlatDelegation {
 }
 
 function textFromBlock(block: unknown): string {
-  if (!block || typeof block !== "object") return "";
+  if (!block || typeof block !== 'object') return '';
   const record = block as Record<string, unknown>;
-  const type = record["type"];
-  const text = record["text"];
-  if (typeof text === "string" && (type === "text" || type === undefined)) {
+  const type = record['type'];
+  const text = record['text'];
+  if (typeof text === 'string' && (type === 'text' || type === undefined)) {
     return text;
   }
-  if (record["content"] !== undefined) {
-    return contentText(record["content"]);
+  if (record['content'] !== undefined) {
+    return contentText(record['content']);
   }
-  return "";
+  return '';
 }
 
 /**
@@ -87,24 +78,24 @@ function textFromBlock(block: unknown): string {
  * @memberOf module:for-angular/harness-ui/studio
  */
 export function contentText(value: unknown): string {
-  if (typeof value === "string") return value;
+  if (typeof value === 'string') return value;
   if (Array.isArray(value)) {
     return value
       .map((block) => textFromBlock(block))
       .filter((part) => part.trim().length > 0)
-      .join("\n");
+      .join('\n');
   }
-  if (value && typeof value === "object") {
+  if (value && typeof value === 'object') {
     const record = value as Record<string, unknown>;
-    if (typeof record["text"] === "string") return record["text"];
-    if (record["content"] !== undefined) return contentText(record["content"]);
+    if (typeof record['text'] === 'string') return record['text'];
+    if (record['content'] !== undefined) return contentText(record['content']);
   }
-  return "";
+  return '';
 }
 
 function formatArguments(value: unknown): string {
-  if (value === undefined || value === null) return "";
-  if (typeof value === "string") return value;
+  if (value === undefined || value === null) return '';
+  if (typeof value === 'string') return value;
   try {
     return JSON.stringify(value);
   } catch {
@@ -112,12 +103,9 @@ function formatArguments(value: unknown): string {
   }
 }
 
-function stringField(
-  record: Record<string, unknown> | undefined,
-  field: string
-): string | undefined {
+function stringField(record: Record<string, unknown> | undefined, field: string): string | undefined {
   const value = record?.[field];
-  return typeof value === "string" && value.length > 0 ? value : undefined;
+  return typeof value === 'string' && value.length > 0 ? value : undefined;
 }
 
 /**
@@ -141,49 +129,36 @@ export function entryForEvent(
 ): AgenticTranscriptEntry | null {
   const data = payload ?? {};
   switch (type) {
-    case "user/message": {
+    case 'user/message': {
       const text = contentText(data);
-      return text.trim()
-        ? { id, kind: "message", role: "user", text }
-        : null;
+      return text.trim() ? { id, kind: 'message', role: 'user', text } : null;
     }
-    case "system/message": {
-      const text = contentText(data["message"]);
-      return text.trim()
-        ? { id, kind: "message", role: "system", text }
-        : null;
+    case 'system/message': {
+      const text = contentText(data['message']);
+      return text.trim() ? { id, kind: 'message', role: 'system', text } : null;
     }
-    case "assistant/message": {
-      const message = data["message"] as Record<string, unknown> | undefined;
-      const text = contentText(message?.["content"]);
-      return text.trim()
-        ? { id, kind: "message", role: "assistant", text }
-        : null;
+    case 'assistant/message': {
+      const message = data['message'] as Record<string, unknown> | undefined;
+      const text = contentText(message?.['content']);
+      return text.trim() ? { id, kind: 'message', role: 'assistant', text } : null;
     }
-    case "tool/call": {
-      const call = data["call"] as Record<string, unknown> | undefined;
-      const name =
-        stringField(call, "name") ?? stringField(data, "name") ?? "tool";
-      const args = data["arguments"] ?? call?.["arguments"];
+    case 'tool/call': {
+      const call = data['call'] as Record<string, unknown> | undefined;
+      const name = stringField(call, 'name') ?? stringField(data, 'name') ?? 'tool';
+      const args = data['arguments'] ?? call?.['arguments'];
       return {
         id,
-        kind: "tool-call",
+        kind: 'tool-call',
         name,
         text: formatArguments(args),
       };
     }
-    case "tool/result": {
-      const message = data["message"] as Record<string, unknown> | undefined;
-      const result = data["result"] as Record<string, unknown> | undefined;
-      const text = contentText(
-        message?.["content"] ?? result?.["content"] ?? data["content"]
-      );
-      const name =
-        stringField(message, "name") ??
-        stringField(result, "name") ??
-        stringField(data, "name") ??
-        "tool";
-      return { id, kind: "tool-result", name, text };
+    case 'tool/result': {
+      const message = data['message'] as Record<string, unknown> | undefined;
+      const result = data['result'] as Record<string, unknown> | undefined;
+      const text = contentText(message?.['content'] ?? result?.['content'] ?? data['content']);
+      const name = stringField(message, 'name') ?? stringField(result, 'name') ?? stringField(data, 'name') ?? 'tool';
+      return { id, kind: 'tool-result', name, text };
     }
     default:
       return null;
@@ -201,24 +176,22 @@ export function entryForEvent(
  * @category Harness UI
  * @memberOf module:for-angular/harness-ui/studio
  */
-export function entryFromFrame(
-  frame: AgenticRunEventFrame
-): AgenticTranscriptEntry | null {
+export function entryFromFrame(frame: AgenticRunEventFrame): AgenticTranscriptEntry | null {
   const id = `${frame.sessionId}:${frame.seq ?? frame.ts}`;
-  if (frame.type === "agentic/delegate") {
-    const label = stringField(frame.payload, "label") ?? frame.label;
-    const agentId = stringField(frame.payload, "agentId") ?? frame.agentId;
+  if (frame.type === 'agentic/delegate') {
+    const label = stringField(frame.payload, 'label') ?? frame.label;
+    const agentId = stringField(frame.payload, 'agentId') ?? frame.agentId;
     return {
       id,
-      kind: "delegation",
-      role: "assistant",
+      kind: 'delegation',
+      role: 'assistant',
       name: agentId,
       text: label,
     };
   }
-  if (frame.type === "agentic/child-end") {
-    const status = stringField(frame.payload, "status") ?? "done";
-    return { id, kind: "status", status, text: status };
+  if (frame.type === 'agentic/child-end') {
+    const status = stringField(frame.payload, 'status') ?? 'done';
+    return { id, kind: 'status', status, text: status };
   }
   return entryForEvent(frame.type, frame.payload, id);
 }
@@ -231,9 +204,7 @@ export function entryFromFrame(
  * @category Harness UI
  * @memberOf module:for-angular/harness-ui/studio
  */
-export function entryFromSessionEvent(
-  event: AgenticSessionEvent
-): AgenticTranscriptEntry | null {
+export function entryFromSessionEvent(event: AgenticSessionEvent): AgenticTranscriptEntry | null {
   return entryForEvent(event.type, event.payload, event.id);
 }
 
@@ -247,25 +218,19 @@ export function entryFromSessionEvent(
  * @category Harness UI
  * @memberOf module:for-angular/harness-ui/studio
  */
-export function buildDelegationTree(
-  sessions: readonly AgenticSessionMeta[]
-): AgenticDelegationNode[] {
+export function buildDelegationTree(sessions: readonly AgenticSessionMeta[]): AgenticDelegationNode[] {
   const nodes = new Map<string, AgenticDelegationNode>();
   for (const session of sessions) {
     nodes.set(session.sessionId, { ...session, children: [] });
   }
   const roots: AgenticDelegationNode[] = [];
   for (const node of nodes.values()) {
-    const parent = node.parentSessionId
-      ? nodes.get(node.parentSessionId)
-      : undefined;
+    const parent = node.parentSessionId ? nodes.get(node.parentSessionId) : undefined;
     if (parent) parent.children.push(node);
     else roots.push(node);
   }
   const sortLevel = (list: AgenticDelegationNode[]): void => {
-    list.sort(
-      (a, b) => a.depth - b.depth || a.label.localeCompare(b.label)
-    );
+    list.sort((a, b) => a.depth - b.depth || a.label.localeCompare(b.label));
     for (const node of list) sortLevel(node.children);
   };
   sortLevel(roots);
@@ -280,14 +245,9 @@ export function buildDelegationTree(
  * @category Harness UI
  * @memberOf module:for-angular/harness-ui/studio
  */
-export function flattenDelegations(
-  roots: readonly AgenticDelegationNode[]
-): AgenticFlatDelegation[] {
+export function flattenDelegations(roots: readonly AgenticDelegationNode[]): AgenticFlatDelegation[] {
   const out: AgenticFlatDelegation[] = [];
-  const walk = (
-    list: readonly AgenticDelegationNode[],
-    level: number
-  ): void => {
+  const walk = (list: readonly AgenticDelegationNode[], level: number): void => {
     for (const node of list) {
       out.push({
         sessionId: node.sessionId,

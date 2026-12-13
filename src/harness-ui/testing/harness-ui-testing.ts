@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { Component, EventEmitter, Input, Output, Provider, Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import axe from 'axe-core';
 import { of } from 'rxjs';
@@ -1090,7 +1090,10 @@ export function createFakeHarnessApi(overrides: Partial<Record<HarnessApiMethod,
  */
 export function harnessTestProviders(api: FakeHarnessApi): Provider[] {
   // Components reachable from the harness pages inject NgxRouterService,
-  // which requires Router and ActivatedRoute; provide inert stand-ins.
+  // which requires Router and ActivatedRoute. `Router` stays the real
+  // `providedIn: 'root'` instance so `provideRouter`-based specs route for
+  // real; `ActivatedRoute` has no root provider, so a routeless stand-in
+  // supplies the param maps pages subscribe to.
   const routeStub = {
     snapshot: {
       params: {},
@@ -1098,25 +1101,10 @@ export function harnessTestProviders(api: FakeHarnessApi): Provider[] {
       paramMap: convertToParamMap({}),
       queryParamMap: convertToParamMap({}),
     },
-  };
-  const routerStub = {
-    url: '/',
-    events: of(),
-    // `provideRouter`'s `rootRoute` factory reads `inject(Router).routerState.root`.
-    routerState: { root: {} },
-    currentNavigation: (): null => null,
-    getCurrentNavigation: (): null => null,
-    navigate: (): Promise<boolean> => Promise.resolve(true),
-    navigateByUrl: (): Promise<boolean> => Promise.resolve(true),
-    // `RouterLink` derives an anchor href from these two, so specs can assert it.
-    createUrlTree: (commands: unknown[] = []): { url: string } => {
-      const path = commands.map((command) => String(command)).join('/');
-      return { url: path.startsWith('/') ? path : `/${path}` };
-    },
-    serializeUrl: (tree: { url: string }): string => tree.url,
+    paramMap: of(convertToParamMap({})),
+    queryParamMap: of(convertToParamMap({})),
   };
   return [
-    { provide: Router, useValue: routerStub },
     { provide: ActivatedRoute, useValue: routeStub },
     { provide: HarnessUiApi, useValue: api },
     { provide: TranslateService, useValue: createTranslateStub() },

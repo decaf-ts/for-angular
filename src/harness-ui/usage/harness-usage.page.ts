@@ -1,17 +1,12 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  input,
-} from "@angular/core";
-import { DcfTranslatePipe } from "@decaf-ts/for-angular";
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { DcfTranslatePipe } from '@decaf-ts/for-angular';
 import type {
   HarnessContributionCatalogLike,
   HarnessCostRow,
   HarnessCostTotals,
   HarnessUsageWidget,
-} from "../ai/types";
-import { collectUsageWidgets, summarizeCostRows } from "../ai/types";
+} from '../ai/types';
+import { collectUsageWidgets, summarizeCostRows } from '../ai/types';
 
 let nextUsageId = 0;
 
@@ -37,7 +32,7 @@ let nextUsageId = 0;
  * @category Harness UI
  */
 @Component({
-  selector: "ngx-decaf-harness-usage-page",
+  selector: 'ngx-decaf-harness-usage-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DcfTranslatePipe],
@@ -46,15 +41,15 @@ let nextUsageId = 0;
       <header class="harness-ai-page__header">
         <div class="harness-ai-page__heading">
           <h2 class="harness-ai-page__title" [id]="headingId">
-            {{ "harness.ai.usage.title" | translate }}
+            {{ 'harness.ai.usage.title' | translate }}
           </h2>
           <p class="harness-ai-page__subtitle">
-            {{ "harness.ai.usage.subtitle" | translate }}
+            {{ 'harness.ai.usage.subtitle' | translate }}
           </p>
         </div>
         <span class="harness-ai-page__count">
           <span class="harness-ai-visually-hidden">
-            {{ "harness.ai.usage.calls" | translate }}
+            {{ 'harness.ai.usage.calls' | translate }}
           </span>
           {{ rows().length }}
         </span>
@@ -62,7 +57,7 @@ let nextUsageId = 0;
 
       @if (loading()) {
         <p class="harness-ai-status" role="status">
-          {{ "harness.ai.usage.loading" | translate }}
+          {{ 'harness.ai.usage.loading' | translate }}
         </p>
       }
 
@@ -81,15 +76,15 @@ let nextUsageId = 0;
                 </p>
                 <dl class="harness-ai-total__stats">
                   <div>
-                    <dt>{{ "harness.ai.usage.calls" | translate }}</dt>
+                    <dt>{{ 'harness.ai.usage.calls' | translate }}</dt>
                     <dd>{{ formatNumber(total.calls) }}</dd>
                   </div>
                   <div>
-                    <dt>{{ "harness.ai.usage.inputTokens" | translate }}</dt>
+                    <dt>{{ 'harness.ai.usage.inputTokens' | translate }}</dt>
                     <dd>{{ formatNumber(total.inputTokens) }}</dd>
                   </div>
                   <div>
-                    <dt>{{ "harness.ai.usage.outputTokens" | translate }}</dt>
+                    <dt>{{ 'harness.ai.usage.outputTokens' | translate }}</dt>
                     <dd>{{ formatNumber(total.outputTokens) }}</dd>
                   </div>
                 </dl>
@@ -100,12 +95,9 @@ let nextUsageId = 0;
       }
 
       @if (widgets().length) {
-        <section
-          class="harness-ai-widgets"
-          [attr.aria-labelledby]="widgetsHeadingId"
-        >
+        <section class="harness-ai-widgets" [attr.aria-labelledby]="widgetsHeadingId">
           <h3 class="harness-ai-widgets__title" [id]="widgetsHeadingId">
-            {{ "harness.ai.usage.widgets" | translate }}
+            {{ 'harness.ai.usage.widgets' | translate }}
           </h3>
           <ul class="harness-ai-chips" role="list">
             @for (widget of widgets(); track widget.id) {
@@ -119,7 +111,7 @@ let nextUsageId = 0;
 
       @if (rows().length === 0 && !loading() && !error()) {
         <p class="harness-ai-empty" role="status">
-          {{ "harness.ai.usage.empty" | translate }}
+          {{ 'harness.ai.usage.empty' | translate }}
         </p>
       } @else if (rows().length) {
         <div
@@ -130,30 +122,32 @@ let nextUsageId = 0;
         >
           <table class="harness-ai-table">
             <caption class="harness-ai-visually-hidden">
-              {{ "harness.ai.usage.tableCaption" | translate }}
+              {{
+                'harness.ai.usage.tableCaption' | translate
+              }}
             </caption>
             <thead>
               <tr>
-                <th scope="col">{{ "harness.ai.usage.createdAt" | translate }}</th>
-                <th scope="col">{{ "harness.ai.usage.provider" | translate }}</th>
-                <th scope="col">{{ "harness.ai.usage.model" | translate }}</th>
-                <th scope="col">{{ "harness.ai.usage.project" | translate }}</th>
-                <th scope="col">{{ "harness.ai.usage.task" | translate }}</th>
-                <th scope="col">{{ "harness.ai.usage.agent" | translate }}</th>
+                <th scope="col">{{ 'harness.ai.usage.createdAt' | translate }}</th>
+                <th scope="col">{{ 'harness.ai.usage.provider' | translate }}</th>
+                <th scope="col">{{ 'harness.ai.usage.model' | translate }}</th>
+                <th scope="col">{{ 'harness.ai.usage.project' | translate }}</th>
+                <th scope="col">{{ 'harness.ai.usage.task' | translate }}</th>
+                <th scope="col">{{ 'harness.ai.usage.agent' | translate }}</th>
                 <th scope="col" class="harness-ai-col-secondary">
-                  {{ "harness.ai.usage.run" | translate }}
+                  {{ 'harness.ai.usage.run' | translate }}
                 </th>
                 <th scope="col" class="harness-ai-col-secondary">
-                  {{ "harness.ai.usage.session" | translate }}
+                  {{ 'harness.ai.usage.session' | translate }}
                 </th>
                 <th scope="col" class="harness-ai-num">
-                  {{ "harness.ai.usage.inputTokens" | translate }}
+                  {{ 'harness.ai.usage.inputTokens' | translate }}
                 </th>
                 <th scope="col" class="harness-ai-num">
-                  {{ "harness.ai.usage.outputTokens" | translate }}
+                  {{ 'harness.ai.usage.outputTokens' | translate }}
                 </th>
                 <th scope="col" class="harness-ai-num">
-                  {{ "harness.ai.usage.cost" | translate }}
+                  {{ 'harness.ai.usage.cost' | translate }}
                 </th>
               </tr>
             </thead>
@@ -163,12 +157,12 @@ let nextUsageId = 0;
                   <td>{{ formatTimestamp(row.createdAt) }}</td>
                   <td>{{ row.provider }}</td>
                   <td>{{ row.model }}</td>
-                  <td>{{ row.projectId || "—" }}</td>
-                  <td>{{ row.taskId || "—" }}</td>
-                  <td>{{ row.agentId || "—" }}</td>
-                  <td class="harness-ai-col-secondary">{{ row.runId || "—" }}</td>
+                  <td>{{ row.projectId || '—' }}</td>
+                  <td>{{ row.taskId || '—' }}</td>
+                  <td>{{ row.agentId || '—' }}</td>
+                  <td class="harness-ai-col-secondary">{{ row.runId || '—' }}</td>
                   <td class="harness-ai-col-secondary">
-                    {{ row.sessionId || "—" }}
+                    {{ row.sessionId || '—' }}
                   </td>
                   <td class="harness-ai-num">
                     {{ formatNumber(row.inputTokens) }}
@@ -422,14 +416,10 @@ export class HarnessUsagePage {
   readonly error = input<string | null>(null);
 
   /** Per-currency totals derived from {@link HarnessUsagePage.rows}. */
-  readonly totals = computed<HarnessCostTotals[]>(() =>
-    summarizeCostRows(this.rows()),
-  );
+  readonly totals = computed<HarnessCostTotals[]>(() => summarizeCostRows(this.rows()));
 
   /** Normalized, deduplicated usage widgets sorted for display. */
-  readonly widgets = computed<HarnessUsageWidget[]>(() =>
-    collectUsageWidgets(this.catalog(), this.usageWidgets()),
-  );
+  readonly widgets = computed<HarnessUsageWidget[]>(() => collectUsageWidgets(this.catalog(), this.usageWidgets()));
 
   /**
    * @description Format an integer-ish count for display.
@@ -451,11 +441,11 @@ export class HarnessUsagePage {
     const amount = Number.isFinite(value) ? value : 0;
     try {
       return new Intl.NumberFormat(undefined, {
-        style: "currency",
-        currency: currency || "USD",
+        style: 'currency',
+        currency: currency || 'USD',
       }).format(amount);
     } catch {
-      return `${amount.toFixed(2)} ${currency || "USD"}`;
+      return `${amount.toFixed(2)} ${currency || 'USD'}`;
     }
   }
 
@@ -467,10 +457,10 @@ export class HarnessUsagePage {
    */
   formatTimestamp(value: number | string | Date): string {
     const date = value instanceof Date ? value : new Date(value);
-    if (Number.isNaN(date.getTime())) return "—";
+    if (Number.isNaN(date.getTime())) return '—';
     return new Intl.DateTimeFormat(undefined, {
-      dateStyle: "medium",
-      timeStyle: "short",
+      dateStyle: 'medium',
+      timeStyle: 'short',
     }).format(date);
   }
 }

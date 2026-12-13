@@ -1,6 +1,6 @@
-import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { Subject, of, throwError } from "rxjs";
-import { HarnessWorkflowCanvas } from "@decaf-ts/for-angular/harness-ui";
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Subject, of, throwError } from 'rxjs';
+import { HarnessWorkflowCanvas } from '@decaf-ts/for-angular/harness-ui';
 import {
   agentProfileView,
   buttonByText,
@@ -12,39 +12,40 @@ import {
   normalizeText,
   settleFixture,
   workflowBlock,
+  workflowRunEvent,
   workflowRunView,
   workflowValidation,
   workflowVersion,
   workflowView,
-} from "../testing/harness-ui-testing";
+} from '../testing/harness-ui-testing';
 
 function workflowBody(): ReturnType<typeof workflowView> {
   return workflowView({
-    id: "wf-1",
-    name: "Release gate",
+    id: 'wf-1',
+    name: 'Release gate',
     publishedRevision: 2,
     document: {
       nodes: [
-        workflowBlock("trigger", "trigger"),
-        workflowBlock("llm", "llm", {
-          prompt: "Summarise {{input}}",
-          provider: "deepseek",
-          model: "deepseek-chat",
+        workflowBlock('trigger', 'trigger'),
+        workflowBlock('llm', 'llm', {
+          prompt: 'Summarise {{input}}',
+          provider: 'deepseek',
+          model: 'deepseek-chat',
         }),
-        workflowBlock("human", "human", { options: ["approve", "reject"] }),
-        workflowBlock("notify", "notify", { message: "{{last}}" }),
+        workflowBlock('human', 'human', { options: ['approve', 'reject'] }),
+        workflowBlock('notify', 'notify', { message: '{{last}}' }),
       ],
       edges: [
-        { from: "trigger", to: "llm" },
-        { from: "llm", to: "human" },
-        { from: "human", to: "notify" },
+        { from: 'trigger', to: 'llm' },
+        { from: 'llm', to: 'human' },
+        { from: 'human', to: 'notify' },
       ],
-      entry: "trigger",
+      entry: 'trigger',
     },
   });
 }
 
-describe("HarnessWorkflowCanvas", () => {
+describe('HarnessWorkflowCanvas', () => {
   let api: ReturnType<typeof createFakeHarnessApi>;
 
   beforeEach(() => {
@@ -63,123 +64,133 @@ describe("HarnessWorkflowCanvas", () => {
     return mountHarness(HarnessWorkflowCanvas, {});
   }
 
-  async function selectFirst(
-    fixture: ComponentFixture<HarnessWorkflowCanvas>
-  ): Promise<void> {
+  async function selectFirst(fixture: ComponentFixture<HarnessWorkflowCanvas>): Promise<void> {
     fixture.componentInstance.select(workflowBody());
     await settleFixture(fixture);
   }
 
-  it("shows the loading state while the workflow list is in flight", async () => {
+  it('shows the loading state while the workflow list is in flight', async () => {
     const pending = new Subject<never>();
     api.workflows.mockReturnValue(pending.asObservable());
 
     const fixture = mount();
-    const section = harnessRoot(fixture).querySelector(
-      ".harness-workflow"
-    ) as HTMLElement;
+    const section = harnessRoot(fixture).querySelector('.harness-workflow') as HTMLElement;
 
     expect(fixture.componentInstance.loading()).toBe(true);
-    expect(section.getAttribute("aria-busy")).toBe("true");
+    expect(section.getAttribute('aria-busy')).toBe('true');
     expect(api.workflows).toHaveBeenCalledTimes(1);
     expect(api.agents).toHaveBeenCalledTimes(1);
   });
 
-  it("renders the error state when the workflow list fails", async () => {
-    api.workflows.mockReturnValue(
-      throwError(() => ({ status: 500, error: "kernel panic" }))
-    );
+  it('renders the error state when the workflow list fails', async () => {
+    api.workflows.mockReturnValue(throwError(() => ({ status: 500, error: 'kernel panic' })));
 
     const fixture = mount();
-    const alert = harnessRoot(fixture).querySelector(
-      ".harness-workflow__alert"
-    ) as HTMLElement;
+    const alert = harnessRoot(fixture).querySelector('.harness-workflow__alert') as HTMLElement;
 
-    expect(alert.getAttribute("role")).toBe("alert");
-    expect(normalizeText(alert.textContent)).toContain("kernel panic");
+    expect(alert.getAttribute('role')).toBe('alert');
+    expect(normalizeText(alert.textContent)).toContain('kernel panic');
   });
 
-  it("renders workflow chips and selects one into the editor", async () => {
+  it('renders workflow chips and selects one into the editor', async () => {
     api.workflows.mockReturnValue(of([workflowBody()]));
     const fixture = mount();
 
-    const chip = harnessRoot(fixture).querySelector(
-      ".harness-workflow__chip"
-    ) as HTMLButtonElement;
-    expect(normalizeText(chip.textContent)).toContain("Release gate");
-    expect(normalizeText(chip.textContent)).toContain("v2 · deterministic");
+    const chip = harnessRoot(fixture).querySelector('.harness-workflow__chip') as HTMLButtonElement;
+    expect(normalizeText(chip.textContent)).toContain('Release gate');
+    expect(normalizeText(chip.textContent)).toContain('v2 · deterministic');
 
     chip.click();
     await settleFixture(fixture);
 
-    expect(fixture.componentInstance.selected()?.id).toBe("wf-1");
+    expect(fixture.componentInstance.selected()?.id).toBe('wf-1');
     expect(fixture.componentInstance.doc().nodes).toHaveLength(4);
     expect(
-      (harnessRoot(fixture).querySelector(
-        ".harness-workflow__input[type='text']"
-      ) as HTMLInputElement).value
-    ).toBe("Release gate");
+      (harnessRoot(fixture).querySelector(".harness-workflow__input[type='text']") as HTMLInputElement).value
+    ).toBe('Release gate');
   });
 
-  it("derives and renders the mix badge as blocks are added", async () => {
+  it('renders the workflow meta line with node/gate counts and the declared cap', async () => {
+    const capped = workflowView({
+      id: 'wf-meta',
+      name: 'Capped flow',
+      document: {
+        nodes: [
+          workflowBlock('trigger', 'trigger'),
+          workflowBlock('llm', 'llm'),
+          workflowBlock('human', 'human', { options: ['approve'] }),
+          workflowBlock('notify', 'notify'),
+        ],
+        edges: [],
+        entry: 'trigger',
+        variables: { cap: 25 },
+      },
+    });
+    api.workflows.mockReturnValue(of([capped]));
     const fixture = mount();
-    const mix = harnessRoot(fixture).querySelector(
-      ".harness-workflow__mix"
-    ) as HTMLElement;
+    fixture.componentInstance.select(capped);
+    await settleFixture(fixture);
 
-    expect(mix.dataset["mix"]).toBe("deterministic");
+    const meta = harnessRoot(fixture).querySelector('[data-testid="workflow-meta"]') as HTMLElement;
+    expect(meta).toBeTruthy();
+    const text = normalizeText(meta.textContent);
+    expect(text).toContain('4');
+    expect(text).toContain('1');
+    expect(text).toContain('harness.workflow.meta.nodes');
+    expect(text).toContain('harness.workflow.meta.gates');
 
-    (
-      harnessRoot(fixture).querySelector(
-        '[data-block-kind="llm"]'
-      ) as HTMLButtonElement
-    ).click();
+    const cap = harnessRoot(fixture).querySelector('[data-testid="workflow-meta-cap"]') as HTMLElement;
+    expect(cap).toBeTruthy();
+    expect(normalizeText(cap.textContent)).toContain('$25.00');
+  });
+
+  it('omits the cap line when no cap is declared', async () => {
+    api.workflows.mockReturnValue(of([workflowBody()]));
+    const fixture = mount();
+    await selectFirst(fixture);
+
+    expect(harnessRoot(fixture).querySelector('[data-testid="workflow-meta"]')).toBeTruthy();
+    expect(harnessRoot(fixture).querySelector('[data-testid="workflow-meta-cap"]')).toBeNull();
+  });
+
+  it('derives and renders the mix badge as blocks are added', async () => {
+    const fixture = mount();
+    const mix = harnessRoot(fixture).querySelector('.harness-workflow__mix') as HTMLElement;
+
+    expect(mix.dataset['mix']).toBe('deterministic');
+
+    (harnessRoot(fixture).querySelector('[data-block-kind="llm"]') as HTMLButtonElement).click();
     fixture.detectChanges();
 
-    expect(fixture.componentInstance.mix().badge).toBe("mixed");
-    expect(
-      (harnessRoot(fixture).querySelector(".harness-workflow__mix") as HTMLElement)
-        .dataset["mix"]
-    ).toBe("mixed");
+    expect(fixture.componentInstance.mix().badge).toBe('mixed');
+    expect((harnessRoot(fixture).querySelector('.harness-workflow__mix') as HTMLElement).dataset['mix']).toBe('mixed');
   });
 
-  it("adds a block from the palette and removes it through the inspector", async () => {
+  it('adds a block from the palette and removes it through the inspector', async () => {
     const fixture = mount();
     const before = fixture.componentInstance.doc().nodes.length;
 
-    (
-      harnessRoot(fixture).querySelector(
-        '[data-block-kind="command"]'
-      ) as HTMLButtonElement
-    ).click();
+    (harnessRoot(fixture).querySelector('[data-block-kind="command"]') as HTMLButtonElement).click();
     fixture.detectChanges();
 
     const doc = fixture.componentInstance.doc();
     expect(doc.nodes).toHaveLength(before + 1);
     const added = doc.nodes[doc.nodes.length - 1];
-    expect(added.kind).toBe("command");
+    expect(added.kind).toBe('command');
     expect(fixture.componentInstance.selectedNodeId()).toBe(added.id);
-    expect(
-      harnessRoot(fixture).querySelectorAll(".harness-workflow__node")
-    ).toHaveLength(before + 1);
+    expect(harnessRoot(fixture).querySelectorAll('.harness-workflow__node')).toHaveLength(before + 1);
 
-    (
-      harnessRoot(fixture).querySelector(
-        ".harness-inspector__remove"
-      ) as HTMLButtonElement
-    ).click();
+    (harnessRoot(fixture).querySelector('.harness-inspector__remove') as HTMLButtonElement).click();
     fixture.detectChanges();
 
     expect(fixture.componentInstance.doc().nodes).toHaveLength(before);
-    expect(
-      fixture.componentInstance.doc().nodes.find((node) => node.id === added.id)
-    ).toBeUndefined();
+    expect(fixture.componentInstance.doc().nodes.find((node) => node.id === added.id)).toBeUndefined();
   });
 
-  it("adds and removes an edge between blocks", async () => {
+  it('adds and removes an edge between blocks', async () => {
     const fixture = mount();
-    fixture.componentInstance.addBlock("llm");
-    fixture.componentInstance.addBlock("notify");
+    fixture.componentInstance.addBlock('llm');
+    fixture.componentInstance.addBlock('notify');
     fixture.detectChanges();
 
     const ids = fixture.componentInstance.doc().nodes.map((node) => node.id);
@@ -190,26 +201,20 @@ describe("HarnessWorkflowCanvas", () => {
     fixture.componentInstance.edgeTo.set(to);
     fixture.detectChanges();
 
-    buttonByText(fixture, "harness.workflow.edges.add")!.click();
+    buttonByText(fixture, 'harness.workflow.edges.add')!.click();
     fixture.detectChanges();
 
     expect(fixture.componentInstance.doc().edges).toEqual([{ from, to }]);
-    const edgeItem = harnessRoot(fixture).querySelector(
-      ".harness-workflow__edge"
-    ) as HTMLElement;
+    const edgeItem = harnessRoot(fixture).querySelector('.harness-workflow__edge') as HTMLElement;
     expect(normalizeText(edgeItem.textContent)).toContain(`${from} → ${to}`);
 
-    (
-      harnessRoot(fixture).querySelector(
-        ".harness-workflow__link"
-      ) as HTMLButtonElement
-    ).click();
+    (harnessRoot(fixture).querySelector('.harness-workflow__link') as HTMLButtonElement).click();
     fixture.detectChanges();
 
     expect(fixture.componentInstance.doc().edges).toEqual([]);
   });
 
-  it("renders validation issues and the valid state", async () => {
+  it('renders validation issues and the valid state', async () => {
     api.workflows.mockReturnValue(of([workflowBody()]));
     const fixture = mount();
     await selectFirst(fixture);
@@ -220,163 +225,551 @@ describe("HarnessWorkflowCanvas", () => {
           valid: false,
           issues: [
             {
-              code: "trigger.missing",
-              message: "A workflow requires exactly one trigger block",
+              code: 'trigger.missing',
+              message: 'A workflow requires exactly one trigger block',
             },
           ],
         })
       )
     );
-    buttonByText(fixture, "harness.workflow.action.validate")!.click();
+    buttonByText(fixture, 'harness.workflow.action.validate')!.click();
     fixture.detectChanges();
 
-    const invalid = harnessRoot(fixture).querySelector(
-      ".harness-workflow__validation"
-    ) as HTMLElement;
-    expect(invalid.dataset["valid"]).toBe("false");
-    expect(normalizeText(invalid.textContent)).toContain(
-      "harness.workflow.validation.invalid"
-    );
-    expect(normalizeText(invalid.textContent)).toContain(
-      "A workflow requires exactly one trigger block"
-    );
+    const invalid = harnessRoot(fixture).querySelector('.harness-workflow__validation') as HTMLElement;
+    expect(invalid.dataset['valid']).toBe('false');
+    expect(normalizeText(invalid.textContent)).toContain('harness.workflow.validation.invalid');
+    expect(normalizeText(invalid.textContent)).toContain('A workflow requires exactly one trigger block');
 
     api.validateWorkflowDocument.mockReturnValue(of(workflowValidation()));
-    buttonByText(fixture, "harness.workflow.action.validate")!.click();
+    buttonByText(fixture, 'harness.workflow.action.validate')!.click();
     fixture.detectChanges();
-    expect(
-      (harnessRoot(fixture).querySelector(
-        ".harness-workflow__validation"
-      ) as HTMLElement).dataset["valid"]
-    ).toBe("true");
+    expect((harnessRoot(fixture).querySelector('.harness-workflow__validation') as HTMLElement).dataset['valid']).toBe(
+      'true'
+    );
   });
 
-  it("runs the workflow, renders per-block costs, and resumes the gate", async () => {
+  function byTestId(fixture: ComponentFixture<HarnessWorkflowCanvas>, testId: string): HTMLElement | null {
+    return harnessRoot(fixture).querySelector(`[data-testid="${testId}"]`) as HTMLElement | null;
+  }
+
+  type StreamOptions = {
+    signal: AbortSignal;
+    onEvent: (event: ReturnType<typeof workflowRunEvent>) => void;
+    onOpen?: () => void;
+    onError?: (error: unknown) => void;
+    onClose?: () => void;
+  };
+
+  function captureStream(): { current: StreamOptions | undefined } {
+    const captured: { current: StreamOptions | undefined } = {
+      current: undefined,
+    };
+    api.streamWorkflowRun.mockImplementation((_runId: string, options: StreamOptions) => {
+      captured.current = options;
+      return new Promise<void>(() => undefined);
+    });
+    return captured;
+  }
+
+  async function settleLive(fixture: ComponentFixture<HarnessWorkflowCanvas>): Promise<void> {
+    await Promise.resolve();
+    await Promise.resolve();
+    fixture.detectChanges();
+  }
+
+  async function startRun(
+    fixture: ComponentFixture<HarnessWorkflowCanvas>,
+    run = workflowRunView({
+      id: 'run-1',
+      workflowId: 'wf-1',
+      status: 'running',
+      startedAt: Date.now() - 5000,
+    })
+  ): Promise<void> {
+    api.runWorkflow.mockReturnValue(of(run));
+    (harnessRoot(fixture).querySelector('[data-testid="workflow-run-start"]') as HTMLButtonElement).click();
+    await settleLive(fixture);
+  }
+
+  it('starts the run with wait:false and renders the live run id, status, and elapsed time', async () => {
     api.workflows.mockReturnValue(of([workflowBody()]));
     const fixture = mount();
     await selectFirst(fixture);
+    const stream = captureStream();
 
-    const paused = workflowRunView({
-      id: "run-1",
-      workflowId: "wf-1",
-      status: "awaiting_human",
-      pendingNodeId: "human",
-      pendingOptions: ["approve", "reject"],
-      totalCost: 0.25,
-      results: [
-        { nodeId: "trigger", kind: "trigger", status: "succeeded" },
-        { nodeId: "llm", kind: "llm", status: "succeeded", cost: { totalCost: 0.25, inputCost: 0.1, outputCost: 0.15, currency: "USD", inputTokens: 100, outputTokens: 50, calls: 1, priceKnown: true } },
-        { nodeId: "human", kind: "human", status: "awaiting_human" },
-      ],
-      costByBlock: {},
+    await startRun(fixture);
+
+    expect(api.runWorkflow).toHaveBeenCalledWith('wf-1', {
+      input: '',
+      wait: false,
     });
-    api.runWorkflow.mockReturnValue(of(paused));
+    expect(api.streamWorkflowRun).toHaveBeenCalledWith('run-1', expect.objectContaining({ signal: expect.anything() }));
+    expect(stream.current).toBeDefined();
 
-    buttonByText(fixture, "harness.workflow.run.start")!.click();
+    expect(normalizeText(byTestId(fixture, 'workflow-run-id')?.textContent)).toBe('run-1');
+    expect(byTestId(fixture, 'workflow-run-status')?.dataset['status']).toBe('running');
+    expect(byTestId(fixture, 'workflow-run-live')).not.toBeNull();
+    expect(byTestId(fixture, 'workflow-run-elapsed')).not.toBeNull();
+  });
+
+  it('applies streamed block statuses, chunks, and logs to the live detail', async () => {
+    api.workflows.mockReturnValue(of([workflowBody()]));
+    const fixture = mount();
+    await selectFirst(fixture);
+    const stream = captureStream();
+    await startRun(fixture);
+
+    stream.current!.onEvent(
+      workflowRunEvent({
+        seq: 1,
+        type: 'workflow/block-start',
+        blockId: 'trigger',
+        payload: { nodeId: 'trigger', kind: 'trigger' },
+      })
+    );
+    stream.current!.onEvent(
+      workflowRunEvent({
+        seq: 2,
+        type: 'workflow/block-end',
+        blockId: 'trigger',
+        payload: { nodeId: 'trigger', status: 'succeeded', output: 'go' },
+      })
+    );
+    stream.current!.onEvent(
+      workflowRunEvent({
+        seq: 3,
+        type: 'workflow/block-start',
+        blockId: 'llm',
+        payload: { nodeId: 'llm', kind: 'llm' },
+      })
+    );
+    stream.current!.onEvent(
+      workflowRunEvent({
+        seq: 4,
+        type: 'workflow/chunk',
+        blockId: 'llm',
+        payload: { nodeId: 'llm', text: 'Partial ' },
+      })
+    );
+    stream.current!.onEvent(
+      workflowRunEvent({
+        seq: 5,
+        type: 'workflow/chunk',
+        blockId: 'llm',
+        payload: { nodeId: 'llm', text: 'answer' },
+      })
+    );
+    stream.current!.onEvent(
+      workflowRunEvent({
+        seq: 6,
+        type: 'workflow/log',
+        blockId: 'llm',
+        payload: { nodeId: 'llm', message: 'thinking hard' },
+      })
+    );
     fixture.detectChanges();
 
-    expect(api.runWorkflow).toHaveBeenCalledWith("wf-1", { input: "" });
-    const gate = harnessRoot(fixture).querySelector(
-      ".harness-workflow__gate"
-    ) as HTMLElement;
-    expect(gate.getAttribute("role")).toBe("group");
-    expect(normalizeText(gate.textContent)).toContain("human");
+    expect(byTestId(fixture, 'workflow-block-trigger')?.dataset['status']).toBe('succeeded');
+    expect(byTestId(fixture, 'workflow-block-llm')?.dataset['status']).toBe('running');
+    expect(normalizeText(byTestId(fixture, 'workflow-log-output-llm')?.textContent)).toContain('Partial answer');
+    expect(normalizeText(harnessRoot(fixture).textContent)).toContain('thinking hard');
+  });
 
-    const rows = Array.from(
-      harnessRoot(fixture).querySelectorAll(".harness-workflow__costs tbody tr")
+  it('cancels a live run through cancelWorkflowRun and reaches cancelled', async () => {
+    api.workflows.mockReturnValue(of([workflowBody()]));
+    const fixture = mount();
+    await selectFirst(fixture);
+    const stream = captureStream();
+    await startRun(fixture);
+
+    stream.current!.onEvent(
+      workflowRunEvent({
+        seq: 1,
+        type: 'workflow/block-start',
+        blockId: 'llm',
+        payload: { nodeId: 'llm', kind: 'llm' },
+      })
     );
-    expect(rows).toHaveLength(3);
-    expect(normalizeText(rows[1].textContent)).toContain("llm");
-    expect(normalizeText(rows[1].textContent)).toContain("0.25");
+    fixture.detectChanges();
+
+    const cancelled = workflowRunView({
+      id: 'run-1',
+      workflowId: 'wf-1',
+      status: 'cancelled',
+      startedAt: Date.now() - 4000,
+      finishedAt: Date.now(),
+    });
+    api.cancelWorkflowRun.mockReturnValue(of({ runId: 'run-1', cancelled: true, status: 'cancelled' as const }));
+    api.workflowRun.mockReturnValue(of(cancelled));
+
+    (byTestId(fixture, 'workflow-run-cancel') as HTMLButtonElement).click();
+    await settleLive(fixture);
+
+    expect(api.cancelWorkflowRun).toHaveBeenCalledWith('run-1');
+    expect(byTestId(fixture, 'workflow-run-status')?.dataset['status']).toBe('cancelled');
+    expect(byTestId(fixture, 'workflow-run-live')).toBeNull();
+    expect(byTestId(fixture, 'workflow-run-cancel')).toBeNull();
+  });
+
+  it('clears the live indicator on a terminal failed run and shows the error', async () => {
+    api.workflows.mockReturnValue(of([workflowBody()]));
+    const fixture = mount();
+    await selectFirst(fixture);
+    const stream = captureStream();
+    await startRun(fixture);
+
+    api.workflowRun.mockReturnValue(
+      of(
+        workflowRunView({
+          id: 'run-1',
+          workflowId: 'wf-1',
+          status: 'failed',
+          startedAt: Date.now() - 3000,
+          finishedAt: Date.now(),
+          error: 'provider exploded',
+        })
+      )
+    );
+    stream.current!.onEvent(
+      workflowRunEvent({
+        seq: 1,
+        type: 'workflow/run-end',
+        payload: { status: 'failed', error: 'provider exploded' },
+      })
+    );
+    await settleLive(fixture);
+
+    expect(byTestId(fixture, 'workflow-run-status')?.dataset['status']).toBe('failed');
+    expect(byTestId(fixture, 'workflow-run-live')).toBeNull();
+    expect(normalizeText(byTestId(fixture, 'workflow-run-error')?.textContent)).toContain('provider exploded');
+  });
+
+  it('reaches a terminal succeeded state and clears the live indicator', async () => {
+    api.workflows.mockReturnValue(of([workflowBody()]));
+    const fixture = mount();
+    await selectFirst(fixture);
+    const stream = captureStream();
+    await startRun(fixture);
+
+    api.workflowRun.mockReturnValue(
+      of(
+        workflowRunView({
+          id: 'run-1',
+          workflowId: 'wf-1',
+          status: 'succeeded',
+          startedAt: Date.now() - 3000,
+          finishedAt: Date.now(),
+          totalCost: 0.3,
+          results: [{ nodeId: 'llm', kind: 'llm', status: 'succeeded' }],
+        })
+      )
+    );
+    stream.current!.onEvent(
+      workflowRunEvent({
+        seq: 1,
+        type: 'workflow/run-end',
+        payload: { status: 'succeeded', totalCost: 0.3 },
+      })
+    );
+    await settleLive(fixture);
+
+    expect(byTestId(fixture, 'workflow-run-status')?.dataset['status']).toBe('succeeded');
+    expect(byTestId(fixture, 'workflow-run-live')).toBeNull();
+    expect(normalizeText(byTestId(fixture, 'workflow-run-total')?.textContent)).toContain('0.3');
+  });
+
+  it('resumes a human gate delivered over the stream', async () => {
+    api.workflows.mockReturnValue(of([workflowBody()]));
+    const fixture = mount();
+    await selectFirst(fixture);
+    const stream = captureStream();
+    await startRun(fixture);
+
+    stream.current!.onEvent(
+      workflowRunEvent({
+        seq: 1,
+        type: 'workflow/block-start',
+        blockId: 'human',
+        payload: { nodeId: 'human', kind: 'human' },
+      })
+    );
+    stream.current!.onEvent(
+      workflowRunEvent({
+        seq: 2,
+        type: 'workflow/gate',
+        blockId: 'human',
+        payload: { nodeId: 'human', options: ['approve', 'reject'] },
+      })
+    );
+    fixture.detectChanges();
+
+    const gate = harnessRoot(fixture).querySelector('.harness-workflow__gate') as HTMLElement;
+    expect(gate.getAttribute('role')).toBe('group');
+    expect(normalizeText(gate.textContent)).toContain('human');
 
     api.resumeWorkflowRun.mockReturnValue(
       of(
         workflowRunView({
-          id: "run-1",
-          workflowId: "wf-1",
-          status: "succeeded",
+          id: 'run-1',
+          workflowId: 'wf-1',
+          status: 'succeeded',
           totalCost: 0.25,
-          results: [{ nodeId: "llm", kind: "llm", status: "succeeded" }],
+          results: [{ nodeId: 'llm', kind: 'llm', status: 'succeeded' }],
         })
       )
     );
-    (
-      harnessRoot(fixture).querySelectorAll(
-        ".harness-workflow__gate button"
-      )[0] as HTMLButtonElement
-    ).click();
-    fixture.detectChanges();
+    (harnessRoot(fixture).querySelector('[data-testid="workflow-run-resume-approve"]') as HTMLButtonElement).click();
+    await settleLive(fixture);
 
-    expect(api.resumeWorkflowRun).toHaveBeenCalledWith("run-1", "approve");
-    expect(fixture.componentInstance.run()?.status).toBe("succeeded");
-    expect(
-      (harnessRoot(fixture).querySelector(
-        ".harness-workflow__run-result"
-      ) as HTMLElement).dataset["status"]
-    ).toBe("succeeded");
+    expect(api.resumeWorkflowRun).toHaveBeenCalledWith('run-1', 'approve');
+    expect(fixture.componentInstance.run()?.status).toBe('succeeded');
+    expect(byTestId(fixture, 'workflow-run-detail')?.dataset['status']).toBe('succeeded');
   });
 
-  it("publishes the selected workflow and reports the new revision", async () => {
+  it.each(['succeeded', 'failed', 'cancelled', 'blocked'] as const)(
+    'clears the pending human gate and resume controls when resume resolves to %s',
+    async (status) => {
+      api.workflows.mockReturnValue(of([workflowBody()]));
+      const fixture = mount();
+      await selectFirst(fixture);
+      const stream = captureStream();
+      await startRun(fixture);
+
+      stream.current!.onEvent(
+        workflowRunEvent({
+          seq: 1,
+          type: 'workflow/block-start',
+          blockId: 'human',
+          payload: { nodeId: 'human', kind: 'human' },
+        })
+      );
+      stream.current!.onEvent(
+        workflowRunEvent({
+          seq: 2,
+          type: 'workflow/gate',
+          blockId: 'human',
+          payload: { nodeId: 'human', options: ['approve', 'reject'] },
+        })
+      );
+      fixture.detectChanges();
+
+      expect(byTestId(fixture, 'workflow-run-pending')).not.toBeNull();
+      expect(harnessRoot(fixture).querySelectorAll('[data-testid^="workflow-run-resume-"]')).toHaveLength(2);
+
+      api.resumeWorkflowRun.mockReturnValue(
+        of(
+          workflowRunView({
+            id: 'run-1',
+            workflowId: 'wf-1',
+            status,
+            startedAt: Date.now() - 4000,
+            finishedAt: Date.now(),
+            results: [{ nodeId: 'human', kind: 'human', status }],
+          })
+        )
+      );
+
+      (harnessRoot(fixture).querySelector('[data-testid="workflow-run-resume-approve"]') as HTMLButtonElement).click();
+      await settleLive(fixture);
+
+      expect(api.resumeWorkflowRun).toHaveBeenCalledWith('run-1', 'approve');
+      expect(harnessRoot(fixture).querySelector('[data-testid^="workflow-run-resume-"]')).toBeNull();
+      expect(byTestId(fixture, 'workflow-run-pending')).toBeNull();
+      expect(byTestId(fixture, 'workflow-run-detail')?.dataset['status']).toBe(status);
+    }
+  );
+
+  it("shows history chips and replays a past run's events into blocks and logs", async () => {
+    api.workflows.mockReturnValue(of([workflowBody()]));
+    const startedAt = Date.now() - 60_000;
+    const finishedAt = Date.now() - 57_000;
+    api.workflowRuns.mockReturnValue(
+      of([
+        workflowRunView({
+          id: 'run-old',
+          workflowId: 'wf-1',
+          status: 'succeeded',
+          totalCost: 0.12,
+          currency: 'USD',
+          startedAt,
+          finishedAt,
+        }),
+        workflowRunView({
+          id: 'run-fail',
+          workflowId: 'wf-1',
+          status: 'failed',
+          totalCost: 0.05,
+          startedAt: startedAt - 10_000,
+          finishedAt: startedAt - 8_000,
+        }),
+      ])
+    );
+    const fixture = mount();
+    await selectFirst(fixture);
+
+    const chip = byTestId(fixture, 'workflow-run-run-old') as HTMLElement;
+    expect(chip.dataset['status']).toBe('succeeded');
+    const chipText = normalizeText(chip.textContent);
+    expect(chipText).toContain('run-old');
+    expect(chipText).toContain('succeeded');
+    expect(chipText).toContain('0.12');
+    expect(chipText).toContain('3s');
+
+    const past = workflowRunView({
+      id: 'run-old',
+      workflowId: 'wf-1',
+      status: 'succeeded',
+      totalCost: 0.12,
+      startedAt,
+      finishedAt,
+      results: [
+        { nodeId: 'trigger', kind: 'trigger', status: 'succeeded' },
+        {
+          nodeId: 'llm',
+          kind: 'llm',
+          status: 'succeeded',
+          output: 'historical answer',
+        },
+      ],
+    });
+    api.workflowRun.mockReturnValue(of(past));
+    api.workflowRunEvents.mockReturnValue(
+      of([
+        workflowRunEvent({
+          seq: 1,
+          type: 'workflow/block-start',
+          blockId: 'llm',
+          payload: { nodeId: 'llm', kind: 'llm' },
+        }),
+        workflowRunEvent({
+          seq: 2,
+          type: 'workflow/log',
+          blockId: 'llm',
+          payload: { nodeId: 'llm', message: 'history note' },
+        }),
+        workflowRunEvent({
+          seq: 3,
+          type: 'workflow/run-end',
+          payload: { status: 'succeeded' },
+        }),
+      ])
+    );
+
+    chip.click();
+    await settleFixture(fixture);
+
+    expect(api.workflowRun).toHaveBeenCalledWith('run-old');
+    expect(api.workflowRunEvents).toHaveBeenCalledWith('run-old');
+    expect(byTestId(fixture, 'workflow-block-llm')?.dataset['status']).toBe('succeeded');
+    expect(normalizeText(byTestId(fixture, 'workflow-log-output-llm')?.textContent)).toContain('historical answer');
+    expect(normalizeText(harnessRoot(fixture).textContent)).toContain('history note');
+  });
+
+  it('is accessible while a run is live and once it is terminal', async () => {
+    api.workflows.mockReturnValue(of([workflowBody()]));
+    const fixture = mount();
+    await selectFirst(fixture);
+    const stream = captureStream();
+    await startRun(fixture);
+
+    stream.current!.onEvent(
+      workflowRunEvent({
+        seq: 1,
+        type: 'workflow/block-start',
+        blockId: 'llm',
+        payload: { nodeId: 'llm', kind: 'llm' },
+      })
+    );
+    stream.current!.onEvent(
+      workflowRunEvent({
+        seq: 2,
+        type: 'workflow/chunk',
+        blockId: 'llm',
+        payload: { nodeId: 'llm', text: 'streaming' },
+      })
+    );
+    fixture.detectChanges();
+    await expectNoAxeViolations(harnessRoot(fixture));
+
+    api.workflowRun.mockReturnValue(
+      of(
+        workflowRunView({
+          id: 'run-1',
+          workflowId: 'wf-1',
+          status: 'succeeded',
+          startedAt: Date.now() - 2000,
+          finishedAt: Date.now(),
+          results: [
+            {
+              nodeId: 'llm',
+              kind: 'llm',
+              status: 'succeeded',
+              output: 'streaming',
+            },
+          ],
+        })
+      )
+    );
+    stream.current!.onEvent(
+      workflowRunEvent({
+        seq: 3,
+        type: 'workflow/run-end',
+        payload: { status: 'succeeded' },
+      })
+    );
+    await settleLive(fixture);
+    await expectNoAxeViolations(harnessRoot(fixture));
+  });
+
+  it('publishes the selected workflow and reports the new revision', async () => {
     api.workflows.mockReturnValue(of([workflowBody()]));
     const fixture = mount();
     await selectFirst(fixture);
 
-    api.publishWorkflow.mockReturnValue(
-      of(workflowVersion({ id: "wf-1:v3", workflowId: "wf-1", revision: 3 }))
-    );
-    buttonByText(fixture, "harness.workflow.action.publish")!.click();
+    api.publishWorkflow.mockReturnValue(of(workflowVersion({ id: 'wf-1:v3', workflowId: 'wf-1', revision: 3 })));
+    buttonByText(fixture, 'harness.workflow.action.publish')!.click();
     await settleFixture(fixture);
 
-    expect(api.publishWorkflow).toHaveBeenCalledWith("wf-1");
-    expect(api.workflow).toHaveBeenCalledWith("wf-1");
-    expect(
-      normalizeText(
-        harnessRoot(fixture).querySelector(".harness-workflow__status")
-          ?.textContent
-      )
-    ).toContain("Published v3");
+    expect(api.publishWorkflow).toHaveBeenCalledWith('wf-1');
+    expect(api.workflow).toHaveBeenCalledWith('wf-1');
+    expect(normalizeText(harnessRoot(fixture).querySelector('.harness-workflow__status')?.textContent)).toContain(
+      'Published v3'
+    );
   });
 
-  it("creates a new workflow through save", async () => {
+  it('creates a new workflow through save', async () => {
     const fixture = mount();
-    const created = workflowView({ id: "wf-new", name: "Untitled workflow" });
+    const created = workflowView({ id: 'wf-new', name: 'Untitled workflow' });
     api.createWorkflow.mockReturnValue(of(created));
 
-    fixture.componentInstance.name.set("New flow");
-    buttonByText(fixture, "harness.workflow.action.save")!.click();
+    fixture.componentInstance.name.set('New flow');
+    buttonByText(fixture, 'harness.workflow.action.save')!.click();
     await settleFixture(fixture);
 
     expect(api.createWorkflow).toHaveBeenCalledTimes(1);
     expect(api.createWorkflow.mock.calls[0][0]).toMatchObject({
-      name: "New flow",
-      document: { entry: "trigger-1" },
+      name: 'New flow',
+      document: { entry: 'trigger-1' },
     });
-    expect(
-      normalizeText(
-        harnessRoot(fixture).querySelector(".harness-workflow__status")
-          ?.textContent
-      )
-    ).toBe("Saved");
+    expect(normalizeText(harnessRoot(fixture).querySelector('.harness-workflow__status')?.textContent)).toBe('Saved');
   });
 
-  it("resets the editor for a new workflow", async () => {
+  it('resets the editor for a new workflow', async () => {
     const fixture = mount();
     await selectFirst(fixture);
     expect(fixture.componentInstance.selected()).toBeDefined();
 
-    buttonByText(fixture, "harness.workflow.action.new")!.click();
+    buttonByText(fixture, 'harness.workflow.action.new')!.click();
     fixture.detectChanges();
 
     expect(fixture.componentInstance.selected()).toBeUndefined();
-    expect(fixture.componentInstance.name()).toBe("Untitled workflow");
+    expect(fixture.componentInstance.name()).toBe('Untitled workflow');
     expect(fixture.componentInstance.doc().nodes).toHaveLength(1);
   });
 
-  it("is accessible with a workflow loaded", async () => {
+  it('is accessible with a workflow loaded', async () => {
     api.workflows.mockReturnValue(of([workflowBody()]));
-    api.agents.mockReturnValue(
-      of([agentProfileView({ id: "a1", name: "Reviewer" })])
-    );
+    api.agents.mockReturnValue(of([agentProfileView({ id: 'a1', name: 'Reviewer' })]));
     const fixture = mount();
     await selectFirst(fixture);
 

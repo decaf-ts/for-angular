@@ -37,26 +37,25 @@ export interface ReadAgenticSseOptions {
  */
 export function parseAgenticSseChunk(raw: string): AgenticSseFrame | null {
   const lines = raw.split(/\r?\n/u);
-  let event = "message";
+  let event = 'message';
   let id: string | undefined;
   const dataLines: string[] = [];
   for (const line of lines) {
-    if (!line || line.startsWith(":")) continue;
-    const separator = line.indexOf(":");
+    if (!line || line.startsWith(':')) continue;
+    const separator = line.indexOf(':');
     const field = separator >= 0 ? line.slice(0, separator) : line;
-    const value =
-      separator >= 0 ? line.slice(separator + 1).replace(/^ /u, "") : "";
-    if (field === "event") event = value;
-    else if (field === "data") dataLines.push(value);
-    else if (field === "id" && value.length > 0) id = value;
+    const value = separator >= 0 ? line.slice(separator + 1).replace(/^ /u, '') : '';
+    if (field === 'event') event = value;
+    else if (field === 'data') dataLines.push(value);
+    else if (field === 'id' && value.length > 0) id = value;
   }
   if (dataLines.length === 0) return null;
-  const payload = dataLines.join("\n");
+  const payload = dataLines.join('\n');
   let data: Record<string, unknown>;
   try {
     const parsed: unknown = JSON.parse(payload);
     data =
-      parsed && typeof parsed === "object" && !Array.isArray(parsed)
+      parsed && typeof parsed === 'object' && !Array.isArray(parsed)
         ? (parsed as Record<string, unknown>)
         : { value: parsed };
   } catch {
@@ -77,17 +76,14 @@ export function parseAgenticSseChunk(raw: string): AgenticSseFrame | null {
  * @category Harness UI
  * @memberOf module:for-angular/harness-ui/studio
  */
-export async function readAgenticSseStream(
-  url: string,
-  options: ReadAgenticSseOptions
-): Promise<void> {
+export async function readAgenticSseStream(url: string, options: ReadAgenticSseOptions): Promise<void> {
   const { signal } = options;
   let response: Response;
   try {
     response = await fetch(url, {
-      method: "GET",
-      headers: { Accept: "text/event-stream" },
-      cache: "no-store",
+      method: 'GET',
+      headers: { Accept: 'text/event-stream' },
+      cache: 'no-store',
       signal,
     });
   } catch (error) {
@@ -96,16 +92,14 @@ export async function readAgenticSseStream(
   }
   if (!response.ok || !response.body) {
     if (!signal.aborted) {
-      options.onError?.(
-        new Error(`Agentic stream rejected with status ${response.status}`)
-      );
+      options.onError?.(new Error(`Agentic stream rejected with status ${response.status}`));
     }
     return;
   }
   options.onOpen?.();
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
-  let buffer = "";
+  let buffer = '';
   try {
     while (!signal.aborted) {
       const { done, value } = await reader.read();

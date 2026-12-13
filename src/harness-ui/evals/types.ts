@@ -15,7 +15,7 @@
  * @typedef {('agent'|'workflow_node'|'prompt')} EvalTargetKind
  * @memberOf module:for-angular/harness-ui/evals
  */
-export type EvalTargetKind = "agent" | "workflow_node" | "prompt";
+export type EvalTargetKind = 'agent' | 'workflow_node' | 'prompt';
 
 /**
  * @description Gate policy applied when a run regresses against its baseline.
@@ -24,19 +24,14 @@ export type EvalTargetKind = "agent" | "workflow_node" | "prompt";
  * @typedef {('block'|'warn'|'off')} EvalGatePolicy
  * @memberOf module:for-angular/harness-ui/evals
  */
-export type EvalGatePolicy = "block" | "warn" | "off";
+export type EvalGatePolicy = 'block' | 'warn' | 'off';
 
 /**
  * @description Lifecycle state of one eval run.
  * @typedef {('queued'|'running'|'passed'|'failed'|'error')} EvalRunStatus
  * @memberOf module:for-angular/harness-ui/evals
  */
-export type EvalRunStatus =
-  | "queued"
-  | "running"
-  | "passed"
-  | "failed"
-  | "error";
+export type EvalRunStatus = 'queued' | 'running' | 'passed' | 'failed' | 'error';
 
 /**
  * @description Built-in grader kinds a suite may reference.
@@ -47,13 +42,7 @@ export type EvalRunStatus =
  * @typedef {('exact'|'contains'|'regex'|'schema'|'llm-judge'|'custom')} EvalGraderKind
  * @memberOf module:for-angular/harness-ui/evals
  */
-export type EvalGraderKind =
-  | "exact"
-  | "contains"
-  | "regex"
-  | "schema"
-  | "llm-judge"
-  | "custom";
+export type EvalGraderKind = 'exact' | 'contains' | 'regex' | 'schema' | 'llm-judge' | 'custom';
 
 /**
  * @description One grader configured on a suite.
@@ -146,7 +135,7 @@ export interface EvalRunView {
   provider?: string;
   passRate: number;
   weightedScore: number;
-  gate?: "pass" | "fail" | "warn" | "off";
+  gate?: 'pass' | 'fail' | 'warn' | 'off';
   baselineRunId?: string;
   deltaVsBaseline?: number;
   totalCases: number;

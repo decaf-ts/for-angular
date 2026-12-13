@@ -1,17 +1,7 @@
-import type {
-  BlockKind,
-  WorkflowBlock,
-  WorkflowBlockCost,
-  WorkflowDocument,
-} from "../api/types";
-import type { WorkflowLiveBlock } from "./workflow-live-run";
+import type { BlockKind, WorkflowBlock, WorkflowBlockCost, WorkflowDocument } from '../api/types';
+import type { WorkflowLiveBlock } from './workflow-live-run';
 
-export type WorkflowStageTone =
-  | "control"
-  | "llm"
-  | "agent"
-  | "human"
-  | "deterministic";
+export type WorkflowStageTone = 'control' | 'llm' | 'agent' | 'human' | 'deterministic';
 
 export interface WorkflowStageNodeView {
   node: WorkflowBlock;
@@ -32,7 +22,7 @@ export interface WorkflowStageEdgeView {
   id: string;
   from: string;
   to: string;
-  branch?: "true" | "false";
+  branch?: 'true' | 'false';
   path: string;
   labelX: number;
   labelY: number;
@@ -63,25 +53,22 @@ const MIN_HEIGHT = 340;
 
 export function workflowStageTone(kind: BlockKind): WorkflowStageTone {
   switch (kind) {
-    case "llm":
-      return "llm";
-    case "agent":
-      return "agent";
-    case "human":
-      return "human";
-    case "trigger":
-    case "parallel":
-    case "merge":
-      return "control";
+    case 'llm':
+      return 'llm';
+    case 'agent':
+      return 'agent';
+    case 'human':
+      return 'human';
+    case 'trigger':
+    case 'parallel':
+    case 'merge':
+      return 'control';
     default:
-      return "deterministic";
+      return 'deterministic';
   }
 }
 
-function computeDepths(
-  nodes: WorkflowBlock[],
-  edges: WorkflowDocument["edges"]
-): Map<string, number> {
+function computeDepths(nodes: WorkflowBlock[], edges: WorkflowDocument['edges']): Map<string, number> {
   const ids = new Set(nodes.map((node) => node.id));
   const incoming = new Map<string, number>();
   const outgoing = new Map<string, string[]>();
@@ -124,10 +111,7 @@ function computeDepths(
   return depth;
 }
 
-export function buildWorkflowStage(
-  document: WorkflowDocument,
-  inputs: WorkflowStageInputs = {}
-): WorkflowStageView {
+export function buildWorkflowStage(document: WorkflowDocument, inputs: WorkflowStageInputs = {}): WorkflowStageView {
   const nodes = document.nodes;
   const edges = document.edges;
   const depth = computeDepths(nodes, edges);
@@ -150,9 +134,7 @@ export function buildWorkflowStage(
     const computedX = PAD + col * COL_PITCH;
     const computedY = PAD + row * ROW_PITCH;
     const positioned =
-      node.position &&
-      Number.isFinite(node.position.x) &&
-      Number.isFinite(node.position.y)
+      node.position && Number.isFinite(node.position.x) && Number.isFinite(node.position.y)
         ? { x: node.position.x, y: node.position.y }
         : { x: computedX, y: computedY };
     positions.set(node.id, positioned);
@@ -207,6 +189,6 @@ export function buildWorkflowStage(
     height: Math.max(MIN_HEIGHT, Math.ceil(maxY + PAD)),
     nodes: nodeViews,
     edges: edgeViews,
-    gates: nodes.filter((node) => node.kind === "human").length,
+    gates: nodes.filter((node) => node.kind === 'human').length,
   };
 }

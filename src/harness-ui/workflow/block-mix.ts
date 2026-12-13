@@ -7,9 +7,9 @@ import {
   type BlockMixBadge,
   type WorkflowBlock,
   type WorkflowDocument,
-} from "../api/types";
+} from '../api/types';
 
-const LLM_KINDS = new Set<BlockKind>(["llm", "agent"]);
+const LLM_KINDS = new Set<BlockKind>(['llm', 'agent']);
 
 /**
  * @description Resolve the block class for a kind.
@@ -22,7 +22,7 @@ const LLM_KINDS = new Set<BlockKind>(["llm", "agent"]);
  */
 export function blockClassOf(kind: BlockKind): BlockClass {
   const entry = BLOCK_PALETTE.find((item) => item.kind === kind);
-  return entry?.class ?? "deterministic";
+  return entry?.class ?? 'deterministic';
 }
 
 /**
@@ -47,9 +47,7 @@ export function isLlmKind(kind: BlockKind): boolean {
  * @memberOf module:for-angular/harness-ui/workflow
  */
 export function deriveBlockMix(document: WorkflowDocument): BlockMix {
-  const counts = Object.fromEntries(
-    BLOCK_KINDS.map((kind) => [kind, 0])
-  ) as Record<BlockKind, number>;
+  const counts = Object.fromEntries(BLOCK_KINDS.map((kind) => [kind, 0])) as Record<BlockKind, number>;
   for (const node of document?.nodes ?? []) {
     if (node && BLOCK_KINDS.includes(node.kind)) counts[node.kind] += 1;
   }
@@ -57,9 +55,9 @@ export function deriveBlockMix(document: WorkflowDocument): BlockMix {
   const control = counts.trigger + counts.human + counts.parallel + counts.merge;
   const deterministic = counts.command + counts.branch + counts.notify + control;
   const total = document?.nodes?.length ?? 0;
-  let badge: BlockMixBadge = "deterministic";
-  if (llm > 0 && deterministic > 0) badge = "mixed";
-  else if (llm > 0) badge = "llm";
+  let badge: BlockMixBadge = 'deterministic';
+  if (llm > 0 && deterministic > 0) badge = 'mixed';
+  else if (llm > 0) badge = 'llm';
   return { badge, deterministic, llm, control, total, counts };
 }
 
@@ -78,12 +76,12 @@ export function newBlock(kind: BlockKind): WorkflowBlock {
   counter += 1;
   const id = `${kind}-${counter}`;
   const block: WorkflowBlock = { id, kind, label: kind };
-  if (kind === "llm") block.prompt = "{{input}}";
-  if (kind === "agent") block.agentId = "";
-  if (kind === "human") block.options = ["approve", "reject"];
-  if (kind === "branch") block.condition = "input";
-  if (kind === "notify") block.message = "{{last}}";
-  if (kind === "command") block.command = "echo";
+  if (kind === 'llm') block.prompt = '{{input}}';
+  if (kind === 'agent') block.agentId = '';
+  if (kind === 'human') block.options = ['approve', 'reject'];
+  if (kind === 'branch') block.condition = 'input';
+  if (kind === 'notify') block.message = '{{last}}';
+  if (kind === 'command') block.command = 'echo';
   return block;
 }
 
@@ -97,8 +95,8 @@ export function newBlock(kind: BlockKind): WorkflowBlock {
  */
 export function defaultDocument(): WorkflowDocument {
   return {
-    nodes: [{ id: "trigger-1", kind: "trigger", label: "Trigger" }],
+    nodes: [{ id: 'trigger-1', kind: 'trigger', label: 'Trigger' }],
     edges: [],
-    entry: "trigger-1",
+    entry: 'trigger-1',
   };
 }
