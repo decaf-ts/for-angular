@@ -6,6 +6,51 @@ date: 2026-12-11
 
 # TICKET-11-12-2026-04: Convert remaining hand-written forms to model-driven crud-form
 
+## Update 2026-12-13
+
+- **Owner note:** some demo pages will be deleted and others moved, so parts of this ticket may
+  stop applying. Re-check the routes in `src/app/AppRoutes.ts` before starting any step.
+- **Method:** grep of form elements in `src/app/pages`, `src/gantt`, `src/scrum`, `src/builders`
+  and `src/diagrams`, plus a read of `src/app/AppRoutes.ts`. The pages were NOT opened in a
+  browser.
+- **Base URL:** `http://localhost:8110` (`npm start`).
+- **Excluded:** `/features/form-elements` (it showcases loose elements on purpose).
+
+| Page URL | Hand-written elements | Model-driven twin | Recommendation |
+| --- | --- | --- | --- |
+| `/features/barcode` | payload text-area, symbology select, native `<input type=range>` | `/models/barcode-model` | CONVERT |
+| `/features/calendar` | native `<form>` with input and select | `CalendarPageModel` exists, no route | CONVERT |
+| `/features/charts` | cell input grid, checkbox toolbar, curve controls | `/models/charts-model` (live hosts stay) | CONVERT |
+| `/features/gantt` | view-scale select | `/models/gantt-model` | CONVERT |
+| `/features/gantt` and `/models/gantt-model` | task detail panel in `src/gantt`: 2 date pickers, 1 number input | none | CONVERT WITH CONDITION |
+| `/features/math` | math-input with page-drawn error | `/models/math-model` | CONVERT WITH CONDITION |
+| `/features/graph/create` | run input panel | none | CONVERT WITH CONDITION |
+| no route (`src/app/pages/storyboard`) | name input + confirm | `/models/storyboard` | CONVERT WITH CONDITION |
+| `/features/scrum` and `/models/scrum-model` | search + checkboxes toolbar, sprint and assignee selects | `/models/scrum-model` | KEEP |
+| `/features/feature-flags` | checkbox grid | `/models/feature-flags-model` | KEEP |
+| `/builders/dashboard` | settings checkboxes and selects | none | KEEP |
+| `/features/graph/create` | canvas editor: nodes, headerbar, modals, I/O viewer | none | KEEP |
+| no route (`src/app/pages/kanban`) | search + checkboxes | `/models/kanban` (routed) | KEEP |
+| no route (`src/app/pages/code-editor`) | mode select | `/models/code-editor-model` (routed) | KEEP |
+| `/features/workflows` | filter `ion-select` in `src/app/pages/graph/list/workflow-list.page.html` | none | NOT ASSESSED before |
+| graph pages (breadcrumbs) | `ion-input` in `src/app/pages/graph/graph-breadcrumbs.component.html` | none | NOT ASSESSED before |
+
+Notes on the body below (left unchanged):
+
+- The inventory row for `src/app/pages/graph` (+ list, executions) says "clean". That misses the
+  two NOT ASSESSED rows above; assess them before closing this ticket.
+- "No route" in the body for kanban, storyboard and code-editor refers to the hand-written pages
+  under `src/app/pages`. Their model routes (`/models/kanban`, `/models/storyboard`,
+  `/models/code-editor-model`) are routed.
+- The "Key finding" paragraph says every feature page has a model-driven twin route.
+  `CalendarPageModel` still has no route (confirmed on 2026-12-13).
+- `/features/form-elements` is a routed feature page that the inventory does not list; it is
+  excluded on purpose (see above).
+- The `AppRoutes.ts` line numbers quoted in the body have drifted (for example, the
+  `barcode-model` entry now starts at line 220). Trust the route paths, not the line numbers.
+- The `models` route group declares no explicit `path`; the `/models/...` prefix follows the body
+  of this ticket and was not confirmed in a browser.
+
 ## Found while
 
 Read-only sweep of every feature page (`src/app/pages/**`, routes group `features` in
