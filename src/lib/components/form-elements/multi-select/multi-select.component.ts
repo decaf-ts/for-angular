@@ -48,7 +48,6 @@ import { DcfIconComponent } from '../../icon/icon.component';
     DcfIconComponent,
   ],
   templateUrl: './multi-select.component.html',
-  styleUrl: './multi-select.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DcfMultiSelectComponent extends DcfSelectComponent implements OnInit {

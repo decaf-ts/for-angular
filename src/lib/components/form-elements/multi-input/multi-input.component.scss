@@ -1,6 +1,6 @@
-:host {
-  display: block;
-}
+// Host geometry (`display: block` + `width: 100%`) lives in the shared global rule in
+// `src/assets/main.no-core.scss` (@layer base). A component-scoped `:host { display: block }`
+// here would be unlayered and would beat utilities, so `class="hidden"` would stop working.
 
 // The drag handle renders its own sprite icon inside ion-reorder; Ionic's shadow part would
 // paint a second glyph beside it, so the shadow icon is hidden and only the projected one shows.

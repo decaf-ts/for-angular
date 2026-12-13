@@ -172,13 +172,12 @@ The Ionic select exposes the `required` input through `aria-required` without ad
 
 ## Gotchas (do not regress)
 
-- **The host fills its column by default** (`select.component.scss`): the host is a block and gets
-  `width: 100%` unless its `class` attribute contains the `w-` sequence (intended: a `w-*` width
-  utility), so inside a flex container (the `dcf-grid`) it fills the cell instead of shrink-wrapping
-  to its trigger content. Toolbars that pin a width (`class="w-44"` in charts/gantt) keep it
-  (BUG-12-12-2026-01). The guard is a raw substring match over the whole attribute, so any class
-  containing `w-` also suppresses the default — known false positives: `shadow-sm`,
-  `overflow-hidden`, `min-w-*`, `max-w-*` (see the SCSS header).
+- **The host fills its column by default** (ONE global rule in `src/assets/main.no-core.scss`,
+  shared by every text-like control): inside `@layer base` the host is a block with
+  `width: 100%`, so in a flex container (the `dcf-grid`) it fills the cell instead of
+  shrink-wrapping to its trigger content. Utilities win by layer order, so `hidden` still hides
+  and toolbars that pin a width (`class="w-44"` in charts/gantt) keep it (BUG-12-12-2026-01,
+  TICKET-12-12-2026-03).
 - **Handler-driven writes must go through `handleSelect(value)`, not `value.set()` alone** (found
   on the barcode model route, 2026-11-20): when the field is form-bound, `shownValue` (and so the
   trigger label) follows the `controlledFormValue` mirror of the form control, which only
@@ -228,8 +227,10 @@ attributes, per-instance ids, ArrowUp/Down wrap, Home/End, Enter once, Escape re
 focus-out close, disabled/readonly never open), the search block (threshold 6, filter,
 translatable vs raw text, no-results row, ArrowDown from the search, reset on close, scroll
 classes), controlled mode on both branches, the interface-resolution scheme, the error
-contract, the host width contract (block + full width, suppressed by a `w-*` utility) and
-the full `selectTheme` contract (every slot rendered through the component).
+contract, and the full `selectTheme` contract (every slot rendered through the component).
+The host width contract lives in the shared global rule spec,
+`src/lib/components/form-elements/host-width.spec.ts` (block + full width, suppressed by a
+`w-*` utility).
 Run:
 
 ```bash

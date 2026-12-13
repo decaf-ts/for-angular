@@ -139,12 +139,11 @@ for dynamic rendering via `@Dynamic()`.
    control error keeps only the error border and the aria attributes. The helper text is
    NOT a fallback for the error anymore; specs drive the error through a real invalid
    `FormControl`.
-7. **The host fills its column by default** (`multi-select.component.scss`): the host is a
-   block and gets `width: 100%` unless its `class` attribute contains the `w-` sequence
-   (intended: a `w-*` width utility), so inside a flex container (`dcf-grid`) it fills the
-   cell instead of shrink-wrapping (BUG-12-12-2026-01). The guard is a raw substring match
-   over the whole attribute, so any class containing `w-` also suppresses the default — known
-   false positives: `shadow-sm`, `overflow-hidden`, `min-w-*`, `max-w-*` (see the SCSS header).
+7. **The host fills its column by default** (ONE global rule in `src/assets/main.no-core.scss`,
+   shared by every text-like control): inside `@layer base` the host is a block with
+   `width: 100%`, so in a flex container (`dcf-grid`) it fills the cell instead of
+   shrink-wrapping. Utilities win by layer order, so `hidden` still hides and an explicit
+   `w-*` width on the host still applies (BUG-12-12-2026-01, TICKET-12-12-2026-03).
 
 ## Testing
 
@@ -154,10 +153,10 @@ value->text mapping, disabled no-open, chip removal emission, theme contract
 (trigger states, chevron rotation, option accents, panel/option classes), option
 semantics/keyboard model/select-once (C13–C15), the open-state wrapper z-raise, the
 standalone field-error rendering, close on focusout (open for focus inside), open-on
-select, the badge light primary chip palette, the host width contract (block + full
-width, suppressed by a `w-*` utility), and the search-box suite (threshold,
+select, the badge light primary chip palette, and the search-box suite (threshold,
 focus on open, filtered rendering/keyboard/selection, term cleared on close,
-no-results row, selected options kept). Run:
+no-results row, selected options kept). The host width contract lives in the shared
+global rule spec, `src/lib/components/form-elements/host-width.spec.ts`. Run:
 
 ```bash
 npm test -- --include="**/multi-select.component.spec.ts"

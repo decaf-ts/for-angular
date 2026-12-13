@@ -83,6 +83,11 @@ Registered for dynamic rendering via `@Dynamic()`.
 3. The calendar icon and clear button anchor to `theme.inputWrap`, never to the outer
    `group`: the group also holds the hint, so `top-1/2` there shifts the icons down as
    soon as the error message renders.
+4. **The host fills its column by default** — the shared global rule in
+   `src/assets/main.no-core.scss` (`@layer base`) makes the host a `display: block` +
+   `width: 100%` box, so it fills a flex cell instead of shrink-wrapping; utilities
+   (`hidden`, `w-*`) win by layer order (TICKET-12-12-2026-03, proof:
+   `src/lib/components/form-elements/host-width.spec.ts`).
 
 ## Testing
 

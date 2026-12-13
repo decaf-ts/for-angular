@@ -2,6 +2,10 @@
 author: claude-code/deepseek-v4.1-flash-2
 session: 61abe4cb
 date: 2026-12-12
+resolved_by: "claude/deepseek"
+resolved_session: "8b7416c1-57f3-4f60-a80d-a803798f0d44"
+resolved_at: "2026-12-12"
+resolution: "fixed"
 ---
 
 # TICKET-12-12-2026-03 — text-like controls do not fill a flex column
@@ -31,3 +35,31 @@ untouched. Re-check each component in a narrow flex row before closing.
 
 The agent that resolves this MUST move this file to
 `workdocs/ai/artifacts/.history/` in the same change that completes it.
+
+## Resolution (2026-12-12)
+
+Resolved with ONE global rule in `src/assets/main.no-core.scss` — the shared structural sheet
+both consumer paths load — inside `@layer base`, covering the nine text-like hosts
+(`display: block` + `width: 100%`; utilities such as `hidden` and `w-*` win by layer order, so no
+class-name guard is needed). Checkbox and radio stay out. `select.component.scss` and
+`multi-select.component.scss` were deleted with their `styleUrl` lines, and the unlayered
+`:host { display: block }` was removed from `multi-input.component.scss`, so all nine share the
+same rule. The browser measurements, the sheet/layer rationale and the screenshots are in
+`workdocs/ai/reports/host-width-2026-12-12.md`.
+
+Verification:
+
+```text
+$ npm run test:fast -- --include='**/select/select.component.spec.ts' --include='**/multi-select/multi-select.component.spec.ts' --include='**/host-width.spec.ts'
+ Test Files  3 passed (3)
+      Tests  125 passed (125)
+
+$ npm run test:app
+ Test Files  58 passed (58)
+      Tests  366 passed (366)
+
+$ rtk proxy npm run lint
+All files pass linting.
+```
+
+STATUS: DONE

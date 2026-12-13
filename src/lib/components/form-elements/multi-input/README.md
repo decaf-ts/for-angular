@@ -103,6 +103,11 @@ keyboard reorder, `maxItems` cap, read-only branch) and a flat array value contr
 - **i18n** — all user-visible strings come from the `component.multi_input` namespace
   (`add`, `add_first`, `remove`, `reorder`, `row_label`, `max_items`,
   `max_items_reached`) in both `en` and `pt` catalogs.
+- **The host fills its column by default** — the shared global rule in
+  `src/assets/main.no-core.scss` (`@layer base`) makes the host a `display: block` +
+  `width: 100%` box, so it fills a flex cell instead of shrink-wrapping; utilities
+  (`hidden`, `w-*`) win by layer order (TICKET-12-12-2026-03, proof:
+  `src/lib/components/form-elements/host-width.spec.ts`).
 
 ## Proof
 

@@ -99,6 +99,11 @@ export class DcfTextAreaComponent extends DcfFormFieldDirective { ... }
 - **Theme slots are asserted token-complete** in the spec (`textAreaTheme contract`):
   `group.form` vs `group.standalone`, clear button/icon, and hint with both palettes must
   each render on a single element.
+- **The host fills its column by default** — the shared global rule in
+  `src/assets/main.no-core.scss` (`@layer base`) makes the host a `display: block` +
+  `width: 100%` box, so it fills a flex cell instead of shrink-wrapping; utilities
+  (`hidden`, `w-*`) win by layer order (TICKET-12-12-2026-03, proof:
+  `src/lib/components/form-elements/host-width.spec.ts`).
 
 ## Testing
 

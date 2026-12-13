@@ -104,6 +104,11 @@ This is the workhorse input the CRUD field adapter dispatches to for the default
    are not part of `InputFieldSize`.
 3. The password variant is a separate component (`ngx-decaf-password-field`); the crud
    field dispatches on `type` — do not grow this component into it.
+4. **The host fills its column by default** — the shared global rule in
+   `src/assets/main.no-core.scss` (`@layer base`) makes the host a `display: block` +
+   `width: 100%` box, so it fills a flex cell instead of shrink-wrapping; utilities
+   (`hidden`, `w-*`) win by layer order (TICKET-12-12-2026-03, proof:
+   `src/lib/components/form-elements/host-width.spec.ts`).
 
 ## Testing
 

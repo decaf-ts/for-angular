@@ -176,3 +176,30 @@ body.dark {
 // .dcf-crud-wizard-form ngx-decaf-grid {
 //   margin-inline: -0.75rem;
 // }
+
+/*
+ * Library text-like form controls fill their column.
+ * A custom-element host is `display: inline` with no width, so as a flex item (the `dcf-grid`
+ * cells, toolbars) it shrink-wrapped to its content instead of filling (BUG-12-12-2026-01,
+ * TICKET-12-12-2026-03). One rule covers every affected control; checkbox and radio are inline
+ * by design and stay out.
+ *
+ * Lives here, not in main.scss: this file is the shared structural sheet — `main.scss` @uses it
+ * for consumers without Tailwind, and Tailwind consumers register it directly. In `@layer base`
+ * so utilities win by layer order: `hidden` still hides, `w-*` still sets the width, and no
+ * class-name guard is needed.
+ */
+@layer base {
+  ngx-decaf-select,
+  ngx-decaf-multi-select,
+  ngx-decaf-multi-input,
+  ngx-decaf-input,
+  ngx-decaf-password-field,
+  ngx-decaf-date-picker,
+  ngx-decaf-time-picker,
+  ngx-decaf-text-area,
+  ngx-decaf-range {
+    display: block;
+    width: 100%;
+  }
+}

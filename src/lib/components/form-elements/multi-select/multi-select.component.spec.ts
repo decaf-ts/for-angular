@@ -40,16 +40,6 @@ describe('DcfMultiSelectComponent', () => {
 
   it('creates', () => expect(component).toBeTruthy());
 
-  it('C-host: host is a full-width block, so it fills its column instead of shrink-wrapping in a flex container (BUG-12-12-2026-01)', () => {
-    const host = fixture.nativeElement as HTMLElement;
-    host.parentElement!.style.display = 'flex';
-    expect(getComputedStyle(host).display).toBe('block');
-    expect(getComputedStyle(host).width).toBe('100%');
-    // an explicit width utility on the host suppresses the default fill
-    host.classList.add('w-44');
-    expect(getComputedStyle(host).width).not.toBe('100%');
-  });
-
   it('renders ngx-decaf-label when label is provided', () => {
     fixture.componentRef.setInput('label', 'Categories');
     fixture.detectChanges();
