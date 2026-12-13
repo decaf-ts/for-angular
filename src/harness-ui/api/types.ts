@@ -29,6 +29,14 @@ export interface TaskView {
   projectId?: string;
   parentId?: string;
   assignee?: string;
+  /** Agent profile the task is routed to, when assigned to an agent. */
+  agentProfileId?: string;
+  /** Workflow the task is routed to, when assigned to a workflow. */
+  workflowId?: string;
+  /** Conversation linked to the task, when routed to chat. */
+  sessionId?: string;
+  /** Run id started by the last agent/workflow route, when known. */
+  runId?: string;
   source: TaskSource;
   externalId?: string;
   externalUrl?: string;
@@ -77,6 +85,8 @@ export interface TaskGraphNode {
   title: string;
   status: TaskStatus;
   parentId?: string;
+  priority?: TaskPriority;
+  assignee?: string;
 }
 
 export interface TaskGraphEdge {
@@ -95,6 +105,114 @@ export interface TaskGraphView {
 export interface CycleReport {
   hasCycle: boolean;
   cycle: string[];
+}
+
+/** Where a board task is routed. */
+export type TaskRouteTarget = "agent" | "workflow" | "chat";
+
+/**
+ * @description Request to route a task to an agent, workflow, or chat.
+ * @summary `target` selects the payload fields that apply. `force` starts a
+ * fresh run when the task is already routed to the same target; the default is
+ * idempotent and returns the existing link.
+ * @interface RouteTaskRequest
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
+export interface RouteTaskRequest {
+  target: TaskRouteTarget;
+  agentProfileId?: string;
+  workflowId?: string;
+  prompt?: string;
+  input?: string;
+  variables?: Record<string, unknown>;
+  provider?: string;
+  model?: string;
+  title?: string;
+  force?: boolean;
+  wait?: boolean;
+}
+
+/**
+ * @description Current route of a task as returned by `GET /tasks/:id/route`.
+ * @interface TaskRouteCurrentView
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
+export interface TaskRouteCurrentView {
+  task: TaskView;
+  target: TaskRouteTarget | null;
+  runStatus?: string;
+}
+
+/**
+ * @description Result of routing a task.
+ * @summary Carries the persisted link plus the started run or created session.
+ * `status` is `linked` when an existing route was reused.
+ * @interface TaskRouteView
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
+export interface TaskRouteView {
+  taskId: string;
+  target: TaskRouteTarget;
+  status: "routed" | "linked";
+  agentProfileId?: string;
+  workflowId?: string;
+  runId?: string;
+  sessionId?: string;
+  runStatus?: string;
+  route: TaskView;
+}
+
+/**
+ * @description Plugin-contributed slash command descriptor.
+ * @summary Returned by `GET /commands`. Metadata is joined from the live
+ * contribution catalogue, so a disabled plugin's command is absent.
+ * @interface CommandDescriptor
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
+export interface CommandDescriptor {
+  id: string;
+  pluginId?: string;
+  label: string;
+  title: string;
+  description?: string;
+  category?: string;
+  icon?: string;
+  shortcut?: string;
+  handler?: string;
+  enabled: boolean;
+  available: boolean;
+}
+
+/**
+ * @description Request to dispatch a plugin slash command.
+ * @interface CommandDispatchRequest
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
+export interface CommandDispatchRequest {
+  sessionId?: string;
+  taskId?: string;
+  args?: string;
+  timeoutMs?: number;
+}
+
+/**
+ * @description Successful plugin command dispatch result.
+ * @summary `result` is the handler's redacted return value.
+ * @interface CommandDispatchResult
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
+export interface CommandDispatchResult {
+  commandId: string;
+  pluginId?: string;
+  result: unknown;
+  durationMs: number;
+  sessionId?: string;
 }
 
 export interface BoardColumnView {
@@ -186,6 +304,155 @@ export interface WorkspaceFileText {
   truncated: boolean;
   totalLines: number;
   totalBytes: number;
+}
+
+/**
+ * @description Scope level a credential or integration binding lives at.
+ * @summary Resolution walks from the most specific level to the least
+ * specific: a project binding beats the assigned workspace, which beats the
+ * organization binding.
+ * @typedef {("organization"|"project"|"workspace")} BindingScopeType
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
+export type BindingScopeType = "organization" | "project" | "workspace";
+
+/**
+ * @description Selector that scopes a binding query.
+ * @summary A missing field is not an error: the backend walks whatever levels
+ * it can derive from the supplied ids.
+ * @interface BindingScopeSelector
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
+export interface BindingScopeSelector {
+  organizationId?: string;
+  projectId?: string;
+  workspaceId?: string;
+}
+
+/**
+ * @description Plain projection of a credential binding.
+ * @summary `secretRef` is a reference token, never the resolved secret value.
+ * @interface CredentialBindingView
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
+export interface CredentialBindingView {
+  id: string;
+  scopeType: BindingScopeType;
+  scopeId: string;
+  organizationId: string;
+  key: string;
+  secretRef: string;
+  provider?: string;
+  description?: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+/**
+ * @description Request to create a credential binding at a scope.
+ * @interface CreateCredentialBindingRequest
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
+export interface CreateCredentialBindingRequest {
+  key: string;
+  secretRef: string;
+  provider?: string;
+  description?: string;
+  organizationId?: string;
+}
+
+/**
+ * @description Mutable credential binding fields.
+ * @interface UpdateCredentialBindingRequest
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
+export interface UpdateCredentialBindingRequest {
+  key?: string;
+  secretRef?: string;
+  provider?: string;
+  description?: string;
+}
+
+/**
+ * @description Plain projection of an integration binding.
+ * @summary Provider metadata and non-secret configuration only; the referenced
+ * credential is exposed separately.
+ * @interface IntegrationBindingView
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
+export interface IntegrationBindingView {
+  id: string;
+  scopeType: BindingScopeType;
+  scopeId: string;
+  organizationId: string;
+  provider: string;
+  config: Record<string, unknown>;
+  credentialBindingId?: string;
+  description?: string;
+  enabled: boolean;
+  createdAt: number;
+  updatedAt: number;
+}
+
+/**
+ * @description Request to create an integration binding at a scope.
+ * @interface CreateIntegrationBindingRequest
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
+export interface CreateIntegrationBindingRequest {
+  provider: string;
+  config?: Record<string, unknown>;
+  credentialBindingId?: string;
+  description?: string;
+  enabled?: boolean;
+  organizationId?: string;
+}
+
+/**
+ * @description Mutable integration binding fields.
+ * @interface UpdateIntegrationBindingRequest
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
+export interface UpdateIntegrationBindingRequest {
+  provider?: string;
+  config?: Record<string, unknown>;
+  credentialBindingId?: string;
+  description?: string;
+  enabled?: boolean;
+}
+
+/**
+ * @description Result of resolving a credential through the scope hierarchy.
+ * @interface EffectiveCredentialBinding
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
+export interface EffectiveCredentialBinding {
+  binding: CredentialBindingView;
+  effectiveScope: BindingScopeType;
+  sourceId: string;
+}
+
+/**
+ * @description Result of resolving an integration through the scope hierarchy.
+ * @summary `credential` is binding metadata only; no secret value is included.
+ * @interface EffectiveIntegrationBinding
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
+export interface EffectiveIntegrationBinding {
+  binding: IntegrationBindingView;
+  effectiveScope: BindingScopeType;
+  sourceId: string;
+  credential?: CredentialBindingView;
 }
 
 /**
@@ -429,7 +696,14 @@ export interface WorkflowBlockResult {
   output?: string;
   branch?: "true" | "false";
   error?: string;
+  usage?: {
+    inputTokens?: number;
+    outputTokens?: number;
+    totalTokens?: number;
+  };
   cost?: WorkflowBlockCost;
+  startedAt?: number;
+  endedAt?: number;
 }
 
 /**
@@ -461,7 +735,7 @@ export interface WorkflowRunView {
 
 /**
  * @description Request body for starting a workflow run.
- * @summary `provider`/`model` override defaults and `agentProfileId` selects a stored profile.
+ * @summary `provider`/`model` override defaults and `agentProfileId` selects a stored profile. Set `wait` to `false` to start a live run and follow it over the SSE stream instead of blocking for the terminal result.
  * @interface RunWorkflowRequest
  * @category Harness UI
  * @memberOf module:for-angular/harness-ui/api
@@ -472,6 +746,61 @@ export interface RunWorkflowRequest {
   provider?: string;
   model?: string;
   agentProfileId?: string;
+  wait?: boolean;
+}
+
+/**
+ * @description One lifecycle frame emitted by a workflow run.
+ * @summary The `type` is the event name; `blockId`/`status` are lifted from the
+ * payload when block-scoped, and `seq` is the monotonically increasing replay
+ * cursor used by the stream `after` / `Last-Event-ID` resume.
+ * @typedef {('workflow/run-start'|'workflow/block-start'|'workflow/block-end'|'workflow/chunk'|'workflow/log'|'workflow/gate'|'workflow/notify'|'workflow/cancel'|'workflow/run-end')} WorkflowRunEventType
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
+export type WorkflowRunEventType =
+  | "workflow/run-start"
+  | "workflow/block-start"
+  | "workflow/block-end"
+  | "workflow/chunk"
+  | "workflow/log"
+  | "workflow/gate"
+  | "workflow/notify"
+  | "workflow/cancel"
+  | "workflow/run-end";
+
+/**
+ * @description One durable workflow run lifecycle event.
+ * @summary Replayed from `GET /workflows/runs/:runId/events` and streamed live
+ * from `GET /workflows/runs/:runId/stream`. The `payload` carries the
+ * event-specific detail (`nodeId`, `text`, `message`, `options`, `error`, ...).
+ * @interface WorkflowRunEvent
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
+export interface WorkflowRunEvent {
+  runId: string;
+  workflowId: string;
+  seq: number;
+  type: WorkflowRunEventType;
+  blockId?: string;
+  status?: string;
+  payload: Record<string, unknown>;
+  ts: number;
+}
+
+/**
+ * @description Result of a workflow run cancel request.
+ * @summary `cancelled` is `true` when the call drove the run to `cancelled`;
+ * `false` for an idempotent cancel of an already-terminal run.
+ * @interface WorkflowRunCancelResult
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
+export interface WorkflowRunCancelResult {
+  runId: string;
+  cancelled: boolean;
+  status: WorkflowRunStatus;
 }
 
 /**
@@ -594,3 +923,372 @@ export const BLOCK_PALETTE: readonly BlockPaletteEntry[] = [
   { kind: "merge", class: "control", labelKey: "harness.workflow.palette.merge.label", descriptionKey: "harness.workflow.palette.merge.description" },
   { kind: "notify", class: "deterministic", labelKey: "harness.workflow.palette.notify.label", descriptionKey: "harness.workflow.palette.notify.description" },
 ];
+
+/**
+ * @description Lifecycle status of a Studio agentic (team) run.
+ * @summary Mirrors the P9-B backend `AgenticRunStatus`; `interrupted` marks a
+ * run recovered after a restart without a terminal event.
+ * @typedef {('running'|'done'|'error'|'cancelled'|'interrupted')} AgenticRunStatus
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
+export type AgenticRunStatus =
+  | "running"
+  | "done"
+  | "error"
+  | "cancelled"
+  | "interrupted";
+
+/**
+ * @description Optional per-run caps accepted by the agentic run endpoint.
+ * @interface AgenticRunBudgetInput
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
+export interface AgenticRunBudgetInput {
+  maxDepth?: number;
+  maxChildren?: number;
+  maxSteps?: number;
+  maxTokens?: number;
+  maxOutputTokensPerCall?: number;
+}
+
+/**
+ * @description Effective caps the backend applied to an agentic run.
+ * @interface AgenticRunBudget
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
+export interface AgenticRunBudget {
+  maxDepth: number;
+  maxChildren: number;
+  maxSteps: number;
+  maxTokens: number;
+  maxOutputTokensPerCall: number;
+}
+
+/**
+ * @description Aggregate token usage accumulated by an agentic run.
+ * @interface AgenticRunUsage
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
+export interface AgenticRunUsage {
+  inputTokens: number;
+  outputTokens: number;
+  totalTokens: number;
+}
+
+/**
+ * @description One persisted parent/child session in an agentic run.
+ * @summary `parentSessionId` is `null` for the orchestrator (root) session and
+ * set for every delegated child; `depth` is the delegation depth.
+ * @interface AgenticSessionMeta
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
+export interface AgenticSessionMeta {
+  sessionId: string;
+  parentSessionId: string | null;
+  agentId: string;
+  label: string;
+  depth: number;
+}
+
+/**
+ * @description Serialised agentic run returned by the API.
+ * @interface AgenticRunView
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
+export interface AgenticRunView {
+  runId: string;
+  rootSessionId: string;
+  rootAgentId: string;
+  status: AgenticRunStatus;
+  hierarchyId?: string;
+  usage: AgenticRunUsage;
+  budget: AgenticRunBudget;
+  sessions: AgenticSessionMeta[];
+  budgetExceeded: boolean;
+  createdAt: number;
+  updatedAt: number;
+  error?: string;
+}
+
+/**
+ * @description Request body to start an agentic run.
+ * @summary `rootAgentId` is the orchestrator profile; `prompt` is the user
+ * request. `budget` optionally tightens the backend caps and `childAgentIds`
+ * overrides the hierarchy/`settings.delegates` children at the root.
+ * @interface AgenticRunRequest
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
+export interface AgenticRunRequest {
+  rootAgentId: string;
+  prompt: string;
+  budget?: AgenticRunBudgetInput;
+  childAgentIds?: string[];
+  hierarchyId?: string;
+  label?: string;
+  wait?: boolean;
+}
+
+/**
+ * @description One frame streamed over the agentic run SSE channel.
+ * @summary Carries the owning session and delegation metadata so the UI can
+ * route a frame to the right conversation and render the delegation tree.
+ * @interface AgenticRunEventFrame
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
+export interface AgenticRunEventFrame {
+  runId: string;
+  sessionId: string;
+  parentSessionId: string | null;
+  agentId: string;
+  label: string;
+  depth: number;
+  type: string;
+  payload: Record<string, unknown>;
+  seq?: number;
+  ts: number;
+}
+
+/**
+ * @description One durable session event returned by `GET /sessions/:id/events`.
+ * @summary Used to open a finished child conversation independently of the live
+ * run stream; `id` is `${sessionId}:${seq}`.
+ * @interface AgenticSessionEvent
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
+export interface AgenticSessionEvent {
+  id: string;
+  sessionId: string;
+  seq: number;
+  type: string;
+  payload?: Record<string, unknown>;
+  ts: number;
+}
+
+/**
+ * @description One persisted harness session as listed by `GET /sessions`.
+ * @summary Lightweight projection used to populate the workspace session
+ * surface; the log itself is read separately through
+ * `GET /sessions/:id/events`.
+ * @interface SessionSummary
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
+export interface SessionSummary {
+  sessionId: string;
+  title: string;
+  model?: string;
+  status?: string;
+  createdAt: number | string;
+  updatedAt: number | string;
+}
+
+/**
+ * @description Result of a cancel request against a running agentic run.
+ * @interface AgenticCancelResult
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
+export interface AgenticCancelResult {
+  runId: string;
+  cancelled: boolean;
+}
+
+/**
+ * @description One node in a persisted agent hierarchy, as returned by the API.
+ * @summary Nodes reference an agent profile by `agentProfileId`, point at their
+ * parent node (`parentNodeId` is absent for the single root), and carry the
+ * persisted `depth`, contiguous sibling `order`, and an optional per-node
+ * `instructions` override plus display `label`.
+ * @interface AgentHierarchyNodeView
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
+export interface AgentHierarchyNodeView {
+  id: string;
+  hierarchyId: string;
+  agentProfileId: string;
+  parentNodeId?: string;
+  parentAgentProfileId?: string;
+  depth: number;
+  order: number;
+  instructions?: string;
+  label?: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+/**
+ * @description Serialised agent hierarchy returned by the API.
+ * @summary `nodes` is the stable pre-order list the studio tree editor renders;
+ * `nodeCount` is the persisted node count.
+ * @interface AgentHierarchyView
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
+export interface AgentHierarchyView {
+  id: string;
+  name: string;
+  description?: string;
+  rootAgentId: string;
+  maxDepth: number;
+  maxNodes: number;
+  namespace?: string;
+  ownerId?: string;
+  revision: number;
+  nodeCount: number;
+  createdAt: number;
+  updatedAt: number;
+  nodes: AgentHierarchyNodeView[];
+}
+
+/**
+ * @description One agent reference supplied while creating a hierarchy.
+ * @summary `parentAgentProfileId` is omitted for the root; every other value
+ * must name a profile already present earlier in the same `nodes` list.
+ * @interface AgentHierarchyNodeInput
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
+export interface AgentHierarchyNodeInput {
+  agentProfileId: string;
+  parentAgentProfileId?: string;
+  instructions?: string;
+  label?: string;
+  order?: number;
+}
+
+/**
+ * @description Request body to create an agent hierarchy.
+ * @interface CreateAgentHierarchyRequest
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
+export interface CreateAgentHierarchyRequest {
+  name: string;
+  description?: string;
+  rootAgentId: string;
+  maxDepth?: number;
+  maxNodes?: number;
+  namespace?: string;
+  ownerId?: string;
+  nodes?: AgentHierarchyNodeInput[];
+}
+
+/**
+ * @description Request body to patch an agent hierarchy; every field optional.
+ * @interface UpdateAgentHierarchyRequest
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
+export interface UpdateAgentHierarchyRequest {
+  name?: string;
+  description?: string;
+  rootAgentId?: string;
+  maxDepth?: number;
+  maxNodes?: number;
+  namespace?: string;
+  ownerId?: string;
+}
+
+/**
+ * @description Request body to append a child node to a hierarchy.
+ * @summary Omit `parentAgentProfileId` to attach to the root orchestrator.
+ * @interface AddAgentHierarchyNodeRequest
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
+export interface AddAgentHierarchyNodeRequest {
+  agentProfileId: string;
+  parentAgentProfileId?: string;
+  instructions?: string;
+  label?: string;
+  order?: number;
+}
+
+/**
+ * @description Request body to patch one hierarchy node.
+ * @interface UpdateAgentHierarchyNodeRequest
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
+export interface UpdateAgentHierarchyNodeRequest {
+  parentAgentProfileId?: string | null;
+  instructions?: string | null;
+  label?: string | null;
+  order?: number;
+}
+
+/**
+ * @description Request body to apply a new sibling order under one parent.
+ * @interface ReorderAgentHierarchyRequest
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
+export interface ReorderAgentHierarchyRequest {
+  parentNodeId?: string;
+  nodeIds: string[];
+}
+
+/**
+ * @description One structurally invalid item returned by the hierarchy API.
+ * @interface AgentHierarchyValidationIssue
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
+export interface AgentHierarchyValidationIssue {
+  code: string;
+  message: string;
+}
+
+/**
+ * @description One fully resolved agent node, ready to run.
+ * @interface ResolvedAgentHierarchyNode
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
+export interface ResolvedAgentHierarchyNode {
+  nodeId: string;
+  agentProfileId: string;
+  name: string;
+  description?: string;
+  persona: string;
+  provider?: string;
+  model: string;
+  cheapModel?: string;
+  fallbackModel?: string;
+  tools: string[];
+  memory?: string;
+  handoff?: string;
+  settings?: Record<string, unknown>;
+  instructions?: string;
+  label?: string;
+  depth: number;
+  order: number;
+  children: ResolvedAgentHierarchyNode[];
+}
+
+/**
+ * @description A hierarchy resolved for one agentic run.
+ * @interface ResolvedAgentHierarchy
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
+export interface ResolvedAgentHierarchy {
+  hierarchyId: string;
+  name: string;
+  rootAgentId: string;
+  maxDepth: number;
+  maxNodes: number;
+  namespace?: string;
+  ownerId?: string;
+  root: ResolvedAgentHierarchyNode;
+}

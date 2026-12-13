@@ -14,6 +14,7 @@ import {
   harnessTestProviders,
   mountHarness,
   normalizeText,
+  projectView,
   StubCodeEditorComponent,
   StubTerminalSurfaceComponent,
   workspaceView,
@@ -272,6 +273,118 @@ describe("HarnessWorkspacesPage", () => {
     expect(api.workspaceFile).toHaveBeenLastCalledWith("ws-1", {
       path: "README.md",
     });
+  });
+
+  function byTestId<T extends HTMLElement = HTMLElement>(
+    fixture: ComponentFixture<HarnessWorkspacesPage>,
+    testId: string
+  ): T | null {
+    return harnessRoot(fixture).querySelector(`[data-testid="${testId}"]`);
+  }
+
+  it("lists the projects assigned to the active workspace through the reverse lookup", () => {
+    api.workspaces.mockReturnValue(of([WORKSPACES[0]]));
+    api.workspaceFiles.mockReturnValue(of(directoryResult({ entries: ENTRIES })));
+    api.workspaceProjects.mockReturnValue(
+      of([
+        projectView({ id: "p1", name: "Alpha", key: "ALP", workspaceId: "ws-1" }),
+        projectView({ id: "p2", name: "Beta", key: "BET", workspaceId: "ws-1" }),
+      ])
+    );
+
+    const fixture = mount();
+
+    expect(api.workspaceProjects).toHaveBeenCalledWith("ws-1");
+    expect(byTestId(fixture, "workspace-resources")).not.toBeNull();
+    const alpha = byTestId(fixture, "workspace-project-p1");
+    const beta = byTestId(fixture, "workspace-project-p2");
+    expect(normalizeText(alpha?.textContent)).toContain("Alpha");
+    expect(normalizeText(alpha?.textContent)).toContain("ALP");
+    expect(normalizeText(beta?.textContent)).toContain("Beta");
+    expect(byTestId(fixture, "workspace-projects-empty")).toBeNull();
+  });
+
+  it("renders the assigned-projects loading and empty states", () => {
+    api.workspaces.mockReturnValue(of([WORKSPACES[0]]));
+    api.workspaceFiles.mockReturnValue(of(directoryResult({ entries: ENTRIES })));
+    api.workspaceProjects.mockReturnValue(new Subject<never>().asObservable());
+
+    const loading = mount();
+    expect(
+      normalizeText(
+        loading.nativeElement.querySelector(
+          "[data-testid='workspace-resources'] [role='status']"
+        )?.textContent
+      )
+    ).toBe("harness.workspaces.projects.loading");
+    loading.destroy();
+
+    api.workspaceProjects.mockReturnValue(of([]));
+    const empty = mount();
+    expect(
+      normalizeText(byTestId(empty, "workspace-projects-empty")?.textContent)
+    ).toBe("harness.workspaces.projects.empty");
+    empty.destroy();
+  });
+
+  it("renders the assigned-projects error state and retries the lookup", () => {
+    api.workspaces.mockReturnValue(of([WORKSPACES[0]]));
+    api.workspaceFiles.mockReturnValue(of(directoryResult({ entries: ENTRIES })));
+    api.workspaceProjects.mockReturnValue(
+      throwError(() => ({ status: 500, error: "projects-boom" }))
+    );
+
+    const fixture = mount();
+    const alert = fixture.nativeElement.querySelector(
+      "[data-testid='workspace-resources'] [role='alert']"
+    ) as HTMLElement;
+
+    expect(normalizeText(alert?.textContent)).toContain("projects-boom");
+
+    const callsBefore = api.workspaceProjects.mock.calls.length;
+    (
+      alert.querySelector(
+        "[data-testid='workspace-projects-retry']"
+      ) as HTMLButtonElement
+    ).click();
+    fixture.detectChanges();
+
+    expect(api.workspaceProjects.mock.calls.length).toBeGreaterThan(callsBefore);
+  });
+
+  it("reloads the assigned projects when the active workspace changes", () => {
+    api.workspaces.mockReturnValue(of(WORKSPACES));
+    api.workspaceFiles.mockReturnValue(of(directoryResult({ entries: ENTRIES })));
+    api.workspaceProjects.mockReturnValue(of([]));
+
+    const fixture = mount();
+    expect(api.workspaceProjects).toHaveBeenCalledWith("ws-1");
+
+    workspaceButtons(fixture)[1].click();
+    fixture.detectChanges();
+
+    expect(api.workspaceProjects).toHaveBeenCalledWith("ws-2");
+  });
+
+  it("mounts workspace-scoped credential and integration bindings for the active workspace", () => {
+    api.workspaces.mockReturnValue(of([WORKSPACES[0]]));
+    api.workspaceFiles.mockReturnValue(of(directoryResult({ entries: ENTRIES })));
+    api.workspaceProjects.mockReturnValue(of([]));
+
+    const fixture = mount();
+
+    expect(byTestId(fixture, "credentials-section")).not.toBeNull();
+    expect(byTestId(fixture, "integrations-bindings-section")).not.toBeNull();
+    expect(
+      byTestId(fixture, "credentials-section")?.getAttribute("data-scope-kind")
+    ).toBe("workspace");
+    expect(
+      byTestId(fixture, "integrations-bindings-section")?.getAttribute(
+        "data-scope-kind"
+      )
+    ).toBe("workspace");
+    expect(api.credentials).toHaveBeenCalledWith({ workspaceId: "ws-1" });
+    expect(api.integrations).toHaveBeenCalledWith({ workspaceId: "ws-1" });
   });
 
   it("has no WCAG A/AA axe violations for the loaded workspace screen", async () => {

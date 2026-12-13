@@ -622,19 +622,39 @@ targets** (rendered 45×45), no horizontal scroll, and the mobile bottom-sheet i
 | `HarnessProjectSettings` | `ngx-decaf-harness-project-settings` — project settings section |
 | `HarnessWorkspacesPage` | `ngx-decaf-harness-workspaces-page` — registry list/selection and session attachments |
 | `HarnessWorkspaceFilesTab` | `ngx-decaf-harness-workspace-files-tab` — workspace files inspector tab (`workspaceId` input) |
+| `HarnessWorkspaceSessionPage` | `ngx-decaf-harness-workspace-session` — workspace session (files, diff, transcript) surface |
+| `HarnessWorkspacePickerComponent` | `ngx-decaf-harness-workspace-picker` — workspace selector control |
+| `HarnessScopedCredentialsComponent` | `ngx-decaf-harness-scoped-credentials` — scoped credential-binding editor |
+| `HarnessScopedIntegrationsComponent` | `ngx-decaf-harness-scoped-integrations` — scoped integration-binding editor |
 | `GraphCanvas` | `ngx-decaf-graph-canvas` — layered task-DAG canvas (`projectId`/`graph`/`height` inputs) |
 | `RunGraphMini` | `ngx-decaf-run-graph-mini` — compact read-only graph summary (`graph`/`projectId`/`label` inputs) |
 | `HarnessProvidersPage` | `ngx-decaf-harness-providers-page` — AI provider models and settings (`catalog`/`modelProviders` inputs; `settingsSave` output of `{ providerId, values }`) |
 | `HarnessRunnersPage` | `ngx-decaf-harness-runners-page` — agent runner capabilities (`catalog`/`runners` inputs) |
 | `HarnessUsagePage` | `ngx-decaf-harness-usage-page` — cost rows and usage widgets (`rows`/`catalog`/`usageWidgets`/`loading`/`error` inputs) |
+| `HarnessCostAttributionPage` | `ngx-decaf-harness-cost-page` — cost attribution rows, provider limits and budget meter (`rows`/`providerLimits`/`guardrails` inputs) |
+| `HarnessProviderLimit`, `HarnessBudgetGuardrails` | usage types — per-provider cap (`id`/`label`/`used`/`limit`/`unit`) and budget guardrails (`perRunCap`/`hardStop`/`askFirst`/`alertAt`/`fallback`) |
 | `HarnessAgentLibrary` | `ngx-decaf-harness-agent-library` — Studio agent library, editor, published versions, and test bench over `/agents` |
 | `HarnessAgentEditor` | `ngx-decaf-harness-agent-editor` — agent profile form (`agent` input, `save`/`publish` outputs) |
 | `HarnessAgentTestBench` | `ngx-decaf-harness-agent-test-bench` — one-shot agent run over `POST /agents/:id/test` (`agent` input) |
+| `HarnessAgenticRunPage` | `ngx-decaf-harness-agentic-run` — live agentic-run transcript and delegation tree |
+| `HarnessAgentHierarchyPage` | `ngx-decaf-harness-agent-hierarchy` — agent hierarchy editor over the hierarchy REST routes |
 | `HarnessWorkflowCanvas` | `ngx-decaf-harness-workflow-canvas` — single mixed-block workflow canvas over `/workflows` (palette, inspector, validate, publish, run, human gate) |
 | `HarnessBlockPalette` | `ngx-decaf-harness-block-palette` — the nine block kinds; emits `add` |
 | `HarnessBlockInspector` | `ngx-decaf-harness-block-inspector` — per-block fields, agent picker, remove (`block`/`agents` inputs, `change`/`remove` outputs) |
 | `BLOCK_KINDS`, `BLOCK_PALETTE`, `deriveBlockMix`, `defaultDocument`, `newBlock`, `blockClassOf`, `isLlmKind` | workflow block taxonomy/constants and the client-side block-mix helpers used by the canvas |
+| `HarnessEvalsPage` | `ngx-decaf-harness-evals-page` — eval suite list/create over `/evals` |
+| `HarnessEvalRunPage` | `ngx-decaf-harness-eval-run-page` — eval run progress and per-case results |
+| `HarnessEvalResultsPage` | `ngx-decaf-harness-eval-results-page` — eval comparison/results |
+| `HarnessPromptEvalPage` | `ngx-decaf-harness-prompt-eval-page` — prompt comparison over `/evals/prompt` |
+| `HarnessIntegrationsPage` | `ngx-decaf-harness-integrations-page` — provider connections, status/field mapping and sync, with scoped credential/integration bindings |
+| `HarnessDecisionsComponent` | `ngx-decaf-harness-decisions` — chat decision cards |
+| `HarnessPlanTableComponent` | `ngx-decaf-harness-plan-table` — plan-step table |
+| `HarnessShellComponent` | `ngx-decaf-harness-shell` — app shell (rail, routed content, command palette) |
+| `HarnessBreadcrumbComponent` | `ngx-decaf-harness-breadcrumb` — destination breadcrumb trail |
+| `HarnessCommandPaletteComponent` | `ngx-decaf-harness-command-palette` — command-palette overlay |
 | `HarnessUiApi`, `HARNESS_UI_API_BASE` | typed REST client and base-URL injection token |
+| `asWorkflowRunEvent` | type guard narrowing an SSE workflow-run frame to `WorkflowRunEvent` |
+| `HarnessSessionGroup`, `HarnessSessionTimestamps` | session-grouping types consumed by `groupSessionsByRecency` (`today`/`yesterday`/`earlier` buckets) |
 | `createHarnessCostClient`, `HarnessCostClientError`, `normalizeCostRow` | typed client for `GET /ai/cost` and `GET /ai/cost/totals`; every returned row is runtime-validated and normalized by `normalizeCostRow` (string `provider`/`model` and valid `createdAt` required, currency→`USD`, non-finite numbers→0, unusable rows dropped) |
 | `normalizeModelProvider` / `normalizeAgentRunner` / `normalizeUsageWidget`, `collectModelProviders` / `collectAgentRunners` / `collectUsageWidgets`, `summarizeCostRows` | AI contribution normalizers, catalog collectors and cost aggregation over the `GET /plugins/ui-contributions` body |
 

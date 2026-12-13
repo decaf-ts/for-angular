@@ -1,4 +1,11 @@
-import type { TaskEdgeKind, TaskGraphView, TaskStatus } from "../api/types";
+import type {
+  TaskEdgeKind,
+  TaskGraphView,
+  TaskPriority,
+  TaskStatus,
+} from "../api/types";
+
+export type { TaskPriority };
 
 /**
  * @description Laid-out graph node.
@@ -13,6 +20,8 @@ export interface GraphLayoutNode {
   id: string;
   title: string;
   status: TaskStatus;
+  priority?: TaskPriority;
+  assignee?: string;
   layer: number;
   index: number;
   x: number;
@@ -21,6 +30,55 @@ export interface GraphLayoutNode {
   height: number;
   lines: string[];
   truncated: boolean;
+}
+
+/**
+ * @description Restrict a task graph to the subtree rooted at one task.
+ * @summary Keeps the root and every descendant reachable through
+ * `decomposes` edges (parent → child), plus any `depends` edges whose two
+ * endpoints both belong to that subtree. When the root is not part of the
+ * projection an empty graph is returned so the canvas can show its empty
+ * state instead of silently rendering the whole project.
+ * @param {TaskGraphView} view - the full task graph projection.
+ * @param {string | null | undefined} rootTaskId - the subtree root, or a
+ * falsy value to keep the whole graph.
+ * @returns {TaskGraphView} the filtered node/edge/order projection.
+ * @function subtreeOf
+ * @memberOf module:for-angular/harness-ui/graph
+ */
+export function subtreeOf(
+  view: TaskGraphView,
+  rootTaskId?: string | null,
+): TaskGraphView {
+  if (!rootTaskId) return view;
+  const known = new Set(view.nodes.map((node) => node.id));
+  if (!known.has(rootTaskId)) {
+    return { nodes: [], edges: [], order: [] };
+  }
+  const children = new Map<string, string[]>();
+  for (const edge of view.edges) {
+    if (edge.kind !== "decomposes") continue;
+    const list = children.get(edge.from);
+    if (list) list.push(edge.to);
+    else children.set(edge.from, [edge.to]);
+  }
+  const included = new Set<string>([rootTaskId]);
+  const queue = [rootTaskId];
+  while (queue.length) {
+    const current = queue.shift() as string;
+    for (const child of children.get(current) ?? []) {
+      if (included.has(child) || !known.has(child)) continue;
+      included.add(child);
+      queue.push(child);
+    }
+  }
+  return {
+    nodes: view.nodes.filter((node) => included.has(node.id)),
+    edges: view.edges.filter(
+      (edge) => included.has(edge.from) && included.has(edge.to),
+    ),
+    order: view.order.filter((id) => included.has(id)),
+  };
 }
 
 /**
@@ -209,6 +267,8 @@ export function layoutGraph(view: TaskGraphView): GraphLayout {
         id,
         title: source.title,
         status: source.status,
+        priority: source.priority,
+        assignee: source.assignee,
         layer: layerIndex,
         index,
         x: PAD + layerIndex * (GRAPH_NODE_WIDTH + GAP_X),

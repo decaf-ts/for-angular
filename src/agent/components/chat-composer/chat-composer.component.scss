@@ -55,6 +55,12 @@
   outline: none;
 }
 
+.chat-composer__input:focus-visible {
+  outline: 2px solid var(--gx-teal-focus-strong, #0f766e);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
 .chat-composer__input::placeholder {
   color: var(--gx-text-muted, #64748b);
 }

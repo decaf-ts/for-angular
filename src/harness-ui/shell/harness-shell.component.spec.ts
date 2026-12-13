@@ -208,4 +208,128 @@ describe("HarnessShellComponent", () => {
     expect(mobile).toContain(".harness-shell__dock");
     expect(mobile).toContain("display: none");
   });
+
+  it("renders the labelled mobile inspector toggle targeting the inspector region", () => {
+    const fixture = mount();
+    const root = host(fixture);
+    const toggle = root.querySelector(
+      '[data-testid="inspector-toggle"]',
+    ) as HTMLButtonElement | null;
+    const inspector = root.querySelector(
+      ".harness-shell__inspector",
+    ) as HTMLElement | null;
+
+    // The toggle is the mobile opener the shell previously lacked.
+    expect(toggle).not.toBeNull();
+    expect(inspector?.id).toBe("harness-shell-inspector");
+    expect(toggle?.getAttribute("aria-controls")).toBe(
+      inspector?.id as string,
+    );
+    expect(toggle?.getAttribute("aria-label")).toBe("Inspector");
+    expect(toggle?.getAttribute("aria-expanded")).toBe("false");
+    expect(
+      (root.querySelector(
+        ".harness-shell__inspector-backdrop",
+      ) as HTMLElement | null)?.getAttribute("aria-hidden"),
+    ).toBe("true");
+
+    fixture.componentInstance.inspectorLabel = "Details";
+    fixture.componentInstance.sidebarLabel = "Context";
+    fixture.detectChanges();
+
+    expect(toggle?.getAttribute("aria-label")).toBe("Details");
+    expect(
+      (root.querySelector(
+        ".harness-shell__inspector-drawer-close",
+      ) as HTMLElement | null)?.getAttribute("aria-label"),
+    ).toBe("Close inspector");
+  });
+
+  it("opens and closes the mobile inspector drawer via the toggle", () => {
+    const fixture = mount();
+    const root = host(fixture);
+    const element = shellElement(fixture);
+    const toggle = root.querySelector(
+      '[data-testid="inspector-toggle"]',
+    ) as HTMLButtonElement;
+
+    toggle.click();
+    fixture.detectChanges();
+
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    expect(
+      element.classList.contains("harness-shell--inspector-drawer-open"),
+    ).toBe(true);
+
+    const close = root.querySelector(
+      ".harness-shell__inspector-drawer-close",
+    ) as HTMLButtonElement;
+    close.click();
+    fixture.detectChanges();
+
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    expect(
+      element.classList.contains("harness-shell--inspector-drawer-open"),
+    ).toBe(false);
+  });
+
+  it("closes the mobile inspector drawer from the backdrop", () => {
+    const fixture = mount();
+    const root = host(fixture);
+    const element = shellElement(fixture);
+    const toggle = root.querySelector(
+      '[data-testid="inspector-toggle"]',
+    ) as HTMLButtonElement;
+
+    toggle.click();
+    fixture.detectChanges();
+    expect(
+      element.classList.contains("harness-shell--inspector-drawer-open"),
+    ).toBe(true);
+
+    (
+      root.querySelector(
+        ".harness-shell__inspector-backdrop",
+      ) as HTMLElement
+    ).click();
+    fixture.detectChanges();
+
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    expect(
+      element.classList.contains("harness-shell--inspector-drawer-open"),
+    ).toBe(false);
+  });
+
+  it("does not render the mobile inspector toggle when the inspector is hidden", () => {
+    const fixture = mount();
+
+    fixture.componentInstance.showInspector = false;
+    fixture.detectChanges();
+
+    expect(
+      host(fixture).querySelector('[data-testid="inspector-toggle"]'),
+    ).toBeNull();
+  });
+
+  it("declares the mobile drawer overlay, toggle, backdrop and close styles", () => {
+    const css = componentStyles();
+    const mediaIndex = css.indexOf("@media (max-width: 768px)");
+
+    expect(mediaIndex).toBeGreaterThanOrEqual(0);
+
+    const mobile = css.slice(mediaIndex);
+
+    expect(mobile).toContain(".harness-shell__inspector-toggle");
+    expect(mobile).toContain("position: fixed");
+    expect(mobile).toContain(
+      ":host(.harness-shell--inspector-drawer-open) .harness-shell__inspector",
+    );
+    expect(mobile).toContain(
+      ":host(.harness-shell--inspector-drawer-open) .harness-shell__inspector-backdrop",
+    );
+    expect(mobile).toContain(
+      ":host(.harness-shell--inspector-drawer-open) .harness-shell__inspector-drawer-close",
+    );
+    expect(mobile).toContain("overflow-y: auto");
+  });
 });

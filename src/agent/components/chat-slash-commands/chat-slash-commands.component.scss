@@ -53,6 +53,19 @@
   font-size: 0.72rem;
 }
 
+.chat-slash-commands__plugin {
+  align-self: flex-start;
+  margin-top: 0.1rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: var(--gx-surface-wash, #e2e8f0);
+  color: var(--gx-text-muted, #64748b);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
 .chat-slash-commands__empty {
   margin: 0;
   padding: 0.55rem;

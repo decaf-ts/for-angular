@@ -1,5 +1,6 @@
 import { type Type } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { provideRouter } from "@angular/router";
 import { provideTranslateService, TranslateService } from "@ngx-translate/core";
 import {
   HarnessAgentLibrary,
@@ -71,6 +72,7 @@ describe("harness.studio + harness.workflow i18n", () => {
       providers: [
         ...harnessTestProviders(createFakeHarnessApi()),
         provideTranslateService(),
+        provideRouter([]),
       ],
     });
     setupTranslations();

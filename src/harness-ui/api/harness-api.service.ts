@@ -35,6 +35,7 @@ import type {
   ResolvedAgentHierarchy,
   RouteTaskRequest,
   RunWorkflowRequest,
+  SessionSummary,
   TaskGraphEdge,
   TaskGraphView,
   TaskRouteCurrentView,
@@ -798,6 +799,18 @@ export class HarnessUiApi {
    */
   agenticRunStreamUrl(runId: string): string {
     return this.url(`/agents/runs/${encodeURIComponent(runId)}/stream`);
+  }
+
+  /**
+   * @description List persisted harness sessions.
+   * @summary Reads `GET /sessions`; the workspace session surface filters the
+   * result to the active workspace's `sessionIds`.
+   * @return {Observable<SessionSummary[]>}
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  sessions(): Observable<SessionSummary[]> {
+    return this.http.get<SessionSummary[]>(this.url("/sessions"));
   }
 
   /**

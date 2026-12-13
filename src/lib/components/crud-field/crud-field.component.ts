@@ -685,6 +685,40 @@ export class CrudFieldComponent extends NgxFormFieldDirective implements OnInit,
   @Input()
   override uid: string = generateRandomValue(12);
 
+  /**
+   * @description Unique DOM id of the rendered input control.
+   * @summary Prefixes the field name with the component `uid` so two forms that
+   * render a field with the same name (for example `updatedAt` in two settings
+   * cards) never emit duplicate element ids.
+   * @type {string}
+   * @memberOf CrudFieldComponent
+   */
+  get controlId(): string {
+    return `${this.uid}-${this.name}-control`;
+  }
+
+  /**
+   * @description Unique DOM id of the field label.
+   * @summary Used by `aria-labelledby` and the checkbox/radio group labels so
+   * the association stays unique when the same field name is rendered twice.
+   * @type {string}
+   * @memberOf CrudFieldComponent
+   */
+  get labelId(): string {
+    return `${this.uid}-${this.name}-label`;
+  }
+
+  /**
+   * @description Unique DOM id of the field validation error text.
+   * @summary Used by `aria-describedby` so repeated field names across forms do
+   * not collide.
+   * @type {string}
+   * @memberOf CrudFieldComponent
+   */
+  get errorId(): string {
+    return `${this.uid}-${this.name}-error`;
+  }
+
   @Input()
   override page!: number;
 

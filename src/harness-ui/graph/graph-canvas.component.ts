@@ -16,7 +16,11 @@ import { TranslateService } from "@ngx-translate/core";
 import { DecafTranslatePipe } from "@decaf-ts/for-angular";
 import { HarnessUiApi } from "../api/harness-api.service";
 import { harnessErrorMessage } from "../api/errors";
-import { layoutGraph, type GraphLayoutNode } from "./graph-layout";
+import {
+  layoutGraph,
+  subtreeOf,
+  type GraphLayoutNode,
+} from "./graph-layout";
 import type { CycleReport, TaskGraphView } from "../api/types";
 
 const MIN_ZOOM = 1;
@@ -178,6 +182,7 @@ const MAX_SCALE = 3;
             </p>
           }
 
+          <div class="harness-graph__stage" [class.has-inspector]="pickedNode()">
           <div
             #viewport
             class="harness-graph__viewport"
@@ -232,6 +237,8 @@ const MAX_SCALE = 3;
                     tabindex="0"
                     role="button"
                     [attr.data-graph-node]="node.id"
+                    [attr.data-status]="node.status"
+                    [attr.data-priority]="node.priority ?? 'none'"
                     [attr.aria-label]="nodeAriaLabel(node)"
                     [attr.aria-pressed]="pickedId() === node.id"
                     [class.is-focused]="focusedId() === node.id"
@@ -241,6 +248,14 @@ const MAX_SCALE = 3;
                     (click)="togglePick(node)"
                   >
                     <title>{{ node.title }} — {{ "harness.graph.status." + node.status | translate }}</title>
+                    <rect
+                      class="harness-graph__node-accent"
+                      [attr.x]="node.x"
+                      [attr.y]="node.y + 6"
+                      width="4"
+                      [attr.height]="node.height - 12"
+                      rx="2"
+                    />
                     <rect
                       class="harness-graph__node-box"
                       [attr.x]="node.x"
@@ -270,6 +285,115 @@ const MAX_SCALE = 3;
               </g>
             </svg>
           </div>
+          @if (pickedNode(); as picked) {
+            <aside
+              class="harness-graph__inspector"
+              role="region"
+              [attr.aria-label]="'harness.graph.inspector.title' | translate"
+            >
+              <div class="harness-graph__inspector-head">
+                <h2 class="harness-graph__inspector-title">{{ picked.title }}</h2>
+                <button
+                  type="button"
+                  class="harness-graph__inspector-close"
+                  [attr.aria-label]="'harness.graph.inspector.close' | translate"
+                  (click)="release()"
+                >
+                  ×
+                </button>
+              </div>
+              <dl class="harness-graph__inspector-meta">
+                <div>
+                  <dt>{{ "harness.graph.inspector.status" | translate }}</dt>
+                  <dd>{{ "harness.graph.status." + picked.status | translate }}</dd>
+                </div>
+                @if (picked.priority) {
+                  <div>
+                    <dt>{{ "harness.graph.inspector.priority" | translate }}</dt>
+                    <dd [attr.data-priority]="picked.priority">
+                      {{ "harness.graph.priority." + picked.priority | translate }}
+                    </dd>
+                  </div>
+                }
+                @if (picked.assignee) {
+                  <div>
+                    <dt>{{ "harness.graph.inspector.owner" | translate }}</dt>
+                    <dd>{{ picked.assignee }}</dd>
+                  </div>
+                }
+                <div>
+                  <dt>{{ "harness.graph.inspector.layer" | translate }}</dt>
+                  <dd>{{ picked.layer + 1 }}</dd>
+                </div>
+              </dl>
+
+              @if (relations().parent; as parent) {
+                <section class="harness-graph__inspector-group">
+                  <h3>{{ "harness.graph.inspector.parent" | translate }}</h3>
+                  <button type="button" class="harness-graph__inspector-link" (click)="focusById(parent.id)">
+                    {{ parent.title }}
+                  </button>
+                </section>
+              }
+
+              @if (relations().dependsOn.length) {
+                <section class="harness-graph__inspector-group">
+                  <h3>{{ "harness.graph.inspector.dependsOn" | translate }}</h3>
+                  <ul>
+                    @for (item of relations().dependsOn; track item.id) {
+                      <li>
+                        <button type="button" class="harness-graph__inspector-link" (click)="focusById(item.id)">
+                          {{ item.title }}
+                        </button>
+                        <span class="harness-graph__inspector-state">
+                          {{ "harness.graph.status." + item.status | translate }}
+                        </span>
+                      </li>
+                    }
+                  </ul>
+                </section>
+              }
+
+              @if (relations().dependents.length) {
+                <section class="harness-graph__inspector-group">
+                  <h3>{{ "harness.graph.inspector.dependents" | translate }}</h3>
+                  <ul>
+                    @for (item of relations().dependents; track item.id) {
+                      <li>
+                        <button type="button" class="harness-graph__inspector-link" (click)="focusById(item.id)">
+                          {{ item.title }}
+                        </button>
+                        <span class="harness-graph__inspector-state">
+                          {{ "harness.graph.status." + item.status | translate }}
+                        </span>
+                      </li>
+                    }
+                  </ul>
+                </section>
+              }
+
+              @if (relations().children.length) {
+                <section class="harness-graph__inspector-group">
+                  <h3>{{ "harness.graph.inspector.children" | translate }}</h3>
+                  <ul>
+                    @for (item of relations().children; track item.id) {
+                      <li>
+                        <button type="button" class="harness-graph__inspector-link" (click)="focusById(item.id)">
+                          {{ item.title }}
+                        </button>
+                        <span class="harness-graph__inspector-state">
+                          {{ "harness.graph.status." + item.status | translate }}
+                        </span>
+                      </li>
+                    }
+                  </ul>
+                </section>
+              }
+
+              <p class="harness-graph__inspector-id">{{ picked.id }}</p>
+            </aside>
+          }
+        </div>
         }
       } @else {
         <p class="harness-graph__state" role="status">
@@ -436,6 +560,15 @@ const MAX_SCALE = 3;
         font-size: 0.8rem;
         color: var(--dcf-alias-text-secondary, color-mix(in srgb, CanvasText 78%, Canvas));
       }
+      .harness-graph__stage {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--dcf-alias-space-3, 0.75rem);
+        align-items: stretch;
+      }
+      .harness-graph__stage.has-inspector {
+        grid-template-columns: minmax(0, 1fr) minmax(240px, 320px);
+      }
       .harness-graph__viewport {
         display: flex;
         overflow: auto;
@@ -471,6 +604,149 @@ const MAX_SCALE = 3;
       .harness-graph__node {
         cursor: pointer;
         outline: none;
+      }
+      .harness-graph__node-accent {
+        fill: transparent;
+      }
+      .harness-graph__node[data-priority="low"] .harness-graph__node-accent {
+        fill: #6b7280;
+      }
+      .harness-graph__node[data-priority="medium"] .harness-graph__node-accent {
+        fill: #2563eb;
+      }
+      .harness-graph__node[data-priority="high"] .harness-graph__node-accent {
+        fill: #d97706;
+      }
+      .harness-graph__node[data-priority="critical"] .harness-graph__node-accent {
+        fill: #dc2626;
+      }
+      .harness-graph__node[data-status="done"] .harness-graph__node-box {
+        stroke: #16a34a;
+      }
+      .harness-graph__node[data-status="in_progress"] .harness-graph__node-box {
+        stroke: #2563eb;
+      }
+      .harness-graph__node[data-status="in_review"] .harness-graph__node-box {
+        stroke: #d97706;
+      }
+      .harness-graph__node[data-status="blocked"] .harness-graph__node-box {
+        stroke: #dc2626;
+      }
+      .harness-graph__inspector {
+        display: flex;
+        flex-direction: column;
+        gap: var(--dcf-alias-space-3, 0.75rem);
+        padding: var(--dcf-alias-space-3, 0.75rem);
+        border: 1px solid
+          var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 14%, transparent));
+        border-radius: var(--dcf-alias-radius-md, 0.625rem);
+        background: var(--dcf-alias-surface-elevated, Canvas);
+        overflow: auto;
+        max-height: 100%;
+      }
+      .harness-graph__inspector-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: var(--dcf-alias-space-2, 0.5rem);
+      }
+      .harness-graph__inspector-title {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 600;
+        line-height: 1.3;
+      }
+      .harness-graph__inspector-close {
+        flex: 0 0 auto;
+        width: 32px;
+        height: 32px;
+        border: 1px solid
+          var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 16%, transparent));
+        border-radius: var(--dcf-alias-radius-md, 0.625rem);
+        background: transparent;
+        color: inherit;
+        font-size: 1.1rem;
+        cursor: pointer;
+      }
+      .harness-graph__inspector-close:focus-visible {
+        outline: 2px solid var(--dcf-alias-border-focus, Highlight);
+        outline-offset: 2px;
+      }
+      .harness-graph__inspector-meta {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--dcf-alias-space-2, 0.5rem);
+        margin: 0;
+      }
+      .harness-graph__inspector-meta dt {
+        margin: 0;
+        font-size: 0.68rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--dcf-alias-text-tertiary, color-mix(in srgb, CanvasText 55%, Canvas));
+      }
+      .harness-graph__inspector-meta dd {
+        margin: 0;
+        font-size: 0.85rem;
+        font-weight: 600;
+      }
+      .harness-graph__inspector-meta dd[data-priority="critical"] {
+        color: #dc2626;
+      }
+      .harness-graph__inspector-group h3 {
+        margin: 0 0 var(--dcf-alias-space-1, 0.25rem);
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--dcf-alias-text-tertiary, color-mix(in srgb, CanvasText 55%, Canvas));
+      }
+      .harness-graph__inspector-group ul {
+        display: flex;
+        flex-direction: column;
+        gap: var(--dcf-alias-space-1, 0.25rem);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .harness-graph__inspector-group li {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: var(--dcf-alias-space-2, 0.5rem);
+      }
+      .harness-graph__inspector-link {
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: var(--dcf-alias-brand-primary, Highlight);
+        font: inherit;
+        font-size: 0.82rem;
+        text-align: left;
+        cursor: pointer;
+      }
+      .harness-graph__inspector-link:hover {
+        text-decoration: underline;
+      }
+      .harness-graph__inspector-link:focus-visible {
+        outline: 2px solid var(--dcf-alias-border-focus, Highlight);
+        outline-offset: 2px;
+      }
+      .harness-graph__inspector-state {
+        flex: 0 0 auto;
+        font-size: 0.7rem;
+        color: var(--dcf-alias-text-tertiary, color-mix(in srgb, CanvasText 55%, Canvas));
+      }
+      .harness-graph__inspector-id {
+        margin: auto 0 0;
+        font-family: var(--dcf-alias-font-mono, ui-monospace, monospace);
+        font-size: 0.68rem;
+        color: var(--dcf-alias-text-tertiary, color-mix(in srgb, CanvasText 55%, Canvas));
+        word-break: break-all;
+      }
+      @media (max-width: 900px) {
+        .harness-graph__stage.has-inspector {
+          grid-template-columns: minmax(0, 1fr);
+        }
       }
       .harness-graph__node-box {
         fill: var(--dcf-alias-surface-elevated, Canvas);
@@ -535,10 +811,14 @@ export class GraphCanvas {
 
   /** Project whose task graph is loaded when no `graph` is supplied. */
   readonly projectId = input<string | null>(null);
+  /** Optional subtree root; restricts the canvas to that task's decomposition. */
+  readonly rootTaskId = input<string | null>(null);
   /** Pre-supplied task graph; takes precedence over loading by `projectId`. */
   readonly graph = input<TaskGraphView | null>(null);
   /** Declared viewport height of the scrollable canvas, in pixels. */
   readonly height = input(420);
+  /** Select the first laid-out node on load so the inspector opens immediately. */
+  readonly autoSelect = input(false);
 
   readonly view = signal<TaskGraphView | null>(null);
   readonly loading = signal(false);
@@ -552,9 +832,11 @@ export class GraphCanvas {
   readonly helpOpen = signal(false);
   readonly viewportWidth = signal(0);
 
-  readonly effectiveView = computed<TaskGraphView | null>(
-    () => this.graph() ?? this.view()
-  );
+  readonly effectiveView = computed<TaskGraphView | null>(() => {
+    const source = this.graph() ?? this.view();
+    if (!source) return null;
+    return subtreeOf(source, this.rootTaskId());
+  });
 
   readonly layout = computed(() => {
     const view = this.effectiveView();
@@ -566,6 +848,51 @@ export class GraphCanvas {
   readonly focusedNode = computed<GraphLayoutNode | null>(
     () => this.layout()?.nodes.find((node) => node.id === this.focusedId()) ?? null
   );
+
+  readonly pickedNode = computed<GraphLayoutNode | null>(
+    () => this.layout()?.nodes.find((node) => node.id === this.pickedId()) ?? null
+  );
+
+  readonly relations = computed<{
+    parent: GraphLayoutNode | null;
+    children: GraphLayoutNode[];
+    dependsOn: GraphLayoutNode[];
+    dependents: GraphLayoutNode[];
+  }>(() => {
+    const picked = this.pickedNode();
+    const layout = this.layout();
+    const view = this.effectiveView();
+    if (!picked || !layout || !view) {
+      return { parent: null, children: [], dependsOn: [], dependents: [] };
+    }
+    const byId = new Map(layout.nodes.map((node) => [node.id, node]));
+    const children: GraphLayoutNode[] = [];
+    const dependsOn: GraphLayoutNode[] = [];
+    const dependents: GraphLayoutNode[] = [];
+    for (const edge of view.edges) {
+      if (edge.kind === "decomposes" && edge.from === picked.id) {
+        const child = byId.get(edge.to);
+        if (child) children.push(child);
+      }
+      if (edge.kind === "depends") {
+        if (edge.from === picked.id) {
+          const target = byId.get(edge.to);
+          if (target) dependsOn.push(target);
+        }
+        if (edge.to === picked.id) {
+          const source = byId.get(edge.from);
+          if (source) dependents.push(source);
+        }
+      }
+    }
+    const parentId = view.nodes.find((node) => node.id === picked.id)?.parentId;
+    return {
+      parent: parentId ? (byId.get(parentId) ?? null) : null,
+      children,
+      dependsOn,
+      dependents,
+    };
+  });
 
   readonly autoScale = computed(() => {
     const canvas = this.layout();
@@ -598,6 +925,16 @@ export class GraphCanvas {
     effect(() => {
       const element = this.viewportRef()?.nativeElement ?? null;
       untracked(() => this.observeViewport(element));
+    });
+    effect(() => {
+      const autoSelect = this.autoSelect();
+      const layout = this.layout();
+      if (!autoSelect || !layout || !layout.nodes.length) return;
+      untracked(() => {
+        const current = this.pickedId();
+        if (current && layout.nodes.some((node) => node.id === current)) return;
+        this.pickedId.set(layout.nodes[0].id);
+      });
     });
     effect(() => {
       const supplied = this.graph();
@@ -754,6 +1091,24 @@ export class GraphCanvas {
       title: node.title,
       status: this.translate.instant(`harness.graph.status.${node.status}`),
     });
+  }
+
+  /**
+   * @description Clear the selected node and close the inspector.
+   * @returns {void}
+   */
+  release(): void {
+    this.pickedId.set(null);
+    this.announcement.set("");
+  }
+
+  /**
+   * @description Move keyboard focus to a related node by id.
+   * @param {string} id - the target node id.
+   * @returns {void}
+   */
+  focusById(id: string): void {
+    this.focusNode(id);
   }
 
   togglePick(node: GraphLayoutNode): void {

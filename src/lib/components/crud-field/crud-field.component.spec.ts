@@ -222,13 +222,13 @@ describe('CrudFieldComponent', () => {
 
       const errorEl = fixture.nativeElement.querySelector('.dcf-input-error');
       expect(errorEl).not.toBeNull();
-      expect(errorEl.getAttribute('id')).toBe(`${component.path}-error`);
+      expect(errorEl.getAttribute('id')).toBe(component.errorId);
       expect(errorEl.getAttribute('role')).toBe('alert');
 
       const control = fixture.nativeElement.querySelector(c.selector);
       expect(control).not.toBeNull();
       expect(control.getAttribute('aria-invalid')).toBe('true');
-      expect(control.getAttribute('aria-describedby')).toBe(`${component.path}-error`);
+      expect(control.getAttribute('aria-describedby')).toBe(errorEl.getAttribute('id'));
     }
   });
 
@@ -313,19 +313,21 @@ describe('CrudFieldComponent', () => {
 
       const group = fixture.nativeElement.querySelector(c.groupSelector);
       expect(group).not.toBeNull();
-      expect(group.getAttribute('aria-labelledby')).toBe(`${component.path}-label`);
       if (c.type === 'checkbox') {
         expect(group.getAttribute('role')).toBe('group');
       }
 
       const label = fixture.nativeElement.querySelector(c.labelSelector);
       expect(label).not.toBeNull();
-      expect(label.getAttribute('id')).toBe(`${component.path}-label`);
+      expect(label.getAttribute('id')).toBe(component.labelId);
+      expect(group.getAttribute('aria-labelledby')).toBe(label.getAttribute('id'));
 
       const items = Array.from(fixture.nativeElement.querySelectorAll(c.itemSelector)) as HTMLElement[];
       expect(items.length).toBe(3);
-      items.forEach((item, index) => {
-        expect(item.getAttribute('id')).toBe(`${component.path}-${index}`);
+      const ids = items.map((item) => item.getAttribute('id'));
+      expect(new Set(ids).size).toBe(3);
+      ids.forEach((id, index) => {
+        expect(id).toBe(`${component.uid}-${component.name}-${index}`);
       });
     }
   });

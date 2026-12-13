@@ -12,6 +12,7 @@ import {
   mountHarness,
   normalizeText,
   projectView,
+  workspaceView,
 } from "../testing/harness-ui-testing";
 
 const SETTINGS_SOURCE =
@@ -34,6 +35,12 @@ const PROJECTS = [
     description: "Second project",
     visibility: "public",
   }),
+];
+
+const WORKSPACES = [
+  workspaceView({ workspaceId: "ws-1", title: "Main workspace", path: "/main" }),
+  workspaceView({ workspaceId: "ws-2", title: "Scratch workspace", path: "/scratch" }),
+  workspaceView({ workspaceId: "ws-3", title: "Other workspace", path: "/other" }),
 ];
 
 async function tick(): Promise<void> {
@@ -351,6 +358,267 @@ describe("HarnessProjectSettings", () => {
 
     await tick();
     expect(document.activeElement).toBe(trigger);
+  });
+
+  function workspaceSelect(
+    fixture: ComponentFixture<HarnessProjectSettings>
+  ): HTMLSelectElement {
+    return harnessRoot(fixture).querySelector(
+      "#settings-workspace"
+    ) as HTMLSelectElement;
+  }
+
+  function workspaceSearch(
+    fixture: ComponentFixture<HarnessProjectSettings>
+  ): HTMLInputElement {
+    return harnessRoot(fixture).querySelector(
+      "[data-testid='settings-workspace-picker-search']"
+    ) as HTMLInputElement;
+  }
+
+  function selectWorkspace(
+    fixture: ComponentFixture<HarnessProjectSettings>,
+    workspaceId: string
+  ): void {
+    const select = workspaceSelect(fixture);
+    select.value = workspaceId;
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+    fixture.detectChanges();
+  }
+
+  function confirmButton(
+    fixture: ComponentFixture<HarnessProjectSettings>
+  ): HTMLButtonElement {
+    return harnessRoot(fixture).querySelector(
+      "[data-testid='settings-workspace-confirm-button']"
+    ) as HTMLButtonElement;
+  }
+
+  function submit(
+    fixture: ComponentFixture<HarnessProjectSettings>
+  ): void {
+    editForm(fixture).dispatchEvent(
+      new Event("submit", { bubbles: true, cancelable: true })
+    );
+    fixture.detectChanges();
+  }
+
+  it("assigns a workspace to a project that had none through the P9-N endpoint", () => {
+    api.projects.mockReturnValue(
+      of([projectView({ id: "p1", name: "Alpha", key: "ALP" })])
+    );
+    api.workspaces.mockReturnValue(of(WORKSPACES));
+    api.updateProject.mockReturnValue(
+      of(projectView({ id: "p1", name: "Alpha", key: "ALP" }))
+    );
+    api.assignProjectWorkspace.mockReturnValue(
+      of(projectView({ id: "p1", name: "Alpha", key: "ALP", workspaceId: "ws-1" }))
+    );
+
+    const fixture = mount();
+    editButton(fixture).click();
+    fixture.detectChanges();
+
+    expect(workspaceSelect(fixture).value).toBe("");
+    selectWorkspace(fixture, "ws-1");
+    submit(fixture);
+
+    expect(api.updateProject).toHaveBeenCalledWith(
+      "p1",
+      expect.objectContaining({ visibility: "team" })
+    );
+    expect(api.updateProject.mock.calls[0][1]).not.toHaveProperty("workspaceId");
+    expect(api.assignProjectWorkspace).toHaveBeenCalledWith("p1", "ws-1", false);
+    expect(api.clearProjectWorkspace).not.toHaveBeenCalled();
+    expect(facts(fixture).get("harness.projects.field.workspace")).toBe("ws-1");
+  });
+
+  it("asks for confirmation before moving a project to another workspace and passes reassign:true", () => {
+    api.projects.mockReturnValue(of(PROJECTS));
+    api.workspaces.mockReturnValue(of(WORKSPACES));
+    api.updateProject.mockReturnValue(
+      of(projectView({ id: "p1", name: "Alpha", key: "ALP" }))
+    );
+    api.assignProjectWorkspace.mockReturnValue(
+      of(projectView({ id: "p1", name: "Alpha", key: "ALP", workspaceId: "ws-2" }))
+    );
+
+    const fixture = mount();
+    editButton(fixture).click();
+    fixture.detectChanges();
+
+    selectWorkspace(fixture, "ws-2");
+    submit(fixture);
+
+    expect(fixture.componentInstance.pendingWorkspaceChange()).toEqual({
+      from: "ws-1",
+      to: "ws-2",
+    });
+    expect(api.updateProject).not.toHaveBeenCalled();
+    expect(api.assignProjectWorkspace).not.toHaveBeenCalled();
+    expect(
+      normalizeText(
+        harnessRoot(fixture).querySelector("[data-testid='settings-workspace-confirm']")
+          ?.textContent
+      )
+    ).toContain("harness.projects.workspace.reassignConfirm");
+
+    (
+      harnessRoot(fixture).querySelector(
+        "[data-testid='settings-workspace-confirm-button']"
+      ) as HTMLButtonElement
+    ).click();
+    fixture.detectChanges();
+
+    expect(api.assignProjectWorkspace).toHaveBeenCalledWith("p1", "ws-2", true);
+    expect(fixture.componentInstance.pendingWorkspaceChange()).toBeNull();
+    expect(facts(fixture).get("harness.projects.field.workspace")).toBe("ws-2");
+  });
+
+  it("asks for confirmation before unassigning a project workspace and clears it", () => {
+    api.projects.mockReturnValue(of(PROJECTS));
+    api.workspaces.mockReturnValue(of(WORKSPACES));
+    api.updateProject.mockReturnValue(
+      of(projectView({ id: "p1", name: "Alpha", key: "ALP" }))
+    );
+    api.clearProjectWorkspace.mockReturnValue(
+      of(projectView({ id: "p1", name: "Alpha", key: "ALP" }))
+    );
+
+    const fixture = mount();
+    editButton(fixture).click();
+    fixture.detectChanges();
+
+    selectWorkspace(fixture, "");
+    submit(fixture);
+
+    expect(fixture.componentInstance.pendingWorkspaceChange()).toEqual({
+      from: "ws-1",
+      to: "",
+    });
+    expect(
+      normalizeText(
+        harnessRoot(fixture).querySelector("[data-testid='settings-workspace-confirm']")
+          ?.textContent
+      )
+    ).toContain("harness.projects.workspace.unassignConfirm");
+    expect(api.clearProjectWorkspace).not.toHaveBeenCalled();
+
+    (
+      harnessRoot(fixture).querySelector(
+        "[data-testid='settings-workspace-confirm-button']"
+      ) as HTMLButtonElement
+    ).click();
+    fixture.detectChanges();
+
+    expect(api.clearProjectWorkspace).toHaveBeenCalledWith("p1");
+    expect(api.assignProjectWorkspace).not.toHaveBeenCalled();
+    expect(facts(fixture).get("harness.projects.field.workspace")).toBe(
+      "harness.projects.card.noWorkspace"
+    );
+  });
+
+  it("freezes the picker while the reassign confirmation is pending and restores it on Cancel", () => {
+    api.projects.mockReturnValue(of(PROJECTS));
+    api.workspaces.mockReturnValue(of(WORKSPACES));
+    api.updateProject.mockReturnValue(
+      of(projectView({ id: "p1", name: "Alpha", key: "ALP" }))
+    );
+    api.assignProjectWorkspace.mockReturnValue(
+      of(projectView({ id: "p1", name: "Alpha", key: "ALP", workspaceId: "ws-2" }))
+    );
+
+    const fixture = mount();
+    editButton(fixture).click();
+    fixture.detectChanges();
+
+    selectWorkspace(fixture, "ws-2");
+    submit(fixture);
+
+    // Pending confirmation: both the picker select and its search field are
+    // frozen so the user cannot change the target behind the dialog's back.
+    expect(fixture.componentInstance.pendingWorkspaceChange()).toEqual({
+      from: "ws-1",
+      to: "ws-2",
+    });
+    expect(workspaceSelect(fixture).disabled).toBe(true);
+    expect(workspaceSearch(fixture).disabled).toBe(true);
+    expect(api.assignProjectWorkspace).not.toHaveBeenCalled();
+
+    (
+      harnessRoot(fixture).querySelector(
+        "[data-testid='settings-workspace-confirm-cancel']"
+      ) as HTMLButtonElement
+    ).click();
+    fixture.detectChanges();
+
+    // Cancel restores the stored workspace (ws-1) and unlocks the picker.
+    expect(fixture.componentInstance.pendingWorkspaceChange()).toBeNull();
+    expect(workspaceSelect(fixture).value).toBe("ws-1");
+    expect(workspaceSelect(fixture).disabled).toBe(false);
+    expect(workspaceSearch(fixture).disabled).toBe(false);
+    expect(api.updateProject).not.toHaveBeenCalled();
+    expect(api.assignProjectWorkspace).not.toHaveBeenCalled();
+    expect(api.clearProjectWorkspace).not.toHaveBeenCalled();
+    expect(facts(fixture).get("harness.projects.field.workspace")).toBe("ws-1");
+  });
+
+  it("applies the confirmed target, never a workspace forced into the frozen picker while pending", () => {
+    api.projects.mockReturnValue(of(PROJECTS));
+    api.workspaces.mockReturnValue(of(WORKSPACES));
+    api.updateProject.mockReturnValue(
+      of(projectView({ id: "p1", name: "Alpha", key: "ALP" }))
+    );
+    api.assignProjectWorkspace.mockReturnValue(
+      of(projectView({ id: "p1", name: "Alpha", key: "ALP", workspaceId: "ws-2" }))
+    );
+
+    const fixture = mount();
+    editButton(fixture).click();
+    fixture.detectChanges();
+
+    // W1 (stored) -> W2 (chosen), which opens the pending confirmation naming W2.
+    selectWorkspace(fixture, "ws-2");
+    submit(fixture);
+
+    expect(fixture.componentInstance.pendingWorkspaceChange()).toEqual({
+      from: "ws-1",
+      to: "ws-2",
+    });
+    expect(workspaceSelect(fixture).disabled).toBe(true);
+    expect(workspaceSearch(fixture).disabled).toBe(true);
+
+    // Force W3 through the (frozen) picker while the dialog is open. Even if the
+    // disabled form control accepts the programmatic change, Confirm must apply
+    // the target the dialog named (W2).
+    selectWorkspace(fixture, "ws-3");
+    expect(fixture.componentInstance.form.getRawValue().workspaceId).toBe("ws-3");
+
+    confirmButton(fixture).click();
+    fixture.detectChanges();
+
+    expect(api.assignProjectWorkspace).toHaveBeenCalledTimes(1);
+    expect(api.assignProjectWorkspace).toHaveBeenCalledWith("p1", "ws-2", true);
+    expect(api.assignProjectWorkspace).not.toHaveBeenCalledWith(
+      "p1",
+      "ws-3",
+      expect.anything()
+    );
+    expect(fixture.componentInstance.pendingWorkspaceChange()).toBeNull();
+    expect(workspaceSelect(fixture).disabled).toBe(false);
+    expect(workspaceSearch(fixture).disabled).toBe(false);
+    expect(facts(fixture).get("harness.projects.field.workspace")).toBe("ws-2");
+  });
+
+  it("renders settings fact labels with the AA secondary text alias, not the tertiary alias", () => {
+    const styles = componentStyles(SETTINGS_SOURCE);
+    const factLabelRule = styles.match(
+      /\.harness-project-settings__fact dt\s*\{[^}]*\}/
+    )?.[0];
+
+    expect(factLabelRule).toBeDefined();
+    expect(factLabelRule).toContain("--dcf-alias-text-secondary");
+    expect(factLabelRule).not.toContain("--dcf-alias-text-tertiary");
   });
 
   it("has no WCAG A/AA axe violations for the read-only summary", async () => {

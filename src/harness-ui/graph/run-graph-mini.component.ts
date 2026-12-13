@@ -14,7 +14,7 @@ import { TranslateService } from "@ngx-translate/core";
 import { DecafTranslatePipe } from "@decaf-ts/for-angular";
 import { HarnessUiApi } from "../api/harness-api.service";
 import { harnessErrorMessage } from "../api/errors";
-import { layoutGraph } from "./graph-layout";
+import { layoutGraph, subtreeOf } from "./graph-layout";
 import type { TaskGraphView } from "../api/types";
 
 /**
@@ -51,7 +51,12 @@ import type { TaskGraphView } from "../api/types";
             {{ "harness.graph.empty" | translate }}
           </p>
         } @else {
-          <div class="harness-run-graph__viewport">
+          <div
+            class="harness-run-graph__viewport"
+            role="group"
+            tabindex="0"
+            [attr.aria-label]="label() || ('harness.graph.miniTitle' | translate)"
+          >
             <svg
               class="harness-run-graph__svg"
               [attr.viewBox]="'0 0 ' + canvas.width + ' ' + canvas.height"
@@ -122,6 +127,10 @@ import type { TaskGraphView } from "../api/types";
         border-radius: var(--dcf-alias-radius-md, 0.625rem);
         background: var(--dcf-alias-surface-canvas, Canvas);
       }
+      .harness-run-graph__viewport:focus-visible {
+        outline: 2px solid var(--dcf-alias-border-focus, Highlight);
+        outline-offset: 2px;
+      }
       .harness-run-graph__svg {
         display: block;
         width: 100%;
@@ -167,15 +176,18 @@ export class RunGraphMini {
 
   readonly graph = input<TaskGraphView | null>(null);
   readonly projectId = input<string | null>(null);
+  readonly rootTaskId = input<string | null>(null);
   readonly label = input("");
 
   readonly view = signal<TaskGraphView | null>(null);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
 
-  readonly effectiveView = computed<TaskGraphView | null>(
-    () => this.graph() ?? this.view()
-  );
+  readonly effectiveView = computed<TaskGraphView | null>(() => {
+    const source = this.graph() ?? this.view();
+    if (!source) return null;
+    return subtreeOf(source, this.rootTaskId());
+  });
 
   readonly layout = computed(() => {
     const view = this.effectiveView();

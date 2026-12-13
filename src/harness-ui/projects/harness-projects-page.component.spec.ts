@@ -13,6 +13,7 @@ import {
   normalizeText,
   projectView,
   taskView,
+  workspaceView,
 } from "../testing/harness-ui-testing";
 
 const PROJECT_SOURCE = "src/harness-ui/projects/harness-projects-page.component.ts";
@@ -38,6 +39,11 @@ const TASKS = [
   taskView({ id: "t6", title: "Six", status: "done", projectId: "p2" }),
   taskView({ id: "t7", title: "Seven", status: "blocked", projectId: "p2" }),
   taskView({ id: "t8", title: "Eight", status: "todo" }),
+];
+
+const WORKSPACES = [
+  workspaceView({ workspaceId: "ws-1", title: "Main workspace", path: "/main" }),
+  workspaceView({ workspaceId: "ws-2", title: "Scratch workspace", path: "/scratch" }),
 ];
 
 async function tick(): Promise<void> {
@@ -477,6 +483,201 @@ describe("HarnessProjectsPage", () => {
       ) as HTMLButtonElement).disabled
     ).toBe(true);
     expect(newButtons(fixture)[0]?.disabled).toBe(true);
+  });
+
+  function workspaceSelect(
+    fixture: ComponentFixture<HarnessProjectsPage>
+  ): HTMLSelectElement {
+    return harnessRoot(fixture).querySelector(
+      "#project-workspace"
+    ) as HTMLSelectElement;
+  }
+
+  function selectWorkspace(
+    fixture: ComponentFixture<HarnessProjectsPage>,
+    workspaceId: string
+  ): void {
+    const select = workspaceSelect(fixture);
+    select.value = workspaceId;
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+    fixture.detectChanges();
+  }
+
+  function submitForm(
+    fixture: ComponentFixture<HarnessProjectsPage>
+  ): void {
+    form(fixture).dispatchEvent(
+      new Event("submit", { bubbles: true, cancelable: true })
+    );
+    fixture.detectChanges();
+  }
+
+  it("creates a project with a workspace selected in the picker", () => {
+    api.projects.mockReturnValue(of([]));
+    api.workspaces.mockReturnValue(of(WORKSPACES));
+
+    const fixture = mount();
+    newButtons(fixture)[0]?.click();
+    fixture.detectChanges();
+
+    fixture.componentInstance.form.patchValue({ name: "Gamma", key: "GAM" });
+    fixture.detectChanges();
+
+    expect(workspaceSelect(fixture).value).toBe("");
+    selectWorkspace(fixture, "ws-1");
+    submitForm(fixture);
+
+    expect(api.createProject).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: "Gamma",
+        key: "GAM",
+        workspaceId: "ws-1",
+      })
+    );
+    expect(api.assignProjectWorkspace).not.toHaveBeenCalled();
+  });
+
+  it("edits a project's first workspace assignment through the dedicated endpoint", () => {
+    api.projects.mockReturnValue(
+      of([projectView({ id: "p1", name: "Alpha", key: "ALP" })])
+    );
+    api.workspaces.mockReturnValue(of(WORKSPACES));
+    api.updateProject.mockReturnValue(
+      of(projectView({ id: "p1", name: "Alpha", key: "ALP" }))
+    );
+    api.assignProjectWorkspace.mockReturnValue(
+      of(projectView({ id: "p1", name: "Alpha", key: "ALP", workspaceId: "ws-1" }))
+    );
+
+    const fixture = mount();
+    (
+      harnessRoot(fixture).querySelector(
+        "button[aria-label^='harness.projects.editNamed']"
+      ) as HTMLButtonElement
+    ).click();
+    fixture.detectChanges();
+
+    selectWorkspace(fixture, "ws-1");
+    submitForm(fixture);
+
+    expect(api.updateProject).toHaveBeenCalledWith(
+      "p1",
+      expect.objectContaining({ name: "Alpha", key: "ALP" })
+    );
+    expect(api.updateProject.mock.calls[0][1]).not.toHaveProperty("workspaceId");
+    expect(api.assignProjectWorkspace).toHaveBeenCalledWith("p1", "ws-1", false);
+    expect(fixture.componentInstance.mode()).toBe("idle");
+  });
+
+  it("asks for confirmation before reassigning and then passes reassign:true", () => {
+    api.projects.mockReturnValue(of(PROJECTS));
+    api.workspaces.mockReturnValue(of(WORKSPACES));
+    api.updateProject.mockReturnValue(
+      of(projectView({ id: "p1", name: "Alpha", key: "ALP" }))
+    );
+    api.assignProjectWorkspace.mockReturnValue(
+      of(projectView({ id: "p1", name: "Alpha", key: "ALP", workspaceId: "ws-2" }))
+    );
+
+    const fixture = mount();
+    (
+      harnessRoot(fixture).querySelector(
+        "button[aria-label^='harness.projects.editNamed']"
+      ) as HTMLButtonElement
+    ).click();
+    fixture.detectChanges();
+
+    selectWorkspace(fixture, "ws-2");
+    submitForm(fixture);
+
+    expect(fixture.componentInstance.pendingReassign()).toEqual({
+      from: "ws-1",
+      to: "ws-2",
+    });
+    expect(api.updateProject).not.toHaveBeenCalled();
+    expect(api.assignProjectWorkspace).not.toHaveBeenCalled();
+    expect(
+      harnessRoot(fixture).querySelector(
+        "[data-testid='project-workspace-confirm']"
+      )
+    ).not.toBeNull();
+
+    (
+      harnessRoot(fixture).querySelector(
+        "[data-testid='project-workspace-confirm-button']"
+      ) as HTMLButtonElement
+    ).click();
+    fixture.detectChanges();
+
+    expect(api.assignProjectWorkspace).toHaveBeenCalledWith("p1", "ws-2", true);
+    expect(fixture.componentInstance.pendingReassign()).toBeNull();
+    expect(fixture.componentInstance.mode()).toBe("idle");
+  });
+
+  it("unassigns a project workspace after confirmation", () => {
+    api.projects.mockReturnValue(of(PROJECTS));
+    api.workspaces.mockReturnValue(of(WORKSPACES));
+    api.updateProject.mockReturnValue(
+      of(projectView({ id: "p1", name: "Alpha", key: "ALP" }))
+    );
+    api.clearProjectWorkspace.mockReturnValue(
+      of(projectView({ id: "p1", name: "Alpha", key: "ALP" }))
+    );
+
+    const fixture = mount();
+    (
+      harnessRoot(fixture).querySelector(
+        "button[aria-label^='harness.projects.editNamed']"
+      ) as HTMLButtonElement
+    ).click();
+    fixture.detectChanges();
+
+    selectWorkspace(fixture, "");
+    submitForm(fixture);
+
+    expect(fixture.componentInstance.pendingReassign()).toEqual({
+      from: "ws-1",
+      to: "",
+    });
+    expect(api.clearProjectWorkspace).not.toHaveBeenCalled();
+
+    (
+      harnessRoot(fixture).querySelector(
+        "[data-testid='project-workspace-confirm-button']"
+      ) as HTMLButtonElement
+    ).click();
+    fixture.detectChanges();
+
+    expect(api.clearProjectWorkspace).toHaveBeenCalledWith("p1");
+    expect(api.assignProjectWorkspace).not.toHaveBeenCalled();
+  });
+
+  it("cancelling the inline reassign confirmation aborts the save", () => {
+    api.projects.mockReturnValue(of(PROJECTS));
+    api.workspaces.mockReturnValue(of(WORKSPACES));
+
+    const fixture = mount();
+    (
+      harnessRoot(fixture).querySelector(
+        "button[aria-label^='harness.projects.editNamed']"
+      ) as HTMLButtonElement
+    ).click();
+    fixture.detectChanges();
+
+    selectWorkspace(fixture, "ws-2");
+    submitForm(fixture);
+
+    (
+      harnessRoot(fixture).querySelector(
+        "[data-testid='project-workspace-confirm-cancel']"
+      ) as HTMLButtonElement
+    ).click();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.pendingReassign()).toBeNull();
+    expect(api.updateProject).not.toHaveBeenCalled();
+    expect(api.assignProjectWorkspace).not.toHaveBeenCalled();
+    expect(fixture.componentInstance.mode()).toBe("edit");
   });
 
   it("has no WCAG A/AA axe violations for the grid", async () => {

@@ -20,7 +20,7 @@
     "schematics"
   ],
   "author": "Tiago Venceslau and Contributors",
-  "license": "MIT",
+  "license": "MPL-2.0",
   "schematics": "./collection.json",
   "dependencies": {
     "@angular-devkit/core": "^20.3.0",

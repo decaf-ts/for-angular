@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { provideRouter } from "@angular/router";
 import { Subject, of, throwError } from "rxjs";
 import { HarnessAgentLibrary } from "@decaf-ts/for-angular/harness-ui";
 import {
@@ -21,7 +22,7 @@ describe("HarnessAgentLibrary", () => {
     api = createFakeHarnessApi();
     TestBed.configureTestingModule({
       imports: [HarnessAgentLibrary],
-      providers: harnessTestProviders(api),
+      providers: [...harnessTestProviders(api), provideRouter([])],
     });
   });
 
@@ -57,6 +58,19 @@ describe("HarnessAgentLibrary", () => {
     expect(empty.getAttribute("role")).toBe("status");
 
     await expectNoAxeViolations(harnessRoot(fixture));
+  });
+
+  it("links to the agentic team-run page", () => {
+    const fixture = mount();
+    const link = harnessRoot(fixture).querySelector(
+      '[data-testid="studio-team-run-link"]'
+    ) as HTMLAnchorElement;
+
+    expect(link).not.toBeNull();
+    expect(link.getAttribute("href")).toBe("/studio/team-run");
+    expect(normalizeText(link.textContent)).toBe(
+      "harness.studio.agentic.title"
+    );
   });
 
   it("renders the error state when the list fails", () => {

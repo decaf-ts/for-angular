@@ -268,6 +268,14 @@ export interface StoryboardTutorialStep<C extends TutorialContext = TutorialCont
   message?: TutorialMessageStrategy<C>;
   /** Per-step message labels override. */
   labels?: StoryboardTutorialLabels;
+  /**
+   * Top-level interaction the user must perform to complete the step.
+   * @summary Convenience alias for `completion.action`. When set it is detected
+   * exactly like the nested completion action and also drives the guide
+   * spotlight's "click here / type here" hint. `completion.action` still wins
+   * when both are present.
+   */
+  action?: TutorialActionDetection;
   /** Per-step completion policy; `false` disables the scenario default for this step. */
   completion?: TutorialCompletionConfig | false;
   /** Marks the step as the final one so the message strategy offers a finish control. */

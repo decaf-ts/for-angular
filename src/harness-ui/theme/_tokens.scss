@@ -39,6 +39,10 @@
   --dcf-alias-brand-accent: var(--dsw-alias-brand-primary-new-colorprimary-new-color, Highlight);
   --dcf-alias-brand-soft: color-mix(in srgb, var(--dcf-alias-brand-accent) 16%, transparent);
   --dcf-alias-brand-on-accent: var(--dcf-alias-text-on-accent);
+  /* AA-safe accent text for tinted badges: 55% accent over the theme's
+     primary text keeps >=4.5:1 on the matching `*-soft` surface in both
+     light and dark themes. */
+  --dcf-alias-brand-strong: color-mix(in srgb, var(--dcf-alias-brand-accent) 55%, var(--dcf-alias-text-primary));
 
   --dcf-alias-state-success: var(--dsw-alias-state-success-primary, LinkText);
   --dcf-alias-state-success-soft: var(--dsw-alias-state-success-tertiary, color-mix(in srgb, LinkText 16%, transparent));
@@ -47,6 +51,14 @@
   --dcf-alias-state-danger: var(--dsw-alias-state-error-primary, ActiveText);
   --dcf-alias-state-danger-soft: var(--dsw-alias-state-error-secondary, color-mix(in srgb, ActiveText 16%, transparent));
   --dcf-alias-state-info: var(--dsw-alias-state-business-primary, Highlight);
+
+  /* AA-safe state text for tinted badges and inline errors. Mixing the state
+     color with the theme foreground keeps the hue while reaching 4.5:1 on the
+     soft tint and on the elevated/canvas surfaces. */
+  --dcf-alias-state-success-strong: color-mix(in srgb, var(--dcf-alias-state-success) 55%, var(--dcf-alias-text-primary));
+  --dcf-alias-state-warning-strong: color-mix(in srgb, var(--dcf-alias-state-warning) 55%, var(--dcf-alias-text-primary));
+  --dcf-alias-state-danger-strong: color-mix(in srgb, var(--dcf-alias-state-danger) 55%, var(--dcf-alias-text-primary));
+  --dcf-alias-state-info-strong: color-mix(in srgb, var(--dcf-alias-state-info) 55%, var(--dcf-alias-text-primary));
 
   --dcf-alias-code-bg: var(--dsw-alias-markdown-code-block, color-mix(in srgb, CanvasText 6%, Canvas));
   --dcf-alias-code-text: var(--dsw-alias-label-primary, CanvasText);
@@ -126,4 +138,59 @@
   --dcf-border-radius: var(--dcf-alias-radius-md);
   --dcf-border-radius-small: var(--dcf-alias-radius-sm);
   --dcf-border-radius-large: 999px;
+
+  /* Stage-2 §6.1 semantic families. Feature code consumes only these. */
+  --dcf-alias-bg-base: var(--dcf-alias-surface-canvas);
+  --dcf-alias-bg-app: var(--dcf-alias-surface-canvas);
+  --dcf-alias-bg-layer-1: var(--dcf-alias-surface-layer-1);
+  --dcf-alias-bg-layer-2: var(--dcf-alias-surface-layer-2);
+  --dcf-alias-bg-layer-3: var(--dcf-alias-surface-layer-3);
+  --dcf-alias-bg-hover: var(--dcf-alias-surface-interactive-hover);
+  --dcf-alias-bg-overlay: var(--dsw-alias-bg-overlay, var(--dcf-alias-surface-scrim));
+
+  --dcf-alias-label-primary: var(--dcf-alias-text-primary);
+  --dcf-alias-label-secondary: var(--dcf-alias-text-secondary);
+  --dcf-alias-label-tertiary: var(--dcf-alias-text-tertiary);
+  --dcf-alias-label-inverted: var(--dcf-alias-text-inverse);
+
+  --dcf-alias-border-l1: var(--dsw-alias-border-l1, var(--dcf-alias-border-default));
+  --dcf-alias-border-l2: var(--dcf-alias-border-default);
+  --dcf-alias-border-l3: var(--dcf-alias-border-strong);
+  --dcf-alias-border-l4: var(--dsw-alias-border-l4, var(--dcf-alias-border-strong));
+  --dcf-alias-border-selected: var(--dcf-alias-border-focus);
+
+  --dcf-alias-brand-primary-hover: var(
+    --dsw-alias-button-primary-hover,
+    var(--dcf-alias-brand-accent)
+  );
+
+  --dcf-alias-state-success-primary: var(--dcf-alias-state-success);
+  --dcf-alias-state-warning-primary: var(--dcf-alias-state-warning);
+  --dcf-alias-state-error-primary: var(--dcf-alias-state-danger);
+  --dcf-alias-state-info-primary: var(--dcf-alias-state-info);
+
+  --dcf-alias-code-inline: var(--dsw-alias-markdown-inline-code, var(--dcf-alias-code-bg));
+
+  --dcf-alias-chart-1: var(--dcf-alias-viz-messages);
+  --dcf-alias-chart-2: var(--dcf-alias-viz-tools);
+  --dcf-alias-chart-3: var(--dcf-alias-viz-system);
+  --dcf-alias-chart-4: var(--dcf-alias-state-warning);
+  --dcf-alias-chart-5: var(--dcf-alias-state-danger);
+  --dcf-alias-chart-6: var(--dcf-alias-brand-accent);
+  --dcf-alias-chart-grid: var(--dcf-alias-border-default);
+
+  --dcf-alias-shadow-1: var(--dcf-alias-elevation-raised);
+  --dcf-alias-shadow-2: var(--dcf-alias-elevation-raised);
+  --dcf-alias-shadow-3: var(--dcf-alias-elevation-overlay);
+
+  --dcf-alias-motion-fast: 120ms;
+  --dcf-alias-motion-base: 180ms;
+  --dcf-alias-motion-ease: ease-out;
+  --dcf-alias-font-family-text: var(
+    --dsw-static-font-text,
+    ui-sans-serif,
+    system-ui,
+    sans-serif
+  );
 }
+

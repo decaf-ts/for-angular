@@ -67,9 +67,12 @@ export class TerminalSurfaceComponent {
   readonly cancel = output<TerminalCancelRequest>();
 
   /** Pending interactions, in the order received. */
-  readonly pending = computed(() =>
-    this.interactions().filter((interaction) => interaction.status === "pending"),
-  );
+  readonly pending = computed(() => {
+    const interactions = this.interactions();
+    return (Array.isArray(interactions) ? interactions : []).filter(
+      (interaction) => interaction.status === "pending",
+    );
+  });
 
   /** Number of pending interactions. */
   readonly pendingCount = computed(() => this.pending().length);

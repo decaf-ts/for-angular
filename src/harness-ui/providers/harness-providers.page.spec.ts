@@ -5,6 +5,7 @@ import {
   HarnessProvidersPage,
   type HarnessContributionCatalogLike,
   type HarnessProviderSettingsSave,
+  type HarnessProvidersBudget,
 } from "@decaf-ts/for-angular/harness-ui";
 import en from "../../lib/i18n/data/en.json";
 
@@ -350,5 +351,257 @@ describe("HarnessProvidersPage", () => {
 
     expect(emitted[1].values["apiKey"]).toBe("typed-secret");
     expect(secret.value).toBe("");
+  });
+
+  // -------------------------------------------------------------------------
+  // Budget chip, per-provider spend meters, catalog filters and import action
+  // (SAA-3982 rev 11 / SAA-4137).
+  // -------------------------------------------------------------------------
+
+  const BUDGET_CATALOG: HarnessContributionCatalogLike = {
+    llmProviders: [
+      {
+        id: "openai",
+        label: "OpenAI",
+        models: ["gpt-4o"],
+        defaultModel: "gpt-4o",
+        order: 1,
+      },
+      {
+        id: "anthropic",
+        label: "Anthropic",
+        models: ["claude-3-haiku"],
+        defaultModel: "claude-3-haiku",
+        order: 2,
+      },
+      {
+        id: "deepseek",
+        label: "DeepSeek",
+        models: ["deepseek-chat"],
+        defaultModel: "deepseek-chat",
+        order: 3,
+      },
+    ],
+  };
+
+  const BUDGET: HarnessProvidersBudget = {
+    scope: "company",
+    projectId: null,
+    limit: 500,
+    currency: "USD",
+    spent: 250,
+    usageRatio: 0.5,
+    state: "ok",
+    providerUsage: [
+      {
+        provider: "openai",
+        spent: 210,
+        cap: 300,
+        currency: "USD",
+        usageRatio: 0.7,
+        state: "ok",
+      },
+      {
+        provider: "anthropic",
+        spent: 40,
+        cap: 120,
+        currency: "USD",
+        usageRatio: 0.33,
+        state: "warning",
+      },
+    ],
+  };
+
+  function selectCatalogFilter(
+    fixture: ComponentFixture<HarnessProvidersPage>,
+    testId: string,
+    value: string,
+  ): void {
+    const select = root(fixture).querySelector(
+      `[data-testid="${testId}"]`,
+    ) as HTMLSelectElement;
+    select.value = value;
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+    fixture.detectChanges();
+  }
+
+  function catalogRowKeys(
+    fixture: ComponentFixture<HarnessProvidersPage>,
+  ): string[] {
+    return Array.from(
+      root(fixture).querySelectorAll('[data-testid^="provider-model-"]'),
+    ).map((node) =>
+      (node.getAttribute("data-testid") ?? "").replace("provider-model-", ""),
+    );
+  }
+
+  function meterFor(
+    fixture: ComponentFixture<HarnessProvidersPage>,
+    providerId: string,
+  ): HTMLElement | null {
+    return root(fixture).querySelector(
+      `[data-testid="provider-${providerId}"] [data-testid="provider-meters"]`,
+    ) as HTMLElement | null;
+  }
+
+  it("renders the budget chip, scope pill and per-provider meters only when a budget is present", () => {
+    const fixture = mount({ catalog: BUDGET_CATALOG, budget: BUDGET });
+    const host = root(fixture);
+
+    expect(
+      normalize(
+        host.querySelector('[data-testid="providers-scope"]')?.textContent,
+      ),
+    ).toBe(resolve(en, "harness.ai.providers.scope.company"));
+
+    const chip = host.querySelector('[data-testid="providers-budget"]');
+    expect(chip?.getAttribute("data-state")).toBe("ok");
+    const chipText = normalize(chip?.textContent);
+    expect(chipText).toContain(resolve(en, "harness.ai.providers.budgetLabel"));
+    expect(chipText).toContain(resolve(en, "harness.ai.providers.mtd"));
+    expect(chipText).toMatch(/250/);
+    expect(chipText).toMatch(/500/);
+
+    const openaiMeter = meterFor(fixture, "openai");
+    expect(openaiMeter).not.toBeNull();
+    const bar = openaiMeter?.querySelector('[role="progressbar"]');
+    expect(bar?.getAttribute("aria-valuenow")).toBe("70");
+    expect(bar?.getAttribute("aria-valuemin")).toBe("0");
+    expect(bar?.getAttribute("aria-valuemax")).toBe("100");
+    const fill = bar?.querySelector(
+      ".harness-providers__meter-fill",
+    ) as HTMLElement;
+    expect(fill.style.width).toBe("70%");
+    expect(fill.getAttribute("data-state")).toBe("ok");
+    expect(
+      normalize(
+        openaiMeter?.querySelector(".harness-providers__meter-value")?.textContent,
+      ),
+    ).toMatch(/210.*300/);
+
+    const anthropicBar = host.querySelector(
+      '[data-testid="provider-anthropic"] [role="progressbar"]',
+    );
+    expect(anthropicBar?.getAttribute("aria-valuenow")).toBe("33");
+
+    // No providerUsage entry -> no fabricated meter.
+    expect(meterFor(fixture, "deepseek")).toBeNull();
+
+    const withoutBudget = mount({ catalog: BUDGET_CATALOG });
+    const bare = root(withoutBudget);
+    expect(bare.querySelector('[data-testid="providers-budget"]')).toBeNull();
+    expect(bare.querySelector('[data-testid="providers-scope"]')).toBeNull();
+    expect(bare.querySelector('[data-testid="provider-meters"]')).toBeNull();
+  });
+
+  it("renders the project scope and tiers the budget chip tone by state", () => {
+    const fixture = mount({
+      catalog: BUDGET_CATALOG,
+      budget: {
+        ...BUDGET,
+        scope: "project",
+        projectId: "project-1",
+        state: "hard-stop",
+        spent: 520,
+      },
+    });
+    const host = root(fixture);
+
+    expect(
+      normalize(
+        host.querySelector('[data-testid="providers-scope"]')?.textContent,
+      ),
+    ).toBe(resolve(en, "harness.ai.providers.scope.project"));
+    expect(
+      host
+        .querySelector('[data-testid="providers-budget"]')
+        ?.getAttribute("data-state"),
+    ).toBe("hard-stop");
+  });
+
+  it("computes the provider spend percentage, clamps it, derives it without a ratio and returns null when unmeasured", () => {
+    const fixture = mount({
+      catalog: BUDGET_CATALOG,
+      budget: {
+        ...BUDGET,
+        providerUsage: [
+          {
+            provider: "openai",
+            spent: 450,
+            cap: 300,
+            currency: "USD",
+            usageRatio: 1.5,
+            state: "hard-stop",
+          },
+          {
+            provider: "anthropic",
+            spent: 60,
+            cap: 120,
+            currency: "USD",
+            usageRatio: null,
+            state: "ok",
+          },
+        ],
+      },
+    });
+    const page = fixture.componentInstance;
+    const [openai, anthropic, deepseek] = page.providers();
+
+    const clamped = page.providerBudget(openai);
+    expect(clamped?.pct).toBe(100);
+    expect(clamped?.state).toBe("hard-stop");
+
+    const derived = page.providerBudget(anthropic);
+    expect(derived?.pct).toBe(50);
+    expect(derived?.cap).toBe(120);
+
+    expect(page.providerBudget(deepseek)).toBeNull();
+  });
+
+  it("narrows the model catalog by provider and by tag and shows the empty row", () => {
+    const fixture = mount({ catalog: BUDGET_CATALOG });
+
+    expect(catalogRowKeys(fixture).sort()).toEqual([
+      "anthropic-claude-3-haiku",
+      "deepseek-deepseek-chat",
+      "openai-gpt-4o",
+    ]);
+
+    selectCatalogFilter(fixture, "catalog-provider-filter", "openai");
+    expect(catalogRowKeys(fixture)).toEqual(["openai-gpt-4o"]);
+
+    selectCatalogFilter(fixture, "catalog-provider-filter", "");
+    selectCatalogFilter(fixture, "catalog-tag-filter", "cheap");
+    expect(catalogRowKeys(fixture).sort()).toEqual([
+      "anthropic-claude-3-haiku",
+      "deepseek-deepseek-chat",
+    ]);
+
+    // anthropic + reasoning matches nothing -> single empty-state row.
+    selectCatalogFilter(fixture, "catalog-provider-filter", "anthropic");
+    selectCatalogFilter(fixture, "catalog-tag-filter", "reasoning");
+    expect(catalogRowKeys(fixture)).toEqual([]);
+    const bodyRows = root(fixture).querySelectorAll("tbody tr");
+    expect(bodyRows).toHaveLength(1);
+    expect(normalize(bodyRows[0].textContent)).toBe(
+      resolve(en, "harness.ai.providers.catalogFilterEmpty"),
+    );
+  });
+
+  it("emits importConfig when the import-config button is clicked", () => {
+    const fixture = mount({ catalog: BUDGET_CATALOG });
+    let emitted = 0;
+    fixture.componentInstance.importConfig.subscribe(() => {
+      emitted += 1;
+    });
+
+    const button = root(fixture).querySelector(
+      '[data-testid="providers-import"]',
+    ) as HTMLButtonElement;
+    expect(button).not.toBeNull();
+    expect(button.type).toBe("button");
+    button.click();
+
+    expect(emitted).toBe(1);
   });
 });

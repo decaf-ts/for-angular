@@ -100,6 +100,17 @@ describe("RunGraphMini", () => {
     ).toBe("Steps");
   });
 
+  it("makes the scroll viewport keyboard-reachable and labelled", () => {
+    const fixture = mount({ graph: GRAPH });
+    const viewport = harnessRoot(fixture).querySelector(
+      ".harness-run-graph__viewport"
+    );
+
+    expect(viewport?.getAttribute("tabindex")).toBe("0");
+    expect(viewport?.getAttribute("role")).toBe("group");
+    expect(viewport?.getAttribute("aria-label")).toBe("harness.graph.miniTitle");
+  });
+
   it("has no WCAG A/AA axe violations for a rendered mini graph", async () => {
     const fixture = mount({ graph: GRAPH });
 

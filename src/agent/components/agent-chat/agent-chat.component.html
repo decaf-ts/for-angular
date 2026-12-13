@@ -99,6 +99,8 @@
         @if (showThinking()) {
           <ngx-decaf-chat-thinking-message class="agent-chat__typing" />
         }
+
+        <ng-content select="[agentChatTrailing]" />
       </ngx-decaf-chat-conversation>
 
       <ngx-decaf-chat-telemetry

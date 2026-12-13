@@ -75,6 +75,8 @@ export class AtFileComposerComponent implements OnInit {
   readonly send = output<string>();
   /** Emits when the user stops the running response. */
   readonly stop = output<void>();
+  /** Emits the active slash query (`/foo` -> `foo`) or `null`. */
+  readonly slashQuery = output<string | null>();
   /** Emits the relative path of a reference the user activated in the dock. */
   readonly openPath = output<string>();
 

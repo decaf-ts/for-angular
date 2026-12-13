@@ -15,7 +15,10 @@ import {
 } from "@decaf-ts/for-angular/terminal";
 import { HarnessUiApi } from "../api/harness-api.service";
 import { harnessErrorMessage } from "../api/errors";
+import { HarnessScopedCredentialsComponent } from "../projects/harness-scoped-credentials.component";
+import { HarnessScopedIntegrationsComponent } from "../projects/harness-scoped-integrations.component";
 import type {
+  ProjectView,
   WorkspaceDirectoryEntry,
   WorkspaceDirectoryResult,
   WorkspaceView,
@@ -34,10 +37,10 @@ import type {
   selector: "ngx-decaf-harness-workspaces-page",
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DecafTranslatePipe, CodeEditorComponent, TerminalSurfaceComponent],
+  imports: [DecafTranslatePipe, CodeEditorComponent, TerminalSurfaceComponent, HarnessScopedCredentialsComponent, HarnessScopedIntegrationsComponent],
   host: { class: "harness-workspaces" },
   template: `
-    <section class="harness-workspaces">
+    <section class="harness-workspaces" data-testid="workspaces-page">
       <header class="harness-workspaces__header">
         <h1 class="harness-workspaces__title">
           {{ "harness.workspaces.title" | translate }}
@@ -47,11 +50,57 @@ import type {
       @if (error()) {
         <div class="harness-workspaces__state harness-workspaces__state--error" role="alert">
           <p>{{ error() }}</p>
-          <button type="button" class="harness-workspaces__button" (click)="loadWorkspaces()">
+          <button type="button" class="harness-workspaces__button" data-testid="workspaces-retry" (click)="loadWorkspaces()">
             {{ "harness.common.retry" | translate }}
           </button>
         </div>
       } @else {
+      @if (activeId()) {
+        <section
+          class="harness-workspaces__resources"
+          data-testid="workspace-resources"
+          [attr.aria-label]="'harness.workspaces.resources' | translate"
+        >
+          <div class="harness-workspaces__projects">
+            <h2 class="harness-workspaces__section-title">
+              {{ "harness.workspaces.projects.title" | translate }}
+            </h2>
+            @if (projectsLoading()) {
+              <p class="harness-workspaces__empty" role="status">
+                {{ "harness.workspaces.projects.loading" | translate }}
+              </p>
+            } @else if (projectsError()) {
+              <div role="alert" class="harness-workspaces__state harness-workspaces__state--error">
+                <p>{{ projectsError() }}</p>
+                <button type="button" class="harness-workspaces__button" data-testid="workspace-projects-retry" (click)="loadProjects()">
+                  {{ "harness.common.retry" | translate }}
+                </button>
+              </div>
+            } @else if (!projects().length) {
+              <p class="harness-workspaces__empty" role="status" data-testid="workspace-projects-empty">
+                {{ "harness.workspaces.projects.empty" | translate }}
+              </p>
+            } @else {
+              <ul class="harness-workspaces__project-list" role="list">
+                @for (project of projects(); track project.id) {
+                  <li class="harness-workspaces__project" [attr.data-testid]="'workspace-project-' + project.id">
+                    <span class="harness-workspaces__project-name">{{ project.name }}</span>
+                    <span class="harness-workspaces__project-key">{{ project.key }}</span>
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+          <ngx-decaf-harness-scoped-credentials
+            scopeKind="workspace"
+            [scopeId]="activeId()"
+          ></ngx-decaf-harness-scoped-credentials>
+          <ngx-decaf-harness-scoped-integrations
+            scopeKind="workspace"
+            [scopeId]="activeId()"
+          ></ngx-decaf-harness-scoped-integrations>
+        </section>
+      }
       <div class="harness-workspaces__layout">
         <nav
           class="harness-workspaces__list"
@@ -70,6 +119,7 @@ import type {
                   <button
                     type="button"
                     class="harness-workspaces__workspace"
+                    [attr.data-testid]="'workspace-' + workspace.workspaceId"
                     [class.is-active]="workspace.workspaceId === activeId()"
                     [attr.aria-current]="workspace.workspaceId === activeId() ? 'true' : null"
                     (click)="selectWorkspace(workspace)"
@@ -209,6 +259,51 @@ import type {
         gap: var(--dcf-alias-space-3, 0.75rem);
         min-height: 0;
         flex: 1;
+      }
+      .harness-workspaces__resources {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: var(--dcf-alias-space-3, 0.75rem);
+        align-items: start;
+      }
+      .harness-workspaces__projects {
+        display: flex;
+        flex-direction: column;
+        gap: var(--dcf-alias-space-2, 0.5rem);
+        padding: var(--dcf-alias-space-3, 0.75rem);
+        border: 1px solid
+          var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 14%, transparent));
+        border-radius: var(--dcf-alias-radius-lg, 0.875rem);
+        background: var(--dcf-alias-surface-layer-1, Canvas);
+      }
+      .harness-workspaces__section-title {
+        margin: 0;
+        font-size: 0.95rem;
+        font-weight: 600;
+      }
+      .harness-workspaces__project-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .harness-workspaces__project {
+        display: flex;
+        align-items: baseline;
+        gap: 0.4rem;
+        padding: 0.25rem 0.35rem;
+        border-radius: var(--dcf-alias-radius-sm, 0.5rem);
+        background: var(--dcf-alias-surface-layer-2, Canvas);
+      }
+      .harness-workspaces__project-name {
+        font-weight: 500;
+      }
+      .harness-workspaces__project-key {
+        font-family: var(--dcf-alias-font-mono, ui-monospace, monospace);
+        font-size: 0.75rem;
+        opacity: 0.75;
       }
       .harness-workspaces__list,
       .harness-workspaces__files,
@@ -376,6 +471,10 @@ export class HarnessWorkspacesPage {
   readonly error = signal<string | null>(null);
   readonly activeId = signal<string | null>(null);
 
+  readonly projects = signal<ProjectView[]>([]);
+  readonly projectsLoading = signal(false);
+  readonly projectsError = signal<string | null>(null);
+
   readonly files = signal<WorkspaceDirectoryEntry[]>([]);
   readonly filesLoading = signal(false);
   readonly filesError = signal<string | null>(null);
@@ -417,7 +516,39 @@ export class HarnessWorkspacesPage {
     this.activeFilePath.set(null);
     this.fileError.set(null);
     this.files.set([]);
+    this.projects.set([]);
+    this.projectsError.set(null);
     this.loadFiles(".");
+    this.loadProjects();
+  }
+
+  /**
+   * @description Load the projects assigned to the active workspace.
+   * @summary Uses the P9-N reverse lookup `GET /workspaces/:id/projects` so the
+   * workspace screen shows its real project assignment instead of a placeholder.
+   * @returns {void}
+   */
+  loadProjects(): void {
+    const workspaceId = this.activeId();
+    if (!workspaceId) {
+      this.projects.set([]);
+      return;
+    }
+    this.projectsLoading.set(true);
+    this.projectsError.set(null);
+    this.api
+      .workspaceProjects(workspaceId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (projects) => {
+          this.projects.set(projects);
+          this.projectsLoading.set(false);
+        },
+        error: (error: unknown) => {
+          this.projectsError.set(harnessErrorMessage(error));
+          this.projectsLoading.set(false);
+        },
+      });
   }
 
   reloadFiles(): void {

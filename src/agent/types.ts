@@ -65,6 +65,12 @@ export interface AgentChatSlashCommand {
   description?: string;
   /** Optional alternative names matched by the prefix filter. */
   aliases?: string[];
+  /** Plugin command id when the command is contributed by a plugin. */
+  id?: string;
+  /** Owning plugin id, shown as an owner badge in the popover. */
+  pluginId?: string;
+  /** True for host built-in commands handled without a plugin dispatch. */
+  builtin?: boolean;
 }
 
 /** A model offered by the composer's model selector. */

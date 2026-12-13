@@ -86,6 +86,47 @@ describe("ChatSlashCommandsComponent", () => {
     expect(options[0].getAttribute("aria-selected")).toBe("true");
   });
 
+  it("renders the plugin owner and the stable per-command test id", () => {
+    const pluginCommand: AgentChatSlashCommand = {
+      name: "dummy.echo",
+      description: "Echo the trailing arguments back from the dummy plugin.",
+      pluginId: "dummy",
+    };
+    const fixture = mount({
+      commands: [
+        { name: "help", description: "Show commands", builtin: true },
+        pluginCommand,
+      ],
+    });
+
+    const echo = element(fixture).querySelector(
+      '[data-testid="chat-slash-command-dummy.echo"]',
+    ) as HTMLElement | null;
+    expect(echo).not.toBeNull();
+    expect(echo?.getAttribute("data-command")).toBe("dummy.echo");
+    const owner = echo?.querySelector(".chat-slash-commands__plugin");
+    expect(owner?.textContent?.trim()).toBe("dummy");
+    expect(owner?.getAttribute("data-plugin")).toBe("dummy");
+    expect(
+      element(fixture).querySelector(
+        '[data-testid="chat-slash-command-help"]',
+      ),
+    ).not.toBeNull();
+  });
+
+  it("only renders the commands it is given, so a disabled plugin command is absent", () => {
+    const fixture = mount({
+      commands: [{ name: "dummy.echo", pluginId: "dummy" }],
+    });
+
+    expect(
+      element(fixture).querySelector(
+        '[data-testid="chat-slash-command-terminal.hidden"]',
+      ),
+    ).toBeNull();
+    expect(optionsOf(fixture)).toHaveLength(1);
+  });
+
   it("filters by prefix, with or without the leading slash", () => {
     const withoutSlash = mount({ commands: COMMANDS, query: "sum" });
     expect(
@@ -112,10 +153,10 @@ describe("ChatSlashCommandsComponent", () => {
     const fixture = mount({ commands: COMMANDS, query: "zzz" });
 
     expect(optionsOf(fixture)).toHaveLength(0);
-    expect(
-      element(fixture).querySelector(".chat-slash-commands__empty")
-        ?.textContent,
-    ).toContain("No matching commands");
+    const empty = element(fixture).querySelector(
+      '[data-testid="chat-slash-empty"]',
+    );
+    expect(empty?.textContent).toContain("No matching commands");
     expect(fixture.componentInstance.activeDescendant()).toBeNull();
   });
 

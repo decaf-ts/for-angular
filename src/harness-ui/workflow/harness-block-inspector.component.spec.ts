@@ -93,6 +93,81 @@ describe("HarnessBlockInspector", () => {
     expect(root.querySelectorAll("input.harness-inspector__input")).toHaveLength(2);
   });
 
+  it("renders the execution & governance fieldset and patches config", async () => {
+    const fixture = mount({
+      id: "llm-exec",
+      kind: "llm",
+      label: "Plan",
+      config: {
+        maxOutputTokens: 512,
+        exit: "json",
+        cap: 5,
+        tools: ["search", "calc"],
+        runner: "cli",
+        persona: "reviewer",
+      },
+    });
+    await settleFixture(fixture);
+    const root = harnessRoot(fixture);
+
+    // The exec plane uses its own id class so the prompt/model input count is
+    // untouched (still 2) even though the fieldset adds six more fields.
+    expect(root.querySelectorAll("input.harness-inspector__input")).toHaveLength(2);
+    const legend = root.querySelector(
+      "fieldset.harness-inspector__exec legend"
+    ) as HTMLElement;
+    expect(legend).toBeTruthy();
+
+    const execInputs = Array.from(
+      root.querySelectorAll("input.harness-inspector__exec-input")
+    ) as HTMLInputElement[];
+    expect(execInputs).toHaveLength(6);
+    expect(execInputs.map((input) => input.value)).toEqual([
+      "512",
+      "json",
+      "5",
+      "search, calc",
+      "cli",
+      "reviewer",
+    ]);
+
+    const patches: Array<{ id: string; patch: Partial<WorkflowBlock> }> = [];
+    fixture.componentInstance.change.subscribe((event) => patches.push(event));
+
+    // Editing a scalar exec field emits a config patch that keeps siblings.
+    execInputs[0].value = "1024";
+    execInputs[0].dispatchEvent(new Event("input"));
+    expect(patches.at(-1)).toEqual({
+      id: "llm-exec",
+      patch: {
+        config: {
+          maxOutputTokens: "1024",
+          exit: "json",
+          cap: 5,
+          tools: ["search", "calc"],
+          runner: "cli",
+          persona: "reviewer",
+        },
+      },
+    });
+
+    // Tools are parsed back into an array.
+    execInputs[3].value = "search, calc, browse";
+    execInputs[3].dispatchEvent(new Event("input"));
+    expect(
+      (patches.at(-1)!.patch.config as Record<string, unknown>)["tools"]
+    ).toEqual(["search", "calc", "browse"]);
+
+    // Clearing a field drops its config key instead of storing an empty string.
+    // Patches are computed against the currently bound block, so siblings keep
+    // their original values until the parent applies the emitted patches.
+    execInputs[2].value = "";
+    execInputs[2].dispatchEvent(new Event("input"));
+    const cleared = patches.at(-1)!.patch.config as Record<string, unknown>;
+    expect("cap" in cleared).toBe(false);
+    expect(cleared["maxOutputTokens"]).toBe(512);
+  });
+
   it("offers agent options for agent blocks", async () => {
     const fixture = mount(
       { id: "agent-1", kind: "agent", agentId: "a1", prompt: "go" },

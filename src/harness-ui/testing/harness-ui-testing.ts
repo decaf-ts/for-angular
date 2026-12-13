@@ -16,6 +16,10 @@ import { of } from "rxjs";
 
 import { HarnessUiApi } from "@decaf-ts/for-angular/harness-ui";
 import type {
+  AgentHierarchyNodeView,
+  AgentHierarchyView,
+  AgenticRunView,
+  AgenticSessionEvent,
   AgentProfileVersionView,
   AgentProfileView,
   AgentTestBenchResult,
@@ -23,15 +27,24 @@ import type {
   BoardIntakeResult,
   BoardSourceDescriptor,
   BoardView,
+  CredentialBindingView,
   CycleReport,
+  EffectiveCredentialBinding,
+  EffectiveIntegrationBinding,
+  IntegrationBindingView,
   ProjectView,
+  ResolvedAgentHierarchy,
+  ResolvedAgentHierarchyNode,
   TaskGraphView,
   TaskPriority,
+  TaskRouteCurrentView,
+  TaskRouteView,
   TaskStatus,
   TaskView,
   WorkspaceDirectoryResult,
   WorkflowBlock,
   WorkflowDocument,
+  WorkflowRunEvent,
   WorkflowRunView,
   WorkflowValidationIssue,
   WorkflowVersionView,
@@ -62,6 +75,9 @@ export type HarnessApiMethod =
   | "createTask"
   | "updateTask"
   | "transitionTask"
+  | "taskRoute"
+  | "routeTask"
+  | "unrouteTask"
   | "decomposeTask"
   | "taskDependencies"
   | "setTaskDependencies"
@@ -71,9 +87,24 @@ export type HarnessApiMethod =
   | "project"
   | "createProject"
   | "updateProject"
+  | "assignProjectWorkspace"
+  | "clearProjectWorkspace"
+  | "workspaceProjects"
+  | "assignWorkspaceProject"
+  | "unassignWorkspaceProject"
   | "workspaces"
   | "workspaceFiles"
   | "workspaceFile"
+  | "credentials"
+  | "createCredential"
+  | "updateCredential"
+  | "deleteCredential"
+  | "effectiveCredential"
+  | "integrations"
+  | "createIntegration"
+  | "updateIntegration"
+  | "deleteIntegration"
+  | "effectiveIntegration"
   | "agents"
   | "agent"
   | "createAgent"
@@ -92,7 +123,28 @@ export type HarnessApiMethod =
   | "runWorkflow"
   | "workflowRuns"
   | "workflowRun"
-  | "resumeWorkflowRun";
+  | "resumeWorkflowRun"
+  | "cancelWorkflowRun"
+  | "workflowRunStreamUrl"
+  | "workflowRunEvents"
+  | "streamWorkflowRun"
+  | "startAgenticRun"
+  | "agenticRun"
+  | "cancelAgenticRun"
+  | "agenticRunStreamUrl"
+  | "sessions"
+  | "sessionEvents"
+  | "aiCostRows"
+  | "hierarchies"
+  | "hierarchy"
+  | "createHierarchy"
+  | "updateHierarchy"
+  | "deleteHierarchy"
+  | "addHierarchyNode"
+  | "updateHierarchyNode"
+  | "removeHierarchyNode"
+  | "reorderHierarchyNodes"
+  | "resolveHierarchy";
 
 export type FakeHarnessApi = Record<HarnessApiMethod, jest.Mock>;
 
@@ -150,6 +202,49 @@ export function boardView(
   return { columns, sources };
 }
 
+/**
+ * @description a fake {@link TaskRouteView} for specs.
+ * @summary The `route` task is derived from the target unless overridden, so a
+ * routing spec can assert both the route result and the drawer's refreshed
+ * assignee label without composing the task twice.
+ */
+export function taskRouteView(
+  overrides: Partial<TaskRouteView> & {
+    taskId: string;
+    target: TaskRouteView["target"];
+    route?: TaskView;
+  }
+): TaskRouteView {
+  const route =
+    overrides.route ??
+    taskView({
+      id: overrides.taskId,
+      title: "Routed task",
+      status: "todo",
+      ...(overrides.target === "agent" && overrides.agentProfileId
+        ? { agentProfileId: overrides.agentProfileId }
+        : {}),
+      ...(overrides.target === "workflow" && overrides.workflowId
+        ? { workflowId: overrides.workflowId }
+        : {}),
+      ...(overrides.target === "chat" && overrides.sessionId
+        ? { sessionId: overrides.sessionId }
+        : {}),
+    });
+  const base: TaskRouteView = {
+    taskId: overrides.taskId,
+    target: overrides.target,
+    status: overrides.status ?? "routed",
+    agentProfileId: overrides.agentProfileId,
+    workflowId: overrides.workflowId,
+    runId: overrides.runId,
+    sessionId: overrides.sessionId,
+    runStatus: overrides.runStatus,
+    route,
+  };
+  return { ...base, ...overrides, route };
+}
+
 export function graphView(
   overrides: Partial<TaskGraphView> = {}
 ): TaskGraphView {
@@ -196,6 +291,65 @@ export function directoryResult(
     depth: 1,
     entries: [],
     truncated: false,
+    ...overrides,
+  };
+}
+
+export function credentialBindingView(
+  overrides: Partial<CredentialBindingView> & {
+    id: string;
+    key: string;
+    scopeType: CredentialBindingView["scopeType"];
+    scopeId: string;
+  }
+): CredentialBindingView {
+  return {
+    organizationId: "organization",
+    secretRef: `secretRef:${overrides.key}`,
+    createdAt: NOW,
+    updatedAt: NOW,
+    ...overrides,
+  };
+}
+
+export function integrationBindingView(
+  overrides: Partial<IntegrationBindingView> & {
+    id: string;
+    provider: string;
+    scopeType: IntegrationBindingView["scopeType"];
+    scopeId: string;
+  }
+): IntegrationBindingView {
+  return {
+    organizationId: "organization",
+    config: {},
+    enabled: true,
+    createdAt: NOW,
+    updatedAt: NOW,
+    ...overrides,
+  };
+}
+
+export function effectiveCredentialBinding(
+  overrides: Partial<EffectiveCredentialBinding> & {
+    binding: CredentialBindingView;
+  }
+): EffectiveCredentialBinding {
+  return {
+    effectiveScope: overrides.binding.scopeType,
+    sourceId: overrides.binding.scopeId,
+    ...overrides,
+  };
+}
+
+export function effectiveIntegrationBinding(
+  overrides: Partial<EffectiveIntegrationBinding> & {
+    binding: IntegrationBindingView;
+  }
+): EffectiveIntegrationBinding {
+  return {
+    effectiveScope: overrides.binding.scopeType,
+    sourceId: overrides.binding.scopeId,
     ...overrides,
   };
 }
@@ -291,6 +445,198 @@ export function agentTestBenchResult(
     totalCost: 0.001,
     currency: "USD",
     ...overrides,
+  };
+}
+
+/**
+ * @description a fake {@link AgenticRunView} for specs.
+ * @summary Merges `overrides` onto a running run with a single orchestrator
+ * session; callers add child sessions to exercise the delegation tree.
+ * @returns {AgenticRunView}
+ * @function agenticRunView
+ */
+export function agenticRunView(
+  overrides: Partial<AgenticRunView> = {}
+): AgenticRunView {
+  const rootSessionId = overrides.rootSessionId ?? "session-root";
+  const rootAgentId = overrides.rootAgentId ?? "agent-1";
+  return {
+    runId: "run-1",
+    rootSessionId,
+    rootAgentId,
+    status: "running",
+    usage: { inputTokens: 12, outputTokens: 8, totalTokens: 20 },
+    budget: {
+      maxDepth: 3,
+      maxChildren: 5,
+      maxSteps: 20,
+      maxTokens: 100000,
+      maxOutputTokensPerCall: 4096,
+    },
+    sessions: [
+      {
+        sessionId: rootSessionId,
+        parentSessionId: null,
+        agentId: rootAgentId,
+        label: "Orchestrator",
+        depth: 0,
+      },
+    ],
+    budgetExceeded: false,
+    createdAt: NOW,
+    updatedAt: NOW,
+    error: undefined,
+    ...overrides,
+  };
+}
+
+/**
+ * @description a fake {@link AgenticSessionEvent} for specs.
+ * @summary Merges `overrides` onto a `user/message` event; `id` and
+ * `sessionId` are required.
+ * @returns {AgenticSessionEvent}
+ * @function agenticSessionEvent
+ */
+export function agenticSessionEvent(
+  overrides: Partial<AgenticSessionEvent> & { id: string; sessionId: string }
+): AgenticSessionEvent {
+  return {
+    seq: 0,
+    type: "user/message",
+    payload: { message: { content: "hello" } },
+    ts: NOW,
+    ...overrides,
+  };
+}
+
+/**
+ * @description a fake {@link AgentHierarchyNodeView} for specs.
+ * @summary Merges `overrides` onto a depth-0, order-0 node; `id`,
+ * `hierarchyId`, and `agentProfileId` are required.
+ * @returns {AgentHierarchyNodeView}
+ * @function agentHierarchyNodeView
+ */
+export function agentHierarchyNodeView(
+  overrides: Partial<AgentHierarchyNodeView> & {
+    id: string;
+    hierarchyId: string;
+    agentProfileId: string;
+  }
+): AgentHierarchyNodeView {
+  return {
+    parentNodeId: undefined,
+    parentAgentProfileId: undefined,
+    depth: 0,
+    order: 0,
+    instructions: undefined,
+    label: undefined,
+    createdAt: NOW,
+    updatedAt: NOW,
+    ...overrides,
+  };
+}
+
+/**
+ * @description a fake {@link AgentHierarchyView} for specs.
+ * @summary Merges `overrides` onto a hierarchy whose default single node is the
+ * root; `id`, `name`, and `rootAgentId` are required. `nodeCount` always tracks
+ * the supplied `nodes` unless explicitly overridden.
+ * @returns {AgentHierarchyView}
+ * @function agentHierarchyView
+ */
+export function agentHierarchyView(
+  overrides: Partial<AgentHierarchyView> & {
+    id: string;
+    name: string;
+    rootAgentId: string;
+  }
+): AgentHierarchyView {
+  const nodes =
+    overrides.nodes ??
+    [
+      agentHierarchyNodeView({
+        id: `${overrides.id}-root`,
+        hierarchyId: overrides.id,
+        agentProfileId: overrides.rootAgentId,
+      }),
+    ];
+  return {
+    description: undefined,
+    maxDepth: 3,
+    maxNodes: 32,
+    namespace: undefined,
+    ownerId: undefined,
+    revision: 1,
+    createdAt: NOW,
+    updatedAt: NOW,
+    ...overrides,
+    nodeCount: overrides.nodeCount ?? nodes.length,
+    nodes,
+  };
+}
+
+/**
+ * @description a fake {@link ResolvedAgentHierarchyNode} for specs.
+ * @summary Merges `overrides` onto an empty leaf; `nodeId`, `agentProfileId`,
+ * and `name` are required. Callers attach `children` to build a tree.
+ * @returns {ResolvedAgentHierarchyNode}
+ * @function resolvedHierarchyNode
+ */
+export function resolvedHierarchyNode(
+  overrides: Partial<ResolvedAgentHierarchyNode> & {
+    nodeId: string;
+    agentProfileId: string;
+    name: string;
+  }
+): ResolvedAgentHierarchyNode {
+  return {
+    description: undefined,
+    persona: "",
+    provider: undefined,
+    model: "mock-model",
+    cheapModel: undefined,
+    fallbackModel: undefined,
+    tools: [],
+    memory: undefined,
+    handoff: undefined,
+    settings: undefined,
+    instructions: undefined,
+    label: undefined,
+    depth: 0,
+    order: 0,
+    children: [],
+    ...overrides,
+  };
+}
+
+/**
+ * @description a fake {@link ResolvedAgentHierarchy} for specs.
+ * @summary Merges `overrides` onto a one-root tree; `hierarchyId` and
+ * `rootAgentId` are required.
+ * @returns {ResolvedAgentHierarchy}
+ * @function resolvedAgentHierarchy
+ */
+export function resolvedAgentHierarchy(
+  overrides: Partial<ResolvedAgentHierarchy> & {
+    hierarchyId: string;
+    rootAgentId: string;
+  }
+): ResolvedAgentHierarchy {
+  const root =
+    overrides.root ??
+    resolvedHierarchyNode({
+      nodeId: `${overrides.hierarchyId}-root`,
+      agentProfileId: overrides.rootAgentId,
+      name: "Orchestrator",
+    });
+  return {
+    name: "Hierarchy",
+    maxDepth: 3,
+    maxNodes: 32,
+    namespace: undefined,
+    ownerId: undefined,
+    ...overrides,
+    root,
   };
 }
 
@@ -421,6 +767,27 @@ export function workflowRunView(
 }
 
 /**
+ * @description a fake {@link WorkflowRunEvent} for specs.
+ * @summary Defaults to a `workflow/run-start` frame and merges `overrides`;
+ * `seq`, `type`, and `payload` are the fields a test usually drives.
+ * @returns {WorkflowRunEvent}
+ * @function workflowRunEvent
+ */
+export function workflowRunEvent(
+  overrides: Partial<WorkflowRunEvent> = {}
+): WorkflowRunEvent {
+  return {
+    runId: "run-1",
+    workflowId: "wf-1",
+    seq: 1,
+    type: "workflow/run-start",
+    payload: { status: "running" },
+    ts: NOW,
+    ...overrides,
+  };
+}
+
+/**
  * @description a fake workflow validation response for specs.
  * @summary Defaults to `{ valid: true, issues: [] }` and accepts overrides.
  * @returns {object}
@@ -454,6 +821,23 @@ export function createFakeHarnessApi(
     createTask: jest.fn(() => of(taskView({ id: "created", title: "Created", status: "todo" }))),
     updateTask: jest.fn(() => of(taskView({ id: "updated", title: "Updated", status: "todo" }))),
     transitionTask: jest.fn(() => of(taskView({ id: "transitioned", title: "Transitioned", status: "todo" }))),
+    taskRoute: jest.fn(() =>
+      of({
+        task: taskView({ id: "task-1", title: "Task", status: "todo" }),
+        target: null,
+      } satisfies TaskRouteCurrentView)
+    ),
+    routeTask: jest.fn(() =>
+      of({
+        taskId: "task-1",
+        target: "agent",
+        status: "routed",
+        route: taskView({ id: "task-1", title: "Task", status: "todo" }),
+      } satisfies TaskRouteView)
+    ),
+    unrouteTask: jest.fn(() =>
+      of(taskView({ id: "task-1", title: "Task", status: "todo" }))
+    ),
     decomposeTask: jest.fn(() => of([])),
     taskDependencies: jest.fn(() => of([])),
     setTaskDependencies: jest.fn(() => of([])),
@@ -466,6 +850,59 @@ export function createFakeHarnessApi(
     workspaces: jest.fn(() => of([])),
     workspaceFiles: jest.fn(() => of(directoryResult())),
     workspaceFile: jest.fn(() => of(fileText())),
+    assignProjectWorkspace: jest.fn(() =>
+      of(projectView({ id: "p1", name: "Project", key: "PRJ", workspaceId: "ws-1" }))
+    ),
+    clearProjectWorkspace: jest.fn(() =>
+      of(projectView({ id: "p1", name: "Project", key: "PRJ" }))
+    ),
+    workspaceProjects: jest.fn(() => of([])),
+    assignWorkspaceProject: jest.fn(() =>
+      of(projectView({ id: "p1", name: "Project", key: "PRJ", workspaceId: "ws-1" }))
+    ),
+    unassignWorkspaceProject: jest.fn(() =>
+      of(projectView({ id: "p1", name: "Project", key: "PRJ" }))
+    ),
+    credentials: jest.fn(() => of([])),
+    createCredential: jest.fn(() =>
+      of(credentialBindingView({ id: "cred-1", key: "KEY", scopeType: "project", scopeId: "p1" }))
+    ),
+    updateCredential: jest.fn(() =>
+      of(credentialBindingView({ id: "cred-1", key: "KEY", scopeType: "project", scopeId: "p1" }))
+    ),
+    deleteCredential: jest.fn(() => of({ deleted: true as const })),
+    effectiveCredential: jest.fn(() =>
+      of(
+        effectiveCredentialBinding({
+          binding: credentialBindingView({
+            id: "cred-1",
+            key: "KEY",
+            scopeType: "organization",
+            scopeId: "organization",
+          }),
+        })
+      )
+    ),
+    integrations: jest.fn(() => of([])),
+    createIntegration: jest.fn(() =>
+      of(integrationBindingView({ id: "int-1", provider: "jira", scopeType: "project", scopeId: "p1" }))
+    ),
+    updateIntegration: jest.fn(() =>
+      of(integrationBindingView({ id: "int-1", provider: "jira", scopeType: "project", scopeId: "p1" }))
+    ),
+    deleteIntegration: jest.fn(() => of({ deleted: true as const })),
+    effectiveIntegration: jest.fn(() =>
+      of(
+        effectiveIntegrationBinding({
+          binding: integrationBindingView({
+            id: "int-1",
+            provider: "jira",
+            scopeType: "organization",
+            scopeId: "organization",
+          }),
+        })
+      )
+    ),
     agents: jest.fn(() => of([])),
     agent: jest.fn(() => of(agentProfileView({ id: "agent-1", name: "Agent" }))),
     createAgent: jest.fn(() =>
@@ -502,6 +939,102 @@ export function createFakeHarnessApi(
     ),
     resumeWorkflowRun: jest.fn(() =>
       of(workflowRunView({ id: "run-1", workflowId: "wf-1" }))
+    ),
+    cancelWorkflowRun: jest.fn(() =>
+      of({ runId: "run-1", cancelled: true, status: "cancelled" as const })
+    ),
+    workflowRunStreamUrl: jest.fn(
+      (runId: string) => `/workflows/runs/${runId}/stream`
+    ),
+    workflowRunEvents: jest.fn(() => of([])),
+    // A live SSE connection stays open until the run terminates; a spec that
+    // drives frames overrides this with its own emitter.
+    streamWorkflowRun: jest.fn(() => new Promise<void>(() => undefined)),
+    startAgenticRun: jest.fn(() => of(agenticRunView())),
+    agenticRun: jest.fn(() => of(agenticRunView())),
+    cancelAgenticRun: jest.fn(() =>
+      of({ runId: "run-1", cancelled: true })
+    ),
+    agenticRunStreamUrl: jest.fn(
+      (runId: string) => `/agents/runs/${runId}/stream`
+    ),
+    sessions: jest.fn(() => of([])),
+    sessionEvents: jest.fn(() => of([])),
+    aiCostRows: jest.fn(() => of([])),
+    hierarchies: jest.fn(() => of([])),
+    hierarchy: jest.fn(() =>
+      of(
+        agentHierarchyView({
+          id: "hierarchy-1",
+          name: "Hierarchy",
+          rootAgentId: "agent-1",
+        })
+      )
+    ),
+    createHierarchy: jest.fn(() =>
+      of(
+        agentHierarchyView({
+          id: "hierarchy-1",
+          name: "Hierarchy",
+          rootAgentId: "agent-1",
+        })
+      )
+    ),
+    updateHierarchy: jest.fn(() =>
+      of(
+        agentHierarchyView({
+          id: "hierarchy-1",
+          name: "Hierarchy",
+          rootAgentId: "agent-1",
+        })
+      )
+    ),
+    deleteHierarchy: jest.fn(() =>
+      of({ id: "hierarchy-1", removed: true as const })
+    ),
+    addHierarchyNode: jest.fn(() =>
+      of(
+        agentHierarchyView({
+          id: "hierarchy-1",
+          name: "Hierarchy",
+          rootAgentId: "agent-1",
+        })
+      )
+    ),
+    updateHierarchyNode: jest.fn(() =>
+      of(
+        agentHierarchyView({
+          id: "hierarchy-1",
+          name: "Hierarchy",
+          rootAgentId: "agent-1",
+        })
+      )
+    ),
+    removeHierarchyNode: jest.fn(() =>
+      of(
+        agentHierarchyView({
+          id: "hierarchy-1",
+          name: "Hierarchy",
+          rootAgentId: "agent-1",
+        })
+      )
+    ),
+    reorderHierarchyNodes: jest.fn(() =>
+      of(
+        agentHierarchyView({
+          id: "hierarchy-1",
+          name: "Hierarchy",
+          rootAgentId: "agent-1",
+        })
+      )
+    ),
+    resolveHierarchy: jest.fn(() =>
+      of(
+        resolvedAgentHierarchy({
+          hierarchyId: "hierarchy-1",
+          rootAgentId: "agent-1",
+        })
+      )
     ),
   };
 
