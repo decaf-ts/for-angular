@@ -101,6 +101,7 @@
         <div
           class="chat-message-actions__menu"
           role="menu"
+          tabindex="-1"
           [attr.aria-label]="'agent.chat.messageActions.more' | translateFallback: 'More message actions'"
           (keydown.escape)="closeMenu()"
         >
