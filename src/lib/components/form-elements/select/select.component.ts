@@ -76,6 +76,7 @@ import { SELECT_SEARCH_THRESHOLD, selectTheme } from './theme';
     DcfIconComponent,
   ],
   templateUrl: './select.component.html',
+  styleUrl: './select.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DcfSelectComponent extends DcfFormSelectorFieldDirective {

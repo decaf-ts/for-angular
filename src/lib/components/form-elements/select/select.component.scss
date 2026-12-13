@@ -1,0 +1,23 @@
+/**
+ * @module lib/components/form-elements/select/select.component.scss
+ * @description Host geometry of the select component.
+ * @summary The custom element is `display: inline` by default and declares no width, so inside a
+ * flex container (the `dcf-grid` layout, a toolbar row) it shrink-wrapped to its content instead of
+ * filling its column (BUG-12-12-2026-01). `display: block` fixes the block contexts; the full width
+ * is the default only while the host carries no `w-*` width utility, so an explicit width
+ * (e.g. `class="w-44"` in the charts/gantt toolbars) still wins.
+ *
+ * Guard semantics: `[class*='w-']` is a raw substring match over the whole `class` attribute, not
+ * a Tailwind token check. It suppresses the full width whenever any class contains the `w-`
+ * sequence: the intended `w-*` width utility, but also false positives such as `shadow-sm`,
+ * `overflow-hidden`, `min-w-*` and `max-w-*`. Kept deliberately — no CSS-only token-prefix
+ * selector tolerates arbitrary whitespace in a multi-line class attribute.
+ */
+
+:host {
+  display: block;
+}
+
+:host:not([class*='w-']) {
+  width: 100%;
+}
