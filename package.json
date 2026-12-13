@@ -138,7 +138,7 @@
     "@decaf-ts/for-nest": "^1.2.0",
     "@decaf-ts/for-testing": "^1.4.0",
     "@decaf-ts/for-typeorm": "^1.1.0",
-    "@decaf-ts/integrations": "^1.7.0",
+    "@decaf-ts/integrations": "^1.8.0",
     "@decaf-ts/utils": "^2.3.0",
     "@faker-js/faker": "^10.4.0",
     "@google-cloud/secret-manager": "^5.6.0",
@@ -388,7 +388,7 @@
     "@decaf-ts/logging": "^1.0.0",
     "@decaf-ts/styles": "^1.1.0",
     "@decaf-ts/transactional-decorators": "^1.0.0",
-    "@decaf-ts/ui-decorators": "^1.7.0",
+    "@decaf-ts/ui-decorators": "^1.8.0",
     "twitter-text": "3.1.0"
   }
 }
