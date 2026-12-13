@@ -126,6 +126,50 @@ export interface HarnessModelProvider {
 }
 
 /**
+ * @description Budget state for a provider or scope.
+ * @summary Mirrors the server budget guardrail states so the providers surface
+ * can tone the spend meter without importing client budget types.
+ * @typedef {"unset"|"ok"|"warning"|"hard-stop"} HarnessProviderBudgetState
+ * @memberOf module:for-angular/harness-ui/ai
+ */
+export type HarnessProviderBudgetState = "unset" | "ok" | "warning" | "hard-stop";
+
+/**
+ * @description Per-provider spend folded into a {@link HarnessProvidersBudget}.
+ * @summary `spent` and `cap` are in `currency`; `usageRatio` is `spent / cap`
+ * when a cap exists (server-computed) and `null` otherwise.
+ * @interface HarnessProviderSpend
+ * @memberOf module:for-angular/harness-ui/ai
+ */
+export interface HarnessProviderSpend {
+  provider: string;
+  spent: number;
+  cap: number | null;
+  currency: string;
+  usageRatio: number | null;
+  state: HarnessProviderBudgetState;
+}
+
+/**
+ * @description Budget/cap snapshot for the providers surface.
+ * @summary Fed from the server's effective budget view (`GET /ai/budget`): the
+ * scope spend/limit for the header chip and the per-provider spend meters, with
+ * an explicit state so the meter tone is never guessed.
+ * @interface HarnessProvidersBudget
+ * @memberOf module:for-angular/harness-ui/ai
+ */
+export interface HarnessProvidersBudget {
+  scope: "company" | "project";
+  projectId: string | null;
+  limit: number;
+  currency: string;
+  spent: number;
+  usageRatio: number;
+  state: HarnessProviderBudgetState;
+  providerUsage: readonly HarnessProviderSpend[];
+}
+
+/**
  * @description Normalized agent-runner contribution.
  * @summary Identifies an execution backend by `id`, with a display
  * `description`, the `capabilities` it advertises, and ordering/plugin metadata.
@@ -655,4 +699,79 @@ export function summarizeCostRows(
   return [...totals.values()].sort((left, right) =>
     left.currency.localeCompare(right.currency),
   );
+}
+
+export type HarnessRunnerHealthState = "healthy" | "degraded" | "unavailable";
+
+export type HarnessRunnerAuthState =
+  | "authenticated"
+  | "missing"
+  | "not-required"
+  | "unknown";
+
+export interface HarnessRunnerCredentialRequirement {
+  provider: string;
+  key: string;
+}
+
+export interface HarnessRunnerHealthStatus {
+  state: HarnessRunnerHealthState;
+  reasons: readonly string[];
+}
+
+export interface HarnessRunnerAuthStatus {
+  state: HarnessRunnerAuthState;
+  required: readonly HarnessRunnerCredentialRequirement[];
+  present: readonly string[];
+  missing: readonly string[];
+}
+
+export interface HarnessRunnerRegistrationStatus {
+  registered: boolean;
+  registeredAt: string | null;
+}
+
+export interface HarnessRunnerAssignmentStatus {
+  assigned: boolean;
+  assignedAt: string | null;
+}
+
+export interface HarnessRunnerPluginStatus {
+  installed: boolean;
+  id: string | null;
+  name: string | null;
+  enabled: boolean;
+  error: string | null;
+}
+
+export interface HarnessRunnerView {
+  id: string;
+  label: string;
+  description: string | null;
+  capabilities: readonly string[];
+  order: number | null;
+  pluginId: string | null;
+  plugin: HarnessRunnerPluginStatus;
+  health: HarnessRunnerHealthStatus;
+  auth: HarnessRunnerAuthStatus;
+  registration: HarnessRunnerRegistrationStatus;
+  assignment: HarnessRunnerAssignmentStatus;
+}
+
+export interface HarnessRunnerCatalogView {
+  catalogRevision: number;
+  assignedRunnerId: string | null;
+  runners: readonly HarnessRunnerView[];
+}
+
+export type HarnessRunnerPendingAction = "register" | "assign" | "unassign";
+
+export interface HarnessRunnerPending {
+  runnerId: string;
+  action: HarnessRunnerPendingAction;
+}
+
+export interface HarnessRunnerAssignmentIntent {
+  id: string;
+  assigned: boolean;
 }

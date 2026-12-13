@@ -13,13 +13,32 @@ export type {
 export {
   HARNESS_UI_API_BASE,
   HarnessUiApi,
+  asWorkflowRunEvent,
 } from "./api/harness-api.service";
+export type { WorkflowRunStreamOptions } from "./api/harness-api.service";
 export { harnessErrorMessage } from "./api/errors";
 export type {
+  AddAgentHierarchyNodeRequest,
+  AgentHierarchyNodeInput,
+  AgentHierarchyNodeView,
+  AgentHierarchyValidationIssue,
+  AgentHierarchyView,
   AgentProfileRequest,
   AgentProfileVersionView,
   AgentProfileView,
   AgentTestBenchResult,
+  AgenticCancelResult,
+  AgenticRunBudget,
+  AgenticRunBudgetInput,
+  AgenticRunEventFrame,
+  AgenticRunRequest,
+  AgenticRunStatus,
+  AgenticRunUsage,
+  AgenticRunView,
+  AgenticSessionEvent,
+  AgenticSessionMeta,
+  BindingScopeSelector,
+  BindingScopeType,
   BlockClass,
   BlockKind,
   BlockMix,
@@ -29,15 +48,26 @@ export type {
   BoardIntakeResult,
   BoardSourceDescriptor,
   BoardView,
+  CreateAgentHierarchyRequest,
+  CreateCredentialBindingRequest,
+  CreateIntegrationBindingRequest,
   CreateProjectRequest,
   CreateTaskRequest,
   CreateWorkflowRequest,
+  CredentialBindingView,
   CycleReport,
   DecomposeItem,
   DecomposeRequest,
+  EffectiveCredentialBinding,
+  EffectiveIntegrationBinding,
+  IntegrationBindingView,
   ProjectView,
   ProjectVisibility,
+  ReorderAgentHierarchyRequest,
+  ResolvedAgentHierarchy,
+  ResolvedAgentHierarchyNode,
   RunWorkflowRequest,
+  SessionSummary,
   TaskEdgeKind,
   TaskGraphEdge,
   TaskGraphNode,
@@ -46,6 +76,10 @@ export type {
   TaskSource,
   TaskStatus,
   TaskView,
+  UpdateAgentHierarchyNodeRequest,
+  UpdateAgentHierarchyRequest,
+  UpdateCredentialBindingRequest,
+  UpdateIntegrationBindingRequest,
   UpdateProjectRequest,
   UpdateTaskRequest,
   UpdateWorkflowRequest,
@@ -54,6 +88,9 @@ export type {
   WorkflowBlockResult,
   WorkflowDocument,
   WorkflowEdge,
+  WorkflowRunCancelResult,
+  WorkflowRunEvent,
+  WorkflowRunEventType,
   WorkflowRunStatus,
   WorkflowRunView,
   WorkflowValidationIssue,
@@ -111,3 +148,84 @@ export {
   isLlmKind,
   newBlock,
 } from "./workflow/block-mix";
+
+export type {
+  EvalCaseResultView,
+  EvalCaseView,
+  EvalComparisonRow,
+  EvalGatePolicy,
+  EvalGraderKind,
+  EvalGraderScore,
+  EvalGraderSpec,
+  EvalPromptCompareRequest,
+  EvalRunRequest,
+  EvalRunStatus,
+  EvalRunView,
+  EvalSuiteView,
+  EvalTargetKind,
+  EvalVariantInput,
+  EvalVariantRegression,
+  EvalVariantResult,
+  PromptEvalCaseDetail,
+} from "./evals/types";
+
+export {
+  HIGH_ENTROPY_SECRET,
+  MAX_CREDENTIAL_KEY_LENGTH,
+  MAX_PROVIDER_LENGTH,
+  RAW_SECRET_VALUE,
+  extractSecretReferenceName,
+  isSecretReference,
+  isValidCredentialKey,
+  isValidProvider,
+  looksLikeRawSecret,
+} from "./projects/scoping-validation";
+export {
+  parsePatchFiles,
+  projectWorkspaceSession,
+} from "./workspaces/workspace-session-model";
+export type {
+  WorkspaceChangedFile,
+  WorkspaceCheckResult,
+  WorkspaceDiffRow,
+  WorkspaceSessionProjection,
+  WorkspaceTranscriptBlock,
+  WorkspaceTranscriptMessage,
+} from "./workspaces/workspace-session-model";
+export {
+  buildDelegationTree,
+  contentText,
+  entryForEvent,
+  entryFromFrame,
+  entryFromSessionEvent,
+  flattenDelegations,
+} from "./studio/harness-agentic-model";
+export type {
+  AgenticDelegationNode,
+  AgenticFlatDelegation,
+  AgenticTranscriptEntry,
+  AgenticTranscriptKind,
+} from "./studio/harness-agentic-model";
+export { parseAgenticSseChunk, readAgenticSseStream } from "./studio/harness-agentic-sse";
+export type { AgenticSseFrame, ReadAgenticSseOptions } from "./studio/harness-agentic-sse";
+export {
+  applyWorkflowRunEvent,
+  isWorkflowRunTerminal,
+  liveRunFromView,
+  mergeWorkflowRunView,
+  replayWorkflowRunEvents,
+} from "./workflow/workflow-live-run";
+export type {
+  WorkflowLiveBlock,
+  WorkflowLiveLogEntry,
+  WorkflowLiveRun,
+} from "./workflow/workflow-live-run";
+export {
+  HARNESS_DESTINATIONS,
+  activeDestinationId,
+  buildHarnessRailItems,
+  isHarnessDestinationEnabled,
+} from "./shell/harness-destinations";
+export type { HarnessDestination } from "./shell/harness-destinations";
+export { groupSessionsByRecency } from "./shell/session-grouping";
+export type { HarnessSessionGroup, HarnessSessionTimestamps } from "./shell/session-grouping";
