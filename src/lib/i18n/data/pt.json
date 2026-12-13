@@ -1374,7 +1374,12 @@
       "finish": "Concluir",
       "abort": "Pular",
       "close": "Fechar",
-      "progress": "{current} / {total}"
+      "progress": "{current} / {total}",
+      "hint_click": "Clique aqui",
+      "hint_type": "Digite aqui",
+      "hint_drag": "Arraste aqui",
+      "hint_press": "Pressione uma tecla",
+      "hint_press_key": "Pressione {keys}"
     },
     "multi_input": {
       "add": "Adicionar outro",

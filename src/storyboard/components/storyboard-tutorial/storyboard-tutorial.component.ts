@@ -443,7 +443,8 @@ export class DcfStoryboardTutorialComponent<C extends TutorialContext = Tutorial
     const message = step.message ?? scenario?.message ?? this.messageStrategy() ?? this.defaultMessage;
     const completion = resolveTutorialCompletion(step, scenario);
 
-    const focusContext: TutorialFocusContext<C> = { step, state: state!, targets, overlay, root };
+    const labels = this.resolveLabels(step);
+    const focusContext: TutorialFocusContext<C> = { step, state: state!, targets, overlay, root, labels };
     focus.apply(focusContext);
     this.appliedFocus = { strategy: focus, context: focusContext };
 
@@ -455,7 +456,7 @@ export class DcfStoryboardTutorialComponent<C extends TutorialContext = Tutorial
       anchor,
       container: messageHost,
       controls: this.service.controls,
-      labels: this.resolveLabels(step),
+      labels,
       completion,
     };
     message.render(messageContext);
@@ -491,13 +492,25 @@ export class DcfStoryboardTutorialComponent<C extends TutorialContext = Tutorial
       ...(this.scenario()?.labels ?? {}),
       ...(step.labels ?? {}),
     };
-    const labelKeys = ['previous', 'next', 'finish', 'abort', 'close', 'progress'] as const;
+    const labelKeys = [
+      ['previous', 'previous'],
+      ['next', 'next'],
+      ['finish', 'finish'],
+      ['abort', 'abort'],
+      ['close', 'close'],
+      ['progress', 'progress'],
+      ['hintClick', 'hint_click'],
+      ['hintType', 'hint_type'],
+      ['hintDrag', 'hint_drag'],
+      ['hintPress', 'hint_press'],
+      ['hintPressKey', 'hint_press_key'],
+    ] as const;
     const resolved: StoryboardTutorialLabels = { ...merged };
-    labelKeys.forEach((key) => {
-      if (resolved[key] !== undefined) return;
-      const catalogKey = `${storyboardTutorialLabelsKey}.${key}`;
+    labelKeys.forEach(([member, slug]) => {
+      if (resolved[member] !== undefined) return;
+      const catalogKey = `${storyboardTutorialLabelsKey}.${slug}`;
       const translated = this.translateService.instant(catalogKey);
-      if (translated !== catalogKey) resolved[key] = translated;
+      if (translated !== catalogKey) resolved[member] = translated;
     });
     return resolved;
   }

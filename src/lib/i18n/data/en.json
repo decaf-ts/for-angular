@@ -1374,7 +1374,12 @@
       "finish": "Finish",
       "abort": "Skip",
       "close": "Close",
-      "progress": "{current} / {total}"
+      "progress": "{current} / {total}",
+      "hint_click": "Click here",
+      "hint_type": "Type here",
+      "hint_drag": "Drag here",
+      "hint_press": "Press a key",
+      "hint_press_key": "Press {keys}"
     },
     "multi_input": {
       "add": "Add another",

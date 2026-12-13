@@ -6,7 +6,14 @@
  * scenario provides it as the default and each step may override it.
  */
 
-import { TUTORIAL_BUBBLE_CLASS } from './theme';
+import { resolveTutorialAction } from './storyboard-tutorial.completion';
+import { tutorialActionHint } from './storyboard-tutorial.focus';
+import {
+  TUTORIAL_BUBBLE_CLASS,
+  TUTORIAL_CALLOUT_BADGE_CLASS,
+  TUTORIAL_CALLOUT_HEAD_CLASS,
+  TUTORIAL_CALLOUT_HINT_CLASS,
+} from './theme';
 import type {
   StoryboardTutorialLabels,
   TutorialContext,
@@ -221,4 +228,63 @@ export const DEFAULT_LABELS: Required<StoryboardTutorialLabels> = {
   abort: 'Skip',
   close: 'Close',
   progress: '{current} / {total}',
+  hintClick: 'Click here',
+  hintType: 'Type here',
+  hintDrag: 'Drag here',
+  hintPress: 'Press a key',
+  hintPressKey: 'Press {keys}',
+};
+
+/**
+ * @description Instruction strategy for a click-by-click guide.
+ * @summary Reuses {@link BubbleMessageStrategy}'s accessible dialog, controls and
+ * placement, then prepends a numbered step badge and the expected interaction
+ * ("Click here", "Type here", "Press …") so the guide reads as a sequence of
+ * concrete actions. Pair it with {@link SpotlightFocusStrategy}, which draws the
+ * matching rectangle, pointer and hint on the page itself.
+ * @class GuideCalloutMessageStrategy
+ * @extends BubbleMessageStrategy
+ * @implements {TutorialMessageStrategy}
+ * @template C the tutorial context type
+ * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.message
+ */
+export class GuideCalloutMessageStrategy<C extends TutorialContext = TutorialContext> extends BubbleMessageStrategy<C> {
+  /** @inheritdoc */
+  override readonly name: string = 'callout';
+
+  /**
+   * @description Renders the bubble plus the numbered action header.
+   * @param context the active message context.
+   * @memberOf module:storyboard/components/storyboard-tutorial/storyboard-tutorial.message
+   */
+  override render(context: TutorialMessageContext<C>): void {
+    super.render(context);
+    const bubble = context.container.querySelector<HTMLElement>(`.${TUTORIAL_BUBBLE_CLASS}`);
+    if (!bubble) return;
+
+    const document = bubble.ownerDocument;
+    const head = document.createElement('div');
+    head.className = TUTORIAL_CALLOUT_HEAD_CLASS;
+
+    const badge = document.createElement('span');
+    badge.className = TUTORIAL_CALLOUT_BADGE_CLASS;
+    badge.textContent = String(context.state.cursor + 1);
+    head.appendChild(badge);
+
+    const customHint =
+      typeof context.step.data?.['hint'] === 'string' ? (context.step.data['hint'] as string) : undefined;
+    const hint = document.createElement('span');
+    hint.className = TUTORIAL_CALLOUT_HINT_CLASS;
+    hint.textContent = customHint ?? tutorialActionHint(resolveTutorialAction(context.step), context.labels);
+    head.appendChild(hint);
+
+    bubble.insertBefore(head, bubble.firstChild);
+  }
+}
+
+export {
+  TUTORIAL_BUBBLE_CLASS,
+  TUTORIAL_CALLOUT_BADGE_CLASS,
+  TUTORIAL_CALLOUT_HEAD_CLASS,
+  TUTORIAL_CALLOUT_HINT_CLASS,
 };

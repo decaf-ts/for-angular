@@ -157,3 +157,120 @@
 :root:has(.dcf-palette-dark) .dcf-storyboard-tutorial__bubble-button {
   border-color: var(--color-gray-600);
 }
+
+/* ---- Spotlight focus + guide callout ---------------------------------- */
+
+.dcf-storyboard-tutorial {
+  --dcf-spotlight-accent: var(--dcf-color-primary);
+}
+
+.dcf-storyboard-tutorial__overlay--spotlight {
+  background: color-mix(in oklab, var(--color-gray-950) 55%, transparent);
+}
+
+.dcf-storyboard-tutorial__spotlight-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.dcf-storyboard-tutorial__spotlight-outline {
+  box-sizing: border-box;
+  border: 2px solid var(--dcf-spotlight-accent);
+  border-radius: 0.625rem;
+  box-shadow:
+    0 0 0 2px color-mix(in oklab, var(--dcf-spotlight-accent) 35%, transparent),
+    0 0 18px color-mix(in oklab, var(--dcf-spotlight-accent) 45%, transparent);
+}
+
+.dcf-storyboard-tutorial__spotlight-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 999px;
+  background: var(--dcf-spotlight-accent);
+  color: var(--color-white);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1;
+  box-shadow: 0 2px 6px color-mix(in oklab, var(--color-gray-950) 35%, transparent);
+}
+
+.dcf-storyboard-tutorial__spotlight-arrow {
+  width: 0;
+  height: 0;
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+  filter: drop-shadow(0 2px 2px color-mix(in oklab, var(--color-gray-950) 30%, transparent));
+
+  &[data-direction="down"] {
+    border-top: 10px solid var(--dcf-spotlight-accent);
+  }
+
+  &[data-direction="up"] {
+    border-bottom: 10px solid var(--dcf-spotlight-accent);
+  }
+}
+
+.dcf-storyboard-tutorial__spotlight-hint {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: var(--color-gray-900);
+  color: var(--color-white);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px color-mix(in oklab, var(--color-gray-950) 35%, transparent);
+}
+
+.dcf-storyboard-tutorial__target--spotlight {
+  scroll-margin: 48px;
+}
+
+.dcf-storyboard-tutorial__callout-head {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0 0 0.5rem;
+}
+
+.dcf-storyboard-tutorial__callout-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--dcf-spotlight-accent);
+  color: var(--color-white);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.dcf-storyboard-tutorial__callout-hint {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+:host-context(.dcf-palette-dark) .dcf-storyboard-tutorial {
+  --dcf-spotlight-accent: color-mix(in srgb, var(--dcf-color-primary) 40%, white);
+}
+
+:host-context(.dcf-palette-dark) .dcf-storyboard-tutorial__spotlight-badge,
+:host-context(.dcf-palette-dark) .dcf-storyboard-tutorial__callout-badge {
+  color: var(--color-gray-950);
+}
+
+:host-context(.dcf-palette-dark) .dcf-storyboard-tutorial__spotlight-hint {
+  background: var(--color-gray-100);
+  color: var(--color-gray-900);
+}

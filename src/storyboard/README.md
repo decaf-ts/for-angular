@@ -68,8 +68,10 @@ input. Selector: `<ngx-decaf-storyboard-tutorial>`.
 - `StoryboardTutorialService`
 - `StoryboardTutorialEngine`, `StoryboardTutorialClock`
 - `resolveTutorialCompletion`
-- `FadeFocusStrategy`, `HighlightFocusStrategy` and the `TutorialFocusStrategy`
-  contract
-- `BubbleMessageStrategy` and the `TutorialMessageStrategy` contract
+- `FadeFocusStrategy`, `HighlightFocusStrategy`, `SpotlightFocusStrategy` and
+  the `TutorialFocusStrategy` contract
+- `BubbleMessageStrategy`, `GuideCalloutMessageStrategy` and the
+  `TutorialMessageStrategy` contract
+- `resolveTutorialAction`, which resolves a step's `action`/`completion.action`
 - `StoryboardTutorialScenario`, `StoryboardTutorialState`,
   `StoryboardTutorialLabels`, `TutorialStatus` and related types

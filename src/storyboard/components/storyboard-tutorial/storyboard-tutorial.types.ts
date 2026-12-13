@@ -55,6 +55,16 @@ export interface StoryboardTutorialLabels {
   close?: string;
   /** Template for the progress indicator; `{current}` and `{total}` are replaced. */
   progress?: string;
+  /** Hint shown for a click step; defaults to "Click here". */
+  hintClick?: string;
+  /** Hint shown for an input step; defaults to "Type here". */
+  hintType?: string;
+  /** Hint shown for a drag step; defaults to "Drag here". */
+  hintDrag?: string;
+  /** Hint shown for a keys step without a key; defaults to "Press a key". */
+  hintPress?: string;
+  /** Template for a keys hint; `{keys}` is replaced. Defaults to "Press {keys}". */
+  hintPressKey?: string;
 }
 
 /**
@@ -266,6 +276,14 @@ export interface StoryboardTutorialStep<C extends TutorialContext = TutorialCont
   message?: TutorialMessageStrategy<C>;
   /** Per-step message labels override. */
   labels?: StoryboardTutorialLabels;
+  /**
+   * Top-level interaction the user must perform to complete the step.
+   * @summary Convenience alias for `completion.action`. When set it is detected
+   * exactly like the nested completion action and also drives the guide
+   * spotlight's "click here / type here" hint. `completion.action` still wins
+   * when both are present.
+   */
+  action?: TutorialActionDetection;
   /** Per-step completion policy; `false` disables the scenario default for this step. */
   completion?: TutorialCompletionConfig | false;
   /** Marks the step as the final one so the message strategy offers a finish control. */
@@ -330,6 +348,13 @@ export interface TutorialFocusContext<C extends TutorialContext = TutorialContex
   overlay: HTMLElement;
   /** The tutorial host element. */
   root: HTMLElement;
+  /**
+   * Resolved message labels, including the interaction hints.
+   * @summary The host resolves them from the scenario/step labels and the
+   * `component.storyboard_tutorial.*` catalog; a strategy falls back to its
+   * English defaults when a hint is absent.
+   */
+  labels?: StoryboardTutorialLabels;
 }
 
 /**

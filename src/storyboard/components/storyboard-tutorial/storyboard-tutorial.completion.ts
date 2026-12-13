@@ -36,12 +36,30 @@ export function resolveTutorialCompletion<C extends TutorialContext = TutorialCo
   if (step.completion === false) return undefined;
   const base = scenario?.completion;
   const override = step.completion;
-  if (!base && !override) return undefined;
+  if (!base && !override && !step.action) return undefined;
   return {
     ...(base ?? {}),
     ...(override ?? {}),
-    action: override?.action ?? base?.action,
+    action: override?.action ?? step.action ?? base?.action,
   };
+}
+
+/**
+ * @description Resolves the interaction a step expects the user to perform.
+ * @summary Prefers the step's explicit completion action, then the top-level
+ * `step.action` alias, then the scenario default. Used by the guide spotlight
+ * and callout strategies to label the target with a "click here", "type here"
+ * or "press …" hint without coupling the strategies to the completion engine.
+ * @param step the active step.
+ * @param scenario the running scenario, when there is one.
+ * @returns the effective action detection, or undefined when none is declared.
+ * @memberOf module:lib/components/storyboard-tutorial/storyboard-tutorial.completion
+ */
+export function resolveTutorialAction<C extends TutorialContext = TutorialContext>(
+  step: StoryboardTutorialStep<C>,
+  scenario?: StoryboardTutorialScenario<C>
+): TutorialActionDetection | undefined {
+  return resolveTutorialCompletion(step, scenario)?.action;
 }
 
 /**

@@ -9,6 +9,7 @@
 
 import { BadRequestError } from '@decaf-ts/db-decorators';
 import {
+  resolveTutorialAction,
   resolveTutorialCompletion,
   StoryboardTutorialActionDetector,
   TutorialActionContext,
@@ -82,6 +83,62 @@ describe('resolveTutorialCompletion', () => {
     );
 
     expect(resolved).toBeUndefined();
+  });
+
+  it('uses a top-level step action when the step has no completion action', () => {
+    const resolved = resolveTutorialCompletion(
+      { id: 's1', action: { type: 'click', selector: '#go' } },
+      { id: 'scenario', steps: [] }
+    );
+
+    expect(resolved).toEqual({ action: { type: 'click', selector: '#go' } });
+  });
+});
+
+describe('resolveTutorialAction', () => {
+  it('returns undefined when no step or scenario action is declared', () => {
+    expect(resolveTutorialAction({ id: 's1' }, { id: 'scenario', steps: [] })).toBeUndefined();
+    expect(resolveTutorialAction({ id: 's1' })).toBeUndefined();
+  });
+
+  it('resolves the completion.action first', () => {
+    expect(
+      resolveTutorialAction(
+        {
+          id: 's1',
+          action: { type: 'keys', keys: 'Enter' },
+          completion: { action: { type: 'click', selector: '#go' } },
+        },
+        { id: 'scenario', steps: [], completion: { action: { type: 'drag' } } }
+      )
+    ).toEqual({ type: 'click', selector: '#go' });
+  });
+
+  it('resolves the top-level step.action when the completion has none', () => {
+    expect(
+      resolveTutorialAction(
+        { id: 's1', action: { type: 'input', selector: '#field' } },
+        { id: 'scenario', steps: [], completion: { action: { type: 'click' } } }
+      )
+    ).toEqual({ type: 'input', selector: '#field' });
+  });
+
+  it('falls back to the scenario default when the step declares neither action', () => {
+    expect(
+      resolveTutorialAction(
+        { id: 's1', completion: { timeout: 1000 } },
+        { id: 'scenario', steps: [], completion: { action: { type: 'drag' } } }
+      )
+    ).toEqual({ type: 'drag' });
+  });
+
+  it('honours a step-level completion:false by disabling its top-level action', () => {
+    expect(
+      resolveTutorialAction(
+        { id: 's1', action: { type: 'click' }, completion: false },
+        { id: 'scenario', steps: [], completion: { action: { type: 'drag' } } }
+      )
+    ).toBeUndefined();
   });
 });
 
@@ -237,5 +294,43 @@ describe('StoryboardTutorialActionDetector', () => {
     const detector = new StoryboardTutorialActionDetector<Ctx>();
 
     expect(() => detector.arm(context)).toThrow(BadRequestError);
+  });
+
+  it('detects a step that declares only the top-level action via resolveTutorialCompletion', () => {
+    const target = makeElement('button', 'action-top-level');
+    const step: StoryboardTutorialStep<Ctx> = {
+      id: 's1',
+      action: { type: 'click', selector: '#action-top-level' },
+    };
+    const resolved = resolveTutorialCompletion(step, { id: 'scenario', steps: [] });
+    expect(resolved?.action).toEqual({ type: 'click', selector: '#action-top-level' });
+
+    const { context, complete } = makeContext(resolved!.action!);
+    const detector = new StoryboardTutorialActionDetector<Ctx>();
+
+    detector.arm(context);
+    click(target);
+
+    expect(complete).toHaveBeenCalledWith('action');
+  });
+
+  it('detects the completion.action rather than the top-level alias when both are set', () => {
+    const nested = makeElement('button', 'action-nested');
+    const topLevel = makeElement('button', 'action-top-level-alias');
+    const step: StoryboardTutorialStep<Ctx> = {
+      id: 's1',
+      action: { type: 'click', selector: '#action-top-level-alias' },
+      completion: { action: { type: 'click', selector: '#action-nested' } },
+    };
+    const resolved = resolveTutorialCompletion(step, { id: 'scenario', steps: [] });
+    const { context, complete } = makeContext(resolved!.action!);
+    const detector = new StoryboardTutorialActionDetector<Ctx>();
+
+    detector.arm(context);
+    click(topLevel);
+    expect(complete).not.toHaveBeenCalled();
+
+    click(nested);
+    expect(complete).toHaveBeenCalledWith('action');
   });
 });

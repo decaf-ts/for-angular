@@ -8,11 +8,12 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZonelessChangeDetection } from '@angular/core';
+import { NgxTranslateService } from '@decaf-ts/for-angular';
 import { DcfStoryboardTutorialComponent } from './storyboard-tutorial.component';
 import { StoryboardTutorialService } from './storyboard-tutorial.service';
 import { BubbleMessageStrategy } from './storyboard-tutorial.message';
-import { TUTORIAL_BUBBLE_CLASS } from './theme';
-import { FadeFocusStrategy, HighlightFocusStrategy } from './storyboard-tutorial.focus';
+import { TUTORIAL_BUBBLE_CLASS, TUTORIAL_SPOTLIGHT_HINT_CLASS } from './theme';
+import { FadeFocusStrategy, HighlightFocusStrategy, SpotlightFocusStrategy } from './storyboard-tutorial.focus';
 import {
   TUTORIAL_ACTIVE_CLASS,
   TUTORIAL_FADE_CLASS,
@@ -125,6 +126,33 @@ describe('DcfStoryboardTutorialComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
     expect(component).toBeTruthy();
+  });
+
+  it('resolves the hint text from the catalog', async () => {
+    TestBed.overrideProvider(NgxTranslateService, {
+      useValue: {
+        instant: (key: string): string => (key === 'component.storyboard_tutorial.hint_click' ? 'Clique aqui' : key),
+      },
+    });
+    makeTarget('hint-catalog');
+    await boot(
+      { id: 'hint-catalog', steps: [{ id: 's1', whitelist: ['#hint-catalog'], action: { type: 'click' } }] },
+      { focusStrategy: new SpotlightFocusStrategy<Ctx>() }
+    );
+
+    const hint = document.querySelector(`.${TUTORIAL_SPOTLIGHT_HINT_CLASS}`) as HTMLElement;
+    expect(hint?.textContent).toBe('Clique aqui');
+  });
+
+  it('falls back to the English hint when the catalog has no value', async () => {
+    makeTarget('hint-fallback');
+    await boot(
+      { id: 'hint-fallback', steps: [{ id: 's1', whitelist: ['#hint-fallback'], action: { type: 'click' } }] },
+      { focusStrategy: new SpotlightFocusStrategy<Ctx>() }
+    );
+
+    const hint = document.querySelector(`.${TUTORIAL_SPOTLIGHT_HINT_CLASS}`) as HTMLElement;
+    expect(hint?.textContent).toBe('Click here');
   });
 
   describe('viewport overlay lifecycle', () => {

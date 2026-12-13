@@ -31,8 +31,18 @@ export interface IStoryboardTutorialTheme {
   readonly overlay: string;
   readonly overlayFade: string;
   readonly overlayHighlight: string;
+  readonly overlaySpotlight: string;
   readonly targetFocused: string;
   readonly targetHighlighted: string;
+  readonly targetSpotlight: string;
+  readonly spotlightLayer: string;
+  readonly spotlightOutline: string;
+  readonly spotlightBadge: string;
+  readonly spotlightArrow: string;
+  readonly spotlightHint: string;
+  readonly calloutHead: string;
+  readonly calloutBadge: string;
+  readonly calloutHint: string;
   readonly messageHost: string;
   readonly bubble: string;
 }
@@ -52,8 +62,18 @@ export const storyboardTutorialTheme = {
   overlay: 'dcf-storyboard-tutorial__overlay',
   overlayFade: 'dcf-storyboard-tutorial__overlay--fade',
   overlayHighlight: 'dcf-storyboard-tutorial__overlay--highlight',
+  overlaySpotlight: 'dcf-storyboard-tutorial__overlay--spotlight',
   targetFocused: 'dcf-storyboard-tutorial__target--focused',
   targetHighlighted: 'dcf-storyboard-tutorial__target--highlighted',
+  targetSpotlight: 'dcf-storyboard-tutorial__target--spotlight',
+  spotlightLayer: 'dcf-storyboard-tutorial__spotlight-layer',
+  spotlightOutline: 'dcf-storyboard-tutorial__spotlight-outline',
+  spotlightBadge: 'dcf-storyboard-tutorial__spotlight-badge',
+  spotlightArrow: 'dcf-storyboard-tutorial__spotlight-arrow',
+  spotlightHint: 'dcf-storyboard-tutorial__spotlight-hint',
+  calloutHead: 'dcf-storyboard-tutorial__callout-head',
+  calloutBadge: 'dcf-storyboard-tutorial__callout-badge',
+  calloutHint: 'dcf-storyboard-tutorial__callout-hint',
   messageHost: 'dcf-storyboard-tutorial__message-host',
   bubble: 'dcf-storyboard-tutorial__bubble',
 } as const satisfies IStoryboardTutorialTheme;
@@ -93,6 +113,68 @@ export const TUTORIAL_HIGHLIGHT_TARGET_CLASS = storyboardTutorialTheme.targetHig
  * @memberOf module:storyboard/components/storyboard-tutorial/theme
  */
 export const TUTORIAL_BUBBLE_CLASS = storyboardTutorialTheme.bubble;
+
+/**
+ * @description CSS class applied to the overlay by the spotlight strategy.
+ * @memberOf module:storyboard/components/storyboard-tutorial/theme
+ */
+export const TUTORIAL_SPOTLIGHT_CLASS = storyboardTutorialTheme.overlaySpotlight;
+
+/**
+ * @description CSS class applied to targets by the spotlight strategy.
+ * @memberOf module:storyboard/components/storyboard-tutorial/theme
+ */
+export const TUTORIAL_SPOTLIGHT_TARGET_CLASS = storyboardTutorialTheme.targetSpotlight;
+
+/**
+ * @description CSS class of the fixed layer that carries the spotlight outline,
+ * numbered badge, pointer and hint for every highlighted target.
+ * @memberOf module:storyboard/components/storyboard-tutorial/theme
+ */
+export const TUTORIAL_SPOTLIGHT_LAYER_CLASS = storyboardTutorialTheme.spotlightLayer;
+
+/**
+ * @description CSS class of the highlighted rectangle drawn around a target.
+ * @memberOf module:storyboard/components/storyboard-tutorial/theme
+ */
+export const TUTORIAL_SPOTLIGHT_OUTLINE_CLASS = storyboardTutorialTheme.spotlightOutline;
+
+/**
+ * @description CSS class of the numbered step badge next to a highlighted target.
+ * @memberOf module:storyboard/components/storyboard-tutorial/theme
+ */
+export const TUTORIAL_SPOTLIGHT_BADGE_CLASS = storyboardTutorialTheme.spotlightBadge;
+
+/**
+ * @description CSS class of the "click here / type here" hint next to a target.
+ * @memberOf module:storyboard/components/storyboard-tutorial/theme
+ */
+export const TUTORIAL_SPOTLIGHT_HINT_CLASS = storyboardTutorialTheme.spotlightHint;
+
+/**
+ * @description CSS class of the arrow that points from the hint to the target.
+ * @memberOf module:storyboard/components/storyboard-tutorial/theme
+ */
+export const TUTORIAL_SPOTLIGHT_ARROW_CLASS = storyboardTutorialTheme.spotlightArrow;
+
+/**
+ * @description CSS class of the callout header that carries the step number and
+ * the expected-interaction hint.
+ * @memberOf module:storyboard/components/storyboard-tutorial/theme
+ */
+export const TUTORIAL_CALLOUT_HEAD_CLASS = storyboardTutorialTheme.calloutHead;
+
+/**
+ * @description CSS class of the numbered step badge in the callout header.
+ * @memberOf module:storyboard/components/storyboard-tutorial/theme
+ */
+export const TUTORIAL_CALLOUT_BADGE_CLASS = storyboardTutorialTheme.calloutBadge;
+
+/**
+ * @description CSS class of the expected-interaction hint in the callout header.
+ * @memberOf module:storyboard/components/storyboard-tutorial/theme
+ */
+export const TUTORIAL_CALLOUT_HINT_CLASS = storyboardTutorialTheme.calloutHint;
 
 /**
  * @description i18n key prefix of the storyboard tutorial's default labels.

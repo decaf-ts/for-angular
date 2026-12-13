@@ -20,8 +20,8 @@ The component is published from the `@decaf-ts/for-angular/storyboard` entry poi
 | `storyboard-tutorial.service.ts` | Root-provided reactive facade over the engine + synchronous plain-text sessionStorage snapshot |
 | `storyboard-tutorial.engine.ts` | Framework-agnostic state machine (chaining, history, completion timers, restore) |
 | `storyboard-tutorial.completion.ts` | Completion-policy resolver + DOM-aware action detector (click/drag/input/keys) |
-| `storyboard-tutorial.focus.ts` | Built-in `FadeFocusStrategy` and `HighlightFocusStrategy` |
-| `storyboard-tutorial.message.ts` | Built-in `BubbleMessageStrategy` (imperative DOM bubble with controls) |
+| `storyboard-tutorial.focus.ts` | Built-in `FadeFocusStrategy`, `HighlightFocusStrategy` and `SpotlightFocusStrategy` (outline, numbered badge, arrow and action hint per target) |
+| `storyboard-tutorial.message.ts` | Built-in `BubbleMessageStrategy` (imperative DOM bubble with controls) and `GuideCalloutMessageStrategy` (numbered action header over the bubble) |
 | `storyboard-tutorial.types.ts` | Domain types: scenario, step, state, controls, strategy contracts, constants |
 | `theme.ts` | `dcf-` hook class constants (`storyboardTutorialTheme`) + i18n key prefix |
 
@@ -76,7 +76,15 @@ destroyed; the next host instance resumes the same step.
   `minTime` is a universal floor that defers ANY early completion. First trigger wins, never
   double-advances (`complete()` returns false when deferred/ignored).
 - **Strategy precedence**: step > scenario > component input > built-in (`fade` focus, `bubble`
-  message).
+  message). `SpotlightFocusStrategy` (`spotlight`) and `GuideCalloutMessageStrategy` (`callout`)
+  are the click-by-click guide pair; the spotlight renders a fixed layer so a target's
+  `overflow` cannot clip the callout.
+- **Step action**: `step.action` declares the interaction the user must perform and is detected
+  exactly like `completion.action`; `completion.action` wins when both are present. It also
+  drives the spotlight and callout hints.
+- **Hints**: the spotlight/callout hint comes from `step.data.hint` when present, otherwise from
+  the action type via `storyboard-tutorial.hint_click|hint_type|hint_drag|hint_press|hint_press_key`
+  (`hint_press_key` interpolates `{keys}`), falling back to the English defaults.
 - **Persistence**: only `{scenarioId, context, cursor, completed}` is stored as plain JSON in
   `globalThis.sessionStorage`, synchronously; the remaining steps are rebuilt from the registered
   scenario, so dynamically inserted steps do NOT survive a hard reload. Storage failures leave
@@ -105,6 +113,7 @@ destroyed; the next host instance resumes the same step.
 ## Specs and story
 
 - Specs: `storyboard-tutorial.component.spec.ts`, `storyboard-tutorial.engine.spec.ts`,
-  `storyboard-tutorial.completion.spec.ts` (beside the sources; run via `ng test for-angular-app`).
+  `storyboard-tutorial.completion.spec.ts`, `storyboard-tutorial.focus.spec.ts` and
+  `storyboard-tutorial.message.spec.ts` (beside the sources; run via `ng test for-angular-app`).
 - Story: `src/stories/storyboard-tutorial.stories.ts` — one story per placement value, completion
   trigger, start/persist/strategy/label variant, plus the lifecycle, walkthrough and abort flows.
