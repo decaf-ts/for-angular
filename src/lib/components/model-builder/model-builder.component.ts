@@ -60,7 +60,6 @@ import {
 } from "ionicons/icons";
 import { ModelRendererComponent } from "../model-renderer/model-renderer.component";
 import { IconComponent } from "../icon/icon.component";
-import { NgxComponentDirective } from "src/lib/engine/NgxComponentDirective";
 
 type PropType = "string" | "number" | "date" | "boolean" | "model";
 
@@ -260,8 +259,7 @@ const HIDE_ON_OPS: HideOnOp[] = ["create", "read", "update", "delete"];
 
 function clearUiMetadata(decoratorKey: string, metadataLocation?: string) {
   return function clearMetadata(model: any, prop?: any) {
-    let targetModel = model;
-    targetModel =
+    const targetModel =
       typeof model === "function"
         ? model
         : (model as { constructor?: any }).constructor || model;
@@ -426,7 +424,7 @@ function parseOptions(optionsStr: string): { value: string; label: string }[] {
   templateUrl: "./model-builder.component.html",
   styleUrl: "./model-builder.component.scss",
 })
-export class ModelBuilderComponent extends NgxComponentDirective{
+export class ModelBuilderComponent {
   @Input() previewModel = false;
   @Input() flavour!: string;
   @Input() inputModelConstructor: Constructor | undefined;
@@ -463,7 +461,6 @@ export class ModelBuilderComponent extends NgxComponentDirective{
   hideOnOps = HIDE_ON_OPS;
 
   constructor() {
-    super();
     addIcons({
       removeCircleOutline,
       checkmarkCircleOutline,
@@ -534,7 +531,7 @@ export class ModelBuilderComponent extends NgxComponentDirective{
     else return errors.toString();
   });
 
-   override async ngOnChanges() {
+  async ngOnChanges() {
     // Check if this instance is child model builder, called from another model builder
     if (this.isChildBuilder) return;
     const thisTagName = this.elementRef.nativeElement.tagName;
