@@ -72,6 +72,7 @@ export const GENUI_NATIVE_TYPES: ReadonlySet<string> = new Set([
   "textarea",
   "timeline",
   "video",
+  "visual",
   "schedule",
   "gantt",
   "x-post",

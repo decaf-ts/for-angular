@@ -1,4 +1,5 @@
-import { Component, ElementRef, OnDestroy, effect, inject, input, signal, viewChild } from "@angular/core";
+import { DOCUMENT } from "@angular/common";
+import { Component, ElementRef, OnDestroy, OnInit, effect, inject, input, signal, viewChild } from "@angular/core";
 import { GenuiAssetLoaderService } from "../../genui-asset-loader.service";
 import { GenuiI18nService } from "../../i18n/genui-i18n";
 import type { GenuiBlockState } from "../../render-context";
@@ -15,13 +16,36 @@ interface EChartsApi {
   init(element: HTMLElement): EChartsInstance;
 }
 
+function asRecord(value: unknown): Record<string, unknown> | null {
+  return value !== null && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
+}
+
 /**
  * @description Renders charts through the lazily loaded ECharts engine
  * @summary Expands a named preset (or accepts a raw `option`) into an ECharts
  * option, sanitizes it with {@link sanitizeEChartOption}, and re-renders when
- * the node changes. The instance is disposed on destroy. Failures render a
- * localized message.
+ * the node changes. Theme-aware defaults only fill the tokens a preset or the
+ * author left unset, so authored styles always win. On a theme change the
+ * component replays an appearance-only patch (never the data or interaction
+ * state), keeping the live instance's zoom and legend selection. The instance
+ * and theme observer are disposed on destroy. Failures render a localized
+ * message.
  * @class GenuiEchartComponent
+ * @mermaid
+ * sequenceDiagram
+ *   autonumber
+ *   participant C as GenuiEchartComponent
+ *   participant I as ECharts instance
+ *   participant D as document root
+ *   activate C
+ *   C->>I: render / setOption(option, true)
+ *   I-->>C: chart mounted
+ *   C->>D: observe class/style/theme attributes
+ *   D-->>C: theme mutation
+ *   C->>C: buildOption + themeDefaults (authored styles win)
+ *   C->>I: setOption(appearance patch, false)
+ *   I-->>C: styles updated, data/interaction preserved
+ *   deactivate C
  */
 @Component({
   selector: "ngx-decaf-genui-echart",
@@ -41,7 +65,8 @@ interface EChartsApi {
   ],
   standalone: true,
 })
-export class GenuiEchartComponent implements OnDestroy {
+export class GenuiEchartComponent implements OnInit, OnDestroy {
+  private readonly doc = inject(DOCUMENT);
   private readonly assets = inject(GenuiAssetLoaderService);
   private readonly i18n = inject(GenuiI18nService);
 
@@ -57,14 +82,44 @@ export class GenuiEchartComponent implements OnDestroy {
   readonly failureText = this.i18n.t("chart.failed");
 
   private instance: EChartsInstance | null = null;
+  private lastNode: GenuiNode | null = null;
+  private observer: MutationObserver | null = null;
 
   constructor() {
     effect(() => {
       const element = this.host()?.nativeElement;
       const node = this.node();
+      this.state();
       if (element === undefined) return;
       void this.render(element, node);
     });
+  }
+
+  /**
+   * @description Watch document theme attributes to replay appearance defaults
+   * @summary Observes the body and root `class`/`style`/`data-theme`/dark-theme
+   * attributes and patches the live instance when they change.
+   * @returns {void}
+   */
+  ngOnInit(): void {
+    const view = this.doc.defaultView;
+    const body = this.doc.body;
+    const root = this.doc.documentElement;
+    if (view === null || body === null || root === null) return;
+    const options: MutationObserverInit = {
+      attributes: true,
+      attributeFilter: ["class", "style", "data-theme", "data-ds-dark-theme"],
+    };
+    this.observer = new view.MutationObserver(() => this.applyTheme());
+    this.observer.observe(body, options);
+    this.observer.observe(root, options);
+  }
+
+  ngOnDestroy(): void {
+    this.observer?.disconnect();
+    this.observer = null;
+    this.instance?.dispose();
+    this.instance = null;
   }
 
   private data(node: GenuiNode): GenuiChartDatum[] {
@@ -151,20 +206,126 @@ export class GenuiEchartComponent implements OnDestroy {
     }
   }
 
-  private async render(element: HTMLElement, node: GenuiNode): Promise<void> {
+  /**
+   * @description Read the chart text/border colors from the host theme tokens
+   * @summary Resolves `--dsl-g-*` custom properties with plain color fallbacks,
+   * ignoring empty or oversized values.
+   * @param {HTMLElement} element Host element used for computed styles.
+   * @returns {{primary: string, secondary: string, border: string}} Theme colors.
+   */
+  private themeColors(element: HTMLElement): { primary: string; secondary: string; border: string } {
+    const view = this.doc.defaultView;
+    if (view === null) return { primary: "#1f2430", secondary: "#4b5563", border: "#d9dee8" };
+    const style = view.getComputedStyle(element);
+    const token = (name: string, fallback: string): string => {
+      const value = style.getPropertyValue(name).trim();
+      return value.length > 0 && value.length <= 256 ? value : fallback;
+    };
+    return {
+      primary: token("--dsl-g-font", token("color", "#1f2430")),
+      secondary: token("--dsl-g-font-meta", token("--dsl-g-font-data", "#4b5563")),
+      border: token("--dsl-g-border-strong", token("--dsl-g-border", "#d9dee8")),
+    };
+  }
+
+  /**
+   * @description Build theme defaults, but only for keys the option already has
+   * @summary Theme defaults fill what the preset/author left unset, so authored
+   * styles always win and a theme switch never replays data or interaction
+   * state.
+   * @param {Record<string, unknown>} option The resolved ECharts option.
+   * @param {HTMLElement} element Host element used for computed styles.
+   * @returns {Record<string, unknown>} The applicable theme defaults.
+   */
+  private themeDefaults(option: Record<string, unknown>, element: HTMLElement): Record<string, unknown> {
+    const colors = this.themeColors(element);
+    const axis = {
+      axisLabel: { color: colors.secondary },
+      axisLine: { lineStyle: { color: colors.border } },
+      splitLine: { lineStyle: { color: colors.border } },
+    };
+    const defaults: Record<string, unknown> = { textStyle: { color: colors.primary } };
+    if ("xAxis" in option) defaults["xAxis"] = axis;
+    if ("yAxis" in option) defaults["yAxis"] = axis;
+    if ("legend" in option) defaults["legend"] = { textStyle: { color: colors.secondary } };
+    return defaults;
+  }
+
+  /**
+   * @description Merge theme defaults under authored values, recursively
+   * @summary In patch mode only the missing theme keys are returned, so the
+   * caller can apply an appearance-only update that preserves current data and
+   * interaction state.
+   * @param {Record<string, unknown>} option The resolved ECharts option.
+   * @param {Record<string, unknown>} defaults Theme defaults to fill in.
+   * @param {boolean} patchOnly When `true`, return only the missing keys.
+   * @returns {Record<string, unknown>} The merged option, or the patch.
+   */
+  private withThemeDefaults(
+    option: Record<string, unknown>,
+    defaults: Record<string, unknown>,
+    patchOnly: boolean,
+  ): Record<string, unknown> {
+    const result: Record<string, unknown> = patchOnly ? {} : { ...option };
+    for (const [key, fallback] of Object.entries(defaults)) {
+      const current = option[key];
+      if (current === undefined) {
+        result[key] = fallback;
+        continue;
+      }
+      const nested = asRecord(fallback);
+      if (nested === null) continue;
+      const record = asRecord(current);
+      if (record !== null) {
+        result[key] = this.withThemeDefaults(record, nested, patchOnly);
+      } else if (Array.isArray(current)) {
+        result[key] = current.map((item) => {
+          const entry = asRecord(item);
+          return entry === null ? item : this.withThemeDefaults(entry, nested, patchOnly);
+        });
+      }
+    }
+    return result;
+  }
+
+  /**
+   * @description Replay an appearance-only theme patch on the live instance
+   * @summary Rebuilds the option, keeps only the missing theme keys, and applies
+   * them without merging data (`notMerge: false`), so zoom, legend selection,
+   * and authored styles survive a theme change.
+   * @returns {void}
+   */
+  private applyTheme(): void {
+    const element = this.host()?.nativeElement;
+    const node = this.lastNode;
+    if (element === undefined || this.instance === null || node === null) return;
+    const option = this.buildOption(node);
+    const patch = this.withThemeDefaults(option, this.themeDefaults(option, element), true);
+    if (Object.keys(patch).length === 0) return;
     try {
-      const echarts = (await this.assets.load("echarts")) as EChartsApi;
-      if (this.instance === null) this.instance = echarts.init(element);
-      this.instance.setOption(this.buildOption(node), true);
-      this.instance.resize();
-      this.failed.set(false);
+      this.instance.setOption(patch, false);
     } catch {
       this.failed.set(true);
     }
   }
 
-  ngOnDestroy(): void {
-    this.instance?.dispose();
-    this.instance = null;
+  /**
+   * @description Build the option, apply theme defaults, and render the chart
+   * @param {HTMLElement} element Host element that receives the canvas.
+   * @param {GenuiNode} node Chart node with a preset or raw option.
+   * @returns {Promise<void>} Resolves after the instance is updated.
+   */
+  private async render(element: HTMLElement, node: GenuiNode): Promise<void> {
+    this.lastNode = node;
+    try {
+      const echarts = (await this.assets.load("echarts")) as EChartsApi;
+      if (this.instance === null) this.instance = echarts.init(element);
+      const option = this.buildOption(node);
+      this.instance.setOption(this.withThemeDefaults(option, this.themeDefaults(option, element), false), true);
+      this.instance.resize();
+      this.failed.set(false);
+    } catch {
+      this.failed.set(true);
+    }
   }
 }

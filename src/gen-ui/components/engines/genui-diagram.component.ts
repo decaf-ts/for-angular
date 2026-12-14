@@ -1,19 +1,8 @@
 import { Component, computed, inject, input } from "@angular/core";
+import { layoutDiagram } from "../../diagram-layout";
 import { GenuiI18nService } from "../../i18n/genui-i18n";
 import { GENUI_LIMITS } from "../../limits";
 import type { GenuiDiagramEdge, GenuiDiagramNode, GenuiDiagramZone, GenuiNode } from "../../types";
-
-interface DiagramBox {
-  id: string;
-  label: string;
-  sub?: string;
-  type: string;
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  tag?: string;
-}
 
 const TYPE_STYLE: Record<string, { fill: string; stroke: string }> = {
   focal: { fill: "var(--decaf-accent-color, #3b5bdb)", stroke: "var(--decaf-accent-color, #3b5bdb)" },
@@ -27,9 +16,12 @@ const TYPE_STYLE: Record<string, { fill: string; stroke: string }> = {
 
 /**
  * @description Renders an SVG architecture diagram from nodes, edges, and zones
- * @summary Lays out declared nodes (or auto-places them within the diagram
- * limits), styles categories via a small palette, and draws labeled edges and
- * background zones. Renders a localized empty state when there are no nodes.
+ * @summary Delegates geometry to {@link layoutDiagram}, which fits each node to
+ * its text (CJK/full-width aware), preserves explicit geometry, auto-places
+ * coordinate-less nodes, and routes connectors around occupied nodes. The
+ * component caps nodes/edges/zones to {@link GENUI_LIMITS}, styles categories
+ * via a small palette, and draws the labeled edges and background zones from the
+ * computed layout. Renders a localized empty state when there are no nodes.
  * @class GenuiDiagramComponent
  */
 @Component({
@@ -48,12 +40,12 @@ const TYPE_STYLE: Record<string, { fill: string; stroke: string }> = {
             </g>
           }
           @for (edge of edges(); track $index) {
-            <line
-              [attr.x1]="edge.x1" [attr.y1]="edge.y1" [attr.x2]="edge.x2" [attr.y2]="edge.y2"
-              [attr.data-kind]="edge.kind" class="genui-diagram__edge"
-            ></line>
+            <path
+              [attr.d]="edge.d"
+              [attr.data-kind]="edge.kind" class="genui-diagram__edge" fill="none"
+            ></path>
             @if (edge.label) {
-              <text class="genui-diagram__edge-label" [attr.x]="(edge.x1 + edge.x2) / 2" [attr.y]="(edge.y1 + edge.y2) / 2 - 3">{{ edge.label }}</text>
+              <text class="genui-diagram__edge-label" [attr.x]="edge.labelX" [attr.y]="edge.labelY">{{ edge.label }}</text>
             }
           }
           @for (box of boxes(); track box.id) {
@@ -62,11 +54,17 @@ const TYPE_STYLE: Record<string, { fill: string; stroke: string }> = {
                 [attr.x]="box.x" [attr.y]="box.y" [attr.width]="box.w" [attr.height]="box.h" rx="5"
                 [attr.fill]="styleFor(box.type).fill" [attr.stroke]="styleFor(box.type).stroke"
               ></rect>
-              <text class="genui-diagram__label" [attr.x]="box.x + box.w / 2" [attr.y]="box.y + box.h / 2"
-                text-anchor="middle" dominant-baseline="middle">{{ box.label }}</text>
-              @if (box.sub) {
-                <text class="genui-diagram__sub" [attr.x]="box.x + box.w / 2" [attr.y]="box.y + box.h / 2 + 11"
-                  text-anchor="middle">{{ box.sub }}</text>
+              <text class="genui-diagram__label" [attr.x]="box.centerX" [attr.y]="box.labelTop" text-anchor="middle">
+                @for (line of box.labelLines; track $index) {
+                  <tspan [attr.x]="box.centerX" [attr.dy]="$index === 0 ? 0 : 13">{{ line }}</tspan>
+                }
+              </text>
+              @if (box.subLines.length > 0) {
+                <text class="genui-diagram__sub" [attr.x]="box.centerX" [attr.y]="box.subTop" text-anchor="middle">
+                  @for (line of box.subLines; track $index) {
+                    <tspan [attr.x]="box.centerX" [attr.dy]="$index === 0 ? 0 : 10">{{ line }}</tspan>
+                  }
+                </text>
               }
               @if (box.tag) {
                 <text class="genui-diagram__tag" [attr.x]="box.x + 6" [attr.y]="box.y + 12">{{ box.tag }}</text>
@@ -104,6 +102,11 @@ export class GenuiDiagramComponent {
   readonly title = computed(() => (this.node() as unknown as { title?: string }).title);
   readonly variant = computed(() => (this.node() as unknown as { variant?: string }).variant ?? "light");
 
+  /**
+   * @description Read the node's capped nodes, edges, and zones
+   * @returns {{nodes: GenuiDiagramNode[], edges: GenuiDiagramEdge[], zones: GenuiDiagramZone[]}}
+   * The raw diagram payload sliced to the render limits.
+   */
   private raw(): { nodes: GenuiDiagramNode[]; edges: GenuiDiagramEdge[]; zones: GenuiDiagramZone[] } {
     const node = this.node() as unknown as {
       nodes?: GenuiDiagramNode[];
@@ -117,33 +120,17 @@ export class GenuiDiagramComponent {
     };
   }
 
-  readonly layout = computed<{ boxes: DiagramBox[]; width: number; height: number }>(() => {
-    const { nodes } = this.raw();
-    const hasCoordinates = nodes.some((entry) => typeof entry.x === "number" && typeof entry.y === "number");
-    const columns = hasCoordinates ? 1 : Math.max(1, Math.ceil(Math.sqrt(nodes.length)));
-    const boxes = nodes.map((entry, index) => {
-      const column = index % columns;
-      const row = Math.floor(index / columns);
-      return {
-        id: entry.id,
-        label: entry.label,
-        ...(entry.sub === undefined ? {} : { sub: entry.sub }),
-        type: entry.type ?? "backend",
-        x: entry.x ?? 12 + column * 150,
-        y: entry.y ?? 12 + row * 74,
-        w: entry.w ?? 130,
-        h: entry.h ?? 54,
-        ...(entry.tag === undefined ? {} : { tag: entry.tag }),
-      };
-    });
-    const width = Math.max(320, ...boxes.map((box) => box.x + box.w + 12));
-    const height = Math.max(160, ...boxes.map((box) => box.y + box.h + 12));
-    return { boxes, width, height };
-  });
+  /** @description Positioned boxes, routed edges, and viewport from {@link layoutDiagram}. */
+  readonly layout = computed(() => layoutDiagram(this.raw().nodes, this.raw().edges));
 
+  /** @description Positioned node boxes with fitted label lines. */
   readonly boxes = computed(() => this.layout().boxes);
+  /** @description Routed connectors with label anchors. */
+  readonly edges = computed(() => this.layout().edges);
+  /** @description SVG viewBox covering the laid-out boxes. */
   readonly viewBox = computed(() => `0 0 ${this.layout().width} ${this.layout().height}`);
 
+  /** @description Background zones that declare an explicit position. */
   readonly zones = computed(() => this.raw().zones.filter((zone) => typeof zone.x === "number" && typeof zone.y === "number").map((zone) => ({
     label: zone.label,
     x: zone.x ?? 0,
@@ -152,23 +139,11 @@ export class GenuiDiagramComponent {
     h: zone.h ?? 60,
   })));
 
-  readonly edges = computed(() => {
-    const boxes = new Map(this.boxes().map((box) => [box.id, box]));
-    return this.raw().edges.flatMap((edge) => {
-      const from = boxes.get(edge.from);
-      const to = boxes.get(edge.to);
-      if (from === undefined || to === undefined) return [];
-      return [{
-        x1: from.x + from.w / 2,
-        y1: from.y + from.h / 2,
-        x2: to.x + to.w / 2,
-        y2: to.y + to.h / 2,
-        kind: edge.kind ?? "solid",
-        label: edge.label ?? "",
-      }];
-    });
-  });
-
+  /**
+   * @description Resolve the fill and stroke for a node category
+   * @param {string} type Node type (`focal`, `backend`, `store`, ...).
+   * @returns {{fill: string, stroke: string}} The palette entry, defaulting to `backend`.
+   */
   styleFor(type: string): { fill: string; stroke: string } {
     return TYPE_STYLE[type] ?? TYPE_STYLE["backend"]!;
   }

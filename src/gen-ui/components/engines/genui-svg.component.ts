@@ -1,13 +1,14 @@
-import { Component, SecurityContext, computed, inject, input } from "@angular/core";
+import { Component, computed, inject, input } from "@angular/core";
 import { DomSanitizer, type SafeHtml } from "@angular/platform-browser";
 import { GenuiI18nService } from "../../i18n/genui-i18n";
 import { sanitizeSvg } from "../../sanitize";
 
 /**
  * @description Renders allowlisted SVG markup inline
- * @summary Runs the markup through {@link sanitizeSvg}, then through Angular's
- * sanitizer, and only then bypasses trust so SVG presentation attributes
- * survive. Rejected markup renders a localized image-unavailable fallback.
+ * @summary Runs the markup through {@link sanitizeSvg}, whose element and
+ * attribute allowlist is the security boundary, and then bypasses Angular's
+ * HTML sanitizer so SVG presentation elements survive. Rejected markup renders
+ * a localized image-unavailable fallback.
  * @class GenuiSvgComponent
  */
 @Component({
@@ -49,8 +50,6 @@ export class GenuiSvgComponent {
   readonly html = computed<SafeHtml | null>(() => {
     const cleaned = sanitizeSvg(this.code());
     if (cleaned === "") return null;
-    const trust = this.sanitizer.sanitize(SecurityContext.HTML, cleaned);
-    if (trust === null) return null;
-    return this.sanitizer.bypassSecurityTrustHtml(trust);
+    return this.sanitizer.bypassSecurityTrustHtml(cleaned);
   });
 }

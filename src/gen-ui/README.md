@@ -110,6 +110,38 @@ entry: it only needs the library's global theme (`assets/theme/variables.scss`, 
 each chain; to change a `--decaf-*` value in dark, target the component host, e.g.
 `.dcf-palette-dark ngx-decaf-genui-schedule { --decaf-surface-color: ... }`.
 
+## Freeform `visual` renderer (P1-1 / D1)
+
+A `visual` node carries a self-contained HTML fragment (`html`, optional
+`title`) that may run local interaction. It is the only node that renders
+model-authored markup, and it does so **only** inside an isolated browsing
+context: `GenuiVisualComponent` composes the fragment into a nested
+`srcdoc` document (`buildVisualDocument`) and mounts it through an iframe with
+`sandbox="allow-scripts"` — no `allow-same-origin`, `allow-forms`, or
+`allow-popups`. The fragment never touches the host DOM and cannot read host
+state.
+
+- **CSP:** `default-src 'none'` with inline script/style only, `img`/`font`/
+  `media` restricted to `data:`, `connect-src 'none'`, and `object-src`,
+  `base-uri`, `form-action` (`navigate-to` where supported) all `'none'`.
+- **Bridge:** the outer relay forwards only `ready`, `height`, and `error` from
+  the child to the host and only `theme` from the host to the child. Each
+  direction checks `event.source`; the host additionally requires the opaque
+  `"null"` origin before trusting a report.
+- **Theme/height/error:** the host forwards a bounded set of computed theme
+  tokens (and re-sends them on host theme changes), clamps the child-reported
+  height to `MAX_VISUAL_FRAME_HEIGHT`, and surfaces child errors in a
+  `role="alert"` line.
+- **Bounds:** input over `GENUI_LIMITS.maxCode` (12 000 chars) or blank is
+  rejected with a localized message and is never executed.
+- **Disabled plugin:** the renderer is inert unless a spec produced by the
+  enabled gen-ui plugin supplies a `visual` node; disabling the plugin removes
+  the fence/action surface entirely.
+
+The bridge constants and pure helpers (`GENUI_VISUAL_BRIDGE`,
+`buildVisualDocument`, `readVisualTheme`) are exported from the entry point for
+tests. Security review of this boundary is a merge gate.
+
 ## Security boundaries (SAA-2026)
 
 - SVG sinks use the allowlist sanitizer in `sanitize.ts` (A-1), never a regex

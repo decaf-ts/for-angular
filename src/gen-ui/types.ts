@@ -2,7 +2,8 @@
  * Declarative GenUI spec language consumed by `@decaf-ts/for-angular/gen-ui`.
  *
  * The vocabulary is a white list: every node maps to real Angular/DOM nodes.
- * There is no arbitrary-HTML path, and the server-side guard in
+ * There is no host-DOM HTML path; the `visual` node renders model-authored HTML
+ * only inside an isolated, sandboxed iframe. The server-side guard in
  * `@decaf-ts/harness-genui` is the authoritative validator/repairer. This file
  * mirrors that spec contract so the renderer can consume repaired output.
  */
@@ -1321,6 +1322,24 @@ export interface GenuiSvg {
 }
 
 /**
+ * @description A freeform, self-contained HTML fragment in its own browsing context
+ * @summary The fragment is rendered only inside a sandboxed `srcdoc` iframe with
+ * a strict no-network CSP; it never touches the host DOM and cannot read host
+ * state. Input is bounded by {@link GENUI_LIMITS.maxCode} and rejected when
+ * blank or oversized.
+ * @typedef {Object} GenuiVisual
+ * @property {"visual"} type Discriminator.
+ * @property {string} html Self-contained HTML; rendered in an isolated document.
+ * @property {string} [title] Optional accessible heading.
+ * @memberOf module:gen-ui
+ */
+export interface GenuiVisual {
+  type: "visual";
+  html: string;
+  title?: string;
+}
+
+/**
  * @description Mermaid diagram rendered by the lazy Mermaid engine
  * @typedef {Object} GenuiMermaid
  * @property {"mermaid"} type Discriminator.
@@ -1572,7 +1591,7 @@ export interface GenuiDiagramZone {
  * @typedef {Object} GenuiDiagram
  * @property {"diagram"} type Discriminator.
  * @property {string} [id] Diagram id.
- * @property {string} kind Diagram kind label.
+ * @property {string} [kind] Diagram kind label; omission is allowed.
  * @property {"light"|"dark"|"editorial"} [variant] Visual variant.
  * @property {string} [title] Diagram title.
  * @property {GenuiDiagramNode[]} nodes Diagram nodes.
@@ -1584,7 +1603,7 @@ export interface GenuiDiagramZone {
 export interface GenuiDiagram {
   type: "diagram";
   id?: string;
-  kind: string;
+  kind?: string;
   variant?: "light" | "dark" | "editorial";
   title?: string;
   nodes: GenuiDiagramNode[];
@@ -1947,7 +1966,7 @@ export interface GenuiGantt {
  * with the shared {@link GenuiLayoutHints} so every node can be conditionally
  * shown, enabled, or spanned. Consumers should switch on `type`; unknown types
  * are handled by the renderer fallback.
- * @typedef {GenuiText|GenuiRow|GenuiCol|GenuiGrid|GenuiCard|GenuiButton|GenuiInput|GenuiSelect|GenuiDatePicker|GenuiSegmentedControl|GenuiCheckbox|GenuiLink|GenuiImage|GenuiImageGroup|GenuiCompare|GenuiChoices|GenuiCarousel|GenuiAudio|GenuiVideo|GenuiBadge|GenuiStat|GenuiHero|GenuiProgress|GenuiDivider|GenuiList|GenuiTable|GenuiChart|GenuiTabs|GenuiAvatar|GenuiSpacer|GenuiPlot|GenuiCallout|GenuiSteps|GenuiKeyValue|GenuiDiff|GenuiJson|GenuiCode|GenuiRadio|GenuiSubmit|GenuiSwitch|GenuiSlider|GenuiTextarea|GenuiAccordion|GenuiCopy|GenuiMermaid|GenuiSvg|GenuiScene3D|GenuiMap|GenuiTimeline|GenuiFileTree|GenuiBreadcrumb|GenuiQuiz|GenuiDiagram|GenuiIcon|GenuiBlocks|GenuiArrow|GenuiEditor|GenuiEntityCard|GenuiPopover|GenuiEChart|GenuiSchedule|GenuiGantt|GenuiXPost|GenuiLinkedInPost} GenuiNode
+ * @typedef {GenuiText|GenuiRow|GenuiCol|GenuiGrid|GenuiCard|GenuiButton|GenuiInput|GenuiSelect|GenuiDatePicker|GenuiSegmentedControl|GenuiCheckbox|GenuiLink|GenuiImage|GenuiImageGroup|GenuiCompare|GenuiChoices|GenuiCarousel|GenuiAudio|GenuiVideo|GenuiBadge|GenuiStat|GenuiHero|GenuiProgress|GenuiDivider|GenuiList|GenuiTable|GenuiChart|GenuiTabs|GenuiAvatar|GenuiSpacer|GenuiPlot|GenuiCallout|GenuiSteps|GenuiKeyValue|GenuiDiff|GenuiJson|GenuiCode|GenuiRadio|GenuiSubmit|GenuiSwitch|GenuiSlider|GenuiTextarea|GenuiAccordion|GenuiCopy|GenuiMermaid|GenuiSvg|GenuiVisual|GenuiScene3D|GenuiMap|GenuiTimeline|GenuiFileTree|GenuiBreadcrumb|GenuiQuiz|GenuiDiagram|GenuiIcon|GenuiBlocks|GenuiArrow|GenuiEditor|GenuiEntityCard|GenuiPopover|GenuiEChart|GenuiSchedule|GenuiGantt|GenuiXPost|GenuiLinkedInPost} GenuiNode
  * @memberOf module:gen-ui
  */
 export type GenuiNode = (
@@ -1997,6 +2016,7 @@ export type GenuiNode = (
   | GenuiCopy
   | GenuiMermaid
   | GenuiSvg
+  | GenuiVisual
   | GenuiScene3D
   | GenuiMap
   | GenuiTimeline
