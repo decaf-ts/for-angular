@@ -25,6 +25,7 @@ Usually rendered by the engine rather than by hand; direct use looks like:
   [parentForm]="group"         <!-- or explicit parent FormGroup/FormControl -->
   [options]="options"          <!-- radio/select/checkbox choices -->
   [multiple]="false"           <!-- select -> multi-select, file -> file-upload -->
+  [switcher]="false"          <!-- checkbox -> toggle-switch appearance; default false keeps the box -->
   [accept]="['image/*']"       <!-- file fields only -->
   [valueType]="'base64'"       <!-- file fields: 'base64' | 'files' -->
   [maxFileSize]="1"            <!-- file fields, MB -->
@@ -58,6 +59,8 @@ unwrapped elements' hint, keeping the `dcf-input-helper` hook.
 - Checkbox groups serialize as arrays even when the initial control value is a
   scalar. When that value is not already an array, options marked `checked: true`
   seed the initial selection; standalone checkboxes keep boolean values.
+- `switcher` is forwarded to the dispatched `ngx-decaf-checkbox` (toggle-switch appearance);
+  it is ignored by the other types. Default `false`.
 
 ### Behavior contracts
 

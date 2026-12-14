@@ -102,6 +102,13 @@ export class DcfCrudFieldComponent extends DcfFormFieldDirective implements OnIn
   readonly mode = input<RadioMode>('default');
 
   /**
+   * @description Renders the dispatched checkbox with a toggle-switch appearance instead of the box.
+   * @summary Forwarded to `ngx-decaf-checkbox` only when {@link isCheckbox} dispatches to it; `false`
+   * keeps the box. Set it from a model decorator prop (`@uielement('ngx-decaf-crud-field', { type: 'checkbox', switcher: true })`).
+   */
+  readonly switcher = input<boolean>(false);
+
+  /**
    * @description Accepted file MIME types or extensions, forwarded to the dispatched file field.
    * @summary Entries may be `*`, `mime/*` wildcards, exact mime types or extensions. Only
    * consumed when {@link isFile} dispatches to `ngx-decaf-file-upload` or `ngx-decaf-file-input`.

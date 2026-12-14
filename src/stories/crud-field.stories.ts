@@ -113,6 +113,7 @@ const meta: Meta<DcfCrudFieldComponent> = {
       multiple: false,
       disabled: false,
       readonly: false,
+      switcher: false,
       inputEvent: fn(),
       changeEvent: fn(),
       blurEvent: fn(),
@@ -127,6 +128,10 @@ const meta: Meta<DcfCrudFieldComponent> = {
       multiple: {
         control: 'boolean',
         description: 'Switches select to multi-select and file to file-upload',
+      },
+      switcher: {
+        control: 'boolean',
+        description: 'Checkbox only: renders the toggle-switch appearance instead of the box',
       },
       label: { control: 'text' },
       placeholder: { control: 'text' },
@@ -150,6 +155,7 @@ const meta: Meta<DcfCrudFieldComponent> = {
             [placeholder]="placeholder"
             [options]="options"
             [multiple]="multiple"
+            [switcher]="switcher"
             [disabled]="disabled"
             [readonly]="readonly"
             [formGroup]="formGroup"
