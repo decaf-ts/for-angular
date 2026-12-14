@@ -24,7 +24,7 @@ const needsSandboxFontConfig =
 
 export default defineConfig({
   testDir: "./",
-  // The repo-wide Jest run collects `*.spec.ts`/`*.test.ts`; use the `.e2e.ts`
+  // The repo-wide Vitest run collects `*.spec.ts`/`*.test.ts`; use the `.e2e.ts`
   // suffix so this browser suite is only run by this Playwright config.
   testMatch: "**/*.e2e.ts",
   fullyParallel: false,

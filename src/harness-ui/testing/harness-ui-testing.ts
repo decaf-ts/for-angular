@@ -1321,7 +1321,7 @@ export async function expectNoAxeViolations(host: HTMLElement): Promise<void> {
  * @class StubCodeEditorComponent
  */
 @Component({
-  selector: 'app-code-editor',
+  selector: 'ngx-decaf-code-editor',
   standalone: true,
   template: `<pre class="stub-code-editor" [attr.aria-label]="ariaLabel">{{ code }}</pre>`,
 })

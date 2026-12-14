@@ -148,8 +148,8 @@ Proof: `python3 -I .specs/features/upstream-sync-2/port-check.py renames`
 **C31** - no test title present at `38addc52` is gone and no skip, only or todo was added beyond its reference; the only allowed removals are in `title-exceptions.txt` (AC 26)
 Proof: `python3 -I .specs/features/upstream-sync-2/port-check.py no-test-lost`
 
-**C32** - `test:fast` passes and the run keeps exactly the baseline 1 skipped, 1 todo and 5 expected fail; record files and tests counts in REPORT.md, both above 460 and 7157 (AC 26)
-Proof: run unit | Tests passed 5 expected fail 1 skipped 1 todo
+**C32** - `test:fast` passes and the run keeps the baseline 1 skipped and 1 todo, with the expected fail count at the baseline 5 plus the one upstream `it.fails` known gap the range ports (6 total, corrected per the round-1 review and accepted by the owner); record files and tests counts in REPORT.md, both above 460 and 7157, and run it AFTER `build:lib` so the packed bundle is current (AC 26)
+Proof: run unit | Tests passed 6 expected fail 1 skipped 1 todo
 
 **C33** - app specs pass, no fewer than 58 files and 366 tests (AC 27)
 Proof: `npm run test:app`

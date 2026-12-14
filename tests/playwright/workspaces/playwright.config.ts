@@ -8,7 +8,7 @@ import { defineConfig, devices } from "@playwright/test";
  * not route `HarnessWorkspacesPage` and the isolated state is driven by the
  * `HarnessUiApi` fake, so this suite renders the activity markup from the same
  * pure model the component consumes (`workspace-activity-model.ts`) and the
- * component's own inline styles. The Jest component spec
+ * component's own inline styles. The Vitest component spec
  * (`harness-workspaces-page.component.spec.ts`) pins the template parity with
  * the fake API; this suite captures the user-visible states in Chromium.
  *
@@ -21,7 +21,7 @@ const needsSandboxFontConfig =
 
 export default defineConfig({
   testDir: "./",
-  // The repo-wide Jest run collects `*.spec.ts`/`*.test.ts`; use the `.e2e.ts`
+  // The repo-wide Vitest run collects `*.spec.ts`/`*.test.ts`; use the `.e2e.ts`
   // suffix so this browser suite is only ever run by this Playwright config.
   testMatch: "**/*.e2e.ts",
   fullyParallel: false,

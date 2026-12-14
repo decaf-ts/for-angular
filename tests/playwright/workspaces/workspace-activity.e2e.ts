@@ -14,7 +14,7 @@
  *    or index (the no-ghost / unavailable proof).
  *
  * Template parity with the component (data-testids, classes, state pills,
- * archive/restore flow) is asserted by the Jest component spec against the fake
+ * archive/restore flow) is asserted by the Vitest component spec against the fake
  * `HarnessUiApi`; this suite adds the real-browser/screenshot evidence.
  *
  * Run: `npx playwright test --config=tests/playwright/workspaces/playwright.config.ts`

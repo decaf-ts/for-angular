@@ -123,7 +123,60 @@ Skipped by owner decision ("sem prints", relayed by the orchestrator, 2026-12-13
 | e2e gen-ui / harness / workspaces | 11 / 5 / 5 passed, one suite at a time |
 | `port-check.py` `i18n`, `catalog`, `titles` (all prefixes), `exports`, `renames`, `no-test-lost`, `deps`, `hygiene` | all exit 0 (hygiene's single hit is the banned untracked prompt file) |
 
+## Fix round 1 (2026-12-14)
+
+Against REVIEW.md (`VERDICT: CHANGES REQUESTED`), on the owner's decisions relayed by the
+orchestrator ("1 tem que ficar o nosso pow, a gente ja ajustou esses plugins que estavam mal
+feitos em main" / "2 sim, logico").
+
+- **HIGH-1 — fixed.** The workspaces page file preview now renders `<ngx-decaf-code-editor>`
+  (`src/harness-ui/workspaces/harness-workspaces-page.component.ts:401,407`), the local
+  `DcfCodeEditorComponent` selector. Every binding on the tag was checked against the local
+  component's API (`mode` model, `code` model, `placeholder`, `ariaLabel` — all declared).
+  `StubCodeEditorComponent` now answers the same selector
+  (`src/harness-ui/testing/harness-ui-testing.ts:1324`), so the 26 page tests exercise the real
+  binding again and would catch a selector drift. `npm run build:lib` exits 0 with NO warnings —
+  the NG8113 unused-import warning is gone; `src/assets/core.css` restored.
+- **Upstream-tag sweep (HIGH-1 follow-up, owner request).** Every template under `src/` (inline
+  `template:` blocks and `.html`) was scanned for custom tags without a local answer: the only
+  unmatched tag repo-wide is `math-field` (the third-party MathLive web component in
+  `src/math`, pre-existing, untouched by this port). The wholesale workspaces page binds only
+  local components — `ngx-decaf-terminal-surface`
+  (`interactions`/`title`/`disabled` all declared on our `TerminalSurfaceComponent`),
+  `ngx-decaf-harness-scoped-credentials`/`-integrations` (`scopeKind`/`scopeId` declared), and
+  the editor above. No ported file brought an upstream component, selector or input over one of
+  our fixed ones; the editor tag was the only instance and ours stays.
+- **HIGH-2 — fixed (owner approved).** `tests/package/bundle-isolation.spec.ts` now allows
+  `@decaf-ts/for-angular/agent` in `CROSS_ENTRY_SPECIFIERS['./harness-ui']` and the
+  `@decaf-ts/ui-decorators/plugin` subpath through a new per-entry `ENTRY_EXTRA_ALLOWED`
+  (scoped to `./harness-ui`, kept out of `FEATURE_SPECIFIERS` so it does NOT feed the global
+  `FEATURE_PACKAGES` wall — a first attempt that added it to `FEATURE_SPECIFIERS` made the root
+  FESM test treat `@decaf-ts/ui-decorators` as a specialised import; that attempt was replaced,
+  nothing wider than `./harness-ui` is allowed). Order per the owner: `build:lib` FIRST (exit 0,
+  no warnings, `core.css` restored), then the full `test:fast`: **477 files, 7451 passed,
+  6 expected fail, 1 skipped, 1 todo — 61/61 bundle-isolation tests included, zero failures**.
+- **C32 text corrected** in `checks.md` (and result here): the expected-fail baseline is 5 plus
+  the one upstream `it.fails` known gap the range ports; the gate now also states it runs after
+  `build:lib` (the stale-`dist/lib` ordering hole HIGH-2 exposed).
+- **MEDIUM-1 — no change.** The harness exposes no token telemetry for this session;
+  `not available` is the allowed value per the round-1 owner instruction.
+- **Nit — fixed.** The upstream "repo-wide Jest run" comments in the three Playwright configs
+  and two e2e specs now read Vitest (`tests/gen-ui/playwright.config.ts:20`,
+  `tests/playwright/harness/playwright.config.ts:27`,
+  `tests/playwright/workspaces/playwright.config.ts:11,24`,
+  `tests/playwright/harness/memory-skills.e2e.ts:20`,
+  `tests/playwright/workspaces/workspace-activity.e2e.ts:17`).
+- **Screenshots stay skipped** by the standing owner decision ("sem prints").
+
+Gates re-run this round, one heavy job at a time: `build:lib` exit 0 no warnings (`core.css`
+restored) → full `test:fast` exit 0 (counts above, includes the isolation spec) → scoped
+workspaces page spec 26/26; `tsc -p tsconfig.spec.json --noEmit` exit 0; `port-check.py renames`
+exit 0 (hygiene keeps its single declared hit, the banned untracked prompt file).
+
+Fix-round commit: this commit, `Status: in review`.
+
 ## Tokens
 - Implementer: not available
 
 STATUS: DONE
+STATUS-R1: DONE

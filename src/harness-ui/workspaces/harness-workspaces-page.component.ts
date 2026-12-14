@@ -398,13 +398,13 @@ import {
             </p>
           } @else if (activeFilePath()) {
             <div class="harness-workspaces__editor-surface">
-              <app-code-editor
+              <ngx-decaf-code-editor
                 class="harness-workspaces__code"
                 mode="code"
                 [code]="fileContent()"
                 [ariaLabel]="'harness.workspaces.editor' | translate"
                 [placeholder]="'harness.workspaces.editorPlaceholder' | translate"
-              ></app-code-editor>
+              ></ngx-decaf-code-editor>
             </div>
           } @else {
             <div

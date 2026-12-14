@@ -95,6 +95,7 @@ const CROSS_ENTRY_SPECIFIERS: Record<string, string[]> = {
   ],
   './files': ['@decaf-ts/for-angular/agent'],
   './harness-ui': [
+    '@decaf-ts/for-angular/agent',
     '@decaf-ts/for-angular/code-editor',
     '@decaf-ts/for-angular/kanban',
     '@decaf-ts/for-angular/terminal',
@@ -143,6 +144,12 @@ const OPTIONAL_PEER_PACKAGES = [
 ];
 
 const ALL_FEATURE_SPECIFIERS = new Set(Object.values(FEATURE_SPECIFIERS).flat());
+
+// External specifiers allowed for ONE entry only, beyond the core wall — kept
+// out of FEATURE_SPECIFIERS so they never feed the FEATURE_PACKAGES root wall.
+const ENTRY_EXTRA_ALLOWED: Record<string, string[]> = {
+  './harness-ui': ['@decaf-ts/ui-decorators/plugin'],
+};
 const FEATURE_PACKAGES = new Set(
   [...ALL_FEATURE_SPECIFIERS].map((specifier) =>
     specifier.startsWith('@') ? specifier.split('/').slice(0, 2).join('/') : specifier.split('/')[0]
@@ -238,6 +245,7 @@ describe('packed bundle isolation (Phase 2)', () => {
         '@decaf-ts/for-angular',
         ...(CROSS_ENTRY_SPECIFIERS[exportKey] ?? []),
         ...FEATURE_SPECIFIERS[exportKey],
+        ...(ENTRY_EXTRA_ALLOWED[exportKey] ?? []),
       ]);
 
       const violations = imports.filter((specifier) => !allowed.has(specifier));

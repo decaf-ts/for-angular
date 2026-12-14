@@ -17,7 +17,7 @@
  *  - history ledger with undo.
  *
  * Template parity (data-testids, classes, badges, disabled state) with the
- * component is pinned by the Jest specs; this suite adds the real-browser
+ * component is pinned by the Vitest specs; this suite adds the real-browser
  * screenshot evidence. The live backend integration run is SAA-4370 once B6
  * lands.
  *
