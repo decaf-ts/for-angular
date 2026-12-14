@@ -323,26 +323,39 @@ describe('DcfTabComponent', () => {
     }
   });
 
-  it('hides the empty fallback panel and insets the focus ring for every layout', () => {
+  it('hides the empty fallback panel and gives each tab mode its focus indicator', () => {
     const positions: TabPosition[] = ['top', 'left'];
     const modes: TabMode[] = ['default', 'toggle', 'button'];
     const tokensOf = (classes: string): string[] => classes.split(' ').filter(Boolean);
+    const ringToken = /(^|:)(inset-)?ring-/;
 
     for (const position of positions) {
       for (const mode of modes) {
         const tab = tokensOf(tabTheme.tab(position, mode));
         expect(tokensOf(tabTheme.panel)).toContain('empty:hidden');
-        expect(tab).toContain('focus-visible:inset-ring-2');
-        expect(tab).toContain('focus-visible:inset-ring-primary-500');
-        expect(tab).not.toContain('focus-visible:ring-2');
-        expect(tab).not.toContain('focus-visible:ring-primary-500');
+        if (mode === 'default') {
+          expect(tab).toContain('focus-visible:border-gray-900');
+          expect(tab).toContain('dark:focus-visible:border-white');
+          expect(tab.filter((token) => ringToken.test(token))).toEqual([]);
+        } else {
+          expect(tab).toContain('focus-visible:inset-ring-2');
+          expect(tab).toContain('focus-visible:inset-ring-primary-500');
+          expect(tab).not.toContain('focus-visible:ring-2');
+        }
 
         fixture.componentRef.setInput('position', position);
         fixture.componentRef.setInput('mode', mode);
         fixture.detectChanges();
         const tabs = fixture.nativeElement.querySelectorAll('[role="tab"]') as NodeListOf<HTMLElement>;
-        expect(tabs[0].classList.contains('focus-visible:inset-ring-2')).toBe(true);
-        expect(tabs[0].classList.contains('focus-visible:ring-2')).toBe(false);
+        const rendered = tokensOf(tabs[0].className);
+        if (mode === 'default') {
+          expect(rendered).toContain('focus-visible:border-gray-900');
+          expect(rendered).toContain('dark:focus-visible:border-white');
+          expect(rendered.filter((token) => ringToken.test(token))).toEqual([]);
+        } else {
+          expect(tabs[0].classList.contains('focus-visible:inset-ring-2')).toBe(true);
+          expect(tabs[0].classList.contains('focus-visible:ring-2')).toBe(false);
+        }
       }
     }
 
