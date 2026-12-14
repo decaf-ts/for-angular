@@ -1351,7 +1351,19 @@
           "run": "Run this hierarchy",
           "loading": "Resolving tree…",
           "empty": "No resolved nodes yet.",
-          "label": "Resolved hierarchy"
+          "label": "Resolved hierarchy",
+          "hint": "Each card is an agent. Click or press Enter on a card to inspect it; drag the scroll area to reach deeper levels.",
+          "noInstructions": "No instruction override",
+          "detail": {
+            "label": "Selected agent",
+            "agent": "Agent",
+            "model": "Model",
+            "provider": "Provider",
+            "depth": "Depth",
+            "tools": "Tools",
+            "instructions": "Instructions",
+            "empty": "Select an agent in the graph to inspect it."
+          }
         },
         "status": {
           "created": "Hierarchy created",
@@ -1397,6 +1409,8 @@
       },
       "palette": {
         "title": "Block palette",
+        "hint": "Pick a block to add it to the canvas.",
+        "add": "Add block",
         "trigger": {
           "label": "Trigger",
           "description": "Workflow entry point"
@@ -1442,6 +1456,13 @@
       },
       "field": {
         "name": "Name"
+      },
+      "toolbar": {
+        "addLabel": "Block to add",
+        "addBlock": "Add block",
+        "selectLabel": "Select block",
+        "noSelection": "No block selected",
+        "hint": "Add a block here or from the palette, then select any block to edit it in the inspector."
       },
       "edges": {
         "title": "Connections",
@@ -1520,6 +1541,9 @@
       "stage": {
         "label": "Workflow canvas",
         "legend": "Block types",
+        "selected": "selected",
+        "selectNode": "select this block",
+        "scrollHint": "Scroll the canvas horizontally and vertically to reach every block.",
         "held": "gate",
         "gate": "gate",
         "tone": {

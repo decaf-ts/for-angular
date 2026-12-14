@@ -23,22 +23,22 @@ import type {
   UpdateAgentHierarchyNodeRequest,
   UpdateAgentHierarchyRequest,
 } from "../api/types";
+import {
+  layoutAgentHierarchy,
+  type AgentHierarchyGraphLayout,
+  type AgentHierarchyGraphNode,
+} from "./agent-hierarchy-graph";
 
-interface ResolvedRow {
-  node: ResolvedAgentHierarchyNode;
-  depth: number;
-}
-
-function flattenResolved(
-  node: ResolvedAgentHierarchyNode,
-  depth = 0,
-  rows: ResolvedRow[] = []
-): ResolvedRow[] {
-  rows.push({ node, depth });
-  for (const child of node.children ?? []) flattenResolved(child, depth + 1, rows);
-  return rows;
-}
-
+/**
+ * @description Extract structured validation issues from an API error.
+ * @summary Accepts the backend 422 body shape `{ issues: [{ code, message }] }`
+ * and drops anything that does not carry string `code` and `message` fields.
+ * @param {unknown} error - the thrown/emitted error value.
+ * @return {AgentHierarchyValidationIssue[]} the usable issues, or an empty array.
+ * @function validationIssues
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/studio
+ */
 function validationIssues(error: unknown): AgentHierarchyValidationIssue[] {
   const body = (error as { error?: unknown } | null)?.error;
   if (!body || typeof body !== "object") return [];
@@ -60,8 +60,15 @@ function validationIssues(error: unknown): AgentHierarchyValidationIssue[] {
  * right pane edits the selected one: metadata (name, description, orchestrator
  * root, depth and node limits), the nested node tree (add child agents from the
  * existing agent profiles, reorder siblings, per-node label/instruction
- * overrides, subtree removal), a resolved-tree preview, and a deep link to the
- * P9-C team-run surface that executes the tree with `hierarchyId`.
+ * overrides, subtree removal), a resolved-hierarchy graph, and a deep link to
+ * the P9-C team-run surface that executes the tree with `hierarchyId`.
+ *
+ * The resolved preview is a layered node/edge graph: {@link layoutAgentHierarchy}
+ * positions the nodes by depth and renders the parent-child wires as SVG paths,
+ * each node exposes `aria-selected`, and clicking a node (or pressing Enter or
+ * Space on it) selects it and fills the sibling detail panel with its agent,
+ * model, provider, depth, tools, and instructions. Both the graph and the page
+ * scroll so a wide tree stays reachable inside the studio layout.
  *
  * Backend 422 validation payloads (`cycle`, `depth`, `duplicates`) are rendered
  * inline, and unsaved metadata plus hierarchy/node deletion are confirmed.
@@ -477,26 +484,119 @@ function validationIssues(error: unknown): AgentHierarchyValidationIssue[] {
                 <p class="harness-hierarchy__empty-text" role="status">
                   {{ "harness.studio.hierarchy.resolved.loading" | translate }}
                 </p>
-              } @else if (resolvedRows().length) {
-                <ul class="harness-hierarchy__resolved" role="tree" [attr.aria-label]="'harness.studio.hierarchy.resolved.label' | translate">
-                  @for (row of resolvedRows(); track row.node.nodeId) {
-                    <li
-                      role="treeitem"
-                      aria-selected="false"
-                      class="harness-hierarchy__resolved-row"
-                      [attr.aria-level]="row.depth + 1"
-                      [attr.data-testid]="'hierarchy-resolved-node'"
-                      [attr.data-depth]="row.depth"
-                      [style.paddingInlineStart.px]="8 + row.depth * 18"
+              } @else if (resolvedGraph().nodes.length) {
+                <p class="harness-hierarchy__graph-hint" id="hierarchy-graph-hint">
+                  {{ "harness.studio.hierarchy.resolved.hint" | translate }}
+                </p>
+                <div class="harness-hierarchy__graph-layout">
+                  <div
+                    class="harness-hierarchy__graphscroll"
+                    tabindex="0"
+                    role="region"
+                    [attr.aria-label]="'harness.studio.hierarchy.resolved.label' | translate"
+                    [attr.aria-describedby]="'hierarchy-graph-hint'"
+                  >
+                    <div
+                      class="harness-hierarchy__graph"
+                      data-testid="hierarchy-resolved-graph"
+                      [style.width.px]="resolvedGraph().width"
+                      [style.height.px]="resolvedGraph().height"
                     >
-                      <span class="harness-hierarchy__node-name">{{ row.node.label || row.node.name }}</span>
-                      <span class="harness-hierarchy__node-agent">{{ row.node.name }} · {{ row.node.model }}</span>
-                      @if (row.node.instructions) {
-                        <span class="harness-hierarchy__resolved-instructions">{{ row.node.instructions }}</span>
-                      }
-                    </li>
-                  }
-                </ul>
+                      <svg
+                        class="harness-hierarchy__graph-wires"
+                        [attr.width]="resolvedGraph().width"
+                        [attr.height]="resolvedGraph().height"
+                        aria-hidden="true"
+                        focusable="false"
+                      >
+                        @for (edge of resolvedGraph().edges; track edge.id) {
+                          <path
+                            class="harness-hierarchy__graph-wire"
+                            data-testid="hierarchy-resolved-edge"
+                            [attr.data-from]="edge.from"
+                            [attr.data-to]="edge.to"
+                            [attr.d]="edge.path"
+                          ></path>
+                        }
+                      </svg>
+                      <ul
+                        class="harness-hierarchy__graph-nodes"
+                        role="tree"
+                        [attr.aria-label]="'harness.studio.hierarchy.resolved.label' | translate"
+                      >
+                        @for (item of resolvedGraph().nodes; track item.node.nodeId) {
+                          <li
+                            role="treeitem"
+                            class="harness-hierarchy__graph-node"
+                            [class.harness-hierarchy__graph-node--selected]="isResolvedSelected(item)"
+                            [class.harness-hierarchy__graph-node--root]="item.depth === 0"
+                            [attr.aria-level]="item.depth + 1"
+                            [attr.aria-selected]="isResolvedSelected(item)"
+                            [attr.data-testid]="'hierarchy-resolved-node'"
+                            [attr.data-depth]="item.depth"
+                            [attr.data-node-id]="item.node.nodeId"
+                            [attr.title]="resolvedLabel(item.node)"
+                            [style.left.px]="item.x"
+                            [style.top.px]="item.y"
+                            [style.width.px]="item.width"
+                            [style.height.px]="item.height"
+                            tabindex="0"
+                            (click)="selectResolvedNode(item)"
+                            (keydown.enter)="selectResolvedNode(item)"
+                            (keydown.space)="selectResolvedNode(item); $event.preventDefault()"
+                          >
+                            <span class="harness-hierarchy__graph-node-head">
+                              <span class="harness-hierarchy__graph-node-label">{{ resolvedLabel(item.node) }}</span>
+                              @if (item.depth === 0) {
+                                <span class="harness-hierarchy__badge harness-hierarchy__badge--root">
+                                  {{ "harness.studio.hierarchy.tree.root" | translate }}
+                                </span>
+                              }
+                            </span>
+                            <span class="harness-hierarchy__graph-node-meta">
+                              {{ item.node.name }} · {{ item.node.model }}
+                            </span>
+                            <span class="harness-hierarchy__graph-node-instructions">
+                              {{ item.node.instructions || ("harness.studio.hierarchy.resolved.noInstructions" | translate) }}
+                            </span>
+                          </li>
+                        }
+                      </ul>
+                    </div>
+                  </div>
+                  <aside
+                    class="harness-hierarchy__detail"
+                    role="region"
+                    data-testid="hierarchy-resolved-detail"
+                    [attr.aria-label]="'harness.studio.hierarchy.resolved.detail.label' | translate"
+                  >
+                    @if (selectedResolvedNode(); as detail) {
+                      <h3 class="harness-hierarchy__detail-title">{{ resolvedLabel(detail) }}</h3>
+                      <dl class="harness-hierarchy__detail-list">
+                        <dt>{{ "harness.studio.hierarchy.resolved.detail.agent" | translate }}</dt>
+                        <dd>{{ detail.name }}</dd>
+                        <dt>{{ "harness.studio.hierarchy.resolved.detail.model" | translate }}</dt>
+                        <dd>{{ detail.model }}</dd>
+                        @if (detail.provider) {
+                          <dt>{{ "harness.studio.hierarchy.resolved.detail.provider" | translate }}</dt>
+                          <dd>{{ detail.provider }}</dd>
+                        }
+                        <dt>{{ "harness.studio.hierarchy.resolved.detail.depth" | translate }}</dt>
+                        <dd>{{ detail.depth }}</dd>
+                        @if (detail.tools.length) {
+                          <dt>{{ "harness.studio.hierarchy.resolved.detail.tools" | translate }}</dt>
+                          <dd>{{ detail.tools.join(", ") }}</dd>
+                        }
+                        <dt>{{ "harness.studio.hierarchy.resolved.detail.instructions" | translate }}</dt>
+                        <dd>{{ detail.instructions || ("harness.studio.hierarchy.resolved.noInstructions" | translate) }}</dd>
+                      </dl>
+                    } @else {
+                      <p class="harness-hierarchy__empty-text">
+                        {{ "harness.studio.hierarchy.resolved.detail.empty" | translate }}
+                      </p>
+                    }
+                  </aside>
+                </div>
               } @else {
                 <p class="harness-hierarchy__empty-text" role="status">
                   {{ "harness.studio.hierarchy.resolved.empty" | translate }}
@@ -521,6 +621,10 @@ function validationIssues(error: unknown): AgentHierarchyValidationIssue[] {
     `
       :host {
         display: block;
+        height: 100%;
+        min-height: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
         --harness-hierarchy-primary-fill: var(--dsw-static-blue-600, #2563eb);
         --harness-hierarchy-primary-on: var(--dcf-alias-brand-on-accent, #ffffff);
         --harness-hierarchy-danger-fg: #b91c1c;
@@ -576,7 +680,7 @@ function validationIssues(error: unknown): AgentHierarchyValidationIssue[] {
       .harness-hierarchy__confirm-text { margin: 0; font-size: 0.8125rem; }
       .harness-hierarchy__confirm-actions { display: flex; gap: 0.375rem; flex-wrap: wrap; }
       .harness-hierarchy__add { display: grid; grid-template-columns: minmax(8rem, 1fr) minmax(8rem, 1fr) auto; gap: 0.5rem; align-items: end; }
-      .harness-hierarchy__tree, .harness-hierarchy__resolved { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.25rem; }
+      .harness-hierarchy__tree { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.25rem; }
       .harness-hierarchy__node { display: flex; flex-direction: column; gap: 0.375rem; border: 1px solid var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 10%, transparent)); border-radius: var(--dcf-alias-radius-md, 0.5rem); padding: 0.375rem 0.5rem; }
       .harness-hierarchy__node-head { display: flex; align-items: center; gap: 0.375rem; flex-wrap: wrap; }
       .harness-hierarchy__node-name { font-weight: 600; font-size: 0.8125rem; }
@@ -587,8 +691,50 @@ function validationIssues(error: unknown): AgentHierarchyValidationIssue[] {
       .harness-hierarchy__badge { font-size: 0.625rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 0.0625rem 0.3125rem; border-radius: 999px; border: 1px solid var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 20%, transparent)); }
       .harness-hierarchy__badge--root { border-color: var(--dcf-alias-brand-primary, #2563eb); color: var(--dcf-alias-brand-primary, #2563eb); }
       .harness-hierarchy__node-editor { display: flex; flex-direction: column; gap: 0.375rem; }
-      .harness-hierarchy__resolved-row { display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; padding-block: 0.1875rem; border-bottom: 1px dashed var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 10%, transparent)); }
-      .harness-hierarchy__resolved-instructions { font-size: 0.6875rem; color: var(--dcf-alias-text-secondary, #6b7280); font-style: italic; }
+      .harness-hierarchy__graph-hint { margin: 0; font-size: 0.75rem; color: var(--dcf-alias-text-secondary, #6b7280); }
+      .harness-hierarchy__graph-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; align-items: start; }
+      .harness-hierarchy__graphscroll {
+        overflow: auto;
+        max-height: 32rem;
+        min-height: 12rem;
+        border: 1px solid var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 12%, transparent));
+        border-radius: var(--dcf-alias-radius-md, 0.5rem);
+        background: var(--dcf-alias-surface-layer-1, color-mix(in srgb, CanvasText 3%, Canvas));
+        background-image: radial-gradient(circle at 1px 1px, var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 14%, transparent)) 1px, transparent 0);
+        background-size: 22px 22px;
+        scrollbar-gutter: stable;
+      }
+      .harness-hierarchy__graphscroll:focus-visible { outline: 2px solid var(--dcf-alias-border-focus, Highlight); outline-offset: -2px; }
+      .harness-hierarchy__graph { position: relative; }
+      .harness-hierarchy__graph-wires { position: absolute; inset: 0; pointer-events: none; }
+      .harness-hierarchy__graph-wire { fill: none; stroke: var(--dcf-alias-border-strong, color-mix(in srgb, CanvasText 34%, transparent)); stroke-width: 2; }
+      .harness-hierarchy__graph-nodes { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; }
+      .harness-hierarchy__graph-node {
+        position: absolute;
+        display: flex;
+        flex-direction: column;
+        gap: 0.1875rem;
+        box-sizing: border-box;
+        padding: 0.5rem 0.625rem;
+        border-radius: var(--dcf-alias-radius-md, 0.625rem);
+        border: 1px solid var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 16%, transparent));
+        background: var(--dcf-alias-surface-elevated, Canvas);
+        box-shadow: var(--dcf-alias-shadow-1, 0 1px 2px color-mix(in srgb, CanvasText 10%, transparent));
+        cursor: pointer;
+      }
+      .harness-hierarchy__graph-node:hover { border-color: var(--dcf-alias-border-strong, color-mix(in srgb, CanvasText 34%, transparent)); }
+      .harness-hierarchy__graph-node:focus-visible { outline: 2px solid var(--dcf-alias-border-focus, Highlight); outline-offset: 2px; }
+      .harness-hierarchy__graph-node--root { border-color: var(--dcf-alias-brand-primary, #2563eb); }
+      .harness-hierarchy__graph-node--selected { border-color: var(--dcf-alias-brand-primary, #2563eb); box-shadow: 0 0 0 2px var(--dcf-alias-brand-soft, #dbeafe), var(--dcf-alias-shadow-1, 0 1px 2px); }
+      .harness-hierarchy__graph-node-head { display: flex; align-items: center; gap: 0.375rem; min-width: 0; }
+      .harness-hierarchy__graph-node-label { font-weight: 650; font-size: 0.8125rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .harness-hierarchy__graph-node-meta { font-size: 0.6875rem; color: var(--dcf-alias-text-secondary, #6b7280); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .harness-hierarchy__graph-node-instructions { font-size: 0.6875rem; color: var(--dcf-alias-text-secondary, #6b7280); font-style: italic; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .harness-hierarchy__detail { display: flex; flex-direction: column; gap: 0.375rem; border: 1px solid var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 14%, transparent)); border-radius: var(--dcf-alias-radius-md, 0.5rem); padding: 0.625rem 0.75rem; background: var(--dcf-alias-surface-elevated, Canvas); min-width: 0; }
+      .harness-hierarchy__detail-title { margin: 0; font-size: 0.875rem; font-weight: 650; }
+      .harness-hierarchy__detail-list { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.25rem 0.625rem; margin: 0; font-size: 0.75rem; }
+      .harness-hierarchy__detail-list dt { color: var(--dcf-alias-text-secondary, #6b7280); }
+      .harness-hierarchy__detail-list dd { margin: 0; overflow-wrap: anywhere; }
       @media (max-width: 900px) { .harness-hierarchy__body { grid-template-columns: 1fr; } .harness-hierarchy__add { grid-template-columns: 1fr; } }
     `,
   ],
@@ -598,62 +744,108 @@ export class HarnessAgentHierarchyPage implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly route = inject(ActivatedRoute, { optional: true });
 
+  /** Agent profiles available as hierarchy roots or child nodes. */
   readonly agents = signal<AgentProfileView[]>([]);
+  /** Persisted hierarchies shown in the left list. */
   readonly hierarchies = signal<AgentHierarchyView[]>([]);
+  /** Currently selected hierarchy, when one is being edited. */
   readonly selected = signal<AgentHierarchyView | undefined>(undefined);
+  /** Resolved tree backing the graph preview, as returned by the resolve API. */
   readonly resolved = signal<ResolvedAgentHierarchy | undefined>(undefined);
 
+  /** Whether the editor is showing the create-hierarchy form. */
   readonly isNew = signal(false);
+  /** Draft hierarchy name. */
   readonly name = signal("");
+  /** Draft hierarchy description. */
   readonly description = signal("");
+  /** Draft root agent profile id. */
   readonly rootAgentId = signal("");
+  /** Draft maximum tree depth (minimum 1). */
   readonly maxDepth = signal(3);
+  /** Draft maximum node count (minimum 1). */
   readonly maxNodes = signal(32);
 
+  /** Parent node id chosen when adding a child; `undefined` targets the root. */
   readonly addParentId = signal<string | undefined>(undefined);
+  /** Agent profile id chosen for the child being added. */
   readonly addAgentId = signal("");
+  /** Id of the node whose label/instructions editor is open. */
   readonly editingNodeId = signal<string | undefined>(undefined);
+  /** Draft instructions for the node editor. */
   readonly instructionsDraft = signal("");
+  /** Draft label for the node editor. */
   readonly labelDraft = signal("");
+  /** Node id awaiting subtree-removal confirmation. */
   readonly pendingRemoveNodeId = signal<string | undefined>(undefined);
+  /** Whether the hierarchy-delete confirmation is showing. */
   readonly confirmDeleteHierarchy = signal(false);
 
+  /** Whether hierarchies are being listed/loaded. */
   readonly loading = signal(false);
+  /** Whether metadata is being saved. */
   readonly saving = signal(false);
+  /** Whether a node or hierarchy mutation is in flight. */
   readonly mutating = signal(false);
+  /** Whether the resolved tree is being fetched. */
   readonly resolving = signal(false);
+  /** Latest load/mutation error message, when any. */
   readonly error = signal<string | undefined>(undefined);
+  /** Backend 422 validation issues for the latest failed mutation. */
   readonly issues = signal<AgentHierarchyValidationIssue[]>([]);
+  /** Latest success status message key, when any. */
   readonly message = signal<string | undefined>(undefined);
+  /** Resolve-endpoint error message, when any. */
   readonly resolvedError = signal<string | undefined>(undefined);
+  /** Id of the resolved graph node selected for the detail panel. */
+  readonly selectedResolvedNodeId = signal<string | undefined>(undefined);
 
+  /** Whether the unsaved-changes discard confirmation is showing. */
   readonly confirmDiscard = signal(false);
   private pendingSelectId: string | undefined;
   private pendingNew = false;
   private requestedHierarchyId: string | undefined;
 
+  /** True while any load, save, mutation, or resolve request is in flight. */
   readonly busy = computed(
     () => this.loading() || this.saving() || this.mutating() || this.resolving()
   );
+  /** Root node of the selected hierarchy (the node without a parent). */
   readonly rootNode = computed(() =>
     this.selected()?.nodes.find((node) => !node.parentNodeId)
   );
+  /** Nodes that can act as a parent when adding a child. */
   readonly childParentOptions = computed(() =>
     (this.selected()?.nodes ?? []).filter((node) => !!node.parentNodeId)
   );
+  /** Agent profiles not yet used by the selected hierarchy. */
   readonly addableAgents = computed(() => {
     const used = new Set(
       (this.selected()?.nodes ?? []).map((node) => node.agentProfileId)
     );
     return this.agents().filter((agent) => !used.has(agent.id));
   });
-  readonly resolvedRows = computed<ResolvedRow[]>(() => {
+  /** Laid-out graph for the resolved tree; empty until a tree resolves. */
+  readonly resolvedGraph = computed<AgentHierarchyGraphLayout>(() => {
     const tree = this.resolved();
-    return tree ? flattenResolved(tree.root) : [];
+    return tree
+      ? layoutAgentHierarchy(tree.root)
+      : { width: 0, height: 0, nodes: [], edges: [] };
   });
+  /** Resolved node backing the detail panel, matched by selected node id. */
+  readonly selectedResolvedNode = computed<ResolvedAgentHierarchyNode | undefined>(
+    () => {
+      const id = this.selectedResolvedNodeId();
+      if (!id) return undefined;
+      return this.resolvedGraph().nodes.find((item) => item.node.nodeId === id)
+        ?.node;
+    }
+  );
+  /** Whether the create form has the minimum required fields. */
   readonly canCreate = computed(
     () => this.name().trim().length > 0 && this.rootAgentId().length > 0
   );
+  /** Whether the metadata draft differs from the selected hierarchy. */
   readonly dirty = computed(() => {
     if (this.isNew()) {
       return (
@@ -674,6 +866,14 @@ export class HarnessAgentHierarchyPage implements OnInit {
     );
   });
 
+  /**
+   * @description Initialize the page from the route.
+   * @summary Reads the optional `hierarchyId` route param, tracks later param
+   * changes so a deep link selects the requested hierarchy, then loads the
+   * agent profiles and hierarchy list.
+   * @return {void}
+   * @method
+   */
   ngOnInit(): void {
     this.requestedHierarchyId =
       this.route?.snapshot?.paramMap?.get("hierarchyId") ?? undefined;
@@ -687,10 +887,53 @@ export class HarnessAgentHierarchyPage implements OnInit {
     this.loadHierarchies();
   }
 
+  /**
+   * @description Resolve an agent profile id to its display name.
+   * @param {string} id - the agent profile id.
+   * @return {string} the profile name, or the id when it is not loaded.
+   * @method
+   */
   agentName(id: string): string {
     return this.agents().find((agent) => agent.id === id)?.name ?? id;
   }
 
+  /**
+   * @description Label for a resolved node in the graph and detail panel.
+   * @summary Prefers the node label override, then the agent name, then the
+   * profile name lookup.
+   * @param {ResolvedAgentHierarchyNode} node - the resolved node.
+   * @return {string} the display label.
+   * @method
+   */
+  resolvedLabel(node: ResolvedAgentHierarchyNode): string {
+    return node.label || node.name || this.agentName(node.agentProfileId);
+  }
+
+  /**
+   * @description Whether a laid-out graph node is the selected one.
+   * @param {AgentHierarchyGraphNode} item - the graph node to test.
+   * @return {boolean} true when it matches {@link selectedResolvedNodeId}.
+   * @method
+   */
+  isResolvedSelected(item: AgentHierarchyGraphNode): boolean {
+    return item.node.nodeId === this.selectedResolvedNodeId();
+  }
+
+  /**
+   * @description Select a graph node for the detail panel.
+   * @param {AgentHierarchyGraphNode} item - the clicked or keyboard-activated node.
+   * @return {void}
+   * @method
+   */
+  selectResolvedNode(item: AgentHierarchyGraphNode): void {
+    this.selectedResolvedNodeId.set(item.node.nodeId);
+  }
+
+  /**
+   * @description Clear all transient feedback signals.
+   * @return {void}
+   * @method
+   */
   private resetFeedback(): void {
     this.error.set(undefined);
     this.issues.set([]);
@@ -698,11 +941,23 @@ export class HarnessAgentHierarchyPage implements OnInit {
     this.resolvedError.set(undefined);
   }
 
+  /**
+   * @description Surface a failed API call as an error message plus any
+   * structured 422 validation issues.
+   * @param {unknown} error - the thrown/emitted error value.
+   * @return {void}
+   * @method
+   */
   private fail(error: unknown): void {
     this.error.set(harnessErrorMessage(error));
     this.issues.set(validationIssues(error));
   }
 
+  /**
+   * @description Load the agent profiles and preselect the first root agent.
+   * @return {void}
+   * @method
+   */
   private loadAgents(): void {
     this.api
       .agents()
@@ -718,6 +973,12 @@ export class HarnessAgentHierarchyPage implements OnInit {
       });
   }
 
+  /**
+   * @description Load the hierarchy list, then select the route-requested
+   * hierarchy or fall back to the first one.
+   * @return {void}
+   * @method
+   */
   private loadHierarchies(): void {
     this.loading.set(true);
     this.api
@@ -740,6 +1001,12 @@ export class HarnessAgentHierarchyPage implements OnInit {
       });
   }
 
+  /**
+   * @description Pick the initial hierarchy id from the loaded rows.
+   * @param {AgentHierarchyView[]} rows - the loaded hierarchies.
+   * @return {string} the requested hierarchy id when present, else the first id.
+   * @method
+   */
   private initialHierarchyId(rows: AgentHierarchyView[]): string {
     const requested = this.requestedHierarchyId;
     const match = requested
@@ -748,6 +1015,11 @@ export class HarnessAgentHierarchyPage implements OnInit {
     return (match ?? rows[0]).id;
   }
 
+  /**
+   * @description Select the hierarchy named by the current route, if loaded.
+   * @return {void}
+   * @method
+   */
   private selectRequestedHierarchy(): void {
     const requested = this.requestedHierarchyId;
     if (!requested) return;
@@ -757,6 +1029,12 @@ export class HarnessAgentHierarchyPage implements OnInit {
     this.requestSelect(match);
   }
 
+  /**
+   * @description Insert or replace a hierarchy in the left list.
+   * @param {AgentHierarchyView} hierarchy - the fresh hierarchy row.
+   * @return {void}
+   * @method
+   */
   private upsert(hierarchy: AgentHierarchyView): void {
     this.hierarchies.update((rows) => {
       const index = rows.findIndex((row) => row.id === hierarchy.id);
@@ -767,6 +1045,13 @@ export class HarnessAgentHierarchyPage implements OnInit {
     });
   }
 
+  /**
+   * @description Request selection of another hierarchy, asking to discard
+   * unsaved metadata first when the current draft is dirty.
+   * @param {AgentHierarchyView} hierarchy - the hierarchy to select.
+   * @return {void}
+   * @method
+   */
   requestSelect(hierarchy: AgentHierarchyView): void {
     if (hierarchy.id === this.selected()?.id && !this.isNew()) return;
     if (this.dirty()) {
@@ -778,9 +1063,17 @@ export class HarnessAgentHierarchyPage implements OnInit {
     this.doSelect(hierarchy.id);
   }
 
+  /**
+   * @description Load one hierarchy, fill the metadata form, and resolve its
+   * tree for the graph preview.
+   * @param {string} id - the hierarchy id to select.
+   * @return {void}
+   * @method
+   */
   private doSelect(id: string): void {
     this.resetFeedback();
     this.isNew.set(false);
+    this.selectedResolvedNodeId.set(undefined);
     this.confirmDeleteHierarchy.set(false);
     this.pendingRemoveNodeId.set(undefined);
     this.editingNodeId.set(undefined);
@@ -805,6 +1098,12 @@ export class HarnessAgentHierarchyPage implements OnInit {
       });
   }
 
+  /**
+   * @description Copy a hierarchy's metadata into the editable draft signals.
+   * @param {AgentHierarchyView} hierarchy - the selected hierarchy.
+   * @return {void}
+   * @method
+   */
   private fillForm(hierarchy: AgentHierarchyView): void {
     this.name.set(hierarchy.name);
     this.description.set(hierarchy.description ?? "");
@@ -813,6 +1112,12 @@ export class HarnessAgentHierarchyPage implements OnInit {
     this.maxNodes.set(hierarchy.maxNodes);
   }
 
+  /**
+   * @description Open the create form, asking to discard unsaved changes first
+   * when needed.
+   * @return {void}
+   * @method
+   */
   requestNew(): void {
     if (this.dirty()) {
       this.pendingNew = true;
@@ -823,11 +1128,17 @@ export class HarnessAgentHierarchyPage implements OnInit {
     this.doNew();
   }
 
+  /**
+   * @description Reset the editor to a blank create form with default limits.
+   * @return {void}
+   * @method
+   */
   private doNew(): void {
     this.resetFeedback();
     this.isNew.set(true);
     this.selected.set(undefined);
     this.resolved.set(undefined);
+    this.selectedResolvedNodeId.set(undefined);
     this.confirmDeleteHierarchy.set(false);
     this.name.set("");
     this.description.set("");
@@ -836,6 +1147,11 @@ export class HarnessAgentHierarchyPage implements OnInit {
     this.rootAgentId.set(this.agents()[0]?.id ?? "");
   }
 
+  /**
+   * @description Abandon the create form and reselect the first hierarchy.
+   * @return {void}
+   * @method
+   */
   cancelNew(): void {
     this.isNew.set(false);
     this.resetFeedback();
@@ -843,6 +1159,12 @@ export class HarnessAgentHierarchyPage implements OnInit {
     if (first) this.doSelect(first.id);
   }
 
+  /**
+   * @description Confirm discarding unsaved metadata and continue the pending
+   * new/select action.
+   * @return {void}
+   * @method
+   */
   confirmDiscardAction(): void {
     this.confirmDiscard.set(false);
     if (this.pendingNew) {
@@ -856,12 +1178,23 @@ export class HarnessAgentHierarchyPage implements OnInit {
     if (id) this.doSelect(id);
   }
 
+  /**
+   * @description Cancel the discard confirmation and keep the current draft.
+   * @return {void}
+   * @method
+   */
   cancelDiscard(): void {
     this.confirmDiscard.set(false);
     this.pendingNew = false;
     this.pendingSelectId = undefined;
   }
 
+  /**
+   * @description Create a hierarchy from the draft, then select and resolve it.
+   * @summary No-op unless {@link canCreate} holds and no request is busy.
+   * @return {void}
+   * @method
+   */
   createHierarchy(): void {
     if (!this.canCreate() || this.busy()) return;
     this.resetFeedback();
@@ -892,6 +1225,13 @@ export class HarnessAgentHierarchyPage implements OnInit {
       });
   }
 
+  /**
+   * @description Persist the metadata draft and refresh the resolved graph.
+   * @summary No-op when nothing is selected, the draft is clean, or a request
+   * is already in flight; integer limits fall back to the selected values.
+   * @return {void}
+   * @method
+   */
   saveMetadata(): void {
     const current = this.selected();
     if (!current || !this.dirty() || this.busy()) return;
@@ -923,10 +1263,20 @@ export class HarnessAgentHierarchyPage implements OnInit {
       });
   }
 
+  /**
+   * @description Show the hierarchy-delete confirmation.
+   * @return {void}
+   * @method
+   */
   requestDeleteHierarchy(): void {
     this.confirmDeleteHierarchy.set(true);
   }
 
+  /**
+   * @description Delete the selected hierarchy and select the next one.
+   * @return {void}
+   * @method
+   */
   deleteHierarchy(): void {
     const current = this.selected();
     if (!current || this.busy()) return;
@@ -944,6 +1294,7 @@ export class HarnessAgentHierarchyPage implements OnInit {
           );
           this.selected.set(undefined);
           this.resolved.set(undefined);
+          this.selectedResolvedNodeId.set(undefined);
           this.message.set("harness.studio.hierarchy.status.deleted");
           const next = this.hierarchies()[0];
           if (next) this.doSelect(next.id);
@@ -955,6 +1306,14 @@ export class HarnessAgentHierarchyPage implements OnInit {
       });
   }
 
+  /**
+   * @description Add the chosen agent as a child of the chosen parent, then
+   * refresh the resolved graph.
+   * @summary Targets the root node when no parent is chosen; no-op without a
+   * selected hierarchy, a child agent, or while a request is in flight.
+   * @return {void}
+   * @method
+   */
   addChild(): void {
     const current = this.selected();
     const agentId = this.addAgentId();
@@ -987,6 +1346,13 @@ export class HarnessAgentHierarchyPage implements OnInit {
       });
   }
 
+  /**
+   * @description Whether a node can move one step among its ordered siblings.
+   * @param {object} node - the sibling to test (`{ parentNodeId?, id }`).
+   * @param {number} direction - `-1` for up, `1` for down.
+   * @return {boolean} true when the target index stays within the sibling list.
+   * @method
+   */
   canMove(node: { parentNodeId?: string; id: string }, direction: -1 | 1): boolean {
     const siblings = this.siblingsOf(node.parentNodeId);
     const index = siblings.findIndex((entry) => entry.id === node.id);
@@ -994,6 +1360,12 @@ export class HarnessAgentHierarchyPage implements OnInit {
     return index + direction >= 0 && index + direction < siblings.length;
   }
 
+  /**
+   * @description Ordered siblings of a node under the same parent.
+   * @param {string | undefined} parentNodeId - the sibling parent id.
+   * @return {AgentHierarchyNodeView[]} the siblings sorted by `order`.
+   * @method
+   */
   private siblingsOf(parentNodeId: string | undefined) {
     return (this.selected()?.nodes ?? [])
       .filter((node) => node.parentNodeId === parentNodeId)
@@ -1001,6 +1373,15 @@ export class HarnessAgentHierarchyPage implements OnInit {
       .sort((left, right) => left.order - right.order);
   }
 
+  /**
+   * @description Reorder a node one step among its siblings, then refresh the
+   * resolved graph.
+   * @summary No-op for the root, out-of-range moves, or while a request is busy.
+   * @param {object} node - the sibling to move (`{ parentNodeId?, id }`).
+   * @param {number} direction - `-1` for up, `1` for down.
+   * @return {void}
+   * @method
+   */
   move(node: { parentNodeId?: string; id: string }, direction: -1 | 1): void {
     const current = this.selected();
     if (!current || !node.parentNodeId || this.busy()) return;
@@ -1033,6 +1414,12 @@ export class HarnessAgentHierarchyPage implements OnInit {
       });
   }
 
+  /**
+   * @description Open or close the inline label/instructions editor for a node.
+   * @param {object} node - the node to edit (`{ id, instructions?, label? }`).
+   * @return {void}
+   * @method
+   */
   toggleInstructions(node: {
     id: string;
     instructions?: string;
@@ -1047,6 +1434,14 @@ export class HarnessAgentHierarchyPage implements OnInit {
     this.labelDraft.set(node.label ?? "");
   }
 
+  /**
+   * @description Persist the node label/instructions draft and refresh the
+   * resolved graph.
+   * @summary Empty drafts are sent as `null` so the override is cleared.
+   * @param {string} nodeId - the node being saved.
+   * @return {void}
+   * @method
+   */
   saveNode(nodeId: string): void {
     const current = this.selected();
     if (!current || this.busy()) return;
@@ -1075,10 +1470,22 @@ export class HarnessAgentHierarchyPage implements OnInit {
       });
   }
 
+  /**
+   * @description Show the inline subtree-removal confirmation for a node.
+   * @param {string} nodeId - the node to remove.
+   * @return {void}
+   * @method
+   */
   requestRemoveNode(nodeId: string): void {
     this.pendingRemoveNodeId.set(nodeId);
   }
 
+  /**
+   * @description Remove a node and its subtree, then refresh the resolved graph.
+   * @param {string} nodeId - the node to remove.
+   * @return {void}
+   * @method
+   */
   removeNode(nodeId: string): void {
     const current = this.selected();
     if (!current || this.busy()) return;
@@ -1103,6 +1510,13 @@ export class HarnessAgentHierarchyPage implements OnInit {
       });
   }
 
+  /**
+   * @description Resolve the selected hierarchy into the graph preview.
+   * @summary Keeps the current graph selection when it still exists, otherwise
+   * selects the root; on failure clears the graph and stores the error.
+   * @return {void}
+   * @method
+   */
   resolveSelected(): void {
     const current = this.selected();
     if (!current) return;
@@ -1115,15 +1529,32 @@ export class HarnessAgentHierarchyPage implements OnInit {
         next: (tree) => {
           this.resolving.set(false);
           this.resolved.set(tree);
+          const current = this.selectedResolvedNodeId();
+          const stillPresent =
+            current &&
+            this.resolvedGraph().nodes.some(
+              (item) => item.node.nodeId === current
+            );
+          if (!stillPresent) {
+            this.selectedResolvedNodeId.set(tree.root.nodeId);
+          }
         },
         error: (error: unknown) => {
           this.resolving.set(false);
           this.resolved.set(undefined);
+          this.selectedResolvedNodeId.set(undefined);
           this.resolvedError.set(harnessErrorMessage(error));
         },
       });
   }
 
+  /**
+   * @description Coerce a numeric input into a positive integer.
+   * @param {number} value - the user-entered value.
+   * @param {number} fallback - returned when the value is not finite or below 1.
+   * @return {number} the truncated positive integer, or the fallback.
+   * @method
+   */
   private normalizeInt(value: number, fallback: number): number {
     const parsed = Number(value);
     return Number.isFinite(parsed) && parsed >= 1 ? Math.trunc(parsed) : fallback;

@@ -1351,7 +1351,19 @@
           "run": "Executar esta hierarquia",
           "loading": "A resolver a árvore…",
           "empty": "Ainda não existem nós resolvidos.",
-          "label": "Hierarquia resolvida"
+          "label": "Hierarquia resolvida",
+          "hint": "Cada cartão é um agente. Clique ou pressione Enter num cartão para o inspecionar; desloque a área para alcançar níveis mais profundos.",
+          "noInstructions": "Sem substituição de instruções",
+          "detail": {
+            "label": "Agente selecionado",
+            "agent": "Agente",
+            "model": "Modelo",
+            "provider": "Fornecedor",
+            "depth": "Profundidade",
+            "tools": "Ferramentas",
+            "instructions": "Instruções",
+            "empty": "Selecione um agente no grafo para o inspecionar."
+          }
         },
         "status": {
           "created": "Hierarquia criada",
@@ -1397,6 +1409,8 @@
       },
       "palette": {
         "title": "Paleta de blocos",
+        "hint": "Escolha um bloco para o adicionar à tela.",
+        "add": "Adicionar bloco",
         "trigger": {
           "label": "Gatilho",
           "description": "Ponto de entrada do fluxo"
@@ -1442,6 +1456,13 @@
       },
       "field": {
         "name": "Nome"
+      },
+      "toolbar": {
+        "addLabel": "Bloco a adicionar",
+        "addBlock": "Adicionar bloco",
+        "selectLabel": "Selecionar bloco",
+        "noSelection": "Nenhum bloco selecionado",
+        "hint": "Adicione um bloco aqui ou a partir da paleta e selecione qualquer bloco para o editar no inspetor."
       },
       "edges": {
         "title": "Ligações",
@@ -1520,6 +1541,9 @@
       "stage": {
         "label": "Tela do fluxo de trabalho",
         "legend": "Tipos de bloco",
+        "selected": "selecionado",
+        "selectNode": "selecionar este bloco",
+        "scrollHint": "Desloque a tela na horizontal e na vertical para alcançar todos os blocos.",
         "held": "portão",
         "gate": "portão",
         "tone": {
