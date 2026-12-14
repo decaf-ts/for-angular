@@ -515,6 +515,51 @@ export const ValidationMessage: Story = {
 };
 
 /**
+ * Error prefix: the same invalid email field with the default `* ` prefix and with `errorPrefix`
+ * set to an empty string. The empty prefix renders the bare translated `errors.email` message,
+ * proving the prefix is a consumer-configurable input and not a hard-coded string.
+ */
+export const ErrorPrefix: Story = {
+  name: 'Error prefix',
+  render: () => {
+    const states = {
+      defaultPrefix: buildEmailFormState('defaultPrefix', 'not-an-email'),
+      emptyPrefix: buildEmailFormState('emptyPrefix', 'not-an-email'),
+    };
+    return {
+      props: states,
+      template: `
+        <div class="grid max-w-3xl gap-6 sm:grid-cols-2">
+          <div>
+            <h4 class="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-400">default prefix</h4>
+            <ngx-decaf-crud-field
+              type="email"
+              label="Work email"
+              name="defaultPrefix"
+              placeholder="you@company.com"
+              [formGroup]="defaultPrefix.formGroup"
+              [formControl]="defaultPrefix.formControl"
+            />
+          </div>
+          <div>
+            <h4 class="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-400">errorPrefix empty</h4>
+            <ngx-decaf-crud-field
+              type="email"
+              label="Work email"
+              name="emptyPrefix"
+              placeholder="you@company.com"
+              errorPrefix=""
+              [formGroup]="emptyPrefix.formGroup"
+              [formControl]="emptyPrefix.formControl"
+            />
+          </div>
+        </div>
+      `,
+    };
+  },
+};
+
+/**
  * Dark mode: representative dispatch branches (text, password, select and radio) under the dark
  * palette. Enters in dark mode — the story decorator applies `dcf-palette-dark` on mount (the same
  * contract the toolbar global uses) — and the in-canvas theme toggle button flips to light and

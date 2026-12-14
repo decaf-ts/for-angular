@@ -395,6 +395,14 @@ export abstract class DcfFormFieldDirective extends DcfBaseDirective {
   override subType = input<string | undefined>(undefined);
 
   /**
+   * @description Prefix prepended to every rendered control error message.
+   * @summary Default `'* '` keeps the historical output. An empty string removes the prefix, so the
+   * bare resolved message renders. Settable from a model or `@uielement` prop.
+   * @type {InputSignal<string>}
+   */
+  errorPrefix = input<string>('* ');
+
+  /**
    * @description Maximum character count before text content is truncated in read-only view (-1 disables).
    */
   maxContentLength = input<number>(-1);
@@ -679,7 +687,7 @@ export abstract class DcfFormFieldDirective extends DcfBaseDirective {
 
   /**
    * @description Evaluates control validation errors and populates the errorMessage property.
-   * @summary Inspects errors on the attached formControl, sets the error signal and errorMessage, or clears them when valid.
+   * @summary Inspects errors on the attached formControl, sets the error signal and errorMessage, or clears them when valid. The errorMessage starts with the `errorPrefix` input (default `* `).
    * @param {HTMLElement} [_parent] Unused host DOM element context, kept for template-call compatibility.
    * @return {string | void} The formatted error message string if invalid, or undefined.
    */
@@ -697,7 +705,7 @@ export abstract class DcfFormFieldDirective extends DcfBaseDirective {
       message: typeof value === 'boolean' ? key : value,
     }));
     if (errors.length) {
-      this.errorMessage = `* ${this.getErrorMessage(errors[0])}`;
+      this.errorMessage = `${this.errorPrefix()}${this.getErrorMessage(errors[0])}`;
       return this.errorMessage;
     }
   }
