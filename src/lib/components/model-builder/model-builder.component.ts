@@ -425,7 +425,7 @@ function parseOptions(optionsStr: string): { value: string; label: string }[] {
   styleUrl: "./model-builder.component.scss",
 })
 export class ModelBuilderComponent {
-  @Input() previewModel = false;
+  @Input() preview = false;
   @Input() flavour!: string;
   @Input() inputModelConstructor: Constructor | undefined;
   @Input() blacklist: ModelBuilderBlacklist[] = [];

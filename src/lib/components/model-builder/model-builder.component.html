@@ -1,7 +1,7 @@
 <div
   #mainContainer
   class="model-builder"
-  [class.model-builder--with-preview]="previewModel"
+  [class.model-builder--with-preview]="preview"
 >
   <!-- Builder Panel -->
   <div class="model-builder__panel">
@@ -180,6 +180,8 @@
               <div class="model-builder__property-header dcf-flex-middle">
                 <button
                   class="model-builder__property-toggle"
+                  [attr.aria-label]="'component.model_builder.toggle_property' | translate"
+                  [attr.aria-expanded]="prop.expanded"
                   (click)="toggleExpanded(i, propertyContainer)"
                 >
                   <ngx-decaf-icon
@@ -204,6 +206,7 @@
                     fill="clear"
                     (click)="moveProperty(i, -1)"
                     [disabled]="i === 0"
+                    [attr.aria-label]="'component.model_builder.move_up' | translate"
                   >
                     <ngx-decaf-icon
                       slot="icon-only"
@@ -216,6 +219,7 @@
                     fill="clear"
                     (click)="moveProperty(i, 1)"
                     [disabled]="i === properties().length - 1"
+                    [attr.aria-label]="'component.model_builder.move_down' | translate"
                   >
                     <ngx-decaf-icon
                       slot="icon-only"
@@ -228,6 +232,7 @@
                     fill="clear"
                     color="danger"
                     (click)="removeProperty(i)"
+                    [attr.aria-label]="'component.model_builder.remove_property' | translate"
                   >
                     <ngx-decaf-icon
                       slot="icon-only"
@@ -430,7 +435,7 @@
                       [inputModelConstructor]="prop.uiChild?.constructorFN"
                       flavour="ram"
                       (modelBuild)="updatedChild(i, $event)"
-                      [previewModel]="false"
+                      [preview]="false"
                       (childErrors)="setInnerBuildErrors($event)"
                     ></ngx-decaf-model-builder>
                   </div>
@@ -1074,7 +1079,7 @@
   </div>
 
   <!-- Preview Panel -->
-  @if (previewModel) {
+  @if (preview) {
     <div class="model-builder__preview">
       <div class="model-builder__preview-header">
         <h2 class="model-builder__title">Live Preview</h2>
