@@ -63,6 +63,7 @@ function render(inputs: Record<string, unknown> = {}): ComponentFixture<DcfKanba
           onLangChange: stream,
           onDefaultLangChange: stream,
           onTranslationChange: stream,
+          onFallbackLangChange: stream,
         },
       },
       provideRouter([]),

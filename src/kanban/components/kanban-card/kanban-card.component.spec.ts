@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { AngularEngineKeys, NgxMediaService } from '@decaf-ts/for-angular';
-import { Subject } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { DcfKanbanCardComponent } from './kanban-card.component';
 import { kanbanCardTheme } from './theme';
 import type { KanbanConfig } from '../../interfaces';
@@ -37,6 +37,16 @@ function render(inputs: Record<string, unknown> = {}): ComponentFixture<DcfKanba
     'component.kanban.move_button': 'Move {{taskTitle}}, position {{position}}',
     'component.kanban.move_menu': 'Move {{taskTitle}}',
   };
+  const translateKey = (key: string, params?: Record<string, unknown>): string => {
+    const template =
+      activeLanguage === 'pt' && key === 'component.kanban.card_label'
+        ? 'Cartão {{taskTitle}} / {{columnTitle}} / {{position}} de {{count}}{{selected}}'
+        : (translations[key] ?? key);
+    return Object.entries(params ?? {}).reduce(
+      (text, [name, value]) => text.replaceAll(`{{${name}}}`, String(value)),
+      template
+    );
+  };
   TestBed.configureTestingModule({
     imports: [DcfKanbanCardComponent],
     providers: [
@@ -55,16 +65,11 @@ function render(inputs: Record<string, unknown> = {}): ComponentFixture<DcfKanba
           onLangChange: languageChanges,
           onDefaultLangChange: languageChanges,
           onTranslationChange: languageChanges,
-          instant: (key: string, params?: Record<string, unknown>) => {
-            const template =
-              activeLanguage === 'pt' && key === 'component.kanban.card_label'
-                ? 'Cartão {{taskTitle}} / {{columnTitle}} / {{position}} de {{count}}{{selected}}'
-                : (translations[key] ?? key);
-            return Object.entries(params ?? {}).reduce(
-              (text, [name, value]) => text.replaceAll(`{{${name}}}`, String(value)),
-              template
-            );
-          },
+          onFallbackLangChange: languageChanges,
+          getCurrentLang: () => activeLanguage,
+          getFallbackLang: () => 'en',
+          get: (key: string, params?: Record<string, unknown>) => of(translateKey(key, params)),
+          instant: (key: string, params?: Record<string, unknown>) => translateKey(key, params),
         },
       },
     ],
@@ -251,7 +256,9 @@ describe('DcfKanbanCardComponent', () => {
   });
   describe('move buttons', () => {
     function buttons(f: ComponentFixture<DcfKanbanCardComponent<Task>>): HTMLButtonElement[] {
-      return Array.from((f.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('ngx-decaf-button button'));
+      return Array.from(
+        (f.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('ngx-decaf-button button')
+      );
     }
 
     it('renders previous and next buttons on a multi-column board and up and down on a single-column board', () => {

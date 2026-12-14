@@ -249,6 +249,11 @@ describe('DcfKanbanBoardComponent', () => {
     it('renders the projected card, column header and empty templates with their contexts', () => {
       TestBed.resetTestingModule();
       const stream = new Subject<unknown>();
+      const instant = (key: string, params?: Record<string, string | number>): string =>
+        Object.entries(params ?? {}).reduce(
+          (text, [name, value]) => text.replaceAll(`{{${name}}}`, String(value)),
+          translations[key] ?? key
+        );
       TestBed.configureTestingModule({
         imports: [ProjectedTemplatesHost],
         providers: [
@@ -264,11 +269,8 @@ describe('DcfKanbanBoardComponent', () => {
           {
             provide: TranslateService,
             useValue: {
-              instant: (key: string, params?: Record<string, string | number>) =>
-                Object.entries(params ?? {}).reduce(
-                  (text, [name, value]) => text.replaceAll(`{{${name}}}`, String(value)),
-                  translations[key] ?? key
-                ),
+              instant,
+              get: (key: string, params?: Record<string, string | number>) => of(instant(key, params)),
               currentLang: 'en',
               onLangChange: stream,
               onDefaultLangChange: stream,
