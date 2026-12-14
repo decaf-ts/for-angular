@@ -2,15 +2,20 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { provideRouter } from '@angular/router';
+import { Adapter, pk } from '@decaf-ts/core';
+import { Model, model } from '@decaf-ts/decorator-validation';
 import { TranslateModule } from '@ngx-translate/core';
 import { TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { Injector, signal } from '@angular/core';
 import { vi } from 'vitest';
-import { NgxRenderingEngine } from '../../engine/NgxRenderingEngine';
+import { NgxRenderingEngine, RamAdapter, RamFlavour } from '../../engine';
+import { getModelAndRepository } from '../../engine/helpers';
 import type { IDcfRenderSession } from '../../engine/interfaces';
-import { patternValidators } from '../../shared/constants';
+import { DB_ADAPTER_FLAVOUR_TOKEN, patternValidators } from '../../shared/constants';
+import { getOnWindow, setOnWindow } from '../../shared/helpers';
 import type { CrudFormFieldOptions, InputOption } from '../../shared/interfaces';
+import type { KeyValue } from '../../shared/types';
 import { DcfCheckboxComponent } from '../form-elements/checkbox/checkbox.component';
 import { DcfFileInputComponent } from '../form-elements/file-input/file-input.component';
 import { DcfInputFieldComponent } from '../form-elements/input-field/input-field.component';
@@ -21,6 +26,31 @@ import { DcfSelectComponent } from '../form-elements/select/select.component';
 import { DcfFileUploadComponent } from '../file-upload/file-upload.component';
 import { DcfCrudFieldComponent } from './crud-field.component';
 import { crudFieldTheme } from './theme';
+
+/**
+ * @description Minimal registered model backing the model-class resolver parity spec.
+ * @summary Carries only a numeric pk and a name — no `updatedAt`/`createdAt` — so the
+ * repository query exercises the pk fallback of the master `getOptions` ordering rule
+ * (`updatedAt` | `createdAt` | pk, descending). The `updatedAt` branch is exercised end to end
+ * by the demo app (`CategoryModel`, `npm run test:app`).
+ */
+@model()
+class ParityOptionsModel extends Model {
+  /**
+   * @description Numeric primary key.
+   */
+  @pk({ type: Number })
+  id!: number;
+
+  /**
+   * @description Display name.
+   */
+  name!: string;
+
+  constructor(args?: Record<string, unknown>) {
+    super(args);
+  }
+}
 
 describe('DcfCrudFieldComponent', () => {
   let fixture: ComponentFixture<DcfCrudFieldComponent>;
@@ -221,7 +251,9 @@ describe('DcfCrudFieldComponent', () => {
       period: new FormControl('all'),
     });
     const translate = TestBed.inject(TranslateService);
-    translate.setTranslation('en', { 'period.options.all': 'All periods' });
+    // the plain-text option is translated through the label-derived `period` options context
+    // (label 'Period' -> `period`, key `period.Plain.fallback`), master getOptions parity
+    translate.setTranslation('en', { 'period.options.all': 'All periods', 'period.Plain.fallback': 'Plain fallback' });
     await firstValueFrom(translate.use('en'));
     const options = [
       { text: 'period.options.all', value: 'all' },
@@ -807,14 +839,14 @@ describe('DcfCrudFieldComponent', () => {
       fixture.componentRef.setInput('session', sessionWithGlobals({ fieldOptionsRegistry: signal({}) }));
       fixture.detectChanges();
       await fixture.whenStable();
-      expect(selectOptionTexts(fixture)).toEqual(['Static A', 'Static B']);
+      expect(selectOptionTexts(fixture)).toEqual(['', 'Static A', 'Static B']);
     });
 
     it('falls back to the static options when no session publishes a registry', async () => {
       renderSelect();
       fixture.detectChanges();
       await fixture.whenStable();
-      expect(selectOptionTexts(fixture)).toEqual(['Static A', 'Static B']);
+      expect(selectOptionTexts(fixture)).toEqual(['', 'Static A', 'Static B']);
     });
 
     it('joins the registry received as a definition prop from a template-mounted crud-form', async () => {
@@ -827,13 +859,13 @@ describe('DcfCrudFieldComponent', () => {
       registry.set({ period: [{ text: 'Prop A', value: 'a' }] });
       await vi.waitFor(() => {
         fixture.detectChanges();
-        expect(selectOptionTexts(fixture)).toEqual(['Prop A']);
+        expect(selectOptionTexts(fixture)).toEqual(['', 'Prop A']);
       });
 
       registry.set({});
       await vi.waitFor(() => {
         fixture.detectChanges();
-        expect(selectOptionTexts(fixture)).toEqual(['Static A', 'Static B']);
+        expect(selectOptionTexts(fixture)).toEqual(['', 'Static A', 'Static B']);
       });
     });
 
@@ -847,7 +879,7 @@ describe('DcfCrudFieldComponent', () => {
       registry.set({ period: [{ text: 'Loaded A', value: 'a' }, { text: 'Loaded B', value: 'b' }] });
       await vi.waitFor(() => {
         fixture.detectChanges();
-        expect(selectOptionTexts(fixture)).toEqual(['Loaded A', 'Loaded B']);
+        expect(selectOptionTexts(fixture)).toEqual(['', 'Loaded A', 'Loaded B']);
       });
 
       (fixture.nativeElement.querySelector('ngx-decaf-select [role="combobox"]') as HTMLElement).click();
@@ -869,13 +901,13 @@ describe('DcfCrudFieldComponent', () => {
       registry.set({ period: () => Promise.resolve([{ text: 'Async A', value: 'a' }]) });
       await vi.waitFor(() => {
         fixture.detectChanges();
-        expect(selectOptionTexts(fixture)).toEqual(['Async A']);
+        expect(selectOptionTexts(fixture)).toEqual(['', 'Async A']);
       });
 
       registry.set({ period: () => Promise.resolve([{ text: 'Async B', value: 'b' }]) });
       await vi.waitFor(() => {
         fixture.detectChanges();
-        expect(selectOptionTexts(fixture)).toEqual(['Async B']);
+        expect(selectOptionTexts(fixture)).toEqual(['', 'Async B']);
       });
     });
 
@@ -900,8 +932,8 @@ describe('DcfCrudFieldComponent', () => {
       await vi.waitFor(() => {
         fixture.detectChanges();
         fixture2.detectChanges();
-        expect(selectOptionTexts(fixture)).toEqual(['Shared']);
-        expect(selectOptionTexts(fixture2)).toEqual(['Shared']);
+        expect(selectOptionTexts(fixture)).toEqual(['', 'Shared']);
+        expect(selectOptionTexts(fixture2)).toEqual(['', 'Shared']);
       });
     });
   });
@@ -944,7 +976,7 @@ describe('DcfCrudFieldComponent', () => {
 
       await vi.waitFor(() => {
         fixture.detectChanges();
-        expect(selectOptionTexts()).toEqual(['Async A']);
+        expect(selectOptionTexts()).toEqual(['', 'Async A']);
       });
 
       (fixture.nativeElement.querySelector('ngx-decaf-select [role="combobox"]') as HTMLElement).click();
@@ -962,7 +994,7 @@ describe('DcfCrudFieldComponent', () => {
       ]);
       fixture.detectChanges();
       await fixture.whenStable();
-      expect(selectOptionTexts()).toEqual(['Static A', 'Static B']);
+      expect(selectOptionTexts()).toEqual(['', 'Static A', 'Static B']);
     });
 
     it('invokes the declared resolver once and re-invokes only for a NEW function reference', async () => {
@@ -971,7 +1003,7 @@ describe('DcfCrudFieldComponent', () => {
       fixture.detectChanges();
       await vi.waitFor(() => {
         fixture.detectChanges();
-        expect(selectOptionTexts()).toEqual(['First']);
+        expect(selectOptionTexts()).toEqual(['', 'First']);
       });
 
       // writing the same reference again must not trigger a second invocation
@@ -984,7 +1016,7 @@ describe('DcfCrudFieldComponent', () => {
       fixture.componentRef.setInput('options', second);
       await vi.waitFor(() => {
         fixture.detectChanges();
-        expect(selectOptionTexts()).toEqual(['Second']);
+        expect(selectOptionTexts()).toEqual(['', 'Second']);
       });
       expect(second).toHaveBeenCalledTimes(1);
     });
@@ -1011,13 +1043,13 @@ describe('DcfCrudFieldComponent', () => {
       registry.set({ period: [{ text: 'Registry A', value: 'r' }] });
       await vi.waitFor(() => {
         fixture.detectChanges();
-        expect(selectOptionTexts()).toEqual(['Registry A']);
+        expect(selectOptionTexts()).toEqual(['', 'Registry A']);
       });
 
       registry.set({});
       await vi.waitFor(() => {
         fixture.detectChanges();
-        expect(selectOptionTexts()).toEqual(['Declared A']);
+        expect(selectOptionTexts()).toEqual(['', 'Declared A']);
       });
     });
 
@@ -1039,8 +1071,267 @@ describe('DcfCrudFieldComponent', () => {
           options: () => unknown;
         };
         expect(Array.isArray(child.options())).toBe(true);
-        expect((child.options() as InputOption[]).map((option) => option.text)).toEqual(['Async A']);
+        // the select types gain the leading empty option; filtering it keeps one assertion for all three
+        expect(
+          (child.options() as InputOption[])
+            .map((option) => option.text)
+            .filter((text) => text !== '')
+        ).toEqual(['Async A']);
       });
+    });
+  });
+
+  describe('options parity (master getOptions)', () => {
+    /**
+     * @description Reads the option texts forwarded to the dispatched select component.
+     * @return {string[]} The option labels the select currently holds.
+     */
+    function selectOptionTexts(): string[] {
+      const select = fixture.debugElement.query(By.directive(DcfSelectComponent)).componentInstance;
+      return ((select.options() as InputOption[]) ?? []).map((option) => option.text);
+    }
+
+    /**
+     * @description Reads the option values forwarded to the dispatched select component.
+     * @return {unknown[]} The option values the select currently holds.
+     */
+    function selectOptionValues(): unknown[] {
+      const select = fixture.debugElement.query(By.directive(DcfSelectComponent)).componentInstance;
+      return ((select.options() as InputOption[]) ?? []).map((option) => option.value);
+    }
+
+    /**
+     * @description Configures the fixture as a select bound to a fresh form group.
+     * @return {void}
+     */
+    function renderSelect(): void {
+      fixture.componentRef.setInput('name', 'period');
+      fixture.componentRef.setInput('type', 'select');
+      fixture.componentRef.setInput('parentForm', new FormGroup({ period: new FormControl('') }));
+    }
+
+    /**
+     * @description Wraps the fixture host in a `.dcf-grid-col` layout column for the string-hide
+     * spec, restoring the original DOM shape afterwards.
+     * @return {HTMLElement} The wrapping column element.
+     */
+    function wrapInGridCol(): HTMLElement {
+      const host = fixture.nativeElement as HTMLElement;
+      const wrapper = document.createElement('div');
+      wrapper.className = 'dcf-grid-col';
+      host.parentNode?.insertBefore(wrapper, host);
+      wrapper.appendChild(host);
+      return wrapper;
+    }
+
+    let previousFlavour: unknown;
+    let ramBooted = false;
+    let paritySeeded = false;
+
+    beforeEach(() => {
+      // mirrors the tests/TestEngine worker boot: register the ram-flavoured adapter and point
+      // getDbAdapterFlavour()'s window fallback at it, WITHOUT TestBed providers (the outer
+      // beforeEach has already instantiated this file's TestBed).
+      if (!ramBooted) {
+        try {
+          RamAdapter.decoration();
+          RamAdapter.setCurrent(RamFlavour);
+        } catch {
+          // already decorated by another suite on this worker
+        }
+        try {
+          Adapter.get(RamFlavour);
+        } catch {
+          new RamAdapter({ user: 'user' });
+        }
+        ramBooted = true;
+      }
+      previousFlavour = getOnWindow(DB_ADAPTER_FLAVOUR_TOKEN);
+      setOnWindow(DB_ADAPTER_FLAVOUR_TOKEN, RamFlavour);
+    });
+
+    afterEach(() => {
+      setOnWindow(DB_ADAPTER_FLAVOUR_TOKEN, previousFlavour);
+    });
+
+    beforeEach(async () => {
+      if (paritySeeded) return;
+      const repository = getModelAndRepository(ParityOptionsModel.name)?.repository;
+      if (repository) {
+        await repository.create(new ParityOptionsModel({ id: 1, name: 'One' }));
+        await repository.create(new ParityOptionsModel({ id: 2, name: 'Two' }));
+      }
+      paritySeeded = true;
+    });
+
+    it('passes a declared array through the pipeline and keeps the raw rows visible while it runs', async () => {
+      renderSelect();
+      fixture.componentRef.setInput('options', [
+        { name: 'Alpha', id: 1 },
+        { name: 'Beta', id: 2 },
+      ]);
+      fixture.componentRef.setInput('optionsMapper', { text: 'name', value: 'id' });
+      fixture.detectChanges();
+
+      // while the pipeline runs, the raw declared array stays visible (no regression)
+      const child = fixture.debugElement.query(By.directive(DcfSelectComponent)).componentInstance;
+      const raw = child.options() as InputOption[];
+      expect(raw.length).toBe(2);
+      expect(raw[0].text).toBeUndefined();
+
+      // key-map mapper renders mapped text; the non-required select gains the leading empty option
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(selectOptionTexts()).toEqual(['', 'Alpha', 'Beta']);
+      });
+      expect(selectOptionValues()).toEqual(['', 1, 2]);
+    });
+
+    it('resolves a SYNC resolver returning the array directly', async () => {
+      renderSelect();
+      fixture.componentRef.setInput('options', () => [{ text: 'Sync A', value: 'a' }]);
+      fixture.detectChanges();
+
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(selectOptionTexts()).toEqual(['', 'Sync A']);
+      });
+    });
+
+    it('resolves a model-class result through its repository with the default {value: pk, text: pk} mapper, DSC order', async () => {
+      renderSelect();
+      // inline-arrow form: the resolver RESULT is a registered model class
+      fixture.componentRef.setInput('options', () => ParityOptionsModel);
+      fixture.detectChanges();
+
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(selectOptionTexts()).toEqual(['', '2', '1']);
+      });
+      expect(selectOptionValues()).toEqual(['', 2, 1]);
+    });
+
+    it('applies a function optionsMapper to each resolved row', async () => {
+      renderSelect();
+      fixture.componentRef.setInput('options', [{ name: 'Alpha', id: 1 }]);
+      fixture.componentRef.setInput('optionsMapper', (option: KeyValue) => ({
+        text: option.name,
+        value: String(option.id),
+      }));
+      fixture.detectChanges();
+
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(selectOptionTexts()).toEqual(['', 'Alpha']);
+      });
+      expect(selectOptionValues()).toEqual(['', '1']);
+    });
+
+    it('derives the translation key from the label options context and keeps options-keyed texts as-is', async () => {
+      const translate = TestBed.inject(TranslateService);
+      translate.setTranslation('en', {
+        'employee.occupation.options.Software.Engineer': 'Software engineer (translated)',
+        'employee.occupation.options.Manager': 'Manager (translated)',
+      });
+      await firstValueFrom(translate.use('en'));
+
+      renderSelect();
+      fixture.componentRef.setInput('label', 'employee.occupation.label');
+      fixture.componentRef.setInput('options', [
+        { text: 'Software Engineer', value: 'se' },
+        { text: 'employee.occupation.options.Manager', value: 'm' },
+      ]);
+      fixture.detectChanges();
+
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(selectOptionTexts()).toEqual(['', 'Software engineer (translated)', 'Manager (translated)']);
+      });
+    });
+
+    it('normalizes the disabled/checked/hidden flags on partially filled options', async () => {
+      renderSelect();
+      fixture.componentRef.setInput('options', [
+        { text: 'Disabled one', value: 'd', disabled: true },
+        { text: 'Plain one', value: 'p' },
+      ]);
+      fixture.detectChanges();
+
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        const forwarded = fixture.debugElement.query(By.directive(DcfSelectComponent)).componentInstance.options() as
+          | InputOption[]
+          | undefined;
+        const rows = (forwarded ?? []).filter((option) => option.text !== '');
+        expect(rows.length).toBe(2);
+        expect(rows[0].disabled).toBe(true);
+        expect(rows[0].checked).toBe(false);
+        expect(rows[0].hidden).toBe(false);
+        expect(rows[1].disabled).toBe(false);
+        expect(rows[1].checked).toBe(false);
+        expect(rows[1].hidden).toBe(false);
+      });
+    });
+
+    it('prepends the leading empty option on a non-required select', async () => {
+      renderSelect();
+      fixture.componentRef.setInput('options', () => Promise.resolve([{ text: 'Only A', value: 'a' }]));
+      fixture.detectChanges();
+
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(selectOptionTexts()).toEqual(['', 'Only A']);
+      });
+      const options = fixture.debugElement.query(By.directive(DcfSelectComponent)).componentInstance.options() as InputOption[];
+      expect(options[0].value).toBe('');
+      expect(options[0].disabled).toBe(false);
+    });
+
+    it.each([
+      ['startEmpty false with two options', false, [{ text: 'Only A', value: 'a' }, { text: 'Only B', value: 'b' }]],
+      ['startEmpty default with one option', undefined, [{ text: 'Only A', value: 'a' }]],
+    ])('skips the leading empty option for a required select with %s', async (_label, startEmpty, options) => {
+      renderSelect();
+      fixture.componentRef.setInput('required', true);
+      if (startEmpty !== undefined) fixture.componentRef.setInput('startEmpty', startEmpty);
+      fixture.componentRef.setInput('options', options);
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(selectOptionTexts()).toEqual(options.map((option) => option.text));
+    });
+
+    it('clears the value to an empty string when a non-required select resolves no options', async () => {
+      const control = new FormControl('seeded');
+      fixture.componentRef.setInput('name', 'period');
+      fixture.componentRef.setInput('type', 'select');
+      fixture.componentRef.setInput('parentForm', new FormGroup({ period: control }));
+      fixture.componentRef.setInput('options', () => Promise.resolve([]));
+      fixture.detectChanges();
+
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(control.value).toBe('');
+      });
+    });
+
+    it('hides the dcf-grid-col container for string options and re-shows it for an array source', async () => {
+      renderSelect();
+      const wrapper = wrapInGridCol();
+      try {
+        fixture.componentRef.setInput('options', 'configure-by-name');
+        fixture.detectChanges();
+
+        expect(wrapper.classList.contains('dcf-hidden')).toBe(true);
+        expect(selectOptionTexts()).toEqual([]);
+
+        fixture.componentRef.setInput('options', [{ text: 'Back A', value: 'a' }]);
+        fixture.detectChanges();
+        expect(wrapper.classList.contains('dcf-hidden')).toBe(false);
+      } finally {
+        wrapper.parentNode?.insertBefore(fixture.nativeElement, wrapper);
+        wrapper.remove();
+      }
     });
   });
 });
