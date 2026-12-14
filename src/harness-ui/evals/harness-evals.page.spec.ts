@@ -200,13 +200,13 @@ describe('HarnessEvalsPage', () => {
     expect(byTestId(fixture, 'evals-tile-gate')?.textContent).toContain('pending');
   });
 
-  describe('known gaps (SAA-3554 defects, not product fixes)', () => {
-    it.fails('renders the error input as an alert', () => {
+  describe('render states', () => {
+    it('renders the error input as an alert', () => {
       const fixture = mount({ suites: [], selected: null, error: 'boom' });
       expect(root(fixture).querySelector('[role="alert"]')).not.toBeNull();
     });
 
-    it.fails('renders a loading state for the loading input', () => {
+    it('renders a loading state for the loading input', () => {
       const fixture = mount({ suites: [], selected: null, loading: true });
       expect(byTestId(fixture, 'evals-loading')).not.toBeNull();
     });

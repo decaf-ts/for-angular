@@ -198,9 +198,11 @@ describe('HarnessEvalResultsPage', () => {
     expect(opened).toEqual(['case-b']);
   });
 
-  it.fails('exposes loading and error inputs for render states', () => {
-    const fixture = populated();
-    expect('loading' in fixture.componentInstance).toBe(true);
-    expect('error' in fixture.componentInstance).toBe(true);
+  it('renders the error state as an alert and the loading state as a status line', () => {
+    const errored = mount({ error: 'boom' });
+    expect(root(errored).querySelector('[role="alert"]')?.textContent).toContain('boom');
+
+    const loading = mount({ loading: true });
+    expect(byTestId(loading, 'eval-results-loading')).not.toBeNull();
   });
 });

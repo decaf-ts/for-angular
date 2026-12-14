@@ -196,13 +196,13 @@ describe('HarnessEvalRunPage', () => {
     expect(byTestId(fixture, 'eval-case-trace')).toBeNull();
   });
 
-  describe('known gaps (SAA-3554 defects, not product fixes)', () => {
-    it.fails('renders the error input as an alert', () => {
+  describe('render states', () => {
+    it('renders the error input as an alert', () => {
       const fixture = mount({ error: 'run failed' });
       expect(root(fixture).querySelector('[role="alert"]')).not.toBeNull();
     });
 
-    it.fails('renders a loading state for the loading input', () => {
+    it('renders a loading state for the loading input', () => {
       const fixture = mount({ loading: true });
       expect(byTestId(fixture, 'eval-run-loading')).not.toBeNull();
     });
