@@ -13,6 +13,17 @@ import { FormsModule } from "@angular/forms";
 import { ActivatedRoute } from "@angular/router";
 import { DecafTranslatePipe } from "@decaf-ts/for-angular";
 import { HarnessUiApi, type WorkflowValidationResponse } from "../api/harness-api.service";
+
+/**
+ * @description Local-storage key holding the id of the last workflow opened in
+ * the canvas.
+ * @summary Used to auto-select the most recently used workflow on load when
+ * the route does not request a specific workflow id.
+ * @const {string} LAST_WORKFLOW_KEY
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/workflow
+ */
+const LAST_WORKFLOW_KEY = "decaf.harness.workflow.last";
 import { harnessErrorMessage } from "../api/errors";
 import {
   BLOCK_PALETTE,
@@ -49,7 +60,8 @@ import {
  * the selected stage node exposes `aria-pressed` and a selected badge. The page
  * host scrolls vertically so the taller editor (toolbar, scrollable stage with
  * its legend and scroll hint, edges, run panel) stays reachable inside the app
- * shell.
+ * shell. On load the canvas auto-selects the route-requested workflow, else the
+ * last workflow remembered in local storage, else the first saved workflow.
  *
  * @class HarnessWorkflowCanvas
  * @category Harness UI
@@ -629,7 +641,7 @@ import {
   `,
   styles: [
     `
-      :host { display: block; height: 100%; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+      :host { display: block; flex: 1 1 auto; width: 100%; height: 100%; max-height: 100%; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; }
       .harness-workflow { display: flex; flex-direction: column; gap: 0.75rem; padding: 1rem; color: var(--dcf-alias-text-primary, CanvasText); min-height: 0; }
       .harness-workflow__header { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
       .harness-workflow__heading { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
@@ -964,7 +976,10 @@ export class HarnessWorkflowCanvas implements OnInit, OnDestroy {
   }
 
   /**
-   * @description Load workflow summaries and select the route-requested one.
+   * @description Load workflow summaries and auto-select the workflow to edit.
+   * @summary Prefers the route-requested workflow id, then the last workflow id
+   * remembered in local storage, then the first saved workflow. Leaves the
+   * current selection untouched when it already matches the target.
    * @return {void}
    * @method
    */
@@ -978,10 +993,13 @@ export class HarnessWorkflowCanvas implements OnInit, OnDestroy {
           this.workflows.set(rows);
           this.loading.set(false);
           const requested = this.requestedId();
-          if (requested) {
-            const match = rows.find((entry) => entry.id === requested);
-            if (match && this.selected()?.id !== match.id) this.select(match);
-          }
+          const lastUsed = requested ? undefined : this.readLastWorkflowId();
+          const target = requested
+            ? rows.find((entry) => entry.id === requested)
+            : (lastUsed
+                ? rows.find((entry) => entry.id === lastUsed)
+                : undefined) ?? rows[0];
+          if (target && this.selected()?.id !== target.id) this.select(target);
         },
         error: (error: unknown) => {
           this.error.set(harnessErrorMessage(error));
@@ -1007,14 +1025,16 @@ export class HarnessWorkflowCanvas implements OnInit, OnDestroy {
 
   /**
    * @description Select a workflow for editing.
-   * @summary Stops any live stream, clones the workflow document, resets the
-   * editor/run state, and loads the workflow's runs.
+   * @summary Stops any live stream, remembers the workflow id as the last used
+   * one, clones the workflow document, resets the editor/run state, and loads
+   * the workflow's runs.
    * @param {WorkflowView} workflow - the workflow to edit.
    * @return {void}
    * @method
    */
   select(workflow: WorkflowView): void {
     this.stopStream();
+    this.rememberWorkflow(workflow.id);
     this.selected.set(workflow);
     this.doc.set(clone(workflow.document));
     this.name.set(workflow.name);
@@ -1028,6 +1048,39 @@ export class HarnessWorkflowCanvas implements OnInit, OnDestroy {
     this.error.set(undefined);
     this.message.set(undefined);
     this.loadRuns(workflow.id);
+  }
+
+  /**
+   * @description Read the remembered workflow id from local storage.
+   * @summary Returns `undefined` in non-browser environments, when storage is
+   * unavailable, or when no id was stored.
+   * @return {string | undefined} the stored workflow id, if any.
+   * @method
+   */
+  private readLastWorkflowId(): string | undefined {
+    try {
+      if (typeof window === "undefined" || !window.localStorage) return undefined;
+      return window.localStorage.getItem(LAST_WORKFLOW_KEY) ?? undefined;
+    } catch {
+      return undefined;
+    }
+  }
+
+  /**
+   * @description Persist the last selected workflow id to local storage.
+   * @summary Silently ignores missing storage or storage errors so selection
+   * still succeeds in restricted browsing contexts.
+   * @param {string} id - the workflow id to remember.
+   * @return {void}
+   * @method
+   */
+  private rememberWorkflow(id: string): void {
+    try {
+      if (typeof window === "undefined" || !window.localStorage) return;
+      window.localStorage.setItem(LAST_WORKFLOW_KEY, id);
+    } catch {
+      return;
+    }
   }
 
   /**

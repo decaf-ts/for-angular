@@ -80,6 +80,16 @@ type InspectorTab = "graph" | "files" | "usage" | "checks";
               }
             </span>
           }
+          @if (workspaceId()) {
+            <a
+              class="harness-workspace-session__chip harness-workspace-session__chip--link"
+              data-testid="workspace-session-new"
+              [routerLink]="['/chat']"
+              [queryParams]="{ workspaceId: workspaceId() }"
+            >
+              {{ "harness.workspaces.session.new" | translate }}
+            </a>
+          }
           @if (selectedSession(); as session) {
             @if (session.model) {
               <span class="harness-workspace-session__chip">

@@ -208,6 +208,25 @@ describe("HarnessAgentHierarchyPage", () => {
     ) as HTMLButtonElement;
   }
 
+  function editNode(
+    fixture: ComponentFixture<HarnessAgentHierarchyPage>,
+    nodeId: string
+  ): HTMLElement {
+    const element = harnessRoot(fixture).querySelector(
+      `[data-testid="hierarchy-node"][data-node-id="${nodeId}"]`
+    ) as HTMLElement | null;
+    if (!element) throw new Error(`Missing hierarchy node ${nodeId}`);
+    return element;
+  }
+
+  async function selectEditNode(
+    fixture: ComponentFixture<HarnessAgentHierarchyPage>,
+    nodeId: string
+  ): Promise<void> {
+    editNode(fixture, nodeId).click();
+    await settleFixture(fixture);
+  }
+
   function installHierarchy(
     view: AgentHierarchyView,
     resolved = resolvedAgentHierarchy({
@@ -458,6 +477,7 @@ describe("HarnessAgentHierarchyPage", () => {
 
     api.reorderHierarchyNodes.mockReturnValue(of(view));
 
+    await selectEditNode(fixture, "n-alpha");
     nodeButton(fixture, "down", "n-alpha").click();
     await settleFixture(fixture);
 
@@ -467,6 +487,7 @@ describe("HarnessAgentHierarchyPage", () => {
       nodeIds: ["n-beta", "n-alpha"],
     });
 
+    await selectEditNode(fixture, "n-beta");
     nodeButton(fixture, "up", "n-beta").click();
     await settleFixture(fixture);
 
@@ -484,6 +505,7 @@ describe("HarnessAgentHierarchyPage", () => {
     const fixture = mount();
     await settleFixture(fixture);
 
+    await selectEditNode(fixture, "n-alpha");
     nodeButton(fixture, "instructions", "n-alpha").click();
     await settleFixture(fixture);
 
@@ -558,6 +580,7 @@ describe("HarnessAgentHierarchyPage", () => {
     const fixture = mount();
     await settleFixture(fixture);
 
+    await selectEditNode(fixture, "n-alpha");
     nodeButton(fixture, "remove", "n-alpha").click();
     await settleFixture(fixture);
 
@@ -634,6 +657,115 @@ describe("HarnessAgentHierarchyPage", () => {
     expect(normalizeText(byTestId(fixture, "hierarchy-error")?.textContent)).toBe(
       "invalid"
     );
+  });
+
+  it("renders the editable hierarchy as a node/edge graph with side-panel selection (SAA-4568)", async () => {
+    const view = twoLevelHierarchy();
+    installHierarchy(view);
+
+    const fixture = mount();
+    await settleFixture(fixture);
+
+    expect(byTestId(fixture, "hierarchy-graph")).not.toBeNull();
+    const edges = allByTestId(fixture, "hierarchy-edge");
+    expect(
+      edges.map((edge) => [edge.dataset["from"], edge.dataset["to"]])
+    ).toEqual([
+      ["n-root", "n-alpha"],
+      ["n-root", "n-beta"],
+    ]);
+    for (const edge of edges) {
+      const path = edge.getAttribute("d") ?? "";
+      expect(path).toMatch(/^M\s/);
+      expect(path).toContain("C");
+    }
+
+    const nodes = allByTestId(fixture, "hierarchy-node");
+    expect(
+      nodes.map((entry) => [
+        entry.getAttribute("data-node-id"),
+        entry.getAttribute("data-depth"),
+      ])
+    ).toEqual([
+      ["n-root", "0"],
+      ["n-alpha", "1"],
+      ["n-beta", "1"],
+    ]);
+
+    // The root is selected by default and its actions live in the side panel.
+    expect(nodes[0].getAttribute("aria-selected")).toBe("true");
+    expect(nodes[1].getAttribute("aria-selected")).toBe("false");
+    expect(nodes[2].getAttribute("aria-selected")).toBe("false");
+    const panel = byTestId(fixture, "hierarchy-node-panel")!;
+    expect(panel).not.toBeNull();
+    expect(normalizeText(panel.textContent)).toContain("Orchestrator");
+    expect(
+      panel.querySelector('[data-testid="hierarchy-node-up"]')
+    ).toBeNull();
+    expect(
+      panel.querySelector('[data-testid="hierarchy-node-down"]')
+    ).toBeNull();
+    expect(
+      panel.querySelector('[data-testid="hierarchy-node-remove"]')
+    ).toBeNull();
+    expect(
+      panel.querySelector('[data-testid="hierarchy-node-instructions"]')
+    ).not.toBeNull();
+
+    // Clicking a child moves the single selection and swaps the panel actions.
+    await selectEditNode(fixture, "n-alpha");
+    expect(nodes[0].getAttribute("aria-selected")).toBe("false");
+    expect(nodes[1].getAttribute("aria-selected")).toBe("true");
+    expect(nodes[2].getAttribute("aria-selected")).toBe("false");
+    expect(normalizeText(panel.textContent)).toContain("Researcher");
+    expect(
+      (panel.querySelector(
+        '[data-testid="hierarchy-node-up"]'
+      ) as HTMLButtonElement).disabled
+    ).toBe(true);
+    expect(
+      (panel.querySelector(
+        '[data-testid="hierarchy-node-down"]'
+      ) as HTMLButtonElement).disabled
+    ).toBe(false);
+    expect(
+      panel.querySelector('[data-testid="hierarchy-node-remove"]')
+    ).not.toBeNull();
+
+    // Enter selects another card and completes it; Space selects a card too
+    // and cancels the default scroll behavior.
+    nodes[2].dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Enter", bubbles: true })
+    );
+    await settleFixture(fixture);
+    expect(nodes[2].getAttribute("aria-selected")).toBe("true");
+    expect(nodes[1].getAttribute("aria-selected")).toBe("false");
+    expect(normalizeText(panel.textContent)).toContain("Writer");
+    expect(
+      (panel.querySelector(
+        '[data-testid="hierarchy-node-up"]'
+      ) as HTMLButtonElement).disabled
+    ).toBe(false);
+    expect(
+      (panel.querySelector(
+        '[data-testid="hierarchy-node-down"]'
+      ) as HTMLButtonElement).disabled
+    ).toBe(true);
+
+    const spaceEvent = new KeyboardEvent("keydown", {
+      key: " ",
+      bubbles: true,
+      cancelable: true,
+    });
+    nodes[0].dispatchEvent(spaceEvent);
+    await settleFixture(fixture);
+    expect(spaceEvent.defaultPrevented).toBe(true);
+    expect(nodes[0].getAttribute("aria-selected")).toBe("true");
+    expect(nodes[2].getAttribute("aria-selected")).toBe("false");
+    expect(
+      nodes.filter((entry) => entry.getAttribute("aria-selected") === "true")
+    ).toHaveLength(1);
+    expect(normalizeText(panel.textContent)).toContain("Orchestrator");
   });
 
   it("renders the resolved tree with depths and links the run to the hierarchy id", async () => {

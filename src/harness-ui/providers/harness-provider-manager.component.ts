@@ -1,10 +1,13 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  OnInit,
   computed,
+  effect,
   input,
   output,
   signal,
+  untracked,
 } from "@angular/core";
 import { DecafTranslatePipe } from "@decaf-ts/for-angular";
 import type {
@@ -21,11 +24,11 @@ import type {
 /**
  * @description Valid shape for a custom provider id.
  * @summary One lowercase letter followed by 1–62 lowercase letters, digits,
- * dashes, or underscores; the whole id is 2–63 characters.
+ * dots, dashes, or underscores; the whole id is 2–63 characters.
  * @const {RegExp} PROVIDER_ID_PATTERN
  * @memberOf module:for-angular/harness-ui/providers
  */
-export const PROVIDER_ID_PATTERN = /^[a-z][a-z0-9_-]{1,62}$/;
+export const PROVIDER_ID_PATTERN = /^[a-z][a-z0-9._-]{1,62}$/;
 /**
  * @description Provider ids a custom provider may not claim.
  * @summary Reserved for the built-in providers so a custom entry cannot shadow
@@ -40,10 +43,10 @@ const LEGACY_CREDENTIAL_TOKEN = /^secretRef:([^\s]+)$/i;
 
 /**
  * @description Derive a valid provider id from a human label.
- * @summary Lowercases, trims, replaces whitespace and punctuation runs with a
- * single dash, strips leading dashes/non-letters, and slices to 63 characters.
- * A slug shorter than two characters is prefixed with `provider-` so the result
- * always satisfies {@link PROVIDER_ID_PATTERN}.
+ * @summary Lowercases, trims, replaces unsupported punctuation runs with a
+ * single dash, preserves interior dots, strips leading punctuation/non-letters,
+ * and slices to 63 characters. A slug shorter than two characters is prefixed
+ * with `provider-` so the result always satisfies {@link PROVIDER_ID_PATTERN}.
  * @param {string} label - the human-facing provider label.
  * @returns {string} a provider id safe to submit as `id`.
  * @function slugifyProviderId
@@ -54,8 +57,8 @@ export function slugifyProviderId(label: string): string {
   const slug = (label ?? "")
     .toLowerCase()
     .trim()
-    .replace(/[^a-z0-9_-]+/g, "-")
-    .replace(/^-+|-+$/g, "")
+    .replace(/[^a-z0-9._-]+/g, "-")
+    .replace(/^[._-]+|[._-]+$/g, "")
     .replace(/^[^a-z]+/, "")
     .slice(0, 63);
   const normalized = slug.length >= 2 ? slug : `provider-${slug || "custom"}`;
@@ -88,8 +91,9 @@ export function parseProviderModels(raw: string): string[] {
  * @description Normalize a credential reference to the canonical token.
  * @summary Accepts an already-canonical `${credential:NAME}` token or the legacy
  * `secretRef:NAME` form (case-insensitive) and rewrites the latter to
- * `${credential:NAME}`. Any other value yields `undefined`; the key itself is
- * never accepted.
+ * `${credential:NAME}`. Any other value yields `undefined`; raw API keys are
+ * handled separately by {@link validateProviderDraft} and are not returned as
+ * references.
  * @param {string} value - the raw credential reference.
  * @returns {string|undefined} the canonical reference, or `undefined` when the
  * input is blank or not a recognized reference.
@@ -120,9 +124,9 @@ export function isValidCredentialReference(value: string): boolean {
 /**
  * @description Context that tunes provider draft validation.
  * @summary `existingIds` enables the duplicate check (pass the ids other than
- * the one being edited), `requireCredential` demands a reference on create, and
- * `hasStoredCredential` suppresses that requirement while editing a provider
- * whose reference already exists.
+ * the one being edited), `requireCredential` demands a credential on create
+ * (a reference or a raw `apiKey`), and `hasStoredCredential` suppresses that
+ * requirement while editing a provider whose credential already exists.
  * @interface ProviderDraftValidationOptions
  * @category Harness UI
  * @memberOf module:for-angular/harness-ui/providers
@@ -138,9 +142,12 @@ export interface ProviderDraftValidationOptions {
  * @summary Checks the id against {@link PROVIDER_ID_PATTERN} and
  * {@link RESERVED_PROVIDER_IDS}, the label, the `https://` base URL (no embedded
  * credentials), a non-empty model list without whitespace or overlong ids, a
- * default model that is in the list, and a well-formed credential reference when
- * one is supplied. Returns one i18n error token per invalid field; an empty
- * object means the draft is valid.
+ * default model that is in the list, and credential input. A raw `apiKey` is
+ * accepted instead of a reference unless both are supplied, which yields
+ * `credential.conflict`; when a credential is required the draft must carry a
+ * well-formed reference, a raw key, or an existing stored credential. Returns
+ * one i18n error token per invalid field; an empty object means the draft is
+ * valid.
  * @param {HarnessProviderDraft} draft - the draft to validate.
  * @param {ProviderDraftValidationOptions} [options] - duplicate, credential and
  * editing context.
@@ -202,11 +209,14 @@ export function validateProviderDraft(
   }
 
   const credential = (draft.credentialRef ?? "").trim();
-  if (credential) {
+  const apiKey = (draft.apiKey ?? "").trim();
+  if (credential && apiKey) {
+    errors.credential = "credential.conflict";
+  } else if (credential) {
     if (!normalizeCredentialReference(credential)) {
       errors.credential = "credential.invalid";
     }
-  } else if (options.requireCredential && !options.hasStoredCredential) {
+  } else if (!apiKey && options.requireCredential && !options.hasStoredCredential) {
     errors.credential = "credential.required";
   }
 
@@ -223,9 +233,12 @@ let nextManagerId = 0;
  * confirmation, and the secret-safe test result line. The component is
  * presentation-only: it validates drafts locally with
  * {@link validateProviderDraft} and emits intent outputs; the host performs the
- * `/providers` writes. Credential input is reference-only — the field accepts
- * `${credential:NAME}` (or legacy `secretRef:NAME`) and never the key itself,
- * and an existing reference is described as configured rather than shown.
+ * `/providers` writes. Credential input accepts either a reference
+ * (`${credential:NAME}` or legacy `secretRef:NAME`) or a raw API key that is
+ * sent once for server-side encryption and never echoed back; an existing
+ * reference is described as configured rather than shown. It can auto-open the
+ * add form from a host preset and resets the open form when the host publishes
+ * a success message.
  *
  * @example
  * ```html
@@ -304,6 +317,12 @@ let nextManagerId = 0;
           {{
             "harness.ai.providers.submitError" | translate: { message: message }
           }}
+        </p>
+      }
+
+      @if (successMessage(); as message) {
+        <p class="hpm__success" role="status" data-testid="provider-submit-success">
+          {{ message }}
         </p>
       }
 
@@ -446,6 +465,32 @@ let nextManagerId = 0;
           </div>
 
           <div class="hpm__field">
+            <label class="hpm__label" [for]="fieldId('apiKey')">
+              {{ "harness.ai.providers.apiKeyLabel" | translate }}
+            </label>
+            <input
+              class="hpm__input"
+              type="password"
+              autocomplete="new-password"
+              [id]="fieldId('apiKey')"
+              data-testid="provider-form-api-key"
+              [value]="formApiKey()"
+              [placeholder]="'harness.ai.providers.apiKeyPlaceholder' | translate"
+              [attr.aria-describedby]="fieldHintId('apiKey')"
+              [attr.aria-invalid]="showErrors() && errors().credential ? 'true' : null"
+              (input)="formApiKey.set($any($event.target).value)"
+            />
+            <p class="hpm__field-hint" [id]="fieldHintId('apiKey')">
+              {{
+                (hasStoredCredential()
+                  ? "harness.ai.providers.apiKeyKeepHint"
+                  : "harness.ai.providers.apiKeyHint"
+                ) | translate
+              }}
+            </p>
+          </div>
+
+          <div class="hpm__field">
             <label class="hpm__label" [for]="fieldId('credential')">
               {{ "harness.ai.providers.credentialLabel" | translate }}
             </label>
@@ -478,7 +523,9 @@ let nextManagerId = 0;
                 {{
                   (errors().credential === "credential.required"
                     ? "harness.ai.providers.credentialRequired"
-                    : "harness.ai.providers.invalidCredential"
+                    : errors().credential === "credential.conflict"
+                      ? "harness.ai.providers.credentialConflict"
+                      : "harness.ai.providers.invalidCredential"
                   ) | translate
                 }}
               </p>
@@ -518,6 +565,9 @@ let nextManagerId = 0;
       @if (!records().length) {
         <p class="hpm__empty" role="status" data-testid="provider-empty">
           {{ "harness.ai.providers.emptyRecords" | translate }}
+        </p>
+        <p class="hpm__field-hint" data-testid="provider-empty-hint">
+          {{ "harness.ai.providers.emptyRecordsHint" | translate }}
         </p>
       } @else {
         <ul class="hpm__list" role="list" data-testid="provider-records">
@@ -809,6 +859,14 @@ let nextManagerId = 0;
         border-radius: var(--dcf-alias-radius-md, 0.625rem);
         background: var(--dcf-alias-danger-soft, color-mix(in srgb, CanvasText 8%, transparent));
       }
+      .hpm__success {
+        margin: 0;
+        padding: var(--dcf-alias-space-2, 0.5rem) var(--dcf-alias-space-3, 0.75rem);
+        border-radius: var(--dcf-alias-radius-md, 0.625rem);
+        color: var(--dcf-alias-state-success-strong, #15803d);
+        background: var(--dcf-alias-success-soft, color-mix(in srgb, Highlight 12%, transparent));
+        font-size: 0.78rem;
+      }
       .hpm__button {
         min-height: 2rem;
         padding: 0 var(--dcf-alias-space-3, 0.75rem);
@@ -946,7 +1004,7 @@ let nextManagerId = 0;
     `,
   ],
 })
-export class HarnessProviderManagerComponent {
+export class HarnessProviderManagerComponent implements OnInit {
   private readonly uid = `harness-provider-manager-${nextManagerId++}`;
   readonly headingId = `${this.uid}-title`;
   readonly removalTitleId = `${this.uid}-removal`;
@@ -971,6 +1029,12 @@ export class HarnessProviderManagerComponent {
    * `hasStoredCredential`.
    */
   readonly requireCredential = input(true);
+  /** Host-published success message; clears the open form when it changes. */
+  readonly successMessage = input<string | null>(null);
+  /** Whether {@link ngOnInit} opens the add form automatically. */
+  readonly autoOpen = input(false);
+  /** Optional fields pre-filled into the add form when it opens. */
+  readonly initialDraft = input<Partial<HarnessProviderDraft> | null>(null);
 
   /** Emits a valid create draft when the add form submits. */
   readonly create = output<HarnessProviderWriteRequest>();
@@ -1008,6 +1072,8 @@ export class HarnessProviderManagerComponent {
   readonly formEnabled = signal(true);
   /** Raw credential-reference input value (never key material). */
   readonly formCredential = signal("");
+  /** Raw provider API key input; sent once and cleared after a reset. */
+  readonly formApiKey = signal("");
   /** Whether the form has been submitted, gating inline error display. */
   readonly submitted = signal(false);
 
@@ -1040,6 +1106,7 @@ export class HarnessProviderManagerComponent {
     defaultModel: this.formDefaultModel().trim() || undefined,
     enabled: this.formEnabled(),
     credentialRef: this.formCredential().trim() || undefined,
+    apiKey: this.formApiKey().trim() || undefined,
   }));
   /** Ids available for the duplicate check (excludes the edited provider). */
   readonly existingIds = computed(() => {
@@ -1064,14 +1131,54 @@ export class HarnessProviderManagerComponent {
   );
 
   /**
-   * @description Open the add form on a blank draft.
+   * @description Reset the open form after the host publishes a success.
+   * @summary Watches {@link successMessage}; while the form is open and a
+   * success message is present, the draft is cleared in an untracked update.
+   * @method
+   */
+  constructor() {
+    effect(() => {
+      if (this.successMessage() && this.formOpen()) {
+        untracked(() => this.resetForm());
+      }
+    });
+  }
+
+  /**
+   * @description Angular lifecycle hook that optionally opens the add form.
+   * @summary When {@link autoOpen} is `true` and no form is open, starts the
+   * add flow pre-filled from {@link initialDraft}.
    * @returns {void}
    * @method
    * @memberOf HarnessProviderManagerComponent
    */
-  startAdd(): void {
+  ngOnInit(): void {
+    if (this.autoOpen() && !this.formOpen()) {
+      this.startAdd(this.initialDraft() ?? undefined);
+    }
+  }
+
+  /**
+   * @description Open the add form on a blank draft, optionally pre-filled.
+   * @summary Resets any prior draft, switches to add mode, and copies the
+   * supplied preset fields into the form signals; fields omitted from the
+   * preset keep their reset defaults.
+   * @param {Partial<HarnessProviderDraft>} [preset] - optional values to seed
+   * the add form.
+   * @returns {void}
+   * @method
+   * @memberOf HarnessProviderManagerComponent
+   */
+  startAdd(preset?: Partial<HarnessProviderDraft>): void {
     this.resetForm();
     this.adding.set(true);
+    if (!preset) return;
+    if (preset.id) this.formId.set(preset.id);
+    if (preset.label) this.formLabel.set(preset.label);
+    if (preset.baseUrl) this.formBaseUrl.set(preset.baseUrl);
+    if (preset.models?.length) this.formModels.set(preset.models.join(", "));
+    if (preset.defaultModel) this.formDefaultModel.set(preset.defaultModel);
+    if (preset.enabled !== undefined) this.formEnabled.set(preset.enabled);
   }
 
   /**
@@ -1108,7 +1215,8 @@ export class HarnessProviderManagerComponent {
    * @summary Prevents the native submit, marks the form submitted so inline
    * errors appear, and returns without emitting while {@link hasErrors} is set.
    * A valid draft emits {@link create} in add mode or {@link update} in edit
-   * mode, after which the form resets.
+   * mode; the form stays open with its values so a save error can be surfaced
+   * inline, and resets when the host publishes a success message.
    * @param {Event} event - the form submit event.
    * @returns {void}
    * @method
@@ -1130,6 +1238,7 @@ export class HarnessProviderManagerComponent {
         ...(draft.credentialRef
           ? { credentialRef: draft.credentialRef }
           : {}),
+        ...(draft.apiKey ? { apiKey: draft.apiKey } : {}),
       });
     } else {
       const id = this.editingId();
@@ -1145,10 +1254,10 @@ export class HarnessProviderManagerComponent {
           ...(draft.credentialRef
             ? { credentialRef: draft.credentialRef }
             : {}),
+          ...(draft.apiKey ? { apiKey: draft.apiKey } : {}),
         },
       });
     }
-    this.resetForm();
   }
 
   /**
@@ -1267,6 +1376,11 @@ export class HarnessProviderManagerComponent {
     return "harness.ai.providers.required";
   }
 
+  /**
+   * @description Clear every form signal and close the add/edit form.
+   * @returns {void}
+   * @method
+   */
   private resetForm(): void {
     this.adding.set(false);
     this.editingId.set(null);
@@ -1277,6 +1391,7 @@ export class HarnessProviderManagerComponent {
     this.formDefaultModel.set("");
     this.formEnabled.set(true);
     this.formCredential.set("");
+    this.formApiKey.set("");
     this.submitted.set(false);
   }
 }

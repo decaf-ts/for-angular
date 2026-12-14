@@ -102,6 +102,11 @@ export type HarnessApiMethod =
   | "assignWorkspaceProject"
   | "unassignWorkspaceProject"
   | "workspaces"
+  | "createWorkspace"
+  | "workspacePickerList"
+  | "workspacePickerCreate"
+  | "workspaceFileMeta"
+  | "workspaceFileBlob"
   | "workspaceFiles"
   | "workspaceFile"
   | "archiveWorkspaceSession"
@@ -914,6 +919,17 @@ export function createFakeHarnessApi(
     createProject: jest.fn(() => of(projectView({ id: "p1", name: "Project", key: "PRJ" }))),
     updateProject: jest.fn(() => of(projectView({ id: "p1", name: "Project", key: "PRJ" }))),
     workspaces: jest.fn(() => of([])),
+    createWorkspace: jest.fn(() =>
+      of({ workspace: workspaceView(), created: true })
+    ),
+    workspacePickerList: jest.fn(() =>
+      of({ path: "/tmp", entries: [], truncated: false })
+    ),
+    workspacePickerCreate: jest.fn(() => of("/tmp/created")),
+    workspaceFileMeta: jest.fn(() =>
+      of({ path: "README.md", type: "file", size: 0, mtimeMs: 0 })
+    ),
+    workspaceFileBlob: jest.fn(() => of(new Blob([]))),
     workspaceFiles: jest.fn(() => of(directoryResult())),
     workspaceFile: jest.fn(() => of(fileText())),
     archiveWorkspaceSession: jest.fn(() =>

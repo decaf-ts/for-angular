@@ -428,7 +428,8 @@
         "keyFingerprint": "Chave",
         "health": {
           "connected": "Conectado",
-          "unavailable": "Indisponível"
+          "unavailable": "Indisponível",
+          "catalog": "Catálogo · não configurado"
         },
         "catalogTitle": "Catálogo de modelos",
         "catalogHint": "Preços por 1M de tokens, editáveis quando um provedor cobra de forma diferente.",
@@ -466,22 +467,22 @@
         "allProviders": "Todos os provedores",
         "allTags": "Todas as tags",
         "catalogFilterEmpty": "Nenhum modelo corresponde a estes filtros.",
-        "manageTitle": "Gerenciar provedores",
-        "manageHint": "Adicione, edite, teste ou remova provedores compatíveis com OpenAI. As chaves são referenciadas, nunca exibidas.",
+        "manageTitle": "Provedores configurados pelo utilizador",
+        "manageHint": "Adicione, edite, teste ou remova provedores que configurou. Provedores integrados do catálogo são separados e aparecem como Catálogo · não configurado até serem configurados. As chaves são referenciadas, nunca exibidas.",
         "addCustom": "Adicionar provedor",
         "newProvider": "Novo provedor",
         "editProvider": "Editar provedor",
         "idLabel": "ID do provedor",
-        "idHint": "Letras minúsculas, dígitos, hífen ou sublinhado; começa com uma letra.",
+        "idHint": "Letras minúsculas, dígitos, pontos, hífens ou sublinhados; começa com uma letra (por exemplo pdm.ai).",
         "labelLabel": "Rótulo",
         "baseUrlLabel": "URL base HTTPS",
         "baseUrlHint": "Deve ser uma URL https:// sem credenciais embutidas.",
         "modelsHint": "IDs de modelos separados por vírgula ou nova linha.",
         "enabledLabel": "Habilitado",
-        "credentialLabel": "Referência de credencial",
+        "credentialLabel": "Referência de credencial (opcional)",
         "credentialPlaceholder": "${credential:NAME}",
-        "credentialHint": "Referencie a entrada do cofre de segredos; a chave em si nunca é digitada nem exibida aqui.",
-        "credentialKeepHint": "Configurado · não exibido — deixe em branco para manter a referência atual.",
+        "credentialHint": "Use uma referência de credencial em vez de uma chave API, ou cole a chave acima.",
+        "credentialKeepHint": "Deixe ambos os campos de credencial em branco para manter a credencial guardada.",
         "credentialConfigured": "Configurado · não exibido",
         "credentialMissing": "Sem credencial",
         "defaultBadge": "Padrão",
@@ -500,7 +501,8 @@
         "removeNoPinned": "Nenhuma sessão está fixada neste provedor.",
         "removeConfirm": "Remover provedor",
         "removeKeep": "Manter provedor",
-        "emptyRecords": "Nenhum provedor personalizado ainda.",
+        "emptyRecords": "Nenhum provedor configurado pelo utilizador ainda.",
+        "emptyRecordsHint": "Provedores integrados do catálogo não estão ligados até configurar uma credencial ou adicionar um provedor personalizado.",
         "modelsCount": "{{count}} modelos",
         "cancel": "Cancelar",
         "invalidId": "Use um ID de provedor válido.",
@@ -510,7 +512,13 @@
         "invalidDefaultModel": "O modelo padrão deve estar na lista de modelos.",
         "invalidCredential": "Informe uma referência ${credential:NAME} ou secretRef:NAME, nunca a chave.",
         "credentialRequired": "Uma referência de credencial é obrigatória.",
-        "submitError": "Não foi possível salvar o provedor: {{message}}"
+        "submitError": "Não foi possível salvar o provedor: {{message}}",
+        "apiKeyLabel": "Chave API",
+        "apiKeyPlaceholder": "Cole a chave API do fornecedor",
+        "apiKeyHint": "Enviada uma única vez ao harness, que a encripta e guarda apenas uma referência de credencial. Nunca é mostrada novamente.",
+        "apiKeyKeepHint": "Deixe em branco para manter a credencial guardada.",
+        "successNotice": "Fornecedor “{{provider}}” guardado.",
+        "credentialConflict": "Use uma chave API ou uma referência de credencial, não ambas."
       },
       "runners": {
         "title": "Executores",
@@ -1144,7 +1152,28 @@
           "input": "Entrada",
           "output": "Saída",
           "reasoning": "Raciocínio"
-        }
+        },
+        "new": "Nova sessão"
+      },
+      "new": "Novo workspace",
+      "createTitle": "Criar workspace",
+      "createHint": "Um workspace é uma pasta neste computador a que os agentes podem aceder.",
+      "created": "Workspace “{{title}}” criado.",
+      "preview": {
+        "image": "Pré-visualização de imagem",
+        "close": "Fechar pré-visualização"
+      },
+      "field": {
+        "path": "Caminho da pasta",
+        "pathPlaceholder": "/caminho/absoluto/para/pasta",
+        "browse": "Procurar pastas",
+        "title": "Nome do workspace",
+        "project": "Projeto",
+        "noProject": "Sem projeto",
+        "useFolder": "Usar esta pasta",
+        "newFolder": "Nome da nova pasta",
+        "createFolder": "Criar pasta",
+        "create": "Criar workspace"
       }
     },
     "studio": {

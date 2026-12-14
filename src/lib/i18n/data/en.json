@@ -428,7 +428,8 @@
         "keyFingerprint": "Key",
         "health": {
           "connected": "Connected",
-          "unavailable": "Unavailable"
+          "unavailable": "Unavailable",
+          "catalog": "Catalog · not configured"
         },
         "catalogTitle": "Model catalog",
         "catalogHint": "Prices per 1M tokens, editable when a provider bills differently.",
@@ -466,22 +467,22 @@
         "allProviders": "All providers",
         "allTags": "All tags",
         "catalogFilterEmpty": "No models match these filters.",
-        "manageTitle": "Manage providers",
-        "manageHint": "Add, edit, test, or remove custom OpenAI-compatible providers. Keys are referenced, never shown.",
+        "manageTitle": "User-configured providers",
+        "manageHint": "Add, edit, test, or remove providers you configured. Built-in catalog providers are separate and show as Catalog · not configured until set up. Keys are referenced, never shown.",
         "addCustom": "Add custom provider",
         "newProvider": "New provider",
         "editProvider": "Edit provider",
         "idLabel": "Provider ID",
-        "idHint": "Lowercase letters, digits, dash or underscore; starts with a letter.",
+        "idHint": "Lowercase letters, digits, dots, dashes or underscores; starts with a letter (for example pdm.ai).",
         "labelLabel": "Label",
         "baseUrlLabel": "HTTPS base URL",
         "baseUrlHint": "Must be an https:// URL without embedded credentials.",
         "modelsHint": "Comma- or newline-separated model ids.",
         "enabledLabel": "Enabled",
-        "credentialLabel": "Credential reference",
+        "credentialLabel": "Credential reference (optional)",
         "credentialPlaceholder": "${credential:NAME}",
-        "credentialHint": "Reference the secret store entry; the key itself is never entered or shown here.",
-        "credentialKeepHint": "Configured · not shown — leave blank to keep the current reference.",
+        "credentialHint": "Use a credential reference instead of an API key, or paste the key above.",
+        "credentialKeepHint": "Leave both credential fields blank to keep the stored credential.",
         "credentialConfigured": "Configured · not shown",
         "credentialMissing": "No credential",
         "defaultBadge": "Default",
@@ -500,7 +501,8 @@
         "removeNoPinned": "No sessions are pinned to this provider.",
         "removeConfirm": "Remove provider",
         "removeKeep": "Keep provider",
-        "emptyRecords": "No custom providers yet.",
+        "emptyRecords": "No user-configured providers yet.",
+        "emptyRecordsHint": "Built-in catalog providers are not connected until you configure a credential or add a custom provider.",
         "modelsCount": "{{count}} models",
         "cancel": "Cancel",
         "invalidId": "Use a valid provider id.",
@@ -510,7 +512,13 @@
         "invalidDefaultModel": "The default model must be in the model list.",
         "invalidCredential": "Enter a ${credential:NAME} or secretRef:NAME reference, never the key.",
         "credentialRequired": "A credential reference is required.",
-        "submitError": "The provider could not be saved: {{message}}"
+        "submitError": "The provider could not be saved: {{message}}",
+        "apiKeyLabel": "API key",
+        "apiKeyPlaceholder": "Paste the provider API key",
+        "apiKeyHint": "Sent once to the harness, which encrypts it and stores only a credential reference. It is never shown again.",
+        "apiKeyKeepHint": "Leave blank to keep the stored credential.",
+        "successNotice": "Provider “{{provider}}” saved.",
+        "credentialConflict": "Use either an API key or a credential reference, not both."
       },
       "runners": {
         "title": "Runners",
@@ -1144,7 +1152,28 @@
           "input": "Input",
           "output": "Output",
           "reasoning": "Reasoning"
-        }
+        },
+        "new": "New session"
+      },
+      "new": "New workspace",
+      "createTitle": "Create workspace",
+      "createHint": "A workspace is a folder on this computer that agents can access.",
+      "created": "Workspace “{{title}}” created.",
+      "preview": {
+        "image": "Image preview",
+        "close": "Close preview"
+      },
+      "field": {
+        "path": "Folder path",
+        "pathPlaceholder": "/absolute/path/to/folder",
+        "browse": "Browse folders",
+        "title": "Workspace name",
+        "project": "Project",
+        "noProject": "No project",
+        "useFolder": "Use this folder",
+        "newFolder": "New folder name",
+        "createFolder": "Create folder",
+        "create": "Create workspace"
       }
     },
     "studio": {

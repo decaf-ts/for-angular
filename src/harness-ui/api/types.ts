@@ -408,6 +408,90 @@ export interface WorkspaceFileText {
 }
 
 /**
+ * @description Request body for registering a workspace on a real folder
+ * (`POST /workspaces`).
+ * @summary `path` is the folder on disk; an optional `title` overrides the
+ * display name derived from the folder basename.
+ * @interface CreateWorkspaceRequest
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
+export interface CreateWorkspaceRequest {
+  /** Folder path on disk that the workspace will point at. */
+  path: string;
+  /** Optional display title; omitted to derive one from the folder name. */
+  title?: string;
+}
+
+/**
+ * @description Result of registering a workspace (`POST /workspaces`).
+ * @summary `created` distinguishes a newly registered workspace from an
+ * existing workspace returned for the same path; `workspace` is the persisted
+ * workspace view.
+ * @interface WorkspaceCreateValue
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
+export interface WorkspaceCreateValue {
+  /** Persisted workspace descriptor. */
+  workspace: WorkspaceView;
+  /** `true` when this request created the workspace row. */
+  created: boolean;
+}
+
+/**
+ * @description One entry listed by the server-side folder picker.
+ * @summary `type` distinguishes navigable directories, files, and other
+ * entries so the client can filter to directories.
+ * @interface WorkspacePickerEntry
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
+export interface WorkspacePickerEntry {
+  /** Entry basename within the listed directory. */
+  name: string;
+  /** Filesystem entry kind. */
+  type: "file" | "directory" | "other";
+}
+
+/**
+ * @description Page of directory entries returned by the workspace folder
+ * picker (`GET /workspaces/picker/list`).
+ * @summary `path` is the absolute directory listed, `entries` its immediate
+ * children, and `truncated` reports that the listing hit the server cap.
+ * @interface WorkspacePickerListing
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
+export interface WorkspacePickerListing {
+  /** Absolute path of the listed directory. */
+  path: string;
+  /** Immediate child entries of `path`. */
+  entries: WorkspacePickerEntry[];
+  /** `true` when the listing was capped and more entries exist. */
+  truncated: boolean;
+}
+
+/**
+ * @description Metadata for one workspace path (`GET /workspaces/:id/files/meta`).
+ * @summary `size` is bytes and `mtimeMs` is epoch milliseconds; `type` uses
+ * the same classification as workspace directory entries.
+ * @interface WorkspaceFileMeta
+ * @category Harness UI
+ * @memberOf module:for-angular/harness-ui/api
+ */
+export interface WorkspaceFileMeta {
+  /** Workspace-relative path that was inspected. */
+  path: string;
+  /** Filesystem entry kind of the path. */
+  type: WorkspaceFileEntryType;
+  /** Size in bytes. */
+  size: number;
+  /** Last modification time in epoch milliseconds. */
+  mtimeMs: number;
+}
+
+/**
  * @description Scope level a credential or integration binding lives at.
  * @summary Resolution walks from the most specific level to the least
  * specific: a project binding beats the assigned workspace, which beats the

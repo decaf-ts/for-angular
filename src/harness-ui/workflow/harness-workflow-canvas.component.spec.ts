@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { ActivatedRoute, convertToParamMap } from "@angular/router";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { Subject, of, throwError } from "rxjs";
@@ -24,6 +25,7 @@ import {
 
 const WORKFLOW_SOURCE =
   "src/harness-ui/workflow/harness-workflow-canvas.component.ts";
+const LAST_WORKFLOW_KEY = "decaf.harness.workflow.last";
 
 function workflowBody(): ReturnType<typeof workflowView> {
   return workflowView({
@@ -55,6 +57,7 @@ describe("HarnessWorkflowCanvas", () => {
   let api: ReturnType<typeof createFakeHarnessApi>;
 
   beforeEach(() => {
+    window.localStorage.removeItem(LAST_WORKFLOW_KEY);
     api = createFakeHarnessApi();
     TestBed.configureTestingModule({
       imports: [HarnessWorkflowCanvas],
@@ -63,6 +66,7 @@ describe("HarnessWorkflowCanvas", () => {
   });
 
   afterEach(() => {
+    window.localStorage.removeItem(LAST_WORKFLOW_KEY);
     TestBed.resetTestingModule();
   });
 
@@ -126,6 +130,105 @@ describe("HarnessWorkflowCanvas", () => {
         ".harness-workflow__input[type='text']"
       ) as HTMLInputElement).value
     ).toBe("Release gate");
+  });
+
+  it("auto-selects the first saved workflow when no route or last-used id exists (SAA-4568)", async () => {
+    const first = workflowBody();
+    const second = workflowView({ id: "wf-2", name: "Second flow" });
+    api.workflows.mockReturnValue(of([first, second]));
+
+    const fixture = mount();
+    await settleFixture(fixture);
+
+    expect(fixture.componentInstance.selected()?.id).toBe("wf-1");
+    expect(fixture.componentInstance.doc().nodes).toHaveLength(4);
+    expect(
+      (harnessRoot(fixture).querySelector(
+        ".harness-workflow__input[type='text']"
+      ) as HTMLInputElement).value
+    ).toBe("Release gate");
+    expect(window.localStorage.getItem(LAST_WORKFLOW_KEY)).toBe("wf-1");
+    expect(api.workflowRuns).toHaveBeenCalledWith("wf-1");
+  });
+
+  it("auto-selects the last-used workflow from localStorage over the first saved (SAA-4568)", async () => {
+    window.localStorage.setItem(LAST_WORKFLOW_KEY, "wf-2");
+    const first = workflowBody();
+    const second = workflowView({ id: "wf-2", name: "Second flow" });
+    api.workflows.mockReturnValue(of([first, second]));
+
+    const fixture = mount();
+    await settleFixture(fixture);
+
+    expect(fixture.componentInstance.selected()?.id).toBe("wf-2");
+    expect(
+      (harnessRoot(fixture).querySelector(
+        ".harness-workflow__input[type='text']"
+      ) as HTMLInputElement).value
+    ).toBe("Second flow");
+    expect(api.workflowRuns).toHaveBeenCalledWith("wf-2");
+  });
+
+  it("falls back to the first saved workflow when the last-used id is stale (SAA-4568)", async () => {
+    window.localStorage.setItem(LAST_WORKFLOW_KEY, "wf-missing");
+    const first = workflowBody();
+    const second = workflowView({ id: "wf-2", name: "Second flow" });
+    api.workflows.mockReturnValue(of([first, second]));
+
+    const fixture = mount();
+    await settleFixture(fixture);
+
+    expect(fixture.componentInstance.selected()?.id).toBe("wf-1");
+    expect(window.localStorage.getItem(LAST_WORKFLOW_KEY)).toBe("wf-1");
+    expect(api.workflowRuns).toHaveBeenCalledWith("wf-1");
+  });
+
+  it("prefers the route workflowId over the last-used and first saved workflows (SAA-4568)", async () => {
+    window.localStorage.setItem(LAST_WORKFLOW_KEY, "wf-1");
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      imports: [HarnessWorkflowCanvas],
+      providers: [
+        ...harnessTestProviders(api),
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: {
+              paramMap: convertToParamMap({ workflowId: "wf-2" }),
+            },
+          },
+        },
+      ],
+    });
+    const first = workflowBody();
+    const second = workflowView({ id: "wf-2", name: "Second flow" });
+    api.workflows.mockReturnValue(of([first, second]));
+
+    const fixture = mount();
+    await settleFixture(fixture);
+
+    expect(fixture.componentInstance.selected()?.id).toBe("wf-2");
+    expect(api.workflowRuns).toHaveBeenCalledWith("wf-2");
+    expect(window.localStorage.getItem(LAST_WORKFLOW_KEY)).toBe("wf-2");
+  });
+
+  it("remembers a workflow selected from the chips as last used (SAA-4568)", async () => {
+    const first = workflowBody();
+    const second = workflowView({ id: "wf-2", name: "Second flow" });
+    api.workflows.mockReturnValue(of([first, second]));
+    const fixture = mount();
+    await settleFixture(fixture);
+    expect(fixture.componentInstance.selected()?.id).toBe("wf-1");
+
+    const chips = Array.from(
+      harnessRoot(fixture).querySelectorAll(".harness-workflow__chip")
+    ) as HTMLButtonElement[];
+    expect(chips).toHaveLength(2);
+    chips[1].click();
+    await settleFixture(fixture);
+
+    expect(fixture.componentInstance.selected()?.id).toBe("wf-2");
+    expect(window.localStorage.getItem(LAST_WORKFLOW_KEY)).toBe("wf-2");
   });
 
   it("renders the workflow meta line with node/gate counts and the declared cap", async () => {
@@ -349,11 +452,20 @@ describe("HarnessWorkflowCanvas", () => {
 
     const css = componentStyles(WORKFLOW_SOURCE);
     const hostBlock = css.match(/:host\s*\{([^}]*)\}/)?.[1] ?? "";
+    expect(hostBlock).toMatch(/display:\s*block/);
+    expect(hostBlock).toMatch(/flex:\s*1 1 auto/);
+    expect(hostBlock).toMatch(/width:\s*100%/);
+    expect(hostBlock).toMatch(/height:\s*100%/);
+    expect(hostBlock).toMatch(/max-height:\s*100%/);
+    expect(hostBlock).toMatch(/min-height:\s*0/);
     expect(hostBlock).toMatch(/overflow-y:\s*auto/);
+    expect(hostBlock).toMatch(/overflow-x:\s*hidden/);
+    expect(hostBlock).toMatch(/overscroll-behavior:\s*contain/);
     const stageScroll =
       css.match(/\.harness-workflow__stagescroll\s*\{([^}]*)\}/)?.[1] ?? "";
     expect(stageScroll).toMatch(/overflow:\s*auto/);
     expect(stageScroll).toMatch(/max-height:\s*\d+rem/);
+    expect(stageScroll).toMatch(/scrollbar-gutter:\s*stable/);
 
     // The validation, run and log sections all live inside the same scrolling
     // page; they are present in the template even when not yet populated.

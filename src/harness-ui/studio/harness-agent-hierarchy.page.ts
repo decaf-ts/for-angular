@@ -15,6 +15,7 @@ import { HarnessUiApi } from "../api/harness-api.service";
 import { harnessErrorMessage } from "../api/errors";
 import type {
   AddAgentHierarchyNodeRequest,
+  AgentHierarchyNodeView,
   AgentHierarchyValidationIssue,
   AgentHierarchyView,
   AgentProfileView,
@@ -25,6 +26,9 @@ import type {
 } from "../api/types";
 import {
   layoutAgentHierarchy,
+  layoutAgentHierarchyNodes,
+  type AgentHierarchyEditGraphLayout,
+  type AgentHierarchyEditGraphNode,
   type AgentHierarchyGraphLayout,
   type AgentHierarchyGraphNode,
 } from "./agent-hierarchy-graph";
@@ -69,6 +73,11 @@ function validationIssues(error: unknown): AgentHierarchyValidationIssue[] {
  * Space on it) selects it and fills the sibling detail panel with its agent,
  * model, provider, depth, tools, and instructions. Both the graph and the page
  * scroll so a wide tree stays reachable inside the studio layout.
+ *
+ * The editable hierarchy tree is rendered with the same node/edge graph layout
+ * ({@link layoutAgentHierarchyNodes}); selecting a node (click, Enter, or
+ * Space) opens its details in a side panel where sibling reorder, label and
+ * instruction editing, and subtree removal are offered.
  *
  * Backend 422 validation payloads (`cycle`, `depth`, `duplicates`) are rendered
  * inline, and unsaved metadata plus hierarchy/node deletion are confirmed.
@@ -347,7 +356,7 @@ function validationIssues(error: unknown): AgentHierarchyValidationIssue[] {
                   <select class="harness-hierarchy__input" name="addParent" data-testid="hierarchy-add-parent" [ngModel]="addParentId() ?? ''" (ngModelChange)="addParentId.set($event || undefined)">
                     <option value="">{{ rootNode()?.label || (rootNode()?.agentProfileId ? agentName(rootNode()!.agentProfileId!) : ("harness.studio.hierarchy.add.root" | translate)) }}</option>
                     @for (node of childParentOptions(); track node.id) {
-                      <option [value]="node.id">{{ node.label || agentName(node.agentProfileId) }}</option>
+                      <option [value]="node.id">{{ nodeLabel(node) }}</option>
                     }
                   </select>
                 </label>
@@ -369,94 +378,170 @@ function validationIssues(error: unknown): AgentHierarchyValidationIssue[] {
                 <p class="harness-hierarchy__empty-text" role="status">
                   {{ "harness.studio.hierarchy.tree.empty" | translate }}
                 </p>
-              }
-              <ul class="harness-hierarchy__tree" role="tree" [attr.aria-label]="'harness.studio.hierarchy.tree.label' | translate">
-                @for (node of hierarchy.nodes; track node.id) {
-                  <li
-                    class="harness-hierarchy__node"
-                    role="treeitem"
-                    aria-selected="false"
-                    [attr.aria-level]="node.depth + 1"
-                    [attr.aria-expanded]="null"
-                    [attr.data-testid]="'hierarchy-node'"
-                    [attr.data-node-id]="node.id"
-                    [attr.data-depth]="node.depth"
-                    [style.paddingInlineStart.px]="8 + node.depth * 18"
+              } @else {
+                <p class="harness-hierarchy__graph-hint" id="hierarchy-edit-graph-hint">
+                  {{ "harness.studio.hierarchy.resolved.hint" | translate }}
+                </p>
+                <div class="harness-hierarchy__graph-layout">
+                  <div
+                    class="harness-hierarchy__graphscroll"
+                    tabindex="0"
+                    role="region"
+                    [attr.aria-label]="'harness.studio.hierarchy.tree.label' | translate"
+                    [attr.aria-describedby]="'hierarchy-edit-graph-hint'"
                   >
-                    <div class="harness-hierarchy__node-head">
-                      <span class="harness-hierarchy__node-name">
-                        {{ node.label || agentName(node.agentProfileId) }}
-                      </span>
-                      @if (!node.parentNodeId) {
-                        <span class="harness-hierarchy__badge harness-hierarchy__badge--root">
-                          {{ "harness.studio.hierarchy.tree.root" | translate }}
-                        </span>
-                      }
-                      <span class="harness-hierarchy__node-agent">{{ agentName(node.agentProfileId) }}</span>
-                      @if (node.instructions) {
-                        <span class="harness-hierarchy__badge" [attr.data-testid]="'hierarchy-node-has-instructions'" [attr.data-node-id]="node.id">
-                          {{ "harness.studio.hierarchy.tree.instructionsBadge" | translate }}
-                        </span>
-                      }
-                      <span class="harness-hierarchy__node-actions">
-                        @if (node.parentNodeId) {
-                          <button type="button" class="harness-hierarchy__icon" [attr.data-testid]="'hierarchy-node-up'" [attr.data-node-id]="node.id" [disabled]="!canMove(node, -1) || busy()" (click)="move(node, -1)" [attr.aria-label]="'harness.studio.hierarchy.tree.moveUp' | translate">
+                    <div
+                      class="harness-hierarchy__graph"
+                      data-testid="hierarchy-graph"
+                      [style.width.px]="editGraph().width"
+                      [style.height.px]="editGraph().height"
+                    >
+                      <svg
+                        class="harness-hierarchy__graph-wires"
+                        [attr.width]="editGraph().width"
+                        [attr.height]="editGraph().height"
+                        aria-hidden="true"
+                        focusable="false"
+                      >
+                        @for (edge of editGraph().edges; track edge.id) {
+                          <path
+                            class="harness-hierarchy__graph-wire"
+                            data-testid="hierarchy-edge"
+                            [attr.data-from]="edge.from"
+                            [attr.data-to]="edge.to"
+                            [attr.d]="edge.path"
+                          ></path>
+                        }
+                      </svg>
+                      <ul
+                        class="harness-hierarchy__graph-nodes"
+                        role="tree"
+                        [attr.aria-label]="'harness.studio.hierarchy.tree.label' | translate"
+                      >
+                        @for (item of editGraph().nodes; track item.node.id) {
+                          <li
+                            role="treeitem"
+                            class="harness-hierarchy__graph-node"
+                            [class.harness-hierarchy__graph-node--selected]="isEditSelected(item)"
+                            [class.harness-hierarchy__graph-node--root]="!item.node.parentNodeId"
+                            [attr.aria-level]="item.depth + 1"
+                            [attr.aria-selected]="isEditSelected(item)"
+                            [attr.data-testid]="'hierarchy-node'"
+                            [attr.data-node-id]="item.node.id"
+                            [attr.data-depth]="item.depth"
+                            [attr.title]="nodeLabel(item.node)"
+                            [style.left.px]="item.x"
+                            [style.top.px]="item.y"
+                            [style.width.px]="item.width"
+                            [style.height.px]="item.height"
+                            tabindex="0"
+                            (click)="selectEditNode(item.node)"
+                            (keydown.enter)="selectEditNode(item.node)"
+                            (keydown.space)="selectEditNode(item.node); $event.preventDefault()"
+                          >
+                            <span class="harness-hierarchy__graph-node-head">
+                              <span class="harness-hierarchy__graph-node-label">{{ nodeLabel(item.node) }}</span>
+                              @if (!item.node.parentNodeId) {
+                                <span class="harness-hierarchy__badge harness-hierarchy__badge--root">
+                                  {{ "harness.studio.hierarchy.tree.root" | translate }}
+                                </span>
+                              }
+                              @if (item.node.instructions) {
+                                <span class="harness-hierarchy__badge" [attr.data-testid]="'hierarchy-node-has-instructions'" [attr.data-node-id]="item.node.id">
+                                  {{ "harness.studio.hierarchy.tree.instructionsBadge" | translate }}
+                                </span>
+                              }
+                            </span>
+                            <span class="harness-hierarchy__graph-node-meta">
+                              {{ agentName(item.node.agentProfileId) }}
+                            </span>
+                            <span class="harness-hierarchy__graph-node-instructions">
+                              {{ item.node.instructions || ("harness.studio.hierarchy.resolved.noInstructions" | translate) }}
+                            </span>
+                          </li>
+                        }
+                      </ul>
+                    </div>
+                  </div>
+                  <aside
+                    class="harness-hierarchy__detail"
+                    role="region"
+                    data-testid="hierarchy-node-panel"
+                    [attr.aria-label]="'harness.studio.hierarchy.resolved.detail.label' | translate"
+                  >
+                    @if (selectedEditNode(); as detail) {
+                      <h3 class="harness-hierarchy__detail-title">{{ nodeLabel(detail) }}</h3>
+                      <dl class="harness-hierarchy__detail-list">
+                        <dt>{{ "harness.studio.hierarchy.resolved.detail.agent" | translate }}</dt>
+                        <dd>{{ agentName(detail.agentProfileId) }}</dd>
+                        <dt>{{ "harness.studio.hierarchy.resolved.detail.depth" | translate }}</dt>
+                        <dd>{{ detail.depth }}</dd>
+                        <dt>{{ "harness.studio.hierarchy.resolved.detail.instructions" | translate }}</dt>
+                        <dd>{{ detail.instructions || ("harness.studio.hierarchy.resolved.noInstructions" | translate) }}</dd>
+                      </dl>
+                      <div class="harness-hierarchy__detail-actions">
+                        @if (detail.parentNodeId) {
+                          <button type="button" class="harness-hierarchy__icon" [attr.data-testid]="'hierarchy-node-up'" [attr.data-node-id]="detail.id" [disabled]="!canMove(detail, -1) || busy()" (click)="move(detail, -1)" [attr.aria-label]="'harness.studio.hierarchy.tree.moveUp' | translate">
                             ↑
                           </button>
-                          <button type="button" class="harness-hierarchy__icon" [attr.data-testid]="'hierarchy-node-down'" [attr.data-node-id]="node.id" [disabled]="!canMove(node, 1) || busy()" (click)="move(node, 1)" [attr.aria-label]="'harness.studio.hierarchy.tree.moveDown' | translate">
+                          <button type="button" class="harness-hierarchy__icon" [attr.data-testid]="'hierarchy-node-down'" [attr.data-node-id]="detail.id" [disabled]="!canMove(detail, 1) || busy()" (click)="move(detail, 1)" [attr.aria-label]="'harness.studio.hierarchy.tree.moveDown' | translate">
                             ↓
                           </button>
                         }
-                        <button type="button" class="harness-hierarchy__button harness-hierarchy__button--small" [attr.data-testid]="'hierarchy-node-instructions'" [attr.data-node-id]="node.id" (click)="toggleInstructions(node)">
+                        <button type="button" class="harness-hierarchy__button harness-hierarchy__button--small" [attr.data-testid]="'hierarchy-node-instructions'" [attr.data-node-id]="detail.id" (click)="toggleInstructions(detail)">
                           {{ "harness.studio.hierarchy.tree.instructions" | translate }}
                         </button>
-                        @if (node.parentNodeId) {
-                          <button type="button" class="harness-hierarchy__button harness-hierarchy__button--small harness-hierarchy__button--danger" [attr.data-testid]="'hierarchy-node-remove'" [attr.data-node-id]="node.id" [disabled]="busy()" (click)="requestRemoveNode(node.id)">
+                        @if (detail.parentNodeId) {
+                          <button type="button" class="harness-hierarchy__button harness-hierarchy__button--small harness-hierarchy__button--danger" [attr.data-testid]="'hierarchy-node-remove'" [attr.data-node-id]="detail.id" [disabled]="busy()" (click)="requestRemoveNode(detail.id)">
                             {{ "harness.studio.hierarchy.tree.remove" | translate }}
                           </button>
                         }
-                      </span>
-                    </div>
-
-                    @if (pendingRemoveNodeId() === node.id) {
-                      <div class="harness-hierarchy__confirm harness-hierarchy__confirm--inline" role="group" [attr.aria-label]="'harness.studio.hierarchy.remove.aria' | translate">
-                        <p class="harness-hierarchy__confirm-text">
-                          {{ "harness.studio.hierarchy.remove.prompt" | translate }}
-                        </p>
-                        <div class="harness-hierarchy__confirm-actions">
-                          <button type="button" class="harness-hierarchy__button harness-hierarchy__button--danger" [attr.data-testid]="'hierarchy-node-remove-confirm'" [attr.data-node-id]="node.id" [disabled]="busy()" (click)="removeNode(node.id)">
-                            {{ "harness.studio.hierarchy.remove.confirm" | translate }}
-                          </button>
-                          <button type="button" class="harness-hierarchy__button" [attr.data-testid]="'hierarchy-node-remove-cancel'" (click)="pendingRemoveNodeId.set(undefined)">
-                            {{ "harness.studio.hierarchy.action.cancel" | translate }}
-                          </button>
-                        </div>
                       </div>
-                    }
 
-                    @if (editingNodeId() === node.id) {
-                      <form class="harness-hierarchy__node-editor" (submit)="$event.preventDefault(); saveNode(node.id)">
-                        <label class="harness-hierarchy__field">
-                          <span>{{ "harness.studio.hierarchy.field.label" | translate }}</span>
-                          <input class="harness-hierarchy__input" type="text" name="nodeLabel" [attr.data-testid]="'hierarchy-node-label-input'" [attr.data-node-id]="node.id" [ngModel]="labelDraft()" (ngModelChange)="labelDraft.set($event)" />
-                        </label>
-                        <label class="harness-hierarchy__field">
-                          <span>{{ "harness.studio.hierarchy.field.instructions" | translate }}</span>
-                          <textarea class="harness-hierarchy__input" rows="3" name="nodeInstructions" [attr.data-testid]="'hierarchy-node-instructions-input'" [attr.data-node-id]="node.id" [ngModel]="instructionsDraft()" (ngModelChange)="instructionsDraft.set($event)"></textarea>
-                        </label>
-                        <div class="harness-hierarchy__form-actions">
-                          <button type="submit" class="harness-hierarchy__button harness-hierarchy__button--primary" [attr.data-testid]="'hierarchy-node-save'" [attr.data-node-id]="node.id" [disabled]="busy()">
-                            {{ "harness.studio.hierarchy.action.save" | translate }}
-                          </button>
-                          <button type="button" class="harness-hierarchy__button" [attr.data-testid]="'hierarchy-node-editor-cancel'" (click)="editingNodeId.set(undefined)">
-                            {{ "harness.studio.hierarchy.action.cancel" | translate }}
-                          </button>
+                      @if (pendingRemoveNodeId() === detail.id) {
+                        <div class="harness-hierarchy__confirm harness-hierarchy__confirm--inline" role="group" [attr.aria-label]="'harness.studio.hierarchy.remove.aria' | translate">
+                          <p class="harness-hierarchy__confirm-text">
+                            {{ "harness.studio.hierarchy.remove.prompt" | translate }}
+                          </p>
+                          <div class="harness-hierarchy__confirm-actions">
+                            <button type="button" class="harness-hierarchy__button harness-hierarchy__button--danger" [attr.data-testid]="'hierarchy-node-remove-confirm'" [attr.data-node-id]="detail.id" [disabled]="busy()" (click)="removeNode(detail.id)">
+                              {{ "harness.studio.hierarchy.remove.confirm" | translate }}
+                            </button>
+                            <button type="button" class="harness-hierarchy__button" [attr.data-testid]="'hierarchy-node-remove-cancel'" (click)="pendingRemoveNodeId.set(undefined)">
+                              {{ "harness.studio.hierarchy.action.cancel" | translate }}
+                            </button>
+                          </div>
                         </div>
-                      </form>
+                      }
+
+                      @if (editingNodeId() === detail.id) {
+                        <form class="harness-hierarchy__node-editor" (submit)="$event.preventDefault(); saveNode(detail.id)">
+                          <label class="harness-hierarchy__field">
+                            <span>{{ "harness.studio.hierarchy.field.label" | translate }}</span>
+                            <input class="harness-hierarchy__input" type="text" name="nodeLabel" [attr.data-testid]="'hierarchy-node-label-input'" [attr.data-node-id]="detail.id" [ngModel]="labelDraft()" (ngModelChange)="labelDraft.set($event)" />
+                          </label>
+                          <label class="harness-hierarchy__field">
+                            <span>{{ "harness.studio.hierarchy.field.instructions" | translate }}</span>
+                            <textarea class="harness-hierarchy__input" rows="3" name="nodeInstructions" [attr.data-testid]="'hierarchy-node-instructions-input'" [attr.data-node-id]="detail.id" [ngModel]="instructionsDraft()" (ngModelChange)="instructionsDraft.set($event)"></textarea>
+                          </label>
+                          <div class="harness-hierarchy__form-actions">
+                            <button type="submit" class="harness-hierarchy__button harness-hierarchy__button--primary" [attr.data-testid]="'hierarchy-node-save'" [attr.data-node-id]="detail.id" [disabled]="busy()">
+                              {{ "harness.studio.hierarchy.action.save" | translate }}
+                            </button>
+                            <button type="button" class="harness-hierarchy__button" [attr.data-testid]="'hierarchy-node-editor-cancel'" (click)="editingNodeId.set(undefined)">
+                              {{ "harness.studio.hierarchy.action.cancel" | translate }}
+                            </button>
+                          </div>
+                        </form>
+                      }
+                    } @else {
+                      <p class="harness-hierarchy__empty-text">
+                        {{ "harness.studio.hierarchy.resolved.detail.empty" | translate }}
+                      </p>
                     }
-                  </li>
-                }
-              </ul>
+                  </aside>
+                </div>
+              }
             </section>
 
             <section class="harness-hierarchy__panel" data-testid="hierarchy-resolved">
@@ -692,7 +777,7 @@ function validationIssues(error: unknown): AgentHierarchyValidationIssue[] {
       .harness-hierarchy__badge--root { border-color: var(--dcf-alias-brand-primary, #2563eb); color: var(--dcf-alias-brand-primary, #2563eb); }
       .harness-hierarchy__node-editor { display: flex; flex-direction: column; gap: 0.375rem; }
       .harness-hierarchy__graph-hint { margin: 0; font-size: 0.75rem; color: var(--dcf-alias-text-secondary, #6b7280); }
-      .harness-hierarchy__graph-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; align-items: start; }
+      .harness-hierarchy__graph-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(13rem, 17rem); gap: 0.75rem; align-items: start; }
       .harness-hierarchy__graphscroll {
         overflow: auto;
         max-height: 32rem;
@@ -727,6 +812,7 @@ function validationIssues(error: unknown): AgentHierarchyValidationIssue[] {
       .harness-hierarchy__graph-node--root { border-color: var(--dcf-alias-brand-primary, #2563eb); }
       .harness-hierarchy__graph-node--selected { border-color: var(--dcf-alias-brand-primary, #2563eb); box-shadow: 0 0 0 2px var(--dcf-alias-brand-soft, #dbeafe), var(--dcf-alias-shadow-1, 0 1px 2px); }
       .harness-hierarchy__graph-node-head { display: flex; align-items: center; gap: 0.375rem; min-width: 0; }
+      .harness-hierarchy__graph-node-head .harness-hierarchy__badge { flex: none; }
       .harness-hierarchy__graph-node-label { font-weight: 650; font-size: 0.8125rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .harness-hierarchy__graph-node-meta { font-size: 0.6875rem; color: var(--dcf-alias-text-secondary, #6b7280); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .harness-hierarchy__graph-node-instructions { font-size: 0.6875rem; color: var(--dcf-alias-text-secondary, #6b7280); font-style: italic; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -735,6 +821,8 @@ function validationIssues(error: unknown): AgentHierarchyValidationIssue[] {
       .harness-hierarchy__detail-list { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.25rem 0.625rem; margin: 0; font-size: 0.75rem; }
       .harness-hierarchy__detail-list dt { color: var(--dcf-alias-text-secondary, #6b7280); }
       .harness-hierarchy__detail-list dd { margin: 0; overflow-wrap: anywhere; }
+      .harness-hierarchy__detail-actions { display: flex; align-items: center; gap: 0.25rem; flex-wrap: wrap; }
+      @media (max-width: 1100px) { .harness-hierarchy__graph-layout { grid-template-columns: 1fr; } }
       @media (max-width: 900px) { .harness-hierarchy__body { grid-template-columns: 1fr; } .harness-hierarchy__add { grid-template-columns: 1fr; } }
     `,
   ],
@@ -799,6 +887,8 @@ export class HarnessAgentHierarchyPage implements OnInit {
   readonly resolvedError = signal<string | undefined>(undefined);
   /** Id of the resolved graph node selected for the detail panel. */
   readonly selectedResolvedNodeId = signal<string | undefined>(undefined);
+  /** Id of the editable hierarchy node selected in the tree graph. */
+  readonly selectedEditNodeId = signal<string | undefined>(undefined);
 
   /** Whether the unsaved-changes discard confirmation is showing. */
   readonly confirmDiscard = signal(false);
@@ -824,6 +914,16 @@ export class HarnessAgentHierarchyPage implements OnInit {
       (this.selected()?.nodes ?? []).map((node) => node.agentProfileId)
     );
     return this.agents().filter((agent) => !used.has(agent.id));
+  });
+  /** Laid-out graph for the editable hierarchy tree. */
+  readonly editGraph = computed<AgentHierarchyEditGraphLayout>(() =>
+    layoutAgentHierarchyNodes(this.selected()?.nodes ?? [])
+  );
+  /** Editable node backing the side editing panel. */
+  readonly selectedEditNode = computed<AgentHierarchyNodeView | undefined>(() => {
+    const id = this.selectedEditNodeId();
+    if (!id) return undefined;
+    return this.selected()?.nodes.find((node) => node.id === id);
   });
   /** Laid-out graph for the resolved tree; empty until a tree resolves. */
   readonly resolvedGraph = computed<AgentHierarchyGraphLayout>(() => {
@@ -907,6 +1007,60 @@ export class HarnessAgentHierarchyPage implements OnInit {
    */
   resolvedLabel(node: ResolvedAgentHierarchyNode): string {
     return node.label || node.name || this.agentName(node.agentProfileId);
+  }
+
+  /**
+   * @description Label for an editable hierarchy node in the graph and panel.
+   * @summary Prefers the node label override, then the agent profile name
+   * lookup.
+   * @param {AgentHierarchyNodeView} node - the editable hierarchy node.
+   * @return {string} the display label.
+   * @method
+   */
+  nodeLabel(node: AgentHierarchyNodeView): string {
+    return node.label || this.agentName(node.agentProfileId);
+  }
+
+  /**
+   * @description Whether a laid-out editable graph node is the selected one.
+   * @param {AgentHierarchyEditGraphNode} item - the laid-out node to test.
+   * @return {boolean} true when its node id matches {@link selectedEditNodeId}.
+   * @method
+   */
+  isEditSelected(item: AgentHierarchyEditGraphNode): boolean {
+    return item.node.id === this.selectedEditNodeId();
+  }
+
+  /**
+   * @description Select an editable hierarchy node for the side panel.
+   * @summary Stores the node id and closes the inline node editor when it was
+   * open for a different node.
+   * @param {AgentHierarchyNodeView} node - the clicked or keyboard-activated node.
+   * @return {void}
+   * @method
+   */
+  selectEditNode(node: AgentHierarchyNodeView): void {
+    this.selectedEditNodeId.set(node.id);
+    if (this.editingNodeId() && this.editingNodeId() !== node.id) {
+      this.editingNodeId.set(undefined);
+    }
+  }
+
+  /**
+   * @description Keep the editable graph selection valid after a hierarchy
+   * load or mutation.
+   * @summary Keeps the current selection when that node still exists;
+   * otherwise selects the root node, falling back to the first node when no
+   * root is marked.
+   * @param {AgentHierarchyView} hierarchy - the refreshed hierarchy.
+   * @return {void}
+   * @method
+   */
+  private ensureSelectedEditNode(hierarchy: AgentHierarchyView): void {
+    const current = this.selectedEditNodeId();
+    if (current && hierarchy.nodes.some((node) => node.id === current)) return;
+    const root = hierarchy.nodes.find((node) => !node.parentNodeId) ?? hierarchy.nodes[0];
+    this.selectedEditNodeId.set(root?.id);
   }
 
   /**
@@ -1074,6 +1228,7 @@ export class HarnessAgentHierarchyPage implements OnInit {
     this.resetFeedback();
     this.isNew.set(false);
     this.selectedResolvedNodeId.set(undefined);
+    this.selectedEditNodeId.set(undefined);
     this.confirmDeleteHierarchy.set(false);
     this.pendingRemoveNodeId.set(undefined);
     this.editingNodeId.set(undefined);
@@ -1089,6 +1244,7 @@ export class HarnessAgentHierarchyPage implements OnInit {
           this.selected.set(hierarchy);
           this.upsert(hierarchy);
           this.fillForm(hierarchy);
+          this.ensureSelectedEditNode(hierarchy);
           this.resolveSelected();
         },
         error: (error: unknown) => {
@@ -1139,6 +1295,9 @@ export class HarnessAgentHierarchyPage implements OnInit {
     this.selected.set(undefined);
     this.resolved.set(undefined);
     this.selectedResolvedNodeId.set(undefined);
+    this.selectedEditNodeId.set(undefined);
+    this.editingNodeId.set(undefined);
+    this.pendingRemoveNodeId.set(undefined);
     this.confirmDeleteHierarchy.set(false);
     this.name.set("");
     this.description.set("");
@@ -1215,6 +1374,7 @@ export class HarnessAgentHierarchyPage implements OnInit {
           this.selected.set(hierarchy);
           this.upsert(hierarchy);
           this.fillForm(hierarchy);
+          this.ensureSelectedEditNode(hierarchy);
           this.message.set("harness.studio.hierarchy.status.created");
           this.resolveSelected();
         },
@@ -1253,6 +1413,7 @@ export class HarnessAgentHierarchyPage implements OnInit {
           this.selected.set(hierarchy);
           this.upsert(hierarchy);
           this.fillForm(hierarchy);
+          this.ensureSelectedEditNode(hierarchy);
           this.message.set("harness.studio.hierarchy.status.saved");
           this.resolveSelected();
         },
@@ -1335,6 +1496,7 @@ export class HarnessAgentHierarchyPage implements OnInit {
           this.mutating.set(false);
           this.selected.set(hierarchy);
           this.upsert(hierarchy);
+          this.ensureSelectedEditNode(hierarchy);
           this.addAgentId.set("");
           this.message.set("harness.studio.hierarchy.status.nodeAdded");
           this.resolveSelected();
@@ -1405,6 +1567,7 @@ export class HarnessAgentHierarchyPage implements OnInit {
           this.mutating.set(false);
           this.selected.set(hierarchy);
           this.upsert(hierarchy);
+          this.ensureSelectedEditNode(hierarchy);
           this.resolveSelected();
         },
         error: (error: unknown) => {
@@ -1459,6 +1622,7 @@ export class HarnessAgentHierarchyPage implements OnInit {
           this.mutating.set(false);
           this.selected.set(hierarchy);
           this.upsert(hierarchy);
+          this.ensureSelectedEditNode(hierarchy);
           this.editingNodeId.set(undefined);
           this.message.set("harness.studio.hierarchy.status.nodeSaved");
           this.resolveSelected();
@@ -1500,6 +1664,8 @@ export class HarnessAgentHierarchyPage implements OnInit {
           this.pendingRemoveNodeId.set(undefined);
           this.selected.set(hierarchy);
           this.upsert(hierarchy);
+          this.ensureSelectedEditNode(hierarchy);
+          this.editingNodeId.set(undefined);
           this.message.set("harness.studio.hierarchy.status.nodeRemoved");
           this.resolveSelected();
         },

@@ -1,8 +1,11 @@
 import {
   layoutAgentHierarchy,
+  layoutAgentHierarchyNodes,
+  type AgentHierarchyEditGraphNode,
   type AgentHierarchyGraphNode,
 } from "./agent-hierarchy-graph";
 import {
+  agentHierarchyNodeView,
   resolvedHierarchyNode,
   resolvedAgentHierarchy,
 } from "../testing/harness-ui-testing";
@@ -123,5 +126,91 @@ describe("layoutAgentHierarchy (SAA-4568)", () => {
     expect(layout.nodes).toHaveLength(1);
     expect(layout.edges).toHaveLength(0);
     expect(layout.nodes[0].depth).toBe(0);
+  });
+});
+
+function editNode(
+  id: string,
+  parentNodeId: string | undefined,
+  order: number
+): ReturnType<typeof agentHierarchyNodeView> {
+  return agentHierarchyNodeView({
+    id,
+    hierarchyId: "h-edit",
+    agentProfileId: `agent-${id}`,
+    parentNodeId,
+    depth: parentNodeId ? 1 : 0,
+    order,
+  });
+}
+
+function editById(
+  nodes: AgentHierarchyEditGraphNode[],
+  nodeId: string
+): AgentHierarchyEditGraphNode {
+  const found = nodes.find((node) => node.node.id === nodeId);
+  if (!found) throw new Error(`Missing edit graph node ${nodeId}`);
+  return found;
+}
+
+describe("layoutAgentHierarchyNodes (SAA-4568)", () => {
+  it("lays out persisted nodes by depth column and sibling order with parent-child edges", () => {
+    const nodes = [
+      editNode("gamma", "alpha", 0),
+      editNode("beta", "root", 1),
+      editNode("root", undefined, 0),
+      editNode("alpha", "root", 0),
+    ];
+
+    const layout = layoutAgentHierarchyNodes(nodes);
+
+    expect(layout.nodes.map((entry) => entry.node.id)).toEqual([
+      "root",
+      "alpha",
+      "gamma",
+      "beta",
+    ]);
+    expect(layout.nodes.map((entry) => entry.depth)).toEqual([0, 1, 2, 1]);
+    expect(layout.edges.map((edge) => edge.id)).toEqual([
+      "root->alpha",
+      "alpha->gamma",
+      "root->beta",
+    ]);
+    for (const edge of layout.edges) {
+      expect(edge.path).toMatch(/^M\s/);
+      expect(edge.path).toContain("C");
+    }
+
+    const root = editById(layout.nodes, "root");
+    const alpha = editById(layout.nodes, "alpha");
+    const gamma = editById(layout.nodes, "gamma");
+    const beta = editById(layout.nodes, "beta");
+    expect(root.x).toBeLessThan(alpha.x);
+    expect(alpha.x).toBeLessThan(gamma.x);
+    expect(alpha.y).toBeLessThan(beta.y);
+    for (const entry of layout.nodes) {
+      expect(entry.x + entry.width).toBeLessThanOrEqual(layout.width);
+      expect(entry.y + entry.height).toBeLessThanOrEqual(layout.height);
+    }
+  });
+
+  it("treats orphaned nodes as roots and survives persisted parent cycles", () => {
+    const orphan = editNode("orphan", "missing-parent", 0);
+    const first = editNode("a", "b", 0);
+    const second = editNode("b", "a", 0);
+
+    const layout = layoutAgentHierarchyNodes([orphan, first, second]);
+
+    expect(layout.nodes.map((entry) => entry.node.id).sort()).toEqual([
+      "a",
+      "b",
+      "orphan",
+    ]);
+    expect(layout.nodes.find((entry) => entry.node.id === "orphan")?.depth).toBe(
+      0
+    );
+    expect(layout.edges.map((edge) => edge.id)).toEqual(["a->b"]);
+    expect(layout.width).toBeGreaterThanOrEqual(320);
+    expect(layout.height).toBeGreaterThanOrEqual(180);
   });
 });

@@ -675,6 +675,7 @@ let nextProvidersId = 0;
                 [busyId]="providerBusyId()"
                 [removal]="providerRemoval()"
                 [submitError]="providerSubmitError()"
+                [successMessage]="providerSubmitSuccess()"
                 (create)="providerCreate.emit($event)"
                 (update)="providerUpdate.emit($event)"
                 (removeRequest)="providerRemoveRequest.emit($event)"
@@ -1146,6 +1147,9 @@ let nextProvidersId = 0;
         border-color: var(--dcf-alias-danger-border, color-mix(in srgb, CanvasText 32%, transparent));
         background: var(--dcf-alias-danger-soft, color-mix(in srgb, CanvasText 10%, transparent));
       }
+      .harness-ai-badge[data-state="catalog"] {
+        color: var(--dcf-alias-text-secondary, color-mix(in srgb, CanvasText 78%, Canvas));
+      }
       @media (max-width: 960px) {
         .harness-providers__body {
           grid-template-columns: minmax(0, 1fr);
@@ -1196,10 +1200,24 @@ export class HarnessProvidersPage {
   readonly providerRemoval = input<HarnessProviderRemovalResult | null>(null);
   /** Message from the last failed provider save, surfaced above the manager. */
   readonly providerSubmitError = input<string | null>(null);
+  /** Message from the last successful provider save, surfaced above the manager. */
+  readonly providerSubmitSuccess = input<string | null>(null);
   /** Normalized, deduplicated providers sorted for display. */
   readonly providers = computed<HarnessModelProvider[]>(() =>
     collectModelProviders(this.catalog(), this.modelProviders()),
   );
+  /**
+   * Provider ids backed by a persisted user configuration or active default.
+   * Catalog-only entries stay unconfigured until the operator adds a provider
+   * or selects a default, so they are never presented as connected.
+   */
+  readonly configuredProviderIds = computed<ReadonlySet<string>>(() => {
+    const ids = new Set<string>();
+    for (const record of this.providerRecords()) ids.add(record.id);
+    const defaultProvider = this.providerDefault()?.provider;
+    if (defaultProvider) ids.add(defaultProvider);
+    return ids;
+  });
 
   readonly catalogHeadingId = `${this.uid}-catalog`;
   readonly routingHeadingId = `${this.uid}-routing`;
@@ -1344,13 +1362,22 @@ export class HarnessProvidersPage {
   }
 
   /**
-   * @description Connection health derived from the declared model list.
+   * @description Configuration status for a provider card.
+   * @summary Catalog-only entries that are neither user-configured nor the
+   * active default report `"catalog"` instead of `"connected"`. A configured
+   * provider reports `"connected"` when enabled with models and `"unavailable"`
+   * when disabled or empty.
    * @param {HarnessModelProvider} provider - the provider.
-   * @returns {"connected"|"unavailable"} the health state.
+   * @returns {"connected"|"unavailable"|"catalog"} the status state.
    */
   providerHealth(
     provider: HarnessModelProvider,
-  ): "connected" | "unavailable" {
+  ): "connected" | "unavailable" | "catalog" {
+    if (!this.configuredProviderIds().has(provider.id)) return "catalog";
+    const record = this.providerRecords().find(
+      (entry) => entry.id === provider.id,
+    );
+    if (record && record.enabled === false) return "unavailable";
     return provider.models.length ? "connected" : "unavailable";
   }
 
