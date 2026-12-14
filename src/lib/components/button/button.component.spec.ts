@@ -446,6 +446,20 @@ describe('DcfButtonComponent', () => {
       expect(fixture.nativeElement.querySelector('a').getAttribute('aria-label')).toBe('Explicit name');
     });
 
+    it('translates an ariaLabel locale key and keeps raw ariaLabel text unchanged', () => {
+      fixture.componentRef.setInput('ariaLabel', 'test.button.save');
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('button').getAttribute('aria-label')).toBe('Save it');
+
+      fixture.componentRef.setInput('href', '/somewhere');
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('a').getAttribute('aria-label')).toBe('Save it');
+
+      fixture.componentRef.setInput('ariaLabel', 'Close dialog');
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('a').getAttribute('aria-label')).toBe('Close dialog');
+    });
+
     it('renders no aria-label attribute when neither aria-label nor label is set', () => {
       expect(fixture.nativeElement.querySelector('button').hasAttribute('aria-label')).toBe(false);
 
