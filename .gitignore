@@ -299,7 +299,7 @@ workdocs/ai/project/instructions.md
 # (canonical: repository-init ignore-patterns.md; placed after !workdocs/ai/**/**)
 workdocs/ai/**/IMPLEMENTER-PROMPT.md
 workdocs/ai/**/REVIEWER-PROMPT.md
-workdocs/ai/**/evidence/
+workdocs/ai/tasks/**/evidence/
 
 # Team session state, local only (owner rule, DECAF-26)
 workdocs/ai/sessions/
