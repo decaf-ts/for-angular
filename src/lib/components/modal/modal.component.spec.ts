@@ -321,13 +321,13 @@ describe('DcfModalComponent (modal checks)', () => {
     expect(cancelSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('C6b: data-less field focus, blur, input, change and click events bubbling from the renderer neither confirm nor cancel', async () => {
+  it('C6b: data-less field focus, blur, input, change, click and codeChange events bubbling from the renderer neither confirm nor cancel', async () => {
     await renderAndMountBody();
     const confirmSpy = vi.spyOn(component, 'confirm').mockResolvedValue();
     const cancelSpy = vi.spyOn(component, 'cancel').mockResolvedValue();
 
     await component.handleEvent({ name: 'focusEvent' } as unknown as CustomEvent & IBaseCustomEvent);
-    for (const name of ['blurEvent', 'inputEvent', 'changeEvent', 'clickEvent']) {
+    for (const name of ['blurEvent', 'inputEvent', 'changeEvent', 'clickEvent', 'codeChangeEvent']) {
       await component.handleEvent({ name, value: 'x' } as unknown as CustomEvent & IBaseCustomEvent);
     }
     expect(confirmSpy).not.toHaveBeenCalled();
