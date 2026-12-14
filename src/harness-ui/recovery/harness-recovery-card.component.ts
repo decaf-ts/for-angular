@@ -507,6 +507,16 @@ export class HarnessRecoveryCardComponent {
   readonly undecided = computed(() => recoveryUndecidedItems(this.view()));
 
   /**
+   * Undecided-row cap shared by `rows()` and `hiddenUndecided()`:
+   * `selectionLimit`, or every item when it is negative (no cap); `0` without a view.
+   */
+  private readonly undecidedCap = computed(() => {
+    const view = this.view();
+    if (!view) return 0;
+    return view.selectionLimit >= 0 ? view.selectionLimit : view.items.length;
+  });
+
+  /**
    * Rows to render: every progress row plus at most `selectionLimit` undecided
    * rows, so a long backlog never floods the card.
    * @summary Non-undecided (`queued`/`resuming`/`resumed`/`failed`) rows always
@@ -515,7 +525,7 @@ export class HarnessRecoveryCardComponent {
   readonly rows = computed<SessionAutoResumeItem[]>(() => {
     const view = this.view();
     if (!view) return [];
-    const limit = view.selectionLimit >= 0 ? view.selectionLimit : view.items.length;
+    const limit = this.undecidedCap();
     let undecidedSeen = 0;
     return view.items.filter((item) => {
       if (item.status !== "awaiting-decision") return true;
@@ -526,13 +536,13 @@ export class HarnessRecoveryCardComponent {
 
   /**
    * Count of undecided sessions hidden beyond `selectionLimit`, rendered as the
-   * "+N more sessions need a decision" note; `0` when nothing is hidden.
+   * "+N more sessions need a decision" note; `0` when nothing is hidden. A
+   * negative `selectionLimit` means no cap, so nothing is hidden.
    */
   readonly hiddenUndecided = computed(() => {
     const view = this.view();
     if (!view) return 0;
-    const limit = view.selectionLimit >= 0 ? view.selectionLimit : 0;
-    return Math.max(0, recoveryUndecidedItems(view).length - limit);
+    return Math.max(0, recoveryUndecidedItems(view).length - this.undecidedCap());
   });
 
   /**
