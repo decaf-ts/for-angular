@@ -46,6 +46,7 @@ via `@Dynamic()`.
 `aria-label` is an aliased input (`ariaLabel`, selector alias `aria-label`) — declare it
 so the attribute lands on the inner `<button>`/`<a>`, which carries the button role.
 It overrides the translated `label`; if omitted, the label supplies the accessible name.
+The value goes through the translate pipe like `label`: a locale key becomes its text, raw text is kept.
 `ariaPressed` forwards its value to the rendered native `<button>`; its default `undefined` leaves
 `aria-pressed` absent. `tabIndex` forwards an optional tab order to the rendered native control.
 `ariaControls` forwards IDs to `aria-controls` on the rendered native button or anchor; its default

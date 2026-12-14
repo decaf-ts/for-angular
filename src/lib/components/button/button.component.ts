@@ -147,8 +147,9 @@ export class DcfButtonComponent implements IDecafComponent {
 
   /**
    * @description Explicit accessible name mirrored onto the rendered native element.
-   * @summary Takes precedence over the translated `label` input; when undefined, the translated label
-   * supplies the accessible name. `aria-label` is not inherited across elements: the host `ngx-decaf-button` has no
+   * @summary Takes precedence over the translated `label` input and is translated the same way: a locale
+   * key resolves to its text, raw text is kept. When undefined, the translated label supplies the
+   * accessible name. `aria-label` is not inherited across elements: the host `ngx-decaf-button` has no
    * implicit role, so an `attr.aria-label` set on it dies there and the inner `<button>`/`<a>`
    * stays unnamed. The `ariaLabel` input is copied onto the element that carries the button role —
    * required for icon-only buttons.
