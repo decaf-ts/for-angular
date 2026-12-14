@@ -1,0 +1,359 @@
+/**
+ * @module lib/components/form-elements/pin/pin.component.spec
+ * @description Contract tests for {@link DcfPinComponent}.
+ * @summary Covers rendering, masking, keyboard and paste behavior, form integration, the confirm
+ * step, the theme contract and the locale catalogs.
+ */
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { firstValueFrom } from 'rxjs';
+import libEn from '../../../i18n/data/en.json';
+import libPt from '../../../i18n/data/pt.json';
+import { DCF_CRUD_FIELD_HOST } from '../../../shared/tokens';
+import type { InputChangeEventDetail, InputInputEventDetail } from '../../../directives/form-field/form-field.directive';
+import { NgxRenderingEngine } from '../../../engine/NgxRenderingEngine';
+import { DcfPinComponent } from './pin.component';
+import type { IPinCodeCompleteEvent } from './theme';
+import { pinTheme } from './theme';
+
+describe('DcfPinComponent', () => {
+  let fixture: ComponentFixture<DcfPinComponent>;
+  let component: DcfPinComponent;
+
+  const boxes = (): HTMLInputElement[] =>
+    Array.from(fixture.nativeElement.querySelectorAll('input')) as HTMLInputElement[];
+
+  const typeInto = async (box: HTMLInputElement, value: string): Promise<void> => {
+    box.value = value;
+    box.dispatchEvent(new Event('input', { bubbles: true }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+  };
+
+  const typeCode = async (code: string): Promise<void> => {
+    for (const char of code) {
+      const index = component.boxes().findIndex((value) => !value);
+      const target = boxes()[index] ?? boxes()[boxes().length - 1];
+      await typeInto(target, char);
+    }
+  };
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      providers: [provideRouter([])],
+      imports: [DcfPinComponent, TranslateModule.forRoot()],
+    }).compileComponents();
+
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', {
+      'component.pin.intro': 'Enter your PIN',
+      'component.pin.confirm': 'Confirm your PIN',
+      'component.pin.mismatch': 'The PINs do not match. Try again.',
+      'component.pin.digit': 'Digit {0} of {1}',
+    });
+    await firstValueFrom(translate.use('en'));
+
+    fixture = TestBed.createComponent(DcfPinComponent);
+    component = fixture.componentInstance;
+    fixture.componentRef.setInput('name', 'pin');
+    fixture.detectChanges();
+    await fixture.whenStable();
+  });
+
+  it('creates the instance and registers under the ngx-decaf-pin tag', () => {
+    expect(component).toBeTruthy();
+    expect(NgxRenderingEngine.components('ngx-decaf-pin').constructor).toBe(DcfPinComponent);
+  });
+
+  it('renders four one-digit boxes by default with sr-only labels and numeric attributes', () => {
+    const inputs = boxes();
+    expect(inputs.length).toBe(4);
+    expect(component.boxes().length).toBe(4);
+    for (const input of inputs) {
+      expect(input.getAttribute('maxlength')).toBe('1');
+      expect(input.getAttribute('inputmode')).toBe('numeric');
+      expect(input.getAttribute('autocomplete')).toBe('one-time-code');
+      expect(input.type).toBe('tel');
+    }
+    const labels = Array.from(fixture.nativeElement.querySelectorAll('label')) as HTMLLabelElement[];
+    expect(labels.length).toBe(4);
+    expect(labels[0].classList.contains('sr-only')).toBe(true);
+    expect(labels[0].textContent?.trim()).toBe('Digit 1 of 4');
+    expect(labels[3].textContent?.trim()).toBe('Digit 4 of 4');
+  });
+
+  it('masks filled boxes by default and renders digits plainly when isCodeHidden is false', () => {
+    fixture.componentRef.setInput('value', '12');
+    fixture.detectChanges();
+    let inputs = boxes();
+    expect(inputs[0].value).toBe('1');
+    expect(inputs[1].value).toBe('2');
+    expect(inputs[0].classList.contains('[-webkit-text-security:disc]')).toBe(true);
+
+    fixture.componentRef.setInput('isCodeHidden', false);
+    fixture.detectChanges();
+    inputs = boxes();
+    expect(inputs[0].classList.contains('[-webkit-text-security:disc]')).toBe(false);
+    expect(inputs[0].value).toBe('1');
+  });
+
+  it('advances focus, emits partial input/change/codeChange events and emits codeCompleteEvent on completion', async () => {
+    const inputDetails: InputInputEventDetail[] = [];
+    const changeDetails: (InputChangeEventDetail | { value: (string | number)[] })[] = [];
+    const partials: string[] = [];
+    const completes: IPinCodeCompleteEvent[] = [];
+    component.inputEvent.subscribe((detail) => inputDetails.push(detail));
+    component.changeEvent.subscribe((detail) => changeDetails.push(detail));
+    component.codeChangeEvent.subscribe((code) => partials.push(code));
+    component.codeCompleteEvent.subscribe((event) => completes.push(event));
+
+    const inputs = boxes();
+    await typeInto(inputs[0], '1');
+    expect(component.boxes()).toEqual(['1', '', '', '']);
+    expect(document.activeElement).toBe(inputs[1]);
+    expect(inputDetails[0].value).toBe('1');
+    expect(changeDetails[0].value).toBe('1');
+    expect(partials).toEqual(['1']);
+    expect(completes.length).toBe(0);
+
+    await typeInto(inputs[1], '2');
+    await typeInto(inputs[2], '3');
+    expect(partials).toEqual(['1', '12', '123']);
+    await typeInto(inputs[3], '4');
+    expect(component.boxes()).toEqual(['1', '2', '3', '4']);
+    expect(component.value()).toBe('1234');
+    expect(completes).toEqual([{ code: '1234', data: '1234' }]);
+    expect(partials).not.toContain('1234');
+    expect(component.stage()).toBe('entry');
+  });
+
+  it('rejects characters outside onlyNumbers and filters pasted text to allowed digits from the focused box', async () => {
+    const inputs = boxes();
+    await typeInto(inputs[0], 'a');
+    expect(component.boxes()).toEqual(['', '', '', '']);
+    expect(inputs[0].value).toBe('');
+
+    const pasteEvent = new Event('paste', { bubbles: true, cancelable: true }) as ClipboardEvent;
+    Object.defineProperty(pasteEvent, 'clipboardData', {
+      value: { getData: () => '12a4' },
+    });
+    inputs[0].dispatchEvent(pasteEvent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(component.boxes()).toEqual(['1', '2', '4', '']);
+    expect(boxes().map((input) => input.value)).toEqual(['1', '2', '4', '']);
+  });
+
+  it('clears the current box on Backspace and moves focus back, and clears in place on Delete', async () => {
+    fixture.componentRef.setInput('value', '12');
+    fixture.detectChanges();
+    let inputs = boxes();
+
+    inputs[1].focus();
+    inputs[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'Backspace', bubbles: true }));
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(component.boxes()[1]).toBe('');
+    expect(document.activeElement).toBe(inputs[0]);
+
+    inputs = boxes();
+    inputs[0].focus();
+    inputs[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete', bubbles: true }));
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(component.boxes()[0]).toBe('');
+    expect(document.activeElement).toBe(inputs[0]);
+  });
+
+  it('focuses the last box on click when filled and isFocusingOnLastByClickIfFilled is true', async () => {
+    fixture.componentRef.setInput('value', '1234');
+    fixture.componentRef.setInput('isFocusingOnLastByClickIfFilled', true);
+    fixture.detectChanges();
+    const inputs = boxes();
+    inputs[0].click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(inputs[3]);
+  });
+
+  it('renders a masked value (never plain) in read-only mode', () => {
+    fixture.componentRef.setInput('value', '1234');
+    fixture.componentRef.setInput('readonly', true);
+    fixture.detectChanges();
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('••••');
+    expect(text).not.toContain('1234');
+  });
+
+  it('runs the confirm step when mustConfirmCode is true and reports a mismatch inline without completing', async () => {
+    fixture.componentRef.setInput('mustConfirmCode', true);
+    fixture.detectChanges();
+    const completes: IPinCodeCompleteEvent[] = [];
+    component.codeCompleteEvent.subscribe((event) => completes.push(event));
+
+    await typeCode('1234');
+    expect(component.stage()).toBe('confirm');
+    expect(completes.length).toBe(0);
+    expect(component.boxes()).toEqual(['', '', '', '']);
+    expect(component.value()).toBe('');
+    expect(fixture.nativeElement.textContent).toContain('Confirm your PIN');
+
+    await typeCode('9999');
+    expect(component.mismatch()).toBe(true);
+    expect(component.stage()).toBe('confirm');
+    expect(completes.length).toBe(0);
+    expect(fixture.nativeElement.textContent).toContain('The PINs do not match. Try again.');
+    expect(component.boxes()).toEqual(['', '', '', '']);
+
+    await typeCode('1234');
+    expect(component.mismatch()).toBe(false);
+    expect(completes).toEqual([{ code: '1234', data: '1234' }]);
+  });
+
+  it('integrates with a metadata FormControl and updates value on every keystroke', async () => {
+    const ctrl = new FormControl('', [Validators.required, Validators.minLength(4), Validators.maxLength(4)]);
+    fixture.componentRef.setInput('formControl', ctrl);
+    fixture.detectChanges();
+
+    const inputs = boxes();
+    await typeInto(inputs[0], '1');
+    expect(ctrl.value).toBe('1');
+    expect(component.value()).toBe('1');
+    expect(ctrl.dirty).toBe(true);
+    expect(ctrl.invalid).toBe(true);
+
+    await typeInto(inputs[1], '2');
+    await typeInto(inputs[2], '3');
+    await typeInto(inputs[3], '4');
+    expect(ctrl.value).toBe('1234');
+    expect(ctrl.valid).toBe(true);
+  });
+
+  it('renders the shared error contract standalone and skips its own error inside a crud-field host', () => {
+    const ctrl = new FormControl('', { validators: Validators.required });
+    fixture.componentRef.setInput('formControl', ctrl);
+    fixture.componentRef.setInput('hint', 'Some hint');
+    ctrl.markAsTouched();
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelectorAll('ngx-decaf-field-error').length).toBe(1);
+    expect(root.querySelector(`[id="${component.errorDomId()}"]`)).toBeTruthy();
+    expect(root.querySelector(`[id="${component.helperDomId()}"]`)).toBeTruthy();
+    const input = boxes()[0];
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+    expect(input.getAttribute('aria-describedby')).toBe(`${component.errorDomId()} ${component.helperDomId()}`);
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), { provide: DCF_CRUD_FIELD_HOST, useValue: { inputId: () => 'pin-host' } }],
+      imports: [DcfPinComponent, TranslateModule.forRoot()],
+    }).compileComponents();
+    fixture = TestBed.createComponent(DcfPinComponent);
+    component = fixture.componentInstance;
+    fixture.componentRef.setInput('name', 'pin');
+    fixture.componentRef.setInput('hint', 'Some hint');
+    fixture.componentRef.setInput('error', true);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('ngx-decaf-field-error')).toBeNull();
+    expect(boxes()[0].getAttribute('aria-describedby')).toContain('pin-host-error');
+  });
+
+  it('declares the component.pin keys in both locale catalogs', () => {
+    const en = (libEn as { component: { pin: Record<string, string> } }).component.pin;
+    const pt = (libPt as { component: { pin: Record<string, string> } }).component.pin;
+    expect(en).toEqual({
+      intro: 'Enter your PIN',
+      confirm: 'Confirm your PIN',
+      mismatch: 'The PINs do not match. Try again.',
+      digit: 'Digit {0} of {1}',
+    });
+    expect(pt).toEqual({
+      intro: 'Introduza o seu PIN',
+      confirm: 'Confirme o seu PIN',
+      mismatch: 'Os PINs não coincidem. Tente novamente.',
+      digit: 'Dígito {0} de {1}',
+    });
+  });
+
+  describe('pinTheme contract', () => {
+    function elementWithClasses(classes: string): HTMLElement | null {
+      const tokens = classes.split(' ').filter(Boolean);
+      const all = Array.from(fixture.nativeElement.querySelectorAll('*')) as HTMLElement[];
+      return all.find((el) => tokens.every((token) => el.classList.contains(token))) ?? null;
+    }
+
+    function expectSlotRendered(classes: string): void {
+      const el = elementWithClasses(classes);
+      expect(el, `slot not rendered: "${classes}"`).toBeTruthy();
+      for (const token of classes.split(' ').filter(Boolean)) {
+        expect(el?.classList.contains(token)).toBe(true);
+      }
+    }
+
+    it('renders the read-only branch slots', () => {
+      fixture.componentRef.setInput('value', '1234');
+      fixture.componentRef.setInput('readonly', true);
+      fixture.detectChanges();
+      expectSlotRendered(pinTheme.readonlyGroup);
+      expectSlotRendered(pinTheme.readonlyText);
+    });
+
+    it('renders the editable standalone branch slots with default state and outline fill', () => {
+      fixture.detectChanges();
+      expectSlotRendered(pinTheme.group.standalone);
+      expectSlotRendered(pinTheme.row);
+      expectSlotRendered(pinTheme.box);
+      expectSlotRendered(pinTheme.boxIdle);
+      expectSlotRendered(pinTheme.fill.outline);
+      expectSlotRendered(pinTheme.srOnly);
+    });
+
+    it('renders the filled, masked, error, success, disabled and solid-fill box slots', () => {
+      fixture.componentRef.setInput('value', '1234');
+      fixture.detectChanges();
+      expectSlotRendered(pinTheme.boxFilled);
+      expectSlotRendered(pinTheme.codeHidden);
+
+      fixture.componentRef.setInput('isCodeHidden', false);
+      fixture.componentRef.setInput('error', true);
+      fixture.detectChanges();
+      expectSlotRendered(pinTheme.boxError);
+
+      fixture.componentRef.setInput('error', false);
+      fixture.componentRef.setInput('success', true);
+      fixture.detectChanges();
+      expectSlotRendered(pinTheme.boxSuccess);
+
+      fixture.componentRef.setInput('success', false);
+      fixture.componentRef.setInput('disabled', true);
+      fixture.componentRef.setInput('fill', 'solid');
+      fixture.detectChanges();
+      expectSlotRendered(pinTheme.boxDisabled);
+      expectSlotRendered(pinTheme.fill.solid);
+    });
+
+    it('renders the form-group wrapper, icon, title, reason, mismatch and hint slots', () => {
+      fixture.componentRef.setInput('formGroup', new FormGroup({ pin: new FormControl('') }));
+      fixture.componentRef.setInput('showIcon', true);
+      fixture.componentRef.setInput('reasonText', 'Enter a 4 digit code');
+      fixture.componentRef.setInput('reasonPosition', 'below');
+      fixture.componentRef.setInput('hint', 'Some hint');
+      fixture.componentRef.setInput('mustConfirmCode', true);
+      fixture.detectChanges();
+      expectSlotRendered(pinTheme.group.form);
+      expectSlotRendered(pinTheme.iconWrap);
+      expectSlotRendered(pinTheme.title);
+      expectSlotRendered(pinTheme.reasonWrap);
+      expectSlotRendered(pinTheme.reason);
+      expectSlotRendered(pinTheme.hint);
+      expect(component.reasonPosition()).toBe('below');
+
+      component.mismatch.set(true);
+      fixture.detectChanges();
+      expectSlotRendered(pinTheme.mismatch);
+    });
+  });
+});
