@@ -484,6 +484,73 @@ describe('DcfCrudFormComponent', () => {
         expect(!!fixture.nativeElement.querySelector('[data-testid="back-btn"]')).toBe(rendered);
       }
     );
+
+    /**
+     * @description Returns the icon element rendered inside a button, if any.
+     * @param {string} testId - The data-testid of the button.
+     * @return {HTMLElement | null} The `ngx-decaf-icon` element, or null when absent.
+     */
+    function iconIn(testId: string): HTMLElement | null {
+      return fixture.nativeElement.querySelector(`[data-testid="${testId}"] ngx-decaf-icon`);
+    }
+
+    /**
+     * @description Tells whether a non-empty text node of the button precedes the icon in DOM order.
+     * @param {string} testId - The data-testid of the button.
+     * @param {HTMLElement} icon - The icon element inside the button.
+     * @return {boolean} True when the label text comes before the icon.
+     */
+    function labelPrecedesIcon(testId: string, icon: HTMLElement): boolean {
+      const button = fixture.nativeElement.querySelector(`[data-testid="${testId}"]`) as HTMLElement;
+      const walker = document.createTreeWalker(button, NodeFilter.SHOW_TEXT);
+      let node = walker.nextNode();
+      while (node) {
+        if (node.textContent?.trim() && icon.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_PRECEDING) {
+          return true;
+        }
+        node = walker.nextNode();
+      }
+      return false;
+    }
+
+    it('renders buttons.submit.icon before the submit label by default', async () => {
+      renderWithButtons({ submit: { label: 'Go', icon: 'ti-file-text' } });
+      await fixture.whenStable();
+      const icon = iconIn('submit-btn');
+      expect(icon).toBeTruthy();
+      expect(icon?.querySelector('use')?.getAttribute('href')).toMatch(/#tabler-file-text$/);
+      expect(labelPrecedesIcon('submit-btn', icon as HTMLElement)).toBe(false);
+    });
+
+    it('renders buttons.submit.icon after the submit label when iconSlot is end', async () => {
+      renderWithButtons({ submit: { label: 'Go', icon: 'ti-file-text', iconSlot: 'end' } });
+      await fixture.whenStable();
+      const icon = iconIn('submit-btn');
+      expect(icon).toBeTruthy();
+      expect(labelPrecedesIcon('submit-btn', icon as HTMLElement)).toBe(true);
+    });
+
+    it('renders buttons.clear.icon on the back button in the editable branch', async () => {
+      renderWithButtons({ submit: { label: 'Go' }, clear: { text: 'cancel_key', icon: 'ti-arrow-left' } });
+      await fixture.whenStable();
+      const icon = iconIn('back-btn');
+      expect(icon?.querySelector('use')?.getAttribute('href')).toMatch(/#tabler-arrow-left$/);
+    });
+
+    it('renders buttons.clear.icon on the back button in the read branch', async () => {
+      fixture.componentRef.setInput('operation', 'read');
+      renderWithButtons({ submit: { label: 'Go' }, clear: { text: 'cancel_key', icon: 'ti-arrow-left' } });
+      await fixture.whenStable();
+      const icon = iconIn('back-btn');
+      expect(icon?.querySelector('use')?.getAttribute('href')).toMatch(/#tabler-arrow-left$/);
+    });
+
+    it('renders no icon element when no button icon is configured', async () => {
+      renderWithButtons({ submit: { label: 'Go' }, clear: { text: 'cancel_key' } });
+      await fixture.whenStable();
+      expect(iconIn('submit-btn')).toBeNull();
+      expect(iconIn('back-btn')).toBeNull();
+    });
   });
 
   describe('crudFormTheme contract', () => {
