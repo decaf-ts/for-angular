@@ -770,6 +770,34 @@ describe('NgxFormService', () => {
     });
   });
 
+  describe('disabled controls payload', () => {
+    it('omits a disabled simple FormControl and keeps the enabled sibling', () => {
+      const form = new FormGroup({
+        street: new FormControl('Main St'),
+        city: new FormControl('Lisbon'),
+      });
+      form.get('city')?.disable();
+
+      expect(NgxFormService.getFormData(form)).toEqual({ street: 'Main St' });
+    });
+
+    it('keeps the existing disabled FormGroup and FormArray arms unchanged', () => {
+      const form = new FormGroup({
+        address: new FormGroup({ street: new FormControl('Main St') }),
+        items: new FormArray([new FormGroup({ name: new FormControl('A') })]),
+        empty: new FormGroup({ value: new FormControl('') }),
+      });
+      form.get('address')?.disable();
+      (form.get('items') as FormArray).disable();
+      form.get('empty')?.disable();
+
+      expect(NgxFormService.getFormData(form)).toEqual({
+        address: { street: 'Main St' },
+        items: { 0: { name: 'A' } },
+      });
+    });
+  });
+
   describe('resolved visibility.hidden and includeHidden guards', () => {
     it('excludes visibility.hidden === true controls from addControlFromProps, validateFields and getFormData unless includeHidden === true', () => {
       const form = new FormGroup<Record<string, FormControl>>({});

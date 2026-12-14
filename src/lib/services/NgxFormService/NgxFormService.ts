@@ -461,6 +461,10 @@ export class NgxFormService {
    * @summary Extracts and processes a FormGroup, handling input types and nested groups with
    * model-aware coercion. Multiple FormArrays emit ordered arrays; untouched rows are omitted
    * recursively, while partial and persisted rows remain available for validation or update.
+   * A disabled simple FormControl is omitted from the payload (runtime-disabled fields are not
+   * submitted), while a disabled FormGroup recurses unchanged; a disabled FormArray keeps its own
+   * arm. Build-time-hidden
+   * controls registered as hidden are omitted unless `includeHidden` is set.
    * Automatically enables all group controls after data extraction.
    * @param {FormGroup} formGroup - The FormGroup to extract data from
    * @param {Model} [model] - Model instance the form renders; its declared property types drive the
@@ -476,6 +480,9 @@ export class NgxFormService {
    *   C->>NFS: getFormData(formGroup)
    *   loop For each control in formGroup
    *     alt Control is FormControl
+   *       alt Disabled simple FormControl
+   *         NFS->>NFS: Omit from payload
+   *       end
    *       NFS->>FC: Get control value
    *       NFS->>NFS: Apply type conversion based on props.type
    *       alt HTML5CheckTypes
@@ -592,6 +599,12 @@ export class NgxFormService {
         data[key] = NgxFormService.getFormData(control as FormGroup, NgxFormService.nestedModel(model, key));
         continue;
       }
+
+      // A disabled simple FormControl is neither validated (Angular) nor submitted: a handler that
+      // hides a field disables its control so its value is omitted from the payload. Inside a
+      // disabled FormGroup the children inherit disabled from the group; that arm keeps today's
+      // behavior (the group recurses into its values).
+      if (control.disabled && !formGroup.disabled) continue;
 
       let value = control.value;
       if (!HTML5CheckTypes.includes(props['type'])) {
