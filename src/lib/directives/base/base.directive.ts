@@ -6,6 +6,7 @@
 
 import {
   ChangeDetectorRef,
+  type ComponentRef,
   computed,
   Directive,
   effect,
@@ -619,6 +620,30 @@ export abstract class DcfBaseDirective extends DecafComponent<Model> implements 
         ? references.find((entry) => nameOf(entry.instance) === target)
         : references.find((entry) => entry.instance === target);
     return reference ? (reference.location.nativeElement as HTMLElement) : undefined;
+  }
+
+  /**
+   * @description Resolves the tracked component reference of a node rendered in the same render tree.
+   * @summary Looks up the session's tracked component references by node name: the first entry whose
+   * instance `name()` signal equals `name` (the engine sets a node's name from the model property
+   * key). Unlike {@link findElement} this returns the `ComponentRef`, so a handler can reach the
+   * sibling's instance and also write its inputs through `setInput` (for example the sibling's
+   * `disabled` input). Synchronous. At `@uionrender` hook time the session (and its `componentRefs`)
+   * may not be populated yet — callers retry or wait a tick. Returns `undefined` when there is no
+   * session, the session tracks no components, or nothing matches; instances without a `name`
+   * signal never match.
+   * @param {string} name - Node name to resolve (the model property key).
+   * @return {ComponentRef<unknown> | undefined} The component reference, or `undefined` when it cannot be resolved.
+   */
+  findComponent(name: string): ComponentRef<unknown> | undefined {
+    const references = this.session()?.componentRefs;
+    if (!references?.length) return undefined;
+    return references.find((entry) => {
+      const instance = entry.instance as { name?: unknown } | undefined;
+      if (!instance || typeof instance !== 'object') return false;
+      const candidate = instance.name;
+      return typeof candidate === 'function' ? (candidate as () => string)() === name : false;
+    });
   }
 
   /**

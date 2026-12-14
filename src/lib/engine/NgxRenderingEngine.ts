@@ -4,6 +4,10 @@
  * @summary Implements NgxRenderingEngine which converts model decorator metadata
  * into Angular components, manages component registration, and orchestrates
  * dynamic component creation, input hydration and per-tree render sessions.
+ * Node output dispatch is node-scoped: an emitted output key (raw output name, then
+ * `ComponentEventNames.Change`) with a resolved callback in the node's own `events`/`handlers`
+ * registries runs bound to that node and is consumed; submit keys stay root-owned and every
+ * unhandled output bubbles to the session sink unchanged.
  * @link {@link NgxRenderingEngine}
  */
 
@@ -65,6 +69,7 @@ import { BaseError, CrudOperations, InternalError, OperationKeys } from '@decaf-
 import { type Constructor, Metadata } from '@decaf-ts/decoration';
 import { Model, ModelKeys } from '@decaf-ts/decorator-validation';
 import {
+  ComponentEventNames,
   DecafComponent,
   DecafSpinnerOptions,
   DecafToastOptions,
@@ -1560,10 +1565,20 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
   /**
    * @description Subscribes to a component's event outputs for the session's lifetime.
    * @summary Discovers `EventEmitter` and Angular `OutputEmitterRef` properties on the instance
-   * and forwards each emission to `handler`. Subscriptions are tracked on the session so teardown
-   * unsubscribes only what this session created — the emitters themselves are never unsubscribed.
+   * and dispatches each emission. Node-scoped dispatch runs first: the emitted output key is
+   * resolved against the node's own `events`/`handlers` registries (already resolved into the
+   * instance by `bindRegistries`, so they are consulted at emission time), trying the raw output
+   * key and then `ComponentEventNames.Change` (`'ChangeEvent'`) — two lookups, no mapping table.
+   * Events and handlers are checked in that order for each candidate key. A resolved callback is
+   * invoked bound to the node as `(node, event, name)` (mirroring the `handleClick` conventions,
+   * `name` is the node's `name` signal, the model property key) and consumes the emission: nothing
+   * is forwarded to `handler`. Submit keys (`ComponentEventNames.Submit` and the raw output key
+   * `'submitEvent'`) are never node-dispatched because the submit contract is root-owned. Every
+   * unhandled output — and every submit output — bubbles to `handler` unchanged, as before.
+   * Subscriptions are tracked on the session so teardown unsubscribes only what this session
+   * created — the emitters themselves are never unsubscribed.
    * @param {unknown} instance - The dynamic component instance.
-   * @param {Function} handler - Callback invoked with `{ component, name, event }`.
+   * @param {Function} handler - Bubbled-event sink callback invoked with `{ component, name, event }`.
    * @param {IDcfRenderSession} session - The owning render session.
    * @return {void}
    */
@@ -1575,6 +1590,20 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
     if (!instance) return;
     const source = instance as KeyValue;
     const componentName = String(source.constructor?.name ?? '');
+    const isSubmitKey = (key: string): boolean => key === 'submitEvent' || key === ComponentEventNames.Submit;
+    const nodeCallback = (emittedKey: string): UIFunctionLike | undefined => {
+      if (isSubmitKey(emittedKey)) return undefined;
+      const events = (NgxRenderingEngine.readCurrent(source, 'events') ?? {}) as KeyValue;
+      const handlers = (NgxRenderingEngine.readCurrent(source, 'handlers') ?? {}) as KeyValue;
+      const candidates = [emittedKey, ComponentEventNames.Change].filter(
+        (candidate, index, all) => all.indexOf(candidate) === index && !isSubmitKey(candidate)
+      );
+      for (const candidate of candidates) {
+        const callback = events[candidate] ?? handlers[candidate];
+        if (typeof callback === 'function') return callback as UIFunctionLike;
+      }
+      return undefined;
+    };
     for (const key of Object.keys(source)) {
       const value = source[key];
       if (!value || typeof value !== 'object') continue;
@@ -1601,7 +1630,19 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
         if (session.destroyed) return;
         // Dispatch context: handler code (and the session sink) runs with this session ambient,
         // so service resolution through the engine (router()) is scoped to the calling tree.
-        RenderSession.runInDispatch(session, () => handler({ component: componentName, name: key, event }));
+        RenderSession.runInDispatch(session, () => {
+          const callback = nodeCallback(key);
+          if (callback) {
+            const name = String(NgxRenderingEngine.readCurrent(source, 'name') ?? '');
+            Promise.resolve(callback.bind(source)(source, event, name))
+              .then((result) => (typeof result === 'function' ? result() : result))
+              .catch((error: unknown) =>
+                getLogger(NgxRenderingEngine).error('Failed to handle node event', error as Error)
+              );
+            return;
+          }
+          handler({ component: componentName, name: key, event });
+        });
       });
       session.addSubscription(subscription);
     }
