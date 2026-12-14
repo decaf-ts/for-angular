@@ -56,11 +56,31 @@ import type {
   WorkflowValidationIssue,
   WorkflowVersionView,
   WorkflowView,
+  WorkspaceArchiveValue,
   WorkspaceDirectoryResult,
   WorkspaceFileText,
   WorkspaceView,
 } from "./types";
-import type { HarnessCostRow } from "../ai/types";
+import type {
+  HarnessCostRow,
+  HarnessProviderConnectionTestResult,
+  HarnessProviderDefault,
+  HarnessProviderRemovalResult,
+  HarnessProviderUpdateRequest,
+  HarnessProviderView,
+  HarnessProviderWriteRequest,
+} from "../ai/types";
+import type {
+  HarnessMemoryApplyRequest,
+  HarnessMemoryDiscoveryLink,
+  HarnessMemoryHistoryEntry,
+  HarnessMemoryPreview,
+  HarnessMemoryRenameDraft,
+  HarnessMemoryMergeDraft,
+  HarnessMemorySkillSettings,
+  HarnessMemorySkillSettingsUpdate,
+  HarnessMemorySkillView,
+} from "../memory/harness-memory.types";
 import type {
   EvalCaseResultView,
   EvalCaseView,
@@ -369,6 +389,47 @@ export class HarnessUiApi {
     return this.http.get<WorkspaceFileText>(
       this.url(`/workspaces/${encodeURIComponent(workspaceId)}/files/read`),
       { params }
+    );
+  }
+
+  /**
+   * @description Archive one session in the workspace registry.
+   * @summary Posts to the existing `/workspaces/sessions/:sessionId/archive`
+   * route. The response carries the registry-global `archivedSessionIds` set so
+   * the workspace page can render the archive follow-up state without a second
+   * read. When the B9 activity seam reports the session as active, `stopActivity`
+   * asks the composed providers to stop its running work before archival.
+   * @param {string} sessionId - the session to archive.
+   * @param {object} [options] - archive options.
+   * @param {boolean} [options.stopActivity] - stop running activity first.
+   * @return {Observable<WorkspaceArchiveValue>}
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  archiveWorkspaceSession(
+    sessionId: string,
+    options: { stopActivity?: boolean } = {}
+  ): Observable<WorkspaceArchiveValue> {
+    return this.http.post<WorkspaceArchiveValue>(
+      this.url(`/workspaces/sessions/${encodeURIComponent(sessionId)}/archive`),
+      { stopActivity: options.stopActivity === true }
+    );
+  }
+
+  /**
+   * @description Restore one archived session in the workspace registry.
+   * @summary Posts to `/workspaces/sessions/:sessionId/unarchive`.
+   * @param {string} sessionId - the session to restore.
+   * @return {Observable<WorkspaceArchiveValue>}
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  unarchiveWorkspaceSession(
+    sessionId: string
+  ): Observable<WorkspaceArchiveValue> {
+    return this.http.post<WorkspaceArchiveValue>(
+      this.url(`/workspaces/sessions/${encodeURIComponent(sessionId)}/unarchive`),
+      {}
     );
   }
 
@@ -1421,6 +1482,297 @@ export class HarnessUiApi {
     return this.http.get<HarnessCostRow[]>(this.url("/ai/cost"), {
       params: withParam(new HttpParams(), "sessionId", sessionId),
     });
+  }
+
+  /**
+   * @description List the custom providers from the B4 `/providers` store.
+   * @summary Returns persisted provider records (never key material) for the
+   * provider-management surface; the plugin catalog read stays on
+   * {@link HarnessUiApi.aiProviders}.
+   * @return {Observable<HarnessProviderView[]>} the stored providers.
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  providerRecords(): Observable<HarnessProviderView[]> {
+    return this.http.get<HarnessProviderView[]>(this.url("/providers"));
+  }
+
+  /**
+   * @description Read the current default provider/model.
+   * @return {Observable<HarnessProviderDefault|undefined>} the default selection,
+   * or `undefined` when none is set.
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  providerDefault(): Observable<HarnessProviderDefault | undefined> {
+    return this.http.get<HarnessProviderDefault | undefined>(
+      this.url("/providers/default"),
+    );
+  }
+
+  /**
+   * @description Set the global default provider/model.
+   * @param {Object} body - the target `provider` id and optional `model` id.
+   * @param {string} body.provider - provider id to make the default.
+   * @param {string} [body.model] - model id; the server picks when omitted.
+   * @return {Observable<HarnessProviderDefault>} the persisted default selection.
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  setProviderDefault(body: {
+    provider: string;
+    model?: string;
+  }): Observable<HarnessProviderDefault> {
+    return this.http.put<HarnessProviderDefault>(
+      this.url("/providers/default"),
+      body,
+    );
+  }
+
+  /**
+   * @description Create a custom provider.
+   * @param {HarnessProviderWriteRequest} body - provider id, base URL, models
+   * and optional `credentialRef` (a secret-store reference, never a key).
+   * @return {Observable<HarnessProviderView>} the created provider.
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  createProvider(
+    body: HarnessProviderWriteRequest,
+  ): Observable<HarnessProviderView> {
+    return this.http.post<HarnessProviderView>(this.url("/providers"), body);
+  }
+
+  /**
+   * @description Update an existing provider.
+   * @param {string} id - provider id, URL-encoded in the path.
+   * @param {HarnessProviderUpdateRequest} body - fields to change; omitted
+   * fields are preserved, including an omitted `credentialRef`.
+   * @return {Observable<HarnessProviderView>} the updated provider.
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  updateProvider(
+    id: string,
+    body: HarnessProviderUpdateRequest,
+  ): Observable<HarnessProviderView> {
+    return this.http.put<HarnessProviderView>(
+      this.url(`/providers/${encodeURIComponent(id)}`),
+      body,
+    );
+  }
+
+  /**
+   * @description Persist provider-specific settings values.
+   * @param {string} id - provider id, URL-encoded in the path.
+   * @param {Record<string, unknown>} values - setting values keyed by field; the
+   * request wraps them as `{ providerId, values }`.
+   * @return {Observable<HarnessProviderView>} the updated provider.
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  saveProviderSettings(
+    id: string,
+    values: Record<string, unknown>,
+  ): Observable<HarnessProviderView> {
+    return this.http.put<HarnessProviderView>(
+      this.url(`/providers/${encodeURIComponent(id)}/settings`),
+      { providerId: id, values },
+    );
+  }
+
+  /**
+   * @description Remove a provider.
+   * @param {string} id - provider id, URL-encoded in the path.
+   * @return {Observable<HarnessProviderRemovalResult>} the deletion result,
+   * including the sessions pinned to the provider that will fall back to the
+   * default.
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  removeProvider(id: string): Observable<HarnessProviderRemovalResult> {
+    return this.http.delete<HarnessProviderRemovalResult>(
+      this.url(`/providers/${encodeURIComponent(id)}`),
+    );
+  }
+
+  /**
+   * @description Probe a provider connection without exposing key material.
+   * @param {string} id - provider id, URL-encoded in the path.
+   * @return {Observable<HarnessProviderConnectionTestResult>} the secret-safe
+   * test outcome (latency, model count, redacted reason, timeout flag).
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  testProvider(
+    id: string,
+  ): Observable<HarnessProviderConnectionTestResult> {
+    return this.http.post<HarnessProviderConnectionTestResult>(
+      this.url(`/providers/${encodeURIComponent(id)}/test`),
+      {},
+    );
+  }
+
+  /**
+   * @description List the discovered memory-backed skills from the B6 store.
+   * @summary Reads the `memory` plugin's `GET /memory/skills` catalogue. The
+   * plugin is disabled ⇒ this route is unmounted and the request 404s; the host
+   * gates the management surface on `isPluginEnabled("memory")` before calling.
+   * @return {Observable<HarnessMemorySkillView[]>} the skill catalogue.
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  memorySkills(): Observable<HarnessMemorySkillView[]> {
+    return this.http.get<HarnessMemorySkillView[]>(this.url("/memory/skills"));
+  }
+
+  /**
+   * @description List the writable discovery links a rewrite must update.
+   * @return {Observable<HarnessMemoryDiscoveryLink[]>} the discovery links.
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  memorySkillLinks(): Observable<HarnessMemoryDiscoveryLink[]> {
+    return this.http.get<HarnessMemoryDiscoveryLink[]>(
+      this.url("/memory/skills/links"),
+    );
+  }
+
+  /**
+   * @description Read the reversible ledger for one skill.
+   * @param {string} id - skill id, URL-encoded in the path.
+   * @return {Observable<HarnessMemoryHistoryEntry[]>} the ledger entries.
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  memorySkillHistory(id: string): Observable<HarnessMemoryHistoryEntry[]> {
+    return this.http.get<HarnessMemoryHistoryEntry[]>(
+      this.url(`/memory/skills/${encodeURIComponent(id)}/history`),
+    );
+  }
+
+  /**
+   * @description Ask the plugin for the authoritative rename preview.
+   * @param {string} id - skill id, URL-encoded in the path.
+   * @param {HarnessMemoryRenameDraft} body - the proposed name.
+   * @return {Observable<HarnessMemoryPreview>} the preview.
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  previewMemorySkillRename(
+    id: string,
+    body: HarnessMemoryRenameDraft,
+  ): Observable<HarnessMemoryPreview> {
+    return this.http.post<HarnessMemoryPreview>(
+      this.url(`/memory/skills/${encodeURIComponent(id)}/rename/preview`),
+      body,
+    );
+  }
+
+  /**
+   * @description Apply a confirmed skill rename.
+   * @param {HarnessMemoryApplyRequest} body - target, confirmations, rewrites.
+   * @return {Observable<HarnessMemorySkillView>} the renamed skill.
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  renameMemorySkill(
+    body: HarnessMemoryApplyRequest,
+  ): Observable<HarnessMemorySkillView> {
+    const id = body.targetSkillId;
+    return this.http.post<HarnessMemorySkillView>(
+      this.url(`/memory/skills/${encodeURIComponent(id)}/rename`),
+      body,
+    );
+  }
+
+  /**
+   * @description Ask the plugin for the authoritative merge preview.
+   * @param {HarnessMemoryMergeDraft} body - target and source ids.
+   * @return {Observable<HarnessMemoryPreview>} the preview.
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  previewMemorySkillMerge(
+    body: HarnessMemoryMergeDraft,
+  ): Observable<HarnessMemoryPreview> {
+    return this.http.post<HarnessMemoryPreview>(
+      this.url("/memory/skills/merge/preview"),
+      body,
+    );
+  }
+
+  /**
+   * @description Apply a confirmed skill merge.
+   * @param {HarnessMemoryApplyRequest} body - target, sources, confirmations.
+   * @return {Observable<HarnessMemorySkillView>} the surviving skill.
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  mergeMemorySkills(
+    body: HarnessMemoryApplyRequest,
+  ): Observable<HarnessMemorySkillView> {
+    return this.http.post<HarnessMemorySkillView>(
+      this.url("/memory/skills/merge"),
+      body,
+    );
+  }
+
+  /**
+   * @description Read the custom-root and evolution settings.
+   * @return {Observable<HarnessMemorySkillSettings>} the settings.
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  memorySkillSettings(): Observable<HarnessMemorySkillSettings> {
+    return this.http.get<HarnessMemorySkillSettings>(
+      this.url("/memory/skills/settings"),
+    );
+  }
+
+  /**
+   * @description Persist a custom-root / evolution patch.
+   * @param {HarnessMemorySkillSettingsUpdate} body - the settings patch.
+   * @return {Observable<HarnessMemorySkillSettings>} the saved settings.
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  saveMemorySkillSettings(
+    body: HarnessMemorySkillSettingsUpdate,
+  ): Observable<HarnessMemorySkillSettings> {
+    return this.http.put<HarnessMemorySkillSettings>(
+      this.url("/memory/skills/settings"),
+      body,
+    );
+  }
+
+  /**
+   * @description Re-run skill discovery after a rename or merge.
+   * @return {Observable<HarnessMemorySkillView[]>} the refreshed catalogue.
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  discoverMemorySkills(): Observable<HarnessMemorySkillView[]> {
+    return this.http.post<HarnessMemorySkillView[]>(
+      this.url("/memory/skills/discover"),
+      {},
+    );
+  }
+
+  /**
+   * @description Reverse a recorded rename or merge from the ledger.
+   * @param {string} entryId - ledger entry id, URL-encoded in the path.
+   * @return {Observable<HarnessMemorySkillView[]>} the restored catalogue.
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  undoMemorySkillChange(
+    entryId: string,
+  ): Observable<HarnessMemorySkillView[]> {
+    return this.http.post<HarnessMemorySkillView[]>(
+      this.url(`/memory/skills/history/${encodeURIComponent(entryId)}/undo`),
+      {},
+    );
   }
 }
 

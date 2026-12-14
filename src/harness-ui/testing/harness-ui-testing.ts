@@ -32,6 +32,7 @@ import type {
   ProjectView,
   ResolvedAgentHierarchy,
   ResolvedAgentHierarchyNode,
+  SessionSummary,
   TaskGraphView,
   TaskPriority,
   TaskRouteCurrentView,
@@ -46,7 +47,10 @@ import type {
   WorkflowValidationIssue,
   WorkflowVersionView,
   WorkflowView,
+  WorkspaceActivityView,
+  WorkspaceArchiveValue,
   WorkspaceFileText,
+  WorkspaceIndexStatus,
   WorkspaceView,
 } from '../api/types';
 
@@ -98,6 +102,8 @@ export type HarnessApiMethod =
   | 'workspaces'
   | 'workspaceFiles'
   | 'workspaceFile'
+  | 'archiveWorkspaceSession'
+  | 'unarchiveWorkspaceSession'
   | 'credentials'
   | 'createCredential'
   | 'updateCredential'
@@ -342,6 +348,59 @@ export function workspaceView(overrides: Partial<WorkspaceView> & { workspaceId:
     sessionIds: [],
     createdAt: new Date(NOW).toISOString(),
     updatedAt: new Date(NOW).toISOString(),
+    ...overrides,
+  };
+}
+
+/**
+ * @description a fake {@link SessionSummary} for specs.
+ * @summary Merges `overrides` onto a minimal durable session row; `sessionId`
+ * is required and seeds the default title.
+ * @param {Partial<SessionSummary> & { sessionId: string }} overrides Field overrides.
+ * @return {SessionSummary} The assembled session row.
+ * @function sessionSummary
+ */
+export function sessionSummary(
+  overrides: Partial<SessionSummary> & { sessionId: string }
+): SessionSummary {
+  return {
+    title: overrides.sessionId,
+    createdAt: NOW,
+    updatedAt: NOW,
+    ...overrides,
+  };
+}
+
+/**
+ * @description a fake {@link WorkspaceActivityView} for specs.
+ * @summary Returns `overrides` as the activity payload; no fields are
+ * defaulted because every activity field is optional.
+ * @param {Partial<WorkspaceActivityView>} [overrides] Field overrides.
+ * @return {WorkspaceActivityView} The assembled activity payload.
+ * @function workspaceActivity
+ */
+export function workspaceActivity(
+  overrides: Partial<WorkspaceActivityView> = {}
+): WorkspaceActivityView {
+  return { ...overrides };
+}
+
+/**
+ * @description a fake {@link WorkspaceIndexStatus} for specs.
+ * @summary Merges `overrides` onto a two-slot indexer with zero indexed and
+ * pending entries.
+ * @param {Partial<WorkspaceIndexStatus>} [overrides] Field overrides.
+ * @return {WorkspaceIndexStatus} The assembled indexer status.
+ * @function workspaceIndexStatus
+ */
+export function workspaceIndexStatus(
+  overrides: Partial<WorkspaceIndexStatus> = {}
+): WorkspaceIndexStatus {
+  return {
+    indexConcurrency: 2,
+    indexLimit: 10,
+    indexed: 0,
+    pending: 0,
     ...overrides,
   };
 }
@@ -915,6 +974,12 @@ export function createFakeHarnessApi(overrides: Partial<Record<HarnessApiMethod,
     workspaces: vi.fn(() => of([])),
     workspaceFiles: vi.fn(() => of(directoryResult())),
     workspaceFile: vi.fn(() => of(fileText())),
+    archiveWorkspaceSession: vi.fn(() =>
+      of({ archivedSessionIds: [] } satisfies WorkspaceArchiveValue)
+    ),
+    unarchiveWorkspaceSession: vi.fn(() =>
+      of({ archivedSessionIds: [] } satisfies WorkspaceArchiveValue)
+    ),
     assignProjectWorkspace: vi.fn(() =>
       of(projectView({ id: 'p1', name: 'Project', key: 'PRJ', workspaceId: 'ws-1' }))
     ),
