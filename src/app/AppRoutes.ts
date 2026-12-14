@@ -436,6 +436,12 @@ export class AppRoutes {
         isCrud: false,
         menu: { label: 'menu.handlers.children', icon: 'ti-bug' },
       },
+      {
+        path: 'visibility',
+        model: () => import('./models/SiblingVisibilityDemoModel').then((m) => m.SiblingVisibilityDemoModel),
+        isCrud: false,
+        menu: { label: 'menu.handlers.visibility', icon: 'ti-eye' },
+      },
     ],
   })
   handlers!: IDcfUiRouteConfig;

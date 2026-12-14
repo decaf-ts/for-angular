@@ -138,3 +138,76 @@ Stories: `src/stories/crud-field.stories.ts`.
 With `includeHidden: true` the node is created visually hidden, validated and submitted; the `render`
 hook stays skipped. Both flags are inherited by the subtree. Shared rule: `resolveDefinitionVisibility`
 (`src/lib/shared/helpers.ts`). Spec: `src/lib/engine/visibility.spec.ts`.
+
+Runtime hiding (`visibility.set({ hidden })`) only affects an ALREADY-CREATED node: it hides the
+field in the DOM (`[hidden]` + `dcf-hidden`) and does not change build-time registration or the
+props WeakMap, so disable the sibling's `FormControl` to keep it out of validation and the submit
+payload (see the recipe below). The typed value is KEPT while hidden.
+
+## Recipe — switch-driven sibling field visibility
+
+A change handler declared on the controlling field (for example a `switcher` checkbox) hides or
+shows its sibling fields live. `visibility` is a writable `model()` on `DcfBaseDirective` (the
+engine keeps writing it at build time), the handler gets the emitting field node bound as `this`
+and receives `(component, event, name)`:
+
+```ts
+import { ComponentEventNames, uielement, uion } from '@decaf-ts/ui-decorators';
+import { model, Model } from '@decaf-ts/decorator-validation';
+import { NgxEventHandler, type DcfBaseDirective, type DcfCrudFieldComponent } from '@decaf-ts/for-angular';
+
+export class AddressVisibilityHandler extends NgxEventHandler {
+  // Member named like the resolved key (`ChangeEvent`) is the callback.
+  ChangeEvent(component: DcfBaseDirective, event: { value?: unknown }): void {
+    const hidden = String(event?.value) === 'true';
+    for (const name of ['street', 'city']) {
+      const sibling = component.findComponent(name)?.instance as DcfCrudFieldComponent | undefined;
+      if (!sibling) continue;
+      // Single show/hide mechanism: write the sibling visibility model.
+      sibling.visibility.set({ hidden });
+      // Disable preserves the typed value and keeps the field out of validation/submit;
+      // enable restores it.
+      const control = sibling.formControl();
+      if (control) hidden ? control.disable() : control.enable();
+    }
+  }
+}
+
+@model()
+class AddressForm extends Model {
+  @uielement('ngx-decaf-crud-field', { label: 'Has address', type: 'checkbox', switcher: true })
+  @uion({ [ComponentEventNames.Change]: () => AddressVisibilityHandler })
+  hasAddress!: boolean;
+
+  @uielement('ngx-decaf-crud-field', { label: 'Street', type: 'text' })
+  street!: string;
+
+  @uielement('ngx-decaf-crud-field', { label: 'City', type: 'text' })
+  city!: string;
+}
+```
+
+- **Declaration key.** The recommended spelling is `@uion({ [ComponentEventNames.Change]: () => Handler })`;
+  the change output (`'changeEvent'`) resolves the raw output key first and then
+  `ComponentEventNames.Change` (`'ChangeEvent'`) — the raw-key alternative
+  `@uion({ changeEvent: () => Handler })` also works. Other outputs (focus/blur) never match the
+  change key. The installed `@uion(event, handler)` single-key
+  overload types `event` as a lifecycle name, so the object form is the type-safe way to declare a
+  change key (no new decorator in this repo).
+- **Handler binding.** The callback runs bound to the emitting field node as `(component, event, name)`
+  (`name` is the field's `name()` property key). When a callback resolves the emission is consumed
+  (no sink forward); without a declared handler the event bubbles unchanged. Submit keys
+  (`ComponentEventNames.Submit`, raw `'submitEvent'`) are never node-dispatched — submit stays
+  root-owned.
+- **Sibling lookup.** `findComponent(name)` on `DcfBaseDirective` walks the session
+  `componentRefs` by node `name()` and returns the sibling's `ComponentRef` (so a handler can reach
+  the instance and also call `setInput`); it returns `undefined` without a session or match.
+- **Disable/enable and DOM state.** `control.disable()` / `.enable()` keeps the typed value (disable
+  preserves, re-enable restores) and Angular syncs the disabled state into the child input; the
+  hidden sibling is omitted from `NgxFormService.getFormData` (and therefore from the submit
+  payload) while disabled. The crud-field wrapper's `disabled` input (`formFieldTheme.disabled`
+  styling) is not flipped by `control.disable()`: if that wrapper class matters, also call
+  `component.findComponent('street')?.setInput('disabled', hidden)`. Both toggle directions are
+  proven by `src/lib/engine/contract/node-change-dispatch-contract.spec.ts`.
+- **Follow-up.** Automatic `showWhen` / `hiddenWhen` binding lands with ui-decorators
+  TICKET-14-12-2026-01; `visibility` remains the single mechanism.

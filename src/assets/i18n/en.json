@@ -71,7 +71,8 @@
       "classes": "Classes (@uihandlers)",
       "property": "Property (@uionrender)",
       "route": "Route override",
-      "children": "Children (@uichild)"
+      "children": "Children (@uichild)",
+      "visibility": "Switch-driven visibility"
     },
     "render_hook_demo": "Render hook demo",
     "scrum": "Scrum",
@@ -548,6 +549,11 @@
     "multiInput_label": "Multi input",
     "multiInput_placeholder": "Type a value",
     "multiInput_hint": "Optional list of values, up to 5."
+  },
+  "visibilityDemo": {
+    "hasAddress": "Has address",
+    "street": "Street",
+    "city": "City"
   },
   "demo": {
     "handlerForms": {

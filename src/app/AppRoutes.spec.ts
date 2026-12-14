@@ -319,7 +319,8 @@ describe('AppRoutes — login variants', () => {
     // (`BuilderDashboardModel` loader).
     // 29: plus /dashboard, now a lazy model route (`DashboardLayout` loader, TICKET-08-12-2026-02).
     // 28: minus calendar-model, whose route was removed.
-    expect(declaredLoaders.size).toBe(28);
+    // 29: plus /handlers/visibility (`SiblingVisibilityDemoModel` loader, TICKET-14-12-2026-11).
+    expect(declaredLoaders.size).toBe(29);
     expect(lazyRoutes).toHaveLength(declaredLoaders.size);
 
     for (const { fullPath, route } of lazyRoutes) {
