@@ -17,10 +17,13 @@ import {
   ValidationKeys,
   Validator,
 } from '@decaf-ts/decorator-validation';
-import { FieldProperties, HTML5InputTypes, parseValueByType, UIFunctionLike, UIKeys } from '@decaf-ts/ui-decorators';
+import { FieldProperties, HTML5InputTypes, UIFunctionLike, UIKeys } from '@decaf-ts/ui-decorators';
 import { patternValidators } from './constants';
 import { getLogger } from './helpers';
 
+// TEMPORARY (BUG-14-12-2026-05): parseValueByType is a local copy with the month fix. Switch back to
+// importing it from '@decaf-ts/ui-decorators' once this branch is merged into main and ui-decorators ships the updated function.
+import { parseValueByType } from '../engine/uidecorators';
 import { NgxRenderingEngine } from '../engine/NgxRenderingEngine';
 import type { ComparisonValidationKey, KeyValue } from './types';
 

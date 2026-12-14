@@ -428,6 +428,22 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
   }
 
   /**
+   * @description Translates a field type between the model side and the view side.
+   * @summary Delegates to `RenderingEngine.translate`, except for the `month` HTML input type on the
+   * model side (`toView = false`): it maps to `date`, so the generic type validation expects the
+   * `Date` that the parser now produces for `month` values (BUG-14-12-2026-05).
+   * TEMPORARY (BUG-14-12-2026-05): move the `month` mapping to `@decaf-ts/ui-decorators` as soon as
+   * this branch is merged into main; then revert this override to the package call (delete it).
+   * @param {string} key - The type to translate.
+   * @param {boolean} [toView=true] - Direction of translation (true for model to view, false for view to model).
+   * @return {string} The translated type.
+   */
+  override translate(key: string, toView: boolean = true): string {
+    if (!toView && key === HTML5InputTypes.MONTH) return super.translate(HTML5InputTypes.DATE, false);
+    return super.translate(key, toView);
+  }
+
+  /**
    * @description Creates, prepares and presents a modal component.
    * @summary Resolves the modal class through the `@Dynamic` registry by the `'ngx-decaf-modal'`
    * selector (no static import of the modal component: decoration-time registration must not sit

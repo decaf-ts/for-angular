@@ -10,3 +10,4 @@ export * from './decorators';
 export * from './interfaces';
 export * from './readers';
 export * from './types';
+export * from './utils';
