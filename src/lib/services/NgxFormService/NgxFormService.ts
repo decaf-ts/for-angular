@@ -458,7 +458,8 @@ export class NgxFormService {
    * @param {FormGroup} formGroup - The FormGroup to extract data from
    * @param {Model} [model] - Model instance the form renders; its declared property types drive the
    * checkbox coercion (`String` -> string, `Boolean` -> boolean). Nested groups receive the nested model.
-   * @return {Record<string, unknown>} An object containing the processed form data with proper type conversions
+   * @return {Record<string, unknown>} An object containing the processed form data with proper type conversions;
+   * a cleared `date` / `datetime-local` control (blank string) maps to `undefined`, never an Invalid Date
    * @mermaid
    * sequenceDiagram
    *   participant C as Component
@@ -593,7 +594,8 @@ export class NgxFormService {
             break;
           case HTML5InputTypes.DATE:
           case HTML5InputTypes.DATETIME_LOCAL:
-            value = typeof value === Primitives.STRING ? dateFromString(value) : value;
+            // A cleared optional date is '' or blank: send no value instead of an Invalid Date.
+            if (typeof value === Primitives.STRING) value = value.trim() ? dateFromString(value) : undefined;
             break;
           default:
             value = typeof value === 'string' ? value.trim() : value;
