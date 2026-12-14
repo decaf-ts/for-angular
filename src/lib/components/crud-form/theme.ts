@@ -51,3 +51,14 @@ export const crudFormTheme = {
     none: '',
   },
 } as const satisfies ICrudFormTheme;
+
+/**
+ * @description Base class applied to the crud form root element, always rendered.
+ * @summary Caller classes provided through the inherited `className` input are appended to this
+ * slot, mirroring the list component contract. The root wraps every rendering branch (the card,
+ * the fullscreen container and the read/delete section), so `className` stays present in every
+ * operation and layout. Child fields never receive the caller class.
+ * @const CrudFormComponentClass
+ * @memberOf module:lib/components/crud-form/theme
+ */
+export const CrudFormComponentClass = 'dcf-crud-form-component';

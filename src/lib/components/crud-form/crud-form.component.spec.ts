@@ -940,10 +940,7 @@ describe('DcfCrudFormComponent', () => {
      */
     function rootEl(): HTMLElement {
       const roots = fixture.nativeElement.querySelectorAll('.dcf-crud-form-component');
-      expect(
-        roots.length,
-        'expected exactly one .dcf-crud-form-component element (the always-rendered root)'
-      ).toBe(1);
+      expect(roots.length, 'expected exactly one .dcf-crud-form-component element (the always-rendered root)').toBe(1);
       return roots[0] as HTMLElement;
     }
 
@@ -960,27 +957,21 @@ describe('DcfCrudFormComponent', () => {
       fixture.componentRef.setInput('className', 'custom-form');
       fixture.detectChanges();
       expect(component.elementClass).toBe(`${CrudFormComponentClass} custom-form`);
-      expect(Array.from(rootEl().classList).sort()).toEqual(
-        ['custom-form', CrudFormComponentClass].sort()
-      );
+      expect(Array.from(rootEl().classList).sort()).toEqual(['custom-form', CrudFormComponentClass].sort());
     });
 
     it('keeps both classes on the root with fullscreen', () => {
       fixture.componentRef.setInput('className', 'custom-form');
       fixture.componentRef.setInput('fullscreen', true);
       fixture.detectChanges();
-      expect(Array.from(rootEl().classList).sort()).toEqual(
-        ['custom-form', CrudFormComponentClass].sort()
-      );
+      expect(Array.from(rootEl().classList).sort()).toEqual(['custom-form', CrudFormComponentClass].sort());
     });
 
     it('keeps both classes on the root in the read branch', () => {
       fixture.componentRef.setInput('className', 'custom-form');
       fixture.componentRef.setInput('operation', 'read');
       fixture.detectChanges();
-      expect(Array.from(rootEl().classList).sort()).toEqual(
-        ['custom-form', CrudFormComponentClass].sort()
-      );
+      expect(Array.from(rootEl().classList).sort()).toEqual(['custom-form', CrudFormComponentClass].sort());
     });
   });
 });

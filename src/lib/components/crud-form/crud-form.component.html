@@ -1,14 +1,16 @@
-@if (fullscreen()) {
-  <ngx-decaf-container [fullscreen]="true">
+<div [class]="elementClass">
+  @if (fullscreen()) {
+    <ngx-decaf-container [fullscreen]="true">
+      <ngx-decaf-card [size]="card()">
+        <ng-container [ngTemplateOutlet]="formBody" />
+      </ngx-decaf-card>
+    </ngx-decaf-container>
+  } @else {
     <ngx-decaf-card [size]="card()">
       <ng-container [ngTemplateOutlet]="formBody" />
     </ngx-decaf-card>
-  </ngx-decaf-container>
-} @else {
-  <ngx-decaf-card [size]="card()">
-    <ng-container [ngTemplateOutlet]="formBody" />
-  </ngx-decaf-card>
-}
+  }
+</div>
 
 <!-- one template so the single ng-content is declared once for both wrappers -->
 <ng-template #formBody>

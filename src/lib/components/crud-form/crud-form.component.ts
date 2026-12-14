@@ -39,7 +39,7 @@ import { DcfIconComponent } from '../icon/icon.component';
 import { DcfCrudFieldComponent } from '../crud-field/crud-field.component';
 import { DcfLayoutComponent } from '../layout/layout.component';
 import type { ICrudFormTheme } from './theme';
-import { crudFormTheme } from './theme';
+import { CrudFormComponentClass, crudFormTheme } from './theme';
 import { FORM_LAYOUT_GRID_GAPS } from '../../shared/constants';
 import type { ElementColor, ElementFill, FormLayoutGap, LayoutGridGap } from '../../shared/types';
 import type { ButtonExpand } from '../button/theme';
@@ -88,6 +88,18 @@ export class DcfCrudFormComponent extends DcfFormDirective implements OnChanges,
    */
   protected override get theme(): ICrudFormTheme {
     return crudFormTheme;
+  }
+
+  /**
+   * @description Resolves the class list applied to the crud form root element.
+   * @summary Combines the crud form base class with the caller's `className`. Deliberately a
+   * getter: the `[class]` styling binding does not unwrap signal values. The root wraps every
+   * rendering branch (card, fullscreen container, read and delete section), so `className` never
+   * disappears.
+   * @return {string} The classes applied to the always-rendered crud form root.
+   */
+  override get elementClass(): string {
+    return `${CrudFormComponentClass} ${this.className()}`.trim();
   }
 
   /**

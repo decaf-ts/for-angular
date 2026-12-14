@@ -25,6 +25,7 @@ rendering via `@Dynamic()` — the renderer instantiates it for `@form()` decora
        buttons.delete renders only on the read/delete branch with a model id;
        buttons.secondary adds one more handler-driven action beside submit (create/update only) -->
   [showCancelButton]="true"     <!-- back/clear button; unset by default (button renders) -->
+  [className]="'my-form'"      <!-- appended to the always-rendered root (dcf-crud-form-component) -->
   [target]="'_self'"            <!-- native form target -->
   [isModalChild]="false"
   [card]="'blank'"              <!-- CardSize of the wrapping card; default blank -->
@@ -156,7 +157,11 @@ linked model's own `@uilayout`. Proof: `src/lib/engine/contract/child-model-cont
 3. **Spacing is per grid** (TICKET-08-12-2026-02, 2026-12-10): do not reintroduce
    descendant spacing rules on `ngx-decaf-col` or a global `ngx-decaf-renderer > * > div`
    reset in the layout stylesheet; spacing comes from this component's `gap`.
-4. Invalid submit needs `appRef.tick()` — zoneless `markAsTouched` alone never
+4. **Root carries `className` in every branch**: the root `div` (`dcf-crud-form-component`) wraps
+   the card, the fullscreen container and the read/delete section; `className` is applied there
+   and never forwarded to child fields. Do not move the binding onto `<form>`/`<section>`, which
+   exist only in one branch.
+5. Invalid submit needs `appRef.tick()` — zoneless `markAsTouched` alone never
    re-renders engine-materialized fields.
 
 ## Testing
