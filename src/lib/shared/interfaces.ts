@@ -895,10 +895,13 @@ export interface ICrudFormSecondaryContext {
 }
 
 /**
- * @description Handler-writable options entry for a crud-form field.
+ * @description Options entry for a crud-form field, also accepted by `ngx-decaf-crud-field`'s `options` input.
  * @summary Either a ready options array or a resolver the field invokes on init and re-invokes
- * whenever a handler writes a new function reference. Joined by the field's `name()` through
- * the field-options registry a crud-form publishes to its render session.
+ * whenever a new function reference becomes its source. Joined by the field's `name()` through
+ * the field-options registry a crud-form publishes to its render session, which takes precedence
+ * over the options declared on the field itself. The same value shape is accepted directly by
+ * `ngx-decaf-crud-field`'s `options` input, from a decorated model `@uielement` prop
+ * (`options: () => Promise.resolve([...])`) or a template binding, with no crud-form required.
  * @typeDef CrudFormFieldOptions
  * @memberOf module:lib/shared/interfaces
  */

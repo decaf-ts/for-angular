@@ -98,13 +98,19 @@ export class DcfCrudFieldComponent extends DcfFormFieldDirective implements OnIn
   constructor() {
     super();
     effect(() => this.seedCheckedCheckboxOptions());
-    effect(() => this.loadRegistryOptions());
+    effect(() => this.loadOptions());
   }
 
   /**
-   * @description Selectable options for selector fields like radio.
+   * @description Selectable options for selector fields like radio, select, multi-select and checkbox.
+   * @summary Accepts a ready array or an async resolver (`() => Promise<InputOption[]>`), the same
+   * shape as a field-options registry entry. A decorated model declares it on the `@uielement`
+   * props (`options: () => Promise.resolve(...)`), and a template binding can pass it directly.
+   * The resolver is invoked on init and re-invoked only when a NEW function reference is written;
+   * a rejected resolver keeps the static fallback (array) or no options and never throws. A
+   * matching crud-form registry entry (joined by `name()`) takes precedence over this input.
    */
-  readonly options = input<InputOption[] | undefined>(undefined);
+  readonly options = input<CrudFormFieldOptions | undefined>(undefined);
 
   /**
    * @description Registry reference received as a definition prop from the hosting crud-form.
@@ -135,21 +141,33 @@ export class DcfCrudFieldComponent extends DcfFormFieldDirective implements OnIn
   });
 
   /**
-   * @description Options resolved from the joined registry entry.
-   * @summary Array entries apply immediately; resolver entries apply when their promise settles.
-   * `undefined` keeps the static {@link DcfCrudFieldComponent.options} input as the
-   * initial/fallback source.
+   * @description The single options source of the field.
+   * @summary The joined registry entry when one matches `name()`, otherwise the declared
+   * {@link DcfCrudFieldComponent.options} input. Either may be an array or a resolver.
    */
-  protected readonly registryOptions = signal<InputOption[] | undefined>(undefined);
+  protected readonly optionsSource = computed<CrudFormFieldOptions | undefined>(
+    () => this.registryEntry() ?? this.options()
+  );
+
+  /**
+   * @description Options produced by the resolver of the current source once it settles.
+   * @summary Set only by {@link DcfCrudFieldComponent.loadOptions} for a resolver source;
+   * `undefined` while the resolver is pending, rejected or when the source is an array.
+   */
+  protected readonly resolvedOptions = signal<InputOption[] | undefined>(undefined);
 
   /**
    * @description Effective options forwarded to the dispatched selector children.
-   * @summary The registry entry wins once resolved (array immediately, resolver when settled);
-   * while absent or still pending, the static `options` input stays the fallback.
+   * @summary An array source applies immediately. A resolver source applies when it settles.
+   * While a resolver is pending or rejected, the declared static `options` array (if any) stays
+   * visible as the fallback. Never a function: selectors always receive an array or `undefined`.
    */
-  protected readonly effectiveOptions = computed<InputOption[] | undefined>(
-    () => this.registryOptions() ?? this.options()
-  );
+  protected readonly effectiveOptions = computed<InputOption[] | undefined>(() => {
+    const source = this.optionsSource();
+    if (Array.isArray(source)) return source;
+    const declared = this.options();
+    return this.resolvedOptions() ?? (Array.isArray(declared) ? declared : undefined);
+  });
 
   /**
    * @description Visual mode of the drawn radio control, forwarded to the dispatched
@@ -328,31 +346,27 @@ export class DcfCrudFieldComponent extends DcfFormFieldDirective implements OnIn
   }
 
   /**
-   * @description Applies the joined registry entry to {@link DcfCrudFieldComponent.registryOptions}.
-   * @summary Runs in an effect: an array entry applies immediately; a resolver entry is invoked
-   * and re-invoked whenever a handler writes a NEW function reference (rewriting the same
-   * reference does not re-trigger); a removed entry clears the resolution so the static
-   * `options` input falls back. A rejected resolver keeps the fallback; a stale resolution
-   * (the entry changed while loading) is dropped.
+   * @description Resolves the current options source into {@link DcfCrudFieldComponent.resolvedOptions}.
+   * @summary Runs in an effect over {@link DcfCrudFieldComponent.optionsSource}. A resolver source
+   * is invoked; it is invoked again only when a NEW function reference becomes the source (the same
+   * reference written again does not re-trigger). Any source change first clears the previous
+   * resolution, so a removed registry entry falls back to the declared options. An array source
+   * needs no resolution (read directly by {@link DcfCrudFieldComponent.effectiveOptions}). A
+   * rejected resolver keeps the fallback and never throws; a settlement for a source that is no
+   * longer current (or after destruction) is dropped.
    * @return {void}
    */
-  private loadRegistryOptions(): void {
-    const entry = this.registryEntry();
-    if (!entry) {
-      this.registryOptions.set(undefined);
-      return;
-    }
-    if (typeof entry !== 'function') {
-      this.registryOptions.set(entry);
-      return;
-    }
-    void entry()
+  private loadOptions(): void {
+    const source = this.optionsSource();
+    this.resolvedOptions.set(undefined);
+    if (typeof source !== 'function') return;
+    void source()
       .then((resolved) => {
         if (this.isDestroyed) return;
-        if (untracked(() => this.registryEntry()) !== entry) return;
-        this.registryOptions.set(resolved);
+        if (untracked(() => this.optionsSource()) !== source) return;
+        this.resolvedOptions.set(resolved);
       })
-      // a rejected resolver keeps the static options fallback
+      // a rejected resolver keeps the fallback (static array when declared, otherwise none)
       .catch(() => undefined);
   }
 

@@ -23,7 +23,7 @@ Usually rendered by the engine rather than by hand; direct use looks like:
   [path]="'child.propName'"    <!-- dot-notated control lookup path; overrides name -->
   [type]="'password'"          <!-- text | pin | password | textarea | radio | select | checkbox | file -->
   [parentForm]="group"         <!-- or explicit parent FormGroup/FormControl -->
-  [options]="options"          <!-- radio/select/checkbox choices -->
+  [options]="options"          <!-- radio/select/checkbox choices: CrudFormFieldOptions = array | () => Promise<array> -->
   [multiple]="false"           <!-- select -> multi-select, file -> file-upload -->
   [switcher]="false"          <!-- checkbox -> toggle-switch appearance; default false keeps the box -->
   [length]="4"                 <!-- pin boxes; default 4 -->
@@ -68,6 +68,18 @@ unwrapped elements' hint, keeping the `dcf-input-helper` hook.
   seed the initial selection; standalone checkboxes keep boolean values.
 - `switcher` is forwarded to the dispatched `ngx-decaf-checkbox` (toggle-switch appearance);
   it is ignored by the other types. Default `false`.
+- `options` accepts a ready array or an async resolver (`CrudFormFieldOptions`). A decorated
+  model declares it on the field's `@uielement` props (`options: () => Promise.resolve([...])`),
+  and a direct template binding passes it the same way. This works on engine-rendered fields
+  with no crud-form and no session (`hydrate` forwards the function prop unchanged).
+- Options source precedence: ONE source, `registryEntry() ?? options()`. A matching crud-form
+  registry entry (below) wins; otherwise the declared `options` applies. Removing the registry
+  entry falls back to the declared options, which re-resolve when they are a resolver. An array
+  source applies immediately; a resolver source applies when it settles and is re-invoked only
+  when a NEW function reference becomes the source. While a resolver is pending or rejected the
+  declared static array (if any) stays visible; with no array, no options are forwarded. A
+  rejected resolver never throws. A settlement for a source that is no longer current, or after
+  the field is destroyed, is dropped. Selectors always receive an array, never the function.
 - Field-options registry join: the hosting crud-form publishes its writable `fieldOptions`
   registry (`Record<name, CrudFormFieldOptions>`) through TWO channels — the render session
   globals (`fieldOptionsRegistry`, the registry SIGNAL reference, read through this field's own
@@ -125,12 +137,13 @@ unwrapped elements' hint, keeping the `dcf-input-helper` hook.
    the cached `errorMessage` first (it showed "required" after the value started violating
    `max`). Spec: "shows the error and the helper together while invalid" and "replaces the
    message when the failing validator changes".
-5. **Registry options replace the whole list once resolved** (TICKET-14-12-2026-05):
-   a `fieldOptionsRegistry` entry for this field's `name()` swaps the forwarded options in —
-   the static `options` input only shows while no entry matched or a resolver is still
-   pending. Rewriting the SAME resolver function reference does not re-trigger the load;
-   the handler must write a new function (or an array) to re-run it. Spec:
-   `field-options registry contract` in `crud-field.component.spec.ts`.
+5. **Options replace the whole list once resolved** (TICKET-14-12-2026-05, TICKET-14-12-2026-15):
+   a `fieldOptionsRegistry` entry for this field's `name()` swaps the forwarded options in and
+   beats the model-declared `options` — the declared `options` only show while no entry matched
+   or a resolver is still pending. Rewriting the SAME resolver function reference does not
+   re-trigger the load; the handler (or the model) must write a new function (or an array) to
+   re-run it. Specs: `field-options registry contract` and `model-declared options contract`
+   in `crud-field.component.spec.ts`.
 
 ## Testing
 
