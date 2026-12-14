@@ -297,6 +297,20 @@ describe('HarnessBoardPage', () => {
     expect(root.querySelector('[data-testid="board-action-in_review"]')).not.toBeNull();
   });
 
+  it('renders an em dash for a non-finite updatedAt instead of a NaN relative time', () => {
+    const task = taskView({ id: 'task-stale', title: 'Broken clock', status: 'todo', updatedAt: Number.NaN });
+    api.board.mockReturnValue(of(boardView([boardColumn('todo', ['todo'], [task])])));
+
+    const fixture = mount();
+    const root = harnessRoot(fixture);
+    const card = root.querySelector('[data-testid="board-card-task-stale"]');
+
+    expect(card).not.toBeNull();
+    const meta = normalizeText(card?.textContent);
+    expect(meta).toContain('—');
+    expect(meta).not.toContain('NaN');
+  });
+
   it('keeps the transition-button testids for every status', () => {
     const cases: Array<[TaskView['status'], string]> = [
       ['backlog', 'board-action-todo'],

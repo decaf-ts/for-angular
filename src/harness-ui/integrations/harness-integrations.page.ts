@@ -693,15 +693,22 @@ const RECENT_SYNC: readonly SyncEventRow[] = [
         display: flex;
         flex-direction: column;
         gap: 1px;
+        flex: 1;
         min-width: 0;
       }
       .integrations__item-name {
         font-size: 12.5px;
         font-weight: 650;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
       .integrations__item-meta {
         font-size: 10.5px;
         color: var(--dcf-alias-text-tertiary, GrayText);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
       .integrations__pill {
         display: inline-flex;
@@ -746,10 +753,12 @@ const RECENT_SYNC: readonly SyncEventRow[] = [
         flex-direction: column;
         background: var(--dcf-alias-surface-layer-1, Canvas);
         overflow: hidden;
+        overflow-x: auto;
       }
       .integrations__topbar {
         display: flex;
         align-items: center;
+        flex-wrap: wrap;
         gap: 10px;
         padding: 10px 16px;
         border-block-end: 1px solid var(--dcf-alias-border-default, transparent);
@@ -1052,10 +1061,6 @@ const RECENT_SYNC: readonly SyncEventRow[] = [
         }
       }
       @media (max-width: 600px) {
-        .integrations__topbar {
-          flex-wrap: wrap;
-          row-gap: 6px;
-        }
         .integrations__spacer {
           display: none;
         }

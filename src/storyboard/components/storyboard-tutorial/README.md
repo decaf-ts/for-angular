@@ -104,8 +104,13 @@ destroyed; the next host instance resumes the same step.
 - **ViewEncapsulation is None** on the component: the `__target--*` classes land on whitelisted
   page elements OUTSIDE the host, which scoped styles can never match. All rules are namespaced
   under `dcf-storyboard-tutorial*` hooks to avoid leaking.
+- **Dark selectors are an exception to the styling skill**: `:host-context(.dcf-palette-dark)`
+  is inert under `ViewEncapsulation.None` (the host moves to `document.body`, so no scoped rule
+  can match the `<html>` palette class anyway), so the component SCSS uses the global
+  `:root.dcf-palette-dark` selector instead — the one sanctioned deviation from
+  `decaf-angular-styling`'s `:host-context` rule.
 - **Upstream styling is not ported**: the SCSS is rebuilt on Tailwind tokens
-  (`color-mix` over `var(--color-gray-*)`, dark via `:host-context(.dcf-palette-dark)`).
+  (`color-mix` over `var(--color-gray-*)`; dark via the `:root.dcf-palette-dark` exception above).
 - **Import paths**: hook class constants live in `theme.ts` (not `types.ts`);
   `TUTORIAL_ACTIVE_CLASS` and the fade/highlight/bubble classes are re-exported there under their
   upstream names.

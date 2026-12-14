@@ -18,7 +18,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TITLE = re.compile(
     r"^\s*(?:it|test)(?:\.each\s*(?:\(.*?\))?)?\s*\(\s*(['\"`])((?:\\.|(?!\1).)*)\1", re.M
 )
-OFF = re.compile(r"\b(?:it|test|describe)\.(?:skip|only|todo)\b|\b(?:xit|xdescribe|fit|fdescribe)\s*\(")
+OFF = re.compile(
+    r"\b(?:it|test|describe)\.(?:skip|only|todo|fails?|failing)\b|\b(?:xit|xdescribe|fit|fdescribe)\s*\("
+)
 
 
 def git(*args, cwd="."):
@@ -103,19 +105,27 @@ def ported_titles(prefixes):
 
 def no_test_lost(_):
     bad, allowed = [], exceptions()
-    off_base = off_now = 0
-    for path in git("ls-tree", "-r", "--name-only", BASE).splitlines():
+    base_paths = set(git("ls-tree", "-r", "--name-only", BASE).splitlines())
+    for path in sorted(base_paths):
         if not re.search(r"\.spec\.(ts|mjs)$", path):
             continue
         before = show(BASE, path)
-        off_base += len(OFF.findall(before))
         lost = titles(before) - titles(read(path))
         bad += [f"{path}: test removed: {t}" for t in lost if (path, t) not in allowed]
+    # An off marker (skip/only/todo/fails/failing) may exist only where the reference had
+    # one too: at BASE for our own files, or in the upstream NEW tree for ported files.
     for path in git("ls-files", "--cached", "--others", "--exclude-standard").splitlines():
-        if re.search(r"\.spec\.(ts|mjs)$", path):
-            off_now += len(OFF.findall(read(path)))
-    if off_now > off_base:
-        bad.append(f"skip/only/todo markers grew from {off_base} to {off_now}")
+        if not re.search(r"\.spec\.(ts|mjs)$", path):
+            continue
+        ours = len(OFF.findall(read(path)))
+        ref = 0
+        if path in base_paths:
+            ref = max(ref, len(OFF.findall(show(BASE, path))))
+        upstream = show(NEW, path, UPSTREAM)
+        if upstream:
+            ref = max(ref, len(OFF.findall(upstream)))
+        if ours > ref:
+            bad.append(f"{path}: {ours} off markers, reference allows {ref}")
     return bad
 
 

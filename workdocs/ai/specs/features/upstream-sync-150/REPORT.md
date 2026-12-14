@@ -97,6 +97,74 @@ for the 25 temporary stories, plus `c7-composer-focus-1440-light.png`, `c7-compo
 `c11-storyboard-spotlight-1440-light.png`, `c11-storyboard-spotlight-1440-dark.png`. The temporary story
 file was deleted before the final `storybook:build`; screenshots are untracked.
 
+## Fix round 1 (2026-12-13)
+
+Takeover of a stopped implementer. Its uncommitted tree was audited first: the `port-check.py`
+rewrite had DELETED the whole script body (only the header, TITLE and an extended OFF regex
+survived) — the body was restored from HEAD and the OFF extension re-applied properly; the
+`relativeTime` guard referenced an invented catalog key (`harness.board.time.unknown`, absent
+from en/pt) and was changed to the `—` placeholder; the integrations fix was a single
+`overflow-x: auto` line and was completed.
+
+Findings:
+
+- **H1** — fixed. `relativeTime` guards a non-finite `updatedAt` and returns `—` (the same
+  fallback `formatTime` uses); spec `renders an em dash for a non-finite updatedAt instead of a
+  NaN relative time` added to `harness-board-page.component.spec.ts`. NO catalog copy was
+  invented. The consumer-keys contract is filed as
+  `workdocs/ai/artifacts/TICKET-13-12-2026-03-harness-user-visible-strings-need-the-co.md`
+  (141 keys, dynamic prefixes included) and documented in the new `src/harness-ui/README.md`.
+  The walk fixtures satisfy `TaskView` (finite `updatedAt`, defined `source`); the raw keys and
+  `updated NaNd ago` from the first walk are gone in the new evidence.
+- **H2** — fixed. `.integrations__topbar` wraps unconditionally (the 600px-only query made
+  everything above it clip); provider row text ellipsizes (`__item-text` gets `flex: 1`,
+  `__item-name`/`__item-meta` get ellipsis). Verified in the new evidence: no horizontal
+  overflow at 1440, no text/pill overlap at 390.
+- **H3** — fixed. The temporary story was rebuilt with populated fixtures for board,
+  integrations, workspace-session, providers, runners, evals, eval run, eval results,
+  agent hierarchy and the plan table; the plan-table fixture supplies `HarnessPlanStep.label`,
+  so all four step rows render real labels.
+- **M1** — filed as `workdocs/ai/artifacts/TICKET-13-12-2026-02-eval-loading-and-error-states-render-not.md`
+  (implementing the renderers stays open there). `port-check.py` counts `it.fails`/`it.failing`
+  as off markers and allows a file's count up to its reference count (base for own files,
+  upstream `3a43bc5f` for ported ones), so the five faithful eval tests are visible to the gate
+  without failing it.
+- **Artifacts** — the takeover's `BUG-14-01-2027-01`/`TICKET-14-01-2027-01` were wrong-day
+  duplicates of the same M1 finding; both deleted, replaced by the two `13-12-2026` tickets
+  above (next free NN per day per type, ids fixed inside).
+- **M2** — SKIPPED by owner decision ("nao precisa dos screenshots, pula isso dessa vez",
+  relayed by the orchestrator 2026-12-13). No BEFORE screenshots exist for this round; the
+  worktree at `7481adc7` was prepared and then removed unused.
+- **L1** — rejected (the four truncated subjects are in history; new commits keep full
+  subjects). **L2** — recorded: `loadSessions` still swallows its failure (upstream parity, not
+  changed in a sync spec). **M3** — rejected (this harness exposes no token telemetry; nothing
+  to report).
+- **L3** — the `:root.dcf-palette-dark` / `ViewEncapsulation.None` exception is documented in
+  `src/storyboard/components/storyboard-tutorial/README.md`.
+- **L4** — recorded and corrected here: `evidence/` holds exactly 107 PNGs; 36 belong to this
+  fix round (listed below); the flagged first-walk shots of board, integrations,
+  workspace-session, runners, providers, evals, agent hierarchy and the plan table were
+  replaced in place; `c21-board-1440-light.png` still duplicates `board-1440-light.png`
+  byte-for-byte (left as found).
+
+Visual verification (done BEFORE the owner's skip order reached this session; the AFTER walk
+only): board, integrations, workspace-session, providers, runners and evals at 1440 and 390,
+light and dark; eval run, eval results and the plan table at 1440, light and dark; agent
+hierarchy at 1440 and 390, light and dark; keyboard walks for the board (`board-new-task`
+focus) and the integrations provider list, both 1440 light — `keyboard-*.png` in `evidence/`.
+Every shot was probed in-page first: zero raw `harness.*` keys (case-insensitive), zero `NaN`.
+BEFORE shots and any further re-shoots were NOT done (owner decision above).
+
+Gates re-run this round: every `port-check.py` mode (`i18n`, `titles` for all eight prefix
+groups, `no-test-lost`, `exports`, `renames`, `deps`, `hygiene`) exits 0; scoped
+`npm run test:fast` (board + integrations + plan-table specs) 3 files, 40 tests, exit 0;
+`./node_modules/.bin/tsc -p tsconfig.spec.json --noEmit` and
+`./node_modules/.bin/tsc -p tsconfig.lib.json --noEmit --sourceMap` exit 0. Note: bare
+`npx tsc` resolves a TypeScript that rejects the repo's `ignoreDeprecations` value — use the
+workspace binary. No `build:lib` (no export or packaging change); the temporary story was
+deleted and the dev storybook servers this round started were stopped, so `storybook:build`
+would only re-prove the untouched tree.
+
 ## Tokens
 - Implementer: not available
 

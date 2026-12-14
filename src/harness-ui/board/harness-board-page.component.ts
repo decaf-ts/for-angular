@@ -1298,6 +1298,7 @@ export class HarnessBoardPage {
   }
 
   relativeTime(value: number): string {
+    if (!Number.isFinite(value)) return '—';
     const delta = Math.max(0, Date.now() - value);
     const minutes = Math.floor(delta / 60000);
     if (minutes < 1) return this.translate.instant('harness.board.time.now');
