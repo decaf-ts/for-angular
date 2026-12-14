@@ -310,7 +310,34 @@ describe('NgxFormService', () => {
     });
   });
 
-  describe('validators from component properties', () => {
+  describe('date payload shape', () => {
+  it('omits a cleared optional date and keeps a filled one as a valid Date', () => {
+    addField('spec-blank-date', {
+      name: 'due',
+      path: 'due',
+      type: HTML5InputTypes.DATE,
+      format: 'yyyy-MM-dd',
+      value: '2026-01-15',
+    });
+    // The user clears the date input: the native value is ''. setValue() would also run the
+    // type validator, which throws for '' (ValidatorFactory, out of this change), so set the value raw.
+    Object.assign(getForm('spec-blank-date').get('due') as FormControl, { value: '' });
+    addField('spec-blank-date', {
+      name: 'issued',
+      path: 'issued',
+      type: HTML5InputTypes.DATE,
+      format: 'yyyy-MM-dd',
+      value: '2026-01-15',
+    });
+
+    const payload = NgxFormService.getFormData(getForm('spec-blank-date') as FormGroup);
+    expect(payload['due']).toBeUndefined();
+    expect(payload['issued']).toBeInstanceOf(Date);
+    expect(Number.isNaN((payload['issued'] as Date).getTime())).toBe(false);
+  });
+});
+
+describe('validators from component properties', () => {
     it('does not register a required validator for an explicit required: false', () => {
       const control = controlFor({
         name: 'n',
