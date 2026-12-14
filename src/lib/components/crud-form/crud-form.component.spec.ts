@@ -17,7 +17,7 @@ import { NgxFormService } from '../../services/NgxFormService/NgxFormService';
 import type { RenderDefinition } from '../../engine/types';
 import type { ICrudFormSecondaryContext } from '../../shared/interfaces';
 import { DcfCrudFormComponent } from './crud-form.component';
-import { crudFormTheme } from './theme';
+import { CrudFormComponentClass, crudFormTheme } from './theme';
 import { FORM_LAYOUT_GRID_GAPS, FormLayoutGaps } from '../../shared/constants';
 import type { ElementColor, ElementFill, FormLayoutGap } from '../../shared/types';
 import { buttonTheme } from '../button/theme';
@@ -929,6 +929,58 @@ describe('DcfCrudFormComponent', () => {
     await vi.waitFor(() => {
       fixture.detectChanges();
       expect(layout().flexMode()).toBe(false);
+    });
+  });
+
+  describe('elementClass / className root contract', () => {
+    /**
+     * @description Queries the always-rendered crud form root element.
+     * @summary Fails when the root is missing or when more than one element carries the slot class.
+     * @return {HTMLElement} The single `.dcf-crud-form-component` element.
+     */
+    function rootEl(): HTMLElement {
+      const roots = fixture.nativeElement.querySelectorAll('.dcf-crud-form-component');
+      expect(
+        roots.length,
+        'expected exactly one .dcf-crud-form-component element (the always-rendered root)'
+      ).toBe(1);
+      return roots[0] as HTMLElement;
+    }
+
+    it('publishes the root slot', () => {
+      expect(CrudFormComponentClass).toBe('dcf-crud-form-component');
+    });
+
+    it('renders exactly one root element in the default card branch', () => {
+      fixture.detectChanges();
+      rootEl();
+    });
+
+    it('applies the caller className on the root next to the base slot', () => {
+      fixture.componentRef.setInput('className', 'custom-form');
+      fixture.detectChanges();
+      expect(component.elementClass).toBe(`${CrudFormComponentClass} custom-form`);
+      expect(Array.from(rootEl().classList).sort()).toEqual(
+        ['custom-form', CrudFormComponentClass].sort()
+      );
+    });
+
+    it('keeps both classes on the root with fullscreen', () => {
+      fixture.componentRef.setInput('className', 'custom-form');
+      fixture.componentRef.setInput('fullscreen', true);
+      fixture.detectChanges();
+      expect(Array.from(rootEl().classList).sort()).toEqual(
+        ['custom-form', CrudFormComponentClass].sort()
+      );
+    });
+
+    it('keeps both classes on the root in the read branch', () => {
+      fixture.componentRef.setInput('className', 'custom-form');
+      fixture.componentRef.setInput('operation', 'read');
+      fixture.detectChanges();
+      expect(Array.from(rootEl().classList).sort()).toEqual(
+        ['custom-form', CrudFormComponentClass].sort()
+      );
     });
   });
 });
