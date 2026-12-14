@@ -289,6 +289,8 @@ workdocs/ai/project/instructions.md
 
 # Proof screenshots stay on disk only (owner rule 2026-12-12)
 workdocs/ai/reports/**/*.png
+workdocs/ai/reports/**/*.jpg
+workdocs/ai/reports/**/*.jpeg
 
 # Personal project instructions, local only
 workdocs/ai/project/instructions.md
