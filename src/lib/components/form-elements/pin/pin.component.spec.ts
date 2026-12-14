@@ -4,6 +4,7 @@
  * @summary Covers rendering, masking, keyboard and paste behavior, form integration, the confirm
  * step, the theme contract and the locale catalogs.
  */
+import { EnvironmentInjector } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
@@ -14,7 +15,10 @@ import libPt from '../../../i18n/data/pt.json';
 import { DCF_CRUD_FIELD_HOST } from '../../../shared/tokens';
 import type { InputChangeEventDetail, InputInputEventDetail } from '../../../directives/form-field/form-field.directive';
 import { NgxRenderingEngine } from '../../../engine/NgxRenderingEngine';
+import { DcfModalComponent } from '../modal/modal.component';
+import { ModalTestProviders } from '../modal/testing/theme';
 import { DcfPinComponent } from './pin.component';
+import { presentModalPin } from './pin-modal';
 import type { IPinCodeCompleteEvent } from './theme';
 import { pinTheme } from './theme';
 
@@ -384,5 +388,75 @@ describe('DcfPinComponent', () => {
       fixture.detectChanges();
       expectSlotRendered(pinTheme.mismatch);
     });
+  });
+});
+
+describe('presentModalPin and modal contract', () => {
+  beforeEach(async () => {
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({
+      providers: [...ModalTestProviders],
+      imports: [DcfModalComponent],
+    }).compileComponents();
+  });
+
+  afterEach(() => {
+    TestBed.resetTestingModule();
+    vi.restoreAllMocks();
+  });
+
+  it('presents ngx-decaf-pin inside ngx-decaf-modal with the modal-pin classes and simplified props', async () => {
+    const injector = TestBed.inject(EnvironmentInjector);
+    const fakeModal = { present: vi.fn() };
+    const created = {
+      create: vi.fn().mockResolvedValue(undefined),
+      modal: () => fakeModal,
+    };
+    const createSpy = vi.spyOn(NgxRenderingEngine, 'createComponent').mockReturnValue(created as never);
+    const props = {
+      length: 6,
+      mustConfirmCode: true,
+      reasonText: 'component.pin.intro',
+      reasonPosition: 'below' as const,
+      isCodeHidden: false,
+      onlyNumbers: true,
+      showIcon: true,
+      fill: 'solid' as const,
+    };
+
+    const modal = await presentModalPin(props, injector);
+
+    expect(modal).toBe(fakeModal);
+    expect(createSpy).toHaveBeenCalledTimes(1);
+    const [component, inputs, passedInjector] = createSpy.mock.calls[0] as unknown as [
+      unknown,
+      { tag: string; headerTransparent: boolean; className: string; globals: Record<string, unknown> },
+      EnvironmentInjector,
+    ];
+    expect(component).toBe(DcfModalComponent);
+    expect(passedInjector).toBe(injector);
+    expect(inputs.tag).toBe('ngx-decaf-pin');
+    expect(inputs.headerTransparent).toBe(true);
+    expect(inputs.className).toBe('dcf-modal-pin');
+    expect(inputs.globals).toMatchObject({ ...props, alert: false });
+    expect(created.create).toHaveBeenCalledWith({});
+  });
+
+  it('confirms the modal with the code when codeCompleteEvent carries data and ignores a data-less codeChangeEvent', async () => {
+    const host = TestBed.createComponent(DcfModalComponent);
+    host.detectChanges();
+    const modal = host.componentInstance;
+    const confirmSpy = vi.spyOn(modal, 'confirm').mockResolvedValue();
+    const cancelSpy = vi.spyOn(modal, 'cancel').mockResolvedValue();
+
+    await modal.handleEvent({ component: 'DcfPinComponent', name: 'codeChangeEvent', 0: '1' } as never);
+    expect(confirmSpy).not.toHaveBeenCalled();
+    expect(cancelSpy).not.toHaveBeenCalled();
+
+    const payload: IPinCodeCompleteEvent = { code: '1234', data: '1234' };
+    await modal.handleEvent({ component: 'DcfPinComponent', name: 'codeCompleteEvent', ...payload } as never);
+    expect(confirmSpy).toHaveBeenCalledTimes(1);
+    expect(confirmSpy.mock.calls[0][0]).toMatchObject({ data: '1234' });
+    expect(cancelSpy).not.toHaveBeenCalled();
   });
 });
