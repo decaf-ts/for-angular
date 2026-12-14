@@ -338,6 +338,68 @@ describe('NgxFormService', () => {
     });
   });
 
+  describe('date seed hardening (fromProps)', () => {
+    it('does not throw for a DATE seed without format and still registers a FormControl', () => {
+      const control = controlFor({
+        name: 'due',
+        type: HTML5InputTypes.DATE,
+        value: '2026-12-07',
+      });
+      expect(control).toBeInstanceOf(FormControl);
+      expect(control.value).toBe('2026-12-07');
+    });
+
+    it('seeds an invalid DATE format as empty instead of throwing', () => {
+      const control = controlFor({
+        name: 'due',
+        type: HTML5InputTypes.DATE,
+        format: 'DATE',
+        value: '2026-12-07',
+      });
+      expect(control).toBeInstanceOf(FormControl);
+      expect(control.value).toBeUndefined();
+    });
+
+    it('normalizes a Date seed without format to the local yyyy-MM-dd string', () => {
+      const seed = new Date(2026, 11, 7, 15, 30);
+      const control = controlFor({
+        name: 'due',
+        type: HTML5InputTypes.DATE,
+        value: seed,
+      });
+      expect(control.value).toBe('2026-12-07');
+    });
+
+    it('normalizes a Date seed on DATETIME_LOCAL to the local yyyy-MM-ddTHH:mm string', () => {
+      const seed = new Date(2026, 11, 7, 9, 5);
+      const control = controlFor({
+        name: 'at',
+        type: HTML5InputTypes.DATETIME_LOCAL,
+        value: seed,
+      });
+      expect(control.value).toBe('2026-12-07T09:05');
+    });
+
+    it('seeds an invalid Date as empty', () => {
+      const control = controlFor({
+        name: 'due',
+        type: HTML5InputTypes.DATE,
+        value: new Date('not-a-date'),
+      });
+      expect(control.value).toBeUndefined();
+    });
+
+    it('keeps an already normalized yyyy-MM-dd string unchanged with a matching format', () => {
+      const control = controlFor({
+        name: 'due',
+        type: HTML5InputTypes.DATE,
+        format: 'yyyy-MM-dd',
+        value: '2026-12-07',
+      });
+      expect(control.value).toBe('2026-12-07');
+    });
+  });
+
   describe('validators from component properties', () => {
     it('does not register a required validator for an explicit required: false', () => {
       const control = controlFor({
