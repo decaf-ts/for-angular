@@ -40,6 +40,7 @@ const meta: Meta<DcfImageComponent> = {
         src: '/assets/images/grid-image/image-01.svg',
         alt: 'Deterministic demo placeholder',
         className: '',
+        captionText: '',
       },
       argTypes: {
         src: {
@@ -57,6 +58,10 @@ const meta: Meta<DcfImageComponent> = {
         width: {
           control: 'number',
           description: 'Explicit pixel width (drops the fluid full-width class)',
+        },
+        captionText: {
+          control: 'text',
+          description: 'Caption rendered in a figcaption under the image (empty = no figure)',
         },
       },
     }
@@ -159,6 +164,52 @@ export const GridColumns: Story = {
             <ngx-decaf-image-grid [images]="images" [columns]="cols" />
           </div>
         }
+      </div>
+    `,
+  }),
+};
+
+/**
+ * @description Captioned single image.
+ * @summary With a caption the image is wrapped in a semantic `<figure>` and the text renders in a
+ * `<figcaption>` under it; the caption is consumer text, shown as written. The story arg is
+ * `captionText` so it never shadows the component's `caption` input.
+ */
+export const Captioned: Story = {
+  name: 'Caption',
+  args: {
+    src: '/assets/images/grid-image/image-01.svg',
+    alt: 'Placeholder with a caption',
+    captionText: 'Figure 1. A placeholder with a caption under it.',
+  },
+  render: (args) => ({
+    props: { ...args },
+    template: `
+      <div class="mx-auto max-w-xl">
+        <ngx-decaf-image [src]="src" [alt]="alt" [caption]="captionText" />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * @description Grid with captioned and captionless entries.
+ * @summary Captioned entries render `figure > ngx-decaf-image + figcaption`; captionless entries
+ * keep the plain cell. Both kinds sit in the same grid.
+ */
+export const GridCaptions: Story = {
+  name: 'Grid captions',
+  render: () => ({
+    props: {
+      images: [
+        { src: '/assets/images/grid-image/image-04.svg', alt: 'Grid image one', caption: 'Caption for image one' },
+        { src: '/assets/images/grid-image/image-05.svg', alt: 'Grid image two' },
+        { src: '/assets/images/grid-image/image-06.svg', alt: 'Grid image three', caption: 'Caption for image three' },
+      ],
+    },
+    template: `
+      <div class="mx-auto max-w-5xl">
+        <ngx-decaf-image-grid [images]="images" [columns]="3" />
       </div>
     `,
   }),

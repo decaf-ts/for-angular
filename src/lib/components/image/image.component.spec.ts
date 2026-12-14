@@ -191,9 +191,7 @@ describe('DcfImageGridComponent', () => {
     });
 
     it('renders the figure and figcaption slots on a captioned cell', () => {
-      fixture.componentRef.setInput('images', [
-        { src: 'https://example.com/a.jpg', alt: 'A', caption: 'Cap A' },
-      ]);
+      fixture.componentRef.setInput('images', [{ src: 'https://example.com/a.jpg', alt: 'A', caption: 'Cap A' }]);
       fixture.detectChanges();
       expectSlotRendered(imageGridTheme.figure);
       expectSlotRendered(imageGridTheme.figcaption);
@@ -211,9 +209,7 @@ describe('DcfImageGridComponent', () => {
     });
 
     it('wraps a captioned cell as figure > ngx-decaf-image + figcaption', () => {
-      fixture.componentRef.setInput('images', [
-        { src: 'https://example.com/a.jpg', alt: 'A', caption: 'Cap A' },
-      ]);
+      fixture.componentRef.setInput('images', [{ src: 'https://example.com/a.jpg', alt: 'A', caption: 'Cap A' }]);
       fixture.detectChanges();
       const figure = fixture.nativeElement.querySelector('figure') as HTMLElement;
       expect(figure).toBeTruthy();

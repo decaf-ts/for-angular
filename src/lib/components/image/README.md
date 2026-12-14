@@ -27,6 +27,7 @@ None of them extend `DcfBaseDirective`; they are plain standalone components (no
   [alt]="'Describe the image'"              <!-- default '' -->
   [width]="320"                             <!-- optional; without it the img is w-full -->
   [className]="'extra-class'"               <!-- appended on the img -->
+  [caption]="'Figure 1'"                    <!-- default ''; non-empty wraps in <figure> -->
 />
 
 <ngx-decaf-image-grid
@@ -34,6 +35,7 @@ None of them extend `DcfBaseDirective`; they are plain standalone components (no
   [columns]="2"                             <!-- 1 | 2 | 3, default 2 -->
   [className]="'extra-class'"               <!-- appended on the grid wrapper -->
 />
+<!-- grid entry shape: { src: string; alt?: string; caption?: string } -->
 ```
 
 Grid columns map to responsive classes: `1` → `grid-cols-1`; `2` →
@@ -49,16 +51,24 @@ bindings at all.
 - **Single image**: without `width`, the img gets `imageFluid` (`w-full`) + `imageBase`
   (`rounded-xl`) inside a `relative overflow-hidden` wrapper. With `width`, the fluid class
   is dropped and `width` is set as the attribute.
-- **Grid**: renders one `<div><img/></div>` per entry, tracked by `image.src`; each img
-  carries `imageGridTheme.image` (`w-full` + border + `rounded-xl`, with `dark:` variants).
-  Missing `alt` renders as empty string.
+- **Captions**: a non-empty `caption` (single image input or grid entry field) wraps the
+  output in `<figure [theme.figure]>` and adds `<figcaption [theme.figcaption]>` with the
+  caption text, rendered literally (consumer data, not translated). Empty or absent caption:
+  no `figure`, no `figcaption`; the DOM is the same as before captions existed.
+- **Single image with caption**: `figure > div[theme.wrap] > img` + `figcaption`.
+- **Grid**: a captionless entry renders `<div><img/></div>`; a captioned entry renders
+  `<figure><ngx-decaf-image/><figcaption/></figure>`, the embedded image getting
+  `imageGridTheme.image` through `className`. Every img carries `imageGridTheme.image`
+  (`w-full` + border + `rounded-xl`, with `dark:` variants). Missing `alt` renders as empty
+  string. `alt` is never replaced by the caption.
 - **Theme slots** (`imageTheme`, `imageGridTheme`, plus per-variant themes) are plain class
   strings applied via `[class]`; `className` inputs are appended next to them.
 
 ## Gotchas (do not regress)
 
 - **The grid tracks by `image.src`** — duplicate `src` values in one grid break Angular's
-  `@for` uniqueness. Deduplicate before binding.
+  `@for` uniqueness. Deduplicate before binding. Changing a caption keeps the cell's identity
+  only when `src` stays the same; the captioned cell's DOM is different from the plain one.
 - **The subfolder variants are hard-coded demos**, not data-driven components. Do not
   "reuse" them for user content — they always render their fixed `/assets/images/grid-image/*`
   assets. For real content use `ngx-decaf-image` / `ngx-decaf-image-grid`.
@@ -71,8 +81,9 @@ bindings at all.
 
 Specs:
 - `image.component.spec.ts` — both `DcfImageComponent` (src/alt/className, theme slots with
-  and without `width`) and `DcfImageGridComponent` (render count, default 2-column and 3-column
-  classes, image slot on every img).
+  and without `width`, caption figure/figcaption with and without caption) and
+  `DcfImageGridComponent` (render count, default 2-column and 3-column classes, image slot on
+  every img, captioned/captionless/mixed cells, `figure`/`figcaption` slots, `src` tracking).
 - Subfolder specs (`responsive-image.component.spec.ts`,
   `two-column-image-grid.component.spec.ts`,
   `three-column-image-grid.component.spec.ts`) — render checks + theme slot contracts.
@@ -83,5 +94,6 @@ Run:
 npm test -- --include="**/image.component.spec.ts"
 ```
 
-Stories: no dedicated `image.stories.ts` exists in `src/stories/` (the subfolder variants
-correspond to fixed-layout story demos).
+Stories: `src/stories/image.stories.ts` (`Components/Image`) — `Caption` and `Grid captions`
+cover the caption contract; the story arg for the caption text is `captionText` so it does not
+shadow the `caption` input.
