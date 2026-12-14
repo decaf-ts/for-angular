@@ -15,8 +15,8 @@ import libPt from '../../../i18n/data/pt.json';
 import { DCF_CRUD_FIELD_HOST } from '../../../shared/tokens';
 import type { InputChangeEventDetail, InputInputEventDetail } from '../../../directives/form-field/form-field.directive';
 import { NgxRenderingEngine } from '../../../engine/NgxRenderingEngine';
-import { DcfModalComponent } from '../modal/modal.component';
-import { ModalTestProviders } from '../modal/testing/theme';
+import { DcfModalComponent } from '../../modal/modal.component';
+import { ModalTestProviders } from '../../modal/testing/theme';
 import { DcfPinComponent } from './pin.component';
 import { presentModalPin } from './pin-modal';
 import type { IPinCodeCompleteEvent } from './theme';
@@ -446,8 +446,8 @@ describe('presentModalPin and modal contract', () => {
     const host = TestBed.createComponent(DcfModalComponent);
     host.detectChanges();
     const modal = host.componentInstance;
-    const confirmSpy = vi.spyOn(modal, 'confirm').mockResolvedValue();
-    const cancelSpy = vi.spyOn(modal, 'cancel').mockResolvedValue();
+    const confirmSpy = vi.spyOn(modal, 'confirm').mockResolvedValue(undefined);
+    const cancelSpy = vi.spyOn(modal, 'cancel').mockResolvedValue(undefined);
 
     await modal.handleEvent({ component: 'DcfPinComponent', name: 'codeChangeEvent', 0: '1' } as never);
     expect(confirmSpy).not.toHaveBeenCalled();

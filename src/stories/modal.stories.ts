@@ -6,6 +6,7 @@ import { DemoModel } from '../app/models/DemoModel';
 import { DcfIconComponent } from '../lib/components/icon/icon.component';
 import { presentModalAlert, presentModalConfirm } from '../lib/components/modal/modal-confirm.component';
 import { DcfModalComponent } from '../lib/components/modal/modal.component';
+import { presentModalPin } from '../lib/components/form-elements/pin/pin-modal';
 import { DcfSpinnerComponent } from '../lib/components/spinner/spinner.component';
 import { DcfThemeToggleButtonComponent } from '../lib/components/utils/theme-toggle/theme-toggle-button.component';
 import type { KeyValue } from '../lib/shared/types';
@@ -23,8 +24,8 @@ import { getStoryMeta } from './utils/story-meta';
  * one "Click to open" trigger, and the real modal is dismissed by its own close button (two-way
  * `isOpen` model). Covers the inline-content default, `fullscreen`, `expandable`, `lightBox`,
  * hidden header, transparent header, the model-driven (READ) body, the loading body, and the
- * confirm-family helpers (`presentModalConfirm` delete + code gate, `presentModalAlert`) —
- * each with a static dialog-body preview and the real overlay launched on click. The closing
+ * confirm-family helpers (`presentModalConfirm` delete + code gate, `presentModalAlert`) and the
+ * `presentModalPin` flow — each with a static dialog-body preview and the real overlay launched on click. The closing
  * `Dark mode` story enters in dark (a story decorator forces `dcf-palette-dark` on mount) and
  * carries the in-canvas theme toggle button. `willDismissEvent` is wired with `fn()` for the
  * Actions panel.
@@ -330,6 +331,26 @@ export const confirmCodeGate: Story = confirmStory('Open confirm (code gate)', c
     undefined,
     storyInjector
   )
+);
+
+const pinPreview = `
+  <div class="flex flex-col items-center gap-3 p-6">
+    <p class="text-base font-semibold text-gray-900 dark:text-white">Enter your PIN</p>
+    <div class="flex items-center justify-center gap-2">
+      <span class="block size-10 rounded-lg border border-gray-300 text-center text-sm font-extrabold leading-10 text-gray-900 dark:border-gray-700 dark:text-white">•</span>
+      <span class="block size-10 rounded-lg border border-gray-300 text-center text-sm font-extrabold leading-10 text-gray-900 dark:border-gray-700 dark:text-white">•</span>
+      <span class="block size-10 rounded-lg border border-gray-300 text-center text-sm font-extrabold leading-10 text-gray-900 dark:border-gray-700 dark:text-white">•</span>
+      <span class="block size-10 rounded-lg border border-gray-300 text-center text-sm font-extrabold leading-10 text-gray-900 dark:border-gray-700 dark:text-white"></span>
+    </div>
+  </div>
+`;
+
+/**
+ * Pin modal flow: opens `ngx-decaf-pin` through `presentModalPin`; partial typing does not
+ * dismiss, completing the code confirms with the code, and closing cancels.
+ */
+export const pinModal: Story = confirmStory('Open pin modal', pinPreview, () =>
+  presentModalPin({ length: 4, mustConfirmCode: false, showIcon: true }, storyInjector)
 );
 
 /**

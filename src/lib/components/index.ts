@@ -29,6 +29,7 @@ export * from './form-elements/label/label.component';
 export * from './form-elements/multi-input/multi-input.component';
 export * from './form-elements/multi-select/multi-select.component';
 export * from './form-elements/password-field/password-field.component';
+export * from './form-elements/pin/pin-modal';
 export * from './form-elements/pin/pin.component';
 export * from './form-elements/pin/theme';
 export * from './form-elements/range/range.component';
