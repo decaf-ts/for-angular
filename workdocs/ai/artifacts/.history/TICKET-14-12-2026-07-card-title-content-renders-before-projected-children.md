@@ -22,6 +22,10 @@ Found 2026-12-11 while a consumer application checked whether `ngx-decaf-card-ti
 - Render the projection before the `content` conditional, or add an ordering input; projection-first matches the common heading pattern, which keeps the icon outside the title text.
 - No `translatable` handling on the projection path is needed; the fix is ordering only.
 
+## Resolution (2026-12-14)
+
+Closed as wontfix by owner decision. `ngx-decaf-card-title` is meant to be used with EITHER the `content` input (optionally `translatable`) OR projected children, not both. A title that needs an icon before the text projects both the icon and the translated text (`<ngx-decaf-icon /> {{ 'key' | translate }}`). A consumer who passes both accepts the current order (content first, then projection). No code change; changing the default order would break existing trailing badges or counters.
+
 ## Closing instruction
 
 The agent that resolves this MUST move this file to `workdocs/ai/artifacts/.history/` in the same change that completes it.
