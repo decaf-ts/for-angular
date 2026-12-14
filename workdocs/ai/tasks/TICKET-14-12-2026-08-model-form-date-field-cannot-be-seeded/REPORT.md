@@ -90,7 +90,7 @@ NOT run by the planner (dispatch forbids running tests/lint/build — three othe
 - `src/lib/services/NgxFormService/NgxFormService.spec.ts`: new describe `date seed hardening (fromProps)` with 6 cases (a, b, c-DATE, c-DATETIME_LOCAL, invalid Date, d). Local `controlFor` helper, no src/app models, no fake timezones.
 - Engine, ui-decorators, decorator-validation, getFormData, ValidatorFactory, date-picker: untouched.
 - Documented symbols: `NgxFormService.fromProps` (JSDoc), `NgxFormService.seedDate` (new JSDoc).
-- New note: `workdocs/ai/artifacts/BUG-14-12-2026-02-is-valid-date-accepts-invalid-date.md` (upstream `isValidDate` defect, staged, not committed in the commits above; see below).
+- New note: `workdocs/ai/artifacts/BUG-14-12-2026-04-is-valid-date-accepts-invalid-date.md` (upstream `isValidDate` defect, staged, not committed in the commits above; see below).
 
 ### Spec proof (verbatim summaries)
 
@@ -133,7 +133,7 @@ DECISION FLAGGED FOR REVIEW: `DATE` format with a value that parses validly (`fo
 
 DECISION FLAGGED FOR REVIEW: a `Date` value with a string format is handled as a Date first (no `parseDate` call) vs the contract's literal `parseDate(format, Date)` inside try/catch — Date-first avoids losing a valid Date seed to a thrown parse; the format-less and Date cases match the contract exactly.
 
-DECISION FLAGGED FOR REVIEW: `isValidDate` from decorator-validation is buggy (`!Number.isNaN(date)` is always true for a Date object), so an Invalid Date passed as valid and crashed `formatDate`. Workaround: local `Number.isNaN(date.getTime())` check in `seedDate`. Upstream fix tracked in `workdocs/ai/artifacts/BUG-14-12-2026-02-is-valid-date-accepts-invalid-date.md`; alternative was patching `node_modules` (forbidden).
+DECISION FLAGGED FOR REVIEW: `isValidDate` from decorator-validation is buggy (`!Number.isNaN(date)` is always true for a Date object), so an Invalid Date passed as valid and crashed `formatDate`. Workaround: local `Number.isNaN(date.getTime())` check in `seedDate`. Upstream fix tracked in `workdocs/ai/artifacts/BUG-14-12-2026-04-is-valid-date-accepts-invalid-date.md`; alternative was patching `node_modules` (forbidden).
 
 Also noted: the base validators from `ValidatorFactory` already throw for an Invalid Date seed during control construction (base failure 4/5 message `Could not convert date Invalid Date to format`). After the fix the seed is undefined before that path, so the spec passes. Not in this task's scope to change `ValidatorFactory`.
 

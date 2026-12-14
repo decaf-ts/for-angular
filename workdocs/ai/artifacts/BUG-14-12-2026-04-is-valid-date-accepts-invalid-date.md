@@ -1,4 +1,4 @@
-# BUG-14-12-2026-02 - isValidDate accepts an Invalid Date
+# BUG-14-12-2026-04 - isValidDate accepts an Invalid Date
 
 Found while implementing TICKET-14-12-2026-08 (date seed hardening).
 
