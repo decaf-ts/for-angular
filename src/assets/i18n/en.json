@@ -50,7 +50,8 @@
       "fieldset": "Fieldset",
       "overrides": "View overrides",
       "fieldsetCrud": "Fieldset CRUD model",
-      "noOperation": "Form only (default create)"
+      "noOperation": "Form only (default create)",
+      "handlerForms": "Handler-driven forms"
     },
     "layouts": {
       "label": "Layouts",
@@ -549,6 +550,21 @@
     "multiInput_hint": "Optional list of values, up to 5."
   },
   "demo": {
+    "handlerForms": {
+      "title": "Handler-driven forms",
+      "hint": "The demo buttons simulate what a model-route NgxEventHandler writes: the runtime disabled registry and the field-options registry. The badge shows the last dispatched event key.",
+      "disable": "Disable submit + secondary",
+      "release": "Release disabled registry",
+      "loadOptions": "Load select options (array)",
+      "writeResolver": "Write options resolver",
+      "lastEvent": "Last event:",
+      "secondaryTitle": "Secondary action + registries",
+      "deleteDefaultsTitle": "Delete branch defaults",
+      "overridesTitle": "Submit/clear overrides",
+      "deleteOverridesTitle": "Delete overrides",
+      "save": "Save",
+      "saveDraft": "Save as draft"
+    },
     "title": "Demo Form",
     "id": {
       "label": "id",

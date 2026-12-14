@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { FormControl, FormGroup, ValidatorFn } from '@angular/forms';
 import { Validation } from '@decaf-ts/decorator-validation';
 import { OperationKeys } from '@decaf-ts/db-decorators';
@@ -6,6 +7,7 @@ import { fn } from 'storybook/test';
 import { ValidatorFactory } from '../lib/shared/ValidatorFactory';
 import { DcfCrudFormComponent } from '../lib/components/crud-form/crud-form.component';
 import { DcfThemeToggleButtonComponent } from '../lib/components/utils/theme-toggle/theme-toggle-button.component';
+import type { CrudFormFieldOptions } from '../lib/shared/interfaces';
 import type { KeyValue } from '../lib/shared/types';
 import { darkModeTemplate } from './utils/dark-mode';
 import { getStoryMeta } from './utils/story-meta';
@@ -30,6 +32,13 @@ import { getStoryMeta } from './utils/story-meta';
  * in-canvas theme toggle button. The `gap` and `card` galleries render every value of each input and
  * `Fullscreen` wraps the card in the fullscreen container. `Flex mode` renders the row-flex layout
  * next to the default grid, showing the `flexMode` input overriding the model decoration.
+ * `Button config` overrides the per-button `expand`/`color`/`fill` props (the delete entry renders
+ * its defaults — `danger`/`solid`, `common.delete`, `trash` icon — in the `Delete` story).
+ * `Secondary action` renders a configured `buttons.secondary` beside submit with a live
+ * `disabledRegistry` toggle gating both actions, and `Field options` writes the handler-writable
+ * `fieldOptions` registry for a select field (the write reaches fields rendered with a render
+ * session — this canvas is template-mounted, so the select keeps its static options; the joined
+ * behavior is proven in `crud-field.component.spec.ts`).
  */
 
 interface DemoField {
@@ -75,6 +84,18 @@ const DEMO_FIELDS: DemoField[] = [
   { name: 'website', label: 'Website', type: 'url', validation: {} },
 ];
 
+/** Select-shaped demo field exercising the field-options registry through a story write. */
+const REGION_FIELD: DemoField = {
+  name: 'region',
+  label: 'Region',
+  type: 'select',
+  validation: {},
+  options: [
+    { value: 'north', text: 'North' },
+    { value: 'south', text: 'South' },
+  ],
+};
+
 const toChildren = (fields: DemoField[]): KeyValue[] =>
   fields.map(({ name, label, type, validation, options }) => ({
     tag: 'ngx-decaf-crud-field',
@@ -93,6 +114,7 @@ const meta: Meta<DcfCrudFormComponent> = {
       card: 'blank',
       fullscreen: false,
       modelId: '',
+      buttons: undefined,
       submitEvent: fn(),
       submitInvalidEvent: fn(),
     },
@@ -136,6 +158,7 @@ const meta: Meta<DcfCrudFormComponent> = {
             [parentForm]="parentForm"
             [helperText]="helperText"
             [modelId]="modelId"
+            [buttons]="buttons"
             [gap]="gap"
             [card]="card"
             [flexMode]="flexMode"
@@ -205,7 +228,131 @@ export const del: Story = {
   parameters: {
     docs: {
       description: {
-        story: 'Delete branch: back button plus the danger delete button (rendered when a modelId is bound).',
+        story:
+          'Delete branch: back button plus the danger delete button (rendered when a modelId is bound) with its default trash icon and the common.delete label. `buttons.delete` overrides text, icon, iconSlot, expand, color and fill.',
+      },
+    },
+  },
+};
+
+/**
+ * Per-button configuration: the owner defaults overridden through `expand`, `color` and `fill`
+ * (and submit icon) via Controls. The delete entry defaults render in the `Delete` story.
+ */
+export const buttonConfig: Story = {
+  name: 'Button config',
+  args: {
+    operation: OperationKeys.CREATE,
+    children: toChildren(DEMO_FIELDS) as never,
+    buttons: {
+      submit: { color: 'secondary', fill: 'outline', icon: 'ti-device-floppy' },
+      clear: { fill: 'light' },
+    },
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Overrides `buttons.submit` (secondary/outline + icon) and `buttons.clear` (light fill). Absent props keep the owner defaults: submit primary/solid, clear default/clear, delete danger/solid with the trash icon.',
+      },
+    },
+  },
+};
+
+/**
+ * A configured `buttons.secondary` action beside submit, with a live `disabledRegistry` toggle
+ * gating BOTH the submit and the secondary action (the handler-controlled disabled contract).
+ */
+export const secondaryAction: Story = {
+  name: 'Secondary action',
+  render: () => {
+    const disabled = signal<Partial<Record<'submit' | 'secondary', boolean>>>({});
+    return {
+      props: {
+        children: toChildren(DEMO_FIELDS) as never,
+        parentForm: buildDemoFormGroup(DEMO_FIELDS),
+        createOperation: OperationKeys.CREATE,
+        secondaryButtons: {
+          submit: { label: 'Save' },
+          secondary: { text: 'Save as draft', event: 'saveDraft', color: 'secondary' },
+        },
+        disabled,
+        submitEvent: fn(),
+        submitInvalidEvent: fn(),
+      },
+      template: `
+        <div class="mx-auto max-w-2xl rounded-lg bg-white p-6 shadow-theme-xs dark:bg-gray-800">
+          <ngx-decaf-crud-form
+            [children]="children"
+            [operation]="createOperation"
+            [parentForm]="parentForm"
+            [buttons]="secondaryButtons"
+            [(disabledRegistry)]="disabled"
+            (submitEvent)="submitEvent($event)"
+            (submitInvalidEvent)="submitInvalidEvent()"
+          />
+          <button
+            type="button"
+            class="mt-4 cursor-pointer rounded border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-700"
+            (click)="disabled.set(disabled().submit ? {} : { submit: true, secondary: true })"
+          >
+            Toggle disabled registry (submit + secondary)
+          </button>
+        </div>
+      `,
+    };
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`buttons.secondary` renders one extra button beside submit in the CREATE/UPDATE bar only; clicking it dispatches the `saveDraft` event key through the same channel as the delete action. The story button writes the runtime `disabledRegistry`, which gates both actions until reset.',
+      },
+    },
+  },
+};
+
+/**
+ * The handler-writable `fieldOptions` registry: the story button writes loaded options for the
+ * select field. The registry travels through a render session's globals, so the write reaches
+ * session-rendered fields; this template-mounted canvas keeps the static options and documents
+ * the API shape (the joined behavior is proven in `crud-field.component.spec.ts`).
+ */
+export const fieldOptions: Story = {
+  name: 'Field options',
+  render: () => {
+    const registry = signal<Record<string, CrudFormFieldOptions>>({});
+    return {
+      props: {
+        children: toChildren([...DEMO_FIELDS, REGION_FIELD]) as never,
+        parentForm: buildDemoFormGroup([...DEMO_FIELDS, REGION_FIELD]),
+        createOperation: OperationKeys.CREATE,
+        registry,
+      },
+      template: `
+        <div class="mx-auto max-w-2xl rounded-lg bg-white p-6 shadow-theme-xs dark:bg-gray-800">
+          <ngx-decaf-crud-form
+            [children]="children"
+            [operation]="createOperation"
+            [parentForm]="parentForm"
+            [(fieldOptions)]="registry"
+          />
+          <button
+            type="button"
+            class="mt-4 cursor-pointer rounded border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-700"
+            (click)="registry.set({ region: [{ text: 'Loaded East', value: 'east' }, { text: 'Loaded West', value: 'west' }] })"
+          >
+            Write registry options for region
+          </button>
+        </div>
+      `,
+    };
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`fieldOptions` maps a field name to an options array or a `() => Promise<InputOption[]>` resolver the field re-invokes when a handler writes a new function reference. Fields join through the render session globals, so template-mounted usage keeps the static options.',
       },
     },
   },

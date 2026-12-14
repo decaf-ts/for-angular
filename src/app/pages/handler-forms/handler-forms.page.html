@@ -1,0 +1,97 @@
+<ion-content data-testid="handler-forms-page">
+  <ngx-decaf-container>
+    <ngx-decaf-card>
+      <h1
+        data-testid="handler-forms-title"
+        class="text-xl font-semibold text-gray-900 dark:text-white"
+      >
+        {{ 'demo.handlerForms.title' | translate }}
+      </h1>
+      <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+        {{ 'demo.handlerForms.hint' | translate }}
+      </p>
+
+      <div class="mt-4 flex flex-wrap gap-2">
+        <ngx-decaf-button fill="outline" type="button" (clickEvent)="handleDisable()">
+          {{ 'demo.handlerForms.disable' | translate }}
+        </ngx-decaf-button>
+        <ngx-decaf-button fill="outline" type="button" (clickEvent)="handleRelease()">
+          {{ 'demo.handlerForms.release' | translate }}
+        </ngx-decaf-button>
+        <ngx-decaf-button fill="outline" type="button" (clickEvent)="handleLoadOptions()">
+          {{ 'demo.handlerForms.loadOptions' | translate }}
+        </ngx-decaf-button>
+        <ngx-decaf-button fill="outline" type="button" (clickEvent)="handleWriteResolver()">
+          {{ 'demo.handlerForms.writeResolver' | translate }}
+        </ngx-decaf-button>
+      </div>
+      <div class="mt-3 flex items-center gap-2">
+        <span class="text-sm text-gray-500 dark:text-gray-400">
+          {{ 'demo.handlerForms.lastEvent' | translate }}
+        </span>
+        <ngx-decaf-badge data-testid="last-event-badge" [content]="lastEvent()" />
+      </div>
+
+      <div class="mt-8 space-y-10">
+        <section>
+          <ngx-decaf-card-title
+            [content]="'demo.handlerForms.secondaryTitle'"
+            [translatable]="true"
+            [ariaLevel]="'2'"
+          />
+          <ngx-decaf-crud-form
+            [children]="fields"
+            [parentForm]="secondaryForm"
+            [buttons]="secondaryButtons"
+            [(disabledRegistry)]="disabledRegistry"
+            [(fieldOptions)]="fieldOptions"
+            (submitEvent)="handleSubmitEvent($event)"
+            (submitInvalidEvent)="handleInvalidSubmit()"
+          />
+        </section>
+
+        <section>
+          <ngx-decaf-card-title
+            [content]="'demo.handlerForms.deleteDefaultsTitle'"
+            [translatable]="true"
+            [ariaLevel]="'2'"
+          />
+          <ngx-decaf-crud-form
+            [children]="fields"
+            [parentForm]="deleteForm"
+            [operation]="'delete'"
+            [modelId]="'demo-1'"
+          />
+        </section>
+
+        <section>
+          <ngx-decaf-card-title
+            [content]="'demo.handlerForms.overridesTitle'"
+            [translatable]="true"
+            [ariaLevel]="'2'"
+          />
+          <ngx-decaf-crud-form
+            [children]="fields"
+            [parentForm]="overridesForm"
+            [buttons]="overrideButtons"
+          />
+        </section>
+
+        <section>
+          <ngx-decaf-card-title
+            [content]="'demo.handlerForms.deleteOverridesTitle'"
+            [translatable]="true"
+            [ariaLevel]="'2'"
+          />
+          <ngx-decaf-crud-form
+            [children]="fields"
+            [parentForm]="deleteForm"
+            [operation]="'delete'"
+            [modelId]="'demo-1'"
+            [buttons]="deleteOverrideButtons"
+          />
+        </section>
+      </div>
+    </ngx-decaf-card>
+  </ngx-decaf-container>
+</ion-content>

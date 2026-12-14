@@ -49,7 +49,8 @@
       "fieldset": "Conjunto de campos",
       "overrides": "Substituições de visualização",
       "fieldsetCrud": "Modelo CRUD de conjunto de campos",
-      "noOperation": "Somente formulário (criação padrão)"
+      "noOperation": "Somente formulário (criação padrão)",
+      "handlerForms": "Formulários dirigidos por handlers"
     },
     "layouts": {
       "label": "Layouts",
@@ -549,6 +550,21 @@
     "multiInput_hint": "Lista de valores opcional, até 5."
   },
   "demo": {
+    "handlerForms": {
+      "title": "Formulários dirigidos por handlers",
+      "hint": "Os botões de demonstração simulam o que um NgxEventHandler de rota de modelo escreve: o registro de disabled em tempo de execução e o registro de options por campo. O badge mostra a chave do último evento disparado.",
+      "disable": "Desabilitar submit + secundária",
+      "release": "Liberar registro de disabled",
+      "loadOptions": "Carregar options do select (array)",
+      "writeResolver": "Escrever resolver de options",
+      "lastEvent": "Último evento:",
+      "secondaryTitle": "Ação secundária + registros",
+      "deleteDefaultsTitle": "Padrões do botão delete",
+      "overridesTitle": "Overrides de submit/clear",
+      "deleteOverridesTitle": "Overrides de delete",
+      "save": "Salvar",
+      "saveDraft": "Salvar rascunho"
+    },
     "id": {
       "label": "ID",
       "placeholder": "Introduza um número"

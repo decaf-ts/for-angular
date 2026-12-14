@@ -366,6 +366,12 @@ export class AppRoutes {
         isCrud: false,
         menu: { label: 'menu.demos.noOperation' },
       },
+      {
+        path: 'handlerForms',
+        loadComponent: () =>
+          import('./pages/handler-forms/handler-forms.page').then((m) => m.HandlerFormsPage),
+        menu: { label: 'menu.demos.handlerForms', icon: 'ti-hand-click' },
+      },
     ],
   })
   @uiguard(
