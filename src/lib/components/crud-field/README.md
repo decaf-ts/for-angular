@@ -62,14 +62,16 @@ unwrapped elements' hint, keeping the `dcf-input-helper` hook.
 - `switcher` is forwarded to the dispatched `ngx-decaf-checkbox` (toggle-switch appearance);
   it is ignored by the other types. Default `false`.
 - Field-options registry join: the hosting crud-form publishes its writable `fieldOptions`
-  registry (`Record<name, CrudFormFieldOptions>`) to the render session globals
-  (`fieldOptionsRegistry`, the registry SIGNAL reference). This field reads it through its own
-  `session()` and joins by its own `name()`: a matching entry wins once resolved (array
-  immediately, `() => Promise<InputOption[]>` resolver when settled, re-invoked when a handler
-  writes a NEW function reference); while absent or pending, and for every field with no
-  matching entry, the static `options` input stays the initial/fallback source. No session
-  (plain template use) means static options only. Two fields sharing a `name()` share the
-  entry — deterministic, but a name collision targets both.
+  registry (`Record<name, CrudFormFieldOptions>`) through TWO channels — the render session
+  globals (`fieldOptionsRegistry`, the registry SIGNAL reference, read through this field's own
+  `session()`) and the definition props of form-operation children (`fieldOptionsRegistry`,
+  the `parentForm` injection path). This field joins by its own `name()`: a matching entry wins
+  once resolved (array immediately, `() => Promise<InputOption[]>` resolver when settled,
+  re-invoked when a handler writes a NEW function reference); while absent or pending, and for
+  every field with no matching entry, the static `options` input stays the initial/fallback
+  source. No channel (READ/DELETE template usage, plain fields outside a crud-form) means
+  static options only. Two fields sharing a `name()` share the entry — deterministic, but a
+  name collision targets both.
 
 ### Behavior contracts
 

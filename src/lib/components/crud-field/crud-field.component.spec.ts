@@ -764,6 +764,26 @@ describe('DcfCrudFieldComponent', () => {
       expect(selectOptionTexts(fixture)).toEqual(['Static A', 'Static B']);
     });
 
+    it('joins the registry received as a definition prop from a template-mounted crud-form', async () => {
+      const registry = signal<Record<string, CrudFormFieldOptions>>({});
+      renderSelect();
+      fixture.componentRef.setInput('fieldOptionsRegistry', registry);
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      registry.set({ period: [{ text: 'Prop A', value: 'a' }] });
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(selectOptionTexts(fixture)).toEqual(['Prop A']);
+      });
+
+      registry.set({});
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(selectOptionTexts(fixture)).toEqual(['Static A', 'Static B']);
+      });
+    });
+
     it('swaps in registry options written after render and renders them', async () => {
       const registry = signal<Record<string, CrudFormFieldOptions>>({});
       renderSelect();

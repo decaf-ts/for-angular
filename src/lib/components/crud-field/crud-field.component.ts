@@ -104,13 +104,26 @@ export class DcfCrudFieldComponent extends DcfFormFieldDirective implements OnIn
   readonly options = input<InputOption[] | undefined>(undefined);
 
   /**
+   * @description Registry reference received as a definition prop from the hosting crud-form.
+   * @summary The crud-form publishes its `fieldOptions` signal reference into each form-op
+   * child's props (the `parentForm` injection path), so template-mounted forms reach their
+   * direct fields without a render session; engine trees reach any depth through the session
+   * globals channel instead.
+   */
+  readonly fieldOptionsRegistry = input<
+    WritableSignal<Record<string, CrudFormFieldOptions>> | Record<string, CrudFormFieldOptions> | undefined
+  >(undefined);
+
+  /**
    * @description Entry of the crud-form's field-options registry joined by this field's name.
-   * @summary The registry signal reference travels through the render session's globals
-   * (`fieldOptionsRegistry`), so this computed tracks the session, the registry contents and
-   * the field name. `undefined` when no session, no registry or no matching entry exists.
+   * @summary The registry reference travels through the definition props published by the
+   * crud-form (template forms) or the render session's globals (`fieldOptionsRegistry`,
+   * engine trees). This computed tracks those channels, the registry contents and the field
+   * name. `undefined` when no registry or no matching entry exists.
    */
   protected readonly registryEntry = computed<CrudFormFieldOptions | undefined>(() => {
-    const registry = this.session()?.globals?.['fieldOptionsRegistry'] as
+    const registry = (this.fieldOptionsRegistry() ??
+      this.session()?.globals?.['fieldOptionsRegistry']) as
       | WritableSignal<Record<string, CrudFormFieldOptions>>
       | Record<string, CrudFormFieldOptions>
       | undefined;

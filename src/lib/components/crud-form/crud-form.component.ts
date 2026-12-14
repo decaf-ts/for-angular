@@ -509,7 +509,12 @@ export class DcfCrudFormComponent extends DcfFormDirective implements OnChanges,
             (key) =>
               Object.prototype.hasOwnProperty.call(published, key) && Object.is(childRecord[key], publishedRecord[key])
           );
-        const props: Record<string, unknown> = { ...(child.props ?? {}), ...extraProps, parentForm: form };
+        const props: Record<string, unknown> = {
+          ...(child.props ?? {}),
+          ...extraProps,
+          parentForm: form,
+          fieldOptionsRegistry: this.fieldOptions,
+        };
         if (this.operation()) props['operation'] = this.operation();
         return sameChild && sameEntries(props, published.props ?? {});
       });
@@ -517,7 +522,7 @@ export class DcfCrudFormComponent extends DcfFormDirective implements OnChanges,
     this.decoratedChildren.set(
       list.map((child) => ({
         ...child,
-        props: { ...(child.props ?? {}), ...extraProps, parentForm: form },
+        props: { ...(child.props ?? {}), ...extraProps, parentForm: form, fieldOptionsRegistry: this.fieldOptions },
       }))
     );
   }

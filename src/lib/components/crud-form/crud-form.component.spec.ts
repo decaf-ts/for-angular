@@ -162,6 +162,7 @@ describe('DcfCrudFormComponent', () => {
     expect(access.decoratedChildren()).not.toBe(first);
     expect(access.decoratedChildren()[0]['definition']).toBe(nextDefinition);
     expect(access.decoratedChildren()[0].props['parentForm']).toBe(form);
+    expect(access.decoratedChildren()[0].props['fieldOptionsRegistry']).toBe(component.fieldOptions);
   });
 
   it.each([OperationKeys.READ, OperationKeys.DELETE])(
