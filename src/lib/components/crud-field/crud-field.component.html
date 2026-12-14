@@ -51,7 +51,7 @@
   } @else if (isRadio()) {
     <ngx-decaf-radio
       [name]="name()"
-      [options]="options() || []"
+      [options]="effectiveOptions() || []"
       [mode]="mode()"
       [translatable]="translatable()"
       [formGroup]="$any(resolvedFormGroup)"
@@ -72,7 +72,7 @@
     @if (multiple()) {
       <ngx-decaf-multi-select
         [name]="name()"
-        [options]="options() || []"
+        [options]="effectiveOptions() || []"
         [translatable]="translatable()"
         [formGroup]="$any(resolvedFormGroup)"
         [formControl]="formControl()"
@@ -92,7 +92,7 @@
     } @else {
       <ngx-decaf-select
         [name]="name()"
-        [options]="options() || []"
+        [options]="effectiveOptions() || []"
         [translatable]="translatable()"
         [formGroup]="$any(resolvedFormGroup)"
         [formControl]="formControl()"
@@ -159,7 +159,7 @@
   } @else if (isCheckbox()) {
     <ngx-decaf-checkbox
       [name]="name()"
-      [options]="options() || []"
+      [options]="effectiveOptions() || []"
       [switcher]="switcher()"
       [translatable]="translatable()"
       [formGroup]="$any(resolvedFormGroup)"

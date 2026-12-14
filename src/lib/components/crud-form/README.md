@@ -103,6 +103,17 @@ linked model's own `@uilayout`. Proof: `src/lib/engine/contract/child-model-cont
   function form is only as reactive as the registry write — a closure reading a mutable external
   variable does not re-evaluate by itself; write the registry to trigger recomputation. Specs:
   `secondary action and handler-controlled disabled contract` in `crud-form.component.spec.ts`.
+- Field-options registry: `fieldOptions` (a writable `model()` map keyed by the field `name()`)
+  is the handler's channel for select/radio/checkbox options. A value is a ready options array
+  or a `() => Promise<InputOption[]>` resolver the field re-invokes when a handler writes a NEW
+  function reference (rewriting the same reference does not re-trigger). The registry signal
+  reference is published to the render session globals (`fieldOptionsRegistry`) and every
+  crud-field of the tree joins by its own name; the registry entry wins once resolved, and the
+  field's static `options` input stays the initial/fallback source. No new DI token. Limits: a
+  form without a render session (plain template use) publishes nothing, so its fields keep
+  static options; two crud-forms sharing ONE render session overwrite the same globals key
+  (last registration wins). Specs: crud-field `field-options registry contract` in
+  `crud-field.component.spec.ts` and the publish test in `crud-form.component.spec.ts`.
 
 ### Behavior contracts
 

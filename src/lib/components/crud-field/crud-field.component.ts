@@ -9,7 +9,18 @@
  */
 
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, effect, forwardRef, input, OnInit } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  forwardRef,
+  input,
+  OnInit,
+  signal,
+  untracked,
+} from '@angular/core';
+import type { WritableSignal } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import {
@@ -18,7 +29,7 @@ import {
   InputInputEventDetail,
 } from '../../directives/form-field/form-field.directive';
 import { Dynamic } from '../../engine/decorators';
-import type { InputOption } from '../../shared/interfaces';
+import type { CrudFormFieldOptions, InputOption } from '../../shared/interfaces';
 import { DCF_CRUD_FIELD_HOST } from '../../shared/tokens';
 import { DcfCheckboxComponent } from '../form-elements/checkbox/checkbox.component';
 import { DcfFieldErrorComponent } from '../form-elements/error-message/error.component';
@@ -84,12 +95,45 @@ export class DcfCrudFieldComponent extends DcfFormFieldDirective implements OnIn
   constructor() {
     super();
     effect(() => this.seedCheckedCheckboxOptions());
+    effect(() => this.loadRegistryOptions());
   }
 
   /**
    * @description Selectable options for selector fields like radio.
    */
   readonly options = input<InputOption[] | undefined>(undefined);
+
+  /**
+   * @description Entry of the crud-form's field-options registry joined by this field's name.
+   * @summary The registry signal reference travels through the render session's globals
+   * (`fieldOptionsRegistry`), so this computed tracks the session, the registry contents and
+   * the field name. `undefined` when no session, no registry or no matching entry exists.
+   */
+  protected readonly registryEntry = computed<CrudFormFieldOptions | undefined>(() => {
+    const registry = this.session()?.globals?.['fieldOptionsRegistry'] as
+      | WritableSignal<Record<string, CrudFormFieldOptions>>
+      | Record<string, CrudFormFieldOptions>
+      | undefined;
+    const record = typeof registry === 'function' ? registry() : registry;
+    return record ? record[this.name()] : undefined;
+  });
+
+  /**
+   * @description Options resolved from the joined registry entry.
+   * @summary Array entries apply immediately; resolver entries apply when their promise settles.
+   * `undefined` keeps the static {@link DcfCrudFieldComponent.options} input as the
+   * initial/fallback source.
+   */
+  protected readonly registryOptions = signal<InputOption[] | undefined>(undefined);
+
+  /**
+   * @description Effective options forwarded to the dispatched selector children.
+   * @summary The registry entry wins once resolved (array immediately, resolver when settled);
+   * while absent or still pending, the static `options` input stays the fallback.
+   */
+  protected readonly effectiveOptions = computed<InputOption[] | undefined>(
+    () => this.registryOptions() ?? this.options()
+  );
 
   /**
    * @description Visual mode of the drawn radio control, forwarded to the dispatched
@@ -202,13 +246,42 @@ export class DcfCrudFieldComponent extends DcfFormFieldDirective implements OnIn
    * @return {void}
    */
   private seedCheckedCheckboxOptions(): void {
-    const options = this.options();
+    const options = this.effectiveOptions();
     if (!this.isCheckbox() || !options?.length || Array.isArray(this.value())) return;
 
     const selected = options.filter((option) => option.checked).map((option) => option.value);
     this.value.set(selected);
     const control = this.formControl();
     if (control && !Array.isArray(control.value)) control.setValue(selected);
+  }
+
+  /**
+   * @description Applies the joined registry entry to {@link DcfCrudFieldComponent.registryOptions}.
+   * @summary Runs in an effect: an array entry applies immediately; a resolver entry is invoked
+   * and re-invoked whenever a handler writes a NEW function reference (rewriting the same
+   * reference does not re-trigger); a removed entry clears the resolution so the static
+   * `options` input falls back. A rejected resolver keeps the fallback; a stale resolution
+   * (the entry changed while loading) is dropped.
+   * @return {void}
+   */
+  private loadRegistryOptions(): void {
+    const entry = this.registryEntry();
+    if (!entry) {
+      this.registryOptions.set(undefined);
+      return;
+    }
+    if (typeof entry !== 'function') {
+      this.registryOptions.set(entry);
+      return;
+    }
+    void entry()
+      .then((resolved) => {
+        if (this.isDestroyed) return;
+        if (untracked(() => this.registryEntry()) !== entry) return;
+        this.registryOptions.set(resolved);
+      })
+      // a rejected resolver keeps the static options fallback
+      .catch(() => undefined);
   }
 
   /**

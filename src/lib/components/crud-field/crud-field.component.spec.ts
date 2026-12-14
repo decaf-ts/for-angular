@@ -5,8 +5,12 @@ import { provideRouter } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
+import { Injector, signal } from '@angular/core';
+import { vi } from 'vitest';
 import { NgxRenderingEngine } from '../../engine/NgxRenderingEngine';
+import type { IDcfRenderSession } from '../../engine/interfaces';
 import { patternValidators } from '../../shared/constants';
+import type { CrudFormFieldOptions, InputOption } from '../../shared/interfaces';
 import { DcfCheckboxComponent } from '../form-elements/checkbox/checkbox.component';
 import { DcfFileInputComponent } from '../form-elements/file-input/file-input.component';
 import { DcfInputFieldComponent } from '../form-elements/input-field/input-field.component';
@@ -709,6 +713,123 @@ describe('DcfCrudFieldComponent', () => {
       fixture.detectChanges();
       expect(component.isHidden).toBe(false);
       expect(component.hidden()).toBe(true);
+    });
+  });
+
+  describe('field-options registry contract', () => {
+    /**
+     * @description Builds a fake render session carrying the given globals.
+     * @param {Record<string, unknown>} globals - Values exposed as the session's globals.
+     * @return {IDcfRenderSession} The fake session.
+     */
+    function sessionWithGlobals(globals: Record<string, unknown>): IDcfRenderSession {
+      return { injector: TestBed.inject(Injector), globals } as unknown as IDcfRenderSession;
+    }
+
+    /**
+     * @description Configures the fixture as a select field with static fallback options.
+     * @return {void}
+     */
+    function renderSelect(): void {
+      fixture.componentRef.setInput('name', 'period');
+      fixture.componentRef.setInput('type', 'select');
+      fixture.componentRef.setInput('parentForm', new FormGroup({ period: new FormControl('') }));
+      fixture.componentRef.setInput('options', [
+        { text: 'Static A', value: 'a' },
+        { text: 'Static B', value: 'b' },
+      ]);
+    }
+
+    /**
+     * @description Reads the option texts forwarded to the dispatched select component.
+     * @return {string[]} The option labels the select currently holds.
+     */
+    function selectOptionTexts(fixtureRef: ComponentFixture<DcfCrudFieldComponent>): string[] {
+      const select = fixtureRef.debugElement.query(By.directive(DcfSelectComponent)).componentInstance;
+      return ((select.options() as InputOption[]) ?? []).map((option) => option.text);
+    }
+
+    it('keeps the static options when the registry has no entry for the field name', async () => {
+      renderSelect();
+      fixture.componentRef.setInput('session', sessionWithGlobals({ fieldOptionsRegistry: signal({}) }));
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(selectOptionTexts(fixture)).toEqual(['Static A', 'Static B']);
+    });
+
+    it('falls back to the static options when no session publishes a registry', async () => {
+      renderSelect();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(selectOptionTexts(fixture)).toEqual(['Static A', 'Static B']);
+    });
+
+    it('swaps in registry options written after render and renders them', async () => {
+      const registry = signal<Record<string, CrudFormFieldOptions>>({});
+      renderSelect();
+      fixture.componentRef.setInput('session', sessionWithGlobals({ fieldOptionsRegistry: registry }));
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      registry.set({ period: [{ text: 'Loaded A', value: 'a' }, { text: 'Loaded B', value: 'b' }] });
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(selectOptionTexts(fixture)).toEqual(['Loaded A', 'Loaded B']);
+      });
+
+      (fixture.nativeElement.querySelector('ngx-decaf-select [role="combobox"]') as HTMLElement).click();
+      fixture.detectChanges();
+      const optionTexts = Array.from(
+        fixture.nativeElement.querySelectorAll('ngx-decaf-select [role="option"]') as NodeListOf<HTMLElement>
+      ).map((option) => option.textContent?.trim());
+      expect(optionTexts).toContain('Loaded A');
+      expect(optionTexts).toContain('Loaded B');
+    });
+
+    it('invokes an options resolver and re-invokes a new function reference written later', async () => {
+      const registry = signal<Record<string, CrudFormFieldOptions>>({});
+      renderSelect();
+      fixture.componentRef.setInput('session', sessionWithGlobals({ fieldOptionsRegistry: registry }));
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      registry.set({ period: () => Promise.resolve([{ text: 'Async A', value: 'a' }]) });
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(selectOptionTexts(fixture)).toEqual(['Async A']);
+      });
+
+      registry.set({ period: () => Promise.resolve([{ text: 'Async B', value: 'b' }]) });
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(selectOptionTexts(fixture)).toEqual(['Async B']);
+      });
+    });
+
+    it('joins two fields sharing a name to the same registry entry', async () => {
+      const registry = signal<Record<string, CrudFormFieldOptions>>({});
+      const session = sessionWithGlobals({ fieldOptionsRegistry: registry });
+      renderSelect();
+      fixture.componentRef.setInput('session', session);
+
+      const fixture2 = TestBed.createComponent(DcfCrudFieldComponent);
+      fixture2.componentRef.setInput('name', 'period');
+      fixture2.componentRef.setInput('type', 'select');
+      fixture2.componentRef.setInput('parentForm', new FormGroup({ period: new FormControl('') }));
+      fixture2.componentRef.setInput('options', [{ text: 'Static A', value: 'a' }]);
+      fixture2.componentRef.setInput('session', session);
+
+      fixture.detectChanges();
+      fixture2.detectChanges();
+      await fixture.whenStable();
+
+      registry.set({ period: [{ text: 'Shared', value: 's' }] });
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        fixture2.detectChanges();
+        expect(selectOptionTexts(fixture)).toEqual(['Shared']);
+        expect(selectOptionTexts(fixture2)).toEqual(['Shared']);
+      });
     });
   });
 });

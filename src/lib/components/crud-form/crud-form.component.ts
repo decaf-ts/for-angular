@@ -12,6 +12,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
   input,
   model,
@@ -29,7 +30,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { DcfFormDirective } from '../../directives/form/form.directive';
 import { Dynamic } from '../../engine/decorators';
 import type { RenderDefinition } from '../../engine/types';
-import type { ICrudFormSecondaryContext } from '../../shared/interfaces';
+import type { CrudFormFieldOptions, ICrudFormSecondaryContext } from '../../shared/interfaces';
 import { isDefinitionVisibilityHidden, resolveFormLayoutGap } from '../../shared/helpers';
 import { DcfButtonComponent } from '../button/button.component';
 import { DcfCardComponent } from '../card/card.component';
@@ -395,6 +396,31 @@ export class DcfCrudFormComponent extends DcfFormDirective implements OnChanges,
    * A disabled submit is a hard gate that never reaches {@link DcfCrudFormComponent.submit}.
    */
   readonly submitDisabled = computed<boolean>(() => this.disabledRegistry()['submit'] ?? false);
+
+  /**
+   * @description Handler-writable options registry for the form's fields.
+   * @summary A model-route handler writes entries keyed by the field `name()`; a value is either
+   * a ready options array or a `() => Promise<InputOption[]>` resolver the field re-invokes when
+   * a new function reference arrives. The signal reference is published to the render session's
+   * globals (`fieldOptionsRegistry`) — no new DI token — and every crud-field of the tree joins
+   * by its own name. A form rendered without a session (plain template usage) publishes nothing,
+   * so its fields keep their static options.
+   */
+  readonly fieldOptions = model<Record<string, CrudFormFieldOptions>>({});
+
+  constructor() {
+    super();
+    // Publish the field-options registry signal reference to the render session globals; the
+    // reference is stable, so registry writes never re-materialize the rendered tree. Re-runs
+    // when a session arrives or changes.
+    effect(() => {
+      const session = this.session();
+      if (session) {
+        const globals = (session.globals ??= {});
+        globals['fieldOptionsRegistry'] = this.fieldOptions;
+      }
+    });
+  }
 
   /**
    * @description Children decorated with the resolved page form group.

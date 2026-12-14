@@ -61,6 +61,15 @@ unwrapped elements' hint, keeping the `dcf-input-helper` hook.
   seed the initial selection; standalone checkboxes keep boolean values.
 - `switcher` is forwarded to the dispatched `ngx-decaf-checkbox` (toggle-switch appearance);
   it is ignored by the other types. Default `false`.
+- Field-options registry join: the hosting crud-form publishes its writable `fieldOptions`
+  registry (`Record<name, CrudFormFieldOptions>`) to the render session globals
+  (`fieldOptionsRegistry`, the registry SIGNAL reference). This field reads it through its own
+  `session()` and joins by its own `name()`: a matching entry wins once resolved (array
+  immediately, `() => Promise<InputOption[]>` resolver when settled, re-invoked when a handler
+  writes a NEW function reference); while absent or pending, and for every field with no
+  matching entry, the static `options` input stays the initial/fallback source. No session
+  (plain template use) means static options only. Two fields sharing a `name()` share the
+  entry — deterministic, but a name collision targets both.
 
 ### Behavior contracts
 
@@ -102,6 +111,12 @@ unwrapped elements' hint, keeping the `dcf-input-helper` hook.
    the cached `errorMessage` first (it showed "required" after the value started violating
    `max`). Spec: "shows the error and the helper together while invalid" and "replaces the
    message when the failing validator changes".
+5. **Registry options replace the whole list once resolved** (TICKET-14-12-2026-05):
+   a `fieldOptionsRegistry` entry for this field's `name()` swaps the forwarded options in —
+   the static `options` input only shows while no entry matched or a resolver is still
+   pending. Rewriting the SAME resolver function reference does not re-trigger the load;
+   the handler must write a new function (or an array) to re-run it. Spec:
+   `field-options registry contract` in `crud-field.component.spec.ts`.
 
 ## Testing
 

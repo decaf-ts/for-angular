@@ -2,7 +2,7 @@
  * @module lib/components/crud-form/crud-form.component.spec
  * @description Unit tests for DcfCrudFormComponent.
  */
-import { Component } from '@angular/core';
+import { Component, Injector } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
@@ -12,6 +12,7 @@ import { OperationKeys } from '@decaf-ts/db-decorators';
 import { Model, model, required, type ModelArg } from '@decaf-ts/decorator-validation';
 import { uielement, uimodel } from '@decaf-ts/ui-decorators';
 import { NgxRenderingEngine } from '../../engine/NgxRenderingEngine';
+import type { IDcfRenderSession } from '../../engine/interfaces';
 import { NgxFormService } from '../../services/NgxFormService/NgxFormService';
 import type { RenderDefinition } from '../../engine/types';
 import type { ICrudFormSecondaryContext } from '../../shared/interfaces';
@@ -775,6 +776,16 @@ describe('DcfCrudFormComponent', () => {
       await fixture.whenStable();
       expect(secondaryButton()?.disabled).toBe(false);
     });
+  });
+
+  it('publishes the fieldOptions registry signal reference to the render session globals', async () => {
+    const session = { injector: TestBed.inject(Injector), globals: {} } as unknown as IDcfRenderSession;
+    fixture.componentRef.setInput('session', session);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(session.globals?.['fieldOptionsRegistry']).toBe(component.fieldOptions);
+    component.fieldOptions.set({ period: [] });
+    expect(session.globals?.['fieldOptionsRegistry']).toBe(component.fieldOptions);
   });
 
   describe('crudFormTheme contract', () => {
