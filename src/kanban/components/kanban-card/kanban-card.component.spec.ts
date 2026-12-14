@@ -256,9 +256,7 @@ describe('DcfKanbanCardComponent', () => {
   });
   describe('move buttons', () => {
     function buttons(f: ComponentFixture<DcfKanbanCardComponent<Task>>): HTMLButtonElement[] {
-      return Array.from(
-        (f.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('ngx-decaf-button button')
-      );
+      return Array.from((f.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('ngx-decaf-button button'));
     }
 
     it('renders previous and next buttons on a multi-column board and up and down on a single-column board', () => {

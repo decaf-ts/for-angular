@@ -2,12 +2,12 @@ import { ElementRef, isSignal, signal } from '@angular/core';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { By } from '@angular/platform-browser';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslateService } from '@ngx-translate/core';
+import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { TranslateService } from "@ngx-translate/core";
 import { Subject, of } from 'rxjs';
 import { AngularEngineKeys, DcfButtonComponent, NgxMediaService } from '@decaf-ts/for-angular';
 
-import { DcfChatHeaderComponent } from './chat-header.component';
+import { DcfChatHeaderComponent } from "./chat-header.component";
 import { chatHeaderTheme } from './theme';
 
 class FakeTranslateService {
@@ -29,14 +29,14 @@ class FakeTranslateService {
   instant(key: string): string {
     return this.dictionary[key] ?? key;
   }
-  get(key: string) {
-    return of(this.instant(key));
-  }
+  get(key: string) { return of(this.instant(key)); }
 }
 
 let translate: FakeTranslateService;
 
-function mount(inputs: Record<string, unknown> = {}): ComponentFixture<DcfChatHeaderComponent> {
+function mount(
+  inputs: Record<string, unknown> = {},
+): ComponentFixture<DcfChatHeaderComponent> {
   const fixture = TestBed.createComponent(DcfChatHeaderComponent);
   for (const [key, value] of Object.entries(inputs)) {
     fixture.componentRef.setInput(key, value);
@@ -51,34 +51,36 @@ function element(fixture: ComponentFixture<DcfChatHeaderComponent>): HTMLElement
 }
 
 function normalize(value: string | null | undefined): string {
-  return (value ?? '').replace(/\s+/g, ' ').trim();
+  return (value ?? "").replace(/\s+/g, " ").trim();
 }
 
-function actions(fixture: ComponentFixture<DcfChatHeaderComponent>): HTMLButtonElement[] {
-  return Array.from(element(fixture).querySelectorAll('.dcf-chat-header__action')) as HTMLButtonElement[];
+function actions(
+  fixture: ComponentFixture<DcfChatHeaderComponent>,
+): HTMLButtonElement[] {
+  return Array.from(
+    element(fixture).querySelectorAll(".dcf-chat-header__action"),
+  ) as HTMLButtonElement[];
 }
 
-function action(fixture: ComponentFixture<DcfChatHeaderComponent>, label: string): HTMLButtonElement {
-  const button = actions(fixture).find((candidate) => normalize(candidate.textContent).includes(label));
+function action(
+  fixture: ComponentFixture<DcfChatHeaderComponent>,
+  label: string,
+): HTMLButtonElement {
+  const button = actions(fixture).find((candidate) =>
+    normalize(candidate.textContent).includes(label),
+  );
   expect(button).toBeDefined();
   return button as HTMLButtonElement;
 }
 
-describe('DcfChatHeaderComponent', () => {
+describe("DcfChatHeaderComponent", () => {
   beforeEach(() => {
     translate = new FakeTranslateService();
     TestBed.configureTestingModule({
       imports: [DcfChatHeaderComponent],
       providers: [
         { provide: TranslateService, useValue: translate },
-        {
-          provide: NgxMediaService,
-          useValue: {
-            isDarkModeSignal: signal(false),
-            toggleClass: (element: ElementRef<HTMLElement>, className: string, enabled: boolean) =>
-              element.nativeElement.classList.toggle(className, enabled),
-          },
-        },
+        { provide: NgxMediaService, useValue: { isDarkModeSignal: signal(false), toggleClass: (element: ElementRef<HTMLElement>, className: string, enabled: boolean) => element.nativeElement.classList.toggle(className, enabled) } },
       ],
     });
   });
@@ -87,230 +89,240 @@ describe('DcfChatHeaderComponent', () => {
     TestBed.resetTestingModule();
   });
 
-  it('renders the h2 title from the fallback when the key is missing', () => {
+  it("renders the h2 title from the fallback when the key is missing", () => {
     const fixture = mount();
 
-    const title = element(fixture).querySelector('.dcf-chat-header__title');
-    expect(title?.tagName).toBe('H2');
-    expect(title?.textContent?.trim()).toBe('Agent chat');
+    const title = element(fixture).querySelector(".dcf-chat-header__title");
+    expect(title?.tagName).toBe("H2");
+    expect(title?.textContent?.trim()).toBe("Agent chat");
   });
 
-  it('resolves a custom title key through AgentTranslateFallbackPipe', () => {
-    translate.dictionary['agent.chat.custom'] = 'Assistente';
+  it("resolves a custom title key through AgentTranslateFallbackPipe", () => {
+    translate.dictionary["agent.chat.custom"] = "Assistente";
     const fixture = mount({
-      titleKey: 'agent.chat.custom',
-      titleFallback: 'Custom chat',
+      titleKey: "agent.chat.custom",
+      titleFallback: "Custom chat",
     });
 
-    expect(element(fixture).querySelector('.dcf-chat-header__title')?.textContent?.trim()).toBe('Assistente');
+    expect(
+      element(fixture).querySelector(".dcf-chat-header__title")?.textContent?.trim(),
+    ).toBe("Assistente");
   });
 
-  it('renders a custom fallback when the key is missing', () => {
+  it("renders a custom fallback when the key is missing", () => {
     const fixture = mount({
-      titleKey: 'agent.chat.missing',
-      titleFallback: 'Support chat',
+      titleKey: "agent.chat.missing",
+      titleFallback: "Support chat",
     });
 
-    expect(element(fixture).querySelector('.dcf-chat-header__title')?.textContent?.trim()).toBe('Support chat');
+    expect(
+      element(fixture).querySelector(".dcf-chat-header__title")?.textContent?.trim(),
+    ).toBe("Support chat");
   });
 
-  it('renders no namespace chips when the namespace list is empty', () => {
+  it("renders no namespace chips when the namespace list is empty", () => {
     const fixture = mount({ namespaces: [] });
 
-    expect(element(fixture).querySelector('.dcf-chat-header__namespaces')).toBeNull();
-    expect(element(fixture).querySelectorAll('.dcf-chat-header__namespace-chip')).toHaveLength(0);
+    expect(element(fixture).querySelector(".dcf-chat-header__namespaces")).toBeNull();
+    expect(element(fixture).querySelectorAll(".dcf-chat-header__namespace-chip")).toHaveLength(
+      0,
+    );
   });
 
-  it('renders one chip per namespace with the namespaces label', () => {
+  it("renders one chip per namespace with the namespaces label", () => {
     const fixture = mount({
-      namespaces: ['tenant:acme', 'role:analyst'],
+      namespaces: ["tenant:acme", "role:analyst"],
     });
-    const region = element(fixture).querySelector('.dcf-chat-header__namespaces') as HTMLElement;
+    const region = element(fixture).querySelector(
+      ".dcf-chat-header__namespaces",
+    ) as HTMLElement;
 
     expect(region).not.toBeNull();
-    expect(region.getAttribute('role')).toBe('note');
-    expect(region.getAttribute('aria-label')).toBe('Required namespaces');
-    expect(normalize(element(fixture).querySelector('.dcf-chat-header__namespaces-label')?.textContent)).toBe(
-      'Namespaces'
-    );
+    expect(region.getAttribute("role")).toBe("note");
+    expect(region.getAttribute("aria-label")).toBe("Required namespaces");
     expect(
-      Array.from(element(fixture).querySelectorAll('.dcf-chat-header__namespace-chip')).map((chip) =>
-        chip.textContent?.trim()
-      )
-    ).toEqual(['tenant:acme', 'role:analyst']);
+      normalize(
+        element(fixture).querySelector(".dcf-chat-header__namespaces-label")
+          ?.textContent,
+      ),
+    ).toBe("Namespaces");
+    expect(
+      Array.from(
+        element(fixture).querySelectorAll(".dcf-chat-header__namespace-chip"),
+      ).map((chip) => chip.textContent?.trim()),
+    ).toEqual(["tenant:acme", "role:analyst"]);
   });
 
-  it('resolves the namespaces label through AgentTranslateFallbackPipe', () => {
-    translate.dictionary['component.agent.header.namespaces'] = 'Namespaces necessários';
-    const fixture = mount({ namespaces: ['ns-a'] });
+  it("resolves the namespaces label through AgentTranslateFallbackPipe", () => {
+    translate.dictionary["component.agent.header.namespaces"] =
+      "Namespaces necessários";
+    const fixture = mount({ namespaces: ["ns-a"] });
 
-    expect(normalize(element(fixture).querySelector('.dcf-chat-header__namespaces-label')?.textContent)).toBe(
-      'Namespaces necessários'
-    );
-    expect(element(fixture).querySelector('.dcf-chat-header__namespaces')?.getAttribute('aria-label')).toBe(
-      'Required namespaces'
-    );
+    expect(
+      normalize(
+        element(fixture).querySelector(".dcf-chat-header__namespaces-label")
+          ?.textContent,
+      ),
+    ).toBe("Namespaces necessários");
+    expect(
+      element(fixture).querySelector(".dcf-chat-header__namespaces")?.getAttribute(
+        "aria-label",
+      ),
+    ).toBe("Required namespaces");
   });
 
-  it('always renders the telemetry action', () => {
+  it("always renders the telemetry action", () => {
     const fixture = mount({ showHistory: false, showKnowledgeBase: false });
 
     expect(actions(fixture)).toHaveLength(1);
-    expect(normalize(action(fixture, 'Telemetry').textContent)).toBe('Telemetry');
+    expect(normalize(action(fixture, "Telemetry").textContent)).toBe("Telemetry");
   });
 
-  it('gates the history action on showHistory', () => {
+  it("gates the history action on showHistory", () => {
     const shown = mount({ showHistory: true });
-    expect(actions(shown).some((button) => normalize(button.textContent).includes('Chat history'))).toBe(true);
+    expect(
+      actions(shown).some((button) =>
+        normalize(button.textContent).includes("Chat history"),
+      ),
+    ).toBe(true);
 
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       imports: [DcfChatHeaderComponent],
       providers: [
         { provide: TranslateService, useValue: translate },
-        {
-          provide: NgxMediaService,
-          useValue: {
-            isDarkModeSignal: signal(false),
-            toggleClass: (element: ElementRef<HTMLElement>, className: string, enabled: boolean) =>
-              element.nativeElement.classList.toggle(className, enabled),
-          },
-        },
+        { provide: NgxMediaService, useValue: { isDarkModeSignal: signal(false), toggleClass: (element: ElementRef<HTMLElement>, className: string, enabled: boolean) => element.nativeElement.classList.toggle(className, enabled) } },
       ],
     });
     const hidden = mount({ showHistory: false });
-    expect(actions(hidden).some((button) => normalize(button.textContent).includes('Chat history'))).toBe(false);
+    expect(
+      actions(hidden).some((button) =>
+        normalize(button.textContent).includes("Chat history"),
+      ),
+    ).toBe(false);
   });
 
-  it('gates the knowledge action on showKnowledgeBase', () => {
+  it("gates the knowledge action on showKnowledgeBase", () => {
     const shown = mount({ showKnowledgeBase: true });
-    expect(actions(shown).some((button) => normalize(button.textContent).includes('Knowledge base'))).toBe(true);
+    expect(
+      actions(shown).some((button) =>
+        normalize(button.textContent).includes("Knowledge base"),
+      ),
+    ).toBe(true);
 
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       imports: [DcfChatHeaderComponent],
       providers: [
         { provide: TranslateService, useValue: translate },
-        {
-          provide: NgxMediaService,
-          useValue: {
-            isDarkModeSignal: signal(false),
-            toggleClass: (element: ElementRef<HTMLElement>, className: string, enabled: boolean) =>
-              element.nativeElement.classList.toggle(className, enabled),
-          },
-        },
+        { provide: NgxMediaService, useValue: { isDarkModeSignal: signal(false), toggleClass: (element: ElementRef<HTMLElement>, className: string, enabled: boolean) => element.nativeElement.classList.toggle(className, enabled) } },
       ],
     });
     const hidden = mount({ showKnowledgeBase: false });
-    expect(actions(hidden).some((button) => normalize(button.textContent).includes('Knowledge base'))).toBe(false);
+    expect(
+      actions(hidden).some((button) =>
+        normalize(button.textContent).includes("Knowledge base"),
+      ),
+    ).toBe(false);
   });
 
-  it('reflects the history open state through aria-expanded and aria-pressed', () => {
+  it("reflects the history open state through aria-expanded and aria-pressed", () => {
     const fixture = mount({ historyOpen: true });
-    const history = action(fixture, 'Chat history');
+    const history = action(fixture, "Chat history");
 
-    expect(history.getAttribute('aria-expanded')).toBe('true');
-    expect(history.getAttribute('aria-pressed')).toBe('true');
+    expect(history.getAttribute("aria-expanded")).toBe("true");
+    expect(history.getAttribute("aria-pressed")).toBe("true");
 
-    fixture.componentRef.setInput('historyOpen', false);
+    fixture.componentRef.setInput("historyOpen", false);
     fixture.detectChanges();
 
-    expect(history.getAttribute('aria-expanded')).toBe('false');
-    expect(history.getAttribute('aria-pressed')).toBe('false');
+    expect(history.getAttribute("aria-expanded")).toBe("false");
+    expect(history.getAttribute("aria-pressed")).toBe("false");
   });
 
-  it('reflects the telemetry open state through aria-expanded and aria-pressed', () => {
+  it("reflects the telemetry open state through aria-expanded and aria-pressed", () => {
     const fixture = mount({ telemetryOpen: false });
-    const telemetry = action(fixture, 'Telemetry');
+    const telemetry = action(fixture, "Telemetry");
 
-    expect(telemetry.getAttribute('aria-expanded')).toBe('false');
-    expect(telemetry.getAttribute('aria-pressed')).toBe('false');
-    expect(normalize(telemetry.textContent)).toBe('Telemetry');
-    expect(telemetry.getAttribute('aria-label')).toBe('Telemetry');
+    expect(telemetry.getAttribute("aria-expanded")).toBe("false");
+    expect(telemetry.getAttribute("aria-pressed")).toBe("false");
+    expect(normalize(telemetry.textContent)).toBe("Telemetry");
+    expect(telemetry.getAttribute("aria-label")).toBe("Telemetry");
 
-    fixture.componentRef.setInput('telemetryOpen', true);
+    fixture.componentRef.setInput("telemetryOpen", true);
     fixture.detectChanges();
 
-    expect(telemetry.getAttribute('aria-expanded')).toBe('true');
-    expect(telemetry.getAttribute('aria-pressed')).toBe('true');
-    expect(normalize(telemetry.textContent)).toBe('Hide telemetry');
-    expect(telemetry.getAttribute('aria-label')).toBe('Hide telemetry');
+    expect(telemetry.getAttribute("aria-expanded")).toBe("true");
+    expect(telemetry.getAttribute("aria-pressed")).toBe("true");
+    expect(normalize(telemetry.textContent)).toBe("Hide telemetry");
+    expect(telemetry.getAttribute("aria-label")).toBe("Hide telemetry");
   });
 
-  it('reflects the knowledge open state through aria-expanded', () => {
+  it("reflects the knowledge open state through aria-expanded", () => {
     const fixture = mount({ knowledgeOpen: false });
-    const knowledge = action(fixture, 'Knowledge base');
+    const knowledge = action(fixture, "Knowledge base");
 
-    expect(knowledge.getAttribute('aria-expanded')).toBe('false');
+    expect(knowledge.getAttribute("aria-expanded")).toBe("false");
 
-    fixture.componentRef.setInput('knowledgeOpen', true);
+    fixture.componentRef.setInput("knowledgeOpen", true);
     fixture.detectChanges();
 
-    expect(knowledge.getAttribute('aria-expanded')).toBe('true');
+    expect(knowledge.getAttribute("aria-expanded")).toBe("true");
   });
 
-  it('renders the knowledge badge only when a selection exists', () => {
+  it("renders the knowledge badge only when a selection exists", () => {
     const fixture = mount({ selectedKnowledgeCount: 0 });
 
-    expect(element(fixture).querySelector('.dcf-chat-header__badge')).toBeNull();
+    expect(element(fixture).querySelector(".dcf-chat-header__badge")).toBeNull();
 
-    fixture.componentRef.setInput('selectedKnowledgeCount', 3);
+    fixture.componentRef.setInput("selectedKnowledgeCount", 3);
     fixture.detectChanges();
 
-    expect(element(fixture).querySelector('.dcf-chat-header__badge')?.textContent?.trim()).toBe('3');
+    expect(
+      element(fixture).querySelector(".dcf-chat-header__badge")?.textContent?.trim(),
+    ).toBe("3");
   });
 
-  it('emits historyToggle when the history action is clicked', () => {
+  it("emits historyToggle when the history action is clicked", () => {
     const fixture = mount();
     const emitted: void[] = [];
-    fixture.componentInstance.historyToggle.subscribe((value) => emitted.push(value));
+    fixture.componentInstance.historyToggle.subscribe((value) =>
+      emitted.push(value),
+    );
 
-    action(fixture, 'Chat history').click();
+    action(fixture, "Chat history").click();
 
     expect(emitted).toHaveLength(1);
   });
 
-  it('emits knowledgeBaseOpen when the knowledge action is clicked', () => {
+  it("emits knowledgeBaseOpen when the knowledge action is clicked", () => {
     const fixture = mount();
     const emitted: void[] = [];
-    fixture.componentInstance.knowledgeBaseOpen.subscribe((value) => emitted.push(value));
+    fixture.componentInstance.knowledgeBaseOpen.subscribe((value) =>
+      emitted.push(value),
+    );
 
-    action(fixture, 'Knowledge base').click();
+    action(fixture, "Knowledge base").click();
 
     expect(emitted).toHaveLength(1);
   });
 
-  it('emits telemetryToggle when the telemetry action is clicked', () => {
+  it("emits telemetryToggle when the telemetry action is clicked", () => {
     const fixture = mount();
     const emitted: void[] = [];
-    fixture.componentInstance.telemetryToggle.subscribe((value) => emitted.push(value));
+    fixture.componentInstance.telemetryToggle.subscribe((value) =>
+      emitted.push(value),
+    );
 
-    action(fixture, 'Telemetry').click();
+    action(fixture, "Telemetry").click();
 
     expect(emitted).toHaveLength(1);
   });
 
   it('exposes the upstream inputs and outputs and the IDecafComponent members as signals', () => {
     const component = mount().componentInstance;
-    for (const name of [
-      'titleKey',
-      'titleFallback',
-      'namespaces',
-      'showHistory',
-      'showKnowledgeBase',
-      'historyOpen',
-      'knowledgeOpen',
-      'telemetryOpen',
-      'selectedKnowledgeCount',
-      'className',
-      'uid',
-      'locale',
-      'refreshing',
-      'enableDarkMode',
-    ])
-      expect(isSignal(component[name as keyof typeof component])).toBe(true);
-    for (const name of ['historyToggle', 'knowledgeBaseOpen', 'telemetryToggle'] as const)
-      expect(typeof component[name].subscribe).toBe('function');
+    for (const name of ['titleKey', 'titleFallback', 'namespaces', 'showHistory', 'showKnowledgeBase', 'historyOpen', 'knowledgeOpen', 'telemetryOpen', 'selectedKnowledgeCount', 'className', 'uid', 'locale', 'refreshing', 'enableDarkMode']) expect(isSignal(component[name as keyof typeof component])).toBe(true);
+    for (const name of ['historyToggle', 'knowledgeBaseOpen', 'telemetryToggle'] as const) expect(typeof component[name].subscribe).toBe('function');
   });
 
   it('joins the theme root classes with the caller className in elementClass', () => {
@@ -324,12 +336,7 @@ describe('DcfChatHeaderComponent', () => {
     const root = element(fixture);
     for (const classes of Object.values(chatHeaderTheme)) {
       const tokens = classes.split(/\s+/).filter(Boolean);
-      expect(
-        Array.from(root.querySelectorAll<HTMLElement>('*')).some((node) =>
-          tokens.every((token) => node.classList.contains(token))
-        ),
-        classes
-      ).toBe(true);
+      expect(Array.from(root.querySelectorAll<HTMLElement>('*')).some((node) => tokens.every((token) => node.classList.contains(token))), classes).toBe(true);
     }
   });
 
@@ -340,17 +347,13 @@ describe('DcfChatHeaderComponent', () => {
     for (const button of buttons) {
       expect(button.className).toContain('focus-visible:outline-2');
       expect(core).toContain('.focus-visible\\:outline-2');
-      expect(
-        button.className.split(/\s+/).filter((token) => /^text-(?:gray-|white$|primary-)/.test(token))
-      ).toHaveLength(1);
+      expect(button.className.split(/\s+/).filter((token) => /^text-(?:gray-|white$|primary-)/.test(token))).toHaveLength(1);
     }
   });
 
   it('receives the dark palette class and ignores it when enableDarkMode is false', async () => {
     const fixture = mount();
-    const media = TestBed.inject(NgxMediaService) as unknown as {
-      isDarkModeSignal: ReturnType<typeof signal<boolean>>;
-    };
+    const media = TestBed.inject(NgxMediaService) as unknown as { isDarkModeSignal: ReturnType<typeof signal<boolean>> };
     media.isDarkModeSignal.set(true);
     fixture.detectChanges();
     await fixture.whenStable();
