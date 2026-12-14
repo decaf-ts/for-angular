@@ -13,6 +13,8 @@
  * @property {string} wrap - Cropping wrapper around the image.
  * @property {string} imageFluid - Fluid width fallback applied when `width` is not provided.
  * @property {string} imageBase - Base rounding of the rendered image.
+ * @property {string} figure - Semantic `<figure>` wrapper, rendered only when a caption is set.
+ * @property {string} figcaption - Caption text under the image, rendered only when a caption is set.
  * @interface IImageTheme
  * @memberOf module:lib/components/image/image.theme
  */
@@ -20,6 +22,8 @@ export interface IImageTheme {
   readonly wrap: string;
   readonly imageFluid: string;
   readonly imageBase: string;
+  readonly figure: string;
+  readonly figcaption: string;
 }
 
 /**
@@ -34,4 +38,6 @@ export const imageTheme = {
   wrap: 'relative overflow-hidden',
   imageFluid: 'w-full',
   imageBase: 'rounded-xl',
+  figure: 'm-0 flex flex-col gap-2',
+  figcaption: 'text-sm text-gray-600 dark:text-gray-300',
 } as const satisfies IImageTheme;

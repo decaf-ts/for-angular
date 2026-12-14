@@ -26,6 +26,13 @@ export class DcfImageComponent {
   alt = input('');
   className = input('');
   width = input();
+  /**
+   * @description Optional caption rendered in a `<figcaption>` under the image.
+   * @summary Empty by default; when empty the component renders no `<figure>` wrapper.
+   * @type {string}
+   * @memberOf DcfImageComponent
+   */
+  caption = input('');
 }
 
 @Component({
@@ -46,7 +53,7 @@ export class DcfImageGridComponent {
    */
   protected readonly theme: IImageGridTheme = imageGridTheme;
 
-  images = input.required<{ src: string; alt?: string }[]>();
+  images = input.required<{ src: string; alt?: string; caption?: string }[]>();
   columns = input<1 | 2 | 3>(2);
   className = input('');
 
