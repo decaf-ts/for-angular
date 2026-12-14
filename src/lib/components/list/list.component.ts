@@ -296,10 +296,11 @@ export class DcfListComponent<M extends Model> extends DcfListDirective<M> imple
   );
 
   /**
-   * @description Resolves the class list applied to the rows wrapper.
+   * @description Resolves the class list applied to the list root element.
    * @summary Combines the list base class with the caller's `className`. Deliberately a getter:
-   * the `[class]` styling binding does not unwrap signal values.
-   * @return {string} The classes applied to the rows wrapper.
+   * the `[class]` styling binding does not unwrap signal values. The root renders in every list
+   * state (loading, empty, search-empty, rows), so `className` never disappears.
+   * @return {string} The classes applied to the always-rendered list root.
    */
   override get elementClass(): string {
     return `${ListComponentClass} ${this.className()}`.trim();

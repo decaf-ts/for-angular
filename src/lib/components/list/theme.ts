@@ -22,10 +22,12 @@ export interface IListMetadata {
 }
 
 /**
- * @description Base class applied to the wrapper that holds the rendered list rows.
+ * @description Base class applied to the list root element, always rendered.
  * @summary Caller classes provided through the inherited `className` input are appended to this
- * slot, mirroring the card and container component contract. The wrapper only renders when the
- * list has items, so `className` is absent while the list is empty or loading.
+ * slot, mirroring the card and container component contract. The root wraps the whole list
+ * template (refresher, actions, rows/pager and skeleton/empty states), so `className` stays
+ * present while the list is empty or loading. The rows wrapper inside it carries the static
+ * `dcf-list-rows` hook instead.
  * @const ListComponentClass
  * @memberOf module:lib/components/list/theme
  */

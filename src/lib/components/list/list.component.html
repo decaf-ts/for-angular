@@ -1,164 +1,166 @@
-@if (showRefresher()) {
-  <ion-refresher
-    slot="fixed"
-    [pullFactor]="1"
-    [pullMin]="100"
-    [pullMax]="200"
-    (ionRefresh)="handleRefresh($event)"
-  >
-    <ion-refresher-content />
-  </ion-refresher>
-}
-
-@if (showSearchbar() || showCreateButton()) {
-  <div
-    class="dcf-list-actions"
-    [hidden]="!items().length && !searching()"
-  >
-    @if (showSearchbar()) {
-      <ngx-decaf-searchbar
-        class="dcf-list-search"
-        [emitEventToWindow]="false"
-        [debounce]="isModalChild() ? 800 : 500"
-        [placeholder]="
-          searchbarPlaceholder() ||
-          (locale() + '.search.placeholder' | translate)
-        "
-        [showShortcutBadge]="showShortcutBadge()"
-        [style.height]="searchbarHeight() || null"
-        (searchEvent)="handleSearch($event)"
-      />
-    }
-    @if (showCreateButton()) {
-      <ngx-decaf-button
-        class="dcf-list-create"
-        [expand]="'block'"
-        (clickEvent)="changeOperation(OperationKeys.CREATE)"
-      >
-        {{ 'component.list.create' | translate }}
-      </ngx-decaf-button>
-    }
-  </div>
-}
-
-@if (items().length) {
-  <div
-    [class]="elementClass"
-    #component
-  >
-    <ion-list
-      [inset]="inset()"
-      [lines]="lines()"
+<div [class]="elementClass">
+  @if (showRefresher()) {
+    <ion-refresher
+      slot="fixed"
+      [pullFactor]="1"
+      [pullMin]="100"
+      [pullMax]="200"
+      (ionRefresh)="handleRefresh($event)"
     >
-      @if (item()['tag']) {
-        @for (
-          entry of renderedItems();
-          track trackItemFn($index, entry.child)
-        ) {
-          <ngx-decaf-renderer
-            [tag]="item()['tag']"
-            [props]="entry.props"
-            (listenEvent)="handleEvent($event)"
-          />
-        }
-      } @else {
-        <ng-content></ng-content>
-      }
-    </ion-list>
-  </div>
-  @if (
-    type() === 'paginated' &&
-    !hasSearch &&
-    (loadMoreData() || currentPage() > 1)
-  ) {
-    <div class="dcf-list-pager">
-      <ngx-decaf-pagination
-        [totalPages]="pages()"
-        [current]="currentPage()"
-        [disablePages]="disablePaginationPages()"
-        [truncatePages]="truncatePaginationPages()"
-        [bookMarkPagination]="bookMarkPagination()"
-        [nextBookmark]="nextBookmark()"
-        (clickEvent)="handlePaginate($event)"
-      />
-    </div>
-  } @else if (type() === 'infinite' && loadMoreData() && !hasSearch) {
-    <ion-infinite-scroll
-      [position]="scrollPosition()"
-      [threshold]="scrollThreshold()"
-      (ionInfinite)="handleInfinite($event)"
-    >
-      <ion-infinite-scroll-content
-        [loadingSpinner]="loadingSpinner()"
-        [loadingText]="loadingText() || (locale() + '.loading' | translate)"
-      />
-    </ion-infinite-scroll>
+      <ion-refresher-content />
+    </ion-refresher>
   }
-} @else {
-  @if (refreshing()) {
-    @for (skl of skeletonData(); track $index) {
-      <ion-item>
-        <ion-thumbnail slot="start">
-          <ion-skeleton-text [animated]="true"></ion-skeleton-text>
-        </ion-thumbnail>
-        <ion-label>
-          <ion-skeleton-text [animated]="true"></ion-skeleton-text>
-          <span class="dcf-list-skeleton-meta">
-            <ion-skeleton-text [animated]="true"></ion-skeleton-text>
-          </span>
-        </ion-label>
-      </ion-item>
-    }
-  } @else if (searching()) {
+
+  @if (showSearchbar() || showCreateButton()) {
     <div
-      class="dcf-list-empty"
-      data-testid="list-search-empty"
+      class="dcf-list-actions"
+      [hidden]="!items().length && !searching()"
     >
-      <ngx-decaf-icon
-        class="dcf-list-empty-icon"
-        name="search"
-      />
-      <div class="dcf-list-empty-title">
-        {{ locale() + '.search.title' | translate }}
-      </div>
-      <div
-        class="dcf-list-empty-subtitle"
-        [innerHTML]="searchSubtitle()"
-      ></div>
-      <ngx-decaf-button
-        fill="clear"
-        (clickEvent)="clearSearch()"
-      >
-        {{ locale() + '.search.button' | translate }}
-      </ngx-decaf-button>
-    </div>
-  } @else {
-    <div
-      class="dcf-list-empty"
-      data-testid="list-empty"
-    >
-      <ngx-decaf-icon
-        class="dcf-list-empty-icon dcf-flex dcf-flex-center"
-        [name]="normalizeIcon(resolvedEmpty().icon) || 'folder-open'"
-      />
-      <div class="dcf-list-empty-title">
-        @if (resolvedEmpty().title) {
-          {{ locale() + '.' + resolvedEmpty().title | translate }}
-        }
-      </div>
-      @if (resolvedEmpty().subtitle) {
-        <div class="dcf-list-empty-subtitle">
-          {{ locale() + '.' + resolvedEmpty().subtitle | translate }}
-        </div>
+      @if (showSearchbar()) {
+        <ngx-decaf-searchbar
+          class="dcf-list-search"
+          [emitEventToWindow]="false"
+          [debounce]="isModalChild() ? 800 : 500"
+          [placeholder]="
+            searchbarPlaceholder() ||
+            (locale() + '.search.placeholder' | translate)
+          "
+          [showShortcutBadge]="showShortcutBadge()"
+          [style.height]="searchbarHeight() || null"
+          (searchEvent)="handleSearch($event)"
+        />
       }
-      @if (resolvedEmpty().showButton && resolvedEmpty().link) {
+      @if (showCreateButton()) {
         <ngx-decaf-button
-          fill="clear"
+          class="dcf-list-create"
+          [expand]="'block'"
           (clickEvent)="changeOperation(OperationKeys.CREATE)"
         >
-          {{ resolvedEmpty().buttonText | translate }}
+          {{ 'component.list.create' | translate }}
         </ngx-decaf-button>
       }
     </div>
   }
-}
+
+  @if (items().length) {
+    <div
+      class="dcf-list-rows"
+      #component
+    >
+      <ion-list
+        [inset]="inset()"
+        [lines]="lines()"
+      >
+        @if (item()['tag']) {
+          @for (
+            entry of renderedItems();
+            track trackItemFn($index, entry.child)
+          ) {
+            <ngx-decaf-renderer
+              [tag]="item()['tag']"
+              [props]="entry.props"
+              (listenEvent)="handleEvent($event)"
+            />
+          }
+        } @else {
+          <ng-content></ng-content>
+        }
+      </ion-list>
+    </div>
+    @if (
+      type() === 'paginated' &&
+      !hasSearch &&
+      (loadMoreData() || currentPage() > 1)
+    ) {
+      <div class="dcf-list-pager">
+        <ngx-decaf-pagination
+          [totalPages]="pages()"
+          [current]="currentPage()"
+          [disablePages]="disablePaginationPages()"
+          [truncatePages]="truncatePaginationPages()"
+          [bookMarkPagination]="bookMarkPagination()"
+          [nextBookmark]="nextBookmark()"
+          (clickEvent)="handlePaginate($event)"
+        />
+      </div>
+    } @else if (type() === 'infinite' && loadMoreData() && !hasSearch) {
+      <ion-infinite-scroll
+        [position]="scrollPosition()"
+        [threshold]="scrollThreshold()"
+        (ionInfinite)="handleInfinite($event)"
+      >
+        <ion-infinite-scroll-content
+          [loadingSpinner]="loadingSpinner()"
+          [loadingText]="loadingText() || (locale() + '.loading' | translate)"
+        />
+      </ion-infinite-scroll>
+    }
+  } @else {
+    @if (refreshing()) {
+      @for (skl of skeletonData(); track $index) {
+        <ion-item>
+          <ion-thumbnail slot="start">
+            <ion-skeleton-text [animated]="true"></ion-skeleton-text>
+          </ion-thumbnail>
+          <ion-label>
+            <ion-skeleton-text [animated]="true"></ion-skeleton-text>
+            <span class="dcf-list-skeleton-meta">
+              <ion-skeleton-text [animated]="true"></ion-skeleton-text>
+            </span>
+          </ion-label>
+        </ion-item>
+      }
+    } @else if (searching()) {
+      <div
+        class="dcf-list-empty"
+        data-testid="list-search-empty"
+      >
+        <ngx-decaf-icon
+          class="dcf-list-empty-icon"
+          name="search"
+        />
+        <div class="dcf-list-empty-title">
+          {{ locale() + '.search.title' | translate }}
+        </div>
+        <div
+          class="dcf-list-empty-subtitle"
+          [innerHTML]="searchSubtitle()"
+        ></div>
+        <ngx-decaf-button
+          fill="clear"
+          (clickEvent)="clearSearch()"
+        >
+          {{ locale() + '.search.button' | translate }}
+        </ngx-decaf-button>
+      </div>
+    } @else {
+      <div
+        class="dcf-list-empty"
+        data-testid="list-empty"
+      >
+        <ngx-decaf-icon
+          class="dcf-list-empty-icon dcf-flex dcf-flex-center"
+          [name]="normalizeIcon(resolvedEmpty().icon) || 'folder-open'"
+        />
+        <div class="dcf-list-empty-title">
+          @if (resolvedEmpty().title) {
+            {{ locale() + '.' + resolvedEmpty().title | translate }}
+          }
+        </div>
+        @if (resolvedEmpty().subtitle) {
+          <div class="dcf-list-empty-subtitle">
+            {{ locale() + '.' + resolvedEmpty().subtitle | translate }}
+          </div>
+        }
+        @if (resolvedEmpty().showButton && resolvedEmpty().link) {
+          <ngx-decaf-button
+            fill="clear"
+            (clickEvent)="changeOperation(OperationKeys.CREATE)"
+          >
+            {{ resolvedEmpty().buttonText | translate }}
+          </ngx-decaf-button>
+        }
+      </div>
+    }
+  }
+</div>
