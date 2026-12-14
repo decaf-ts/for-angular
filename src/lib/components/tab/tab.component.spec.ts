@@ -323,6 +323,46 @@ describe('DcfTabComponent', () => {
     }
   });
 
+  it('hides the empty fallback panel and insets the focus ring for every layout', () => {
+    const positions: TabPosition[] = ['top', 'left'];
+    const modes: TabMode[] = ['default', 'toggle', 'button'];
+    const tokensOf = (classes: string): string[] => classes.split(' ').filter(Boolean);
+
+    for (const position of positions) {
+      for (const mode of modes) {
+        const tab = tokensOf(tabTheme.tab(position, mode));
+        expect(tokensOf(tabTheme.panel)).toContain('empty:hidden');
+        expect(tab).toContain('focus-visible:inset-ring-2');
+        expect(tab).toContain('focus-visible:inset-ring-primary-500');
+        expect(tab).not.toContain('focus-visible:ring-2');
+        expect(tab).not.toContain('focus-visible:ring-primary-500');
+
+        fixture.componentRef.setInput('position', position);
+        fixture.componentRef.setInput('mode', mode);
+        fixture.detectChanges();
+        const tabs = fixture.nativeElement.querySelectorAll('[role="tab"]') as NodeListOf<HTMLElement>;
+        expect(tabs[0].classList.contains('focus-visible:inset-ring-2')).toBe(true);
+        expect(tabs[0].classList.contains('focus-visible:ring-2')).toBe(false);
+      }
+    }
+
+    fixture.componentRef.setInput('position', 'top');
+    fixture.componentRef.setInput('mode', 'default');
+    fixture.detectChanges();
+    const emptyPanel = fixture.nativeElement.querySelector('[role="tabpanel"]') as HTMLElement;
+    expect(emptyPanel.classList.contains('empty:hidden')).toBe(true);
+    expect(emptyPanel.matches(':empty')).toBe(true);
+  });
+
+  it('keeps a projected panel with content out of the :empty state', () => {
+    const host = TestBed.createComponent(ProjectedContentHost);
+    host.detectChanges();
+    const activePanel = host.nativeElement.querySelector('[role="tabpanel"]:not([hidden])') as HTMLElement;
+    expect(activePanel.textContent).toContain('Projected stable content');
+    expect(activePanel.matches(':empty')).toBe(false);
+    host.destroy();
+  });
+
   it('applies the dark palette from NgxMediaService', () => {
     TestBed.inject(NgxMediaService).setColorScheme(WindowColorSchemes.dark);
     fixture.detectChanges();
