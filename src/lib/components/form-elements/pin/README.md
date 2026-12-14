@@ -1,0 +1,101 @@
+# DcfPinComponent (`ngx-decaf-pin`)
+
+Guide for LLM agents using this component. Read this before writing consumer code or touching the
+component internals.
+
+## What it is
+
+One-digit-per-box PIN/OTP form field. Extends `DcfFormFieldDirective` directly (the field has no
+single native text input), registers with the form through the directive chain
+(`resolvedControl` + fallback `internalControl`), and is registered for dynamic rendering via
+`@Dynamic()` under the `ngx-decaf-pin` tag. Inline only: the modal mode is the dedicated
+`presentModalPin` helper in `pin-modal.ts`.
+
+## Consumer API
+
+```html
+<ngx-decaf-pin
+  [name]="'pin'"
+  [formGroup]="group" [formControl]="ctrl"
+  [label]="'PIN'"
+  [length]="4"                        <!-- box count; default 4 -->
+  [type]="'tel'"                      <!-- tel | number | text | password; default tel -->
+  [inputMode]="'numeric'"             <!-- inputmode attribute; default numeric -->
+  [onlyNumbers]="true"                <!-- digits only; default true -->
+  [isCodeHidden]="true"               <!-- masks filled boxes; default true -->
+  [mustConfirmCode]="false"           <!-- two-step entry/confirm flow -->
+  [introText]="'component.pin.intro'" <!-- translation key; defaults to component.pin.intro -->
+  [confirmText]="'component.pin.confirm'"
+  [reasonText]="'Enter the code'"     <!-- translation key, optional -->
+  [reasonPosition]="'above'"          <!-- above | below; default above -->
+  [showIcon]="false"                  <!-- optional lock icon -->
+  [fill]="'outline'"                  <!-- outline | solid; inherited default outline -->
+  [code]="'1234'"                     <!-- initial or controlled value -->
+  [initialFocusField]="0"             <!-- box focused on mount; default 0 -->
+  [isPrevFocusableAfterClearing]="true"
+  [isFocusingOnLastByClickIfFilled]="false"
+  [disabled]="false" [readonly]="false" [required]="true"
+  [autocapitalize]="'off'"
+  [hint]="'Some hint'"
+  (inputEvent)=".." (changeEvent)=".." (blurEvent)=".." (focusEvent)=".."
+  (codeChangeEvent)=".."              <!-- partial code while typing -->
+  (codeCompleteEvent)=".."            <!-- { code, data: code } on completion -->
+/>
+```
+
+Modal helper (`pin-modal.ts`):
+
+```ts
+const modal = await presentModalPin({ length: 4, mustConfirmCode: false, reasonText: '...' }, injector);
+await modal.present();
+const { role, data } = await modal.onDidDismiss(); // confirm -> data = code; cancel -> undefined
+```
+
+## Behavior contracts
+
+- Boxes are held in the `boxes` signal (one character per box); the control value is the current
+  entry code string on every user change (`inputEvent` and `changeEvent` emitted), marking the
+  control dirty so metadata validators (`required`, `minlength`, `maxlength`, `pattern`) apply.
+- `onlyNumbers` restricts input to digits; `isCodeHidden` masks filled boxes through the theme
+  class (`code-hidden [-webkit-text-security:disc]`).
+- Input spreads multi-character values from the focused box and advances focus; paste fills from
+  the focused box, keeping allowed characters only; Backspace clears and moves back (per
+  `isPrevFocusableAfterClearing`), Delete clears in place, Android keyCode 229 is handled; clicking
+  a filled pin focuses the last box when `isFocusingOnLastByClickIfFilled` is true.
+- `mustConfirmCode`: first complete switches to the confirm stage, clears the boxes and holds the
+  first code. A matching second entry emits `codeCompleteEvent` with `{ code, data: code }`; a
+  mismatch keeps the stage open, sets `mismatch`, renders the translated inline message with error
+  box styling and resets the confirm entry for retry. A partial (short) code never emits
+  `codeCompleteEvent`.
+- `codeCompleteEvent` carries `data: code` so a pin rendered inside `ngx-decaf-modal` confirms and
+  dismisses with the code; `codeChangeEvent` is in `MODAL_FIELD_EVENTS` so partial typing never
+  dismisses the modal.
+- READ/DELETE operations and `readonly` render the label plus a masked value (dots; never plain
+  when `isCodeHidden`).
+- Per-box `<label class="sr-only">` labels use `component.pin.digit` ("Digit {0} of {1}"); titles
+  and reasons render through `TranslatePipe`. All user-facing keys live under `component.pin` in
+  `src/lib/i18n/data/en.json` and `pt.json`.
+
+## Gotchas (do not regress)
+
+1. **Read-only rendering must stay masked** when `isCodeHidden` is true (spec: "renders a masked
+   value (never plain) in read-only mode"). Showing the stored pin is a security regression.
+2. **Control value updates on every keystroke** — the confirm stage drives the value with the
+   confirming entry, clearing it while the first code is held.
+3. **Partial codes never emit `codeCompleteEvent`** and never dismiss a modal. `codeCompleteEvent`
+   must keep `data` equal to the code for the modal confirm contract.
+4. **Do not bind crud-field dispatch `type: 'pin'` into the pin `type` input** — the pin `type`
+   defaults to `'tel'`; crud-field forwards its own pin inputs instead.
+5. **No direct DOM class edits**: state and masking classes come from `theme.ts` through
+   `[ngClass]`; classes that change in dark mode carry their `dark:` counterpart.
+
+## Testing
+
+Spec: `pin.component.spec.ts` — rendering, masking, keyboard/paste, confirm step, form integration,
+error contract, locale keys and the full `pinTheme` slot contract through the DOM. Run:
+
+```bash
+npm run test:fast -- --include='**/pin/pin.component.spec.ts'
+```
+
+Stories: `src/stories/pin.stories.ts` and the `presentModalPin` flow in `src/stories/modal.stories.ts`.

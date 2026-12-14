@@ -1352,6 +1352,12 @@
     "password_field": {
       "clear": "Clear password"
     },
+    "pin": {
+      "intro": "Enter your PIN",
+      "confirm": "Confirm your PIN",
+      "mismatch": "The PINs do not match. Try again.",
+      "digit": "Digit {0} of {1}"
+    },
     "toast": {
       "close": "Close"
     },

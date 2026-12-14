@@ -7,8 +7,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { firstValueFrom } from 'rxjs';
+import { TranslateService } from '@ngx-translate/core';
+import { of, Subject } from 'rxjs';
 import libEn from '../../../i18n/data/en.json';
 import libPt from '../../../i18n/data/pt.json';
 import { DCF_CRUD_FIELD_HOST } from '../../../shared/tokens';
@@ -40,20 +40,45 @@ describe('DcfPinComponent', () => {
     }
   };
 
+  const catalog = (): Record<string, string> => ({
+    'component.pin.intro': 'Enter your PIN',
+    'component.pin.confirm': 'Confirm your PIN',
+    'component.pin.mismatch': 'The PINs do not match. Try again.',
+    'component.pin.digit': 'Digit {0} of {1}',
+  });
+
+  const translateMock = (): TranslateService => {
+    const messages = catalog();
+    const resolve = (key: string | string[], params?: Record<string, string | number>): string => {
+      const keys = Array.isArray(key) ? key : [key];
+      return keys
+        .map((entry) => {
+          const text = messages[entry] ?? entry;
+          if (!params) return text;
+          return text.replace(/\{(\d+)\}/g, (match, index: string) =>
+            params[index] !== undefined && params[index] !== null ? String(params[index]) : match
+          );
+        })
+        .join(',');
+    };
+    return {
+      instant: (key: string | string[], params?: Record<string, string | number>) => of(resolve(key, params)),
+      get: (key: string | string[], params?: Record<string, string | number>) => of(resolve(key, params)),
+      onTranslationChange: new Subject(),
+      onLangChange: new Subject(),
+      onFallbackLangChange: new Subject(),
+      getDefaultLang: () => 'en',
+      getCurrentLang: () => 'en',
+      getFallbackLang: () => 'en',
+      currentLang: 'en',
+    } as unknown as TranslateService;
+  };
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      providers: [provideRouter([])],
-      imports: [DcfPinComponent, TranslateModule.forRoot()],
+      providers: [provideRouter([]), { provide: TranslateService, useValue: translateMock() }],
+      imports: [DcfPinComponent],
     }).compileComponents();
-
-    const translate = TestBed.inject(TranslateService);
-    translate.setTranslation('en', {
-      'component.pin.intro': 'Enter your PIN',
-      'component.pin.confirm': 'Confirm your PIN',
-      'component.pin.mismatch': 'The PINs do not match. Try again.',
-      'component.pin.digit': 'Digit {0} of {1}',
-    });
-    await firstValueFrom(translate.use('en'));
 
     fixture = TestBed.createComponent(DcfPinComponent);
     component = fixture.componentInstance;
@@ -248,8 +273,12 @@ describe('DcfPinComponent', () => {
 
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: DCF_CRUD_FIELD_HOST, useValue: { inputId: () => 'pin-host' } }],
-      imports: [DcfPinComponent, TranslateModule.forRoot()],
+      providers: [
+        provideRouter([]),
+        { provide: DCF_CRUD_FIELD_HOST, useValue: { inputId: () => 'pin-host' } },
+        { provide: TranslateService, useValue: translateMock() },
+      ],
+      imports: [DcfPinComponent],
     }).compileComponents();
     fixture = TestBed.createComponent(DcfPinComponent);
     component = fixture.componentInstance;

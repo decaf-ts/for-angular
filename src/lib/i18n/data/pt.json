@@ -1352,6 +1352,12 @@
     "password_field": {
       "clear": "Limpar senha"
     },
+    "pin": {
+      "intro": "Introduza o seu PIN",
+      "confirm": "Confirme o seu PIN",
+      "mismatch": "Os PINs não coincidem. Tente novamente.",
+      "digit": "Dígito {0} de {1}"
+    },
     "toast": {
       "close": "Fechar"
     },

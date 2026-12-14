@@ -1,0 +1,108 @@
+@if (
+  operation() === OperationKeys.READ ||
+  operation() === OperationKeys.DELETE ||
+  readonly()
+) {
+  <div [class]="theme.readonlyGroup">
+    @if (label()) {
+      <ngx-decaf-label
+        [for]="inputId()"
+        [label]="label()"
+        [className]="className()"
+      />
+    }
+    <div [class]="theme.readonlyText">
+      <span [attr.id]="inputId()">{{ readonlyDisplay() }}</span>
+    </div>
+  </div>
+} @else {
+  @if (label()) {
+    <ngx-decaf-label
+      [for]="boxInputId(0)"
+      [label]="label()"
+      [required]="required()"
+      [className]="className()"
+    />
+  }
+
+  @if (resolvedFormGroup) {
+    <div [class]="theme.group.form" [formGroup]="resolvedFormGroup">
+      <ng-container [ngTemplateOutlet]="fieldBody" />
+    </div>
+  } @else {
+    <div [class]="theme.group.standalone">
+      <ng-container [ngTemplateOutlet]="fieldBody" />
+    </div>
+  }
+}
+
+<ng-template #fieldBody>
+  <div class="flex flex-col items-center">
+    @if (showIcon()) {
+      <div [class]="theme.iconWrap" aria-hidden="true">
+        <ngx-decaf-icon name="lock" [size]="20" />
+      </div>
+    }
+
+    <p [class]="theme.title">{{ titleKey() | translate }}</p>
+
+    @if (reasonText() && reasonPosition() === 'above') {
+      <div [class]="theme.reasonWrap">
+        <p [class]="theme.reason">{{ reasonText() | translate }}</p>
+      </div>
+    }
+
+    <div [class]="theme.row">
+      @for (i of placeholders(); track i) {
+        <input
+          #pinBox
+          [id]="boxInputId(i)"
+          [type]="pinType()"
+          [attr.name]="name() ? name() + '-' + i : null"
+          [attr.inputmode]="inputMode() || null"
+          [attr.autocapitalize]="autocapitalize() || null"
+          autocomplete="one-time-code"
+          maxlength="1"
+          [value]="boxValue(i)"
+          [disabled]="disabled()"
+          [attr.readonly]="resolvedReadonly() ? true : null"
+          [attr.aria-invalid]="error() ? true : null"
+          [attr.aria-describedby]="describedBy()"
+          [ngClass]="boxClasses(i)"
+          (input)="handleInput($event, i)"
+          (paste)="handlePaste($event, i)"
+          (keydown)="handleKeydown($event, i)"
+          (click)="handleBoxClick($event, i)"
+          (blur)="handleBlur($event)"
+          (focus)="handleFocus($event)"
+        />
+        <label
+          [for]="boxInputId(i)"
+          [class]="theme.srOnly"
+        >{{ 'component.pin.digit' | translate: { '0': i + 1, '1': resolvedLength() } }}</label>
+      }
+    </div>
+
+    @if (reasonText() && reasonPosition() === 'below') {
+      <div [class]="theme.reasonWrap">
+        <p [class]="theme.reason">{{ reasonText() | translate }}</p>
+      </div>
+    }
+
+    @if (mismatch()) {
+      <p role="alert" [class]="theme.mismatch">{{ 'component.pin.mismatch' | translate }}</p>
+    }
+
+    @if (error() && !inCrudField) {
+      <ngx-decaf-field-error
+        [error]="getErrors() || errorMessage || ''"
+        [errorId]="errorDomId()"
+      />
+    }
+    @if (hint() || helperText()) {
+      <p [class]="theme.hint" [attr.id]="helperDomId()">
+        {{ hint() || helperText() | translate }}
+      </p>
+    }
+  </div>
+</ng-template>
