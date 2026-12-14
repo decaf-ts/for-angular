@@ -354,7 +354,7 @@ describe('NgxFormService', () => {
         name: 'due',
         type: HTML5InputTypes.DATE,
         format: 'DATE',
-        value: '2026-12-07',
+        value: 'DATE',
       });
       expect(control).toBeInstanceOf(FormControl);
       expect(control.value).toBeUndefined();

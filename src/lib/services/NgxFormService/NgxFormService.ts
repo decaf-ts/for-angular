@@ -8,7 +8,14 @@
 import { AbstractControl, FormArray, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
 import { OperationKeys } from '@decaf-ts/db-decorators';
 import { Metadata, type Constructor } from '@decaf-ts/decoration';
-import { isValidDate, Model, ModelKeys, parseDate, Primitives, Validation } from '@decaf-ts/decorator-validation';
+import {
+  formatDate,
+  Model,
+  ModelKeys,
+  parseDate,
+  Primitives,
+  Validation,
+} from '@decaf-ts/decorator-validation';
 import {
   FieldProperties,
   HTML5CheckTypes,
@@ -794,6 +801,9 @@ export class NgxFormService {
    * @summary Generates a FormControl with validators and initial configuration based on the provided
    * component properties. Handles different input types, sets initial values, and configures
    * validation rules and update modes.
+   * Date seeds (DATE and DATETIME_LOCAL) are normalized by {@link NgxFormService.seedDate}: a
+   * format-less or unparseable seed never throws (the form still renders), an invalid seed becomes
+   * `undefined` (empty control), and a valid Date is written in local time. Other values pass through.
    * @param {FieldProperties} props - The component properties defining the control configuration
    * @param {FieldUpdateMode} [updateMode='change'] - The update mode for the control ('change', 'blur', 'submit')
    * @return {FormControl} The created FormControl with proper configuration and validators
@@ -834,10 +844,8 @@ export class NgxFormService {
     const value = hasValue
       ? props.type === HTML5InputTypes.CHECKBOX
         ? props.value
-        : props.type === HTML5InputTypes.DATE
-          ? !isValidDate(parseDate(props.format as string, props.value as string))
-            ? undefined
-            : props.value
+        : props.type === HTML5InputTypes.DATE || props.type === HTML5InputTypes.DATETIME_LOCAL
+          ? this.seedDate(props)
           : (props.value as KeyValue)
       : undefined;
     return new FormControl(
@@ -850,6 +858,39 @@ export class NgxFormService {
         updateOn: updateMode,
       }
     );
+  }
+
+  /**
+   * @description Normalizes a DATE or DATETIME_LOCAL seed into the control's native string.
+   * @summary A Date value is formatted with local getters ('yyyy-MM-dd' for DATE,
+   * 'yyyy-MM-ddTHH:mm' for DATETIME_LOCAL). A string seed without a format is returned verbatim
+   * (no parse is attempted). A string seed with a format is parsed inside a try/catch; a thrown
+   * parse or an invalid result yields `undefined`. Valid results are formatted like a Date.
+   * Does not correct the one-day shift that ui-decorators applies before this point
+   * (BUG-14-12-2026-01).
+   * @param {FieldProperties} props - The field properties carrying type, format and value
+   * @return {unknown} The normalized seed, the verbatim string, or undefined when invalid
+   * @static
+   */
+  private static seedDate(props: FieldProperties): unknown {
+    const raw: unknown = props.value;
+    const pattern = props.type === HTML5InputTypes.DATE ? 'yyyy-MM-dd' : 'yyyy-MM-ddTHH:mm';
+    let date: Date | undefined;
+    if (raw instanceof Date) {
+      date = raw;
+    } else if (typeof props.format === 'string' && props.format) {
+      try {
+        // Follow-up (owner-confirmed): after ui-decorators BUG-14-12-2026-01 ships, replace this parseDate with its conversion and drop the import.
+        date = parseDate(props.format, raw as string);
+      } catch {
+        return undefined;
+      }
+    } else {
+      return raw;
+    }
+    // isValidDate() from decorator-validation passes an Invalid Date (Number.isNaN on a Date object is always false), so check getTime() here.
+    if (!date || Number.isNaN(date.getTime())) return undefined;
+    return formatDate(date, pattern);
   }
 
   /**
