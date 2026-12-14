@@ -84,6 +84,9 @@ helper calls `destroyHostComponent` 50 ms after `didDismissEvent`.
 - **`create()` only forwards the enumerated option keys** — adding a new input requires
   extending that list or `create({ newInput })` silently drops it.
 - **Auto-destroy is deferred 50 ms after dismiss** so the exit animation finishes.
+- **Stacking band**: the fixed container is `z-index: 30000`, above Ionic overlays (`20000 + n`, which
+  painted over a `20000` toast, BUG-14-12-2026-03) and below the loading spinner (`40000`). Do not
+  lower it into the Ionic band.
 
 ## Testing
 

@@ -2,6 +2,11 @@
   display: contents;
 }
 
+// Ionic overlays (modal, action sheet, ...) take `20000 + overlayIndex` inline, and the
+// loading spinner sits at 40000. 30000 keeps the toast above every Ionic overlay while staying
+// under the spinner.
+// ponytail: Ionic's overlay counter reaches 30000 after ~10000 overlays in one page session;
+// upgrade path: native top layer via `popover`.
 .dcf-toast-container {
   position: fixed;
   left: 0;
@@ -9,7 +14,7 @@
   display: flex;
   justify-content: center;
   pointer-events: none;
-  z-index: 20000;
+  z-index: 30000;
   box-sizing: border-box;
   padding: 16px;
 
