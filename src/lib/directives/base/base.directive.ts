@@ -69,9 +69,15 @@ export abstract class DcfBaseDirective extends DecafComponent<Model> implements 
   readonly includeHidden = input<boolean>(false);
 
   /**
-   * @description Contract-v2 resolved visibility decision (`{ hidden: boolean }`) from the rendering engine.
+   * @description Contract-v2 resolved visibility decision (`{ hidden: boolean }`).
+   * @summary Build time: the engine writes the resolved decision (`componentRef.setInput`, which writes
+   * model signals like inputs). After render it stays writable so a handler can show or hide the field
+   * live (`sibling.visibility.set({ hidden: true })`); `isHidden` and the field template react to the
+   * signal. It is the single show/hide mechanism for fields; `hidden`/`visibility` authored metadata is
+   * still resolved by `resolveDefinitionVisibility` at build time.
+   * @type {ModelSignal<UIVisibilityProps | undefined>}
    */
-  readonly visibility = input<UIVisibilityProps | undefined>(undefined);
+  readonly visibility = ngModel<UIVisibilityProps | undefined>(undefined);
 
   /**
    * @description Owning render session of the tree that created this node.
