@@ -38,7 +38,7 @@ export class DcfImageComponent {
 @Component({
   selector: 'ngx-decaf-image-grid',
   standalone: true,
-  imports: [],
+  imports: [DcfImageComponent],
   templateUrl: './image-grid.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

@@ -80,6 +80,36 @@ describe('DcfImageComponent', () => {
       fixture.detectChanges();
       expectSlotRendered(imageTheme.imageBase);
     });
+
+    it('renders the figure and figcaption slots when a caption is set', () => {
+      fixture.componentRef.setInput('caption', 'Caption');
+      fixture.detectChanges();
+      expectSlotRendered(imageTheme.figure);
+      expectSlotRendered(imageTheme.figcaption);
+    });
+  });
+
+  describe('caption', () => {
+    it('renders no figure or figcaption without a caption', () => {
+      expect(fixture.nativeElement.querySelector('figure')).toBeNull();
+      expect(fixture.nativeElement.querySelector('figcaption')).toBeNull();
+    });
+
+    it('wraps the unchanged image markup in a figure with a figcaption', () => {
+      fixture.componentRef.setInput('alt', 'Test alt');
+      fixture.componentRef.setInput('caption', 'A caption');
+      fixture.detectChanges();
+      const figure = fixture.nativeElement.querySelector('figure') as HTMLElement;
+      expect(figure).toBeTruthy();
+      const wrap = figure.querySelector('div') as HTMLElement;
+      for (const token of imageTheme.wrap.split(' ')) {
+        expect(wrap.classList.contains(token)).toBe(true);
+      }
+      expect(figure.querySelector('figcaption')?.textContent?.trim()).toBe('A caption');
+      const img = figure.querySelector('img') as HTMLImageElement;
+      expect(img.alt).toBe('Test alt');
+      expect(img.src).toContain('example.com/image.jpg');
+    });
   });
 });
 
@@ -158,6 +188,66 @@ describe('DcfImageGridComponent', () => {
           expect(img.classList.contains(token)).toBe(true);
         }
       }
+    });
+
+    it('renders the figure and figcaption slots on a captioned cell', () => {
+      fixture.componentRef.setInput('images', [
+        { src: 'https://example.com/a.jpg', alt: 'A', caption: 'Cap A' },
+      ]);
+      fixture.detectChanges();
+      expectSlotRendered(imageGridTheme.figure);
+      expectSlotRendered(imageGridTheme.figcaption);
+    });
+  });
+
+  describe('captions', () => {
+    it('keeps a captionless cell as the plain div and img', () => {
+      expect(fixture.nativeElement.querySelector('figure')).toBeNull();
+      const img = fixture.nativeElement.querySelector('img') as HTMLImageElement;
+      const cell = img.parentElement as HTMLElement;
+      expect(cell.tagName).toBe('DIV');
+      expect(cell.children.length).toBe(1);
+      expect(cell.parentElement?.children.length).toBe(2);
+    });
+
+    it('wraps a captioned cell as figure > ngx-decaf-image + figcaption', () => {
+      fixture.componentRef.setInput('images', [
+        { src: 'https://example.com/a.jpg', alt: 'A', caption: 'Cap A' },
+      ]);
+      fixture.detectChanges();
+      const figure = fixture.nativeElement.querySelector('figure') as HTMLElement;
+      expect(figure).toBeTruthy();
+      expect(figure.querySelector('ngx-decaf-image')).toBeTruthy();
+      expect(figure.querySelector('figcaption')?.textContent?.trim()).toBe('Cap A');
+      const img = figure.querySelector('img') as HTMLImageElement;
+      expect(img.alt).toBe('A');
+      for (const token of imageGridTheme.image.split(' ')) {
+        expect(img.classList.contains(token)).toBe(true);
+      }
+    });
+
+    it('renders a mixed grid with a figure only for the captioned entry', () => {
+      fixture.componentRef.setInput('images', [
+        { src: 'https://example.com/a.jpg', alt: 'A', caption: 'Cap A' },
+        { src: 'https://example.com/b.jpg', alt: 'B' },
+      ]);
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelectorAll('figure').length).toBe(1);
+      expect(fixture.nativeElement.querySelectorAll('img').length).toBe(2);
+      const plainCell = fixture.nativeElement.querySelectorAll('div > div')[1] as HTMLElement;
+      expect(plainCell.firstElementChild?.tagName).toBe('IMG');
+    });
+
+    it('tracks cells by image.src so a caption change keeps the same img element', () => {
+      // Entry b (src unchanged, no caption) must keep its img element across the change.
+      const before = fixture.nativeElement.querySelectorAll('img')[1] as HTMLImageElement;
+      fixture.componentRef.setInput('images', [
+        { src: 'https://example.com/a.jpg', alt: 'A', caption: 'Now captioned' },
+        { src: 'https://example.com/b.jpg', alt: 'B' },
+      ]);
+      fixture.detectChanges();
+      const after = fixture.nativeElement.querySelectorAll('img')[1] as HTMLImageElement;
+      expect(after).toBe(before);
     });
   });
 });

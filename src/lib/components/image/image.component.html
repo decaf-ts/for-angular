@@ -1,14 +1,34 @@
-<div [class]="theme.wrap">
-  <img
-    [src]="src()"
-    [alt]="alt()"
-    [width]="width()"
-    [class]="
-      (!width() ? theme.imageFluid : '') +
-      ' ' +
-      theme.imageBase +
-      ' ' +
-      className()
-    "
-  />
-</div>
+@if (caption()) {
+  <figure [class]="theme.figure">
+    <div [class]="theme.wrap">
+      <img
+        [src]="src()"
+        [alt]="alt()"
+        [width]="width()"
+        [class]="
+          (!width() ? theme.imageFluid : '') +
+          ' ' +
+          theme.imageBase +
+          ' ' +
+          className()
+        "
+      />
+    </div>
+    <figcaption [class]="theme.figcaption">{{ caption() }}</figcaption>
+  </figure>
+} @else {
+  <div [class]="theme.wrap">
+    <img
+      [src]="src()"
+      [alt]="alt()"
+      [width]="width()"
+      [class]="
+        (!width() ? theme.imageFluid : '') +
+        ' ' +
+        theme.imageBase +
+        ' ' +
+        className()
+      "
+    />
+  </div>
+}
