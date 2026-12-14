@@ -1,7 +1,7 @@
 <div
   #mainContainer
   class="model-builder"
-  [class.model-builder--with-preview]="preview"
+  [class.model-builder--with-preview]="previewModel"
 >
   <!-- Builder Panel -->
   <div class="model-builder__panel">
@@ -240,6 +240,38 @@
 
               <!-- Advanced fields (collapsible) -->
               @if (prop.expanded) {
+                <div
+                  class="model-builder__property-basic dcf-flex-middle dcf-margin-small-top"
+                >
+                  <ion-checkbox
+                    class="pk-checkbox"
+                    color="tertiary"
+                    justify="start"
+                    labelPlacement="end"
+                    [ngModel]="prop.primaryKey"
+                    (ngModelChange)="
+                      properties()[i].primaryKey = $event;
+                      deselectPrimaryKeys(i);
+                      properties.set([...properties()])
+                    "
+                  >
+                    Primary Key
+                  </ion-checkbox>
+
+                  @if (prop.type === "model") {
+                    <ion-item lines="none">
+                      <ion-label position="stacked">uiChild tag</ion-label>
+                      <ion-input
+                        [ngModel]="prop.uiChild?.tag"
+                        (ngModelChange)="
+                          properties()[i].uiChild.tag = $event;
+                          properties.set([...properties()])
+                        "
+                        placeholder="Enter uiChild tag"
+                      ></ion-input>
+                    </ion-item>
+                  }
+                </div>
                 <div class="model-builder__property-basic dcf-flex-middle">
                   <ion-item lines="none">
                     <ion-label position="stacked">Name</ion-label>
@@ -272,33 +304,65 @@
                       </ion-select-option>
                     </ion-select>
                   </ion-item>
-                  @if (prop.type !== "model") {
-                    <ion-checkbox
-                      class="pk-checkbox"
-                      color="tertiary"
-                      justify="end"
-                      [ngModel]="prop.primaryKey"
+
+                  <ion-item lines="none">
+                    <ion-label position="stacked">Description</ion-label>
+                    <ion-input
+                      placeholder="property description"
+                      [ngModel]="prop.description"
                       (ngModelChange)="
-                        properties()[i].primaryKey = $event;
-                        deselectPrimaryKeys(i);
+                        properties()[i].description = $event;
                         properties.set([...properties()])
                       "
-                      >Primary Key</ion-checkbox
-                    >
-                  } @else {
-                    <ion-item lines="none">
-                      <ion-label position="stacked">uiChild tag</ion-label>
-                      <ion-input
-                        [ngModel]="prop.uiChild?.tag"
-                        (ngModelChange)="
-                          properties()[i].uiChild.tag = $event;
-                          properties.set([...properties()])
-                        "
-                        placeholder="Enter uiChild tag"
-                      ></ion-input>
-                    </ion-item>
-                  }
+                    ></ion-input>
+                  </ion-item>
                 </div>
+                @if (prop.type !== "model") {
+                  <div class="model-builder__property-basic dcf-flex-middle">
+                    @if (prop.type === "boolean") {
+                      <ion-item lines="none">
+                        <ion-label position="stacked">Default value</ion-label>
+                        <ion-select
+                          [ngModel]="prop.defaultValue ?? ''"
+                          (ngModelChange)="
+                            properties()[i].defaultValue =
+                              $event === '' ? undefined : $event;
+                            properties.set([...properties()])
+                          "
+                          interface="popover"
+                        >
+                          <ion-select-option value=""
+                            >No default</ion-select-option
+                          >
+                          <ion-select-option [value]="true"
+                            >True</ion-select-option
+                          >
+                          <ion-select-option [value]="false"
+                            >False</ion-select-option
+                          >
+                        </ion-select>
+                      </ion-item>
+                    } @else {
+                      <ion-item lines="none">
+                        <ion-label position="stacked">Default value</ion-label>
+                        <ion-input
+                          [type]="
+                            prop.type === 'number'
+                              ? 'number'
+                              : prop.type === 'date'
+                                ? 'date'
+                                : 'text'
+                          "
+                          [ngModel]="prop.defaultValue ?? ''"
+                          (ngModelChange)="
+                            properties()[i].defaultValue = $event;
+                            properties.set([...properties()])
+                          "
+                        ></ion-input>
+                      </ion-item>
+                    }
+                  </div>
+                }
                 @if (prop.type === "model") {
                   <div class="model-builder__property-basic dcf-flex-middle">
                     <ion-checkbox
@@ -366,7 +430,7 @@
                       [inputModelConstructor]="prop.uiChild?.constructorFN"
                       flavour="ram"
                       (modelBuild)="updatedChild(i, $event)"
-                      [preview]="false"
+                      [previewModel]="false"
                       (childErrors)="setInnerBuildErrors($event)"
                     ></ngx-decaf-model-builder>
                   </div>
@@ -1010,7 +1074,7 @@
   </div>
 
   <!-- Preview Panel -->
-  @if (preview) {
+  @if (previewModel) {
     <div class="model-builder__preview">
       <div class="model-builder__preview-header">
         <h2 class="model-builder__title">Live Preview</h2>
