@@ -326,6 +326,31 @@ describe('DcfFormFieldDirective error messages', () => {
     return component.getErrors() as string | undefined;
   }
 
+  describe('errorPrefix input', () => {
+    it('removes the prefix when errorPrefix is an empty string', () => {
+      const message = renderField({
+        props: { name: 'field', path: 'field', type: 'text', required: true },
+        value: '',
+        inputs: { errorPrefix: '' },
+      });
+
+      expect(message).toBe('This field is required.');
+      expect(component.errorMessage).toBe('This field is required.');
+      expect(component.error()).toBe(true);
+    });
+
+    it('renders a custom prefix verbatim in front of the resolved message', () => {
+      const message = renderField({
+        props: { name: 'field', path: 'field', type: 'text', required: true },
+        value: '',
+        inputs: { errorPrefix: '→ ' },
+      });
+
+      expect(message).toBe('→ This field is required.');
+      expect(component.errorMessage).toBe('→ This field is required.');
+    });
+  });
+
   describe('multiple form groups', () => {
     it('preserves HEAD parent resolution and non-multiple FormArray active-group behavior', () => {
       const parentArray = new FormArray([new FormControl('value')]);
