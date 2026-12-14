@@ -20,8 +20,10 @@ rendering via `@Dynamic()` — the renderer instantiates it for `@form()` decora
   [operation]="operation()"     <!-- create | update | read | delete -->
   [action]="'login'"            <!-- overrides submit label + event name -->
   [handlers]="handlers"         <!-- event-name -> function or handler class -->
-  [buttons]="{ submit: { label }, clear: { text } }"
-  <!-- buttons.clear accepts `true` / `false` to show or remove the back/clear button -->
+  [buttons]="{ submit: { label }, clear: { text }, delete: { text, icon } }"
+  <!-- buttons.clear accepts `true` / `false` to show or remove the back/clear button;
+       buttons.delete renders only on the read/delete branch with a model id;
+       buttons.secondary adds one more handler-driven action beside submit (create/update only) -->
   [showCancelButton]="true"     <!-- back/clear button; unset by default (button renders) -->
   [target]="'_self'"            <!-- native form target -->
   [isModalChild]="false"
@@ -73,12 +75,18 @@ linked model's own `@uilayout`. Proof: `src/lib/engine/contract/child-model-cont
   it renders. `buttons.clear.text`
   overrides the `common.back` translation key. Clear labels remain full translation keys for
   compatibility. The submit button always renders.
-- Button icons: `buttons.submit.icon` and `buttons.clear.icon` (a tabler icon name, `ti-` prefix
-  optional) render an `ngx-decaf-icon` inside the submit and back buttons, in both the editable and
-  read branches. `iconSlot: 'end'` places it after the label; the default is before it. The icon is
-  decorative (the button label is its accessible name). No icon configured: no icon element. The
-  delete button never shows an icon. Spec: `buttons customization contract` in
-  `crud-form.component.spec.ts`.
+- Button icons: `buttons.submit.icon`, `buttons.clear.icon` and `buttons.delete.icon` (a tabler
+  icon name, `ti-` prefix optional) render an `ngx-decaf-icon` inside the submit, back and delete
+  buttons, in every branch that renders them. `iconSlot: 'end'` places it after the label; the
+  default is before it. The icon is decorative (the button label is its accessible name). No icon
+  configured on submit/clear: no icon element. The delete button defaults to the `trash` icon with
+  no configuration. Spec: `buttons customization contract` in `crud-form.component.spec.ts`.
+- Button presentation: `buttons.submit`, `buttons.clear` and `buttons.delete` each accept optional
+  `expand`, `color` and `fill` (typed as the `ngx-decaf-button` inputs). Owner defaults when a
+  prop is absent: submit `color: 'primary'` / `fill: 'solid'` with expand `action() ? 'block' :
+  'default'`; clear `color: 'default'` / `fill: 'clear'`; delete `color: 'danger'` / `fill:
+  'solid'`, label `common.delete` and the `trash` icon. A configured prop always overrides its
+  default. Spec: `buttons customization contract` in `crud-form.component.spec.ts`.
 
 ### Behavior contracts
 

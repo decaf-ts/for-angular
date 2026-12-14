@@ -54,9 +54,10 @@
         @if (showClearButton()) {
           <div>
             <ngx-decaf-button
-              fill="clear"
+              [color]="clearColor()"
+              [fill]="clearFill()"
+              [expand]="clearExpand()"
               type="button"
-              color="primary"
               data-testid="back-btn"
               (clickEvent)="handleReset()"
             >
@@ -78,8 +79,9 @@
           <ngx-decaf-button
             type="submit"
             data-testid="submit-btn"
-            color="primary"
-            [expand]="action() ? 'block' : 'default'"
+            [color]="submitColor()"
+            [fill]="submitFill()"
+            [expand]="submitExpand()"
           >
             @let submitIconName = submitIcon();
             @if (submitIconName && !submitIconEnd()) {
@@ -133,7 +135,9 @@
       <div [class]="theme.buttonsGrid">
         @if (showClearButton()) {
           <ngx-decaf-button
-            fill="clear"
+            [color]="clearColor()"
+            [fill]="clearFill()"
+            [expand]="clearExpand()"
             type="button"
             data-testid="back-btn"
             (clickEvent)="handleReset()"
@@ -150,12 +154,21 @@
         }
         @if (operation() === 'delete' && modelId()) {
           <ngx-decaf-button
-            color="danger"
+            [color]="deleteColor()"
+            [fill]="deleteFill()"
+            [expand]="deleteExpand()"
             type="button"
             data-testid="delete-btn"
             (clickEvent)="handleDelete()"
           >
-            {{ 'common.delete' | translate }}
+            @let deleteIconName = deleteIcon();
+            @if (deleteIconName && !deleteIconEnd()) {
+              <ngx-decaf-icon [name]="deleteIconName" />
+            }
+            {{ deleteButtonLabel() | translate }}
+            @if (deleteIconName && deleteIconEnd()) {
+              <ngx-decaf-icon [name]="deleteIconName" />
+            }
           </ngx-decaf-button>
         }
       </div>

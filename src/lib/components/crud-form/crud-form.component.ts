@@ -39,7 +39,8 @@ import { DcfLayoutComponent } from '../layout/layout.component';
 import type { ICrudFormTheme } from './theme';
 import { crudFormTheme } from './theme';
 import { FORM_LAYOUT_GRID_GAPS } from '../../shared/constants';
-import type { FormLayoutGap, LayoutGridGap } from '../../shared/types';
+import type { ElementColor, ElementFill, FormLayoutGap, LayoutGridGap } from '../../shared/types';
+import type { ButtonExpand } from '../button/theme';
 
 /**
  * @description Standalone CRUD form component managing dynamic form layout and submissions.
@@ -267,6 +268,61 @@ export class DcfCrudFormComponent extends DcfFormDirective implements OnChanges,
   readonly clearIconEnd = computed<boolean>(() => {
     const clear = this.buttons()?.clear;
     return typeof clear === 'object' && clear.iconSlot === 'end';
+  });
+
+  /** @description Resolved color of the submit button (`buttons.submit.color`, default `primary`). */
+  readonly submitColor = computed<ElementColor>(() => this.buttons()?.submit?.color ?? 'primary');
+
+  /** @description Resolved fill of the submit button (`buttons.submit.fill`, default `solid`). */
+  readonly submitFill = computed<ElementFill>(() => this.buttons()?.submit?.fill ?? 'solid');
+
+  /**
+   * @description Resolved width expansion of the submit button.
+   * @summary `buttons.submit.expand` overrides; absent, `block` when an `action` is set and
+   * `default` otherwise — the template's previous behavior kept as the fallback.
+   */
+  readonly submitExpand = computed<ButtonExpand>(
+    () => this.buttons()?.submit?.expand ?? (this.action() ? 'block' : 'default')
+  );
+
+  /** @description Resolved label of the delete button (`buttons.delete.text`, default `common.delete`). */
+  readonly deleteButtonLabel = computed<string>(() => this.buttons()?.delete?.text ?? 'common.delete');
+
+  /**
+   * @description Icon name of the delete button.
+   * @summary `buttons.delete.icon`, default `trash` so the destructive action carries its icon
+   * with no configuration.
+   */
+  readonly deleteIcon = computed<string | undefined>(() => this.buttons()?.delete?.icon ?? 'trash');
+
+  /** @description Whether the delete icon sits after the label (`buttons.delete.iconSlot: 'end'`). */
+  readonly deleteIconEnd = computed<boolean>(() => this.buttons()?.delete?.iconSlot === 'end');
+
+  /** @description Resolved color of the delete button (`buttons.delete.color`, default `danger`). */
+  readonly deleteColor = computed<ElementColor>(() => this.buttons()?.delete?.color ?? 'danger');
+
+  /** @description Resolved fill of the delete button (`buttons.delete.fill`, default `solid`). */
+  readonly deleteFill = computed<ElementFill>(() => this.buttons()?.delete?.fill ?? 'solid');
+
+  /** @description Resolved expansion of the delete button (`buttons.delete.expand`, default `default`). */
+  readonly deleteExpand = computed<ButtonExpand>(() => this.buttons()?.delete?.expand ?? 'default');
+
+  /** @description Resolved color of the clear / back button (`buttons.clear.color`, default `default`). */
+  readonly clearColor = computed<ElementColor>(() => {
+    const clear = this.buttons()?.clear;
+    return typeof clear === 'object' && clear.color ? clear.color : 'default';
+  });
+
+  /** @description Resolved fill of the clear / back button (`buttons.clear.fill`, default `clear`). */
+  readonly clearFill = computed<ElementFill>(() => {
+    const clear = this.buttons()?.clear;
+    return typeof clear === 'object' && clear.fill ? clear.fill : 'clear';
+  });
+
+  /** @description Resolved expansion of the clear / back button (`buttons.clear.expand`, default `default`). */
+  readonly clearExpand = computed<ButtonExpand>(() => {
+    const clear = this.buttons()?.clear;
+    return typeof clear === 'object' && clear.expand ? clear.expand : 'default';
   });
 
   /**

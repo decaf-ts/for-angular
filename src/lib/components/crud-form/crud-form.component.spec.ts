@@ -17,7 +17,8 @@ import type { RenderDefinition } from '../../engine/types';
 import { DcfCrudFormComponent } from './crud-form.component';
 import { crudFormTheme } from './theme';
 import { FORM_LAYOUT_GRID_GAPS, FormLayoutGaps } from '../../shared/constants';
-import type { FormLayoutGap } from '../../shared/types';
+import type { ElementColor, ElementFill, FormLayoutGap } from '../../shared/types';
+import { buttonTheme } from '../button/theme';
 import { DcfLayoutComponent } from '../layout/layout.component';
 import { DcfCardComponent } from '../card/card.component';
 import { DcfContainerComponent } from '../container/container.component';
@@ -513,6 +514,31 @@ describe('DcfCrudFormComponent', () => {
       return false;
     }
 
+    /**
+     * @description Returns the native button rendered inside a crud-form button host.
+     * @param {string} testId - The data-testid of the `ngx-decaf-button` host.
+     * @return {HTMLButtonElement | null} The inner native button element.
+     */
+    function innerButton(testId: string): HTMLButtonElement | null {
+      return fixture.nativeElement.querySelector(`[data-testid="${testId}"] button`);
+    }
+
+    /**
+     * @description Asserts an element carries every class token of a theme class string.
+     * @summary Reads the visual contract through the DOM (the classes the button theme maps
+     * for the resolved color/fill/expand), never through the component's inputs.
+     * @param {HTMLButtonElement | null} element - The rendered native button.
+     * @param {string} classes - The theme slot class string (multi-token strings are split).
+     * @return {void}
+     */
+    function expectCarries(element: HTMLButtonElement | null, classes: string): void {
+      expect(element, 'native button rendered').toBeTruthy();
+      const tokens = classes.split(/\s+/).filter(Boolean);
+      for (const token of tokens) {
+        expect((element as HTMLButtonElement).classList.contains(token), token).toBe(true);
+      }
+    }
+
     it('renders buttons.submit.icon before the submit label by default', async () => {
       renderWithButtons({ submit: { label: 'Go', icon: 'ti-file-text' } });
       await fixture.whenStable();
@@ -550,6 +576,77 @@ describe('DcfCrudFormComponent', () => {
       await fixture.whenStable();
       expect(iconIn('submit-btn')).toBeNull();
       expect(iconIn('back-btn')).toBeNull();
+    });
+
+    it('keeps every owner default when no buttons prop is configured', async () => {
+      renderWithButtons(undefined);
+      await fixture.whenStable();
+      expectCarries(innerButton('submit-btn'), buttonTheme.color['primary']['solid']);
+      expectCarries(innerButton('back-btn'), buttonTheme.color['default']['clear']);
+
+      fixture.componentRef.setInput('operation', 'delete');
+      fixture.componentRef.setInput('modelId', 'model-1');
+      renderWithButtons(undefined);
+      await fixture.whenStable();
+      expectCarries(innerButton('delete-btn'), buttonTheme.color['danger']['solid']);
+      expect(innerButton('delete-btn')?.textContent?.trim()).toContain('common.delete');
+      const icon = iconIn('delete-btn');
+      expect(icon?.querySelector('use')?.getAttribute('href')).toMatch(/#tabler-trash$/);
+    });
+
+    it('resolves the submit expansion from action when buttons.submit.expand is absent', async () => {
+      renderWithButtons(undefined);
+      await fixture.whenStable();
+      expectCarries(innerButton('submit-btn'), buttonTheme.expand['default']);
+      fixture.componentRef.setInput('action', 'login');
+      await fixture.whenStable();
+      expectCarries(innerButton('submit-btn'), buttonTheme.expand['block']);
+    });
+
+    it('renders buttons.delete.text and buttons.delete.icon overriding the defaults', async () => {
+      fixture.componentRef.setInput('operation', 'delete');
+      fixture.componentRef.setInput('modelId', 'model-1');
+      renderWithButtons({
+        submit: { label: 'Go' },
+        delete: { text: 'remove_key', icon: 'ti-trash-off', iconSlot: 'end' },
+      });
+      await fixture.whenStable();
+      expect(fixture.nativeElement.querySelector('[data-testid="delete-btn"]')?.textContent?.trim()).toContain(
+        'remove_key'
+      );
+      const icon = iconIn('delete-btn');
+      expect(icon?.querySelector('use')?.getAttribute('href')).toMatch(/#tabler-trash-off$/);
+      expect(labelPrecedesIcon('delete-btn', icon as HTMLElement)).toBe(true);
+    });
+
+    it.each([
+      { btn: 'submit-btn', key: 'submit', prop: 'color', value: 'secondary' },
+      { btn: 'submit-btn', key: 'submit', prop: 'fill', value: 'outline' },
+      { btn: 'submit-btn', key: 'submit', prop: 'expand', value: 'full' },
+      { btn: 'back-btn', key: 'clear', prop: 'color', value: 'primary' },
+      { btn: 'back-btn', key: 'clear', prop: 'fill', value: 'light' },
+      { btn: 'back-btn', key: 'clear', prop: 'expand', value: 'block' },
+      { btn: 'delete-btn', key: 'delete', prop: 'color', value: 'warning' },
+      { btn: 'delete-btn', key: 'delete', prop: 'fill', value: 'outline' },
+      { btn: 'delete-btn', key: 'delete', prop: 'expand', value: 'full' },
+    ])('overrides the $key default $prop with $value', async ({ btn, key, prop, value }) => {
+      const defaultColor = key === 'submit' ? 'primary' : key === 'clear' ? 'default' : 'danger';
+      const defaultFill = key === 'clear' ? 'clear' : 'solid';
+      const expected =
+        prop === 'expand'
+          ? buttonTheme.expand[value as 'block' | 'full']
+          : prop === 'color'
+            ? buttonTheme.color[value as ElementColor][defaultFill as ElementFill]
+            : buttonTheme.color[defaultColor as ElementColor][value as ElementFill];
+      if (key === 'delete') {
+        fixture.componentRef.setInput('operation', 'delete');
+        fixture.componentRef.setInput('modelId', 'model-1');
+      }
+      const config: Record<string, Record<string, string>> = { submit: {}, clear: {}, delete: {} };
+      config[key][prop] = value;
+      renderWithButtons(config);
+      await fixture.whenStable();
+      expectCarries(innerButton(btn), expected);
     });
   });
 
