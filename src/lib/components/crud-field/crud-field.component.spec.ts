@@ -119,6 +119,58 @@ describe('DcfCrudFieldComponent', () => {
     expect(input.value).toBe('Secret-123');
   });
 
+  it('delegates pin rendering to DcfPinComponent when type is pin and forwards base and pin inputs', async () => {
+    const formGroup = new FormGroup({
+      pin: new FormControl(''),
+    });
+
+    fixture.componentRef.setInput('name', 'pin');
+    fixture.componentRef.setInput('type', 'pin');
+    fixture.componentRef.setInput('parentForm', formGroup);
+    fixture.componentRef.setInput('label', 'PIN');
+    fixture.componentRef.setInput('length', 6);
+    fixture.componentRef.setInput('isCodeHidden', false);
+    fixture.componentRef.setInput('mustConfirmCode', true);
+    fixture.componentRef.setInput('reasonText', 'Enter the code');
+    fixture.componentRef.setInput('showIcon', true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(component.isPin()).toBe(true);
+    const pin = fixture.nativeElement.querySelector('ngx-decaf-pin');
+    expect(pin).toBeTruthy();
+    const inputs = Array.from(pin.querySelectorAll('input')) as HTMLInputElement[];
+    expect(inputs.length).toBe(6);
+    expect(inputs[0].getAttribute('inputmode')).toBe('numeric');
+    expect(inputs[0].getAttribute('autocomplete')).toBe('one-time-code');
+    expect(pin.textContent).toContain('Enter the code');
+    expect(pin.querySelector('ngx-decaf-icon')).toBeTruthy();
+  });
+
+  it('updates the bound FormControl when typing digits into the dispatched pin', async () => {
+    const formGroup = new FormGroup({
+      pin: new FormControl(''),
+    });
+
+    fixture.componentRef.setInput('name', 'pin');
+    fixture.componentRef.setInput('type', 'pin');
+    fixture.componentRef.setInput('parentForm', formGroup);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const pin = fixture.nativeElement.querySelector('ngx-decaf-pin') as HTMLElement;
+    const inputs = Array.from(pin.querySelectorAll('input')) as HTMLInputElement[];
+    const digits = ['1', '2', '3', '4'];
+    for (let index = 0; index < digits.length; index++) {
+      inputs[index].value = digits[index];
+      inputs[index].dispatchEvent(new Event('input', { bubbles: true }));
+      fixture.detectChanges();
+      await fixture.whenStable();
+    }
+    expect(formGroup.get('pin')?.value).toBe('1234');
+    expect(component.formControl()?.value).toBe('1234');
+  });
+
   it('resolves form control from a supplied parentForm', async () => {
     const formGroup = new FormGroup({ username: new FormControl('ServiceUser') });
 
