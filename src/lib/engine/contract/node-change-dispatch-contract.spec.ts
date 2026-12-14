@@ -241,6 +241,13 @@ describe('node change dispatch contract — controlling field toggles sibling vi
   it('fires the node ChangeEvent callback bound to the field and toggles both siblings in both directions', async () => {
     const fixture = await render(new SiblingToggleModel({ hasAddress: false, street: 'Main St', city: 'Lisbon' }));
 
+    const controllingBox = (fixture.nativeElement as HTMLElement).querySelector(
+      'input[type="checkbox"][name="hasAddress"]'
+    ) as HTMLInputElement;
+    controllingBox.dispatchEvent(new FocusEvent('focus'));
+    fixture.detectChanges();
+    expect(changeCalls).toHaveLength(0);
+
     toggleCheckbox(fixture, 'hasAddress', true);
     await fixture.whenStable();
     fixture.detectChanges();

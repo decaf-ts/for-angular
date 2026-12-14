@@ -4,10 +4,10 @@
  * @summary Implements NgxRenderingEngine which converts model decorator metadata
  * into Angular components, manages component registration, and orchestrates
  * dynamic component creation, input hydration and per-tree render sessions.
- * Node output dispatch is node-scoped: an emitted output key (raw output name, then
- * `ComponentEventNames.Change`) with a resolved callback in the node's own `events`/`handlers`
- * registries runs bound to that node and is consumed; submit keys stay root-owned and every
- * unhandled output bubbles to the session sink unchanged.
+ * Node output dispatch is node-scoped: an emitted output key (raw output name; the change output
+ * `'changeEvent'` also resolves `ComponentEventNames.Change`) with a resolved callback in the
+ * node's own `events`/`handlers` registries runs bound to that node and is consumed; submit keys
+ * stay root-owned and every unhandled output bubbles to the session sink unchanged.
  * @link {@link NgxRenderingEngine}
  */
 
@@ -1568,8 +1568,9 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
    * and dispatches each emission. Node-scoped dispatch runs first: the emitted output key is
    * resolved against the node's own `events`/`handlers` registries (already resolved into the
    * instance by `bindRegistries`, so they are consulted at emission time), trying the raw output
-   * key and then `ComponentEventNames.Change` (`'ChangeEvent'`) — two lookups, no mapping table.
-   * Events and handlers are checked in that order for each candidate key. A resolved callback is
+   * key first and then, only for the `'changeEvent'` output, `ComponentEventNames.Change`
+   * (`'ChangeEvent'`) — two lookups, no mapping table. Other outputs never fall back to the
+   * change key. Events and handlers are checked in that order for each candidate key. A resolved callback is
    * invoked bound to the node as `(node, event, name)` (mirroring the `handleClick` conventions,
    * `name` is the node's `name` signal, the model property key) and consumes the emission: nothing
    * is forwarded to `handler`. Submit keys (`ComponentEventNames.Submit` and the raw output key
@@ -1595,10 +1596,12 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
       if (isSubmitKey(emittedKey)) return undefined;
       const events = (NgxRenderingEngine.readCurrent(source, 'events') ?? {}) as KeyValue;
       const handlers = (NgxRenderingEngine.readCurrent(source, 'handlers') ?? {}) as KeyValue;
-      const candidates = [emittedKey, ComponentEventNames.Change].filter(
-        (candidate, index, all) => all.indexOf(candidate) === index && !isSubmitKey(candidate)
-      );
+      // The raw output key is tried first; the change output also accepts the
+      // ComponentEventNames.Change spelling, and other outputs never fall back to it.
+      const candidates =
+        emittedKey === 'changeEvent' ? [emittedKey, ComponentEventNames.Change] : [emittedKey];
       for (const candidate of candidates) {
+        if (isSubmitKey(candidate)) continue;
         const callback = events[candidate] ?? handlers[candidate];
         if (typeof callback === 'function') return callback as UIFunctionLike;
       }
