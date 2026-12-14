@@ -32,9 +32,7 @@ import { AppChartCurveControlsComponent } from '../components/chart-curve-contro
 import { AppChartFamilyComponent } from '../components/chart-family/chart-family.component';
 import { AppCronCurrentComponent } from '../components/cron-current/cron-current.component';
 import { AppStoryboardDemoComponent } from '../components/storyboard-demo/storyboard-demo.component';
-import { AppSwitcherComponent } from '../components/switcher/switcher.component';
 import { SteppedForm } from '../forms/SteppedForm';
-import { ProductGridLayout } from '../layouts/ProductGridLayout';
 import { BarcodePageModel } from './BarcodePageModel';
 import { BuilderDashboardModel } from './BuilderDashboardModel';
 import { CalendarPageModel } from './CalendarPageModel';
@@ -79,7 +77,6 @@ const EXPECTED: Array<[ProviderModel, unknown[]]> = [
   [MathPageModel, [DcfSectionComponent, DcfMathInputComponent]],
   [MedicationScheduleModel, [DcfCronSelectorFieldComponent]],
   [ModelBuilderPageModel, [DcfModelBuilderComponent]],
-  [ProductGridLayout, [AppSwitcherComponent]],
   [
     ScrumPageModel,
     [DcfSectionComponent, DcfSprintSelectorComponent, DcfScrumBacklogComponent, DcfScrumSprintBoardComponent],

@@ -88,8 +88,9 @@ describe('product layout replica contracts', () => {
       pk: 'id',
     });
     expect((entity?.props?.['model'] as Model).constructor.name).toBe(AIModel.name);
-    expect(epi?.tag).toBe('app-switcher');
-    expect(epi?.props).toMatchObject({ col: 1, row: 1, type: 'column' });
+    expect(epi?.tag).toBe('ngx-decaf-layout');
+    expect(epi?.props).toMatchObject({ col: 1, row: 1, cols: 1, rows: ['product.countries.title'] });
+    expect(String(epi?.props?.['className'])).toContain('[&>*:nth-child(n+3)]:border-t');
     expect((epi?.props?.['model'] as Model).constructor.name).toBe(SideLayout.name);
   });
 
@@ -201,7 +202,7 @@ describe('product layout replica contracts', () => {
       AIModel.name,
       SideLayout.name,
     ]);
-    expect(children.map((child) => child.tag)).toEqual(['ngx-decaf-fieldset', 'app-switcher']);
+    expect(children.map((child) => child.tag)).toEqual(['ngx-decaf-fieldset', 'ngx-decaf-layout']);
     expect(Model.get('ReplicaLayout')).toBeUndefined();
     expect(Model.get('ReplicaGridLayout')).toBeUndefined();
     expect(Model.get('ReplicaSideLayout')).toBeUndefined();
