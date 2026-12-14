@@ -2,5 +2,6 @@
   "name": "tools",
   "version": "0.0.0",
   "type": "commonjs",
-  "schematics": "./collection.json"
+  "schematics": "./collection.json",
+  "license": "MPL-2.0"
 }

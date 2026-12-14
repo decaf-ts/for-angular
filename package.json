@@ -1,7 +1,7 @@
 {
   "name": "@decaf-ts/for-angular",
   "sideEffects": true,
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "Web components library with Angular and Ionic",
   "license": "MPL-2.0",
   "repository": {
