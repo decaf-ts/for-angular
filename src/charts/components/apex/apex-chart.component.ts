@@ -54,7 +54,7 @@ import {
 } from '../echarts/theme';
 import { isChartDatasetSource, toChartRows } from '../echarts/virtual-dataset';
 import type { ChartDatasetBinding, VirtualDatasetQuery } from '../echarts/virtual-dataset';
-import { buildApexConfigModel, normalizeApexConfig } from './apex-config';
+import { APEX_DEFAULT_TYPE, buildApexConfigModel, normalizeApexConfig } from './apex-config';
 import { buildApexOptions } from './apex-options';
 import type { ApexChartType, IApexPalette } from './apex-options';
 
@@ -106,7 +106,7 @@ export class DcfApexChartComponent extends DcfFormDirective implements OnInit, A
 
   /** Chart family implemented by this component or its concrete wrapper. */
   protected get chartType(): ApexChartType {
-    return 'bar';
+    return APEX_DEFAULT_TYPE;
   }
 
   /** Theme slots shared with the ECharts components. */

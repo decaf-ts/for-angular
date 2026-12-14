@@ -228,12 +228,12 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
    * @summary A writable model that supports two-way binding; null means no task is selected.
    */
   readonly selectedId = model<string | null>(null);
-  // eslint-disable-next-line @angular-eslint/no-input-rename -- `readonly` is the documented template binding
   /**
    * @description Prevents task changes while preserving selection and detail viewing.
    * @summary Exposed to templates as `readonly`; unlike `disabled`, it keeps selection and task
    * details available while disallowing edits.
    */
+  // eslint-disable-next-line @angular-eslint/no-input-rename -- `readonly` is the documented template binding
   readonly readOnly = input(false, { alias: 'readonly' });
   /**
    * @description Disables task interaction.

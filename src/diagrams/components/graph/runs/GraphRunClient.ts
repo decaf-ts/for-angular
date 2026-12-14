@@ -96,6 +96,7 @@ export interface GraphRunStatusResult {
  * @return `true` when the value starts with a single `/` and carries no scheme.
  */
 export function isSameOriginRelativePath(value: string): boolean {
+  // eslint-disable-next-line no-control-regex -- rejecting ASCII control characters (incl. \x00) is the purpose of this R2-4 hardening check.
   return value.startsWith('/') && !value.startsWith('//') && !/[\\\x00-\x20\x7f]/.test(value);
 }
 

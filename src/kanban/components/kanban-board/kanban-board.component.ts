@@ -98,7 +98,6 @@ export class DcfKanbanBoardComponent<T = unknown> implements IDecafComponent {
   /** Id of the selected task, controlled by the host. */
   readonly selectedId = input<string | null>(null);
   /** Read-only mode; the public template binding remains `readonly`. */
-  // eslint-disable-next-line @angular-eslint/no-input-rename -- The alias preserves the documented template binding.
   readonly readOnly = model(false, { alias: 'readonly' });
   /** Suppresses selection, editing and move actions. */
   readonly disabled = input(false);

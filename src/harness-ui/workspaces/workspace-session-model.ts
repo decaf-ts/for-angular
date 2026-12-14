@@ -90,8 +90,8 @@ const MUTATING_TOOLS = new Set([
 
 const CHECK_PATTERN = /(test|check|lint|build|typecheck|tsc|vitest|jest|pytest|eslint)/i;
 
-function asRecord(value: unknown): Record<string, any> | undefined {
-  return value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, any>) : undefined;
+function asRecord(value: unknown): Record<string, unknown> | undefined {
+  return value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : undefined;
 }
 
 function textOfContent(content: unknown): string {
@@ -123,13 +123,13 @@ function stringifyInput(input: unknown): string | undefined {
  * parsed object lives on `payload.call.args`. Prefer the parsed object and only
  * fall back to parsing the string (or the raw string) so callers never have to
  * decode the wire shape themselves.
- * @param {Record<string, any> | undefined} call - the `payload.call` record.
- * @param {Record<string, any>} payload - the full `tool/call` payload.
+ * @param {Record<string, unknown> | undefined} call - the `payload.call` record.
+ * @param {Record<string, unknown>} payload - the full `tool/call` payload.
  * @return {unknown} the parsed arguments when available, else the raw value.
  * @function resolveCallArgs
  * @category Harness UI
  */
-function resolveCallArgs(call: Record<string, any> | undefined, payload: Record<string, any>): unknown {
+function resolveCallArgs(call: Record<string, unknown> | undefined, payload: Record<string, unknown>): unknown {
   const args = call?.['args'];
   if (args !== undefined && args !== null) return args;
   const raw = payload['arguments'];
@@ -229,7 +229,7 @@ function patchTextOf(input: unknown): string | undefined {
   return patchFieldOf(asRecord(input));
 }
 
-function patchFieldOf(record: Record<string, any> | undefined): string | undefined {
+function patchFieldOf(record: Record<string, unknown> | undefined): string | undefined {
   if (!record) return undefined;
   for (const key of ['input', 'patch', 'diff', 'content']) {
     if (typeof record[key] === 'string') return record[key] as string;
@@ -348,8 +348,8 @@ export function projectWorkspaceSession(events: readonly AgenticSessionEvent[]):
     const body = role === 'user' ? payload : (asRecord(payload['message']) ?? {});
     const content = body['content'];
     const blocks: WorkspaceTranscriptBlock[] = [];
-    const rawBlocks: Record<string, any>[] = Array.isArray(content)
-      ? (content as Record<string, any>[])
+    const rawBlocks: Record<string, unknown>[] = Array.isArray(content)
+      ? (content as Record<string, unknown>[])
       : [{ type: 'text', text: content }];
 
     for (const rawBlock of rawBlocks) {

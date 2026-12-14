@@ -17,6 +17,15 @@ import type { CartesianChartConfig, ChartConfig, ChartConfigInput, PieChartConfi
 export type ApexChartType = 'bar' | 'line' | 'pie' | 'radar' | 'radial';
 
 /**
+ * @description Chart family rendered by the Apex base component.
+ * @summary Family wrappers override `chartType` with their own value; this is the
+ * base default (mirrors `CHART_DEFAULT_TYPE` of the ECharts family).
+ * @const APEX_DEFAULT_TYPE
+ * @memberOf module:charts/components/apex/apex-config
+ */
+export const APEX_DEFAULT_TYPE: ApexChartType = 'bar';
+
+/**
  * @description Configuration accepted by an Apex pie chart.
  * @summary The shared pie fields plus the donut switch; `radius` is an ECharts-only field and is ignored.
  */

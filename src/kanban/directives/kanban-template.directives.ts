@@ -12,7 +12,7 @@ import type {
  * @memberOf module:kanban/directives/kanban-template
  */
 @Directive({ selector: '[ngx-decaf-kanban-card]', standalone: true })
-export class DcfKanbanCardDirective<T = any> {
+export class DcfKanbanCardDirective<T = unknown> {
   readonly templateRef = inject<TemplateRef<KanbanCardTemplateContext<T>>>(TemplateRef);
 
   static ngTemplateContextGuard<T>(

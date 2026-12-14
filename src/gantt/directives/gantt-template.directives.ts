@@ -15,7 +15,6 @@ import type {
  * @category Gantt
  */
 @Directive({
-  // eslint-disable-next-line @angular-eslint/directive-selector -- selector is part of the public API contract
   selector: '[ngx-decaf-gantt-bar]',
   standalone: true,
 })
@@ -34,7 +33,6 @@ export class DcfGanttBarDirective {
  * @category Gantt
  */
 @Directive({
-  // eslint-disable-next-line @angular-eslint/directive-selector -- selector is part of the public API contract
   selector: '[ngx-decaf-gantt-task-detail]',
   standalone: true,
 })
@@ -51,7 +49,6 @@ export class DcfGanttTaskDetailDirective {
  * @category Gantt
  */
 @Directive({
-  // eslint-disable-next-line @angular-eslint/directive-selector -- selector is part of the public API contract
   selector: '[ngx-decaf-gantt-empty]',
   standalone: true,
 })

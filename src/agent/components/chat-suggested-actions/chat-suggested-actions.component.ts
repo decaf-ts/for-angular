@@ -23,6 +23,7 @@ export class DcfChatSuggestedActionsComponent implements IDecafComponent {
   readonly empty = input(true);
   readonly title = input<string | null>(null);
   readonly disabled = input(false);
+  // eslint-disable-next-line @angular-eslint/no-output-native -- Public event name is already in use.
   readonly select = output<string>();
   readonly className = input('');
   readonly uid = input(`dcf-chat-suggested-actions-${generateRandomValue()}`);

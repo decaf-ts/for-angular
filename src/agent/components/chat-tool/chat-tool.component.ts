@@ -22,6 +22,7 @@ export class DcfChatToolComponent implements IDecafComponent {
   private readonly mediaService = inject(NgxMediaService);
   readonly name = input(''); readonly title = input<string | null>(null); readonly state = input<AgentChatToolCallState>('input-available');
   readonly toolInput = input<unknown>(undefined); readonly toolOutput = input<unknown>(undefined); readonly error = input<string | null>(null); readonly open = input(false);
+  // eslint-disable-next-line @angular-eslint/no-output-native -- Public event name is already in use.
   readonly toggle = output<boolean>();
   readonly className = input(''); readonly uid = input(''); readonly locale = model(''); readonly refreshing = model(false); readonly enableDarkMode = input(true);
   readonly contentId = computed(() => `${this.uid() || `dcf-chat-tool-${chatToolSequence}`}--details`);

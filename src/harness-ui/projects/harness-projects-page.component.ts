@@ -194,6 +194,7 @@ type EditorMode = 'idle' | 'create' | 'edit';
                     [attr.data-testid]="'project-card-' + project.id"
                     [attr.data-project-key]="project.key"
                   >
+                    <!-- eslint-disable-next-line @angular-eslint/template/elements-content -- contentless overlay hit-area; its accessible name comes from aria-labelledby. -->
                     <button
                       type="button"
                       class="harness-projects__card-hit"
