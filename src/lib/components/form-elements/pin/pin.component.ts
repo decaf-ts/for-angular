@@ -18,10 +18,11 @@ import {
   untracked,
   viewChildren,
 } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { DcfFormFieldDirective } from '../../../directives/form-field/form-field.directive';
 import { Dynamic } from '../../../engine/decorators';
+import type { FormParent } from '../../../shared/types';
 import { DcfIconComponent } from '../../icon/icon.component';
 import { DcfFieldErrorComponent } from '../error-message/error.component';
 import { DcfLabelComponent } from '../label/label.component';
@@ -82,6 +83,22 @@ export class DcfPinComponent extends DcfFormFieldDirective implements AfterViewI
    * @memberOf DcfPinComponent
    */
   protected internalControl!: FormControl;
+
+  /**
+   * @description Resolves the parent FormGroup defensively.
+   * @summary The engine may write a raw FormGroup over the inherited `formGroup` model signal
+   * when rendering the component as a root (the modal tag path); reading it through the
+   * clobber-safe pattern falls back to the raw group instead of calling it as a function.
+   * @return {FormGroup | null | undefined} The resolved form group or null.
+   * @memberOf DcfPinComponent
+   */
+  override get resolvedFormGroup(): FormGroup | null | undefined {
+    const raw = (this as unknown as Record<string, unknown>)['formGroup'];
+    const group = typeof raw === 'function' ? (raw as () => FormParent | undefined)() : raw;
+    const parent = this.formControl()?.parent;
+    if (parent instanceof FormGroup) return parent;
+    return group instanceof FormGroup ? group : null;
+  }
 
   /**
    * @description Resolves the FormControl bound to this field.

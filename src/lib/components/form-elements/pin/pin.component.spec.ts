@@ -294,6 +294,24 @@ describe('DcfPinComponent', () => {
     expect(boxes()[0].getAttribute('aria-describedby')).toContain('pin-host-error');
   });
 
+  it('resolves a raw FormGroup written over the formGroup model signal by the engine root path', async () => {
+    const group = new FormGroup({ pin: new FormControl('12') });
+    const fresh = TestBed.createComponent(DcfPinComponent);
+    (fresh.componentInstance as unknown as Record<string, unknown>)['formGroup'] = group;
+    fresh.componentRef.setInput('name', 'pin');
+    fresh.detectChanges();
+    await fresh.whenStable();
+    const inputs = Array.from(fresh.nativeElement.querySelectorAll('input')) as HTMLInputElement[];
+    expect(inputs[0].value).toBe('1');
+    expect(inputs[1].value).toBe('2');
+
+    inputs[1].value = '3';
+    inputs[1].dispatchEvent(new Event('input', { bubbles: true }));
+    fresh.detectChanges();
+    await fresh.whenStable();
+    expect(group.get('pin')?.value).toBe('13');
+  });
+
   it('declares the component.pin keys in both locale catalogs', () => {
     const en = (libEn as { component: { pin: Record<string, string> } }).component.pin;
     const pt = (libPt as { component: { pin: Record<string, string> } }).component.pin;
