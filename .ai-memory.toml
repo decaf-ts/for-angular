@@ -1,0 +1,6 @@
+workspace = "default"
+project = "decaf-ts-for-angular"
+
+[briefing]
+inject_on_session_start = "true"
+max_chars = 4000
