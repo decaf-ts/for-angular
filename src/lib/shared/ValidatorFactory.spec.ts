@@ -8,7 +8,7 @@ import {
   type ModelArg,
   type ValidatorOptions,
 } from '@decaf-ts/decorator-validation';
-import { RenderingEngine, type FieldProperties } from '@decaf-ts/ui-decorators';
+import { HTML5InputTypes, RenderingEngine, type FieldProperties } from '@decaf-ts/ui-decorators';
 import { NgxRenderingEngine } from '../engine/NgxRenderingEngine';
 import { ValidatorFactory } from './ValidatorFactory';
 
@@ -302,6 +302,26 @@ describe('ValidatorFactory', () => {
       expect(textMinLength(new FormControl(''))).toEqual({ [ValidationKeys.MIN_LENGTH]: true });
       expect(textMinLength(new FormControl('abc'))).toEqual({ [ValidationKeys.MIN_LENGTH]: true });
       expect(textMinLength(new FormControl('abcde'))).toBeNull();
+    });
+  });
+
+  describe('month input type through the generic type validator', () => {
+    beforeAll(() => {
+      try {
+        RenderingEngine.register(new NgxRenderingEngine());
+      } catch {
+        // 'angular' flavour already registered by another suite sharing this worker
+      }
+    });
+
+    it('translates month to the date expected type', () => {
+      expect(NgxRenderingEngine.get().translate(HTML5InputTypes.MONTH, false)).toBe('date');
+    });
+
+    it('accepts a valid month value under the TYPE spawn like a date field', () => {
+      const validator = ValidatorFactory.spawn(field({ type: HTML5InputTypes.MONTH }), ValidationKeys.TYPE);
+
+      expect(validator(new FormControl('2026-12'))).toBeNull();
     });
   });
 
