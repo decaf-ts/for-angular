@@ -132,3 +132,4 @@ src/harness-ui/shell/session-grouping.spec.ts :: harness.sessions.today :: consu
 src/harness-ui/shell/session-grouping.ts :: harness.sessions.today :: consumer-app catalog key, intentionally not shipped with the library (TICKET-13-12-2026-03); copy is not invented here
 src/harness-ui/shell/session-grouping.ts :: harness.sessions.earlier :: consumer-app catalog key, intentionally not shipped with the library (TICKET-13-12-2026-03); copy is not invented here
 src/harness-ui/shell/session-grouping.ts :: harness.sessions.yesterday :: consumer-app catalog key, intentionally not shipped with the library (TICKET-13-12-2026-03); copy is not invented here
+src/harness-ui/chat/session-activities/harness-session-activities.component.ts :: harness.sessionPanel.activities :: consumer-app catalog key (session panel owns it upstream too), rendered through translateFallback so it never shows raw (TICKET-13-12-2026-03 pattern)
