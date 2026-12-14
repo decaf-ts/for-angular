@@ -229,7 +229,8 @@
         "voteUp": "Good response",
         "voteDown": "Bad response",
         "edit": "Edit message",
-        "delete": "Delete message"
+        "delete": "Delete message",
+        "more": "More message actions"
       },
       "messageEditor": {
         "label": "Edit message",

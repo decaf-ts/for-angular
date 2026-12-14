@@ -112,9 +112,11 @@
                 [copyText]="message.content"
                 [running]="running()"
                 [vote]="message.vote ?? null"
+                [messageActions]="messageActions()"
                 (voteChange)="onVoteChange($event)"
                 (edit)="startEdit($event)"
                 (deleteMessage)="onDeleteMessage($event)"
+                (messageAction)="onMessageAction($event)"
               />
             }
           </div>

@@ -35,6 +35,8 @@ import type { UIMessageChunk } from 'ai';
 import { AGENT_CHAT_HISTORY_SOURCE, AGENT_CHAT_TRANSPORT } from '../../tokens/agent-chat.tokens';
 import type {
   AgentChatHistoryEntry,
+  AgentChatMessageAction,
+  AgentChatMessageActionEvent,
   AgentChatSdkTransport,
   AgentChatSideChannelHandlers,
   AgentChatUIMessage,
@@ -44,6 +46,7 @@ import { DcfChatAttachmentInputComponent } from '../chat-attachment-input/chat-a
 import { DcfChatComposerComponent } from '../chat-composer/chat-composer.component';
 import { DcfChatConversationComponent } from '../chat-conversation/chat-conversation.component';
 import { DcfChatHeaderComponent } from '../chat-header/chat-header.component';
+import { DcfChatMessageActionsComponent } from '../chat-message-actions/chat-message-actions.component';
 import { DcfChatHistoryComponent } from '../chat-history/chat-history.component';
 import { DcfChatMessageEditorComponent } from '../chat-message-editor/chat-message-editor.component';
 import { DcfAgentChatComponent } from './agent-chat.component';
@@ -922,6 +925,56 @@ describe('DcfAgentChatComponent', () => {
 
     expect(fixture.componentInstance.messages().some((message) => message.role === 'assistant')).toBe(false);
   });
+  it('forwards messageActions to the action bars and re-emits messageAction', async () => {
+    fixture = mount(transport);
+    const actions: AgentChatMessageAction[] = [
+      {
+        id: 'rewind',
+        title: 'rewind.action',
+        label: 'Retract this message',
+        order: 900,
+        data: {
+          action: 'retract',
+          roles: ['user'],
+          destructive: true,
+        },
+      },
+    ];
+    fixture.componentRef.setInput('messageActions', actions);
+    await sendAndStream(fixture, transport);
+    await complete(fixture, transport, 9);
+
+    const bars = fixture.debugElement
+      .queryAll(By.directive(DcfChatMessageActionsComponent))
+      .map((debug) => debug.componentInstance as DcfChatMessageActionsComponent);
+    expect(bars.length).toBeGreaterThan(0);
+    for (const bar of bars) {
+      expect(bar.messageActions()).toEqual(actions);
+    }
+
+    const userBar = bars.find((bar) => bar.role() === 'user');
+    expect(userBar).toBeDefined();
+    expect(
+      element().querySelector(
+        '.dcf-agent-chat__message--user [data-action=\'more\']',
+      ),
+    ).not.toBeNull();
+
+    const emitted: AgentChatMessageActionEvent[] = [];
+    fixture.componentInstance.messageAction.subscribe((event) =>
+      emitted.push(event),
+    );
+    userBar!.runMessageAction(actions[0]);
+    await fixture.detectChanges();
+
+    expect(emitted).toHaveLength(1);
+    expect(emitted[0]).toMatchObject({
+      messageId: userBar!.messageId(),
+      actionId: 'rewind',
+      action: actions[0],
+    });
+  });
+
   it('composes the extracted chat header and wires its title, namespaces, and open state', async () => {
     fixture = mount(transport);
     fixture.componentRef.setInput('headerTitleKey', 'agent.chat.custom');

@@ -9,6 +9,8 @@ import { join } from 'node:path';
 import { DcfButtonComponent, NgxMediaService } from '@decaf-ts/for-angular';
 
 import type {
+  AgentChatMessageAction,
+  AgentChatMessageActionEvent,
   AgentChatMessageVoteChange,
   AgentChatVote,
 } from "../../types";
@@ -340,5 +342,204 @@ describe("DcfChatMessageActionsComponent", () => {
   it('shows a visible focus outline and a 24 by 24 target on every interactive element', () => {
     const button = actionButton(mount({ role: 'assistant' }), 'copy')!;
     expect(button.className).toContain('min-h-11'); expect(button.className).toContain('min-w-[24px]'); expect(utilityValue('focus-visible:outline-2', 'outline-width')).toContain('2px');
+  });
+
+  describe('contributed message actions', () => {
+    const retract: AgentChatMessageAction = {
+      id: 'rewind',
+      title: 'rewind.action',
+      label: 'Retract this message',
+      order: 900,
+      data: {
+        action: 'retract',
+        roles: ['user'],
+        icon: 'refresh',
+        destructive: true,
+        confirm: { title: 'rewind.confirm.title' },
+      },
+    };
+
+    function moreButton(
+      fixture: ComponentFixture<DcfChatMessageActionsComponent>,
+    ): HTMLButtonElement | null {
+      return element(fixture).querySelector(
+        "button[data-action='more']",
+      ) as HTMLButtonElement | null;
+    }
+
+    function menuItems(
+      fixture: ComponentFixture<DcfChatMessageActionsComponent>,
+    ): HTMLButtonElement[] {
+      return Array.from(
+        element(fixture).querySelectorAll(
+          ".chat-message-actions__menu [role='menuitem']",
+        ),
+      ) as HTMLButtonElement[];
+    }
+
+    it('renders no overflow trigger when messageActions is empty', () => {
+      const fixture = mount({ role: 'user', messageActions: [] });
+
+      expect(element(fixture).querySelector('.chat-message-actions__overflow')).toBeNull();
+      expect(moreButton(fixture)).toBeNull();
+    });
+
+    it('renders the overflow trigger and menu item for a role-matching action', () => {
+      const fixture = mount({ role: 'user', messageActions: [retract] });
+
+      const trigger = moreButton(fixture);
+      expect(trigger).not.toBeNull();
+      expect(trigger!.getAttribute('aria-haspopup')).toBe('menu');
+      expect(trigger!.getAttribute('aria-expanded')).toBe('false');
+
+      trigger!.click();
+      fixture.detectChanges();
+
+      expect(trigger!.getAttribute('aria-expanded')).toBe('true');
+      const items = menuItems(fixture);
+      expect(items).toHaveLength(1);
+      expect(items[0].getAttribute('data-action')).toBe('message-action-rewind');
+      expect(items[0].textContent?.trim()).toBe('Retract this message');
+    });
+
+    it('emits messageAction with the message id, action id, and action', () => {
+      const fixture = mount({
+        role: 'user',
+        messageId: 'm-42',
+        messageActions: [retract],
+      });
+      const events: AgentChatMessageActionEvent[] = [];
+      fixture.componentInstance.messageAction.subscribe((event) =>
+        events.push(event),
+      );
+
+      moreButton(fixture)!.click();
+      fixture.detectChanges();
+      menuItems(fixture)[0].click();
+      fixture.detectChanges();
+
+      expect(events).toEqual([
+        { messageId: 'm-42', actionId: 'rewind', action: retract },
+      ]);
+      expect(fixture.componentInstance.menuOpen()).toBe(false);
+    });
+
+    it('hides role-mismatched actions and shows the overflow only for matches', () => {
+      const fixture = mount({ role: 'assistant', messageActions: [retract] });
+
+      expect(element(fixture).querySelector('.chat-message-actions__overflow')).toBeNull();
+      expect(moreButton(fixture)).toBeNull();
+    });
+
+    it('treats an action without roles as applying to every role', () => {
+      const globalAction: AgentChatMessageAction = {
+        id: 'pin',
+        label: 'Pin',
+        data: { action: 'pin' },
+      };
+      const fixture = mount({ role: 'system', messageActions: [globalAction] });
+
+      expect(moreButton(fixture)).not.toBeNull();
+    });
+
+    it('marks destructive actions with the danger style', () => {
+      const safe: AgentChatMessageAction = {
+        id: 'quote',
+        label: 'Quote',
+        data: { action: 'quote', roles: ['user'] },
+      };
+      const fixture = mount({
+        role: 'user',
+        messageActions: [retract, safe],
+      });
+
+      moreButton(fixture)!.click();
+      fixture.detectChanges();
+
+      const items = menuItems(fixture);
+      const byId = (id: string) =>
+        items.find((item) => item.getAttribute('data-action') === `message-action-${id}`);
+      expect(
+        byId('rewind')!.classList.contains(
+          'chat-message-actions__menu-item--danger',
+        ),
+      ).toBe(true);
+      expect(
+        byId('quote')!.classList.contains(
+          'chat-message-actions__menu-item--danger',
+        ),
+      ).toBe(false);
+    });
+
+    it('keeps the overflow available while running even though built-ins are disabled', () => {
+      const fixture = mount({
+        role: 'user',
+        messageId: 'm-1',
+        running: true,
+        messageActions: [retract],
+      });
+      const events: AgentChatMessageActionEvent[] = [];
+      fixture.componentInstance.messageAction.subscribe((event) =>
+        events.push(event),
+      );
+
+      expect(actionButton(fixture, 'copy')!.disabled).toBe(true);
+      const trigger = moreButton(fixture);
+      expect(trigger).not.toBeNull();
+      expect(trigger!.disabled).toBe(false);
+
+      trigger!.click();
+      fixture.detectChanges();
+      const item = menuItems(fixture)[0];
+      expect(item.disabled).toBe(false);
+      item.click();
+      fixture.detectChanges();
+
+      expect(events).toEqual([
+        { messageId: 'm-1', actionId: 'rewind', action: retract },
+      ]);
+    });
+
+    it('orders actions by order then id and closes the menu on selection', () => {
+      const late: AgentChatMessageAction = {
+        id: 'b-late',
+        label: 'Late',
+        order: 900,
+        data: { action: 'late', roles: ['user'] },
+      };
+      const early: AgentChatMessageAction = {
+        id: 'a-early',
+        label: 'Early',
+        order: 10,
+        data: { action: 'early', roles: ['user'] },
+      };
+      const fixture = mount({
+        role: 'user',
+        messageActions: [late, early],
+      });
+
+      moreButton(fixture)!.click();
+      fixture.detectChanges();
+
+      expect(
+        menuItems(fixture).map((item) => item.getAttribute('data-action')),
+      ).toEqual(['message-action-a-early', 'message-action-b-late']);
+    });
+
+    it('closes the overflow menu when the backdrop is clicked', () => {
+      const fixture = mount({ role: 'user', messageActions: [retract] });
+      moreButton(fixture)!.click();
+      fixture.detectChanges();
+
+      (
+        element(fixture).querySelector(
+          '.chat-message-actions__backdrop',
+        ) as HTMLElement
+      ).click();
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.menuOpen()).toBe(false);
+      expect(menuItems(fixture)).toHaveLength(0);
+    });
   });
 });

@@ -14,4 +14,42 @@
   @if (canDeleteNow()) {
     <ngx-decaf-button data-action="delete" [unstyled]="true" [className]="theme.action + ' ' + theme.danger" [aria-label]="'component.agent.messageActions.delete' | translate" [attr.title]="'component.agent.messageActions.delete' | translate" [disabled]="running()" (clickEvent)="removeMessage()"><ngx-decaf-chat-icon name="trash" [size]="15" /></ngx-decaf-button>
   }
+
+  @if (visibleMessageActions().length) {
+    <div [ngClass]="theme.overflow">
+      <button
+        type="button"
+        data-action="more"
+        #moreButton
+        [class]="theme.action"
+        aria-haspopup="menu"
+        [attr.aria-expanded]="menuOpen()"
+        [attr.aria-label]="'component.agent.messageActions.more' | translate"
+        [attr.title]="'component.agent.messageActions.more' | translate"
+        (click)="toggleMenu()"
+      >
+        <ngx-decaf-chat-icon name="more" [size]="15" />
+      </button>
+
+      @if (menuOpen()) {
+        <div [ngClass]="theme.backdrop" aria-hidden="true" (click)="closeMenu()"></div>
+        <div [ngClass]="theme.menu" role="menu" tabindex="-1" [attr.aria-label]="'component.agent.messageActions.more' | translate" (keydown.escape)="closeMenu()">
+          @for (action of visibleMessageActions(); track action.id) {
+            <button
+              type="button"
+              role="menuitem"
+              [class]="theme.menuItem + ' ' + (action.data.destructive ? theme.menuItemDanger : '')"
+              [attr.data-action]="'message-action-' + action.id"
+              (click)="runMessageAction(action)"
+            >
+              @if (action.data.icon) {
+                <ngx-decaf-chat-icon [name]="action.data.icon" [size]="15" />
+              }
+              <span [ngClass]="theme.menuLabel">{{ actionLabelKey(action) | translateFallback: actionLabelFallback(action) }}</span>
+            </button>
+          }
+        </div>
+      }
+    </div>
+  }
 </div>

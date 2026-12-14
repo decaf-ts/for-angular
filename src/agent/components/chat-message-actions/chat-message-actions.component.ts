@@ -1,9 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, effect, inject, input, linkedSignal, model, output, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, effect, inject, input, linkedSignal, model, output, signal, untracked, viewChild } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AngularEngineKeys, DcfButtonComponent, Dynamic, NgxMediaService, generateRandomValue } from '@decaf-ts/for-angular';
 import type { IDecafComponent } from '@decaf-ts/for-angular';
+import { AgentTranslateFallbackPipe } from '../../i18n/agent-translate-fallback.pipe';
 import type {
+  AgentChatMessageAction,
+  AgentChatMessageActionEvent,
   AgentChatMessageVoteChange,
   AgentChatRole,
   AgentChatVote,
@@ -12,13 +15,16 @@ import { DcfChatIconComponent } from "../chat-icon/chat-icon.component";
 import { chatMessageActionsTheme } from './theme';
 import type { IChatMessageActionsTheme } from './theme';
 
+/** Sort fallback for actions without an explicit `order`. */
+const LAST_ORDER = Number.MAX_SAFE_INTEGER;
+
 /** Per-message action bar: copy, vote, edit, and delete, with role-aware defaults and a temporary copied state. */
 @Dynamic()
 @Component({
   selector: "ngx-decaf-chat-message-actions",
   templateUrl: "./chat-message-actions.component.html",
   styleUrl: './chat-message-actions.component.scss',
-  imports: [CommonModule, TranslatePipe, DcfButtonComponent, DcfChatIconComponent],
+  imports: [CommonModule, TranslatePipe, AgentTranslateFallbackPipe, DcfButtonComponent, DcfChatIconComponent],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -46,6 +52,8 @@ export class DcfChatMessageActionsComponent implements IDecafComponent {
   readonly canDelete = input<boolean | null>(null);
   /** Whether the action bar remains visible without hover/focus. */
   readonly persistent = input<boolean>(false);
+  /** Contributed `message-action` actions rendered in an overflow menu. */
+  readonly messageActions = input<AgentChatMessageAction[]>([]);
   readonly className = input('');
   readonly uid = input(`dcf-chat-message-actions-${generateRandomValue()}`);
   readonly locale = model('');
@@ -61,9 +69,13 @@ export class DcfChatMessageActionsComponent implements IDecafComponent {
   readonly edit = output<string>();
   /** Emits the id of the message to delete. */
   readonly deleteMessage = output<string>();
+  /** Emits the contributed action the user selected. */
+  readonly messageAction = output<AgentChatMessageActionEvent>();
 
   /** Whether the copy confirmation is currently shown. */
   readonly copied = signal(false);
+  /** Whether the message-action overflow menu is open. */
+  readonly menuOpen = signal(false);
   /** Effective vote state. */
   readonly activeVote = linkedSignal<AgentChatVote | null>(() => this.vote());
 
@@ -82,8 +94,24 @@ export class DcfChatMessageActionsComponent implements IDecafComponent {
   /** Effective delete capability. */
   readonly canDeleteNow = computed(() => this.canDelete() ?? true);
   readonly elementClass = computed(() => `${chatMessageActionsTheme.root} ${this.persistent() ? chatMessageActionsTheme.state.persistent : ''} ${this.className()}`);
+  /** Contributed actions that apply to this message role, in display order. */
+  readonly visibleMessageActions = computed<AgentChatMessageAction[]>(() =>
+    [...this.messageActions()]
+      .filter(
+        (action) =>
+          !action.data?.roles?.length ||
+          action.data.roles.includes(this.role()),
+      )
+      .sort((left, right) => {
+        const leftOrder = left.order ?? LAST_ORDER;
+        const rightOrder = right.order ?? LAST_ORDER;
+        if (leftOrder !== rightOrder) return leftOrder - rightOrder;
+        return left.id.localeCompare(right.id);
+      }),
+  );
 
   private readonly destroyRef = inject(DestroyRef);
+  private readonly moreButton = viewChild<ElementRef<HTMLButtonElement>>('moreButton');
   private copiedTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
@@ -131,5 +159,37 @@ export class DcfChatMessageActionsComponent implements IDecafComponent {
   removeMessage(): void {
     if (this.running()) return;
     this.deleteMessage.emit(this.messageId());
+  }
+
+  /** Toggles the contributed-action overflow menu. */
+  toggleMenu(): void {
+    this.menuOpen.update((open) => !open);
+  }
+
+  /** Closes the contributed-action overflow menu and restores trigger focus. */
+  closeMenu(): void {
+    if (!this.menuOpen()) return;
+    this.menuOpen.set(false);
+    this.moreButton()?.nativeElement.focus();
+  }
+
+  /** Emits the selected contributed action for this message. */
+  runMessageAction(action: AgentChatMessageAction): void {
+    this.closeMenu();
+    this.messageAction.emit({
+      messageId: this.messageId(),
+      actionId: action.id,
+      action,
+    });
+  }
+
+  /** Translation key for an action label (title, then label, then id). */
+  actionLabelKey(action: AgentChatMessageAction): string {
+    return action.title ?? action.label ?? action.id;
+  }
+
+  /** Fallback text for an action label. */
+  actionLabelFallback(action: AgentChatMessageAction): string {
+    return action.label ?? action.title ?? action.id;
   }
 }
