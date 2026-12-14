@@ -33,6 +33,7 @@ import { isDefinitionVisibilityHidden, resolveFormLayoutGap } from '../../shared
 import { DcfButtonComponent } from '../button/button.component';
 import { DcfCardComponent } from '../card/card.component';
 import { DcfContainerComponent } from '../container/container.component';
+import { DcfIconComponent } from '../icon/icon.component';
 import { DcfCrudFieldComponent } from '../crud-field/crud-field.component';
 import { DcfLayoutComponent } from '../layout/layout.component';
 import type { ICrudFormTheme } from './theme';
@@ -64,6 +65,7 @@ import type { FormLayoutGap, LayoutGridGap } from '../../shared/types';
     DcfButtonComponent,
     DcfCardComponent,
     DcfContainerComponent,
+    DcfIconComponent,
     DcfLayoutComponent,
   ],
   providers: [DcfCrudFieldComponent],
@@ -235,6 +237,36 @@ export class DcfCrudFormComponent extends DcfFormDirective implements OnChanges,
   readonly clearButtonLabel = computed<string>(() => {
     const clear = this.buttons()?.clear;
     return typeof clear === 'object' && clear.text ? clear.text : 'common.back';
+  });
+
+  /**
+   * @description Icon name of the submit button, from `buttons.submit.icon`.
+   * @summary Undefined when no icon is configured; the template then renders no icon element.
+   */
+  readonly submitIcon = computed<string | undefined>(() => this.buttons()?.submit?.icon);
+
+  /**
+   * @description Whether the submit icon sits after the label (`buttons.submit.iconSlot: 'end'`).
+   * @summary Any other value, or none, places the icon before the label.
+   */
+  readonly submitIconEnd = computed<boolean>(() => this.buttons()?.submit?.iconSlot === 'end');
+
+  /**
+   * @description Icon name of the clear / back button, from `buttons.clear.icon`.
+   * @summary Only an object `buttons.clear` can carry an icon; `true`, `false` and absence yield undefined.
+   */
+  readonly clearIcon = computed<string | undefined>(() => {
+    const clear = this.buttons()?.clear;
+    return typeof clear === 'object' ? clear.icon : undefined;
+  });
+
+  /**
+   * @description Whether the clear icon sits after the label (`buttons.clear.iconSlot: 'end'`).
+   * @summary Any other value, or none, places the icon before the label.
+   */
+  readonly clearIconEnd = computed<boolean>(() => {
+    const clear = this.buttons()?.clear;
+    return typeof clear === 'object' && clear.iconSlot === 'end';
   });
 
   /**

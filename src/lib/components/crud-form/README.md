@@ -73,6 +73,12 @@ linked model's own `@uilayout`. Proof: `src/lib/engine/contract/child-model-cont
   it renders. `buttons.clear.text`
   overrides the `common.back` translation key. Clear labels remain full translation keys for
   compatibility. The submit button always renders.
+- Button icons: `buttons.submit.icon` and `buttons.clear.icon` (a tabler icon name, `ti-` prefix
+  optional) render an `ngx-decaf-icon` inside the submit and back buttons, in both the editable and
+  read branches. `iconSlot: 'end'` places it after the label; the default is before it. The icon is
+  decorative (the button label is its accessible name). No icon configured: no icon element. The
+  delete button never shows an icon. Spec: `buttons customization contract` in
+  `crud-form.component.spec.ts`.
 
 ### Behavior contracts
 

@@ -60,7 +60,14 @@
               data-testid="back-btn"
               (clickEvent)="handleReset()"
             >
+              @let clearIconName = clearIcon();
+              @if (clearIconName && !clearIconEnd()) {
+                <ngx-decaf-icon [name]="clearIconName" />
+              }
               {{ clearButtonLabel() | translate }}
+              @if (clearIconName && clearIconEnd()) {
+                <ngx-decaf-icon [name]="clearIconName" />
+              }
             </ngx-decaf-button>
           </div>
         }
@@ -74,11 +81,18 @@
             color="primary"
             [expand]="action() ? 'block' : 'default'"
           >
+            @let submitIconName = submitIcon();
+            @if (submitIconName && !submitIconEnd()) {
+              <ngx-decaf-icon [name]="submitIconName" />
+            }
             {{
               action() || translatedSubmitLabel === submitKey
                 ? submitLabel
                 : translatedSubmitLabel
             }}
+            @if (submitIconName && submitIconEnd()) {
+              <ngx-decaf-icon [name]="submitIconName" />
+            }
           </ngx-decaf-button>
         </div>
       </div>
@@ -124,7 +138,14 @@
             data-testid="back-btn"
             (clickEvent)="handleReset()"
           >
+            @let clearIconName = clearIcon();
+            @if (clearIconName && !clearIconEnd()) {
+              <ngx-decaf-icon [name]="clearIconName" />
+            }
             {{ clearButtonLabel() | translate }}
+            @if (clearIconName && clearIconEnd()) {
+              <ngx-decaf-icon [name]="clearIconName" />
+            }
           </ngx-decaf-button>
         }
         @if (operation() === 'delete' && modelId()) {
