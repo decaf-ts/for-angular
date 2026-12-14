@@ -16,6 +16,7 @@ import { DcfFileInputComponent } from '../form-elements/file-input/file-input.co
 import { DcfInputFieldComponent } from '../form-elements/input-field/input-field.component';
 import { DcfMultiSelectComponent } from '../form-elements/multi-select/multi-select.component';
 import { DcfPasswordFieldComponent } from '../form-elements/password-field/password-field.component';
+import { DcfRadioComponent } from '../form-elements/radio/radio.component';
 import { DcfSelectComponent } from '../form-elements/select/select.component';
 import { DcfFileUploadComponent } from '../file-upload/file-upload.component';
 import { DcfCrudFieldComponent } from './crud-field.component';
@@ -901,6 +902,144 @@ describe('DcfCrudFieldComponent', () => {
         fixture2.detectChanges();
         expect(selectOptionTexts(fixture)).toEqual(['Shared']);
         expect(selectOptionTexts(fixture2)).toEqual(['Shared']);
+      });
+    });
+  });
+
+  describe('model-declared options contract', () => {
+    /**
+     * @description Configures the fixture as a select field carrying the given `options` value,
+     * with no session and no field-options registry (the engine-rendered field outside a crud-form).
+     * @param {CrudFormFieldOptions} options - The declared options (array or resolver).
+     * @return {void}
+     */
+    function renderDeclared(options: CrudFormFieldOptions): void {
+      fixture.componentRef.setInput('name', 'period');
+      fixture.componentRef.setInput('type', 'select');
+      fixture.componentRef.setInput('parentForm', new FormGroup({ period: new FormControl('') }));
+      fixture.componentRef.setInput('options', options);
+    }
+
+    /**
+     * @description Reads the option texts forwarded to the dispatched select component.
+     * @return {string[]} The option labels the select currently holds.
+     */
+    function selectOptionTexts(): string[] {
+      const select = fixture.debugElement.query(By.directive(DcfSelectComponent)).componentInstance;
+      return ((select.options() as InputOption[]) ?? []).map((option) => option.text);
+    }
+
+    /**
+     * @description Builds a fake render session carrying the given globals.
+     * @param {Record<string, unknown>} globals - Values exposed as the session's globals.
+     * @return {IDcfRenderSession} The fake session.
+     */
+    function sessionWithGlobals(globals: Record<string, unknown>): IDcfRenderSession {
+      return { injector: TestBed.inject(Injector), globals } as unknown as IDcfRenderSession;
+    }
+
+    it('resolves a declared async resolver without any session or registry and renders it', async () => {
+      renderDeclared(() => Promise.resolve([{ text: 'Async A', value: 'a' }]));
+      fixture.detectChanges();
+
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(selectOptionTexts()).toEqual(['Async A']);
+      });
+
+      (fixture.nativeElement.querySelector('ngx-decaf-select [role="combobox"]') as HTMLElement).click();
+      fixture.detectChanges();
+      const optionTexts = Array.from(
+        fixture.nativeElement.querySelectorAll('ngx-decaf-select [role="option"]') as NodeListOf<HTMLElement>
+      ).map((option) => option.textContent?.trim());
+      expect(optionTexts).toContain('Async A');
+    });
+
+    it('keeps a declared static array working unchanged', async () => {
+      renderDeclared([
+        { text: 'Static A', value: 'a' },
+        { text: 'Static B', value: 'b' },
+      ]);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(selectOptionTexts()).toEqual(['Static A', 'Static B']);
+    });
+
+    it('invokes the declared resolver once and re-invokes only for a NEW function reference', async () => {
+      const first = vi.fn(() => Promise.resolve([{ text: 'First', value: '1' }]));
+      renderDeclared(first);
+      fixture.detectChanges();
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(selectOptionTexts()).toEqual(['First']);
+      });
+
+      // writing the same reference again must not trigger a second invocation
+      fixture.componentRef.setInput('options', first);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(first).toHaveBeenCalledTimes(1);
+
+      const second = vi.fn(() => Promise.resolve([{ text: 'Second', value: '2' }]));
+      fixture.componentRef.setInput('options', second);
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(selectOptionTexts()).toEqual(['Second']);
+      });
+      expect(second).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps the fallback and throws nothing when the declared resolver rejects', async () => {
+      renderDeclared(() => Promise.reject(new Error('resolver failed')));
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(selectOptionTexts()).toEqual([]);
+    });
+
+    it('lets a registry entry override the declared resolver and falls back to it when the entry is removed', async () => {
+      const registry = signal<Record<string, CrudFormFieldOptions>>({});
+      renderDeclared(() => Promise.resolve([{ text: 'Declared A', value: 'a' }]));
+      fixture.componentRef.setInput('session', sessionWithGlobals({ fieldOptionsRegistry: registry }));
+      fixture.detectChanges();
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(selectOptionTexts()).toEqual(['Declared A']);
+      });
+
+      registry.set({ period: [{ text: 'Registry A', value: 'r' }] });
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(selectOptionTexts()).toEqual(['Registry A']);
+      });
+
+      registry.set({});
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(selectOptionTexts()).toEqual(['Declared A']);
+      });
+    });
+
+    it.each([
+      ['radio', { type: 'radio' }, DcfRadioComponent],
+      ['checkbox', { type: 'checkbox' }, DcfCheckboxComponent],
+      ['multi-select', { type: 'select', multiple: true }, DcfMultiSelectComponent],
+    ])('forwards resolved arrays, never the function, to the %s selector', async (_label, extra, selector) => {
+      fixture.componentRef.setInput('name', 'period');
+      fixture.componentRef.setInput('parentForm', new FormGroup({ period: new FormControl([]) }));
+      fixture.componentRef.setInput('type', extra.type);
+      if ('multiple' in extra) fixture.componentRef.setInput('multiple', extra.multiple);
+      fixture.componentRef.setInput('options', () => Promise.resolve([{ text: 'Async A', value: 'a' }]));
+      fixture.detectChanges();
+
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        const child = fixture.debugElement.query(By.directive(selector)).componentInstance as {
+          options: () => unknown;
+        };
+        expect(Array.isArray(child.options())).toBe(true);
+        expect((child.options() as InputOption[]).map((option) => option.text)).toEqual(['Async A']);
       });
     });
   });
