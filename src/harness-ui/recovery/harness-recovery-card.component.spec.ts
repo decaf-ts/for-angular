@@ -295,13 +295,8 @@ describe("HarnessRecoveryCardComponent", () => {
     );
   });
 
-  // DEFECT (SAA-4390 finding, not patched here): a negative `selectionLimit`
-  // is documented as "no cap", and `rows()` does render every undecided row,
-  // but `hiddenUndecided()` uses `limit = 0` for a negative value, so the card
-  // still renders a `recovery-more` "+N more sessions need a decision" note for
-  // rows it actually rendered. Encoded as `it.fails` so the root cause is
-  // tracked without falsely asserting the current (buggy) output.
-  it.fails("treats a negative selectionLimit as no cap (no recovery-more)", () => {
+  // A negative `selectionLimit` means no cap (row cap only): no recovery-more note.
+  it("treats a negative selectionLimit as no cap (no recovery-more)", () => {
     const fixture = mount({
       view: view({
         selectionLimit: -1,
