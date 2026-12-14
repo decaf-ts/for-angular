@@ -296,3 +296,6 @@ workdocs/ai/project/instructions.md
 # Delegation prompts and screenshot evidence of task folders stay local
 workdocs/ai/tasks/**/*-PROMPT.md
 workdocs/ai/tasks/**/evidence/
+
+# Team session state, local only (owner rule, DECAF-26)
+workdocs/ai/sessions/
