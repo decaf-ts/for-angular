@@ -537,6 +537,13 @@ describe('DcfListComponent', () => {
     expect((rendered[0] as HTMLElement).textContent).toContain('item-15');
   });
 
+  it('keeps an explicit item tag over the tag decorated on the model', async () => {
+    await createList({ item: { tag: 'custom-item-tag' } }, DecoratedListFixtureModel);
+
+    expect(component.item()['tag']).toBe('custom-item-tag');
+    expect(component.item()['mapper']).toEqual({ uid: 'id', title: 'name' });
+  });
+
   it('preserves explicit item and mapper inputs over decorated model metadata', async () => {
     const item = { tag: 'ngx-decaf-list-item', icon: 'ti-folder' };
     const mapper = { uid: 'id', description: 'name' };
