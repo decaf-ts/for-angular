@@ -45,8 +45,9 @@ Item rendering: when `item.tag` is set, each record renders through
 `ngx-decaf-renderer` with props from `propsFor` (`item`, `model`, `pk`, `operations`,
 `route`, `locale`, `isModalChild`, `lines`); `tag: true` normalizes to
 `ngx-decaf-list-item`. Without a tag, projected `<ng-content>` renders instead.
-`@uilistmodel`/`@uilistprop` model decorations fill an omitted `item.tag` and empty
-`mapper` automatically (explicit inputs win).
+`@uilistmodel`/`@uilistprop` model decorations fill an omitted or empty `item.tag` and an empty
+`mapper` automatically. An explicit `item.tag` and an explicit `mapper` always win; a model switch
+re-derives only the tag the previous model supplied.
 The list directive asks `NgxRenderingEngine.toItemDefinition()` for this decoration metadata; the
 engine owns all reads of model UI decorations and caches them per model constructor.
 List mapper entries are legacy string paths or objects with an optional `property` override.

@@ -260,7 +260,7 @@ describe('DcfListDirective', () => {
     component.model.set(new DecoratedListDirectiveFixture());
     fixture.detectChanges();
 
-    expect(component.item()).toEqual({ tag: 'test-list-item', mapper: itemMapper });
+    expect(component.item()).toEqual({ tag: 'preset-tag', mapper: itemMapper });
   });
 
   it('ignores unregistered models without throwing', () => {

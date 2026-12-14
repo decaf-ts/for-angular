@@ -196,6 +196,8 @@ export abstract class DcfListDirective<M extends Model> extends DcfRepositoryDir
 
   /** @description Mapper derived from the active model's list decorations. */
   private readonly derivedMapper = signal<MapperLike | undefined>(undefined);
+  /** Item tag written by the last derivation, so a model switch can replace it but an explicit tag is kept. */
+  private derivedTag?: string;
 
   /** @description Explicit mapper input takes precedence over the model-derived mapper. */
   protected readonly effectiveMapper = computed(() => this.mapper() ?? this.derivedMapper());
@@ -327,7 +329,9 @@ export abstract class DcfListDirective<M extends Model> extends DcfRepositoryDir
   /**
    * @description Fills omitted item-renderer metadata from the decorated model.
    * @summary Resolves the registered constructor for the current model source and derives the
-   * `@uilistmodel` tag and `@uilistprop` mapper, keeping explicit caller values authoritative.
+   * `@uilistmodel` tag and `@uilistprop` mapper, keeping explicit caller values authoritative: an
+   * explicit `item.tag` is kept, and the decorated tag only fills an empty tag or replaces the one
+   * derived last (so switching the model still re-derives).
    * @param {Model | string} source - Current model instance or registered model name.
    * @return {void} Does not return a value.
    */
@@ -344,9 +348,11 @@ export abstract class DcfListDirective<M extends Model> extends DcfRepositoryDir
     }
     this.derivedMapper.set(metadata.mapper);
     const mapper = this.mapper() ?? metadata.mapper;
-    if (metadata.tag?.length) {
+    const currentTag = this.item()['tag'] as string | undefined;
+    if (metadata.tag?.length && (!currentTag || currentTag === this.derivedTag)) {
       this.item.set({ ...this.item(), tag: metadata.tag });
     }
+    this.derivedTag = metadata.tag?.length ? metadata.tag : undefined;
     if (mapper && !this.item()['mapper']) {
       this.item.set({ ...this.item(), mapper });
     }
