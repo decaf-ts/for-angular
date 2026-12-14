@@ -22,13 +22,14 @@ import {
   SimpleChanges,
 } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { OperationKeys } from '@decaf-ts/db-decorators';
+import { CrudOperations, OperationKeys } from '@decaf-ts/db-decorators';
 import { Model } from '@decaf-ts/decorator-validation';
 import { ComponentEventNames } from '@decaf-ts/ui-decorators';
 import { TranslatePipe } from '@ngx-translate/core';
 import { DcfFormDirective } from '../../directives/form/form.directive';
 import { Dynamic } from '../../engine/decorators';
 import type { RenderDefinition } from '../../engine/types';
+import type { ICrudFormSecondaryContext } from '../../shared/interfaces';
 import { isDefinitionVisibilityHidden, resolveFormLayoutGap } from '../../shared/helpers';
 import { DcfButtonComponent } from '../button/button.component';
 import { DcfCardComponent } from '../card/card.component';
@@ -326,6 +327,76 @@ export class DcfCrudFormComponent extends DcfFormDirective implements OnChanges,
   });
 
   /**
+   * @description Runtime disabled registry of the form's handler-gated actions.
+   * @summary A model-route handler writes a boolean per action id (`submit`, `secondary`);
+   * an omitted key or `undefined` releases the action. Both gated buttons resolve as
+   * `runtime value ?? configured value ?? false`, so one registry gates both. Resets on
+   * submit completion and on operation change; the handler re-writes at will.
+   */
+  readonly disabledRegistry = model<Partial<Record<'submit' | 'secondary', boolean>>>({});
+
+  /** @description Whether the secondary action renders (a configured `buttons.secondary` object). */
+  readonly showSecondaryButton = computed<boolean>(() => !!this.buttons()?.secondary);
+
+  /**
+   * @description Resolved label of the secondary action button.
+   * @summary `buttons.secondary.text`, else its `event` key, else `secondary`; resolved through
+   * the translation pipe like the clear label.
+   */
+  readonly secondaryButtonLabel = computed<string>(() => {
+    const secondary = this.buttons()?.secondary;
+    return secondary?.text ?? secondary?.event ?? 'secondary';
+  });
+
+  /** @description Resolved color of the secondary action button (default `primary`). */
+  readonly secondaryColor = computed<ElementColor>(() => this.buttons()?.secondary?.color ?? 'primary');
+
+  /** @description Resolved fill of the secondary action button (default `solid`). */
+  readonly secondaryFill = computed<ElementFill>(() => this.buttons()?.secondary?.fill ?? 'solid');
+
+  /** @description Resolved expansion of the secondary action button (default `default`). */
+  readonly secondaryExpand = computed<ButtonExpand>(() => this.buttons()?.secondary?.expand ?? 'default');
+
+  /** @description Icon name of the secondary action button; undefined renders no icon element. */
+  readonly secondaryIcon = computed<string | undefined>(() => this.buttons()?.secondary?.icon);
+
+  /** @description Whether the secondary icon sits after the label (`buttons.secondary.iconSlot: 'end'`). */
+  readonly secondaryIconEnd = computed<boolean>(() => this.buttons()?.secondary?.iconSlot === 'end');
+
+  /**
+   * @description Render context handed to a configured `buttons.secondary.disabled` function.
+   * @summary Built on each resolution with the current model, operation and, for form
+   * operations, the active form group.
+   */
+  protected readonly secondaryContext = computed<ICrudFormSecondaryContext>(() => ({
+    model: this.model() as Model | undefined,
+    operation: (this.operation() ?? undefined) as CrudOperations | undefined,
+    formGroup: this.isFormOperation ? this.resolvedFormGroup : undefined,
+  }));
+
+  /**
+   * @description Resolved disabled state of the secondary action button.
+   * @summary Runtime registry value, else the configured `disabled` (boolean or context
+   * function), else `false`. The function form is only as reactive as the registry write:
+   * a closure over a mutable external does not re-evaluate by itself.
+   */
+  readonly secondaryDisabled = computed<boolean>(() => {
+    const runtime = this.disabledRegistry()['secondary'];
+    if (runtime !== undefined) return runtime;
+    const disabled = this.buttons()?.secondary?.disabled;
+    if (disabled === undefined) return false;
+    return typeof disabled === 'function' ? disabled(this.secondaryContext()) : disabled;
+  });
+
+  /**
+   * @description Resolved disabled state of the submit button.
+   * @summary Runtime registry value, else `false` — the same registry that gates the secondary
+   * action, so the handler-controlled disabled applies to BOTH buttons (owner decision).
+   * A disabled submit is a hard gate that never reaches {@link DcfCrudFormComponent.submit}.
+   */
+  readonly submitDisabled = computed<boolean>(() => this.disabledRegistry()['submit'] ?? false);
+
+  /**
    * @description Children decorated with the resolved page form group.
    * @summary The renderer materializes definition props as component inputs, so injecting
    * `parentForm` here gives every crud-field the exact form group the form validates — without
@@ -432,6 +503,7 @@ export class DcfCrudFormComponent extends DcfFormDirective implements OnChanges,
    */
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['children'] || changes['parentForm']) this.publishDecoratedChildren();
+    if (changes['operation']) this.disabledRegistry.set({});
   }
 
   /**
@@ -467,6 +539,11 @@ export class DcfCrudFormComponent extends DcfFormDirective implements OnChanges,
       event.preventDefault();
       event.stopImmediatePropagation();
     }
+    // Hard gate: a registry-disabled submit never reaches the validation path, keeping the
+    // invalid-form (submitInvalidEvent) path untouched. The native event is still prevented.
+    if (this.submitDisabled()) {
+      return;
+    }
     const fg = this.resolvedFormGroup;
     if (!this.formGroup) {
       this.formGroup = fg;
@@ -483,6 +560,9 @@ export class DcfCrudFormComponent extends DcfFormDirective implements OnChanges,
           : ComponentEventNames.Submit);
 
     const result = await super.submit(event, resolvedEventName, componentName || 'DcfCrudFormComponent');
+    // Submit completed (valid or invalid): release the runtime disabled registry so the
+    // handler re-gates with fresh state.
+    this.disabledRegistry.set({});
     if (result === false) {
       // zoneless: markAsTouched alone never re-renders engine-materialized fields
       this.appRef.tick();
@@ -505,5 +585,18 @@ export class DcfCrudFormComponent extends DcfFormDirective implements OnChanges,
       this.handlers(),
       OperationKeys.DELETE
     );
+  }
+
+  /**
+   * @description Handles the secondary action by emitting its own submit event.
+   * @summary Dispatches through the same channel as {@link DcfCrudFormComponent.handleDelete}
+   * with the configured `event` key (default `secondary`), so the handler resolution picks the
+   * member named like the key (or its `handle` fallback). Never reuses `action()` or the
+   * submit event name.
+   * @return {void}
+   */
+  handleSecondary(): void {
+    const secondary = this.buttons()?.secondary;
+    super.submitEventEmit(this.model(), 'DcfCrudFormComponent', secondary?.event || 'secondary', this.handlers());
   }
 }

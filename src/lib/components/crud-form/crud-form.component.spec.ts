@@ -14,6 +14,7 @@ import { uielement, uimodel } from '@decaf-ts/ui-decorators';
 import { NgxRenderingEngine } from '../../engine/NgxRenderingEngine';
 import { NgxFormService } from '../../services/NgxFormService/NgxFormService';
 import type { RenderDefinition } from '../../engine/types';
+import type { ICrudFormSecondaryContext } from '../../shared/interfaces';
 import { DcfCrudFormComponent } from './crud-form.component';
 import { crudFormTheme } from './theme';
 import { FORM_LAYOUT_GRID_GAPS, FormLayoutGaps } from '../../shared/constants';
@@ -647,6 +648,132 @@ describe('DcfCrudFormComponent', () => {
       renderWithButtons(config);
       await fixture.whenStable();
       expectCarries(innerButton(btn), expected);
+    });
+  });
+
+  describe('secondary action and handler-controlled disabled contract', () => {
+    /**
+     * @description Returns the native button rendered inside the secondary action host.
+     * @return {HTMLButtonElement | null} The inner native button element.
+     */
+    function secondaryButton(): HTMLButtonElement | null {
+      return fixture.nativeElement.querySelector('[data-testid="secondary-btn"] button');
+    }
+
+    /**
+     * @description Returns the native button rendered inside the submit button host.
+     * @return {HTMLButtonElement | null} The inner native button element.
+     */
+    function submitButton(): HTMLButtonElement | null {
+      return fixture.nativeElement.querySelector('[data-testid="submit-btn"] button');
+    }
+
+    it('renders no secondary button when buttons.secondary is absent', async () => {
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(fixture.nativeElement.querySelector('[data-testid="secondary-btn"]')).toBeNull();
+    });
+
+    it('renders the secondary action beside submit and dispatches its own event key', async () => {
+      let emitted: { name?: string; role?: string } | undefined;
+      component.submitEvent.subscribe((e) => (emitted = e));
+      fixture.componentRef.setInput('buttons', {
+        submit: { label: 'Go' },
+        secondary: { text: 'draft_key', event: 'saveDraft', icon: 'ti-device-floppy' },
+      });
+      await fixture.whenStable();
+      const secondary = fixture.nativeElement.querySelector('[data-testid="secondary-btn"]');
+      expect(secondary).toBeTruthy();
+      expect(secondary.textContent.trim()).toContain('draft_key');
+      (secondary.querySelector('button') as HTMLButtonElement).click();
+      expect(emitted?.name).toBe('saveDraft');
+      expect(emitted?.role).toBe(OperationKeys.CREATE);
+    });
+
+    it('dispatches the secondary event key when buttons.secondary carries no event', async () => {
+      let emitted: { name?: string } | undefined;
+      component.submitEvent.subscribe((e) => (emitted = e));
+      fixture.componentRef.setInput('buttons', { submit: { label: 'Go' }, secondary: { text: 'draft_key' } });
+      await fixture.whenStable();
+      (fixture.nativeElement.querySelector('[data-testid="secondary-btn"] button') as HTMLButtonElement).click();
+      expect(emitted?.name).toBe('secondary');
+    });
+
+    it('runtime-disables both buttons through the registry and re-enables on reset', async () => {
+      fixture.componentRef.setInput('buttons', { submit: { label: 'Go' }, secondary: { text: 'draft_key' } });
+      component.disabledRegistry.set({ submit: true, secondary: true });
+      await fixture.whenStable();
+      expect(submitButton()?.disabled).toBe(true);
+      expect(secondaryButton()?.disabled).toBe(true);
+
+      let submitEmitted = false;
+      component.submitEvent.subscribe(() => (submitEmitted = true));
+      (submitButton() as HTMLButtonElement).click();
+      expect(submitEmitted).toBe(false);
+
+      component.disabledRegistry.set({});
+      await fixture.whenStable();
+      expect(submitButton()?.disabled).toBe(false);
+      expect(secondaryButton()?.disabled).toBe(false);
+    });
+
+    it('hard-gates submit() while the registry disables it, without emitting submitInvalidEvent', async () => {
+      let submitEmitted = false;
+      let invalidEmitted = false;
+      component.submitEvent.subscribe(() => (submitEmitted = true));
+      component.submitInvalidEvent.subscribe(() => (invalidEmitted = true));
+      component.formGroup = new FormGroup({ username: new FormControl('user') });
+      component.disabledRegistry.set({ submit: true });
+      fixture.detectChanges();
+      await component.submit();
+      expect(submitEmitted).toBe(false);
+      expect(invalidEmitted).toBe(false);
+    });
+
+    it('resets the runtime registry after submit completes', async () => {
+      component.formGroup = new FormGroup({ username: new FormControl('user') });
+      fixture.detectChanges();
+      await fixture.whenStable();
+      // gates the secondary action only, so the submit itself completes
+      component.disabledRegistry.set({ secondary: true });
+      await component.submit();
+      expect(component.disabledRegistry()).toEqual({});
+    });
+
+    it('resets the runtime registry on operation change', async () => {
+      component.disabledRegistry.set({ submit: true });
+      await fixture.whenStable();
+      fixture.componentRef.setInput('operation', 'read');
+      await fixture.whenStable();
+      expect(component.disabledRegistry()).toEqual({});
+    });
+
+    it('resolves the configured disabled forms and lets the runtime registry win', async () => {
+      fixture.componentRef.setInput('buttons', {
+        submit: { label: 'Go' },
+        secondary: { text: 'draft_key', disabled: true },
+      });
+      fixture.componentRef.setInput('operation', 'create');
+      await fixture.whenStable();
+      expect(secondaryButton()?.disabled).toBe(true);
+
+      fixture.componentRef.setInput('buttons', {
+        submit: { label: 'Go' },
+        secondary: {
+          text: 'draft_key',
+          disabled: (ctx: ICrudFormSecondaryContext) => ctx.operation === 'update',
+        },
+      });
+      await fixture.whenStable();
+      expect(secondaryButton()?.disabled).toBe(false);
+
+      fixture.componentRef.setInput('operation', 'update');
+      await fixture.whenStable();
+      expect(secondaryButton()?.disabled).toBe(true);
+
+      component.disabledRegistry.set({ secondary: false });
+      await fixture.whenStable();
+      expect(secondaryButton()?.disabled).toBe(false);
     });
   });
 

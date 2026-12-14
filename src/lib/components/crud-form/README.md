@@ -87,6 +87,22 @@ linked model's own `@uilayout`. Proof: `src/lib/engine/contract/child-model-cont
   'default'`; clear `color: 'default'` / `fill: 'clear'`; delete `color: 'danger'` / `fill:
   'solid'`, label `common.delete` and the `trash` icon. A configured prop always overrides its
   default. Spec: `buttons customization contract` in `crud-form.component.spec.ts`.
+- Secondary action: a `buttons.secondary` object renders ONE extra button beside submit, in the
+  CREATE/UPDATE button bar only (flagged decision — not in the read/delete branch). Clicking it
+  dispatches a submit event named by `event` (default `secondary`) through the same channel as the
+  delete action, so a handler class resolves it by a member named like the key (or `handle`);
+  it never reuses `action()` or the submit event name. `text` (else the event key) is translated
+  like the other labels; `expand`/`color`/`fill` and `icon`/`iconSlot` behave like the other
+  buttons (defaults `primary`/`solid`/`default`).
+- Disabled contract (handler-controlled): ONE runtime registry `disabledRegistry` on the component
+  (keys `submit` and `secondary`) is the handler's channel; each button resolves `runtime value ??
+  configured value ?? false`, where the configured value is `buttons.secondary.disabled` — a
+  boolean or `(ctx: { model, operation, formGroup }) => boolean` (secondary only). The form resets
+  the registry on submit completion and on operation change. A disabled submit never reaches
+  `submit()` (hard gate; `submitInvalidEvent` is not emitted by the gate). Reactivity caveat: the
+  function form is only as reactive as the registry write — a closure reading a mutable external
+  variable does not re-evaluate by itself; write the registry to trigger recomputation. Specs:
+  `secondary action and handler-controlled disabled contract` in `crud-form.component.spec.ts`.
 
 ### Behavior contracts
 
