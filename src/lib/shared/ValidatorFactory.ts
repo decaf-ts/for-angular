@@ -38,15 +38,21 @@ export class ValidatorFactory {
   /**
    * @summary Extracts and parses the value from an Angular control.
    * @description Retrieves the control's value and converts it to the appropriate type based on field properties.
-   * Handles undefined values gracefully by returning undefined without parsing.
+   * A cleared control (undefined, null, or a string that is blank after trimming) reports `undefined` without
+   * parsing: `parseValueByType` throws for absent values of some types (date, for instance), and presence is the
+   * required validator's concern, not the type parser's.
    *
    * @param {AbstractControl} control - The Angular form control to extract the value from.
    * @param {string} fieldType - The declared type of the field.
    * @param {FieldProperties} fieldProps - The field properties containing type conversion metadata.
-   * @return {unknown} The parsed value or undefined if the control value is undefined.
+   * @return {unknown} The parsed value, or undefined when the control holds no value.
    */
   static getFieldValue(control: AbstractControl, fieldType: string, fieldProps: FieldProperties): unknown {
-    return typeof control.value !== 'undefined' ? parseValueByType(fieldType, control.value, fieldProps) : undefined;
+    const value = control.value;
+    if (value === undefined || value === null || (typeof value === Primitives.STRING && value.trim() === '')) {
+      return undefined;
+    }
+    return parseValueByType(fieldType, value, fieldProps);
   }
   /**
    * @summary Resolves the effective field type from multiple possible type sources.
