@@ -6,7 +6,33 @@
   [attr.data-name]="name()"
   [attr.data-type]="type() || 'text'"
 >
-  @if (isPassword()) {
+  @if (isPin()) {
+    <ngx-decaf-pin
+      [name]="name()"
+      [formGroup]="$any(resolvedFormGroup)"
+      [formControl]="formControl()"
+      [label]="label()"
+      [value]="value()"
+      [readonly]="resolvedReadonly()"
+      [disabled]="disabled()"
+      [required]="required() ?? false"
+      [className]="className()"
+      [operation]="operation()"
+      [ariaDescribedBy]="helperText() ? helperDomId() : undefined"
+      [fill]="fill()"
+      [length]="length()"
+      [isCodeHidden]="isCodeHidden()"
+      [onlyNumbers]="onlyNumbers()"
+      [mustConfirmCode]="mustConfirmCode()"
+      [reasonText]="reasonText()"
+      [reasonPosition]="reasonPosition()"
+      [showIcon]="showIcon()"
+      (inputEvent)="handleChildInput($event)"
+      (changeEvent)="handleChildChange($event)"
+      (blurEvent)="handleChildBlur($event)"
+      (focusEvent)="handleChildFocus($event)"
+    />
+  } @else if (isPassword()) {
     <ngx-decaf-password-field
       [name]="name()"
       [formGroup]="$any(resolvedFormGroup)"

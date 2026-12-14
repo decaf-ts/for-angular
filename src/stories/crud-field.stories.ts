@@ -14,8 +14,8 @@ import { getStoryMeta } from './utils/story-meta';
  * @description Storybook stories for DcfCrudFieldComponent in the standard meta pattern (real
  * component as the meta target, no host classes, helper-owned shell).
  * @summary Coverage: the args-driven `Default` canvas (every dispatch-relevant input bound and
- * controllable live), the `Types` gallery (all seven dispatch branches side by side: text,
- * password, textarea, radio, select, checkbox and file), the `States` gallery (disabled,
+ * controllable live), the `Types` gallery (all eight dispatch branches side by side: text,
+ * pin, password, textarea, radio, select, checkbox and file), the `States` gallery (disabled,
  * read-only and required), one canvas per preserved branch detail — `TextField`, `PasswordField`,
  * `TextareaField`, `RadioField`, `SelectField` (single dropdown),
  * `MultiSelectField` (`multiple: true`), `FileField` (single input) and `FileUploadField`
@@ -122,7 +122,7 @@ const meta: Meta<DcfCrudFieldComponent> = {
     argTypes: {
       type: {
         control: 'radio',
-        options: ['text', 'password', 'textarea', 'radio', 'select', 'checkbox', 'file'],
+        options: ['text', 'pin', 'password', 'textarea', 'radio', 'select', 'checkbox', 'file'],
         description: 'Field type driving the dispatch branch',
       },
       multiple: {
@@ -189,6 +189,7 @@ export const Types: Story = {
   render: () => {
     const states = {
       text: buildFormState('galleryText'),
+      pin: buildFormState('galleryPin'),
       password: buildFormState('galleryPassword'),
       textarea: buildFormState('galleryTextarea'),
       radio: buildFormState('galleryRadio', 'viewer'),
@@ -220,6 +221,16 @@ export const Types: Story = {
               placeholder="Enter your password"
               [formGroup]="password.formGroup"
               [formControl]="password.formControl"
+            />
+          </div>
+          <div>
+            <h4 class="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-400">pin</h4>
+            <ngx-decaf-crud-field
+              type="pin"
+              label="PIN"
+              name="galleryPin"
+              [formGroup]="pin.formGroup"
+              [formControl]="pin.formControl"
             />
           </div>
           <div>

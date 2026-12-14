@@ -37,6 +37,8 @@ import { DcfFileInputComponent } from '../form-elements/file-input/file-input.co
 import { DcfInputFieldComponent } from '../form-elements/input-field/input-field.component';
 import { DcfMultiSelectComponent } from '../form-elements/multi-select/multi-select.component';
 import { DcfPasswordFieldComponent } from '../form-elements/password-field/password-field.component';
+import { DcfPinComponent } from '../form-elements/pin/pin.component';
+import type { PinReasonPosition } from '../form-elements/pin/theme';
 import { DcfRadioComponent } from '../form-elements/radio/radio.component';
 import type { RadioMode } from '../form-elements/radio/theme';
 import { DcfSelectComponent } from '../form-elements/select/select.component';
@@ -67,6 +69,7 @@ import type { ICrudFieldTheme } from './theme';
     TranslatePipe,
     DcfInputFieldComponent,
     DcfPasswordFieldComponent,
+    DcfPinComponent,
     DcfTextAreaComponent,
     DcfRadioComponent,
     DcfSelectComponent,
@@ -187,12 +190,68 @@ export class DcfCrudFieldComponent extends DcfFormFieldDirective implements OnIn
   readonly maxFileSize = input<number>(1);
 
   /**
+   * @description Identifies whether this field operates as a pin input.
+   */
+  readonly isPin = computed<boolean>(() => {
+    const rawType = String(this.type() ?? '').toLowerCase();
+    return rawType === 'pin';
+  });
+
+  /**
    * @description Identifies whether this field operates as a password input.
    */
   readonly isPassword = computed<boolean>(() => {
     const rawType = String(this.type() ?? '').toLowerCase();
     return rawType === 'password';
   });
+
+  /**
+   * @description Number of pin boxes forwarded to the dispatched pin field.
+   * @type {InputSignal<number>}
+   * @default 4
+   */
+  readonly length = input<number>(4);
+
+  /**
+   * @description Whether filled pin boxes are masked, forwarded to the dispatched pin field.
+   * @type {InputSignal<boolean>}
+   * @default true
+   */
+  readonly isCodeHidden = input<boolean>(true);
+
+  /**
+   * @description Whether the dispatched pin field accepts digits only.
+   * @type {InputSignal<boolean>}
+   * @default true
+   */
+  readonly onlyNumbers = input<boolean>(true);
+
+  /**
+   * @description Whether the dispatched pin field enables the two-step confirm flow.
+   * @type {InputSignal<boolean>}
+   * @default false
+   */
+  readonly mustConfirmCode = input<boolean>(false);
+
+  /**
+   * @description Translation key for the pin reason text.
+   * @type {InputSignal<string | undefined>}
+   */
+  readonly reasonText = input<string | undefined>(undefined);
+
+  /**
+   * @description Placement of the pin reason text relative to the boxes.
+   * @type {InputSignal<PinReasonPosition>}
+   * @default 'above'
+   */
+  readonly reasonPosition = input<PinReasonPosition>('above');
+
+  /**
+   * @description Whether the dispatched pin field shows the optional lock icon.
+   * @type {InputSignal<boolean>}
+   * @default false
+   */
+  readonly showIcon = input<boolean>(false);
 
   /**
    * @description Identifies whether this field operates as a textarea input.

@@ -7,7 +7,7 @@ touching the component internals.
 
 Model-driven CRUD field adapter. Extends `DcfFormFieldDirective` (which extends
 `DcfBaseDirective`) and dispatches rendering to the production form elements based on
-the `type` input: password, textarea, radio, select (+ `multiple` -> multi-select),
+the `type` input: pin, password, textarea, radio, select (+ `multiple` -> multi-select),
 checkbox, file (+ `multiple` -> file-upload), everything else -> text input. Owns the
 reactive-form wiring: control resolution, value sync, dirty marking and error display.
 Registered for dynamic rendering via `@Dynamic()` — this is the component the Decaf
@@ -21,11 +21,18 @@ Usually rendered by the engine rather than by hand; direct use looks like:
 <ngx-decaf-crud-field
   [name]="'propName'"          <!-- control key (see path below) -->
   [path]="'child.propName'"    <!-- dot-notated control lookup path; overrides name -->
-  [type]="'password'"          <!-- text | password | textarea | radio | select | checkbox | file -->
+  [type]="'password'"          <!-- text | pin | password | textarea | radio | select | checkbox | file -->
   [parentForm]="group"         <!-- or explicit parent FormGroup/FormControl -->
   [options]="options"          <!-- radio/select/checkbox choices -->
   [multiple]="false"           <!-- select -> multi-select, file -> file-upload -->
   [switcher]="false"          <!-- checkbox -> toggle-switch appearance; default false keeps the box -->
+  [length]="4"                 <!-- pin boxes; default 4 -->
+  [isCodeHidden]="true"        <!-- pin masking; default true -->
+  [onlyNumbers]="true"         <!-- pin digits only; default true -->
+  [mustConfirmCode]="false"    <!-- pin two-step confirm; default false -->
+  [reasonText]="'key'"         <!-- pin reason translation key -->
+  [reasonPosition]="'above'"   <!-- pin reason placement: above | below -->
+  [showIcon]="false"           <!-- pin lock icon -->
   [accept]="['image/*']"       <!-- file fields only -->
   [valueType]="'base64'"       <!-- file fields: 'base64' | 'files' -->
   [maxFileSize]="1"            <!-- file fields, MB -->
@@ -97,6 +104,11 @@ unwrapped elements' hint, keeping the `dcf-input-helper` hook.
   fields always invalid. Proof: the `validationMessage` describe in
   `src/lib/shared/ValidatorFactory.spec.ts`.
 - Multiple-file dispatch defaults `accept` to `['image/*']`.
+- `type: 'pin'` dispatches `<ngx-decaf-pin>` and forwards the pin prop set (`length`,
+  `isCodeHidden`, `onlyNumbers`, `mustConfirmCode`, `reasonText`, `reasonPosition`, `showIcon`)
+  plus the base inputs (`name`, `formGroup`, `formControl`, `label`, `value`, `readonly`,
+  `disabled`, `required`, `className`, `operation`, `ariaDescribedBy`, `fill`). crud-field's
+  dispatch `type` is never forwarded to the pin `type` input (pin defaults to `'tel'`).
 
 ## Gotchas (do not regress)
 
