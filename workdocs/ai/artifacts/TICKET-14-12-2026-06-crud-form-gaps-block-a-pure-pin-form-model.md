@@ -29,4 +29,14 @@ A crud-form model that reproduces a hand-written numeric secret field (PIN) with
 - Add a handler-controlled submit `disabled` (see TICKET-14-12-2026-05).
 - Make the `* ` error prefix optional.
 
+## Owner decisions (2026-12-14)
+
+- **Point 1 (password attributes for a PIN):** moved to TICKET-14-12-2026-13 (a new `ngx-decaf-pin` component). Not in this ticket.
+- **Point 2 (a handler toggling a field's visibility):** moved to TICKET-14-12-2026-11 (crud-field `visibility` becomes a `model()`; ui-decorators `showWhen`/`hiddenWhen`). Not in this ticket.
+- **Point 4 (handler-controlled submit `disabled`):** moved to the combined task TICKET-14-12-2026-05 + TICKET-14-12-2026-10. Not in this ticket.
+- **Point 3 (`className`):** `ngx-decaf-crud-form` applies its OWN inherited `className` input on its OWN root element, following the list example (TICKET-14-12-2026-03, D5-R). That example is an always-rendered root carrying a base theme class (for the list, `dcf-list-component`) plus `className()`, built by an `elementClass` getter and a theme.ts slot with its contract spec. Nothing is forwarded to child fields.
+- **Point 5a (error prefix):** add an input (e.g. `errorPrefix`) whose default is the current `'* '`. A consumer sets it to an empty string to remove the prefix. The current output stays unchanged by default.
+- **Point 5b (custom control error value without a space looked up under `errors.`):** still open. The planner compares it with upstream behaviour (the rule "Not done here is not a gap by itself") before changing anything.
+- **Remaining scope of this ticket:** points 3, 5a and 5b only.
+
 **The agent that resolves this MUST move this file to `workdocs/ai/artifacts/.history/` in the same change that completes it.**
