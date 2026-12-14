@@ -9,7 +9,9 @@
       [rel]="rel()"
       [attr.download]="download()"
       [attr.aria-disabled]="disabled() || null"
-      [attr.aria-label]="(resolvedAriaLabel() | translate) ?? (label() | translate) ?? null"
+      [attr.aria-label]="
+        (resolvedAriaLabel() | translate) ?? (label() | translate) ?? null
+      "
       [attr.aria-describedby]="ariaDescribedBy() ?? null"
       [attr.aria-expanded]="
         resolvedAriaExpanded() === undefined ? null : resolvedAriaExpanded()
@@ -43,7 +45,9 @@
       [type]="buttonType"
       [disabled]="disabled()"
       [attr.form]="form()"
-      [attr.aria-label]="(resolvedAriaLabel() | translate) ?? (label() | translate) ?? null"
+      [attr.aria-label]="
+        (resolvedAriaLabel() | translate) ?? (label() | translate) ?? null
+      "
       [attr.aria-describedby]="ariaDescribedBy() ?? null"
       [attr.aria-expanded]="
         resolvedAriaExpanded() === undefined ? null : resolvedAriaExpanded()
