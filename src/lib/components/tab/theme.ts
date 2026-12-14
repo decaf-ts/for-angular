@@ -29,6 +29,11 @@ export interface ITabPanelContext {
 export interface ITabTheme {
   root: (position: TabPosition) => string;
   tabList: (position: TabPosition, mode: TabMode) => string;
+  /**
+   * Classes of one tab button. Focus indicator per mode: `default` (top and left) changes the
+   * colour of its existing one-sided border and draws no ring; `toggle` and `button` draw an
+   * inset ring inside the button, which the tab list's overflow clip cannot cut.
+   */
   tab: (position: TabPosition, mode: TabMode) => string;
   active: (position: TabPosition, mode: TabMode) => string;
   inactive: (position: TabPosition, mode: TabMode) => string;
@@ -53,7 +58,11 @@ export const tabTheme: ITabTheme = {
           : position === 'left'
             ? 'border-r-2 px-4 py-3'
             : 'border-b-2 px-4 py-3';
-    return `inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:inset-ring-2 focus-visible:inset-ring-primary-500 ${shape}`;
+    const focus =
+      mode === 'default'
+        ? 'focus-visible:border-gray-900 dark:focus-visible:border-white'
+        : 'focus-visible:inset-ring-2 focus-visible:inset-ring-primary-500';
+    return `inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium transition-colors focus-visible:outline-none ${focus} ${shape}`;
   },
   active: (_position, mode) => {
     if (mode === 'toggle') return 'bg-white text-gray-900 shadow-theme-xs dark:bg-gray-800 dark:text-white';

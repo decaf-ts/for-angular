@@ -20,7 +20,9 @@ label follow the selected tab while hidden empty panels preserve the other tab/p
 Keyboard navigation follows the WAI-ARIA tabs pattern: arrows wrap and skip disabled tabs, Home/End
 move to enabled boundaries, Enter/Space activate, and the focused tab owns the roving `tabindex="0"`.
 With no panel template and no projected content, the fallback panel is `empty:hidden`: it takes no space and is
-not a tab stop. The focus ring is an inset ring (`focus-visible:inset-ring-2`) because the tab list clips overflow.
+not a tab stop. Keyboard focus indicator per mode: `default` (top and left) changes the colour of the tab's one-sided
+border (`focus-visible:border-gray-900`, `dark:focus-visible:border-white`) and draws no ring; `toggle` and `button`
+draw an inset ring (`focus-visible:inset-ring-2`), because the tab list clips overflow and an outer ring would be cut.
 
 Theme slots live in `theme.ts`; visual classes use the library Tailwind tokens and class-based dark
 palette variants. See `workdocs/ai/specs/product-layout-replica/plan.md` P1.
