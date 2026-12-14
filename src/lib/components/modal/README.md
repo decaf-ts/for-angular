@@ -65,6 +65,10 @@ alert-OK=`primary`, overridable via `buttonColor`.
   renderer receives `component=tag`, `props=globals`; never both (model wins); neither →
   spinner only. Child emissions carrying `data` confirm the modal with that payload; empty
   emissions cancel it.
+- **Modal field events**: data-less field-interaction emissions (`focusEvent`, `blurEvent`,
+  `inputEvent`, `changeEvent`, `clickEvent`, `codeChangeEvent`) never dismiss the modal.
+  `codeChangeEvent` is the partial-code event of `ngx-decaf-pin`: without this allowlist entry
+  the first keystroke's partial code would cancel a pin modal.
 - **Modal form submit**: a `submit` handler owns persistence and must call `this.submit(event)`.
   `NgxTransactionHandler` then emits one final outcome through the model directive's
   `listenEvent`: success carries the persisted record as `data` and confirms; persistence failure
@@ -97,7 +101,7 @@ alert-OK=`primary`, overridable via `buttonColor`.
   compilation semantics.
 - **`handleEvent` receives renderer emissions spread over `{ component, name }`** (see
   `DcfRendererComponent.attachSink`), not upstream `CustomEvent`s; the `instanceof Event`
-  guard is only for real DOM events. Data-less `focusEvent`/`blurEvent`/`inputEvent`/`changeEvent`/`clickEvent` from a field are
+  guard is only for real DOM events. Data-less `focusEvent`/`blurEvent`/`inputEvent`/`changeEvent`/`clickEvent`/`codeChangeEvent` from a field are
   ignored: any other data-less event cancels, so a click into an input used to close the modal.
 - **`handleDidDismiss` calls `NgxRenderingEngine.destroyHostComponent`** — without it,
   repeated helper calls leak host elements, detached views and popstate listeners.
