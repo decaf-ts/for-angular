@@ -285,6 +285,27 @@ describe('DcfCrudFieldComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('Plain fallback');
   });
 
+  it('forwards the switcher input to the dispatched checkbox field', async () => {
+    fixture.componentRef.setInput('name', 'notifications');
+    fixture.componentRef.setInput('type', 'checkbox');
+    fixture.componentRef.setInput('switcher', true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const checkbox = fixture.debugElement.query(By.directive(DcfCheckboxComponent)).componentInstance;
+    expect(checkbox.switcher()).toBe(true);
+  });
+
+  it('keeps the checkbox box appearance when switcher is not set', async () => {
+    fixture.componentRef.setInput('name', 'notifications');
+    fixture.componentRef.setInput('type', 'checkbox');
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const checkbox = fixture.debugElement.query(By.directive(DcfCheckboxComponent)).componentInstance;
+    expect(checkbox.switcher()).toBe(false);
+  });
+
   it('seeds an uninitialized checkbox group from checked options', async () => {
     const formGroup = new FormGroup({ features: new FormControl(null) });
     fixture.componentRef.setInput('name', 'features');
