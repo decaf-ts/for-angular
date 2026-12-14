@@ -1714,6 +1714,7 @@
     "evals": {
       "title": "Avaliações",
       "subtitle": "Conjuntos de avaliação, dados, avaliadores e resultados.",
+      "loading": "Carregando avaliações…",
       "empty": "Ainda não há conjuntos de avaliação.",
       "prompt": "Abrir avaliação de prompts",
       "promptTitle": "Avaliação de prompts",

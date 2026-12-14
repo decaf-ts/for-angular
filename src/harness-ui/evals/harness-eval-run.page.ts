@@ -12,7 +12,9 @@ function pct(value: number | undefined): string {
  * @summary Left case list (pass / fail / running / queued) and a right-hand
  * per-case trace: the frozen input, the model output versus ground truth, each
  * grader's score and the judge note, plus a run-trace event table. Purely
- * presentational; the host streams the results and reacts to the intents.
+ * presentational; the host streams the results and reacts to the intents. When
+ * the host sets `loading` it renders a status line, and when it sets `error` an
+ * alert, above the header.
  * @class HarnessEvalRunPage
  * @category HarnessEvals
  */
@@ -62,6 +64,14 @@ function pct(value: number | undefined): string {
       </aside>
 
       <div class="er-main">
+        @if (error()) {
+          <p class="er-empty is-fail" role="alert" data-testid="eval-run-error">{{ error() }}</p>
+        }
+        @if (loading()) {
+          <p class="er-empty" role="status" data-testid="eval-run-loading">
+            {{ 'harness.evals.loading' | translate }}
+          </p>
+        }
         <header class="er-top">
           <span class="er-crumb"
             >{{ 'harness.evals.title' | translate }} / {{ suite()?.title || '—' }} /

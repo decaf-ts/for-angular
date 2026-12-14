@@ -1714,6 +1714,7 @@
     "evals": {
       "title": "Evals",
       "subtitle": "Eval suites, datasets, graders and results.",
+      "loading": "Loading evals…",
       "empty": "No eval suites yet.",
       "prompt": "Open prompt evaluation",
       "promptTitle": "Prompt evaluation",

@@ -17,7 +17,9 @@ function money(value: number | undefined): string {
  * @summary Headline tiles (pass rate, weighted score, regression gate, cost),
  * the model/prompt comparison table on the same frozen dataset, a score trend
  * over recent runs, a score distribution with failures-by-grader, and the
- * failing-cases table. Supports export and promote intents.
+ * failing-cases table. Supports export and promote intents. When the host sets
+ * `loading` it renders a status line, and when it sets `error` an alert, above
+ * the tiles.
  * @class HarnessEvalResultsPage
  * @category HarnessEvals
  */
@@ -55,6 +57,14 @@ function money(value: number | undefined): string {
       </header>
 
       <div class="rs-body">
+        @if (error()) {
+          <p class="rs-empty is-fail" role="alert" data-testid="eval-results-error">{{ error() }}</p>
+        }
+        @if (loading()) {
+          <p class="rs-empty" role="status" data-testid="eval-results-loading">
+            {{ 'harness.evals.loading' | translate }}
+          </p>
+        }
         <div class="rs-tiles" data-testid="eval-results-tiles">
           <article class="rs-tile" data-testid="eval-results-pass">
             <p class="rs-tile__k">{{ 'harness.evals.passRate' | translate }}</p>
@@ -474,6 +484,10 @@ export class HarnessEvalResultsPage {
   readonly runs = input<readonly EvalRunView[]>([]);
   readonly results = input<readonly EvalCaseResultView[]>([]);
   readonly comparison = input<readonly EvalComparisonRow[]>([]);
+  /** Renders a `role="status"` line while the results load. */
+  readonly loading = input(false);
+  /** Renders a `role="alert"` line carrying the error text when the results fail. */
+  readonly error = input<string | null>(null);
 
   readonly exportReport = output<void>();
   readonly promote = output<void>();

@@ -35,7 +35,8 @@ function gateClass(value: EvalRunView['gate']): string {
  * tiles, the suite definition (target, model, frozen dataset, graders,
  * regression gate, schedule) and the recent run table. Purely presentational;
  * the host supplies suites, the selected suite and its runs, and reacts to the
- * emitted intents.
+ * emitted intents. When the host sets `loading` it renders a status line, and
+ * when it sets `error` an alert, above the panes.
  * @class HarnessEvalsPage
  * @category HarnessEvals
  */
@@ -94,6 +95,14 @@ function gateClass(value: EvalRunView['gate']): string {
       </aside>
 
       <div class="ev-main">
+        @if (error()) {
+          <p class="ev-empty is-fail" role="alert" data-testid="evals-error">{{ error() }}</p>
+        }
+        @if (loading()) {
+          <p class="ev-empty" role="status" data-testid="evals-loading">
+            {{ 'harness.evals.loading' | translate }}
+          </p>
+        }
         @if (selected(); as suite) {
           <header class="ev-top">
             <span class="ev-crumb">{{ 'harness.evals.title' | translate }} /</span>
