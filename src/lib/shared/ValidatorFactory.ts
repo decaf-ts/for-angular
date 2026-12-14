@@ -38,9 +38,10 @@ export class ValidatorFactory {
   /**
    * @summary Extracts and parses the value from an Angular control.
    * @description Retrieves the control's value and converts it to the appropriate type based on field properties.
-   * A cleared control (undefined, null, or a string that is blank after trimming) reports `undefined` without
-   * parsing: `parseValueByType` throws for absent values of some types (date, for instance), and presence is the
-   * required validator's concern, not the type parser's.
+   * A cleared control holds no value: `undefined` and `null` never reach the parser, and a blank (whitespace-only)
+   * string that the parser rejects is reported absent instead of throwing outside the validator's try/catch —
+   * `parseValueByType` rejects blank dates, for instance. A blank string the parser accepts (text) keeps its value,
+   * so length constraints such as `minlength` still apply. Presence belongs to the required validator.
    *
    * @param {AbstractControl} control - The Angular form control to extract the value from.
    * @param {string} fieldType - The declared type of the field.
@@ -49,10 +50,18 @@ export class ValidatorFactory {
    */
   static getFieldValue(control: AbstractControl, fieldType: string, fieldProps: FieldProperties): unknown {
     const value = control.value;
-    if (value === undefined || value === null || (typeof value === Primitives.STRING && value.trim() === '')) {
+    if (value === undefined || value === null) {
       return undefined;
     }
-    return parseValueByType(fieldType, value, fieldProps);
+    try {
+      return parseValueByType(fieldType, value, fieldProps);
+    } catch (e) {
+      // Blank values of types whose parser rejects them are absent, not invalid.
+      if (typeof value === Primitives.STRING && value.trim() === '') {
+        return undefined;
+      }
+      throw e;
+    }
   }
   /**
    * @summary Resolves the effective field type from multiple possible type sources.

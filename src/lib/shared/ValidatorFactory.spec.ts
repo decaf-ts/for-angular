@@ -287,8 +287,21 @@ describe('ValidatorFactory', () => {
       // Presence belongs to required: a cleared value is absent, so required must still flag it.
       for (const cleared of ['', '   ', null]) {
         expect(dateRequired(new FormControl(cleared))).toEqual({ [ValidationKeys.REQUIRED]: true });
+      }
+      for (const cleared of ['', null]) {
         expect(textRequired(new FormControl(cleared))).toEqual({ [ValidationKeys.REQUIRED]: true });
       }
+    });
+
+    it('keeps a blank string on types whose parser accepts it, so length constraints still run', () => {
+      const textMinLength = ValidatorFactory.spawn(
+        Object.assign(field({ type: 'text' }), { [ValidationKeys.MIN_LENGTH]: 5 }),
+        ValidationKeys.MIN_LENGTH
+      );
+
+      expect(textMinLength(new FormControl(''))).toEqual({ [ValidationKeys.MIN_LENGTH]: true });
+      expect(textMinLength(new FormControl('abc'))).toEqual({ [ValidationKeys.MIN_LENGTH]: true });
+      expect(textMinLength(new FormControl('abcde'))).toBeNull();
     });
   });
 
