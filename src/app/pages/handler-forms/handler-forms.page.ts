@@ -85,7 +85,7 @@ export class HandlerFormsPage {
 
   /** @description Buttons config exercising the secondary action beside submit. */
   readonly secondaryButtons: ICrudFormButtons = {
-    submit: { label: 'demo.handlerForms.save' },
+    submit: { label: 'save' },
     secondary: {
       text: 'demo.handlerForms.saveDraft',
       event: 'saveDraft',
@@ -100,8 +100,13 @@ export class HandlerFormsPage {
     clear: { fill: 'light' },
   };
 
-  /** @description Buttons config overriding the delete defaults (color, icon, slot). */
+  /**
+   * @description Buttons config overriding the delete defaults (color, icon, slot).
+   * @summary `submit: {}` satisfies the required `ICrudFormButtons.submit` entry — the
+   * DELETE branch never renders the submit button, so the empty config keeps its defaults.
+   */
   readonly deleteOverrideButtons: ICrudFormButtons = {
+    submit: {},
     delete: { color: 'warning', icon: 'ti-trash-off', iconSlot: 'end' },
   };
 
