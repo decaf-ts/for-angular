@@ -259,16 +259,36 @@ describe('ValidatorFactory', () => {
       expect(validator(new FormControl('2026-01-15'))).toBeNull();
     });
 
-    it('throws when the control value cannot be parsed as a date', () => {
-      const validator = ValidatorFactory.spawn(
+    it('treats cleared date values as absent instead of throwing', () => {
+      try {
+        RenderingEngine.register(new NgxRenderingEngine());
+      } catch {
+        // 'angular' flavour already registered by another suite sharing this worker
+      }
+      const dateValidator = ValidatorFactory.spawn(
         Object.assign(field({ type: 'date' }), { [ValidationKeys.DATE]: {} }),
         ValidationKeys.DATE
       );
+      const typeValidator = ValidatorFactory.spawn(field({ type: 'date' }), ValidationKeys.TYPE);
 
-      // getFieldValue runs OUTSIDE the factory's try/catch, so parseValueByType's
-      // InternalError for null control values propagates to the caller instead of
-      // surfacing as a validation error (documented guard gap).
-      expect(() => validator(new FormControl(undefined))).toThrow(/Failed to parse value of type date/);
+      // getFieldValue runs OUTSIDE the factory's try/catch: a cleared control must reach the
+      // validator as an absent value (validators skip undefined), never as a parse error.
+      for (const cleared of ['', '   ', null]) {
+        expect(() => dateValidator(new FormControl(cleared))).not.toThrow();
+        expect(dateValidator(new FormControl(cleared))).toBeNull();
+        expect(typeValidator(new FormControl(cleared))).toBeNull();
+      }
+    });
+
+    it('still reports required on cleared date and text controls', () => {
+      const dateRequired = ValidatorFactory.spawn(field({ type: 'date', required: true }), ValidationKeys.REQUIRED);
+      const textRequired = ValidatorFactory.spawn(field({ type: 'text', required: true }), ValidationKeys.REQUIRED);
+
+      // Presence belongs to required: a cleared value is absent, so required must still flag it.
+      for (const cleared of ['', '   ', null]) {
+        expect(dateRequired(new FormControl(cleared))).toEqual({ [ValidationKeys.REQUIRED]: true });
+        expect(textRequired(new FormControl(cleared))).toEqual({ [ValidationKeys.REQUIRED]: true });
+      }
     });
   });
 
