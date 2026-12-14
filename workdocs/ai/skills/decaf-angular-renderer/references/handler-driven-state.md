@@ -20,6 +20,11 @@ Kanban handler uses `sync`.
 `bindRegistries` writes resolved callbacks into `target.handlers`/`target.events` and `runRenderHooks` reads them back; component without those members (board, badge are not `DcfBaseDirective`) silently never runs its hook. Give such component `readonly handlers = model<Record<string, UIFunctionLike>>({})` and same for `events`.
 - **Handler can only write what is writable.** `input()` signals are read-only from outside (engine writes
 them once through `ComponentRef.setInput` in `hydrate`); handler holds instance, not `ComponentRef`. Property handler must drive (`items`, `filter`, `readOnly`, `loading`, `error`, `content`) is a `model()`. Template bindings keep working on a `model()`; with alias use `model(false, { alias: 'readonly' })`.
+- **Need a field's `ComponentRef` and control together? Use the field's OWN render hook**, not an ancestor's.
+At that point the ref is tracked and the control registered: ref `c.session().componentRefs.find(r => r.instance === c)`,
+control `c.session()?.formGroup?.get(c.path() || c.name())` (crud-field `formControl()` is unset until `ngOnInit`). An
+ancestor hook only has the control (`session.formGroup.get(name)`); hidden nodes never fire a hook. Details and line
+proofs: `src/lib/components/crud-field/README.md`, "Reaching a field's ref and control from a handler".
 - **`propsMapperFn` is not a subscription.** `DcfBaseDirective.parseProps` evaluates it once at initialization,
 skips `input()` signals (no `.set`) and keys on instance property name, not input alias. Cannot keep property in sync with handler.
 - **Component outputs do not reach handlers by name.** Session sink (`renderable-component.directive.ts`

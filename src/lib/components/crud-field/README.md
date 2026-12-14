@@ -236,3 +236,33 @@ class AddressForm extends Model {
   proven by `src/lib/engine/contract/node-change-dispatch-contract.spec.ts`.
 - **Follow-up.** Automatic `showWhen` / `hiddenWhen` binding lands with ui-decorators
   TICKET-14-12-2026-01; `visibility` remains the single mechanism.
+
+## Recipe — reaching a field's ref and control from a handler
+
+Use the field's OWN render hook (`@uionrender(() => Handler)` on the field property, or
+`@uihandlers({ render })` on its linked class). When it runs, both halves exist: the parent
+registered the control in `session.formGroup` before creating any child
+(`NgxRenderingEngine.prepareChildren`, `src/lib/engine/NgxRenderingEngine.ts:874`), and the field
+ref was tracked (`:994`) and hydrated before `bindRegistries` runs the hook (`:1007`, `:1567`).
+
+```ts
+export class FieldReadyHandler extends NgxEventHandler {
+  render(c: DcfCrudFieldComponent): void {
+    const session = c.session();
+    // Matches by instance, so two nodes sharing a leaf name never collide.
+    const ref = session?.componentRefs.find((r) => r.instance === c);
+    // Same lookup rule as DcfFormFieldDirective.controlLookupPath (form-field.directive.ts:191).
+    const control = session?.formGroup?.get(c.path() || c.name());
+    // ...feed the field through ref.setInput(...) / control.setValue(...)
+  }
+}
+```
+
+- Do not read `c.formControl()` here: the crud-field resolves it in `ngOnInit`, after the hook
+  (`crud-field.component.ts:319`). Read the control from `session.formGroup`.
+- An ANCESTOR hook (root, crud-form, layout `render`) only has the control
+  (`session.formGroup.get(name)`, already registered); the child component may not exist yet, so
+  `findComponent`/`findElement` can return `undefined` there. Move ref work into the child's hook.
+- A hidden node (`visibility.hidden`, or `includeHidden`) never fires its render hook
+  (`NgxRenderingEngine.ts:1565`), so nothing runs for it.
+- READ/DELETE have no form group: `control` is `undefined`.

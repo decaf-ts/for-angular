@@ -600,8 +600,8 @@ export abstract class DcfBaseDirective extends DecafComponent<Model> implements 
    * model property key); any other target matches the entry whose `instance === target`. This is
    * the supported way for a render hook (or any leaf instance) to reach a sibling's host element,
    * since `viewComponent` only resolves a `#component` ref declared by the template that owns it.
-   * Synchronous. At `@uionrender` hook time the session (and its `componentRefs`) may not be
-   * populated yet — callers retry or wait a tick. Returns `undefined` when there is no session, the
+   * Synchronous. From an ancestor hook a child may not exist yet; use the field's own render hook
+   * (`@uionrender`), where its ref and control are both available — see the crud-field README. Returns `undefined` when there is no session, the
    * session tracks no components, or nothing matches; instances without a `name` signal never match
    * a string target.
    * @param {string | unknown} target - Node name or component instance to resolve.
@@ -628,8 +628,9 @@ export abstract class DcfBaseDirective extends DecafComponent<Model> implements 
    * instance `name()` signal equals `name` (the engine sets a node's name from the model property
    * key). Unlike {@link findElement} this returns the `ComponentRef`, so a handler can reach the
    * sibling's instance and also write its inputs through `setInput` (for example the sibling's
-   * `disabled` input). Synchronous. At `@uionrender` hook time the session (and its `componentRefs`)
-   * may not be populated yet — callers retry or wait a tick. Returns `undefined` when there is no
+   * `disabled` input). Synchronous. From an ancestor hook a child may not exist yet; use the field's
+   * own render hook (`@uionrender`), where its ref and control are both available — see the
+   * crud-field README. Returns `undefined` when there is no
    * session, the session tracks no components, or nothing matches; instances without a `name`
    * signal never match.
    * @param {string} name - Node name to resolve (the model property key).
