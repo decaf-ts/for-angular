@@ -1,9 +1,7 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { IonButton } from '@ionic/angular';
-import { AppSwitcherComponent } from '../switcher/switcher.component';
 import { DcfBaseDirective } from 'src/lib/directives';
-import type { IAppSwitcherItem } from '../switcher/theme';
 import { OperationKeys } from '@decaf-ts/db-decorators';
 
 @Component({
@@ -11,7 +9,7 @@ import { OperationKeys } from '@decaf-ts/db-decorators';
   templateUrl: './card-title.component.html',
   styleUrls: ['./card-title.component.scss'],
   standalone: true,
-  imports: [TranslatePipe, IonButton, AppSwitcherComponent],
+  imports: [TranslatePipe, IonButton],
 })
 export class AppCardTitleComponent extends DcfBaseDirective implements OnInit {
   protected override get OperationKeys(): typeof OperationKeys {
@@ -44,10 +42,6 @@ export class AppCardTitleComponent extends DcfBaseDirective implements OnInit {
   /** Optional tooltip explaining why the create button is disabled. */
   @Input()
   createTitle: string = '';
-
-  @Input()
-  tabs: IAppSwitcherItem[] = [];
-
 
   @Input()
   createButton = {

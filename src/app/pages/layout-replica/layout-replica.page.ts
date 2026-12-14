@@ -25,7 +25,6 @@ import { DcfListItemComponent } from '../../../lib/components/list/list-item/lis
 import { DcfListComponent } from '../../../lib/components/list/list.component';
 import { DcfRendererComponent } from '../../../lib/components/renderer/renderer.component';
 import { DcfTabComponent } from '../../../lib/components/tab/tab.component';
-import { AppSwitcherComponent } from '../../components/switcher/switcher.component';
 import { ProductLayout } from '../../layouts/ProductLayout';
 
 /** CRUD page for the ProductLayout replica. */
@@ -46,7 +45,6 @@ import { ProductLayout } from '../../layouts/ProductLayout';
   providers: [
     DcfCrudFormComponent,
     DcfRendererComponent,
-    AppSwitcherComponent,
     DcfTabComponent,
     DcfCrudFieldComponent,
     DcfFieldsetComponent,

@@ -118,11 +118,6 @@ main {
       padding-top: 1rem;
       margin-top: 1.5rem !important;
     }
-
-    app-switcher {
-      position: relative;
-      top: -5px;
-    }
   }
 
   // customize actions inside list component
@@ -146,20 +141,6 @@ main {
 
       > div:last-child {
         padding-right: 0px !important;
-      }
-    }
-  }
-
-  @media (max-width: 400px) {
-    .dcf-switcher-container {
-      min-width: 100%;
-      margin-bottom: 1rem !important;
-      + div {
-        width: 100%;
-
-        ion-button {
-          width: 100%;
-        }
       }
     }
   }

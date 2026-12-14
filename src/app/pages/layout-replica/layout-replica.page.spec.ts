@@ -54,7 +54,7 @@ describe('LayoutReplicaPage', () => {
       harness.detectChanges();
       expect(page.operation()).toBe(operation);
       expect(harness.routeNativeElement?.querySelector('[data-testid="layout-replica-form"]')).toBeTruthy();
-      expect(harness.routeNativeElement?.querySelector('app-switcher')).toBeTruthy();
+      expect(harness.routeNativeElement?.querySelector('ngx-decaf-layout')).toBeTruthy();
       expect(harness.routeNativeElement?.querySelector('ngx-decaf-fieldset')).toBeTruthy();
     }
   });
