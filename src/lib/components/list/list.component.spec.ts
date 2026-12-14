@@ -747,26 +747,98 @@ describe('DcfListComponent', () => {
   });
 
   describe('theme contract', () => {
-    it('publishes the rows wrapper slot', () => {
+    /**
+     * @description Queries the always-rendered list root element.
+     * @summary Fails when the root is missing (it renders in every state) or when more than one
+     * element carries the slot class.
+     * @return {HTMLElement} The single `.dcf-list-component` element.
+     */
+    function rootEl(): HTMLElement {
+      const roots = fixture.nativeElement.querySelectorAll('.dcf-list-component');
+      expect(
+        roots.length,
+        'expected exactly one .dcf-list-component element (the always-rendered root)'
+      ).toBe(1);
+      return roots[0] as HTMLElement;
+    }
+
+    /**
+     * @description Asserts the exact rendered class list of the list root.
+     * @param {string[]} expected - The class tokens the root must carry.
+     */
+    function expectRootClasses(expected: string[]): void {
+      expect(Array.from(rootEl().classList).sort()).toEqual([...expected].sort());
+    }
+
+    /**
+     * @description Mounts the list over the empty fixture and waits for the empty block.
+     * @param {string} [className] - Optional caller classes applied through `setInput`.
+     * @return {Promise<void>} Resolves when `[data-testid="list-empty"]` rendered.
+     */
+    async function createEmptyList(className?: string): Promise<void> {
+      fixture = TestBed.createComponent(DcfListComponent<ListComponentFixtureModel>);
+      component = fixture.componentInstance;
+      fixture.componentRef.setInput('model', new EmptyListFixtureModel({ name: 'context' }));
+      if (className) {
+        fixture.componentRef.setInput('className', className);
+      }
+      fixture.detectChanges();
+      await vi.waitFor(() =>
+        expect(fixture.nativeElement.querySelector('[data-testid="list-empty"]')).toBeTruthy()
+      );
+    }
+
+    /** @description Flags the empty list into the skeleton state after its fetch settled. */
+    function showSkeleton(): void {
+      fixture.componentRef.setInput('refreshing', true);
+      fixture.detectChanges();
+      expect(rootEl().querySelector('ion-item ion-skeleton-text')).toBeTruthy();
+    }
+
+    it('publishes the root slot', () => {
       expect(ListComponentClass).toBe('dcf-list-component');
     });
 
-    it('applies exactly the base class to the rows wrapper when className is unset', async () => {
-      await createList();
-      const wrapper = fixture.nativeElement.querySelector('.dcf-list-component') as HTMLElement;
-
-      expect(wrapper).toBeTruthy();
-      expect(wrapper.className).toBe(ListComponentClass);
-    });
-
-    it('appends className to the rows wrapper', async () => {
+    it('applies the root class in the rows state and keeps the rows wrapper hook', async () => {
       await createList({ className: 'custom-list' });
-      const wrapper = fixture.nativeElement.querySelector('.dcf-list-component') as HTMLElement;
-
       // Angular's string `[class]` binding applies the tokens right to left, so the DOM order is
       // reversed; the contract is the resolved class string plus exactly these rendered classes.
       expect(component.elementClass).toBe(`${ListComponentClass} custom-list`);
-      expect(Array.from(wrapper.classList).sort()).toEqual([ListComponentClass, 'custom-list'].sort());
+      expectRootClasses([ListComponentClass, 'custom-list']);
+      expect(rootEl().querySelector('ion-list')).toBeTruthy();
+      const rowsWrapper = fixture.nativeElement.querySelector('.dcf-list-rows') as HTMLElement;
+      expect(rowsWrapper).toBeTruthy();
+      expect(rowsWrapper.classList.contains(ListComponentClass)).toBe(false);
+
+      await createList();
+      expectRootClasses([ListComponentClass]);
+    });
+
+    it('keeps the root class while the list is empty', async () => {
+      await createEmptyList();
+      expect(
+        rootEl().contains(fixture.nativeElement.querySelector('[data-testid="list-empty"]'))
+      ).toBe(true);
+      expectRootClasses([ListComponentClass]);
+
+      await createEmptyList('custom-list');
+      expectRootClasses([ListComponentClass, 'custom-list']);
+    });
+
+    it('keeps the root class while loading the skeleton', async () => {
+      await createEmptyList();
+      showSkeleton();
+      expectRootClasses([ListComponentClass]);
+
+      await createEmptyList('custom-list');
+      showSkeleton();
+      expectRootClasses([ListComponentClass, 'custom-list']);
+    });
+
+    it('renders the refresher inside the root', async () => {
+      await createList();
+      expect(component.showRefresher()).toBe(true);
+      expect(rootEl().querySelector('ion-refresher')).toBeTruthy();
     });
   });
 });
