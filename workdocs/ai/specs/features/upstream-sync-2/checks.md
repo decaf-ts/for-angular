@@ -203,9 +203,9 @@ Proof: the in-page probe of every C38 screenshot, recorded in REPORT.md
 
 ## Handoff
 
-- **Implementer:** the session delegate, one clean-context run, batches in order, eight commits
-- **Settled mid-build:** none
+- **Implementer:** the session delegate, one clean-context run, batches in order, eight commits (`c06f1279`, `bf657058`, `cbde8821`, `db72af8a`, `34d57d6e`, `d5696a0d`, `00070299`, `9d564ce7`)
+- **Settled mid-build:** "sem prints" — owner decision relayed by the orchestrator 2026-12-13: all screenshot and visual-walk obligations (BEFORE/AFTER, temporary stories, evidence/, keyboard walk) are skipped; no visual check may be claimed. The three self-contained e2e suites still run and pass. Same decision as upstream-sync-150 fix round M2.
 - **Dispatched:** none
-- **Boundary:** all 39 checks closed; the reviewer round is next
+- **Boundary:** C1-C37 and C30/C31 proofs exit 0; C32 passes with one documented deviation (6 expected fail vs the baseline 5 — upstream's own ported `it.fails` known gap, see REPORT.md DECISION FLAGGED); C38/C39 skipped by the owner decision above; the reviewer round is next
 - **Abandoned:** none
-- **Walked:** (implementer records the C38 walk here)
+- **Walked:** not walked — skipped by the owner decision above (no screenshots, no story run)
