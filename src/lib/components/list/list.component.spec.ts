@@ -763,7 +763,10 @@ describe('DcfListComponent', () => {
       await createList({ className: 'custom-list' });
       const wrapper = fixture.nativeElement.querySelector('.dcf-list-component') as HTMLElement;
 
-      expect(wrapper.className).toBe(`${ListComponentClass} custom-list`);
+      // Angular's string `[class]` binding applies the tokens right to left, so the DOM order is
+      // reversed; the contract is the resolved class string plus exactly these rendered classes.
+      expect(component.elementClass).toBe(`${ListComponentClass} custom-list`);
+      expect(Array.from(wrapper.classList).sort()).toEqual([ListComponentClass, 'custom-list'].sort());
     });
   });
 });

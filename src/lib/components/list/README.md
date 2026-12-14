@@ -34,6 +34,7 @@ Registered via `@Dynamic()`.
   [disablePaginationPages]="false"
   [truncatePaginationPages]="true"
   [empty]="{ title: 'empty.title', icon: 'inbox' }"
+  [className]="'custom-list'"          <!-- appended to the rows wrapper class -->
   (clickEvent)="onItemClick($event)"
   (refreshEvent)="onRefresh($event)"
   (listenEvent)="onItemEvent($event)"  <!-- unmatched item events bubble here -->
@@ -69,6 +70,11 @@ List mapper entries are legacy string paths or objects with an optional `propert
   containing `CREATE`; it emits `createEvent` (`role: 'create'`, data = items). The empty
   state offers the same action when the model source supports CREATE and `route` is set —
   route-less lists keep it hidden and rely on the host handling `createEvent`.
+- **`className` styling**: the inherited `className` input is appended to the rows wrapper
+  class (`ListComponentClass`, `dcf-list-component`) through `elementClass`, the card/container
+  contract (`[class]="elementClass"`). The wrapper only renders when the list has items, so
+  `className` is absent while the list is empty or loading. Angular's string `[class]` binding
+  applies the tokens right to left, so do not assert DOM class order.
 - **Search**: `ngx-decaf-searchbar` (debounce 500 ms, 800 ms as modal child) feeds the
   inherited `handleSearch` pipeline; `clearSearch` resets it.
 - **Live updates**: repository observation reactions remove/prepend rows in the DOM.

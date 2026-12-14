@@ -40,6 +40,7 @@ import { DcfIconComponent } from '../icon/icon.component';
 import { DcfPaginationComponent } from '../pagination/pagination.component';
 import { DcfRendererComponent } from '../renderer/renderer.component';
 import { DcfSearchbarComponent } from '../searchbar/searchbar.component';
+import { ListComponentClass } from './theme';
 
 /*
  * MIGRATION NOTES (from for-angular list.component.ts / list.component.html):
@@ -293,6 +294,16 @@ export class DcfListComponent<M extends Model> extends DcfListDirective<M> imple
   protected readonly showCreateButton = computed<boolean>(
     () => this.createButton() && this.effectiveOperations().includes(OperationKeys.CREATE)
   );
+
+  /**
+   * @description Resolves the class list applied to the rows wrapper.
+   * @summary Combines the list base class with the caller's `className`. Deliberately a getter:
+   * the `[class]` styling binding does not unwrap signal values.
+   * @return {string} The classes applied to the rows wrapper.
+   */
+  override get elementClass(): string {
+    return `${ListComponentClass} ${this.className()}`.trim();
+  }
 
   /**
    * @description Initializes the component after Angular sets the input properties.

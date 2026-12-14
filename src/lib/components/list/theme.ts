@@ -20,3 +20,13 @@ export interface IListMetadata {
   /** @description Mapping rules used to populate list item renderer inputs. */
   mapper: MapperLike;
 }
+
+/**
+ * @description Base class applied to the wrapper that holds the rendered list rows.
+ * @summary Caller classes provided through the inherited `className` input are appended to this
+ * slot, mirroring the card and container component contract. The wrapper only renders when the
+ * list has items, so `className` is absent while the list is empty or loading.
+ * @const ListComponentClass
+ * @memberOf module:lib/components/list/theme
+ */
+export const ListComponentClass = 'dcf-list-component';
