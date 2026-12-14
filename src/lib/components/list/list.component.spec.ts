@@ -7,6 +7,7 @@ import { Model, model, required } from '@decaf-ts/decorator-validation';
 import { uilistmodel, uilistprop, uimodel } from '@decaf-ts/ui-decorators';
 import { TranslateModule, TranslateService, TranslateParser } from '@ngx-translate/core';
 import { DcfListComponent } from './list.component';
+import { ListComponentClass } from './theme';
 import { DcfListItemComponent } from './list-item/list-item.component';
 import { ListComponentsTypes } from '../../shared/constants';
 import type { KeyValue } from '../../shared/types';
@@ -742,6 +743,27 @@ describe('DcfListComponent', () => {
       (control('next') as HTMLElement).click();
       await settle(PAGE_COUNT);
       expect(paginator.calls).toEqual([]);
+    });
+  });
+
+  describe('theme contract', () => {
+    it('publishes the rows wrapper slot', () => {
+      expect(ListComponentClass).toBe('dcf-list-component');
+    });
+
+    it('applies exactly the base class to the rows wrapper when className is unset', async () => {
+      await createList();
+      const wrapper = fixture.nativeElement.querySelector('.dcf-list-component') as HTMLElement;
+
+      expect(wrapper).toBeTruthy();
+      expect(wrapper.className).toBe(ListComponentClass);
+    });
+
+    it('appends className to the rows wrapper', async () => {
+      await createList({ className: 'custom-list' });
+      const wrapper = fixture.nativeElement.querySelector('.dcf-list-component') as HTMLElement;
+
+      expect(wrapper.className).toBe(`${ListComponentClass} custom-list`);
     });
   });
 });
