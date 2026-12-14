@@ -53,7 +53,7 @@ export const tabTheme: ITabTheme = {
           : position === 'left'
             ? 'border-r-2 px-4 py-3'
             : 'border-b-2 px-4 py-3';
-    return `inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 ${shape}`;
+    return `inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:inset-ring-2 focus-visible:inset-ring-primary-500 ${shape}`;
   },
   active: (_position, mode) => {
     if (mode === 'toggle') return 'bg-white text-gray-900 shadow-theme-xs dark:bg-gray-800 dark:text-white';
@@ -66,5 +66,5 @@ export const tabTheme: ITabTheme = {
     return `${border} text-gray-500 hover:bg-gray-50 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-white/[0.04] dark:hover:text-white`;
   },
   disabled: 'cursor-not-allowed opacity-50',
-  panel: 'min-w-0 flex-1 py-4 text-gray-900 dark:text-gray-100',
+  panel: 'min-w-0 flex-1 py-4 text-gray-900 empty:hidden dark:text-gray-100',
 } as const satisfies ITabTheme;

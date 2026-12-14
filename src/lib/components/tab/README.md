@@ -19,6 +19,8 @@ that template, content is projected once and stays mounted as selection changes;
 label follow the selected tab while hidden empty panels preserve the other tab/panel associations.
 Keyboard navigation follows the WAI-ARIA tabs pattern: arrows wrap and skip disabled tabs, Home/End
 move to enabled boundaries, Enter/Space activate, and the focused tab owns the roving `tabindex="0"`.
+With no panel template and no projected content, the fallback panel is `empty:hidden`: it takes no space and is
+not a tab stop. The focus ring is an inset ring (`focus-visible:inset-ring-2`) because the tab list clips overflow.
 
 Theme slots live in `theme.ts`; visual classes use the library Tailwind tokens and class-based dark
 palette variants. See `workdocs/ai/specs/product-layout-replica/plan.md` P1.
