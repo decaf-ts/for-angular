@@ -90,3 +90,19 @@ Verified absent: `src/lib/components/form-elements/` has `checkbox`, `date-picke
 - **Queue:** this ticket stays LAST in the queue, for the owner's evaluation of the open questions above.
 
 The agent that resolves this MUST move this file to `workdocs/ai/artifacts/.history/` in the same change that completes it; in a team-mode session the orchestrator's closing commit does it, after the reviewer approves.
+
+## Owner decision (2026-12-14): modal mode
+
+- **Inline only.** The component itself is inline only: no `mode` input and no own overlay.
+- **Modal mode is a dedicated helper function** with simplified props, following the existing
+  analog `presentModalConfirm` / `presentModalAlert`
+  (`src/lib/components/modal/modal-confirm.component.ts:285-330`, built on
+  `getNgxModalComponent`, `src/lib/components/modal/modal.component.ts:713`): for example
+  `presentModalPin(props, injector?)` opening `ngx-decaf-pin` inside `ngx-decaf-modal` via
+  `getNgxModalComponent` (tag `ngx-decaf-pin`, a `dcf-modal-pin` className, simplified props
+  such as `length`, `mustConfirmCode`, `reasonText`, `isCodeHidden` through `globals`).
+- **Result contract.** On complete code it dismisses with the code (role confirm); on cancel
+  the result is `undefined`.
+- **Decisions left to the evaluation:** exact name, signature, return type
+  (`Promise<IonModal>` like the analog vs a value promise) and wrong-length handling —
+  decide, and flag with `DECISION FLAGGED FOR REVIEW` if not obvious from the analog.
