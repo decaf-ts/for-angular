@@ -12,11 +12,14 @@ import { CrudOperations, PrimaryKeyType } from '@decaf-ts/db-decorators';
 import { Constructor } from '@decaf-ts/decoration';
 import { Model } from '@decaf-ts/decorator-validation';
 import { CrudOperationKeys, FieldProperties, IPagedComponentProperties, UIFunctionLike } from '@decaf-ts/ui-decorators';
+import type { ButtonExpand } from '../components/button/theme';
 import type { DcfModelDirective } from '../directives/model/model.directive';
 import { ActionRoles } from './constants';
 import type {
   AngularFieldDefinition,
   DecafRepository,
+  ElementColor,
+  ElementFill,
   FieldUpdateMode,
   FormParent,
   KeyValue,
@@ -746,18 +749,43 @@ export interface IDcfMenuItem {
 
 /**
  * @description CRUD form options configuration
- * @summary Defines the configuration options for CRUD form buttons including submit and clear buttons.
- * Each button can be customized with text, icon, and icon position.
+ * @summary Defines the configuration options for CRUD form buttons including submit, clear,
+ * delete and secondary buttons. Each button can be customized with text, icon and icon position,
+ * plus the `expand`, `color` and `fill` presentation props `ngx-decaf-button` accepts. When a
+ * prop is absent the button renders its owner default (submit `primary`/`solid`, clear
+ * `default`/`clear`, delete `danger`/`solid` with the `common.delete` label and `trash` icon).
  * @interface ICrudFormButtons
  * @property {Object} buttons - Configuration for form action buttons
  * @property {Object} buttons.submit - Submit button configuration
  * @property {string} [buttons.submit.icon] - Optional icon for the submit button
  * @property {'start' | 'end'} [buttons.submit.iconSlot] - Position of the icon relative to text
  * @property {string} [buttons.submit.label] - Text label for the submit button
+ * @property {ButtonExpand} [buttons.submit.expand] - Optional width expansion override
+ * @property {ElementColor} [buttons.submit.color] - Optional color override
+ * @property {ElementFill} [buttons.submit.fill] - Optional fill override
  * @property {Object} [buttons.clear] - Optional clear button configuration
  * @property {string} [buttons.clear.icon] - Optional icon for the clear button
  * @property {'start' | 'end'} [buttons.clear.iconSlot] - Position of the icon relative to text
  * @property {string} [buttons.clear.text] - Text label for the clear button
+ * @property {ButtonExpand} [buttons.clear.expand] - Optional width expansion override
+ * @property {ElementColor} [buttons.clear.color] - Optional color override
+ * @property {ElementFill} [buttons.clear.fill] - Optional fill override
+ * @property {Object} [buttons.delete] - Optional delete button configuration
+ * @property {string} [buttons.delete.text] - Text label for the delete button
+ * @property {string} [buttons.delete.icon] - Optional icon for the delete button
+ * @property {'start' | 'end'} [buttons.delete.iconSlot] - Position of the icon relative to text
+ * @property {ButtonExpand} [buttons.delete.expand] - Optional width expansion override
+ * @property {ElementColor} [buttons.delete.color] - Optional color override
+ * @property {ElementFill} [buttons.delete.fill] - Optional fill override
+ * @property {Object} [buttons.secondary] - Optional secondary action rendered beside submit on CREATE/UPDATE
+ * @property {string} [buttons.secondary.text] - Text label for the secondary action button
+ * @property {string} [buttons.secondary.icon] - Optional icon for the secondary action button
+ * @property {'start' | 'end'} [buttons.secondary.iconSlot] - Position of the icon relative to text
+ * @property {ButtonExpand} [buttons.secondary.expand] - Optional width expansion override
+ * @property {ElementColor} [buttons.secondary.color] - Optional color override
+ * @property {ElementFill} [buttons.secondary.fill] - Optional fill override
+ * @property {string} [buttons.secondary.event] - Event key naming the dispatched event; defaults to 'secondary'
+ * @property {boolean | ((ctx: ICrudFormSecondaryContext) => boolean)} [buttons.secondary.disabled] - Static or model-dependent disable state
  * @memberOf module:lib/shared/interfaces
  */
 export interface ICrudFormButtons {
@@ -769,6 +797,12 @@ export interface ICrudFormButtons {
     iconSlot?: 'start' | 'end';
     /** @description Optional visible submit button label. */
     label?: string;
+    /** @description Optional width expansion override; absent keeps `action() ? 'block' : 'default'`. */
+    expand?: ButtonExpand;
+    /** @description Optional color override; default `primary`. */
+    color?: ElementColor;
+    /** @description Optional fill override; default `solid`. */
+    fill?: ElementFill;
   };
   /**
    * @description Optional configuration for the form's clear action.
@@ -783,8 +817,92 @@ export interface ICrudFormButtons {
     iconSlot?: 'start' | 'end';
     /** @description Optional visible clear button label. */
     text?: string;
+    /** @description Optional width expansion override; default `default`. */
+    expand?: ButtonExpand;
+    /** @description Optional color override; default `default`. */
+    color?: ElementColor;
+    /** @description Optional fill override; default `clear`. */
+    fill?: ElementFill;
   } | boolean;
+  /**
+   * @description Optional configuration for the delete action (READ/DELETE branch).
+   * @summary Absent, the delete button renders `danger`/`solid` with the `common.delete`
+   * label and the `trash` icon.
+   */
+  delete?: {
+    /** @description Optional visible delete button label; default the `common.delete` key. */
+    text?: string;
+    /** @description Optional icon displayed in the delete button; default `trash`. */
+    icon?: string;
+    /** @description Side of the label where the icon is rendered. */
+    iconSlot?: 'start' | 'end';
+    /** @description Optional width expansion override; default `default`. */
+    expand?: ButtonExpand;
+    /** @description Optional color override; default `danger`. */
+    color?: ElementColor;
+    /** @description Optional fill override; default `solid`. */
+    fill?: ElementFill;
+  };
+  /**
+   * @description Optional secondary action rendered beside submit on CREATE/UPDATE.
+   * @summary Clicking it dispatches a submit event named by `event` (default `secondary`)
+   * through the same channel as the delete action, so an `NgxEventHandler` resolves it by key.
+   * Its disabled state resolves as the runtime registry value, else `disabled` (boolean or
+   * context function), else `false` — the same registry gates the submit button.
+   */
+  secondary?: {
+    /** @description Optional visible secondary action label (a translation key or raw text). */
+    text?: string;
+    /** @description Optional icon displayed in the secondary action button. */
+    icon?: string;
+    /** @description Side of the label where the icon is rendered. */
+    iconSlot?: 'start' | 'end';
+    /** @description Optional width expansion override; default `default`. */
+    expand?: ButtonExpand;
+    /** @description Optional color override; default `primary`. */
+    color?: ElementColor;
+    /** @description Optional fill override; default `solid`. */
+    fill?: ElementFill;
+    /** @description Event key naming the dispatched submit event; default `secondary`. */
+    event?: string;
+    /**
+     * @description Config-time disable state of the secondary action.
+     * @summary `boolean` gates statically; the function form receives the current render
+     * context on each evaluation. Reactivity caveat: a closure reading a mutable external
+     * variable does not re-evaluate by itself — write the runtime disabled registry to
+     * trigger recomputation.
+     */
+    disabled?: boolean | ((ctx: ICrudFormSecondaryContext) => boolean);
+  };
 }
+
+/**
+ * @description Render context handed to a `buttons.secondary.disabled` function.
+ * @summary Carries the values the form resolves when the disable state is evaluated.
+ * @interface ICrudFormSecondaryContext
+ * @property {Model | undefined} model - Current model bound to the form.
+ * @property {CrudOperations | undefined} operation - Current CRUD operation.
+ * @property {FormGroup | undefined} formGroup - Active reactive form group (form operations only).
+ * @memberOf module:lib/shared/interfaces
+ */
+export interface ICrudFormSecondaryContext {
+  /** @description Current model bound to the form. */
+  model: Model | undefined;
+  /** @description Current CRUD operation of the form. */
+  operation: CrudOperations | undefined;
+  /** @description Active reactive form group; `undefined` for READ/DELETE operations. */
+  formGroup: FormGroup | undefined;
+}
+
+/**
+ * @description Handler-writable options entry for a crud-form field.
+ * @summary Either a ready options array or a resolver the field invokes on init and re-invokes
+ * whenever a handler writes a new function reference. Joined by the field's `name()` through
+ * the field-options registry a crud-form publishes to its render session.
+ * @typeDef CrudFormFieldOptions
+ * @memberOf module:lib/shared/interfaces
+ */
+export type CrudFormFieldOptions = InputOption[] | (() => Promise<InputOption[]>);
 
 /**
  * @description Empty list display options
