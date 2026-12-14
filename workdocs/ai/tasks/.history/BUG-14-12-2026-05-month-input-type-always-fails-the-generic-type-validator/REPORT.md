@@ -294,6 +294,8 @@ No `test:all`, `npx vitest`, `ng serve`, or `test:app` run (src/app untouched).
 - DECISION FLAGGED FOR REVIEW: the TICKET-13 pin-component files were mid-edit during this run; the repro and full-suite runs were retried after `pin.component.ts`/`theme.ts` appeared. No pin file touched or staged by this task.
 - Skill loading: `decaf-angular-testing` and `decaf-angular-renderer` invocations returned "Unknown skill"; SKILL.md read directly from `workdocs/ai/skills/`, per the prompt. `typescript` loaded via Skill.
 
+- Cleanup: throwaway repro spec `src/lib/shared/__repro-month-14-12-2026-05.spec.ts` removed (coordinator request); `git status --short src/lib/shared` is clean for it.
+
 ## Tokens
 
 - implementer: not available
