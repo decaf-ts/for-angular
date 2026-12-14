@@ -12,7 +12,7 @@ import { FormArray, FormControl, FormGroup, ReactiveFormsModule } from '@angular
 import { OrderDirection } from '@decaf-ts/core';
 import { CrudOperations, OperationKeys } from '@decaf-ts/db-decorators';
 import { Model, Primitives } from '@decaf-ts/decorator-validation';
-import { CrudOperationKeys, HTML5InputTypes } from '@decaf-ts/ui-decorators';
+import { CrudOperationKeys, HTML5InputTypes, UIVisibilityProps } from '@decaf-ts/ui-decorators';
 import {
   IonBadge,
   IonCheckbox,
@@ -277,14 +277,39 @@ export class CrudFieldComponent extends NgxFormFieldDirective implements OnInit,
 
   /**
    * @description Whether the field should be hidden.
-   * @summary When true, the field will not be visible in the UI but will still be part of the form model.
-   * This is useful for fields that need to be included in form submission but should not be displayed to the user.
+   * @summary Authored visibility metadata supplied by the model/decorators. Deprecated on
+   * the consumer path: the rendering engine publishes the resolved decision on
+   * {@link CrudFieldComponent.visibility}, which drives rendering.
    *
-   * @type {boolean}
+   * @type {boolean | CrudOperationKeys[]}
    * @memberOf CrudFieldComponent
    */
   @Input()
   override hidden: boolean | CrudOperationKeys[] = false;
+
+  /**
+   * @description Resolved visibility decision for the current render pass.
+   * @summary Contract v2: the rendering engine resolves visibility once into
+   * `visibility.hidden`. The component reads this boolean and never re-evaluates the
+   * authored `hidden` union.
+   *
+   * @type {UIVisibilityProps}
+   * @memberOf CrudFieldComponent
+   */
+  @Input()
+  visibility?: UIVisibilityProps;
+
+  /**
+   * @description Whether the field is hidden for the current render pass.
+   * @summary Reads the engine-resolved contract-v2 decision `visibility.hidden`.
+   * The authored `hidden` metadata is never evaluated here.
+   *
+   * @type {boolean}
+   * @memberOf CrudFieldComponent
+   */
+  get isHidden(): boolean {
+    return this.visibility?.hidden === true;
+  }
 
   /**
    * @description Maximum allowed value for the field.
@@ -660,6 +685,40 @@ export class CrudFieldComponent extends NgxFormFieldDirective implements OnInit,
   @Input()
   override uid: string = generateRandomValue(12);
 
+  /**
+   * @description Unique DOM id of the rendered input control.
+   * @summary Prefixes the field name with the component `uid` so two forms that
+   * render a field with the same name (for example `updatedAt` in two settings
+   * cards) never emit duplicate element ids.
+   * @type {string}
+   * @memberOf CrudFieldComponent
+   */
+  get controlId(): string {
+    return `${this.uid}-${this.name}-control`;
+  }
+
+  /**
+   * @description Unique DOM id of the field label.
+   * @summary Used by `aria-labelledby` and the checkbox/radio group labels so
+   * the association stays unique when the same field name is rendered twice.
+   * @type {string}
+   * @memberOf CrudFieldComponent
+   */
+  get labelId(): string {
+    return `${this.uid}-${this.name}-label`;
+  }
+
+  /**
+   * @description Unique DOM id of the field validation error text.
+   * @summary Used by `aria-describedby` so repeated field names across forms do
+   * not collide.
+   * @type {string}
+   * @memberOf CrudFieldComponent
+   */
+  get errorId(): string {
+    return `${this.uid}-${this.name}-error`;
+  }
+
   @Input()
   override page!: number;
 
@@ -684,14 +743,8 @@ export class CrudFieldComponent extends NgxFormFieldDirective implements OnInit,
    * @memberOf CrudFieldComponent
    */
   async ngOnInit(): Promise<void> {
-    if (Array.isArray(this.hidden) && !(this.hidden as string[]).includes(this.operation)) this.hidden = false;
-
-    if (this.readonly && typeof this.readonly === Function.name.toLocaleLowerCase())
-      if (this.hidden && (this.hidden as OperationKeys[]).includes(this.operation)) this.hidden = true;
-
     if ([OperationKeys.READ, OperationKeys.DELETE].includes(this.operation)) {
       this.formGroup = undefined;
-      this.value = `${this.value ?? ''}`;
     } else {
       this.options = await this.getOptions();
       if (!this.formControl && this.formGroup instanceof FormGroup) {

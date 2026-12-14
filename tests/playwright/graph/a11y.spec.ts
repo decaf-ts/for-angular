@@ -6,7 +6,7 @@
  * SAA-846 U2 names:
  *
  *   1. the graph editor page (`/graph`) — canvas, toolbar, palette side panel;
- *   2. the node inspection split view and its inline editor (un-ran node);
+ *   2. the tabbed node inspection dock and its inline editor (un-ran node);
  *   3. the controller-presented node edit modal and switch edit modal;
  *   4. the mastra UI model-builder surface (structured-output form);
  *   5. the first-save workflow-create modal;
@@ -93,7 +93,7 @@ function storedResultBody(): Record<string, unknown> {
  * Installs the mocked run backend (same wire contract as
  * graph-node-inspection.spec): run create 202, SSE completed stream, stored
  * result served. Makes the Split node `hasRan` so its double-click opens the
- * three-pane inspection split view (R4-8) instead of the edit modal.
+ * tabbed node inspection dock (R4-8) instead of the edit modal.
  */
 async function mockRanNodeBackend(page: Page): Promise<void> {
   await page.route('**/graph/results/__health__', (route) =>
@@ -215,10 +215,10 @@ test.describe('axe-core accessibility gate (SAA-894, WCAG 2.x AA)', () => {
     expectNoViolations(result, 'graph editor page (canvas + toolbar + palette)');
   });
 
-  test('node inspection split view with inline editor (post-run node)', async ({ page }) => {
-    // A node only opens the three-pane split view once it has run (R4-8); the
-    // mock backend supplies a completed demo run so the Split node is ran and
-    // its inputs/outputs panes are populated.
+  test('node inspection dock with inline editor (post-run node)', async ({ page }) => {
+    // A node opens the tabbed dock with Output default once it has run (R4-8);
+    // the mock backend supplies a completed demo run so the Split node's I/O
+    // viewers are populated. Parameters carries the inline editor scanned here.
     await mockRanNodeBackend(page);
     await gotoGraph(page);
     const run = page.locator('button.graph-float-btn--run');
@@ -234,23 +234,32 @@ test.describe('axe-core accessibility gate (SAA-894, WCAG 2.x AA)', () => {
     await openNodeEditor(page, SPLIT_NODE);
     const inspection = page.locator('.graph-node-inspection');
     await expect(inspection).toBeVisible({ timeout: 10_000 });
+    await inspection.locator('#node-inspection-tab-parameters').click();
+    await expect(
+      inspection.locator('.graph-node-inspection__pane--crud app-graph-node-inline-editor')
+    ).toBeVisible();
     // Surface isolation, not exclusion: the underlying canvas/toolbar state is
     // already covered by the full-page editor scan above; this include scopes
-    // the analysis to the split view, whose center pane is the inline editor
+    // the analysis to the dock, whose Parameters pane is the inline editor
     // (`app-graph-node-inline-editor`).
     const result = await scan(page, { include: ['.graph-node-inspection'] });
-    expectNoViolations(result, 'node inspection split view + inline editor');
+    expectNoViolations(result, 'node inspection dock + inline editor');
   });
 
-  test('node edit modal (controller-presented, un-ran member node)', async ({ page }) => {
+  test('un-ran member node edit surface (split-view CRUD inspection dock)', async ({ page }) => {
+    // F3: double-clicking an un-ran member node opens the unified split view
+    // (CRUD-only), never the retired `app-graph-node-edit-modal`. The switch
+    // keeps its dedicated cases modal, scanned by the next test.
     await gotoGraph(page);
     await openNodeEditor(page, 'ResultLogNode');
-    const modal = page.locator('ion-modal app-graph-node-edit-modal');
-    await expect(modal).toBeVisible({ timeout: 10_000 });
-    // Full-page scan: ion-modal content renders in an overlay outside the
-    // editor DOM subtree, so the modal is only covered by a page-level scan.
-    const result = await withCanvasExclusions(new AxeBuilder({ page }).withTags(WCAG_TAGS)).analyze();
-    expectNoViolations(result, 'node edit modal (graph-node-edit-modal)');
+    const inspection = page.locator('.graph-node-inspection');
+    await expect(inspection).toBeVisible({ timeout: 10_000 });
+    await expect(inspection).toHaveClass(/graph-node-inspection--crud-only/);
+    await expect(
+      inspection.locator('.graph-node-inspection__pane--crud app-graph-node-inline-editor')
+    ).toBeVisible();
+    const result = await scan(page, { include: ['.graph-node-inspection'] });
+    expectNoViolations(result, 'un-ran node inspection dock + inline editor');
   });
 
   test('switch edit modal (controller-presented, palette-added switch)', async ({ page }) => {

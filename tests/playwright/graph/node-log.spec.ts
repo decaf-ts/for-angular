@@ -42,7 +42,7 @@ test.describe('LogFlowNode — ResultLogNode (core.flow.log)', () => {
 
   test('value output port is visible (uielement port on the canvas)', async ({ page }) => {
     const outputs = await getNodePorts(page, LOG, 'out');
-    expect(outputs).toContain('value');
+    expect(outputs).toContain('value__out');
   });
 
   test('double-click opens the unified split-view editor (R4-8)', async ({ page }) => {
@@ -66,8 +66,7 @@ test.describe('LogFlowNode — ResultLogNode (core.flow.log)', () => {
     await expect(
       inspection.locator('.graph-node-inspection__pane--crud app-graph-node-inline-editor')
     ).toBeVisible();
-    await expect(inspection.locator('.graph-node-inspection__pane--inputs')).toHaveCount(0);
-    await expect(inspection.locator('.graph-node-inspection__pane--outputs')).toHaveCount(0);
+    await expect(inspection.locator('app-graph-io-viewer')).toHaveCount(0);
     await inspection.locator('.graph-node-inspection__close').click();
   });
 });

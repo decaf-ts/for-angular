@@ -43,6 +43,12 @@
   transform: scale(1.05);
 }
 
+/* OD11: focusable boundary surface gets the shared token-driven ring. */
+.graph-badge:focus-visible {
+  outline: var(--gx-focus-ring-width, 2px) solid var(--gx-focus-ring-color, #5b2ecc);
+  outline-offset: var(--gx-focus-ring-offset, 2px);
+}
+
 .graph-badge--selected {
   border-color: var(--graph-accent);
   box-shadow:
@@ -144,6 +150,41 @@
 
 .graph-badge:hover .graph-badge__btn {
   opacity: 1;
+  pointer-events: auto;
+}
+
+.graph-badge__btn:focus-visible {
+  outline: var(--gx-focus-ring-width, 2px) solid var(--gx-focus-ring-color, #5b2ecc);
+  outline-offset: var(--gx-focus-ring-offset, 2px);
+}
+
+/* OD11: same reveal model as the member node template — a single selected or
+   focused badge shows its counter-scaled delete target, so neighbouring
+   badges/nodes never obscure it. Selected reveal is touch-only (see the media
+   block) to keep desktop hover semantics unchanged. */
+.graph-badge:focus-within .graph-badge__btn {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* OD11: 44x44 touch targets, revealed on selection/focus to avoid overlap. */
+@media (max-width: 640px), (pointer: coarse) {
+  .graph-badge__btn {
+    width: var(--gx-touch-target, 44px);
+    height: var(--gx-touch-target, 44px);
+    /* Hidden target must not intercept taps meant for the badge or neighbours. */
+    pointer-events: none;
+    font-size: 1rem;
+    /* Counter the canvas viewport zoom so the rendered target stays 44x44. */
+    transform: scale(var(--graph-canvas-inverse-scale, 1));
+    transform-origin: top right;
+  }
+
+  .graph-badge:focus-within .graph-badge__btn,
+  .graph-badge--selected .graph-badge__btn {
+    opacity: 1;
+    pointer-events: auto;
+  }
 }
 
 /* ---- ports ---- */

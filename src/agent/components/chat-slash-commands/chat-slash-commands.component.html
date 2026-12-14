@@ -2,6 +2,7 @@
   <div
     #list
     class="chat-slash-commands"
+    data-testid="chat-slash-commands"
     [attr.role]="filtered().length > 0 ? 'listbox' : 'group'"
     tabindex="0"
     [attr.aria-label]="'agent.chat.slashCommands.label' | translateFallback: 'Slash commands'"
@@ -19,6 +20,7 @@
           [attr.aria-selected]="activeIndex() === index"
           [attr.data-command-index]="index"
           [attr.data-command]="command.name"
+          [attr.data-testid]="'chat-slash-command-' + command.name"
           tabindex="-1"
           (mousemove)="setActive(index)"
           (click)="selectCommand(command)"
@@ -29,10 +31,17 @@
               {{ command.description }}
             </span>
           }
+          @if (command.pluginId) {
+            <span
+              class="chat-slash-commands__plugin"
+              [attr.data-plugin]="command.pluginId"
+              [attr.title]="command.pluginId"
+            >{{ command.pluginId }}</span>
+          }
         </button>
       }
     } @else {
-      <p class="chat-slash-commands__empty" role="status">
+      <p class="chat-slash-commands__empty" role="status" data-testid="chat-slash-empty">
         {{ "agent.chat.slashCommands.empty" | translateFallback: "No matching commands" }}
       </p>
     }

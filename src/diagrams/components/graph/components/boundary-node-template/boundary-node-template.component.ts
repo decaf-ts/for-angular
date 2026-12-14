@@ -11,6 +11,7 @@ import { GraphBoundaryNodeData } from '../../types';
 import { graphSelection } from '../../execution/GraphSelectionStore';
 import { graphInspection } from '../../execution/GraphInspectionStore';
 import { graphExecutionState } from '../../execution/GraphExecutionStateService';
+import { GraphTranslateService } from '../../i18n/graph-translate.service';
 /**
  * Canvas template rendering the graph's input/output boundary nodes: title,
  * primary/duplicate markers, per-port value chips and the pinned-state badge,
@@ -27,6 +28,28 @@ import { graphExecutionState } from '../../execution/GraphExecutionStateService'
 export class GraphBoundaryNodeTemplateComponent implements NgDiagramNodeTemplate<GraphBoundaryNodeData> {
   node = input.required<Node<GraphBoundaryNodeData>>();
   private readonly modelService = inject(NgDiagramModelService);
+  private readonly i18n = inject(GraphTranslateService);
+
+  /** Localized accessible name for the delete action (icon-only control, OD11). */
+  readonly deleteLabel = computed(() => this.i18n.key('graph.editor.node.delete', 'Delete boundary'));
+
+  /** Accessible name for the focusable boundary surface (OD11 keyboard reachability). */
+  readonly nodeAccessibleLabel = computed(() =>
+    this.i18n.key(
+      'graph.editor.node.open',
+      `${this.node().data.property}: open boundary (press Enter)`
+    )
+  );
+
+  /**
+   * Keyboard activation for the boundary surface (OD11). Ignores keystrokes that
+   * originate on the nested delete button.
+   */
+  onNodeKeydown(event: KeyboardEvent): void {
+    if (event.target !== event.currentTarget) return;
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    this.openEditor(event);
+  }
 
   readonly isSelected = computed(() => {
     const nodeId = this.node().id;

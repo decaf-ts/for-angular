@@ -1,0 +1,228 @@
+/*
+ * Graph editor design-foundation tokens (P0-05 / SAA-2551).
+ * ----------------------------------------------------------------------------
+ * Derived from the SAA-2539 `09-ui-expert-review.md` §4.4 "Visual language:
+ * fewer boxes, more hierarchy". These are the *foundation* tokens only; the
+ * per-component chrome migration lands with the UI work items that consume
+ * them (P1-08 onwards).
+ *
+ * The contract:
+ * - Spacing is an 8-point scale with a 4px half-step and a 12px control
+ *   padding exception; section rhythm is 24px.
+ * - Type is exactly two body sizes (13px / 15px) plus one label size (11px).
+ * - There is ONE accent (primary/selection/focus). Everything else is a
+ *   semantic status (success / warning / danger / info). Per-category colour is
+ *   reserved for category encoding (node/port/connection identity), never for
+ *   decorative node chrome; a category dot/icon carries that meaning.
+ * - One border per surface; depth comes from background contrast and spacing,
+ *   not nested outlines.
+ * - Density is compact on desktop and comfortable on touch/narrow screens.
+ * - Motion is 120–160ms ease; `prefers-reduced-motion` collapses it to zero.
+ * - Focus rings, visually-hidden text, and 44×44 touch targets are shared
+ *   primitives, not one-off component rules.
+ *
+ * Hosts that render the graph editor must load this file (it is imported by
+ * `src/diagrams/assets/theme/graph-theme.scss`, which the demo app and
+ * Storybook already load globally).
+ */
+
+:root {
+  /* ---- Spacing: 8-point scale (4px half-step) --------------------------- */
+  --gx-space-0: 0;
+  --gx-space-1: 4px; /* half-step */
+  --gx-space-2: 8px;
+  --gx-space-3: 12px; /* compact control padding */
+  --gx-space-4: 16px;
+  --gx-space-5: 24px; /* section rhythm */
+  --gx-space-6: 32px;
+  --gx-space-7: 40px;
+  --gx-space-8: 48px;
+  --gx-space-9: 64px;
+
+  --gx-rhythm-section: var(--gx-space-5); /* 24px */
+  --gx-control-padding-y: var(--gx-space-2); /* 8px */
+  --gx-control-padding-x: var(--gx-space-3); /* 12px */
+
+  /* ---- Typography: two body sizes + one label size ---------------------- */
+  --gx-font-sans: var(--dcf-default-dynamic-font, var(--dcf-font-family-base, Inter, Roboto, Arial, sans-serif));
+  --gx-font-mono: var(--dcf-font-family-mono, "Ubuntu", "SFMono-Regular", Consolas, monospace);
+
+  --gx-font-size-body-sm: 13px;
+  --gx-font-size-body: 15px;
+  --gx-font-size-label: 11px;
+
+  --gx-line-height-body-sm: 1.45;
+  --gx-line-height-body: 1.5;
+  --gx-line-height-label: 1.2;
+
+  --gx-font-weight-regular: 400;
+  --gx-font-weight-medium: 500;
+  --gx-font-weight-semibold: 600;
+  --gx-font-weight-bold: 700;
+
+  /* Labels are uppercase only where they act as section/field labels. */
+  --gx-label-letter-spacing: 0.08em;
+  --gx-label-text-transform: uppercase;
+
+  /* ---- Accent: the single non-semantic colour -------------------------- */
+  --gx-accent: #5b2ecc; /* decaf primary */
+  --gx-accent-strong: #4c25b8;
+  --gx-accent-soft: color-mix(in srgb, var(--gx-accent) 14%, transparent);
+  --gx-accent-contrast: #ffffff;
+
+  /* Semantic statuses (foregrounds already carry both palettes). */
+  --gx-status-success: var(--gx-success-fg);
+  --gx-status-warning: var(--gx-warning-fg);
+  --gx-status-danger: var(--gx-danger-fg);
+  --gx-status-info: var(--gx-info-fg);
+
+  /* Category colour is an encoding token, not chrome. Consumers pair it with
+     an icon/label so colour never carries meaning on its own. */
+  --gx-category-color: var(--gx-text-muted);
+
+  /* ---- Borders, radii, depth ------------------------------------------- */
+  --gx-border-width: 1px;
+  --gx-border-width-strong: 1.5px;
+  --gx-border-color: var(--gx-border-soft);
+  --gx-border-color-strong: color-mix(in srgb, var(--gx-border-soft) 70%, var(--gx-text-muted));
+  --gx-border-surface: var(--gx-border-width) solid var(--gx-border-color);
+
+  --gx-radius-sm: 8px;
+  --gx-radius-md: 12px;
+  --gx-radius-lg: 16px;
+  --gx-radius-xl: 20px;
+  --gx-radius-pill: 999px;
+
+  --gx-shadow-panel: 0 18px 42px rgba(15, 23, 42, 0.14);
+  --gx-shadow-overlay: 0 16px 40px rgba(15, 23, 42, 0.4);
+
+  /* ---- Density ---------------------------------------------------------- */
+  --gx-control-height: 32px; /* compact by default on desktop */
+  --gx-control-height-lg: 40px; /* comfortable */
+  --gx-density-gap: var(--gx-space-2);
+  --gx-touch-target: 44px; /* WCAG 2.5.5 minimum */
+
+  /* ---- Motion ----------------------------------------------------------- */
+  --gx-motion-fast: 120ms;
+  --gx-motion-base: 160ms;
+  --gx-easing-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* ---- Focus / aria primitives ----------------------------------------- */
+  --gx-focus-ring-width: 2px;
+  --gx-focus-ring-offset: 2px;
+  --gx-focus-ring-color: var(--gx-accent);
+}
+
+/* Comfortable density on narrow/touch viewports. */
+@media (max-width: 640px) {
+  :root {
+    --gx-control-height: 40px;
+  }
+}
+
+/* Hosts can opt a subtree into comfortable density explicitly. */
+[data-gx-density='comfortable'],
+.gx-density--comfortable {
+  --gx-control-height: var(--gx-control-height-lg);
+  --gx-control-padding-y: var(--gx-space-3);
+}
+
+/* Dark accent: the primary hue needs lifting on dark editor surfaces. */
+html.dcf-palette-dark,
+[data-gx-theme='dark'] {
+  --gx-accent: #a78bfa;
+  --gx-accent-strong: #c4b5fd;
+  --gx-accent-soft: color-mix(in srgb, var(--gx-accent) 20%, transparent);
+  --gx-accent-contrast: #1b1035;
+  --gx-focus-ring-color: var(--gx-accent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --gx-accent: #a78bfa;
+    --gx-accent-strong: #c4b5fd;
+    --gx-accent-soft: color-mix(in srgb, var(--gx-accent) 20%, transparent);
+    --gx-accent-contrast: #1b1035;
+    --gx-focus-ring-color: var(--gx-accent);
+  }
+}
+
+/* ---- Focus primitive --------------------------------------------------- */
+
+/* Apply to interactive elements that need a token-driven keyboard ring. */
+.gx-focus-ring:focus-visible {
+  outline: var(--gx-focus-ring-width) solid var(--gx-focus-ring-color);
+  outline-offset: var(--gx-focus-ring-offset);
+}
+
+/* ---- Aria / screen-reader primitive ----------------------------------- */
+
+/* Text for assistive technology only (icon-only control labels, status
+   prefixes). Never use `display: none` for this content. */
+.gx-visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* ---- Touch-target primitive ------------------------------------------- */
+
+.gx-touch-target {
+  min-width: var(--gx-touch-target);
+  min-height: var(--gx-touch-target);
+}
+
+/* ---- Icon-only control primitive -------------------------------------- */
+
+/* Every icon-only control MUST also carry a visible label via
+   `.gx-visually-hidden` or an `aria-label`. */
+.gx-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gx-space-1);
+  min-width: var(--gx-touch-target);
+  min-height: var(--gx-touch-target);
+  padding: var(--gx-control-padding-y) var(--gx-control-padding-x);
+  border: var(--gx-border-surface);
+  border-radius: var(--gx-radius-md);
+  background: var(--gx-surface-input);
+  color: var(--gx-text);
+  font-family: var(--gx-font-sans);
+  font-size: var(--gx-font-size-body-sm);
+  cursor: pointer;
+  transition:
+    background var(--gx-motion-fast) var(--gx-easing-standard),
+    border-color var(--gx-motion-fast) var(--gx-easing-standard),
+    color var(--gx-motion-fast) var(--gx-easing-standard);
+}
+
+.gx-icon-button:focus-visible {
+  outline: var(--gx-focus-ring-width) solid var(--gx-focus-ring-color);
+  outline-offset: var(--gx-focus-ring-offset);
+}
+
+/* ---- Reduced motion ---------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --gx-motion-fast: 0ms;
+    --gx-motion-base: 0ms;
+  }
+
+  .graph-renderer,
+  .graph-renderer *,
+  .graph-renderer *::before,
+  .graph-renderer *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

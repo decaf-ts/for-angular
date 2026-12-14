@@ -1,5 +1,5 @@
 @if (isReadOnlyOperation) {
-  @if (!hidden) {
+  @if (!isHidden) {
     <ng-container>
       <div>
         <ion-item
@@ -9,13 +9,16 @@
           [class]="'dcf-input-item ' + operation"
           #component
         >
-          <ion-label [id]="name">
+          <ion-label [id]="labelId">
             @if (refreshing) {
               <br />
               <ion-skeleton-text [animated]="true" />
             } @else {
               {{ label | translate }}
               <br />
+              <!-- rich-content channel (R2-5): value may carry host HTML (e.g. ew-frontend QR icon span);
+                   rendered through Angular's default sanitizer — never safeHtml, never {{ }}.
+                   Locked by rich-content-channel.contract.spec.ts -->
               @if (type !== 'checkbox') {
                 <ion-text
                   [class.dcf-empty]="!value?.length"
@@ -69,9 +72,9 @@
             [attr.aria-required]="required"
             (ionInput)="handleModalChildChanges($event, formControl)"
             (ionChange)="handleModalChildChanges($event, formControl)"
-            [id]="name"
+            [id]="controlId"
             [mode]="'md'"
-            [hidden]="hidden"
+            [hidden]="isHidden"
             [autoGrow]="true"
             [minlength]="minlength !== undefined ? minlength : null"
             [maxlength]="maxlength !== undefined ? maxlength : null"
@@ -92,17 +95,17 @@
           @if (!options?.length) {
             <ion-item
               class="dcf-width-1-1"
-              [hidden]="hidden"
+              [hidden]="isHidden"
               [class.dcf-field-readonly]="option?.readonly || option?.disabled"
             >
               <ion-checkbox
                 [attr.aria-required]="required"
                 (ionInput)="handleModalChildChanges($event, formControl)"
                 (ionChange)="handleModalChildChanges($event, formControl)"
-                [id]="name"
+                [id]="controlId"
                 [mode]="'md'"
                 [errorText]="getErrors(container)"
-                [hidden]="hidden"
+                [hidden]="isHidden"
                 [labelPlacement]="labelPlacement"
                 [justify]="justify || 'start'"
                 [value]="value"
@@ -122,14 +125,14 @@
             <div
               class="dcf-checkbox-group"
               role="group"
-              [attr.aria-labelledby]="path + '-label'"
+              [attr.aria-labelledby]="labelId"
               [attr.aria-invalid]="errors ? 'true' : null"
-              [attr.aria-describedby]="errors ? path + '-error' : null"
+              [attr.aria-describedby]="errors ? errorId : null"
             >
               <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
               <label
                 class="dcf-label"
-                [id]="path + '-label'"
+                [id]="labelId"
               >
                 {{ label | translate }}
               </label>
@@ -144,7 +147,7 @@
                   <ion-checkbox
                     (ionInput)="handleModalChildChanges($event, formControl)"
                     (ionChange)="handleModalChildChanges($event, formControl)"
-                    [id]="path + '-' + $index"
+                    [id]="uid + '-' + name + '-' + $index"
                     [mode]="'md'"
                     [labelPlacement]="labelPlacement"
                     [justify]="justify"
@@ -171,7 +174,7 @@
               @if (errors) {
                 <ion-text
                   class="dcf-input-error"
-                  [id]="path + '-error'"
+                  [id]="errorId"
                   role="alert"
                   [innerHTML]="errorMessage || errors"
                 />
@@ -185,15 +188,15 @@
             class="dcf-width-1-1"
             [formControlName]="name"
             [value]="value"
-            [attr.aria-labelledby]="path + '-label'"
+            [attr.aria-labelledby]="labelId"
             [attr.aria-invalid]="errors ? 'true' : null"
-            [attr.aria-describedby]="errors ? path + '-error' : null"
+            [attr.aria-describedby]="errors ? errorId : null"
             #component
           >
             <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
             <label
               class="dcf-radio-group-label"
-              [id]="path + '-label'"
+              [id]="labelId"
             >
               {{ label | translate }}
             </label>
@@ -206,9 +209,9 @@
                 <ion-radio
                   (ionInput)="handleModalChildChanges($event, formControl)"
                   (ionChange)="handleModalChildChanges($event, formControl)"
-                  [id]="path + '-' + $index"
+                  [id]="uid + '-' + name + '-' + $index"
                   [mode]="'md'"
-                  [hidden]="hidden"
+                  [hidden]="isHidden"
                   [labelPlacement]="labelPlacement"
                   [alignment]="alignment"
                   [justify]="justify"
@@ -228,7 +231,7 @@
           @if (errors) {
             <ion-text
               class="dcf-input-error"
-              [id]="path + '-error'"
+              [id]="errorId"
               role="alert"
               [innerHTML]="errorMessage || errors"
             />
@@ -240,18 +243,18 @@
               (ionInput)="handleModalChildChanges($event)"
               (ionChange)="handleModalChildChanges($event)"
               (click)="handleModalChildChanges($event, formControl)"
-              [id]="name"
+              [id]="controlId"
               [attr.aria-required]="required"
               [required]="required"
               [attr.aria-invalid]="errors ? 'true' : null"
               [attr.aria-describedby]="
-                initialized && errors ? path + '-error' : null
+                initialized && errors ? errorId : null
               "
               toggleIcon="chevron-down-outline"
               expandedIcon="chevron-up-outline"
               [interface]="interface"
               [mode]="'md'"
-              [hidden]="hidden || !options?.length"
+              [hidden]="isHidden || !options?.length"
               [labelPlacement]="labelPlacement"
               [label]="label | translate"
               [value]="value ?? null"
@@ -312,7 +315,7 @@
               @if (errors) {
                 <ion-text
                   class="dcf-input-error"
-                  [id]="path + '-error'"
+                  [id]="errorId"
                   role="alert"
                   [innerHTML]="errorMessage || errors"
                 />
@@ -323,10 +326,10 @@
           <ion-input
             (ionInput)="handleModalChildChanges($event, formControl)"
             (ionChange)="handleModalChildChanges($event, formControl)"
-            [id]="name"
+            [id]="controlId"
             [type]="type"
             [mode]="'md'"
-            [hidden]="hidden"
+            [hidden]="isHidden"
             [inputmode]="inputmode ?? undefined"
             [labelPlacement]="labelPlacement"
             [minlength]="minlength !== undefined ? minlength : null"
@@ -341,7 +344,7 @@
             [label]="label | translate"
             [attr.aria-required]="required"
             [attr.aria-invalid]="errors ? 'true' : null"
-            [attr.aria-describedby]="errors ? path + '-error' : null"
+            [attr.aria-describedby]="errors ? errorId : null"
             #component
           />
 

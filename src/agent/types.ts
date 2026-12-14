@@ -14,10 +14,88 @@
  * {@link AgentChatTransport} against the same contract.
  */
 import type { GraphRunEventEnvelope } from "@decaf-ts/as-graph/shared";
+import type { ChatTransport, UIMessage } from "ai";
 import type { Observable } from "rxjs";
 
 /** Role a {@link AgentChatMessageView} plays in the transcript. */
 export type AgentChatRole = "user" | "assistant" | "system" | "error";
+
+/**
+ * @description Confirmation a host shows before running a contributed message action.
+ * @summary Copies the `message-action` confirmation copy (`title`, optional
+ * `body`, and optional confirm/cancel labels) so a destructive contribution can
+ * be confirmed before the host dispatches it. Strings are translation keys with
+ * a literal fallback; the host renders them through its translation pipe.
+ * @interface AgentChatMessageActionConfirmation
+ */
+export interface AgentChatMessageActionConfirmation {
+  /** Confirmation heading (translation key or literal text). */
+  title: string;
+  /** Optional explanatory body (translation key or literal text). */
+  body?: string;
+  /** Optional confirm-button label (translation key or literal text). */
+  confirmLabel?: string;
+  /** Optional cancel-button label (translation key or literal text). */
+  cancelLabel?: string;
+}
+
+/**
+ * Payload of a contributed chat message action.
+ * @summary Structurally matches the `message-action` plugin contribution data
+ * so a host can pass a `MessageActionContribution` straight to the chat action
+ * bar without the generic chat module importing the plugin SDK.
+ * @interface AgentChatMessageActionData
+ */
+export interface AgentChatMessageActionData {
+  /** Host action identifier raised when the user selects the action. */
+  action: string;
+  /** Message roles the action applies to; omitted means every role. */
+  roles?: AgentChatRole[];
+  /** Optional icon identifier resolved by the chat action bar. */
+  icon?: string;
+  /** Whether the action is destructive and renders with danger styling. */
+  destructive?: boolean;
+  /** Optional confirmation shown before the host dispatches the action. */
+  confirm?: AgentChatMessageActionConfirmation;
+}
+
+/**
+ * @description One contributed action rendered in the per-message action bar.
+ * @summary `id`, `title`, `label`, `order`, and `data` mirror the additive
+ * `message-action` contribution envelope. The action bar renders actions in an
+ * overflow menu so destructive actions never sit beside copy or vote.
+ * @interface AgentChatMessageAction
+ */
+export interface AgentChatMessageAction {
+  /** Stable action identity within the contributing plugin. */
+  readonly id: string;
+  /** Optional visible label or translation key. */
+  readonly title?: string;
+  /** Optional label fallback (and translation fallback) for `title`. */
+  readonly label?: string;
+  /** Optional description used as accessible text. */
+  readonly description?: string;
+  /** Optional ordering hint; lower values render first. */
+  readonly order?: number;
+  /** Action payload: host action id, role scope, and presentation hints. */
+  readonly data: AgentChatMessageActionData;
+}
+
+/**
+ * @description Event emitted when the user selects a contributed message action.
+ * @summary Carries the message the action applies to, the contributor-defined
+ * `actionId`, and the full {@link AgentChatMessageAction} the host can inspect
+ * for its `data.action`, role scope, and confirmation copy.
+ * @interface AgentChatMessageActionEvent
+ */
+export interface AgentChatMessageActionEvent {
+  /** Id of the message the action applies to. */
+  readonly messageId: string;
+  /** Contributor-defined action identity. */
+  readonly actionId: string;
+  /** The action the user selected. */
+  readonly action: AgentChatMessageAction;
+}
 
 /** File attached to a chat message (UI-only metadata; contents are never read). */
 export interface AgentChatAttachment {
@@ -64,6 +142,12 @@ export interface AgentChatSlashCommand {
   description?: string;
   /** Optional alternative names matched by the prefix filter. */
   aliases?: string[];
+  /** Plugin command id when the command is contributed by a plugin. */
+  id?: string;
+  /** Owning plugin id, shown as an owner badge in the popover. */
+  pluginId?: string;
+  /** True for host built-in commands handled without a plugin dispatch. */
+  builtin?: boolean;
 }
 
 /** A model offered by the composer's model selector. */
@@ -165,6 +249,15 @@ export interface AgentChatToolPart extends AgentChatMessagePartBase {
   input?: unknown;
   /** Optional tool output rendered as JSON. */
   output?: unknown;
+  /**
+   * @description Optional tool result metadata
+   * @summary Opaque to the transport. A GenUI `render_ui` result uses this to
+   * carry a repaired presentation spec either as the value itself or under
+   * `presentationMeta`; see
+   * `ChatMessageComponent.presentationSpec`. Left generic so other tools can
+   * attach their own metadata without changing this contract.
+   */
+  meta?: unknown;
   /** Optional error message for a failed invocation. */
   error?: string;
 }
@@ -309,6 +402,93 @@ export interface AgentChatRunDescriptor {
   /** SSE events URL returned by `POST /graph/runs`. */
   eventsUrl: string;
 }
+
+/**
+ * Metadata carried on an @ai-sdk {@link UIMessage} for the agent chat.
+ * Decaf state that has no protocol-native carrier (attachments selected in the
+ * composer, knowledge selections, votes, inline edits, actions) travels here.
+ */
+export interface AgentChatUIMessageMetadata {
+  /** Run the message belongs to (assistant messages). */
+  runId?: string;
+  /** Conversation session id. */
+  sessionId?: string;
+  /** Knowledge-base ids the user selected for the message. */
+  knowledgeSourceIds?: string[];
+  /** Attachments the user attached to the message. */
+  attachments?: AgentChatAttachment[];
+  /** ISO timestamp the message was created or received. */
+  createdAt?: string;
+  /** Action names the agent reported alongside its response. */
+  actions?: string[];
+  /** User feedback recorded for the message. */
+  vote?: AgentChatVote | null;
+  /** ISO timestamp of the last inline edit, when the message was edited. */
+  editedAt?: string;
+}
+
+/**
+ * Decaf data-part payloads carried inside the @ai-sdk message stream.
+ * Extended `Record` to satisfy the SDK's `UIDataTypes` constraint.
+ */
+export interface AgentChatUIMessageData extends Record<string, unknown> {
+  /** Structured object (use-object style) extracted from a run. */
+  "structured-object": unknown;
+  /** Error text projected as a transcript error message (no protocol error role). */
+  error: { message: string; name?: string };
+  /** Per-run telemetry snapshot emitted alongside the chunk stream. */
+  telemetry: AgentChatRoundtripTelemetry;
+  /** Run-level approval prompt (decaf side-channel projection). */
+  approval: {
+    runId: string;
+    status: AgentChatApprovalStatus;
+    payload?: unknown;
+    toolName?: string;
+  };
+}
+
+/**
+ * The message envelope the Angular agent chat uses from the transport seam
+ * onward: an @ai-sdk {@link UIMessage} with decaf metadata and data parts.
+ */
+export type AgentChatUIMessage = UIMessage<
+  AgentChatUIMessageMetadata,
+  AgentChatUIMessageData
+>;
+
+/**
+ * Decaf side-channel a transport/fold can push alongside the `UIMessageChunk`
+ * stream. Everything here is deliberately decaf-owned domain state that has no
+ * protocol-native carrier.
+ */
+export interface AgentChatSideChannelHandlers {
+  /** Latest telemetry row for the streaming run. */
+  onTelemetry?(telemetry: AgentChatRoundtripTelemetry): void;
+  /** Latest structured object extracted from a run. */
+  onStructuredObject?(view: AgentChatStructuredObjectView): void;
+  /** Stream/transport error surfaced to the chat. */
+  onError?(error: unknown): void;
+  /** Tri-state backend availability update. */
+  onBackendAvailable?(available: boolean | null): void;
+  /** Demo-only side-channel event (workflow steps, approvals, tool cards, …). */
+  onDemoEvent?(event: AgentChatDemoEvent): void;
+}
+
+/** Optional side-channel surface implemented by transports that feed decaf state. */
+export interface AgentChatSideChannelSource {
+  /** Installs the decaf side-channel handlers (replacing any previous ones). */
+  setSideChannelHandlers(handlers: AgentChatSideChannelHandlers): void;
+}
+
+/**
+ * The SDK transport seam for the agent chat: a `ChatTransport` carrying
+ * {@link AgentChatUIMessage}s, plus the decaf side-channel source. Custom
+ * legacy `AgentChatTransport` implementations are bridged through
+ * {@link AgentChatLegacyChatTransportAdapter}.
+ */
+export interface AgentChatSdkTransport
+  extends ChatTransport<AgentChatUIMessage>,
+    AgentChatSideChannelSource {}
 
 /** Callbacks a transport invokes while streaming a run's envelopes. */
 export interface AgentChatTransportHandlers {

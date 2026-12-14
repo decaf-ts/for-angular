@@ -1,20 +1,24 @@
 <div class="graph-float-controls">
+  <!-- Canvas control cluster: undo / redo / arrange live with the canvas,
+       not with the page's single primary action (§4.1). -->
   <div class="graph-float-controls__group graph-float-controls__group--left">
     <button
       type="button"
-      class="graph-float-btn"
+      class="graph-float-btn graph-float-btn--icon"
       [disabled]="!canUndo()"
       (click)="onUndo()"
       title="Undo (Ctrl/Cmd+Z)"
+      aria-label="Undo"
     >
       &#x21A9;
     </button>
     <button
       type="button"
-      class="graph-float-btn"
+      class="graph-float-btn graph-float-btn--icon"
       [disabled]="!canRedo()"
       (click)="onRedo()"
       title="Redo (Ctrl/Cmd+Shift+Z)"
+      aria-label="Redo"
     >
       &#x21AA;
     </button>
@@ -26,6 +30,68 @@
       title="Auto-arrange graph"
     >
       Arrange
+    </button>
+
+    <span class="graph-float-controls__divider" aria-hidden="true"></span>
+
+    <!-- Canvas zoom + node expansion cluster (P4-10/UI7). Zoom is clamped by
+         the diagram viewport; expand/collapse-all toggles the contextual port
+         detail across every node at once. -->
+    <button
+      type="button"
+      class="graph-float-btn graph-float-btn--icon"
+      [disabled]="!canZoomOut()"
+      (click)="onZoomOut()"
+      title="Zoom out"
+      aria-label="Zoom out"
+    >
+      &minus;
+    </button>
+    <span
+      class="graph-float-zoom-level"
+      role="status"
+      aria-live="polite"
+      [attr.title]="'Zoom ' + zoomPercent() + '%'"
+    >{{ zoomPercent() }}%</span>
+    <button
+      type="button"
+      class="graph-float-btn graph-float-btn--icon"
+      [disabled]="!canZoomIn()"
+      (click)="onZoomIn()"
+      title="Zoom in"
+      aria-label="Zoom in"
+    >
+      +
+    </button>
+    <button
+      type="button"
+      class="graph-float-btn graph-float-btn--canvas"
+      (click)="onZoomToFit()"
+      title="Zoom to fit"
+      aria-label="Zoom to fit"
+    >
+      Fit
+    </button>
+
+    <span class="graph-float-controls__divider" aria-hidden="true"></span>
+
+    <button
+      type="button"
+      class="graph-float-btn graph-float-btn--canvas"
+      (click)="onExpandAllNodes()"
+      title="Expand all nodes"
+      aria-label="Expand all nodes"
+    >
+      Expand all
+    </button>
+    <button
+      type="button"
+      class="graph-float-btn graph-float-btn--canvas"
+      (click)="onCollapseAllNodes()"
+      title="Collapse all nodes"
+      aria-label="Collapse all nodes"
+    >
+      Collapse all
     </button>
   </div>
 
@@ -40,29 +106,6 @@
       </span>
     }
 
-    <div class="graph-float-toggle" title="Auto-Save">
-      <ion-toggle
-        [checked]="autoSaveEnabled()"
-        (ionChange)="onAutoSaveToggle($event)"
-        aria-label="Auto-Save"
-      />
-    </div>
-
-    <button
-      type="button"
-      class="graph-float-btn graph-float-btn--save"
-      [disabled]="saveDisabled()"
-      [attr.aria-disabled]="saveDisabled()"
-      (click)="onSave()"
-      [title]="saveTitle()"
-    >
-      @if (isSaving()) {
-        <ion-spinner name="circular" style="width: 14px; height: 14px;" />
-      } @else {
-        Save
-      }
-    </button>
-
     @if (invalid()) {
       <span
         class="graph-float-btn graph-float-btn--invalid"
@@ -73,16 +116,59 @@
       </span>
     }
 
-    @if (isRunning()) {
+    <!-- Save is a status, not a second filled primary. -->
+    <div class="graph-float-save">
       <button
         type="button"
-        class="graph-float-btn graph-float-btn--cancel"
-        (click)="onCancel()"
-        title="Cancel run"
+        class="graph-float-btn graph-float-btn--save graph-float-btn--status"
+        [disabled]="saveDisabled()"
+        [attr.aria-disabled]="saveDisabled()"
+        (click)="onSave()"
+        [title]="saveTitle()"
       >
-        Cancel
+        @if (isSaving()) {
+          <ion-spinner name="circular" style="width: 14px; height: 14px;" />
+          <span>Saving…</span>
+        } @else {
+          <span>Save</span>
+        }
       </button>
-    }
+      <button
+        type="button"
+        class="graph-float-btn graph-float-btn--save-menu"
+        [attr.aria-expanded]="saveMenuOpen()"
+        aria-haspopup="menu"
+        aria-label="Save options"
+        title="Save options"
+        (click)="toggleSaveMenu()"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </button>
+
+      @if (saveMenuOpen()) {
+        <div class="graph-float-menu" role="menu">
+          <button
+            type="button"
+            class="graph-float-menu__item"
+            role="menuitem"
+            [disabled]="saveDisabled()"
+            (click)="onSaveFromMenu()"
+          >
+            Save now
+          </button>
+          <div class="graph-float-menu__row" role="menuitemcheckbox" [attr.aria-checked]="autoSaveEnabled()">
+            <span>Auto-save</span>
+            <ion-toggle
+              [checked]="autoSaveEnabled()"
+              (ionChange)="onAutoSaveToggle($event)"
+              aria-label="Auto-Save"
+            />
+          </div>
+        </div>
+      }
+    </div>
 
     @if (hasRun() && !isRunning()) {
       <button
@@ -95,17 +181,51 @@
       </button>
     }
 
-    <button
-      type="button"
-      class="graph-float-btn graph-float-btn--run"
-      [class.graph-float-btn--running]="isRunning()"
-      [disabled]="runDisabled()"
-      [attr.aria-disabled]="runDisabled()"
-      [attr.aria-label]="runTitle()"
-      [title]="runTitle()"
-      (click)="onRun()"
-    >
-      {{ isRunning() ? '...' : 'Start' }}
-    </button>
+    @if (canRetryFailedNode()) {
+      <button
+        type="button"
+        class="graph-float-btn graph-float-btn--retry"
+        data-toolbar-retry-failed="true"
+        [disabled]="debugRunning()"
+        [attr.aria-label]="retryFailedLabel()"
+        [title]="retryFailedLabel()"
+        (click)="onRetryFromFailed()"
+      >
+        {{ retryFailedLabel() }}
+      </button>
+    }
+
+    @if (debugError()) {
+      <span
+        class="graph-float-btn graph-float-btn--debug-error"
+        role="alert"
+        [title]="debugError() ?? ''"
+      >
+        {{ debugErrorLabel() }}
+      </span>
+    }
+
+    @if (isRunning()) {
+      <button
+        type="button"
+        class="graph-float-btn graph-float-btn--cancel graph-float-btn--primary"
+        (click)="onCancel()"
+        title="Cancel run"
+      >
+        Cancel
+      </button>
+    } @else {
+      <button
+        type="button"
+        class="graph-float-btn graph-float-btn--run graph-float-btn--primary"
+        [disabled]="runDisabled()"
+        [attr.aria-disabled]="runDisabled()"
+        [attr.aria-label]="runTitle()"
+        [title]="runTitle()"
+        (click)="onRun()"
+      >
+        Start
+      </button>
+    }
   </div>
 </div>

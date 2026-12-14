@@ -23,6 +23,8 @@
  * demo app imports it from `src/theme/variables.scss`).
  */
 
+@use "../../components/graph/tokens/graph-design.tokens";
+
 :root {
   // Surfaces
   --gx-surface: #ffffff;

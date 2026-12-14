@@ -73,10 +73,6 @@ export const routes: Routes = [
     data: { operation: 'read' }
   },
   {
-    path: 'cron-selector',
-    loadComponent: () => import('./pages/cron-selector/cron-selector.page').then(m => m.CronSelectorPage)
-  },
-  {
     path: 'medication-schedule',
     redirectTo: 'medication-schedule/create',
     pathMatch: 'full'
@@ -134,54 +130,14 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/user-request/user-request.page').then( m => m.UserRequestPage)
   },
 
-  // EW
-  {
-    path: 'products',
-    loadComponent: () => import('./pages/products/products.page').then( m => m.ProductsPage)
-  },
-  {
-    path: 'products/:operation',
-    loadComponent: () => import('./pages/products/products.page').then( m => m.ProductsPage)
-  },
-  {
-    path: 'products/:operation/:modelId',
-    loadComponent: () => import('./pages/products/products.page').then( m => m.ProductsPage)
-  },
-  {
-    path: 'batches',
-    loadComponent: () => import('./pages/batches/batches.page').then( m => m.BatchesPage)
-  },
-  {
-    path: 'batches/:operation',
-    loadComponent: () => import('./pages/batches/batches.page').then( m => m.BatchesPage)
-  },
-   {
-    path: 'batches/:operation/:modelId',
-    loadComponent: () => import('./pages/batches/batches.page').then( m => m.BatchesPage)
-  },
-  {
-    path: 'leaflets',
-    loadComponent: () => import('./pages/leaflet/leaflet.page').then( m => m.LeafletPage)
-  },
-  {
-    path: 'leaflets/:operation',
-    loadComponent: () => import('./pages/leaflet/leaflet.page').then( m => m.LeafletPage)
-  },
-  {
-    path: 'leaflets/:operation/:modelId',
-    loadComponent: () => import('./pages/leaflet/leaflet.page').then( m => m.LeafletPage)
-  },
-  {
-    path: 'audit',
-    loadComponent: () => import('./pages/audit/audit.page').then( m => m.AuditPage)
-  },
-  {
-    path: 'account',
-    loadComponent: () => import('./pages/account/account.page').then( m => m.AccountPage)
-  },
+
   {
     path: 'barcode',
     loadComponent: () => import('./pages/barcode/barcode.page').then(m => m.BarcodePage)
+  },
+  {
+    path: 'feature-flags',
+    loadComponent: () => import('./pages/feature-flags/feature-flags.page').then(m => m.FeatureFlagsPage)
   },
   {
     path: 'charts',

@@ -27,7 +27,7 @@ const FACES: FaceExpectation[] = [
     id: 'SplitTextCodeNode',
     title: 'Split',
     accent: '#0d9488',
-    sprite: 'assets/tabler-sprite.svg#tabler-code',
+    sprite: 'assets/tabler-sprite.svg#tabler-tool',
     description: 'Splits the input text by newlines into an array.',
   },
   {
@@ -41,7 +41,7 @@ const FACES: FaceExpectation[] = [
     id: 'ResultLogNode',
     title: 'Log Results',
     accent: '#0d9488',
-    sprite: 'assets/tabler-sprite.svg#tabler-terminal',
+    sprite: 'assets/tabler-sprite.svg#tabler-tool',
     description: '',
   },
 ];

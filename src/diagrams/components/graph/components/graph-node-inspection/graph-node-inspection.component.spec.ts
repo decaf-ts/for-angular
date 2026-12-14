@@ -1,10 +1,11 @@
 /**
  * @module for-angular/graph/components/graph-node-inspection/graph-node-inspection.component.spec
- * @summary SAA-722 node inspection -> I/O viewer wiring.
- * @description Proves the three-pane split view forwards the open node's run
- * payload identity (`runId`, `nodeId`) and the pane field (`inputs` / `outputs`)
- * to each reused `app-graph-io-viewer`, so the viewer can download the full
- * payload for exactly the pane it renders.
+ * @summary SAA-722 / SAA-2603 node inspection — tabbed dock and I/O viewer wiring.
+ * @description Proves the full-height tabbed node inspector (Parameters /
+ * Settings / Docs / Output) forwards the open node's run payload identity
+ * (`runId`, `nodeId`) and the pane field (`inputs` / `outputs`) to each reused
+ * `app-graph-io-viewer`, defaults to Output when a payload exists and to
+ * Parameters when idle, and switches tabs without losing the run panes.
  */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
@@ -118,5 +119,55 @@ describe('GraphNodeInspectionComponent — I/O viewer wiring (SAA-722)', () => {
     const viewers = fixture.debugElement.queryAll(By.directive(GraphIoViewerComponent));
 
     expect(viewers).toHaveLength(0);
+  });
+
+  it('defaults to the Output tab with a payload and switches to Parameters and back', () => {
+    graphInspection.set(succeededPayload());
+    graphInspection.open('code-1');
+
+    const fixture = render('ready');
+    const host = fixture.nativeElement as HTMLElement;
+    const outputTab = host.querySelector('#node-inspection-tab-output') as HTMLButtonElement;
+    const parametersTab = host.querySelector(
+      '#node-inspection-tab-parameters'
+    ) as HTMLButtonElement;
+
+    expect(outputTab.getAttribute('aria-selected')).toBe('true');
+    expect(fixture.debugElement.queryAll(By.directive(GraphIoViewerComponent))).toHaveLength(2);
+
+    parametersTab.click();
+    fixture.detectChanges();
+    expect(parametersTab.getAttribute('aria-selected')).toBe('true');
+    expect(outputTab.getAttribute('aria-selected')).toBe('false');
+    expect(fixture.debugElement.queryAll(By.directive(GraphIoViewerComponent))).toHaveLength(0);
+    expect(host.querySelector('.graph-node-inspection__pane--crud')).not.toBeNull();
+
+    outputTab.click();
+    fixture.detectChanges();
+    expect(outputTab.getAttribute('aria-selected')).toBe('true');
+    expect(fixture.debugElement.queryAll(By.directive(GraphIoViewerComponent))).toHaveLength(2);
+  });
+
+  it('defaults to Parameters while idle and shows the explicit empty state on Output', () => {
+    graphInspection.open('code-1');
+
+    const fixture = render('idle');
+    const host = fixture.nativeElement as HTMLElement;
+    const parametersTab = host.querySelector(
+      '#node-inspection-tab-parameters'
+    ) as HTMLButtonElement;
+    const outputTab = host.querySelector('#node-inspection-tab-output') as HTMLButtonElement;
+
+    expect(parametersTab.getAttribute('aria-selected')).toBe('true');
+    expect(host.querySelector('.graph-node-inspection__pane--crud')).not.toBeNull();
+
+    outputTab.click();
+    fixture.detectChanges();
+    expect(outputTab.getAttribute('aria-selected')).toBe('true');
+    expect(host.querySelector('.graph-node-inspection__output')).not.toBeNull();
+    expect(host.querySelector('.graph-node-inspection__output')?.textContent).toContain(
+      'No run data yet'
+    );
+    expect(fixture.debugElement.queryAll(By.directive(GraphIoViewerComponent))).toHaveLength(0);
   });
 });

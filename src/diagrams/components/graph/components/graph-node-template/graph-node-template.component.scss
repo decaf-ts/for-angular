@@ -57,6 +57,13 @@
   transform: scale(1.03);
 }
 
+/* OD11: the node surface is in the tab order so keyboard users can open it.
+   Give it the shared focus ring instead of relying on the hover lift. */
+.graph-node:focus-visible {
+  outline: var(--gx-focus-ring-width, 2px) solid var(--gx-focus-ring-color, #5b2ecc);
+  outline-offset: var(--gx-focus-ring-offset, 2px);
+}
+
 /* ---- selection / connecting ---- */
 
 .graph-node--selected {
@@ -149,6 +156,94 @@
   filter: grayscale(0.4);
 }
 
+/* ---- disabled node (UI2/P1-11) ---- */
+
+.graph-node--disabled {
+  opacity: 0.55;
+  border-style: dashed;
+  border-color: rgba(148, 163, 184, 0.7);
+  filter: grayscale(0.7);
+}
+
+/* keep the disable/delete actions reachable so the node can be re-enabled */
+.graph-node--disabled .graph-node__actions {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ---- status pill (UI2/P1-11) ---- */
+
+.graph-node__status {
+  position: absolute;
+  top: -0.5rem;
+  left: -0.5rem;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.05rem 0.4rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 0.55rem;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+/* OD11: pair each status label with an icon so meaning is not colour-only.
+   Rendered via CSS so the pill's textContent stays the human label. */
+.graph-node__status::before {
+  font-size: 0.6rem;
+  line-height: 1;
+}
+
+.graph-node__status--running::before {
+  content: '◔';
+}
+
+.graph-node__status--success::before {
+  content: '✓';
+}
+
+.graph-node__status--error::before {
+  content: '✕';
+}
+
+.graph-node__status--skipped::before {
+  content: '⤼';
+}
+
+.graph-node__status--pinned::before {
+  content: '◈';
+}
+
+.graph-node__status--running,
+.graph-node__status--success {
+  background: rgba(34, 197, 94, 0.85);
+  border-color: rgba(34, 197, 94, 0.95);
+  color: #052e16;
+}
+
+.graph-node__status--error {
+  background: rgba(239, 68, 68, 0.9);
+  border-color: rgba(239, 68, 68, 0.95);
+  color: #fff;
+}
+
+.graph-node__status--skipped {
+  background: rgba(148, 163, 184, 0.85);
+  border-color: rgba(148, 163, 184, 0.95);
+  color: #0f172a;
+}
+
+.graph-node__status--pinned {
+  background: rgba(168, 85, 247, 0.9);
+  border-color: rgba(168, 85, 247, 0.95);
+  color: #faf5ff;
+}
+
 /* ---- icon ---- */
 
 .graph-node__icon {
@@ -221,11 +316,22 @@
 
 .graph-node:hover .graph-node__actions {
   opacity: 1;
+  pointer-events: auto;
+}
+
+/* OD11: reachability beyond hover — reveal the cluster when the node or a
+   child control has focus. On touch the selected node additionally reveals it
+   (see the touch media block); only one cluster is ever shown, so the
+   counter-scaled 44x44 buttons never collide with a neighbour's cluster. */
+.graph-node:focus-within .graph-node__actions {
+  opacity: 1;
+  pointer-events: auto;
 }
 
 /* keep actions visible when pinned */
 .graph-node--pinned .graph-node__actions {
   opacity: 1;
+  pointer-events: auto;
 }
 
 .graph-node__btn {
@@ -248,6 +354,19 @@
   font-size: 0.85rem;
 }
 
+.graph-node__btn--disable {
+  border: 1px solid rgba(148, 163, 184, 0.7);
+  background: rgba(15, 23, 42, 0.9);
+  color: #cbd5e1;
+  font-size: 0.55rem;
+}
+
+.graph-node__btn--disabled {
+  border-color: #fca5a5;
+  background: rgba(239, 68, 68, 0.75);
+  color: #fff;
+}
+
 .graph-node__btn--pin {
   border: 1px solid rgba(168, 85, 247, 0.6);
   background: rgba(15, 23, 42, 0.9);
@@ -257,6 +376,41 @@
 .graph-node__btn--pinned {
   background: rgba(168, 85, 247, 0.7);
   border-color: #c4b5fd;
+}
+
+.graph-node__btn:focus-visible {
+  outline: var(--gx-focus-ring-width, 2px) solid var(--gx-focus-ring-color, #5b2ecc);
+  outline-offset: var(--gx-focus-ring-offset, 2px);
+}
+
+/* OD11: on touch/coarse viewports the counter-scaled cluster can be wider than
+   the (fit-zoomed) node, so it is revealed only for the focused/selected node
+   instead of every node at once. That removes the neighbour-overlap that made
+   the buttons partially obscured. */
+@media (max-width: 640px), (pointer: coarse) {
+  .graph-node__actions {
+    /* Hidden clusters must not intercept taps meant for neighbouring nodes. */
+    pointer-events: none;
+    /* OD11 touch targets: the canvas zoom transform scales this cluster down
+       with the graph, so cancel the viewport scale to keep every button a real
+       44x44 screen-pixel target even when fit-to-viewport zooms far out. */
+    transform: scale(var(--graph-canvas-inverse-scale, 1));
+    transform-origin: top right;
+  }
+
+  /* Touch has no hover: reveal the cluster for the focused or selected node so
+     it stays reachable without overlapping a neighbour's counter-scaled box. */
+  .graph-node:focus-within .graph-node__actions,
+  .graph-node--selected .graph-node__actions {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .graph-node__btn {
+    width: var(--gx-touch-target, 44px);
+    height: var(--gx-touch-target, 44px);
+    font-size: 1rem;
+  }
 }
 
 /* ---- ports — evenly distributed along the node's face ---- */
@@ -391,6 +545,26 @@
 
 .graph-node__port--out {
   justify-content: flex-end;
+}
+
+/* P3-01 ghost output ports: read-only placeholders (no connectable handle)
+   keep a repeatable node from looking terminal before its items are configured. */
+.graph-node__port--ghost {
+  cursor: default;
+}
+
+.graph-node__port--ghost .graph-node__port-label {
+  color: #cbd5e1;
+  border-style: dashed;
+  opacity: 0.85;
+}
+
+.graph-node__port-stub {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 999px;
+  border: 1px dashed rgba(148, 163, 184, 0.8);
+  background: transparent;
 }
 
 /* connection ports — colored by category */

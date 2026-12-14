@@ -4,6 +4,7 @@
     [class.graph-node--selected]="isSelected()"
     [class.graph-node--connecting]="isConnecting()"
     [class.graph-node--pinned]="isPinned()"
+    [class.graph-node--disabled]="isDisabled()"
     [class.graph-node--invalid]="isInvalid()"
     [class.graph-node--running]="statusLabel() === 'running'"
     [class.graph-node--blocked]="statusLabel() === 'blocked'"
@@ -14,7 +15,11 @@
     [style.--graph-accent]="node().data.color || '#5b21b6'"
     [style.border-radius.px]="cornerRadiusPx()"
     [attr.data-node-shape]="nodeShape()"
+    tabindex="0"
+    role="group"
+    [attr.aria-label]="nodeAccessibleLabel()"
     (dblclick)="openEditor($event)"
+    (keydown)="onNodeKeydown($event)"
   >
     <div class="graph-node__icon">
       @if (iconSpriteHref(); as spriteHref) {
@@ -30,13 +35,34 @@
 
     <span class="graph-node__name">{{ node().data.title }}</span>
 
+    @if (statusPill().state !== 'idle') {
+      <span
+        class="graph-node__status graph-node__status--{{ statusPill().state }}"
+        role="status"
+        [attr.data-status]="statusPill().state"
+      >{{ statusPill().label }}</span>
+    }
+
     <div class="graph-node__actions">
+      <button
+        type="button"
+        class="graph-node__btn graph-node__btn--disable"
+        [class.graph-node__btn--disabled]="isDisabled()"
+        [attr.aria-pressed]="isDisabled()"
+        [attr.aria-label]="disableLabel()"
+        [attr.title]="disableLabel()"
+        (click)="toggleDisabled($event)"
+        (mousedown)="$event.stopPropagation()"
+      >{{ isDisabled() ? '▶' : '⏸' }}</button>
+
       @if (isPinnable()) {
         <button
           type="button"
           class="graph-node__btn graph-node__btn--pin"
           [class.graph-node__btn--pinned]="isPinned()"
-          title="Pin node"
+          [attr.aria-pressed]="isPinned()"
+          [attr.aria-label]="pinLabel()"
+          [attr.title]="pinLabel()"
           (click)="pinNode($event)"
           (mousedown)="$event.stopPropagation()"
         >&#128204;</button>
@@ -45,7 +71,8 @@
       <button
         type="button"
         class="graph-node__btn graph-node__btn--delete"
-        title="Delete node"
+        [attr.aria-label]="deleteLabel()"
+        [attr.title]="deleteLabel()"
         (click)="deleteNode($event)"
         (mousedown)="$event.stopPropagation()"
       >&times;</button>
@@ -55,7 +82,7 @@
       @for (port of inputPorts(); track port.path || port.property) {
         <div
           class="graph-node__port graph-node__port--in"
-          [class.graph-node__port--connected]="connectedPortIds().has(port.path || port.property)"
+          [class.graph-node__port--connected]="connectedPortIds().has(canvasPortId(port))"
           [class.graph-node__port--default]="isDefaultPort(port)"
           [class.graph-node__port--required]="port.required === true"
           [class.graph-node__port--value-bound]="portBindingMode(port) === 'value'"
@@ -64,7 +91,7 @@
           @if (portValueBadge(port); as valueBadge) {
             <span class="graph-node__port-value">{{ valueBadge }}</span>
           }
-          <ng-diagram-port [id]="port.path || port.property" type="target" side="left" />
+          <ng-diagram-port [id]="canvasPortId(port)" type="target" side="left" />
         </div>
       }
     </div>
@@ -73,11 +100,17 @@
       @for (port of outputPorts(); track port.path || port.property) {
         <div
           class="graph-node__port graph-node__port--out"
-          [class.graph-node__port--connected]="connectedPortIds().has(port.path || port.property)"
+          [class.graph-node__port--connected]="connectedPortIds().has(canvasPortId(port))"
           [class.graph-node__port--default]="isDefaultPort(port)"
           [class.graph-node__port--required]="port.required === true"
+          [class.graph-node__port--ghost]="isGhostPort(port)"
+          [attr.data-ghost-port]="isGhostPort(port) ? 'true' : null"
         >
-          <ng-diagram-port [id]="port.path || port.property" type="source" side="right" />
+          @if (isGhostPort(port)) {
+            <span class="graph-node__port-stub" aria-hidden="true"></span>
+          } @else {
+            <ng-diagram-port [id]="canvasPortId(port)" type="source" side="right" />
+          }
           <span class="graph-node__port-label">{{ port.label || port.property }}</span>
         </div>
       }
@@ -91,10 +124,10 @@
           @for (port of group.ports; track port.path || port.property) {
             <div
               class="graph-node__port graph-node__port--connection"
-              [class.graph-node__port--connected]="connectedPortIds().has(port.path || port.property)"
+              [class.graph-node__port--connected]="connectedPortIds().has(canvasPortId(port))"
               [style.--connection-color]="connectionColor(port.graph?.category)"
             >
-              <ng-diagram-port [id]="port.path || port.property" type="target" [side]="connectionPortSide(port)" />
+              <ng-diagram-port [id]="canvasPortId(port)" type="target" [side]="connectionPortSide(port)" />
               <span class="graph-node__port-label">{{ port.graph?.category || port.label || port.property }}</span>
             </div>
           }

@@ -18,7 +18,7 @@ import {
   addPaletteNode,
 } from './helpers';
 
-const UNTIL = 'core-loop-until-GraphUntilLoopNode';
+const UNTIL = 'core-loop-until-Until-loop';
 
 test.describe('Graph — port visibility & boundary rendering (D2/G3-05..09)', () => {
   test.setTimeout(180_000);
@@ -41,7 +41,7 @@ test.describe('Graph — port visibility & boundary rendering (D2/G3-05..09)', (
       ['GraphForeachLoopNode', 'out', 'item'],
       ['GraphForeachLoopNode', 'out', 'completed'],
       ['ResultLogNode', 'in', 'value'],
-      ['ResultLogNode', 'out', 'value'],
+      ['ResultLogNode', 'out', 'value__out'],
       ['input-count', 'out', 'value'],
       ['input-text', 'out', 'value'],
     ];
@@ -51,13 +51,16 @@ test.describe('Graph — port visibility & boundary rendering (D2/G3-05..09)', (
     }
   });
 
-  test('required input port stays visible while unconnected (G3-06)', async ({ page }) => {
-    await addPaletteNode(page, 'GraphUntilLoopNode');
+  test('manifest input port stays visible while unconnected (G3-06)', async ({ page }) => {
+    await addPaletteNode(page, 'Until loop');
     await expect.poll(() => getNodePorts(page, UNTIL, 'in')).toContain('state');
     expect(await isPortConnected(page, UNTIL, 'state')).toBe(false);
 
+    // The until `state` input carries no `required` flag in the live catalogue;
+    // it renders because it is a manifest-declared input port (G3-06 visibility).
     const state = (await getRenderedPorts(page, UNTIL, 'in')).find(p => p.id === 'state');
-    expect(state?.classes).toContain('graph-node__port--required');
+    expect(state, 'until state input port').toBeDefined();
+    expect(state?.classes).not.toContain('graph-node__port--connected');
   });
 
   test('multi-output ports distribute vertically (D2)', async ({ page }) => {

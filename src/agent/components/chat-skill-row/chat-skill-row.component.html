@@ -1,0 +1,48 @@
+<section class="chat-skill-row" [attr.data-state]="view().state">
+  <button
+    type="button"
+    class="chat-skill-row__trigger"
+    [attr.aria-expanded]="view().expandable ? expanded() : null"
+    [attr.aria-controls]="view().expandable ? contentId : null"
+    [attr.disabled]="view().expandable ? null : ''"
+    (click)="onTrigger()"
+  >
+    <ngx-decaf-chat-icon name="sparkles" [size]="15" />
+    <span class="chat-skill-row__label">
+      {{ "agent.chat.skill.title" | translateFallback: "Skill" }}
+    </span>
+    <span class="chat-skill-row__separator" aria-hidden="true">·</span>
+    <span class="chat-skill-row__name" [class.chat-skill-row__name--running]="running()">
+      {{ view().title }}
+    </span>
+    <span class="chat-skill-row__status" [attr.aria-hidden]="view().state === 'ok' ? 'true' : null">
+      <ngx-decaf-chat-icon [name]="statusIcon()" [size]="13" />
+      <span class="chat-skill-row__state">
+        {{ ("agent.chat.skill.state." + view().state) | translateFallback: view().state }}
+      </span>
+    </span>
+    @if (view().expandable) {
+      <ngx-decaf-chat-icon
+        class="chat-skill-row__chevron"
+        [name]="expanded() ? 'chevron-up' : 'chevron-down'"
+        [size]="15"
+      />
+    }
+  </button>
+
+  @if (view().errorSummary) {
+    <p class="chat-skill-row__error" role="alert">{{ view().errorSummary }}</p>
+  }
+
+  @if (expanded() && view().expandable) {
+    <div
+      class="chat-skill-row__instructions"
+      [id]="contentId"
+      role="region"
+      [attr.aria-label]="'agent.chat.skill.instructions' | translateFallback: 'Skill instructions'"
+      [attr.data-state]="view().state"
+    >
+      <pre class="chat-skill-row__body">{{ view().instructions }}</pre>
+    </div>
+  }
+</section>

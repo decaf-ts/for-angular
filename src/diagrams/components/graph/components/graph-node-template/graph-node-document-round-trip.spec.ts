@@ -18,6 +18,7 @@ import type {
 import { NgDiagramModelService, NgDiagramService } from 'ng-diagram';
 
 import { GraphNodeCatalogService } from '../../catalog/GraphNodeCatalogService';
+import { GRAPH_BUILT_IN_NODE_MANIFEST_SNAPSHOT } from '../../catalog/GraphNodeManifestSnapshot';
 import { GraphWorkflowDocumentStore } from '../../document/GraphWorkflowDocumentStore';
 import { graphExecutionState } from '../../execution/GraphExecutionStateService';
 import { graphInspection } from '../../execution/GraphInspectionStore';
@@ -57,7 +58,8 @@ interface Mounted {
 function mountNodeTemplate(
   nodeId: string,
   kind: string,
-  display: { width: number; height: number }
+  display: { width: number; height: number },
+  manifest?: { dynamicPorts?: unknown }
 ): Mounted & { store: GraphWorkflowDocumentStore } {
   const node = {
     id: nodeId,
@@ -92,7 +94,7 @@ function mountNodeTemplate(
         {
           provide: GraphNodeCatalogService,
           useValue: {
-            get: () => ({ parameters: [], display }),
+            get: () => ({ parameters: [], display, ...(manifest ?? {}) }),
             status: () => 'ready',
             failure: () => null,
             reader: () => ({ all: () => [], get: () => undefined, resolve: () => undefined }),
@@ -273,5 +275,37 @@ describe('GraphNodeTemplateComponent — editor result round-trip into the docum
       ?.parameters as Record<string, unknown>;
     expect(emptyParameters['cases']).toEqual([]);
     expect(emptyParameters['hasDefault']).toBe(false);
+  });
+
+  it('projects a read-only ghost case port for a switch cleared to zero cases (P3-09)', () => {
+    const switchManifest = GRAPH_BUILT_IN_NODE_MANIFEST_SNAPSHOT.find(
+      (manifest) => manifest.kind === 'core.flow.switch'
+    );
+    if (!switchManifest) throw new Error('switch manifest missing from the snapshot');
+
+    const { component, updatedNodes, store } = mountNodeTemplate(
+      'switch-1',
+      'core.flow.switch',
+      SWITCH_DISPLAY,
+      { dynamicPorts: switchManifest.dynamicPorts }
+    );
+    store.initialize(documentOf(nodeInstanceOf('switch-1', 'core.flow.switch')));
+    const nodeInstance = store.document()!.nodes[0];
+
+    callPrivate(component, 'applySwitchEditResult', {
+      nodeId: 'switch-1',
+      values: {},
+      portModes: {},
+      outputSplits: [],
+      switchMetadata: { defaultPort: 'default', hasDefault: false, cases: [] },
+      autoCreateDefaultNode: false,
+    } satisfies GraphSwitchEditResult, nodeInstance);
+
+    const canvasNode = updatedNodes[0] as {
+      data: { ports: { property: string; direction: string; graph?: { handle?: string } }[] };
+    };
+    const ghost = canvasNode.data.ports.find((port) => port.direction === 'output');
+    expect(ghost?.property).toBe('case');
+    expect(ghost?.graph?.handle).toBe('__graph_dynamic_ghost__');
   });
 });

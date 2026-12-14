@@ -222,13 +222,13 @@ describe('CrudFieldComponent', () => {
 
       const errorEl = fixture.nativeElement.querySelector('.dcf-input-error');
       expect(errorEl).not.toBeNull();
-      expect(errorEl.getAttribute('id')).toBe(`${component.path}-error`);
+      expect(errorEl.getAttribute('id')).toBe(component.errorId);
       expect(errorEl.getAttribute('role')).toBe('alert');
 
       const control = fixture.nativeElement.querySelector(c.selector);
       expect(control).not.toBeNull();
       expect(control.getAttribute('aria-invalid')).toBe('true');
-      expect(control.getAttribute('aria-describedby')).toBe(`${component.path}-error`);
+      expect(control.getAttribute('aria-describedby')).toBe(errorEl.getAttribute('id'));
     }
   });
 
@@ -313,19 +313,21 @@ describe('CrudFieldComponent', () => {
 
       const group = fixture.nativeElement.querySelector(c.groupSelector);
       expect(group).not.toBeNull();
-      expect(group.getAttribute('aria-labelledby')).toBe(`${component.path}-label`);
       if (c.type === 'checkbox') {
         expect(group.getAttribute('role')).toBe('group');
       }
 
       const label = fixture.nativeElement.querySelector(c.labelSelector);
       expect(label).not.toBeNull();
-      expect(label.getAttribute('id')).toBe(`${component.path}-label`);
+      expect(label.getAttribute('id')).toBe(component.labelId);
+      expect(group.getAttribute('aria-labelledby')).toBe(label.getAttribute('id'));
 
       const items = Array.from(fixture.nativeElement.querySelectorAll(c.itemSelector)) as HTMLElement[];
       expect(items.length).toBe(3);
-      items.forEach((item, index) => {
-        expect(item.getAttribute('id')).toBe(`${component.path}-${index}`);
+      const ids = items.map((item) => item.getAttribute('id'));
+      expect(new Set(ids).size).toBe(3);
+      ids.forEach((id, index) => {
+        expect(id).toBe(`${component.uid}-${component.name}-${index}`);
       });
     }
   });
@@ -529,6 +531,60 @@ describe('CrudFieldComponent', () => {
     const input = fixture.nativeElement.querySelector('ion-input');
     expect(component.formGroup.disabled).toBeTruthy();
     expect(input.disabled).toBeTruthy();
+  });
+
+  // Contract v2: rendering reads the engine-resolved `visibility.hidden` input,
+  // never the authored `hidden` union. `ngOnInit` must not rewrite authored
+  // metadata (the SAA-3049 array -> boolean mutation is gone).
+  it('hides the rendered field from the resolved visibility input and preserves authored hidden', () => {
+    const authored: any = [OperationKeys.CREATE];
+    component.hidden = authored;
+    component.visibility = { hidden: true };
+    fixture.detectChanges();
+
+    expect(component.isHidden).toBe(true);
+    // Authored metadata is left verbatim: same reference, same array shape.
+    expect(component.hidden).toBe(authored);
+    expect(component.hidden).toEqual([OperationKeys.CREATE]);
+
+    const input = fixture.nativeElement.querySelector('ion-input');
+    expect(input).toBeTruthy();
+    expect(input.hidden).toBe(true);
+  });
+
+  it('shows the rendered field when resolved visibility.hidden is false, regardless of authored hidden', () => {
+    const authored: any = [OperationKeys.CREATE];
+    component.hidden = authored;
+    component.visibility = { hidden: false };
+    fixture.detectChanges();
+
+    expect(component.isHidden).toBe(false);
+    expect(component.hidden).toBe(authored);
+    expect(component.hidden).toEqual([OperationKeys.CREATE]);
+
+    const input = fixture.nativeElement.querySelector('ion-input');
+    expect(input).toBeTruthy();
+    expect(input.hidden).toBe(false);
+  });
+
+  it('defaults to visible when visibility is undefined and never rewrites authored hidden', () => {
+    const authored: any = [OperationKeys.CREATE];
+    component.hidden = authored;
+    component.visibility = undefined;
+    fixture.detectChanges();
+
+    expect(component.isHidden).toBe(false);
+    expect(component.hidden).toBe(authored);
+    expect(component.hidden).toEqual([OperationKeys.CREATE]);
+  });
+
+  it('ignores a plain boolean authored hidden when visibility is absent', () => {
+    component.hidden = true;
+    component.visibility = undefined;
+    fixture.detectChanges();
+
+    expect(component.isHidden).toBe(false);
+    expect(component.hidden).toBe(true);
   });
 });
 

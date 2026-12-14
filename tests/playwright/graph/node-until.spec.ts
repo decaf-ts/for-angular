@@ -14,13 +14,13 @@ import {
  * cutover's only node-creation path) and asserts the Loop contract against it.
  * Palette-added ids follow `GraphNodePaletteFactory` (kind slug + display name).
  */
-const UNTIL = 'core-loop-until-GraphUntilLoopNode';
+const UNTIL = 'core-loop-until-Until-loop';
 
 async function addUntilNode(page: Page): Promise<void> {
   await page.locator('button.graph-renderer__palette-btn').click();
   const entry = page
     .locator('.graph-renderer__palette-item')
-    .filter({ hasText: 'GraphUntilLoopNode' })
+    .filter({ hasText: 'Until loop' })
     .first();
   await expect(entry).toBeVisible();
   await entry.click();
@@ -39,7 +39,7 @@ test.describe('GraphUntilLoopNode (core.loop.until), palette-added', () => {
   test('renders with the manifest display name', async ({ page }) => {
     const article = getNodeArticle(page, UNTIL);
     await expect(article).toBeVisible();
-    await expect(article.locator('.graph-node__name')).toHaveText('GraphUntilLoopNode');
+    await expect(article.locator('.graph-node__name')).toHaveText('Until loop');
   });
 
   test('has the Loop category accent colour (#eab308)', async ({ page }) => {
@@ -62,9 +62,11 @@ test.describe('GraphUntilLoopNode (core.loop.until), palette-added', () => {
     expect(await isPortConnected(page, UNTIL, 'state')).toBe(false);
   });
 
-  test('required output port stateOut is visible (D2/G3-05)', async ({ page }) => {
+  test('manifest output ports state, iterations and body are visible (D2/G3-05)', async ({ page }) => {
     const outputs = await getNodePorts(page, UNTIL, 'out');
-    expect(outputs).toContain('stateOut');
+    expect(outputs).toContain('state__out');
+    expect(outputs).toContain('iterations');
+    expect(outputs).toContain('body');
   });
 
   test('required input port state stays visible while unconnected (D2/G3-06)', async ({ page }) => {

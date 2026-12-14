@@ -45,6 +45,7 @@ import type {
 } from '@decaf-ts/as-graph/shared';
 import type {
   GraphBoundaryNodeData,
+  GraphCanvasPortDefinition,
   GraphRendererNodeData,
 } from '../types';
 import type { GraphNodeManifestReader } from '../catalog/GraphNodeCatalogReader';
@@ -68,6 +69,7 @@ import {
   type NgDiagramMutation,
 } from './GraphDocumentMutation';
 import { graphDocumentCommandsFromDiagramMutation, graphEngineEdgeIdOf } from './GraphDiagramMutationTranslator';
+import { graphCanvasPortIdOfHandle, graphCanvasPortIdOfNodeHandle } from './GraphCanvasPortIds';
 import { graphLoopBodyOrderOf, graphLoopEntryPortOf, isGraphLoopKind } from './LoopChainRepair';
 import { graphManifestPortZoneOf } from '../port-zones';
 
@@ -112,6 +114,15 @@ const GRAPH_OUTPUT_BOUNDARY_TEMPLATE_KEY = 'value';
  * handle, and workflow-output edges are projected instead of dropped.
  */
 const GRAPH_OUTPUT_BOUNDARY_X = 980;
+
+/**
+ * Minimum horizontal gap between the right edge of the laid-out member graph and
+ * the workflow-output badge. D2/SAA-2988: the badge used to be pinned at a fixed
+ * world x (980) which collided with the flattened Foreach body nodes; deriving
+ * the default x from the members' actual right edge keeps the badge draggable
+ * (and out from behind a node) for both the first paint and post-Arrange.
+ */
+const GRAPH_OUTPUT_BOUNDARY_GAP = 120;
 
 /**
  * Legacy-compatible view of the projected canvas node data.
@@ -175,6 +186,48 @@ function positionOf(node: GraphNodeInstance, index: number): { x: number; y: num
   };
 }
 
+/**
+ * Rightmost world-space x of the projected member nodes, mirroring the member
+ * projection's index/skip order exactly. Used to place the workflow-output badge
+ * after the laid-out graph (D2/SAA-2988) instead of at a fixed x that can collide
+ * with a member node (the flattened Foreach body).
+ */
+function graphMemberRightEdgeOf(
+  document: GraphWorkflowDocument,
+  catalogue: GraphNodeManifestReader,
+  projectedBoundaryIds: ReadonlySet<string>
+): number {
+  let right = Number.NEGATIVE_INFINITY;
+  let index = 0;
+  for (const node of document.nodes) {
+    if (isGraphNodeGhost(node) || projectedBoundaryIds.has(node.id)) continue;
+    const manifest = catalogue.get(node.kind);
+    if (!manifest) continue;
+    const position = positionOf(node, index);
+    const size = nodeUiSizeOf(node, catalogue.resolve(node));
+    right = Math.max(right, position.x + size.width);
+    index += 1;
+  }
+  return Number.isFinite(right) ? right : 0;
+}
+
+/**
+ * Default world-space x for the workflow-output badge: after the laid-out member
+ * graph, never before the historical fixed column. Keeps the badge clear of the
+ * nodes so it stays draggable (D2/SAA-2988). An explicit
+ * `document.ui.boundaryPositions` entry still wins at the call site.
+ */
+function graphOutputBoundaryXOf(
+  document: GraphWorkflowDocument,
+  catalogue: GraphNodeManifestReader,
+  projectedBoundaryIds: ReadonlySet<string>
+): number {
+  const memberRight = graphMemberRightEdgeOf(document, catalogue, projectedBoundaryIds);
+  if (memberRight <= 0) return GRAPH_OUTPUT_BOUNDARY_X;
+  return Math.max(GRAPH_OUTPUT_BOUNDARY_X, memberRight + GRAPH_OUTPUT_BOUNDARY_GAP);
+}
+
+
 function portDirectionOf(port: GraphPortManifest): PortDirection {
   switch (port.direction) {
     case 'output':
@@ -207,12 +260,18 @@ function portSchemaTypeOf(schema: GraphValueSchema | undefined): string | undefi
  * existing ng-diagram node templates keep rendering documents. Static ports carry the
  * legacy `connectionRules` DSL (checked on the canvas, never the security gate);
  * dynamic ports stay rules-free (always visible, like the legacy switch case ports).
+ *
+ * @param port - The resolved manifest port to project.
+ * @param dynamic - Whether the port is dynamic (runtime) rather than a static manifest port.
+ * @param canvasId - Canvas-only handle to carry when it differs from the document port id (colliding output handles).
+ * @returns The canvas-facing port definition, including `canvasId` when one was supplied.
  */
 export function graphCanvasPortDefinitionOf(
   port: GraphPortManifest,
-  dynamic = false
-): GraphPortDefinition {
-  const definition: GraphPortDefinition = {
+  dynamic = false,
+  canvasId?: string
+): GraphCanvasPortDefinition {
+  const definition: GraphCanvasPortDefinition = {
     property: port.id,
     path: port.id,
     direction: portDirectionOf(port),
@@ -221,6 +280,7 @@ export function graphCanvasPortDefinitionOf(
     required: port.required === true,
     hidden: port.hidden === true,
   };
+  if (canvasId && canvasId !== port.id) definition.canvasId = canvasId;
   // Mastra agent port zones (SAA-836 M1/U1): category, handle and zone are
   // manifest-authoritative connection placement metadata. The canvas carries
   // them on the legacy `graph` block so the node template can render zoned
@@ -396,16 +456,23 @@ function switchPortSurfaceResolvedOf(
 function dataPortsOf(
   node: GraphNodeInstance,
   resolved: GraphResolvedNodeManifest
-): GraphPortDefinition[] {
+): GraphCanvasPortDefinition[] {
   if (node.kind === 'graph.ghost') return [];
   const staticIds = new Set<string>();
   for (const list of [resolved.inputs, resolved.outputs, resolved.connections ?? []]) {
     for (const port of list) staticIds.add(port.id);
   }
-  const ports: GraphPortDefinition[] = [];
+  const ports: GraphCanvasPortDefinition[] = [];
   for (const list of [resolved.inputs, resolved.outputs, resolved.connections ?? []]) {
     for (const port of list) {
-      ports.push(graphCanvasPortDefinitionOf(port, !staticIds.has(port.id)));
+      const side =
+        port.direction === 'output'
+          ? 'source'
+          : port.direction === 'connection'
+            ? 'connection'
+            : 'target';
+      const canvasId = graphCanvasPortIdOfHandle(resolved, port.id, side);
+      ports.push(graphCanvasPortDefinitionOf(port, !staticIds.has(port.id), canvasId));
     }
   }
   return ports;
@@ -559,8 +626,20 @@ function canvasNodeIdFromEndpoint(
   return node ? node.id : undefined;
 }
 
-function canvasConnectionPortOf(endpoint: GraphEndpoint): string {
-  return endpoint.scope === 'workflow' ? 'value' : graphEndpointPortOf(endpoint);
+function canvasConnectionPortOf(
+  endpoint: GraphEndpoint,
+  document: GraphWorkflowDocument,
+  catalogue: GraphNodeManifestReader,
+  side: 'source' | 'target'
+): string {
+  if (endpoint.scope === 'workflow') return 'value';
+  return graphCanvasPortIdOfNodeHandle(
+    document,
+    catalogue,
+    endpoint.nodeId,
+    graphEndpointPortOf(endpoint),
+    side
+  );
 }
 
 /**
@@ -624,6 +703,9 @@ export function graphWorkflowDocumentCanvasModelOf(
   // boundary keeps its position across re-projections (and its connection).
   const boundaryPositions =
     (document.ui?.['boundaryPositions'] as Record<string, { x: number; y: number }> | undefined) ?? {};
+  // D2/SAA-2988: derive the default output-badge column from the members' own
+  // laid-out right edge so it can never sit behind the flattened Foreach body.
+  const outputBoundaryX = graphOutputBoundaryXOf(document, catalogue, projectedBoundaryIds);
 
   // Workflow input boundary nodes (one per input port; legacy 'value' template).
   let boundaryIndex = 0;
@@ -683,7 +765,7 @@ export function graphWorkflowDocumentCanvasModelOf(
     const boundaryNode = {
       id: boundaryId,
       type: GRAPH_OUTPUT_BOUNDARY_TEMPLATE_KEY,
-      position: boundaryPositions[boundaryId] ?? { x: GRAPH_OUTPUT_BOUNDARY_X, y: 120 + outputBoundaryIndex * 120 },
+      position: boundaryPositions[boundaryId] ?? { x: outputBoundaryX, y: 120 + outputBoundaryIndex * 120 },
       size: { width: 72, height: 32 },
       resizable: false,
       rotatable: false,
@@ -759,8 +841,8 @@ export function graphWorkflowDocumentCanvasModelOf(
       type: 'graph-edge',
       source: sourceId,
       target: targetId,
-      sourcePort: canvasConnectionPortOf(edge.source),
-      targetPort: canvasConnectionPortOf(edge.target),
+      sourcePort: canvasConnectionPortOf(edge.source, document, catalogue, 'source'),
+      targetPort: canvasConnectionPortOf(edge.target, document, catalogue, 'target'),
       data: graphCanvasEdgeDataOf(edge),
     } as Edge;
     edges.push(canvasEdge);

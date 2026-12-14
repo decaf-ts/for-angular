@@ -82,6 +82,28 @@ export class NgxFormService {
   private static formRegistry: Map<string, FormParent> = new Map<string, FormParent>();
 
   /**
+   * @description Resolves whether a field must be excluded from form participation.
+   * @summary Contract v2: the rendering engine resolves visibility once into
+   * `props.visibility.hidden`. A field whose resolved `hidden` is `true` (on itself or
+   * an ancestor) is kept in the render tree but does not register a form control, run
+   * validation, or submit. Setting the explicit `includeHidden: true` opt-in on the
+   * field or its parent restores participation for that subtree. Authored `props.hidden`
+   * metadata is never consulted here.
+   * @param {Partial<IFormComponentProperties>} [props] - Field properties.
+   * @param {Partial<IFormComponentProperties>} [parentProps] - Inherited parent properties.
+   * @return {boolean} `true` when the field must be skipped by the form service.
+   * @private
+   * @static
+   */
+  private static resolvesHidden(
+    props: Partial<IFormComponentProperties> = {},
+    parentProps: Partial<IFormComponentProperties> = {}
+  ): boolean {
+    if (props?.['includeHidden'] === true || parentProps?.['includeHidden'] === true) return false;
+    return props?.['visibility']?.['hidden'] === true || parentProps?.['visibility']?.['hidden'] === true;
+  }
+
+  /**
    * @description Creates a new form group or form array with the specified identifier.
    * @summary Generates a FormGroup or FormArray based on the provided parameters. If formArray is true,
    * creates a FormArray; otherwise creates a FormGroup. The form can optionally be registered in the
@@ -433,6 +455,7 @@ export class NgxFormService {
     parentProps: Partial<IFormComponentProperties> = {},
     index: number = 0
   ): FormParent {
+    if (this.resolvesHidden(componentProps, parentProps)) return formGroup;
     const isMultiple = parentProps?.['multiple'] || parentProps?.['type'] === 'Array' || false;
     const { name, childOf } = componentProps;
     if (isMultiple) componentProps['pk'] = componentProps['pk'] || parentProps?.['pk'] || '';
@@ -521,10 +544,13 @@ export class NgxFormService {
    * @description Creates a form from UI model metadata children.
    * @summary Generates a FormGroup from an array of UIModelMetadata objects, extracting component
    * properties and creating appropriate form controls. This method is specifically designed to work
-   * with the UI decorator system and provides automatic form generation from metadata.
+   * with the UI decorator system and provides automatic form generation from metadata. Contract v2:
+   * each child carries the engine-resolved `props.visibility.hidden`, which `resolvesHidden` reads
+   * directly to skip hidden fields; no authored `hidden` metadata is re-evaluated here.
    * @param {string} id - Unique identifier for the form
    * @param {boolean} [registry=false] - Whether to register the created form in the global registry
    * @param {UIModelMetadata[]} [children] - Array of UI model metadata objects to create controls from
+   * @param {Partial<IFormComponentProperties>} [parentProps] - Inherited parent properties; a hidden definition passed here is skipped unless the `includeHidden` opt-in is set
    * @return {FormGroup} The created FormGroup with controls for each child metadata
    * @mermaid
    * sequenceDiagram
@@ -543,11 +569,11 @@ export class NgxFormService {
    *   NFS-->>C: Return FormGroup
    * @static
    */
-  static createFormFromChildren(id: string, registry: boolean = false, children?: UIModelMetadata[]): FormGroup {
+  static createFormFromChildren(id: string, registry: boolean = false, children?: UIModelMetadata[], parentProps?: Partial<IFormComponentProperties>): FormGroup {
     const form = new FormGroup({});
     if (children?.length)
       children.forEach((child) => {
-        this.addFormControl(form, child.props as IFormComponentProperties);
+        this.addFormControl(form, child.props as IFormComponentProperties, parentProps);
       });
     if (registry) this.addRegistry(id, form);
     return form;
@@ -665,6 +691,8 @@ export class NgxFormService {
    * @summary Extracts and processes the data from a FormGroup, handling different input types and nested form groups.
    * Performs type conversion for various HTML5 input types, validates nested controls, and manages
    * multiple control scenarios. Automatically enables all group controls after data extraction.
+   * Controls skipped by {@link NgxFormService.resolvesHidden} (hidden and not opted in via
+   * `includeHidden`) are omitted from the result.
    * @param {FormGroup} formGroup - The FormGroup to extract data from
    * @return {Record<string, unknown>} An object containing the processed form data with proper type conversions
    * @mermaid
@@ -704,6 +732,7 @@ export class NgxFormService {
     for (const key in formGroup.controls) {
       const control = formGroup.controls[key];
       const props = NgxFormService.getPropsFromControl(control as FormControl | FormArray);
+      if (NgxFormService.resolvesHidden(props)) continue;
       if (!(control instanceof FormControl)) {
         if (control.disabled) {
           if (control instanceof FormGroup) {
@@ -755,7 +784,10 @@ export class NgxFormService {
             value = typeof value === Primitives.STRING ? dateFromString(value) : value;
             break;
           default:
-            value = !isNaN(value) ? value : escapeHtml(value)?.trim();
+            // R2-10: save raw values — escaping belongs at render boundaries (sanitizers there
+            // already protect every sink). TODO: talk with Tiago about this.
+            // value = !isNaN(value) ? value : escapeHtml(value)?.trim();
+            value = typeof value === 'string' ? value.trim() : value;
         }
       } else {
         if (props['type'] === HTML5InputTypes.CHECKBOX) {
@@ -788,6 +820,8 @@ export class NgxFormService {
    * @summary Recursively validates all fields in a form control or form group, marking them as touched and dirty.
    * Performs comprehensive validation including uniqueness checks for primary keys in FormArray scenarios.
    * This method ensures all validation rules are applied and form state is properly updated.
+   * Controls skipped by {@link NgxFormService.resolvesHidden} (hidden and not opted in via
+   * `includeHidden`) are treated as valid and left untouched.
    * @param {AbstractControl} control - The control or form group to validate
    * @param {string} [pk] - Optional primary key field name for uniqueness validation
    * @param {string} [path] - The path to the control within the form for error reporting
@@ -833,6 +867,9 @@ export class NgxFormService {
 
     const isAllowed = [FormArray, FormGroup, FormControl].some((type) => control instanceof type);
     if (!isAllowed) throw new Error(`Unknown control type at: ${path || 'root'}`);
+
+    const controlProps = NgxFormService.getPropsFromControl(control as FormControl | FormArray | FormGroup);
+    if (NgxFormService.resolvesHidden(controlProps)) return true;
 
     control.markAsTouched();
     control.markAsDirty();

@@ -73,6 +73,7 @@ interface GraphRunResultBody {
 }
 
 interface GraphRunResult {
+  runId?: string;
   status?: string;
   result?: GraphRunResultBody;
   events?: GraphRunEvent[];
@@ -125,6 +126,32 @@ async function runDocument(
   expect(created.runId).toBeTruthy();
   return waitForTerminalRun(request, created.runId);
 }
+/**
+ * Reads the run's event stream (the SSE transport the frontend consumes).
+ * The stored run result no longer persists the event log, so R4-2 must read
+ * the authoritative `eventsUrl` stream and parse its `data:` frames.
+ */
+async function fetchRunEvents(
+  request: APIRequestContext,
+  runId: string
+): Promise<GraphRunEvent[]> {
+  const response = await request.get(`${BACKEND_URL}/graph/runs/${runId}/events`);
+  expect(response.ok(), await response.text()).toBeTruthy();
+  const body = await response.text();
+  const events: GraphRunEvent[] = [];
+  for (const block of body.split('\n\n')) {
+    for (const line of block.split('\n')) {
+      if (!line.startsWith('data: ')) continue;
+      try {
+        events.push(JSON.parse(line.slice(6)) as GraphRunEvent);
+      } catch {
+        // Ignore non-JSON keepalive/comment frames.
+      }
+    }
+  }
+  return events;
+}
+
 
 test.describe('real backend text pipeline (DECAF-50 R2)', () => {
   test('validates and executes the hydrated demo document', async ({ request }) => {
@@ -217,7 +244,7 @@ test.describe('real backend text pipeline (DECAF-50 R2)', () => {
       expect(nodeResults[nodeId]?.status, `${nodeId} ran`).toBe('succeeded');
     }
 
-    const events = run.result?.events ?? run.events ?? [];
+    const events = await fetchRunEvents(request, run.runId ?? '');
     const logEvents = events.filter((event) => event.type === 'graph.run.log');
     expect(logEvents.length).toBeGreaterThan(0);
     expect(

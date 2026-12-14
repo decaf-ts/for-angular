@@ -15,6 +15,7 @@ import {
   type ModelAdapter,
 } from 'ng-diagram';
 import { GraphNodeCatalogService } from 'src/diagrams/components/graph/catalog/GraphNodeCatalogService';
+import { GRAPH_DYNAMIC_GHOST_HANDLE } from 'src/diagrams/components/graph/catalog/GraphNodeResolution';
 import { GraphNodeTemplateComponent } from 'src/diagrams/components/graph/components/graph-node-template/graph-node-template.component';
 import { GraphWorkflowDocumentStore } from 'src/diagrams/components/graph/document/GraphWorkflowDocumentStore';
 import { graphExecutionState } from 'src/diagrams/components/graph/execution/GraphExecutionStateService';
@@ -257,7 +258,7 @@ export const switchNodeWithCases: Story = {
     nodeData: nodeDataOf({
       title: 'Switch',
       description: 'Routes the input to the first matching case',
-      kind: 'core.utility.code',
+      kind: 'core.flow.switch',
       ports: [
         { property: 'value', name: 'Value', label: 'Value', direction: PortDirection.INPUT, type: 'text', required: true, hidden: false },
         { property: 'case_a', name: 'Case A', label: 'Case A', direction: PortDirection.OUTPUT, required: false, hidden: false, path: 'case_a' },
@@ -281,7 +282,7 @@ export const switchNodeNoDefault: Story = {
     nodeData: nodeDataOf({
       title: 'Switch',
       description: 'No default branch configured',
-      kind: 'core.utility.code',
+      kind: 'core.flow.switch',
       ports: [
         { property: 'value', name: 'Value', label: 'Value', direction: PortDirection.INPUT, type: 'text', required: true, hidden: false },
         { property: 'case_a', name: 'Case A', label: 'Case A', direction: PortDirection.OUTPUT, required: false, hidden: false, path: 'case_a' },
@@ -291,6 +292,39 @@ export const switchNodeNoDefault: Story = {
         cases: [
           { id: 'a', label: 'Case A', condition: { left: 'value', operator: 'eq', right: 'a' } as never, outputPort: 'case_a' },
         ],
+        defaultPort: 'default',
+        hasDefault: false,
+      },
+    }),
+  },
+};
+
+/**
+ * P3-09: an unconfigured switch keeps a single read-only ghost output port
+ * (`defaultPort` hint) so the editor and catalogue never treat "no outputs" as
+ * "terminal". The ghost is visible but renders no connectable handle.
+ */
+export const switchNodeUnconfiguredGhostPort: Story = {
+  args: {
+    nodeData: nodeDataOf({
+      title: 'Switch',
+      description: 'No cases configured yet — ghost case port visible',
+      kind: 'core.flow.switch',
+      ports: [
+        { property: 'value', name: 'Value', label: 'Value', direction: PortDirection.INPUT, type: 'text', required: true, hidden: false },
+        {
+          property: 'case',
+          name: 'Case',
+          label: 'Case',
+          direction: PortDirection.OUTPUT,
+          required: false,
+          hidden: false,
+          path: 'case',
+          graph: { direction: PortDirection.OUTPUT, handle: GRAPH_DYNAMIC_GHOST_HANDLE },
+        },
+      ] as GraphDemoNodeData['ports'],
+      switchMetadata: {
+        cases: [],
         defaultPort: 'default',
         hasDefault: false,
       },

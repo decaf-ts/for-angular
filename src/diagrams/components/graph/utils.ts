@@ -27,6 +27,7 @@ import {
 } from './document/GraphDiagramAdapter';
 import { hydrateGraphWorkflowDocumentValues } from './document/GraphNodeValueHydration';
 import type { GraphNodeManifestReader } from './catalog';
+import { graphRepeatGhostPortOf } from './catalog/GraphNodeResolution';
 import type {
   GraphBoundaryNodeData,
   GraphCanvasNodeBlueprint,
@@ -447,6 +448,13 @@ export function buildManifestMemberNode(
     ...outputs,
     ...connections,
   ].map((port) => graphCanvasPortDefinitionOf(port, !staticIds.has(port.id)));
+  // P3-09: the catalogue preview shows the same read-only ghost outputs the
+  // editor renders for an unconfigured repeat node (e.g. switch case ports).
+  for (const rule of entry.manifest.dynamicPorts ?? []) {
+    if (rule.type !== 'repeatFromParameter') continue;
+    const ghost = graphRepeatGhostPortOf(rule);
+    if (ghost) ports.push(graphCanvasPortDefinitionOf(ghost));
+  }
   const width = typeof display?.width === 'number' ? display.width : 96;
   const height = typeof display?.height === 'number' ? display.height : 96;
 

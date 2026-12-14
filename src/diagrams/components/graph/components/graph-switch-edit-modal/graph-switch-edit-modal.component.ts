@@ -153,6 +153,23 @@ export class GraphSwitchEditModalComponent implements OnInit {
     this._cases.update((cases) => cases.filter((c) => c.id !== id));
   }
 
+  /**
+   * Keyboard reorder for a switch case (OD11 keyboard reachability): the drag
+   * handle is focusable and ArrowUp/ArrowDown move the case without a pointer.
+   */
+  onCaseKeydown(index: number, event: KeyboardEvent) {
+    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+    event.preventDefault();
+    const target = event.key === 'ArrowUp' ? index - 1 : index + 1;
+    if (target < 0 || target >= this._cases().length) return;
+    this._cases.update((cases) => {
+      const updated = [...cases];
+      const [moved] = updated.splice(index, 1);
+      updated.splice(target, 0, moved);
+      return updated;
+    });
+  }
+
   onDragStart(id: string, event: DragEvent) {
     this._draggedId.set(id);
     if (event.dataTransfer) {

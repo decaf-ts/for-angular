@@ -103,7 +103,7 @@
 
 .graph-logs__count {
   font-size: 0.72rem;
-  color: #64748b;
+  color: #94a3b8;
   user-select: none;
 }
 
@@ -262,7 +262,7 @@
 
 .graph-logs__time {
   flex-shrink: 0;
-  color: #64748b;
+  color: #94a3b8;
   font-variant-numeric: tabular-nums;
   user-select: none;
 }
@@ -304,6 +304,31 @@
 .graph-logs__empty {
   margin: 0;
   padding: 0.75rem 1rem;
-  color: #64748b;
+  color: #94a3b8;
   font-size: 0.75rem;
+}
+
+/* OD11: shared keyboard focus ring for the console controls. */
+.graph-logs__toggle:focus-visible,
+.graph-logs__filter:focus-visible,
+.graph-logs__icon-btn:focus-visible,
+.graph-logs__handle:focus-visible {
+  outline: var(--gx-focus-ring-width, 2px) solid var(--gx-focus-ring-color, #a78bfa);
+  outline-offset: var(--gx-focus-ring-offset, 2px);
+}
+
+/* OD11: 44x44 touch targets on narrow/coarse-pointer viewports. */
+@media (max-width: 640px), (pointer: coarse) {
+  .graph-logs__header,
+  .graph-logs__filters {
+    flex-wrap: wrap;
+  }
+
+  .graph-logs__toggle,
+  .graph-logs__filter,
+  .graph-logs__icon-btn,
+  .graph-logs__handle {
+    min-width: var(--gx-touch-target, 44px);
+    min-height: var(--gx-touch-target, 44px);
+  }
 }

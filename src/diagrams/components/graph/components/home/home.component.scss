@@ -49,3 +49,15 @@
     transform: translateX(0);
   }
 }
+
+/* OD11: focus ring + 44x44 touch targets for the home tabs. */
+.dcf-tabs-button:focus-visible {
+  outline: var(--gx-focus-ring-width, 2px) solid var(--gx-focus-ring-color, #5b2ecc);
+  outline-offset: calc(var(--gx-focus-ring-offset, 2px) * -1);
+}
+
+@media (max-width: 640px), (pointer: coarse) {
+  .dcf-tabs-button {
+    min-height: var(--gx-touch-target, 44px);
+  }
+}

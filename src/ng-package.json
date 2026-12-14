@@ -12,7 +12,8 @@
     "@decaf-ts/logging",
     "@decaf-ts/styles",
     "@decaf-ts/transactional-decorators",
-    "@decaf-ts/ui-decorators"
+    "@decaf-ts/ui-decorators",
+    "twitter-text"
   ],
   "lib": {
     "entryFile": "lib/public-apis.ts",
@@ -34,6 +35,11 @@
       "glob": "**/*",
       "input": "diagrams/assets",
       "output": "diagrams/assets"
+    },
+    {
+      "glob": "*.scss",
+      "input": "harness-ui/theme",
+      "output": "harness-ui/theme"
     },
     {
       "glob": "README.md",
@@ -84,6 +90,11 @@
       "glob": "README.md",
       "input": "agent",
       "output": "agent"
+    },
+    {
+      "glob": "README.md",
+      "input": "gen-ui",
+      "output": "gen-ui"
     },
     {
       "glob": "README.md",

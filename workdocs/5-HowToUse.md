@@ -92,14 +92,17 @@ Standalone agent conversation UI over a graph workflow run, exported from the
 [`/agent`](./agent/README.md) secondary entry point. `/agent` reuses the graph
 I/O viewer from [`/diagrams`](./diagrams/README.md) through its public
 specifier, so it needs the same optional peers (`@decaf-ts/as-graph`,
-`ng-diagram`). The entry point ships the shell together with the transport
-contract (`AgentChatTransport` with `send`/`replay`/`cancel`), the
+`ng-diagram`) plus the `@ai-sdk/angular` peer that backs its conversation
+state machine. The entry point ships the shell together with the SDK transport
+seam (`AgentChatSdkTransport`, the `AgentChatUIMessage` envelope) and the
+legacy `AgentChatTransport` contract (`send`/`replay`/`cancel`), the
 `AGENT_CHAT_TRANSPORT`, `AGENT_CHAT_HISTORY_SOURCE` and
 `AGENT_CHAT_KNOWLEDGE_BASE_SOURCE` injection tokens, the composer/message
-models, the envelope fold (`agentChatFoldEnvelope`), the per-component
-`AgentChatService` conversation state, the markdown transcript builder, the
-in-memory history/knowledge-base sources, the media-URL scheme guard
-(`safeMediaUrl`), and the translation fallback pipe.
+models, the envelope fold (`agentChatFoldEnvelope`) and the
+`AgentChatEnvelopeChunkProducer` that converts run envelopes into
+`UIMessageChunk`s, the per-component `AgentChatService` conversation state,
+the markdown transcript builder, the in-memory history/knowledge-base sources,
+the media-URL scheme guard (`safeMediaUrl`), and the translation fallback pipe.
 The shell owns only transient UI state (draft, staged attachments, drawers,
 inline editing, selectors): it projects `AgentChatService` signals into the
 `ngx-decaf-chat-*` component suite below and forwards user actions back to the
@@ -144,14 +147,39 @@ namespace chips derive from the configured workflow document's auth metadata.
 
 ### Agent chat transports and data sources
 
-Every run goes through the injectable `AgentChatTransport` contract (`send`,
-`replay`, `cancel`). The default `AGENT_CHAT_TRANSPORT` is
-`GraphRunAgentChatTransport`, which runs the configured workflow over the
-graph backend's `POST /graph/runs` + SSE envelope stream (replay from sequence
-zero, idempotent cancel); `AgentChatService` folds every envelope into
-transcript state with `agentChatFoldEnvelope`. Override the token at component
-or environment level to plug in an alternative transport (e.g. the optional
-`@ai-sdk/angular` peer, or the scripted fake transport below).
+The conversation runs on the `@ai-sdk/angular` `Chat` state machine (optional
+peer, `^3.0.166`): `Chat` owns the transcript, streaming status and tool parts
+from the transport seam onward, and `AgentChatService` projects `Chat.messages`
+into the `AgentChatMessageView` read model the `ngx-decaf-chat-*` components
+render. Compared with the envelope-fold model this replaces:
+
+- `AgentChatService.messages` is a read-only projection of the SDK message
+  list (a `computed` signal) — mutate the transcript through the service's
+  `editMessage`/`removeMessage`/`setVote`/`reset` helpers instead of writing
+  the signal;
+- message ids are SDK-generated (`<runId>:assistant` for agent messages)
+  rather than the old `user:<n>` / `error:<n>` local counters;
+- the `pending` placeholder flag is retired — the SDK state machine owns the
+  placeholder/streaming bookkeeping (the `streaming` view flag remains);
+- `send`/`replay` schedule the roundtrip through the SDK and return
+  immediately — stream/transport failures surface on the `error` signal (with
+  the `backendAvailable` tri-state for backend unavailability) instead of
+  rejecting the call.
+
+Every run goes through the injectable `AGENT_CHAT_TRANSPORT` token. The
+default `GraphRunAgentChatTransport` implements the SDK `ChatTransport` seam
+(`AgentChatSdkTransport`) on top of the graph backend's `POST /graph/runs` +
+SSE envelope stream, folding each envelope into `UIMessageChunk`s with
+`AgentChatEnvelopeChunkProducer` (replay from sequence zero via
+`reconnectToStream`, idempotent cancel). Decaf-owned domain state (telemetry
+rows, structured-object history, backend availability) travels through the
+`AgentChatSideChannelHandlers` side channel alongside the chunk stream, never
+duplicated into the SDK message model. A transport that still implements the
+legacy envelope-callback `AgentChatTransport` contract is bridged onto the SDK
+seam automatically by `AgentChatLegacyChatTransportAdapter`, so existing
+custom transports keep working unchanged. Override the token at component or
+environment level to plug in an alternative transport (e.g. the scripted fake
+transport below).
 
 The history rail and knowledge-base selector read through the
 `AGENT_CHAT_HISTORY_SOURCE` and `AGENT_CHAT_KNOWLEDGE_BASE_SOURCE` tokens.
@@ -173,7 +201,9 @@ live outside the transcript (tool result cards, workflow status, progress,
 agent steps, nested agents, approval, notifications) are delivered through the
 demo-only `demoEvents$` side channel so a host page can drive its own panels
 from the same scripted run. `cancel` clears every pending timer and emits a
-single `WORKFLOW_CANCELLED` terminal envelope.
+single `WORKFLOW_CANCELLED` terminal envelope. It implements the legacy
+envelope-callback contract and is bridged onto the SDK seam automatically, so
+the provider below needs no adapter.
 
 ```ts
 providers: [
@@ -270,6 +300,54 @@ characters) renders the component's placeholder/empty fallback instead.
 | `ChatNotificationComponent` | `ngx-decaf-chat-notification` | Toast stack with severity icons, auto-dismiss timers and action forwarding |
 | `ChatTelemetryComponent` | `ngx-decaf-chat-telemetry` | Collapsible telemetry panel listing roundtrip rows with durations and tokens |
 
+### `<ngx-decaf-terminal-surface>`
+
+Web terminal front-door for human-in-the-loop agent interactions — the model's
+`ask_user_question` questions and tool-approval requests — exported from the
+`/terminal` secondary entry point together with the two child components and
+the snapshot/answer types. A host fetches pending `TerminalInteractionSnapshot`s
+from its backend, feeds them to the surface, and posts the emitted answers
+back; the decaf harness client mounts it on its `/terminal` page.
+
+| Binding | Type | Description |
+| --- | --- | --- |
+| `[interactions]` | `TerminalInteractionSnapshot[]` | Interaction snapshots (pending and settled) |
+| `[activeId]` | `string \| null` | Interaction to focus; defaults to the first pending one |
+| `[title]` | `string` | Surface title override (default localized `agent.terminal.surface.title`) |
+| `[disabled]` | `boolean` | Blocks answering/cancelling (default `false`) |
+
+Outputs: `select` (`string` — interaction id picked in the pending list),
+`answer` (`TerminalAnswerSubmission` — question answers or an approval decision
+for the focused interaction), and `cancel` (`TerminalCancelRequest` for the
+focused interaction).
+
+```html
+<ngx-decaf-terminal-surface
+  [interactions]="interactions()"
+  [activeId]="activeId()"
+  [disabled]="busy() !== null"
+  (select)="setActive($event)"
+  (answer)="submitAnswer($event)"
+  (cancel)="cancelInteraction($event)">
+</ngx-decaf-terminal-surface>
+```
+
+The child components can also be used directly:
+
+- `<ngx-decaf-terminal-question>` renders one question interaction's
+  `TerminalQuestionItem[]`: single- or multi-select options plus an optional
+  custom answer per question, with `secret` questions rendered as masked
+  inputs. Inputs: `[questions]`, `[disabled]`; outputs: `answered`
+  (`TerminalQuestionResult`) and `cancel`.
+- `<ngx-decaf-terminal-approval>` renders one approval interaction's
+  `TerminalApprovalPayload` — tool name and description, JSON-serialized
+  arguments, request reason. Inputs: `[payload]`, `[reason]`, `[disabled]`;
+  outputs: `decide` (`TerminalApprovalDecision`, `{ approved }`) and `cancel`.
+
+Labels resolve `agent.terminal.*` translation keys through the agent
+translate-fallback pipe (the `/terminal → /agent` dependency) and degrade to
+built-in English fallbacks when the host provides no translations.
+
 ### `<decaf-calendar>`
 
 Controlled month-grid calendar exported from the [`/calendar`](../src/calendar/README.md)
@@ -320,6 +398,81 @@ onMonthChange(event: CalendarMonthChangeEvent): void {
   this.month.set(event.month);
 }
 ```
+
+## Forms and hidden fields
+
+`ui-decorators` owns the visibility interface and resolves visibility exactly
+once into one boolean, `props.visibility.hidden`. `for-angular` implements that
+interface: every consumer — the layout, the CRUD field, the rendering engine and
+`NgxFormService` — reads only that boolean and never re-evaluates authored
+metadata. There is no contract version or shared fixture.
+
+Two kinds of authored visibility exist and they have different DOM effects:
+
+- **Hide gates** (`@hideOn(...)`, `@hideFor(...)`, `@hidden(...)`, or an authored
+  `props.hidden` value): the field stays in the render tree, hidden via
+  `[hidden]`/`dcf-hidden`, but it is excluded from form participation — no
+  control is registered, it contributes no validation, and it submits no payload
+  key. This keeps server-managed columns such as `createdAt` / `updatedAt` out
+  of create and update forms even when they are marked `@required()`.
+- **Render gates** (`@showFor(...)` / `@renderIf(...)`, and a render-kind
+  `@visibleIf(...)`): when the gate is not satisfied the host is not rendered at
+  all — there is no field in the DOM to hide.
+
+```ts
+@uimodel('decaf-crud-form')
+@model()
+class TimestampedModel extends Model {
+  @uielement('ngx-decaf-crud-field', { label: 'Name' })
+  name!: string;
+
+  @required()
+  @hideOn(OperationKeys.CREATE, OperationKeys.UPDATE)
+  @uielement('ngx-decaf-crud-field', { label: 'Created at', type: 'date' })
+  createdAt!: Date;
+}
+```
+
+Set `includeHidden: true` on the field's `@uielement` props (or on a parent
+subtree) to opt a hidden field back into form participation: the control is
+registered, validated and submitted again. The field itself stays visually
+hidden — `includeHidden` restores participation, not visibility.
+
+```ts
+@uielement('ngx-decaf-crud-field', {
+  label: 'Created at',
+  type: 'date',
+  includeHidden: true,
+})
+createdAt!: Date;
+```
+
+`props.hidden` is an authored input only: the engine resolves it once into
+`visibility.hidden` and strips it from engine output. `hideSatisfied` is
+removed; there is no mirror on the definition or its props. Read
+`props.visibility.hidden` instead.
+
+### How visibility is resolved
+
+1. The engine reads the visibility gates (`@hideOn`, `@hideFor`, `@hidden`,
+   `@showFor`/`@renderIf`, class-level `@hidden`) and any authored
+   `props.hidden` value with the full render context (`globalProps.operation`,
+   `namespace`/`namespaces`, feature flags).
+2. It computes the decision **once per render pass** and writes a single
+   boolean, `props.visibility.hidden`, onto the emitted field definition.
+   Render-gate failure is carried separately as `renderSatisfied: false`, which
+   removes the node instead of hiding it.
+3. Consumers read only `props.visibility.hidden`; none of them re-invokes an
+   authored `props.hidden` mapper or re-evaluates an operation or namespace
+   array during change detection.
+4. The engine returns `ResolvedFieldDefinition`, whose `children` are
+   recursively `ResolvedFieldDefinition`s, so the boolean is guaranteed by the
+   types at every depth. There is no runtime contract assertion and no
+   development/production branch.
+
+`src/lib/engine/visibility.spec.ts` runs in the default Jest suite and covers
+hide vs render gates, class gates, form participation and authored `hidden`
+resolution.
 
 ## Demo pages
 
@@ -417,6 +570,22 @@ cannot overflow the page; a download action fetches the entire untruncated paylo
 detail endpoint (requires the run id and node id). See
 [Node I/O panel](./workdocs/graph/node-io-panel.md).
 
+**Editor chrome, pinning & transfer** — the editor ships a unified inspector dock
+(Parameters/Settings/Docs/Output), a trigger-first node picker, expression/condition editing,
+node disable + status pill, run-data viewer modes (`json|table|schema|raw|binary`), engine-capability
+gating, canvas zoom + expand/collapse-all, sticky notes, run-from-node / retry-from-failed-node,
+data pin/unpin, and file/JSON import-export with a templates gallery (n8n mapping documented under
+`src/diagrams/components/graph/n8n/README.md`). Publish/draft remains backlog and is hidden behind a
+capability gate. See [Pinning UI](./workdocs/graph/pinning-ui.md) and
+[Execution events](./workdocs/graph/execution-events.md).
+
+**Canvas ports, boundaries & annotations** — document port handles stay canonical; only an output handle that collides
+with an input on the same node (e.g. `core.flow.log:value`) gets a canvas-only `__out` suffix. Workflow input/output
+boundaries project as `input-*`/`output-*` nodes whose dragged positions persist in `document.ui.boundaryPositions`,
+and sticky notes persist under `document.ui.annotations` (engine-ignored). The floating zoom/fit and
+expand/collapse-all controls are driven through `GraphCanvasControlService`. See
+[Canvas ports, boundaries & annotations](./workdocs/graph/canvas-ports-and-annotations.md).
+
 **Verification** — with a backend on `:3000`, open `http://localhost:8110/workflows`; the workflow
 table lists the selected engine's scenarios. The UI unit tests for this surface are
 `npm run test:graph`, and the per-engine UI validation lane — booting each engine's backend and
@@ -436,9 +605,68 @@ both triggers the decaf engine uses — `html.dcf-palette-dark` (engine toggle) 
 `@media (prefers-color-scheme: dark)` (OS preference) — so the editor follows both without touching
 surfaces outside the graph editor. Host apps embedding the editor must load `graph-theme.scss`
 globally. The editor is covered by an axe-core accessibility gate
-(`tests/playwright/graph/a11y.spec.ts`, WCAG 2.x AA) over the canvas/toolbar/palette, the node
-inspection split view and inline editor, the node/switch edit modals, the model-builder surface,
-the workflow-create modal, and the workflow/executions lists — including a forced dark-mode pass.
+(`tests/playwright/graph/a11y.spec.ts`, WCAG 2.x AA) over the canvas/toolbar/palette, the inspector
+dock and inline editor, the node/switch editors, the model-builder surface, the workflow-create
+modal, and the workflow/executions lists — including a forced dark-mode pass. The P5-01 run records
+**0 axe violations** across 9 desktop and 13 mobile (`@390`/`@320`) surfaces, **≥44×44 touch
+targets** (rendered 45×45), no horizontal scroll, and the mobile bottom-sheet inspector.
+
+## Harness UI (`/harness-ui`)
+
+`@decaf-ts/for-angular/harness-ui` is the Angular surface of the `@decaf-ts/harness` application: standalone, `OnPush` screens plus a typed `HttpClient` client for the harness work-management, AI-plane, Studio, and workflow REST routes. It is an application surface, not a general-purpose widget, so the host must serve the harness API. When the UI and API are on different origins, set `globalThis.HARNESS_API_BASE_URL` (trailing slashes trimmed); otherwise `HARNESS_UI_API_BASE` resolves to same-origin (`""`).
+
+| Export | Selector / role |
+| --- | --- |
+| `HarnessBoardPage` | `ngx-decaf-harness-board-page` — board columns from `GET /board`, `projectId` input, source intake |
+| `HarnessProjectsPage` | `ngx-decaf-harness-projects-page` — project list/create/edit over `/projects` |
+| `HarnessProjectSettings` | `ngx-decaf-harness-project-settings` — project settings section |
+| `HarnessWorkspacesPage` | `ngx-decaf-harness-workspaces-page` — registry list/selection, session attachments, active/archived sessions and the bounded-index tag |
+| `HarnessWorkspaceFilesTab` | `ngx-decaf-harness-workspace-files-tab` — workspace files inspector tab (`workspaceId` input) |
+| `HarnessWorkspaceSessionPage` | `ngx-decaf-harness-workspace-session` — workspace session (files, diff, transcript) surface |
+| `HarnessWorkspacePickerComponent` | `ngx-decaf-harness-workspace-picker` — workspace selector control |
+| `HarnessScopedCredentialsComponent` | `ngx-decaf-harness-scoped-credentials` — scoped credential-binding editor |
+| `HarnessScopedIntegrationsComponent` | `ngx-decaf-harness-scoped-integrations` — scoped integration-binding editor |
+| `GraphCanvas` | `ngx-decaf-graph-canvas` — layered task-DAG canvas (`projectId`/`graph`/`height` inputs) |
+| `RunGraphMini` | `ngx-decaf-run-graph-mini` — compact read-only graph summary (`graph`/`projectId`/`label` inputs) |
+| `HarnessProvidersPage` | `ngx-decaf-harness-providers-page` — AI provider models and settings (`catalog`/`modelProviders` inputs; `settingsSave` output of `{ providerId, values }`) |
+| `HarnessProviderManagerComponent` | `ngx-decaf-harness-provider-manager` — presentation-only add/edit/test/set-default/remove surface for custom providers; emits intent outputs and never accepts key material (credential references only) |
+| `HarnessRecoveryCardComponent` | `ngx-decaf-harness-recovery-card` — inline auto-resume recovery card: undecided/progress rows, resume/dismiss/acknowledge, policy and crash-loop notes; renders nothing when empty |
+| `HarnessRecoverableGroupComponent` | `ngx-decaf-harness-recoverable-group` — sidebar **Recoverable** group of interrupted sessions; renders nothing when there is nothing to recover |
+| `HarnessSessionActivitiesComponent` | `ngx-decaf-harness-session-activities` — Session panel **Activities** sections from additive `session-activity` contributions; empty/hidden when nothing reports |
+| `HarnessRewindConfirmComponent` | `ngx-decaf-harness-rewind-confirm` — retract-message confirmation dialog for the `rewind` plugin; inert while `open` is `false` |
+| `HarnessMemorySkillsComponent` | `ngx-decaf-harness-memory-skills` — memory-plugin skill list, rename/merge before/after preview, reversible history, and custom-root/evolution settings |
+| `HarnessRunnersPage` | `ngx-decaf-harness-runners-page` — agent runner capabilities (`catalog`/`runners` inputs) |
+| `HarnessUsagePage` | `ngx-decaf-harness-usage-page` — cost rows and usage widgets (`rows`/`catalog`/`usageWidgets`/`loading`/`error` inputs) |
+| `HarnessCostAttributionPage` | `ngx-decaf-harness-cost-page` — cost attribution rows, provider limits and budget meter (`rows`/`providerLimits`/`guardrails` inputs) |
+| `HarnessProviderLimit`, `HarnessBudgetGuardrails` | usage types — per-provider cap (`id`/`label`/`used`/`limit`/`unit`) and budget guardrails (`perRunCap`/`hardStop`/`askFirst`/`alertAt`/`fallback`) |
+| `HarnessAgentLibrary` | `ngx-decaf-harness-agent-library` — Studio agent library, editor, published versions, and test bench over `/agents` |
+| `HarnessAgentEditor` | `ngx-decaf-harness-agent-editor` — agent profile form (`agent` input, `save`/`publish` outputs) |
+| `HarnessAgentTestBench` | `ngx-decaf-harness-agent-test-bench` — one-shot agent run over `POST /agents/:id/test` (`agent` input) |
+| `HarnessAgenticRunPage` | `ngx-decaf-harness-agentic-run` — live agentic-run transcript and delegation tree |
+| `HarnessAgentHierarchyPage` | `ngx-decaf-harness-agent-hierarchy` — agent hierarchy editor over the hierarchy REST routes |
+| `HarnessWorkflowCanvas` | `ngx-decaf-harness-workflow-canvas` — single mixed-block workflow canvas over `/workflows` (palette, inspector, validate, publish, run, human gate) |
+| `HarnessBlockPalette` | `ngx-decaf-harness-block-palette` — the nine block kinds; emits `add` |
+| `HarnessBlockInspector` | `ngx-decaf-harness-block-inspector` — per-block fields, agent picker, remove (`block`/`agents` inputs, `change`/`remove` outputs) |
+| `BLOCK_KINDS`, `BLOCK_PALETTE`, `deriveBlockMix`, `defaultDocument`, `newBlock`, `blockClassOf`, `isLlmKind` | workflow block taxonomy/constants and the client-side block-mix helpers used by the canvas |
+| `HarnessEvalsPage` | `ngx-decaf-harness-evals-page` — eval suite list/create over `/evals` |
+| `HarnessEvalRunPage` | `ngx-decaf-harness-eval-run-page` — eval run progress and per-case results |
+| `HarnessEvalResultsPage` | `ngx-decaf-harness-eval-results-page` — eval comparison/results |
+| `HarnessPromptEvalPage` | `ngx-decaf-harness-prompt-eval-page` — prompt comparison over `/evals/prompt` |
+| `HarnessIntegrationsPage` | `ngx-decaf-harness-integrations-page` — provider connections, status/field mapping and sync, with scoped credential/integration bindings |
+| `HarnessDecisionsComponent` | `ngx-decaf-harness-decisions` — chat decision cards |
+| `HarnessPlanTableComponent` | `ngx-decaf-harness-plan-table` — plan-step table |
+| `HarnessShellComponent` | `ngx-decaf-harness-shell` — app shell (rail, routed content, command palette) |
+| `HarnessBreadcrumbComponent` | `ngx-decaf-harness-breadcrumb` — destination breadcrumb trail |
+| `HarnessCommandPaletteComponent` | `ngx-decaf-harness-command-palette` — command-palette overlay |
+| `HarnessUiApi`, `HARNESS_UI_API_BASE` | typed REST client and base-URL injection token |
+| `asWorkflowRunEvent` | type guard narrowing an SSE workflow-run frame to `WorkflowRunEvent` |
+| `HarnessSessionGroup`, `HarnessSessionTimestamps` | session-grouping types consumed by `groupSessionsByRecency` (`today`/`yesterday`/`earlier` buckets) |
+| `createHarnessCostClient`, `HarnessCostClientError`, `normalizeCostRow` | typed client for `GET /ai/cost` and `GET /ai/cost/totals`; every returned row is runtime-validated and normalized by `normalizeCostRow` (string `provider`/`model` and valid `createdAt` required, currency→`USD`, non-finite numbers→0, unusable rows dropped) |
+| `normalizeModelProvider` / `normalizeAgentRunner` / `normalizeUsageWidget`, `collectModelProviders` / `collectAgentRunners` / `collectUsageWidgets`, `summarizeCostRows` | AI contribution normalizers, catalog collectors and cost aggregation over the `GET /plugins/ui-contributions` body |
+
+The Providers, Runners and Usage screens are contributed by the `providers`, `runners` and `cost` plugins; enable them on the harness server through the plugin allowlist (`PLUGINS__ENABLED__N`) or the patch overlay. See the `@decaf-ts/harness` README's "AI plane" and "Screens and plugins" sections for provider routing, cost endpoints, and enable/disable semantics.
+
+The Studio and workflow screens are contributed by the harness `studio.agents` and `studio.workflows` plugins. `HarnessUiApi` adds typed methods for both surfaces — `agents`/`agent`/`createAgent`/`updateAgent`/`publishAgent`/`agentVersions`/`testAgent` and `workflows`/`workflow`/`createWorkflow`/`updateWorkflow`/`deleteWorkflow`/`validateWorkflowDocument`/`publishWorkflow`/`workflowVersions`/`runWorkflow`/`workflowRuns`/`workflowRun`/`resumeWorkflowRun`. The canvas re-derives the `deterministic`/`llm`/`mixed` badge locally through `deriveBlockMix` so the header updates before saving. All Studio/workflow strings live under the `harness.studio.*` and `harness.workflow.*` i18n namespaces in both `en` and `pt`; testing helpers (`agentProfileView`, `workflowView`, `workflowRunView`, `blockMix`, `settleFixture`, …) ship from the harness-ui testing module.
 
 ## Coding Principles
 

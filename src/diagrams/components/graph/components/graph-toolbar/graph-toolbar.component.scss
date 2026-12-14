@@ -1,39 +1,75 @@
 .graph-float-controls {
   position: absolute;
-  top: 1rem;
-  left: calc(min(360px, 30vw) + 1rem);
-  right: calc(min(320px, 26vw) + 1rem);
+  top: var(--gx-space-4);
+  left: var(--gx-space-4);
+  right: var(--gx-space-4);
   z-index: 10;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
+  gap: var(--gx-space-3);
   pointer-events: none;
 }
 
 .graph-float-controls__group {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: var(--gx-space-1);
   pointer-events: auto;
+}
+
+/* P4-10 (UI7): separates the history/arrange controls from the zoom and
+   node-expansion clusters inside the left canvas control group. */
+.graph-float-controls__divider {
+  width: 1px;
+  height: 1.4rem;
+  margin: 0 var(--gx-space-1);
+  background: rgba(148, 163, 184, 0.28);
+}
+
+/* Live zoom readout between the − and + controls. `tabular-nums` keeps the
+   cluster from shifting as the percentage changes. */
+.graph-float-zoom-level {
+  min-width: 2.6rem;
+  text-align: center;
+  color: #cbd5e1;
+  font-family: var(--gx-font-sans);
+  font-size: var(--gx-font-size-body-sm);
+  font-weight: var(--gx-font-weight-medium);
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+
+/* Text canvas controls (Fit / Expand all / Collapse all) stay low-emphasis so
+   Run remains the single filled primary. */
+.graph-float-btn--canvas {
+  min-width: auto;
+  padding: 0 var(--gx-space-2);
+  font-weight: var(--gx-font-weight-medium);
 }
 
 .graph-float-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: var(--gx-space-1);
   min-width: 2.4rem;
   height: 2.4rem;
-  padding: 0 0.7rem;
-  border: 1px solid rgba(148, 163, 184, 0.25);
-  border-radius: 10px;
+  padding: 0 var(--gx-control-padding-x);
+  border: var(--gx-border-surface);
+  border-radius: var(--gx-radius-md);
   background: rgba(15, 23, 42, 0.72);
   color: #e2e8f0;
-  font-size: 0.85rem;
-  font-weight: 600;
+  font-family: var(--gx-font-sans);
+  font-size: var(--gx-font-size-body-sm);
+  font-weight: var(--gx-font-weight-semibold);
   cursor: pointer;
   backdrop-filter: blur(10px);
   box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18);
-  transition: background 0.15s, opacity 0.15s, transform 0.15s;
+  transition:
+    background var(--gx-motion-fast) var(--gx-easing-standard),
+    opacity var(--gx-motion-fast) var(--gx-easing-standard),
+    transform var(--gx-motion-fast) var(--gx-easing-standard);
 }
 
 .graph-float-btn:hover:not(:disabled) {
@@ -46,25 +82,126 @@
   cursor: not-allowed;
 }
 
+.graph-float-btn:focus-visible {
+  outline: var(--gx-focus-ring-width) solid var(--gx-focus-ring-color);
+  outline-offset: var(--gx-focus-ring-offset);
+}
+
+.graph-float-btn--icon {
+  padding: 0;
+  width: 2.4rem;
+}
+
+/* Save is a low-emphasis status chip, not a second filled primary. */
 .graph-float-btn--save {
-  border-color: rgba(59, 130, 246, 0.5);
-  background: linear-gradient(180deg, rgba(59, 130, 246, 0.2), rgba(37, 99, 235, 0.3));
-  color: #dbeafe;
+  border-color: rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.6);
+  color: #cbd5e1;
+  font-weight: var(--gx-font-weight-medium);
 }
 
 .graph-float-btn--save:hover:not(:disabled) {
-  background: linear-gradient(180deg, rgba(59, 130, 246, 0.35), rgba(37, 99, 235, 0.45));
+  background: rgba(30, 41, 59, 0.78);
+}
+
+.graph-float-btn--status {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.graph-float-save {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.graph-float-btn--save-menu {
+  width: 1.9rem;
+  min-width: 1.9rem;
+  padding: 0;
+  border-left: 0;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+  color: #cbd5e1;
+}
+
+.graph-float-btn--save-menu svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.graph-float-menu {
+  position: absolute;
+  top: calc(100% + var(--gx-space-1));
+  right: 0;
+  z-index: 30;
+  display: grid;
+  min-width: 12rem;
+  padding: var(--gx-space-1);
+  border: var(--gx-border-surface);
+  border-radius: var(--gx-radius-md);
+  background: rgba(15, 23, 42, 0.96);
+  box-shadow: var(--gx-shadow-overlay);
+  backdrop-filter: blur(18px);
+}
+
+.graph-float-menu__item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: var(--gx-space-2) var(--gx-space-3);
+  border: 0;
+  border-radius: var(--gx-radius-sm);
+  background: transparent;
+  color: #e2e8f0;
+  font-family: inherit;
+  font-size: var(--gx-font-size-body-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.graph-float-menu__item:hover:not(:disabled) {
+  background: rgba(148, 163, 184, 0.16);
+}
+
+.graph-float-menu__item:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.graph-float-menu__item:focus-visible,
+.graph-float-menu__row:focus-visible {
+  outline: var(--gx-focus-ring-width) solid var(--gx-focus-ring-color);
+  outline-offset: calc(var(--gx-focus-ring-offset) * -1);
+}
+
+.graph-float-menu__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gx-space-3);
+  padding: var(--gx-space-1) var(--gx-space-3);
+  color: #cbd5e1;
+  font-size: var(--gx-font-size-body-sm);
+}
+
+/* The single filled primary action: Run while editing, Cancel while running. */
+.graph-float-btn--primary {
+  border-color: var(--gx-accent);
+  background: var(--gx-accent);
+  color: var(--gx-accent-contrast);
+  font-weight: var(--gx-font-weight-bold);
+}
+
+.graph-float-btn--primary:hover:not(:disabled) {
+  background: var(--gx-accent-strong);
 }
 
 .graph-float-btn--run {
-  border-color: rgba(34, 197, 94, 0.5);
-  background: linear-gradient(180deg, rgba(34, 197, 94, 0.2), rgba(22, 163, 74, 0.3));
-  color: #f8fafc;
-  font-weight: 700;
-}
-
-.graph-float-btn--run:hover:not(:disabled) {
-  background: linear-gradient(180deg, rgba(34, 197, 94, 0.35), rgba(22, 163, 74, 0.45));
+  min-width: 5rem;
 }
 
 .graph-float-btn--running {
@@ -72,69 +209,104 @@
   cursor: not-allowed;
 }
 
-/* G3-34: cancel affordance for the in-flight run. */
+/* G3-34: cancel is the primary action while a run is in flight. */
 .graph-float-btn--cancel {
-  border-color: rgba(239, 68, 68, 0.55);
-  background: linear-gradient(180deg, rgba(239, 68, 68, 0.2), rgba(185, 28, 28, 0.32));
+  border-color: rgba(239, 68, 68, 0.7);
+  background: rgba(220, 38, 38, 0.9);
   color: #fee2e2;
-  font-weight: 700;
+  font-weight: var(--gx-font-weight-bold);
 }
 
 .graph-float-btn--cancel:hover:not(:disabled) {
-  background: linear-gradient(180deg, rgba(239, 68, 68, 0.35), rgba(185, 28, 28, 0.45));
+  background: rgba(185, 28, 28, 0.95);
+}
+
+/* P4-11/UI10: retry the failed node through the P1-06 Test-step API. */
+.graph-float-btn--retry {
+  border-color: color-mix(in srgb, var(--gx-danger-fg) 60%, transparent);
+  background: transparent;
+  color: var(--gx-danger-fg);
+  font-weight: var(--gx-font-weight-semibold);
+}
+
+.graph-float-btn--retry:hover:not(:disabled) {
+  background: rgba(239, 68, 68, 0.12);
+}
+
+.graph-float-btn--debug-error {
+  cursor: default;
+  border-color: rgba(239, 68, 68, 0.55);
+  background: rgba(127, 29, 29, 0.45);
+  color: #fecaca;
+  max-width: 12rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* R2-3(9): return-to-edit-mode affordance shown after a run. */
 .graph-float-btn--edit {
   border-color: rgba(148, 163, 184, 0.55);
-  background: linear-gradient(180deg, rgba(148, 163, 184, 0.22), rgba(71, 85, 105, 0.32));
+  background: rgba(71, 85, 105, 0.5);
   color: #e2e8f0;
-  font-weight: 700;
-}
-
-.graph-float-btn--edit:hover:not(:disabled) {
-  background: linear-gradient(180deg, rgba(148, 163, 184, 0.35), rgba(71, 85, 105, 0.45));
+  font-weight: var(--gx-font-weight-semibold);
 }
 
 .graph-float-btn--engine {
   cursor: default;
-  font-weight: 500;
+  font-weight: var(--gx-font-weight-medium);
   opacity: 0.85;
 }
 
 .graph-float-btn--browse {
   border-color: rgba(56, 189, 248, 0.5);
-  background: linear-gradient(180deg, rgba(56, 189, 248, 0.2), rgba(14, 116, 144, 0.3));
+  background: rgba(14, 116, 144, 0.4);
   color: #e0f2fe;
-}
-
-.graph-float-btn--browse:hover:not(:disabled) {
-  background: linear-gradient(180deg, rgba(56, 189, 248, 0.35), rgba(14, 116, 144, 0.45));
 }
 
 .graph-float-btn--invalid {
   border-color: rgba(239, 68, 68, 0.55);
-  background: linear-gradient(180deg, rgba(239, 68, 68, 0.2), rgba(185, 28, 28, 0.32));
+  background: rgba(185, 28, 28, 0.32);
   color: #fee2e2;
-  font-weight: 700;
+  font-weight: var(--gx-font-weight-bold);
   cursor: default;
-}
-
-.graph-float-toggle {
-  display: inline-flex;
-  align-items: center;
-  height: 2.4rem;
-  padding: 0 0.35rem;
-  border: 1px solid rgba(148, 163, 184, 0.2);
-  border-radius: 10px;
-  background: rgba(15, 23, 42, 0.72);
-  backdrop-filter: blur(10px);
-  cursor: pointer;
 }
 
 @media (max-width: 1100px) {
   .graph-float-controls {
-    left: 1rem;
-    right: 1rem;
+    left: var(--gx-space-3);
+    right: var(--gx-space-3);
+    flex-wrap: wrap;
+  }
+}
+
+/* OD11: touch viewports get 44x44 targets for every canvas control. */
+@media (max-width: 640px), (pointer: coarse) {
+  .graph-float-controls__group {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+
+  .graph-float-btn,
+  .graph-float-btn--icon,
+  .graph-float-btn--save-menu {
+    min-width: var(--gx-touch-target, 44px);
+    width: var(--gx-touch-target, 44px);
+    height: var(--gx-touch-target, 44px);
+  }
+
+  .graph-float-btn--canvas,
+  .graph-float-btn--run,
+  .graph-float-btn--edit {
+    width: auto;
+    min-width: var(--gx-touch-target, 44px);
+  }
+
+  .graph-float-zoom-level {
+    min-width: var(--gx-touch-target, 44px);
+  }
+
+  .graph-float-menu__item {
+    min-height: var(--gx-touch-target, 44px);
   }
 }

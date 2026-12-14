@@ -45,6 +45,8 @@ import type {
   AgentChatHistoryEntry,
   AgentChatKnowledgeBaseEntry,
   AgentChatKnowledgeSource,
+  AgentChatMessageAction,
+  AgentChatMessageActionEvent,
   AgentChatMessageEdit,
   AgentChatMessageVoteChange,
   AgentChatModel,
@@ -133,10 +135,14 @@ export class AgentChatComponent implements OnInit {
   readonly showHistory = input<boolean>(true);
   /** Whether the knowledge-base selector is available. */
   readonly showKnowledgeBase = input<boolean>(true);
+  /** Contributed per-message actions rendered in each message's overflow menu. */
+  readonly messageActions = input<AgentChatMessageAction[]>([]);
   /** Emits the transcript download payload produced by the conversation toolbar. */
   readonly download = output<AgentChatTranscriptDownload>();
   /** Emits the selected chat-history entry. */
   readonly historySelected = output<AgentChatHistoryEntry>();
+  /** Emits a contributed message action the user selected. */
+  readonly messageAction = output<AgentChatMessageActionEvent>();
 
   /** Conversation state service owned by this component instance. */
   readonly service = inject(AgentChatService);
@@ -435,6 +441,11 @@ export class AgentChatComponent implements OnInit {
   onDeleteMessage(messageId: string): void {
     if (this.editingMessageId() === messageId) this.editingMessageId.set(null);
     this.service.removeMessage(messageId);
+  }
+
+  /** Forwards a contributed message action to the host. */
+  onMessageAction(event: AgentChatMessageActionEvent): void {
+    this.messageAction.emit(event);
   }
 
   /** Forwards the transcript download payload to consumers. */

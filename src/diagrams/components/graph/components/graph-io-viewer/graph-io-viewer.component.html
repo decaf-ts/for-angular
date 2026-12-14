@@ -117,47 +117,116 @@
       </button>
     }
 
+    @if (showSearch()) {
+      <div class="graph-io__toolbar" data-testid="graph-io-toolbar">
+        <div class="graph-io__search">
+          <input
+            type="search"
+            class="graph-io__search-input"
+            data-testid="graph-io-search"
+            [attr.aria-label]="searchLabel"
+            [attr.placeholder]="searchLabel"
+            [value]="searchQuery()"
+            (input)="onSearchInput($event)"
+          />
+          @if (hasActiveSearch()) {
+            <button
+              type="button"
+              class="graph-io__search-clear"
+              data-testid="graph-io-search-clear"
+              [attr.aria-label]="clearSearchLabel"
+              (click)="clearSearch()"
+            >
+              ×
+            </button>
+          }
+        </div>
+        @if (hasActiveSearch()) {
+          <span class="graph-io__match-count" data-testid="graph-io-match-count">
+            {{ matchCount() }} {{ matchCount() === 1 ? 'match' : 'matches' }}
+          </span>
+        }
+      </div>
+    }
+
     <div class="graph-io__body">
       @switch (mode()) {
         @case ('table') {
-          <table class="graph-io__table">
-            <thead>
-              <tr>
-                <th>Key</th>
-                <th>Value</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (row of visibleTableRows(); track row.id) {
+          @if (searchEmpty()) {
+            <p class="graph-io__empty graph-io__empty--search" data-testid="graph-io-search-empty">
+              {{ searchEmptyLabel }}
+            </p>
+          } @else {
+            <table class="graph-io__table">
+              <thead>
                 <tr>
-                  <td class="graph-io__table-key">
-                    {{ row.key }}
-                    @if (row.keyTruncated) {
-                      <span
-                        class="graph-io__table-key-truncated"
-                        aria-hidden="true"
-                        >…</span
-                      >
-                    }
-                  </td>
-                  <td [class.graph-io__table-empty]="isEmptyValue(row)">
-                    @if (isEmptyValue(row)) {
-                      —
-                    } @else {
-                      {{ row.text }}
-                      @if (row.textTruncated) {
+                  <th scope="col">{{ tableKeyLabel }}</th>
+                  <th scope="col">{{ tableValueLabel }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of pagedTableRows(); track row.id) {
+                  <tr>
+                    <td class="graph-io__table-key">
+                      {{ row.key }}
+                      @if (row.keyTruncated) {
                         <span
-                          class="graph-io__table-cell-truncated"
-                          title="Cell content truncated"
-                          >… truncated</span
+                          class="graph-io__table-key-truncated"
+                          aria-hidden="true"
+                          >…</span
                         >
                       }
-                    }
-                  </td>
+                    </td>
+                    <td [class.graph-io__table-empty]="isEmptyValue(row)">
+                      @if (isEmptyValue(row)) {
+                        —
+                      } @else {
+                        {{ row.text }}
+                        @if (row.textTruncated) {
+                          <span
+                            class="graph-io__table-cell-truncated"
+                            title="Cell content truncated"
+                            >… truncated</span
+                          >
+                        }
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        }
+        @case ('schema') {
+          @if (searchEmpty()) {
+            <p class="graph-io__empty graph-io__empty--search" data-testid="graph-io-search-empty">
+              {{ searchEmptyLabel }}
+            </p>
+          } @else {
+            <table class="graph-io__table graph-io__schema">
+              <thead>
+                <tr>
+                  <th scope="col">{{ schemaPathLabel }}</th>
+                  <th scope="col">{{ schemaTypeLabel }}</th>
+                  <th scope="col">{{ schemaValueLabel }}</th>
                 </tr>
-              }
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                @for (row of pagedSchemaRows(); track row.id) {
+                  <tr class="graph-io__schema-row" [attr.data-depth]="row.depth">
+                    <td class="graph-io__schema-path" [style.padding-left.rem]="0.6 + row.depth * 0.75">
+                      {{ row.path }}
+                      @if (row.truncated) {
+                        <span class="graph-io__schema-truncated" aria-hidden="true">…</span>
+                      }
+                    </td>
+                    <td class="graph-io__schema-type">{{ row.type }}</td>
+                    <td class="graph-io__schema-preview">{{ row.preview }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
         }
         @case ('raw') {
           <pre class="graph-io__raw">{{ rawText() }}</pre>
@@ -167,5 +236,53 @@
         }
       }
     </div>
+
+    @if (showPagination() && mode() !== 'raw') {
+      <footer class="graph-io__pagination" data-testid="graph-io-pagination">
+        <span class="graph-io__pagination-summary" data-testid="graph-io-pagination-summary">
+          {{ paginationSummary() }}
+        </span>
+        @if (pageCount() > 1) {
+          <div class="graph-io__pagination-controls">
+            <button
+              type="button"
+              class="graph-io__page-btn"
+              data-testid="graph-io-page-prev"
+              [attr.aria-label]="previousPageLabel"
+              [disabled]="currentPage() <= 1"
+              (click)="previousPage()"
+            >
+              ‹
+            </button>
+            <span class="graph-io__page-status" data-testid="graph-io-page-status">
+              Page {{ currentPage() }} / {{ pageCount() }}
+            </span>
+            <button
+              type="button"
+              class="graph-io__page-btn"
+              data-testid="graph-io-page-next"
+              [attr.aria-label]="nextPageLabel"
+              [disabled]="currentPage() >= pageCount()"
+              (click)="nextPage()"
+            >
+              ›
+            </button>
+          </div>
+        }
+        <label class="graph-io__page-size">
+          <span>{{ pageSizeLabel }}</span>
+          <select
+            class="graph-io__page-size-select"
+            data-testid="graph-io-page-size"
+            [attr.aria-label]="pageSizeLabel"
+            (change)="onPageSizeChange($event)"
+          >
+            @for (size of pageSizeOptions; track size) {
+              <option [value]="size" [selected]="size === pageSize()">{{ size }}</option>
+            }
+          </select>
+        </label>
+      </footer>
+    }
   }
 </section>

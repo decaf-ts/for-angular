@@ -1,0 +1,306 @@
+<app-header [title]="'featureFlags.title' | translate" />
+
+<ion-content [fullscreen]="true" [scrollY]="true">
+  <main class="ff-page" data-testid="ff-root">
+    <ngx-decaf-container>
+      <header class="ff-intro">
+        <h2>{{ 'featureFlags.title' | translate }}</h2>
+        <p>{{ 'featureFlags.intro' | translate }}</p>
+        <dl class="ff-provider">
+          <div>
+            <dt>{{ 'featureFlags.provider_active' | translate }}</dt>
+            <dd data-testid="ff-provider-active">{{ providerName }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'featureFlags.provider_default' | translate }}</dt>
+            <dd data-testid="ff-provider-default">{{ defaultProviderName }}</dd>
+          </div>
+        </dl>
+      </header>
+
+      @if (!ready()) {
+        <p class="ff-loading" data-testid="ff-loading">
+          {{ 'featureFlags.loading' | translate }}
+        </p>
+      } @else {
+        <section class="ff-card ff-panel" data-testid="ff-panel">
+          <h3>{{ 'featureFlags.panel.title' | translate }}</h3>
+          <p class="ff-hint">{{ 'featureFlags.panel.hint' | translate }}</p>
+
+          <div class="ff-toggles">
+            @for (toggle of toggles; track toggle.key) {
+              <label class="ff-toggle">
+                <input
+                  type="checkbox"
+                  [attr.data-testid]="'ff-toggle-' + toggle.slug"
+                  [checked]="flags()[toggle.key]"
+                  (change)="toggleFlag(toggle.key)"
+                />
+                <span class="ff-toggle__label">
+                  {{ toggle.labelKey | translate }}
+                </span>
+                <span
+                  class="ff-toggle__value"
+                  [attr.data-testid]="'ff-value-' + toggle.slug"
+                >
+                  {{
+                    flags()[toggle.key]
+                      ? ('featureFlags.on' | translate)
+                      : ('featureFlags.off' | translate)
+                  }}
+                </span>
+              </label>
+            }
+
+            <label class="ff-toggle ff-toggle--baseline">
+              <input
+                type="checkbox"
+                data-testid="ff-toggle-baseline-denied"
+                [checked]="baselineDenied()"
+                (change)="toggleBaseline()"
+              />
+              <span class="ff-toggle__label">
+                {{ 'featureFlags.flags.baselineDenied' | translate }}
+              </span>
+            </label>
+
+            <label class="ff-toggle ff-toggle--baseline">
+              <input
+                type="checkbox"
+                data-testid="ff-toggle-operation"
+                [checked]="operationIsDelete()"
+                (change)="toggleOperation()"
+              />
+              <span class="ff-toggle__label">
+                {{ 'featureFlags.flags.operationDelete' | translate }}
+              </span>
+            </label>
+          </div>
+        </section>
+
+        <div class="ff-grid">
+          <section class="ff-card" data-testid="ff-section-class">
+            <h3>{{ 'featureFlags.sections.class.title' | translate }}</h3>
+            <p class="ff-hint">
+              {{ 'featureFlags.sections.class.hint' | translate }}
+            </p>
+            <p class="ff-state" data-testid="ff-class-render">
+              {{
+                classDef().renderSatisfied
+                  ? ('featureFlags.states.renderAllowed' | translate)
+                  : ('featureFlags.states.renderDenied' | translate)
+              }}
+            </p>
+            @if (classDef().renderSatisfied) {
+              <div class="ff-host" data-testid="ff-class-host">
+                @for (child of childrenOf(classDef()); track childName(child)) {
+                  <div class="ff-field" [hidden]="isHidden(child)">
+                    <span class="ff-field__name">
+                      {{ childLabel(child) | translate }}
+                    </span>
+                  </div>
+                }
+              </div>
+            }
+          </section>
+
+          <section class="ff-card" data-testid="ff-section-field">
+            <h3>{{ 'featureFlags.sections.field.title' | translate }}</h3>
+            <p class="ff-hint">
+              {{ 'featureFlags.sections.field.hint' | translate }}
+            </p>
+            <div class="ff-host">
+              @for (child of childrenOf(fieldDef()); track childName(child)) {
+                <div
+                  class="ff-field"
+                  [attr.data-testid]="'ff-field-' + childName(child)"
+                  [hidden]="isHidden(child)"
+                >
+                  <span class="ff-field__name">
+                    {{ childLabel(child) | translate }}
+                  </span>
+                </div>
+              }
+            </div>
+          </section>
+
+          <section class="ff-card" data-testid="ff-section-baseline">
+            <h3>{{ 'featureFlags.sections.baseline.title' | translate }}</h3>
+            <p class="ff-hint">
+              {{ 'featureFlags.sections.baseline.hint' | translate }}
+            </p>
+            <div class="ff-host">
+              @for (child of childrenOf(baselineDef()); track childName(child)) {
+                <div
+                  class="ff-field"
+                  [attr.data-testid]="'ff-baseline-' + childName(child)"
+                  [hidden]="isHidden(child)"
+                >
+                  <span class="ff-field__name">
+                    {{ childLabel(child) | translate }}
+                  </span>
+                </div>
+              }
+            </div>
+            <div class="ff-host" data-testid="ff-operation-host">
+              @for (child of childrenOf(operationDef()); track childName(child)) {
+                <div
+                  class="ff-field"
+                  [attr.data-testid]="'ff-operation-' + childName(child)"
+                  [hidden]="isHidden(child)"
+                >
+                  <span class="ff-field__name">
+                    {{ childLabel(child) | translate }}
+                  </span>
+                </div>
+              }
+            </div>
+          </section>
+
+          <section class="ff-card" data-testid="ff-section-stacked">
+            <h3>{{ 'featureFlags.sections.stacked.title' | translate }}</h3>
+            <p class="ff-hint">
+              {{ 'featureFlags.sections.stacked.hint' | translate }}
+            </p>
+            <div class="ff-host">
+              @for (child of childrenOf(stackDef()); track childName(child)) {
+                <div
+                  class="ff-field"
+                  [attr.data-testid]="'ff-stack-' + childName(child)"
+                  [hidden]="isHidden(child)"
+                >
+                  <span class="ff-field__name">
+                    {{ childLabel(child) | translate }}
+                  </span>
+                </div>
+              }
+            </div>
+          </section>
+
+          <section class="ff-card" data-testid="ff-section-composition">
+            <h3>{{ 'featureFlags.sections.composition.title' | translate }}</h3>
+            <p class="ff-hint">
+              {{ 'featureFlags.sections.composition.hint' | translate }}
+            </p>
+            <div class="ff-host">
+              @for (child of childrenOf(composeDef()); track childName(child)) {
+                <div
+                  class="ff-field"
+                  [attr.data-testid]="'ff-compose-' + childName(child)"
+                  [hidden]="isHidden(child)"
+                >
+                  <span class="ff-field__name">
+                    {{ childLabel(child) | translate }}
+                  </span>
+                </div>
+              }
+            </div>
+          </section>
+
+          <section class="ff-card ff-card--wide" data-testid="ff-section-form">
+            <h3>{{ 'featureFlags.sections.form.title' | translate }}</h3>
+            <p class="ff-hint">
+              {{ 'featureFlags.sections.form.hint' | translate }}
+            </p>
+
+            <p class="ff-meta">
+              <span>{{ 'featureFlags.form.controls' | translate }}:</span>
+              <span class="ff-mono" data-testid="ff-form-controls">
+                {{ formState().controls.join(', ') }}
+              </span>
+            </p>
+            <p class="ff-meta">
+              <span>{{ 'featureFlags.form.values' | translate }}:</span>
+              <code class="ff-mono" data-testid="ff-form-values">
+                {{ formState().value | json }}
+              </code>
+            </p>
+            <p class="ff-meta">
+              <span>{{ 'featureFlags.form.valid' | translate }}:</span>
+              <span class="ff-mono" data-testid="ff-form-valid">
+                {{ formState().valid }}
+              </span>
+            </p>
+
+            <button
+              type="button"
+              class="ff-button"
+              data-testid="ff-form-submit"
+              (click)="submitForm()"
+            >
+              {{ 'featureFlags.form.submit' | translate }}
+            </button>
+
+            @if (submitted(); as result) {
+              <p class="ff-meta">
+                <span>{{ 'featureFlags.form.submitted_valid' | translate }}:</span>
+                <span class="ff-mono" data-testid="ff-form-submitted-valid">
+                  {{ result.valid }}
+                </span>
+              </p>
+              <pre class="ff-payload" data-testid="ff-form-payload">{{
+                result.payload | json
+              }}</pre>
+            }
+          </section>
+
+          <section class="ff-card ff-card--wide" data-testid="ff-section-evaluation">
+            <h3>{{ 'featureFlags.sections.evaluation.title' | translate }}</h3>
+            <p class="ff-hint">
+              {{ 'featureFlags.sections.evaluation.hint' | translate }}
+            </p>
+
+            <table class="ff-table" data-testid="ff-eval-details">
+              <thead>
+                <tr>
+                  <th>{{ 'featureFlags.evaluation.flag' | translate }}</th>
+                  <th>{{ 'featureFlags.evaluation.value' | translate }}</th>
+                  <th>{{ 'featureFlags.evaluation.reason' | translate }}</th>
+                  <th>{{ 'featureFlags.evaluation.error' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of evaluationDetails(); track row.key) {
+                  <tr [attr.data-testid]="'ff-eval-' + row.key">
+                    <td class="ff-mono">{{ row.key }}</td>
+                    <td>{{ row.value }}</td>
+                    <td class="ff-mono">{{ row.reason }}</td>
+                    <td class="ff-mono">{{ row.errorCode }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+
+            @if (unknownFlagDetails(); as unknownDetails) {
+              <p class="ff-meta" data-testid="ff-eval-unknown">
+                <span>{{ 'featureFlags.evaluation.unknown' | translate }}:</span>
+                <span class="ff-mono">
+                  {{ unknownDetails.value }} / {{ unknownDetails.reason }} /
+                  {{ unknownDetails.errorCode }}
+                </span>
+              </p>
+            }
+
+            <p class="ff-meta" data-testid="ff-eval-not-ready">
+              <span>{{ 'featureFlags.evaluation.notReady' | translate }}:</span>
+              <span class="ff-mono">
+                {{ notReadyDetails.value }} / {{ notReadyDetails.reason }} /
+                {{ notReadyDetails.errorCode }}
+              </span>
+            </p>
+          </section>
+
+          <section class="ff-card ff-card--wide" data-testid="ff-section-backend">
+            <h3>{{ 'featureFlags.sections.backend.title' | translate }}</h3>
+            <p class="ff-hint">
+              {{ 'featureFlags.sections.backend.hint' | translate }}
+            </p>
+            <p class="ff-meta" data-testid="ff-backend-status">
+              {{ 'featureFlags.backend.status' | translate }}
+            </p>
+          </section>
+        </div>
+      }
+    </ngx-decaf-container>
+  </main>
+</ion-content>

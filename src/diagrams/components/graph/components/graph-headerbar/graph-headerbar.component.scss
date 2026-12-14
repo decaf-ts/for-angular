@@ -318,6 +318,11 @@ a {
   cursor: pointer;
 }
 
+.dcf-actions-dropdown-item:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .dcf-actions-dropdown-icon {
   display: inline-flex;
   align-items: center;
@@ -367,53 +372,122 @@ a {
   color: dcf.$dcf-color-text-primary;
 }
 
-@media (max-width: 1180px) {
+@media (max-width: 900px) {
+  /* OD11: the header wraps instead of scrolling horizontally on narrow
+     screens. Height becomes intrinsic, the centred tab strip drops back into
+     normal flow, and the identity/actions each take their own row. */
   .dcf-header {
-    padding-bottom: 44px;
-  }
-
-  .dcf-header-top {
+    height: auto;
+    min-height: 65px;
     flex-wrap: wrap;
-    align-items: flex-start;
+    gap: dcf.$dcf-space-2;
+    padding: dcf.$dcf-space-2 dcf.$dcf-space-3;
   }
 
-  .dcf-header-identity,
-  .dcf-header-actions {
+  .dcf-header-identity {
+    flex: 1 1 100%;
     width: 100%;
   }
 
-  .dcf-header-actions {
-    justify-content: flex-end;
+  .cmx-header-center,
+  .cmx-header-center:not(:only-child) {
+    position: static;
+    transform: none;
+    width: 100%;
+    height: auto;
+    order: 3;
   }
-}
 
-@media (max-width: 768px) {
-  .dcf-header-top {
-    padding: dcf.$dcf-space-3;
+  .dcf-header-actions {
+    margin-left: 0;
+    width: 100%;
+    justify-content: flex-end;
+    flex-wrap: wrap;
   }
 
   .dcf-breadcrumbs {
     margin-right: 0;
     width: 100%;
   }
+}
 
-  .dcf-tags {
+@media (max-width: 640px) {
+  .dcf-header-tabs {
     width: 100%;
   }
 
-  .dcf-header-actions {
-    justify-content: flex-start;
-    flex-wrap: wrap;
-  }
-
-  .dcf-header-tabs {
-    left: dcf.$dcf-space-3;
-    right: dcf.$dcf-space-3;
-    transform: none;
-    justify-content: stretch;
+  .dcf-header-tabs > div {
+    display: flex;
+    width: 100%;
   }
 
   .dcf-tab {
     flex: 1 1 0;
   }
+
+  .dcf-tags {
+    width: 100%;
+  }
+
+  .dcf-workflow-name,
+  .dcf-workflow-name-input {
+    max-width: 100%;
+  }
+
+  /* Keep long tag rows from forcing the header wider than the viewport. */
+  .dcf-tag-pill {
+    max-width: 100%;
+  }
+
+  .dcf-tag-pill,
+  .dcf-tag-pill-remove {
+    overflow-wrap: anywhere;
+  }
+}
+
+/* OD11: 44x44 touch targets on narrow/coarse-pointer viewports. */
+@media (max-width: 640px), (pointer: coarse) {
+  .dcf-btn,
+  .dcf-tab,
+  .dcf-add-tag,
+  .dcf-tag-editor-save {
+    min-height: var(--gx-touch-target, 44px);
+  }
+
+  .dcf-btn-icon,
+  .dcf-btn-ghost {
+    min-width: var(--gx-touch-target, 44px);
+    width: var(--gx-touch-target, 44px);
+    height: var(--gx-touch-target, 44px);
+  }
+
+  .dcf-tag-pill-remove {
+    width: var(--gx-touch-target, 44px);
+    height: var(--gx-touch-target, 44px);
+  }
+
+  .dcf-actions-dropdown-item {
+    min-height: var(--gx-touch-target, 44px);
+  }
+}
+
+.dcf-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.dcf-headerbar-error {
+  margin: 0;
+  padding: dcf.$dcf-space-2 dcf.$dcf-space-7;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 13px;
+  border-bottom: dcf.$dcf-border-alt;
 }

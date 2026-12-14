@@ -128,45 +128,28 @@
     </div>
   </div>
   <div class="dcf-header-actions cmx-header-right">
-    <div class="dcf-publish-group">
+    <!-- Publish/draft (OD3/OD4) stays out until its lifecycle lands, so no
+         dead control is shown. Version history is the only remaining
+         versioning affordance and is rendered only when the selected engine
+         explicitly advertises it (capability gate, not a UI-only toggle). -->
+    @if (canVersionHistory()) {
       <button
         type="button"
-        class="dcf-btn dcf-btn-primary dcf-btn-disabled"
-        disabled
-      >
-        Publish
-      </button>
-      <button
-        type="button"
-        class="dcf-btn dcf-btn-icon dcf-btn-disabled"
-        disabled
-        aria-label="Publish options"
+        class="dcf-btn dcf-btn-ghost"
+        (click)="openVersionHistory()"
+        [attr.aria-label]="versionHistoryLabel()"
+        [title]="versionHistoryLabel()"
       >
         <svg
           viewBox="0 0 24 24"
           aria-hidden="true"
         >
-          <path d="m6 9 6 6 6-6" />
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+          <path d="M3 3v5h5" />
+          <path d="M12 7v5l4 2" />
         </svg>
       </button>
-    </div>
-
-    <button
-      type="button"
-      class="dcf-btn dcf-btn-ghost dcf-btn-disabled"
-      disabled
-      aria-label="Version history"
-    >
-      <svg
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-      >
-        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-        <path d="M3 3v5h5" />
-        <path d="M12 7v5l4 2" />
-      </svg>
-    </button>
-
+    }
     <div class="dcf-actions-menu">
       <button
         type="button"
@@ -202,10 +185,56 @@
             <button
               type="button"
               class="dcf-actions-dropdown-item"
+              [disabled]="action.id === 'export' && !canExport()"
               (click)="runAction(action.id)"
             >
               <span class="dcf-actions-dropdown-icon">
                 @switch (action.icon) {
+                  @case ('upload') {
+                    <svg
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                    >
+                      <path d="M12 21V9" />
+                      <path d="m7 14 5-5 5 5" />
+                      <path d="M5 3h14" />
+                    </svg>
+                  }
+                  @case ('templates') {
+                    <svg
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                    >
+                      <rect
+                        x="3"
+                        y="3"
+                        width="7"
+                        height="7"
+                        rx="1"
+                      />
+                      <rect
+                        x="14"
+                        y="3"
+                        width="7"
+                        height="7"
+                        rx="1"
+                      />
+                      <rect
+                        x="3"
+                        y="14"
+                        width="7"
+                        height="7"
+                        rx="1"
+                      />
+                      <rect
+                        x="14"
+                        y="14"
+                        width="7"
+                        height="7"
+                        rx="1"
+                      />
+                    </svg>
+                  }
                   @case ('copy') {
                     <svg
                       viewBox="0 0 24 24"
@@ -250,11 +279,37 @@
                   }
                 }
               </span>
-              <span>{{ action.label }}</span>
+              <span>{{ actionLabel(action) }}</span>
             </button>
           }
         </div>
       }
     </div>
   </div>
+
+  <input
+    #importInput
+    type="file"
+    class="dcf-visually-hidden"
+    accept="application/json,.json"
+    tabindex="-1"
+    aria-hidden="true"
+    (change)="onImportFileSelected($event)"
+  />
 </header>
+
+@if (transferError()) {
+  <p
+    class="dcf-headerbar-error"
+    role="alert"
+  >
+    {{ transferError() }}
+  </p>
+}
+
+<ngx-decaf-graph-templates-gallery
+  [open]="templatesOpen()"
+  (templateSelected)="onTemplateSelected($event)"
+  (importRequested)="openImportDialog()"
+  (dismissed)="dismissTemplates()"
+/>

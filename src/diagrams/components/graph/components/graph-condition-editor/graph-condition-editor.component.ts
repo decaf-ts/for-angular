@@ -8,6 +8,12 @@ import type {
 import { IonInput, IonSelect, IonSelectOption } from '@ionic/angular/standalone';
 import { GraphCodeEditorHostComponent } from '../feature-host/graph-code-editor-host.component';
 import { GraphTranslateService } from '../../i18n/graph-translate.service';
+import {
+  graphConditionSummaryOf,
+  graphExpressionPreviewOf,
+  type GraphPreviewContext,
+  type GraphPreviewResult,
+} from '../graph-port-field/graph-preview';
 /**
  * Editing surface of the switch-case condition editor: `graphical` for the
  * property/operator/value form and `code` for the raw condition expression.
@@ -36,15 +42,123 @@ const OPERATORS = [
   { op: 'exists', label: 'exists (not null/undefined)' },
 ] as const;
 
+const CONDITION_OPERATORS: Record<string, string> = {
+  eq: '==',
+  neq: '!=',
+  gt: '>',
+  gte: '>=',
+  lt: '<',
+  lte: '<=',
+};
+
 /** English fallbacks for the condition-editor locale keys (§13 locale rule). */
 const GRAPH_CONDITION_EDIT_LABELS: Record<string, string> = {
   property: 'property',
   value: 'value',
+  operator: 'operator',
+  code: 'condition code',
   graphical_mode: 'Switch to graphical mode',
   code_mode: 'Switch to code mode',
+  mode_graphical: 'Graphical',
+  mode_code: 'Code',
   placeholder_help:
     'Supports placeholders like {{ $input.foo }}, {{ $node["Name"].output }}, {{ $vars.bar }}. Must return a boolean. Same restrictions as the Code Node apply.',
+  composite_condition: 'Composite condition',
+  composite_hint: 'This condition uses and/or/not. Switch to code mode to edit it.',
+  convert_to_code: 'Convert to code',
+  parse_failed: 'This code cannot be represented graphically; keep editing it as code.',
+  use_from_port: 'Use from upstream port',
+  use_configured: 'Use configured condition',
+  port_delegated: 'Condition supplied by an upstream connection.',
+  preview: 'Preview',
+  preview_run: 'Preview',
+  preview_prompt: 'Run a preview against sample input data.',
 };
+
+function isCompositeCondition(condition: ConditionExpression): boolean {
+  return condition.op === 'and' || condition.op === 'or' || condition.op === 'not';
+}
+
+function exprPath(value: ExprValue | undefined): string {
+  if (!value || typeof value !== 'object') return '';
+  if ('path' in value && typeof value.path === 'string') return value.path;
+  return '';
+}
+
+function exprConst(value: ExprValue | undefined): unknown {
+  if (!value || typeof value !== 'object' || !('const' in value)) return undefined;
+  return value.const;
+}
+
+function pathAccessor(path: string): string {
+  const segments = path.split('.').filter(Boolean);
+  if (!segments.length) return '$input';
+  return ['$input', ...segments.map((segment) => `[${JSON.stringify(segment)}]`)].join('');
+}
+
+function literalCodeOf(value: unknown): string {
+  if (typeof value === 'string') return JSON.stringify(value);
+  if (value === undefined) return 'undefined';
+  return JSON.stringify(value);
+}
+
+function codeOfCondition(condition: ConditionExpression): string {
+  if (condition.op === 'and' || condition.op === 'or') {
+    const joiner = condition.op === 'and' ? ' && ' : ' || ';
+    return `return (${condition.conditions.map((entry) => codeOfCondition(entry).replace(/^return\s+/, '').replace(/;\s*$/, '')).join(joiner)});`;
+  }
+  if (condition.op === 'not') {
+    return `return !(${codeOfCondition(condition.condition).replace(/^return\s+/, '').replace(/;\s*$/, '')});`;
+  }
+  if (condition.op === 'exists') {
+    return `return (${pathAccessor(exprPath(condition.value))} != null);`;
+  }
+  const operator = CONDITION_OPERATORS[condition.op] ?? '==';
+  return `return (${pathAccessor(exprPath(condition.left))} ${operator} ${literalCodeOf(exprConst(condition.right))});`;
+}
+
+function stripAccessor(source: string): string {
+  return source
+    .replace(/^\s*\$input/, '')
+    .replace(/\?\.\s*/g, '.')
+    .replace(/\[\s*(['"])([^'"]+)\1\s*\]/g, '.$2')
+    .replace(/^\./, '')
+    .replace(/\.$/, '');
+}
+
+function parsedConst(source: string): unknown {
+  const trimmed = source.trim();
+  if (!trimmed) return '';
+  try {
+    return JSON.parse(trimmed);
+  } catch {
+    return trimmed.replace(/^(['"])(.*)\1$/, '$2');
+  }
+}
+
+function parseConditionCode(
+  code: string
+): { left: string; op: ConditionExpression['op']; right: string } | null {
+  const body = code
+    .replace(/^\s*return\s+/, '')
+    .replace(/;\s*$/, '')
+    .replace(/^\(([\s\S]*)\)$/, '$1')
+    .trim();
+  const exists = body.match(/^(.+?)\s*!=\s*null$/);
+  if (exists) {
+    return { left: stripAccessor(exists[1]), op: 'exists', right: '' };
+  }
+  const comparison = body.match(/^(.+?)\s*(===|!==|==|!=|>=|<=|>|<)\s*(.+)$/);
+  if (!comparison) return null;
+  const op = (Object.entries(CONDITION_OPERATORS).find(([, symbol]) => symbol === comparison[2])?.[0] ??
+    'eq') as ConditionExpression['op'];
+  const right = parsedConst(comparison[3]);
+  return {
+    left: stripAccessor(comparison[1]),
+    op,
+    right: typeof right === 'string' ? right : String(right),
+  };
+}
 /**
  * Editor for one switch-case condition: graphical property/operator/value
  * editing or raw code editing of the condition expression, with structural
@@ -61,18 +175,44 @@ const GRAPH_CONDITION_EDIT_LABELS: Record<string, string> = {
 export class GraphConditionEditorComponent implements OnInit {
   @Input() inputProperties: string[] = [];
   @Input() condition: SwitchCaseCondition | null = null;
+  /** Preview context used to evaluate the code preview. */
+  @Input() previewContext: GraphPreviewContext | null = null;
+  /** Whether the parent exposes a delegated port for this condition. */
+  @Input() portAvailable = false;
+  /** Sets whether the condition is delegated to a port with a boolean. */
+  @Input() set portDelegated(value: boolean) {
+    this._portDelegated.set(value === true);
+  }
+  /** Whether the condition is delegated to a port. */
+  get portDelegated(): boolean {
+    return this._portDelegated();
+  }
 
+  /** Backing signal for {@link portDelegated}. */
+  readonly _portDelegated = signal(false);
   readonly _mode = signal<ConditionMode>('graphical');
   readonly _leftPath = signal('');
   readonly _op = signal<ConditionExpression['op']>('eq');
   readonly _rightValue = signal('');
   readonly _code = signal('');
+  /** Backing signal for the parsed composite condition. */
+  readonly _composite = signal<ConditionExpression | null>(null);
+  /** Backing signal for the evaluated code preview. */
+  readonly _preview = signal<GraphPreviewResult | null>(null);
+  /** Backing signal for a mode-switch validation error. */
+  readonly _modeError = signal('');
 
   readonly mode = this._mode.asReadonly();
   readonly leftPath = this._leftPath.asReadonly();
   readonly op = this._op.asReadonly();
   readonly rightValue = this._rightValue.asReadonly();
   readonly code = this._code.asReadonly();
+  /** Parsed composite condition, when the condition is composite. */
+  readonly composite = this._composite.asReadonly();
+  /** Evaluated code preview, when available. */
+  readonly preview = this._preview.asReadonly();
+  /** Mode-switch validation error, when present. */
+  readonly modeError = this._modeError.asReadonly();
 
   private readonly i18n = inject(GraphTranslateService);
 
@@ -87,7 +227,27 @@ export class GraphConditionEditorComponent implements OnInit {
   }));
   readonly placeholderHelp = this.label('placeholder_help');
   readonly isExists = computed(() => this._op() === 'exists');
+  /** Whether the current condition is a parsed composite expression. */
+  readonly isComposite = computed(() => this._composite() !== null);
+  /** Whether input properties are available as property choices. */
+  readonly hasPropertyChoices = computed(() => this.inputProperties.length > 0);
+  /** Pretty-printed JSON of the composite condition. */
+  readonly compositeJson = computed(() =>
+    this._composite() ? JSON.stringify(this._composite(), null, 2) : ''
+  );
+  /** JavaScript preview of the graphical condition. */
+  readonly graphicalPreview = computed(() => {
+    const summary = graphConditionSummaryOf(
+      this._leftPath(),
+      CONDITION_OPERATORS[this._op()] ?? this._op(),
+      this._rightValue(),
+      this.isExists()
+    );
+    return summary ? `return ${summary};` : '';
+  });
   readonly isValid = computed(() => {
+    if (this._portDelegated()) return true;
+    if (this.isComposite()) return true;
     if (this._mode() === 'code') {
       return this._code().trim().length > 0;
     }
@@ -98,6 +258,8 @@ export class GraphConditionEditorComponent implements OnInit {
   });
 
   @Output() conditionChange = new EventEmitter<GraphConditionEditorChange>();
+  /** Emits when the delegated-port flag toggles. */
+  @Output() portDelegatedChange = new EventEmitter<boolean>();
 
   ngOnInit() {
     if (this.condition) {
@@ -106,34 +268,91 @@ export class GraphConditionEditorComponent implements OnInit {
   }
 
   setMode(mode: ConditionMode) {
+    if (mode === this._mode()) return;
+    this._modeError.set('');
+    if (mode === 'graphical' && !this._composite()) {
+      if (!this._leftPath() && !this._rightValue()) {
+        const parsed = parseConditionCode(this._code());
+        if (!parsed) {
+          this._modeError.set(this.label('parse_failed'));
+          return;
+        }
+        this._leftPath.set(parsed.left);
+        this._op.set(parsed.op);
+        this._rightValue.set(parsed.right);
+      }
+    }
+    if (mode === 'code' && !this._code().trim()) {
+      this._code.set(this._composite() ? codeOfCondition(this._composite()!) : this.graphicalCode());
+    }
     this._mode.set(mode);
+    this._preview.set(null);
     this.emit();
   }
 
+  /** Toggles the delegated-port flag and emits the change. */
+  togglePortDelegated() {
+    this.portDelegatedChange.emit(!this.portDelegated);
+  }
+
   onLeftPathChange(event: Event) {
-    const target = event.target as HTMLSelectElement;
+    const target = event.target as HTMLInputElement | HTMLSelectElement;
+    this._composite.set(null);
     this._leftPath.set(target.value);
     this.emit();
   }
 
   onOpChange(event: Event) {
     const target = event.target as HTMLSelectElement;
+    this._composite.set(null);
     this._op.set(target.value as ConditionExpression['op']);
     this.emit();
   }
 
   onRightValueChange(event: Event) {
     const target = event.target as HTMLInputElement;
+    this._composite.set(null);
     this._rightValue.set(target.value);
     this.emit();
   }
 
   onCodeChange(value: string) {
+    this._composite.set(null);
     this._code.set(value);
+    this._preview.set(null);
     this.emit();
   }
 
+  /** Re-evaluates the code preview against the current preview context. */
+  refreshPreview() {
+    const code = this._code().trim();
+    this._preview.set(
+      code ? graphExpressionPreviewOf(code, 'javascript', this.previewContext) : null
+    );
+  }
+
+  /** Converts a composite condition into its code representation. */
+  convertCompositeToCode() {
+    const composite = this._composite();
+    if (!composite) return;
+    this._code.set(codeOfCondition(composite));
+    this._composite.set(null);
+    this._mode.set('code');
+    this._preview.set(null);
+    this.emit();
+  }
+
+  private graphicalCode(): string {
+    const op = this._op();
+    const left = pathAccessor(this._leftPath());
+    if (op === 'exists') return left ? `return (${left} != null);` : '';
+    if (!left) return '';
+    const right = literalCodeOf(parsedConst(this._rightValue()));
+    return `return (${left} ${CONDITION_OPERATORS[op] ?? '=='} ${right});`;
+  }
+
   private loadCondition(cond: SwitchCaseCondition) {
+    this._composite.set(null);
     if ('type' in cond && cond.type === 'code') {
       this._mode.set('code');
       this._code.set((cond as CodeCondition).code);
@@ -142,13 +361,19 @@ export class GraphConditionEditorComponent implements OnInit {
     if ('op' in cond) {
       this._mode.set('graphical');
       const expr = cond as ConditionExpression;
+      if (isCompositeCondition(expr)) {
+        this._composite.set(expr);
+        return;
+      }
       this._op.set(expr.op);
-      if ('left' in expr && 'path' in expr.left) {
-        this._leftPath.set((expr.left as ExprValue & { path: string }).path);
+      if (expr.op === 'exists') {
+        this._leftPath.set(exprPath(expr.value));
+        return;
       }
-      if ('right' in expr && 'const' in expr.right) {
-        this._rightValue.set(String((expr.right as ExprValue & { const: unknown }).const));
-      }
+      if (!('left' in expr) || !('right' in expr)) return;
+      this._leftPath.set(exprPath(expr.left));
+      const right = exprConst(expr.right);
+      this._rightValue.set(right === undefined ? '' : String(right));
     }
   }
 
@@ -158,6 +383,8 @@ export class GraphConditionEditorComponent implements OnInit {
   }
 
   private buildCondition(): SwitchCaseCondition {
+    const composite = this._composite();
+    if (composite) return composite;
     if (this._mode() === 'code') {
       const codeCond: CodeCondition = {
         type: 'code',

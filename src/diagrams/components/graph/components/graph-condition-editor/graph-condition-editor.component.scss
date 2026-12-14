@@ -6,7 +6,53 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
+  gap: 0.35rem;
+}
+
+.condition-editor__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.condition-editor__modes {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.condition-editor__mode-btn,
+.condition-editor__port-btn,
+.condition-editor__convert-btn,
+.condition-editor__preview-btn {
+  height: 20px;
+  padding: 0 0.4rem;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 6px;
+  background: var(--gx-surface-inset);
+  color: var(--gx-text-muted);
+  font-size: 0.66rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.condition-editor__mode-btn:hover,
+.condition-editor__port-btn:hover,
+.condition-editor__convert-btn:hover,
+.condition-editor__preview-btn:hover {
+  border-color: #a855f7;
+  color: #a855f7;
+}
+
+.condition-editor__mode-btn--active,
+.condition-editor__port-btn--active {
+  background: rgba(168, 85, 247, 0.12);
+  border-color: #a855f7;
+  color: var(--gx-accent-fg);
 }
 
 /* Graphical mode: horizontal row */
@@ -21,16 +67,16 @@
   --background: var(--gx-surface-inset);
   --padding-start: 0.4rem;
   --padding-end: 0.4rem;
-  min-width: 80px;
-  max-width: 120px;
+  min-width: 96px;
+  max-width: 150px;
   font-size: 0.8rem;
   border-radius: 6px;
   flex-shrink: 0;
 }
 
 .condition-editor__select--op {
-  min-width: 60px;
-  max-width: 70px;
+  min-width: 96px;
+  max-width: 160px;
   font-family: 'Courier New', monospace;
 }
 
@@ -43,12 +89,25 @@
   min-width: 0;
 }
 
+.condition-editor__input--path {
+  min-width: 90px;
+}
+
+.condition-editor__summary {
+  display: block;
+  padding: 0.2rem 0.35rem;
+  border-radius: 6px;
+  background: rgba(148, 163, 184, 0.08);
+  font-family: 'Courier New', monospace;
+  font-size: 0.7rem;
+  color: var(--gx-text-muted);
+}
+
 /* Code mode */
 .condition-editor__code {
   display: flex;
   flex-direction: column;
   gap: 0.2rem;
-  margin-top: 1.4rem;
 }
 
 .condition-editor__formula {
@@ -56,33 +115,113 @@
   overflow: hidden;
 }
 
-/* Mode toggle button (top-right corner) */
-.condition-editor__mode-btn {
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 22px;
-  height: 22px;
-  padding: 0;
-  border: 1px solid rgba(148, 163, 184, 0.3);
+/* Composite (and/or/not) condition summary */
+.condition-editor__composite {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.35rem;
   border-radius: 6px;
-  background: var(--gx-surface-inset);
-  color: var(--gx-text-faint);
-  font-family: 'Courier New', monospace;
-  font-size: 0.65rem;
+  background: rgba(148, 163, 184, 0.08);
+}
+
+.condition-editor__composite-title {
+  font-size: 0.66rem;
   font-weight: 700;
-  cursor: pointer;
-  line-height: 1;
-  transition: background 0.15s, color 0.15s;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--gx-text-faint);
 }
 
-.condition-editor__mode-btn:hover {
-  border-color: #a855f7;
-  color: #a855f7;
+.condition-editor__composite-body {
+  margin: 0;
+  max-height: 140px;
+  overflow: auto;
+  font-family: 'Courier New', monospace;
+  font-size: 0.7rem;
+  color: var(--gx-text);
 }
 
-.condition-editor__mode-btn--active {
-  background: rgba(168, 85, 247, 0.1);
-  border-color: #a855f7;
+.condition-editor__composite-hint {
+  font-size: 0.68rem;
+  color: var(--gx-text-faint);
+}
+
+.condition-editor__port-text {
+  margin: 0;
+  padding: 0.3rem 0.4rem;
+  border-radius: 6px;
+  background: rgba(168, 85, 247, 0.08);
+  font-size: 0.75rem;
   color: var(--gx-accent-fg);
+}
+
+/* Preview */
+.condition-editor__preview {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.25rem 0.4rem;
+  border-radius: 6px;
+  background: rgba(148, 163, 184, 0.08);
+}
+
+.condition-editor__preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.condition-editor__preview-label {
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--gx-text-faint);
+}
+
+.condition-editor__preview-value {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: 'Courier New', monospace;
+  font-size: 0.72rem;
+  color: var(--gx-text);
+}
+
+.condition-editor__preview-value--error {
+  color: var(--gx-danger-fg, #ef4444);
+}
+
+.condition-editor__preview-hint {
+  font-size: 0.68rem;
+  color: var(--gx-text-faint);
+}
+
+.condition-editor__error {
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--gx-danger-fg, #ef4444);
+}
+
+/* OD11: shared keyboard focus ring for the condition-editor custom controls. */
+.condition-editor__mode-btn:focus-visible,
+.condition-editor__port-btn:focus-visible,
+.condition-editor__convert-btn:focus-visible,
+.condition-editor__preview-btn:focus-visible {
+  outline: var(--gx-focus-ring-width, 2px) solid var(--gx-focus-ring-color, #5b2ecc);
+  outline-offset: var(--gx-focus-ring-offset, 2px);
+}
+
+/* OD11: 44x44 touch targets on narrow/coarse-pointer viewports. */
+@media (max-width: 640px), (pointer: coarse) {
+  .condition-editor__mode-btn,
+  .condition-editor__port-btn,
+  .condition-editor__convert-btn,
+  .condition-editor__preview-btn {
+    min-height: var(--gx-touch-target, 44px);
+    height: auto;
+  }
 }

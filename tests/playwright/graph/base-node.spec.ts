@@ -28,6 +28,7 @@ import {
   isNodePinned,
   getNodeIdByTitle,
   isBoundaryNode,
+  addPaletteNode,
 } from './helpers';
 
 test.describe('Graph — Base Node Behaviours (shared by all nodes)', () => {
@@ -145,12 +146,16 @@ test.describe('Graph — Base Node Behaviours (shared by all nodes)', () => {
     expect(codeInputs.find(p => p.id === 'code'), 'value-provided code input port').toBeUndefined();
 
     // A genuinely required input port with no direct value stays visible while
-    // unconnected (D2/G3-06).
-    const foreachInputs = await getRenderedPorts(page, 'GraphForeachLoopNode', 'in');
-    const slice = foreachInputs.find(p => p.id === 'slice');
-    expect(slice, 'required slice input port').toBeDefined();
-    expect(slice?.classes).toContain('graph-node__port--required');
-    expect(slice?.classes).not.toContain('graph-node__port--connected');
+    // unconnected (D2/G3-06). The demo Foreach's `items` input is connected, so
+    // anchor to a palette-added empty `core.loop.foreach`, whose required
+    // `items` input has no incoming edge or binding.
+    await addPaletteNode(page, 'Foreach loop');
+    const emptyForeach = 'core-loop-foreach-Foreach-loop';
+    const foreachInputs = await getRenderedPorts(page, emptyForeach, 'in');
+    const items = foreachInputs.find(p => p.id === 'items');
+    expect(items, 'required items input port').toBeDefined();
+    expect(items?.classes).toContain('graph-node__port--required');
+    expect(items?.classes).not.toContain('graph-node__port--connected');
   });
 
   test('getNodeByTitle resolves the correct node id', async ({ page }) => {

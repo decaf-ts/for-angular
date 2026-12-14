@@ -26,8 +26,9 @@ import { I18nResourceConfig } from '../engine/interfaces';
 import { AngularProvider, FunctionLike, I18nResourceConfigType, KeyValue } from '../engine/types';
 import { cleanSpaces, getLocaleFromClassName } from '../utils';
 import en from './data/en.json';
+import pt from './data/pt.json';
 
-const libLanguage: Record<string, TranslationObject> = { en };
+const libLanguage: Record<string, TranslationObject> = { en, pt };
 
 /**
  * @description Retrieves the locale context for a given class, object, or string.

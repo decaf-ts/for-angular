@@ -79,11 +79,12 @@ describe('kanban.stories — Storybook contract', () => {
     ]);
   });
 
-  it('Empty renders four columns without cards', () => {
+  it('Empty renders four columns without cards and a single board-level empty state', () => {
     const fixture = mount(storyArgs(Empty));
     expect(fixture.nativeElement.querySelectorAll('.dcf-kanban-column')).toHaveLength(4);
     expect(fixture.nativeElement.querySelectorAll('[data-kanban-task-id]')).toHaveLength(0);
-    expect(fixture.nativeElement.querySelectorAll('.dcf-kanban-column__empty')).toHaveLength(4);
+    expect(fixture.nativeElement.querySelectorAll('.dcf-kanban__state--empty')).toHaveLength(1);
+    expect(fixture.nativeElement.querySelectorAll('.dcf-kanban-column__empty')).toHaveLength(0);
   });
 
   it('ReadOnly removes drag handles and rejects moves', () => {

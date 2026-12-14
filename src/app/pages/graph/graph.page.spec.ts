@@ -356,6 +356,7 @@ async function mountGraphRoute(
     canRunWorkflowOn: jest.fn(() => true),
     canRunWorkflow: signal(true),
     canUpdateWorkflow: signal(true),
+    canTestStep: signal(false),
     engineLabel: signal('local'),
     load: jest.fn(async () => undefined),
     getWorkflow: jest.fn(async () => undefined),

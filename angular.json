@@ -134,7 +134,8 @@
               "cronstrue",
               "reflect-metadata",
               "html2canvas",
-              "elkjs/lib/elk.bundled.js"
+              "elkjs/lib/elk.bundled.js",
+              "@vercel/oidc"
             ],
             "preserveSymlinks": true,
             "outputPath": {
@@ -154,14 +155,12 @@
                 "input": "src/assets",
                 "output": "assets"
               },
-              "src/manifest.webmanifest",
-              "src/cli-module.ts",
-              "src/lib/**/*",
               {
                 "glob": "*.json",
                 "input": "node_modules/@decaf-ts/as-graph/assets/i18n",
                 "output": "assets/i18n/as-graph"
-              }
+              },
+              "src/manifest.webmanifest"
             ],
             "styles": [
               "node_modules/ng-diagram/styles.css",
@@ -191,7 +190,11 @@
                 "fonts": true
               }
             },
-            "development": {},
+            "development": {
+              "optimization": {
+                "fonts": false
+              }
+            },
             "ci": {
               "progress": false
             }
@@ -238,14 +241,12 @@
                 "input": "node_modules/ionicons/dist/ionicons/svg",
                 "output": "./svg"
               },
-              "src/manifest.webmanifest",
-              "src/cli-module.ts",
-              "src/lib/**/*",
               {
                 "glob": "*.json",
                 "input": "node_modules/@decaf-ts/as-graph/assets/i18n",
                 "output": "assets/i18n/as-graph"
-              }
+              },
+              "src/manifest.webmanifest"
             ],
             "styles": [
               "node_modules/ng-diagram/styles.css",

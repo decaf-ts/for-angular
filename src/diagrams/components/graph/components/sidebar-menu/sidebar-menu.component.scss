@@ -174,3 +174,13 @@ button {
   font-size: 0.8125rem;
   font-weight: dcf.$dcf-font-weight-medium;
 }
+
+/* OD11: 44x44 touch targets for the collapsed sidebar rail. */
+@media (max-width: 640px), (pointer: coarse) {
+  .dcf-sidebar-icon-btn,
+  .dcf-sidebar-nav-btn {
+    width: var(--gx-touch-target, 44px);
+    min-width: var(--gx-touch-target, 44px);
+    height: var(--gx-touch-target, 44px);
+  }
+}

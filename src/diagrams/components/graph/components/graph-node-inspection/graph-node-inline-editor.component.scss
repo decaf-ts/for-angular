@@ -63,3 +63,17 @@
   font-size: 0.72rem;
   color: var(--gx-text-secondary);
 }
+
+/* OD11: focus ring + 44x44 touch targets for the inline editor actions. */
+.graph-node-inline-editor__cancel:focus-visible,
+.graph-node-inline-editor__save:focus-visible {
+  outline: var(--gx-focus-ring-width, 2px) solid var(--gx-focus-ring-color, #5b2ecc);
+  outline-offset: var(--gx-focus-ring-offset, 2px);
+}
+
+@media (max-width: 640px), (pointer: coarse) {
+  .graph-node-inline-editor__cancel,
+  .graph-node-inline-editor__save {
+    min-height: var(--gx-touch-target, 44px);
+  }
+}

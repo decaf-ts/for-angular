@@ -8,6 +8,11 @@
  * `javascript` language, and loading an existing condition restores its mode.
  */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import type {
+  CodeCondition,
+  ConditionExpression,
+  SwitchCaseCondition,
+} from '@decaf-ts/as-graph/shared';
 
 import {
   GraphConditionEditorComponent,
@@ -20,13 +25,15 @@ import {
  * @return The mounted fixture.
  */
 function render(
-  condition: GraphConditionEditorChange['condition'] | null = null
+  condition: GraphConditionEditorChange['condition'] | null = null,
+  inputProperties: string[] = []
 ): ComponentFixture<GraphConditionEditorComponent> {
   TestBed.configureTestingModule({});
   const fixture = TestBed.createComponent(GraphConditionEditorComponent);
   if (condition) {
     fixture.componentInstance.condition = condition;
   }
+  fixture.componentInstance.inputProperties = inputProperties;
   fixture.detectChanges();
   return fixture;
 }
@@ -143,5 +150,115 @@ describe('GraphConditionEditorComponent — graphical|code condition (DECAF-50 �
 
     expect(labels).toContain('greater than (>)');
     expect(labels).toContain('exists (not null/undefined)');
+  });
+
+  describe('mode conversion, free-text properties and port delegation (§13)', () => {
+    it('falls back to a free-text property input when no choices are supplied', () => {
+      const fixture = render();
+
+      expect(fixture.componentInstance.hasPropertyChoices()).toBe(false);
+      expect(fixture.nativeElement.querySelector('.condition-editor__input--path')).not.toBeNull();
+    });
+
+    it('renders a property select when choices are supplied', () => {
+      const fixture = render(null, ['value', 'status']);
+
+      expect(fixture.componentInstance.hasPropertyChoices()).toBe(true);
+      expect(fixture.nativeElement.querySelector('.condition-editor__input--path')).toBeNull();
+      expect(fixture.nativeElement.querySelector('.condition-editor__select')).not.toBeNull();
+    });
+
+    it('seeds code from the graphical form when switching Graphical -> Code', () => {
+      const fixture = render();
+      const emitted = capture(fixture);
+
+      fixture.componentInstance.onLeftPathChange(event('value'));
+      fixture.componentInstance.onOpChange(event('gt'));
+      fixture.componentInstance.onRightValueChange(event('10'));
+      fixture.componentInstance.setMode('code');
+
+      expect(fixture.componentInstance.mode()).toBe('code');
+      expect(fixture.componentInstance.code()).toBe('return ($input["value"] > 10);');
+      expect(emitted.last?.condition).toEqual({
+        type: 'code',
+        code: 'return ($input["value"] > 10);',
+        language: 'javascript',
+      });
+    });
+
+    it('parses a simple comparison when switching Code -> Graphical', () => {
+      const fixture = render();
+
+      fixture.componentInstance.setMode('code');
+      fixture.componentInstance.onCodeChange('return $input.value > 10;');
+      fixture.componentInstance.setMode('graphical');
+
+      expect(fixture.componentInstance.mode()).toBe('graphical');
+      expect(fixture.componentInstance.modeError()).toBe('');
+      expect(fixture.componentInstance.leftPath()).toBe('value');
+      expect(fixture.componentInstance.op()).toBe('gt');
+      expect(fixture.componentInstance.rightValue()).toBe('10');
+    });
+
+    it('loads a composite and/or/not condition without corruption and converts it to code', () => {
+      const composite: ConditionExpression = {
+        op: 'and',
+        conditions: [
+          {
+            op: 'or',
+            conditions: [
+              { op: 'eq', left: { path: 'a' }, right: { const: 1 } },
+              { op: 'eq', left: { path: 'b' }, right: { const: 2 } },
+            ],
+          },
+          { op: 'not', condition: { op: 'exists', value: { path: 'c' } } },
+        ],
+      } as ConditionExpression;
+      const fixture = render(composite as SwitchCaseCondition);
+      const emitted = capture(fixture);
+
+      expect(fixture.componentInstance.isComposite()).toBe(true);
+      expect(fixture.componentInstance.composite()).toEqual(composite);
+      expect(fixture.componentInstance.compositeJson()).toContain('"and"');
+      expect(fixture.componentInstance.isValid()).toBe(true);
+
+      fixture.componentInstance.convertCompositeToCode();
+
+      expect(fixture.componentInstance.mode()).toBe('code');
+      expect(fixture.componentInstance.composite()).toBeNull();
+      expect(fixture.componentInstance.code()).toContain('&&');
+      expect(fixture.componentInstance.code()).toContain('||');
+      expect(fixture.componentInstance.code()).toContain('!');
+      const condition = emitted.last?.condition as CodeCondition;
+      expect(condition.type).toBe('code');
+      expect(condition.language).toBe('javascript');
+      expect(condition.code).toBe(fixture.componentInstance.code());
+    });
+
+    it('suppresses editing and stays valid while the condition is delegated to a port', () => {
+      const fixture = render();
+      fixture.componentInstance.portAvailable = true;
+      fixture.componentInstance.portDelegated = true;
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.isValid()).toBe(true);
+      expect(fixture.nativeElement.querySelector('.condition-editor__port-text')).not.toBeNull();
+      expect(fixture.nativeElement.querySelector('.condition-editor__graphical')).toBeNull();
+      expect(fixture.nativeElement.querySelector('.condition-editor__code')).toBeNull();
+    });
+
+    it('previews a code condition against sample input and reports errors without throwing', () => {
+      const fixture = render();
+      fixture.componentInstance.previewContext = { input: { value: 5 } };
+      fixture.componentInstance.setMode('code');
+      fixture.componentInstance.onCodeChange('return $input.value > 0;');
+
+      fixture.componentInstance.refreshPreview();
+      expect(fixture.componentInstance.preview()).toEqual({ ok: true, text: 'true', value: true });
+
+      fixture.componentInstance.onCodeChange('return $input.value >');
+      expect(() => fixture.componentInstance.refreshPreview()).not.toThrow();
+      expect(fixture.componentInstance.preview()?.ok).toBe(false);
+    });
   });
 });

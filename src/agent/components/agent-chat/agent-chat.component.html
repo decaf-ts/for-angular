@@ -88,9 +88,11 @@
                 [copyText]="message.content"
                 [running]="running()"
                 [vote]="message.vote ?? null"
+                [messageActions]="messageActions()"
                 (voteChange)="onVoteChange($event)"
                 (edit)="startEdit($event)"
                 (deleteMessage)="onDeleteMessage($event)"
+                (messageAction)="onMessageAction($event)"
               />
             }
           </div>
@@ -99,6 +101,8 @@
         @if (showThinking()) {
           <ngx-decaf-chat-thinking-message class="agent-chat__typing" />
         }
+
+        <ng-content select="[agentChatTrailing]" />
       </ngx-decaf-chat-conversation>
 
       <ngx-decaf-chat-telemetry

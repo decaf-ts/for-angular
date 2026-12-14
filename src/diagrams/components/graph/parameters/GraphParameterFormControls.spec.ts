@@ -565,3 +565,79 @@ describe('GraphCredentialParameterComponent (credential picker)', () => {
     ]);
   });
 });
+
+describe('GraphParameterFormBuilder — value templates (SAA-2599 P1-10)', () => {
+  const TEMPLATE_MANIFEST = {
+    kind: NODE_KIND,
+    parameters: [{ id: 'code', type: 'string', label: 'Code' }],
+  } as unknown as GraphNodeManifest;
+
+  const LITERAL_MANIFEST = {
+    kind: NODE_KIND,
+    parameters: [{ id: 'mode', type: 'string', label: 'Mode' }],
+  } as unknown as GraphNodeManifest;
+
+  it('reports valueMode and expression for an expression template', () => {
+    const builder = TestBed.inject(GraphParameterFormBuilder);
+    const template = {
+      mode: 'expression',
+      expression: 'return $input.value * 2;',
+      language: 'javascript',
+    };
+    const node = nodeFixture({ code: template as unknown as GraphJsonValue });
+
+    const state = builder.buildForm(node, TEMPLATE_MANIFEST);
+    const field = state.fields.find((entry) => entry.parameter.id === 'code');
+
+    expect(field?.valueMode).toBe('expression');
+    expect(field?.expression).toBe('return $input.value * 2;');
+    expect(field?.isValueTemplate).toBe(true);
+  });
+
+  it('reports formula mode and expression for a formula-marked template', () => {
+    const builder = TestBed.inject(GraphParameterFormBuilder);
+    const template = {
+      mode: 'expression',
+      expression: '$input.a + 1',
+      language: 'javascript',
+      metadata: { formula: 'true' },
+    };
+    const node = nodeFixture({ code: template as unknown as GraphJsonValue });
+
+    const state = builder.buildForm(node, TEMPLATE_MANIFEST);
+    const field = state.fields.find((entry) => entry.parameter.id === 'code');
+
+    expect(field?.valueMode).toBe('formula');
+    expect(field?.expression).toBe('$input.a + 1');
+    expect(field?.isValueTemplate).toBe(true);
+  });
+
+  it('buildNodePatch equals the UI patch for a literal parameter', () => {
+    const builder = TestBed.inject(GraphParameterFormBuilder);
+    const node = nodeFixture({ mode: 'a' });
+
+    const patch = builder.buildNodePatch(node, LITERAL_MANIFEST);
+
+    expect(patch).toEqual({
+      parameters: { mode: 'a' },
+      inputBindings: { mode: { mode: 'literal', value: 'a' } },
+    });
+  });
+
+  it('buildNodePatch equals the UI patch for a template parameter', () => {
+    const builder = TestBed.inject(GraphParameterFormBuilder);
+    const template = {
+      mode: 'template',
+      expression: 'Hi {{ $input.name }}',
+      language: 'text',
+    };
+    const node = nodeFixture({ code: template as unknown as GraphJsonValue });
+
+    const patch = builder.buildNodePatch(node, TEMPLATE_MANIFEST);
+
+    expect(patch).toEqual({
+      parameters: { code: template },
+      inputBindings: {},
+    });
+  });
+});

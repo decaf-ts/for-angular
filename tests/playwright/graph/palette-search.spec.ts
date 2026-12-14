@@ -28,8 +28,10 @@ test.describe('Graph — palette search (G4-R6)', () => {
   test('filters the catalogue by title as the user types', async ({ page }) => {
     await page.locator('.graph-renderer__palette-search-input').fill('foreach');
     await expect(page.locator('.graph-renderer__palette-item')).toHaveCount(1);
+    // The palette renders the localized manifest display name (F2), not the
+    // class-style kind. `core.loop.foreach` resolves to "Foreach loop".
     await expect(page.locator('.graph-renderer__palette-item').first()).toContainText(
-      'GraphForeachLoopNode'
+      'Foreach loop'
     );
   });
 
@@ -58,10 +60,8 @@ test.describe('Graph — palette search (G4-R6)', () => {
 
   test('closes the node add list on an outside click (R4-3)', async ({ page }) => {
     await expect(page.locator('.graph-renderer__palette-popup')).toBeVisible();
-    // Click a point outside the palette root (the workflow-inputs side panel).
-    await page
-      .locator('.graph-renderer__side--inputs .graph-renderer__side-header h2')
-      .click();
+    // Click a point outside the palette root (the inspector dock tab).
+    await page.locator('#graph-dock-tab-parameters').click();
     await expect(page.locator('.graph-renderer__palette-popup')).toBeHidden();
   });
 });

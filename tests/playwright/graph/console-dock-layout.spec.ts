@@ -3,14 +3,14 @@
  * @summary SAA-1378 regression pin for the docked run-console layout.
  * @description Proves, in a real Chromium viewport against the running app,
  * that the lowered console bar stays inside the clipped `ion-content` viewport
- * and that the raised console controls paint and hit above the floating
- * workflow inputs/outputs panels.
+ * and that the raised console controls paint and hit above the surrounding
+ * canvas chrome (the single inspector dock is a flex sibling, not an overlay).
  *
  * Two defects from SAA-1362 req 7 are covered:
  *  1. `min-height: 100vh` on the renderer/canvas pushed the docked bar below the
  *     breadcrumb-offset content viewport.
  *  2. `z-index: 1` on the canvas created a stacking context that trapped the
- *     console and its controls under the side panels (z-index 6).
+ *     console and its controls under the floating panels (z-index 6).
  *
  * Real viewports: 1280x800 and 1440x1000. No `force` clicks are used — pointer
  * interception is the defect under test.
@@ -93,14 +93,14 @@ async function hitTest(locator: Locator): Promise<HitReport> {
         hitTag: hit ? hit.tagName.toLowerCase() : null,
         hitClass: hit ? (hit.getAttribute('class') ?? '') : '',
         hitInside: !!hit && (hit === el || el.contains(hit)),
-        hitSidePanel: !!hit && !!hit.closest('.graph-renderer__side'),
+        hitSidePanel: !!hit && !!hit.closest('.graph-renderer__dock'),
       };
     },
     { cx, cy }
   );
 }
 
-/** Asserts the center of `locator` hits the control itself, never a side panel. */
+/** Asserts the center of `locator` hits the control itself, never the inspector dock. */
 async function expectControlHittable(locator: Locator, label: string): Promise<void> {
   const hit = await hitTest(locator);
   expect(
@@ -108,7 +108,7 @@ async function expectControlHittable(locator: Locator, label: string): Promise<v
     `${label} center (${hit.cx.toFixed(1)},${hit.cy.toFixed(1)}) should hit the control, ` +
       `but hit <${hit.hitTag} class="${hit.hitClass}">`
   ).toBe(true);
-  expect(hit.hitSidePanel, `${label} must not resolve into a side panel`).toBe(false);
+  expect(hit.hitSidePanel, `${label} must not resolve into the inspector dock`).toBe(false);
 }
 
 /** Clicks the run control and waits for the streamed console entries. */
@@ -139,13 +139,17 @@ async function raiseConsole(page: Page): Promise<void> {
   }
   await expect(dock).toHaveClass(new RegExp(DOCK_OPEN));
   await expect(page.locator(FILTERS)).toHaveCount(4, { timeout: 15_000 });
+  // Let the drawer's 280ms grid/opacity transition settle before hit-testing:
+  // capturing a control box mid-animation makes elementFromPoint land on the
+  // header instead of the moved control.
+  await page.waitForTimeout(450);
 }
 
 for (const viewport of VIEWPORTS) {
   test.describe(`docked run console at ${viewport.width}x${viewport.height}`, () => {
     test.use({ viewport });
 
-    test('lowered bar stays in viewport and raised controls paint above the side panels', async ({
+    test('lowered bar stays in viewport and raised controls paint above the inspector dock', async ({
       page,
     }) => {
       test.setTimeout(180_000);
@@ -170,8 +174,8 @@ for (const viewport of VIEWPORTS) {
         `lowered handle center should hit the handle, but hit ` +
           `<${loweredHit.hitTag} class="${loweredHit.hitClass}">`
       ).toBe(true);
-      expect(loweredHit.hitSidePanel, 'lowered handle must not resolve into a side panel').toBe(false);
-      expect(loweredHit.hitClass).not.toContain('graph-renderer__side-body');
+      expect(loweredHit.hitSidePanel, 'lowered handle must not resolve into the inspector dock').toBe(false);
+      expect(loweredHit.hitClass).not.toContain('graph-renderer__dock');
 
       await runWorkflow(page);
       await raiseConsole(page);

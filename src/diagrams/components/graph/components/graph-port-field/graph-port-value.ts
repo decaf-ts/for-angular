@@ -58,16 +58,25 @@ export function graphPortUserControlled(port: GraphPortDefinition | undefined): 
 }
 
 /**
+ * Whether the port may be provided as a code/expression/template value. Every
+ * user-controllable input is eligible (R7), and code-capable ports are too.
+ */
+export function graphPortSupportsExpression(port: GraphPortDefinition | undefined): boolean {
+  if (!port || port.direction !== PortDirection.INPUT) return false;
+  return graphPortSupportsCode(port) || graphPortUserControlled(port);
+}
+
+/**
  * Resolves the value modes an `@input` port may offer, gated by the model's
  * metadata (§13 "Gating"): a user-controllable port may be delegated to an edge
- * (`port`) or filled with a value; a code-capable port additionally offers the
- * `expression`/`template`/`formula` value modes; a plain port only offers
- * `literal`. Output ports never expose value modes.
+ * (`port`) or filled with a value; a code-capable or user-controllable port
+ * additionally offers the `expression`/`template`/`formula` value modes; a plain
+ * port only offers `literal`. Output ports never expose value modes.
  */
 export function graphPortValueModesOf(port: GraphPortDefinition | undefined): GraphPortValueMode[] {
   if (!port || port.direction !== PortDirection.INPUT) return ['literal'];
   const modes: GraphPortValueMode[] = ['port', 'literal'];
-  if (graphPortSupportsCode(port)) {
+  if (graphPortSupportsExpression(port)) {
     modes.push('expression', 'template', 'formula');
   }
   return modes;

@@ -1,6 +1,6 @@
 import { Component, signal, computed, inject, Input, OnInit } from '@angular/core';
 import { ModalController } from '@ionic/angular/standalone';
-import { IonHeader, IonToolbar, IonTitle, IonContent, IonButton, IonButtons, IonInput, IonTextarea, IonCheckbox } from '@ionic/angular/standalone';
+import { IonHeader, IonToolbar, IonTitle, IonContent, IonButton, IonButtons, IonInput, IonTextarea, IonCheckbox, IonToggle } from '@ionic/angular/standalone';
 import {
   PortDirection,
   type GraphInputBinding,
@@ -33,12 +33,28 @@ import {
   GraphConditionEditorComponent,
   type GraphConditionEditorChange,
 } from '../graph-condition-editor/graph-condition-editor.component';
+import {
+  graphPreviewSampleValueOf,
+  type GraphPreviewContext,
+} from '../graph-port-field/graph-preview';
 import { graphParameterVisibilityOf } from '../../parameters/GraphParameterVisibilityEvaluator';
 import { GraphTranslateService } from '../../i18n/graph-translate.service';
 import type { GraphDemoNodeData, GraphRendererNodeData } from '../../types';
 
 /** Node kinds whose edit surface carries a graphical|code condition editor. */
-const GRAPH_CONDITION_NODE_KINDS = new Set(['core.flow.if', 'core.loop.while', 'core.loop.until']);
+const GRAPH_CONDITION_NODE_KINDS = new Set([
+  'core.flow.if',
+  'core.loop.foreach',
+  'core.loop.while',
+  'core.loop.until',
+]);
+
+/** Node kinds whose condition editor is combined with loop item/index/state scopes. */
+const GRAPH_LOOP_NODE_KINDS = new Set([
+  'core.loop.foreach',
+  'core.loop.while',
+  'core.loop.until',
+]);
 
 /** English fallbacks for the node-edit-modal locale keys (§13 locale rule). */
 const GRAPH_NODE_EDIT_LABELS: Record<string, string> = {
@@ -48,6 +64,9 @@ const GRAPH_NODE_EDIT_LABELS: Record<string, string> = {
   inputs: 'Inputs',
   outputs: 'Outputs',
   parameters: 'Parameters',
+  settings: 'Settings',
+  disable: 'Disable node',
+  disable_hint: 'A disabled node is skipped at execution time; its wiring is kept.',
   condition: 'Condition',
   code_hint:
     'JavaScript only. Access the input as $input, variables as $vars, loop item as $item/$index, and upstream outputs as $node["Name"].output. Return a value with return or write a bare expression.',
@@ -73,6 +92,8 @@ export interface GraphNodeEditResult {
   inputBindings: Record<string, GraphInputBinding>;
   outputBindings: Record<string, GraphOutputBinding>;
   parameters: Record<string, GraphJsonValue>;
+  /** Document-carried node-disable state (UI2/P1-11); omitted when not edited. */
+  disabled?: boolean;
   metadata?: Record<string, GraphJsonValue>;
 }
 
@@ -176,7 +197,7 @@ function graphParameterValueOf(
   selector: 'app-graph-node-edit-modal',
   standalone: true,
   imports: [
-    IonHeader, IonToolbar, IonTitle, IonContent, IonButton, IonButtons, IonInput, IonTextarea, IonCheckbox,
+    IonHeader, IonToolbar, IonTitle, IonContent, IonButton, IonButtons, IonInput, IonTextarea, IonCheckbox, IonToggle,
     GraphPortFieldComponent, GraphConditionEditorComponent,
   ],
   templateUrl: './graph-node-edit-modal.component.html',
@@ -209,17 +230,52 @@ export class GraphNodeEditModalComponent implements OnInit {
   readonly _metadata = signal<Record<string, unknown>>({});
   readonly _condition = signal<SwitchCaseCondition | null>(null);
   readonly _conditionValid = signal(true);
+  /** Backing signal for condition-port delegation. */
+  readonly _conditionDelegated = signal(false);
+  /** Backing signal for the disabled/read-only edit mode. */
+  readonly _disabled = signal(false);
+  /** Whether the editor is disabled/read-only. */
+  readonly disabled = this._disabled.asReadonly();
 
   readonly portsLive = this._ports.asReadonly();
-  readonly inputPorts = computed(() => this._ports().filter((p) => p.direction === PortDirection.INPUT && !p.hidden));
+  /** Input ports that are not owned by a dedicated editor (the condition editor owns `condition`). */
+  readonly inputPorts = computed(() =>
+    this._ports().filter(
+      (p) =>
+        p.direction === PortDirection.INPUT &&
+        !p.hidden &&
+        !(this.isConditionNode() && (p.path || p.property) === 'condition')
+    )
+  );
   readonly outputPorts = computed(() => this._ports().filter((p) => p.direction === PortDirection.OUTPUT && !p.hidden));
+  /** Ids of every input port, used to keep parameter rows from duplicating port fields. */
+  readonly inputPortIds = computed(
+    () =>
+      new Set(
+        this._ports()
+          .filter((p) => p.direction === PortDirection.INPUT)
+          .map((p) => p.path || p.property)
+      )
+  );
+  /** Manifest parameters that are not backed by a canvas input port. */
+  readonly configurableParameterDefs = computed(() =>
+    this.parameterDefs.filter((param) => !this.inputPortIds().has(param.id))
+  );
 
   readonly fieldConfigs = computed<GraphPortFieldConfig[]>(() => {
     const values = this._values();
     const modes = this._portModes();
     const valueModes = this._portValueModes();
     return this._ports()
-      .filter((p) => !p.hidden)
+      .filter(
+        (p) =>
+          !p.hidden &&
+          !(
+            p.direction === PortDirection.INPUT &&
+            this.isConditionNode() &&
+            (p.path || p.property) === 'condition'
+          )
+      )
       .map((port) => {
         const portId = port.path || port.property;
         return {
@@ -235,7 +291,7 @@ export class GraphNodeEditModalComponent implements OnInit {
   });
 
   readonly editableParameterIds = computed<Set<string>>(
-    () => new Set(this.parameterDefs.map((param) => param.id))
+    () => new Set(this.configurableParameterDefs().map((param) => param.id))
   );
 
   /**
@@ -245,7 +301,7 @@ export class GraphNodeEditModalComponent implements OnInit {
    */
   readonly visibleParameterDefs = computed<GraphParameterDefinition[]>(() => {
     const values = this._parameters();
-    return this.parameterDefs.filter((param) =>
+    return this.configurableParameterDefs().filter((param) =>
       graphParameterVisibilityOf(param.visibility, values as never)
     );
   });
@@ -293,6 +349,46 @@ export class GraphNodeEditModalComponent implements OnInit {
 
   readonly condition = this._condition.asReadonly();
   readonly conditionValid = this._conditionValid.asReadonly();
+  /** Whether the condition is delegated to a port. */
+  readonly conditionDelegated = this._conditionDelegated.asReadonly();
+
+  /** Properties offered by the graphical condition editor. */
+  readonly conditionInputProperties = computed<string[]>(() => {
+    const kind = this.nodeData?.kind ?? '';
+    const properties = new Set<string>();
+    if (GRAPH_LOOP_NODE_KINDS.has(kind)) {
+      properties.add('state');
+      properties.add('item');
+      properties.add('index');
+    }
+    for (const port of this._ports()) {
+      if (port.direction !== PortDirection.INPUT || port.hidden) continue;
+      const id = port.path || port.property;
+      if (!id || id === 'condition') continue;
+      properties.add(id);
+    }
+    return [...properties];
+  });
+
+  /** Sample input data used by the expression/template previews. */
+  readonly previewContext = computed<GraphPreviewContext>(() => {
+    const input: Record<string, unknown> = {};
+    for (const port of this.inputPorts()) {
+      const id = port.path || port.property;
+      const current = this._values()[id];
+      input[id] =
+        current === undefined || current === null || String(current).trim() === ''
+          ? graphPreviewSampleValueOf(port.type)
+          : current;
+    }
+    const loop = GRAPH_LOOP_NODE_KINDS.has(this.nodeData?.kind ?? '');
+    return {
+      input,
+      vars: {},
+      ...(loop ? { item: graphPreviewSampleValueOf('object'), index: 0 } : {}),
+      nodes: {},
+    };
+  });
 
   readonly codeTimeoutMs = computed(() => Number(this._metadata()['timeoutMs'] ?? 1000));
 
@@ -309,10 +405,14 @@ export class GraphNodeEditModalComponent implements OnInit {
     this._ports.set([...(this.nodeData?.ports ?? [])]);
     this._parameters.set({ ...(this.nodeInstance?.parameters ?? {}) });
     this._metadata.set({ ...(this.nodeInstance?.metadata ?? {}) });
+    this._disabled.set(this.nodeInstance?.disabled === true);
     const conditionValue = (this.nodeInstance?.parameters ?? {})['condition'];
     if (conditionValue && typeof conditionValue === 'object') {
       this._condition.set(conditionValue as unknown as SwitchCaseCondition);
     }
+    this._conditionDelegated.set(
+      (this.nodeInstance?.inputBindings ?? {})['condition']?.mode === 'edge'
+    );
     for (const port of this.inputPorts()) {
       const portId = port.path || port.property;
       const binding = (this.nodeInstance?.inputBindings ?? {})[portId];
@@ -374,9 +474,24 @@ export class GraphNodeEditModalComponent implements OnInit {
     this._conditionValid.set(change.valid);
   }
 
+  /** Applies a condition-port delegation change to the port modes. */
+  onConditionDelegatedChange(delegated: boolean) {
+    this._conditionDelegated.set(delegated);
+    this._portModes.update((modes) => ({ ...modes, condition: delegated ? 'port' : 'value' }));
+    this._portValueModes.update((modes) => ({
+      ...modes,
+      condition: delegated ? 'port' : 'literal',
+    }));
+  }
+
   onTimeoutChange(value: string) {
     const timeoutMs = Number(value) || 1000;
     this._metadata.update((m) => ({ ...m, timeoutMs }));
+  }
+
+  /** UI2/P1-11: tracks the document-carried node-disable toggle. */
+  onDisabledChange(disabled: boolean) {
+    this._disabled.set(disabled === true);
   }
 
   validateCode(): boolean {
@@ -483,8 +598,17 @@ export class GraphNodeEditModalComponent implements OnInit {
       if (edited === undefined) continue;
       inputBindings[parameter.id] = { mode: 'literal', value: edited as GraphJsonValue };
     }
-    if (this.isConditionNode() && this._condition()) {
-      parameters['condition'] = this._condition() as unknown as GraphJsonValue;
+    if (this.isConditionNode()) {
+      const condition = this._condition();
+      if (this._conditionDelegated()) {
+        inputBindings['condition'] = { mode: 'edge' };
+      } else if (condition) {
+        parameters['condition'] = condition as unknown as GraphJsonValue;
+        inputBindings['condition'] = {
+          mode: 'literal',
+          value: condition as unknown as GraphJsonValue,
+        };
+      }
     }
     const outputBindings: Record<string, GraphOutputBinding> = {};
     // The code node's `code` parameter is the executor's fallback read when the
@@ -506,6 +630,7 @@ export class GraphNodeEditModalComponent implements OnInit {
       inputBindings,
       outputBindings,
       parameters,
+      disabled: this._disabled(),
       ...(Object.keys(metadata).length ? { metadata: metadata as Record<string, GraphJsonValue> } : {}),
     };
     this.modalCtrl.dismiss(result, 'confirm');

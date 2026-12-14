@@ -30,6 +30,7 @@ import {
   graphWorkflowNodeOf,
   graphWorkflowPortInstanceOf,
 } from './GraphDocumentSelectors';
+import { graphDocumentHandleOfNodeCanvasPortId } from './GraphCanvasPortIds';
 import { applyGraphDocumentCommand, type GraphDocumentCommand } from './GraphDocumentCommands';
 import {
   graphNodeInstanceSeedId,
@@ -118,7 +119,8 @@ export function graphNodeAddCommandOf(
  */
 function graphDocumentEndpointOf(
   document: GraphWorkflowDocument,
-  payload: { nodeId: string; port?: string }
+  payload: { nodeId: string; port?: string },
+  catalogue: GraphNodeManifestReader
 ): GraphEndpoint {
   if (payload.nodeId.startsWith(GRAPH_CANVAS_BOUNDARY_NODE_PREFIX)) {
     const boundaryPortId = payload.nodeId.slice(GRAPH_CANVAS_BOUNDARY_NODE_PREFIX.length);
@@ -135,8 +137,11 @@ function graphDocumentEndpointOf(
       `Canvas node '${payload.nodeId}' is not part of the workflow document.`
     );
   }
-  const port =
+  const canvasPortId =
     typeof payload.port === 'string' && payload.port ? payload.port : GRAPH_DEFAULT_PORT_ID;
+  const port =
+    graphDocumentHandleOfNodeCanvasPortId(document, catalogue, payload.nodeId, canvasPortId) ??
+    canvasPortId;
   return { scope: 'node', nodeId: payload.nodeId, port };
 }
 
@@ -163,12 +168,29 @@ function resolvedPortOf(
   return lists.find((port) => port.id === portId);
 }
 
+type GraphPortDirection = 'input' | 'output' | 'connection';
+
+const GRAPH_PORT_DIRECTION_ORDER: readonly GraphPortDirection[] = [
+  'input',
+  'output',
+  'connection',
+];
+
+/**
+ * Resolves the direction of a document port. `preferred` lets an edge endpoint
+ * disambiguate a handle that exists in both directions on the same node
+ * (e.g. `core.flow.log` declares input `value` and output `value`): a source
+ * endpoint resolves the output side, a target endpoint the input side. Without
+ * the hint the duplicate handle would always resolve as `input`, rejecting a
+ * valid colliding output edge as if it were an input port.
+ */
 function resolvedPortDirectionOf(
   resolved: GraphResolvedNodeManifest | undefined,
-  portId: string
-): 'input' | 'output' | 'connection' | undefined {
+  portId: string,
+  preferred: readonly GraphPortDirection[] = GRAPH_PORT_DIRECTION_ORDER
+): GraphPortDirection | undefined {
   if (!resolved) return undefined;
-  for (const direction of ['input', 'output', 'connection'] as const) {
+  for (const direction of preferred) {
     if (resolvedPortOf(resolved, portId, direction)) return direction;
   }
   return undefined;
@@ -212,8 +234,16 @@ function graphEdgeManifestViewOf(
     targetNode && !isGraphNodeGhost(targetNode) ? catalogue.resolve(targetNode) : undefined;
   const sourcePort = graphEndpointPortOf(source);
   const targetPort = graphEndpointPortOf(target);
-  const sourceDirection = resolvedPortDirectionOf(sourceResolved, sourcePort);
-  const targetDirection = resolvedPortDirectionOf(targetResolved, targetPort);
+  const sourceDirection = resolvedPortDirectionOf(sourceResolved, sourcePort, [
+    'output',
+    'connection',
+    'input',
+  ]);
+  const targetDirection = resolvedPortDirectionOf(targetResolved, targetPort, [
+    'input',
+    'connection',
+    'output',
+  ]);
   if (sourceDirection === 'input') {
     throw new ValidationError(
       `Edge source port '${sourcePort}' of node '${graphEndpointNodeId(source)}' must be an output or connection port.`
@@ -372,14 +402,16 @@ export function graphEdgeAddCommandOf(
   payload: GraphDiagramEdgePayload,
   catalogue: GraphNodeManifestReader
 ): GraphDocumentCommand {
-  const source = graphDocumentEndpointOf(working, {
-    nodeId: payload.sourceNodeId,
-    port: payload.sourcePort,
-  });
-  const target = graphDocumentEndpointOf(working, {
-    nodeId: payload.targetNodeId,
-    port: payload.targetPort,
-  });
+  const source = graphDocumentEndpointOf(
+    working,
+    { nodeId: payload.sourceNodeId, port: payload.sourcePort },
+    catalogue
+  );
+  const target = graphDocumentEndpointOf(
+    working,
+    { nodeId: payload.targetNodeId, port: payload.targetPort },
+    catalogue
+  );
   if (target.scope === 'workflow') {
     throw new ValidationError('Workflow-boundary targets do not appear on the canvas.');
   }

@@ -33,6 +33,10 @@ import {
 } from './LoopChainRepair';
 import { graphNodePinStateOf } from './GraphDocumentSelectors';
 import { graphNodeInstanceFromManifest } from './GraphNodePaletteFactory';
+import type {
+  GraphCanvasAnnotation,
+  GraphCanvasAnnotationPatch,
+} from './GraphCanvasAnnotations';
 
 /** Position of a node in the workflow diagram `{x, y}` (DECAF-50 §4.12). */
 export interface GraphPosition {
@@ -427,6 +431,26 @@ export class GraphWorkflowDocumentStore {
   /** Stores the diagram viewport inside the document's `ui.viewport` block. */
   setViewport(viewport: GraphWorkflowViewport): void {
     this.dispatchCommand({ type: 'viewport.set', viewport: { ...viewport } });
+  }
+
+  /** Adds a persisted canvas annotation (P4-13 / UI12). */
+  addAnnotation(annotation: GraphCanvasAnnotation): void {
+    this.dispatchCommand({ type: 'annotation.add', annotation });
+  }
+
+  /** Shallow-merges a patch into a persisted canvas annotation. */
+  updateAnnotation(annotationId: string, patch: GraphCanvasAnnotationPatch): void {
+    this.dispatchCommand({ type: 'annotation.update', annotationId, patch });
+  }
+
+  /** Removes a persisted canvas annotation. */
+  removeAnnotation(annotationId: string): void {
+    this.dispatchCommand({ type: 'annotation.remove', annotationId });
+  }
+
+  /** Commits an annotation's new canvas position (drag-end only). */
+  moveAnnotation(annotationId: string, position: GraphPosition): void {
+    this.dispatchCommand({ type: 'annotation.move', annotationId, position });
   }
 
   /** Clears the store back to its uninitialized state. */

@@ -1,0 +1,108 @@
+:host {
+  display: block;
+}
+
+.chat-skill-row {
+  border: 1px solid var(--gx-border-soft);
+  border-left: 3px solid var(--gx-teal-focus-strong, #2f9e9e);
+  border-radius: 8px;
+  background: var(--gx-surface-soft);
+  color: var(--gx-text-secondary);
+  overflow: hidden;
+}
+
+.chat-skill-row[data-state="error"] {
+  border-left-color: var(--gx-danger, #d9534f);
+}
+
+.chat-skill-row[data-state="ok"] {
+  border-left-color: var(--gx-success, #3c9a5f);
+}
+
+.chat-skill-row__trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  padding: 0.45rem 0.6rem;
+  font: inherit;
+  font-size: 0.8rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.chat-skill-row__trigger:disabled {
+  cursor: default;
+}
+
+.chat-skill-row__trigger:focus-visible {
+  outline: 2px solid var(--gx-teal-focus-strong, #2f9e9e);
+  outline-offset: -2px;
+}
+
+.chat-skill-row__label {
+  font-weight: 600;
+  color: var(--gx-text-strong);
+}
+
+.chat-skill-row__separator {
+  opacity: 0.5;
+}
+
+.chat-skill-row__name {
+  font-family: var(--gx-font-mono, ui-monospace, monospace);
+  color: var(--gx-text-strong);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 22rem;
+}
+
+.chat-skill-row__name--running {
+  opacity: 0.75;
+}
+
+.chat-skill-row__status {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.72rem;
+  text-transform: capitalize;
+  opacity: 0.8;
+}
+
+.chat-skill-row__chevron {
+  flex: none;
+}
+
+.chat-skill-row__error {
+  margin: 0;
+  padding: 0 0.6rem 0.45rem;
+  color: var(--gx-danger, #d9534f);
+  font-size: 0.78rem;
+}
+
+.chat-skill-row__instructions {
+  border-top: 1px solid var(--gx-border-soft);
+  padding: 0.5rem 0.6rem;
+  background: var(--gx-surface, rgba(0, 0, 0, 0.02));
+}
+
+.chat-skill-row__instructions[data-state="error"] {
+  border-top-color: var(--gx-danger, #d9534f);
+}
+
+.chat-skill-row__body {
+  margin: 0;
+  max-height: 18rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: var(--gx-font-mono, ui-monospace, monospace);
+  font-size: 0.74rem;
+  line-height: 1.45;
+}

@@ -67,7 +67,7 @@
           [ngTemplateOutlet]="emptyTemplate()"
           [ngTemplateOutletContext]="emptyContext()"
         />
-      } @else {
+      } @else if (emptyMessage()) {
         <p class="dcf-kanban-column__empty">{{ emptyMessage() }}</p>
       }
     }

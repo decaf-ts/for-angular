@@ -82,10 +82,48 @@
 }
 
 /* §13 "Value input modes": a line of small buttons selects the input mode. */
+.graph-port-field__controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
 .graph-port-field__modes {
   display: inline-flex;
   align-items: center;
   gap: 0.15rem;
+}
+
+.graph-port-field__convert-btn {
+  /* WCAG 2.2 target-size: the visual chip stays compact, but the control's own
+     box must reach the 24x24 CSS-px minimum (axe measures the element rect, not
+     a pseudo-element hit area). */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 18px;
+  min-height: 24px;
+  padding: 0 0.35rem;
+  border: 1px solid rgba(168, 85, 247, 0.35);
+  border-radius: 4px;
+  background: rgba(168, 85, 247, 0.08);
+  color: var(--gx-accent-fg);
+  font-size: 0.62rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.graph-port-field__convert-btn:hover {
+  border-color: #a855f7;
+}
+
+.graph-port-field__fx-btn {
+  font-style: italic;
+  font-family: Georgia, 'Times New Roman', serif;
 }
 
 .graph-port-field__mode-btn {
@@ -158,4 +196,95 @@
 
 .graph-port-field__split-btn:hover {
   background: rgba(34, 197, 94, 0.2);
+}
+
+/* Expression/template preview */
+.graph-port-field__preview {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  margin-top: 0.2rem;
+  padding: 0.25rem 0.4rem;
+  border-radius: 6px;
+  background: rgba(148, 163, 184, 0.08);
+}
+
+.graph-port-field__preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.graph-port-field__preview-label {
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--gx-text-faint);
+}
+
+.graph-port-field__preview-btn {
+  padding: 0 0.3rem;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--gx-text-muted);
+  font-size: 0.62rem;
+  cursor: pointer;
+}
+
+.graph-port-field__preview-btn:hover {
+  border-color: #3b82f6;
+  color: var(--gx-info-fg-bright);
+}
+
+.graph-port-field__preview-value {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: 'Courier New', monospace;
+  font-size: 0.72rem;
+  color: var(--gx-text);
+}
+
+.graph-port-field__preview-value--error {
+  color: var(--gx-danger-fg, #ef4444);
+}
+
+.graph-port-field__preview-hint {
+  font-size: 0.68rem;
+  color: var(--gx-text-faint);
+}
+
+/* OD11: shared keyboard focus ring for every custom port-field control. */
+.graph-port-field__ball:focus-visible,
+.graph-port-field__convert-btn:focus-visible,
+.graph-port-field__mode-btn:focus-visible,
+.graph-port-field__split-btn:focus-visible,
+.graph-port-field__preview-btn:focus-visible {
+  outline: var(--gx-focus-ring-width, 2px) solid var(--gx-focus-ring-color, #5b2ecc);
+  outline-offset: var(--gx-focus-ring-offset, 2px);
+}
+
+/* OD11: extend the small visual controls to a 44x44 touch hit area without
+   changing the compact desktop layout. */
+.graph-port-field__ball {
+  position: relative;
+}
+
+.graph-port-field__ball::after {
+  content: '';
+  position: absolute;
+  inset: calc((var(--gx-touch-target, 44px) - 100%) / -2);
+}
+
+@media (max-width: 640px), (pointer: coarse) {
+  .graph-port-field__mode-btn,
+  .graph-port-field__convert-btn,
+  .graph-port-field__preview-btn,
+  .graph-port-field__split-btn {
+    min-height: var(--gx-touch-target, 44px);
+  }
 }

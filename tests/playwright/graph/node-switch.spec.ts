@@ -71,9 +71,16 @@ test.describe('Switch node (core.flow.switch), palette-added', () => {
     expect(inputs).toContain('value');
   });
 
-  test('default output port is visible (manifest default port)', async ({ page }) => {
+  test('fresh switch has no default output while hasDefault is false (manifest default)', async ({
+    page,
+  }) => {
+    // The live `core.flow.switch` manifest declares `hasDefault` with a default
+    // of `false`, so a freshly palette-added switch projects no `default`
+    // output port (and no case ports until cases are added). The toggle test
+    // below proves the positive path: enabling hasDefault reveals the port.
     const outputs = await getNodePorts(page, SWITCH, 'out');
-    expect(outputs).toContain('default');
+    expect(outputs).not.toContain('default');
+    expect(outputs).toHaveLength(0);
   });
 
   test('double-click opens the switch edit modal', async ({ page }) => {

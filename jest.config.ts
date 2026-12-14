@@ -1,6 +1,5 @@
-import type { Config } from 'jest';
 
-const config: Config = {
+const config = {
   preset: 'jest-preset-angular',
   setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
   testEnvironment: 'jsdom',
@@ -28,12 +27,12 @@ const config: Config = {
     'src/app/pages/leaflet/',
     'src/app/pages/batches/',
     'src/app/pages/account/',
-    'src/app/pages/cron-selector/',
   ],
-  // The built `lib/` artifact carries a copy of the root package.json. Haste
-  // would otherwise report a duplicate `@decaf-ts/for-angular` package once a
-  // spec imports the root barrel directly (e.g. through the charts entry point).
-  modulePathIgnorePatterns: ['/dist', '<rootDir>/lib/package.json'],
+  // The built `lib/` artifact and `src/` (copied by `bin/lib-package-root.js`
+  // during the lib build, left behind if the build fails) carry copies of the
+  // root package.json. Haste would otherwise report a duplicate
+  // `@decaf-ts/for-angular` package once a spec imports the root barrel directly.
+  modulePathIgnorePatterns: ['/dist', '<rootDir>/lib/package.json', '<rootDir>/src/package.json'],
   transform: {
     '^.+\\.(ts|js|mjs|html|svg)$': [
       'jest-preset-angular',
@@ -47,6 +46,9 @@ const config: Config = {
   },
   // Module handling
   moduleNameMapper: {
+    // The `files` secondary entry point ships Node-style `.js` specifiers
+    // (TypeScript resolves them to `.ts`); Jest must mirror that resolution.
+    '^(\\.{1,2}/.*)\\.js$': '$1',
     '^src/app/(.*)$': '<rootDir>/src/app/$1',
     '^src/diagrams/components/graph/(.*)$': '<rootDir>/src/diagrams/components/graph/$1',
     '^src/diagrams/components/graph$': '<rootDir>/src/diagrams/components/graph/index.ts',
@@ -74,7 +76,7 @@ const config: Config = {
   },
 
   // Critical for Ionic/Stencil modules
-  transformIgnorePatterns: ['node_modules/(?!.*\\.mjs$|@ionic/core|@stencil|@ionic/angular|ionicons|@decaf-ts|@storybook|storybook)'],
+  transformIgnorePatterns: ['node_modules/(?!.*\\.mjs$|@ionic/core|@stencil|@ionic/angular|ionicons|@decaf-ts|@storybook|storybook|@ai-sdk|ai/|zod/|@workflow/|eventsource-parser/)'],
 
   // Other settings
   verbose: true,

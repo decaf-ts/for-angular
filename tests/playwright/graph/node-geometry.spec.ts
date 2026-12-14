@@ -26,6 +26,20 @@ const SWITCH = 'core-flow-switch-Switch';
 /** Palette-added agent instance id (GraphNodePaletteFactory seed + label). */
 const AGENT = 'core-agent-Agent';
 
+/**
+ * The live `/graph/node-types` catalogue is engine-scoped. Agent (Mastra) kinds
+ * are only served by the mastra engine; the default local backend does not
+ * list them, so the agent geometry leg self-gates on the live catalogue rather
+ * than failing on an absent palette entry.
+ */
+const BACKEND_URL = process.env['GRAPH_BACKEND_URL'] ?? 'http://localhost:3000';
+async function catalogueServesAgent(request: import('@playwright/test').APIRequestContext): Promise<boolean> {
+  const response = await request.get(`${BACKEND_URL}/graph/node-types`);
+  expect(response.ok(), await response.text()).toBeTruthy();
+  const kinds = ((await response.json()) as Array<{ kind?: string }>).map((entry) => entry.kind ?? '');
+  return kinds.some((kind) => kind.startsWith('core.agent'));
+}
+
 async function openSwitchEditor(page: Page): Promise<void> {
   await getNodeArticle(page, SWITCH).evaluate((el: HTMLElement) => {
     el.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true }));
@@ -58,7 +72,11 @@ test.describe('Graph node geometry — manifest-authoritative (D1/G3-01..03)', (
     }
   });
 
-  test('a palette-added agent renders wider than high (140x120)', async ({ page }) => {
+  test('a palette-added agent renders wider than high (140x120)', async ({ page, request }) => {
+    test.skip(
+      !(await catalogueServesAgent(request)),
+      'the live catalogue does not serve Mastra agent kinds on this engine'
+    );
     await gotoGraph(page);
     await addPaletteNode(page, 'Agent');
     await expect(getNodeHost(page, AGENT)).toBeVisible({ timeout: 10_000 });

@@ -1,0 +1,23 @@
+<span class="chat-reference-text">
+  @for (token of tokens(); track $index) {
+    @if (token.kind === "text") {
+      <span class="chat-reference-text__run">{{ token.value }}</span>
+    } @else {
+      <span
+        class="chat-reference-text__chip"
+        [class.chat-reference-text__chip--file]="asReference(token).reference === 'file'"
+        [class.chat-reference-text__chip--folder]="asReference(token).reference === 'folder'"
+        [class.chat-reference-text__chip--skill]="asReference(token).reference === 'skill'"
+        [attr.data-reference-kind]="asReference(token).reference"
+        [attr.title]="asReference(token).raw"
+        [attr.aria-label]="asReference(token).raw"
+      >
+        <ngx-decaf-chat-icon
+          [name]="asReference(token).reference === 'skill' ? 'sparkles' : 'file'"
+          [size]="13"
+        />
+        <span class="chat-reference-text__label">{{ asReference(token).label }}</span>
+      </span>
+    }
+  }
+</span>

@@ -33,6 +33,7 @@ import type {
   GraphEngineFeature,
   GraphEngineWorkflowSummary,
 } from './GraphEngineCapability';
+import type { GraphEngineWrapperFeature } from './GraphEngineCapabilityGates';
 
 /** Builds an engine descriptor with the given capability rows. */
 function engine(
@@ -473,6 +474,10 @@ describe('GraphEngineCapabilityService — SAA-707 action gates', () => {
       runWorkflow: service.canRunWorkflow(),
       streamRunEvents: service.canStreamRunEvents(),
       resumeWorkflow: service.canResumeWorkflow(),
+      pinNodes: service.canPinNodes(),
+      testStep: service.canTestStep(),
+      useCredentialProviders: service.canUseCredentialProviders(),
+      persistWorkflow: service.canPersistWorkflow(),
     });
     expect(gates.runWorkflow).toBe(false);
     expect(gates.browseWorkflows).toBe(true);
@@ -638,5 +643,271 @@ describe('GraphEngineCapabilityService — per-workflow runnable gate (SAA-1359 
     await expect(service.workflowSummary('', 'wf-1')).resolves.toBeUndefined();
     await expect(service.workflowSummary('engine-a', '')).resolves.toBeUndefined();
     expect(listWorkflows).not.toHaveBeenCalled();
+  });
+});
+
+/** A manifest that exercises the SAA-2602 pinning/testStep/credentials/persist rows. */
+function extendedGatesManifest(): GraphEngineCapabilityManifest {
+  return {
+    engines: [
+      engine('extended-engine', [
+        { feature: 'workflowList', verdict: 'SUPPORTED' },
+        { feature: 'pinning', verdict: 'SUPPORTED' },
+        { feature: 'testStep', verdict: 'SUPPORTED' },
+        { feature: 'credentialProviders', verdict: 'SUPPORTED' },
+        { feature: 'workflowPersist', verdict: 'NOT_SUPPORTED' },
+      ]),
+      engine('blocked-engine', [
+        { feature: 'pinning', verdict: 'NOT_SUPPORTED' },
+        { feature: 'testStep', verdict: 'NOT_SUPPORTED' },
+        { feature: 'credentialProviders', verdict: 'NOT_SUPPORTED' },
+      ]),
+      engine('bare-engine', []),
+    ],
+    defaultEngineId: 'extended-engine',
+  };
+}
+
+describe('GraphEngineCapabilityService — pinning/testStep/credentials/persist gates (SAA-2602 P1-13)', () => {
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
+
+  it('resolves the four new computed gates from the selected engine manifest rows', async () => {
+    const { service } = buildService(
+      fakeSource({ fetchManifest: jest.fn(async () => extendedGatesManifest()) }),
+    );
+    await service.load();
+
+    expect(service.canPinNodes()).toBe(true);
+    expect(service.canTestStep()).toBe(true);
+    expect(service.canUseCredentialProviders()).toBe(true);
+    expect(service.canPersistWorkflow()).toBe(false);
+  });
+
+  it('blocks the refused new gates and leaves persist undeclared-allow on another engine', async () => {
+    const { service } = buildService(
+      fakeSource({ fetchManifest: jest.fn(async () => extendedGatesManifest()) }),
+    );
+    await service.load();
+    service.selectEngine('blocked-engine');
+
+    expect(service.canPinNodes()).toBe(false);
+    expect(service.canTestStep()).toBe(false);
+    expect(service.canUseCredentialProviders()).toBe(false);
+    expect(service.canPersistWorkflow()).toBe(true);
+  });
+
+  it('default-allows every new gate on an engine that declares none of them', async () => {
+    const { service } = buildService(
+      fakeSource({ fetchManifest: jest.fn(async () => extendedGatesManifest()) }),
+    );
+    await service.load();
+    service.selectEngine('bare-engine');
+
+    expect(service.canPinNodes()).toBe(true);
+    expect(service.canTestStep()).toBe(true);
+    expect(service.canUseCredentialProviders()).toBe(true);
+    expect(service.canPersistWorkflow()).toBe(true);
+  });
+
+  it('projects the four new gates through actionGates consistently', async () => {
+    const { service } = buildService(
+      fakeSource({ fetchManifest: jest.fn(async () => extendedGatesManifest()) }),
+    );
+    await service.load();
+
+    const gates = service.actionGates();
+
+    expect(gates.pinNodes).toBe(service.canPinNodes());
+    expect(gates.testStep).toBe(service.canTestStep());
+    expect(gates.useCredentialProviders).toBe(service.canUseCredentialProviders());
+    expect(gates.persistWorkflow).toBe(service.canPersistWorkflow());
+    expect(gates.persistWorkflow).toBe(false);
+  });
+});
+
+describe('GraphEngineCapabilityService — Mastra no-local-control contract (report 06 §4.2 / 09 §5 gate 9)', () => {
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
+
+  /**
+   * The served Mastra manifest shape (as-graph `GraphEngineCapabilityManifest`
+   * normalized from `MASTRA_FEATURE_CAPABILITIES`): pin/test supported,
+   * credentials only through an extension point, native persist refused.
+   */
+  function mastraManifest(): GraphEngineCapabilityManifest {
+    return {
+      engines: [
+        engine('mastra', [
+          { feature: 'workflowList', verdict: 'SUPPORTED' },
+          { feature: 'workflowLookup', verdict: 'SUPPORTED' },
+          { feature: 'workflowCreate', verdict: 'SUPPORTED' },
+          { feature: 'workflowUpdate', verdict: 'SUPPORTED' },
+          { feature: 'workflowDelete', verdict: 'SUPPORTED' },
+          { feature: 'workflowRun', verdict: 'SUPPORTED' },
+          { feature: 'pinning', verdict: 'SUPPORTED' },
+          { feature: 'testStep', verdict: 'SUPPORTED' },
+          { feature: 'credentialProviders', verdict: 'EXTENSION_POINT' },
+          { feature: 'workflowPersist', verdict: 'NOT_SUPPORTED' },
+        ]),
+      ],
+      defaultEngineId: 'mastra',
+    };
+  }
+
+  it('allows pin/test but blocks persistence, so no local-only control is enabled', async () => {
+    const { service } = buildService(
+      fakeSource({ fetchManifest: jest.fn(async () => mastraManifest()) }),
+    );
+    await service.load();
+
+    expect(service.canPinNodes()).toBe(true);
+    expect(service.canTestStep()).toBe(true);
+    expect(service.canUseCredentialProviders()).toBe(true);
+    expect(service.canPersistWorkflow()).toBe(false);
+  });
+
+  it('drives every NOT_SUPPORTED manifest row to a disabled gate (no local-only control leaks through)', async () => {
+    const { service } = buildService(
+      fakeSource({ fetchManifest: jest.fn(async () => mastraManifest()) }),
+    );
+    await service.load();
+
+    const gates = service.actionGates();
+    const blocked = {
+      persistWorkflow: gates.persistWorkflow,
+    };
+
+    expect(blocked.persistWorkflow).toBe(false);
+    expect(gates.pinNodes).toBe(true);
+    expect(gates.testStep).toBe(true);
+    expect(service.featureVerdict('workflowPersist')).toBe('NOT_SUPPORTED');
+    expect(service.supports('workflowPersist')).toBe(false);
+  });
+});
+
+/**
+ * The served Mastra wrapper shape: workspace/memory/knowledge/browser/cache/
+ * background tasks supported; a2a/datasets/eval runs refused; classifier and
+ * relevance exposed only through extension points.
+ */
+function mastraWrapperManifest(): GraphEngineCapabilityManifest {
+  return {
+    engines: [
+      engine('mastra', [
+        { feature: 'workspace', verdict: 'SUPPORTED' },
+        { feature: 'memorySemantics', verdict: 'SUPPORTED' },
+        { feature: 'knowledgeBases', verdict: 'SUPPORTED' },
+        { feature: 'browser', verdict: 'SUPPORTED' },
+        { feature: 'cache', verdict: 'SUPPORTED' },
+        { feature: 'backgroundTasks', verdict: 'SUPPORTED' },
+        { feature: 'a2a', verdict: 'NOT_SUPPORTED' },
+        { feature: 'datasets', verdict: 'NOT_SUPPORTED' },
+        { feature: 'evalRuns', verdict: 'NOT_SUPPORTED' },
+        { feature: 'classifier', verdict: 'EXTENSION_POINT' },
+        { feature: 'relevance', verdict: 'EXTENSION_POINT' },
+      ]),
+    ],
+    defaultEngineId: 'mastra',
+  };
+}
+
+/** Builds the service against a wrapper manifest (Mastra by default). */
+function buildWrapperService(
+  manifestFn: () => GraphEngineCapabilityManifest = mastraWrapperManifest,
+): GraphEngineCapabilityService {
+  return buildService(
+    fakeSource({ fetchManifest: jest.fn(async () => manifestFn()) }),
+  ).service;
+}
+
+describe('GraphEngineCapabilityService — P2 wrapper gates (SAA-2669 P2-10)', () => {
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
+
+  it('allows the Mastra-supported wrappers and blocks the refused ones', async () => {
+    const service = buildWrapperService();
+    await service.load();
+
+    expect(service.canUseWorkspace()).toBe(true);
+    expect(service.canUseMemorySemantics()).toBe(true);
+    expect(service.canUseKnowledgeBases()).toBe(true);
+    expect(service.canUseBrowser()).toBe(true);
+    expect(service.canUseCache()).toBe(true);
+    expect(service.canUseBackgroundTasks()).toBe(true);
+
+    expect(service.canUseA2a()).toBe(false);
+    expect(service.canUseDatasets()).toBe(false);
+    expect(service.canUseEvalRuns()).toBe(false);
+  });
+
+  it('gates wrapper node kinds through nodeKindGate/canUseNodeKind', async () => {
+    const service = buildWrapperService();
+    await service.load();
+
+    expect(service.nodeKindGate('core.agent.a2a')).toBe('blocked');
+    expect(service.canUseNodeKind('core.agent.a2a')).toBe(false);
+
+    expect(service.nodeKindGate('core.agent.knowledge')).toBe('allowed');
+    expect(service.canUseNodeKind('core.agent.knowledge')).toBe(true);
+
+    expect(service.nodeKindGate('core.flow.if')).toBe('ungated');
+    expect(service.canUseNodeKind('core.flow.if')).toBe(true);
+  });
+
+  it('projects wrapperGates consistently with the individual computeds', async () => {
+    const service = buildWrapperService();
+    await service.load();
+
+    const gates = service.wrapperGates();
+    expect(gates).toEqual({
+      workspace: 'allowed',
+      memorySemantics: 'allowed',
+      knowledgeBases: 'allowed',
+      a2a: 'blocked',
+      browser: 'allowed',
+      datasets: 'blocked',
+      evalRuns: 'blocked',
+      cache: 'allowed',
+      backgroundTasks: 'allowed',
+    });
+
+    const projected = Object.fromEntries(
+      Object.entries(gates).map(([wrapper, gate]) => [wrapper, gate === 'allowed']),
+    ) as Record<GraphEngineWrapperFeature, boolean>;
+
+    expect(projected).toEqual({
+      workspace: service.canUseWorkspace(),
+      memorySemantics: service.canUseMemorySemantics(),
+      knowledgeBases: service.canUseKnowledgeBases(),
+      a2a: service.canUseA2a(),
+      browser: service.canUseBrowser(),
+      datasets: service.canUseDatasets(),
+      evalRuns: service.canUseEvalRuns(),
+      cache: service.canUseCache(),
+      backgroundTasks: service.canUseBackgroundTasks(),
+    });
+  });
+
+  it('default-allows every wrapper computed when the engine declares none', async () => {
+    const service = buildWrapperService(() => ({
+      engines: [engine('bare', [])],
+      defaultEngineId: 'bare',
+    }));
+    await service.load();
+
+    expect(service.canUseWorkspace()).toBe(true);
+    expect(service.canUseMemorySemantics()).toBe(true);
+    expect(service.canUseKnowledgeBases()).toBe(true);
+    expect(service.canUseA2a()).toBe(true);
+    expect(service.canUseBrowser()).toBe(true);
+    expect(service.canUseDatasets()).toBe(true);
+    expect(service.canUseEvalRuns()).toBe(true);
+    expect(service.canUseCache()).toBe(true);
+    expect(service.canUseBackgroundTasks()).toBe(true);
+    expect(service.canUseNodeKind('core.agent.a2a')).toBe(true);
   });
 });

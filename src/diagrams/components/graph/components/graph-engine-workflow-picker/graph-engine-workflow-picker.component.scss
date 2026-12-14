@@ -67,3 +67,16 @@
     white-space: nowrap;
   }
 }
+
+/* OD11: focus ring + 44x44 touch target for the picker close control. */
+.graph-engine-picker__close:focus-visible {
+  outline: var(--gx-focus-ring-width, 2px) solid var(--gx-focus-ring-color, #5b2ecc);
+  outline-offset: var(--gx-focus-ring-offset, 2px);
+}
+
+@media (max-width: 640px), (pointer: coarse) {
+  .graph-engine-picker__close {
+    min-width: var(--gx-touch-target, 44px);
+    min-height: var(--gx-touch-target, 44px);
+  }
+}

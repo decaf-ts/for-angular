@@ -11,14 +11,19 @@
     [class.graph-badge--skipped]="statusLabel() === 'skipped'"
     [class.graph-badge--cached]="statusLabel() === 'cached'"
     [style.--graph-accent]="node().data.role === 'input' ? '#0f766e' : '#6d28d9'"
+    tabindex="0"
+    role="group"
+    [attr.aria-label]="nodeAccessibleLabel()"
     (dblclick)="openEditor($event)"
+    (keydown)="onNodeKeydown($event)"
   >
     <span class="graph-badge__name">{{ node().data.property }}</span>
 
     <button
       type="button"
       class="graph-badge__btn graph-badge__btn--delete"
-      title="Delete"
+      [attr.aria-label]="deleteLabel()"
+      [attr.title]="deleteLabel()"
       (click)="deleteNode($event)"
       (mousedown)="$event.stopPropagation()"
     >&times;</button>

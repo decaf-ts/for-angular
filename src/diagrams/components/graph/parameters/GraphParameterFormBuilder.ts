@@ -1,13 +1,19 @@
 import { Injectable } from '@angular/core';
 import type {
+  GraphInputBinding,
   GraphJsonValue,
   GraphNodeInstance,
   GraphNodeManifest,
   GraphParameterDefinition,
+  GraphValueTemplateLanguage,
 } from '@decaf-ts/as-graph/shared';
+import { isGraphValueTemplate } from '@decaf-ts/as-graph/shared';
 import { graphParameterValidationIssuesOf } from './GraphParameterValidationMapper';
 import { graphParameterVisibilityOf, type GraphParameterValues } from './GraphParameterVisibilityEvaluator';
 import type { GraphParameterValueIssue } from './GraphParameterRendererContract';
+
+/** Value entry mode of a manifest parameter. */
+export type GraphParameterValueMode = 'literal' | 'expression' | 'template' | 'formula';
 
 /** One manifest parameter's resolved form state: definition, current value, visibility, and disabled flag. */
 export interface GraphParameterField {
@@ -15,6 +21,10 @@ export interface GraphParameterField {
   value: GraphJsonValue | undefined;
   visible: boolean;
   disabled: boolean;
+  valueMode?: GraphParameterValueMode;
+  expression?: string;
+  language?: GraphValueTemplateLanguage;
+  isValueTemplate?: boolean;
 }
 
 /** Built form state for a node's parameters: fields, rendered set, values, issues, and dynamic-option ids. */
@@ -56,7 +66,23 @@ export class GraphParameterFormBuilder {
       const value = GraphParameterFormBuilder.intrinsicValueOf(parameter, values[parameter.id]);
       values[parameter.id] = value;
       const visible = graphParameterVisibilityOf(parameter.visibility, values);
-      fields.push({ parameter, value, visible, disabled });
+      const template = isGraphValueTemplate(value) ? value : undefined;
+      fields.push({
+        parameter,
+        value,
+        visible,
+        disabled,
+        valueMode: template
+          ? template.mode === 'template'
+            ? 'template'
+            : template.metadata?.['formula'] === 'true'
+              ? 'formula'
+              : 'expression'
+          : 'literal',
+        expression: template?.expression,
+        language: template?.language,
+        isValueTemplate: template !== undefined,
+      });
       if (!visible || parameter.type === 'hidden') {
         // Hidden values are preserved verbatim unless explicitly directed otherwise (§4.6/§4.12).
         continue;
@@ -73,6 +99,33 @@ export class GraphParameterFormBuilder {
     }
 
     return { fields, renderedParameters, values, issues, dynamicOptionsParameters };
+  }
+
+  /**
+   * Projects the built form state into a node patch.
+   *
+   * @param node - The node being edited.
+   * @param manifest - The node's manifest.
+   * @returns The visible parameter values and literal input bindings.
+   */
+  buildNodePatch(
+    node: GraphNodeInstance,
+    manifest: GraphNodeManifest
+  ): { parameters: Record<string, GraphJsonValue>; inputBindings: Record<string, GraphInputBinding> } {
+    const state = this.buildForm(node, manifest);
+    const parameters: Record<string, GraphJsonValue> = { ...(node.parameters ?? {}) };
+    const inputBindings: Record<string, GraphInputBinding> = {};
+    for (const field of state.fields) {
+      if (!field.visible) continue;
+      if (field.parameter.type === 'hidden' || field.parameter.type === 'notice') continue;
+      const value = field.value;
+      if (value === undefined) continue;
+      parameters[field.parameter.id] = value;
+      if (!isGraphValueTemplate(value)) {
+        inputBindings[field.parameter.id] = { mode: 'literal', value };
+      }
+    }
+    return { parameters, inputBindings };
   }
 
   private static parameterValuesOf(node: GraphNodeInstance): Record<string, GraphJsonValue | undefined> {

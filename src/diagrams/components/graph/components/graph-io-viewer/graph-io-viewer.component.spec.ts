@@ -15,14 +15,22 @@
  * collide with a real payload key (R3), and narrowing of `TypeError` to
  * transport-shaped messages so a client bug is not treated as a network failure
  * (R4).
+ *
+ * SAA-2601 adds the schema view mode (path/type/value tree), row search and
+ * pagination contract for the run-data viewer modes acceptance (P1-12).
  */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import {
+  GRAPH_IO_PAGE_SIZES,
+  GRAPH_IO_PAGE_SIZE_DEFAULT,
+  GRAPH_IO_SCHEMA_MAX_DEPTH,
+  GRAPH_IO_SCHEMA_NODE_LIMIT,
   GRAPH_IO_TRUNCATED_MARKER,
   GraphIoViewerComponent,
   graphIoBinaryPreviewOf,
   graphIoCapText,
+  graphIoSchemaRowsOf,
   graphIoWithoutBinaries,
   isNetworkClassError,
   markDownloadFallback,
@@ -914,7 +922,7 @@ describe('GraphIoViewerComponent — binary values', () => {
   function render(
     value: unknown,
     runId: string,
-    mode?: 'json' | 'table' | 'raw' | 'binary',
+    mode?: 'json' | 'table' | 'schema' | 'raw' | 'binary',
   ): ComponentFixture<GraphIoViewerComponent> {
     TestBed.configureTestingModule({ imports: [GraphIoViewerComponent] });
     const fixture = TestBed.createComponent(GraphIoViewerComponent);
@@ -932,7 +940,7 @@ describe('GraphIoViewerComponent — binary values', () => {
     const tabs = Array.from(
       (plain.nativeElement as HTMLElement).querySelectorAll('.graph-io__mode'),
     ).map((button) => button.textContent?.trim());
-    expect(tabs).toEqual(['json', 'table', 'raw', 'binary']);
+    expect(tabs).toEqual(['json', 'table', 'schema', 'raw', 'binary']);
     TestBed.resetTestingModule();
     const withFile = render({ result: reference }, 'run-1');
     expect(
@@ -1003,6 +1011,537 @@ describe('GraphIoViewerComponent — binary values', () => {
     TestBed.resetTestingModule();
     const fixture = render({ result: reference }, '', 'binary');
     expect(fixture.nativeElement.querySelectorAll('.graph-io__file a')).toHaveLength(0);
+  });
+});
+
+describe('graphIoSchemaRowsOf (SAA-2601)', () => {
+  it('describes scalars, objects, arrays, nesting and empty containers', () => {
+    const rows = graphIoSchemaRowsOf({
+      name: 'Ada',
+      age: 42,
+      active: true,
+      tags: ['a', 'b'],
+      profile: { email: 'a@b.c' },
+      empty: {},
+      list: [],
+      nothing: null,
+    });
+    const byPath = new Map(rows.map((row) => [row.path, row]));
+
+    expect(rows[0]).toMatchObject({
+      path: '(root)',
+      key: 'value',
+      type: 'object(8)',
+      preview: '{8 keys}',
+      depth: 0,
+      container: true,
+      truncated: false,
+    });
+    expect(byPath.get('name')).toMatchObject({
+      type: 'string',
+      preview: 'Ada',
+      depth: 1,
+      container: false,
+    });
+    expect(byPath.get('age')).toMatchObject({ type: 'number', preview: '42' });
+    expect(byPath.get('active')).toMatchObject({
+      type: 'boolean',
+      preview: 'true',
+    });
+    expect(byPath.get('tags')).toMatchObject({
+      type: 'array(2)',
+      preview: '[2 items]',
+      container: true,
+    });
+    expect(byPath.get('tags[0]')).toMatchObject({
+      type: 'string',
+      preview: 'a',
+      depth: 2,
+    });
+    expect(byPath.get('tags[1]')).toMatchObject({
+      type: 'string',
+      preview: 'b',
+    });
+    expect(byPath.get('profile')).toMatchObject({
+      type: 'object(1)',
+      preview: '{1 keys}',
+    });
+    expect(byPath.get('profile.email')).toMatchObject({
+      type: 'string',
+      preview: 'a@b.c',
+      depth: 2,
+    });
+    expect(byPath.get('empty')).toMatchObject({
+      type: 'object(0)',
+      preview: '{empty}',
+      container: true,
+    });
+    expect(byPath.get('list')).toMatchObject({
+      type: 'array(0)',
+      preview: '[empty]',
+      container: true,
+    });
+    expect(byPath.get('nothing')).toMatchObject({
+      type: 'null',
+      preview: 'null',
+      container: false,
+    });
+  });
+
+  it('clips a long scalar preview so one value cannot dominate the row', () => {
+    const rows = graphIoSchemaRowsOf({ blob: 'x'.repeat(200) });
+    const row = rows.find((entry) => entry.path === 'blob');
+
+    expect(row?.preview).toHaveLength(81);
+    expect(row?.preview.endsWith('…')).toBe(true);
+  });
+
+  it('flags a container at the depth limit as truncated and does not descend past it', () => {
+    const rows = graphIoSchemaRowsOf({ a: { b: { c: 1 } } }, { maxDepth: 1 });
+    const byPath = new Map(rows.map((row) => [row.path, row]));
+
+    expect(byPath.get('a')?.truncated).toBe(true);
+    expect(byPath.has('a.b')).toBe(false);
+    expect(rows).toHaveLength(2);
+  });
+
+  it('stops at the node limit and flags the last emitted row as truncated', () => {
+    const rows = graphIoSchemaRowsOf({ a: 1, b: 2, c: 3 }, { maxNodes: 2 });
+
+    expect(rows).toHaveLength(2);
+    expect(rows.map((row) => row.path)).toEqual(['(root)', 'a']);
+    expect(rows[1].truncated).toBe(true);
+  });
+
+  it('uses the exported depth and node bounds by default', () => {
+    expect(GRAPH_IO_SCHEMA_MAX_DEPTH).toBe(8);
+    expect(GRAPH_IO_SCHEMA_NODE_LIMIT).toBe(2000);
+
+    let deep: Record<string, unknown> = { leaf: true };
+    for (let index = 0; index < 40; index += 1) {
+      deep = { child: deep };
+    }
+    const rows = graphIoSchemaRowsOf(deep);
+
+    expect(rows).toHaveLength(GRAPH_IO_SCHEMA_MAX_DEPTH + 1);
+    expect(rows[rows.length - 1].truncated).toBe(true);
+  });
+});
+
+describe('GraphIoViewerComponent — schema mode (SAA-2601)', () => {
+  afterEach(() => TestBed.resetTestingModule());
+
+  it('renders the schema tab in the documented order and switches to it', () => {
+    const fixture = mount({ bytes: 4096, lines: 2000 });
+    fixture.componentRef.setInput('value', { user: { name: 'Ada' } });
+    fixture.detectChanges();
+
+    const tabs = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('.graph-io__mode'),
+    ).map((button) => button.textContent?.trim());
+    expect(tabs).toEqual(['json', 'table', 'schema', 'raw', 'binary']);
+
+    const schemaTab = fixture.nativeElement.querySelector(
+      '[data-mode="schema"]',
+    ) as HTMLButtonElement;
+    schemaTab.click();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.mode()).toBe('schema');
+    expect(fixture.nativeElement.querySelector('.graph-io__schema')).not.toBeNull();
+  });
+
+  it('renders the Path/Type/Value schema table with a row per path', () => {
+    const fixture = mount({ bytes: 4096, lines: 2000 });
+    fixture.componentRef.setInput('value', {
+      user: { name: 'Ada' },
+      tags: ['x'],
+    });
+    fixture.componentInstance.setMode('schema');
+    fixture.detectChanges();
+
+    const headers = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll(
+        '.graph-io__schema thead th',
+      ),
+    ).map((cell) => cell.textContent?.trim());
+    expect(headers).toEqual(['Path', 'Type', 'Value']);
+
+    const rows = Array.from(
+      fixture.nativeElement.querySelectorAll('.graph-io__schema tbody tr'),
+    ) as HTMLElement[];
+    const paths = rows.map((row) =>
+      row.querySelector('.graph-io__schema-path')?.textContent?.trim(),
+    );
+    expect(paths).toEqual(['(root)', 'user', 'user.name', 'tags', 'tags[0]']);
+
+    const userRow = rows.find(
+      (row) =>
+        row.querySelector('.graph-io__schema-path')?.textContent?.trim() ===
+        'user',
+    );
+    expect(
+      userRow?.querySelector('.graph-io__schema-type')?.textContent?.trim(),
+    ).toBe('object(1)');
+    expect(
+      userRow?.querySelector('.graph-io__schema-preview')?.textContent?.trim(),
+    ).toBe('{1 keys}');
+  });
+});
+
+describe('GraphIoViewerComponent — large payload bounds (SAA-2601)', () => {
+  afterEach(() => TestBed.resetTestingModule());
+
+  function largeRecord(size: number): Record<string, number> {
+    return Object.fromEntries(
+      Array.from({ length: size }, (_, index) => [`key-${index}`, index]),
+    );
+  }
+
+  it('bounds schema and table rows for a 5k-key payload and flags truncation', () => {
+    const limit = { bytes: 256 * 1024, lines: 2000 };
+    const fixture = mount(limit);
+    fixture.componentRef.setInput('value', largeRecord(5000));
+    fixture.detectChanges();
+
+    const component = fixture.componentInstance;
+    expect(component.schemaRows()).toHaveLength(GRAPH_IO_SCHEMA_NODE_LIMIT);
+    expect(component.schemaTruncated()).toBe(true);
+
+    component.setMode('table');
+    fixture.detectChanges();
+
+    expect(component.tableRows()).toHaveLength(5000);
+    expect(component.visibleTableRows().length).toBeLessThanOrEqual(
+      limit.lines,
+    );
+    expect(component.pagedTableRows()).toHaveLength(GRAPH_IO_PAGE_SIZE_DEFAULT);
+    expect(
+      fixture.nativeElement.querySelectorAll('.graph-io__table tbody tr'),
+    ).toHaveLength(GRAPH_IO_PAGE_SIZE_DEFAULT);
+    expect(component.isTruncated()).toBe(true);
+  });
+
+  it('keeps every table cell of a large payload within the configured byte cap', () => {
+    const limit = { bytes: 256, lines: 2000 };
+    const value: Record<string, unknown> = largeRecord(5000);
+    value['huge'] = 'x'.repeat(10_000);
+    const fixture = mount(limit);
+    fixture.componentRef.setInput('value', value);
+    fixture.componentInstance.setMode('table');
+    fixture.detectChanges();
+
+    const component = fixture.componentInstance;
+    const rows = component.tableRows();
+    expect(Math.max(...rows.map((row) => row.text.length))).toBeLessThanOrEqual(
+      limit.bytes,
+    );
+    expect(rows.find((row) => row.key === 'huge')?.truncated).toBe(true);
+  });
+
+  it('bounds schema rows for deeply nested data', () => {
+    const fixture = mount({ bytes: 4096, lines: 2000 });
+    let value: Record<string, unknown> = { leaf: true };
+    for (let index = 0; index < 50; index += 1) {
+      value = { child: value };
+    }
+    fixture.componentRef.setInput('value', value);
+    fixture.componentInstance.setMode('schema');
+    fixture.detectChanges();
+
+    const component = fixture.componentInstance;
+    expect(component.schemaRows()).toHaveLength(GRAPH_IO_SCHEMA_MAX_DEPTH + 1);
+    expect(component.schemaTruncated()).toBe(true);
+    expect(component.isTruncated()).toBe(true);
+    expect(
+      fixture.nativeElement.querySelectorAll('.graph-io__schema tbody tr'),
+    ).toHaveLength(GRAPH_IO_SCHEMA_MAX_DEPTH + 1);
+  });
+});
+
+describe('GraphIoViewerComponent — search (SAA-2601)', () => {
+  afterEach(() => TestBed.resetTestingModule());
+
+  it('filters table rows by key (case-insensitive) and shows the match count', () => {
+    const fixture = mount({ bytes: 4096, lines: 2000 });
+    fixture.componentRef.setInput('value', {
+      alpha: 1,
+      beta: 2,
+      gamma: 3,
+    });
+    fixture.componentInstance.setMode('table');
+    fixture.detectChanges();
+
+    const component = fixture.componentInstance;
+    component.setSearch('aLpHa');
+    fixture.detectChanges();
+
+    expect(component.hasActiveSearch()).toBe(true);
+    expect(component.filteredTableRows().map((row) => row.key)).toEqual([
+      'alpha',
+    ]);
+    expect(component.matchCount()).toBe(1);
+    expect(
+      fixture.nativeElement.querySelectorAll('.graph-io__table tbody tr'),
+    ).toHaveLength(1);
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="graph-io-match-count"]')
+        ?.textContent,
+    ).toContain('1 match');
+  });
+
+  it('filters table rows by cell value text', () => {
+    const fixture = mount({ bytes: 4096, lines: 2000 });
+    fixture.componentRef.setInput('value', { secret: 'needle', other: 'hay' });
+    fixture.componentInstance.setMode('table');
+    fixture.detectChanges();
+
+    const component = fixture.componentInstance;
+    component.setSearch('needle');
+
+    expect(component.filteredTableRows().map((row) => row.key)).toEqual([
+      'secret',
+    ]);
+  });
+
+  it('shows the search empty state for a non-matching query', () => {
+    const fixture = mount({ bytes: 4096, lines: 2000 });
+    fixture.componentRef.setInput('value', { a: 1 });
+    fixture.componentInstance.setMode('table');
+    fixture.detectChanges();
+
+    fixture.componentInstance.setSearch('does-not-exist');
+    fixture.detectChanges();
+
+    const component = fixture.componentInstance;
+    expect(component.searchEmpty()).toBe(true);
+    expect(component.matchCount()).toBe(0);
+    const empty = fixture.nativeElement.querySelector(
+      '[data-testid="graph-io-search-empty"]',
+    ) as HTMLElement;
+    expect(empty).not.toBeNull();
+    expect(empty.classList).toContain('graph-io__empty--search');
+    expect(
+      fixture.nativeElement.querySelector('.graph-io__empty--search'),
+    ).not.toBeNull();
+  });
+
+  it('clears the search, restores every row and returns to page 1', () => {
+    const fixture = mount({ bytes: 100000, lines: 2000 });
+    const value = Object.fromEntries(
+      Array.from({ length: 30 }, (_, index) => [`row-${index}`, index]),
+    );
+    fixture.componentRef.setInput('value', value);
+    fixture.componentInstance.setMode('table');
+    fixture.detectChanges();
+
+    const component = fixture.componentInstance;
+    component.setPage(2);
+    component.setSearch('row-1');
+    expect(component.page()).toBe(1);
+
+    component.clearSearch();
+    fixture.detectChanges();
+
+    expect(component.hasActiveSearch()).toBe(false);
+    expect(component.searchEmpty()).toBe(false);
+    expect(component.filteredTableRows()).toHaveLength(30);
+    expect(component.currentPage()).toBe(1);
+    expect(component.pagedTableRows()).toHaveLength(GRAPH_IO_PAGE_SIZE_DEFAULT);
+  });
+
+  it('filters schema rows by path, type and preview', () => {
+    const fixture = mount({ bytes: 4096, lines: 2000 });
+    fixture.componentRef.setInput('value', {
+      user: { name: 'Ada' },
+      tags: ['x'],
+      count: 5,
+    });
+    fixture.componentInstance.setMode('schema');
+    fixture.detectChanges();
+
+    const component = fixture.componentInstance;
+
+    component.setSearch('user.name');
+    expect(component.filteredSchemaRows().map((row) => row.path)).toEqual([
+      'user.name',
+    ]);
+
+    component.setSearch('array');
+    expect(component.filteredSchemaRows().map((row) => row.path)).toEqual([
+      'tags',
+    ]);
+
+    component.setSearch('ada');
+    expect(component.filteredSchemaRows().map((row) => row.path)).toEqual([
+      'user.name',
+    ]);
+  });
+
+  it('offers search only for the table and schema modes', () => {
+    const fixture = mount({ bytes: 4096, lines: 2000 });
+    fixture.componentRef.setInput('value', { a: 1 });
+    fixture.detectChanges();
+
+    const component = fixture.componentInstance;
+    expect(component.showSearch()).toBe(false);
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="graph-io-toolbar"]'),
+    ).toBeNull();
+
+    component.setMode('table');
+    fixture.detectChanges();
+    expect(component.showSearch()).toBe(true);
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="graph-io-search"]'),
+    ).not.toBeNull();
+
+    component.setMode('schema');
+    expect(component.showSearch()).toBe(true);
+
+    component.setMode('raw');
+    expect(component.showSearch()).toBe(false);
+  });
+});
+
+describe('GraphIoViewerComponent — pagination (SAA-2601)', () => {
+  afterEach(() => TestBed.resetTestingModule());
+
+  function pagedFixture(rowCount = 30): ComponentFixture<GraphIoViewerComponent> {
+    const fixture = mount({ bytes: 100000, lines: 2000 });
+    const value = Object.fromEntries(
+      Array.from({ length: rowCount }, (_, index) => [`row-${index}`, index]),
+    );
+    fixture.componentRef.setInput('value', value);
+    fixture.componentInstance.setMode('table');
+    fixture.detectChanges();
+    return fixture;
+  }
+
+  it('computes page count, summary and row indices for a multi-page table', () => {
+    const fixture = pagedFixture(30);
+    const component = fixture.componentInstance;
+
+    expect(GRAPH_IO_PAGE_SIZE_DEFAULT).toBe(25);
+    expect(GRAPH_IO_PAGE_SIZES).toEqual([10, 25, 50, 100]);
+    expect(component.pageSize()).toBe(25);
+    expect(component.pageCount()).toBe(2);
+    expect(component.currentPage()).toBe(1);
+    expect(component.hasPagination()).toBe(true);
+    expect(component.firstRowIndex()).toBe(1);
+    expect(component.lastRowIndex()).toBe(25);
+    expect(component.paginationSummary()).toBe('Showing 1–25 of 30');
+    expect(
+      fixture.nativeElement.querySelectorAll('.graph-io__table tbody tr'),
+    ).toHaveLength(25);
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="graph-io-pagination"]'),
+    ).not.toBeNull();
+  });
+
+  it('moves next/previous and clamps at both ends', () => {
+    const fixture = pagedFixture(30);
+    const component = fixture.componentInstance;
+
+    component.nextPage();
+    fixture.detectChanges();
+    expect(component.currentPage()).toBe(2);
+    expect(component.firstRowIndex()).toBe(26);
+    expect(component.lastRowIndex()).toBe(30);
+    expect(component.paginationSummary()).toBe('Showing 26–30 of 30');
+    expect(
+      fixture.nativeElement.querySelectorAll('.graph-io__table tbody tr'),
+    ).toHaveLength(5);
+
+    component.nextPage();
+    expect(component.currentPage()).toBe(2);
+    component.previousPage();
+    expect(component.currentPage()).toBe(1);
+    component.previousPage();
+    expect(component.currentPage()).toBe(1);
+    component.setPage(999);
+    expect(component.currentPage()).toBe(2);
+    component.setPage(0);
+    expect(component.currentPage()).toBe(1);
+  });
+
+  it('moves pages through the rendered controls', () => {
+    const fixture = pagedFixture(30);
+    const next = fixture.nativeElement.querySelector(
+      '[data-testid="graph-io-page-next"]',
+    ) as HTMLButtonElement;
+    const previous = fixture.nativeElement.querySelector(
+      '[data-testid="graph-io-page-prev"]',
+    ) as HTMLButtonElement;
+
+    expect(previous.disabled).toBe(true);
+    next.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.currentPage()).toBe(2);
+    expect(next.disabled).toBe(true);
+    previous.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.currentPage()).toBe(1);
+    expect(previous.disabled).toBe(true);
+  });
+
+  it('resets to page 1 when the page size changes', () => {
+    const fixture = pagedFixture(30);
+    const component = fixture.componentInstance;
+    component.nextPage();
+    expect(component.currentPage()).toBe(2);
+
+    component.onPageSizeChange({ target: { value: '10' } } as unknown as Event);
+    fixture.detectChanges();
+
+    expect(component.pageSize()).toBe(10);
+    expect(component.page()).toBe(1);
+    expect(component.currentPage()).toBe(1);
+    expect(component.pageCount()).toBe(3);
+    expect(component.lastRowIndex()).toBe(10);
+    expect(
+      fixture.nativeElement.querySelectorAll('.graph-io__table tbody tr'),
+    ).toHaveLength(10);
+  });
+
+  it('resets to page 1 on a mode change and on a new search', () => {
+    const fixture = pagedFixture(30);
+    const component = fixture.componentInstance;
+
+    component.nextPage();
+    expect(component.currentPage()).toBe(2);
+    component.setMode('schema');
+    expect(component.page()).toBe(1);
+
+    component.setMode('table');
+    component.nextPage();
+    expect(component.currentPage()).toBe(2);
+    component.setSearch('row');
+    expect(component.page()).toBe(1);
+  });
+
+  it('pages schema rows with the same controls', () => {
+    const fixture = mount({ bytes: 100000, lines: 2000 });
+    const value = Object.fromEntries(
+      Array.from({ length: 30 }, (_, index) => [`key-${index}`, index]),
+    );
+    fixture.componentRef.setInput('value', value);
+    fixture.componentInstance.setMode('schema');
+    fixture.detectChanges();
+
+    const component = fixture.componentInstance;
+    expect(component.pageCount()).toBe(2);
+    expect(component.pagedSchemaRows()).toHaveLength(25);
+    expect(
+      fixture.nativeElement.querySelectorAll('.graph-io__schema tbody tr'),
+    ).toHaveLength(25);
+
+    component.nextPage();
+    fixture.detectChanges();
+    expect(component.firstRowIndex()).toBe(26);
+    expect(
+      fixture.nativeElement.querySelectorAll('.graph-io__schema tbody tr'),
+    ).toHaveLength(6);
   });
 });
 

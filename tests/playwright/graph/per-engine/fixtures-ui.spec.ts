@@ -98,10 +98,20 @@ interface GraphWorkflowFixture {
 }
 
 const registry = requireCjs(REGISTRY_PATH) as {
-  graphWorkflowFixtures: GraphWorkflowFixture[];
+  basicWorkflowFixtures?: GraphWorkflowFixture[];
 };
 
-const FIXTURES = registry.graphWorkflowFixtures;
+// F5: the compiled as-graph registry exports `basicWorkflowFixtures` (renamed
+// from `graphWorkflowFixtures`). Fail loudly if the export is missing rather
+// than silently testing an empty fixture set.
+if (!Array.isArray(registry.basicWorkflowFixtures) || registry.basicWorkflowFixtures.length === 0) {
+  throw new Error(
+    `The compiled as-graph registry at ${REGISTRY_PATH} does not export a non-empty ` +
+      '`basicWorkflowFixtures` array (expected 14 fixtures). Update the registry accessor.'
+  );
+}
+
+const FIXTURES = registry.basicWorkflowFixtures;
 const FIXTURE_IDS = FIXTURES.map((fixture) => fixture.id).sort();
 
 const ENGINE = process.env['GRAPH_BACKEND_ENGINE'] ?? 'local';
@@ -277,7 +287,16 @@ async function expectWorkflowUrl(page: Page, workflowId: string): Promise<void> 
  */
 async function expectWorkflowCanvas(page: Page): Promise<void> {
   await page.locator('.ng-diagram-node').first().waitFor({ state: 'visible', timeout: 30_000 });
-  await expect(page.locator('#graph-inputs-body')).toBeVisible({ timeout: 15_000 });
+  // The workflow-inputs surface moved into the single right-hand inspector dock
+  // (Parameters tab) when `#graph-inputs-body` was retired. The form itself can
+  // be zero-height for a fixture with no declared inputs, so the stable
+  // contract is the dock with the Parameters tab selected, plus the Start
+  // control ("Start control's sibling surface").
+  await expect(page.locator('.graph-renderer__dock')).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator('#graph-dock-tab-parameters')).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
   await expect(page.locator('button.graph-float-btn--run')).toBeVisible({ timeout: 15_000 });
 }
 

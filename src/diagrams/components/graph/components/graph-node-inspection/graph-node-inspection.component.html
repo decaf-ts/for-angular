@@ -12,215 +12,443 @@
         } @else {
           <strong>{{ nodeTitle() }}</strong>
         }
-        <span class="graph-node-inspection__badge" [class]="stateBadgeClass()">
-          {{ nodeState() || 'idle' }}
-        </span>
       </div>
+      <span
+        class="graph-node-inspection__badge {{ statusPillClass() }}"
+        role="status"
+        [attr.data-status]="statusPill().state"
+      >
+        <span class="graph-node-inspection__badge-icon" aria-hidden="true">{{ statusIcon() }}</span>
+        <span class="graph-node-inspection__badge-label">{{ statusPill().label }}</span>
+      </span>
       <button
         type="button"
         class="graph-node-inspection__close"
-        title="Close split view"
+        title="Close inspector"
+        aria-label="Close inspector"
         (click)="close()"
       >
         &times;
       </button>
     </header>
 
-    <div class="graph-node-inspection__body">
-      <!-- LEFT: run inputs (D3 three-pane split view); omitted for un-ran nodes (R4-8) -->
-      @if (showRunPanes()) {
-        <section class="graph-node-inspection__pane graph-node-inspection__pane--inputs">
-          @if (payload(); as inspection) {
-            <app-graph-io-viewer
-              title="Run inputs"
-              [value]="inspection.inputs"
-              [runId]="inspection.runId"
-              [nodeId]="inspection.nodeId"
-              field="inputs"
-            />
-          } @else {
-            <div class="graph-node-inspection__empty graph-node-inspection__empty--inputs">
-              <strong>No run inputs</strong>
-              <small>{{ emptyReason() }}</small>
-              @if (runFailed()) {
-                <button
-                  type="button"
-                  class="graph-node-inspection__retry"
-                  (click)="requestRetry()"
-                >
-                  Retry result fetch
-                </button>
-              }
-            </div>
-          }
-        </section>
-      }
+    <div
+      class="graph-node-inspection__tabs"
+      role="tablist"
+      aria-label="Node inspector"
+    >
+      <button
+        type="button"
+        role="tab"
+        id="node-inspection-tab-parameters"
+        class="graph-node-inspection__tab"
+        [class.graph-node-inspection__tab--active]="activeTab() === 'parameters'"
+        [attr.aria-selected]="activeTab() === 'parameters'"
+        aria-controls="node-inspection-panel"
+        (click)="setActiveTab('parameters')"
+      >
+        Parameters
+      </button>
+      <button
+        type="button"
+        role="tab"
+        id="node-inspection-tab-settings"
+        class="graph-node-inspection__tab"
+        [class.graph-node-inspection__tab--active]="activeTab() === 'settings'"
+        [attr.aria-selected]="activeTab() === 'settings'"
+        aria-controls="node-inspection-panel"
+        (click)="setActiveTab('settings')"
+      >
+        Settings
+      </button>
+      <button
+        type="button"
+        role="tab"
+        id="node-inspection-tab-docs"
+        class="graph-node-inspection__tab"
+        [class.graph-node-inspection__tab--active]="activeTab() === 'docs'"
+        [attr.aria-selected]="activeTab() === 'docs'"
+        aria-controls="node-inspection-panel"
+        (click)="setActiveTab('docs')"
+      >
+        Docs
+      </button>
+      <button
+        type="button"
+        role="tab"
+        id="node-inspection-tab-output"
+        class="graph-node-inspection__tab"
+        [class.graph-node-inspection__tab--active]="activeTab() === 'output'"
+        [attr.aria-selected]="activeTab() === 'output'"
+        aria-controls="node-inspection-panel"
+        (click)="setActiveTab('output')"
+      >
+        Output
+      </button>
+    </div>
 
-      <!-- CENTER: CRUD form (always present; never removed by a run) -->
-      <section class="graph-node-inspection__pane graph-node-inspection__pane--crud">
-        @if (isBoundary()) {
-          <app-graph-workflow-input-editor
-            [role]="boundaryRole() ?? 'input'"
-            [field]="boundaryField()"
-            [form]="workflowInputForm()"
-            [value]="boundaryValue()"
-          />
-        } @else if (openNode(); as node) {
-          <app-graph-node-inline-editor
-            [nodeId]="openNodeId"
-            [nodeData]="node.data"
-            [nodeInstance]="nodeInstance()"
-            [parameterDefs]="parameterDefs()"
-            (saved)="onInlineSave($event)"
-          />
-        }
-      </section>
-
-      <!-- RIGHT: run outputs (or the node error); omitted for un-ran nodes (R4-8) -->
-      @if (showRunPanes()) {
-        <section class="graph-node-inspection__pane graph-node-inspection__pane--outputs">
-          @if (payload(); as inspection) {
-            @if (inspection.error) {
-              <app-graph-io-viewer
-                title="Run outputs"
-                [value]="null"
-                [error]="inspection.error"
+    <div
+      id="node-inspection-panel"
+      class="graph-node-inspection__body"
+      role="tabpanel"
+      [attr.aria-labelledby]="'node-inspection-tab-' + activeTab()"
+    >
+      @switch (activeTab()) {
+        @case ('parameters') {
+          <!-- CRUD workbench: parameter/port editing through the document model. -->
+          <section class="graph-node-inspection__pane graph-node-inspection__pane--crud">
+            @if (!canEditWorkflow()) {
+              <div
+                class="graph-node-inspection__readonly"
+                role="status"
+                data-node-readonly="true"
+              >
+                <strong>{{ readonlyTitle() }}</strong>
+                <small>{{ readonlyBody() }}</small>
+              </div>
+            } @else if (isBoundary()) {
+              <app-graph-workflow-input-editor
+                [role]="boundaryRole() ?? 'input'"
+                [field]="boundaryField()"
+                [form]="workflowInputForm()"
+                [value]="boundaryValue()"
               />
-            } @else {
-              <app-graph-io-viewer
-                title="Run outputs"
-                [value]="inspection.outputs"
-                [runId]="inspection.runId"
-                [nodeId]="inspection.nodeId"
-                field="outputs"
+            } @else if (openNode(); as node) {
+              <app-graph-node-inline-editor
+                [nodeId]="openNodeId"
+                [nodeData]="node.data"
+                [nodeInstance]="nodeInstance()"
+                [parameterDefs]="parameterDefs()"
+                (saved)="onInlineSave($event)"
               />
             }
-          } @else {
-            <div class="graph-node-inspection__empty graph-node-inspection__empty--outputs">
-              <strong>No run outputs</strong>
-              <small>{{ emptyReason() }}</small>
-              @if (runFailed()) {
-                <button
-                  type="button"
-                  class="graph-node-inspection__retry"
-                  (click)="requestRetry()"
-                >
-                  Retry result fetch
-                </button>
+          </section>
+        }
+        @case ('settings') {
+          <section class="graph-node-inspection__pane graph-node-inspection__pane--settings">
+            <dl class="graph-node-inspection__facts">
+              <div>
+                <dt>Node id</dt>
+                <dd>{{ openNodeId }}</dd>
+              </div>
+              <div>
+                <dt>Kind</dt>
+                <dd>{{ meta()?.kind || 'node' }}</dd>
+              </div>
+              <div>
+                <dt>Source class</dt>
+                <dd>{{ meta()?.sourceClass || '—' }}</dd>
+              </div>
+              <div>
+                <dt>State</dt>
+                <dd>{{ nodeState() || 'idle' }}</dd>
+              </div>
+            </dl>
+
+            @if (validationIssues().length) {
+              <div class="graph-node-inspection__section">
+                <h3>Validation</h3>
+                <ul class="graph-node-inspection__issues">
+                  @for (issue of validationIssues(); track $index) {
+                    <li class="graph-node-inspection__issue">
+                      @if (issue.path) {
+                        <strong>{{ issue.path }}</strong>
+                      }
+                      <span>{{ issue.message }}</span>
+                    </li>
+                  }
+                </ul>
+              </div>
+            } @else {
+              <p class="graph-node-inspection__note">
+                No validation issues are recorded for this node.
+              </p>
+            }
+          </section>
+        }
+        @case ('docs') {
+          <section class="graph-node-inspection__pane graph-node-inspection__pane--docs">
+            <div class="graph-node-inspection__section">
+              <h3>{{ nodeTitle() }}</h3>
+              @if (nodeDescription()) {
+                <p class="graph-node-inspection__note">{{ nodeDescription() }}</p>
+              } @else {
+                <p class="graph-node-inspection__note">
+                  No description is published for this node kind.
+                </p>
               }
+              <dl class="graph-node-inspection__facts">
+                <div>
+                  <dt>Kind</dt>
+                  <dd>{{ meta()?.kind || 'node' }}</dd>
+                </div>
+                <div>
+                  <dt>Source class</dt>
+                  <dd>{{ meta()?.sourceClass || '—' }}</dd>
+                </div>
+              </dl>
             </div>
-          }
-        </section>
+          </section>
+        }
+        @case ('output') {
+          <div class="graph-node-inspection__output">
+            @if (payload(); as inspection) {
+              <div class="graph-node-inspection__io-split">
+                <app-graph-io-viewer
+                  title="Run inputs"
+                  [value]="inspection.inputs"
+                  [runId]="inspection.runId"
+                  [nodeId]="inspection.nodeId"
+                  field="inputs"
+                />
+                @if (inspection.error) {
+                  <app-graph-io-viewer
+                    title="Run outputs"
+                    [value]="null"
+                    [error]="inspection.error"
+                  />
+                } @else {
+                  <app-graph-io-viewer
+                    title="Run outputs"
+                    [value]="inspection.outputs"
+                    [runId]="inspection.runId"
+                    [nodeId]="inspection.nodeId"
+                    field="outputs"
+                  />
+                }
+              </div>
+            } @else {
+              <div class="graph-node-inspection__empty">
+                <strong>No run data yet</strong>
+                <small>{{ emptyReason() }}</small>
+                @if (runFailed()) {
+                  <button
+                    type="button"
+                    class="graph-node-inspection__retry"
+                    (click)="requestRetry()"
+                  >
+                    Retry result fetch
+                  </button>
+                }
+              </div>
+            }
+
+            @if (nestedBodyNodes().length) {
+              <section class="graph-node-inspection__nested" data-nested-body="true">
+                <header class="graph-node-inspection__nested-header">
+                  <strong>Loop body nodes</strong>
+                  <small>
+                    Executed inside this loop · select a node to review its run inputs and outputs
+                  </small>
+                </header>
+                <div class="graph-node-inspection__nested-list">
+                  @for (entry of nestedBodyNodes(); track entry.node.id) {
+                    <article
+                      class="graph-node-inspection__nested-node"
+                      [attr.data-node-id]="entry.node.id"
+                      [attr.data-node-kind]="entry.node.kind"
+                      [attr.data-nested-derived]="entry.derived ? 'true' : null"
+                    >
+                      <button
+                        type="button"
+                        class="graph-node-inspection__nested-toggle"
+                        [attr.aria-expanded]="isNestedExpanded(entry.node.id)"
+                        (click)="toggleNestedNode(entry.node.id)"
+                      >
+                        <span class="graph-node-inspection__nested-identity">
+                          <strong>{{ nestedNodeTitle(entry.node) }}</strong>
+                          <small>{{ entry.node.id }} · {{ entry.node.kind }}</small>
+                        </span>
+                        <span
+                          class="graph-node-inspection__badge"
+                          [class]="'graph-node-inspection__badge--' + entry.state"
+                        >
+                          {{ entry.state }}
+                        </span>
+                        <span class="graph-node-inspection__nested-caret" aria-hidden="true">
+                          {{ isNestedExpanded(entry.node.id) ? '▾' : '▸' }}
+                        </span>
+                      </button>
+
+                      @if (isNestedExpanded(entry.node.id)) {
+                        <div class="graph-node-inspection__nested-io">
+                          @if (entry.payload; as nestedPayload) {
+                            <app-graph-io-viewer
+                              title="Run inputs"
+                              [value]="nestedPayload.inputs"
+                              [runId]="nestedPayload.runId"
+                              [nodeId]="nestedPayload.nodeId"
+                              field="inputs"
+                            />
+                            @if (nestedPayload.error) {
+                              <app-graph-io-viewer
+                                title="Run outputs"
+                                [value]="null"
+                                [error]="nestedPayload.error"
+                              />
+                            } @else if (nestedPayload.outputs !== undefined) {
+                              <app-graph-io-viewer
+                                title="Run outputs"
+                                [value]="nestedPayload.outputs"
+                                [runId]="nestedPayload.runId"
+                                [nodeId]="nestedPayload.nodeId"
+                                field="outputs"
+                              />
+                            } @else {
+                              <div class="graph-node-inspection__empty graph-node-inspection__empty--outputs">
+                                <strong>No run outputs</strong>
+                                <small>
+                                  {{
+                                    entry.node.kind === 'core.flow.break'
+                                      ? 'Break declares no output port; it ends the enclosing loop.'
+                                      : 'The nested node recorded no output value.'
+                                  }}
+                                </small>
+                              </div>
+                            }
+                            @if (entry.derived) {
+                              <p class="graph-node-inspection__nested-note">
+                                Derived from the loop's <code>broken</code> output: the break carried
+                                <code>value</code> into the collected results.
+                              </p>
+                            }
+                          } @else {
+                            <div class="graph-node-inspection__empty">
+                              <strong>No per-node run data</strong>
+                              <small>
+                                This node runs inside the loop body; the engine records its results on the
+                                enclosing loop node.
+                              </small>
+                            </div>
+                          }
+                        </div>
+                      }
+                    </article>
+                  }
+                </div>
+              </section>
+            }
+          </div>
+        }
       }
     </div>
 
-    @if (nestedBodyNodes().length) {
-      <section class="graph-node-inspection__nested" data-nested-body="true">
-        <header class="graph-node-inspection__nested-header">
-          <strong>Loop body nodes</strong>
-          <small>
-            Executed inside this loop · select a node to review its run inputs and outputs
-          </small>
-        </header>
-        <div class="graph-node-inspection__nested-list">
-          @for (entry of nestedBodyNodes(); track entry.node.id) {
-            <article
-              class="graph-node-inspection__nested-node"
-              [attr.data-node-id]="entry.node.id"
-              [attr.data-node-kind]="entry.node.kind"
-              [attr.data-nested-derived]="entry.derived ? 'true' : null"
+    <footer class="graph-node-inspection__footer">
+      <span
+        class="graph-node-inspection__status graph-node-inspection__status--{{ statusPill().state }}"
+        role="status"
+        [attr.data-status]="statusPill().state"
+      >
+        <span class="graph-node-inspection__status-icon" aria-hidden="true">{{ statusIcon() }}</span>
+        <span>{{ statusPill().label }}</span>
+      </span>
+      <div class="graph-node-inspection__footer-controls">
+        @if (canPinNode()) {
+          <div class="graph-node-inspection__pin" data-node-pin-actions="true">
+            <button
+              type="button"
+              class="graph-node-inspection__pin-toggle"
+              data-node-pin-toggle="true"
+              [class.graph-node-inspection__pin-toggle--pinned]="isEnginePinned()"
+              [attr.data-pinned]="isEnginePinned()"
+              [attr.aria-pressed]="isEnginePinned()"
+              [disabled]="pinPending()"
+              [attr.aria-label]="pinLabel()"
+              [title]="pinLabel()"
+              (click)="togglePin()"
             >
+              {{ pinLabel() }}
+            </button>
+            @if (isEnginePinned()) {
+              <span
+                class="graph-node-inspection__pin-state"
+                data-node-pin-state="pinned"
+                role="status"
+              >
+                {{ pinnedLabel() }}
+              </span>
+            }
+          </div>
+        }
+        @if (canDebugNode()) {
+          <div class="graph-node-inspection__debug" data-node-debug-actions="true">
+            <button
+              type="button"
+              class="graph-node-inspection__debug-run"
+              data-node-test-step="true"
+              [disabled]="debugRunning()"
+              [attr.aria-label]="testStepLabel()"
+              [title]="testStepLabel()"
+              (click)="runTestStep()"
+            >
+              {{ testStepLabel() }}
+            </button>
+            <button
+              type="button"
+              class="graph-node-inspection__debug-run"
+              data-node-run-from="true"
+              [disabled]="debugRunning()"
+              [attr.aria-label]="runFromNodeLabel()"
+              [title]="runFromNodeLabel()"
+              (click)="runFromNode()"
+            >
+              {{ runFromNodeLabel() }}
+            </button>
+            @if (isFailedNode()) {
               <button
                 type="button"
-                class="graph-node-inspection__nested-toggle"
-                [attr.aria-expanded]="isNestedExpanded(entry.node.id)"
-                (click)="toggleNestedNode(entry.node.id)"
+                class="graph-node-inspection__debug-run graph-node-inspection__debug-run--retry"
+                data-node-retry-failed="true"
+                [disabled]="debugRunning()"
+                [attr.aria-label]="retryFromFailedLabel()"
+                [title]="retryFromFailedLabel()"
+                (click)="retryFromFailedNode()"
               >
-                <span class="graph-node-inspection__nested-identity">
-                  <strong>{{ nestedNodeTitle(entry.node) }}</strong>
-                  <small>{{ entry.node.id }} · {{ entry.node.kind }}</small>
-                </span>
-                <span
-                  class="graph-node-inspection__badge"
-                  [class]="'graph-node-inspection__badge--' + entry.state"
-                >
-                  {{ entry.state }}
-                </span>
-                <span class="graph-node-inspection__nested-caret" aria-hidden="true">
-                  {{ isNestedExpanded(entry.node.id) ? '▾' : '▸' }}
-                </span>
+                {{ retryFromFailedLabel() }}
               </button>
-
-              @if (isNestedExpanded(entry.node.id)) {
-                <div class="graph-node-inspection__nested-io">
-                  @if (entry.payload; as nestedPayload) {
-                    <app-graph-io-viewer
-                      title="Run inputs"
-                      [value]="nestedPayload.inputs"
-                      [runId]="nestedPayload.runId"
-                      [nodeId]="nestedPayload.nodeId"
-                      field="inputs"
-                    />
-                    @if (nestedPayload.error) {
-                      <app-graph-io-viewer
-                        title="Run outputs"
-                        [value]="null"
-                        [error]="nestedPayload.error"
-                      />
-                    } @else if (nestedPayload.outputs !== undefined) {
-                      <app-graph-io-viewer
-                        title="Run outputs"
-                        [value]="nestedPayload.outputs"
-                        [runId]="nestedPayload.runId"
-                        [nodeId]="nestedPayload.nodeId"
-                        field="outputs"
-                      />
-                    } @else {
-                      <div class="graph-node-inspection__empty graph-node-inspection__empty--outputs">
-                        <strong>No run outputs</strong>
-                        <small>
-                          {{
-                            entry.node.kind === 'core.flow.break'
-                              ? 'Break declares no output port; it ends the enclosing loop.'
-                              : 'The nested node recorded no output value.'
-                          }}
-                        </small>
-                      </div>
-                    }
-                    @if (entry.derived) {
-                      <p class="graph-node-inspection__nested-note">
-                        Derived from the loop's <code>broken</code> output: the break carried
-                        <code>value</code> into the collected results.
-                      </p>
-                    }
-                  } @else {
-                    <div class="graph-node-inspection__empty">
-                      <strong>No per-node run data</strong>
-                      <small>
-                        This node runs inside the loop body; the engine records its results on the
-                        enclosing loop node.
-                      </small>
-                    </div>
-                  }
-                </div>
-              }
-            </article>
-          }
-        </div>
-      </section>
-    }
-
-    @if (validationIssues().length) {
-      <ul class="graph-node-inspection__issues">
-        @for (issue of validationIssues(); track $index) {
-          <li class="graph-node-inspection__issue">
-            @if (issue.path) {
-              <strong>{{ issue.path }}</strong>
             }
-            <span>{{ issue.message }}</span>
-          </li>
+            @if (debugRunning()) {
+              <span
+                class="graph-node-inspection__debug-busy"
+                role="status"
+                aria-live="polite"
+              >
+                Running…
+              </span>
+            }
+          </div>
         }
-      </ul>
-    }
+        @if (canDelete()) {
+          <div class="graph-node-inspection__footer-actions">
+            <button
+              type="button"
+              class="graph-node-inspection__disable"
+              data-node-disable-toggle="true"
+              [attr.aria-pressed]="isDisabled()"
+              (click)="toggleDisabled()"
+            >
+              {{ disableLabel() }}
+            </button>
+            <button
+              type="button"
+              class="graph-node-inspection__delete"
+              (click)="deleteNode()"
+            >
+              Delete node
+            </button>
+          </div>
+        }
+      </div>
+      @if (debugError()) {
+        <p class="graph-node-inspection__debug-error" role="alert">
+          {{ debugError() }}
+        </p>
+      }
+      @if (pinError(); as error) {
+        <p class="graph-node-inspection__pin-error" role="alert">
+          {{ error }}
+        </p>
+      }
+    </footer>
   </section>
 }

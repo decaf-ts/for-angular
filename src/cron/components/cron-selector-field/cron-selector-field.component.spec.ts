@@ -1,15 +1,15 @@
 import { CommonModule } from '@angular/common';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { OperationKeys } from '@decaf-ts/db-decorators';
+import { CrudFormComponent, ForAngularCommonModule } from '@decaf-ts/for-angular';
 import { NavController } from '@ionic/angular/standalone';
-import { TranslateLoader, TranslateModule } from '@ngx-translate/core';
-import { ForAngularCommonModule } from '@decaf-ts/for-angular';
+import { TranslateLoader, TranslateModule, TranslateService } from '@ngx-translate/core';
+import { IconComponent } from '../../../lib/components/icon/icon.component';
 import { I18nFakeLoader } from '../../../lib/i18n';
-import { CrudFormComponent } from '@decaf-ts/for-angular';
-import { CronBuilderComponent } from './cron-builder/cron-builder.component';
+import { CronBuilderComponent } from '../cron-builder/cron-builder.component';
 import { CronSelectorFieldComponent } from './cron-selector-field.component';
 
 const navControllerMock = {
@@ -79,37 +79,109 @@ describe('CronSelectorFieldComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should show the empty checkbox and hide the cron selector when no value is set', () => {
-    expect(fixture.nativeElement.querySelector('ion-checkbox')).toBeTruthy();
-    expect(fixture.nativeElement.querySelector('ngx-decaf-cron-selector')).toBeNull();
-    expect(component.checked).toBe(false);
+  it('should default to collapsable and show a titled eye toggle when no value is set', () => {
+    const toggleButton: HTMLElement = fixture.nativeElement.querySelector('.dcf-cron-selector-toggle');
+
+    expect(component.collapsable).toBe(true);
+    expect(toggleButton).toBeTruthy();
+    expect(fixture.debugElement.query(By.directive(IconComponent)).componentInstance.name).toBe('ti-eye');
+    expect(toggleButton.getAttribute('title')).toBe('component.cron_selector.enable_schedule');
+    expect(component.open).toBe(false);
   });
 
-  it('should force checked and hide the toggle checkbox when required and not allowEmpty', async () => {
+  it('should open the builder and keep the saved value on a non-required field', async () => {
+    await setup({ required: false, value: '0 7 * * *' });
+
+    expect(component.open).toBe(true);
+    expect(component.value).toBe('0 7 * * *');
+    expect(fixture.nativeElement.querySelector('ngx-decaf-cron-builder')).toBeTruthy();
+  });
+
+  it('should force open and hide the toggle when required and not allowEmpty', async () => {
     await setup({ allowEmpty: false, required: true });
 
-    expect(component.checked).toBe(true);
-    expect(fixture.nativeElement.querySelector('ion-checkbox')).toBeNull();
+    expect(component.open).toBe(true);
+    expect(fixture.nativeElement.querySelector('.dcf-cron-selector-toggle')).toBeNull();
     expect(fixture.nativeElement.querySelector('ngx-decaf-cron-builder')).toBeTruthy();
   });
 
-  it('should reveal the cron builder and set the default cron when the checkbox is toggled on', () => {
+  it('should stay open without the eye toggle when not collapsable', async () => {
+    await setup({ required: false, collapsable: false });
+
+    expect(component.open).toBe(true);
+    expect(fixture.nativeElement.querySelector('.dcf-cron-selector-toggle')).toBeNull();
+    expect(fixture.nativeElement.querySelector('ngx-decaf-cron-builder')).toBeTruthy();
+    expect(formGroup.get('cronExpression')?.value).toBeFalsy();
+  });
+
+  it('should hide the clear button when the optional non-collapsable field has no value', async () => {
+    await setup({ required: false, collapsable: false });
+
+    expect(fixture.nativeElement.querySelector('.dcf-cron-selector-clear')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.dcf-cron-selector-toggle')).toBeNull();
+    expect(fixture.nativeElement.querySelector('ngx-decaf-cron-builder')).toBeTruthy();
+  });
+
+  it('should not show a clear button for a required non-collapsable field', async () => {
+    await setup({ required: true, collapsable: false, value: '0 7 * * *' });
+
+    expect(fixture.nativeElement.querySelector('.dcf-cron-selector-clear')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.dcf-cron-selector-toggle')).toBeNull();
+    expect(fixture.nativeElement.querySelector('ngx-decaf-cron-builder')).toBeTruthy();
+  });
+
+  it('should clear the value and stay open through the clear button when not collapsable', async () => {
+    await setup({ required: false, collapsable: false, value: '0 7 * * *' });
+
+    const button: HTMLElement = fixture.nativeElement.querySelector('.dcf-cron-selector-clear');
+    const builderBeforeClear = fixture.debugElement.query(By.directive(CronBuilderComponent)).componentInstance;
+    const builderKeyBeforeClear = component.builderKey;
+    // Ionic moves aria-label to its inner button, so only the tooltip stays on the host.
+    expect(button.getAttribute('title')).toBe('component.cron_selector.clear_schedule');
+    const clearIcon = fixture.debugElement
+      .query(By.css('.dcf-cron-selector-clear'))
+      .query(By.directive(IconComponent));
+    expect(clearIcon.componentInstance.name).toBe('ti-trash');
+
+    button.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(component.formControl.value).toBe('');
+    expect(formGroup.value.cronExpression).toBe('');
+    expect(component.open).toBe(true);
+    expect(component.builderKey).toBe(builderKeyBeforeClear + 1);
+    const builderAfterClear = fixture.debugElement.query(By.directive(CronBuilderComponent)).componentInstance;
+    expect(builderAfterClear).not.toBe(builderBeforeClear);
+    expect(builderAfterClear.currentCron()).toBe('');
+    expect(fixture.nativeElement.querySelector('.dcf-cron-selector-clear')).toBeNull();
+  });
+
+  it('should reveal the cron builder and set the default cron when the eye button is toggled on', () => {
     toggle();
 
-    expect(component.checked).toBe(true);
+    expect(component.open).toBe(true);
     expect(fixture.nativeElement.querySelector('ngx-decaf-cron-builder')).toBeTruthy();
-    expect(fixture.nativeElement.querySelector('ion-button.dcf-cron-selector-close')).toBeTruthy();
+    expect(component.toggleLabel).toBe('component.cron_selector.close_schedule');
   });
 
   it('should hide the cron selector but keep the cron value when toggled off on a required field', () => {
     toggle();
-    expect(component.checked).toBe(true);
+    expect(component.open).toBe(true);
 
     toggle();
 
-    expect(component.checked).toBe(false);
-    expect(fixture.nativeElement.querySelector('ngx-decaf-cron-selector')).toBeNull();
+    expect(component.open).toBe(false);
     expect(component.formControl.value).toBe(component.defaultCron);
+  });
+
+  it('should name the toggle after what it does', async () => {
+    await setup({ required: false });
+    expect(component.toggleLabel).toBe('component.cron_selector.enable_schedule');
+
+    toggle();
+    component.handleCronChange('0 9 * * *');
+    expect(component.toggleLabel).toBe('component.cron_selector.remove_schedule');
   });
 
   it('should clear the value when toggled off on a non-required field', async () => {
@@ -121,7 +193,7 @@ describe('CronSelectorFieldComponent', () => {
 
     toggle();
 
-    expect(component.checked).toBe(false);
+    expect(component.open).toBe(false);
     expect(component.formControl.value).toBe('');
   });
 
@@ -138,6 +210,13 @@ describe('CronSelectorFieldComponent', () => {
     expect(cronBuilder.componentInstance.hideDaily()).toBe(true);
     expect(cronBuilder.componentInstance.hideInterval()).toBe(true);
     expect(cronBuilder.componentInstance.hideWeekly()).toBe(true);
+  });
+
+  it('should pass multiple through to the cron builder component', async () => {
+    await setup({ multiple: false, collapsable: false });
+
+    const cronBuilder = fixture.debugElement.query(By.directive(CronBuilderComponent));
+    expect(cronBuilder.componentInstance.multiple()).toBe(false);
   });
 
   it('should update the form control value through handleCronChange', () => {
@@ -158,11 +237,22 @@ describe('CronSelectorFieldComponent', () => {
     expect(component.formControl.value).toBe('0 7 * * *');
   });
 
-  it('should fall back to defaultCron via cronValue when no value is set', async () => {
+  it('should hide both icon buttons and disable the builder when read-only', async () => {
+    await setup({ operation: OperationKeys.READ, value: '0 7 * * *', collapsable: false });
+    component.formControl.setValue('0 7 * * *');
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.dcf-cron-selector-toggle')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.dcf-cron-selector-clear')).toBeNull();
+    expect(fixture.debugElement.query(By.directive(CronBuilderComponent)).componentInstance.disabled()).toBe(true);
+    expect(component.formControl.value).toBe('0 7 * * *');
+  });
+
+  it('should expose an empty cronValue when no value is set', async () => {
     await setup({ required: false });
 
     expect(component.hasCronValue).toBe(false);
-    expect(component.cronValue).toBe(component.defaultCron);
+    expect(component.cronValue).toBe('');
   });
 
   it('should expose the current value through cronValue once set', () => {
@@ -184,7 +274,7 @@ describe('CronSelectorFieldComponent', () => {
     expect(component.showSelector).toBe(true);
   });
 
-  it('should keep required validation visible when the empty checkbox is unchecked on a non-required field', async () => {
+  it('should keep required validation visible when the eye toggle is closed on a non-required field', async () => {
     await setup({ required: false });
 
     toggle();
@@ -198,7 +288,7 @@ describe('CronSelectorFieldComponent', () => {
     expect(component.formControl.errors).toHaveProperty('required');
   });
 
-  it('should set a default cron when the checkbox is checked and allow submission', async () => {
+  it('should set a default cron when the builder is opened and allow submission', async () => {
     toggle();
 
     expect(component.formControl.value).toBe(component.defaultCron);
@@ -225,7 +315,7 @@ describe('CronSelectorFieldComponent', () => {
     expect((emitted[0] as { data: { cronExpression: string } }).data.cronExpression).toBe('0 8 * * *');
   });
 
-  it('should block submission when the empty checkbox is unchecked on a non-required field', async () => {
+  it('should block submission when the eye toggle is closed on a non-required field', async () => {
     await setup({ required: false });
 
     toggle();
@@ -247,5 +337,43 @@ describe('CronSelectorFieldComponent', () => {
     expect(result).toBe(false);
     expect(emitted).toHaveLength(0);
     expect(component.formControl.errors).toHaveProperty('required');
+  });
+
+  it.each([OperationKeys.READ, OperationKeys.DELETE] as const)('should not show the default cron on %s', async (operation) => {
+    await setup({ operation, collapsable: false, describeCron: true });
+
+    const builder = fixture.debugElement.query(By.directive(CronBuilderComponent));
+    expect(builder.componentInstance.value()).toBe('');
+    expect(fixture.nativeElement.textContent).not.toContain('0 9 * * *');
+  });
+
+  it('should open the builder blank on create', async () => {
+    await setup({ required: false, collapsable: false });
+
+    const builder = fixture.debugElement.query(By.directive(CronBuilderComponent)).componentInstance;
+    expect(builder.currentCron()).toBe('');
+    expect(formGroup.get('cronExpression')?.value).toBeFalsy();
+  });
+
+  it('should complete the untouched fields on the first edit of a blank builder', async () => {
+    await setup({ required: false, collapsable: false });
+    const builder = fixture.debugElement.query(By.directive(CronBuilderComponent)).componentInstance;
+
+    builder.setFieldValue('hour', '8');
+
+    expect(formGroup.get('cronExpression')?.value).toBe('0 8 * * *');
+  });
+
+  it('should not seed the default cron on update', async () => {
+    await setup({ operation: OperationKeys.UPDATE, required: true, allowEmpty: false });
+
+    expect(formGroup.get('cronExpression')?.value).toBeFalsy();
+  });
+
+  it('should describe the stored cron on read', async () => {
+    TestBed.inject(TranslateService).use('en');
+    await setup({ operation: OperationKeys.READ, collapsable: false, describeCron: true, value: '0 8,20 * * *' });
+
+    expect(fixture.nativeElement.textContent).toContain('At 08:00 and 20:00');
   });
 });

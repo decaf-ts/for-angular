@@ -26,18 +26,16 @@ import { Constructor } from '@decaf-ts/decoration';
 import { Model, ModelKeys, Primitives } from '@decaf-ts/decorator-validation';
 import {
   DecafComponent,
-  FieldDefinition,
-  HTML5InputTypes,
   IDecafModal,
   IDecafRouter,
   IDecafSpinner,
   IDecafToast,
   RenderingEngine,
+  ResolvedFieldDefinition,
 } from '@decaf-ts/ui-decorators';
 import { LoadingOptions, ModalOptions, ToastOptions } from '@ionic/angular/standalone';
 import type { ModalComponent } from '../components/modal/modal.component';
 import { NgxFormService } from '../services/NgxFormService';
-import { isDevelopmentMode } from '../utils';
 import { getNgxSpinner } from '../utils/NgxSpinner';
 import { getNgxToast } from '../utils/NgxToast';
 import { AngularEngineKeys, BaseComponentProps } from './constants';
@@ -187,6 +185,7 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
    * @param {string} registryFormId - Form identifier for the component renderer
    * @param {boolean} createComponent - Whether to create the component instance
    * @param {FormParent} [formGroup] - Optional form group for form components
+   * @param {boolean} [inheritedHidden=false] - Whether an ancestor resolved as hidden (`props.visibility.hidden === true`); the field still renders but its subtree is excluded from form participation unless the `includeHidden` opt-in is set
    * @return {AngularDynamicOutput} The Angular component output with component reference and inputs
    * @mermaid
    * sequenceDiagram
@@ -212,14 +211,17 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
    * @memberOf module:lib/engine/NgxRenderingEngine
    */
   private fromFieldDefinition(
-    fieldDef: FieldDefinition<AngularFieldDefinition>,
+    fieldDef: ResolvedFieldDefinition<AngularFieldDefinition>,
     vcr: ViewContainerRef,
     injector: Injector,
     tpl: TemplateRef<unknown>,
     registryFormId: string = Date.now().toString(36).toUpperCase(),
     createComponent: boolean = true,
-    formGroup?: FormParent
+    formGroup?: FormParent,
+    inheritedHidden: boolean = false
   ): AngularDynamicOutput {
+    if (fieldDef.renderSatisfied === false) return { inputs: { ...(fieldDef.props || {}) }, injector };
+
     const cmp = (fieldDef as KeyValue)?.['component'] || NgxRenderingEngine.components(fieldDef.tag);
     const component = cmp.constructor as Type<unknown>;
 
@@ -231,14 +233,13 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
     const { inputs: possibleInputs } = componentMetadata;
     const inputs = { ...fieldDef.props };
 
-    const operation = NgxRenderingEngine._operation;
-
-    const hiddenOn = inputs?.hidden || [];
-    if ((hiddenOn as string[]).includes(operation as string)) return { inputs, injector };
-
-    if (operation !== OperationKeys.CREATE && (hiddenOn as string[]).includes(OperationKeys.CREATE)) {
-      fieldDef.props = { ...fieldDef.props, ...{ readonly: true, type: HTML5InputTypes.TEXT } };
-    }
+    // The engine already resolved visibility once into
+    // `props.visibility.hidden`. A hidden-but-rendered definition (or a hidden
+    // ancestor root) still renders, but its subtree does not join the form
+    // unless the explicit `includeHidden` opt-in is set.
+    const includeHidden =
+      inputs?.['includeHidden'] === true || (fieldDef.props as KeyValue)?.['includeHidden'] === true;
+    const hiddenDefinition = !includeHidden && (inheritedHidden || inputs.visibility.hidden);
 
     const result: AngularDynamicOutput = {
       component,
@@ -275,17 +276,20 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
       result.children = fieldDef.children.map((child) => {
         const readonly =
           [OperationKeys.READ, OperationKeys.DELETE].includes(fieldDef.props?.['operation'] as OperationKeys) ||
-          fieldDef.props?.['readonly'] ||
-          (operation === OperationKeys.UPDATE &&
-            ((child?.props?.hidden || []) as string[]).includes(OperationKeys.CREATE));
+          fieldDef.props?.['readonly'];
         child.props['handlers'] = Object.keys(child.props?.['handlers'] || {}).length
           ? child.props?.['handlers']
           : handlers;
+        const childIncludeHidden =
+          includeHidden || (child.props as KeyValue)?.['includeHidden'] === true;
+        const childHidden =
+          !childIncludeHidden && (hiddenDefinition || child.props.visibility.hidden);
         if (!readonly) {
-          NgxFormService.addControlFromProps(registryFormId, child.props, {
-            ...inputs,
-            ...(NgxRenderingEngine._parentProps || {}),
-          });
+          if (!childHidden)
+            NgxFormService.addControlFromProps(registryFormId, child.props, {
+              ...inputs,
+              ...(NgxRenderingEngine._parentProps || {}),
+            });
         } else {
           child.props = {
             ...child.props,
@@ -295,7 +299,7 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
             },
           };
         }
-        return this.fromFieldDefinition(child, vcr, injector, tpl, registryFormId, false, formGroup);
+        return this.fromFieldDefinition(child, vcr, injector, tpl, registryFormId, false, formGroup, childHidden);
       });
     }
     return result;
@@ -362,6 +366,13 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
       projectableNodes: [template],
     });
     this.setInputs(cmp, inputs, metadata);
+    if (inputs?.['visibility']?.['hidden'] === true) {
+      const host = cmp.location.nativeElement as HTMLElement;
+      if (host) {
+        host.hidden = true;
+        host.classList.add('dcf-hidden');
+      }
+    }
     return cmp.instance as C;
   }
 
@@ -413,8 +424,8 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
         return !isMapped;
       });
 
-      if (unmappedKeys.length > 0 && isDevelopmentMode())
-        getLogger(this.createHostComponent).warn(
+      if (unmappedKeys.length > 0)
+        getLogger(this.createHostComponent).debug(
           `Unmapped input properties for component ${component}: ${unmappedKeys.join(', ')}`
         );
 
@@ -436,10 +447,13 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
    * global properties.
    * @param {Model} model - The model to extract decorators from
    * @param {Record<string, unknown>} globalProps - Global properties to include in the field definition
-   * @return {FieldDefinition<AngularFieldDefinition>} The field definition generated from the model
+   * @return {ResolvedFieldDefinition<AngularFieldDefinition>} The field definition generated from the model
    * @memberOf module:lib/engine/NgxRenderingEngine
    */
-  getDecorators(model: Model, globalProps: Record<string, unknown>): FieldDefinition<AngularFieldDefinition> {
+  getDecorators(
+    model: Model,
+    globalProps: Record<string, unknown>
+  ): ResolvedFieldDefinition<AngularFieldDefinition> {
     return this.toFieldDefinition(model, globalProps);
   }
 

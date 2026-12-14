@@ -21,6 +21,11 @@
       </button>
     </div>
   } @else {
+    @if (!hasVisibleItems() && columnViews().length) {
+      <p class="dcf-kanban__state dcf-kanban__state--empty" role="status">
+        {{ emptyMessage() }}
+      </p>
+    }
     <div
       class="dcf-kanban__board"
       cdkDropListGroup
@@ -39,7 +44,7 @@
           [readOnly]="isReadOnly()"
           [disabled]="disabled()"
           [showDragHandles]="showDragHandles()"
-          [emptyMessage]="emptyMessage()"
+          [emptyMessage]="hasVisibleItems() ? emptyMessage() : ''"
           [helpId]="helpId()"
           [cardTemplate]="cardTemplate()"
           [headerTemplate]="columnHeaderTemplate()"

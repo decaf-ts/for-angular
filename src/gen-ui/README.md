@@ -1,0 +1,155 @@
+# `@decaf-ts/for-angular/gen-ui`
+
+Browser renderer for the decaf harness GenUI plugin. It renders the repaired
+`GenuiSpec` produced by `@decaf-ts/harness-genui` from a ```dsh-ui fence or a
+`render_ui` tool result, and relays interactions back to `POST /genui/actions`.
+
+## Quick start
+
+```ts
+import { provideGenui, GenuiModule } from "@decaf-ts/for-angular/gen-ui";
+
+bootstrapApplication(AppComponent, {
+  providers: [provideGenui({ actionUrl: "/genui/actions" })],
+});
+
+@NgModule({ imports: [GenuiModule] })
+export class AppModule {}
+```
+
+```html
+<ngx-decaf-genui-fence
+  [text]="messageText"
+  [context]="{ sessionId, blockId: 'reply-1', specId: 'spec-1' }"
+  (action)="onGenuiAction($event)"
+/>
+```
+
+The `agent` entry point uses `ngx-decaf-genui-fence` for text parts and
+`ngx-decaf-genui-block` for `meta.presentationMeta` on `render_ui` tool rows.
+
+## Additive renderers (schedule, gantt, x-post, linkedin-post)
+
+Four additive kinds complete the renderer vocabulary. They render inline with
+no external engine, respect the same `GENUI_LIMITS` resource caps as every
+other node, and route author avatars and attached images through the shared
+`safeMediaSrc` sanitizer.
+
+- `schedule` — a week board (`view: "week"`, the default, one
+  column per row) or a timeline (`view: "timeline"`, every row a lane), both laid
+  out on one shared clock axis (`start`/`end`, `HH:mm`, `24:00` allowed only
+  as an end bound). Rows are single events or `{ group, items }` groups. Each
+  event carries `label`, optional `hint`, a `tone`
+  (`accent`/`success`/`warning`/`danger`/`muted`) or a literal `color` (the
+  literal colour wins; it must match the gen-ui colour allowlist — `#hex`,
+  `rgb()`/`rgba()`, `hsl()`/`hsla()`, or `var(--dsw-…)` — and an invalid
+  value falls back to the default `tone`), and an optional `action` that
+  fires the GenUI action; an event without one toggles a detail popover
+  instead.
+- `gantt` — the schedule event model plus `progress` (0–100, rounded to one
+  decimal) and `milestone` markers (the end defaults to the start). The axis
+  scale is detected per value — clock (`HH:mm`), date (`YYYY-MM-DD`), or
+  datetime (`YYYY-MM-DD HH:mm`) — and is never mixed inside one axis. Tick
+  generation is capped at 32 ticks (`MAX_AXIS_TICKS`); a span the
+  coarsest ladder step cannot keep under that cap degrades to a two-tick
+  start/end axis. The
+  root `axis` is optional (inferred from the rows, falling back to
+  `00:00–24:00`); groups may carry their own `axis` and `now`/`nowLabel`,
+  and a group `now` requires a group axis.
+- `x-post` — an X/Twitter post or thread: `author` plus `posts`, each with
+  `text`, optional `images`, optional `quote`. Counting uses the official
+  `twitter-text` v3 parser (URL = 23, emoji/CJK = 2, other characters = 1);
+  every post shows its own counter ring with an `ok`/`near`/`over`/`invalid`
+  state, and `limit` overrides the weighted budget for Premium long posts,
+  clamped to 1–25 000.
+- `linkedin-post` — a LinkedIn feed preview: `author`, `text`, optional
+  `images`, and a `desktop`/`mobile` device toggle. The "…see more" fold is
+  an estimate (≈210 characters desktop / ≈140 mobile, both also capped at
+  3 rendered lines); the body is counted in code points against the
+  3 000-character limit.
+
+The pure helpers behind these renderers are exported from the entry point:
+
+- `schedule-data` — time parsing, axis and duration formatting
+  (`detectTimeScale`, `scheduleMinutes`, `parseTimeValue`, `formatTimeTick`,
+  `formatShortTimestamp`, `formatCompactEventRange`, `rangeBounds`,
+  `ganttDurationMinutes`, `formatCompactDuration`, `generateAxisTicks`,
+  `inferGanttAxis`), plus `repairSchedule` (coerces an unknown payload into a
+  repaired `GenuiSchedule`/`GenuiGantt`, clamped to `GENUI_LIMITS`, or `null`
+  for unrepairable payloads) and `validateSchedule` (collects time-semantics
+  validation errors, mirroring the rules the harness guard enforces) for spec
+  pipelines.
+- `social-text` — X counting through the official `twitter-text` package
+  (`xCharStatus`, `countXChars`, `findXUrls`, `xDisplayUrl`, `normalizeXText`,
+  `X_POST_LIMIT`, `X_URL_WEIGHT`) and the LinkedIn fold (`linkedInFold`,
+  `countLinkedInChars`, `LINKEDIN_FOLD`).
+
+`GENUI_LIMITS` caps for these kinds: `maxScheduleRows` and
+`maxScheduleItemsPerGroup` 60, `maxXThreadPosts` 25, `maxSocialImages` 4,
+`maxXPostText` 10 000, `maxLinkedInText` 6 000. Both schedule caps are
+enforced again at render time — the components slice rows to
+`maxScheduleRows` and group items to `maxScheduleItemsPerGroup` — so an
+oversized payload is clamped, never rejected.
+
+**Dependency note:** `twitter-text@3.1.0 (X weighted counting and URL
+extraction) is a bundled runtime dependency of `@decaf-ts/for-angular`, listed
+in `src/ng-package.json` `allowedNonPeerDependencies` — it is not a peer dependency
+and needs no extra install by the host; `@types/twitter-text` is dev-only.
+
+## Freeform `visual` renderer (P1-1 / D1)
+
+A `visual` node carries a self-contained HTML fragment (`html`, optional
+`title`) that may run local interaction. It is the only node that renders
+model-authored markup, and it does so **only** inside an isolated browsing
+context: `GenuiVisualComponent` composes the fragment into a nested
+`srcdoc` document (`buildVisualDocument`) and mounts it through an iframe with
+`sandbox="allow-scripts"` — no `allow-same-origin`, `allow-forms`, or
+`allow-popups`. The fragment never touches the host DOM and cannot read host
+state.
+
+- **CSP:** `default-src 'none'` with inline script/style only, `img`/`font`/
+  `media` restricted to `data:`, `connect-src 'none'`, and `object-src`,
+  `base-uri`, `form-action` (`navigate-to` where supported) all `'none'`.
+- **Bridge:** the outer relay forwards only `ready`, `height`, and `error` from
+  the child to the host and only `theme` from the host to the child. Each
+  direction checks `event.source`; the host additionally requires the opaque
+  `"null"` origin before trusting a report.
+- **Theme/height/error:** the host forwards a bounded set of computed theme
+  tokens (and re-sends them on host theme changes), clamps the child-reported
+  height to `MAX_VISUAL_FRAME_HEIGHT`, and surfaces child errors in a
+  `role="alert"` line.
+- **Bounds:** input over `GENUI_LIMITS.maxCode` (12 000 chars) or blank is
+  rejected with a localized message and is never executed.
+- **Disabled plugin:** the renderer is inert unless a spec produced by the
+  enabled gen-ui plugin supplies a `visual` node; disabling the plugin removes
+  the fence/action surface entirely.
+
+The bridge constants and pure helpers (`GENUI_VISUAL_BRIDGE`,
+`buildVisualDocument`, `readVisualTheme`) are exported from the entry point for
+tests. Security review of this boundary is a merge gate.
+
+## Security boundaries (SAA-2026)
+
+- SVG sinks use the allowlist sanitizer in `sanitize.ts` (A-1), never a regex
+  blocklist. Mermaid keeps `securityLevel: "strict"`, the diagram-kind
+  allowlist, and `suppressErrorRendering`.
+- `safeHref` allows `https`/`mailto`; `safeMediaSrc` allows `http(s)` and
+  relative URLs and rejects control characters.
+- ECharts options are sanitized and force `tooltip.renderMode: "richText"`.
+- Secret (`inputType: "password"`) fields never persist, never join submit or
+  action payloads, and never appear in provenance.
+- Map specs render offline from coordinates only; no style, source, worker, or
+  credential field is read.
+- Resource limits come from `GENUI_LIMITS`.
+
+## Heavy engines
+
+`mermaid`, `echarts`, `three`, and `maplibre` are not bundled here. They are
+fetched lazily from the harness plugin's `GET /genui/assets/:file?rev=…` route on
+first use. `diagram`, `plot`, `svg`, and `chart` render inline and need no
+engine. The map renderer is offline-only by default.
+
+## i18n
+
+Renderer chrome ships English and Portuguese dictionaries in
+`i18n/genui-i18n.ts`. Model-facing protocol text is not translated.
