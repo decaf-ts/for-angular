@@ -55,6 +55,7 @@ Proof: `npm run storybook:build`
 **C8** - Wave 8 delivers all 7 stories and companion specs (including the GraphTemplatesGallery open-dialog and AtFileDock direct-draft weak-story upgrades), each companion spec asserts meta/component/stories/args, and Storybook builds one index entry per new story file (AC 18-19)
 Proof: `npm run test:fast -- --include='stories/diagrams/graph-templates-gallery.stories.spec.ts' --include='stories/files/at-file-dock.stories.spec.ts' --include='stories/files/at-file-picker.stories.spec.ts' --include='stories/gen-ui/genui-diagram.stories.spec.ts' --include='stories/gen-ui/genui-echart.stories.spec.ts' --include='stories/gen-ui/genui-map.stories.spec.ts' --include='stories/gen-ui/genui-mermaid.stories.spec.ts' --filter='Storybook contract'`
 Proof: `npm run storybook:build`
+Status: in review — Wave 8 delivered (7 stories + 7 companion specs); gates green, see `reports/wave-08.md`
 
 ### S9 - Gen-ui engine, fence and panel-dock stories II
 
