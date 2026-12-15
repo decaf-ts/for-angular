@@ -46,11 +46,26 @@ function ruleBlock(source: string, selector: string): string {
   return match[1].replace(/\s+/g, ' ').trim();
 }
 
+/**
+ * Returns the value of a custom property declaration with whitespace normalized.
+ * Prettier wraps long `color-mix()` values across lines, so whitespace is
+ * collapsed to single spaces and removed just inside parentheses; the result
+ * is the same whether the declaration is one line or Prettier's multi-line form.
+ *
+ * @param source - Stylesheet text to search.
+ * @param token - Custom property name, e.g. `--dcf-alias-brand-strong`.
+ * @returns The normalized declaration value.
+ * @throws {Error} When the token is not declared in `source`.
+ */
 function declarationValue(source: string, token: string): string {
   const pattern = new RegExp(`${escapeRegExp(token)}:\\s*([^;]+);`);
   const match = pattern.exec(source);
   if (!match) throw new Error(`Token "${token}" is not defined`);
-  return match[1].replace(/\s+/g, ' ').trim();
+  return match[1]
+    .replace(/\s+/g, ' ')
+    .replace(/\(\s+/g, '(')
+    .replace(/\s+\)/g, ')')
+    .trim();
 }
 
 /**
