@@ -17,6 +17,8 @@ renderer in CREATE mode. Extends `DcfBaseDirective`. Registered via `@Dynamic()`
 ```html
 <ngx-decaf-model-builder
   [preview]="true"                     <!-- renders builtModel via ngx-decaf-renderer beside the builder -->
+  [flavour]="'ram'"                    <!-- registers uses(flavour) on the built class -->
+  [blacklist]="['uilayout', 'hideOn']" <!-- hides those builder sections (ModelBuilderBlacklist keys) -->
   [className]="'extra'"
 />
 ```
@@ -47,8 +49,11 @@ providers: [{ provide: CPTKN, useValue: provideDecafDynamicComponents(
 ### Behavior contracts
 
 - **Build pipeline** (`buildModel`): class decorators first — `uimodel(renderTag)`,
-  `uilayout(renderTag, cols, rows, resolvedExtras)`, optional `uilistmodel`, optional
-  description; then per property the primitive attribute (`string`/`number`/`date`/
+  `uilayout(layoutTag || renderTag, cols, rows, resolvedExtras)` only while the
+  `hasUilayout` toggle is set (off clears the `uilayout` metadata instead of decorating, so
+  the render-component extras do not apply either), optional `uilistmodel`, optional
+  model description (an empty one clears the class description), and `uses(flavour)` when
+  the `flavour` input is set; then per property the primitive attribute (`string`/`number`/`date`/
   `instance` for boolean), the validators (required/min/max/minlength/maxlength/pattern/
   email/url) and one optional decorator per toggle — each applies or CLEARS its metadata
   when switched off: `description()` (empty description clears), `uielement` (off also
@@ -103,6 +108,12 @@ providers: [{ provide: CPTKN, useValue: provideDecafDynamicComponents(
   time, not at build time.
 - **Property ordering matters**: decorators apply in array order; `uilistprop` is pushed
   last so the list mapping always lands on the final decorated attribute.
+- **Hide sections with `[attr.hidden]`, never `[hidden]`**: on `ngx-decaf-*` hosts the
+  plain `[hidden]` binding is swallowed by the form-field directive's `hidden` model input
+  (a visibility contract of its own) and never reaches the DOM. The blacklist gates use
+  `[attr.hidden]="cond ? '' : null"`.
+- **The build button label lists the errors** (`getErrors`) while the model is not
+  buildable and properties exist; it reads the standard label otherwise.
 - **State lives in signals, not inputs** — there is no two-way binding contract; hosts that
   need the built model read `builtModel()`.
 

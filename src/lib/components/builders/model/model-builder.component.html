@@ -76,19 +76,49 @@
             [placeholder]="'component.model_builder.list_model_tag_placeholder'"
             [value]="modelConfig().listModelTag"
             (valueChange)="handleModelConfigField('listModelTag', $event)"
+            [attr.hidden]="
+              blacklist().includes(blacklistItems.UILISTMODEL) ? '' : null
+            "
           />
-          <ngx-decaf-input
-            [type]="'number'"
-            [label]="'component.model_builder.layout_columns'"
-            [value]="modelConfig().layoutCols"
-            (valueChange)="handleModelConfigNumber('layoutCols', $event)"
+          <ngx-decaf-checkbox
+            [label]="'component.model_builder.toggles.uilayout'"
+            [checked]="modelConfig().hasUilayout === true"
+            (changeEvent)="
+              handleModelConfigToggle('hasUilayout', handleSelectValue($event))
+            "
+            [attr.hidden]="
+              blacklist().includes(blacklistItems.UILAYOUT) ? '' : null
+            "
           />
-          <ngx-decaf-input
-            [type]="'number'"
-            [label]="'component.model_builder.layout_rows'"
-            [value]="modelConfig().layoutRows"
-            (valueChange)="handleModelConfigNumber('layoutRows', $event)"
-          />
+          @if (modelConfig().hasUilayout) {
+            <ngx-decaf-input
+              [label]="'component.model_builder.layout_tag'"
+              [placeholder]="'ngx-decaf-crud-form'"
+              [value]="modelConfig().layoutTag"
+              (valueChange)="handleModelConfigField('layoutTag', $event)"
+              [attr.hidden]="
+                blacklist().includes(blacklistItems.UILAYOUT) ? '' : null
+              "
+            />
+            <ngx-decaf-input
+              [type]="'number'"
+              [label]="'component.model_builder.layout_columns'"
+              [value]="modelConfig().layoutCols"
+              (valueChange)="handleModelConfigNumber('layoutCols', $event)"
+              [attr.hidden]="
+                blacklist().includes(blacklistItems.UILAYOUT) ? '' : null
+              "
+            />
+            <ngx-decaf-input
+              [type]="'number'"
+              [label]="'component.model_builder.layout_rows'"
+              [value]="modelConfig().layoutRows"
+              (valueChange)="handleModelConfigNumber('layoutRows', $event)"
+              [attr.hidden]="
+                blacklist().includes(blacklistItems.UILAYOUT) ? '' : null
+              "
+            />
+          }
         </div>
 
         @if (selectedRenderExtras.length) {
@@ -407,6 +437,11 @@
                           (changeEvent)="
                             handleUiElementToggle(i, handleSelectValue($event))
                           "
+                          [attr.hidden]="
+                            blacklist().includes(blacklistItems.UIELEMENT)
+                              ? ''
+                              : null
+                          "
                         />
                         <ngx-decaf-checkbox
                           [label]="
@@ -420,6 +455,11 @@
                               handleSelectValue($event)
                             )
                           "
+                          [attr.hidden]="
+                            blacklist().includes(blacklistItems.UILAYOUTPROP)
+                              ? ''
+                              : null
+                          "
                         />
                         <ngx-decaf-checkbox
                           [label]="
@@ -430,12 +470,24 @@
                           (changeEvent)="
                             handleUiListPropToggle(i, handleSelectValue($event))
                           "
+                          [attr.hidden]="
+                            blacklist().includes(blacklistItems.UILISTPROP)
+                              ? ''
+                              : null
+                          "
                         />
                       </div>
 
                       <!-- Optional uilistprop extra props -->
                       @if (prop.ui.uilistpropOn === true) {
-                        <div [ngClass]="theme.group">
+                        <div
+                          [ngClass]="theme.group"
+                          [attr.hidden]="
+                            blacklist().includes(blacklistItems.UILISTPROP)
+                              ? ''
+                              : null
+                          "
+                        >
                           <h4 [ngClass]="theme.groupTitle">
                             {{
                               'component.model_builder.groups.list_prop'
@@ -452,7 +504,14 @@
 
                       <!-- UI Element Configuration -->
                       @if (prop.ui.uielement !== false) {
-                        <div [ngClass]="theme.group">
+                        <div
+                          [ngClass]="theme.group"
+                          [attr.hidden]="
+                            blacklist().includes(blacklistItems.UIELEMENT)
+                              ? ''
+                              : null
+                          "
+                        >
                           <h4 [ngClass]="theme.groupTitle">
                             {{
                               'component.model_builder.groups.ui_element'
@@ -568,6 +627,13 @@
                         <div [ngClass]="theme.grid3">
                           @if (prop.ui.uilayoutprop === true) {
                             <ngx-decaf-select
+                              [attr.hidden]="
+                                blacklist().includes(
+                                  blacklistItems.UILAYOUTPROP
+                                )
+                                  ? ''
+                                  : null
+                              "
                               [label]="'component.model_builder.fields.column_span'"
                               [options]="columnOptions"
                               [value]="prop.layout.col"
@@ -586,6 +652,13 @@
                               [label]="'component.model_builder.fields.row'"
                               [value]="prop.layout.row"
                               (valueChange)="handleLayoutRow(i, $event)"
+                              [attr.hidden]="
+                                blacklist().includes(
+                                  blacklistItems.UILAYOUTPROP
+                                )
+                                  ? ''
+                                  : null
+                              "
                             />
                           }
 
@@ -601,6 +674,11 @@
                                 handleSelectValue($event)
                               )
                             "
+                            [attr.hidden]="
+                              blacklist().includes(blacklistItems.UIORDER)
+                                ? ''
+                                : null
+                            "
                           />
 
                           @if (prop.layout.order === '') {
@@ -610,12 +688,24 @@
                               [placeholder]="'component.model_builder.fields.custom_order_placeholder'"
                               [value]="prop.layout.orderNum"
                               (valueChange)="handleOrderNum(i, $event)"
+                              [attr.hidden]="
+                                blacklist().includes(blacklistItems.UIORDER)
+                                  ? ''
+                                  : null
+                              "
                             />
                           }
                         </div>
 
                         @if (prop.ui.uielement !== false) {
-                          <div [ngClass]="theme.groupSub">
+                          <div
+                            [ngClass]="theme.groupSub"
+                            [attr.hidden]="
+                              blacklist().includes(blacklistItems.HIDEON)
+                                ? ''
+                                : null
+                            "
+                          >
                             <span [ngClass]="theme.groupLabel">
                               {{
                                 'component.model_builder.fields.hide_on'
@@ -764,7 +854,11 @@
           aria-hidden="true"
         />
         <span class="ml-1">
-          {{ 'component.model_builder.build_model' | translate }}
+          {{
+            canBuild() || !hasProperties()
+              ? ('component.model_builder.build_model' | translate)
+              : getErrors()
+          }}
         </span>
       </ngx-decaf-button>
 

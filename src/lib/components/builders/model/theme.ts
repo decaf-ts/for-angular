@@ -9,7 +9,17 @@
 
 import { apply, DecorationKeys, Metadata, metadata, propMetadata } from '@decaf-ts/decoration';
 import type { Constructor } from '@decaf-ts/decoration';
-import { UIKeys } from '@decaf-ts/ui-decorators';
+import {
+  hideOn,
+  UIKeys,
+  uichild,
+  uielement,
+  uilayout,
+  uilayoutprop,
+  uilistmodel,
+  uilistprop,
+  uiorder,
+} from '@decaf-ts/ui-decorators';
 
 /**
  * @description Primitive data types a builder property can carry.
@@ -340,6 +350,41 @@ export const LIST_ITEM_PROPS: ListItemPropOption[] = [
  * @interface ModelConfig
  * @memberOf module:lib/components/builders/model/theme
  */
+/**
+ * @description Sections of the builder that a host can hide through the `blacklist` input.
+ * @summary Keys mirror the decorator names (`uielement.name`, ...) so a host passes the same
+ * strings the metadata carries. Ported from the upstream `ModelBuilderBlacklist` numeric enum
+ * as an `as const` object.
+ *
+ * @const ModelBuilderBlacklist
+ * @type {Record}
+ * @memberOf module:lib/components/builders/model/theme
+ */
+export const ModelBuilderBlacklist = {
+  UILAYOUT: uilayout.name,
+  UILAYOUTPROP: uilayoutprop.name,
+  HIDEON: hideOn.name,
+  UIELEMENT: uielement.name,
+  UILISTMODEL: uilistmodel.name,
+  UILISTPROP: uilistprop.name,
+  UIORDER: uiorder.name,
+  UICHILD: uichild.name,
+} as const;
+
+/**
+ * @description Blacklist key accepted by the `blacklist` input.
+ *
+ * @typedef ModelBuilderBlacklistKey
+ * @memberOf module:lib/components/builders/model/theme
+ */
+export type ModelBuilderBlacklistKey = (typeof ModelBuilderBlacklist)[keyof typeof ModelBuilderBlacklist];
+
+/**
+ * @description Model-level configuration edited by the builder.
+ *
+ * @interface ModelConfig
+ * @memberOf module:lib/components/builders/model/theme
+ */
 export interface ModelConfig {
   /**
    * @description Name of the generated model class.
@@ -355,6 +400,19 @@ export interface ModelConfig {
    * @description Tag handed to the class-level `uimodel` decorator.
    */
   renderTag: string;
+
+  /**
+   * @description Tag handed to the class-level `uilayout` decorator.
+   * @summary Only applied while {@link ModelConfig.hasUilayout} is set; falls back to the
+   * render tag when left empty.
+   */
+  layoutTag: string;
+
+  /**
+   * @description Whether the class-level `uilayout` decorator is applied.
+   * @summary When off the build clears the `uilayout` metadata instead of decorating.
+   */
+  hasUilayout?: boolean;
 
   /**
    * @description Additional props for the selected render component.
@@ -443,9 +501,11 @@ export const DEFAULT_MODEL_CONFIG: ModelConfig = {
   description: '',
   renderTag: 'ngx-decaf-crud-form',
   renderProps: {},
+  layoutTag: 'ngx-decaf-crud-form',
   layoutCols: 1,
   layoutRows: 1,
   listModelTag: '',
+  hasUilayout: false,
 };
 
 /**

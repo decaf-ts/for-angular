@@ -11,7 +11,7 @@ import { TestBed } from '@angular/core/testing';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { provideRouter } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { provideTestEngine } from '../../../../tests/TestEngine';
 import { Model } from '@decaf-ts/decorator-validation';
 import type { Constructor } from '@decaf-ts/decoration';
@@ -19,6 +19,7 @@ import { DecorationKeys, Metadata } from '@decaf-ts/decoration';
 import { DBKeys } from '@decaf-ts/db-decorators';
 import { UIKeys } from '@decaf-ts/ui-decorators';
 import { DcfModelBuilderComponent } from './model-builder.component';
+import { ModelBuilderBlacklist } from './theme';
 import { DcfCardComponent } from '../../card/card.component';
 import { DcfCrudFieldComponent } from '../../crud-field/crud-field.component';
 import { DcfCrudFormComponent } from '../../crud-form/crud-form.component';
@@ -369,6 +370,73 @@ describe('DcfModelBuilderComponent — property reordering', () => {
     expect(listProp).toBeTruthy();
     expect(listProp.name).toBe('title'); // the select slot feeds the decorator name
     expect(listProp.props).toEqual({ custom: 'slot' });
+  });
+
+  it('M1: the hasUilayout toggle applies or clears the class uilayout metadata', () => {
+    const builder = builderWithExampleProperties(); // example sets hasUilayout: true
+    builder.buildModel();
+    let model = builder.builtModel() as Model;
+    expect(
+      Metadata.get(model.constructor as unknown as Constructor, Metadata.key(UIKeys.REFLECT, 'uilayout'))
+    ).toBeTruthy();
+
+    builder.handleModelConfigToggle('hasUilayout', false);
+    builder.buildModel();
+    model = builder.builtModel() as Model;
+    expect(
+      Metadata.get(model.constructor as unknown as Constructor, Metadata.key(UIKeys.REFLECT, 'uilayout'))
+    ).toBeUndefined();
+  });
+
+  it('M2: the flavour input registers the flavour on the built class', () => {
+    const fixture = TestBed.createComponent(DcfModelBuilderComponent);
+    fixture.componentRef.setInput('flavour', 'ram');
+    const builder = fixture.componentInstance;
+    builder.loadExample();
+    builder.buildModel();
+
+    expect(Metadata.flavourOf((builder.builtModel() as Model).constructor as unknown as Constructor)).toBe('ram');
+  });
+
+  it('M3: the blacklist input hides its builder sections but keeps the translated labels', async () => {
+    const fixture = TestBed.createComponent(DcfModelBuilderComponent);
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', libEn);
+    translate.use('en');
+    fixture.componentRef.setInput('blacklist', [ModelBuilderBlacklist.UILAYOUT, ModelBuilderBlacklist.UIELEMENT]);
+    fixture.componentInstance.loadExample();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    fixture.componentInstance.toggleExpanded(0);
+    fixture.detectChanges();
+
+    // hidden sections stay in the DOM with their translated labels intact
+    const boxes = Array.from(fixture.nativeElement.querySelectorAll('ngx-decaf-checkbox')) as (HTMLElement & {
+      hidden: boolean;
+    })[];
+    const hiddenBoxes = boxes.filter((b) => b.hidden);
+    expect(hiddenBoxes.length).toBeGreaterThan(0);
+    const hiddenLabels = hiddenBoxes.map((b) => (b.textContent ?? '').trim());
+    expect(hiddenLabels.join(' ')).toContain('Uielement');
+    expect(hiddenLabels.join(' ')).toContain('Uilayout');
+  });
+
+  it('M4: the build button lists the build errors while the model is not buildable', () => {
+    const fixture = TestBed.createComponent(DcfModelBuilderComponent);
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', libEn);
+    translate.use('en');
+    const builder = fixture.componentInstance;
+    builder.loadExample();
+    builder.modelConfig.update((cfg) => ({ ...cfg, name: '' }));
+    builder.properties.update((props) => props.map((p) => ({ ...p, primaryKey: false })));
+    fixture.detectChanges();
+
+    const spans = Array.from(fixture.nativeElement.querySelectorAll('button span')) as HTMLElement[];
+    const label = spans.map((s) => (s.textContent ?? '').trim()).find((text) => text.length > 20);
+    expect(label).toContain('Model name is required');
+    expect(label).toContain('primary key');
   });
 
   describe('DcfModelBuilderComponent — S7 a11y contract', () => {

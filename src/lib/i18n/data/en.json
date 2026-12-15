@@ -1140,6 +1140,7 @@
       "list_model_tag_placeholder": "e.g. ngx-decaf-list-item (optional)",
       "layout_columns": "Layout Columns",
       "layout_rows": "Layout Rows",
+      "layout_tag": "Layout Tag",
       "properties": "Properties",
       "add_property": "Add Property",
       "empty_properties": "No properties yet. Click \"Add Property\" to start defining your model.",
@@ -1229,6 +1230,7 @@
       "toggles": {
         "uielement": "Uielement",
         "uilayoutprop": "Uilayoutprop",
+        "uilayout": "Uilayout",
         "uilistprop": "Uilistprop"
       },
       "ops": {
@@ -1252,6 +1254,7 @@
         "missing_name": "Model name is required",
         "missing_property_name": "Property #{index} has no name",
         "missing_primary_key": "The model must have a primary key",
+        "unnamed_properties": "Some properties have no name",
         "invalid_number_default": "Property \"{name}\" has an invalid number default value",
         "invalid_date_default": "Property \"{name}\" has an invalid date default value",
         "invalid_boolean_default": "Property \"{name}\" must have a boolean default value"

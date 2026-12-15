@@ -16,7 +16,7 @@ import { pk } from '@decaf-ts/core';
 import { DBKeys, OperationKeys } from '@decaf-ts/db-decorators';
 import type { ModelConstructor } from '@decaf-ts/decorator-validation';
 import { Model, ModelBuilder } from '@decaf-ts/decorator-validation';
-import { DecorationKeys, Metadata, description, metadata } from '@decaf-ts/decoration';
+import { DecorationKeys, Metadata, description, metadata, uses } from '@decaf-ts/decoration';
 import type { Constructor } from '@decaf-ts/decoration';
 import {
   hideOn,
@@ -79,6 +79,8 @@ import {
   resolveInputType,
   resolveTag,
 } from './theme';
+import { ModelBuilderBlacklist } from './theme';
+import type { ModelBuilderBlacklistKey } from './theme';
 
 /**
  * @description Interactive builder that assembles a Decaf model from editable settings.
@@ -147,6 +149,20 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
    * @summary When enabled, the built model instance renders through the unified renderer.
    */
   override readonly preview = input<boolean>(true);
+
+  /**
+   * @description Flavour registered on the built model class through `uses()`.
+   * @summary Empty by default (no flavour decoration); when set, the built class joins that
+   * adapter flavour's registry.
+   */
+  readonly flavour = input<string>('');
+
+  /**
+   * @description Builder sections the host hides.
+   * @summary Keys come from {@link ModelBuilderBlacklist} (the decorator names); a hidden
+   * section stays in the DOM (`hidden` attribute) with its translated labels intact.
+   */
+  readonly blacklist = input<ModelBuilderBlacklistKey[]>([]);
 
   /**
    * @description Emits the structured model identifier after a successful build.
@@ -229,6 +245,28 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
       this.properties().every((p) => p.name.trim().length > 0) &&
       this.properties().some((p) => p.primaryKey)
   );
+
+  /**
+   * @description Blacklist keys exposed to the template's section hiding.
+   */
+  readonly blacklistItems = ModelBuilderBlacklist;
+
+  /**
+   * @description Localized list of the reasons the model is not buildable.
+   * @summary Rendered as the build button label while `canBuild` is false; an empty list means
+   * the standard label shows.
+   * @return {string} Comma-joined translated errors, or an empty string.
+   */
+  getErrors = computed<string>(() => {
+    const errors: string[] = [];
+    if (this.modelConfig().name.trim().length <= 0)
+      errors.push(this.translateService.instant('component.model_builder.errors.missing_name'));
+    if (!this.properties().every((p) => p.name.trim().length > 0))
+      errors.push(this.translateService.instant('component.model_builder.errors.unnamed_properties'));
+    if (!this.properties().some((p) => p.primaryKey))
+      errors.push(this.translateService.instant('component.model_builder.errors.missing_primary_key'));
+    return errors.join(', ');
+  });
 
   /**
    * @description Toggles the primary key flag of a property, keeping a single primary key.
@@ -443,6 +481,19 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
    */
   handleModelConfigField(field: keyof ModelConfig, value: unknown): void {
     this.modelConfig.update((cfg) => ({ ...cfg, [field]: (value ?? '') as string }));
+  }
+
+  /**
+   * @description Updates a boolean flag of the model configuration.
+   * @summary The checkbox contract speaks in `'true'`/`'false'` strings; the flag stores a
+   * real boolean.
+   * @param {'hasUilayout'} field - Boolean field name on the model configuration.
+   * @param {unknown} value - Checkbox change value.
+   * @return {void}
+   */
+  handleModelConfigToggle(field: 'hasUilayout', value: unknown): void {
+    const checked = value === true || value === 'true';
+    this.modelConfig.update((cfg) => ({ ...cfg, [field]: checked }));
   }
 
   /**
@@ -804,12 +855,23 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
       // uilayout props object wins over the uimodel one, so the extra render props ride on the
       // uilayout call — putting them on uimodel would drop them whenever a uilayout is present.
       builder.decorateClass(uimodel(cfg.renderTag, {}));
-      builder.decorateClass(uilayout(cfg.renderTag, cfg.layoutCols, cfg.layoutRows, this.resolveRenderProps(cfg)));
+      if (cfg.hasUilayout) {
+        builder.decorateClass(
+          uilayout(cfg.layoutTag || cfg.renderTag, cfg.layoutCols, cfg.layoutRows, this.resolveRenderProps(cfg))
+        );
+      } else {
+        builder.decorateClass(clearMetadata(uilayout.name));
+      }
       if (cfg.listModelTag) {
         builder.decorateClass(uilistmodel(cfg.listModelTag, {}));
       }
       if (cfg.description) {
         builder.description(cfg.description);
+      } else {
+        builder.decorateClass(metadata(DecorationKeys.DESCRIPTION, undefined));
+      }
+      if (this.flavour()) {
+        builder.decorateClass(uses(this.flavour()));
       }
 
       const appliedProps: string[] = [];
@@ -1063,9 +1125,11 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
       description: 'A user account model with profile fields',
       renderTag: 'ngx-decaf-crud-form',
       renderProps: { showCancelButton: true },
+      layoutTag: 'ngx-decaf-crud-form',
       layoutCols: 2,
       layoutRows: 1,
       listModelTag: '',
+      hasUilayout: true,
     });
     this.properties.set([
       {
