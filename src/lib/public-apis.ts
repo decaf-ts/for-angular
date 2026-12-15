@@ -16,7 +16,7 @@ import '@decaf-ts/ui-decorators';
  * @const VERSION
  * @memberOf module:lib/public-apis
  */
-export const VERSION = '0.0.1';
+export const VERSION = '1.6.0';
 
 export * from './components';
 export * from './directives';

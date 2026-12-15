@@ -1,5 +1,5 @@
 import { ApplicationConfig, provideAppInitializer, provideZoneChangeDetection } from '@angular/core';
-import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular';
+import { IonicRouteStrategy } from '@ionic/angular';
 import { GRAPH_ENGINE_CAPABILITY_SOURCE, GraphEngineCapabilityApi } from '../diagrams/components/graph/capabilities';
 import { GRAPH_NODE_CATALOG_SOURCE, GraphNodeCatalogApi } from '../diagrams/components/graph/catalog';
 import { Environment } from '../environments/environment';
@@ -14,6 +14,7 @@ import {
   RamAdapter,
 } from '../lib/engine';
 import { provideDecafI18nConfig } from '../lib/i18n';
+import { CPTKN } from '../lib/shared/constants';
 import { provideDecafMenu } from '../lib/shared/providers';
 import { AppRoutes } from './AppRoutes';
 import { AppMenuFooterComponent } from './components/menu-footer/app-menu-footer.component';
@@ -25,7 +26,7 @@ export const appConfig: ApplicationConfig = {
     { provide: GRAPH_NODE_CATALOG_SOURCE, useExisting: GraphNodeCatalogApi },
     { provide: GRAPH_ENGINE_CAPABILITY_SOURCE, useExisting: GraphEngineCapabilityApi },
     provideDecafEnvironment(Environment),
-    provideDecafDynamicComponents(),
+    { provide: CPTKN, useValue: provideDecafDynamicComponents() },
     provideDecafPageTransition(),
     provideDecafDbAdapter(RamAdapter, { user: 'user', dbName: 'for-angular' }),
     provideAppInitializer(async () => {
@@ -33,7 +34,6 @@ export const appConfig: ApplicationConfig = {
     }),
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideDecafDarkMode(),
-    provideIonicAngular(),
     ...provideDecafI18nConfig({ fallbackLang: 'en', lang: 'en' }, [
       { prefix: './assets/i18n/', suffix: '.json' },
       // Graph node names, port labels and field labels ship with the backend package
