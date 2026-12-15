@@ -421,6 +421,40 @@ describe('NgxFormService', () => {
     });
   });
 
+  describe('falsy seed preservation (fromProps)', () => {
+    it('preserves false for a scalar checkbox instead of turning it into undefined', () => {
+      const control = controlFor({ name: 'agree', type: HTML5InputTypes.CHECKBOX, required: true, value: false });
+      expect(control.value).toBe(false);
+      expect(control.hasError('required')).toBe(false);
+      expect(control.valid).toBe(true);
+    });
+
+    it('preserves 0 for numeric fields and keeps composed validators intact', () => {
+      const control = controlFor({ name: 'count', type: HTML5InputTypes.NUMBER, required: true, min: 0, value: 0 });
+      expect(control.value).toBe(0);
+      expect(control.valid).toBe(true);
+    });
+
+    it('preserves empty strings instead of turning them into undefined', () => {
+      const control = controlFor({ name: 'notes', type: HTML5InputTypes.TEXT, value: '' });
+      expect(control.value).toBe('');
+    });
+
+    it('keeps checkbox groups as arrays', () => {
+      const value = ['opt1', 'opt2'];
+      const control = controlFor({
+        name: 'features',
+        type: HTML5InputTypes.CHECKBOX,
+        options: [
+          { value: 'opt1', text: 'One' },
+          { value: 'opt2', text: 'Two' },
+        ],
+        value,
+      });
+      expect(control.value).toBe(value);
+    });
+  });
+
   describe('validators from component properties', () => {
     it('does not register a required validator for an explicit required: false', () => {
       const control = controlFor({
@@ -909,7 +943,7 @@ describe('NgxFormService', () => {
       });
     });
 
-    it('preserves 0 and false initial values only for hidden + includeHidden controls', () => {
+    it('preserves 0 and false initial values for visible and hidden + includeHidden controls', () => {
       const form = new FormGroup<Record<string, FormControl>>({});
       NgxFormService.addControlFromProps(form, {
         name: 'visibleZero',
@@ -943,8 +977,8 @@ describe('NgxFormService', () => {
         { includeHidden: true } as IFormComponentProperties
       );
 
-      expect(form.get('visibleZero')?.value).toBeUndefined();
-      expect(form.get('visibleFalse')?.value).toBeUndefined();
+      expect(form.get('visibleZero')?.value).toBe(0);
+      expect(form.get('visibleFalse')?.value).toBe(false);
       expect(form.get('hiddenZero')?.value).toBe(0);
       expect(form.get('hiddenFalse')?.value).toBe(false);
 

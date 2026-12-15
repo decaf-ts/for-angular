@@ -581,8 +581,9 @@ export abstract class DcfFormFieldDirective extends DcfBaseDirective {
    * @return {unknown} The current value of the form field.
    */
   getValue(): unknown {
-    const value = this.formControl()?.value || this.formGroup()?.get(this.controlLookupPath())?.value;
-    if (value) {
+    // `??`, not `||`: `false`, `0` and `''` are real values and must reach the value signal
+    const value = this.formControl()?.value ?? this.formGroup()?.get(this.controlLookupPath())?.value;
+    if (value !== undefined && value !== null) {
       this.value.set(value as string | number | Date | string[]);
     }
     return value;

@@ -450,7 +450,7 @@ describe('Boolean hidden / includeHidden visibility contract', () => {
     });
   });
 
-  it('preserves 0 and false payloads for hidden + includeHidden controls while leaving visible fields unchanged', async () => {
+  it('preserves 0 and false payloads for visible and hidden + includeHidden controls', async () => {
     const fixture = await renderModel(
       new FalsyHiddenModel({
         name: 'item',
@@ -467,8 +467,8 @@ describe('Boolean hidden / includeHidden visibility contract', () => {
 
     expect(formGroup.get('hiddenZero')?.value).toBe(0);
     expect(formGroup.get('hiddenFalse')?.value).toBe(false);
-    expect(formGroup.get('visibleZero')?.value).toBeUndefined();
-    expect(formGroup.get('visibleFalse')?.value).toBeUndefined();
+    expect(formGroup.get('visibleZero')?.value).toBe(0);
+    expect(formGroup.get('visibleFalse')?.value).toBe(false);
 
     const emitted: KeyValue[] = [];
     form.submitEvent.subscribe((e) => emitted.push(e as unknown as KeyValue));

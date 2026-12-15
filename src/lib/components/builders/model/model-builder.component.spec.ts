@@ -18,7 +18,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { provideTestEngine } from '../../../../tests/TestEngine';
 import { Model } from '@decaf-ts/decorator-validation';
 import { email, model, required } from '@decaf-ts/decorator-validation';
-import type { type ModelArg } from '@decaf-ts/decorator-validation';
+import { type ModelArg } from '@decaf-ts/decorator-validation';
 import { pk } from '@decaf-ts/core';
 import type { Constructor } from '@decaf-ts/decoration';
 import { DecorationKeys, Metadata } from '@decaf-ts/decoration';

@@ -360,11 +360,7 @@ export class NgxFormService {
     );
 
     if (!parentGroup.get(controlName)) {
-      const control = NgxFormService.fromProps(
-        registeredProps,
-        componentProps.updateMode || 'change',
-        isIncludedHidden
-      );
+      const control = NgxFormService.fromProps(registeredProps, componentProps.updateMode || 'change');
       NgxFormService.register(control, registeredProps);
       if (parentGroup instanceof FormGroup) {
         parentGroup.addControl(controlName, control);
@@ -835,25 +831,23 @@ export class NgxFormService {
    *   NFS-->>C: Return configured FormControl
    * @static
    */
-  private static fromProps(
-    props: FieldProperties,
-    updateMode: FieldUpdateMode = 'change',
-    preserveFalsy: boolean = false
-  ): FormControl {
+  private static fromProps(props: FieldProperties, updateMode: FieldUpdateMode = 'change'): FormControl {
     const validators = this.validatorsFromProps(props);
     const composed = validators.length ? Validators.compose(validators) : null;
-    const allowFalsy =
-      preserveFalsy ||
-      (isDefinitionVisibilityHidden(props as KeyValue) && (props as KeyValue)['includeHidden'] === true);
+    // Never use truthiness: `false`, `0` and `''` are valid model values. Coercing them to
+    // `undefined` changes the model type and makes typed validators fail or skip.
     const rawValue: unknown = props.value;
-    const hasValue = allowFalsy ? rawValue === 0 || rawValue === false || Boolean(rawValue) : Boolean(rawValue);
-    const value = hasValue
-      ? props.type === HTML5InputTypes.CHECKBOX
-        ? props.value
-        : props.type === HTML5InputTypes.DATE || props.type === HTML5InputTypes.DATETIME_LOCAL
-          ? this.seedDate(props)
-          : (props.value as KeyValue)
-      : undefined;
+    let value: unknown = undefined;
+    if (rawValue !== undefined && rawValue !== null) {
+      if (props.type === HTML5InputTypes.CHECKBOX) {
+        // kept as is: a scalar checkbox stays boolean; a group seeded with a scalar is turned into an array by getFormData
+        value = rawValue;
+      } else if (props.type === HTML5InputTypes.DATE || props.type === HTML5InputTypes.DATETIME_LOCAL) {
+        value = this.seedDate(props);
+      } else {
+        value = rawValue as KeyValue;
+      }
+    }
     return new FormControl(
       {
         value,
