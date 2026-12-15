@@ -1466,7 +1466,8 @@
         "keyFingerprint": "Key",
         "health": {
           "connected": "Connected",
-          "unavailable": "Unavailable"
+          "unavailable": "Unavailable",
+          "catalog": "Catalog · not configured"
         },
         "catalogTitle": "Model catalog",
         "catalogHint": "Prices per 1M tokens, editable when a provider bills differently.",
@@ -1548,7 +1549,14 @@
         "invalidDefaultModel": "The default model must be in the model list.",
         "invalidCredential": "Enter a ${credential:NAME} or secretRef:NAME reference, never the key.",
         "credentialRequired": "A credential reference is required.",
-        "submitError": "The provider could not be saved: {{message}}"
+        "submitError": "The provider could not be saved: {{message}}",
+        "emptyRecordsHint": "Built-in catalog providers are not connected until you configure a credential or add a custom provider.",
+        "apiKeyLabel": "API key",
+        "apiKeyPlaceholder": "Paste the provider API key",
+        "apiKeyHint": "Sent once to the harness, which encrypts it and stores only a credential reference. It is never shown again.",
+        "apiKeyKeepHint": "Leave blank to keep the stored credential.",
+        "successNotice": "Provider “{{provider}}” saved.",
+        "credentialConflict": "Use either an API key or a credential reference, not both."
       },
       "runners": {
         "title": "Runners",
@@ -2183,7 +2191,28 @@
           "input": "Input",
           "output": "Output",
           "reasoning": "Reasoning"
-        }
+        },
+        "new": "New session"
+      },
+      "new": "New workspace",
+      "createTitle": "Create workspace",
+      "createHint": "A workspace is a folder on this computer that agents can access.",
+      "created": "Workspace “{{title}}” created.",
+      "preview": {
+        "image": "Image preview",
+        "close": "Close preview"
+      },
+      "field": {
+        "path": "Folder path",
+        "pathPlaceholder": "/absolute/path/to/folder",
+        "browse": "Browse folders",
+        "title": "Workspace name",
+        "project": "Project",
+        "noProject": "No project",
+        "useFolder": "Use this folder",
+        "newFolder": "New folder name",
+        "createFolder": "Create folder",
+        "create": "Create workspace"
       }
     },
     "studio": {
@@ -2390,7 +2419,19 @@
           "run": "Run this hierarchy",
           "loading": "Resolving tree…",
           "empty": "No resolved nodes yet.",
-          "label": "Resolved hierarchy"
+          "label": "Resolved hierarchy",
+          "hint": "Each card is an agent. Click or press Enter on a card to inspect it; drag the scroll area to reach deeper levels.",
+          "noInstructions": "No instruction override",
+          "detail": {
+            "label": "Selected agent",
+            "agent": "Agent",
+            "model": "Model",
+            "provider": "Provider",
+            "depth": "Depth",
+            "tools": "Tools",
+            "instructions": "Instructions",
+            "empty": "Select an agent in the graph to inspect it."
+          }
         },
         "status": {
           "created": "Hierarchy created",
@@ -2471,7 +2512,9 @@
         "notify": {
           "label": "Notify",
           "description": "Emit a notification"
-        }
+        },
+        "hint": "Pick a block to add it to the canvas.",
+        "add": "Add block"
       },
       "action": {
         "new": "New workflow",
@@ -2567,13 +2610,23 @@
           "human": "Human",
           "deterministic": "Deterministic",
           "branch": "Branch"
-        }
+        },
+        "selected": "selected",
+        "selectNode": "select this block",
+        "scrollHint": "Scroll the canvas horizontally and vertically to reach every block."
       },
       "meta": {
         "nodes": "nodes",
         "gates": "human gates",
         "cap": "cap",
         "perRun": "/ run"
+      },
+      "toolbar": {
+        "addLabel": "Block to add",
+        "addBlock": "Add block",
+        "selectLabel": "Select block",
+        "noSelection": "No block selected",
+        "hint": "Add a block here or from the palette, then select any block to edit it in the inspector."
       }
     },
     "credentials": {
