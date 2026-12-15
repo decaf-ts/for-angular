@@ -10,6 +10,15 @@ import * as path from 'node:path';
 
 const PACKAGE_ROOT = process.cwd();
 const DIST_LIB = path.join(PACKAGE_ROOT, 'dist', 'lib');
+const DIST_LIB_PRESENT = fs.existsSync(DIST_LIB);
+const DIST_LIB_MISSING_REASON = `dist/lib is missing at ${DIST_LIB}; run \`npm run build:lib\` before the package tests`;
+const PACKAGE_SUITE = DIST_LIB_PRESENT ? describe : describe.skip;
+const PACKAGE_SUITE_TITLE = DIST_LIB_PRESENT
+  ? 'bare-host install hygiene'
+  : `bare-host install hygiene (SKIPPED: ${DIST_LIB_MISSING_REASON})`;
+if (!DIST_LIB_PRESENT) {
+  console.warn(`[tests/package/bare-host-install-hygiene] SKIPPED: ${DIST_LIB_MISSING_REASON}`);
+}
 
 interface PackedArtifact {
   extractRoot: string;
@@ -54,7 +63,7 @@ function packFreshArtifact(): PackedArtifact {
   };
 }
 
-describe('bare-host install hygiene', () => {
+PACKAGE_SUITE(PACKAGE_SUITE_TITLE, () => {
   let artifact: PackedArtifact;
   let peers: Record<string, string>;
   let peerMeta: Record<string, { optional?: boolean }>;

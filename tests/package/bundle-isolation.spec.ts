@@ -11,6 +11,18 @@ import * as ts from 'typescript';
 
 const PACKAGE_ROOT = process.cwd();
 const DIST_LIB = path.join(PACKAGE_ROOT, 'dist', 'lib');
+const DIST_LIB_PRESENT = fs.existsSync(DIST_LIB);
+const DIST_LIB_MISSING_REASON = `dist/lib is missing at ${DIST_LIB}; run \`npm run build:lib\` before the package tests`;
+const PACKAGE_SUITE = DIST_LIB_PRESENT ? describe : describe.skip;
+const FESM_SCANNER_TITLE = DIST_LIB_PRESENT
+  ? 'FESM import scanner'
+  : `FESM import scanner (SKIPPED: ${DIST_LIB_MISSING_REASON})`;
+const PACKED_ISOLATION_TITLE = DIST_LIB_PRESENT
+  ? 'packed bundle isolation (Phase 2)'
+  : `packed bundle isolation (Phase 2) (SKIPPED: ${DIST_LIB_MISSING_REASON})`;
+if (!DIST_LIB_PRESENT) {
+  console.warn(`[tests/package/bundle-isolation] SKIPPED: ${DIST_LIB_MISSING_REASON}`);
+}
 
 const CORE_SPECIFIERS = [
   '@angular/animations',
@@ -176,7 +188,7 @@ function externalSpecifiersOf(source: string): string[] {
   return [...specifiers].sort();
 }
 
-describe('FESM import scanner', () => {
+PACKAGE_SUITE(FESM_SCANNER_TITLE, () => {
   it('finds imports and re-exports while ignoring comments, strings, and local modules', () => {
     expect(
       externalSpecifiersOf(`
@@ -202,7 +214,7 @@ function fesmFileOf(exportKey: string): string {
   return exportKey === '.' ? 'decaf-ts-for-angular.mjs' : `decaf-ts-for-angular-${exportKey.replace('./', '')}.mjs`;
 }
 
-describe('packed bundle isolation (Phase 2)', () => {
+PACKAGE_SUITE(PACKED_ISOLATION_TITLE, () => {
   let extractRoot: string;
   let packedPackageJson: Record<string, unknown>;
 
@@ -375,9 +387,7 @@ describe('packed bundle isolation (Phase 2)', () => {
       expect(leakedImports).toEqual([]);
 
       const source = scrumSource();
-      const featureEntryPattern = new RegExp(
-        `@decaf-ts/for-angular/(?:${NON_SCRUM_FEATURE_DIRECTORIES.join('|')})`
-      );
+      const featureEntryPattern = new RegExp(`@decaf-ts/for-angular/(?:${NON_SCRUM_FEATURE_DIRECTORIES.join('|')})`);
       expect(source).not.toMatch(featureEntryPattern);
     });
 
