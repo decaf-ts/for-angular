@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { fn } from 'storybook/test';
 import { DcfScannerComponent } from '@decaf-ts/for-angular/scanner';
-import { darkModeTemplate } from './utils/dark-mode';
-import { getStoryMeta } from './utils/story-meta';
+import { darkModeTemplate } from '../utils/dark-mode';
+import { getStoryMeta } from '../utils/story-meta';
 
 /**
  * @module stories/scanner

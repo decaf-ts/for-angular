@@ -14,9 +14,9 @@ import type {
   SprintBoardMoveEvent,
 } from '@decaf-ts/for-angular/scrum';
 import { DcfKanbanCardDirective } from '@decaf-ts/for-angular/kanban';
-import './setup';
-import { darkModeTemplate } from './utils/dark-mode';
-import { getStoryMeta } from './utils/story-meta';
+import '../setup';
+import { darkModeTemplate } from '../utils/dark-mode';
+import { getStoryMeta } from '../utils/story-meta';
 
 interface DemoTask {
   id: string;

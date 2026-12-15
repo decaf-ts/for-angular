@@ -116,4 +116,4 @@ The adjacent `code-editor.component.spec.ts` covers signal members, mount and
 seed behavior, mode extensions, document synchronization and echo suppression,
 syntax diagnostics, fallback behavior, teardown, accessible names, palette
 reconfiguration and all theme slots through the rendered DOM. The story set is
-in `src/stories/code-editor.stories.ts` and retains the four upstream examples.
+in `src/stories/code-editor/code-editor.stories.ts` and retains the four upstream examples.

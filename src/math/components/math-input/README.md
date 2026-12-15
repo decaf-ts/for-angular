@@ -66,4 +66,4 @@ Spec: `math-input.component.spec.ts` — creation, field render, LaTeX input and
 value, placeholder/disabled sync, translated placeholder keys, inherited theme + `className`
 classes, translated `aria-label`, inherited `IDecafComponent` signals and dark-palette wiring.
 
-Stories: `src/stories/math-input.stories.ts`.
+Stories: `src/stories/math/math-input.stories.ts`.

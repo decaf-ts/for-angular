@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { fn } from 'storybook/test';
 import { DcfCurveEditorComponent } from '@decaf-ts/for-angular/charts';
-import { DcfThemeToggleButtonComponent } from '../lib/components/utils/theme-toggle/theme-toggle-button.component';
-import { darkModeTemplate } from './utils/dark-mode';
-import { getStoryMeta } from './utils/story-meta';
+import { DcfThemeToggleButtonComponent } from '../../lib/components/utils/theme-toggle/theme-toggle-button.component';
+import { darkModeTemplate } from '../utils/dark-mode';
+import { getStoryMeta } from '../utils/story-meta';
 
 /**
  * @module stories/curve-editor

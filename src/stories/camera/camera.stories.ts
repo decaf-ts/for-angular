@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { fn } from 'storybook/test';
 import { DcfCameraComponent } from '@decaf-ts/for-angular/camera';
-import { darkModeTemplate } from './utils/dark-mode';
-import { getStoryMeta } from './utils/story-meta';
+import { darkModeTemplate } from '../utils/dark-mode';
+import { getStoryMeta } from '../utils/story-meta';
 
 /**
  * @module stories/camera

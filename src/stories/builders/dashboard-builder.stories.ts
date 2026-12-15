@@ -16,10 +16,10 @@ import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { OperationKeys } from '@decaf-ts/db-decorators';
 import { dashcomponent } from '@decaf-ts/ui-decorators';
 import { fn } from 'storybook/test';
-import { DcfCardComponent } from '../lib/components/card/card.component';
+import { DcfCardComponent } from '../../lib/components/card/card.component';
 import { DcfBuilderDashboardComponent } from '@decaf-ts/for-angular/builders';
 import type { DashDocument } from '@decaf-ts/for-angular/builders';
-import { getStoryMeta } from './utils/story-meta';
+import { getStoryMeta } from '../utils/story-meta';
 
 // Story-only palette entry; the card remains an ordinary library component.
 dashcomponent('ngx-decaf-card', { label: 'Card', defaultSize: { cols: 2, rows: 1 } })(DcfCardComponent);

@@ -16,8 +16,8 @@ import {
   PrimitiveStackComponent,
   type PrimitiveTone,
 } from '@decaf-ts/for-angular/primitives';
-import { darkModeTemplate } from './utils/dark-mode';
-import { getStoryMeta } from './utils/story-meta';
+import { darkModeTemplate } from '../utils/dark-mode';
+import { getStoryMeta } from '../utils/story-meta';
 
 /** Story fixture projecting through the primitives. */
 @model()

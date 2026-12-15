@@ -11,8 +11,8 @@ import type {
   TutorialMessageContext,
   TutorialMessageStrategy,
   TutorialStatus,
-} from '../storyboard/components/storyboard-tutorial/storyboard-tutorial.types';
-import { getStoryMeta } from './utils/story-meta';
+} from '../../storyboard/components/storyboard-tutorial/storyboard-tutorial.types';
+import { getStoryMeta } from '../utils/story-meta';
 
 /**
  * @module stories/storyboard-tutorial

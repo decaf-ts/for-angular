@@ -9,8 +9,8 @@ import {
   DcfApexRadialChartComponent,
 } from '@decaf-ts/for-angular/charts';
 import type { ChartConfig } from '@decaf-ts/for-angular/charts';
-import { darkModeTemplate } from './utils/dark-mode';
-import { getStoryMeta } from './utils/story-meta';
+import { darkModeTemplate } from '../utils/dark-mode';
+import { getStoryMeta } from '../utils/story-meta';
 
 /**
  * @module stories/apex-chart

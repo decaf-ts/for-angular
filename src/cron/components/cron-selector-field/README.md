@@ -60,4 +60,4 @@ builder closed. Run:
 npm test -- --include="**/cron-selector-field.component.spec.ts"
 ```
 
-Stories: `src/stories/cron-selector-field.stories.ts`.
+Stories: `src/stories/cron/cron-selector-field.stories.ts`.

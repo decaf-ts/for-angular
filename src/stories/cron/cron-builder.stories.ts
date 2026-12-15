@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { fn } from 'storybook/test';
-import { DcfCronBuilderComponent } from '../cron/components/cron-builder/cron-builder.component';
-import { DcfThemeToggleButtonComponent } from '../lib/components/utils/theme-toggle/theme-toggle-button.component';
-import { darkModeTemplate } from './utils/dark-mode';
-import { getStoryMeta } from './utils/story-meta';
+import { DcfCronBuilderComponent } from '../../cron/components/cron-builder/cron-builder.component';
+import { DcfThemeToggleButtonComponent } from '../../lib/components/utils/theme-toggle/theme-toggle-button.component';
+import { darkModeTemplate } from '../utils/dark-mode';
+import { getStoryMeta } from '../utils/story-meta';
 
 const meta: Meta<DcfCronBuilderComponent> = {
   title: 'Components/Cron Builder',

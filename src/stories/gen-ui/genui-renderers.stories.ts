@@ -12,8 +12,8 @@ import { provideHttpClient } from '@angular/common/http';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import type { GenuiSchedule, GenuiSpec } from '@decaf-ts/for-angular/gen-ui';
 import { GenuiBlockComponent } from '@decaf-ts/for-angular/gen-ui';
-import { darkModeTemplate } from './utils/dark-mode';
-import { getStoryMeta } from './utils/story-meta';
+import { darkModeTemplate } from '../utils/dark-mode';
+import { getStoryMeta } from '../utils/story-meta';
 
 const meta: Meta<GenuiBlockComponent> = {
   title: 'Components/Gen UI/Renderers',

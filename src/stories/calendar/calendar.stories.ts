@@ -8,8 +8,8 @@ import type {
   CalendarSelectedRange,
   CalendarSelectionEvent,
 } from '@decaf-ts/for-angular/calendar';
-import { darkModeTemplate } from './utils/dark-mode';
-import { getStoryMeta } from './utils/story-meta';
+import { darkModeTemplate } from '../utils/dark-mode';
+import { getStoryMeta } from '../utils/story-meta';
 
 /**
  * @module stories/calendar

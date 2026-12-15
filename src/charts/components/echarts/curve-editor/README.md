@@ -108,5 +108,5 @@ exposes imperative methods: `setPoints(points, { regenerateFormula })`,
   round-trip).
   Run with `npx ng test for-angular-app --no-watch --include='**/charts/components/echarts/curve-editor/**'`
   (full suite before closing a task).
-- Story: `src/stories/curve-editor.stories.ts` — Default, Linear, Formula
+- Story: `src/stories/charts/curve-editor.stories.ts` — Default, Linear, Formula
   driven, Unlocked endpoints, Custom ranges, Empty, Dark mode.

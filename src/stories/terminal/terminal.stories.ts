@@ -9,8 +9,8 @@
  */
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { TerminalSurfaceComponent, type TerminalInteractionSnapshot } from '@decaf-ts/for-angular/terminal';
-import { darkModeTemplate } from './utils/dark-mode';
-import { getStoryMeta } from './utils/story-meta';
+import { darkModeTemplate } from '../utils/dark-mode';
+import { getStoryMeta } from '../utils/story-meta';
 
 function interaction(
   overrides: Partial<TerminalInteractionSnapshot> & Pick<TerminalInteractionSnapshot, 'kind' | 'payload'>

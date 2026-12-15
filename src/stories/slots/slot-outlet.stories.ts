@@ -8,8 +8,8 @@
 import { Component } from '@angular/core';
 import { applicationConfig, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { SLOT_REGISTRY, SlotOutletComponent, SlotRegistry } from '@decaf-ts/for-angular/slots';
-import { darkModeTemplate } from './utils/dark-mode';
-import { getStoryMeta } from './utils/story-meta';
+import { darkModeTemplate } from '../utils/dark-mode';
+import { getStoryMeta } from '../utils/story-meta';
 
 /** Payload component mounted by the outlet through a registration. */
 @Component({

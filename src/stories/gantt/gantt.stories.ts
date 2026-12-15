@@ -14,8 +14,8 @@ import type {
   GanttTaskSelectionEvent,
   GanttViewScale,
 } from '@decaf-ts/for-angular/gantt';
-import { darkModeTemplate } from './utils/dark-mode';
-import { getStoryMeta } from './utils/story-meta';
+import { darkModeTemplate } from '../utils/dark-mode';
+import { getStoryMeta } from '../utils/story-meta';
 
 /**
  * @module stories/gantt

@@ -66,6 +66,6 @@ Import `DcfBarcodeComponent`, `BarcodeTypes` and `BarcodeType` from
 ## Tests and story
 
 Contract spec: `barcode.component.spec.ts`.
-Story: `src/stories/barcode.stories.ts`.
+Story: `src/stories/barcode/barcode.stories.ts`.
 Run the component and renderer contracts with
 `npx ng test for-angular-app --watch=false --include='**/barcode/**/*.spec.ts'`.

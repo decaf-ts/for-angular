@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { fn } from 'storybook/test';
 import { BarcodeTypes, DcfBarcodeComponent } from '@decaf-ts/for-angular/barcode';
-import { darkModeTemplate } from './utils/dark-mode';
-import { getStoryMeta } from './utils/story-meta';
+import { darkModeTemplate } from '../utils/dark-mode';
+import { getStoryMeta } from '../utils/story-meta';
 
 const meta: Meta<DcfBarcodeComponent> = {
   title: 'Components/Barcode',

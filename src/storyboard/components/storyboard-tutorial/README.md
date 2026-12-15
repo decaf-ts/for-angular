@@ -120,5 +120,5 @@ destroyed; the next host instance resumes the same step.
 - Specs: `storyboard-tutorial.component.spec.ts`, `storyboard-tutorial.engine.spec.ts`,
   `storyboard-tutorial.completion.spec.ts`, `storyboard-tutorial.focus.spec.ts` and
   `storyboard-tutorial.message.spec.ts` (beside the sources; run via `ng test for-angular-app`).
-- Story: `src/stories/storyboard-tutorial.stories.ts` — one story per placement value, completion
+- Story: `src/stories/storyboard/storyboard-tutorial.stories.ts` — one story per placement value, completion
   trigger, start/persist/strategy/label variant, plus the lifecycle, walkthrough and abort flows.
