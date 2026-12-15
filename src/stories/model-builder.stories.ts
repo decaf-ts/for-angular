@@ -1,9 +1,10 @@
 /**
  * @module stories/model-builder
  * @description Direct component story for DcfModelBuilderComponent.
- * @summary Shows the model builder with live preview disabled and wires
- * `structuredOutputChange` to Storybook Actions so successful builds expose their `{ model }`
- * payload.
+ * @summary Shows the model builder with live preview disabled and wires the parity-slice
+ * public surface to Storybook Actions: `structuredOutputChange` and `modelBuild` expose their
+ * payloads, `childErrors` collects nested-builder errors, and the `flavour` / `blacklist`
+ * inputs demonstrate the section-hiding contract.
  */
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { fn } from 'storybook/test';
@@ -16,12 +17,28 @@ const meta: Meta<DcfModelBuilderComponent> = {
   ...getStoryMeta([], [], {
     args: {
       preview: false,
+      flavour: '',
+      blacklist: [],
       structuredOutputChange: fn(),
+      modelBuild: fn(),
+      childErrors: fn(),
     },
     render: (args) => ({
       props: args,
-      template: `<ngx-decaf-model-builder [preview]="preview" (structuredOutputChange)="structuredOutputChange($event)" />`,
+      template: `
+        <ngx-decaf-model-builder
+          [preview]="preview"
+          [flavour]="flavour"
+          [blacklist]="blacklist"
+          (structuredOutputChange)="structuredOutputChange($event)"
+          (modelBuild)="modelBuild($event)"
+          (childErrors)="childErrors($event)"
+        />`,
     }),
+    argTypes: {
+      flavour: { control: 'text' },
+      blacklist: { control: 'object' },
+    },
   }),
 };
 
@@ -29,5 +46,13 @@ export default meta;
 type Story = StoryObj<DcfModelBuilderComponent>;
 
 export const Default: Story = {
-  name: 'Direct builder with output action',
+  name: 'Direct builder with output actions',
+};
+
+export const BlacklistedSections: Story = {
+  name: 'Blacklist hides configuration sections',
+  args: {
+    // decorator-name keys from ModelBuilderBlacklist
+    blacklist: ['uilayout', 'uilayoutprop', 'hideOn'],
+  },
 };
