@@ -1,9 +1,10 @@
 /**
  * @module lib/engine/uidecorators/utils
  * @description Local copy of the value parser used by the generic type validation.
- * @summary Carries `parseValueByType` from `@decaf-ts/ui-decorators` with one fix: the `month`
- * HTML input type parses like `date`, so a valid `YYYY-MM` value becomes a `Date` and passes the
- * generic type validator. Temporary: see the comment above `parseValueByType`.
+ * @summary Carries `parseValueByType` from `@decaf-ts/ui-decorators` with fixes for the `month`,
+ * `week` and `time` HTML input types: `month` parses like `date` (a valid `YYYY-MM` becomes a
+ * `Date`), while `week` and `time` parse as strings, so their values pass the generic type
+ * validator. Temporary: see the comment above `parseValueByType`.
  */
 import { parseDate, ReservedModels } from '@decaf-ts/decorator-validation';
 import { InternalError } from '@decaf-ts/db-decorators';
@@ -12,13 +13,14 @@ import { type FieldProperties, HTML5InputTypes } from '@decaf-ts/ui-decorators';
 /**
  * @summary Parses a raw control value into the type the validators expect.
  * @description Converts `value` according to `type`: numbers through {@link parseToNumber}, `date`
- * and `month` into a `Date` (using `fieldProps.format` when set), arrays joined with commas, objects
- * JSON-stringified, booleans kept and strings HTML-escaped. Any other type falls back to the same
- * default branch. Blank `date`/`month` values yield no result and throw.
+ * and `month` into a `Date` (using `fieldProps.format` when set), `week` and `time` as strings,
+ * arrays joined with commas, objects JSON-stringified, booleans kept and strings HTML-escaped. Any
+ * other type falls back to the same default branch. Blank `date`/`month` values yield no result and throw.
  *
- * TEMPORARY LOCAL COPY (BUG-14-12-2026-05): this is `parseValueByType` from `@decaf-ts/ui-decorators`
- * with the `HTML5InputTypes.MONTH` case added beside `DATE`. Move it back to `@decaf-ts/ui-decorators`
- * as soon as this branch is merged into main, then delete this file and its export in `./index.ts`.
+ * TEMPORARY LOCAL COPY (BUG-14-12-2026-05, BUG-14-12-2026-06): this is `parseValueByType` from
+ * `@decaf-ts/ui-decorators` with the `HTML5InputTypes.MONTH` case added beside `DATE` and the
+ * `WEEK`/`TIME` cases treated as strings. Move it back to `@decaf-ts/ui-decorators` as soon as this
+ * branch is merged into main, then delete this file and its export in `./index.ts`.
  *
  * @param {string} type - The field type the value is parsed as.
  * @param {string | number} value - The raw value read from the control.
@@ -62,6 +64,10 @@ export function parseValueByType(
       }
       break;
     }
+    case HTML5InputTypes.WEEK:
+    case HTML5InputTypes.TIME:
+      result = typeof value === ReservedModels.STRING.name.toLowerCase() ? escapeHtml(value as string) : value;
+      break;
     default:
       result =
         typeof value === ReservedModels.OBJECT.name.toLowerCase()

@@ -325,6 +325,30 @@ describe('ValidatorFactory', () => {
     });
   });
 
+  describe('week and time input types through the generic type validator', () => {
+    beforeAll(() => {
+      try {
+        RenderingEngine.register(new NgxRenderingEngine());
+      } catch {
+        // 'angular' flavour already registered by another suite sharing this worker
+      }
+    });
+
+    it('translates week and time to the string expected type', () => {
+      const engine = NgxRenderingEngine.get();
+      expect(engine.translate(HTML5InputTypes.WEEK, false)).toBe('string');
+      expect(engine.translate(HTML5InputTypes.TIME, false)).toBe('string');
+    });
+
+    it('accepts valid week and time values under the TYPE spawn', () => {
+      const week = ValidatorFactory.spawn(field({ type: HTML5InputTypes.WEEK }), ValidationKeys.TYPE);
+      expect(week(new FormControl('2026-W50'))).toBeNull();
+
+      const time = ValidatorFactory.spawn(field({ type: HTML5InputTypes.TIME }), ValidationKeys.TYPE);
+      expect(time(new FormControl('10:30'))).toBeNull();
+    });
+  });
+
   describe('pattern-backed validators addressed by their own key', () => {
     it('validates email addresses through the email key', () => {
       const validator = ValidatorFactory.spawn(
@@ -693,19 +717,18 @@ describe('ValidatorFactory', () => {
         expect(validator(new FormControl(value))).toBeNull();
       });
 
-      it('keeps the pre-existing time behaviour unchanged under the type spawn', () => {
-        // Characterization (pre-existing, untouched by validationMessage): parseValueByType has
-        // no 'time' case, so any filled value reaches the generic TypeValidator as a string
-        // while translate maps time -> date. The message only relabels that own-type failure;
-        // without a validationMessage the error stays bare.
+      it('keeps a time field valid under the type spawn', () => {
+        // parseValueByType parses time as a string and translate maps time -> string
+        // (BUG-14-12-2026-06), so a filled time value passes the generic TypeValidator even
+        // with a validationMessage set.
         const withMessage = ValidatorFactory.spawn(
           field({ type: 'time', validationMessage: MESSAGE }),
           ValidationKeys.TYPE
         );
-        expect(withMessage(new FormControl('10:30'))).toEqual({ type: MESSAGE });
+        expect(withMessage(new FormControl('10:30'))).toBeNull();
 
         const withoutMessage = ValidatorFactory.spawn(field({ type: 'time' }), ValidationKeys.TYPE);
-        expect(withoutMessage(new FormControl('10:30'))).toEqual({ type: true });
+        expect(withoutMessage(new FormControl('10:30'))).toBeNull();
       });
     });
   });
