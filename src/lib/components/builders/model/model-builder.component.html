@@ -351,6 +351,46 @@
                         />
                       </div>
 
+                      <!-- Default value (typed per property) -->
+                      <div [ngClass]="theme.grid2">
+                        @if (prop.type === 'boolean') {
+                          <ngx-decaf-select
+                            [label]="
+                              'component.model_builder.default_value.label'
+                                | translate
+                            "
+                            [options]="booleanDefaultOptions"
+                            [value]="
+                              prop.defaultValue === undefined ||
+                              prop.defaultValue === null
+                                ? ''
+                                : prop.defaultValue === true
+                                  ? 'true'
+                                  : 'false'
+                            "
+                            (changeEvent)="
+                              handleDefaultValue(i, handleSelectValue($event))
+                            "
+                          />
+                        } @else {
+                          <ngx-decaf-input
+                            [type]="
+                              prop.type === 'number'
+                                ? 'number'
+                                : prop.type === 'date'
+                                  ? 'date'
+                                  : 'text'
+                            "
+                            [label]="
+                              'component.model_builder.default_value.label'
+                                | translate
+                            "
+                            [value]="prop.defaultValue ?? ''"
+                            (valueChange)="handleDefaultValue(i, $event)"
+                          />
+                        }
+                      </div>
+
                       <!-- UI Element Configuration -->
                       <div [ngClass]="theme.group">
                         <h4 [ngClass]="theme.groupTitle">

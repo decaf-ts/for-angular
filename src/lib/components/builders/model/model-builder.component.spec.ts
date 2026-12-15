@@ -235,6 +235,52 @@ describe('DcfModelBuilderComponent — property reordering', () => {
     expect(pkMeta).toBeTruthy();
   });
 
+  it('D1: default values land on the built instance with per-type coercion', () => {
+    const builder = builderWithExampleProperties();
+    // example order: id(0), username(1), email(2), age(3), ... createdAt(7)
+    builder.handleDefaultValue(1, 'guest'); // string stays raw
+    builder.handleDefaultValue(3, '42'); // number input arrives as a string and coerces
+    builder.handleDefaultValue(7, '2024-01-15'); // date parses into a real Date
+    builder.buildModel();
+
+    const model = builder.builtModel() as Model & Record<string, unknown>;
+    expect(model).toBeTruthy();
+    expect(model['username']).toBe('guest');
+    expect(model['age']).toBe(42);
+    expect(model['createdAt']).toBeInstanceOf(Date);
+    expect((model['createdAt'] as Date).getFullYear()).toBe(2024);
+    // the generated class keeps the model name
+    expect(model.constructor.name).toBe('User');
+  });
+
+  it('D2: an invalid number default fails the build with a localized error', () => {
+    const builder = builderWithExampleProperties();
+    builder.handleDefaultValue(3, 'not-a-number');
+    const emitted: Record<string, unknown>[] = [];
+    builder.structuredOutputChange.subscribe((value) => emitted.push(value));
+
+    builder.buildModel();
+
+    expect(builder.buildError()).toBeTruthy();
+    expect(builder.builtModel()).toBeNull();
+    expect(emitted).toEqual([]);
+  });
+
+  it('D3: a boolean default lands as a real boolean and a non-boolean default fails', () => {
+    const builder = builderWithExampleProperties();
+    builder.handlePropertyType(6, 'boolean'); // avatar becomes boolean
+    builder.handleDefaultValue(6, 'true'); // select speaks in strings
+    builder.buildModel();
+    expect((builder.builtModel() as Model & Record<string, unknown>)['avatar']).toBe(true);
+
+    builder.properties.update((props) =>
+      props.map((prop, i) => (i === 6 ? { ...prop, defaultValue: 'x' as unknown as boolean } : prop))
+    );
+    builder.buildModel();
+    expect(builder.buildError()).toBeTruthy();
+    expect(builder.builtModel()).toBeNull();
+  });
+
   describe('DcfModelBuilderComponent — S7 a11y contract', () => {
     beforeEach(async () => {
       await TestBed.configureTestingModule({

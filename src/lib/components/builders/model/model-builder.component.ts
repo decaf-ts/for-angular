@@ -16,6 +16,7 @@ import { pk } from '@decaf-ts/core';
 import { DBKeys, OperationKeys } from '@decaf-ts/db-decorators';
 import type { ModelConstructor } from '@decaf-ts/decorator-validation';
 import { Model, ModelBuilder } from '@decaf-ts/decorator-validation';
+import type { Constructor } from '@decaf-ts/decoration';
 import {
   hideOn,
   uielement,
@@ -309,6 +310,20 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
   }
 
   /**
+   * @description Default value options of a boolean property selector.
+   * @summary The empty string means "no default"; the stored value converts to a real boolean
+   * in {@link DcfModelBuilderComponent.handleDefaultValue}.
+   * @return {SelectOption[]} Localized boolean default options.
+   */
+  get booleanDefaultOptions(): SelectOption[] {
+    return [
+      { text: 'component.model_builder.default_value.no_default', value: '' },
+      { text: 'component.model_builder.default_value.true', value: 'true' },
+      { text: 'component.model_builder.default_value.false', value: 'false' },
+    ];
+  }
+
+  /**
    * @description Render component options of the model settings selector.
    * @summary Display text composes the translated name with the tag (read-only) since the tag
    * is the actual value carried by the `uimodel` decorator; bound with `translatable=false`.
@@ -505,6 +520,28 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
   handleListPropChange(index: number, value: unknown): void {
     this.properties.update((props) =>
       props.map((prop, i) => (i === index ? { ...prop, listProp: value as ListItemProp } : prop))
+    );
+  }
+
+  /**
+   * @description Updates the default value of a property configuration.
+   * @summary The boolean select speaks in `'true'`/`'false'`/`''` strings and stores a real
+   * boolean (or `undefined` for "no default"); every other type keeps the raw typed input.
+   * @param {number} index - Index of the property being edited.
+   * @param {unknown} value - Raw select/input value.
+   * @return {void}
+   */
+  handleDefaultValue(index: number, value: unknown): void {
+    this.properties.update((props) =>
+      props.map((prop, i) => {
+        if (i !== index) return prop;
+        if (prop.type === 'boolean') {
+          const raw =
+            value === undefined || value === null || value === '' ? undefined : value === 'true' || value === true;
+          return { ...prop, defaultValue: raw };
+        }
+        return { ...prop, defaultValue: value === '' || value === undefined ? undefined : (value as string | number) };
+      })
     );
   }
 
@@ -787,7 +824,11 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
       }
 
       const ModelClass = builder.build();
-      const instance = new (ModelClass as ModelConstructor<Model>)();
+      const instance = this.instantiateWithDefaults(
+        ModelClass as unknown as Constructor<Model>,
+        this.resolveDefaultValues(),
+        name
+      );
       this.builtModel.set(instance);
       this.buildInfo.set({
         name,
@@ -799,6 +840,94 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
       this.buildError.set(e instanceof Error ? e.message : String(e));
       this.builtModel.set(null);
     }
+  }
+
+  /**
+   * @description Coerces and validates the configured default values per property type.
+   * @summary Mirrors the upstream build-time coercion: empty strings mean "no default";
+   * numbers must resolve to a finite value; dates parse from a string or number and must be
+   * valid; booleans must be actual booleans; every other type stringifies the value.
+   * @return {Record} The property-name to coerced default value map (dates become `Date`).
+   * @throws {Error} With a localized message when a default value is invalid for its type.
+   */
+  private resolveDefaultValues(): Record<string, unknown> {
+    const defaults: Record<string, unknown> = {};
+    for (const prop of this.properties()) {
+      const propName = prop.name.trim();
+      const defaultValue = prop.defaultValue;
+      if (defaultValue === undefined || defaultValue === null) continue;
+      switch (prop.type) {
+        case 'number': {
+          if (defaultValue === '') continue;
+          const value = typeof defaultValue === 'number' ? defaultValue : Number(defaultValue);
+          if (!Number.isFinite(value))
+            throw new Error(
+              this.translateService.instant('component.model_builder.errors.invalid_number_default', {
+                name: propName,
+              })
+            );
+          defaults[propName] = value;
+          break;
+        }
+        case 'date': {
+          if (defaultValue === '') continue;
+          if (typeof defaultValue !== 'string' && typeof defaultValue !== 'number')
+            throw new Error(
+              this.translateService.instant('component.model_builder.errors.invalid_date_default', {
+                name: propName,
+              })
+            );
+          const value = new Date(defaultValue as string | number);
+          if (Number.isNaN(value.getTime()))
+            throw new Error(
+              this.translateService.instant('component.model_builder.errors.invalid_date_default', {
+                name: propName,
+              })
+            );
+          defaults[propName] = value;
+          break;
+        }
+        case 'boolean':
+          if (typeof defaultValue !== 'boolean')
+            throw new Error(
+              this.translateService.instant('component.model_builder.errors.invalid_boolean_default', {
+                name: propName,
+              })
+            );
+          defaults[propName] = defaultValue;
+          break;
+        default:
+          defaults[propName] = String(defaultValue);
+          break;
+      }
+    }
+    return defaults;
+  }
+
+  /**
+   * @description Instantiates the built model class with its default values applied.
+   * @summary Generates a `ModelWithDefaults` subclass whose constructor re-assigns every
+   * default per instance (so a shared `Date` default is copied, never shared) and keeps the
+   * generated class name — the built class and the preview read the same name.
+   * @param {Constructor} base - The class produced by the `ModelBuilder` pipeline.
+   * @param {Record} defaults - Coerced default values keyed by property name.
+   * @param {string} name - Trimmed model name the generated class keeps.
+   * @return {Model} The fresh instance carrying the defaults.
+   */
+  private instantiateWithDefaults(base: Constructor<Model>, defaults: Record<string, unknown>, name: string): Model {
+    type ModelCtor = Constructor<Model>;
+    const ModelWithDefaults = class extends (base as ModelCtor) {
+      constructor(...args: ConstructorParameters<ModelCtor>) {
+        super(...args);
+        const propDefaults: Record<string, unknown> = {};
+        for (const [propName, defaultValue] of Object.entries(defaults)) {
+          propDefaults[propName] = defaultValue instanceof Date ? new Date(defaultValue.getTime()) : defaultValue;
+        }
+        Object.assign(this, propDefaults);
+      }
+    };
+    Object.defineProperty(ModelWithDefaults, 'name', { value: name });
+    return new (ModelWithDefaults as unknown as ModelCtor)();
   }
 
   /**

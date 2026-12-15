@@ -61,6 +61,14 @@ providers: [{ provide: CPTKN, useValue: provideDecafDynamicComponents(
   checking one property's "Primary Key" checkbox (advanced panel) clears the flag from
   every other (upstream `deselectPrimaryKeys` semantics); the property header shows the
   `pk` badge while set.
+- **Default values** (`resolveDefaultValues` / `instantiateWithDefaults`): each property
+  may carry a default; the build coerces per type (empty string = no default, numbers must
+  be finite, dates parse from string/number, booleans must be real booleans — an invalid
+  value fails the build with a localized `errors.invalid_*_default`) and the built model is
+  a `ModelWithDefaults` subclass whose constructor re-assigns every default per instance
+  (shared `Date` defaults are copied, never shared) while keeping the generated class name.
+  The boolean default select speaks in `'true'`/`'false'`/`''` and the handler stores a
+  real boolean.
 - **Extra render props** (`resolveRenderProps`): booleans always carry (string `'true'`
   coerced), numbers fall back to declared defaults, texts must be non-empty, and page
   `titles` parse from a comma-separated raw string into section objects.

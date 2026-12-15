@@ -1149,6 +1149,12 @@
       "live_preview": "Pré-visualização",
       "preview_empty": "Construa um modelo para ver a pré-visualização aqui.",
       "built_info": "Modelo \"{name}\" construído com {count} propriedades:",
+      "default_value": {
+        "label": "Valor padrão",
+        "no_default": "Sem padrão",
+        "true": "Verdadeiro",
+        "false": "Falso"
+      },
       "data_types": {
         "string": "String",
         "number": "Número",
@@ -1238,7 +1244,10 @@
         "missing_name": "O nome do modelo é obrigatório",
         "missing_property_name": "A propriedade #{index} não tem nome",
         "missing_list_prop": "A propriedade #{index} não tem propriedade de item de lista",
-        "missing_primary_key": "O modelo deve ter uma chave primária"
+        "missing_primary_key": "O modelo deve ter uma chave primária",
+        "invalid_number_default": "A propriedade \"{name}\" tem um valor padrão numérico inválido",
+        "invalid_date_default": "A propriedade \"{name}\" tem um valor padrão de data inválido",
+        "invalid_boolean_default": "A propriedade \"{name}\" deve ter um valor padrão booleano"
       },
       "render_components": {
         "crud_form": "Formulário CRUD",

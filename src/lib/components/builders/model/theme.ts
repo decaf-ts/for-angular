@@ -219,6 +219,13 @@ export interface PropertyConfig {
   primaryKey: boolean;
 
   /**
+   * @description Optional default value assigned to every built instance.
+   * @summary Kept raw (as the typed input provides it); the build step coerces and validates
+   * it per {@link PropertyConfig.type} — invalid values fail the build.
+   */
+  defaultValue?: string | number | boolean;
+
+  /**
    * @description Validator configuration.
    */
   validators: ValidatorConfig;
