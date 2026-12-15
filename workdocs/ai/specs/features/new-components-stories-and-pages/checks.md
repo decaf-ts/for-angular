@@ -63,6 +63,7 @@ Status: in review — Wave 8 delivered (7 stories + 7 companion specs); gates gr
 **C9** - Wave 9 delivers all 6 stories and companion specs, each companion spec asserts meta/component/stories/args, and Storybook builds one index entry per new story file (AC 20-21)
 Proof: `npm run test:fast -- --include='stories/gen-ui/genui-plot.stories.spec.ts' --include='stories/gen-ui/genui-scene3d.stories.spec.ts' --include='stories/gen-ui/genui-svg.stories.spec.ts' --include='stories/gen-ui/genui-visual.stories.spec.ts' --include='stories/gen-ui/genui-fence.stories.spec.ts' --include='stories/gen-ui/genui-panel-dock.stories.spec.ts' --filter='Storybook contract'`
 Proof: `npm run storybook:build`
+Status: in review — Wave 9 delivered (6 stories + 6 companion specs); gates green, see `reports/wave-09.md`
 
 ### S10 - Demo pages: top 10 #1-#4 plus FeatureFlags baseline
 
