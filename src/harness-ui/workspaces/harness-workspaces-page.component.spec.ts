@@ -224,7 +224,9 @@ describe("HarnessWorkspacesPage", () => {
     );
     expect(
       normalizeText(
-        harnessRoot(fixture).querySelector(".stub-code-editor")?.textContent
+        harnessRoot(fixture).querySelector(
+          ".harness-workspaces__editor-surface .harness-file-preview__pre"
+        )?.textContent
       )
     ).toBe("export const answer = 42;");
   });

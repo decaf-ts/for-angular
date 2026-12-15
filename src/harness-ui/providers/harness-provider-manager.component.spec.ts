@@ -22,6 +22,7 @@ import {
   type HarnessProviderWriteRequest,
 } from "@decaf-ts/for-angular/harness-ui";
 import en from "../../lib/i18n/data/en.json";
+import { expectNoAxeViolations } from "../testing/harness-ui-testing";
 
 function resolve(source: unknown, path: string): string {
   return path.split(".").reduce<unknown>(
@@ -199,6 +200,20 @@ describe("provider draft helpers", () => {
         ),
       ).toEqual({});
     });
+
+    it("accepts dot-separated provider ids such as pdm.ai", () => {
+      expect(PROVIDER_ID_PATTERN.test("pdm.ai")).toBe(true);
+      expect(slugifyProviderId("pdm.ai")).toBe("pdm.ai");
+      expect(
+        validateProviderDraft(
+          draft({
+            id: "pdm.ai",
+            label: "pdm.ai",
+            credentialRef: "${credential:PDM_AI_KEY}",
+          }),
+        ),
+      ).toEqual({});
+    });
   });
 
   it("parseProviderModels trims, splits on commas/newlines and dedupes", () => {
@@ -345,6 +360,106 @@ describe("HarnessProviderManagerComponent", () => {
       expect(
         byTestId(fixture, "provider-form-id")?.getAttribute("aria-invalid"),
       ).toBe("true");
+    });
+  });
+
+  describe("submit feedback and form preservation", () => {
+    function fillPdmForm(fixture: ComponentFixture<HarnessProviderManagerComponent>): void {
+      const component = fixture.componentInstance;
+      component.formId.set("pdm.ai");
+      component.formLabel.set("pdm.ai");
+      component.formBaseUrl.set("https://router.ai.pdmfc.com/v1");
+      component.formModels.set("pdm-model");
+      component.formDefaultModel.set("pdm-model");
+      component.formApiKey.set("pdm-raw-key-value");
+      fixture.detectChanges();
+    }
+
+    it("shows inline validation errors and keeps entered values without emitting", () => {
+      const fixture = mount({ records: [], requireCredential: true });
+      const emitted: unknown[] = [];
+      fixture.componentInstance.create.subscribe((event) => emitted.push(event));
+
+      (byTestId(fixture, "provider-add-custom") as HTMLButtonElement).click();
+      fixture.detectChanges();
+      const component = fixture.componentInstance;
+      component.formId.set("pdm.ai");
+      component.formLabel.set("pdm.ai");
+      component.formBaseUrl.set("http://insecure.example.com/v1");
+      component.formModels.set("pdm-model");
+      fixture.detectChanges();
+
+      (byTestId(fixture, "provider-form") as HTMLFormElement).dispatchEvent(
+        new Event("submit", { bubbles: true, cancelable: true }),
+      );
+      fixture.detectChanges();
+
+      expect(emitted).toHaveLength(0);
+      const form = byTestId(fixture, "provider-form");
+      expect(form).not.toBeNull();
+      expect(
+        byTestId(fixture, "provider-form-id")?.getAttribute("aria-invalid"),
+      ).toBeNull();
+      expect(
+        byTestId(fixture, "provider-form-base-url")?.getAttribute("aria-invalid"),
+      ).toBe("true");
+      expect(
+        byTestId(fixture, "provider-form-credential")?.getAttribute("aria-invalid"),
+      ).toBe("true");
+      const errors = Array.from(
+        host(fixture).querySelectorAll(".hpm__field-error"),
+      ).map((node) => normalize(node.textContent));
+      expect(errors).toContain(resolve(en, "harness.ai.providers.invalidBaseUrl"));
+      expect(errors).toContain(resolve(en, "harness.ai.providers.credentialRequired"));
+      expect(
+        (byTestId(fixture, "provider-form-id") as HTMLInputElement).value,
+      ).toBe("pdm.ai");
+      expect(
+        (byTestId(fixture, "provider-form-base-url") as HTMLInputElement).value,
+      ).toBe("http://insecure.example.com/v1");
+    });
+
+    it("keeps the form open with values after a valid submit until successMessage is published", () => {
+      const fixture = mount({ records: [], requireCredential: true });
+      const emitted: HarnessProviderWriteRequest[] = [];
+      fixture.componentInstance.create.subscribe((event) => emitted.push(event));
+
+      (byTestId(fixture, "provider-add-custom") as HTMLButtonElement).click();
+      fixture.detectChanges();
+      fillPdmForm(fixture);
+
+      (byTestId(fixture, "provider-form") as HTMLFormElement).dispatchEvent(
+        new Event("submit", { bubbles: true, cancelable: true }),
+      );
+      fixture.detectChanges();
+
+      expect(emitted).toHaveLength(1);
+      expect(emitted[0]).toMatchObject({
+        id: "pdm.ai",
+        label: "pdm.ai",
+        baseUrl: "https://router.ai.pdmfc.com/v1",
+        models: ["pdm-model"],
+        defaultModel: "pdm-model",
+        apiKey: "pdm-raw-key-value",
+      });
+      expect(byTestId(fixture, "provider-form")).not.toBeNull();
+      expect(
+        (byTestId(fixture, "provider-form-id") as HTMLInputElement).value,
+      ).toBe("pdm.ai");
+      expect(
+        (byTestId(fixture, "provider-form-api-key") as HTMLInputElement).value,
+      ).toBe("pdm-raw-key-value");
+
+      fixture.componentRef.setInput("submitError", "HTTP 502: save failed");
+      fixture.detectChanges();
+      const error = byTestId(fixture, "provider-submit-error");
+      expect(normalize(error?.textContent)).toContain("HTTP 502: save failed");
+      expect(byTestId(fixture, "provider-form")).not.toBeNull();
+
+      fixture.componentRef.setInput("successMessage", "Provider configured.");
+      fixture.detectChanges();
+      fixture.detectChanges();
+      expect(byTestId(fixture, "provider-form")).toBeNull();
     });
   });
 
@@ -584,6 +699,64 @@ describe("HarnessProviderManagerComponent", () => {
 
       expect(confirmed).toEqual(["custom-openai"]);
       expect(cancelled).toBe(1);
+    });
+  });
+
+  describe("accessibility (SAA-4664)", () => {
+    it("has no WCAG A/AA axe violations with the provider form dialog open", async () => {
+      const fixture = mount({ records: [], autoOpen: true, requireCredential: true });
+
+      expect(byTestId(fixture, "provider-form")).not.toBeNull();
+      await expectNoAxeViolations(host(fixture));
+    });
+
+    it("has no WCAG A/AA axe violations in the inline field-error and submit-error states", async () => {
+      const fixture = mount({
+        records: [],
+        autoOpen: true,
+        requireCredential: true,
+        submitError: "HTTP 502: provider save failed",
+      });
+      const component = fixture.componentInstance;
+      component.formId.set("BAD ID");
+      component.formLabel.set("Custom");
+      component.formBaseUrl.set("http://insecure.example.com/v1");
+      component.formModels.set("model-a");
+      fixture.detectChanges();
+
+      (byTestId(fixture, "provider-form") as HTMLFormElement).dispatchEvent(
+        new Event("submit", { bubbles: true, cancelable: true }),
+      );
+      fixture.detectChanges();
+
+      expect(byTestId(fixture, "provider-submit-error")).not.toBeNull();
+      expect(byTestId(fixture, "provider-form-id")?.getAttribute("aria-invalid")).toBe(
+        "true",
+      );
+      expect(byTestId(fixture, "provider-form-base-url")?.getAttribute("aria-invalid")).toBe(
+        "true",
+      );
+      expect(byTestId(fixture, "provider-form-credential")?.getAttribute("aria-invalid")).toBe(
+        "true",
+      );
+      await expectNoAxeViolations(host(fixture));
+    });
+
+    it("has no WCAG A/AA axe violations for the removal confirmation dialog", async () => {
+      const removal: HarnessProviderRemovalResult = {
+        deleted: true,
+        providerId: "custom-openai",
+        sessionsPinned: [
+          { sessionId: "sess-1", title: "Chat one", model: "model-a" },
+        ],
+      };
+      const fixture = mount({
+        records: [record({ id: "custom-openai" })],
+        removal,
+      });
+
+      expect(byTestId(fixture, "provider-remove-confirm")).not.toBeNull();
+      await expectNoAxeViolations(host(fixture));
     });
   });
 });

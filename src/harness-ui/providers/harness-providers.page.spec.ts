@@ -8,6 +8,7 @@ import {
   type HarnessProvidersBudget,
 } from "@decaf-ts/for-angular/harness-ui";
 import en from "../../lib/i18n/data/en.json";
+import { expectNoAxeViolations } from "../testing/harness-ui-testing";
 
 function resolve(source: unknown, path: string): string {
   return path.split(".").reduce<unknown>(
@@ -603,5 +604,150 @@ describe("HarnessProvidersPage", () => {
     button.click();
 
     expect(emitted).toBe(1);
+  });
+
+  // -------------------------------------------------------------------------
+  // N10: catalog-only vs user-configured provider health semantics.
+  // -------------------------------------------------------------------------
+
+  function healthBadges(
+    fixture: ComponentFixture<HarnessProvidersPage>,
+  ): HTMLElement[] {
+    return Array.from(
+      root(fixture).querySelectorAll('[data-testid="provider-health"]'),
+    ) as HTMLElement[];
+  }
+
+  function providerRecord(
+    id: string,
+    overrides: Record<string, unknown> = {},
+  ): Record<string, unknown> {
+    return {
+      id,
+      label: id,
+      baseUrl: "https://api.example.com/v1",
+      models: ["model-a"],
+      defaultModel: "model-a",
+      enabled: true,
+      hasCredential: true,
+      createdAt: 1,
+      updatedAt: 1,
+      ...overrides,
+    };
+  }
+
+  it("renders catalog-only providers as Catalog · not configured and never Connected", () => {
+    const fixture = mount({ catalog: BUDGET_CATALOG });
+
+    const badges = healthBadges(fixture);
+    expect(badges).toHaveLength(3);
+    for (const badge of badges) {
+      expect(badge.getAttribute("data-state")).toBe("catalog");
+      expect(normalize(badge.textContent)).toBe(
+        resolve(en, "harness.ai.providers.health.catalog"),
+      );
+      expect(normalize(badge.textContent)).toBe("Catalog · not configured");
+    }
+    const text = normalize(root(fixture).textContent);
+    expect(text).not.toContain(resolve(en, "harness.ai.providers.health.connected"));
+  });
+
+  it("reports configured, disabled and catalog-only providers with distinct health states", () => {
+    const fixture = mount({
+      catalog: BUDGET_CATALOG,
+      providerManagement: true,
+      providerRecords: [
+        providerRecord("openai", { label: "OpenAI" }),
+        providerRecord("deepseek", {
+          label: "DeepSeek",
+          enabled: false,
+        }),
+      ],
+      providerDefault: {
+        provider: "openai",
+        model: "gpt-4o",
+        updatedAt: 1,
+      },
+    });
+
+    const badgeFor = (id: string) =>
+      root(fixture).querySelector(
+        `[data-testid="provider-${id}"] [data-testid="provider-health"]`,
+      ) as HTMLElement;
+
+    expect(badgeFor("openai").getAttribute("data-state")).toBe("connected");
+    expect(normalize(badgeFor("openai").textContent)).toBe(
+      resolve(en, "harness.ai.providers.health.connected"),
+    );
+
+    expect(badgeFor("anthropic").getAttribute("data-state")).toBe("catalog");
+    expect(normalize(badgeFor("anthropic").textContent)).toBe(
+      resolve(en, "harness.ai.providers.health.catalog"),
+    );
+
+    expect(badgeFor("deepseek").getAttribute("data-state")).toBe(
+      "unavailable",
+    );
+    expect(normalize(badgeFor("deepseek").textContent)).toBe(
+      resolve(en, "harness.ai.providers.health.unavailable"),
+    );
+  });
+
+  it("uses the User-configured providers heading and empty hint in the manager", () => {
+    const fixture = mount({
+      catalog: BUDGET_CATALOG,
+      providerManagement: true,
+      providerRecords: [],
+    });
+    const manager = root(fixture).querySelector(
+      '[data-testid="provider-manager"]',
+    ) as HTMLElement;
+
+    expect(manager).not.toBeNull();
+    expect(resolve(en, "harness.ai.providers.manageTitle")).toBe(
+      "User-configured providers",
+    );
+    expect(normalize(manager.querySelector(".hpm__title")?.textContent)).toBe(
+      resolve(en, "harness.ai.providers.manageTitle"),
+    );
+    expect(
+      normalize(
+        manager.querySelector('[data-testid="provider-empty"]')?.textContent,
+      ),
+    ).toBe(resolve(en, "harness.ai.providers.emptyRecords"));
+    const hint = manager.querySelector(
+      '[data-testid="provider-empty-hint"]',
+    ) as HTMLElement | null;
+    expect(hint).not.toBeNull();
+    expect(normalize(hint?.textContent)).toBe(
+      resolve(en, "harness.ai.providers.emptyRecordsHint"),
+    );
+  });
+
+  describe("accessibility (SAA-4664)", () => {
+    it("has no WCAG A/AA axe violations in the empty state", async () => {
+      const fixture = mount({
+        catalog: null,
+        providerManagement: true,
+        providerRecords: [],
+      });
+
+      expect(root(fixture).querySelector(".harness-ai-empty")).not.toBeNull();
+      await expectNoAxeViolations(root(fixture));
+    });
+
+    it("has no WCAG A/AA axe violations in the catalog-only state", async () => {
+      const fixture = mount({
+        catalog: MERGED_CATALOG,
+        providerManagement: true,
+        providerRecords: [],
+      });
+
+      expect(cards(fixture)).toHaveLength(2);
+      expect(
+        root(fixture).querySelector('[data-testid="provider-empty"]'),
+      ).not.toBeNull();
+      await expectNoAxeViolations(root(fixture));
+    });
   });
 });

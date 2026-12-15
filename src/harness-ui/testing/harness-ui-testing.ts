@@ -920,7 +920,7 @@ export function createFakeHarnessApi(
     updateProject: jest.fn(() => of(projectView({ id: "p1", name: "Project", key: "PRJ" }))),
     workspaces: jest.fn(() => of([])),
     createWorkspace: jest.fn(() =>
-      of({ workspace: workspaceView(), created: true })
+      of({ workspace: workspaceView({ workspaceId: "workspace-1" }), created: true })
     ),
     workspacePickerList: jest.fn(() =>
       of({ path: "/tmp", entries: [], truncated: false })
