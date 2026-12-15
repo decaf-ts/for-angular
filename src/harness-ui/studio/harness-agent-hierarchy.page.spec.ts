@@ -99,7 +99,12 @@ function node(
   agentProfileId: string,
   overrides: Partial<AgentHierarchyNodeView> = {}
 ): AgentHierarchyNodeView {
-  return agentHierarchyNodeView({ id, hierarchyId, agentProfileId, ...overrides });
+  return agentHierarchyNodeView({
+    id,
+    hierarchyId,
+    agentProfileId,
+    ...overrides,
+  });
 }
 
 function twoLevelHierarchy(): AgentHierarchyView {
@@ -177,6 +182,19 @@ describe('HarnessAgentHierarchyPage', () => {
     return harnessRoot(fixture).querySelector(
       `[data-testid="hierarchy-node-${action}"][data-node-id="${nodeId}"]`
     ) as HTMLButtonElement;
+  }
+
+  function editNode(fixture: ComponentFixture<HarnessAgentHierarchyPage>, nodeId: string): HTMLElement {
+    const element = harnessRoot(fixture).querySelector(
+      `[data-testid="hierarchy-node"][data-node-id="${nodeId}"]`
+    ) as HTMLElement | null;
+    if (!element) throw new Error(`Missing hierarchy node ${nodeId}`);
+    return element;
+  }
+
+  async function selectEditNode(fixture: ComponentFixture<HarnessAgentHierarchyPage>, nodeId: string): Promise<void> {
+    editNode(fixture, nodeId).click();
+    await settleFixture(fixture);
   }
 
   function installHierarchy(
@@ -416,6 +434,7 @@ describe('HarnessAgentHierarchyPage', () => {
 
     api.reorderHierarchyNodes.mockReturnValue(of(view));
 
+    await selectEditNode(fixture, 'n-alpha');
     nodeButton(fixture, 'down', 'n-alpha').click();
     await settleFixture(fixture);
 
@@ -425,6 +444,7 @@ describe('HarnessAgentHierarchyPage', () => {
       nodeIds: ['n-beta', 'n-alpha'],
     });
 
+    await selectEditNode(fixture, 'n-beta');
     nodeButton(fixture, 'up', 'n-beta').click();
     await settleFixture(fixture);
 
@@ -442,6 +462,7 @@ describe('HarnessAgentHierarchyPage', () => {
     const fixture = mount();
     await settleFixture(fixture);
 
+    await selectEditNode(fixture, 'n-alpha');
     nodeButton(fixture, 'instructions', 'n-alpha').click();
     await settleFixture(fixture);
 
@@ -512,6 +533,7 @@ describe('HarnessAgentHierarchyPage', () => {
     const fixture = mount();
     await settleFixture(fixture);
 
+    await selectEditNode(fixture, 'n-alpha');
     nodeButton(fixture, 'remove', 'n-alpha').click();
     await settleFixture(fixture);
 
@@ -582,6 +604,78 @@ describe('HarnessAgentHierarchyPage', () => {
     expect(normalizeText(byTestId(fixture, 'hierarchy-error')?.textContent)).toBe('invalid');
   });
 
+  it('renders the editable hierarchy as a node/edge graph with side-panel selection (SAA-4568)', async () => {
+    const view = twoLevelHierarchy();
+    installHierarchy(view);
+
+    const fixture = mount();
+    await settleFixture(fixture);
+
+    expect(byTestId(fixture, 'hierarchy-graph')).not.toBeNull();
+    const edges = allByTestId(fixture, 'hierarchy-edge');
+    expect(edges.map((edge) => [edge.dataset['from'], edge.dataset['to']])).toEqual([
+      ['n-root', 'n-alpha'],
+      ['n-root', 'n-beta'],
+    ]);
+    for (const edge of edges) {
+      const path = edge.getAttribute('d') ?? '';
+      expect(path).toMatch(/^M\s/);
+      expect(path).toContain('C');
+    }
+
+    const nodes = allByTestId(fixture, 'hierarchy-node');
+    expect(nodes.map((entry) => [entry.getAttribute('data-node-id'), entry.getAttribute('data-depth')])).toEqual([
+      ['n-root', '0'],
+      ['n-alpha', '1'],
+      ['n-beta', '1'],
+    ]);
+
+    // The root is selected by default and its actions live in the side panel.
+    expect(nodes[0].getAttribute('aria-selected')).toBe('true');
+    expect(nodes[1].getAttribute('aria-selected')).toBe('false');
+    expect(nodes[2].getAttribute('aria-selected')).toBe('false');
+    const panel = byTestId(fixture, 'hierarchy-node-panel')!;
+    expect(panel).not.toBeNull();
+    expect(normalizeText(panel.textContent)).toContain('Orchestrator');
+    expect(panel.querySelector('[data-testid="hierarchy-node-up"]')).toBeNull();
+    expect(panel.querySelector('[data-testid="hierarchy-node-down"]')).toBeNull();
+    expect(panel.querySelector('[data-testid="hierarchy-node-remove"]')).toBeNull();
+    expect(panel.querySelector('[data-testid="hierarchy-node-instructions"]')).not.toBeNull();
+
+    // Clicking a child moves the single selection and swaps the panel actions.
+    await selectEditNode(fixture, 'n-alpha');
+    expect(nodes[0].getAttribute('aria-selected')).toBe('false');
+    expect(nodes[1].getAttribute('aria-selected')).toBe('true');
+    expect(nodes[2].getAttribute('aria-selected')).toBe('false');
+    expect(normalizeText(panel.textContent)).toContain('Researcher');
+    expect((panel.querySelector('[data-testid="hierarchy-node-up"]') as HTMLButtonElement).disabled).toBe(true);
+    expect((panel.querySelector('[data-testid="hierarchy-node-down"]') as HTMLButtonElement).disabled).toBe(false);
+    expect(panel.querySelector('[data-testid="hierarchy-node-remove"]')).not.toBeNull();
+
+    // Enter selects another card and completes it; Space selects a card too
+    // and cancels the default scroll behavior.
+    nodes[2].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await settleFixture(fixture);
+    expect(nodes[2].getAttribute('aria-selected')).toBe('true');
+    expect(nodes[1].getAttribute('aria-selected')).toBe('false');
+    expect(normalizeText(panel.textContent)).toContain('Writer');
+    expect((panel.querySelector('[data-testid="hierarchy-node-up"]') as HTMLButtonElement).disabled).toBe(false);
+    expect((panel.querySelector('[data-testid="hierarchy-node-down"]') as HTMLButtonElement).disabled).toBe(true);
+
+    const spaceEvent = new KeyboardEvent('keydown', {
+      key: ' ',
+      bubbles: true,
+      cancelable: true,
+    });
+    nodes[0].dispatchEvent(spaceEvent);
+    await settleFixture(fixture);
+    expect(spaceEvent.defaultPrevented).toBe(true);
+    expect(nodes[0].getAttribute('aria-selected')).toBe('true');
+    expect(nodes[2].getAttribute('aria-selected')).toBe('false');
+    expect(nodes.filter((entry) => entry.getAttribute('aria-selected') === 'true')).toHaveLength(1);
+    expect(normalizeText(panel.textContent)).toContain('Orchestrator');
+  });
+
   it('renders the resolved tree with depths and links the run to the hierarchy id', async () => {
     const view = twoLevelHierarchy();
     const resolved = resolvedAgentHierarchy({
@@ -633,6 +727,126 @@ describe('HarnessAgentHierarchyPage', () => {
 
     const run = byTestId(fixture, 'hierarchy-run') as HTMLAnchorElement;
     expect(run.getAttribute('href')).toBe(`/studio/team-run?hierarchy=${view.id}`);
+  });
+
+  it('renders the resolved hierarchy as a node/edge graph with selectable cards and a detail panel (SAA-4568)', async () => {
+    const view = twoLevelHierarchy();
+    const resolved = resolvedAgentHierarchy({
+      hierarchyId: view.id,
+      rootAgentId: 'agent-root',
+      name: view.name,
+      root: resolvedHierarchyNode({
+        nodeId: 'n-root',
+        agentProfileId: 'agent-root',
+        name: 'Orchestrator',
+        depth: 0,
+        children: [
+          resolvedHierarchyNode({
+            nodeId: 'n-alpha',
+            agentProfileId: 'agent-alpha',
+            name: 'Researcher',
+            depth: 1,
+            order: 0,
+            instructions: 'Always cite sources.',
+          }),
+          resolvedHierarchyNode({
+            nodeId: 'n-beta',
+            agentProfileId: 'agent-beta',
+            name: 'Writer',
+            depth: 1,
+            order: 1,
+            children: [
+              resolvedHierarchyNode({
+                nodeId: 'n-gamma',
+                agentProfileId: 'agent-gamma',
+                name: 'Reviewer',
+                depth: 2,
+                order: 0,
+              }),
+            ],
+          }),
+        ],
+      }),
+    });
+    installHierarchy(view, resolved);
+
+    const fixture = mount();
+    await settleFixture(fixture);
+
+    expect(byTestId(fixture, 'hierarchy-resolved-graph')).not.toBeNull();
+    const edges = allByTestId(fixture, 'hierarchy-resolved-edge');
+    expect(edges.map((edge) => [edge.dataset['from'], edge.dataset['to']])).toEqual([
+      ['n-root', 'n-alpha'],
+      ['n-root', 'n-beta'],
+      ['n-beta', 'n-gamma'],
+    ]);
+    expect(edges.every((edge) => edge.getAttribute('d')?.startsWith('M '))).toBe(true);
+
+    const cards = allByTestId(fixture, 'hierarchy-resolved-node');
+    expect(cards).toHaveLength(4);
+    const alpha = cards.find((card) => card.getAttribute('data-node-id') === 'n-alpha')!;
+    expect(normalizeText(alpha.textContent)).toContain('Researcher');
+    expect(normalizeText(alpha.textContent)).toContain('mock-model');
+    expect(normalizeText(alpha.textContent)).toContain('Always cite sources.');
+
+    // Resolving defaults the detail panel to the root card.
+    const root = cards.find((card) => card.getAttribute('data-node-id') === 'n-root')!;
+    expect(root.getAttribute('aria-selected')).toBe('true');
+    expect(normalizeText(byTestId(fixture, 'hierarchy-resolved-detail')!.textContent)).toContain('Orchestrator');
+
+    alpha.click();
+    await settleFixture(fixture);
+
+    expect(alpha.getAttribute('aria-selected')).toBe('true');
+    expect(alpha.getAttribute('tabindex')).toBe('0');
+    expect(normalizeText(byTestId(fixture, 'hierarchy-resolved-detail')!.textContent)).toContain('Researcher');
+    expect(cards.filter((card) => card.getAttribute('aria-selected') === 'true')).toHaveLength(1);
+
+    // Enter selects a different card and moves the single selection.
+    const gamma = cards.find((card) => card.getAttribute('data-node-id') === 'n-gamma')!;
+    gamma.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await settleFixture(fixture);
+
+    expect(gamma.getAttribute('aria-selected')).toBe('true');
+    expect(alpha.getAttribute('aria-selected')).toBe('false');
+    expect(normalizeText(byTestId(fixture, 'hierarchy-resolved-detail')!.textContent)).toContain('Reviewer');
+
+    // Space selects a non-selected card too, moving the single selection to
+    // it, and the handler cancels the default so the page does not scroll.
+    const beta = cards.find((card) => card.getAttribute('data-node-id') === 'n-beta')!;
+    const spaceEvent = new KeyboardEvent('keydown', {
+      key: ' ',
+      bubbles: true,
+      cancelable: true,
+    });
+    beta.dispatchEvent(spaceEvent);
+    await settleFixture(fixture);
+
+    expect(beta.getAttribute('aria-selected')).toBe('true');
+    expect(gamma.getAttribute('aria-selected')).toBe('false');
+    expect(cards.filter((card) => card.getAttribute('aria-selected') === 'true')).toHaveLength(1);
+    expect(normalizeText(byTestId(fixture, 'hierarchy-resolved-detail')!.textContent)).toContain('Writer');
+    expect(spaceEvent.defaultPrevented).toBe(true);
+  });
+
+  it('makes the graph region and the page itself scrollable (SAA-4568)', async () => {
+    const view = twoLevelHierarchy();
+    installHierarchy(view);
+
+    const fixture = mount();
+    await settleFixture(fixture);
+
+    const scroll = harnessRoot(fixture).querySelector('.harness-hierarchy__graphscroll') as HTMLElement;
+    expect(scroll).not.toBeNull();
+    expect(scroll.getAttribute('role')).toBe('region');
+    expect(scroll.getAttribute('tabindex')).toBe('0');
+
+    const css = componentStyles(HIERARCHY_SOURCE);
+    const hostBlock = cssRuleBodies(css, ':host')[0] ?? '';
+    expect(hostBlock).toMatch(/overflow-y:\s*auto/);
+    const graphScroll = cssRuleBodies(css, '.harness-hierarchy__graphscroll')[0] ?? '';
+    expect(graphScroll).toMatch(/overflow:\s*auto/);
+    expect(graphScroll).toMatch(/max-height:\s*\d+rem/);
   });
 
   it('keeps dark-theme primary buttons at >=4.5:1 (SAA-3702 D1)', async () => {

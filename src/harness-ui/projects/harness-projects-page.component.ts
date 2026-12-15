@@ -452,6 +452,7 @@ type EditorMode = 'idle' | 'create' | 'edit';
           >
             <form
               class="harness-projects__form"
+              data-testid="project-form"
               [formGroup]="form"
               (ngSubmit)="save()"
               [attr.aria-label]="
@@ -472,6 +473,7 @@ type EditorMode = 'idle' | 'create' | 'edit';
                   #projectNameInput
                   id="project-name"
                   type="text"
+                  data-testid="project-form-name"
                   formControlName="name"
                   maxlength="160"
                   required
@@ -480,12 +482,12 @@ type EditorMode = 'idle' | 'create' | 'edit';
 
               <label class="harness-projects__field" for="project-key">
                 <span>{{ 'harness.projects.field.key' | translate }}</span>
-                <input id="project-key" type="text" formControlName="key" maxlength="40" required />
+                <input id="project-key" type="text" data-testid="project-form-key" formControlName="key" maxlength="40" required />
               </label>
 
               <label class="harness-projects__field harness-projects__field--wide" for="project-description">
                 <span>{{ 'harness.projects.field.description' | translate }}</span>
-                <textarea id="project-description" formControlName="description" rows="4"></textarea>
+                <textarea id="project-description" data-testid="project-form-description" formControlName="description" rows="4"></textarea>
               </label>
 
               <div class="harness-projects__field">
@@ -500,12 +502,12 @@ type EditorMode = 'idle' | 'create' | 'edit';
 
               <label class="harness-projects__field" for="project-branch">
                 <span>{{ 'harness.projects.field.branch' | translate }}</span>
-                <input id="project-branch" type="text" formControlName="defaultBranch" maxlength="240" />
+                <input id="project-branch" type="text" data-testid="project-form-branch" formControlName="defaultBranch" maxlength="240" />
               </label>
 
               <label class="harness-projects__field" for="project-visibility">
                 <span>{{ 'harness.projects.field.visibility' | translate }}</span>
-                <select id="project-visibility" formControlName="visibility">
+                <select id="project-visibility" data-testid="project-form-visibility" formControlName="visibility">
                   <option value="private">{{ 'harness.projects.visibility.private' | translate }}</option>
                   <option value="team">{{ 'harness.projects.visibility.team' | translate }}</option>
                   <option value="public">{{ 'harness.projects.visibility.public' | translate }}</option>
@@ -546,12 +548,13 @@ type EditorMode = 'idle' | 'create' | 'edit';
               }
 
               <div class="harness-projects__form-actions">
-                <button type="submit" class="harness-projects__button" [disabled]="form.invalid || saving()">
+                <button type="submit" class="harness-projects__button" data-testid="project-form-save" [disabled]="form.invalid || saving()">
                   {{ 'harness.common.save' | translate }}
                 </button>
                 <button
                   type="button"
                   class="harness-projects__button harness-projects__button--ghost"
+                  data-testid="project-form-cancel"
                   [disabled]="saving()"
                   (click)="cancel()"
                 >

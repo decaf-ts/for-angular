@@ -11,10 +11,15 @@ import { TestBed } from '@angular/core/testing';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { provideRouter } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { provideTestEngine } from '../../../../tests/TestEngine';
 import { Model } from '@decaf-ts/decorator-validation';
+import type { Constructor } from '@decaf-ts/decoration';
+import { DecorationKeys, Metadata } from '@decaf-ts/decoration';
+import { DBKeys } from '@decaf-ts/db-decorators';
+import { UIKeys } from '@decaf-ts/ui-decorators';
 import { DcfModelBuilderComponent } from './model-builder.component';
+import { ModelBuilderBlacklist } from './theme';
 import { DcfCardComponent } from '../../card/card.component';
 import { DcfCrudFieldComponent } from '../../crud-field/crud-field.component';
 import { DcfCrudFormComponent } from '../../crud-form/crud-form.component';
@@ -192,6 +197,246 @@ describe('DcfModelBuilderComponent — property reordering', () => {
     builder.handlePropertyField(0, 'layout', 'orderNum', 7);
     builder.buildModel();
     expect(uiOrderOf(builder.builtModel() as Model, first)).toBe(7);
+  });
+
+  it('P1: selecting a primary key deselects every other property (one pk per model)', () => {
+    const builder = builderWithExampleProperties();
+    expect(builder.properties().some((p) => p.primaryKey)).toBe(true);
+
+    // checking the second property moves the pk flag off the first one
+    builder.handlePrimaryKeyChange(1, true);
+    expect(builder.properties().map((p) => p.primaryKey)).toEqual(builder.properties().map((_, i) => i === 1));
+
+    // unchecking leaves the rest untouched
+    builder.handlePrimaryKeyChange(1, false);
+    expect(builder.properties().some((p) => p.primaryKey)).toBe(false);
+  });
+
+  it('P2: building without any primary key fails and does not build', () => {
+    const builder = builderWithExampleProperties();
+    builder.properties.update((props) => props.map((prop) => ({ ...prop, primaryKey: false })));
+    const emitted: Record<string, unknown>[] = [];
+    builder.structuredOutputChange.subscribe((value) => emitted.push(value));
+
+    builder.buildModel();
+
+    expect(builder.buildError()).toBeTruthy();
+    expect(builder.builtModel()).toBeNull();
+    expect(emitted).toEqual([]);
+  });
+
+  it('P3: a built model carries the pk decorator on the flagged property', () => {
+    const builder = builderWithExampleProperties();
+    // move the pk from the example's `id` to `username`, then build
+    builder.handlePrimaryKeyChange(1, true);
+    builder.buildModel();
+
+    const model = builder.builtModel() as Model;
+    expect(model).toBeTruthy();
+    const pkMeta = Metadata.get(model.constructor as unknown as Constructor, Metadata.key(DBKeys.ID, 'username'));
+    expect(pkMeta).toBeTruthy();
+  });
+
+  it('D1: default values land on the built instance with per-type coercion', () => {
+    const builder = builderWithExampleProperties();
+    // example order: id(0), username(1), email(2), age(3), ... createdAt(7)
+    builder.handleDefaultValue(1, 'guest'); // string stays raw
+    builder.handleDefaultValue(3, '42'); // number input arrives as a string and coerces
+    builder.handleDefaultValue(7, '2024-01-15'); // date parses into a real Date
+    builder.buildModel();
+
+    const model = builder.builtModel() as Model & Record<string, unknown>;
+    expect(model).toBeTruthy();
+    expect(model['username']).toBe('guest');
+    expect(model['age']).toBe(42);
+    expect(model['createdAt']).toBeInstanceOf(Date);
+    expect((model['createdAt'] as Date).getFullYear()).toBe(2024);
+    // the generated class keeps the model name
+    expect(model.constructor.name).toBe('User');
+  });
+
+  it('D2: an invalid number default fails the build with a localized error', () => {
+    const builder = builderWithExampleProperties();
+    builder.handleDefaultValue(3, 'not-a-number');
+    const emitted: Record<string, unknown>[] = [];
+    builder.structuredOutputChange.subscribe((value) => emitted.push(value));
+
+    builder.buildModel();
+
+    expect(builder.buildError()).toBeTruthy();
+    expect(builder.builtModel()).toBeNull();
+    expect(emitted).toEqual([]);
+  });
+
+  it('D3: a boolean default lands as a real boolean and a non-boolean default fails', () => {
+    const builder = builderWithExampleProperties();
+    builder.handlePropertyType(6, 'boolean'); // avatar becomes boolean
+    builder.handleDefaultValue(6, 'true'); // select speaks in strings
+    builder.buildModel();
+    expect((builder.builtModel() as Model & Record<string, unknown>)['avatar']).toBe(true);
+
+    builder.properties.update((props) =>
+      props.map((prop, i) => (i === 6 ? { ...prop, defaultValue: 'x' as unknown as boolean } : prop))
+    );
+    builder.buildModel();
+    expect(builder.buildError()).toBeTruthy();
+    expect(builder.builtModel()).toBeNull();
+  });
+
+  /**
+   * Reads one property's UI reflect bucket from the built model constructor.
+   */
+  function uiPropMetadata(model: Model, propName: string, decoratorKey: string): unknown {
+    return Metadata.get(
+      model.constructor as unknown as Constructor,
+      Metadata.key(UIKeys.REFLECT, DecorationKeys.PROPERTIES, propName, decoratorKey)
+    );
+  }
+
+  it('T1: toggling uielement off yields a built model without uielement metadata and resets hideOn', () => {
+    const builder = builderWithExampleProperties();
+    builder.toggleExpanded(1);
+    builder.handleUiElementToggle(1, false); // username: uielement off
+    builder.buildModel();
+
+    const model = builder.builtModel() as Model;
+    expect(model).toBeTruthy();
+    expect(uiPropMetadata(model, 'username', 'uielement')).toBeUndefined();
+    // uielement stays on the untouched property
+    expect(uiPropMetadata(model, 'id', 'uielement')).toBeTruthy();
+    // toggling off reset the hide-on operations of that property
+    expect(builder.properties().find((p) => p.name === 'username')?.layout.hideOn).toEqual([]);
+  });
+
+  it('T2: a filled description decorates the property and an empty one clears it', () => {
+    const builder = builderWithExampleProperties();
+    builder.handlePropertyDescription(1, 'The login name');
+    builder.buildModel();
+    let model = builder.builtModel() as Model;
+    expect(Metadata.description(model.constructor as unknown as Constructor, 'username' as never)).toBe(
+      'The login name'
+    );
+
+    builder.handlePropertyDescription(1, '');
+    builder.buildModel();
+    model = builder.builtModel() as Model;
+    expect(Metadata.description(model.constructor as unknown as Constructor, 'username' as never)).toBeUndefined();
+  });
+
+  it('T3: renaming a property sweeps the old name metadata out of the built model', () => {
+    const builder = builderWithExampleProperties();
+    builder.handlePropertyName(1, 'loginName'); // username -> loginName
+    builder.buildModel();
+
+    const model = builder.builtModel() as Model;
+    expect(model).toBeTruthy();
+    const uiBucket = Metadata.get(
+      model.constructor as unknown as Constructor,
+      Metadata.key(UIKeys.REFLECT, DecorationKeys.PROPERTIES)
+    ) as Record<string, unknown> | undefined;
+    expect(uiBucket).toBeTruthy();
+    expect(uiBucket!['username']).toBeUndefined();
+    expect(uiBucket!['loginName']).toBeTruthy();
+  });
+
+  it('T4: the uilayoutprop toggle applies or clears the decorator metadata', () => {
+    const builder = builderWithExampleProperties();
+    builder.handleUiLayoutPropToggle(1, false);
+    builder.buildModel();
+    let model = builder.builtModel() as Model;
+    expect(uiPropMetadata(model, 'username', 'uilayoutprop')).toBeUndefined();
+
+    builder.handleUiLayoutPropToggle(1, true);
+    builder.buildModel();
+    model = builder.builtModel() as Model;
+    expect(uiPropMetadata(model, 'username', 'uilayoutprop')).toBeTruthy();
+  });
+
+  it('T5: the uilistprop toggle applies the slot name and extra props, or clears them', () => {
+    const builder = builderWithExampleProperties();
+    builder.handleUiListPropToggle(1, false);
+    builder.buildModel();
+    let model = builder.builtModel() as Model;
+    expect(uiPropMetadata(model, 'username', 'uilistprop')).toBeUndefined();
+
+    builder.handleUiListPropToggle(1, true);
+    builder.handleUiListPropProps(1, { custom: 'slot' });
+    builder.buildModel();
+    model = builder.builtModel() as Model;
+    const listProp = uiPropMetadata(model, 'username', 'uilistprop') as {
+      name?: string;
+      props?: Record<string, unknown>;
+    };
+    expect(listProp).toBeTruthy();
+    expect(listProp.name).toBe('title'); // the select slot feeds the decorator name
+    expect(listProp.props).toEqual({ custom: 'slot' });
+  });
+
+  it('M1: the hasUilayout toggle applies or clears the class uilayout metadata', () => {
+    const builder = builderWithExampleProperties(); // example sets hasUilayout: true
+    builder.buildModel();
+    let model = builder.builtModel() as Model;
+    expect(
+      Metadata.get(model.constructor as unknown as Constructor, Metadata.key(UIKeys.REFLECT, 'uilayout'))
+    ).toBeTruthy();
+
+    builder.handleModelConfigToggle('hasUilayout', false);
+    builder.buildModel();
+    model = builder.builtModel() as Model;
+    expect(
+      Metadata.get(model.constructor as unknown as Constructor, Metadata.key(UIKeys.REFLECT, 'uilayout'))
+    ).toBeUndefined();
+  });
+
+  it('M2: the flavour input registers the flavour on the built class', () => {
+    const fixture = TestBed.createComponent(DcfModelBuilderComponent);
+    fixture.componentRef.setInput('flavour', 'ram');
+    const builder = fixture.componentInstance;
+    builder.loadExample();
+    builder.buildModel();
+
+    expect(Metadata.flavourOf((builder.builtModel() as Model).constructor as unknown as Constructor)).toBe('ram');
+  });
+
+  it('M3: the blacklist input hides its builder sections but keeps the translated labels', async () => {
+    const fixture = TestBed.createComponent(DcfModelBuilderComponent);
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', libEn);
+    translate.use('en');
+    fixture.componentRef.setInput('blacklist', [ModelBuilderBlacklist.UILAYOUT, ModelBuilderBlacklist.UIELEMENT]);
+    fixture.componentInstance.loadExample();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    fixture.componentInstance.toggleExpanded(0);
+    fixture.detectChanges();
+
+    // hidden sections stay in the DOM with their translated labels intact
+    const boxes = Array.from(fixture.nativeElement.querySelectorAll('ngx-decaf-checkbox')) as (HTMLElement & {
+      hidden: boolean;
+    })[];
+    const hiddenBoxes = boxes.filter((b) => b.hidden);
+    expect(hiddenBoxes.length).toBeGreaterThan(0);
+    const hiddenLabels = hiddenBoxes.map((b) => (b.textContent ?? '').trim());
+    expect(hiddenLabels.join(' ')).toContain('Uielement');
+    expect(hiddenLabels.join(' ')).toContain('Uilayout');
+  });
+
+  it('M4: the build button lists the build errors while the model is not buildable', () => {
+    const fixture = TestBed.createComponent(DcfModelBuilderComponent);
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', libEn);
+    translate.use('en');
+    const builder = fixture.componentInstance;
+    builder.loadExample();
+    builder.modelConfig.update((cfg) => ({ ...cfg, name: '' }));
+    builder.properties.update((props) => props.map((p) => ({ ...p, primaryKey: false })));
+    fixture.detectChanges();
+
+    const spans = Array.from(fixture.nativeElement.querySelectorAll('button span')) as HTMLElement[];
+    const label = spans.map((s) => (s.textContent ?? '').trim()).find((text) => text.length > 20);
+    expect(label).toContain('Model name is required');
+    expect(label).toContain('primary key');
   });
 
   describe('DcfModelBuilderComponent — S7 a11y contract', () => {

@@ -3,9 +3,23 @@
  * @description Theme and type definitions for the model builder component.
  * @summary Holds the {@link IModelBuilderTheme} class-slot contract, the builder configuration
  * interfaces ({@link PropertyConfig}, {@link ModelConfig} and their nested shapes), the
- * component/input-type catalogs and the config factory helpers used by
- * {@link DcfModelBuilderComponent}.
+ * component/input-type catalogs, the decorator-metadata cleanup helpers and the config factory
+ * helpers used by {@link DcfModelBuilderComponent}.
  */
+
+import { apply, DecorationKeys, Metadata, metadata, propMetadata } from '@decaf-ts/decoration';
+import type { Constructor } from '@decaf-ts/decoration';
+import {
+  hideOn,
+  UIKeys,
+  uichild,
+  uielement,
+  uilayout,
+  uilayoutprop,
+  uilistmodel,
+  uilistprop,
+  uiorder,
+} from '@decaf-ts/ui-decorators';
 
 /**
  * @description Primitive data types a builder property can carry.
@@ -121,6 +135,13 @@ export interface ValidatorConfig {
  */
 export interface UIElementConfig {
   /**
+   * @description Whether the property carries the `@uielement` decorator.
+   * @summary Toggled in the advanced panel; switching it off clears the decorator metadata and
+   * resets the hide-on operations. `undefined` reads as on (legacy configurations).
+   */
+  uielement?: boolean;
+
+  /**
    * @description Selected component tag (see {@link ComponentTag}).
    */
   tag: string;
@@ -159,6 +180,26 @@ export interface UIElementConfig {
    * @description Raw `value:label` option list for select/radio elements.
    */
   options: string;
+
+  /**
+   * @description Whether the property carries the optional `@uilayoutprop` decorator.
+   * @summary Toggled in the advanced panel; the column/row values keep living in
+   * {@link UILayoutConfig}. Switching it off clears the decorator metadata.
+   */
+  uilayoutprop?: boolean;
+
+  /**
+   * @description Whether the property carries the optional `@uilistprop` decorator.
+   * @summary The list item slot name comes from the {@link PropertyConfig.listProp} select;
+   * extra props live in {@link UIElementConfig.uilistpropProps}. Switching it off clears the
+   * decorator metadata.
+   */
+  uilistpropOn?: boolean;
+
+  /**
+   * @description Extra props forwarded to the `@uilistprop` decorator when enabled.
+   */
+  uilistpropProps?: Record<string, unknown>;
 }
 
 /**
@@ -210,6 +251,26 @@ export interface PropertyConfig {
    * @description Primitive data type of the property.
    */
   type: PropType;
+
+  /**
+   * @description Whether the property is the model's single primary key.
+   * @summary A model carries at most one primary key: selecting one property clears the flag
+   * from every other (`deselectPrimaryKeys` semantics), and `canBuild` requires at least one.
+   */
+  primaryKey: boolean;
+
+  /**
+   * @description Optional default value assigned to every built instance.
+   * @summary Kept raw (as the typed input provides it); the build step coerces and validates
+   * it per {@link PropertyConfig.type} — invalid values fail the build.
+   */
+  defaultValue?: string | number | boolean;
+
+  /**
+   * @description Optional property description carried by the `description()` decorator.
+   * @summary An empty description clears the decorator metadata at build time.
+   */
+  description?: string;
 
   /**
    * @description Validator configuration.
@@ -289,6 +350,41 @@ export const LIST_ITEM_PROPS: ListItemPropOption[] = [
  * @interface ModelConfig
  * @memberOf module:lib/components/builders/model/theme
  */
+/**
+ * @description Sections of the builder that a host can hide through the `blacklist` input.
+ * @summary Keys mirror the decorator names (`uielement.name`, ...) so a host passes the same
+ * strings the metadata carries. Ported from the upstream `ModelBuilderBlacklist` numeric enum
+ * as an `as const` object.
+ *
+ * @const ModelBuilderBlacklist
+ * @type {Record}
+ * @memberOf module:lib/components/builders/model/theme
+ */
+export const ModelBuilderBlacklist = {
+  UILAYOUT: uilayout.name,
+  UILAYOUTPROP: uilayoutprop.name,
+  HIDEON: hideOn.name,
+  UIELEMENT: uielement.name,
+  UILISTMODEL: uilistmodel.name,
+  UILISTPROP: uilistprop.name,
+  UIORDER: uiorder.name,
+  UICHILD: uichild.name,
+} as const;
+
+/**
+ * @description Blacklist key accepted by the `blacklist` input.
+ *
+ * @typedef ModelBuilderBlacklistKey
+ * @memberOf module:lib/components/builders/model/theme
+ */
+export type ModelBuilderBlacklistKey = (typeof ModelBuilderBlacklist)[keyof typeof ModelBuilderBlacklist];
+
+/**
+ * @description Model-level configuration edited by the builder.
+ *
+ * @interface ModelConfig
+ * @memberOf module:lib/components/builders/model/theme
+ */
 export interface ModelConfig {
   /**
    * @description Name of the generated model class.
@@ -304,6 +400,19 @@ export interface ModelConfig {
    * @description Tag handed to the class-level `uimodel` decorator.
    */
   renderTag: string;
+
+  /**
+   * @description Tag handed to the class-level `uilayout` decorator.
+   * @summary Only applied while {@link ModelConfig.hasUilayout} is set; falls back to the
+   * render tag when left empty.
+   */
+  layoutTag: string;
+
+  /**
+   * @description Whether the class-level `uilayout` decorator is applied.
+   * @summary When off the build clears the `uilayout` metadata instead of decorating.
+   */
+  hasUilayout?: boolean;
 
   /**
    * @description Additional props for the selected render component.
@@ -354,6 +463,7 @@ export const DEFAULT_VALIDATORS: ValidatorConfig = {
  * @memberOf module:lib/components/builders/model/theme
  */
 export const DEFAULT_UI: UIElementConfig = {
+  uielement: true,
   tag: 'ngx-decaf-crud-field',
   customTag: '',
   label: '',
@@ -391,9 +501,11 @@ export const DEFAULT_MODEL_CONFIG: ModelConfig = {
   description: '',
   renderTag: 'ngx-decaf-crud-form',
   renderProps: {},
+  layoutTag: 'ngx-decaf-crud-form',
   layoutCols: 1,
   layoutRows: 1,
   listModelTag: '',
+  hasUilayout: false,
 };
 
 /**
@@ -610,17 +722,66 @@ export const HIDE_ON_OPS: HideOnOp[] = ['create', 'read', 'update', 'delete'];
  * @memberOf module:lib/components/builders/model/theme
  * @param {string} [name] - Property name (empty by default).
  * @param {PropType} [type] - Property data type (string by default).
+ * @param {boolean} [primaryKey] - Whether the property is the model primary key (false by default).
  * @return {PropertyConfig} The fresh property configuration.
  */
-export function makeProperty(name = '', type: PropType = 'string'): PropertyConfig {
+export function makeProperty(name = '', type: PropType = 'string', primaryKey = false): PropertyConfig {
   return {
     name,
     type,
+    primaryKey,
     validators: { ...DEFAULT_VALIDATORS },
     ui: { ...DEFAULT_UI, label: name.charAt(0).toUpperCase() + name.slice(1) },
     layout: { ...DEFAULT_LAYOUT },
     expanded: false,
   };
+}
+
+/**
+ * @description Creates a metadata clearer that removes one decorator key from a model or property.
+ * @summary Ported from the upstream model builder: reads the metadata object at the given
+ * location (the UI reflect bucket for the property when no location is given), deletes the
+ * decorator key and rewrites the bucket. Applied through {@link clearMetadata} so it can ride
+ * the `ModelBuilder` decorator pipeline.
+ *
+ * @function clearUiMetadata
+ * @memberOf module:lib/components/builders/model/theme
+ * @param {string} decoratorKey - Metadata key to delete (e.g. `uielement.name`).
+ * @param {string} [metadataLocation] - Explicit metadata location; defaults to the UI reflect
+ * bucket of the property.
+ * @return {Function} The clearer function `(model, prop?) => void`.
+ */
+export function clearUiMetadata(decoratorKey: string, metadataLocation?: string) {
+  return function clearMetadata(model: unknown, prop?: unknown): void {
+    const targetModel =
+      typeof model === 'function' ? model : ((model as { constructor?: Constructor }).constructor ?? model);
+
+    let location = metadataLocation;
+    if (!location) {
+      location = Metadata.key(UIKeys.REFLECT);
+      if (prop) location = Metadata.key(location, DecorationKeys.PROPERTIES, String(prop));
+    }
+    const uiMetadata = Metadata.get(targetModel as Constructor, location);
+    if (!uiMetadata || !(decoratorKey in uiMetadata)) return;
+    delete uiMetadata[decoratorKey];
+    if (prop) propMetadata(location, uiMetadata)(targetModel, prop);
+    else metadata(location, uiMetadata)(targetModel);
+  };
+}
+
+/**
+ * @description Wraps {@link clearUiMetadata} as an applicable decorator.
+ * @summary The `ModelBuilder.decorateClass` / `attr.decorate` pipelines expect decorators, so
+ * the clearer goes through `apply`.
+ *
+ * @function clearMetadata
+ * @memberOf module:lib/components/builders/model/theme
+ * @param {string} decoratorKey - Metadata key to delete.
+ * @param {string} [metadataKey] - Explicit metadata location (see {@link clearUiMetadata}).
+ * @return {Function} The applicable decorator.
+ */
+export function clearMetadata(decoratorKey: string, metadataKey?: string) {
+  return apply(clearUiMetadata(decoratorKey, metadataKey));
 }
 
 /**
@@ -807,6 +968,12 @@ export interface IModelBuilderTheme {
   propertyType: string;
 
   /**
+   * @description Primary key badge classes.
+   * @summary Rendered in the property header while {@link PropertyConfig.primaryKey} is set.
+   */
+  propertyPrimaryKey: string;
+
+  /**
    * @description Property component tag classes.
    */
   propertyComponent: string;
@@ -960,6 +1127,8 @@ export const modelBuilderTheme = {
     'flex size-6 shrink-0 items-center justify-center rounded text-gray-500 hover:bg-gray-200 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-gray-200',
   propertyName: 'min-w-0 truncate text-sm font-medium text-gray-900 dark:text-white',
   propertyType: 'rounded bg-gray-200 px-1.5 py-0.5 text-xs text-gray-700 dark:bg-gray-700 dark:text-gray-200',
+  propertyPrimaryKey:
+    'rounded bg-primary-500/15 px-1.5 py-0.5 text-xs font-semibold text-primary-500 dark:bg-primary-500/25 dark:text-primary-400',
   propertyComponent:
     'truncate rounded bg-primary-100 px-1.5 py-0.5 text-xs text-primary-700 dark:bg-primary-500/20 dark:text-primary-300',
   propertyActions: 'ml-auto flex items-center gap-1',

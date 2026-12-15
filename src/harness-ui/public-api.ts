@@ -50,6 +50,7 @@ export type {
   CreateProjectRequest,
   CreateTaskRequest,
   CreateWorkflowRequest,
+  CreateWorkspaceRequest,
   CredentialBindingView,
   CycleReport,
   DecomposeItem,
@@ -95,11 +96,15 @@ export type {
   WorkspaceActivityView,
   WorkspaceActiveSessionView,
   WorkspaceArchiveValue,
+  WorkspaceCreateValue,
   WorkspaceDirectoryEntry,
   WorkspaceDirectoryResult,
   WorkspaceFileEntryType,
+  WorkspaceFileMeta,
   WorkspaceFileText,
   WorkspaceIndexStatus,
+  WorkspacePickerEntry,
+  WorkspacePickerListing,
   WorkspaceSessionActivity,
   WorkspaceSessionActivityState,
   WorkspaceView,
@@ -269,6 +274,11 @@ export {
 export { HarnessWorkspacesPage } from './workspaces/harness-workspaces-page.component';
 export { HarnessWorkspaceFilesTab } from './workspaces/harness-workspace-files-tab.component';
 export { HarnessWorkspaceSessionPage } from './workspaces/harness-workspace-session.page';
+export {
+  HarnessFilePreviewComponent,
+  filePreviewKind,
+  type HarnessFilePreviewKind,
+} from './workspaces/harness-file-preview.component';
 export { parsePatchFiles, projectWorkspaceSession } from './workspaces/workspace-session-model';
 export type {
   WorkspaceChangedFile,

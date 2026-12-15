@@ -806,7 +806,9 @@ export interface HarnessProviderView {
  * @description Request body for creating a custom provider (`POST /providers`).
  * @summary `id` and `baseUrl` are required; `id` must match
  * `PROVIDER_ID_PATTERN` and must not be a reserved id. When `credentialRef` is
- * present it is a secret-store reference, never the key itself.
+ * present it is a secret-store reference, never the key itself. `apiKey`
+ * carries a raw key accepted once on create; the server encrypts it and the
+ * response exposes only `credentialRef` and `hasCredential`.
  * @interface HarnessProviderWriteRequest
  * @category Harness UI
  * @memberOf module:for-angular/harness-ui/ai
@@ -820,6 +822,8 @@ export interface HarnessProviderWriteRequest {
   enabled?: boolean;
   order?: number;
   credentialRef?: string;
+  /** Raw provider API key accepted once; encrypted server-side and never echoed. */
+  apiKey?: string;
 }
 
 /**
@@ -827,7 +831,8 @@ export interface HarnessProviderWriteRequest {
  * (`PUT /providers/:id`).
  * @summary Every field is optional; omitted fields keep their stored value. A
  * supplied `credentialRef` replaces the stored reference, while an omitted one
- * preserves it.
+ * preserves it. `apiKey` supplies a new raw key once for server-side
+ * encryption instead of referencing an existing secret.
  * @interface HarnessProviderUpdateRequest
  * @category Harness UI
  * @memberOf module:for-angular/harness-ui/ai
@@ -840,6 +845,8 @@ export interface HarnessProviderUpdateRequest {
   enabled?: boolean;
   order?: number;
   credentialRef?: string;
+  /** Raw provider API key accepted once; encrypted server-side and never echoed. */
+  apiKey?: string;
 }
 
 /**
@@ -911,7 +918,8 @@ export interface HarnessProviderConnectionTestResult {
  * @description In-memory provider form draft used by client-side validation.
  * @summary Field values exactly as edited before submission; `models` is the
  * parsed, deduplicated list and `credentialRef` may be a raw reference string
- * that {@link normalizeCredentialReference} has not yet accepted.
+ * that {@link normalizeCredentialReference} has not yet accepted. `apiKey` is
+ * the optional raw key input and conflicts with `credentialRef`.
  * @interface HarnessProviderDraft
  * @category Harness UI
  * @memberOf module:for-angular/harness-ui/ai
@@ -924,6 +932,8 @@ export interface HarnessProviderDraft {
   defaultModel?: string;
   enabled: boolean;
   credentialRef?: string;
+  /** Raw provider API key typed in the form; trimmed and submitted once. */
+  apiKey?: string;
 }
 
 /**

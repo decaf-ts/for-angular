@@ -1152,14 +1152,22 @@
       "list_model_tag_placeholder": "ex.: ngx-decaf-list-item (opcional)",
       "layout_columns": "Colunas do Layout",
       "layout_rows": "Linhas do Layout",
+      "layout_tag": "Tag do Layout",
       "properties": "Propriedades",
       "add_property": "Adicionar Propriedade",
       "empty_properties": "Nenhuma propriedade ainda. Clique em \"Adicionar Propriedade\" para começar a definir seu modelo.",
       "unnamed": "(sem nome)",
+      "pk_badge": "pk",
       "build_model": "Construir Modelo",
       "live_preview": "Pré-visualização",
       "preview_empty": "Construa um modelo para ver a pré-visualização aqui.",
       "built_info": "Modelo \"{name}\" construído com {count} propriedades:",
+      "default_value": {
+        "label": "Valor padrão",
+        "no_default": "Sem padrão",
+        "true": "Verdadeiro",
+        "false": "Falso"
+      },
       "data_types": {
         "string": "String",
         "number": "Número",
@@ -1220,12 +1228,22 @@
         "custom_order_number": "Número de Ordem Customizado",
         "custom_order_placeholder": "ex.: 10",
         "hide_on": "Ocultar Em (hideOn):",
-        "list_prop": "Propriedade do Item de Lista"
+        "list_prop": "Propriedade do Item de Lista",
+        "primary_key": "Chave Primária",
+        "description": "Descrição",
+        "description_placeholder": "Descrição da propriedade"
       },
       "groups": {
         "ui_element": "Elemento de UI",
+        "list_prop": "Uilistprop",
         "layout": "Layout",
         "validators": "Validadores"
+      },
+      "toggles": {
+        "uielement": "Uielement",
+        "uilayoutprop": "Uilayoutprop",
+        "uilayout": "Uilayout",
+        "uilistprop": "Uilistprop"
       },
       "ops": {
         "create": "criar",
@@ -1247,7 +1265,11 @@
       "errors": {
         "missing_name": "O nome do modelo é obrigatório",
         "missing_property_name": "A propriedade #{index} não tem nome",
-        "missing_list_prop": "A propriedade #{index} não tem propriedade de item de lista"
+        "missing_primary_key": "O modelo deve ter uma chave primária",
+        "unnamed_properties": "Algumas propriedades não têm nome",
+        "invalid_number_default": "A propriedade \"{name}\" tem um valor padrão numérico inválido",
+        "invalid_date_default": "A propriedade \"{name}\" tem um valor padrão de data inválido",
+        "invalid_boolean_default": "A propriedade \"{name}\" deve ter um valor padrão booleano"
       },
       "render_components": {
         "crud_form": "Formulário CRUD",
@@ -1478,7 +1500,8 @@
         "keyFingerprint": "Chave",
         "health": {
           "connected": "Conectado",
-          "unavailable": "Indisponível"
+          "unavailable": "Indisponível",
+          "catalog": "Catálogo · não configurado"
         },
         "catalogTitle": "Catálogo de modelos",
         "catalogHint": "Preços por 1M de tokens, editáveis quando um provedor cobra de forma diferente.",
@@ -1560,7 +1583,14 @@
         "invalidDefaultModel": "O modelo padrão deve estar na lista de modelos.",
         "invalidCredential": "Informe uma referência ${credential:NAME} ou secretRef:NAME, nunca a chave.",
         "credentialRequired": "Uma referência de credencial é obrigatória.",
-        "submitError": "Não foi possível salvar o provedor: {{message}}"
+        "submitError": "Não foi possível salvar o provedor: {{message}}",
+        "emptyRecordsHint": "Provedores integrados do catálogo não estão ligados até configurar uma credencial ou adicionar um provedor personalizado.",
+        "apiKeyLabel": "Chave API",
+        "apiKeyPlaceholder": "Cole a chave API do fornecedor",
+        "apiKeyHint": "Enviada uma única vez ao harness, que a encripta e guarda apenas uma referência de credencial. Nunca é mostrada novamente.",
+        "apiKeyKeepHint": "Deixe em branco para manter a credencial guardada.",
+        "successNotice": "Fornecedor “{{provider}}” guardado.",
+        "credentialConflict": "Use uma chave API ou uma referência de credencial, não ambas."
       },
       "runners": {
         "title": "Executores",
@@ -2195,7 +2225,28 @@
           "input": "Entrada",
           "output": "Saída",
           "reasoning": "Raciocínio"
-        }
+        },
+        "new": "Nova sessão"
+      },
+      "new": "Novo workspace",
+      "createTitle": "Criar workspace",
+      "createHint": "Um workspace é uma pasta neste computador a que os agentes podem aceder.",
+      "created": "Workspace “{{title}}” criado.",
+      "preview": {
+        "image": "Pré-visualização de imagem",
+        "close": "Fechar pré-visualização"
+      },
+      "field": {
+        "path": "Caminho da pasta",
+        "pathPlaceholder": "/caminho/absoluto/para/pasta",
+        "browse": "Procurar pastas",
+        "title": "Nome do workspace",
+        "project": "Projeto",
+        "noProject": "Sem projeto",
+        "useFolder": "Usar esta pasta",
+        "newFolder": "Nome da nova pasta",
+        "createFolder": "Criar pasta",
+        "create": "Criar workspace"
       }
     },
     "studio": {
@@ -2402,7 +2453,19 @@
           "run": "Executar esta hierarquia",
           "loading": "A resolver a árvore…",
           "empty": "Ainda não existem nós resolvidos.",
-          "label": "Hierarquia resolvida"
+          "label": "Hierarquia resolvida",
+          "hint": "Cada cartão é um agente. Clique ou pressione Enter num cartão para o inspecionar; desloque a área para alcançar níveis mais profundos.",
+          "noInstructions": "Sem substituição de instruções",
+          "detail": {
+            "label": "Agente selecionado",
+            "agent": "Agente",
+            "model": "Modelo",
+            "provider": "Fornecedor",
+            "depth": "Profundidade",
+            "tools": "Ferramentas",
+            "instructions": "Instruções",
+            "empty": "Selecione um agente no grafo para o inspecionar."
+          }
         },
         "status": {
           "created": "Hierarquia criada",
@@ -2483,7 +2546,9 @@
         "notify": {
           "label": "Notificar",
           "description": "Emitir uma notificação"
-        }
+        },
+        "hint": "Escolha um bloco para o adicionar à tela.",
+        "add": "Adicionar bloco"
       },
       "action": {
         "new": "Novo fluxo",
@@ -2579,13 +2644,23 @@
           "human": "Humano",
           "deterministic": "Determinístico",
           "branch": "Ramificação"
-        }
+        },
+        "selected": "selecionado",
+        "selectNode": "selecionar este bloco",
+        "scrollHint": "Desloque a tela na horizontal e na vertical para alcançar todos os blocos."
       },
       "meta": {
         "nodes": "nós",
         "gates": "portões humanos",
         "cap": "teto",
         "perRun": "/ execução"
+      },
+      "toolbar": {
+        "addLabel": "Bloco a adicionar",
+        "addBlock": "Adicionar bloco",
+        "selectLabel": "Selecionar bloco",
+        "noSelection": "Nenhum bloco selecionado",
+        "hint": "Adicione um bloco aqui ou a partir da paleta e selecione qualquer bloco para o editar no inspetor."
       }
     },
     "credentials": {

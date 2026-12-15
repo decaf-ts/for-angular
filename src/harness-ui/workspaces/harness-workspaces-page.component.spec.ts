@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Subject, of, throwError } from 'rxjs';
 
-import { DcfCodeEditorComponent } from '@decaf-ts/for-angular/code-editor';
 import { HarnessWorkspacesPage } from '@decaf-ts/for-angular/harness-ui';
 import { TerminalSurfaceComponent } from '@decaf-ts/for-angular/terminal';
 import type { WorkspaceDirectoryEntry } from '../api/types';
@@ -16,7 +15,6 @@ import {
   normalizeText,
   projectView,
   sessionSummary,
-  StubCodeEditorComponent,
   StubTerminalSurfaceComponent,
   workspaceActivity,
   workspaceIndexStatus,
@@ -44,10 +42,10 @@ describe('HarnessWorkspacesPage', () => {
     });
     TestBed.overrideComponent(HarnessWorkspacesPage, {
       remove: {
-        imports: [DcfCodeEditorComponent, TerminalSurfaceComponent],
+        imports: [TerminalSurfaceComponent],
       },
       add: {
-        imports: [StubCodeEditorComponent, StubTerminalSurfaceComponent],
+        imports: [StubTerminalSurfaceComponent],
       },
     });
   });
@@ -187,9 +185,10 @@ describe('HarnessWorkspacesPage', () => {
 
     expect(api.workspaceFile).toHaveBeenCalledWith('ws-1', { path: 'src/app.ts' });
     expect(fixture.componentInstance.fileContent()).toBe('export const answer = 42;');
-    expect(normalizeText(harnessRoot(fixture).querySelector('.stub-code-editor')?.textContent)).toBe(
-      'export const answer = 42;'
-    );
+    // Upstream 6183eb1e replaced the code editor with the file preview surface.
+    expect(
+      normalizeText(harnessRoot(fixture).querySelector('.harness-file-preview__text')?.textContent)
+    ).toBe('export const answer = 42;');
   });
 
   it('renders the file loading and file error states', () => {

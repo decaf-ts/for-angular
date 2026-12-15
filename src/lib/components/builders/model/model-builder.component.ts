@@ -3,20 +3,24 @@
  * @description Interactive Decaf model builder component module.
  * @summary Exposes {@link DcfModelBuilderComponent}, a panel that assembles a Decaf model at
  * runtime: model-level settings (name, description, `uimodel`/`uilayout`/`uilistmodel` tags) and a
- * property list where each entry configures validators, `@uielement`, `@uilayoutprop`, `@uiorder`
- * and `@hideOn` decorators. Building runs the decorated `ModelBuilder` pipeline and can render the
- * resulting model live through the unified renderer.
+ * property list where each entry configures validators, `@uielement`, `@uilayoutprop`, `@uiorder`,
+ * `@hideOn`, the `pk()` primary-key decorator and `@uilistprop`. Building runs the decorated
+ * `ModelBuilder` pipeline and can render the resulting model live through the unified renderer.
  *
  * @link {@link DcfModelBuilderComponent}
  */
 
 import { NgClass } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
-import { OperationKeys } from '@decaf-ts/db-decorators';
+import { pk } from '@decaf-ts/core';
+import { DBKeys, OperationKeys } from '@decaf-ts/db-decorators';
 import type { ModelConstructor } from '@decaf-ts/decorator-validation';
 import { Model, ModelBuilder } from '@decaf-ts/decorator-validation';
+import { DecorationKeys, Metadata, description, metadata, uses } from '@decaf-ts/decoration';
+import type { Constructor } from '@decaf-ts/decoration';
 import {
   hideOn,
+  UIKeys,
   uielement,
   uilayout,
   uilayoutprop,
@@ -32,6 +36,7 @@ import { Dynamic } from '../../../engine/decorators';
 import { CPTKN } from '../../../shared/constants';
 import { provideDecafDynamicComponents } from '../../../shared/dynamic-components';
 import type { SelectOption } from '../../../shared/types';
+import { AddPropertiesComponent } from '../../add-properties/add-properties.component';
 import { DcfButtonComponent } from '../../button/button.component';
 import { DcfCrudFieldComponent } from '../../crud-field/crud-field.component';
 import { DcfCrudFormComponent } from '../../crud-form/crud-form.component';
@@ -67,12 +72,15 @@ import {
   LIST_ITEM_PROPS,
   MAX_PROPERTIES,
   RENDER_COMPONENTS,
+  clearMetadata,
   makeProperty,
   modelBuilderTheme,
   parseOptions,
   resolveInputType,
   resolveTag,
 } from './theme';
+import { ModelBuilderBlacklist } from './theme';
+import type { ModelBuilderBlacklistKey } from './theme';
 
 /**
  * @description Interactive builder that assembles a Decaf model from editable settings.
@@ -93,6 +101,7 @@ import {
     TranslatePipe,
     IonReorder,
     IonReorderGroup,
+    AddPropertiesComponent,
     DcfButtonComponent,
     DcfIconComponent,
     DcfInputFieldComponent,
@@ -142,6 +151,20 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
   override readonly preview = input<boolean>(true);
 
   /**
+   * @description Flavour registered on the built model class through `uses()`.
+   * @summary Empty by default (no flavour decoration); when set, the built class joins that
+   * adapter flavour's registry.
+   */
+  readonly flavour = input<string>('');
+
+  /**
+   * @description Builder sections the host hides.
+   * @summary Keys come from {@link ModelBuilderBlacklist} (the decorator names); a hidden
+   * section stays in the DOM (`hidden` attribute) with its translated labels intact.
+   */
+  readonly blacklist = input<ModelBuilderBlacklistKey[]>([]);
+
+  /**
    * @description Emits the structured model identifier after a successful build.
    * @summary The payload contains the trimmed model name as `{ model }`.
    */
@@ -172,6 +195,13 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
    * @summary Holds the model name, the applied property count and the property name list.
    */
   readonly buildInfo = signal<{ name: string; count: number; props: string } | null>(null);
+
+  /**
+   * @description Property names that existed before a rename.
+   * @summary The build step sweeps every stale name out of the model metadata (both the
+   * `properties` design bucket and the UI reflect bucket) and clears the list afterwards.
+   */
+  previousPropertyNames: string[] = [];
 
   /**
    * @description Component tag catalog offered to each property.
@@ -205,14 +235,117 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
 
   /**
    * @description Whether the current configuration is buildable.
-   * @summary Requires a non-empty model name, every property to be named and every property to
-   * carry its mandatory list item property.
+   * @summary Requires a non-empty model name, every property to be named and at least one
+   * primary key. The list item slot is optional (parity with the upstream `uilistprop`
+   * toggle) and child build errors are part of the gate once child models exist.
    */
   readonly canBuild = computed<boolean>(
     () =>
       this.modelConfig().name.trim().length > 0 &&
-      this.properties().every((p) => p.name.trim().length > 0 && !!p.listProp)
+      this.properties().every((p) => p.name.trim().length > 0) &&
+      this.properties().some((p) => p.primaryKey)
   );
+
+  /**
+   * @description Blacklist keys exposed to the template's section hiding.
+   */
+  readonly blacklistItems = ModelBuilderBlacklist;
+
+  /**
+   * @description Localized list of the reasons the model is not buildable.
+   * @summary Rendered as the build button label while `canBuild` is false; an empty list means
+   * the standard label shows.
+   * @return {string} Comma-joined translated errors, or an empty string.
+   */
+  getErrors = computed<string>(() => {
+    const errors: string[] = [];
+    if (this.modelConfig().name.trim().length <= 0)
+      errors.push(this.translateService.instant('component.model_builder.errors.missing_name'));
+    if (!this.properties().every((p) => p.name.trim().length > 0))
+      errors.push(this.translateService.instant('component.model_builder.errors.unnamed_properties'));
+    if (!this.properties().some((p) => p.primaryKey))
+      errors.push(this.translateService.instant('component.model_builder.errors.missing_primary_key'));
+    return errors.join(', ');
+  });
+
+  /**
+   * @description Toggles the primary key flag of a property, keeping a single primary key.
+   * @summary Mirrors the upstream `deselectPrimaryKeys` semantics: a model declares at most one
+   * primary key, so checking one property clears the flag from every other; unchecking leaves
+   * the rest untouched.
+   * @param {number} index - Index of the property whose primary key checkbox changed.
+   * @param {unknown} value - Checkbox change value (`true`, `'true'` or their falsy counterparts).
+   * @return {void}
+   */
+  handlePrimaryKeyChange(index: number, value: unknown): void {
+    const checked = value === true || value === 'true';
+    this.properties.update((props) =>
+      props.map((prop, i) => {
+        if (i === index) return { ...prop, primaryKey: checked };
+        return checked && prop.primaryKey ? { ...prop, primaryKey: false } : prop;
+      })
+    );
+  }
+
+  /**
+   * @description Toggles the `@uielement` decorator of a property.
+   * @summary Switching it off also resets the hide-on operations to none (upstream semantics:
+   * a property without a UI element has nothing to hide per operation).
+   * @param {number} index - Index of the property being edited.
+   * @param {unknown} value - Checkbox change value.
+   * @return {void}
+   */
+  handleUiElementToggle(index: number, value: unknown): void {
+    const checked = value === true || value === 'true';
+    this.properties.update((props) =>
+      props.map((prop, i) =>
+        i === index
+          ? {
+              ...prop,
+              ui: { ...prop.ui, uielement: checked },
+              layout: { ...prop.layout, hideOn: checked ? prop.layout.hideOn : [] },
+            }
+          : prop
+      )
+    );
+  }
+
+  /**
+   * @description Toggles the optional `@uilayoutprop` decorator of a property.
+   * @summary The column/row values keep living in `layout`; the flag only decides whether the
+   * decorator is applied or its metadata cleared at build time.
+   * @param {number} index - Index of the property being edited.
+   * @param {unknown} value - Checkbox change value.
+   * @return {void}
+   */
+  handleUiLayoutPropToggle(index: number, value: unknown): void {
+    const checked = value === true || value === 'true';
+    this.handlePropertyField(index, 'ui', 'uilayoutprop', checked);
+  }
+
+  /**
+   * @description Toggles the optional `@uilistprop` decorator of a property.
+   * @summary When enabled, the list item slot name comes from the `listProp` select and the
+   * extra props from {@link DcfModelBuilderComponent.handleUiListPropProps}.
+   * @param {number} index - Index of the property being edited.
+   * @param {unknown} value - Checkbox change value.
+   * @return {void}
+   */
+  handleUiListPropToggle(index: number, value: unknown): void {
+    const checked = value === true || value === 'true';
+    this.handlePropertyField(index, 'ui', 'uilistpropOn', checked);
+  }
+
+  /**
+   * @description Replaces the extra props forwarded to the `@uilistprop` decorator.
+   * @summary Receives the object emitted by the embedded `ngx-decaf-add-properties`.
+   * @param {number} index - Index of the property being edited.
+   * @param {Record} object - The new props object.
+   * @return {void}
+   */
+  handleUiListPropProps(index: number, object: Record<string, unknown>): void {
+    this.handlePropertyField(index, 'ui', 'uilistpropProps', { ...object });
+  }
 
   /**
    * @description Resolved composite CSS classes for the component host content.
@@ -287,6 +420,20 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
   }
 
   /**
+   * @description Default value options of a boolean property selector.
+   * @summary The empty string means "no default"; the stored value converts to a real boolean
+   * in {@link DcfModelBuilderComponent.handleDefaultValue}.
+   * @return {SelectOption[]} Localized boolean default options.
+   */
+  get booleanDefaultOptions(): SelectOption[] {
+    return [
+      { text: 'component.model_builder.default_value.no_default', value: '' },
+      { text: 'component.model_builder.default_value.true', value: 'true' },
+      { text: 'component.model_builder.default_value.false', value: 'false' },
+    ];
+  }
+
+  /**
    * @description Render component options of the model settings selector.
    * @summary Display text composes the translated name with the tag (read-only) since the tag
    * is the actual value carried by the `uimodel` decorator; bound with `translatable=false`.
@@ -334,6 +481,19 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
    */
   handleModelConfigField(field: keyof ModelConfig, value: unknown): void {
     this.modelConfig.update((cfg) => ({ ...cfg, [field]: (value ?? '') as string }));
+  }
+
+  /**
+   * @description Updates a boolean flag of the model configuration.
+   * @summary The checkbox contract speaks in `'true'`/`'false'` strings; the flag stores a
+   * real boolean.
+   * @param {'hasUilayout'} field - Boolean field name on the model configuration.
+   * @param {unknown} value - Checkbox change value.
+   * @return {void}
+   */
+  handleModelConfigToggle(field: 'hasUilayout', value: unknown): void {
+    const checked = value === true || value === 'true';
+    this.modelConfig.update((cfg) => ({ ...cfg, [field]: checked }));
   }
 
   /**
@@ -403,8 +563,7 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
     if (target < 0 || target >= this.properties().length) return;
     this.moveProperty(index, direction);
     const group = (event.currentTarget as HTMLElement).closest('ion-reorder-group');
-    const handles =
-      group?.querySelectorAll<HTMLButtonElement>('[data-prop-handle] button');
+    const handles = group?.querySelectorAll<HTMLButtonElement>('[data-prop-handle] button');
     handles?.[target]?.focus();
   }
 
@@ -445,22 +604,26 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
   /**
    * @description Updates the property name, keeping the auto-generated label in sync.
    * @summary The display label follows the name capitalization while it still mirrors the
-   * auto-generated one; an explicit user label is preserved.
+   * auto-generated one; an explicit user label is preserved. The previous name is queued in
+   * {@link DcfModelBuilderComponent.previousPropertyNames} so the build sweeps its stale
+   * metadata out of the generated model.
    * @param {number} index - Index of the property being renamed.
    * @param {unknown} value - New property name.
    * @return {void}
    */
   handlePropertyName(index: number, value: unknown): void {
     const name = String(value ?? '');
-    this.properties.update((props) =>
-      props.map((prop, i) => {
+    this.properties.update((props) => {
+      const current = props[index];
+      if (current && current.name && current.name !== name) this.previousPropertyNames.push(current.name);
+      return props.map((prop, i) => {
         if (i !== index) return prop;
         const autoLabel = name.charAt(0).toUpperCase() + name.slice(1);
         const previousAutoLabel = prop.name.charAt(0).toUpperCase() + prop.name.slice(1);
         const ui = !prop.ui.label || prop.ui.label === previousAutoLabel ? { ...prop.ui, label: autoLabel } : prop.ui;
         return { ...prop, name, ui };
-      })
-    );
+      });
+    });
   }
 
   /**
@@ -484,6 +647,41 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
   handleListPropChange(index: number, value: unknown): void {
     this.properties.update((props) =>
       props.map((prop, i) => (i === index ? { ...prop, listProp: value as ListItemProp } : prop))
+    );
+  }
+
+  /**
+   * @description Updates the default value of a property configuration.
+   * @summary The boolean select speaks in `'true'`/`'false'`/`''` strings and stores a real
+   * boolean (or `undefined` for "no default"); every other type keeps the raw typed input.
+   * @param {number} index - Index of the property being edited.
+   * @param {unknown} value - Raw select/input value.
+   * @return {void}
+   */
+  handleDefaultValue(index: number, value: unknown): void {
+    this.properties.update((props) =>
+      props.map((prop, i) => {
+        if (i !== index) return prop;
+        if (prop.type === 'boolean') {
+          const raw =
+            value === undefined || value === null || value === '' ? undefined : value === 'true' || value === true;
+          return { ...prop, defaultValue: raw };
+        }
+        return { ...prop, defaultValue: value === '' || value === undefined ? undefined : (value as string | number) };
+      })
+    );
+  }
+
+  /**
+   * @description Updates the description of a property configuration.
+   * @summary An empty description clears the `description()` decorator metadata at build time.
+   * @param {number} index - Index of the property being edited.
+   * @param {unknown} value - New description text.
+   * @return {void}
+   */
+  handlePropertyDescription(index: number, value: unknown): void {
+    this.properties.update((props) =>
+      props.map((prop, i) => (i === index ? { ...prop, description: String(value ?? '') } : prop))
     );
   }
 
@@ -647,6 +845,8 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
       const cfg = this.modelConfig();
       const name = cfg.name.trim();
       if (!name) throw new Error(this.translateService.instant('component.model_builder.errors.missing_name'));
+      if (!this.properties().some((p) => p.primaryKey))
+        throw new Error(this.translateService.instant('component.model_builder.errors.missing_primary_key'));
 
       const builder = ModelBuilder.builder<Model & Record<string, unknown>>();
       builder.setName(name);
@@ -655,12 +855,23 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
       // uilayout props object wins over the uimodel one, so the extra render props ride on the
       // uilayout call — putting them on uimodel would drop them whenever a uilayout is present.
       builder.decorateClass(uimodel(cfg.renderTag, {}));
-      builder.decorateClass(uilayout(cfg.renderTag, cfg.layoutCols, cfg.layoutRows, this.resolveRenderProps(cfg)));
+      if (cfg.hasUilayout) {
+        builder.decorateClass(
+          uilayout(cfg.layoutTag || cfg.renderTag, cfg.layoutCols, cfg.layoutRows, this.resolveRenderProps(cfg))
+        );
+      } else {
+        builder.decorateClass(clearMetadata(uilayout.name));
+      }
       if (cfg.listModelTag) {
         builder.decorateClass(uilistmodel(cfg.listModelTag, {}));
       }
       if (cfg.description) {
         builder.description(cfg.description);
+      } else {
+        builder.decorateClass(metadata(DecorationKeys.DESCRIPTION, undefined));
+      }
+      if (this.flavour()) {
+        builder.decorateClass(uses(this.flavour()));
       }
 
       const appliedProps: string[] = [];
@@ -671,12 +882,6 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
         if (!propName)
           throw new Error(
             this.translateService.instant('component.model_builder.errors.missing_property_name', {
-              index: i + 1,
-            })
-          );
-        if (!prop.listProp)
-          throw new Error(
-            this.translateService.instant('component.model_builder.errors.missing_list_prop', {
               index: i + 1,
             })
           );
@@ -722,10 +927,25 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
         if (options.length) elementProps['options'] = options;
 
         type DecoratorFn = (target: unknown, key?: string | symbol) => unknown;
-        const decorators: DecoratorFn[] = [
-          uielement(tag, elementProps) as DecoratorFn,
-          uilayoutprop(prop.layout.col as number, prop.layout.row) as DecoratorFn,
-        ];
+        // each optional decorator either applies or clears its metadata when switched off
+        const decorators: DecoratorFn[] = [];
+        if (prop.description?.length) {
+          decorators.push(description(prop.description) as DecoratorFn);
+        } else {
+          decorators.push(
+            metadata(Metadata.key(DecorationKeys.DESCRIPTION, propName), undefined) as unknown as DecoratorFn
+          );
+        }
+        if (prop.ui.uielement !== false) {
+          decorators.push(uielement(tag, elementProps) as DecoratorFn);
+        } else {
+          decorators.push(clearMetadata(uielement.name) as unknown as DecoratorFn);
+        }
+        if (prop.ui.uilayoutprop) {
+          decorators.push(uilayoutprop(prop.layout.col as number, prop.layout.row) as DecoratorFn);
+        } else {
+          decorators.push(clearMetadata(uilayoutprop.name) as unknown as DecoratorFn);
+        }
 
         if (prop.layout.order === 'first') {
           decorators.push(uiorder('first' as never) as DecoratorFn);
@@ -753,14 +973,33 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
           decorators.push(hideOn(...(ops as never[])) as DecoratorFn);
         }
 
-        decorators.push(uilistprop(prop.listProp) as DecoratorFn);
+        // the pk decorator lands before uilistprop: the list mapping is pushed last so it sits
+        // on the final decorated attribute (README "do not regress")
+        if (prop.primaryKey) decorators.push(pk() as DecoratorFn);
+
+        if (prop.ui.uilistpropOn) {
+          decorators.push(uilistprop(prop.listProp, prop.ui.uilistpropProps) as DecoratorFn);
+        } else {
+          decorators.push(clearMetadata(uilistprop.name) as unknown as DecoratorFn);
+        }
 
         attr.decorate(...(decorators as never[]));
         appliedProps.push(propName);
       }
 
+      // remove metadata for properties whose names changed since the last build
+      for (const property of this.previousPropertyNames) {
+        builder.decorateClass(clearMetadata(property, DecorationKeys.PROPERTIES));
+        builder.decorateClass(clearMetadata(property, Metadata.key(UIKeys.REFLECT, DecorationKeys.PROPERTIES)));
+      }
+      this.previousPropertyNames = [];
+
       const ModelClass = builder.build();
-      const instance = new (ModelClass as ModelConstructor<Model>)();
+      const instance = this.instantiateWithDefaults(
+        ModelClass as unknown as Constructor<Model>,
+        this.resolveDefaultValues(),
+        name
+      );
       this.builtModel.set(instance);
       this.buildInfo.set({
         name,
@@ -772,6 +1011,94 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
       this.buildError.set(e instanceof Error ? e.message : String(e));
       this.builtModel.set(null);
     }
+  }
+
+  /**
+   * @description Coerces and validates the configured default values per property type.
+   * @summary Mirrors the upstream build-time coercion: empty strings mean "no default";
+   * numbers must resolve to a finite value; dates parse from a string or number and must be
+   * valid; booleans must be actual booleans; every other type stringifies the value.
+   * @return {Record} The property-name to coerced default value map (dates become `Date`).
+   * @throws {Error} With a localized message when a default value is invalid for its type.
+   */
+  private resolveDefaultValues(): Record<string, unknown> {
+    const defaults: Record<string, unknown> = {};
+    for (const prop of this.properties()) {
+      const propName = prop.name.trim();
+      const defaultValue = prop.defaultValue;
+      if (defaultValue === undefined || defaultValue === null) continue;
+      switch (prop.type) {
+        case 'number': {
+          if (defaultValue === '') continue;
+          const value = typeof defaultValue === 'number' ? defaultValue : Number(defaultValue);
+          if (!Number.isFinite(value))
+            throw new Error(
+              this.translateService.instant('component.model_builder.errors.invalid_number_default', {
+                name: propName,
+              })
+            );
+          defaults[propName] = value;
+          break;
+        }
+        case 'date': {
+          if (defaultValue === '') continue;
+          if (typeof defaultValue !== 'string' && typeof defaultValue !== 'number')
+            throw new Error(
+              this.translateService.instant('component.model_builder.errors.invalid_date_default', {
+                name: propName,
+              })
+            );
+          const value = new Date(defaultValue as string | number);
+          if (Number.isNaN(value.getTime()))
+            throw new Error(
+              this.translateService.instant('component.model_builder.errors.invalid_date_default', {
+                name: propName,
+              })
+            );
+          defaults[propName] = value;
+          break;
+        }
+        case 'boolean':
+          if (typeof defaultValue !== 'boolean')
+            throw new Error(
+              this.translateService.instant('component.model_builder.errors.invalid_boolean_default', {
+                name: propName,
+              })
+            );
+          defaults[propName] = defaultValue;
+          break;
+        default:
+          defaults[propName] = String(defaultValue);
+          break;
+      }
+    }
+    return defaults;
+  }
+
+  /**
+   * @description Instantiates the built model class with its default values applied.
+   * @summary Generates a `ModelWithDefaults` subclass whose constructor re-assigns every
+   * default per instance (so a shared `Date` default is copied, never shared) and keeps the
+   * generated class name — the built class and the preview read the same name.
+   * @param {Constructor} base - The class produced by the `ModelBuilder` pipeline.
+   * @param {Record} defaults - Coerced default values keyed by property name.
+   * @param {string} name - Trimmed model name the generated class keeps.
+   * @return {Model} The fresh instance carrying the defaults.
+   */
+  private instantiateWithDefaults(base: Constructor<Model>, defaults: Record<string, unknown>, name: string): Model {
+    type ModelCtor = Constructor<Model>;
+    const ModelWithDefaults = class extends (base as ModelCtor) {
+      constructor(...args: ConstructorParameters<ModelCtor>) {
+        super(...args);
+        const propDefaults: Record<string, unknown> = {};
+        for (const [propName, defaultValue] of Object.entries(defaults)) {
+          propDefaults[propName] = defaultValue instanceof Date ? new Date(defaultValue.getTime()) : defaultValue;
+        }
+        Object.assign(this, propDefaults);
+      }
+    };
+    Object.defineProperty(ModelWithDefaults, 'name', { value: name });
+    return new (ModelWithDefaults as unknown as ModelCtor)();
   }
 
   /**
@@ -798,15 +1125,38 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
       description: 'A user account model with profile fields',
       renderTag: 'ngx-decaf-crud-form',
       renderProps: { showCancelButton: true },
+      layoutTag: 'ngx-decaf-crud-form',
       layoutCols: 2,
       layoutRows: 1,
       listModelTag: '',
+      hasUilayout: true,
     });
     this.properties.set([
+      {
+        name: 'id',
+        listProp: 'title',
+        type: 'number',
+        primaryKey: true,
+        validators: { ...DEFAULT_VALIDATORS, required: true },
+        ui: {
+          ...DEFAULT_UI,
+          tag: 'ngx-decaf-crud-field',
+          label: 'Id',
+          placeholder: 'Enter id',
+          type: 'number',
+          uielement: true,
+          uilayoutprop: true,
+          uilistpropOn: true,
+          uilistpropProps: {},
+        },
+        layout: { col: 1, row: 1, order: '', orderNum: 1, hideOn: [] },
+        expanded: false,
+      },
       {
         name: 'username',
         listProp: 'title',
         type: 'string',
+        primaryKey: false,
         validators: { ...DEFAULT_VALIDATORS, required: true, minlength: 3, maxlength: 20 },
         ui: {
           ...DEFAULT_UI,
@@ -814,6 +1164,10 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
           label: 'Username',
           placeholder: 'Enter username',
           type: 'text',
+          uielement: true,
+          uilayoutprop: true,
+          uilistpropOn: true,
+          uilistpropProps: {},
         },
         layout: { col: 1, row: 1, order: '', orderNum: null, hideOn: [] },
         expanded: false,
@@ -822,6 +1176,7 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
         name: 'email',
         listProp: 'subinfo',
         type: 'string',
+        primaryKey: false,
         validators: { ...DEFAULT_VALIDATORS, required: true, email: true },
         ui: {
           ...DEFAULT_UI,
@@ -829,6 +1184,10 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
           label: 'Email Address',
           placeholder: 'user@example.com',
           type: 'email',
+          uielement: true,
+          uilayoutprop: true,
+          uilistpropOn: true,
+          uilistpropProps: {},
         },
         layout: { col: 1, row: 1, order: '', orderNum: null, hideOn: [] },
         expanded: false,
@@ -837,8 +1196,18 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
         name: 'age',
         listProp: 'info',
         type: 'number',
+        primaryKey: false,
         validators: { ...DEFAULT_VALIDATORS, min: 0, max: 150 },
-        ui: { ...DEFAULT_UI, tag: 'ngx-decaf-crud-field', label: 'Age', type: 'number' },
+        ui: {
+          ...DEFAULT_UI,
+          tag: 'ngx-decaf-crud-field',
+          label: 'Age',
+          type: 'number',
+          uielement: true,
+          uilayoutprop: true,
+          uilistpropOn: true,
+          uilistpropProps: {},
+        },
         layout: { col: 'half', row: 1, order: '', orderNum: null, hideOn: [] },
         expanded: false,
       },
@@ -846,6 +1215,7 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
         name: 'role',
         listProp: 'description',
         type: 'string',
+        primaryKey: false,
         validators: { ...DEFAULT_VALIDATORS, required: true },
         ui: {
           ...DEFAULT_UI,
@@ -853,6 +1223,10 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
           label: 'Role',
           type: 'select',
           options: 'admin:Administrator, user:Regular User, guest:Guest',
+          uielement: true,
+          uilayoutprop: true,
+          uilistpropOn: true,
+          uilistpropProps: {},
         },
         layout: { col: 'half', row: 1, order: '', orderNum: null, hideOn: [] },
         expanded: false,
@@ -861,6 +1235,7 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
         name: 'bio',
         listProp: 'description',
         type: 'string',
+        primaryKey: false,
         validators: { ...DEFAULT_VALIDATORS, maxlength: 500 },
         ui: {
           ...DEFAULT_UI,
@@ -868,6 +1243,10 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
           label: 'Biography',
           placeholder: 'Tell us about yourself',
           type: 'textarea',
+          uielement: true,
+          uilayoutprop: true,
+          uilistpropOn: true,
+          uilistpropProps: {},
         },
         layout: { col: 'full', row: 1, order: '', orderNum: null, hideOn: [] },
         expanded: false,
@@ -876,8 +1255,18 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
         name: 'avatar',
         listProp: 'subinfo',
         type: 'string',
+        primaryKey: false,
         validators: { ...DEFAULT_VALIDATORS },
-        ui: { ...DEFAULT_UI, tag: 'ngx-decaf-file-upload', label: 'Avatar', type: 'file' },
+        ui: {
+          ...DEFAULT_UI,
+          tag: 'ngx-decaf-file-upload',
+          label: 'Avatar',
+          type: 'file',
+          uielement: true,
+          uilayoutprop: true,
+          uilistpropOn: true,
+          uilistpropProps: {},
+        },
         layout: { col: 'full', row: 1, order: '', orderNum: null, hideOn: [] },
         expanded: false,
       },
@@ -885,6 +1274,7 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
         name: 'createdAt',
         listProp: 'info',
         type: 'date',
+        primaryKey: false,
         validators: { ...DEFAULT_VALIDATORS },
         ui: {
           ...DEFAULT_UI,
@@ -893,6 +1283,10 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
           type: 'date',
           readonly: true,
           translatable: false,
+          uielement: true,
+          uilayoutprop: true,
+          uilistpropOn: true,
+          uilistpropProps: {},
         },
         layout: { col: 'half', row: 1, order: '', orderNum: null, hideOn: ['create'] },
         expanded: false,

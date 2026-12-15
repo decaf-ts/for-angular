@@ -25,6 +25,7 @@ import type {
   CreateProjectRequest,
   CreateTaskRequest,
   CreateWorkflowRequest,
+  CreateWorkspaceRequest,
   CredentialBindingView,
   CycleReport,
   EffectiveCredentialBinding,
@@ -57,8 +58,11 @@ import type {
   WorkflowVersionView,
   WorkflowView,
   WorkspaceArchiveValue,
+  WorkspaceCreateValue,
   WorkspaceDirectoryResult,
+  WorkspaceFileMeta,
   WorkspaceFileText,
+  WorkspacePickerListing,
   WorkspaceView,
 } from "./types";
 import type {
@@ -357,6 +361,94 @@ export class HarnessUiApi {
 
   workspaces(): Observable<WorkspaceView[]> {
     return this.http.get<WorkspaceView[]>(this.url("/workspaces"));
+  }
+
+  /**
+   * @description Register a workspace pointing at a folder on disk.
+   * @summary POSTs `{ path, title? }` to `/workspaces`; the server validates
+   * the folder and returns the persisted workspace together with a `created`
+   * flag that is `false` when the path was already registered.
+   * @param {CreateWorkspaceRequest} body - the folder path and optional title.
+   * @return {Observable<WorkspaceCreateValue>} the workspace and creation flag.
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  createWorkspace(body: CreateWorkspaceRequest): Observable<WorkspaceCreateValue> {
+    return this.http.post<WorkspaceCreateValue>(this.url("/workspaces"), body);
+  }
+
+  /**
+   * @description List directories through the server-side folder picker.
+   * @summary Calls `GET /workspaces/picker/list` with an optional absolute
+   * `path`; omitting it lets the server choose its configured root.
+   * @param {string} [path] - absolute directory to list.
+   * @return {Observable<WorkspacePickerListing>} the directory entries and caps.
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  workspacePickerList(path?: string): Observable<WorkspacePickerListing> {
+    const params = withParam(new HttpParams(), "path", path);
+    return this.http.get<WorkspacePickerListing>(
+      this.url("/workspaces/picker/list"),
+      { params }
+    );
+  }
+
+  /**
+   * @description Create a folder inside an allowed picker directory.
+   * @summary POSTs `{ path, name }` to `/workspaces/picker/create` and reads
+   * the created absolute path as plain text.
+   * @param {string} path - parent directory chosen in the picker.
+   * @param {string} name - new folder name within `path`.
+   * @return {Observable<string>} the absolute path of the created folder.
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  workspacePickerCreate(path: string, name: string): Observable<string> {
+    return this.http.post(this.url("/workspaces/picker/create"), { path, name }, {
+      responseType: "text",
+    });
+  }
+
+  /**
+   * @description Read metadata for one workspace path.
+   * @summary Calls `GET /workspaces/:workspaceId/files/meta` with the
+   * workspace-relative `path`.
+   * @param {string} workspaceId - the workspace id.
+   * @param {Object} [query={}] - optional `path` query.
+   * @param {string} [query.path] - workspace-relative path to inspect.
+   * @return {Observable<WorkspaceFileMeta>} the file type, size, and mtime.
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  workspaceFileMeta(
+    workspaceId: string,
+    query: { path?: string } = {}
+  ): Observable<WorkspaceFileMeta> {
+    const params = withParam(new HttpParams(), "path", query.path);
+    return this.http.get<WorkspaceFileMeta>(
+      this.url(`/workspaces/${encodeURIComponent(workspaceId)}/files/meta`),
+      { params }
+    );
+  }
+
+  /**
+   * @description Read raw file bytes for an in-harness image preview.
+   * @summary Calls `GET /workspaces/:workspaceId/files/raw` with the
+   * workspace-relative `path` and a `blob` response type; callers wrap the
+   * result in an object URL and revoke it when the preview closes.
+   * @param {string} workspaceId - the workspace id.
+   * @param {string} path - workspace-relative path of the file.
+   * @return {Observable<Blob>} the raw response body.
+   * @method
+   * @memberOf HarnessUiApi
+   */
+  workspaceFileBlob(workspaceId: string, path: string): Observable<Blob> {
+    const params = withParam(new HttpParams(), "path", path);
+    return this.http.get(
+      this.url(`/workspaces/${encodeURIComponent(workspaceId)}/files/raw`),
+      { params, responseType: "blob" }
+    );
   }
 
   workspaceFiles(

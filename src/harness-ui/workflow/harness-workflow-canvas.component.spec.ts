@@ -1,9 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { Subject, of, throwError } from 'rxjs';
 import { HarnessWorkflowCanvas } from '@decaf-ts/for-angular/harness-ui';
 import {
   agentProfileView,
   buttonByText,
+  componentStyles,
   createFakeHarnessApi,
   expectNoAxeViolations,
   harnessRoot,
@@ -18,6 +22,9 @@ import {
   workflowVersion,
   workflowView,
 } from '../testing/harness-ui-testing';
+
+const WORKFLOW_SOURCE = 'src/harness-ui/workflow/harness-workflow-canvas.component.ts';
+const LAST_WORKFLOW_KEY = 'decaf.harness.workflow.last';
 
 function workflowBody(): ReturnType<typeof workflowView> {
   return workflowView({
@@ -49,6 +56,7 @@ describe('HarnessWorkflowCanvas', () => {
   let api: ReturnType<typeof createFakeHarnessApi>;
 
   beforeEach(() => {
+    window.localStorage.removeItem(LAST_WORKFLOW_KEY);
     api = createFakeHarnessApi();
     TestBed.configureTestingModule({
       imports: [HarnessWorkflowCanvas],
@@ -57,6 +65,7 @@ describe('HarnessWorkflowCanvas', () => {
   });
 
   afterEach(() => {
+    window.localStorage.removeItem(LAST_WORKFLOW_KEY);
     TestBed.resetTestingModule();
   });
 
@@ -108,6 +117,99 @@ describe('HarnessWorkflowCanvas', () => {
     expect(
       (harnessRoot(fixture).querySelector(".harness-workflow__input[type='text']") as HTMLInputElement).value
     ).toBe('Release gate');
+  });
+
+  it('auto-selects the first saved workflow when no route or last-used id exists (SAA-4568)', async () => {
+    const first = workflowBody();
+    const second = workflowView({ id: 'wf-2', name: 'Second flow' });
+    api.workflows.mockReturnValue(of([first, second]));
+
+    const fixture = mount();
+    await settleFixture(fixture);
+
+    expect(fixture.componentInstance.selected()?.id).toBe('wf-1');
+    expect(fixture.componentInstance.doc().nodes).toHaveLength(4);
+    expect(
+      (harnessRoot(fixture).querySelector(".harness-workflow__input[type='text']") as HTMLInputElement).value
+    ).toBe('Release gate');
+    expect(window.localStorage.getItem(LAST_WORKFLOW_KEY)).toBe('wf-1');
+    expect(api.workflowRuns).toHaveBeenCalledWith('wf-1');
+  });
+
+  it('auto-selects the last-used workflow from localStorage over the first saved (SAA-4568)', async () => {
+    window.localStorage.setItem(LAST_WORKFLOW_KEY, 'wf-2');
+    const first = workflowBody();
+    const second = workflowView({ id: 'wf-2', name: 'Second flow' });
+    api.workflows.mockReturnValue(of([first, second]));
+
+    const fixture = mount();
+    await settleFixture(fixture);
+
+    expect(fixture.componentInstance.selected()?.id).toBe('wf-2');
+    expect(
+      (harnessRoot(fixture).querySelector(".harness-workflow__input[type='text']") as HTMLInputElement).value
+    ).toBe('Second flow');
+    expect(api.workflowRuns).toHaveBeenCalledWith('wf-2');
+  });
+
+  it('falls back to the first saved workflow when the last-used id is stale (SAA-4568)', async () => {
+    window.localStorage.setItem(LAST_WORKFLOW_KEY, 'wf-missing');
+    const first = workflowBody();
+    const second = workflowView({ id: 'wf-2', name: 'Second flow' });
+    api.workflows.mockReturnValue(of([first, second]));
+
+    const fixture = mount();
+    await settleFixture(fixture);
+
+    expect(fixture.componentInstance.selected()?.id).toBe('wf-1');
+    expect(window.localStorage.getItem(LAST_WORKFLOW_KEY)).toBe('wf-1');
+    expect(api.workflowRuns).toHaveBeenCalledWith('wf-1');
+  });
+
+  it('prefers the route workflowId over the last-used and first saved workflows (SAA-4568)', async () => {
+    window.localStorage.setItem(LAST_WORKFLOW_KEY, 'wf-1');
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      imports: [HarnessWorkflowCanvas],
+      providers: [
+        ...harnessTestProviders(api),
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: {
+              paramMap: convertToParamMap({ workflowId: 'wf-2' }),
+            },
+          },
+        },
+      ],
+    });
+    const first = workflowBody();
+    const second = workflowView({ id: 'wf-2', name: 'Second flow' });
+    api.workflows.mockReturnValue(of([first, second]));
+
+    const fixture = mount();
+    await settleFixture(fixture);
+
+    expect(fixture.componentInstance.selected()?.id).toBe('wf-2');
+    expect(api.workflowRuns).toHaveBeenCalledWith('wf-2');
+    expect(window.localStorage.getItem(LAST_WORKFLOW_KEY)).toBe('wf-2');
+  });
+
+  it('remembers a workflow selected from the chips as last used (SAA-4568)', async () => {
+    const first = workflowBody();
+    const second = workflowView({ id: 'wf-2', name: 'Second flow' });
+    api.workflows.mockReturnValue(of([first, second]));
+    const fixture = mount();
+    await settleFixture(fixture);
+    expect(fixture.componentInstance.selected()?.id).toBe('wf-1');
+
+    const chips = Array.from(harnessRoot(fixture).querySelectorAll('.harness-workflow__chip')) as HTMLButtonElement[];
+    expect(chips).toHaveLength(2);
+    chips[1].click();
+    await settleFixture(fixture);
+
+    expect(fixture.componentInstance.selected()?.id).toBe('wf-2');
+    expect(window.localStorage.getItem(LAST_WORKFLOW_KEY)).toBe('wf-2');
   });
 
   it('renders the workflow meta line with node/gate counts and the declared cap', async () => {
@@ -185,6 +287,118 @@ describe('HarnessWorkflowCanvas', () => {
 
     expect(fixture.componentInstance.doc().nodes).toHaveLength(before);
     expect(fixture.componentInstance.doc().nodes.find((node) => node.id === added.id)).toBeUndefined();
+  });
+
+  it('renders the add/select toolbar and adds the chosen block kind (SAA-4568)', async () => {
+    const fixture = mount();
+    const root = harnessRoot(fixture);
+
+    const toolbar = root.querySelector('[data-testid="workflow-canvas-toolbar"]') as HTMLElement;
+    expect(toolbar).not.toBeNull();
+
+    const kindSelect = root.querySelector('[data-testid="workflow-add-block-kind"]') as HTMLSelectElement;
+    expect(kindSelect).not.toBeNull();
+    expect(kindSelect.options).toHaveLength(fixture.componentInstance.palette.length);
+
+    kindSelect.value = 'notify';
+    kindSelect.dispatchEvent(new Event('change'));
+    await settleFixture(fixture);
+    expect(fixture.componentInstance.addBlockKind()).toBe('notify');
+
+    const before = fixture.componentInstance.doc().nodes.length;
+    (root.querySelector('[data-testid="workflow-add-block"]') as HTMLButtonElement).click();
+    await settleFixture(fixture);
+
+    const doc = fixture.componentInstance.doc();
+    expect(doc.nodes).toHaveLength(before + 1);
+    const added = doc.nodes[doc.nodes.length - 1];
+    expect(added.kind).toBe('notify');
+    expect(fixture.componentInstance.selectedNodeId()).toBe(added.id);
+
+    const addedCard = root.querySelector(`.harness-workflow__node[data-block-kind="notify"]`) as HTMLElement;
+    expect(addedCard.getAttribute('aria-pressed')).toBe('true');
+    expect(normalizeText(addedCard.querySelector('.harness-workflow__node-selected')?.textContent)).toContain(
+      'harness.workflow.stage.selected'
+    );
+    expect(normalizeText(root.querySelector('.harness-inspector__id')?.textContent)).toBe(added.id);
+  });
+
+  it('selects a node from the toolbar dropdown, a click and Enter and keeps one selection (SAA-4568)', async () => {
+    const fixture = mount();
+    fixture.componentInstance.addBlock('llm');
+    fixture.componentInstance.addBlock('notify');
+    fixture.detectChanges();
+    const root = harnessRoot(fixture);
+    const ids = fixture.componentInstance.doc().nodes.map((node) => node.id);
+
+    const select = root.querySelector('[data-testid="workflow-select-node"]') as HTMLSelectElement;
+    expect(select).not.toBeNull();
+
+    select.value = ids[1];
+    select.dispatchEvent(new Event('change'));
+    await settleFixture(fixture);
+
+    expect(fixture.componentInstance.selectedNodeId()).toBe(ids[1]);
+    const cards = () => Array.from(root.querySelectorAll('.harness-workflow__node')) as HTMLElement[];
+    expect(cards().filter((card) => card.getAttribute('aria-pressed') === 'true')).toHaveLength(1);
+    expect(normalizeText(root.querySelector('.harness-inspector__id')?.textContent)).toBe(ids[1]);
+
+    // A direct click moves the selection and updates the pressed state.
+    const first = cards()[0];
+    first.click();
+    await settleFixture(fixture);
+
+    expect(fixture.componentInstance.selectedNodeId()).toBe(ids[0]);
+    expect(first.getAttribute('aria-pressed')).toBe('true');
+    expect(first.querySelector('.harness-workflow__node-selected')).not.toBeNull();
+    expect(cards().filter((card) => card.getAttribute('aria-pressed') === 'true')).toHaveLength(1);
+
+    // Enter on another card selects it as well.
+    const last = cards()[cards().length - 1];
+    last.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await settleFixture(fixture);
+    expect(fixture.componentInstance.selectedNodeId()).toBe(
+      fixture.componentInstance.doc().nodes[fixture.componentInstance.doc().nodes.length - 1].id
+    );
+    expect(last.getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('makes the page and canvas stage scrollable and keeps every section reachable (SAA-4568)', async () => {
+    const fixture = mount();
+    const root = harnessRoot(fixture);
+
+    expect(root.querySelector('[data-testid="workflow-stage-scroll-hint"]')).not.toBeNull();
+    expect(root.querySelector('.harness-workflow__edges')).not.toBeNull();
+    expect(root.querySelector('[data-testid="workflow-runs"]')).not.toBeNull();
+
+    const css = componentStyles(WORKFLOW_SOURCE);
+    const hostBlock = css.match(/:host\s*\{([^}]*)\}/)?.[1] ?? '';
+    expect(hostBlock).toMatch(/display:\s*block/);
+    expect(hostBlock).toMatch(/flex:\s*1 1 auto/);
+    expect(hostBlock).toMatch(/width:\s*100%/);
+    expect(hostBlock).toMatch(/height:\s*100%/);
+    expect(hostBlock).toMatch(/max-height:\s*100%/);
+    expect(hostBlock).toMatch(/min-height:\s*0/);
+    expect(hostBlock).toMatch(/overflow-y:\s*auto/);
+    expect(hostBlock).toMatch(/overflow-x:\s*hidden/);
+    expect(hostBlock).toMatch(/overscroll-behavior:\s*contain/);
+    const stageScroll = css.match(/\.harness-workflow__stagescroll\s*\{([^}]*)\}/)?.[1] ?? '';
+    expect(stageScroll).toMatch(/overflow:\s*auto/);
+    expect(stageScroll).toMatch(/max-height:\s*\d+rem/);
+    expect(stageScroll).toMatch(/scrollbar-gutter:\s*stable/);
+
+    // The validation, run and log sections all live inside the same scrolling
+    // page; they are present in the template even when not yet populated.
+    const source = readFileSync(resolve(process.cwd(), WORKFLOW_SOURCE), 'utf8');
+    for (const marker of [
+      'harness-workflow__edges',
+      'harness-workflow__validation',
+      'harness-workflow__run"',
+      'data-testid="workflow-runs"',
+      'data-testid="workflow-run-logs"',
+    ]) {
+      expect(source).toContain(marker);
+    }
   });
 
   it('adds and removes an edge between blocks', async () => {
