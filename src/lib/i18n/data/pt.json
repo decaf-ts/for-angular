@@ -2917,6 +2917,61 @@
         "allowOnce": "Permitir uma vez",
         "cancel": "Cancelar"
       }
+    },
+    "chat": {
+      "skill": {
+        "title": "Habilidade",
+        "instructions": "Instruções da habilidade",
+        "state": {
+          "running": "Em execução",
+          "ok": "Concluído",
+          "error": "Erro",
+          "stopped": "Interrompido"
+        }
+      }
+    },
+    "dsw": {
+      "composer": {
+        "notice": "Aviso do harness",
+        "permissions": "Permissões"
+      },
+      "session": {
+        "title": "Sessão",
+        "menu": "Ações da sessão",
+        "status": {
+          "idle": "Ocioso",
+          "running": "Em execução",
+          "done": "Concluído",
+          "error": "Erro"
+        }
+      },
+      "settings": {
+        "title": "Configurações",
+        "empty": "Nenhuma configuração disponível",
+        "close": "Fechar configurações",
+        "fields": {
+          "workspace": {
+            "label": "Workspace",
+            "placeholder": "acme/release-1.4"
+          },
+          "autoSave": {
+            "label": "Guardar alterações automaticamente"
+          }
+        }
+      },
+      "sidebar": {
+        "title": "Harness",
+        "sessions": "Sessões",
+        "plugins": "Estado dos plugins",
+        "collapse": "Recolher barra lateral",
+        "expand": "Expandir barra lateral",
+        "newSession": "Nova sessão",
+        "plugin": {
+          "active": "Ativo",
+          "inactive": "Inativo",
+          "error": "Erro"
+        }
+      }
     }
   },
   "at": {

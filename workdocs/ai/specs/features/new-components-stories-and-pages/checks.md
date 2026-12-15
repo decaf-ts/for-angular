@@ -12,6 +12,7 @@ Plan: `workdocs/ai/specs/features/new-components-stories-and-pages/plan.md`
 **C1** - Wave 1 delivers all 6 stories and companion specs, each companion spec asserts meta/component/stories/args, and Storybook builds one index entry per new story file (AC 3-5)
 Proof: `npm run test:fast -- --include='stories/agent/chat-reference-text.stories.spec.ts' --include='stories/agent/chat-skill-row.stories.spec.ts' --include='stories/agent/dsw-composer-shell.stories.spec.ts' --include='stories/agent/dsw-session-header.stories.spec.ts' --include='stories/agent/dsw-settings-drawer.stories.spec.ts' --include='stories/agent/dsw-sidebar.stories.spec.ts' --filter='Storybook contract'`
 Proof: `npm run storybook:build`
+Status: in review — Wave 1 delivered (6 stories + 6 companion specs); gates green, see `reports/wave-01.md`
 
 ### S2 - Harness pure leaf and control stories
 
