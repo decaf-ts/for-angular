@@ -4,6 +4,7 @@
  * @summary Barrels all reusable standalone components provided by the library.
  */
 
+export * from './add-properties/add-properties.component';
 export * from './alert/alert.component';
 export * from './badge/badge.component';
 export * from './button/button.component';

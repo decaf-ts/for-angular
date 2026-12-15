@@ -1,0 +1,89 @@
+<div [class]="elementClass()">
+  @for (key of objectKeys(); track key) {
+    <div [class]="theme.row">
+      <label [class]="theme.field">
+        <span [class]="theme.label">{{ 'component.add_properties.prop_name' | translate }}</span>
+        <input
+          type="text"
+          [class]="theme.input"
+          [placeholder]="'component.add_properties.property_name_placeholder' | translate"
+          [value]="key"
+          [attr.readonly]="readonlyProperties().includes(key) ? true : null"
+        />
+      </label>
+      <label [class]="theme.field">
+        <span [class]="theme.label">{{ 'component.add_properties.prop_value' | translate }}</span>
+        <input
+          #propValue
+          type="text"
+          [class]="theme.input"
+          [placeholder]="'component.add_properties.property_value_placeholder' | translate"
+          [value]="builtObjectValue(key)"
+          [attr.readonly]="readonlyProperties().includes(key) ? true : null"
+        />
+      </label>
+      <div [class]="theme.actions">
+        <button
+          type="button"
+          [class]="theme.saveButton"
+          [disabled]="readonlyProperties().includes(key)"
+          [attr.aria-label]="'component.add_properties.save' | translate"
+          (click)="modifyProperty(key, propValue.value)"
+        >
+          <ngx-decaf-icon name="check" />
+        </button>
+        <button
+          type="button"
+          [class]="theme.removeButton"
+          [disabled]="readonlyProperties().includes(key)"
+          [attr.aria-label]="'component.add_properties.delete' | translate"
+          (click)="deleteProperty(key)"
+        >
+          <ngx-decaf-icon name="x" />
+        </button>
+      </div>
+    </div>
+  }
+  <div [class]="theme.addRow">
+    <label [class]="theme.field">
+      <span [class]="theme.label">{{ 'component.add_properties.new_prop_name' | translate }}</span>
+      <input
+        type="text"
+        [class]="theme.input"
+        [placeholder]="'component.add_properties.property_name_placeholder' | translate"
+        [value]="newKey() ?? ''"
+        (input)="handleNewKeyInput($event)"
+      />
+    </label>
+    <label [class]="theme.field">
+      <span [class]="theme.label">{{ 'component.add_properties.new_prop_value' | translate }}</span>
+      <input
+        type="text"
+        [class]="theme.input"
+        [placeholder]="'component.add_properties.property_value_placeholder' | translate"
+        [value]="newValue() ?? ''"
+        (input)="handleNewValueInput($event)"
+      />
+    </label>
+    @if (newKey()) {
+      <div [class]="theme.actions">
+        <button
+          type="button"
+          [class]="theme.saveButton"
+          [attr.aria-label]="'component.add_properties.add' | translate"
+          (click)="buildObject()"
+        >
+          <ngx-decaf-icon name="check" />
+        </button>
+        <button
+          type="button"
+          [class]="theme.removeButton"
+          [attr.aria-label]="'component.add_properties.cancel' | translate"
+          (click)="resetNewProperty()"
+        >
+          <ngx-decaf-icon name="x" />
+        </button>
+      </div>
+    }
+  </div>
+</div>
