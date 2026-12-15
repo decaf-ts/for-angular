@@ -36,7 +36,10 @@ import './setup';
  * RAM seed), `Options mapper` (the `optionsMapper` input as a function and as a key map over the
  * same raw rows) and `Registry override` (a crud-form `fieldOptions` entry beating the declared
  * options, with a live registry write). Non-catalog canvases bind `translatable: false` so the
- * literal option text renders; the catalog path stays on `Option sources`.
+ * literal option text renders; the catalog path stays on `Option sources`. The pre-parity
+ * option canvases (`Types` gallery radio/select, `RadioField`, `SelectField`, `MultiSelectField`,
+ * `Dark mode` select/radio) bind it too: their plain-text options have no catalog keys, so the
+ * default translation would render the derived `label.option` keys verbatim.
  * Each canvas wires a fixture FormGroup/FormControl pair built inside the
  * render props (never in `args`): a live FormGroup is circular
  * (`FormGroup -> controls -> FormControl -> _parent`) and Storybook serializes `args` on docs
@@ -232,6 +235,7 @@ const meta: Meta<DcfCrudFieldComponent> = {
       disabled: false,
       readonly: false,
       switcher: false,
+      translatable: true,
       inputEvent: fn(),
       changeEvent: fn(),
       blurEvent: fn(),
@@ -250,6 +254,10 @@ const meta: Meta<DcfCrudFieldComponent> = {
       switcher: {
         control: 'boolean',
         description: 'Checkbox only: renders the toggle-switch appearance instead of the box',
+      },
+      translatable: {
+        control: 'boolean',
+        description: 'Translates each option text through its label-derived catalog key',
       },
       label: { control: 'text' },
       placeholder: { control: 'text' },
@@ -272,6 +280,7 @@ const meta: Meta<DcfCrudFieldComponent> = {
             [label]="label"
             [placeholder]="placeholder"
             [options]="options"
+            [translatable]="translatable"
             [multiple]="multiple"
             [switcher]="switcher"
             [disabled]="disabled"
@@ -368,6 +377,7 @@ export const Types: Story = {
               type="radio"
               label="Role"
               name="galleryRadio"
+              [translatable]="false"
               [options]="roleOptions"
               [formGroup]="radio.formGroup"
               [formControl]="radio.formControl"
@@ -380,6 +390,7 @@ export const Types: Story = {
               label="Priority"
               name="gallerySelect"
               placeholder="Select a priority"
+              [translatable]="false"
               [options]="selectOptions"
               [formGroup]="select.formGroup"
               [formControl]="select.formControl"
@@ -501,6 +512,7 @@ export const RadioField: Story = {
     type: 'radio',
     label: 'Role',
     name: 'role',
+    translatable: false,
     options: ROLE_OPTIONS,
     value: 'viewer',
   },
@@ -516,6 +528,7 @@ export const SelectField: Story = {
     label: 'Priority',
     name: 'priority',
     placeholder: 'Select a priority',
+    translatable: false,
     options: SELECT_OPTIONS,
   },
 };
@@ -531,6 +544,7 @@ export const MultiSelectField: Story = {
     label: 'Tags',
     name: 'tags',
     placeholder: 'Select tags',
+    translatable: false,
     options: SELECT_OPTIONS,
     value: ['1'],
   },
@@ -925,6 +939,7 @@ export const DarkMode: Story = {
               label="Priority"
               name="darkSelect"
               placeholder="Select a priority"
+              [translatable]="false"
               [options]="selectOptions"
               [formGroup]="select.formGroup"
               [formControl]="select.formControl"
@@ -936,6 +951,7 @@ export const DarkMode: Story = {
               type="radio"
               label="Role"
               name="darkRadio"
+              [translatable]="false"
               [options]="roleOptions"
               [formGroup]="radio.formGroup"
               [formControl]="radio.formControl"
