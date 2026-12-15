@@ -16,8 +16,13 @@ A component is not done until its story is present, current and rendering.
 | `frontend-design` | Only when the story adds visual states or a new visual layout           |
 
 Component rules live in `decaf-angular-component`, visual rules in `decaf-angular-styling`, specs in `decaf-angular-testing`.
-Stories live in `src/stories/<name>.stories.ts` (centralized, never beside the
-component). Run: `npm run storybook` / `npx ng run for-angular:storybook`.
+Stories live in `src/stories/<name>.stories.ts` for `src/lib` components, and in
+`src/stories/<package>/<name>.stories.ts` (flat inside the package folder, where
+`<package>` is the folder name under `src/`, e.g. `agent`, `diagrams`, `gen-ui`,
+`kanban`) for independent packages; never beside the component. Shared helpers
+stay in `src/stories/` and `src/stories/utils/`; moved stories import them as
+`../<name>` or `../utils/<name>`. Run: `npm run storybook` /
+`npx ng run for-angular:storybook`.
 
 ## Coverage rule — every functionality, no exceptions
 
@@ -182,7 +187,7 @@ template })` — the template is the story, no class.
   confirm zone actually patched the async source before assuming the host is zoneless.
 - **An arg named like a component member** (`readOnly`, `shellModel`) spread into `props`
   overwrites the member and fails with `X is not a function`: delete it from the copied props or
-  rename the arg (`src/stories/kanban.stories.ts`).
+  rename the arg (`src/stories/kanban/kanban.stories.ts`).
 - **`initializeModel()` called from a story host outside an injection context** throws `NG0203`:
   pass the host `Injector`.
 - **A component that moves its host to `<body>`** (storyboard tutorial) is outside `canvasElement`:
