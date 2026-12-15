@@ -1,32 +1,26 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  computed,
-  inject,
-  input,
-  output,
-  signal,
-} from "@angular/core";
-import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
-import { Router } from "@angular/router";
-import { DcfTranslatePipe } from "@decaf-ts/for-angular";
-import { DcfCodeEditorComponent } from "@decaf-ts/for-angular/code-editor";
-import {
-  TerminalSurfaceComponent,
-  type TerminalInteractionSnapshot,
-} from "@decaf-ts/for-angular/terminal";
-import { HarnessUiApi } from "../api/harness-api.service";
-import { harnessErrorMessage } from "../api/errors";
-import { HarnessScopedCredentialsComponent } from "../projects/harness-scoped-credentials.component";
-import { HarnessScopedIntegrationsComponent } from "../projects/harness-scoped-integrations.component";
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, output, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
+import { DcfTranslatePipe } from '@decaf-ts/for-angular';
+import { TranslateService } from '@ngx-translate/core';
+import { TerminalSurfaceComponent, type TerminalInteractionSnapshot } from '@decaf-ts/for-angular/terminal';
+import { HarnessUiApi } from '../api/harness-api.service';
+import { harnessErrorMessage } from '../api/errors';
+import { HarnessScopedCredentialsComponent } from '../projects/harness-scoped-credentials.component';
+import { HarnessScopedIntegrationsComponent } from '../projects/harness-scoped-integrations.component';
 import type {
   ProjectView,
   SessionSummary,
   WorkspaceDirectoryEntry,
   WorkspaceDirectoryResult,
+  WorkspacePickerEntry,
   WorkspaceView,
-} from "../api/types";
+} from '../api/types';
+import {
+  HarnessFilePreviewComponent,
+  filePreviewKind,
+  type HarnessFilePreviewKind,
+} from './harness-file-preview.component';
 import {
   buildWorkspaceSessionRows,
   isActiveArchiveConflict,
@@ -35,7 +29,7 @@ import {
   withoutArchivedSessionId,
   type WorkspaceIndexSummary,
   type WorkspaceSessionRow,
-} from "./workspace-activity-model";
+} from './workspace-activity-model';
 
 /**
  * @description Harness workspaces page (`ngx-decaf-harness-workspaces-page`).
@@ -43,387 +37,580 @@ import {
  * the active/archived session lists and the bounded-index tag. Selecting a
  * workspace loads its directory entries, its assigned projects, its sessions
  * and the optional B9 activity descriptor; opening a directory navigates the
- * tree and opening a file reads a bounded text preview. Session rows are built
+ * tree and opening a file renders an inline preview (markdown, image, code, or
+ * plain text) through {@link HarnessFilePreviewComponent}, fetching raw blobs
+ * for images. A new-workspace dialog registers a real folder on disk, optionally
+ * assigns it to a project, and offers a server-side folder browser that can
+ * create directories; workspace sessions also link to a new `/chat` draft bound
+ * to the workspace. Session rows are built
  * from the descriptor when present and otherwise from the durable `sessionIds`
  * plus `GET /sessions`. Archiving and restoring post to the existing
  * `/workspaces/sessions/:id/archive` and `/unarchive` routes, and a running
  * session refused with a 409 offers the `stopActivity` retry. With no sessions
- * and no index status the activity section is not rendered at all. Reads go
- * through {@link HarnessUiApi}; the only mutations are archive and unarchive.
+ * and no index status the activity section is not rendered at all. Reads and
+ * mutations go through {@link HarnessUiApi}: workspace creation, folder-picker
+ * listing/creation, project assignment, and session archive/unarchive.
  * @class HarnessWorkspacesPage
  * @category Harness UI
  */
 @Component({
-  selector: "ngx-decaf-harness-workspaces-page",
+  selector: 'ngx-decaf-harness-workspaces-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DcfTranslatePipe, DcfCodeEditorComponent, TerminalSurfaceComponent, HarnessScopedCredentialsComponent, HarnessScopedIntegrationsComponent],
-  host: { class: "harness-workspaces" },
+  imports: [
+    DcfTranslatePipe,
+    TerminalSurfaceComponent,
+    HarnessScopedCredentialsComponent,
+    HarnessScopedIntegrationsComponent,
+    HarnessFilePreviewComponent,
+  ],
+  host: { class: 'harness-workspaces' },
   template: `
     <section class="harness-workspaces" data-testid="workspaces-page">
       <header class="harness-workspaces__header">
         <h1 class="harness-workspaces__title">
-          {{ "harness.workspaces.title" | translate }}
+          {{ 'harness.workspaces.title' | translate }}
         </h1>
+        <div class="harness-workspaces__header-actions">
+          @if (createNotice(); as notice) {
+            <p class="harness-workspaces__notice" role="status" data-testid="new-workspace-success">
+              {{ notice }}
+            </p>
+          }
+          <button
+            type="button"
+            class="harness-workspaces__button harness-workspaces__button--primary"
+            data-testid="new-workspace-open"
+            (click)="startCreate()"
+          >
+            {{ 'harness.workspaces.new' | translate }}
+          </button>
+        </div>
       </header>
+
+      @if (createOpen()) {
+        <div class="harness-workspaces__overlay" role="presentation" (click)="onOverlayClick($event)">
+          <section
+            class="harness-workspaces__dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="new-workspace-title"
+            data-testid="new-workspace-form"
+            (keydown)="onDialogKeydown($event)"
+          >
+            <h2 id="new-workspace-title" class="harness-workspaces__section-title">
+              {{ 'harness.workspaces.createTitle' | translate }}
+            </h2>
+            <p class="harness-workspaces__hint">
+              {{ 'harness.workspaces.createHint' | translate }}
+            </p>
+            @if (createError(); as message) {
+              <p
+                class="harness-workspaces__state harness-workspaces__state--error"
+                role="alert"
+                data-testid="new-workspace-error"
+              >
+                {{ message }}
+              </p>
+            }
+            <label class="harness-workspaces__field" for="new-workspace-path">
+              <span>{{ 'harness.workspaces.field.path' | translate }}</span>
+              <div class="harness-workspaces__path-row">
+                <input
+                  id="new-workspace-path"
+                  type="text"
+                  data-testid="new-workspace-path"
+                  [value]="newPath()"
+                  [attr.placeholder]="'harness.workspaces.field.pathPlaceholder' | translate"
+                  required
+                  (input)="newPath.set($any($event.target).value)"
+                />
+                <button
+                  type="button"
+                  class="harness-workspaces__button"
+                  data-testid="new-workspace-browse"
+                  (click)="openBrowser()"
+                >
+                  {{ 'harness.workspaces.field.browse' | translate }}
+                </button>
+              </div>
+            </label>
+            <label class="harness-workspaces__field" for="new-workspace-title-input">
+              <span>{{ 'harness.workspaces.field.title' | translate }}</span>
+              <input
+                id="new-workspace-title-input"
+                type="text"
+                data-testid="new-workspace-title"
+                [value]="newTitle()"
+                (input)="newTitle.set($any($event.target).value)"
+              />
+            </label>
+            <label class="harness-workspaces__field" for="new-workspace-project">
+              <span>{{ 'harness.workspaces.field.project' | translate }}</span>
+              <select
+                id="new-workspace-project"
+                data-testid="new-workspace-project"
+                [value]="newProjectId()"
+                (change)="newProjectId.set($any($event.target).value)"
+              >
+                <option value="">{{ 'harness.workspaces.field.noProject' | translate }}</option>
+                @for (project of projectsCatalog(); track project.id) {
+                  <option [value]="project.id" [selected]="project.id === newProjectId()">
+                    {{ project.name }} ({{ project.key }})
+                  </option>
+                }
+              </select>
+            </label>
+
+            @if (browseOpen()) {
+              <section
+                class="harness-workspaces__browser"
+                data-testid="new-workspace-browser"
+                [attr.aria-label]="'harness.workspaces.field.browse' | translate"
+              >
+                <header class="harness-workspaces__browser-header">
+                  <button
+                    type="button"
+                    class="harness-workspaces__button harness-workspaces__button--quiet"
+                    data-testid="new-workspace-browser-up"
+                    [disabled]="browsePath() === '/' || !browsePath()"
+                    (click)="browseUp()"
+                  >
+                    ↑
+                  </button>
+                  <code class="harness-workspaces__browser-path" data-testid="new-workspace-browser-path">{{
+                    browsePath()
+                  }}</code>
+                  <button
+                    type="button"
+                    class="harness-workspaces__button"
+                    data-testid="new-workspace-browser-use"
+                    [disabled]="!browsePath()"
+                    (click)="useFolder(browsePath())"
+                  >
+                    {{ 'harness.workspaces.field.useFolder' | translate }}
+                  </button>
+                </header>
+                @if (browseError(); as message) {
+                  <p class="harness-workspaces__state harness-workspaces__state--error" role="alert">{{ message }}</p>
+                } @else if (browseLoading()) {
+                  <p class="harness-workspaces__empty" role="status">{{ 'harness.workspaces.loading' | translate }}</p>
+                } @else if (!browseEntries().length) {
+                  <p class="harness-workspaces__empty" role="status">
+                    {{ 'harness.workspaces.filesEmpty' | translate }}
+                  </p>
+                } @else {
+                  <ul class="harness-workspaces__browser-list" role="list">
+                    @for (entry of browseEntries(); track entry.name) {
+                      <li>
+                        <button
+                          type="button"
+                          class="harness-workspaces__browser-entry"
+                          [attr.data-testid]="'new-workspace-browser-entry-' + entry.name"
+                          (click)="browseInto(entry)"
+                        >
+                          ▸ {{ entry.name }}
+                        </button>
+                      </li>
+                    }
+                  </ul>
+                }
+                <div class="harness-workspaces__browser-create">
+                  <input
+                    type="text"
+                    data-testid="new-workspace-browser-folder-name"
+                    [attr.placeholder]="'harness.workspaces.field.newFolder' | translate"
+                    [value]="newFolderName()"
+                    (input)="newFolderName.set($any($event.target).value)"
+                  />
+                  <button
+                    type="button"
+                    class="harness-workspaces__button"
+                    data-testid="new-workspace-browser-create"
+                    [disabled]="browseBusy() || !newFolderName().trim()"
+                    (click)="createFolder()"
+                  >
+                    {{ 'harness.workspaces.field.createFolder' | translate }}
+                  </button>
+                </div>
+              </section>
+            }
+
+            <div class="harness-workspaces__dialog-actions">
+              <button
+                type="button"
+                class="harness-workspaces__button harness-workspaces__button--primary"
+                data-testid="new-workspace-submit"
+                [disabled]="creating() || !newPath().trim()"
+                (click)="createWorkspace()"
+              >
+                {{ 'harness.workspaces.field.create' | translate }}
+              </button>
+              <button
+                type="button"
+                class="harness-workspaces__button harness-workspaces__button--quiet"
+                data-testid="new-workspace-cancel"
+                [disabled]="creating()"
+                (click)="cancelCreate()"
+              >
+                {{ 'harness.common.cancel' | translate }}
+              </button>
+            </div>
+          </section>
+        </div>
+      }
 
       @if (error()) {
         <div class="harness-workspaces__state harness-workspaces__state--error" role="alert">
           <p>{{ error() }}</p>
-          <button type="button" class="harness-workspaces__button" data-testid="workspaces-retry" (click)="loadWorkspaces()">
-            {{ "harness.common.retry" | translate }}
+          <button
+            type="button"
+            class="harness-workspaces__button"
+            data-testid="workspaces-retry"
+            (click)="loadWorkspaces()"
+          >
+            {{ 'harness.common.retry' | translate }}
           </button>
         </div>
       } @else {
-      @if (activeId()) {
-        <section
-          class="harness-workspaces__resources"
-          data-testid="workspace-resources"
-          [attr.aria-label]="'harness.workspaces.resources' | translate"
-        >
-          <div class="harness-workspaces__projects">
-            <h2 class="harness-workspaces__section-title">
-              {{ "harness.workspaces.projects.title" | translate }}
-            </h2>
-            @if (projectsLoading()) {
-              <p class="harness-workspaces__empty" role="status">
-                {{ "harness.workspaces.projects.loading" | translate }}
-              </p>
-            } @else if (projectsError()) {
-              <div role="alert" class="harness-workspaces__state harness-workspaces__state--error">
-                <p>{{ projectsError() }}</p>
-                <button type="button" class="harness-workspaces__button" data-testid="workspace-projects-retry" (click)="loadProjects()">
-                  {{ "harness.common.retry" | translate }}
-                </button>
-              </div>
-            } @else if (!projects().length) {
-              <p class="harness-workspaces__empty" role="status" data-testid="workspace-projects-empty">
-                {{ "harness.workspaces.projects.empty" | translate }}
-              </p>
-            } @else {
-              <ul class="harness-workspaces__project-list" role="list">
-                @for (project of projects(); track project.id) {
-                  <li class="harness-workspaces__project" [attr.data-testid]="'workspace-project-' + project.id">
-                    <span class="harness-workspaces__project-name">{{ project.name }}</span>
-                    <span class="harness-workspaces__project-key">{{ project.key }}</span>
-                  </li>
-                }
-              </ul>
-            }
-          </div>
-          <ngx-decaf-harness-scoped-credentials
-            scopeKind="workspace"
-            [scopeId]="activeId()"
-          ></ngx-decaf-harness-scoped-credentials>
-          <ngx-decaf-harness-scoped-integrations
-            scopeKind="workspace"
-            [scopeId]="activeId()"
-          ></ngx-decaf-harness-scoped-integrations>
-        </section>
-      }
-      @if (hasActivity()) {
-        <section
-          class="harness-workspaces__activity"
-          data-testid="workspace-activity"
-          [attr.aria-label]="'harness.workspaces.activity.title' | translate"
-        >
-          <header class="harness-workspaces__activity-header">
-            <h2 class="harness-workspaces__section-title">
-              {{ "harness.workspaces.activity.title" | translate }}
-            </h2>
-            @if (indexSummary(); as index) {
-              <span
-                class="harness-workspaces__index-tag"
-                data-testid="workspace-index-tag"
-                [attr.data-indexing]="index.complete ? 'complete' : 'running'"
-              >
-                <span
-                  class="harness-workspaces__index-dot"
-                  [class.is-running]="!index.complete"
-                  aria-hidden="true"
-                ></span>
-                <span>
-                  {{
-                    (index.complete
-                      ? "harness.workspaces.activity.indexComplete"
-                      : "harness.workspaces.activity.indexing"
-                    ) | translate
-                  }}
-                  · {{ index.indexed }}/{{ index.limit }}
-                  @if (!index.complete) {
-                    · {{ index.inFlight }}/{{ index.concurrency }}
-                  }
-                </span>
-              </span>
-            }
-            @if (activeSessions().length) {
-              <button
-                type="button"
-                class="harness-workspaces__button harness-workspaces__button--quiet"
-                data-testid="workspace-archive-selected"
-                [disabled]="archiveBusy() || !selectedSessionIds().size"
-                (click)="archiveSelected()"
-              >
-                {{ "harness.workspaces.activity.archiveSelected" | translate }}
-                @if (selectedSessionIds().size) {
-                  ({{ selectedSessionIds().size }})
-                }
-              </button>
-            }
-          </header>
-
-          @if (archiveError()) {
-            <div
-              role="alert"
-              class="harness-workspaces__state harness-workspaces__state--error"
-              data-testid="workspace-activity-error"
-            >
-              <p>{{ archiveError() }}</p>
-              @if (archiveForceAvailable()) {
-                <button
-                  type="button"
-                  class="harness-workspaces__button"
-                  data-testid="workspace-archive-force"
-                  [disabled]="archiveBusy()"
-                  (click)="archiveSelected(true)"
-                >
-                  {{ "harness.workspaces.activity.archiveStop" | translate }}
-                </button>
-              }
-            </div>
-          } @else if (archiveNotice()) {
-            <p class="harness-workspaces__notice" role="status">
-              {{ "harness.workspaces.activity.archivedNotice" | translate }}
-            </p>
-          }
-
-          @if (activeSessions().length) {
-            <ul role="list" class="harness-workspaces__session-list">
-              @for (row of activeSessions(); track row.sessionId) {
-                <li
-                  class="harness-workspaces__session"
-                  [attr.data-testid]="'workspace-session-' + row.sessionId"
-                  [attr.data-state]="row.state"
-                >
-                  <input
-                    type="checkbox"
-                    class="harness-workspaces__session-check"
-                    [checked]="selectedSessionIds().has(row.sessionId)"
-                    (change)="toggleSession(row.sessionId)"
-                    [attr.aria-label]="row.title"
-                  />
-                  <span class="harness-workspaces__session-title">{{ row.title }}</span>
-                  <span
-                    class="harness-workspaces__session-state"
-                    [attr.data-state]="row.state"
-                  >
-                    {{
-                      ("harness.workspaces.activity.state." + row.state) | translate
-                    }}
-                  </span>
-                  @if (row.agent || row.model) {
-                    <span class="harness-workspaces__session-meta">{{ row.agent || row.model }}</span>
-                  }
-                  @if (row.lastActivityAt) {
-                    <span class="harness-workspaces__session-meta">{{ formatActivityTime(row.lastActivityAt) }}</span>
-                  }
-                  @if (row.activity.length) {
-                    <span class="harness-workspaces__session-meta">{{ activityKinds(row) }}</span>
-                  }
-                  <span class="harness-workspaces__session-actions">
-                    <button
-                      type="button"
-                      class="harness-workspaces__button harness-workspaces__button--quiet"
-                      [attr.data-testid]="'workspace-session-open-' + row.sessionId"
-                      (click)="openSession(row.sessionId)"
-                    >
-                      {{ "harness.workspaces.activity.open" | translate }}
-                    </button>
-                    <button
-                      type="button"
-                      class="harness-workspaces__button harness-workspaces__button--quiet"
-                      [attr.data-testid]="'workspace-session-archive-' + row.sessionId"
-                      [disabled]="archiveBusy()"
-                      (click)="archiveSession(row.sessionId)"
-                    >
-                      {{ "harness.workspaces.activity.archive" | translate }}
-                    </button>
-                  </span>
-                </li>
-              }
-            </ul>
-          } @else {
-            <p
-              class="harness-workspaces__empty"
-              role="status"
-              data-testid="workspace-activity-empty"
-            >
-              {{ "harness.workspaces.activity.empty" | translate }}
-            </p>
-          }
-
-          @if (archivedSessions().length) {
-            <details class="harness-workspaces__archived" data-testid="workspace-archived">
-              <summary>
-                {{ "harness.workspaces.activity.archived" | translate }}
-                ({{ archivedSessions().length }})
-              </summary>
-              <ul role="list" class="harness-workspaces__session-list">
-                @for (row of archivedSessions(); track row.sessionId) {
-                  <li
-                    class="harness-workspaces__session harness-workspaces__session--archived"
-                    [attr.data-testid]="'workspace-archived-session-' + row.sessionId"
-                    data-state="archived"
-                  >
-                    <span class="harness-workspaces__session-title">{{ row.title }}</span>
-                    <span
-                      class="harness-workspaces__session-state"
-                      data-state="archived"
-                    >
-                      {{ "harness.workspaces.activity.state.archived" | translate }}
-                    </span>
-                    <button
-                      type="button"
-                      class="harness-workspaces__button harness-workspaces__button--quiet"
-                      [attr.data-testid]="'workspace-session-restore-' + row.sessionId"
-                      [disabled]="archiveBusy()"
-                      (click)="restoreSession(row.sessionId)"
-                    >
-                      {{ "harness.workspaces.activity.restore" | translate }}
-                    </button>
-                  </li>
-                }
-              </ul>
-            </details>
-          }
-        </section>
-      }
-
-      <div class="harness-workspaces__layout">
-        <nav
-          class="harness-workspaces__list"
-          [attr.aria-label]="'harness.workspaces.list' | translate"
-        >
-          @if (loading()) {
-            <p role="status">{{ "harness.workspaces.loading" | translate }}</p>
-          } @else if (!workspaces().length) {
-            <p class="harness-workspaces__empty" role="status">
-              {{ "harness.workspaces.empty" | translate }}
-            </p>
-          } @else {
-            <ul role="list">
-              @for (workspace of workspaces(); track workspace.workspaceId) {
-                <li>
+        @if (activeId()) {
+          <section
+            class="harness-workspaces__resources"
+            data-testid="workspace-resources"
+            [attr.aria-label]="'harness.workspaces.resources' | translate"
+          >
+            <div class="harness-workspaces__projects">
+              <h2 class="harness-workspaces__section-title">
+                {{ 'harness.workspaces.projects.title' | translate }}
+              </h2>
+              @if (projectsLoading()) {
+                <p class="harness-workspaces__empty" role="status">
+                  {{ 'harness.workspaces.projects.loading' | translate }}
+                </p>
+              } @else if (projectsError()) {
+                <div role="alert" class="harness-workspaces__state harness-workspaces__state--error">
+                  <p>{{ projectsError() }}</p>
                   <button
                     type="button"
-                    class="harness-workspaces__workspace"
-                    [attr.data-testid]="'workspace-' + workspace.workspaceId"
-                    [class.is-active]="workspace.workspaceId === activeId()"
-                    [attr.aria-current]="workspace.workspaceId === activeId() ? 'true' : null"
-                    (click)="selectWorkspace(workspace)"
+                    class="harness-workspaces__button"
+                    data-testid="workspace-projects-retry"
+                    (click)="loadProjects()"
                   >
-                    <span class="harness-workspaces__workspace-title">{{ workspace.title }}</span>
-                    <span class="harness-workspaces__workspace-path">{{ workspace.path }}</span>
+                    {{ 'harness.common.retry' | translate }}
                   </button>
-                </li>
+                </div>
+              } @else if (!projects().length) {
+                <p class="harness-workspaces__empty" role="status" data-testid="workspace-projects-empty">
+                  {{ 'harness.workspaces.projects.empty' | translate }}
+                </p>
+              } @else {
+                <ul class="harness-workspaces__project-list" role="list">
+                  @for (project of projects(); track project.id) {
+                    <li class="harness-workspaces__project" [attr.data-testid]="'workspace-project-' + project.id">
+                      <span class="harness-workspaces__project-name">{{ project.name }}</span>
+                      <span class="harness-workspaces__project-key">{{ project.key }}</span>
+                    </li>
+                  }
+                </ul>
               }
-            </ul>
-          }
-        </nav>
+            </div>
+            <ngx-decaf-harness-scoped-credentials
+              scopeKind="workspace"
+              [scopeId]="activeId()"
+            ></ngx-decaf-harness-scoped-credentials>
+            <ngx-decaf-harness-scoped-integrations
+              scopeKind="workspace"
+              [scopeId]="activeId()"
+            ></ngx-decaf-harness-scoped-integrations>
+          </section>
+        }
+        @if (hasActivity()) {
+          <section
+            class="harness-workspaces__activity"
+            data-testid="workspace-activity"
+            [attr.aria-label]="'harness.workspaces.activity.title' | translate"
+          >
+            <header class="harness-workspaces__activity-header">
+              <h2 class="harness-workspaces__section-title">
+                {{ 'harness.workspaces.activity.title' | translate }}
+              </h2>
+              @if (indexSummary(); as index) {
+                <span
+                  class="harness-workspaces__index-tag"
+                  data-testid="workspace-index-tag"
+                  [attr.data-indexing]="index.complete ? 'complete' : 'running'"
+                >
+                  <span
+                    class="harness-workspaces__index-dot"
+                    [class.is-running]="!index.complete"
+                    aria-hidden="true"
+                  ></span>
+                  <span>
+                    {{
+                      (index.complete
+                        ? 'harness.workspaces.activity.indexComplete'
+                        : 'harness.workspaces.activity.indexing'
+                      ) | translate
+                    }}
+                    · {{ index.indexed }}/{{ index.limit }}
+                    @if (!index.complete) {
+                      · {{ index.inFlight }}/{{ index.concurrency }}
+                    }
+                  </span>
+                </span>
+              }
+              @if (activeSessions().length) {
+                <button
+                  type="button"
+                  class="harness-workspaces__button harness-workspaces__button--quiet"
+                  data-testid="workspace-archive-selected"
+                  [disabled]="archiveBusy() || !selectedSessionIds().size"
+                  (click)="archiveSelected()"
+                >
+                  {{ 'harness.workspaces.activity.archiveSelected' | translate }}
+                  @if (selectedSessionIds().size) {
+                    ({{ selectedSessionIds().size }})
+                  }
+                </button>
+              }
+            </header>
 
-        <section
-          class="harness-workspaces__files"
-          [attr.aria-label]="'harness.workspaces.files' | translate"
-        >
-          @if (!activeId()) {
-            <p class="harness-workspaces__empty" role="status">
-              {{ "harness.workspaces.pick" | translate }}
-            </p>
-          } @else if (filesError()) {
-            <div role="alert" class="harness-workspaces__state harness-workspaces__state--error">
-              <p>{{ filesError() }}</p>
-              <button type="button" class="harness-workspaces__button" (click)="reloadFiles()">
-                {{ "harness.common.retry" | translate }}
-              </button>
-            </div>
-          } @else {
-            <div class="harness-workspaces__files-header">
-              <span class="harness-workspaces__path">{{ currentPath() }}</span>
-            </div>
-            @if (filesLoading()) {
-              <p role="status">{{ "harness.workspaces.filesLoading" | translate }}</p>
-            } @else if (!files().length) {
+            @if (archiveError()) {
+              <div
+                role="alert"
+                class="harness-workspaces__state harness-workspaces__state--error"
+                data-testid="workspace-activity-error"
+              >
+                <p>{{ archiveError() }}</p>
+                @if (archiveForceAvailable()) {
+                  <button
+                    type="button"
+                    class="harness-workspaces__button"
+                    data-testid="workspace-archive-force"
+                    [disabled]="archiveBusy()"
+                    (click)="archiveSelected(true)"
+                  >
+                    {{ 'harness.workspaces.activity.archiveStop' | translate }}
+                  </button>
+                }
+              </div>
+            } @else if (archiveNotice()) {
+              <p class="harness-workspaces__notice" role="status">
+                {{ 'harness.workspaces.activity.archivedNotice' | translate }}
+              </p>
+            }
+
+            @if (activeSessions().length) {
+              <ul role="list" class="harness-workspaces__session-list">
+                @for (row of activeSessions(); track row.sessionId) {
+                  <li
+                    class="harness-workspaces__session"
+                    [attr.data-testid]="'workspace-session-' + row.sessionId"
+                    [attr.data-state]="row.state"
+                  >
+                    <input
+                      type="checkbox"
+                      class="harness-workspaces__session-check"
+                      [checked]="selectedSessionIds().has(row.sessionId)"
+                      (change)="toggleSession(row.sessionId)"
+                      [attr.aria-label]="row.title"
+                    />
+                    <span class="harness-workspaces__session-title">{{ row.title }}</span>
+                    <span class="harness-workspaces__session-state" [attr.data-state]="row.state">
+                      {{ 'harness.workspaces.activity.state.' + row.state | translate }}
+                    </span>
+                    @if (row.agent || row.model) {
+                      <span class="harness-workspaces__session-meta">{{ row.agent || row.model }}</span>
+                    }
+                    @if (row.lastActivityAt) {
+                      <span class="harness-workspaces__session-meta">{{ formatActivityTime(row.lastActivityAt) }}</span>
+                    }
+                    @if (row.activity.length) {
+                      <span class="harness-workspaces__session-meta">{{ activityKinds(row) }}</span>
+                    }
+                    <span class="harness-workspaces__session-actions">
+                      <button
+                        type="button"
+                        class="harness-workspaces__button harness-workspaces__button--quiet"
+                        [attr.data-testid]="'workspace-session-open-' + row.sessionId"
+                        (click)="openSession(row.sessionId)"
+                      >
+                        {{ 'harness.workspaces.activity.open' | translate }}
+                      </button>
+                      <button
+                        type="button"
+                        class="harness-workspaces__button harness-workspaces__button--quiet"
+                        [attr.data-testid]="'workspace-session-archive-' + row.sessionId"
+                        [disabled]="archiveBusy()"
+                        (click)="archiveSession(row.sessionId)"
+                      >
+                        {{ 'harness.workspaces.activity.archive' | translate }}
+                      </button>
+                    </span>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="harness-workspaces__empty" role="status" data-testid="workspace-activity-empty">
+                {{ 'harness.workspaces.activity.empty' | translate }}
+              </p>
+            }
+
+            @if (archivedSessions().length) {
+              <details class="harness-workspaces__archived" data-testid="workspace-archived">
+                <summary>
+                  {{ 'harness.workspaces.activity.archived' | translate }}
+                  ({{ archivedSessions().length }})
+                </summary>
+                <ul role="list" class="harness-workspaces__session-list">
+                  @for (row of archivedSessions(); track row.sessionId) {
+                    <li
+                      class="harness-workspaces__session harness-workspaces__session--archived"
+                      [attr.data-testid]="'workspace-archived-session-' + row.sessionId"
+                      data-state="archived"
+                    >
+                      <span class="harness-workspaces__session-title">{{ row.title }}</span>
+                      <span class="harness-workspaces__session-state" data-state="archived">
+                        {{ 'harness.workspaces.activity.state.archived' | translate }}
+                      </span>
+                      <button
+                        type="button"
+                        class="harness-workspaces__button harness-workspaces__button--quiet"
+                        [attr.data-testid]="'workspace-session-restore-' + row.sessionId"
+                        [disabled]="archiveBusy()"
+                        (click)="restoreSession(row.sessionId)"
+                      >
+                        {{ 'harness.workspaces.activity.restore' | translate }}
+                      </button>
+                    </li>
+                  }
+                </ul>
+              </details>
+            }
+          </section>
+        }
+
+        <div class="harness-workspaces__layout">
+          <nav class="harness-workspaces__list" [attr.aria-label]="'harness.workspaces.list' | translate">
+            @if (loading()) {
+              <p role="status">{{ 'harness.workspaces.loading' | translate }}</p>
+            } @else if (!workspaces().length) {
               <p class="harness-workspaces__empty" role="status">
-                {{ "harness.workspaces.filesEmpty" | translate }}
+                {{ 'harness.workspaces.empty' | translate }}
               </p>
             } @else {
-              <ul class="harness-workspaces__entries" role="list">
-                @for (entry of files(); track entry.path) {
+              <ul role="list">
+                @for (workspace of workspaces(); track workspace.workspaceId) {
                   <li>
                     <button
                       type="button"
-                      class="harness-workspaces__entry"
-                      [class.is-directory]="entry.type === 'directory'"
-                      (click)="openEntry(entry)"
+                      class="harness-workspaces__workspace"
+                      [attr.data-testid]="'workspace-' + workspace.workspaceId"
+                      [class.is-active]="workspace.workspaceId === activeId()"
+                      [attr.aria-current]="workspace.workspaceId === activeId() ? 'true' : null"
+                      (click)="selectWorkspace(workspace)"
                     >
-                      <span aria-hidden="true" class="harness-workspaces__entry-icon">
-                        {{ entry.type === "directory" ? "▸" : "·" }}
-                      </span>
-                      <span>{{ entry.name }}</span>
+                      <span class="harness-workspaces__workspace-title">{{ workspace.title }}</span>
+                      <span class="harness-workspaces__workspace-path">{{ workspace.path }}</span>
                     </button>
                   </li>
                 }
               </ul>
             }
-          }
-        </section>
+          </nav>
 
-        <section
-          class="harness-workspaces__editor"
-          [attr.aria-label]="'harness.workspaces.editor' | translate"
-        >
-          <div class="harness-workspaces__files-header">
-            <span class="harness-workspaces__path">{{ activeFilePath() ?? currentPath() }}</span>
-          </div>
-          @if (fileError()) {
-            <div class="harness-workspaces__state harness-workspaces__state--error" role="alert">
-              <p>{{ fileError() }}</p>
-              <button type="button" class="harness-workspaces__button" (click)="reloadActiveFile()">
-                {{ "harness.common.retry" | translate }}
-              </button>
-            </div>
-          } @else if (fileLoading()) {
-            <p class="harness-workspaces__empty" role="status">
-              {{ "harness.workspaces.fileLoading" | translate }}
-            </p>
-          } @else if (activeFilePath()) {
-            <div class="harness-workspaces__editor-surface">
-              <ngx-decaf-code-editor
-                class="harness-workspaces__code"
-                mode="code"
-                [code]="fileContent()"
-                [ariaLabel]="'harness.workspaces.editor' | translate"
-                [placeholder]="'harness.workspaces.editorPlaceholder' | translate"
-              ></ngx-decaf-code-editor>
-            </div>
-          } @else {
-            <div
-              class="harness-workspaces__editor-surface harness-workspaces__editor-surface--empty"
-            >
+          <section class="harness-workspaces__files" [attr.aria-label]="'harness.workspaces.files' | translate">
+            @if (!activeId()) {
               <p class="harness-workspaces__empty" role="status">
-                {{ "harness.workspaces.editorPlaceholder" | translate }}
+                {{ 'harness.workspaces.pick' | translate }}
               </p>
+            } @else if (filesError()) {
+              <div role="alert" class="harness-workspaces__state harness-workspaces__state--error">
+                <p>{{ filesError() }}</p>
+                <button type="button" class="harness-workspaces__button" (click)="reloadFiles()">
+                  {{ 'harness.common.retry' | translate }}
+                </button>
+              </div>
+            } @else {
+              <div class="harness-workspaces__files-header">
+                <span class="harness-workspaces__path">{{ currentPath() }}</span>
+                <button
+                  type="button"
+                  class="harness-workspaces__button harness-workspaces__button--quiet"
+                  data-testid="workspace-new-session"
+                  (click)="openNewSession()"
+                >
+                  {{ 'harness.workspaces.session.new' | translate }}
+                </button>
+              </div>
+              @if (filesLoading()) {
+                <p role="status">{{ 'harness.workspaces.filesLoading' | translate }}</p>
+              } @else if (!files().length) {
+                <p class="harness-workspaces__empty" role="status">
+                  {{ 'harness.workspaces.filesEmpty' | translate }}
+                </p>
+              } @else {
+                <ul class="harness-workspaces__entries" role="list">
+                  @for (entry of files(); track entry.path) {
+                    <li>
+                      <button
+                        type="button"
+                        class="harness-workspaces__entry"
+                        [class.is-directory]="entry.type === 'directory'"
+                        (click)="openEntry(entry)"
+                      >
+                        <span aria-hidden="true" class="harness-workspaces__entry-icon">
+                          {{ entry.type === 'directory' ? '▸' : '·' }}
+                        </span>
+                        <span>{{ entry.name }}</span>
+                      </button>
+                    </li>
+                  }
+                </ul>
+              }
+            }
+          </section>
+
+          <section class="harness-workspaces__editor" [attr.aria-label]="'harness.workspaces.editor' | translate">
+            <div class="harness-workspaces__files-header">
+              <span class="harness-workspaces__path">{{ activeFilePath() ?? currentPath() }}</span>
             </div>
-          }
-          <div class="harness-workspaces__terminal" [attr.aria-label]="'harness.workspaces.terminal' | translate">
-            <ngx-decaf-terminal-surface
-              [interactions]="terminalInteractions()"
-              [title]="'harness.workspaces.terminal' | translate"
-              [disabled]="true"
-            ></ngx-decaf-terminal-surface>
-          </div>
-        </section>
-      </div>
+            @if (fileError()) {
+              <div class="harness-workspaces__state harness-workspaces__state--error" role="alert">
+                <p>{{ fileError() }}</p>
+                <button type="button" class="harness-workspaces__button" (click)="reloadActiveFile()">
+                  {{ 'harness.common.retry' | translate }}
+                </button>
+              </div>
+            } @else if (fileLoading()) {
+              <p class="harness-workspaces__empty" role="status">
+                {{ 'harness.workspaces.fileLoading' | translate }}
+              </p>
+            } @else if (activeFilePath()) {
+              <div class="harness-workspaces__editor-surface">
+                <ngx-decaf-harness-file-preview
+                  [path]="activeFilePath()!"
+                  [kind]="previewKind()"
+                  [text]="fileContent()"
+                  [imageUrl]="fileImageUrl()"
+                />
+              </div>
+            } @else {
+              <div class="harness-workspaces__editor-surface harness-workspaces__editor-surface--empty">
+                <p class="harness-workspaces__empty" role="status">
+                  {{ 'harness.workspaces.editorPlaceholder' | translate }}
+                </p>
+              </div>
+            }
+            <div class="harness-workspaces__terminal" [attr.aria-label]="'harness.workspaces.terminal' | translate">
+              <ngx-decaf-terminal-surface
+                [interactions]="terminalInteractions()"
+                [title]="'harness.workspaces.terminal' | translate"
+                [disabled]="true"
+              ></ngx-decaf-terminal-surface>
+            </div>
+          </section>
+        </div>
       }
     </section>
   `,
@@ -469,8 +656,7 @@ import {
         flex-direction: column;
         gap: var(--dcf-alias-space-2, 0.5rem);
         padding: var(--dcf-alias-space-3, 0.75rem);
-        border: 1px solid
-          var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 14%, transparent));
+        border: 1px solid var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 14%, transparent));
         border-radius: var(--dcf-alias-radius-lg, 0.875rem);
         background: var(--dcf-alias-surface-layer-1, Canvas);
       }
@@ -510,8 +696,7 @@ import {
         min-height: 0;
         overflow: auto;
         padding: var(--dcf-alias-space-2, 0.5rem);
-        border: 1px solid
-          var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 14%, transparent));
+        border: 1px solid var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 14%, transparent));
         border-radius: var(--dcf-alias-radius-md, 0.625rem);
         background: var(--dcf-alias-surface-elevated, Canvas);
       }
@@ -532,8 +717,7 @@ import {
         align-items: center;
         justify-content: center;
         padding: var(--dcf-alias-space-4, 1rem);
-        border: 1px dashed
-          var(--dcf-alias-border-strong, color-mix(in srgb, CanvasText 18%, transparent));
+        border: 1px dashed var(--dcf-alias-border-strong, color-mix(in srgb, CanvasText 18%, transparent));
         border-radius: var(--dcf-alias-radius-md, 0.625rem);
         text-align: center;
       }
@@ -579,10 +763,7 @@ import {
       }
       .harness-workspaces__workspace:hover,
       .harness-workspaces__entry:hover {
-        background: var(
-          --dcf-alias-surface-interactive-hover,
-          color-mix(in srgb, CanvasText 8%, transparent)
-        );
+        background: var(--dcf-alias-surface-interactive-hover, color-mix(in srgb, CanvasText 8%, transparent));
       }
       .harness-workspaces__workspace.is-active {
         border-color: var(--dcf-alias-brand-primary, Highlight);
@@ -626,12 +807,130 @@ import {
         opacity: 0.8;
         font-size: 0.85rem;
       }
+      .harness-workspaces__header-actions,
+      .harness-workspaces__files-header,
+      .harness-workspaces__dialog-actions,
+      .harness-workspaces__path-row,
+      .harness-workspaces__browser-header,
+      .harness-workspaces__browser-create {
+        display: flex;
+        align-items: center;
+        gap: var(--dcf-alias-space-2, 0.5rem);
+        flex-wrap: wrap;
+      }
+      .harness-workspaces__notice {
+        margin: 0;
+        font-size: 0.78rem;
+        color: var(--dcf-alias-state-success-strong, #15803d);
+      }
+      .harness-workspaces__button--primary {
+        border-color: transparent;
+        background: var(--dcf-alias-brand-primary, Highlight);
+        color: var(--dcf-alias-text-inverse, #ffffff);
+      }
+      .harness-workspaces__overlay {
+        position: fixed;
+        inset: 0;
+        z-index: var(--dcf-z-overlay, 1000);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: var(--dcf-alias-space-4, 1rem);
+        background: var(--dcf-alias-surface-scrim, color-mix(in srgb, CanvasText 40%, transparent));
+      }
+      .harness-workspaces__dialog {
+        display: flex;
+        flex-direction: column;
+        gap: var(--dcf-alias-space-3, 0.75rem);
+        width: min(640px, 100%);
+        max-height: min(90vh, 760px);
+        overflow: auto;
+        padding: var(--dcf-alias-space-4, 1rem);
+        border: 1px solid var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 16%, transparent));
+        border-radius: var(--dcf-alias-radius-lg, 0.875rem);
+        background: var(--dcf-alias-surface-elevated, Canvas);
+      }
+      .harness-workspaces__hint {
+        margin: 0;
+        font-size: 0.78rem;
+        color: var(--dcf-alias-text-secondary, color-mix(in srgb, CanvasText 78%, Canvas));
+      }
+      .harness-workspaces__field {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        font-size: 0.82rem;
+      }
+      .harness-workspaces__field input,
+      .harness-workspaces__field select,
+      .harness-workspaces__browser-create input {
+        width: 100%;
+        min-height: 36px;
+        padding: 0.4rem 0.55rem;
+        border: 1px solid var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 20%, transparent));
+        border-radius: var(--dcf-alias-radius-md, 0.625rem);
+        background: var(--dcf-alias-surface-canvas, Canvas);
+        color: inherit;
+        font: inherit;
+      }
+      .harness-workspaces__path-row {
+        align-items: stretch;
+      }
+      .harness-workspaces__path-row input {
+        flex: 1 1 14rem;
+      }
+      .harness-workspaces__browser {
+        display: flex;
+        flex-direction: column;
+        gap: var(--dcf-alias-space-2, 0.5rem);
+        padding: var(--dcf-alias-space-2, 0.5rem);
+        border: 1px solid var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 14%, transparent));
+        border-radius: var(--dcf-alias-radius-md, 0.625rem);
+      }
+      .harness-workspaces__browser-path {
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-size: 0.74rem;
+      }
+      .harness-workspaces__browser-list {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        max-height: 200px;
+        margin: 0;
+        padding: 0;
+        overflow: auto;
+        list-style: none;
+      }
+      .harness-workspaces__browser-entry {
+        width: 100%;
+        min-height: 32px;
+        padding: 0.25rem 0.45rem;
+        border: 0;
+        border-radius: var(--dcf-alias-radius-sm, 0.5rem);
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+      }
+      .harness-workspaces__browser-entry:hover {
+        background: var(--dcf-alias-surface-interactive-hover, color-mix(in srgb, CanvasText 8%, transparent));
+      }
+      .harness-workspaces__preview-image {
+        display: block;
+        max-width: 100%;
+        max-height: 100%;
+        margin: auto;
+        object-fit: contain;
+      }
       .harness-workspaces__button {
         min-height: 34px;
         margin-top: var(--dcf-alias-space-2, 0.5rem);
         padding: 0 var(--dcf-alias-space-3, 0.75rem);
-        border: 1px solid
-          var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 16%, transparent));
+        border: 1px solid var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 16%, transparent));
         border-radius: var(--dcf-alias-radius-md, 0.625rem);
         background: transparent;
         color: inherit;
@@ -643,8 +942,7 @@ import {
         flex-direction: column;
         gap: var(--dcf-alias-space-2, 0.5rem);
         padding: var(--dcf-alias-space-3, 0.75rem);
-        border: 1px solid
-          var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 14%, transparent));
+        border: 1px solid var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 14%, transparent));
         border-radius: var(--dcf-alias-radius-lg, 0.875rem);
         background: var(--dcf-alias-surface-layer-1, Canvas);
       }
@@ -660,8 +958,7 @@ import {
         gap: 0.35rem;
         padding: 0.15rem 0.5rem;
         border-radius: 999px;
-        border: 1px solid
-          var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 16%, transparent));
+        border: 1px solid var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 16%, transparent));
         background: var(--dcf-alias-surface-layer-2, Canvas);
         font-size: 0.72rem;
         font-variant-numeric: tabular-nums;
@@ -733,18 +1030,17 @@ import {
         border-radius: 999px;
         font-size: 0.7rem;
         text-transform: capitalize;
-        border: 1px solid
-          var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 16%, transparent));
+        border: 1px solid var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 16%, transparent));
       }
-      .harness-workspaces__session-state[data-state="running"] {
+      .harness-workspaces__session-state[data-state='running'] {
         border-color: var(--dcf-alias-state-success, green);
         color: var(--dcf-alias-state-success, green);
       }
-      .harness-workspaces__session-state[data-state="waiting"] {
+      .harness-workspaces__session-state[data-state='waiting'] {
         border-color: var(--dcf-alias-state-warning, DarkOrange);
         color: var(--dcf-alias-state-warning, DarkOrange);
       }
-      .harness-workspaces__session-state[data-state="archived"] {
+      .harness-workspaces__session-state[data-state='archived'] {
         opacity: 0.7;
       }
       .harness-workspaces__session-actions {
@@ -799,6 +1095,7 @@ export class HarnessWorkspacesPage {
   private readonly api = inject(HarnessUiApi);
   private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router, { optional: true });
+  private readonly translate = inject(TranslateService);
 
   /** Terminal interaction snapshots forwarded to the terminal surface. */
   readonly terminalInteractions = input<TerminalInteractionSnapshot[]>([]);
@@ -832,16 +1129,51 @@ export class HarnessWorkspacesPage {
   /** Directory listing failure, if any. */
   readonly filesError = signal<string | null>(null);
   /** Path of the directory currently listed. */
-  readonly currentPath = signal(".");
+  readonly currentPath = signal('.');
 
   /** Whether the open file preview is loading. */
   readonly fileLoading = signal(false);
   /** File preview failure, if any. */
   readonly fileError = signal<string | null>(null);
   /** Bounded text of the open file. */
-  readonly fileContent = signal("");
+  readonly fileContent = signal('');
   /** Path of the open file, or `null` when none is open. */
   readonly activeFilePath = signal<string | null>(null);
+  /** Rendering mode selected for the open file preview. */
+  readonly previewKind = signal<HarnessFilePreviewKind>('text');
+  /** Object URL for the open image file, or `null` when not an image. */
+  readonly fileImageUrl = signal<string | null>(null);
+
+  /** Project options shown in the new-workspace dialog project selector. */
+  readonly projectsCatalog = signal<ProjectView[]>([]);
+  /** Whether the new-workspace dialog is open. */
+  readonly createOpen = signal(false);
+  /** Optional title typed in the new-workspace dialog. */
+  readonly newTitle = signal('');
+  /** Folder path typed or selected for the new workspace. */
+  readonly newPath = signal('');
+  /** Project id selected for the new workspace, or `""` for none. */
+  readonly newProjectId = signal('');
+  /** `true` while a workspace creation request is in flight. */
+  readonly creating = signal(false);
+  /** Last new-workspace creation failure, or `null`. */
+  readonly createError = signal<string | null>(null);
+  /** Last successful workspace creation notice, or `null`. */
+  readonly createNotice = signal<string | null>(null);
+  /** Whether the server-side folder picker is open inside the dialog. */
+  readonly browseOpen = signal(false);
+  /** Absolute path currently listed by the folder picker. */
+  readonly browsePath = signal('');
+  /** Directory entries shown by the folder picker. */
+  readonly browseEntries = signal<WorkspacePickerEntry[]>([]);
+  /** `true` while the picker listing request is in flight. */
+  readonly browseLoading = signal(false);
+  /** `true` while picker folder creation is in flight. */
+  readonly browseBusy = signal(false);
+  /** Last folder-picker failure, or `null`. */
+  readonly browseError = signal<string | null>(null);
+  /** New folder name typed in the picker create row. */
+  readonly newFolderName = signal('');
 
   /** Durable session summaries from `GET /sessions`. */
   readonly allSessions = signal<SessionSummary[]>([]);
@@ -860,19 +1192,12 @@ export class HarnessWorkspacesPage {
 
   /** The workspace object for `activeId`, or `null`. */
   readonly activeWorkspace = computed<WorkspaceView | null>(
-    () =>
-      this.workspaces().find(
-        (workspace) => workspace.workspaceId === this.activeId()
-      ) ?? null
+    () => this.workspaces().find((workspace) => workspace.workspaceId === this.activeId()) ?? null
   );
 
   /** Active and archived rows projected from the descriptor or durable data. */
   readonly sessionRows = computed(() =>
-    buildWorkspaceSessionRows(
-      this.activeWorkspace(),
-      this.allSessions(),
-      this.archivedSessionIds()
-    )
+    buildWorkspaceSessionRows(this.activeWorkspace(), this.allSessions(), this.archivedSessionIds())
   );
 
   /** Rows of the active-session list, already ordered for display. */
@@ -889,13 +1214,272 @@ export class HarnessWorkspacesPage {
   readonly hasActivity = computed(
     () =>
       this.activeId() !== null &&
-      (this.activeSessions().length > 0 ||
-        this.archivedSessions().length > 0 ||
-        this.indexSummary() !== null)
+      (this.activeSessions().length > 0 || this.archivedSessions().length > 0 || this.indexSummary() !== null)
   );
 
   constructor() {
+    this.destroyRef.onDestroy(() => this.revokeFileImage());
+    this.loadProjectCatalog();
     this.loadWorkspaces();
+  }
+
+  /**
+   * @description Load projects for the new-workspace dialog selector.
+   * @summary A failure clears the catalog so the dialog still allows a
+   * workspace without a project.
+   * @returns {void}
+   * @method
+   */
+  private loadProjectCatalog(): void {
+    this.api
+      .projects()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (projects) => this.projectsCatalog.set(Array.isArray(projects) ? projects : []),
+        error: () => this.projectsCatalog.set([]),
+      });
+  }
+
+  /**
+   * @description Open a blank new-workspace dialog.
+   * @summary Clears previous creation results and resets the path, title,
+   * project, and folder-picker signals.
+   * @returns {void}
+   * @method
+   */
+  startCreate(): void {
+    this.createOpen.set(true);
+    this.createError.set(null);
+    this.createNotice.set(null);
+    this.newTitle.set('');
+    this.newPath.set('');
+    this.newProjectId.set('');
+    this.browseOpen.set(false);
+    this.browseEntries.set([]);
+    this.browseError.set(null);
+    this.newFolderName.set('');
+  }
+
+  /**
+   * @description Close the new-workspace dialog without creating anything.
+   * @summary No-op while a creation request is in flight.
+   * @returns {void}
+   * @method
+   */
+  cancelCreate(): void {
+    if (this.creating()) return;
+    this.createOpen.set(false);
+    this.browseOpen.set(false);
+    this.createError.set(null);
+  }
+
+  /**
+   * @description Close the dialog when its backdrop itself is clicked.
+   * @param {MouseEvent} event - the backdrop click event.
+   * @returns {void}
+   * @method
+   */
+  onOverlayClick(event: MouseEvent): void {
+    if (event.target === event.currentTarget) this.cancelCreate();
+  }
+
+  /**
+   * @description Handle dialog keyboard shortcuts.
+   * @summary Escape closes the folder picker first when it is open and
+   * otherwise cancels the dialog.
+   * @param {KeyboardEvent} event - the keydown event from the dialog.
+   * @returns {void}
+   * @method
+   */
+  onDialogKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      if (this.browseOpen()) this.browseOpen.set(false);
+      else this.cancelCreate();
+    }
+  }
+
+  /**
+   * @description Create a workspace from the dialog's folder path.
+   * @summary Calls `POST /workspaces`, optionally assigns the new workspace to
+   * {@link newProjectId}, then closes the dialog, shows a localized notice, and
+   * reloads the workspace list preferring the created id. Validation or request
+   * failures stay in the dialog through {@link createError}.
+   * @returns {void}
+   * @method
+   */
+  createWorkspace(): void {
+    const path = this.newPath().trim();
+    if (!path || this.creating()) return;
+    this.creating.set(true);
+    this.createError.set(null);
+    const title = this.newTitle().trim();
+    const projectId = this.newProjectId();
+    this.api
+      .createWorkspace({ path, ...(title ? { title } : {}) })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (result) => {
+          const workspace = result.workspace;
+          if (projectId) {
+            this.api
+              .assignProjectWorkspace(projectId, workspace.workspaceId)
+              .pipe(takeUntilDestroyed(this.destroyRef))
+              .subscribe({
+                next: () => this.finishCreate(workspace),
+                error: (error: unknown) => {
+                  this.finishCreate(workspace);
+                  this.createError.set(harnessErrorMessage(error));
+                },
+              });
+            return;
+          }
+          this.finishCreate(workspace);
+        },
+        error: (error: unknown) => {
+          this.creating.set(false);
+          this.createError.set(harnessErrorMessage(error));
+        },
+      });
+  }
+
+  /**
+   * @description Complete a successful workspace creation.
+   * @summary Resets busy/open state, publishes the localized created notice,
+   * and reloads workspaces selecting the newly created one.
+   * @param {WorkspaceView} workspace - the created workspace descriptor.
+   * @returns {void}
+   * @method
+   */
+  private finishCreate(workspace: WorkspaceView): void {
+    this.creating.set(false);
+    this.createOpen.set(false);
+    this.browseOpen.set(false);
+    this.createNotice.set(
+      this.translate.instant('harness.workspaces.created', {
+        title: workspace.title,
+      })
+    );
+    this.loadWorkspaces(workspace.workspaceId);
+  }
+
+  /**
+   * @description Open the folder picker inside the new-workspace dialog.
+   * @summary Lists the currently typed path when present, otherwise lets the
+   * server choose its configured root.
+   * @returns {void}
+   * @method
+   */
+  openBrowser(): void {
+    this.browseOpen.set(true);
+    this.browseError.set(null);
+    this.loadBrowser(this.newPath().trim() || undefined);
+  }
+
+  /**
+   * @description List one directory in the folder picker.
+   * @summary Keeps only directory entries so the picker only navigates folders;
+   * failures are stored in {@link browseError}.
+   * @param {string} [path] - absolute directory to list.
+   * @returns {void}
+   * @method
+   */
+  loadBrowser(path?: string): void {
+    this.browseLoading.set(true);
+    this.browseError.set(null);
+    this.api
+      .workspacePickerList(path)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (listing) => {
+          this.browsePath.set(listing.path);
+          this.browseEntries.set((listing.entries ?? []).filter((entry) => entry.type === 'directory'));
+          this.browseLoading.set(false);
+        },
+        error: (error: unknown) => {
+          this.browseError.set(harnessErrorMessage(error));
+          this.browseLoading.set(false);
+        },
+      });
+  }
+
+  /**
+   * @description Navigate into a directory entry in the folder picker.
+   * @param {WorkspacePickerEntry} entry - the picker entry to open; non-directory
+   * entries are ignored.
+   * @returns {void}
+   * @method
+   */
+  browseInto(entry: WorkspacePickerEntry): void {
+    if (entry.type !== 'directory') return;
+    const base = this.browsePath().replace(/\/+$/, '');
+    this.loadBrowser(`${base}/${entry.name}`);
+  }
+
+  /**
+   * @description Move the folder picker to the parent directory.
+   * @summary No-op at the filesystem root.
+   * @returns {void}
+   * @method
+   */
+  browseUp(): void {
+    const current = this.browsePath().replace(/\/+$/, '');
+    if (!current || current === '/') return;
+    const index = current.lastIndexOf('/');
+    this.loadBrowser(index <= 0 ? '/' : current.slice(0, index));
+  }
+
+  /**
+   * @description Choose the picker's current directory as the workspace path.
+   * @param {string} path - absolute directory path to copy into {@link newPath}.
+   * @returns {void}
+   * @method
+   */
+  useFolder(path: string): void {
+    if (!path) return;
+    this.newPath.set(path);
+    this.browseOpen.set(false);
+  }
+
+  /**
+   * @description Create a new folder under the picker's current directory.
+   * @summary Calls the picker create endpoint with {@link newFolderName}, then
+   * reloads the listing at the returned path and clears the name input.
+   * @returns {void}
+   * @method
+   */
+  createFolder(): void {
+    const name = this.newFolderName().trim();
+    if (!name || !this.browsePath() || this.browseBusy()) return;
+    this.browseBusy.set(true);
+    this.browseError.set(null);
+    this.api
+      .workspacePickerCreate(this.browsePath(), name)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (created) => {
+          this.browseBusy.set(false);
+          this.newFolderName.set('');
+          this.loadBrowser(created || this.browsePath());
+        },
+        error: (error: unknown) => {
+          this.browseBusy.set(false);
+          this.browseError.set(harnessErrorMessage(error));
+        },
+      });
+  }
+
+  /**
+   * @description Navigate to `/chat` to draft a session bound to the active
+   * workspace.
+   * @summary No-op without an active workspace or Router.
+   * @returns {void}
+   * @method
+   */
+  openNewSession(): void {
+    const workspaceId = this.activeId();
+    if (!workspaceId || !this.router) return;
+    void this.router.navigate(['/chat'], { queryParams: { workspaceId } });
   }
 
   /**
@@ -905,7 +1489,7 @@ export class HarnessWorkspacesPage {
    * renders. A failure shows the page-level error and retry.
    * @returns {void}
    */
-  loadWorkspaces(): void {
+  loadWorkspaces(preferId?: string): void {
     this.loading.set(true);
     this.error.set(null);
     this.api
@@ -913,11 +1497,14 @@ export class HarnessWorkspacesPage {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (workspaces) => {
-          this.workspaces.set(workspaces);
+          const list = Array.isArray(workspaces) ? workspaces : [];
+          this.workspaces.set(list);
           this.loading.set(false);
-          this.seedArchivedFromDescriptors(workspaces);
-          const first = workspaces[0];
-          if (first && !this.activeId()) this.selectWorkspace(first);
+          this.seedArchivedFromDescriptors(list);
+          const preferred = preferId ? list.find((workspace) => workspace.workspaceId === preferId) : undefined;
+          const first = list[0];
+          if (preferred) this.selectWorkspace(preferred);
+          else if (first && !this.activeId()) this.selectWorkspace(first);
         },
         error: (error: unknown) => {
           this.error.set(harnessErrorMessage(error));
@@ -935,9 +1522,11 @@ export class HarnessWorkspacesPage {
    */
   selectWorkspace(workspace: WorkspaceView): void {
     this.activeId.set(workspace.workspaceId);
-    this.currentPath.set(".");
-    this.fileContent.set("");
+    this.currentPath.set('.');
+    this.fileContent.set('');
     this.activeFilePath.set(null);
+    this.previewKind.set('text');
+    this.revokeFileImage();
     this.fileError.set(null);
     this.files.set([]);
     this.projects.set([]);
@@ -947,7 +1536,7 @@ export class HarnessWorkspacesPage {
     this.archiveNotice.set(false);
     this.archiveForceAvailable.set(false);
     this.seedArchivedFromDescriptors([workspace]);
-    this.loadFiles(".");
+    this.loadFiles('.');
     this.loadProjects();
     this.loadSessions();
   }
@@ -959,7 +1548,7 @@ export class HarnessWorkspacesPage {
       if (!Array.isArray(ids) || !ids.length) continue;
       next = next ?? new Set(this.archivedSessionIds());
       for (const id of ids) {
-        if (typeof id === "string" && id.length) next.add(id);
+        if (typeof id === 'string' && id.length) next.add(id);
       }
     }
     if (next) this.archivedSessionIds.set(next);
@@ -993,10 +1582,10 @@ export class HarnessWorkspacesPage {
    * @returns {string} the local time, or an empty string when not finite.
    */
   formatActivityTime(ts: number): string {
-    if (!Number.isFinite(ts)) return "";
+    if (!Number.isFinite(ts)) return '';
     return new Date(ts).toLocaleTimeString(undefined, {
-      hour: "2-digit",
-      minute: "2-digit",
+      hour: '2-digit',
+      minute: '2-digit',
     });
   }
 
@@ -1006,7 +1595,7 @@ export class HarnessWorkspacesPage {
    * @returns {string} comma-separated activity kinds (empty when none).
    */
   activityKinds(row: WorkspaceSessionRow): string {
-    return row.activity.map((entry) => entry.kind).join(", ");
+    return row.activity.map((entry) => entry.kind).join(', ');
   }
 
   /**
@@ -1021,7 +1610,7 @@ export class HarnessWorkspacesPage {
     if (!workspaceId) return;
     this.sessionOpen.emit({ workspaceId, sessionId });
     if (this.router) {
-      void this.router.navigate(["/workspaces", workspaceId], {
+      void this.router.navigate(['/workspaces', workspaceId], {
         queryParams: { session: sessionId },
       });
     }
@@ -1081,9 +1670,7 @@ export class HarnessWorkspacesPage {
           if (Array.isArray(value?.archivedSessionIds)) {
             this.archivedSessionIds.set(new Set(value.archivedSessionIds));
           } else {
-            this.archivedSessionIds.set(
-              withoutArchivedSessionId(this.archivedSessionIds(), sessionId)
-            );
+            this.archivedSessionIds.set(withoutArchivedSessionId(this.archivedSessionIds(), sessionId));
           }
           this.archiveBusy.set(false);
         },
@@ -1102,12 +1689,7 @@ export class HarnessWorkspacesPage {
     this.archiveForceAvailable.set(false);
   }
 
-  private runArchive(
-    ids: readonly string[],
-    force: boolean,
-    index: number,
-    done: () => void
-  ): void {
+  private runArchive(ids: readonly string[], force: boolean, index: number, done: () => void): void {
     if (index >= ids.length) {
       this.archiveBusy.set(false);
       if (index > 0) this.archiveNotice.set(true);
@@ -1120,12 +1702,8 @@ export class HarnessWorkspacesPage {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (value) => {
-          const archived = Array.isArray(value?.archivedSessionIds)
-            ? value.archivedSessionIds
-            : [sessionId];
-          this.archivedSessionIds.set(
-            mergeArchivedSessionIds(this.archivedSessionIds(), archived)
-          );
+          const archived = Array.isArray(value?.archivedSessionIds) ? value.archivedSessionIds : [sessionId];
+          this.archivedSessionIds.set(mergeArchivedSessionIds(this.archivedSessionIds(), archived));
           this.runArchive(ids, force, index + 1, done);
         },
         error: (error: unknown) => {
@@ -1218,7 +1796,7 @@ export class HarnessWorkspacesPage {
    * @returns {void}
    */
   openEntry(entry: WorkspaceDirectoryEntry): void {
-    if (entry.type === "directory") {
+    if (entry.type === 'directory') {
       this.loadFiles(entry.path);
       return;
     }
@@ -1226,18 +1804,41 @@ export class HarnessWorkspacesPage {
   }
 
   /**
-   * @description Read a bounded text preview of one file.
-   * @summary No-op without an active workspace; a failure sets
-   * {@link fileError} and keeps the previous content.
+   * @description Open a bounded preview of one file.
+   * @summary Chooses the rendering mode with {@link filePreviewKind}; images
+   * load raw bytes into an object URL and other files read bounded text. No-op
+   * without an active workspace; a failure sets {@link fileError}.
    * @param {string} path - file path relative to the workspace root.
    * @returns {void}
    */
   openFile(path: string): void {
     const workspaceId = this.activeId();
     if (!workspaceId) return;
+    this.revokeFileImage();
+    const kind = filePreviewKind(path);
     this.activeFilePath.set(path);
+    this.previewKind.set(kind);
+    this.fileContent.set('');
     this.fileLoading.set(true);
     this.fileError.set(null);
+    if (kind === 'image') {
+      this.api
+        .workspaceFileBlob(workspaceId, path)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe({
+          next: (blob) => {
+            if (typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+              this.fileImageUrl.set(URL.createObjectURL(blob));
+            }
+            this.fileLoading.set(false);
+          },
+          error: (error: unknown) => {
+            this.fileError.set(harnessErrorMessage(error));
+            this.fileLoading.set(false);
+          },
+        });
+      return;
+    }
     this.api
       .workspaceFile(workspaceId, { path })
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -1251,5 +1852,19 @@ export class HarnessWorkspacesPage {
           this.fileLoading.set(false);
         },
       });
+  }
+
+  /**
+   * @description Revoke the active image object URL, if any.
+   * @returns {void}
+   * @method
+   */
+  private revokeFileImage(): void {
+    const current = this.fileImageUrl();
+    if (!current) return;
+    if (typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
+      URL.revokeObjectURL(current);
+    }
+    this.fileImageUrl.set(null);
   }
 }

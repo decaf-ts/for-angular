@@ -14,12 +14,19 @@ import { DcfTranslatePipe } from '@decaf-ts/for-angular';
 import { HarnessUiApi } from '../api/harness-api.service';
 import { harnessErrorMessage } from '../api/errors';
 import type { WorkspaceDirectoryEntry, WorkspaceDirectoryResult } from '../api/types';
+import {
+  HarnessFilePreviewComponent,
+  filePreviewKind,
+  type HarnessFilePreviewKind,
+} from './harness-file-preview.component';
 
 /**
  * @description Harness workspace files tab (`ngx-decaf-harness-workspace-files-tab`).
  * @summary Directory-tree tab bound to a workspace id. It navigates directories
- * with a small back-stack and emits `fileSelected` for files instead of reading
- * their content, so the host decides how to preview a selection.
+ * with a small back-stack, emits `fileSelected` for every file selection, and
+ * opens an inline preview below the tree: images through the raw blob endpoint
+ * and text/markdown/code through the bounded text endpoint. Image object URLs
+ * are revoked when the preview closes, is replaced, or the component destroys.
  * @class HarnessWorkspaceFilesTab
  * @category Harness UI
  */
@@ -27,7 +34,7 @@ import type { WorkspaceDirectoryEntry, WorkspaceDirectoryResult } from '../api/t
   selector: 'ngx-decaf-harness-workspace-files-tab',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DcfTranslatePipe],
+  imports: [DcfTranslatePipe, HarnessFilePreviewComponent],
   host: { class: 'harness-workspace-files' },
   template: `
     <section class="harness-workspace-files" [attr.aria-busy]="loading()">
@@ -80,6 +87,46 @@ import type { WorkspaceDirectoryEntry, WorkspaceDirectoryResult } from '../api/t
             </li>
           }
         </ul>
+      }
+
+      @if (previewPath(); as path) {
+        <section
+          class="harness-workspace-files__preview"
+          data-testid="workspace-files-preview"
+          [attr.aria-label]="('harness.workspaces.preview' | translate) + ': ' + path"
+        >
+          <header class="harness-workspace-files__preview-header">
+            <span class="harness-workspace-files__preview-path" [attr.title]="path">{{ path }}</span>
+            <button
+              type="button"
+              class="harness-workspace-files__up"
+              data-testid="workspace-files-preview-close"
+              [attr.aria-label]="'harness.workspaces.preview.close' | translate"
+              (click)="closePreview()"
+            >
+              ×
+            </button>
+          </header>
+          @if (previewLoading()) {
+            <p class="harness-workspace-files__message" role="status">
+              {{ 'harness.workspaces.fileLoading' | translate }}
+            </p>
+          } @else if (previewError()) {
+            <div class="harness-workspace-files__error" role="alert">
+              <p>{{ previewError() }}</p>
+              <button type="button" class="harness-workspace-files__retry" (click)="reloadPreview()">
+                {{ 'harness.common.retry' | translate }}
+              </button>
+            </div>
+          } @else {
+            <ngx-decaf-harness-file-preview
+              [path]="path"
+              [kind]="previewKind()"
+              [text]="previewText()"
+              [imageUrl]="previewImageUrl()"
+            />
+          }
+        </section>
       }
     </section>
   `,
@@ -173,6 +220,29 @@ import type { WorkspaceDirectoryEntry, WorkspaceDirectoryResult } from '../api/t
         font: inherit;
         cursor: pointer;
       }
+      .harness-workspace-files__preview {
+        display: flex;
+        flex-direction: column;
+        gap: var(--dcf-alias-space-2, 0.5rem);
+        min-height: 0;
+        max-height: 60%;
+        padding-top: var(--dcf-alias-space-2, 0.5rem);
+        border-top: 1px solid var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 16%, transparent));
+      }
+      .harness-workspace-files__preview-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--dcf-alias-space-2, 0.5rem);
+      }
+      .harness-workspace-files__preview-path {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 0.72rem;
+        opacity: 0.8;
+      }
     `,
   ],
 })
@@ -186,12 +256,27 @@ export class HarnessWorkspaceFilesTab {
   readonly entries = signal<WorkspaceDirectoryEntry[]>([]);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
+  /** Path of the directory currently listed. */
   readonly currentPath = signal('.');
+  /** Back-stack of parent directories for {@link goUp}. */
   readonly history = signal<string[]>([]);
+  /** Workspace-relative path of the file shown in the inline preview, or `null`. */
+  readonly previewPath = signal<string | null>(null);
+  /** Rendering mode selected for the current preview via {@link filePreviewKind}. */
+  readonly previewKind = signal<HarnessFilePreviewKind>('text');
+  /** Text content loaded for a markdown, code, or plain-text preview. */
+  readonly previewText = signal('');
+  /** Object URL for an image preview, or `null` when no image is loaded. */
+  readonly previewImageUrl = signal<string | null>(null);
+  /** `true` while the preview request is in flight. */
+  readonly previewLoading = signal(false);
+  /** Last preview load failure, or `null`. */
+  readonly previewError = signal<string | null>(null);
 
   readonly fileSelected = output<WorkspaceDirectoryEntry>();
 
   constructor() {
+    this.destroyRef.onDestroy(() => this.revokeImageUrl());
     effect(() => {
       const workspaceId = this.workspaceId();
       untracked(() => {
@@ -227,6 +312,14 @@ export class HarnessWorkspaceFilesTab {
       });
   }
 
+  /**
+   * @description Activate one tree entry.
+   * @summary Directories navigate into the folder; files emit
+   * {@link fileSelected} and open the inline preview for the entry.
+   * @param {WorkspaceDirectoryEntry} entry - the clicked directory or file entry.
+   * @returns {void}
+   * @method
+   */
   activate(entry: WorkspaceDirectoryEntry): void {
     const workspaceId = this.workspaceId();
     if (!workspaceId) return;
@@ -236,6 +329,104 @@ export class HarnessWorkspaceFilesTab {
       return;
     }
     this.fileSelected.emit(entry);
+    this.openPreview(workspaceId, entry);
+  }
+
+  /**
+   * @description Load an inline preview for one workspace file.
+   * @summary Selects the rendering mode with {@link filePreviewKind}, revokes
+   * any previous image object URL, and fetches either the raw blob (images) or
+   * the bounded text content (everything else). Failures are recorded in
+   * {@link previewError}.
+   * @param {string} workspaceId - workspace containing the file.
+   * @param {WorkspaceDirectoryEntry} entry - the file entry to preview.
+   * @returns {void}
+   * @method
+   */
+  openPreview(workspaceId: string, entry: WorkspaceDirectoryEntry): void {
+    this.revokeImageUrl();
+    const kind = filePreviewKind(entry.path);
+    this.previewPath.set(entry.path);
+    this.previewKind.set(kind);
+    this.previewText.set('');
+    this.previewImageUrl.set(null);
+    this.previewError.set(null);
+    this.previewLoading.set(true);
+    if (kind === 'image') {
+      this.api
+        .workspaceFileBlob(workspaceId, entry.path)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe({
+          next: (blob) => {
+            if (typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+              this.previewImageUrl.set(URL.createObjectURL(blob));
+            }
+            this.previewLoading.set(false);
+          },
+          error: (error: unknown) => {
+            this.previewError.set(harnessErrorMessage(error));
+            this.previewLoading.set(false);
+          },
+        });
+      return;
+    }
+    this.api
+      .workspaceFile(workspaceId, { path: entry.path })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (file) => {
+          this.previewText.set(file.text);
+          this.previewLoading.set(false);
+        },
+        error: (error: unknown) => {
+          this.previewError.set(harnessErrorMessage(error));
+          this.previewLoading.set(false);
+        },
+      });
+  }
+
+  /**
+   * @description Re-run the preview request for the current path.
+   * @summary No-op when no workspace or preview path is set.
+   * @returns {void}
+   * @method
+   */
+  reloadPreview(): void {
+    const workspaceId = this.workspaceId();
+    const path = this.previewPath();
+    if (!workspaceId || !path) return;
+    this.openPreview(workspaceId, {
+      name: path.split('/').pop() ?? path,
+      path,
+      type: 'file',
+    });
+  }
+
+  /**
+   * @description Close the inline preview and release its image URL.
+   * @returns {void}
+   * @method
+   */
+  closePreview(): void {
+    this.revokeImageUrl();
+    this.previewPath.set(null);
+    this.previewText.set('');
+    this.previewImageUrl.set(null);
+    this.previewError.set(null);
+    this.previewLoading.set(false);
+  }
+
+  /**
+   * @description Revoke the active image object URL, if any.
+   * @returns {void}
+   * @method
+   */
+  private revokeImageUrl(): void {
+    const current = this.previewImageUrl();
+    if (!current) return;
+    if (typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
+      URL.revokeObjectURL(current);
+    }
   }
 
   goUp(): void {
