@@ -1,7 +1,7 @@
 # Graph Report - for-angular  (2026-12-15)
 
 ## Corpus Check
-- 2475 files · ~3,137,948 words
+- 2475 files · ~3,137,879 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 260 file(s) not represented in the graph (top: .scss 204, (none) 30, .template 18)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `76d97ea2`
+- Built from commit: `323e6184`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -1134,6 +1134,8 @@
 10. `@decaf-ts/decorator-validation` - 204 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `Migration Protocol (porting from `for-angular`)` --references--> `NgxFormService`  [INFERRED]
+  AGENTS.md → src/lib/services/NgxFormService/NgxFormService.ts
 - `Tokens and dark mode — how colors are used` --references--> `NgxMediaService`  [INFERRED]
   workdocs/ai/skills/decaf-angular-styling/SKILL.md → src/lib/services/media/media.service.ts
 - `S2: theme and styling (P1)` --references--> `NgxMediaService`  [INFERRED]
@@ -1142,8 +1144,6 @@
   workdocs/ai/specs/.history/components/upstream-112026/agent-input/plan.md → src/lib/services/media/media.service.ts
 - `S2: theme and styling (P1)` --references--> `NgxMediaService`  [INFERRED]
   workdocs/ai/specs/.history/components/upstream-112026/agent-messages/plan.md → src/lib/services/media/media.service.ts
-- `S2: theme and styling (P1)` --references--> `NgxMediaService`  [INFERRED]
-  workdocs/ai/specs/.history/components/upstream-112026/agent-shell/plan.md → src/lib/services/media/media.service.ts
 
 ## Import Cycles
 - 2-file cycle: `src/app/models/alfred/Account.ts -> src/app/models/alfred/Realm.ts -> src/app/models/alfred/Account.ts`
@@ -5013,7 +5013,7 @@ Nodes (3): Checks, Entry points group 1 verification, Findings
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `@angular/core` connect `@angular/core` to `shared/types.ts`, `graph/utils.ts`, `HarnessUiApi`, `agent-chat.component.spec.ts`, `graph-renderer.component.ts`, `harness-recovery.types.ts`, `agent-chat.stories.ts`, `GraphCanvas`, `scrum-backlog.component.ts`, `GraphToolbarComponent`, `GraphDiagramAdapter.ts`, `getStoryMeta`, `harness-providers.page.spec.ts`, `harness-ui-testing.ts`, `form-field.directive.spec.ts`, `ChartsHandler.ts`, `@decaf-ts/as-graph`, `graph-renderer-side-panels.spec.ts`, `GraphEngineCapabilityService.spec.ts`, `harness-cost-attribution.page.ts`, `dsw-composer-shell.component.spec.ts`, `devDependencies`, `eval-fixtures.ts`, `chat-attachment-part.component.spec.ts`, `GraphWorkflowDocumentStore`, `chart.component.ts`, `layout.component.spec.ts`, `gantt.component.ts`, `scrum.stories.ts`, `GraphRunPageLifecycle.spec.ts`, `graph-node-edit-modal.component.ts`, `harness-agentic-run.page.ts`, `DcfCurveEditorComponent`, `gen-ui/index.ts`, `GraphEngineCapabilityGates.ts`, `GraphNodeEditModalComponent`, `agent/types.ts`, `apex-chart.component.spec.ts`, `menu.stories.ts`, `schedule-data.ts`, `at-file-picker.component.spec.ts`, `GraphEngineCapabilityStore`, `Task — uiroutes part 4: stories, specs and documentation with zero errors`, `spinner.component.ts`, `@decaf-ts/as-graph`, `graph-io-viewer.component.ts`, `GraphNodeTemplateComponent`, `kanban-board.component.ts`, `harness-projects-page.component.ts`, `tooltip.stories.ts`, `primitives.stories.ts`, `GraphRunLogStore.ts`, `storyboard-tutorial.focus.ts`, `NgxMenuService`, `uipage`, `chat-slash-commands.component.spec.ts`, `DcfTranslatePipe`, `genui-social-post.component.ts`, `harness-shell.component.spec.ts`, `gantt-task-detail.spec.ts`, `DcfChatVisibilitySelectorComponent`, `at-file-dock.component.spec.ts`, `harness-scoped-credentials.component.ts`, `graph-renderer.stories.ts`, `harness-agent-hierarchy.page.ts`, `graph-condition-editor.component.ts`, `builder-dashboard.component.ts`, `storyboard-tutorial.types.ts`, `HarnessWorkflowCanvas`, `peerDependencies`, `charts/public-api.ts`, `GenuiBlockState`, `access.ts`, `graph-toolbar.stories.ts`, `workflow-list.page.spec.ts`, `KanbanHandler.ts`, `graph.page.ts`, `graph-boundary-nodes.stories.ts`, `graph-io-viewer.stories.ts`, `TICKET-14-12-2026-13 (`ngx-decaf-pin`) — planner report`, `scanner.component.ts`, `scrum-functional.spec.ts`, `calendar.component.ts`, `DcfBaseDirective`, `image.stories.ts`, `chat-knowledge-base-selector.component.spec.ts`, `GraphCodeEditorHostComponent`, `crud-form.stories.ts`, `storyboard-tutorial.stories.ts`, `genui-echart.component.ts`, `StoryboardHandler.ts`, `sprint-selector.component.spec.ts`, `genui-node.component.ts`, `graph-node-inspection.component.ts`, `DcfCrudFieldComponent`, `GraphNodeInlineEditorComponent`, `graph-breadcrumbs.stories.ts`, `chat-attachment-preview.component.spec.ts`, `graph-parameter-field.stories.ts`, `graph-engine-workflow-picker.stories.ts`, `ScrumHandler`, `graph-home.stories.ts`, `diagrams/public-api.ts`, `NgxRenderingEngine.spec.ts`, `file-upload.component.ts`, `files/utils.ts`, `diagram-layout.ts`, `harness-memory.types.ts`, `HarnessRewindConfirmComponent`, `dsw-session-header.component.spec.ts`, `charts.page.spec.ts`, `scrum-functional.spec.ts`, `kanban.stories.ts`, `DcfModelDirective`, `ai/types.ts`, `loading.stories.ts`, `graph-toolbar.component.ts`, `grid.directive.spec.ts`, `image.component.ts`, `visible-when.directive.ts`, `SlotRegistry`, `feature-flags.page.spec.ts`, `chat-knowledge-base-selector.stories.ts`, `StoryboardHandler.spec.ts`, `imenu.stories.ts`, `HarnessCommandPaletteComponent`, `GanttHandler`, `calendar.stories.ts`, `camera.component.ts`, `camera.component.spec.ts`, ``@decaf-ts/for-angular/scanner``, `route-data-precedence-contract.spec.ts`, `scrum-backlog.component.ts`, `dsw-settings-drawer.component.spec.ts`, `apex-chart.stories.ts`, `AtFileSettingsComponent`, `MathHandler.ts`, `CalendarHandler.ts`, `dsw-sidebar.component.spec.ts`, `CronSelectorHandler.ts`, `chat-attachment-preview.stories.ts`, `chat-model-selector.stories.ts`, `pagination.component.spec.ts`, `at-file-composer.component.spec.ts`, `builder-dashboard.component.spec.ts`, `at-file-settings.component.spec.ts`, `chat-icon.stories.ts`, `graph-backend-mock.ts`, `chat-model-selector.component.spec.ts`, `genui-mermaid.component.ts`, `WorkflowExecutionListPage`, `graph-design.tokens.spec.ts`, `crud-field.stories.ts`, `gantt.component.spec.ts`, `graph-engine-workflow-picker.component.spec.ts`, `lib/components/index.ts`, `editable-table.component.spec.ts`, `chat.page.ts`, `gantt.stories.ts`, `fieldset.component.spec.ts`, `chat-composer.component.spec.ts`, `FeatureFlagsHandler.ts`, `offcanvas.stories.ts`, `getStoryMeta`, `clean-consumer-builds.cjs`, `terminal/types.ts`, `barcode.component.ts`, `workflow/i18n.spec.ts`, `graph-ghost-node-template.stories.ts`, `DcfChatSuggestionDialogComponent`, `AgentChatFakeTransport.ts`, `agent/public-api.ts`, `CodeEditorHandler.ts`, `story-meta.ts`, `DcfSearchbarComponent`, `BarcodeHandler.spec.ts`, `gantt.page.ts`, `DcfChatMessageActionsComponent`, `DcfSafeHtmlPipe`, `GraphEngineCapabilityApi.ts`?**
-  _High betweenness centrality (0.266) - this node is a cross-community bridge._
+  _High betweenness centrality (0.260) - this node is a cross-community bridge._
 - **Are the 93 inferred relationships involving `IDecafComponent` (e.g. with `API` and `Inputs and output`) actually correct?**
   _`IDecafComponent` has 93 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `./pages/dcf-page/dcf-page.component`, `INFINITE`, `PAGINATED` to the rest of the system?**
@@ -5021,7 +5021,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `shared/types.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.010200483884694411 - nodes in this community are weakly interconnected._
 - **Why does `Dynamic()` connect `@angular/core` to `shared/types.ts`, `scrum-backlog.component.ts`, `getStoryMeta`, `form-field.directive.spec.ts`, `DcfChatKnowledgeBaseSelectorComponent`, `DcfAgentChatComponent`, `AgentChatEnvelopeChunkProducer`, `chat-attachment-part.component.spec.ts`, `RendererSpecItemComponent`, `chart.component.ts`, `layout.component.spec.ts`, `gantt.component.ts`, `DcfToastComponent`, `DcfKanbanBoardComponent`, `DcfChatHistoryComponent`, `DcfCurveEditorComponent`, `DcfAddPropertiesComponent`, `spinner.component.ts`, `DcfChatArtifactConsoleComponent`, `DcfGanttComponent`, `DcfShellComponent`, `storyboard-tutorial.focus.ts`, `DcfScrumBacklogComponent`, `NgxMenuService`, `chat-slash-commands.component.spec.ts`, `DcfChatMessageActionsComponent`, `DcfChatVisibilitySelectorComponent`, `graph-node-inspection.stories.ts`, `builder-dashboard.component.ts`, `DcfFileUploadComponent`, `charts/public-api.ts`, `DcfPaginationComponent`, `DcfCronBuilderComponent`, `DcfBuilderDashboardComponent`, `scanner.component.ts`, `DcfBaseDirective`, `DcfChatModelSelectorComponent`, `sprint-selector.component.spec.ts`, `DcfOffcanvasComponent`, `DcfCrudFieldComponent`, `chat-attachment-preview.component.spec.ts`, `NgxRenderingEngine.spec.ts`, `file-upload.component.ts`, `DcfLangToggleButtonComponent`, `DcfScannerComponent`, `FormElementsUnwrappedForm`, `DcfCameraComponent`, `DcfCronSelectorFieldComponent`, `DcfMultiInputComponent`, `DcfCalendarComponent`, `FixtureModel`, `DcfEditableTableComponent`, `DcfStoryboardTutorialComponent`, `imenu.stories.ts`, `DcfFilterComponent`, `camera.component.ts`, `DcfTabComponent`, `scrum-backlog.component.ts`, `dsw-settings-drawer.component.spec.ts`, `apex-chart.stories.ts`, `dsw-sidebar.component.spec.ts`, `pagination.component.spec.ts`, `upstream-sync-150 report`, `DcfLoadingComponent`, `DcfModalComponent`, `DcfChatComposerComponent`, `DcfKanbanCardComponent`, `lib/components/index.ts`, `editable-table.component.spec.ts`, `chat.page.ts`, `DcfCodeEditorComponent`, `fieldset.component.spec.ts`, `dependencies`, `DcfMathInputComponent`, `clean-consumer-builds.cjs`, `barcode.component.ts`, `DcfChatSuggestionDialogComponent`, `DcfChatAttachmentInputComponent`, `GraphWorkflowItemComponent`, `DcfFormSelectorFieldDirective`, `DcfSearchbarComponent`, `DcfChatMessageActionsComponent`?**
-  _High betweenness centrality (0.048) - this node is a cross-community bridge._
+  _High betweenness centrality (0.057) - this node is a cross-community bridge._
 - **Are the 75 inferred relationships involving `NgxMediaService` (e.g. with `Rendering contract` and `Rendering contract`) actually correct?**
   _`NgxMediaService` has 75 INFERRED edges - model-reasoned connections that need verification._
 - **Should `graph/utils.ts` be split into smaller, more focused modules?**
