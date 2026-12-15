@@ -1,0 +1,52 @@
+/**
+ * @module for-angular/stories/graph.page
+ * @summary Storybook stories for the graph editor page.
+ * @description Covers {@link GraphPage}: toolbar affordances, run-form inputs, run lifecycle wiring and the served-catalog load path. The mock returns simulated run and per-node results; with this default simulation the run status shows `unknown` and the inspection panes stay empty. Pass `?graphBackend=<url>` to use a real backend.
+ */
+import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { GraphPage } from 'src/app/pages/graph/graph.page';
+import '../setup';
+import { getStoryMeta } from '../utils/story-meta';
+import { provideGraphBackendMock } from '../utils/graph-backend-mock';
+
+const meta: Meta<GraphPage> = {
+  title: 'Components/Diagrams/Graph Page',
+  component: GraphPage,
+  ...getStoryMeta(
+    [],
+    [provideGraphBackendMock()],
+    {
+      parameters: {
+        docs: {
+          description: {
+            component:
+              'Graph backend responses are simulated by default. The mock returns a succeeded run with fixture outputs and per-node data; with this default simulation the run status shows `unknown` and the inspection panes stay empty. Pass `?graphBackend=<url>` to use a real backend.',
+          },
+        },
+      },
+    },
+    'page'
+  ),
+};
+export default meta;
+type Story = StoryObj<GraphPage>;
+
+/** Demo operation: the canonical `TextPipelineWorkflow` editor. */
+export const demo: Story = {
+  args: { operation: 'demo', workflowId: 'text-pipeline-workflow' },
+};
+
+/** Create operation: empty canvas authoring surface. */
+export const create: Story = {
+  args: { operation: 'create' },
+};
+
+/** Read operation: read-only editor (rename hidden). */
+export const read: Story = {
+  args: { operation: 'read', workflowId: 'text-pipeline-workflow' },
+};
+
+/** Update operation: editable existing workflow. */
+export const update: Story = {
+  args: { operation: 'update', workflowId: 'text-pipeline-workflow' },
+};

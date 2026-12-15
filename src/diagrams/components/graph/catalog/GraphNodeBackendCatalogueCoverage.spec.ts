@@ -16,7 +16,7 @@
  * port/connector additions. That is the "128/128 kinds present, or a documented
  * limitation" acceptance for P3-10, extended for P4-15.
  */
-import { NODE_WORKFLOWS } from 'src/stories/graph-node-workflows.stories';
+import { NODE_WORKFLOWS } from 'src/stories/diagrams/graph-node-workflows.stories';
 import { GRAPH_NODE_BACKEND_CATALOGUE_KINDS } from './GraphNodeBackendCatalogueKinds';
 
 /**
