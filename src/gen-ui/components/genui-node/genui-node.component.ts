@@ -105,11 +105,10 @@ export class GenuiNodeComponent {
   // Loose view of the validated node for the template switch.
   /**
    * @description Loose view of the current node for the template switch
-   * @returns {Record<string, any>} The node as a plain record.
+   * @returns {Record<string, unknown>} The node as a plain record.
    */
-  n(): Record<string, any> {
-    // eslint-disable-line @typescript-eslint/no-explicit-any
-    return this.node() as unknown as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+  n(): Record<string, unknown> {
+    return this.node() as unknown as Record<string, unknown>;
   }
 
   /**
