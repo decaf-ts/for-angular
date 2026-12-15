@@ -71,11 +71,18 @@ export abstract class DcfRenderableComponentDirective<M extends Model>
     this.ownedSession = session;
     session.sink = (event) => {
       if (session.destroyed) return;
+      const payload = (event.event ?? {}) as KeyValue;
+      const payloadName = typeof payload['name'] === 'string' ? (payload['name'] as string) : undefined;
+      // Decaf custom events (IBaseCustomEvent/ICrudFormEvent) carry their dispatch name in the
+      // payload next to role/handler(s)/component; a plain domain payload's `name` field must
+      // not override the output event name.
+      const carriesEventName =
+        !!payloadName && ['component', 'role', 'handler', 'handlers'].some((key) => payload[key] !== undefined);
       void this.handleEvent({
+        ...payload,
         component: event.component,
-        name: event.name,
+        name: carriesEventName ? (payloadName as string) : event.name,
         isModalChild: session.globals?.['isModalChild'] ?? this.isModalChild(),
-        ...(event.event as KeyValue),
       }).catch((error: unknown) => {
         this.log.for(this.subscribeEvents).error('Failed to handle rendered component event', error as Error);
       });

@@ -88,6 +88,15 @@ describe('renderable-component.directive', () => {
     externalSubscription.unsubscribe();
   });
 
+  it('keeps the output event name when the payload carries its own name', () => {
+    const result = component.renderTestComponent();
+    const bubbled = vi.fn();
+    component.listenEvent.subscribe(bubbled);
+    (result.instance as RenderedEventsComponent).clickEvent.emit({ name: 'payloadName', data: 1 });
+    expect(bubbled).toHaveBeenCalledTimes(1);
+    expect(bubbled.mock.calls[0][0]).toMatchObject({ name: 'clickEvent', data: 1 });
+  });
+
   it('destroys its owned session on host teardown', () => {
     const result = component.renderTestComponent();
     fixture.destroy();
