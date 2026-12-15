@@ -334,6 +334,17 @@ describe('DcfModalComponent (modal checks)', () => {
     expect(cancelSpy).not.toHaveBeenCalled();
   });
 
+  it('C6c: field events are routed by name first, so even a payload carrying data neither confirms nor cancels', async () => {
+    await renderAndMountBody();
+    const confirmSpy = vi.spyOn(component, 'confirm').mockResolvedValue();
+    const cancelSpy = vi.spyOn(component, 'cancel').mockResolvedValue();
+
+    await component.handleEvent({ name: 'inputEvent', data: '1' } as unknown as CustomEvent & IBaseCustomEvent);
+    await component.handleEvent({ name: 'codeChangeEvent', data: '1234' } as unknown as CustomEvent & IBaseCustomEvent);
+    expect(confirmSpy).not.toHaveBeenCalled();
+    expect(cancelSpy).not.toHaveBeenCalled();
+  });
+
   it('C7: handleWillDismiss emits willDismissEvent once with detail.data when present, otherwise with the event itself', async () => {
     await renderAndMountBody();
     const emissions: unknown[] = [];

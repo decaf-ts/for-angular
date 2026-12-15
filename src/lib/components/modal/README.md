@@ -53,6 +53,13 @@ CRUD role, optional `requireConfirmCode` (6-char lowercase code typed to unlock 
 `alert: true` renders the danger OK-only layout; buttons default confirm=`danger`,
 alert-OK=`primary`, overridable via `buttonColor`.
 
+Pin modal: `presentModalPin(props?, awaitDismiss?, injector?)`
+(`src/lib/components/form-elements/pin/pin-modal.ts`) opens `ngx-decaf-pin` inside the modal
+(`dcf-modal-pin`). Default (`awaitDismiss=false`) returns the presented `IonModal`; the consumer
+presents and reads `onDidDismiss()` (role `confirm` carries the code, `cancel` carries
+`undefined`). `awaitDismiss=true` presents and awaits the dismiss itself, resolving the
+confirmed code or `undefined` on cancel. A partial (short) code never dismisses the modal.
+
 ### Behavior contracts
 
 - The expand control announces its current action. When a confirmation code is required, its message describes the input and confirm button, and the input has a keyboard focus outline.
@@ -63,12 +70,14 @@ alert-OK=`primary`, overridable via `buttonColor`.
   presented instances.
 - **Renderer hops**: `model` set → renderer receives model + globals; else `tag` set →
   renderer receives `component=tag`, `props=globals`; never both (model wins); neither →
-  spinner only. Child emissions carrying `data` confirm the modal with that payload; empty
-  emissions cancel it.
-- **Modal field events**: data-less field-interaction emissions (`focusEvent`, `blurEvent`,
-  `inputEvent`, `changeEvent`, `clickEvent`, `codeChangeEvent`) never dismiss the modal.
-  `codeChangeEvent` is the partial-code event of `ngx-decaf-pin`: without this allowlist entry
-  the first keystroke's partial code would cancel a pin modal.
+  spinner only. Child emissions are routed by event name first (field events, below) and then
+  by payload: carrying `data` confirms the modal with that payload (the pin's complete emission
+  arrives as `{ name, data: code }`); empty emissions cancel it.
+- **Modal field events**: field-interaction emissions (`focusEvent`, `blurEvent`,
+  `inputEvent`, `changeEvent`, `clickEvent`, `codeChangeEvent`) never dismiss the modal — they
+  are matched by event name first, so a payload that happens to carry a `data` key still cannot
+  dismiss. `codeChangeEvent` is the partial-code event of `ngx-decaf-pin`: without this
+  allowlist entry the first keystroke's partial code would cancel a pin modal.
 - **Modal form submit**: a `submit` handler owns persistence and must call `this.submit(event)`.
   `NgxTransactionHandler` then emits one final outcome through the model directive's
   `listenEvent`: success carries the persisted record as `data` and confirms; persistence failure
@@ -101,8 +110,9 @@ alert-OK=`primary`, overridable via `buttonColor`.
   compilation semantics.
 - **`handleEvent` receives renderer emissions spread over `{ component, name }`** (see
   `DcfRendererComponent.attachSink`), not upstream `CustomEvent`s; the `instanceof Event`
-  guard is only for real DOM events. Data-less `focusEvent`/`blurEvent`/`inputEvent`/`changeEvent`/`clickEvent`/`codeChangeEvent` from a field are
-  ignored: any other data-less event cancels, so a click into an input used to close the modal.
+  guard is only for real DOM events. `focusEvent`/`blurEvent`/`inputEvent`/`changeEvent`/`clickEvent`/`codeChangeEvent` from a field are
+  ignored BY NAME (even when the payload carries `data`); any other data-less event cancels,
+  so a click into an input used to close the modal.
 - **`handleDidDismiss` calls `NgxRenderingEngine.destroyHostComponent`** — without it,
   repeated helper calls leak host elements, detached views and popstate listeners.
 - **Keep the overlay teardown on destroy** exactly as written: `isOpen` is cleared and the

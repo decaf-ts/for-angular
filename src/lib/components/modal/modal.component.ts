@@ -613,9 +613,12 @@ export class DcfModalComponent extends DcfParentComponentDirective implements On
     if (event instanceof Event) {
       event.stopImmediatePropagation();
     }
-    if ((event as KeyValue)?.['data']) return this.confirm(event);
-    // Field interaction events bubble through the renderer sink without data; they are not a dismissal.
+    // Field interaction events are routed by event name first: a MODAL_FIELD_EVENTS emission is
+    // never a dismissal, even when its payload happens to carry a `data` key. Any other event
+    // confirms when it carries data (the pin's `{ name, data: code }` complete emission) and
+    // cancels otherwise.
     if (MODAL_FIELD_EVENTS.includes((event as KeyValue)?.['name'] as string)) return;
+    if ((event as KeyValue)?.['data']) return this.confirm(event);
     await this.cancel();
   }
 
