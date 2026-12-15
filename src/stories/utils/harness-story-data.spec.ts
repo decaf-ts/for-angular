@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { ActivatedRoute } from '@angular/router';
 import { describe, expect, it } from 'vitest';
-import type { Observable } from 'rxjs';
+import { of, type Observable } from 'rxjs';
 
 import { HarnessUiApi } from '@decaf-ts/for-angular/harness-ui';
 import {
@@ -11,6 +11,7 @@ import {
   createHarnessStoryApi,
   harnessStoryPresets,
   harnessStoryProviders,
+  harnessStoryValue,
   hr,
   ops,
 } from './harness-story-data';
@@ -128,6 +129,21 @@ describe('Harness story data', () => {
     expect(read(api.startAgenticRun({ rootAgentId: 'hr-orchestrator', prompt: 'Draft the checklist' })).rootAgentId).toBe(
       'hr-orchestrator'
     );
+  });
+
+  it('supports per-story overrides and synchronous story value reads', () => {
+    const graph = harnessStoryValue(createHarnessStoryApi().graph());
+    expect(graph.nodes).toHaveLength(6);
+
+    const empty = createHarnessStoryApi({ projects: () => of([]) });
+    expect(read(empty.projects())).toEqual([]);
+    expect(read(empty.board()).columns).toHaveLength(6);
+
+    const created = read(
+      createHarnessStoryApi().createCredential({ projectId: 'project-ops' }, { key: 'NEW_KEY', secretRef: 'secretRef:NEW_KEY' })
+    );
+    expect(created.scopeType).toBe('project');
+    expect(created.scopeId).toBe('project-ops');
   });
 
   it('returns identical values on every call', () => {

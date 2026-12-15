@@ -42,6 +42,7 @@ Proof: `npm run storybook:build`
 **C6** - Wave 6 delivers all 8 stories and companion specs, each companion spec asserts meta/component/stories/args, and Storybook builds one index entry per new story file (AC 14-15)
 Proof: `npm run test:fast -- --include='stories/harness-ui/harness-board-page.stories.spec.ts' --include='stories/harness-ui/harness-graph-canvas.stories.spec.ts' --include='stories/harness-ui/harness-run-graph-mini.stories.spec.ts' --include='stories/harness-ui/harness-projects-page.stories.spec.ts' --include='stories/harness-ui/harness-project-settings.stories.spec.ts' --include='stories/harness-ui/harness-scoped-credentials.stories.spec.ts' --include='stories/harness-ui/harness-scoped-integrations.stories.spec.ts' --include='stories/harness-ui/harness-integrations-page.stories.spec.ts' --filter='Storybook contract'`
 Proof: `npm run storybook:build`
+Status: in review — Wave 6 delivered (8 stories + 8 companion specs); gates green, see `reports/wave-06.md`
 
 ### S7 - Harness API-backed page stories II
 

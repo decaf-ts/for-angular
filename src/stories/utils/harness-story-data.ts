@@ -12,7 +12,7 @@
  */
 import { Provider } from '@angular/core';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
-import { of } from 'rxjs';
+import { of, type Observable } from 'rxjs';
 
 import {
   HarnessUiApi,
@@ -2180,10 +2180,12 @@ export const harnessStoryPresets = { ops, hr } as const;
  * them. Every call returns the same values and synchronous `of(...)` observables; no network or
  * test-framework dependency is involved.
  * @return {HarnessUiApi} The story fake API.
+ * @param {Partial<HarnessUiApi>} [overrides={}] - Optional method overrides applied after the
+ * rich data, e.g. an API method returning `NEVER` or `throwError(...)` for loading/error stories.
  * @function createHarnessStoryApi
  * @memberOf module:stories/utils/harness-story-data
  */
-export function createHarnessStoryApi(): HarnessUiApi {
+export function createHarnessStoryApi(overrides: Partial<HarnessUiApi> = {}): HarnessUiApi {
   const base = createHarnessApi();
   const allTasks = [...opsTasks(), ...hrTasks()];
   const allProjects = projects();
@@ -2416,7 +2418,7 @@ export function createHarnessStoryApi(): HarnessUiApi {
       }
       return of(allCredentials.filter((item) => item.scopeType === 'organization'));
     },
-    createCredential: (body: { key: string; secretRef: string; provider?: string; description?: string; organizationId?: string }, scope: BindingScopeSelector = {}) =>
+    createCredential: (scope: BindingScopeSelector, body: { key: string; secretRef: string; provider?: string; description?: string; organizationId?: string }) =>
       of(
         credentialBindingView({
           id: 'cred-created',
@@ -2459,8 +2461,8 @@ export function createHarnessStoryApi(): HarnessUiApi {
       return of(allIntegrations.filter((item) => item.scopeType === 'organization'));
     },
     createIntegration: (
-      body: { provider: string; config?: Record<string, unknown>; credentialBindingId?: string; description?: string; enabled?: boolean; organizationId?: string },
-      scope: BindingScopeSelector = {}
+      scope: BindingScopeSelector,
+      body: { provider: string; config?: Record<string, unknown>; credentialBindingId?: string; description?: string; enabled?: boolean; organizationId?: string }
     ) =>
       of(
         integrationBindingView({
@@ -2774,7 +2776,25 @@ export function createHarnessStoryApi(): HarnessUiApi {
     memorySkillSettings: () => of(ops.memorySkills.settings),
   };
 
-  return { ...base, ...rich } as unknown as HarnessUiApi;
+  return { ...base, ...rich, ...overrides } as unknown as HarnessUiApi;
+}
+
+/**
+ * @description Reads the first value of a synchronous story observable.
+ * @summary Story fixtures return synchronous `of(...)` observables; this helper extracts their
+ * value so story `args` or derived fixtures can reuse the shared fake data without subscribing in
+ * a component.
+ * @param {Observable<T>} source - Synchronous observable to read.
+ * @return {T} The first emitted value.
+ * @function harnessStoryValue
+ * @memberOf module:stories/utils/harness-story-data
+ */
+export function harnessStoryValue<T>(source: Observable<T>): T {
+  let value!: T;
+  source.subscribe((next) => {
+    value = next;
+  });
+  return value;
 }
 
 function boardSourcesValue(): BoardSourceDescriptor[] {
