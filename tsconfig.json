@@ -11,6 +11,10 @@
     "noImplicitReturns": true,
     "noFallthroughCasesInSwitch": true,
     "skipLibCheck": true,
+    // Kept ON to match the Angular 21 CLI template. If decorator metadata breaks (a validator that reads design:type
+    // gets Object for an imported enum/class, as seen on Account.tier and Account.passwordHash), set this to false:
+    // the Angular compiler warns that isolatedModules may prevent emitDecoratorMetadata from emitting all metadata.
+    // See "isolatedModules" in the Decisions table of workdocs/ai/project/instructions.md.
     "isolatedModules": true,
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
