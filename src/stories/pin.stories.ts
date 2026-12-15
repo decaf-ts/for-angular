@@ -13,8 +13,8 @@ import { getStoryMeta } from './utils/story-meta';
  * gallery (`outline`/`solid`), the `Types` gallery (`tel`/`number`/`text`/`password`), the
  * `Lengths` gallery (4/6 boxes), the `States` gallery (masked, unmasked, disabled, error, success,
  * icon, reason above/below, hint, required, alphanumeric `onlyNumbers=false`), the `Confirm` story
- * (`mustConfirmCode` with intro/confirm texts and reason) and the closing `Dark mode` story. Every
- * output is wired with `fn()` for the Actions panel.
+ * (`mustConfirmCode` with intro/confirm texts, reason and both `resetOnMismatch` modes) and the
+ * closing `Dark mode` story. Every output is wired with `fn()` for the Actions panel.
  */
 const meta: Meta<DcfPinComponent> = {
   title: 'Form Elements/Pin',
@@ -29,6 +29,7 @@ const meta: Meta<DcfPinComponent> = {
       onlyNumbers: true,
       isCodeHidden: true,
       mustConfirmCode: false,
+      resetOnMismatch: false,
       reasonText: '',
       reasonPosition: 'above',
       showIcon: false,
@@ -62,6 +63,10 @@ const meta: Meta<DcfPinComponent> = {
       onlyNumbers: { control: 'boolean', description: 'Restricts input to digits' },
       isCodeHidden: { control: 'boolean', description: 'Masks filled boxes with a security disc' },
       mustConfirmCode: { control: 'boolean', description: 'Enables the two-step confirm flow' },
+      resetOnMismatch: {
+        control: 'boolean',
+        description: 'Clears the confirm entry on a mismatch; default false keeps it for editing',
+      },
       reasonText: { control: 'text', description: 'Translation key for the reason text' },
       reasonPosition: {
         control: 'inline-radio',
@@ -174,6 +179,12 @@ export const Confirm: Story = {
           [mustConfirmCode]="true"
           introText="component.pin.intro"
           confirmText="component.pin.confirm"
+        ></ngx-decaf-pin>
+        <ngx-decaf-pin
+          name="confirmResetOnMismatch"
+          label="Reset on mismatch"
+          [mustConfirmCode]="true"
+          [resetOnMismatch]="true"
         ></ngx-decaf-pin>
       </div>
     `,

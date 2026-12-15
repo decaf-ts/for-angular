@@ -211,6 +211,17 @@ export class DcfPinComponent extends DcfFormFieldDirective implements AfterViewI
   readonly mustConfirmCode = input<boolean>(false);
 
   /**
+   * @description Clears the confirm entry when the second code mismatches the first.
+   * @summary When true, a confirm mismatch resets the boxes to empty and focuses the first box for
+   * a fresh retry. Default false: the confirming entry stays in the boxes for editing, with the
+   * inline mismatch message and error styling, until a corrected entry matches the first code.
+   * @type {InputSignal<boolean>}
+   * @default false
+   * @memberOf DcfPinComponent
+   */
+  readonly resetOnMismatch = input<boolean>(false);
+
+  /**
    * @description Translation key for the optional reason text.
    * @type {InputSignal<string | undefined>}
    * @memberOf DcfPinComponent
@@ -738,10 +749,15 @@ export class DcfPinComponent extends DcfFormFieldDirective implements AfterViewI
           this.codeCompleteEvent.emit({ code, data: code });
         } else {
           this.mismatch.set(true);
-          this.boxes.set(Array.from({ length: this.resolvedLength() }, () => ''));
-          this.writeCode('', event);
-          this.codeChangeEvent.emit('');
-          this.focusOnField(0);
+          if (this.resetOnMismatch()) {
+            this.boxes.set(Array.from({ length: this.resolvedLength() }, () => ''));
+            this.writeCode('', event);
+            this.codeChangeEvent.emit('');
+            this.focusOnField(0);
+          } else {
+            this.writeCode(code, event);
+            this.codeChangeEvent.emit(code);
+          }
         }
         return;
       }

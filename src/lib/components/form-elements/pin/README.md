@@ -24,6 +24,7 @@ single native text input), registers with the form through the directive chain
   [onlyNumbers]="true"                <!-- digits only; default true -->
   [isCodeHidden]="true"               <!-- masks filled boxes; default true -->
   [mustConfirmCode]="false"           <!-- two-step entry/confirm flow -->
+  [resetOnMismatch]="false"           <!-- clear the confirm entry on mismatch; default false keeps it for editing -->
   [introText]="'component.pin.intro'" <!-- translation key; defaults to component.pin.intro -->
   [confirmText]="'component.pin.confirm'"
   [reasonText]="'Enter the code'"     <!-- translation key, optional -->
@@ -43,12 +44,17 @@ single native text input), registers with the form through the directive chain
 />
 ```
 
-Modal helper (`pin-modal.ts`):
+Modal helper (`pin-modal.ts`) — `presentModalPin(props?, awaitDismiss?, injector?)`:
 
 ```ts
-const modal = await presentModalPin({ length: 4, mustConfirmCode: false, reasonText: '...' }, injector);
+// Default (awaitDismiss=false): the helper returns the presented modal, the consumer dismisses it
+const modal = await presentModalPin({ length: 4, mustConfirmCode: false, reasonText: '...' }, false, injector);
 await modal.present();
 const { role, data } = await modal.onDidDismiss(); // confirm -> data = code; cancel -> undefined
+
+// awaitDismiss=true: the helper presents, awaits the dismiss and resolves the final data —
+// the confirmed code, or undefined when the modal is dismissed without a code (cancel)
+const code = await presentModalPin({ length: 4, mustConfirmCode: false }, true, injector);
 ```
 
 ## Behavior contracts
@@ -57,16 +63,19 @@ const { role, data } = await modal.onDidDismiss(); // confirm -> data = code; ca
   entry code string on every user change (`inputEvent` and `changeEvent` emitted), marking the
   control dirty so metadata validators (`required`, `minlength`, `maxlength`, `pattern`) apply.
 - `onlyNumbers` restricts input to digits; `isCodeHidden` masks filled boxes through the theme
-  class (`code-hidden [-webkit-text-security:disc]`).
+  class (`code-hidden [-webkit-text-security:disc]`). The boxes are masked by default for every
+  type — including `type: 'password'`, which also renders native password inputs.
 - Input spreads multi-character values from the focused box and advances focus; paste fills from
   the focused box, keeping allowed characters only; Backspace clears and moves back (per
   `isPrevFocusableAfterClearing`), Delete clears in place, Android keyCode 229 is handled; clicking
   a filled pin focuses the last box when `isFocusingOnLastByClickIfFilled` is true.
 - `mustConfirmCode`: first complete switches to the confirm stage, clears the boxes and holds the
   first code. A matching second entry emits `codeCompleteEvent` with `{ code, data: code }`; a
-  mismatch keeps the stage open, sets `mismatch`, renders the translated inline message with error
-  box styling and resets the confirm entry for retry. A partial (short) code never emits
-  `codeCompleteEvent`.
+  mismatch keeps the stage open, sets `mismatch` and renders the translated inline message with
+  error box styling. By default (`resetOnMismatch=false`) the confirming entry stays in the boxes
+  for editing and the value mirrors it until a corrected entry matches; with
+  `resetOnMismatch=true` the boxes are cleared and the first box is focused for a fresh retry. A
+  partial (short) code never emits `codeCompleteEvent`.
 - `codeCompleteEvent` carries `data: code` so a pin rendered inside `ngx-decaf-modal` confirms and
   dismisses with the code; `codeChangeEvent` is in `MODAL_FIELD_EVENTS` so partial typing never
   dismisses the modal.
@@ -83,7 +92,9 @@ const { role, data } = await modal.onDidDismiss(); // confirm -> data = code; ca
 2. **Control value updates on every keystroke** — the confirm stage drives the value with the
    confirming entry, clearing it while the first code is held.
 3. **Partial codes never emit `codeCompleteEvent`** and never dismiss a modal. `codeCompleteEvent`
-   must keep `data` equal to the code for the modal confirm contract.
+   must keep `data` equal to the code for the modal confirm contract. A confirm mismatch keeps the
+   modal open in both `resetOnMismatch` modes (the receiver tells confirm from cancel by the
+   `{ name, data }` event payload, never by a reset).
 4. **Do not bind crud-field dispatch `type: 'pin'` into the pin `type` input** — the pin `type`
    defaults to `'tel'`; crud-field forwards its own pin inputs instead.
 5. **No direct DOM class edits**: state and masking classes come from `theme.ts` through

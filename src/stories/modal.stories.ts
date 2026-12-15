@@ -25,7 +25,7 @@ import { getStoryMeta } from './utils/story-meta';
  * `isOpen` model). Covers the inline-content default, `fullscreen`, `expandable`, `lightBox`,
  * hidden header, transparent header, the model-driven (READ) body, the loading body, and the
  * confirm-family helpers (`presentModalConfirm` delete + code gate, `presentModalAlert`) and the
- * `presentModalPin` flow — each with a static dialog-body preview and the real overlay launched on click. The closing
+ * `presentModalPin` flow in both helper modes (returned modal and `awaitDismiss`) — each with a static dialog-body preview and the real overlay launched on click. The closing
  * `Dark mode` story enters in dark (a story decorator forces `dcf-palette-dark` on mount) and
  * carries the in-canvas theme toggle button. `willDismissEvent` is wired with `fn()` for the
  * Actions panel.
@@ -350,8 +350,47 @@ const pinPreview = `
  * dismiss, completing the code confirms with the code, and closing cancels.
  */
 export const pinModal: Story = confirmStory('Open pin modal', pinPreview, () =>
-  presentModalPin({ length: 4, mustConfirmCode: false, showIcon: true }, storyInjector)
+  presentModalPin({ length: 4, mustConfirmCode: false, showIcon: true }, false, storyInjector)
 );
+
+/**
+ * Pin modal helper, `awaitDismiss` mode: the helper presents, awaits the dismiss itself and
+ * resolves the final data — the confirmed code, or `undefined` on cancel — rendered under the
+ * trigger after each run.
+ */
+const pinAwaitCode = signal<string | undefined>(undefined);
+export const pinModalAwait: Story = {
+  render: () => ({
+    props: {
+      code: pinAwaitCode,
+      launch: (): void =>
+        void presentModalPin({ length: 4, mustConfirmCode: false, showIcon: true }, true, storyInjector).then(
+          (code) => pinAwaitCode.set(code)
+        ),
+    },
+    template: `
+      <div class="flex flex-col items-center gap-6">
+        <div
+          aria-hidden="true"
+          class="pointer-events-none w-full max-w-sm rounded-lg border border-gray-200 bg-white text-left shadow-lg dark:border-gray-700 dark:bg-gray-800"
+        >
+          ${pinPreview}
+        </div>
+        <button
+          type="button"
+          class="cursor-pointer rounded-lg border border-error-300 bg-white px-3 py-2 text-sm font-medium text-error-600 shadow-theme-xs transition hover:bg-error-50 dark:border-error-700 dark:bg-gray-800 dark:text-error-400 dark:hover:bg-gray-700"
+          (click)="launch()"
+        >
+          Open pin modal (awaitDismiss)
+        </button>
+        <p class="text-sm text-gray-500 dark:text-gray-400">
+          Resolved code:
+          <span class="font-mono font-bold text-gray-900 dark:text-white">{{ code() || '—' }}</span>
+        </p>
+      </div>
+    `,
+  }),
+};
 
 /**
  * Dark mode: the modal panel preview (title header + lorem body) with the live open/close

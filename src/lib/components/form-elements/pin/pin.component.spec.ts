@@ -1,8 +1,9 @@
 /**
  * @module lib/components/form-elements/pin/pin.component.spec
  * @description Contract tests for {@link DcfPinComponent}.
- * @summary Covers rendering, masking, keyboard and paste behavior, form integration, the confirm
- * step, the theme contract and the locale catalogs.
+ * @summary Covers rendering, masking (including the password-type default), keyboard and paste
+ * behavior, form integration, the confirm step with the `resetOnMismatch` modes, the theme
+ * contract, the locale catalogs and the `presentModalPin` helper modes.
  */
 import { EnvironmentInjector } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -218,6 +219,7 @@ describe('DcfPinComponent', () => {
 
   it('runs the confirm step when mustConfirmCode is true and reports a mismatch inline without completing', async () => {
     fixture.componentRef.setInput('mustConfirmCode', true);
+    fixture.componentRef.setInput('resetOnMismatch', true);
     fixture.detectChanges();
     const completes: IPinCodeCompleteEvent[] = [];
     component.codeCompleteEvent.subscribe((event) => completes.push(event));
@@ -239,6 +241,42 @@ describe('DcfPinComponent', () => {
     await typeCode('1234');
     expect(component.mismatch()).toBe(false);
     expect(completes).toEqual([{ code: '1234', data: '1234' }]);
+  });
+
+  it('keeps the confirming entry on mismatch by default and completes after the correction', async () => {
+    fixture.componentRef.setInput('mustConfirmCode', true);
+    fixture.detectChanges();
+    const completes: IPinCodeCompleteEvent[] = [];
+    component.codeCompleteEvent.subscribe((event) => completes.push(event));
+
+    await typeCode('1234');
+    await typeCode('9999');
+
+    expect(component.mismatch()).toBe(true);
+    expect(component.stage()).toBe('confirm');
+    expect(completes.length).toBe(0);
+    expect(fixture.nativeElement.textContent).toContain('The PINs do not match. Try again.');
+    expect(component.boxes()).toEqual(['9', '9', '9', '9']);
+    expect(component.value()).toBe('9999');
+
+    const inputs = boxes();
+    await typeInto(inputs[0], '1');
+    await typeInto(inputs[1], '2');
+    await typeInto(inputs[2], '3');
+    await typeInto(inputs[3], '4');
+
+    expect(component.mismatch()).toBe(false);
+    expect(completes).toEqual([{ code: '1234', data: '1234' }]);
+  });
+
+  it('masks the boxes by default when type is password', () => {
+    fixture.componentRef.setInput('type', 'password');
+    fixture.componentRef.setInput('value', '12');
+    fixture.detectChanges();
+    const inputs = boxes();
+    expect(inputs[0].type).toBe('password');
+    expect(inputs[1].type).toBe('password');
+    expect(inputs[0].classList.contains('[-webkit-text-security:disc]')).toBe(true);
   });
 
   it('integrates with a metadata FormControl and updates value on every keystroke', async () => {
@@ -442,7 +480,7 @@ describe('presentModalPin and modal contract', () => {
       fill: 'solid' as const,
     };
 
-    const modal = await presentModalPin(props, injector);
+    const modal = await presentModalPin(props, false, injector);
 
     expect(modal).toBe(fakeModal);
     expect(createSpy).toHaveBeenCalledTimes(1);
@@ -476,5 +514,57 @@ describe('presentModalPin and modal contract', () => {
     expect(confirmSpy).toHaveBeenCalledTimes(1);
     expect(confirmSpy.mock.calls[0][0]).toMatchObject({ data: '1234' });
     expect(cancelSpy).not.toHaveBeenCalled();
+  });
+
+  it('returns the modal instance by default and never presents or awaits the dismiss itself', async () => {
+    const injector = TestBed.inject(EnvironmentInjector);
+    const fakeModal = { present: vi.fn().mockResolvedValue(undefined), onDidDismiss: vi.fn() };
+    const created = {
+      create: vi.fn().mockResolvedValue(undefined),
+      modal: () => fakeModal,
+    };
+    vi.spyOn(NgxRenderingEngine, 'createComponent').mockReturnValue(created as never);
+
+    const modal = await presentModalPin({ length: 4, mustConfirmCode: true }, false, injector);
+
+    expect(modal).toBe(fakeModal);
+    expect(fakeModal.present).not.toHaveBeenCalled();
+    expect(fakeModal.onDidDismiss).not.toHaveBeenCalled();
+  });
+
+  it('resolves the confirmed code when awaitDismiss is true', async () => {
+    const injector = TestBed.inject(EnvironmentInjector);
+    const fakeModal = {
+      present: vi.fn().mockResolvedValue(undefined),
+      onDidDismiss: vi.fn().mockResolvedValue({ role: 'confirm', data: '4321' }),
+    };
+    const created = {
+      create: vi.fn().mockResolvedValue(undefined),
+      modal: () => fakeModal,
+    };
+    vi.spyOn(NgxRenderingEngine, 'createComponent').mockReturnValue(created as never);
+
+    const code = await presentModalPin({ length: 4, mustConfirmCode: true }, true, injector);
+
+    expect(fakeModal.present).toHaveBeenCalledTimes(1);
+    expect(fakeModal.onDidDismiss).toHaveBeenCalledTimes(1);
+    expect(code).toBe('4321');
+  });
+
+  it('resolves undefined when awaitDismiss is true and the modal is dismissed without a code', async () => {
+    const injector = TestBed.inject(EnvironmentInjector);
+    const fakeModal = {
+      present: vi.fn().mockResolvedValue(undefined),
+      onDidDismiss: vi.fn().mockResolvedValue({ role: 'cancel', data: undefined }),
+    };
+    const created = {
+      create: vi.fn().mockResolvedValue(undefined),
+      modal: () => fakeModal,
+    };
+    vi.spyOn(NgxRenderingEngine, 'createComponent').mockReturnValue(created as never);
+
+    const code = await presentModalPin({ length: 4, mustConfirmCode: true }, true, injector);
+
+    expect(code).toBeUndefined();
   });
 });

@@ -22,21 +22,42 @@ import type { IPinModalProps } from './theme';
  * `await modal.present()` and reads `await modal.onDidDismiss()`.
  *
  * @param {IPinModalProps} [props={}] - Simplified pin props forwarded to `ngx-decaf-pin`.
+ * @param {boolean} [awaitDismiss=false] - When true, the helper presents the modal, awaits the
+ * dismiss itself and resolves with the final data: the confirmed code, or `undefined` when the
+ * modal is dismissed without a code (cancel). When false (default), resolves with the presented
+ * `IonModal` and the consumer drives the dismissal.
  * @param {EnvironmentInjector} [injector] - Optional environment injector for dependency injection.
- * @returns {Promise<IonModal>} A promise that resolves with the modal instance.
+ * @returns {Promise<IonModal | string | undefined>} With `awaitDismiss` false (default), the
+ * presented `IonModal` instance. With `awaitDismiss` true, the confirmed code or `undefined` on
+ * cancel.
  * @example
  * ```ts
- * const modal = await presentModalPin({ length: 4, mustConfirmCode: true }, injector);
+ * // Default: return the modal for manual dismissal
+ * const modal = await presentModalPin({ length: 4, mustConfirmCode: true }, false, injector);
  * await modal.present();
- * const { role, data } = await modal.onDidDismiss();
+ * const { role, data } = await modal.onDidDismiss(); // confirm -> data = code; cancel -> undefined
+ *
+ * // Await dismiss and resolve the code directly (undefined on cancel)
+ * const code = await presentModalPin({ length: 4, mustConfirmCode: true }, true, injector);
  * ```
  * @memberOf module:lib/components/form-elements/pin/pin-modal
  */
 export async function presentModalPin(
-  props: IPinModalProps = {},
+  props?: IPinModalProps,
+  awaitDismiss?: false,
   injector?: EnvironmentInjector
-): Promise<IonModal> {
-  return await getNgxModalComponent(
+): Promise<IonModal>;
+export async function presentModalPin(
+  props: IPinModalProps | undefined,
+  awaitDismiss: true,
+  injector?: EnvironmentInjector
+): Promise<string | undefined>;
+export async function presentModalPin(
+  props: IPinModalProps = {},
+  awaitDismiss: boolean = false,
+  injector?: EnvironmentInjector
+): Promise<IonModal | string | undefined> {
+  const modal = await getNgxModalComponent(
     {
       tag: 'ngx-decaf-pin',
       headerTransparent: true,
@@ -46,4 +67,10 @@ export async function presentModalPin(
     {},
     injector
   );
+  if (awaitDismiss) {
+    await modal.present();
+    const { data } = await modal.onDidDismiss();
+    return (data as string | undefined) ?? undefined;
+  }
+  return modal;
 }
