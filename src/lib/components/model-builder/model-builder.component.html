@@ -790,7 +790,7 @@
                         <ion-select
                           [ngModel]="prop.ui.uilayoutprop?.props.col"
                           (ngModelChange)="
-                            properties()[i].ui.uilayoutprop?.props.col = $event;
+                            properties()[i].ui.uilayoutprop.props.col = $event;
                             properties.set([...properties()])
                           "
                           interface="popover"
@@ -812,7 +812,7 @@
                           type="number"
                           [ngModel]="prop.ui.uilayoutprop?.props.row"
                           (ngModelChange)="
-                            properties()[i].ui.uilayoutprop?.props.row =
+                            properties()[i].ui.uilayoutprop.props.row =
                               +$event || 1;
                             properties.set([...properties()])
                           "
