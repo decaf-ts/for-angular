@@ -493,3 +493,146 @@ noise in the static build.
 - implementer: not available
 
 STATUS: DONE
+
+## Fix round 1
+
+**Base commit:** `bc389b48` (worktree HEAD at fix-round start). Author of this section: the
+fix-round implementer delegate (resumed the work a previous fix-round run left unfinished at
+21:09 — uncommitted `pin-modal.ts` + `pin.component.spec.ts` edits, reviewed below).
+
+### Disposition of the interrupted run's edits
+
+- `pin-modal.ts`: kept the `awaitDismiss` idea and the JSDoc structure; REPLACED the payload
+  (`{ code: data, data: data }`) and the parameter position (it had added `awaitDismiss` as a
+  THIRD parameter, after the injector) — see owner change 1.
+- `pin.component.spec.ts`: the two appended tests sat OUTSIDE the `describe` block with a stray
+  `});` (invalid syntax; the file did not compile). Discarded and rewritten inside
+  `presentModalPin and modal contract` against the real contract (fake modal through the
+  `NgxRenderingEngine.createComponent` spy).
+
+### Owner change 1 — `presentModalPin(props, awaitDismiss = false, injector?)`
+
+- The current second parameter WAS the injector, so per the owner change the boolean moved to
+  second position and the injector to third; every caller updated
+  (`pin.component.spec.ts`, `src/stories/modal.stories.ts`). Typed through two overloads
+  (`false` → `Promise<IonModal>`, `true` → `Promise<string | undefined>`).
+- Default still returns the modal and never presents. `awaitDismiss=true` presents, awaits
+  `onDidDismiss()` and resolves the final data: the confirmed code, or `undefined` when
+  dismissed without a code (cancel) — the result contract the owner decision fixed in the
+  artifact ("On complete code it dismisses with the code (role confirm); on cancel the result
+  is undefined"). The interrupted run's duplicated `{ code, data }` wrapper contradicted that
+  contract on cancel and was dropped.
+- **Specs proving it** (`pin.component.spec.ts`, `presentModalPin and modal contract`):
+  "returns the modal instance by default and never presents or awaits the dismiss itself";
+  "resolves the confirmed code when awaitDismiss is true"; "resolves undefined when
+  awaitDismiss is true and the modal is dismissed without a code".
+- `DECISION FLAGGED FOR REVIEW: presentModalPin parameter order — the injector moved from
+  second to third position so the boolean `awaitDismiss` occupies second, exactly as the owner
+  change directed (all callers updated).`
+- `DECISION FLAGGED FOR REVIEW: awaitDismiss=true resolves the bare code string (or undefined
+  on cancel), not a wrapper object — read from the artifact's result contract; the interrupted
+  run's { code, data } duplication is not sound under it.`
+
+### Owner change 2 — `resetOnMismatch` input (default false) + password masking
+
+- New `resetOnMismatch = input<boolean>(false)` on `DcfPinComponent`. Mismatch with the
+  default keeps the confirming entry in the boxes (value/control mirror it through
+  `writeCode`/`codeChangeEvent`) for editing until a corrected entry matches;
+  `resetOnMismatch=true` restores the previous clear-and-refocus retry.
+- `type` input unchanged; with `type: 'password'` the boxes render native password inputs and
+  are masked by default (`isCodeHidden` default true) — behavior that already existed, now
+  proven by spec.
+- **Specs proving it** (`pin.component.spec.ts`): "keeps the confirming entry on mismatch by
+  default and completes after the correction" (default, recovery by editing the boxes);
+  existing confirm test now runs with `resetOnMismatch=true` (clear + refocus retry);
+  "masks the boxes by default when type is password".
+
+### Owner change 3 — modal event carries `{ name, data: code }`; MODAL_FIELD_EVENTS usage
+
+- The renderer emission already carries the event name over `{ component, name, ...payload }`,
+  and the pin's complete payload carries `data: code`, so the modal receives
+  `{ name, data: code }` — enough to tell confirm from cancel. The usage adjustment: in
+  `DcfModalComponent.handleEvent` the `MODAL_FIELD_EVENTS` name check now runs BEFORE the
+  `data` check, so a field event can never dismiss a modal even when its payload happens to
+  carry a `data` key; routing is by name first, then data confirms, otherwise cancel. All
+  existing behaviors preserved (field events ignored, complete event confirms, unknown
+  data-less event cancels).
+- **Specs proving it** (`modal.component.spec.ts`): new "C6c: field events are routed by name
+  first, so even a payload carrying data neither confirms nor cancels"; existing C6/C6b and
+  the pin spec's confirm/ignore contract unchanged and green.
+
+### Documentation and stories
+
+- `pin/README.md`: `resetOnMismatch` in the consumer API, both helper modes in the modal
+  helper section, mismatch behavior per mode, password-type masking note, gotcha 3 updated.
+- `modal/README.md`: `presentModalPin` section (signature + both modes), renderer-hop routing
+  by name first, handleEvent gotcha updated.
+- `src/stories/pin.stories.ts`: `resetOnMismatch` arg + argType, `Confirm` story third variant
+  ("Reset on mismatch"), coverage summary updated.
+- `src/stories/modal.stories.ts`: `pinModal` caller moved to the new signature;
+  new `pinModalAwait` story rendering the code resolved by the `awaitDismiss` mode.
+- JSDoc: `presentModalPin` (overloads, params, examples), `resetOnMismatch` input.
+- `crud-field` does NOT forward `resetOnMismatch` yet (its files belong to the parallel
+  TICKET-15 implementer in this worktree; adding the forward is a one-line follow-up there).
+  `IPinModalProps` intentionally unchanged (the subset keeps its current members).
+
+### Commits
+
+- `046bf83` — `DECAF-26 fix(modal): route child events by name before data`
+- `d548e78` — `DECAF-26 fix(pin): presentModalPin awaitDismiss parameter and resetOnMismatch input`
+- (this one) — report commit.
+
+### GATES (verbatim decisive output)
+
+Red gate (specs before the fix) — `npm run test:fast -- --include='**/form-elements/pin/**/*.spec.ts' --include='**/components/modal/**/*.spec.ts'` (EXIT=1):
+
+```text
+✘ [ERROR] TS2345: Argument of type 'boolean' is not assignable to parameter of type 'EnvironmentInjector'.
+    src/lib/components/form-elements/pin/pin.component.spec.ts:483:47  (and 528:78, 547:77, 566:77)
+Command exited with non-zero status 1
+```
+
+Scoped green gate — same command (EXIT=0):
+
+```text
+ Test Files  4 passed (4)
+      Tests  74 passed (74)
+   Duration  7.84s
+```
+
+Lint — `npm run lint` (EXIT=0):
+
+```text
+Linting "for-angular"...
+
+All files pass linting.
+```
+
+Note: the first two lint invocations returned EXIT=1 through the rtk output hook with a single
+fatal parse error on `.storybook/main.ts` ("was not found by the project service" — a file this
+change never touched, unrelated to the diff); run through the plain `npm run lint` script the
+gate passes clean. Treated as the known command-rewriting-hook false positive, not a gate
+failure; no retry of a denied command was needed.
+
+Full suite — `npm run test:fast` (EXIT=0):
+
+```text
+ Test Files  479 passed (479)
+      Tests  7578 passed | 1 skipped | 1 todo (7580)
+   Duration  123.07s
+```
+
+All 479 spec files pass, including the pin, modal, crud-field and app suites touched by the
+parallel TICKET-15 work sharing this worktree. `storybook:build` and `build:lib` not run: no
+new exports/barrel changes (the only new symbol, `resetOnMismatch`, is a component input) and
+the story change compiles through the app build inside the test runs; the packaging catch
+(`build:lib`) rule does not trigger. Visual verification: not performed this round (no visual
+change intended; the password-type and mismatch states render through existing theme slots) —
+the owner can verify in the `Types` and `Confirm` pin stories and the `pinModalAwait` modal
+story.
+
+## Tokens
+
+- fix round 1: not available
+
+STATUS: DONE
