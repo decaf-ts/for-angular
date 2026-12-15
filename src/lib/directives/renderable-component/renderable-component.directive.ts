@@ -79,10 +79,12 @@ export abstract class DcfRenderableComponentDirective<M extends Model>
       const carriesEventName =
         !!payloadName && ['component', 'role', 'handler', 'handlers'].some((key) => payload[key] !== undefined);
       void this.handleEvent({
-        ...payload,
+        // Payload fields (the emitting `component`, `isModalChild`) win over the envelope ones;
+        // only the event name follows the rule above.
         component: event.component,
-        name: carriesEventName ? (payloadName as string) : event.name,
         isModalChild: session.globals?.['isModalChild'] ?? this.isModalChild(),
+        ...payload,
+        name: carriesEventName ? (payloadName as string) : event.name,
       }).catch((error: unknown) => {
         this.log.for(this.subscribeEvents).error('Failed to handle rendered component event', error as Error);
       });
