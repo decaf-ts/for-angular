@@ -35,7 +35,11 @@
       "commandPalette": "Command Palette",
       "memorySkills": "Memory Skills",
       "workspaceSession": "Workspace Session",
-      "recovery": "Recovery"
+      "recovery": "Recovery",
+      "runners": "Runners",
+      "evals": "Evals",
+      "evalRun": "Eval Run",
+      "evalResults": "Eval Results"
     },
     "features": {
       "label": "Features",
@@ -2059,6 +2063,46 @@
       "busyOn": "Busy state enabled.",
       "busyOff": "Busy state disabled.",
       "resetDone": "Demo reset."
+    },
+    "runners": {
+      "simulateLoading": "Simulate loading",
+      "simulateError": "Simulate error",
+      "catalogOnly": "Catalog only",
+      "empty": "Empty state",
+      "simulatePending": "Simulate pending",
+      "reset": "Reset demo",
+      "refreshing": "Refreshing runner snapshot.",
+      "refreshed": "Runner snapshot refreshed.",
+      "registering": "Registering runner {id}.",
+      "registered": "Runner {id} registered.",
+      "assigning": "Assigning runner {id}.",
+      "assigned": "Runner {id} assigned.",
+      "unassigning": "Unassigning runner {id}.",
+      "unassigned": "Runner {id} unassigned.",
+      "loadingOn": "Loading state enabled.",
+      "errorOn": "Error state enabled.",
+      "catalogOn": "Catalog-only state enabled.",
+      "emptyOn": "Empty state enabled.",
+      "pendingOn": "Pending state enabled.",
+      "resetDone": "Demo reset."
+    },
+    "evals": {
+      "selected": "Selected suite {title}.",
+      "newRun": "Started eval run {id}.",
+      "duplicated": "Duplicated suite as {title}.",
+      "openedRun": "Opened eval run {id}.",
+      "filtering": "Filtering by"
+    },
+    "evalRun": {
+      "stopped": "Run {id} stopped.",
+      "rerunStarted": "Rerunning failed cases in {id}.",
+      "rerunFinished": "Rerun {id} passed all cases.",
+      "openResults": "Opening results for run {id}."
+    },
+    "evalResults": {
+      "exported": "Report exported for run {id}.",
+      "promoted": "Run {id} promoted as the new baseline.",
+      "caseOpened": "Opened failing case {caseId}."
     }
   },
   "primitives": {

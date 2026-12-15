@@ -35,7 +35,11 @@
       "commandPalette": "Paleta de comandos",
       "memorySkills": "Habilidades de memória",
       "workspaceSession": "Sessão do espaço de trabalho",
-      "recovery": "Recuperação"
+      "recovery": "Recuperação",
+      "runners": "Executores",
+      "evals": "Avaliações",
+      "evalRun": "Execução de avaliação",
+      "evalResults": "Resultados de avaliação"
     },
     "features": {
       "label": "Recursos",
@@ -2054,6 +2058,46 @@
       "busyOn": "Estado ocupado ativado.",
       "busyOff": "Estado ocupado desativado.",
       "resetDone": "Demonstração reiniciada."
+    },
+    "runners": {
+      "simulateLoading": "Simular carregamento",
+      "simulateError": "Simular erro",
+      "catalogOnly": "Apenas catálogo",
+      "empty": "Estado vazio",
+      "simulatePending": "Simular pendente",
+      "reset": "Reiniciar demonstração",
+      "refreshing": "A atualizar instantâneo dos executores.",
+      "refreshed": "Instantâneo dos executores atualizado.",
+      "registering": "A registar executor {id}.",
+      "registered": "Executor {id} registado.",
+      "assigning": "A atribuir executor {id}.",
+      "assigned": "Executor {id} atribuído.",
+      "unassigning": "A remover atribuição do executor {id}.",
+      "unassigned": "Atribuição do executor {id} removida.",
+      "loadingOn": "Estado de carregamento ativado.",
+      "errorOn": "Estado de erro ativado.",
+      "catalogOn": "Estado apenas catálogo ativado.",
+      "emptyOn": "Estado vazio ativado.",
+      "pendingOn": "Estado pendente ativado.",
+      "resetDone": "Demonstração reiniciada."
+    },
+    "evals": {
+      "selected": "Suíte {title} selecionada.",
+      "newRun": "Execução de avaliação {id} iniciada.",
+      "duplicated": "Suíte duplicada como {title}.",
+      "openedRun": "Execução de avaliação {id} aberta.",
+      "filtering": "A filtrar por"
+    },
+    "evalRun": {
+      "stopped": "Execução {id} parada.",
+      "rerunStarted": "A repetir casos falhados em {id}.",
+      "rerunFinished": "Repetição {id} passou todos os casos.",
+      "openResults": "A abrir resultados da execução {id}."
+    },
+    "evalResults": {
+      "exported": "Relatório exportado para a execução {id}.",
+      "promoted": "Execução {id} promovida a nova linha de base.",
+      "caseOpened": "Caso falhado {caseId} aberto."
     }
   },
   "primitives": {

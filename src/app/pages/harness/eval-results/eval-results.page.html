@@ -1,0 +1,32 @@
+<ion-content data-testid="eval-results-page">
+  <main>
+    <ngx-decaf-container>
+      <ngx-decaf-card>
+        <ngx-decaf-card-title
+          data-testid="eval-results-title"
+          [content]="'menu.harness.evalResults'"
+          [translatable]="true"
+        />
+        <div class="flex flex-col gap-4">
+          @if (status()) {
+            <p data-testid="eval-results-status" role="status" class="text-sm text-gray-500 dark:text-gray-100">
+              {{ status() }}
+            </p>
+          }
+          <div class="h-[760px]" data-testid="eval-results-host">
+            <ngx-decaf-harness-eval-results-page
+              [suite]="suite()"
+              [run]="run()"
+              [runs]="runs"
+              [results]="results"
+              [comparison]="comparison"
+              (exportReport)="handleExportReport()"
+              (promote)="handlePromote()"
+              (openCase)="handleOpenCase($event)"
+            />
+          </div>
+        </div>
+      </ngx-decaf-card>
+    </ngx-decaf-container>
+  </main>
+</ion-content>

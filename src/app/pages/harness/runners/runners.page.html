@@ -1,0 +1,75 @@
+<ion-content data-testid="runners-page">
+  <main>
+    <ngx-decaf-container>
+      <ngx-decaf-card>
+        <ngx-decaf-card-title
+          data-testid="runners-title"
+          [content]="'menu.harness.runners'"
+          [translatable]="true"
+        />
+        <div class="flex flex-col gap-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <ngx-decaf-button
+              data-testid="runners-mode-loading"
+              size="small"
+              fill="outline"
+              [label]="'harnessDemo.runners.simulateLoading'"
+              (clickEvent)="handleMode('loading')"
+            />
+            <ngx-decaf-button
+              data-testid="runners-mode-error"
+              size="small"
+              fill="outline"
+              [label]="'harnessDemo.runners.simulateError'"
+              (clickEvent)="handleMode('error')"
+            />
+            <ngx-decaf-button
+              data-testid="runners-mode-catalog"
+              size="small"
+              fill="outline"
+              [label]="'harnessDemo.runners.catalogOnly'"
+              (clickEvent)="handleMode('catalogOnly')"
+            />
+            <ngx-decaf-button
+              data-testid="runners-mode-empty"
+              size="small"
+              fill="outline"
+              [label]="'harnessDemo.runners.empty'"
+              (clickEvent)="handleMode('empty')"
+            />
+            <ngx-decaf-button
+              data-testid="runners-mode-pending"
+              size="small"
+              fill="outline"
+              [label]="'harnessDemo.runners.simulatePending'"
+              (clickEvent)="handleMode('pending')"
+            />
+            <ngx-decaf-button
+              data-testid="runners-reset"
+              size="small"
+              fill="outline"
+              [label]="'harnessDemo.runners.reset'"
+              (clickEvent)="handleReset()"
+            />
+          </div>
+          @if (status()) {
+            <p data-testid="runners-status" role="status" class="text-sm text-gray-500 dark:text-gray-100">
+              {{ status() }}
+            </p>
+          }
+          <ngx-decaf-harness-runners-page
+            [catalog]="catalog()"
+            [runners]="runners()"
+            [snapshot]="snapshot()"
+            [loading]="loading()"
+            [error]="error()"
+            [pending]="pending()"
+            (refresh)="handleRefresh()"
+            (registerRunner)="handleRegister($event)"
+            (assignRunner)="handleAssign($event)"
+          />
+        </div>
+      </ngx-decaf-card>
+    </ngx-decaf-container>
+  </main>
+</ion-content>

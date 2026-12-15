@@ -1,17 +1,17 @@
 # Graph Report - for-angular  (2026-12-15)
 
 ## Corpus Check
-- 2665 files · ~3,244,856 words
+- 2665 files · ~3,245,330 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 280 file(s) not represented in the graph (top: .scss 222, (none) 30, .template 18)
 
 ## Summary
-- 27849 nodes · 59534 edges · 1105 communities (947 shown, 158 thin omitted)
+- 27849 nodes · 59542 edges · 1105 communities (947 shown, 158 thin omitted)
 - Extraction: 92% EXTRACTED · 8% INFERRED · 0% AMBIGUOUS · INFERRED: 4918 edges (avg confidence: 0.94)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `f8bb93a3`
+- Built from commit: `394f65c2`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -1158,7 +1158,7 @@ Nodes (170): @angular/forms, @decaf-ts/core, @decaf-ts/db-decorators, @decaf-ts/
 
 ### Community 1 - "@ionic/angular"
 Cohesion: 0.02
-Nodes (142): @ionic/angular, AppRoutes, DeclaredEntry, AppCardTitleComponent, DASHBOARD_PALETTE, count(), messages(), navigate() (+134 more)
+Nodes (140): @ionic/angular, AppRoutes, DeclaredEntry, AppCardTitleComponent, DASHBOARD_PALETTE, count(), messages(), navigate() (+132 more)
 
 ### Community 2 - "HarnessUiApi"
 Cohesion: 0.02
@@ -1418,7 +1418,7 @@ Nodes (7): DcfGanttComponent, GanttMappedTask, GanttTaskOrigin, Outputs and meth
 
 ### Community 69 - "@angular/core"
 Cohesion: 0.01
-Nodes (171): @angular/core, @angular/platform-browser, @angular/router, @decaf-ts/logging, @ngx-translate/core, rxjs, vitest, DswSettingsModel (+163 more)
+Nodes (173): @angular/core, @angular/platform-browser, @angular/router, @decaf-ts/logging, @ngx-translate/core, rxjs, vitest, DswSettingsModel (+165 more)
 
 ### Community 70 - "primitives.stories.ts"
 Cohesion: 0.10
@@ -4949,7 +4949,7 @@ Nodes (3): mount(), scriptedTransportFromStories(), storyMetadataProviders()
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `@angular/core` connect `@angular/core` to `ngx-providers.spec.ts`, `@ionic/angular`, `NgxEventHandler`, `HarnessUiApi`, `agentic-run.page.spec.ts`, `graph-renderer.component.ts`, `harness-eval-results.page.spec.ts`, `harness-ui/public-api.ts`, `GraphCanvas`, `scrum-backlog.component.ts`, `agent-chat.stories.ts`, `GraphDiagramAdapter.ts`, `getStoryMeta`, `HarnessScopedIntegrationsComponent`, `harness-ui-testing.ts`, `@angular/core`, `agent-hierarchy.page.spec.ts`, `AgentChatFakeTransport.ts`, `GraphNodeCatalogService.ts`, `GraphExecutionService.ts`, `graph-node-template.component.ts`, `GraphHistoryService`, `harness-usage.page.spec.ts`, `harness-story-data.ts`, `kanban-board.component.ts`, `graph-engine-workflow-picker.stories.ts`, `No story (59) + weak (2)`, `devDependencies`, `agent-chat-fake.stories.ts`, `harness-evals.page.spec.ts`, `ElementColor`, `GraphEngineCapabilityGates.ts`, `DcfListItemComponent`, `GraphRendererComponent`, `grid.directive.spec.ts`, `graph-node-inspection.component.ts`, `graph-renderer.component.ts`, `imenu.stories.ts`, `harness-agentic-run.page.ts`, `chat-conversation.component.spec.ts`, `chat-attachment-preview.component.spec.ts`, `DcfAgentChatComponent`, `FeatureFlagsHandler.spec.ts`, `gen-ui/index.ts`, `DcfBarcodeComponent`, `graph-node-edit-modal.component.ts`, `agent/types.ts`, `gen-ui/types.ts`, `kanban.stories.ts`, `schedule-data.ts`, `gantt.component.ts`, `menu.stories.ts`, `chat-message-actions.component.spec.ts`, `@decaf-ts/as-graph`, `graph-io-viewer.component.ts`, `graph-renderer-canvas-controls.spec.ts`, `GraphToolbarComponent`, `kanban-board.component.ts`, `primitives.stories.ts`, `GraphRunLogStore.ts`, `storyboard-tutorial.focus.ts`, `chat-knowledge-base-selector.component.spec.ts`, `harness-workspaces-page.component.ts`, `uipage`, `harness-eval-run.page.spec.ts`, `responsive-image.component.ts`, `DcfChatVisibilitySelectorComponent`, `graph-parameter-renderers.stories.ts`, `genui-social-post.component.ts`, `Exported surface`, `gantt-task-detail.spec.ts`, `graph-toolbar.stories.ts`, `DcfCrudWizardComponent`, `graph-backend-mock.ts`, `No story (59) + weak (2)`, `generateRandomValue`, `builder-dashboard.component.ts`, `ai/i18n.spec.ts`, `storyboard-tutorial.types.ts`, `HarnessWorkflowCanvas`, `peerDependencies`, `graph-parameter-field.stories.ts`, `GenuiBlockState`, `graph-node-template.stories.ts`, `@angular/common`, `fieldset.component.spec.ts`, `NgxRenderingEngine.spec.ts`, `gantt.stories.ts`, `GraphEngineCapabilityStore`, `cron-builder.component.ts`, `KeyValue`, `KanbanHandler.ts`, `storyboard-tutorial.stories.ts`, `agent/public-api.ts`, `harness-provider-manager.component.spec.ts`, `scanner.component.ts`, `shared/types.ts`, `calendar.component.ts`, `DcfModelDirective`, `workspaces.page.spec.ts`, `genui-node.component.ts`, `graph-sidebar-menu.stories.ts`, `graph-io-viewer.stories.ts`, `StoryboardHandler.ts`, `harness-plan-table.stories.ts`, `graph.page.ts`, `harness-cost-attribution.page.ts`, `DcfColComponent`, `public-apis.ts`, `ScrumHandler.ts`, `getStoryMeta`, `graph-renderer.stories.ts`, `harness-decisions.component.spec.ts`, `chat-attachment-preview.stories.ts`, `diagram-layout.ts`, `three-column-image-grid.component.ts`, `charts.page.spec.ts`, `graph-node-status-pill.stories.ts`, `Harness UI (`/harness-ui`)`, `DcfCurveEditorComponent`, `dsw-sidebar.component.spec.ts`, `apex-chart.component.spec.ts`, `GraphEngineCapabilityApi.ts`, `GraphWorkflowTransferService.ts`, `scrum-functional.spec.ts`, `IDecafComponent`, `calendar.stories.ts`, `FeatureFlagsHandler.ts`, `image.component.ts`, `slots/public-api.ts`, `HarnessBoardPage`, `chat-composer.stories.ts`, `graph-breadcrumbs.stories.ts`, `dsw-session-header.component.spec.ts`, `graph-engine-workflow-picker.component.spec.ts`, `DcfChatModelSelectorComponent`, `chat.page.ts`, `graph-node-inspection.stories.ts`, `chat-knowledge-base-selector.stories.ts`, `two-column-image-grid.component.ts`, `genui-scene3d.stories.ts`, `chat-skill-row.component.ts`, `camera.component.ts`, `camera.component.spec.ts`, ``@decaf-ts/for-angular/scanner``, `chat-composer.component.spec.ts`, `feature-flags.page.spec.ts`, `eval-fixtures.ts`, `offcanvas.stories.ts`, `genui-mermaid.component.ts`, `MathHandler`, `CalendarHandler.ts`, `integrations.page.spec.ts`, `SafeMathParser`, `sanitize.ts`, `sidebar-menu.component.ts`, `files/utils.ts`, `DcfChatComposerComponent`, `routes.ts`, `DcfCodeEditorComponent`, `loading.stories.ts`, `table.component.ts`, `upstream-sync-150 report`, `DcfIconComponent`, `graph-design.tokens.spec.ts`, `gantt.component.spec.ts`, `genui-schedule.component.ts`, `crud-form.stories.ts`, `DcfButtonComponent`, `shared/helpers.ts`, `modal.stories.ts`, `GraphEngineCapabilityService.spec.ts`, `GraphTemplatesGalleryComponent`, `clean-consumer-builds.cjs`, `terminal/types.ts`, `CronSelectorHandler.ts`, `harness-runners.page.spec.ts`, `chat.component.ts`, `slot-outlet.stories.ts`, `graph-headerbar.transfer.spec.ts`, `chat-artifact.component.spec.ts`, `dsw-settings-drawer.stories.ts`, `harness-prompt-eval.page.spec.ts`, `harness-cost-attribution.page.spec.ts`, `CodeEditorHandler.ts`, `crud-field.stories.ts`, `BarcodeHandler.spec.ts`, `harness-providers.page.spec.ts`, `graph-headerbar.stories.ts`, `gantt.page.ts`?**
-  _High betweenness centrality (0.280) - this node is a cross-community bridge._
+  _High betweenness centrality (0.269) - this node is a cross-community bridge._
 - **Are the 93 inferred relationships involving `IDecafComponent` (e.g. with `API` and `Inputs and output`) actually correct?**
   _`IDecafComponent` has 93 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `CRUD_FIELD`, `LAYOUT_COMPONENT`, `LIST` to the rest of the system?**
@@ -4957,8 +4957,8 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `ngx-providers.spec.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.012459155128235266 - nodes in this community are weakly interconnected._
 - **Why does `Dynamic()` connect `Exported surface` to `ngx-providers.spec.ts`, `@ionic/angular`, `scrum-backlog.component.ts`, `DcfFieldsetComponent`, `getStoryMeta`, `@angular/core`, `kanban-board.component.ts`, `DcfSelectComponent`, `ElementColor`, `DcfListItemComponent`, `imenu.stories.ts`, `DcfKanbanBoardComponent`, `DcfAgentChatComponent`, `chat-attachment-preview.component.spec.ts`, `chat-conversation.component.spec.ts`, `DcfAddPropertiesComponent`, `DcfScrumBacklogComponent`, `DcfBarcodeComponent`, `agent/types.ts`, `gantt.component.ts`, `DcfKanbanBoardComponent`, `DcfPinComponent`, `DcfGanttComponent`, `@angular/core`, `storyboard-tutorial.focus.ts`, `chat-knowledge-base-selector.component.spec.ts`, `DcfChatVisibilitySelectorComponent`, `DcfCrudWizardComponent`, `No story (59) + weak (2)`, `generateRandomValue`, `builder-dashboard.component.ts`, `DcfFileUploadComponent`, `DcfMenuComponent`, `DcfKanbanCardComponent`, `@angular/common`, `fieldset.component.spec.ts`, `NgxRenderingEngine.spec.ts`, `DcfCronBuilderComponent`, `cron-builder.component.ts`, `KeyValue`, `Form-elements validation page — round 1 (2026-12-11)`, `DcfBuilderDashboardComponent`, `scanner.component.ts`, `shared/types.ts`, `NgxStorage`, `Documented symbols`, `DcfColComponent`, `public-apis.ts`, `DcfToastComponent`, `DcfShellComponent`, `DcfLoadingComponent`, `DcfScannerComponent`, `DcfCameraComponent`, `DcfCurveEditorComponent`, `Dialog Component`, `DcfCronSelectorFieldComponent`, `DcfMultiInputComponent`, `IDecafComponent`, `DcfCalendarComponent`, `DcfEditableTableComponent`, `DcfStoryboardTutorialComponent`, `DcfChatModelSelectorComponent`, `chat.page.ts`, `DcfFilterComponent`, `chat-skill-row.component.ts`, `camera.component.ts`, `chat-composer.component.spec.ts`, `DcfMathInputComponent`, `DcfChatComposerComponent`, `routes.ts`, `DcfCodeEditorComponent`, `table.component.ts`, `DcfIconComponent`, `DcfButtonComponent`, `clean-consumer-builds.cjs`, `Searchbar (`ngx-decaf-searchbar`)`, `chat-artifact.component.spec.ts`, `DcfModalComponent`, `DcfPaginationComponent`, `DcfTabComponent`, `DcfDatePickerComponent`?**
-  _High betweenness centrality (0.051) - this node is a cross-community bridge._
+  _High betweenness centrality (0.049) - this node is a cross-community bridge._
 - **Are the 49 inferred relationships involving `getStoryMeta()` (e.g. with `Meta pattern reference — `getStoryMeta` shells + canonical story set` and `Shell cases (`getStoryMeta` 4th arg)`) actually correct?**
   _`getStoryMeta()` has 49 INFERRED edges - model-reasoned connections that need verification._
 - **Should `@ionic/angular` be split into smaller, more focused modules?**
-  _Cohesion score 0.018750181406553854 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.01951557928392604 - nodes in this community are weakly interconnected._

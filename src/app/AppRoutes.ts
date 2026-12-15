@@ -393,6 +393,27 @@ export class AppRoutes {
         loadComponent: () => import('./pages/harness/recovery/recovery.page').then((m) => m.RecoveryPage),
         menu: { label: 'menu.harness.recovery', icon: 'ti-lifebuoy' },
       },
+      {
+        path: 'runners',
+        loadComponent: () => import('./pages/harness/runners/runners.page').then((m) => m.RunnersPage),
+        menu: { label: 'menu.harness.runners', icon: 'ti-run' },
+      },
+      {
+        path: 'evals',
+        loadComponent: () => import('./pages/harness/evals/evals.page').then((m) => m.EvalsPage),
+        menu: { label: 'menu.harness.evals', icon: 'ti-clipboard-check' },
+      },
+      {
+        path: 'eval-run',
+        loadComponent: () => import('./pages/harness/eval-run/eval-run.page').then((m) => m.EvalRunPage),
+        menu: { label: 'menu.harness.evalRun', icon: 'ti-player-play' },
+      },
+      {
+        path: 'eval-results',
+        loadComponent: () =>
+          import('./pages/harness/eval-results/eval-results.page').then((m) => m.EvalResultsPage),
+        menu: { label: 'menu.harness.evalResults', icon: 'ti-report-analytics' },
+      },
     ],
   })
   harness!: IDcfUiRouteConfig;

@@ -93,6 +93,7 @@ Status: in review — Wave 13 delivered (4 demo pages + page specs + routes/menu
 
 **C14** - Wave 14 delivers the 4 demo pages with routes/menu/i18n/page specs and renders each page selector (AC 31-32)
 Proof: `npm run test:app -- --include='app/pages/harness/runners/runners.page.spec.ts' --include='app/pages/harness/evals/evals.page.spec.ts' --include='app/pages/harness/eval-run/eval-run.page.spec.ts' --include='app/pages/harness/eval-results/eval-results.page.spec.ts' --filter='Page contract'`
+Status: in review — Wave 14 delivered (4 demo pages + page specs + routes/menu/i18n); gates green, see `reports/wave-13-14.md`
 
 ## Coverage
 

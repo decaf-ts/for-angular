@@ -510,6 +510,30 @@ describe('AppRoutes — harness demo pages', () => {
         load: () => import('./pages/harness/recovery/recovery.page'),
         className: 'RecoveryPage',
       },
+      {
+        path: 'runners',
+        label: 'menu.harness.runners',
+        load: () => import('./pages/harness/runners/runners.page'),
+        className: 'RunnersPage',
+      },
+      {
+        path: 'evals',
+        label: 'menu.harness.evals',
+        load: () => import('./pages/harness/evals/evals.page'),
+        className: 'EvalsPage',
+      },
+      {
+        path: 'eval-run',
+        label: 'menu.harness.evalRun',
+        load: () => import('./pages/harness/eval-run/eval-run.page'),
+        className: 'EvalRunPage',
+      },
+      {
+        path: 'eval-results',
+        label: 'menu.harness.evalResults',
+        load: () => import('./pages/harness/eval-results/eval-results.page'),
+        className: 'EvalResultsPage',
+      },
     ];
     expect(harness.children?.map((child) => child.path)).toEqual(expected.map((entry) => entry.path));
     for (const [index, entry] of expected.entries()) {

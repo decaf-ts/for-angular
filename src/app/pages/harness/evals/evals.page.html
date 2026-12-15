@@ -1,0 +1,36 @@
+<ion-content data-testid="evals-page">
+  <main>
+    <ngx-decaf-container>
+      <ngx-decaf-card>
+        <ngx-decaf-card-title data-testid="evals-title" [content]="'menu.harness.evals'" [translatable]="true" />
+        <div class="flex flex-col gap-4">
+          @if (status()) {
+            <p data-testid="evals-status" role="status" class="text-sm text-gray-500 dark:text-gray-100">
+              {{ status() }}
+            </p>
+          }
+          @if (searchTerm()) {
+            <p data-testid="evals-search-term" class="text-sm text-gray-500 dark:text-gray-100">
+              {{ 'harnessDemo.evals.filtering' | translate }}: <code>{{ searchTerm() }}</code>
+            </p>
+          }
+          <div class="h-[640px]" data-testid="evals-host">
+            <ngx-decaf-harness-evals-page
+              [suites]="suites()"
+              [selected]="selected()"
+              [runs]="runs()"
+              [latest]="latest()"
+              [activeTab]="activeTab()"
+              (activeTabChange)="handleActiveTabChange($event)"
+              (selectSuite)="handleSelectSuite($event)"
+              (newRun)="handleNewRun($event)"
+              (duplicateSuite)="handleDuplicateSuite($event)"
+              (openRun)="handleOpenRun($event)"
+              (searchChange)="handleSearchChange($event)"
+            />
+          </div>
+        </div>
+      </ngx-decaf-card>
+    </ngx-decaf-container>
+  </main>
+</ion-content>
