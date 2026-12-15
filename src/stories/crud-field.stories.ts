@@ -155,7 +155,8 @@ function asyncOptionsSource(): Promise<InputOption[]> {
 /**
  * @description Repository-sourced resolver: returns a registered MODEL CLASS.
  * @summary The field queries the class repository (the RAM seed provides `CategoryModel` rows),
- * ordering by `createdAt` descending; the {@link categoryOptionsMapper} maps each row to
+ * ordered by `updatedAt | createdAt | pk` descending — first present wins (master parity), so
+ * latest records surface first; the {@link categoryOptionsMapper} maps each row to
  * `text = name`, `value = String(id)`, mirroring the demo app's `EmployeeModel` occupation
  * declaration (commit `ae5994a6`).
  * @return {typeof CategoryModel} The registered model class.
