@@ -3,9 +3,11 @@
  * @description Deterministic in-memory `HarnessUiApi` backing the `/harness` demo pages.
  * @summary Builds on the framework-agnostic `createHarnessApi` fake and the fixture builders from
  * `src/harness-ui/testing/harness-fixtures.ts` (never vitest or a test adapter), adding rich board,
- * workflow, hierarchy and workspace data. Stateful actions (`boardIntake`, `addHierarchyNode`,
- * `reorderHierarchyNodes`, `createWorkspace`) update this module's per-instance data so the hosted
- * components render their results; no network request leaves the page.
+ * workflow, hierarchy, project, credential, integration, workspace and agentic-run data. Stateful
+ * actions (`boardIntake`, `addHierarchyNode`, `reorderHierarchyNodes`, `createWorkspace`,
+ * `createProject`, `updateProject`, `createCredential`, `createIntegration`) update this module's
+ * per-instance data so the hosted components render their results; no network request leaves the
+ * page.
  */
 import { of, throwError } from 'rxjs';
 import type { HarnessUiApi } from '../../../harness-ui/api/harness-api.service';
@@ -14,11 +16,21 @@ import type {
   AgentHierarchyNodeView,
   AgentHierarchyView,
   AgentProfileView,
+  AgenticRunRequest,
+  AgenticRunView,
+  BindingScopeSelector,
   BoardColumnView,
   BoardSourceDescriptor,
   BoardView,
   CreateAgentHierarchyRequest,
+  CreateCredentialBindingRequest,
+  CreateIntegrationBindingRequest,
+  CreateProjectRequest,
   CreateWorkflowRequest,
+  CredentialBindingView,
+  EffectiveCredentialBinding,
+  EffectiveIntegrationBinding,
+  IntegrationBindingView,
   ProjectView,
   ReorderAgentHierarchyRequest,
   ResolvedAgentHierarchy,
@@ -29,6 +41,9 @@ import type {
   TaskView,
   UpdateAgentHierarchyNodeRequest,
   UpdateAgentHierarchyRequest,
+  UpdateCredentialBindingRequest,
+  UpdateIntegrationBindingRequest,
+  UpdateProjectRequest,
   UpdateWorkflowRequest,
   WorkflowBlock,
   WorkflowDocument,
@@ -45,12 +60,18 @@ import {
   agentHierarchyNodeView,
   agentHierarchyView,
   agentProfileView,
+  agenticRunView,
+  agenticSessionEvent,
   boardColumn,
   boardView,
   blockMix,
   createHarnessApi,
+  credentialBindingView,
   directoryResult,
+  effectiveCredentialBinding,
+  effectiveIntegrationBinding,
   fileText,
+  integrationBindingView,
   projectView,
   resolvedAgentHierarchy,
   resolvedHierarchyNode,
@@ -827,10 +848,174 @@ function workspaceFileText(path?: string): WorkspaceFileText {
   });
 }
 
+const DEMO_AGENTIC_RUN_ID = 'run-agentic-1';
+const DEMO_AGENTIC_ROOT_SESSION = 'session-ops-1';
+const DEMO_AGENTIC_CHILD_SESSION = 'session-ops-1-child-1';
+
+/**
+ * Builds the deterministic agentic run shown by the `/harness/agentic-run` demo.
+ * @return {AgenticRunView} A running run with usage, budget state and two sessions.
+ */
+function demoAgenticRun(overrides: Partial<AgenticRunView> = {}): AgenticRunView {
+  return agenticRunView({
+    runId: DEMO_AGENTIC_RUN_ID,
+    rootSessionId: DEMO_AGENTIC_ROOT_SESSION,
+    rootAgentId: 'ops-orchestrator',
+    hierarchyId: 'hierarchy-ops',
+    status: 'running',
+    usage: { inputTokens: 1240, outputTokens: 480, totalTokens: 1720 },
+    sessions: [
+      {
+        sessionId: DEMO_AGENTIC_ROOT_SESSION,
+        parentSessionId: null,
+        agentId: 'ops-orchestrator',
+        label: 'Operations orchestrator',
+        depth: 0,
+      },
+      {
+        sessionId: DEMO_AGENTIC_CHILD_SESSION,
+        parentSessionId: DEMO_AGENTIC_ROOT_SESSION,
+        agentId: 'ops-triage',
+        label: 'Triage specialist',
+        depth: 1,
+      },
+    ],
+    budgetExceeded: true,
+    createdAt: DEMO_NOW - 10 * 60_000,
+    updatedAt: DEMO_NOW - 30_000,
+    ...overrides,
+  });
+}
+
+/**
+ * Builds a data-URL SSE stream with the deterministic demo run frames.
+ * @summary The stream starts the run, delegates to the triage specialist and emits a budget
+ * warning; it stays open so the cancel action remains available in the demo.
+ * @return {string} A `data:text/event-stream` URL consumed by `readAgenticSseStream`.
+ */
+function demoAgenticStreamUrl(): string {
+  const body = [
+    'event: agentic/run-start',
+    `data: {"type":"agentic/run-start","runId":"${DEMO_AGENTIC_RUN_ID}","sessionId":"${DEMO_AGENTIC_ROOT_SESSION}"}`,
+    '',
+    'event: agentic/delegate',
+    `data: {"type":"agentic/delegate","runId":"${DEMO_AGENTIC_RUN_ID}","sessionId":"${DEMO_AGENTIC_ROOT_SESSION}","payload":{"childSessionId":"${DEMO_AGENTIC_CHILD_SESSION}","parentSessionId":"${DEMO_AGENTIC_ROOT_SESSION}","agentId":"ops-triage","label":"Triage specialist","depth":1}}`,
+    '',
+    'event: agentic/warning',
+    `data: {"type":"agentic/warning","runId":"${DEMO_AGENTIC_RUN_ID}","message":"Demo budget guardrail at 80%."}`,
+    '',
+    '',
+  ].join('\n');
+  return `data:text/event-stream,${encodeURIComponent(body)}`;
+}
+
+/**
+ * Builds the deterministic scoped credential bindings for the demo projects.
+ * @return {CredentialBindingView[]} Organization, workspace and project bindings.
+ */
+function demoCredentials(): CredentialBindingView[] {
+  return [
+    credentialBindingView({
+      id: 'cred-org-openai',
+      key: 'OPENAI_API_KEY',
+      scopeType: 'organization',
+      scopeId: 'organization',
+      organizationId: 'organization',
+      provider: 'openai',
+      secretRef: 'secretRef:OPENAI_API_KEY',
+      description: 'Organization default OpenAI key.',
+      createdAt: DEMO_NOW - 30 * DAY,
+      updatedAt: DEMO_NOW - DAY,
+    }),
+    credentialBindingView({
+      id: 'cred-org-jira',
+      key: 'JIRA_TOKEN',
+      scopeType: 'organization',
+      scopeId: 'organization',
+      organizationId: 'organization',
+      provider: 'jira',
+      secretRef: 'secretRef:JIRA_TOKEN',
+      description: 'Organization Jira token.',
+      createdAt: DEMO_NOW - 30 * DAY,
+      updatedAt: DEMO_NOW - DAY,
+    }),
+    credentialBindingView({
+      id: 'cred-ws-github',
+      key: 'GITHUB_TOKEN',
+      scopeType: 'workspace',
+      scopeId: 'ws-ops',
+      organizationId: 'organization',
+      provider: 'github',
+      secretRef: 'secretRef:GITHUB_TOKEN_OPS',
+      description: 'GitHub token for the Ops Hub workspace.',
+      createdAt: DEMO_NOW - 20 * DAY,
+      updatedAt: DEMO_NOW - 2 * HOUR,
+    }),
+    credentialBindingView({
+      id: 'cred-proj-openai',
+      key: 'OPENAI_API_KEY',
+      scopeType: 'project',
+      scopeId: 'project-ops',
+      organizationId: 'organization',
+      provider: 'openai',
+      secretRef: 'secretRef:OPENAI_API_KEY_OPS',
+      description: 'Project override for the operations project.',
+      createdAt: DEMO_NOW - 10 * DAY,
+      updatedAt: DEMO_NOW - HOUR,
+    }),
+  ];
+}
+
+/**
+ * Builds the deterministic scoped integration bindings for the demo projects.
+ * @return {IntegrationBindingView[]} Organization, workspace and project bindings.
+ */
+function demoIntegrations(): IntegrationBindingView[] {
+  return [
+    integrationBindingView({
+      id: 'int-org-jira',
+      provider: 'jira',
+      scopeType: 'organization',
+      scopeId: 'organization',
+      organizationId: 'organization',
+      config: { projectKey: 'OPS', issueType: 'Task' },
+      credentialBindingId: 'cred-org-jira',
+      description: 'Organization Jira connection.',
+      createdAt: DEMO_NOW - 30 * DAY,
+      updatedAt: DEMO_NOW - DAY,
+    }),
+    integrationBindingView({
+      id: 'int-ws-github',
+      provider: 'github',
+      scopeType: 'workspace',
+      scopeId: 'ws-ops',
+      organizationId: 'organization',
+      config: { repository: 'harness/ops-hub', labels: ['ops', 'triage'] },
+      credentialBindingId: 'cred-ws-github',
+      description: 'Workspace GitHub repository.',
+      createdAt: DEMO_NOW - 20 * DAY,
+      updatedAt: DEMO_NOW - 2 * HOUR,
+    }),
+    integrationBindingView({
+      id: 'int-proj-github',
+      provider: 'github',
+      scopeType: 'project',
+      scopeId: 'project-ops',
+      organizationId: 'organization',
+      config: { repository: 'harness/ops-hub', labels: ['ops'] },
+      credentialBindingId: 'cred-ws-github',
+      description: 'Project GitHub override.',
+      createdAt: DEMO_NOW - 10 * DAY,
+      updatedAt: DEMO_NOW - HOUR,
+    }),
+  ];
+}
+
 /**
  * Creates the deterministic harness demo API.
- * @description Builds a fresh in-memory `HarnessUiApi` with rich workflow, hierarchy, board and
- * workspace data. Each call returns independent state, so a spec or a page never shares mutations.
+ * @description Builds a fresh in-memory `HarnessUiApi` with rich workflow, hierarchy, board,
+ * project, credential, integration, workspace and agentic-run data. Each call returns independent
+ * state, so a spec or a page never shares mutations.
  * @summary The fake overrides the base `createHarnessApi` methods with builders from
  * `harness-fixtures.ts`, keeping every HTTP-free method synchronous.
  * @param {Partial<HarnessUiApi>} [overrides={}] Optional per-method overrides applied last.
@@ -839,12 +1024,14 @@ function workspaceFileText(path?: string): WorkspaceFileText {
 export function createHarnessDemoApi(overrides: Partial<HarnessUiApi> = {}): HarnessUiApi {
   const base = createHarnessApi();
   const agents = demoAgents();
-  const projects = demoProjects();
   const sources = boardSources();
   const runs = demoRuns();
   const events = demoRunEvents();
   const versions = demoVersions();
 
+  let projects = demoProjects();
+  let credentials = demoCredentials();
+  let integrations = demoIntegrations();
   let tasks = boardTasks();
   let workflows = demoWorkflows();
   let hierarchies = demoHierarchies();
@@ -855,6 +1042,56 @@ export function createHarnessDemoApi(overrides: Partial<HarnessUiApi> = {}): Har
   const findWorkflow = (id: string): WorkflowView => workflows.find((item) => item.id === id) ?? workflows[0];
   const findHierarchy = (id: string): AgentHierarchyView => hierarchies.find((item) => item.id === id) ?? hierarchies[0];
   const findTask = (id: string): TaskView | undefined => tasks.find((item) => item.id === id);
+  const findProject = (id: string): ProjectView => projects.find((item) => item.id === id) ?? projects[0];
+  const projectWorkspaceId = (projectId: string | undefined): string | undefined =>
+    projectId ? findProject(projectId)?.workspaceId : undefined;
+  const bindingScopeKind = (scope: BindingScopeSelector) =>
+    scope.projectId ? 'project' : scope.workspaceId ? 'workspace' : 'organization';
+  const bindingScopeId = (scope: BindingScopeSelector) =>
+    scope.projectId ?? scope.workspaceId ?? scope.organizationId ?? 'organization';
+  const scopeMatches = (binding: { scopeType: string; scopeId: string }, scope: BindingScopeSelector) =>
+    scope.projectId
+      ? binding.scopeType === 'project' && binding.scopeId === scope.projectId
+      : scope.workspaceId
+        ? binding.scopeType === 'workspace' && binding.scopeId === scope.workspaceId
+        : binding.scopeType === 'organization';
+  const effectiveCredentialFor = (scope: BindingScopeSelector, key: string): EffectiveCredentialBinding => {
+    const direct = credentials.find((binding) => binding.key === key && scopeMatches(binding, scope));
+    if (direct) return effectiveCredentialBinding({ binding: direct });
+    const workspaceId = scope.projectId ? projectWorkspaceId(scope.projectId) : scope.workspaceId;
+    if (workspaceId) {
+      const inheritedWorkspace = credentials.find(
+        (binding) => binding.key === key && binding.scopeType === 'workspace' && binding.scopeId === workspaceId
+      );
+      if (inheritedWorkspace) return effectiveCredentialBinding({ binding: inheritedWorkspace });
+    }
+    const organization = credentials.find(
+      (binding) => binding.key === key && binding.scopeType === 'organization'
+    );
+    return effectiveCredentialBinding({ binding: organization ?? direct ?? credentials[0] });
+  };
+  const effectiveIntegrationFor = (
+    scope: BindingScopeSelector,
+    provider: string
+  ): EffectiveIntegrationBinding => {
+    const direct = integrations.find((binding) => binding.provider === provider && scopeMatches(binding, scope));
+    let binding = direct;
+    if (!binding) {
+      const workspaceId = scope.projectId ? projectWorkspaceId(scope.projectId) : scope.workspaceId;
+      binding = workspaceId
+        ? integrations.find(
+            (entry) => entry.provider === provider && entry.scopeType === 'workspace' && entry.scopeId === workspaceId
+          )
+        : undefined;
+    }
+    binding =
+      binding ??
+      integrations.find((entry) => entry.provider === provider && entry.scopeType === 'organization') ??
+      direct ??
+      integrations[0];
+    const credential = credentials.find((entry) => entry.id === binding.credentialBindingId);
+    return effectiveIntegrationBinding({ binding, credential });
+  };
 
   const rich: Partial<HarnessUiApi> = {
     board: () => of<BoardView>(boardView(tasksByStatus(tasks), sources)),
@@ -926,9 +1163,132 @@ export function createHarnessDemoApi(overrides: Partial<HarnessUiApi> = {}): Har
     unrouteTask: (id: string) =>
       of({ ...(findTask(id) ?? tasks[0]), agentProfileId: undefined, workflowId: undefined, sessionId: undefined }),
     projects: () => of(projects),
-    project: (id: string) => of(projects.find((project) => project.id === id) ?? projects[0]),
+    project: (id: string) => of(findProject(id)),
+    createProject: (body: CreateProjectRequest) => {
+      const created = projectView({
+        id: `project-created-${projects.length + 1}`,
+        name: body.name,
+        key: body.key,
+        description: body.description,
+        workspaceId: body.workspaceId,
+        defaultBranch: body.defaultBranch,
+        visibility: body.visibility ?? 'team',
+        createdAt: DEMO_NOW,
+        updatedAt: DEMO_NOW,
+      });
+      projects = [...projects, created];
+      return of(created);
+    },
+    updateProject: (id: string, body: UpdateProjectRequest) => {
+      const current = findProject(id);
+      const updated = { ...current, ...body, updatedAt: DEMO_NOW };
+      projects = projects.map((project) => (project.id === id ? updated : project));
+      return of(updated);
+    },
+    assignProjectWorkspace: (projectId: string, workspaceId: string) => {
+      const current = findProject(projectId);
+      const updated = { ...current, workspaceId, updatedAt: DEMO_NOW };
+      projects = projects.map((project) => (project.id === projectId ? updated : project));
+      return of(updated);
+    },
+    clearProjectWorkspace: (projectId: string) => {
+      const current = findProject(projectId);
+      const updated = { ...current, updatedAt: DEMO_NOW };
+      delete updated.workspaceId;
+      projects = projects.map((project) => (project.id === projectId ? updated : project));
+      return of(updated);
+    },
     workspaceProjects: (workspaceId: string) =>
       of(projects.filter((project) => project.workspaceId === workspaceId)),
+    credentials: (scope: BindingScopeSelector = {}) =>
+      of(credentials.filter((binding) => scopeMatches(binding, scope))),
+    createCredential: (scope: BindingScopeSelector, body: CreateCredentialBindingRequest) => {
+      const created = credentialBindingView({
+        id: `cred-created-${credentials.length + 1}`,
+        key: body.key,
+        scopeType: bindingScopeKind(scope),
+        scopeId: bindingScopeId(scope),
+        organizationId: scope.organizationId ?? body.organizationId ?? 'organization',
+        secretRef: body.secretRef,
+        provider: body.provider,
+        description: body.description,
+        createdAt: DEMO_NOW,
+        updatedAt: DEMO_NOW,
+      });
+      credentials = [...credentials, created];
+      return of(created);
+    },
+    updateCredential: (id: string, body: UpdateCredentialBindingRequest) => {
+      const current = credentials.find((binding) => binding.id === id) ?? credentials[0];
+      const updated = { ...current, ...body, updatedAt: DEMO_NOW };
+      credentials = credentials.map((binding) => (binding.id === id ? updated : binding));
+      return of(updated);
+    },
+    deleteCredential: (id: string) => {
+      credentials = credentials.filter((binding) => binding.id !== id);
+      return of({ deleted: true as const });
+    },
+    effectiveCredential: (scope: BindingScopeSelector, key: string) => of(effectiveCredentialFor(scope, key)),
+    integrations: (scope: BindingScopeSelector = {}) =>
+      of(integrations.filter((binding) => scopeMatches(binding, scope))),
+    createIntegration: (scope: BindingScopeSelector, body: CreateIntegrationBindingRequest) => {
+      const created = integrationBindingView({
+        id: `int-created-${integrations.length + 1}`,
+        provider: body.provider,
+        scopeType: bindingScopeKind(scope),
+        scopeId: bindingScopeId(scope),
+        organizationId: scope.organizationId ?? body.organizationId ?? 'organization',
+        config: body.config ?? {},
+        credentialBindingId: body.credentialBindingId,
+        description: body.description,
+        enabled: body.enabled ?? true,
+        createdAt: DEMO_NOW,
+        updatedAt: DEMO_NOW,
+      });
+      integrations = [...integrations, created];
+      return of(created);
+    },
+    updateIntegration: (id: string, body: UpdateIntegrationBindingRequest) => {
+      const current = integrations.find((binding) => binding.id === id) ?? integrations[0];
+      const updated = { ...current, ...body, updatedAt: DEMO_NOW };
+      integrations = integrations.map((binding) => (binding.id === id ? updated : binding));
+      return of(updated);
+    },
+    deleteIntegration: (id: string) => {
+      integrations = integrations.filter((binding) => binding.id !== id);
+      return of({ deleted: true as const });
+    },
+    effectiveIntegration: (scope: BindingScopeSelector, provider: string) =>
+      of(effectiveIntegrationFor(scope, provider)),
+    agenticRun: () => of(demoAgenticRun()),
+    startAgenticRun: (body: AgenticRunRequest) =>
+      of(
+        demoAgenticRun({
+          rootAgentId: body.rootAgentId,
+          hierarchyId: body.hierarchyId,
+        })
+      ),
+    cancelAgenticRun: (runId: string) => of({ runId, cancelled: true }),
+    agenticRunStreamUrl: () => demoAgenticStreamUrl(),
+    sessionEvents: (sessionId: string) =>
+      of([
+        agenticSessionEvent({
+          id: `${sessionId}:1`,
+          sessionId,
+          seq: 1,
+          type: 'user/message',
+          payload: { content: 'Classify the open tickets for this week.' },
+          ts: DEMO_NOW - 5 * 60_000,
+        }),
+        agenticSessionEvent({
+          id: `${sessionId}:2`,
+          sessionId,
+          seq: 2,
+          type: 'assistant/message',
+          payload: { message: { content: 'I routed three tickets and flagged one duplicate charge.' } },
+          ts: DEMO_NOW - 2 * 60_000,
+        }),
+      ]),
     agents: () => of(agents),
     workflows: (projectId?: string) =>
       of(projectId ? workflows.filter((workflow) => workflow.projectId === projectId) : workflows),

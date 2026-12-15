@@ -339,6 +339,21 @@ export class AppRoutes {
         loadComponent: () => import('./pages/harness/board/board.page').then((m) => m.BoardPage),
         menu: { label: 'menu.harness.board', icon: 'ti-layout-board' },
       },
+      {
+        path: 'projects',
+        loadComponent: () => import('./pages/harness/projects/projects.page').then((m) => m.ProjectsPage),
+        menu: { label: 'menu.harness.projects', icon: 'ti-briefcase' },
+      },
+      {
+        path: 'providers',
+        loadComponent: () => import('./pages/harness/providers/providers.page').then((m) => m.ProvidersPage),
+        menu: { label: 'menu.harness.providers', icon: 'ti-plug' },
+      },
+      {
+        path: 'agentic-run',
+        loadComponent: () => import('./pages/harness/agentic-run/agentic-run.page').then((m) => m.AgenticRunPage),
+        menu: { label: 'menu.harness.agenticRun', icon: 'ti-robot-face' },
+      },
     ],
   })
   harness!: IDcfUiRouteConfig;

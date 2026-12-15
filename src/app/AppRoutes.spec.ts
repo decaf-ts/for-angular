@@ -424,7 +424,7 @@ describe('AppRoutes — harness demo pages', () => {
     expect(harness.providers).toBeUndefined();
   });
 
-  it('lazily wires the Wave 10 harness pages with menu labels', async () => {
+  it('lazily wires the harness demo pages with menu labels', async () => {
     const expected = [
       {
         path: 'workflow-canvas',
@@ -449,6 +449,24 @@ describe('AppRoutes — harness demo pages', () => {
         label: 'menu.harness.board',
         load: () => import('./pages/harness/board/board.page'),
         className: 'BoardPage',
+      },
+      {
+        path: 'projects',
+        label: 'menu.harness.projects',
+        load: () => import('./pages/harness/projects/projects.page'),
+        className: 'ProjectsPage',
+      },
+      {
+        path: 'providers',
+        label: 'menu.harness.providers',
+        load: () => import('./pages/harness/providers/providers.page'),
+        className: 'ProvidersPage',
+      },
+      {
+        path: 'agentic-run',
+        label: 'menu.harness.agenticRun',
+        load: () => import('./pages/harness/agentic-run/agentic-run.page'),
+        className: 'AgenticRunPage',
       },
     ];
     expect(harness.children?.map((child) => child.path)).toEqual(expected.map((entry) => entry.path));

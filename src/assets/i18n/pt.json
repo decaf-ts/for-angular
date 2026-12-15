@@ -25,7 +25,10 @@
       "workflowCanvas": "Canvas de fluxo",
       "agentHierarchy": "Hierarquia de agentes",
       "workspaces": "Espaços de trabalho",
-      "board": "Quadro"
+      "board": "Quadro",
+      "projects": "Projetos",
+      "providers": "Provedores",
+      "agenticRun": "Execução agêntica"
     },
     "features": {
       "label": "Recursos",
@@ -1979,6 +1982,10 @@
         }
       }
     }
+  },
+  "harnessDemo": {
+    "providerSaved": "Provedor guardado.",
+    "providerRemoved": "Provedor removido."
   },
   "primitives": {
     "noUiProperties": "Sem propriedades de UI"

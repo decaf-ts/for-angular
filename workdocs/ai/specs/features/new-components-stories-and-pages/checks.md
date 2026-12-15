@@ -75,6 +75,7 @@ Status: in review — Wave 10 delivered (4 demo pages + page specs + routes/menu
 
 **C11** - Wave 11 delivers the 3 demo pages with routes/menu/i18n/page specs and renders each page selector (AC 25-26)
 Proof: `npm run test:app -- --include='app/pages/harness/projects/projects.page.spec.ts' --include='app/pages/harness/providers/providers.page.spec.ts' --include='app/pages/harness/agentic-run/agentic-run.page.spec.ts' --filter='Page contract'`
+Status: in review — Wave 11 delivered (3 demo pages + page specs + routes/menu/i18n); gates green, see `reports/wave-11.md`
 
 ### S12 - Demo pages: top 10 #8-#10
 

@@ -25,7 +25,10 @@
       "workflowCanvas": "Workflow Canvas",
       "agentHierarchy": "Agent Hierarchy",
       "workspaces": "Workspaces",
-      "board": "Board"
+      "board": "Board",
+      "projects": "Projects",
+      "providers": "Providers",
+      "agenticRun": "Agentic Run"
     },
     "features": {
       "label": "Features",
@@ -1984,6 +1987,10 @@
         }
       }
     }
+  },
+  "harnessDemo": {
+    "providerSaved": "Provider saved.",
+    "providerRemoved": "Provider removed."
   },
   "primitives": {
     "noUiProperties": "No UI properties"
