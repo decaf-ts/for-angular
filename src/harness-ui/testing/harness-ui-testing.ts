@@ -100,6 +100,11 @@ export type HarnessApiMethod =
   | 'assignWorkspaceProject'
   | 'unassignWorkspaceProject'
   | 'workspaces'
+  | 'createWorkspace'
+  | 'workspacePickerList'
+  | 'workspacePickerCreate'
+  | 'workspaceFileMeta'
+  | 'workspaceFileBlob'
   | 'workspaceFiles'
   | 'workspaceFile'
   | 'archiveWorkspaceSession'
@@ -966,6 +971,11 @@ export function createFakeHarnessApi(overrides: Partial<Record<HarnessApiMethod,
     createProject: vi.fn(() => of(projectView({ id: 'p1', name: 'Project', key: 'PRJ' }))),
     updateProject: vi.fn(() => of(projectView({ id: 'p1', name: 'Project', key: 'PRJ' }))),
     workspaces: vi.fn(() => of([])),
+    createWorkspace: vi.fn(() => of({ workspace: workspaceView({ workspaceId: 'w1' }), created: true })),
+    workspacePickerList: vi.fn(() => of({ path: '/tmp', entries: [], truncated: false })),
+    workspacePickerCreate: vi.fn(() => of('/tmp/created')),
+    workspaceFileMeta: vi.fn(() => of({ path: 'README.md', type: 'file', size: 0, mtimeMs: 0 })),
+    workspaceFileBlob: vi.fn(() => of(new Blob([]))),
     workspaceFiles: vi.fn(() => of(directoryResult())),
     workspaceFile: vi.fn(() => of(fileText())),
     archiveWorkspaceSession: vi.fn(() => of({ archivedSessionIds: [] } satisfies WorkspaceArchiveValue)),
