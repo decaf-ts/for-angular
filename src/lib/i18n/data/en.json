@@ -205,6 +205,18 @@
     "processing": "Processing {0}..."
   },
   "component": {
+    "add_properties": {
+      "prop_name": "Prop name",
+      "prop_value": "Prop value",
+      "new_prop_name": "New Prop name",
+      "new_prop_value": "New Prop value",
+      "property_name_placeholder": "property name",
+      "property_value_placeholder": "property value",
+      "save": "Save property",
+      "delete": "Delete property",
+      "add": "Add property",
+      "cancel": "Discard new property"
+    },
     "agent": {
       "greeting": {
         "title": "How can I help?",
