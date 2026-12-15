@@ -1,13 +1,18 @@
+import { signal } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
+import { OperationKeys } from '@decaf-ts/db-decorators';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { fn } from 'storybook/test';
+import { CategoryModel } from '../app/models/CategoryModel';
 import { ValidatorFactory } from '../lib/shared/ValidatorFactory';
 import { DcfCrudFieldComponent } from '../lib/components/crud-field/crud-field.component';
+import { DcfCrudFormComponent } from '../lib/components/crud-form/crud-form.component';
 import { DcfThemeToggleButtonComponent } from '../lib/components/utils/theme-toggle/theme-toggle-button.component';
-import type { InputOption } from '../lib/shared/interfaces';
+import type { CrudFormFieldOptions, InputOption } from '../lib/shared/interfaces';
 import type { KeyValue } from '../lib/shared/types';
 import { darkModeTemplate } from './utils/dark-mode';
 import { getStoryMeta } from './utils/story-meta';
+import './setup';
 
 /**
  * @module stories/crud-field
@@ -25,7 +30,14 @@ import { getStoryMeta } from './utils/story-meta';
  * (the same invalid email field with and without a string `validationMessage`, proving the
  * message customizes the field's own type validation) and the closing `Dark mode` story, which
  * enters in dark (a story decorator forces `dcf-palette-dark` on mount) and carries the in-canvas
- * theme toggle button. Each canvas wires a fixture FormGroup/FormControl pair built inside the
+ * theme toggle button. The option-source canvases (TICKET-14-12-2026-15) document every
+ * {@link CrudFormFieldOptions} source: `Option sources` (plain array with catalog-translated
+ * texts, sync resolver, async resolver and a repository-sourced model-class resolver over the
+ * RAM seed), `Options mapper` (the `optionsMapper` input as a function and as a key map over the
+ * same raw rows) and `Registry override` (a crud-form `fieldOptions` entry beating the declared
+ * options, with a live registry write). Non-catalog canvases bind `translatable: false` so the
+ * literal option text renders; the catalog path stays on `Option sources`.
+ * Each canvas wires a fixture FormGroup/FormControl pair built inside the
  * render props (never in `args`): a live FormGroup is circular
  * (`FormGroup -> controls -> FormControl -> _parent`) and Storybook serializes `args` on docs
  * pages, throwing "Converting circular structure to JSON". The forwarded `changeEvent` output —
@@ -100,10 +112,115 @@ const ROLE_OPTIONS: InputOption[] = [
   { value: 'viewer', text: 'Viewer' },
 ];
 
+/**
+ * Catalog-backed plain-array options: with the `category.period.label` label the derived keys
+ * (`category.period.options.all`, …) exist in `src/lib/i18n/data/*.json`, so the texts render
+ * translated ("All", "15 Days", …) through the default pipeline.
+ */
+const PERIOD_OPTIONS: InputOption[] = [
+  { value: 'all', text: 'all' },
+  { value: 'fifteen', text: 'fifteen' },
+  { value: 'month', text: 'month' },
+  { value: 'year', text: 'year' },
+];
+
+const SYNC_OPTIONS: InputOption[] = [
+  { value: 'sync-a', text: 'Sync option A' },
+  { value: 'sync-b', text: 'Sync option B' },
+  { value: 'sync-c', text: 'Sync option C' },
+];
+
+const ASYNC_OPTIONS: InputOption[] = [
+  { value: 'async-a', text: 'Async option A' },
+  { value: 'async-b', text: 'Async option B' },
+  { value: 'async-c', text: 'Async option C' },
+];
+
+/**
+ * @description Sync resolver source: an inline `() => InputOption[]`.
+ * @return {InputOption[]} The static choice list.
+ */
+function syncOptionsSource(): InputOption[] {
+  return SYNC_OPTIONS;
+}
+
+/**
+ * @description Async resolver source: a `() => Promise<InputOption[]>` settling after a delay.
+ * @return {Promise<InputOption[]>} The choice list after a simulated fetch.
+ */
+function asyncOptionsSource(): Promise<InputOption[]> {
+  return new Promise((resolve) => setTimeout(() => resolve(ASYNC_OPTIONS), 400));
+}
+
+/**
+ * @description Repository-sourced resolver: returns a registered MODEL CLASS.
+ * @summary The field queries the class repository (the RAM seed provides `CategoryModel` rows),
+ * ordering by `createdAt` descending; the {@link categoryOptionsMapper} maps each row to
+ * `text = name`, `value = String(id)`, mirroring the demo app's `EmployeeModel` occupation
+ * declaration (commit `ae5994a6`).
+ * @return {typeof CategoryModel} The registered model class.
+ */
+function categoryModelSource(): typeof CategoryModel {
+  return CategoryModel;
+}
+
+/**
+ * @description Function-form `optionsMapper`: one raw repository row into an `InputOption`.
+ * @param {CategoryModel} category - The seeded category row.
+ * @return {InputOption} The mapped option (`text` from the row name, stringified `id` value).
+ */
+function categoryOptionsMapper(category: CategoryModel): InputOption {
+  return { text: category.name, value: String(category.id) };
+}
+
+/** Raw, non-`InputOption` rows shared by both `Options mapper` canvases. */
+const RAW_ROWS: KeyValue[] = [
+  { id: 1, name: 'North' },
+  { id: 2, name: 'South' },
+  { id: 3, name: 'Center' },
+];
+
+/**
+ * @description Function-form `optionsMapper` over {@link RAW_ROWS}.
+ * @param {KeyValue} row - The raw row.
+ * @return {InputOption} The mapped option.
+ */
+function rowMapper(row: KeyValue): InputOption {
+  return { text: String(row['name']), value: String(row['id']) };
+}
+
+/** Key-map-form `optionsMapper` over {@link RAW_ROWS} (row properties through `dataMapper`). */
+const ROW_KEY_MAP: KeyValue = { text: 'name', value: 'id' };
+
+/** Declared select field for the `Registry override` canvas: its array loses to the registry. */
+const REGION_CHILDREN: KeyValue[] = [
+  {
+    tag: 'ngx-decaf-crud-field',
+    props: {
+      name: 'region',
+      path: 'region',
+      label: 'Region',
+      type: 'select',
+      placeholder: 'Select a region',
+      translatable: false,
+      options: [
+        { value: 'north', text: 'Declared North' },
+        { value: 'south', text: 'Declared South' },
+      ],
+    },
+  },
+];
+
+/** Registry options that beat the declared array on the `Registry override` canvas. */
+const REGISTRY_REGION_OPTIONS: InputOption[] = [
+  { value: 'east', text: 'Registry East' },
+  { value: 'west', text: 'Registry West' },
+];
+
 const meta: Meta<DcfCrudFieldComponent> = {
   title: 'Components/Crud Field',
   component: DcfCrudFieldComponent,
-  ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
+  ...getStoryMeta([DcfThemeToggleButtonComponent, DcfCrudFormComponent], [], {
     args: {
       // a binding that passes undefined overrides an input() default — pin the scalars
       type: 'text',
@@ -564,6 +681,185 @@ export const ErrorPrefix: Story = {
               [formControl]="emptyPrefix.formControl"
             />
           </div>
+        </div>
+      `,
+    };
+  },
+};
+
+/**
+ * Gallery documenting every {@link CrudFormFieldOptions} source side by side (TICKET-14-12-2026-15):
+ * a PLAIN ARRAY whose texts resolve through the `category.period.options` catalog keys under the
+ * `category.period.label` label (the translation default), a SYNC resolver returning an array, an
+ * ASYNC resolver settling after a short delay, and a MODEL-CLASS resolver whose repository (the
+ * RAM seed's `CategoryModel` rows) is queried through the `optionsMapper` function. The three
+ * non-catalog canvases bind `translatable: false` so the literal option text renders.
+ */
+export const OptionSources: Story = {
+  name: 'Option sources',
+  render: () => {
+    const states = {
+      arrayField: buildFormState('arrayField', 'fifteen'),
+      syncField: buildFormState('syncField'),
+      asyncField: buildFormState('asyncField'),
+      modelField: buildFormState('modelField'),
+    };
+    return {
+      props: {
+        ...states,
+        periodOptions: PERIOD_OPTIONS,
+        syncOptionsSource,
+        asyncOptionsSource,
+        categoryModelSource,
+        categoryOptionsMapper,
+      },
+      template: `
+        <div class="grid max-w-5xl gap-6 sm:grid-cols-2">
+          <div>
+            <h4 class="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-400">plain array (catalog keys)</h4>
+            <ngx-decaf-crud-field
+              type="select"
+              label="category.period.label"
+              name="arrayField"
+              placeholder="Select a period"
+              [options]="periodOptions"
+              [formGroup]="arrayField.formGroup"
+              [formControl]="arrayField.formControl"
+            />
+          </div>
+          <div>
+            <h4 class="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-400">sync function</h4>
+            <ngx-decaf-crud-field
+              type="select"
+              label="Sync choices"
+              name="syncField"
+              placeholder="Select a choice"
+              [translatable]="false"
+              [options]="syncOptionsSource"
+              [formGroup]="syncField.formGroup"
+              [formControl]="syncField.formControl"
+            />
+          </div>
+          <div>
+            <h4 class="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-400">async function (Promise)</h4>
+            <ngx-decaf-crud-field
+              type="select"
+              label="Async choices"
+              name="asyncField"
+              placeholder="Select a choice"
+              [translatable]="false"
+              [options]="asyncOptionsSource"
+              [formGroup]="asyncField.formGroup"
+              [formControl]="asyncField.formControl"
+            />
+          </div>
+          <div>
+            <h4 class="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-400">model class (repository)</h4>
+            <ngx-decaf-crud-field
+              type="select"
+              label="Job category"
+              name="modelField"
+              placeholder="Select a category"
+              [translatable]="false"
+              [options]="categoryModelSource"
+              [optionsMapper]="categoryOptionsMapper"
+              [formGroup]="modelField.formGroup"
+              [formControl]="modelField.formControl"
+            />
+          </div>
+        </div>
+      `,
+    };
+  },
+};
+
+/**
+ * Gallery documenting the `optionsMapper` input over the SAME raw rows (`{ id, name }` objects,
+ * not `InputOption`s): as a FUNCTION mapping one row per call, and as a KEY MAP
+ * (`{ text: 'name', value: 'id' }`) resolved through the shared `dataMapper`. Translation is off
+ * so the literal row names render.
+ */
+export const OptionsMapper: Story = {
+  name: 'Options mapper',
+  render: () => {
+    const states = {
+      fnField: buildFormState('fnField'),
+      mapField: buildFormState('mapField'),
+    };
+    return {
+      props: { ...states, rawRows: RAW_ROWS, rowMapper, rowKeyMap: ROW_KEY_MAP },
+      template: `
+        <div class="grid max-w-3xl gap-6 sm:grid-cols-2">
+          <div>
+            <h4 class="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-400">function mapper</h4>
+            <ngx-decaf-crud-field
+              type="select"
+              label="Region (function)"
+              name="fnField"
+              placeholder="Select a region"
+              [translatable]="false"
+              [options]="rawRows"
+              [optionsMapper]="rowMapper"
+              [formGroup]="fnField.formGroup"
+              [formControl]="fnField.formControl"
+            />
+          </div>
+          <div>
+            <h4 class="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-400">key map mapper</h4>
+            <ngx-decaf-crud-field
+              type="select"
+              label="Region (key map)"
+              name="mapField"
+              placeholder="Select a region"
+              [translatable]="false"
+              [options]="rawRows"
+              [optionsMapper]="rowKeyMap"
+              [formGroup]="mapField.formGroup"
+              [formControl]="mapField.formControl"
+            />
+          </div>
+        </div>
+      `,
+    };
+  },
+};
+
+/**
+ * The crud-form `fieldOptions` registry overriding a declared source (TICKET-14-12-2026-15): the
+ * `region` field declares a static array, but the registry entry joined by its `name()` wins once
+ * resolved (`registryEntry ?? options`), so "Registry East/West" render instead of the declared
+ * "North/South". The story button writes a NEW array into the registry signal — the published
+ * reference is stable, so the swap re-resolves without re-materializing the form.
+ */
+export const RegistryOverride: Story = {
+  name: 'Registry override',
+  render: () => {
+    const registry = signal<Record<string, CrudFormFieldOptions>>({
+      region: REGISTRY_REGION_OPTIONS,
+    });
+    const parentForm = new FormGroup({ region: new FormControl(null) });
+    return {
+      props: {
+        children: REGION_CHILDREN,
+        registry,
+        parentForm,
+        createOperation: OperationKeys.CREATE,
+      },
+      template: `
+        <div class="mx-auto max-w-md rounded-lg bg-white p-6 shadow-theme-xs dark:bg-gray-800">
+          <ngx-decaf-crud-form
+            [children]="children"
+            [operation]="createOperation"
+            [parentForm]="parentForm"
+            [(fieldOptions)]="registry"
+          />
+          <button
+            type="button"
+            class="mt-4 cursor-pointer rounded border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-700"
+            (click)="registry.set({ region: [{ value: 'loaded', text: 'Loaded by registry write' }] })"
+          >
+            Write new registry options
+          </button>
         </div>
       `,
     };
