@@ -338,6 +338,28 @@ describe('NgxFormService', () => {
     });
   });
 
+  describe('week and time payload shape', () => {
+    it('keeps week and time field values unchanged through getFormData', () => {
+      addField('spec-week-time', {
+        name: 'week',
+        path: 'week',
+        type: HTML5InputTypes.WEEK,
+        value: '2026-W50',
+      });
+      addField('spec-week-time', {
+        name: 'time',
+        path: 'time',
+        type: HTML5InputTypes.TIME,
+        value: '10:30',
+      });
+
+      expect(NgxFormService.getFormData(getForm('spec-week-time') as FormGroup)).toEqual({
+        week: '2026-W50',
+        time: '10:30',
+      });
+    });
+  });
+
   describe('date seed hardening (fromProps)', () => {
     it('does not throw for a DATE seed without format and still registers a FormControl', () => {
       const control = controlFor({
