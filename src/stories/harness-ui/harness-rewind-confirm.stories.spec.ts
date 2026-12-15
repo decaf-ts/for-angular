@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { HarnessRewindConfirmComponent } from '@decaf-ts/for-angular/harness-ui';
 
 import stories, {
@@ -7,6 +10,7 @@ import stories, {
   DarkMode,
   Default,
   Error as ErrorStory,
+  FocusAndKeyboard,
   NoPreview,
   Running,
 } from './harness-rewind-confirm.stories';
@@ -25,6 +29,7 @@ describe('harness-rewind-confirm.stories — Storybook contract', () => {
     expect(ErrorStory).toBeDefined();
     expect(NoPreview).toBeDefined();
     expect(Closed).toBeDefined();
+    expect(FocusAndKeyboard).toBeDefined();
     expect(CustomText).toBeDefined();
     expect(DarkMode).toBeDefined();
   });
@@ -48,5 +53,24 @@ describe('harness-rewind-confirm.stories — Storybook contract', () => {
     expect(argsOf(Closed).open).toBe(false);
     expect(argsOf(CustomText).titleFallback).toBe('Discard this draft?');
     expect(argsOf(CustomText).confirmFallback).toBe('Discard');
+  });
+
+  it('covers the focus and keyboard contract through a play interaction', () => {
+    const story = FocusAndKeyboard as { name?: string; play?: unknown; args?: any };
+    expect(story.name).toBe('Focus and keyboard');
+    expect(typeof story.play).toBe('function');
+    expect(typeof story.args?.accept).toBe('function');
+    expect(typeof story.args?.dismiss).toBe('function');
+
+    const source = readFileSync(
+      join(process.cwd(), 'src/stories/harness-ui/harness-rewind-confirm.stories.ts'),
+      'utf8'
+    );
+    expect(source).toContain('data-testid="rewind-confirm-cancel"');
+    expect(source).toContain('data-testid="rewind-confirm-accept"');
+    expect(source).toContain('document.activeElement');
+    expect(source).toContain('userEvent.tab');
+    expect(source).toContain('{Enter}');
+    expect(source).toContain('{Escape}');
   });
 });

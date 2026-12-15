@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
-import { fn } from 'storybook/test';
+import { expect, fn, userEvent, waitFor } from 'storybook/test';
 import { HarnessRewindConfirmComponent } from '@decaf-ts/for-angular/harness-ui';
 import { DcfThemeToggleButtonComponent } from '../../lib/components/utils/theme-toggle/theme-toggle-button.component';
 import { darkModeTemplate } from '../utils/dark-mode';
@@ -9,8 +9,10 @@ import { getStoryMeta } from '../utils/story-meta';
  * @module stories/harness-rewind-confirm
  * @description Storybook stories for `HarnessRewindConfirmComponent` (`ngx-decaf-harness-rewind-confirm`).
  * @summary Covers the open dialog with its message preview, the closed state, a running turn, the
- * busy state, a server error, custom translation keys/fallbacks, the accept/dismiss outputs, and
- * the closing `Dark mode` story.
+ * busy state, a server error, custom translation keys/fallbacks, the accept/dismiss outputs, the
+ * focus/keyboard contract (initial focus on Cancel, the Tab focus trap wrapping both ways, Enter
+ * confirming and Escape dismissing) through a `play` interaction, and the closing `Dark mode`
+ * story.
  */
 
 const SAMPLE_MESSAGE = 'Please revert the last migration and retry with the safe defaults.';
@@ -67,6 +69,41 @@ export const NoPreview: Story = {
 export const Closed: Story = {
   name: 'Closed',
   args: { open: false },
+};
+
+const acceptSpy = fn();
+const dismissSpy = fn();
+
+export const FocusAndKeyboard: Story = {
+  name: 'Focus and keyboard',
+  args: { accept: acceptSpy, dismiss: dismissSpy },
+  play: async ({ canvasElement, args }) => {
+    const cancel = canvasElement.querySelector<HTMLButtonElement>('[data-testid="rewind-confirm-cancel"]');
+    const accept = canvasElement.querySelector<HTMLButtonElement>('[data-testid="rewind-confirm-accept"]');
+    expect(cancel).not.toBeNull();
+    expect(accept).not.toBeNull();
+
+    // The dialog opens focused on Cancel, never on the destructive action.
+    await waitFor(() => expect(document.activeElement).toBe(cancel));
+
+    // Tab from the last action wraps back to the first (the focus trap holds).
+    accept!.focus();
+    await userEvent.tab();
+    await waitFor(() => expect(document.activeElement).toBe(cancel));
+
+    // Shift+Tab from the first action wraps to the last.
+    await userEvent.tab({ shift: true });
+    await waitFor(() => expect(document.activeElement).toBe(accept));
+
+    // Enter activates the focused action.
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(args.accept).toHaveBeenCalledTimes(1));
+
+    // Escape dismisses without confirming a second time.
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(args.dismiss).toHaveBeenCalledTimes(1));
+    expect(args.accept).toHaveBeenCalledTimes(1);
+  },
 };
 
 export const CustomText: Story = {

@@ -26,7 +26,7 @@ Every story imports its component and types from `@decaf-ts/for-angular/harness-
 - **File Preview:** `markdown`, `image`, `image` loading (`imageUrl: null`), `text`, `code`, safe links (absolute path, anchor, relative, mailto, unsafe `javascript:` left as text), empty, long code, dark mode.
 - **Decisions:** `question` and `approval` kinds, every status (`pending`, `answered`, `approved`, `rejected`, `cancelled`), chosen/decidedBy, empty, long content, `choose`/`discuss` outputs, dark mode.
 - **Plan Table:** `completed`/`in_progress`/`pending` steps, empty plan, long plan, dark mode.
-- **Rewind Confirm:** open dialog, running turn, busy lockout, error alert, missing preview, closed, custom translation keys/fallbacks, `accept`/`dismiss` outputs, dark mode.
+- **Rewind Confirm:** open dialog, running turn, busy lockout, error alert, missing preview, closed, custom translation keys/fallbacks, `accept`/`dismiss` outputs, the focus/keyboard contract (initial focus on Cancel, Tab wrapping both ways inside the focus trap, Enter confirming, Escape dismissing) through a `play` interaction, dark mode.
 - **Session Activities:** multiple collapsible sections, all seven item statuses, uncounted section, empty and hidden (disabled/empty) sections, collapsed toggle interaction via `play`, dark mode.
 - **Recoverable Group:** undecided list, untitled/sessionId fallback, long title, empty state, `openSession` output, dark mode.
 - **Breadcrumb:** link and button items, current item, single item, empty trail, long trail, `navigate` output, dark mode.
@@ -49,6 +49,7 @@ The harness components resolve user-visible strings under the `harness.*`, `resu
 
 - None in component code; only story files and companion specs were added.
 - `Collapsed` in `harness-session-activities.stories.ts` uses a `play` interaction because `open` is an internal signal, not an input.
+- Fix round 1 (review finding B1): the Rewind Confirm `focus/keyboard` state named in the Wave 2 table was missing. Added the `FocusAndKeyboard` story in `harness-rewind-confirm.stories.ts` with a `play` interaction — asserts the dialog opens focused on Cancel, Tab wraps from the last action to the first and Shift+Tab wraps back, Enter fires `accept` and Escape fires `dismiss` — and a matching companion-spec assertion (`harness-rewind-confirm.stories.spec.ts`) that the story, its `play` and its spies exist and that the interaction drives both dialog action ids, `document.activeElement`, `userEvent.tab`, `{Enter}` and `{Escape}`.
 
 ## Documented symbols
 
