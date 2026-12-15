@@ -318,7 +318,10 @@
   padding: 8px 12px;
   border: 1px solid var(--dsw-alias-border-l2, #8885);
   border-radius: 8px;
-  background: var(--dsw-alias-bg-layer-2, var(--dsw-alias-bg-base, var(--decaf-surface-color, #fff)));
+  background: var(
+    --dsw-alias-bg-layer-2,
+    var(--dsw-alias-bg-base, var(--decaf-surface-color, #fff))
+  );
   color: var(--dsw-alias-label-primary, var(--decaf-text-color, #202124));
   box-shadow: 0 4px 16px #0002;
   font-size: 0.8125rem;

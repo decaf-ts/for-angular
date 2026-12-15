@@ -30,13 +30,19 @@
   align-items: center;
   justify-content: center;
   color: #f8fafc;
-  background:
-    linear-gradient(135deg, color-mix(in srgb, var(--graph-accent) 45%, rgba(15, 23, 42, 0.95)), rgba(2, 6, 23, 0.95));
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--graph-accent) 45%, rgba(15, 23, 42, 0.95)),
+    rgba(2, 6, 23, 0.95)
+  );
   border: 1.5px solid var(--badge-border);
   border-radius: calc(var(--badge-h) / 2);
   box-shadow: 0 4px 12px rgba(2, 6, 23, 0.4);
   cursor: pointer;
-  transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    transform 0.15s;
 }
 
 .graph-badge:hover {

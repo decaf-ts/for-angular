@@ -11,7 +11,9 @@
   border: 1px solid rgba(148, 163, 184, 0.18);
   border-radius: 8px;
   background: var(--gx-surface-inset);
-  transition: border-color 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
 }
 
 .graph-port-field--port-mode {
@@ -34,7 +36,9 @@
   border-radius: 50%;
   background: transparent;
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
 }
 
 .graph-port-field__ball:hover {
@@ -123,7 +127,7 @@
 
 .graph-port-field__fx-btn {
   font-style: italic;
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: Georgia, "Times New Roman", serif;
 }
 
 .graph-port-field__mode-btn {
@@ -138,7 +142,10 @@
   font-weight: 700;
   line-height: 1;
   cursor: pointer;
-  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    border-color 0.15s;
 }
 
 .graph-port-field__mode-btn:hover {
@@ -244,7 +251,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-family: 'Courier New', monospace;
+  font-family: "Courier New", monospace;
   font-size: 0.72rem;
   color: var(--gx-text);
 }
@@ -275,7 +282,7 @@
 }
 
 .graph-port-field__ball::after {
-  content: '';
+  content: "";
   position: absolute;
   inset: calc((var(--gx-touch-target, 44px) - 100%) / -2);
 }

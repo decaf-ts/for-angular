@@ -13,5 +13,4 @@
    prefers-color-scheme). Keep in sync with src/tailwind.theme.css. */
 @custom-variant dark (&:where(.dcf-palette-dark, .dcf-palette-dark *));
 
-
 @source "../fesm2022/**/*.mjs";

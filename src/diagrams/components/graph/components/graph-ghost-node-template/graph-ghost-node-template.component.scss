@@ -35,7 +35,10 @@
   border: 1.5px dashed rgba(148, 163, 184, 0.5);
   border-radius: 12px;
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s, transform 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    transform 0.15s;
 }
 
 .graph-ghost-node:hover {

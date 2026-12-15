@@ -43,14 +43,22 @@
   gap: 0.3rem;
   color: #f8fafc;
   background:
-    radial-gradient(circle at 30% 20%, color-mix(in srgb, var(--graph-accent) 32%, transparent), transparent 60%),
+    radial-gradient(
+      circle at 30% 20%,
+      color-mix(in srgb, var(--graph-accent) 32%, transparent),
+      transparent 60%
+    ),
     linear-gradient(160deg, rgba(15, 23, 42, 0.97), rgba(2, 6, 23, 0.95));
   border: 1.5px solid var(--node-border);
   box-shadow:
     0 12px 30px rgba(2, 6, 23, 0.45),
     inset 0 1px 0 rgba(255, 255, 255, 0.05);
   cursor: pointer;
-  transition: border-color 0.2s, box-shadow 0.2s, opacity 0.2s, transform 0.15s;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    opacity 0.2s,
+    transform 0.15s;
 }
 
 .graph-node:hover {
@@ -140,8 +148,13 @@
 }
 
 @keyframes graph-node-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.7; }
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
 }
 
 /* ---- pinned ---- */
@@ -200,23 +213,23 @@
 }
 
 .graph-node__status--running::before {
-  content: '◔';
+  content: "◔";
 }
 
 .graph-node__status--success::before {
-  content: '✓';
+  content: "✓";
 }
 
 .graph-node__status--error::before {
-  content: '✕';
+  content: "✕";
 }
 
 .graph-node__status--skipped::before {
-  content: '⤼';
+  content: "⤼";
 }
 
 .graph-node__status--pinned::before {
-  content: '◈';
+  content: "◈";
 }
 
 .graph-node__status--running,
@@ -703,6 +716,12 @@
 }
 
 @keyframes graph-port-fade-in {
-  from { opacity: 0; transform: scale(0.6); }
-  to   { opacity: 1; transform: scale(1); }
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }

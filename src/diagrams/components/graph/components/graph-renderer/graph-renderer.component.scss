@@ -264,7 +264,7 @@
   outline-offset: var(--gx-focus-ring-offset);
 }
 
-.graph-renderer__field input:not([type='checkbox']),
+.graph-renderer__field input:not([type="checkbox"]),
 .graph-renderer__field textarea {
   width: 100%;
   border-radius: var(--gx-radius-md);
@@ -627,7 +627,7 @@
 }
 
 .graph-renderer__canvas--drop-active::after {
-  content: 'Drop to place the input boundary';
+  content: "Drop to place the input boundary";
   position: absolute;
   left: 50%;
   top: 1.25rem;
@@ -1485,7 +1485,7 @@
 }
 
 .graph-renderer__field-place::after {
-  content: '';
+  content: "";
   position: absolute;
   inset: calc((var(--gx-touch-target, 44px) - 100%) / -2);
 }

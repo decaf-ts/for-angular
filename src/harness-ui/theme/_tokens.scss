@@ -12,7 +12,10 @@
   --dcf-alias-surface-layer-2: var(--dsw-alias-bg-layer-2, Canvas);
   --dcf-alias-surface-layer-3: var(--dsw-alias-bg-layer-3, Canvas);
   --dcf-alias-surface-rail: var(--dsw-specific-sidebar-fill, Canvas);
-  --dcf-alias-surface-scrim: var(--dsw-alias-bg-mask-1, color-mix(in srgb, CanvasText 32%, transparent));
+  --dcf-alias-surface-scrim: var(
+    --dsw-alias-bg-mask-1,
+    color-mix(in srgb, CanvasText 32%, transparent)
+  );
   --dcf-alias-surface-interactive-hover: var(
     --dsw-alias-interactive-bg-hover,
     color-mix(in srgb, CanvasText 8%, transparent)
@@ -23,16 +26,31 @@
   );
 
   --dcf-alias-text-primary: var(--dsw-alias-label-primary, CanvasText);
-  --dcf-alias-text-secondary: var(--dsw-alias-label-secondary, color-mix(in srgb, CanvasText 78%, Canvas));
-  --dcf-alias-text-tertiary: var(--dsw-alias-label-tertiary, color-mix(in srgb, CanvasText 55%, Canvas));
-  --dcf-alias-text-disabled: var(--dsw-alias-label-dimmed, color-mix(in srgb, CanvasText 40%, Canvas));
+  --dcf-alias-text-secondary: var(
+    --dsw-alias-label-secondary,
+    color-mix(in srgb, CanvasText 78%, Canvas)
+  );
+  --dcf-alias-text-tertiary: var(
+    --dsw-alias-label-tertiary,
+    color-mix(in srgb, CanvasText 55%, Canvas)
+  );
+  --dcf-alias-text-disabled: var(
+    --dsw-alias-label-dimmed,
+    color-mix(in srgb, CanvasText 40%, Canvas)
+  );
   --dcf-alias-text-inverse: var(--dsw-alias-label-primary-inverted, Canvas);
   --dcf-alias-text-on-accent: var(--dsw-alias-label-on-color, #ffffff);
   --dcf-alias-text-on-danger: var(--dsw-alias-label-on-color, #ffffff);
   --dcf-alias-text-on-brand: var(--dcf-alias-text-on-accent);
 
-  --dcf-alias-border-default: var(--dsw-alias-border-l2, color-mix(in srgb, CanvasText 12%, transparent));
-  --dcf-alias-border-strong: var(--dsw-alias-border-l3, color-mix(in srgb, CanvasText 18%, transparent));
+  --dcf-alias-border-default: var(
+    --dsw-alias-border-l2,
+    color-mix(in srgb, CanvasText 12%, transparent)
+  );
+  --dcf-alias-border-strong: var(
+    --dsw-alias-border-l3,
+    color-mix(in srgb, CanvasText 18%, transparent)
+  );
   --dcf-alias-border-focus: var(--dsw-alias-border-selected, Highlight);
 
   --dcf-alias-brand-primary: var(--dsw-alias-brand-primary, CanvasText);
@@ -42,28 +60,66 @@
   /* AA-safe accent text for tinted badges: 55% accent over the theme's
      primary text keeps >=4.5:1 on the matching `*-soft` surface in both
      light and dark themes. */
-  --dcf-alias-brand-strong: color-mix(in srgb, var(--dcf-alias-brand-accent) 55%, var(--dcf-alias-text-primary));
+  --dcf-alias-brand-strong: color-mix(
+    in srgb,
+    var(--dcf-alias-brand-accent) 55%,
+    var(--dcf-alias-text-primary)
+  );
 
   --dcf-alias-state-success: var(--dsw-alias-state-success-primary, LinkText);
-  --dcf-alias-state-success-soft: var(--dsw-alias-state-success-tertiary, color-mix(in srgb, LinkText 16%, transparent));
+  --dcf-alias-state-success-soft: var(
+    --dsw-alias-state-success-tertiary,
+    color-mix(in srgb, LinkText 16%, transparent)
+  );
   --dcf-alias-state-warning: var(--dsw-alias-state-warn-primary, Mark);
-  --dcf-alias-state-warning-soft: var(--dsw-alias-state-warn-tertiary, color-mix(in srgb, Mark 16%, transparent));
+  --dcf-alias-state-warning-soft: var(
+    --dsw-alias-state-warn-tertiary,
+    color-mix(in srgb, Mark 16%, transparent)
+  );
   --dcf-alias-state-danger: var(--dsw-alias-state-error-primary, ActiveText);
-  --dcf-alias-state-danger-soft: var(--dsw-alias-state-error-secondary, color-mix(in srgb, ActiveText 16%, transparent));
+  --dcf-alias-state-danger-soft: var(
+    --dsw-alias-state-error-secondary,
+    color-mix(in srgb, ActiveText 16%, transparent)
+  );
   --dcf-alias-state-info: var(--dsw-alias-state-business-primary, Highlight);
 
   /* AA-safe state text for tinted badges and inline errors. Mixing the state
      color with the theme foreground keeps the hue while reaching 4.5:1 on the
      soft tint and on the elevated/canvas surfaces. */
-  --dcf-alias-state-success-strong: color-mix(in srgb, var(--dcf-alias-state-success) 55%, var(--dcf-alias-text-primary));
-  --dcf-alias-state-warning-strong: color-mix(in srgb, var(--dcf-alias-state-warning) 55%, var(--dcf-alias-text-primary));
-  --dcf-alias-state-danger-strong: color-mix(in srgb, var(--dcf-alias-state-danger) 55%, var(--dcf-alias-text-primary));
-  --dcf-alias-state-info-strong: color-mix(in srgb, var(--dcf-alias-state-info) 55%, var(--dcf-alias-text-primary));
+  --dcf-alias-state-success-strong: color-mix(
+    in srgb,
+    var(--dcf-alias-state-success) 55%,
+    var(--dcf-alias-text-primary)
+  );
+  --dcf-alias-state-warning-strong: color-mix(
+    in srgb,
+    var(--dcf-alias-state-warning) 55%,
+    var(--dcf-alias-text-primary)
+  );
+  --dcf-alias-state-danger-strong: color-mix(
+    in srgb,
+    var(--dcf-alias-state-danger) 55%,
+    var(--dcf-alias-text-primary)
+  );
+  --dcf-alias-state-info-strong: color-mix(
+    in srgb,
+    var(--dcf-alias-state-info) 55%,
+    var(--dcf-alias-text-primary)
+  );
 
-  --dcf-alias-code-bg: var(--dsw-alias-markdown-code-block, color-mix(in srgb, CanvasText 6%, Canvas));
+  --dcf-alias-code-bg: var(
+    --dsw-alias-markdown-code-block,
+    color-mix(in srgb, CanvasText 6%, Canvas)
+  );
   --dcf-alias-code-text: var(--dsw-alias-label-primary, CanvasText);
-  --dcf-alias-code-diff-added: var(--dsw-alias-code-diff-added, color-mix(in srgb, LinkText 16%, transparent));
-  --dcf-alias-code-diff-deleted: var(--dsw-alias-code-diff-deleted, color-mix(in srgb, ActiveText 16%, transparent));
+  --dcf-alias-code-diff-added: var(
+    --dsw-alias-code-diff-added,
+    color-mix(in srgb, LinkText 16%, transparent)
+  );
+  --dcf-alias-code-diff-deleted: var(
+    --dsw-alias-code-diff-deleted,
+    color-mix(in srgb, ActiveText 16%, transparent)
+  );
 
   --dcf-alias-viz-messages: var(--dsw-alias-chart-messages, Highlight);
   --dcf-alias-viz-system: var(--dsw-alias-chart-system, color-mix(in srgb, CanvasText 55%, Canvas));
@@ -76,7 +132,13 @@
   --dcf-alias-motion-normal: 200ms;
   --dcf-alias-easing-standard: cubic-bezier(0.2, 0, 0, 1);
 
-  --dcf-alias-font-mono: var(--dsw-static-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  --dcf-alias-font-mono: var(
+    --dsw-static-font-mono,
+    ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace
+  );
 
   --dcf-alias-radius-sm: 0.375rem;
   --dcf-alias-radius-md: 0.625rem;
@@ -186,11 +248,5 @@
   --dcf-alias-motion-fast: 120ms;
   --dcf-alias-motion-base: 180ms;
   --dcf-alias-motion-ease: ease-out;
-  --dcf-alias-font-family-text: var(
-    --dsw-static-font-text,
-    ui-sans-serif,
-    system-ui,
-    sans-serif
-  );
+  --dcf-alias-font-family-text: var(--dsw-static-font-text, ui-sans-serif, system-ui, sans-serif);
 }
-

@@ -38,7 +38,11 @@
   --gx-surface-ghost: rgba(255, 255, 255, 0.6);
   --gx-surface-input: #ffffff;
   --gx-surface-inset: rgba(15, 23, 42, 0.04);
-  --gx-field-gradient: linear-gradient(180deg, rgba(248, 250, 252, 0.98), rgba(241, 245, 249, 0.92));
+  --gx-field-gradient: linear-gradient(
+    180deg,
+    rgba(248, 250, 252, 0.98),
+    rgba(241, 245, 249, 0.92)
+  );
   --gx-canvas-bg:
     radial-gradient(circle at top left, rgba(14, 165, 233, 0.08), transparent 34%),
     radial-gradient(circle at top right, rgba(249, 115, 22, 0.1), transparent 30%),

@@ -32,7 +32,9 @@
   font-size: 0.7rem;
   font-weight: 700;
   cursor: pointer;
-  transition: background 140ms ease, color 140ms ease;
+  transition:
+    background 140ms ease,
+    color 140ms ease;
 }
 
 .graph-logs__handle:hover {
@@ -63,7 +65,9 @@
   background: var(--console-bg);
   backdrop-filter: blur(18px);
   opacity: 0;
-  transition: grid-template-rows 280ms ease, opacity 220ms ease;
+  transition:
+    grid-template-rows 280ms ease,
+    opacity 220ms ease;
 }
 
 .graph-logs-dock--open .graph-logs-dock__drawer {
@@ -123,7 +127,9 @@
   font-size: 0.7rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.12s, color 0.12s;
+  transition:
+    background 0.12s,
+    color 0.12s;
 }
 
 .graph-logs__filter:hover {
