@@ -50,13 +50,20 @@ providers: [{ provide: CPTKN, useValue: provideDecafDynamicComponents(
   `uilayout(renderTag, cols, rows, resolvedExtras)`, optional `uilistmodel`, optional
   description; then per property the primitive attribute (`string`/`number`/`date`/
   `instance` for boolean), the validators (required/min/max/minlength/maxlength/pattern/
-  email/url), the UI element (`uielement` with label/type/placeholder/readonly/
-  translatable/parsed options), `uilayoutprop(col,row)`, optional `uiorder` (`first` /
-  `last` / numeric), optional `hideOn(...)`, the `pk()` decorator when the property is the
-  model's primary key, and always `uilistprop(listProp)` (kept last so the list mapping
-  lands on the final decorated attribute). A model without any primary key fails with the
-  localized `errors.missing_primary_key`. Failures populate `buildError` and clear
+  email/url) and one optional decorator per toggle — each applies or CLEARS its metadata
+  when switched off: `description()` (empty description clears), `uielement` (off also
+  resets `hideOn` to `[]`), `uilayoutprop(col,row)`, the `pk()` primary-key decorator,
+  and `uilistprop(listProp, extraProps)` (kept last so the list mapping lands on the final
+  decorated attribute), then optional `uiorder` and `hideOn(...)`. After the loop the build
+  sweeps the stale metadata of every renamed property (`previousPropertyNames`) out of both
+  the `properties` and the UI reflect buckets. A model without any primary key fails with
+  the localized `errors.missing_primary_key`. Failures populate `buildError` and clear
   `builtModel`; successes fill `buildInfo`.
+- **Decorator toggles** (parity with the upstream optional decorators): `uielement` reads
+  as ON when `undefined` (legacy configs); `uilayoutprop` and `uilistpropOn` read as OFF
+  when `undefined`. When `uilistpropOn` is set, the list slot NAME comes from the
+  `listProp` select (deliberate local adaptation — the upstream free-text name input is the
+  restricted select) and extra props come from the embedded `ngx-decaf-add-properties`.
 - **Single primary key** (`handlePrimaryKeyChange`): a model declares at most one —
   checking one property's "Primary Key" checkbox (advanced panel) clears the flag from
   every other (upstream `deselectPrimaryKeys` semantics); the property header shows the
@@ -85,8 +92,12 @@ providers: [{ provide: CPTKN, useValue: provideDecafDynamicComponents(
   (`toFieldDefinition`) shallow-merges class decorators with the uilayout props object
   winning, so props on `uimodel` are dropped whenever a `uilayout` is present (commented at
   the call site).
-- **`listProp` is mandatory per property** — `canBuild` and the build-time error both
-  enforce it; a model without list item slots is not buildable.
+- **`listProp` is optional per property** (flagged parity decision, pending owner review) —
+  the upstream `uilistprop` toggle made the slot optional; the LIST_ITEM_PROPS select stays
+  and feeds the decorator name while the toggle is on, but nothing enforces a slot anymore.
+- **Metadata cleanup is build-time and rename-driven**: renaming a property queues the old
+  name in `previousPropertyNames`; the NEXT build sweeps it. Renaming and never building
+  again leaves the stale metadata in the editor state only (no persistence).
 - **Every tag the builder can render must be engine-registered before preview** — the
   `providers` block exists exactly for that; removing entries breaks the preview at render
   time, not at build time.
