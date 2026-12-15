@@ -6,7 +6,7 @@
  * character counts, syntax status and the latest emitted code), rendered through the default page's
  * renderer with no page class; state is driven by {@link CodeEditorHandler}.
  */
-import { model, Model, type type ModelArg } from '@decaf-ts/decorator-validation';
+import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
 
 import {
   HTML5InputTypes,

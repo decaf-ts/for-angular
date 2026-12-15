@@ -2,7 +2,7 @@
  * @module app/models/ChildHandlersDemoModel
  * @description Root and child models for the `@uichild` handlers demonstration.
  */
-import { Model, model, type type ModelArg } from '@decaf-ts/decorator-validation';
+import { Model, model, type ModelArg } from '@decaf-ts/decorator-validation';
 import { ComponentEventNames, uichild, uielement, uihandlers, uimodel } from '@decaf-ts/ui-decorators';
 import {
   DeclaredChildRenderHandler,

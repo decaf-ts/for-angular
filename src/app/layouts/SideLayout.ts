@@ -3,7 +3,7 @@
  * @description Product-side documents and collection layout.
  */
 import { OperationKeys } from '@decaf-ts/db-decorators';
-import { list, model, Model, type type ModelArg } from '@decaf-ts/decorator-validation';
+import { list, model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
 import { uichild, uimodel } from '@decaf-ts/ui-decorators';
 import { AIPersonalityTrait, Country, Pricing } from '../models/alfred';
 

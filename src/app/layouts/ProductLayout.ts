@@ -2,7 +2,7 @@
  * @module app/layouts/ProductLayout
  * @description Product layout replica over existing Alfred models.
  */
-import { model, Model, type type ModelArg } from '@decaf-ts/decorator-validation';
+import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
 import { uichild, uilayout, uilayoutprop, UIMediaBreakPoints } from '@decaf-ts/ui-decorators';
 import { AIModel } from '../models/alfred';
 import { SideLayout } from './SideLayout';

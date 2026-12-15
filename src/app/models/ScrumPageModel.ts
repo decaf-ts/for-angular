@@ -6,7 +6,7 @@
  * of `src/app/pages/scrum`; the state and actions the page kept in signals live in
  * {@link ScrumHandler}.
  */
-import { model, Model, type type ModelArg } from '@decaf-ts/decorator-validation';
+import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
 import { uichild, uielement, uilayout, uilayoutprop, uionrender } from '@decaf-ts/ui-decorators';
 import { DcfSectionComponent } from '../../lib/components/section/section.component';
 import { DcfScrumBacklogComponent } from '../../scrum/components/scrum-backlog/scrum-backlog.component';

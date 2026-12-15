@@ -3,7 +3,7 @@
  * @description Route model for `/models/feature-flags-model`, mirroring the feature-flags demo
  * through `DcfPageComponent`, `ngx-decaf-section`, and {@link FeatureFlagsHandler}.
  */
-import { model, Model, type type ModelArg } from '@decaf-ts/decorator-validation';
+import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
 import { uichild, uielement, uilayout, uilayoutprop, uionclick, uionrender } from '@decaf-ts/ui-decorators';
 import { DcfSectionComponent } from '../../lib/components/section/section.component';
 import { FeatureFlagsHandler } from '../handlers/FeatureFlagsHandler';

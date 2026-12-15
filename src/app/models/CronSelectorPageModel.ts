@@ -3,7 +3,7 @@
  * @description Route model for the cron selector feature page.
  * @summary Renders the title, cron builder and current expression through the default page renderer.
  */
-import { model, Model, type type ModelArg } from '@decaf-ts/decorator-validation';
+import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
 import { uielement, uilayout, uilayoutprop, uionrender } from '@decaf-ts/ui-decorators';
 import { DcfCronBuilderComponent } from '../../cron/components/cron-builder/cron-builder.component';
 import { DcfSectionComponent } from '../../lib/components/section/section.component';

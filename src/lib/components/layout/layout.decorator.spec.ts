@@ -10,7 +10,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
-import { model, Model, type type ModelArg } from '@decaf-ts/decorator-validation';
+import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
 import { uielement, uilayout, uilayoutprop } from '@decaf-ts/ui-decorators';
 import { provideTestEngine } from '../../../tests/TestEngine';
 import { NgxRenderingEngine } from '../../engine/NgxRenderingEngine';

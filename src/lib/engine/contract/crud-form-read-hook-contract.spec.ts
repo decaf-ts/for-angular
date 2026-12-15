@@ -6,7 +6,7 @@ import { Component, input } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Repository, Cascade, oneToMany, pk } from '@decaf-ts/core';
 import { OperationKeys } from '@decaf-ts/db-decorators';
-import { Model, model, type type ModelArg } from '@decaf-ts/decorator-validation';
+import { Model, model, type ModelArg } from '@decaf-ts/decorator-validation';
 import { uichild, uielement, uimodel, uionrender } from '@decaf-ts/ui-decorators';
 import { TranslateModule } from '@ngx-translate/core';
 import { provideTestEngine, registerProductionRendererComponents } from '../../../tests/TestEngine';

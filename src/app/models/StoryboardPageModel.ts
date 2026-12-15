@@ -3,7 +3,7 @@
  * @description Model route for the storyboard tutorial demo.
  * @summary Recreates the feature page's tutorial controls, playground and status panel through the default renderer.
  */
-import { model, Model, type type ModelArg } from '@decaf-ts/decorator-validation';
+import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
 
 import { uichild, uielement, uilayout, uilayoutprop, uion, uionrender } from '@decaf-ts/ui-decorators';
 import { DcfSectionComponent } from '../../lib/components/section/section.component';

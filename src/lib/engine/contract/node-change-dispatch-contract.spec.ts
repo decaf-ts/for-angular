@@ -12,7 +12,7 @@ import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { TranslateModule } from '@ngx-translate/core';
 import { OperationKeys } from '@decaf-ts/db-decorators';
-import { model, Model, type type ModelArg } from '@decaf-ts/decorator-validation';
+import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
 import { ComponentEventNames, uielement, uihandlers, uimodel, uion } from '@decaf-ts/ui-decorators';
 import { vi } from 'vitest';
 import { provideTestEngine, registerProductionRendererComponents } from '../../../tests/TestEngine';

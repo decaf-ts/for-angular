@@ -3,7 +3,7 @@
  * @description Contract for form and list support derived from model decorations.
  */
 import { OperationKeys } from '@decaf-ts/db-decorators';
-import { Model, model, type type ModelArg } from '@decaf-ts/decorator-validation';
+import { Model, model, type ModelArg } from '@decaf-ts/decorator-validation';
 import { uilistmodel, uimodel } from '@decaf-ts/ui-decorators';
 import { NgxRenderingEngine } from '../NgxRenderingEngine';
 import { toAngularRoutes } from '../routes';

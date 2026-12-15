@@ -22,7 +22,7 @@ import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import { OperationKeys } from '@decaf-ts/db-decorators';
-import { Model, model as modelDecorator, required, type type ModelArg } from '@decaf-ts/decorator-validation';
+import { Model, model as modelDecorator, required, type ModelArg } from '@decaf-ts/decorator-validation';
 import { ComponentEventNames, HTML5InputTypes } from '@decaf-ts/ui-decorators';
 import { IonModal, provideIonicAngular } from '@ionic/angular';
 import type { ItemReorderEventDetail } from '@ionic/angular';

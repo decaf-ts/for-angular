@@ -1,5 +1,5 @@
 import { Context, createdBy, pk, Repository, SequenceModel, updatedBy } from '@decaf-ts/core';
-import { Model, model, type type ModelArg } from '@decaf-ts/decorator-validation';
+import { Model, model, type ModelArg } from '@decaf-ts/decorator-validation';
 import type { RamFlags } from '@decaf-ts/core/ram';
 import type { SessionRamAdapter as SessionRamAdapterType } from './SessionRamAdapter';
 

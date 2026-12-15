@@ -10,7 +10,7 @@ import { By } from '@angular/platform-browser';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { Repository, pk } from '@decaf-ts/core';
 import { OperationKeys } from '@decaf-ts/db-decorators';
-import { Model, model, required, type type ModelArg } from '@decaf-ts/decorator-validation';
+import { Model, model, required, type ModelArg } from '@decaf-ts/decorator-validation';
 import { ComponentEventNames, uielement, uilistmodel, uilistprop, uimodel } from '@decaf-ts/ui-decorators';
 import { TranslateModule } from '@ngx-translate/core';
 import { vi } from 'vitest';

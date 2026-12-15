@@ -9,7 +9,7 @@
  * follow the `@decaf-ts/ui-decorators` contracts: `UILayoutCol` (`number | 'half' | 'full' |
  * 'auto' | 'expand'`) for columns and 1-based rows.
  */
-import { model, Model, type type ModelArg } from '@decaf-ts/decorator-validation';
+import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
 import { uielement, uilayout, uilayoutprop } from '@decaf-ts/ui-decorators';
 
 /**

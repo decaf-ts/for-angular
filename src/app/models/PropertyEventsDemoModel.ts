@@ -1,5 +1,5 @@
 /** @module app/models/PropertyEventsDemoModel */
-import { model, Model, type type ModelArg } from '@decaf-ts/decorator-validation';
+import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
 import { uielement, uimodel, uionclick, uionrender } from '@decaf-ts/ui-decorators';
 import { RenderProbeHandler } from '../handlers/RenderProbeHandler';
 
