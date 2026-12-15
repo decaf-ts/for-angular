@@ -1,12 +1,15 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  OnInit,
   computed,
+  effect,
   input,
   output,
   signal,
-} from "@angular/core";
-import { DcfTranslatePipe } from "@decaf-ts/for-angular";
+  untracked,
+} from '@angular/core';
+import { DcfTranslatePipe } from '@decaf-ts/for-angular';
 import type {
   HarnessProviderConnectionTestResult,
   HarnessProviderDefault,
@@ -16,16 +19,16 @@ import type {
   HarnessProviderValidationErrors,
   HarnessProviderView,
   HarnessProviderWriteRequest,
-} from "../ai/types";
+} from '../ai/types';
 
 /**
  * @description Valid shape for a custom provider id.
  * @summary One lowercase letter followed by 1–62 lowercase letters, digits,
- * dashes, or underscores; the whole id is 2–63 characters.
+ * dots, dashes, or underscores; the whole id is 2–63 characters.
  * @const {RegExp} PROVIDER_ID_PATTERN
  * @memberOf module:for-angular/harness-ui/providers
  */
-export const PROVIDER_ID_PATTERN = /^[a-z][a-z0-9_-]{1,62}$/;
+export const PROVIDER_ID_PATTERN = /^[a-z][a-z0-9._-]{1,62}$/;
 /**
  * @description Provider ids a custom provider may not claim.
  * @summary Reserved for the built-in providers so a custom entry cannot shadow
@@ -33,17 +36,17 @@ export const PROVIDER_ID_PATTERN = /^[a-z][a-z0-9_-]{1,62}$/;
  * @const {string[]} RESERVED_PROVIDER_IDS
  * @memberOf module:for-angular/harness-ui/providers
  */
-export const RESERVED_PROVIDER_IDS: readonly string[] = ["deepseek", "mock"];
+export const RESERVED_PROVIDER_IDS: readonly string[] = ['deepseek', 'mock'];
 
 const CREDENTIAL_TOKEN = /^\$\{credential:[^}\s]+\}$/;
 const LEGACY_CREDENTIAL_TOKEN = /^secretRef:([^\s]+)$/i;
 
 /**
  * @description Derive a valid provider id from a human label.
- * @summary Lowercases, trims, replaces whitespace and punctuation runs with a
- * single dash, strips leading dashes/non-letters, and slices to 63 characters.
- * A slug shorter than two characters is prefixed with `provider-` so the result
- * always satisfies {@link PROVIDER_ID_PATTERN}.
+ * @summary Lowercases, trims, replaces unsupported punctuation runs with a
+ * single dash, preserves interior dots, strips leading punctuation/non-letters,
+ * and slices to 63 characters. A slug shorter than two characters is prefixed
+ * with `provider-` so the result always satisfies {@link PROVIDER_ID_PATTERN}.
  * @param {string} label - the human-facing provider label.
  * @returns {string} a provider id safe to submit as `id`.
  * @function slugifyProviderId
@@ -51,14 +54,14 @@ const LEGACY_CREDENTIAL_TOKEN = /^secretRef:([^\s]+)$/i;
  * @memberOf module:for-angular/harness-ui/providers
  */
 export function slugifyProviderId(label: string): string {
-  const slug = (label ?? "")
+  const slug = (label ?? '')
     .toLowerCase()
     .trim()
-    .replace(/[^a-z0-9_-]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .replace(/^[^a-z]+/, "")
+    .replace(/[^a-z0-9._-]+/g, '-')
+    .replace(/^[._-]+|[._-]+$/g, '')
+    .replace(/^[^a-z]+/, '')
     .slice(0, 63);
-  const normalized = slug.length >= 2 ? slug : `provider-${slug || "custom"}`;
+  const normalized = slug.length >= 2 ? slug : `provider-${slug || 'custom'}`;
   return normalized.slice(0, 63);
 }
 
@@ -75,7 +78,7 @@ export function slugifyProviderId(label: string): string {
 export function parseProviderModels(raw: string): string[] {
   const seen = new Set<string>();
   const models: string[] = [];
-  for (const entry of (raw ?? "").split(/[\n,]+/)) {
+  for (const entry of (raw ?? '').split(/[\n,]+/)) {
     const model = entry.trim();
     if (!model || seen.has(model)) continue;
     seen.add(model);
@@ -88,8 +91,9 @@ export function parseProviderModels(raw: string): string[] {
  * @description Normalize a credential reference to the canonical token.
  * @summary Accepts an already-canonical `${credential:NAME}` token or the legacy
  * `secretRef:NAME` form (case-insensitive) and rewrites the latter to
- * `${credential:NAME}`. Any other value yields `undefined`; the key itself is
- * never accepted.
+ * `${credential:NAME}`. Any other value yields `undefined`; raw API keys are
+ * handled separately by {@link validateProviderDraft} and are not returned as
+ * references.
  * @param {string} value - the raw credential reference.
  * @returns {string|undefined} the canonical reference, or `undefined` when the
  * input is blank or not a recognized reference.
@@ -98,7 +102,7 @@ export function parseProviderModels(raw: string): string[] {
  * @memberOf module:for-angular/harness-ui/providers
  */
 export function normalizeCredentialReference(value: string): string | undefined {
-  const trimmed = (value ?? "").trim();
+  const trimmed = (value ?? '').trim();
   if (!trimmed) return undefined;
   if (CREDENTIAL_TOKEN.test(trimmed)) return trimmed;
   const legacy = LEGACY_CREDENTIAL_TOKEN.exec(trimmed);
@@ -120,9 +124,9 @@ export function isValidCredentialReference(value: string): boolean {
 /**
  * @description Context that tunes provider draft validation.
  * @summary `existingIds` enables the duplicate check (pass the ids other than
- * the one being edited), `requireCredential` demands a reference on create, and
- * `hasStoredCredential` suppresses that requirement while editing a provider
- * whose reference already exists.
+ * the one being edited), `requireCredential` demands a credential on create
+ * (a reference or a raw `apiKey`), and `hasStoredCredential` suppresses that
+ * requirement while editing a provider whose credential already exists.
  * @interface ProviderDraftValidationOptions
  * @category Harness UI
  * @memberOf module:for-angular/harness-ui/providers
@@ -138,9 +142,12 @@ export interface ProviderDraftValidationOptions {
  * @summary Checks the id against {@link PROVIDER_ID_PATTERN} and
  * {@link RESERVED_PROVIDER_IDS}, the label, the `https://` base URL (no embedded
  * credentials), a non-empty model list without whitespace or overlong ids, a
- * default model that is in the list, and a well-formed credential reference when
- * one is supplied. Returns one i18n error token per invalid field; an empty
- * object means the draft is valid.
+ * default model that is in the list, and credential input. A raw `apiKey` is
+ * accepted instead of a reference unless both are supplied, which yields
+ * `credential.conflict`; when a credential is required the draft must carry a
+ * well-formed reference, a raw key, or an existing stored credential. Returns
+ * one i18n error token per invalid field; an empty object means the draft is
+ * valid.
  * @param {HarnessProviderDraft} draft - the draft to validate.
  * @param {ProviderDraftValidationOptions} [options] - duplicate, credential and
  * editing context.
@@ -152,24 +159,24 @@ export interface ProviderDraftValidationOptions {
  */
 export function validateProviderDraft(
   draft: HarnessProviderDraft,
-  options: ProviderDraftValidationOptions = {},
+  options: ProviderDraftValidationOptions = {}
 ): HarnessProviderValidationErrors {
   const errors: HarnessProviderValidationErrors = {};
-  const id = (draft.id ?? "").trim();
+  const id = (draft.id ?? '').trim();
   const reserved = new Set(RESERVED_PROVIDER_IDS);
   if (!id) {
-    errors.id = "id.required";
+    errors.id = 'id.required';
   } else if (!PROVIDER_ID_PATTERN.test(id) || reserved.has(id)) {
-    errors.id = "id.invalid";
+    errors.id = 'id.invalid';
   } else if ((options.existingIds ?? []).includes(id)) {
-    errors.id = "id.duplicate";
+    errors.id = 'id.duplicate';
   }
 
-  if (!(draft.label ?? "").trim()) {
-    errors.label = "label.required";
+  if (!(draft.label ?? '').trim()) {
+    errors.label = 'label.required';
   }
 
-  const baseUrl = (draft.baseUrl ?? "").trim();
+  const baseUrl = (draft.baseUrl ?? '').trim();
   let url: URL | null;
   try {
     url = baseUrl ? new URL(baseUrl) : null;
@@ -177,37 +184,33 @@ export function validateProviderDraft(
     url = null;
   }
   if (!baseUrl) {
-    errors.baseUrl = "baseUrl.required";
-  } else if (
-    !url ||
-    url.protocol !== "https:" ||
-    Boolean(url.username) ||
-    Boolean(url.password)
-  ) {
-    errors.baseUrl = "baseUrl.invalid";
+    errors.baseUrl = 'baseUrl.required';
+  } else if (!url || url.protocol !== 'https:' || Boolean(url.username) || Boolean(url.password)) {
+    errors.baseUrl = 'baseUrl.invalid';
   }
 
   const models = [...(draft.models ?? [])];
   if (!models.length) {
-    errors.models = "models.required";
-  } else if (
-    models.some((model) => !model.trim() || /\s/.test(model) || model.length > 200)
-  ) {
-    errors.models = "models.invalid";
+    errors.models = 'models.required';
+  } else if (models.some((model) => !model.trim() || /\s/.test(model) || model.length > 200)) {
+    errors.models = 'models.invalid';
   }
 
-  const defaultModel = (draft.defaultModel ?? "").trim();
+  const defaultModel = (draft.defaultModel ?? '').trim();
   if (defaultModel && !models.includes(defaultModel)) {
-    errors.defaultModel = "defaultModel.invalid";
+    errors.defaultModel = 'defaultModel.invalid';
   }
 
-  const credential = (draft.credentialRef ?? "").trim();
-  if (credential) {
+  const credential = (draft.credentialRef ?? '').trim();
+  const apiKey = (draft.apiKey ?? '').trim();
+  if (credential && apiKey) {
+    errors.credential = 'credential.conflict';
+  } else if (credential) {
     if (!normalizeCredentialReference(credential)) {
-      errors.credential = "credential.invalid";
+      errors.credential = 'credential.invalid';
     }
-  } else if (options.requireCredential && !options.hasStoredCredential) {
-    errors.credential = "credential.required";
+  } else if (!apiKey && options.requireCredential && !options.hasStoredCredential) {
+    errors.credential = 'credential.required';
   }
 
   return errors;
@@ -223,9 +226,12 @@ let nextManagerId = 0;
  * confirmation, and the secret-safe test result line. The component is
  * presentation-only: it validates drafts locally with
  * {@link validateProviderDraft} and emits intent outputs; the host performs the
- * `/providers` writes. Credential input is reference-only — the field accepts
- * `${credential:NAME}` (or legacy `secretRef:NAME`) and never the key itself,
- * and an existing reference is described as configured rather than shown.
+ * `/providers` writes. Credential input accepts either a reference
+ * (`${credential:NAME}` or legacy `secretRef:NAME`) or a raw API key that is
+ * sent once for server-side encryption and never echoed back; an existing
+ * reference is described as configured rather than shown. It can auto-open the
+ * add form from a host preset and resets the open form when the host publishes
+ * a success message.
  *
  * @example
  * ```html
@@ -270,61 +276,50 @@ let nextManagerId = 0;
  * @category Harness UI
  */
 @Component({
-  selector: "ngx-decaf-harness-provider-manager",
+  selector: 'ngx-decaf-harness-provider-manager',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DcfTranslatePipe],
   template: `
-    <section
-      class="hpm"
-      data-testid="provider-manager"
-      [attr.aria-labelledby]="headingId"
-    >
+    <section class="hpm" data-testid="provider-manager" [attr.aria-labelledby]="headingId">
       <header class="hpm__header">
         <div class="hpm__heading">
           <h3 class="hpm__title" [id]="headingId">
-            {{ "harness.ai.providers.manageTitle" | translate }}
+            {{ 'harness.ai.providers.manageTitle' | translate }}
           </h3>
-          <p class="hpm__hint">{{ "harness.ai.providers.manageHint" | translate }}</p>
+          <p class="hpm__hint">{{ 'harness.ai.providers.manageHint' | translate }}</p>
         </div>
         @if (!formOpen()) {
-          <button
-            type="button"
-            class="hpm__button"
-            data-testid="provider-add-custom"
-            (click)="startAdd()"
-          >
-            {{ "harness.ai.providers.addCustom" | translate }}
+          <button type="button" class="hpm__button" data-testid="provider-add-custom" (click)="startAdd()">
+            {{ 'harness.ai.providers.addCustom' | translate }}
           </button>
         }
       </header>
 
       @if (submitError(); as message) {
         <p class="hpm__error" role="alert" data-testid="provider-submit-error">
-          {{
-            "harness.ai.providers.submitError" | translate: { message: message }
-          }}
+          {{ 'harness.ai.providers.submitError' | translate: { message: message } }}
+        </p>
+      }
+
+      @if (successMessage(); as message) {
+        <p class="hpm__success" role="status" data-testid="provider-submit-success">
+          {{ message }}
         </p>
       }
 
       @if (formOpen()) {
-        <form
-          class="hpm__form"
-          data-testid="provider-form"
-          (submit)="submit($event)"
-        >
+        <form class="hpm__form" data-testid="provider-form" (submit)="submit($event)">
           <h4 class="hpm__form-title">
             {{
-              (formMode() === "add"
-                ? "harness.ai.providers.newProvider"
-                : "harness.ai.providers.editProvider"
-              ) | translate
+              (formMode() === 'add' ? 'harness.ai.providers.newProvider' : 'harness.ai.providers.editProvider')
+                | translate
             }}
           </h4>
 
           <div class="hpm__field">
             <label class="hpm__label" [for]="fieldId('id')">
-              {{ "harness.ai.providers.idLabel" | translate }}
+              {{ 'harness.ai.providers.idLabel' | translate }}
             </label>
             <input
               class="hpm__input"
@@ -339,7 +334,7 @@ let nextManagerId = 0;
               (input)="formId.set($any($event.target).value)"
             />
             <p class="hpm__field-hint" [id]="fieldHintId('id')">
-              {{ "harness.ai.providers.idHint" | translate }}
+              {{ 'harness.ai.providers.idHint' | translate }}
             </p>
             @if (showErrors() && errors().id) {
               <p class="hpm__field-error" role="alert">
@@ -350,7 +345,7 @@ let nextManagerId = 0;
 
           <div class="hpm__field">
             <label class="hpm__label" [for]="fieldId('label')">
-              {{ "harness.ai.providers.labelLabel" | translate }}
+              {{ 'harness.ai.providers.labelLabel' | translate }}
             </label>
             <input
               class="hpm__input"
@@ -364,14 +359,14 @@ let nextManagerId = 0;
             />
             @if (showErrors() && errors().label) {
               <p class="hpm__field-error" role="alert">
-                {{ "harness.ai.providers.required" | translate }}
+                {{ 'harness.ai.providers.required' | translate }}
               </p>
             }
           </div>
 
           <div class="hpm__field">
             <label class="hpm__label" [for]="fieldId('baseUrl')">
-              {{ "harness.ai.providers.baseUrlLabel" | translate }}
+              {{ 'harness.ai.providers.baseUrlLabel' | translate }}
             </label>
             <input
               class="hpm__input"
@@ -386,18 +381,18 @@ let nextManagerId = 0;
               (input)="formBaseUrl.set($any($event.target).value)"
             />
             <p class="hpm__field-hint" [id]="fieldHintId('baseUrl')">
-              {{ "harness.ai.providers.baseUrlHint" | translate }}
+              {{ 'harness.ai.providers.baseUrlHint' | translate }}
             </p>
             @if (showErrors() && errors().baseUrl) {
               <p class="hpm__field-error" role="alert">
-                {{ "harness.ai.providers.invalidBaseUrl" | translate }}
+                {{ 'harness.ai.providers.invalidBaseUrl' | translate }}
               </p>
             }
           </div>
 
           <div class="hpm__field">
             <label class="hpm__label" [for]="fieldId('models')">
-              {{ "harness.ai.providers.models" | translate }}
+              {{ 'harness.ai.providers.models' | translate }}
             </label>
             <textarea
               class="hpm__input hpm__textarea"
@@ -410,27 +405,25 @@ let nextManagerId = 0;
               (input)="formModels.set($any($event.target).value)"
             ></textarea>
             <p class="hpm__field-hint" [id]="fieldHintId('models')">
-              {{ "harness.ai.providers.modelsHint" | translate }}
+              {{ 'harness.ai.providers.modelsHint' | translate }}
             </p>
             @if (showErrors() && errors().models) {
               <p class="hpm__field-error" role="alert">
-                {{ "harness.ai.providers.invalidModels" | translate }}
+                {{ 'harness.ai.providers.invalidModels' | translate }}
               </p>
             }
           </div>
 
           <div class="hpm__field">
             <label class="hpm__label" [for]="fieldId('defaultModel')">
-              {{ "harness.ai.providers.defaultModel" | translate }}
+              {{ 'harness.ai.providers.defaultModel' | translate }}
             </label>
             <select
               class="hpm__input"
               [id]="fieldId('defaultModel')"
               data-testid="provider-form-default-model"
               [value]="formDefaultModel()"
-              [attr.aria-invalid]="
-                showErrors() && errors().defaultModel ? 'true' : null
-              "
+              [attr.aria-invalid]="showErrors() && errors().defaultModel ? 'true' : null"
               (change)="formDefaultModel.set($any($event.target).value)"
             >
               <option value=""></option>
@@ -440,14 +433,38 @@ let nextManagerId = 0;
             </select>
             @if (showErrors() && errors().defaultModel) {
               <p class="hpm__field-error" role="alert">
-                {{ "harness.ai.providers.invalidDefaultModel" | translate }}
+                {{ 'harness.ai.providers.invalidDefaultModel' | translate }}
               </p>
             }
           </div>
 
           <div class="hpm__field">
+            <label class="hpm__label" [for]="fieldId('apiKey')">
+              {{ 'harness.ai.providers.apiKeyLabel' | translate }}
+            </label>
+            <input
+              class="hpm__input"
+              type="password"
+              autocomplete="new-password"
+              [id]="fieldId('apiKey')"
+              data-testid="provider-form-api-key"
+              [value]="formApiKey()"
+              [placeholder]="'harness.ai.providers.apiKeyPlaceholder' | translate"
+              [attr.aria-describedby]="fieldHintId('apiKey')"
+              [attr.aria-invalid]="showErrors() && errors().credential ? 'true' : null"
+              (input)="formApiKey.set($any($event.target).value)"
+            />
+            <p class="hpm__field-hint" [id]="fieldHintId('apiKey')">
+              {{
+                (hasStoredCredential() ? 'harness.ai.providers.apiKeyKeepHint' : 'harness.ai.providers.apiKeyHint')
+                  | translate
+              }}
+            </p>
+          </div>
+
+          <div class="hpm__field">
             <label class="hpm__label" [for]="fieldId('credential')">
-              {{ "harness.ai.providers.credentialLabel" | translate }}
+              {{ 'harness.ai.providers.credentialLabel' | translate }}
             </label>
             <input
               class="hpm__input"
@@ -456,29 +473,27 @@ let nextManagerId = 0;
               [id]="fieldId('credential')"
               data-testid="provider-form-credential"
               [value]="formCredential()"
-              [placeholder]="
-                'harness.ai.providers.credentialPlaceholder' | translate
-              "
+              [placeholder]="'harness.ai.providers.credentialPlaceholder' | translate"
               [attr.aria-describedby]="fieldHintId('credential')"
-              [attr.aria-invalid]="
-                showErrors() && errors().credential ? 'true' : null
-              "
+              [attr.aria-invalid]="showErrors() && errors().credential ? 'true' : null"
               (input)="formCredential.set($any($event.target).value)"
             />
             <p class="hpm__field-hint" [id]="fieldHintId('credential')">
               {{
                 (hasStoredCredential()
-                  ? "harness.ai.providers.credentialKeepHint"
-                  : "harness.ai.providers.credentialHint"
+                  ? 'harness.ai.providers.credentialKeepHint'
+                  : 'harness.ai.providers.credentialHint'
                 ) | translate
               }}
             </p>
             @if (showErrors() && errors().credential) {
               <p class="hpm__field-error" role="alert">
                 {{
-                  (errors().credential === "credential.required"
-                    ? "harness.ai.providers.credentialRequired"
-                    : "harness.ai.providers.invalidCredential"
+                  (errors().credential === 'credential.required'
+                    ? 'harness.ai.providers.credentialRequired'
+                    : errors().credential === 'credential.conflict'
+                      ? 'harness.ai.providers.credentialConflict'
+                      : 'harness.ai.providers.invalidCredential'
                   ) | translate
                 }}
               </p>
@@ -492,24 +507,15 @@ let nextManagerId = 0;
               data-testid="provider-form-enabled"
               (change)="formEnabled.set($any($event.target).checked)"
             />
-            <span>{{ "harness.ai.providers.enabledLabel" | translate }}</span>
+            <span>{{ 'harness.ai.providers.enabledLabel' | translate }}</span>
           </label>
 
           <div class="hpm__actions">
-            <button
-              type="submit"
-              class="hpm__button hpm__button--primary"
-              data-testid="provider-form-save"
-            >
-              {{ "harness.ai.providers.save" | translate }}
+            <button type="submit" class="hpm__button hpm__button--primary" data-testid="provider-form-save">
+              {{ 'harness.ai.providers.save' | translate }}
             </button>
-            <button
-              type="button"
-              class="hpm__button"
-              data-testid="provider-form-cancel"
-              (click)="cancel()"
-            >
-              {{ "harness.ai.providers.cancel" | translate }}
+            <button type="button" class="hpm__button" data-testid="provider-form-cancel" (click)="cancel()">
+              {{ 'harness.ai.providers.cancel' | translate }}
             </button>
           </div>
         </form>
@@ -517,7 +523,10 @@ let nextManagerId = 0;
 
       @if (!records().length) {
         <p class="hpm__empty" role="status" data-testid="provider-empty">
-          {{ "harness.ai.providers.emptyRecords" | translate }}
+          {{ 'harness.ai.providers.emptyRecords' | translate }}
+        </p>
+        <p class="hpm__field-hint" data-testid="provider-empty-hint">
+          {{ 'harness.ai.providers.emptyRecordsHint' | translate }}
         </p>
       } @else {
         <ul class="hpm__list" role="list" data-testid="provider-records">
@@ -529,28 +538,20 @@ let nextManagerId = 0;
                 <span class="hpm__badges">
                   @if (isDefault(record)) {
                     <span class="hpm__badge" data-state="default">
-                      {{ "harness.ai.providers.defaultBadge" | translate }}
+                      {{ 'harness.ai.providers.defaultBadge' | translate }}
                     </span>
                   }
-                  <span
-                    class="hpm__badge"
-                    [attr.data-state]="record.enabled ? 'enabled' : 'disabled'"
-                  >
+                  <span class="hpm__badge" [attr.data-state]="record.enabled ? 'enabled' : 'disabled'">
                     {{
-                      (record.enabled
-                        ? "harness.ai.providers.enabledBadge"
-                        : "harness.ai.providers.disabledBadge"
-                      ) | translate
+                      (record.enabled ? 'harness.ai.providers.enabledBadge' : 'harness.ai.providers.disabledBadge')
+                        | translate
                     }}
                   </span>
-                  <span
-                    class="hpm__badge"
-                    [attr.data-state]="record.hasCredential ? 'ok' : 'missing'"
-                  >
+                  <span class="hpm__badge" [attr.data-state]="record.hasCredential ? 'ok' : 'missing'">
                     {{
                       (record.hasCredential
-                        ? "harness.ai.providers.credentialConfigured"
-                        : "harness.ai.providers.credentialMissing"
+                        ? 'harness.ai.providers.credentialConfigured'
+                        : 'harness.ai.providers.credentialMissing'
                       ) | translate
                     }}
                   </span>
@@ -561,11 +562,8 @@ let nextManagerId = 0;
                 <code class="hpm__code">{{ record.baseUrl }}</code>
               </p>
               <p class="hpm__row-meta">
-                {{
-                  "harness.ai.providers.modelsCount"
-                    | translate: { count: record.models.length }
-                }}
-                · {{ "harness.ai.providers.defaultModel" | translate }}:
+                {{ 'harness.ai.providers.modelsCount' | translate: { count: record.models.length } }}
+                · {{ 'harness.ai.providers.defaultModel' | translate }}:
                 <code class="hpm__code">{{ record.defaultModel }}</code>
               </p>
 
@@ -578,10 +576,7 @@ let nextManagerId = 0;
                   (click)="runTest(record.id)"
                 >
                   {{
-                    (busyId() === record.id
-                      ? "harness.ai.providers.testing"
-                      : "harness.ai.providers.test"
-                    ) | translate
+                    (busyId() === record.id ? 'harness.ai.providers.testing' : 'harness.ai.providers.test') | translate
                   }}
                 </button>
                 <button
@@ -590,7 +585,7 @@ let nextManagerId = 0;
                   [attr.data-testid]="'provider-edit-' + record.id"
                   (click)="startEdit(record)"
                 >
-                  {{ "harness.ai.providers.edit" | translate }}
+                  {{ 'harness.ai.providers.edit' | translate }}
                 </button>
                 <button
                   type="button"
@@ -598,15 +593,12 @@ let nextManagerId = 0;
                   [attr.data-testid]="'provider-remove-' + record.id"
                   (click)="requestRemove(record.id)"
                 >
-                  {{ "harness.ai.providers.remove" | translate }}
+                  {{ 'harness.ai.providers.remove' | translate }}
                 </button>
 
                 <span class="hpm__default">
-                  <label
-                    class="hpm__label hpm__label--inline"
-                    [for]="defaultModelId(record.id)"
-                  >
-                    {{ "harness.ai.providers.defaultModel" | translate }}
+                  <label class="hpm__label hpm__label--inline" [for]="defaultModelId(record.id)">
+                    {{ 'harness.ai.providers.defaultModel' | translate }}
                   </label>
                   <select
                     class="hpm__input hpm__input--inline"
@@ -624,7 +616,7 @@ let nextManagerId = 0;
                     [attr.data-testid]="'provider-set-default-' + record.id"
                     (click)="setDefault(record, dm.value)"
                   >
-                    {{ "harness.ai.providers.setDefault" | translate }}
+                    {{ 'harness.ai.providers.setDefault' | translate }}
                   </button>
                 </span>
               </div>
@@ -639,17 +631,13 @@ let nextManagerId = 0;
                 >
                   @if (result.ok) {
                     {{
-                      "harness.ai.providers.testSuccess"
-                        | translate
-                          : { models: result.models ?? 0, latency: result.latencyMs }
+                      'harness.ai.providers.testSuccess'
+                        | translate: { models: result.models ?? 0, latency: result.latencyMs }
                     }}
                   } @else if (result.timedOut) {
-                    {{ "harness.ai.providers.testTimeout" | translate }}
+                    {{ 'harness.ai.providers.testTimeout' | translate }}
                   } @else {
-                    {{
-                      "harness.ai.providers.testFailure"
-                        | translate: { reason: result.reason || "—" }
-                    }}
+                    {{ 'harness.ai.providers.testFailure' | translate: { reason: result.reason || '—' } }}
                   }
                 </p>
               }
@@ -667,17 +655,11 @@ let nextManagerId = 0;
           [attr.aria-labelledby]="removalTitleId"
         >
           <h4 class="hpm__form-title" [id]="removalTitleId">
-            {{
-              "harness.ai.providers.removeTitle"
-                | translate: { provider: pending.providerId }
-            }}
+            {{ 'harness.ai.providers.removeTitle' | translate: { provider: pending.providerId } }}
           </h4>
           @if (pending.sessionsPinned.length) {
             <p>
-              {{
-                "harness.ai.providers.removePinned"
-                  | translate: { count: pending.sessionsPinned.length }
-              }}
+              {{ 'harness.ai.providers.removePinned' | translate: { count: pending.sessionsPinned.length } }}
             </p>
             <ul class="hpm__pinned" role="list">
               @for (session of pending.sessionsPinned; track session.sessionId) {
@@ -688,7 +670,7 @@ let nextManagerId = 0;
               }
             </ul>
           } @else {
-            <p>{{ "harness.ai.providers.removeNoPinned" | translate }}</p>
+            <p>{{ 'harness.ai.providers.removeNoPinned' | translate }}</p>
           }
           <div class="hpm__actions">
             <button
@@ -697,15 +679,10 @@ let nextManagerId = 0;
               data-testid="provider-remove-confirm-button"
               (click)="confirmRemove()"
             >
-              {{ "harness.ai.providers.removeConfirm" | translate }}
+              {{ 'harness.ai.providers.removeConfirm' | translate }}
             </button>
-            <button
-              type="button"
-              class="hpm__button"
-              data-testid="provider-remove-cancel"
-              (click)="cancelRemoval()"
-            >
-              {{ "harness.ai.providers.removeKeep" | translate }}
+            <button type="button" class="hpm__button" data-testid="provider-remove-cancel" (click)="cancelRemoval()">
+              {{ 'harness.ai.providers.removeKeep' | translate }}
             </button>
           </div>
         </section>
@@ -795,7 +772,7 @@ let nextManagerId = 0;
         outline: 2px solid var(--dcf-alias-border-focus, Highlight);
         outline-offset: 2px;
       }
-      .hpm__input[aria-invalid="true"] {
+      .hpm__input[aria-invalid='true'] {
         border-color: var(--dcf-alias-state-danger-strong, #b91c1c);
       }
       .hpm__field-error,
@@ -808,6 +785,14 @@ let nextManagerId = 0;
         padding: var(--dcf-alias-space-2, 0.5rem) var(--dcf-alias-space-3, 0.75rem);
         border-radius: var(--dcf-alias-radius-md, 0.625rem);
         background: var(--dcf-alias-danger-soft, color-mix(in srgb, CanvasText 8%, transparent));
+      }
+      .hpm__success {
+        margin: 0;
+        padding: var(--dcf-alias-space-2, 0.5rem) var(--dcf-alias-space-3, 0.75rem);
+        border-radius: var(--dcf-alias-radius-md, 0.625rem);
+        color: var(--dcf-alias-state-success-strong, #15803d);
+        background: var(--dcf-alias-success-soft, color-mix(in srgb, Highlight 12%, transparent));
+        font-size: 0.78rem;
       }
       .hpm__button {
         min-height: 2rem;
@@ -893,12 +878,12 @@ let nextManagerId = 0;
         text-transform: uppercase;
         letter-spacing: 0.04em;
       }
-      .hpm__badge[data-state="default"] {
+      .hpm__badge[data-state='default'] {
         border-color: var(--dcf-alias-success-border, color-mix(in srgb, Highlight 45%, transparent));
         background: var(--dcf-alias-success-soft, color-mix(in srgb, Highlight 14%, transparent));
       }
-      .hpm__badge[data-state="missing"],
-      .hpm__badge[data-state="disabled"] {
+      .hpm__badge[data-state='missing'],
+      .hpm__badge[data-state='disabled'] {
         color: var(--dcf-alias-text-tertiary, color-mix(in srgb, CanvasText 55%, Canvas));
       }
       .hpm__row-actions {
@@ -923,10 +908,10 @@ let nextManagerId = 0;
         font-size: 0.75rem;
         font-weight: 600;
       }
-      .hpm__test[data-state="ok"] {
+      .hpm__test[data-state='ok'] {
         color: var(--dcf-alias-state-success-strong, #15803d);
       }
-      .hpm__test[data-state="error"] {
+      .hpm__test[data-state='error'] {
         color: var(--dcf-alias-state-danger-strong, #b91c1c);
       }
       .hpm__confirm {
@@ -946,7 +931,7 @@ let nextManagerId = 0;
     `,
   ],
 })
-export class HarnessProviderManagerComponent {
+export class HarnessProviderManagerComponent implements OnInit {
   private readonly uid = `harness-provider-manager-${nextManagerId++}`;
   readonly headingId = `${this.uid}-title`;
   readonly removalTitleId = `${this.uid}-removal`;
@@ -956,9 +941,7 @@ export class HarnessProviderManagerComponent {
   /** Current default provider/model, used to badge a row as default. */
   readonly defaultSelection = input<HarnessProviderDefault | null>(null);
   /** Secret-safe connection-test outcomes keyed by provider id. */
-  readonly testResults = input<
-    Readonly<Record<string, HarnessProviderConnectionTestResult>>
-  >({});
+  readonly testResults = input<Readonly<Record<string, HarnessProviderConnectionTestResult>>>({});
   /** Provider id whose Test action is in flight; disables that Test button. */
   readonly busyId = input<string | null>(null);
   /** Pending removal confirmation (with pinned sessions) or `null`. */
@@ -971,6 +954,12 @@ export class HarnessProviderManagerComponent {
    * `hasStoredCredential`.
    */
   readonly requireCredential = input(true);
+  /** Host-published success message; clears the open form when it changes. */
+  readonly successMessage = input<string | null>(null);
+  /** Whether {@link ngOnInit} opens the add form automatically. */
+  readonly autoOpen = input(false);
+  /** Optional fields pre-filled into the add form when it opens. */
+  readonly initialDraft = input<Partial<HarnessProviderDraft> | null>(null);
 
   /** Emits a valid create draft when the add form submits. */
   readonly create = output<HarnessProviderWriteRequest>();
@@ -995,51 +984,44 @@ export class HarnessProviderManagerComponent {
   /** Id of the provider being edited, or `null` when not editing. */
   readonly editingId = signal<string | null>(null);
   /** Raw provider-id input value. */
-  readonly formId = signal("");
+  readonly formId = signal('');
   /** Raw label input value. */
-  readonly formLabel = signal("");
+  readonly formLabel = signal('');
   /** Raw base-URL input value. */
-  readonly formBaseUrl = signal("");
+  readonly formBaseUrl = signal('');
   /** Raw comma-/newline-separated model text. */
-  readonly formModels = signal("");
+  readonly formModels = signal('');
   /** Selected default model id. */
-  readonly formDefaultModel = signal("");
+  readonly formDefaultModel = signal('');
   /** Enabled toggle state. */
   readonly formEnabled = signal(true);
   /** Raw credential-reference input value (never key material). */
-  readonly formCredential = signal("");
+  readonly formCredential = signal('');
+  /** Raw provider API key input; sent once and cleared after a reset. */
+  readonly formApiKey = signal('');
   /** Whether the form has been submitted, gating inline error display. */
   readonly submitted = signal(false);
 
   /** `true` when either the add or edit form is open. */
-  readonly formOpen = computed(
-    () => this.adding() || this.editingId() !== null,
-  );
+  readonly formOpen = computed(() => this.adding() || this.editingId() !== null);
   /** Current form mode: `"add"` or `"edit"`. */
-  readonly formMode = computed<"add" | "edit">(() =>
-    this.adding() ? "add" : "edit",
-  );
+  readonly formMode = computed<'add' | 'edit'>(() => (this.adding() ? 'add' : 'edit'));
   /** Model ids parsed from {@link formModels}. */
   readonly parsedModels = computed(() => parseProviderModels(this.formModels()));
   /** The record being edited, or `null`. */
-  readonly editingRecord = computed(
-    () => this.records().find((record) => record.id === this.editingId()) ?? null,
-  );
+  readonly editingRecord = computed(() => this.records().find((record) => record.id === this.editingId()) ?? null);
   /** Whether the provider being edited already has a stored credential. */
-  readonly hasStoredCredential = computed(
-    () => this.editingRecord()?.hasCredential ?? false,
-  );
+  readonly hasStoredCredential = computed(() => this.editingRecord()?.hasCredential ?? false);
   /** The draft assembled from the current form values. */
   readonly draft = computed<HarnessProviderDraft>(() => ({
-    id: this.adding()
-      ? this.formId().trim() || slugifyProviderId(this.formLabel())
-      : (this.editingId() ?? ""),
+    id: this.adding() ? this.formId().trim() || slugifyProviderId(this.formLabel()) : (this.editingId() ?? ''),
     label: this.formLabel().trim(),
     baseUrl: this.formBaseUrl().trim(),
     models: this.parsedModels(),
     defaultModel: this.formDefaultModel().trim() || undefined,
     enabled: this.formEnabled(),
     credentialRef: this.formCredential().trim() || undefined,
+    apiKey: this.formApiKey().trim() || undefined,
   }));
   /** Ids available for the duplicate check (excludes the edited provider). */
   readonly existingIds = computed(() => {
@@ -1054,24 +1036,62 @@ export class HarnessProviderManagerComponent {
       existingIds: this.existingIds(),
       requireCredential: this.requireCredential(),
       hasStoredCredential: this.hasStoredCredential(),
-    }),
+    })
   );
   /** Whether inline field errors are shown (after first submit). */
   readonly showErrors = computed(() => this.submitted());
   /** Whether the current {@link draft} has any validation error. */
-  readonly hasErrors = computed(
-    () => Object.keys(this.errors()).length > 0,
-  );
+  readonly hasErrors = computed(() => Object.keys(this.errors()).length > 0);
 
   /**
-   * @description Open the add form on a blank draft.
+   * @description Reset the open form after the host publishes a success.
+   * @summary Watches {@link successMessage}; while the form is open and a
+   * success message is present, the draft is cleared in an untracked update.
+   * @method
+   */
+  constructor() {
+    effect(() => {
+      if (this.successMessage() && this.formOpen()) {
+        untracked(() => this.resetForm());
+      }
+    });
+  }
+
+  /**
+   * @description Angular lifecycle hook that optionally opens the add form.
+   * @summary When {@link autoOpen} is `true` and no form is open, starts the
+   * add flow pre-filled from {@link initialDraft}.
    * @returns {void}
    * @method
    * @memberOf HarnessProviderManagerComponent
    */
-  startAdd(): void {
+  ngOnInit(): void {
+    if (this.autoOpen() && !this.formOpen()) {
+      this.startAdd(this.initialDraft() ?? undefined);
+    }
+  }
+
+  /**
+   * @description Open the add form on a blank draft, optionally pre-filled.
+   * @summary Resets any prior draft, switches to add mode, and copies the
+   * supplied preset fields into the form signals; fields omitted from the
+   * preset keep their reset defaults.
+   * @param {Partial<HarnessProviderDraft>} [preset] - optional values to seed
+   * the add form.
+   * @returns {void}
+   * @method
+   * @memberOf HarnessProviderManagerComponent
+   */
+  startAdd(preset?: Partial<HarnessProviderDraft>): void {
     this.resetForm();
     this.adding.set(true);
+    if (!preset) return;
+    if (preset.id) this.formId.set(preset.id);
+    if (preset.label) this.formLabel.set(preset.label);
+    if (preset.baseUrl) this.formBaseUrl.set(preset.baseUrl);
+    if (preset.models?.length) this.formModels.set(preset.models.join(', '));
+    if (preset.defaultModel) this.formDefaultModel.set(preset.defaultModel);
+    if (preset.enabled !== undefined) this.formEnabled.set(preset.enabled);
   }
 
   /**
@@ -1087,7 +1107,7 @@ export class HarnessProviderManagerComponent {
     this.formId.set(record.id);
     this.formLabel.set(record.label);
     this.formBaseUrl.set(record.baseUrl);
-    this.formModels.set(record.models.join(", "));
+    this.formModels.set(record.models.join(', '));
     this.formDefaultModel.set(record.defaultModel);
     this.formEnabled.set(record.enabled);
   }
@@ -1108,7 +1128,8 @@ export class HarnessProviderManagerComponent {
    * @summary Prevents the native submit, marks the form submitted so inline
    * errors appear, and returns without emitting while {@link hasErrors} is set.
    * A valid draft emits {@link create} in add mode or {@link update} in edit
-   * mode, after which the form resets.
+   * mode; the form stays open with its values so a save error can be surfaced
+   * inline, and resets when the host publishes a success message.
    * @param {Event} event - the form submit event.
    * @returns {void}
    * @method
@@ -1127,9 +1148,8 @@ export class HarnessProviderManagerComponent {
         models: [...draft.models],
         ...(draft.defaultModel ? { defaultModel: draft.defaultModel } : {}),
         enabled: draft.enabled,
-        ...(draft.credentialRef
-          ? { credentialRef: draft.credentialRef }
-          : {}),
+        ...(draft.credentialRef ? { credentialRef: draft.credentialRef } : {}),
+        ...(draft.apiKey ? { apiKey: draft.apiKey } : {}),
       });
     } else {
       const id = this.editingId();
@@ -1142,13 +1162,11 @@ export class HarnessProviderManagerComponent {
           models: [...draft.models],
           ...(draft.defaultModel ? { defaultModel: draft.defaultModel } : {}),
           enabled: draft.enabled,
-          ...(draft.credentialRef
-            ? { credentialRef: draft.credentialRef }
-            : {}),
+          ...(draft.credentialRef ? { credentialRef: draft.credentialRef } : {}),
+          ...(draft.apiKey ? { apiKey: draft.apiKey } : {}),
         },
       });
     }
-    this.resetForm();
   }
 
   /**
@@ -1262,21 +1280,27 @@ export class HarnessProviderManagerComponent {
    * @memberOf HarnessProviderManagerComponent
    */
   idErrorKey(error: string | undefined): string {
-    if (error === "id.duplicate") return "harness.ai.providers.duplicateId";
-    if (error === "id.invalid") return "harness.ai.providers.invalidId";
-    return "harness.ai.providers.required";
+    if (error === 'id.duplicate') return 'harness.ai.providers.duplicateId';
+    if (error === 'id.invalid') return 'harness.ai.providers.invalidId';
+    return 'harness.ai.providers.required';
   }
 
+  /**
+   * @description Clear every form signal and close the add/edit form.
+   * @returns {void}
+   * @method
+   */
   private resetForm(): void {
     this.adding.set(false);
     this.editingId.set(null);
-    this.formId.set("");
-    this.formLabel.set("");
-    this.formBaseUrl.set("");
-    this.formModels.set("");
-    this.formDefaultModel.set("");
+    this.formId.set('');
+    this.formLabel.set('');
+    this.formBaseUrl.set('');
+    this.formModels.set('');
+    this.formDefaultModel.set('');
     this.formEnabled.set(true);
-    this.formCredential.set("");
+    this.formCredential.set('');
+    this.formApiKey.set('');
     this.submitted.set(false);
   }
 }
