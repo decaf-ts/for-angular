@@ -108,7 +108,6 @@ const CROSS_ENTRY_SPECIFIERS: Record<string, string[]> = {
   './files': ['@decaf-ts/for-angular/agent'],
   './harness-ui': [
     '@decaf-ts/for-angular/agent',
-    '@decaf-ts/for-angular/code-editor',
     '@decaf-ts/for-angular/kanban',
     '@decaf-ts/for-angular/terminal',
   ],
