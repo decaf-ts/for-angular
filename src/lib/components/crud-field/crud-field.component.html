@@ -21,11 +21,11 @@
                    Locked by rich-content-channel.contract.spec.ts -->
               @if (type !== 'checkbox') {
                 <ion-text
-                  [class.dcf-empty]="!value?.length"
+                  [class.dcf-empty]="!hasDisplayValue"
                   [ngx-decaf-tooltip]="
-                    maxContentLength > 0 && value?.length
+                    maxContentLength > 0 && hasDisplayValue
                       ? {
-                          text: value,
+                          text: displayValue,
                           truncate: true,
                           limit: maxContentLength,
                           position: 'over',
@@ -35,8 +35,8 @@
                   [innerHTML]="
                     type === 'password'
                       ? '********'
-                      : value?.length
-                        ? value
+                      : hasDisplayValue
+                        ? displayValue
                         : '-'
                   "
                 />
@@ -47,7 +47,7 @@
                 >
                   <ion-text
                     [color]="!value ? 'danger' : 'primary'"
-                    [innerHTML]="value"
+                    [innerHTML]="displayValue"
                   />
                 </ion-badge>
               }

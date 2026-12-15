@@ -46,7 +46,7 @@ describe('[SECURITY-CONTRACT] R2-5 rich-content [innerHTML] channel', () => {
     },
     {
       file: 'crud-field/crud-field.component.html',
-      bindings: [/\[innerHTML\]="value"/, /\? value/],
+      bindings: [/\[innerHTML\]="displayValue"/, /\? displayValue/],
     },
     {
       file: 'list-item/list-item.component.html',

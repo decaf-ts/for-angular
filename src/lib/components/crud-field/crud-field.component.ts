@@ -221,15 +221,15 @@ export class CrudFieldComponent extends NgxFormFieldDirective implements OnInit,
 
   /**
    * @description The initial value of the field.
-   * @summary Sets the initial value of the form field. This can be a string, number, or Date
-   * depending on the field type. For select fields, this should match one of the option values.
+   * @summary Sets the initial value of the form field. This can be a string, number, boolean,
+   * Date, or array depending on the field type. For select fields, this should match one of the option values.
    *
-   * @type {string | number | Date}
+   * @type {string | number | boolean | Date | string[] | number[] | boolean[] | Date[]}
    * @default ''
    * @memberOf CrudFieldComponent
    */
   @Input()
-  override value: string | number | Date | string[] = '';
+  override value: string | number | boolean | Date | string[] | number[] | boolean[] | Date[] = '';
 
   /**
    * @description Whether the field is disabled.
@@ -757,7 +757,7 @@ export class CrudFieldComponent extends NgxFormFieldDirective implements OnInit,
         if (!this.parentForm) this.parentForm = this.formGroup.parent as FormArray;
         this.formControl = (this.formGroup as FormGroup).get(this.name) as FormControl;
       }
-      if (HTML5InputTypes.SELECT === this.type && !this.value) {
+      if (!this.isReadOnlyOperation && HTML5InputTypes.SELECT === this.type && !this.value) {
         if (this.options?.length) {
           const selected = this.options.find((o) => o['selected']);
           // this.parseSelectLabel();
@@ -776,14 +776,16 @@ export class CrudFieldComponent extends NgxFormFieldDirective implements OnInit,
         if (this.labelPlacement === 'floating') {
           this.labelPlacement = 'end';
         }
-        // checkbox group: value is always an array, seeded from checked options when not provided
-        if (this.options?.length && !Array.isArray(this.value)) {
-          const current = this.formControl?.value;
-          this.value = Array.isArray(current)
-            ? current
-            : (this.options as CheckboxOption[]).filter((o) => o.checked).map((o) => o.value as string);
+        if (!this.isReadOnlyOperation) {
+          // checkbox group: value is always an array, seeded from checked options when not provided
+          if (this.options?.length && !Array.isArray(this.value)) {
+            const current = this.formControl?.value;
+            this.value = Array.isArray(current)
+              ? current
+              : (this.options as CheckboxOption[]).filter((o) => o.checked).map((o) => o.value as string);
+          }
+          this.setValue(this.value);
         }
-        this.setValue(this.value);
       }
     }
 
@@ -800,7 +802,7 @@ export class CrudFieldComponent extends NgxFormFieldDirective implements OnInit,
    * @memberOf CrudFieldComponent
    */
   async ngAfterViewInit(): Promise<void> {
-    if (this.type === HTML5InputTypes.RADIO && this.formGroup) {
+    if (!this.isReadOnlyOperation && this.type === HTML5InputTypes.RADIO && this.formGroup) {
       if (typeof this.options === 'function') {
         this.options = await (this.options as FunctionLike)();
       }
@@ -815,10 +817,31 @@ export class CrudFieldComponent extends NgxFormFieldDirective implements OnInit,
       }
       this.setValue(this.value);
     }
-    if (this.readonly) {
-      this.value = `${this.value ?? ''}`;
-      this.changeDetectorRef.detectChanges();
-    }
+  }
+
+  /**
+   * @description Formats the raw model value for read-only rendering.
+   * @summary Read-only display relies on string operations (`length`, `innerHTML`),
+   * but the model value must keep its declared type: a `readonly` field on an
+   * update form still belongs to the FormGroup, so coercing it to a string makes
+   * booleans, numbers and dates fail their `type` validators and blocks submit.
+   * @return {string} The display-safe representation of the field value.
+   * @memberOf CrudFieldComponent
+   */
+  get displayValue(): string {
+    const value = this.value;
+    return value === undefined || value === null ? '' : `${value}`;
+  }
+
+  /**
+   * @description Whether the read-only rendering has a value to display.
+   * @summary Mirrors the previous `value?.length` emptiness check without
+   * assuming the value is a string (numbers/booleans have no `length`).
+   * @return {boolean} True when the field has a non-empty display value.
+   * @memberOf CrudFieldComponent
+   */
+  get hasDisplayValue(): boolean {
+    return this.displayValue.length > 0;
   }
 
   /**
@@ -907,7 +930,7 @@ export class CrudFieldComponent extends NgxFormFieldDirective implements OnInit,
     this.options = await Promise.all(translateOptions);
     if (this.type !== HTML5InputTypes.SELECT) return this.options as CrudFieldOption[];
 
-    if (this.options.length === 0 && !this.required) {
+    if (!this.isReadOnlyOperation && this.options.length === 0 && !this.required) {
       this.value = '';
     }
     const options = (

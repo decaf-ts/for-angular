@@ -246,11 +246,11 @@ export abstract class NgxFormFieldDirective
 
   /**
    * @description Current value of the field.
-   * @summary Can be a string, number, date, or array of strings for multi-select fields.
-   * @type {string | number | Date | string[]}
+   * @summary Can be a string, number, boolean, date, or array of values for multi-select fields.
+   * @type {string | number | boolean | Date | string[] | number[] | boolean[] | Date[]}
    * @public
    */
-  override value!: string | number | Date | string[];
+  override value!: string | number | boolean | Date | string[] | number[] | boolean[] | Date[];
 
   /**
    * @description Whether the field supports multiple values.
@@ -499,8 +499,8 @@ export abstract class NgxFormFieldDirective
   }
 
   getValue(): unknown {
-    const value = this.formControl?.value || this.formGroup?.get(this.name)?.value;
-    if (value) {
+    const value = this.formControl?.value ?? this.formGroup?.get(this.name)?.value;
+    if (value !== undefined && value !== null) {
       this.value = value;
     }
     return value;
@@ -519,7 +519,7 @@ export abstract class NgxFormFieldDirective
       this.formControl.setValue(value);
       this.formControl.updateValueAndValidity();
     }
-    this.value = value as string | number | Date | string[];
+    this.value = value as string | number | boolean | Date | string[] | number[] | boolean[] | Date[];
     // keep the (manually rendered) select label in sync on programmatic value changes,
     // otherwise a reset leaves the previously selected option text stale in the shadow DOM
     if (this.type === HTML5InputTypes.SELECT) {

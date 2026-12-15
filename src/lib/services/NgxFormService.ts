@@ -991,17 +991,23 @@ export class NgxFormService {
   static fromProps(props: FieldProperties, updateMode: FieldUpdateMode = 'change'): FormControl {
     const validators = this.validatorsFromProps(props);
     const composed = validators.length ? Validators.compose(validators) : null;
-    const value = props.value
-      ? props.type === HTML5InputTypes.CHECKBOX
-        ? Array.isArray(props.value)
-          ? props.value
-          : undefined
-        : props.type === HTML5InputTypes.DATE
-          ? !isValidDate(parseDate(props.format as string, props.value as string))
-            ? undefined
-            : props.value
-          : (props.value as KeyValue)
-      : undefined;
+    // Never use truthiness here: `false`, `0` and `''` are valid model values.
+    // Coercing them to `undefined` mutates the model type and makes typed
+    // validators (e.g. required on a number/boolean field) fail or skip.
+    const rawValue = props.value;
+    let value: unknown = undefined;
+    if (rawValue !== undefined && rawValue !== null) {
+      if (props.type === HTML5InputTypes.CHECKBOX) {
+        // checkbox groups (with options) are multi-value arrays; a scalar
+        // checkbox keeps its boolean so the control stays typed.
+        const isGroup = Array.isArray(props.options) || typeof props.options === 'function';
+        value = isGroup ? (Array.isArray(rawValue) ? rawValue : undefined) : rawValue;
+      } else if (props.type === HTML5InputTypes.DATE) {
+        value = !isValidDate(parseDate(props.format as string, rawValue as string)) ? undefined : rawValue;
+      } else {
+        value = rawValue as KeyValue;
+      }
+    }
     return new FormControl(
       {
         value,

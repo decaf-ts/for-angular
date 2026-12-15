@@ -520,6 +520,275 @@ describe('CrudFieldComponent', () => {
     }
   });
 
+  it('should keep readonly values typed instead of coercing them to strings', async () => {
+    component.type = 'checkbox';
+    component.label = 'Readonly Checkbox';
+    component.readonly = true;
+    component.required = true;
+    // models with boolean fields hand typed values to this input at runtime
+    component.value = false;
+    component.formControl = new FormControl(false, NgxFormService['validatorsFromProps'](component as any));
+    component.formGroup = new FormGroup({
+      [component.name]: component.formControl,
+    });
+
+    fixture.detectChanges();
+    await component.ngOnInit();
+    await component.ngAfterViewInit();
+    fixture.detectChanges();
+
+    expect(component.value).toBe(false);
+    expect(component.formControl.value).toBe(false);
+    expect(component.formControl.hasError('required')).toBe(false);
+    expect(component.formControl.valid).toBe(true);
+  });
+
+  const readonlyDisplayCases: {
+    label: string;
+    type: string;
+    value: CrudFieldComponent['value'];
+    expectedText: string;
+    options?: { value: string; text: string }[];
+  }[] = [
+    { label: 'text', type: 'text', value: 'hello', expectedText: 'hello' },
+    { label: 'textarea', type: 'textarea', value: 'multi line', expectedText: 'multi line' },
+    { label: 'number zero', type: 'number', value: 0, expectedText: '0' },
+    { label: 'number', type: 'number', value: 42, expectedText: '42' },
+    { label: 'boolean false', type: 'checkbox', value: false, expectedText: 'false' },
+    { label: 'boolean true', type: 'checkbox', value: true, expectedText: 'true' },
+    {
+      label: 'radio',
+      type: 'radio',
+      value: 'opt2',
+      expectedText: 'opt2',
+      options: [
+        { value: 'opt1', text: 'One' },
+        { value: 'opt2', text: 'Two' },
+      ],
+    },
+    {
+      label: 'select',
+      type: 'select',
+      value: 'opt2',
+      expectedText: 'opt2',
+      options: [
+        { value: 'opt1', text: 'One' },
+        { value: 'opt2', text: 'Two' },
+      ],
+    },
+    { label: 'date', type: 'date', value: '2025-01-31', expectedText: '2025-01-31' },
+    { label: 'email', type: 'email', value: 'user@example.com', expectedText: 'user@example.com' },
+    { label: 'password', type: 'password', value: 'secret', expectedText: '********' },
+  ];
+
+  readonlyDisplayCases.forEach(({ label, type, value, expectedText, options }) => {
+    it(`should render and preserve readonly ${label} values without type mutation`, async () => {
+      component.type = type as CrudFieldComponent['type'];
+      component.label = `Readonly ${label}`;
+      component.readonly = true;
+      component.options = options as CrudFieldComponent['options'];
+      component.value = value;
+      component.formControl = new FormControl(value);
+      component.formGroup = new FormGroup({
+        [component.name]: component.formControl,
+      });
+
+      fixture.detectChanges();
+      await component.ngOnInit();
+      await component.ngAfterViewInit();
+      fixture.detectChanges();
+
+      const text = fixture.nativeElement.querySelector('ion-text');
+      expect((text?.textContent || '').trim()).toBe(expectedText);
+      expect(Object.is(component.value, value)).toBe(true);
+      expect(Object.is(component.formControl.value, value)).toBe(true);
+    });
+  });
+
+  const readonlyValidationCases: {
+    label: string;
+    props: Record<string, unknown>;
+    value: CrudFieldComponent['value'];
+    expectedText: string;
+  }[] = [
+    {
+      label: 'required boolean false',
+      props: { type: 'checkbox', required: true },
+      value: false,
+      expectedText: 'false',
+    },
+    {
+      label: 'required number zero with min',
+      props: { type: 'number', required: true, min: 0 },
+      value: 0,
+      expectedText: '0',
+    },
+    {
+      label: 'pattern/string validations',
+      props: { type: 'text', required: true, minlength: 2, maxlength: 5, pattern: '^[A-Z]+$' },
+      value: 'ABC',
+      expectedText: 'ABC',
+    },
+    {
+      label: 'email validation',
+      props: { type: 'email', required: true },
+      value: 'user@example.com',
+      expectedText: 'user@example.com',
+    },
+    {
+      label: 'date validation',
+      props: { type: 'date', required: true, format: 'yyyy-MM-dd' },
+      value: '2025-01-31',
+      expectedText: '2025-01-31',
+    },
+    {
+      label: 'select validation',
+      props: {
+        type: 'select',
+        required: true,
+        options: [
+          { value: 'opt1', text: 'One' },
+          { value: 'opt2', text: 'Two' },
+        ],
+      },
+      value: 'opt2',
+      expectedText: 'opt2',
+    },
+    {
+      label: 'radio validation',
+      props: {
+        type: 'radio',
+        required: true,
+        options: [
+          { value: 'opt1', text: 'One' },
+          { value: 'opt2', text: 'Two' },
+        ],
+      },
+      value: 'opt2',
+      expectedText: 'opt2',
+    },
+    {
+      label: 'checkbox group validation',
+      props: {
+        type: 'checkbox',
+        required: true,
+        options: [
+          { value: 'opt1', text: 'One' },
+          { value: 'opt2', text: 'Two' },
+        ],
+      },
+      value: ['opt1'],
+      expectedText: 'opt1',
+    },
+  ];
+
+  readonlyValidationCases.forEach(({ label, props, value, expectedText }) => {
+    it(`should preserve typed values and validators for readonly ${label}`, async () => {
+      Object.assign(component, {
+        label: `Readonly ${label}`,
+        readonly: true,
+        ...props,
+      });
+      component.value = value;
+      const fieldProps = {
+        name: component.name,
+        readonly: true,
+        ...props,
+        value,
+      } as any;
+      const control = NgxFormService.fromProps(fieldProps);
+      expect(Object.is(control.value, value)).toBe(true);
+      expect(control.valid).toBe(true);
+
+      component.formControl = control;
+      component.formGroup = new FormGroup({
+        [component.name]: control,
+      });
+
+      fixture.detectChanges();
+      await component.ngOnInit();
+      await component.ngAfterViewInit();
+      fixture.detectChanges();
+
+      expect(Object.is(component.value, value)).toBe(true);
+      expect(Object.is(component.formControl.value, value)).toBe(true);
+      expect(component.formControl.valid).toBe(true);
+      const text = fixture.nativeElement.querySelector('ion-text');
+      expect((text?.textContent || '').trim()).toBe(expectedText);
+    });
+  });
+
+  it('should keep readonly validation errors without mutating typed values', async () => {
+    component.type = 'number';
+    component.label = 'Readonly min';
+    component.readonly = true;
+    component.required = true;
+    component.min = 1;
+    component.value = 0;
+    const control = NgxFormService.fromProps({
+      name: component.name,
+      type: 'number',
+      required: true,
+      min: 1,
+      readonly: true,
+      value: 0,
+    } as any);
+    expect(control.value).toBe(0);
+    expect(control.hasError('min')).toBe(true);
+
+    component.formControl = control;
+    component.formGroup = new FormGroup({
+      [component.name]: control,
+    });
+
+    fixture.detectChanges();
+    await component.ngOnInit();
+    await component.ngAfterViewInit();
+    fixture.detectChanges();
+
+    expect(component.value).toBe(0);
+    expect(component.formControl.value).toBe(0);
+    expect(component.formControl.hasError('min')).toBe(true);
+  });
+
+  it('should not auto-select defaults for readonly select or radio fields', async () => {
+    component.type = 'select';
+    component.label = 'Readonly select';
+    component.readonly = true;
+    component.value = '';
+    component.options = [
+      { value: 'opt1', text: 'One' },
+      { value: 'opt2', text: 'Two' },
+    ];
+    component.formControl = new FormControl('');
+    component.formGroup = new FormGroup({
+      [component.name]: component.formControl,
+    });
+
+    fixture.detectChanges();
+    await component.ngOnInit();
+    await component.ngAfterViewInit();
+    fixture.detectChanges();
+
+    expect(component.value).toBe('');
+    expect(component.formControl.value).toBe('');
+
+    component.type = 'radio';
+    component.label = 'Readonly radio';
+    component.value = '';
+    component.formControl = new FormControl('');
+    component.formGroup = new FormGroup({
+      [component.name]: component.formControl,
+    });
+    fixture.detectChanges();
+    await component.ngOnInit();
+    await component.ngAfterViewInit();
+    fixture.detectChanges();
+
+    expect(component.value).toBe('');
+    expect(component.formControl.value).toBe('');
+  });
+
   it('should handle disabled attribute correctly', () => {
     component.label = 'Disabled Field';
     component.value = '';
