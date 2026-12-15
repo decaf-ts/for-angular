@@ -785,6 +785,54 @@ export function clearMetadata(decoratorKey: string, metadataKey?: string) {
 }
 
 /**
+ * @description Deep-merges the source metadata into the target constructor.
+ * @summary Ported from the upstream model builder: after a rebuild whose generated class name
+ * matches the input model class, the builder's fresh `properties`, `validation` and `ui`
+ * buckets merge into the registered source class, which keeps the registered model (and its
+ * repository/database decorators) while absorbing the rebuilt attributes, validation and UI
+ * configuration.
+ *
+ * @function mergeModelMetadata
+ * @memberOf module:lib/components/builders/model/theme
+ * @param {Constructor} source - The updated (generated) constructor.
+ * @param {Constructor} target - The initial (input) constructor receiving the merge.
+ * @return {void}
+ */
+export function mergeModelMetadata(source: Constructor, target: Constructor): void {
+  const merge = (current: unknown, next: unknown): unknown => {
+    if (
+      !current ||
+      !next ||
+      typeof current !== 'object' ||
+      typeof next !== 'object' ||
+      Array.isArray(current) ||
+      Array.isArray(next)
+    ) {
+      return Array.isArray(next) ? [...next] : next;
+    }
+
+    const result = { ...(current as Record<string, unknown>) };
+    for (const [key, value] of Object.entries(next as Record<string, unknown>)) {
+      result[key] =
+        value && typeof value === 'object' && !Array.isArray(value)
+          ? merge(result[key], value)
+          : Array.isArray(value)
+            ? [...value]
+            : value;
+    }
+    return result;
+  };
+
+  // Keep the registered model class (and its repository/database decorators),
+  // while bringing across the builder's attributes, validation, and UI config.
+  for (const key of ['properties', 'validation', 'ui']) {
+    const sourceValue = Metadata.get(source, key);
+    if (sourceValue === undefined) continue;
+    Metadata.set(target, key, merge(Metadata.get(target, key), sourceValue));
+  }
+}
+
+/**
  * @description Resolves the effective `uielement` tag of a property.
  * @summary The `custom` entry defers to the free-form tag, falling back to a raw input.
  *

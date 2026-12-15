@@ -11,7 +11,7 @@
  */
 
 import { NgClass } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, input, output, signal, untracked } from '@angular/core';
 import { pk } from '@decaf-ts/core';
 import { DBKeys, OperationKeys } from '@decaf-ts/db-decorators';
 import type { ModelConstructor } from '@decaf-ts/decorator-validation';
@@ -74,6 +74,7 @@ import {
   RENDER_COMPONENTS,
   clearMetadata,
   makeProperty,
+  mergeModelMetadata,
   modelBuilderTheme,
   parseOptions,
   resolveInputType,
@@ -165,10 +166,42 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
   readonly blacklist = input<ModelBuilderBlacklistKey[]>([]);
 
   /**
+   * @description External model class the editor loads its configuration from.
+   * @summary When set, the builder populates the model settings and every property from the
+   * class metadata; the constructor takes priority over {@link DcfModelBuilderComponent.inputModel}.
+   */
+  readonly inputModelConstructor = input<Constructor<Model> | undefined>(undefined);
+
+  /**
+   * @description External model instance the editor loads its configuration from.
+   * @summary Used when no {@link DcfModelBuilderComponent.inputModelConstructor} is set; the
+   * same instance is not re-loaded (user edits survive), a NEW instance replaces the editor.
+   */
+  readonly inputModel = input<Model | null>(null);
+
+  /**
    * @description Emits the structured model identifier after a successful build.
    * @summary The payload contains the trimmed model name as `{ model }`.
    */
   readonly structuredOutputChange = output<Record<string, unknown>>();
+
+  constructor() {
+    super();
+    // Load-on-input: the external constructor wins over the instance; the instance is only
+    // loaded when its identity changes so restoring the SAME model object never wipes the
+    // user's edits (upstream effect guard).
+    effect(() => {
+      const ctor = this.inputModelConstructor();
+      if (ctor) {
+        this.loadInputModel(ctor);
+        return;
+      }
+      const model = this.inputModel();
+      if (model === untracked(() => this.builtModel())) return;
+      this.builtModel.set(model ?? null);
+      if (model) this.loadInputModel(model);
+    });
+  }
 
   /**
    * @description Model-level configuration currently edited by the builder.
@@ -995,6 +1028,17 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
       this.previousPropertyNames = [];
 
       const ModelClass = builder.build();
+
+      // merge the rebuilt metadata into the source model class when the names match, so the
+      // registered class (and its repositories) absorb the builder's fresh configuration
+      const inputCtor = this.inputModelConstructor();
+      const inputInstance = untracked(() => this.inputModel());
+      if (inputCtor && inputCtor.name === (ModelClass as Constructor).name) {
+        mergeModelMetadata(ModelClass as unknown as Constructor, inputCtor);
+      } else if (inputInstance && inputInstance.constructor.name === (ModelClass as Constructor).name) {
+        mergeModelMetadata(ModelClass as unknown as Constructor, inputInstance.constructor as Constructor);
+      }
+
       const instance = this.instantiateWithDefaults(
         ModelClass as unknown as Constructor<Model>,
         this.resolveDefaultValues(),
@@ -1011,6 +1055,156 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
       this.buildError.set(e instanceof Error ? e.message : String(e));
       this.builtModel.set(null);
     }
+  }
+
+  /**
+   * @description Resolves the primary key property name of a model class.
+   * @summary The installed decorator set has no `Model.pk` reader, so the pk is the first
+   * attribute carrying the `DBKeys.ID` property metadata written by the `pk()` decorator.
+   * @param {Constructor} modelClass - The model class to inspect.
+   * @return {string|undefined} The primary key property name, or undefined when none.
+   */
+  private resolvePkName(modelClass: Constructor<Model>): string | undefined {
+    for (const prop of Model.getAttributes(modelClass)) {
+      if (Metadata.get(modelClass, Metadata.key(DBKeys.ID, prop))) return prop;
+    }
+    return undefined;
+  }
+
+  /**
+   * @description Loads a model class's metadata back into the editor.
+   * @summary Reads the model-level `uimodel`/`uilayout`/`uilistmodel` tags and, per property,
+   * the `uielement`/`uilistprop`/`uilayoutprop`/`hidden`/`order`/description/validation/
+   * design-type metadata, mapping everything back onto the editable configuration shape. The
+   * list item slot name feeds the `listProp` select only when it matches a known slot.
+   * @param {Model | Constructor} model - The model instance or class to read.
+   * @param {string[]} skipProperties - Property names left out of the editor.
+   * @return {void}
+   */
+  protected loadInputModel(model: Model | Constructor<Model>, ...skipProperties: string[]): void {
+    const modelClass = (model instanceof Model ? model.constructor : model) as Constructor<Model>;
+    const constructorDefaults = new (modelClass as ModelConstructor<Model>)() as Model & Record<string, unknown>;
+    const pkName = this.resolvePkName(modelClass);
+    const uiModel = Metadata.get(modelClass, Metadata.key(UIKeys.REFLECT, 'uimodel')) as { tag?: string } | undefined;
+    const layout = Metadata.get(modelClass, Metadata.key(UIKeys.REFLECT, 'uilayout')) as
+      | { cols?: number; rows?: number | unknown[]; tag?: string }
+      | undefined;
+    const listModel = Metadata.get(modelClass, Metadata.key(UIKeys.REFLECT, 'uilistmodel')) as
+      | { item?: { tag?: string } }
+      | undefined;
+    const propertyNames = Model.getAttributes(this.inputModelConstructor() || modelClass)?.filter(
+      (t) => !skipProperties.includes(t)
+    );
+
+    this.modelConfig.set({
+      name: Metadata.modelName(modelClass),
+      description: Metadata.description(modelClass) ?? '',
+      renderTag: uiModel?.tag ?? 'ngx-decaf-crud-form',
+      renderProps: {},
+      layoutTag: layout?.tag ?? 'ngx-decaf-crud-form',
+      layoutCols: typeof layout?.cols === 'number' ? layout.cols : 1,
+      layoutRows: typeof layout?.rows === 'number' ? layout.rows : Array.isArray(layout?.rows) ? layout.rows.length : 1,
+      listModelTag: listModel?.item?.tag ?? '',
+      hasUilayout: layout ? true : false,
+    });
+
+    this.properties.set(
+      (propertyNames ?? []).map((name) => {
+        const getUiPropertyMetadata = (key: string): unknown =>
+          Metadata.get(modelClass, Metadata.key(UIKeys.REFLECT, DecorationKeys.PROPERTIES, name, key));
+        const uielement = getUiPropertyMetadata('uielement') as
+          | { tag?: string; props?: Record<string, unknown> }
+          | undefined;
+        const elementProps = uielement?.props ?? {};
+        const layoutProp = getUiPropertyMetadata('uilayoutprop');
+        const uilistprop = getUiPropertyMetadata('uilistprop') as
+          | { name?: string; props?: Record<string, unknown> }
+          | undefined;
+        const validation = Metadata.validationFor(modelClass, name as never) as
+          | Record<string, Record<string, unknown>>
+          | undefined;
+        const designType = Metadata.getPropDesignTypes(modelClass, name as never).designType;
+        const description = Metadata.description(modelClass, name as never);
+        const hiddenMetadata = getUiPropertyMetadata('hidden');
+        const hiddenOperations = Array.isArray(hiddenMetadata)
+          ? hiddenMetadata.filter(
+              (operation): operation is HideOnOp =>
+                typeof operation === 'string' && (HIDE_ON_OPS as string[]).includes(operation)
+            )
+          : [];
+        const order = getUiPropertyMetadata('order');
+
+        const inputType = designType?.name?.toLowerCase();
+        const type: PropType =
+          inputType === 'number'
+            ? 'number'
+            : inputType === 'date'
+              ? 'date'
+              : inputType === 'boolean'
+                ? 'boolean'
+                : 'string';
+        const defaultProp = makeProperty(name, type);
+        const options = elementProps['options'];
+        const validationValue = (key: string): unknown => validation?.[key]?.[key];
+
+        return {
+          ...defaultProp,
+          defaultValue: constructorDefaults[name] as PropertyConfig['defaultValue'],
+          description,
+          primaryKey: name === pkName,
+          listProp: LIST_ITEM_PROPS.some((option) => option.value === uilistprop?.name)
+            ? (uilistprop?.name as ListItemProp)
+            : undefined,
+          validators: {
+            required: !!validation?.['required'],
+            min: typeof validationValue('min') === 'number' ? (validationValue('min') as number) : null,
+            max: typeof validationValue('max') === 'number' ? (validationValue('max') as number) : null,
+            minlength:
+              typeof validationValue('minlength') === 'number' ? (validationValue('minlength') as number) : null,
+            maxlength:
+              typeof validationValue('maxlength') === 'number' ? (validationValue('maxlength') as number) : null,
+            pattern:
+              validationValue('pattern') instanceof RegExp
+                ? (validationValue('pattern') as RegExp).source
+                : typeof validationValue('pattern') === 'string'
+                  ? (validationValue('pattern') as string)
+                  : '',
+            email: !!validation?.['email'],
+            url: !!validation?.['url'],
+          },
+          ui: {
+            ...defaultProp.ui,
+            uielement: !!uielement,
+            uilayoutprop: !!layoutProp,
+            uilistpropOn: !!uilistprop,
+            uilistpropProps: uilistprop?.props ?? {},
+            tag: uielement?.tag || defaultProp.ui.tag,
+            label: typeof elementProps['label'] === 'string' ? (elementProps['label'] as string) : defaultProp.ui.label,
+            placeholder: typeof elementProps['placeholder'] === 'string' ? (elementProps['placeholder'] as string) : '',
+            type: typeof elementProps['type'] === 'string' ? (elementProps['type'] as string) : defaultProp.ui.type,
+            readonly: !!elementProps['readonly'],
+            translatable:
+              typeof elementProps['translatable'] === 'boolean' ? (elementProps['translatable'] as boolean) : true,
+            options: Array.isArray(options)
+              ? options
+                  .map((option: { value?: unknown; label?: unknown }) =>
+                    typeof option.value === 'string' ? `${option.value}:${String(option.label ?? option.value)}` : ''
+                  )
+                  .filter(Boolean)
+                  .join(',')
+              : typeof options === 'string'
+                ? options
+                : '',
+          },
+          layout: {
+            ...defaultProp.layout,
+            order: order === 'first' || order === 'last' ? order : '',
+            orderNum: typeof order === 'number' ? order : null,
+            hideOn: hiddenOperations,
+          },
+        };
+      })
+    );
   }
 
   /**

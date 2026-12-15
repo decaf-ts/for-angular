@@ -14,10 +14,13 @@ import { provideRouter } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { provideTestEngine } from '../../../../tests/TestEngine';
 import { Model } from '@decaf-ts/decorator-validation';
+import { email, model, required } from '@decaf-ts/decorator-validation';
+import type { ModelArg } from '@decaf-ts/decorator-validation';
+import { pk } from '@decaf-ts/core';
 import type { Constructor } from '@decaf-ts/decoration';
 import { DecorationKeys, Metadata } from '@decaf-ts/decoration';
-import { DBKeys } from '@decaf-ts/db-decorators';
-import { UIKeys } from '@decaf-ts/ui-decorators';
+import { DBKeys, OperationKeys } from '@decaf-ts/db-decorators';
+import { hideOn, uielement, uilayoutprop, uilistprop, uimodel, UIKeys, uiorder } from '@decaf-ts/ui-decorators';
 import { DcfModelBuilderComponent } from './model-builder.component';
 import { ModelBuilderBlacklist } from './theme';
 import { DcfCardComponent } from '../../card/card.component';
@@ -63,6 +66,29 @@ function reorderEvent(
   } as CustomEvent<{ from: number; to: number; complete(): void }> & {
     detail: { from: number; to: number; complete(): void };
   };
+}
+
+/** @description Decorated model fixture the input-loading tests read back into the editor. */
+@model()
+@uimodel('ngx-decaf-crud-form')
+class SpecLoadModel extends Model {
+  @pk({ type: Number })
+  id!: number;
+
+  @required()
+  @uielement('ngx-decaf-crud-field', { label: 'Login', type: 'text' })
+  @uilistprop('title', { custom: 'slot' })
+  @uiorder(2)
+  username!: string;
+
+  @email()
+  @hideOn(OperationKeys.CREATE)
+  @uilayoutprop(2, 1)
+  email!: string;
+
+  constructor(args: ModelArg<SpecLoadModel> = {}) {
+    super(args);
+  }
 }
 
 describe('DcfModelBuilderComponent — property reordering', () => {
@@ -437,6 +463,72 @@ describe('DcfModelBuilderComponent — property reordering', () => {
     const label = spans.map((s) => (s.textContent ?? '').trim()).find((text) => text.length > 20);
     expect(label).toContain('Model name is required');
     expect(label).toContain('primary key');
+  });
+
+  it('L1: an input model constructor populates the editor from its metadata', async () => {
+    const fixture = TestBed.createComponent(DcfModelBuilderComponent);
+    fixture.componentRef.setInput('inputModelConstructor', SpecLoadModel);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const builder = fixture.componentInstance;
+    expect(builder.modelConfig().name).toBe('SpecLoadModel');
+    expect(builder.modelConfig().renderTag).toBe('ngx-decaf-crud-form');
+    expect(builder.modelConfig().hasUilayout).toBe(false);
+    const props = builder.properties();
+    expect(props.map((p) => p.name)).toEqual(['id', 'username', 'email']);
+    expect(props.find((p) => p.name === 'id')!.primaryKey).toBe(true);
+    const username = props.find((p) => p.name === 'username')!;
+    expect(username.primaryKey).toBe(false);
+    expect(username.ui.uielement).toBe(true);
+    expect(username.ui.tag).toBe('ngx-decaf-crud-field');
+    expect(username.ui.label).toBe('Login');
+    expect(username.listProp).toBe('title');
+    expect(username.ui.uilistpropProps).toEqual({ custom: 'slot' });
+    expect(username.layout.orderNum).toBe(2);
+    const emailProp = props.find((p) => p.name === 'email')!;
+    expect(emailProp.validators.email).toBe(true);
+    expect(emailProp.layout.hideOn).toEqual(['create']);
+    expect(emailProp.ui.uilayoutprop).toBe(true);
+  });
+
+  it('L2: a rebuilt model with the matching name merges its metadata into the input class', async () => {
+    const fixture = TestBed.createComponent(DcfModelBuilderComponent);
+    fixture.componentRef.setInput('inputModelConstructor', SpecLoadModel);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const builder = fixture.componentInstance;
+    builder.handlePropertyField(1, 'ui', 'label', 'Changed Label'); // username label edit
+    builder.buildModel();
+
+    const uiElement = Metadata.get(
+      SpecLoadModel,
+      Metadata.key(UIKeys.REFLECT, DecorationKeys.PROPERTIES, 'username', 'uielement')
+    ) as { props?: Record<string, unknown> } | undefined;
+    expect(uiElement?.props?.['label']).toBe('Changed Label');
+  });
+
+  it('L3: re-setting the same input instance preserves the user edits', async () => {
+    const fixture = TestBed.createComponent(DcfModelBuilderComponent);
+    const instance = new SpecLoadModel();
+    fixture.componentRef.setInput('inputModel', instance);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const builder = fixture.componentInstance;
+    expect(builder.properties().map((p) => p.name)).toEqual(['id', 'username', 'email']);
+    builder.handlePropertyName(1, 'renamed');
+
+    fixture.componentRef.setInput('inputModel', instance); // same instance again
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(builder.properties()[1].name).toBe('renamed');
   });
 
   describe('DcfModelBuilderComponent — S7 a11y contract', () => {

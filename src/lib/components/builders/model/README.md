@@ -19,6 +19,8 @@ renderer in CREATE mode. Extends `DcfBaseDirective`. Registered via `@Dynamic()`
   [preview]="true"                     <!-- renders builtModel via ngx-decaf-renderer beside the builder -->
   [flavour]="'ram'"                    <!-- registers uses(flavour) on the built class -->
   [blacklist]="['uilayout', 'hideOn']" <!-- hides those builder sections (ModelBuilderBlacklist keys) -->
+  [inputModelConstructor]="ModelClass" <!-- loads the editor from the class metadata (priority) -->
+  [inputModel]="modelInstance"         <!-- or from an instance; same instance is not re-loaded -->
   [className]="'extra'"
 />
 ```
@@ -69,6 +71,16 @@ providers: [{ provide: CPTKN, useValue: provideDecafDynamicComponents(
   when `undefined`. When `uilistpropOn` is set, the list slot NAME comes from the
   `listProp` select (deliberate local adaptation — the upstream free-text name input is the
   restricted select) and extra props come from the embedded `ngx-decaf-add-properties`.
+- **Input model loading** (`inputModelConstructor` / `inputModel`): the constructor wins
+  over the instance; `loadInputModel` reads the model-level `uimodel`/`uilayout`/
+  `uilistmodel` tags and per-property `uielement`/`uilistprop`/`uilayoutprop`/`hidden`/
+  `order`/description/validation/design-type metadata back into the editor, mapping the
+  primary key through the `DBKeys.ID` property metadata. The effect only reacts to IDENTITY
+  changes — re-setting the same instance never wipes user edits. After a build whose
+  generated class name matches the input class, `mergeModelMetadata` folds the fresh
+  `properties`/`validation`/`ui` buckets into the registered class (its repositories and
+  database decorators stay). A loaded `uilistprop` name feeds `listProp` only when it
+  matches a known slot; its extra props always land in `uilistpropProps`.
 - **Single primary key** (`handlePrimaryKeyChange`): a model declares at most one —
   checking one property's "Primary Key" checkbox (advanced panel) clears the flag from
   every other (upstream `deselectPrimaryKeys` semantics); the property header shows the
