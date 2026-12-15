@@ -461,9 +461,9 @@
                             </h4>
                             <ngx-decaf-add-properties
                               [inputObject]="prop.uiChild?.props ?? {}"
-                              [classNames]="theme.grid3"
+                              [className]="theme.grid3"
                               [readonlyProperties]="['name', 'multiple']"
-                              (objectBuild)="updateUiChildProperties(i, $event)"
+                              (objectBuildEvent)="updateUiChildProperties(i, $event)"
                             />
                           </div>
                         }
@@ -601,8 +601,8 @@
                             </h4>
                             <ngx-decaf-add-properties
                               [inputObject]="prop.ui.uilistpropProps ?? {}"
-                              [classNames]="theme.grid3"
-                              (objectBuild)="handleUiListPropProps(i, $event)"
+                              [className]="theme.grid3"
+                              (objectBuildEvent)="handleUiListPropProps(i, $event)"
                             />
                           </div>
                         }

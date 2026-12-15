@@ -49,7 +49,7 @@ import { Dynamic } from '../../../engine/decorators';
 import { CPTKN } from '../../../shared/constants';
 import { provideDecafDynamicComponents } from '../../../shared/dynamic-components';
 import type { SelectOption } from '../../../shared/types';
-import { AddPropertiesComponent } from '../../add-properties/add-properties.component';
+import { DcfAddPropertiesComponent } from '../../add-properties/add-properties.component';
 import { DcfButtonComponent } from '../../button/button.component';
 import { DcfCrudFieldComponent } from '../../crud-field/crud-field.component';
 import { DcfCrudFormComponent } from '../../crud-form/crud-form.component';
@@ -116,7 +116,7 @@ import type { InnerModelErrors, ModelBuilderBlacklistKey, UiChildConfig } from '
     TranslatePipe,
     IonReorder,
     IonReorderGroup,
-    AddPropertiesComponent,
+    DcfAddPropertiesComponent,
     DcfModelBuilderComponent,
     DcfButtonComponent,
     DcfIconComponent,
