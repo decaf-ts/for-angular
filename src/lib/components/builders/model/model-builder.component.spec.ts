@@ -15,8 +15,9 @@ import { TranslateModule } from '@ngx-translate/core';
 import { provideTestEngine } from '../../../../tests/TestEngine';
 import { Model } from '@decaf-ts/decorator-validation';
 import type { Constructor } from '@decaf-ts/decoration';
-import { Metadata } from '@decaf-ts/decoration';
+import { DecorationKeys, Metadata } from '@decaf-ts/decoration';
 import { DBKeys } from '@decaf-ts/db-decorators';
+import { UIKeys } from '@decaf-ts/ui-decorators';
 import { DcfModelBuilderComponent } from './model-builder.component';
 import { DcfCardComponent } from '../../card/card.component';
 import { DcfCrudFieldComponent } from '../../crud-field/crud-field.component';
@@ -279,6 +280,95 @@ describe('DcfModelBuilderComponent — property reordering', () => {
     builder.buildModel();
     expect(builder.buildError()).toBeTruthy();
     expect(builder.builtModel()).toBeNull();
+  });
+
+  /**
+   * Reads one property's UI reflect bucket from the built model constructor.
+   */
+  function uiPropMetadata(model: Model, propName: string, decoratorKey: string): unknown {
+    return Metadata.get(
+      model.constructor as unknown as Constructor,
+      Metadata.key(UIKeys.REFLECT, DecorationKeys.PROPERTIES, propName, decoratorKey)
+    );
+  }
+
+  it('T1: toggling uielement off yields a built model without uielement metadata and resets hideOn', () => {
+    const builder = builderWithExampleProperties();
+    builder.toggleExpanded(1);
+    builder.handleUiElementToggle(1, false); // username: uielement off
+    builder.buildModel();
+
+    const model = builder.builtModel() as Model;
+    expect(model).toBeTruthy();
+    expect(uiPropMetadata(model, 'username', 'uielement')).toBeUndefined();
+    // uielement stays on the untouched property
+    expect(uiPropMetadata(model, 'id', 'uielement')).toBeTruthy();
+    // toggling off reset the hide-on operations of that property
+    expect(builder.properties().find((p) => p.name === 'username')?.layout.hideOn).toEqual([]);
+  });
+
+  it('T2: a filled description decorates the property and an empty one clears it', () => {
+    const builder = builderWithExampleProperties();
+    builder.handlePropertyDescription(1, 'The login name');
+    builder.buildModel();
+    let model = builder.builtModel() as Model;
+    expect(Metadata.description(model.constructor as unknown as Constructor, 'username' as never)).toBe(
+      'The login name'
+    );
+
+    builder.handlePropertyDescription(1, '');
+    builder.buildModel();
+    model = builder.builtModel() as Model;
+    expect(Metadata.description(model.constructor as unknown as Constructor, 'username' as never)).toBeUndefined();
+  });
+
+  it('T3: renaming a property sweeps the old name metadata out of the built model', () => {
+    const builder = builderWithExampleProperties();
+    builder.handlePropertyName(1, 'loginName'); // username -> loginName
+    builder.buildModel();
+
+    const model = builder.builtModel() as Model;
+    expect(model).toBeTruthy();
+    const uiBucket = Metadata.get(
+      model.constructor as unknown as Constructor,
+      Metadata.key(UIKeys.REFLECT, DecorationKeys.PROPERTIES)
+    ) as Record<string, unknown> | undefined;
+    expect(uiBucket).toBeTruthy();
+    expect(uiBucket!['username']).toBeUndefined();
+    expect(uiBucket!['loginName']).toBeTruthy();
+  });
+
+  it('T4: the uilayoutprop toggle applies or clears the decorator metadata', () => {
+    const builder = builderWithExampleProperties();
+    builder.handleUiLayoutPropToggle(1, false);
+    builder.buildModel();
+    let model = builder.builtModel() as Model;
+    expect(uiPropMetadata(model, 'username', 'uilayoutprop')).toBeUndefined();
+
+    builder.handleUiLayoutPropToggle(1, true);
+    builder.buildModel();
+    model = builder.builtModel() as Model;
+    expect(uiPropMetadata(model, 'username', 'uilayoutprop')).toBeTruthy();
+  });
+
+  it('T5: the uilistprop toggle applies the slot name and extra props, or clears them', () => {
+    const builder = builderWithExampleProperties();
+    builder.handleUiListPropToggle(1, false);
+    builder.buildModel();
+    let model = builder.builtModel() as Model;
+    expect(uiPropMetadata(model, 'username', 'uilistprop')).toBeUndefined();
+
+    builder.handleUiListPropToggle(1, true);
+    builder.handleUiListPropProps(1, { custom: 'slot' });
+    builder.buildModel();
+    model = builder.builtModel() as Model;
+    const listProp = uiPropMetadata(model, 'username', 'uilistprop') as {
+      name?: string;
+      props?: Record<string, unknown>;
+    };
+    expect(listProp).toBeTruthy();
+    expect(listProp.name).toBe('title'); // the select slot feeds the decorator name
+    expect(listProp.props).toEqual({ custom: 'slot' });
   });
 
   describe('DcfModelBuilderComponent — S7 a11y contract', () => {

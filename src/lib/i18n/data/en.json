@@ -1216,12 +1216,20 @@
         "custom_order_placeholder": "e.g. 10",
         "hide_on": "Hide On (hideOn):",
         "list_prop": "List Item Property",
-        "primary_key": "Primary Key"
+        "primary_key": "Primary Key",
+        "description": "Description",
+        "description_placeholder": "Property description"
       },
       "groups": {
         "ui_element": "UI Element",
+        "list_prop": "Uilistprop",
         "layout": "Layout",
         "validators": "Validators"
+      },
+      "toggles": {
+        "uielement": "Uielement",
+        "uilayoutprop": "Uilayoutprop",
+        "uilistprop": "Uilistprop"
       },
       "ops": {
         "create": "create",
@@ -1243,7 +1251,6 @@
       "errors": {
         "missing_name": "Model name is required",
         "missing_property_name": "Property #{index} has no name",
-        "missing_list_prop": "Property #{index} has no list item property",
         "missing_primary_key": "The model must have a primary key",
         "invalid_number_default": "Property \"{name}\" has an invalid number default value",
         "invalid_date_default": "Property \"{name}\" has an invalid date default value",

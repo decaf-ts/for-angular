@@ -3,9 +3,13 @@
  * @description Theme and type definitions for the model builder component.
  * @summary Holds the {@link IModelBuilderTheme} class-slot contract, the builder configuration
  * interfaces ({@link PropertyConfig}, {@link ModelConfig} and their nested shapes), the
- * component/input-type catalogs and the config factory helpers used by
- * {@link DcfModelBuilderComponent}.
+ * component/input-type catalogs, the decorator-metadata cleanup helpers and the config factory
+ * helpers used by {@link DcfModelBuilderComponent}.
  */
+
+import { apply, DecorationKeys, Metadata, metadata, propMetadata } from '@decaf-ts/decoration';
+import type { Constructor } from '@decaf-ts/decoration';
+import { UIKeys } from '@decaf-ts/ui-decorators';
 
 /**
  * @description Primitive data types a builder property can carry.
@@ -121,6 +125,13 @@ export interface ValidatorConfig {
  */
 export interface UIElementConfig {
   /**
+   * @description Whether the property carries the `@uielement` decorator.
+   * @summary Toggled in the advanced panel; switching it off clears the decorator metadata and
+   * resets the hide-on operations. `undefined` reads as on (legacy configurations).
+   */
+  uielement?: boolean;
+
+  /**
    * @description Selected component tag (see {@link ComponentTag}).
    */
   tag: string;
@@ -159,6 +170,26 @@ export interface UIElementConfig {
    * @description Raw `value:label` option list for select/radio elements.
    */
   options: string;
+
+  /**
+   * @description Whether the property carries the optional `@uilayoutprop` decorator.
+   * @summary Toggled in the advanced panel; the column/row values keep living in
+   * {@link UILayoutConfig}. Switching it off clears the decorator metadata.
+   */
+  uilayoutprop?: boolean;
+
+  /**
+   * @description Whether the property carries the optional `@uilistprop` decorator.
+   * @summary The list item slot name comes from the {@link PropertyConfig.listProp} select;
+   * extra props live in {@link UIElementConfig.uilistpropProps}. Switching it off clears the
+   * decorator metadata.
+   */
+  uilistpropOn?: boolean;
+
+  /**
+   * @description Extra props forwarded to the `@uilistprop` decorator when enabled.
+   */
+  uilistpropProps?: Record<string, unknown>;
 }
 
 /**
@@ -224,6 +255,12 @@ export interface PropertyConfig {
    * it per {@link PropertyConfig.type} — invalid values fail the build.
    */
   defaultValue?: string | number | boolean;
+
+  /**
+   * @description Optional property description carried by the `description()` decorator.
+   * @summary An empty description clears the decorator metadata at build time.
+   */
+  description?: string;
 
   /**
    * @description Validator configuration.
@@ -368,6 +405,7 @@ export const DEFAULT_VALIDATORS: ValidatorConfig = {
  * @memberOf module:lib/components/builders/model/theme
  */
 export const DEFAULT_UI: UIElementConfig = {
+  uielement: true,
   tag: 'ngx-decaf-crud-field',
   customTag: '',
   label: '',
@@ -637,6 +675,53 @@ export function makeProperty(name = '', type: PropType = 'string', primaryKey = 
     layout: { ...DEFAULT_LAYOUT },
     expanded: false,
   };
+}
+
+/**
+ * @description Creates a metadata clearer that removes one decorator key from a model or property.
+ * @summary Ported from the upstream model builder: reads the metadata object at the given
+ * location (the UI reflect bucket for the property when no location is given), deletes the
+ * decorator key and rewrites the bucket. Applied through {@link clearMetadata} so it can ride
+ * the `ModelBuilder` decorator pipeline.
+ *
+ * @function clearUiMetadata
+ * @memberOf module:lib/components/builders/model/theme
+ * @param {string} decoratorKey - Metadata key to delete (e.g. `uielement.name`).
+ * @param {string} [metadataLocation] - Explicit metadata location; defaults to the UI reflect
+ * bucket of the property.
+ * @return {Function} The clearer function `(model, prop?) => void`.
+ */
+export function clearUiMetadata(decoratorKey: string, metadataLocation?: string) {
+  return function clearMetadata(model: unknown, prop?: unknown): void {
+    const targetModel =
+      typeof model === 'function' ? model : ((model as { constructor?: Constructor }).constructor ?? model);
+
+    let location = metadataLocation;
+    if (!location) {
+      location = Metadata.key(UIKeys.REFLECT);
+      if (prop) location = Metadata.key(location, DecorationKeys.PROPERTIES, String(prop));
+    }
+    const uiMetadata = Metadata.get(targetModel as Constructor, location);
+    if (!uiMetadata || !(decoratorKey in uiMetadata)) return;
+    delete uiMetadata[decoratorKey];
+    if (prop) propMetadata(location, uiMetadata)(targetModel, prop);
+    else metadata(location, uiMetadata)(targetModel);
+  };
+}
+
+/**
+ * @description Wraps {@link clearUiMetadata} as an applicable decorator.
+ * @summary The `ModelBuilder.decorateClass` / `attr.decorate` pipelines expect decorators, so
+ * the clearer goes through `apply`.
+ *
+ * @function clearMetadata
+ * @memberOf module:lib/components/builders/model/theme
+ * @param {string} decoratorKey - Metadata key to delete.
+ * @param {string} [metadataKey] - Explicit metadata location (see {@link clearUiMetadata}).
+ * @return {Function} The applicable decorator.
+ */
+export function clearMetadata(decoratorKey: string, metadataKey?: string) {
+  return apply(clearUiMetadata(decoratorKey, metadataKey));
 }
 
 /**

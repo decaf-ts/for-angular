@@ -324,13 +324,18 @@
                       "
                     />
                     <ngx-decaf-select
-                      [required]="true"
                       [label]="'component.model_builder.fields.list_prop'"
                       [options]="listItemPropOptions"
                       [value]="prop.listProp"
                       (changeEvent)="
                         handleListPropChange(i, handleSelectValue($event))
                       "
+                    />
+                    <ngx-decaf-input
+                      [label]="'component.model_builder.fields.description'"
+                      [placeholder]="'component.model_builder.fields.description_placeholder'"
+                      [value]="prop.description ?? ''"
+                      (valueChange)="handlePropertyDescription(i, $event)"
                     />
                   </div>
 
@@ -391,110 +396,167 @@
                         }
                       </div>
 
-                      <!-- UI Element Configuration -->
-                      <div [ngClass]="theme.group">
-                        <h4 [ngClass]="theme.groupTitle">
-                          {{
-                            'component.model_builder.groups.ui_element'
+                      <!-- Decorator toggles (uielement / uilayoutprop / uilistprop) -->
+                      <div [ngClass]="theme.checkboxRow">
+                        <ngx-decaf-checkbox
+                          [label]="
+                            'component.model_builder.toggles.uielement'
                               | translate
-                          }}
-                        </h4>
-                        <div [ngClass]="theme.grid3">
-                          @if (prop.ui.tag === 'custom') {
+                          "
+                          [checked]="prop.ui.uielement !== false"
+                          (changeEvent)="
+                            handleUiElementToggle(i, handleSelectValue($event))
+                          "
+                        />
+                        <ngx-decaf-checkbox
+                          [label]="
+                            'component.model_builder.toggles.uilayoutprop'
+                              | translate
+                          "
+                          [checked]="prop.ui.uilayoutprop === true"
+                          (changeEvent)="
+                            handleUiLayoutPropToggle(
+                              i,
+                              handleSelectValue($event)
+                            )
+                          "
+                        />
+                        <ngx-decaf-checkbox
+                          [label]="
+                            'component.model_builder.toggles.uilistprop'
+                              | translate
+                          "
+                          [checked]="prop.ui.uilistpropOn === true"
+                          (changeEvent)="
+                            handleUiListPropToggle(i, handleSelectValue($event))
+                          "
+                        />
+                      </div>
+
+                      <!-- Optional uilistprop extra props -->
+                      @if (prop.ui.uilistpropOn === true) {
+                        <div [ngClass]="theme.group">
+                          <h4 [ngClass]="theme.groupTitle">
+                            {{
+                              'component.model_builder.groups.list_prop'
+                                | translate
+                            }}
+                          </h4>
+                          <ngx-decaf-add-properties
+                            [inputObject]="prop.ui.uilistpropProps ?? {}"
+                            [classNames]="theme.grid3"
+                            (objectBuild)="handleUiListPropProps(i, $event)"
+                          />
+                        </div>
+                      }
+
+                      <!-- UI Element Configuration -->
+                      @if (prop.ui.uielement !== false) {
+                        <div [ngClass]="theme.group">
+                          <h4 [ngClass]="theme.groupTitle">
+                            {{
+                              'component.model_builder.groups.ui_element'
+                                | translate
+                            }}
+                          </h4>
+                          <div [ngClass]="theme.grid3">
+                            @if (prop.ui.tag === 'custom') {
+                              <ngx-decaf-input
+                                [label]="'component.model_builder.fields.custom_tag'"
+                                [placeholder]="'my-custom-component'"
+                                [value]="prop.ui.customTag"
+                                (valueChange)="
+                                  handlePropertyField(
+                                    i,
+                                    'ui',
+                                    'customTag',
+                                    $event
+                                  )
+                                "
+                              />
+                            }
+
                             <ngx-decaf-input
-                              [label]="'component.model_builder.fields.custom_tag'"
-                              [placeholder]="'my-custom-component'"
-                              [value]="prop.ui.customTag"
+                              [label]="'component.model_builder.fields.label'"
+                              [placeholder]="'component.model_builder.fields.label_placeholder'"
+                              [value]="prop.ui.label"
+                              (valueChange)="
+                                handlePropertyField(i, 'ui', 'label', $event)
+                              "
+                            />
+
+                            <ngx-decaf-input
+                              [label]="'component.model_builder.fields.placeholder'"
+                              [placeholder]="'component.model_builder.fields.placeholder_placeholder'"
+                              [value]="prop.ui.placeholder"
                               (valueChange)="
                                 handlePropertyField(
                                   i,
                                   'ui',
-                                  'customTag',
+                                  'placeholder',
                                   $event
                                 )
                               "
                             />
+
+                            <ngx-decaf-select
+                              [label]="'component.model_builder.fields.input_type'"
+                              [options]="inputTypeOptions"
+                              [value]="prop.ui.type"
+                              [translatable]="false"
+                              (changeEvent)="
+                                handlePropertyField(
+                                  i,
+                                  'ui',
+                                  'type',
+                                  handleSelectValue($event)
+                                )
+                              "
+                            />
+
+                            <ngx-decaf-checkbox
+                              [label]="'component.model_builder.fields.readonly'"
+                              [checked]="prop.ui.readonly"
+                              (changeEvent)="
+                                handlePropertyField(
+                                  i,
+                                  'ui',
+                                  'readonly',
+                                  handleSelectValue($event)
+                                )
+                              "
+                            />
+
+                            <ngx-decaf-checkbox
+                              [label]="'component.model_builder.fields.translatable'"
+                              [checked]="prop.ui.translatable"
+                              (changeEvent)="
+                                handlePropertyField(
+                                  i,
+                                  'ui',
+                                  'translatable',
+                                  handleSelectValue($event)
+                                )
+                              "
+                            />
+                          </div>
+
+                          @if (
+                            prop.ui.type === 'select' ||
+                            prop.ui.type === 'radio'
+                          ) {
+                            <ngx-decaf-text-area
+                              [rows]="2"
+                              [label]="'component.model_builder.fields.options'"
+                              [placeholder]="'component.model_builder.fields.options_placeholder'"
+                              [value]="prop.ui.options"
+                              (valueChange)="
+                                handlePropertyField(i, 'ui', 'options', $event)
+                              "
+                            />
                           }
-
-                          <ngx-decaf-input
-                            [label]="'component.model_builder.fields.label'"
-                            [placeholder]="'component.model_builder.fields.label_placeholder'"
-                            [value]="prop.ui.label"
-                            (valueChange)="
-                              handlePropertyField(i, 'ui', 'label', $event)
-                            "
-                          />
-
-                          <ngx-decaf-input
-                            [label]="'component.model_builder.fields.placeholder'"
-                            [placeholder]="'component.model_builder.fields.placeholder_placeholder'"
-                            [value]="prop.ui.placeholder"
-                            (valueChange)="
-                              handlePropertyField(
-                                i,
-                                'ui',
-                                'placeholder',
-                                $event
-                              )
-                            "
-                          />
-
-                          <ngx-decaf-select
-                            [label]="'component.model_builder.fields.input_type'"
-                            [options]="inputTypeOptions"
-                            [value]="prop.ui.type"
-                            [translatable]="false"
-                            (changeEvent)="
-                              handlePropertyField(
-                                i,
-                                'ui',
-                                'type',
-                                handleSelectValue($event)
-                              )
-                            "
-                          />
-
-                          <ngx-decaf-checkbox
-                            [label]="'component.model_builder.fields.readonly'"
-                            [checked]="prop.ui.readonly"
-                            (changeEvent)="
-                              handlePropertyField(
-                                i,
-                                'ui',
-                                'readonly',
-                                handleSelectValue($event)
-                              )
-                            "
-                          />
-
-                          <ngx-decaf-checkbox
-                            [label]="'component.model_builder.fields.translatable'"
-                            [checked]="prop.ui.translatable"
-                            (changeEvent)="
-                              handlePropertyField(
-                                i,
-                                'ui',
-                                'translatable',
-                                handleSelectValue($event)
-                              )
-                            "
-                          />
                         </div>
-
-                        @if (
-                          prop.ui.type === 'select' || prop.ui.type === 'radio'
-                        ) {
-                          <ngx-decaf-text-area
-                            [rows]="2"
-                            [label]="'component.model_builder.fields.options'"
-                            [placeholder]="'component.model_builder.fields.options_placeholder'"
-                            [value]="prop.ui.options"
-                            (valueChange)="
-                              handlePropertyField(i, 'ui', 'options', $event)
-                            "
-                          />
-                        }
-                      </div>
+                      }
 
                       <!-- Layout Configuration -->
                       <div [ngClass]="theme.group">
@@ -504,26 +566,28 @@
                           }}
                         </h4>
                         <div [ngClass]="theme.grid3">
-                          <ngx-decaf-select
-                            [label]="'component.model_builder.fields.column_span'"
-                            [options]="columnOptions"
-                            [value]="prop.layout.col"
-                            (changeEvent)="
-                              handlePropertyField(
-                                i,
-                                'layout',
-                                'col',
-                                handleSelectValue($event)
-                              )
-                            "
-                          />
+                          @if (prop.ui.uilayoutprop === true) {
+                            <ngx-decaf-select
+                              [label]="'component.model_builder.fields.column_span'"
+                              [options]="columnOptions"
+                              [value]="prop.layout.col"
+                              (changeEvent)="
+                                handlePropertyField(
+                                  i,
+                                  'layout',
+                                  'col',
+                                  handleSelectValue($event)
+                                )
+                              "
+                            />
 
-                          <ngx-decaf-input
-                            [type]="'number'"
-                            [label]="'component.model_builder.fields.row'"
-                            [value]="prop.layout.row"
-                            (valueChange)="handleLayoutRow(i, $event)"
-                          />
+                            <ngx-decaf-input
+                              [type]="'number'"
+                              [label]="'component.model_builder.fields.row'"
+                              [value]="prop.layout.row"
+                              (valueChange)="handleLayoutRow(i, $event)"
+                            />
+                          }
 
                           <ngx-decaf-select
                             [label]="'component.model_builder.fields.order'"
@@ -550,23 +614,25 @@
                           }
                         </div>
 
-                        <div [ngClass]="theme.groupSub">
-                          <span [ngClass]="theme.groupLabel">
-                            {{
-                              'component.model_builder.fields.hide_on'
-                                | translate
-                            }}
-                          </span>
-                          <div [ngClass]="theme.checkboxRow">
-                            @for (op of hideOnOps; track op) {
-                              <ngx-decaf-checkbox
-                                [label]="'component.model_builder.ops.' + op"
-                                [checked]="prop.layout.hideOn.includes(op)"
-                                (changeEvent)="toggleHideOn(i, op)"
-                              />
-                            }
+                        @if (prop.ui.uielement !== false) {
+                          <div [ngClass]="theme.groupSub">
+                            <span [ngClass]="theme.groupLabel">
+                              {{
+                                'component.model_builder.fields.hide_on'
+                                  | translate
+                              }}
+                            </span>
+                            <div [ngClass]="theme.checkboxRow">
+                              @for (op of hideOnOps; track op) {
+                                <ngx-decaf-checkbox
+                                  [label]="'component.model_builder.ops.' + op"
+                                  [checked]="prop.layout.hideOn.includes(op)"
+                                  (changeEvent)="toggleHideOn(i, op)"
+                                />
+                              }
+                            </div>
                           </div>
-                        </div>
+                        }
                       </div>
 
                       <!-- Validators -->

@@ -1216,12 +1216,20 @@
         "custom_order_placeholder": "ex.: 10",
         "hide_on": "Ocultar Em (hideOn):",
         "list_prop": "Propriedade do Item de Lista",
-        "primary_key": "Chave Primária"
+        "primary_key": "Chave Primária",
+        "description": "Descrição",
+        "description_placeholder": "Descrição da propriedade"
       },
       "groups": {
         "ui_element": "Elemento de UI",
+        "list_prop": "Uilistprop",
         "layout": "Layout",
         "validators": "Validadores"
+      },
+      "toggles": {
+        "uielement": "Uielement",
+        "uilayoutprop": "Uilayoutprop",
+        "uilistprop": "Uilistprop"
       },
       "ops": {
         "create": "criar",
@@ -1243,7 +1251,6 @@
       "errors": {
         "missing_name": "O nome do modelo é obrigatório",
         "missing_property_name": "A propriedade #{index} não tem nome",
-        "missing_list_prop": "A propriedade #{index} não tem propriedade de item de lista",
         "missing_primary_key": "O modelo deve ter uma chave primária",
         "invalid_number_default": "A propriedade \"{name}\" tem um valor padrão numérico inválido",
         "invalid_date_default": "A propriedade \"{name}\" tem um valor padrão de data inválido",
