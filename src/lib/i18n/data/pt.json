@@ -1259,6 +1259,7 @@
       "errors": {
         "missing_name": "O nome do modelo é obrigatório",
         "missing_property_name": "A propriedade #{index} não tem nome",
+        "missing_list_prop": "A propriedade #{index} não tem propriedade de item de lista",
         "missing_primary_key": "O modelo deve ter uma chave primária",
         "unnamed_properties": "Algumas propriedades não têm nome",
         "invalid_number_default": "A propriedade \"{name}\" tem um valor padrão numérico inválido",

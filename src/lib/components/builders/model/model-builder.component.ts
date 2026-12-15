@@ -815,7 +815,9 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
   }
 
   /**
-   * @description Updates the mandatory list item property of a property configuration.
+   * @description Updates the optional list item slot of a property configuration.
+   * @summary The slot feeds the `uilistprop` decorator name while the `uilistpropOn` toggle is
+   * set; the build never requires one.
    * @param {number} index - Index of the property being edited.
    * @param {unknown} value - Selected list item slot.
    * @return {void}
@@ -1552,6 +1554,7 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
     this.builtModel.set(null);
     this.buildError.set(null);
     this.buildInfo.set(null);
+    this.innerModelErrors.set([]);
   }
 
   /**

@@ -1259,6 +1259,7 @@
       "errors": {
         "missing_name": "Model name is required",
         "missing_property_name": "Property #{index} has no name",
+        "missing_list_prop": "Property #{index} has no list item property",
         "missing_primary_key": "The model must have a primary key",
         "unnamed_properties": "Some properties have no name",
         "missing_child_model": "Property \"{name}\" requires a child model built",

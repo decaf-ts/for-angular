@@ -1,10 +1,12 @@
 /**
  * @module lib/components/builders/model/model-builder.component.spec
- * @description Reordering contract of the model builder property list.
- * @summary Covers the drag-and-drop (and button) property reordering: the listed order and the
- * custom order numbers stay in lockstep, and the BUILT MODEL carries that same order through its
- * explicit `@uiorder` decorators — so dragging in the builder is exactly what the generated
- * model renders as.
+ * @description Behaviour contracts of the model builder component.
+ * @summary Covers the full parity surface: property reordering (drag and keyboard, order
+ * numbers in lockstep with the built model's explicit `@uiorder` decorators), the
+ * `structuredOutputChange` emit contract, the primary-key semantics (P1-P3), per-property
+ * default values (D1-D3), the decorator toggles and metadata cleanup (T1-T5), the
+ * model-settings parity (M1-M4), the input model loading (L1-L3) and the child models
+ * (C1-C3), plus the a11y reorder contract (C20-C21) and the i18n key contract.
  */
 
 import { TestBed } from '@angular/core/testing';
@@ -582,6 +584,16 @@ describe('DcfModelBuilderComponent — property reordering', () => {
 
     builder.handleModelConfigField('name', 'Again');
     await vi.waitFor(() => expect(spy).toHaveBeenCalledTimes(2), { timeout: 2000 });
+  });
+
+  it('C4: reset clears the child build errors so they stop gating the build (review fix B2)', () => {
+    const builder = builderWithExampleProperties();
+    builder.setInnerBuildErrors({ errors: ['bad child'], modelName: 'Child' });
+    expect(builder.getErrors()).toContain('Child Child');
+
+    builder.reset();
+    expect(builder.innerModelErrors()).toEqual([]);
+    expect(builder.getErrors()).not.toContain('Child Child');
   });
 
   describe('DcfModelBuilderComponent — S7 a11y contract', () => {

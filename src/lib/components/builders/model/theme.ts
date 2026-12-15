@@ -304,8 +304,8 @@ export interface PropertyConfig {
 
   /**
    * @description List item slot the property feeds through `uilistprop`.
-   * @summary Mandatory at build time — the selector starts unset and the build rejects
-   * properties without one.
+   * @summary Optional (flagged parity decision): it feeds the `uilistprop` decorator name only
+   * while the `uilistpropOn` toggle is set — nothing enforces a slot at build time anymore.
    */
   listProp?: ListItemProp;
 
@@ -419,9 +419,9 @@ export interface ListItemPropOption {
 
 /**
  * @description List item property catalog offered to each property.
- * @summary Labels are translation keys under `component.model_builder.list_props`. Selection is
- * mandatory: every property must map to a list item slot so the generated model renders
- * complete list items.
+ * @summary Labels are translation keys under `component.model_builder.list_props`. Selecting a
+ * slot is optional (flagged parity decision): it feeds the `uilistprop` decorator name while
+ * the `uilistpropOn` toggle is set — the build never rejects a property without one.
  *
  * @const LIST_ITEM_PROPS
  * @type {ListItemPropOption[]}

@@ -28,7 +28,7 @@ renderer in CREATE mode. Extends `DcfBaseDirective`. Registered via `@Dynamic()`
 State is exposed as signals (no persistence — the host owns it): `modelConfig`,
 `properties`, `builtModel`, `buildError`, `buildInfo` (`{ name, count, props }`). Build
 gates: `canBuild` requires a non-empty model name, every property named, at least one
-primary key, and every property's mandatory `listProp`; `MAX_PROPERTIES` caps the list.
+primary key, and no pending child build errors; `MAX_PROPERTIES` caps the list.
 Actions: `buildModel()`, `reset()`,
 `loadExample()` (seeds the upstream "User" sample with its `id` primary key), `addProperty()`,
 `removeProperty(i)`, `moveProperty(i, ±1)`, `toggleExpanded(i)`,
@@ -143,9 +143,15 @@ providers: [{ provide: CPTKN, useValue: provideDecafDynamicComponents(
 
 ## Testing
 
-The component spec covers property reordering and the `structuredOutputChange` success and
-empty-name contracts:
+The component spec covers property reordering, the `structuredOutputChange` success and
+empty-name contracts, the primary-key semantics (P1–P3), per-property default values
+(D1–D3), the decorator toggles and metadata cleanup (T1–T5), the model-settings parity
+(M1–M4), the input model loading (L1–L3) and the child models (C1–C3), plus the a11y
+reorder contract (C20–C21) and the i18n key contract:
 
 ```bash
-npx ng test for-angular-app --watch=false --include='**/builders/model/model-builder.component.spec.ts'
+npm run test:fast -- --include='lib/components/builders/model/model-builder.component.spec.ts'
 ```
+
+Never run raw `npx ng test` for these specs — checks go through the `package.json` scripts
+(owner rule).
