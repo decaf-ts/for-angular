@@ -1,11 +1,8 @@
----
-name: sync-upstream-component
-description: Sync ONE component (or a small group) from upstream @decaf-ts/for-angular (origin/master) into this repository, with OUR migrated code taking precedence. Use when the user says "sincroniza o componente", "pega do master", "porta do upstream", "atualiza com o master", or asks to bring upstream changes for a component into for-angular. Do NOT use for the global sync-components skill (that syncs saaskit/angular -> upstream, a different job), publishing npm packages, pulling upstream code into saaskit/angular, syncing workdocs/AGENTS/skills, or editing package.json/package-lock.json beyond asking the owner.
----
+# sync-components — Mode B: bring Tiago's origin/master into this repo
 
-# sync-upstream-component
-
-Sync the upstream `@decaf-ts/for-angular` changes for one component (or a small group) into this repo. We migrated earlier and diverged on purpose: **our code wins**; upstream content comes in only where it adds something we lack.
+Sync the upstream `@decaf-ts/for-angular` changes (`origin/master`) for one component (or a small
+group) into this repo. We migrated earlier and diverged on purpose: **our code wins**; upstream
+content comes in only where it adds something we lack.
 
 ## Precedence — non-negotiable
 
