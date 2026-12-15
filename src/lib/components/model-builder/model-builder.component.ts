@@ -9,7 +9,7 @@ import {
   Input,
   Output,
   signal,
-  untracked,
+  untracked, OnChanges,
 } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import {
@@ -60,6 +60,7 @@ import {
 } from "ionicons/icons";
 import { ModelRendererComponent } from "../model-renderer/model-renderer.component";
 import { IconComponent } from "../icon/icon.component";
+import { TranslatePipe } from "@ngx-translate/core";
 
 type PropType = "string" | "number" | "date" | "boolean" | "model";
 
@@ -420,11 +421,12 @@ function parseOptions(optionsStr: string): { value: string; label: string }[] {
     IonCheckbox,
     AddPropertiesComponent,
     IonToolbar,
+    TranslatePipe,
   ],
   templateUrl: "./model-builder.component.html",
   styleUrl: "./model-builder.component.scss",
 })
-export class ModelBuilderComponent {
+export class ModelBuilderComponent implements OnChanges {
   @Input() preview = false;
   @Input() flavour!: string;
   @Input() inputModelConstructor: Constructor | undefined;
