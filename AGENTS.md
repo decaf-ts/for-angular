@@ -187,6 +187,10 @@ TODO format:
 ## Working Rules
 
 - Confirm the working directory before creating or modifying files.
+- **Never merge `origin/master` into this branch, and never push to `master`, unless the owner asks for it explicitly in that
+  task** (owner rule 2026-12-15). Porting master content is done by hand, file by file; the `git merge -s ours origin/master`
+  that records it as merged is a separate step the owner requests when the port is complete. Pushing this feature branch
+  is allowed only as the instructions say.
 - **Test server — strict rule, no exceptions.** Start it only with `npm start` (port 8110). Never run
   `ng serve` directly and never start a second server on another port. Before running `npm start`,
   check whether port 8110 already responds (`curl -s -o /dev/null -w '%{http_code}' http://localhost:8110/`);
