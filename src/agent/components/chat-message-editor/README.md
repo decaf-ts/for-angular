@@ -39,4 +39,4 @@ Import `DcfChatMessageEditorComponent` from `@decaf-ts/for-angular/agent`.
 
 `chat-message-editor.component.spec.ts` preserves all 11 upstream tests, including service success,
 failure and truncation cases, and adds the eight generic component checks and autofocus-true proof.
-`src/stories/chat-message-editor.stories.ts` ports the three upstream stories without a host class.
+`src/stories/agent/chat-message-editor.stories.ts` ports the three upstream stories without a host class.

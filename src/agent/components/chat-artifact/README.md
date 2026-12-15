@@ -45,4 +45,4 @@ The close action uses `ngx-decaf-button` and the shared chat icon, which renders
 
 `chat-artifact.component.spec.ts` retains the original named and parameterized URL tests and adds signal, theme-slot/fallback, computed-style, palette, library-control, translation, accessibility and focus-target proofs.
 
-`src/stories/chat-artifact.stories.ts` preserves text, code, streaming, shared-image and public-sheet examples. Default uses an inline projection template so actions and body content remain visible, and Dark mode is the final story.
+`src/stories/agent/chat-artifact.stories.ts` preserves text, code, streaming, shared-image and public-sheet examples. Default uses an inline projection template so actions and body content remain visible, and Dark mode is the final story.

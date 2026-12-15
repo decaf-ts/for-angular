@@ -42,4 +42,4 @@ The component follows the class-based dark palette and toggles its host through 
 
 `chat-artifact-skeleton.component.spec.ts` covers the upstream behavior, signal API, root class joining, every theme slot and variant fallback, computed state styling, translated labels, palette reaction and the non-interactive status region.
 
-`src/stories/chat-artifact-skeleton.stories.ts` preserves the upstream `fullPanel`, `inline`, `longDocument` and `customLabel` examples, adds Controls-driven defaults and closes with the Dark mode story.
+`src/stories/agent/chat-artifact-skeleton.stories.ts` preserves the upstream `fullPanel`, `inline`, `longDocument` and `customLabel` examples, adds Controls-driven defaults and closes with the Dark mode story.
