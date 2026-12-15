@@ -413,3 +413,54 @@ describe('AppRoutes — login variants', () => {
     }
   });
 });
+
+describe('AppRoutes — harness demo pages', () => {
+  const routes = toAngularRoutes(AppRoutes as never as Parameters<typeof toAngularRoutes>[0], {});
+  const harness = routes.find((route) => route.path === 'harness')!;
+
+  it('registers the harness group with its menu label and icon', () => {
+    expect(harness).toBeTruthy();
+    expect(harness.menu).toEqual({ label: 'menu.harness.label', icon: 'ti-robot' });
+    expect(harness.providers).toBeUndefined();
+  });
+
+  it('lazily wires the Wave 10 harness pages with menu labels', async () => {
+    const expected = [
+      {
+        path: 'workflow-canvas',
+        label: 'menu.harness.workflowCanvas',
+        load: () => import('./pages/harness/workflow-canvas/workflow-canvas.page'),
+        className: 'WorkflowCanvasPage',
+      },
+      {
+        path: 'agent-hierarchy',
+        label: 'menu.harness.agentHierarchy',
+        load: () => import('./pages/harness/agent-hierarchy/agent-hierarchy.page'),
+        className: 'AgentHierarchyPage',
+      },
+      {
+        path: 'workspaces',
+        label: 'menu.harness.workspaces',
+        load: () => import('./pages/harness/workspaces/workspaces.page'),
+        className: 'WorkspacesPage',
+      },
+      {
+        path: 'board',
+        label: 'menu.harness.board',
+        load: () => import('./pages/harness/board/board.page'),
+        className: 'BoardPage',
+      },
+    ];
+    expect(harness.children?.map((child) => child.path)).toEqual(expected.map((entry) => entry.path));
+    for (const [index, entry] of expected.entries()) {
+      const child = harness.children![index];
+      expect(child.menu?.label).toBe(entry.label);
+      expect(typeof child.loadComponent).toBe('function');
+      const [loaded, module] = await Promise.all([
+        (child.loadComponent as () => Promise<unknown>)(),
+        entry.load(),
+      ]);
+      expect(loaded).toBe((module as Record<string, unknown>)[entry.className]);
+    }
+  });
+});

@@ -69,6 +69,7 @@ Status: in review — Wave 9 delivered (6 stories + 6 companion specs); gates gr
 
 **C10** - Wave 10 delivers the 4 top-ranked demo pages with routes/menu/i18n/page specs, renders each page selector, and keeps the FeatureFlags baseline spec green (AC 22-24)
 Proof: `npm run test:app -- --include='app/pages/harness/workflow-canvas/workflow-canvas.page.spec.ts' --include='app/pages/harness/agent-hierarchy/agent-hierarchy.page.spec.ts' --include='app/pages/harness/workspaces/workspaces.page.spec.ts' --include='app/pages/harness/board/board.page.spec.ts' --include='app/pages/feature-flags/feature-flags.page.spec.ts' --filter='Page contract'`
+Status: in review — Wave 10 delivered (4 demo pages + page specs + routes/menu/i18n, FeatureFlags baseline); gates green, see `reports/wave-10.md`
 
 ### S11 - Demo pages: top 10 #5-#7
 

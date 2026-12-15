@@ -316,6 +316,34 @@ export class AppRoutes {
   builders!: IDcfUiRouteConfig;
 
   @uipage<DcfPageComponent>({
+    path: 'harness',
+    menu: { label: 'menu.harness.label', icon: 'ti-robot' },
+    children: [
+      {
+        path: 'workflow-canvas',
+        loadComponent: () => import('./pages/harness/workflow-canvas/workflow-canvas.page').then((m) => m.WorkflowCanvasPage),
+        menu: { label: 'menu.harness.workflowCanvas', icon: 'ti-route' },
+      },
+      {
+        path: 'agent-hierarchy',
+        loadComponent: () => import('./pages/harness/agent-hierarchy/agent-hierarchy.page').then((m) => m.AgentHierarchyPage),
+        menu: { label: 'menu.harness.agentHierarchy', icon: 'ti-hierarchy-3' },
+      },
+      {
+        path: 'workspaces',
+        loadComponent: () => import('./pages/harness/workspaces/workspaces.page').then((m) => m.WorkspacesPage),
+        menu: { label: 'menu.harness.workspaces', icon: 'ti-folders' },
+      },
+      {
+        path: 'board',
+        loadComponent: () => import('./pages/harness/board/board.page').then((m) => m.BoardPage),
+        menu: { label: 'menu.harness.board', icon: 'ti-layout-board' },
+      },
+    ],
+  })
+  harness!: IDcfUiRouteConfig;
+
+  @uipage<DcfPageComponent>({
     path: 'demos',
     menu: { label: 'menu.demos.label', icon: 'color-swatch' },
     separator: true,

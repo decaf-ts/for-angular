@@ -1,0 +1,14 @@
+<ion-content data-testid="workspaces-page">
+  <main>
+    <ngx-decaf-container>
+      <ngx-decaf-card>
+        <ngx-decaf-card-title
+          data-testid="workspaces-title"
+          [content]="'menu.harness.workspaces'"
+          [translatable]="true"
+        />
+        <ngx-decaf-harness-workspaces-page [terminalInteractions]="terminalInteractions" />
+      </ngx-decaf-card>
+    </ngx-decaf-container>
+  </main>
+</ion-content>

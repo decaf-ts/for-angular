@@ -20,6 +20,13 @@
     "builders": {
       "label": "Construtores"
     },
+    "harness": {
+      "label": "Harness",
+      "workflowCanvas": "Canvas de fluxo",
+      "agentHierarchy": "Hierarquia de agentes",
+      "workspaces": "Espaços de trabalho",
+      "board": "Quadro"
+    },
     "features": {
       "label": "Recursos",
       "kanban": "Kanban",

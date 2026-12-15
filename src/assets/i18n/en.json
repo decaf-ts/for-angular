@@ -20,6 +20,13 @@
     "builders": {
       "label": "Builders"
     },
+    "harness": {
+      "label": "Harness",
+      "workflowCanvas": "Workflow Canvas",
+      "agentHierarchy": "Agent Hierarchy",
+      "workspaces": "Workspaces",
+      "board": "Board"
+    },
     "features": {
       "label": "Features",
       "models": "Models",

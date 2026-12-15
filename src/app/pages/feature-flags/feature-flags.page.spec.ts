@@ -109,7 +109,7 @@ async function applyFlags(
   }
 }
 
-describe('FeatureFlagsPage', () => {
+describe('FeatureFlagsPage — Page contract', () => {
   let fixture: ComponentFixture<FeatureFlagsPage>;
   let page: FeatureFlagsPageInternals;
   let host: HTMLElement;
