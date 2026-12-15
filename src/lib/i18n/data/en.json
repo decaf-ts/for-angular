@@ -1147,6 +1147,7 @@
       "unnamed": "(unnamed)",
       "pk_badge": "pk",
       "build_model": "Build Model",
+      "auto_build": "Model will be built automatically",
       "live_preview": "Live Preview",
       "preview_empty": "Build a model to see the live preview here.",
       "built_info": "Built \"{name}\" with {count} properties:",
@@ -1160,7 +1161,8 @@
         "string": "String",
         "number": "Number",
         "date": "Date",
-        "boolean": "Boolean"
+        "boolean": "Boolean",
+        "model": "Model"
       },
       "col_span": {
         "default": "1 (default)",
@@ -1219,10 +1221,14 @@
         "list_prop": "List Item Property",
         "primary_key": "Primary Key",
         "description": "Description",
-        "description_placeholder": "Property description"
+        "description_placeholder": "Property description",
+        "ui_child_tag": "uiChild tag",
+        "is_array": "IsArray",
+        "serialize": "Serialize"
       },
       "groups": {
         "ui_element": "UI Element",
+        "ui_child_props": "Uichild Properties",
         "list_prop": "Uilistprop",
         "layout": "Layout",
         "validators": "Validators"
@@ -1255,6 +1261,7 @@
         "missing_property_name": "Property #{index} has no name",
         "missing_primary_key": "The model must have a primary key",
         "unnamed_properties": "Some properties have no name",
+        "missing_child_model": "Property \"{name}\" requires a child model built",
         "invalid_number_default": "Property \"{name}\" has an invalid number default value",
         "invalid_date_default": "Property \"{name}\" has an invalid date default value",
         "invalid_boolean_default": "Property \"{name}\" must have a boolean default value"

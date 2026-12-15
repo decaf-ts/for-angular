@@ -1147,6 +1147,7 @@
       "unnamed": "(sem nome)",
       "pk_badge": "pk",
       "build_model": "Construir Modelo",
+      "auto_build": "O modelo será construído automaticamente",
       "live_preview": "Pré-visualização",
       "preview_empty": "Construa um modelo para ver a pré-visualização aqui.",
       "built_info": "Modelo \"{name}\" construído com {count} propriedades:",
@@ -1160,7 +1161,8 @@
         "string": "String",
         "number": "Número",
         "date": "Data",
-        "boolean": "Booleano"
+        "boolean": "Booleano",
+        "model": "Modelo"
       },
       "col_span": {
         "default": "1 (padrão)",
@@ -1219,13 +1221,17 @@
         "list_prop": "Propriedade do Item de Lista",
         "primary_key": "Chave Primária",
         "description": "Descrição",
-        "description_placeholder": "Descrição da propriedade"
+        "description_placeholder": "Descrição da propriedade",
+        "ui_child_tag": "Tag do uiChild",
+        "is_array": "É array",
+        "serialize": "Serializar"
       },
       "groups": {
         "ui_element": "Elemento de UI",
         "list_prop": "Uilistprop",
         "layout": "Layout",
-        "validators": "Validadores"
+        "validators": "Validadores",
+        "ui_child_props": "Propriedades do Uichild"
       },
       "toggles": {
         "uielement": "Uielement",
@@ -1257,7 +1263,8 @@
         "unnamed_properties": "Algumas propriedades não têm nome",
         "invalid_number_default": "A propriedade \"{name}\" tem um valor padrão numérico inválido",
         "invalid_date_default": "A propriedade \"{name}\" tem um valor padrão de data inválido",
-        "invalid_boolean_default": "A propriedade \"{name}\" deve ter um valor padrão booleano"
+        "invalid_boolean_default": "A propriedade \"{name}\" deve ter um valor padrão booleano",
+        "missing_child_model": "A propriedade \"{name}\" precisa de um modelo filho construído"
       },
       "render_components": {
         "crud_form": "Formulário CRUD",

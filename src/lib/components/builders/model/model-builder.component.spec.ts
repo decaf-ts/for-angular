@@ -8,6 +8,7 @@
  */
 
 import { TestBed } from '@angular/core/testing';
+import { vi } from 'vitest';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { provideRouter } from '@angular/router';
@@ -529,6 +530,58 @@ describe('DcfModelBuilderComponent — property reordering', () => {
     fixture.detectChanges();
 
     expect(builder.properties()[1].name).toBe('renamed');
+  });
+
+  it('C1: a model property with a built child produces a built model carrying the child constructor', () => {
+    const builder = builderWithExampleProperties();
+    builder.addProperty();
+    const index = builder.properties().length - 1;
+    builder.handlePropertyName(index, 'profile');
+    builder.handlePropertyType(index, 'model');
+    // simulate the nested builder emitting its built child model
+    builder.updatedChild(index, new SpecLoadModel());
+    builder.buildModel();
+
+    const model = builder.builtModel() as Model;
+    expect(model).toBeTruthy();
+    const childCtor = Metadata.get(
+      model.constructor as unknown as Constructor,
+      Metadata.key(DecorationKeys.PROPERTIES, 'profile')
+    ) as Constructor | undefined;
+    // compared by name: the test bundle may hold a duplicate of the fixture class
+    expect(childCtor?.name).toBe('SpecLoadModel');
+    const uiChildMeta = Metadata.get(
+      model.constructor as unknown as Constructor,
+      Metadata.key(UIKeys.REFLECT, DecorationKeys.PROPERTIES, 'profile', 'uichild')
+    ) as { props?: { name?: string } } | undefined;
+    expect(uiChildMeta?.props?.['name']).toBe('SpecLoadModel');
+  });
+
+  it('C2: child errors join canBuild and the error list until the child builds cleanly', () => {
+    const builder = builderWithExampleProperties();
+    expect(builder.canBuild()).toBe(true);
+
+    builder.setInnerBuildErrors({ errors: ['bad child'], modelName: 'Child' });
+    expect(builder.canBuild()).toBe(false);
+    expect(builder.getErrors()).toContain('Child Child: [ bad child ]');
+
+    builder.setInnerBuildErrors({ errors: [], modelName: 'Child' });
+    expect(builder.canBuild()).toBe(true);
+  });
+
+  it('C3: a child builder auto-builds on configuration changes', async () => {
+    const fixture = TestBed.createComponent(DcfModelBuilderComponent);
+    const builder = fixture.componentInstance;
+    builder.loadExample();
+    builder.isChildBuilder = true;
+    const spy = vi.spyOn(builder, 'buildModel').mockImplementation(() => undefined);
+    fixture.detectChanges();
+
+    builder.addProperty();
+    await vi.waitFor(() => expect(spy).toHaveBeenCalledTimes(1), { timeout: 2000 });
+
+    builder.handleModelConfigField('name', 'Again');
+    await vi.waitFor(() => expect(spy).toHaveBeenCalledTimes(2), { timeout: 2000 });
   });
 
   describe('DcfModelBuilderComponent — S7 a11y contract', () => {

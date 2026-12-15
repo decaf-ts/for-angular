@@ -9,6 +9,7 @@
 
 import { apply, DecorationKeys, Metadata, metadata, propMetadata } from '@decaf-ts/decoration';
 import type { Constructor } from '@decaf-ts/decoration';
+import type { Model } from '@decaf-ts/decorator-validation';
 import {
   hideOn,
   UIKeys,
@@ -29,7 +30,7 @@ import {
  * @typedef PropType
  * @memberOf module:lib/components/builders/model/theme
  */
-export type PropType = 'string' | 'number' | 'date' | 'boolean';
+export type PropType = 'string' | 'number' | 'date' | 'boolean' | 'model';
 
 /**
  * @description Tags the builder can assign to a property's `@uielement` decorator.
@@ -273,6 +274,20 @@ export interface PropertyConfig {
   description?: string;
 
   /**
+   * @description Constructor of a nested model property (`type === 'model'`).
+   * @summary Read back from the design-type metadata by {@link DcfModelBuilderComponent.loadInputModel};
+   * a built child constructor wins over it at build time.
+   */
+  modelType?: Constructor<Model>;
+
+  /**
+   * @description `@uichild` configuration of a nested model property.
+   * @summary Set when {@link PropertyConfig.type} is `model`; the child constructor arrives
+   * from the nested builder's build event.
+   */
+  uiChild?: UiChildConfig;
+
+  /**
    * @description Validator configuration.
    */
   validators: ValidatorConfig;
@@ -308,6 +323,81 @@ export interface PropertyConfig {
  * @memberOf module:lib/components/builders/model/theme
  */
 export type ListItemProp = 'title' | 'description' | 'info' | 'subinfo';
+
+/**
+ * @description `@uichild` configuration collected for a nested model property.
+ *
+ * @interface UiChildConfig
+ * @memberOf module:lib/components/builders/model/theme
+ */
+export interface UiChildConfig {
+  /**
+   * @description Registered name of the child model class.
+   */
+  modelName?: string;
+
+  /**
+   * @description Component tag the child renders through when nested.
+   */
+  tag?: string;
+
+  /**
+   * @description Extra props forwarded to the `uichild` decorator.
+   */
+  props?: Record<string, unknown>;
+
+  /**
+   * @description Whether the property holds an array of child models.
+   */
+  isArray?: boolean;
+
+  /**
+   * @description Whether the child serializes with the parent model.
+   */
+  serialize?: boolean;
+
+  /**
+   * @description Constructor produced by the nested builder for this child.
+   */
+  constructorFN?: Constructor<Model>;
+
+  /**
+   * @description Whether the child-properties editor panel is open.
+   */
+  uilistpropExpanded?: boolean;
+}
+
+/**
+ * @description Errors reported by a nested child builder.
+ *
+ * @interface InnerModelErrors
+ * @memberOf module:lib/components/builders/model/theme
+ */
+export interface InnerModelErrors {
+  /**
+   * @description Localized error strings of the child build.
+   */
+  errors: string[];
+
+  /**
+   * @description Name of the child model that failed.
+   */
+  modelName: string;
+}
+
+/**
+ * @description Default `@uichild` configuration of a new model property.
+ *
+ * @const DEFAULT_UICHILD
+ * @type {Partial}
+ * @memberOf module:lib/components/builders/model/theme
+ */
+export const DEFAULT_UICHILD: Partial<UiChildConfig> = {
+  tag: 'ngx-decaf-fieldset',
+  isArray: false,
+  serialize: false,
+  uilistpropExpanded: false,
+};
 
 /**
  * @description Entry of the list item property catalog offered by the builder.

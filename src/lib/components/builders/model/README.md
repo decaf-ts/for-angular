@@ -56,6 +56,8 @@ providers: [{ provide: CPTKN, useValue: provideDecafDynamicComponents(
   the render-component extras do not apply either), optional `uilistmodel`, optional
   model description (an empty one clears the class description), and `uses(flavour)` when
   the `flavour` input is set; then per property the primitive attribute (`string`/`number`/`date`/
+  `instance` for boolean, or the child constructor for `model` — a `model` property without a
+  built child fails with the localized `errors.missing_child_model`),
   `instance` for boolean), the validators (required/min/max/minlength/maxlength/pattern/
   email/url) and one optional decorator per toggle — each applies or CLEARS its metadata
   when switched off: `description()` (empty description clears), `uielement` (off also
@@ -102,6 +104,16 @@ providers: [{ provide: CPTKN, useValue: provideDecafDynamicComponents(
   back to `1`; empty order number and validator bounds clear to `null`.
 - **Options parsing**: `ui.options` strings like `'admin:Administrator, user:Regular User'`
   become `{ text, value }` options.
+
+- **Child models** (`type: 'model'`): switching the data type to `model` resets the default
+  value and wires `uiChild` (tag, isArray, serialize, extra props via the embedded
+  `ngx-decaf-add-properties` with `readonlyProperties="['name','multiple']"`, and a nested
+  `ngx-decaf-model-builder` with `flavour="ram"` and no preview). The nested builder's
+  `modelBuild` event lands through `updatedChild`; its `childErrors` arrive at
+  `setInnerBuildErrors` and join `canBuild` plus the button error list. A builder nested
+  inside another one (`isChildBuilder` DOM walk, after the first render) hides its build
+  button, shows the "built automatically" line and rebuilds on every configuration change
+  through a 500 ms debounce; `modelBuild` emits the built model on every successful build.
 
 ## Gotchas (do not regress)
 

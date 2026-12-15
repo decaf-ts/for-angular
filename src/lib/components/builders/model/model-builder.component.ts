@@ -11,7 +11,19 @@
  */
 
 import { NgClass } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, effect, input, output, signal, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+  untracked,
+} from '@angular/core';
 import { pk } from '@decaf-ts/core';
 import { DBKeys, OperationKeys } from '@decaf-ts/db-decorators';
 import type { ModelConstructor } from '@decaf-ts/decorator-validation';
@@ -21,6 +33,7 @@ import type { Constructor } from '@decaf-ts/decoration';
 import {
   hideOn,
   UIKeys,
+  uichild,
   uielement,
   uilayout,
   uilayoutprop,
@@ -65,6 +78,7 @@ import type {
 import {
   COMPONENT_TAGS,
   DEFAULT_MODEL_CONFIG,
+  DEFAULT_UICHILD,
   DEFAULT_UI,
   DEFAULT_VALIDATORS,
   HIDE_ON_OPS,
@@ -81,7 +95,7 @@ import {
   resolveTag,
 } from './theme';
 import { ModelBuilderBlacklist } from './theme';
-import type { ModelBuilderBlacklistKey } from './theme';
+import type { InnerModelErrors, ModelBuilderBlacklistKey, UiChildConfig } from './theme';
 
 /**
  * @description Interactive builder that assembles a Decaf model from editable settings.
@@ -103,6 +117,7 @@ import type { ModelBuilderBlacklistKey } from './theme';
     IonReorder,
     IonReorderGroup,
     AddPropertiesComponent,
+    DcfModelBuilderComponent,
     DcfButtonComponent,
     DcfIconComponent,
     DcfInputFieldComponent,
@@ -185,6 +200,42 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
    */
   readonly structuredOutputChange = output<Record<string, unknown>>();
 
+  /**
+   * @description Emits the built model instance (or class) after every successful build.
+   * @summary The parent builder listens to it when this instance is a nested child builder.
+   */
+  readonly modelBuild = output<Model | Constructor<Model>>();
+
+  /**
+   * @description Emits this builder's validation errors to a parent builder.
+   * @summary Emitted while `getErrors` recomputes on a child builder; the parent joins the
+   * errors into its own build gate through {@link DcfModelBuilderComponent.setInnerBuildErrors}.
+   */
+  readonly childErrors = output<InnerModelErrors>();
+
+  /**
+   * @description Whether this instance is a nested child builder.
+   * @summary Detected by walking the host's ancestors for another `ngx-decaf-model-builder`
+   * element; a child builder hides its build button and builds itself on every change.
+   */
+  isChildBuilder = false;
+
+  /**
+   * @description Error strings reported by nested child builders.
+   * @summary Non-empty when a child cannot build; joins `canBuild` and the button error list.
+   */
+  readonly innerModelErrors = signal<string[] | null>([]);
+
+  /**
+   * @description Pending auto-build timer of a child builder.
+   */
+  private buildDebounce: ReturnType<typeof setTimeout> | undefined;
+
+  /**
+   * @description Host element reference used by the child-builder DOM detection.
+   */
+  private elementRef = inject(ElementRef);
+
   constructor() {
     super();
     // Load-on-input: the external constructor wins over the instance; the instance is only
@@ -201,6 +252,78 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
       this.builtModel.set(model ?? null);
       if (model) this.loadInputModel(model);
     });
+    // a child builder builds itself on every configuration change (500 ms debounce)
+    effect(() => {
+      if (!this.isChildBuilder) return;
+      this.modelConfig();
+      this.properties();
+      this.buildOnDebounce();
+    });
+    // the DOM walk needs the host attached, so it runs after the first render
+    afterNextRender(() => this.detectChildBuilder());
+  }
+
+  /**
+   * @description Detects whether this builder is nested inside another one.
+   * @summary Walks the host element's ancestors looking for another `ngx-decaf-model-builder`
+   * tag (upstream `isChildBuilder` DOM detection).
+   * @return {void}
+   */
+  protected detectChildBuilder(): void {
+    if (this.isChildBuilder) return;
+    const thisTagName = this.elementRef.nativeElement.tagName;
+    let parent = this.elementRef.nativeElement.parentElement;
+    while (parent) {
+      if (parent.tagName === thisTagName) {
+        this.isChildBuilder = true;
+        return;
+      }
+      parent = parent.parentElement;
+    }
+  }
+
+  /**
+   * @description Schedules a debounced auto-build for a child builder.
+   * @summary Resets the pending timer and rebuilds after 500 ms of inactivity.
+   * @return {void}
+   */
+  buildOnDebounce(): void {
+    clearTimeout(this.buildDebounce);
+    this.buildDebounce = setTimeout(() => this.buildModel(), 500);
+  }
+
+  /**
+   * @description Records the build errors reported by a nested child builder.
+   * @summary Empty errors reset the inner list; otherwise one joined line names the child
+   * model and its errors, feeding `canBuild` and the button error list.
+   * @param {InnerModelErrors} errorsObject - The child builder's `childErrors` payload.
+   * @return {void}
+   */
+  setInnerBuildErrors(errorsObject: InnerModelErrors): void {
+    const { errors, modelName } = errorsObject;
+    this.innerModelErrors.set([]);
+    if (!errors.length) return;
+    this.innerModelErrors.set([`Child ${modelName || ''}: [ ${errors.join(', ')} ] `]);
+  }
+
+  /**
+   * @description Stores the constructor a nested builder produced for a model property.
+   * @summary The nested builder's `modelBuild` payload updates the property's `uiChild` with
+   * the child model class and its registered name.
+   * @param {number} propIndex - Index of the model property receiving the child.
+   * @param {Model} childModel - The child model instance the nested builder built.
+   * @return {void}
+   */
+  updatedChild(propIndex: number, childModel: Model): void {
+    this.properties.update((props) =>
+      props.map((prop, i) => {
+        if (i !== propIndex) return prop;
+        const uiChild: UiChildConfig = { ...(prop.uiChild ?? DEFAULT_UICHILD) };
+        uiChild.constructorFN = childModel.constructor as Constructor<Model>;
+        uiChild.modelName = childModel.constructor.name;
+        return { ...prop, uiChild };
+      })
+    );
   }
 
   /**
@@ -268,15 +391,16 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
 
   /**
    * @description Whether the current configuration is buildable.
-   * @summary Requires a non-empty model name, every property to be named and at least one
-   * primary key. The list item slot is optional (parity with the upstream `uilistprop`
-   * toggle) and child build errors are part of the gate once child models exist.
+   * @summary Requires a non-empty model name, every property to be named, at least one
+   * primary key and no pending child build errors. The list item slot is optional (parity
+   * with the upstream `uilistprop` toggle).
    */
   readonly canBuild = computed<boolean>(
     () =>
       this.modelConfig().name.trim().length > 0 &&
       this.properties().every((p) => p.name.trim().length > 0) &&
-      this.properties().some((p) => p.primaryKey)
+      this.properties().some((p) => p.primaryKey) &&
+      (this.innerModelErrors()?.length ?? 0) === 0
   );
 
   /**
@@ -298,6 +422,10 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
       errors.push(this.translateService.instant('component.model_builder.errors.unnamed_properties'));
     if (!this.properties().some((p) => p.primaryKey))
       errors.push(this.translateService.instant('component.model_builder.errors.missing_primary_key'));
+    // a child builder reports its own gate to the parent while the errors recompute
+    if (this.isChildBuilder) this.childErrors.emit({ errors, modelName: this.modelConfig().name });
+    const inner = this.innerModelErrors();
+    if (inner?.length) return [...errors, ...inner].join(', ');
     return errors.join(', ');
   });
 
@@ -396,7 +524,7 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
    * @return {SelectOption[]} Localized data type options.
    */
   get dataTypeOptions(): SelectOption[] {
-    return (['string', 'number', 'date', 'boolean'] as PropType[]).map((type) => ({
+    return (['string', 'number', 'date', 'boolean', 'model'] as PropType[]).map((type) => ({
       text: `component.model_builder.data_types.${type}`,
       value: type,
     }));
@@ -660,14 +788,29 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
   }
 
   /**
-   * @description Updates the primitive data type of a property.
+   * @description Updates the data type of a property.
+   * @summary Switching to (or from) `model` resets the default value and model type and wires
+   * or clears the `uiChild` configuration; a model property renders through its nested builder
+   * instead of a UI element.
    * @param {number} index - Index of the property being edited.
    * @param {unknown} value - New data type.
    * @return {void}
    */
   handlePropertyType(index: number, value: unknown): void {
+    const type = value as PropType;
     this.properties.update((props) =>
-      props.map((prop, i) => (i === index ? { ...prop, type: value as PropType } : prop))
+      props.map((prop, i) =>
+        i === index
+          ? {
+              ...prop,
+              type,
+              defaultValue: undefined,
+              modelType: undefined,
+              uiChild: type === 'model' ? { ...DEFAULT_UICHILD } : undefined,
+              ui: type === 'model' ? { ...prop.ui, uielement: false } : prop.ui,
+            }
+          : prop
+      )
     );
   }
 
@@ -715,6 +858,60 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
   handlePropertyDescription(index: number, value: unknown): void {
     this.properties.update((props) =>
       props.map((prop, i) => (i === index ? { ...prop, description: String(value ?? '') } : prop))
+    );
+  }
+
+  /**
+   * @description Updates a field of a property's `uiChild` configuration.
+   * @summary Booleans arrive as checkbox strings and store as real booleans.
+   * @param {number} index - Index of the model property being edited.
+   * @param {'tag' | 'isArray' | 'serialize'} field - The `uiChild` field.
+   * @param {unknown} value - New field value.
+   * @return {void}
+   */
+  handleUiChildField(index: number, field: 'tag' | 'isArray' | 'serialize', value: unknown): void {
+    this.properties.update((props) =>
+      props.map((prop, i) => {
+        if (i !== index) return prop;
+        const uiChild: UiChildConfig = { ...(prop.uiChild ?? DEFAULT_UICHILD) };
+        if (field === 'tag') uiChild.tag = String(value ?? '');
+        else uiChild[field] = value === true || value === 'true';
+        return { ...prop, uiChild };
+      })
+    );
+  }
+
+  /**
+   * @description Replaces the extra props forwarded to the `uichild` decorator.
+   * @summary Receives the object emitted by the embedded `ngx-decaf-add-properties`.
+   * @param {number} index - Index of the model property being edited.
+   * @param {Record} object - The new props object.
+   * @return {void}
+   */
+  updateUiChildProperties(index: number, object: Record<string, unknown>): void {
+    this.properties.update((props) =>
+      props.map((prop, i) => {
+        if (i !== index) return prop;
+        const uiChild: UiChildConfig = { ...(prop.uiChild ?? DEFAULT_UICHILD) };
+        uiChild.props = { ...object };
+        return { ...prop, uiChild };
+      })
+    );
+  }
+
+  /**
+   * @description Toggles the child-properties editor panel of a model property.
+   * @param {number} index - Index of the model property being edited.
+   * @return {void}
+   */
+  toggleUiChildExpanded(index: number): void {
+    this.properties.update((props) =>
+      props.map((prop, i) => {
+        if (i !== index) return prop;
+        const uiChild: UiChildConfig = { ...(prop.uiChild ?? DEFAULT_UICHILD) };
+        uiChild.uilistpropExpanded = !uiChild.uilistpropExpanded;
+        return { ...prop, uiChild };
+      })
     );
   }
 
@@ -930,6 +1127,16 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
           case 'boolean':
             attr = builder.instance(Boolean as never, propName as never);
             break;
+          case 'model': {
+            const childConstructor =
+              typeof prop.uiChild?.constructorFN === 'function' ? prop.uiChild.constructorFN : prop.modelType;
+            if (!childConstructor)
+              throw new Error(
+                this.translateService.instant('component.model_builder.errors.missing_child_model', { name: propName })
+              );
+            attr = builder.instance(childConstructor as never, propName as never);
+            break;
+          }
           default:
             attr = builder.string(propName as never);
             break;
@@ -962,6 +1169,19 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
         type DecoratorFn = (target: unknown, key?: string | symbol) => unknown;
         // each optional decorator either applies or clears its metadata when switched off
         const decorators: DecoratorFn[] = [];
+        if (prop.uiChild) {
+          decorators.push(
+            uichild(
+              prop.uiChild.modelName ?? '',
+              prop.uiChild.tag ?? '',
+              prop.uiChild.props,
+              prop.uiChild.isArray,
+              prop.uiChild.serialize
+            ) as DecoratorFn
+          );
+        } else {
+          decorators.push(clearMetadata(uichild.name) as unknown as DecoratorFn);
+        }
         if (prop.description?.length) {
           decorators.push(description(prop.description) as DecoratorFn);
         } else {
@@ -1045,6 +1265,7 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
         name
       );
       this.builtModel.set(instance);
+      this.modelBuild.emit(instance);
       this.buildInfo.set({
         name,
         count: appliedProps.length,
@@ -1125,6 +1346,17 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
           | undefined;
         const designType = Metadata.getPropDesignTypes(modelClass, name as never).designType;
         const description = Metadata.description(modelClass, name as never);
+        const uiChildMetadata = getUiPropertyMetadata('uichild') as
+          | { tag?: string; serialize?: boolean; props?: Record<string, unknown> }
+          | undefined;
+        const uiChildConstructor = Metadata.get(modelClass, Metadata.key(DecorationKeys.PROPERTIES, name)) as
+          | Constructor<Model>
+          | undefined;
+        const uiChildModelName = uiChildMetadata?.props?.['name'];
+        const modelType =
+          typeof designType === 'function' && (designType as Constructor<Model>).prototype instanceof Model
+            ? (designType as Constructor<Model>)
+            : undefined;
         const hiddenMetadata = getUiPropertyMetadata('hidden');
         const hiddenOperations = Array.isArray(hiddenMetadata)
           ? hiddenMetadata.filter(
@@ -1135,8 +1367,9 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
         const order = getUiPropertyMetadata('order');
 
         const inputType = designType?.name?.toLowerCase();
-        const type: PropType =
-          inputType === 'number'
+        const type: PropType = uiChildMetadata
+          ? 'model'
+          : inputType === 'number'
             ? 'number'
             : inputType === 'date'
               ? 'date'
@@ -1151,6 +1384,20 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
           ...defaultProp,
           defaultValue: constructorDefaults[name] as PropertyConfig['defaultValue'],
           description,
+          modelType,
+          uiChild:
+            typeof uiChildModelName === 'string' && uiChildMetadata?.tag
+              ? {
+                  modelName: uiChildModelName,
+                  tag: uiChildMetadata.tag,
+                  props: uiChildMetadata.props ?? {},
+                  isArray:
+                    Array.isArray(uiChildMetadata.props?.['customTypes']) &&
+                    (uiChildMetadata.props['customTypes'] as unknown[]).includes(Array.name),
+                  serialize: !!uiChildMetadata.serialize,
+                  constructorFN: uiChildConstructor,
+                }
+              : undefined,
           primaryKey: name === pkName,
           listProp: LIST_ITEM_PROPS.some((option) => option.value === uilistprop?.name)
             ? (uilistprop?.name as ListItemProp)
