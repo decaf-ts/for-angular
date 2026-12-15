@@ -370,6 +370,29 @@ export class AppRoutes {
           import('./pages/harness/dsw-workspace/dsw-workspace.page').then((m) => m.DswWorkspacePage),
         menu: { label: 'menu.harness.dswWorkspace', icon: 'ti-layout-sidebar-left-expand' },
       },
+      {
+        path: 'command-palette',
+        loadComponent: () =>
+          import('./pages/harness/command-palette/command-palette.page').then((m) => m.CommandPalettePage),
+        menu: { label: 'menu.harness.commandPalette', icon: 'ti-command' },
+      },
+      {
+        path: 'memory-skills',
+        loadComponent: () =>
+          import('./pages/harness/memory-skills/memory-skills.page').then((m) => m.MemorySkillsPage),
+        menu: { label: 'menu.harness.memorySkills', icon: 'ti-brain' },
+      },
+      {
+        path: 'workspace-session',
+        loadComponent: () =>
+          import('./pages/harness/workspace-session/workspace-session.page').then((m) => m.WorkspaceSessionPage),
+        menu: { label: 'menu.harness.workspaceSession', icon: 'ti-terminal-2' },
+      },
+      {
+        path: 'recovery',
+        loadComponent: () => import('./pages/harness/recovery/recovery.page').then((m) => m.RecoveryPage),
+        menu: { label: 'menu.harness.recovery', icon: 'ti-lifebuoy' },
+      },
     ],
   })
   harness!: IDcfUiRouteConfig;

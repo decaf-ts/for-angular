@@ -31,7 +31,11 @@
       "agenticRun": "Execução agêntica",
       "promptEval": "Avaliação de prompts",
       "integrations": "Integrações",
-      "dswWorkspace": "Área de trabalho DSW"
+      "dswWorkspace": "Área de trabalho DSW",
+      "commandPalette": "Paleta de comandos",
+      "memorySkills": "Habilidades de memória",
+      "workspaceSession": "Sessão do espaço de trabalho",
+      "recovery": "Recuperação"
     },
     "features": {
       "label": "Recursos",
@@ -2014,6 +2018,42 @@
         "done": "Concluído",
         "error": "Erro"
       }
+    },
+    "commandPalette": {
+      "hint": "Prima Ctrl/Cmd+K ou use o botão para abrir a paleta; escreva para filtrar e use as setas para navegar.",
+      "open": "Abrir paleta de comandos",
+      "selected": "Comando selecionado: {label}",
+      "dismissed": "Paleta de comandos fechada.",
+      "selectedCommand": "Último comando selecionado"
+    },
+    "memorySkills": {
+      "toggleAvailable": "Alternar indisponível",
+      "toggleBusy": "Alternar ocupado",
+      "toggleError": "Alternar erro",
+      "reset": "Reiniciar demonstração",
+      "applied": "{op} aplicado em {name}.",
+      "historyOpened": "A ver histórico de {name}.",
+      "settingsSaved": "Definições de habilidades de memória guardadas.",
+      "refreshed": "Descoberta atualizada.",
+      "undone": "{op} desfeito em {name}.",
+      "resetDone": "Demonstração reiniciada."
+    },
+    "recovery": {
+      "toggleError": "Simular erro",
+      "toggleBusy": "Simular ocupado",
+      "reset": "Reiniciar demonstração",
+      "resumed": "Sessão {title} retomada.",
+      "resumeFailed": "Não foi possível retomar {title}.",
+      "resumedAll": "{count} sessão(ões) retomada(s).",
+      "partialFailure": "Uma sessão não pôde ser retomada.",
+      "dismissed": "Sessão {title} descartada.",
+      "dismissedAll": "Sessões indecisas descartadas.",
+      "acknowledged": "Execução anterior {runId} confirmada.",
+      "errorOn": "Estado de erro ativado.",
+      "errorOff": "Estado de erro limpo.",
+      "busyOn": "Estado ocupado ativado.",
+      "busyOff": "Estado ocupado desativado.",
+      "resetDone": "Demonstração reiniciada."
     }
   },
   "primitives": {

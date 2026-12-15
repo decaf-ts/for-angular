@@ -486,6 +486,30 @@ describe('AppRoutes — harness demo pages', () => {
         load: () => import('./pages/harness/dsw-workspace/dsw-workspace.page'),
         className: 'DswWorkspacePage',
       },
+      {
+        path: 'command-palette',
+        label: 'menu.harness.commandPalette',
+        load: () => import('./pages/harness/command-palette/command-palette.page'),
+        className: 'CommandPalettePage',
+      },
+      {
+        path: 'memory-skills',
+        label: 'menu.harness.memorySkills',
+        load: () => import('./pages/harness/memory-skills/memory-skills.page'),
+        className: 'MemorySkillsPage',
+      },
+      {
+        path: 'workspace-session',
+        label: 'menu.harness.workspaceSession',
+        load: () => import('./pages/harness/workspace-session/workspace-session.page'),
+        className: 'WorkspaceSessionPage',
+      },
+      {
+        path: 'recovery',
+        label: 'menu.harness.recovery',
+        load: () => import('./pages/harness/recovery/recovery.page'),
+        className: 'RecoveryPage',
+      },
     ];
     expect(harness.children?.map((child) => child.path)).toEqual(expected.map((entry) => entry.path));
     for (const [index, entry] of expected.entries()) {

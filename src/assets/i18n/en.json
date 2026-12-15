@@ -31,7 +31,11 @@
       "agenticRun": "Agentic Run",
       "promptEval": "Prompt Eval",
       "integrations": "Integrations",
-      "dswWorkspace": "DSW Workspace"
+      "dswWorkspace": "DSW Workspace",
+      "commandPalette": "Command Palette",
+      "memorySkills": "Memory Skills",
+      "workspaceSession": "Workspace Session",
+      "recovery": "Recovery"
     },
     "features": {
       "label": "Features",
@@ -2019,6 +2023,42 @@
         "done": "Done",
         "error": "Error"
       }
+    },
+    "commandPalette": {
+      "hint": "Press Ctrl/Cmd+K or use the button to open the palette, then type to filter and use the arrow keys to navigate.",
+      "open": "Open command palette",
+      "selected": "Selected command: {label}",
+      "dismissed": "Command palette dismissed.",
+      "selectedCommand": "Last selected command"
+    },
+    "memorySkills": {
+      "toggleAvailable": "Toggle unavailable",
+      "toggleBusy": "Toggle busy",
+      "toggleError": "Toggle error",
+      "reset": "Reset demo",
+      "applied": "Applied {op} on {name}.",
+      "historyOpened": "Viewing history for {name}.",
+      "settingsSaved": "Memory skill settings saved.",
+      "refreshed": "Discovery refreshed.",
+      "undone": "Undid {op} on {name}.",
+      "resetDone": "Demo reset."
+    },
+    "recovery": {
+      "toggleError": "Simulate error",
+      "toggleBusy": "Simulate busy",
+      "reset": "Reset demo",
+      "resumed": "Session {title} resumed.",
+      "resumeFailed": "Could not resume {title}.",
+      "resumedAll": "Resumed {count} session(s).",
+      "partialFailure": "One session could not be resumed.",
+      "dismissed": "Session {title} dismissed.",
+      "dismissedAll": "Undecided sessions dismissed.",
+      "acknowledged": "Earlier run {runId} acknowledged.",
+      "errorOn": "Error state enabled.",
+      "errorOff": "Error state cleared.",
+      "busyOn": "Busy state enabled.",
+      "busyOff": "Busy state disabled.",
+      "resetDone": "Demo reset."
     }
   },
   "primitives": {

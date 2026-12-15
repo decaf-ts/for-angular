@@ -1,0 +1,16 @@
+<ion-content data-testid="workspace-session-page">
+  <main>
+    <ngx-decaf-container>
+      <ngx-decaf-card>
+        <ngx-decaf-card-title
+          data-testid="workspace-session-title"
+          [content]="'menu.harness.workspaceSession'"
+          [translatable]="true"
+        />
+        <div class="h-[720px]" data-testid="workspace-session-host">
+          <ngx-decaf-harness-workspace-session [workspaceId]="workspaceId" />
+        </div>
+      </ngx-decaf-card>
+    </ngx-decaf-container>
+  </main>
+</ion-content>

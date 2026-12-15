@@ -87,6 +87,7 @@ Status: in review — Wave 12 delivered (3 demo pages + page specs + routes/menu
 
 **C13** - Wave 13 delivers the 4 demo pages with routes/menu/i18n/page specs and renders each page selector (AC 29-30)
 Proof: `npm run test:app -- --include='app/pages/harness/command-palette/command-palette.page.spec.ts' --include='app/pages/harness/memory-skills/memory-skills.page.spec.ts' --include='app/pages/harness/workspace-session/workspace-session.page.spec.ts' --include='app/pages/harness/recovery/recovery.page.spec.ts' --filter='Page contract'`
+Status: in review — Wave 13 delivered (4 demo pages + page specs + routes/menu/i18n); gates green, see `reports/wave-13-14.md`
 
 ### S14 - Demo pages: next tier #5-#8
 
