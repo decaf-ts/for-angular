@@ -1,17 +1,17 @@
 # Graph Report - c31ee946  (2026-12-15)
 
 ## Corpus Check
-- 2452 files · ~3,091,845 words
+- 2457 files · ~3,096,194 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 261 file(s) not represented in the graph (top: .scss 204, (none) 30, .template 18)
 
 ## Summary
-- 25844 nodes · 55398 edges · 1095 communities (932 shown, 163 thin omitted)
+- 26061 nodes · 55385 edges · 1148 communities (990 shown, 158 thin omitted)
 - Extraction: 92% EXTRACTED · 8% INFERRED · 0% AMBIGUOUS · INFERRED: 4283 edges (avg confidence: 0.94)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `93cedec2`
+- Built from commit: `193c1a7f`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -20,58 +20,58 @@
 - graph-node-template.component.ts
 - api/types.ts
 - chat-composer.stories.ts
-- DatasetTestModel
+- GraphWorkflowDocumentStore
 - graph-renderer.component.ts
-- REVIEW — TICKET-13-12-2026-02 + BUG-14-12-2026-01
+- graph-renderer.component.ts
 - GraphExecutionStateStore
 - AgentChatEnvelopeChunkProducer
 - scrum-backlog.component.ts
 - list.stories.ts
 - GraphDiagramAdapter.ts
 - darkModeTemplate
-- graph-node-run-from-node.stories.ts
+- graph-node-inspection.component.ts
 - harness-ui-testing.ts
-- Dynamic
-- ngx-providers.spec.ts
+- shared/types.ts
+- apex-chart.stories.ts
 - workflow-inputs.ts
 - graph/utils.ts
-- apex-options.ts
+- harnessErrorMessage
 - ShellModel
 - graph-renderer-side-panels.spec.ts
 - graph-node-configs.stories.ts
-- GraphPage
+- graph/types.ts
 - graph-parameter-renderers.stories.ts
 - graph-node-workflows.stories.ts
 - Exported surface
-- chat.page.ts
+- DcfChatTelemetryComponent
 - package.json
 - HarnessProjectsPage
-- eval-fixtures.ts
-- input
+- EvalRunView
+- graph-renderer.stories.ts
 - DcfSelectComponent
 - WindowColorScheme
-- model-builder.component.ts
-- GraphParameterFormContext
+- shared/helpers.ts
+- @decaf-ts/as-graph
 - chat-attachment-preview.component.spec.ts
 - GraphNodeStoryCatalogueCoverage.spec.ts
 - GraphRendererComponent
-- harness-provider-manager.component.spec.ts
+- HarnessProvidersPage
 - terminal/types.ts
-- graph-node-pin.stories.ts
+- graph.page.ts
 - HarnessWorkflowCanvas
-- graph-renderer.stories.ts
+- graph-node-pin.stories.ts
 - DcfModelBuilderComponent
 - Confirmed (apply these as guidance)
-- builMenu
-- graph-condition-editor.component.ts
+- AgentChatService.ts
+- graph-headerbar.transfer.spec.ts
 - harness-recovery.types.ts
 - DcfCurveEditorComponent
 - gen-ui/types.ts
 - features/helpers.ts
 - genui-node.component.ts
 - GraphEngineCapabilityGates.ts
-- Task — uiroutes part 2: agnostic page, parallel shell app, list row-click, i18n titles
-- AgentChatService.ts
+- graph-node-template/graph-node-status.stories.ts
+- GraphRunAgentChatTransport.ts
 - gantt-mapping.ts
 - scripts
 - schedule-data.ts
@@ -80,9 +80,9 @@
 - DcfKanbanBoardComponent
 - GenuiNodeComponent
 - DcfScrumBacklogComponent
-- NgxTransactionHandler
+- DcfBaseDirective
 - harness-scoped-credentials.component.ts
-- chat-history.component.spec.ts
+- chat-history-item.component.spec.ts
 - ref_fs
 - DcfGanttComponent
 - tooltip.stories.ts
@@ -91,12 +91,12 @@
 - GraphRunLogStore.ts
 - harness-cost-attribution.page.ts
 - storyboard-tutorial.component.spec.ts
-- graph-renderer-canvas-controls.spec.ts
+- GraphToolbarComponent
 - sys
 - ref_path
-- graph-node-inspection.component.ts
+- graph-node-edit-modal.component.ts
 - uidecorators/decorators.spec.ts
-- graph-node-template.stories.ts
+- GraphNodeCatalogService
 - graph/helpers.ts
 - Command
 - feature-flags.page.ts
@@ -105,14 +105,14 @@
 - genui-social-post.component.ts
 - Upstream fixes port report
 - session-activities-model.ts
-- DcfListDirective
+- graph-condition-editor.component.ts
 - DcfAgentChatComponent
-- DcfModelDirective
+- GraphEngineCapabilityStore
 - graph-toolbar.stories.ts
-- @ionic/angular
-- cron-builder.component.ts
-- validate_checks.py
-- Checks
+- DcfModalComponent
+- @ngx-translate/core
+- agent-chat.stories.ts
+- GraphEngineCapabilityApi.ts
 - sanitize.ts
 - Checks
 - builder-dashboard.component.ts
@@ -120,18 +120,18 @@
 - DcfFileUploadComponent
 - storyboard-tutorial.component.ts
 - barcode-renderer.ts
-- harness-memory.types.ts
+- harness-ui/public-api.ts
 - re
-- DcfFormDirective
-- .show
+- fieldset.component.spec.ts
+- DcfRadioComponent
 - peerDependencies
-- agent/types.ts
+- chat-tool-tracker.component.spec.ts
 - lib remediation (security + a11y findings, saaskit/angular)
 - GenuiBlockState
 - model/theme.ts
-- layout.component.spec.ts
+- graph-engine-workflow-picker.stories.ts
 - a11y_scanner.py
-- DcfRepositoryDirective
+- presentModalConfirm
 - DemoModel
 - agent-chat.stories.ts
 - DcfCronBuilderComponent
@@ -145,38 +145,38 @@
 - validate_verification.py
 - UserInput
 - crud-field.stories.ts
-- .findElement
+- `@decaf-ts/for-angular/charts`
 - WRITE — record a lesson
 - ProductLayout
 - KanbanHandler.ts
-- harness-workspace-session.page.ts
+- workspace-session-model.ts
 - AIVendor
 - HarnessCommandPaletteComponent
 - ChartsPageModel.ts
 - DcfBuilderDashboardComponent
 - wrapperPortLabel
 - StoryboardTutorialState
-- barcode/public-api.ts
+- model
 - scanner.component.ts
 - scrum-functional.spec.ts
 - FeatureFlagsPageInternals
 - json
 - genui-visual.component.spec.ts
-- DcfEmptyStateComponent
+- S1 - hand-rolled card surface
 - fixtures-ui.spec.ts
 - Before 11-11, no equivalent here
-- Entry points group 1: math, charts (curve-editor), storyboard
 - DcfMathInputComponent
+- DcfChatKnowledgeBaseSelectorComponent
 - os
 - AIModel
 - AIFeatures
-- List row mapper verification
-- DcfPageDirective
+- storyboard-tutorial.message.ts
+- harness-provider-manager.component.spec.ts
 - Table checks
 - storyboard-tutorial.stories.ts
 - BuildScripts
 - gantt/pack-dist.cjs
-- TutorialStoryHostComponent
+- TutorialStatus
 - for-angular — UI/UX, Accessibility, Micro-interactions & Security — Full Consolidated Findings Report
 - with
 - requireUtil$1
@@ -188,15 +188,15 @@
 - playwright/scrum/helpers.ts
 - SessionRamAdapter
 - DcfChatVisibilitySelectorComponent
-- GraphToolbarComponent
-- MemoryStorageDriver
+- GraphEngineCapabilityService
+- curve-editor.component.ts
 - Pricing
 - NgxStorage.ts
 - `DcfGanttComponent`
 - graph-parameter-field.stories.ts
 - NgxEventHandler
 - console-dock-layout.spec.ts
-- graph-node-inspection.component.ts
+- GraphRunPageLifecycle.spec.ts
 - ScrumHandler
 - HarnessAgentHierarchyPage
 - gantt.stories.ts
@@ -207,7 +207,7 @@
 - tests/helpers.ts
 - story-meta.ts
 - select.stories.ts
-- GraphCodeParameterComponent
+- DcfChatModelSelectorComponent
 - gantt-task-detail.spec.ts
 - Tier
 - Implementer completion
@@ -215,12 +215,12 @@
 - schematics
 - genui-mermaid.component.ts
 - StoryboardHandler.ts
-- ModelPage
+- Model Page + CategoryModel Migration (with fixture and engine cleanup)
 - Deep Code Analysis: NgxFormService
 - validationMessage without subType — implementation report (2026-12-11)
-- files/utils.ts
+- at-file-composer.component.spec.ts
 - diagram-layout.ts
-- TestHostComponent
+- NgxRenderingEngine.spec.ts
 - kanban.stories.ts
 - DcfScannerComponent
 - .reject
@@ -231,9 +231,9 @@
 - GraphCanvas
 - UiModelAndLayout
 - REPORT — TICKET-14-12-2026-04 tab empty panel and clipped focus ring
-- argparse
+- skill_recommender.py
 - DcfMenuComponent
-- DcfLoadingComponent
+- GraphSwitchEditModalComponent
 - charts.page.spec.ts
 - gantt-functional.spec.ts
 - toast.stories.ts
@@ -241,9 +241,9 @@
 - Decaf's Angular Module
 - DcfCrudFormComponent
 - Implementer
-- workspace-activity.e2e.ts
+- HarnessWorkspacesPage
 - DcfCameraComponent
-- shared/types.ts
+- ValidatorFactory.spec.ts
 - Implementer report — round 2 (options parity with master)
 - graph.i18n-screenshots.spec.ts
 - compilerOptions
@@ -257,7 +257,7 @@
 - HarnessProjectSettings
 - Proposta de Adaptação de Git Hooks (`.githooks`)
 - pr_analyzer.py
-- ModelBuilderPageModel
+- AgentChatTransportHandlers
 - GraphParameterFormBuilder.ts
 - Report - cli-module plan
 - grid/helpers.ts
@@ -271,33 +271,33 @@
 - graph-breadcrumbs.stories.ts
 - Checks
 - GraphHeaderbarComponent
-- harness-ui/public-api.ts
-- DcfDatePickerComponent
+- api/types.ts
+- AgentChatService
 - DcfEditableTableComponent
 - image.component.ts
 - SideLayout
 - FieldsModel
 - WorkflowListPage
 - SlotRegistry
-- IPaginationCustomEvent
+- Criteria
 - DcfStoryboardTutorialComponent
 - ReportExpectation
 - Decaf Design System Specification (`design.md`)
 - Unified Dynamic Rendering Engine Plan
-- agent-chat-models.spec.ts
+- AgentChatComposerModel
 - Account
 - harness-runners.page.ts
 - CalendarHandler.ts
-- chat-knowledge-base-selector.component.spec.ts
+- chat.page.ts
 - FormElementsDynamicForm
-- DcfVisibleWhenDirective
+- curve-interpolation.ts
 - IMPLEMENTER REPORT — TICKET-14-12-2026-11
 - chat-approval.stories.ts
 - DcfFilterComponent
 - DcfGridDirective
 - dsw-sidebar.component.spec.ts
 - Route access — examples
-- Model directive port checks
+- Recipe — strictTemplates cleanup
 - playwright/kanban/helpers.ts
 - graph-run-lifecycle.reported.spec.ts
 - accessibility-audit/SKILL.md
@@ -307,17 +307,17 @@
 - chat-message.stories.ts
 - Form Architecture & Directives
 - BarcodeHandler.spec.ts
-- transformRoute
+- Analysis — Route guard / access decorator (2026-09-30)
 - clear-stale-overrides
 - ScrumPageModel.ts
 - Upstream handover prep
 - camera.component.ts
 - camera.component.spec.ts
 - GraphRunLogStore
-- `@decaf-ts/for-angular/scanner`
+- Camera and scanner - build report
 - Security Assessment Round 2 — Remediation Responses
 - model
-- StoryboardPage
+- storyboard.page.ts
 - chat-artifact-console.component.spec.ts
 - graph-edge-template.stories.ts
 - ComponentsTagNames
@@ -326,35 +326,35 @@
 - Findings
 - Task — uiroutes part 4: stories, specs and documentation with zero errors
 - Dashboard Child Form Session
-- GraphCodeEditorHostComponent
+- AtFileSettingsComponent
 - Handoff
 - 7. Required acceptance contracts
 - MathHandler.ts
 - chat-structured-object.stories.ts
-- Searchbar (`ngx-decaf-searchbar`)
+- graph-boundary-nodes.stories.ts
 - Fieldset - report
 - KeyValue
 - SafeMathParser
-- graph-port-field.stories.ts
+- getStoryMeta
 - barcode-renderer.spec.ts
-- shared/helpers.ts
+- menu.component.ts
 - kanban/pack-dist.cjs
 - steps
 - chat-model-selector.stories.ts
 - Agent tools family
-- valueParserFn
+- workflow-list.stories.ts
 - GraphSidebarMenuComponent
 - agent/public-api.ts
-- GraphParameterFieldComponent
+- pagination.component.spec.ts
 - dateSelected
 - MathInputModel
 - agent-chat-fake.stories.ts
 - harness-plan-table.component.spec.ts
 - Decisions Log: deliberate divergences from `for-angular`
-- DcfCodeEditorComponent
+- code-editor.component.ts
 - Checks
 - chat-attachment-preview.stories.ts
-- chat-history.stories.ts
+- DcfChatSuggestionDialogComponent
 - Schematics Paths
 - chat-greeting.stories.ts
 - ARIA Patterns & Keyboard Interaction Reference
@@ -366,7 +366,7 @@
 - FormElementsWrappedForm
 - sample_csharp_clean.cs
 - Fix round 1
-- ValidatorFactory
+- parseValueByType
 - fieldset.stories.ts
 - modal.stories.ts
 - RendererLoadHookModel
@@ -379,7 +379,7 @@
 - chat-attachment-input.stories.ts
 - Implementer completion report
 - sample_java_clean.java
-- chat-progress.stories.ts
+- files/utils.ts
 - DcfKanbanCardComponent
 - SpecFormModel
 - crud-form.stories.ts
@@ -396,9 +396,9 @@
 - genui-schedule.component.spec.ts
 - chat-artifact-console.stories.ts
 - InstChild
-- .getErrors
+- DcfFormFieldDirective
 - SteppedForm
-- chat-agent-step.stories.ts
+- DcfCheckboxComponent
 - chat-attachment-part.stories.ts
 - 3. Heal
 - Prompt — Port the Real Login Form from `for-angular`
@@ -407,7 +407,7 @@
 - check-graph-storybook-coverage.mjs
 - AlternateTransactionRecord
 - renderer.stories.ts
-- Renderer contract — part 2 analysis (working draft) — 2026-09-28
+- Part 2 report — renderer operation-from-globals + single props precedence + `provideDecafDbAdapter` providers
 - Checks
 - fence.ts
 - Plan — customTypes through the ValidatorFactory TYPE path
@@ -420,23 +420,23 @@
 - Checks
 - Upstream sync to 1.5.0
 - Criteria
-- FieldSetModel
+- Planner REPORT - TICKET-14-12-2026-05 (+ TICKET-14-12-2026-10, combined task)
 - port-map.md
 - StyledString
 - permissions
 - menu.stories.ts
-- StoryboardPageInternals
+- files/types.ts
 - cron-selector-field.stories.ts
 - dsw-settings-drawer.component.spec.ts
-- conditions.ts
+- genui-node.component.ts
 - GanttPageModel.ts
 - GraphCollectionParameterComponent
-- session-grouping.ts
+- graph-backend-mock.ts
 - DcfCrudFieldComponent
 - genui-echart.component.spec.ts
-- badge.stories.ts
+- agentEnvelopeFold.ts
 - workflow/i18n.spec.ts
-- NgxSpinner
+- HarnessMemorySkillsComponent
 - User
 - index
 - Low hardening findings (detail)
@@ -445,11 +445,11 @@
 - FormElementsUnwrappedForm
 - layout.stories.ts
 - file-upload.stories.ts
-- chat.component.ts
+- graph/components/index.ts
 - chat-tool-tracker.stories.ts
-- DcfChartComponent
+- charts/public-api.ts
 - crud-wizard.stories.ts
-- BaseComponentProps
+- file-upload.component.spec.ts
 - calendar.component.ts
 - Accessibility Audit
 - IndexedOnlyFixtureModel
@@ -466,17 +466,17 @@
 - clean-consumer-builds.cjs
 - TICKET-14-12-2026-13 (`ngx-decaf-pin`) — planner report
 - CalendarPage
-- loop-body-workflows.ts
+- graph-sticky-note.stories.ts
 - Harness reference: opencode
 - shared/constants.ts
 - chat-workflow-status.stories.ts
-- genui-renderers.stories.ts
-- DcfTabComponent
+- agent-chat.component.spec.ts
+- GraphWorkflowTransferService.ts
 - AIFeature
-- chat-artifact-skeleton.stories.ts
+- eval-fixtures.ts
 - ModelDirectiveCategory
 - UserModel
-- chat-conversation.stories.ts
+- harness-runners.page.spec.ts
 - feature-flags.i18n-screenshots.spec.ts
 - decaf-angular-styling
 - playwright-cli/SKILL.md
@@ -484,7 +484,7 @@
 - Module Systems
 - EmployeeModel
 - harness-scoped-panel-contrast.spec.ts
-- graph-node-edit-modal.stories.ts
+- GraphNodeEditModalComponent
 - Prompts to generate decent documentation
 - CodeEditorHandler.ts
 - graph-switch-edit-modal.stories.ts
@@ -497,7 +497,7 @@
 - Checks
 - DcfCalendarComponent
 - model
-- decaf-angular-storybook
+- build-icons-sprites.mjs
 - taskMoved
 - chat-composer.component.spec.ts
 - Pagination verification
@@ -513,7 +513,7 @@
 - Dart / Flutter — Language-Specific Review Notes
 - PHP — Language-Specific Review Notes
 - TypeScript / JavaScript — Language-Specific Review Notes
-- handoff_template_generator.py
+- Field reference
 - The do-this-not-that pairs
 - Running Custom Playwright Code
 - Browser Automation with playwright-cli
@@ -525,7 +525,7 @@
 - Checks
 - Unified Rendering Engine Remediation Plan
 - chat-artifact-diff.stories.ts
-- Handlers children demo
+- GraphN8nImport.ts
 - 📘 The Ultimate TypeScript JSDoc Documentation Guide with Better-Docs
 - UserService
 - HarnessBoardPage
@@ -542,8 +542,8 @@
 - CodeEditorControlsModel
 - chat-artifact-toolbar.stories.ts
 - Checks
-- Findings
-- TICKET-11-12-2026-05 — form elements accessibility gaps, remaining items (k1)
+- HarnessProviderManagerComponent
+- Fix round 2: messages stacked below
 - i18n — Translation Keys
 - Calendar
 - ModesTable
@@ -557,7 +557,7 @@
 - sample_c_clean.c
 - for-angular
 - compilerOptions
-- GanttHandler
+- harness-providers.page.spec.ts
 - Host width for text-like controls — 2026-12-12
 - ObjectAccumulator
 - Java — Language-Specific Review Notes
@@ -567,18 +567,18 @@
 - scrum.stories.ts
 - Debugging & Flaky Tests
 - Playwright Tests
-- decaf-angular-renderer
+- header.component.spec.ts
 - Checks
 - Checks
 - dependencies
 - For Developers.md
-- uiguard blockOperations forwarded to the page
+- chat-code-block.component.spec.ts
 - bundle-wall.spec.ts
 - uidecorators/decorators.ts
 - SelListed
 - StoryboardPageModel
 - Menu footer
-- for-angular
+- Agent input family
 - radio.stories.ts
 - decaf-angular-consumer-migration
 - HandlersDemoModel
@@ -594,7 +594,7 @@
 - graph-io-viewer.component.ts
 - Report — uiroutes part 2
 - graph-run.spec.ts
-- loading.stories.ts
+- GraphPortFieldComponent
 - Handover: sending this repository to upstream `for-angular`
 - Perceivable
 - HttpClient
@@ -604,21 +604,21 @@
 - Asynchronous Patterns
 - Browser APIs
 - NgxMenuService
-- TICKET-14-12-2026-16 — planner report
+- card.stories.ts
 - BarcodeType
-- KanbanPageModel
+- KanbanPage
 - bare-host-install-hygiene.spec.ts
-- GenuiScene3dComponent
+- builder-dashboard.component.spec.ts
 - Menu verification
 - Implementation Tasks
-- GraphParameterValidationMapper.ts
+- DcfChatAttachmentInputComponent
 - .storybook/tsconfig.json
 - ganttConfigFromFields
-- REPORT — BUG-11-12-2026-05 login password message
+- chat-attachment-input.component.spec.ts
 - Consumer API
 - runner
 - exports
-- AppMenuFooterComponent (`app-menu-footer`)
+- chat-slash-commands.component.spec.ts
 - EditableTableHookModel
 - HookContractParent
 - decaf-angular-testing
@@ -627,7 +627,7 @@
 - chat-artifact-editor.stories.ts
 - DcfToastComponent
 - mobile-responsive.spec.ts
-- DcfIMenuComponent
+- DcfTranslatePipe
 - RxJS Patterns
 - browser-harness
 - references/plan.md
@@ -638,7 +638,7 @@
 - Rust — Language-Specific Review Notes
 - table.stories.ts
 - HarnessWorkspacePickerComponent
-- AddPropertiesComponent
+- DcfAddPropertiesComponent
 - dashboard-builder.i18n-screenshots.spec.ts
 - Part 1 — hop-by-hop trace
 - chat-tool.stories.ts
@@ -646,7 +646,7 @@
 - renovate.json
 - Consumer packaging & wiring
 - dsw-composer-shell.component.spec.ts
-- Stories meta migration checks
+- GraphEngineCapabilityService.spec.ts
 - Smart route guard decorators and key inheritance checks
 - Charts verification
 - Part 1 report — page-state cleanup + single renderer for the Category page
@@ -655,7 +655,7 @@
 - Commands
 - graph-storybook-play.spec.ts
 - Verify screens
-- capabilityFake
+- workflow-list.page.spec.ts
 - editable-table.stories.ts
 - Form-elements validation page — round 1 (2026-12-11)
 - Node.js Essentials
@@ -673,7 +673,7 @@
 - REPORT — Port the Real Login Form from `for-angular`
 - Checks
 - Dashboard Child Form Session checks
-- DcfBaseDirective
+- DecafComponent.spec.ts
 - Migration Phase 1 - Basic Infrastructure, Pipes, and Auxiliary Directives
 - Filter feature verification
 - graph-ghost-node-template.stories.ts
@@ -683,14 +683,14 @@
 - C# / .NET — Language-Specific Review Notes
 - CalendarHandler
 - .constructor
-- GraphParameterFormControls.spec.ts
+- GraphOptionsParameterComponent
 - Harness reference: agy (Antigravity)
 - Checks
 - Recipe — the consumer base page
 - saaskit-lib-remediation build report
 - chat-telemetry.stories.ts
 - SiblingVisibilityDemoModel
-- NoOperationDemoModel
+- cleanup.py
 - @playwright/test
 - C — Language-Specific Review Notes
 - `@decaf-ts/for-angular/barcode`
@@ -711,22 +711,22 @@
 - Build
 - Dunning on failed charge - checks
 - Handlers children demo checks
-- harness-shell.component.spec.ts
+- Simplificacao de NgxFormService com equivalencia de submissao
 - merge
-- DcfChatNotificationComponent
-- DcfKanbanColumnComponent
+- Fieldset (`ngx-decaf-fieldset`)
+- DcfCodeEditorComponent
 - skip
 - chat-code-block.stories.ts
-- three-column-image-grid.component.ts
+- graph-renderer-capabilities.spec.ts
 - Route guard metadata (`@uiguard`) and `*visibleWhen` directive
-- DcfRadioComponent (`ngx-decaf-radio`)
+- graph-templates-gallery.component.spec.ts
 - ChildHandlersDemoModel
-- KanbanPage
-- Building the `-model` version of an existing page
+- harness-prompt-eval.page.spec.ts
+- harness-cost-attribution.page.spec.ts
 - DcfTimePickerComponent (`ngx-decaf-time-picker`)
 - DcfFileUploadComponent (`ngx-decaf-file-upload`)
-- Checks
-- GraphInspectionStore
+- dashboard-builder.stories.ts
+- graph-headerbar.stories.ts
 - FlexLayoutModel
 - Analysis — porting `@decaf-ts/for-angular` to `for-react`
 - DcfNotFoundComponent (`ngx-decaf-not-found`)
@@ -736,38 +736,38 @@
 - feature-flags.spec.ts
 - graph-node-inspection.spec.ts
 - tsconfig.spec.json
-- graph-home.stories.ts
+- How `ion-menu` implements its presentation types (research)
 - `fullscreen` input on `ngx-decaf-offcanvas` (k1)
 - Select does not fill its column — 2026-12-12
 - Universal Rules — All Languages
 - Codebase Analysis — maintain the project knowledge files
 - auto-approve-merge
-- GraphNumberParameterComponent
+- Agent messages family
 - Configuration
 - Page Object Model
 - Selectors & Locators
 - Build, Plugins, Library Mode and SSR
 - Vite and Vitest in React
 - A11y and SVG sanitization port checks
-- GraphTextParameterComponent
+- Agent shell and services
 - scrum/pack-dist.cjs
-- Chat component suite
+- Charts
 - File Upload verification (phase-3)
-- A11y and SVG sanitization port
-- ModalComponent Port Design
-- Input field helper and error rendering (k1) — completion report
+- redaction_linter.py
+- reference-tokens.ts
+- .getErrors
 - tag-release.sh
-- Criteria
-- Renderer examples
-- Analysis — renderer contract, page state and declarative routes (2026-09-28)
-- Decaf Angular Engine — Upstream Contract Reference
+- chat-suggestion-dialog.component.spec.ts
+- chat-slash-commands.stories.ts
+- AgentChatService.spec.ts
+- .handleAddFromPalette
 - Verification report — modal (`ngx-decaf-modal`, `ngx-decaf-modal-confirm`)
 - Migration Phase 3 - Presentation Primitives and Layout Containers checks
 - PropertyEventsDemoModel
-- File Upload - report
+- GraphWorkflowDocumentStore.spec.ts
 - Advanced Mocking with run-code
 - GraphObjectParameterComponent
-- @uichild handlers: inherit the linked model's `@uihandlers` or not
+- AtFileComposerComponent
 - MemoryIdbFactory
 - Local Storage
 - Checks
@@ -779,10 +779,10 @@
 - PLANNER-RECHECK — TICKET-14-12-2026-06 (points 3, 5a, 5b)
 - Output
 - playwright/tsconfig.json
-- presentModalPin
-- sprint-selector.component.spec.ts
-- calendar.stories.ts
-- `DcfChatAttachmentPreviewComponent`
+- harness-eval-results.page.spec.ts
+- harness-evals.page.spec.ts
+- harness-usage.page.spec.ts
+- DcfChatAttachmentPreviewComponent
 - Analysis — Restore the modern Angular 21 tsconfig after the for-angular port
 - Dispatch Model: Caller Distills, Cheapest Subagent Writes, Caller Verifies
 - Accessibility Testing Checklist
@@ -798,13 +798,13 @@
 - Lib dropdown and select checks
 - Lib form field accessibility checks
 - Checks
-- for-angular-app
+- alert.stories.ts
 - FakeClock
 - Verification — Header (structure/header + NgxMenuService)
-- readers.ts
+- Decaf `.d.mts` side-effect imports lose their extension
 - .applyDateChange
 - Verification — Migration Phase 3 (Presentation Primitives and Layout Containers)
-- DcfChatHeaderComponent
+- shell.stories.ts
 - jest-coverage.yaml
 - tests
 - docker-publish
@@ -828,28 +828,28 @@
 - Color Contrast Guide
 - graphify reference: query, path, explain
 - Harness reference: claude (Claude Code CLI)
-- DcfCheckboxComponent (`ngx-decaf-checkbox`)
+- DcfFormSelectorFieldDirective
 - image.stories.ts
 - WRITER REPORT — TICKET-12-12-2026-02
-- StoryboardTutorialActionDetector
+- TerminalSurfaceComponent
 - Searchbar placeholder split — report (2026-09-22)
 - PLANNER-RECHECK — TICKET-14-12-2026-11 (switch-driven sibling field visibility)
 - FieldsetSubmitChild
-- access.ts
+- upstream-sync-2 review
 - Checks
-- GraphExpressionParameterComponent
+- DcfChatGreetingComponent
 - `@decaf-ts/for-angular/cron`
 - EngineHost
 - NgxIndexedDbKeyProvider
 - SupportFormListModel
-- HarnessWorkspaceFilesTab
-- DcfMathInputComponent (`ngx-decaf-math-input`)
+- DcfChatKnowledgeBaseSelectorComponent
+- DcfChatProgressComponent
 - FindElementContractModel
 - Angular Decorators Usage
 - Code Reviewer
 - DcfLogoComponent (`ngx-decaf-logo`)
 - Dashboard Builder View Mode checks
-- toAngularRoutes
+- routes.ts
 - Lib progress and button aria-controls checks
 - ref_node_fs
 - What must be true
@@ -858,7 +858,7 @@
 - Pagination review fixes — final report (2026-09-22)
 - ../components/upstream-112026/gantt proofs
 - Implementer completion — part 2
-- collapseHalfStep
+- ai/i18n.spec.ts
 - RenderHost
 - HandlerFormsPage
 - Planner report: upstream-sync-150
@@ -895,7 +895,7 @@
 - FakeTranslateService
 - ngx-decaf-offcanvas (`DcfOffcanvasComponent`)
 - StructuralTransactionHandler
-- Session Change Report — 2026-09-27
+- chat-tool-weather.stories.ts
 - Test Generation
 - decaf-angular-component
 - MCP Setup — Angular CLI and ESLint
@@ -906,7 +906,7 @@
 - Dunning on failed charge - verification
 - a11y-svg-port verification
 - ../components/upstream-112026/charts proofs
-- DcfLangToggleButtonComponent
+- Code editor
 - migration-phase-1 verification
 - migration-phase-2 verification
 - cli-module verification
@@ -917,7 +917,7 @@
 - TICKET-14-12-2026-17 — review
 - requireLib
 - Implementer report (BUG-14-12-2026-05)
-- @worktile/gantt
+- Checks
 - graphify reference: GitHub clone and cross-repo merge
 - graphify reference: transcribe video and audio
 - billing proofs
@@ -937,7 +937,7 @@
 - Form registry removal verification
 - assets/README.md
 - declarations.d.ts
-- upstream-sync-150 report
+- chat-visibility-selector.component.spec.ts
 - .storybook/typings.d.ts
 - 1-Header.md
 - 6-Related.md
@@ -948,19 +948,19 @@
 - bulk.md
 - uml.md
 - if
-- NgxStorage
-- StubEventSource
+- chat-visibility-selector.stories.ts
+- workflow/i18n.spec.ts
 - Schematics & CLI Tooling
-- Checks
+- chat-message-actions.stories.ts
 - LESSONS - auto-maintained by the `learn` skill
-- formatDate
+- REPORT — TICKET-14-12-2026-08 (planner)
 - FakeTranslateService
 - NgxFormService inventory — captured BEFORE any edit
-- DcfEmptyStateComponent (`ngx-decaf-empty-state`)
+- NgxRouterService
 - ModelTransactionHandler
 - Form elements — error/helper pattern (k1) — completion report
 - zone.js
-- read
+- chat-thinking-message.stories.ts
 - REPORT — TICKET-14-12-2026-03 model-page, list, form and event gaps
 - kindDocumentOf
 - DcfLangToggleButtonComponent (`ngx-decaf-lang-toggle-button`)
@@ -968,9 +968,9 @@
 - Fieldset verification
 - FakeTranslateService
 - Criteria
-- StoryGraphSaveService
+- chat-tool-orders.stories.ts
 - variables
-- DcfFieldErrorComponent (`ngx-decaf-field-error`)
+- gantt-verification.stories.ts
 - dashboard.page.stories.ts
 - DcfLayoutComponent (`ngx-decaf-layout`)
 - REVIEW VERDICT — TICKET-14-12-2026-11
@@ -978,40 +978,42 @@
 - DcfContainerComponent (`ngx-decaf-container`)
 - DcfFilterComponent (`ngx-decaf-filter`)
 - DcfChatComposerComponent
-- FormElementsUnwrappedForm.ts
+- graph-node-inline-editor.stories.ts
 - FieldSetModel
 - Analysis — list-item props leak into form field definitions (`@decaf-ts/ui-decorators`)
 - DcfListItemComponent
 - Renderer contract — ground truth and decisions
 - Harness reference: zcode (ZCode CLI, Z.AI)
 - Full suite stability checks
-- 8. Renderer & engine architecture (from the 2026-09-27 upstream-parity analysis)
+- icon.stories.ts
 - PLANNER-RESULT - TICKET-14-12-2026-05 + TICKET-14-12-2026-10 (combined task)
 - TICKET-14-12-2026-11-switch-driven-sibling-field-visibility/PLANNER-RESULT.md
 - pages
 - DcfInputFieldComponent (`ngx-decaf-input`)
-- `@decaf-ts/for-angular/storyboard`
-- Modal - report
+- CodeEditorHandler.spec.ts
+- EmployeeModel
 - ModalSubmitRecord
-- Verification — searchbar (ngx-decaf-searchbar)
+- at-file-settings.component.spec.ts
 - GraphNodeBackendCatalogueCoverage.spec.ts
 - Layout decomposition - report
-- Checks
+- Implementer completion — fix round 1
 - jest.coverage.config.ts
 - Accessibility Audit Examples by Framework
 - WCAG 2.2 New Success Criteria Reference
 - FakeStorage
 - Harness reference: claudez (Claude Code CLI on Z.ai account)
+- ValidatorFactory
+- header.stories.ts
 - Criteria
-- GraphCredentialParameterComponent
-- GraphGenericParameterComponent
 - DcfAlertComponent (`ngx-decaf-alert`)
 - BaseModel
 - **_Initial Setup_**
-- .parseValue
-- sse.ts
-- Consumer API
-- DcfLoadingComponent (`ngx-decaf-loading`)
+- Charts checks
+- Checks
+- Implementer report — round 2 (options parity with master)
+- DcfChatAttachmentInputComponent
+- skill-row.model.ts
+- ChatPage
 - Implementer report — BUG-14-12-2026-06
 - Fix round 3 (D5-R: always-rendered root, head `dc9a1aa8`)
 - handoff (skill)
@@ -1022,13 +1024,13 @@
 - ui-decorators 1.7.0 → 1.8.0 (and integrations 1.7.0 → 1.8.0)
 - npm-publish
 - REPORT - BUG-14-12-2026-02 crud-form ignores buttons.submit.icon
-- .getVisibleItems
+- harness-decisions.component.spec.ts
 - TICKET-14-12-2026-17 — implementer report
-- .setFocus
+- .spawn
 - Menu - report
 - What is being built
 - Lib form field accessibility verification
-- .toBeTruthy
+- container.stories.ts
 - nodeVisualState
 - Grid directive change — review 2026-12-12
 - Round 3 — 2026-10-09
@@ -1037,94 +1039,146 @@
 - 🧹 Advanced Better-docs Tags
 - DesignTypeCheckboxFixture
 - Continuous Integration/Deployment
-- apex-chart.component.ts
+- gantt.spec.ts
 - FakeTranslateService
 - IDE Integrations
-- Implementer report (TICKET-14-12-2026-13)
-- TestIMenuHostComponent
+- NgxFormService lean checks
+- imenu.component.spec.ts
 - DcfDropdownComponent (`ngx-decaf-dropdown`) + DcfDropdownItemComponent (`ngx-decaf-dropdown-item`)
-- CodeEditorPage
-- EmptyPrimitiveModel
+- Review — BUG-14-12-2026-06 and the BUG-15-12-2026-01 regression fix
+- DcfChatArtifactToolbarComponent
 - Styling
 - DcfIconComponent (`ngx-decaf-icon`)
 - DcfDatePickerComponent (`ngx-decaf-date-picker`)
 - DcfFileUploadComponent — review-fix report (2026-09-22)
-- Menu Footer Implementation Report
+- DcfChatArtifactVersionFooterComponent
+- DcfChatAttachmentPartComponent
 - DcfPasswordFieldComponent (`ngx-decaf-password-field`)
 - DcfKanbanColumnComponent
 - Writer report — three fieldset bugs
-- NgxToast
-- Select width fix — review, 2026-12-12
+- DcfChatComposerComponent
+- GraphRunListModel
+- DcfMultiSelectComponent
 - FormOnlyPageFixture
-- AngularUserRequestRenderingContext
+- UserRequestPageModel
 - buildDashboardModel
 - `@decaf-ts/for-angular/camera`
 - DcfCardComponent (`ngx-decaf-card`) + content companions
+- DcfCodeEditorComponent (`ngx-decaf-code-editor`)
 - TICKET-15-12-2026-01 — implementer report
-- shared/helpers.ts
+- NgxRenderingEngine
 - MemoryIdbFactory
 - Schematics verification
-- Camera and scanner - build report
+- n8n workflow JSON → decaf `GraphWorkflowDocument`
+- scanner.component.spec.ts
 - TICKET-15-12-2026-01 — delegate review
 - Criteria
+- 5-HowToUse.md
 - Configuration Reference
-- dialog-component/IMPLEMENTER-PROMPT.md
+- Grid directive on two demo pages — 2026-12-12
+- Grid directive port (`DcfGridDirective`) — 2026-12-12
+- Barcode
+- Fix round 1
+- Implementer completion
 - ComplexFormModel
-- DcfPageComponent
+- lib-package-root.js
+- route-probe-compare.mjs
+- Chat component suite
+- `@decaf-ts/for-angular/agent`
+- DcfChatToolTrackerComponent
+- cron-current.component.ts
 - FakeTranslateService
 - FakeTranslateService
-- StubEventSource
-- IDecafComponent
-- inner-html.audit.spec.ts
+- GraphRunAgentChatTransport.spec.ts
+- @angular/core
+- CronSelectorPageModel
 - renderBarcodeSvg
-- MemoryStorageDriver
-- Criteria
+- graph-engine-workflow-picker.component.spec.ts
+- at-file-picker.component.spec.ts
+- FilterFixtureModel
+- getRows
 - Lib dropdown and select verification
+- k2 - single input template
+- REPORT — Dynamic section on /features/form-elements (TICKET-12-12-2026-02)
 - UiModelApi
 - DcfSpinnerComponent (`ngx-decaf-spinner`)
+- DcfChatAgentStepComponent
+- DcfChatApprovalComponent
 - DcfSprintSelectorComponent (`ngx-decaf-sprint-selector`)
+- DcfChatMessageEditorComponent
 - Review: BUG-15-12-2026-01
+- DcfChatNestedAgentComponent
+- DcfChatReasoningComponent
+- DcfChatTelemetryComponent
 - RouteHandlerProbeComponent
 - cron-builder/README.md
 - IonicStorage
+- DcfChatToolOrdersComponent
+- DcfChatToolComponent
+- DcfChatToolWeatherComponent
+- DcfChatWorkflowStatusComponent
 - DcfCronSelectorFieldComponent (`ngx-decaf-cron-selector-field`)
-- DcfHeaderComponent (`ngx-decaf-header`)
-- ui-decorators 1.5.0 → 1.7.0 difference report
+- DrawerSettingsModel
+- AgentChatMessageModel
+- DcfAddPropertiesComponent (`ngx-decaf-add-properties`)
+- DcfScrumBacklogComponent (`ngx-decaf-scrum-backlog`)
+- TerminalApprovalComponent
+- Análise: GridStack.js vs interact.js para drag/resize do dashboard-builder
+- Session Storage
+- Implementer completion report
+- DcfChatSkillRowComponent
+- FakeTranslateService
+- locales.ts
 - decaf-code-smells
+- harness-rewind-confirm.component.spec.ts
+- HarnessAgentEditor
+- StreamOptions
+- Security round 2 - coverage check against this repository
 - karmaErrorParser.ts
-- ProbeTooltipHost
+- Criteria
+- Criteria
+- UiModelApi
+- at-file-dock.component.spec.ts
+- RunGraphMini
+- Component
+- Harness
+- Entry points group 1 verification
+- Modal checks
+- ModelConfig
+- CategoryModel
+- Decision
 
 ## God Nodes (most connected - your core abstractions)
-1. `@angular/core` - 821 edges
-2. `@ngx-translate/core` - 357 edges
-3. `Dynamic()` - 306 edges
-4. `IDecafComponent` - 263 edges
-5. `NgxMediaService` - 254 edges
-6. `@decaf-ts/ui-decorators` - 219 edges
-7. `@angular/router` - 208 edges
-8. `vitest` - 205 edges
-9. `getStoryMeta()` - 203 edges
-10. `KeyValue` - 202 edges
+1. `@angular/core` - 822 edges
+2. `@ngx-translate/core` - 359 edges
+3. `Dynamic()` - 230 edges
+4. `@decaf-ts/ui-decorators` - 219 edges
+5. `@angular/router` - 208 edges
+6. `vitest` - 205 edges
+7. `getStoryMeta()` - 204 edges
+8. `@decaf-ts/decorator-validation` - 202 edges
+9. `@decaf-ts/db-decorators` - 201 edges
+10. `KeyValue` - 200 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Tokens and dark mode — how colors are used` --references--> `NgxMediaService`  [INFERRED]
-  workdocs/ai/skills/decaf-angular-styling/SKILL.md → src/lib/services/media/media.service.ts
-- `S2: theme and styling (P1)` --references--> `NgxMediaService`  [INFERRED]
-  workdocs/ai/specs/.history/components/upstream-112026/agent-artifacts/plan.md → src/lib/services/media/media.service.ts
-- `S2: theme and styling (P1)` --references--> `NgxMediaService`  [INFERRED]
-  workdocs/ai/specs/.history/components/upstream-112026/agent-input/plan.md → src/lib/services/media/media.service.ts
-- `S2: theme and styling (P1)` --references--> `NgxMediaService`  [INFERRED]
-  workdocs/ai/specs/.history/components/upstream-112026/agent-messages/plan.md → src/lib/services/media/media.service.ts
-- `S2: theme and styling (P1)` --references--> `NgxMediaService`  [INFERRED]
-  workdocs/ai/specs/.history/components/upstream-112026/agent-shell/plan.md → src/lib/services/media/media.service.ts
+- `Commit 2643965d — BUG-14-12-2026-06 (week/time through the generic TYPE validator)` --references--> `parseValueByType()`  [INFERRED]
+  workdocs/ai/tasks/BUG-14-12-2026-06/REVIEW.md → src/lib/engine/uidecorators/utils.ts
+- `Deviations and flagged decisions` --references--> `getLocaleContextByKey()`  [INFERRED]
+  workdocs/ai/tasks/.history/TICKET-14-12-2026-15-decorated-models-cannot-source-dynamic-select-options/REPORT.md → src/lib/i18n/Loader.ts
+- `Item 2 — unique accessible name on chip remove buttons (done)` --references--> `I18nParser`  [INFERRED]
+  workdocs/ai/reports/ticket-05-a11y-ids-2026-12-12.md → src/lib/i18n/Loader.ts
+- `R2-1 — [Medium] XSS: `escapeHtml` defeated by double interpolation in the search-results empty state — CONFIRMED, POC` --references--> `I18nParser`  [INFERRED]
+  workdocs/security-assessment-round2-report.md → src/lib/i18n/Loader.ts
+- `Handoff` --references--> `provideTestEngine()`  [INFERRED]
+  workdocs/ai/specs/.history/features/saaskit-lib-remediation/checks.md → src/tests/TestEngine.ts
 
 ## Import Cycles
 - 2-file cycle: `src/app/models/alfred/Account.ts -> src/app/models/alfred/Realm.ts -> src/app/models/alfred/Account.ts`
 - 2-file cycle: `src/app/models/alfred/AIModel.ts -> src/app/models/alfred/AIVendor.ts -> src/app/models/alfred/AIModel.ts`
 - 2-file cycle: `src/app/handlers/ChartsHandler.ts -> src/app/models/ChartsPageModel.ts -> src/app/handlers/ChartsHandler.ts`
 - 2-file cycle: `src/lib/components/modal/testing/modal-testing.ts -> src/lib/components/modal/testing/theme.ts -> src/lib/components/modal/testing/modal-testing.ts`
-- 3-file cycle: `src/lib/services/index.ts -> src/lib/services/menu/menu.service.ts -> src/lib/shared/helpers.ts -> src/lib/services/index.ts`
 - 3-file cycle: `src/lib/services/index.ts -> src/lib/services/media/media.service.ts -> src/lib/shared/helpers.ts -> src/lib/services/index.ts`
+- 3-file cycle: `src/lib/services/index.ts -> src/lib/services/menu/menu.service.ts -> src/lib/shared/helpers.ts -> src/lib/services/index.ts`
 - 3-file cycle: `src/lib/services/NgxFormService/NgxFormService.ts -> src/lib/shared/helpers.ts -> src/lib/services/index.ts -> src/lib/services/NgxFormService/NgxFormService.ts`
 - 3-file cycle: `src/diagrams/components/graph/parameters/GraphParameterRendererRegistry.ts -> src/diagrams/components/graph/parameters/components/graph-collection-parameter.component.ts -> src/diagrams/components/graph/parameters/components/graph-parameter-field.component.ts -> src/diagrams/components/graph/parameters/GraphParameterRendererRegistry.ts`
 - 3-file cycle: `src/diagrams/components/graph/parameters/GraphParameterRendererRegistry.ts -> src/diagrams/components/graph/parameters/components/graph-object-parameter.component.ts -> src/diagrams/components/graph/parameters/components/graph-parameter-field.component.ts -> src/diagrams/components/graph/parameters/GraphParameterRendererRegistry.ts`
@@ -1139,39 +1193,43 @@
 - 5-file cycle: `src/lib/directives/index.ts -> src/lib/directives/renderable-component/renderable-component.directive.ts -> src/lib/directives/model/model.directive.ts -> src/lib/handlers/NgxTransactionHandler.ts -> src/lib/handlers/NgxEventHandler.ts -> src/lib/directives/index.ts`
 - 5-file cycle: `src/lib/components/crud-field/crud-field.component.ts -> src/lib/components/form-elements/multi-select/multi-select.component.ts -> src/lib/components/form-elements/select/select.component.ts -> src/lib/components/modal/modal.component.ts -> src/lib/components/crud-form/crud-form.component.ts -> src/lib/components/crud-field/crud-field.component.ts`
 
-## Communities (1095 total, 163 thin omitted)
+## Communities (1148 total, 158 thin omitted)
 
 ### Community 0 - "@angular/core"
 Cohesion: 0.01
-Nodes (215): @angular/core, @angular/platform-browser, @angular/router, @decaf-ts/core, @decaf-ts/db-decorators, @decaf-ts/decoration, @decaf-ts/decorator-validation, @decaf-ts/logging (+207 more)
+Nodes (190): @angular/platform-browser, @angular/router, @decaf-ts/core, @decaf-ts/db-decorators, @decaf-ts/decoration, @decaf-ts/decorator-validation, @decaf-ts/logging, @decaf-ts/ui-decorators (+182 more)
 
 ### Community 1 - "graph-node-template.component.ts"
 Cohesion: 0.03
-Nodes (42): Mounted, GRAPH_NODE_RUN_STATUS_TO_PILL, GRAPH_NODE_STATUS_PILL_LABELS, GraphNodeStatusPill, graphNodeStatusPillOf(), GraphNodeStatusPillState, STATES, computeSwitchMetadataChange() (+34 more)
+Nodes (80): cloneGraphPort(), cloneRecordOf(), dynamicPortIdFor(), dynamicPortTargets(), expandPortIdTemplate(), GRAPH_DYNAMIC_GHOST_HANDLE, GRAPH_DYNAMIC_GHOST_METADATA_KEY, GraphDynamicPortResolution (+72 more)
 
 ### Community 2 - "api/types.ts"
-Cohesion: 0.03
-Nodes (58): Harness UI (`/harness-ui`), appendQuery(), createHarnessCostClient(), HarnessCostClient, HarnessCostClientError, HarnessCostClientOptions, HarnessCostQuery, createClient() (+50 more)
+Cohesion: 0.02
+Nodes (86): Harness UI (`/harness-ui`), appendQuery(), createHarnessCostClient(), HarnessCostClient, HarnessCostClientError, HarnessCostClientOptions, HarnessCostQuery, createClient() (+78 more)
 
 ### Community 3 - "chat-composer.stories.ts"
 Cohesion: 0.17
 Nodes (13): controlledRender(), DarkMode, Default, defaultState, disabled, keepsDraft, meta, running (+5 more)
 
-### Community 5 - "graph-renderer.component.ts"
-Cohesion: 0.02
-Nodes (123): createPage(), documentOf(), NODES, render(), Rendered, storedDisabled(), documentOf(), nodeFace() (+115 more)
+### Community 4 - "GraphWorkflowDocumentStore"
+Cohesion: 0.04
+Nodes (26): catalogPage(), createPage(), document, injectedPage(), mountGraphRoute(), documentOf(), nodeFace(), render() (+18 more)
 
-### Community 6 - "REVIEW — TICKET-13-12-2026-02 + BUG-14-12-2026-01"
-Cohesion: 0.25
-Nodes (7): Blocking findings, Evidence rerun at the head, Notes, Out-of-scope finding (base problem, non-blocking per the blocking rule), REVIEW — TICKET-13-12-2026-02 + BUG-14-12-2026-01, Task-specific checks, Visual verification
+### Community 5 - "graph-renderer.component.ts"
+Cohesion: 0.03
+Nodes (85): baseDocument(), documentWithNode(), GATE_CHECKS, GATE_CONTROLS, GateCheck, GateControl, nodeInstance(), uiDocumentOf() (+77 more)
+
+### Community 6 - "graph-renderer.component.ts"
+Cohesion: 0.05
+Nodes (35): GraphGhostNodeTemplateComponent, GRAPH_PALETTE_FAVORITES_KEY, GRAPH_PALETTE_MAX_RECENTS, GRAPH_PALETTE_RECENTS_KEY, GraphPaletteCommand, GraphPaletteGroup, graphPaletteGroupIdOf(), graphPaletteGroupsOf() (+27 more)
 
 ### Community 8 - "AgentChatEnvelopeChunkProducer"
-Cohesion: 0.05
-Nodes (45): AgentChatTrailingHost, complete(), component(), envelope(), flush(), lastRun(), LiveRun, sdkTransportStub() (+37 more)
+Cohesion: 0.12
+Nodes (16): LiveRun, sdkTransportStub(), open(), actionNamesOf(), AgentChatChunkProducerOptions, AgentChatEnvelopeChunkProducer, messagePartsOf(), ReasoningState (+8 more)
 
 ### Community 9 - "scrum-backlog.component.ts"
-Cohesion: 0.06
-Nodes (52): CHECKBOX_NAMES, IDemoTask, insertWithin(), IOutput, IScrumBacklog, IScrumBadge, IScrumBoard, IScrumCheckbox (+44 more)
+Cohesion: 0.05
+Nodes (53): CHECKBOX_NAMES, IDemoTask, IOutput, IScrumBacklog, IScrumBadge, IScrumBoard, IScrumCheckbox, IScrumResetButton (+45 more)
 
 ### Community 10 - "list.stories.ts"
 Cohesion: 0.08
@@ -1179,131 +1237,131 @@ Nodes (16): ListOnlyModel, allOperations, DarkMode, Default, Empty, Infinite, In
 
 ### Community 11 - "GraphDiagramAdapter.ts"
 Cohesion: 0.03
-Nodes (100): readerOf(), GRAPH_CANVAS_OUTPUT_PORT_SUFFIX, graphCanvasPortIdOfHandle(), graphCanvasPortIdOfNodeHandle(), GraphCanvasPortSide, graphDocumentHandleOfCanvasPortId(), graphDocumentHandleOfNodeCanvasPortId(), graphResolvedNodeManifestOf() (+92 more)
+Nodes (110): GraphNodeManifestReader, readerOf(), readerOf(), GRAPH_CANVAS_OUTPUT_PORT_SUFFIX, graphCanvasPortIdOfHandle(), graphCanvasPortIdOfNodeHandle(), GraphCanvasPortSide, graphDocumentHandleOfCanvasPortId() (+102 more)
 
 ### Community 12 - "darkModeTemplate"
 Cohesion: 0.01
-Nodes (211): DcfThemeToggleButtonComponent, DarkMode, Default, Fullscreen, Large, meta, NoFlex, Small (+203 more)
+Nodes (171): DcfThemeToggleButtonComponent, DarkMode, Default, meta, Modes, States, Story, DarkMode (+163 more)
 
-### Community 13 - "graph-node-run-from-node.stories.ts"
-Cohesion: 0.04
-Nodes (25): GraphNodeInspectionComponent, Rendered, boundaryNode(), documentOf(), executionStub(), manifestWith(), memberNode(), render() (+17 more)
+### Community 13 - "graph-node-inspection.component.ts"
+Cohesion: 0.02
+Nodes (77): ng-diagram@^1.4.0, ng-diagram@^1.4.0, ng-diagram, ModelServiceStub, modelServiceStub(), GraphEdgeTemplateComponent, graphDocumentNodesDepthFirst(), GraphInspectionTab (+69 more)
 
 ### Community 14 - "harness-ui-testing.ts"
 Cohesion: 0.02
-Nodes (167): mount(), mountRoutedTask(), runTask(), viewFor(), DIRECTED_GRAPH, edgePaths(), KEYBOARD_GRAPH, LARGE_GRAPH (+159 more)
+Nodes (173): AgentHierarchyNodeView, AgentTestBenchResult, BoardColumnView, TaskRouteCurrentView, WorkspaceActivityView, WorkspaceDirectoryResult, WorkspaceFileText, mount() (+165 more)
 
-### Community 15 - "Dynamic"
+### Community 15 - "shared/types.ts"
 Cohesion: 0.01
-Nodes (190): `injectService()` and `injectRepository()` - Function Pattern, flatpickr, Usage, Usage, AppChartControlsComponent, AppChartControlsComponent (`app-chart-controls`), appChartControlsTheme, AppChartCurveControlsComponent (+182 more)
+Nodes (302): @angular/forms, @ionic/angular, appChartCurveControlsTheme, INTERPOLATION_OPTIONS, DASHBOARD_PALETTE, DiagramPreviewWorkflow, FormElementsPage, LABELS (+294 more)
 
-### Community 16 - "ngx-providers.spec.ts"
-Cohesion: 0.04
-Nodes (39): BuilderDashboardModel, CronSelectorPageModel, EXPECTED, ProviderModel, DcfApexChartComponent, token(), ApexChartType, cartesian (+31 more)
+### Community 16 - "apex-chart.stories.ts"
+Cohesion: 0.09
+Nodes (20): Bar, CustomColors, DarkMode, devices, Donut, EditingRadar, EditingRadial, Line (+12 more)
 
 ### Community 17 - "workflow-inputs.ts"
-Cohesion: 0.12
+Cohesion: 0.11
 Nodes (30): assignNestedValue(), buildAttributeModelBuilder(), buildWorkflowInputFields(), buildWorkflowInputFieldsFromPorts(), buildWorkflowInputForm(), buildWorkflowInputFormFromPorts(), buildWorkflowInputModelClass(), buildWorkflowModelBuilder() (+22 more)
 
 ### Community 18 - "graph/utils.ts"
-Cohesion: 0.04
-Nodes (64): graphWorkflowNodeCloneOf(), cloneGraphJsonValue(), hydrateGraphNodeInstanceValues(), hydrateGraphWorkflowDocumentValues(), incomingDataPortsOf(), isGraphProvidedValue(), manifestDeclaresParameter(), metadataDefaultPortValueOf() (+56 more)
+Cohesion: 0.05
+Nodes (50): cloneGraphJsonValue(), hydrateGraphNodeInstanceValues(), hydrateGraphWorkflowDocumentValues(), incomingDataPortsOf(), isGraphProvidedValue(), manifestDeclaresParameter(), metadataDefaultPortValueOf(), metadataSwitchParametersOf() (+42 more)
 
-### Community 19 - "apex-options.ts"
-Cohesion: 0.14
-Nodes (37): APEX_LABEL_ROTATION_WIDTH, apexCompact(), apexCycleColors(), apexLegend(), apexXAxisLabels(), buildApexBarOptions(), buildApexLineOptions(), buildApexOptions() (+29 more)
+### Community 19 - "harnessErrorMessage"
+Cohesion: 0.06
+Nodes (20): GENERIC_MESSAGES, harnessErrorMessage(), STATUS_MESSAGES, statusMessage(), usableMessage(), WorkspaceView, subtreeOf(), EditorMode (+12 more)
 
 ### Community 20 - "ShellModel"
-Cohesion: 0.06
-Nodes (37): Behavior contracts, Consumer API, DcfIMenuComponent (`ngx-decaf-imenu`), Gotchas (do not regress), Route filter sources and precedence, Testing, What it is, Current app wiring (+29 more)
+Cohesion: 0.04
+Nodes (50): Behavior contracts, Consumer API, DcfIMenuComponent (`ngx-decaf-imenu`), Gotchas (do not regress), Route filter sources and precedence, Testing, What it is, Current app wiring (+42 more)
 
 ### Community 21 - "graph-renderer-side-panels.spec.ts"
 Cohesion: 0.03
-Nodes (37): catalogPage(), document, injectedPage(), mountGraphRoute(), DummyRoot, DEFAULT_INPUTS, DEFAULT_OUTPUTS, Rendered (+29 more)
+Nodes (33): DEFAULT_INPUTS, DEFAULT_OUTPUTS, documentWith(), render(), Rendered, RendererWithToolbarHost, renderWithToolbar(), ToolbarStubs (+25 more)
 
 ### Community 22 - "graph-node-configs.stories.ts"
 Cohesion: 0.01
 Nodes (160): agent, agentA2a, agentChainBasic, agentChainQa, agentChainSummarization, agentChunking, agentDelegationHook, agentEmbedding (+152 more)
 
-### Community 23 - "GraphPage"
-Cohesion: 0.03
-Nodes (38): Compatibility, Decaf's Angular Module, Description, Entry points (v0.11.0), How to Use, Migrating to 1.2.0, GraphPage, graphWorkflowDocumentSemanticHashOf() (+30 more)
+### Community 23 - "graph/types.ts"
+Cohesion: 0.04
+Nodes (57): Compatibility, Decaf's Angular Module, Description, Entry points (v0.11.0), How to Use, Migrating to 1.2.0, GraphExecutionStateMapper, TERMINAL_EDGE_STATUSES (+49 more)
 
 ### Community 24 - "graph-parameter-renderers.stories.ts"
-Cohesion: 0.06
-Nodes (29): booleanOff, booleanOn, codeJavascript, codeTypescript, collectionPrimitive, collectionRecords, component, CONTEXT (+21 more)
+Cohesion: 0.04
+Nodes (31): GraphCodeParameterComponent, GraphTextParameterComponent, booleanOff, booleanOn, codeJavascript, codeTypescript, collectionPrimitive, collectionRecords (+23 more)
 
 ### Community 25 - "graph-node-workflows.stories.ts"
 Cohesion: 0.01
 Nodes (152): agent, agentA2a, agentChainBasic, agentChainQa, agentChainSummarization, agentChunking, agentDelegationHook, agentEmbedding (+144 more)
 
 ### Community 26 - "Exported surface"
-Cohesion: 0.02
-Nodes (87): DcfChatCodeBlockComponent, DcfChatCodeBlockComponent, Inputs and output, Presentation details, Usage, DcfChatGreetingComponent, DcfChatGreetingComponent, Do not regress (+79 more)
+Cohesion: 0.03
+Nodes (64): DcfChatCodeBlockComponent, DcfChatCodeBlockComponent, Inputs and output, Presentation details, Usage, DcfChatGreetingComponent, DcfChatMessageActionsComponent, actionButton() (+56 more)
 
-### Community 27 - "chat.page.ts"
-Cohesion: 0.02
-Nodes (77): DcfChatAgentStepComponent, Consumer API, DcfChatAgentStepComponent, Do not regress, Rendering contract, Verification, DcfChatApprovalComponent, Consumer API (+69 more)
+### Community 27 - "DcfChatTelemetryComponent"
+Cohesion: 0.06
+Nodes (20): DcfChatAgentStepComponent, DcfChatApprovalComponent, DcfChatNestedAgentComponent, DcfChatTelemetryComponent, DcfChatToolComponent, DcfChatToolOrdersComponent, DcfChatToolTrackerComponent, DcfChatToolWeatherComponent (+12 more)
 
 ### Community 28 - "package.json"
-Cohesion: 0.01
-Nodes (186): author, description, devDependencies, amqplib@^0.10.9, @analogjs/vite-plugin-angular@^2.9.8, @angular/build@^21.2.24, @angular-builders/custom-esbuild@^21.1.0, @angular/cdk@^21.2.14 (+178 more)
-
-### Community 30 - "eval-fixtures.ts"
 Cohesion: 0.02
-Nodes (59): HarnessDecision, HarnessDecisionsComponent, byTestId(), PENDING, root(), comparisonRow(), decision(), evalCaseResult() (+51 more)
+Nodes (185): author, description, devDependencies, amqplib@^0.10.9, @analogjs/vite-plugin-angular@^2.9.8, @angular/build@^21.2.24, @angular-builders/custom-esbuild@^21.1.0, @angular/cdk@^21.2.14 (+177 more)
 
-### Community 31 - "input"
-Cohesion: 0.07
-Nodes (8): ForeachBodyWorkflow, LoopBodyWorkflow, TestWorkflow, TestWorkflow, TestWorkflow, TestWorkflow, input, TextPipelineWorkflow
+### Community 30 - "EvalRunView"
+Cohesion: 0.06
+Nodes (16): HarnessEvalResultsPage, HarnessEvalRunPage, EvalTab, HarnessEvalsPage, EvalRunView, Artifacts (source of truth, never edited here), Baseline gates (recorded at 27fb6576, before any change), Baseline (planner) (+8 more)
+
+### Community 31 - "graph-renderer.stories.ts"
+Cohesion: 0.03
+Nodes (36): buildForeachBodyWorkflow(), buildLoopBodyWorkflow(), conditionalLoopMetadata(), evenOddSwitchMetadata, ForeachBodyWorkflow, foreachLoopMetadata(), logEvenCodeMetadata, logEvenNodeMetadata (+28 more)
 
 ### Community 32 - "DcfSelectComponent"
 Cohesion: 0.08
-Nodes (9): Behavior contracts, Consumer API, DcfMultiSelectComponent (`ngx-decaf-multi-select`), Gotchas (do not regress), Testing, What it is, DcfSelectComponent, SelectFieldInterfaces (+1 more)
+Nodes (7): Behavior contracts, Consumer API, DcfMultiSelectComponent (`ngx-decaf-multi-select`), Gotchas (do not regress), Testing, What it is, DcfSelectComponent
 
 ### Community 33 - "WindowColorScheme"
-Cohesion: 0.12
-Nodes (7): Behavior contracts, Consumer API, DcfThemeToggleButtonComponent (`ngx-decaf-theme-toggle-button`), Gotchas (do not regress), Testing, IWindowResizeEvent, WindowColorScheme
+Cohesion: 0.09
+Nodes (14): Consumer API, DcfChatArtifactSkeletonComponent, Do not regress, Layout and theme, Verification and story, Behavior contracts, Consumer API, DcfThemeToggleButtonComponent (`ngx-decaf-theme-toggle-button`) (+6 more)
 
-### Community 34 - "model-builder.component.ts"
-Cohesion: 0.05
-Nodes (43): appConfig, AppMenuFooterComponent, appMenuFooterTheme, IAppMenuFooterTheme, getLocaleContext(), I18nLoader, I18nLoaderFactory(), I18nParser (+35 more)
+### Community 34 - "shared/helpers.ts"
+Cohesion: 0.02
+Nodes (87): AppMenuFooterComponent, appMenuFooterTheme, IAppMenuFooterTheme, appAccessGuard(), appAccessRules, appMenuFilter(), AppRouteLike, DEMO_ROLES_KEY (+79 more)
 
-### Community 35 - "GraphParameterFormContext"
-Cohesion: 0.21
-Nodes (7): CodeEditorMode, GraphHiddenParameterComponent, GraphNoticeParameterComponent, GraphJsonValueOrUndefined, GraphParameterFormContext, GraphParameterRendererContract, GraphParameterValueIssue
+### Community 35 - "@decaf-ts/as-graph"
+Cohesion: 0.07
+Nodes (18): @decaf-ts/as-graph, GraphBooleanParameterComponent, CodeEditorMode, GraphCredentialParameterComponent, GraphGenericParameterComponent, GraphHiddenParameterComponent, GraphParameterFieldComponent, contextFixture() (+10 more)
 
 ### Community 36 - "chat-attachment-preview.component.spec.ts"
-Cohesion: 0.10
-Nodes (16): DcfChatAttachmentPreviewComponent, isImageMime(), isTextMime(), compiledOutline(), compiledRule(), coreCss, element(), FILE (+8 more)
+Cohesion: 0.14
+Nodes (10): compiledOutline(), compiledRule(), coreCss, element(), FILE, IMAGE, items(), TEXT (+2 more)
 
 ### Community 37 - "GraphNodeStoryCatalogueCoverage.spec.ts"
 Cohesion: 0.06
-Nodes (22): GRAPH_BUILT_IN_NODE_MANIFEST_KINDS, P3_AGENT_KINDS, P3_AGENT_LIVE_ONLY_KINDS, P3_AGENT_NON_RUNNABLE_KINDS, P3_AGENT_WRAPPER_FALLBACK_KINDS, P3_BOUNDARY_DATA_IO_KINDS, P3_FLOW_LOOPS_UTILITY_KINDS, P3_FLOW_LOOPS_UTILITY_LIVE_ONLY_KINDS (+14 more)
+Nodes (23): GRAPH_BUILT_IN_NODE_MANIFEST_KINDS, GRAPH_BUILT_IN_NODE_MANIFEST_SNAPSHOT, P3_AGENT_KINDS, P3_AGENT_LIVE_ONLY_KINDS, P3_AGENT_NON_RUNNABLE_KINDS, P3_AGENT_WRAPPER_FALLBACK_KINDS, P3_BOUNDARY_DATA_IO_KINDS, P3_FLOW_LOOPS_UTILITY_KINDS (+15 more)
 
 ### Community 38 - "GraphRendererComponent"
-Cohesion: 0.02
-Nodes (47): DiagramsPage, GraphGhostNodeTemplateComponent, graphIoBinariesOf(), GraphIoBinaryEntry, graphIoBinaryUrl(), storedDisabled(), GRAPH_PALETTE_FAVORITES_KEY, GRAPH_PALETTE_MAX_RECENTS (+39 more)
-
-### Community 39 - "harness-provider-manager.component.spec.ts"
 Cohesion: 0.03
-Nodes (38): HarnessModelProvider, HarnessProviderBudgetState, HarnessProviderConnectionTestResult, HarnessProviderDraft, HarnessProviderRemovalResult, HarnessProvidersBudget, HarnessProviderSettingField, HarnessProviderSettingsSave (+30 more)
+Nodes (19): DiagramsPage, GraphRunValidationIssue, GraphWorkflowInputEditorComponent, GroupDefinition, GraphRendererComponent, onUp(), GraphPaletteEntry, graphWorkflowUnresolvedNodeKinds() (+11 more)
+
+### Community 39 - "HarnessProvidersPage"
+Cohesion: 0.11
+Nodes (3): HarnessModelProvider, HarnessProviderSettingField, HarnessProvidersPage
 
 ### Community 40 - "terminal/types.ts"
-Cohesion: 0.09
-Nodes (19): `<ngx-decaf-terminal-surface>`, TerminalApprovalComponent, TerminalSurfaceComponent, TerminalAnswerSubmission, TerminalApprovalAnswerSubmission, TerminalApprovalArguments, TerminalApprovalDecision, TerminalApprovalPayload (+11 more)
+Cohesion: 0.21
+Nodes (17): `<ngx-decaf-terminal-surface>`, TerminalAnswerSubmission, TerminalApprovalAnswerSubmission, TerminalApprovalArguments, TerminalApprovalDecision, TerminalApprovalPayload, TerminalCancelRequest, TerminalInteractionKind (+9 more)
 
-### Community 41 - "graph-node-pin.stories.ts"
+### Community 41 - "graph.page.ts"
 Cohesion: 0.06
-Nodes (21): Rendered, component, DOCUMENT, GraphNodePinHostComponent, INSPECTION_CATALOG, manifestOf(), meta, NODE_DATA (+13 more)
+Nodes (12): GRAPH_WORKFLOW_NAMESPACE_SCOPES, GRAPH_WORKFLOW_PRIVATE_NAMESPACE, GraphWorkflowFormModel, GraphPage, GraphWorkflowCreateModalComponent, GraphWorkflowCreateResult, GRAPH_RUN_STUCK_TIMEOUT_MS, graphRunCancelFailureMessageOf() (+4 more)
 
 ### Community 42 - "HarnessWorkflowCanvas"
-Cohesion: 0.04
-Nodes (45): harnessErrorMessage(), BLOCK_KINDS, BlockKind, WorkflowBlock, WorkflowBlockCost, WorkflowRunEventType, WorkflowRunStatus, WorkflowRunView (+37 more)
+Cohesion: 0.06
+Nodes (35): WorkflowBlock, WorkflowBlockCost, WorkflowDocument, WorkflowRunEvent, WorkflowRunEventType, WorkflowRunStatus, WorkflowRunView, HarnessBlockInspector (+27 more)
 
-### Community 43 - "graph-renderer.stories.ts"
-Cohesion: 0.03
-Nodes (70): GraphInspectionRunState, GraphRunValidationIssue, component, disabled, GraphNodeInspectionStatusHostComponent, idle, INSPECTION_CATALOG, INSPECTION_DATA (+62 more)
+### Community 43 - "graph-node-pin.stories.ts"
+Cohesion: 0.04
+Nodes (37): GraphInspectionRunState, component, DOCUMENT, GraphNodePinHostComponent, INSPECTION_CATALOG, manifestOf(), meta, NODE_DATA (+29 more)
 
 ### Community 44 - "DcfModelBuilderComponent"
 Cohesion: 0.09
@@ -1313,89 +1371,89 @@ Nodes (4): DcfModelBuilderComponent, PropertyConfig, RenderComponentExtra, Selec
 Cohesion: 0.02
 Nodes (95): Confirmed (apply these as guidance), L-044 - Angular 21 does not re-project content through an intermediate component: a wrapper's ng-content cannot feed a child component's ng-content, with or without a select attribute, L-045 - This app imports no Ionic global stylesheets (Tailwind-first): any ion-* layout behavior Ionic normally delivers through global css must be hand-written in src/assets/theme/overrides/ionic.scss, L-046 - The Angular dev server can serve a stale bundle when its watcher misses rapid successive edits: verify the served output (curl the bundle and grep for the new symbol) before debugging source code that looks ignored, L-047 - Inside an ng-template whose let- declaration matches a component input name, the context variable shadows the input signal: calling it as a function throws, so name context variables or avoid the ng-template indirection, L-048 - Theme class strings must never contain double spaces: the contract spec's expectSlotRendered splits on spaces and an empty token can never match any class list, L-049 - Structural images inside flex containers need max-w-none: Tailwind preflight's img { max-width: 100% } shrinks them to whatever the squeezed flex container measures, L-056 - Never echo multiple or pages into root definition props; the engine's isArray heuristic then creates a FormArray root that children without page props cannot register into (+87 more)
 
-### Community 46 - "builMenu"
-Cohesion: 0.13
-Nodes (15): builMenu(), processRoutes(), isRouteExcluded(), Behavior contracts, Consumer API, Gotchas (do not regress), Menu components (`ngx-decaf-menu`), Route filter sources and precedence (+7 more)
-
-### Community 47 - "graph-condition-editor.component.ts"
+### Community 46 - "AgentChatService.ts"
 Cohesion: 0.05
-Nodes (43): accessibleName(), buttons(), buttonsNamed(), documentOfTemplate(), openActions(), GraphTemplatesGalleryComponent, defaultDocumentId(), GRAPH_N8N_KIND_MAP (+35 more)
+Nodes (38): ChatConversationHostComponent, element(), transcriptOf(), urlApi, chatConversationTheme, IChatConversationTheme, cancelButtonOf(), element() (+30 more)
+
+### Community 47 - "graph-headerbar.transfer.spec.ts"
+Cohesion: 0.19
+Nodes (13): accessibleName(), buttons(), buttonsNamed(), documentOfTemplate(), openActions(), representativeDocument(), BLANK_TEMPLATE, deepClone() (+5 more)
 
 ### Community 48 - "harness-recovery.types.ts"
-Cohesion: 0.06
-Nodes (30): HarnessRecoverableGroupComponent, HarnessRecoveryCardComponent, HarnessRecoveryDecision, byTestId(), normalize(), root(), row(), rows() (+22 more)
+Cohesion: 0.05
+Nodes (37): HarnessRecoverableGroupComponent, HarnessRecoveryCardComponent, HarnessRecoveryDecision, byTestId(), normalize(), root(), row(), rows() (+29 more)
 
 ### Community 49 - "DcfCurveEditorComponent"
-Cohesion: 0.07
-Nodes (37): CurveEditorPointEvent, DcfCurveEditorComponent, chartMock, ComputeEngineModule, computeMonotoneTangents(), CurvePixelPoint, CurvePlotRect, CurvePoint (+29 more)
+Cohesion: 0.16
+Nodes (5): DcfCurveEditorComponent, CurvePoint, sortCurvePoints(), What it is, CurveEditorPalette
 
 ### Community 50 - "gen-ui/types.ts"
 Cohesion: 0.02
-Nodes (94): GenuiAccordion, GenuiAccordionItem, GenuiArrow, GenuiAudio, GenuiAvatar, GenuiBadge, GenuiBlockCell, GenuiBlocks (+86 more)
+Nodes (88): GenuiAccordion, GenuiAccordionItem, GenuiArrow, GenuiAudio, GenuiAvatar, GenuiBadge, GenuiBlockCell, GenuiBlocks (+80 more)
 
 ### Community 51 - "features/helpers.ts"
 Cohesion: 0.16
 Nodes (13): addDays(), toDateKey(), ARTIFACTS, BASE_URL, chartCanvasSignature(), collectPageErrors(), ensureArtifacts(), expectNoDevOverlay() (+5 more)
 
 ### Community 52 - "genui-node.component.ts"
-Cohesion: 0.04
-Nodes (55): GenuiDiagramComponent, TYPE_STYLE, EChartsApi, GenuiMapComponent, MapPoint, ThreeApi, GenuiSvgComponent, GenuiActionProvenanceComponent (+47 more)
+Cohesion: 0.05
+Nodes (43): GenuiActionProvenanceComponent, GenuiBlockComponent, CONTEXT, el(), RENDER_SPEC, text(), GenuiFenceComponent, CONTEXT (+35 more)
 
 ### Community 53 - "GraphEngineCapabilityGates.ts"
-Cohesion: 0.02
-Nodes (142): GRAPH_ENGINE_FEATURE_VERDICTS, GRAPH_ENGINE_WORKFLOW_LIST_FEATURE, GRAPH_ENGINE_WORKFLOW_LOOKUP_FEATURE, GraphEngineCapabilityManifest, GraphEngineDescriptor, GraphEngineFeature, graphEngineFeatureKeyOf(), graphEngineFeatureMatches() (+134 more)
+Cohesion: 0.07
+Nodes (46): GRAPH_ENGINE_FEATURE_VERDICTS, GRAPH_ENGINE_WORKFLOW_LIST_FEATURE, GRAPH_ENGINE_WORKFLOW_LOOKUP_FEATURE, graphEngineFeatureKeyOf(), graphEngineFeatureMatches(), GraphEngineFeatureVerdict, graphEngineFeatureVerdictOf(), graphEngineSupportsFeature() (+38 more)
 
-### Community 54 - "Task — uiroutes part 2: agnostic page, parallel shell app, list row-click, i18n titles"
-Cohesion: 0.17
-Nodes (11): Batch 1 — route transformation additions (`src/lib/engine/helpers.ts` `toAngularRoutes`, additive), Batch 2 — agnostic default page (lib), Batch 4 — two known defects (parity with upstream, minimal diffs), Completion gate, Decision gate, HARD RULE — do not break anything that works, Scope — hard limits, Task — uiroutes part 2: agnostic page, parallel shell app, list row-click, i18n titles (+3 more)
+### Community 54 - "graph-node-template/graph-node-status.stories.ts"
+Cohesion: 0.07
+Nodes (22): component, disabled, error, GraphNodeStatusHostComponent, idle, meta, pinned, running (+14 more)
 
-### Community 55 - "AgentChatService.ts"
-Cohesion: 0.02
-Nodes (112): Agent chat transports and data sources, `AgentChatFakeTransport` (scripted demo transport), Chart components, Components, `<decaf-curve-editor>`, `<decaf-math-input>`, `<ngx-decaf-agent-chat>`, SendOptions (+104 more)
+### Community 55 - "GraphRunAgentChatTransport.ts"
+Cohesion: 0.05
+Nodes (46): Agent chat transports and data sources, `AgentChatFakeTransport` (scripted demo transport), Chart components, Components, `<decaf-curve-editor>`, `<decaf-math-input>`, `<ngx-decaf-agent-chat>`, SendOptions (+38 more)
 
 ### Community 56 - "gantt-mapping.ts"
-Cohesion: 0.10
-Nodes (52): ganttDayOrdinal(), buildGanttMapping(), collectDependencies(), GanttMappingOptions, GanttMappingResult, ganttViewScale(), ganttViewType(), isProgress() (+44 more)
+Cohesion: 0.11
+Nodes (50): buildGanttMapping(), collectDependencies(), GanttMappingOptions, GanttMappingResult, ganttViewScale(), ganttViewType(), isProgress(), LINK_TYPES (+42 more)
 
 ### Community 57 - "scripts"
 Cohesion: 0.02
 Nodes (82): scripts, audit-fix, build, build:app, build:app:prod, build:icons, build:lib, build:lib-css (+74 more)
 
 ### Community 58 - "schedule-data.ts"
-Cohesion: 0.06
-Nodes (78): GanttView, GroupView, HeaderView, NowPos, resolveAxis(), at(), ResolvedAxis, resolveNowPos() (+70 more)
+Cohesion: 0.07
+Nodes (76): GanttView, GroupView, HeaderView, NowPos, resolveAxis(), at(), ResolvedAxis, resolveNowPos() (+68 more)
 
 ### Community 59 - "FeatureFlagsControlsModel"
 Cohesion: 0.12
-Nodes (18): FeatureFlagsBaselineSectionModel, FeatureFlagsClassSectionModel, FeatureFlagsCompositionSectionModel, FeatureFlagsControlsModel, FeatureFlagsEvaluationSectionModel, FeatureFlagsFieldSectionModel, FeatureFlagsFormSectionModel, FeatureFlagsHeaderModel (+10 more)
+Nodes (17): FeatureFlagsBaselineSectionModel, FeatureFlagsClassSectionModel, FeatureFlagsCompositionSectionModel, FeatureFlagsControlsModel, FeatureFlagsEvaluationSectionModel, FeatureFlagsFieldSectionModel, FeatureFlagsFormSectionModel, FeatureFlagsPageModel (+9 more)
 
 ### Community 60 - "GenuiGanttComponent"
 Cohesion: 0.11
 Nodes (4): eventEndPct(), GenuiGanttComponent, readableOn(), GenuiGanttEvent
 
 ### Community 61 - "DcfKanbanBoardComponent"
-Cohesion: 0.10
-Nodes (17): DcfKanbanBoardComponent, applyFilter(), applyPreview(), clamp(), groupByStatus(), KanbanPreview, ResolvedMove, resolveMoveIndices() (+9 more)
+Cohesion: 0.13
+Nodes (13): DcfKanbanBoardComponent, applyFilter(), applyPreview(), clamp(), groupByStatus(), KanbanPreview, ResolvedMove, resolveMoveIndices() (+5 more)
 
 ### Community 62 - "GenuiNodeComponent"
 Cohesion: 0.05
 Nodes (5): GenuiNodeComponent, walk(), GenuiNode, GenuiQuizOption, Method & Output Naming Rules:
 
 ### Community 63 - "DcfScrumBacklogComponent"
-Cohesion: 0.06
-Nodes (20): DcfScrumBacklogComponent, DcfScrumSprintBoardComponent, Accessibility, Components, Controlled state, `@decaf-ts/for-angular/scrum`, Do not regress, Translation (+12 more)
+Cohesion: 0.05
+Nodes (24): DcfScrumBacklogComponent, DcfScrumSprintBoardComponent, DcfSprintSelectorComponent, Accessibility, Components, Controlled state, `@decaf-ts/for-angular/scrum`, Do not regress (+16 more)
 
-### Community 64 - "NgxTransactionHandler"
-Cohesion: 0.13
-Nodes (14): AppProvidedTransactionHandler, InputTransactionHandler, NgxTransactionHandler, CustomContextHandler, CustomFinishHandler, InspectableTransactionHandler, IDcfResolvedTransactionContext, IDcfResolvedWrapperRepository (+6 more)
+### Community 64 - "DcfBaseDirective"
+Cohesion: 0.02
+Nodes (130): SiblingVisibilityDemoHandler, ModelBuilder, LayoutReplicaPage, ModelPage, Inputs, What it is, What it is, What it is (+122 more)
 
 ### Community 65 - "harness-scoped-credentials.component.ts"
-Cohesion: 0.04
-Nodes (30): ConnectionState, FIELD_MAPPINGS, FieldMappingRow, HarnessIntegrationsPage, IntegrationProvider, ProviderKind, PROVIDERS, readInput() (+22 more)
+Cohesion: 0.05
+Nodes (24): ConnectionState, FIELD_MAPPINGS, FieldMappingRow, HarnessIntegrationsPage, IntegrationProvider, ProviderKind, PROVIDERS, readInput() (+16 more)
 
-### Community 66 - "chat-history.component.spec.ts"
-Cohesion: 0.06
-Nodes (24): element(), ENTRIES, HistorySourceStub, items(), list(), loadMoreButton(), mount(), tick() (+16 more)
+### Community 66 - "chat-history-item.component.spec.ts"
+Cohesion: 0.19
+Nodes (9): articleOf(), confirmButtonOf(), confirmOf(), deleteOf(), element(), ENTRY, mainOf(), chatHistoryItemTheme (+1 more)
 
 ### Community 67 - "ref_fs"
 Cohesion: 0.06
@@ -1403,15 +1461,15 @@ Nodes (20): root, affordable, args, child, samples, workers, @decaf-ts/cli@^0.14
 
 ### Community 68 - "DcfGanttComponent"
 Cohesion: 0.10
-Nodes (3): DcfGanttComponent, GanttMappedTask, GanttTaskOrigin
+Nodes (5): DcfGanttComponent, ganttDayOrdinal(), GanttMappedTask, GanttTaskOrigin, GanttDateChangeRejectionReason
 
 ### Community 69 - "tooltip.stories.ts"
-Cohesion: 0.11
-Nodes (18): ITooltipTheme, tooltipTheme, DcfTooltipDirective, TooltipHostComponent, DcfTruncatePipe, ITooltipConfig, TooltipColor, BottomPosition (+10 more)
+Cohesion: 0.07
+Nodes (28): ITooltipTheme, tooltipTheme, DcfTooltipDirective, TooltipHostComponent, DcfTruncatePipe, ITooltipConfig, TooltipColor, BottomPosition (+20 more)
 
 ### Community 70 - "primitives.stories.ts"
-Cohesion: 0.06
-Nodes (36): decoratedModel, DecoratedModelStatics, decorationOf(), FieldDecoration, humanize(), labelOf(), projectDecoratedModel(), resolveDecoratedModelHeading() (+28 more)
+Cohesion: 0.05
+Nodes (41): decoratedModel, DecoratedModelStatics, decorationOf(), FieldDecoration, humanize(), labelOf(), projectDecoratedModel(), resolveDecoratedModelHeading() (+33 more)
 
 ### Community 71 - "build-scripts.cjs"
 Cohesion: 0.07
@@ -1419,39 +1477,39 @@ Nodes (46): BrightBackgroundColors, BrightForegroundColors, colors, Commands, De
 
 ### Community 72 - "GraphRunLogStore.ts"
 Cohesion: 0.04
-Nodes (38): directoriesToClean, directoriesToRemove, logger, rootDir, entryLevelClassFn(), entryLevelLabelFn(), entryTimeFn(), formatValueFn() (+30 more)
+Nodes (39): directoriesToClean, directoriesToRemove, logger, rootDir, entryLevelClassFn(), entryLevelLabelFn(), entryTimeFn(), formatValueFn() (+31 more)
 
 ### Community 73 - "harness-cost-attribution.page.ts"
-Cohesion: 0.05
-Nodes (25): RFC-4180, costRow(), AttributionRow, BreakdownRow, Budget, csvCell(), dayKey(), DrillAgent (+17 more)
+Cohesion: 0.06
+Nodes (19): RFC-4180, AttributionRow, BreakdownRow, Budget, csvCell(), dayKey(), DrillAgent, DrillProject (+11 more)
 
 ### Community 74 - "storyboard-tutorial.component.spec.ts"
-Cohesion: 0.08
-Nodes (36): advanceButton(), bubble(), button(), Ctx, focusableButtons(), previousButton(), progressText(), skipButton() (+28 more)
+Cohesion: 0.09
+Nodes (30): advanceButton(), bubble(), button(), Ctx, focusableButtons(), previousButton(), progressText(), skipButton() (+22 more)
 
-### Community 75 - "graph-renderer-canvas-controls.spec.ts"
-Cohesion: 0.06
-Nodes (14): GraphCanvasController, GraphCanvasControlService, controllerOf(), DEFAULT_INPUTS, documentWith(), render(), Rendered, canvasControlsFake() (+6 more)
+### Community 75 - "GraphToolbarComponent"
+Cohesion: 0.03
+Nodes (21): Editor dark mode & accessibility gate, Running the graph UI against a backend, GraphCanvasController, GraphCanvasControlService, controllerOf(), canvasControlsFake(), render(), GraphToolbarComponent (+13 more)
 
 ### Community 76 - "sys"
-Cohesion: 0.06
-Nodes (36): cell(), load(), main(), _candidate_dirs(), execute(), find_candidates(), _looks_like_handoff(), main() (+28 more)
+Cohesion: 0.07
+Nodes (35): `setup_completed_at` — ISO timestamp, add_closer_args(), close(), closer_fields(), main(), stamp(), _deep_merge(), handoffs_dir() (+27 more)
 
 ### Community 77 - "ref_path"
 Cohesion: 0.06
-Nodes (47): typescript@6.0.3, @angular-devkit/core, @angular-devkit/schematics, @schematics/angular, typescript, component(), IComponentSchema, directive() (+39 more)
+Nodes (48): @angular-devkit/core@^21.2.24, @angular-devkit/schematics@^21.2.24, @schematics/angular@^21.2.24, @angular-devkit/core, @angular-devkit/schematics, @schematics/angular, component(), IComponentSchema (+40 more)
 
-### Community 78 - "graph-node-inspection.component.ts"
-Cohesion: 0.02
-Nodes (93): CodeEditorInstance, GRAPH_CODE_EDITOR_COMPONENT, GRAPH_MODEL_BUILDER_COMPONENT, GraphCodeEditorComponentType, GraphModelBuilderComponentType, ModelBuilderInstance, Components, codeOfCondition() (+85 more)
+### Community 78 - "graph-node-edit-modal.component.ts"
+Cohesion: 0.05
+Nodes (49): Components, GraphConditionEditorChange, GRAPH_CONDITION_NODE_KINDS, GRAPH_LOOP_NODE_KINDS, GRAPH_NODE_EDIT_LABELS, GraphParameterFieldConfig, isModelBuilderPort(), GRAPH_CONDITION_NODE_KINDS (+41 more)
 
 ### Community 79 - "uidecorators/decorators.spec.ts"
-Cohesion: 0.09
-Nodes (42): AccessRoutes, AllowAllRoutes, bGuard, BlockedRoutes, C10Inner, C10Outer, C11Inner, C11Outer (+34 more)
+Cohesion: 0.11
+Nodes (37): AllowAllRoutes, bGuard, BlockedRoutes, C10Inner, C10Outer, C11Inner, C11Outer, C12Branch (+29 more)
 
-### Community 80 - "graph-node-template.stories.ts"
-Cohesion: 0.02
-Nodes (80): TextPipelineWorkflow, GraphCatalogueUnavailableError, GraphNodeCatalogApi, graphNodeCatalogFailureOf(), GraphNodeCatalogCompositeSource, GraphNodeStoryCatalogue, loadGraphNodeStoryCatalogue(), selectGraphNodeCatalogue() (+72 more)
+### Community 80 - "GraphNodeCatalogService"
+Cohesion: 0.04
+Nodes (26): GraphCatalogueUnavailableError, GraphNodeCatalogApi, graphNodeCatalogFailureOf(), GraphNodeCatalogCompositeSource, GraphNodeStoryCatalogue, loadGraphNodeStoryCatalogue(), selectGraphNodeCatalogue(), GRAPH_NODE_CATALOG_SOURCE (+18 more)
 
 ### Community 81 - "graph/helpers.ts"
 Cohesion: 0.08
@@ -1462,16 +1520,16 @@ Cohesion: 0.08
 Nodes (25): Command, getSlogan(), printBanner(), angular(), Checks, CLI Module checks, Coverage, Handoff (+17 more)
 
 ### Community 83 - "feature-flags.page.ts"
-Cohesion: 0.04
-Nodes (42): @decaf-ts/integrations, FEATURE_FLAG_BADGE_MARKERS, FeatureFlagBadgeKey, FeatureFlagsHandler, fieldNames(), IFeatureFlagBadge, IFeatureFlagCheckbox, IOutput (+34 more)
+Cohesion: 0.05
+Nodes (38): @decaf-ts/integrations, FEATURE_FLAG_BADGE_MARKERS, FeatureFlagBadgeKey, FeatureFlagsHandler, fieldNames(), IFeatureFlagBadge, IFeatureFlagCheckbox, IOutput (+30 more)
 
 ### Community 84 - "Implementation"
-Cohesion: 0.09
-Nodes (23): dateFromString(), Changes by decision, Commits (branch `task/TICKET-14-12-2026-03`, local only, nothing pushed), Commits (on top of 129d1d89, local only, nothing pushed), Commits (on top of `e0cdc704`, local only, nothing pushed), Deviations and flagged decisions, Files, Files changed (+15 more)
+Cohesion: 0.13
+Nodes (15): Changes by decision, Commits (branch `task/TICKET-14-12-2026-03`, local only, nothing pushed), Commits (on top of 129d1d89, local only, nothing pushed), Files, Fix round 2 (full-suite regression), Fix round 2 tokens, Flagged decisions, Frontend report (+7 more)
 
 ### Community 85 - "harness-agentic-run.page.ts"
-Cohesion: 0.08
-Nodes (24): AgenticRunEventFrame, AgenticSessionMeta, AgenticDelegationNode, AgenticFlatDelegation, AgenticTranscriptEntry, AgenticTranscriptKind, buildDelegationTree(), sortLevel() (+16 more)
+Cohesion: 0.07
+Nodes (29): AgenticRunBudget, AgenticRunEventFrame, AgenticRunStatus, AgenticRunUsage, AgenticRunView, AgenticSessionEvent, AgenticSessionMeta, AgenticDelegationNode (+21 more)
 
 ### Community 86 - "genui-social-post.component.ts"
 Cohesion: 0.06
@@ -1485,153 +1543,149 @@ Nodes (7): Changed files, Commit review, Follow-up: table/filter/pagination revi
 Cohesion: 0.10
 Nodes (18): HarnessSessionActivitiesComponent, item(), section(), compareSections(), HarnessSessionActivitySection, HarnessSessionActivityView, isSessionActivityStatus(), normalizeSessionActivityItem() (+10 more)
 
-### Community 89 - "DcfListDirective"
+### Community 89 - "graph-condition-editor.component.ts"
 Cohesion: 0.09
-Nodes (7): DcfListComponent (`ngx-decaf-list`), Gotchas (do not regress), Testing, What it is, DcfListDirective, IListSnapshotSource, TestListComponent
+Nodes (15): codeOfCondition(), CONDITION_OPERATORS, ConditionMode, exprConst(), exprPath(), GRAPH_CONDITION_EDIT_LABELS, GraphConditionEditorComponent, isCompositeCondition() (+7 more)
 
 ### Community 90 - "DcfAgentChatComponent"
 Cohesion: 0.03
-Nodes (61): DcfChatConversationComponent, ChatConversationHostComponent, element(), transcriptOf(), urlApi, API, DcfChatConversationComponent, Usage (+53 more)
+Nodes (47): DcfChatConversationComponent, API, DcfChatConversationComponent, Usage, DcfChatHeaderComponent, Accessibility, DcfChatHeaderComponent, Do not regress (+39 more)
 
-### Community 91 - "DcfModelDirective"
-Cohesion: 0.06
-Nodes (27): DcfModelDirective, TestModelPage, TestWrapperPage, ModelSubmitHandler, RouteSubmitHandler, TestTransactionPage, ProviderTransactionHandler, 2. Redundant / overlapping state (page → repository) (+19 more)
+### Community 91 - "GraphEngineCapabilityStore"
+Cohesion: 0.09
+Nodes (15): GraphEngineCapabilityManifest, GraphEngineDescriptor, GraphEngineCapabilityFailureKind, GraphEngineCapabilityStatus, GraphEngineCapabilityStore, accessibleName(), buttons(), buttonsNamed() (+7 more)
 
 ### Community 92 - "graph-toolbar.stories.ts"
 Cohesion: 0.07
 Nodes (29): afterRun, AUTO_SAVE_ENABLED, AUTO_SAVE_MOCK, autoSaveEnabled, backendUnavailable, CAN_RUN, CAN_UPDATE, CANVAS_CAN_ZOOM_IN (+21 more)
 
-### Community 93 - "@ionic/angular"
-Cohesion: 0.02
-Nodes (121): @ionic/angular, GRAPH_WORKFLOW_NAMESPACE_SCOPES, GRAPH_WORKFLOW_PRIVATE_NAMESPACE, GraphWorkflowFormModel, GraphWorkflowCreateModalComponent, GraphWorkflowCreateResult, StepsFormPage, DcfModalComponent (+113 more)
+### Community 93 - "DcfModalComponent"
+Cohesion: 0.06
+Nodes (33): DcfModalComponent, isImageTag(), tag(), Behavior contracts, Consumer API, Gotchas (do not regress), Modal components (`ngx-decaf-modal`, `ngx-decaf-modal-confirm`), Testing (+25 more)
 
-### Community 94 - "cron-builder.component.ts"
-Cohesion: 0.12
-Nodes (13): elementWithClasses(), expectSlotRendered(), CRON_FIELD_KEYS, cronBuilderTheme, DEFAULT_CRON, DEFAULT_FIELD_VALUES, ICronBuilderTheme, parseIntervalValue() (+5 more)
+### Community 94 - "@ngx-translate/core"
+Cohesion: 0.03
+Nodes (44): @ngx-translate/core, rxjs, coreCss, dark, resolvedUtilityValue(), utilityValue(), chatThinkingMessageTheme, IChatThinkingMessageTheme (+36 more)
 
-### Community 95 - "validate_checks.py"
-Cohesion: 0.08
-Nodes (29): cell(), dirty_paths(), find_bash(), git_head(), main(), read_checks(), run(), screens_verdicts() (+21 more)
+### Community 95 - "agent-chat.stories.ts"
+Cohesion: 0.09
+Nodes (22): backendUnavailable, composedSurface, conversationThroughTime, DarkMode, Default, errorRoundtrip, knowledgeBase, meta (+14 more)
 
-### Community 96 - "Checks"
-Cohesion: 0.17
-Nodes (11): Checks, Handoff, Header checks, Out of scope, S2 - Back navigation · ~1 file (shared with S1) · included above, S3 - Title · included above, S4 - Theme toggle · included above, S5 - Search · included above (+3 more)
+### Community 96 - "GraphEngineCapabilityApi.ts"
+Cohesion: 0.10
+Nodes (12): GraphEngineWorkflowSelection, GraphEngineWorkflowSummary, GraphEngineCapabilityApi, GraphEngineCapabilitySource, GraphEngineCapabilityUnavailableError, graphEngineHttpErrorOf(), GraphEngineWorkflowCatalogUnsupportedError, GraphEngineWorkflowPickerComponent (+4 more)
 
 ### Community 97 - "sanitize.ts"
 Cohesion: 0.10
 Nodes (16): `@decaf-ts/for-angular/gen-ui`, Heavy engines, i18n, Quick start, Security boundaries (SAA-2026), Theming and dark palette, isSafeSvgValue(), MEDIA_SCHEMES (+8 more)
 
 ### Community 98 - "Checks"
-Cohesion: 0.20
-Nodes (9): Checks, Coverage, Doors, Handoff, S1 - Generate a component in the repository pattern · 8 files · 17 KB · ~12k, S2 - Generate the story from the theme · 9 files · 30 KB · ~25k, S4 - Build and publish the schematics · 4 files · 8 KB · ~6k, Schematics checks (+1 more)
+Cohesion: 0.18
+Nodes (10): Checks, Coverage, Doors, Handoff, S1 - Generate a component in the repository pattern · 8 files · 17 KB · ~12k, S2 - Generate the story from the theme · 9 files · 30 KB · ~25k, S3 - Shared story meta helper · 2 files · 4 KB · ~4k, S4 - Build and publish the schematics · 4 files · 8 KB · ~6k (+2 more)
 
 ### Community 99 - "builder-dashboard.component.ts"
-Cohesion: 0.09
-Nodes (24): gridstack@^14.0.0, gridstack, CARD_ENTRY, gridEl(), gridInstance(), ModeHostComponent, NodeSnapshot, SAVED_DOCUMENT (+16 more)
+Cohesion: 0.19
+Nodes (10): BUILDER_DASHBOARD_EDIT_BUTTON_POSITIONS, BuilderDashboardEditButtonPosition, BuilderDashboardMode, builderDashboardTheme, DASHBOARD_CELL_HEIGHTS, DASHBOARD_GAP_MARGINS, DashboardDensity, DashboardGap (+2 more)
 
 ### Community 100 - "Schematics"
 Cohesion: 0.12
-Nodes (16): Assumptions, Criteria, Flow, Impact, Landing, Observable, Out of scope, Problem (+8 more)
+Nodes (15): Assumptions, Criteria, Impact, Landing, Observable, Out of scope, Problem, Relations (+7 more)
 
 ### Community 102 - "storyboard-tutorial.component.ts"
-Cohesion: 0.08
-Nodes (26): Ctx, makeContext(), makeElement(), TutorialActionContext, defaultStoryboardTutorialClock, HistoryEntry, StoryboardTutorialChangeListener, PersistedTutorialState (+18 more)
+Cohesion: 0.07
+Nodes (28): resolveTutorialAction(), resolveTutorialCompletion(), Ctx, makeContext(), makeElement(), TutorialActionContext, defaultStoryboardTutorialClock, HistoryEntry (+20 more)
 
 ### Community 103 - "barcode-renderer.ts"
 Cohesion: 0.13
 Nodes (26): validateBarcodeOption(), validateBarcodeOptions(), ALLOWED_BARCODE_SVG_ATTRIBUTES, ALLOWED_BARCODE_SVG_ELEMENTS, BARCODE_COLOR_PATTERN, BARCODE_DIMENSION_PATTERN, BARCODE_FONT_PATTERN, BARCODE_NUMBER_PATTERN (+18 more)
 
-### Community 104 - "harness-memory.types.ts"
-Cohesion: 0.03
-Nodes (71): HarnessMemorySkillsComponent, MemoryPanel, ALPHA, BETA, GAMMA, LINKS, mount(), query() (+63 more)
+### Community 104 - "harness-ui/public-api.ts"
+Cohesion: 0.02
+Nodes (123): TaskEdgeKind, HarnessDecisionsComponent, HarnessPlanStep, HarnessPlanStepStatus, HarnessPlanTableComponent, HarnessPromptEvalPage, EvalCaseResultView, EvalCaseView (+115 more)
 
 ### Community 105 - "re"
 Cohesion: 0.08
 Nodes (20): analyze_directory(), analyze_file(), calculate_cyclomatic_complexity(), calculate_quality_score(), check_c_specific_smells(), check_code_smells(), check_csharp_specific_smells(), check_java_specific_smells() (+12 more)
 
-### Community 106 - "DcfFormDirective"
-Cohesion: 0.05
-Nodes (30): Consumer API, DcfCrudFormComponent (`ngx-decaf-crud-form`), Gotchas (do not regress), Hidden fields, Testing, What it is, Behavior contracts, Consumer API (+22 more)
+### Community 106 - "fieldset.component.spec.ts"
+Cohesion: 0.02
+Nodes (110): controlFor(), Behavior contracts, Consumer API, DcfCrudFormComponent (`ngx-decaf-crud-form`), Gotchas (do not regress), Hidden fields, Testing, What it is (+102 more)
 
-### Community 107 - ".show"
-Cohesion: 0.16
-Nodes (6): DeclaredChildRenderHandler, GrandchildRenderHandler, InheritedChildRenderHandler, LinkedOverriddenChildRenderHandler, NestedChildRenderHandler, RenderProbeHandler
+### Community 107 - "DcfRadioComponent"
+Cohesion: 0.09
+Nodes (11): checkboxTheme, DcfRadioComponent, elementWithClasses(), expectKnob(), expectSlotRendered(), expectTokens(), expectTrackRelative(), IRadioTheme (+3 more)
 
 ### Community 108 - "peerDependencies"
 Cohesion: 0.02
-Nodes (99): @ai-sdk/angular@^3.0.166, @angular/animations@^21.2.23, @angular/compiler@^21.2.23, @angular/platform-browser-dynamic@^21.2.23, axios@^1.20.0, codemirror@^6.0.2, @codemirror/autocomplete@^6.20.3, @codemirror/commands@^6.11.1 (+91 more)
+Nodes (98): @ai-sdk/angular@^3.0.166, @angular/animations@^21.2.23, @angular/compiler@^21.2.23, @angular/platform-browser-dynamic@^21.2.23, axios@^1.20.0, codemirror@^6.0.2, @codemirror/autocomplete@^6.20.3, @codemirror/commands@^6.11.1 (+90 more)
 
-### Community 109 - "agent/types.ts"
-Cohesion: 0.03
-Nodes (67): chatAgentStepTheme, IChatAgentStepTheme, buttons(), PAYLOAD, root(), chatApprovalTheme, IChatApprovalTheme, ERRORS (+59 more)
+### Community 109 - "chat-tool-tracker.component.spec.ts"
+Cohesion: 0.22
+Nodes (9): element(), progressValue(), stepElements(), chatToolTrackerTheme, IChatToolTrackerTheme, ITrackerStepView, TRACKER_PROGRESS, TRACKER_STEPS (+1 more)
 
 ### Community 110 - "lib remediation (security + a11y findings, saaskit/angular)"
-Cohesion: 0.19
-Nodes (11): Shape, Assumptions, Flow, lib remediation (security + a11y findings, saaskit/angular), Observable, Out of scope, Problem, Relations (+3 more)
+Cohesion: 0.05
+Nodes (37): collectTemplates(), InnerHtmlHost, DcfSafeHtmlPipe, Findings, S1 — P1 — `NgxMediaService.loadSvg`: fetch-then-inject with no sanitizer at all, S2 — P2 — `DcfSafeHtmlPipe` is a raw bypass whose safety is convention-only, S3 — P2 — Destructive-action confirm code generated with `Math.random` (CWE-338), S4 — P3 — Debug `console.log` of record/item data and leftover dev messages (+29 more)
 
 ### Community 111 - "GenuiBlockState"
-Cohesion: 0.05
-Nodes (28): Harness, makeHarness(), MULTI_GROUP, NodeProto, proto, SINGLE_GROUP, StepState, CLOCK_SPEC (+20 more)
+Cohesion: 0.06
+Nodes (22): Harness, makeHarness(), MULTI_GROUP, NodeProto, proto, SINGLE_GROUP, StepState, CLOCK_SPEC (+14 more)
 
 ### Community 112 - "model/theme.ts"
-Cohesion: 0.06
-Nodes (29): COMPONENT_TAGS, ComponentTag, ComponentTagOption, DEFAULT_LAYOUT, DEFAULT_MODEL_CONFIG, DEFAULT_UI, DEFAULT_VALIDATORS, HIDE_ON_OPS (+21 more)
+Cohesion: 0.10
+Nodes (28): COMPONENT_TAGS, ComponentTag, ComponentTagOption, DEFAULT_LAYOUT, DEFAULT_MODEL_CONFIG, DEFAULT_UI, DEFAULT_VALIDATORS, HIDE_ON_OPS (+20 more)
 
-### Community 113 - "layout.component.spec.ts"
-Cohesion: 0.16
-Nodes (16): DcfColComponent, DcfFlexComponent, DcfGridComponent, normalizeFlexFraction(), resolveFlexWidth(), resolveGridWidth(), resolveStringCol(), Coverage (+8 more)
+### Community 113 - "graph-engine-workflow-picker.stories.ts"
+Cohesion: 0.06
+Nodes (24): DAGSTER_ENGINE, DAGSTER_MANIFEST, degraded, empty, failed, fakeSource(), GraphEnginePickerHostComponent, loading (+16 more)
 
 ### Community 114 - "a11y_scanner.py"
 Cohesion: 0.09
 Nodes (31): _attrs(), build_parser(), check_aria_hidden_focusable(), check_aria_live_missing(), check_autofocus_misuse(), check_click_no_keyboard(), check_empty_links_line(), check_fieldset_legend() (+23 more)
 
-### Community 115 - "DcfRepositoryDirective"
-Cohesion: 0.10
-Nodes (13): DcfRepositoryDirective, TestRepositoryComponent, 1. Hierarchy: local vs upstream, 3. Requested renames — blast radius and constraints, 4. Target: one renderer for list + all operations, 5. Engine & persistence findings from the 2026-09-28 session (ground truth), 6.1 Renderer contract decisions — moved, 6. Open decisions for the plan (+5 more)
-
-### Community 116 - "DemoModel"
-Cohesion: 0.05
-Nodes (22): DemoModel, Checks, Coverage, Handoff, NgxFormService lean checks, S1 - caracterizar e simplificar sem perder a construcao · 5 arquivos · ~65 KB · ~17k tokens, S2 - payload complexo e contrato de tipos · 2 arquivos · ~56 KB · ~15k tokens, S3 - manter consumidores · 5 arquivos · ~61 KB · ~16k tokens (+14 more)
+### Community 115 - "presentModalConfirm"
+Cohesion: 0.17
+Nodes (29): getNgxInlineModal(), getNgxModalComponent(), getNgxModalCrudComponent(), getNgxSelectOptionsModal(), presentNgxInlineModal(), presentNgxLightBoxModal(), presentModalAlert(), presentModalConfirm() (+21 more)
 
 ### Community 117 - "agent-chat.stories.ts"
-Cohesion: 0.06
-Nodes (28): AGENT_CHAT_DEMO_WORKFLOW_ID, AgentChatFakeStep, AgentChatFakeTransport, answerPrefix(), codePart(), conversationScript(), DEMO_ORDERS, DEMO_WEATHER (+20 more)
+Cohesion: 0.11
+Nodes (20): AgentChatFakeStep, AgentChatFakeTransport, answerPrefix(), codePart(), conversationScript(), DEMO_ORDERS, DEMO_WEATHER, isLast() (+12 more)
 
 ### Community 119 - "DecafFakerRepository"
-Cohesion: 0.32
-Nodes (6): FunctionLike, DecafFakerRepository, Criteria, S1: Text Transformation and Translation Pipes (P1), S3: Synthetic Model Data Repository (P3), S4: Library Export Barrels and Quality Gate (P1)
+Cohesion: 0.28
+Nodes (7): FunctionLike, DecafFakerRepository, 12. Deliberately NOT exported (do not re-export), Criteria, S1: Text Transformation and Translation Pipes (P1), S3: Synthetic Model Data Repository (P3), S4: Library Export Barrels and Quality Gate (P1)
 
 ### Community 120 - "peerDependenciesMeta"
 Cohesion: 0.04
 Nodes (45): optional, optional, optional, optional, optional, optional, optional, optional (+37 more)
 
 ### Community 122 - "selftest.py"
-Cohesion: 0.10
-Nodes (19): judged_capture(), main(), png(), proofs_md(), read_artifact(), result_rows(), run(), run_proofs_tooling() (+11 more)
+Cohesion: 0.06
+Nodes (32): cell(), dirty_paths(), find_bash(), git_head(), main(), read_checks(), run(), screens_verdicts() (+24 more)
 
 ### Community 123 - "Dashboard Builder View Mode"
 Cohesion: 0.13
 Nodes (14): Assumptions, Criteria, Dashboard Builder View Mode, Impact, Landing, Observable, Out of scope, Problem (+6 more)
 
 ### Community 124 - ".getModal"
-Cohesion: 0.13
-Nodes (15): Out of Scope, Architecture Overview, Assumptions & Open Questions, Edge Cases, Goals, Implicit-Requirement Sweep, ModalComponent Port Specification, Out of Scope (+7 more)
+Cohesion: 0.06
+Nodes (30): Out of Scope, Architecture Overview, Base `ModalComponent`, Code Reuse Analysis, Components and Interfaces, Dependency Port Map, Engine integration, Error Handling Strategy (+22 more)
 
 ### Community 125 - "learn/scripts/lessons.py"
 Cohesion: 0.13
 Nodes (30): _auto_prune(), _auto_retire_quarantined(), _by_id(), cmd_add(), cmd_credit(), cmd_init(), cmd_list(), cmd_memory() (+22 more)
 
 ### Community 126 - "validate_verification.py"
-Cohesion: 0.10
-Nodes (23): plan_owes_pictures(), _appears_complete(), _browser_shots(), _check_feature(), _check_with_proofs(), _code_changed_since(), column(), _feature_dirs() (+15 more)
+Cohesion: 0.05
+Nodes (43): plan_approved(), plan_criteria(), plan_has_screen(), plan_marks_binding(), plan_owes_pictures(), read_runs(), _section(), _autodetect() (+35 more)
 
 ### Community 128 - "crud-field.stories.ts"
 Cohesion: 0.03
 Nodes (53): ASYNC_OPTIONS, DarkMode, Default, Disabled, ErrorPrefix, FileField, FileUploadField, meta (+45 more)
 
-### Community 129 - ".findElement"
-Cohesion: 0.19
-Nodes (10): Documented symbols, Files, Flagged decisions, Gates, Implementation feedback, TICKET-12-12-2026-01: `findElement` on `DcfBaseDirective`, Token and cost data, What was done (+2 more)
+### Community 129 - "`@decaf-ts/for-angular/charts`"
+Cohesion: 0.07
+Nodes (24): Bare-host / non-Angular install, Chart lifecycle and accessibility, Compatibility, Controlled-view contract, `@decaf-ts/for-angular/charts`, Imperative API, Inputs, Install (+16 more)
 
 ### Community 130 - "WRITE — record a lesson"
 Cohesion: 0.13
@@ -1645,49 +1699,45 @@ Nodes (18): ProductLayout, Assumptions, Criteria, Flow, Impact, Landing, Observa
 Cohesion: 0.12
 Nodes (12): BADGE_LABELS, IKanbanBadge, IKanbanBoard, IKanbanChoice, IKanbanSearchbar, IKanbanTitled, IOutput, IWritable (+4 more)
 
-### Community 133 - "harness-workspace-session.page.ts"
-Cohesion: 0.08
-Nodes (20): AgenticSessionEvent, RunGraphMini, HarnessWorkspaceSessionPage, resolve(), InspectorTab, asRecord(), MUTATING_TOOLS, ParsedPatch (+12 more)
+### Community 133 - "workspace-session-model.ts"
+Cohesion: 0.09
+Nodes (25): asRecord(), MUTATING_TOOLS, ParsedPatch, parsePatchFiles(), patchFieldOf(), patchTextOf(), projectWorkspaceSession(), resolveCallArgs() (+17 more)
 
 ### Community 134 - "AIVendor"
 Cohesion: 0.08
 Nodes (11): AIVendor, AIVendors, ANTHROPIC, DEEPSEEK, GOOGLE, MIDJOURNEY, MISTRAL, OLLAMA (+3 more)
 
 ### Community 135 - "HarnessCommandPaletteComponent"
-Cohesion: 0.05
-Nodes (25): HarnessCommandPaletteComponent, COMMANDS, flush(), openPalette(), options(), root(), searchInput(), type() (+17 more)
+Cohesion: 0.06
+Nodes (19): HarnessCommandPaletteComponent, COMMANDS, flush(), openPalette(), options(), root(), searchInput(), type() (+11 more)
 
 ### Community 136 - "ChartsPageModel.ts"
-Cohesion: 0.06
-Nodes (34): ApexKind, ChartsHandler, IApexChart, IBadge, ICurveControls, ICurveEditor, IEditableTable, IFamilyChart (+26 more)
-
-### Community 137 - "DcfBuilderDashboardComponent"
-Cohesion: 0.12
-Nodes (3): DcfBuilderDashboardComponent, DashDocument, DashPlacement
+Cohesion: 0.09
+Nodes (20): ApexKind, ChartsHandler, IApexChart, IBadge, IChartControls, ICurveControls, ICurveEditor, IEditableTable (+12 more)
 
 ### Community 138 - "wrapperPortLabel"
 Cohesion: 0.12
 Nodes (21): AGENT_LIVE_ONLY_MANIFEST_BY_KIND, agentManifest(), fallbackPort(), BOUNDARY_DATA_IO_MANIFEST_BY_KIND, boundaryDataIoManifest(), fallbackPort(), FLOW_LOOPS_UTILITY_LIVE_ONLY_MANIFEST_BY_KIND, flowLoopsUtilityManifest() (+13 more)
 
 ### Community 139 - "StoryboardTutorialState"
-Cohesion: 0.11
-Nodes (8): Ctx, StoryboardTutorialClock, StoryboardTutorialEngine, StoryboardTutorialService, StoryboardTutorialScenario, StoryboardTutorialState, StoryboardTutorialStep, StoryboardTutorialStepInput
+Cohesion: 0.12
+Nodes (11): StoryboardTutorialClock, StoryboardTutorialEngine, StoryboardTutorialService, StoryboardTutorialScenario, StoryboardTutorialState, API, Compatibility, `@decaf-ts/for-angular/storyboard` (+3 more)
 
-### Community 140 - "barcode/public-api.ts"
-Cohesion: 0.27
-Nodes (5): SYMBOLOGY_OPTIONS, BarcodeTypes, DcfBarcodeComponent, barcodeTheme, IBarcodeTheme
+### Community 140 - "model"
+Cohesion: 0.15
+Nodes (11): AppChartCurveControlsComponent, AppChartCurveControlsComponent (`app-chart-curve-controls`), ChartsApexLineModel, ChartsApexModel, ChartsApexPieModel, ChartsApexRadarModel, ChartsApexRadialModel, ChartsCurveModel (+3 more)
 
 ### Community 141 - "scanner.component.ts"
-Cohesion: 0.16
-Nodes (27): @zxing/library, Consumer API, ModalOverlayElement, button(), dismissModal(), host(), mountModal(), openManual() (+19 more)
+Cohesion: 0.22
+Nodes (21): @zxing/library, Consumer API, ModalOverlayElement, fromZxingFormat(), isWithinPause(), limitManualInput(), nextScannerDeviceIndex(), normalizeFormats() (+13 more)
 
 ### Community 142 - "scrum-functional.spec.ts"
-Cohesion: 0.11
-Nodes (14): BacklogHostComponent, cardIds(), COLUMNS, config(), initTranslations(), mountBacklog(), mountSelector(), mountSprintBoard() (+6 more)
+Cohesion: 0.05
+Nodes (17): BacklogHarness, BacklogHostComponent, BoardHarness, cardIds(), COLUMNS, config(), initTranslations(), mountBacklog() (+9 more)
 
 ### Community 143 - "FeatureFlagsPageInternals"
 Cohesion: 0.05
-Nodes (22): applyFlags(), FeatureFlagsPageInternals, setSequenceActor(), 0. TL;DR, 1. Inventory and scope, 2. Exact core mechanism, 3. SequenceModel, audit population, and special cases, 4. Assessment of the SessionRamAdapter workaround (+14 more)
+Nodes (21): applyFlags(), FeatureFlagsPageInternals, 0. TL;DR, 1. Inventory and scope, 2. Exact core mechanism, 3. SequenceModel, audit population, and special cases, 4. Assessment of the SessionRamAdapter workaround, 5. What the Angular app should study later (+13 more)
 
 ### Community 144 - "json"
 Cohesion: 0.11
@@ -1697,9 +1747,9 @@ Nodes (12): calculate_review_score(), determine_verdict(), format_markdown_repor
 Cohesion: 0.08
 Nodes (22): GenuiVisualComponent, Bridge, connectBridge(), el(), frame(), innerDocument(), parse(), srcdoc() (+14 more)
 
-### Community 146 - "DcfEmptyStateComponent"
-Cohesion: 0.03
-Nodes (85): Rendering and accessibility, Rendering and accessibility, Rendered progress, DASHBOARD_PALETTE, EVENT_COLORS, EventColor, SEED_EVENTS, COLUMNS (+77 more)
+### Community 146 - "S1 - hand-rolled card surface"
+Cohesion: 0.25
+Nodes (8): Card surfaces (S1) and related smells (S2, S3), Gotcha: `size="blank"` ignores `color`, S1 - hand-rolled card surface, S2 - double space in a theme string {#s2}, S4 - theme property not named `theme` {#s4}, Still hand-rolled (not migrated), Worked example 1 - board loading state, Worked example 2 - column
 
 ### Community 147 - "fixtures-ui.spec.ts"
 Cohesion: 0.06
@@ -1709,17 +1759,17 @@ Nodes (21): Action, CatalogueRow, CONSOLE_PATH, DEPLOYMENT_JOBS_BY_ENGINE, fillI
 Cohesion: 0.05
 Nodes (38): After 11-11, no equivalent here (new upstream work), After 11-11, same name here, Before 11-11, no equivalent here, Before 11-11, same name here (renamed or moved in the port), D2: upstream-only files inside shared folders, `src/agent`, `src/app`, `src/app` (+30 more)
 
-### Community 149 - "Entry points group 1: math, charts (curve-editor), storyboard"
-Cohesion: 0.13
-Nodes (14): Assumptions, Criteria, Differences from the source, Entry points group 1: math, charts (curve-editor), storyboard, Landing, Out of scope, Problem, S1: math (P1) (+6 more)
+### Community 149 - "DcfMathInputComponent"
+Cohesion: 0.07
+Nodes (21): DcfMathInputComponent, Behavior contracts, Consumer API, DcfMathInputComponent (`ngx-decaf-math-input`), Gotchas (do not regress), Testing, What it is, Assumptions (+13 more)
 
-### Community 150 - "DcfMathInputComponent"
-Cohesion: 0.11
-Nodes (13): DcfMathInputComponent, `/barcode` helpers (series spec), `/calendar` `DcfCalendarComponent` (series spec, AD-005..AD-008), `/charts` `DcfCurveEditorComponent` (merge group 1), `/code-editor` `DcfCodeEditorComponent` (series spec, AD-001..AD-004), `/cron` `DcfCronBuilderComponent`, `DcfCronSelectorFieldComponent` (merge group 1), Done, Final stage (after the last entry) (+5 more)
+### Community 150 - "DcfChatKnowledgeBaseSelectorComponent"
+Cohesion: 0.12
+Nodes (3): DcfChatKnowledgeBaseSelectorComponent, upsertEntry(), AgentChatKnowledgeUpload
 
 ### Community 151 - "os"
-Cohesion: 0.07
-Nodes (25): plan_criteria(), plan_has_screen(), plan_marks_binding(), _section(), active_decisions(), _autodetect(), check_captures(), check_criteria() (+17 more)
+Cohesion: 0.08
+Nodes (26): check(), has_checks(), main(), read_message(), unverified(), active_decisions(), _autodetect(), check_captures() (+18 more)
 
 ### Community 152 - "AIModel"
 Cohesion: 0.09
@@ -1729,21 +1779,17 @@ Nodes (7): AIModel, AIFocus, EMBEDDING, GENERAL, IMAGE, RERANKING, SPEECH
 Cohesion: 0.05
 Nodes (37): AIFeatures, AUDIO, CHAT, CODE, CODE_DEBUGGING, CODE_DOCUMENTATION, CODE_REFACTORING, CODING (+29 more)
 
-### Community 154 - "List row mapper verification"
-Cohesion: 0.22
-Nodes (8): Binding sources, Coverage, Faults injected, Findings, Gate, List row mapper verification, Swept existing, Test policy rows
-
-### Community 155 - "DcfPageDirective"
-Cohesion: 0.11
-Nodes (16): appAccessGuard(), DcfPageDirective, RouteDataHostComponent, RouteDataPageComponent, TestPageComponent, 9. Page-directive history (from the 2026-09-27 handoff), 11. Dark mode is opt-in, 12. Deliberately NOT exported (do not re-export) (+8 more)
+### Community 154 - "storyboard-tutorial.message.ts"
+Cohesion: 0.13
+Nodes (15): PanelMessageStrategy, tutorialActionHint(), BubbleMessageStrategy, DEFAULT_LABELS, GuideCalloutMessageStrategy, Ctx, makeContainer(), makeContext() (+7 more)
 
 ### Community 156 - "Table checks"
-Cohesion: 0.33
-Nodes (5): Coverage, Handoff, Swept, Table checks, Test policy
+Cohesion: 0.29
+Nodes (6): Checks, Coverage, Handoff, Swept, Table checks, Test policy
 
 ### Community 157 - "storyboard-tutorial.stories.ts"
-Cohesion: 0.05
-Nodes (26): AbortFlow, AutoStart, ClickAction, CombinedCompletion, ComplexWalkthrough, CUSTOM_LABELS, CustomFocusStrategy, CustomLabels (+18 more)
+Cohesion: 0.06
+Nodes (21): AbortFlow, AutoStart, ClickAction, CombinedCompletion, ComplexWalkthrough, CUSTOM_LABELS, CustomFocusStrategy, CustomLabels (+13 more)
 
 ### Community 158 - "BuildScripts"
 Cohesion: 0.12
@@ -1753,13 +1799,13 @@ Nodes (14): BuildScripts, chainAbortController(), copyFile(), deletePath(), getA
 Cohesion: 0.14
 Nodes (10): PACKAGE_ROOT, path, DIST_LIB, { execFileSync }, EXTRACT_ROOT, fs, os, PACKAGE_ROOT (+2 more)
 
-### Community 160 - "TutorialStoryHostComponent"
-Cohesion: 0.12
-Nodes (4): TutorialStoryHostComponent, Checks, Entry points group 1 verification, Findings
+### Community 160 - "TutorialStatus"
+Cohesion: 0.08
+Nodes (3): StoryboardPageInternals, TutorialStoryHostComponent, TutorialStatus
 
 ### Community 161 - "for-angular — UI/UX, Accessibility, Micro-interactions & Security — Full Consolidated Findings Report"
-Cohesion: 0.14
-Nodes (11): play(), recordingHandlers(), 1. Baseline verification outcome (QA Specialist, SAA-2008), 2. Proven findings — accessibility defects (P0/P1/P2), 3. Proven findings — design system & tokens (P1), 4. Proven findings — micro-interactions & motion (P1/P2), 6. Prioritized remediation plan, 7. Review scope & what was not done (+3 more)
+Cohesion: 0.09
+Nodes (19): AGENT_CHAT_DEMO_WORKFLOW_ID, expectSubset(), hasPartKind(), hasTool(), partsOf(), payloadOf(), play(), RecordingHandlers (+11 more)
 
 ### Community 162 - "with"
 Cohesion: 0.05
@@ -1783,99 +1829,107 @@ Nodes (15): Relevant Skills, provideDecafAccessRules(), render(), Decisions flag
 
 ### Community 168 - "DcfAgentChatComponent"
 Cohesion: 0.05
-Nodes (14): DcfAgentChatComponent, toAttachment(), API, DcfAgentChatComponent, Usage, `DcfChatModelSelectorComponent`, Import, Inputs and outputs (+6 more)
+Nodes (8): DcfAgentChatComponent, toAttachment(), API, DcfAgentChatComponent, Usage, agentAnswerScript(), AgentChatHostComponent, Design (decided)
 
 ### Community 169 - "playwright/scrum/helpers.ts"
 Cohesion: 0.17
 Nodes (19): ARTIFACTS, backlog(), backlogCardIds(), backlogCardIdSequence(), BASE_URL, boardCardIds(), boardCardIdSequence(), dragBacklogHandleTo() (+11 more)
 
 ### Community 170 - "SessionRamAdapter"
-Cohesion: 0.06
-Nodes (28): SessionRamAdapter, Port verification (2026-11-19), Remaining items, Security round 2 - coverage check against this repository, Suggested next steps (for the owner to validate), Facts not verified (dropped or kept with a note), Files changed, Findings outside the documentation scope (+20 more)
+Cohesion: 0.05
+Nodes (35): SessionRamAdapter, setSequenceActor(), Files changed, Canonical story set (badge pattern) — in this order, Meta pattern reference — `getStoryMeta` shells + canonical story set, Non-negotiables, Shell cases (`getStoryMeta` 4th arg), Story file template — canonical set (badge pattern) (+27 more)
 
 ### Community 171 - "DcfChatVisibilitySelectorComponent"
-Cohesion: 0.08
-Nodes (16): DcfChatVisibilitySelectorComponent, closeOnOutsideClick(), compiledOutline(), compiledRule(), coreCss, `DcfChatVisibilitySelectorComponent`, Display and accessibility, Import (+8 more)
+Cohesion: 0.11
+Nodes (12): DcfChatVisibilitySelectorComponent, closeOnOutsideClick(), `DcfChatVisibilitySelectorComponent`, Display and accessibility, Import, Inputs and outputs, Native-element exception, Testing (+4 more)
 
-### Community 172 - "GraphToolbarComponent"
-Cohesion: 0.07
-Nodes (7): GraphToolbarComponent, DOCUMENT, executionStub(), manifestWith(), render(), Rendered, RenderOptions
+### Community 172 - "GraphEngineCapabilityService"
+Cohesion: 0.13
+Nodes (4): WorkflowListPage, graphEngineCapabilityFailureOf(), GraphEngineNodeKindGate, GraphEngineCapabilityService
 
-### Community 174 - "Pricing"
-Cohesion: 0.09
-Nodes (9): Tiers, BUSINESS, CUSTOM, ENTERPRISE, FAMILY, FREE, PERSONAL, PRO (+1 more)
+### Community 173 - "curve-editor.component.ts"
+Cohesion: 0.12
+Nodes (12): CurveEditorPointEvent, chartMock, ComputeEngineModule, CurvePlotRect, CURVE_EDITOR_CURVE_SAMPLE_COUNT, CURVE_EDITOR_DEFAULT_PLOT_RECT, CURVE_EDITOR_FORMULA_SAMPLE_COUNT, curveEditorTheme (+4 more)
 
 ### Community 175 - "NgxStorage.ts"
-Cohesion: 0.12
-Nodes (17): DCF_SECURE_STORAGE_KEY_DB, DCF_SECURE_STORAGE_KEY_LABEL, DCF_SECURE_STORAGE_KEY_RECORD, DCF_SECURE_STORAGE_KEY_STORE, DCF_STORAGE_BASE64_CHUNK_SIZE, DCF_STORAGE_IV_LENGTH, DCF_STORAGE_PBKDF2_ITERATIONS, DCF_STORAGE_SALT_LENGTH (+9 more)
+Cohesion: 0.06
+Nodes (28): DCF_SECURE_STORAGE_KEY_DB, DCF_SECURE_STORAGE_KEY_LABEL, DCF_SECURE_STORAGE_KEY_RECORD, DCF_SECURE_STORAGE_KEY_STORE, DCF_STORAGE_BASE64_CHUNK_SIZE, DCF_STORAGE_IV_LENGTH, DCF_STORAGE_PBKDF2_ITERATIONS, DCF_STORAGE_SALT_LENGTH (+20 more)
 
 ### Community 176 - "`DcfGanttComponent`"
-Cohesion: 0.13
-Nodes (13): Basic use, `DcfGanttComponent`, Inputs, Keyboard and accessibility, Projected templates, States and locale, Styling and regression tests, Bare-host install note (+5 more)
+Cohesion: 0.14
+Nodes (12): Basic use, `DcfGanttComponent`, Keyboard and accessibility, Projected templates, States and locale, Styling and regression tests, Bare-host install note, `@decaf-ts/for-angular/gantt` (+4 more)
 
 ### Community 177 - "graph-parameter-field.stories.ts"
 Cohesion: 0.06
 Nodes (27): booleanOff, booleanOn, codeJavascript, collectionPrimitive, collectionRecords, component, credential, disabled (+19 more)
 
 ### Community 178 - "NgxEventHandler"
-Cohesion: 0.08
-Nodes (17): NgxEventHandler, TestNgxEventHandler, TypedNgxEventHandler, Assumptions, Criteria, Flow, Impact, Landing (+9 more)
+Cohesion: 0.06
+Nodes (22): DeclaredChildRenderHandler, GrandchildRenderHandler, InheritedChildRenderHandler, LinkedOverriddenChildRenderHandler, NestedChildRenderHandler, RenderProbeHandler, NgxEventHandler, TestNgxEventHandler (+14 more)
 
 ### Community 179 - "console-dock-layout.spec.ts"
 Cohesion: 0.22
 Nodes (5): expectControlHittable(), HitReport, hitTest(), ViewportBox, VIEWPORTS
 
-### Community 180 - "graph-node-inspection.component.ts"
-Cohesion: 0.01
-Nodes (132): @decaf-ts/as-graph, ng-diagram, vitest, splitCodeNodeMetadata, GraphBoundaryNodeTemplateComponent, ModelServiceStub, modelServiceStub(), ForAngularGraphComponentsModule (+124 more)
+### Community 180 - "GraphRunPageLifecycle.spec.ts"
+Cohesion: 0.02
+Nodes (71): ForAngularGraphComponentsModule, Rendered, graphNodePinHttpErrorOf(), GraphNodePinningService, GraphNodePinOptions, GraphNodePinResponse, GraphNodeUnpinResponse, GRAPH_BACKEND_URL (+63 more)
 
 ### Community 181 - "ScrumHandler"
-Cohesion: 0.23
-Nodes (6): ScrumHandler, fakeCheckbox(), fakeView(), IDemoTask, setup(), TASKS
+Cohesion: 0.16
+Nodes (10): insertWithin(), lastMatchingIndex(), moveWithin(), reorderWithin(), ScrumHandler, fakeCheckbox(), fakeView(), IDemoTask (+2 more)
 
 ### Community 182 - "HarnessAgentHierarchyPage"
-Cohesion: 0.06
-Nodes (29): Bare-host / non-Angular install, Chart lifecycle and accessibility, Compatibility, Controlled-view contract, `@decaf-ts/for-angular/charts`, Install, License, Accessibility and SSR (+21 more)
+Cohesion: 0.14
+Nodes (5): `<app-graph-renderer>` inputs and outputs, Styles, Usage, HarnessAgentHierarchyPage, validationIssues()
 
 ### Community 183 - "gantt.stories.ts"
 Cohesion: 0.11
 Nodes (18): CallerClasses, CONFIG, CustomTemplates, DarkMode, Default, DemoTask, Dependencies, Disabled (+10 more)
 
 ### Community 184 - "SingleFieldIncludeHiddenModel"
-Cohesion: 0.12
-Nodes (12): FalsyHiddenModel, HiddenFieldsetParentModel, HiddenSubtreeChildModel, HideDeniedClassModel, IncludedFieldsetParentModel, ReadonlyFalseHideOnModel, ShowDeniedClassModel, SingleFieldIncludeHiddenModel (+4 more)
+Cohesion: 0.14
+Nodes (10): FalsyHiddenModel, HiddenFieldsetParentModel, HiddenSubtreeChildModel, HideDeniedClassModel, IncludedFieldsetParentModel, ReadonlyFalseHideOnModel, ShowDeniedClassModel, SingleFieldIncludeHiddenModel (+2 more)
 
 ### Community 185 - "upstream-sync-2/port-check.py"
-Cohesion: 0.13
-Nodes (24): added_lines(), catalog(), deps(), exceptions(), exports(), flat(), git(), hygiene() (+16 more)
+Cohesion: 0.17
+Nodes (19): cell(), load(), main(), added_lines(), catalog(), deps(), exceptions(), exports() (+11 more)
 
 ### Community 186 - "DcfModalConfirmComponent"
-Cohesion: 0.10
-Nodes (20): Assumptions, Criteria, Dialog Component, Flow, ion-modal Member Map, Landing, Observable, Problem (+12 more)
+Cohesion: 0.07
+Nodes (19): DcfModalConfirmComponent, Completion gate, Decision gate, Extra context, Mode, Scope, Task, Assumptions (+11 more)
 
 ### Community 187 - "chat-history-item.stories.ts"
-Cohesion: 0.21
-Nodes (12): ActiveConversation, Conversation, DarkMode, Default, DeleteWithoutConfirmation, Deleting, ENTRY, meta (+4 more)
+Cohesion: 0.10
+Nodes (23): ActiveConversation, Conversation, DarkMode, Default, DeleteWithoutConfirmation, Deleting, ENTRY, meta (+15 more)
 
 ### Community 188 - "tests/helpers.ts"
-Cohesion: 0.06
-Nodes (35): actions, FILES, fs, path, root, target, AFFECTED_TAGS, examples (+27 more)
+Cohesion: 0.07
+Nodes (29): AFFECTED_TAGS, examples, readme, skill, checkJs(), distDir, distToolsDir, hashDirectoryNonTools() (+21 more)
 
 ### Community 189 - "story-meta.ts"
 Cohesion: 0.02
-Nodes (106): @storybook/angular-vite, DarkMode, Default, Empty, InvalidPayload, LargePayload, meta, Story (+98 more)
+Nodes (93): @storybook/angular-vite, GraphChatComponent, BackendUnavailable, Default, Disabled, meta, Running, Settings (+85 more)
 
 ### Community 190 - "select.stories.ts"
 Cohesion: 0.11
 Nodes (16): Controlled, DarkMode, DarkOpen, Default, EdgeCases, IonicBranch, IonicInterfaces, manyOptions (+8 more)
 
+### Community 191 - "DcfChatModelSelectorComponent"
+Cohesion: 0.12
+Nodes (6): DcfChatModelSelectorComponent, `DcfChatModelSelectorComponent`, Import, Inputs and outputs, Theme, Translation keys
+
 ### Community 192 - "gantt-task-detail.spec.ts"
 Cohesion: 0.13
 Nodes (3): config(), GanttDetailHostComponent, Task
 
+### Community 193 - "Tier"
+Cohesion: 0.10
+Nodes (9): Tiers, BUSINESS, CUSTOM, ENTERPRISE, FAMILY, FREE, PERSONAL, PRO (+1 more)
+
 ### Community 194 - "Implementer completion"
-Cohesion: 0.09
-Nodes (22): ITabTheme, AFTER screenshots (`evidence/`, zoomed on the focused tab, dark verified by the dark background), Commits, Commits, DECISION FLAGGED FOR REVIEW, Deviations, Difficulties, Documented symbols (+14 more)
+Cohesion: 0.17
+Nodes (12): Commits, DECISION FLAGGED FOR REVIEW, Deviations, Difficulties, Files changed, Frontend report, Gates, Implementer completion (+4 more)
 
 ### Community 195 - "`@decaf-ts/ui-decorators` 1.4.0 & Variant-B Visibility Contract Port Analysis"
 Cohesion: 0.11
@@ -1886,32 +1940,36 @@ Cohesion: 0.06
 Nodes (30): aliases, description, factory, schema, aliases, description, factory, schema (+22 more)
 
 ### Community 197 - "genui-mermaid.component.ts"
-Cohesion: 0.17
-Nodes (9): GenuiMermaidComponent, MermaidApi, GenuiAssetLoaderService, diagramBody(), ensureFlowchartKind(), escapeXmlText(), mermaidKind(), prepareSankeySource() (+1 more)
+Cohesion: 0.22
+Nodes (8): GenuiMermaidComponent, MermaidApi, diagramBody(), ensureFlowchartKind(), escapeXmlText(), mermaidKind(), prepareSankeySource(), repairMermaidSource()
 
 ### Community 198 - "StoryboardHandler.ts"
-Cohesion: 0.10
-Nodes (10): Button, DemoView, SoftSpotlightFocusStrategy, StoryboardHandler, t(), translator(), Tutorial, wired (+2 more)
+Cohesion: 0.07
+Nodes (14): Button, DemoView, SoftSpotlightFocusStrategy, fakeDemo(), fakeTutorial(), output(), StoryboardControlsHost, StoryboardHandler (+6 more)
 
-### Community 199 - "ModelPage"
-Cohesion: 0.08
-Nodes (21): ModelPage, IRepositoryModelProps, Addendum — formRegistry / formId analysis (2026-10-06), Blast radius of removal, Related open work (form pipeline, 2026-10-06 inventory), The flow as it stands, Verdict and target shape, What the registry is actually for (four roles, each assessed) (+13 more)
+### Community 199 - "Model Page + CategoryModel Migration (with fixture and engine cleanup)"
+Cohesion: 0.15
+Nodes (12): Assumptions, Criteria, Impact, Model Page + CategoryModel Migration (with fixture and engine cleanup), Observable, Out of scope, Problem, Relations (+4 more)
 
 ### Community 200 - "Deep Code Analysis: NgxFormService"
 Cohesion: 0.11
 Nodes (18): 1. Findings Table, 2.1 The Reported Symptom, 2.2 Trace of the Extra FormGroup Creation & Association, 2.3 Verdict on the Focus Issue, 2.4 Minimal Correction Proposal, 2. Deep Dive: The FOCUS ISSUE (Extra FormGroup per Input), 3.1 Completely Dead Methods (No Callers Anywhere in Workspace), 3.2 Over-General / Duplicated Branches (+10 more)
 
 ### Community 201 - "validationMessage without subType — implementation report (2026-12-11)"
-Cohesion: 0.12
-Nodes (12): ProbeModel, ValidationMessageProbeModel, buildEmailFormState(), Before/after proof of the regression tests, Files changed and why, Flagged decisions, New tests, Quality gates (+4 more)
+Cohesion: 0.20
+Nodes (9): buildEmailFormState(), Before/after proof of the regression tests, Files changed and why, Flagged decisions, Quality gates, Screenshots, src/assets/core.css, validationMessage without subType — implementation report (2026-12-11) (+1 more)
 
-### Community 202 - "files/utils.ts"
-Cohesion: 0.03
-Nodes (70): AtFileComposerComponent, element(), MountOptions, SEARCH, SETTINGS, textarea(), typeInto(), AtFileDockComponent (+62 more)
+### Community 202 - "at-file-composer.component.spec.ts"
+Cohesion: 0.13
+Nodes (13): element(), MountOptions, SEARCH, SETTINGS, textarea(), typeInto(), AtFileService, CachedIndex (+5 more)
 
 ### Community 203 - "diagram-layout.ts"
-Cohesion: 0.14
-Nodes (25): Attach, attachPoint(), Box, centerOf(), charAdvance(), clamp(), detourAroundNodes(), exits() (+17 more)
+Cohesion: 0.10
+Nodes (30): GenuiDiagramComponent, TYPE_STYLE, Attach, attachPoint(), Box, centerOf(), charAdvance(), clamp() (+22 more)
+
+### Community 204 - "NgxRenderingEngine.spec.ts"
+Cohesion: 0.05
+Nodes (36): createModal(), elementWithClasses(), expectSlotRendered(), getIonModalElement(), nextFrame(), renderAndMountBody(), submit(), TestHostComponent (+28 more)
 
 ### Community 205 - "kanban.stories.ts"
 Cohesion: 0.11
@@ -1926,36 +1984,48 @@ Cohesion: 0.17
 Nodes (11): Assumptions, Criteria, Dunning on failed charge, Landing, Out of scope, Problem, S1: Suspension on a failed charge (P1), S2: Webhook ingest (P1) (+3 more)
 
 ### Community 209 - "decaf-angular-pages/SKILL.md"
-Cohesion: 0.10
-Nodes (17): dashboard.page.html, dashboard.page.scss, dashboard.page.ts, Reference page: dashboard, No-operation models, Route handlers, Route views, route handlers and no-operation models, Views contract (+9 more)
+Cohesion: 0.05
+Nodes (29): dashboard.page.html, dashboard.page.scss, dashboard.page.ts, Reference page: dashboard, 1. Flag routes or items (`footer: true`), 2. Custom footer component or projected content, Menu footer, Standalone menu projection (+21 more)
+
+### Community 210 - "DcfPinComponent"
+Cohesion: 0.11
+Nodes (7): DcfPinComponent, IPinCodeCompleteEvent, IPinTheme, Decision, DECISION FLAGGED FOR REVIEW, Owner change 2 — `resetOnMismatch` input (default false) + password masking, What changed and why
 
 ### Community 211 - "Implementer completion report (filled by the implementer)"
-Cohesion: 0.08
-Nodes (24): resolveCallArgs(), Changed files, Complexity, Decision, Deviations from the Decision / playbook, Difficulties, Findings of the widened scope (planner probes — full count recorded by the implementer below), Flagged decisions (+16 more)
+Cohesion: 0.13
+Nodes (14): Complexity, Decision, Deviations from the Decision / playbook, Difficulties, Findings of the widened scope (planner probes — full count recorded by the implementer below), Flagged decisions, Implementer completion report (filled by the implementer), Planner evidence (base commit, all probes through `npm run lint`) (+6 more)
+
+### Community 212 - "GraphCanvas"
+Cohesion: 0.15
+Nodes (3): TaskGraphView, GraphCanvas, GraphLayoutNode
 
 ### Community 213 - "UiModelAndLayout"
 Cohesion: 0.12
 Nodes (8): CollectionRoot, DeclaredChildHandlersRoot, GridRoot, ListMapped, NestedChild, NestedRoot, OwnDecoratedChild, UiModelAndLayout
 
 ### Community 214 - "REPORT — TICKET-14-12-2026-04 tab empty panel and clipped focus ring"
-Cohesion: 0.10
-Nodes (19): Baseline gates (scoped), Classification, Complexity, Decision, Decision — part 2 (TICKET-14-12-2026-12, owner rounds 3-5, 2026-12-14), Fix round 1 — owner visual rejection (planner round 4, 2026-12-14), Hypotheses, Order and batches (+11 more)
+Cohesion: 0.11
+Nodes (17): Baseline gates (scoped), Classification, Complexity, Decision — part 2 (TICKET-14-12-2026-12, owner rounds 3-5, 2026-12-14), Hypotheses, Order and batches, Out of scope (for the orchestrator to file), Owner answers (planner round 2, 2026-12-14) (+9 more)
 
-### Community 215 - "argparse"
-Cohesion: 0.10
-Nodes (23): Finding, _format_human(), main(), Pattern, Report, _report_json(), scan_file(), scan_text() (+15 more)
+### Community 215 - "skill_recommender.py"
+Cohesion: 0.27
+Nodes (10): _collect_skills(), _find_repo_root(), _format_markdown(), main(), _parse_frontmatter(), recommend(), _score(), _short_description() (+2 more)
 
 ### Community 216 - "DcfMenuComponent"
-Cohesion: 0.13
-Nodes (6): DcfMenuComponent, findExactMatch(), findPrefixMatch(), scanItems(), IDcfMenuItem, Summary of Changes
+Cohesion: 0.06
+Nodes (27): builMenu(), processRoutes(), isRouteExcluded(), DcfMenuComponent, findExactMatch(), findPrefixMatch(), scanItems(), Behavior contracts (+19 more)
+
+### Community 217 - "GraphSwitchEditModalComponent"
+Cohesion: 0.08
+Nodes (4): generateCaseId(), GraphSwitchEditModalComponent, sanitizePortName(), SwitchMetadataFixture
 
 ### Community 218 - "charts.page.spec.ts"
 Cohesion: 0.12
 Nodes (25): CatalogLoader, CATEGORIES, chartHeaders(), chartTable(), clearSelect(), curveMidpoint(), echartsFor(), echartsMocks (+17 more)
 
 ### Community 219 - "gantt-functional.spec.ts"
-Cohesion: 0.10
-Nodes (4): config(), mount(), RealTranslationLoader, Task
+Cohesion: 0.05
+Nodes (5): config(), Harness, mount(), RealTranslationLoader, Task
 
 ### Community 220 - "toast.stories.ts"
 Cohesion: 0.07
@@ -1966,32 +2036,32 @@ Cohesion: 0.07
 Nodes (27): overrides, @decaf-ts/as-graph, @decaf-ts/as-zod, @decaf-ts/cli, @decaf-ts/core, @decaf-ts/crypto, @decaf-ts/db-decorators, @decaf-ts/decoration (+19 more)
 
 ### Community 222 - "Decaf's Angular Module"
-Cohesion: 0.08
-Nodes (25): Artifacts, Chat component suite, Coding Principles, Compatibility, Composer and input, Contributing, Conversation and history, Decaf's Angular Module (+17 more)
+Cohesion: 0.11
+Nodes (18): Coding Principles, Compatibility, Contributing, Decaf's Angular Module, Demo pages, Description, Development Scripts, Entry points (v0.11.0) (+10 more)
 
 ### Community 223 - "DcfCrudFormComponent"
-Cohesion: 0.04
-Nodes (26): AppCronCurrentComponent, appCronCurrentTheme, AppStoryboardDemoComponent, AppStoryboardDemoComponent, appStoryboardDemoTheme, MODE_OPTIONS, submitOnce(), CONTROL (+18 more)
+Cohesion: 0.02
+Nodes (45): UserDataForm, IUserRequestOutputBadge, IUserRequestTriggerButton, IWritable, fakeBadge(), USER_REQUEST_OUTPUT_CLASS, UserRequestPageHandler, submitOnce() (+37 more)
 
 ### Community 224 - "Implementer"
 Cohesion: 0.09
 Nodes (21): Changed files, Commits (in order on the branch), Complexity, Data shape, Decision, Deviations / difficulties, Flagged decisions, Gate results (+13 more)
 
-### Community 225 - "workspace-activity.e2e.ts"
-Cohesion: 0.20
-Nodes (12): activeRow(), archivedList(), BASE_TS, COMPONENT_FILE, componentStyles(), escapeHtml(), indexTag(), LABELS (+4 more)
+### Community 225 - "HarnessWorkspacesPage"
+Cohesion: 0.05
+Nodes (37): SessionSummary, WorkspaceActiveSessionView, WorkspaceDirectoryEntry, WorkspaceIndexStatus, WorkspaceSessionActivity, WorkspaceSessionActivityState, flattenResolved(), HarnessWorkspaceFilesTab (+29 more)
 
 ### Community 226 - "DcfCameraComponent"
 Cohesion: 0.23
 Nodes (3): DcfCameraComponent, S1 - Camera, S1: Camera component (P1)
 
-### Community 227 - "shared/types.ts"
-Cohesion: 0.02
-Nodes (120): @angular/forms, AccessDemoPage, FIELDS, elementWithClasses(), expectSlotRendered(), What it is, ALERT_ASSERTIVE_COLORS, alertTheme (+112 more)
+### Community 227 - "ValidatorFactory.spec.ts"
+Cohesion: 0.27
+Nodes (6): field(), group(), ProbeModel, spawnComparison(), ValidationMessageProbeModel, New tests
 
 ### Community 228 - "Implementer report — round 2 (options parity with master)"
-Cohesion: 0.07
-Nodes (27): Baseline gates (round 2), Changed files, Changed files, Commits, Commits, Complexity (round 2), Data shape, Data shape (+19 more)
+Cohesion: 0.12
+Nodes (16): Baseline gates (round 2), Changed files, Commits, Complexity (round 2), Data shape, Deviations and flagged decisions, File list (round 2, overlap check), Gate results (verbatim summaries) (+8 more)
 
 ### Community 229 - "graph.i18n-screenshots.spec.ts"
 Cohesion: 0.12
@@ -2006,8 +2076,8 @@ Cohesion: 0.18
 Nodes (19): _auto_prune(), cmd_add(), cmd_init(), cmd_list(), cmd_penalize(), cmd_prune(), cmd_status(), _find() (+11 more)
 
 ### Community 232 - "Local Storage"
-Cohesion: 0.07
-Nodes (27): Advanced: Multiple Cookies or Custom Options, Authentication State Reuse, Clear All Cookies, Clear sessionStorage, Common Patterns, Cookies, Delete a Cookie, Delete Database (+19 more)
+Cohesion: 0.09
+Nodes (21): Advanced: Multiple Cookies or Custom Options, Authentication State Reuse, Clear All Cookies, Common Patterns, Cookies, Delete a Cookie, Delete Database, Filter Cookies by Domain (+13 more)
 
 ### Community 233 - "Environment"
 Cohesion: 0.29
@@ -2018,12 +2088,12 @@ Cohesion: 0.20
 Nodes (14): requireDist(), _arrayLikeToArray(), asyncGeneratorStep(), _asyncToGenerator(), _next(), _throw(), _createForOfIteratorHelper(), _defineProperty() (+6 more)
 
 ### Community 235 - "DcfCronSelectorFieldComponent"
-Cohesion: 0.12
-Nodes (8): DcfCronSelectorFieldComponent, ICronSelectorFieldTheme, ICrudFieldTheme, Files changed, Flagged decisions, Gates, k5 - describedby order and wrapped helper style, Owner browser check
+Cohesion: 0.07
+Nodes (20): DcfCronSelectorFieldComponent, ICronSelectorFieldTheme, ICrudFieldTheme, Files changed, Flagged decisions, Gates, k5 - describedby order and wrapped helper style, Owner browser check (+12 more)
 
 ### Community 236 - "DcfMultiInputComponent"
-Cohesion: 0.12
-Nodes (6): DcfMultiInputComponent, Behavior contracts, Consumer API, ngx-decaf-multi-input — `DcfMultiInputComponent`, Proof, Value contract (do not regress)
+Cohesion: 0.08
+Nodes (11): DcfMultiInputComponent, rowInputs(), typeRow(), Behavior contracts, Consumer API, ngx-decaf-multi-input — `DcfMultiInputComponent`, Proof, Value contract (do not regress) (+3 more)
 
 ### Community 237 - "graph-storybook-coverage.yml"
 Cohesion: 0.14
@@ -2037,25 +2107,25 @@ Nodes (25): 1. Visão Geral, 2. Hook `pre-commit`, 3. Hook `pre-commit.mjs`, 4. 
 Cohesion: 0.13
 Nodes (12): analyze_commit_messages(), analyze_diff_for_risks(), analyze_pr(), calculate_complexity_score(), categorize_file(), count_changes(), get_changed_files(), get_complexity_label() (+4 more)
 
-### Community 241 - "ModelBuilderPageModel"
-Cohesion: 0.10
-Nodes (15): ModelBuilderPageModel, DcfNotFoundComponent, Component registration, Decoration is the engine's job, Demo reference, Example: component model route (kanban board), Model declaration forms, Route declaration variants (+7 more)
+### Community 241 - "AgentChatTransportHandlers"
+Cohesion: 0.16
+Nodes (5): LegacyStub, AgentChatRunDescriptor, AgentChatSendRequest, AgentChatTransportHandlers, ScriptedAgentChatTransport
 
 ### Community 242 - "GraphParameterFormBuilder.ts"
-Cohesion: 0.18
-Nodes (11): GraphParameterField, GraphParameterFormBuilder, GraphParameterFormState, GraphParameterValueMode, compareOrdered(), evaluateComparison(), evaluateMembership(), evaluateVisibility() (+3 more)
+Cohesion: 0.13
+Nodes (19): GraphParameterField, GraphParameterFormBuilder, GraphParameterFormState, GraphParameterValueMode, graphParameterValidationIssuesOf(), hasValue(), numberOrNull(), pushError() (+11 more)
 
 ### Community 243 - "Report - cli-module plan"
 Cohesion: 0.40
 Nodes (4): boot(), Complexity, Findings, Report - cli-module plan
 
 ### Community 244 - "grid/helpers.ts"
-Cohesion: 0.26
-Nodes (16): computedStyle(), cssBorder(), getOffset(), getRows(), isVisible(), offsetPosition(), toFloat(), IGridOffset (+8 more)
+Cohesion: 0.53
+Nodes (9): computedStyle(), cssBorder(), getOffset(), offsetPosition(), toFloat(), IGridOffset, IGridRowItem, Documented symbols (+1 more)
 
 ### Community 245 - "gantt.page.ts"
-Cohesion: 0.07
-Nodes (15): IGanttBadge, IGanttChart, IGanttDemoTask, IGanttSelect, IOutput, IWritable, DEFAULT_TASKS, GANTT_CONFIG (+7 more)
+Cohesion: 0.08
+Nodes (21): GanttHandler, IGanttBadge, IGanttChart, IGanttDemoTask, IGanttSelect, IOutput, IWritable, fakeChart() (+13 more)
 
 ### Community 246 - "contrast_checker.py"
 Cohesion: 0.15
@@ -2070,8 +2140,8 @@ Cohesion: 0.25
 Nodes (8): 1. Goal of next session, 2. State of play, 3. Open decisions, 4. Skills to use, 5. Artifacts, Handoff Structure — Five Sections, One Template, Sources, Worked example
 
 ### Community 249 - "calendar.component.ts"
-Cohesion: 0.10
-Nodes (23): `<decaf-calendar>`, COLOR_VALUES, ICalendar, ICalendarBadge, ICalendarColorSelect, ICalendarTitleInput, IOutput, IWritable (+15 more)
+Cohesion: 0.12
+Nodes (28): `<decaf-calendar>`, CalendarInputs, CalendarDay, CalendarEvent, CalendarMonthChangeEvent, CalendarMonthDirection, CalendarMonthGridOptions, CalendarRangeSelectionEvent (+20 more)
 
 ### Community 250 - "Smart route guard decorators and key inheritance"
 Cohesion: 0.12
@@ -2086,19 +2156,19 @@ Cohesion: 0.10
 Nodes (10): GraphBreadcrumbsComponent, GraphBreadcrumbStep, editable, GraphBreadcrumbsHostComponent, meta, readOnly, renameEditing, STEPS (+2 more)
 
 ### Community 253 - "Checks"
-Cohesion: 0.13
-Nodes (14): Checks, Coverage, Dialog Component checks, Handoff, Precondition e cross-cutting - 8 checks · ~0k (sem codigo proprio), S2 - Guard, Escape e backdrop · 2 files · 10 KB · ~3k, S3 - Foco, scroll lock e acessibilidade · 3 files · 12 KB · ~3k, S4 - Layout, slots e API de conteudo · 3 files · 16 KB · ~4k (+6 more)
+Cohesion: 0.12
+Nodes (15): Checks, Coverage, Dialog Component checks, Handoff, Out of scope, Precondition e cross-cutting - 8 checks · ~0k (sem codigo proprio), S2 - Guard, Escape e backdrop · 2 files · 10 KB · ~3k, S3 - Foco, scroll lock e acessibilidade · 3 files · 12 KB · ~3k (+7 more)
 
-### Community 254 - "GraphHeaderbarComponent"
-Cohesion: 0.06
-Nodes (11): GraphHeaderbarComponent, customNames, defaultNames, evaluationsTab, executionsTab, GraphHeaderbarHostComponent, HeaderTab, meta (+3 more)
+### Community 255 - "api/types.ts"
+Cohesion: 0.04
+Nodes (75): HARNESS_UI_API_BASE, WorkflowRunStreamOptions, WorkflowValidationResponse, parseSseChunk(), ReadSseOptions, readSseStream(), SseFrame, AddAgentHierarchyNodeRequest (+67 more)
 
-### Community 255 - "harness-ui/public-api.ts"
-Cohesion: 0.03
-Nodes (152): GENERIC_MESSAGES, STATUS_MESSAGES, statusMessage(), usableMessage(), HARNESS_UI_API_BASE, WorkflowRunStreamOptions, WorkflowValidationResponse, AddAgentHierarchyNodeRequest (+144 more)
+### Community 256 - "AgentChatService"
+Cohesion: 0.12
+Nodes (10): AgentChatService, errorTextOf(), AgentChatTransportBody, AgentChatModelSelection, Agent chat model and effort selection checks, Checks, Coverage, Handoff (+2 more)
 
 ### Community 257 - "DcfEditableTableComponent"
-Cohesion: 0.16
+Cohesion: 0.17
 Nodes (3): DcfEditableTableComponent, EditableTableHookHandler, IEditableTableColumn
 
 ### Community 258 - "image.component.ts"
@@ -2106,24 +2176,28 @@ Cohesion: 0.08
 Nodes (35): DcfImageComponent, DcfImageGridComponent, elementWithClasses(), expectSlotRendered(), IImageGridTheme, imageGridTheme, IImageTheme, imageTheme (+27 more)
 
 ### Community 259 - "SideLayout"
-Cohesion: 0.10
-Nodes (4): ProductGridLayout, SIDE_COLUMN_CLASS, SideLayout, Country
+Cohesion: 0.09
+Nodes (3): ProductGridLayout, SideLayout, Country
 
 ### Community 260 - "FieldsModel"
 Cohesion: 0.10
 Nodes (3): CombinedEventsModel, FieldsItem, FieldsModel
 
 ### Community 261 - "WorkflowListPage"
-Cohesion: 0.06
-Nodes (15): GraphRunListModel, GraphWorkflowListModel, createPage(), rows, WorkflowExecutionListPage, createPage(), WorkflowListPage, GraphListService (+7 more)
+Cohesion: 0.10
+Nodes (12): createPage(), rows, WorkflowExecutionListPage, GraphListService, GraphRunRow, GraphRunRowsPage, GraphWorkflowSummary, isGraphRunRowsPage() (+4 more)
 
 ### Community 262 - "SlotRegistry"
 Cohesion: 0.06
 Nodes (40): SlotComponent, SlotElectContext, SlotEntrySnapshot, SlotKind, SlotNodeSnapshot, SlotRegistration, SlotScope, SlotSelector (+32 more)
 
-### Community 263 - "IPaginationCustomEvent"
-Cohesion: 0.10
-Nodes (21): IPaginationCustomEvent, Criteria, Impact, Landing, Observable, Out of scope, Pagination (`ngx-decaf-pagination`), Problem (+13 more)
+### Community 263 - "Criteria"
+Cohesion: 0.33
+Nodes (6): Criteria, S1: The page model truncates, pads and degrades (P1), S2: Navigation emits one event per move, within bounds (P1), S3: Bookmark mode pages by cursor (P2), S4: Nav-only mode, resume line and public API (P2), S5: End-of-task validation (P1)
+
+### Community 265 - "ReportExpectation"
+Cohesion: 0.08
+Nodes (4): ReportExpectation, Checks, Findings, Scrum verification
 
 ### Community 266 - "Decaf Design System Specification (`design.md`)"
 Cohesion: 0.08
@@ -2133,45 +2207,37 @@ Nodes (23): 1. Visão Geral e Princípios (Google Design M3), 2. Taxonomia de To
 Cohesion: 0.08
 Nodes (24): 10. Test organization, 11. Source map for the implementing model, 13. First-part completion boundary, 2.1 One renderer, not two wrappers with duplicated behavior, 2.2 The operation has two distinct roles, 2.3 Override API, 2.4 Direct component input has highest precedence, 2.5 Nested rendering is required (+16 more)
 
-### Community 268 - "agent-chat-models.spec.ts"
-Cohesion: 0.09
-Nodes (6): ui, UiElementMetadataView, UiModelApi, AgentChatComposerModel, AGENT_CHAT_ROLES, AgentChatMessageModel
-
-### Community 269 - "Account"
-Cohesion: 0.07
-Nodes (3): Account, Pbkdf2Hash, column
+### Community 268 - "AgentChatComposerModel"
+Cohesion: 0.15
+Nodes (5): DcfChatMessageActionsComponent, Inputs and outputs, Role defaults, Usage, AgentChatComposerModel
 
 ### Community 270 - "harness-runners.page.ts"
-Cohesion: 0.03
-Nodes (35): EN, flatten(), PT, ROWS, TranslationTree, HarnessAgentRunner, HarnessRunnerAssignmentIntent, HarnessRunnerAssignmentStatus (+27 more)
+Cohesion: 0.06
+Nodes (18): HarnessAgentRunner, HarnessRunnerAssignmentIntent, HarnessRunnerAssignmentStatus, HarnessRunnerAuthState, HarnessRunnerAuthStatus, HarnessRunnerCatalogView, HarnessRunnerHealthState, HarnessRunnerHealthStatus (+10 more)
 
 ### Community 271 - "CalendarHandler.ts"
-Cohesion: 0.21
-Nodes (5): fakeBadge(), fakeHost(), fakeInput(), fakeSelect(), writable()
+Cohesion: 0.08
+Nodes (13): COLOR_VALUES, ICalendar, ICalendarBadge, ICalendarColorSelect, ICalendarTitleInput, IOutput, IWritable, SEED_EVENTS (+5 more)
 
-### Community 272 - "chat-knowledge-base-selector.component.spec.ts"
-Cohesion: 0.04
-Nodes (36): DcfChatKnowledgeBaseSelectorComponent, formatBytes(), badgeOf(), button(), coreCss, dialogOf(), element(), ENTRIES (+28 more)
+### Community 272 - "chat.page.ts"
+Cohesion: 0.03
+Nodes (44): element(), ENTRIES, HistorySourceStub, items(), list(), loadMoreButton(), mount(), tick() (+36 more)
 
 ### Community 273 - "FormElementsDynamicForm"
 Cohesion: 0.15
 Nodes (3): FormElementsDynamicForm, FormElementsDynamicItem, Changed files
 
-### Community 274 - "DcfVisibleWhenDirective"
+### Community 274 - "curve-interpolation.ts"
 Cohesion: 0.16
-Nodes (8): DcfVisibleWhenDirective, Core principle, decaf-angular-route-access, Menu filtering — app-side auth handler, Required skills, Rules — `provideDecafAccessRules`, Template side — `*visibleWhen`, Verification
+Nodes (19): computeMonotoneTangents(), CurvePixelPoint, curveToLatex(), dataToPixel(), evaluateCurve(), evaluateCurveWithTangents(), formatLatexNumber(), pixelToData() (+11 more)
 
 ### Community 275 - "IMPLEMENTER REPORT — TICKET-14-12-2026-11"
 Cohesion: 0.10
-Nodes (19): Absorbed ticket note, Changed files, Complexity, Data shape, Deviations / flagged decisions, Gates (verbatim results + durations), IMPLEMENTER REPORT — TICKET-14-12-2026-11, Live scenario (playbook step 5 — reviewer reruns at head) (+11 more)
+Nodes (20): Absorbed ticket note, Changed files, Complexity, Data shape, Data shape (playbook step 2), Deviations / flagged decisions, Gates (verbatim results + durations), IMPLEMENTER REPORT — TICKET-14-12-2026-11 (+12 more)
 
 ### Community 276 - "chat-approval.stories.ts"
 Cohesion: 0.22
 Nodes (11): approved, customResumeData, DarkMode, Default, disabled, meta, payload, pending (+3 more)
-
-### Community 278 - "DcfGridDirective"
-Cohesion: 0.11
-Nodes (15): DcfGridDirective, Attribute adds the class, Check results, Checks, Deviations and findings, Grid directive on two demo pages — 2026-12-12, Pages changed, What was observed (+7 more)
 
 ### Community 279 - "dsw-sidebar.component.spec.ts"
 Cohesion: 0.12
@@ -2181,9 +2247,9 @@ Nodes (7): DcfDswSidebarComponent, DswSidebarPluginStatus, element(), PLUGINS, q
 Cohesion: 0.09
 Nodes (23): appGuard(), 10. `runGuardsAndResolvers` follows `canActivate`, 11. Array inheritance adds app keys (company / unit), 12. Omitted mode inherits every eligible key, 13. Group with declared children, 14. Child resets inherited keys, 15. Child overrides a value, 16. Array inheritance accumulates down three levels (+15 more)
 
-### Community 281 - "Model directive port checks"
-Cohesion: 0.11
-Nodes (14): LayoutReplicaPage, 10. Renderer / table operation binding, Error patterns → minimal fix, Migration-specific traps, Policy, Recipe — strictTemplates cleanup, Sequence tip, Checks (+6 more)
+### Community 281 - "Recipe — strictTemplates cleanup"
+Cohesion: 0.33
+Nodes (5): Error patterns → minimal fix, Migration-specific traps, Policy, Recipe — strictTemplates cleanup, Sequence tip
 
 ### Community 282 - "playwright/kanban/helpers.ts"
 Cohesion: 0.20
@@ -2206,11 +2272,11 @@ Cohesion: 0.10
 Nodes (22): serve, configurations, progress, ci, development, production, buildTarget, extractLicenses (+14 more)
 
 ### Community 287 - "TutorialFocusContext"
-Cohesion: 0.09
-Nodes (21): SoftSpotlightFocusStrategy, PulseFocusStrategy, Behavior contracts, Consumer API, Files, Gotchas (do not regress), Specs and story, Storyboard Tutorial (+13 more)
+Cohesion: 0.07
+Nodes (23): PulseFocusStrategy, Behavior contracts, Consumer API, Files, Gotchas (do not regress), Specs and story, Storyboard Tutorial, What it is (+15 more)
 
 ### Community 288 - "chat-message.stories.ts"
-Cohesion: 0.20
+Cohesion: 0.18
 Nodes (13): assistant, DarkMode, Default, error, meta, parts, pending, Story (+5 more)
 
 ### Community 289 - "Form Architecture & Directives"
@@ -2221,9 +2287,9 @@ Nodes (15): 1. Separation of Concerns: Base Directives vs. Concrete Controls, 2.
 Cohesion: 0.27
 Nodes (6): BarcodeHandler, fakeBarcode(), fakeRange(), fakeSelect(), fakeTextarea(), setup()
 
-### Community 291 - "transformRoute"
-Cohesion: 0.10
-Nodes (25): crudChildRoutes(), defaultPageLoader(), inheritRouteKeys(), joinPath(), pageLoader(), transformRoute(), 1. How ew-frontend does it, 2. Gap that existed before this change (+17 more)
+### Community 291 - "Analysis — Route guard / access decorator (2026-09-30)"
+Cohesion: 0.12
+Nodes (16): 1. How ew-frontend does it, 2. Gap that existed before this change, 3.1 `@uiguard` — free keys on the route (the RouteLike contract), 3.2 The app guard reads `routeConfig`, 3.3 `*visibleWhen` — structural, value is data, 3.4 Named rules at three levels — `provideDecafAccessRules`, 3.5 Rejected alternatives, 3. Decided design (+8 more)
 
 ### Community 292 - "clear-stale-overrides"
 Cohesion: 0.09
@@ -2249,21 +2315,25 @@ Nodes (7): IFakeTrack, keys(), Mock, mount(), mountReady(), settle(), Deviations
 Cohesion: 0.11
 Nodes (13): GraphRunLogStore, Async / Concurrency, Code Quality — Go Checks, Concurrency, Error Handling, Exception Handling, Go — Language-Specific Review Notes, Idioms and Best Practices (+5 more)
 
-### Community 298 - "`@decaf-ts/for-angular/scanner`"
-Cohesion: 0.12
-Nodes (11): Behavior contracts, `@decaf-ts/for-angular/scanner`, Gotchas (do not regress), Install, Spec, Translations, ZXingScannerComponent, ZXingScannerModule (+3 more)
+### Community 298 - "Camera and scanner - build report"
+Cohesion: 0.08
+Nodes (22): Behavior contracts, `@decaf-ts/for-angular/scanner`, Gotchas (do not regress), Install, Spec, Translations, ZXingScannerModule, Decisions (+14 more)
 
 ### Community 299 - "Security Assessment Round 2 — Remediation Responses"
-Cohesion: 0.10
-Nodes (20): Does it satisfy the report? (R2-2), Does it satisfy the report? (R2-5), R2-10 — [Low] `NgxFormService.getFormData` HTML-escapes outbound form values (misplaced encoding layer), R2-12 — [Low] Release token expanded into git push URL argv, R2-2 — [Low] Unhandled rejection / broken init when `searchValue` is an object, R2-3 — SSE event auth: affected adapter removed, R2-5 — [Low hardening] Data-driven values rendered through plain `[innerHTML]` (content spoofing), R2-9 — [Low hardening] Modal: `HTMLElement`/`SafeHtml` inline path unsanitized (trust boundary) (+12 more)
+Cohesion: 0.06
+Nodes (32): Criteria, S1: The empty state does what upstream's did (P1), S2: Columns and headers come from the model mapper (P1), S3: Rows render mapped cells, truncation and empty states (P1), S4: Row actions navigate within permissions (P1), S5: Per-cell events from model metadata (P1), S6: Search, filter and query-param prefill (P2), S7: Paged and infinite loading (P1) (+24 more)
 
 ### Community 300 - "model"
 Cohesion: 0.06
 Nodes (25): FlexModePropsFixture, GapPropsFixture, ChildDeclaresFlex, ChildDeclaresGrid, FlexRootWithGridChild, FlexRootWithGridDeclaredChild, GridRootWithFlexChild, GridRootWithFlexDeclaredChild (+17 more)
 
+### Community 301 - "storyboard.page.ts"
+Cohesion: 0.05
+Nodes (8): AppStoryboardDemoComponent, AppStoryboardDemoComponent, appStoryboardDemoTheme, SoftSpotlightFocusStrategy, createPage(), TOUR_TRANSLATIONS, TourTranslateLoader, StoryboardPage
+
 ### Community 302 - "chat-artifact-console.component.spec.ts"
 Cohesion: 0.02
-Nodes (99): DcfChatArtifactComponent, DcfChatArtifactConsoleComponent, coreCss, labels, ROWS, Chat artifact console, Inputs and outputs, Rendering and accessibility (+91 more)
+Nodes (81): DcfChatArtifactComponent, DcfChatArtifactConsoleComponent, coreCss, labels, ROWS, Chat artifact console, Inputs and outputs, Stories and tests (+73 more)
 
 ### Community 303 - "graph-edge-template.stories.ts"
 Cohesion: 0.12
@@ -2274,8 +2344,8 @@ Cohesion: 0.29
 Nodes (7): ComponentsTagNames, CRUD_FIELD, LAYOUT_COMPONENT, LIST, LIST_INFINITE, LIST_ITEM, LIST_PAGINATED
 
 ### Community 305 - "kanban-board.component.ts"
-Cohesion: 0.06
-Nodes (44): @angular/cdk, columns, config, items, ProjectedTemplatesHost, Task, translations, IKanbanBoardTheme (+36 more)
+Cohesion: 0.07
+Nodes (42): @angular/cdk, columns, config, items, ProjectedTemplatesHost, Task, translations, IKanbanBoardTheme (+34 more)
 
 ### Community 306 - "ChartsPage"
 Cohesion: 0.15
@@ -2286,12 +2356,16 @@ Cohesion: 0.09
 Nodes (22): A10 — P2 — Icon-only slide-action buttons without accessible name, A11 — P2 — Modal-confirm code input has no accessible name, A12 — P2 — Interactive table cells: activation undiscoverable, no role, A13 — P3 — File-removal button name relies on `title` alone, A14 — P3 — Hardcoded UI language not routed through i18n (full enumeration), A15 — P3 — `prefers-reduced-motion` guarded in exactly one file, A16 — P3 — Dropdown panel: no menu semantics, no Escape close; lang-toggle lacks aria-expanded, A17 — P3 — Duplicate/dangling id associations (+14 more)
 
 ### Community 308 - "Task — uiroutes part 4: stories, specs and documentation with zero errors"
-Cohesion: 0.17
-Nodes (10): AppComponent, 6. Log, 5.6 App, Goal, Hard limits, Known starting state (from part 3 report §9), Report, Task — uiroutes part 4: stories, specs and documentation with zero errors (+2 more)
+Cohesion: 0.14
+Nodes (11): AppComponent, appConfig, 6. Log, 5.6 App, Goal, Hard limits, Known starting state (from part 3 report §9), Report (+3 more)
 
 ### Community 309 - "Dashboard Child Form Session"
 Cohesion: 0.12
 Nodes (15): Assumptions, Criteria, Dashboard Child Form Session, Flow, Impact, Landing, Observable, Out of scope (+7 more)
+
+### Community 310 - "AtFileSettingsComponent"
+Cohesion: 0.16
+Nodes (7): AtFileSettingsComponent, DEFAULT_IGNORE_FILES, AtFileIgnoreRule, AtFileIgnoreRuleInput, AtFileSettingsScope, ignoreRuleKey(), toIgnoreRule()
 
 ### Community 311 - "Handoff"
 Cohesion: 0.12
@@ -2309,33 +2383,33 @@ Nodes (12): @cortex-js/compute-engine@^0.147.0, @cortex-js/compute-engine@^0.147
 Cohesion: 0.13
 Nodes (13): committed, compactEmpty, DarkMode, Default, empty, finalValue, meta, partialValue (+5 more)
 
-### Community 315 - "Searchbar (`ngx-decaf-searchbar`)"
-Cohesion: 0.22
-Nodes (8): Assumptions, Observable, Out of scope, Problem, Relations, Searchbar (`ngx-decaf-searchbar`), Sources, Surface
+### Community 315 - "graph-boundary-nodes.stories.ts"
+Cohesion: 0.09
+Nodes (10): GraphBoundaryNodeTemplateComponent, GraphBoundaryNodeData, connectedPorts, GraphBoundaryNodesHostComponent, inputAndOutput, inputBadgeWithInputPort, meta, outputBadgeWithMultiplePorts (+2 more)
 
 ### Community 316 - "Fieldset - report"
 Cohesion: 0.33
 Nodes (5): Complexity, Fieldset - report, Implementation, Open for user, Review fixes (2026-09-22)
 
 ### Community 317 - "KeyValue"
-Cohesion: 0.02
-Nodes (72): GraphRunItemComponent, DcfFieldsetComponent, createTranslateServiceMock(), resolve(), elementWithClasses(), expectSlotRendered(), FAKE_REPOSITORY, initializeLayouts() (+64 more)
+Cohesion: 0.01
+Nodes (144): FeatureFlagsPage, StepsFormPage, IVisibleChildEntry, Behavior contracts, Consumer API, DcfEditableTableComponent (`ngx-decaf-editable-table`), Gotchas (do not regress), Testing (+136 more)
 
 ### Community 318 - "SafeMathParser"
-Cohesion: 0.12
-Nodes (17): GenuiPlotComponent, PALETTE, PlotSeries, RenderedSeries, evaluateComputed(), compileMathExpr(), compileMathExprProgram(), CONSTANTS (+9 more)
+Cohesion: 0.16
+Nodes (13): evaluateComputed(), compileMathExpr(), compileMathExprProgram(), CONSTANTS, FUNCTIONS, parseDecimalNumber(), ParseError, SAFE_MATH_LIMITS (+5 more)
 
-### Community 319 - "graph-port-field.stories.ts"
-Cohesion: 0.14
-Nodes (11): ballDisabledWithValue, delegatedToPort, exposedAsPort, expressionModes, formulaMode, literalValue, meta, outputSplit (+3 more)
+### Community 319 - "getStoryMeta"
+Cohesion: 0.03
+Nodes (57): AddProperty, DarkMode, Default, DiscardDraft, Empty, meta, ReadonlyProperties, Story (+49 more)
 
 ### Community 320 - "barcode-renderer.spec.ts"
 Cohesion: 0.14
 Nodes (14): @bwip-js/browser@^4.11.4, @bwip-js/browser@^4.11.4, @bwip-js/browser, ALLOWED_SVG_ATTRIBUTES, ALLOWED_SVG_ELEMENTS, expectSafeParsedSvg(), expectSafeSvg(), MALICIOUS_OPTION_VALUES (+6 more)
 
-### Community 321 - "shared/helpers.ts"
+### Community 321 - "menu.component.ts"
 Cohesion: 0.03
-Nodes (76): CategoryPage, commitFilter(), createTranslateServiceMock(), resolve(), enterEvent(), resolveTranslation(), translationOverrides, What it is (+68 more)
+Nodes (56): filterRoutes(), DummyComponent, TestMenuHostComponent, ConditionalIMenuHostComponent, ConditionalMenuHostComponent, CustomShellFooterComponent, DummyRouteComponent, InteractiveFooterIMenuHostComponent (+48 more)
 
 ### Community 322 - "kanban/pack-dist.cjs"
 Cohesion: 0.15
@@ -2346,60 +2420,64 @@ Cohesion: 0.10
 Nodes (20): CI, jobs, test, name, on, pull_request, branches, env (+12 more)
 
 ### Community 324 - "chat-model-selector.stories.ts"
-Cohesion: 0.13
+Cohesion: 0.12
 Nodes (13): controlledRender(), DarkMode, Default, defaultState, EffortPane, EffortPaneDark, meta, ModelPane (+5 more)
 
 ### Community 325 - "Agent tools family"
-Cohesion: 0.14
-Nodes (13): Agent tools family, Assumptions, Criteria, Differences from the source, Landing, Out of scope, S1: structure and contract (P1), S2: theme and styling (P1) (+5 more)
+Cohesion: 0.15
+Nodes (12): Agent tools family, Criteria, Differences from the source, Landing, Out of scope, S1: structure and contract (P1), S2: theme and styling (P1), S3: library components and accessibility (P1) (+4 more)
 
-### Community 326 - "valueParserFn"
-Cohesion: 0.06
-Nodes (44): Behavior contracts, Consumer API, Behavior contracts, Consumer API, DcfTableComponent (`ngx-decaf-table`), Gotchas (do not regress), Hidden fields, Testing (+36 more)
+### Community 326 - "workflow-list.stories.ts"
+Cohesion: 0.09
+Nodes (17): catalogue, createBlocked, empty, failureBanner, fakeSource(), legacyFallback, LIST_SERVICE, LOCAL_ENGINE (+9 more)
 
 ### Community 327 - "GraphSidebarMenuComponent"
-Cohesion: 0.12
-Nodes (11): GraphSidebarMenuComponent, IGraphSidebarItem, NgxGraphDirective, Analysis: Nx vs. plain Angular CLI for lib/app output, schematics, CLI and graph, Comparison, Findings, Open decisions, Question (+3 more)
+Cohesion: 0.07
+Nodes (16): GraphHomeComponent, HomeTabIds, GraphSidebarActionId, GraphSidebarMenuComponent, IGraphSidebarItem, IHomeTabItem, NgxGraphDirective, GraphHomeHostComponent (+8 more)
 
 ### Community 328 - "agent/public-api.ts"
 Cohesion: 0.03
-Nodes (68): assistant, DarkMode, Default, disabledWhileRunning, hoverOnly, meta, Story, user (+60 more)
+Nodes (63): DarkMode, Default, failed, meta, running, Statuses, Story, succeeded (+55 more)
+
+### Community 329 - "pagination.component.spec.ts"
+Cohesion: 0.13
+Nodes (9): DcfPaginationComponent, createTranslateServiceMock(), elementWithClasses(), entries(), expectSlotRendered(), resolveTranslation(), row(), IPaginationTheme (+1 more)
 
 ### Community 330 - "dateSelected"
-Cohesion: 0.10
-Nodes (26): Calendar component, Controlled state, Date helpers and tests, Do not regress, Grid and event behavior, Outputs, Theme and accessibility, Usage (+18 more)
+Cohesion: 0.11
+Nodes (24): Calendar component, Controlled state, Date helpers and tests, Do not regress, Grid and event behavior, Inputs, Outputs, Theme and accessibility (+16 more)
 
 ### Community 331 - "MathInputModel"
 Cohesion: 0.23
 Nodes (3): MathInputModel, MathOutputModel, MathPageModel
 
 ### Community 332 - "agent-chat-fake.stories.ts"
-Cohesion: 0.15
+Cohesion: 0.14
 Nodes (11): FakeAgentChatHostComponent, fakeStructuredObject, fakeTransport, fakeTransportProviders, fakeTransportRoundtrip, meta, ProviderEntry, providerFor() (+3 more)
 
 ### Community 333 - "harness-plan-table.component.spec.ts"
-Cohesion: 0.18
-Nodes (6): HarnessPlanStep, HarnessPlanStepStatus, HarnessPlanTableComponent, byTestId(), root(), STEPS
+Cohesion: 0.25
+Nodes (3): byTestId(), root(), STEPS
 
 ### Community 334 - "Decisions Log: deliberate divergences from `for-angular`"
 Cohesion: 0.14
 Nodes (13): D-002: String search through `parseConditions`, D-003: Filter sort in the `orderBy` chain, D-004: `showConfirmButton` no longer forced to `true`, D-005 / D-006: Modal class and event shape, D-007 / D-008 / D-009 / D-010: Fieldset, D-011: Intermediate form groups not registered in the WeakMap, D-012: Table filter through `ngx-decaf-select`, D-013: List behaviour (+5 more)
 
-### Community 335 - "DcfCodeEditorComponent"
-Cohesion: 0.04
-Nodes (42): Accessibility and localization, Chat artifact editor, Inputs and output, Rendering, Stories and tests, Usage, CodeMirrorExtension, CodeMirrorModules (+34 more)
+### Community 335 - "code-editor.component.ts"
+Cohesion: 0.07
+Nodes (8): CodeEditorPage, CodeSnippet, SNIPPETS, CodeMirrorExtension, CodeMirrorModules, IEditorViewProbe, IEditorWithView, codeEditorTheme
 
 ### Community 336 - "Checks"
-Cohesion: 0.17
-Nodes (11): Camera and scanner checks, Checks, Coverage, Handoff, Handoff (implementer 4f883b12, appended), S2 - Scanner, S3 - Error modal, S4 - Manual entry (+3 more)
+Cohesion: 0.18
+Nodes (10): Camera and scanner checks, Checks, Coverage, Handoff, Handoff (implementer 4f883b12, appended), S3 - Error modal, S4 - Manual entry, S5 - Packaging, a11y, docs (+2 more)
 
 ### Community 337 - "chat-attachment-preview.stories.ts"
-Cohesion: 0.15
+Cohesion: 0.14
 Nodes (13): ALL_ATTACHMENTS, controlledRender(), DarkMode, Default, defaultState, empty, FILE_ATTACHMENT, IMAGE_ATTACHMENT (+5 more)
 
-### Community 338 - "chat-history.stories.ts"
-Cohesion: 0.22
-Nodes (11): activeConversation, conversationList, DarkMode, Default, drawerOpen, empty, HISTORY, loading (+3 more)
+### Community 338 - "DcfChatSuggestionDialogComponent"
+Cohesion: 0.13
+Nodes (10): DcfChatAttachmentPartComponent, DcfChatSuggestionDialogComponent, Agent input family checks, Checks, Coverage, Handoff, S1 - structure and contract, S2 - theme and styling (+2 more)
 
 ### Community 339 - "Schematics Paths"
 Cohesion: 0.11
@@ -2422,15 +2500,15 @@ Cohesion: 0.22
 Nodes (15): added_lines(), deps(), exceptions(), exports(), flat(), git(), hygiene(), i18n() (+7 more)
 
 ### Community 344 - "File Upload (`ngx-decaf-file-upload`)"
-Cohesion: 0.22
-Nodes (8): Assumptions, File Upload (`ngx-decaf-file-upload`), Observable, Out of scope, Problem, Relations, Sources, Surface
+Cohesion: 0.15
+Nodes (12): Criteria, File Upload (`ngx-decaf-file-upload`), Observable, Out of scope, Problem, Relations, S1: Selection validates, stores and emits (P1), S2: Value round-trips through the form (P1) (+4 more)
 
 ### Community 345 - "bundle-isolation.spec.ts"
 Cohesion: 0.11
 Nodes (14): ALL_FEATURE_SPECIFIERS, CORE_SPECIFIERS, CROSS_ENTRY_SPECIFIERS, DIST_LIB, DIST_LIB_PRESENT, ENTRY_EXTRA_ALLOWED, externalSpecifiersOf(), FEATURE_PACKAGES (+6 more)
 
 ### Community 346 - "chat-notification.stories.ts"
-Cohesion: 0.15
+Cohesion: 0.14
 Nodes (11): autoDismiss, DarkMode, Default, meta, nonDismissible, singleInfo, STORIES, STACK (+3 more)
 
 ### Community 347 - "FormElementsWrappedForm"
@@ -2445,17 +2523,17 @@ Nodes (3): Sample, DbOptions, ConnectionString
 Cohesion: 0.20
 Nodes (9): Checks performed, Conclusion, Findings, Fix round 1, Follow-on change, High findings, re-checked, New guard, Non-blocking notes (+1 more)
 
-### Community 350 - "ValidatorFactory"
-Cohesion: 0.10
-Nodes (23): escapeHtml(), parseToNumber(), parseValueByType(), ValidatorFactory, validatorFn(), buildInvalidFormState(), buildDemoFormGroup(), buildFlatFormGroup() (+15 more)
+### Community 350 - "parseValueByType"
+Cohesion: 0.20
+Nodes (12): escapeHtml(), parseToNumber(), parseValueByType(), Changed files, Complexity, Decision, Files to touch, REPORT — BUG-14-12-2026-05 (planner, proposals only) (+4 more)
 
 ### Community 351 - "fieldset.stories.ts"
 Cohesion: 0.15
 Nodes (11): children, DarkMode, Default, EngineChild, Gaps, items, meta, ReadOnly (+3 more)
 
 ### Community 352 - "modal.stories.ts"
-Cohesion: 0.09
-Nodes (20): baselineModalProps, confirmAlert, confirmCodeGate, confirmData, confirmDelete, confirmStory(), DarkMode, expandable (+12 more)
+Cohesion: 0.05
+Nodes (37): presentModalPin(), Behavior contracts, Consumer API, DcfPinComponent (`ngx-decaf-pin`), Gotchas (do not regress), Testing, What it is, baselineModalProps (+29 more)
 
 ### Community 353 - "RendererLoadHookModel"
 Cohesion: 0.18
@@ -2493,9 +2571,9 @@ Nodes (8): DarkMode, Default, defaultState, disabled, imagesOnly, meta, singleFi
 Cohesion: 0.10
 Nodes (19): Artifacts (source of truth), Baseline gates (recorded at commit 36f07361; only docs commits since), Changed files, Complexity, Deviations from the prompt, Finding minor 1 — unrequested drop shadow on the bordered card, Finding nits 1 and 2 — fieldset README, Fix round 1 (+11 more)
 
-### Community 363 - "chat-progress.stories.ts"
-Cohesion: 0.22
-Nodes (10): DarkMode, Default, done, doneEvents, empty, indeterminate, meta, running (+2 more)
+### Community 363 - "files/utils.ts"
+Cohesion: 0.20
+Nodes (18): activeAtQuery(), basenameOf(), byBrowse(), candidateRows(), dirnameOf(), draftMentions(), INDEX_TTL_MS, insertReference() (+10 more)
 
 ### Community 364 - "DcfKanbanCardComponent"
 Cohesion: 0.33
@@ -2518,8 +2596,8 @@ Cohesion: 0.11
 Nodes (18): default, description, required, args, jobs, security, name, on (+10 more)
 
 ### Community 369 - "chat-structured-object.component.spec.ts"
-Cohesion: 0.08
-Nodes (20): AgentChatStructuredRow, AgentChatStructuredRowKind, DcfChatStructuredObjectComponent, displayPrimitive(), flatten(), flattenAgentChatStructuredObject(), isRecord(), coreCss (+12 more)
+Cohesion: 0.11
+Nodes (15): AgentChatStructuredRow, AgentChatStructuredRowKind, displayPrimitive(), flatten(), flattenAgentChatStructuredObject(), isRecord(), coreCss, dark (+7 more)
 
 ### Community 370 - "ScrumPage"
 Cohesion: 0.10
@@ -2531,11 +2609,11 @@ Nodes (14): 0. Method and limits, 1.1 The ticket's rule: real, but nearly inert 
 
 ### Community 372 - "storybook"
 Cohesion: 0.02
-Nodes (81): storybook@^10.6.0, storybook, Borders, CloseAndReopen, Colors, CustomIcon, DarkMode, Default (+73 more)
+Nodes (77): storybook, Colors, DarkMode, Default, Fills, InvalidTypeInsideForm, meta, PressedStates (+69 more)
 
 ### Community 373 - "visible-when.directive.ts"
-Cohesion: 0.25
-Nodes (10): ACCESS_RULES, AccessRule, AccessRules, DEFAULT_ACCESS_RULE, IAccessContext, ContextHostComponent, DefaultHostComponent, LevelsHostComponent (+2 more)
+Cohesion: 0.15
+Nodes (12): AccessDemoPage, ACCESS_RULES, AccessRule, AccessRules, DEFAULT_ACCESS_RULE, IAccessContext, DcfVisibleWhenDirective, ContextHostComponent (+4 more)
 
 ### Community 374 - "graph-design.tokens.spec.ts"
 Cohesion: 0.06
@@ -2546,12 +2624,12 @@ Cohesion: 0.15
 Nodes (12): Alignment, Colors, DarkMode, Default, groupOptions, Justify, LabelPlacement, meta (+4 more)
 
 ### Community 376 - "gantt.component.spec.ts"
-Cohesion: 0.11
-Nodes (16): appendBar(), CONFIG, configure(), DetailHost, DualLocaleHost, EmptyHost, render(), renderDetailHost() (+8 more)
+Cohesion: 0.09
+Nodes (19): @worktile/gantt, appendBar(), CONFIG, configure(), DetailHost, DualLocaleHost, EmptyHost, render() (+11 more)
 
 ### Community 377 - "genui-schedule.component.spec.ts"
-Cohesion: 0.09
-Nodes (7): clockLabel(), GenuiScheduleComponent, mount(), stylesheetDefault(), stylesheetText(), TRANSPARENT_FILLS, WEEK_SPEC
+Cohesion: 0.07
+Nodes (14): AxisLayout, clockLabel(), GenuiScheduleComponent, layoutRow(), PositionedEvent, positionEvents(), RowLayout, mount() (+6 more)
 
 ### Community 378 - "chat-artifact-console.stories.ts"
 Cohesion: 0.15
@@ -2561,20 +2639,16 @@ Nodes (11): DarkMode, Default, empty, errorsOnly, fixedHeight, meta, output, ROW
 Cohesion: 0.16
 Nodes (6): InstBadChild, InstChild, InstGrandchild, InstNoClassUi, InstOnlyListModel, InstRoot
 
-### Community 380 - ".getErrors"
-Cohesion: 0.10
-Nodes (14): Behavior contracts, Behavior contracts, Consumer API, DcfTextAreaComponent (`ngx-decaf-text-area`), Gotchas (do not regress), Testing, Files changed, Gates (+6 more)
+### Community 380 - "DcfFormFieldDirective"
+Cohesion: 0.06
+Nodes (28): Behavior contracts, Consumer API, DcfRadioComponent (`ngx-decaf-radio`), Gotchas (do not regress), Testing, What it is, Behavior contracts, Consumer API (+20 more)
 
 ### Community 381 - "SteppedForm"
 Cohesion: 0.12
 Nodes (4): repository, type, url, SteppedForm
 
-### Community 382 - "chat-agent-step.stories.ts"
-Cohesion: 0.23
-Nodes (10): DarkMode, Default, failed, meta, running, Statuses, Story, succeeded (+2 more)
-
 ### Community 383 - "chat-attachment-part.stories.ts"
-Cohesion: 0.22
+Cohesion: 0.20
 Nodes (10): DarkMode, Default, EmptyPreview, fallbackFile, FILE, image, imageWithoutUrl, meta (+2 more)
 
 ### Community 384 - "3. Heal"
@@ -2583,7 +2657,7 @@ Nodes (18): 1.1 Prerequisite: workspace, 1.2 Prerequisite: seed test, 1.3 Explor
 
 ### Community 385 - "Prompt — Port the Real Login Form from `for-angular`"
 Cohesion: 0.11
-Nodes (17): Action and handler, Behavior to Port, Browser Acceptance, Completion Evidence, Fixture Boundary, Local implementation contracts, Login model, Login page (+9 more)
+Nodes (18): Action and handler, Behavior to Port, Browser Acceptance, Completion Evidence, Fixture Boundary, Local implementation contracts, Login model, Login page (+10 more)
 
 ### Community 386 - "CronSelectorHandler.ts"
 Cohesion: 0.15
@@ -2601,17 +2675,17 @@ Nodes (5): AlternateTransactionRecord, RelatedTransactionRecord, TransactionHand
 Cohesion: 0.15
 Nodes (12): ComponentTypeSource, DarkMode, Default, EventBubbling, ExplicitTagOverride, meta, ModelSource, ModelSourceDelete (+4 more)
 
-### Community 391 - "Renderer contract — part 2 analysis (working draft) — 2026-09-28"
-Cohesion: 0.09
-Nodes (21): Consolidation checklist (end of planning round), Current state (after part 1) vs target, D5 — route decorator + `provideDecafRoutes` (user, 2026-09-28), Examples, Open questions, Out of scope / known gaps, Part 1 live validation (2026-09-28, codex gpt-5.6-luna + orchestrator re-check), Regression audit (all `<ngx-decaf-renderer>` usages in `src`) (+13 more)
+### Community 391 - "Part 2 report — renderer operation-from-globals + single props precedence + `provideDecafDbAdapter` providers"
+Cohesion: 0.17
+Nodes (11): Difficulties, Files changed and how, Findings outside part-2 scope (spec-linked, recorded here), Flagged decisions, Gates (foreground), Live CRUD on /Categories (L-079, playwright-cli 0.1.22; storage cleared before the run), Non-regression table (usage → branch before / after), Page — `src/app/pages/alfred/category.page.html` (+3 more)
 
 ### Community 392 - "Checks"
-Cohesion: 0.13
-Nodes (14): Baseline (planner, 2026-12-13, at `38addc52e1662feb5ae13af8be6bce6fdd5f5037`), Checks, Coverage, Handoff, S1 - catalogs, S3 - gen-ui visual layer, S4 - harness foundation, S5 - harness recovery and memory (+6 more)
+Cohesion: 0.14
+Nodes (13): Baseline (planner, 2026-12-13, at `38addc52e1662feb5ae13af8be6bce6fdd5f5037`), Checks, Coverage, Handoff, S1 - catalogs, S4 - harness foundation, S5 - harness recovery and memory, S6 - harness chat, workspaces and providers (+5 more)
 
 ### Community 393 - "fence.ts"
-Cohesion: 0.09
-Nodes (26): FenceResolveOptions, GenuiFenceSegment, GenuiSegment, GenuiTextSegment, isComponentRoot(), isGenuiFenceLanguage(), isGenuiSpec(), isKnownNodeType() (+18 more)
+Cohesion: 0.14
+Nodes (20): FenceResolveOptions, GenuiSegment, GenuiTextSegment, isComponentRoot(), isGenuiFenceLanguage(), isGenuiSpec(), isKnownNodeType(), normalizeFenceLanguage() (+12 more)
 
 ### Community 394 - "Plan — customTypes through the ValidatorFactory TYPE path"
 Cohesion: 0.14
@@ -2651,15 +2725,15 @@ Nodes (16): Assumptions, Criteria, Landing, Out of scope, Problem, S1: catalogs 
 
 ### Community 403 - "Criteria"
 Cohesion: 0.12
-Nodes (15): Assumptions, Criteria, Landing, Out of scope, Problem, S1: catalogs (P1), S4: harness foundation (P1), S5: harness recovery and memory (P1) (+7 more)
+Nodes (16): Assumptions, Criteria, Landing, Out of scope, Problem, S1: catalogs (P1), S3: gen-ui visual layer (P1), S4: harness foundation (P1) (+8 more)
 
-### Community 404 - "FieldSetModel"
-Cohesion: 0.12
-Nodes (15): Baseline gates (measured 2026-12-14 at HEAD `c54dca8f`), Commits, Complexity, Files (this task, all commits), Flagged decisions, Gates (final head `0c188671`, all green), Implementer completion, Outcome: owner approved the combined task (+7 more)
+### Community 404 - "Planner REPORT - TICKET-14-12-2026-05 (+ TICKET-14-12-2026-10, combined task)"
+Cohesion: 0.18
+Nodes (11): action(), normalize(), Baseline gates (measured 2026-12-14 at HEAD `c54dca8f`), Complexity, Decision (proposals judged; combined 05+10 scope), Live scenario (reviewer reruns at head; evidence `review-head-*`), Outcome: owner approved the combined task, Planner REPORT - TICKET-14-12-2026-05 (+ TICKET-14-12-2026-10, combined task) (+3 more)
 
 ### Community 405 - "port-map.md"
-Cohesion: 0.15
-Nodes (12): agent, app, cron, diagrams, e2e, e2e routes, e2e skips (C17), Extra upstream files brought with the new ones (not in the 98 list) (+4 more)
+Cohesion: 0.13
+Nodes (14): agent, app, cron, diagrams, e2e, e2e routes, e2e skips (C17), Extra upstream files brought with the new ones (not in the 98 list) (+6 more)
 
 ### Community 406 - "StyledString"
 Cohesion: 0.16
@@ -2673,49 +2747,49 @@ Nodes (16): jobs, publish, name, on, release, workflow_dispatch, permissions, co
 Cohesion: 0.13
 Nodes (13): ActiveRoute, Collapsed, DarkMode, Default, Empty, Fixed, meta, NarrowViewport (+5 more)
 
+### Community 409 - "files/types.ts"
+Cohesion: 0.18
+Nodes (7): AtFileDockComponent, AtFilePickerComponent, AtFileCandidate, AtFileDraftMention, AtFileEntry, AtFileQuery, AtFileWorkspaceIgnoreFiles
+
 ### Community 410 - "cron-selector-field.stories.ts"
 Cohesion: 0.15
 Nodes (11): alwaysOpen, DarkMode, Default, DescribeCronEnabled, LimitedOptions, meta, Optional, ReadOnly (+3 more)
 
 ### Community 411 - "dsw-settings-drawer.component.spec.ts"
-Cohesion: 0.09
-Nodes (8): DcfDswSettingsDrawerComponent, DswSettingsModel, DrawerSettingsModel, element(), navControllerMock, query(), RENDERER_PROVIDERS, TRANSLATIONS
+Cohesion: 0.13
+Nodes (7): DcfDswSettingsDrawerComponent, DswSettingsModel, element(), navControllerMock, query(), RENDERER_PROVIDERS, TRANSLATIONS
 
-### Community 412 - "conditions.ts"
-Cohesion: 0.24
-Nodes (11): asNumber(), childNodes(), collectHiddenKeys(), walk(), evaluateWhen(), GenuiConditionState, isNodeEnabled(), isNodeVisible() (+3 more)
+### Community 412 - "genui-node.component.ts"
+Cohesion: 0.04
+Nodes (38): asRecord(), EChartsApi, GenuiMapComponent, MapPoint, GenuiPlotComponent, PALETTE, PlotSeries, RenderedSeries (+30 more)
 
 ### Community 413 - "GanttPageModel.ts"
 Cohesion: 0.17
 Nodes (7): DEFAULT_TASKS, GANTT_CONFIG, GanttControlsModel, GanttPageModel, IGanttDemoTask, VIEW_SCALE_OPTIONS, VIEW_SCALES
 
-### Community 415 - "session-grouping.ts"
-Cohesion: 0.21
-Nodes (9): groupSessionsByRecency(), byRecency(), HarnessSessionGroup, HarnessSessionTimestamps, LABEL_KEYS, NOW, Session, startOfDay() (+1 more)
+### Community 415 - "graph-backend-mock.ts"
+Cohesion: 0.17
+Nodes (17): CHAT_AGENT_DOCUMENT, createGraphBackendMockFetch(), createRun(), documentOf(), ENGINE_IDS, enginesOf(), fixtureOf(), graphResponse() (+9 more)
 
 ### Community 416 - "DcfCrudFieldComponent"
 Cohesion: 0.05
-Nodes (31): What it is, DcfCrudFieldComponent, ParityOptionsModel, Consumer API, DcfCrudFieldComponent (`ngx-decaf-crud-field`), Divergences from master (owner-approved), Gotchas (do not regress), Hidden fields (+23 more)
+Nodes (26): DcfCrudFieldComponent, elementWithClasses(), expectSlotRendered(), ParityOptionsModel, Consumer API, DcfCrudFieldComponent (`ngx-decaf-crud-field`), Divergences from master (owner-approved), Gotchas (do not regress) (+18 more)
 
 ### Community 417 - "genui-echart.component.spec.ts"
 Cohesion: 0.07
-Nodes (14): asRecord(), EChartsInstance, GenuiEchartComponent, AUTHORED_NODE, authoredOption(), EchartProto, FakeInstance, Harness (+6 more)
+Nodes (13): EChartsInstance, GenuiEchartComponent, AUTHORED_NODE, authoredOption(), EchartProto, FakeInstance, Harness, makeHarness() (+5 more)
 
-### Community 418 - "badge.stories.ts"
-Cohesion: 0.17
-Nodes (11): Colors, DarkMode, Default, Fills, Icons, LiveRegion, LongContent, meta (+3 more)
-
-### Community 419 - "workflow/i18n.spec.ts"
-Cohesion: 0.14
-Nodes (6): HarnessAgentLibrary, EN, flatten(), PT, section(), TranslationTree
+### Community 418 - "agentEnvelopeFold.ts"
+Cohesion: 0.23
+Nodes (15): actionNamesOf(), agentChatFoldEnvelope(), emptyAgentChatFoldState(), errorPayloadOf(), findLastStreamingAssistantIndex(), foldNodeFailure(), foldNodeOutput(), foldStructuredObject() (+7 more)
 
 ### Community 421 - "User"
 Cohesion: 0.11
 Nodes (18): User, 5.1 Form fixture based on upstream CRUD form, 5.2 List fixture based on upstream ListComponent, 5.3 Category fixture model, 5.4 Login fixture model, 5. Fixture strategy, 6.1 Login baseline, 6.2 Category list baseline (+10 more)
 
 ### Community 422 - "index"
-Cohesion: 0.11
-Nodes (9): index, createFilter(), createModelFilter(), FilterFixtureModel, createEmptyList(), DecoratedListFixtureModel, EmptyListFixtureModel, ListComponentFixtureModel (+1 more)
+Cohesion: 0.17
+Nodes (6): index, createEmptyList(), DecoratedListFixtureModel, EmptyListFixtureModel, ListComponentFixtureModel, ListOnlyFixtureModel
 
 ### Community 423 - "Low hardening findings (detail)"
 Cohesion: 0.15
@@ -2741,48 +2815,44 @@ Nodes (9): LayoutCardsShowcase, CONTACT_FIELDS, DarkMode, FlexMode, FromDecorate
 Cohesion: 0.17
 Nodes (10): DarkMode, Default, DirectoryMode, Documents, EngineField, meta, Multiple, ReadOnly (+2 more)
 
-### Community 429 - "chat.component.ts"
-Cohesion: 0.33
-Nodes (4): GraphChatComponent, GraphWorkflowsActionId, GraphWorkflowsItem, GraphWorkflowsItemId
+### Community 429 - "graph/components/index.ts"
+Cohesion: 0.09
+Nodes (14): GraphWorkflowsActionId, GraphWorkflowsItem, GraphWorkflowsItemId, CodeEditorInstance, GRAPH_CODE_EDITOR_COMPONENT, GRAPH_MODEL_BUILDER_COMPONENT, GraphCodeEditorComponentType, GraphModelBuilderComponentType (+6 more)
 
 ### Community 430 - "chat-tool-tracker.stories.ts"
 Cohesion: 0.23
 Nodes (10): cancelled, customProgress, DarkMode, Default, delivered, meta, ordered, shipped (+2 more)
 
-### Community 431 - "DcfChartComponent"
-Cohesion: 0.03
-Nodes (68): echarts, AppChartFamilyComponent, AppChartFamilyComponent (`app-chart-family`), IChartControls, Gotchas (do not regress), DcfBarChartComponent, DcfChartComponent, contrast() (+60 more)
+### Community 431 - "charts/public-api.ts"
+Cohesion: 0.02
+Nodes (187): apexcharts, echarts, AppChartControlsComponent, AppChartControlsComponent (`app-chart-controls`), appChartControlsTheme, AppChartFamilyComponent, AppChartFamilyComponent (`app-chart-family`), IFamilyChart (+179 more)
 
 ### Community 432 - "crud-wizard.stories.ts"
 Cohesion: 0.11
 Nodes (15): ACCOUNT_FIELDS, ALL_FIELDS, DarkMode, Default, Gaps, meta, PAGE_DEFS, PROFILE_FIELDS (+7 more)
 
-### Community 433 - "BaseComponentProps"
-Cohesion: 0.11
-Nodes (18): BaseComponentProps, COMPONENT_NAME, FORM_GROUP_COMPONENT_PROPS, HANDLERS, INITIALIZED, ITEMS, LOCALE, LOCALE_ROOT (+10 more)
+### Community 433 - "file-upload.component.spec.ts"
+Cohesion: 0.13
+Nodes (10): brokenFile(), createTranslateServiceMock(), resolve(), dataUrlOverrides, elementWithClasses(), expectSlotRendered(), file(), resolveTranslation() (+2 more)
 
 ### Community 434 - "calendar.component.ts"
-Cohesion: 0.34
-Nodes (17): addDaysToDateKey(), buildMonthGrid(), compareDateKeys(), dateKeyInRange(), formatDayLabel(), formatMonthTitle(), formatWeekday(), groupEventsByDate() (+9 more)
+Cohesion: 0.35
+Nodes (16): addDaysToDateKey(), buildMonthGrid(), dateKeyInRange(), formatDayLabel(), formatMonthTitle(), formatWeekday(), groupEventsByDate(), normalizeDateKey() (+8 more)
 
 ### Community 435 - "Accessibility Audit"
 Cohesion: 0.12
 Nodes (16): a11y_scanner.py, Accessibility Audit, Common Pitfalls, contrast_checker.py, Description, Example: React Component Audit, Features, Quick Start (+8 more)
 
 ### Community 436 - "IndexedOnlyFixtureModel"
-Cohesion: 0.15
+Cohesion: 0.11
 Nodes (9): IndexedOnlyFixtureModel, NoIndexFixtureModel, SearchbarFixtureModel, DECISION FLAGGED FOR REVIEW, Files changed, Per-finding result, Searchbar review fixes — fix report (2026-09-22), Token usage and cost (+1 more)
 
-### Community 437 - "HarnessRewindConfirmComponent"
-Cohesion: 0.22
-Nodes (3): HarnessRewindConfirmComponent, byTestId(), root()
-
 ### Community 438 - "Batch 1 completion (spec slices 1–2)"
-Cohesion: 0.11
+Cohesion: 0.10
 Nodes (18): Archive, Artifacts, Batch 1 completion (spec slices 1–2), Completion (spec slices 3–4), Complexity, DECISION FLAGGED FOR REVIEW, DECISION FLAGGED FOR REVIEW, Decisions flagged for human review (defaults applied, see plan Assumptions) (+10 more)
 
 ### Community 439 - "chat-artifact-version-footer.stories.ts"
-Cohesion: 0.15
+Cohesion: 0.14
 Nodes (11): DarkMode, Default, firstVersion, labelledVersions, latestVersion, meta, middleVersion, singleVersion (+3 more)
 
 ### Community 440 - "terminal.stories.ts"
@@ -2794,12 +2864,12 @@ Cohesion: 0.23
 Nodes (9): CANVAS_EXCLUSIONS, completedRunBody(), expectNoViolations(), mockRanNodeBackend(), ScanOptions, sseEvent(), storedResultBody(), violationSummary() (+1 more)
 
 ### Community 442 - "options"
-Cohesion: 0.20
-Nodes (10): test, coverageExclude, coverageInclude, exclude, include, runnerConfig, setupFiles, tsConfig (+2 more)
+Cohesion: 0.11
+Nodes (19): extract-i18n, lint, test, builder, options, architect, builder, options (+11 more)
 
 ### Community 443 - "chat-message.component.spec.ts"
-Cohesion: 0.06
-Nodes (30): AgentChatCodeToken, AgentChatCodeTokenType, COMMON_KEYWORDS, hashCommentsFor(), keywordsFor(), LITERALS, PYTHON_KEYWORDS, SHELL_KEYWORDS (+22 more)
+Cohesion: 0.12
+Nodes (13): articleOf(), ATTACHMENT, ChatMessageHostComponent, coreCss, dark, element(), FakeTranslateService, PARTS (+5 more)
 
 ### Community 444 - "schematics"
 Cohesion: 0.18
@@ -2822,32 +2892,36 @@ Cohesion: 0.12
 Nodes (16): IPinModalProps, Baseline gates (scoped; measured by planner at base `650faf82`), Commits, Complexity, Data shape, Disposition of the interrupted run's edits, Documentation and stories, Fix round 1 (+8 more)
 
 ### Community 449 - "CalendarPage"
-Cohesion: 0.21
-Nodes (3): CalendarPage, createInitialEvents(), CalendarRangeSelectionEvent
+Cohesion: 0.17
+Nodes (5): CalendarPage, createInitialEvents(), EVENT_COLORS, EventColor, SEED_EVENTS
 
-### Community 450 - "loop-body-workflows.ts"
-Cohesion: 0.27
-Nodes (9): buildForeachBodyWorkflow(), buildLoopBodyWorkflow(), conditionalLoopMetadata(), evenOddSwitchMetadata, foreachLoopMetadata(), logEvenCodeMetadata, logEvenNodeMetadata, codeNodeMetadata() (+1 more)
+### Community 450 - "graph-sticky-note.stories.ts"
+Cohesion: 0.15
+Nodes (8): byKind(), catalogMock(), component, GraphStickyNoteHostComponent, meta, multipleNotes, stickyNote, Story
 
 ### Community 451 - "Harness reference: opencode"
 Cohesion: 0.25
 Nodes (7): Binary / install check, Findings log, Harness reference: opencode, Hooks, Key flags (`opencode run`, verified 2026-09-19), Non-interactive invocation pattern, Useful subcommands
 
 ### Community 452 - "shared/constants.ts"
-Cohesion: 0.03
-Nodes (53): brokenFile(), createTranslateServiceMock(), resolve(), dataUrlOverrides, elementWithClasses(), expectSlotRendered(), file(), resolveTranslation() (+45 more)
+Cohesion: 0.02
+Nodes (67): addPropertiesTheme, IAddPropertiesTheme, CHART_COLUMNS, hookInstances, INITIAL_ROWS, EditableTableColumnType, editableTableTheme, IEditableTableCellEditEvent (+59 more)
 
 ### Community 453 - "chat-workflow-status.stories.ts"
-Cohesion: 0.23
+Cohesion: 0.21
 Nodes (9): DarkMode, Default, defaultState, empty, failed, failedSteps, meta, steps (+1 more)
 
-### Community 454 - "genui-renderers.stories.ts"
-Cohesion: 0.18
-Nodes (9): DarkMode, Gantt, LinkedInPost, meta, scheduleNode, ScheduleTimeline, ScheduleWeek, Story (+1 more)
+### Community 454 - "agent-chat.component.spec.ts"
+Cohesion: 0.16
+Nodes (10): AgentChatTrailingHost, complete(), component(), envelope(), flush(), lastRun(), sendAndStream(), agentChatTheme (+2 more)
 
-### Community 457 - "chat-artifact-skeleton.stories.ts"
+### Community 455 - "GraphWorkflowTransferService.ts"
 Cohesion: 0.18
-Nodes (9): customLabel, DarkMode, Default, fullPanel, inline, longDocument, meta, STORIES (+1 more)
+Nodes (7): GraphN8nImportOptions, GraphN8nImportResult, GraphImportOutcome, GraphTransferFile, GraphWorkflowTransferService, slugify(), GraphTemplateDocumentOptions
+
+### Community 457 - "eval-fixtures.ts"
+Cohesion: 0.14
+Nodes (13): HarnessDecision, comparisonRow(), costRow(), evalCaseResult(), evalRun(), evalSuite(), byTestId(), mount() (+5 more)
 
 ### Community 458 - "ModelDirectiveCategory"
 Cohesion: 0.18
@@ -2855,11 +2929,11 @@ Nodes (4): ModelDirectiveCategory, ModelDirectiveItem, ModelDirectiveWrapper, Mo
 
 ### Community 459 - "UserModel"
 Cohesion: 0.08
-Nodes (13): UserModel, Assumptions, Criteria, Layout decomposition (`ngx-decaf-grid`, `ngx-decaf-flex`, `ngx-decaf-col`), Observable, Out of scope, Relations, S1: Widths always resolve to an existing class (P1) (+5 more)
+Nodes (14): UserModel, Assumptions, Criteria, Layout decomposition (`ngx-decaf-grid`, `ngx-decaf-flex`, `ngx-decaf-col`), Observable, Out of scope, Problem, Relations (+6 more)
 
-### Community 460 - "chat-conversation.stories.ts"
-Cohesion: 0.29
-Nodes (7): conversation, DarkMode, Default, empty, meta, running, Story
+### Community 460 - "harness-runners.page.spec.ts"
+Cohesion: 0.14
+Nodes (9): ALL_STATES, button(), cards(), CATALOG, leafKeys(), normalize(), root(), specPairs() (+1 more)
 
 ### Community 461 - "feature-flags.i18n-screenshots.spec.ts"
 Cohesion: 0.18
@@ -2882,32 +2956,32 @@ Cohesion: 0.13
 Nodes (14): Circular Dependencies, CommonJS Compatibility, Conditional Exports, Dynamic Imports, ES Modules (ESM), Import Maps (Browser), Import Patterns, Module Patterns (+6 more)
 
 ### Community 466 - "EmployeeModel"
-Cohesion: 0.10
-Nodes (13): EmployeeModel, Baseline gates, Classification, Complexity, Data shape, Decision, DECISION FLAGGED FOR REVIEW, File list (overlap check for parallel tasks) (+5 more)
+Cohesion: 0.18
+Nodes (11): Baseline gates, Classification, Complexity, Data shape, Decision, DECISION FLAGGED FOR REVIEW, File list (overlap check for parallel tasks), Playbook: feature (+3 more)
 
 ### Community 467 - "harness-scoped-panel-contrast.spec.ts"
 Cohesion: 0.24
 Nodes (7): CREDENTIALS, declarationValue(), escapeRegExp(), INTEGRATIONS, INTEGRATIONS_PAGE, ruleBlock(), TOKENS
 
-### Community 468 - "graph-node-edit-modal.stories.ts"
-Cohesion: 0.12
-Nodes (15): booleanAndTextParameters, CODE_PORTS, codeInstance, codeNodeValueModes, component, CONDITION_PORTS, conditionInstance, conditionNode (+7 more)
+### Community 468 - "GraphNodeEditModalComponent"
+Cohesion: 0.05
+Nodes (26): GraphNodeEditModalComponent, GraphNodeEditResult, graphParameterValueOf(), nodeData(), render(), Rendered, foreachPorts(), nodeData() (+18 more)
 
 ### Community 469 - "Prompts to generate decent documentation"
 Cohesion: 0.20
 Nodes (8): Classes /ts-doc-classes, Constants and Enums /ts-doc-const, Functions /ts-doc-functions, Interfaces and Types /ts-doc-types, Prompts to generate decent documentation, Root index file /ts-doc-root, Scripts /ts-doc-scripts, Documentation Guide
 
 ### Community 470 - "CodeEditorHandler.ts"
-Cohesion: 0.10
-Nodes (18): BADGE_HOOK, CODE_EDITOR_SNIPPETS, CodeEditorHandler, IBadge, ICodeEditor, IModeSelect, IOutput, IWritable (+10 more)
+Cohesion: 0.14
+Nodes (11): BADGE_HOOK, CODE_EDITOR_SNIPPETS, CodeEditorHandler, IBadge, ICodeEditor, IModeSelect, IOutput, IWritable (+3 more)
 
 ### Community 471 - "graph-switch-edit-modal.stories.ts"
 Cohesion: 0.18
 Nodes (10): EMPTY_METADATA, emptyCases, INPUT_PROPERTIES, manyCases, meta, noDefaultPort, POPULATED_METADATA, populatedCases (+2 more)
 
 ### Community 472 - "Delegated task k6 — multi select fixes and range initial fill (2026-12-11)"
-Cohesion: 0.17
-Nodes (11): A — Multi select, B — Range: root cause and fix, Delegated task k6 — multi select fixes and range initial fill (2026-12-11), Documented symbols, Files changed, Flagged decisions, Gates (owner rule: once at the end, one at a time, output to file), k7 - more multi select options on the demo page (2026-12-11) (+3 more)
+Cohesion: 0.10
+Nodes (12): DcfRangeComponent, A — Multi select, B — Range: root cause and fix, Delegated task k6 — multi select fixes and range initial fill (2026-12-11), Documented symbols, Files changed, Flagged decisions, Gates (owner rule: once at the end, one at a time, output to file) (+4 more)
 
 ### Community 473 - "TableFixtureModel"
 Cohesion: 0.18
@@ -2918,11 +2992,11 @@ Cohesion: 0.17
 Nodes (11): Checks, Coverage, Filter checks, Handoff, Out of scope, S1 - Three-step builder · ~2 files · ~18 KB · ~6k, S2 - Submission envelope · ~2 files · ~12 KB · ~4k, S3 - Suggestions · ~1 file · ~10 KB · ~3k (+3 more)
 
 ### Community 475 - "Acceptance Requirements"
-Cohesion: 0.13
-Nodes (15): Acceptance Requirements, REV-01 — Session destroys owned component references, REV-02 — Injector and transient state are session-local, REV-03 — Every selection/execution input is reactive, REV-04 — One session owns one nested tree, REV-05 — `ignoreOperation` is discriminated at descendant selection, REV-06 — Generic descendant output bubbling, REV-07 — Engine-owned hydration is single and consistent (+7 more)
+Cohesion: 0.14
+Nodes (14): Acceptance Requirements, REV-01 — Session destroys owned component references, REV-02 — Injector and transient state are session-local, REV-03 — Every selection/execution input is reactive, REV-04 — One session owns one nested tree, REV-05 — `ignoreOperation` is discriminated at descendant selection, REV-06 — Generic descendant output bubbling, REV-08 — Unknown-property diagnostics identify the failure (+6 more)
 
 ### Community 476 - "chat-message-editor.stories.ts"
-Cohesion: 0.23
+Cohesion: 0.21
 Nodes (9): DarkMode, Default, disabledWhileRunning, editingUserMessage, message, meta, States, Story (+1 more)
 
 ### Community 477 - "Checks"
@@ -2933,21 +3007,17 @@ Nodes (9): Checks, Coverage, Entry points group 1 checks, Handoff, S1 - math, S2
 Cohesion: 0.17
 Nodes (11): Checks, Coverage, Menu checks, S1 - Route table to nested tree · ~4 files · ~40 KB · ~10k, S2 - Rendering the three node kinds · ~5 files · ~50 KB · ~13k, S3 - Active route · ~2 files · ~30 KB · ~8k, S4 - Replaceable build and auth · ~3 files · ~30 KB · ~8k, S5 - Collapsed rail · ~2 files · ~25 KB · ~6k (+3 more)
 
-### Community 479 - "DcfCalendarComponent"
-Cohesion: 0.22
-Nodes (3): DcfCalendarComponent, CalendarDay, CalendarSelectedRange
-
 ### Community 480 - "model"
 Cohesion: 0.14
 Nodes (6): EntityModel, FormOnlyModel, RoutesBlockedFixtureModel, RoutesOpenFixtureModel, Sec62AccountModel, Sec62EnrollmentModel
 
-### Community 481 - "decaf-angular-storybook"
-Cohesion: 0.06
-Nodes (27): __dirname, repoRoot, source, target, targetDir, __dirname, FULL_VARS, REPO_ROOT (+19 more)
+### Community 481 - "build-icons-sprites.mjs"
+Cohesion: 0.11
+Nodes (12): __dirname, repoRoot, source, target, targetDir, esbuild@^0.28.1, vite@^8.4.0, esbuild (+4 more)
 
 ### Community 482 - "taskMoved"
-Cohesion: 0.06
-Nodes (42): Controlled state, DcfKanbanBoardComponent, Do not regress, Inputs, Keyboard and accessibility, Outputs, Projected templates, Theme and verification (+34 more)
+Cohesion: 0.05
+Nodes (46): Controlled state, DcfKanbanBoardComponent, Do not regress, Inputs, Keyboard and accessibility, Outputs, Projected templates, Theme and verification (+38 more)
 
 ### Community 483 - "chat-composer.component.spec.ts"
 Cohesion: 0.17
@@ -2966,16 +3036,16 @@ Cohesion: 0.12
 Nodes (15): ButtonClose, Closed, ClosePropsOverride, DarkMode, Default, Fullscreen, LeftSide, meta (+7 more)
 
 ### Community 487 - "chat-slash-commands.component.spec.ts"
-Cohesion: 0.08
-Nodes (19): DcfChatSlashCommandsComponent, COMMANDS, compiledOutline(), compiledRule(), coreCss, element(), listboxOf(), optionsOf() (+11 more)
+Cohesion: 0.15
+Nodes (8): DcfChatSlashCommandsComponent, `DcfChatSlashCommandsComponent`, Import, Inputs and outputs, Keyboard and accessibility, Native-element exception, Theme, Translation keys
 
 ### Community 488 - "imenu.stories.ts"
-Cohesion: 0.12
-Nodes (15): CollapsedRail, DarkMode, Default, Drawer, drawerMenuController, ExpandedUnpinned, GlassOff, imenuItems (+7 more)
+Cohesion: 0.07
+Nodes (17): DcfIMenuComponent, reset(), CollapsedRail, DarkMode, Default, Drawer, drawerMenuController, ExpandedUnpinned (+9 more)
 
 ### Community 489 - "DcfDropdownComponent"
-Cohesion: 0.19
-Nodes (5): DcfDropdownComponent, escapeHandler(), handler(), Pendings - findings to resolve while the upstream-112026 specs are executed, upstream-112026 - rebuilding the upstream entry-point components our way
+Cohesion: 0.18
+Nodes (6): DcfDropdownComponent, escapeHandler(), handler(), DropdownHarnessComponent, DropdownOverlayHarnessComponent, Pendings - findings to resolve while the upstream-112026 specs are executed
 
 ### Community 490 - "DecoratedListDirectiveFixture"
 Cohesion: 0.21
@@ -3005,9 +3075,9 @@ Nodes (13): Async / Concurrency, Code Quality — PHP Checks, CodeIgniter 4 / CM
 Cohesion: 0.14
 Nodes (13): Async / Promises, Code Quality — TypeScript / JavaScript Checks, Decaf Paradigm Specific, Exception Handling, Idioms and Best Practices, Modern JavaScript / TypeScript, Null / Undefined Safety, Performance (+5 more)
 
-### Community 497 - "handoff_template_generator.py"
-Cohesion: 0.13
-Nodes (17): Field reference, Filename — saved file naming, `include_git_context` — auto git block, `redaction` — linter strictness, `retention_days` — auto-cleanup window, `save_location.mode` — where handoffs go, `save_location.path` — resolved directory, `setup_completed_at` — ISO timestamp (+9 more)
+### Community 497 - "Field reference"
+Cohesion: 0.25
+Nodes (8): Field reference, Filename — saved file naming, `include_git_context` — auto git block, `redaction` — linter strictness, `retention_days` — auto-cleanup window, `save_location.mode` — where handoffs go, `save_location.path` — resolved directory, `skill_recommendation_scope` — recommender breadth
 
 ### Community 498 - "The do-this-not-that pairs"
 Cohesion: 0.14
@@ -3038,8 +3108,8 @@ Cohesion: 0.22
 Nodes (7): Bootstrapping the project, Contributing, Cutting a new release, Developers Guide, Resources, Running the tests, Submitting a pull request
 
 ### Community 505 - "options"
-Cohesion: 0.31
-Nodes (10): options, assets, browserTarget, compodoc, configDir, outputDir, port, styles (+2 more)
+Cohesion: 0.15
+Nodes (18): build, build-storybook, storybook, builder, defaultConfiguration, builder, options, architect (+10 more)
 
 ### Community 506 - "Checks"
 Cohesion: 0.17
@@ -3053,9 +3123,9 @@ Nodes (14): Assumptions & Open Questions, Browser gate, Completion Boundary, Exe
 Cohesion: 0.17
 Nodes (10): DarkMode, Default, inline, longDocument, meta, sideBySide, STORIES, Story (+2 more)
 
-### Community 509 - "Handlers children demo"
-Cohesion: 0.15
-Nodes (12): Assumptions, Criteria, Handlers children demo, Landing, Observable, Out of scope, Problem, Relations (+4 more)
+### Community 509 - "GraphN8nImport.ts"
+Cohesion: 0.18
+Nodes (14): defaultDocumentId(), GRAPH_N8N_KIND_MAP, graphDocumentFromN8nWorkflow(), GraphN8nConnectionTarget, GraphN8nImportReport, GraphN8nKindMapping, GraphN8nNode, GraphN8nSkippedNode (+6 more)
 
 ### Community 510 - "📘 The Ultimate TypeScript JSDoc Documentation Guide with Better-Docs"
 Cohesion: 0.14
@@ -3067,7 +3137,7 @@ Nodes (3): UserService, CurrentUser, UserService
 
 ### Community 512 - "HarnessBoardPage"
 Cohesion: 0.06
-Nodes (21): TaskView, HarnessBoardPage, flattenResolved(), StubCodeEditorComponent, StubKanbanBoardComponent, StubTerminalSurfaceComponent, Fix round 1 (2026-12-14), Findings (+13 more)
+Nodes (15): TaskView, HarnessBoardPage, StubCodeEditorComponent, StubKanbanBoardComponent, StubTerminalSurfaceComponent, Changed files, Check results, Complexity (+7 more)
 
 ### Community 513 - "Analysis - Fieldset over an array of primitives (for example string[]), not an array of models"
 Cohesion: 0.20
@@ -3082,11 +3152,11 @@ Cohesion: 0.25
 Nodes (7): Complexity, Implementation, Open for user, Placeholder split (2026-09-22), Review fixes (2026-09-22), Searchbar - report, Specification
 
 ### Community 516 - "Engine Remediation Report (REV-01 … REV-15, T1 … T8)"
-Cohesion: 0.14
-Nodes (13): Blockers, Browser checks (local dev server `ng serve app` on 127.0.0.1:4300), Commands and results, Cost / duration, DECISION FLAGS FOR REVIEW, Engine Remediation Report (REV-01 … REV-15, T1 … T8), Execution, Files changed (+5 more)
+Cohesion: 0.13
+Nodes (14): Blockers, Browser checks (local dev server `ng serve app` on 127.0.0.1:4300), Commands and results, Cost / duration, DECISION FLAGS FOR REVIEW, DECISION FLAGS FOR REVIEW, Engine Remediation Report (REV-01 … REV-15, T1 … T8), Execution (+6 more)
 
 ### Community 517 - "chat-knowledge-base-selector.stories.ts"
-Cohesion: 0.21
+Cohesion: 0.18
 Nodes (12): closed, DarkMode, documents, empty, ENTRIES, loading, meta, preselected (+4 more)
 
 ### Community 519 - "Findings"
@@ -3117,21 +3187,17 @@ Nodes (10): allTools, codeSelected, customTools, DarkMode, Default, disabled, im
 Cohesion: 0.20
 Nodes (9): Checks, Coverage, Handoff, Migration Phase 2 - Structural Engine Directives and Event Handlers checks, S1 - Event Handling Bridge · 2 files · 6 KB · ~2k tokens, S2 - Container & Layout Directive Base · 2 files · 12 KB · ~3k tokens, S3 - Dynamic Renderable Directive Base · 2 files · 10 KB · ~3k tokens, S4 - Reactive Form Directive Base & Form Service Integration · 4 files · 22 KB · ~5k tokens (+1 more)
 
-### Community 526 - "Findings"
+### Community 527 - "Fix round 2: messages stacked below"
 Cohesion: 0.18
-Nodes (10): Findings, S1 — P1 — `NgxMediaService.loadSvg`: fetch-then-inject with no sanitizer at all, S2 — P2 — `DcfSafeHtmlPipe` is a raw bypass whose safety is convention-only, S3 — P2 — Destructive-action confirm code generated with `Math.random` (CWE-338), S4 — P3 — Debug `console.log` of record/item data and leftover dev messages, S5 — P3 — `SessionRamAdapter` persists full record snapshots to `localStorage` in cleartext, S6 — P3 — User search term interpolated into HTML-destined strings without escaping (defense-in-depth), Security Analysis — `src/lib` (ngx-decaf/angular, branch `refs1_engineBugFixes`) (+2 more)
-
-### Community 527 - "TICKET-11-12-2026-05 — form elements accessibility gaps, remaining items (k1)"
-Cohesion: 0.09
-Nodes (21): Cause (file:line) and fix, Documented symbols (JSDoc updated), Fix round 2: messages stacked below, Fix round and proof, Flagged decisions, Gates, Gates (fix round), Gates (fix round 2) (+13 more)
+Nodes (10): Cause (file:line) and fix, Fix round 2: messages stacked below, Fix round and proof, Gates (fix round), Gates (fix round 2), Layout audit (step 2), Part 1 — gantt link and the describedby guard, Part 2 — proof screenshots (dev server http://localhost:8110, playwright-cli; dir `workdocs/ai/reports/ticket-05-a11y-ids-shots/`) (+2 more)
 
 ### Community 528 - "i18n — Translation Keys"
 Cohesion: 0.25
 Nodes (7): Adding a key, i18n — Translation Keys, Leaf names, Namespaces, Parameters, Rule, Usage
 
 ### Community 529 - "Calendar"
-Cohesion: 0.18
-Nodes (10): Assumptions, Calendar, Criteria, Landing, Out of scope, S3: our contracts (P1), S4: stories, docs and gates (P1), S5: findings of the verification round (+2 more)
+Cohesion: 0.17
+Nodes (11): Assumptions, Calendar, Criteria, Landing, Out of scope, S3: our contracts (P1), S4: stories, docs and gates (P1), S5: findings of the verification round (+3 more)
 
 ### Community 530 - "ModesTable"
 Cohesion: 0.21
@@ -3142,16 +3208,12 @@ Cohesion: 0.14
 Nodes (13): Confirmed findings (detail), Coverage statement and limitations, Executive summary, Finding → POC mapping table, for-angular — ROUND 2 Security Assessment Report: Findings and Demonstrating POC Tests, Handoff, Informational / not-an-issue (recorded to prevent misreads), Prior round-1 findings at this revision (+5 more)
 
 ### Community 532 - "Camera and scanner"
-Cohesion: 0.13
-Nodes (14): Assumptions, Camera and scanner, Criteria, Differences from the source, Landing, Out of scope, Problem, S2: Scanner reads codes (P1) (+6 more)
+Cohesion: 0.14
+Nodes (13): Assumptions, Camera and scanner, Criteria, Differences from the source, Landing, Out of scope, Problem, S2: Scanner reads codes (P1) (+5 more)
 
 ### Community 533 - "create-pr"
 Cohesion: 0.14
 Nodes (13): permissions, secrets, uses, with, jobs, create-pr, name, on (+5 more)
-
-### Community 534 - "AIPersonalityTrait"
-Cohesion: 0.08
-Nodes (12): AIPersonalityTrait, Checks, Coverage, Handoff, Intent, P1 - library tab component · ~8 files · ~60 KB · ~15k, P2 - app switcher · ~4 files · ~30 KB · ~8k, P3 - replica models with the ProductLayout contract · ~8 files · ~50 KB · ~12k (+4 more)
 
 ### Community 535 - "RawKeyChangeModel"
 Cohesion: 0.24
@@ -3177,9 +3239,9 @@ Nodes (13): cli, analytics, packageManager, schematicCollections, prefix, projec
 Cohesion: 0.11
 Nodes (16): compilerOptions, declaration, declarationMap, inlineSources, outDir, rootDir, sourceMap, types (+8 more)
 
-### Community 541 - "GanttHandler"
-Cohesion: 0.26
-Nodes (6): GanttHandler, fakeChart(), fakeSelect(), IDemoTask, setup(), TASKS
+### Community 541 - "harness-providers.page.spec.ts"
+Cohesion: 0.18
+Nodes (12): cards(), cardTitles(), catalogRowKeys(), fieldByName(), form(), MERGED_CATALOG, meterFor(), mount() (+4 more)
 
 ### Community 542 - "Host width for text-like controls — 2026-12-12"
 Cohesion: 0.15
@@ -3217,29 +3279,29 @@ Nodes (12): 1. Race Conditions, 2. Animation/Transitions, 3. Network Timing, 4. 
 Cohesion: 0.15
 Nodes (12): Code Examples, Constraints, Debugging Workflow for Flaky Tests, Knowledge Reference, MUST DO, MUST NOT DO, Output Templates, Page Object Model + Test File (+4 more)
 
-### Community 552 - "decaf-angular-renderer"
-Cohesion: 0.18
-Nodes (11): Choose the source deliberately, decaf-angular-renderer, Definition recursion, Direct component rendering, Globals and child inheritance, Model-driven rendering, Operation and tag selection, Related local skills (+3 more)
+### Community 552 - "header.component.spec.ts"
+Cohesion: 0.15
+Nodes (8): DummyComponent, elementWithClasses(), expectSlotRendered(), listFiles(), MenuHostComponent, TestHostComponent, headerTheme, IHeaderTheme
 
 ### Community 553 - "Checks"
-Cohesion: 0.29
-Nodes (6): Builder execution (2026-09-22), Coverage, Handoff, Out of scope, Searchbar checks, Swept
+Cohesion: 0.15
+Nodes (12): Builder execution (2026-09-22), Checks, Coverage, Handoff, Out of scope, S1 - Render and pass-through inputs · ~2 files · ~12 KB · ~4k, S2 - Search events on both channels · ~2 files · ~14 KB · ~5k, S3 - Placeholder from model indexes and visibility toggle · ~2 files · ~16 KB · ~6k (+4 more)
 
 ### Community 554 - "Checks"
 Cohesion: 0.15
 Nodes (12): Baseline (planner, 2026-12-13, at `7481adc7`), Checks, Coverage, Handoff, S1 - catalogs and tokens, S2 - agent, files, terminal, S4 - harness foundation, S5 - harness screens (+4 more)
 
 ### Community 555 - "dependencies"
-Cohesion: 0.12
-Nodes (15): dependencies, @angular-devkit/architect@^0.2102.31, apexcharts@^8.9.1, flatpickr@^4.6.13, @tabler/icons-sprite@^3.47.0, tslib@^2.3.0, twitter-text@3.1.0, @angular-devkit/architect (+7 more)
+Cohesion: 0.08
+Nodes (17): dependencies, @angular-devkit/architect@^0.2102.31, apexcharts@^8.9.1, flatpickr@^4.6.13, @tabler/icons-sprite@^3.47.0, tslib@^2.3.0, twitter-text@3.1.0, @angular-devkit/architect (+9 more)
 
 ### Community 556 - "For Developers.md"
 Cohesion: 0.15
 Nodes (12): App build (custom esbuild), Coding Principles, Considerations, decaf-ts libraries, Developing the library, Documentation, Linting, Project layout (+4 more)
 
-### Community 557 - "uiguard blockOperations forwarded to the page"
-Cohesion: 0.18
-Nodes (10): Assumptions, Criteria, Impact, Landing, Observable, Relations, S1: rota entrega as operações bloqueadas à página (P1), Sources (+2 more)
+### Community 557 - "chat-code-block.component.spec.ts"
+Cohesion: 0.16
+Nodes (12): AgentChatCodeTokenType, hashCommentsFor(), keywordsFor(), coreCss, dark, element(), headerTitle(), resolvedUtilityValue() (+4 more)
 
 ### Community 558 - "bundle-wall.spec.ts"
 Cohesion: 0.18
@@ -3258,28 +3320,28 @@ Cohesion: 0.24
 Nodes (3): storyboardControlEvents, StoryboardControlsModel, StoryboardPageModel
 
 ### Community 562 - "Menu footer"
-Cohesion: 0.17
-Nodes (11): Assumptions, Criteria, Landing, Menu footer, Out of scope, Problem, S1: footer items (P1), S2: free footer content (P1) (+3 more)
+Cohesion: 0.18
+Nodes (10): Assumptions, Criteria, Landing, Menu footer, Out of scope, Problem, S1: footer items (P1), S2: free footer content (P1) (+2 more)
 
-### Community 563 - "for-angular"
-Cohesion: 0.20
-Nodes (10): build-storybook, storybook, builder, architect, prefix, projectType, root, sourceRoot (+2 more)
+### Community 563 - "Agent input family"
+Cohesion: 0.12
+Nodes (14): Behavior and accessibility, `DcfChatSuggestionDialogComponent`, Import, Inputs and outputs, Theme, Translation keys, Agent input family, Differences from the source (+6 more)
 
 ### Community 564 - "radio.stories.ts"
-Cohesion: 0.05
-Nodes (38): CustomGrid, DarkMode, Default, Delete, meta, NoDuplicates, Read, saved (+30 more)
+Cohesion: 0.12
+Nodes (15): Alignment, Colors, DarkMode, Default, Hover, Justify, LabelPlacement, meta (+7 more)
 
 ### Community 565 - "decaf-angular-consumer-migration"
-Cohesion: 0.14
-Nodes (13): 0. Wiring check (before touching consumer code), 1. Measure, then fix in dependency order, 2. Build green ≠ done — run the runtime ladder, 3. strictTemplates last, 4. Prove the entry flow in the browser, Consumer impact list — 2026-10-06 → 2026-10-14 (ew reactivation), Consumer impact list — 2026-12-07 (`@decaf-ts` 1.x), Consumer styling setup (+5 more)
+Cohesion: 0.15
+Nodes (12): 0. Wiring check (before touching consumer code), 1. Measure, then fix in dependency order, 2. Build green ≠ done — run the runtime ladder, 3. strictTemplates last, 4. Prove the entry flow in the browser, Consumer impact list — 2026-12-07 (`@decaf-ts` 1.x), Consumer styling setup, decaf-angular-consumer-migration (+4 more)
 
 ### Community 567 - "apex-chart.component.spec.ts"
 Cohesion: 0.18
 Nodes (9): HORIZONTAL, hostObserver(), IApexChart, IApexChartHolder, IApexOptions, ResizeObserverStub, resizeTo(), ROTATED (+1 more)
 
 ### Community 568 - "Model directive port verification"
-Cohesion: 0.18
-Nodes (10): normalizeOperation(), Findings, Checks, Deviations, Findings (no verdict impact), Gate, Level and sampling judgment, Model directive port verification (+2 more)
+Cohesion: 0.14
+Nodes (12): normalizeOperation(), Checks, Findings, Upstream handover prep verification, Checks, Deviations, Findings (no verdict impact), Gate (+4 more)
 
 ### Community 569 - "deploy"
 Cohesion: 0.15
@@ -3294,8 +3356,8 @@ Cohesion: 0.17
 Nodes (10): codeArtifact, DarkMode, Default, meta, publicSheet, sharedImageArtifact, STORIES, Story (+2 more)
 
 ### Community 572 - "schematics"
-Cohesion: 0.15
-Nodes (13): path, standalone, styleext, path, standalone, styleext, schematics, schematics (+5 more)
+Cohesion: 0.11
+Nodes (18): path, standalone, styleext, path, standalone, styleext, prefix, projectType (+10 more)
 
 ### Community 573 - "requireDateparts$1"
 Cohesion: 0.38
@@ -3307,23 +3369,19 @@ Nodes (3): DecoratedRouteHandlerModel, DefaultPersistModel, RouteHandlerModel
 
 ### Community 575 - "Menu (`ngx-decaf-menu`)"
 Cohesion: 0.10
-Nodes (20): getMenuIcon(), Assumptions, Criteria, Flow, Impact, Landing, Menu (`ngx-decaf-menu`), Observable (+12 more)
+Nodes (19): getMenuIcon(), Assumptions, Criteria, Flow, Impact, Menu (`ngx-decaf-menu`), Observable, Out of scope (+11 more)
 
 ### Community 576 - "graph-io-viewer.component.ts"
-Cohesion: 0.04
-Nodes (52): clipSchemaPreview(), formatGraphIoBytes(), GRAPH_IO_PAGE_SIZE_DEFAULT, GRAPH_IO_PAGE_SIZES, GRAPH_IO_SCHEMA_MAX_DEPTH, GRAPH_IO_SCHEMA_NODE_LIMIT, GRAPH_IO_TRUNCATED_MARKER, GRAPH_IO_VIEW_MODES (+44 more)
+Cohesion: 0.03
+Nodes (55): clipSchemaPreview(), formatGraphIoBytes(), GRAPH_IO_PAGE_SIZE_DEFAULT, GRAPH_IO_PAGE_SIZES, GRAPH_IO_SCHEMA_MAX_DEPTH, GRAPH_IO_SCHEMA_NODE_LIMIT, GRAPH_IO_TRUNCATED_MARKER, GRAPH_IO_VIEW_MODES (+47 more)
 
 ### Community 577 - "Report — uiroutes part 2"
-Cohesion: 0.25
-Nodes (6): Batch 1 — route transformation correction and additions, Batch 2 — agnostic default page, Batch 4 — row click and page-title i18n investigation, Gates, Report — uiroutes part 2, Skills and limits
+Cohesion: 0.15
+Nodes (9): CategoryPage, Hard limits, Batch 1 — route transformation correction and additions, Batch 2 — agnostic default page, Batch 3 — parallel shell app, Batch 4 — row click and page-title i18n investigation, Gates, Report — uiroutes part 2 (+1 more)
 
 ### Community 578 - "graph-run.spec.ts"
 Cohesion: 0.23
 Nodes (8): fullRunBody(), mockBackend(), MockBackendOptions, RunWireRecorder, skippedRunBody(), sseEvent(), visualStateBody(), WorkflowDocumentLike
-
-### Community 579 - "loading.stories.ts"
-Cohesion: 0.12
-Nodes (14): AutoDismiss, BackdropDismiss, DarkMode, Default, Events, LongContent, meta, NoBackdrop (+6 more)
 
 ### Community 580 - "Handover: sending this repository to upstream `for-angular`"
 Cohesion: 0.17
@@ -3346,8 +3404,8 @@ Cohesion: 0.28
 Nodes (8): findGraphNodeManifest(), configArgs(), configParametersOf(), configStory(), liveManifestLoader(), nodeDataOf(), portOf(), storyBackendUrl()
 
 ### Community 585 - "access.ts"
-Cohesion: 0.18
-Nodes (10): IUiGuardSlots, App-owned access rules, `blockOperations`, Files, Guard callbacks — one decorator per Angular slot, Metadata keys and accumulation, UI route decorators, `@uiguard(config?, inheritKeys?, handler?)` — application keys and callbacks (+2 more)
+Cohesion: 0.10
+Nodes (17): IUiGuardSlots, App-owned access rules, `blockOperations`, Files, Guard callbacks — one decorator per Angular slot, Metadata keys and accumulation, UI route decorators, `@uiguard(config?, inheritKeys?, handler?)` — application keys and callbacks (+9 more)
 
 ### Community 586 - "Asynchronous Patterns"
 Cohesion: 0.17
@@ -3358,24 +3416,28 @@ Cohesion: 0.17
 Nodes (11): Browser APIs, Canvas & WebGL, Fetch API, Intersection Observer, Local Storage & IndexedDB, Mutation Observer, Performance APIs, Quick Reference (+3 more)
 
 ### Community 588 - "NgxMenuService"
-Cohesion: 0.02
-Nodes (102): Theme and accessibility, ChatReasoningHostComponent, chatReasoningTheme, IChatReasoningTheme, element(), ROUNDTRIPS, rows(), trigger() (+94 more)
+Cohesion: 0.04
+Nodes (43): AppMenuFooterComponent (`app-menu-footer`), Behavior contracts, Consumer API, Gotchas (do not regress), Spec, Styling, What it is, DcfHeaderComponent (+35 more)
 
-### Community 589 - "TICKET-14-12-2026-16 — planner report"
+### Community 589 - "card.stories.ts"
 Cohesion: 0.12
-Nodes (16): Baseline gates (2026-12-14, HEAD fd63c0b4 + parallel tasks' working-tree edits), Complexity, Decision, Files, Implementer (docs-only), Live scenario (reviewer reruns at head), Owner decision 2026-12-14, Playbook: feature (+8 more)
+Nodes (15): AnchorCard, BoxShadows, ButtonCard, Colors, ComposedContent, CustomClass, DarkMode, Default (+7 more)
 
 ### Community 590 - "BarcodeType"
-Cohesion: 0.08
-Nodes (23): IBarcodeBadge, IBarcodePreview, IBarcodeSelect, IBarcodeTextArea, IOutput, IWritable, LABEL_KEYS, BarcodePage (+15 more)
+Cohesion: 0.11
+Nodes (19): IBarcodeBadge, IBarcodePreview, IBarcodeSelect, IBarcodeTextArea, IOutput, IWritable, LABEL_KEYS, SYMBOLOGY_OPTIONS (+11 more)
 
-### Community 591 - "KanbanPageModel"
-Cohesion: 0.12
-Nodes (10): FILTER_OPTIONS, KanbanFilterModel, KanbanPageModel, KanbanTask, TASKS, Decisions flagged, Facts verified in code before writing, Files changed (+2 more)
+### Community 591 - "KanbanPage"
+Cohesion: 0.05
+Nodes (17): KanbanFilterModel, KanbanPageModel, ModelBuilderPageModel, KanbanPage, Decisions flagged, Facts verified in code before writing, Files changed, Not applied, and why (+9 more)
 
 ### Community 592 - "bare-host-install-hygiene.spec.ts"
-Cohesion: 0.20
-Nodes (6): result, ROUTES, DIST_LIB, DIST_LIB_PRESENT, PACKAGE_ROOT, PackedArtifact
+Cohesion: 0.33
+Nodes (4): DIST_LIB, DIST_LIB_PRESENT, PACKAGE_ROOT, PackedArtifact
+
+### Community 593 - "builder-dashboard.component.spec.ts"
+Cohesion: 0.15
+Nodes (9): gridstack@^14.0.0, gridstack, CARD_ENTRY, gridEl(), gridInstance(), ModeHostComponent, NodeSnapshot, SAVED_DOCUMENT (+1 more)
 
 ### Community 594 - "Menu verification"
 Cohesion: 0.06
@@ -3385,21 +3447,21 @@ Nodes (33): C23 re-read, Carried findings, Checks, Checks, Conventions, Coverage
 Cohesion: 0.22
 Nodes (9): Implementation Tasks, T1 — Correct session resource ownership and injector isolation, T2 — Make renderer inputs reactive, T3 — Unify recursive ownership and descendant selection, T4 — Implement generic nested outputs and teardown, T5 — Finish hydration ownership and parent-form support, T6 — Fix fixture lifecycle and Login parity, T7 — Add Category contract routes and browser flow (+1 more)
 
-### Community 596 - "GraphParameterValidationMapper.ts"
-Cohesion: 0.42
-Nodes (8): graphParameterValidationIssuesOf(), hasValue(), numberOrNull(), pushError(), pushIntrinsicIssues(), pushValidationIssue(), securitySafeRegExpOf(), stringOrNull()
+### Community 596 - "DcfChatAttachmentInputComponent"
+Cohesion: 0.23
+Nodes (3): DcfChatAttachmentInputComponent, hasFiles(), matchesAccept()
 
 ### Community 597 - ".storybook/tsconfig.json"
 Cohesion: 0.20
 Nodes (9): compilerOptions, allowSyntheticDefaultImports, resolveJsonModule, rootDir, types, exclude, extends, files (+1 more)
 
-### Community 599 - "REPORT — BUG-11-12-2026-05 login password message"
-Cohesion: 0.20
-Nodes (9): Browser evidence, Changed files, Complexity, Deviations, Difficulties, Flagged decisions, Gates, REPORT — BUG-11-12-2026-05 login password message (+1 more)
+### Community 599 - "chat-attachment-input.component.spec.ts"
+Cohesion: 0.17
+Nodes (8): coreCss, dataTransfer(), dragEvent(), element(), fileInputOf(), triggerOf(), chatAttachmentInputTheme, IChatAttachmentInputTheme
 
 ### Community 600 - "Consumer API"
-Cohesion: 0.18
-Nodes (8): ModelBuilder, Behavior contracts, Consumer API, DcfModelBuilderComponent (`ngx-decaf-model-builder`), Gotchas (do not regress), Testing, What it is, makeProperty()
+Cohesion: 0.22
+Nodes (6): Behavior contracts, Consumer API, DcfModelBuilderComponent (`ngx-decaf-model-builder`), Gotchas (do not regress), Testing, makeProperty()
 
 ### Community 601 - "runner"
 Cohesion: 0.17
@@ -3409,9 +3471,9 @@ Nodes (11): Artifact mode (resolve a bug or ticket), Findings log (cross-harness
 Cohesion: 0.40
 Nodes (5): default, exports, ./assets/*, ./cli, ./diagrams/assets/*
 
-### Community 603 - "AppMenuFooterComponent (`app-menu-footer`)"
-Cohesion: 0.25
-Nodes (7): AppMenuFooterComponent (`app-menu-footer`), Behavior contracts, Consumer API, Gotchas (do not regress), Spec, Styling, What it is
+### Community 603 - "chat-slash-commands.component.spec.ts"
+Cohesion: 0.18
+Nodes (10): COMMANDS, compiledOutline(), compiledRule(), coreCss, element(), listboxOf(), optionsOf(), press() (+2 more)
 
 ### Community 606 - "decaf-angular-testing"
 Cohesion: 0.25
@@ -3426,12 +3488,16 @@ Cohesion: 0.15
 Nodes (11): codeEditor, DarkMode, Default, emptyImage, imageEditor, meta, readOnly, sheetEditor (+3 more)
 
 ### Community 610 - "DcfToastComponent"
-Cohesion: 0.11
-Nodes (3): DcfAlertComponent, DcfToastComponent, IToastButton
+Cohesion: 0.06
+Nodes (10): DcfAlertComponent, elementWithClasses(), expectSlotRendered(), ALERT_ASSERTIVE_COLORS, alertTheme, IAlertTheme, DcfToastComponent, IToastButton (+2 more)
 
 ### Community 611 - "mobile-responsive.spec.ts"
 Cohesion: 0.19
 Nodes (9): @axe-core/playwright@^4.14.1, @axe-core/playwright, Box, completedRunBody(), mockRanNodeBackend(), PHONE_VIEWPORTS, sseEvent(), storedResultBody() (+1 more)
+
+### Community 612 - "DcfTranslatePipe"
+Cohesion: 0.13
+Nodes (7): DcfDswComposerShellComponent, Catalog contract (consumer-supplied strings), Harness UI, What it is, DcfTranslatePipe, Shape, Reference Map
 
 ### Community 613 - "RxJS Patterns"
 Cohesion: 0.18
@@ -3458,12 +3524,16 @@ Cohesion: 0.18
 Nodes (11): 9.1 Quick gate after each source change, 9.2 Mandatory full repository gate, 9.3 Engine contract gate, 9.4 Form contract gate, 9.5 List contract gate, 9.6 Differential browser gate, 9.7 No-regression gate, 9. Validation gates (+3 more)
 
 ### Community 620 - "Rust — Language-Specific Review Notes"
-Cohesion: 0.14
-Nodes (12): Async / Concurrency, Code Quality — Rust Checks, Error Handling, Exception Handling, Idioms and Best Practices, Modern Rust, Ownership, Performance (+4 more)
+Cohesion: 0.13
+Nodes (13): clone(), Async / Concurrency, Code Quality — Rust Checks, Error Handling, Exception Handling, Idioms and Best Practices, Modern Rust, Ownership (+5 more)
 
 ### Community 621 - "table.stories.ts"
 Cohesion: 0.12
 Nodes (15): DarkMode, Default, Empty, Infinite, INFINITE_RECORDS, meta, ReadOnly, ReadOnlyActions (+7 more)
+
+### Community 623 - "DcfAddPropertiesComponent"
+Cohesion: 0.20
+Nodes (3): removeButton(), DcfAddPropertiesComponent, Behavior contracts
 
 ### Community 624 - "dashboard-builder.i18n-screenshots.spec.ts"
 Cohesion: 0.20
@@ -3493,9 +3563,9 @@ Nodes (11): 10. Fresh-clone traps, 1. Symlink to the library build, 2. tsconfig 
 Cohesion: 0.18
 Nodes (6): ComposerShellEmptyHostComponent, ComposerShellSlotsHostComponent, ContentFlags, element(), query(), TRANSLATIONS
 
-### Community 631 - "Stories meta migration checks"
-Cohesion: 0.20
-Nodes (9): Checks, Coverage, Handoff, Handoff, Intent, Out of scope, Progress log, Stories meta migration checks (+1 more)
+### Community 631 - "GraphEngineCapabilityService.spec.ts"
+Cohesion: 0.28
+Nodes (12): buildGatedService(), buildRunnableService(), buildService(), buildWrapperService(), engine(), extendedGatesManifest(), fakeSource(), gatedManifest() (+4 more)
 
 ### Community 632 - "Smart route guard decorators and key inheritance checks"
 Cohesion: 0.22
@@ -3506,8 +3576,8 @@ Cohesion: 0.50
 Nodes (3): Charts verification, Checks, Findings
 
 ### Community 634 - "Part 1 report — page-state cleanup + single renderer for the Category page"
-Cohesion: 0.22
-Nodes (8): Decisions flagged for review, Difficulties / notes, Directive chain (`src/lib/directives/`), Files changed and how, Gates (all run in foreground), Pages (`src/app/pages/`), Part 1 report — page-state cleanup + single renderer for the Category page, Renderer (`src/lib/components/renderer/`)
+Cohesion: 0.25
+Nodes (7): Decisions flagged for review, Directive chain (`src/lib/directives/`), Files changed and how, Gates (all run in foreground), Pages (`src/app/pages/`), Part 1 report — page-state cleanup + single renderer for the Category page, Renderer (`src/lib/components/renderer/`)
 
 ### Community 636 - "ListRowMapperFixture"
 Cohesion: 0.27
@@ -3525,9 +3595,9 @@ Nodes (16): collectErrors(), httpGet(), openStory(), OUTPUT_DIR, PLAY_STORIES, S
 Cohesion: 0.40
 Nodes (5): Judge each picture, Report, The second round, Verify screens, What it receives
 
-### Community 640 - "capabilityFake"
-Cohesion: 0.09
-Nodes (13): Editor dark mode & accessibility gate, Running the graph UI against a backend, capabilityFake(), renderPage(), Coding Principles, Demo pages, Development Scripts, Editor dark mode & accessibility gate (+5 more)
+### Community 640 - "workflow-list.page.spec.ts"
+Cohesion: 0.08
+Nodes (9): AppCardTitleComponent, CapabilityFake, capabilityFake(), CardTitleTestHost, createPage(), renderedRow(), renderPage(), rows (+1 more)
 
 ### Community 641 - "editable-table.stories.ts"
 Cohesion: 0.15
@@ -3578,8 +3648,8 @@ Cohesion: 0.20
 Nodes (9): Calendar checks, Checks, Coverage, Handoff, S1 - structure and contract, S2 - behaviour preserved from upstream, S3 - our contracts, S4 - stories, docs and gates (+1 more)
 
 ### Community 653 - "Fieldset checks"
-Cohesion: 0.17
-Nodes (11): Checks, Coverage, Fieldset checks, Handoff, Out of scope, S1 - Form context and render branches · ~3 files · ~25 KB · ~8k, S2 - Item management · ~2 files · ~22 KB · ~8k, S3 - Removal and events · ~2 files · ~16 KB · ~6k (+3 more)
+Cohesion: 0.15
+Nodes (12): Checks, Coverage, Execution (builder), Fieldset checks, Handoff, Out of scope, S1 - Form context and render branches · ~3 files · ~25 KB · ~8k, S2 - Item management · ~2 files · ~22 KB · ~8k (+4 more)
 
 ### Community 654 - "Checks"
 Cohesion: 0.20
@@ -3597,9 +3667,9 @@ Nodes (9): Checks, Coverage, Handoff, S1 - structure and contract, S2 - behaviou
 Cohesion: 0.20
 Nodes (9): Checks, Coverage, Dashboard Child Form Session checks, Handoff, Intent, S1 - fresh-session node provisions its form group · 1 file · ~6 KB · ~3k, S2 - dashboard renders clean · 2 files · ~8 KB · ~3k, S3 - no regression · 0 new files · ~0 KB · ~2k (+1 more)
 
-### Community 658 - "DcfBaseDirective"
-Cohesion: 0.02
-Nodes (70): AppCardTitleComponent, CHART_COLUMNS, hookInstances, INITIAL_ROWS, Behavior contracts, Consumer API, DcfEditableTableComponent (`ngx-decaf-editable-table`), Gotchas (do not regress) (+62 more)
+### Community 658 - "DecafComponent.spec.ts"
+Cohesion: 0.12
+Nodes (7): CallbackRegistrySource, AsyncRenderEvent, DecafComponentTestSubject, FallbackHandler, MissingEvent, NamedHandler, RenderEvent
 
 ### Community 659 - "Migration Phase 1 - Basic Infrastructure, Pipes, and Auxiliary Directives"
 Cohesion: 0.20
@@ -3614,16 +3684,16 @@ Cohesion: 0.18
 Nodes (7): activeEmptyLoop, ghostData(), GraphGhostNodeHostComponent, meta, mutedWithLoopBody, revealedOnHover, Story
 
 ### Community 662 - "Failing-tests fix — 2026-12-11"
-Cohesion: 0.18
-Nodes (10): 2. `npm run build:lib` — `Cannot destructure property 'pos' of 'file.referencedFiles[index]'`, 3. `tests/package/bundle-isolation.spec.ts` — 52 tests failing, 4. `src/gantt/components/gantt/gantt.component.spec.ts > shows the rejection reason...` (BUG-11-12-2026-07), DECISION FLAGGED FOR REVIEW, Failing-tests fix — 2026-12-11, Failures and fixes, Files changed, Gate results (final order, one at a time, no heavy jobs in parallel) (+2 more)
+Cohesion: 0.17
+Nodes (11): 1. `src/lib/components/card/card.component.spec.ts` — 12 tests NG0201 (no provider for `ActivatedRoute` -> `NgxRouterService`), 2. `npm run build:lib` — `Cannot destructure property 'pos' of 'file.referencedFiles[index]'`, 3. `tests/package/bundle-isolation.spec.ts` — 52 tests failing, 4. `src/gantt/components/gantt/gantt.component.spec.ts > shows the rejection reason...` (BUG-11-12-2026-07), DECISION FLAGGED FOR REVIEW, Failing-tests fix — 2026-12-11, Failures and fixes, Files changed (+3 more)
 
 ### Community 663 - "Checks"
 Cohesion: 0.18
 Nodes (10): Checks, Coverage, Handoff, Out of scope, Pagination checks, S1 - Page model · ~2 files · ~14 KB · ~5k, S3 - Bookmark mode · ~1 file · ~10 KB · ~3k, S4 - Reactivity, nav-only mode and public API · ~2 files · ~14 KB · ~5k (+2 more)
 
 ### Community 664 - "Offcanvas component — implementation report (2026-12-12)"
-Cohesion: 0.13
-Nodes (13): IOffcanvasTheme, Deviations from the analogs, Files created / changed, Flagged decisions, Gates, Kit findings worth a ticket, Offcanvas component — implementation report (2026-12-12), Public API (+5 more)
+Cohesion: 0.14
+Nodes (12): IOffcanvasTheme, Files created / changed, Flagged decisions, Gates, Kit findings worth a ticket, Offcanvas component — implementation report (2026-12-12), Public API, Quality checklist (+4 more)
 
 ### Community 665 - "C# / .NET — Language-Specific Review Notes"
 Cohesion: 0.17
@@ -3632,10 +3702,6 @@ Nodes (11): Async / Await, C# / .NET — Language-Specific Review Notes, Code Qu
 ### Community 667 - ".constructor"
 Cohesion: 0.29
 Nodes (4): onFocusIn(), onKeydown(), finalize(), onTransitionEnd()
-
-### Community 668 - "GraphParameterFormControls.spec.ts"
-Cohesion: 0.08
-Nodes (8): GraphOptionsParameterComponent, contextFixture(), manifestFixture(), mount(), nodeFixture(), StubCatalogueSource, GraphParameterRendererRegistry, graphRegisterParameterRenderers()
 
 ### Community 669 - "Harness reference: agy (Antigravity)"
 Cohesion: 0.25
@@ -3654,8 +3720,12 @@ Cohesion: 0.18
 Nodes (10): createFileUpload(), Baseline tolerance (AC 25), Final gate (S9), Post-verification owner override (2026-10-04), Red evidence (S4/S5/S6), Red evidence (S6B, pending slices below), Red evidence (S8), Round-2 fixes (Verificador 1a rodada: FAIL com 2 gaps) (+2 more)
 
 ### Community 673 - "chat-telemetry.stories.ts"
-Cohesion: 0.24
+Cohesion: 0.22
 Nodes (9): collapsed, DarkMode, Default, empty, expanded, meta, rows, singleRun (+1 more)
+
+### Community 675 - "cleanup.py"
+Cohesion: 0.22
+Nodes (7): _candidate_dirs(), execute(), find_candidates(), _looks_like_handoff(), main(), plan_cleanup(), _was_edited()
 
 ### Community 676 - "@playwright/test"
 Cohesion: 0.08
@@ -3666,8 +3736,8 @@ Cohesion: 0.15
 Nodes (12): Async / Concurrency, C — Language-Specific Review Notes, Code Quality — C Checks, Defensive Coding, Exception Handling, Idioms and Best Practices, Memory Safety, Performance (+4 more)
 
 ### Community 678 - "`@decaf-ts/for-angular/barcode`"
-Cohesion: 0.13
-Nodes (13): Consumer API, DcfBarcodeComponent (`ngx-decaf-barcode`), Gotchas (do not regress), Integration notes, Security and behavior contracts, Tests and story, Bare-host / non-Angular install, Compatibility (+5 more)
+Cohesion: 0.14
+Nodes (12): DcfBarcodeComponent (`ngx-decaf-barcode`), Gotchas (do not regress), Integration notes, Security and behavior contracts, Tests and story, Bare-host / non-Angular install, Compatibility, `@decaf-ts/for-angular/barcode` (+4 more)
 
 ### Community 680 - "Gantt task detail panel moved into ngx-decaf-offcanvas"
 Cohesion: 0.18
@@ -3725,17 +3795,21 @@ Nodes (8): Checks, Coverage, Dunning on failed charge - checks, Handoff, Intent,
 Cohesion: 0.22
 Nodes (8): Checks, Coverage, Handlers children demo checks, Handoff, Out of scope, S1 - the route shows which handler each child runs · 5 files · ~12k, S2 - the route is reachable and guarded by the probe · 3 files · ~4k, Swept
 
-### Community 696 - "harness-shell.component.spec.ts"
-Cohesion: 0.18
-Nodes (4): HarnessShellComponent, HarnessShellHostComponent, host(), shellElement()
+### Community 696 - "Simplificacao de NgxFormService com equivalencia de submissao"
+Cohesion: 0.13
+Nodes (14): Assumptions, Criteria, Impact, Landing, Observable, Out of scope, Problem, Regression plan (+6 more)
 
 ### Community 697 - "merge"
 Cohesion: 0.17
 Nodes (11): jobs, merge, if, permissions, secrets, uses, name, on (+3 more)
 
-### Community 698 - "DcfChatNotificationComponent"
-Cohesion: 0.22
-Nodes (8): Accessibility and theme, Behavior, DcfChatNotificationComponent, Do not regress, Inputs, Outputs, Tests, Usage
+### Community 698 - "Fieldset (`ngx-decaf-fieldset`)"
+Cohesion: 0.13
+Nodes (14): Assumptions, Criteria, Fieldset (`ngx-decaf-fieldset`), Observable, Out of scope, Problem, Relations, S1: The fieldset resolves its form context and renders per operation (P1) (+6 more)
+
+### Community 699 - "DcfCodeEditorComponent"
+Cohesion: 0.23
+Nodes (4): DcfCodeEditorComponent, Consumer API, ICodeEditorTheme, S1: structure and contract (P1)
 
 ### Community 700 - "skip"
 Cohesion: 0.26
@@ -3745,37 +3819,41 @@ Nodes (11): name, run, skip, post-checkout, jobs, post-merge, jobs, pre-commit (
 Cohesion: 0.26
 Nodes (9): DarkMode, Default, languageOnly, meta, plainText, python, readOnly, Story (+1 more)
 
-### Community 702 - "three-column-image-grid.component.ts"
-Cohesion: 0.42
-Nodes (5): IThreeColumnImageGridTheme, threeColumnImageGridTheme, DcfThreeColumnImageGridComponent, elementWithClasses(), expectSlotRendered()
+### Community 702 - "graph-renderer-capabilities.spec.ts"
+Cohesion: 0.19
+Nodes (9): GraphEngineFeature, GraphEngineCapabilityFailure, DEFAULT_INPUTS, documentWith(), ENTRY, manifestWith(), render(), Rendered (+1 more)
 
 ### Community 703 - "Route guard metadata (`@uiguard`) and `*visibleWhen` directive"
 Cohesion: 0.18
 Nodes (10): Assumptions, Impact, Landing, Library API, Observable, Out of scope, Relations, Route guard metadata (`@uiguard`) and `*visibleWhen` directive (+2 more)
 
-### Community 704 - "DcfRadioComponent (`ngx-decaf-radio`)"
-Cohesion: 0.33
-Nodes (5): Behavior contracts, Consumer API, DcfRadioComponent (`ngx-decaf-radio`), Gotchas (do not regress), Testing
-
 ### Community 705 - "ChildHandlersDemoModel"
-Cohesion: 0.21
-Nodes (7): ChildHandlersDemoModel, DeclaredChildModel, GrandchildChildModel, InheritedChildModel, NestedChildModel, Impact, What changed and why
+Cohesion: 0.09
+Nodes (19): ChildHandlersDemoModel, DeclaredChildModel, GrandchildChildModel, InheritedChildModel, NestedChildModel, Assumptions, Criteria, Handlers children demo (+11 more)
 
-### Community 707 - "Building the `-model` version of an existing page"
-Cohesion: 0.22
-Nodes (6): Building the `-model` version of an existing page, Done means, Steps, Handler-driven component state (model routes), Proof, The recipe
+### Community 706 - "harness-prompt-eval.page.spec.ts"
+Cohesion: 0.16
+Nodes (8): variantResult(), byTestId(), CASE_DETAIL, mount(), populated(), RESULTS, root(), VARIANTS
+
+### Community 707 - "harness-cost-attribution.page.spec.ts"
+Cohesion: 0.15
+Nodes (5): BUDGET, byTestId(), LIMITS, root(), ROWS
 
 ### Community 708 - "DcfTimePickerComponent (`ngx-decaf-time-picker`)"
-Cohesion: 0.33
-Nodes (5): Behavior contracts, Consumer API, DcfTimePickerComponent (`ngx-decaf-time-picker`), Gotchas (do not regress), Testing
+Cohesion: 0.29
+Nodes (6): Behavior contracts, Consumer API, DcfTimePickerComponent (`ngx-decaf-time-picker`), Gotchas (do not regress), Testing, What it is
 
 ### Community 709 - "DcfFileUploadComponent (`ngx-decaf-file-upload`)"
 Cohesion: 0.29
 Nodes (6): Behavior contracts, Consumer API, DcfFileUploadComponent (`ngx-decaf-file-upload`), Gotchas (do not regress), Testing, What it is
 
-### Community 710 - "Checks"
-Cohesion: 0.22
-Nodes (8): Checks, Coverage, Handoff, Kanban checks, S1 - structure and contract, S3 - our contracts, S4 - stories, docs and gates, Swept
+### Community 710 - "dashboard-builder.stories.ts"
+Cohesion: 0.14
+Nodes (13): CustomGrid, DarkMode, Default, Delete, meta, NoDuplicates, Read, saved (+5 more)
+
+### Community 711 - "graph-headerbar.stories.ts"
+Cohesion: 0.14
+Nodes (10): customNames, defaultNames, evaluationsTab, executionsTab, GraphHeaderbarHostComponent, HeaderTab, meta, renameEditing (+2 more)
 
 ### Community 713 - "Analysis — porting `@decaf-ts/for-angular` to `for-react`"
 Cohesion: 0.20
@@ -3790,8 +3868,8 @@ Cohesion: 0.29
 Nodes (6): Behavior contracts, Consumer API, DcfSearchbarComponent (`ngx-decaf-searchbar`), Gotchas (do not regress), Testing, What it is
 
 ### Community 717 - "gantt.spec.ts"
-Cohesion: 0.12
-Nodes (18): isDisabled(), Behavior contracts, Consumer API, DcfPaginationComponent (`ngx-decaf-pagination`), Gotchas (do not regress), Testing, What it is, events() (+10 more)
+Cohesion: 0.11
+Nodes (17): isDisabled(), getPage(), Behavior contracts, Consumer API, DcfPaginationComponent (`ngx-decaf-pagination`), Gotchas (do not regress), Testing, What it is (+9 more)
 
 ### Community 718 - "feature-flags.spec.ts"
 Cohesion: 0.43
@@ -3805,9 +3883,9 @@ Nodes (5): completedRunBody(), D3Backend, mockBackend(), sseEvent(), storedResul
 Cohesion: 0.29
 Nodes (6): compilerOptions, outDir, types, exclude, extends, include
 
-### Community 721 - "graph-home.stories.ts"
-Cohesion: 0.13
-Nodes (10): GraphHomeComponent, HomeTabIds, IHomeTabItem, credentialsTab, executionsTab, GraphHomeHostComponent, HomeTab, meta (+2 more)
+### Community 721 - "How `ion-menu` implements its presentation types (research)"
+Cohesion: 0.14
+Nodes (13): 10. Feasibility facts for `push` and `reveal`, 11. Not confirmed, 1. Types, 2. Content coupling, 3. Animation mechanism, 4. Side, 5. Backdrop, 6. Close behaviour and gestures (+5 more)
 
 ### Community 722 - "`fullscreen` input on `ngx-decaf-offcanvas` (k1)"
 Cohesion: 0.25
@@ -3828,6 +3906,10 @@ Nodes (7): Codebase Analysis — maintain the project knowledge files, Ownership
 ### Community 726 - "auto-approve-merge"
 Cohesion: 0.18
 Nodes (10): if, secrets, uses, jobs, auto-approve-merge, name, on, pull_request (+2 more)
+
+### Community 727 - "Agent messages family"
+Cohesion: 0.14
+Nodes (13): Agent messages family, Assumptions, Criteria, Differences from the source, Landing, Out of scope, S1: structure and contract (P1), S2: theme and styling (P1) (+5 more)
 
 ### Community 728 - "Configuration"
 Cohesion: 0.25
@@ -3853,49 +3935,53 @@ Nodes (7): Basic Config, Component Tests with Vitest, Library Mode, React Plugin
 Cohesion: 0.22
 Nodes (8): A11y and SVG sanitization port checks, Checks, Coverage, Handoff, S1 - SVG cannot link or load outside itself, S2 - Keyboard and screen-reader semantics, S3 - Recorded items, Swept
 
+### Community 734 - "Agent shell and services"
+Cohesion: 0.14
+Nodes (13): Agent shell and services, Assumptions, Criteria, Differences from the source, Landing, Out of scope, S1: structure and contract (P1), S2: theme and styling (P1) (+5 more)
+
 ### Community 735 - "scrum/pack-dist.cjs"
 Cohesion: 0.14
 Nodes (13): FESM, PACKAGE_ROOT, path, CONSUMER_ROOT, crypto, DIST_LIB, { execFileSync }, EXTRACT_ROOT (+5 more)
 
-### Community 736 - "Chat component suite"
-Cohesion: 0.29
-Nodes (7): Artifacts, Chat component suite, Composer and input, Conversation and history, Feedback, Reasoning, code and structured output, Tools and agent network
+### Community 736 - "Charts"
+Cohesion: 0.14
+Nodes (13): Assumptions, Charts, Criteria, Landing, Out of scope, S2: behaviour preserved from upstream (P1), S3: our contracts (P1), S4: stories, docs and gates (P1) (+5 more)
 
 ### Community 737 - "File Upload verification (phase-3)"
 Cohesion: 0.25
 Nodes (7): Boundary audit, C17 chain, Checks, File Upload verification (phase-3), Gate, Notes, Story gate
 
-### Community 738 - "A11y and SVG sanitization port"
-Cohesion: 0.15
-Nodes (12): A11y and SVG sanitization port, Assumptions, Criteria, Differences from the source, Landing, Out of scope, Problem, S1: SVG cannot link or load outside itself (P1) (+4 more)
+### Community 738 - "redaction_linter.py"
+Cohesion: 0.28
+Nodes (8): Finding, _format_human(), main(), Pattern, Report, _report_json(), scan_file(), scan_text()
 
-### Community 739 - "ModalComponent Port Design"
-Cohesion: 0.18
-Nodes (10): Base `ModalComponent`, Code Reuse Analysis, Components and Interfaces, Dependency Port Map, Engine integration, Error Handling Strategy, Export and documentation surface, ModalComponent Port Design (+2 more)
+### Community 739 - "reference-tokens.ts"
+Cohesion: 0.19
+Nodes (8): DcfChatReferenceTextComponent, hasReferenceTokens(), parseReferenceTokens(), referenceBasename(), ReferenceChipToken, ReferenceTextToken, ReferenceToken, ReferenceTokenKind
 
-### Community 740 - "Input field helper and error rendering (k1) — completion report"
-Cohesion: 0.09
-Nodes (22): Defects fixed (as numbered in the task), Deviations, Documented symbols, Documented symbols, Files changed, Files changed, Files changed and how, Flagged decisions (+14 more)
+### Community 740 - ".getErrors"
+Cohesion: 0.04
+Nodes (43): Behavior contracts, Consumer API, DcfFieldErrorComponent (`ngx-decaf-field-error`), Testing, What it is, IFileUploadError, Deviations, Documented symbols (+35 more)
 
 ### Community 741 - "tag-release.sh"
 Cohesion: 0.67
 Nodes (6): ask(), ask_yes_or_no(), message_has_skip_ci(), normalize_skip_ci(), tag-release.sh script, strip_skip_ci_suffix()
 
-### Community 742 - "Criteria"
-Cohesion: 0.15
-Nodes (12): Criteria, S1: The empty state does what upstream's did (P1), S2: Columns and headers come from the model mapper (P1), S3: Rows render mapped cells, truncation and empty states (P1), S4: Row actions navigate within permissions (P1), S5: Per-cell events from model metadata (P1), S6: Search, filter and query-param prefill (P2), S7: Paged and infinite loading (P1) (+4 more)
+### Community 742 - "chat-suggestion-dialog.component.spec.ts"
+Cohesion: 0.21
+Nodes (8): buttonOf(), compiledOutline(), compiledRule(), coreCss, element(), panelOf(), chatSuggestionDialogTheme, IChatSuggestionDialogTheme
 
-### Community 743 - "Renderer examples"
-Cohesion: 0.29
-Nodes (6): Direct component source, Globals, Model source, Recursive definition and session, Renderer examples, Runtime model builder
+### Community 743 - "chat-slash-commands.stories.ts"
+Cohesion: 0.22
+Nodes (9): closed, COMMANDS, DarkMode, Default, defaultState, emptyResults, filtered, meta (+1 more)
 
-### Community 744 - "Analysis — renderer contract, page state and declarative routes (2026-09-28)"
-Cohesion: 0.29
-Nodes (6): 2. Renderer contract decisions, 3. Part 2 scope, 4. Page state after part 1 (reference), 5. Part 1 live validation, 6. Declarative routes (separate spec), Analysis — renderer contract, page state and declarative routes (2026-09-28)
+### Community 744 - "AgentChatService.spec.ts"
+Cohesion: 0.21
+Nodes (10): completedConversation(), ControlledRun, controlledRun(), flush(), mount(), sdkTransportStub(), START, textChunks() (+2 more)
 
-### Community 745 - "Decaf Angular Engine — Upstream Contract Reference"
-Cohesion: 0.25
-Nodes (7): 1. The engine's role, 2. Who owns what (the contract), 3. The port's implementation of that contract, 4. Page decorator = metadata conveyor, 5. Gotchas that shaped this contract (do not regress), 6. Where things live in the port, Decaf Angular Engine — Upstream Contract Reference
+### Community 745 - ".handleAddFromPalette"
+Cohesion: 0.26
+Nodes (3): DashPaletteEntry, gridNodesToPlacements(), DcfDashboardCatalogService
 
 ### Community 746 - "Verification report — modal (`ngx-decaf-modal`, `ngx-decaf-modal-confirm`)"
 Cohesion: 0.22
@@ -3905,17 +3991,13 @@ Nodes (8): Boundary audit — clean, C34 chain — per-command results (run by t
 Cohesion: 0.20
 Nodes (9): Checks, Handoff, Migration Phase 3 - Presentation Primitives and Layout Containers checks, S1 - Responsive Flex Container Component · 4 files · 8 KB · ~2k tokens, S2 - Presentational Card Wrapper Component · 4 files · 14 KB · ~4k tokens, S3 - Zero-Data & Illustration Empty State Component · 4 files · 16 KB · ~4k tokens, S4 - Integration, Barrel Exports & Quality Gate · 3 files · 6 KB · ~2k tokens, Swept (+1 more)
 
-### Community 749 - "File Upload - report"
-Cohesion: 0.33
-Nodes (5): Complexity, File Upload - report, Implementation, Open for user, Review fixes (2026-09-22)
+### Community 749 - "GraphWorkflowDocumentStore.spec.ts"
+Cohesion: 0.28
+Nodes (10): chainEdgeOf(), documentOf(), layoutMock, legacyGhostDocument(), legacyGhostNodeOf(), legacyPopulatedChainDocument(), logNodeOf(), loopNodeOf() (+2 more)
 
 ### Community 750 - "Advanced Mocking with run-code"
 Cohesion: 0.25
 Nodes (8): Advanced Mocking with run-code, CLI Route Commands, Conditional Response Based on Request, Delayed Response, Modify Real Response, Request Mocking, Simulate Network Failures, URL Patterns
-
-### Community 752 - "@uichild handlers: inherit the linked model's `@uihandlers` or not"
-Cohesion: 0.20
-Nodes (9): Arguments, Current behavior, Evidence, ew-frontend impact if the override stays, Open points for the team, Owner position (2026-10-12) and its reversal (2026-10-13), The question, @uichild handlers: inherit the linked model's `@uihandlers` or not (+1 more)
 
 ### Community 754 - "Local Storage"
 Cohesion: 0.25
@@ -3938,28 +4020,24 @@ Cohesion: 0.29
 Nodes (6): Decision status, Files updated in this folder, Final score, Overlap with TICKET-14-12-2026-11, PLANNER-RECHECK — TICKET-14-12-2026-06 (points 3, 5a, 5b), What changed since planning
 
 ### Community 762 - "Output"
-Cohesion: 0.07
-Nodes (4): Output, GraphModelBuilderHostComponent, GraphBooleanParameterComponent, GraphResourceLocatorParameterComponent
+Cohesion: 0.04
+Nodes (8): Output, GraphCodeEditorHostComponent, GraphModelBuilderHostComponent, GraphExpressionParameterComponent, GraphNoticeParameterComponent, GraphNumberParameterComponent, GraphResourceLocatorParameterComponent, Out of scope
 
 ### Community 763 - "playwright/tsconfig.json"
 Cohesion: 0.33
 Nodes (5): compilerOptions, noEmit, types, extends, include
 
-### Community 764 - "presentModalPin"
-Cohesion: 0.20
-Nodes (10): presentModalPin(), Behavior contracts, Consumer API, DcfPinComponent (`ngx-decaf-pin`), Gotchas (do not regress), Testing, What it is, pinModal (+2 more)
-
-### Community 765 - "sprint-selector.component.spec.ts"
-Cohesion: 0.13
-Nodes (10): DcfSprintSelectorComponent, catalog, chooseOption(), coreCss, nativeSelect(), sprints, ISprintSelectorTheme, sprintSelectorTheme (+2 more)
-
-### Community 766 - "calendar.stories.ts"
+### Community 764 - "harness-eval-results.page.spec.ts"
 Cohesion: 0.18
-Nodes (10): CallerClasses, DarkMode, Default, FirstDayOfWeek, Locales, meta, RangeSelection, SelectedDate (+2 more)
+Nodes (9): byTestId(), COMPARISON, mount(), populated(), RESULTS, root(), RUN, RUNS (+1 more)
 
-### Community 767 - "`DcfChatAttachmentPreviewComponent`"
-Cohesion: 0.29
-Nodes (6): `DcfChatAttachmentPreviewComponent`, Import, Inputs and outputs, Rendering and lifecycle, Theme, Translation keys
+### Community 765 - "harness-evals.page.spec.ts"
+Cohesion: 0.18
+Nodes (8): byTestId(), mount(), populated(), root(), RUN_ONE, RUN_TWO, SUITE_ONE, SUITE_TWO
+
+### Community 767 - "DcfChatAttachmentPreviewComponent"
+Cohesion: 0.13
+Nodes (11): DcfChatAttachmentPreviewComponent, isImageMime(), isTextMime(), truncate(), `DcfChatAttachmentPreviewComponent`, Import, Inputs and outputs, Rendering and lifecycle (+3 more)
 
 ### Community 768 - "Analysis — Restore the modern Angular 21 tsconfig after the for-angular port"
 Cohesion: 0.25
@@ -4021,29 +4099,29 @@ Nodes (6): Checks, Coverage, Handoff, Intent, Lib form field accessibility check
 Cohesion: 0.18
 Nodes (10): Checks, Coverage, File Upload checks, Handoff, Out of scope, S1 - Selection and validation · ~2 files · ~18 KB · ~6k, S2 - Value round-trip · ~1 file · ~12 KB · ~4k, S4 - Drag-and-drop, removal and read mode · ~2 files · ~16 KB · ~5k (+2 more)
 
-### Community 783 - "for-angular-app"
-Cohesion: 0.17
-Nodes (12): build, extract-i18n, lint, builder, defaultConfiguration, builder, options, architect (+4 more)
+### Community 783 - "alert.stories.ts"
+Cohesion: 0.15
+Nodes (12): Borders, CloseAndReopen, Colors, CustomIcon, DarkMode, Default, LongContent, meta (+4 more)
 
 ### Community 785 - "Verification — Header (structure/header + NgxMenuService)"
 Cohesion: 0.29
 Nodes (6): Gates, Method and corrections, Per-slice verdicts, Result, Skipped, Verification — Header (structure/header + NgxMenuService)
 
-### Community 786 - "readers.ts"
-Cohesion: 0.14
-Nodes (25): graphWorkflowDefinitionWithUiMetadata(), apply(), isComponentType(), uiPageConfigs(), IUiPageEntry, uiCanActivateChildOf(), uiCanActivateOf(), uiCanDeactivateOf() (+17 more)
+### Community 786 - "Decaf `.d.mts` side-effect imports lose their extension"
+Cohesion: 0.40
+Nodes (4): Decaf `.d.mts` side-effect imports lose their extension, Proposed fix (in `@decaf-ts/utils`), Rollout, Root cause
 
 ### Community 787 - ".applyDateChange"
 Cohesion: 0.10
-Nodes (20): Outputs and methods, Inputs and outputs, controlledRender(), taskDateChanged(), taskProgressChanged(), Assumptions, Criteria, Differences from the source (+12 more)
+Nodes (21): Outputs and methods, Inputs and outputs, controlledRender(), taskDateChanged(), taskProgressChanged(), Assumptions, Criteria, Differences from the source (+13 more)
 
 ### Community 788 - "Verification — Migration Phase 3 (Presentation Primitives and Layout Containers)"
 Cohesion: 0.29
 Nodes (6): DECISION FLAGGED FOR REVIEW (10 checks), Evidence, Result, Skipped, Swept / Coverage, Verification — Migration Phase 3 (Presentation Primitives and Layout Containers)
 
-### Community 789 - "DcfChatHeaderComponent"
-Cohesion: 0.10
-Nodes (16): DcfChatHeaderComponent, Accessibility, DcfChatHeaderComponent, Do not regress, Inputs, Outputs, Theme and tests, Usage (+8 more)
+### Community 789 - "shell.stories.ts"
+Cohesion: 0.17
+Nodes (11): CustomFooterComponent, CustomModel, Default, DummyPageComponent, footerExtraRoutes, FooterItems, meta, shellApplicationConfig (+3 more)
 
 ### Community 790 - "jest-coverage.yaml"
 Cohesion: 0.20
@@ -4058,8 +4136,8 @@ Cohesion: 0.20
 Nodes (10): docker-publish, before_script, image, needs, script, services, stage, variables (+2 more)
 
 ### Community 793 - "Barcode checks"
-Cohesion: 0.40
-Nodes (4): Barcode checks, Coverage, Handoff, Swept
+Cohesion: 0.25
+Nodes (7): Barcode checks, Checks, Coverage, Handoff, S1 - structure, S3 - docs and gates, Swept
 
 ### Community 794 - "chat-nested-agent.stories.ts"
 Cohesion: 0.27
@@ -4070,16 +4148,16 @@ Cohesion: 0.20
 Nodes (9): Accessibility and SSR, API, Bare-host / non-Angular install, Compatibility, Controlled-view contract, `@decaf-ts/for-angular/code-editor`, Install, License (+1 more)
 
 ### Community 797 - "DcfChatIconComponent"
-Cohesion: 0.29
-Nodes (6): DcfChatIconComponent, Differences from upstream, Do not regress, Glyph mapping, Theme and palette, Verification
+Cohesion: 0.25
+Nodes (7): Consumer API, DcfChatIconComponent, Differences from upstream, Do not regress, Glyph mapping, Theme and palette, Verification
 
 ### Community 799 - "DcfLabelComponent (`ngx-decaf-label`)"
 Cohesion: 0.33
 Nodes (5): Behavior contracts, Consumer API, DcfLabelComponent (`ngx-decaf-label`), Testing, What it is
 
 ### Community 800 - "Execution"
-Cohesion: 0.29
-Nodes (5): Code review fix round · 2026-10-06, Execution, Form registry removal - execution report, Notes, Proof results
+Cohesion: 0.40
+Nodes (4): Execution, Form registry removal - execution report, Notes, Proof results
 
 ### Community 801 - "DcfFileInputComponent (`ngx-decaf-file-input`)"
 Cohesion: 0.29
@@ -4090,16 +4168,16 @@ Cohesion: 0.22
 Nodes (9): 8. Implementation sequence, Phase 0 — Freeze the oracle and baseline, Phase 1 — Define render contracts and operation resolution, Phase 2 — Sessionize the engine and centralize hydration, Phase 3 — Implement the unified renderer and recursive materialization, Phase 4 — Build the faithful form fixture and Login contract, Phase 5 — Build the faithful list fixture and Category contract, Phase 6 — Operation override through real fixtures (+1 more)
 
 ### Community 805 - "Browser validation list for the owner (2026-12-12)"
-Cohesion: 0.20
-Nodes (9): 1. `findElement` + `session` on `DcfBaseDirective` (commit 0100ea82), 2. `ngx-decaf-offcanvas` (commit 36f82570), 3. Runner skill changes (repository `saaskit/utils`, NOT committed: the tree holds other changes of yours), 4. Form elements error/helper pattern (commit 55ccd7f0), 5. Grid directive port (running: claudep `grid-directive-k1`), 6. TICKET-11-12-2026-05, items 5, 1, 2 (delivered, see commit "Unique field ids ..."), Browser validation list for the owner (2026-12-12), Form elements: delivered (+1 more)
+Cohesion: 0.18
+Nodes (10): 1. `findElement` + `session` on `DcfBaseDirective` (commit 0100ea82), 2. `ngx-decaf-offcanvas` (commit 36f82570), 3. Runner skill changes (repository `saaskit/utils`, NOT committed: the tree holds other changes of yours), 4. Form elements error/helper pattern (commit 55ccd7f0), 5. Grid directive port (running: claudep `grid-directive-k1`), 6. TICKET-11-12-2026-05, items 5, 1, 2 (delivered, see commit "Unique field ids ..."), Browser validation list for the owner (2026-12-12), Form elements: delivered (+2 more)
 
 ### Community 806 - "tools/package.json"
 Cohesion: 0.33
 Nodes (5): license, name, schematics, type, version
 
 ### Community 807 - "Implementation Report — Batch A: Login Form Port"
-Cohesion: 0.40
-Nodes (4): Implementation Report — Batch A: Login Form Port, Summary, Token & Telemetry Note, Verification Gates
+Cohesion: 0.29
+Nodes (6): 2. Barrels, Deliverables, Implementation Report — Batch A: Login Form Port, Summary, Token & Telemetry Note, Verification Gates
 
 ### Community 808 - "options"
 Cohesion: 0.20
@@ -4121,13 +4199,13 @@ Nodes (5): For /graphify explain, For /graphify path, graphify reference: query,
 Cohesion: 0.29
 Nodes (6): Binary / install check, Findings log, Harness reference: claude (Claude Code CLI), Hooks, Key flags, Non-interactive invocation pattern
 
-### Community 813 - "DcfCheckboxComponent (`ngx-decaf-checkbox`)"
-Cohesion: 0.33
-Nodes (5): Behavior contracts, Consumer API, DcfCheckboxComponent (`ngx-decaf-checkbox`), Gotchas (do not regress), Testing
+### Community 813 - "DcfFormSelectorFieldDirective"
+Cohesion: 0.10
+Nodes (13): Behavior contracts, Consumer API, DcfCheckboxComponent (`ngx-decaf-checkbox`), Gotchas (do not regress), Testing, What it is, Behavior contracts, Consumer API (+5 more)
 
 ### Community 814 - "image.stories.ts"
-Cohesion: 0.09
-Nodes (23): DcfResponsiveImageComponent, elementWithClasses(), expectSlotRendered(), IResponsiveImageTheme, responsiveImageTheme, ITwoColumnImageGridTheme, twoColumnImageGridTheme, DcfTwoColumnImageGridComponent (+15 more)
+Cohesion: 0.08
+Nodes (28): DcfResponsiveImageComponent, elementWithClasses(), expectSlotRendered(), IResponsiveImageTheme, responsiveImageTheme, IThreeColumnImageGridTheme, threeColumnImageGridTheme, DcfThreeColumnImageGridComponent (+20 more)
 
 ### Community 815 - "WRITER REPORT — TICKET-12-12-2026-02"
 Cohesion: 0.29
@@ -4141,13 +4219,17 @@ Nodes (5): Decisions, Files changed, Searchbar placeholder split — report (202
 Cohesion: 0.29
 Nodes (6): Decision status, Files updated in this folder, Final score, Overlap with TICKET-14-12-2026-06, PLANNER-RECHECK — TICKET-14-12-2026-11 (switch-driven sibling field visibility), What changed since planning
 
-### Community 821 - "access.ts"
-Cohesion: 0.38
-Nodes (6): appAccessRules, appMenuFilter(), AppRouteLike, DEMO_ROLES_KEY, demoGrants(), isGranted()
+### Community 821 - "upstream-sync-2 review"
+Cohesion: 0.15
+Nodes (12): Findings, HIGH-1 — workspaces page renders the upstream editor tag, which no local component answers, HIGH-2 — reported `test:fast` gate does not hold at HEAD: the packed bundle fails the local isolation spec, MEDIUM-1 — token report missing, Method, Nits (non-blocking), Proofs re-run on this tree (one heavy job at a time), Table B — rolled back (855 files differed at base `7481adc7` from upstream `dc0af142`; 48 of them were touched by the two ports; workspaces page checked first) (+4 more)
 
 ### Community 822 - "Checks"
 Cohesion: 0.22
 Nodes (8): Checks, Coverage, Handoff, Model Page + CategoryModel migration checks, S1 - Real CategoryModel on the real repository chain · ~8 files · ~24 KB · ~8k, S2 - Real ModelPage on the parameterized routes · ~6 files · ~32 KB · ~10k, S4 - Browser gate and full regression on real components · 1 file rewritten · ~10 KB · ~6k, Swept
+
+### Community 823 - "DcfChatGreetingComponent"
+Cohesion: 0.15
+Nodes (10): DcfChatGreetingComponent, Do not regress, Inputs and output, Usage, Verification, Consumer API, DcfProgressComponent (`ngx-decaf-progress`), Do not regress (+2 more)
 
 ### Community 824 - "`@decaf-ts/for-angular/cron`"
 Cohesion: 0.29
@@ -4157,9 +4239,13 @@ Nodes (6): API, Compatibility, `@decaf-ts/for-angular/cron`, Install, License, U
 Cohesion: 0.22
 Nodes (4): SupportBareModel, SupportFormListModel, SupportFormModel, SupportListOnlyModel
 
-### Community 829 - "DcfMathInputComponent (`ngx-decaf-math-input`)"
-Cohesion: 0.29
-Nodes (6): Behavior contracts, Consumer API, DcfMathInputComponent (`ngx-decaf-math-input`), Gotchas (do not regress), Testing, What it is
+### Community 828 - "DcfChatKnowledgeBaseSelectorComponent"
+Cohesion: 0.17
+Nodes (11): Accessibility, Behavior, DcfChatKnowledgeBaseSelectorComponent, Import, Inputs, Native-element exception, Outputs, Testing (+3 more)
+
+### Community 829 - "DcfChatProgressComponent"
+Cohesion: 0.15
+Nodes (10): DcfChatProgressComponent, Do not regress, Inputs, Theme and accessibility, Usage, Verification, Behaviour notes, DcfChatThinkingMessageComponent (+2 more)
 
 ### Community 831 - "Angular Decorators Usage"
 Cohesion: 0.50
@@ -4170,16 +4256,16 @@ Cohesion: 0.20
 Nodes (9): Adding a New Language, Code Quality Checker, Code Reviewer, How This Skill Is Organized, Loading order for every review, PR Analyzer, Regression Fixtures, Review Report Generator (+1 more)
 
 ### Community 833 - "DcfLogoComponent (`ngx-decaf-logo`)"
-Cohesion: 0.29
-Nodes (6): Behavior contracts, Consumer API, DcfLogoComponent (`ngx-decaf-logo`), Gotchas (do not regress), Testing, What it is
+Cohesion: 0.33
+Nodes (5): Behavior contracts, Consumer API, DcfLogoComponent (`ngx-decaf-logo`), Gotchas (do not regress), Testing
 
 ### Community 834 - "Dashboard Builder View Mode checks"
 Cohesion: 0.20
 Nodes (9): Checks, Coverage, Dashboard Builder View Mode checks, Handoff, Intent, S1 - mode prop and view rendering · 2 files · ~30 KB · ~8k, S2 - floating edit button and close button · 2 files · ~25 KB · ~7k, S3 - i18n, theme contract and stories · 4 files · ~20 KB · ~6k (+1 more)
 
-### Community 835 - "toAngularRoutes"
-Cohesion: 0.04
-Nodes (51): LoginForm, LoginPage, metadata(), dataOf(), options, PrecedencePageStub, routeOf(), assertValidModel() (+43 more)
+### Community 835 - "routes.ts"
+Cohesion: 0.02
+Nodes (149): `injectService()` and `injectRepository()` - Function Pattern, LoginForm, LoginPage, metadata(), DcfPageComponent, Other inputs, Route views, Tests (+141 more)
 
 ### Community 836 - "Lib progress and button aria-controls checks"
 Cohesion: 0.29
@@ -4187,23 +4273,23 @@ Nodes (6): Checks, Coverage, Handoff, Intent, Lib progress and button aria-contr
 
 ### Community 837 - "ref_node_fs"
 Cohesion: 0.02
-Nodes (77): consumerCss, cliModule, copyAssets(), destDir, srcDir, after, before, [beforePath, afterPath] (+69 more)
+Nodes (76): consumerCss, cliModule, copyAssets(), destDir, srcDir, __dirname, FULL_VARS, REPO_ROOT (+68 more)
 
 ### Community 838 - "What must be true"
 Cohesion: 0.40
 Nodes (5): How to ask, Recover the problem, Walk the surfaces, What must be true, Write the criteria in EARS
 
 ### Community 839 - "dsw-session-header.component.spec.ts"
-Cohesion: 0.22
-Nodes (5): DswSessionStatus, element(), query(), SessionHeaderProjectionHostComponent, TRANSLATIONS
+Cohesion: 0.17
+Nodes (6): DcfDswSessionHeaderComponent, DswSessionStatus, element(), query(), SessionHeaderProjectionHostComponent, TRANSLATIONS
 
 ### Community 840 - "Diagrams: internal components that can be replaced by native lib components"
 Cohesion: 0.29
 Nodes (6): 1. Direct swap, low risk, 2. Needs an adapter, medium risk, 4. Keep, no lib equivalent, Diagrams: internal components that can be replaced by native lib components, Finding, Suggested order
 
 ### Community 841 - "Pagination review fixes — final report (2026-09-22)"
-Cohesion: 0.25
-Nodes (7): getPage(), DECISION FLAGS FOR REVIEW, Files changed, Pagination review fixes — final report (2026-09-22), Per-finding outcome, Token usage and cost, Validation results
+Cohesion: 0.29
+Nodes (6): DECISION FLAGS FOR REVIEW, Files changed, Pagination review fixes — final report (2026-09-22), Per-finding outcome, Token usage and cost, Validation results
 
 ### Community 842 - "../components/upstream-112026/gantt proofs"
 Cohesion: 0.40
@@ -4212,6 +4298,10 @@ Nodes (4): Addendum — view-scale button forwarding (2026-11-12, uncommitted), 
 ### Community 843 - "Implementer completion — part 2"
 Cohesion: 0.20
 Nodes (10): Before and after measurement, Commits (part 2), Deviations and flags, Files changed, Frontend report (part 2), Gates, Grep (step 5), Implementer completion — part 2 (+2 more)
+
+### Community 844 - "ai/i18n.spec.ts"
+Cohesion: 0.17
+Nodes (5): EN, flatten(), PT, ROWS, TranslationTree
 
 ### Community 847 - "Planner report: upstream-sync-150"
 Cohesion: 0.40
@@ -4333,13 +4423,17 @@ Nodes (9): install, interruptible, only, retry, script, stage, changes, max (+1 
 Cohesion: 0.22
 Nodes (8): Accessibility, Consumer API, Fullscreen, Gotchas (do not regress), Modes, ngx-decaf-offcanvas (`DcfOffcanvasComponent`), Slots, Tests
 
+### Community 881 - "chat-tool-weather.stories.ts"
+Cohesion: 0.26
+Nodes (9): DarkMode, day, Default, error, fahrenheit, loading, meta, night (+1 more)
+
 ### Community 882 - "Test Generation"
 Cohesion: 0.22
 Nodes (8): 1. Use Semantic Locators, 2. Explore Before Recording, 3. Add Assertions Manually, Best Practices, Building a Test File, Example Workflow, How It Works, Test Generation
 
 ### Community 883 - "decaf-angular-component"
 Cohesion: 0.20
-Nodes (8): Choose the mode, Completion by mode, decaf-angular-component, Known gaps / workarounds, Migration from for-angular, Read and preserve the component contract, Required global skills — invoke before any edit, Where a component's gotchas are recorded
+Nodes (9): Accessibility contract — components are born compliant (saaskit-lib-remediation, 2026-10-04), Choose the mode, Completion by mode, decaf-angular-component, Known gaps / workarounds, Migration from for-angular, Read and preserve the component contract, Required global skills — invoke before any edit (+1 more)
 
 ### Community 884 - "MCP Setup — Angular CLI and ESLint"
 Cohesion: 0.50
@@ -4372,6 +4466,10 @@ Nodes (3): a11y-svg-port verification, Checks, Findings
 ### Community 891 - "../components/upstream-112026/charts proofs"
 Cohesion: 0.50
 Nodes (3): ../components/upstream-112026/charts proofs, Current worktree re-verification (2026-11-12), Output
+
+### Community 892 - "Code editor"
+Cohesion: 0.17
+Nodes (11): Assumptions, Code editor, Criteria, Differences from the source, Landing, Problem, S2: behaviour preserved from upstream (P1), S3: our contracts (P1) (+3 more)
 
 ### Community 893 - "migration-phase-1 verification"
 Cohesion: 0.50
@@ -4413,65 +4511,73 @@ Nodes (5): requireLib(), getInjectedAnswer(), prompt(), requirePrompts(), requir
 Cohesion: 0.29
 Nodes (7): Commits (task/c31ee946), Deviations, Findings filed (outside task scope), Flagged decisions, Gates (command, result, duration), Implementer report (BUG-14-12-2026-05), REPRO.md output
 
-### Community 903 - "@worktile/gantt"
-Cohesion: 0.53
-Nodes (4): @worktile/gantt, GANTT_PT_LOCALE, ptLocale, resolveGanttLocale()
+### Community 903 - "Checks"
+Cohesion: 0.17
+Nodes (11): Checks, Coverage, Handoff, Intent, P1 - library tab component · ~8 files · ~60 KB · ~15k, P2 - app switcher · ~4 files · ~30 KB · ~8k, P3 - replica models with the ProductLayout contract · ~8 files · ~50 KB · ~12k, P4 - one CRUD route · ~4 files · ~25 KB · ~8k (+3 more)
 
 ### Community 920 - "Form registry removal verification"
 Cohesion: 0.25
 Nodes (7): Binding sources, Checks, Findings, Form registry removal verification, Gate, S1 characterization integrity, Swept existing
 
-### Community 924 - "upstream-sync-150 report"
+### Community 924 - "chat-visibility-selector.component.spec.ts"
 Cohesion: 0.22
-Nodes (8): Changed files, Check results, Complexity, DECISION FLAGGED FOR REVIEW, Evidence, Fix round 1 (2026-12-13), Tokens, upstream-sync-150 report
+Nodes (5): compiledOutline(), compiledRule(), coreCss, chatVisibilitySelectorTheme, IChatVisibilitySelectorTheme
 
 ### Community 946 - "if"
 Cohesion: 0.46
 Nodes (8): rules, rules, rules, rules, changes, if, when, rules
 
-### Community 947 - "NgxStorage"
-Cohesion: 0.13
-Nodes (9): IDcfKeyProvider, IDcfStorageOptions, NgxStorage, TestKeyProvider, Files, Ionic Storage directly, Optional encryption, Storage (+1 more)
+### Community 947 - "chat-visibility-selector.stories.ts"
+Cohesion: 0.25
+Nodes (7): DarkMode, Default, disabled, meta, privateConversation, sharedConversation, Story
+
+### Community 948 - "workflow/i18n.spec.ts"
+Cohesion: 0.20
+Nodes (5): EN, flatten(), PT, section(), TranslationTree
 
 ### Community 949 - "Schematics & CLI Tooling"
 Cohesion: 0.33
 Nodes (5): Available Schematics, Page Schematic (`page`), Publishing, Schematics & CLI Tooling, Testing
 
-### Community 950 - "Checks"
-Cohesion: 0.22
-Nodes (8): Checks, Handoff, Layout decomposition checks, S1 - Width resolvers · 2 files · ~8 KB · ~2k, S2 - Standalone components · 7 files · ~20 KB · ~6k, S3 - Layout orchestration · 4 files · ~25 KB · ~7k, S5 - Dashboard demo · ~8 files · ~40 KB · ~10k, Swept
+### Community 950 - "chat-message-actions.stories.ts"
+Cohesion: 0.27
+Nodes (8): assistant, DarkMode, Default, disabledWhileRunning, hoverOnly, meta, Story, user
 
 ### Community 951 - "LESSONS - auto-maintained by the `learn` skill"
 Cohesion: 0.40
 Nodes (4): Candidates (under observation - do NOT apply as guidance yet), LESSONS - auto-maintained by the `learn` skill, Quarantined (failed when applied - ignore), Retired (resolved or expired - out of the active file)
 
-### Community 952 - "formatDate"
-Cohesion: 0.08
-Nodes (28): Dates, formatDate(), isValidDate(), Complexity, Proposals, Recommendation, REPORT — BUG-14-12-2026-04 (planner, proposals only), Reproduction (+20 more)
+### Community 952 - "REPORT — TICKET-14-12-2026-08 (planner)"
+Cohesion: 0.13
+Nodes (14): Baseline gates, Commits, Complexity, Decision, Deviations, Gates, Hypotheses, Implementer completion (+6 more)
 
 ### Community 954 - "NgxFormService inventory — captured BEFORE any edit"
 Cohesion: 0.40
 Nodes (4): Methods (25), NgxFormService inventory — captured BEFORE any edit, Static state (2), What Angular Reactive Forms already does vs what this service adds
 
-### Community 955 - "DcfEmptyStateComponent (`ngx-decaf-empty-state`)"
-Cohesion: 0.29
-Nodes (6): Behavior contracts, Consumer API, DcfEmptyStateComponent (`ngx-decaf-empty-state`), Gotchas (do not regress), Testing, What it is
+### Community 955 - "NgxRouterService"
+Cohesion: 0.07
+Nodes (15): Behavior contracts, Consumer API, DcfEmptyStateComponent (`ngx-decaf-empty-state`), Gotchas (do not regress), Testing, What it is, NgxRouterService, RouteDirections (+7 more)
 
 ### Community 957 - "Form elements — error/helper pattern (k1) — completion report"
-Cohesion: 0.20
-Nodes (9): Batch A — password-field, text-area, select, multi-select, Batch B — checkbox, radio, range, Batch C — date-picker, time-picker, file-input, multi-input + extras, Flagged decisions, Form elements — error/helper pattern (k1) — completion report, Gates (one scoped call per batch, output to file, read once, deleted), Quality checklist, Reference Map (every line from a file opened this run) (+1 more)
+Cohesion: 0.11
+Nodes (11): DcfTimePickerComponent, Batch A — password-field, text-area, select, multi-select, Batch B — checkbox, radio, range, Batch C — date-picker, time-picker, file-input, multi-input + extras, Documented symbols, Flagged decisions, Form elements — error/helper pattern (k1) — completion report, Gates (one scoped call per batch, output to file, read once, deleted) (+3 more)
+
+### Community 959 - "chat-thinking-message.stories.ts"
+Cohesion: 0.27
+Nodes (8): DarkMode, Default, labelled, meta, reducedMotion, singleLine, Story, typing
 
 ### Community 960 - "REPORT — TICKET-14-12-2026-03 model-page, list, form and event gaps"
-Cohesion: 0.20
-Nodes (9): Baseline gates (head 07049e5e), Complexity, Decision, Hypotheses, Order and batches, Playbook, REPORT — TICKET-14-12-2026-03 model-page, list, form and event gaps, Round 2 decisions (planner, after the implementer's round 1, head e0cdc704) (+1 more)
+Cohesion: 0.25
+Nodes (7): Baseline gates (head 07049e5e), Complexity, Hypotheses, Order and batches, Playbook, REPORT — TICKET-14-12-2026-03 model-page, list, form and event gaps, Tokens
 
 ### Community 961 - "kindDocumentOf"
 Cohesion: 0.67
 Nodes (3): KIND_DOCUMENTS, kindDocumentOf(), kindFixtureId()
 
 ### Community 962 - "DcfLangToggleButtonComponent (`ngx-decaf-lang-toggle-button`)"
-Cohesion: 0.25
-Nodes (7): LangToggleOption, Behavior contracts, Consumer API, DcfLangToggleButtonComponent (`ngx-decaf-lang-toggle-button`), Gotchas (do not regress), Testing, What it is
+Cohesion: 0.29
+Nodes (6): LangToggleOption, Behavior contracts, Consumer API, DcfLangToggleButtonComponent (`ngx-decaf-lang-toggle-button`), Gotchas (do not regress), Testing
 
 ### Community 963 - "customTypes validator checks"
 Cohesion: 0.25
@@ -4485,13 +4591,17 @@ Nodes (7): Boundary audit, Builder settlements, Chain (C20), Checks, Fieldset ve
 Cohesion: 0.20
 Nodes (10): Criteria, S1: Baseline repaired and recorded (P1), S2: Security P1/P2 (P1), S3: Security P3 (P3), S4: Form errors announced and associated (P1), S5: Multi-select keyboard model (P1), S6: Loading, focus traps, Space activation (P2), S7: Pagination, toggle, drag-reorder (P2) (+2 more)
 
+### Community 967 - "chat-tool-orders.stories.ts"
+Cohesion: 0.25
+Nodes (8): customTitle, DarkMode, Default, defaultState, empty, meta, orders, Story
+
 ### Community 968 - "variables"
 Cohesion: 0.29
 Nodes (7): variables, ARTIFACT_COMPRESSION_LEVEL, CACHE_COMPRESSION_LEVEL, CACHE_REQUEST_TIMEOUT, DOCKER_HOST, DOCKER_TLS_CERTDIR, FF_USE_FASTZIP
 
-### Community 969 - "DcfFieldErrorComponent (`ngx-decaf-field-error`)"
-Cohesion: 0.33
-Nodes (5): Behavior contracts, Consumer API, DcfFieldErrorComponent (`ngx-decaf-field-error`), Testing, What it is
+### Community 969 - "gantt-verification.stories.ts"
+Cohesion: 0.18
+Nodes (10): CONFIG, meta, Story, TASKS, Verification, VerificationDisabled, VerificationError, VerificationLoading (+2 more)
 
 ### Community 970 - "dashboard.page.stories.ts"
 Cohesion: 0.17
@@ -4518,24 +4628,20 @@ Cohesion: 0.33
 Nodes (5): Behavior contracts, Consumer API, DcfFilterComponent (`ngx-decaf-filter`), Gotchas (do not regress), Testing
 
 ### Community 976 - "DcfChatComposerComponent"
-Cohesion: 0.02
-Nodes (81): DcfChatAttachmentInputComponent, hasFiles(), matchesAccept(), coreCss, dataTransfer(), dragEvent(), element(), fileInputOf() (+73 more)
+Cohesion: 0.22
+Nodes (3): activeAtPathQuery(), DcfChatComposerComponent, Reference and skill rows, DSW shells
 
-### Community 977 - "FormElementsUnwrappedForm.ts"
-Cohesion: 0.28
-Nodes (5): CHOICES, MULTI_SELECT_CHOICES, CHOICES, MULTI_SELECT_CHOICES, FormElementsSubmitHandler
-
-### Community 978 - "FieldSetModel"
-Cohesion: 0.09
-Nodes (13): FieldSetModel, Artifacts (source of truth), Base commit, Baseline gates (recorded, not re-run), Complexity, Deviations from this prompt, Difficulties, Flagged decisions (+5 more)
+### Community 977 - "graph-node-inline-editor.stories.ts"
+Cohesion: 0.18
+Nodes (9): CODE_PORTS, codeInstance, codeNode, component, emptyNode, meta, Story, valueProvidedPort (+1 more)
 
 ### Community 979 - "Analysis — list-item props leak into form field definitions (`@decaf-ts/ui-decorators`)"
 Cohesion: 0.29
 Nodes (6): Analysis — list-item props leak into form field definitions (`@decaf-ts/ui-decorators`), Open questions for the later review, Possible directions (not decided), What happens, Why it may be a design problem (not verified in the engine), Why it may be acceptable
 
 ### Community 980 - "DcfListItemComponent"
-Cohesion: 0.33
-Nodes (5): Actions popover teardown (do not regress), Consumer API, Contract checks, DcfListItemComponent, Row click behavior
+Cohesion: 0.29
+Nodes (6): Actions popover teardown (do not regress), Consumer API, Contract checks, Dates, DcfListItemComponent, Row click behavior
 
 ### Community 981 - "Renderer contract — ground truth and decisions"
 Cohesion: 0.29
@@ -4549,9 +4655,9 @@ Nodes (6): After the run, Binary / install check, Findings log, Harness referenc
 Cohesion: 0.29
 Nodes (6): Checks, Coverage, Full suite stability checks, Handoff, Intent, Swept
 
-### Community 984 - "8. Renderer & engine architecture (from the 2026-09-27 upstream-parity analysis)"
-Cohesion: 0.08
-Nodes (24): 8.10 Gotchas and recommended usage, 8.11 Evidence index, 8.2 Upstream end-to-end flow, 8.4 Parity matrix, 8.5 Usage patterns, 8.6 Dynamic registry and CPTKN, 8.7 Improvements over upstream, 8.8 Gaps and caveats (+16 more)
+### Community 984 - "icon.stories.ts"
+Cohesion: 0.18
+Nodes (10): AllIcons, Colors, DarkMode, Default, Fills, meta, Shapes, Sizes (+2 more)
 
 ### Community 985 - "PLANNER-RESULT - TICKET-14-12-2026-05 + TICKET-14-12-2026-10 (combined task)"
 Cohesion: 0.29
@@ -4569,17 +4675,13 @@ Nodes (6): paths, pages, artifacts, interruptible, script, stage
 Cohesion: 0.29
 Nodes (6): Behavior contracts, Consumer API, DcfInputFieldComponent (`ngx-decaf-input`), Gotchas (do not regress), Testing, What it is
 
-### Community 989 - "`@decaf-ts/for-angular/storyboard`"
+### Community 989 - "CodeEditorHandler.spec.ts"
 Cohesion: 0.33
-Nodes (5): API, Compatibility, `@decaf-ts/for-angular/storyboard`, Install, Usage
+Nodes (6): fakeBadge(), fakeEditor(), fakeModelSignal(), fakeModeSelect(), fakeStatusBadge(), renderAll()
 
-### Community 990 - "Modal - report"
-Cohesion: 0.33
-Nodes (5): Complexity, Implementation, Modal - report, Open for user, Specification
-
-### Community 992 - "Verification — searchbar (ngx-decaf-searchbar)"
-Cohesion: 0.22
-Nodes (8): Boundary audit (`git diff da5f35c..HEAD`), C15 — chain results (Verifier-run), Coverage (profile: light — proofs shown to exist and run), Known pre-existing failures (excluded, not fixed), Overall verdict, Proof method, Story gate (not a check; handoff obligation), Verification — searchbar (ngx-decaf-searchbar)
+### Community 992 - "at-file-settings.component.spec.ts"
+Cohesion: 0.31
+Nodes (7): addButton(), element(), errorText(), patterns(), SETTINGS, toggle(), typePattern()
 
 ### Community 993 - "GraphNodeBackendCatalogueCoverage.spec.ts"
 Cohesion: 0.40
@@ -4589,9 +4691,9 @@ Nodes (4): P2_WRAPPER_ADDITION_KINDS, P4_PORT_ADDITION_KINDS, GRAPH_NODE_BACKEND
 Cohesion: 0.25
 Nodes (7): Complexity, Execution, Implementation, Layout decomposition - report, Per-check results, Specification, Validation results
 
-### Community 995 - "Checks"
-Cohesion: 0.33
-Nodes (6): Checks, S1 - Render and pass-through inputs · ~2 files · ~12 KB · ~4k, S2 - Search events on both channels · ~2 files · ~14 KB · ~5k, S3 - Placeholder from model indexes and visibility toggle · ~2 files · ~16 KB · ~6k, S4 - Registration and public API · ~1 file · ~8 KB · ~2k, S5 - End-of-task validation · 0 files · 0 KB · ~2k
+### Community 995 - "Implementer completion — fix round 1"
+Cohesion: 0.20
+Nodes (10): ITabTheme, AFTER screenshots (`evidence/`, zoomed on the focused tab, dark verified by the dark background), Commits, Documented symbols, Documented symbols, Failing then passing spec, Flagged decisions, Gates (durations) (+2 more)
 
 ### Community 996 - "jest.coverage.config.ts"
 Cohesion: 0.33
@@ -4609,29 +4711,45 @@ Nodes (6): 2.4.11 Focus Appearance (Level AA), 2.5.7 Dragging Movements (Level A
 Cohesion: 0.33
 Nodes (5): Binary / install check, Findings log, Harness reference: claudez (Claude Code CLI on Z.ai account), Invocation — the ONLY pattern (verified 2026-09-29), Models
 
-### Community 1001 - "Criteria"
-Cohesion: 0.33
-Nodes (6): Criteria, S1: The searchbar renders the Ionic input with its contract (P1), S2: One search value per interaction, on both channels (P1), S3: The placeholder advertises the searchable fields (P2), S4: Registration and public API (P1), S5: End-of-task validation (P1)
+### Community 1002 - "header.stories.ts"
+Cohesion: 0.20
+Nodes (9): BackButton, Bare, DarkMode, Default, menuItems, meta, Slots, Story (+1 more)
+
+### Community 1003 - "Criteria"
+Cohesion: 0.20
+Nodes (10): Criteria, S1: Abrir e fechar (ciclo de vida) (P1), S2: Guard, Escape e backdrop (P1), S3: Foco, scroll lock e acessibilidade (P1), S4: Layout, slots e API de conteudo (P2), S5: Animacao e overrides (P2), S6: Sheet (breakpoints) (P2), S7: Gestos e eventos de drag (P2) (+2 more)
 
 ### Community 1004 - "DcfAlertComponent (`ngx-decaf-alert`)"
 Cohesion: 0.29
 Nodes (6): Behavior contracts, Consumer API, DcfAlertComponent (`ngx-decaf-alert`), Differences from the toast, Gotchas, Spec
 
+### Community 1005 - "BaseModel"
+Cohesion: 0.07
+Nodes (5): ActivatableModel, BaseModel, Pbkdf2Hash, Realm, column
+
 ### Community 1006 - "**_Initial Setup_**"
 Cohesion: 0.33
 Nodes (6): Git hooks, if you use GitHub, If your project has private dependencies or publishes to private npm registries, create an `.npmrc` containing:, **_Initial Setup_**, Installation, Scripts
 
-### Community 1009 - "sse.ts"
-Cohesion: 0.50
-Nodes (4): parseSseChunk(), ReadSseOptions, readSseStream(), SseFrame
+### Community 1007 - "Charts checks"
+Cohesion: 0.20
+Nodes (9): Charts checks, Checks, Coverage, Handoff, S1 - structure and contract, S2 - behaviour preserved from upstream, S3 - our contracts, S4 - stories, docs and gates (+1 more)
 
-### Community 1011 - "Consumer API"
-Cohesion: 0.70
-Nodes (3): Behavior contracts, Consumer API, ILoadingEventDetail
+### Community 1008 - "Checks"
+Cohesion: 0.20
+Nodes (9): Checks, Code editor checks, Coverage, Handoff, S1 - structure and contract, S2 - behaviour preserved from upstream, S3 - our contracts, S4 - stories, docs, consumers, gates (+1 more)
 
-### Community 1012 - "DcfLoadingComponent (`ngx-decaf-loading`)"
-Cohesion: 0.40
-Nodes (4): DcfLoadingComponent (`ngx-decaf-loading`), Gotchas (do not regress), Testing, What it is
+### Community 1009 - "Implementer report — round 2 (options parity with master)"
+Cohesion: 0.20
+Nodes (10): Changed files, Commits, Data shape, Deviations and flagged decisions, Gate results (verbatim summaries + duration), Implementer report — round 2 (options parity with master), Parity checklist (row → proving spec → result), Tokens (+2 more)
+
+### Community 1010 - "DcfChatAttachmentInputComponent"
+Cohesion: 0.22
+Nodes (8): Accessibility, Behavior, DcfChatAttachmentInputComponent, Import, Inputs, Outputs, Testing, Usage
+
+### Community 1011 - "skill-row.model.ts"
+Cohesion: 0.39
+Nodes (8): firstLine(), resolveSkillInstructions(), resolveSkillName(), resolveSkillRowView(), resolveSkillState(), SkillRowInput, SkillRowView, AgentChatToolPartStatus
 
 ### Community 1013 - "Implementer report — BUG-14-12-2026-06"
 Cohesion: 0.25
@@ -4670,16 +4788,20 @@ Cohesion: 0.50
 Nodes (4): npm-publish, needs, script, stage
 
 ### Community 1023 - "REPORT - BUG-14-12-2026-02 crud-form ignores buttons.submit.icon"
-Cohesion: 0.25
-Nodes (7): Complexity, Decision, Implementation, Playbook, REPORT - BUG-14-12-2026-02 crud-form ignores buttons.submit.icon, Reproduction, Tokens
+Cohesion: 0.22
+Nodes (8): Complexity, Decision, Hypotheses, Implementation, Playbook, REPORT - BUG-14-12-2026-02 crud-form ignores buttons.submit.icon, Reproduction, Tokens
 
-### Community 1024 - ".getVisibleItems"
-Cohesion: 0.40
-Nodes (3): Checks, Findings, Menu footer verification
+### Community 1024 - "harness-decisions.component.spec.ts"
+Cohesion: 0.25
+Nodes (4): byTestId(), PENDING, root(), decision()
 
 ### Community 1025 - "TICKET-14-12-2026-17 — implementer report"
 Cohesion: 0.25
 Nodes (7): Change, Files changed, Flagged decisions, Proof — `dist/lib` missing, Proof — `dist/lib` present, TICKET-14-12-2026-17 — implementer report, Token usage
+
+### Community 1026 - ".spawn"
+Cohesion: 0.22
+Nodes (8): Behavior contracts, validatorFn(), buildInvalidFormState(), buildDemoFormGroup(), buildFlatFormGroup(), buildParentForm(), Flow, Proposals
 
 ### Community 1027 - "Menu - report"
 Cohesion: 0.29
@@ -4693,9 +4815,9 @@ Nodes (4): Landing - the one-way doors, Shape - the path and what it disturbs, S
 Cohesion: 0.50
 Nodes (3): Checks, Findings, Lib form field accessibility verification
 
-### Community 1030 - ".toBeTruthy"
-Cohesion: 0.50
-Nodes (3): Checks, Findings, Scrum verification
+### Community 1030 - "container.stories.ts"
+Cohesion: 0.22
+Nodes (8): DarkMode, Default, Fullscreen, Large, meta, NoFlex, Small, Story
 
 ### Community 1031 - "nodeVisualState"
 Cohesion: 0.40
@@ -4706,8 +4828,8 @@ Cohesion: 0.40
 Nodes (4): Findings, Grid directive change — review 2026-12-12, Scope against the owner request, Verification performed
 
 ### Community 1033 - "Round 3 — 2026-10-09"
-Cohesion: 0.40
-Nodes (4): Complexity, Execution, Round 2 — 2026-10-09, Round 3 — 2026-10-09
+Cohesion: 0.50
+Nodes (3): Complexity, Execution, Round 2 — 2026-10-09
 
 ### Community 1035 - "3. Current implementation baseline"
 Cohesion: 0.40
@@ -4721,29 +4843,41 @@ Nodes (4): 🧹 Advanced Better-docs Tags, 🗂 @category, 🔧 @component, 📌
 Cohesion: 0.50
 Nodes (4): Continuous Integration/Deployment, Publishing, Releases, Repository Structure
 
-### Community 1039 - "apex-chart.component.ts"
-Cohesion: 0.05
-Nodes (64): apexcharts, APEX_CONFIG_DEFAULTS, APEX_CONFIG_MODELS, APEX_DEFAULT_TYPE, ApexChartConfig, ApexPieChartConfig, ApexPieChartConfigModel, ApexRadarChartConfig (+56 more)
+### Community 1039 - "gantt.spec.ts"
+Cohesion: 0.33
+Nodes (7): events(), last(), openRendered(), openStory(), RecordedEvent, STORY(), waitForCount()
 
 ### Community 1041 - "IDE Integrations"
 Cohesion: 0.50
 Nodes (4): IDE Integrations, Tasks & Launchers, Visual Studio Code (VSCode), WebStorm
 
-### Community 1042 - "Implementer report (TICKET-14-12-2026-13)"
-Cohesion: 0.29
-Nodes (7): Changed files, GATES (verbatim decisive output), Implementer report (TICKET-14-12-2026-13), Kit findings worth a ticket, Quality checklist (frontend), Reference Map (files opened this run), Tokens
+### Community 1042 - "NgxFormService lean checks"
+Cohesion: 0.22
+Nodes (8): Checks, Coverage, Handoff, NgxFormService lean checks, S1 - caracterizar e simplificar sem perder a construcao · 5 arquivos · ~65 KB · ~17k tokens, S2 - payload complexo e contrato de tipos · 2 arquivos · ~56 KB · ~15k tokens, S3 - manter consumidores · 5 arquivos · ~61 KB · ~16k tokens, Swept
+
+### Community 1043 - "imenu.component.spec.ts"
+Cohesion: 0.31
+Nodes (4): DummyComponent, TestIMenuHostComponent, IMENU_HOVER_CLOSE_DELAY, IMENU_HOVER_OPEN_DELAY
 
 ### Community 1044 - "DcfDropdownComponent (`ngx-decaf-dropdown`) + DcfDropdownItemComponent (`ngx-decaf-dropdown-item`)"
-Cohesion: 0.29
-Nodes (6): Behavior contracts, Consumer API, DcfDropdownComponent (`ngx-decaf-dropdown`) + DcfDropdownItemComponent (`ngx-decaf-dropdown-item`), Gotchas (do not regress), Testing, What it is
+Cohesion: 0.33
+Nodes (5): Behavior contracts, Consumer API, DcfDropdownComponent (`ngx-decaf-dropdown`) + DcfDropdownItemComponent (`ngx-decaf-dropdown-item`), Gotchas (do not regress), Testing
+
+### Community 1045 - "Review — BUG-14-12-2026-06 and the BUG-15-12-2026-01 regression fix"
+Cohesion: 0.22
+Nodes (8): Commit 2643965d — BUG-14-12-2026-06 (week/time through the generic TYPE validator), Commit e62f3a94 — regression fix (BUG-15-12-2026-01), Findings, Inputs read, Notes (no proof, no block), Proof run (reviewer's own, scoped, one call), Review — BUG-14-12-2026-06 and the BUG-15-12-2026-01 regression fix, Token usage
+
+### Community 1046 - "DcfChatArtifactToolbarComponent"
+Cohesion: 0.25
+Nodes (7): Consumer API, Controls and accessibility, DcfChatArtifactToolbarComponent, Do not regress, Selection behavior, Theme and palette, Verification
 
 ### Community 1047 - "Styling"
 Cohesion: 0.67
 Nodes (3): Consumer Tailwind entry, Styling, Tailwind
 
 ### Community 1048 - "DcfIconComponent (`ngx-decaf-icon`)"
-Cohesion: 0.29
-Nodes (6): Behavior contracts, Consumer API, DcfIconComponent (`ngx-decaf-icon`), Gotchas (do not regress), Testing, What it is
+Cohesion: 0.33
+Nodes (5): Behavior contracts, Consumer API, DcfIconComponent (`ngx-decaf-icon`), Gotchas (do not regress), Testing
 
 ### Community 1049 - "DcfDatePickerComponent (`ngx-decaf-date-picker`)"
 Cohesion: 0.29
@@ -4753,9 +4887,13 @@ Nodes (6): Behavior contracts, Consumer API, DcfDatePickerComponent (`ngx-decaf-
 Cohesion: 0.29
 Nodes (6): DcfFileUploadComponent — review-fix report (2026-09-22), Files changed, Findings, IMPORTANT — where the changes live, Token usage / cost, Validation
 
-### Community 1051 - "Menu Footer Implementation Report"
-Cohesion: 0.29
-Nodes (6): Deviations & Difficulties, Execution, Flagged Decisions, Gate Results, Menu Footer Implementation Report, Screenshots (`workdocs/ai/specs/features/menu-footer/screenshots/`)
+### Community 1051 - "DcfChatArtifactVersionFooterComponent"
+Cohesion: 0.25
+Nodes (7): Behavior, Consumer API, Controls and accessibility, DcfChatArtifactVersionFooterComponent, Do not regress, Theme and palette, Verification
+
+### Community 1052 - "DcfChatAttachmentPartComponent"
+Cohesion: 0.25
+Nodes (7): Accessibility and theme, DcfChatAttachmentPartComponent, Do not regress, Inputs, Rendering behavior, Usage, Verification
 
 ### Community 1053 - "DcfPasswordFieldComponent (`ngx-decaf-password-field`)"
 Cohesion: 0.29
@@ -4769,17 +4907,17 @@ Nodes (6): DcfKanbanColumnComponent, Inputs and outputs, Projected templates, Se
 Cohesion: 0.40
 Nodes (4): Facts the prompts build on, Files written, Open questions for the owner, Writer report — three fieldset bugs
 
-### Community 1056 - "NgxToast"
-Cohesion: 0.18
-Nodes (6): DcfToastComponent (`ngx-decaf-toast`), Gotchas (do not regress), Testing, What it is, expectCreatedWith(), NgxToast
+### Community 1056 - "DcfChatComposerComponent"
+Cohesion: 0.25
+Nodes (7): Behavior, DcfChatComposerComponent, Import, Inputs, Outputs, Testing, Usage
 
-### Community 1058 - "Select width fix — review, 2026-12-12"
-Cohesion: 0.29
-Nodes (6): Claims verified, Findings, Fix round 1, Scope reviewed, Select width fix — review, 2026-12-12, Verdict
+### Community 1058 - "DcfMultiSelectComponent"
+Cohesion: 0.08
+Nodes (13): DcfMultiSelectComponent, Behavior contracts, Consumer API, DcfSelectComponent (`ngx-decaf-select`), Gotchas (do not regress), Testing, What it is, Claims verified (+5 more)
 
 ### Community 1061 - "buildDashboardModel"
-Cohesion: 0.11
-Nodes (16): buildDashboardModel(), serializeDocument(), Behavior contracts, Consumer API, DcfBuilderDashboardComponent (`ngx-decaf-builder-dashboard`), Editing vs read, Persistence shape, Testing (+8 more)
+Cohesion: 0.12
+Nodes (14): DashDocument, buildDashboardModel(), placementToNode(), serializeDocument(), Behavior contracts, Consumer API, DcfBuilderDashboardComponent (`ngx-decaf-builder-dashboard`), Editing vs read (+6 more)
 
 ### Community 1062 - "`@decaf-ts/for-angular/camera`"
 Cohesion: 0.33
@@ -4789,21 +4927,29 @@ Nodes (5): Behavior contracts, `@decaf-ts/for-angular/camera`, Gotchas (do not r
 Cohesion: 0.33
 Nodes (5): Behavior contracts, Consumer API, DcfCardComponent (`ngx-decaf-card`) + content companions, Gotchas (do not regress), Testing
 
+### Community 1064 - "DcfCodeEditorComponent (`ngx-decaf-code-editor`)"
+Cohesion: 0.25
+Nodes (7): Behavior contracts, DcfCodeEditorComponent (`ngx-decaf-code-editor`), Do not regress, Rendering from a model, Styling and accessibility, Verification, What it is
+
 ### Community 1065 - "TICKET-15-12-2026-01 — implementer report"
 Cohesion: 0.29
 Nodes (6): Files changed, Flagged decisions, Gate results, TICKET-15-12-2026-01 — implementer report, Token usage, What was verified and how
 
-### Community 1066 - "shared/helpers.ts"
+### Community 1066 - "NgxRenderingEngine"
 Cohesion: 0.02
-Nodes (107): SiblingVisibilityDemoHandler, SiblingVisibilitySubmitHandler, controlFor(), Behavior contracts, DcfCrudWizardComponent, Behavior contracts, DcfRendererComponent (`ngx-decaf-renderer`), Events and tests (+99 more)
+Nodes (154): ChildDefinition, Behavior contracts, Consumer API, DcfLoadingComponent (`ngx-decaf-loading`), Gotchas (do not regress), Testing, What it is, DcfRendererComponent (`ngx-decaf-renderer`) (+146 more)
 
 ### Community 1068 - "Schematics verification"
 Cohesion: 0.33
 Nodes (5): Checks, Coverage, Faults injected, Gate, Schematics verification
 
-### Community 1070 - "Camera and scanner - build report"
-Cohesion: 0.17
-Nodes (11): emit(), grant(), zxing(), Camera and scanner - build report, Check results, Commits, Difficulties, Files (+3 more)
+### Community 1069 - "n8n workflow JSON → decaf `GraphWorkflowDocument`"
+Cohesion: 0.25
+Nodes (7): Canonical export (native, lossless), Connection mapping, Import report, Input shape, n8n workflow JSON → decaf `GraphWorkflowDocument`, Node type mapping, Not mapped — full fidelity is backlog (OD8)
+
+### Community 1070 - "scanner.component.spec.ts"
+Cohesion: 0.13
+Nodes (12): button(), dismissModal(), emit(), grant(), host(), mountModal(), openManual(), read() (+4 more)
 
 ### Community 1071 - "TICKET-15-12-2026-01 — delegate review"
 Cohesion: 0.29
@@ -4813,81 +4959,221 @@ Nodes (6): Findings, Live verification (proof), Notes, Static checks against the
 Cohesion: 0.33
 Nodes (6): Criteria, S1: The three-step builder accumulates and commits filters (P1), S2: Submission emits the query envelope (P1), S3: Suggestions filter, highlight and degrade (P2), S4: Removal, reset and sort (P2), S5: Registration and public API (P1)
 
+### Community 1073 - "5-HowToUse.md"
+Cohesion: 0.25
+Nodes (7): Coding Principles, Demo pages, Development Scripts, Forms and hidden fields, How to Use, How visibility is resolved, Release Documentation Hooks
+
 ### Community 1074 - "Configuration Reference"
 Cohesion: 0.33
 Nodes (6): Config file locations, Configuration Reference, First-run prompt behaviour, Per-project overrides, SessionStart hook, Sources
 
-### Community 1075 - "dialog-component/IMPLEMENTER-PROMPT.md"
-Cohesion: 0.33
-Nodes (5): Completion gate, Decision gate, Extra context, Mode, Scope
+### Community 1075 - "Grid directive on two demo pages — 2026-12-12"
+Cohesion: 0.25
+Nodes (7): Attribute adds the class, Check results, Checks, Deviations and findings, Grid directive on two demo pages — 2026-12-12, Pages changed, What was observed
 
-### Community 1085 - "DcfPageComponent"
-Cohesion: 0.40
-Nodes (4): DcfPageComponent, Other inputs, Route views, Tests
+### Community 1076 - "Grid directive port (`DcfGridDirective`) — 2026-12-12"
+Cohesion: 0.25
+Nodes (7): `dcf-grid` elements not covered by the guard (wiring candidates), Flagged decisions, Gates (one at a time), Grid directive port (`DcfGridDirective`) — 2026-12-12, Skip guard, Source split, Story
 
-### Community 1090 - "IDecafComponent"
+### Community 1077 - "Barcode"
+Cohesion: 0.25
+Nodes (7): Assumptions, Barcode, Differences from the source, Landing, Out of scope, Sources, Surface
+
+### Community 1078 - "Fix round 1"
+Cohesion: 0.25
+Nodes (8): Commits (on top of `e0cdc704`, local only, nothing pushed), Deviations and flagged decisions, Files changed, Fix round 1, Fix round 1 tokens, Gates, Proofs (verbatim), Reference Map (D5)
+
+### Community 1079 - "Implementer completion"
+Cohesion: 0.25
+Nodes (8): Commits, Files (this task, all commits), Flagged decisions, Gates (final head `0c188671`, all green), Implementer completion, Proofs (screenshots under `workdocs/ai/reports/TICKET-14-12-2026-05-shots/`, never committed), Quality checklist, Tokens
+
+### Community 1081 - "lib-package-root.js"
+Cohesion: 0.29
+Nodes (6): actions, FILES, fs, path, root, target
+
+### Community 1082 - "route-probe-compare.mjs"
+Cohesion: 0.29
+Nodes (4): after, before, [beforePath, afterPath], routes
+
+### Community 1083 - "Chat component suite"
+Cohesion: 0.29
+Nodes (7): Artifacts, Chat component suite, Composer and input, Conversation and history, Feedback, Reasoning, code and structured output, Tools and agent network
+
+### Community 1084 - "`@decaf-ts/for-angular/agent`"
+Cohesion: 0.29
+Nodes (6): Chat input components, Compatibility, Controlled-view contract, `@decaf-ts/for-angular/agent`, Install, License
+
+### Community 1085 - "DcfChatToolTrackerComponent"
+Cohesion: 0.29
+Nodes (6): Consumer API, DcfChatToolTrackerComponent, Do not regress, Native-element exception, Rendering and accessibility, Verification
+
+### Community 1089 - "GraphRunAgentChatTransport.spec.ts"
+Cohesion: 0.10
+Nodes (5): CREATED, recordingHandlers(), sdkSendOptions(), StubEventSource, userMessage()
+
+### Community 1090 - "@angular/core"
 Cohesion: 0.03
-Nodes (110): @angular/common, buildOperations(), diffAgentChatArtifactText(), DiffOperation, toLines(), DocumentLoader, KIND_ICONS, chatArtifactSkeletonTheme (+102 more)
+Nodes (137): @angular/common, @angular/core, chatAgentStepTheme, IChatAgentStepTheme, buttons(), PAYLOAD, root(), chatApprovalTheme (+129 more)
 
 ### Community 1092 - "renderBarcodeSvg"
 Cohesion: 0.14
 Nodes (20): createBarcodeContainer(), renderBarcodeSvg(), validateBarcodeDimension(), validateBarcodeSvg(), Barcode renderer helpers, Consumer API, Files and verification, Options allowlist (+12 more)
 
-### Community 1096 - "Criteria"
-Cohesion: 0.40
-Nodes (5): Criteria, S1: Selection validates, stores and emits (P1), S2: Value round-trips through the form (P1), S4: Drag-and-drop, remove and read mode (P2), S5: Registration and public API (P1)
+### Community 1093 - "graph-engine-workflow-picker.component.spec.ts"
+Cohesion: 0.38
+Nodes (4): GRAPH_ENGINE_CAPABILITY_SOURCE, engine(), fakeSource(), manifest()
+
+### Community 1094 - "at-file-picker.component.spec.ts"
+Cohesion: 0.38
+Nodes (4): element(), FILES, names(), rows()
+
+### Community 1095 - "FilterFixtureModel"
+Cohesion: 0.29
+Nodes (3): createFilter(), createModelFilter(), FilterFixtureModel
+
+### Community 1096 - "getRows"
+Cohesion: 0.33
+Nodes (6): getRows(), isVisible(), Behavior contracts, DcfGridDirective (`[dcf-grid], .dcf-grid`), Host guard — do not regress, Spec
 
 ### Community 1097 - "Lib dropdown and select verification"
 Cohesion: 0.40
 Nodes (4): Checks, Findings, Lib dropdown and select verification, Re-verification at HEAD (fix commit 393656d)
 
+### Community 1098 - "k2 - single input template"
+Cohesion: 0.29
+Nodes (7): Defects fixed (as numbered in the task), Documented symbols, Files changed, Flagged decisions, Gates, k2 - single input template, Owner browser check
+
+### Community 1099 - "REPORT — Dynamic section on /features/form-elements (TICKET-12-12-2026-02)"
+Cohesion: 0.29
+Nodes (6): Artifacts (source of truth), Base commit, Baseline gates (recorded, not re-run), Complexity, REPORT — Dynamic section on /features/form-elements (TICKET-12-12-2026-02), Tokens
+
 ### Community 1101 - "DcfSpinnerComponent (`ngx-decaf-spinner`)"
 Cohesion: 0.33
 Nodes (5): Behavior contracts, Consumer API, DcfSpinnerComponent (`ngx-decaf-spinner`), Gotchas (do not regress), Testing
+
+### Community 1102 - "DcfChatAgentStepComponent"
+Cohesion: 0.33
+Nodes (5): Consumer API, DcfChatAgentStepComponent, Do not regress, Rendering contract, Verification
+
+### Community 1103 - "DcfChatApprovalComponent"
+Cohesion: 0.33
+Nodes (5): Consumer API, DcfChatApprovalComponent, Do not regress, Rendering contract, Verification
 
 ### Community 1104 - "DcfSprintSelectorComponent (`ngx-decaf-sprint-selector`)"
 Cohesion: 0.33
 Nodes (5): Accessibility, DcfSprintSelectorComponent (`ngx-decaf-sprint-selector`), Do not regress, Inputs, Output
 
+### Community 1105 - "DcfChatMessageEditorComponent"
+Cohesion: 0.33
+Nodes (5): Consumer API, DcfChatMessageEditorComponent, Do not regress, Rendering and accessibility, Verification
+
 ### Community 1106 - "Review: BUG-15-12-2026-01"
 Cohesion: 0.33
 Nodes (5): Findings, Notes (no run proof required / not blocking), Proof at the head, Review: BUG-15-12-2026-01, Token usage
 
-### Community 1117 - "DcfCronSelectorFieldComponent (`ngx-decaf-cron-selector-field`)"
-Cohesion: 0.40
-Nodes (4): Behavior contracts, Consumer API, DcfCronSelectorFieldComponent (`ngx-decaf-cron-selector-field`), Testing
-
-### Community 1119 - "DcfHeaderComponent (`ngx-decaf-header`)"
+### Community 1107 - "DcfChatNestedAgentComponent"
 Cohesion: 0.33
-Nodes (5): Behavior contracts, Consumer API, DcfHeaderComponent (`ngx-decaf-header`), Gotchas (do not regress), Testing
+Nodes (5): Consumer API, DcfChatNestedAgentComponent, Do not regress, Rendering contract, Verification
 
-### Community 1126 - "ui-decorators 1.5.0 → 1.7.0 difference report"
+### Community 1108 - "DcfChatReasoningComponent"
+Cohesion: 0.33
+Nodes (5): Consumer API, DcfChatReasoningComponent, Do not regress, Rendering and accessibility, Verification
+
+### Community 1109 - "DcfChatTelemetryComponent"
+Cohesion: 0.33
+Nodes (5): Consumer API, DcfChatTelemetryComponent, Do not regress, Rendering and accessibility, Verification
+
+### Community 1113 - "DcfChatToolOrdersComponent"
+Cohesion: 0.33
+Nodes (5): Consumer API, DcfChatToolOrdersComponent, Do not regress, Rendering contract, Verification
+
+### Community 1114 - "DcfChatToolComponent"
+Cohesion: 0.33
+Nodes (5): Consumer API, DcfChatToolComponent, Do not regress, Rendering and accessibility, Verification
+
+### Community 1115 - "DcfChatToolWeatherComponent"
+Cohesion: 0.33
+Nodes (5): Consumer API, DcfChatToolWeatherComponent, Do not regress, Rendering contract, Verification
+
+### Community 1116 - "DcfChatWorkflowStatusComponent"
+Cohesion: 0.33
+Nodes (5): Consumer API, DcfChatWorkflowStatusComponent, Do not regress, Rendering contract, Verification
+
+### Community 1117 - "DcfCronSelectorFieldComponent (`ngx-decaf-cron-selector-field`)"
+Cohesion: 0.33
+Nodes (5): Behavior contracts, Consumer API, DcfCronSelectorFieldComponent (`ngx-decaf-cron-selector-field`), Testing, What it is
+
+### Community 1120 - "DcfAddPropertiesComponent (`ngx-decaf-add-properties`)"
+Cohesion: 0.33
+Nodes (5): Consumer API, DcfAddPropertiesComponent (`ngx-decaf-add-properties`), Gotchas (do not regress), Testing, What it is
+
+### Community 1121 - "DcfScrumBacklogComponent (`ngx-decaf-scrum-backlog`)"
+Cohesion: 0.33
+Nodes (5): Accessibility, DcfScrumBacklogComponent (`ngx-decaf-scrum-backlog`), Do not regress, Inputs, Outputs and projection
+
+### Community 1123 - "Análise: GridStack.js vs interact.js para drag/resize do dashboard-builder"
+Cohesion: 0.33
+Nodes (5): Análise: GridStack.js vs interact.js para drag/resize do dashboard-builder, Comparação para este cenário, Estado atual, interact.js, Recomendação
+
+### Community 1124 - "Session Storage"
+Cohesion: 0.33
+Nodes (6): Clear sessionStorage, Delete Single Item, Get Single Value, List All sessionStorage Items, Session Storage, Set Value
+
+### Community 1125 - "Implementer completion report"
+Cohesion: 0.33
+Nodes (6): Deviations from this prompt, Difficulties, Flagged decisions, Frontend report, Implementer completion report, Proofs
+
+### Community 1128 - "locales.ts"
 Cohesion: 0.40
-Nodes (4): Companion dependency, Files the engine depends on — byte-identical in both versions, ui-decorators 1.5.0 → 1.7.0 difference report, What changed
+Nodes (4): AT_FILE_EN, AT_FILE_NAMESPACE, AT_FILE_PT, AtFileKey
 
 ### Community 1129 - "decaf-code-smells"
 Cohesion: 0.50
 Nodes (3): Catalog, decaf-code-smells, How to use
 
+### Community 1133 - "Security round 2 - coverage check against this repository"
+Cohesion: 0.40
+Nodes (4): Port verification (2026-11-19), Remaining items, Security round 2 - coverage check against this repository, Suggested next steps (for the owner to validate)
+
+### Community 1135 - "Criteria"
+Cohesion: 0.40
+Nodes (5): Criteria, S1: structure and contract (P1), S2: theme and styling (P1), S3: library components and accessibility (P1), S4: behaviour preserved, stories and docs (P1)
+
+### Community 1136 - "Criteria"
+Cohesion: 0.40
+Nodes (5): Criteria, S1: structure and contract (P1), S2: theme and styling (P1), S3: library components and accessibility (P1), S4: behaviour preserved, stories and docs (P1)
+
+### Community 1140 - "Component"
+Cohesion: 0.50
+Nodes (3): DcfPageStub, HostStub, PageStub
+
+### Community 1143 - "Entry points group 1 verification"
+Cohesion: 0.50
+Nodes (3): Checks, Entry points group 1 verification, Findings
+
+### Community 1144 - "Modal checks"
+Cohesion: 0.50
+Nodes (3): Modal checks, Out of scope, Swept
+
 ## Knowledge Gaps
-- **94 isolated node(s):** `ANTHROPIC`, `DEEPSEEK`, `GOOGLE`, `MIDJOURNEY`, `MISTRAL` (+89 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 12415 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **163 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **94 isolated node(s):** `RFC-4180`, `./pages/dcf-page/dcf-page.component`, `ANTHROPIC`, `DEEPSEEK`, `GOOGLE` (+89 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 12588 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **158 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `@angular/core` connect `@angular/core` to `graph-node-template.component.ts`, `api/types.ts`, `chat-composer.stories.ts`, `graph-renderer.component.ts`, `chat-knowledge-base-selector.stories.ts`, `AgentChatEnvelopeChunkProducer`, `scrum-backlog.component.ts`, `GraphDiagramAdapter.ts`, `darkModeTemplate`, `graph-node-run-from-node.stories.ts`, `harness-ui-testing.ts`, `Dynamic`, `apex-chart.component.ts`, `ngx-providers.spec.ts`, `graph/utils.ts`, `graph-renderer-side-panels.spec.ts`, `graph-parameter-renderers.stories.ts`, `Exported surface`, `chat.page.ts`, `package.json`, `GanttHandler`, `eval-fixtures.ts`, `model-builder.component.ts`, `GraphParameterFormContext`, `chat-attachment-preview.component.spec.ts`, `scrum.stories.ts`, `GraphRendererComponent`, `harness-provider-manager.component.spec.ts`, `terminal/types.ts`, `graph-node-pin.stories.ts`, `HarnessWorkflowCanvas`, `graph-renderer.stories.ts`, `shared/helpers.ts`, `graph-condition-editor.component.ts`, `harness-recovery.types.ts`, `DcfCurveEditorComponent`, `genui-node.component.ts`, `GraphEngineCapabilityGates.ts`, `AgentChatService.ts`, `apex-chart.component.spec.ts`, `gantt-mapping.ts`, `schedule-data.ts`, `graph-io-viewer.component.ts`, `harness-scoped-credentials.component.ts`, `IDecafComponent`, `chat-history.component.spec.ts`, `inner-html.audit.spec.ts`, `tooltip.stories.ts`, `primitives.stories.ts`, `loading.stories.ts`, `GraphRunLogStore.ts`, `harness-cost-attribution.page.ts`, `storyboard-tutorial.component.spec.ts`, `graph-renderer-canvas-controls.spec.ts`, `NgxMenuService`, `graph-node-inspection.component.ts`, `uidecorators/decorators.spec.ts`, `graph-node-template.stories.ts`, `feature-flags.page.ts`, `harness-agentic-run.page.ts`, `genui-social-post.component.ts`, `session-activities-model.ts`, `DcfAgentChatComponent`, `graph-toolbar.stories.ts`, `@ionic/angular`, `cron-builder.component.ts`, `builder-dashboard.component.ts`, `storyboard-tutorial.component.ts`, `harness-memory.types.ts`, `peerDependencies`, `agent/types.ts`, `GenuiBlockState`, `layout.component.spec.ts`, `agent-chat.stories.ts`, `dsw-composer-shell.component.spec.ts`, `crud-field.stories.ts`, `KanbanHandler.ts`, `harness-workspace-session.page.ts`, `HarnessCommandPaletteComponent`, `ChartsPageModel.ts`, `barcode/public-api.ts`, `scanner.component.ts`, `scrum-functional.spec.ts`, `genui-visual.component.spec.ts`, `DcfEmptyStateComponent`, `DcfBaseDirective`, `graph-ghost-node-template.stories.ts`, `GraphParameterFormControls.spec.ts`, `storyboard-tutorial.stories.ts`, `DcfChatVisibilitySelectorComponent`, `GraphToolbarComponent`, `graph-parameter-field.stories.ts`, `graph-node-inspection.component.ts`, `ScrumHandler`, `gantt.stories.ts`, `harness-shell.component.spec.ts`, `story-meta.ts`, `three-column-image-grid.component.ts`, `gantt-task-detail.spec.ts`, `genui-mermaid.component.ts`, `StoryboardHandler.ts`, `files/utils.ts`, `kanban.stories.ts`, `graph-home.stories.ts`, `charts.page.spec.ts`, `gantt-functional.spec.ts`, `DcfCrudFormComponent`, `shared/types.ts`, `GraphParameterFormBuilder.ts`, `gantt.page.ts`, `calendar.component.ts`, `graph-breadcrumbs.stories.ts`, `sprint-selector.component.spec.ts`, `calendar.stories.ts`, `harness-ui/public-api.ts`, `GraphHeaderbarComponent`, `image.component.ts`, `WorkflowListPage`, `SlotRegistry`, `harness-runners.page.ts`, `CalendarHandler.ts`, `chat-knowledge-base-selector.component.spec.ts`, `dsw-sidebar.component.spec.ts`, `BarcodeHandler.spec.ts`, `camera.component.ts`, `camera.component.spec.ts`, ``@decaf-ts/for-angular/scanner``, `chat-artifact-console.component.spec.ts`, `image.stories.ts`, `graph-edge-template.stories.ts`, `kanban-board.component.ts`, `access.ts`, `MathHandler.ts`, `KeyValue`, `SafeMathParser`, `shared/helpers.ts`, `toAngularRoutes`, `chat-model-selector.stories.ts`, `ref_node_fs`, `dsw-session-header.component.spec.ts`, `agent/public-api.ts`, `agent-chat-fake.stories.ts`, `harness-plan-table.component.spec.ts`, `DcfCodeEditorComponent`, `chat-attachment-preview.stories.ts`, `modal.stories.ts`, `crud-form.stories.ts`, `chat-structured-object.component.spec.ts`, `storybook`, `visible-when.directive.ts`, `graph-design.tokens.spec.ts`, `gantt.component.spec.ts`, `genui-schedule.component.spec.ts`, `CronSelectorHandler.ts`, `fence.ts`, `menu.stories.ts`, `dsw-settings-drawer.component.spec.ts`, `DcfCrudFieldComponent`, `workflow/i18n.spec.ts`, `chat-model-selector.component.spec.ts`, `grid.directive.spec.ts`, `chat.component.ts`, `DcfChartComponent`, `calendar.component.ts`, `HarnessRewindConfirmComponent`, `chat-message.component.spec.ts`, `shared/constants.ts`, `DcfChatComposerComponent`, `CodeEditorHandler.ts`, `chat-composer.component.spec.ts`, `offcanvas.stories.ts`, `chat-slash-commands.component.spec.ts`, `imenu.stories.ts`?**
-  _High betweenness centrality (0.320) - this node is a cross-community bridge._
-- **Are the 89 inferred relationships involving `IDecafComponent` (e.g. with `API` and `Inputs and output`) actually correct?**
-  _`IDecafComponent` has 89 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `ANTHROPIC`, `DEEPSEEK`, `GOOGLE` to the rest of the system?**
+- **Why does `@angular/core` connect `@angular/core` to `@angular/core`, `graph-node-template.component.ts`, `harness-decisions.component.spec.ts`, `api/types.ts`, `GraphWorkflowDocumentStore`, `graph-renderer.component.ts`, `graph-renderer.component.ts`, `chat-composer.stories.ts`, `chat-knowledge-base-selector.stories.ts`, `scrum-backlog.component.ts`, `GraphDiagramAdapter.ts`, `darkModeTemplate`, `graph-node-inspection.component.ts`, `harness-ui-testing.ts`, `shared/types.ts`, `graph/utils.ts`, `harnessErrorMessage`, `imenu.component.spec.ts`, `graph-renderer-side-panels.spec.ts`, `graph-parameter-renderers.stories.ts`, `Exported surface`, `package.json`, `harness-providers.page.spec.ts`, `EvalRunView`, `graph-renderer.stories.ts`, `shared/helpers.ts`, `@decaf-ts/as-graph`, `chat-attachment-preview.component.spec.ts`, `scrum.stories.ts`, `header.component.spec.ts`, `graph.page.ts`, `HarnessWorkflowCanvas`, `graph-node-pin.stories.ts`, `terminal/types.ts`, `chat-code-block.component.spec.ts`, `AgentChatService.ts`, `graph-headerbar.transfer.spec.ts`, `harness-recovery.types.ts`, `scanner.component.spec.ts`, `genui-node.component.ts`, `GraphEngineCapabilityGates.ts`, `graph-node-template/graph-node-status.stories.ts`, `GraphRunAgentChatTransport.ts`, `apex-chart.component.spec.ts`, `gantt-mapping.ts`, `schedule-data.ts`, `cron-current.component.ts`, `graph-io-viewer.component.ts`, `GraphRunAgentChatTransport.spec.ts`, `chat-history-item.component.spec.ts`, `harness-scoped-credentials.component.ts`, `DcfBaseDirective`, `graph-engine-workflow-picker.component.spec.ts`, `at-file-picker.component.spec.ts`, `tooltip.stories.ts`, `GraphRunLogStore.ts`, `harness-cost-attribution.page.ts`, `primitives.stories.ts`, `GraphToolbarComponent`, `storyboard-tutorial.component.spec.ts`, `BarcodeType`, `graph-node-edit-modal.component.ts`, `GraphNodeCatalogService`, `builder-dashboard.component.spec.ts`, `uidecorators/decorators.spec.ts`, `feature-flags.page.ts`, `harness-agentic-run.page.ts`, `genui-social-post.component.ts`, `chat-attachment-input.component.spec.ts`, `session-activities-model.ts`, `graph-condition-editor.component.ts`, `chat-slash-commands.component.spec.ts`, `GraphEngineCapabilityStore`, `graph-toolbar.stories.ts`, `@ngx-translate/core`, `agent-chat.stories.ts`, `GraphEngineCapabilityApi.ts`, `DcfToastComponent`, `builder-dashboard.component.ts`, `storyboard-tutorial.component.ts`, `harness-ui/public-api.ts`, `harness-rewind-confirm.component.spec.ts`, `fieldset.component.spec.ts`, `peerDependencies`, `chat-tool-tracker.component.spec.ts`, `DcfRadioComponent`, `GenuiBlockState`, `model/theme.ts`, `lib remediation (security + a11y findings, saaskit/angular)`, `at-file-dock.component.spec.ts`, `graph-engine-workflow-picker.stories.ts`, `agent-chat.stories.ts`, `dsw-composer-shell.component.spec.ts`, `GraphEngineCapabilityService.spec.ts`, `workflow-list.page.spec.ts`, `crud-field.stories.ts`, `KanbanHandler.ts`, `HarnessCommandPaletteComponent`, `model`, `scanner.component.ts`, `scrum-functional.spec.ts`, `genui-visual.component.spec.ts`, `DecafComponent.spec.ts`, `graph-ghost-node-template.stories.ts`, `harness-provider-manager.component.spec.ts`, `storyboard-tutorial.stories.ts`, `curve-editor.component.ts`, `graph-parameter-field.stories.ts`, `GraphRunPageLifecycle.spec.ts`, `ScrumHandler`, `gantt.stories.ts`, `story-meta.ts`, `graph-renderer-capabilities.spec.ts`, `graph-templates-gallery.component.spec.ts`, `gantt-task-detail.spec.ts`, `harness-prompt-eval.page.spec.ts`, `harness-cost-attribution.page.spec.ts`, `genui-mermaid.component.ts`, `StoryboardHandler.ts`, `graph-headerbar.stories.ts`, `at-file-composer.component.spec.ts`, `diagram-layout.ts`, `NgxRenderingEngine.spec.ts`, `kanban.stories.ts`, `GraphSwitchEditModalComponent`, `charts.page.spec.ts`, `gantt-functional.spec.ts`, `DcfCrudFormComponent`, `chat-suggestion-dialog.component.spec.ts`, `AgentChatService.spec.ts`, `DcfMultiInputComponent`, `GraphParameterFormBuilder.ts`, `gantt.page.ts`, `calendar.component.ts`, `graph-breadcrumbs.stories.ts`, `harness-eval-results.page.spec.ts`, `harness-evals.page.spec.ts`, `api/types.ts`, `harness-usage.page.spec.ts`, `image.component.ts`, `WorkflowListPage`, `SlotRegistry`, `harness-runners.page.ts`, `CalendarHandler.ts`, `chat.page.ts`, `shell.stories.ts`, `dsw-sidebar.component.spec.ts`, `BarcodeHandler.spec.ts`, `camera.component.ts`, `camera.component.spec.ts`, `storyboard.page.ts`, `chat-artifact-console.component.spec.ts`, `image.stories.ts`, `graph-edge-template.stories.ts`, `kanban-board.component.ts`, `TerminalSurfaceComponent`, `Task — uiroutes part 4: stories, specs and documentation with zero errors`, `AtFileSettingsComponent`, `MathHandler.ts`, `graph-boundary-nodes.stories.ts`, `KeyValue`, `getStoryMeta`, `menu.component.ts`, `routes.ts`, `chat-model-selector.stories.ts`, `ref_node_fs`, `dsw-session-header.component.spec.ts`, `GraphSidebarMenuComponent`, `pagination.component.spec.ts`, `agent/public-api.ts`, `ai/i18n.spec.ts`, `harness-plan-table.component.spec.ts`, `agent-chat-fake.stories.ts`, `code-editor.component.ts`, `chat-attachment-preview.stories.ts`, `modal.stories.ts`, `crud-form.stories.ts`, `chat-structured-object.component.spec.ts`, `storybook`, `visible-when.directive.ts`, `graph-design.tokens.spec.ts`, `gantt.component.spec.ts`, `genui-schedule.component.spec.ts`, `CronSelectorHandler.ts`, `menu.stories.ts`, `files/types.ts`, `dsw-settings-drawer.component.spec.ts`, `chat-visibility-selector.component.spec.ts`, `genui-node.component.ts`, `graph-backend-mock.ts`, `DcfCrudFieldComponent`, `chat-model-selector.component.spec.ts`, `grid.directive.spec.ts`, `graph/components/index.ts`, `charts/public-api.ts`, `file-upload.component.spec.ts`, `workflow/i18n.spec.ts`, `chat-message.component.spec.ts`, `NgxRouterService`, `CalendarPage`, `graph-sticky-note.stories.ts`, `shared/constants.ts`, `agent-chat.component.spec.ts`, `GraphWorkflowTransferService.ts`, `eval-fixtures.ts`, `harness-runners.page.spec.ts`, `GraphNodeEditModalComponent`, `CodeEditorHandler.spec.ts`, `at-file-settings.component.spec.ts`, `chat-composer.component.spec.ts`, `offcanvas.stories.ts`, `imenu.stories.ts`, `DcfDropdownComponent`?**
+  _High betweenness centrality (0.269) - this node is a cross-community bridge._
+- **What connects `RFC-4180`, `./pages/dcf-page/dcf-page.component`, `ANTHROPIC` to the rest of the system?**
   _94 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `@angular/core` be split into smaller, more focused modules?**
-  _Cohesion score 0.012269277212351217 - nodes in this community are weakly interconnected._
-- **Why does `Dynamic()` connect `Dynamic` to `@angular/core`, `scrum-backlog.component.ts`, `darkModeTemplate`, `apex-chart.component.ts`, `ngx-providers.spec.ts`, `ShellModel`, `Exported surface`, `chat.page.ts`, `DcfSelectComponent`, `model-builder.component.ts`, `chat-attachment-preview.component.spec.ts`, `shared/helpers.ts`, `DcfModelBuilderComponent`, `DcfCurveEditorComponent`, `gantt-mapping.ts`, `DcfKanbanBoardComponent`, `DcfScrumBacklogComponent`, `IDecafComponent`, `DcfGanttComponent`, `NgxMenuService`, `DcfAgentChatComponent`, `@ionic/angular`, `cron-builder.component.ts`, `DcfToastComponent`, `builder-dashboard.component.ts`, `DcfIMenuComponent`, `DcfFileUploadComponent`, `storyboard-tutorial.component.ts`, `agent/types.ts`, `layout.component.spec.ts`, `DcfCronBuilderComponent`, `GraphWorkflowItemComponent`, `DcfBuilderDashboardComponent`, `barcode/public-api.ts`, `scanner.component.ts`, `DcfEmptyStateComponent`, `DcfBaseDirective`, `DcfMathInputComponent`, `DcfOffcanvasComponent`, `DcfAgentChatComponent`, `DcfChatVisibilitySelectorComponent`, `DcfKanbanColumnComponent`, `DcfScannerComponent`, `DcfPinComponent`, `DcfMenuComponent`, `DcfLoadingComponent`, `DcfCrudFormComponent`, `DcfCameraComponent`, `shared/types.ts`, `DcfCronSelectorFieldComponent`, `DcfMultiInputComponent`, `sprint-selector.component.spec.ts`, `DcfDatePickerComponent`, `DcfEditableTableComponent`, `DcfStoryboardTutorialComponent`, `chat-knowledge-base-selector.component.spec.ts`, `DcfChatHeaderComponent`, `DcfFilterComponent`, `dsw-sidebar.component.spec.ts`, `camera.component.ts`, `chat-artifact-console.component.spec.ts`, `kanban-board.component.ts`, `KeyValue`, `shared/helpers.ts`, `DcfCodeEditorComponent`, `DcfKanbanCardComponent`, `chat-structured-object.component.spec.ts`, `DcfLangToggleButtonComponent`, `dsw-settings-drawer.component.spec.ts`, `DcfCrudFieldComponent`, `DcfChartComponent`, `calendar.component.ts`, `chat-message.component.spec.ts`, `shared/constants.ts`, `DcfTabComponent`, `DcfChatComposerComponent`, `DcfCalendarComponent`, `chat-slash-commands.component.spec.ts`?**
-  _High betweenness centrality (0.054) - this node is a cross-community bridge._
-- **Are the 73 inferred relationships involving `NgxMediaService` (e.g. with `Rendering contract` and `Rendering contract`) actually correct?**
-  _`NgxMediaService` has 73 INFERRED edges - model-reasoned connections that need verification._
+  _Cohesion score 0.012243896454422771 - nodes in this community are weakly interconnected._
+- **Why does `upstream-sync-2 report` connect `HarnessBoardPage` to `genui-visual.component.spec.ts`, `@angular/core`, `harness-ui-testing.ts`?**
+  _High betweenness centrality (0.077) - this node is a cross-community bridge._
 - **Should `graph-node-template.component.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.031746031746031744 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.025396825396825397 - nodes in this community are weakly interconnected._
+- **Why does `Gates (slice 8, one heavy job at a time)` connect `HarnessBoardPage` to `upstream-sync-2/port-check.py`?**
+  _High betweenness centrality (0.077) - this node is a cross-community bridge._
+- **Should `api/types.ts` be split into smaller, more focused modules?**
+  _Cohesion score 0.022537807381341375 - nodes in this community are weakly interconnected._
