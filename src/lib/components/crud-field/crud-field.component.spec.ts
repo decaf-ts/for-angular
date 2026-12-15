@@ -129,6 +129,18 @@ describe('DcfCrudFieldComponent', () => {
     expect(input.value).toBe('InitialUser');
   });
 
+  it('forwards autocomplete to the text input', async () => {
+    fixture.componentRef.setInput('name', 'token');
+    fixture.componentRef.setInput('type', 'text');
+    fixture.componentRef.setInput('autocomplete', 'one-time-code');
+    fixture.componentRef.setInput('parentForm', new FormGroup({ token: new FormControl('') }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+    expect(input.getAttribute('autocomplete')).toBe('one-time-code');
+  });
+
   it('delegates password rendering to DcfPasswordFieldComponent when type is password', async () => {
     const formGroup = new FormGroup({
       password: new FormControl('Secret-123', [Validators.required]),

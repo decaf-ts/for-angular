@@ -151,7 +151,7 @@ The 2026-10-04 remediation fixed 19 audited a11y defects across the library. New
 
 Library limitations, not features. Each also belongs in the named component's README ("Gotchas").
 
-- `ngx-decaf-crud-field` declares `inputmode` and `autocomplete` (from `DcfFormFieldDirective`) but does not forward them to its `ngx-decaf-input` or `ngx-decaf-password-field`.
+- `ngx-decaf-crud-field` declares `inputmode` and `autocomplete` (from `DcfFormFieldDirective`); `autocomplete` is forwarded to `ngx-decaf-input`, but `inputmode` is not forwarded, and neither is forwarded to `ngx-decaf-password-field`.
 - `ngx-decaf-crud-field` with `type: 'password'` always gets the password validator pattern. For a PIN keep `type: 'password'` (masked input) and set `subType: 'text'`: the validator reads `subType` before `type` (`ValidatorFactory.getFieldType`), the input still renders from `type`.
 - `ngx-decaf-camera` renders its own error paragraph (`camera.errors.<reason>`) in the `error` state; no input turns it off. A host that shows its own message from `(failed)` gets both.
 
