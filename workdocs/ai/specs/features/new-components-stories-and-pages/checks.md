@@ -49,6 +49,7 @@ Status: in review — Wave 6 delivered (8 stories + 8 companion specs); gates gr
 **C7** - Wave 7 delivers all 8 stories and companion specs, each companion spec asserts meta/component/stories/args, and Storybook builds one index entry per new story file (AC 16-17)
 Proof: `npm run test:fast -- --include='stories/harness-ui/harness-workflow-canvas.stories.spec.ts' --include='stories/harness-ui/harness-workspaces-page.stories.spec.ts' --include='stories/harness-ui/harness-workspace-files-tab.stories.spec.ts' --include='stories/harness-ui/harness-workspace-session-page.stories.spec.ts' --include='stories/harness-ui/harness-agent-hierarchy-page.stories.spec.ts' --include='stories/harness-ui/harness-agent-library.stories.spec.ts' --include='stories/harness-ui/harness-agent-test-bench.stories.spec.ts' --include='stories/harness-ui/harness-agentic-run-page.stories.spec.ts' --filter='Storybook contract'`
 Proof: `npm run storybook:build`
+Status: in review — Wave 7 delivered (8 stories + 8 companion specs); gates green, see `reports/wave-07.md`
 
 ### S8 - Graph weak upgrade, files leftovers and gen-ui engine stories I
 

@@ -2376,7 +2376,20 @@ export function createHarnessStoryApi(overrides: Partial<HarnessUiApi> = {}): Ha
       of({ ...findProject(projectId), workspaceId }),
     unassignWorkspaceProject: (_workspaceId: string, projectId: string) =>
       of(withoutWorkspace(findProject(projectId))),
-    workspaces: () => of(allWorkspaces),
+    workspaces: () => of([...allWorkspaces]),
+    createWorkspace: (body: { path: string; title?: string }) => {
+      const path = body.path || '/workspaces/new';
+      const title = body.title?.trim() || path.split('/').filter(Boolean).pop() || 'Workspace';
+      const created = workspaceView({
+        workspaceId: `ws-created-${allWorkspaces.length + 1}`,
+        path,
+        title,
+        createdAt: new Date(STORY_NOW).toISOString(),
+        updatedAt: new Date(STORY_NOW).toISOString(),
+      });
+      allWorkspaces.push(created);
+      return of({ workspace: created, created: true });
+    },
     workspacePickerList: (path?: string) =>
       of({
         path: path ?? '/workspaces',
@@ -2652,7 +2665,7 @@ export function createHarnessStoryApi(overrides: Partial<HarnessUiApi> = {}): Ha
           sessionId,
           seq: 1,
           type: 'user/message',
-          payload: { message: { content: 'Classify the open tickets for this week.' } },
+          payload: { content: 'Classify the open tickets for this week.' },
         }),
         agenticSessionEvent({
           id: `${sessionId}:2`,
@@ -2673,8 +2686,54 @@ export function createHarnessStoryApi(overrides: Partial<HarnessUiApi> = {}): Ha
         default: { provider: 'openai', model: 'gpt-5' },
         fallback: { provider: 'anthropic', model: 'claude-haiku-4.5' },
       }),
-    hierarchies: () => of(allHierarchies),
+    hierarchies: () => of([...allHierarchies]),
     hierarchy: (id: string) => of(findHierarchy(id)),
+    createHierarchy: (body: {
+      name: string;
+      description?: string;
+      rootAgentId: string;
+      maxDepth?: number;
+      maxNodes?: number;
+    }) => {
+      const id = `hierarchy-created-${allHierarchies.length + 1}`;
+      const created = agentHierarchyView({
+        id,
+        name: body.name,
+        description: body.description,
+        rootAgentId: body.rootAgentId,
+        maxDepth: body.maxDepth ?? 3,
+        maxNodes: body.maxNodes ?? 32,
+        revision: 1,
+        createdAt: STORY_NOW,
+        updatedAt: STORY_NOW,
+        nodes: [
+          agentHierarchyNodeView({
+            id: `${id}-root`,
+            hierarchyId: id,
+            agentProfileId: body.rootAgentId,
+            depth: 0,
+            order: 0,
+          }),
+        ],
+      });
+      allHierarchies.push(created);
+      return of(created);
+    },
+    updateHierarchy: (
+      id: string,
+      body: { name?: string; description?: string; rootAgentId?: string; maxDepth?: number; maxNodes?: number }
+    ) => {
+      const current = findHierarchy(id);
+      const updated = { ...current, ...body };
+      const index = allHierarchies.findIndex((item) => item.id === current.id);
+      if (index >= 0) allHierarchies[index] = updated;
+      return of(updated);
+    },
+    deleteHierarchy: (id: string) => {
+      const index = allHierarchies.findIndex((item) => item.id === id);
+      if (index >= 0) allHierarchies.splice(index, 1);
+      return of({ id, removed: true });
+    },
     resolveHierarchy: (id: string) => {
       const hierarchy = findHierarchy(id);
       const root = Agents.find((item) => item.id === hierarchy.rootAgentId) ?? Agents[0];

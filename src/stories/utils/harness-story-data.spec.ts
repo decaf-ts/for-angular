@@ -222,6 +222,26 @@ describe('Harness story data', () => {
     expect(ops.cost.rows.map((row) => row.id)).not.toEqual(hr.cost.rows.map((row) => row.id));
   });
 
+  it('supports workspace and hierarchy mutations and projects user session messages', () => {
+    const api = createHarnessStoryApi();
+
+    const createdWorkspace = read(api.createWorkspace({ path: '/workspaces/sandbox', title: 'Sandbox' }));
+    expect(createdWorkspace.created).toBe(true);
+    expect(createdWorkspace.workspace.title).toBe('Sandbox');
+    expect(read(api.workspaces()).map((workspace) => workspace.workspaceId)).toContain(
+      createdWorkspace.workspace.workspaceId
+    );
+
+    expect(read(api.sessionEvents('session-ops-1'))[0].payload).toMatchObject({
+      content: 'Classify the open tickets for this week.',
+    });
+
+    const createdHierarchy = read(api.createHierarchy({ name: 'Support Pod', rootAgentId: 'ops-orchestrator' }));
+    expect(read(api.hierarchies()).map((hierarchy) => hierarchy.id)).toContain(createdHierarchy.id);
+    expect(read(api.updateHierarchy('hierarchy-ops', { name: 'Operations Pod v2' })).name).toBe('Operations Pod v2');
+    expect(read(api.deleteHierarchy('hierarchy-hr'))).toEqual({ id: 'hierarchy-hr', removed: true });
+  });
+
   it('provides the fake API and an ActivatedRoute stub for Storybook', () => {
     const api = createHarnessStoryApi();
     const providers = harnessStoryProviders(api);
