@@ -37,7 +37,17 @@
 - `rtk proxy npm run lint` -> `All files pass linting.`, exit 0.
 - `npx tsc -p tsconfig.app.json --noEmit` -> exit 0.
 - `npx tsc -p tsconfig.spec.json --noEmit` -> exit 0.
-- Full suite: PENDING.
+- Full suite `npm run test:fast` -> exit 0, `Test Files 478 passed | 2 skipped (480)`,
+  `Tests 7518 passed | 67 skipped | 1 todo (7586)`.
+- `rtk proxy npm run lint` (rerun after the commits) -> `All files pass linting.`
+
+## Regression fix of BUG-15-12-2026-01 (commit e62f3a94)
+
+- `src/lib/directives/renderable-component/renderable-component.directive.ts` `subscribeEvents`:
+  since f54ce42b the envelope `component` overwrote the payload one, failing
+  `renderer.component.spec.ts` REV-06. The payload wins again; the event-name rule is unchanged.
+- Scoped run (renderer + renderable directive specs) -> `Test Files 2 passed (2)`,
+  `Tests 23 passed (23)`.
 
 ## Flagged decisions
 
@@ -52,8 +62,12 @@
   unchanged); kept as the requested regression guard.
 - Upstream bug file left uncommitted in the `ui-decorators` repository as instructed.
 
+- DECISION FLAGGED FOR REVIEW: the regression fix also lets a payload `isModalChild` win over the
+  session value, as before f54ce42b, vs restoring `component` only — chose the full pre-regression
+  precedence because f54ce42b changed both.
+
 ## Tokens
 
 - implementer: not available
 
-STATUS: BLOCKED - full suite gate and commit pending
+STATUS: DONE
