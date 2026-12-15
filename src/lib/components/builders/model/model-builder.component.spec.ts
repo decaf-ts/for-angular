@@ -14,6 +14,9 @@ import { provideRouter } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { provideTestEngine } from '../../../../tests/TestEngine';
 import { Model } from '@decaf-ts/decorator-validation';
+import type { Constructor } from '@decaf-ts/decoration';
+import { Metadata } from '@decaf-ts/decoration';
+import { DBKeys } from '@decaf-ts/db-decorators';
 import { DcfModelBuilderComponent } from './model-builder.component';
 import { DcfCardComponent } from '../../card/card.component';
 import { DcfCrudFieldComponent } from '../../crud-field/crud-field.component';
@@ -192,6 +195,44 @@ describe('DcfModelBuilderComponent — property reordering', () => {
     builder.handlePropertyField(0, 'layout', 'orderNum', 7);
     builder.buildModel();
     expect(uiOrderOf(builder.builtModel() as Model, first)).toBe(7);
+  });
+
+  it('P1: selecting a primary key deselects every other property (one pk per model)', () => {
+    const builder = builderWithExampleProperties();
+    expect(builder.properties().some((p) => p.primaryKey)).toBe(true);
+
+    // checking the second property moves the pk flag off the first one
+    builder.handlePrimaryKeyChange(1, true);
+    expect(builder.properties().map((p) => p.primaryKey)).toEqual(builder.properties().map((_, i) => i === 1));
+
+    // unchecking leaves the rest untouched
+    builder.handlePrimaryKeyChange(1, false);
+    expect(builder.properties().some((p) => p.primaryKey)).toBe(false);
+  });
+
+  it('P2: building without any primary key fails and does not build', () => {
+    const builder = builderWithExampleProperties();
+    builder.properties.update((props) => props.map((prop) => ({ ...prop, primaryKey: false })));
+    const emitted: Record<string, unknown>[] = [];
+    builder.structuredOutputChange.subscribe((value) => emitted.push(value));
+
+    builder.buildModel();
+
+    expect(builder.buildError()).toBeTruthy();
+    expect(builder.builtModel()).toBeNull();
+    expect(emitted).toEqual([]);
+  });
+
+  it('P3: a built model carries the pk decorator on the flagged property', () => {
+    const builder = builderWithExampleProperties();
+    // move the pk from the example's `id` to `username`, then build
+    builder.handlePrimaryKeyChange(1, true);
+    builder.buildModel();
+
+    const model = builder.builtModel() as Model;
+    expect(model).toBeTruthy();
+    const pkMeta = Metadata.get(model.constructor as unknown as Constructor, Metadata.key(DBKeys.ID, 'username'));
+    expect(pkMeta).toBeTruthy();
   });
 
   describe('DcfModelBuilderComponent — S7 a11y contract', () => {

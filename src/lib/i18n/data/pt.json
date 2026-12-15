@@ -1144,6 +1144,7 @@
       "add_property": "Adicionar Propriedade",
       "empty_properties": "Nenhuma propriedade ainda. Clique em \"Adicionar Propriedade\" para começar a definir seu modelo.",
       "unnamed": "(sem nome)",
+      "pk_badge": "pk",
       "build_model": "Construir Modelo",
       "live_preview": "Pré-visualização",
       "preview_empty": "Construa um modelo para ver a pré-visualização aqui.",
@@ -1208,7 +1209,8 @@
         "custom_order_number": "Número de Ordem Customizado",
         "custom_order_placeholder": "ex.: 10",
         "hide_on": "Ocultar Em (hideOn):",
-        "list_prop": "Propriedade do Item de Lista"
+        "list_prop": "Propriedade do Item de Lista",
+        "primary_key": "Chave Primária"
       },
       "groups": {
         "ui_element": "Elemento de UI",
@@ -1235,7 +1237,8 @@
       "errors": {
         "missing_name": "O nome do modelo é obrigatório",
         "missing_property_name": "A propriedade #{index} não tem nome",
-        "missing_list_prop": "A propriedade #{index} não tem propriedade de item de lista"
+        "missing_list_prop": "A propriedade #{index} não tem propriedade de item de lista",
+        "missing_primary_key": "O modelo deve ter uma chave primária"
       },
       "render_components": {
         "crud_form": "Formulário CRUD",

@@ -3,16 +3,17 @@
  * @description Interactive Decaf model builder component module.
  * @summary Exposes {@link DcfModelBuilderComponent}, a panel that assembles a Decaf model at
  * runtime: model-level settings (name, description, `uimodel`/`uilayout`/`uilistmodel` tags) and a
- * property list where each entry configures validators, `@uielement`, `@uilayoutprop`, `@uiorder`
- * and `@hideOn` decorators. Building runs the decorated `ModelBuilder` pipeline and can render the
- * resulting model live through the unified renderer.
+ * property list where each entry configures validators, `@uielement`, `@uilayoutprop`, `@uiorder`,
+ * `@hideOn`, the `pk()` primary-key decorator and `@uilistprop`. Building runs the decorated
+ * `ModelBuilder` pipeline and can render the resulting model live through the unified renderer.
  *
  * @link {@link DcfModelBuilderComponent}
  */
 
 import { NgClass } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
-import { OperationKeys } from '@decaf-ts/db-decorators';
+import { pk } from '@decaf-ts/core';
+import { DBKeys, OperationKeys } from '@decaf-ts/db-decorators';
 import type { ModelConstructor } from '@decaf-ts/decorator-validation';
 import { Model, ModelBuilder } from '@decaf-ts/decorator-validation';
 import {
@@ -205,14 +206,35 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
 
   /**
    * @description Whether the current configuration is buildable.
-   * @summary Requires a non-empty model name, every property to be named and every property to
-   * carry its mandatory list item property.
+   * @summary Requires a non-empty model name, every property to be named, at least one primary
+   * key and every property to carry its mandatory list item property.
    */
   readonly canBuild = computed<boolean>(
     () =>
       this.modelConfig().name.trim().length > 0 &&
-      this.properties().every((p) => p.name.trim().length > 0 && !!p.listProp)
+      this.properties().every((p) => p.name.trim().length > 0) &&
+      this.properties().some((p) => p.primaryKey) &&
+      this.properties().every((p) => !!p.listProp)
   );
+
+  /**
+   * @description Toggles the primary key flag of a property, keeping a single primary key.
+   * @summary Mirrors the upstream `deselectPrimaryKeys` semantics: a model declares at most one
+   * primary key, so checking one property clears the flag from every other; unchecking leaves
+   * the rest untouched.
+   * @param {number} index - Index of the property whose primary key checkbox changed.
+   * @param {unknown} value - Checkbox change value (`true`, `'true'` or their falsy counterparts).
+   * @return {void}
+   */
+  handlePrimaryKeyChange(index: number, value: unknown): void {
+    const checked = value === true || value === 'true';
+    this.properties.update((props) =>
+      props.map((prop, i) => {
+        if (i === index) return { ...prop, primaryKey: checked };
+        return checked && prop.primaryKey ? { ...prop, primaryKey: false } : prop;
+      })
+    );
+  }
 
   /**
    * @description Resolved composite CSS classes for the component host content.
@@ -403,8 +425,7 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
     if (target < 0 || target >= this.properties().length) return;
     this.moveProperty(index, direction);
     const group = (event.currentTarget as HTMLElement).closest('ion-reorder-group');
-    const handles =
-      group?.querySelectorAll<HTMLButtonElement>('[data-prop-handle] button');
+    const handles = group?.querySelectorAll<HTMLButtonElement>('[data-prop-handle] button');
     handles?.[target]?.focus();
   }
 
@@ -647,6 +668,8 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
       const cfg = this.modelConfig();
       const name = cfg.name.trim();
       if (!name) throw new Error(this.translateService.instant('component.model_builder.errors.missing_name'));
+      if (!this.properties().some((p) => p.primaryKey))
+        throw new Error(this.translateService.instant('component.model_builder.errors.missing_primary_key'));
 
       const builder = ModelBuilder.builder<Model & Record<string, unknown>>();
       builder.setName(name);
@@ -753,6 +776,10 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
           decorators.push(hideOn(...(ops as never[])) as DecoratorFn);
         }
 
+        // the pk decorator lands before uilistprop: the list mapping is pushed last so it sits
+        // on the final decorated attribute (README "do not regress")
+        if (prop.primaryKey) decorators.push(pk() as DecoratorFn);
+
         decorators.push(uilistprop(prop.listProp) as DecoratorFn);
 
         attr.decorate(...(decorators as never[]));
@@ -804,9 +831,26 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
     });
     this.properties.set([
       {
+        name: 'id',
+        listProp: 'title',
+        type: 'number',
+        primaryKey: true,
+        validators: { ...DEFAULT_VALIDATORS, required: true },
+        ui: {
+          ...DEFAULT_UI,
+          tag: 'ngx-decaf-crud-field',
+          label: 'Id',
+          placeholder: 'Enter id',
+          type: 'number',
+        },
+        layout: { col: 1, row: 1, order: '', orderNum: 1, hideOn: [] },
+        expanded: false,
+      },
+      {
         name: 'username',
         listProp: 'title',
         type: 'string',
+        primaryKey: false,
         validators: { ...DEFAULT_VALIDATORS, required: true, minlength: 3, maxlength: 20 },
         ui: {
           ...DEFAULT_UI,
@@ -822,6 +866,7 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
         name: 'email',
         listProp: 'subinfo',
         type: 'string',
+        primaryKey: false,
         validators: { ...DEFAULT_VALIDATORS, required: true, email: true },
         ui: {
           ...DEFAULT_UI,
@@ -837,6 +882,7 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
         name: 'age',
         listProp: 'info',
         type: 'number',
+        primaryKey: false,
         validators: { ...DEFAULT_VALIDATORS, min: 0, max: 150 },
         ui: { ...DEFAULT_UI, tag: 'ngx-decaf-crud-field', label: 'Age', type: 'number' },
         layout: { col: 'half', row: 1, order: '', orderNum: null, hideOn: [] },
@@ -846,6 +892,7 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
         name: 'role',
         listProp: 'description',
         type: 'string',
+        primaryKey: false,
         validators: { ...DEFAULT_VALIDATORS, required: true },
         ui: {
           ...DEFAULT_UI,
@@ -861,6 +908,7 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
         name: 'bio',
         listProp: 'description',
         type: 'string',
+        primaryKey: false,
         validators: { ...DEFAULT_VALIDATORS, maxlength: 500 },
         ui: {
           ...DEFAULT_UI,
@@ -876,6 +924,7 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
         name: 'avatar',
         listProp: 'subinfo',
         type: 'string',
+        primaryKey: false,
         validators: { ...DEFAULT_VALIDATORS },
         ui: { ...DEFAULT_UI, tag: 'ngx-decaf-file-upload', label: 'Avatar', type: 'file' },
         layout: { col: 'full', row: 1, order: '', orderNum: null, hideOn: [] },
@@ -885,6 +934,7 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
         name: 'createdAt',
         listProp: 'info',
         type: 'date',
+        primaryKey: false,
         validators: { ...DEFAULT_VALIDATORS },
         ui: {
           ...DEFAULT_UI,

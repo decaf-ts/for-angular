@@ -212,6 +212,13 @@ export interface PropertyConfig {
   type: PropType;
 
   /**
+   * @description Whether the property is the model's single primary key.
+   * @summary A model carries at most one primary key: selecting one property clears the flag
+   * from every other (`deselectPrimaryKeys` semantics), and `canBuild` requires at least one.
+   */
+  primaryKey: boolean;
+
+  /**
    * @description Validator configuration.
    */
   validators: ValidatorConfig;
@@ -610,12 +617,14 @@ export const HIDE_ON_OPS: HideOnOp[] = ['create', 'read', 'update', 'delete'];
  * @memberOf module:lib/components/builders/model/theme
  * @param {string} [name] - Property name (empty by default).
  * @param {PropType} [type] - Property data type (string by default).
+ * @param {boolean} [primaryKey] - Whether the property is the model primary key (false by default).
  * @return {PropertyConfig} The fresh property configuration.
  */
-export function makeProperty(name = '', type: PropType = 'string'): PropertyConfig {
+export function makeProperty(name = '', type: PropType = 'string', primaryKey = false): PropertyConfig {
   return {
     name,
     type,
+    primaryKey,
     validators: { ...DEFAULT_VALIDATORS },
     ui: { ...DEFAULT_UI, label: name.charAt(0).toUpperCase() + name.slice(1) },
     layout: { ...DEFAULT_LAYOUT },
@@ -807,6 +816,12 @@ export interface IModelBuilderTheme {
   propertyType: string;
 
   /**
+   * @description Primary key badge classes.
+   * @summary Rendered in the property header while {@link PropertyConfig.primaryKey} is set.
+   */
+  propertyPrimaryKey: string;
+
+  /**
    * @description Property component tag classes.
    */
   propertyComponent: string;
@@ -960,6 +975,8 @@ export const modelBuilderTheme = {
     'flex size-6 shrink-0 items-center justify-center rounded text-gray-500 hover:bg-gray-200 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-gray-200',
   propertyName: 'min-w-0 truncate text-sm font-medium text-gray-900 dark:text-white',
   propertyType: 'rounded bg-gray-200 px-1.5 py-0.5 text-xs text-gray-700 dark:bg-gray-700 dark:text-gray-200',
+  propertyPrimaryKey:
+    'rounded bg-primary-500/15 px-1.5 py-0.5 text-xs font-semibold text-primary-500 dark:bg-primary-500/25 dark:text-primary-400',
   propertyComponent:
     'truncate rounded bg-primary-100 px-1.5 py-0.5 text-xs text-primary-700 dark:bg-primary-500/20 dark:text-primary-300',
   propertyActions: 'ml-auto flex items-center gap-1',

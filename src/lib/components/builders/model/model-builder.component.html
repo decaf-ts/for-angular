@@ -221,6 +221,11 @@
                           ('component.model_builder.unnamed' | translate)
                       }}
                     </span>
+                    @if (prop.primaryKey) {
+                      <span [ngClass]="theme.propertyPrimaryKey">
+                        {{ 'component.model_builder.pk_badge' | translate }}
+                      </span>
+                    }
                     <span [ngClass]="theme.propertyType">
                       {{ prop.type }}
                     </span>
@@ -332,6 +337,20 @@
                   <!-- Advanced fields (collapsible) -->
                   @if (prop.expanded) {
                     <div [ngClass]="theme.propertyAdvanced">
+                      <!-- Primary key (single pk per model) -->
+                      <div [ngClass]="theme.checkboxRow">
+                        <ngx-decaf-checkbox
+                          [label]="
+                            'component.model_builder.fields.primary_key'
+                              | translate
+                          "
+                          [checked]="prop.primaryKey"
+                          (changeEvent)="
+                            handlePrimaryKeyChange(i, handleSelectValue($event))
+                          "
+                        />
+                      </div>
+
                       <!-- UI Element Configuration -->
                       <div [ngClass]="theme.group">
                         <h4 [ngClass]="theme.groupTitle">

@@ -1144,6 +1144,7 @@
       "add_property": "Add Property",
       "empty_properties": "No properties yet. Click \"Add Property\" to start defining your model.",
       "unnamed": "(unnamed)",
+      "pk_badge": "pk",
       "build_model": "Build Model",
       "live_preview": "Live Preview",
       "preview_empty": "Build a model to see the live preview here.",
@@ -1208,7 +1209,8 @@
         "custom_order_number": "Custom Order Number",
         "custom_order_placeholder": "e.g. 10",
         "hide_on": "Hide On (hideOn):",
-        "list_prop": "List Item Property"
+        "list_prop": "List Item Property",
+        "primary_key": "Primary Key"
       },
       "groups": {
         "ui_element": "UI Element",
@@ -1235,7 +1237,8 @@
       "errors": {
         "missing_name": "Model name is required",
         "missing_property_name": "Property #{index} has no name",
-        "missing_list_prop": "Property #{index} has no list item property"
+        "missing_list_prop": "Property #{index} has no list item property",
+        "missing_primary_key": "The model must have a primary key"
       },
       "render_components": {
         "crud_form": "CRUD Form",

@@ -23,10 +23,12 @@ renderer in CREATE mode. Extends `DcfBaseDirective`. Registered via `@Dynamic()`
 
 State is exposed as signals (no persistence — the host owns it): `modelConfig`,
 `properties`, `builtModel`, `buildError`, `buildInfo` (`{ name, count, props }`). Build
-gates: `canBuild` requires a non-empty model name and every property named with its
-mandatory `listProp`; `MAX_PROPERTIES` caps the list. Actions: `buildModel()`, `reset()`,
-`loadExample()` (seeds the upstream "User" sample), `addProperty()`,
-`removeProperty(i)`, `moveProperty(i, ±1)`, `toggleExpanded(i)`.
+gates: `canBuild` requires a non-empty model name, every property named, at least one
+primary key, and every property's mandatory `listProp`; `MAX_PROPERTIES` caps the list.
+Actions: `buildModel()`, `reset()`,
+`loadExample()` (seeds the upstream "User" sample with its `id` primary key), `addProperty()`,
+`removeProperty(i)`, `moveProperty(i, ±1)`, `toggleExpanded(i)`,
+`handlePrimaryKeyChange(i, value)` (single-pk toggle).
 
 The `structuredOutputChange` output emits exactly once at the end of each successful
 `buildModel()` call with `{ model: '<trimmed model name>' }`. It does not emit when a
@@ -50,8 +52,15 @@ providers: [{ provide: CPTKN, useValue: provideDecafDynamicComponents(
   `instance` for boolean), the validators (required/min/max/minlength/maxlength/pattern/
   email/url), the UI element (`uielement` with label/type/placeholder/readonly/
   translatable/parsed options), `uilayoutprop(col,row)`, optional `uiorder` (`first` /
-  `last` / numeric), optional `hideOn(...)`, and always `uilistprop(listProp)`.
-  Failures populate `buildError` and clear `builtModel`; successes fill `buildInfo`.
+  `last` / numeric), optional `hideOn(...)`, the `pk()` decorator when the property is the
+  model's primary key, and always `uilistprop(listProp)` (kept last so the list mapping
+  lands on the final decorated attribute). A model without any primary key fails with the
+  localized `errors.missing_primary_key`. Failures populate `buildError` and clear
+  `builtModel`; successes fill `buildInfo`.
+- **Single primary key** (`handlePrimaryKeyChange`): a model declares at most one —
+  checking one property's "Primary Key" checkbox (advanced panel) clears the flag from
+  every other (upstream `deselectPrimaryKeys` semantics); the property header shows the
+  `pk` badge while set.
 - **Extra render props** (`resolveRenderProps`): booleans always carry (string `'true'`
   coerced), numbers fall back to declared defaults, texts must be non-empty, and page
   `titles` parse from a comma-separated raw string into section objects.
