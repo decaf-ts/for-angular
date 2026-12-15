@@ -33,9 +33,9 @@ test.describe('Graph — Edge & Connection Behaviours', () => {
   });
 
   test('each edge has a valid SVG path with a d attribute', async ({ page }) => {
-    const paths = await page.locator('svg path.ng-diagram-edge__path').evaluateAll(els =>
-      els.map(e => ({ d: e.getAttribute('d'), class: e.getAttribute('class') }))
-    );
+    const paths = await page
+      .locator('svg path.ng-diagram-edge__path')
+      .evaluateAll((els) => els.map((e) => ({ d: e.getAttribute('d'), class: e.getAttribute('class') })));
     expect(paths.length).toBe(DEMO_EDGE_COUNT);
     for (const p of paths) {
       expect(p.d, 'edge path must have d attribute').toBeTruthy();
@@ -51,7 +51,7 @@ test.describe('Graph — Edge & Connection Behaviours', () => {
 
   test('edge labels contain every demo relation', async ({ page }) => {
     const labelTexts = await page.locator('.ng-diagram-default-edge-label').allTextContents();
-    const allLabels = labelTexts.map(l => l.trim()).join('|');
+    const allLabels = labelTexts.map((l) => l.trim()).join('|');
     for (const label of DEMO_EDGE_LABELS) {
       expect(allLabels, `edge label '${label}'`).toContain(label);
     }
@@ -70,23 +70,23 @@ test.describe('Graph — Edge & Connection Behaviours', () => {
 
   test('connected member output ports carry the connected class', async ({ page }) => {
     const codeResult = await getRenderedPorts(page, 'SplitTextCodeNode', 'out');
-    expect(codeResult.find(p => p.id === 'result')?.classes).toContain('graph-node__port--connected');
+    expect(codeResult.find((p) => p.id === 'result')?.classes).toContain('graph-node__port--connected');
 
     const foreachItems = await getRenderedPorts(page, 'GraphForeachLoopNode', 'in');
-    expect(foreachItems.find(p => p.id === 'items')?.classes).toContain('graph-node__port--connected');
+    expect(foreachItems.find((p) => p.id === 'items')?.classes).toContain('graph-node__port--connected');
 
     const logValue = await getRenderedPorts(page, 'ResultLogNode', 'in');
-    expect(logValue.find(p => p.id === 'value')?.classes).toContain('graph-node__port--connected');
+    expect(logValue.find((p) => p.id === 'value')?.classes).toContain('graph-node__port--connected');
   });
 
   test('workflow-boundary output badge value port is connected (D2/G3-09)', async ({ page }) => {
     const outputPorts = await getRenderedPorts(page, 'output-result', 'in');
-    expect(outputPorts.find(p => p.id === 'value')?.classes).toContain('graph-badge__port--connected');
+    expect(outputPorts.find((p) => p.id === 'value')?.classes).toContain('graph-badge__port--connected');
   });
 
   test('default port on the log node carries the connected class', async ({ page }) => {
     const logValue = await getRenderedPorts(page, 'ResultLogNode', 'in');
-    const value = logValue.find(p => p.id === 'value');
+    const value = logValue.find((p) => p.id === 'value');
     expect(value?.classes).toContain('graph-node__port--default');
     expect(value?.classes).toContain('graph-node__port--connected');
   });

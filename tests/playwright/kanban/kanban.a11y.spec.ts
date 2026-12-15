@@ -12,13 +12,10 @@ test.setTimeout(90_000);
 
 const ARTIFACTS = 'test-results/kanban-artifacts';
 
-const axe = (page: Page) =>
-  new AxeBuilder({ page }).include('.dcf-kanban').analyze();
+const axe = (page: Page) => new AxeBuilder({ page }).include('.dcf-kanban').analyze();
 
 function serious(violations: Awaited<ReturnType<typeof axe>>['violations']) {
-  return violations.filter(
-    (violation) => violation.impact === 'critical' || violation.impact === 'serious'
-  );
+  return violations.filter((violation) => violation.impact === 'critical' || violation.impact === 'serious');
 }
 
 test.beforeEach(async ({ page }) => {
@@ -61,9 +58,7 @@ async function audit(page: Page, state: string): Promise<void> {
   ).toEqual([]);
 
   const ids = results.violations.map((violation) => violation.id);
-  expect(ids, `defect-specific axe rules still firing in ${state}`).not.toContain(
-    'heading-order'
-  );
+  expect(ids, `defect-specific axe rules still firing in ${state}`).not.toContain('heading-order');
   expect(ids).not.toContain('aria-required-children');
   expect(ids).not.toContain('aria-allowed-attr');
   expect(ids).not.toContain('scrollable-region-focusable');
@@ -95,10 +90,7 @@ test.skip('Empty board has no critical/serious axe violations', async ({ page })
   for (let index = 0; index < 60; index += 1) {
     await page.keyboard.press('Tab');
     focused = await page.evaluate(
-      () =>
-        (document.activeElement as HTMLElement | null)?.classList.contains(
-          'dcf-kanban__board'
-        ) ?? false
+      () => (document.activeElement as HTMLElement | null)?.classList.contains('dcf-kanban__board') ?? false
     );
     if (focused) {
       break;
@@ -124,9 +116,7 @@ test.skip('Empty board has no critical/serious axe violations', async ({ page })
 });
 
 // SKIP(port-map e2e): our demo page differs from the upstream test page (different DOM, seed data or missing controls); see port-map e2e skips.
-test.skip('keyboard focus shows a visible ring and the drop state is visibly highlighted', async ({
-  page,
-}) => {
+test.skip('keyboard focus shows a visible ring and the drop state is visibly highlighted', async ({ page }) => {
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   for (let index = 0; index < 40; index += 1) {
     await page.keyboard.press('Tab');
@@ -167,9 +157,7 @@ test.skip('keyboard focus shows a visible ring and the drop state is visibly hig
     steps: 20,
   });
   await page.waitForTimeout(200);
-  await expect(
-    page.locator('.cdk-drop-list-receiving, .cdk-drop-list-dragging').first()
-  ).toBeVisible();
+  await expect(page.locator('.cdk-drop-list-receiving, .cdk-drop-list-dragging').first()).toBeVisible();
   await page.screenshot({ path: `${ARTIFACTS}/drop-state.png`, fullPage: true });
   await page.mouse.up();
 });

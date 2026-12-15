@@ -12,23 +12,23 @@
  *   on create (owner decision 2026-12-10).
  */
 
-import { min, model, type ModelArg, required, type } from '@decaf-ts/decorator-validation';
 import { Cascade, column, manyToOne, pk } from '@decaf-ts/core';
-import { AIFeature } from './AIFeature';
-import { AIVendor } from './AIVendor';
-import { ActivatableModel } from './ActivatableModel';
+import { OperationKeys } from '@decaf-ts/db-decorators';
 import { description } from '@decaf-ts/decoration';
+import { min, model, type ModelArg, required } from '@decaf-ts/decorator-validation';
 import {
   hideOn,
   uielement,
+  UIKeys,
   uilayout,
   uilayoutprop,
   uilistmodel,
   uilistprop,
-  UIKeys,
   uiorder,
 } from '@decaf-ts/ui-decorators';
-import { OperationKeys } from '@decaf-ts/db-decorators';
+import { AIFeature } from './AIFeature';
+import { AIVendor } from './AIVendor';
+import { ActivatableModel } from './ActivatableModel';
 import { AIFeatures, AIFocus } from './constants';
 
 @uilayout('ngx-decaf-crud-form', true, 1)

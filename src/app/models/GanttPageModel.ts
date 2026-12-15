@@ -5,7 +5,7 @@
  * class. The model version of `src/app/pages/gantt`; the host-owned commit pipeline the page
  * kept in signals lives in {@link GanttHandler}.
  */
-import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
+import { model, Model, type type ModelArg } from '@decaf-ts/decorator-validation';
 
 import type { GanttConfig, GanttViewScale } from '../../gantt/components/gantt/theme';
 import { HTML5InputTypes, uichild, uielement, uilayout, uilayoutprop, uionrender } from '@decaf-ts/ui-decorators';

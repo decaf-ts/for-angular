@@ -49,15 +49,9 @@ test.describe('Graph route boot without window.ENV (P0 regression)', () => {
     await expect(page.locator('ng-diagram')).toBeVisible({ timeout: 30_000 });
 
     const uncaught = bootErrors.pageErrors.filter((error) => BOOT_CRASH.test(error));
-    expect(
-      uncaught,
-      `uncaught boot errors on the graph route:\n${uncaught.join('\n')}`,
-    ).toEqual([]);
+    expect(uncaught, `uncaught boot errors on the graph route:\n${uncaught.join('\n')}`).toEqual([]);
 
     const consoleErrors = bootErrors.consoleErrors.filter((error) => BOOT_CRASH.test(error));
-    expect(
-      consoleErrors,
-      `console boot errors on the graph route:\n${consoleErrors.join('\n')}`,
-    ).toEqual([]);
+    expect(consoleErrors, `console boot errors on the graph route:\n${consoleErrors.join('\n')}`).toEqual([]);
   });
 });

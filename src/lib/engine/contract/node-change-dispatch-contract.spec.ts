@@ -12,7 +12,7 @@ import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { TranslateModule } from '@ngx-translate/core';
 import { OperationKeys } from '@decaf-ts/db-decorators';
-import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
+import { model, Model, type type ModelArg } from '@decaf-ts/decorator-validation';
 import { ComponentEventNames, uielement, uihandlers, uimodel, uion } from '@decaf-ts/ui-decorators';
 import { vi } from 'vitest';
 import { provideTestEngine, registerProductionRendererComponents } from '../../../tests/TestEngine';
@@ -210,11 +210,7 @@ describe('node change dispatch contract — controlling field toggles sibling vi
    * @param {boolean} checked - Target checked state.
    * @return {void}
    */
-  function toggleCheckbox(
-    fixture: ComponentFixture<NodeChangeHostComponent>,
-    name: string,
-    checked: boolean
-  ): void {
+  function toggleCheckbox(fixture: ComponentFixture<NodeChangeHostComponent>, name: string, checked: boolean): void {
     const box = (fixture.nativeElement as HTMLElement).querySelector(
       `input[type="checkbox"][name="${name}"]`
     ) as HTMLInputElement | null;
@@ -231,9 +227,7 @@ describe('node change dispatch contract — controlling field toggles sibling vi
    * @return {HTMLElement} The field host element.
    */
   function fieldHost(fixture: ComponentFixture<NodeChangeHostComponent>, name: string): HTMLElement {
-    const host = (fixture.nativeElement as HTMLElement).querySelector(
-      `[data-name="${name}"]`
-    ) as HTMLElement | null;
+    const host = (fixture.nativeElement as HTMLElement).querySelector(`[data-name="${name}"]`) as HTMLElement | null;
     expect(host).toBeTruthy();
     return host as HTMLElement;
   }
@@ -305,8 +299,7 @@ describe('node change dispatch contract — controlling field toggles sibling vi
 
   it('never node-dispatches submit outputs', async () => {
     const fixture = await render(new SubmitGuardModel({ name: 'Ada' }));
-    const form = fixture.debugElement.query(By.css('ngx-decaf-crud-form'))
-      .componentInstance as DcfCrudFormComponent;
+    const form = fixture.debugElement.query(By.css('ngx-decaf-crud-form')).componentInstance as DcfCrudFormComponent;
     const rootHandler = (): void => {
       rootSubmitCalls++;
     };

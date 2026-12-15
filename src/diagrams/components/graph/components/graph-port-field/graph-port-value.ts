@@ -151,10 +151,7 @@ export function graphValueTemplateOf(
 export function isGraphValueTemplateValue(value: unknown): value is GraphValueTemplate {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
   const record = value as Record<string, unknown>;
-  return (
-    (record['mode'] === 'expression' || record['mode'] === 'template') &&
-    typeof record['expression'] === 'string'
-  );
+  return (record['mode'] === 'expression' || record['mode'] === 'template') && typeof record['expression'] === 'string';
 }
 
 /**
@@ -201,10 +198,7 @@ function graphPortValueText(value: unknown): string {
  * without a binding, a plain configured `parameters[portId]` value is shown
  * (strings as-is, numbers/booleans/objects as JSON).
  */
-export function graphPortValueBodyOf(
-  binding: GraphInputBinding | undefined,
-  parameterValue: unknown
-): string {
+export function graphPortValueBodyOf(binding: GraphInputBinding | undefined, parameterValue: unknown): string {
   if (isGraphValueTemplateValue(parameterValue)) return parameterValue.expression;
   if (binding?.mode === 'literal') {
     const value = (binding as unknown as { value?: unknown }).value;

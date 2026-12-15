@@ -40,7 +40,7 @@ export type {
   DecafToastOptions,
   DecafToastRole,
   IDecafSpinner,
-  IDecafToast
+  IDecafToast,
 } from '@decaf-ts/ui-decorators';
 
 export type { IDcfRouteOptions } from './interfaces';

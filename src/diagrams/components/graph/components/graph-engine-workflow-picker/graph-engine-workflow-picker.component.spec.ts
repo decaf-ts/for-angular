@@ -23,10 +23,7 @@ import {
   GRAPH_ENGINE_CAPABILITY_SOURCE,
 } from '../../capabilities/GraphEngineCapabilityService';
 import { GraphEngineCapabilityStore } from '../../capabilities/GraphEngineCapabilityStore';
-import type {
-  GraphEngineCapabilitySource,
-  GraphEngineFeature,
-} from '../../capabilities';
+import type { GraphEngineCapabilitySource, GraphEngineFeature } from '../../capabilities';
 import type { GraphEngineCapabilityManifest } from '../../capabilities';
 import { GraphEngineWorkflowPickerComponent } from './graph-engine-workflow-picker.component';
 
@@ -38,7 +35,7 @@ import { GraphEngineWorkflowPickerComponent } from './graph-engine-workflow-pick
  */
 function engine(
   engineId: string,
-  capabilities: GraphEngineFeature[],
+  capabilities: GraphEngineFeature[]
 ): GraphEngineCapabilityManifest['engines'][number] {
   return {
     engineId,
@@ -57,7 +54,7 @@ function engine(
  */
 function manifest(
   engines: GraphEngineCapabilityManifest['engines'],
-  defaultEngineId: string,
+  defaultEngineId: string
 ): GraphEngineCapabilityManifest {
   return { engines, defaultEngineId };
 }
@@ -75,12 +72,10 @@ function document(workflowId: string): GraphWorkflowDocument {
 }
 
 /** A fake source with every method stubbed. */
-function fakeSource(
-  overrides: Partial<GraphEngineCapabilitySource> = {},
-): GraphEngineCapabilitySource {
+function fakeSource(overrides: Partial<GraphEngineCapabilitySource> = {}): GraphEngineCapabilitySource {
   return {
     fetchManifest: vi.fn(async () =>
-      manifest([engine('engine-a', [{ feature: 'workflowList', verdict: 'SUPPORTED' }])], 'engine-a'),
+      manifest([engine('engine-a', [{ feature: 'workflowList', verdict: 'SUPPORTED' }])], 'engine-a')
     ),
     fetchEngine: vi.fn(async () => undefined),
     listWorkflows: vi.fn(async () => []),
@@ -90,9 +85,7 @@ function fakeSource(
 }
 
 /** Mounts the picker with a fake capability source. */
-async function render(
-  source: GraphEngineCapabilitySource = fakeSource(),
-): Promise<{
+async function render(source: GraphEngineCapabilitySource = fakeSource()): Promise<{
   fixture: ComponentFixture<GraphEngineWorkflowPickerComponent>;
   store: GraphEngineCapabilityStore;
   source: GraphEngineCapabilitySource;
@@ -130,65 +123,45 @@ describe('GraphEngineWorkflowPickerComponent — states', () => {
     fixture.componentRef.setInput('open', false);
     fixture.detectChanges();
 
-    expect(
-      fixture.nativeElement.querySelector('.graph-engine-picker'),
-    ).toBeNull();
+    expect(fixture.nativeElement.querySelector('.graph-engine-picker')).toBeNull();
   });
 
   it('shows the unsupported message and no list when the engine cannot browse', async () => {
     const { fixture, store } = await render();
     store.setManifest(
-      manifest([engine('engine-a', [{ feature: 'workflowList', verdict: 'NOT_SUPPORTED' }])], 'engine-a'),
+      manifest([engine('engine-a', [{ feature: 'workflowList', verdict: 'NOT_SUPPORTED' }])], 'engine-a')
     );
     store.setStatus('ready');
     fixture.detectChanges();
 
-    expect(
-      fixture.nativeElement.querySelector('.graph-engine-picker__unsupported'),
-    ).not.toBeNull();
-    expect(
-      fixture.nativeElement.querySelector('.graph-engine-picker__list'),
-    ).toBeNull();
+    expect(fixture.nativeElement.querySelector('.graph-engine-picker__unsupported')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.graph-engine-picker__list')).toBeNull();
   });
 
   it('shows the spinner while loading', async () => {
     const { fixture, store } = await render();
-    store.setManifest(
-      manifest([engine('engine-a', [{ feature: 'workflowList', verdict: 'SUPPORTED' }])], 'engine-a'),
-    );
+    store.setManifest(manifest([engine('engine-a', [{ feature: 'workflowList', verdict: 'SUPPORTED' }])], 'engine-a'));
     store.setStatus('loading');
     fixture.detectChanges();
 
-    expect(
-      fixture.nativeElement.querySelector('.graph-engine-picker__loading'),
-    ).not.toBeNull();
-    expect(
-      fixture.nativeElement.querySelector('.graph-engine-picker__empty'),
-    ).toBeNull();
+    expect(fixture.nativeElement.querySelector('.graph-engine-picker__loading')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.graph-engine-picker__empty')).toBeNull();
   });
 
   it('shows the empty state when the engine lists no workflows', async () => {
     const { fixture, store } = await render();
-    store.setManifest(
-      manifest([engine('engine-a', [{ feature: 'workflowList', verdict: 'SUPPORTED' }])], 'engine-a'),
-    );
+    store.setManifest(manifest([engine('engine-a', [{ feature: 'workflowList', verdict: 'SUPPORTED' }])], 'engine-a'));
     store.setStatus('ready');
     store.setWorkflows([]);
     fixture.detectChanges();
 
-    expect(
-      fixture.nativeElement.querySelector('.graph-engine-picker__empty'),
-    ).not.toBeNull();
-    expect(
-      fixture.nativeElement.querySelector('.graph-engine-picker__list'),
-    ).toBeNull();
+    expect(fixture.nativeElement.querySelector('.graph-engine-picker__empty')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.graph-engine-picker__list')).toBeNull();
   });
 
   it('renders one row per workflow', async () => {
     const { fixture, store } = await render();
-    store.setManifest(
-      manifest([engine('engine-a', [{ feature: 'workflowList', verdict: 'SUPPORTED' }])], 'engine-a'),
-    );
+    store.setManifest(manifest([engine('engine-a', [{ feature: 'workflowList', verdict: 'SUPPORTED' }])], 'engine-a'));
     store.setStatus('ready');
     store.setWorkflows([
       { workflowId: 'wf-1', name: 'Workflow One' },
@@ -196,9 +169,7 @@ describe('GraphEngineWorkflowPickerComponent — states', () => {
     ]);
     fixture.detectChanges();
 
-    const rows = fixture.nativeElement.querySelectorAll(
-      '.graph-engine-picker__workflow',
-    );
+    const rows = fixture.nativeElement.querySelectorAll('.graph-engine-picker__workflow');
     expect(rows).toHaveLength(2);
     expect(rows[0].textContent?.trim()).toBe('Workflow One');
     expect(rows[1].textContent?.trim()).toBe('Workflow Two');
@@ -212,12 +183,8 @@ describe('GraphEngineWorkflowPickerComponent — selection', () => {
 
   it('emits workflowSelected with the resolved document when Run is triggered', async () => {
     const resolved = document('wf-1');
-    const { fixture, store } = await render(
-      fakeSource({ getWorkflow: vi.fn(async () => resolved) }),
-    );
-    store.setManifest(
-      manifest([engine('engine-a', [{ feature: 'workflowList', verdict: 'SUPPORTED' }])], 'engine-a'),
-    );
+    const { fixture, store } = await render(fakeSource({ getWorkflow: vi.fn(async () => resolved) }));
+    store.setManifest(manifest([engine('engine-a', [{ feature: 'workflowList', verdict: 'SUPPORTED' }])], 'engine-a'));
     store.setStatus('ready');
     const summary = { workflowId: 'wf-1', name: 'Workflow One' };
     store.setWorkflows([summary]);
@@ -229,9 +196,7 @@ describe('GraphEngineWorkflowPickerComponent — selection', () => {
 
     await fixture.componentInstance.onWorkflowRun(summary);
 
-    expect(selections).toEqual([
-      { engineId: 'engine-a', summary, document: resolved },
-    ]);
+    expect(selections).toEqual([{ engineId: 'engine-a', summary, document: resolved }]);
   });
 
   it('emits nothing when the workflow document cannot be resolved', async () => {
@@ -240,11 +205,9 @@ describe('GraphEngineWorkflowPickerComponent — selection', () => {
         getWorkflow: vi.fn(async () => {
           throw new Error('workflow lookup failed');
         }),
-      }),
+      })
     );
-    store.setManifest(
-      manifest([engine('engine-a', [{ feature: 'workflowList', verdict: 'SUPPORTED' }])], 'engine-a'),
-    );
+    store.setManifest(manifest([engine('engine-a', [{ feature: 'workflowList', verdict: 'SUPPORTED' }])], 'engine-a'));
     store.setStatus('ready');
     store.setWorkflows([{ workflowId: 'wf-1', name: 'Workflow One' }]);
 
@@ -272,15 +235,13 @@ describe('GraphEngineWorkflowPickerComponent — selection', () => {
           engine('engine-a', [{ feature: 'workflowList', verdict: 'SUPPORTED' }]),
           engine('engine-b', [{ feature: 'workflowList', verdict: 'SUPPORTED' }]),
         ],
-        'engine-a',
-      ),
+        'engine-a'
+      )
     );
     store.setStatus('ready');
     fixture.detectChanges();
 
-    fixture.componentInstance.onEngineChange(
-      new CustomEvent('ionChange', { detail: { value: 'engine-b' } }),
-    );
+    fixture.componentInstance.onEngineChange(new CustomEvent('ionChange', { detail: { value: 'engine-b' } }));
     await fixture.whenStable();
 
     expect(store.signals.selectedEngineId()).toBe('engine-b');
@@ -289,9 +250,7 @@ describe('GraphEngineWorkflowPickerComponent — selection', () => {
 
   it('renders the engine selector only when more than one engine is available', async () => {
     const { fixture, store } = await render();
-    store.setManifest(
-      manifest([engine('engine-a', [{ feature: 'workflowList', verdict: 'SUPPORTED' }])], 'engine-a'),
-    );
+    store.setManifest(manifest([engine('engine-a', [{ feature: 'workflowList', verdict: 'SUPPORTED' }])], 'engine-a'));
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('ion-select')).toBeNull();
 
@@ -301,8 +260,8 @@ describe('GraphEngineWorkflowPickerComponent — selection', () => {
           engine('engine-a', [{ feature: 'workflowList', verdict: 'SUPPORTED' }]),
           engine('engine-b', [{ feature: 'workflowList', verdict: 'SUPPORTED' }]),
         ],
-        'engine-a',
-      ),
+        'engine-a'
+      )
     );
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('ion-select')).not.toBeNull();
@@ -318,9 +277,7 @@ describe('GraphEngineWorkflowPickerComponent — selection', () => {
 
     expect(source.fetchManifest).toHaveBeenCalledTimes(1);
     expect(source.listWorkflows).toHaveBeenCalledWith('engine-a');
-    expect(store.signals.workflows().map((item) => item.workflowId)).toEqual([
-      'wf-1',
-    ]);
+    expect(store.signals.workflows().map((item) => item.workflowId)).toEqual(['wf-1']);
   });
 
   it('emits dismiss when the picker is dismissed', async () => {
@@ -352,16 +309,14 @@ describe('GraphEngineWorkflowPickerComponent — gated Run action (SAA-707)', ()
             { feature: 'workflowRun', verdict: 'NOT_SUPPORTED' },
           ]),
         ],
-        'engine-a',
-      ),
+        'engine-a'
+      )
     );
     store.setStatus('ready');
     store.setWorkflows([{ workflowId: 'wf-1', name: 'Workflow One' }]);
     fixture.detectChanges();
 
-    const button = fixture.nativeElement.querySelector(
-      'ion-button',
-    ) as HTMLElement;
+    const button = fixture.nativeElement.querySelector('ion-button') as HTMLElement;
 
     expect(button).not.toBeNull();
     expect(button.getAttribute('aria-disabled')).toBe('true');
@@ -369,19 +324,12 @@ describe('GraphEngineWorkflowPickerComponent — gated Run action (SAA-707)', ()
 
   it('keeps the Run button enabled when the engine leaves running undeclared', async () => {
     const { fixture, store } = await render();
-    store.setManifest(
-      manifest(
-        [engine('engine-a', [{ feature: 'workflowList', verdict: 'SUPPORTED' }])],
-        'engine-a',
-      ),
-    );
+    store.setManifest(manifest([engine('engine-a', [{ feature: 'workflowList', verdict: 'SUPPORTED' }])], 'engine-a'));
     store.setStatus('ready');
     store.setWorkflows([{ workflowId: 'wf-1', name: 'Workflow One' }]);
     fixture.detectChanges();
 
-    const button = fixture.nativeElement.querySelector(
-      'ion-button',
-    ) as HTMLElement;
+    const button = fixture.nativeElement.querySelector('ion-button') as HTMLElement;
 
     expect(button.getAttribute('aria-disabled')).toBe('false');
   });
@@ -397,8 +345,8 @@ describe('GraphEngineWorkflowPickerComponent — gated Run action (SAA-707)', ()
             { feature: 'workflowRun', verdict: 'NOT_SUPPORTED' },
           ]),
         ],
-        'engine-a',
-      ),
+        'engine-a'
+      )
     );
     store.setStatus('ready');
     store.setWorkflows([{ workflowId: 'wf-1', name: 'Workflow One' }]);
@@ -419,16 +367,9 @@ describe('GraphEngineWorkflowPickerComponent — gated Run action (SAA-707)', ()
 
   it('disables the Run button for a row marked runnable:false (SAA-1359 D5)', async () => {
     const { fixture, store } = await render();
-    store.setManifest(
-      manifest(
-        [engine('engine-a', [{ feature: 'workflowList', verdict: 'SUPPORTED' }])],
-        'engine-a',
-      ),
-    );
+    store.setManifest(manifest([engine('engine-a', [{ feature: 'workflowList', verdict: 'SUPPORTED' }])], 'engine-a'));
     store.setStatus('ready');
-    store.setWorkflows([
-      { workflowId: 'seeded-doc', name: 'Seeded doc', runnable: false },
-    ]);
+    store.setWorkflows([{ workflowId: 'seeded-doc', name: 'Seeded doc', runnable: false }]);
     fixture.detectChanges();
 
     const button = fixture.nativeElement.querySelector('ion-button') as HTMLElement;
@@ -439,43 +380,23 @@ describe('GraphEngineWorkflowPickerComponent — gated Run action (SAA-707)', ()
 
   it('names a runnable:false row with the read-only explanation, not the plain run label', async () => {
     const { fixture, store } = await render();
-    store.setManifest(
-      manifest(
-        [engine('engine-a', [{ feature: 'workflowList', verdict: 'SUPPORTED' }])],
-        'engine-a',
-      ),
-    );
+    store.setManifest(manifest([engine('engine-a', [{ feature: 'workflowList', verdict: 'SUPPORTED' }])], 'engine-a'));
     store.setStatus('ready');
-    store.setWorkflows([
-      { workflowId: 'seeded-doc', name: 'Seeded doc', runnable: false },
-    ]);
+    store.setWorkflows([{ workflowId: 'seeded-doc', name: 'Seeded doc', runnable: false }]);
     fixture.detectChanges();
 
     const button = fixture.nativeElement.querySelector('ion-button') as HTMLElement;
 
-    expect(button.getAttribute('aria-label')).toBe(
-      'graph.engines.picker.runBlockedReadOnly',
-    );
-    expect(button.getAttribute('title')).toBe(
-      'graph.engines.picker.runBlockedReadOnly',
-    );
-    expect(button.getAttribute('aria-label')).not.toBe(
-      'graph.engines.picker.run',
-    );
+    expect(button.getAttribute('aria-label')).toBe('graph.engines.picker.runBlockedReadOnly');
+    expect(button.getAttribute('title')).toBe('graph.engines.picker.runBlockedReadOnly');
+    expect(button.getAttribute('aria-label')).not.toBe('graph.engines.picker.run');
   });
 
   it('keeps a runnable:true row named graph.engines.picker.run', async () => {
     const { fixture, store } = await render();
-    store.setManifest(
-      manifest(
-        [engine('engine-a', [{ feature: 'workflowList', verdict: 'SUPPORTED' }])],
-        'engine-a',
-      ),
-    );
+    store.setManifest(manifest([engine('engine-a', [{ feature: 'workflowList', verdict: 'SUPPORTED' }])], 'engine-a'));
     store.setStatus('ready');
-    store.setWorkflows([
-      { workflowId: 'deployed-job', name: 'Deployed job', runnable: true },
-    ]);
+    store.setWorkflows([{ workflowId: 'deployed-job', name: 'Deployed job', runnable: true }]);
     fixture.detectChanges();
 
     const button = fixture.nativeElement.querySelector('ion-button') as HTMLElement;
@@ -495,39 +416,26 @@ describe('GraphEngineWorkflowPickerComponent — gated Run action (SAA-707)', ()
             { feature: 'workflowRun', verdict: 'NOT_SUPPORTED' },
           ]),
         ],
-        'engine-a',
-      ),
+        'engine-a'
+      )
     );
     store.setStatus('ready');
-    store.setWorkflows([
-      { workflowId: 'deployed-job', name: 'Deployed job', runnable: true },
-    ]);
+    store.setWorkflows([{ workflowId: 'deployed-job', name: 'Deployed job', runnable: true }]);
     fixture.detectChanges();
 
     const button = fixture.nativeElement.querySelector('ion-button') as HTMLElement;
 
     expect(button.getAttribute('aria-disabled')).toBe('true');
-    expect(button.getAttribute('aria-label')).toBe(
-      'graph.engines.picker.runBlocked',
-    );
-    expect(button.getAttribute('title')).toBe(
-      'graph.engines.picker.runBlocked',
-    );
+    expect(button.getAttribute('aria-label')).toBe('graph.engines.picker.runBlocked');
+    expect(button.getAttribute('title')).toBe('graph.engines.picker.runBlocked');
   });
 
   it('does not resolve or emit for a row marked runnable:false (SAA-1359 D5)', async () => {
     const getWorkflow = vi.fn(async () => document('seeded-doc'));
     const { fixture, store } = await render(fakeSource({ getWorkflow }));
-    store.setManifest(
-      manifest(
-        [engine('engine-a', [{ feature: 'workflowList', verdict: 'SUPPORTED' }])],
-        'engine-a',
-      ),
-    );
+    store.setManifest(manifest([engine('engine-a', [{ feature: 'workflowList', verdict: 'SUPPORTED' }])], 'engine-a'));
     store.setStatus('ready');
-    store.setWorkflows([
-      { workflowId: 'seeded-doc', name: 'Seeded doc', runnable: false },
-    ]);
+    store.setWorkflows([{ workflowId: 'seeded-doc', name: 'Seeded doc', runnable: false }]);
 
     let emitted = 0;
     fixture.componentInstance.workflowSelected.subscribe(() => {
@@ -548,12 +456,7 @@ describe('GraphEngineWorkflowPickerComponent — gated Run action (SAA-707)', ()
     const resolved = document('deployed-job');
     const getWorkflow = vi.fn(async () => resolved);
     const { fixture, store } = await render(fakeSource({ getWorkflow }));
-    store.setManifest(
-      manifest(
-        [engine('engine-a', [{ feature: 'workflowList', verdict: 'SUPPORTED' }])],
-        'engine-a',
-      ),
-    );
+    store.setManifest(manifest([engine('engine-a', [{ feature: 'workflowList', verdict: 'SUPPORTED' }])], 'engine-a'));
     store.setStatus('ready');
     const summary = {
       workflowId: 'deployed-job',
@@ -570,8 +473,6 @@ describe('GraphEngineWorkflowPickerComponent — gated Run action (SAA-707)', ()
     await fixture.componentInstance.onWorkflowRun(summary);
 
     expect(getWorkflow).toHaveBeenCalledWith('engine-a', 'deployed-job');
-    expect(selections).toEqual([
-      { engineId: 'engine-a', summary, document: resolved },
-    ]);
+    expect(selections).toEqual([{ engineId: 'engine-a', summary, document: resolved }]);
   });
 });

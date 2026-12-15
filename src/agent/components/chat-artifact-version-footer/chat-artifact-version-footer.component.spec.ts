@@ -20,7 +20,9 @@ const labels: Record<string, string> = {
 };
 const coreCss = readFileSync(join(process.cwd(), 'src/assets/core.css'), 'utf8');
 const versions: AgentChatArtifactVersionEntry[] = [
-  { id: 'v1', label: 'Initial draft' }, { id: 'v2', label: 'Added totals' }, { id: 'v3', label: 'Final review' },
+  { id: 'v1', label: 'Initial draft' },
+  { id: 'v2', label: 'Added totals' },
+  { id: 'v3', label: 'Final review' },
 ];
 
 function mount(inputs: Record<string, unknown> = {}): ComponentFixture<DcfChatArtifactVersionFooterComponent> {
@@ -29,8 +31,35 @@ function mount(inputs: Record<string, unknown> = {}): ComponentFixture<DcfChatAr
   TestBed.configureTestingModule({
     imports: [DcfChatArtifactVersionFooterComponent],
     providers: [
-      { provide: NgxMediaService, useValue: { isDarkModeSignal: signal(false), toggleClass: (e: ElementRef<HTMLElement>, n: string, v: boolean) => e.nativeElement.classList.toggle(n, v) } },
-      { provide: TranslateService, useValue: { currentLang: 'en', onLangChange: langChanges, onDefaultLangChange: langChanges, onFallbackLangChange: langChanges, onTranslationChange: langChanges, instant: (key: string, params?: Record<string, unknown>) => Object.entries(params ?? {}).reduce((text, [name, value]) => text.replaceAll(`{{${name}}}`, String(value)), labels[key] ?? key), get: (key: string, params?: Record<string, unknown>) => of(Object.entries(params ?? {}).reduce((text, [name, value]) => text.replaceAll(`{{${name}}}`, String(value)), labels[key] ?? key)) } },
+      {
+        provide: NgxMediaService,
+        useValue: {
+          isDarkModeSignal: signal(false),
+          toggleClass: (e: ElementRef<HTMLElement>, n: string, v: boolean) => e.nativeElement.classList.toggle(n, v),
+        },
+      },
+      {
+        provide: TranslateService,
+        useValue: {
+          currentLang: 'en',
+          onLangChange: langChanges,
+          onDefaultLangChange: langChanges,
+          onFallbackLangChange: langChanges,
+          onTranslationChange: langChanges,
+          instant: (key: string, params?: Record<string, unknown>) =>
+            Object.entries(params ?? {}).reduce(
+              (text, [name, value]) => text.replaceAll(`{{${name}}}`, String(value)),
+              labels[key] ?? key
+            ),
+          get: (key: string, params?: Record<string, unknown>) =>
+            of(
+              Object.entries(params ?? {}).reduce(
+                (text, [name, value]) => text.replaceAll(`{{${name}}}`, String(value)),
+                labels[key] ?? key
+              )
+            ),
+        },
+      },
     ],
   });
   const fixture = TestBed.createComponent(DcfChatArtifactVersionFooterComponent);
@@ -38,11 +67,20 @@ function mount(inputs: Record<string, unknown> = {}): ComponentFixture<DcfChatAr
   fixture.detectChanges();
   return fixture;
 }
-function host(fixture: ComponentFixture<DcfChatArtifactVersionFooterComponent>): HTMLElement { return fixture.nativeElement as HTMLElement; }
-function buttons(fixture: ComponentFixture<DcfChatArtifactVersionFooterComponent>): HTMLButtonElement[] { return Array.from(host(fixture).querySelectorAll('ngx-decaf-button button')); }
+function host(fixture: ComponentFixture<DcfChatArtifactVersionFooterComponent>): HTMLElement {
+  return fixture.nativeElement as HTMLElement;
+}
+function buttons(fixture: ComponentFixture<DcfChatArtifactVersionFooterComponent>): HTMLButtonElement[] {
+  return Array.from(host(fixture).querySelectorAll('ngx-decaf-button button'));
+}
 function expectSlot(root: HTMLElement, classes: string, name: string): void {
   const tokens = classes.split(/\s+/).filter(Boolean);
-  expect(Array.from(root.querySelectorAll<HTMLElement>('*')).some((el) => tokens.every((token) => el.classList.contains(token))), name).toBe(true);
+  expect(
+    Array.from(root.querySelectorAll<HTMLElement>('*')).some((el) =>
+      tokens.every((token) => el.classList.contains(token))
+    ),
+    name
+  ).toBe(true);
 }
 
 describe('DcfChatArtifactVersionFooterComponent', () => {
@@ -50,7 +88,17 @@ describe('DcfChatArtifactVersionFooterComponent', () => {
 
   it('exposes the upstream inputs and outputs and the IDecafComponent members as signals', () => {
     const c = mount().componentInstance;
-    for (const key of ['currentVersion', 'totalVersions', 'versions', 'className', 'uid', 'locale', 'refreshing', 'enableDarkMode']) expect(isSignal(c[key as keyof typeof c])).toBe(true);
+    for (const key of [
+      'currentVersion',
+      'totalVersions',
+      'versions',
+      'className',
+      'uid',
+      'locale',
+      'refreshing',
+      'enableDarkMode',
+    ])
+      expect(isSignal(c[key as keyof typeof c])).toBe(true);
     expect(typeof c.versionChange.subscribe).toBe('function');
   });
   it('joins the theme root classes with the caller className in elementClass', () => {
@@ -60,7 +108,8 @@ describe('DcfChatArtifactVersionFooterComponent', () => {
   });
   it('renders every theme slot and every union key with its fallback', () => {
     const root = host(mount({ currentVersion: 2, versions }));
-    for (const key of ['root', 'button', 'icon', 'status', 'count', 'label'] as const) expectSlot(root, chatArtifactVersionFooterTheme[key], key);
+    for (const key of ['root', 'button', 'icon', 'status', 'count', 'label'] as const)
+      expectSlot(root, chatArtifactVersionFooterTheme[key], key);
     expect(root.querySelectorAll('ngx-decaf-button')).toHaveLength(2);
     expect(root.querySelectorAll('ngx-decaf-icon')).toHaveLength(2);
   });
@@ -74,10 +123,14 @@ describe('DcfChatArtifactVersionFooterComponent', () => {
   });
   it('receives the dark palette class and ignores it when enableDarkMode is false', () => {
     const fixture = mount();
-    const media = TestBed.inject(NgxMediaService) as unknown as { isDarkModeSignal: ReturnType<typeof signal<boolean>> };
-    media.isDarkModeSignal.set(true); fixture.detectChanges();
+    const media = TestBed.inject(NgxMediaService) as unknown as {
+      isDarkModeSignal: ReturnType<typeof signal<boolean>>;
+    };
+    media.isDarkModeSignal.set(true);
+    fixture.detectChanges();
     expect(host(fixture).classList.contains(AngularEngineKeys.DARK_PALETTE_CLASS)).toBe(true);
-    fixture.componentRef.setInput('enableDarkMode', false); fixture.detectChanges();
+    fixture.componentRef.setInput('enableDarkMode', false);
+    fixture.detectChanges();
     expect(host(fixture).classList.contains(AngularEngineKeys.DARK_PALETTE_CLASS)).toBe(false);
   });
   it('renders library components for every control and state', () => {
@@ -103,37 +156,52 @@ describe('DcfChatArtifactVersionFooterComponent', () => {
     const fixture = mount({ currentVersion: 2, totalVersions: 5 });
     expect(host(fixture).querySelector('footer')?.getAttribute('role')).toBe('navigation');
     expect(host(fixture).querySelector('footer')?.getAttribute('aria-label')).toBe('Artifact versions');
-    expect(host(fixture).querySelector('.dcf-agent-artifact-version-footer__count')?.textContent).toContain('Version 2 of 5');
+    expect(host(fixture).querySelector('.dcf-agent-artifact-version-footer__count')?.textContent).toContain(
+      'Version 2 of 5'
+    );
   });
   it('disables older navigation on the first version', () => {
     const [older, newer] = buttons(mount({ currentVersion: 1, totalVersions: 3 }));
-    expect(older.disabled).toBe(true); expect(newer.disabled).toBe(false);
-    expect(older.getAttribute('aria-label')).toBe('Older version'); expect(newer.getAttribute('aria-label')).toBe('Newer version');
+    expect(older.disabled).toBe(true);
+    expect(newer.disabled).toBe(false);
+    expect(older.getAttribute('aria-label')).toBe('Older version');
+    expect(newer.getAttribute('aria-label')).toBe('Newer version');
   });
   it('disables newer navigation on the latest version', () => {
     const [older, newer] = buttons(mount({ currentVersion: 3, totalVersions: 3 }));
-    expect(older.disabled).toBe(false); expect(newer.disabled).toBe(true);
+    expect(older.disabled).toBe(false);
+    expect(newer.disabled).toBe(true);
   });
   it('emits the older and newer versions', () => {
-    const fixture = mount({ currentVersion: 2, totalVersions: 3 }); const changes: number[] = [];
+    const fixture = mount({ currentVersion: 2, totalVersions: 3 });
+    const changes: number[] = [];
     fixture.componentInstance.versionChange.subscribe((version) => changes.push(version));
-    buttons(fixture)[0].click(); buttons(fixture)[1].click();
+    buttons(fixture)[0].click();
+    buttons(fixture)[1].click();
     expect(changes).toEqual([1, 3]);
   });
   it('does not emit when navigation is disabled', () => {
-    const fixture = mount({ currentVersion: 1, totalVersions: 1 }); const changes: number[] = [];
+    const fixture = mount({ currentVersion: 1, totalVersions: 1 });
+    const changes: number[] = [];
     fixture.componentInstance.versionChange.subscribe((version) => changes.push(version));
-    buttons(fixture)[0].click(); buttons(fixture)[1].click();
+    buttons(fixture)[0].click();
+    buttons(fixture)[1].click();
     expect(changes).toEqual([]);
   });
   it('clamps out-of-range versions to the available window', () => {
     const component = mount({ currentVersion: 9, totalVersions: 2 }).componentInstance;
-    expect(component.current()).toBe(2); expect(component.canGoOlder()).toBe(true); expect(component.canGoNewer()).toBe(false);
+    expect(component.current()).toBe(2);
+    expect(component.canGoOlder()).toBe(true);
+    expect(component.canGoNewer()).toBe(false);
   });
   it('derives the total and label from a version list', () => {
     const fixture = mount({ currentVersion: 2, versions });
     expect(fixture.componentInstance.total()).toBe(3);
-    expect(host(fixture).querySelector('.dcf-agent-artifact-version-footer__count')?.textContent).toContain('Version 2 of 3');
-    expect(host(fixture).querySelector('.dcf-agent-artifact-version-footer__label')?.textContent).toContain('Added totals');
+    expect(host(fixture).querySelector('.dcf-agent-artifact-version-footer__count')?.textContent).toContain(
+      'Version 2 of 3'
+    );
+    expect(host(fixture).querySelector('.dcf-agent-artifact-version-footer__label')?.textContent).toContain(
+      'Added totals'
+    );
   });
 });

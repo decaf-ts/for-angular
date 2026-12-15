@@ -1,12 +1,12 @@
-import { Injectable, inject } from "@angular/core";
-import { GENUI_CONFIG } from "./genui.config";
+import { Injectable, inject } from '@angular/core';
+import { GENUI_CONFIG } from './genui.config';
 
 /**
  * @description Lazily loaded rendering engines
  * @typedef {string} GenuiEngine
  * @memberOf module:gen-ui
  */
-export type GenuiEngine = "mermaid" | "echarts" | "three" | "maplibre";
+export type GenuiEngine = 'mermaid' | 'echarts' | 'three' | 'maplibre';
 
 interface EngineDescriptor {
   file: string;
@@ -14,10 +14,10 @@ interface EngineDescriptor {
 }
 
 const ENGINES: Record<GenuiEngine, EngineDescriptor> = {
-  mermaid: { file: "mermaid.js", global: "mermaid" },
-  echarts: { file: "echarts.js", global: "echarts" },
-  three: { file: "three.js", global: "THREE" },
-  maplibre: { file: "maplibre.js", global: "maplibregl" },
+  mermaid: { file: 'mermaid.js', global: 'mermaid' },
+  echarts: { file: 'echarts.js', global: 'echarts' },
+  three: { file: 'three.js', global: 'THREE' },
+  maplibre: { file: 'maplibre.js', global: 'maplibregl' },
 };
 
 const LOADED = new Map<GenuiEngine, Promise<unknown>>();
@@ -35,7 +35,7 @@ const LOADED = new Map<GenuiEngine, Promise<unknown>>();
  * const echarts = await loader.load("echarts");
  * ```
  */
-@Injectable({ providedIn: "root" })
+@Injectable({ providedIn: 'root' })
 export class GenuiAssetLoaderService {
   private readonly config = inject(GENUI_CONFIG);
 
@@ -62,19 +62,19 @@ export class GenuiAssetLoaderService {
   }
 
   private injectScript(descriptor: EngineDescriptor): Promise<void> {
-    if (typeof document === "undefined") {
-      return Promise.reject(new Error("GenUI engines require a browser document"));
+    if (typeof document === 'undefined') {
+      return Promise.reject(new Error('GenUI engines require a browser document'));
     }
     const id = `genui-engine-${descriptor.file}`;
     const found = document.getElementById(id);
     if (found !== null) return Promise.resolve();
     return new Promise<void>((resolve, reject) => {
-      const script = document.createElement("script");
+      const script = document.createElement('script');
       const revision = this.config.assetRevision;
       script.id = id;
       script.async = true;
       script.src = `${this.config.assetBaseUrl}/${descriptor.file}${
-        revision === undefined ? "" : `?rev=${encodeURIComponent(revision)}`
+        revision === undefined ? '' : `?rev=${encodeURIComponent(revision)}`
       }`;
       script.onload = () => resolve();
       script.onerror = () => reject(new Error(`Failed to load GenUI asset '${descriptor.file}'`));

@@ -4,10 +4,7 @@
  */
 import { GraphExecutionEventType } from '@decaf-ts/as-graph/shared';
 
-import type {
-  GraphEdgeExecutionStateMap,
-  GraphNodeExecutionStateMap,
-} from '../types';
+import type { GraphEdgeExecutionStateMap, GraphNodeExecutionStateMap } from '../types';
 import { GraphExecutionStateMapper } from './GraphExecutionStateMapper';
 
 describe('GraphExecutionStateMapper', () => {
@@ -35,11 +32,7 @@ describe('GraphExecutionStateMapper', () => {
   }
 
   it('maps node.started to running status', () => {
-    mapper.apply(
-      event(GraphExecutionEventType.NODE_STARTED, { nodeId: 'n1' }),
-      nodes,
-      edges
-    );
+    mapper.apply(event(GraphExecutionEventType.NODE_STARTED, { nodeId: 'n1' }), nodes, edges);
     expect(nodes['n1'].status).toBe('running');
     expect(nodes['n1'].startedAt).toBeDefined();
   });
@@ -72,27 +65,15 @@ describe('GraphExecutionStateMapper', () => {
   });
 
   it('maps node.cacheHit to cached status with fromCache flag', () => {
-    mapper.apply(
-      event(GraphExecutionEventType.NODE_CACHE_HIT, { nodeId: 'n1' }),
-      nodes,
-      edges
-    );
+    mapper.apply(event(GraphExecutionEventType.NODE_CACHE_HIT, { nodeId: 'n1' }), nodes, edges);
     expect(nodes['n1'].status).toBe('cached');
     expect(nodes['n1'].fromCache).toBe(true);
   });
 
   it('maps node.pinned and node.unpinned', () => {
-    mapper.apply(
-      event(GraphExecutionEventType.NODE_PINNED, { nodeId: 'n1' }),
-      nodes,
-      edges
-    );
+    mapper.apply(event(GraphExecutionEventType.NODE_PINNED, { nodeId: 'n1' }), nodes, edges);
     expect(nodes['n1'].pinned).toBe(true);
-    mapper.apply(
-      event(GraphExecutionEventType.NODE_UNPINNED, { nodeId: 'n1' }),
-      nodes,
-      edges
-    );
+    mapper.apply(event(GraphExecutionEventType.NODE_UNPINNED, { nodeId: 'n1' }), nodes, edges);
     expect(nodes['n1'].pinned).toBe(false);
   });
 
@@ -310,22 +291,14 @@ describe('GraphExecutionStateMapper', () => {
 
   describe('DECAF-48 node.skipped / node.cacheHit', () => {
     it('maps node.skipped to skipped status + visualState with finishedAt', () => {
-      mapper.apply(
-        event(GraphExecutionEventType.NODE_SKIPPED, { nodeId: 'n1' }),
-        nodes,
-        edges
-      );
+      mapper.apply(event(GraphExecutionEventType.NODE_SKIPPED, { nodeId: 'n1' }), nodes, edges);
       expect(nodes['n1'].status).toBe('skipped');
       expect(nodes['n1'].visualState).toBe('skipped');
       expect(nodes['n1'].finishedAt).toBeDefined();
     });
 
     it('maps node.cacheHit to cached status with succeeded visual state', () => {
-      mapper.apply(
-        event(GraphExecutionEventType.NODE_CACHE_HIT, { nodeId: 'n1' }),
-        nodes,
-        edges
-      );
+      mapper.apply(event(GraphExecutionEventType.NODE_CACHE_HIT, { nodeId: 'n1' }), nodes, edges);
       expect(nodes['n1'].status).toBe('cached');
       expect(nodes['n1'].visualState).toBe('succeeded');
       expect(nodes['n1'].fromCache).toBe(true);
@@ -385,11 +358,7 @@ describe('GraphExecutionStateMapper', () => {
     });
 
     it('fades nodes that never reached a terminal state', () => {
-      mapper.apply(
-        event(GraphExecutionEventType.WORKFLOW_FAILED),
-        nodes,
-        edges
-      );
+      mapper.apply(event(GraphExecutionEventType.WORKFLOW_FAILED), nodes, edges);
       expect(nodes['done'].status).toBe('succeeded');
       expect(nodes['running'].status).toBe('skipped');
       expect(nodes['blocked'].status).toBe('skipped');
@@ -397,42 +366,22 @@ describe('GraphExecutionStateMapper', () => {
     });
 
     it('fades edges that never reached a terminal state but keeps routed/succeeded edges', () => {
-      mapper.apply(
-        event(GraphExecutionEventType.WORKFLOW_FAILED),
-        nodes,
-        edges
-      );
+      mapper.apply(event(GraphExecutionEventType.WORKFLOW_FAILED), nodes, edges);
       expect(edges['routed'].status).toBe('succeeded');
       expect(edges['blocked'].status).toBe('skipped');
     });
 
     it('keeps cached and skipped nodes intact (terminal statuses)', () => {
-      mapper.apply(
-        event(GraphExecutionEventType.NODE_CACHE_HIT, { nodeId: 'cached' }),
-        nodes,
-        edges
-      );
-      mapper.apply(
-        event(GraphExecutionEventType.NODE_SKIPPED, { nodeId: 'wasSkipped' }),
-        nodes,
-        edges
-      );
-      mapper.apply(
-        event(GraphExecutionEventType.WORKFLOW_FAILED),
-        nodes,
-        edges
-      );
+      mapper.apply(event(GraphExecutionEventType.NODE_CACHE_HIT, { nodeId: 'cached' }), nodes, edges);
+      mapper.apply(event(GraphExecutionEventType.NODE_SKIPPED, { nodeId: 'wasSkipped' }), nodes, edges);
+      mapper.apply(event(GraphExecutionEventType.WORKFLOW_FAILED), nodes, edges);
       expect(nodes['cached'].status).toBe('cached');
       expect(nodes['wasSkipped'].status).toBe('skipped');
     });
   });
 
   it('preserves existing state across multiple events', () => {
-    mapper.apply(
-      event(GraphExecutionEventType.NODE_STARTED, { nodeId: 'n1' }),
-      nodes,
-      edges
-    );
+    mapper.apply(event(GraphExecutionEventType.NODE_STARTED, { nodeId: 'n1' }), nodes, edges);
     mapper.apply(
       event(GraphExecutionEventType.NODE_COMPLETED, {
         nodeId: 'n1',
@@ -447,11 +396,7 @@ describe('GraphExecutionStateMapper', () => {
   });
 
   it('ignores events without nodeId or edgeId', () => {
-    mapper.apply(
-      event(GraphExecutionEventType.WORKFLOW_STARTED),
-      nodes,
-      edges
-    );
+    mapper.apply(event(GraphExecutionEventType.WORKFLOW_STARTED), nodes, edges);
     expect(Object.keys(nodes)).toHaveLength(0);
     expect(Object.keys(edges)).toHaveLength(0);
   });

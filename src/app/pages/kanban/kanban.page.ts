@@ -5,7 +5,12 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { IonContent } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
-import { DcfKanbanBoardComponent, type KanbanConfig, type TaskMoveEvent, type TaskReorderEvent } from '../../../kanban/public-api';
+import {
+  DcfKanbanBoardComponent,
+  type KanbanConfig,
+  type TaskMoveEvent,
+  type TaskReorderEvent,
+} from '../../../kanban/public-api';
 import { DcfBadgeComponent } from '../../../lib/components/badge/badge.component';
 import { DcfButtonComponent } from '../../../lib/components/button/button.component';
 import { DcfCardComponent, DcfCardTitleComponent } from '../../../lib/components/card/card.component';
@@ -88,7 +93,10 @@ export class KanbanPage {
       const before = destination[destination.indexOf(nextTask) + 1];
       const insertionIndex = before
         ? remaining.indexOf(before)
-        : remaining.reduce((last, entry, position) => (entry.status === column ? position + 1 : last), remaining.length);
+        : remaining.reduce(
+            (last, entry, position) => (entry.status === column ? position + 1 : last),
+            remaining.length
+          );
       remaining.splice(insertionIndex, 0, nextTask);
       return remaining;
     });

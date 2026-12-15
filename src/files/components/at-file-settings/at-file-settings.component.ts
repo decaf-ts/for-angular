@@ -1,30 +1,11 @@
-import {
-  Component,
-  OnInit,
-  computed,
-  inject,
-  input,
-  signal,
-} from "@angular/core";
-import { TranslateService } from "@ngx-translate/core";
-import { AgentTranslateFallbackPipe } from "@decaf-ts/for-angular/agent";
-import { AtFileService } from "../../services/AtFileService.js";
-import type {
-  AtFileIgnoreRule,
-  AtFileIgnoreRuleInput,
-  AtFileSettings,
-  AtFileSettingsScope,
-} from "../../types.js";
-import {
-  ignoreRuleKey,
-  toIgnoreRule,
-} from "../../utils.js";
+import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
+import { TranslateService } from '@ngx-translate/core';
+import { AgentTranslateFallbackPipe } from '@decaf-ts/for-angular/agent';
+import { AtFileService } from '../../services/AtFileService.js';
+import type { AtFileIgnoreRule, AtFileIgnoreRuleInput, AtFileSettings, AtFileSettingsScope } from '../../types.js';
+import { ignoreRuleKey, toIgnoreRule } from '../../utils.js';
 
-const DEFAULT_IGNORE_FILES: readonly AtFileIgnoreRuleInput[] = [
-  "desktop.ini",
-  "Thumbs.db",
-  ".DS_Store",
-];
+const DEFAULT_IGNORE_FILES: readonly AtFileIgnoreRuleInput[] = ['desktop.ini', 'Thumbs.db', '.DS_Store'];
 
 /**
  * @description Settings section for workspace file mentions
@@ -43,15 +24,15 @@ const DEFAULT_IGNORE_FILES: readonly AtFileIgnoreRuleInput[] = [
  * ```
  */
 @Component({
-  selector: "ngx-decaf-at-file-settings",
-  templateUrl: "./at-file-settings.component.html",
-  styleUrls: ["./at-file-settings.component.scss"],
+  selector: 'ngx-decaf-at-file-settings',
+  templateUrl: './at-file-settings.component.html',
+  styleUrls: ['./at-file-settings.component.scss'],
   imports: [AgentTranslateFallbackPipe],
   standalone: true,
 })
 export class AtFileSettingsComponent implements OnInit {
   /** Workspace root whose scoped rules can be edited; empty hides that scope. */
-  readonly workspace = input<string>("");
+  readonly workspace = input<string>('');
 
   private readonly service = inject(AtFileService);
   private readonly translate = inject(TranslateService, { optional: true });
@@ -66,19 +47,17 @@ export class AtFileSettingsComponent implements OnInit {
    */
   private message(key: string, fallback: string): string {
     const translated = this.translate?.instant(key);
-    return typeof translated === "string" && translated !== key && translated.length > 0
-      ? translated
-      : fallback;
+    return typeof translated === 'string' && translated !== key && translated.length > 0 ? translated : fallback;
   }
 
   /** Resolved settings, or `null` before the first load. */
   readonly settings = signal<AtFileSettings | null>(null);
   /** Scope currently being edited. */
-  readonly scope = signal<AtFileSettingsScope>("global");
+  readonly scope = signal<AtFileSettingsScope>('global');
   /** Rule type for the next filter. */
-  readonly mode = signal<"exact" | "regex">("exact");
+  readonly mode = signal<'exact' | 'regex'>('exact');
   /** Pattern being typed for the next filter. */
-  readonly pattern = signal("");
+  readonly pattern = signal('');
   /** Whether the next filter is case-sensitive. */
   readonly caseSensitive = signal(false);
   /** Whether a settings update is in flight. */
@@ -91,10 +70,8 @@ export class AtFileSettingsComponent implements OnInit {
     const settings = this.settings();
     if (!settings) return [];
     const source =
-      this.scope() === "workspace"
-        ? settings.workspaceIgnoreFiles.find(
-            (entry) => entry.workspace === this.workspace()
-          )?.ignoreFiles ?? []
+      this.scope() === 'workspace'
+        ? (settings.workspaceIgnoreFiles.find((entry) => entry.workspace === this.workspace())?.ignoreFiles ?? [])
         : settings.ignoreFiles;
     return source.map(toIgnoreRule);
   });
@@ -127,7 +104,7 @@ export class AtFileSettingsComponent implements OnInit {
    * @returns {void}
    */
   setMode(value: string): void {
-    if (value === "exact" || value === "regex") this.mode.set(value);
+    if (value === 'exact' || value === 'regex') this.mode.set(value);
   }
 
   /**
@@ -137,7 +114,7 @@ export class AtFileSettingsComponent implements OnInit {
    * @returns {void}
    */
   setScope(scope: AtFileSettingsScope): void {
-    if (scope === "workspace" && !this.canUseWorkspace()) return;
+    if (scope === 'workspace' && !this.canUseWorkspace()) return;
     this.scope.set(scope);
   }
 
@@ -147,7 +124,7 @@ export class AtFileSettingsComponent implements OnInit {
    * @returns {void}
    */
   toggleEnabled(enabled: boolean): void {
-    this.save({ field: "enabled", value: enabled });
+    this.save({ field: 'enabled', value: enabled });
   }
 
   /**
@@ -156,7 +133,7 @@ export class AtFileSettingsComponent implements OnInit {
    * @returns {void}
    */
   togglePastedMentions(enabled: boolean): void {
-    this.save({ field: "ignorePastedMentions", value: enabled });
+    this.save({ field: 'ignorePastedMentions', value: enabled });
   }
 
   /**
@@ -169,25 +146,19 @@ export class AtFileSettingsComponent implements OnInit {
    */
   addRule(): void {
     const pattern = this.pattern().trim();
-    if (pattern === "") return;
-    if (this.mode() === "regex") {
+    if (pattern === '') return;
+    if (this.mode() === 'regex') {
       try {
-        new RegExp(pattern, this.caseSensitive() ? "" : "i");
+        new RegExp(pattern, this.caseSensitive() ? '' : 'i');
       } catch {
         this.error.set(
-          this.message(
-            "at.file.settings.error.regex",
-            "Invalid regular expression. Check the pattern and try again."
-          )
+          this.message('at.file.settings.error.regex', 'Invalid regular expression. Check the pattern and try again.')
         );
         return;
       }
     } else if (/[\\/]/u.test(pattern)) {
       this.error.set(
-        this.message(
-          "at.file.settings.error.pathSeparator",
-          "A file name filter cannot contain a path separator."
-        )
+        this.message('at.file.settings.error.pathSeparator', 'A file name filter cannot contain a path separator.')
       );
       return;
     }
@@ -198,16 +169,11 @@ export class AtFileSettingsComponent implements OnInit {
     };
     const existing = this.rules().map(ignoreRuleKey);
     if (existing.includes(ignoreRuleKey(next))) {
-      this.error.set(
-        this.message(
-          "at.file.settings.error.duplicate",
-          "This filter already exists."
-        )
-      );
+      this.error.set(this.message('at.file.settings.error.duplicate', 'This filter already exists.'));
       return;
     }
     this.saveRules([...this.rules(), next]);
-    this.pattern.set("");
+    this.pattern.set('');
     this.error.set(null);
   }
 
@@ -238,30 +204,26 @@ export class AtFileSettingsComponent implements OnInit {
   }
 
   private saveRules(rules: readonly AtFileIgnoreRuleInput[]): void {
-    if (this.scope() === "workspace") {
+    if (this.scope() === 'workspace') {
       this.saveWorkspaceRules(rules);
     } else {
-      this.save({ field: "ignoreFiles", value: [...rules] });
+      this.save({ field: 'ignoreFiles', value: [...rules] });
     }
   }
 
-  private saveWorkspaceRules(
-    rules: readonly AtFileIgnoreRuleInput[]
-  ): void {
+  private saveWorkspaceRules(rules: readonly AtFileIgnoreRuleInput[]): void {
     const workspace = this.workspace();
-    if (workspace === "") return;
+    if (workspace === '') return;
     const settings = this.settings();
     if (!settings) return;
-    const rest = settings.workspaceIgnoreFiles.filter(
-      (entry) => entry.workspace !== workspace
-    );
+    const rest = settings.workspaceIgnoreFiles.filter((entry) => entry.workspace !== workspace);
     this.save({
-      field: "workspaceIgnoreFiles",
+      field: 'workspaceIgnoreFiles',
       value: [...rest, { workspace, ignoreFiles: [...rules] }],
     });
   }
 
-  private save(update: Parameters<AtFileService["updateSettings"]>[0]): void {
+  private save(update: Parameters<AtFileService['updateSettings']>[0]): void {
     this.saving.set(true);
     this.error.set(null);
     this.service.updateSettings(update).subscribe({

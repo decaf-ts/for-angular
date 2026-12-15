@@ -1,6 +1,6 @@
-import { HttpClient, HttpParams } from "@angular/common/http";
-import { Injectable, InjectionToken, inject } from "@angular/core";
-import { Observable } from "rxjs";
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable, InjectionToken, inject } from '@angular/core';
+import { Observable } from 'rxjs';
 import type {
   AddAgentHierarchyNodeRequest,
   AgentHierarchyView,
@@ -64,7 +64,7 @@ import type {
   WorkspaceFileText,
   WorkspacePickerListing,
   WorkspaceView,
-} from "./types";
+} from './types';
 import type {
   HarnessCostRow,
   HarnessProviderConnectionTestResult,
@@ -73,7 +73,7 @@ import type {
   HarnessProviderUpdateRequest,
   HarnessProviderView,
   HarnessProviderWriteRequest,
-} from "../ai/types";
+} from '../ai/types';
 import type {
   HarnessMemoryApplyRequest,
   HarnessMemoryDiscoveryLink,
@@ -84,7 +84,7 @@ import type {
   HarnessMemorySkillSettings,
   HarnessMemorySkillSettingsUpdate,
   HarnessMemorySkillView,
-} from "../memory/harness-memory.types";
+} from '../memory/harness-memory.types';
 import type {
   EvalCaseResultView,
   EvalCaseView,
@@ -93,8 +93,8 @@ import type {
   EvalRunView,
   EvalSuiteView,
   EvalVariantResult,
-} from "../evals/types";
-import { readSseStream } from "./sse";
+} from '../evals/types';
+import { readSseStream } from './sse';
 
 /**
  * @description Result of validating an unsaved workflow document.
@@ -108,7 +108,7 @@ export interface WorkflowValidationResponse {
   valid: boolean;
   issues: WorkflowValidationIssue[];
   order: string[];
-  badge: "deterministic" | "llm" | "mixed";
+  badge: 'deterministic' | 'llm' | 'mixed';
 }
 
 /**
@@ -119,25 +119,16 @@ export interface WorkflowValidationResponse {
  * @const HARNESS_UI_API_BASE
  * @memberOf module:for-angular/harness-ui/api
  */
-export const HARNESS_UI_API_BASE = new InjectionToken<string>(
-  "HARNESS_UI_API_BASE",
-  {
-    providedIn: "root",
-    factory: () => {
-      const configured = (globalThis as Record<string, unknown>)[
-        "HARNESS_API_BASE_URL"
-      ];
-      return typeof configured === "string"
-        ? configured.replace(/\/+$/, "")
-        : "";
-    },
-  }
-);
+export const HARNESS_UI_API_BASE = new InjectionToken<string>('HARNESS_UI_API_BASE', {
+  providedIn: 'root',
+  factory: () => {
+    const configured = (globalThis as Record<string, unknown>)['HARNESS_API_BASE_URL'];
+    return typeof configured === 'string' ? configured.replace(/\/+$/, '') : '';
+  },
+});
 
 function withParam(params: HttpParams, key: string, value?: string | null): HttpParams {
-  return value === undefined || value === null || value === ""
-    ? params
-    : params.set(key, value);
+  return value === undefined || value === null || value === '' ? params : params.set(key, value);
 }
 
 /**
@@ -170,24 +161,24 @@ export interface WorkflowRunStreamOptions {
  * @class HarnessUiApi
  * @category Harness UI
  */
-@Injectable({ providedIn: "root" })
+@Injectable({ providedIn: 'root' })
 export class HarnessUiApi {
   private readonly http = inject(HttpClient);
   private readonly base = inject(HARNESS_UI_API_BASE);
 
   private url(path: string): string {
-    const root = this.base.replace(/\/+$/, "");
+    const root = this.base.replace(/\/+$/, '');
     return `${root}${path}`;
   }
 
   board(projectId?: string | null): Observable<BoardView> {
-    return this.http.get<BoardView>(this.url("/board"), {
-      params: withParam(new HttpParams(), "projectId", projectId),
+    return this.http.get<BoardView>(this.url('/board'), {
+      params: withParam(new HttpParams(), 'projectId', projectId),
     });
   }
 
   boardSources(): Observable<BoardSourceDescriptor[]> {
-    return this.http.get<BoardSourceDescriptor[]>(this.url("/board/sources"));
+    return this.http.get<BoardSourceDescriptor[]>(this.url('/board/sources'));
   }
 
   /**
@@ -208,21 +199,23 @@ export class HarnessUiApi {
     return this.http.post<BoardIntakeResult>(
       this.url(`/board/intake/${encodeURIComponent(sourceId)}`),
       {},
-      { params: withParam(new HttpParams(), "projectId", projectId) }
+      { params: withParam(new HttpParams(), 'projectId', projectId) }
     );
   }
 
-  tasks(query: { status?: string; projectId?: string; parentId?: string; source?: string } = {}): Observable<TaskView[]> {
+  tasks(
+    query: { status?: string; projectId?: string; parentId?: string; source?: string } = {}
+  ): Observable<TaskView[]> {
     let params = new HttpParams();
-    params = withParam(params, "status", query.status);
-    params = withParam(params, "projectId", query.projectId);
-    params = withParam(params, "parentId", query.parentId);
-    params = withParam(params, "source", query.source);
-    return this.http.get<TaskView[]>(this.url("/tasks"), { params });
+    params = withParam(params, 'status', query.status);
+    params = withParam(params, 'projectId', query.projectId);
+    params = withParam(params, 'parentId', query.parentId);
+    params = withParam(params, 'source', query.source);
+    return this.http.get<TaskView[]>(this.url('/tasks'), { params });
   }
 
   createTask(body: CreateTaskRequest): Observable<TaskView> {
-    return this.http.post<TaskView>(this.url("/tasks"), body);
+    return this.http.post<TaskView>(this.url('/tasks'), body);
   }
 
   updateTask(id: string, body: UpdateTaskRequest): Observable<TaskView> {
@@ -230,10 +223,7 @@ export class HarnessUiApi {
   }
 
   transitionTask(id: string, status: TaskStatus): Observable<TaskView> {
-    return this.http.post<TaskView>(
-      this.url(`/tasks/${encodeURIComponent(id)}/transition`),
-      { status }
-    );
+    return this.http.post<TaskView>(this.url(`/tasks/${encodeURIComponent(id)}/transition`), { status });
   }
 
   /**
@@ -244,9 +234,7 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   taskRoute(id: string): Observable<TaskRouteCurrentView> {
-    return this.http.get<TaskRouteCurrentView>(
-      this.url(`/tasks/${encodeURIComponent(id)}/route`)
-    );
+    return this.http.get<TaskRouteCurrentView>(this.url(`/tasks/${encodeURIComponent(id)}/route`));
   }
 
   /**
@@ -258,10 +246,7 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   routeTask(id: string, body: RouteTaskRequest): Observable<TaskRouteView> {
-    return this.http.post<TaskRouteView>(
-      this.url(`/tasks/${encodeURIComponent(id)}/route`),
-      body
-    );
+    return this.http.post<TaskRouteView>(this.url(`/tasks/${encodeURIComponent(id)}/route`), body);
   }
 
   /**
@@ -272,9 +257,7 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   unrouteTask(id: string): Observable<TaskView> {
-    return this.http.delete<TaskView>(
-      this.url(`/tasks/${encodeURIComponent(id)}/route`)
-    );
+    return this.http.delete<TaskView>(this.url(`/tasks/${encodeURIComponent(id)}/route`));
   }
 
   /**
@@ -284,7 +267,7 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   commands(): Observable<CommandDescriptor[]> {
-    return this.http.get<CommandDescriptor[]>(this.url("/commands"));
+    return this.http.get<CommandDescriptor[]>(this.url('/commands'));
   }
 
   /**
@@ -295,53 +278,39 @@ export class HarnessUiApi {
    * @method
    * @memberOf HarnessUiApi
    */
-  dispatchCommand(
-    id: string,
-    body: CommandDispatchRequest = {}
-  ): Observable<CommandDispatchResult> {
-    return this.http.post<CommandDispatchResult>(
-      this.url(`/commands/${encodeURIComponent(id)}/dispatch`),
-      body
-    );
+  dispatchCommand(id: string, body: CommandDispatchRequest = {}): Observable<CommandDispatchResult> {
+    return this.http.post<CommandDispatchResult>(this.url(`/commands/${encodeURIComponent(id)}/dispatch`), body);
   }
 
   decomposeTask(
     id: string,
-    items: { title: string; description?: string; priority?: CreateTaskRequest["priority"]; assignee?: string }[]
+    items: { title: string; description?: string; priority?: CreateTaskRequest['priority']; assignee?: string }[]
   ): Observable<TaskView[]> {
-    return this.http.post<TaskView[]>(
-      this.url(`/tasks/${encodeURIComponent(id)}/decompose`),
-      { items }
-    );
+    return this.http.post<TaskView[]>(this.url(`/tasks/${encodeURIComponent(id)}/decompose`), { items });
   }
 
   taskDependencies(id: string): Observable<TaskView[]> {
-    return this.http.get<TaskView[]>(
-      this.url(`/tasks/${encodeURIComponent(id)}/dependencies`)
-    );
+    return this.http.get<TaskView[]>(this.url(`/tasks/${encodeURIComponent(id)}/dependencies`));
   }
 
   setTaskDependencies(id: string, dependsOnTaskIds: string[]): Observable<TaskView[]> {
-    return this.http.post<TaskView[]>(
-      this.url(`/tasks/${encodeURIComponent(id)}/dependencies`),
-      { dependsOnTaskIds }
-    );
+    return this.http.post<TaskView[]>(this.url(`/tasks/${encodeURIComponent(id)}/dependencies`), { dependsOnTaskIds });
   }
 
   graph(projectId?: string | null): Observable<TaskGraphView> {
-    return this.http.get<TaskGraphView>(this.url("/graph"), {
-      params: withParam(new HttpParams(), "projectId", projectId),
+    return this.http.get<TaskGraphView>(this.url('/graph'), {
+      params: withParam(new HttpParams(), 'projectId', projectId),
     });
   }
 
-  validateGraph(edges: Pick<TaskGraphEdge, "from" | "to">[]): Observable<CycleReport> {
-    return this.http.post<CycleReport>(this.url("/graph/validate"), {
+  validateGraph(edges: Pick<TaskGraphEdge, 'from' | 'to'>[]): Observable<CycleReport> {
+    return this.http.post<CycleReport>(this.url('/graph/validate'), {
       edges: edges.map((edge) => ({ from: edge.from, to: edge.to })),
     });
   }
 
   projects(): Observable<ProjectView[]> {
-    return this.http.get<ProjectView[]>(this.url("/projects"));
+    return this.http.get<ProjectView[]>(this.url('/projects'));
   }
 
   project(id: string): Observable<ProjectView> {
@@ -349,18 +318,15 @@ export class HarnessUiApi {
   }
 
   createProject(body: CreateProjectRequest): Observable<ProjectView> {
-    return this.http.post<ProjectView>(this.url("/projects"), body);
+    return this.http.post<ProjectView>(this.url('/projects'), body);
   }
 
   updateProject(id: string, body: UpdateProjectRequest): Observable<ProjectView> {
-    return this.http.patch<ProjectView>(
-      this.url(`/projects/${encodeURIComponent(id)}`),
-      body
-    );
+    return this.http.patch<ProjectView>(this.url(`/projects/${encodeURIComponent(id)}`), body);
   }
 
   workspaces(): Observable<WorkspaceView[]> {
-    return this.http.get<WorkspaceView[]>(this.url("/workspaces"));
+    return this.http.get<WorkspaceView[]>(this.url('/workspaces'));
   }
 
   /**
@@ -374,7 +340,7 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   createWorkspace(body: CreateWorkspaceRequest): Observable<WorkspaceCreateValue> {
-    return this.http.post<WorkspaceCreateValue>(this.url("/workspaces"), body);
+    return this.http.post<WorkspaceCreateValue>(this.url('/workspaces'), body);
   }
 
   /**
@@ -387,11 +353,8 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   workspacePickerList(path?: string): Observable<WorkspacePickerListing> {
-    const params = withParam(new HttpParams(), "path", path);
-    return this.http.get<WorkspacePickerListing>(
-      this.url("/workspaces/picker/list"),
-      { params }
-    );
+    const params = withParam(new HttpParams(), 'path', path);
+    return this.http.get<WorkspacePickerListing>(this.url('/workspaces/picker/list'), { params });
   }
 
   /**
@@ -405,9 +368,13 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   workspacePickerCreate(path: string, name: string): Observable<string> {
-    return this.http.post(this.url("/workspaces/picker/create"), { path, name }, {
-      responseType: "text",
-    });
+    return this.http.post(
+      this.url('/workspaces/picker/create'),
+      { path, name },
+      {
+        responseType: 'text',
+      }
+    );
   }
 
   /**
@@ -421,15 +388,11 @@ export class HarnessUiApi {
    * @method
    * @memberOf HarnessUiApi
    */
-  workspaceFileMeta(
-    workspaceId: string,
-    query: { path?: string } = {}
-  ): Observable<WorkspaceFileMeta> {
-    const params = withParam(new HttpParams(), "path", query.path);
-    return this.http.get<WorkspaceFileMeta>(
-      this.url(`/workspaces/${encodeURIComponent(workspaceId)}/files/meta`),
-      { params }
-    );
+  workspaceFileMeta(workspaceId: string, query: { path?: string } = {}): Observable<WorkspaceFileMeta> {
+    const params = withParam(new HttpParams(), 'path', query.path);
+    return this.http.get<WorkspaceFileMeta>(this.url(`/workspaces/${encodeURIComponent(workspaceId)}/files/meta`), {
+      params,
+    });
   }
 
   /**
@@ -444,11 +407,11 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   workspaceFileBlob(workspaceId: string, path: string): Observable<Blob> {
-    const params = withParam(new HttpParams(), "path", path);
-    return this.http.get(
-      this.url(`/workspaces/${encodeURIComponent(workspaceId)}/files/raw`),
-      { params, responseType: "blob" }
-    );
+    const params = withParam(new HttpParams(), 'path', path);
+    return this.http.get(this.url(`/workspaces/${encodeURIComponent(workspaceId)}/files/raw`), {
+      params,
+      responseType: 'blob',
+    });
   }
 
   workspaceFiles(
@@ -456,9 +419,9 @@ export class HarnessUiApi {
     query: { path?: string; depth?: number } = {}
   ): Observable<WorkspaceDirectoryResult> {
     let params = new HttpParams();
-    params = withParam(params, "path", query.path);
+    params = withParam(params, 'path', query.path);
     if (query.depth !== undefined) {
-      params = params.set("depth", String(query.depth));
+      params = params.set('depth', String(query.depth));
     }
     return this.http.get<WorkspaceDirectoryResult>(
       this.url(`/workspaces/${encodeURIComponent(workspaceId)}/files/list`),
@@ -471,17 +434,16 @@ export class HarnessUiApi {
     query: { path?: string; offset?: number; limit?: number } = {}
   ): Observable<WorkspaceFileText> {
     let params = new HttpParams();
-    params = withParam(params, "path", query.path);
+    params = withParam(params, 'path', query.path);
     if (query.offset !== undefined) {
-      params = params.set("offset", String(query.offset));
+      params = params.set('offset', String(query.offset));
     }
     if (query.limit !== undefined) {
-      params = params.set("limit", String(query.limit));
+      params = params.set('limit', String(query.limit));
     }
-    return this.http.get<WorkspaceFileText>(
-      this.url(`/workspaces/${encodeURIComponent(workspaceId)}/files/read`),
-      { params }
-    );
+    return this.http.get<WorkspaceFileText>(this.url(`/workspaces/${encodeURIComponent(workspaceId)}/files/read`), {
+      params,
+    });
   }
 
   /**
@@ -516,9 +478,7 @@ export class HarnessUiApi {
    * @method
    * @memberOf HarnessUiApi
    */
-  unarchiveWorkspaceSession(
-    sessionId: string
-  ): Observable<WorkspaceArchiveValue> {
+  unarchiveWorkspaceSession(sessionId: string): Observable<WorkspaceArchiveValue> {
     return this.http.post<WorkspaceArchiveValue>(
       this.url(`/workspaces/sessions/${encodeURIComponent(sessionId)}/unarchive`),
       {}
@@ -538,15 +498,11 @@ export class HarnessUiApi {
    * @method
    * @memberOf HarnessUiApi
    */
-  assignProjectWorkspace(
-    projectId: string,
-    workspaceId: string,
-    reassign = false
-  ): Observable<ProjectView> {
-    return this.http.put<ProjectView>(
-      this.url(`/projects/${encodeURIComponent(projectId)}/workspaces`),
-      { workspaceId, reassign }
-    );
+  assignProjectWorkspace(projectId: string, workspaceId: string, reassign = false): Observable<ProjectView> {
+    return this.http.put<ProjectView>(this.url(`/projects/${encodeURIComponent(projectId)}/workspaces`), {
+      workspaceId,
+      reassign,
+    });
   }
 
   /**
@@ -557,9 +513,7 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   clearProjectWorkspace(projectId: string): Observable<ProjectView> {
-    return this.http.delete<ProjectView>(
-      this.url(`/projects/${encodeURIComponent(projectId)}/workspaces`)
-    );
+    return this.http.delete<ProjectView>(this.url(`/projects/${encodeURIComponent(projectId)}/workspaces`));
   }
 
   /**
@@ -570,9 +524,7 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   workspaceProjects(workspaceId: string): Observable<ProjectView[]> {
-    return this.http.get<ProjectView[]>(
-      this.url(`/workspaces/${encodeURIComponent(workspaceId)}/projects`)
-    );
+    return this.http.get<ProjectView[]>(this.url(`/workspaces/${encodeURIComponent(workspaceId)}/projects`));
   }
 
   /**
@@ -584,15 +536,11 @@ export class HarnessUiApi {
    * @method
    * @memberOf HarnessUiApi
    */
-  assignWorkspaceProject(
-    workspaceId: string,
-    projectId: string,
-    reassign = false
-  ): Observable<ProjectView> {
-    return this.http.post<ProjectView>(
-      this.url(`/workspaces/${encodeURIComponent(workspaceId)}/projects`),
-      { projectId, reassign }
-    );
+  assignWorkspaceProject(workspaceId: string, projectId: string, reassign = false): Observable<ProjectView> {
+    return this.http.post<ProjectView>(this.url(`/workspaces/${encodeURIComponent(workspaceId)}/projects`), {
+      projectId,
+      reassign,
+    });
   }
 
   /**
@@ -603,21 +551,13 @@ export class HarnessUiApi {
    * @method
    * @memberOf HarnessUiApi
    */
-  unassignWorkspaceProject(
-    workspaceId: string,
-    projectId: string
-  ): Observable<ProjectView> {
+  unassignWorkspaceProject(workspaceId: string, projectId: string): Observable<ProjectView> {
     return this.http.delete<ProjectView>(
-      this.url(
-        `/workspaces/${encodeURIComponent(workspaceId)}/projects/${encodeURIComponent(projectId)}`
-      )
+      this.url(`/workspaces/${encodeURIComponent(workspaceId)}/projects/${encodeURIComponent(projectId)}`)
     );
   }
 
-  private bindingPath(
-    resource: "credentials" | "integrations",
-    scope: BindingScopeSelector
-  ): string {
+  private bindingPath(resource: 'credentials' | 'integrations', scope: BindingScopeSelector): string {
     if (scope.projectId) {
       return `/projects/${encodeURIComponent(scope.projectId)}/${resource}`;
     }
@@ -635,8 +575,8 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   credentials(scope: BindingScopeSelector = {}): Observable<CredentialBindingView[]> {
-    return this.http.get<CredentialBindingView[]>(this.url(this.bindingPath("credentials", scope)), {
-      params: withParam(new HttpParams(), "organizationId", scope.organizationId),
+    return this.http.get<CredentialBindingView[]>(this.url(this.bindingPath('credentials', scope)), {
+      params: withParam(new HttpParams(), 'organizationId', scope.organizationId),
     });
   }
 
@@ -653,7 +593,7 @@ export class HarnessUiApi {
     body: CreateCredentialBindingRequest
   ): Observable<CredentialBindingView> {
     return this.http.post<CredentialBindingView>(
-      this.url(this.bindingPath("credentials", scope)),
+      this.url(this.bindingPath('credentials', scope)),
       scope.organizationId ? { ...body, organizationId: scope.organizationId } : body
     );
   }
@@ -672,11 +612,9 @@ export class HarnessUiApi {
     body: UpdateCredentialBindingRequest,
     organizationId?: string
   ): Observable<CredentialBindingView> {
-    return this.http.patch<CredentialBindingView>(
-      this.url(`/credentials/${encodeURIComponent(id)}`),
-      body,
-      { params: withParam(new HttpParams(), "organizationId", organizationId) }
-    );
+    return this.http.patch<CredentialBindingView>(this.url(`/credentials/${encodeURIComponent(id)}`), body, {
+      params: withParam(new HttpParams(), 'organizationId', organizationId),
+    });
   }
 
   /**
@@ -688,10 +626,9 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   deleteCredential(id: string, organizationId?: string): Observable<{ deleted: true }> {
-    return this.http.delete<{ deleted: true }>(
-      this.url(`/credentials/${encodeURIComponent(id)}`),
-      { params: withParam(new HttpParams(), "organizationId", organizationId) }
-    );
+    return this.http.delete<{ deleted: true }>(this.url(`/credentials/${encodeURIComponent(id)}`), {
+      params: withParam(new HttpParams(), 'organizationId', organizationId),
+    });
   }
 
   /**
@@ -702,10 +639,7 @@ export class HarnessUiApi {
    * @method
    * @memberOf HarnessUiApi
    */
-  effectiveCredential(
-    scope: BindingScopeSelector,
-    key: string
-  ): Observable<EffectiveCredentialBinding> {
+  effectiveCredential(scope: BindingScopeSelector, key: string): Observable<EffectiveCredentialBinding> {
     return this.http.get<EffectiveCredentialBinding>(
       this.url(`/scoping/effective/credential/${encodeURIComponent(key)}`),
       {
@@ -722,8 +656,8 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   integrations(scope: BindingScopeSelector = {}): Observable<IntegrationBindingView[]> {
-    return this.http.get<IntegrationBindingView[]>(this.url(this.bindingPath("integrations", scope)), {
-      params: withParam(new HttpParams(), "organizationId", scope.organizationId),
+    return this.http.get<IntegrationBindingView[]>(this.url(this.bindingPath('integrations', scope)), {
+      params: withParam(new HttpParams(), 'organizationId', scope.organizationId),
     });
   }
 
@@ -740,7 +674,7 @@ export class HarnessUiApi {
     body: CreateIntegrationBindingRequest
   ): Observable<IntegrationBindingView> {
     return this.http.post<IntegrationBindingView>(
-      this.url(this.bindingPath("integrations", scope)),
+      this.url(this.bindingPath('integrations', scope)),
       scope.organizationId ? { ...body, organizationId: scope.organizationId } : body
     );
   }
@@ -759,11 +693,9 @@ export class HarnessUiApi {
     body: UpdateIntegrationBindingRequest,
     organizationId?: string
   ): Observable<IntegrationBindingView> {
-    return this.http.patch<IntegrationBindingView>(
-      this.url(`/integrations/${encodeURIComponent(id)}`),
-      body,
-      { params: withParam(new HttpParams(), "organizationId", organizationId) }
-    );
+    return this.http.patch<IntegrationBindingView>(this.url(`/integrations/${encodeURIComponent(id)}`), body, {
+      params: withParam(new HttpParams(), 'organizationId', organizationId),
+    });
   }
 
   /**
@@ -775,10 +707,9 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   deleteIntegration(id: string, organizationId?: string): Observable<{ deleted: true }> {
-    return this.http.delete<{ deleted: true }>(
-      this.url(`/integrations/${encodeURIComponent(id)}`),
-      { params: withParam(new HttpParams(), "organizationId", organizationId) }
-    );
+    return this.http.delete<{ deleted: true }>(this.url(`/integrations/${encodeURIComponent(id)}`), {
+      params: withParam(new HttpParams(), 'organizationId', organizationId),
+    });
   }
 
   /**
@@ -789,10 +720,7 @@ export class HarnessUiApi {
    * @method
    * @memberOf HarnessUiApi
    */
-  effectiveIntegration(
-    scope: BindingScopeSelector,
-    provider: string
-  ): Observable<EffectiveIntegrationBinding> {
+  effectiveIntegration(scope: BindingScopeSelector, provider: string): Observable<EffectiveIntegrationBinding> {
     return this.http.get<EffectiveIntegrationBinding>(
       this.url(`/scoping/effective/integration/${encodeURIComponent(provider)}`),
       { params: this.scopeParams(scope) }
@@ -801,9 +729,9 @@ export class HarnessUiApi {
 
   private scopeParams(scope: BindingScopeSelector): HttpParams {
     let params = new HttpParams();
-    params = withParam(params, "organizationId", scope.organizationId);
-    params = withParam(params, "projectId", scope.projectId);
-    params = withParam(params, "workspaceId", scope.workspaceId);
+    params = withParam(params, 'organizationId', scope.organizationId);
+    params = withParam(params, 'projectId', scope.projectId);
+    params = withParam(params, 'workspaceId', scope.workspaceId);
     return params;
   }
 
@@ -814,7 +742,7 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   agents(): Observable<AgentProfileView[]> {
-    return this.http.get<AgentProfileView[]>(this.url("/agents"));
+    return this.http.get<AgentProfileView[]>(this.url('/agents'));
   }
 
   /**
@@ -824,9 +752,7 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   agent(id: string): Observable<AgentProfileView> {
-    return this.http.get<AgentProfileView>(
-      this.url(`/agents/${encodeURIComponent(id)}`)
-    );
+    return this.http.get<AgentProfileView>(this.url(`/agents/${encodeURIComponent(id)}`));
   }
 
   /**
@@ -836,7 +762,7 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   createAgent(body: AgentProfileRequest): Observable<AgentProfileView> {
-    return this.http.post<AgentProfileView>(this.url("/agents"), body);
+    return this.http.post<AgentProfileView>(this.url('/agents'), body);
   }
 
   /**
@@ -846,10 +772,7 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   updateAgent(id: string, body: AgentProfileRequest): Observable<AgentProfileView> {
-    return this.http.patch<AgentProfileView>(
-      this.url(`/agents/${encodeURIComponent(id)}`),
-      body
-    );
+    return this.http.patch<AgentProfileView>(this.url(`/agents/${encodeURIComponent(id)}`), body);
   }
 
   /**
@@ -859,10 +782,7 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   publishAgent(id: string): Observable<AgentProfileVersionView> {
-    return this.http.post<AgentProfileVersionView>(
-      this.url(`/agents/${encodeURIComponent(id)}/publish`),
-      {}
-    );
+    return this.http.post<AgentProfileVersionView>(this.url(`/agents/${encodeURIComponent(id)}/publish`), {});
   }
 
   /**
@@ -872,9 +792,7 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   agentVersions(id: string): Observable<AgentProfileVersionView[]> {
-    return this.http.get<AgentProfileVersionView[]>(
-      this.url(`/agents/${encodeURIComponent(id)}/versions`)
-    );
+    return this.http.get<AgentProfileVersionView[]>(this.url(`/agents/${encodeURIComponent(id)}/versions`));
   }
 
   /**
@@ -884,14 +802,8 @@ export class HarnessUiApi {
    * @method
    * @memberOf HarnessUiApi
    */
-  testAgent(
-    id: string,
-    body: { input: string; model?: string; provider?: string }
-  ): Observable<AgentTestBenchResult> {
-    return this.http.post<AgentTestBenchResult>(
-      this.url(`/agents/${encodeURIComponent(id)}/test`),
-      body
-    );
+  testAgent(id: string, body: { input: string; model?: string; provider?: string }): Observable<AgentTestBenchResult> {
+    return this.http.post<AgentTestBenchResult>(this.url(`/agents/${encodeURIComponent(id)}/test`), body);
   }
 
   /**
@@ -905,7 +817,7 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   startAgenticRun(body: AgenticRunRequest): Observable<AgenticRunView> {
-    return this.http.post<AgenticRunView>(this.url("/agents/runs"), body);
+    return this.http.post<AgenticRunView>(this.url('/agents/runs'), body);
   }
 
   /**
@@ -918,9 +830,7 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   agenticRun(runId: string): Observable<AgenticRunView> {
-    return this.http.get<AgenticRunView>(
-      this.url(`/agents/runs/${encodeURIComponent(runId)}`)
-    );
+    return this.http.get<AgenticRunView>(this.url(`/agents/runs/${encodeURIComponent(runId)}`));
   }
 
   /**
@@ -931,10 +841,7 @@ export class HarnessUiApi {
    * @method
    * @memberOf HarnessUiApi
    */
-  cancelAgenticRun(
-    runId: string,
-    reason?: string
-  ): Observable<AgenticCancelResult> {
+  cancelAgenticRun(runId: string, reason?: string): Observable<AgenticCancelResult> {
     return this.http.post<AgenticCancelResult>(
       this.url(`/agents/runs/${encodeURIComponent(runId)}/cancel`),
       reason ? { reason } : {}
@@ -963,7 +870,7 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   sessions(): Observable<SessionSummary[]> {
-    return this.http.get<SessionSummary[]>(this.url("/sessions"));
+    return this.http.get<SessionSummary[]>(this.url('/sessions'));
   }
 
   /**
@@ -976,9 +883,7 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   sessionEvents(sessionId: string): Observable<AgenticSessionEvent[]> {
-    return this.http.get<AgenticSessionEvent[]>(
-      this.url(`/sessions/${encodeURIComponent(sessionId)}/events`)
-    );
+    return this.http.get<AgenticSessionEvent[]>(this.url(`/sessions/${encodeURIComponent(sessionId)}/events`));
   }
 
   /**
@@ -994,10 +899,10 @@ export class HarnessUiApi {
     rootAgentId?: string;
   }): Observable<AgentHierarchyView[]> {
     let params = new HttpParams();
-    params = withParam(params, "namespace", filter?.namespace);
-    params = withParam(params, "ownerId", filter?.ownerId);
-    params = withParam(params, "rootAgentId", filter?.rootAgentId);
-    return this.http.get<AgentHierarchyView[]>(this.url("/hierarchies"), {
+    params = withParam(params, 'namespace', filter?.namespace);
+    params = withParam(params, 'ownerId', filter?.ownerId);
+    params = withParam(params, 'rootAgentId', filter?.rootAgentId);
+    return this.http.get<AgentHierarchyView[]>(this.url('/hierarchies'), {
       params,
     });
   }
@@ -1010,9 +915,7 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   hierarchy(id: string): Observable<AgentHierarchyView> {
-    return this.http.get<AgentHierarchyView>(
-      this.url(`/hierarchies/${encodeURIComponent(id)}`)
-    );
+    return this.http.get<AgentHierarchyView>(this.url(`/hierarchies/${encodeURIComponent(id)}`));
   }
 
   /**
@@ -1022,10 +925,8 @@ export class HarnessUiApi {
    * @method
    * @memberOf HarnessUiApi
    */
-  createHierarchy(
-    body: CreateAgentHierarchyRequest
-  ): Observable<AgentHierarchyView> {
-    return this.http.post<AgentHierarchyView>(this.url("/hierarchies"), body);
+  createHierarchy(body: CreateAgentHierarchyRequest): Observable<AgentHierarchyView> {
+    return this.http.post<AgentHierarchyView>(this.url('/hierarchies'), body);
   }
 
   /**
@@ -1036,14 +937,8 @@ export class HarnessUiApi {
    * @method
    * @memberOf HarnessUiApi
    */
-  updateHierarchy(
-    id: string,
-    body: UpdateAgentHierarchyRequest
-  ): Observable<AgentHierarchyView> {
-    return this.http.patch<AgentHierarchyView>(
-      this.url(`/hierarchies/${encodeURIComponent(id)}`),
-      body
-    );
+  updateHierarchy(id: string, body: UpdateAgentHierarchyRequest): Observable<AgentHierarchyView> {
+    return this.http.patch<AgentHierarchyView>(this.url(`/hierarchies/${encodeURIComponent(id)}`), body);
   }
 
   /**
@@ -1053,12 +948,8 @@ export class HarnessUiApi {
    * @method
    * @memberOf HarnessUiApi
    */
-  deleteHierarchy(
-    id: string
-  ): Observable<{ id: string; removed: boolean }> {
-    return this.http.delete<{ id: string; removed: boolean }>(
-      this.url(`/hierarchies/${encodeURIComponent(id)}`)
-    );
+  deleteHierarchy(id: string): Observable<{ id: string; removed: boolean }> {
+    return this.http.delete<{ id: string; removed: boolean }>(this.url(`/hierarchies/${encodeURIComponent(id)}`));
   }
 
   /**
@@ -1069,14 +960,8 @@ export class HarnessUiApi {
    * @method
    * @memberOf HarnessUiApi
    */
-  addHierarchyNode(
-    id: string,
-    body: AddAgentHierarchyNodeRequest
-  ): Observable<AgentHierarchyView> {
-    return this.http.post<AgentHierarchyView>(
-      this.url(`/hierarchies/${encodeURIComponent(id)}/nodes`),
-      body
-    );
+  addHierarchyNode(id: string, body: AddAgentHierarchyNodeRequest): Observable<AgentHierarchyView> {
+    return this.http.post<AgentHierarchyView>(this.url(`/hierarchies/${encodeURIComponent(id)}/nodes`), body);
   }
 
   /**
@@ -1095,11 +980,7 @@ export class HarnessUiApi {
     body: UpdateAgentHierarchyNodeRequest
   ): Observable<AgentHierarchyView> {
     return this.http.patch<AgentHierarchyView>(
-      this.url(
-        `/hierarchies/${encodeURIComponent(id)}/nodes/${encodeURIComponent(
-          nodeId
-        )}`
-      ),
+      this.url(`/hierarchies/${encodeURIComponent(id)}/nodes/${encodeURIComponent(nodeId)}`),
       body
     );
   }
@@ -1112,16 +993,9 @@ export class HarnessUiApi {
    * @method
    * @memberOf HarnessUiApi
    */
-  removeHierarchyNode(
-    id: string,
-    nodeId: string
-  ): Observable<AgentHierarchyView> {
+  removeHierarchyNode(id: string, nodeId: string): Observable<AgentHierarchyView> {
     return this.http.delete<AgentHierarchyView>(
-      this.url(
-        `/hierarchies/${encodeURIComponent(id)}/nodes/${encodeURIComponent(
-          nodeId
-        )}`
-      )
+      this.url(`/hierarchies/${encodeURIComponent(id)}/nodes/${encodeURIComponent(nodeId)}`)
     );
   }
 
@@ -1133,14 +1007,8 @@ export class HarnessUiApi {
    * @method
    * @memberOf HarnessUiApi
    */
-  reorderHierarchyNodes(
-    id: string,
-    body: ReorderAgentHierarchyRequest
-  ): Observable<AgentHierarchyView> {
-    return this.http.post<AgentHierarchyView>(
-      this.url(`/hierarchies/${encodeURIComponent(id)}/nodes/reorder`),
-      body
-    );
+  reorderHierarchyNodes(id: string, body: ReorderAgentHierarchyRequest): Observable<AgentHierarchyView> {
+    return this.http.post<AgentHierarchyView>(this.url(`/hierarchies/${encodeURIComponent(id)}/nodes/reorder`), body);
   }
 
   /**
@@ -1151,9 +1019,7 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   resolveHierarchy(id: string): Observable<ResolvedAgentHierarchy> {
-    return this.http.get<ResolvedAgentHierarchy>(
-      this.url(`/hierarchies/${encodeURIComponent(id)}/resolve`)
-    );
+    return this.http.get<ResolvedAgentHierarchy>(this.url(`/hierarchies/${encodeURIComponent(id)}/resolve`));
   }
 
   /**
@@ -1163,8 +1029,8 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   workflows(projectId?: string | null): Observable<WorkflowView[]> {
-    return this.http.get<WorkflowView[]>(this.url("/workflows"), {
-      params: withParam(new HttpParams(), "projectId", projectId),
+    return this.http.get<WorkflowView[]>(this.url('/workflows'), {
+      params: withParam(new HttpParams(), 'projectId', projectId),
     });
   }
 
@@ -1175,9 +1041,7 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   workflow(id: string): Observable<WorkflowView> {
-    return this.http.get<WorkflowView>(
-      this.url(`/workflows/${encodeURIComponent(id)}`)
-    );
+    return this.http.get<WorkflowView>(this.url(`/workflows/${encodeURIComponent(id)}`));
   }
 
   /**
@@ -1187,7 +1051,7 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   createWorkflow(body: CreateWorkflowRequest): Observable<WorkflowView> {
-    return this.http.post<WorkflowView>(this.url("/workflows"), body);
+    return this.http.post<WorkflowView>(this.url('/workflows'), body);
   }
 
   /**
@@ -1197,10 +1061,7 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   updateWorkflow(id: string, body: UpdateWorkflowRequest): Observable<WorkflowView> {
-    return this.http.patch<WorkflowView>(
-      this.url(`/workflows/${encodeURIComponent(id)}`),
-      body
-    );
+    return this.http.patch<WorkflowView>(this.url(`/workflows/${encodeURIComponent(id)}`), body);
   }
 
   /**
@@ -1210,9 +1071,7 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   deleteWorkflow(id: string): Observable<{ removed: boolean }> {
-    return this.http.delete<{ removed: boolean }>(
-      this.url(`/workflows/${encodeURIComponent(id)}`)
-    );
+    return this.http.delete<{ removed: boolean }>(this.url(`/workflows/${encodeURIComponent(id)}`));
   }
 
   /**
@@ -1221,13 +1080,8 @@ export class HarnessUiApi {
    * @method
    * @memberOf HarnessUiApi
    */
-  validateWorkflowDocument(
-    document: WorkflowDocument
-  ): Observable<WorkflowValidationResponse> {
-    return this.http.post<WorkflowValidationResponse>(
-      this.url("/workflows/validate"),
-      { document }
-    );
+  validateWorkflowDocument(document: WorkflowDocument): Observable<WorkflowValidationResponse> {
+    return this.http.post<WorkflowValidationResponse>(this.url('/workflows/validate'), { document });
   }
 
   /**
@@ -1237,10 +1091,7 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   publishWorkflow(id: string): Observable<WorkflowVersionView> {
-    return this.http.post<WorkflowVersionView>(
-      this.url(`/workflows/${encodeURIComponent(id)}/publish`),
-      {}
-    );
+    return this.http.post<WorkflowVersionView>(this.url(`/workflows/${encodeURIComponent(id)}/publish`), {});
   }
 
   /**
@@ -1250,9 +1101,7 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   workflowVersions(id: string): Observable<WorkflowVersionView[]> {
-    return this.http.get<WorkflowVersionView[]>(
-      this.url(`/workflows/${encodeURIComponent(id)}/versions`)
-    );
+    return this.http.get<WorkflowVersionView[]>(this.url(`/workflows/${encodeURIComponent(id)}/versions`));
   }
 
   /**
@@ -1262,10 +1111,7 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   runWorkflow(id: string, body: RunWorkflowRequest): Observable<WorkflowRunView> {
-    return this.http.post<WorkflowRunView>(
-      this.url(`/workflows/${encodeURIComponent(id)}/run`),
-      body
-    );
+    return this.http.post<WorkflowRunView>(this.url(`/workflows/${encodeURIComponent(id)}/run`), body);
   }
 
   /**
@@ -1275,9 +1121,7 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   workflowRuns(id: string): Observable<WorkflowRunView[]> {
-    return this.http.get<WorkflowRunView[]>(
-      this.url(`/workflows/${encodeURIComponent(id)}/runs`)
-    );
+    return this.http.get<WorkflowRunView[]>(this.url(`/workflows/${encodeURIComponent(id)}/runs`));
   }
 
   /**
@@ -1287,9 +1131,7 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   workflowRun(runId: string): Observable<WorkflowRunView> {
-    return this.http.get<WorkflowRunView>(
-      this.url(`/workflows/runs/${encodeURIComponent(runId)}`)
-    );
+    return this.http.get<WorkflowRunView>(this.url(`/workflows/runs/${encodeURIComponent(runId)}`));
   }
 
   /**
@@ -1298,14 +1140,10 @@ export class HarnessUiApi {
    * @method
    * @memberOf HarnessUiApi
    */
-  resumeWorkflowRun(
-    runId: string,
-    decision: string
-  ): Observable<WorkflowRunView> {
-    return this.http.post<WorkflowRunView>(
-      this.url(`/workflows/runs/${encodeURIComponent(runId)}/resume`),
-      { decision }
-    );
+  resumeWorkflowRun(runId: string, decision: string): Observable<WorkflowRunView> {
+    return this.http.post<WorkflowRunView>(this.url(`/workflows/runs/${encodeURIComponent(runId)}/resume`), {
+      decision,
+    });
   }
 
   /**
@@ -1318,10 +1156,7 @@ export class HarnessUiApi {
    * @method
    * @memberOf HarnessUiApi
    */
-  cancelWorkflowRun(
-    runId: string,
-    reason?: string
-  ): Observable<WorkflowRunCancelResult> {
+  cancelWorkflowRun(runId: string, reason?: string): Observable<WorkflowRunCancelResult> {
     return this.http.post<WorkflowRunCancelResult>(
       this.url(`/workflows/runs/${encodeURIComponent(runId)}/cancel`),
       reason ? { reason } : {}
@@ -1349,19 +1184,10 @@ export class HarnessUiApi {
    * @method
    * @memberOf HarnessUiApi
    */
-  workflowRunEvents(
-    runId: string,
-    after?: number
-  ): Observable<WorkflowRunEvent[]> {
-    return this.http.get<WorkflowRunEvent[]>(
-      this.url(`/workflows/runs/${encodeURIComponent(runId)}/events`),
-      {
-        params:
-          typeof after === "number"
-            ? new HttpParams().set("after", String(after))
-            : new HttpParams(),
-      }
-    );
+  workflowRunEvents(runId: string, after?: number): Observable<WorkflowRunEvent[]> {
+    return this.http.get<WorkflowRunEvent[]>(this.url(`/workflows/runs/${encodeURIComponent(runId)}/events`), {
+      params: typeof after === 'number' ? new HttpParams().set('after', String(after)) : new HttpParams(),
+    });
   }
 
   /**
@@ -1375,10 +1201,7 @@ export class HarnessUiApi {
    * @method
    * @memberOf HarnessUiApi
    */
-  streamWorkflowRun(
-    runId: string,
-    options: WorkflowRunStreamOptions
-  ): Promise<void> {
+  streamWorkflowRun(runId: string, options: WorkflowRunStreamOptions): Promise<void> {
     return readSseStream(this.workflowRunStreamUrl(runId), {
       signal: options.signal,
       onOpen: options.onOpen,
@@ -1401,8 +1224,8 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   evalSuites(projectId?: string | null): Observable<EvalSuiteView[]> {
-    return this.http.get<EvalSuiteView[]>(this.url("/evals"), {
-      params: withParam(new HttpParams(), "projectId", projectId),
+    return this.http.get<EvalSuiteView[]>(this.url('/evals'), {
+      params: withParam(new HttpParams(), 'projectId', projectId),
     });
   }
 
@@ -1414,9 +1237,7 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   evalSuite(id: string): Observable<EvalSuiteView> {
-    return this.http.get<EvalSuiteView>(
-      this.url(`/evals/${encodeURIComponent(id)}`)
-    );
+    return this.http.get<EvalSuiteView>(this.url(`/evals/${encodeURIComponent(id)}`));
   }
 
   /**
@@ -1427,7 +1248,7 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   createEvalSuite(body: Partial<EvalSuiteView> & { title: string }): Observable<EvalSuiteView> {
-    return this.http.post<EvalSuiteView>(this.url("/evals"), body);
+    return this.http.post<EvalSuiteView>(this.url('/evals'), body);
   }
 
   /**
@@ -1439,10 +1260,7 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   updateEvalSuite(id: string, body: Partial<EvalSuiteView>): Observable<EvalSuiteView> {
-    return this.http.patch<EvalSuiteView>(
-      this.url(`/evals/${encodeURIComponent(id)}`),
-      body
-    );
+    return this.http.patch<EvalSuiteView>(this.url(`/evals/${encodeURIComponent(id)}`), body);
   }
 
   /**
@@ -1453,9 +1271,7 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   removeEvalSuite(id: string): Observable<{ removed: boolean }> {
-    return this.http.delete<{ removed: boolean }>(
-      this.url(`/evals/${encodeURIComponent(id)}`)
-    );
+    return this.http.delete<{ removed: boolean }>(this.url(`/evals/${encodeURIComponent(id)}`));
   }
 
   /**
@@ -1466,9 +1282,7 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   evalCases(id: string): Observable<EvalCaseView[]> {
-    return this.http.get<EvalCaseView[]>(
-      this.url(`/evals/${encodeURIComponent(id)}/cases`)
-    );
+    return this.http.get<EvalCaseView[]>(this.url(`/evals/${encodeURIComponent(id)}/cases`));
   }
 
   /**
@@ -1479,9 +1293,7 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   evalRuns(id: string): Observable<EvalRunView[]> {
-    return this.http.get<EvalRunView[]>(
-      this.url(`/evals/${encodeURIComponent(id)}/runs`)
-    );
+    return this.http.get<EvalRunView[]>(this.url(`/evals/${encodeURIComponent(id)}/runs`));
   }
 
   /**
@@ -1493,10 +1305,7 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   runEvalSuite(id: string, body: EvalRunRequest = {}): Observable<EvalRunView> {
-    return this.http.post<EvalRunView>(
-      this.url(`/evals/${encodeURIComponent(id)}/run`),
-      body
-    );
+    return this.http.post<EvalRunView>(this.url(`/evals/${encodeURIComponent(id)}/run`), body);
   }
 
   /**
@@ -1507,9 +1316,7 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   evalRun(runId: string): Observable<EvalRunView> {
-    return this.http.get<EvalRunView>(
-      this.url(`/evals/runs/${encodeURIComponent(runId)}`)
-    );
+    return this.http.get<EvalRunView>(this.url(`/evals/runs/${encodeURIComponent(runId)}`));
   }
 
   /**
@@ -1520,9 +1327,7 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   evalRunResults(runId: string): Observable<EvalCaseResultView[]> {
-    return this.http.get<EvalCaseResultView[]>(
-      this.url(`/evals/runs/${encodeURIComponent(runId)}/results`)
-    );
+    return this.http.get<EvalCaseResultView[]>(this.url(`/evals/runs/${encodeURIComponent(runId)}/results`));
   }
 
   /**
@@ -1532,13 +1337,8 @@ export class HarnessUiApi {
    * @method
    * @memberOf HarnessUiApi
    */
-  comparePromptVariants(
-    body: EvalPromptCompareRequest
-  ): Observable<EvalVariantResult[]> {
-    return this.http.post<EvalVariantResult[]>(
-      this.url("/evals/prompt/compare"),
-      body
-    );
+  comparePromptVariants(body: EvalPromptCompareRequest): Observable<EvalVariantResult[]> {
+    return this.http.post<EvalVariantResult[]>(this.url('/evals/prompt/compare'), body);
   }
 
   // ---- Providers, routing and cost -------------------------------------
@@ -1550,7 +1350,7 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   aiProviders(): Observable<unknown> {
-    return this.http.get<unknown>(this.url("/ai/providers"));
+    return this.http.get<unknown>(this.url('/ai/providers'));
   }
 
   /**
@@ -1560,7 +1360,7 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   aiRouting(): Observable<unknown> {
-    return this.http.get<unknown>(this.url("/ai/routing"));
+    return this.http.get<unknown>(this.url('/ai/routing'));
   }
 
   /**
@@ -1571,8 +1371,8 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   aiCostRows(sessionId?: string | null): Observable<HarnessCostRow[]> {
-    return this.http.get<HarnessCostRow[]>(this.url("/ai/cost"), {
-      params: withParam(new HttpParams(), "sessionId", sessionId),
+    return this.http.get<HarnessCostRow[]>(this.url('/ai/cost'), {
+      params: withParam(new HttpParams(), 'sessionId', sessionId),
     });
   }
 
@@ -1586,7 +1386,7 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   providerRecords(): Observable<HarnessProviderView[]> {
-    return this.http.get<HarnessProviderView[]>(this.url("/providers"));
+    return this.http.get<HarnessProviderView[]>(this.url('/providers'));
   }
 
   /**
@@ -1597,9 +1397,7 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   providerDefault(): Observable<HarnessProviderDefault | undefined> {
-    return this.http.get<HarnessProviderDefault | undefined>(
-      this.url("/providers/default"),
-    );
+    return this.http.get<HarnessProviderDefault | undefined>(this.url('/providers/default'));
   }
 
   /**
@@ -1611,14 +1409,8 @@ export class HarnessUiApi {
    * @method
    * @memberOf HarnessUiApi
    */
-  setProviderDefault(body: {
-    provider: string;
-    model?: string;
-  }): Observable<HarnessProviderDefault> {
-    return this.http.put<HarnessProviderDefault>(
-      this.url("/providers/default"),
-      body,
-    );
+  setProviderDefault(body: { provider: string; model?: string }): Observable<HarnessProviderDefault> {
+    return this.http.put<HarnessProviderDefault>(this.url('/providers/default'), body);
   }
 
   /**
@@ -1629,10 +1421,8 @@ export class HarnessUiApi {
    * @method
    * @memberOf HarnessUiApi
    */
-  createProvider(
-    body: HarnessProviderWriteRequest,
-  ): Observable<HarnessProviderView> {
-    return this.http.post<HarnessProviderView>(this.url("/providers"), body);
+  createProvider(body: HarnessProviderWriteRequest): Observable<HarnessProviderView> {
+    return this.http.post<HarnessProviderView>(this.url('/providers'), body);
   }
 
   /**
@@ -1644,14 +1434,8 @@ export class HarnessUiApi {
    * @method
    * @memberOf HarnessUiApi
    */
-  updateProvider(
-    id: string,
-    body: HarnessProviderUpdateRequest,
-  ): Observable<HarnessProviderView> {
-    return this.http.put<HarnessProviderView>(
-      this.url(`/providers/${encodeURIComponent(id)}`),
-      body,
-    );
+  updateProvider(id: string, body: HarnessProviderUpdateRequest): Observable<HarnessProviderView> {
+    return this.http.put<HarnessProviderView>(this.url(`/providers/${encodeURIComponent(id)}`), body);
   }
 
   /**
@@ -1663,14 +1447,11 @@ export class HarnessUiApi {
    * @method
    * @memberOf HarnessUiApi
    */
-  saveProviderSettings(
-    id: string,
-    values: Record<string, unknown>,
-  ): Observable<HarnessProviderView> {
-    return this.http.put<HarnessProviderView>(
-      this.url(`/providers/${encodeURIComponent(id)}/settings`),
-      { providerId: id, values },
-    );
+  saveProviderSettings(id: string, values: Record<string, unknown>): Observable<HarnessProviderView> {
+    return this.http.put<HarnessProviderView>(this.url(`/providers/${encodeURIComponent(id)}/settings`), {
+      providerId: id,
+      values,
+    });
   }
 
   /**
@@ -1683,9 +1464,7 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   removeProvider(id: string): Observable<HarnessProviderRemovalResult> {
-    return this.http.delete<HarnessProviderRemovalResult>(
-      this.url(`/providers/${encodeURIComponent(id)}`),
-    );
+    return this.http.delete<HarnessProviderRemovalResult>(this.url(`/providers/${encodeURIComponent(id)}`));
   }
 
   /**
@@ -1696,12 +1475,10 @@ export class HarnessUiApi {
    * @method
    * @memberOf HarnessUiApi
    */
-  testProvider(
-    id: string,
-  ): Observable<HarnessProviderConnectionTestResult> {
+  testProvider(id: string): Observable<HarnessProviderConnectionTestResult> {
     return this.http.post<HarnessProviderConnectionTestResult>(
       this.url(`/providers/${encodeURIComponent(id)}/test`),
-      {},
+      {}
     );
   }
 
@@ -1715,7 +1492,7 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   memorySkills(): Observable<HarnessMemorySkillView[]> {
-    return this.http.get<HarnessMemorySkillView[]>(this.url("/memory/skills"));
+    return this.http.get<HarnessMemorySkillView[]>(this.url('/memory/skills'));
   }
 
   /**
@@ -1725,9 +1502,7 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   memorySkillLinks(): Observable<HarnessMemoryDiscoveryLink[]> {
-    return this.http.get<HarnessMemoryDiscoveryLink[]>(
-      this.url("/memory/skills/links"),
-    );
+    return this.http.get<HarnessMemoryDiscoveryLink[]>(this.url('/memory/skills/links'));
   }
 
   /**
@@ -1738,9 +1513,7 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   memorySkillHistory(id: string): Observable<HarnessMemoryHistoryEntry[]> {
-    return this.http.get<HarnessMemoryHistoryEntry[]>(
-      this.url(`/memory/skills/${encodeURIComponent(id)}/history`),
-    );
+    return this.http.get<HarnessMemoryHistoryEntry[]>(this.url(`/memory/skills/${encodeURIComponent(id)}/history`));
   }
 
   /**
@@ -1751,13 +1524,10 @@ export class HarnessUiApi {
    * @method
    * @memberOf HarnessUiApi
    */
-  previewMemorySkillRename(
-    id: string,
-    body: HarnessMemoryRenameDraft,
-  ): Observable<HarnessMemoryPreview> {
+  previewMemorySkillRename(id: string, body: HarnessMemoryRenameDraft): Observable<HarnessMemoryPreview> {
     return this.http.post<HarnessMemoryPreview>(
       this.url(`/memory/skills/${encodeURIComponent(id)}/rename/preview`),
-      body,
+      body
     );
   }
 
@@ -1768,14 +1538,9 @@ export class HarnessUiApi {
    * @method
    * @memberOf HarnessUiApi
    */
-  renameMemorySkill(
-    body: HarnessMemoryApplyRequest,
-  ): Observable<HarnessMemorySkillView> {
+  renameMemorySkill(body: HarnessMemoryApplyRequest): Observable<HarnessMemorySkillView> {
     const id = body.targetSkillId;
-    return this.http.post<HarnessMemorySkillView>(
-      this.url(`/memory/skills/${encodeURIComponent(id)}/rename`),
-      body,
-    );
+    return this.http.post<HarnessMemorySkillView>(this.url(`/memory/skills/${encodeURIComponent(id)}/rename`), body);
   }
 
   /**
@@ -1785,13 +1550,8 @@ export class HarnessUiApi {
    * @method
    * @memberOf HarnessUiApi
    */
-  previewMemorySkillMerge(
-    body: HarnessMemoryMergeDraft,
-  ): Observable<HarnessMemoryPreview> {
-    return this.http.post<HarnessMemoryPreview>(
-      this.url("/memory/skills/merge/preview"),
-      body,
-    );
+  previewMemorySkillMerge(body: HarnessMemoryMergeDraft): Observable<HarnessMemoryPreview> {
+    return this.http.post<HarnessMemoryPreview>(this.url('/memory/skills/merge/preview'), body);
   }
 
   /**
@@ -1801,13 +1561,8 @@ export class HarnessUiApi {
    * @method
    * @memberOf HarnessUiApi
    */
-  mergeMemorySkills(
-    body: HarnessMemoryApplyRequest,
-  ): Observable<HarnessMemorySkillView> {
-    return this.http.post<HarnessMemorySkillView>(
-      this.url("/memory/skills/merge"),
-      body,
-    );
+  mergeMemorySkills(body: HarnessMemoryApplyRequest): Observable<HarnessMemorySkillView> {
+    return this.http.post<HarnessMemorySkillView>(this.url('/memory/skills/merge'), body);
   }
 
   /**
@@ -1817,9 +1572,7 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   memorySkillSettings(): Observable<HarnessMemorySkillSettings> {
-    return this.http.get<HarnessMemorySkillSettings>(
-      this.url("/memory/skills/settings"),
-    );
+    return this.http.get<HarnessMemorySkillSettings>(this.url('/memory/skills/settings'));
   }
 
   /**
@@ -1829,13 +1582,8 @@ export class HarnessUiApi {
    * @method
    * @memberOf HarnessUiApi
    */
-  saveMemorySkillSettings(
-    body: HarnessMemorySkillSettingsUpdate,
-  ): Observable<HarnessMemorySkillSettings> {
-    return this.http.put<HarnessMemorySkillSettings>(
-      this.url("/memory/skills/settings"),
-      body,
-    );
+  saveMemorySkillSettings(body: HarnessMemorySkillSettingsUpdate): Observable<HarnessMemorySkillSettings> {
+    return this.http.put<HarnessMemorySkillSettings>(this.url('/memory/skills/settings'), body);
   }
 
   /**
@@ -1845,10 +1593,7 @@ export class HarnessUiApi {
    * @memberOf HarnessUiApi
    */
   discoverMemorySkills(): Observable<HarnessMemorySkillView[]> {
-    return this.http.post<HarnessMemorySkillView[]>(
-      this.url("/memory/skills/discover"),
-      {},
-    );
+    return this.http.post<HarnessMemorySkillView[]>(this.url('/memory/skills/discover'), {});
   }
 
   /**
@@ -1858,12 +1603,10 @@ export class HarnessUiApi {
    * @method
    * @memberOf HarnessUiApi
    */
-  undoMemorySkillChange(
-    entryId: string,
-  ): Observable<HarnessMemorySkillView[]> {
+  undoMemorySkillChange(entryId: string): Observable<HarnessMemorySkillView[]> {
     return this.http.post<HarnessMemorySkillView[]>(
       this.url(`/memory/skills/history/${encodeURIComponent(entryId)}/undo`),
-      {},
+      {}
     );
   }
 }
@@ -1878,30 +1621,23 @@ export class HarnessUiApi {
  * @category Harness UI
  * @memberOf module:for-angular/harness-ui/api
  */
-export function asWorkflowRunEvent(
-  data: Record<string, unknown>
-): WorkflowRunEvent | undefined {
+export function asWorkflowRunEvent(data: Record<string, unknown>): WorkflowRunEvent | undefined {
   if (
-    typeof data["runId"] !== "string" ||
-    typeof data["workflowId"] !== "string" ||
-    typeof data["seq"] !== "number" ||
-    typeof data["type"] !== "string"
+    typeof data['runId'] !== 'string' ||
+    typeof data['workflowId'] !== 'string' ||
+    typeof data['seq'] !== 'number' ||
+    typeof data['type'] !== 'string'
   ) {
     return undefined;
   }
   return {
-    runId: data["runId"],
-    workflowId: data["workflowId"],
-    seq: data["seq"],
-    type: data["type"] as WorkflowRunEvent["type"],
-    ...(typeof data["blockId"] === "string"
-      ? { blockId: data["blockId"] }
-      : {}),
-    ...(typeof data["status"] === "string" ? { status: data["status"] } : {}),
-    payload:
-      data["payload"] && typeof data["payload"] === "object"
-        ? (data["payload"] as Record<string, unknown>)
-        : {},
-    ts: typeof data["ts"] === "number" ? data["ts"] : Date.now(),
+    runId: data['runId'],
+    workflowId: data['workflowId'],
+    seq: data['seq'],
+    type: data['type'] as WorkflowRunEvent['type'],
+    ...(typeof data['blockId'] === 'string' ? { blockId: data['blockId'] } : {}),
+    ...(typeof data['status'] === 'string' ? { status: data['status'] } : {}),
+    payload: data['payload'] && typeof data['payload'] === 'object' ? (data['payload'] as Record<string, unknown>) : {},
+    ts: typeof data['ts'] === 'number' ? data['ts'] : Date.now(),
   };
 }

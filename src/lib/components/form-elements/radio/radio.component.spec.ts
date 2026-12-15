@@ -662,7 +662,10 @@ describe('DcfRadioComponent', () => {
     const described = Array.from(fixture.nativeElement.querySelectorAll('[aria-describedby]')) as HTMLElement[];
     expect(described.length, 'error state did not describe any control').toBeGreaterThan(0);
     for (const el of described) {
-      expect(el.getAttribute('aria-describedby') ?? '', 'wrapped control still points at the shared error id').toContain('plan-host-error');
+      expect(
+        el.getAttribute('aria-describedby') ?? '',
+        'wrapped control still points at the shared error id'
+      ).toContain('plan-host-error');
     }
   });
 

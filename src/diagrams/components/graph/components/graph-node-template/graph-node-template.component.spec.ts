@@ -161,9 +161,7 @@ describe('GraphNodeTemplateComponent — node face helpers (D7/G3-24..25)', () =
     });
 
     it('no longer exports the primary-output-port helper', () => {
-      expect(
-        (templateModule as unknown as Record<string, unknown>)['graphNodePrimaryOutputPortIdOf']
-      ).toBeUndefined();
+      expect((templateModule as unknown as Record<string, unknown>)['graphNodePrimaryOutputPortIdOf']).toBeUndefined();
     });
   });
 });

@@ -11,8 +11,20 @@ import { DcfChatAttachmentPreviewComponent } from './chat-attachment-preview.com
 import { chatAttachmentPreviewTheme } from './theme';
 
 const coreCss = readFileSync(join(process.cwd(), 'src/assets/core.css'), 'utf8');
-const IMAGE: AgentChatStagedAttachment = { id: 'img-theme', name: 'photo.png', mime: 'image/png', size: 4096, url: 'https://example.test/photo.png' };
-const TEXT: AgentChatStagedAttachment = { id: 'text-theme', name: 'notes.txt', mime: 'text/plain', size: 512, textPreview: 'Preview text' };
+const IMAGE: AgentChatStagedAttachment = {
+  id: 'img-theme',
+  name: 'photo.png',
+  mime: 'image/png',
+  size: 4096,
+  url: 'https://example.test/photo.png',
+};
+const TEXT: AgentChatStagedAttachment = {
+  id: 'text-theme',
+  name: 'notes.txt',
+  mime: 'text/plain',
+  size: 512,
+  textPreview: 'Preview text',
+};
 const FILE: AgentChatStagedAttachment = { id: 'file-theme', name: 'report.pdf', mime: 'application/pdf', size: 1024 };
 let darkMode: ReturnType<typeof signal<boolean>>;
 
@@ -52,7 +64,11 @@ async function flush(): Promise<void> {
 
 function expectSlotRendered(root: HTMLElement, classes: string): void {
   const tokens = classes.split(/\s+/).filter(Boolean);
-  expect(Array.from(root.querySelectorAll<HTMLElement>('*')).some((el) => tokens.every((token) => el.classList.contains(token)))).toBe(true);
+  expect(
+    Array.from(root.querySelectorAll<HTMLElement>('*')).some((el) =>
+      tokens.every((token) => el.classList.contains(token))
+    )
+  ).toBe(true);
 }
 
 function compiledRule(className: string): string {
@@ -84,16 +100,21 @@ describe('DcfChatAttachmentPreviewComponent', () => {
     Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: revokeObjectURL });
     TestBed.configureTestingModule({
       imports: [DcfChatAttachmentPreviewComponent, TranslateModule.forRoot()],
-      providers: [{
-        provide: NgxMediaService,
-        useValue: {
-          isDarkModeSignal: darkMode,
-          toggleClass: (elementRef: ElementRef<HTMLElement>, className: string, enabled: boolean) => elementRef.nativeElement.classList.toggle(className, enabled),
+      providers: [
+        {
+          provide: NgxMediaService,
+          useValue: {
+            isDarkModeSignal: darkMode,
+            toggleClass: (elementRef: ElementRef<HTMLElement>, className: string, enabled: boolean) =>
+              elementRef.nativeElement.classList.toggle(className, enabled),
+          },
         },
-      }],
+      ],
     });
     const translate = TestBed.inject(TranslateService);
-    translate.setTranslation('en', { component: { agent: { attachment_preview: { label: 'Attachments', remove: 'Remove attachment' } } } });
+    translate.setTranslation('en', {
+      component: { agent: { attachment_preview: { label: 'Attachments', remove: 'Remove attachment' } } },
+    });
     translate.setDefaultLang('en');
     translate.use('en');
   });
@@ -113,7 +134,17 @@ describe('DcfChatAttachmentPreviewComponent', () => {
   });
 
   it('renders an image thumbnail from an object URL derived from the file', () => {
-    const fixture = mount({ attachments: [attachment({ id: 'img-1', name: 'photo.png', mime: 'image/png', size: 4096, file: makeFile('photo.png', 'image/png') })] });
+    const fixture = mount({
+      attachments: [
+        attachment({
+          id: 'img-1',
+          name: 'photo.png',
+          mime: 'image/png',
+          size: 4096,
+          file: makeFile('photo.png', 'image/png'),
+        }),
+      ],
+    });
     fixture.detectChanges();
     const image = element(fixture).querySelector('.chat-attachment-preview__thumb') as HTMLImageElement;
     expect(image).not.toBeNull();
@@ -124,14 +155,28 @@ describe('DcfChatAttachmentPreviewComponent', () => {
   });
 
   it('prefers an existing attachment url over creating a new object URL', () => {
-    const fixture = mount({ attachments: [attachment({ id: 'img-2', name: 'photo.png', mime: 'image/png', url: 'https://example.test/photo.png', file: makeFile('photo.png', 'image/png') })] });
+    const fixture = mount({
+      attachments: [
+        attachment({
+          id: 'img-2',
+          name: 'photo.png',
+          mime: 'image/png',
+          url: 'https://example.test/photo.png',
+          file: makeFile('photo.png', 'image/png'),
+        }),
+      ],
+    });
     const image = element(fixture).querySelector('.chat-attachment-preview__thumb') as HTMLImageElement;
     expect(image.getAttribute('src')).toBe('https://example.test/photo.png');
     expect(createObjectURL).not.toHaveBeenCalled();
   });
 
   it('renders an allowed data:image/png thumbnail URL', () => {
-    const fixture = mount({ attachments: [attachment({ id: 'img-data', name: 'photo.png', mime: 'image/png', url: 'data:image/png;base64,AAAA' })] });
+    const fixture = mount({
+      attachments: [
+        attachment({ id: 'img-data', name: 'photo.png', mime: 'image/png', url: 'data:image/png;base64,AAAA' }),
+      ],
+    });
     const image = element(fixture).querySelector('.chat-attachment-preview__thumb') as HTMLImageElement;
     expect(image).not.toBeNull();
     expect(image.getAttribute('src')).toBe('data:image/png;base64,AAAA');
@@ -141,7 +186,9 @@ describe('DcfChatAttachmentPreviewComponent', () => {
     ['javascript', 'javascript:alert(1)'],
     ['data:text/html', 'data:text/html,<script>alert(1)</script>'],
   ])('blocks a %s thumbnail URL and renders the fallback icon', (_label, url) => {
-    const fixture = mount({ attachments: [attachment({ id: 'img-blocked', name: 'photo.png', mime: 'image/png', url })] });
+    const fixture = mount({
+      attachments: [attachment({ id: 'img-blocked', name: 'photo.png', mime: 'image/png', url })],
+    });
     const item = items(fixture)[0];
     expect(item.getAttribute('data-kind')).toBe('image');
     expect(item.querySelector('img')).toBeNull();
@@ -149,7 +196,11 @@ describe('DcfChatAttachmentPreviewComponent', () => {
   });
 
   it('revokes the object URL when an attachment is removed', () => {
-    const fixture = mount({ attachments: [attachment({ id: 'img-3', name: 'photo.png', mime: 'image/png', file: makeFile('photo.png', 'image/png') })] });
+    const fixture = mount({
+      attachments: [
+        attachment({ id: 'img-3', name: 'photo.png', mime: 'image/png', file: makeFile('photo.png', 'image/png') }),
+      ],
+    });
     expect(createObjectURL).toHaveBeenCalledTimes(1);
     fixture.componentRef.setInput('attachments', []);
     fixture.detectChanges();
@@ -166,7 +217,10 @@ describe('DcfChatAttachmentPreviewComponent', () => {
   });
 
   it('honours a custom maxTextPreview', () => {
-    const fixture = mount({ maxTextPreview: 5, attachments: [attachment({ id: 'text-2', name: 'notes.txt', textPreview: 'abcdefgh' })] });
+    const fixture = mount({
+      maxTextPreview: 5,
+      attachments: [attachment({ id: 'text-2', name: 'notes.txt', textPreview: 'abcdefgh' })],
+    });
     expect(element(fixture).querySelector('.chat-attachment-preview__excerpt')?.textContent?.trim()).toBe('abcde…');
   });
 
@@ -176,11 +230,15 @@ describe('DcfChatAttachmentPreviewComponent', () => {
     await flush();
     fixture.detectChanges();
     expect(file.text).toHaveBeenCalledTimes(1);
-    expect(element(fixture).querySelector('.chat-attachment-preview__excerpt')?.textContent?.trim()).toBe('decoded from file');
+    expect(element(fixture).querySelector('.chat-attachment-preview__excerpt')?.textContent?.trim()).toBe(
+      'decoded from file'
+    );
   });
 
   it('renders a fallback chip for unsupported MIME types', () => {
-    const fixture = mount({ attachments: [attachment({ id: 'file-1', name: 'report.pdf', mime: 'application/pdf', size: 1024 * 1024 * 2 })] });
+    const fixture = mount({
+      attachments: [attachment({ id: 'file-1', name: 'report.pdf', mime: 'application/pdf', size: 1024 * 1024 * 2 })],
+    });
     const item = items(fixture)[0];
     expect(item.getAttribute('data-kind')).toBe('file');
     expect(item.textContent).toContain('report.pdf');
@@ -189,8 +247,15 @@ describe('DcfChatAttachmentPreviewComponent', () => {
   });
 
   it('formats byte sizes and renders the MIME chip', () => {
-    const fixture = mount({ attachments: [attachment({ id: 'size-1', name: 'small.txt', size: 512 }), attachment({ id: 'size-2', name: 'empty.txt', size: 0 })] });
-    const chips = Array.from(element(fixture).querySelectorAll('.chat-attachment-preview__chip')).map((chip) => chip.textContent?.trim());
+    const fixture = mount({
+      attachments: [
+        attachment({ id: 'size-1', name: 'small.txt', size: 512 }),
+        attachment({ id: 'size-2', name: 'empty.txt', size: 0 }),
+      ],
+    });
+    const chips = Array.from(element(fixture).querySelectorAll('.chat-attachment-preview__chip')).map((chip) =>
+      chip.textContent?.trim()
+    );
     expect(chips).toContain('512 B');
     expect(chips).toContain('0 B');
     expect(chips).toContain('text/plain');
@@ -198,7 +263,16 @@ describe('DcfChatAttachmentPreviewComponent', () => {
 
   it('renders the image fallback icon when no object URL can be created', () => {
     Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: undefined });
-    const fixture = mount({ attachments: [attachment({ id: 'img-no-url', name: 'photo.png', mime: 'image/png', file: makeFile('photo.png', 'image/png') })] });
+    const fixture = mount({
+      attachments: [
+        attachment({
+          id: 'img-no-url',
+          name: 'photo.png',
+          mime: 'image/png',
+          file: makeFile('photo.png', 'image/png'),
+        }),
+      ],
+    });
     const item = items(fixture)[0];
     expect(item.getAttribute('data-kind')).toBe('image');
     expect(item.querySelector('img')).toBeNull();
@@ -206,18 +280,29 @@ describe('DcfChatAttachmentPreviewComponent', () => {
   });
 
   it('treats XML and JavaScript payloads as text', () => {
-    const fixture = mount({ attachments: [attachment({ id: 'xml-1', name: 'doc.xml', mime: 'application/xml', textPreview: '<root />' }), attachment({ id: 'js-1', name: 'script.js', mime: 'application/javascript', textPreview: 'export {};' })] });
+    const fixture = mount({
+      attachments: [
+        attachment({ id: 'xml-1', name: 'doc.xml', mime: 'application/xml', textPreview: '<root />' }),
+        attachment({ id: 'js-1', name: 'script.js', mime: 'application/javascript', textPreview: 'export {};' }),
+      ],
+    });
     expect(items(fixture).map((item) => item.getAttribute('data-kind'))).toEqual(['text', 'text']);
   });
 
   it('renders nothing in the preview when maxTextPreview is zero', () => {
-    const fixture = mount({ maxTextPreview: 0, attachments: [attachment({ id: 'text-4', name: 'notes.txt', textPreview: 'abcdef' })] });
+    const fixture = mount({
+      maxTextPreview: 0,
+      attachments: [attachment({ id: 'text-4', name: 'notes.txt', textPreview: 'abcdef' })],
+    });
     expect(element(fixture).querySelector('.chat-attachment-preview__excerpt')?.textContent?.trim()).toBe('');
   });
 
   it('swallows text decode failures without breaking the card', async () => {
     const file = new File(['broken'], 'broken.txt', { type: 'text/plain' });
-    Object.defineProperty(file, 'text', { configurable: true, value: vi.fn().mockRejectedValue(new Error('decode failed')) });
+    Object.defineProperty(file, 'text', {
+      configurable: true,
+      value: vi.fn().mockRejectedValue(new Error('decode failed')),
+    });
     const fixture = mount({ attachments: [attachment({ id: 'text-5', name: 'broken.txt', file })] });
     await flush();
     await flush();
@@ -229,7 +314,11 @@ describe('DcfChatAttachmentPreviewComponent', () => {
 
   it('formats kilobyte sizes', () => {
     const fixture = mount({ attachments: [attachment({ id: 'kb-1', name: 'doc.txt', size: 1536 })] });
-    expect(Array.from(element(fixture).querySelectorAll('.chat-attachment-preview__chip')).map((chip) => chip.textContent?.trim())).toContain('1.5 KB');
+    expect(
+      Array.from(element(fixture).querySelectorAll('.chat-attachment-preview__chip')).map((chip) =>
+        chip.textContent?.trim()
+      )
+    ).toContain('1.5 KB');
   });
 
   it('returns 0 B for non-finite sizes', () => {
@@ -249,14 +338,28 @@ describe('DcfChatAttachmentPreviewComponent', () => {
   });
 
   it('revokes every live object URL on destroy', () => {
-    const fixture = mount({ attachments: [attachment({ id: 'img-4', name: 'photo.png', mime: 'image/png', file: makeFile('photo.png', 'image/png') })] });
+    const fixture = mount({
+      attachments: [
+        attachment({ id: 'img-4', name: 'photo.png', mime: 'image/png', file: makeFile('photo.png', 'image/png') }),
+      ],
+    });
     fixture.destroy();
     expect(revokeObjectURL).toHaveBeenCalledWith('blob:photo.png');
   });
 
   it('exposes the upstream inputs and outputs and the IDecafComponent members as signals', () => {
     const component = mount().componentInstance;
-    for (const member of ['attachments', 'maxTextPreview', 'ariaLabel', 'className', 'uid', 'locale', 'refreshing', 'enableDarkMode']) expect(isSignal(component[member as keyof typeof component])).toBe(true);
+    for (const member of [
+      'attachments',
+      'maxTextPreview',
+      'ariaLabel',
+      'className',
+      'uid',
+      'locale',
+      'refreshing',
+      'enableDarkMode',
+    ])
+      expect(isSignal(component[member as keyof typeof component])).toBe(true);
     expect(typeof component.remove.subscribe).toBe('function');
     expect(isSignal(component.elementClass)).toBe(true);
     expect(isSignal(component.locale)).toBe(true);
@@ -271,7 +374,21 @@ describe('DcfChatAttachmentPreviewComponent', () => {
 
   it('renders every theme slot and every union key with its fallback', () => {
     const fixture = mount({ attachments: [IMAGE, TEXT, FILE] });
-    for (const slot of ['root', 'list', 'itemImage', 'itemText', 'itemFile', 'thumb', 'fallbackIcon', 'textCard', 'name', 'excerpt', 'meta', 'chip', 'removeButton'] as const) {
+    for (const slot of [
+      'root',
+      'list',
+      'itemImage',
+      'itemText',
+      'itemFile',
+      'thumb',
+      'fallbackIcon',
+      'textCard',
+      'name',
+      'excerpt',
+      'meta',
+      'chip',
+      'removeButton',
+    ] as const) {
       expectSlotRendered(element(fixture), chatAttachmentPreviewTheme[slot]);
     }
     expect(items(fixture).map((item) => item.getAttribute('data-kind'))).toEqual(['image', 'text', 'file']);
@@ -313,7 +430,9 @@ describe('DcfChatAttachmentPreviewComponent', () => {
     expect(removeButton(fixture).getAttribute('aria-label')).toBe('Remove attachment');
     fixture.componentRef.setInput('ariaLabel', 'Files attached to this message');
     fixture.detectChanges();
-    expect(element(fixture).querySelector('section')?.getAttribute('aria-label')).toBe('Files attached to this message');
+    expect(element(fixture).querySelector('section')?.getAttribute('aria-label')).toBe(
+      'Files attached to this message'
+    );
     fixture.componentRef.setInput('className', 'accessible-override');
     fixture.detectChanges();
     expect(element(fixture).querySelector('.accessible-override')).not.toBeNull();

@@ -11,7 +11,7 @@ import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Model, model } from '@decaf-ts/decorator-validation';
-import type { ModelArg } from '@decaf-ts/decorator-validation';
+import type { type ModelArg } from '@decaf-ts/decorator-validation';
 import { OperationKeys } from '@decaf-ts/db-decorators';
 import {
   UIKeys,

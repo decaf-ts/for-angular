@@ -29,10 +29,7 @@ import type {
   GraphWorkflowDocument,
 } from '@decaf-ts/as-graph/shared';
 
-import {
-  hydrateGraphNodeInstanceValues,
-  hydrateGraphWorkflowDocumentValues,
-} from './GraphNodeValueHydration';
+import { hydrateGraphNodeInstanceValues, hydrateGraphWorkflowDocumentValues } from './GraphNodeValueHydration';
 import { buildGraphRendererModel, buildGraphRendererSnapshot } from '../utils';
 import { TextPipelineWorkflow } from 'src/app/pages/graph/workflow-root';
 import { GRAPH_NODE_MANIFEST_FIXTURES } from '../catalog/GraphNodeManifestFixtures';
@@ -51,25 +48,19 @@ function nodeOf(overrides: Partial<GraphNodeInstance> = {}): GraphNodeInstance {
 }
 
 /** A `core.utility.code` manifest carrying a required `code` code parameter. */
-function codeManifestOf(
-  overrides: Partial<GraphNodeManifest> = {}
-): GraphNodeManifest {
+function codeManifestOf(overrides: Partial<GraphNodeManifest> = {}): GraphNodeManifest {
   return {
     kind: 'core.utility.code',
     display: { name: 'Code', category: 'Utility' },
     inputs: [{ id: 'code', label: 'Code', direction: 'input', required: true }],
     outputs: [{ id: 'result', label: 'result', direction: 'output', required: true }],
-    parameters: [
-      { type: 'code', id: 'code', label: 'Code', required: true, language: 'javascript' },
-    ],
+    parameters: [{ type: 'code', id: 'code', label: 'Code', required: true, language: 'javascript' }],
     ...overrides,
   } as unknown as GraphNodeManifest;
 }
 
 /** A `core.utility.log` manifest carrying a `level` parameter default. */
-function logManifestOf(
-  overrides: Partial<GraphNodeManifest> = {}
-): GraphNodeManifest {
+function logManifestOf(overrides: Partial<GraphNodeManifest> = {}): GraphNodeManifest {
   return {
     kind: 'core.utility.log',
     display: { name: 'Utility Log', category: 'Utility' },
@@ -84,10 +75,7 @@ function logManifestOf(
 }
 
 /** One canonical document carrying the nodes under test. */
-function documentOf(
-  nodes: GraphNodeInstance[],
-  edges: GraphEdgeInstance[] = []
-): GraphWorkflowDocument {
+function documentOf(nodes: GraphNodeInstance[], edges: GraphEdgeInstance[] = []): GraphWorkflowDocument {
   return {
     id: 'wf-hydrate',
     name: 'Hydration workflow',
@@ -100,10 +88,7 @@ function documentOf(
 
 describe('hydrateGraphNodeInstanceValues (R2-1)', () => {
   it('seeds a missing manifest parameter defaultValue into parameters', () => {
-    const hydrated = hydrateGraphNodeInstanceValues(
-      nodeOf(),
-      logManifestOf()
-    );
+    const hydrated = hydrateGraphNodeInstanceValues(nodeOf(), logManifestOf());
 
     expect(hydrated.parameters['level']).toBe('info');
   });
@@ -113,10 +98,7 @@ describe('hydrateGraphNodeInstanceValues (R2-1)', () => {
       metadata: { defaultCode: 'return 1;' },
     });
 
-    const hydrated = hydrateGraphNodeInstanceValues(
-      node,
-      codeManifestOf({ parameters: [] })
-    );
+    const hydrated = hydrateGraphNodeInstanceValues(node, codeManifestOf({ parameters: [] }));
 
     expect(hydrated.parameters['code']).toBe('return 1;');
   });
@@ -124,10 +106,7 @@ describe('hydrateGraphNodeInstanceValues (R2-1)', () => {
   it('ignores a blank default<PortId> metadata fallback', () => {
     const node = nodeOf({ metadata: { defaultCode: '   ' } });
 
-    const hydrated = hydrateGraphNodeInstanceValues(
-      node,
-      codeManifestOf({ parameters: [] })
-    );
+    const hydrated = hydrateGraphNodeInstanceValues(node, codeManifestOf({ parameters: [] }));
 
     expect(hydrated.parameters['code']).toBeUndefined();
   });
@@ -146,20 +125,13 @@ describe('hydrateGraphNodeInstanceValues (R2-1)', () => {
   });
 
   it('records an edge-bound data input as an edge binding', () => {
-    const hydrated = hydrateGraphNodeInstanceValues(
-      nodeOf(),
-      codeManifestOf({ parameters: [] }),
-      new Set(['data'])
-    );
+    const hydrated = hydrateGraphNodeInstanceValues(nodeOf(), codeManifestOf({ parameters: [] }), new Set(['data']));
 
     expect(hydrated.inputBindings).toEqual({ data: { mode: 'edge' } });
   });
 
   it('never overwrites an existing parameter', () => {
-    const hydrated = hydrateGraphNodeInstanceValues(
-      nodeOf({ parameters: { level: 'debug' } }),
-      logManifestOf()
-    );
+    const hydrated = hydrateGraphNodeInstanceValues(nodeOf({ parameters: { level: 'debug' } }), logManifestOf());
 
     expect(hydrated.parameters['level']).toBe('debug');
   });
@@ -169,11 +141,7 @@ describe('hydrateGraphNodeInstanceValues (R2-1)', () => {
       inputBindings: { data: { mode: 'literal', value: 'kept' } },
     });
 
-    const hydrated = hydrateGraphNodeInstanceValues(
-      node,
-      codeManifestOf({ parameters: [] }),
-      new Set(['data'])
-    );
+    const hydrated = hydrateGraphNodeInstanceValues(node, codeManifestOf({ parameters: [] }), new Set(['data']));
 
     expect(hydrated.inputBindings).toEqual({ data: { mode: 'literal', value: 'kept' } });
   });
@@ -203,17 +171,13 @@ describe('hydrateGraphNodeInstanceValues (R2-1)', () => {
 
   it('deep-clones the seeded default so callers cannot leak it back', () => {
     const manifest = logManifestOf({
-      parameters: [
-        { type: 'object', id: 'config', label: 'Config', defaultValue: { nested: { a: 1 } } },
-      ],
+      parameters: [{ type: 'object', id: 'config', label: 'Config', defaultValue: { nested: { a: 1 } } }],
     });
 
     const hydrated = hydrateGraphNodeInstanceValues(nodeOf(), manifest);
     (hydrated.parameters['config'] as { nested: { a: number } }).nested.a = 99;
 
-    expect(
-      (manifest.parameters[0].defaultValue as { nested: { a: number } }).nested.a
-    ).toBe(1);
+    expect((manifest.parameters[0].defaultValue as { nested: { a: number } }).nested.a).toBe(1);
   });
 
   it('omits inputBindings entirely when no data input is edge-bound', () => {
@@ -265,10 +229,7 @@ describe('hydrateGraphWorkflowDocumentValues (R2-1)', () => {
 
   it('records an edge binding for every node with an incoming data edge', () => {
     const document = documentOf(
-      [
-        nodeOf({ id: 'source-node', kind: 'core.utility.code' }),
-        nodeOf({ id: 'target-node', kind: 'core.flow.log' }),
-      ],
+      [nodeOf({ id: 'source-node', kind: 'core.utility.code' }), nodeOf({ id: 'target-node', kind: 'core.flow.log' })],
       [
         {
           id: 'edge-1',
@@ -310,23 +271,9 @@ describe('buildGraphRendererSnapshot manifest pass-through (R2-1)', () => {
   it('carries parameters.code and inputBindings.value on the compiled demo document', () => {
     const injector = TestBed.inject(Injector);
     const inputValues = { count: 1, text: 'Hello\nWorld\nFoo\nBar\nBaz' };
-    const model = buildGraphRendererModel(
-      TextPipelineWorkflow as never,
-      injector,
-      inputValues,
-      {},
-      null,
-      MANIFESTS
-    );
+    const model = buildGraphRendererModel(TextPipelineWorkflow as never, injector, inputValues, {}, null, MANIFESTS);
 
-    const snapshot = buildGraphRendererSnapshot(
-      TextPipelineWorkflow as never,
-      model,
-      inputValues,
-      {},
-      {},
-      MANIFESTS
-    );
+    const snapshot = buildGraphRendererSnapshot(TextPipelineWorkflow as never, model, inputValues, {}, {}, MANIFESTS);
 
     const codeNode = snapshot.document.nodes.find((node) => node.id === 'SplitTextCodeNode')!;
     const logNode = snapshot.document.nodes.find((node) => node.id === 'ResultLogNode')!;

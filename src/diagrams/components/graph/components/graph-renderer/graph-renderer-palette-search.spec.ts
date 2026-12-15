@@ -49,8 +49,7 @@ function render(): ComponentFixture<GraphRendererComponent> {
   const fixture = TestBed.createComponent(GraphRendererComponent);
   fixture.componentRef.setInput('graphRoot', DummyRoot);
   fixture.componentRef.setInput('availableNodes', MANIFESTS);
-  (fixture.componentInstance as unknown as { catalogService: unknown }).catalogService =
-    catalogStub;
+  (fixture.componentInstance as unknown as { catalogService: unknown }).catalogService = catalogStub;
   fixture.detectChanges();
   return fixture;
 }
@@ -96,9 +95,7 @@ describe('GraphRendererComponent — palette search (G4-R6)', () => {
     component.onPaletteQueryChange('core.utility.code');
     fixture.detectChanges();
 
-    expect(component.filteredPaletteEntries().map((entry) => entry.kind)).toEqual([
-      'core.utility.code',
-    ]);
+    expect(component.filteredPaletteEntries().map((entry) => entry.kind)).toEqual(['core.utility.code']);
   });
 
   it('filters the catalogue by category', () => {
@@ -108,10 +105,7 @@ describe('GraphRendererComponent — palette search (G4-R6)', () => {
     component.onPaletteQueryChange('utility');
     fixture.detectChanges();
 
-    expect(component.filteredPaletteEntries().map((entry) => entry.title)).toEqual([
-      'Log Results',
-      'Split text',
-    ]);
+    expect(component.filteredPaletteEntries().map((entry) => entry.title)).toEqual(['Log Results', 'Split text']);
   });
 
   it('reports an empty search when the query matches no entry', () => {

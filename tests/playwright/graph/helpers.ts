@@ -60,7 +60,6 @@ export const DEMO_EDGE_LABELS = [
   'result',
 ];
 
-
 export async function gotoGraph(page: Page): Promise<void> {
   await page.goto(GRAPH_URL, { waitUntil: 'networkidle', timeout: 60000 });
   await page.waitForSelector('ng-diagram', { timeout: 30000 });
@@ -82,19 +81,15 @@ export function isBoundaryNode(nodeId: string): boolean {
 
 export async function getNodePorts(page: Page, nodeId: string, direction: 'in' | 'out'): Promise<string[]> {
   const isBoundary = isBoundaryNode(nodeId);
-  const portClass = isBoundary
-    ? `graph-badge__port--${direction}`
-    : `graph-node__port--${direction}`;
+  const portClass = isBoundary ? `graph-badge__port--${direction}` : `graph-node__port--${direction}`;
   const host = getNodeHost(page, nodeId);
-  return host.locator(`div.${portClass} [data-port-id]`).evaluateAll(els =>
-    els.map(e => e.getAttribute('data-port-id') || '')
-  );
+  return host
+    .locator(`div.${portClass} [data-port-id]`)
+    .evaluateAll((els) => els.map((e) => e.getAttribute('data-port-id') || ''));
 }
 
 export async function getAllNodeIds(page: Page): Promise<string[]> {
-  return page.locator('[data-node-id]').evaluateAll(els =>
-    els.map(e => e.getAttribute('data-node-id') || '')
-  );
+  return page.locator('[data-node-id]').evaluateAll((els) => els.map((e) => e.getAttribute('data-node-id') || ''));
 }
 
 export async function getEdgeCount(page: Page): Promise<number> {
@@ -107,9 +102,7 @@ export async function getPortCount(page: Page): Promise<number> {
 
 export async function getPortLabels(page: Page, nodeId: string, direction: 'in' | 'out'): Promise<string[]> {
   const isBoundary = isBoundaryNode(nodeId);
-  const portClass = isBoundary
-    ? `graph-badge__port--${direction}`
-    : `graph-node__port--${direction}`;
+  const portClass = isBoundary ? `graph-badge__port--${direction}` : `graph-node__port--${direction}`;
   const host = getNodeHost(page, nodeId);
   return host
     .locator(`div.${portClass} .graph-node__port-label, div.${portClass} .graph-badge__port-label`)
@@ -127,15 +120,9 @@ export interface RenderedPort {
  * and viewport `top` — the basis for visibility and vertical-distribution
  * assertions on the running demo.
  */
-export async function getRenderedPorts(
-  page: Page,
-  nodeId: string,
-  direction: 'in' | 'out'
-): Promise<RenderedPort[]> {
+export async function getRenderedPorts(page: Page, nodeId: string, direction: 'in' | 'out'): Promise<RenderedPort[]> {
   const isBoundary = isBoundaryNode(nodeId);
-  const portClass = isBoundary
-    ? `graph-badge__port--${direction}`
-    : `graph-node__port--${direction}`;
+  const portClass = isBoundary ? `graph-badge__port--${direction}` : `graph-node__port--${direction}`;
   const host = getNodeHost(page, nodeId);
   return host.locator(`div.${portClass}`).evaluateAll((els) =>
     els
@@ -153,27 +140,25 @@ export async function getRenderedPorts(
 }
 
 export async function getNodeAccentColor(page: Page, nodeId: string): Promise<string> {
-  return getNodeArticle(page, nodeId).evaluate(el =>
-    getComputedStyle(el).getPropertyValue('--graph-accent').trim()
-  );
+  return getNodeArticle(page, nodeId).evaluate((el) => getComputedStyle(el).getPropertyValue('--graph-accent').trim());
 }
 
 export async function isNodeSelected(page: Page, nodeId: string): Promise<boolean> {
-  return getNodeArticle(page, nodeId).evaluate(el =>
-    el.classList.contains('graph-node--selected') || el.classList.contains('graph-badge--selected')
+  return getNodeArticle(page, nodeId).evaluate(
+    (el) => el.classList.contains('graph-node--selected') || el.classList.contains('graph-badge--selected')
   );
 }
 
 export async function isPortConnected(page: Page, nodeId: string, portId: string): Promise<boolean> {
   const isBoundary = isBoundaryNode(nodeId);
-  const portClass = isBoundary
-    ? 'graph-badge__port'
-    : 'graph-node__port';
+  const portClass = isBoundary ? 'graph-badge__port' : 'graph-node__port';
   const host = getNodeHost(page, nodeId);
   return host.locator(`div.${portClass}`).evaluateAll((els, pid) => {
-    const el = els.find(e => e.querySelector(`[data-port-id="${pid}"]`));
+    const el = els.find((e) => e.querySelector(`[data-port-id="${pid}"]`));
     if (!el) return false;
-    return el.classList.contains('graph-node__port--connected') || el.classList.contains('graph-badge__port--connected');
+    return (
+      el.classList.contains('graph-node__port--connected') || el.classList.contains('graph-badge__port--connected')
+    );
   }, portId);
 }
 
@@ -237,11 +222,13 @@ export async function pinNode(page: Page, nodeId: string): Promise<void> {
 export async function isNodePinned(page: Page, nodeId: string): Promise<boolean> {
   const btn = getNodeHost(page, nodeId).locator('button.graph-node__btn--pin');
   if ((await btn.count()) === 0) return false;
-  return btn.evaluate(el => el.classList.contains('graph-node__btn--pinned'));
+  return btn.evaluate((el) => el.classList.contains('graph-node__btn--pinned'));
 }
 
 export async function getNodeIdByTitle(page: Page, title: string): Promise<string | null> {
-  return page.locator('article.graph-node, article.graph-badge').filter({ hasText: title })
+  return page
+    .locator('article.graph-node, article.graph-badge')
+    .filter({ hasText: title })
     .evaluate((el, _t) => {
       const host = el.closest('[data-node-id]');
       return host?.getAttribute('data-node-id') ?? null;
@@ -260,10 +247,7 @@ export const DEMO_MANIFEST_DISPLAY: { id: string; width: number; height: number 
 ];
 
 /** Computed rendered size (CSS px) of the node's canvas host element. */
-export async function getNodeComputedSize(
-  page: Page,
-  nodeId: string
-): Promise<{ width: number; height: number }> {
+export async function getNodeComputedSize(page: Page, nodeId: string): Promise<{ width: number; height: number }> {
   return getNodeHost(page, nodeId).evaluate((el) => {
     const style = getComputedStyle(el);
     return { width: parseFloat(style.width), height: parseFloat(style.height) };
@@ -318,9 +302,7 @@ export async function getPortCenter(
   direction: 'in' | 'out'
 ): Promise<{ x: number; y: number }> {
   const isBoundary = isBoundaryNode(nodeId);
-  const portClass = isBoundary
-    ? `graph-badge__port--${direction}`
-    : `graph-node__port--${direction}`;
+  const portClass = isBoundary ? `graph-badge__port--${direction}` : `graph-node__port--${direction}`;
   const port = getNodeHost(page, nodeId)
     .locator(`div.${portClass}`)
     .filter({ has: page.locator(`[data-port-id="${portId}"]`) })
@@ -358,21 +340,14 @@ export async function emptyCanvasPoint(page: Page): Promise<{ x: number; y: numb
 }
 
 /** Viewport centre of a node's rendered article/badge. */
-export async function getNodeCenter(
-  page: Page,
-  nodeId: string
-): Promise<{ x: number; y: number }> {
+export async function getNodeCenter(page: Page, nodeId: string): Promise<{ x: number; y: number }> {
   const box = await getNodeArticle(page, nodeId).boundingBox();
   if (!box) throw new Error(`Node ${nodeId} not visible`);
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 
 /** Drags a node by `delta` (viewport px) and waits for the gesture to commit. */
-export async function dragNodeBy(
-  page: Page,
-  nodeId: string,
-  delta: { x: number; y: number }
-): Promise<void> {
+export async function dragNodeBy(page: Page, nodeId: string, delta: { x: number; y: number }): Promise<void> {
   const start = await getNodeCenter(page, nodeId);
   await page.mouse.move(start.x, start.y);
   await page.mouse.down();

@@ -1,9 +1,9 @@
-import { Component, computed, effect, inject, input, signal } from "@angular/core";
-import { DomSanitizer, type SafeHtml } from "@angular/platform-browser";
-import { GenuiAssetLoaderService } from "../../genui-asset-loader.service";
-import { GenuiI18nService } from "../../i18n/genui-i18n";
-import { ensureFlowchartKind, mermaidKind, prepareSankeySource, repairMermaidSource } from "../../mermaid-safe";
-import { MERMAID_DIAGRAM_KINDS } from "../../schema";
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
+import { DomSanitizer, type SafeHtml } from '@angular/platform-browser';
+import { GenuiAssetLoaderService } from '../../genui-asset-loader.service';
+import { GenuiI18nService } from '../../i18n/genui-i18n';
+import { ensureFlowchartKind, mermaidKind, prepareSankeySource, repairMermaidSource } from '../../mermaid-safe';
+import { MERMAID_DIAGRAM_KINDS } from '../../schema';
 
 interface MermaidApi {
   initialize(config: Record<string, unknown>): void;
@@ -50,7 +50,7 @@ let mermaidSequence = 0;
  *   deactivate C
  */
 @Component({
-  selector: "ngx-decaf-genui-mermaid",
+  selector: 'ngx-decaf-genui-mermaid',
   template: `
     @if (html(); as content) {
       <figure class="genui-mermaid" [innerHTML]="content"></figure>
@@ -62,8 +62,15 @@ let mermaidSequence = 0;
   `,
   styles: [
     `
-      .genui-mermaid { display: flex; justify-content: center; overflow: auto; }
-      .genui-mermaid ::ng-deep svg { max-width: 100%; height: auto; }
+      .genui-mermaid {
+        display: flex;
+        justify-content: center;
+        overflow: auto;
+      }
+      .genui-mermaid ::ng-deep svg {
+        max-width: 100%;
+        height: auto;
+      }
     `,
   ],
   standalone: true,
@@ -74,15 +81,15 @@ export class GenuiMermaidComponent {
   private readonly i18n = inject(GenuiI18nService);
 
   /** @description Mermaid source; first token must be an allowlisted kind. */
-  readonly code = input<string>("");
+  readonly code = input<string>('');
   /** @description Sanitized SVG ready to render, or `null`. */
   readonly html = signal<SafeHtml | null>(null);
   /** @description Whether the last render attempt failed. */
   readonly failed = signal(false);
   /** @description Localized failure message. */
-  readonly failureText = signal(this.i18n.t("mermaid.failed"));
+  readonly failureText = signal(this.i18n.t('mermaid.failed'));
   /** @description Localized loading message. */
-  readonly loadingText = this.i18n.t("map.loading");
+  readonly loadingText = this.i18n.t('map.loading');
 
   constructor() {
     effect(() => {
@@ -102,7 +109,7 @@ export class GenuiMermaidComponent {
   private async render(code: string): Promise<void> {
     this.html.set(null);
     this.failed.set(false);
-    if (code.trim() === "") {
+    if (code.trim() === '') {
       this.failed.set(true);
       return;
     }
@@ -110,7 +117,7 @@ export class GenuiMermaidComponent {
     const kind = mermaidKind(source);
     if (!MERMAID_DIAGRAM_KINDS.has(kind)) {
       this.failed.set(true);
-      this.failureText.set(this.i18n.t("mermaid.unsupported", { kind: kind || "?" }));
+      this.failureText.set(this.i18n.t('mermaid.unsupported', { kind: kind || '?' }));
       return;
     }
     const sankey = /^sankey(-beta)?$/i.test(kind) ? prepareSankeySource(source) : null;
@@ -126,7 +133,7 @@ export class GenuiMermaidComponent {
       const repaired = repairMermaidSource(renderCode);
       if (repaired === renderCode) {
         this.failed.set(true);
-        this.failureText.set(this.i18n.t("mermaid.failed"));
+        this.failureText.set(this.i18n.t('mermaid.failed'));
         return;
       }
       try {
@@ -138,7 +145,7 @@ export class GenuiMermaidComponent {
         this.applySvg(sankey === null ? svg : sankey.restore(svg));
       } catch {
         this.failed.set(true);
-        this.failureText.set(this.i18n.t("mermaid.failed"));
+        this.failureText.set(this.i18n.t('mermaid.failed'));
       }
     }
   }
@@ -149,8 +156,8 @@ export class GenuiMermaidComponent {
    * @returns {Promise<string|null>} The rendered SVG, or `null` when empty.
    */
   private async renderSource(code: string): Promise<string | null> {
-    const engine = (await this.assets.load("mermaid")) as MermaidApi;
-    engine.initialize({ startOnLoad: false, securityLevel: "strict", suppressErrorRendering: true });
+    const engine = (await this.assets.load('mermaid')) as MermaidApi;
+    engine.initialize({ startOnLoad: false, securityLevel: 'strict', suppressErrorRendering: true });
     const id = `genui-mermaid-${++mermaidSequence}`;
     const result = await engine.render(id, code);
     return result.svg;

@@ -67,9 +67,7 @@ export class DcfChatAttachmentPartComponent implements IDecafComponent {
   readonly elementClass = computed(() => `${chatAttachmentPartTheme.root} ${this.className()}`);
   readonly isImage = computed(() => /^image\//i.test(this.attachment()?.mime ?? ''));
   readonly isText = computed(() => isTextMime(this.attachment()?.mime ?? ''));
-  readonly kind = computed<AttachmentPartKind>(() =>
-    this.isImage() ? 'image' : this.isText() ? 'text' : 'file'
-  );
+  readonly kind = computed<AttachmentPartKind>(() => (this.isImage() ? 'image' : this.isText() ? 'text' : 'file'));
   readonly kindClass = computed(() => chatAttachmentPartTheme.kind[this.kind()] ?? chatAttachmentPartTheme.kind.file);
   readonly imageUrl = computed(() => safeMediaUrl(this.attachment()?.url));
   readonly textContent = computed(() => {
@@ -83,9 +81,7 @@ export class DcfChatAttachmentPartComponent implements IDecafComponent {
   constructor() {
     effect(() => {
       const dark = this.enableDarkMode() && this.mediaService.isDarkModeSignal();
-      untracked(() =>
-        this.mediaService.toggleClass(this.elementRef, AngularEngineKeys.DARK_PALETTE_CLASS, dark)
-      );
+      untracked(() => this.mediaService.toggleClass(this.elementRef, AngularEngineKeys.DARK_PALETTE_CLASS, dark));
     });
   }
 }

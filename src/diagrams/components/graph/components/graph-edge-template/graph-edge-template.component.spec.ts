@@ -42,10 +42,7 @@ function renderEdge(edge: Partial<Edge>): ComponentFixture<GraphEdgeTemplateComp
 }
 
 function labelOf(fixture: ComponentFixture<GraphEdgeTemplateComponent>): string | null {
-  return (
-    fixture.nativeElement.querySelector('.ng-diagram-default-edge-label')
-      ?.textContent?.trim() ?? null
-  );
+  return fixture.nativeElement.querySelector('.ng-diagram-default-edge-label')?.textContent?.trim() ?? null;
 }
 
 describe('GraphEdgeTemplateComponent — loop-chain edge-label parity (SAA-1363 req 12)', () => {

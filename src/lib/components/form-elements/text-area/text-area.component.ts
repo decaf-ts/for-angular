@@ -4,15 +4,7 @@
  * @summary Exposes {@link DcfTextAreaComponent}, a multi-line text input control extending {@link DcfFormFieldDirective} with rows, hint, and stateful styling.
  */
 import { CommonModule } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  ElementRef,
-  effect,
-  input,
-  viewChild,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, ElementRef, effect, input, viewChild } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { Dynamic } from '../../../engine/decorators';

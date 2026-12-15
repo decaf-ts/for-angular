@@ -1,4 +1,4 @@
-import type { GenuiRenderContext } from "./render-context";
+import type { GenuiRenderContext } from './render-context';
 
 /**
  * @description Serialized per-block interaction state kept in `localStorage`
@@ -23,7 +23,7 @@ export interface GenuiPersistedState {
   round: number;
 }
 
-const PREFIX = "decaf.genui.state:";
+const PREFIX = 'decaf.genui.state:';
 
 /**
  * @description Build the storage key for one rendered block
@@ -40,7 +40,7 @@ export function genuiStateKey(context: GenuiRenderContext): string {
 
 function storage(): Storage | null {
   try {
-    if (typeof localStorage === "undefined") return null;
+    if (typeof localStorage === 'undefined') return null;
     return localStorage;
   } catch {
     return null;
@@ -61,7 +61,7 @@ function storage(): Storage | null {
  */
 export function loadBlockState(
   context: GenuiRenderContext,
-  secretIds: ReadonlySet<string>,
+  secretIds: ReadonlySet<string>
 ): GenuiPersistedState | null {
   const store = storage();
   if (store === null) return null;
@@ -69,11 +69,9 @@ export function loadBlockState(
     const raw = store.getItem(genuiStateKey(context));
     if (raw === null) return null;
     const parsed = JSON.parse(raw) as Partial<GenuiPersistedState>;
-    const fields = Object.fromEntries(
-      Object.entries(parsed.fields ?? {}).filter(([id]) => !secretIds.has(id)),
-    );
+    const fields = Object.fromEntries(Object.entries(parsed.fields ?? {}).filter(([id]) => !secretIds.has(id)));
     const numericValues = Object.fromEntries(
-      Object.entries(parsed.numericValues ?? {}).filter(([id]) => !secretIds.has(id)),
+      Object.entries(parsed.numericValues ?? {}).filter(([id]) => !secretIds.has(id))
     );
     return {
       fields,
@@ -81,7 +79,7 @@ export function loadBlockState(
       answers: parsed.answers ?? {},
       multiAnswers: parsed.multiAnswers ?? {},
       locked: parsed.locked === true,
-      round: typeof parsed.round === "number" ? parsed.round : 0,
+      round: typeof parsed.round === 'number' ? parsed.round : 0,
     };
   } catch {
     return null;
@@ -102,16 +100,14 @@ export function loadBlockState(
 export function saveBlockState(
   context: GenuiRenderContext,
   state: GenuiPersistedState,
-  secretIds: ReadonlySet<string>,
+  secretIds: ReadonlySet<string>
 ): void {
   const store = storage();
   if (store === null) return;
   const safe: GenuiPersistedState = {
     ...state,
     fields: Object.fromEntries(Object.entries(state.fields).filter(([id]) => !secretIds.has(id))),
-    numericValues: Object.fromEntries(
-      Object.entries(state.numericValues).filter(([id]) => !secretIds.has(id)),
-    ),
+    numericValues: Object.fromEntries(Object.entries(state.numericValues).filter(([id]) => !secretIds.has(id))),
   };
   try {
     store.setItem(genuiStateKey(context), JSON.stringify(safe));

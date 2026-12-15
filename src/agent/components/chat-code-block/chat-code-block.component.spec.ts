@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ElementRef, isSignal, signal } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { vi } from 'vitest';
@@ -8,25 +8,42 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DcfButtonComponent, NgxMediaService } from '@decaf-ts/for-angular';
 
-import {
-  DcfChatCodeBlockComponent,
-  tokenizeAgentChatCode,
-} from "./chat-code-block.component";
+import { DcfChatCodeBlockComponent, tokenizeAgentChatCode } from './chat-code-block.component';
 import { chatCodeBlockTheme } from './theme';
 
 const coreCss = readFileSync(join(process.cwd(), 'src/assets/core.css'), 'utf8');
 let dark = signal(false);
 class FakeTranslateService {
-  readonly onLangChange = of({ lang: 'en' }); readonly onTranslationChange = of({}); readonly onDefaultLangChange = of({}); readonly onFallbackLangChange = of({});
-  instant(key: string): string { return ({ 'component.agent.codeBlock.label': 'Code', 'component.agent.codeBlock.copy': 'Copy code', 'component.agent.codeBlock.copied': 'Copied' } as Record<string, string>)[key] ?? key; }
-  get(key: string): Observable<string> { return of(this.instant(key)); }
-  getCurrentLang(): string { return "en"; }
-  getFallbackLang(): string { return "en"; }
+  readonly onLangChange = of({ lang: 'en' });
+  readonly onTranslationChange = of({});
+  readonly onDefaultLangChange = of({});
+  readonly onFallbackLangChange = of({});
+  instant(key: string): string {
+    return (
+      (
+        {
+          'component.agent.codeBlock.label': 'Code',
+          'component.agent.codeBlock.copy': 'Copy code',
+          'component.agent.codeBlock.copied': 'Copied',
+        } as Record<string, string>
+      )[key] ?? key
+    );
+  }
+  get(key: string): Observable<string> {
+    return of(this.instant(key));
+  }
+  getCurrentLang(): string {
+    return 'en';
+  }
+  getFallbackLang(): string {
+    return 'en';
+  }
 }
 function utilityValue(className: string, property: string): string {
   const start = coreCss.indexOf(`.${className.replaceAll(':', '\\:')}`);
   if (start < 0) throw new Error(`Missing ${className} in src/assets/core.css`);
-  const end = coreCss.indexOf('}', start); return coreCss.slice(start, end + 1).match(new RegExp(`${property}:([^;}]+)`))?.[1] ?? '';
+  const end = coreCss.indexOf('}', start);
+  return coreCss.slice(start, end + 1).match(new RegExp(`${property}:([^;}]+)`))?.[1] ?? '';
 }
 function resolvedUtilityValue(className: string, property: string): string {
   const value = utilityValue(className, property);
@@ -41,9 +58,7 @@ const name = "Ada";`;
 const PYTHON = `def greet(name): # note
     return "hi"`;
 
-function mount(
-  inputs: Record<string, unknown> = {},
-): ComponentFixture<DcfChatCodeBlockComponent> {
+function mount(inputs: Record<string, unknown> = {}): ComponentFixture<DcfChatCodeBlockComponent> {
   const fixture = TestBed.createComponent(DcfChatCodeBlockComponent);
   for (const [key, value] of Object.entries(inputs)) {
     fixture.componentRef.setInput(key, value);
@@ -57,30 +72,37 @@ function element(fixture: ComponentFixture<DcfChatCodeBlockComponent>): HTMLElem
 }
 
 function headerTitle(fixture: ComponentFixture<DcfChatCodeBlockComponent>): string {
-  return (
-    element(fixture).querySelector(".dcf-chat-code-block__title")?.textContent?.trim() ??
-    ""
-  );
+  return element(fixture).querySelector('.dcf-chat-code-block__title')?.textContent?.trim() ?? '';
 }
 
-describe("DcfChatCodeBlockComponent", () => {
+describe('DcfChatCodeBlockComponent', () => {
   let clipboardWrite: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
     clipboardWrite = vi.fn().mockResolvedValue(undefined);
-    Object.defineProperty(navigator, "clipboard", {
+    Object.defineProperty(navigator, 'clipboard', {
       value: { writeText: clipboardWrite },
       configurable: true,
     });
     dark = signal(false);
-    TestBed.configureTestingModule({ imports: [DcfChatCodeBlockComponent], providers: [
-      { provide: TranslateService, useValue: new FakeTranslateService() },
-      { provide: NgxMediaService, useValue: { isDarkModeSignal: dark, toggleClass: (host: ElementRef<HTMLElement>, name: string, value: boolean) => host.nativeElement.classList.toggle(name, value) } },
-    ] });
+    TestBed.configureTestingModule({
+      imports: [DcfChatCodeBlockComponent],
+      providers: [
+        { provide: TranslateService, useValue: new FakeTranslateService() },
+        {
+          provide: NgxMediaService,
+          useValue: {
+            isDarkModeSignal: dark,
+            toggleClass: (host: ElementRef<HTMLElement>, name: string, value: boolean) =>
+              host.nativeElement.classList.toggle(name, value),
+          },
+        },
+      ],
+    });
   });
 
   afterEach(() => {
-    Object.defineProperty(navigator, "clipboard", {
+    Object.defineProperty(navigator, 'clipboard', {
       value: undefined,
       configurable: true,
     });
@@ -88,132 +110,104 @@ describe("DcfChatCodeBlockComponent", () => {
     TestBed.resetTestingModule();
   });
 
-  it("prefers title over filename over language over the default label", () => {
+  it('prefers title over filename over language over the default label', () => {
     const fixture = mount({
-      code: "const x = 1;",
-      language: "ts",
-      filename: "sample.ts",
-      title: "Sample",
+      code: 'const x = 1;',
+      language: 'ts',
+      filename: 'sample.ts',
+      title: 'Sample',
     });
 
-    expect(headerTitle(fixture)).toBe("Sample");
+    expect(headerTitle(fixture)).toBe('Sample');
 
-    fixture.componentRef.setInput("title", null);
+    fixture.componentRef.setInput('title', null);
     fixture.detectChanges();
-    expect(headerTitle(fixture)).toBe("sample.ts");
+    expect(headerTitle(fixture)).toBe('sample.ts');
 
-    fixture.componentRef.setInput("filename", null);
+    fixture.componentRef.setInput('filename', null);
     fixture.detectChanges();
-    expect(headerTitle(fixture)).toBe("ts");
+    expect(headerTitle(fixture)).toBe('ts');
 
-    fixture.componentRef.setInput("language", null);
+    fixture.componentRef.setInput('language', null);
     fixture.detectChanges();
-    expect(headerTitle(fixture)).toBe("Code");
+    expect(headerTitle(fixture)).toBe('Code');
   });
 
-  it("hides the header when showHeader is false", () => {
-    const fixture = mount({ code: "const x = 1;", showHeader: false });
+  it('hides the header when showHeader is false', () => {
+    const fixture = mount({ code: 'const x = 1;', showHeader: false });
 
-    expect(
-      element(fixture).querySelector(".dcf-chat-code-block__header"),
-    ).toBeNull();
-    expect(
-      element(fixture).querySelector(".dcf-chat-code-block__code")?.textContent,
-    ).toContain("const x = 1;");
+    expect(element(fixture).querySelector('.dcf-chat-code-block__header')).toBeNull();
+    expect(element(fixture).querySelector('.dcf-chat-code-block__code')?.textContent).toContain('const x = 1;');
   });
 
-  it("hides the copy button when copyable is false", () => {
-    const fixture = mount({ code: "const x = 1;", copyable: false });
+  it('hides the copy button when copyable is false', () => {
+    const fixture = mount({ code: 'const x = 1;', copyable: false });
 
-    expect(
-      element(fixture).querySelector(".dcf-chat-code-block__copy"),
-    ).toBeNull();
-    expect(
-      element(fixture).querySelector(".dcf-chat-code-block__header"),
-    ).not.toBeNull();
+    expect(element(fixture).querySelector('.dcf-chat-code-block__copy')).toBeNull();
+    expect(element(fixture).querySelector('.dcf-chat-code-block__header')).not.toBeNull();
   });
 
-  it("tokenizes TypeScript keywords, numbers, literals, strings, comments, and punctuation", () => {
-    const fixture = mount({ code: TYPESCRIPT, language: "ts" });
+  it('tokenizes TypeScript keywords, numbers, literals, strings, comments, and punctuation', () => {
+    const fixture = mount({ code: TYPESCRIPT, language: 'ts' });
     const tokens = fixture.componentInstance.tokens();
 
     expect(tokens).toEqual(
       expect.arrayContaining([
-        { text: "const", type: "keyword" },
-        { text: "3", type: "number" },
-        { text: "true", type: "literal" },
-        { text: '"Ada"', type: "string" },
-        { text: "// note", type: "comment" },
-        { text: "=", type: "punctuation" },
-      ]),
+        { text: 'const', type: 'keyword' },
+        { text: '3', type: 'number' },
+        { text: 'true', type: 'literal' },
+        { text: '"Ada"', type: 'string' },
+        { text: '// note', type: 'comment' },
+        { text: '=', type: 'punctuation' },
+      ])
     );
 
     const html = element(fixture);
-    expect(
-      html.querySelector(".dcf-chat-code-block__token--keyword")?.textContent,
-    ).toBe("const");
-    expect(
-      html.querySelector(".dcf-chat-code-block__token--comment")?.textContent,
-    ).toBe("// note");
-    expect(
-      html.querySelector(".dcf-chat-code-block__token--literal")?.textContent,
-    ).toBe("true");
-    expect(
-      html.querySelector(".dcf-chat-code-block__token--punctuation")?.textContent,
-    ).toBe("=");
+    expect(html.querySelector('.dcf-chat-code-block__token--keyword')?.textContent).toBe('const');
+    expect(html.querySelector('.dcf-chat-code-block__token--comment')?.textContent).toBe('// note');
+    expect(html.querySelector('.dcf-chat-code-block__token--literal')?.textContent).toBe('true');
+    expect(html.querySelector('.dcf-chat-code-block__token--punctuation')?.textContent).toBe('=');
   });
 
-  it("tokenizes Python keywords, hash comments, and strings", () => {
-    const fixture = mount({ code: PYTHON, language: "python" });
+  it('tokenizes Python keywords, hash comments, and strings', () => {
+    const fixture = mount({ code: PYTHON, language: 'python' });
     const tokens = fixture.componentInstance.tokens();
 
     expect(tokens).toEqual(
       expect.arrayContaining([
-        { text: "def", type: "keyword" },
-        { text: "return", type: "keyword" },
-        { text: "# note", type: "comment" },
-        { text: '"hi"', type: "string" },
-        { text: ":", type: "punctuation" },
-      ]),
+        { text: 'def', type: 'keyword' },
+        { text: 'return', type: 'keyword' },
+        { text: '# note', type: 'comment' },
+        { text: '"hi"', type: 'string' },
+        { text: ':', type: 'punctuation' },
+      ])
     );
   });
 
-  it("yields a single plain token when highlight is false", () => {
+  it('yields a single plain token when highlight is false', () => {
     const fixture = mount({
       code: TYPESCRIPT,
-      language: "ts",
+      language: 'ts',
       highlight: false,
     });
 
-    expect(fixture.componentInstance.tokens()).toEqual([
-      { text: TYPESCRIPT, type: "plain" },
-    ]);
-    expect(
-      element(fixture).querySelectorAll(".dcf-chat-code-block__token--plain"),
-    ).toHaveLength(1);
+    expect(fixture.componentInstance.tokens()).toEqual([{ text: TYPESCRIPT, type: 'plain' }]);
+    expect(element(fixture).querySelectorAll('.dcf-chat-code-block__token--plain')).toHaveLength(1);
   });
 
-  it("handles escaped and unterminated strings in the tokenizer", () => {
-    expect(tokenizeAgentChatCode('"a\\"b"', "ts", true)).toEqual([
-      { text: '"a\\"b"', type: "string" },
-    ]);
-    expect(tokenizeAgentChatCode('"abc', "ts", true)).toEqual([
-      { text: '"abc', type: "string" },
-    ]);
-    expect(tokenizeAgentChatCode("/* open", "ts", true)).toEqual([
-      { text: "/* open", type: "comment" },
-    ]);
+  it('handles escaped and unterminated strings in the tokenizer', () => {
+    expect(tokenizeAgentChatCode('"a\\"b"', 'ts', true)).toEqual([{ text: '"a\\"b"', type: 'string' }]);
+    expect(tokenizeAgentChatCode('"abc', 'ts', true)).toEqual([{ text: '"abc', type: 'string' }]);
+    expect(tokenizeAgentChatCode('/* open', 'ts', true)).toEqual([{ text: '/* open', type: 'comment' }]);
   });
 
-  it("copies the raw code, emits it, and toggles the copied state", async () => {
+  it('copies the raw code, emits it, and toggles the copied state', async () => {
     vi.useFakeTimers();
-    const fixture = mount({ code: TYPESCRIPT, language: "ts" });
+    const fixture = mount({ code: TYPESCRIPT, language: 'ts' });
     const emitted: string[] = [];
     fixture.componentInstance.copy.subscribe((code) => emitted.push(code));
 
-    const button = element(fixture).querySelector(
-      "button.dcf-chat-code-block__copy",
-    ) as HTMLButtonElement;
+    const button = element(fixture).querySelector('button.dcf-chat-code-block__copy') as HTMLButtonElement;
     button.click();
     await Promise.resolve();
     await Promise.resolve();
@@ -222,44 +216,77 @@ describe("DcfChatCodeBlockComponent", () => {
     expect(clipboardWrite).toHaveBeenCalledWith(TYPESCRIPT);
     expect(emitted).toEqual([TYPESCRIPT]);
     expect(fixture.componentInstance.copied()).toBe(true);
-    expect(button.getAttribute("aria-label")).toBe("Copied");
+    expect(button.getAttribute('aria-label')).toBe('Copied');
 
     vi.advanceTimersByTime(2000);
     fixture.detectChanges();
     expect(fixture.componentInstance.copied()).toBe(false);
-    expect(button.getAttribute("aria-label")).toBe("Copy code");
+    expect(button.getAttribute('aria-label')).toBe('Copy code');
   });
 
   it('exposes the upstream inputs and outputs and the IDecafComponent members as signals', () => {
-    const component = mount() .componentInstance as unknown as Record<string, unknown>;
-    for (const name of ['code', 'language', 'filename', 'title', 'copyable', 'highlight', 'showHeader', 'className', 'uid', 'locale', 'refreshing', 'enableDarkMode']) expect(isSignal(component[name])).toBe(true);
+    const component = mount().componentInstance as unknown as Record<string, unknown>;
+    for (const name of [
+      'code',
+      'language',
+      'filename',
+      'title',
+      'copyable',
+      'highlight',
+      'showHeader',
+      'className',
+      'uid',
+      'locale',
+      'refreshing',
+      'enableDarkMode',
+    ])
+      expect(isSignal(component[name])).toBe(true);
     expect(typeof (component['copy'] as { subscribe?: unknown }).subscribe).toBe('function');
   });
   it('joins the theme root classes with the caller className in elementClass', () => {
-    const component = mount({ className: 'custom-root' }).componentInstance; expect(component.elementClass()).toContain(chatCodeBlockTheme.root); expect(component.elementClass()).toContain('custom-root');
+    const component = mount({ className: 'custom-root' }).componentInstance;
+    expect(component.elementClass()).toContain(chatCodeBlockTheme.root);
+    expect(component.elementClass()).toContain('custom-root');
   });
   it('renders every theme slot and every union key with its fallback', () => {
     const host = mount({ code: 'const value = 1;' }).nativeElement as HTMLElement;
-    for (const classes of [chatCodeBlockTheme.root, chatCodeBlockTheme.header, chatCodeBlockTheme.title, chatCodeBlockTheme.copy, chatCodeBlockTheme.pre, chatCodeBlockTheme.code, chatCodeBlockTheme.token]) expect(host.querySelector(`.${classes.split(' ')[0]}`)).toBeTruthy();
-    for (const token of Object.values(chatCodeBlockTheme.tokens)) expect(token).toBeTruthy(); for (const state of Object.values(chatCodeBlockTheme.state)) expect(state).toBeTruthy();
+    for (const classes of [
+      chatCodeBlockTheme.root,
+      chatCodeBlockTheme.header,
+      chatCodeBlockTheme.title,
+      chatCodeBlockTheme.copy,
+      chatCodeBlockTheme.pre,
+      chatCodeBlockTheme.code,
+      chatCodeBlockTheme.token,
+    ])
+      expect(host.querySelector(`.${classes.split(' ')[0]}`)).toBeTruthy();
+    for (const token of Object.values(chatCodeBlockTheme.tokens)) expect(token).toBeTruthy();
+    for (const state of Object.values(chatCodeBlockTheme.state)) expect(state).toBeTruthy();
   });
   it('keeps one state class over its base slot in computed style with core.css loaded', () => {
-    expect(resolvedUtilityValue('rounded-lg', 'border-radius')).toBe('.5rem'); expect(utilityValue('focus-visible:outline-2', 'outline-width')).toContain('2px');
-    const button = element(mount({ code: 'x' })).querySelector('button.dcf-chat-code-block__copy')!; expect(button.className.match(/rounded-md/g)).toHaveLength(1);
+    expect(resolvedUtilityValue('rounded-lg', 'border-radius')).toBe('.5rem');
+    expect(utilityValue('focus-visible:outline-2', 'outline-width')).toContain('2px');
+    const button = element(mount({ code: 'x' })).querySelector('button.dcf-chat-code-block__copy')!;
+    expect(button.className.match(/rounded-md/g)).toHaveLength(1);
   });
   it('receives the dark palette class and ignores it when enableDarkMode is false', () => {
-    dark.set(true); expect((mount().nativeElement as HTMLElement).classList).toContain('dcf-palette-dark');
+    dark.set(true);
+    expect((mount().nativeElement as HTMLElement).classList).toContain('dcf-palette-dark');
     expect((mount({ enableDarkMode: false }).nativeElement as HTMLElement).classList).not.toContain('dcf-palette-dark');
   });
   it('renders library components for every control and state', () => {
-    const fixture = mount({ code: 'x' }); expect(fixture.debugElement.query((node) => node.componentInstance instanceof DcfButtonComponent)).toBeTruthy();
+    const fixture = mount({ code: 'x' });
+    expect(fixture.debugElement.query((node) => node.componentInstance instanceof DcfButtonComponent)).toBeTruthy();
   });
   it('exposes accessible names and states from translated keys and lets inputs override them', () => {
-    const host = element(mount({ code: 'x', title: 'Example code' })); expect(host.querySelector('.dcf-chat-code-block__title')?.textContent).toContain('Example code');
+    const host = element(mount({ code: 'x', title: 'Example code' }));
+    expect(host.querySelector('.dcf-chat-code-block__title')?.textContent).toContain('Example code');
     expect(host.querySelector('button.dcf-chat-code-block__copy')?.getAttribute('aria-label')).toBe('Copy code');
   });
   it('shows a visible focus outline and a 24 by 24 target on every interactive element', () => {
     const button = element(mount({ code: 'x' })).querySelector('button.dcf-chat-code-block__copy')!;
-    expect(button.className).toContain('min-h-11'); expect(button.className).toContain('min-w-[24px]'); expect(utilityValue('focus-visible:outline-2', 'outline-width')).toContain('2px');
+    expect(button.className).toContain('min-h-11');
+    expect(button.className).toContain('min-w-[24px]');
+    expect(utilityValue('focus-visible:outline-2', 'outline-width')).toContain('2px');
   });
 });

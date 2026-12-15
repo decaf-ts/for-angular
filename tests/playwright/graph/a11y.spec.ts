@@ -96,12 +96,8 @@ function storedResultBody(): Record<string, unknown> {
  * tabbed node inspection dock (R4-8) instead of the edit modal.
  */
 async function mockRanNodeBackend(page: Page): Promise<void> {
-  await page.route('**/graph/results/__health__', (route) =>
-    route.fulfill({ status: 404, body: '' }),
-  );
-  await page.route(`**/graph/workflows/${WORKFLOW_ID}`, (route) =>
-    route.fulfill({ status: 404, body: '' }),
-  );
+  await page.route('**/graph/results/__health__', (route) => route.fulfill({ status: 404, body: '' }));
+  await page.route(`**/graph/workflows/${WORKFLOW_ID}`, (route) => route.fulfill({ status: 404, body: '' }));
   await page.route('**/graph/runs', (route) =>
     route.fulfill({
       status: 202,
@@ -113,7 +109,7 @@ async function mockRanNodeBackend(page: Page): Promise<void> {
         eventsUrl: `/graph/runs/${RUN_ID}/events`,
         resultUrl: `/graph/runs/${RUN_ID}`,
       }),
-    }),
+    })
   );
   await page.route(`**/graph/runs/${RUN_ID}/events*`, (route) =>
     route.fulfill({
@@ -121,14 +117,14 @@ async function mockRanNodeBackend(page: Page): Promise<void> {
       contentType: 'text/event-stream',
       headers: { 'Cache-Control': 'no-cache' },
       body: completedRunBody(),
-    }),
+    })
   );
   await page.route(`**/graph/runs/${RUN_ID}`, (route) =>
     route.fulfill({
       status: 200,
       contentType: 'application/json',
       body: JSON.stringify(storedResultBody()),
-    }),
+    })
   );
 }
 
@@ -159,35 +155,27 @@ async function scan(page: Page, options: ScanOptions = {}) {
 }
 
 /** Human-readable violation summary used as the assertion payload. */
-function violationSummary(
-  result: Awaited<ReturnType<typeof scan>>,
-): string[] {
+function violationSummary(result: Awaited<ReturnType<typeof scan>>): string[] {
   return result.violations.map(
     (v) =>
       `${v.id} [${v.impact ?? 'unknown impact'}] on ${v.nodes.length} node(s): ` +
       v.nodes
         .map((n) => n.target.join(' '))
         .slice(0, 6)
-        .join(' | '),
+        .join(' | ')
   );
 }
 
 /** Fails the test when the scan found any WCAG 2.x AA violation. */
-function expectNoViolations(
-  result: Awaited<ReturnType<typeof scan>>,
-  surface: string,
-): void {
+function expectNoViolations(result: Awaited<ReturnType<typeof scan>>, surface: string): void {
   const summary = violationSummary(result);
-  expect(
-    summary,
-    `${surface}: axe WCAG 2.x AA violations found — fix in product source, not here`,
-  ).toEqual([]);
+  expect(summary, `${surface}: axe WCAG 2.x AA violations found — fix in product source, not here`).toEqual([]);
   // Evidence for the completion report: incomplete checks are not violations,
   // but they are recorded so a silent drop of coverage is visible in the log.
   console.log(
     `[a11y] ${surface}: violations=${result.violations.length} ` +
       `passes=${result.passes.length} incomplete=${result.incomplete.length} ` +
-      `inapplicable=${result.inapplicable.length}`,
+      `inapplicable=${result.inapplicable.length}`
   );
 }
 
@@ -237,9 +225,7 @@ test.describe('axe-core accessibility gate (SAA-894, WCAG 2.x AA)', () => {
     const inspection = page.locator('.graph-node-inspection');
     await expect(inspection).toBeVisible({ timeout: 10_000 });
     await inspection.locator('#node-inspection-tab-parameters').click();
-    await expect(
-      inspection.locator('.graph-node-inspection__pane--crud app-graph-node-inline-editor')
-    ).toBeVisible();
+    await expect(inspection.locator('.graph-node-inspection__pane--crud app-graph-node-inline-editor')).toBeVisible();
     // Surface isolation, not exclusion: the underlying canvas/toolbar state is
     // already covered by the full-page editor scan above; this include scopes
     // the analysis to the dock, whose Parameters pane is the inline editor
@@ -257,9 +243,7 @@ test.describe('axe-core accessibility gate (SAA-894, WCAG 2.x AA)', () => {
     const inspection = page.locator('.graph-node-inspection');
     await expect(inspection).toBeVisible({ timeout: 10_000 });
     await expect(inspection).toHaveClass(/graph-node-inspection--crud-only/);
-    await expect(
-      inspection.locator('.graph-node-inspection__pane--crud app-graph-node-inline-editor')
-    ).toBeVisible();
+    await expect(inspection.locator('.graph-node-inspection__pane--crud app-graph-node-inline-editor')).toBeVisible();
     const result = await scan(page, { include: ['.graph-node-inspection'] });
     expectNoViolations(result, 'un-ran node inspection dock + inline editor');
   });
@@ -268,18 +252,11 @@ test.describe('axe-core accessibility gate (SAA-894, WCAG 2.x AA)', () => {
   test.skip('switch edit modal (controller-presented, palette-added switch)', async ({ page }) => {
     // Follows node-switch.spec.ts isolation: route-mock the workflow lookups so
     // the palette-added switch is the only state under test.
-    await page.route('**/graph/results/__health__', (route) =>
-      route.fulfill({ status: 404, body: '' }),
-    );
-    await page.route('**/graph/workflows/**', (route) =>
-      route.fulfill({ status: 404, body: '' }),
-    );
+    await page.route('**/graph/results/__health__', (route) => route.fulfill({ status: 404, body: '' }));
+    await page.route('**/graph/workflows/**', (route) => route.fulfill({ status: 404, body: '' }));
     await gotoGraph(page);
     await page.locator('button.graph-renderer__palette-btn').click();
-    const entry = page
-      .locator('.graph-renderer__palette-item')
-      .filter({ hasText: 'Switch' })
-      .first();
+    const entry = page.locator('.graph-renderer__palette-item').filter({ hasText: 'Switch' }).first();
     await expect(entry).toBeVisible();
     await entry.click();
     const article = page.locator('[data-node-id="core-flow-switch-Switch"] article.graph-node');
@@ -347,7 +324,7 @@ test.describe('axe-core accessibility gate (SAA-894, WCAG 2.x AA)', () => {
     const workflows = (await seededWorkflows.json()) as Array<{ workflowId: string }>;
     expect(
       workflows.some((workflow) => workflow.workflowId === SEEDED_RUN_WORKFLOW_ID),
-      `seeded fixture workflow ${SEEDED_RUN_WORKFLOW_ID} must exist (demo seeding enabled)`,
+      `seeded fixture workflow ${SEEDED_RUN_WORKFLOW_ID} must exist (demo seeding enabled)`
     ).toBe(true);
     const createRun = await request.post(`${GRAPH_BACKEND_URL}/graph/runs`, {
       data: { workflowId: SEEDED_RUN_WORKFLOW_ID, inputs: {} },

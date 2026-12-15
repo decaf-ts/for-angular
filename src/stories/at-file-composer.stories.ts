@@ -9,10 +9,7 @@
  */
 import { provideHttpClient } from '@angular/common/http';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
-import {
-  AtFileComposerComponent,
-  AtFileSettingsComponent,
-} from '@decaf-ts/for-angular/files';
+import { AtFileComposerComponent, AtFileSettingsComponent } from '@decaf-ts/for-angular/files';
 import { getStoryMeta } from './utils/story-meta';
 
 const meta: Meta<AtFileComposerComponent> = {

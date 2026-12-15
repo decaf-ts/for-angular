@@ -16,9 +16,9 @@
  * @memberOf module:for-angular/harness-ui/ai
  */
 export const HARNESS_AI_CONTRIBUTION_KINDS = {
-  modelProvider: "modelProvider",
-  agentRunner: "agentRunner",
-  usageWidget: "usageWidget",
+  modelProvider: 'modelProvider',
+  agentRunner: 'agentRunner',
+  usageWidget: 'usageWidget',
 } as const;
 
 /**
@@ -39,12 +39,7 @@ export type HarnessAiContributionKind =
  * @typedef {("string"|"number"|"boolean"|"select"|"secret")} HarnessProviderSettingFieldType
  * @memberOf module:for-angular/harness-ui/ai
  */
-export type HarnessProviderSettingFieldType =
-  | "string"
-  | "number"
-  | "boolean"
-  | "select"
-  | "secret";
+export type HarnessProviderSettingFieldType = 'string' | 'number' | 'boolean' | 'select' | 'secret';
 
 /**
  * @description One option of a `select` provider setting field.
@@ -132,7 +127,7 @@ export interface HarnessModelProvider {
  * @typedef {"unset"|"ok"|"warning"|"hard-stop"} HarnessProviderBudgetState
  * @memberOf module:for-angular/harness-ui/ai
  */
-export type HarnessProviderBudgetState = "unset" | "ok" | "warning" | "hard-stop";
+export type HarnessProviderBudgetState = 'unset' | 'ok' | 'warning' | 'hard-stop';
 
 /**
  * @description Per-provider spend folded into a {@link HarnessProvidersBudget}.
@@ -159,7 +154,7 @@ export interface HarnessProviderSpend {
  * @memberOf module:for-angular/harness-ui/ai
  */
 export interface HarnessProvidersBudget {
-  scope: "company" | "project";
+  scope: 'company' | 'project';
   projectId: string | null;
   limit: number;
   currency: string;
@@ -275,42 +270,32 @@ export interface HarnessProviderSettingsSave {
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 }
 
-function readString(
-  record: Record<string, unknown>,
-  key: string,
-): string | undefined {
+function readString(record: Record<string, unknown>, key: string): string | undefined {
   const value = record[key];
-  return typeof value === "string" && value.trim().length ? value : undefined;
+  return typeof value === 'string' && value.trim().length ? value : undefined;
 }
 
-function readNumber(
-  record: Record<string, unknown>,
-  key: string,
-): number | undefined {
+function readNumber(record: Record<string, unknown>, key: string): number | undefined {
   const value = record[key];
-  return typeof value === "number" && Number.isFinite(value)
-    ? value
-    : undefined;
+  return typeof value === 'number' && Number.isFinite(value) ? value : undefined;
 }
 
 function readTimestamp(value: unknown): number | string | Date | undefined {
   if (value instanceof Date) {
     return Number.isNaN(value.getTime()) ? undefined : value;
   }
-  if (typeof value === "number") {
+  if (typeof value === 'number') {
     return Number.isFinite(value) ? value : undefined;
   }
-  return typeof value === "string" && value.trim().length ? value : undefined;
+  return typeof value === 'string' && value.trim().length ? value : undefined;
 }
 
 function readStringList(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
-  return value.filter(
-    (entry): entry is string => typeof entry === "string" && entry.length > 0,
-  );
+  return value.filter((entry): entry is string => typeof entry === 'string' && entry.length > 0);
 }
 
 function normalizeModelNames(value: unknown): string[] {
@@ -319,10 +304,10 @@ function normalizeModelNames(value: unknown): string[] {
   const seen = new Set<string>();
   for (const entry of value) {
     let name: string | undefined;
-    if (typeof entry === "string") {
+    if (typeof entry === 'string') {
       name = entry;
     } else if (isRecord(entry)) {
-      name = readString(entry, "model") ?? readString(entry, "label");
+      name = readString(entry, 'model') ?? readString(entry, 'label');
     }
     if (!name || seen.has(name)) continue;
     seen.add(name);
@@ -331,52 +316,41 @@ function normalizeModelNames(value: unknown): string[] {
   return names;
 }
 
-function normalizeSettingField(
-  value: unknown,
-): HarnessProviderSettingField | undefined {
+function normalizeSettingField(value: unknown): HarnessProviderSettingField | undefined {
   if (!isRecord(value)) return undefined;
-  const key = readString(value, "key");
-  const label = readString(value, "label");
+  const key = readString(value, 'key');
+  const label = readString(value, 'label');
   if (!key || !label) return undefined;
-  const rawType = readString(value, "type");
+  const rawType = readString(value, 'type');
   const type: HarnessProviderSettingFieldType =
-    rawType === "number" ||
-    rawType === "boolean" ||
-    rawType === "select" ||
-    rawType === "secret"
-      ? rawType
-      : "string";
+    rawType === 'number' || rawType === 'boolean' || rawType === 'select' || rawType === 'secret' ? rawType : 'string';
   const options: HarnessProviderSettingOption[] = [];
-  const rawOptions = value["options"];
+  const rawOptions = value['options'];
   if (Array.isArray(rawOptions)) {
     for (const option of rawOptions) {
       if (!isRecord(option)) continue;
-      const optionValue = readString(option, "value");
+      const optionValue = readString(option, 'value');
       if (!optionValue) continue;
-      const optionLabel = readString(option, "label");
-      options.push(
-        optionLabel
-          ? { value: optionValue, label: optionLabel }
-          : { value: optionValue },
-      );
+      const optionLabel = readString(option, 'label');
+      options.push(optionLabel ? { value: optionValue, label: optionLabel } : { value: optionValue });
     }
   }
   return {
     key,
     label,
     type,
-    required: value["required"] === true ? true : undefined,
-    default: value["default"],
+    required: value['required'] === true ? true : undefined,
+    default: value['default'],
     options: options.length ? options : undefined,
-    envVar: readString(value, "envVar"),
-    placeholder: readString(value, "placeholder"),
-    description: readString(value, "description"),
+    envVar: readString(value, 'envVar'),
+    placeholder: readString(value, 'placeholder'),
+    description: readString(value, 'description'),
   };
 }
 
 function normalizeSettings(value: unknown): HarnessProviderSettings | undefined {
   if (!isRecord(value)) return undefined;
-  const rawFields = value["fields"];
+  const rawFields = value['fields'];
   if (!Array.isArray(rawFields)) return undefined;
   const fields = rawFields
     .map(normalizeSettingField)
@@ -395,22 +369,20 @@ function normalizeSettings(value: unknown): HarnessProviderSettings | undefined 
  * @function normalizeModelProvider
  * @memberOf module:for-angular/harness-ui/ai
  */
-export function normalizeModelProvider(
-  value: unknown,
-): HarnessModelProvider | undefined {
+export function normalizeModelProvider(value: unknown): HarnessModelProvider | undefined {
   if (!isRecord(value)) return undefined;
-  const id = readString(value, "id");
+  const id = readString(value, 'id');
   if (!id) return undefined;
   return {
     id,
-    label: readString(value, "label"),
-    models: normalizeModelNames(value["models"]),
-    defaultModel: readString(value, "defaultModel"),
-    baseUrl: readString(value, "baseUrl"),
-    order: readNumber(value, "order"),
-    pluginId: readString(value, "pluginId"),
-    settings: normalizeSettings(value["settings"]),
-    kind: readString(value, "kind"),
+    label: readString(value, 'label'),
+    models: normalizeModelNames(value['models']),
+    defaultModel: readString(value, 'defaultModel'),
+    baseUrl: readString(value, 'baseUrl'),
+    order: readNumber(value, 'order'),
+    pluginId: readString(value, 'pluginId'),
+    settings: normalizeSettings(value['settings']),
+    kind: readString(value, 'kind'),
   };
 }
 
@@ -425,20 +397,18 @@ export function normalizeModelProvider(
  * @function normalizeAgentRunner
  * @memberOf module:for-angular/harness-ui/ai
  */
-export function normalizeAgentRunner(
-  value: unknown,
-): HarnessAgentRunner | undefined {
+export function normalizeAgentRunner(value: unknown): HarnessAgentRunner | undefined {
   if (!isRecord(value)) return undefined;
-  const id = readString(value, "id");
+  const id = readString(value, 'id');
   if (!id) return undefined;
   return {
     id,
-    label: readString(value, "label"),
-    description: readString(value, "description"),
-    capabilities: readStringList(value["capabilities"]),
-    order: readNumber(value, "order"),
-    pluginId: readString(value, "pluginId"),
-    kind: readString(value, "kind"),
+    label: readString(value, 'label'),
+    description: readString(value, 'description'),
+    capabilities: readStringList(value['capabilities']),
+    order: readNumber(value, 'order'),
+    pluginId: readString(value, 'pluginId'),
+    kind: readString(value, 'kind'),
   };
 }
 
@@ -452,25 +422,23 @@ export function normalizeAgentRunner(
  * @function normalizeUsageWidget
  * @memberOf module:for-angular/harness-ui/ai
  */
-export function normalizeUsageWidget(
-  value: unknown,
-): HarnessUsageWidget | undefined {
+export function normalizeUsageWidget(value: unknown): HarnessUsageWidget | undefined {
   if (!isRecord(value)) return undefined;
-  const id = readString(value, "id");
+  const id = readString(value, 'id');
   if (!id) return undefined;
   return {
     id,
-    label: readString(value, "label"),
-    description: readString(value, "description"),
-    order: readNumber(value, "order"),
-    pluginId: readString(value, "pluginId"),
-    kind: readString(value, "kind"),
+    label: readString(value, 'label'),
+    description: readString(value, 'description'),
+    order: readNumber(value, 'order'),
+    pluginId: readString(value, 'pluginId'),
+    kind: readString(value, 'kind'),
   };
 }
 
 function byOrderThenLabel(
   left: { order?: number; label?: string; id: string },
-  right: { order?: number; label?: string; id: string },
+  right: { order?: number; label?: string; id: string }
 ): number {
   const leftOrder = left.order ?? Number.MAX_SAFE_INTEGER;
   const rightOrder = right.order ?? Number.MAX_SAFE_INTEGER;
@@ -478,19 +446,14 @@ function byOrderThenLabel(
   return (left.label ?? left.id).localeCompare(right.label ?? right.id);
 }
 
-function mergeModelProviders(
-  previous: HarnessModelProvider,
-  next: HarnessModelProvider,
-): HarnessModelProvider {
+function mergeModelProviders(previous: HarnessModelProvider, next: HarnessModelProvider): HarnessModelProvider {
   const models = [...previous.models];
   for (const model of next.models) {
     if (!models.includes(model)) models.push(model);
   }
   return {
     ...previous,
-    ...Object.fromEntries(
-      Object.entries(next).filter(([, value]) => value !== undefined),
-    ),
+    ...Object.fromEntries(Object.entries(next).filter(([, value]) => value !== undefined)),
     id: previous.id,
     models,
     settings: previous.settings ?? next.settings,
@@ -512,22 +475,18 @@ function mergeModelProviders(
  */
 export function collectModelProviders(
   catalog: HarnessContributionCatalogLike | null | undefined,
-  extra: readonly unknown[] = [],
+  extra: readonly unknown[] = []
 ): HarnessModelProvider[] {
   const providers = new Map<string, HarnessModelProvider>();
   const add = (provider: HarnessModelProvider | undefined): void => {
     if (!provider) return;
     const previous = providers.get(provider.id);
-    providers.set(
-      provider.id,
-      previous ? mergeModelProviders(previous, provider) : provider,
-    );
+    providers.set(provider.id, previous ? mergeModelProviders(previous, provider) : provider);
   };
   for (const entry of catalog?.llmProviders ?? []) {
     add(normalizeModelProvider(entry));
   }
-  for (const entry of
-    catalog?.byKind?.[HARNESS_AI_CONTRIBUTION_KINDS.modelProvider] ?? []) {
+  for (const entry of catalog?.byKind?.[HARNESS_AI_CONTRIBUTION_KINDS.modelProvider] ?? []) {
     add(normalizeModelProvider(entry));
   }
   for (const entry of extra) add(normalizeModelProvider(entry));
@@ -549,7 +508,7 @@ export function collectModelProviders(
  */
 export function collectAgentRunners(
   catalog: HarnessContributionCatalogLike | null | undefined,
-  extra: readonly unknown[] = [],
+  extra: readonly unknown[] = []
 ): HarnessAgentRunner[] {
   const runners = new Map<string, HarnessAgentRunner>();
   const add = (runner: HarnessAgentRunner | undefined): void => {
@@ -560,16 +519,13 @@ export function collectAgentRunners(
       previous
         ? {
             ...previous,
-            ...Object.fromEntries(
-              Object.entries(runner).filter(([, value]) => value !== undefined),
-            ),
+            ...Object.fromEntries(Object.entries(runner).filter(([, value]) => value !== undefined)),
             id: previous.id,
           }
-        : runner,
+        : runner
     );
   };
-  for (const entry of
-    catalog?.byKind?.[HARNESS_AI_CONTRIBUTION_KINDS.agentRunner] ?? []) {
+  for (const entry of catalog?.byKind?.[HARNESS_AI_CONTRIBUTION_KINDS.agentRunner] ?? []) {
     add(normalizeAgentRunner(entry));
   }
   for (const entry of extra) add(normalizeAgentRunner(entry));
@@ -591,7 +547,7 @@ export function collectAgentRunners(
  */
 export function collectUsageWidgets(
   catalog: HarnessContributionCatalogLike | null | undefined,
-  extra: readonly unknown[] = [],
+  extra: readonly unknown[] = []
 ): HarnessUsageWidget[] {
   const widgets = new Map<string, HarnessUsageWidget>();
   const add = (widget: HarnessUsageWidget | undefined): void => {
@@ -602,16 +558,13 @@ export function collectUsageWidgets(
       previous
         ? {
             ...previous,
-            ...Object.fromEntries(
-              Object.entries(widget).filter(([, value]) => value !== undefined),
-            ),
+            ...Object.fromEntries(Object.entries(widget).filter(([, value]) => value !== undefined)),
             id: previous.id,
           }
-        : widget,
+        : widget
     );
   };
-  for (const entry of
-    catalog?.byKind?.[HARNESS_AI_CONTRIBUTION_KINDS.usageWidget] ?? []) {
+  for (const entry of catalog?.byKind?.[HARNESS_AI_CONTRIBUTION_KINDS.usageWidget] ?? []) {
     add(normalizeUsageWidget(entry));
   }
   for (const entry of extra) add(normalizeUsageWidget(entry));
@@ -635,28 +588,28 @@ export function collectUsageWidgets(
  */
 export function normalizeCostRow(value: unknown): HarnessCostRow | undefined {
   if (!isRecord(value)) return undefined;
-  const provider = readString(value, "provider");
-  const model = readString(value, "model");
-  const createdAt = readTimestamp(value["createdAt"]);
+  const provider = readString(value, 'provider');
+  const model = readString(value, 'model');
+  const createdAt = readTimestamp(value['createdAt']);
   if (!provider || !model || createdAt === undefined) return undefined;
-  const currency = readString(value, "currency") ?? "USD";
+  const currency = readString(value, 'currency') ?? 'USD';
   return {
-    id: readString(value, "id"),
-    projectId: readString(value, "projectId"),
-    taskId: readString(value, "taskId"),
-    agentId: readString(value, "agentId"),
-    runId: readString(value, "runId"),
-    sessionId: readString(value, "sessionId"),
-    stepId: readString(value, "stepId"),
+    id: readString(value, 'id'),
+    projectId: readString(value, 'projectId'),
+    taskId: readString(value, 'taskId'),
+    agentId: readString(value, 'agentId'),
+    runId: readString(value, 'runId'),
+    sessionId: readString(value, 'sessionId'),
+    stepId: readString(value, 'stepId'),
     provider,
     model,
-    inputTokens: readNumber(value, "inputTokens") ?? 0,
-    outputTokens: readNumber(value, "outputTokens") ?? 0,
-    totalTokens: readNumber(value, "totalTokens"),
-    cacheReadTokens: readNumber(value, "cacheReadTokens"),
-    cacheWriteTokens: readNumber(value, "cacheWriteTokens"),
-    reasoningTokens: readNumber(value, "reasoningTokens"),
-    totalCost: readNumber(value, "totalCost") ?? 0,
+    inputTokens: readNumber(value, 'inputTokens') ?? 0,
+    outputTokens: readNumber(value, 'outputTokens') ?? 0,
+    totalTokens: readNumber(value, 'totalTokens'),
+    cacheReadTokens: readNumber(value, 'cacheReadTokens'),
+    cacheWriteTokens: readNumber(value, 'cacheWriteTokens'),
+    reasoningTokens: readNumber(value, 'reasoningTokens'),
+    totalCost: readNumber(value, 'totalCost') ?? 0,
     currency: currency.toUpperCase(),
     createdAt,
   };
@@ -673,16 +626,12 @@ export function normalizeCostRow(value: unknown): HarnessCostRow | undefined {
  * @function summarizeCostRows
  * @memberOf module:for-angular/harness-ui/ai
  */
-export function summarizeCostRows(
-  rows: readonly HarnessCostRow[],
-): HarnessCostTotals[] {
+export function summarizeCostRows(rows: readonly HarnessCostRow[]): HarnessCostTotals[] {
   const totals = new Map<string, HarnessCostTotals>();
   for (const row of rows) {
     if (!isRecord(row)) continue;
     const currency =
-      typeof row.currency === "string" && row.currency.trim().length
-        ? row.currency.toUpperCase()
-        : "USD";
+      typeof row.currency === 'string' && row.currency.trim().length ? row.currency.toUpperCase() : 'USD';
     const entry = totals.get(currency) ?? {
       currency,
       totalCost: 0,
@@ -690,24 +639,18 @@ export function summarizeCostRows(
       outputTokens: 0,
       calls: 0,
     };
-    entry.totalCost += readNumber(row, "totalCost") ?? 0;
-    entry.inputTokens += readNumber(row, "inputTokens") ?? 0;
-    entry.outputTokens += readNumber(row, "outputTokens") ?? 0;
+    entry.totalCost += readNumber(row, 'totalCost') ?? 0;
+    entry.inputTokens += readNumber(row, 'inputTokens') ?? 0;
+    entry.outputTokens += readNumber(row, 'outputTokens') ?? 0;
     entry.calls += 1;
     totals.set(currency, entry);
   }
-  return [...totals.values()].sort((left, right) =>
-    left.currency.localeCompare(right.currency),
-  );
+  return [...totals.values()].sort((left, right) => left.currency.localeCompare(right.currency));
 }
 
-export type HarnessRunnerHealthState = "healthy" | "degraded" | "unavailable";
+export type HarnessRunnerHealthState = 'healthy' | 'degraded' | 'unavailable';
 
-export type HarnessRunnerAuthState =
-  | "authenticated"
-  | "missing"
-  | "not-required"
-  | "unknown";
+export type HarnessRunnerAuthState = 'authenticated' | 'missing' | 'not-required' | 'unknown';
 
 export interface HarnessRunnerCredentialRequirement {
   provider: string;
@@ -764,7 +707,7 @@ export interface HarnessRunnerCatalogView {
   runners: readonly HarnessRunnerView[];
 }
 
-export type HarnessRunnerPendingAction = "register" | "assign" | "unassign";
+export type HarnessRunnerPendingAction = 'register' | 'assign' | 'unassign';
 
 export interface HarnessRunnerPending {
   runnerId: string;

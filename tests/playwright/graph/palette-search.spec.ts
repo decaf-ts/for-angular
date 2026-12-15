@@ -31,17 +31,13 @@ test.describe('Graph — palette search (G4-R6)', () => {
     await expect(page.locator('.graph-renderer__palette-item')).toHaveCount(1);
     // The palette renders the localized manifest display name (F2), not the
     // class-style kind. `core.loop.foreach` resolves to "Foreach loop".
-    await expect(page.locator('.graph-renderer__palette-item').first()).toContainText(
-      'Foreach loop'
-    );
+    await expect(page.locator('.graph-renderer__palette-item').first()).toContainText('Foreach loop');
   });
 
   test('shows the no-results message for a query that matches nothing', async ({ page }) => {
     await page.locator('.graph-renderer__palette-search-input').fill('zzzz-no-such-node');
     await expect(page.locator('.graph-renderer__palette-item')).toHaveCount(0);
-    await expect(
-      page.locator('.graph-renderer__palette-status--empty').last()
-    ).toContainText('No nodes match');
+    await expect(page.locator('.graph-renderer__palette-status--empty').last()).toContainText('No nodes match');
   });
 
   test('clears the query and restores the full catalogue', async ({ page }) => {

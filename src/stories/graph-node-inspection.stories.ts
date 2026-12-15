@@ -26,8 +26,24 @@ const CODE_DATA: GraphDemoNodeData = {
   labels: [],
   sourceClass: 'CodeGraphNode',
   ports: [
-    { property: 'code', name: 'Code', label: 'Code', direction: PortDirection.INPUT, type: 'code', required: true, hidden: false },
-    { property: 'result', name: 'Result', label: 'Result', direction: PortDirection.OUTPUT, type: 'text', required: true, hidden: false },
+    {
+      property: 'code',
+      name: 'Code',
+      label: 'Code',
+      direction: PortDirection.INPUT,
+      type: 'code',
+      required: true,
+      hidden: false,
+    },
+    {
+      property: 'result',
+      name: 'Result',
+      label: 'Result',
+      direction: PortDirection.OUTPUT,
+      type: 'text',
+      required: true,
+      hidden: false,
+    },
   ],
 };
 

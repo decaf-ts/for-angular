@@ -1,6 +1,6 @@
-import { Component, computed, inject } from "@angular/core";
-import { GenuiActionService } from "../../genui-action.service";
-import { GenuiI18nService } from "../../i18n/genui-i18n";
+import { Component, computed, inject } from '@angular/core';
+import { GenuiActionService } from '../../genui-action.service';
+import { GenuiI18nService } from '../../i18n/genui-i18n';
 
 /**
  * @description Shows the delivery status of the last relayed GenUI action
@@ -11,9 +11,9 @@ import { GenuiI18nService } from "../../i18n/genui-i18n";
  * @class GenuiActionProvenanceComponent
  */
 @Component({
-  selector: "ngx-decaf-genui-action-provenance",
-  templateUrl: "./genui-action-provenance.component.html",
-  styleUrls: ["./genui-action-provenance.component.scss"],
+  selector: 'ngx-decaf-genui-action-provenance',
+  templateUrl: './genui-action-provenance.component.html',
+  styleUrls: ['./genui-action-provenance.component.scss'],
   standalone: true,
 })
 export class GenuiActionProvenanceComponent {
@@ -25,38 +25,38 @@ export class GenuiActionProvenanceComponent {
   /** @description Truncated JSON summary of the action payload. */
   readonly summary = computed(() => {
     const current = this.provenance();
-    if (current === null) return "";
+    if (current === null) return '';
     try {
       const text = JSON.stringify(current.payload);
       return text.length > 160 ? `${text.slice(0, 157)}…` : text;
     } catch {
-      return "";
+      return '';
     }
   });
   /** @description Localized status label for the current provenance state. */
   readonly statusLabel = computed(() => {
     const current = this.provenance();
-    if (current === null) return "";
-    if (current.status === "pending") return this.i18n.t("provenance.pending");
-    if (current.status === "failed") return this.i18n.t("provenance.failed");
-    return this.i18n.t("provenance.sent");
+    if (current === null) return '';
+    if (current.status === 'pending') return this.i18n.t('provenance.pending');
+    if (current.status === 'failed') return this.i18n.t('provenance.failed');
+    return this.i18n.t('provenance.sent');
   });
   /** @description Pretty-printed JSON payload for the details view. */
   readonly details = computed(() => {
     const current = this.provenance();
-    if (current === null) return "";
+    if (current === null) return '';
     try {
       return JSON.stringify(current.payload, null, 2);
     } catch {
-      return "";
+      return '';
     }
   });
   /** @description Localized provenance title. */
-  readonly title = this.i18n.t("provenance.title");
+  readonly title = this.i18n.t('provenance.title');
   /** @description Localized action-name label. */
-  readonly actionLabel = this.i18n.t("block.actionName");
+  readonly actionLabel = this.i18n.t('block.actionName');
   /** @description Localized payload label. */
-  readonly payloadLabel = this.i18n.t("block.payload");
+  readonly payloadLabel = this.i18n.t('block.payload');
   /** @description Localized empty-payload label. */
-  readonly emptyLabel = this.i18n.t("block.noPayload");
+  readonly emptyLabel = this.i18n.t('block.noPayload');
 }

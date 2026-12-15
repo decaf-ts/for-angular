@@ -1,17 +1,11 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  input,
-  signal,
-} from "@angular/core";
-import { AgentTranslateFallbackPipe } from "@decaf-ts/for-angular/agent";
-import type { SessionActivityItem, SessionActivityItemStatus } from "@decaf-ts/ui-decorators/plugin";
+import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import { AgentTranslateFallbackPipe } from '@decaf-ts/for-angular/agent';
+import type { SessionActivityItem, SessionActivityItemStatus } from '@decaf-ts/ui-decorators/plugin';
 import {
   sessionActivityViews,
   type HarnessSessionActivitySection,
   type HarnessSessionActivityView,
-} from "./session-activities-model";
+} from './session-activities-model';
 
 /**
  * @description One collapsible Activities group for the Session panel.
@@ -29,7 +23,7 @@ import {
  * @category HarnessChat
  */
 @Component({
-  selector: "ngx-decaf-harness-session-activities",
+  selector: 'ngx-decaf-harness-session-activities',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AgentTranslateFallbackPipe],
@@ -39,9 +33,7 @@ import {
       <section
         class="hsa"
         data-testid="session-activities"
-        [attr.aria-label]="
-          'harness.sessionPanel.activities' | translateFallback: 'Activities'
-        "
+        [attr.aria-label]="'harness.sessionPanel.activities' | translateFallback: 'Activities'"
       >
         <header class="hsa__head">
           <button
@@ -51,16 +43,12 @@ import {
             [attr.aria-expanded]="open()"
             (click)="toggle()"
           >
-            <span class="hsa__chevron" aria-hidden="true">{{ open() ? "▾" : "▸" }}</span>
+            <span class="hsa__chevron" aria-hidden="true">{{ open() ? '▾' : '▸' }}</span>
             <span class="hsa__title">
-              {{ "harness.sessionPanel.activities" | translateFallback: "Activities" }}
+              {{ 'harness.sessionPanel.activities' | translateFallback: 'Activities' }}
             </span>
             @if (hasCount()) {
-              <span
-                class="hsa__total"
-                data-testid="session-activities-count"
-                role="status"
-              >
+              <span class="hsa__total" data-testid="session-activities-count" role="status">
                 {{ totalCount() }}
               </span>
             }
@@ -93,17 +81,11 @@ import {
                   @for (item of section.items; track item.id) {
                     <li
                       class="hsa__item"
-                      [attr.data-testid]="
-                        'session-activity-item-' + section.key + '-' + item.id
-                      "
+                      [attr.data-testid]="'session-activity-item-' + section.key + '-' + item.id"
                       [attr.data-status]="item.status"
                       [attr.title]="item.detail ?? item.text"
                     >
-                      <span
-                        class="hsa__dot"
-                        [attr.data-status]="item.status"
-                        aria-hidden="true"
-                      ></span>
+                      <span class="hsa__dot" [attr.data-status]="item.status" aria-hidden="true"></span>
                       <span class="hsa__text">
                         <span class="hsa__item-text">{{ item.text }}</span>
                         @if (item.detail) {
@@ -114,10 +96,7 @@ import {
                         <span class="hsa__time">{{ label }}</span>
                       }
                       <span class="hsa__status" [attr.data-status]="item.status">
-                        {{
-                          statusLabelKey(item.status)
-                            | translateFallback: statusLabelFallback(item.status)
-                        }}
+                        {{ statusLabelKey(item.status) | translateFallback: statusLabelFallback(item.status) }}
                       </span>
                     </li>
                   }
@@ -248,28 +227,28 @@ import {
         background: var(--dcf-alias-state-neutral, #8c959f);
       }
 
-      .hsa__dot[data-status="running"] {
+      .hsa__dot[data-status='running'] {
         background: var(--dcf-alias-brand-primary, #0969da);
       }
 
-      .hsa__dot[data-status="attention"] {
+      .hsa__dot[data-status='attention'] {
         background: var(--dcf-alias-state-warning, #bf8700);
       }
 
-      .hsa__dot[data-status="waiting"] {
+      .hsa__dot[data-status='waiting'] {
         background: var(--dcf-alias-state-neutral, #8c959f);
       }
 
-      .hsa__dot[data-status="done"] {
+      .hsa__dot[data-status='done'] {
         background: var(--dcf-alias-state-success, #1a7f37);
       }
 
-      .hsa__dot[data-status="failed"] {
+      .hsa__dot[data-status='failed'] {
         background: var(--dcf-alias-state-danger, #cf222e);
       }
 
-      .hsa__dot[data-status="canceled"],
-      .hsa__dot[data-status="inactive"] {
+      .hsa__dot[data-status='canceled'],
+      .hsa__dot[data-status='inactive'] {
         background: var(--dcf-alias-border-default, #d0d7de);
       }
 
@@ -317,22 +296,15 @@ export class HarnessSessionActivitiesComponent {
   readonly open = signal(true);
 
   /** Non-empty, enabled section views in render order. */
-  readonly views = computed<HarnessSessionActivityView[]>(() =>
-    sessionActivityViews(this.sections()),
-  );
+  readonly views = computed<HarnessSessionActivityView[]>(() => sessionActivityViews(this.sections()));
 
   /** Total visible items across counted sections. */
   readonly totalCount = computed(() =>
-    this.views().reduce(
-      (total, view) => total + (view.uncounted ? 0 : view.count),
-      0,
-    ),
+    this.views().reduce((total, view) => total + (view.uncounted ? 0 : view.count), 0)
   );
 
   /** Whether at least one visible section reports a count. */
-  readonly hasCount = computed(() =>
-    this.views().some((view) => !view.uncounted),
-  );
+  readonly hasCount = computed(() => this.views().some((view) => !view.uncounted));
 
   /** Opens or closes the Activities group. */
   toggle(): void {
@@ -347,25 +319,25 @@ export class HarnessSessionActivitiesComponent {
   /** Fallback label for an item status. */
   statusLabelFallback(status: SessionActivityItemStatus): string {
     switch (status) {
-      case "attention":
-        return "Action required";
-      case "running":
-        return "Running";
-      case "waiting":
-        return "Waiting";
-      case "done":
-        return "Done";
-      case "failed":
-        return "Failed";
-      case "canceled":
-        return "Canceled";
+      case 'attention':
+        return 'Action required';
+      case 'running':
+        return 'Running';
+      case 'waiting':
+        return 'Waiting';
+      case 'done':
+        return 'Done';
+      case 'failed':
+        return 'Failed';
+      case 'canceled':
+        return 'Canceled';
       default:
-        return "Inactive";
+        return 'Inactive';
     }
   }
 
   /** Literal trailing label for an item time, when it is a string. */
   timeLabel(item: SessionActivityItem): string | undefined {
-    return typeof item.time === "string" && item.time.length ? item.time : undefined;
+    return typeof item.time === 'string' && item.time.length ? item.time : undefined;
   }
 }

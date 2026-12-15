@@ -12,7 +12,7 @@
 
 import { AIModel } from './AIModel';
 import { minlength, model, option, required } from '@decaf-ts/decorator-validation';
-import type { ModelArg } from '@decaf-ts/decorator-validation';
+import type { type ModelArg } from '@decaf-ts/decorator-validation';
 import { Cascade, column, oneToMany, pk } from '@decaf-ts/core';
 import { AIVendors } from './constants';
 import { ActivatableModel } from './ActivatableModel';

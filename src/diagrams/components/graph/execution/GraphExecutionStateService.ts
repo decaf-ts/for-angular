@@ -1,8 +1,5 @@
 import { signal } from '@angular/core';
-import type {
-  GraphEdgeExecutionStateMap,
-  GraphNodeExecutionStateMap,
-} from '../types';
+import type { GraphEdgeExecutionStateMap, GraphNodeExecutionStateMap } from '../types';
 
 class GraphExecutionStateStore {
   readonly nodeStates = signal<GraphNodeExecutionStateMap>({});

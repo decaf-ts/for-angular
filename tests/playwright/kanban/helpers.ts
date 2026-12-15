@@ -66,9 +66,7 @@ export async function dragHandleTo(
   options: { targetY?: 'top' | 'middle' | 'bottom'; holdMs?: number } = {}
 ): Promise<void> {
   await page.locator('[data-testid="kanban-board"]').scrollIntoViewIfNeeded();
-  const handle = page.locator(
-    `[data-kanban-task-id="${cardId}"] .dcf-kanban-card__handle`
-  );
+  const handle = page.locator(`[data-kanban-task-id="${cardId}"] .dcf-kanban-card__handle`);
   const handleBox = await handle.boundingBox();
   if (!handleBox) {
     throw new Error(`No drag handle box for ${cardId}`);

@@ -8,7 +8,12 @@ const ROWS = [
   { id: '1', level: 'log' as const, text: 'npm run build', timestamp: '10:14:02' },
   { id: '2', level: 'info' as const, text: 'Bundling artifact preview…', timestamp: '10:14:05' },
   { id: '3', level: 'warn' as const, text: 'Chunk size exceeds 500 kB after minification.', timestamp: '10:14:09' },
-  { id: '4', level: 'error' as const, text: 'TypeError: cannot read properties of undefined (reading "rows")', timestamp: '10:14:10' },
+  {
+    id: '4',
+    level: 'error' as const,
+    text: 'TypeError: cannot read properties of undefined (reading "rows")',
+    timestamp: '10:14:10',
+  },
 ];
 
 const meta: Meta<DcfChatArtifactConsoleComponent> = {
@@ -16,12 +21,23 @@ const meta: Meta<DcfChatArtifactConsoleComponent> = {
   component: DcfChatArtifactConsoleComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent]),
   argTypes: {
-    rows: { control: 'object' }, title: { control: 'text' },
+    rows: { control: 'object' },
+    title: { control: 'text' },
     initialHeight: { control: { type: 'range', min: 96, max: 400, step: 8 } },
-    minHeight: { control: 'number' }, maxHeight: { control: 'number' },
-    resizable: { control: 'boolean' }, showClear: { control: 'boolean' },
+    minHeight: { control: 'number' },
+    maxHeight: { control: 'number' },
+    resizable: { control: 'boolean' },
+    showClear: { control: 'boolean' },
   },
-  args: { rows: ROWS, title: 'Build output', initialHeight: 200, minHeight: 120, maxHeight: 560, resizable: true, showClear: true },
+  args: {
+    rows: ROWS,
+    title: 'Build output',
+    initialHeight: 200,
+    minHeight: 120,
+    maxHeight: 560,
+    resizable: true,
+    showClear: true,
+  },
 };
 export default meta;
 type Story = StoryObj<DcfChatArtifactConsoleComponent>;

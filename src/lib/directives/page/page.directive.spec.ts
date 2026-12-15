@@ -6,11 +6,11 @@ import { OperationKeys } from '@decaf-ts/db-decorators';
 import { ComponentEventNames } from '@decaf-ts/ui-decorators';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { provideTestEngine, spyTestToast, useEnglishTranslations } from '../../../tests/TestEngine';
-import { NgxTranslateService } from '../../services/translate/translate.service';
-import { NgxMenuService } from '../../services/menu/menu.service';
-import type { KeyValue } from '../../shared/types';
-import { CrudOperationRoles } from '../../shared/constants';
 import { DcfPageComponent } from '../../components/page/page.component';
+import { NgxMenuService } from '../../services/menu/menu.service';
+import { NgxTranslateService } from '../../services/translate/translate.service';
+import { CrudOperationRoles } from '../../shared/constants';
+import type { KeyValue } from '../../shared/types';
 import { DcfPageDirective } from './page.directive';
 
 import { pk } from '@decaf-ts/core';
@@ -58,7 +58,11 @@ describe('DcfPageDirective', () => {
         provideTestEngine({ withDbAdapter: true }),
         provideRouter([
           { path: 'test-page', component: TestPageComponent, data: { modelName: PageDirectiveSpecModel.name } },
-          { path: 'test-page/:operation', component: TestPageComponent, data: { modelName: PageDirectiveSpecModel.name } },
+          {
+            path: 'test-page/:operation',
+            component: TestPageComponent,
+            data: { modelName: PageDirectiveSpecModel.name },
+          },
           {
             path: 'test-page/:operation/:modelId',
             component: TestPageComponent,

@@ -14,7 +14,14 @@ import type { GanttConfig } from './theme';
 describe('gantt.utils', () => {
   describe('validateGanttModel', () => {
     it('reports each of the eleven issue codes', () => {
-      interface Task { id: string; start: string; end: string; progress?: number; parent?: string; dependencies?: unknown[]; }
+      interface Task {
+        id: string;
+        start: string;
+        end: string;
+        progress?: number;
+        parent?: string;
+        dependencies?: unknown[];
+      }
       const rows: Task[] = [
         { id: '', start: '2024-01-01', end: '2024-01-02' },
         { id: 'dup', start: '2024-01-01', end: '2024-01-02' },
@@ -33,17 +40,30 @@ describe('gantt.utils', () => {
         { id: 'successor', start: '2024-01-03', end: '2024-01-07', dependencies: ['predecessor'] },
       ];
       const config: GanttConfig<Task> = {
-        id: (task) => task.id, title: (task) => task.id, start: (task) => task.start,
-        end: (task) => task.end, progress: (task) => task.progress,
+        id: (task) => task.id,
+        title: (task) => task.id,
+        start: (task) => task.start,
+        end: (task) => task.end,
+        progress: (task) => task.progress,
         parent: (task) => task.parent,
         dependencies: (task) => task.dependencies as never,
       };
       const codes = validateGanttModel(rows, config).map(({ code }) => code);
-      expect(new Set(codes)).toEqual(new Set([
-        'invalid-id', 'duplicate-id', 'invalid-date', 'invalid-progress',
-        'invalid-dependency-type', 'unknown-parent', 'parent-cycle',
-        'unknown-dependency', 'self-dependency', 'dependency-cycle', 'dependency-violation',
-      ]));
+      expect(new Set(codes)).toEqual(
+        new Set([
+          'invalid-id',
+          'duplicate-id',
+          'invalid-date',
+          'invalid-progress',
+          'invalid-dependency-type',
+          'unknown-parent',
+          'parent-cycle',
+          'unknown-dependency',
+          'self-dependency',
+          'dependency-cycle',
+          'dependency-violation',
+        ])
+      );
     });
   });
 
@@ -85,7 +105,13 @@ describe('gantt.utils', () => {
   describe('ganttConfigFromFields', () => {
     it('builds accessors from a field map', () => {
       const task = { id: 7, name: 'Task', from: '2024-01-01', to: '2024-01-02', percent: 0.5 };
-      const config = ganttConfigFromFields({ id: 'id', title: 'name', start: 'from', end: 'to', progress: 'percent' } as const);
+      const config = ganttConfigFromFields({
+        id: 'id',
+        title: 'name',
+        start: 'from',
+        end: 'to',
+        progress: 'percent',
+      } as const);
       expect(config.id(task)).toBe('7');
       expect(config.title(task)).toBe('Task');
       expect(config.start(task)).toBe('2024-01-01');

@@ -113,8 +113,9 @@ function snapshotNodes(fixture: ComponentFixture<DcfBuilderDashboardComponent>):
   return gridInstance(fixture)
     .getGridItems()
     .map((element) => {
-      const node = (element as HTMLElement & { gridstackNode?: { id?: unknown; x?: number; y?: number; w?: number; h?: number } })
-        .gridstackNode;
+      const node = (
+        element as HTMLElement & { gridstackNode?: { id?: unknown; x?: number; y?: number; w?: number; h?: number } }
+      ).gridstackNode;
       return {
         id: node?.id,
         x: node?.x,
@@ -153,16 +154,18 @@ describe('DcfBuilderDashboardComponent', () => {
 
   it('C1: renders the palette from the shared catalog', async () => {
     const fixture = await createDashboard();
-    const paletteButtons = (Array.from(fixture.nativeElement.querySelectorAll('.dcf-builder-dashboard-palette-drag')) as HTMLElement[]);
+    const paletteButtons = Array.from(
+      fixture.nativeElement.querySelectorAll('.dcf-builder-dashboard-palette-drag')
+    ) as HTMLElement[];
     expect(paletteButtons.length).toBeGreaterThanOrEqual(1);
     expect(paletteButtons.some((b: HTMLElement) => b.textContent?.includes('Card'))).toBe(true);
   });
 
   it('C2: click-to-add inserts exactly one single-column decorated tile', async () => {
     const fixture = await createDashboard();
-    const card = (Array.from(fixture.nativeElement.querySelectorAll('.dcf-builder-dashboard-palette-drag')) as HTMLElement[]).find((b: HTMLElement) =>
-      b.textContent?.includes('Card')
-    ) as HTMLElement;
+    const card = (
+      Array.from(fixture.nativeElement.querySelectorAll('.dcf-builder-dashboard-palette-drag')) as HTMLElement[]
+    ).find((b: HTMLElement) => b.textContent?.includes('Card')) as HTMLElement;
     card.querySelector('button')?.click();
     await fixture.whenStable();
 
@@ -250,9 +253,9 @@ describe('DcfBuilderDashboardComponent', () => {
     ) as HTMLElement;
     toggle.click();
     await fixture.whenStable();
-    const labels = (Array.from(fixture.nativeElement.querySelectorAll('.dcf-builder-dashboard-settings-label')) as HTMLElement[]).map((l) =>
-      l.textContent
-    );
+    const labels = (
+      Array.from(fixture.nativeElement.querySelectorAll('.dcf-builder-dashboard-settings-label')) as HTMLElement[]
+    ).map((l) => l.textContent);
     expect(labels.join(' ')).not.toContain('rows');
     // gap, cols, density, layout — exactly four selects remain (grid lines and duplicates are checkboxes)
     expect(fixture.nativeElement.querySelectorAll('ngx-decaf-select').length).toBe(4);
@@ -277,9 +280,13 @@ describe('DcfBuilderDashboardComponent', () => {
     const grid = gridInstance(fixture);
     const element = grid.addWidget({ w: 1, h: 1 }) as HTMLElement;
     element.setAttribute('data-tag', 'ngx-decaf-card');
-    const node = (element as HTMLElement & { gridstackNode?: Record<string, unknown> }).gridstackNode as Record<string, unknown>;
+    const node = (element as HTMLElement & { gridstackNode?: Record<string, unknown> }).gridstackNode as Record<
+      string,
+      unknown
+    >;
     // gridstack raises this internal handler only for external drops (drag-in)
-    const dropped = (grid as unknown as { _gsEventHandler: Record<string, (...args: unknown[]) => void> })._gsEventHandler['dropped'];
+    const dropped = (grid as unknown as { _gsEventHandler: Record<string, (...args: unknown[]) => void> })
+      ._gsEventHandler['dropped'];
     expect(dropped).toBeDefined();
     dropped({ type: 'dropped' }, undefined, node);
     await fixture.whenStable();
@@ -387,7 +394,9 @@ describe('DcfBuilderDashboardComponent', () => {
     fixture.componentInstance.handleDuplicatesChange({ value: 'false' });
     await fixture.whenStable();
     expect(fixture.componentInstance.allowDuplicates()).toBe(false);
-    expect(fixture.componentInstance.paletteView()[fixture.componentInstance.paletteView().length - 1]?.tag).toBe('ngx-decaf-card');
+    expect(fixture.componentInstance.paletteView()[fixture.componentInstance.paletteView().length - 1]?.tag).toBe(
+      'ngx-decaf-card'
+    );
     expect(fixture.componentInstance.isEntryDisabled('ngx-decaf-card')).toBe(true);
     const paletteDrags = Array.from(fixture.nativeElement.querySelectorAll('.dcf-builder-dashboard-palette-drag'));
     const button = (paletteDrags[paletteDrags.length - 1] as HTMLElement).querySelector('button') as HTMLButtonElement;
@@ -412,9 +421,7 @@ describe('DcfBuilderDashboardComponent', () => {
       name: 'saved',
       cols: 4,
       rows: 2,
-      placements: [
-        { id: 'a', tag: 'ngx-decaf-card', labelKey: 'Card', col: 1, row: 1, cols: 1, rows: 1, config: {} },
-      ],
+      placements: [{ id: 'a', tag: 'ngx-decaf-card', labelKey: 'Card', col: 1, row: 1, cols: 1, rows: 1, config: {} }],
     };
     const fixture = TestBed.createComponent(DcfBuilderDashboardComponent);
     fixture.componentRef.setInput('operation', OperationKeys.CREATE);

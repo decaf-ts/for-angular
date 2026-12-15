@@ -217,7 +217,13 @@ export class ScrumHandler extends NgxEventHandler {
    */
   override async render(component: unknown): Promise<void> {
     const target = component as Partial<
-      IScrumBacklog<IDemoTask> & IScrumBoard<IDemoTask> & IScrumSelector & IScrumSearchbar & IScrumCheckbox & IScrumBadge & IScrumResetButton
+      IScrumBacklog<IDemoTask> &
+        IScrumBoard<IDemoTask> &
+        IScrumSelector &
+        IScrumSearchbar &
+        IScrumCheckbox &
+        IScrumBadge &
+        IScrumResetButton
     >;
     if (
       target.backlogReordered &&
@@ -233,32 +239,43 @@ export class ScrumHandler extends NgxEventHandler {
       ScrumHandler.backlog = target as IScrumBacklog<IDemoTask>;
       ScrumHandler.tasks = [...(target.items() ?? [])];
       ScrumHandler.wire(target, target.backlogReordered, (event: BacklogReorderEvent<IDemoTask>) => {
-        ScrumHandler.tasks = reorderWithin(ScrumHandler.tasks, event.task.id, (task) => !task.sprintId, event.currentIndex);
+        ScrumHandler.tasks = reorderWithin(
+          ScrumHandler.tasks,
+          event.task.id,
+          (task) => !task.sprintId,
+          event.currentIndex
+        );
         ScrumHandler.sync();
         ScrumHandler.report(`backlogReordered: ${event.task.id} @ ${event.currentIndex}`);
       });
       ScrumHandler.wire(target, target.backlogReorderRejected, (event: BacklogReorderRejectedEvent<IDemoTask>) =>
         ScrumHandler.report(`backlogReorderRejected: ${event.task.id} ${event.reason}`)
       );
-      ScrumHandler.wire(target, target.sprintAssignmentRequested, (event: SprintAssignmentRequestedEvent<IDemoTask>) => {
-        ScrumHandler.tasks = ScrumHandler.tasks.map((task) => (task.id === event.task.id ? { ...task, sprintId: event.sprintId } : task));
-        ScrumHandler.sync();
-        ScrumHandler.report(`sprintAssignmentRequested: ${event.task.id} -> ${event.sprintId}`);
-      });
+      ScrumHandler.wire(
+        target,
+        target.sprintAssignmentRequested,
+        (event: SprintAssignmentRequestedEvent<IDemoTask>) => {
+          ScrumHandler.tasks = ScrumHandler.tasks.map((task) =>
+            task.id === event.task.id ? { ...task, sprintId: event.sprintId } : task
+          );
+          ScrumHandler.sync();
+          ScrumHandler.report(`sprintAssignmentRequested: ${event.task.id} -> ${event.sprintId}`);
+        }
+      );
       ScrumHandler.wire(target, target.sprintAssignmentRejected, (event: SprintAssignmentRejectedEvent<IDemoTask>) =>
         ScrumHandler.report(`sprintAssignmentRejected: ${event.task.id} ${event.reason}`)
       );
       ScrumHandler.wireTaskEvents(target as IScrumBacklog<IDemoTask>);
-    } else if (
-      target.taskMoved &&
-      target.taskReordered &&
-      target.taskMoveRejected &&
-      target.sprintId &&
-      target.items
-    ) {
+    } else if (target.taskMoved && target.taskReordered && target.taskMoveRejected && target.sprintId && target.items) {
       ScrumHandler.board = target as IScrumBoard<IDemoTask>;
       ScrumHandler.wire(target, target.taskMoved, (event: SprintBoardMoveEvent<IDemoTask>) => {
-        ScrumHandler.tasks = moveWithin(ScrumHandler.tasks, event.task.id, event.sprintId, event.toColumn, event.currentIndex);
+        ScrumHandler.tasks = moveWithin(
+          ScrumHandler.tasks,
+          event.task.id,
+          event.sprintId,
+          event.toColumn,
+          event.currentIndex
+        );
         ScrumHandler.sync();
         ScrumHandler.report(`taskMoved: ${event.task.id} -> ${event.toColumn} @ ${event.currentIndex}`);
       });
@@ -373,7 +390,13 @@ export class ScrumHandler extends NgxEventHandler {
 }
 
 /** Moves one task to another sprint and column at the requested index. */
-function moveWithin(tasks: IDemoTask[], taskId: string, sprintId: string, status: string, currentIndex: number): IDemoTask[] {
+function moveWithin(
+  tasks: IDemoTask[],
+  taskId: string,
+  sprintId: string,
+  status: string,
+  currentIndex: number
+): IDemoTask[] {
   const index = tasks.findIndex((task) => task.id === taskId);
   if (index < 0) {
     return tasks;

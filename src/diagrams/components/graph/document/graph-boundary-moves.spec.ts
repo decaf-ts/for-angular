@@ -47,7 +47,7 @@ function logResolved(): GraphResolvedNodeManifest {
 function readerOf(resolved: GraphResolvedNodeManifest[]): GraphNodeManifestReader {
   const byKind = new Map(resolved.map((manifest) => [manifest.kind, manifest]));
   return {
-    all: () => resolved.map((manifest) => ({ kind: manifest.kind } as GraphNodeManifest)),
+    all: () => resolved.map((manifest) => ({ kind: manifest.kind }) as GraphNodeManifest),
     get: (kind: string) => (byKind.has(kind) ? ({ kind } as GraphNodeManifest) : undefined),
     resolve: (instance: GraphNodeInstance) => {
       const found = byKind.get(instance.kind);
@@ -176,10 +176,7 @@ describe('G4-R4 — boundary moves command, translation and projection', () => {
         ui: { boundaryPositions: { 'output-result': { x: 900, y: 300 } } },
       };
 
-      const projection = graphWorkflowDocumentCanvasModelOf(
-        document,
-        readerOf([codeResolved(), logResolved()])
-      );
+      const projection = graphWorkflowDocumentCanvasModelOf(document, readerOf([codeResolved(), logResolved()]));
 
       const badge = projection.nodes.find((node) => node.id === 'output-result');
       expect(badge?.position).toEqual({ x: 900, y: 300 });
@@ -187,10 +184,7 @@ describe('G4-R4 — boundary moves command, translation and projection', () => {
     });
 
     it('falls back to the default boundary position without persisted state', () => {
-      const projection = graphWorkflowDocumentCanvasModelOf(
-        demoDocument(),
-        readerOf([codeResolved(), logResolved()])
-      );
+      const projection = graphWorkflowDocumentCanvasModelOf(demoDocument(), readerOf([codeResolved(), logResolved()]));
 
       const badge = projection.nodes.find((node) => node.id === 'output-result');
       expect((badge?.position as { x: number }).x).not.toBe(900);
@@ -203,10 +197,7 @@ describe('G4-R4 — boundary moves command, translation and projection', () => {
         ui: { boundaryPositions: { 'output-result': { x: 900, y: 300 } } },
       };
 
-      const projection = graphWorkflowDocumentCanvasModelOf(
-        document,
-        readerOf([codeResolved(), logResolved()])
-      );
+      const projection = graphWorkflowDocumentCanvasModelOf(document, readerOf([codeResolved(), logResolved()]));
 
       const edge = projection.edges.find((candidate) => candidate.id === 'e-final');
       expect(edge?.target).toBe('output-result');

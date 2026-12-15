@@ -2,10 +2,22 @@ import type { AgentChatApprovalStatus } from '../../types';
 
 /** Tailwind class slots for the approval prompt. */
 export interface IChatApprovalTheme {
-  readonly root: string; readonly header: string; readonly heading: string; readonly title: string;
-  readonly tool: string; readonly chip: string; readonly run: string; readonly runLabel: string;
-  readonly runId: string; readonly payload: string; readonly payloadTitle: string; readonly json: string;
-  readonly emptyPayload: string; readonly actions: string; readonly approve: string; readonly reject: string;
+  readonly root: string;
+  readonly header: string;
+  readonly heading: string;
+  readonly title: string;
+  readonly tool: string;
+  readonly chip: string;
+  readonly run: string;
+  readonly runLabel: string;
+  readonly runId: string;
+  readonly payload: string;
+  readonly payloadTitle: string;
+  readonly json: string;
+  readonly emptyPayload: string;
+  readonly actions: string;
+  readonly approve: string;
+  readonly reject: string;
   readonly status: Readonly<Record<AgentChatApprovalStatus, string>>;
   readonly statusChip: Readonly<Record<AgentChatApprovalStatus, string>>;
 }
@@ -26,8 +38,10 @@ export const chatApprovalTheme = {
   json: 'dcf-chat-approval__json max-h-64 min-h-6 overflow-auto rounded-lg border border-gray-200 bg-gray-50 p-2 text-xs focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 dark:border-gray-700 dark:bg-gray-800 dark:focus-visible:outline-primary-tint',
   emptyPayload: 'dcf-chat-approval__empty-payload',
   actions: 'dcf-chat-approval__actions mt-3 flex flex-wrap gap-2',
-  approve: 'dcf-chat-approval__button dcf-chat-approval__button--approve dcf-touch-target inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-success px-3 py-2 text-sm font-semibold text-white hover:bg-success-shade focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60 forced-colors:focus-visible:outline-[Highlight] dark:hover:bg-success-shade motion-reduce:transition-none',
-  reject: 'dcf-chat-approval__button dcf-chat-approval__button--reject dcf-touch-target inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60 forced-colors:focus-visible:outline-[Highlight] dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 motion-reduce:transition-none',
+  approve:
+    'dcf-chat-approval__button dcf-chat-approval__button--approve dcf-touch-target inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-success px-3 py-2 text-sm font-semibold text-white hover:bg-success-shade focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60 forced-colors:focus-visible:outline-[Highlight] dark:hover:bg-success-shade motion-reduce:transition-none',
+  reject:
+    'dcf-chat-approval__button dcf-chat-approval__button--reject dcf-touch-target inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60 forced-colors:focus-visible:outline-[Highlight] dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 motion-reduce:transition-none',
   status: {
     pending: 'dcf-chat-approval__pending border border-warning-500 bg-white dark:bg-gray-900',
     approved: 'dcf-chat-approval__approved border border-success-500 bg-white dark:bg-gray-900',

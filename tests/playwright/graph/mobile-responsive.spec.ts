@@ -96,9 +96,7 @@ async function expectTouchTargets(
       ({ width, height } = box);
     }
     const unit = layout ? 'layout' : 'visual';
-    console.log(
-      `[touch] ${selector}[${index}] ${unit} ${Math.round(width)}x${Math.round(height)}`
-    );
+    console.log(`[touch] ${selector}[${index}] ${unit} ${Math.round(width)}x${Math.round(height)}`);
     expect(width, `${selector}[${index}] ${unit} width`).toBeGreaterThanOrEqual(TOUCH_MIN);
     expect(height, `${selector}[${index}] ${unit} height`).toBeGreaterThanOrEqual(TOUCH_MIN);
     checked += 1;
@@ -165,9 +163,7 @@ function storedResultBody(): Record<string, unknown> {
  */
 async function mockRanNodeBackend(page: Page): Promise<void> {
   await page.route('**/graph/results/__health__', (route) => route.fulfill({ status: 404, body: '' }));
-  await page.route(`**/graph/workflows/${WORKFLOW_ID}`, (route) =>
-    route.fulfill({ status: 404, body: '' })
-  );
+  await page.route(`**/graph/workflows/${WORKFLOW_ID}`, (route) => route.fulfill({ status: 404, body: '' }));
   await page.route('**/graph/runs', (route) =>
     route.fulfill({
       status: 202,
@@ -253,11 +249,7 @@ for (const viewport of PHONE_VIEWPORTS) {
       await gotoGraph(page);
 
       // Overlay chrome outside the canvas transform: screen-box measurement.
-      for (const selector of [
-        'button.graph-float-btn',
-        '.graph-renderer__palette-btn',
-        '.graph-renderer__note-btn',
-      ]) {
+      for (const selector of ['button.graph-float-btn', '.graph-renderer__palette-btn', '.graph-renderer__note-btn']) {
         await expectTouchTargets(page, selector);
       }
 
@@ -327,9 +319,7 @@ for (const viewport of PHONE_VIEWPORTS) {
             const controls = Array.from(
               host.querySelectorAll('button.graph-node__btn, button.graph-badge__btn')
             ) as HTMLElement[];
-            const hit = controls.filter(
-              (control) => getComputedStyle(control).pointerEvents !== 'none'
-            );
+            const hit = controls.filter((control) => getComputedStyle(control).pointerEvents !== 'none');
             return {
               nodeId: host.getAttribute('data-node-id'),
               selected: host.querySelector('article.graph-node--selected, article.graph-badge--selected') !== null,
@@ -384,11 +374,7 @@ for (const viewport of PHONE_VIEWPORTS) {
       // fixed floating chrome even when its centre hits itself. Record every
       // positive intersection so a 320-only overlap is visible in the log.
       const chromeBoxes: { selector: string; box: Box }[] = [];
-      for (const selector of [
-        'button.graph-float-btn',
-        '.graph-renderer__palette-btn',
-        '.graph-renderer__note-btn',
-      ]) {
+      for (const selector of ['button.graph-float-btn', '.graph-renderer__palette-btn', '.graph-renderer__note-btn']) {
         const locator = page.locator(selector);
         for (let index = 0; index < (await locator.count()); index += 1) {
           if (!(await locator.nth(index).isVisible())) continue;
@@ -401,17 +387,21 @@ for (const viewport of PHONE_VIEWPORTS) {
         const box = await buttons.nth(index).boundingBox();
         if (!box) continue;
         for (const chrome of chromeBoxes) {
-          const overlapW =
-            Math.min(box.x + box.width, chrome.box.x + chrome.box.width) - Math.max(box.x, chrome.box.x);
+          const overlapW = Math.min(box.x + box.width, chrome.box.x + chrome.box.width) - Math.max(box.x, chrome.box.x);
           const overlapH =
             Math.min(box.y + box.height, chrome.box.y + chrome.box.height) - Math.max(box.y, chrome.box.y);
           if (overlapW > 0 && overlapH > 0) {
-            const midX = (Math.max(box.x, chrome.box.x) + Math.min(box.x + box.width, chrome.box.x + chrome.box.width)) / 2;
-            const midY = (Math.max(box.y, chrome.box.y) + Math.min(box.y + box.height, chrome.box.y + chrome.box.height)) / 2;
-            const topmost = await page.evaluate((point) => {
-              const el = document.elementFromPoint(point.x, point.y) as HTMLElement | null;
-              return el ? `${el.tagName.toLowerCase()}.${el.className}` : 'none';
-            }, { x: midX, y: midY });
+            const midX =
+              (Math.max(box.x, chrome.box.x) + Math.min(box.x + box.width, chrome.box.x + chrome.box.width)) / 2;
+            const midY =
+              (Math.max(box.y, chrome.box.y) + Math.min(box.y + box.height, chrome.box.y + chrome.box.height)) / 2;
+            const topmost = await page.evaluate(
+              (point) => {
+                const el = document.elementFromPoint(point.x, point.y) as HTMLElement | null;
+                return el ? `${el.tagName.toLowerCase()}.${el.className}` : 'none';
+              },
+              { x: midX, y: midY }
+            );
             floatingOverlaps.push(
               `button.graph-node__btn[${index}] (${Math.round(box.x)},${Math.round(box.y)} ` +
                 `${Math.round(box.width)}x${Math.round(box.height)}) overlaps ${chrome.selector} ` +
@@ -451,10 +441,13 @@ for (const viewport of PHONE_VIEWPORTS) {
         .first()
         .boundingBox({ timeout: 3000 })
         .catch(() => null);
-      const popupBottomHit = await page.evaluate((point) => {
-        const el = document.elementFromPoint(point.x, point.y) as HTMLElement | null;
-        return el ? `${el.tagName.toLowerCase()}.${el.className}` : 'none';
-      }, { x: popupBox.x + popupBox.width / 2, y: popupBottom - 10 });
+      const popupBottomHit = await page.evaluate(
+        (point) => {
+          const el = document.elementFromPoint(point.x, point.y) as HTMLElement | null;
+          return el ? `${el.tagName.toLowerCase()}.${el.className}` : 'none';
+        },
+        { x: popupBox.x + popupBox.width / 2, y: popupBottom - 10 }
+      );
       console.log(
         `[palette] popup (${Math.round(popupBox.x)},${Math.round(popupBox.y)} ` +
           `${Math.round(popupBox.width)}x${Math.round(popupBox.height)}) bottom ${Math.round(popupBottom)}; ` +
@@ -548,8 +541,6 @@ test.describe('graph mobile axe gate @ 390x844 (WCAG 2.x AA)', () => {
     );
     // Guard against a silent empty scan: a real graph page has passing checks.
     expect(result.passes.length, 'axe must actually scan the graph renderer population').toBeGreaterThan(0);
-    expect(summary, 'mobile graph axe WCAG 2.x AA violations found — fix in product source').toEqual(
-      []
-    );
+    expect(summary, 'mobile graph axe WCAG 2.x AA violations found — fix in product source').toEqual([]);
   });
 });

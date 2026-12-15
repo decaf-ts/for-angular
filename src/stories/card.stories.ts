@@ -25,7 +25,13 @@ const meta: Meta<DcfCardComponent> = {
   title: 'Components/Card',
   component: DcfCardComponent,
   ...getStoryMeta(
-    [DcfCardTitleComponent, DcfCardSubtitleComponent, DcfCardDescriptionComponent, DcfCardMetaComponent, DcfThemeToggleButtonComponent],
+    [
+      DcfCardTitleComponent,
+      DcfCardSubtitleComponent,
+      DcfCardDescriptionComponent,
+      DcfCardMetaComponent,
+      DcfThemeToggleButtonComponent,
+    ],
     [],
     {
       args: {
@@ -73,7 +79,6 @@ export const ComposedContent: Story = {
     `,
   }),
 };
-
 
 export const ButtonCard: Story = {
   name: 'Button card',

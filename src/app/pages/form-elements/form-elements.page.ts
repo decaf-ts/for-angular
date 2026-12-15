@@ -27,7 +27,14 @@ import { FormElementsWrappedForm } from '../../forms/FormElementsWrappedForm';
   selector: 'app-form-elements',
   templateUrl: './form-elements.page.html',
   styleUrl: './form-elements.page.scss',
-  imports: [IonContent, DcfCardComponent, DcfCardTitleComponent, DcfContainerComponent, DcfRendererComponent, DcfGridDirective],
+  imports: [
+    IonContent,
+    DcfCardComponent,
+    DcfCardTitleComponent,
+    DcfContainerComponent,
+    DcfRendererComponent,
+    DcfGridDirective,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FormElementsPage {

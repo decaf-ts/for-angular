@@ -125,7 +125,7 @@ describe('graphInspectionPayloadsFromRunEvents (SAA-829 event-derived inspection
   function event(
     type: GraphExecutionEventType,
     nodeId?: string,
-    extra: { payload?: unknown; error?: unknown } = {},
+    extra: { payload?: unknown; error?: unknown } = {}
   ): GraphInspectionRunEvent {
     return { type, ...(nodeId !== undefined ? { nodeId } : {}), ...extra };
   }
@@ -210,9 +210,7 @@ describe('graphInspectionPayloadsFromRunEvents (SAA-829 event-derived inspection
   });
 
   it('derives a skipped node from node.skipped', () => {
-    const payloads = graphInspectionPayloadsFromRunEvents(RUN, WF, [
-      event(GraphExecutionEventType.NODE_SKIPPED, 'n1'),
-    ]);
+    const payloads = graphInspectionPayloadsFromRunEvents(RUN, WF, [event(GraphExecutionEventType.NODE_SKIPPED, 'n1')]);
     expect(payloads).toEqual([
       { runId: RUN, workflowId: WF, nodeId: 'n1', state: GraphVisualState.SKIPPED, inputs: {} },
     ]);

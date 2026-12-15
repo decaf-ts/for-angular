@@ -34,8 +34,7 @@ type AngularShareableConstructor = new (...args: never[]) => object;
 export function graphAngularServiceShare<T extends AngularShareableConstructor>(target: T): T {
   const wrapper = target as unknown as Record<string, unknown>;
   const original = wrapper[ModelKeys.CONSTRUCTOR as string] as unknown as
-    | (Record<string, unknown> & AngularShareableConstructor)
-    | undefined;
+    (Record<string, unknown> & AngularShareableConstructor) | undefined;
   if (!original) {
     throw new InternalError('Decaf @service() wrapper is missing its `__original` static.');
   }

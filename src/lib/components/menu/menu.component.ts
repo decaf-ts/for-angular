@@ -30,11 +30,7 @@ import { filter } from 'rxjs/operators';
 import { Dynamic } from '../../engine/decorators';
 import { NgxMenuService } from '../../services/menu/menu.service';
 import { getLogger, windowEventEmitter } from '../../shared/helpers';
-import type {
-  IDcfMenuItem,
-  IDcfRouteOptions,
-  IDecafComponent,
-} from '../../shared/interfaces';
+import type { IDcfMenuItem, IDcfRouteOptions, IDecafComponent } from '../../shared/interfaces';
 import type { MenuBuildHandler, MenuFilterHandler, MenuRefreshHandler } from '../../shared/types';
 import { DcfIconComponent } from '../icon/icon.component';
 import { DcfMenuListComponent } from './menu-list.component';
@@ -193,9 +189,7 @@ export class DcfMenuComponent implements IDecafComponent, OnInit, AfterContentCh
   readonly footerItems = computed<IDcfMenuItem[]>(() => this.splitTree().footer);
 
   /** @description Whether the footer container renders projected `menuFooter` content or fallback footer items. */
-  readonly hasFooterContent = computed<boolean>(
-    () => this.hasProjectedFooter() || this.footerItems().length > 0
-  );
+  readonly hasFooterContent = computed<boolean>(() => this.hasProjectedFooter() || this.footerItems().length > 0);
 
   /** @description Whether the current viewport matches or exceeds the configured breakpoint. */
   readonly isMatchingBreakpoint = signal<boolean>(false);

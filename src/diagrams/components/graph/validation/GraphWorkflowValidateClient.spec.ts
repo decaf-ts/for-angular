@@ -18,10 +18,7 @@ import { TestBed } from '@angular/core/testing';
 import { BadRequestError, InternalError, NotFoundError } from '@decaf-ts/db-decorators';
 import { AuthorizationError, ForbiddenError } from '@decaf-ts/core';
 
-import {
-  GRAPH_BACKEND_URL,
-  GraphBackendUnavailableError,
-} from '../execution/GraphExecutionService';
+import { GRAPH_BACKEND_URL, GraphBackendUnavailableError } from '../execution/GraphExecutionService';
 import {
   GraphWorkflowValidateClient,
   graphWorkflowValidationResultOf,
@@ -112,10 +109,7 @@ describe('graphWorkflowValidationResultOf (D5 payload normalizer)', () => {
 
     expect(result).toEqual({
       valid: false,
-      issues: [
-        issue({ nodeId: 'n1' }),
-        issue({ edgeId: 'e1', details: { port: 'value' } }),
-      ],
+      issues: [issue({ nodeId: 'n1' }), issue({ edgeId: 'e1', details: { port: 'value' } })],
     });
   });
 
@@ -134,10 +128,7 @@ describe('GraphWorkflowValidateClient (D5 validate endpoint client)', () => {
   beforeEach(() => {
     originalFetch = globalThis.fetch;
     TestBed.configureTestingModule({
-      providers: [
-        GraphWorkflowValidateClient,
-        { provide: GRAPH_BACKEND_URL, useValue: BACKEND_URL },
-      ],
+      providers: [GraphWorkflowValidateClient, { provide: GRAPH_BACKEND_URL, useValue: BACKEND_URL }],
     });
     client = TestBed.inject(GraphWorkflowValidateClient);
   });
@@ -148,9 +139,7 @@ describe('GraphWorkflowValidateClient (D5 validate endpoint client)', () => {
   });
 
   it('POSTs { document } to the canonical validate route with credentials', async () => {
-    const fetchMock = vi.fn().mockResolvedValue(
-      httpResponse({ valid: true, issues: [] }),
-    );
+    const fetchMock = vi.fn().mockResolvedValue(httpResponse({ valid: true, issues: [] }));
     globalThis.fetch = fetchMock as unknown as typeof globalThis.fetch;
 
     const result = await client.validate(DOCUMENT);
@@ -163,7 +152,7 @@ describe('GraphWorkflowValidateClient (D5 validate endpoint client)', () => {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-      }),
+      })
     );
     const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(JSON.parse(String(init.body))).toEqual({ document: DOCUMENT });
@@ -172,17 +161,17 @@ describe('GraphWorkflowValidateClient (D5 validate endpoint client)', () => {
 
   it('parses a 2xx invalid result with structured issues', async () => {
     const payload = { valid: false, issues: [issue({ nodeId: 'n1' })] };
-    globalThis.fetch = vi
-      .fn()
-      .mockResolvedValue(httpResponse(payload)) as unknown as typeof globalThis.fetch;
+    globalThis.fetch = vi.fn().mockResolvedValue(httpResponse(payload)) as unknown as typeof globalThis.fetch;
 
     await expect(client.validate(DOCUMENT)).resolves.toEqual(payload);
   });
 
   it('maps a 422 { message, issues } rejection to a structured invalid result', async () => {
-    globalThis.fetch = vi.fn().mockResolvedValue(
-      httpResponse({ message: 'Document rejected', issues: [issue({ nodeId: 'n1' })] }, 422),
-    ) as unknown as typeof globalThis.fetch;
+    globalThis.fetch = vi
+      .fn()
+      .mockResolvedValue(
+        httpResponse({ message: 'Document rejected', issues: [issue({ nodeId: 'n1' })] }, 422)
+      ) as unknown as typeof globalThis.fetch;
 
     await expect(client.validate(DOCUMENT)).resolves.toEqual({
       valid: false,
@@ -203,17 +192,13 @@ describe('GraphWorkflowValidateClient (D5 validate endpoint client)', () => {
       .fn()
       .mockRejectedValue(new TypeError('Failed to fetch')) as unknown as typeof globalThis.fetch;
 
-    await expect(client.validate(DOCUMENT)).rejects.toBeInstanceOf(
-      GraphBackendUnavailableError,
-    );
+    await expect(client.validate(DOCUMENT)).rejects.toBeInstanceOf(GraphBackendUnavailableError);
   });
 
   it('throws GraphBackendUnavailableError with the timeout message on an AbortSignal timeout', async () => {
     const timeout = new Error('The operation was aborted due to timeout');
     timeout.name = 'TimeoutError';
-    globalThis.fetch = vi
-      .fn()
-      .mockRejectedValue(timeout) as unknown as typeof globalThis.fetch;
+    globalThis.fetch = vi.fn().mockRejectedValue(timeout) as unknown as typeof globalThis.fetch;
 
     await expect(client.validate(DOCUMENT)).rejects.toThrow(/within 10 seconds/u);
   });

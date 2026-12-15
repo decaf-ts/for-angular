@@ -954,16 +954,10 @@ describe('DcfAgentChatComponent', () => {
 
     const userBar = bars.find((bar) => bar.role() === 'user');
     expect(userBar).toBeDefined();
-    expect(
-      element().querySelector(
-        '.dcf-agent-chat__message--user [data-action=\'more\']',
-      ),
-    ).not.toBeNull();
+    expect(element().querySelector(".dcf-agent-chat__message--user [data-action='more']")).not.toBeNull();
 
     const emitted: AgentChatMessageActionEvent[] = [];
-    fixture.componentInstance.messageAction.subscribe((event) =>
-      emitted.push(event),
-    );
+    fixture.componentInstance.messageAction.subscribe((event) => emitted.push(event));
     userBar!.runMessageAction(actions[0]);
     await fixture.detectChanges();
 

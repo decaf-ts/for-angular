@@ -909,8 +909,7 @@ export interface ICrudFormSecondaryContext {
  * @memberOf module:lib/shared/interfaces
  */
 export type CrudFormFieldOptions =
-  | InputOption[]
-  | (() => InputOption[] | Promise<InputOption[]> | (new (...args: never[]) => Model));
+  InputOption[] | (() => InputOption[] | Promise<InputOption[]> | (new (...args: never[]) => Model));
 
 /**
  * @description Empty list display options

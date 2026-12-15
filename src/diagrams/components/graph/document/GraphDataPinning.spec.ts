@@ -14,11 +14,7 @@
 import { vi } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { ValidationError } from '@decaf-ts/db-decorators';
-import type {
-  GraphNodeInstance,
-  GraphResolvedNodeManifest,
-  GraphWorkflowDocument,
-} from '@decaf-ts/as-graph/shared';
+import type { GraphNodeInstance, GraphResolvedNodeManifest, GraphWorkflowDocument } from '@decaf-ts/as-graph/shared';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { GraphWorkflowDocumentStore } from './GraphWorkflowDocumentStore';
@@ -72,10 +68,7 @@ function seededStore(nodes: GraphNodeInstance[] = [nodeOf()]): GraphWorkflowDocu
 }
 
 /** One resolved manifest fixture with optional `metadata.pinnable`. */
-function resolvedOf(
-  kind: string,
-  metadata?: Record<string, unknown>
-): GraphResolvedNodeManifest {
+function resolvedOf(kind: string, metadata?: Record<string, unknown>): GraphResolvedNodeManifest {
   return {
     kind,
     display: { name: kind, category: 'Utility', width: 96, height: 96 },
@@ -90,7 +83,7 @@ function resolvedOf(
 function readerOf(resolved: GraphResolvedNodeManifest[]): GraphNodeManifestReader {
   const byKind = new Map(resolved.map((manifest) => [manifest.kind, manifest]));
   return {
-    all: () => resolved.map((manifest) => ({ kind: manifest.kind } as never)),
+    all: () => resolved.map((manifest) => ({ kind: manifest.kind }) as never),
     get: (kind: string) => (byKind.has(kind) ? ({ kind } as never) : undefined),
     resolve: (instance: GraphNodeInstance) => {
       const found = byKind.get(instance.kind);
@@ -344,9 +337,7 @@ describe('save/load survival (D4)', () => {
     const store = seededStore();
     store.pinNode('node-1', PINNED_AT);
 
-    const parsed = JSON.parse(
-      graphWorkflowDocumentStringify(store.snapshot())
-    ) as GraphWorkflowDocument;
+    const parsed = JSON.parse(graphWorkflowDocumentStringify(store.snapshot())) as GraphWorkflowDocument;
 
     expect(parsed.nodes[0].pinned).toEqual({
       parameters: { level: 'info', nested: { a: 1 } },
@@ -373,9 +364,7 @@ describe('save/load survival (D4)', () => {
     globalThis.fetch = vi.fn((url: string, init: RequestInit) => {
       if (init?.method === 'PUT') {
         savedBody = String(init.body);
-        return Promise.resolve(
-          mockResponse(JSON.stringify({ workflowId: 'wf-pin', savedAt: PINNED_AT }))
-        );
+        return Promise.resolve(mockResponse(JSON.stringify({ workflowId: 'wf-pin', savedAt: PINNED_AT })));
       }
       return Promise.resolve(mockResponse(JSON.stringify(wrapper)));
     }) as unknown as typeof globalThis.fetch;

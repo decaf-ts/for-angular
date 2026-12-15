@@ -8,26 +8,19 @@
  * read through the service's exposed signals. Store writes validate the
  * manifest contract strictly and raise decaf validation errors on violations.
  */
-import { Injectable, signal } from "@angular/core";
-import { ValidationError } from "@decaf-ts/db-decorators";
+import { Injectable, signal } from '@angular/core';
+import { ValidationError } from '@decaf-ts/db-decorators';
 import type {
   GraphEngineCapabilityManifest,
   GraphEngineDescriptor,
   GraphEngineWorkflowSummary,
-} from "./GraphEngineCapability";
+} from './GraphEngineCapability';
 
 /** Load lifecycle of the capability manifest in the store. */
-export type GraphEngineCapabilityStatus =
-  | "unloaded"
-  | "loading"
-  | "ready"
-  | "degraded"
-  | "failed";
+export type GraphEngineCapabilityStatus = 'unloaded' | 'loading' | 'ready' | 'degraded' | 'failed';
 
 /** Classification of a failed capability interaction. */
-export type GraphEngineCapabilityFailureKind =
-  | "backend-down"
-  | "malformed-response";
+export type GraphEngineCapabilityFailureKind = 'backend-down' | 'malformed-response';
 
 /** A classified failure carried alongside degraded/failed statuses. */
 export interface GraphEngineCapabilityFailure {
@@ -42,17 +35,14 @@ export interface GraphEngineCapabilityFailure {
  * validated (engines array, unique engine ids) and workflow state resets on
  * manifest or engine changes so stale catalogues never leak across engines.
  */
-@Injectable({ providedIn: "root" })
+@Injectable({ providedIn: 'root' })
 export class GraphEngineCapabilityStore {
   /** The served manifest, or `null` before the first successful load. */
-  private readonly manifestSignal =
-    signal<GraphEngineCapabilityManifest | null>(null);
+  private readonly manifestSignal = signal<GraphEngineCapabilityManifest | null>(null);
   /** The load lifecycle status. */
-  private readonly statusSignal =
-    signal<GraphEngineCapabilityStatus>("unloaded");
+  private readonly statusSignal = signal<GraphEngineCapabilityStatus>('unloaded');
   /** The classified failure, when the status is degraded/failed. */
-  private readonly failureSignal =
-    signal<GraphEngineCapabilityFailure | null>(null);
+  private readonly failureSignal = signal<GraphEngineCapabilityFailure | null>(null);
   /** The user-selected engine id, or `null` until a manifest arrives. */
   private readonly selectedEngineIdSignal = signal<string | null>(null);
   /** The workflows listed for the selected engine. */
@@ -67,26 +57,16 @@ export class GraphEngineCapabilityStore {
    * @throws {ValidationError} When the manifest is out of contract.
    */
   setManifest(manifest: GraphEngineCapabilityManifest): void {
-    if (
-      !manifest ||
-      !Array.isArray(manifest.engines) ||
-      typeof manifest.defaultEngineId !== "string"
-    ) {
-      throw new ValidationError(
-        "Graph engine manifest received without an engines array or defaultEngineId.",
-      );
+    if (!manifest || !Array.isArray(manifest.engines) || typeof manifest.defaultEngineId !== 'string') {
+      throw new ValidationError('Graph engine manifest received without an engines array or defaultEngineId.');
     }
     const engineIds = new Set<string>();
     for (const engine of manifest.engines) {
-      if (!engine || typeof engine.engineId !== "string" || !engine.engineId) {
-        throw new ValidationError(
-          "Graph engine manifest received an engine without a valid engineId.",
-        );
+      if (!engine || typeof engine.engineId !== 'string' || !engine.engineId) {
+        throw new ValidationError('Graph engine manifest received an engine without a valid engineId.');
       }
       if (engineIds.has(engine.engineId)) {
-        throw new ValidationError(
-          `Graph engine manifest received duplicate engineId '${engine.engineId}'.`,
-        );
+        throw new ValidationError(`Graph engine manifest received duplicate engineId '${engine.engineId}'.`);
       }
       engineIds.add(engine.engineId);
     }
@@ -105,14 +85,9 @@ export class GraphEngineCapabilityStore {
    * @param status - The new lifecycle status.
    * @param failure - The classified failure, when applicable.
    */
-  setStatus(
-    status: GraphEngineCapabilityStatus,
-    failure: GraphEngineCapabilityFailure | null = null,
-  ): void {
+  setStatus(status: GraphEngineCapabilityStatus, failure: GraphEngineCapabilityFailure | null = null): void {
     this.statusSignal.set(status);
-    this.failureSignal.set(
-      status === "degraded" || status === "failed" ? failure : null,
-    );
+    this.failureSignal.set(status === 'degraded' || status === 'failed' ? failure : null);
   }
 
   /**

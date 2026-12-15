@@ -238,7 +238,7 @@ export class DcfCardComponent implements IDecafComponent {
    * @summary When non-empty, renders the header block with this text and the optional description.
    */
   title = input<string>('');
-  
+
   /**
    * @description Muted paragraph rendered under the title.
    * @summary Only rendered together with a non-empty `title`, mirroring the upstream layout.

@@ -48,10 +48,7 @@ test.describe('Graph — add node on empty canvas (G4-R5)', () => {
     const drop = await emptyCanvasPoint(page);
     await dragPortToEmptyCanvas(page, 'SplitTextCodeNode', 'result', drop);
 
-    const logEntry = page
-      .locator('.graph-renderer__palette-item')
-      .filter({ hasText: 'Utility Log' })
-      .first();
+    const logEntry = page.locator('.graph-renderer__palette-item').filter({ hasText: 'Utility Log' }).first();
     await expect(logEntry).toBeVisible({ timeout: 10_000 });
     await logEntry.click();
     await page.waitForTimeout(1200);

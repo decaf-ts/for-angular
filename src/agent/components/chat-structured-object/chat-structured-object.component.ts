@@ -1,16 +1,34 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, input, model, output, signal, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  computed,
+  effect,
+  inject,
+  input,
+  model,
+  output,
+  signal,
+  untracked,
+} from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { GraphIoViewerComponent } from "@decaf-ts/for-angular/diagrams";
-import { AngularEngineKeys, DcfButtonComponent, Dynamic, NgxMediaService, generateRandomValue } from '@decaf-ts/for-angular';
+import { GraphIoViewerComponent } from '@decaf-ts/for-angular/diagrams';
+import {
+  AngularEngineKeys,
+  DcfButtonComponent,
+  Dynamic,
+  NgxMediaService,
+  generateRandomValue,
+} from '@decaf-ts/for-angular';
 import type { IDecafComponent } from '@decaf-ts/for-angular';
-import type { AgentChatStructuredObjectEntry } from "../../types";
-import { DcfChatIconComponent } from "../chat-icon/chat-icon.component";
+import type { AgentChatStructuredObjectEntry } from '../../types';
+import { DcfChatIconComponent } from '../chat-icon/chat-icon.component';
 import { chatStructuredObjectTheme } from './theme';
 import type { IChatStructuredObjectTheme } from './theme';
 
 /** Kind of a flattened structured-object row. */
-export type AgentChatStructuredRowKind = "primitive" | "object" | "array";
+export type AgentChatStructuredRowKind = 'primitive' | 'object' | 'array';
 
 /** One flattened row of a structured object, with its path, label, depth, kind, raw value, and display text. */
 export interface AgentChatStructuredRow {
@@ -31,14 +49,14 @@ export interface AgentChatStructuredRow {
 const MAX_STRUCTURED_DEPTH = 8;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === "object" && !Array.isArray(value);
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
 function displayPrimitive(value: unknown): string {
-  if (value === null) return "null";
-  if (value === undefined) return "undefined";
-  if (typeof value === "string") return value;
-  if (typeof value === "number" || typeof value === "boolean") {
+  if (value === null) return 'null';
+  if (value === undefined) return 'undefined';
+  if (typeof value === 'string') return value;
+  if (typeof value === 'number' || typeof value === 'boolean') {
     return String(value);
   }
   try {
@@ -48,13 +66,7 @@ function displayPrimitive(value: unknown): string {
   }
 }
 
-function flatten(
-  value: unknown,
-  rows: AgentChatStructuredRow[],
-  path: string,
-  label: string,
-  depth: number,
-): void {
+function flatten(value: unknown, rows: AgentChatStructuredRow[], path: string, label: string, depth: number): void {
   if (depth > MAX_STRUCTURED_DEPTH) return;
   if (Array.isArray(value)) {
     if (value.length === 0) {
@@ -62,9 +74,9 @@ function flatten(
         path,
         label,
         depth,
-        kind: "array",
+        kind: 'array',
         value,
-        display: "[]",
+        display: '[]',
       });
       return;
     }
@@ -72,7 +84,7 @@ function flatten(
       path,
       label,
       depth,
-      kind: "array",
+      kind: 'array',
       value,
       display: `[${value.length}]`,
     });
@@ -88,9 +100,9 @@ function flatten(
         path,
         label,
         depth,
-        kind: "object",
+        kind: 'object',
         value,
-        display: "{}",
+        display: '{}',
       });
       return;
     }
@@ -98,18 +110,12 @@ function flatten(
       path,
       label,
       depth,
-      kind: "object",
+      kind: 'object',
       value,
       display: `{${keys.length}}`,
     });
     keys.forEach((key) => {
-      flatten(
-        value[key],
-        rows,
-        `${path}.${key}`,
-        key,
-        depth + 1,
-      );
+      flatten(value[key], rows, `${path}.${key}`, key, depth + 1);
     });
     return;
   }
@@ -117,7 +123,7 @@ function flatten(
     path,
     label,
     depth,
-    kind: "primitive",
+    kind: 'primitive',
     value,
     display: displayPrimitive(value),
   });
@@ -130,12 +136,10 @@ function flatten(
  * @param value - Value to flatten.
  * @returns One row per object key and array entry, using `$` as the root path.
  */
-export function flattenAgentChatStructuredObject(
-  value: unknown,
-): AgentChatStructuredRow[] {
+export function flattenAgentChatStructuredObject(value: unknown): AgentChatStructuredRow[] {
   if (value === null || value === undefined) return [];
   const rows: AgentChatStructuredRow[] = [];
-  flatten(value, rows, "$", "$", 0);
+  flatten(value, rows, '$', '$', 0);
   return rows;
 }
 
@@ -146,10 +150,7 @@ export function flattenAgentChatStructuredObject(
  * @param limit - Maximum number of characters before truncation; defaults to 120.
  * @returns The display text, ellipsized when longer than `limit`.
  */
-export function summarizeAgentChatStructuredValue(
-  value: unknown,
-  limit = 120,
-): string {
+export function summarizeAgentChatStructuredValue(value: unknown, limit = 120): string {
   const text = displayPrimitive(value);
   return text.length > limit ? `${text.slice(0, limit)}…` : text;
 }
@@ -157,16 +158,10 @@ export function summarizeAgentChatStructuredValue(
 /** Structured-object viewer for streamed/committed agent output. Flattens nested values into rows, shows a streaming ghost state, and keeps a selectable commit history. */
 @Dynamic()
 @Component({
-  selector: "ngx-decaf-chat-structured-object",
-  templateUrl: "./chat-structured-object.component.html",
+  selector: 'ngx-decaf-chat-structured-object',
+  templateUrl: './chat-structured-object.component.html',
   styleUrl: './chat-structured-object.component.scss',
-  imports: [
-    CommonModule,
-    TranslatePipe,
-    DcfButtonComponent,
-    DcfChatIconComponent,
-    GraphIoViewerComponent,
-  ],
+  imports: [CommonModule, TranslatePipe, DcfButtonComponent, DcfChatIconComponent, GraphIoViewerComponent],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -181,7 +176,7 @@ export class DcfChatStructuredObjectComponent implements IDecafComponent {
   /** Whether the value is currently streaming. */
   readonly streaming = input<boolean>(false);
   /** Run id stamped on committed history entries. */
-  readonly runId = input<string>("");
+  readonly runId = input<string>('');
   /** Previously committed history entries supplied by the caller. */
   readonly history = input<AgentChatStructuredObjectEntry[]>([]);
   /** Whether the raw value is shown instead of the flattened rows. */
@@ -197,7 +192,10 @@ export class DcfChatStructuredObjectComponent implements IDecafComponent {
   readonly locale = model('');
   readonly refreshing = model(false);
   readonly enableDarkMode = input(true);
-  readonly elementClass = computed(() => `${chatStructuredObjectTheme.root} ${this.ghost() ? chatStructuredObjectTheme.state.ghost : ''} ${this.className()}`);
+  readonly elementClass = computed(
+    () =>
+      `${chatStructuredObjectTheme.root} ${this.ghost() ? chatStructuredObjectTheme.state.ghost : ''} ${this.className()}`
+  );
 
   /** Emits a structured object when streaming completes. */
   readonly committed = output<AgentChatStructuredObjectEntry>();
@@ -208,29 +206,20 @@ export class DcfChatStructuredObjectComponent implements IDecafComponent {
   readonly committedEntries = signal<AgentChatStructuredObjectEntry[]>([]);
 
   /** Flattened rows for the current value. */
-  readonly rows = computed(() =>
-    flattenAgentChatStructuredObject(this.value()),
-  );
+  readonly rows = computed(() => flattenAgentChatStructuredObject(this.value()));
 
   /** Whether the viewer should render the streaming/partial state. */
   readonly ghost = computed(() => this.streaming() || this.partial());
 
   /** Whether a value is available to render. */
-  readonly hasValue = computed(
-    () => this.value() !== null && this.value() !== undefined,
-  );
+  readonly hasValue = computed(() => this.value() !== null && this.value() !== undefined);
 
   /** Combined committed and supplied history entries. */
-  readonly entries = computed<AgentChatStructuredObjectEntry[]>(() => [
-    ...this.committedEntries(),
-    ...this.history(),
-  ]);
+  readonly entries = computed<AgentChatStructuredObjectEntry[]>(() => [...this.committedEntries(), ...this.history()]);
 
   /** i18n key for the current state label. */
   readonly stateLabelKey = computed(() =>
-    this.ghost()
-      ? "component.agent.structuredObject.ghost"
-      : "component.agent.structuredObject.committed",
+    this.ghost() ? 'component.agent.structuredObject.ghost' : 'component.agent.structuredObject.committed'
   );
 
   private wasStreaming = false;
@@ -250,12 +239,7 @@ export class DcfChatStructuredObjectComponent implements IDecafComponent {
         this.wasStreaming = streaming;
         return;
       }
-      if (
-        this.wasStreaming &&
-        !streaming &&
-        value !== null &&
-        value !== undefined
-      ) {
+      if (this.wasStreaming && !streaming && value !== null && value !== undefined) {
         const entry: AgentChatStructuredObjectEntry = {
           runId,
           value,

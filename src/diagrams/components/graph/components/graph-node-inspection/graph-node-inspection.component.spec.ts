@@ -10,10 +10,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { NgDiagramModelService } from 'ng-diagram';
-import {
-  GraphVisualState,
-  type GraphNodeInspectionPayload,
-} from '@decaf-ts/as-graph/shared';
+import { GraphVisualState, type GraphNodeInspectionPayload } from '@decaf-ts/as-graph/shared';
 
 import { GraphNodeInspectionComponent } from './graph-node-inspection.component';
 import { GraphIoViewerComponent } from '../graph-io-viewer/graph-io-viewer.component';
@@ -46,7 +43,9 @@ function succeededPayload(): GraphNodeInspectionPayload {
 }
 
 /** Mounts the split view against the open singleton inspection store. */
-function render(runState: 'idle' | 'pending' | 'ready' | 'failed' = 'ready'): ComponentFixture<GraphNodeInspectionComponent> {
+function render(
+  runState: 'idle' | 'pending' | 'ready' | 'failed' = 'ready'
+): ComponentFixture<GraphNodeInspectionComponent> {
   TestBed.configureTestingModule({
     providers: [{ provide: NgDiagramModelService, useValue: { nodes: () => NODES } }],
   });
@@ -128,9 +127,7 @@ describe('GraphNodeInspectionComponent — I/O viewer wiring (SAA-722)', () => {
     const fixture = render('ready');
     const host = fixture.nativeElement as HTMLElement;
     const outputTab = host.querySelector('#node-inspection-tab-output') as HTMLButtonElement;
-    const parametersTab = host.querySelector(
-      '#node-inspection-tab-parameters'
-    ) as HTMLButtonElement;
+    const parametersTab = host.querySelector('#node-inspection-tab-parameters') as HTMLButtonElement;
 
     expect(outputTab.getAttribute('aria-selected')).toBe('true');
     expect(fixture.debugElement.queryAll(By.directive(GraphIoViewerComponent))).toHaveLength(2);
@@ -153,9 +150,7 @@ describe('GraphNodeInspectionComponent — I/O viewer wiring (SAA-722)', () => {
 
     const fixture = render('idle');
     const host = fixture.nativeElement as HTMLElement;
-    const parametersTab = host.querySelector(
-      '#node-inspection-tab-parameters'
-    ) as HTMLButtonElement;
+    const parametersTab = host.querySelector('#node-inspection-tab-parameters') as HTMLButtonElement;
     const outputTab = host.querySelector('#node-inspection-tab-output') as HTMLButtonElement;
 
     expect(parametersTab.getAttribute('aria-selected')).toBe('true');
@@ -165,9 +160,7 @@ describe('GraphNodeInspectionComponent — I/O viewer wiring (SAA-722)', () => {
     fixture.detectChanges();
     expect(outputTab.getAttribute('aria-selected')).toBe('true');
     expect(host.querySelector('.graph-node-inspection__output')).not.toBeNull();
-    expect(host.querySelector('.graph-node-inspection__output')?.textContent).toContain(
-      'No run data yet'
-    );
+    expect(host.querySelector('.graph-node-inspection__output')?.textContent).toContain('No run data yet');
     expect(fixture.debugElement.queryAll(By.directive(GraphIoViewerComponent))).toHaveLength(0);
   });
 });

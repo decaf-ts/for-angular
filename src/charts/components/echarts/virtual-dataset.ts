@@ -25,10 +25,7 @@ import type { ChartDatasetSource, ChartRow } from './theme';
  * @memberOf module:charts/lib/charts/virtual-dataset
  */
 export type VirtualDatasetQuery = Partial<
-  Pick<
-    QueryAssist,
-    'action' | 'select' | 'selector' | 'where' | 'groupBy' | 'orderBy' | 'limit' | 'offset'
-  >
+  Pick<QueryAssist, 'action' | 'select' | 'selector' | 'where' | 'groupBy' | 'orderBy' | 'limit' | 'offset'>
 >;
 
 /**
@@ -106,9 +103,7 @@ export function isChartDatasetView(dataset: ChartDatasetBinding): dataset is Cha
  * @returns true when the binding exposes `subQuery`.
  * @memberOf module:charts/lib/charts/virtual-dataset
  */
-export function isChartDatasetSource(
-  dataset: ChartDatasetBinding
-): dataset is ChartDatasetSourceProvider {
+export function isChartDatasetSource(dataset: ChartDatasetBinding): dataset is ChartDatasetSourceProvider {
   return typeof (dataset as ChartDatasetSourceProvider).subQuery === 'function';
 }
 
@@ -159,10 +154,7 @@ export function combineVirtualDatasetConditions(
  * @returns the narrowed projection, or whichever side is defined.
  * @memberOf module:charts/lib/charts/virtual-dataset
  */
-export function intersectVirtualDatasetProjection(
-  base?: string[],
-  sub?: string[]
-): string[] | undefined {
+export function intersectVirtualDatasetProjection(base?: string[], sub?: string[]): string[] | undefined {
   if (!base || !sub) return sub ?? base;
   return base.filter((field) => sub.includes(field));
 }
@@ -178,14 +170,9 @@ export function intersectVirtualDatasetProjection(
  * @returns the merged, normalised {@link QueryAssist}.
  * @memberOf module:charts/lib/charts/virtual-dataset
  */
-export function mergeVirtualDatasetQuery(
-  base: VirtualDatasetQuery = {},
-  sub: VirtualDatasetQuery = {}
-): QueryAssist {
+export function mergeVirtualDatasetQuery(base: VirtualDatasetQuery = {}, sub: VirtualDatasetQuery = {}): QueryAssist {
   const limit =
-    base.limit !== undefined && sub.limit !== undefined
-      ? Math.min(base.limit, sub.limit)
-      : (sub.limit ?? base.limit);
+    base.limit !== undefined && sub.limit !== undefined ? Math.min(base.limit, sub.limit) : (sub.limit ?? base.limit);
   const offset = (base.offset ?? 0) + (sub.offset ?? 0);
 
   return normalizeVirtualDatasetQuery({
@@ -213,10 +200,7 @@ export function mergeVirtualDatasetQuery(
  * explicitly `false`.
  * @memberOf module:charts/lib/charts/virtual-dataset
  */
-export function applyVirtualDatasetQueryOptions(
-  query: QueryAssist,
-  options: QueryOptions = {}
-): QueryAssist {
+export function applyVirtualDatasetQueryOptions(query: QueryAssist, options: QueryOptions = {}): QueryAssist {
   const throws = options.throws !== false;
   const result: QueryAssist = { ...query };
 
@@ -320,10 +304,7 @@ export class VirtualDataset<M extends Model = Model> implements ChartDatasetSour
    * @returns the rows returned by the loader.
    */
   async execute(query: VirtualDatasetQuery = {}): Promise<M[]> {
-    const composed = applyVirtualDatasetQueryOptions(
-      mergeVirtualDatasetQuery(this.baseQuery, query),
-      this.options
-    );
+    const composed = applyVirtualDatasetQueryOptions(mergeVirtualDatasetQuery(this.baseQuery, query), this.options);
     return await this.load(composed, this.options);
   }
 

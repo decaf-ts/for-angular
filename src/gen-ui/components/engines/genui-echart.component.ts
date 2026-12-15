@@ -1,10 +1,10 @@
-import { DOCUMENT } from "@angular/common";
-import { Component, ElementRef, OnDestroy, OnInit, effect, inject, input, signal, viewChild } from "@angular/core";
-import { GenuiAssetLoaderService } from "../../genui-asset-loader.service";
-import { GenuiI18nService } from "../../i18n/genui-i18n";
-import type { GenuiBlockState } from "../../render-context";
-import { sanitizeEChartOption } from "../../sanitize";
-import type { GenuiChartDatum, GenuiNode } from "../../types";
+import { DOCUMENT } from '@angular/common';
+import { Component, ElementRef, OnDestroy, OnInit, effect, inject, input, signal, viewChild } from '@angular/core';
+import { GenuiAssetLoaderService } from '../../genui-asset-loader.service';
+import { GenuiI18nService } from '../../i18n/genui-i18n';
+import type { GenuiBlockState } from '../../render-context';
+import { sanitizeEChartOption } from '../../sanitize';
+import type { GenuiChartDatum, GenuiNode } from '../../types';
 
 interface EChartsInstance {
   setOption(option: Record<string, unknown>, notMerge?: boolean): void;
@@ -17,7 +17,9 @@ interface EChartsApi {
 }
 
 function asRecord(value: unknown): Record<string, unknown> | null {
-  return value !== null && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : null;
 }
 
 /**
@@ -48,19 +50,34 @@ function asRecord(value: unknown): Record<string, unknown> | null {
  *   deactivate C
  */
 @Component({
-  selector: "ngx-decaf-genui-echart",
+  selector: 'ngx-decaf-genui-echart',
   template: `
     @if (failed()) {
       <p class="genui-empty">{{ failureText }}</p>
     } @else {
-      @if (title()) { <figcaption class="genui-echart__title">{{ title() }}</figcaption> }
-      <div #host class="genui-echart" [style.height.px]="height()" role="img" [attr.aria-label]="title() ?? 'chart'"></div>
+      @if (title()) {
+        <figcaption class="genui-echart__title">{{ title() }}</figcaption>
+      }
+      <div
+        #host
+        class="genui-echart"
+        [style.height.px]="height()"
+        role="img"
+        [attr.aria-label]="title() ?? 'chart'"
+      ></div>
     }
   `,
   styles: [
     `
-      .genui-echart { width: 100%; min-height: 180px; }
-      .genui-echart__title { font-size: 0.85rem; font-weight: 600; margin-bottom: 0.35rem; }
+      .genui-echart {
+        width: 100%;
+        min-height: 180px;
+      }
+      .genui-echart__title {
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin-bottom: 0.35rem;
+      }
     `,
   ],
   standalone: true,
@@ -75,11 +92,11 @@ export class GenuiEchartComponent implements OnInit, OnDestroy {
   /** @description Block state used to resolve computed data values. */
   readonly state = input<GenuiBlockState | null>(null);
   /** @description Host element that receives the chart canvas. */
-  readonly host = viewChild<ElementRef<HTMLDivElement>>("host");
+  readonly host = viewChild<ElementRef<HTMLDivElement>>('host');
   /** @description Whether the last render attempt failed. */
   readonly failed = signal(false);
   /** @description Localized failure message. */
-  readonly failureText = this.i18n.t("chart.failed");
+  readonly failureText = this.i18n.t('chart.failed');
 
   private instance: EChartsInstance | null = null;
   private lastNode: GenuiNode | null = null;
@@ -108,7 +125,7 @@ export class GenuiEchartComponent implements OnInit, OnDestroy {
     if (view === null || body === null || root === null) return;
     const options: MutationObserverInit = {
       attributes: true,
-      attributeFilter: ["class", "style", "data-theme", "data-ds-dark-theme"],
+      attributeFilter: ['class', 'style', 'data-theme', 'data-ds-dark-theme'],
     };
     this.observer = new view.MutationObserver(() => this.applyTheme());
     this.observer.observe(body, options);
@@ -124,7 +141,7 @@ export class GenuiEchartComponent implements OnInit, OnDestroy {
 
   private data(node: GenuiNode): GenuiChartDatum[] {
     return ((node as unknown as { data?: GenuiChartDatum[] }).data ?? []).filter(
-      (datum) => datum !== null && typeof datum === "object",
+      (datum) => datum !== null && typeof datum === 'object'
     );
   }
 
@@ -136,72 +153,92 @@ export class GenuiEchartComponent implements OnInit, OnDestroy {
       links?: { from: string; to: string; value?: number }[];
     };
     if (raw.option !== undefined) return sanitizeEChartOption(raw.option);
-    const preset = raw.preset ?? "bar";
+    const preset = raw.preset ?? 'bar';
     const data = this.data(node);
     const labels = data.map((datum) => datum.label);
-    const values = data.map((datum) => (typeof datum.value === "number" ? datum.value : 0));
-    const tooltip = { renderMode: "richText" };
+    const values = data.map((datum) => (typeof datum.value === 'number' ? datum.value : 0));
+    const tooltip = { renderMode: 'richText' };
     switch (preset) {
-      case "pie":
+      case 'pie':
         return {
           tooltip,
-          series: [{ type: "pie", radius: "62%", data: data.map((datum) => ({ name: datum.label, value: datum.value })) }],
+          series: [
+            { type: 'pie', radius: '62%', data: data.map((datum) => ({ name: datum.label, value: datum.value })) },
+          ],
         };
-      case "funnel":
+      case 'funnel':
         return {
           tooltip,
-          series: [{ type: "funnel", data: data.map((datum) => ({ name: datum.label, value: datum.value })) }],
+          series: [{ type: 'funnel', data: data.map((datum) => ({ name: datum.label, value: datum.value })) }],
         };
-      case "gauge":
-        return { tooltip, series: [{ type: "gauge", max: Math.max(100, ...values), data: [{ value: values[0] ?? 0, name: labels[0] ?? "" }] }] };
-      case "radar": {
+      case 'gauge':
+        return {
+          tooltip,
+          series: [
+            { type: 'gauge', max: Math.max(100, ...values), data: [{ value: values[0] ?? 0, name: labels[0] ?? '' }] },
+          ],
+        };
+      case 'radar': {
         const series = raw.series ?? [];
         return {
           tooltip,
           radar: { indicator: labels.map((name) => ({ name, max: Math.max(1, ...values) })) },
-          series: [{ type: "radar", data: (series.length > 0 ? series : [{ label: "Series", data }]).map((entry) => ({ name: entry.label, value: entry.data.map((datum) => datum.value) })) }],
+          series: [
+            {
+              type: 'radar',
+              data: (series.length > 0 ? series : [{ label: 'Series', data }]).map((entry) => ({
+                name: entry.label,
+                value: entry.data.map((datum) => datum.value),
+              })),
+            },
+          ],
         };
       }
-      case "scatter":
+      case 'scatter':
         return {
           tooltip,
-          xAxis: { type: "category", data: labels },
-          yAxis: { type: "value" },
-          series: [{ type: "scatter", data: values }],
+          xAxis: { type: 'category', data: labels },
+          yAxis: { type: 'value' },
+          series: [{ type: 'scatter', data: values }],
         };
-      case "sankey":
+      case 'sankey':
         return {
           tooltip,
-          series: [{ type: "sankey", data: labels.map((name) => ({ name })), links: raw.links ?? [] }],
+          series: [{ type: 'sankey', data: labels.map((name) => ({ name })), links: raw.links ?? [] }],
         };
-      case "graph":
+      case 'graph':
         return {
           tooltip,
-          series: [{ type: "graph", layout: "force", data: labels.map((name) => ({ name })), links: raw.links ?? [] }],
+          series: [{ type: 'graph', layout: 'force', data: labels.map((name) => ({ name })), links: raw.links ?? [] }],
         };
-      case "heatmap":
-      case "treemap":
-      case "wordCloud":
+      case 'heatmap':
+      case 'treemap':
+      case 'wordCloud':
         return {
           tooltip,
-          series: [{ type: preset === "treemap" ? "treemap" : "bar", data: data.map((datum) => ({ name: datum.label, value: datum.value })) }],
+          series: [
+            {
+              type: preset === 'treemap' ? 'treemap' : 'bar',
+              data: data.map((datum) => ({ name: datum.label, value: datum.value })),
+            },
+          ],
         };
-      case "bigline":
-      case "area":
-      case "line":
+      case 'bigline':
+      case 'area':
+      case 'line':
         return {
           tooltip,
-          xAxis: { type: "category", data: labels },
-          yAxis: { type: "value" },
-          series: [{ type: "line", smooth: true, ...(preset === "area" ? { areaStyle: {} } : {}), data: values }],
+          xAxis: { type: 'category', data: labels },
+          yAxis: { type: 'value' },
+          series: [{ type: 'line', smooth: true, ...(preset === 'area' ? { areaStyle: {} } : {}), data: values }],
         };
-      case "bar":
+      case 'bar':
       default:
         return {
           tooltip,
-          xAxis: { type: "category", data: labels },
-          yAxis: { type: "value" },
-          series: [{ type: "bar", data: values }],
+          xAxis: { type: 'category', data: labels },
+          yAxis: { type: 'value' },
+          series: [{ type: 'bar', data: values }],
         };
     }
   }
@@ -215,16 +252,16 @@ export class GenuiEchartComponent implements OnInit, OnDestroy {
    */
   private themeColors(element: HTMLElement): { primary: string; secondary: string; border: string } {
     const view = this.doc.defaultView;
-    if (view === null) return { primary: "#1f2430", secondary: "#4b5563", border: "#d9dee8" };
+    if (view === null) return { primary: '#1f2430', secondary: '#4b5563', border: '#d9dee8' };
     const style = view.getComputedStyle(element);
     const token = (name: string, fallback: string): string => {
       const value = style.getPropertyValue(name).trim();
       return value.length > 0 && value.length <= 256 ? value : fallback;
     };
     return {
-      primary: token("--dsl-g-font", token("color", "#1f2430")),
-      secondary: token("--dsl-g-font-meta", token("--dsl-g-font-data", "#4b5563")),
-      border: token("--dsl-g-border-strong", token("--dsl-g-border", "#d9dee8")),
+      primary: token('--dsl-g-font', token('color', '#1f2430')),
+      secondary: token('--dsl-g-font-meta', token('--dsl-g-font-data', '#4b5563')),
+      border: token('--dsl-g-border-strong', token('--dsl-g-border', '#d9dee8')),
     };
   }
 
@@ -245,9 +282,9 @@ export class GenuiEchartComponent implements OnInit, OnDestroy {
       splitLine: { lineStyle: { color: colors.border } },
     };
     const defaults: Record<string, unknown> = { textStyle: { color: colors.primary } };
-    if ("xAxis" in option) defaults["xAxis"] = axis;
-    if ("yAxis" in option) defaults["yAxis"] = axis;
-    if ("legend" in option) defaults["legend"] = { textStyle: { color: colors.secondary } };
+    if ('xAxis' in option) defaults['xAxis'] = axis;
+    if ('yAxis' in option) defaults['yAxis'] = axis;
+    if ('legend' in option) defaults['legend'] = { textStyle: { color: colors.secondary } };
     return defaults;
   }
 
@@ -264,7 +301,7 @@ export class GenuiEchartComponent implements OnInit, OnDestroy {
   private withThemeDefaults(
     option: Record<string, unknown>,
     defaults: Record<string, unknown>,
-    patchOnly: boolean,
+    patchOnly: boolean
   ): Record<string, unknown> {
     const result: Record<string, unknown> = patchOnly ? {} : { ...option };
     for (const [key, fallback] of Object.entries(defaults)) {
@@ -318,7 +355,7 @@ export class GenuiEchartComponent implements OnInit, OnDestroy {
   private async render(element: HTMLElement, node: GenuiNode): Promise<void> {
     this.lastNode = node;
     try {
-      const echarts = (await this.assets.load("echarts")) as EChartsApi;
+      const echarts = (await this.assets.load('echarts')) as EChartsApi;
       if (this.instance === null) this.instance = echarts.init(element);
       const option = this.buildOption(node);
       this.instance.setOption(this.withThemeDefaults(option, this.themeDefaults(option, element), false), true);

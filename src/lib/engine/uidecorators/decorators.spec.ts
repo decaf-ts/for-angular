@@ -14,7 +14,7 @@ import type { CanActivateChildFn, CanActivateFn, CanDeactivateFn, CanMatchFn } f
 import { Router, RouteReuseStrategy, RouterOutlet } from '@angular/router';
 import { BlockOperations, InternalError, OperationKeys } from '@decaf-ts/db-decorators';
 import { DecorationKeys, Metadata } from '@decaf-ts/decoration';
-import { Model, model, type ModelArg } from '@decaf-ts/decorator-validation';
+import { Model, model, type type ModelArg } from '@decaf-ts/decorator-validation';
 import { uilistmodel, uimodel } from '@decaf-ts/ui-decorators';
 import { IonicRouteStrategy } from '@ionic/angular';
 import * as uidecorators from '.';

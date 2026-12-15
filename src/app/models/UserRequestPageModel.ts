@@ -5,7 +5,7 @@
  * `ngx-decaf-section`, and {@link UserRequestPageHandler}. `UserDataForm` itself stays the modal
  * request payload rather than a standalone CRUD model route.
  */
-import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
+import { model, Model, type type ModelArg } from '@decaf-ts/decorator-validation';
 import { uielement, uilayout, uilayoutprop, uionclick, uionrender } from '@decaf-ts/ui-decorators';
 import { DcfCrudWizardComponent } from '../../lib/components/crud-wizard/crud-wizard.component';
 import { DcfSectionComponent } from '../../lib/components/section/section.component';

@@ -93,8 +93,7 @@ export type GraphDiagramMutationType = (typeof GRAPH_DIAGRAM_MUTATION_TYPES)[num
 /**
  * Mutation type list (ordered), for adapters and tests to reason over.
  */
-export const GRAPH_DIAGRAM_MUTATION_TYPE_LIST: readonly GraphDiagramMutationType[] =
-  GRAPH_DIAGRAM_MUTATION_TYPES;
+export const GRAPH_DIAGRAM_MUTATION_TYPE_LIST: readonly GraphDiagramMutationType[] = GRAPH_DIAGRAM_MUTATION_TYPES;
 
 /**
  * Canvas id prefix for ghost/placeholder nodes (loop body palette entries).

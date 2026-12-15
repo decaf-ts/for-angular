@@ -31,7 +31,10 @@ export interface GraphPalettePosition {
 export function graphNodeInstanceSeedId(kind: string, label?: string): string {
   const slug = kind.replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-+|-+$/g, '');
   const stableInfix = label
-    ? label.replace(/\s+/g, '-').replace(/[^a-zA-Z0-9-]/g, '').slice(0, 24)
+    ? label
+        .replace(/\s+/g, '-')
+        .replace(/[^a-zA-Z0-9-]/g, '')
+        .slice(0, 24)
     : '';
   return `${slug}-${stableInfix || Date.now()}`;
 }
@@ -53,9 +56,7 @@ export function graphUniqueNodeIdOf(document: GraphWorkflowDocument, seed: strin
  * Defaults of a manifest's parameters (JSON values only), cloned defensively so
  * palette state never aliases caller-owned manifests.
  */
-export function graphNodeParameterDefaultsOf(
-  parameters: GraphParameterDefinition[]
-): Record<string, GraphJsonValue> {
+export function graphNodeParameterDefaultsOf(parameters: GraphParameterDefinition[]): Record<string, GraphJsonValue> {
   const defaults: Record<string, GraphJsonValue> = {};
   for (const parameter of parameters) {
     if (parameter.defaultValue === undefined) continue;
@@ -83,7 +84,12 @@ export function graphNodeInstanceFromManifest(
   if (!document || !Array.isArray(document.nodes)) {
     throw new ValidationError('Graph palette add requires a loaded workflow document.');
   }
-  if (typeof position !== 'object' || position === null || !Number.isFinite(position.x) || !Number.isFinite(position.y)) {
+  if (
+    typeof position !== 'object' ||
+    position === null ||
+    !Number.isFinite(position.x) ||
+    !Number.isFinite(position.y)
+  ) {
     throw new ValidationError('Graph palette add requires a finite numeric position.');
   }
   const resolvedLabel =

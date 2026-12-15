@@ -65,7 +65,11 @@ describe('LoginHandler', () => {
   });
 
   it('handles valid credentials by recording user, showing success toast, and navigating to dashboard', async () => {
-    await handler.handle({ name: 'submit', role: OperationKeys.CREATE, data: { username: 'User', password: 'Passd-123' } });
+    await handler.handle({
+      name: 'submit',
+      role: OperationKeys.CREATE,
+      data: { username: 'User', password: 'Passd-123' },
+    });
 
     const win = getWindow() as Record<string, unknown> | undefined;
     expect(win?.['loggedUser']).toBe('User');

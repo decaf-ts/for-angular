@@ -1,8 +1,5 @@
-import { Observable, of } from "rxjs";
-import type {
-  AgentChatKnowledgeBaseEntry,
-  AgentChatKnowledgeBaseSource,
-} from "../types";
+import { Observable, of } from 'rxjs';
+import type { AgentChatKnowledgeBaseEntry, AgentChatKnowledgeBaseSource } from '../types';
 
 /**
  * In-memory {@link AgentChatKnowledgeBaseSource} backing the knowledge-base
@@ -11,9 +8,7 @@ import type {
  *
  * @param entries - Initial knowledge-base entries; defaults to an empty list.
  */
-export class InMemoryAgentKnowledgeBaseSource
-  implements AgentChatKnowledgeBaseSource
-{
+export class InMemoryAgentKnowledgeBaseSource implements AgentChatKnowledgeBaseSource {
   private entries: AgentChatKnowledgeBaseEntry[] = [];
 
   constructor(entries: AgentChatKnowledgeBaseEntry[] = []) {
@@ -47,30 +42,25 @@ export class InMemoryAgentKnowledgeBaseSource
    * @param file - Uploaded file providing the name, MIME type, and size.
    * @returns An observable emitting the created or updated entry.
    */
-  upload(
-    entryId: string | undefined,
-    file: File,
-  ): Observable<AgentChatKnowledgeBaseEntry | void> {
+  upload(entryId: string | undefined, file: File): Observable<AgentChatKnowledgeBaseEntry | void> {
     const updatedAt = new Date().toISOString();
-    const existing = entryId
-      ? this.entries.find((entry) => entry.id === entryId)
-      : undefined;
+    const existing = entryId ? this.entries.find((entry) => entry.id === entryId) : undefined;
     const updated: AgentChatKnowledgeBaseEntry = existing
       ? {
           ...existing,
           fileName: file.name,
           mime: file.type || existing.mime,
           size: file.size,
-          status: "ready",
+          status: 'ready',
           updatedAt,
         }
       : {
           id: entryId || `kb-${Date.now()}-${this.entries.length + 1}`,
           label: file.name,
           fileName: file.name,
-          mime: file.type || "application/octet-stream",
+          mime: file.type || 'application/octet-stream',
           size: file.size,
-          status: "ready",
+          status: 'ready',
           updatedAt,
         };
     this.entries = existing

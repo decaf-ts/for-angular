@@ -503,9 +503,7 @@ export class DcfCronBuilderComponent implements OnInit {
   applyStep(key: CronFieldKey, raw: string | number): void {
     const typed = Number.parseFloat(String(raw).replace(',', '.')) || 0;
     const step =
-      key === 'hour'
-        ? Math.min(Math.round(typed * 2) / 2, 23.5)
-        : Math.min(Math.trunc(typed), key === 'day' ? 31 : 59);
+      key === 'hour' ? Math.min(Math.round(typed * 2) / 2, 23.5) : Math.min(Math.trunc(typed), key === 'day' ? 31 : 59);
     if (step <= 0) return;
     if (key === 'minute') return this.applyEveryMinutes(step);
     // day-of-month and weekday together mean "either one" in cron, so a day step clears the weekday

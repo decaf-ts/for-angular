@@ -6,11 +6,7 @@ import { GraphCodeEditorHostComponent } from '../feature-host/graph-code-editor-
 import { GraphTranslateService } from '../../i18n/graph-translate.service';
 import { modelBuilderStructuredDefinitionOf } from '../../../../structured-output';
 import { GraphModelBuilderHostComponent } from '../feature-host/graph-model-builder-host.component';
-import {
-  graphPortDefaultValueMode,
-  graphPortValueModesOf,
-  type GraphPortValueMode,
-} from './graph-port-value';
+import { graphPortDefaultValueMode, graphPortValueModesOf, type GraphPortValueMode } from './graph-port-value';
 import {
   graphExpressionPreviewOf,
   graphTemplatePreviewOf,
@@ -132,9 +128,7 @@ export class GraphPortFieldComponent implements OnInit {
    * be switched to a connection. An empty input (or an already-checked port) keeps
    * the checkbox enabled.
    */
-  readonly ballDisabled = computed(
-    () => this.isInput() && !this.useAsPort() && this._value().trim().length > 0
-  );
+  readonly ballDisabled = computed(() => this.isInput() && !this.useAsPort() && this._value().trim().length > 0);
   /**
    * R4-9 checkbox state: the input is always "bound" once it either carries a
    * user-provided value (value mode) or is exposed as a port (port mode), so the
@@ -153,7 +147,7 @@ export class GraphPortFieldComponent implements OnInit {
     return el?.tag ?? '';
   });
   readonly useCodeEditor = computed(() => this.isInput() && this.elementTag() === 'code-editor');
-  readonly codeEditorMode = computed<CodeEditorMode>(() => this.elementTag() === 'code-editor' ? 'code' : 'formula');
+  readonly codeEditorMode = computed<CodeEditorMode>(() => (this.elementTag() === 'code-editor' ? 'code' : 'formula'));
 
   /**
    * Model-builder widget ports (SAA-836 U1/S1): a manifest port decorated with
@@ -162,9 +156,7 @@ export class GraphPortFieldComponent implements OnInit {
    * component instead of a raw text field. The persisted value is the S1
    * structured-output definition object.
    */
-  readonly useModelBuilder = computed(
-    () => this.isInput() && this.elementTag() === 'ngx-decaf-model-builder'
-  );
+  readonly useModelBuilder = computed(() => this.isInput() && this.elementTag() === 'ngx-decaf-model-builder');
   readonly showModelBuilder = computed(() => this.useModelBuilder() && this.isLiteralMode());
   readonly definitionValue = computed(() => this._definition());
 
@@ -184,27 +176,19 @@ export class GraphPortFieldComponent implements OnInit {
     this.valueModes().filter((mode) => mode !== 'port' && mode !== 'expression')
   );
   /** Whether the `fx` expression toggle applies to this field. */
-  readonly showFxToggle = computed(
-    () => this.isInput() && this.valueModes().includes('expression')
-  );
+  readonly showFxToggle = computed(() => this.isInput() && this.valueModes().includes('expression'));
   /** Whether the `fx` expression mode is active. */
   readonly fxActive = computed(() => this._valueMode() === 'expression');
   /** Whether the input can be converted into an upstream-connected port. */
   readonly canConvertToPort = computed(
-    () =>
-      this.isInput() &&
-      this.valueModes().includes('port') &&
-      !this._useAsPort() &&
-      this._valueMode() !== 'port'
+    () => this.isInput() && this.valueModes().includes('port') && !this._useAsPort() && this._valueMode() !== 'port'
   );
   /** Whether the current input can be previewed. */
   readonly canPreview = computed(
     () =>
       this.isInput() &&
       this._value().trim().length > 0 &&
-      (this._valueMode() === 'expression' ||
-        this._valueMode() === 'formula' ||
-        this._valueMode() === 'template')
+      (this._valueMode() === 'expression' || this._valueMode() === 'formula' || this._valueMode() === 'template')
   );
   /** The evaluated preview, when available. */
   readonly preview = this._preview.asReadonly();
@@ -214,19 +198,17 @@ export class GraphPortFieldComponent implements OnInit {
    * and a code-capable port keeps its manifest `code-editor` routing.
    */
   readonly showValueCodeEditor = computed(
-    () => this.isInput() && (
-      this._valueMode() === 'expression' ||
-      this._valueMode() === 'formula' ||
-      this._valueMode() === 'template' ||
-      this.useCodeEditor()
-    )
+    () =>
+      this.isInput() &&
+      (this._valueMode() === 'expression' ||
+        this._valueMode() === 'formula' ||
+        this._valueMode() === 'template' ||
+        this.useCodeEditor())
   );
-  readonly valueCodeEditorMode = computed<CodeEditorMode>(
-    () => (this._valueMode() === 'expression' || this._valueMode() === 'template' ? 'code' : this.codeEditorMode())
+  readonly valueCodeEditorMode = computed<CodeEditorMode>(() =>
+    this._valueMode() === 'expression' || this._valueMode() === 'template' ? 'code' : this.codeEditorMode()
   );
-  readonly valueLanguage = computed<GraphValueTemplateLanguage | undefined>(
-    () => this.field?.language
-  );
+  readonly valueLanguage = computed<GraphValueTemplateLanguage | undefined>(() => this.field?.language);
   readonly isLiteralMode = computed(() => this._valueMode() === 'literal');
   readonly isExpressionMode = computed(() => this._valueMode() === 'expression');
   readonly isFormulaMode = computed(() => this._valueMode() === 'formula');

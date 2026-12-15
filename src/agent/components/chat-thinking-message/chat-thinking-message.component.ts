@@ -3,7 +3,17 @@
  * @description Accessible typing placeholder shown while the agent composes a response.
  */
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, input, model, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  computed,
+  effect,
+  inject,
+  input,
+  model,
+  untracked,
+} from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AngularEngineKeys, Dynamic, NgxMediaService, generateRandomValue } from '@decaf-ts/for-angular';
 import type { IDecafComponent } from '@decaf-ts/for-angular';
@@ -38,11 +48,12 @@ export class DcfChatThinkingMessageComponent implements IDecafComponent {
   readonly enableDarkMode = input(true);
 
   readonly lineIndexes = computed(() =>
-    Array.from({ length: Math.max(1, Math.floor(this.lines())) }, (_, index) => index),
+    Array.from({ length: Math.max(1, Math.floor(this.lines())) }, (_, index) => index)
   );
   readonly accessibleLabel = computed(() => this.label() || 'component.agent.thinking.label');
-  readonly elementClass = computed(() =>
-    `${chatThinkingMessageTheme.root} ${this.animated() ? chatThinkingMessageTheme.state.animated : chatThinkingMessageTheme.state.static} ${this.className()}`,
+  readonly elementClass = computed(
+    () =>
+      `${chatThinkingMessageTheme.root} ${this.animated() ? chatThinkingMessageTheme.state.animated : chatThinkingMessageTheme.state.static} ${this.className()}`
   );
 
   constructor() {

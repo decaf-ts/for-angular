@@ -1,15 +1,31 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, input, model, output, signal, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  input,
+  model,
+  output,
+  signal,
+  untracked,
+} from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { AngularEngineKeys, DcfButtonComponent, DcfEmptyStateComponent, Dynamic, generateRandomValue, NgxMediaService } from '@decaf-ts/for-angular';
+import {
+  AngularEngineKeys,
+  DcfButtonComponent,
+  DcfEmptyStateComponent,
+  Dynamic,
+  generateRandomValue,
+  NgxMediaService,
+} from '@decaf-ts/for-angular';
 import type { IDecafComponent } from '@decaf-ts/for-angular';
-import type {
-  AgentChatArtifactDocument,
-  AgentChatArtifactDocumentStatus,
-} from "../../types";
-import { DcfChatArtifactSkeletonComponent } from "../chat-artifact-skeleton/chat-artifact-skeleton.component";
-import { DcfChatIconComponent } from "../chat-icon/chat-icon.component";
-import { safeMediaUrl } from "../../utils/agentMediaUrl";
+import type { AgentChatArtifactDocument, AgentChatArtifactDocumentStatus } from '../../types';
+import { DcfChatArtifactSkeletonComponent } from '../chat-artifact-skeleton/chat-artifact-skeleton.component';
+import { DcfChatIconComponent } from '../chat-icon/chat-icon.component';
+import { safeMediaUrl } from '../../utils/agentMediaUrl';
 import { chatArtifactDocumentTheme } from './theme';
 import type { IChatArtifactDocumentTheme } from './theme';
 
@@ -18,9 +34,9 @@ type DocumentLoader = (id: string) => Promise<AgentChatArtifactDocument>;
 /** Artifact document viewer with its own load lifecycle: renders a preview or URL, loads content through an injected loader, and exposes loading, failure, and reload states. */
 @Dynamic()
 @Component({
-  selector: "ngx-decaf-chat-artifact-document",
-  templateUrl: "./chat-artifact-document.component.html",
-  styleUrl: "./chat-artifact-document.component.scss",
+  selector: 'ngx-decaf-chat-artifact-document',
+  templateUrl: './chat-artifact-document.component.html',
+  styleUrl: './chat-artifact-document.component.scss',
   imports: [
     CommonModule,
     DcfButtonComponent,
@@ -36,7 +52,7 @@ export class DcfChatArtifactDocumentComponent implements IDecafComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
   /** Externally supplied document status. */
-  readonly status = input<AgentChatArtifactDocumentStatus>("pending");
+  readonly status = input<AgentChatArtifactDocumentStatus>('pending');
   /** Id of the document to load when no document object is supplied. */
   readonly documentId = input<string | null>(null);
   /** Preloaded document; when supplied, no loader is invoked. */
@@ -66,22 +82,18 @@ export class DcfChatArtifactDocumentComponent implements IDecafComponent {
   /** Document loaded by this component. */
   readonly internalDocument = signal<AgentChatArtifactDocument | null>(null);
   /** Load status tracked by this component. */
-  readonly internalStatus = signal<AgentChatArtifactDocumentStatus | null>(
-    null,
-  );
+  readonly internalStatus = signal<AgentChatArtifactDocumentStatus | null>(null);
   /** Load error tracked by this component. */
   readonly internalError = signal<string | null>(null);
 
   /** Document to render (external over internal). */
-  readonly effectiveDocument = computed(
-    () => this.document() ?? this.internalDocument(),
-  );
+  readonly effectiveDocument = computed(() => this.document() ?? this.internalDocument());
 
   /** Status to render, derived from the document or lifecycle. */
   readonly effectiveStatus = computed<AgentChatArtifactDocumentStatus>(() => {
-    if (this.document()) return "succeeded";
-    if (this.status() !== "pending") return this.status();
-    return this.internalStatus() ?? "pending";
+    if (this.document()) return 'succeeded';
+    if (this.status() !== 'pending') return this.status();
+    return this.internalStatus() ?? 'pending';
   });
 
   /**
@@ -90,14 +102,12 @@ export class DcfChatArtifactDocumentComponent implements IDecafComponent {
    */
   readonly imageUrl = computed(() => {
     const document = this.effectiveDocument();
-    if (!document || document.kind !== "image") return null;
+    if (!document || document.kind !== 'image') return null;
     return safeMediaUrl(document.url ?? document.content);
   });
 
   /** Error text to render, with a translated fallback. */
-  readonly errorMessage = computed(
-    () => this.internalError() ?? this.error(),
-  );
+  readonly errorMessage = computed(() => this.internalError() ?? this.error());
 
   private requestedId: string | null = null;
 
@@ -129,17 +139,16 @@ export class DcfChatArtifactDocumentComponent implements IDecafComponent {
   }
 
   private async load(documentId: string, loader: DocumentLoader): Promise<void> {
-    this.internalStatus.set("loading");
+    this.internalStatus.set('loading');
     this.internalError.set(null);
     try {
       const document = await loader(documentId);
       this.internalDocument.set(document);
-      this.internalStatus.set("succeeded");
+      this.internalStatus.set('succeeded');
       this.loaded.emit(document);
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : String(error ?? "");
-      this.internalStatus.set("failed");
+      const message = error instanceof Error ? error.message : String(error ?? '');
+      this.internalStatus.set('failed');
       this.internalError.set(message || null);
       this.failed.emit(message);
     }
@@ -147,7 +156,7 @@ export class DcfChatArtifactDocumentComponent implements IDecafComponent {
 
   /** Truncated preview of a document's content or URL. */
   previewOf(document: AgentChatArtifactDocument): string {
-    const content = document.content ?? document.url ?? "";
+    const content = document.content ?? document.url ?? '';
     return content.length > 240 ? `${content.slice(0, 240)}…` : content;
   }
 

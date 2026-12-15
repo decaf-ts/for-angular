@@ -1,22 +1,22 @@
-import { NgClass } from "@angular/common";
-import { Component, forwardRef, inject, input, signal } from "@angular/core";
-import { GenuiI18nService } from "../../i18n/genui-i18n";
-import { isNodeEnabled, isNodeVisible } from "../../conditions";
-import { GENUI_LIMITS } from "../../limits";
-import type { GenuiBlockState } from "../../render-context";
-import { safeHref, safeMediaSrc } from "../../sanitize";
-import type { GenuiChartDatum, GenuiNode, GenuiQuizOption, TableCellType } from "../../types";
-import { GenuiDiagramComponent } from "../engines/genui-diagram.component";
-import { GenuiEchartComponent } from "../engines/genui-echart.component";
-import { GenuiMapComponent } from "../engines/genui-map.component";
-import { GenuiMermaidComponent } from "../engines/genui-mermaid.component";
-import { GenuiPlotComponent } from "../engines/genui-plot.component";
-import { GenuiScene3dComponent } from "../engines/genui-scene3d.component";
-import { GenuiSvgComponent } from "../engines/genui-svg.component";
-import { GenuiVisualComponent } from "../engines/genui-visual.component";
-import { GenuiGanttComponent } from "../renderers/genui-gantt.component";
-import { GenuiScheduleComponent } from "../renderers/genui-schedule.component";
-import { GenuiSocialPostComponent } from "../renderers/genui-social-post.component";
+import { NgClass } from '@angular/common';
+import { Component, forwardRef, inject, input, signal } from '@angular/core';
+import { GenuiI18nService } from '../../i18n/genui-i18n';
+import { isNodeEnabled, isNodeVisible } from '../../conditions';
+import { GENUI_LIMITS } from '../../limits';
+import type { GenuiBlockState } from '../../render-context';
+import { safeHref, safeMediaSrc } from '../../sanitize';
+import type { GenuiChartDatum, GenuiNode, GenuiQuizOption, TableCellType } from '../../types';
+import { GenuiDiagramComponent } from '../engines/genui-diagram.component';
+import { GenuiEchartComponent } from '../engines/genui-echart.component';
+import { GenuiMapComponent } from '../engines/genui-map.component';
+import { GenuiMermaidComponent } from '../engines/genui-mermaid.component';
+import { GenuiPlotComponent } from '../engines/genui-plot.component';
+import { GenuiScene3dComponent } from '../engines/genui-scene3d.component';
+import { GenuiSvgComponent } from '../engines/genui-svg.component';
+import { GenuiVisualComponent } from '../engines/genui-visual.component';
+import { GenuiGanttComponent } from '../renderers/genui-gantt.component';
+import { GenuiScheduleComponent } from '../renderers/genui-schedule.component';
+import { GenuiSocialPostComponent } from '../renderers/genui-social-post.component';
 
 interface QuizGrade {
   correct: boolean;
@@ -40,9 +40,9 @@ interface QuizGrade {
  * ```
  */
 @Component({
-  selector: "ngx-decaf-genui-node",
-  templateUrl: "./genui-node.component.html",
-  styleUrls: ["./genui-node.component.scss"],
+  selector: 'ngx-decaf-genui-node',
+  templateUrl: './genui-node.component.html',
+  styleUrls: ['./genui-node.component.scss'],
   imports: [
     NgClass,
     forwardRef(() => GenuiNodeComponent),
@@ -89,7 +89,7 @@ export class GenuiNodeComponent {
    * @param {Record<string, string|number>} [params] Placeholder values.
    * @returns {string} The localized text.
    */
-  t(key: Parameters<GenuiI18nService["t"]>[0], params?: Record<string, string | number>): string {
+  t(key: Parameters<GenuiI18nService['t']>[0], params?: Record<string, string | number>): string {
     return this.i18n.t(key, params);
   }
 
@@ -107,7 +107,8 @@ export class GenuiNodeComponent {
    * @description Loose view of the current node for the template switch
    * @returns {Record<string, any>} The node as a plain record.
    */
-  n(): Record<string, any> { // eslint-disable-line @typescript-eslint/no-explicit-any
+  n(): Record<string, any> {
+    // eslint-disable-line @typescript-eslint/no-explicit-any
     return this.node() as unknown as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
   }
 
@@ -119,7 +120,7 @@ export class GenuiNodeComponent {
   children(node: GenuiNode): GenuiNode[] {
     const items = (node as unknown as { items?: unknown }).items;
     return Array.isArray(items)
-      ? (items.filter((item) => item !== null && typeof item === "object" && "type" in item) as GenuiNode[])
+      ? (items.filter((item) => item !== null && typeof item === 'object' && 'type' in item) as GenuiNode[])
       : [];
   }
 
@@ -129,7 +130,9 @@ export class GenuiNodeComponent {
    * @returns {Array<string|Object>} Entries.
    */
   listItems(node: GenuiNode): (string | { title: string; desc?: string } | GenuiNode)[] {
-    return ((node as unknown as { items?: unknown }).items ?? []) as (string | { title: string; desc?: string } | GenuiNode)[];
+    return ((node as unknown as { items?: unknown }).items ?? []) as (
+      string | { title: string; desc?: string } | GenuiNode
+    )[];
   }
 
   /**
@@ -138,9 +141,9 @@ export class GenuiNodeComponent {
    * @returns {string} Display text (empty for node entries).
    */
   listText(item: string | { title: string; desc?: string } | GenuiNode): string {
-    if (typeof item === "string") return item;
-    if ("type" in item) return "";
-    return `${item.title}${item.desc === undefined ? "" : ` — ${item.desc}`}`;
+    if (typeof item === 'string') return item;
+    if ('type' in item) return '';
+    return `${item.title}${item.desc === undefined ? '' : ` — ${item.desc}`}`;
   }
 
   /**
@@ -149,7 +152,7 @@ export class GenuiNodeComponent {
    * @returns {boolean} `true` when the entry is a node.
    */
   isNodeItem(item: string | { title: string; desc?: string } | GenuiNode): item is GenuiNode {
-    return typeof item === "object" && item !== null && "type" in item;
+    return typeof item === 'object' && item !== null && 'type' in item;
   }
 
   /**
@@ -203,7 +206,7 @@ export class GenuiNodeComponent {
    * @returns {string} The value or `""`.
    */
   fieldValue(id: string | undefined): string {
-    return id === undefined ? "" : (this.state().fields()[id] ?? "");
+    return id === undefined ? '' : (this.state().fields()[id] ?? '');
   }
 
   /**
@@ -215,7 +218,7 @@ export class GenuiNodeComponent {
   numericValue(id: string | undefined, fallback = 0): number {
     if (id === undefined) return fallback;
     const raw = this.state().fields()[id];
-    const parsed = raw === undefined || raw === "" ? Number.NaN : Number(raw);
+    const parsed = raw === undefined || raw === '' ? Number.NaN : Number(raw);
     return Number.isFinite(parsed) ? parsed : fallback;
   }
 
@@ -297,7 +300,7 @@ export class GenuiNodeComponent {
    */
   isGroupedMulti(): boolean {
     const node = this.node() as unknown as { group?: string; mode?: string; answer?: unknown };
-    return node.group !== undefined && node.mode === "multi" && node.answer === undefined;
+    return node.group !== undefined && node.mode === 'multi' && node.answer === undefined;
   }
 
   /**
@@ -356,7 +359,7 @@ export class GenuiNodeComponent {
     this.selectedChoices.update((current) => {
       if (current.includes(label)) return current.filter((entry) => entry !== label);
       if (max !== undefined && current.length >= max) return current;
-      return node.mode === "multi" ? [...current, label] : [label];
+      return node.mode === 'multi' ? [...current, label] : [label];
     });
   }
 
@@ -389,11 +392,11 @@ export class GenuiNodeComponent {
       group?: string;
     };
     const selected = this.selectedChoiceLabels();
-    const single = node.mode !== "multi" || (node.group !== undefined && !this.isGroupedMulti());
+    const single = node.mode !== 'multi' || (node.group !== undefined && !this.isGroupedMulti());
     this.fire(node.action, {
-      question: node.prompt ?? node.title ?? "",
+      question: node.prompt ?? node.title ?? '',
       selected,
-      mode: single ? "single" : "multi",
+      mode: single ? 'single' : 'multi',
     });
   }
 
@@ -450,7 +453,7 @@ export class GenuiNodeComponent {
    */
   defaultSelected(): number {
     const node = this.node() as unknown as { selected?: number };
-    return typeof node.selected === "number" ? node.selected : -1;
+    return typeof node.selected === 'number' ? node.selected : -1;
   }
 
   /**
@@ -528,10 +531,10 @@ export class GenuiNodeComponent {
   initials(name: string): string {
     return name
       .split(/\s+/)
-      .filter((part) => part !== "")
+      .filter((part) => part !== '')
       .slice(0, 2)
-      .map((part) => part[0]?.toUpperCase() ?? "")
-      .join("");
+      .map((part) => part[0]?.toUpperCase() ?? '')
+      .join('');
   }
 
   /**
@@ -541,17 +544,17 @@ export class GenuiNodeComponent {
    */
   iconText(name: string): string {
     switch (name.toLowerCase()) {
-      case "check":
-        return "✓";
-      case "x":
-      case "close":
-        return "✕";
-      case "heart":
-        return "♥";
-      case "star":
-        return "★";
+      case 'check':
+        return '✓';
+      case 'x':
+      case 'close':
+        return '✕';
+      case 'heart':
+        return '♥';
+      case 'star':
+        return '★';
       default:
-        return "◆";
+        return '◆';
     }
   }
 
@@ -561,15 +564,15 @@ export class GenuiNodeComponent {
    * @returns {string} Space-separated points, or `""` when unusable.
    */
   sparkPoints(values: number[] | undefined): string {
-    if (!Array.isArray(values) || values.length < 2) return "";
+    if (!Array.isArray(values) || values.length < 2) return '';
     const finite = values.filter((value) => Number.isFinite(value));
-    if (finite.length < 2) return "";
+    if (finite.length < 2) return '';
     const min = Math.min(...finite);
     const max = Math.max(...finite);
     const span = max - min || 1;
     return finite
       .map((value, index) => `${(index / (finite.length - 1)) * 96},${22 - ((value - min) / span) * 20}`)
-      .join(" ");
+      .join(' ');
   }
 
   /**
@@ -579,8 +582,8 @@ export class GenuiNodeComponent {
    */
   sparkArea(values: number[] | undefined): string {
     const points = this.sparkPoints(values);
-    if (points === "") return "";
-    return `M 0,24 L ${points.split(" ").join(" L ")} L 96,24 Z`;
+    if (points === '') return '';
+    return `M 0,24 L ${points.split(' ').join(' L ')} L 96,24 Z`;
   }
 
   /**
@@ -595,7 +598,7 @@ export class GenuiNodeComponent {
       value:
         datum.value === null
           ? 0
-          : typeof datum.value === "object"
+          : typeof datum.value === 'object'
             ? (this.state().resolveComputedRef(datum.value) ?? 0)
             : Number(datum.value),
       ...(datum.color === undefined ? {} : { color: datum.color }),
@@ -632,14 +635,14 @@ export class GenuiNodeComponent {
     const total = data.reduce((sum, datum) => sum + Math.max(0, datum.value), 0) || 1;
     let cursor = 0;
     const stops: string[] = [];
-    const palette = ["#3b5bdb", "#22a06b", "#e8590c", "#9c36b5", "#1f9ed4", "#c2255c"];
+    const palette = ['#3b5bdb', '#22a06b', '#e8590c', '#9c36b5', '#1f9ed4', '#c2255c'];
     data.forEach((datum, index) => {
       const start = cursor;
       cursor += (Math.max(0, datum.value) / total) * 100;
       const color = datum.color ?? palette[index % palette.length]!;
       stops.push(`${color} ${start}% ${cursor}%`);
     });
-    return `conic-gradient(${stops.join(", ")})`;
+    return `conic-gradient(${stops.join(', ')})`;
   }
 
   /**
@@ -649,7 +652,7 @@ export class GenuiNodeComponent {
    */
   linePath(node: GenuiNode): string {
     const data = this.chartData(node);
-    if (data.length === 0) return "";
+    if (data.length === 0) return '';
     const max = this.chartMax(node);
     const width = 100;
     const height = 40;
@@ -657,9 +660,9 @@ export class GenuiNodeComponent {
       .map((datum, index) => {
         const x = data.length === 1 ? 0 : (index / (data.length - 1)) * width;
         const y = height - (Math.max(0, datum.value) / max) * (height - 4) - 2;
-        return `${index === 0 ? "M" : "L"} ${x.toFixed(2)},${y.toFixed(2)}`;
+        return `${index === 0 ? 'M' : 'L'} ${x.toFixed(2)},${y.toFixed(2)}`;
       })
-      .join(" ");
+      .join(' ');
   }
 
   /**
@@ -681,10 +684,10 @@ export class GenuiNodeComponent {
   tableCellClass(type: TableCellType | undefined, cell: unknown): Record<string, boolean> {
     const numeric = this.state().numericCell(cell);
     return {
-      "genui-table__cell--num": type === "num" || type === "delta" || (type === undefined && numeric !== undefined),
-      "genui-table__cell--delta": type === "delta",
-      "genui-table__cell--badge": type === "badge",
-      "genui-table__cell--negative": type === "delta" && numeric !== undefined && numeric < 0,
+      'genui-table__cell--num': type === 'num' || type === 'delta' || (type === undefined && numeric !== undefined),
+      'genui-table__cell--delta': type === 'delta',
+      'genui-table__cell--badge': type === 'badge',
+      'genui-table__cell--negative': type === 'delta' && numeric !== undefined && numeric < 0,
     };
   }
 
@@ -714,7 +717,10 @@ export class GenuiNodeComponent {
    */
   cellSpark(cell: unknown): string {
     const text = this.cellText(cell);
-    const values = text.split(",").map((entry) => Number(entry.trim())).filter((entry) => Number.isFinite(entry));
+    const values = text
+      .split(',')
+      .map((entry) => Number(entry.trim()))
+      .filter((entry) => Number.isFinite(entry));
     return this.sparkPoints(values);
   }
 
@@ -757,8 +763,12 @@ export class GenuiNodeComponent {
   tableMarkdown(node: GenuiNode): string {
     const table = node as unknown as { columns?: string[] };
     const columns = table.columns ?? [];
-    const rows = this.tableRows(node).map((row) => columns.map((_, index) => this.cellText(row[index])).join(" | "));
-    return [`| ${columns.join(" | ")} |`, `| ${columns.map(() => "---").join(" | ")} |`, ...rows.map((row) => `| ${row} |`)].join("\n");
+    const rows = this.tableRows(node).map((row) => columns.map((_, index) => this.cellText(row[index])).join(' | '));
+    return [
+      `| ${columns.join(' | ')} |`,
+      `| ${columns.map(() => '---').join(' | ')} |`,
+      ...rows.map((row) => `| ${row} |`),
+    ].join('\n');
   }
 
   /**
@@ -768,8 +778,8 @@ export class GenuiNodeComponent {
    */
   tableCsv(node: GenuiNode): string {
     return this.tableRows(node)
-      .map((row) => row.map((cell) => `"${this.cellText(cell).replace(/"/g, '""')}"`).join(","))
-      .join("\n");
+      .map((row) => row.map((cell) => `"${this.cellText(cell).replace(/"/g, '""')}"`).join(','))
+      .join('\n');
   }
 
   /**
@@ -785,8 +795,8 @@ export class GenuiNodeComponent {
     this.quizChoice.set(index);
     const node = this.node() as unknown as { action?: string; question?: string };
     this.fire(node.action, {
-      type: "quiz",
-      question: node.question ?? "",
+      type: 'quiz',
+      question: node.question ?? '',
       answer: option.label,
       correct: option.correct === true,
     });
@@ -821,7 +831,7 @@ export class GenuiNodeComponent {
     if (groups === undefined) {
       const state = this.state();
       return (
-        Object.values(state.fields()).filter((value) => value.trim() !== "").length +
+        Object.values(state.fields()).filter((value) => value.trim() !== '').length +
         Object.keys(state.answers()).length +
         Object.values(state.multiAnswers()).filter((value) => value.length > 0).length
       );
@@ -830,7 +840,7 @@ export class GenuiNodeComponent {
     return groups.filter((group) => {
       if (Object.hasOwn(state.answers(), group)) return true;
       if (Object.hasOwn(state.multiAnswers(), group)) return (state.multiAnswers()[group] ?? []).length > 0;
-      return (state.fields()[group] ?? "").trim() !== "";
+      return (state.fields()[group] ?? '').trim() !== '';
     }).length;
   }
 
@@ -861,7 +871,7 @@ export class GenuiNodeComponent {
     const state = this.state();
     const secret = state.secretIds();
     const fields = Object.fromEntries(
-      Object.entries(state.fields()).filter(([id, value]) => !secret.has(id) && value.trim() !== ""),
+      Object.entries(state.fields()).filter(([id, value]) => !secret.has(id) && value.trim() !== '')
     );
     const answers = state.answers();
     const multiAnswers = state.multiAnswers();
@@ -870,7 +880,7 @@ export class GenuiNodeComponent {
     const walk = (nodes: GenuiNode[]): void => {
       for (const entry of nodes) {
         const anyNode = entry as unknown as { type?: string; group?: string; answer?: unknown; explanation?: string };
-        if (anyNode.type === "radio" && anyNode.group !== undefined && anyNode.answer !== undefined) {
+        if (anyNode.type === 'radio' && anyNode.group !== undefined && anyNode.answer !== undefined) {
           radioGroups.add(anyNode.group);
         }
         walk(this.children(entry));
@@ -913,11 +923,11 @@ export class GenuiNodeComponent {
    * @param {number|undefined} current The current step index.
    * @returns {"done"|"current"|"todo"} Step state.
    */
-  stepState(index: number, current: number | undefined): "done" | "current" | "todo" {
-    if (current === undefined) return "todo";
-    if (index < current) return "done";
-    if (index === current) return "current";
-    return "todo";
+  stepState(index: number, current: number | undefined): 'done' | 'current' | 'todo' {
+    if (current === undefined) return 'todo';
+    if (index < current) return 'done';
+    if (index === current) return 'current';
+    return 'todo';
   }
 
   /**
@@ -952,9 +962,9 @@ export class GenuiNodeComponent {
    * @returns {string} The text.
    */
   blockCellText(cell: unknown): string {
-    if (cell === null) return "";
-    if (typeof cell === "string") return cell;
-    return String((cell as { text?: unknown }).text ?? "");
+    if (cell === null) return '';
+    if (typeof cell === 'string') return cell;
+    return String((cell as { text?: unknown }).text ?? '');
   }
 
   /**
@@ -963,7 +973,7 @@ export class GenuiNodeComponent {
    * @returns {string} The subtext, or `""`.
    */
   blockCellSub(cell: unknown): string {
-    return cell !== null && typeof cell === "object" ? String((cell as { sub?: unknown }).sub ?? "") : "";
+    return cell !== null && typeof cell === 'object' ? String((cell as { sub?: unknown }).sub ?? '') : '';
   }
 
   /**
@@ -972,9 +982,7 @@ export class GenuiNodeComponent {
    * @returns {string|null} The tone, or `null`.
    */
   blockCellTone(cell: unknown): string | null {
-    return cell !== null && typeof cell === "object"
-      ? ((cell as { tone?: string }).tone ?? null)
-      : null;
+    return cell !== null && typeof cell === 'object' ? ((cell as { tone?: string }).tone ?? null) : null;
   }
 
   /**
@@ -983,9 +991,7 @@ export class GenuiNodeComponent {
    * @returns {string|null} The color, or `null`.
    */
   blockCellColor(cell: unknown): string | null {
-    return cell !== null && typeof cell === "object"
-      ? ((cell as { color?: string }).color ?? null)
-      : null;
+    return cell !== null && typeof cell === 'object' ? ((cell as { color?: string }).color ?? null) : null;
   }
 
   /**

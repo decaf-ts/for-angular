@@ -14,10 +14,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ModalController } from '@ionic/angular';
 import { PortDirection, type GraphParameterDefinition } from '@decaf-ts/as-graph/shared';
 
-import {
-  GraphNodeEditModalComponent,
-  type GraphNodeEditResult,
-} from './graph-node-edit-modal.component';
+import { GraphNodeEditModalComponent, type GraphNodeEditResult } from './graph-node-edit-modal.component';
 import type { GraphDemoNodeData } from '../../types';
 
 /**
@@ -69,10 +66,7 @@ function render(overrides: {
   const kind = overrides.kind ?? 'core.utility.code';
   fixture.componentRef.setInput('nodeId', 'node-1');
   fixture.componentRef.setInput('nodeData', nodeData(kind, overrides.ports ?? []));
-  fixture.componentRef.setInput(
-    'nodeInstance',
-    { id: 'node-1', kind, parameters: overrides.parameters ?? {} }
-  );
+  fixture.componentRef.setInput('nodeInstance', { id: 'node-1', kind, parameters: overrides.parameters ?? {} });
   fixture.componentRef.setInput('parameterDefs', overrides.parameterDefs ?? []);
   fixture.detectChanges();
   return { fixture, dismiss };
@@ -203,10 +197,7 @@ describe('GraphNodeEditModalComponent — value modes & condition wiring (DECAF-
 
     const { fixture } = render({ parameterDefs, parameters: { mode: 'b' } });
 
-    expect(fixture.componentInstance.parameterFields().map((field) => field.id)).toEqual([
-      'detail',
-      'mode',
-    ]);
+    expect(fixture.componentInstance.parameterFields().map((field) => field.id)).toEqual(['detail', 'mode']);
   });
 
   describe('core.loop.foreach condition wiring (SAA-2599 P1-10)', () => {
@@ -263,18 +254,10 @@ describe('GraphNodeEditModalComponent — value modes & condition wiring (DECAF-
         parameterDefs: foreachParameterDefs(),
       });
 
-      expect(fixture.componentInstance.inputPorts().map((port) => port.property)).toEqual([
-        'items',
-      ]);
-      expect(fixture.componentInstance.fieldConfigs().map((field) => field.port.property)).not.toContain(
-        'condition'
-      );
-      expect(fixture.componentInstance.configurableParameterDefs().map((param) => param.id)).toEqual([
-        'maxIterations',
-      ]);
-      expect(fixture.componentInstance.parameterFields().map((field) => field.id)).toEqual([
-        'maxIterations',
-      ]);
+      expect(fixture.componentInstance.inputPorts().map((port) => port.property)).toEqual(['items']);
+      expect(fixture.componentInstance.fieldConfigs().map((field) => field.port.property)).not.toContain('condition');
+      expect(fixture.componentInstance.configurableParameterDefs().map((param) => param.id)).toEqual(['maxIterations']);
+      expect(fixture.componentInstance.parameterFields().map((field) => field.id)).toEqual(['maxIterations']);
     });
 
     it('delegates the condition to an upstream edge binding', () => {

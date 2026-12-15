@@ -312,9 +312,13 @@ describe('DcfOffcanvasComponent', () => {
     // an inner control (a date-picker dropdown, a modal select) handles Escape at the target
     // level; the bubble-phase document listener must honour the claimed event, not close again
     const panel = fixture.nativeElement.querySelector('[role="dialog"]') as HTMLElement;
-    panel.addEventListener('keydown', (event): void => {
-      if ((event as KeyboardEvent).key === 'Escape') event.preventDefault();
-    }, { once: true });
+    panel.addEventListener(
+      'keydown',
+      (event): void => {
+        if ((event as KeyboardEvent).key === 'Escape') event.preventDefault();
+      },
+      { once: true }
+    );
     panel.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
     fixture.detectChanges();
     expect(component.isOpen()).toBe(true);
@@ -496,7 +500,9 @@ describe('DcfOffcanvasComponent', () => {
     expect(last).toBeTruthy();
 
     last.focus();
-    const forward = document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }));
+    const forward = document.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true })
+    );
     expect(forward).toBe(false);
     expect(document.activeElement).toBe(first);
 
@@ -517,7 +523,9 @@ describe('DcfOffcanvasComponent', () => {
     panelElement.focus();
     expect(document.activeElement).toBe(panelElement);
 
-    const dispatched = document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }));
+    const dispatched = document.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true })
+    );
     expect(dispatched).toBe(false);
     expect(document.activeElement).toBe(panelElement);
   });
@@ -544,7 +552,9 @@ describe('DcfOffcanvasComponent', () => {
     document.body.appendChild(outsideButton);
     outsideButton.focus();
 
-    const dispatched = document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }));
+    const dispatched = document.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true })
+    );
     expect(dispatched).toBe(true);
     expect(document.activeElement).toBe(outsideButton);
 
@@ -640,9 +650,7 @@ describe('DcfOffcanvasComponent', () => {
       expect(rootEl()?.getAttribute('popover')).toBe('manual');
       expect(popoverCalls).toEqual(['show:manual']);
       // the transform transition lives on the panel and bubbles to the root listener
-      panel()!.dispatchEvent(
-        new TransitionEvent('transitionend', { propertyName: 'transform', bubbles: true })
-      );
+      panel()!.dispatchEvent(new TransitionEvent('transitionend', { propertyName: 'transform', bubbles: true }));
       fixture.detectChanges();
       expect(rootEl()?.getAttribute('popover')).toBeNull();
       expect(popoverCalls).toEqual(['show:manual', 'hide']);
@@ -665,9 +673,7 @@ describe('DcfOffcanvasComponent', () => {
       expect(rootEl()?.getAttribute('popover')).toBe('manual');
       expect(popoverCalls).toEqual(['show:manual', 'show:manual']);
       // the deferred exit was cancelled: no stray hide lands later
-      panel()!.dispatchEvent(
-        new TransitionEvent('transitionend', { propertyName: 'transform', bubbles: true })
-      );
+      panel()!.dispatchEvent(new TransitionEvent('transitionend', { propertyName: 'transform', bubbles: true }));
       fixture.detectChanges();
       expect(rootEl()?.getAttribute('popover')).toBe('manual');
       expect(popoverCalls).toEqual(['show:manual', 'show:manual']);
@@ -722,8 +728,7 @@ describe('DcfOffcanvasComponent', () => {
   });
 
   describe('close button API', () => {
-    const closeButtonHost = (): HTMLElement | null =>
-      fixture.nativeElement.querySelector('.dcf-offcanvas-close');
+    const closeButtonHost = (): HTMLElement | null => fixture.nativeElement.querySelector('.dcf-offcanvas-close');
     const innerButton = (): HTMLButtonElement | null => closeButtonHost()?.querySelector('button') ?? null;
 
     it('renders the icon variant by default: icon only, translated accessible name, no text', () => {

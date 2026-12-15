@@ -10,7 +10,12 @@
  * of node methods stay backend-only.
  */
 import { Injectable, inject, signal } from '@angular/core';
-import type { GraphJsonValue, GraphNodeInstance, GraphNodeManifest, GraphResolvedNodeManifest } from '@decaf-ts/as-graph/shared';
+import type {
+  GraphJsonValue,
+  GraphNodeInstance,
+  GraphNodeManifest,
+  GraphResolvedNodeManifest,
+} from '@decaf-ts/as-graph/shared';
 import { GraphNodeCatalogApi, graphNodeCatalogFailureOf } from './GraphNodeCatalogApi';
 import type { GraphNodeCatalogFailure, GraphNodeCatalogSource } from './GraphNodeCatalogStore';
 import { GraphNodeCatalogFixtureSource, GRAPH_NODE_MANIFEST_FIXTURES } from './GraphNodeManifestFixtures';
@@ -24,10 +29,7 @@ import { GraphNodeCatalogFixtureSource, GRAPH_NODE_MANIFEST_FIXTURES } from './G
  * @param offline Offline fallback manifests.
  * @returns The manifests to serve.
  */
-export function selectGraphNodeCatalogue(
-  live: GraphNodeManifest[],
-  offline: GraphNodeManifest[]
-): GraphNodeManifest[] {
+export function selectGraphNodeCatalogue(live: GraphNodeManifest[], offline: GraphNodeManifest[]): GraphNodeManifest[] {
   return live.length > 0 ? live : offline;
 }
 
@@ -37,10 +39,7 @@ export function selectGraphNodeCatalogue(
  * @param kind Canonical node kind.
  * @returns The matching manifest, or `undefined` when the list does not carry it.
  */
-export function findGraphNodeManifest(
-  manifests: GraphNodeManifest[],
-  kind: string
-): GraphNodeManifest | undefined {
+export function findGraphNodeManifest(manifests: GraphNodeManifest[], kind: string): GraphNodeManifest | undefined {
   return manifests.find((manifest) => manifest.kind === kind);
 }
 
@@ -95,8 +94,8 @@ export async function loadGraphNodeStoryCatalogue(
     const payload = (await response.json()) as unknown;
     const candidates = Array.isArray(payload)
       ? payload
-      : ((payload ?? {}) as { nodes?: unknown[]; manifests?: unknown[] }).nodes ??
-        ((payload ?? {}) as { manifests?: unknown[] }).manifests;
+      : (((payload ?? {}) as { nodes?: unknown[]; manifests?: unknown[] }).nodes ??
+        ((payload ?? {}) as { manifests?: unknown[] }).manifests);
     if (!Array.isArray(candidates) || candidates.length === 0) {
       return {
         manifests: offline,

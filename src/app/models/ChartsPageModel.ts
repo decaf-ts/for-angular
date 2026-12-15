@@ -5,7 +5,7 @@
  * hand-written charts page. {@link ChartsHandler} owns the editable rows and control state.
  */
 import { OperationKeys } from '@decaf-ts/db-decorators';
-import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
+import { model, Model, type type ModelArg } from '@decaf-ts/decorator-validation';
 
 import { HTML5InputTypes, uichild, uielement, uilayout, uilayoutprop, uionrender } from '@decaf-ts/ui-decorators';
 import { DcfApexBarChartComponent } from '../../charts/components/apex/bar/apex-bar-chart.component';

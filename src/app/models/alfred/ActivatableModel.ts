@@ -8,9 +8,9 @@
  * - `@uielement` label added so the flag renders a translated label instead of the raw prop name.
  */
 
-import { ModelArg, required } from '@decaf-ts/decorator-validation';
 import { column } from '@decaf-ts/core';
 import { description } from '@decaf-ts/decoration';
+import { type ModelArg, required } from '@decaf-ts/decorator-validation';
 import { uielement } from '@decaf-ts/ui-decorators';
 import { BaseModel } from './BaseModel';
 

@@ -9,10 +9,7 @@ import {
   inject,
 } from '@angular/core';
 import { IonNote } from '@ionic/angular';
-import type {
-  GraphJsonValue,
-  GraphParameterDefinition,
-} from '@decaf-ts/as-graph/shared';
+import type { GraphJsonValue, GraphParameterDefinition } from '@decaf-ts/as-graph/shared';
 import type {
   GraphParameterFormContext,
   GraphParameterRendererContract,
@@ -34,9 +31,7 @@ import type {
   standalone: true,
   imports: [IonNote],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <ion-note [color]="noticeColor" class="graph-notice-parameter">{{ noticeContent }}</ion-note>
-  `,
+  template: ` <ion-note [color]="noticeColor" class="graph-notice-parameter">{{ noticeContent }}</ion-note> `,
 })
 export class GraphNoticeParameterComponent implements OnChanges, GraphParameterRendererContract {
   @Input({ required: true }) parameter!: GraphParameterDefinition;
@@ -59,10 +54,14 @@ export class GraphNoticeParameterComponent implements OnChanges, GraphParameterR
 
   get noticeColor(): string {
     switch (this.noticeVariant) {
-      case 'warning': return 'warning';
-      case 'error': return 'danger';
-      case 'success': return 'success';
-      default: return 'medium';
+      case 'warning':
+        return 'warning';
+      case 'error':
+        return 'danger';
+      case 'success':
+        return 'success';
+      default:
+        return 'medium';
     }
   }
 

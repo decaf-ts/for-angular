@@ -18,10 +18,7 @@ const UNTIL = 'core-loop-until-Until-loop';
 
 async function addUntilNode(page: Page): Promise<void> {
   await page.locator('button.graph-renderer__palette-btn').click();
-  const entry = page
-    .locator('.graph-renderer__palette-item')
-    .filter({ hasText: 'Until loop' })
-    .first();
+  const entry = page.locator('.graph-renderer__palette-item').filter({ hasText: 'Until loop' }).first();
   await expect(entry).toBeVisible();
   await entry.click();
   await expect(getNodeArticle(page, UNTIL)).toBeVisible({ timeout: 10_000 });
@@ -97,9 +94,7 @@ test.describe('GraphUntilLoopNode (core.loop.until), palette-added', () => {
     await openNodeEditor(page, UNTIL);
     const inspection = page.locator('.graph-node-inspection');
     await expect(inspection).toBeVisible({ timeout: 10000 });
-    await expect(
-      inspection.locator('.graph-node-inspection__pane--crud app-graph-node-inline-editor')
-    ).toBeVisible();
+    await expect(inspection.locator('.graph-node-inspection__pane--crud app-graph-node-inline-editor')).toBeVisible();
     expect(await inspection.locator('app-graph-port-field').count()).toBeGreaterThan(0);
     await inspection.locator('.graph-node-inspection__close').click();
   });

@@ -1,5 +1,5 @@
-import { InternalError } from "@decaf-ts/db-decorators";
-import { normalizeCostRow, type HarnessCostRow } from "./types";
+import { InternalError } from '@decaf-ts/db-decorators';
+import { normalizeCostRow, type HarnessCostRow } from './types';
 
 /**
  * @description Error raised by the harness cost client.
@@ -13,7 +13,7 @@ import { normalizeCostRow, type HarnessCostRow } from "./types";
 export class HarnessCostClientError extends InternalError {
   constructor(message: string) {
     super(message);
-    this.name = "HarnessCostClientError";
+    this.name = 'HarnessCostClientError';
   }
 }
 
@@ -64,14 +64,11 @@ export interface HarnessCostClientOptions {
   path?: string;
 }
 
-function appendQuery(
-  url: string,
-  query: HarnessCostQuery | undefined,
-): string {
+function appendQuery(url: string, query: HarnessCostQuery | undefined): string {
   if (!query) return url;
   const search = new URLSearchParams();
   for (const [key, value] of Object.entries(query)) {
-    if (value === undefined || value === null || value === "") continue;
+    if (value === undefined || value === null || value === '') continue;
     search.set(key, String(value));
   }
   const suffix = search.toString();
@@ -94,50 +91,34 @@ function appendQuery(
  * @function createHarnessCostClient
  * @memberOf module:for-angular/harness-ui/ai
  */
-export function createHarnessCostClient(
-  options: HarnessCostClientOptions,
-): HarnessCostClient {
-  const baseUrl = options.baseUrl.replace(/\/+$/, "");
-  const path = options.path ?? "/ai/cost";
-  const fetchImpl =
-    options.fetchImpl ??
-    (globalThis as unknown as { fetch?: typeof fetch }).fetch?.bind(
-      globalThis,
-    );
+export function createHarnessCostClient(options: HarnessCostClientOptions): HarnessCostClient {
+  const baseUrl = options.baseUrl.replace(/\/+$/, '');
+  const path = options.path ?? '/ai/cost';
+  const fetchImpl = options.fetchImpl ?? (globalThis as unknown as { fetch?: typeof fetch }).fetch?.bind(globalThis);
 
   return {
     async list(query?: HarnessCostQuery): Promise<HarnessCostRow[]> {
       if (!fetchImpl) {
-        throw new HarnessCostClientError(
-          "The cost client requires a fetch implementation",
-        );
+        throw new HarnessCostClientError('The cost client requires a fetch implementation');
       }
       const response = await fetchImpl(appendQuery(`${baseUrl}${path}`, query), {
-        method: "GET",
+        method: 'GET',
         headers: {
-          Accept: "application/json",
+          Accept: 'application/json',
           ...(options.headers ?? {}),
         },
-        cache: "no-store",
+        cache: 'no-store',
       });
       if (!response.ok) {
-        throw new HarnessCostClientError(
-          `Cost endpoint rejected the request with status ${response.status}`,
-        );
+        throw new HarnessCostClientError(`Cost endpoint rejected the request with status ${response.status}`);
       }
       const payload: unknown = await response.json().catch(() => {
-        throw new HarnessCostClientError(
-          "Cost endpoint returned a malformed JSON payload",
-        );
+        throw new HarnessCostClientError('Cost endpoint returned a malformed JSON payload');
       });
       if (!Array.isArray(payload)) {
-        throw new HarnessCostClientError(
-          "Cost endpoint did not return a cost row array",
-        );
+        throw new HarnessCostClientError('Cost endpoint did not return a cost row array');
       }
-      return payload
-        .map((entry) => normalizeCostRow(entry))
-        .filter((row): row is HarnessCostRow => row !== undefined);
+      return payload.map((entry) => normalizeCostRow(entry)).filter((row): row is HarnessCostRow => row !== undefined);
     },
   };
 }

@@ -51,10 +51,7 @@ export interface GraphParameterFormState {
 @Injectable({ providedIn: 'root' })
 export class GraphParameterFormBuilder {
   /** Builds the form state for a node instance against its manifest. */
-  buildForm(
-    node: GraphNodeInstance,
-    manifest: GraphNodeManifest
-  ): GraphParameterFormState {
+  buildForm(node: GraphNodeInstance, manifest: GraphNodeManifest): GraphParameterFormState {
     const values = GraphParameterFormBuilder.parameterValuesOf(node);
     const fields: GraphParameterField[] = [];
     const renderedParameters: GraphParameterDefinition[] = [];
@@ -89,10 +86,7 @@ export class GraphParameterFormBuilder {
       }
 
       renderedParameters.push(parameter);
-      if (
-        parameter.type === 'options' &&
-        (parameter as { loadOptionsMethod?: string }).loadOptionsMethod
-      ) {
+      if (parameter.type === 'options' && (parameter as { loadOptionsMethod?: string }).loadOptionsMethod) {
         dynamicOptionsParameters.push(parameter.id);
       }
       issues[parameter.id] = graphParameterValidationIssuesOf(parameter, value);

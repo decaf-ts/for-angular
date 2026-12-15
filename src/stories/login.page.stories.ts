@@ -36,16 +36,12 @@ NgxRenderingEngine.registerComponent('ngx-decaf-password-field', DcfPasswordFiel
 const meta: Meta<LoginPage> = {
   title: 'Pages/Login',
   component: LoginPage,
-  ...getStoryMeta(
-    [CommonModule],
-    [],
-    {
-      render: () => ({
-        props: {},
-        template: `<app-login class="ion-page h-full" />`,
-      }),
-    }
-  ),
+  ...getStoryMeta([CommonModule], [], {
+    render: () => ({
+      props: {},
+      template: `<app-login class="ion-page h-full" />`,
+    }),
+  }),
 };
 
 export default meta;

@@ -1310,11 +1310,9 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
     const pkName = this.resolvePkName(modelClass);
     const uiModel = Metadata.get(modelClass, Metadata.key(UIKeys.REFLECT, 'uimodel')) as { tag?: string } | undefined;
     const layout = Metadata.get(modelClass, Metadata.key(UIKeys.REFLECT, 'uilayout')) as
-      | { cols?: number; rows?: number | unknown[]; tag?: string }
-      | undefined;
+      { cols?: number; rows?: number | unknown[]; tag?: string } | undefined;
     const listModel = Metadata.get(modelClass, Metadata.key(UIKeys.REFLECT, 'uilistmodel')) as
-      | { item?: { tag?: string } }
-      | undefined;
+      { item?: { tag?: string } } | undefined;
     const propertyNames = Model.getAttributes(this.inputModelConstructor() || modelClass)?.filter(
       (t) => !skipProperties.includes(t)
     );
@@ -1336,24 +1334,19 @@ export class DcfModelBuilderComponent extends DcfBaseDirective {
         const getUiPropertyMetadata = (key: string): unknown =>
           Metadata.get(modelClass, Metadata.key(UIKeys.REFLECT, DecorationKeys.PROPERTIES, name, key));
         const uielement = getUiPropertyMetadata('uielement') as
-          | { tag?: string; props?: Record<string, unknown> }
-          | undefined;
+          { tag?: string; props?: Record<string, unknown> } | undefined;
         const elementProps = uielement?.props ?? {};
         const layoutProp = getUiPropertyMetadata('uilayoutprop');
         const uilistprop = getUiPropertyMetadata('uilistprop') as
-          | { name?: string; props?: Record<string, unknown> }
-          | undefined;
+          { name?: string; props?: Record<string, unknown> } | undefined;
         const validation = Metadata.validationFor(modelClass, name as never) as
-          | Record<string, Record<string, unknown>>
-          | undefined;
+          Record<string, Record<string, unknown>> | undefined;
         const designType = Metadata.getPropDesignTypes(modelClass, name as never).designType;
         const description = Metadata.description(modelClass, name as never);
         const uiChildMetadata = getUiPropertyMetadata('uichild') as
-          | { tag?: string; serialize?: boolean; props?: Record<string, unknown> }
-          | undefined;
+          { tag?: string; serialize?: boolean; props?: Record<string, unknown> } | undefined;
         const uiChildConstructor = Metadata.get(modelClass, Metadata.key(DecorationKeys.PROPERTIES, name)) as
-          | Constructor<Model>
-          | undefined;
+          Constructor<Model> | undefined;
         const uiChildModelName = uiChildMetadata?.props?.['name'];
         const modelType =
           typeof designType === 'function' && (designType as Constructor<Model>).prototype instanceof Model

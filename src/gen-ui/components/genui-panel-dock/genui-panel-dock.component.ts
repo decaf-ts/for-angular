@@ -1,8 +1,13 @@
-import { Component, computed, inject, input, output } from "@angular/core";
-import { GenuiI18nService } from "../../i18n/genui-i18n";
-import { GenuiPanelService } from "../../genui-panel.service";
-import { EMPTY_GENUI_CONTEXT, type GenuiActionRequest, type GenuiOpenLinkEvent, type GenuiRenderContext } from "../../render-context";
-import { GenuiBlockComponent } from "../genui-block/genui-block.component";
+import { Component, computed, inject, input, output } from '@angular/core';
+import { GenuiI18nService } from '../../i18n/genui-i18n';
+import { GenuiPanelService } from '../../genui-panel.service';
+import {
+  EMPTY_GENUI_CONTEXT,
+  type GenuiActionRequest,
+  type GenuiOpenLinkEvent,
+  type GenuiRenderContext,
+} from '../../render-context';
+import { GenuiBlockComponent } from '../genui-block/genui-block.component';
 
 /**
  * @description Session panel dock showing the spec published by fences
@@ -16,9 +21,9 @@ import { GenuiBlockComponent } from "../genui-block/genui-block.component";
  * ```
  */
 @Component({
-  selector: "ngx-decaf-genui-panel-dock",
-  templateUrl: "./genui-panel-dock.component.html",
-  styleUrls: ["./genui-panel-dock.component.scss"],
+  selector: 'ngx-decaf-genui-panel-dock',
+  templateUrl: './genui-panel-dock.component.html',
+  styleUrls: ['./genui-panel-dock.component.scss'],
   imports: [GenuiBlockComponent],
   standalone: true,
 })
@@ -37,13 +42,13 @@ export class GenuiPanelDockComponent {
   readonly closed = output<void>();
 
   /** @description Localized dock title. */
-  readonly title = this.i18n.t("panel.title");
+  readonly title = this.i18n.t('panel.title');
   /** @description Localized empty-state text. */
-  readonly emptyText = this.i18n.t("panel.empty");
+  readonly emptyText = this.i18n.t('panel.empty');
   /** @description Localized close-button label. */
-  readonly closeLabel = this.i18n.t("panel.close");
+  readonly closeLabel = this.i18n.t('panel.close');
   /** @description Localized panel badge label. */
-  readonly badge = this.i18n.t("panel.badge");
+  readonly badge = this.i18n.t('panel.badge');
 
   /** @description Current panel spec for the session, if any. */
   readonly spec = computed(() => this.panels.forSession(this.context().sessionId));

@@ -32,9 +32,7 @@ import {
  * @param capabilities - The capability rows to attach.
  * @return The descriptor fixture.
  */
-function engineWith(
-  capabilities: GraphEngineDescriptor['capabilities'],
-): GraphEngineDescriptor {
+function engineWith(capabilities: GraphEngineDescriptor['capabilities']): GraphEngineDescriptor {
   return {
     engineId: 'engine-1',
     displayName: 'Engine One',
@@ -56,14 +54,10 @@ describe('GraphEngineCapability — verdict guards', () => {
   });
 
   it('accepts only a non-empty feature with a valid verdict', () => {
-    expect(
-      isGraphEngineFeature({ feature: 'workflowList', verdict: 'SUPPORTED' }),
-    ).toBe(true);
+    expect(isGraphEngineFeature({ feature: 'workflowList', verdict: 'SUPPORTED' })).toBe(true);
     expect(isGraphEngineFeature({ feature: '', verdict: 'SUPPORTED' })).toBe(false);
     expect(isGraphEngineFeature({ feature: 'workflowList' })).toBe(false);
-    expect(
-      isGraphEngineFeature({ feature: 'workflowList', verdict: 'SUPPORTED_X' }),
-    ).toBe(false);
+    expect(isGraphEngineFeature({ feature: 'workflowList', verdict: 'SUPPORTED_X' })).toBe(false);
     expect(isGraphEngineFeature(null)).toBe(false);
     expect(isGraphEngineFeature([])).toBe(false);
   });
@@ -81,9 +75,7 @@ describe('GraphEngineCapability — feature-key normalization', () => {
     expect(graphEngineFeatureMatches('workflowList', 'workflow_list')).toBe(true);
     expect(graphEngineFeatureMatches('workflowList', 'WorkflowList')).toBe(true);
     expect(graphEngineFeatureMatches('WORKFLOW-LIST', 'workflowlist')).toBe(true);
-    expect(graphEngineFeatureMatches('workflowList', 'totallyDifferent')).toBe(
-      false,
-    );
+    expect(graphEngineFeatureMatches('workflowList', 'totallyDifferent')).toBe(false);
   });
 
   it('rejects an empty feature or an alias that is too short to be meaningful', () => {
@@ -94,60 +86,35 @@ describe('GraphEngineCapability — feature-key normalization', () => {
 
 describe('GraphEngineCapability — verdict resolution', () => {
   it('returns undefined for a missing engine or missing capabilities', () => {
-    expect(
-      graphEngineFeatureVerdictOf(undefined, [GRAPH_ENGINE_WORKFLOW_LIST_FEATURE]),
-    ).toBeUndefined();
+    expect(graphEngineFeatureVerdictOf(undefined, [GRAPH_ENGINE_WORKFLOW_LIST_FEATURE])).toBeUndefined();
     expect(
       graphEngineFeatureVerdictOf(
-        { capabilities: undefined } as unknown as Pick<
-          GraphEngineDescriptor,
-          'capabilities'
-        >,
-        [GRAPH_ENGINE_WORKFLOW_LIST_FEATURE],
-      ),
+        { capabilities: undefined } as unknown as Pick<GraphEngineDescriptor, 'capabilities'>,
+        [GRAPH_ENGINE_WORKFLOW_LIST_FEATURE]
+      )
     ).toBeUndefined();
   });
 
   it('returns undefined when no capability matches the aliases', () => {
-    const engine = engineWith([
-      { feature: 'somethingElse', verdict: 'SUPPORTED' },
-    ]);
-    expect(
-      graphEngineFeatureVerdictOf(engine, [GRAPH_ENGINE_WORKFLOW_LIST_FEATURE]),
-    ).toBeUndefined();
+    const engine = engineWith([{ feature: 'somethingElse', verdict: 'SUPPORTED' }]);
+    expect(graphEngineFeatureVerdictOf(engine, [GRAPH_ENGINE_WORKFLOW_LIST_FEATURE])).toBeUndefined();
   });
 
   it('resolves a supported capability through a normalized alias', () => {
-    const engine = engineWith([
-      { feature: 'workflow_list', verdict: 'SUPPORTED' },
-    ]);
-    expect(
-      graphEngineFeatureVerdictOf(engine, [GRAPH_ENGINE_WORKFLOW_LIST_FEATURE]),
-    ).toBe('SUPPORTED');
+    const engine = engineWith([{ feature: 'workflow_list', verdict: 'SUPPORTED' }]);
+    expect(graphEngineFeatureVerdictOf(engine, [GRAPH_ENGINE_WORKFLOW_LIST_FEATURE])).toBe('SUPPORTED');
   });
 
   it('reports a non-SUPPORTED verdict instead of enabling the feature', () => {
-    const engine = engineWith([
-      { feature: 'workflowList', verdict: 'NOT_SUPPORTED' },
-    ]);
-    expect(
-      graphEngineFeatureVerdictOf(engine, [GRAPH_ENGINE_WORKFLOW_LIST_FEATURE]),
-    ).toBe('NOT_SUPPORTED');
-    expect(
-      graphEngineSupportsFeature(engine, GRAPH_ENGINE_WORKFLOW_LIST_FEATURE),
-    ).toBe(false);
+    const engine = engineWith([{ feature: 'workflowList', verdict: 'NOT_SUPPORTED' }]);
+    expect(graphEngineFeatureVerdictOf(engine, [GRAPH_ENGINE_WORKFLOW_LIST_FEATURE])).toBe('NOT_SUPPORTED');
+    expect(graphEngineSupportsFeature(engine, GRAPH_ENGINE_WORKFLOW_LIST_FEATURE)).toBe(false);
   });
 
   it('treats EXTENSION_POINT as not supported', () => {
-    const engine = engineWith([
-      { feature: 'workflowList', verdict: 'EXTENSION_POINT' },
-    ]);
-    expect(
-      graphEngineFeatureVerdictOf(engine, [GRAPH_ENGINE_WORKFLOW_LIST_FEATURE]),
-    ).toBe('EXTENSION_POINT');
-    expect(
-      graphEngineSupportsFeature(engine, GRAPH_ENGINE_WORKFLOW_LIST_FEATURE),
-    ).toBe(false);
+    const engine = engineWith([{ feature: 'workflowList', verdict: 'EXTENSION_POINT' }]);
+    expect(graphEngineFeatureVerdictOf(engine, [GRAPH_ENGINE_WORKFLOW_LIST_FEATURE])).toBe('EXTENSION_POINT');
+    expect(graphEngineSupportsFeature(engine, GRAPH_ENGINE_WORKFLOW_LIST_FEATURE)).toBe(false);
   });
 
   it('prefers a SUPPORTED row over an earlier fallback row', () => {
@@ -155,9 +122,7 @@ describe('GraphEngineCapability — verdict resolution', () => {
       { feature: 'workflowList', verdict: 'EXTENSION_POINT' },
       { feature: 'workflow_list', verdict: 'SUPPORTED' },
     ]);
-    expect(
-      graphEngineFeatureVerdictOf(engine, [GRAPH_ENGINE_WORKFLOW_LIST_FEATURE]),
-    ).toBe('SUPPORTED');
+    expect(graphEngineFeatureVerdictOf(engine, [GRAPH_ENGINE_WORKFLOW_LIST_FEATURE])).toBe('SUPPORTED');
   });
 
   it('keeps the first non-supported row as the fallback verdict', () => {
@@ -165,9 +130,7 @@ describe('GraphEngineCapability — verdict resolution', () => {
       { feature: 'workflowList', verdict: 'NOT_SUPPORTED' },
       { feature: 'workflow_list', verdict: 'EXTENSION_POINT' },
     ]);
-    expect(
-      graphEngineFeatureVerdictOf(engine, [GRAPH_ENGINE_WORKFLOW_LIST_FEATURE]),
-    ).toBe('NOT_SUPPORTED');
+    expect(graphEngineFeatureVerdictOf(engine, [GRAPH_ENGINE_WORKFLOW_LIST_FEATURE])).toBe('NOT_SUPPORTED');
   });
 
   it('skips malformed capability rows and still resolves a valid row', () => {
@@ -175,24 +138,17 @@ describe('GraphEngineCapability — verdict resolution', () => {
       { feature: '', verdict: 'SUPPORTED' },
       { feature: 'workflowList', verdict: 'SUPPORTED' },
     ]);
-    expect(
-      graphEngineFeatureVerdictOf(engine, [GRAPH_ENGINE_WORKFLOW_LIST_FEATURE]),
-    ).toBe('SUPPORTED');
+    expect(graphEngineFeatureVerdictOf(engine, [GRAPH_ENGINE_WORKFLOW_LIST_FEATURE])).toBe('SUPPORTED');
   });
 
   it('enables a feature only for a SUPPORTED verdict', () => {
     expect(
       graphEngineSupportsFeature(
         engineWith([{ feature: 'workflowList', verdict: 'SUPPORTED' }]),
-        GRAPH_ENGINE_WORKFLOW_LIST_FEATURE,
-      ),
+        GRAPH_ENGINE_WORKFLOW_LIST_FEATURE
+      )
     ).toBe(true);
-    expect(
-      graphEngineSupportsFeature(
-        undefined,
-        GRAPH_ENGINE_WORKFLOW_LIST_FEATURE,
-      ),
-    ).toBe(false);
+    expect(graphEngineSupportsFeature(undefined, GRAPH_ENGINE_WORKFLOW_LIST_FEATURE)).toBe(false);
   });
 
   it('pins the manifest feature constants', () => {

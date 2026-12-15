@@ -49,13 +49,7 @@ import { kanbanCardTheme } from './theme';
 @Component({
   selector: 'ngx-decaf-kanban-card',
   standalone: true,
-  imports: [
-    CommonModule,
-    CdkDragHandle,
-    DcfButtonComponent,
-    DcfIconComponent,
-    DcfTranslatePipe,
-  ],
+  imports: [CommonModule, CdkDragHandle, DcfButtonComponent, DcfIconComponent, DcfTranslatePipe],
   templateUrl: './kanban-card.component.html',
   styleUrl: './kanban-card.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

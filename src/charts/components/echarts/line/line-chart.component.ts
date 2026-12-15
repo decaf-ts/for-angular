@@ -1,12 +1,12 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import {
-    DcfCrudFieldComponent,
-    DcfCrudFormComponent,
-    DcfEmptyStateComponent,
-    DcfRendererComponent,
-    DcfTranslatePipe,
-    Dynamic,
+  DcfCrudFieldComponent,
+  DcfCrudFormComponent,
+  DcfEmptyStateComponent,
+  DcfRendererComponent,
+  DcfTranslatePipe,
+  Dynamic,
 } from '@decaf-ts/for-angular';
 import { DcfChartComponent } from '../chart.component';
 import type { ChartType } from '../theme';

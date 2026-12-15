@@ -18,10 +18,7 @@ import {
   type GraphIoPanelLimit,
 } from '../../tokens/graph-configuration.tokens';
 import { GraphRunClient } from '../../runs/GraphRunClient';
-import {
-  isGraphBinaryPayload,
-  isGraphBinaryReference,
-} from '@decaf-ts/as-graph/shared';
+import { isGraphBinaryPayload, isGraphBinaryReference } from '@decaf-ts/as-graph/shared';
 import { GRAPH_BACKEND_URL } from '../../execution/GraphExecutionService';
 import { GraphTranslateService } from '../../i18n/graph-translate.service';
 
@@ -38,13 +35,7 @@ import { GraphTranslateService } from '../../i18n/graph-translate.service';
 export type GraphIoViewMode = 'json' | 'table' | 'schema' | 'raw' | 'binary';
 
 /** Modes rendered as toggle buttons, in display order. */
-export const GRAPH_IO_VIEW_MODES: readonly GraphIoViewMode[] = [
-  'json',
-  'table',
-  'schema',
-  'raw',
-  'binary',
-];
+export const GRAPH_IO_VIEW_MODES: readonly GraphIoViewMode[] = ['json', 'table', 'schema', 'raw', 'binary'];
 
 /** Row sizes offered by the run-data pagination control (n8n NDV parity). */
 export const GRAPH_IO_PAGE_SIZES: readonly number[] = [10, 25, 50, 100];
@@ -115,10 +106,7 @@ function printable(value: unknown): string {
  * @param limit - The configured byte/line cap.
  * @returns {GraphIoCapResult} The capped text, whether anything was dropped, and its byte length.
  */
-export function graphIoCapText(
-  text: string,
-  limit: GraphIoPanelLimit,
-): GraphIoCapResult {
+export function graphIoCapText(text: string, limit: GraphIoPanelLimit): GraphIoCapResult {
   let capped = text;
   let truncated = false;
   let bytes = text.length;
@@ -137,10 +125,7 @@ export function graphIoCapText(
     if (lines.length > limit.lines) {
       capped = lines.slice(0, limit.lines).join('\n');
       truncated = true;
-      bytes =
-        typeof TextEncoder !== 'undefined'
-          ? new TextEncoder().encode(capped).length
-          : capped.length;
+      bytes = typeof TextEncoder !== 'undefined' ? new TextEncoder().encode(capped).length : capped.length;
     }
   }
   return { text: capped, truncated, bytes };
@@ -215,10 +200,7 @@ export function isNetworkClassError(error: unknown): boolean {
     return true;
   }
   const code = (error as { code?: unknown }).code;
-  return (
-    typeof code === 'string' &&
-    /^(ECONN|ENOTFOUND|EAI_AGAIN|ETIMEDOUT|ENETUNREACH|ERR_NETWORK)/.test(code)
-  );
+  return typeof code === 'string' && /^(ECONN|ENOTFOUND|EAI_AGAIN|ETIMEDOUT|ENETUNREACH|ERR_NETWORK)/.test(code);
 }
 /**
  * Stamps a payload with {@link GRAPH_IO_TRUNCATED_MARKER} so downstream
@@ -344,23 +326,14 @@ function graphIoSchemaPreviewOf(value: unknown): string {
  * @param options - Optional depth/node bounds.
  * @returns The flattened schema rows, root first.
  */
-export function graphIoSchemaRowsOf(
-  value: unknown,
-  options: GraphIoSchemaOptions = {},
-): GraphIoSchemaRow[] {
+export function graphIoSchemaRowsOf(value: unknown, options: GraphIoSchemaOptions = {}): GraphIoSchemaRow[] {
   const maxDepth = options.maxDepth ?? GRAPH_IO_SCHEMA_MAX_DEPTH;
   const maxNodes = options.maxNodes ?? GRAPH_IO_SCHEMA_NODE_LIMIT;
   const rows: GraphIoSchemaRow[] = [];
   let nextId = 0;
   let stopped = false;
 
-  const push = (
-    path: string,
-    key: string,
-    current: unknown,
-    depth: number,
-    truncated: boolean,
-  ): void => {
+  const push = (path: string, key: string, current: unknown, depth: number, truncated: boolean): void => {
     if (rows.length >= maxNodes) {
       stopped = true;
       return;
@@ -480,7 +453,7 @@ export function graphIoBinaryUrl(
   backendUrl: string,
   runId: string | null | undefined,
   entry: Pick<GraphIoBinaryEntry, 'id'>,
-  action: 'view' | 'download',
+  action: 'view' | 'download'
 ): string | null {
   if (!runId) return null;
   return `${backendUrl}/graph/runs/${encodeURIComponent(runId)}/binary/${encodeURIComponent(entry.id)}?action=${action}`;
@@ -590,10 +563,7 @@ export class GraphIoViewerComponent {
   /** Locale header for the table value column. */
   readonly tableValueLabel = this.i18n.key('graph.editor.io.table.value', 'Value');
   /** Locale empty-state message when a search matches no rows. */
-  readonly searchEmptyLabel = this.i18n.key(
-    'graph.editor.io.search.empty',
-    'No rows match your search.',
-  );
+  readonly searchEmptyLabel = this.i18n.key('graph.editor.io.search.empty', 'No rows match your search.');
   /** Locale header for the schema path column. */
   readonly schemaPathLabel = this.i18n.key('graph.editor.io.schema.path', 'Path');
   /** Locale header for the schema type column. */
@@ -660,10 +630,8 @@ export class GraphIoViewerComponent {
     graphIoSchemaRowsOf(this.displayValue(), {
       maxDepth: GRAPH_IO_SCHEMA_MAX_DEPTH,
       maxNodes:
-        this.limit.lines > 0
-          ? Math.min(this.limit.lines, GRAPH_IO_SCHEMA_NODE_LIMIT)
-          : GRAPH_IO_SCHEMA_NODE_LIMIT,
-    }),
+        this.limit.lines > 0 ? Math.min(this.limit.lines, GRAPH_IO_SCHEMA_NODE_LIMIT) : GRAPH_IO_SCHEMA_NODE_LIMIT,
+    })
   );
 
   /** Whether the schema view hit its depth/node bound (SAA-2601). */
@@ -700,9 +668,7 @@ export class GraphIoViewerComponent {
       return value.map((entry, index) => this.toTableRow(index, `[${index}]`, entry));
     }
     if (isRecord(value)) {
-      return Object.entries(value).map(([key, entry], index) =>
-        this.toTableRow(index, key, entry),
-      );
+      return Object.entries(value).map(([key, entry], index) => this.toTableRow(index, key, entry));
     }
     return [this.toTableRow(0, this.title(), value)];
   });
@@ -745,9 +711,7 @@ export class GraphIoViewerComponent {
    * so a single oversized key still renders its truncated content. The budget
    * applies to the search-filtered rows so a search can reach past the cap.
    */
-  readonly visibleTableRows = computed(() =>
-    this.selectVisibleTableRows(this.filteredTableRows()),
-  );
+  readonly visibleTableRows = computed(() => this.selectVisibleTableRows(this.filteredTableRows()));
 
   /** Schema rows matching the active search query (all rows when idle). */
   readonly filteredSchemaRows = computed<GraphIoSchemaRow[]>(() => {
@@ -757,20 +721,14 @@ export class GraphIoViewerComponent {
   });
 
   /** The current page of visible table rows (SAA-2601). */
-  readonly pagedTableRows = computed<GraphIoTableRow[]>(() =>
-    this.slicePage(this.visibleTableRows()),
-  );
+  readonly pagedTableRows = computed<GraphIoTableRow[]>(() => this.slicePage(this.visibleTableRows()));
 
   /** The current page of filtered schema rows (SAA-2601). */
-  readonly pagedSchemaRows = computed<GraphIoSchemaRow[]>(() =>
-    this.slicePage(this.filteredSchemaRows()),
-  );
+  readonly pagedSchemaRows = computed<GraphIoSchemaRow[]>(() => this.slicePage(this.filteredSchemaRows()));
 
   /** Whether the active view has any row to show (table/schema only). */
   readonly activeRowCount = computed(() =>
-    this.mode() === 'schema'
-      ? this.filteredSchemaRows().length
-      : this.visibleTableRows().length,
+    this.mode() === 'schema' ? this.filteredSchemaRows().length : this.visibleTableRows().length
   );
 
   /** Total number of pages for the active view (at least 1). */
@@ -781,35 +739,27 @@ export class GraphIoViewerComponent {
   });
 
   /** Clamped, 1-based current page for the active view. */
-  readonly currentPage = computed(() =>
-    Math.min(Math.max(1, this.page()), this.pageCount()),
-  );
+  readonly currentPage = computed(() => Math.min(Math.max(1, this.page()), this.pageCount()));
 
   /** Whether the active view is paged (more rows than one page). */
   readonly hasPagination = computed(() => this.activeRowCount() > this.pageSize());
 
   /** Whether a search is active and matched nothing (SAA-2601 empty state). */
-  readonly searchEmpty = computed(
-    () => this.showSearch() && this.hasActiveSearch() && this.activeRowCount() === 0,
-  );
+  readonly searchEmpty = computed(() => this.showSearch() && this.hasActiveSearch() && this.activeRowCount() === 0);
 
   /** Number of rows the active view found for the current search. */
   readonly matchCount = computed(() => this.activeRowCount());
 
   /** 1-based index of the first rendered row on the current page (0 when empty). */
   readonly firstRowIndex = computed(() =>
-    this.activeRowCount() === 0 ? 0 : (this.currentPage() - 1) * this.pageSize() + 1,
+    this.activeRowCount() === 0 ? 0 : (this.currentPage() - 1) * this.pageSize() + 1
   );
 
   /** 1-based index of the last rendered row on the current page (0 when empty). */
-  readonly lastRowIndex = computed(() =>
-    Math.min(this.currentPage() * this.pageSize(), this.activeRowCount()),
-  );
+  readonly lastRowIndex = computed(() => Math.min(this.currentPage() * this.pageSize(), this.activeRowCount()));
 
   /** Whether the table/schema footer (page controls + row count) is shown. */
-  readonly showPagination = computed(
-    () => this.showSearch() && this.hasContents() && this.activeRowCount() > 0,
-  );
+  readonly showPagination = computed(() => this.showSearch() && this.hasContents() && this.activeRowCount() > 0);
 
   /** Case-insensitive match of a table row's key or rendered text. */
   private tableRowMatches(row: GraphIoTableRow, query: string): boolean {
@@ -875,10 +825,7 @@ export class GraphIoViewerComponent {
    * @param remainingBytes - Bytes left in the aggregate budget.
    * @returns The trimmed row, or `null` when nothing can be rendered.
    */
-  private fitTableRowToBudget(
-    row: GraphIoTableRow,
-    remainingBytes: number,
-  ): GraphIoTableRow | null {
+  private fitTableRowToBudget(row: GraphIoTableRow, remainingBytes: number): GraphIoTableRow | null {
     const cappedKey = graphIoCapText(row.key, { bytes: remainingBytes, lines: 0 });
     const textAllowance = remainingBytes - cappedKey.bytes;
     if (textAllowance <= 0) {
@@ -908,27 +855,19 @@ export class GraphIoViewerComponent {
   }
 
   /** Whether table mode dropped rows because of the cap (SAA-722). */
-  readonly tableTruncated = computed(
-    () => this.filteredTableRows().length > this.visibleTableRows().length,
-  );
+  readonly tableTruncated = computed(() => this.filteredTableRows().length > this.visibleTableRows().length);
 
   /** Whether any visible table row content was capped (SAA-722, SAA-1432 R1/R2). */
-  readonly tableCellTruncated = computed(() =>
-    this.visibleTableRows().some((row) => row.truncated),
-  );
+  readonly tableCellTruncated = computed(() => this.visibleTableRows().some((row) => row.truncated));
 
   /** Full printable form of the value (never truncated). */
   readonly fullText = computed(() => printable(this.value()));
 
   /** Byte/line-capped text safe to render in the raw view (SAA-722). */
-  readonly cappedText = computed(() =>
-    graphIoCapText(this.fullText(), this.limit),
-  );
+  readonly cappedText = computed(() => graphIoCapText(this.fullText(), this.limit));
 
   /** Byte/line-capped JSON view text, binaries collapsed to placeholders. */
-  readonly cappedJsonText = computed(() =>
-    graphIoCapText(printable(this.displayValue()), this.limit),
-  );
+  readonly cappedJsonText = computed(() => graphIoCapText(printable(this.displayValue()), this.limit));
 
   /** Whether the rendered payload was truncated by the cap (SAA-722, SAA-2601). */
   readonly isTruncated = computed(
@@ -936,13 +875,11 @@ export class GraphIoViewerComponent {
       (this.mode() === 'raw' ? this.cappedText() : this.cappedJsonText()).truncated ||
       this.tableTruncated() ||
       this.tableCellTruncated() ||
-      this.schemaTruncated(),
+      this.schemaTruncated()
   );
 
   /** Human-readable cap description for the truncation notice. */
-  readonly limitLabel = computed(
-    () => `${Math.round(this.limit.bytes / 1024)} KB / ${this.limit.lines} lines`,
-  );
+  readonly limitLabel = computed(() => `${Math.round(this.limit.bytes / 1024)} KB / ${this.limit.lines} lines`);
 
   /**
    * Whether the value renders any content at all (empty objects/`null`/
@@ -956,9 +893,7 @@ export class GraphIoViewerComponent {
   });
 
   /** Whether the full-payload download action is available (SAA-722). */
-  readonly canDownload = computed(
-    () => !!this.runId() && !!this.nodeId(),
-  );
+  readonly canDownload = computed(() => !!this.runId() && !!this.nodeId());
 
   /**
    * Selects a representation for this pane.
@@ -1113,9 +1048,7 @@ export class GraphIoViewerComponent {
         }
       } catch (err) {
         if (!isNetworkClassError(err)) {
-          this.downloadError.set(
-            err instanceof Error ? err.message : 'Could not fetch the full payload.',
-          );
+          this.downloadError.set(err instanceof Error ? err.message : 'Could not fetch the full payload.');
           return;
         }
         fellBack = true;

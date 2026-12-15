@@ -8,7 +8,12 @@
  */
 import { Injectable, inject } from '@angular/core';
 import { BadRequestError, InternalError, NotFoundError, SerializationError } from '@decaf-ts/db-decorators';
-import type { GraphJsonValue, GraphNodeInstance, GraphNodeManifest, GraphResolvedNodeManifest } from '@decaf-ts/as-graph/shared';
+import type {
+  GraphJsonValue,
+  GraphNodeInstance,
+  GraphNodeManifest,
+  GraphResolvedNodeManifest,
+} from '@decaf-ts/as-graph/shared';
 import { GRAPH_BACKEND_URL } from '../execution/GraphExecutionService';
 import type { GraphNodeCatalogFailure, GraphNodeCatalogSource } from './GraphNodeCatalogStore';
 
@@ -63,8 +68,7 @@ export class GraphNodeCatalogApi implements GraphNodeCatalogSource {
 
   async fetchManifest(kind: string): Promise<GraphNodeManifest | undefined> {
     return (await this.request<unknown>(`graph/node-types/${encodeURIComponent(kind)}`)) as
-      | GraphNodeManifest
-      | undefined;
+      GraphNodeManifest | undefined;
   }
 
   async resolveManifest(

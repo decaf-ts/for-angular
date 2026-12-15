@@ -108,10 +108,23 @@ describe('providers', () => {
   });
 
   it('merges the library base components with the given ones into one array without duplicates', () => {
-    const base = [DcfRendererComponent, DcfPageComponent, DcfToastComponent, DcfEmptyStateComponent, DcfLoadingComponent];
+    const base = [
+      DcfRendererComponent,
+      DcfPageComponent,
+      DcfToastComponent,
+      DcfEmptyStateComponent,
+      DcfLoadingComponent,
+    ];
     expect(provideDecafDynamicComponents()).toEqual(base);
-    expect(provideDecafDynamicComponents(FirstComponent, SecondComponent)).toEqual([...base, FirstComponent, SecondComponent]);
-    expect(provideDecafDynamicComponents(DcfToastComponent, FirstComponent, FirstComponent)).toEqual([...base, FirstComponent]);
+    expect(provideDecafDynamicComponents(FirstComponent, SecondComponent)).toEqual([
+      ...base,
+      FirstComponent,
+      SecondComponent,
+    ]);
+    expect(provideDecafDynamicComponents(DcfToastComponent, FirstComponent, FirstComponent)).toEqual([
+      ...base,
+      FirstComponent,
+    ]);
   });
 
   it('registers the application transaction handler class under its token', () => {

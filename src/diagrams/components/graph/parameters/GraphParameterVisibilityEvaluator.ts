@@ -21,10 +21,7 @@ export function graphParameterVisibilityOf(
   return evaluateVisibility(visibility, values);
 }
 
-function evaluateVisibility(
-  visibility: GraphVisibilityExpression,
-  values: GraphParameterValues
-): boolean {
+function evaluateVisibility(visibility: GraphVisibilityExpression, values: GraphParameterValues): boolean {
   switch (visibility.op) {
     case 'eq':
     case 'neq':
@@ -35,11 +32,7 @@ function evaluateVisibility(
       return evaluateComparison(visibility.op, values[visibility.parameter], visibility.value);
     case 'in':
     case 'notIn':
-      return evaluateMembership(
-        visibility.op,
-        values[visibility.parameter],
-        visibility.values
-      );
+      return evaluateMembership(visibility.op, values[visibility.parameter], visibility.values);
     case 'exists':
       return values[visibility.parameter] !== undefined;
     case 'and':

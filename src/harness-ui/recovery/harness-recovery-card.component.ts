@@ -1,11 +1,5 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  input,
-  output,
-} from "@angular/core";
-import { AgentTranslateFallbackPipe } from "@decaf-ts/for-angular/agent";
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { AgentTranslateFallbackPipe } from '@decaf-ts/for-angular/agent';
 import {
   recoveryEffectivePolicy,
   recoveryHasWork,
@@ -14,7 +8,7 @@ import {
   type SessionAutoResumeDecision,
   type SessionAutoResumeItem,
   type SessionAutoResumeView,
-} from "./harness-recovery.types";
+} from './harness-recovery.types';
 
 /** Monotonic id source so multiple cards never share aria ids. */
 let recoveryCardSequence = 0;
@@ -79,7 +73,7 @@ let recoveryCardSequence = 0;
  * @category HarnessRecovery
  */
 @Component({
-  selector: "ngx-decaf-harness-recovery-card",
+  selector: 'ngx-decaf-harness-recovery-card',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AgentTranslateFallbackPipe],
@@ -100,24 +94,18 @@ let recoveryCardSequence = 0;
             <div class="rc-heading">
               <h2 class="rc-title" [id]="titleId">
                 {{
-                  (v.items.length
-                    ? "resume.card.title"
-                    : "resume.earlier.title"
-                  ) | translateFallback
-                    : (v.items.length
-                        ? "Some sessions were interrupted"
-                        : "Earlier recovery runs")
+                  (v.items.length ? 'resume.card.title' : 'resume.earlier.title')
+                    | translateFallback: (v.items.length ? 'Some sessions were interrupted' : 'Earlier recovery runs')
                 }}
               </h2>
               @if (v.items.length) {
                 <p class="rc-subtitle">
-                  {{ "resume.card.subtitlePrefix" | translateFallback: "Auto-resume is paused" }}
-                  ({{ "resume.policy.label" | translateFallback: "policy" }}:
+                  {{ 'resume.card.subtitlePrefix' | translateFallback: 'Auto-resume is paused' }}
+                  ({{ 'resume.policy.label' | translateFallback: 'policy' }}:
                   {{ policyLabelKey() | translateFallback: policyLabelFallback() }}).
                   {{
-                    "resume.card.subtitleSuffix"
-                      | translateFallback
-                        : "Choose what to do — nothing runs until you decide."
+                    'resume.card.subtitleSuffix'
+                      | translateFallback: 'Choose what to do — nothing runs until you decide.'
                   }}
                 </p>
               }
@@ -131,7 +119,7 @@ let recoveryCardSequence = 0;
                 (policyLabelKey() | translateFallback: policyLabelFallback())
               "
             >
-              {{ "resume.policy.label" | translateFallback: "policy" }}:
+              {{ 'resume.policy.label' | translateFallback: 'policy' }}:
               {{ policyLabelKey() | translateFallback: policyLabelFallback() }}
             </span>
           </header>
@@ -139,9 +127,8 @@ let recoveryCardSequence = 0;
           @if (policy().crashLoop) {
             <p class="rc-crash" role="status" data-testid="recovery-crash-loop">
               {{
-                "resume.card.crashLoop"
-                  | translateFallback
-                    : "A crash loop stopped auto-resume. Choose whether to retry."
+                'resume.card.crashLoop'
+                  | translateFallback: 'A crash loop stopped auto-resume. Choose whether to retry.'
               }}
             </p>
           }
@@ -167,17 +154,17 @@ let recoveryCardSequence = 0;
                     <span class="rc-row__meta" data-testid="recovery-row-meta">
                       {{ statusKey(item) | translateFallback: statusFallback(item) }}
                     </span>
-                    @if (item.status === "failed" && item.error) {
+                    @if (item.status === 'failed' && item.error) {
                       <span class="rc-row__error" role="alert">{{ item.error }}</span>
                     }
-                    @if (policy().crashLoop && item.status === "awaiting-decision") {
+                    @if (policy().crashLoop && item.status === 'awaiting-decision') {
                       <span class="rc-row__note" data-testid="recovery-row-crash-note">
-                        {{ "resume.row.crashLoopNote" | translateFallback: "auto-resume paused" }}
+                        {{ 'resume.row.crashLoopNote' | translateFallback: 'auto-resume paused' }}
                       </span>
                     }
                   </div>
                   <div class="rc-row__actions">
-                    @if (item.status === "awaiting-decision") {
+                    @if (item.status === 'awaiting-decision') {
                       <button
                         type="button"
                         class="rc-btn rc-btn--primary"
@@ -185,7 +172,7 @@ let recoveryCardSequence = 0;
                         [attr.data-testid]="'recovery-resume-' + item.sessionId"
                         (click)="onResume(item.sessionId)"
                       >
-                        {{ "resume.row.resume" | translateFallback: "Resume" }}
+                        {{ 'resume.row.resume' | translateFallback: 'Resume' }}
                       </button>
                       <button
                         type="button"
@@ -194,9 +181,9 @@ let recoveryCardSequence = 0;
                         [attr.data-testid]="'recovery-dismiss-' + item.sessionId"
                         (click)="onDismiss(item.sessionId)"
                       >
-                        {{ "resume.row.dismiss" | translateFallback: "Dismiss" }}
+                        {{ 'resume.row.dismiss' | translateFallback: 'Dismiss' }}
                       </button>
-                    } @else if (item.status === "resumed" || item.status === "failed") {
+                    } @else if (item.status === 'resumed' || item.status === 'failed') {
                       <button
                         type="button"
                         class="rc-btn"
@@ -204,7 +191,7 @@ let recoveryCardSequence = 0;
                         [attr.data-testid]="'recovery-clear-' + item.sessionId"
                         (click)="onDismiss(item.sessionId)"
                       >
-                        {{ "resume.row.clear" | translateFallback: "Dismiss" }}
+                        {{ 'resume.row.clear' | translateFallback: 'Dismiss' }}
                       </button>
                     }
                   </div>
@@ -214,7 +201,7 @@ let recoveryCardSequence = 0;
             @if (hiddenUndecided() > 0) {
               <p class="rc-more" role="status" data-testid="recovery-more">
                 +{{ hiddenUndecided() }}
-                {{ "resume.card.more" | translateFallback: "more sessions need a decision" }}
+                {{ 'resume.card.more' | translateFallback: 'more sessions need a decision' }}
               </p>
             }
             @if (undecided().length) {
@@ -226,7 +213,7 @@ let recoveryCardSequence = 0;
                   data-testid="recovery-resume-all"
                   (click)="onResumeAll()"
                 >
-                  {{ "resume.resumeAll" | translateFallback: "Resume all" }}
+                  {{ 'resume.resumeAll' | translateFallback: 'Resume all' }}
                 </button>
                 <button
                   type="button"
@@ -235,7 +222,7 @@ let recoveryCardSequence = 0;
                   data-testid="recovery-dismiss-all"
                   (click)="onDismissAll()"
                 >
-                  {{ "resume.dismissAll" | translateFallback: "Dismiss all" }}
+                  {{ 'resume.dismissAll' | translateFallback: 'Dismiss all' }}
                 </button>
               </div>
             }
@@ -244,16 +231,13 @@ let recoveryCardSequence = 0;
           @if (v.earlierRuns.length) {
             <section class="rc-earlier" data-testid="recovery-earlier">
               <h3 class="rc-earlier__title">
-                {{ "resume.earlier.title" | translateFallback: "Earlier recovery runs" }}
+                {{ 'resume.earlier.title' | translateFallback: 'Earlier recovery runs' }}
               </h3>
               @for (run of v.earlierRuns; track run.runId) {
-                <div
-                  class="rc-earlier__run"
-                  [attr.data-testid]="'recovery-earlier-' + run.runId"
-                >
+                <div class="rc-earlier__run" [attr.data-testid]="'recovery-earlier-' + run.runId">
                   <span class="rc-earlier__meta">
                     {{ run.items.length }}
-                    {{ "resume.earlier.count" | translateFallback: "sessions" }}
+                    {{ 'resume.earlier.count' | translateFallback: 'sessions' }}
                   </span>
                   <button
                     type="button"
@@ -262,7 +246,7 @@ let recoveryCardSequence = 0;
                     [attr.data-testid]="'recovery-ack-' + run.runId"
                     (click)="onAcknowledge(run.runId)"
                   >
-                    {{ "resume.earlier.acknowledge" | translateFallback: "Acknowledge" }}
+                    {{ 'resume.earlier.acknowledge' | translateFallback: 'Acknowledge' }}
                   </button>
                 </div>
               }
@@ -528,7 +512,7 @@ export class HarnessRecoveryCardComponent {
     const limit = this.undecidedCap();
     let undecidedSeen = 0;
     return view.items.filter((item) => {
-      if (item.status !== "awaiting-decision") return true;
+      if (item.status !== 'awaiting-decision') return true;
       undecidedSeen += 1;
       return undecidedSeen <= limit;
     });

@@ -6,7 +6,7 @@
  * @summary The board is a controlled component: the host owns `items` and commits moves. A model
  * route has no host, so this version renders the board and its events only.
  */
-import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
+import { model, Model, type type ModelArg } from '@decaf-ts/decorator-validation';
 
 import { DcfKanbanBoardComponent } from '../../kanban/components/kanban-board/kanban-board.component';
 import { uichild, uielement, uilayout, uilayoutprop, uionclick, uionrender } from '@decaf-ts/ui-decorators';

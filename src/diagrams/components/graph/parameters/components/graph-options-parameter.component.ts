@@ -16,11 +16,7 @@ import type {
   GraphParameterDefinition,
   GraphParameterOption,
 } from '@decaf-ts/as-graph/shared';
-import {
-  isGraphJsonPrimitive,
-  isGraphParameterOption,
-  isGraphParameterOptionArray,
-} from '@decaf-ts/as-graph/shared';
+import { isGraphJsonPrimitive, isGraphParameterOption, isGraphParameterOptionArray } from '@decaf-ts/as-graph/shared';
 import type {
   GraphParameterFormContext,
   GraphParameterRendererContract,
@@ -110,10 +106,7 @@ export class GraphOptionsParameterComponent implements OnChanges, OnDestroy, Gra
     return isGraphJsonPrimitive(this.value) ? this.value : undefined;
   }
 
-  ngOnChanges(changes: {
-    parameter?: unknown;
-    context?: unknown;
-  }): void {
+  ngOnChanges(changes: { parameter?: unknown; context?: unknown }): void {
     const definition = this.parameter as { loadOptionsMethod?: string };
     const contextChanged = 'context' in changes && !!changes['context'];
     if (definition.loadOptionsMethod && (contextChanged || !this._resolvedOptions.length)) {

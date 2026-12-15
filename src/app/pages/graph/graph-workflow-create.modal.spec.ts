@@ -13,21 +13,17 @@ import { NavController } from '@ionic/angular';
 import { TranslateLoader, TranslateModule } from '@ngx-translate/core';
 import { I18nFakeLoader } from 'src/lib/i18n';
 import type { IBaseCustomEvent } from 'src/lib/shared/interfaces';
-import {
-  GraphWorkflowFormModel,
-  GRAPH_WORKFLOW_PRIVATE_NAMESPACE,
-} from 'src/app/models/GraphWorkflowFormModel';
-import {
-  GraphWorkflowCreateModalComponent,
-  type GraphWorkflowCreateResult,
-} from './graph-workflow-create.modal';
+import { GraphWorkflowFormModel, GRAPH_WORKFLOW_PRIVATE_NAMESPACE } from 'src/app/models/GraphWorkflowFormModel';
+import { GraphWorkflowCreateModalComponent, type GraphWorkflowCreateResult } from './graph-workflow-create.modal';
 
 /** Mounts the modal and applies the given inputs. */
-async function render(inputs: {
-  open?: boolean;
-  name?: string;
-  defaultNamespace?: string;
-} = {}): Promise<ComponentFixture<GraphWorkflowCreateModalComponent>> {
+async function render(
+  inputs: {
+    open?: boolean;
+    name?: string;
+    defaultNamespace?: string;
+  } = {}
+): Promise<ComponentFixture<GraphWorkflowCreateModalComponent>> {
   await TestBed.configureTestingModule({
     imports: [
       GraphWorkflowCreateModalComponent,
@@ -73,9 +69,7 @@ describe('GraphWorkflowCreateModalComponent — first save (SAA-68 D3)', () => {
   it('defaults the form namespace to the private user namespace', async () => {
     const fixture = await render({ name: 'Text Pipeline' });
 
-    expect(fixture.componentInstance.model().namespace).toBe(
-      GRAPH_WORKFLOW_PRIVATE_NAMESPACE
-    );
+    expect(fixture.componentInstance.model().namespace).toBe(GRAPH_WORKFLOW_PRIVATE_NAMESPACE);
   });
 
   it('applies an explicit namespace default', async () => {

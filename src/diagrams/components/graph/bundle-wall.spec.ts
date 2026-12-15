@@ -173,10 +173,7 @@ function escapeRegExp(phrase: string): string {
  * @param symbol The backend symbol name.
  */
 function occurrenceOf(text: string, symbol: string): number {
-  const pattern = new RegExp(
-    `(?<![\\w$])${escapeRegExp(symbol)}(?![\\w$])`,
-    'g',
-  );
+  const pattern = new RegExp(`(?<![\\w$])${escapeRegExp(symbol)}(?![\\w$])`, 'g');
   return (text.match(pattern) ?? []).length;
 }
 
@@ -217,11 +214,7 @@ function walkSources(root: string, visit: (file: string) => void): void {
       walkSources(full, visit);
       continue;
     }
-    if (
-      entry.name.endsWith('.ts') ||
-      entry.name.endsWith('.scss') ||
-      entry.name.endsWith('.html')
-    ) {
+    if (entry.name.endsWith('.ts') || entry.name.endsWith('.scss') || entry.name.endsWith('.html')) {
       visit(full);
     }
   }
@@ -229,14 +222,11 @@ function walkSources(root: string, visit: (file: string) => void): void {
 
 /** Builds hashed app output with source names intact so the bundle scanner can see its probes. */
 function runBundleScanBuild(): void {
-  execSync(
-    'npx ng build for-angular-app --configuration development',
-    {
-      cwd: PACKAGE_ROOT,
-      stdio: 'pipe',
-      env: { ...process.env, NG_BUILD_CACHE: '0' },
-    }
-  );
+  execSync('npx ng build for-angular-app --configuration development', {
+    cwd: PACKAGE_ROOT,
+    stdio: 'pipe',
+    env: { ...process.env, NG_BUILD_CACHE: '0' },
+  });
 }
 
 /**
@@ -353,9 +343,7 @@ describe('bundle wall (DECAF_50 §4.20 verification bar 1)', () => {
 
     // Elkjs is still shipped, just lazily. The build may inline or rename the
     // shared layout helper, so the runtime marker is the stable emitted probe.
-    const lazyChunks = fs
-      .readdirSync(DIST_DIR)
-      .filter((name) => name.endsWith('.js') && !initial.has(name));
+    const lazyChunks = fs.readdirSync(DIST_DIR).filter((name) => name.endsWith('.js') && !initial.has(name));
     const lazyWithElk = lazyChunks.filter((name) =>
       fs.readFileSync(path.join(DIST_DIR, name), 'utf8').includes('org.eclipse.elk')
     );

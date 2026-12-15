@@ -10,12 +10,12 @@
  *   and the list timestamp `subinfo` slot come from them).
  */
 
-import { BaseModel } from './BaseModel';
 import { column, index, pk } from '@decaf-ts/core';
+import { BaseModel } from './BaseModel';
 
+import { OperationKeys } from '@decaf-ts/db-decorators';
 import { model, type ModelArg, pattern, required } from '@decaf-ts/decorator-validation';
 import { hideOn, uielement, uilistmodel, uilistprop, uimodel } from '@decaf-ts/ui-decorators';
-import { OperationKeys } from '@decaf-ts/db-decorators';
 
 @uimodel('ngx-decaf-crud-form')
 @uilistmodel('ngx-decaf-list-item', {

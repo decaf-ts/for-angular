@@ -1,4 +1,4 @@
-import type { GenuiNode, GenuiWhen } from "./types";
+import type { GenuiNode, GenuiWhen } from './types';
 
 /**
  * @description Current form/answer values used to evaluate conditional nodes
@@ -25,8 +25,8 @@ function readValue(when: GenuiWhen, state: GenuiConditionState): unknown {
 }
 
 function asNumber(value: unknown): number | undefined {
-  if (typeof value === "number") return Number.isFinite(value) ? value : undefined;
-  if (typeof value === "string" && value.trim() !== "") {
+  if (typeof value === 'number') return Number.isFinite(value) ? value : undefined;
+  if (typeof value === 'string' && value.trim() !== '') {
     const parsed = Number(value);
     return Number.isFinite(parsed) ? parsed : undefined;
   }
@@ -48,35 +48,35 @@ function asNumber(value: unknown): number | undefined {
 export function evaluateWhen(when: GenuiWhen, state: GenuiConditionState): boolean {
   const current = readValue(when, state);
   switch (when.op) {
-    case "eq":
-      return String(current ?? "") === String(when.value ?? "");
-    case "neq":
-      return String(current ?? "") !== String(when.value ?? "");
-    case "in":
-      return Array.isArray(when.value) && when.value.map(String).includes(String(current ?? ""));
-    case "not-in":
-      return !Array.isArray(when.value) || !when.value.map(String).includes(String(current ?? ""));
-    case "gt":
-    case "gte":
-    case "lt":
-    case "lte": {
+    case 'eq':
+      return String(current ?? '') === String(when.value ?? '');
+    case 'neq':
+      return String(current ?? '') !== String(when.value ?? '');
+    case 'in':
+      return Array.isArray(when.value) && when.value.map(String).includes(String(current ?? ''));
+    case 'not-in':
+      return !Array.isArray(when.value) || !when.value.map(String).includes(String(current ?? ''));
+    case 'gt':
+    case 'gte':
+    case 'lt':
+    case 'lte': {
       const left = asNumber(current);
       const right = asNumber(when.value);
       if (left === undefined || right === undefined) return false;
-      if (when.op === "gt") return left > right;
-      if (when.op === "gte") return left >= right;
-      if (when.op === "lt") return left < right;
+      if (when.op === 'gt') return left > right;
+      if (when.op === 'gte') return left >= right;
+      if (when.op === 'lt') return left < right;
       return left <= right;
     }
-    case "empty":
+    case 'empty':
       if (Array.isArray(current)) return current.length === 0;
-      return current === undefined || current === null || String(current).trim() === "";
-    case "not-empty":
+      return current === undefined || current === null || String(current).trim() === '';
+    case 'not-empty':
       if (Array.isArray(current)) return current.length > 0;
-      return current !== undefined && current !== null && String(current).trim() !== "";
-    case "checked":
+      return current !== undefined && current !== null && String(current).trim() !== '';
+    case 'checked':
       if (Array.isArray(current)) return current.length > 0;
-      return current === true || current === "true" || current === "on";
+      return current === true || current === 'true' || current === 'on';
     default:
       return true;
   }
@@ -121,7 +121,7 @@ function childNodes(node: GenuiNode): GenuiNode[] {
   const out: GenuiNode[] = [];
   if (Array.isArray(anyNode.items)) {
     for (const item of anyNode.items) {
-      if (item !== null && typeof item === "object" && "type" in item) out.push(item as GenuiNode);
+      if (item !== null && typeof item === 'object' && 'type' in item) out.push(item as GenuiNode);
     }
   }
   if (Array.isArray(anyNode.tabs)) {
@@ -136,8 +136,8 @@ function nodeKeys(node: GenuiNode): string[] {
     group?: unknown;
   };
   const keys: string[] = [];
-  if (typeof anyNode.id === "string") keys.push(anyNode.id);
-  if (typeof anyNode.group === "string") keys.push(anyNode.group);
+  if (typeof anyNode.id === 'string') keys.push(anyNode.id);
+  if (typeof anyNode.group === 'string') keys.push(anyNode.group);
   return keys;
 }
 

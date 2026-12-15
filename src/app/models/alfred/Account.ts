@@ -18,15 +18,15 @@
  * - `@pk({ type: Number })` made explicit so CREATE draws generated ids from the pk sequence.
  */
 
-import { Model, ModelArg, model, minlength, required, step, email } from '@decaf-ts/decorator-validation';
 import { Cascade, column, manyToOne, oneToMany, oneToOne, pk, table, unique } from '@decaf-ts/core';
-import { description } from '@decaf-ts/decoration';
 import { OperationKeys } from '@decaf-ts/db-decorators';
+import { description } from '@decaf-ts/decoration';
+import { Model, type ModelArg, email, minlength, model, required, step } from '@decaf-ts/decorator-validation';
 import { hideOn, uielement, uilayoutprop, uilistmodel, uilistprop, uimodel } from '@decaf-ts/ui-decorators';
 import { ActivatableModel } from './ActivatableModel';
+import { Pbkdf2Hash } from './Pbkdf2Hash';
 import { Realm } from './Realm';
 import { Tier } from './Tier';
-import { Pbkdf2Hash } from './Pbkdf2Hash';
 
 /**
  * @class Account

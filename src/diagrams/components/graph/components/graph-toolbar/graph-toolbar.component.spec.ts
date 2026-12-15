@@ -11,11 +11,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { GraphToolbarComponent } from './graph-toolbar.component';
 import { GraphEngineCapabilityStore } from '../../capabilities/GraphEngineCapabilityStore';
-import type {
-  GraphEngineCapabilityManifest,
-  GraphEngineDescriptor,
-  GraphEngineFeature,
-} from '../../capabilities';
+import type { GraphEngineCapabilityManifest, GraphEngineDescriptor, GraphEngineFeature } from '../../capabilities';
 
 /** Renders the toolbar with the given inputs and returns the live fixture. */
 function render(inputs: {
@@ -49,9 +45,7 @@ describe('GraphToolbarComponent — Run gate (D5/G3-17)', () => {
 
   it('enables Run and titles it with the start affordance when the graph is valid', () => {
     const fixture = render({ canRun: true, invalid: false });
-    const run = fixture.nativeElement.querySelector(
-      'button.graph-float-btn--run',
-    ) as HTMLButtonElement;
+    const run = fixture.nativeElement.querySelector('button.graph-float-btn--run') as HTMLButtonElement;
 
     expect(run.disabled).toBe(false);
     expect(run.getAttribute('title')).toBe('Start workflow');
@@ -68,22 +62,14 @@ describe('GraphToolbarComponent — Run gate (D5/G3-17)', () => {
         { code: 'graph.node.missing', path: 'nodes.1', message: 'Node kind is not registered' },
       ],
     });
-    const run = fixture.nativeElement.querySelector(
-      'button.graph-float-btn--run',
-    ) as HTMLButtonElement;
-    const badge = fixture.nativeElement.querySelector(
-      '.graph-float-btn--invalid',
-    ) as HTMLElement;
+    const run = fixture.nativeElement.querySelector('button.graph-float-btn--run') as HTMLButtonElement;
+    const badge = fixture.nativeElement.querySelector('.graph-float-btn--invalid') as HTMLElement;
 
     expect(run.disabled).toBe(true);
     expect(run.getAttribute('aria-disabled')).toBe('true');
-    expect(run.getAttribute('title')).toBe(
-      'Fix 2 graph validation issue(s) before running',
-    );
+    expect(run.getAttribute('title')).toBe('Fix 2 graph validation issue(s) before running');
     expect(badge.textContent?.trim()).toBe('Invalid (2)');
-    expect(badge.getAttribute('title')).toBe(
-      'Fix 2 graph validation issue(s) before running',
-    );
+    expect(badge.getAttribute('title')).toBe('Fix 2 graph validation issue(s) before running');
   });
 
   it('does not emit runWorkflow when Run is clicked on an invalid graph', () => {
@@ -97,9 +83,7 @@ describe('GraphToolbarComponent — Run gate (D5/G3-17)', () => {
       emitted += 1;
     });
 
-    const run = fixture.nativeElement.querySelector(
-      'button.graph-float-btn--run',
-    ) as HTMLButtonElement;
+    const run = fixture.nativeElement.querySelector('button.graph-float-btn--run') as HTMLButtonElement;
     run.click();
 
     expect(emitted).toBe(0);
@@ -107,9 +91,7 @@ describe('GraphToolbarComponent — Run gate (D5/G3-17)', () => {
 
   it('disables Run when the backend is unavailable even though the graph is not invalid', () => {
     const fixture = render({ canRun: false, invalid: false });
-    const run = fixture.nativeElement.querySelector(
-      'button.graph-float-btn--run',
-    ) as HTMLButtonElement;
+    const run = fixture.nativeElement.querySelector('button.graph-float-btn--run') as HTMLButtonElement;
 
     expect(run.disabled).toBe(true);
     expect(run.getAttribute('title')).toBe('Start workflow');
@@ -123,9 +105,7 @@ describe('GraphToolbarComponent — Run gate (D5/G3-17)', () => {
       emitted += 1;
     });
 
-    const run = fixture.nativeElement.querySelector(
-      'button.graph-float-btn--run',
-    ) as HTMLButtonElement;
+    const run = fixture.nativeElement.querySelector('button.graph-float-btn--run') as HTMLButtonElement;
     expect(run.disabled).toBe(false);
     run.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 
@@ -145,9 +125,7 @@ describe('GraphToolbarComponent — Run gate (D5/G3-17)', () => {
       emitted += 1;
     });
 
-    const cancel = fixture.nativeElement.querySelector(
-      'button.graph-float-btn--cancel',
-    ) as HTMLButtonElement;
+    const cancel = fixture.nativeElement.querySelector('button.graph-float-btn--cancel') as HTMLButtonElement;
     expect(cancel).not.toBeNull();
     expect(cancel.textContent?.trim()).toBe('Cancel');
     cancel.dispatchEvent(new MouseEvent('click', { bubbles: true }));
@@ -171,17 +149,15 @@ describe('GraphToolbarComponent — per-workflow runnable gate (SAA-1359 D5)', (
       workflowRunnable: false,
       invalid: false,
     });
-    const run = fixture.nativeElement.querySelector(
-      'button.graph-float-btn--run',
-    ) as HTMLButtonElement;
+    const run = fixture.nativeElement.querySelector('button.graph-float-btn--run') as HTMLButtonElement;
 
     expect(run.disabled).toBe(true);
     expect(run.getAttribute('aria-disabled')).toBe('true');
     expect(run.getAttribute('aria-label')).toBe(
-      'This workflow is a read-only canonical document, not a deployed job, so it cannot be run',
+      'This workflow is a read-only canonical document, not a deployed job, so it cannot be run'
     );
     expect(run.getAttribute('title')).toBe(
-      'This workflow is a read-only canonical document, not a deployed job, so it cannot be run',
+      'This workflow is a read-only canonical document, not a deployed job, so it cannot be run'
     );
     expect(run.getAttribute('aria-label')).not.toBe('Start workflow');
   });
@@ -192,9 +168,7 @@ describe('GraphToolbarComponent — per-workflow runnable gate (SAA-1359 D5)', (
       workflowRunnable: true,
       invalid: false,
     });
-    const run = fixture.nativeElement.querySelector(
-      'button.graph-float-btn--run',
-    ) as HTMLButtonElement;
+    const run = fixture.nativeElement.querySelector('button.graph-float-btn--run') as HTMLButtonElement;
 
     expect(run.disabled).toBe(false);
     expect(run.getAttribute('aria-disabled')).toBe('false');
@@ -230,9 +204,7 @@ describe('GraphToolbarComponent — Save gate (R2-3(8))', () => {
 
   it('enables Save and titles it with the save affordance when the graph is valid', () => {
     const fixture = render({ invalid: false });
-    const save = fixture.nativeElement.querySelector(
-      'button.graph-float-btn--save',
-    ) as HTMLButtonElement;
+    const save = fixture.nativeElement.querySelector('button.graph-float-btn--save') as HTMLButtonElement;
 
     expect(save.disabled).toBe(false);
     expect(save.getAttribute('aria-disabled')).toBe('false');
@@ -248,15 +220,11 @@ describe('GraphToolbarComponent — Save gate (R2-3(8))', () => {
         { code: 'graph.node.missing', path: 'nodes.1', message: 'Node kind is not registered' },
       ],
     });
-    const save = fixture.nativeElement.querySelector(
-      'button.graph-float-btn--save',
-    ) as HTMLButtonElement;
+    const save = fixture.nativeElement.querySelector('button.graph-float-btn--save') as HTMLButtonElement;
 
     expect(save.disabled).toBe(true);
     expect(save.getAttribute('aria-disabled')).toBe('true');
-    expect(save.getAttribute('title')).toBe(
-      'Fix 2 graph validation issue(s) before saving',
-    );
+    expect(save.getAttribute('title')).toBe('Fix 2 graph validation issue(s) before saving');
   });
 
   it('does not emit saveWorkflow when Save is clicked on an invalid graph', async () => {
@@ -269,9 +237,7 @@ describe('GraphToolbarComponent — Save gate (R2-3(8))', () => {
       emitted += 1;
     });
 
-    const save = fixture.nativeElement.querySelector(
-      'button.graph-float-btn--save',
-    ) as HTMLButtonElement;
+    const save = fixture.nativeElement.querySelector('button.graph-float-btn--save') as HTMLButtonElement;
     expect(save.disabled).toBe(true);
     save.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     await fixture.componentInstance.onSave();
@@ -286,9 +252,7 @@ describe('GraphToolbarComponent — Save gate (R2-3(8))', () => {
       emitted += 1;
     });
 
-    const save = fixture.nativeElement.querySelector(
-      'button.graph-float-btn--save',
-    ) as HTMLButtonElement;
+    const save = fixture.nativeElement.querySelector('button.graph-float-btn--save') as HTMLButtonElement;
     expect(save.disabled).toBe(false);
     save.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 
@@ -308,16 +272,12 @@ describe('GraphToolbarComponent — return to edit after run (R2-3(9))', () => {
   it('renders no Edit affordance before a run has happened', () => {
     const fixture = render({ hasRun: false, isRunning: false });
 
-    expect(
-      fixture.nativeElement.querySelector('.graph-float-btn--edit'),
-    ).toBeNull();
+    expect(fixture.nativeElement.querySelector('.graph-float-btn--edit')).toBeNull();
   });
 
   it('renders the Edit affordance once a run has happened and is not running', () => {
     const fixture = render({ hasRun: true, isRunning: false });
-    const edit = fixture.nativeElement.querySelector(
-      'button.graph-float-btn--edit',
-    ) as HTMLButtonElement;
+    const edit = fixture.nativeElement.querySelector('button.graph-float-btn--edit') as HTMLButtonElement;
 
     expect(edit).not.toBeNull();
     expect(edit.textContent?.trim()).toBe('Edit');
@@ -327,9 +287,7 @@ describe('GraphToolbarComponent — return to edit after run (R2-3(9))', () => {
   it('renders no Edit affordance while a run is in flight', () => {
     const fixture = render({ hasRun: true, isRunning: true });
 
-    expect(
-      fixture.nativeElement.querySelector('.graph-float-btn--edit'),
-    ).toBeNull();
+    expect(fixture.nativeElement.querySelector('.graph-float-btn--edit')).toBeNull();
   });
 
   it('emits editWorkflow once when Edit is clicked', () => {
@@ -339,9 +297,7 @@ describe('GraphToolbarComponent — return to edit after run (R2-3(9))', () => {
       emitted += 1;
     });
 
-    const edit = fixture.nativeElement.querySelector(
-      'button.graph-float-btn--edit',
-    ) as HTMLButtonElement;
+    const edit = fixture.nativeElement.querySelector('button.graph-float-btn--edit') as HTMLButtonElement;
     edit.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 
     expect(emitted).toBe(1);
@@ -349,10 +305,7 @@ describe('GraphToolbarComponent — return to edit after run (R2-3(9))', () => {
 });
 
 /** Builds an engine descriptor with the given capability rows. */
-function capabilityEngine(
-  engineId: string,
-  capabilities: GraphEngineFeature[],
-): GraphEngineDescriptor {
+function capabilityEngine(engineId: string, capabilities: GraphEngineFeature[]): GraphEngineDescriptor {
   return {
     engineId,
     displayName: `Engine ${engineId}`,
@@ -365,11 +318,7 @@ function capabilityEngine(
 /** A manifest whose default engine supports workflow browsing. */
 function capabilityManifest(): GraphEngineCapabilityManifest {
   return {
-    engines: [
-      capabilityEngine('engine-a', [
-        { feature: 'workflowList', verdict: 'SUPPORTED' },
-      ]),
-    ],
+    engines: [capabilityEngine('engine-a', [{ feature: 'workflowList', verdict: 'SUPPORTED' }])],
     defaultEngineId: 'engine-a',
   };
 }
@@ -386,9 +335,7 @@ describe('GraphToolbarComponent — engine capability affordances (SAA-198)', ()
   it('hides the engine label when no manifest has landed', () => {
     const fixture = render({});
 
-    expect(
-      fixture.nativeElement.querySelector('.graph-float-btn--engine'),
-    ).toBeNull();
+    expect(fixture.nativeElement.querySelector('.graph-float-btn--engine')).toBeNull();
   });
 
   it('shows the engine label when the selected engine supports browsing', () => {
@@ -398,9 +345,7 @@ describe('GraphToolbarComponent — engine capability affordances (SAA-198)', ()
     store.setStatus('ready');
     fixture.detectChanges();
 
-    const label = fixture.nativeElement.querySelector(
-      '.graph-float-btn--engine',
-    ) as HTMLElement;
+    const label = fixture.nativeElement.querySelector('.graph-float-btn--engine') as HTMLElement;
 
     expect(label).not.toBeNull();
     expect(label.textContent?.trim()).toBe('Engine engine-a');
@@ -410,19 +355,13 @@ describe('GraphToolbarComponent — engine capability affordances (SAA-198)', ()
     const fixture = render({});
     const store = TestBed.inject(GraphEngineCapabilityStore);
     store.setManifest({
-      engines: [
-        capabilityEngine('engine-a', [
-          { feature: 'workflowList', verdict: 'NOT_SUPPORTED' },
-        ]),
-      ],
+      engines: [capabilityEngine('engine-a', [{ feature: 'workflowList', verdict: 'NOT_SUPPORTED' }])],
       defaultEngineId: 'engine-a',
     });
     store.setStatus('ready');
     fixture.detectChanges();
 
-    expect(
-      fixture.nativeElement.querySelector('.graph-float-btn--engine'),
-    ).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.graph-float-btn--engine')).not.toBeNull();
   });
 
   it('hides the engine label when no engine is selected', () => {
@@ -432,9 +371,7 @@ describe('GraphToolbarComponent — engine capability affordances (SAA-198)', ()
     store.setStatus('ready');
     fixture.detectChanges();
 
-    expect(
-      fixture.nativeElement.querySelector('.graph-float-btn--engine'),
-    ).toBeNull();
+    expect(fixture.nativeElement.querySelector('.graph-float-btn--engine')).toBeNull();
   });
 
   it('renders no Browse affordance even when the engine advertises workflowList SUPPORTED (SAA-722)', () => {
@@ -444,16 +381,12 @@ describe('GraphToolbarComponent — engine capability affordances (SAA-198)', ()
     store.setStatus('ready');
     fixture.detectChanges();
 
-    expect(
-      fixture.nativeElement.querySelector('.graph-float-btn--browse'),
-    ).toBeNull();
+    expect(fixture.nativeElement.querySelector('.graph-float-btn--browse')).toBeNull();
   });
 });
 
 /** A manifest whose single engine carries the given capability rows. */
-function manifestWith(
-  capabilities: GraphEngineFeature[],
-): GraphEngineCapabilityManifest {
+function manifestWith(capabilities: GraphEngineFeature[]): GraphEngineCapabilityManifest {
   return {
     engines: [capabilityEngine('engine-a', capabilities)],
     defaultEngineId: 'engine-a',
@@ -472,21 +405,15 @@ describe('GraphToolbarComponent — engine capability run/save gate (SAA-707)', 
   it('disables and titles Run when the engine explicitly blocks running', () => {
     const fixture = render({ canRun: true, invalid: false });
     const store = TestBed.inject(GraphEngineCapabilityStore);
-    store.setManifest(
-      manifestWith([{ feature: 'workflowRun', verdict: 'NOT_SUPPORTED' }]),
-    );
+    store.setManifest(manifestWith([{ feature: 'workflowRun', verdict: 'NOT_SUPPORTED' }]));
     store.setStatus('ready');
     fixture.detectChanges();
 
-    const run = fixture.nativeElement.querySelector(
-      'button.graph-float-btn--run',
-    ) as HTMLButtonElement;
+    const run = fixture.nativeElement.querySelector('button.graph-float-btn--run') as HTMLButtonElement;
 
     expect(run.disabled).toBe(true);
     expect(run.getAttribute('aria-disabled')).toBe('true');
-    expect(run.getAttribute('title')).toBe(
-      'The selected engine does not support running workflows',
-    );
+    expect(run.getAttribute('title')).toBe('The selected engine does not support running workflows');
   });
 
   it('keeps Run enabled when the engine leaves running undeclared', () => {
@@ -496,9 +423,7 @@ describe('GraphToolbarComponent — engine capability run/save gate (SAA-707)', 
     store.setStatus('ready');
     fixture.detectChanges();
 
-    const run = fixture.nativeElement.querySelector(
-      'button.graph-float-btn--run',
-    ) as HTMLButtonElement;
+    const run = fixture.nativeElement.querySelector('button.graph-float-btn--run') as HTMLButtonElement;
 
     expect(run.disabled).toBe(false);
     expect(run.getAttribute('title')).toBe('Start workflow');
@@ -507,9 +432,7 @@ describe('GraphToolbarComponent — engine capability run/save gate (SAA-707)', 
   it('does not emit runWorkflow when the engine blocks running', () => {
     const fixture = render({ canRun: true, invalid: false });
     const store = TestBed.inject(GraphEngineCapabilityStore);
-    store.setManifest(
-      manifestWith([{ feature: 'workflowRun', verdict: 'NOT_SUPPORTED' }]),
-    );
+    store.setManifest(manifestWith([{ feature: 'workflowRun', verdict: 'NOT_SUPPORTED' }]));
     store.setStatus('ready');
     fixture.detectChanges();
 
@@ -526,29 +449,21 @@ describe('GraphToolbarComponent — engine capability run/save gate (SAA-707)', 
   it('disables and titles Save when the engine explicitly blocks editing', () => {
     const fixture = render({ invalid: false });
     const store = TestBed.inject(GraphEngineCapabilityStore);
-    store.setManifest(
-      manifestWith([{ feature: 'workflowUpdate', verdict: 'NOT_SUPPORTED' }]),
-    );
+    store.setManifest(manifestWith([{ feature: 'workflowUpdate', verdict: 'NOT_SUPPORTED' }]));
     store.setStatus('ready');
     fixture.detectChanges();
 
-    const save = fixture.nativeElement.querySelector(
-      'button.graph-float-btn--save',
-    ) as HTMLButtonElement;
+    const save = fixture.nativeElement.querySelector('button.graph-float-btn--save') as HTMLButtonElement;
 
     expect(save.disabled).toBe(true);
     expect(save.getAttribute('aria-disabled')).toBe('true');
-    expect(save.getAttribute('title')).toBe(
-      'The selected engine does not support editing/saving workflows',
-    );
+    expect(save.getAttribute('title')).toBe('The selected engine does not support editing/saving workflows');
   });
 
   it('does not emit saveWorkflow when the engine blocks editing', async () => {
     const fixture = render({ invalid: false });
     const store = TestBed.inject(GraphEngineCapabilityStore);
-    store.setManifest(
-      manifestWith([{ feature: 'workflowUpdate', verdict: 'NOT_SUPPORTED' }]),
-    );
+    store.setManifest(manifestWith([{ feature: 'workflowUpdate', verdict: 'NOT_SUPPORTED' }]));
     store.setStatus('ready');
     fixture.detectChanges();
 
@@ -569,9 +484,7 @@ describe('GraphToolbarComponent — engine capability run/save gate (SAA-707)', 
     store.setStatus('ready');
     fixture.detectChanges();
 
-    const save = fixture.nativeElement.querySelector(
-      'button.graph-float-btn--save',
-    ) as HTMLButtonElement;
+    const save = fixture.nativeElement.querySelector('button.graph-float-btn--save') as HTMLButtonElement;
 
     expect(save.disabled).toBe(false);
     expect(save.getAttribute('title')).toBe('Save workflow');
@@ -590,27 +503,16 @@ describe('GraphToolbarComponent — no publish/draft/version-history chrome (SAA
   it('renders no publish, draft, or version-history control even when versioning is SUPPORTED', () => {
     const fixture = render({ invalid: false });
     const store = TestBed.inject(GraphEngineCapabilityStore);
-    store.setManifest(
-      manifestWith([{ feature: 'versioning', verdict: 'SUPPORTED' }]),
-    );
+    store.setManifest(manifestWith([{ feature: 'versioning', verdict: 'SUPPORTED' }]));
     store.setStatus('ready');
     fixture.detectChanges();
 
-    const names = (
-      Array.from(
-        fixture.nativeElement.querySelectorAll('button'),
-      ) as HTMLButtonElement[]
-    ).map((button) =>
-      [
-        button.getAttribute('aria-label'),
-        button.getAttribute('title'),
-        button.textContent,
-      ]
+    const names = (Array.from(fixture.nativeElement.querySelectorAll('button')) as HTMLButtonElement[]).map((button) =>
+      [button.getAttribute('aria-label'), button.getAttribute('title'), button.textContent]
         .filter((value): value is string => Boolean(value && value.trim()))
-        .join(' '),
+        .join(' ')
     );
 
-    expect(names.filter((name) => /publish|draft|version history/i.test(name)))
-      .toEqual([]);
+    expect(names.filter((name) => /publish|draft|version history/i.test(name))).toEqual([]);
   });
 });

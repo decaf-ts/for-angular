@@ -1,7 +1,4 @@
-import type {
-  AgentHierarchyNodeView,
-  ResolvedAgentHierarchyNode,
-} from "../api/types";
+import type { AgentHierarchyNodeView, ResolvedAgentHierarchyNode } from '../api/types';
 
 /**
  * @description One hierarchy node positioned for absolute canvas rendering.
@@ -144,9 +141,7 @@ interface Cursor {
  * @category Harness UI
  * @memberOf module:for-angular/harness-ui/studio
  */
-function childNodes(
-  node: ResolvedAgentHierarchyNode
-): ResolvedAgentHierarchyNode[] {
+function childNodes(node: ResolvedAgentHierarchyNode): ResolvedAgentHierarchyNode[] {
   return node.children ?? [];
 }
 
@@ -191,16 +186,11 @@ function childNodes(
  *   Layout-->>Caller: { width, height, nodes, edges }
  *   deactivate Layout
  */
-export function layoutAgentHierarchy(
-  root: ResolvedAgentHierarchyNode
-): AgentHierarchyGraphLayout {
+export function layoutAgentHierarchy(root: ResolvedAgentHierarchyNode): AgentHierarchyGraphLayout {
   const positions = new Map<string, { x: number; y: number }>();
   const cursor: Cursor = { leaf: 0 };
 
-  const place = (
-    node: ResolvedAgentHierarchyNode,
-    depth: number
-  ): number => {
+  const place = (node: ResolvedAgentHierarchyNode, depth: number): number => {
     const children = childNodes(node);
     let y: number;
     if (!children.length) {
@@ -220,10 +210,7 @@ export function layoutAgentHierarchy(
   let maxX = 0;
   let maxY = 0;
 
-  const walk = (
-    node: ResolvedAgentHierarchyNode,
-    depth: number
-  ): void => {
+  const walk = (node: ResolvedAgentHierarchyNode, depth: number): void => {
     const point = positions.get(node.nodeId) ?? { x: PAD, y: PAD };
     nodes.push({
       node,
@@ -307,49 +294,33 @@ export function layoutAgentHierarchy(
  *   Layout-->>Caller: { width, height, nodes, edges }
  *   deactivate Layout
  */
-export function layoutAgentHierarchyNodes(
-  nodes: AgentHierarchyNodeView[]
-): AgentHierarchyEditGraphLayout {
+export function layoutAgentHierarchyNodes(nodes: AgentHierarchyNodeView[]): AgentHierarchyEditGraphLayout {
   const byId = new Map(nodes.map((node) => [node.id, node]));
   const children = new Map<string | undefined, AgentHierarchyNodeView[]>();
   for (const node of nodes) {
-    const parentId =
-      node.parentNodeId && byId.has(node.parentNodeId)
-        ? node.parentNodeId
-        : undefined;
+    const parentId = node.parentNodeId && byId.has(node.parentNodeId) ? node.parentNodeId : undefined;
     const siblings = children.get(parentId) ?? [];
     siblings.push(node);
     children.set(parentId, siblings);
   }
   for (const siblings of children.values()) {
-    siblings.sort(
-      (left, right) =>
-        left.order - right.order || left.id.localeCompare(right.id)
-    );
+    siblings.sort((left, right) => left.order - right.order || left.id.localeCompare(right.id));
   }
 
   const positions = new Map<string, { x: number; y: number }>();
   const cursor: Cursor = { leaf: 0 };
 
-  const place = (
-    node: AgentHierarchyNodeView,
-    depth: number,
-    seen: Set<string>
-  ): number => {
+  const place = (node: AgentHierarchyNodeView, depth: number, seen: Set<string>): number => {
     if (positions.has(node.id)) return positions.get(node.id)!.y;
     const nextSeen = new Set(seen);
     nextSeen.add(node.id);
-    const nextChildren = (children.get(node.id) ?? []).filter(
-      (child) => !nextSeen.has(child.id)
-    );
+    const nextChildren = (children.get(node.id) ?? []).filter((child) => !nextSeen.has(child.id));
     let y: number;
     if (!nextChildren.length) {
       y = PAD + cursor.leaf * ROW_PITCH;
       cursor.leaf += 1;
     } else {
-      const childYs = nextChildren.map((child) =>
-        place(child, depth + 1, nextSeen)
-      );
+      const childYs = nextChildren.map((child) => place(child, depth + 1, nextSeen));
       y = (Math.min(...childYs) + Math.max(...childYs)) / 2;
     }
     positions.set(node.id, { x: PAD + depth * COLUMN_PITCH, y });
@@ -368,11 +339,7 @@ export function layoutAgentHierarchyNodes(
   let maxY = 0;
   const emitted = new Set<string>();
 
-  const emit = (
-    node: AgentHierarchyNodeView,
-    depth: number,
-    seen: Set<string>
-  ): void => {
+  const emit = (node: AgentHierarchyNodeView, depth: number, seen: Set<string>): void => {
     if (emitted.has(node.id)) return;
     emitted.add(node.id);
     const point = positions.get(node.id) ?? { x: PAD, y: PAD };

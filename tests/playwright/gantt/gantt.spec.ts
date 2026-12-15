@@ -27,8 +27,7 @@ async function openRendered(page: Page, id = 'tests-gantt-verification--verifica
 }
 
 async function events(page: Page): Promise<RecordedEvent[]> {
-  const text =
-    (await page.locator('[data-gantt-events]').textContent())?.trim() || '[]';
+  const text = (await page.locator('[data-gantt-events]').textContent())?.trim() || '[]';
   return JSON.parse(text) as RecordedEvent[];
 }
 
@@ -36,17 +35,9 @@ async function last(page: Page, kind: string): Promise<RecordedEvent | undefined
   return (await events(page)).filter((event) => event.kind === kind).at(-1);
 }
 
-async function waitForCount(
-  page: Page,
-  kind: string,
-  count: number
-): Promise<RecordedEvent> {
+async function waitForCount(page: Page, kind: string, count: number): Promise<RecordedEvent> {
   await expect
-    .poll(
-      async () =>
-        (await events(page)).filter((event) => event.kind === kind).length,
-      { timeout: 10_000 }
-    )
+    .poll(async () => (await events(page)).filter((event) => event.kind === kind).length, { timeout: 10_000 })
     .toBeGreaterThanOrEqual(count);
   const matching = (await events(page)).filter((event) => event.kind === kind);
   return matching[count - 1];
@@ -60,9 +51,7 @@ test.describe('Gantt rendering', () => {
     await expect(bar(page, 'b')).toBeVisible();
     await expect(bar(page, 'a')).toContainText('Alpha');
     await expect(bar(page, 'b')).toContainText('Bravo');
-    await expect(
-      page.locator('.dcf-gantt__table-progress', { hasText: '40%' })
-    ).toBeVisible();
+    await expect(page.locator('.dcf-gantt__table-progress', { hasText: '40%' })).toBeVisible();
     await expect(page.locator('.dcf-gantt__table-progress', { hasText: '20%' })).toBeVisible();
 
     const milestoneMarker = page.locator(
@@ -86,13 +75,9 @@ test.describe('Gantt rendering', () => {
     const milestoneBar = page.locator('.gantt-bar', {
       has: page.locator('[data-gantt-task-id="m"]'),
     });
-    const background = await milestoneBar.evaluate(
-      (element) => getComputedStyle(element).backgroundColor
-    );
+    const background = await milestoneBar.evaluate((element) => getComputedStyle(element).backgroundColor);
     expect(['rgba(0, 0, 0, 0)', 'transparent']).toContain(background);
-    await expect(
-      milestoneBar.locator('.gantt-bar-content-progress')
-    ).toBeHidden();
+    await expect(milestoneBar.locator('.gantt-bar-content-progress')).toBeHidden();
   });
 
   test('renders the English calendar header', async ({ page }) => {
@@ -108,9 +93,7 @@ test.describe('Gantt rendering', () => {
   test('renders dependency links from predecessor to successor in a valid color', async ({ page }) => {
     await openRendered(page);
 
-    const links = page.locator(
-      'svg.gantt-links-overlay-main path[stroke]:not([stroke="transparent"])'
-    );
+    const links = page.locator('svg.gantt-links-overlay-main path[stroke]:not([stroke="transparent"])');
     await expect(links).toHaveCount(1);
     const link = links.first();
     await expect(link).toHaveAttribute('stroke', /^#/);
@@ -175,9 +158,7 @@ test.describe('Gantt rendering', () => {
 
   test('renders every state: empty, loading, disabled, readOnly, and error with retry', async ({ page }) => {
     await openStory(page, 'components-gantt--empty');
-    await expect(page.locator('.dcf-gantt__state--empty')).toContainText(
-      'This project has no scheduled tasks yet.'
-    );
+    await expect(page.locator('.dcf-gantt__state--empty')).toContainText('This project has no scheduled tasks yet.');
 
     await openStory(page, 'components-gantt--loading');
     await expect(page.locator('.dcf-gantt__state--loading')).toBeVisible();
@@ -190,10 +171,7 @@ test.describe('Gantt rendering', () => {
     await expect(page.locator('.dcf-gantt--readonly')).toBeVisible();
 
     await openStory(page, 'tests-gantt-verification--verification-error');
-    await expect(page.locator('.dcf-gantt__state--error')).toHaveAttribute(
-      'role',
-      'alert'
-    );
+    await expect(page.locator('.dcf-gantt__state--error')).toHaveAttribute('role', 'alert');
     await page.locator('.dcf-gantt__retry').click();
     expect(await waitForCount(page, 'retry-requested', 1)).toMatchObject({
       kind: 'retry-requested',
@@ -252,9 +230,7 @@ test.describe('Gantt interactions', () => {
     await bar(page, 'a').focus();
     await page.keyboard.press('e');
     await waitForCount(page, 'selected', 2);
-    const selections = (await events(page)).filter(
-      (event) => event.kind === 'selected'
-    );
+    const selections = (await events(page)).filter((event) => event.kind === 'selected');
     expect(selections.map((event) => event['taskId'])).toEqual(['a', 'a']);
     expect(await waitForCount(page, 'edit-requested', 1)).toMatchObject({
       taskId: 'a',
@@ -316,10 +292,7 @@ test.describe('Gantt interactions', () => {
 
     // The vendor only reveals the drag-handle layer while the bar is active.
     await target.hover();
-    const handle = page
-      .locator('.gantt-bar', { has: target })
-      .locator('.drag-handles .handle')
-      .last();
+    const handle = page.locator('.gantt-bar', { has: target }).locator('.drag-handles .handle').last();
     await expect(handle).toBeVisible();
     const handleBox = await handle.boundingBox();
     expect(handleBox).toBeTruthy();
@@ -381,16 +354,14 @@ test.describe('Gantt accessibility', () => {
       /Enter Space E Alt\+ArrowLeft Alt\+ArrowRight Alt\+Shift\+ArrowLeft Alt\+Shift\+ArrowRight \[ \]/
     );
     await expect(target).toHaveAttribute('aria-label', /Bravo/);
-    await expect(
-      page.locator('.dcf-gantt__help')
-    ).toHaveAttribute('id', /.+-help/);
+    await expect(page.locator('.dcf-gantt__help')).toHaveAttribute('id', /.+-help/);
 
     await target.focus();
     await page.keyboard.press('Enter');
     await waitForCount(page, 'selected', 1);
-    await expect(
-      page.locator('.dcf-gantt__sr-only[role="status"][aria-live="polite"]')
-    ).toContainText('Bravo selected');
+    await expect(page.locator('.dcf-gantt__sr-only[role="status"][aria-live="polite"]')).toContainText(
+      'Bravo selected'
+    );
 
     const focusVisible = await target.evaluate((element) => {
       const style = getComputedStyle(element);
@@ -409,13 +380,10 @@ test.describe('Gantt accessibility', () => {
       fullPage: true,
     });
 
-    const scan = await new AxeBuilder({ page })
-      .include('.dcf-gantt')
-      .analyze();
+    const scan = await new AxeBuilder({ page }).include('.dcf-gantt').analyze();
     const severe = scan.violations.filter(
       (violation) => violation.impact === 'serious' || violation.impact === 'critical'
     );
     expect(severe.map((violation) => `${violation.id}: ${violation.help}`)).toEqual([]);
-
   });
 });

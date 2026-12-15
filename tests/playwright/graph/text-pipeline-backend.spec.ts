@@ -28,14 +28,7 @@ import { expect, test, type APIRequestContext } from '@playwright/test';
 
 const BACKEND_URL = process.env['GRAPH_BACKEND_URL'] ?? 'http://127.0.0.1:3000';
 
-const DOCUMENT_PATH = join(
-  __dirname,
-  '..',
-  '..',
-  'fixtures',
-  'graph',
-  'text-pipeline.document.json'
-);
+const DOCUMENT_PATH = join(__dirname, '..', '..', 'fixtures', 'graph', 'text-pipeline.document.json');
 
 const WORKFLOW_ID = 'graph-workflow-root';
 const FOREACH_NODE_ID = 'GraphForeachLoopNode';
@@ -107,9 +100,7 @@ async function waitForTerminalRun(
     if (last.status && TERMINAL_STATUSES.includes(last.status)) return last;
     await new Promise((resolve) => setTimeout(resolve, 250));
   }
-  throw new Error(
-    `run ${runId} did not reach a terminal status within ${timeoutMs}ms (last status: ${last.status})`
-  );
+  throw new Error(`run ${runId} did not reach a terminal status within ${timeoutMs}ms (last status: ${last.status})`);
 }
 
 /** Submits a workflow document and returns the terminal run result. */
@@ -131,10 +122,7 @@ async function runDocument(
  * The stored run result no longer persists the event log, so R4-2 must read
  * the authoritative `eventsUrl` stream and parse its `data:` frames.
  */
-async function fetchRunEvents(
-  request: APIRequestContext,
-  runId: string
-): Promise<GraphRunEvent[]> {
+async function fetchRunEvents(request: APIRequestContext, runId: string): Promise<GraphRunEvent[]> {
   const response = await request.get(`${BACKEND_URL}/graph/runs/${runId}/events`);
   expect(response.ok(), await response.text()).toBeTruthy();
   const body = await response.text();
@@ -152,16 +140,12 @@ async function fetchRunEvents(
   return events;
 }
 
-
 // SKIPPED: no graph backend (:3000) in this repository; the real-backend suites stay skipped (port-map e2e)
 test.describe.skip('real backend text pipeline (DECAF-50 R2)', () => {
   test('validates and executes the hydrated demo document', async ({ request }) => {
     const document = loadDocument();
 
-    const validationResponse = await request.post(
-      `${BACKEND_URL}/graph/workflows/validate`,
-      { data: document }
-    );
+    const validationResponse = await request.post(`${BACKEND_URL}/graph/workflows/validate`, { data: document });
     expect(validationResponse.ok(), await validationResponse.text()).toBeTruthy();
     const validation = (await validationResponse.json()) as {
       valid?: boolean;
@@ -212,9 +196,7 @@ test.describe.skip('real backend text pipeline (DECAF-50 R2)', () => {
     expect(logOutput).toEqual(completed);
   });
 
-  test('logs every split item through the in-loop Log node (foreach body)', async ({
-    request,
-  }) => {
+  test('logs every split item through the in-loop Log node (foreach body)', async ({ request }) => {
     // The main run's `result.nodeResults` only publishes the top-level member
     // nodes (Split / Foreach / ResultLog); the nested loop-body nodes are filtered
     // out of the run stream. Execute the foreach body document standalone once
@@ -230,9 +212,7 @@ test.describe.skip('real backend text pipeline (DECAF-50 R2)', () => {
     }
   });
 
-  test('streams graph.run.log records and terminal ran states (R4-2)', async ({
-    request,
-  }) => {
+  test('streams graph.run.log records and terminal ran states (R4-2)', async ({ request }) => {
     // R4-2 regression pin: the engine must stream `graph.run.log` records for a
     // user-authored document (the frontend console renders these) and every member
     // node must reach a terminal ran state (drives the ran-node visuals, R4-5).

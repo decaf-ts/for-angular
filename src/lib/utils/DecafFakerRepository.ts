@@ -55,7 +55,8 @@ export class DecafFakerRepository {
     if (property.includes('email')) return () => faker.internet.email();
     if (property.includes('url') || property.includes('website')) return () => faker.internet.url();
     if (property.includes('password') || property.includes('secret')) {
-      return () => `${faker.string.alpha({ length: 1, casing: 'upper' })}${faker.string.alpha({ length: 5, casing: 'lower' })}${faker.number.int({ min: 0, max: 9 })}@`;
+      return () =>
+        `${faker.string.alpha({ length: 1, casing: 'upper' })}${faker.string.alpha({ length: 5, casing: 'lower' })}${faker.number.int({ min: 0, max: 9 })}@`;
     }
     if (property === 'name') return () => faker.person.fullName();
     const type = Metadata.type(constructor, prop)?.name.toLowerCase();

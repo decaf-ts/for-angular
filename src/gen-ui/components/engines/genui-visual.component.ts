@@ -1,4 +1,4 @@
-import { DOCUMENT } from "@angular/common";
+import { DOCUMENT } from '@angular/common';
 import {
   Component,
   ElementRef,
@@ -11,17 +11,17 @@ import {
   input,
   signal,
   viewChild,
-} from "@angular/core";
-import { DomSanitizer, type SafeHtml } from "@angular/platform-browser";
-import { GenuiI18nService } from "../../i18n/genui-i18n";
-import { GENUI_LIMITS } from "../../limits";
+} from '@angular/core';
+import { DomSanitizer, type SafeHtml } from '@angular/platform-browser';
+import { GenuiI18nService } from '../../i18n/genui-i18n';
+import { GENUI_LIMITS } from '../../limits';
 import {
   GENUI_VISUAL_BRIDGE,
   MAX_VISUAL_ERROR_LENGTH,
   MAX_VISUAL_FRAME_HEIGHT,
   buildVisualDocument,
   readVisualTheme,
-} from "../../visual-document";
+} from '../../visual-document';
 
 /**
  * @description Renders a freeform GenUI `visual` node in an isolated iframe
@@ -73,7 +73,7 @@ import {
  *   deactivate Host
  */
 @Component({
-  selector: "ngx-decaf-genui-visual",
+  selector: 'ngx-decaf-genui-visual',
   template: `
     @if (renderable()) {
       <figure class="genui-visual">
@@ -91,17 +91,23 @@ import {
           (load)="sendTheme()"
         ></iframe>
         @if (error(); as message) {
-          <p class="genui-visual__error" role="alert">{{ t("visual.error", { message }) }}</p>
+          <p class="genui-visual__error" role="alert">{{ t('visual.error', { message }) }}</p>
         }
       </figure>
     } @else {
-      <p class="genui-visual__invalid" role="alert">{{ t("visual.invalid", { max: limit }) }}</p>
+      <p class="genui-visual__invalid" role="alert">{{ t('visual.invalid', { max: limit }) }}</p>
     }
   `,
   styles: [
     `
-      .genui-visual { display: block; margin: 0; }
-      .genui-visual__title { margin: 0 0 0.5rem; font-weight: 600; }
+      .genui-visual {
+        display: block;
+        margin: 0;
+      }
+      .genui-visual__title {
+        margin: 0 0 0.5rem;
+        font-weight: 600;
+      }
       .genui-visual__frame {
         display: block;
         width: 100%;
@@ -116,7 +122,9 @@ import {
         color: var(--dsl-g-font-meta, inherit);
         font-size: 0.875rem;
       }
-      .genui-visual__error { color: var(--dsl-g-danger, #b42318); }
+      .genui-visual__error {
+        color: var(--dsl-g-danger, #b42318);
+      }
     `,
   ],
   standalone: true,
@@ -125,10 +133,10 @@ export class GenuiVisualComponent implements OnInit, OnDestroy {
   private readonly doc = inject(DOCUMENT);
   private readonly sanitizer = inject(DomSanitizer);
   private readonly i18n = inject(GenuiI18nService);
-  private readonly frame = viewChild<ElementRef<HTMLIFrameElement>>("frame");
+  private readonly frame = viewChild<ElementRef<HTMLIFrameElement>>('frame');
 
   /** @description Candidate HTML fragment from the `visual` node. */
-  readonly html = input<unknown>("");
+  readonly html = input<unknown>('');
   /** @description Optional accessible heading for the visual. */
   readonly title = input<string | null>(null);
 
@@ -143,19 +151,19 @@ export class GenuiVisualComponent implements OnInit, OnDestroy {
   /** @description Whether the fragment is safe to attempt to render. */
   readonly renderable = computed<boolean>(() => {
     const html = this.html();
-    return typeof html === "string" && html.length > 0 && html.length <= GENUI_LIMITS.maxCode && html.trim().length > 0;
+    return typeof html === 'string' && html.length > 0 && html.length <= GENUI_LIMITS.maxCode && html.trim().length > 0;
   });
 
   /** @description Accessible iframe title, falling back to a localized label. */
   readonly frameTitle = computed<string>(() => {
     const heading = this.title();
-    return typeof heading === "string" && heading.trim().length > 0 ? heading : this.i18n.t("visual.label");
+    return typeof heading === 'string' && heading.trim().length > 0 ? heading : this.i18n.t('visual.label');
   });
 
   /** @description Escaped, fully sandboxed document assigned to `srcdoc`. */
   readonly document = computed<SafeHtml>(() => {
     const html = this.html();
-    const fragment = typeof html === "string" ? html : "";
+    const fragment = typeof html === 'string' ? html : '';
     return this.sanitizer.bypassSecurityTrustHtml(buildVisualDocument(fragment, this.frameTitle(), this.i18n.locale()));
   });
 
@@ -171,12 +179,12 @@ export class GenuiVisualComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     const view = this.doc.defaultView;
-    if (view !== null) view.addEventListener("message", this.onMessage);
+    if (view !== null) view.addEventListener('message', this.onMessage);
   }
 
   ngOnDestroy(): void {
     const view = this.doc.defaultView;
-    if (view !== null) view.removeEventListener("message", this.onMessage);
+    if (view !== null) view.removeEventListener('message', this.onMessage);
     this.observer?.disconnect();
     this.observer = null;
   }
@@ -190,7 +198,7 @@ export class GenuiVisualComponent implements OnInit, OnDestroy {
    * @param {Record<string, string|number>} [params] Placeholder values.
    * @returns {string} Localized text.
    */
-  t(key: Parameters<GenuiI18nService["t"]>[0], params?: Record<string, string | number>): string {
+  t(key: Parameters<GenuiI18nService['t']>[0], params?: Record<string, string | number>): string {
     return this.i18n.t(key, params);
   }
 
@@ -207,7 +215,7 @@ export class GenuiVisualComponent implements OnInit, OnDestroy {
     const element = this.frame()?.nativeElement;
     if (view === null || element === undefined) return;
     const value = readVisualTheme(element, view);
-    element.contentWindow?.postMessage({ bridge: GENUI_VISUAL_BRIDGE, type: "theme", value }, "*");
+    element.contentWindow?.postMessage({ bridge: GENUI_VISUAL_BRIDGE, type: 'theme', value }, '*');
   }
 
   // Only accept reports whose source is the sandboxed frame itself and whose
@@ -217,22 +225,22 @@ export class GenuiVisualComponent implements OnInit, OnDestroy {
     const element = this.frame()?.nativeElement;
     if (element === undefined) return;
     const data = event.data as { bridge?: unknown; type?: unknown; value?: unknown } | null;
-    if (data === null || typeof data !== "object" || data.bridge !== GENUI_VISUAL_BRIDGE) return;
-    if (event.source !== element.contentWindow || event.origin !== "null") return;
+    if (data === null || typeof data !== 'object' || data.bridge !== GENUI_VISUAL_BRIDGE) return;
+    if (event.source !== element.contentWindow || event.origin !== 'null') return;
 
-    if (data.type === "ready") {
+    if (data.type === 'ready') {
       this.sendTheme();
       this.observeTheme();
       return;
     }
-    if (data.type === "height") {
+    if (data.type === 'height') {
       const value = data.value;
-      if (typeof value === "number" && Number.isFinite(value) && value >= 0) {
+      if (typeof value === 'number' && Number.isFinite(value) && value >= 0) {
         this.height.set(Math.min(MAX_VISUAL_FRAME_HEIGHT, Math.ceil(value)));
       }
       return;
     }
-    if (data.type === "error" && typeof data.value === "string") {
+    if (data.type === 'error' && typeof data.value === 'string') {
       this.error.set(data.value.slice(0, MAX_VISUAL_ERROR_LENGTH));
     }
   };
@@ -245,7 +253,7 @@ export class GenuiVisualComponent implements OnInit, OnDestroy {
     if (target === null || root === null) return;
     const options: MutationObserverInit = {
       attributes: true,
-      attributeFilter: ["class", "style", "data-theme", "data-ds-dark-theme"],
+      attributeFilter: ['class', 'style', 'data-theme', 'data-ds-dark-theme'],
     };
     this.observer = new view.MutationObserver(() => this.sendTheme());
     this.observer.observe(target, options);

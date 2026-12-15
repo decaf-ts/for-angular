@@ -14,9 +14,15 @@ const route = '/builders/dashboard';
 async function loginAndNavigate(page: import('@playwright/test').Page) {
   await page.goto(baseUrl);
   await page.waitForTimeout(1500);
-  const user = page.locator('[id="username"] input').or(page.getByRole('textbox', { name: /user/i })).first();
+  const user = page
+    .locator('[id="username"] input')
+    .or(page.getByRole('textbox', { name: /user/i }))
+    .first();
   await user.fill('decaf');
-  const pass = page.locator('[id="password"] input').or(page.getByRole('textbox', { name: /password/i })).first();
+  const pass = page
+    .locator('[id="password"] input')
+    .or(page.getByRole('textbox', { name: /password/i }))
+    .first();
   await pass.fill('Passd123-');
   await page.getByRole('button', { name: /login/i }).click();
   await page.waitForTimeout(2000);
@@ -53,7 +59,10 @@ test.skip('delete confirmation removes a placed component', async ({ page }) => 
   await expect(page.locator('.ngx-dashboard__confirm-card')).toBeVisible();
 
   // Confirm and expect the placement to be removed.
-  await page.locator('.ngx-dashboard__confirm-card').getByRole('button', { name: /delete/i }).click();
+  await page
+    .locator('.ngx-dashboard__confirm-card')
+    .getByRole('button', { name: /delete/i })
+    .click();
   await expect(page.locator('.ngx-dashboard__tile')).toHaveCount(0);
 });
 

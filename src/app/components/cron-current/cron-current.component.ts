@@ -15,7 +15,9 @@ import { appCronCurrentTheme } from './theme';
   selector: 'app-cron-current',
   standalone: true,
   imports: [TranslatePipe],
-  template: `<p [class]="theme.line">{{ labelKey() | translate }} <code>{{ cron() }}</code></p>`,
+  template: `<p [class]="theme.line">
+    {{ labelKey() | translate }} <code>{{ cron() }}</code>
+  </p>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AppCronCurrentComponent extends DcfBaseDirective {

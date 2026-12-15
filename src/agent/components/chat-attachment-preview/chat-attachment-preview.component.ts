@@ -3,8 +3,28 @@
  * @description Preview strip for staged chat attachments.
  */
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, effect, inject, input, model, output, signal, untracked } from '@angular/core';
-import { AngularEngineKeys, DcfButtonComponent, DcfTranslatePipe, Dynamic, generateRandomValue, NgxMediaService } from '@decaf-ts/for-angular';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  computed,
+  effect,
+  inject,
+  input,
+  model,
+  output,
+  signal,
+  untracked,
+} from '@angular/core';
+import {
+  AngularEngineKeys,
+  DcfButtonComponent,
+  DcfTranslatePipe,
+  Dynamic,
+  generateRandomValue,
+  NgxMediaService,
+} from '@decaf-ts/for-angular';
 import type { IDecafComponent } from '@decaf-ts/for-angular';
 import type { AgentChatStagedAttachment } from '../../types';
 import { DcfChatIconComponent } from '../chat-icon/chat-icon.component';
@@ -142,10 +162,13 @@ export class DcfChatAttachmentPreviewComponent implements IDecafComponent {
     const file = attachment.file;
     if (!file || typeof file.text !== 'function') return;
     this.pendingReads.add(attachment.id);
-    void file.text().then((text) => {
-      this.pendingReads.delete(attachment.id);
-      this.textPreviews.update((current) => ({ ...current, [attachment.id]: text }));
-    }).catch(() => this.pendingReads.delete(attachment.id));
+    void file
+      .text()
+      .then((text) => {
+        this.pendingReads.delete(attachment.id);
+        this.textPreviews.update((current) => ({ ...current, [attachment.id]: text }));
+      })
+      .catch(() => this.pendingReads.delete(attachment.id));
   }
 }
 
@@ -155,7 +178,12 @@ function isImageMime(mime: string): boolean {
 
 function isTextMime(mime: string): boolean {
   const normalized = (mime || '').toLowerCase();
-  return normalized.startsWith('text/') || normalized === 'application/json' || normalized === 'application/xml' || normalized === 'application/javascript';
+  return (
+    normalized.startsWith('text/') ||
+    normalized === 'application/json' ||
+    normalized === 'application/xml' ||
+    normalized === 'application/javascript'
+  );
 }
 
 function truncate(text: string, max: number): string {

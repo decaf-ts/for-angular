@@ -8,8 +8,22 @@ const meta: Meta<DcfChatThinkingMessageComponent> = {
   title: 'Components/Agent/Thinking Message',
   component: DcfChatThinkingMessageComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
-    argTypes: { lines: { control: { type: 'range', min: 1, max: 6, step: 1 } }, label: { control: 'text' }, avatarIcon: { control: 'text' } },
-    args: { label: null, lines: 2, animated: true, showAvatar: true, avatarIcon: 'bot', className: '', locale: '', refreshing: false, enableDarkMode: true },
+    argTypes: {
+      lines: { control: { type: 'range', min: 1, max: 6, step: 1 } },
+      label: { control: 'text' },
+      avatarIcon: { control: 'text' },
+    },
+    args: {
+      label: null,
+      lines: 2,
+      animated: true,
+      showAvatar: true,
+      avatarIcon: 'bot',
+      className: '',
+      locale: '',
+      refreshing: false,
+      enableDarkMode: true,
+    },
   }),
 };
 export default meta;
@@ -22,5 +36,9 @@ export const labelled: Story = { args: { label: 'Searching the knowledge base…
 export const reducedMotion: Story = { args: { animated: false, avatarIcon: 'loader' } };
 export const DarkMode: Story = {
   name: 'Dark mode',
-  render: () => darkModeTemplate('<ngx-decaf-chat-thinking-message label="Searching the knowledge base…"></ngx-decaf-chat-thinking-message>', 'Agent Thinking Message Theme Colors'),
+  render: () =>
+    darkModeTemplate(
+      '<ngx-decaf-chat-thinking-message label="Searching the knowledge base…"></ngx-decaf-chat-thinking-message>',
+      'Agent Thinking Message Theme Colors'
+    ),
 };

@@ -190,8 +190,20 @@ class DuplicateFieldNamesHostComponent {
   standalone: true,
   imports: [DcfCrudFieldComponent],
   template: `
-    <ngx-decaf-crud-field name="shared" label="One" type="text" helperText="Hint one" [formControl]="controls['shared']" />
-    <ngx-decaf-crud-field name="shared" label="Two" type="text" helperText="Hint two" [formControl]="controls['shared']" />
+    <ngx-decaf-crud-field
+      name="shared"
+      label="One"
+      type="text"
+      helperText="Hint one"
+      [formControl]="controls['shared']"
+    />
+    <ngx-decaf-crud-field
+      name="shared"
+      label="Two"
+      type="text"
+      helperText="Hint two"
+      [formControl]="controls['shared']"
+    />
     <ngx-decaf-crud-field
       name="shared-select"
       label="One"
@@ -238,8 +250,20 @@ class DuplicateFieldNamesHostComponent {
       helperText="Hint two"
       [formControl]="controls['shared-check']"
     />
-    <ngx-decaf-crud-field name="shared-file" label="One" type="file" helperText="Hint one" [formControl]="controls['shared-file']" />
-    <ngx-decaf-crud-field name="shared-file" label="Two" type="file" helperText="Hint two" [formControl]="controls['shared-file']" />
+    <ngx-decaf-crud-field
+      name="shared-file"
+      label="One"
+      type="file"
+      helperText="Hint one"
+      [formControl]="controls['shared-file']"
+    />
+    <ngx-decaf-crud-field
+      name="shared-file"
+      label="Two"
+      type="file"
+      helperText="Hint two"
+      [formControl]="controls['shared-file']"
+    />
   `,
 })
 class WrappedDuplicateFieldNamesHostComponent {

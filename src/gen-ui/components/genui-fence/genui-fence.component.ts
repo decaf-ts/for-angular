@@ -1,9 +1,14 @@
-import { Component, computed, effect, inject, input, output } from "@angular/core";
-import { splitGenuiFences } from "../../fence";
-import { GenuiI18nService } from "../../i18n/genui-i18n";
-import { GenuiPanelService } from "../../genui-panel.service";
-import { EMPTY_GENUI_CONTEXT, type GenuiActionRequest, type GenuiOpenLinkEvent, type GenuiRenderContext } from "../../render-context";
-import { GenuiBlockComponent } from "../genui-block/genui-block.component";
+import { Component, computed, effect, inject, input, output } from '@angular/core';
+import { splitGenuiFences } from '../../fence';
+import { GenuiI18nService } from '../../i18n/genui-i18n';
+import { GenuiPanelService } from '../../genui-panel.service';
+import {
+  EMPTY_GENUI_CONTEXT,
+  type GenuiActionRequest,
+  type GenuiOpenLinkEvent,
+  type GenuiRenderContext,
+} from '../../render-context';
+import { GenuiBlockComponent } from '../genui-block/genui-block.component';
 
 /**
  * @description Renders assistant markdown, expanding embedded GenUI fences
@@ -19,9 +24,9 @@ import { GenuiBlockComponent } from "../genui-block/genui-block.component";
  * ```
  */
 @Component({
-  selector: "ngx-decaf-genui-fence",
-  templateUrl: "./genui-fence.component.html",
-  styleUrls: ["./genui-fence.component.scss"],
+  selector: 'ngx-decaf-genui-fence',
+  templateUrl: './genui-fence.component.html',
+  styleUrls: ['./genui-fence.component.scss'],
   imports: [GenuiBlockComponent],
   standalone: true,
 })
@@ -31,7 +36,7 @@ export class GenuiFenceComponent {
   private readonly published = new Set<string>();
 
   /** @description Localized hint shown for panel-routed fences. */
-  readonly panelHint = this.i18n.t("block.panelFallback");
+  readonly panelHint = this.i18n.t('block.panelFallback');
 
   /** @description Assistant message text containing zero or more GenUI fences. */
   readonly text = input.required<string>();
@@ -50,8 +55,8 @@ export class GenuiFenceComponent {
     effect(() => {
       const context = this.context();
       for (const segment of this.segments()) {
-        if (segment.kind !== "genui" || segment.spec === null || segment.spec.panel !== true) continue;
-        const fingerprint = `${context.sessionId}:${segment.spec.append === true ? "append" : "replace"}:${JSON.stringify(segment.spec)}`;
+        if (segment.kind !== 'genui' || segment.spec === null || segment.spec.panel !== true) continue;
+        const fingerprint = `${context.sessionId}:${segment.spec.append === true ? 'append' : 'replace'}:${JSON.stringify(segment.spec)}`;
         if (this.published.has(fingerprint)) continue;
         this.published.add(fingerprint);
         this.panels.publish(context.sessionId, segment.spec);

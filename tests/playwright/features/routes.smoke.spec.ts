@@ -56,10 +56,7 @@ test.describe('all demo routes load', () => {
       const errors = recordErrors(page);
       await openRoute(page, route.path, route.ready);
       await expect(page.locator(route.ready).first()).toBeVisible();
-      expect(
-        errors,
-        `page errors on ${route.path}: ${errors.join('\n')}`
-      ).toEqual([]);
+      expect(errors, `page errors on ${route.path}: ${errors.join('\n')}`).toEqual([]);
     });
   }
 });

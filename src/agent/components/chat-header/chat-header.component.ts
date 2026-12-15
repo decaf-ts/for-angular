@@ -1,6 +1,24 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, input, model, output, untracked } from '@angular/core';
-import { AngularEngineKeys, DcfButtonComponent, DcfTranslatePipe, Dynamic, generateRandomValue, NgxMediaService } from '@decaf-ts/for-angular';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  computed,
+  effect,
+  inject,
+  input,
+  model,
+  output,
+  untracked,
+} from '@angular/core';
+import {
+  AngularEngineKeys,
+  DcfButtonComponent,
+  DcfTranslatePipe,
+  Dynamic,
+  generateRandomValue,
+  NgxMediaService,
+} from '@decaf-ts/for-angular';
 import type { IDecafComponent } from '@decaf-ts/for-angular';
 import { AgentTranslateFallbackPipe } from '../../i18n/agent-translate-fallback.pipe';
 import { chatHeaderTheme } from './theme';
@@ -9,9 +27,11 @@ import type { IChatHeaderTheme } from './theme';
 /** Chat header bar with title, namespace badges, and history, knowledge-base, and telemetry actions. */
 @Dynamic()
 @Component({
-  selector: 'ngx-decaf-chat-header', standalone: true,
+  selector: 'ngx-decaf-chat-header',
+  standalone: true,
   imports: [CommonModule, DcfButtonComponent, DcfTranslatePipe, AgentTranslateFallbackPipe],
-  templateUrl: './chat-header.component.html', styleUrl: './chat-header.component.scss',
+  templateUrl: './chat-header.component.html',
+  styleUrl: './chat-header.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DcfChatHeaderComponent implements IDecafComponent {
@@ -43,7 +63,13 @@ export class DcfChatHeaderComponent implements IDecafComponent {
       untracked(() => this.mediaService.toggleClass(this.host, AngularEngineKeys.DARK_PALETTE_CLASS, dark));
     });
   }
-  handleHistoryToggle(): void { this.historyToggle.emit(); }
-  handleKnowledgeBaseOpen(): void { this.knowledgeBaseOpen.emit(); }
-  handleTelemetryToggle(): void { this.telemetryToggle.emit(); }
+  handleHistoryToggle(): void {
+    this.historyToggle.emit();
+  }
+  handleKnowledgeBaseOpen(): void {
+    this.knowledgeBaseOpen.emit();
+  }
+  handleTelemetryToggle(): void {
+    this.telemetryToggle.emit();
+  }
 }

@@ -11,8 +11,10 @@ const meta: Meta<DcfChatArtifactDiffComponent> = {
   component: DcfChatArtifactDiffComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent]),
   argTypes: {
-    previous: { control: 'text' }, current: { control: 'text' },
-    mode: { control: 'select', options: ['side-by-side', 'inline', null] }, showToggle: { control: 'boolean' },
+    previous: { control: 'text' },
+    current: { control: 'text' },
+    mode: { control: 'select', options: ['side-by-side', 'inline', null] },
+    showToggle: { control: 'boolean' },
   },
   args: { previous: PREVIOUS, current: CURRENT, mode: null, showToggle: true },
 };
@@ -26,7 +28,9 @@ export const unchanged: Story = { args: { current: PREVIOUS } };
 export const longDocument: Story = {
   args: {
     previous: Array.from({ length: 12 }, (_, index) => `line ${index + 1}`).join('\n'),
-    current: Array.from({ length: 12 }, (_, index) => index === 5 ? 'line 6 (edited)' : `line ${index + 1}`).join('\n'),
+    current: Array.from({ length: 12 }, (_, index) => (index === 5 ? 'line 6 (edited)' : `line ${index + 1}`)).join(
+      '\n'
+    ),
   },
 };
 export const withoutToggle: Story = { args: { showToggle: false } };

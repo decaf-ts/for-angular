@@ -24,7 +24,7 @@
  * @type {string}
  * @category HarnessMemory
  */
-export const HARNESS_MEMORY_PLUGIN_ID = "memory";
+export const HARNESS_MEMORY_PLUGIN_ID = 'memory';
 
 /**
  * @description HTTP route prefix the memory plugin controller mounts at
@@ -32,7 +32,7 @@ export const HARNESS_MEMORY_PLUGIN_ID = "memory";
  * @type {string}
  * @category HarnessMemory
  */
-export const HARNESS_MEMORY_ROUTE = "memory";
+export const HARNESS_MEMORY_ROUTE = 'memory';
 
 /**
  * @description Skill catalogue route, relative to {@link HARNESS_MEMORY_ROUTE}
@@ -41,7 +41,7 @@ export const HARNESS_MEMORY_ROUTE = "memory";
  * @type {string}
  * @category HarnessMemory
  */
-export const HARNESS_MEMORY_SKILLS_PATH = "skills";
+export const HARNESS_MEMORY_SKILLS_PATH = 'skills';
 
 /**
  * @description Discovery-link route, relative to {@link HARNESS_MEMORY_ROUTE}
@@ -51,7 +51,7 @@ export const HARNESS_MEMORY_SKILLS_PATH = "skills";
  * @type {string}
  * @category HarnessMemory
  */
-export const HARNESS_MEMORY_LINKS_PATH = "skills/links";
+export const HARNESS_MEMORY_LINKS_PATH = 'skills/links';
 
 /**
  * @description Discovery-refresh route, relative to {@link HARNESS_MEMORY_ROUTE}
@@ -61,7 +61,7 @@ export const HARNESS_MEMORY_LINKS_PATH = "skills/links";
  * @type {string}
  * @category HarnessMemory
  */
-export const HARNESS_MEMORY_DISCOVER_PATH = "skills/discover";
+export const HARNESS_MEMORY_DISCOVER_PATH = 'skills/discover';
 
 /**
  * @description Skill-settings route, relative to {@link HARNESS_MEMORY_ROUTE}
@@ -71,7 +71,7 @@ export const HARNESS_MEMORY_DISCOVER_PATH = "skills/discover";
  * @type {string}
  * @category HarnessMemory
  */
-export const HARNESS_MEMORY_SETTINGS_PATH = "skills/settings";
+export const HARNESS_MEMORY_SETTINGS_PATH = 'skills/settings';
 
 /**
  * @description Rename-preview route suffix, relative to a skill id
@@ -79,7 +79,7 @@ export const HARNESS_MEMORY_SETTINGS_PATH = "skills/settings";
  * @type {string}
  * @category HarnessMemory
  */
-export const HARNESS_MEMORY_RENAME_PREVIEW_PATH = "rename/preview";
+export const HARNESS_MEMORY_RENAME_PREVIEW_PATH = 'rename/preview';
 
 /**
  * @description Rename-apply route suffix, relative to a skill id
@@ -87,7 +87,7 @@ export const HARNESS_MEMORY_RENAME_PREVIEW_PATH = "rename/preview";
  * @type {string}
  * @category HarnessMemory
  */
-export const HARNESS_MEMORY_RENAME_APPLY_PATH = "rename";
+export const HARNESS_MEMORY_RENAME_APPLY_PATH = 'rename';
 
 /**
  * @description Merge-preview route, relative to {@link HARNESS_MEMORY_ROUTE}
@@ -95,7 +95,7 @@ export const HARNESS_MEMORY_RENAME_APPLY_PATH = "rename";
  * @type {string}
  * @category HarnessMemory
  */
-export const HARNESS_MEMORY_MERGE_PREVIEW_PATH = "skills/merge/preview";
+export const HARNESS_MEMORY_MERGE_PREVIEW_PATH = 'skills/merge/preview';
 
 /**
  * @description Merge-apply route, relative to {@link HARNESS_MEMORY_ROUTE}
@@ -103,7 +103,7 @@ export const HARNESS_MEMORY_MERGE_PREVIEW_PATH = "skills/merge/preview";
  * @type {string}
  * @category HarnessMemory
  */
-export const HARNESS_MEMORY_MERGE_APPLY_PATH = "skills/merge";
+export const HARNESS_MEMORY_MERGE_APPLY_PATH = 'skills/merge';
 
 /**
  * @description History suffix, relative to a skill id
@@ -112,7 +112,7 @@ export const HARNESS_MEMORY_MERGE_APPLY_PATH = "skills/merge";
  * @type {string}
  * @category HarnessMemory
  */
-export const HARNESS_MEMORY_HISTORY_PATH = "history";
+export const HARNESS_MEMORY_HISTORY_PATH = 'history';
 
 /**
  * @description Undo suffix, relative to a ledger entry id
@@ -122,7 +122,7 @@ export const HARNESS_MEMORY_HISTORY_PATH = "history";
  * @type {string}
  * @category HarnessMemory
  */
-export const HARNESS_MEMORY_HISTORY_UNDO_PATH = "skills/history";
+export const HARNESS_MEMORY_HISTORY_UNDO_PATH = 'skills/history';
 
 /**
  * @description Valid kebab-case shape for a memory skill name
@@ -159,21 +159,16 @@ export const MEMORY_SKILL_ROOT_MAX = 2000;
  * @typedef {("project"|"cross-session")} HarnessMemorySkillLayer
  * @category HarnessMemory
  */
-export type HarnessMemorySkillLayer = "project" | "cross-session";
+export type HarnessMemorySkillLayer = 'project' | 'cross-session';
 
 /**
  * @description Catalogue source a skill is exposed under
  * @typedef {("project"|"user")} HarnessMemorySkillSource
  * @category HarnessMemory
  */
-export type HarnessMemorySkillSource = "project" | "user";
+export type HarnessMemorySkillSource = 'project' | 'user';
 
-export type HarnessMemorySkillRoot =
-  | "builtin"
-  | "custom"
-  | "project"
-  | "user"
-  | (string & {});
+export type HarnessMemorySkillRoot = 'builtin' | 'custom' | 'project' | 'user' | (string & {});
 
 /**
  * @description One memory-backed skill row rendered by the management surface
@@ -230,7 +225,7 @@ export interface HarnessMemoryDiscoveryLink {
  * @typedef {("rename"|"merge")} HarnessMemoryRewriteOp
  * @category HarnessMemory
  */
-export type HarnessMemoryRewriteOp = "rename" | "merge";
+export type HarnessMemoryRewriteOp = 'rename' | 'merge';
 
 /**
  * @description Input to a rename action
@@ -275,7 +270,7 @@ export interface HarnessMemoryLinkRewrite {
   /** `true` when `before` and `after` differ. */
   changed: boolean;
   /** Why the link was left unchanged, when it was. */
-  reason?: "unchanged" | "read-only";
+  reason?: 'unchanged' | 'read-only';
 }
 
 /**
@@ -443,11 +438,11 @@ export interface HarnessMemoryApplyRequest {
  * @category HarnessMemory
  */
 export function normalizeMemorySkillName(value: string): string {
-  return (value ?? "")
+  return (value ?? '')
     .toLowerCase()
     .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
 }
 
 /**
@@ -460,7 +455,7 @@ export function normalizeMemorySkillName(value: string): string {
  * @category HarnessMemory
  */
 export function isValidMemorySkillName(value: string): boolean {
-  if (typeof value !== "string") return false;
+  if (typeof value !== 'string') return false;
   if (value.length === 0 || value.length > MEMORY_SKILL_NAME_MAX) return false;
   return MEMORY_SKILL_NAME_PATTERN.test(value);
 }
@@ -478,14 +473,14 @@ export function isValidMemorySkillName(value: string): boolean {
  * @category HarnessMemory
  */
 export function isValidMemorySkillRoot(value: string): boolean {
-  if (typeof value !== "string") return false;
+  if (typeof value !== 'string') return false;
   const root = value.trim();
   if (root.length === 0 || root.length > MEMORY_SKILL_ROOT_MAX) return false;
-  if (root.includes("\0")) return false;
-  if (root === "~" || root.startsWith("~/") || root.startsWith("~\\")) {
+  if (root.includes('\0')) return false;
+  if (root === '~' || root.startsWith('~/') || root.startsWith('~\\')) {
     return true;
   }
-  if (root.startsWith("/")) return true;
+  if (root.startsWith('/')) return true;
   return /^[A-Za-z]:[\\/]/u.test(root) || /^\\\\[^\\]+\\[^\\]+/u.test(root);
 }
 
@@ -502,16 +497,12 @@ export function isValidMemorySkillRoot(value: string): boolean {
  * @function rewriteMemorySkillLink
  * @category HarnessMemory
  */
-export function rewriteMemorySkillLink(
-  path: string,
-  fromName: string,
-  toName: string
-): string {
+export function rewriteMemorySkillLink(path: string, fromName: string, toName: string): string {
   if (!path || !fromName || !toName || fromName === toName) return path;
-  const escaped = fromName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const memoryRef = new RegExp(`(memory://[^/]+/)${escaped}(?=$|[/?#])`, "u");
+  const escaped = fromName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const memoryRef = new RegExp(`(memory://[^/]+/)${escaped}(?=$|[/?#])`, 'u');
   if (memoryRef.test(path)) return path.replace(memoryRef, `$1${toName}`);
-  const fsPath = new RegExp(`(/skills/)${escaped}(?=$|[/\\\\])`, "u");
+  const fsPath = new RegExp(`(/skills/)${escaped}(?=$|[/\\\\])`, 'u');
   if (fsPath.test(path)) return path.replace(fsPath, `$1${toName}`);
   return path;
 }
@@ -538,9 +529,7 @@ export function computeMemoryLinkRewrites(
   return links.map((link) => {
     const matches = from.has(link.skill);
     const readOnly = !link.writable;
-    const after = matches && !readOnly
-      ? rewriteMemorySkillLink(link.path, link.skill, toName)
-      : link.path;
+    const after = matches && !readOnly ? rewriteMemorySkillLink(link.path, link.skill, toName) : link.path;
     const row: HarnessMemoryLinkRewrite = {
       linkId: link.id,
       from: link.skill,
@@ -550,7 +539,7 @@ export function computeMemoryLinkRewrites(
       changed: after !== link.path,
     };
     if (!row.changed) {
-      row.reason = readOnly ? "read-only" : "unchanged";
+      row.reason = readOnly ? 'read-only' : 'unchanged';
     }
     return row;
   });
@@ -563,15 +552,11 @@ export function computeMemoryLinkRewrites(
  * @function diffMemoryLinkRewrites
  * @category HarnessMemory
  */
-export function diffMemoryLinkRewrites(
-  rewrites: readonly HarnessMemoryLinkRewrite[]
-): HarnessMemoryLinkDiff {
+export function diffMemoryLinkRewrites(rewrites: readonly HarnessMemoryLinkRewrite[]): HarnessMemoryLinkDiff {
   return {
     changed: rewrites.filter((row) => row.changed),
-    unchanged: rewrites.filter(
-      (row) => !row.changed && row.reason !== "read-only"
-    ),
-    readOnly: rewrites.filter((row) => row.reason === "read-only"),
+    unchanged: rewrites.filter((row) => !row.changed && row.reason !== 'read-only'),
+    readOnly: rewrites.filter((row) => row.reason === 'read-only'),
   };
 }
 
@@ -587,15 +572,9 @@ function uniq(values: readonly string[]): string[] {
   return out;
 }
 
-function scopeSummary(
-  skills: readonly HarnessMemorySkillView[]
-): HarnessMemoryScopeSummary {
+function scopeSummary(skills: readonly HarnessMemorySkillView[]): HarnessMemoryScopeSummary {
   return {
-    inScope: uniq(
-      skills
-        .map((skill) => skill.scope ?? "")
-        .filter((scope) => scope.length > 0)
-    ),
+    inScope: uniq(skills.map((skill) => skill.scope ?? '').filter((scope) => scope.length > 0)),
     outOfScope: uniq(skills.flatMap((skill) => skill.outOfScope)),
   };
 }
@@ -622,14 +601,14 @@ export function buildMemoryRenamePreview(
   links: readonly HarnessMemoryDiscoveryLink[],
   settings?: HarnessMemorySkillSettings | null
 ): HarnessMemoryPreview {
-  if (!target) throw new Error("buildMemoryRenamePreview: target is required");
+  if (!target) throw new Error('buildMemoryRenamePreview: target is required');
   const blockedReasons: string[] = [];
-  const trimmed = (newName ?? "").trim();
-  if (!isValidMemorySkillName(trimmed)) blockedReasons.push("invalid-name");
-  else if (trimmed === target.name) blockedReasons.push("unchanged-name");
+  const trimmed = (newName ?? '').trim();
+  if (!isValidMemorySkillName(trimmed)) blockedReasons.push('invalid-name');
+  else if (trimmed === target.name) blockedReasons.push('unchanged-name');
   const rewrites = computeMemoryLinkRewrites(links, [target.name], trimmed);
   return {
-    op: "rename",
+    op: 'rename',
     target,
     sources: [],
     targetName: trimmed,
@@ -668,10 +647,10 @@ export function buildMemoryMergePreview(
   links: readonly HarnessMemoryDiscoveryLink[],
   settings?: HarnessMemorySkillSettings | null
 ): HarnessMemoryPreview {
-  if (!target) throw new Error("buildMemoryMergePreview: target is required");
+  if (!target) throw new Error('buildMemoryMergePreview: target is required');
   const distinct = sources.filter((skill) => skill.id !== target.id);
   const blockedReasons: string[] = [];
-  if (distinct.length === 0) blockedReasons.push("no-sources");
+  if (distinct.length === 0) blockedReasons.push('no-sources');
   const affected = [target, ...distinct];
   const scope = scopeSummary(affected);
   const rewrites = computeMemoryLinkRewrites(
@@ -679,13 +658,10 @@ export function buildMemoryMergePreview(
     distinct.map((skill) => skill.name),
     target.name
   );
-  const evalCaseCount = affected.reduce(
-    (sum, skill) => sum + (skill.evalCaseCount ?? 0),
-    0
-  );
+  const evalCaseCount = affected.reduce((sum, skill) => sum + (skill.evalCaseCount ?? 0), 0);
   const evolutionOptOut = affected.some((skill) => skill.evolutionDisabled);
   return {
-    op: "merge",
+    op: 'merge',
     target,
     sources: distinct,
     targetName: target.name,
@@ -695,8 +671,7 @@ export function buildMemoryMergePreview(
     evalCaseCount,
     evolutionOptOut,
     blockedReasons,
-    requiresScopeConfirmation:
-      scope.inScope.length > 0 || scope.outOfScope.length > 0,
+    requiresScopeConfirmation: scope.inScope.length > 0 || scope.outOfScope.length > 0,
     requiresEvalConfirmation: evalCaseCount > 0,
     requiresEvolutionConfirmation: evolutionOptOut,
     requiresRootConfirmation: isCustomMemorySkillRoot(target.root, settings),
@@ -715,9 +690,9 @@ export function isCustomMemorySkillRoot(
   root: HarnessMemorySkillRoot,
   settings?: HarnessMemorySkillSettings | null
 ): boolean {
-  if (root === "custom") return true;
+  if (root === 'custom') return true;
   const custom = settings?.customRoot;
-  return Boolean(custom) && typeof root === "string" && root === custom;
+  return Boolean(custom) && typeof root === 'string' && root === custom;
 }
 
 /**
@@ -737,21 +712,18 @@ export function memoryPreviewBlockers(
   confirmation: HarnessMemoryConfirmation
 ): string[] {
   const blockers: string[] = [];
-  if (preview.blockedReasons.length > 0) blockers.push("preview");
+  if (preview.blockedReasons.length > 0) blockers.push('preview');
   if (preview.requiresScopeConfirmation && !confirmation.scopeConfirmed) {
-    blockers.push("scope");
+    blockers.push('scope');
   }
   if (preview.requiresEvalConfirmation && !confirmation.evalConfirmed) {
-    blockers.push("eval");
+    blockers.push('eval');
   }
-  if (
-    preview.requiresEvolutionConfirmation &&
-    !confirmation.evolutionAcknowledged
-  ) {
-    blockers.push("evolution");
+  if (preview.requiresEvolutionConfirmation && !confirmation.evolutionAcknowledged) {
+    blockers.push('evolution');
   }
   if (preview.requiresRootConfirmation && !confirmation.rootVerified) {
-    blockers.push("root");
+    blockers.push('root');
   }
   return blockers;
 }
@@ -764,10 +736,7 @@ export function memoryPreviewBlockers(
  * @function canApplyMemoryPreview
  * @category HarnessMemory
  */
-export function canApplyMemoryPreview(
-  preview: HarnessMemoryPreview,
-  confirmation: HarnessMemoryConfirmation
-): boolean {
+export function canApplyMemoryPreview(preview: HarnessMemoryPreview, confirmation: HarnessMemoryConfirmation): boolean {
   return memoryPreviewBlockers(preview, confirmation).length === 0;
 }
 

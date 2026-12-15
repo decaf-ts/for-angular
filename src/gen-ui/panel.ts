@@ -1,9 +1,9 @@
-import type { GenuiSpec, GenuiTab } from "./types";
+import type { GenuiSpec, GenuiTab } from './types';
 
 function asTabs(spec: GenuiSpec): GenuiTab[] | null {
   if (spec.items.length !== 1) return null;
   const only = spec.items[0];
-  if (only?.type !== "tabs" || !Array.isArray((only as { tabs?: unknown }).tabs)) return null;
+  if (only?.type !== 'tabs' || !Array.isArray((only as { tabs?: unknown }).tabs)) return null;
   return (only as { tabs: GenuiTab[] }).tabs;
 }
 
@@ -41,7 +41,7 @@ export function mergePanelSpecs(prev: GenuiSpec | null, next: GenuiSpec): GenuiS
       if (existing !== undefined) existing.items.push(...tab.items);
       else merged.set(tab.label, { label: tab.label, items: [...tab.items] });
     }
-    return { ...base, items: [{ type: "tabs", tabs: [...merged.values()] }] };
+    return { ...base, items: [{ type: 'tabs', tabs: [...merged.values()] }] };
   }
   return { ...base, items: [...prev.items, ...next.items] };
 }

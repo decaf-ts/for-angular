@@ -8,15 +8,7 @@
  * @typedef {('qr_code' | 'data_matrix' | 'code_128' | 'code_39' | 'ean_13' | 'ean_8' | 'upc_a' | 'upc_e')} ScannerFormat
  * @memberOf module:scanner/scanner/theme
  */
-export type ScannerFormat =
-  | 'qr_code'
-  | 'data_matrix'
-  | 'code_128'
-  | 'code_39'
-  | 'ean_13'
-  | 'ean_8'
-  | 'upc_a'
-  | 'upc_e';
+export type ScannerFormat = 'qr_code' | 'data_matrix' | 'code_128' | 'code_39' | 'ean_13' | 'ean_8' | 'upc_a' | 'upc_e';
 
 /**
  * @description Result emitted by the scanner `scanned` output.
@@ -162,8 +154,7 @@ export const scannerTheme = {
     'dcf-scanner-status absolute inset-0 flex items-center justify-center bg-gray-900 text-white dark:bg-gray-950 dark:text-gray-100',
   spinner: 'h-8 w-8',
   srOnly: 'sr-only',
-  dialog:
-    'dcf-scanner-dialog flex flex-col gap-4 bg-white p-6 text-gray-900 dark:bg-gray-900 dark:text-gray-100',
+  dialog: 'dcf-scanner-dialog flex flex-col gap-4 bg-white p-6 text-gray-900 dark:bg-gray-900 dark:text-gray-100',
   dialogTitle: 'text-lg font-semibold text-gray-900 dark:text-white',
   dialogText: 'text-sm text-gray-600 dark:text-gray-300',
   dialogActions: 'flex flex-wrap justify-end gap-2',

@@ -1,11 +1,5 @@
 import { test, expect } from '@playwright/test';
-import {
-  gotoGraph,
-  getNodePorts,
-  getNodeArticle,
-  getAllNodeIds,
-  openNodeEditor,
-} from './helpers';
+import { gotoGraph, getNodePorts, getNodeArticle, getAllNodeIds, openNodeEditor } from './helpers';
 
 const BOUNDARY_NODES = [
   { id: 'input-count', title: 'count' },
@@ -33,8 +27,8 @@ for (const node of BOUNDARY_NODES) {
 
     test('value port is connected to downstream node', async ({ page }) => {
       const article = getNodeArticle(page, node.id);
-      const connected = await article.locator('div.graph-badge__port--out').evaluateAll(els => {
-        const el = els.find(e => e.querySelector('[data-port-id="value"]'));
+      const connected = await article.locator('div.graph-badge__port--out').evaluateAll((els) => {
+        const el = els.find((e) => e.querySelector('[data-port-id="value"]'));
         return el ? el.classList.contains('graph-badge__port--connected') : false;
       });
       expect(connected).toBe(true);
@@ -86,7 +80,7 @@ test.describe('Boundary Input Nodes — collective behaviour', () => {
   test('boundary nodes use the graph-badge class, not graph-node', async ({ page }) => {
     for (const id of ['input-count', 'input-text']) {
       const article = getNodeArticle(page, id);
-      const className = await article.evaluate(el => el.className);
+      const className = await article.evaluate((el) => el.className);
       expect(className).toContain('graph-badge');
       expect(className).not.toContain('graph-node');
     }
@@ -99,30 +93,20 @@ test.describe('Boundary Input Nodes — collective behaviour', () => {
     await openNodeEditor(page, 'input-count');
     const inspection = page.locator('.graph-node-inspection');
     await expect(inspection).toBeVisible({ timeout: 10_000 });
-    await expect(inspection.locator('.graph-node-inspection__identity')).toContainText(
-      'Count'
-    );
+    await expect(inspection.locator('.graph-node-inspection__identity')).toContainText('Count');
     // CENTER pane: the editable workflow-input form (never the edit modal).
     const crud = inspection.locator('.graph-node-inspection__pane--crud');
     await expect(crud.locator('app-graph-workflow-input-editor')).toBeVisible();
-    await expect(
-      crud.locator('.graph-workflow-input-editor__control')
-    ).toBeVisible();
+    await expect(crud.locator('.graph-workflow-input-editor__control')).toBeVisible();
     await expect(page.locator('ion-modal')).toBeHidden();
   });
 
-  test('workflow-output boundary double-click renders its value read-only (D3)', async ({
-    page,
-  }) => {
+  test('workflow-output boundary double-click renders its value read-only (D3)', async ({ page }) => {
     await openNodeEditor(page, 'output-result');
     const inspection = page.locator('.graph-node-inspection');
     await expect(inspection).toBeVisible({ timeout: 10_000 });
     const crud = inspection.locator('.graph-node-inspection__pane--crud');
-    await expect(
-      crud.locator('.graph-workflow-input-editor__field--readonly')
-    ).toBeVisible();
-    await expect(
-      crud.locator('.graph-workflow-input-editor__control')
-    ).toHaveCount(0);
+    await expect(crud.locator('.graph-workflow-input-editor__field--readonly')).toBeVisible();
+    await expect(crud.locator('.graph-workflow-input-editor__control')).toHaveCount(0);
   });
 });

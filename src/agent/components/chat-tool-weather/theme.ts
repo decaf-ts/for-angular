@@ -26,8 +26,10 @@ export const chatToolWeatherTheme = {
   location: 'dcf-chat-tool-weather__location text-sm font-semibold text-gray-900 dark:text-white',
   condition: 'dcf-chat-tool-weather__condition text-sm text-gray-500 dark:text-gray-400',
   loading: 'dcf-chat-tool-weather__loading flex items-center gap-2 py-2 text-sm text-gray-500 dark:text-gray-400',
-  error: 'dcf-chat-tool-weather__error my-2 rounded-lg border border-danger bg-danger-tint/20 p-2 text-sm text-danger-shade dark:text-danger-tint',
-  temperatures: 'dcf-chat-tool-weather__temperatures mt-3 flex items-center gap-5 border-t border-gray-200 pt-2 dark:border-gray-700',
+  error:
+    'dcf-chat-tool-weather__error my-2 rounded-lg border border-danger bg-danger-tint/20 p-2 text-sm text-danger-shade dark:text-danger-tint',
+  temperatures:
+    'dcf-chat-tool-weather__temperatures mt-3 flex items-center gap-5 border-t border-gray-200 pt-2 dark:border-gray-700',
   temperature: 'dcf-chat-tool-weather__temperature flex flex-1 flex-col text-xs text-gray-500 dark:text-gray-400',
   day: 'dcf-chat-tool-weather__day',
   night: 'dcf-chat-tool-weather__night',

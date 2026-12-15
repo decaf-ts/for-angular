@@ -67,7 +67,7 @@ describe('storybook schematic', () => {
     // canonical: theme toggle in imports and the closing Dark mode story
     expect(content).toContain('DcfThemeToggleButtonComponent');
     expect(content).toContain('darkModeTemplate');
-    expect(content).toContain("export const DarkMode: Story");
+    expect(content).toContain('export const DarkMode: Story');
     expect(content).toContain("name: 'Dark mode'");
     expect(content).toContain("'Button Theme Colors'");
     // canonical: projected label on the Default render (not a bare `{}` default)

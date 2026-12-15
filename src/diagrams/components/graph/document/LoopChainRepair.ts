@@ -13,10 +13,7 @@ import type {
   GraphNodeInstance,
   GraphWorkflowDocument,
 } from '@decaf-ts/as-graph/shared';
-import {
-  GRAPH_LOOP_PARENT_METADATA_KEY,
-  graphFlattenLoopBodies,
-} from '@decaf-ts/as-graph/shared';
+import { GRAPH_LOOP_PARENT_METADATA_KEY, graphFlattenLoopBodies } from '@decaf-ts/as-graph/shared';
 import type { GraphDocumentCommand } from './GraphDocumentCommands';
 import { isGraphNodeGhost } from './GraphDocumentMutation';
 
@@ -40,10 +37,7 @@ export function isGraphLoopKind(kind: string | undefined): boolean {
 }
 
 /** The body-entry port of a loop node in the document (`item` when unknown). */
-export function graphLoopEntryPortOf(
-  document: GraphWorkflowDocument,
-  loopId: string
-): string {
+export function graphLoopEntryPortOf(document: GraphWorkflowDocument, loopId: string): string {
   const kind = document.nodes.find((node) => node.id === loopId)?.kind;
   return (kind && GRAPH_LOOP_ENTRY_PORTS[kind]) || GRAPH_LOOP_ITEM_PORT;
 }
@@ -83,9 +77,7 @@ function endpointPairKey(edge: Pick<GraphEdgeInstance, 'source' | 'target'>): st
 
 /** Foreach loop ids present in the document. */
 export function graphForeachLoopIdsOf(document: GraphWorkflowDocument): string[] {
-  return document.nodes
-    .filter((node) => isGraphLoopKind(node.kind))
-    .map((node) => node.id);
+  return document.nodes.filter((node) => isGraphLoopKind(node.kind)).map((node) => node.id);
 }
 
 /**
@@ -102,20 +94,15 @@ export function graphLoopBodyOrderOf(
   loopId: string,
   outputPortHints?: ReadonlyMap<string, string>
 ): GraphLoopBodyStep[] {
-  const nodes = new Map<string, GraphNodeInstance>(
-    document.nodes.map((node) => [node.id, node])
-  );
+  const nodes = new Map<string, GraphNodeInstance>(document.nodes.map((node) => [node.id, node]));
   const isBodyNode = (nodeId: string | undefined): nodeId is string => {
     if (!nodeId) return false;
     const node = nodes.get(nodeId);
     return !!node && !isGraphNodeGhost(node);
   };
-  const isChainEdge = (edge: GraphEdgeInstance): boolean =>
-    edge.metadata?.['mandatory'] === true;
+  const isChainEdge = (edge: GraphEdgeInstance): boolean => edge.metadata?.['mandatory'] === true;
   const outgoing = (nodeId: string): GraphEdgeInstance[] =>
-    document.edges.filter(
-      (edge) => endpointNodeId(edge.source) === nodeId && isChainEdge(edge)
-    );
+    document.edges.filter((edge) => endpointNodeId(edge.source) === nodeId && isChainEdge(edge));
 
   const first = document.edges.find(
     (edge) =>
@@ -138,10 +125,7 @@ export function graphLoopBodyOrderOf(
       if (targetId === loopId) return endpointPort(edge.target) === GRAPH_LOOP_CONNECTION_PORT;
       return isBodyNode(targetId) && !visited.has(targetId);
     });
-    const outputPort =
-      (next ? endpointPort(next.source) : undefined) ??
-      outputPortHints?.get(currentId) ??
-      'result';
+    const outputPort = (next ? endpointPort(next.source) : undefined) ?? outputPortHints?.get(currentId) ?? 'result';
     steps.push({ nodeId: currentId, inputPort, outputPort });
     if (!next) break;
     const targetId = endpointNodeId(next.target);
@@ -190,32 +174,14 @@ function desiredChainEdges(
   if (!steps.length) return [];
   const edges: GraphEdgeInstance[] = [];
   const first = steps[0];
-  edges.push(
-    chainEdge(loopId, entryPort, first.nodeId, first.inputPort, entryPort)
-  );
+  edges.push(chainEdge(loopId, entryPort, first.nodeId, first.inputPort, entryPort));
   for (let index = 1; index < steps.length; index += 1) {
     const previous = steps[index - 1];
     const current = steps[index];
-    edges.push(
-      chainEdge(
-        previous.nodeId,
-        previous.outputPort,
-        current.nodeId,
-        current.inputPort,
-        current.inputPort
-      )
-    );
+    edges.push(chainEdge(previous.nodeId, previous.outputPort, current.nodeId, current.inputPort, current.inputPort));
   }
   const last = steps[steps.length - 1];
-  edges.push(
-    chainEdge(
-      last.nodeId,
-      last.outputPort,
-      loopId,
-      GRAPH_LOOP_CONNECTION_PORT,
-      GRAPH_LOOP_CONNECTION_PORT
-    )
-  );
+  edges.push(chainEdge(last.nodeId, last.outputPort, loopId, GRAPH_LOOP_CONNECTION_PORT, GRAPH_LOOP_CONNECTION_PORT));
   return edges;
 }
 
@@ -274,7 +240,6 @@ export function graphLoopChainCommandsFor(
   return commands;
 }
 
-
 /**
  * Draws every persisted nested loop body (`node.loop.body`) on the canvas.
  *
@@ -312,9 +277,7 @@ export function graphDrawLoopBodies(document: GraphWorkflowDocument): GraphWorkf
       if (touchesSource) outgoing.set(sourceId as string, (outgoing.get(sourceId as string) ?? 0) + 1);
     }
     const linear =
-      entries === 1 &&
-      exits === 1 &&
-      [...members].every((id) => incoming.get(id) === 1 && outgoing.get(id) === 1);
+      entries === 1 && exits === 1 && [...members].every((id) => incoming.get(id) === 1 && outgoing.get(id) === 1);
     if (linear) linearLoops.add(loopId);
   }
   if (!linearLoops.size) return flat;
@@ -323,10 +286,7 @@ export function graphDrawLoopBodies(document: GraphWorkflowDocument): GraphWorkf
     edges: flat.edges.map((edge) => {
       const sourceId = endpointNodeId(edge.source);
       const targetId = endpointNodeId(edge.target);
-      const loopId =
-        (sourceId && loopOf.get(sourceId)) ||
-        (targetId && loopOf.get(targetId)) ||
-        undefined;
+      const loopId = (sourceId && loopOf.get(sourceId)) || (targetId && loopOf.get(targetId)) || undefined;
       if (!loopId || !linearLoops.has(loopId)) return edge;
       return { ...edge, metadata: { ...(edge.metadata ?? {}), mandatory: true } };
     }),

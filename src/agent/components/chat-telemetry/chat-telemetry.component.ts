@@ -1,9 +1,28 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, input, linkedSignal, model, output, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  computed,
+  effect,
+  inject,
+  input,
+  linkedSignal,
+  model,
+  output,
+  untracked,
+} from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { AngularEngineKeys, DcfButtonComponent, DcfEmptyStateComponent, DcfIconComponent, Dynamic, NgxMediaService } from '@decaf-ts/for-angular';
+import {
+  AngularEngineKeys,
+  DcfButtonComponent,
+  DcfEmptyStateComponent,
+  DcfIconComponent,
+  Dynamic,
+  NgxMediaService,
+} from '@decaf-ts/for-angular';
 import type { IDecafComponent } from '@decaf-ts/for-angular';
-import { DcfChatIconComponent } from "../chat-icon/chat-icon.component";
+import { DcfChatIconComponent } from '../chat-icon/chat-icon.component';
 import type { AgentChatRoundtripTelemetry } from '../../types';
 import { chatTelemetryTheme } from './theme';
 
@@ -12,9 +31,18 @@ let chatTelemetrySequence = 0;
 /** Collapsible telemetry strip: per-roundtrip duration, token counts, function/trace ids, and runtime context for the chat conversation. */
 @Dynamic()
 @Component({
-  selector: 'ngx-decaf-chat-telemetry', standalone: true,
-  imports: [CommonModule, DcfChatIconComponent, DcfButtonComponent, DcfEmptyStateComponent, DcfIconComponent, TranslatePipe],
-  templateUrl: './chat-telemetry.component.html', styleUrl: './chat-telemetry.component.scss',
+  selector: 'ngx-decaf-chat-telemetry',
+  standalone: true,
+  imports: [
+    CommonModule,
+    DcfChatIconComponent,
+    DcfButtonComponent,
+    DcfEmptyStateComponent,
+    DcfIconComponent,
+    TranslatePipe,
+  ],
+  templateUrl: './chat-telemetry.component.html',
+  styleUrl: './chat-telemetry.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DcfChatTelemetryComponent implements IDecafComponent {
@@ -31,7 +59,11 @@ export class DcfChatTelemetryComponent implements IDecafComponent {
   /** Emits every expanded/collapsed transition. */
   // eslint-disable-next-line @angular-eslint/no-output-native -- Public event name is already in use.
   readonly toggle = output<boolean>();
-  readonly className = input(''); readonly uid = input(''); readonly locale = model(''); readonly refreshing = model(false); readonly enableDarkMode = input(true);
+  readonly className = input('');
+  readonly uid = input('');
+  readonly locale = model('');
+  readonly refreshing = model(false);
+  readonly enableDarkMode = input(true);
 
   /** Stable id linking the trigger to the collapsible content. */
   readonly contentId = computed(() => `${this.uid() || `dcf-chat-telemetry-${chatTelemetrySequence}`}--details`);
@@ -66,7 +98,7 @@ export class DcfChatTelemetryComponent implements IDecafComponent {
     unitKey: string;
     unitFallback: string;
   } | null {
-    if (typeof row.durationMs === "number") {
+    if (typeof row.durationMs === 'number') {
       return formatDuration(row.durationMs);
     }
     if (!row.startedAt || !row.finishedAt) return null;
@@ -90,7 +122,7 @@ export class DcfChatTelemetryComponent implements IDecafComponent {
 
   /** Serializes runtime context for display. */
   contextText(value: unknown): string {
-    if (typeof value === "string") return value;
+    if (typeof value === 'string') return value;
     try {
       return JSON.stringify(value, null, 2) ?? String(value);
     } catch {
@@ -113,12 +145,12 @@ function formatDuration(durationMs: number): {
     return {
       value: `${Math.round(durationMs)}`,
       unitKey: 'component.agent.chat_telemetry.milliseconds_short',
-      unitFallback: "ms",
+      unitFallback: 'ms',
     };
   }
   return {
     value: `${(durationMs / 1000).toFixed(1)}`,
     unitKey: 'component.agent.chat_telemetry.seconds_short',
-    unitFallback: "s",
+    unitFallback: 's',
   };
 }

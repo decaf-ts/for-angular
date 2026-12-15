@@ -23,8 +23,20 @@ function fakeHost(): Record<string, unknown> {
     calendarEvents: writable<readonly CalendarEvent[]>([]),
     year: writable(2026),
     month: writable(11),
-    dateSelectedEvent: new Subject<{ date: string; previousDate: string | null; year: number; month: number; day: number }>(),
-    monthNavigate: new Subject<{ year: number; month: number; direction: string; previousYear: number; previousMonth: number }>(),
+    dateSelectedEvent: new Subject<{
+      date: string;
+      previousDate: string | null;
+      year: number;
+      month: number;
+      day: number;
+    }>(),
+    monthNavigate: new Subject<{
+      year: number;
+      month: number;
+      direction: string;
+      previousYear: number;
+      previousMonth: number;
+    }>(),
   };
 }
 
@@ -114,7 +126,15 @@ describe('CalendarHandler', () => {
     expect(badgeContent(date)).toBe('2026-11-25');
     expect(badgeContent(status)).toBe('Selected 2026-11-25');
 
-    (host['monthNavigate'] as Subject<{ year: number; month: number; direction: string; previousYear: number; previousMonth: number }>).next({
+    (
+      host['monthNavigate'] as Subject<{
+        year: number;
+        month: number;
+        direction: string;
+        previousYear: number;
+        previousMonth: number;
+      }>
+    ).next({
       year: 2026,
       month: 12,
       direction: 'next',
@@ -130,8 +150,14 @@ describe('CalendarHandler', () => {
     void handler.handleClick.call(host, host, new Event('click'), 'reset');
     const selection = { date: '2026-11-25', previousDate: null, year: 2026, month: 11, day: 25 };
     (host['dateSelectedEvent'] as Subject<typeof selection>).next(selection);
-    (title['inputEvent'] as Subject<{ value: unknown; event: Event }>).next({ value: 'Invoice run', event: new Event('input') });
-    (select['changeEvent'] as Subject<{ value: unknown; event: Event }>).next({ value: '#dc2626', event: new Event('change') });
+    (title['inputEvent'] as Subject<{ value: unknown; event: Event }>).next({
+      value: 'Invoice run',
+      event: new Event('input'),
+    });
+    (select['changeEvent'] as Subject<{ value: unknown; event: Event }>).next({
+      value: '#dc2626',
+      event: new Event('change'),
+    });
 
     void handler.handleClick.call(host, host, new Event('click'), 'addEvent');
     const events = (host['calendarEvents'] as { get: () => CalendarEvent[] }).get();
@@ -143,7 +169,10 @@ describe('CalendarHandler', () => {
     expect((title['value'] as { get: () => unknown }).get()).toBe('');
 
     // Empty titles are ignored (no second event).
-    (title['inputEvent'] as Subject<{ value: unknown; event: Event }>).next({ value: '   ', event: new Event('input') });
+    (title['inputEvent'] as Subject<{ value: unknown; event: Event }>).next({
+      value: '   ',
+      event: new Event('input'),
+    });
     void handler.handleClick.call(host, host, new Event('click'), 'addEvent');
     expect((host['calendarEvents'] as { get: () => CalendarEvent[] }).get().length).toBe(events.length);
   });
@@ -152,12 +181,17 @@ describe('CalendarHandler', () => {
     void handler.handleClick.call(host, host, new Event('click'), 'reset');
     const selection = { date: '2026-11-25', previousDate: null, year: 2026, month: 11, day: 25 };
     (host['dateSelectedEvent'] as Subject<typeof selection>).next(selection);
-    (title['inputEvent'] as Subject<{ value: unknown; event: Event }>).next({ value: 'Solo', event: new Event('input') });
+    (title['inputEvent'] as Subject<{ value: unknown; event: Event }>).next({
+      value: 'Solo',
+      event: new Event('input'),
+    });
     void handler.handleClick.call(host, host, new Event('click'), 'addEvent');
     expect((host['calendarEvents'] as { get: () => CalendarEvent[] }).get().length).toBe(5);
 
     void handler.handleClick.call(host, host, new Event('click'), 'clearDateEvents');
-    expect((host['calendarEvents'] as { get: () => CalendarEvent[] }).get().every((event) => event.date !== '2026-11-25')).toBe(true);
+    expect(
+      (host['calendarEvents'] as { get: () => CalendarEvent[] }).get().every((event) => event.date !== '2026-11-25')
+    ).toBe(true);
     expect(badgeContent(count)).toBe('0 events on this date');
   });
 

@@ -9,19 +9,19 @@
  * @link {@link slotThemeAttributes}
  */
 
-import type { SlotScope } from "./contract";
+import type { SlotScope } from './contract';
 
 /**
  * @description DOM attribute carrying an entry's isolation scope.
  * @type {string}
  */
-export const SLOT_SCOPE_ATTRIBUTE = "data-decaf-slot-scope";
+export const SLOT_SCOPE_ATTRIBUTE = 'data-decaf-slot-scope';
 
 /**
  * @description DOM attribute carrying an entry's isolation theme.
  * @type {string}
  */
-export const SLOT_THEME_ATTRIBUTE = "data-decaf-slot-theme";
+export const SLOT_THEME_ATTRIBUTE = 'data-decaf-slot-theme';
 
 /**
  * @description Normalized `{ scope, theme }` pair.
@@ -42,13 +42,10 @@ export interface SlotThemeScope {
  * @return {SlotThemeScope} the normalized pair.
  * @function slotThemeScope
  */
-export function slotThemeScope(
-  scope?: SlotScope,
-  theme?: string
-): SlotThemeScope {
+export function slotThemeScope(scope?: SlotScope, theme?: string): SlotThemeScope {
   return {
-    scope: scope ?? "root",
-    theme: theme && theme.length > 0 ? theme : "default",
+    scope: scope ?? 'root',
+    theme: theme && theme.length > 0 ? theme : 'default',
   };
 }
 
@@ -81,10 +78,7 @@ export function slotThemesMatch(
   rightScope?: SlotScope,
   rightTheme?: string
 ): boolean {
-  return (
-    slotThemeToken(leftScope, leftTheme) ===
-    slotThemeToken(rightScope, rightTheme)
-  );
+  return slotThemeToken(leftScope, leftTheme) === slotThemeToken(rightScope, rightTheme);
 }
 
 /**
@@ -97,10 +91,7 @@ export function slotThemesMatch(
  * @return {Record<string, string>} attribute map.
  * @function slotThemeAttributes
  */
-export function slotThemeAttributes(
-  scope?: SlotScope,
-  theme?: string
-): Record<string, string> {
+export function slotThemeAttributes(scope?: SlotScope, theme?: string): Record<string, string> {
   const normalized = slotThemeScope(scope, theme);
   return {
     [SLOT_SCOPE_ATTRIBUTE]: normalized.scope,

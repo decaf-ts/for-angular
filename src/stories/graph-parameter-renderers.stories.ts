@@ -5,10 +5,7 @@
  */
 import { CommonModule, NgComponentOutlet } from '@angular/common';
 import { Component, Input, Type } from '@angular/core';
-import type {
-  GraphJsonValue,
-  GraphParameterDefinition,
-} from '@decaf-ts/as-graph/shared';
+import type { GraphJsonValue, GraphParameterDefinition } from '@decaf-ts/as-graph/shared';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { GraphBooleanParameterComponent } from '@decaf-ts/for-angular/diagrams';
 import { GraphCodeParameterComponent } from '@decaf-ts/for-angular/diagrams';
@@ -42,10 +39,7 @@ const CONTEXT: GraphParameterFormContext = {
   imports: [CommonModule, NgComponentOutlet],
   template: `
     <div style="max-width: 440px">
-      <ng-container
-        [ngComponentOutlet]="renderer"
-        [ngComponentOutletInputs]="inputs"
-      />
+      <ng-container [ngComponentOutlet]="renderer" [ngComponentOutletInputs]="inputs" />
     </div>
   `,
 })
@@ -280,21 +274,39 @@ export const credentialEmpty: Story = {
 export const noticeInfo: Story = {
   args: {
     renderer: GraphNoticeParameterComponent,
-    parameter: { id: 'hint', label: 'Hint', type: 'notice', noticeVariant: 'info', noticeContent: 'Uses the workspace default credentials.' },
+    parameter: {
+      id: 'hint',
+      label: 'Hint',
+      type: 'notice',
+      noticeVariant: 'info',
+      noticeContent: 'Uses the workspace default credentials.',
+    },
   },
 };
 
 export const noticeWarning: Story = {
   args: {
     renderer: GraphNoticeParameterComponent,
-    parameter: { id: 'warn', label: 'Warning', type: 'notice', noticeVariant: 'warning', noticeContent: 'This action cannot be undone.' },
+    parameter: {
+      id: 'warn',
+      label: 'Warning',
+      type: 'notice',
+      noticeVariant: 'warning',
+      noticeContent: 'This action cannot be undone.',
+    },
   },
 };
 
 export const noticeError: Story = {
   args: {
     renderer: GraphNoticeParameterComponent,
-    parameter: { id: 'err', label: 'Error', type: 'notice', noticeVariant: 'error', noticeContent: 'The referenced dataset is unavailable.' },
+    parameter: {
+      id: 'err',
+      label: 'Error',
+      type: 'notice',
+      noticeVariant: 'error',
+      noticeContent: 'The referenced dataset is unavailable.',
+    },
   },
 };
 

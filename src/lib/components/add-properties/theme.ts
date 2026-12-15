@@ -44,8 +44,7 @@ export interface IAddPropertiesTheme {
  */
 export const addPropertiesTheme = {
   root: 'dcf-add-properties flex flex-col gap-3',
-  row:
-    'dcf-add-properties-row flex flex-col gap-3 rounded-lg border border-gray-200 bg-white p-3 sm:flex-row sm:items-end dark:border-gray-700 dark:bg-white/[0.03]',
+  row: 'dcf-add-properties-row flex flex-col gap-3 rounded-lg border border-gray-200 bg-white p-3 sm:flex-row sm:items-end dark:border-gray-700 dark:bg-white/[0.03]',
   field: 'flex min-w-0 flex-1 flex-col gap-1',
   label: 'text-theme-xs font-medium text-gray-500 dark:text-gray-400',
   input:

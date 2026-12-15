@@ -1,4 +1,3 @@
-
 export * from './GraphDiagramAdapter';
 export * from './GraphDiagramMutationTranslator';
 export * from './GraphDocumentCommands';

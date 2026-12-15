@@ -13,7 +13,11 @@ import {
   graphRunLog,
 } from './GraphRunLogStore';
 
-function entry(level: LogNodeLevel | 'benchmark', message = `msg-${level}`, ts = '2024-01-01T00:00:00.000Z'): GraphRunLogEntry {
+function entry(
+  level: LogNodeLevel | 'benchmark',
+  message = `msg-${level}`,
+  ts = '2024-01-01T00:00:00.000Z'
+): GraphRunLogEntry {
   return { level, message, timestamp: ts, runId: 'r1', workflowId: 'w1', nodeId: 'SplitTextCodeNode', user: 'alice' };
 }
 
@@ -68,28 +72,44 @@ describe('GraphRunLogStore', () => {
   });
 
   it('visibleEntries returns everything at verbose threshold', () => {
-    const levels: (LogNodeLevel | 'benchmark')[] = ['silly', 'trace', 'debug', 'verbose', 'info', 'warn', 'error', 'critical', 'fatal'];
+    const levels: (LogNodeLevel | 'benchmark')[] = [
+      'silly',
+      'trace',
+      'debug',
+      'verbose',
+      'info',
+      'warn',
+      'error',
+      'critical',
+      'fatal',
+    ];
     graphRunLog.appendAll(levels.map((level) => entry(level)));
     graphRunLog.setFilter('verbose');
     expect(graphRunLog.visibleEntries()).toHaveLength(9);
   });
 
   it('visibleEntries hides noisy debug levels at info threshold (Chrome console semantics)', () => {
-    graphRunLog.appendAll(['silly', 'trace', 'debug', 'verbose', 'info', 'warn'].map((level) => entry(level as LogNodeLevel)));
+    graphRunLog.appendAll(
+      ['silly', 'trace', 'debug', 'verbose', 'info', 'warn'].map((level) => entry(level as LogNodeLevel))
+    );
     graphRunLog.setFilter('info');
     const visible = graphRunLog.visibleEntries().map((e) => e.level);
     expect(visible).toEqual(['verbose', 'info', 'warn']);
   });
 
   it('visibleEntries keeps warn and above at warn threshold', () => {
-    graphRunLog.appendAll((['info', 'warn', 'error', 'critical', 'fatal'] as LogNodeLevel[]).map((level) => entry(level)));
+    graphRunLog.appendAll(
+      (['info', 'warn', 'error', 'critical', 'fatal'] as LogNodeLevel[]).map((level) => entry(level))
+    );
     graphRunLog.setFilter('warn');
     const visible = graphRunLog.visibleEntries().map((e) => e.level);
     expect(visible).toEqual(['warn', 'error', 'critical', 'fatal']);
   });
 
   it('visibleEntries shows only errors at error threshold', () => {
-    graphRunLog.appendAll((['warn', 'error', 'critical', 'fatal', 'info'] as LogNodeLevel[]).map((level) => entry(level)));
+    graphRunLog.appendAll(
+      (['warn', 'error', 'critical', 'fatal', 'info'] as LogNodeLevel[]).map((level) => entry(level))
+    );
     graphRunLog.setFilter('error');
     const visible = graphRunLog.visibleEntries().map((e) => e.level);
     expect(visible).toEqual(['error', 'critical', 'fatal']);
@@ -123,10 +143,7 @@ describe('GraphRunLogStore', () => {
     graphRunLog.append(entry('unmodelled' as LogNodeLevel, 'unmodelled'));
     graphRunLog.setFilter('verbose');
 
-    expect(graphRunLog.visibleEntries().map((e) => e.message)).toEqual([
-      'modelled',
-      'unmodelled',
-    ]);
+    expect(graphRunLog.visibleEntries().map((e) => e.message)).toEqual(['modelled', 'unmodelled']);
   });
 
   it('graphLogSeverityOf falls back to the noisiest level for an unmodelled level (R4-2)', () => {
@@ -136,13 +153,7 @@ describe('GraphRunLogStore', () => {
   });
 
   it('counts reports total, warnings and errors (severity >=5 / >=6)', () => {
-    graphRunLog.appendAll([
-      entry('debug'),
-      entry('info'),
-      entry('warn'),
-      entry('error'),
-      entry('critical'),
-    ]);
+    graphRunLog.appendAll([entry('debug'), entry('info'), entry('warn'), entry('error'), entry('critical')]);
     expect(graphRunLog.counts()).toEqual({ total: 5, warnings: 3, errors: 2 });
   });
 
@@ -209,11 +220,7 @@ describe('GraphRunLogStore', () => {
     });
 
     const lines = graphRunLog.lifecycle();
-    expect(lines.map((line) => line.kind)).toEqual([
-      'created',
-      'validated',
-      'validation-issues',
-    ]);
+    expect(lines.map((line) => line.kind)).toEqual(['created', 'validated', 'validation-issues']);
     expect(lines[0]).toMatchObject({
       level: GRAPH_RUN_LOG_LIFECYCLE_LEVELS.created,
       runId: 'r1',

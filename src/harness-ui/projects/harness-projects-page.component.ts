@@ -482,12 +482,24 @@ type EditorMode = 'idle' | 'create' | 'edit';
 
               <label class="harness-projects__field" for="project-key">
                 <span>{{ 'harness.projects.field.key' | translate }}</span>
-                <input id="project-key" type="text" data-testid="project-form-key" formControlName="key" maxlength="40" required />
+                <input
+                  id="project-key"
+                  type="text"
+                  data-testid="project-form-key"
+                  formControlName="key"
+                  maxlength="40"
+                  required
+                />
               </label>
 
               <label class="harness-projects__field harness-projects__field--wide" for="project-description">
                 <span>{{ 'harness.projects.field.description' | translate }}</span>
-                <textarea id="project-description" data-testid="project-form-description" formControlName="description" rows="4"></textarea>
+                <textarea
+                  id="project-description"
+                  data-testid="project-form-description"
+                  formControlName="description"
+                  rows="4"
+                ></textarea>
               </label>
 
               <div class="harness-projects__field">
@@ -502,7 +514,13 @@ type EditorMode = 'idle' | 'create' | 'edit';
 
               <label class="harness-projects__field" for="project-branch">
                 <span>{{ 'harness.projects.field.branch' | translate }}</span>
-                <input id="project-branch" type="text" data-testid="project-form-branch" formControlName="defaultBranch" maxlength="240" />
+                <input
+                  id="project-branch"
+                  type="text"
+                  data-testid="project-form-branch"
+                  formControlName="defaultBranch"
+                  maxlength="240"
+                />
               </label>
 
               <label class="harness-projects__field" for="project-visibility">
@@ -548,7 +566,12 @@ type EditorMode = 'idle' | 'create' | 'edit';
               }
 
               <div class="harness-projects__form-actions">
-                <button type="submit" class="harness-projects__button" data-testid="project-form-save" [disabled]="form.invalid || saving()">
+                <button
+                  type="submit"
+                  class="harness-projects__button"
+                  data-testid="project-form-save"
+                  [disabled]="form.invalid || saving()"
+                >
                   {{ 'harness.common.save' | translate }}
                 </button>
                 <button

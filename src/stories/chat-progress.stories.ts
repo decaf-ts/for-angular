@@ -16,7 +16,14 @@ const runningEvents: AgentChatProgressEvent[] = [
 ];
 const doneEvents: AgentChatProgressEvent[] = [
   ...runningEvents,
-  { id: 'event-3', label: 'Knowledge base ready', value: 10, total: 10, done: true, message: 'The assistant can now answer from all 10 documents.' },
+  {
+    id: 'event-3',
+    label: 'Knowledge base ready',
+    value: 10,
+    total: 10,
+    done: true,
+    message: 'The assistant can now answer from all 10 documents.',
+  },
 ];
 
 const meta: Meta<DcfChatProgressComponent> = {
@@ -31,7 +38,9 @@ export const Default: Story = {};
 export const running: Story = {};
 export const done: Story = { args: { events: doneEvents } };
 export const indeterminate: Story = {
-  args: { events: [{ id: 'event-spinner', label: 'Thinking…', message: 'The agent is still working on your request.' }] },
+  args: {
+    events: [{ id: 'event-spinner', label: 'Thinking…', message: 'The agent is still working on your request.' }],
+  },
 };
 export const empty: Story = { args: { events: [] } };
 export const DarkMode: Story = {
@@ -45,5 +54,9 @@ export const DarkMode: Story = {
       return Story();
     },
   ],
-  render: () => darkModeTemplate('<ngx-decaf-chat-progress [events]="[{ id: \'dark-event\', label: \'Building answer\', value: 7, total: 10 }]"></ngx-decaf-chat-progress>', 'Agent Progress Theme Colors'),
+  render: () =>
+    darkModeTemplate(
+      "<ngx-decaf-chat-progress [events]=\"[{ id: 'dark-event', label: 'Building answer', value: 7, total: 10 }]\"></ngx-decaf-chat-progress>",
+      'Agent Progress Theme Colors'
+    ),
 };

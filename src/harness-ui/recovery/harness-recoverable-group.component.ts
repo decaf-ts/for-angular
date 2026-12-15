@@ -1,11 +1,6 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  input,
-  output,
-} from "@angular/core";
-import { AgentTranslateFallbackPipe } from "@decaf-ts/for-angular/agent";
-import type { SessionAutoResumeItem } from "./harness-recovery.types";
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { AgentTranslateFallbackPipe } from '@decaf-ts/for-angular/agent';
+import type { SessionAutoResumeItem } from './harness-recovery.types';
 
 /**
  * @description Sidebar **Recoverable** group for interrupted sessions (P1-3)
@@ -34,7 +29,7 @@ import type { SessionAutoResumeItem } from "./harness-recovery.types";
  * @category HarnessRecovery
  */
 @Component({
-  selector: "ngx-decaf-harness-recoverable-group",
+  selector: 'ngx-decaf-harness-recoverable-group',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AgentTranslateFallbackPipe],
@@ -42,7 +37,7 @@ import type { SessionAutoResumeItem } from "./harness-recovery.types";
     @if (items().length) {
       <div class="rcg" data-testid="recoverable-group">
         <p class="rcg-label">
-          {{ "resume.recoverable.label" | translateFallback: "Recoverable" }}
+          {{ 'resume.recoverable.label' | translateFallback: 'Recoverable' }}
         </p>
         <ul class="rcg-list" role="list">
           @for (item of items(); track item.sessionId) {
@@ -56,7 +51,7 @@ import type { SessionAutoResumeItem } from "./harness-recovery.types";
               >
                 <span class="rcg-item__title">{{ item.title?.trim() || item.sessionId }}</span>
                 <span class="rcg-badge">
-                  {{ "resume.recoverable.badge" | translateFallback: "interrupted" }}
+                  {{ 'resume.recoverable.badge' | translateFallback: 'interrupted' }}
                 </span>
               </button>
             </li>
@@ -108,8 +103,7 @@ import type { SessionAutoResumeItem } from "./harness-recovery.types";
         font: inherit;
         text-align: left;
         cursor: pointer;
-        transition: background var(--dcf-alias-motion-fast, 120ms)
-          var(--dcf-alias-motion-ease, ease-out);
+        transition: background var(--dcf-alias-motion-fast, 120ms) var(--dcf-alias-motion-ease, ease-out);
       }
 
       .rcg-item:hover {

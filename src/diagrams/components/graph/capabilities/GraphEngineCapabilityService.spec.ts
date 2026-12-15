@@ -23,10 +23,7 @@ import {
   GraphEngineWorkflowCatalogUnsupportedError,
   type GraphEngineCapabilitySource,
 } from './GraphEngineCapabilityApi';
-import {
-  GraphEngineCapabilityService,
-  GRAPH_ENGINE_CAPABILITY_SOURCE,
-} from './GraphEngineCapabilityService';
+import { GraphEngineCapabilityService, GRAPH_ENGINE_CAPABILITY_SOURCE } from './GraphEngineCapabilityService';
 import { GraphEngineCapabilityStore } from './GraphEngineCapabilityStore';
 import type {
   GraphEngineCapabilityManifest,
@@ -37,10 +34,7 @@ import type {
 import type { GraphEngineWrapperFeature } from './GraphEngineCapabilityGates';
 
 /** Builds an engine descriptor with the given capability rows. */
-function engine(
-  engineId: string,
-  capabilities: GraphEngineFeature[],
-): GraphEngineDescriptor {
+function engine(engineId: string, capabilities: GraphEngineFeature[]): GraphEngineDescriptor {
   return {
     engineId,
     displayName: `Engine ${engineId}`,
@@ -58,9 +52,7 @@ function manifest(): GraphEngineCapabilityManifest {
         { feature: 'workflowList', verdict: 'SUPPORTED' },
         { feature: 'workflowLookup', verdict: 'SUPPORTED' },
       ]),
-      engine('engine-b', [
-        { feature: 'workflowList', verdict: 'NOT_SUPPORTED' },
-      ]),
+      engine('engine-b', [{ feature: 'workflowList', verdict: 'NOT_SUPPORTED' }]),
     ],
     defaultEngineId: 'engine-a',
   };
@@ -88,10 +80,7 @@ function buildService(source?: Partial<GraphEngineCapabilitySource>): {
   service: GraphEngineCapabilityService;
   store: GraphEngineCapabilityStore;
 } {
-  const providers: unknown[] = [
-    GraphEngineCapabilityService,
-    GraphEngineCapabilityStore,
-  ];
+  const providers: unknown[] = [GraphEngineCapabilityService, GraphEngineCapabilityStore];
   if (source) {
     providers.push({ provide: GRAPH_ENGINE_CAPABILITY_SOURCE, useValue: source });
   }
@@ -103,9 +92,7 @@ function buildService(source?: Partial<GraphEngineCapabilitySource>): {
 }
 
 /** A fake source with every method stubbed. */
-function fakeSource(
-  overrides: Partial<GraphEngineCapabilitySource> = {},
-): GraphEngineCapabilitySource {
+function fakeSource(overrides: Partial<GraphEngineCapabilitySource> = {}): GraphEngineCapabilitySource {
   return {
     fetchManifest: vi.fn(async () => manifest()),
     fetchEngine: vi.fn(async () => undefined),
@@ -129,10 +116,7 @@ describe('GraphEngineCapabilityService — load/refresh', () => {
 
     expect(source.fetchManifest).toHaveBeenCalledTimes(1);
     expect(store.signals.status()).toBe('ready');
-    expect(service.engines().map((item) => item.engineId)).toEqual([
-      'engine-a',
-      'engine-b',
-    ]);
+    expect(service.engines().map((item) => item.engineId)).toEqual(['engine-a', 'engine-b']);
   });
 
   it('re-fetches on refresh', async () => {
@@ -154,9 +138,7 @@ describe('GraphEngineCapabilityService — load/refresh', () => {
     });
     const { service, store } = buildService(source);
 
-    await expect(service.load()).rejects.toBeInstanceOf(
-      GraphEngineCapabilityUnavailableError,
-    );
+    await expect(service.load()).rejects.toBeInstanceOf(GraphEngineCapabilityUnavailableError);
 
     expect(store.signals.status()).toBe('failed');
     expect(store.signals.failure()).toMatchObject({ kind: 'backend-down' });
@@ -181,9 +163,7 @@ describe('GraphEngineCapabilityService — load/refresh', () => {
   it('lands failed + backend-down and rejects when no source is provided', async () => {
     const { service, store } = buildService();
 
-    await expect(service.load()).rejects.toBeInstanceOf(
-      GraphEngineCapabilityUnavailableError,
-    );
+    await expect(service.load()).rejects.toBeInstanceOf(GraphEngineCapabilityUnavailableError);
 
     expect(store.signals.status()).toBe('failed');
     expect(store.signals.failure()).toMatchObject({ kind: 'backend-down' });
@@ -232,7 +212,7 @@ describe('GraphEngineCapabilityService — affordances', () => {
           ],
           defaultEngineId: 'engine-a',
         })),
-      }),
+      })
     );
     await service.load();
 
@@ -266,10 +246,7 @@ describe('GraphEngineCapabilityService — workflow catalog', () => {
     const workflows = await service.listWorkflows();
 
     expect(workflows.map((item) => item.workflowId)).toEqual(['wf-1', 'wf-2']);
-    expect(store.signals.workflows().map((item) => item.workflowId)).toEqual([
-      'wf-1',
-      'wf-2',
-    ]);
+    expect(store.signals.workflows().map((item) => item.workflowId)).toEqual(['wf-1', 'wf-2']);
     expect(source.listWorkflows).toHaveBeenCalledWith('engine-a');
   });
 
@@ -376,9 +353,7 @@ describe('GraphEngineCapabilityService — workflow catalog', () => {
     const { service, store } = buildService(source);
     await service.load();
 
-    await expect(
-      service.getWorkflow('engine-a', 'wf-1'),
-    ).resolves.toBeUndefined();
+    await expect(service.getWorkflow('engine-a', 'wf-1')).resolves.toBeUndefined();
 
     expect(store.signals.status()).toBe('degraded');
   });
@@ -392,9 +367,7 @@ describe('GraphEngineCapabilityService — workflow catalog', () => {
     const { service, store } = buildService(source);
     await service.load();
 
-    await expect(
-      service.getWorkflow('engine-a', 'wf-1'),
-    ).resolves.toBeUndefined();
+    await expect(service.getWorkflow('engine-a', 'wf-1')).resolves.toBeUndefined();
 
     expect(store.signals.status()).toBe('ready');
     expect(store.signals.failure()).toBeNull();
@@ -423,9 +396,7 @@ function gatedManifest(): GraphEngineCapabilityManifest {
 
 /** Builds the service against the all-refusing manifest. */
 function buildGatedService(): GraphEngineCapabilityService {
-  return buildService(
-    fakeSource({ fetchManifest: vi.fn(async () => gatedManifest()) }),
-  ).service;
+  return buildService(fakeSource({ fetchManifest: vi.fn(async () => gatedManifest()) })).service;
 }
 
 describe('GraphEngineCapabilityService — SAA-707 action gates', () => {
@@ -519,7 +490,7 @@ describe('GraphEngineCapabilityService — SAA-707 action gates', () => {
         listWorkflows: vi.fn(async () => {
           throw new SerializationError('workflow list is out of contract');
         }),
-      }),
+      })
     );
 
     expect(service.degraded()).toBe(false);
@@ -552,14 +523,12 @@ function runnableManifest(): GraphEngineCapabilityManifest {
 }
 
 /** Builds the service against the run-capable manifest. */
-function buildRunnableService(
-  overrides: Partial<GraphEngineCapabilitySource> = {},
-): GraphEngineCapabilityService {
+function buildRunnableService(overrides: Partial<GraphEngineCapabilitySource> = {}): GraphEngineCapabilityService {
   return buildService(
     fakeSource({
       fetchManifest: vi.fn(async () => runnableManifest()),
       ...overrides,
-    }),
+    })
   ).service;
 }
 
@@ -572,12 +541,8 @@ describe('GraphEngineCapabilityService — per-workflow runnable gate (SAA-1359 
     const service = buildRunnableService();
     await service.load();
 
-    expect(
-      service.canRunListedWorkflow({ runnable: false }),
-    ).toBe(false);
-    expect(
-      service.canRunListedWorkflow({ runnable: true }),
-    ).toBe(true);
+    expect(service.canRunListedWorkflow({ runnable: false })).toBe(false);
+    expect(service.canRunListedWorkflow({ runnable: true })).toBe(true);
     expect(service.canRunListedWorkflow({})).toBe(true);
     expect(service.canRunListedWorkflow()).toBe(true);
   });
@@ -587,9 +552,7 @@ describe('GraphEngineCapabilityService — per-workflow runnable gate (SAA-1359 
     await service.load();
     service.selectEngine('engine-b');
 
-    expect(
-      service.canRunListedWorkflow({ runnable: true }),
-    ).toBe(false);
+    expect(service.canRunListedWorkflow({ runnable: true })).toBe(false);
     expect(service.canRunListedWorkflow({})).toBe(false);
   });
 
@@ -613,9 +576,7 @@ describe('GraphEngineCapabilityService — per-workflow runnable gate (SAA-1359 
     };
     TestBed.inject(GraphEngineCapabilityStore).setWorkflows([listed]);
 
-    await expect(
-      service.workflowSummary('engine-a', 'seeded-doc'),
-    ).resolves.toEqual(listed);
+    await expect(service.workflowSummary('engine-a', 'seeded-doc')).resolves.toEqual(listed);
     expect(listWorkflows).not.toHaveBeenCalled();
   });
 
@@ -630,9 +591,7 @@ describe('GraphEngineCapabilityService — per-workflow runnable gate (SAA-1359 
     await service.load();
     TestBed.inject(GraphEngineCapabilityStore).setWorkflows([]);
 
-    await expect(
-      service.workflowSummary('engine-a', 'deployed-job'),
-    ).resolves.toEqual(listed);
+    await expect(service.workflowSummary('engine-a', 'deployed-job')).resolves.toEqual(listed);
     expect(listWorkflows).toHaveBeenCalledWith('engine-a');
   });
 
@@ -675,9 +634,7 @@ describe('GraphEngineCapabilityService — pinning/testStep/credentials/persist 
   });
 
   it('resolves the four new computed gates from the selected engine manifest rows', async () => {
-    const { service } = buildService(
-      fakeSource({ fetchManifest: vi.fn(async () => extendedGatesManifest()) }),
-    );
+    const { service } = buildService(fakeSource({ fetchManifest: vi.fn(async () => extendedGatesManifest()) }));
     await service.load();
 
     expect(service.canPinNodes()).toBe(true);
@@ -687,9 +644,7 @@ describe('GraphEngineCapabilityService — pinning/testStep/credentials/persist 
   });
 
   it('blocks the refused new gates and leaves persist undeclared-allow on another engine', async () => {
-    const { service } = buildService(
-      fakeSource({ fetchManifest: vi.fn(async () => extendedGatesManifest()) }),
-    );
+    const { service } = buildService(fakeSource({ fetchManifest: vi.fn(async () => extendedGatesManifest()) }));
     await service.load();
     service.selectEngine('blocked-engine');
 
@@ -700,9 +655,7 @@ describe('GraphEngineCapabilityService — pinning/testStep/credentials/persist 
   });
 
   it('default-allows every new gate on an engine that declares none of them', async () => {
-    const { service } = buildService(
-      fakeSource({ fetchManifest: vi.fn(async () => extendedGatesManifest()) }),
-    );
+    const { service } = buildService(fakeSource({ fetchManifest: vi.fn(async () => extendedGatesManifest()) }));
     await service.load();
     service.selectEngine('bare-engine');
 
@@ -713,9 +666,7 @@ describe('GraphEngineCapabilityService — pinning/testStep/credentials/persist 
   });
 
   it('projects the four new gates through actionGates consistently', async () => {
-    const { service } = buildService(
-      fakeSource({ fetchManifest: vi.fn(async () => extendedGatesManifest()) }),
-    );
+    const { service } = buildService(fakeSource({ fetchManifest: vi.fn(async () => extendedGatesManifest()) }));
     await service.load();
 
     const gates = service.actionGates();
@@ -759,9 +710,7 @@ describe('GraphEngineCapabilityService — Mastra no-local-control contract (rep
   }
 
   it('allows pin/test but blocks persistence, so no local-only control is enabled', async () => {
-    const { service } = buildService(
-      fakeSource({ fetchManifest: vi.fn(async () => mastraManifest()) }),
-    );
+    const { service } = buildService(fakeSource({ fetchManifest: vi.fn(async () => mastraManifest()) }));
     await service.load();
 
     expect(service.canPinNodes()).toBe(true);
@@ -771,9 +720,7 @@ describe('GraphEngineCapabilityService — Mastra no-local-control contract (rep
   });
 
   it('drives every NOT_SUPPORTED manifest row to a disabled gate (no local-only control leaks through)', async () => {
-    const { service } = buildService(
-      fakeSource({ fetchManifest: vi.fn(async () => mastraManifest()) }),
-    );
+    const { service } = buildService(fakeSource({ fetchManifest: vi.fn(async () => mastraManifest()) }));
     await service.load();
 
     const gates = service.actionGates();
@@ -817,11 +764,9 @@ function mastraWrapperManifest(): GraphEngineCapabilityManifest {
 
 /** Builds the service against a wrapper manifest (Mastra by default). */
 function buildWrapperService(
-  manifestFn: () => GraphEngineCapabilityManifest = mastraWrapperManifest,
+  manifestFn: () => GraphEngineCapabilityManifest = mastraWrapperManifest
 ): GraphEngineCapabilityService {
-  return buildService(
-    fakeSource({ fetchManifest: vi.fn(async () => manifestFn()) }),
-  ).service;
+  return buildService(fakeSource({ fetchManifest: vi.fn(async () => manifestFn()) })).service;
 }
 
 describe('GraphEngineCapabilityService — P2 wrapper gates (SAA-2669 P2-10)', () => {
@@ -877,7 +822,7 @@ describe('GraphEngineCapabilityService — P2 wrapper gates (SAA-2669 P2-10)', (
     });
 
     const projected = Object.fromEntries(
-      Object.entries(gates).map(([wrapper, gate]) => [wrapper, gate === 'allowed']),
+      Object.entries(gates).map(([wrapper, gate]) => [wrapper, gate === 'allowed'])
     ) as Record<GraphEngineWrapperFeature, boolean>;
 
     expect(projected).toEqual({

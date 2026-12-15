@@ -7,13 +7,7 @@
  * standalone diagrams canvas.
  */
 import { expect, test, type Page } from '@playwright/test';
-import {
-  chartCanvasSignature,
-  collectPageErrors,
-  ensureArtifacts,
-  openRoute,
-  withoutKnownAssetNoise,
-} from './helpers';
+import { chartCanvasSignature, collectPageErrors, ensureArtifacts, openRoute, withoutKnownAssetNoise } from './helpers';
 
 test.setTimeout(120_000);
 
@@ -32,48 +26,30 @@ test.describe('Barcode feature page', () => {
     await openRoute(page, '/features/barcode', '[data-testid="barcode-preview"] svg');
 
     const initial = await barcodeSvg(page).innerHTML();
-    await expect(page.locator('[data-testid="barcode-payload"] textarea')).toHaveValue(
-      'DECAF-1234-5678'
-    );
+    await expect(page.locator('[data-testid="barcode-payload"] textarea')).toHaveValue('DECAF-1234-5678');
 
     await page.locator('[data-testid="barcode-payload"] textarea').fill('SAA-1473-PAYLOAD');
-    await expect
-      .poll(() => barcodeSvg(page).innerHTML(), { timeout: 10_000 })
-      .not.toBe(initial);
-    await expect(page.locator('.barcode-page__meta')).toContainText(
-      '16 characters encoded'
-    );
+    await expect.poll(() => barcodeSvg(page).innerHTML(), { timeout: 10_000 }).not.toBe(initial);
+    await expect(page.locator('.barcode-page__meta')).toContainText('16 characters encoded');
 
     const afterPayload = await barcodeSvg(page).innerHTML();
     await page.locator('[data-testid="barcode-symbology"]').selectOption('qrcode');
-    await expect
-      .poll(() => barcodeSvg(page).innerHTML(), { timeout: 10_000 })
-      .not.toBe(afterPayload);
-    await expect(page.locator('[data-testid="barcode-symbology"]')).toHaveValue(
-      'qrcode'
-    );
+    await expect.poll(() => barcodeSvg(page).innerHTML(), { timeout: 10_000 }).not.toBe(afterPayload);
+    await expect(page.locator('[data-testid="barcode-symbology"]')).toHaveValue('qrcode');
 
     const afterSymbology = await barcodeSvg(page).innerHTML();
     await page.locator('[data-testid="barcode-scale"]').fill('8');
-    await expect
-      .poll(() => barcodeSvg(page).innerHTML(), { timeout: 10_000 })
-      .not.toBe(afterSymbology);
+    await expect.poll(() => barcodeSvg(page).innerHTML(), { timeout: 10_000 }).not.toBe(afterSymbology);
 
     await page.locator('[data-testid="barcode-reset"]').click();
-    await expect(page.locator('[data-testid="barcode-payload"] textarea')).toHaveValue(
-      'DECAF-1234-5678'
-    );
-    await expect(page.locator('[data-testid="barcode-symbology"]')).toHaveValue(
-      'datamatrix'
-    );
+    await expect(page.locator('[data-testid="barcode-payload"] textarea')).toHaveValue('DECAF-1234-5678');
+    await expect(page.locator('[data-testid="barcode-symbology"]')).toHaveValue('datamatrix');
 
     expect(errors, `console errors on /barcode: ${errors.join('\n')}`).toEqual([]);
   });
 
   // SKIP(port-map e2e): our demo page differs from the upstream test page (different DOM, seed data or missing controls); see port-map e2e skips.
-  test.skip('first render exposes the symbology that the preview actually renders (SAA-1483 D1)', async ({
-    page,
-  }) => {
+  test.skip('first render exposes the symbology that the preview actually renders (SAA-1483 D1)', async ({ page }) => {
     await openRoute(page, '/features/barcode', '[data-testid="barcode-preview"] svg');
 
     const select = page.locator('[data-testid="barcode-symbology"]');
@@ -93,14 +69,10 @@ test.describe('Barcode feature page', () => {
     // datamatrix must reproduce the first render exactly, proving the first
     // SVG is datamatrix.
     await select.selectOption('qrcode');
-    await expect
-      .poll(async () => barcodeSvg(page).innerHTML(), { timeout: 10_000 })
-      .not.toBe(firstRender);
+    await expect.poll(async () => barcodeSvg(page).innerHTML(), { timeout: 10_000 }).not.toBe(firstRender);
 
     await select.selectOption('datamatrix');
-    await expect
-      .poll(async () => barcodeSvg(page).innerHTML(), { timeout: 10_000 })
-      .toBe(firstRender);
+    await expect.poll(async () => barcodeSvg(page).innerHTML(), { timeout: 10_000 }).toBe(firstRender);
   });
 
   // SKIP(port-map e2e): our demo page differs from the upstream test page (different DOM, seed data or missing controls); see port-map e2e skips.
@@ -135,34 +107,22 @@ test.describe('Charts feature page', () => {
 
     await page.locator('[data-testid="charts-family"]').selectOption('line');
     await expect(page.locator('ngx-decaf-line-chart')).toBeVisible();
-    await expect
-      .poll(() => chartCanvasSignature(page), { timeout: 15_000 })
-      .not.toBe(lineSignature);
+    await expect.poll(() => chartCanvasSignature(page), { timeout: 15_000 }).not.toBe(lineSignature);
 
     expect(errors, `console errors on /charts: ${errors.join('\n')}`).toEqual([]);
   });
 
   // SKIP(port-map e2e): our demo page differs from the upstream test page (different DOM, seed data or missing controls); see port-map e2e skips.
-  test.skip('editing a dataset value and toggling options re-renders the live chart', async ({
-    page,
-  }) => {
+  test.skip('editing a dataset value and toggling options re-renders the live chart', async ({ page }) => {
     await openRoute(page, '/features/charts', '[data-testid="charts-chart"] canvas');
     const initial = await chartCanvasSignature(page);
 
-    const valueInput = page
-      .locator('.charts-page__table tbody tr')
-      .first()
-      .locator('input[type="number"]')
-      .first();
+    const valueInput = page.locator('.charts-page__table tbody tr').first().locator('input[type="number"]').first();
     await valueInput.fill('180');
     await expect(valueInput).toHaveValue('180');
-    await expect
-      .poll(() => chartCanvasSignature(page), { timeout: 15_000 })
-      .not.toBe(initial);
+    await expect.poll(() => chartCanvasSignature(page), { timeout: 15_000 }).not.toBe(initial);
 
-    await expect(
-      page.locator('.charts-page__table tbody tr')
-    ).toHaveCount(5);
+    await expect(page.locator('.charts-page__table tbody tr')).toHaveCount(5);
     await page.locator('[data-testid="charts-add-row"]').click();
     await expect(page.locator('.charts-page__table tbody tr')).toHaveCount(6);
 
@@ -175,9 +135,7 @@ test.describe('Charts feature page', () => {
 
 test.describe('Code editor feature page', () => {
   // SKIP(port-map e2e): our demo page differs from the upstream test page (different DOM, seed data or missing controls); see port-map e2e skips.
-  test.skip('typing emits codeChange and updates the live counters and syntax state', async ({
-    page,
-  }) => {
+  test.skip('typing emits codeChange and updates the live counters and syntax state', async ({ page }) => {
     const errors = collectPageErrors(page);
     await openRoute(page, '/features/code-editor', '.cm-content');
 
@@ -186,41 +144,27 @@ test.describe('Code editor feature page', () => {
     await page.keyboard.press('Control+A');
     await page.keyboard.type('return 42;');
 
-    await expect(page.locator('[data-testid="code-editor-emitted"]')).toContainText(
-      'return 42;'
-    );
+    await expect(page.locator('[data-testid="code-editor-emitted"]')).toContainText('return 42;');
     await expect(page.locator('[data-testid="code-editor-lines"]')).toHaveText('1');
-    await expect(page.locator('[data-testid="code-editor-characters"]')).toHaveText(
-      '10'
-    );
-    await expect(page.locator('[data-testid="code-editor-syntax"]')).toContainText(
-      'Syntax valid'
-    );
+    await expect(page.locator('[data-testid="code-editor-characters"]')).toHaveText('10');
+    await expect(page.locator('[data-testid="code-editor-syntax"]')).toContainText('Syntax valid');
 
     await page.locator('[data-testid="code-editor-mode"]').selectOption('formula');
     await expect(page.locator('.code-editor-host--formula')).toBeVisible();
-    await expect(page.locator('[data-testid="code-editor-syntax"]')).toContainText(
-      'Formula mode'
-    );
+    await expect(page.locator('[data-testid="code-editor-syntax"]')).toContainText('Formula mode');
 
     await page.locator('[data-testid="code-editor-snippet-formula"]').click();
-    await expect(page.locator('[data-testid="code-editor-mode"]')).toHaveValue(
-      'formula'
-    );
+    await expect(page.locator('[data-testid="code-editor-mode"]')).toHaveValue('formula');
 
     await page.locator('[data-testid="code-editor-reset"]').click();
     await expect(page.locator('[data-testid="code-editor-lines"]')).toHaveText('0');
-    await expect(page.locator('[data-testid="code-editor-syntax"]')).toContainText(
-      'Start typing'
-    );
+    await expect(page.locator('[data-testid="code-editor-syntax"]')).toContainText('Start typing');
 
     expect(errors, `console errors on /code-editor: ${errors.join('\n')}`).toEqual([]);
   });
 
   // SKIP(port-map e2e): our demo page differs from the upstream test page (different DOM, seed data or missing controls); see port-map e2e skips.
-  test.skip('accepts multi-statement code and flags malformed code (SAA-1483 D2)', async ({
-    page,
-  }) => {
+  test.skip('accepts multi-statement code and flags malformed code (SAA-1483 D2)', async ({ page }) => {
     await openRoute(page, '/features/code-editor', '.cm-content');
 
     const editor = page.locator('.cm-content');
@@ -244,26 +188,19 @@ test.describe('Code editor feature page', () => {
 
 test.describe('Math feature page', () => {
   // SKIP(port-map e2e): our demo page differs from the upstream test page (different DOM, seed data or missing controls); see port-map e2e skips.
-  test.skip('evaluates examples, live input, and clears back to the empty state', async ({
-    page,
-  }) => {
+  test.skip('evaluates examples, live input, and clears back to the empty state', async ({ page }) => {
     const errors = collectPageErrors(page);
     await openRoute(page, '/features/math', 'math-field');
 
     await expect(page.locator('[data-testid="math-result"]')).toContainText('x');
 
     await page.locator('[data-testid="math-example-fraction"]').click();
-    await expect(page.locator('[data-testid="math-latex"]')).toContainText(
-      '\\frac{3}{4}'
-    );
+    await expect(page.locator('[data-testid="math-latex"]')).toContainText('\\frac{3}{4}');
     await expect(page.locator('[data-testid="math-result"]')).toHaveText('0.875');
 
     await page.locator('[data-testid="math-example-integral"]').click();
     await expect
-      .poll(
-        async () => Number(await page.locator('[data-testid="math-result"]').innerText()),
-        { timeout: 10_000 }
-      )
+      .poll(async () => Number(await page.locator('[data-testid="math-result"]').innerText()), { timeout: 10_000 })
       .toBeCloseTo(1 / 3, 6);
 
     await page.locator('math-field').evaluate((element) => {
@@ -277,16 +214,11 @@ test.describe('Math feature page', () => {
     await expect(page.locator('[data-testid="math-result"]')).toHaveCount(0);
     await expect(page.locator('.math-page__empty')).toBeVisible();
 
-    expect(
-      withoutKnownAssetNoise(errors),
-      `console errors on /math: ${errors.join('\n')}`
-    ).toEqual([]);
+    expect(withoutKnownAssetNoise(errors), `console errors on /math: ${errors.join('\n')}`).toEqual([]);
   });
 
   // SKIP(port-map e2e): our demo page differs from the upstream test page (different DOM, seed data or missing controls); see port-map e2e skips.
-  test.skip('rejects invalid LaTeX instead of printing a parse error as a result (SAA-1483 D3)', async ({
-    page,
-  }) => {
+  test.skip('rejects invalid LaTeX instead of printing a parse error as a result (SAA-1483 D3)', async ({ page }) => {
     const errors = collectPageErrors(page);
     await openRoute(page, '/features/math', 'math-field');
 
@@ -312,10 +244,7 @@ test.describe('Math feature page', () => {
     await expect(page.locator('.math-page__error')).toHaveCount(0);
     await expect(page.locator('[data-testid="math-result"]')).toHaveText('0.5');
 
-    expect(
-      withoutKnownAssetNoise(errors),
-      `console errors on /math: ${errors.join('\n')}`
-    ).toEqual([]);
+    expect(withoutKnownAssetNoise(errors), `console errors on /math: ${errors.join('\n')}`).toEqual([]);
   });
 });
 
@@ -347,9 +276,7 @@ test.describe('Storyboard feature page', () => {
 
     await page.locator('[data-testid="storyboard-name"]').fill('Demo user');
     await page.locator('[data-testid="storyboard-confirm"]').click();
-    await expect(page.locator('[data-testid="storyboard-confirmed"]')).toContainText(
-      'Demo user'
-    );
+    await expect(page.locator('[data-testid="storyboard-confirmed"]')).toContainText('Demo user');
 
     await next.click();
     await expect(activeStep).toContainText('Confirm the value');
@@ -358,9 +285,7 @@ test.describe('Storyboard feature page', () => {
 
     await end.click();
     await expect(status).toHaveText('Completed');
-    await expect(page.locator('[data-testid="storyboard-last-event"]')).toContainText(
-      'Completed'
-    );
+    await expect(page.locator('[data-testid="storyboard-last-event"]')).toContainText('Completed');
     await expect(next).toBeDisabled();
     await expect(page.locator('ngx-decaf-storyboard-tutorial')).toHaveCount(1);
 
@@ -370,9 +295,7 @@ test.describe('Storyboard feature page', () => {
 
 test.describe('Diagrams feature page', () => {
   // SKIP(port-map e2e): our demo page differs from the upstream test page (different DOM, seed data or missing controls); see port-map e2e skips.
-  test.skip('renders the two-node preview without touching the /graph document store', async ({
-    page,
-  }) => {
+  test.skip('renders the two-node preview without touching the /graph document store', async ({ page }) => {
     const errors = collectPageErrors(page);
     const mutations: string[] = [];
     page.on('request', (request) => {

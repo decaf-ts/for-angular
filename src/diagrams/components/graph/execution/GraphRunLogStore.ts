@@ -8,20 +8,20 @@
  * `graphRunLog.append(entry)` call and lifecycle transitions with
  * `graphRunLog.recordLifecycle(kind, message)`.
  */
-import { computed, signal } from "@angular/core";
+import { computed, signal } from '@angular/core';
 
-import type { GraphRunLogEntry, LogNodeLevel } from "@decaf-ts/as-graph/shared";
+import type { GraphRunLogEntry, LogNodeLevel } from '@decaf-ts/as-graph/shared';
 
 /**
  * Console-style log presets for the run log filter.
  */
-export type GraphLogFilterLevel = "verbose" | "info" | "warn" | "error";
+export type GraphLogFilterLevel = 'verbose' | 'info' | 'warn' | 'error';
 /**
  * Severity of a streamed run-log entry: the backend {@link LogNodeLevel} values
  * plus `benchmark` lines emitted by the local runner.
  * @category Graph
  */
-export type GraphRunLogLevel = LogNodeLevel | "benchmark";
+export type GraphRunLogLevel = LogNodeLevel | 'benchmark';
 
 /**
  * Run-lifecycle line kinds fed into the drawer alongside the streamed entries
@@ -31,42 +31,33 @@ export type GraphRunLogLevel = LogNodeLevel | "benchmark";
  * timeout-driven cancellation.
  */
 export type GraphRunLogLifecycleKind =
-  | "created"
-  | "validated"
-  | "validation-issues"
-  | "cancelled"
-  | "failed"
-  | "replay"
-  | "restored";
+  'created' | 'validated' | 'validation-issues' | 'cancelled' | 'failed' | 'replay' | 'restored';
 
 /**
  * Display labels for the run-lifecycle line kinds (D6).
  */
 export const GRAPH_RUN_LOG_LIFECYCLE_LABELS: Record<GraphRunLogLifecycleKind, string> = {
-  created: "Created",
-  validated: "Validated",
-  "validation-issues": "Validation issues",
-  cancelled: "Cancelled",
-  failed: "Failed",
-  replay: "Replayed",
-  restored: "Restored",
+  created: 'Created',
+  validated: 'Validated',
+  'validation-issues': 'Validation issues',
+  cancelled: 'Cancelled',
+  failed: 'Failed',
+  replay: 'Replayed',
+  restored: 'Restored',
 };
 
 /**
  * Console severity a run-lifecycle line renders at: creation/validation are
  * informational, validation issues and cancellations surface as warnings.
  */
-export const GRAPH_RUN_LOG_LIFECYCLE_LEVELS: Record<
-  GraphRunLogLifecycleKind,
-  GraphRunLogLevel
-> = {
-  created: "info",
-  validated: "info",
-  "validation-issues": "warn",
-  cancelled: "warn",
-  failed: "error",
-  replay: "info",
-  restored: "info",
+export const GRAPH_RUN_LOG_LIFECYCLE_LEVELS: Record<GraphRunLogLifecycleKind, GraphRunLogLevel> = {
+  created: 'info',
+  validated: 'info',
+  'validation-issues': 'warn',
+  cancelled: 'warn',
+  failed: 'error',
+  replay: 'info',
+  restored: 'info',
 };
 
 /**
@@ -94,10 +85,10 @@ export interface GraphRunLogLifecycleEntry {
  * Display labels for the console-style filter presets (Req-4).
  */
 export const GRAPH_LOG_FILTER_LABELS: Record<GraphLogFilterLevel, string> = {
-  verbose: "Verbose",
-  info: "Info",
-  warn: "Warnings",
-  error: "Errors",
+  verbose: 'Verbose',
+  info: 'Info',
+  warn: 'Warnings',
+  error: 'Errors',
 };
 
 /**
@@ -106,7 +97,7 @@ export const GRAPH_LOG_FILTER_LABELS: Record<GraphLogFilterLevel, string> = {
  * a minimum severity threshold (Chrome-console semantics: selecting a level
  * shows that level and everything above it).
  */
-export const GRAPH_LOG_LEVEL_SEVERITY: Record<LogNodeLevel | "benchmark", number> = {
+export const GRAPH_LOG_LEVEL_SEVERITY: Record<LogNodeLevel | 'benchmark', number> = {
   silly: 0,
   trace: 1,
   debug: 2,
@@ -143,8 +134,8 @@ const MAX_ENTRIES = 500;
  * @return {number} The severity, or `0` (noisiest) for unknown levels.
  */
 export function graphLogSeverityOf(level: GraphRunLogEntry['level']): number {
-  const severity = GRAPH_LOG_LEVEL_SEVERITY[level as LogNodeLevel | "benchmark"];
-  return typeof severity === "number" ? severity : 0;
+  const severity = GRAPH_LOG_LEVEL_SEVERITY[level as LogNodeLevel | 'benchmark'];
+  return typeof severity === 'number' ? severity : 0;
 }
 
 /**
@@ -165,7 +156,7 @@ class GraphRunLogStore {
   /** Whether the console body is collapsed to just its header bar. */
   readonly collapsed = signal(false);
   /** Active Chrome-console-style preset (see {@link GraphLogFilterLevel}). */
-  readonly filter = signal<GraphLogFilterLevel>("verbose");
+  readonly filter = signal<GraphLogFilterLevel>('verbose');
 
   /**
    * Entries passing the active filter preset. A preset is a minimum severity
@@ -174,9 +165,7 @@ class GraphRunLogStore {
    */
   readonly visibleEntries = computed(() => {
     const threshold = GRAPH_LOG_FILTER_THRESHOLD[this.filter()];
-    return this.entries().filter(
-      (entry) => graphLogSeverityOf(entry.level) >= threshold,
-    );
+    return this.entries().filter((entry) => graphLogSeverityOf(entry.level) >= threshold);
   });
 
   /**
@@ -200,9 +189,7 @@ class GraphRunLogStore {
    * run-lifecycle lines. Drives the drawer's empty state (D6) — independent of
    * the filter and of whether the run produced any `GRAPH_RUN_LOG` entries.
    */
-  readonly isEmpty = computed(
-    () => this.entries().length === 0 && this.lifecycle().length === 0,
-  );
+  readonly isEmpty = computed(() => this.entries().length === 0 && this.lifecycle().length === 0);
 
   /**
    * Appends a single log entry to the buffer, dropping the oldest entries when
@@ -251,7 +238,7 @@ class GraphRunLogStore {
   recordLifecycle(
     kind: GraphRunLogLifecycleKind,
     message: string,
-    context: { runId?: string; workflowId?: string } = {},
+    context: { runId?: string; workflowId?: string } = {}
   ): void {
     const line: GraphRunLogLifecycleEntry = {
       kind,
@@ -295,7 +282,7 @@ class GraphRunLogStore {
   /** Resets the console to its initial state for the next run. */
   reset(): void {
     this.clear();
-    this.setFilter("verbose");
+    this.setFilter('verbose');
     this.setOpen(false);
     this.setCollapsed(false);
   }

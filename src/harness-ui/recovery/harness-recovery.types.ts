@@ -41,7 +41,7 @@
  * @type {string}
  * @category HarnessRecovery
  */
-export const HARNESS_RECOVERY_PLUGIN_ID = "session-auto-resume";
+export const HARNESS_RECOVERY_PLUGIN_ID = 'session-auto-resume';
 
 /**
  * @description HTTP route prefix the plugin controller mounts at
@@ -49,7 +49,7 @@ export const HARNESS_RECOVERY_PLUGIN_ID = "session-auto-resume";
  * @type {string}
  * @category HarnessRecovery
  */
-export const HARNESS_RECOVERY_ROUTE = "session-auto-resume";
+export const HARNESS_RECOVERY_ROUTE = 'session-auto-resume';
 
 /**
  * @description Recovery-view route, relative to {@link HARNESS_RECOVERY_ROUTE}
@@ -57,7 +57,7 @@ export const HARNESS_RECOVERY_ROUTE = "session-auto-resume";
  * @type {string}
  * @category HarnessRecovery
  */
-export const HARNESS_RECOVERY_VIEW_PATH = "";
+export const HARNESS_RECOVERY_VIEW_PATH = '';
 
 /**
  * @description Decision route, relative to {@link HARNESS_RECOVERY_ROUTE}
@@ -65,7 +65,7 @@ export const HARNESS_RECOVERY_VIEW_PATH = "";
  * @type {string}
  * @category HarnessRecovery
  */
-export const HARNESS_RECOVERY_DECIDE_PATH = "decide";
+export const HARNESS_RECOVERY_DECIDE_PATH = 'decide';
 
 /**
  * @description Live recovery-view SSE route, relative to {@link HARNESS_RECOVERY_ROUTE}
@@ -73,7 +73,7 @@ export const HARNESS_RECOVERY_DECIDE_PATH = "decide";
  * @type {string}
  * @category HarnessRecovery
  */
-export const HARNESS_RECOVERY_STREAM_PATH = "stream";
+export const HARNESS_RECOVERY_STREAM_PATH = 'stream';
 
 /**
  * @description Live event channel the plugin publishes recovery-view frames on
@@ -81,33 +81,28 @@ export const HARNESS_RECOVERY_STREAM_PATH = "stream";
  * @type {string}
  * @category HarnessRecovery
  */
-export const HARNESS_RECOVERY_EVENT_CHANNEL = "session/auto-resume";
+export const HARNESS_RECOVERY_EVENT_CHANNEL = 'session/auto-resume';
 
 /**
  * @description What startup does with an interrupted session
  * @typedef {('resume'|'ask'|'off')} SessionAutoResumePolicy
  * @category HarnessRecovery
  */
-export type SessionAutoResumePolicy = "resume" | "ask" | "off";
+export type SessionAutoResumePolicy = 'resume' | 'ask' | 'off';
 
 /**
  * @description How the previous harness process ended
  * @typedef {('settled'|'unsettled')} SessionAutoResumePreviousRun
  * @category HarnessRecovery
  */
-export type SessionAutoResumePreviousRun = "settled" | "unsettled";
+export type SessionAutoResumePreviousRun = 'settled' | 'unsettled';
 
 /**
  * @description Progress of one recovery candidate
  * @typedef {('awaiting-decision'|'queued'|'resuming'|'resumed'|'failed')} SessionAutoResumeStatus
  * @category HarnessRecovery
  */
-export type SessionAutoResumeStatus =
-  | "awaiting-decision"
-  | "queued"
-  | "resuming"
-  | "resumed"
-  | "failed";
+export type SessionAutoResumeStatus = 'awaiting-decision' | 'queued' | 'resuming' | 'resumed' | 'failed';
 
 /**
  * @description One startup recovery candidate of this run
@@ -138,7 +133,7 @@ export interface SessionAutoResumeReportItem {
   /** Session title when known. */
   readonly title?: string;
   /** How restoration ended. */
-  readonly status: "resumed" | "failed";
+  readonly status: 'resumed' | 'failed';
   /** English diagnostic for a failure. */
   readonly error?: string;
   /** Machine-readable failure code, when one exists. */
@@ -259,7 +254,7 @@ export interface HarnessRecoveryDescriptor {
  * @category HarnessRecovery
  */
 export const HARNESS_RECOVERY_DESCRIPTOR: HarnessRecoveryDescriptor = {
-  packageName: "@decaf-ts/harness-session-auto-resume",
+  packageName: '@decaf-ts/harness-session-auto-resume',
   pluginId: HARNESS_RECOVERY_PLUGIN_ID,
   route: HARNESS_RECOVERY_ROUTE,
   viewPath: HARNESS_RECOVERY_VIEW_PATH,
@@ -267,8 +262,8 @@ export const HARNESS_RECOVERY_DESCRIPTOR: HarnessRecoveryDescriptor = {
   streamPath: HARNESS_RECOVERY_STREAM_PATH,
   eventChannel: HARNESS_RECOVERY_EVENT_CHANNEL,
   defaults: {
-    policy: "ask",
-    unsettledPolicy: "ask",
+    policy: 'ask',
+    unsettledPolicy: 'ask',
     settleMs: 60_000,
     concurrency: 2,
     selectionLimit: 10,
@@ -285,12 +280,8 @@ export const HARNESS_RECOVERY_DESCRIPTOR: HarnessRecoveryDescriptor = {
  * @function recoveryUndecidedItems
  * @category HarnessRecovery
  */
-export function recoveryUndecidedItems(
-  view: SessionAutoResumeView | null | undefined,
-): SessionAutoResumeItem[] {
-  return (view?.items ?? []).filter(
-    (item) => item.status === "awaiting-decision",
-  );
+export function recoveryUndecidedItems(view: SessionAutoResumeView | null | undefined): SessionAutoResumeItem[] {
+  return (view?.items ?? []).filter((item) => item.status === 'awaiting-decision');
 }
 
 /**
@@ -303,9 +294,7 @@ export function recoveryUndecidedItems(
  * @function recoveryHasWork
  * @category HarnessRecovery
  */
-export function recoveryHasWork(
-  view: SessionAutoResumeView | null | undefined,
-): boolean {
+export function recoveryHasWork(view: SessionAutoResumeView | null | undefined): boolean {
   if (!view) return false;
   return view.items.length > 0 || view.earlierRuns.length > 0;
 }
@@ -321,15 +310,12 @@ export function recoveryHasWork(
  * @function recoveryEffectivePolicy
  * @category HarnessRecovery
  */
-export function recoveryEffectivePolicy(
-  view: SessionAutoResumeView | null | undefined,
-): { policy: SessionAutoResumePolicy; crashLoop: boolean } {
-  const crashLoop = view?.previousRun === "unsettled";
-  const policy = view
-    ? crashLoop
-      ? view.unsettledPolicy
-      : view.policy
-    : "ask";
+export function recoveryEffectivePolicy(view: SessionAutoResumeView | null | undefined): {
+  policy: SessionAutoResumePolicy;
+  crashLoop: boolean;
+} {
+  const crashLoop = view?.previousRun === 'unsettled';
+  const policy = view ? (crashLoop ? view.unsettledPolicy : view.policy) : 'ask';
   return { policy, crashLoop };
 }
 
@@ -343,16 +329,16 @@ export function recoveryEffectivePolicy(
  */
 export function recoveryStatusLabel(status: SessionAutoResumeStatus | string): string {
   switch (status) {
-    case "awaiting-decision":
-      return "interrupted turn";
-    case "queued":
-      return "Queued";
-    case "resuming":
-      return "Resuming…";
-    case "resumed":
-      return "Resumed";
-    case "failed":
-      return "Could not resume";
+    case 'awaiting-decision':
+      return 'interrupted turn';
+    case 'queued':
+      return 'Queued';
+    case 'resuming':
+      return 'Resuming…';
+    case 'resumed':
+      return 'Resumed';
+    case 'failed':
+      return 'Could not resume';
     default:
       return String(status);
   }

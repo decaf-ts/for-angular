@@ -198,11 +198,7 @@ export class ChatPage {
     { id: 'demo-reasoning', name: 'Demo Reasoning', provider: 'local', description: 'Scripted reasoning blocks' },
   ];
   /** Suggested prompts offered before the first message. */
-  readonly suggestions = [
-    'Show me the full roundtrip',
-    'Where is my order?',
-    'Extract invoice INV-2026-0142',
-  ];
+  readonly suggestions = ['Show me the full roundtrip', 'Where is my order?', 'Extract invoice INV-2026-0142'];
   /** Slash commands offered by the composer. */
   readonly slashCommands = [
     { name: 'summarize', description: 'Summarize the conversation' },
@@ -299,10 +295,9 @@ export class ChatPage {
         this.weather.set(event.weather);
         break;
       case 'notification':
-        this.notifications.update((current) => [
-          ...current.filter((entry) => entry.id !== event.notification.id),
-          event.notification,
-        ].slice(-4));
+        this.notifications.update((current) =>
+          [...current.filter((entry) => entry.id !== event.notification.id), event.notification].slice(-4)
+        );
         break;
     }
   }

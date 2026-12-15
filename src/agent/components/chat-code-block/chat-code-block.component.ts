@@ -1,21 +1,33 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, effect, inject, input, model, output, signal, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  computed,
+  effect,
+  inject,
+  input,
+  model,
+  output,
+  signal,
+  untracked,
+} from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { AngularEngineKeys, DcfButtonComponent, Dynamic, NgxMediaService, generateRandomValue } from '@decaf-ts/for-angular';
+import {
+  AngularEngineKeys,
+  DcfButtonComponent,
+  Dynamic,
+  NgxMediaService,
+  generateRandomValue,
+} from '@decaf-ts/for-angular';
 import type { IDecafComponent } from '@decaf-ts/for-angular';
-import { DcfChatIconComponent } from "../chat-icon/chat-icon.component";
+import { DcfChatIconComponent } from '../chat-icon/chat-icon.component';
 import { chatCodeBlockTheme } from './theme';
 import type { IChatCodeBlockTheme } from './theme';
 
 /** Token categories produced by `tokenizeAgentChatCode`. */
-export type AgentChatCodeTokenType =
-  | "plain"
-  | "comment"
-  | "string"
-  | "number"
-  | "keyword"
-  | "literal"
-  | "punctuation";
+export type AgentChatCodeTokenType = 'plain' | 'comment' | 'string' | 'number' | 'keyword' | 'literal' | 'punctuation';
 
 /** One highlighted token of a code block. */
 export interface AgentChatCodeToken {
@@ -26,140 +38,128 @@ export interface AgentChatCodeToken {
 }
 
 const COMMON_KEYWORDS = [
-  "as",
-  "async",
-  "await",
-  "break",
-  "case",
-  "catch",
-  "class",
-  "const",
-  "constructor",
-  "continue",
-  "declare",
-  "default",
-  "delete",
-  "do",
-  "else",
-  "enum",
-  "export",
-  "extends",
-  "finally",
-  "for",
-  "from",
-  "function",
-  "get",
-  "if",
-  "implements",
-  "import",
-  "in",
-  "instanceof",
-  "interface",
-  "let",
-  "new",
-  "of",
-  "private",
-  "protected",
-  "public",
-  "readonly",
-  "return",
-  "set",
-  "static",
-  "super",
-  "switch",
-  "this",
-  "throw",
-  "try",
-  "type",
-  "typeof",
-  "var",
-  "void",
-  "while",
-  "yield",
+  'as',
+  'async',
+  'await',
+  'break',
+  'case',
+  'catch',
+  'class',
+  'const',
+  'constructor',
+  'continue',
+  'declare',
+  'default',
+  'delete',
+  'do',
+  'else',
+  'enum',
+  'export',
+  'extends',
+  'finally',
+  'for',
+  'from',
+  'function',
+  'get',
+  'if',
+  'implements',
+  'import',
+  'in',
+  'instanceof',
+  'interface',
+  'let',
+  'new',
+  'of',
+  'private',
+  'protected',
+  'public',
+  'readonly',
+  'return',
+  'set',
+  'static',
+  'super',
+  'switch',
+  'this',
+  'throw',
+  'try',
+  'type',
+  'typeof',
+  'var',
+  'void',
+  'while',
+  'yield',
 ];
 
 const PYTHON_KEYWORDS = [
-  "and",
-  "as",
-  "assert",
-  "async",
-  "await",
-  "break",
-  "class",
-  "continue",
-  "def",
-  "del",
-  "elif",
-  "else",
-  "except",
-  "finally",
-  "for",
-  "from",
-  "global",
-  "if",
-  "import",
-  "in",
-  "is",
-  "lambda",
-  "nonlocal",
-  "not",
-  "or",
-  "pass",
-  "raise",
-  "return",
-  "try",
-  "while",
-  "with",
-  "yield",
+  'and',
+  'as',
+  'assert',
+  'async',
+  'await',
+  'break',
+  'class',
+  'continue',
+  'def',
+  'del',
+  'elif',
+  'else',
+  'except',
+  'finally',
+  'for',
+  'from',
+  'global',
+  'if',
+  'import',
+  'in',
+  'is',
+  'lambda',
+  'nonlocal',
+  'not',
+  'or',
+  'pass',
+  'raise',
+  'return',
+  'try',
+  'while',
+  'with',
+  'yield',
 ];
 
 const SHELL_KEYWORDS = [
-  "case",
-  "cd",
-  "do",
-  "done",
-  "echo",
-  "elif",
-  "else",
-  "esac",
-  "export",
-  "fi",
-  "for",
-  "function",
-  "if",
-  "in",
-  "local",
-  "return",
-  "then",
-  "until",
-  "while",
+  'case',
+  'cd',
+  'do',
+  'done',
+  'echo',
+  'elif',
+  'else',
+  'esac',
+  'export',
+  'fi',
+  'for',
+  'function',
+  'if',
+  'in',
+  'local',
+  'return',
+  'then',
+  'until',
+  'while',
 ];
 
-const LITERALS = new Set([
-  "true",
-  "false",
-  "null",
-  "undefined",
-  "NaN",
-  "Infinity",
-  "None",
-  "True",
-  "False",
-]);
+const LITERALS = new Set(['true', 'false', 'null', 'undefined', 'NaN', 'Infinity', 'None', 'True', 'False']);
 
 function keywordsFor(language: string | null): Set<string> {
-  const value = (language ?? "").toLowerCase();
-  if (["py", "python"].includes(value)) return new Set(PYTHON_KEYWORDS);
-  if (["sh", "bash", "shell", "zsh", "console"].includes(value)) {
+  const value = (language ?? '').toLowerCase();
+  if (['py', 'python'].includes(value)) return new Set(PYTHON_KEYWORDS);
+  if (['sh', 'bash', 'shell', 'zsh', 'console'].includes(value)) {
     return new Set(SHELL_KEYWORDS);
   }
   return new Set(COMMON_KEYWORDS);
 }
 
 function hashCommentsFor(language: string | null): boolean {
-  return ["py", "python", "sh", "bash", "shell", "zsh", "yaml", "yml", "ruby"].includes(
-    (language ?? "").toLowerCase(),
-  );
+  return ['py', 'python', 'sh', 'bash', 'shell', 'zsh', 'yaml', 'yml', 'ruby'].includes((language ?? '').toLowerCase());
 }
 
 const IDENTIFIER = /[A-Za-z_$]/;
@@ -176,13 +176,9 @@ const PUNCTUATION = /[{}()[\].,;:<>+\-*/%=!&|^~?]/;
  * @param highlight - When `false`, returns the whole input as a single plain token.
  * @returns The token sequence preserving the exact source text.
  */
-export function tokenizeAgentChatCode(
-  code: string,
-  language: string | null,
-  highlight: boolean,
-): AgentChatCodeToken[] {
+export function tokenizeAgentChatCode(code: string, language: string | null, highlight: boolean): AgentChatCodeToken[] {
   if (!code) return [];
-  if (!highlight) return [{ text: code, type: "plain" }];
+  if (!highlight) return [{ text: code, type: 'plain' }];
   const keywords = keywordsFor(language);
   const hashComments = hashCommentsFor(language);
   const tokens: AgentChatCodeToken[] = [];
@@ -192,24 +188,21 @@ export function tokenizeAgentChatCode(
   let index = 0;
   while (index < code.length) {
     const char = code[index];
-    if (
-      (char === "/" && code[index + 1] === "/") ||
-      (hashComments && char === "#")
-    ) {
-      const end = code.indexOf("\n", index);
+    if ((char === '/' && code[index + 1] === '/') || (hashComments && char === '#')) {
+      const end = code.indexOf('\n', index);
       const stop = end === -1 ? code.length : end;
-      push(code.slice(index, stop), "comment");
+      push(code.slice(index, stop), 'comment');
       index = stop;
       continue;
     }
-    if (char === "/" && code[index + 1] === "*") {
-      const end = code.indexOf("*/", index + 2);
+    if (char === '/' && code[index + 1] === '*') {
+      const end = code.indexOf('*/', index + 2);
       const stop = end === -1 ? code.length : end + 2;
-      push(code.slice(index, stop), "comment");
+      push(code.slice(index, stop), 'comment');
       index = stop;
       continue;
     }
-    if (char === "'" || char === '"' || char === "`") {
+    if (char === "'" || char === '"' || char === '`') {
       let cursor = index + 1;
       let escaped = false;
       while (cursor < code.length) {
@@ -219,7 +212,7 @@ export function tokenizeAgentChatCode(
           cursor += 1;
           continue;
         }
-        if (current === "\\") {
+        if (current === '\\') {
           escaped = true;
           cursor += 1;
           continue;
@@ -230,16 +223,16 @@ export function tokenizeAgentChatCode(
         }
         cursor += 1;
       }
-      push(code.slice(index, cursor), "string");
+      push(code.slice(index, cursor), 'string');
       index = cursor;
       continue;
     }
-    if (NUMBER.test(char) || (char === "." && NUMBER.test(code[index + 1] ?? ""))) {
+    if (NUMBER.test(char) || (char === '.' && NUMBER.test(code[index + 1] ?? ''))) {
       let cursor = index + 1;
       while (cursor < code.length && /[0-9a-fA-FxX._]/.test(code[cursor])) {
         cursor += 1;
       }
-      push(code.slice(index, cursor), "number");
+      push(code.slice(index, cursor), 'number');
       index = cursor;
       continue;
     }
@@ -249,19 +242,12 @@ export function tokenizeAgentChatCode(
         cursor += 1;
       }
       const word = code.slice(index, cursor);
-      push(
-        word,
-        keywords.has(word)
-          ? "keyword"
-          : LITERALS.has(word)
-            ? "literal"
-            : "plain",
-      );
+      push(word, keywords.has(word) ? 'keyword' : LITERALS.has(word) ? 'literal' : 'plain');
       index = cursor;
       continue;
     }
     if (PUNCTUATION.test(char)) {
-      push(char, "punctuation");
+      push(char, 'punctuation');
       index += 1;
       continue;
     }
@@ -273,17 +259,16 @@ export function tokenizeAgentChatCode(
         NUMBER.test(current) ||
         current === "'" ||
         current === '"' ||
-        current === "`" ||
-        current === "#" ||
-        (current === "/" &&
-          (code[cursor + 1] === "/" || code[cursor + 1] === "*")) ||
+        current === '`' ||
+        current === '#' ||
+        (current === '/' && (code[cursor + 1] === '/' || code[cursor + 1] === '*')) ||
         PUNCTUATION.test(current)
       ) {
         break;
       }
       cursor += 1;
     }
-    push(code.slice(index, cursor), "plain");
+    push(code.slice(index, cursor), 'plain');
     index = cursor;
   }
   return tokens;
@@ -292,8 +277,8 @@ export function tokenizeAgentChatCode(
 /** Syntax-highlighted code block: optional filename/title header, a lightweight tokenizer for common languages, and copy-to-clipboard with a temporary confirmation state. */
 @Dynamic()
 @Component({
-  selector: "ngx-decaf-chat-code-block",
-  templateUrl: "./chat-code-block.component.html",
+  selector: 'ngx-decaf-chat-code-block',
+  templateUrl: './chat-code-block.component.html',
   styleUrl: './chat-code-block.component.scss',
   imports: [CommonModule, TranslatePipe, DcfButtonComponent, DcfChatIconComponent],
   standalone: true,
@@ -304,7 +289,7 @@ export class DcfChatCodeBlockComponent implements IDecafComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
   /** Source code rendered by the block. */
-  readonly code = input<string>("");
+  readonly code = input<string>('');
   /** Fence language used to pick keywords and comment syntax. */
   readonly language = input<string | null>(null);
   /** Optional filename shown in the header. */
@@ -331,9 +316,7 @@ export class DcfChatCodeBlockComponent implements IDecafComponent {
   readonly copied = signal(false);
 
   /** Highlighted tokens for the current code and language. */
-  readonly tokens = computed(() =>
-    tokenizeAgentChatCode(this.code(), this.language(), this.highlight()),
-  );
+  readonly tokens = computed(() => tokenizeAgentChatCode(this.code(), this.language(), this.highlight()));
 
   private readonly destroyRef = inject(DestroyRef);
   private copiedTimer: ReturnType<typeof setTimeout> | null = null;
@@ -351,7 +334,7 @@ export class DcfChatCodeBlockComponent implements IDecafComponent {
   /** Copies the source code and emits the copy event. */
   async copyCode(): Promise<void> {
     const text = this.code();
-    if (typeof navigator !== "undefined" && navigator.clipboard) {
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
       try {
         await navigator.clipboard.writeText(text);
       } catch {

@@ -70,10 +70,7 @@ function controlWith(validators: ValidatorFn[], value: unknown): FormControl {
 }
 
 /** The single field built from one decorated-root port. */
-function fieldFor(
-  definition: GraphPortDefinition,
-  values?: Record<string, unknown>
-): WorkflowInputFieldDefinition {
+function fieldFor(definition: GraphPortDefinition, values?: Record<string, unknown>): WorkflowInputFieldDefinition {
   return buildWorkflowInputFields(workflow([definition]), values)[0];
 }
 
@@ -86,10 +83,7 @@ function docField(
 }
 
 /** Builds a canonical workflow port instance. */
-function docPort(
-  id: string,
-  extra: Partial<GraphWorkflowPortInstance> = {}
-): GraphWorkflowPortInstance {
+function docPort(id: string, extra: Partial<GraphWorkflowPortInstance> = {}): GraphWorkflowPortInstance {
   return { id, ...extra };
 }
 
@@ -229,9 +223,7 @@ describe('workflow-inputs — buildWorkflowInputFields validators', () => {
   });
 
   it('bounds a numeric minimum and maximum', () => {
-    const definition = fieldFor(
-      port({ validation: { min: { min: 5 }, max: { max: 9 } } })
-    );
+    const definition = fieldFor(port({ validation: { min: { min: 5 }, max: { max: 9 } } }));
 
     expect(controlWith(definition.validators, 4).hasError('min')).toBe(true);
     expect(controlWith(definition.validators, 10).hasError('max')).toBe(true);
@@ -359,18 +351,10 @@ describe('workflow-inputs — buildWorkflowInputFieldsFromPorts', () => {
   it('resolves the control type from the declared schema', () => {
     expect(docField(docPort('n', { schema: { type: 'number' } })).controlType).toBe('number');
     expect(docField(docPort('b', { schema: { type: 'boolean' } })).controlType).toBe('checkbox');
-    expect(
-      docField(docPort('d', { schema: { type: 'string', format: 'date-time' } })).controlType
-    ).toBe('date');
-    expect(
-      docField(docPort('a', { schema: { type: 'array', items: { type: 'any' } } })).controlType
-    ).toBe('textarea');
-    expect(
-      docField(docPort('o', { schema: { type: 'object', properties: {} } })).controlType
-    ).toBe('textarea');
-    expect(
-      docField(docPort('m', { schema: { type: 'model', name: 'M' } })).controlType
-    ).toBe('textarea');
+    expect(docField(docPort('d', { schema: { type: 'string', format: 'date-time' } })).controlType).toBe('date');
+    expect(docField(docPort('a', { schema: { type: 'array', items: { type: 'any' } } })).controlType).toBe('textarea');
+    expect(docField(docPort('o', { schema: { type: 'object', properties: {} } })).controlType).toBe('textarea');
+    expect(docField(docPort('m', { schema: { type: 'model', name: 'M' } })).controlType).toBe('textarea');
     expect(docField(docPort('x', { schema: { type: 'any' } })).controlType).toBe('textarea');
     expect(docField(docPort('s', { schema: { type: 'string' } })).controlType).toBe('text');
     expect(docField(docPort('plain')).controlType).toBe('text');
@@ -380,9 +364,7 @@ describe('workflow-inputs — buildWorkflowInputFieldsFromPorts', () => {
     expect(docField(docPort('n', { schema: { type: 'number' } })).valueType).toBe('number');
     expect(docField(docPort('b', { schema: { type: 'boolean' } })).valueType).toBe('boolean');
     expect(docField(docPort('s', { schema: { type: 'string' } })).valueType).toBe('text');
-    expect(
-      docField(docPort('a', { schema: { type: 'array', items: { type: 'any' } } })).valueType
-    ).toBe('json');
+    expect(docField(docPort('a', { schema: { type: 'array', items: { type: 'any' } } })).valueType).toBe('json');
     expect(docField(docPort('plain')).valueType).toBe('json');
   });
 
@@ -399,9 +381,7 @@ describe('workflow-inputs — buildWorkflowInputFieldsFromPorts', () => {
   });
 
   it('bounds a numeric minimum and maximum declared on the schema', () => {
-    const definition = docField(
-      docPort('n', { schema: { type: 'number', min: 2, max: 8 } })
-    );
+    const definition = docField(docPort('n', { schema: { type: 'number', min: 2, max: 8 } }));
 
     expect(controlWith(definition.validators, 1).hasError('min')).toBe(true);
     expect(controlWith(definition.validators, 9).hasError('max')).toBe(true);
@@ -520,14 +500,10 @@ describe('workflow-inputs — document port model-name typing (SAA-1362 req 9)',
   });
 
   it('keeps a numeric model-name port required and coerces its submitted value to a number', () => {
-    const definition = docField(
-      docPort('count', { required: true, schema: { type: 'model', name: 'Number' } })
-    );
+    const definition = docField(docPort('count', { required: true, schema: { type: 'model', name: 'Number' } }));
 
     expect(definition.required).toBe(true);
     expect(controlWith(definition.validators, '').hasError('required')).toBe(true);
-    expect(
-      normalizeWorkflowInputValues([definition], { count: '12' })
-    ).toEqual({ count: 12 });
+    expect(normalizeWorkflowInputValues([definition], { count: '12' })).toEqual({ count: 12 });
   });
 });

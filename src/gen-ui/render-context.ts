@@ -1,7 +1,7 @@
-import { computed, signal } from "@angular/core";
-import { evaluateComputed, formatComputedValue } from "./computed";
-import type { GenuiConditionState } from "./conditions";
-import type { GenuiComputedCell, GenuiComputedRef, GenuiSpec } from "./types";
+import { computed, signal } from '@angular/core';
+import { evaluateComputed, formatComputedValue } from './computed';
+import type { GenuiConditionState } from './conditions';
+import type { GenuiComputedCell, GenuiComputedRef, GenuiSpec } from './types';
 
 /**
  * @description Identity of one rendered GenUI block
@@ -79,9 +79,9 @@ export interface GenuiOpenLinkEvent {
  * @memberOf module:gen-ui
  */
 export const EMPTY_GENUI_CONTEXT: GenuiRenderContext = {
-  sessionId: "",
-  blockId: "block",
-  specId: "spec",
+  sessionId: '',
+  blockId: 'block',
+  specId: 'spec',
 };
 
 /**
@@ -121,38 +121,38 @@ export class GenuiBlockState {
   }));
 
   readonly computedValues = computed<Record<string, number>>(() =>
-    evaluateComputed(this.spec(), { ...this.fields(), ...this.numericValues() }),
+    evaluateComputed(this.spec(), { ...this.fields(), ...this.numericValues() })
   );
 
-/**
- * @description Install the spec and treating secrets for this block
- * @summary Replaces the spec and context signals and records the secret field
- * ids; it does not reset interaction values (use {@link GenuiBlockState.hydrate}
- * or {@link GenuiBlockState.reset}).
- * @param {GenuiSpec} spec The spec to render.
- * @param {GenuiRenderContext} context The block identity.
- * @param {ReadonlySet<string>} secretIds Secret field ids to filter out.
- * @returns {void}
- */
+  /**
+   * @description Install the spec and treating secrets for this block
+   * @summary Replaces the spec and context signals and records the secret field
+   * ids; it does not reset interaction values (use {@link GenuiBlockState.hydrate}
+   * or {@link GenuiBlockState.reset}).
+   * @param {GenuiSpec} spec The spec to render.
+   * @param {GenuiRenderContext} context The block identity.
+   * @param {ReadonlySet<string>} secretIds Secret field ids to filter out.
+   * @returns {void}
+   */
   configure(spec: GenuiSpec, context: GenuiRenderContext, secretIds: ReadonlySet<string>): void {
     this.spec.set(spec);
     this.context.set(context);
     this.secretIds.set(secretIds);
   }
 
-/**
- * @description Replace interaction values from a persisted snapshot
- * @summary Drops any stored values whose ids are currently secret, then
- * restores answers, multi-answers, lock, and round.
- * @param {Object} state The snapshot to restore.
- * @param {Record<string, string>} [state.fields] Field restore values.
- * @param {Record<string, string>} [state.numericValues] Numeric restore values.
- * @param {Record<string, string>} [state.answers] Single answers.
- * @param {Record<string, string[]>} [state.multiAnswers] Multi answers.
- * @param {boolean} [state.locked] Lock flag.
- * @param {number} [state.round] Reset round.
- * @returns {void}
- */
+  /**
+   * @description Replace interaction values from a persisted snapshot
+   * @summary Drops any stored values whose ids are currently secret, then
+   * restores answers, multi-answers, lock, and round.
+   * @param {Object} state The snapshot to restore.
+   * @param {Record<string, string>} [state.fields] Field restore values.
+   * @param {Record<string, string>} [state.numericValues] Numeric restore values.
+   * @param {Record<string, string>} [state.answers] Single answers.
+   * @param {Record<string, string[]>} [state.multiAnswers] Multi answers.
+   * @param {boolean} [state.locked] Lock flag.
+   * @param {number} [state.round] Reset round.
+   * @returns {void}
+   */
   hydrate(state: {
     fields?: Record<string, string>;
     numericValues?: Record<string, string>;
@@ -162,11 +162,9 @@ export class GenuiBlockState {
     round?: number;
   }): void {
     const secret = this.secretIds();
-    this.fields.set(
-      Object.fromEntries(Object.entries(state.fields ?? {}).filter(([id]) => !secret.has(id))),
-    );
+    this.fields.set(Object.fromEntries(Object.entries(state.fields ?? {}).filter(([id]) => !secret.has(id))));
     this.numericValues.set(
-      Object.fromEntries(Object.entries(state.numericValues ?? {}).filter(([id]) => !secret.has(id))),
+      Object.fromEntries(Object.entries(state.numericValues ?? {}).filter(([id]) => !secret.has(id)))
     );
     this.answers.set(state.answers ?? {});
     this.multiAnswers.set(state.multiAnswers ?? {});
@@ -174,12 +172,12 @@ export class GenuiBlockState {
     this.round.set(state.round ?? 0);
   }
 
-/**
- * @description Read the current interaction values as a serializable snapshot
- * @summary Used by {@link saveBlockState}; secret filtering happens at the
- * persistence boundary, not here.
- * @returns {Object} The current fields, answers, lock, and round.
- */
+  /**
+   * @description Read the current interaction values as a serializable snapshot
+   * @summary Used by {@link saveBlockState}; secret filtering happens at the
+   * persistence boundary, not here.
+   * @returns {Object} The current fields, answers, lock, and round.
+   */
   snapshot(): {
     fields: Record<string, string>;
     numericValues: Record<string, string>;
@@ -198,34 +196,34 @@ export class GenuiBlockState {
     };
   }
 
-/**
- * @description Store a field value in both the text and numeric stores
- * @param {string} id Field id.
- * @param {string} value Raw value as entered.
- * @returns {void}
- */
+  /**
+   * @description Store a field value in both the text and numeric stores
+   * @param {string} id Field id.
+   * @param {string} value Raw value as entered.
+   * @returns {void}
+   */
   setField(id: string, value: string): void {
     this.fields.update((current) => ({ ...current, [id]: value }));
     this.numericValues.update((current) => ({ ...current, [id]: value }));
   }
 
-/**
- * @description Record a single-choice answer for a group
- * @param {string} group Answer group id.
- * @param {string} choice Selected label.
- * @returns {void}
- */
+  /**
+   * @description Record a single-choice answer for a group
+   * @param {string} group Answer group id.
+   * @param {string} choice Selected label.
+   * @returns {void}
+   */
   setAnswer(group: string, choice: string): void {
     this.answers.update((current) => ({ ...current, [group]: choice }));
   }
 
-/**
- * @description Add or remove a multi-choice answer for a group
- * @param {string} group Answer group id.
- * @param {string} choice The label to toggle.
- * @param {boolean} checked Whether the label is selected.
- * @returns {void}
- */
+  /**
+   * @description Add or remove a multi-choice answer for a group
+   * @param {string} group Answer group id.
+   * @param {string} choice The label to toggle.
+   * @param {boolean} checked Whether the label is selected.
+   * @returns {void}
+   */
   toggleMulti(group: string, choice: string, checked: boolean): void {
     this.multiAnswers.update((current) => {
       const existing = current[group] ?? [];
@@ -238,12 +236,12 @@ export class GenuiBlockState {
     });
   }
 
-/**
- * @description Clear all interaction values and advance the reset round
- * @summary The incremented round invalidates any in-flight grade or stale
- * form submission.
- * @returns {void}
- */
+  /**
+   * @description Clear all interaction values and advance the reset round
+   * @summary The incremented round invalidates any in-flight grade or stale
+   * form submission.
+   * @returns {void}
+   */
   reset(): void {
     this.fields.set({});
     this.numericValues.set({});
@@ -253,89 +251,89 @@ export class GenuiBlockState {
     this.round.update((value) => value + 1);
   }
 
-/**
- * @description Read a non-empty field value
- * @summary Returns `undefined` for a missing id or an empty string so callers
- * can distinguish "not set" from "set to empty".
- * @param {string|undefined} id Field id.
- * @returns {string|undefined} The value or `undefined`.
- */
+  /**
+   * @description Read a non-empty field value
+   * @summary Returns `undefined` for a missing id or an empty string so callers
+   * can distinguish "not set" from "set to empty".
+   * @param {string|undefined} id Field id.
+   * @returns {string|undefined} The value or `undefined`.
+   */
   fieldValue(id: string | undefined): string | undefined {
     if (id === undefined) return undefined;
     const value = this.fields()[id];
-    return value === undefined || value === "" ? undefined : value;
+    return value === undefined || value === '' ? undefined : value;
   }
 
-/**
- * @description Resolve a computed reference to its numeric value
- * @param {string|GenuiComputedRef} ref A computed id or `{ $computed }` ref.
- * @returns {number|undefined} The resolved value, or `undefined` when unresolved.
- */
+  /**
+   * @description Resolve a computed reference to its numeric value
+   * @param {string|GenuiComputedRef} ref A computed id or `{ $computed }` ref.
+   * @returns {number|undefined} The resolved value, or `undefined` when unresolved.
+   */
   resolveComputedRef(ref: string | GenuiComputedRef): number | undefined {
-    const id = typeof ref === "string" ? ref : ref.$computed;
+    const id = typeof ref === 'string' ? ref : ref.$computed;
     return this.computedValues()[id];
   }
 
-/**
- * @description Emit an action through the configured callback
- * @summary Ignores empty/whitespace action names; the callback is supplied by
- * {@link GenuiBlockComponent} and fans out to the host output and relay.
- * @param {string|undefined} name The action name.
- * @param {Record<string, unknown>} payload Collected values.
- * @returns {void}
- */
+  /**
+   * @description Emit an action through the configured callback
+   * @summary Ignores empty/whitespace action names; the callback is supplied by
+   * {@link GenuiBlockComponent} and fans out to the host output and relay.
+   * @param {string|undefined} name The action name.
+   * @param {Record<string, unknown>} payload Collected values.
+   * @returns {void}
+   */
   fire(name: string | undefined, payload: Record<string, unknown>): void {
-    if (name === undefined || name.trim() === "") return;
+    if (name === undefined || name.trim() === '') return;
     this.onAction?.(name.trim(), payload);
   }
 
-/**
- * @description Report a validated link request to the host
- * @param {string} href The already-validated link destination.
- * @returns {void}
- */
+  /**
+   * @description Report a validated link request to the host
+   * @param {string} href The already-validated link destination.
+   * @returns {void}
+   */
   fireFileLink(href: string): void {
     this.onOpenLink?.(href);
   }
 
-/**
- * @description Render a table cell to display text
- * @summary Handles computed refs (formatted through the field definition),
- * preformatted computed cells, `null`, and primitives.
- * @param {unknown} cell The raw cell value.
- * @returns {string} Display text.
- */
+  /**
+   * @description Render a table cell to display text
+   * @summary Handles computed refs (formatted through the field definition),
+   * preformatted computed cells, `null`, and primitives.
+   * @param {unknown} cell The raw cell value.
+   * @returns {string} Display text.
+   */
   resolveCell(cell: unknown): string {
-    if (cell !== null && typeof cell === "object" && "$computed" in cell) {
+    if (cell !== null && typeof cell === 'object' && '$computed' in cell) {
       const value = this.resolveComputedRef(cell as GenuiComputedRef);
-      return value === undefined ? "" : formatComputedValue(value, this.spec(), (cell as GenuiComputedRef).$computed);
+      return value === undefined ? '' : formatComputedValue(value, this.spec(), (cell as GenuiComputedRef).$computed);
     }
-    if (cell !== null && typeof cell === "object" && "formatted" in cell) {
+    if (cell !== null && typeof cell === 'object' && 'formatted' in cell) {
       return String((cell as GenuiComputedCell).formatted);
     }
-    return cell === null || cell === undefined ? "" : String(cell);
+    return cell === null || cell === undefined ? '' : String(cell);
   }
 
-/**
- * @description Coerce a table cell to a finite number when possible
- * @summary Accepts numbers, computed refs/cells, and numeric strings with
- * thousands separators. Returns `undefined` for non-numeric text so bar/delta
- * cells can fall back to plain text.
- * @param {unknown} cell The raw cell value.
- * @returns {number|undefined} The numeric value, or `undefined`.
- */
+  /**
+   * @description Coerce a table cell to a finite number when possible
+   * @summary Accepts numbers, computed refs/cells, and numeric strings with
+   * thousands separators. Returns `undefined` for non-numeric text so bar/delta
+   * cells can fall back to plain text.
+   * @param {unknown} cell The raw cell value.
+   * @returns {number|undefined} The numeric value, or `undefined`.
+   */
   numericCell(cell: unknown): number | undefined {
-    if (typeof cell === "number") return Number.isFinite(cell) ? cell : undefined;
-    if (cell !== null && typeof cell === "object" && "$computed" in cell) {
+    if (typeof cell === 'number') return Number.isFinite(cell) ? cell : undefined;
+    if (cell !== null && typeof cell === 'object' && '$computed' in cell) {
       return this.resolveComputedRef(cell as GenuiComputedRef);
     }
-    if (cell !== null && typeof cell === "object" && "value" in cell) {
+    if (cell !== null && typeof cell === 'object' && 'value' in cell) {
       const value = Number((cell as GenuiComputedCell).value);
       return Number.isFinite(value) ? value : undefined;
     }
-    if (typeof cell === "string") {
-      const parsed = Number(cell.replace(/,/g, "").trim());
-      return Number.isFinite(parsed) && cell.trim() !== "" ? parsed : undefined;
+    if (typeof cell === 'string') {
+      const parsed = Number(cell.replace(/,/g, '').trim());
+      return Number.isFinite(parsed) && cell.trim() !== '' ? parsed : undefined;
     }
     return undefined;
   }
@@ -354,9 +352,15 @@ export function collectSecretIds(spec: GenuiSpec): ReadonlySet<string> {
   const secret = new Set<string>();
   const walk = (nodes: unknown[]): void => {
     for (const node of nodes) {
-      if (node === null || typeof node !== "object") continue;
-      const anyNode = node as { type?: string; id?: string; inputType?: string; items?: unknown[]; tabs?: { items?: unknown[] }[] };
-      if (anyNode.type === "input" && anyNode.inputType === "password" && typeof anyNode.id === "string") {
+      if (node === null || typeof node !== 'object') continue;
+      const anyNode = node as {
+        type?: string;
+        id?: string;
+        inputType?: string;
+        items?: unknown[];
+        tabs?: { items?: unknown[] }[];
+      };
+      if (anyNode.type === 'input' && anyNode.inputType === 'password' && typeof anyNode.id === 'string') {
         secret.add(anyNode.id);
       }
       if (Array.isArray(anyNode.items)) walk(anyNode.items);

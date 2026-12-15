@@ -82,9 +82,7 @@ export class DcfProgressComponent implements IDecafComponent {
   });
 
   /** Percentage width used for the determinate fill. */
-  protected readonly progressPercent = computed<number>(() =>
-    (this.normalizedValue() / this.resolvedMax()) * 100
-  );
+  protected readonly progressPercent = computed<number>(() => (this.normalizedValue() / this.resolvedMax()) * 100);
 
   /** Composite class string applied to the progress wrapper. */
   readonly elementClass = computed<string>(() => `${this.theme.base} ${this.className()}`.trim());
@@ -96,9 +94,7 @@ export class DcfProgressComponent implements IDecafComponent {
     effect(() => {
       if (!this.enableDarkMode()) return;
       const isDark = this.mediaService.isDarkModeSignal();
-      untracked(() =>
-        this.mediaService.toggleClass(this.elementRef, AngularEngineKeys.DARK_PALETTE_CLASS, isDark)
-      );
+      untracked(() => this.mediaService.toggleClass(this.elementRef, AngularEngineKeys.DARK_PALETTE_CLASS, isDark));
     });
   }
 }

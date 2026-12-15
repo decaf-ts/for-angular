@@ -11,22 +11,22 @@
  * error message. Use `checkBackend()` to probe the backend availability
  * before showing the run button.
  */
-import { InjectionToken, Injectable, inject, isDevMode, signal } from "@angular/core";
-import { Subject, Observable } from "rxjs";
-import type { GraphNodeInspectionPayload, GraphVisualState } from "@decaf-ts/as-graph/shared";
+import { InjectionToken, Injectable, inject, isDevMode, signal } from '@angular/core';
+import { Subject, Observable } from 'rxjs';
+import type { GraphNodeInspectionPayload, GraphVisualState } from '@decaf-ts/as-graph/shared';
 
-import { ServerEventConnector } from "@decaf-ts/for-http";
-import type { GraphExecutionEvent } from "@decaf-ts/as-graph/shared";
-import { graphDefinitionOf, type GraphWorkflowDefinition } from "@decaf-ts/as-graph/shared";
-import type { GraphWorkflowDocument } from "@decaf-ts/as-graph/shared";
-import { InternalError } from "@decaf-ts/db-decorators";
+import { ServerEventConnector } from '@decaf-ts/for-http';
+import type { GraphExecutionEvent } from '@decaf-ts/as-graph/shared';
+import { graphDefinitionOf, type GraphWorkflowDefinition } from '@decaf-ts/as-graph/shared';
+import type { GraphWorkflowDocument } from '@decaf-ts/as-graph/shared';
+import { InternalError } from '@decaf-ts/db-decorators';
 
 /**
  * Development-only default for {@link GRAPH_BACKEND_URL}.
  *
  * @internal
  */
-const DEFAULT_GRAPH_BACKEND_URL = "http://localhost:3000";
+const DEFAULT_GRAPH_BACKEND_URL = 'http://localhost:3000';
 
 /**
  * Tracks whether the production warning for {@link DEFAULT_GRAPH_BACKEND_URL}
@@ -50,7 +50,7 @@ function graphBackendUrlFactory(): string {
     console.warn(
       `[for-angular/diagrams] GRAPH_BACKEND_URL is using the development default ` +
         `"${DEFAULT_GRAPH_BACKEND_URL}". Override GRAPH_BACKEND_URL with the ` +
-        `production graph backend origin.`,
+        `production graph backend origin.`
     );
   }
   return DEFAULT_GRAPH_BACKEND_URL;
@@ -62,18 +62,18 @@ function graphBackendUrlFactory(): string {
  * override the token; using the default in a production build logs one
  * `console.warn`.
  */
-export const GRAPH_BACKEND_URL = new InjectionToken<string>(
-  "GRAPH_BACKEND_URL",
-  { providedIn: "root", factory: graphBackendUrlFactory },
-);
+export const GRAPH_BACKEND_URL = new InjectionToken<string>('GRAPH_BACKEND_URL', {
+  providedIn: 'root',
+  factory: graphBackendUrlFactory,
+});
 
 /**
  * Error thrown when the graph execution backend is unreachable.
  */
 export class GraphBackendUnavailableError extends Error {
-  constructor(message = "Graph backend is not running. Start it with `npm run start:backend`.") {
+  constructor(message = 'Graph backend is not running. Start it with `npm run start:backend`.') {
     super(message);
-    this.name = "GraphBackendUnavailableError";
+    this.name = 'GraphBackendUnavailableError';
   }
 }
 
@@ -126,12 +126,12 @@ export interface GraphNodeResultEntry {
  */
 function serializeWorkflow(workflow: GraphWorkflowDefinition): GraphWorkflowDefinition {
   const nodes = (workflow.nodes ?? []).map((entry) => {
-    if (!entry.node || typeof entry.node === "function") {
+    if (!entry.node || typeof entry.node === 'function') {
       try {
         const def = graphDefinitionOf(entry.node as never) as Record<string, unknown>;
-        const graphMeta = def["graph"] as Record<string, unknown> | undefined;
-        if (graphMeta && graphMeta["metadata"]) {
-          graphMeta["metadata"] = serializeLoopMetadata(graphMeta["metadata"]);
+        const graphMeta = def['graph'] as Record<string, unknown> | undefined;
+        if (graphMeta && graphMeta['metadata']) {
+          graphMeta['metadata'] = serializeLoopMetadata(graphMeta['metadata']);
         }
         return { ...entry, node: def, metadata: serializeLoopMetadata(entry.metadata) };
       } catch {
@@ -140,17 +140,17 @@ function serializeWorkflow(workflow: GraphWorkflowDefinition): GraphWorkflowDefi
     }
     return { ...entry, metadata: serializeLoopMetadata(entry.metadata) };
   });
-  return { ...workflow, nodes: nodes as GraphWorkflowDefinition["nodes"] };
+  return { ...workflow, nodes: nodes as GraphWorkflowDefinition['nodes'] };
 }
 
 function serializeLoopMetadata(metadata: unknown): unknown {
-  if (!metadata || typeof metadata !== "object") return metadata;
+  if (!metadata || typeof metadata !== 'object') return metadata;
   const obj = metadata as Record<string, unknown>;
-  const loop = obj["loop"];
-  if (!loop || typeof loop !== "object") return metadata;
+  const loop = obj['loop'];
+  if (!loop || typeof loop !== 'object') return metadata;
   const loopObj = loop as Record<string, unknown>;
-  const body = loopObj["body"];
-  if (body && typeof body === "object" && !Array.isArray(body)) {
+  const body = loopObj['body'];
+  if (body && typeof body === 'object' && !Array.isArray(body)) {
     return { ...obj, loop: { ...loopObj, body: serializeWorkflow(body as GraphWorkflowDefinition) } };
   }
   return metadata;
@@ -164,8 +164,7 @@ function serializeLoopMetadata(metadata: unknown): unknown {
 export class GraphExecutionService {
   private readonly baseUrl = inject(GRAPH_BACKEND_URL);
   private readonly eventsSubject = new Subject<GraphExecutionEvent>();
-  readonly events$: Observable<GraphExecutionEvent> =
-    this.eventsSubject.asObservable();
+  readonly events$: Observable<GraphExecutionEvent> = this.eventsSubject.asObservable();
 
   /**
    * Signal reflecting whether the backend was reachable at the last probe.
@@ -188,10 +187,10 @@ export class GraphExecutionService {
   async checkBackend(): Promise<boolean> {
     try {
       await fetch(`${this.baseUrl}/graph/health/live`, {
-        method: "GET",
+        method: 'GET',
         // Match the SSE path (`credentials: "include"`) so session-cookie auth
         // is transmitted consistently on every backend call (SAA-116 F1).
-        credentials: "include",
+        credentials: 'include',
         signal: AbortSignal.timeout(3000),
       });
       // Any response (even 404) means the server is up.
@@ -213,24 +212,24 @@ export class GraphExecutionService {
    */
   async execute(
     workflow: GraphWorkflowDefinition,
-    inputs: Record<string, unknown>,
+    inputs: Record<string, unknown>
   ): Promise<{ status: string; outputs: Record<string, unknown> }> {
     const serializableWorkflow = serializeWorkflow(workflow);
     let response: Response;
     try {
       response = await fetch(`${this.baseUrl}/graph/execute`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ workflow: serializableWorkflow, inputs }),
-        credentials: "include",
+        credentials: 'include',
         signal: AbortSignal.timeout(10000),
       });
     } catch (err) {
       this.backendAvailable.set(false);
       throw new GraphBackendUnavailableError(
-        err instanceof Error && err.name === "TimeoutError"
-          ? "Graph backend did not respond within 10 seconds. Is it running?"
-          : "Graph backend is not running. Start it with `npm run start:backend`.",
+        err instanceof Error && err.name === 'TimeoutError'
+          ? 'Graph backend did not respond within 10 seconds. Is it running?'
+          : 'Graph backend is not running. Start it with `npm run start:backend`.'
       );
     }
 
@@ -238,9 +237,7 @@ export class GraphExecutionService {
 
     if (!response.ok) {
       const text = await response.text().catch(() => response.statusText);
-      throw new Error(
-        `Graph execution request failed: ${response.status} ${text}`,
-      );
+      throw new Error(`Graph execution request failed: ${response.status} ${text}`);
     }
 
     const result = (await response.json()) as GraphExecuteResponse;
@@ -265,23 +262,23 @@ export class GraphExecutionService {
    */
   async executeDocument(
     workflow: GraphWorkflowDocument,
-    inputs: Record<string, unknown>,
+    inputs: Record<string, unknown>
   ): Promise<{ status: string; outputs: Record<string, unknown> }> {
     let response: Response;
     try {
       response = await fetch(`${this.baseUrl}/graph/execute`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ workflow, inputs }),
-        credentials: "include",
+        credentials: 'include',
         signal: AbortSignal.timeout(10000),
       });
     } catch (err) {
       this.backendAvailable.set(false);
       throw new GraphBackendUnavailableError(
-        err instanceof Error && err.name === "TimeoutError"
-          ? "Graph backend did not respond within 10 seconds. Is it running?"
-          : "Graph backend is not running. Start it with `npm run start:backend`.",
+        err instanceof Error && err.name === 'TimeoutError'
+          ? 'Graph backend did not respond within 10 seconds. Is it running?'
+          : 'Graph backend is not running. Start it with `npm run start:backend`.'
       );
     }
 
@@ -289,16 +286,12 @@ export class GraphExecutionService {
 
     if (!response.ok) {
       const text = await response.text().catch(() => response.statusText);
-      throw new InternalError(
-        `Graph execution request failed: ${response.status} ${text}`,
-      );
+      throw new InternalError(`Graph execution request failed: ${response.status} ${text}`);
     }
 
     const result = (await response.json()) as GraphExecuteResponse;
     if (!result?.runId) {
-      throw new InternalError(
-        "Graph execution response is missing a run id; legacy payload is out of contract.",
-      );
+      throw new InternalError('Graph execution response is missing a run id; legacy payload is out of contract.');
     }
     this.lastRunId.set(result.runId);
 
@@ -316,8 +309,8 @@ export class GraphExecutionService {
   async getRunResult(runId: string): Promise<GraphRunResultModel | null> {
     try {
       const response = await fetch(`${this.baseUrl}/graph/results/${encodeURIComponent(runId)}`, {
-        method: "GET",
-        credentials: "include",
+        method: 'GET',
+        credentials: 'include',
         signal: AbortSignal.timeout(5000),
       });
       if (!response.ok) {
@@ -361,17 +354,17 @@ export class GraphExecutionService {
    */
   private visualStateOf(status?: string): GraphVisualState {
     switch (status) {
-      case "running":
-        return "running" as GraphVisualState;
-      case "failed":
-        return "failed" as GraphVisualState;
-      case "cached":
-      case "succeeded":
-        return "succeeded" as GraphVisualState;
-      case "skipped":
-        return "skipped" as GraphVisualState;
+      case 'running':
+        return 'running' as GraphVisualState;
+      case 'failed':
+        return 'failed' as GraphVisualState;
+      case 'cached':
+      case 'succeeded':
+        return 'succeeded' as GraphVisualState;
+      case 'skipped':
+        return 'skipped' as GraphVisualState;
       default:
-        return "idle" as GraphVisualState;
+        return 'idle' as GraphVisualState;
     }
   }
 
@@ -403,17 +396,15 @@ export class GraphExecutionService {
 
         // Tear down on terminal workflow events.
         if (
-          event.type === "workflow.completed" ||
-          event.type === "workflow.failed" ||
-          event.type === "workflow.cancelled"
+          event.type === 'workflow.completed' ||
+          event.type === 'workflow.failed' ||
+          event.type === 'workflow.cancelled'
         ) {
           removeListener();
         }
       },
       onError: (err) => {
-        this.eventsSubject.error(
-          err instanceof Error ? err : new Error(String(err)),
-        );
+        this.eventsSubject.error(err instanceof Error ? err : new Error(String(err)));
       },
     });
   }
@@ -424,32 +415,29 @@ export class GraphExecutionService {
    * `Date` so `GraphExecutionStateMapper` can call `.toISOString()` on it.
    */
   private parseEvent(payload: unknown): GraphExecutionEvent | null {
-    if (!payload || typeof payload !== "object") return null;
+    if (!payload || typeof payload !== 'object') return null;
     const raw = payload as Record<string, unknown>;
 
-    const ts = raw["timestamp"];
-    const timestamp =
-      ts instanceof Date ? ts : ts ? new Date(ts as string) : new Date();
+    const ts = raw['timestamp'];
+    const timestamp = ts instanceof Date ? ts : ts ? new Date(ts as string) : new Date();
 
     return {
-      id: String(raw["id"] ?? ""),
-      sequence: Number(raw["sequence"] ?? 0),
-      runId: String(raw["runId"] ?? ""),
-      parentRunId:
-        raw["parentRunId"] != null ? String(raw["parentRunId"]) : undefined,
-      workflowId: String(raw["workflowId"] ?? ""),
-      type: raw["type"] as GraphExecutionEvent["type"],
+      id: String(raw['id'] ?? ''),
+      sequence: Number(raw['sequence'] ?? 0),
+      runId: String(raw['runId'] ?? ''),
+      parentRunId: raw['parentRunId'] != null ? String(raw['parentRunId']) : undefined,
+      workflowId: String(raw['workflowId'] ?? ''),
+      type: raw['type'] as GraphExecutionEvent['type'],
       timestamp,
-      nodeId: raw["nodeId"] != null ? String(raw["nodeId"]) : undefined,
-      edgeId: raw["edgeId"] != null ? String(raw["edgeId"]) : undefined,
-      port: raw["port"] != null ? String(raw["port"]) : undefined,
-      iteration:
-        raw["iteration"] != null ? Number(raw["iteration"]) : undefined,
-      path: Array.isArray(raw["path"]) ? (raw["path"] as string[]) : [],
-      status: raw["status"] as GraphExecutionEvent["status"],
-      payload: raw["payload"],
-      error: raw["error"] as GraphExecutionEvent["error"],
-      metadata: raw["metadata"] as Record<string, unknown> | undefined,
+      nodeId: raw['nodeId'] != null ? String(raw['nodeId']) : undefined,
+      edgeId: raw['edgeId'] != null ? String(raw['edgeId']) : undefined,
+      port: raw['port'] != null ? String(raw['port']) : undefined,
+      iteration: raw['iteration'] != null ? Number(raw['iteration']) : undefined,
+      path: Array.isArray(raw['path']) ? (raw['path'] as string[]) : [],
+      status: raw['status'] as GraphExecutionEvent['status'],
+      payload: raw['payload'],
+      error: raw['error'] as GraphExecutionEvent['error'],
+      metadata: raw['metadata'] as Record<string, unknown> | undefined,
     };
   }
 }

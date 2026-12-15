@@ -12,13 +12,15 @@ import { getStoryMeta } from './utils/story-meta';
 const meta: Meta<GraphWorkflowCreateModalComponent> = {
   title: 'Components/Diagrams/Graph Workflow Create Modal',
   component: GraphWorkflowCreateModalComponent,
-  ...getStoryMeta([], [], { args: {
-    open: true,
-    name: 'Text Pipeline',
-    defaultNamespace: 'private',
-    submitted: fn(),
-    cancelled: fn(),
-  } }),
+  ...getStoryMeta([], [], {
+    args: {
+      open: true,
+      name: 'Text Pipeline',
+      defaultNamespace: 'private',
+      submitted: fn(),
+      cancelled: fn(),
+    },
+  }),
 };
 export default meta;
 type Story = StoryObj<GraphWorkflowCreateModalComponent>;

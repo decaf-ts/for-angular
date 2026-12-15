@@ -8,8 +8,8 @@
  * templates never render a raw key. Declared `pure: false` because the
  * translation service's locale can change without the pipe's input changing.
  */
-import { Pipe, PipeTransform, inject } from "@angular/core";
-import { GraphTranslateService } from "@decaf-ts/for-angular/diagrams";
+import { Pipe, PipeTransform, inject } from '@angular/core';
+import { GraphTranslateService } from '@decaf-ts/for-angular/diagrams';
 
 /**
  * Usage: `{{ 'agent.chat.title' | translateFallback: 'Agent chat' }}`.
@@ -19,7 +19,7 @@ import { GraphTranslateService } from "@decaf-ts/for-angular/diagrams";
  * @returns The translated string, or the fallback.
  */
 @Pipe({
-  name: "translateFallback",
+  name: 'translateFallback',
   standalone: true,
   pure: false,
 })

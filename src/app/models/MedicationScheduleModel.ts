@@ -7,10 +7,10 @@
  * tag is used here.
  */
 import { pk } from '@decaf-ts/core';
-import { model, Model, ModelArg, required } from '@decaf-ts/decorator-validation';
+import { model, Model, type ModelArg, required } from '@decaf-ts/decorator-validation';
 
-import { DcfCronSelectorFieldComponent } from '../../cron/components/cron-selector-field/cron-selector-field.component';
 import { uielement, uilistmodel, uilistprop, uimodel } from '@decaf-ts/ui-decorators';
+import { DcfCronSelectorFieldComponent } from '../../cron/components/cron-selector-field/cron-selector-field.component';
 
 /**
  * @description Medication schedule: identifier, reminder name and cron expression.

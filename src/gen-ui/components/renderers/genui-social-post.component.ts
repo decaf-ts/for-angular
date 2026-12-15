@@ -1,9 +1,9 @@
-import { NgTemplateOutlet } from "@angular/common";
-import { Component, computed, inject, input, signal } from "@angular/core";
-import { GenuiI18nService } from "../../i18n/genui-i18n";
-import { GENUI_LIMITS } from "../../limits";
-import type { GenuiBlockState } from "../../render-context";
-import { safeMediaSrc } from "../../sanitize";
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, computed, inject, input, signal } from '@angular/core';
+import { GenuiI18nService } from '../../i18n/genui-i18n';
+import { GENUI_LIMITS } from '../../limits';
+import type { GenuiBlockState } from '../../render-context';
+import { safeMediaSrc } from '../../sanitize';
 import {
   LINKEDIN_FOLD,
   LINKEDIN_POST_LIMIT,
@@ -18,17 +18,11 @@ import {
   type LinkedInDevice,
   type LinkedInFold,
   type XCharStatus,
-} from "../../social-text";
-import type {
-  GenuiLinkedInPost,
-  GenuiNode,
-  GenuiSocialAuthor,
-  GenuiXPost,
-  GenuiXPostItem,
-} from "../../types";
+} from '../../social-text';
+import type { GenuiLinkedInPost, GenuiNode, GenuiSocialAuthor, GenuiXPost, GenuiXPostItem } from '../../types';
 
 interface TextPart {
-  kind: "text" | "entity" | "url";
+  kind: 'text' | 'entity' | 'url';
   text: string;
   url?: string;
   key: string;
@@ -43,34 +37,34 @@ const MAX_X_POST_LIMIT = 25_000;
  * palettes: the fills are solid, so the surface behind them does not matter.
  */
 const AVATAR_COLORS = [
-  "var(--dsw-static-deepseek-400, #4a58cf)",
-  "var(--dsw-static-deepseek-450, #4f5bd5)",
-  "var(--dsw-static-blue-450, #2f6fd0)",
-  "var(--dsw-static-green-400, #1f7a4f)",
-  "var(--dsw-static-amber-400, #8a6100)",
-  "var(--dsw-static-red-400, #b03a36)",
-  "var(--dsw-static-deepseek-300, #5b6bc4)",
-  "var(--dsw-static-neutral-bluish-400, #64748b)",
+  'var(--dsw-static-deepseek-400, #4a58cf)',
+  'var(--dsw-static-deepseek-450, #4f5bd5)',
+  'var(--dsw-static-blue-450, #2f6fd0)',
+  'var(--dsw-static-green-400, #1f7a4f)',
+  'var(--dsw-static-amber-400, #8a6100)',
+  'var(--dsw-static-red-400, #b03a36)',
+  'var(--dsw-static-deepseek-300, #5b6bc4)',
+  'var(--dsw-static-neutral-bluish-400, #64748b)',
 ];
 
 function avatarColor(name: string): string {
   let hash = 0;
   for (let index = 0; index < name.length; index += 1) hash = (hash * 31 + name.charCodeAt(index)) >>> 0;
-  return AVATAR_COLORS[hash % AVATAR_COLORS.length] ?? AVATAR_COLORS[0] ?? "#5b6ee1";
+  return AVATAR_COLORS[hash % AVATAR_COLORS.length] ?? AVATAR_COLORS[0] ?? '#5b6ee1';
 }
 
 function initials(name: string): string {
   const words = name.trim().split(/\s+/u).filter(Boolean);
   const letters =
     words.length > 1
-      ? [words[0], words[words.length - 1]].map((word) => Array.from(word ?? "")[0] ?? "")
-      : Array.from(words[0] ?? "?").slice(0, 1);
-  return letters.join("").toUpperCase();
+      ? [words[0], words[words.length - 1]].map((word) => Array.from(word ?? '')[0] ?? '')
+      : Array.from(words[0] ?? '?').slice(0, 1);
+  return letters.join('').toUpperCase();
 }
 
 function handleOf(author: { handle?: string }): string | undefined {
-  const handle = author.handle?.trim().replace(/^@+/u, "");
-  return handle === undefined || handle === "" ? undefined : `@${handle}`;
+  const handle = author.handle?.trim().replace(/^@+/u, '');
+  return handle === undefined || handle === '' ? undefined : `@${handle}`;
 }
 
 /**
@@ -83,9 +77,9 @@ function handleOf(author: { handle?: string }): string | undefined {
  * @class GenuiSocialPostComponent
  */
 @Component({
-  selector: "ngx-decaf-genui-social-post",
-  templateUrl: "./genui-social-post.component.html",
-  styleUrls: ["./genui-social-post.component.scss"],
+  selector: 'ngx-decaf-genui-social-post',
+  templateUrl: './genui-social-post.component.html',
+  styleUrls: ['./genui-social-post.component.scss'],
   imports: [NgTemplateOutlet],
   standalone: true,
 })
@@ -103,12 +97,12 @@ export class GenuiSocialPostComponent {
   readonly expanded = signal(false);
 
   /** @description Selectable LinkedIn feed layouts. */
-  readonly devices: readonly LinkedInDevice[] = ["desktop", "mobile"];
+  readonly devices: readonly LinkedInDevice[] = ['desktop', 'mobile'];
   /** @description LinkedIn's hard post limit, exposed to the template. */
   readonly linkedInLimit = LINKEDIN_POST_LIMIT;
 
   /** @description Whether the node is an X post rather than a LinkedIn post. */
-  readonly isX = computed(() => this.node().type === "x-post");
+  readonly isX = computed(() => this.node().type === 'x-post');
   /** @description The node narrowed to its {@link GenuiXPost} shape. */
   readonly xPost = computed<GenuiXPost>(() => this.node() as unknown as GenuiXPost);
   /** @description The node narrowed to its {@link GenuiLinkedInPost} shape. */
@@ -123,7 +117,7 @@ export class GenuiSocialPostComponent {
    */
   readonly xLimit = computed(() => {
     const limit = this.xPost().limit;
-    if (typeof limit !== "number" || !Number.isFinite(limit)) return X_POST_LIMIT;
+    if (typeof limit !== 'number' || !Number.isFinite(limit)) return X_POST_LIMIT;
     return Math.min(MAX_X_POST_LIMIT, Math.max(1, Math.floor(limit)));
   });
   /** @description Thread posts, capped by {@link GENUI_LIMITS.maxXThreadPosts}. */
@@ -135,16 +129,16 @@ export class GenuiSocialPostComponent {
     () =>
       this.xPosts().filter((post) => {
         const level = xCharStatus(post.text, this.xLimit()).level;
-        return level === "over" || level === "invalid";
-      }).length,
+        return level === 'over' || level === 'invalid';
+      }).length
   );
 
   /** @description Effective LinkedIn feed layout (override, node, or desktop). */
-  readonly device = computed<LinkedInDevice>(() => this.deviceOverride() ?? this.linkedIn().device ?? "desktop");
+  readonly device = computed<LinkedInDevice>(() => this.deviceOverride() ?? this.linkedIn().device ?? 'desktop');
   /** @description Estimated LinkedIn fold for the current text and layout. */
-  readonly fold = computed<LinkedInFold>(() => linkedInFold(this.linkedIn().text ?? "", this.device()));
+  readonly fold = computed<LinkedInFold>(() => linkedInFold(this.linkedIn().text ?? '', this.device()));
   /** @description LinkedIn code-point length of the post body. */
-  readonly linkedInTotal = computed(() => countLinkedInChars(this.linkedIn().text ?? ""));
+  readonly linkedInTotal = computed(() => countLinkedInChars(this.linkedIn().text ?? ''));
 
   /**
    * @description Translate a GenUI text key for the template
@@ -152,7 +146,7 @@ export class GenuiSocialPostComponent {
    * @param {Record<string, string|number>} [params] Interpolation values.
    * @returns {string} Localized string.
    */
-  t(key: Parameters<GenuiI18nService["t"]>[0], params?: Record<string, string | number>): string {
+  t(key: Parameters<GenuiI18nService['t']>[0], params?: Record<string, string | number>): string {
     return this.i18n.t(key, params);
   }
 
@@ -201,16 +195,16 @@ export class GenuiSocialPostComponent {
       let last = 0;
       for (const match of chunk.matchAll(pattern)) {
         const start = (match.index ?? 0) + (match[1]?.length ?? 0);
-        if (start > last) parts.push({ kind: "text", text: chunk.slice(last, start), key: `p${sequence++}` });
-        parts.push({ kind: "entity", text: match[2] ?? "", key: `p${sequence++}` });
+        if (start > last) parts.push({ kind: 'text', text: chunk.slice(last, start), key: `p${sequence++}` });
+        parts.push({ kind: 'entity', text: match[2] ?? '', key: `p${sequence++}` });
         last = start + (match[2]?.length ?? 0);
       }
-      if (last < chunk.length) parts.push({ kind: "text", text: chunk.slice(last), key: `p${sequence++}` });
+      if (last < chunk.length) parts.push({ kind: 'text', text: chunk.slice(last), key: `p${sequence++}` });
     };
     let cursor = 0;
     for (const url of urls) {
       pushPlain(text.slice(cursor, url.start));
-      parts.push({ kind: "url", text: xDisplayUrl(url.url), url: url.url, key: `p${sequence++}` });
+      parts.push({ kind: 'url', text: xDisplayUrl(url.url), url: url.url, key: `p${sequence++}` });
       cursor = url.end;
     }
     pushPlain(text.slice(cursor));
@@ -223,19 +217,19 @@ export class GenuiSocialPostComponent {
 
   charLabel(text: string, limit: number): string {
     const status = xCharStatus(text, limit);
-    if (status.level === "over") {
+    if (status.level === 'over') {
       return status.remaining === -1
-        ? this.t("social.charOverOne", { limit })
-        : this.t("social.charOver", { over: -status.remaining, limit });
+        ? this.t('social.charOverOne', { limit })
+        : this.t('social.charOver', { over: -status.remaining, limit });
     }
-    if (status.level === "invalid") return this.t("social.charInvalid", { count: status.weightedLength, limit });
-    if (status.empty) return this.t("social.charEmpty", { limit });
-    return this.t("social.charCount", { count: status.weightedLength, limit });
+    if (status.level === 'invalid') return this.t('social.charInvalid', { count: status.weightedLength, limit });
+    if (status.empty) return this.t('social.charEmpty', { limit });
+    return this.t('social.charCount', { count: status.weightedLength, limit });
   }
 
   charText(text: string, limit: number): string {
     const status = xCharStatus(text, limit);
-    return status.level === "over" ? String(status.remaining) : `${status.weightedLength}/${limit}`;
+    return status.level === 'over' ? String(status.remaining) : `${status.weightedLength}/${limit}`;
   }
 
   charDash(text: string, limit: number): number {
@@ -251,15 +245,15 @@ export class GenuiSocialPostComponent {
   linkedInFoldNote(): string {
     const device = this.device();
     const fold = this.fold();
-    const deviceName = this.t(device === "mobile" ? "social.mobile" : "social.desktop").toLowerCase();
+    const deviceName = this.t(device === 'mobile' ? 'social.mobile' : 'social.desktop').toLowerCase();
     const total = this.linkedInTotal();
-    if (!fold.truncated) return this.t("social.foldFits", { device: deviceName, total });
-    return this.t("social.foldCut", {
+    if (!fold.truncated) return this.t('social.foldFits', { device: deviceName, total });
+    return this.t('social.foldCut', {
       visible: fold.visibleChars,
       total,
       device: deviceName,
       budget: LINKEDIN_FOLD[device].chars,
-      reason: this.t(fold.cutBy === "lines" ? "social.foldByLines" : "social.foldByChars"),
+      reason: this.t(fold.cutBy === 'lines' ? 'social.foldByLines' : 'social.foldByChars'),
     });
   }
 

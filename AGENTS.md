@@ -62,7 +62,7 @@ Durable project decisions go in `instructions.md` under Decisions.
 - Tailwind CSS 4 runs through PostCSS (`.postcssrc.json`); global styles are `src/tailwind.scss`, `src/theme/variables.scss`, `src/global.scss`.
 - Storybook (`npm run storybook`, build with `npm run storybook:build`) documents library components; stories live in `src/stories/`.
 - Peer dependencies include the `@decaf-ts/*` family (core, decorators, ui-decorators, for-http, etc.) — treat these as the domain/data layer the library integrates with, not code to reimplement.
-- Formatting via Prettier (`npm run format`), linting via `npm run lint` (ESLint 9 + angular-eslint 21).
+- Formatting via Prettier (`npm run format`, limited to ts, css, json and scss under src and tests), linting via `npm run lint` (ESLint 9 + angular-eslint 21).
 - **Run every check through the `package.json` scripts, never through `ng`/`vitest`/`playwright` directly nor with
   extra env limits or wrappers** (owner rule 2026-12-08): unit tests `npm test` (= `npm run test:all`, Vitest through
   `ng test for-angular-app`, which covers `src/lib/**`, `src/app/**` and `tests/**`; Playwright excluded), coverage
@@ -87,16 +87,16 @@ Global skills (`<global-ai>/skills/`) and project-local skills (`workdocs/ai/ski
 
 **Project-local skills are mandatory.** Always invoke the matching one before touching its area; its rules override the global `angular`/`typescript` skills where they differ.
 
-| Local skill (always use)           | Always use it to                                                                                                                                                                                  |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `decaf-angular-component`          | Create, migrate or edit anything under `src/lib/components/**` or `src/lib/directives/**` (layout, mandatory `theme.ts`, `@Dynamic`, README).                                                     |
-| `decaf-angular-pages`              | Create, edit or wire pages under `src/app/pages/**`, routes in `app.routes.ts`, menu entries and page `providers`.                                                                                |
-| `decaf-angular-renderer`           | Render models or dynamic components through `ngx-decaf-renderer` (definitions, `RenderSession`, globals, operation renderers).                                                                    |
-| `decaf-angular-styling`            | Make any visual change: Tailwind, SCSS/CSS, dark mode, `ionic.scss` overrides.                                                                                                                    |
-| `decaf-angular-storybook`          | Write or update stories under `src/stories/**`, and whenever a component's inputs/outputs/variants change.                                                                                        |
-| `decaf-angular-testing`            | Write or update any `*.spec.ts` and run the end-of-task validation chain before closing a task.                                                                                                   |
-| `decaf-angular-route-access`       | Guard routes with `@uiguard` (keys read by the app guard from `routeConfig`), gate elements with `*visibleWhen` and declare named rules with `provideDecafAccessRules`.                           |
-| `decaf-angular-consumer-migration` | Migrate a consumer application from the legacy upstream library API to the new local API (wiring/symlink, old→new API map, base-page recipe, strictTemplates cleanup, dev-server runtime errors). |
+| Local skill (always use)           | Always use it to                                                                                                                                                                                           |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `decaf-angular-component`          | Create, migrate or edit anything under `src/lib/components/**` or `src/lib/directives/**` (layout, mandatory `theme.ts`, `@Dynamic`, README).                                                              |
+| `decaf-angular-pages`              | Create, edit or wire pages under `src/app/pages/**`, routes in `app.routes.ts`, menu entries and page `providers`.                                                                                         |
+| `decaf-angular-renderer`           | Render models or dynamic components through `ngx-decaf-renderer` (definitions, `RenderSession`, globals, operation renderers).                                                                             |
+| `decaf-angular-styling`            | Make any visual change: Tailwind, SCSS/CSS, dark mode, `ionic.scss` overrides.                                                                                                                             |
+| `decaf-angular-storybook`          | Write or update stories under `src/stories/**`, and whenever a component's inputs/outputs/variants change.                                                                                                 |
+| `decaf-angular-testing`            | Write or update any `*.spec.ts` and run the end-of-task validation chain before closing a task.                                                                                                            |
+| `decaf-angular-route-access`       | Guard routes with `@uiguard` (keys read by the app guard from `routeConfig`), gate elements with `*visibleWhen` and declare named rules with `provideDecafAccessRules`.                                    |
+| `decaf-angular-consumer-migration` | Migrate a consumer application from the legacy upstream library API to the new local API (wiring/symlink, old→new API map, base-page recipe, strictTemplates cleanup, dev-server runtime errors).          |
 | `decaf-angular-consumer`           | Teach a consumer application to use the library: bootstrap providers, styles order, model routes, forms, lists, dialogs, component choice map, registration, theming, i18n, known gaps and browser checks. |
 
 | Global skill                         | Use cases in this repo                                                                                                                                                        |

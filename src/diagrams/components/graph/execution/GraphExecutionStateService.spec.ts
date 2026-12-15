@@ -20,9 +20,10 @@ describe('GraphExecutionStateService', () => {
   });
 
   it('registers blocked state under both the canvas edge id and the engine plan-edge id', () => {
-    graphExecutionState.markAllBlocked([], [
-      { id: 'edge-0', engineEdgeId: 'SplitTextCodeNode:result->GraphForeachLoopNode:items' },
-    ]);
+    graphExecutionState.markAllBlocked(
+      [],
+      [{ id: 'edge-0', engineEdgeId: 'SplitTextCodeNode:result->GraphForeachLoopNode:items' }]
+    );
     expect(graphExecutionState.edgeStates()['edge-0']).toMatchObject({ status: 'blocked', visualState: 'blocked' });
     expect(graphExecutionState.edgeStates()['SplitTextCodeNode:result->GraphForeachLoopNode:items']).toMatchObject({
       status: 'blocked',

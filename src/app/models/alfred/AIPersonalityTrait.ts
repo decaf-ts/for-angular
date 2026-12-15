@@ -8,10 +8,10 @@
  * self-contains every model it imports).
  */
 
-import { BaseModel } from './BaseModel';
-import { type ModelArg, required, min, max, model, minlength, maxlength } from '@decaf-ts/decorator-validation';
 import { column, pk } from '@decaf-ts/core';
+import { max, maxlength, min, minlength, model, type ModelArg, required } from '@decaf-ts/decorator-validation';
 import { uielement, uilayoutprop, uilistprop, uimodel } from '@decaf-ts/ui-decorators';
+import { BaseModel } from './BaseModel';
 
 @uimodel('ngx-decaf-crud-form', { multiple: true })
 @model()

@@ -14,11 +14,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { GraphRendererComponent } from './graph-renderer.component';
 import { GraphWorkflowDocumentStore } from '../../document/GraphWorkflowDocumentStore';
-import {
-  GraphWorkflowValidateClient,
-  graphValidity,
-  type GraphValidationIssue,
-} from '../../validation';
+import { GraphWorkflowValidateClient, graphValidity, type GraphValidationIssue } from '../../validation';
 
 /** Minimal stand-in workflow root (the projection never reads it here). */
 class DummyRoot {}
@@ -91,8 +87,7 @@ describe('GraphRendererComponent — canvas validity projection (D5/G3-16..18)',
 
   it('projects the singleton validity status onto data-graph-validity', () => {
     const fixture = render();
-    const canvas = (): HTMLElement =>
-      fixture.nativeElement.querySelector('.graph-renderer__canvas') as HTMLElement;
+    const canvas = (): HTMLElement => fixture.nativeElement.querySelector('.graph-renderer__canvas') as HTMLElement;
 
     expect(canvas().getAttribute('data-graph-validity')).toBe('idle');
 
@@ -111,15 +106,9 @@ describe('GraphRendererComponent — canvas validity projection (D5/G3-16..18)',
     graphValidity.applyResult({ valid: false, issues: [ISSUE] });
     fixture.detectChanges();
 
-    const canvas = fixture.nativeElement.querySelector(
-      '.graph-renderer__canvas',
-    ) as HTMLElement;
-    const banner = canvas.querySelector(
-      '.graph-renderer__validation-banner',
-    ) as HTMLElement;
-    const issue = canvas.querySelector(
-      '.graph-renderer__validation-issue',
-    ) as HTMLElement;
+    const canvas = fixture.nativeElement.querySelector('.graph-renderer__canvas') as HTMLElement;
+    const banner = canvas.querySelector('.graph-renderer__validation-banner') as HTMLElement;
+    const issue = canvas.querySelector('.graph-renderer__validation-issue') as HTMLElement;
 
     expect(canvas.getAttribute('data-graph-validity')).toBe('invalid');
     expect(canvas.classList.contains('graph-renderer__canvas--invalid')).toBe(true);
@@ -135,8 +124,6 @@ describe('GraphRendererComponent — canvas validity projection (D5/G3-16..18)',
     graphValidity.applyResult({ valid: true, issues: [] });
     fixture.detectChanges();
 
-    expect(
-      fixture.nativeElement.querySelector('.graph-renderer__validation-banner'),
-    ).toBeNull();
+    expect(fixture.nativeElement.querySelector('.graph-renderer__validation-banner')).toBeNull();
   });
 });

@@ -16,15 +16,7 @@
  * @category Harness UI
  * @memberOf module:for-angular/harness-ui/api
  */
-export const TASK_STATUSES = [
-  "backlog",
-  "todo",
-  "in_progress",
-  "in_review",
-  "done",
-  "blocked",
-  "cancelled",
-] as const;
+export const TASK_STATUSES = ['backlog', 'todo', 'in_progress', 'in_review', 'done', 'blocked', 'cancelled'] as const;
 
 /**
  * @description Union of the task statuses in {@link TASK_STATUSES}.
@@ -42,7 +34,7 @@ export type TaskStatus = (typeof TASK_STATUSES)[number];
  * @category Harness UI
  * @memberOf module:for-angular/harness-ui/api
  */
-export const TASK_PRIORITIES = ["low", "medium", "high", "critical"] as const;
+export const TASK_PRIORITIES = ['low', 'medium', 'high', 'critical'] as const;
 
 /**
  * @description Union of the task priorities in {@link TASK_PRIORITIES}.
@@ -60,7 +52,7 @@ export type TaskPriority = (typeof TASK_PRIORITIES)[number];
  * @category Harness UI
  * @memberOf module:for-angular/harness-ui/api
  */
-export type TaskSource = "local" | "jira" | "github";
+export type TaskSource = 'local' | 'jira' | 'github';
 
 /**
  * @description Kind of a relationship between two tasks in the dependency graph.
@@ -70,7 +62,7 @@ export type TaskSource = "local" | "jira" | "github";
  * @category Harness UI
  * @memberOf module:for-angular/harness-ui/api
  */
-export type TaskEdgeKind = "decomposes" | "depends";
+export type TaskEdgeKind = 'decomposes' | 'depends';
 
 /**
  * @description Who may see a project.
@@ -80,7 +72,7 @@ export type TaskEdgeKind = "decomposes" | "depends";
  * @category Harness UI
  * @memberOf module:for-angular/harness-ui/api
  */
-export type ProjectVisibility = "private" | "team" | "public";
+export type ProjectVisibility = 'private' | 'team' | 'public';
 
 /**
  * @description A task as rendered by the board, backlog and detail views.
@@ -240,7 +232,7 @@ export interface CycleReport {
 }
 
 /** Where a board task is routed. */
-export type TaskRouteTarget = "agent" | "workflow" | "chat";
+export type TaskRouteTarget = 'agent' | 'workflow' | 'chat';
 
 /**
  * @description Request to route a task to an agent, workflow, or chat.
@@ -288,7 +280,7 @@ export interface TaskRouteCurrentView {
 export interface TaskRouteView {
   taskId: string;
   target: TaskRouteTarget;
-  status: "routed" | "linked";
+  status: 'routed' | 'linked';
   agentProfileId?: string;
   workflowId?: string;
   runId?: string;
@@ -465,7 +457,7 @@ export interface UpdateProjectRequest {
  * @category Harness UI
  * @memberOf module:for-angular/harness-ui/api
  */
-export type WorkspaceSessionActivityState = "running" | "waiting" | "idle";
+export type WorkspaceSessionActivityState = 'running' | 'waiting' | 'idle';
 
 /**
  * @description One reason a session counts as active for archive admission.
@@ -575,7 +567,7 @@ export interface WorkspaceArchiveValue {
  * @category Harness UI
  * @memberOf module:for-angular/harness-ui/api
  */
-export type WorkspaceFileEntryType = "file" | "directory" | "symlink" | "other";
+export type WorkspaceFileEntryType = 'file' | 'directory' | 'symlink' | 'other';
 
 /**
  * @description One entry of a workspace directory listing.
@@ -669,7 +661,7 @@ export interface WorkspacePickerEntry {
   /** Entry basename within the listed directory. */
   name: string;
   /** Filesystem entry kind. */
-  type: "file" | "directory" | "other";
+  type: 'file' | 'directory' | 'other';
 }
 
 /**
@@ -718,7 +710,7 @@ export interface WorkspaceFileMeta {
  * @category Harness UI
  * @memberOf module:for-angular/harness-ui/api
  */
-export type BindingScopeType = "organization" | "project" | "workspace";
+export type BindingScopeType = 'organization' | 'project' | 'workspace';
 
 /**
  * @description Selector that scopes a binding query.
@@ -866,15 +858,15 @@ export interface EffectiveIntegrationBinding {
  * @memberOf module:for-angular/harness-ui/api
  */
 export const BLOCK_KINDS = [
-  "trigger",
-  "llm",
-  "agent",
-  "human",
-  "command",
-  "branch",
-  "parallel",
-  "merge",
-  "notify",
+  'trigger',
+  'llm',
+  'agent',
+  'human',
+  'command',
+  'branch',
+  'parallel',
+  'merge',
+  'notify',
 ] as const;
 
 /**
@@ -891,7 +883,7 @@ export type BlockKind = (typeof BLOCK_KINDS)[number];
  * @category Harness UI
  * @memberOf module:for-angular/harness-ui/api
  */
-export type BlockClass = "deterministic" | "llm" | "control";
+export type BlockClass = 'deterministic' | 'llm' | 'control';
 
 /**
  * @description Summary badge describing a document's dominant block mix.
@@ -899,7 +891,7 @@ export type BlockClass = "deterministic" | "llm" | "control";
  * @category Harness UI
  * @memberOf module:for-angular/harness-ui/api
  */
-export type BlockMixBadge = "deterministic" | "llm" | "mixed";
+export type BlockMixBadge = 'deterministic' | 'llm' | 'mixed';
 
 /**
  * @description A single node in a workflow document.
@@ -938,7 +930,7 @@ export interface WorkflowEdge {
   id?: string;
   from: string;
   to: string;
-  branch?: "true" | "false";
+  branch?: 'true' | 'false';
   label?: string;
 }
 
@@ -1059,13 +1051,7 @@ export interface UpdateWorkflowRequest {
  * @memberOf module:for-angular/harness-ui/api
  */
 export type WorkflowRunStatus =
-  | "pending"
-  | "running"
-  | "awaiting_human"
-  | "succeeded"
-  | "failed"
-  | "blocked"
-  | "cancelled";
+  'pending' | 'running' | 'awaiting_human' | 'succeeded' | 'failed' | 'blocked' | 'cancelled';
 
 /**
  * @description Cost and token totals accumulated by one block.
@@ -1097,7 +1083,7 @@ export interface WorkflowBlockResult {
   kind: BlockKind;
   status: string;
   output?: string;
-  branch?: "true" | "false";
+  branch?: 'true' | 'false';
   error?: string;
   usage?: {
     inputTokens?: number;
@@ -1162,15 +1148,15 @@ export interface RunWorkflowRequest {
  * @memberOf module:for-angular/harness-ui/api
  */
 export type WorkflowRunEventType =
-  | "workflow/run-start"
-  | "workflow/block-start"
-  | "workflow/block-end"
-  | "workflow/chunk"
-  | "workflow/log"
-  | "workflow/gate"
-  | "workflow/notify"
-  | "workflow/cancel"
-  | "workflow/run-end";
+  | 'workflow/run-start'
+  | 'workflow/block-start'
+  | 'workflow/block-end'
+  | 'workflow/chunk'
+  | 'workflow/log'
+  | 'workflow/gate'
+  | 'workflow/notify'
+  | 'workflow/cancel'
+  | 'workflow/run-end';
 
 /**
  * @description One durable workflow run lifecycle event.
@@ -1316,15 +1302,60 @@ export interface BlockPaletteEntry {
  * @memberOf module:for-angular/harness-ui/api
  */
 export const BLOCK_PALETTE: readonly BlockPaletteEntry[] = [
-  { kind: "trigger", class: "control", labelKey: "harness.workflow.palette.trigger.label", descriptionKey: "harness.workflow.palette.trigger.description" },
-  { kind: "llm", class: "llm", labelKey: "harness.workflow.palette.llm.label", descriptionKey: "harness.workflow.palette.llm.description" },
-  { kind: "agent", class: "llm", labelKey: "harness.workflow.palette.agent.label", descriptionKey: "harness.workflow.palette.agent.description" },
-  { kind: "human", class: "control", labelKey: "harness.workflow.palette.human.label", descriptionKey: "harness.workflow.palette.human.description" },
-  { kind: "command", class: "deterministic", labelKey: "harness.workflow.palette.command.label", descriptionKey: "harness.workflow.palette.command.description" },
-  { kind: "branch", class: "deterministic", labelKey: "harness.workflow.palette.branch.label", descriptionKey: "harness.workflow.palette.branch.description" },
-  { kind: "parallel", class: "control", labelKey: "harness.workflow.palette.parallel.label", descriptionKey: "harness.workflow.palette.parallel.description" },
-  { kind: "merge", class: "control", labelKey: "harness.workflow.palette.merge.label", descriptionKey: "harness.workflow.palette.merge.description" },
-  { kind: "notify", class: "deterministic", labelKey: "harness.workflow.palette.notify.label", descriptionKey: "harness.workflow.palette.notify.description" },
+  {
+    kind: 'trigger',
+    class: 'control',
+    labelKey: 'harness.workflow.palette.trigger.label',
+    descriptionKey: 'harness.workflow.palette.trigger.description',
+  },
+  {
+    kind: 'llm',
+    class: 'llm',
+    labelKey: 'harness.workflow.palette.llm.label',
+    descriptionKey: 'harness.workflow.palette.llm.description',
+  },
+  {
+    kind: 'agent',
+    class: 'llm',
+    labelKey: 'harness.workflow.palette.agent.label',
+    descriptionKey: 'harness.workflow.palette.agent.description',
+  },
+  {
+    kind: 'human',
+    class: 'control',
+    labelKey: 'harness.workflow.palette.human.label',
+    descriptionKey: 'harness.workflow.palette.human.description',
+  },
+  {
+    kind: 'command',
+    class: 'deterministic',
+    labelKey: 'harness.workflow.palette.command.label',
+    descriptionKey: 'harness.workflow.palette.command.description',
+  },
+  {
+    kind: 'branch',
+    class: 'deterministic',
+    labelKey: 'harness.workflow.palette.branch.label',
+    descriptionKey: 'harness.workflow.palette.branch.description',
+  },
+  {
+    kind: 'parallel',
+    class: 'control',
+    labelKey: 'harness.workflow.palette.parallel.label',
+    descriptionKey: 'harness.workflow.palette.parallel.description',
+  },
+  {
+    kind: 'merge',
+    class: 'control',
+    labelKey: 'harness.workflow.palette.merge.label',
+    descriptionKey: 'harness.workflow.palette.merge.description',
+  },
+  {
+    kind: 'notify',
+    class: 'deterministic',
+    labelKey: 'harness.workflow.palette.notify.label',
+    descriptionKey: 'harness.workflow.palette.notify.description',
+  },
 ];
 
 /**
@@ -1335,12 +1366,7 @@ export const BLOCK_PALETTE: readonly BlockPaletteEntry[] = [
  * @category Harness UI
  * @memberOf module:for-angular/harness-ui/api
  */
-export type AgenticRunStatus =
-  | "running"
-  | "done"
-  | "error"
-  | "cancelled"
-  | "interrupted";
+export type AgenticRunStatus = 'running' | 'done' | 'error' | 'cancelled' | 'interrupted';
 
 /**
  * @description Optional per-run caps accepted by the agentic run endpoint.

@@ -90,9 +90,7 @@ export async function dragBacklogHandleTo(
   options: { targetY?: 'top' | 'middle' | 'bottom'; holdMs?: number } = {}
 ): Promise<void> {
   await backlog(page).scrollIntoViewIfNeeded();
-  const handle = backlog(page).locator(
-    `[data-kanban-task-id="${cardId}"] .dcf-kanban-card__handle`
-  );
+  const handle = backlog(page).locator(`[data-kanban-task-id="${cardId}"] .dcf-kanban-card__handle`);
   const handleBox = await handle.boundingBox();
   if (!handleBox) {
     throw new Error(`No drag handle box for ${cardId}`);

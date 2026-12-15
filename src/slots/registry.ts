@@ -9,7 +9,7 @@
  * @link {@link SlotRegistry}
  */
 
-import { InternalError } from "@decaf-ts/db-decorators";
+import { InternalError } from '@decaf-ts/db-decorators';
 import type {
   SlotComponent,
   SlotElectContext,
@@ -20,8 +20,8 @@ import type {
   SlotScope,
   SlotSelector,
   SlotSpec,
-} from "./contract";
-import { slotThemeScope } from "./theme";
+} from './contract';
+import { slotThemeScope } from './theme';
 
 interface StoredEntry extends SlotEntrySnapshot {
   readonly sequence: number;
@@ -44,7 +44,7 @@ const NO_ENTRIES: readonly StoredEntry[] = [];
  * @description Reserved root slot key.
  * @type {string}
  */
-export const SLOT_ROOT = "root";
+export const SLOT_ROOT = 'root';
 
 /**
  * @description Shared cell identity for entries that dedupe together.
@@ -55,14 +55,14 @@ export const SLOT_ROOT = "root";
  */
 function slotCellOf(kind: SlotKind, entry: SlotEntrySnapshot): string {
   switch (kind) {
-    case "keyed":
-      return `key\u0000${entry.key ?? ""}`;
-    case "list":
-      return `id\u0000${entry.id ?? ""}`;
-    case "hoc":
-      return `hoc\u0000${entry.key ?? "*"}\u0000${entry.id ?? ""}`;
+    case 'keyed':
+      return `key\u0000${entry.key ?? ''}`;
+    case 'list':
+      return `id\u0000${entry.id ?? ''}`;
+    case 'hoc':
+      return `hoc\u0000${entry.key ?? '*'}\u0000${entry.id ?? ''}`;
     default:
-      return "single";
+      return 'single';
   }
 }
 
@@ -77,14 +77,10 @@ function slotCellOf(kind: SlotKind, entry: SlotEntrySnapshot): string {
  * @return {number} comparator result.
  * @function compareEntries
  */
-function compareEntries(
-  kind: SlotKind,
-  left: StoredEntry,
-  right: StoredEntry
-): number {
+function compareEntries(kind: SlotKind, left: StoredEntry, right: StoredEntry): number {
   const byPriority = left.priority - right.priority;
   if (byPriority !== 0) return byPriority;
-  if (kind === "list" || kind === "hoc") {
+  if (kind === 'list' || kind === 'hoc') {
     const byOrder = (left.order ?? 0) - (right.order ?? 0);
     if (byOrder !== 0) return byOrder;
   }
@@ -113,7 +109,7 @@ export class SlotRegistry {
    * @description Create a registry, pre-declaring the reserved root slot.
    * @param {SlotSpec} [rootSpec] - optional root declaration override.
    */
-  constructor(rootSpec: SlotSpec = { kind: "single", scope: "root" }) {
+  constructor(rootSpec: SlotSpec = { kind: 'single', scope: 'root' }) {
     this.records.set(SLOT_ROOT, this.emptyRecord());
     this.records.get(SLOT_ROOT)!.spec = rootSpec;
   }
@@ -130,14 +126,12 @@ export class SlotRegistry {
    */
   declare(key: string, spec: SlotSpec, declaredBy?: string): () => void {
     if (key.length === 0) {
-      throw new InternalError("slots: a declaration requires a non-empty key");
+      throw new InternalError('slots: a declaration requires a non-empty key');
     }
     const existing = this.records.get(key);
     if (existing?.spec !== undefined) {
       throw new InternalError(
-        `slots: "${key}" is already declared${
-          existing.declaredBy ? ` (by ${existing.declaredBy})` : ""
-        }`
+        `slots: "${key}" is already declared${existing.declaredBy ? ` (by ${existing.declaredBy})` : ''}`
       );
     }
     const record = existing ?? this.emptyRecord();
@@ -175,7 +169,7 @@ export class SlotRegistry {
     }
     const { spec } = record;
     const priority = options.priority ?? 0;
-    const scope = options.scope ?? spec.scope ?? "root";
+    const scope = options.scope ?? spec.scope ?? 'root';
 
     this.validateShape(spec.kind, options, priority, record);
     this.validateChildren(options, record);
@@ -191,28 +185,20 @@ export class SlotRegistry {
       ...(options.order !== undefined ? { order: options.order } : {}),
       ...(options.label !== undefined ? { label: options.label } : {}),
       ...(options.theme !== undefined ? { theme: options.theme } : {}),
-      ...(options.registrant !== undefined
-        ? { registrant: options.registrant }
-        : {}),
-      ...(options.children !== undefined
-        ? { children: options.children }
-        : {}),
+      ...(options.registrant !== undefined ? { registrant: options.registrant } : {}),
+      ...(options.children !== undefined ? { children: options.children } : {}),
       ...(options.select !== undefined ? { select: options.select } : {}),
       ...(options.data !== undefined ? { data: options.data } : {}),
     };
 
-    record.entries = [...record.entries, entry].sort((left, right) =>
-      compareEntries(spec.kind, left, right)
-    );
+    record.entries = [...record.entries, entry].sort((left, right) => compareEntries(spec.kind, left, right));
     this.markDirty(options.name, record);
 
     if (options.children) {
       for (const childKey of Object.keys(options.children)) {
         const child = this.records.get(childKey) ?? this.emptyRecord();
         child.spec = options.children[childKey];
-        child.declaredBy = `an entry in "${options.name}"${
-          options.registrant ? ` (${options.registrant})` : ""
-        }`;
+        child.declaredBy = `an entry in "${options.name}"${options.registrant ? ` (${options.registrant})` : ''}`;
         child.parent = options.name;
         child.declarationEpoch += 1;
         this.records.set(childKey, child);
@@ -255,7 +241,7 @@ export class SlotRegistry {
   entriesOfSlot(key: string): readonly SlotEntrySnapshot[] {
     const record = this.records.get(key);
     if (record?.spec === undefined) return NO_ENTRIES;
-    if (record.spec.kind === "chain") return record.entries;
+    if (record.spec.kind === 'chain') return record.entries;
     const winners: SlotEntrySnapshot[] = [];
     const seen = new Set<string>();
     for (const entry of record.entries) {
@@ -275,12 +261,9 @@ export class SlotRegistry {
    * @param {SlotScope} [scope] - active scope handed to the selectors.
    * @return {Object|undefined} election result.
    */
-  electChain(
-    key: string,
-    scope?: SlotScope
-  ): { entry: SlotEntrySnapshot; matched: unknown } | undefined {
+  electChain(key: string, scope?: SlotScope): { entry: SlotEntrySnapshot; matched: unknown } | undefined {
     const record = this.records.get(key);
-    if (record?.spec === undefined || record.spec.kind !== "chain") {
+    if (record?.spec === undefined || record.spec.kind !== 'chain') {
       return undefined;
     }
     for (const entry of record.entries) {
@@ -313,9 +296,7 @@ export class SlotRegistry {
    * @return {boolean} `false` once its registration was disposed.
    */
   isLive(entry: SlotEntrySnapshot): boolean {
-    return this.records.get(entry.name)?.entries.includes(entry as StoredEntry)
-      ? true
-      : false;
+    return this.records.get(entry.name)?.entries.includes(entry as StoredEntry) ? true : false;
   }
 
   /**
@@ -324,10 +305,7 @@ export class SlotRegistry {
    * @return {readonly SlotNodeSnapshot[]} nested, cycle-safe snapshots.
    */
   tree(root?: string): readonly SlotNodeSnapshot[] {
-    const build = (
-      key: string,
-      seen: Set<string>
-    ): SlotNodeSnapshot | undefined => {
+    const build = (key: string, seen: Set<string>): SlotNodeSnapshot | undefined => {
       const record = this.records.get(key);
       if (record?.spec === undefined || seen.has(key)) return undefined;
       const branch = new Set(seen);
@@ -341,10 +319,8 @@ export class SlotRegistry {
       return {
         name: key,
         kind: record.spec.kind,
-        scope: record.spec.scope ?? "root",
-        ...(record.declaredBy !== undefined
-          ? { declaredBy: record.declaredBy }
-          : {}),
+        scope: record.spec.scope ?? 'root',
+        ...(record.declaredBy !== undefined ? { declaredBy: record.declaredBy } : {}),
         entries: [...record.entries],
         active: [...this.entriesOfSlot(key)],
         children,
@@ -423,17 +399,10 @@ export class SlotRegistry {
     };
   }
 
-  private validateShape(
-    kind: SlotKind,
-    options: SlotRegistration,
-    priority: number,
-    record: SlotRecord
-  ): void {
+  private validateShape(kind: SlotKind, options: SlotRegistration, priority: number, record: SlotRecord): void {
     switch (kind) {
-      case "single": {
-        const occupant = record.entries.find(
-          (entry) => entry.priority === priority
-        );
+      case 'single': {
+        const occupant = record.entries.find((entry) => entry.priority === priority);
         if (occupant) {
           throw new InternalError(
             `slots: single slot "${options.name}" already has a registration at priority ${priority}; register at a different priority to shadow it`
@@ -441,16 +410,11 @@ export class SlotRegistry {
         }
         break;
       }
-      case "keyed": {
+      case 'keyed': {
         if (options.key === undefined) {
-          throw new InternalError(
-            `slots: keyed slot "${options.name}" requires options.key`
-          );
+          throw new InternalError(`slots: keyed slot "${options.name}" requires options.key`);
         }
-        const occupant = record.entries.find(
-          (entry) =>
-            entry.key === options.key && entry.priority === priority
-        );
+        const occupant = record.entries.find((entry) => entry.key === options.key && entry.priority === priority);
         if (occupant) {
           throw new InternalError(
             `slots: keyed slot "${options.name}" already has an entry for key "${options.key}" at priority ${priority}`
@@ -458,15 +422,11 @@ export class SlotRegistry {
         }
         break;
       }
-      case "list": {
+      case 'list': {
         if (options.id === undefined) {
-          throw new InternalError(
-            `slots: list slot "${options.name}" requires options.id`
-          );
+          throw new InternalError(`slots: list slot "${options.name}" requires options.id`);
         }
-        const occupant = record.entries.find(
-          (entry) => entry.id === options.id && entry.priority === priority
-        );
+        const occupant = record.entries.find((entry) => entry.id === options.id && entry.priority === priority);
         if (occupant) {
           throw new InternalError(
             `slots: list slot "${options.name}" already has an entry with id "${options.id}" at priority ${priority}`
@@ -474,17 +434,12 @@ export class SlotRegistry {
         }
         break;
       }
-      case "hoc": {
+      case 'hoc': {
         if (options.id === undefined) {
-          throw new InternalError(
-            `slots: hoc slot "${options.name}" requires options.id`
-          );
+          throw new InternalError(`slots: hoc slot "${options.name}" requires options.id`);
         }
         const occupant = record.entries.find(
-          (entry) =>
-            entry.id === options.id &&
-            entry.key === options.key &&
-            entry.priority === priority
+          (entry) => entry.id === options.id && entry.key === options.key && entry.priority === priority
         );
         if (occupant) {
           throw new InternalError(
@@ -493,40 +448,31 @@ export class SlotRegistry {
         }
         break;
       }
-      case "chain": {
+      case 'chain': {
         if (options.select === undefined) {
-          throw new InternalError(
-            `slots: chain slot "${options.name}" requires options.select`
-          );
+          throw new InternalError(`slots: chain slot "${options.name}" requires options.select`);
         }
         break;
       }
     }
   }
 
-  private validateChildren(
-    options: SlotRegistration,
-    parent: SlotRecord
-  ): void {
+  private validateChildren(options: SlotRegistration, parent: SlotRecord): void {
     if (!options.children) return;
     for (const childKey of Object.keys(options.children)) {
       if (childKey === options.name || childKey === SLOT_ROOT) {
-        throw new InternalError(
-          `slots: "${options.name}" cannot declare reserved or self child "${childKey}"`
-        );
+        throw new InternalError(`slots: "${options.name}" cannot declare reserved or self child "${childKey}"`);
       }
       const existing = this.records.get(childKey);
       if (existing?.spec !== undefined) {
         throw new InternalError(
           `slots: child slot "${childKey}" is already declared${
-            existing.declaredBy ? ` by ${existing.declaredBy}` : ""
+            existing.declaredBy ? ` by ${existing.declaredBy}` : ''
           }`
         );
       }
       if (parent.spec === undefined) {
-        throw new InternalError(
-          `slots: cannot declare children from an undeclared slot "${options.name}"`
-        );
+        throw new InternalError(`slots: cannot declare children from an undeclared slot "${options.name}"`);
       }
     }
   }
@@ -543,9 +489,7 @@ export class SlotRegistry {
     for (const entry of doomed) this.collapseChildren(entry.children);
   }
 
-  private collapseChildren(
-    children: Readonly<Record<string, SlotSpec>> | undefined
-  ): void {
+  private collapseChildren(children: Readonly<Record<string, SlotSpec>> | undefined): void {
     if (!children) return;
     for (const childKey of Object.keys(children)) {
       const child = this.records.get(childKey);
@@ -585,10 +529,7 @@ export class SlotRegistry {
  * @return {Object} normalized pair.
  * @function normalizeSlotTheme
  */
-export function normalizeSlotTheme(
-  scope?: SlotScope,
-  theme?: string
-): { scope: SlotScope; theme: string } {
+export function normalizeSlotTheme(scope?: SlotScope, theme?: string): { scope: SlotScope; theme: string } {
   return slotThemeScope(scope, theme);
 }
 

@@ -1,9 +1,5 @@
-import { Observable, of } from "rxjs";
-import type {
-  AgentChatHistoryEntry,
-  AgentChatHistoryPageQuery,
-  AgentChatHistorySource,
-} from "../types";
+import { Observable, of } from 'rxjs';
+import type { AgentChatHistoryEntry, AgentChatHistoryPageQuery, AgentChatHistorySource } from '../types';
 
 /**
  * In-memory {@link AgentChatHistorySource} backing the chat history sidebar when

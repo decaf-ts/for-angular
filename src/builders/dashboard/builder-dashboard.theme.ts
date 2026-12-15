@@ -57,11 +57,7 @@ export type BuilderDashboardMode = 'edit' | 'view';
  * @memberOf module:builders/dashboard/builder-dashboard.theme
  */
 export type BuilderDashboardEditButtonPosition =
-  | 'top-left'
-  | 'top-center'
-  | 'top-right'
-  | 'bottom-left'
-  | 'bottom-right';
+  'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-right';
 
 /**
  * @description Valid anchors of the floating edit button.

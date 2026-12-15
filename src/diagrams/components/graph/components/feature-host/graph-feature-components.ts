@@ -25,7 +25,9 @@ export const GRAPH_CODE_EDITOR_COMPONENT = new InjectionToken<GraphCodeEditorCom
 );
 
 /** Optional root model-builder component registration (unset by default). */
-export const GRAPH_MODEL_BUILDER_COMPONENT =
-  new InjectionToken<GraphModelBuilderComponentType | null>('GRAPH_MODEL_BUILDER_COMPONENT', {
+export const GRAPH_MODEL_BUILDER_COMPONENT = new InjectionToken<GraphModelBuilderComponentType | null>(
+  'GRAPH_MODEL_BUILDER_COMPONENT',
+  {
     factory: () => null,
-  });
+  }
+);

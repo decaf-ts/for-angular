@@ -17,12 +17,8 @@ export type {
   SlotScope,
   SlotSelector,
   SlotSpec,
-} from "./contract";
-export {
-  SLOT_ROOT,
-  SlotRegistry,
-  normalizeSlotTheme,
-} from "./registry";
+} from './contract';
+export { SLOT_ROOT, SlotRegistry, normalizeSlotTheme } from './registry';
 export {
   SLOT_SCOPE_ATTRIBUTE,
   SLOT_THEME_ATTRIBUTE,
@@ -31,6 +27,6 @@ export {
   slotThemeToken,
   slotThemesMatch,
   type SlotThemeScope,
-} from "./theme";
-export { SLOT_REGISTRY } from "./tokens";
-export { SlotOutletComponent } from "./slot-outlet.component";
+} from './theme';
+export { SLOT_REGISTRY } from './tokens';
+export { SlotOutletComponent } from './slot-outlet.component';

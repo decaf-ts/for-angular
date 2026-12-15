@@ -1,6 +1,6 @@
-import { Component, computed, input, output } from "@angular/core";
-import { AgentTranslateFallbackPipe } from "@decaf-ts/for-angular/agent";
-import type { TerminalApprovalDecision, TerminalApprovalPayload } from "../../types";
+import { Component, computed, input, output } from '@angular/core';
+import { AgentTranslateFallbackPipe } from '@decaf-ts/for-angular/agent';
+import type { TerminalApprovalDecision, TerminalApprovalPayload } from '../../types';
 
 /**
  * @description Approval card for one pending tool call
@@ -20,9 +20,9 @@ import type { TerminalApprovalDecision, TerminalApprovalPayload } from "../../ty
  * ```
  */
 @Component({
-  selector: "ngx-decaf-terminal-approval",
-  templateUrl: "./terminal-approval.component.html",
-  styleUrls: ["./terminal-approval.component.scss"],
+  selector: 'ngx-decaf-terminal-approval',
+  templateUrl: './terminal-approval.component.html',
+  styleUrls: ['./terminal-approval.component.scss'],
   imports: [AgentTranslateFallbackPipe],
   standalone: true,
 })
@@ -44,19 +44,19 @@ export class TerminalApprovalComponent {
   readonly cancel = output<void>();
 
   /** Tool name, or an empty string when no payload is set. */
-  readonly toolName = computed(() => this.payload()?.toolName || "");
+  readonly toolName = computed(() => this.payload()?.toolName || '');
 
   /** Tool description, or an empty string when no payload is set. */
-  readonly toolDescription = computed(() => this.payload()?.toolDescription || "");
+  readonly toolDescription = computed(() => this.payload()?.toolDescription || '');
 
   /** Shell command argument, or an empty string when absent. */
   readonly command = computed(() => {
     const command = this.payload()?.arguments?.command;
-    return typeof command === "string" ? command : "";
+    return typeof command === 'string' ? command : '';
   });
 
   /** Display reason: the host override first, then the payload reason. */
-  readonly requestReason = computed(() => this.reason() || this.payload()?.reason || "");
+  readonly requestReason = computed(() => this.reason() || this.payload()?.reason || '');
 
   /** Whether the payload carries any arguments. */
   readonly hasArguments = computed(() => {
@@ -73,7 +73,7 @@ export class TerminalApprovalComponent {
    * @returns {string} two-space JSON, or an empty string for `null`/`undefined`.
    */
   stringify(value: unknown): string {
-    if (value === undefined || value === null) return "";
+    if (value === undefined || value === null) return '';
     try {
       return JSON.stringify(value, null, 2) ?? String(value);
     } catch {

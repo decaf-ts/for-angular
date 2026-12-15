@@ -16,7 +16,16 @@ const meta: Meta<DcfChatToolOrdersComponent> = {
   title: 'Components/Agent/Chat Tool Orders',
   component: DcfChatToolOrdersComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
-    args: { orders, title: null, className: '', uid: 'tool-orders-story', locale: '', refreshing: false, enableDarkMode: true, orderSelect: fn() },
+    args: {
+      orders,
+      title: null,
+      className: '',
+      uid: 'tool-orders-story',
+      locale: '',
+      refreshing: false,
+      enableDarkMode: true,
+      orderSelect: fn(),
+    },
   }),
 };
 export default meta;
@@ -28,6 +37,9 @@ export const customTitle: Story = { args: { orders: orders.slice(0, 2), title: '
 export const empty: Story = { args: { orders: [], title: null } };
 export const DarkMode: Story = {
   name: 'Dark mode',
-  render: (args) => ({ props: args, template: darkModeTemplate(`<ngx-decaf-chat-tool-orders [orders]="orders" />`, 'Agent orders').template }),
+  render: (args) => ({
+    props: args,
+    template: darkModeTemplate(`<ngx-decaf-chat-tool-orders [orders]="orders" />`, 'Agent orders').template,
+  }),
   args: { orders },
 };

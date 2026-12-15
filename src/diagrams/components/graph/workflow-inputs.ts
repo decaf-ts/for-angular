@@ -1,6 +1,6 @@
 import { FormControl, FormGroup, Validators, type ValidatorFn } from '@angular/forms';
 import { Constructor } from '@decaf-ts/decoration';
-import { Model, ModelBuilder, type ModelArg } from '@decaf-ts/decorator-validation';
+import { Model, ModelBuilder, type type ModelArg } from '@decaf-ts/decorator-validation';
 import { DEFAULT_PATTERNS, ValidationKeys } from '@decaf-ts/decorator-validation';
 import { uielement } from '@decaf-ts/ui-decorators';
 import { input as graphInput } from '@decaf-ts/as-graph/shared';

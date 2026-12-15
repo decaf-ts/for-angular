@@ -2,18 +2,10 @@ import { Injectable, inject } from '@angular/core';
 import { GraphAutoSaveService } from './GraphAutoSaveService';
 import { GraphHistoryService } from './GraphHistoryService';
 import { GraphWorkflowDocumentStore } from '../document/GraphWorkflowDocumentStore';
-import type {
-  GraphWorkflowDocument,
-  GraphWorkflowSnapshot,
-} from '@decaf-ts/as-graph/shared';
+import type { GraphWorkflowDocument, GraphWorkflowSnapshot } from '@decaf-ts/as-graph/shared';
 
 /** The editor interaction class that produced a mutation, driving history labels and autosave. */
-export type GraphMutationSource =
-  | 'node-position'
-  | 'edge-connect'
-  | 'edge-disconnect'
-  | 'port-toggle'
-  | 'node-crud';
+export type GraphMutationSource = 'node-position' | 'edge-connect' | 'edge-disconnect' | 'port-toggle' | 'node-crud';
 
 /**
  * Bridges editor mutations to history and autosave: records checkpoints into
@@ -29,10 +21,7 @@ export class GraphMutationDetectorService {
   private snapshotBuilder: (() => GraphWorkflowSnapshot | null) | null = null;
   private workflowId: string | null = null;
 
-  configure(
-    workflowId: string,
-    snapshotBuilder: () => GraphWorkflowSnapshot | null,
-  ): void {
+  configure(workflowId: string, snapshotBuilder: () => GraphWorkflowSnapshot | null): void {
     this.workflowId = workflowId;
     this.snapshotBuilder = snapshotBuilder;
   }

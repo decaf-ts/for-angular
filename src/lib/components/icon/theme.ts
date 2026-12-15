@@ -5,7 +5,7 @@
  * maps consumed by {@link DcfIconComponent} at `lib/components/icon`. Shared shapes such as
  * {@link ElementColor} are imported from `src/lib/shared/`, never redeclared here.
  */
-import type {ElementColor, ElementSize, ElementFill} from '../../shared/types';
+import type { ElementColor, ElementSize, ElementFill } from '../../shared/types';
 
 /**
  * @description Size accepted by {@link DcfIconComponent}: an `ion-icon` preset or a pixel value.
@@ -23,7 +23,6 @@ export type IconSize = Extract<ElementSize, 'small' | 'large'> | number | string
  * @memberOf module:lib/components/icon/theme
  */
 export type IconColor = Extract<ElementColor, 'primary' | 'success' | 'error' | 'warning' | 'info' | 'light' | 'dark'>;
-
 
 /**
  * @description Corner shape presets for the icon fill container.

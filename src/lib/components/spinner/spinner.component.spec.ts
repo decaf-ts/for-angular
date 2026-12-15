@@ -227,13 +227,17 @@ describe('DcfSpinnerComponent', () => {
       fixture.componentRef.setInput('size', 'small');
       fixture.detectChanges();
       for (const token of spinnerTheme.size.small.split(' ')) {
-        expect((fixture.nativeElement.querySelector('[role="status"]') as HTMLElement).classList.contains(token)).toBe(true);
+        expect((fixture.nativeElement.querySelector('[role="status"]') as HTMLElement).classList.contains(token)).toBe(
+          true
+        );
       }
 
       fixture.componentRef.setInput('size', 'large');
       fixture.detectChanges();
       for (const token of spinnerTheme.size.large.split(' ')) {
-        expect((fixture.nativeElement.querySelector('[role="status"]') as HTMLElement).classList.contains(token)).toBe(true);
+        expect((fixture.nativeElement.querySelector('[role="status"]') as HTMLElement).classList.contains(token)).toBe(
+          true
+        );
       }
     });
 

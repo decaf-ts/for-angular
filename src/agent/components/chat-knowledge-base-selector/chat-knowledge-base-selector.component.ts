@@ -1,4 +1,4 @@
-import { CommonModule } from "@angular/common";
+import { CommonModule } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -16,20 +16,30 @@ import {
   output,
   signal,
   untracked,
-} from "@angular/core";
-import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
-import { firstValueFrom, isObservable } from "rxjs";
-import { AngularEngineKeys, DcfButtonComponent, DcfCheckboxComponent, DcfEmptyStateComponent, DcfFileInputComponent, DcfTranslatePipe, Dynamic, generateRandomValue, NgxMediaService } from "@decaf-ts/for-angular";
-import type { IDecafComponent } from "@decaf-ts/for-angular";
-import { AGENT_CHAT_KNOWLEDGE_BASE_SOURCE } from "../../tokens/agent-chat.tokens";
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { firstValueFrom, isObservable } from 'rxjs';
+import {
+  AngularEngineKeys,
+  DcfButtonComponent,
+  DcfCheckboxComponent,
+  DcfEmptyStateComponent,
+  DcfFileInputComponent,
+  DcfTranslatePipe,
+  Dynamic,
+  generateRandomValue,
+  NgxMediaService,
+} from '@decaf-ts/for-angular';
+import type { IDecafComponent } from '@decaf-ts/for-angular';
+import { AGENT_CHAT_KNOWLEDGE_BASE_SOURCE } from '../../tokens/agent-chat.tokens';
 import type {
   AgentChatKnowledgeBaseEntry,
   AgentChatKnowledgeBaseSource,
   AgentChatKnowledgeSource,
   AgentChatKnowledgeUpload,
-} from "../../types";
-import { DcfChatIconComponent } from "../chat-icon/chat-icon.component";
-import { chatKnowledgeBaseSelectorTheme } from "./theme";
+} from '../../types';
+import { DcfChatIconComponent } from '../chat-icon/chat-icon.component';
+import { chatKnowledgeBaseSelectorTheme } from './theme';
 import type { IChatKnowledgeBaseSelectorTheme } from './theme';
 
 let uploadSequence = 0;
@@ -37,17 +47,25 @@ let uploadSequence = 0;
 /** Knowledge-base picker: lists and selects entries, supports select-all/clear, uploads files (through the injected `AGENT_CHAT_KNOWLEDGE_BASE_SOURCE` when no entries are supplied), and removes entries. */
 @Dynamic()
 @Component({
-  selector: "ngx-decaf-chat-knowledge-base-selector",
+  selector: 'ngx-decaf-chat-knowledge-base-selector',
   standalone: true,
-  templateUrl: "./chat-knowledge-base-selector.component.html",
-  styleUrl: "./chat-knowledge-base-selector.component.scss",
-  imports: [CommonModule, DcfButtonComponent, DcfCheckboxComponent, DcfEmptyStateComponent, DcfFileInputComponent, DcfTranslatePipe, DcfChatIconComponent],
+  templateUrl: './chat-knowledge-base-selector.component.html',
+  styleUrl: './chat-knowledge-base-selector.component.scss',
+  imports: [
+    CommonModule,
+    DcfButtonComponent,
+    DcfCheckboxComponent,
+    DcfEmptyStateComponent,
+    DcfFileInputComponent,
+    DcfTranslatePipe,
+    DcfChatIconComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DcfChatKnowledgeBaseSelectorComponent implements OnInit, IDecafComponent {
-  readonly className = input("");
+  readonly className = input('');
   readonly uid = input(`dcf-chat-knowledge-base-selector-${generateRandomValue()}`);
-  readonly locale = model("");
+  readonly locale = model('');
   readonly refreshing = model(false);
   readonly enableDarkMode = input(true);
   protected readonly theme: IChatKnowledgeBaseSelectorTheme = chatKnowledgeBaseSelectorTheme;
@@ -103,16 +121,12 @@ export class DcfChatKnowledgeBaseSelectorComponent implements OnInit, IDecafComp
   /** Whether the upload queue is being processed. */
   readonly processing = signal(false);
   /** Zero-based rows used to render the loading skeleton. */
-  readonly skeletonRowList = computed(() =>
-    Array.from({ length: Math.max(0, this.skeletonRows()) }),
-  );
+  readonly skeletonRowList = computed(() => Array.from({ length: Math.max(0, this.skeletonRows()) }));
 
   /** Whether any loading source is active. */
   readonly isLoading = computed(() => this.loading() || this.internalLoading());
   /** Whether the selector is loaded and empty. */
-  readonly isEmpty = computed(
-    () => !this.isLoading() && this.items().length === 0,
-  );
+  readonly isEmpty = computed(() => !this.isLoading() && this.items().length === 0);
   /** Total number of selectable entries. */
   readonly total = computed(() => this.items().length);
   /** Selected ids that still exist in the entry list. */
@@ -123,29 +137,19 @@ export class DcfChatKnowledgeBaseSelectorComponent implements OnInit, IDecafComp
   /** Number of valid selected entries. */
   readonly selectedCount = computed(() => this.validSelected().length);
   /** Whether every entry is selected. */
-  readonly allSelected = computed(
-    () => this.total() > 0 && this.selectedCount() === this.total(),
-  );
+  readonly allSelected = computed(() => this.total() > 0 && this.selectedCount() === this.total());
   /** Whether some, but not all, entries are selected. */
-  readonly someSelected = computed(
-    () => this.selectedCount() > 0 && !this.allSelected(),
-  );
+  readonly someSelected = computed(() => this.selectedCount() > 0 && !this.allSelected());
   /** Whether the component falls back to the injected source. */
-  readonly usesSource = computed(
-    () => this.entries() === null && this.sources() === null,
-  );
+  readonly usesSource = computed(() => this.entries() === null && this.sources() === null);
 
-  private readonly source = inject<AgentChatKnowledgeBaseSource | null>(
-    AGENT_CHAT_KNOWLEDGE_BASE_SOURCE,
-    { optional: true },
-  );
+  private readonly source = inject<AgentChatKnowledgeBaseSource | null>(AGENT_CHAT_KNOWLEDGE_BASE_SOURCE, {
+    optional: true,
+  });
   private readonly destroyRef = inject(DestroyRef);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
-  private readonly queued = new Map<
-    string,
-    { file: File; entryId?: string }
-  >();
+  private readonly queued = new Map<string, { file: File; entryId?: string }>();
   private pendingEntryId: string | undefined;
   private readonly seenFileEvents = new WeakSet<Event>();
 
@@ -156,7 +160,7 @@ export class DcfChatKnowledgeBaseSelectorComponent implements OnInit, IDecafComp
     });
     afterRenderEffect(() => {
       const input = this.host.nativeElement.querySelector<HTMLInputElement>(
-        'ngx-decaf-checkbox[data-role="select-all"] input[type="checkbox"]',
+        'ngx-decaf-checkbox[data-role="select-all"] input[type="checkbox"]'
       );
       if (input) input.indeterminate = this.someSelected();
     });
@@ -178,7 +182,7 @@ export class DcfChatKnowledgeBaseSelectorComponent implements OnInit, IDecafComp
       });
   }
 
-  @HostListener("document:click", ["$event"])
+  @HostListener('document:click', ['$event'])
   /** Closes the panel on outside clicks. */
   onDocumentClick(event: MouseEvent): void {
     if (!this.open()) return;
@@ -189,7 +193,7 @@ export class DcfChatKnowledgeBaseSelectorComponent implements OnInit, IDecafComp
     this.requestClose();
   }
 
-  @HostListener("document:keydown.escape")
+  @HostListener('document:keydown.escape')
   /** Closes the panel on Escape. */
   onEscape(): void {
     this.requestClose();
@@ -216,9 +220,7 @@ export class DcfChatKnowledgeBaseSelectorComponent implements OnInit, IDecafComp
 
   /** Selects all entries or clears the selection. */
   toggleAll(): void {
-    this.selected.set(
-      this.allSelected() ? [] : this.items().map((entry) => entry.id),
-    );
+    this.selected.set(this.allSelected() ? [] : this.items().map((entry) => entry.id));
     this.emitSelection();
   }
 
@@ -232,9 +234,7 @@ export class DcfChatKnowledgeBaseSelectorComponent implements OnInit, IDecafComp
   openFilePicker(entryId?: string): void {
     if (!this.uploadEnabled()) return;
     this.pendingEntryId = entryId;
-    const input = this.host.nativeElement.querySelector(
-      "input[type='file']",
-    ) as HTMLInputElement | null;
+    const input = this.host.nativeElement.querySelector("input[type='file']") as HTMLInputElement | null;
     input?.click();
   }
 
@@ -245,7 +245,7 @@ export class DcfChatKnowledgeBaseSelectorComponent implements OnInit, IDecafComp
     const input = event.target as HTMLInputElement;
     const files = Array.from(input.files ?? []);
     this.pendingEntryId = this.pendingEntryId ?? undefined;
-    input.value = "";
+    input.value = '';
     const entryId = this.pendingEntryId;
     this.pendingEntryId = undefined;
     this.queueFiles(files, entryId);
@@ -259,7 +259,7 @@ export class DcfChatKnowledgeBaseSelectorComponent implements OnInit, IDecafComp
       name: file.name,
       size: file.size,
       entryId,
-      status: "queued",
+      status: 'queued',
     }));
     rows.forEach((row, index) => {
       this.queued.set(row.id, { file: files[index], entryId });
@@ -272,9 +272,7 @@ export class DcfChatKnowledgeBaseSelectorComponent implements OnInit, IDecafComp
 
   /** Removes a row from the upload queue. */
   dismissUpload(uploadId: string): void {
-    this.uploads.update((uploads) =>
-      uploads.filter((candidate) => candidate.id !== uploadId),
-    );
+    this.uploads.update((uploads) => uploads.filter((candidate) => candidate.id !== uploadId));
     this.queued.delete(uploadId);
   }
 
@@ -293,9 +291,7 @@ export class DcfChatKnowledgeBaseSelectorComponent implements OnInit, IDecafComp
       this.deletingIds.update((ids) => ids.filter((id) => id !== entry.id));
       return;
     }
-    this.items.update((entries) =>
-      entries.filter((candidate) => candidate.id !== entry.id),
-    );
+    this.items.update((entries) => entries.filter((candidate) => candidate.id !== entry.id));
     this.selected.update((ids) => ids.filter((id) => id !== entry.id));
     this.deletingIds.update((ids) => ids.filter((id) => id !== entry.id));
     this.emitSelection();
@@ -316,14 +312,14 @@ export class DcfChatKnowledgeBaseSelectorComponent implements OnInit, IDecafComp
   /** English fallback for an upload row status. */
   statusFallback(upload: AgentChatKnowledgeUpload): string {
     switch (upload.status) {
-      case "queued":
-        return "Queued";
-      case "uploading":
-        return "Uploading…";
-      case "done":
-        return "Uploaded";
-      case "error":
-        return "Upload failed";
+      case 'queued':
+        return 'Queued';
+      case 'uploading':
+        return 'Uploading…';
+      case 'done':
+        return 'Uploaded';
+      case 'error':
+        return 'Upload failed';
     }
   }
 
@@ -333,11 +329,11 @@ export class DcfChatKnowledgeBaseSelectorComponent implements OnInit, IDecafComp
     if (entry.fileName && entry.fileName !== entry.label) {
       parts.push(entry.fileName);
     }
-    if (typeof entry.size === "number") parts.push(formatBytes(entry.size));
-    if (typeof entry.fileCount === "number") {
+    if (typeof entry.size === 'number') parts.push(formatBytes(entry.size));
+    if (typeof entry.fileCount === 'number') {
       parts.push(`${entry.fileCount}`);
     }
-    return parts.join(" · ");
+    return parts.join(' · ');
   }
 
   /** Tracks upload rows by id. */
@@ -354,10 +350,10 @@ export class DcfChatKnowledgeBaseSelectorComponent implements OnInit, IDecafComp
     if (this.processing()) return;
     this.processing.set(true);
     for (;;) {
-      const next = this.uploads().find((row) => row.status === "queued");
+      const next = this.uploads().find((row) => row.status === 'queued');
       if (!next) break;
       const queued = this.queued.get(next.id);
-      this.updateUpload(next.id, { status: "uploading" });
+      this.updateUpload(next.id, { status: 'uploading' });
       try {
         const result = await this.performUpload(next.entryId, queued?.file);
         const updated = result ?? this.entryFromUpload(next);
@@ -365,10 +361,10 @@ export class DcfChatKnowledgeBaseSelectorComponent implements OnInit, IDecafComp
           this.items.update((entries) => upsertEntry(entries, updated));
           this.entriesChange.emit(this.items());
         }
-        this.updateUpload(next.id, { status: "done", progress: 1 });
+        this.updateUpload(next.id, { status: 'done', progress: 1 });
       } catch (error) {
         this.updateUpload(next.id, {
-          status: "error",
+          status: 'error',
           error: error instanceof Error ? error.message : String(error),
         });
       }
@@ -379,7 +375,7 @@ export class DcfChatKnowledgeBaseSelectorComponent implements OnInit, IDecafComp
 
   private async performUpload(
     entryId: string | undefined,
-    file: File | undefined,
+    file: File | undefined
   ): Promise<AgentChatKnowledgeBaseEntry | void> {
     if (!file) return undefined;
     const result = this.source?.upload?.(entryId, file);
@@ -390,18 +386,14 @@ export class DcfChatKnowledgeBaseSelectorComponent implements OnInit, IDecafComp
     return isObservable(result) ? firstValueFrom(result) : result;
   }
 
-  private entryFromUpload(
-    upload: AgentChatKnowledgeUpload,
-  ): AgentChatKnowledgeBaseEntry {
-    const existing = upload.entryId
-      ? this.items().find((entry) => entry.id === upload.entryId)
-      : undefined;
+  private entryFromUpload(upload: AgentChatKnowledgeUpload): AgentChatKnowledgeBaseEntry {
+    const existing = upload.entryId ? this.items().find((entry) => entry.id === upload.entryId) : undefined;
     if (existing) {
       return {
         ...existing,
         fileName: upload.name,
         size: upload.size,
-        status: "ready",
+        status: 'ready',
         updatedAt: new Date().toISOString(),
       };
     }
@@ -410,40 +402,35 @@ export class DcfChatKnowledgeBaseSelectorComponent implements OnInit, IDecafComp
       label: upload.name,
       fileName: upload.name,
       size: upload.size,
-      status: "ready",
+      status: 'ready',
       updatedAt: new Date().toISOString(),
     };
   }
 
-  private updateUpload(
-    uploadId: string,
-    patch: Partial<AgentChatKnowledgeUpload>,
-  ): void {
+  private updateUpload(uploadId: string, patch: Partial<AgentChatKnowledgeUpload>): void {
     let updated: AgentChatKnowledgeUpload | undefined;
     this.uploads.update((uploads) =>
       uploads.map((row) => {
         if (row.id !== uploadId) return row;
         updated = { ...row, ...patch };
         return updated;
-      }),
+      })
     );
     if (updated) this.upload.emit(updated);
   }
 }
 
 function toEntry(source: AgentChatKnowledgeSource): AgentChatKnowledgeBaseEntry {
-  return { id: source.id, label: source.label, status: "ready" };
+  return { id: source.id, label: source.label, status: 'ready' };
 }
 
 function upsertEntry(
   entries: AgentChatKnowledgeBaseEntry[],
-  entry: AgentChatKnowledgeBaseEntry,
+  entry: AgentChatKnowledgeBaseEntry
 ): AgentChatKnowledgeBaseEntry[] {
   const index = entries.findIndex((candidate) => candidate.id === entry.id);
   if (index < 0) return [...entries, entry];
-  return entries.map((candidate) =>
-    candidate.id === entry.id ? entry : candidate,
-  );
+  return entries.map((candidate) => (candidate.id === entry.id ? entry : candidate));
 }
 
 function formatBytes(size: number): string {

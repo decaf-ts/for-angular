@@ -10,18 +10,14 @@ import {
   signal,
   untracked,
   viewChild,
-} from "@angular/core";
-import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
-import { TranslateService } from "@ngx-translate/core";
-import { DcfTranslatePipe } from "@decaf-ts/for-angular";
-import { HarnessUiApi } from "../api/harness-api.service";
-import { harnessErrorMessage } from "../api/errors";
-import {
-  layoutGraph,
-  subtreeOf,
-  type GraphLayoutNode,
-} from "./graph-layout";
-import type { CycleReport, TaskGraphView } from "../api/types";
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { TranslateService } from '@ngx-translate/core';
+import { DcfTranslatePipe } from '@decaf-ts/for-angular';
+import { HarnessUiApi } from '../api/harness-api.service';
+import { harnessErrorMessage } from '../api/errors';
+import { layoutGraph, subtreeOf, type GraphLayoutNode } from './graph-layout';
+import type { CycleReport, TaskGraphView } from '../api/types';
 
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 2.5;
@@ -45,23 +41,18 @@ const MAX_SCALE = 3;
  * @category Harness UI
  */
 @Component({
-  selector: "ngx-decaf-graph-canvas",
+  selector: 'ngx-decaf-graph-canvas',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DcfTranslatePipe],
-  host: { class: "harness-graph" },
+  host: { class: 'harness-graph' },
   template: `
     <section class="harness-graph" [attr.aria-busy]="loading()">
       <header class="harness-graph__header">
-        <h1 class="harness-graph__title">{{ "harness.graph.title" | translate }}</h1>
+        <h1 class="harness-graph__title">{{ 'harness.graph.title' | translate }}</h1>
         <div class="harness-graph__actions">
-          <button
-            type="button"
-            class="harness-graph__button"
-            [disabled]="loading() || !layout()"
-            (click)="validate()"
-          >
-            {{ "harness.graph.validate" | translate }}
+          <button type="button" class="harness-graph__button" [disabled]="loading() || !layout()" (click)="validate()">
+            {{ 'harness.graph.validate' | translate }}
           </button>
           <button
             type="button"
@@ -69,7 +60,7 @@ const MAX_SCALE = 3;
             [disabled]="loading()"
             (click)="reload()"
           >
-            {{ "harness.common.retry" | translate }}
+            {{ 'harness.common.retry' | translate }}
           </button>
           @if (!error() && !loading() && layout()?.nodes?.length) {
             <button
@@ -79,7 +70,7 @@ const MAX_SCALE = 3;
               aria-controls="harness-graph-help-visible"
               (click)="toggleHelp()"
             >
-              {{ "harness.graph.helpToggle" | translate }}
+              {{ 'harness.graph.helpToggle' | translate }}
             </button>
           }
         </div>
@@ -87,31 +78,31 @@ const MAX_SCALE = 3;
 
       <p class="harness-graph__sr" aria-live="polite">{{ announcement() }}</p>
       <p id="harness-graph-help" class="harness-graph__sr">
-        {{ "harness.graph.help" | translate }}
+        {{ 'harness.graph.help' | translate }}
       </p>
 
       @if (error()) {
         <div class="harness-graph__alert" role="alert">
           <p>{{ error() }}</p>
           <button type="button" class="harness-graph__button" (click)="reload()">
-            {{ "harness.common.retry" | translate }}
+            {{ 'harness.common.retry' | translate }}
           </button>
         </div>
       } @else if (loading()) {
         <p class="harness-graph__state" role="status">
-          {{ "harness.graph.loading" | translate }}
+          {{ 'harness.graph.loading' | translate }}
         </p>
       } @else if (layout(); as canvas) {
         @if (!canvas.nodes.length) {
           <p class="harness-graph__state" role="status">
-            {{ "harness.graph.empty" | translate }}
+            {{ 'harness.graph.empty' | translate }}
           </p>
         } @else {
           @if (cycle(); as report) {
             @if (report.hasCycle) {
               <div class="harness-graph__cycle" role="alert">
-                <strong>{{ "harness.graph.cycle" | translate }}</strong>
-                <span>{{ report.cycle.join(" → ") }}</span>
+                <strong>{{ 'harness.graph.cycle' | translate }}</strong>
+                <span>{{ report.cycle.join(' → ') }}</span>
               </div>
             }
           }
@@ -124,18 +115,14 @@ const MAX_SCALE = 3;
             >
               <span class="harness-graph__legend-item">
                 <span class="harness-graph__legend-line harness-graph__legend-line--solid" aria-hidden="true"></span>
-                {{ "harness.graph.legend.decomposes" | translate }}
+                {{ 'harness.graph.legend.decomposes' | translate }}
               </span>
               <span class="harness-graph__legend-item">
                 <span class="harness-graph__legend-line harness-graph__legend-line--dashed" aria-hidden="true"></span>
-                {{ "harness.graph.legend.depends" | translate }}
+                {{ 'harness.graph.legend.depends' | translate }}
               </span>
             </div>
-            <div
-              class="harness-graph__zoom"
-              role="group"
-              [attr.aria-label]="'harness.graph.zoom.group' | translate"
-            >
+            <div class="harness-graph__zoom" role="group" [attr.aria-label]="'harness.graph.zoom.group' | translate">
               <button
                 type="button"
                 class="harness-graph__zoom-button"
@@ -169,7 +156,7 @@ const MAX_SCALE = 3;
             @if (focused.truncated) {
               <p class="harness-graph__focus-title" role="note">
                 <span class="harness-graph__focus-label">
-                  {{ "harness.graph.fullTitle" | translate }}
+                  {{ 'harness.graph.fullTitle' | translate }}
                 </span>
                 <strong>{{ focused.title }}</strong>
               </p>
@@ -178,226 +165,222 @@ const MAX_SCALE = 3;
 
           @if (helpOpen()) {
             <p id="harness-graph-help-visible" class="harness-graph__help">
-              {{ "harness.graph.help" | translate }}
+              {{ 'harness.graph.help' | translate }}
             </p>
           }
 
           <div class="harness-graph__stage" [class.has-inspector]="pickedNode()">
-          <div
-            #viewport
-            class="harness-graph__viewport"
-            tabindex="0"
-            role="region"
-            [attr.aria-label]="'harness.graph.canvas' | translate"
-            aria-describedby="harness-graph-help"
-            [style.height.px]="height()"
-            (keydown)="onViewportKey($event)"
-          >
-            <svg
-              class="harness-graph__svg"
-              [attr.viewBox]="'0 0 ' + canvas.width + ' ' + canvas.height"
-              [style.width.px]="scaledWidth()"
-              [style.height.px]="scaledHeight()"
-              role="group"
-              [attr.aria-label]="'harness.graph.canvas' | translate"
-            >
-              <defs>
-                <marker
-                  id="harness-graph-arrow"
-                  viewBox="0 0 10 10"
-                  refX="9"
-                  refY="5"
-                  markerWidth="7"
-                  markerHeight="7"
-                  orient="auto"
-                  markerUnits="userSpaceOnUse"
-                >
-                  <path
-                    class="harness-graph__arrow"
-                    d="M0,0 L10,5 L0,10 z"
-                    fill="var(--dcf-alias-text-tertiary, CanvasText)"
-                  />
-                </marker>
-              </defs>
-              <g class="harness-graph__edges">
-                @for (edge of canvas.edges; track edge.id) {
-                  <path
-                    class="harness-graph__edge"
-                    [class.is-depends]="edge.kind === 'depends'"
-                    [class.is-decomposes]="edge.kind === 'decomposes'"
-                    [attr.d]="edge.path"
-                    marker-end="url(#harness-graph-arrow)"
-                  />
-                }
-              </g>
-              <g class="harness-graph__nodes">
-                @for (node of canvas.nodes; track node.id) {
-                  <g
-                    class="harness-graph__node"
-                    tabindex="0"
-                    role="button"
-                    [attr.data-graph-node]="node.id"
-                    [attr.data-status]="node.status"
-                    [attr.data-priority]="node.priority ?? 'none'"
-                    [attr.aria-label]="nodeAriaLabel(node)"
-                    [attr.aria-pressed]="pickedId() === node.id"
-                    [class.is-focused]="focusedId() === node.id"
-                    [class.is-picked]="pickedId() === node.id"
-                    (focus)="focusedId.set(node.id)"
-                    (keydown)="onKey($event, node)"
-                    (click)="togglePick(node)"
-                  >
-                    <title>{{ node.title }} — {{ "harness.graph.status." + node.status | translate }}</title>
-                    <rect
-                      class="harness-graph__node-accent"
-                      [attr.x]="node.x"
-                      [attr.y]="node.y + 6"
-                      width="4"
-                      [attr.height]="node.height - 12"
-                      rx="2"
-                    />
-                    <rect
-                      class="harness-graph__node-box"
-                      [attr.x]="node.x"
-                      [attr.y]="node.y"
-                      [attr.width]="node.width"
-                      [attr.height]="node.height"
-                      rx="10"
-                    />
-                    <text
-                      class="harness-graph__node-title"
-                      [attr.x]="node.x + 12"
-                      [attr.y]="node.y + 22"
-                    >
-                      @for (line of node.lines; track $index) {
-                        <tspan [attr.x]="node.x + 12" [attr.dy]="$index === 0 ? 0 : 16">{{ line }}</tspan>
-                      }
-                    </text>
-                    <text
-                      class="harness-graph__node-status"
-                      [attr.x]="node.x + 12"
-                      [attr.y]="node.y + node.height - 9"
-                    >
-                      {{ "harness.graph.status." + node.status | translate }}
-                    </text>
-                  </g>
-                }
-              </g>
-            </svg>
-          </div>
-          @if (pickedNode(); as picked) {
-            <aside
-              class="harness-graph__inspector"
+            <div
+              #viewport
+              class="harness-graph__viewport"
+              tabindex="0"
               role="region"
-              [attr.aria-label]="'harness.graph.inspector.title' | translate"
+              [attr.aria-label]="'harness.graph.canvas' | translate"
+              aria-describedby="harness-graph-help"
+              [style.height.px]="height()"
+              (keydown)="onViewportKey($event)"
             >
-              <div class="harness-graph__inspector-head">
-                <h2 class="harness-graph__inspector-title">{{ picked.title }}</h2>
-                <button
-                  type="button"
-                  class="harness-graph__inspector-close"
-                  [attr.aria-label]="'harness.graph.inspector.close' | translate"
-                  (click)="release()"
-                >
-                  ×
-                </button>
-              </div>
-              <dl class="harness-graph__inspector-meta">
-                <div>
-                  <dt>{{ "harness.graph.inspector.status" | translate }}</dt>
-                  <dd>{{ "harness.graph.status." + picked.status | translate }}</dd>
-                </div>
-                @if (picked.priority) {
-                  <div>
-                    <dt>{{ "harness.graph.inspector.priority" | translate }}</dt>
-                    <dd [attr.data-priority]="picked.priority">
-                      {{ "harness.graph.priority." + picked.priority | translate }}
-                    </dd>
-                  </div>
-                }
-                @if (picked.assignee) {
-                  <div>
-                    <dt>{{ "harness.graph.inspector.owner" | translate }}</dt>
-                    <dd>{{ picked.assignee }}</dd>
-                  </div>
-                }
-                <div>
-                  <dt>{{ "harness.graph.inspector.layer" | translate }}</dt>
-                  <dd>{{ picked.layer + 1 }}</dd>
-                </div>
-              </dl>
-
-              @if (relations().parent; as parent) {
-                <section class="harness-graph__inspector-group">
-                  <h3>{{ "harness.graph.inspector.parent" | translate }}</h3>
-                  <button type="button" class="harness-graph__inspector-link" (click)="focusById(parent.id)">
-                    {{ parent.title }}
+              <svg
+                class="harness-graph__svg"
+                [attr.viewBox]="'0 0 ' + canvas.width + ' ' + canvas.height"
+                [style.width.px]="scaledWidth()"
+                [style.height.px]="scaledHeight()"
+                role="group"
+                [attr.aria-label]="'harness.graph.canvas' | translate"
+              >
+                <defs>
+                  <marker
+                    id="harness-graph-arrow"
+                    viewBox="0 0 10 10"
+                    refX="9"
+                    refY="5"
+                    markerWidth="7"
+                    markerHeight="7"
+                    orient="auto"
+                    markerUnits="userSpaceOnUse"
+                  >
+                    <path
+                      class="harness-graph__arrow"
+                      d="M0,0 L10,5 L0,10 z"
+                      fill="var(--dcf-alias-text-tertiary, CanvasText)"
+                    />
+                  </marker>
+                </defs>
+                <g class="harness-graph__edges">
+                  @for (edge of canvas.edges; track edge.id) {
+                    <path
+                      class="harness-graph__edge"
+                      [class.is-depends]="edge.kind === 'depends'"
+                      [class.is-decomposes]="edge.kind === 'decomposes'"
+                      [attr.d]="edge.path"
+                      marker-end="url(#harness-graph-arrow)"
+                    />
+                  }
+                </g>
+                <g class="harness-graph__nodes">
+                  @for (node of canvas.nodes; track node.id) {
+                    <g
+                      class="harness-graph__node"
+                      tabindex="0"
+                      role="button"
+                      [attr.data-graph-node]="node.id"
+                      [attr.data-status]="node.status"
+                      [attr.data-priority]="node.priority ?? 'none'"
+                      [attr.aria-label]="nodeAriaLabel(node)"
+                      [attr.aria-pressed]="pickedId() === node.id"
+                      [class.is-focused]="focusedId() === node.id"
+                      [class.is-picked]="pickedId() === node.id"
+                      (focus)="focusedId.set(node.id)"
+                      (keydown)="onKey($event, node)"
+                      (click)="togglePick(node)"
+                    >
+                      <title>{{ node.title }} — {{ 'harness.graph.status.' + node.status | translate }}</title>
+                      <rect
+                        class="harness-graph__node-accent"
+                        [attr.x]="node.x"
+                        [attr.y]="node.y + 6"
+                        width="4"
+                        [attr.height]="node.height - 12"
+                        rx="2"
+                      />
+                      <rect
+                        class="harness-graph__node-box"
+                        [attr.x]="node.x"
+                        [attr.y]="node.y"
+                        [attr.width]="node.width"
+                        [attr.height]="node.height"
+                        rx="10"
+                      />
+                      <text class="harness-graph__node-title" [attr.x]="node.x + 12" [attr.y]="node.y + 22">
+                        @for (line of node.lines; track $index) {
+                          <tspan [attr.x]="node.x + 12" [attr.dy]="$index === 0 ? 0 : 16">{{ line }}</tspan>
+                        }
+                      </text>
+                      <text
+                        class="harness-graph__node-status"
+                        [attr.x]="node.x + 12"
+                        [attr.y]="node.y + node.height - 9"
+                      >
+                        {{ 'harness.graph.status.' + node.status | translate }}
+                      </text>
+                    </g>
+                  }
+                </g>
+              </svg>
+            </div>
+            @if (pickedNode(); as picked) {
+              <aside
+                class="harness-graph__inspector"
+                role="region"
+                [attr.aria-label]="'harness.graph.inspector.title' | translate"
+              >
+                <div class="harness-graph__inspector-head">
+                  <h2 class="harness-graph__inspector-title">{{ picked.title }}</h2>
+                  <button
+                    type="button"
+                    class="harness-graph__inspector-close"
+                    [attr.aria-label]="'harness.graph.inspector.close' | translate"
+                    (click)="release()"
+                  >
+                    ×
                   </button>
-                </section>
-              }
+                </div>
+                <dl class="harness-graph__inspector-meta">
+                  <div>
+                    <dt>{{ 'harness.graph.inspector.status' | translate }}</dt>
+                    <dd>{{ 'harness.graph.status.' + picked.status | translate }}</dd>
+                  </div>
+                  @if (picked.priority) {
+                    <div>
+                      <dt>{{ 'harness.graph.inspector.priority' | translate }}</dt>
+                      <dd [attr.data-priority]="picked.priority">
+                        {{ 'harness.graph.priority.' + picked.priority | translate }}
+                      </dd>
+                    </div>
+                  }
+                  @if (picked.assignee) {
+                    <div>
+                      <dt>{{ 'harness.graph.inspector.owner' | translate }}</dt>
+                      <dd>{{ picked.assignee }}</dd>
+                    </div>
+                  }
+                  <div>
+                    <dt>{{ 'harness.graph.inspector.layer' | translate }}</dt>
+                    <dd>{{ picked.layer + 1 }}</dd>
+                  </div>
+                </dl>
 
-              @if (relations().dependsOn.length) {
-                <section class="harness-graph__inspector-group">
-                  <h3>{{ "harness.graph.inspector.dependsOn" | translate }}</h3>
-                  <ul>
-                    @for (item of relations().dependsOn; track item.id) {
-                      <li>
-                        <button type="button" class="harness-graph__inspector-link" (click)="focusById(item.id)">
-                          {{ item.title }}
-                        </button>
-                        <span class="harness-graph__inspector-state">
-                          {{ "harness.graph.status." + item.status | translate }}
-                        </span>
-                      </li>
-                    }
-                  </ul>
-                </section>
-              }
+                @if (relations().parent; as parent) {
+                  <section class="harness-graph__inspector-group">
+                    <h3>{{ 'harness.graph.inspector.parent' | translate }}</h3>
+                    <button type="button" class="harness-graph__inspector-link" (click)="focusById(parent.id)">
+                      {{ parent.title }}
+                    </button>
+                  </section>
+                }
 
-              @if (relations().dependents.length) {
-                <section class="harness-graph__inspector-group">
-                  <h3>{{ "harness.graph.inspector.dependents" | translate }}</h3>
-                  <ul>
-                    @for (item of relations().dependents; track item.id) {
-                      <li>
-                        <button type="button" class="harness-graph__inspector-link" (click)="focusById(item.id)">
-                          {{ item.title }}
-                        </button>
-                        <span class="harness-graph__inspector-state">
-                          {{ "harness.graph.status." + item.status | translate }}
-                        </span>
-                      </li>
-                    }
-                  </ul>
-                </section>
-              }
+                @if (relations().dependsOn.length) {
+                  <section class="harness-graph__inspector-group">
+                    <h3>{{ 'harness.graph.inspector.dependsOn' | translate }}</h3>
+                    <ul>
+                      @for (item of relations().dependsOn; track item.id) {
+                        <li>
+                          <button type="button" class="harness-graph__inspector-link" (click)="focusById(item.id)">
+                            {{ item.title }}
+                          </button>
+                          <span class="harness-graph__inspector-state">
+                            {{ 'harness.graph.status.' + item.status | translate }}
+                          </span>
+                        </li>
+                      }
+                    </ul>
+                  </section>
+                }
 
-              @if (relations().children.length) {
-                <section class="harness-graph__inspector-group">
-                  <h3>{{ "harness.graph.inspector.children" | translate }}</h3>
-                  <ul>
-                    @for (item of relations().children; track item.id) {
-                      <li>
-                        <button type="button" class="harness-graph__inspector-link" (click)="focusById(item.id)">
-                          {{ item.title }}
-                        </button>
-                        <span class="harness-graph__inspector-state">
-                          {{ "harness.graph.status." + item.status | translate }}
-                        </span>
-                      </li>
-                    }
-                  </ul>
-                </section>
-              }
+                @if (relations().dependents.length) {
+                  <section class="harness-graph__inspector-group">
+                    <h3>{{ 'harness.graph.inspector.dependents' | translate }}</h3>
+                    <ul>
+                      @for (item of relations().dependents; track item.id) {
+                        <li>
+                          <button type="button" class="harness-graph__inspector-link" (click)="focusById(item.id)">
+                            {{ item.title }}
+                          </button>
+                          <span class="harness-graph__inspector-state">
+                            {{ 'harness.graph.status.' + item.status | translate }}
+                          </span>
+                        </li>
+                      }
+                    </ul>
+                  </section>
+                }
 
-              <p class="harness-graph__inspector-id">{{ picked.id }}</p>
-            </aside>
-          }
-        </div>
+                @if (relations().children.length) {
+                  <section class="harness-graph__inspector-group">
+                    <h3>{{ 'harness.graph.inspector.children' | translate }}</h3>
+                    <ul>
+                      @for (item of relations().children; track item.id) {
+                        <li>
+                          <button type="button" class="harness-graph__inspector-link" (click)="focusById(item.id)">
+                            {{ item.title }}
+                          </button>
+                          <span class="harness-graph__inspector-state">
+                            {{ 'harness.graph.status.' + item.status | translate }}
+                          </span>
+                        </li>
+                      }
+                    </ul>
+                  </section>
+                }
+
+                <p class="harness-graph__inspector-id">{{ picked.id }}</p>
+              </aside>
+            }
+          </div>
         }
       } @else {
         <p class="harness-graph__state" role="status">
-          {{ "harness.graph.empty" | translate }}
+          {{ 'harness.graph.empty' | translate }}
         </p>
       }
     </section>
@@ -435,18 +418,15 @@ const MAX_SCALE = 3;
       .harness-graph__zoom-button {
         min-height: 36px;
         padding: 0 var(--dcf-alias-space-3, 0.75rem);
-        border: 1px solid
-          var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 16%, transparent));
+        border: 1px solid var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 16%, transparent));
         border-radius: var(--dcf-alias-radius-md, 0.625rem);
         background: var(--dcf-alias-surface-elevated, Canvas);
         color: inherit;
         font: inherit;
         cursor: pointer;
         transition:
-          background-color var(--dcf-alias-motion-fast, 120ms)
-            var(--dcf-alias-easing-standard, ease),
-          border-color var(--dcf-alias-motion-fast, 120ms)
-            var(--dcf-alias-easing-standard, ease);
+          background-color var(--dcf-alias-motion-fast, 120ms) var(--dcf-alias-easing-standard, ease),
+          border-color var(--dcf-alias-motion-fast, 120ms) var(--dcf-alias-easing-standard, ease);
       }
       .harness-graph__button--ghost {
         background: transparent;
@@ -484,10 +464,7 @@ const MAX_SCALE = 3;
       .harness-graph__alert,
       .harness-graph__cycle {
         border: 1px solid var(--dcf-alias-state-danger, ActiveText);
-        background: var(
-          --dcf-alias-state-danger-soft,
-          color-mix(in srgb, ActiveText 12%, transparent)
-        );
+        background: var(--dcf-alias-state-danger-soft, color-mix(in srgb, ActiveText 12%, transparent));
       }
       .harness-graph__alert p {
         margin: 0;
@@ -572,8 +549,7 @@ const MAX_SCALE = 3;
       .harness-graph__viewport {
         display: flex;
         overflow: auto;
-        border: 1px solid
-          var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 14%, transparent));
+        border: 1px solid var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 14%, transparent));
         border-radius: var(--dcf-alias-radius-md, 0.625rem);
         background: var(--dcf-alias-surface-canvas, Canvas);
         scroll-padding: var(--dcf-alias-space-2, 0.5rem);
@@ -608,28 +584,28 @@ const MAX_SCALE = 3;
       .harness-graph__node-accent {
         fill: transparent;
       }
-      .harness-graph__node[data-priority="low"] .harness-graph__node-accent {
+      .harness-graph__node[data-priority='low'] .harness-graph__node-accent {
         fill: #6b7280;
       }
-      .harness-graph__node[data-priority="medium"] .harness-graph__node-accent {
+      .harness-graph__node[data-priority='medium'] .harness-graph__node-accent {
         fill: #2563eb;
       }
-      .harness-graph__node[data-priority="high"] .harness-graph__node-accent {
+      .harness-graph__node[data-priority='high'] .harness-graph__node-accent {
         fill: #d97706;
       }
-      .harness-graph__node[data-priority="critical"] .harness-graph__node-accent {
+      .harness-graph__node[data-priority='critical'] .harness-graph__node-accent {
         fill: #dc2626;
       }
-      .harness-graph__node[data-status="done"] .harness-graph__node-box {
+      .harness-graph__node[data-status='done'] .harness-graph__node-box {
         stroke: #16a34a;
       }
-      .harness-graph__node[data-status="in_progress"] .harness-graph__node-box {
+      .harness-graph__node[data-status='in_progress'] .harness-graph__node-box {
         stroke: #2563eb;
       }
-      .harness-graph__node[data-status="in_review"] .harness-graph__node-box {
+      .harness-graph__node[data-status='in_review'] .harness-graph__node-box {
         stroke: #d97706;
       }
-      .harness-graph__node[data-status="blocked"] .harness-graph__node-box {
+      .harness-graph__node[data-status='blocked'] .harness-graph__node-box {
         stroke: #dc2626;
       }
       .harness-graph__inspector {
@@ -637,8 +613,7 @@ const MAX_SCALE = 3;
         flex-direction: column;
         gap: var(--dcf-alias-space-3, 0.75rem);
         padding: var(--dcf-alias-space-3, 0.75rem);
-        border: 1px solid
-          var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 14%, transparent));
+        border: 1px solid var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 14%, transparent));
         border-radius: var(--dcf-alias-radius-md, 0.625rem);
         background: var(--dcf-alias-surface-elevated, Canvas);
         overflow: auto;
@@ -660,8 +635,7 @@ const MAX_SCALE = 3;
         flex: 0 0 auto;
         width: 32px;
         height: 32px;
-        border: 1px solid
-          var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 16%, transparent));
+        border: 1px solid var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 16%, transparent));
         border-radius: var(--dcf-alias-radius-md, 0.625rem);
         background: transparent;
         color: inherit;
@@ -690,7 +664,7 @@ const MAX_SCALE = 3;
         font-size: 0.85rem;
         font-weight: 600;
       }
-      .harness-graph__inspector-meta dd[data-priority="critical"] {
+      .harness-graph__inspector-meta dd[data-priority='critical'] {
         color: #dc2626;
       }
       .harness-graph__inspector-group h3 {
@@ -804,7 +778,7 @@ export class GraphCanvas {
   private readonly destroyRef = inject(DestroyRef);
   private readonly translate = inject(TranslateService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-  private readonly viewportRef = viewChild<ElementRef<HTMLElement>>("viewport");
+  private readonly viewportRef = viewChild<ElementRef<HTMLElement>>('viewport');
 
   private resizeObserver: ResizeObserver | null = null;
   private observedElement: HTMLElement | null = null;
@@ -827,7 +801,7 @@ export class GraphCanvas {
   readonly orderOverride = signal<string[] | null>(null);
   readonly focusedId = signal<string | null>(null);
   readonly pickedId = signal<string | null>(null);
-  readonly announcement = signal("");
+  readonly announcement = signal('');
   readonly zoom = signal(1);
   readonly helpOpen = signal(false);
   readonly viewportWidth = signal(0);
@@ -870,11 +844,11 @@ export class GraphCanvas {
     const dependsOn: GraphLayoutNode[] = [];
     const dependents: GraphLayoutNode[] = [];
     for (const edge of view.edges) {
-      if (edge.kind === "decomposes" && edge.from === picked.id) {
+      if (edge.kind === 'decomposes' && edge.from === picked.id) {
         const child = byId.get(edge.to);
         if (child) children.push(child);
       }
-      if (edge.kind === "depends") {
+      if (edge.kind === 'depends') {
         if (edge.from === picked.id) {
           const target = byId.get(edge.to);
           if (target) dependsOn.push(target);
@@ -906,17 +880,11 @@ export class GraphCanvas {
     return fit >= 1 ? Math.min(fit, MAX_AUTO_SCALE) : 1;
   });
 
-  readonly scale = computed(() =>
-    Math.min(MAX_SCALE, Math.max(MIN_ZOOM, this.autoScale() * this.zoom()))
-  );
+  readonly scale = computed(() => Math.min(MAX_SCALE, Math.max(MIN_ZOOM, this.autoScale() * this.zoom())));
 
-  readonly scaledWidth = computed(() =>
-    Math.round((this.layout()?.width ?? 0) * this.scale())
-  );
+  readonly scaledWidth = computed(() => Math.round((this.layout()?.width ?? 0) * this.scale()));
 
-  readonly scaledHeight = computed(() =>
-    Math.round((this.layout()?.height ?? 0) * this.scale())
-  );
+  readonly scaledHeight = computed(() => Math.round((this.layout()?.height ?? 0) * this.scale()));
 
   readonly zoomLabel = computed(() => `${Math.round(this.scale() * 100)}%`);
 
@@ -1055,29 +1023,29 @@ export class GraphCanvas {
     if (!element || event.target !== element) return;
     const step = 48;
     switch (event.key) {
-      case "ArrowUp":
+      case 'ArrowUp':
         event.preventDefault();
         element.scrollTop -= step;
         return;
-      case "ArrowDown":
+      case 'ArrowDown':
         event.preventDefault();
         element.scrollTop += step;
         return;
-      case "ArrowLeft":
+      case 'ArrowLeft':
         event.preventDefault();
         element.scrollLeft -= step;
         return;
-      case "ArrowRight":
+      case 'ArrowRight':
         event.preventDefault();
         element.scrollLeft += step;
         return;
-      case "+":
-      case "=":
+      case '+':
+      case '=':
         event.preventDefault();
         this.zoomIn();
         return;
-      case "-":
-      case "_":
+      case '-':
+      case '_':
         event.preventDefault();
         this.zoomOut();
         return;
@@ -1087,7 +1055,7 @@ export class GraphCanvas {
   }
 
   nodeAriaLabel(node: GraphLayoutNode): string {
-    return this.translate.instant("harness.graph.nodeLabel", {
+    return this.translate.instant('harness.graph.nodeLabel', {
       title: node.title,
       status: this.translate.instant(`harness.graph.status.${node.status}`),
     });
@@ -1099,7 +1067,7 @@ export class GraphCanvas {
    */
   release(): void {
     this.pickedId.set(null);
-    this.announcement.set("");
+    this.announcement.set('');
   }
 
   /**
@@ -1115,31 +1083,31 @@ export class GraphCanvas {
     this.focusedId.set(node.id);
     if (this.pickedId() === node.id) {
       this.pickedId.set(null);
-      this.announce("harness.graph.announce.released", { title: node.title });
+      this.announce('harness.graph.announce.released', { title: node.title });
       return;
     }
     this.pickedId.set(node.id);
-    this.announce("harness.graph.announce.picked", { title: node.title });
+    this.announce('harness.graph.announce.picked', { title: node.title });
   }
 
   onKey(event: KeyboardEvent, node: GraphLayoutNode): void {
     switch (event.key) {
-      case " ":
-      case "Spacebar":
+      case ' ':
+      case 'Spacebar':
         event.preventDefault();
         this.togglePick(node);
         return;
-      case "Enter":
+      case 'Enter':
         event.preventDefault();
         if (this.pickedId()) {
           this.pickedId.set(null);
-          this.announce("harness.graph.announce.dropped", { title: node.title });
+          this.announce('harness.graph.announce.dropped', { title: node.title });
         }
         return;
-      case "ArrowUp":
-      case "ArrowDown": {
+      case 'ArrowUp':
+      case 'ArrowDown': {
         event.preventDefault();
-        const delta = event.key === "ArrowUp" ? -1 : 1;
+        const delta = event.key === 'ArrowUp' ? -1 : 1;
         if (this.pickedId() === node.id) {
           this.reorder(node, delta);
         } else {
@@ -1147,10 +1115,10 @@ export class GraphCanvas {
         }
         return;
       }
-      case "ArrowLeft":
-      case "ArrowRight": {
+      case 'ArrowLeft':
+      case 'ArrowRight': {
         event.preventDefault();
-        this.moveFocusLayer(node, event.key === "ArrowLeft" ? -1 : 1);
+        this.moveFocusLayer(node, event.key === 'ArrowLeft' ? -1 : 1);
         return;
       }
       default:
@@ -1172,7 +1140,7 @@ export class GraphCanvas {
     this.resizeObserver?.disconnect();
     this.observedElement = element;
     this.measureViewport(element);
-    if (typeof ResizeObserver !== "undefined") {
+    if (typeof ResizeObserver !== 'undefined') {
       this.resizeObserver = new ResizeObserver(() => this.measureViewport(element));
       this.resizeObserver.observe(element);
     }
@@ -1190,7 +1158,7 @@ export class GraphCanvas {
     const index = layer.indexOf(node.id);
     const targetIndex = index + delta;
     if (targetIndex < 0 || targetIndex >= layer.length) {
-      this.announce("harness.graph.announce.edge", { title: node.title });
+      this.announce('harness.graph.announce.edge', { title: node.title });
       return;
     }
     const neighborId = layer[targetIndex];
@@ -1202,10 +1170,9 @@ export class GraphCanvas {
     [order[from], order[to]] = [order[to], order[from]];
     this.orderOverride.set(order);
     this.focusedId.set(node.id);
-    this.announce(
-      delta < 0 ? "harness.graph.announce.movedUp" : "harness.graph.announce.movedDown",
-      { title: node.title }
-    );
+    this.announce(delta < 0 ? 'harness.graph.announce.movedUp' : 'harness.graph.announce.movedDown', {
+      title: node.title,
+    });
     setTimeout(() => this.focusNode(node.id), 0);
   }
 
@@ -1241,12 +1208,8 @@ export class GraphCanvas {
   }
 
   private focusNode(id: string): void {
-    const elements = Array.from(
-      this.host.nativeElement.querySelectorAll<HTMLElement>("[data-graph-node]")
-    );
-    const element = elements.find(
-      (item) => item.getAttribute("data-graph-node") === id
-    );
+    const elements = Array.from(this.host.nativeElement.querySelectorAll<HTMLElement>('[data-graph-node]'));
+    const element = elements.find((item) => item.getAttribute('data-graph-node') === id);
     this.focusedId.set(id);
     element?.focus();
   }

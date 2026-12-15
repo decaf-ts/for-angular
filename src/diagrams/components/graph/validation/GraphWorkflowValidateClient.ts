@@ -14,10 +14,7 @@ import { Injectable, inject } from '@angular/core';
 import type { GraphJsonValue, GraphWorkflowDocument } from '@decaf-ts/as-graph/shared';
 import { BadRequestError, InternalError, NotFoundError } from '@decaf-ts/db-decorators';
 import { AuthorizationError, ForbiddenError } from '@decaf-ts/core';
-import {
-  GRAPH_BACKEND_URL,
-  GraphBackendUnavailableError,
-} from '../execution/GraphExecutionService';
+import { GRAPH_BACKEND_URL, GraphBackendUnavailableError } from '../execution/GraphExecutionService';
 
 /**
  * A single structured workflow-validation issue surfaced by the backend
@@ -59,9 +56,7 @@ export interface GraphWorkflowValidationResult {
  * Malformed `issues` entries are dropped rather than corrupting the projection.
  * @param payload The decoded response body.
  */
-export function graphWorkflowValidationResultOf(
-  payload: unknown
-): GraphWorkflowValidationResult | null {
+export function graphWorkflowValidationResultOf(payload: unknown): GraphWorkflowValidationResult | null {
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return null;
   const record = payload as {
     valid?: unknown;
@@ -103,9 +98,7 @@ export class GraphWorkflowValidateClient {
    * @throws {@link GraphBackendUnavailableError} when the backend is unreachable.
    * @throws {Error} for backend rejections (the endpoint's own error surface).
    */
-  async validate(
-    document: GraphWorkflowDocument
-  ): Promise<GraphWorkflowValidationResult> {
+  async validate(document: GraphWorkflowDocument): Promise<GraphWorkflowValidationResult> {
     let response: Response;
     try {
       response = await fetch(`${this.baseUrl}/graph/workflows/validate`, {
@@ -142,9 +135,7 @@ export class GraphWorkflowValidateClient {
     const payload = await response.json().catch(() => null);
     const result = graphWorkflowValidationResultOf(payload);
     if (!result) {
-      throw new InternalError(
-        'Graph workflow validation response is out of contract (valid/issues).'
-      );
+      throw new InternalError('Graph workflow validation response is out of contract (valid/issues).');
     }
     return result;
   }

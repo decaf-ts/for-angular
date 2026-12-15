@@ -8,11 +8,21 @@ import { of, Subject } from 'rxjs';
 import { AngularEngineKeys, NgxMediaService } from '@decaf-ts/for-angular';
 import type { IDecafComponent } from '@decaf-ts/for-angular';
 import { DcfKanbanBoardComponent, DcfKanbanCardDirective } from '@decaf-ts/for-angular/kanban';
-import type { ScrumConfig, SprintBoardMoveEvent, SprintBoardReorderEvent, SprintBoardSelectionEvent } from '../../interfaces';
+import type {
+  ScrumConfig,
+  SprintBoardMoveEvent,
+  SprintBoardReorderEvent,
+  SprintBoardSelectionEvent,
+} from '../../interfaces';
 import { DcfScrumSprintBoardComponent } from './scrum-sprint-board.component';
 import { scrumSprintBoardTheme } from './theme';
 
-interface Task { id: string; title: string; status: string; sprintId: string | null }
+interface Task {
+  id: string;
+  title: string;
+  status: string;
+  sprintId: string | null;
+}
 const items: Task[] = [
   { id: 'one', title: 'Sprint one task', status: 'todo', sprintId: 'sprint-1' },
   { id: 'two', title: 'Sprint two task', status: 'todo', sprintId: 'sprint-2' },
@@ -36,28 +46,39 @@ const translations: Record<string, string> = {
 function providers(): unknown[] {
   const changes = new Subject<{ lang: string }>();
   const translate = {
-    currentLang: 'en', onLangChange: changes, onTranslationChange: changes, onDefaultLangChange: changes, onFallbackLangChange: changes,
+    currentLang: 'en',
+    onLangChange: changes,
+    onTranslationChange: changes,
+    onDefaultLangChange: changes,
+    onFallbackLangChange: changes,
     instant: (key: string, params?: Record<string, unknown>) => {
       let value = translations[key] ?? key;
-      for (const [name, replacement] of Object.entries(params ?? {})) value = value.replaceAll(`{{${name}}}`, String(replacement));
+      for (const [name, replacement] of Object.entries(params ?? {}))
+        value = value.replaceAll(`{{${name}}}`, String(replacement));
       return value;
     },
-    get: (key: string | string[], params?: Record<string, unknown>) => of(
-      Array.isArray(key) ? key.map((item) => translate.instant(item, params)) : translate.instant(key, params)
-    ),
+    get: (key: string | string[], params?: Record<string, unknown>) =>
+      of(Array.isArray(key) ? key.map((item) => translate.instant(item, params)) : translate.instant(key, params)),
   };
   return [
     provideRouter([]),
     { provide: TranslateService, useValue: translate },
-    { provide: NgxMediaService, useValue: {
-      isDarkModeSignal: signal(false),
-      toggleClass: (component: ElementRef<HTMLElement> | HTMLElement | unknown[], className: string, enabled: boolean) => {
-        for (const value of Array.isArray(component) ? component : [component]) {
-          const element = (value as ElementRef<HTMLElement>)?.nativeElement ?? value;
-          if (element instanceof HTMLElement) element.classList.toggle(className, enabled);
-        }
+    {
+      provide: NgxMediaService,
+      useValue: {
+        isDarkModeSignal: signal(false),
+        toggleClass: (
+          component: ElementRef<HTMLElement> | HTMLElement | unknown[],
+          className: string,
+          enabled: boolean
+        ) => {
+          for (const value of Array.isArray(component) ? component : [component]) {
+            const element = (value as ElementRef<HTMLElement>)?.nativeElement ?? value;
+            if (element instanceof HTMLElement) element.classList.toggle(className, enabled);
+          }
+        },
       },
-    } },
+    },
   ];
 }
 
@@ -65,7 +86,13 @@ function render(inputs: Record<string, unknown> = {}): ComponentFixture<DcfScrum
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({ imports: [DcfScrumSprintBoardComponent], providers: providers() });
   const fixture = TestBed.createComponent(DcfScrumSprintBoardComponent<Task>);
-  for (const [name, value] of Object.entries({ items, config, sprintId: 'sprint-1', instanceId: 'sprint-board', ...inputs })) {
+  for (const [name, value] of Object.entries({
+    items,
+    config,
+    sprintId: 'sprint-1',
+    instanceId: 'sprint-board',
+    ...inputs,
+  })) {
     fixture.componentRef.setInput(name, value);
   }
   fixture.detectChanges();
@@ -75,7 +102,11 @@ function render(inputs: Record<string, unknown> = {}): ComponentFixture<DcfScrum
 @Component({
   standalone: true,
   imports: [DcfScrumSprintBoardComponent, DcfKanbanCardDirective],
-  template: `<ngx-decaf-scrum-sprint-board [items]="items" [config]="config" sprintId="sprint-1"><ng-template ngx-decaf-kanban-card let-task><span class="projected-task">{{ task.title }}</span></ng-template></ngx-decaf-scrum-sprint-board>`,
+  template: `<ngx-decaf-scrum-sprint-board [items]="items" [config]="config" sprintId="sprint-1"
+    ><ng-template ngx-decaf-kanban-card let-task
+      ><span class="projected-task">{{ task.title }}</span></ng-template
+    ></ngx-decaf-scrum-sprint-board
+  >`,
 })
 class ProjectedSprintBoardHost {
   readonly items = items;
@@ -89,13 +120,38 @@ describe('DcfScrumSprintBoardComponent', () => {
     const fixture = render();
     const component = fixture.componentInstance;
     const members: Array<keyof DcfScrumSprintBoardComponent<Task>> = [
-      'items', 'config', 'sprintId', 'selectedId', 'readonly', 'disabled', 'loading', 'error', 'filter',
-      'label', 'emptyMessage', 'loadingMessage', 'errorMessage', 'retryLabel', 'showDragHandles', 'instanceId',
-      'className', 'uid', 'locale', 'refreshing', 'enableDarkMode',
+      'items',
+      'config',
+      'sprintId',
+      'selectedId',
+      'readonly',
+      'disabled',
+      'loading',
+      'error',
+      'filter',
+      'label',
+      'emptyMessage',
+      'loadingMessage',
+      'errorMessage',
+      'retryLabel',
+      'showDragHandles',
+      'instanceId',
+      'className',
+      'uid',
+      'locale',
+      'refreshing',
+      'enableDarkMode',
     ];
     for (const name of members) expect(isSignal(component[name]), `${String(name)} is a signal`).toBe(true);
-    for (const output of [component.taskMoved, component.taskReordered, component.taskSelected, component.taskEditRequested,
-      component.selectionCleared, component.taskMoveRejected, component.retryRequested]) {
+    for (const output of [
+      component.taskMoved,
+      component.taskReordered,
+      component.taskSelected,
+      component.taskEditRequested,
+      component.selectionCleared,
+      component.taskMoveRejected,
+      component.retryRequested,
+    ]) {
       expect(output.subscribe).toEqual(expect.any(Function));
     }
     const emitted: SprintBoardMoveEvent<Task>[] = [];
@@ -108,16 +164,26 @@ describe('DcfScrumSprintBoardComponent', () => {
   it('shows only the items of its sprint and none without a sprint', () => {
     const fixture = render();
     const root = fixture.nativeElement as HTMLElement;
-    const ids = Array.from(root.querySelectorAll<HTMLElement>('[data-kanban-task-id]'))
-      .map((element: HTMLElement) => element.getAttribute('data-kanban-task-id'));
+    const ids = Array.from(root.querySelectorAll<HTMLElement>('[data-kanban-task-id]')).map((element: HTMLElement) =>
+      element.getAttribute('data-kanban-task-id')
+    );
     expect(ids).toEqual(['one']);
     expect(fixture.nativeElement.querySelector('[data-sprint-id="sprint-1"]')).toBeTruthy();
   });
 
   it('forwards the kanban inputs to the board', () => {
     const filter = () => true;
-    const fixture = render({ selectedId: 'one', readonly: true, disabled: true, loading: true, error: 'fault', filter, showDragHandles: false });
-    const board = fixture.debugElement.query(By.directive(DcfKanbanBoardComponent)).componentInstance as DcfKanbanBoardComponent<Task>;
+    const fixture = render({
+      selectedId: 'one',
+      readonly: true,
+      disabled: true,
+      loading: true,
+      error: 'fault',
+      filter,
+      showDragHandles: false,
+    });
+    const board = fixture.debugElement.query(By.directive(DcfKanbanBoardComponent))
+      .componentInstance as DcfKanbanBoardComponent<Task>;
     expect(board.items()).toEqual([items[0]]);
     expect(board.config().columns).toEqual(config.columns);
     expect(board.selectedId()).toBe('one');
@@ -133,7 +199,8 @@ describe('DcfScrumSprintBoardComponent', () => {
   it('forwards the exact filter function to the board', () => {
     const filter = () => true;
     const fixture = render({ filter });
-    const board = fixture.debugElement.query(By.directive(DcfKanbanBoardComponent)).componentInstance as DcfKanbanBoardComponent<Task>;
+    const board = fixture.debugElement.query(By.directive(DcfKanbanBoardComponent))
+      .componentInstance as DcfKanbanBoardComponent<Task>;
     expect(board.filter()).toBe(filter);
   });
 
@@ -162,7 +229,14 @@ describe('DcfScrumSprintBoardComponent', () => {
     component.handleReordered({ task: items[0], column: 'todo', previousIndex: 0, currentIndex: 1 });
     component.handleSelected({ task: items[0], column: 'todo' });
     component.handleEditRequested({ task: items[0], column: 'todo' });
-    component.handleRejected({ task: items[0], fromColumn: 'todo', toColumn: 'done', previousIndex: 0, currentIndex: 1, reason: 'cancelled' });
+    component.handleRejected({
+      task: items[0],
+      fromColumn: 'todo',
+      toColumn: 'done',
+      previousIndex: 0,
+      currentIndex: 1,
+      reason: 'cancelled',
+    });
     expect(moved[0].sprintId).toBe('sprint-1');
     expect(reordered[0].sprintId).toBe('sprint-1');
     expect(selected[0].sprintId).toBe('sprint-1');
@@ -175,7 +249,8 @@ describe('DcfScrumSprintBoardComponent', () => {
     const events: string[] = [];
     fixture.componentInstance.selectionCleared.subscribe(() => events.push('clear'));
     fixture.componentInstance.retryRequested.subscribe(() => events.push('retry'));
-    const board = fixture.debugElement.query(By.directive(DcfKanbanBoardComponent)).componentInstance as DcfKanbanBoardComponent<Task>;
+    const board = fixture.debugElement.query(By.directive(DcfKanbanBoardComponent))
+      .componentInstance as DcfKanbanBoardComponent<Task>;
     board.selectionCleared.emit();
     board.retryRequested.emit();
     expect(events).toEqual(['clear', 'retry']);
@@ -183,7 +258,8 @@ describe('DcfScrumSprintBoardComponent', () => {
 
   it('i18n > passes the translated defaults to the board and lets each input override them', () => {
     const fixture = render();
-    const board = fixture.debugElement.query(By.directive(DcfKanbanBoardComponent)).componentInstance as DcfKanbanBoardComponent<Task>;
+    const board = fixture.debugElement.query(By.directive(DcfKanbanBoardComponent))
+      .componentInstance as DcfKanbanBoardComponent<Task>;
     expect(board.label()).toBe('Translated sprint region');
     expect(board.emptyMessage()).toBe('Translated sprint empty');
     expect(board.loadingMessage()).toBe('Translated sprint loading');
@@ -204,7 +280,9 @@ describe('DcfScrumSprintBoardComponent', () => {
 
   it('receives the dark palette class from NgxMediaService', () => {
     const fixture = render();
-    const media = TestBed.inject(NgxMediaService) as unknown as { isDarkModeSignal: ReturnType<typeof signal<boolean>> };
+    const media = TestBed.inject(NgxMediaService) as unknown as {
+      isDarkModeSignal: ReturnType<typeof signal<boolean>>;
+    };
     media.isDarkModeSignal.set(true);
     fixture.detectChanges();
     expect(fixture.nativeElement.classList.contains(AngularEngineKeys.DARK_PALETTE_CLASS)).toBe(true);
@@ -215,7 +293,12 @@ describe('DcfScrumSprintBoardComponent', () => {
     const root = fixture.nativeElement as HTMLElement;
     for (const slot of Object.values(scrumSprintBoardTheme)) {
       const tokens = slot.split(/\s+/).filter(Boolean);
-      expect(Array.from(root.querySelectorAll<HTMLElement>('*')).some((element) => tokens.every((token) => element.classList.contains(token))), slot).toBe(true);
+      expect(
+        Array.from(root.querySelectorAll<HTMLElement>('*')).some((element) =>
+          tokens.every((token) => element.classList.contains(token))
+        ),
+        slot
+      ).toBe(true);
     }
   });
 

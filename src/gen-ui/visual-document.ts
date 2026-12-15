@@ -1,4 +1,4 @@
-import type { GenuiLocale } from "./i18n/genui-i18n";
+import type { GenuiLocale } from './i18n/genui-i18n';
 
 /**
  * @description postMessage channel shared by the GenUI visual document bridge
@@ -9,7 +9,7 @@ import type { GenuiLocale } from "./i18n/genui-i18n";
  * @type {string}
  * @memberOf module:gen-ui
  */
-export const GENUI_VISUAL_BRIDGE = "decaf-genui:visual";
+export const GENUI_VISUAL_BRIDGE = 'decaf-genui:visual';
 
 /**
  * @description Maximum rendered iframe height accepted from the child
@@ -57,11 +57,7 @@ button, input, select, textarea { font: inherit; accent-color: var(--primary); }
 `;
 
 function escapeAttribute(text: string): string {
-  return text
-    .replaceAll("&", "&amp;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;");
+  return text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 }
 
 // The child only ever reports readiness, height, and errors to its parent, and
@@ -112,9 +108,11 @@ const RELAY = `(() => {
 })();`;
 
 function head(frames: string, lang: string): string {
-  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8">` +
+  return (
+    `<!doctype html><html lang="${lang}"><head><meta charset="utf-8">` +
     `<meta http-equiv="Content-Security-Policy" content="${LOCAL_POLICY}; frame-src ${frames}">` +
-    `<meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1">`;
+    `<meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1">`
+  );
 }
 
 /**
@@ -141,13 +139,17 @@ function head(frames: string, lang: string): string {
  * @memberOf module:gen-ui
  */
 export function buildVisualDocument(html: string, label: string, locale: GenuiLocale): string {
-  const lang = locale === "pt" ? "pt" : "en";
-  const inner = `${head("'none'", lang)}<style>${CONTENT_STYLE}</style><script>${CONTENT_BRIDGE}</script></head>` +
+  const lang = locale === 'pt' ? 'pt' : 'en';
+  const inner =
+    `${head("'none'", lang)}<style>${CONTENT_STYLE}</style><script>${CONTENT_BRIDGE}</script></head>` +
     `<body>${html}</body></html>`;
-  const outerStyle = "html,body,iframe{margin:0;width:100%;height:100%;border:0;display:block}html{color-scheme:light dark}";
-  return `${head("about:", lang)}<style>${outerStyle}</style></head><body>` +
+  const outerStyle =
+    'html,body,iframe{margin:0;width:100%;height:100%;border:0;display:block}html{color-scheme:light dark}';
+  return (
+    `${head('about:', lang)}<style>${outerStyle}</style></head><body>` +
     `<iframe sandbox="allow-scripts" referrerpolicy="no-referrer" title="${escapeAttribute(label)}" ` +
-    `srcdoc="${escapeAttribute(inner)}"></iframe><script>${RELAY}</script></body></html>`;
+    `srcdoc="${escapeAttribute(inner)}"></iframe><script>${RELAY}</script></body></html>`
+  );
 }
 
 /**
@@ -174,15 +176,15 @@ export function readVisualTheme(frame: HTMLElement, view: Window): Record<string
   const style = view.getComputedStyle(frame);
   const token = (name: string, fallback: string): string => {
     const value = style.getPropertyValue(name).trim();
-    return (value.length > 0 && value.length <= 512 ? value : fallback);
+    return value.length > 0 && value.length <= 512 ? value : fallback;
   };
   return {
-    "color-scheme": token("color-scheme", "light dark"),
-    "--foreground": token("color", "CanvasText"),
-    "--font-size-base": token("font-size", "14px"),
-    "--background": token("--dsl-g-surface", "Canvas"),
-    "--primary": token("--dsl-g-accent", "Highlight"),
-    "--muted-foreground": token("--dsl-g-font-meta", token("--dsl-g-font-data", "GrayText")),
-    "--border": token("--dsl-g-border-strong", token("--dsl-g-border", "GrayText")),
+    'color-scheme': token('color-scheme', 'light dark'),
+    '--foreground': token('color', 'CanvasText'),
+    '--font-size-base': token('font-size', '14px'),
+    '--background': token('--dsl-g-surface', 'Canvas'),
+    '--primary': token('--dsl-g-accent', 'Highlight'),
+    '--muted-foreground': token('--dsl-g-font-meta', token('--dsl-g-font-data', 'GrayText')),
+    '--border': token('--dsl-g-border-strong', token('--dsl-g-border', 'GrayText')),
   };
 }

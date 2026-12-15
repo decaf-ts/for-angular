@@ -1,6 +1,17 @@
 import { Component, signal, computed, inject, Input, OnInit } from '@angular/core';
 import { ModalController } from '@ionic/angular';
-import { IonHeader, IonToolbar, IonTitle, IonContent, IonButton, IonButtons, IonInput, IonTextarea, IonCheckbox, IonToggle } from '@ionic/angular';
+import {
+  IonHeader,
+  IonToolbar,
+  IonTitle,
+  IonContent,
+  IonButton,
+  IonButtons,
+  IonInput,
+  IonTextarea,
+  IonCheckbox,
+  IonToggle,
+} from '@ionic/angular';
 import {
   PortDirection,
   type GraphInputBinding,
@@ -33,28 +44,16 @@ import {
   GraphConditionEditorComponent,
   type GraphConditionEditorChange,
 } from '../graph-condition-editor/graph-condition-editor.component';
-import {
-  graphPreviewSampleValueOf,
-  type GraphPreviewContext,
-} from '../graph-port-field/graph-preview';
+import { graphPreviewSampleValueOf, type GraphPreviewContext } from '../graph-port-field/graph-preview';
 import { graphParameterVisibilityOf } from '../../parameters/GraphParameterVisibilityEvaluator';
 import { GraphTranslateService } from '../../i18n/graph-translate.service';
 import type { GraphDemoNodeData, GraphRendererNodeData } from '../../types';
 
 /** Node kinds whose edit surface carries a graphical|code condition editor. */
-const GRAPH_CONDITION_NODE_KINDS = new Set([
-  'core.flow.if',
-  'core.loop.foreach',
-  'core.loop.while',
-  'core.loop.until',
-]);
+const GRAPH_CONDITION_NODE_KINDS = new Set(['core.flow.if', 'core.loop.foreach', 'core.loop.while', 'core.loop.until']);
 
 /** Node kinds whose condition editor is combined with loop item/index/state scopes. */
-const GRAPH_LOOP_NODE_KINDS = new Set([
-  'core.loop.foreach',
-  'core.loop.while',
-  'core.loop.until',
-]);
+const GRAPH_LOOP_NODE_KINDS = new Set(['core.loop.foreach', 'core.loop.while', 'core.loop.until']);
 
 /** English fallbacks for the node-edit-modal locale keys (§13 locale rule). */
 const GRAPH_NODE_EDIT_LABELS: Record<string, string> = {
@@ -197,8 +196,18 @@ function graphParameterValueOf(
   selector: 'app-graph-node-edit-modal',
   standalone: true,
   imports: [
-    IonHeader, IonToolbar, IonTitle, IonContent, IonButton, IonButtons, IonInput, IonTextarea, IonCheckbox, IonToggle,
-    GraphPortFieldComponent, GraphConditionEditorComponent,
+    IonHeader,
+    IonToolbar,
+    IonTitle,
+    IonContent,
+    IonButton,
+    IonButtons,
+    IonInput,
+    IonTextarea,
+    IonCheckbox,
+    IonToggle,
+    GraphPortFieldComponent,
+    GraphConditionEditorComponent,
   ],
   templateUrl: './graph-node-edit-modal.component.html',
   styleUrl: './graph-node-edit-modal.component.scss',
@@ -270,11 +279,7 @@ export class GraphNodeEditModalComponent implements OnInit {
       .filter(
         (p) =>
           !p.hidden &&
-          !(
-            p.direction === PortDirection.INPUT &&
-            this.isConditionNode() &&
-            (p.path || p.property) === 'condition'
-          )
+          !(p.direction === PortDirection.INPUT && this.isConditionNode() && (p.path || p.property) === 'condition')
       )
       .map((port) => {
         const portId = port.path || port.property;
@@ -343,9 +348,7 @@ export class GraphNodeEditModalComponent implements OnInit {
   readonly isCodeNode = computed(() => this.nodeData?.kind === 'core.utility.code');
 
   /** Whether this node kind's edit surface carries a graphical|code condition editor. */
-  readonly isConditionNode = computed(() =>
-    GRAPH_CONDITION_NODE_KINDS.has(this.nodeData?.kind ?? '')
-  );
+  readonly isConditionNode = computed(() => GRAPH_CONDITION_NODE_KINDS.has(this.nodeData?.kind ?? ''));
 
   readonly condition = this._condition.asReadonly();
   readonly conditionValid = this._conditionValid.asReadonly();
@@ -410,9 +413,7 @@ export class GraphNodeEditModalComponent implements OnInit {
     if (conditionValue && typeof conditionValue === 'object') {
       this._condition.set(conditionValue as unknown as SwitchCaseCondition);
     }
-    this._conditionDelegated.set(
-      (this.nodeInstance?.inputBindings ?? {})['condition']?.mode === 'edge'
-    );
+    this._conditionDelegated.set((this.nodeInstance?.inputBindings ?? {})['condition']?.mode === 'edge');
     for (const port of this.inputPorts()) {
       const portId = port.path || port.property;
       const binding = (this.nodeInstance?.inputBindings ?? {})[portId];
@@ -443,11 +444,7 @@ export class GraphNodeEditModalComponent implements OnInit {
       // `metadata.defaultCode` pre-fills the editor (the same fallback the
       // executor evaluates when the `code` input port is not wired).
       const defaultValue = nodeMetadata['defaultCode'];
-      if (
-        !this._values()['code'] &&
-        typeof defaultValue === 'string' &&
-        defaultValue.trim()
-      ) {
+      if (!this._values()['code'] && typeof defaultValue === 'string' && defaultValue.trim()) {
         this._values.update((values) => ({ ...values, code: defaultValue }));
       }
     }
@@ -616,12 +613,7 @@ export class GraphNodeEditModalComponent implements OnInit {
     // already persisted their `GraphValueTemplate` above and must not be clobbered.
     const codeValue = this._values()['code'];
     const codeMode = this._portValueModes()['code'];
-    if (
-      this.isCodeNode() &&
-      codeMode === 'literal' &&
-      typeof codeValue === 'string' &&
-      codeValue.trim()
-    ) {
+    if (this.isCodeNode() && codeMode === 'literal' && typeof codeValue === 'string' && codeValue.trim()) {
       parameters['code'] = codeValue;
     }
     const metadata = { ...this._metadata() };

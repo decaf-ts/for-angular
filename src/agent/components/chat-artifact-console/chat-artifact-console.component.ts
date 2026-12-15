@@ -1,7 +1,26 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, input, model, output, signal, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  input,
+  model,
+  output,
+  signal,
+  untracked,
+} from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { AngularEngineKeys, DcfButtonComponent, DcfEmptyStateComponent, Dynamic, generateRandomValue, NgxMediaService } from '@decaf-ts/for-angular';
+import {
+  AngularEngineKeys,
+  DcfButtonComponent,
+  DcfEmptyStateComponent,
+  Dynamic,
+  generateRandomValue,
+  NgxMediaService,
+} from '@decaf-ts/for-angular';
 import type { IDecafComponent } from '@decaf-ts/for-angular';
 import type { AgentChatConsoleLevel, AgentChatConsoleRow } from '../../types';
 import { DcfChatIconComponent } from '../chat-icon/chat-icon.component';
@@ -45,7 +64,9 @@ export class DcfChatArtifactConsoleComponent implements IDecafComponent {
   readonly elementClass = computed(() => `${chatArtifactConsoleTheme.root} ${this.className()}`.trim());
   readonly lowerBound = computed(() => Math.max(48, Math.min(this.minHeight(), this.maxHeight())));
   readonly upperBound = computed(() => Math.max(this.lowerBound(), this.maxHeight()));
-  readonly height = computed(() => Math.min(this.upperBound(), Math.max(this.lowerBound(), Math.round(this.internalHeight() ?? this.initialHeight()))));
+  readonly height = computed(() =>
+    Math.min(this.upperBound(), Math.max(this.lowerBound(), Math.round(this.internalHeight() ?? this.initialHeight())))
+  );
   readonly rowCount = computed(() => this.rows().length);
   readonly titleKey = 'component.agent.artifact_console.title';
 
@@ -64,7 +85,10 @@ export class DcfChatArtifactConsoleComponent implements IDecafComponent {
 
   startResize(event: PointerEvent): void {
     if (!this.resizable()) return;
-    event.preventDefault(); this.dragging = true; this.startY = event.clientY; this.startHeight = this.height();
+    event.preventDefault();
+    this.dragging = true;
+    this.startY = event.clientY;
+    this.startHeight = this.height();
     this.pointerId = event.pointerId ?? null;
     const target = event.currentTarget as HTMLElement | null;
     this.pointerTarget = target;
@@ -77,23 +101,42 @@ export class DcfChatArtifactConsoleComponent implements IDecafComponent {
     if (!this.dragging) return;
     this.dragging = false;
     if (this.pointerTarget && this.pointerId !== null) this.pointerTarget.releasePointerCapture?.(this.pointerId);
-    this.pointerTarget = null; this.pointerId = null;
+    this.pointerTarget = null;
+    this.pointerId = null;
   }
   onHandleKeydown(event: KeyboardEvent): void {
     if (!this.resizable()) return;
-    if (event.key === 'ArrowUp') { event.preventDefault(); this.applyHeight(this.height() + KEYBOARD_STEP); }
-    else if (event.key === 'ArrowDown') { event.preventDefault(); this.applyHeight(this.height() - KEYBOARD_STEP); }
-    else if (event.key === 'Home') { event.preventDefault(); this.applyHeight(this.lowerBound()); }
-    else if (event.key === 'End') { event.preventDefault(); this.applyHeight(this.upperBound()); }
+    if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      this.applyHeight(this.height() + KEYBOARD_STEP);
+    } else if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      this.applyHeight(this.height() - KEYBOARD_STEP);
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      this.applyHeight(this.lowerBound());
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      this.applyHeight(this.upperBound());
+    }
   }
-  clear(): void { this.cleared.emit(); }
-  levelOf(row: AgentChatConsoleRow): AgentChatConsoleLevel { return row.level ?? 'log'; }
-  levelState(row: AgentChatConsoleRow): string { return chatArtifactConsoleTheme.levelState[this.levelOf(row)]; }
-  trackRow(index: number, row: AgentChatConsoleRow): string { return row.id ?? `${index}:${row.text}`; }
+  clear(): void {
+    this.cleared.emit();
+  }
+  levelOf(row: AgentChatConsoleRow): AgentChatConsoleLevel {
+    return row.level ?? 'log';
+  }
+  levelState(row: AgentChatConsoleRow): string {
+    return chatArtifactConsoleTheme.levelState[this.levelOf(row)];
+  }
+  trackRow(index: number, row: AgentChatConsoleRow): string {
+    return row.id ?? `${index}:${row.text}`;
+  }
 
   private applyHeight(next: number): void {
     const clamped = Math.min(this.upperBound(), Math.max(this.lowerBound(), Math.round(next)));
     if (clamped === this.height()) return;
-    this.internalHeight.set(clamped); this.heightChange.emit(clamped);
+    this.internalHeight.set(clamped);
+    this.heightChange.emit(clamped);
   }
 }

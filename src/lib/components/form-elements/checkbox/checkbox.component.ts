@@ -4,15 +4,7 @@
  * @summary Exposes {@link DcfCheckboxComponent}, a checkbox control extending {@link DcfFormSelectorFieldDirective} for boolean or option-list form inputs.
  */
 import { CommonModule } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  effect,
-  input,
-  InputSignal,
-  model,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, input, InputSignal, model } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { OperationKeys } from '@decaf-ts/db-decorators';
 import { TranslateModule } from '@ngx-translate/core';

@@ -9,7 +9,7 @@
 import { Component, input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslateModule } from '@ngx-translate/core';
-import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
+import { model, Model, type type ModelArg } from '@decaf-ts/decorator-validation';
 import { uielement, uilayout, uilayoutprop } from '@decaf-ts/ui-decorators';
 import { provideTestEngine, registerProductionRendererComponents } from '../../../tests/TestEngine';
 import { DcfRendererComponent } from '../../components/renderer/renderer.component';

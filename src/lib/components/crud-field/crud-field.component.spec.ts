@@ -892,7 +892,12 @@ describe('DcfCrudFieldComponent', () => {
       fixture.detectChanges();
       await fixture.whenStable();
 
-      registry.set({ period: [{ text: 'Loaded A', value: 'a' }, { text: 'Loaded B', value: 'b' }] });
+      registry.set({
+        period: [
+          { text: 'Loaded A', value: 'a' },
+          { text: 'Loaded B', value: 'b' },
+        ],
+      });
       await vi.waitFor(() => {
         fixture.detectChanges();
         expect(selectOptionTexts(fixture)).toEqual(['', 'Loaded A', 'Loaded B']);
@@ -1090,11 +1095,9 @@ describe('DcfCrudFieldComponent', () => {
         };
         expect(Array.isArray(child.options())).toBe(true);
         // the select types gain the leading empty option; filtering it keeps one assertion for all three
-        expect(
-          (child.options() as InputOption[])
-            .map((option) => option.text)
-            .filter((text) => text !== '')
-        ).toEqual(['Async A']);
+        expect((child.options() as InputOption[]).map((option) => option.text).filter((text) => text !== '')).toEqual([
+          'Async A',
+        ]);
       });
     });
   });
@@ -1280,8 +1283,7 @@ describe('DcfCrudFieldComponent', () => {
       await vi.waitFor(() => {
         fixture.detectChanges();
         const forwarded = fixture.debugElement.query(By.directive(DcfSelectComponent)).componentInstance.options() as
-          | InputOption[]
-          | undefined;
+          InputOption[] | undefined;
         const rows = (forwarded ?? []).filter((option) => option.text !== '');
         expect(rows.length).toBe(2);
         expect(rows[0].disabled).toBe(true);
@@ -1302,13 +1304,22 @@ describe('DcfCrudFieldComponent', () => {
         fixture.detectChanges();
         expect(selectOptionTexts()).toEqual(['', 'Only A']);
       });
-      const options = fixture.debugElement.query(By.directive(DcfSelectComponent)).componentInstance.options() as InputOption[];
+      const options = fixture.debugElement
+        .query(By.directive(DcfSelectComponent))
+        .componentInstance.options() as InputOption[];
       expect(options[0].value).toBe('');
       expect(options[0].disabled).toBe(false);
     });
 
     it.each([
-      ['startEmpty false with two options', false, [{ text: 'Only A', value: 'a' }, { text: 'Only B', value: 'b' }]],
+      [
+        'startEmpty false with two options',
+        false,
+        [
+          { text: 'Only A', value: 'a' },
+          { text: 'Only B', value: 'b' },
+        ],
+      ],
       ['startEmpty default with one option', undefined, [{ text: 'Only A', value: 'a' }]],
     ])('skips the leading empty option for a required select with %s', async (_label, startEmpty, options) => {
       renderSelect();

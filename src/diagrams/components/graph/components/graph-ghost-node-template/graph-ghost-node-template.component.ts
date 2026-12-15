@@ -31,10 +31,7 @@ export class GraphGhostNodeTemplateComponent implements NgDiagramNodeTemplate<Gr
   readonly muted = computed(() => {
     const parent = this.node().data.ghostParentId;
     if (!parent || !ghostNodeStore.hasLoopBody(parent)) return false;
-    return (
-      ghostNodeStore.hoveredLoopId() !== parent &&
-      ghostNodeStore.hoveredGhostId() !== this.node().id
-    );
+    return ghostNodeStore.hoveredLoopId() !== parent && ghostNodeStore.hoveredGhostId() !== this.node().id;
   });
 
   onHoverStart() {

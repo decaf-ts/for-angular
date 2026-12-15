@@ -1,7 +1,7 @@
-import { Component, effect, inject, input, output } from "@angular/core";
-import { GenuiActionService } from "../../genui-action.service";
-import { GenuiI18nService } from "../../i18n/genui-i18n";
-import { loadBlockState, saveBlockState } from "../../interaction-store";
+import { Component, effect, inject, input, output } from '@angular/core';
+import { GenuiActionService } from '../../genui-action.service';
+import { GenuiI18nService } from '../../i18n/genui-i18n';
+import { loadBlockState, saveBlockState } from '../../interaction-store';
 import {
   EMPTY_GENUI_CONTEXT,
   GenuiBlockState,
@@ -9,10 +9,10 @@ import {
   type GenuiActionRequest,
   type GenuiOpenLinkEvent,
   type GenuiRenderContext,
-} from "../../render-context";
-import type { GenuiSpec } from "../../types";
-import { GenuiActionProvenanceComponent } from "../genui-action-provenance/genui-action-provenance.component";
-import { GenuiNodeComponent } from "../genui-node/genui-node.component";
+} from '../../render-context';
+import type { GenuiSpec } from '../../types';
+import { GenuiActionProvenanceComponent } from '../genui-action-provenance/genui-action-provenance.component';
+import { GenuiNodeComponent } from '../genui-node/genui-node.component';
 
 /**
  * @description Renders one GenUI spec and owns its interaction state
@@ -29,9 +29,9 @@ import { GenuiNodeComponent } from "../genui-node/genui-node.component";
  * ```
  */
 @Component({
-  selector: "ngx-decaf-genui-block",
-  templateUrl: "./genui-block.component.html",
-  styleUrls: ["./genui-block.component.scss"],
+  selector: 'ngx-decaf-genui-block',
+  templateUrl: './genui-block.component.html',
+  styleUrls: ['./genui-block.component.scss'],
   imports: [GenuiNodeComponent, GenuiActionProvenanceComponent],
   standalone: true,
 })
@@ -56,7 +56,7 @@ export class GenuiBlockComponent {
   /** @description Reactive interaction state backing the rendered tree. */
   readonly state = new GenuiBlockState();
   /** @description Localizer bound with the component's i18n service. */
-  readonly t = (key: Parameters<GenuiI18nService["t"]>[0]) => this.i18n.t(key);
+  readonly t = (key: Parameters<GenuiI18nService['t']>[0]) => this.i18n.t(key);
 
   private configuredKey: string | null = null;
 
@@ -81,7 +81,7 @@ export class GenuiBlockComponent {
       const snapshot = this.state.snapshot();
       const context = this.state.context();
       const secret = this.state.secretIds();
-      if (context.sessionId === "" && context.blockId === EMPTY_GENUI_CONTEXT.blockId) return;
+      if (context.sessionId === '' && context.blockId === EMPTY_GENUI_CONTEXT.blockId) return;
       saveBlockState(context, snapshot, secret);
     });
   }

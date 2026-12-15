@@ -273,9 +273,7 @@ describe('DcfAddPropertiesComponent', () => {
       'utf8'
     );
     const keys = new Set(
-      [...source.matchAll(/component\.add_properties\.[\w.]+/g)]
-        .map(([key]) => key)
-        .filter((key) => !key.endsWith('.'))
+      [...source.matchAll(/component\.add_properties\.[\w.]+/g)].map(([key]) => key).filter((key) => !key.endsWith('.'))
     );
     expect(keys.size).toBeGreaterThan(0);
     for (const key of keys) {

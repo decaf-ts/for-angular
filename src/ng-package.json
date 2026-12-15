@@ -3,9 +3,7 @@
   "dest": "../dist/lib",
   "lib": {
     "entryFile": "lib/public-apis.ts",
-    "styleIncludePaths": [
-      "./assets"
-    ]
+    "styleIncludePaths": ["./assets"]
   },
   "inlineStyleLanguage": "scss",
   "assets": [
@@ -13,9 +11,7 @@
       "glob": "**/*",
       "input": "assets",
       "output": "assets",
-      "ignore": [
-        "images/ew/**"
-      ]
+      "ignore": ["images/ew/**"]
     },
     {
       "glob": "**/*",

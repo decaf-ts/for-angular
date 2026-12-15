@@ -1,13 +1,5 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  ElementRef,
-  effect,
-  input,
-  output,
-  viewChild,
-} from "@angular/core";
-import { AgentTranslateFallbackPipe } from "@decaf-ts/for-angular/agent";
+import { ChangeDetectionStrategy, Component, ElementRef, effect, input, output, viewChild } from '@angular/core';
+import { AgentTranslateFallbackPipe } from '@decaf-ts/for-angular/agent';
 
 /** Monotonic id source so multiple confirm dialogs never share aria ids. */
 let rewindConfirmSequence = 0;
@@ -25,7 +17,7 @@ let rewindConfirmSequence = 0;
  * @category HarnessChat
  */
 @Component({
-  selector: "ngx-decaf-harness-rewind-confirm",
+  selector: 'ngx-decaf-harness-rewind-confirm',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AgentTranslateFallbackPipe],
@@ -56,37 +48,25 @@ let rewindConfirmSequence = 0;
           <p>{{ bodyKey() | translateFallback: bodyFallback() }}</p>
           <ul class="rw-facts">
             <li>
-              <span class="rw-fact-label">{{
-                "rewind.confirm.forkAt.label" | translateFallback: "Fork at"
-              }}</span>
+              <span class="rw-fact-label">{{ 'rewind.confirm.forkAt.label' | translateFallback: 'Fork at' }}</span>
               <span>{{
-                "rewind.confirm.forkAt.value" | translateFallback: "The completed turn boundary before this message"
+                'rewind.confirm.forkAt.value' | translateFallback: 'The completed turn boundary before this message'
               }}</span>
             </li>
             <li>
-              <span class="rw-fact-label">{{
-                "rewind.confirm.child.label" | translateFallback: "Child"
-              }}</span>
-              <span>{{
-                "rewind.confirm.child.value" | translateFallback: "A new session opens in place"
-              }}</span>
+              <span class="rw-fact-label">{{ 'rewind.confirm.child.label' | translateFallback: 'Child' }}</span>
+              <span>{{ 'rewind.confirm.child.value' | translateFallback: 'A new session opens in place' }}</span>
             </li>
             <li>
-              <span class="rw-fact-label">{{
-                "rewind.confirm.source.label" | translateFallback: "Source"
-              }}</span>
-              <span>{{
-                "rewind.confirm.source.value" | translateFallback: "Archived but still readable"
-              }}</span>
+              <span class="rw-fact-label">{{ 'rewind.confirm.source.label' | translateFallback: 'Source' }}</span>
+              <span>{{ 'rewind.confirm.source.value' | translateFallback: 'Archived but still readable' }}</span>
             </li>
             @if (running()) {
               <li class="rw-fact-running" data-testid="rewind-confirm-running">
                 <span class="rw-fact-label">{{
-                  "rewind.confirm.running.label" | translateFallback: "Running turn"
+                  'rewind.confirm.running.label' | translateFallback: 'Running turn'
                 }}</span>
-                <span>{{
-                  "rewind.confirm.running.value" | translateFallback: "Cancelled before the fork"
-                }}</span>
+                <span>{{ 'rewind.confirm.running.value' | translateFallback: 'Cancelled before the fork' }}</span>
               </li>
             }
           </ul>
@@ -251,25 +231,23 @@ export class HarnessRewindConfirmComponent {
   /** Server error text to show, or `null`. */
   readonly error = input<string | null>(null);
   /** The retracted message text preview. */
-  readonly messagePreview = input<string>("");
+  readonly messagePreview = input<string>('');
   /** Title translation key. */
-  readonly titleKey = input<string>("rewind.confirm.title");
+  readonly titleKey = input<string>('rewind.confirm.title');
   /** Title fallback text. */
-  readonly titleFallback = input<string>("Retract this message?");
+  readonly titleFallback = input<string>('Retract this message?');
   /** Body translation key. */
-  readonly bodyKey = input<string>("rewind.confirm.body");
+  readonly bodyKey = input<string>('rewind.confirm.body');
   /** Body fallback text. */
-  readonly bodyFallback = input<string>(
-    "This forks the conversation before the message and archives the source.",
-  );
+  readonly bodyFallback = input<string>('This forks the conversation before the message and archives the source.');
   /** Confirm-button translation key. */
-  readonly confirmKey = input<string>("rewind.confirm.confirm");
+  readonly confirmKey = input<string>('rewind.confirm.confirm');
   /** Confirm-button fallback text. */
-  readonly confirmFallback = input<string>("Retract and continue");
+  readonly confirmFallback = input<string>('Retract and continue');
   /** Cancel-button translation key. */
-  readonly cancelKey = input<string>("rewind.confirm.cancel");
+  readonly cancelKey = input<string>('rewind.confirm.cancel');
   /** Cancel-button fallback text. */
-  readonly cancelFallback = input<string>("Cancel");
+  readonly cancelFallback = input<string>('Cancel');
 
   /** Emits when the user accepts the rewind. */
   readonly accept = output<void>();
@@ -281,16 +259,14 @@ export class HarnessRewindConfirmComponent {
   /** Unique body id for `aria-describedby`. */
   readonly bodyId = `rewind-confirm-body-${rewindConfirmSequence}`;
 
-  private readonly cancelButton =
-    viewChild<ElementRef<HTMLButtonElement>>("cancelButton");
-  private readonly acceptButton =
-    viewChild<ElementRef<HTMLButtonElement>>("acceptButton");
+  private readonly cancelButton = viewChild<ElementRef<HTMLButtonElement>>('cancelButton');
+  private readonly acceptButton = viewChild<ElementRef<HTMLButtonElement>>('acceptButton');
 
   constructor() {
     effect(() => {
       if (!this.open()) return;
       const button = this.cancelButton()?.nativeElement;
-      if (button && typeof button.focus === "function") button.focus();
+      if (button && typeof button.focus === 'function') button.focus();
     });
   }
 
@@ -302,14 +278,13 @@ export class HarnessRewindConfirmComponent {
 
   /** Keeps Tab focus inside the two dialog actions. */
   onTab(event: KeyboardEvent): void {
-    const focusables = [
-      this.cancelButton()?.nativeElement,
-      this.acceptButton()?.nativeElement,
-    ].filter((element): element is HTMLButtonElement => Boolean(element));
+    const focusables = [this.cancelButton()?.nativeElement, this.acceptButton()?.nativeElement].filter(
+      (element): element is HTMLButtonElement => Boolean(element)
+    );
     if (!focusables.length) return;
     const first = focusables[0];
     const last = focusables[focusables.length - 1];
-    const active = typeof document !== "undefined" ? document.activeElement : null;
+    const active = typeof document !== 'undefined' ? document.activeElement : null;
     if (event.shiftKey && active === first) {
       event.preventDefault();
       last.focus();

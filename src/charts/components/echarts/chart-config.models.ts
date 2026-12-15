@@ -6,9 +6,9 @@
  * engine, so the per-type configuration form is completely metadata-driven.
  */
 
-import { model, Model, ModelArg, required } from '@decaf-ts/decorator-validation';
-import { uielement, uimodel } from '@decaf-ts/ui-decorators';
 import type { Constructor } from '@decaf-ts/decoration';
+import { model, Model, type ModelArg, required } from '@decaf-ts/decorator-validation';
+import { uielement, uimodel } from '@decaf-ts/ui-decorators';
 import type {
   BarChartConfig,
   ChartConfig,
@@ -36,16 +36,25 @@ export class LineChartConfigModel extends Model {
 
   /** Field used for the category axis. */
   @required()
-  @uielement('ngx-decaf-crud-field', { label: 'component.chart.form.x_field', placeholder: 'component.chart.form.placeholder.x_field' })
+  @uielement('ngx-decaf-crud-field', {
+    label: 'component.chart.form.x_field',
+    placeholder: 'component.chart.form.placeholder.x_field',
+  })
   xField: string = 'x';
 
   /** Field used for the value axis. */
   @required()
-  @uielement('ngx-decaf-crud-field', { label: 'component.chart.form.y_field', placeholder: 'component.chart.form.placeholder.y_field' })
+  @uielement('ngx-decaf-crud-field', {
+    label: 'component.chart.form.y_field',
+    placeholder: 'component.chart.form.placeholder.y_field',
+  })
   yField: string = 'y';
 
   /** Optional field used to split the rows into one series each. */
-  @uielement('ngx-decaf-crud-field', { label: 'component.chart.form.series_field', placeholder: 'component.chart.form.placeholder.series_field' })
+  @uielement('ngx-decaf-crud-field', {
+    label: 'component.chart.form.series_field',
+    placeholder: 'component.chart.form.placeholder.series_field',
+  })
   seriesField: string = '';
 
   /** Render the line with monotone cubic smoothing. */
@@ -83,16 +92,25 @@ export class BarChartConfigModel extends Model {
 
   /** Field used for the category axis. */
   @required()
-  @uielement('ngx-decaf-crud-field', { label: 'component.chart.form.x_field', placeholder: 'component.chart.form.placeholder.x_field' })
+  @uielement('ngx-decaf-crud-field', {
+    label: 'component.chart.form.x_field',
+    placeholder: 'component.chart.form.placeholder.x_field',
+  })
   xField: string = 'x';
 
   /** Field used for the value axis. */
   @required()
-  @uielement('ngx-decaf-crud-field', { label: 'component.chart.form.y_field', placeholder: 'component.chart.form.placeholder.y_field' })
+  @uielement('ngx-decaf-crud-field', {
+    label: 'component.chart.form.y_field',
+    placeholder: 'component.chart.form.placeholder.y_field',
+  })
   yField: string = 'y';
 
   /** Optional field used to split the rows into one series each. */
-  @uielement('ngx-decaf-crud-field', { label: 'component.chart.form.series_field', placeholder: 'component.chart.form.placeholder.series_field' })
+  @uielement('ngx-decaf-crud-field', {
+    label: 'component.chart.form.series_field',
+    placeholder: 'component.chart.form.placeholder.series_field',
+  })
   seriesField: string = '';
 
   /** Stack series on top of each other. */
@@ -130,16 +148,25 @@ export class PieChartConfigModel extends Model {
 
   /** Field used for slice names. */
   @required()
-  @uielement('ngx-decaf-crud-field', { label: 'component.chart.form.name_field', placeholder: 'component.chart.form.placeholder.name_field' })
+  @uielement('ngx-decaf-crud-field', {
+    label: 'component.chart.form.name_field',
+    placeholder: 'component.chart.form.placeholder.name_field',
+  })
   nameField: string = 'name';
 
   /** Field used for slice values. */
   @required()
-  @uielement('ngx-decaf-crud-field', { label: 'component.chart.form.value_field', placeholder: 'component.chart.form.placeholder.value_field' })
+  @uielement('ngx-decaf-crud-field', {
+    label: 'component.chart.form.value_field',
+    placeholder: 'component.chart.form.placeholder.value_field',
+  })
   valueField: string = 'value';
 
   /** ECharts radius expression. */
-  @uielement('ngx-decaf-crud-field', { label: 'component.chart.form.radius', placeholder: 'component.chart.form.placeholder.radius' })
+  @uielement('ngx-decaf-crud-field', {
+    label: 'component.chart.form.radius',
+    placeholder: 'component.chart.form.placeholder.radius',
+  })
   radius: string = '60%';
 
   /** Whether the legend is rendered. */
@@ -169,16 +196,25 @@ export class ScatterChartConfigModel extends Model {
 
   /** Field used for the horizontal value axis. */
   @required()
-  @uielement('ngx-decaf-crud-field', { label: 'component.chart.form.x_field', placeholder: 'component.chart.form.placeholder.x_field' })
+  @uielement('ngx-decaf-crud-field', {
+    label: 'component.chart.form.x_field',
+    placeholder: 'component.chart.form.placeholder.x_field',
+  })
   xField: string = 'x';
 
   /** Field used for the vertical value axis. */
   @required()
-  @uielement('ngx-decaf-crud-field', { label: 'component.chart.form.y_field', placeholder: 'component.chart.form.placeholder.y_field' })
+  @uielement('ngx-decaf-crud-field', {
+    label: 'component.chart.form.y_field',
+    placeholder: 'component.chart.form.placeholder.y_field',
+  })
   yField: string = 'y';
 
   /** Optional field used to split the rows into one series each. */
-  @uielement('ngx-decaf-crud-field', { label: 'component.chart.form.series_field', placeholder: 'component.chart.form.placeholder.series_field' })
+  @uielement('ngx-decaf-crud-field', {
+    label: 'component.chart.form.series_field',
+    placeholder: 'component.chart.form.placeholder.series_field',
+  })
   seriesField: string = '';
 
   /** Rendered symbol size in pixels. */
@@ -310,4 +346,3 @@ export function buildChartConfigModel(type: ChartType, config?: ChartConfigInput
     ...toPlainChartConfig(config),
   });
 }
-

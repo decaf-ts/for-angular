@@ -98,7 +98,7 @@ const meta: Meta<GraphToolbarComponent> = {
       { provide: GraphEngineCapabilityService, useValue: CAPABILITIES_MOCK },
       { provide: GraphCanvasControlService, useValue: CANVAS_CONTROLS_MOCK },
     ],
-    { argTypes: { validationIssues: { control: false, table: { disable: true } } } },
+    { argTypes: { validationIssues: { control: false, table: { disable: true } } } }
   ),
 };
 export default meta;
@@ -106,7 +106,7 @@ type Story = StoryObj<GraphToolbarComponent>;
 
 function toolbarStory(
   state: Parameters<typeof withToolbarState>[0],
-  canvas: Parameters<typeof withCanvasState>[0] = {},
+  canvas: Parameters<typeof withCanvasState>[0] = {}
 ): Story {
   return {
     render: (args) => {
@@ -137,16 +137,10 @@ export const engineUnsupported: Story = toolbarStory({ canUpdate: false, canRun:
 export const canvasControls: Story = toolbarStory({}, { scale: 1.5 });
 
 /** P4-10 (UI7): zoom bound at 100% — − stays available, + is disabled. */
-export const canvasControlsMaxZoom: Story = toolbarStory(
-  {},
-  { scale: 4, canZoomIn: false },
-);
+export const canvasControlsMaxZoom: Story = toolbarStory({}, { scale: 4, canZoomIn: false });
 
 /** P4-10 (UI7): zoom bound at minimum — + stays available, − is disabled. */
-export const canvasControlsMinZoom: Story = toolbarStory(
-  {},
-  { scale: 0.1, canZoomOut: false },
-);
+export const canvasControlsMinZoom: Story = toolbarStory({}, { scale: 0.1, canZoomOut: false });
 
 readyToRun.args = { workflowId: 'demo-workflow', canRun: true };
 running.args = { workflowId: 'demo-workflow', canRun: true, isRunning: true };

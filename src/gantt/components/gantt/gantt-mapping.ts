@@ -1,12 +1,7 @@
 import { GanttLinkType, GanttViewType } from '@worktile/gantt';
 import type { GanttItem } from '@worktile/gantt';
 
-import {
-  type GanttConfig,
-  type GanttDependencyType,
-  type GanttModelIssue,
-  type GanttViewScale,
-} from './theme';
+import { type GanttConfig, type GanttDependencyType, type GanttModelIssue, type GanttViewScale } from './theme';
 import { addGanttDays, ganttDependencyType, startOfGanttDay, normalizeGanttDate } from './gantt.utils';
 
 /**
@@ -62,10 +57,7 @@ export interface GanttMappedTask<T> {
 export interface GanttMappingResult<T> {
   readonly items: readonly GanttItem<GanttTaskOrigin<T>>[];
   readonly byId: ReadonlyMap<string, GanttMappedTask<T>>;
-  readonly dependencies: ReadonlyMap<
-    string,
-    readonly { id: string; type: GanttDependencyType }[]
-  >;
+  readonly dependencies: ReadonlyMap<string, readonly { id: string; type: GanttDependencyType }[]>;
   readonly taskCount: number;
   readonly hasValidTasks: boolean;
   readonly timelineStart: Date | null;
@@ -118,19 +110,12 @@ export function ganttViewType(scale: GanttViewScale): GanttViewType {
  * @category Gantt
  */
 export function ganttViewScale(type: GanttViewType): GanttViewScale | null {
-  const entry = Object.entries(VIEW_TYPES).find(
-    ([, value]) => value === type,
-  );
+  const entry = Object.entries(VIEW_TYPES).find(([, value]) => value === type);
   return entry ? (entry[0] as GanttViewScale) : null;
 }
 
 function isProgress(value: unknown): value is number {
-  return (
-    typeof value === 'number' &&
-    Number.isFinite(value) &&
-    value >= 0 &&
-    value <= 1
-  );
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 1;
 }
 
 /**
@@ -149,7 +134,7 @@ function isProgress(value: unknown): value is number {
 export function buildGanttMapping<T>(
   tasks: readonly T[],
   config: GanttConfig<T>,
-  options: GanttMappingOptions,
+  options: GanttMappingOptions
 ): GanttMappingResult<T> {
   const taskById = new Map<string, T>();
   const order: string[] = [];
@@ -179,10 +164,7 @@ export function buildGanttMapping<T>(
       const parentTask = taskById.get(cursor);
       if (!parentTask) return undefined;
       const next = config.parent?.(parentTask);
-      cursor =
-        next === null || next === undefined
-          ? undefined
-          : String(next).trim() || undefined;
+      cursor = next === null || next === undefined ? undefined : String(next).trim() || undefined;
     }
     return parentId;
   };
@@ -192,10 +174,7 @@ export function buildGanttMapping<T>(
     if (parentId) parentOf.set(id, parentId);
   }
 
-  const dependencies = new Map<
-    string,
-    { id: string; type: GanttDependencyType }[]
-  >();
+  const dependencies = new Map<string, { id: string; type: GanttDependencyType }[]>();
   for (const id of order) {
     const task = taskById.get(id) as T;
     const normalized: { id: string; type: GanttDependencyType }[] = [];
@@ -213,10 +192,7 @@ export function buildGanttMapping<T>(
 
   const visiting = new Set<string>();
   const visited = new Set<string>();
-  const allowedDependencies = new Map<
-    string,
-    { id: string; type: GanttDependencyType }[]
-  >();
+  const allowedDependencies = new Map<string, { id: string; type: GanttDependencyType }[]>();
 
   const collectDependencies = (id: string): void => {
     if (visited.has(id)) return;
@@ -236,10 +212,7 @@ export function buildGanttMapping<T>(
     if (!visited.has(id)) collectDependencies(id);
   }
 
-  const outgoingLinks = new Map<
-    string,
-    { id: string; type: GanttDependencyType }[]
-  >();
+  const outgoingLinks = new Map<string, { id: string; type: GanttDependencyType }[]>();
   for (const id of order) {
     for (const dependency of allowedDependencies.get(id) ?? []) {
       const links = outgoingLinks.get(dependency.id) ?? [];
@@ -288,11 +261,7 @@ export function buildGanttMapping<T>(
 
     const rawProgress = config.progress?.(task);
     const progress = isProgress(rawProgress) ? rawProgress : null;
-    if (
-      rawProgress !== null &&
-      rawProgress !== undefined &&
-      progress === null
-    ) {
+    if (rawProgress !== null && rawProgress !== undefined && progress === null) {
       issues.push({
         code: 'invalid-progress',
         taskId: id,
@@ -302,8 +271,7 @@ export function buildGanttMapping<T>(
 
     const color = config.color?.(task);
     const tooltip = config.tooltip?.(task);
-    const editable =
-      options.draggable && (config.editable?.(task) ?? true);
+    const editable = options.draggable && (config.editable?.(task) ?? true);
 
     const item: GanttItem<GanttTaskOrigin<T>> = {
       id,
@@ -369,12 +337,8 @@ export function buildGanttMapping<T>(
     item.expandable = (item.children?.length ?? 0) > 0;
   }
 
-  const timelineStart = minStart
-    ? addGanttDays(startOfGanttDay(minStart), -1)
-    : null;
-  const timelineEnd = maxEnd
-    ? addGanttDays(startOfGanttDay(maxEnd), 1)
-    : null;
+  const timelineStart = minStart ? addGanttDays(startOfGanttDay(minStart), -1) : null;
+  const timelineEnd = maxEnd ? addGanttDays(startOfGanttDay(maxEnd), 1) : null;
 
   return {
     items: roots,

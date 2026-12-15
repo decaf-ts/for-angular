@@ -8,7 +8,7 @@
  * `buildApexConfigModel`), which fall back to the shared ECharts registries for bar and line.
  */
 
-import { model, Model, ModelArg, required } from '@decaf-ts/decorator-validation';
+import { model, Model, type ModelArg, required } from '@decaf-ts/decorator-validation';
 import { uielement, uimodel } from '@decaf-ts/ui-decorators';
 import { buildChartConfigModel, CHART_CONFIG_DEFAULTS, toPlainChartConfig } from '../echarts/chart-config.models';
 import type { CartesianChartConfig, ChartConfig, ChartConfigInput, PieChartConfig } from '../echarts/theme';

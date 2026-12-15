@@ -39,10 +39,7 @@ function readItemPath(item: unknown, path: string): unknown {
   return current;
 }
 
-function expandPortIdTemplate(
-  template: string,
-  values: { id: string; index: number; label: string }
-): string {
+function expandPortIdTemplate(template: string, values: { id: string; index: number; label: string }): string {
   return template
     .replace(/\$\{id\}/g, values.id)
     .replace(/\$\{index\}/g, String(values.index))
@@ -50,12 +47,7 @@ function expandPortIdTemplate(
 }
 
 function isGraphJsonPrimitive(value: unknown): value is GraphJsonPrimitive {
-  return (
-    value === null ||
-    typeof value === 'string' ||
-    typeof value === 'number' ||
-    typeof value === 'boolean'
-  );
+  return value === null || typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean';
 }
 
 function dynamicPortIdFor(
@@ -224,7 +216,7 @@ export function resolveGraphNodeManifest(
 }
 
 function cloneRecordOf(value: Record<string, unknown> | undefined): Record<string, unknown> {
-  return value ? JSON.parse(JSON.stringify(value)) as Record<string, unknown> : {};
+  return value ? (JSON.parse(JSON.stringify(value)) as Record<string, unknown>) : {};
 }
 
 export { isGraphPortManifest };

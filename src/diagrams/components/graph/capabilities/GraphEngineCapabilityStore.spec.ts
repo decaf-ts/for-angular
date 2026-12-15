@@ -13,10 +13,7 @@
  */
 import { TestBed } from '@angular/core/testing';
 import { ValidationError } from '@decaf-ts/db-decorators';
-import {
-  GraphEngineCapabilityStore,
-  type GraphEngineCapabilityFailure,
-} from './GraphEngineCapabilityStore';
+import { GraphEngineCapabilityStore, type GraphEngineCapabilityFailure } from './GraphEngineCapabilityStore';
 import type {
   GraphEngineCapabilityManifest,
   GraphEngineDescriptor,
@@ -37,7 +34,7 @@ function engine(engineId: string): GraphEngineDescriptor {
 /** Builds a manifest with the given engines and default. */
 function manifest(
   engines: GraphEngineDescriptor[],
-  defaultEngineId = engines[0]?.engineId ?? 'engine-1',
+  defaultEngineId = engines[0]?.engineId ?? 'engine-1'
 ): GraphEngineCapabilityManifest {
   return { engines, defaultEngineId };
 }
@@ -62,39 +59,26 @@ describe('GraphEngineCapabilityStore — manifest', () => {
     const store = buildStore();
     store.setManifest(manifest([engine('engine-1'), engine('engine-2')], 'engine-2'));
 
-    expect(store.engines().map((item) => item.engineId)).toEqual([
-      'engine-1',
-      'engine-2',
-    ]);
+    expect(store.engines().map((item) => item.engineId)).toEqual(['engine-1', 'engine-2']);
     expect(store.selectedEngine()?.engineId).toBe('engine-2');
     expect(store.engine('engine-1')?.engineId).toBe('engine-1');
   });
 
   it('rejects a manifest without an engines array or defaultEngineId', () => {
     const store = buildStore();
-    expect(() =>
-      store.setManifest(null as unknown as GraphEngineCapabilityManifest),
-    ).toThrow(ValidationError);
-    expect(() =>
-      store.setManifest({ engines: null } as unknown as GraphEngineCapabilityManifest),
-    ).toThrow(ValidationError);
-    expect(() =>
-      store.setManifest({ engines: [] } as unknown as GraphEngineCapabilityManifest),
-    ).toThrow(ValidationError);
+    expect(() => store.setManifest(null as unknown as GraphEngineCapabilityManifest)).toThrow(ValidationError);
+    expect(() => store.setManifest({ engines: null } as unknown as GraphEngineCapabilityManifest)).toThrow(
+      ValidationError
+    );
+    expect(() => store.setManifest({ engines: [] } as unknown as GraphEngineCapabilityManifest)).toThrow(
+      ValidationError
+    );
   });
 
   it('rejects an engine without a valid engineId and duplicate engineIds', () => {
     const store = buildStore();
-    expect(() =>
-      store.setManifest(
-        manifest([
-          { ...engine('engine-1'), engineId: '' },
-        ]),
-      ),
-    ).toThrow(ValidationError);
-    expect(() =>
-      store.setManifest(manifest([engine('engine-1'), engine('engine-1')])),
-    ).toThrow(ValidationError);
+    expect(() => store.setManifest(manifest([{ ...engine('engine-1'), engineId: '' }]))).toThrow(ValidationError);
+    expect(() => store.setManifest(manifest([engine('engine-1'), engine('engine-1')]))).toThrow(ValidationError);
   });
 
   it('resets the selection to defaultEngineId when the previous selection is unknown', () => {
@@ -171,10 +155,7 @@ describe('GraphEngineCapabilityStore — workflows and status', () => {
     store.setWorkflows([workflow('wf-1')]);
     store.setWorkflows([workflow('wf-2'), workflow('wf-3')]);
 
-    expect(store.workflows().map((item) => item.workflowId)).toEqual([
-      'wf-2',
-      'wf-3',
-    ]);
+    expect(store.workflows().map((item) => item.workflowId)).toEqual(['wf-2', 'wf-3']);
   });
 
   it('retains a failure only for degraded/failed statuses', () => {

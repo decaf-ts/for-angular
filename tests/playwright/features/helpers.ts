@@ -36,9 +36,7 @@ export function collectPageErrors(page: Page): string[] {
  */
 export function withoutKnownAssetNoise(errors: string[]): string[] {
   return errors.filter(
-    (error) =>
-      !/\/fonts\/KaTeX_/.test(error) &&
-      !/MathLive .*math fonts could not be loaded/i.test(error)
+    (error) => !/\/fonts\/KaTeX_/.test(error) && !/MathLive .*math fonts could not be loaded/i.test(error)
   );
 }
 
@@ -48,11 +46,7 @@ async function expectNoDevOverlay(page: Page): Promise<void> {
 }
 
 /** Navigates to a route and waits for its page-specific ready selector. */
-export async function openRoute(
-  page: Page,
-  path: string,
-  ready: string
-): Promise<void> {
+export async function openRoute(page: Page, path: string, ready: string): Promise<void> {
   for (let attempt = 0; attempt < 3; attempt += 1) {
     try {
       await page.goto(`${BASE_URL}${path}`, {

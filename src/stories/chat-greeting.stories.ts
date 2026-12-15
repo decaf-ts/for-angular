@@ -113,8 +113,9 @@ export const DarkMode: Story = {
       return Story();
     },
   ],
-  render: () => darkModeTemplate(
-    '<ngx-decaf-chat-greeting variant="info" title="Use the knowledge base" message="Answers follow the selected documents." icon="file" linkHref="/knowledge" linkLabel="Open knowledge base"></ngx-decaf-chat-greeting>',
-    'Agent Greeting Theme Colors'
-  ),
+  render: () =>
+    darkModeTemplate(
+      '<ngx-decaf-chat-greeting variant="info" title="Use the knowledge base" message="Answers follow the selected documents." icon="file" linkHref="/knowledge" linkLabel="Open knowledge base"></ngx-decaf-chat-greeting>',
+      'Agent Greeting Theme Colors'
+    ),
 };

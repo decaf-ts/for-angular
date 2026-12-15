@@ -16,10 +16,7 @@
  *   (local codeMode, mastra camelCase, dagster human phrases) yield the same UI
  *   decisions through the same pure function.
  */
-import type {
-  GraphEngineDescriptor,
-  GraphEngineFeature,
-} from './GraphEngineCapability';
+import type { GraphEngineDescriptor, GraphEngineFeature } from './GraphEngineCapability';
 import {
   GRAPH_ENGINE_CREDENTIAL_PROVIDERS_FEATURE,
   GRAPH_ENGINE_FEATURE_ALIASES,
@@ -42,17 +39,12 @@ import {
 } from './GraphEngineCapabilityGates';
 
 /** A capability-bearing engine slice (the gate functions ignore everything else). */
-function engineWith(
-  capabilities: GraphEngineFeature[],
-): Pick<GraphEngineDescriptor, 'capabilities'> {
+function engineWith(capabilities: GraphEngineFeature[]): Pick<GraphEngineDescriptor, 'capabilities'> {
   return { capabilities };
 }
 
 /** Builds a full descriptor (engineId is irrelevant to gate resolution). */
-function descriptor(
-  engineId: string,
-  capabilities: GraphEngineFeature[],
-): GraphEngineDescriptor {
+function descriptor(engineId: string, capabilities: GraphEngineFeature[]): GraphEngineDescriptor {
   return {
     engineId,
     displayName: `Engine ${engineId}`,
@@ -64,69 +56,37 @@ function descriptor(
 
 describe('GraphEngineCapabilityGates — verdict policy', () => {
   it('blocks an affordance only on an explicit NOT_SUPPORTED verdict', () => {
-    const engine = engineWith([
-      { feature: 'workflowRun', verdict: 'NOT_SUPPORTED' },
-    ]);
+    const engine = engineWith([{ feature: 'workflowRun', verdict: 'NOT_SUPPORTED' }]);
 
-    expect(
-      graphEngineFeatureGateOf(engine, GRAPH_ENGINE_FEATURE_ALIASES.workflowRun),
-    ).toBe('blocked');
-    expect(
-      graphEngineFeatureAllowed(
-        engine,
-        GRAPH_ENGINE_FEATURE_ALIASES.workflowRun,
-      ),
-    ).toBe(false);
+    expect(graphEngineFeatureGateOf(engine, GRAPH_ENGINE_FEATURE_ALIASES.workflowRun)).toBe('blocked');
+    expect(graphEngineFeatureAllowed(engine, GRAPH_ENGINE_FEATURE_ALIASES.workflowRun)).toBe(false);
   });
 
   it('allows an affordance declared SUPPORTED', () => {
-    const engine = engineWith([
-      { feature: 'workflowRun', verdict: 'SUPPORTED' },
-    ]);
+    const engine = engineWith([{ feature: 'workflowRun', verdict: 'SUPPORTED' }]);
 
-    expect(
-      graphEngineFeatureGateOf(engine, GRAPH_ENGINE_FEATURE_ALIASES.workflowRun),
-    ).toBe('allowed');
-    expect(
-      graphEngineFeatureAllowed(
-        engine,
-        GRAPH_ENGINE_FEATURE_ALIASES.workflowRun,
-      ),
-    ).toBe(true);
+    expect(graphEngineFeatureGateOf(engine, GRAPH_ENGINE_FEATURE_ALIASES.workflowRun)).toBe('allowed');
+    expect(graphEngineFeatureAllowed(engine, GRAPH_ENGINE_FEATURE_ALIASES.workflowRun)).toBe(true);
   });
 
   it('allows an affordance reachable only through an EXTENSION_POINT', () => {
-    const engine = engineWith([
-      { feature: 'workflowCreate', verdict: 'EXTENSION_POINT' },
-    ]);
+    const engine = engineWith([{ feature: 'workflowCreate', verdict: 'EXTENSION_POINT' }]);
 
-    expect(
-      graphEngineFeatureGateOf(
-        engine,
-        GRAPH_ENGINE_FEATURE_ALIASES.workflowCreate,
-      ),
-    ).toBe('allowed');
+    expect(graphEngineFeatureGateOf(engine, GRAPH_ENGINE_FEATURE_ALIASES.workflowCreate)).toBe('allowed');
   });
 
   it('allows an undeclared affordance (fail open, not closed)', () => {
-    expect(
-      graphEngineFeatureAllowed(
-        engineWith([]),
-        GRAPH_ENGINE_FEATURE_ALIASES.workflowDelete,
-      ),
-    ).toBe(true);
+    expect(graphEngineFeatureAllowed(engineWith([]), GRAPH_ENGINE_FEATURE_ALIASES.workflowDelete)).toBe(true);
     expect(
       graphEngineFeatureAllowed(
         engineWith([{ feature: 'unrelated', verdict: 'NOT_SUPPORTED' }]),
-        GRAPH_ENGINE_FEATURE_ALIASES.workflowDelete,
-      ),
+        GRAPH_ENGINE_FEATURE_ALIASES.workflowDelete
+      )
     ).toBe(true);
   });
 
   it('allows when no engine is selected', () => {
-    expect(
-      graphEngineFeatureGateOf(undefined, GRAPH_ENGINE_FEATURE_ALIASES.workflowRun),
-    ).toBe('allowed');
+    expect(graphEngineFeatureGateOf(undefined, GRAPH_ENGINE_FEATURE_ALIASES.workflowRun)).toBe('allowed');
   });
 
   it('lets a SUPPORTED row win over an earlier NOT_SUPPORTED fallback', () => {
@@ -135,24 +95,15 @@ describe('GraphEngineCapabilityGates — verdict policy', () => {
       { feature: 'runWorkflow', verdict: 'SUPPORTED' },
     ]);
 
-    expect(
-      graphEngineFeatureAllowed(
-        engine,
-        GRAPH_ENGINE_FEATURE_ALIASES.workflowRun,
-      ),
-    ).toBe(true);
+    expect(graphEngineFeatureAllowed(engine, GRAPH_ENGINE_FEATURE_ALIASES.workflowRun)).toBe(true);
   });
 });
 
 describe('GraphEngineCapabilityGates — alias matching', () => {
   it('matches a single-word alias against a human phrase', () => {
-    const engine = engineWith([
-      { feature: 'list / inspect existing workflows', verdict: 'NOT_SUPPORTED' },
-    ]);
+    const engine = engineWith([{ feature: 'list / inspect existing workflows', verdict: 'NOT_SUPPORTED' }]);
 
-    expect(
-      graphEngineFeatureAllowed(engine, GRAPH_ENGINE_FEATURE_ALIASES.workflowList),
-    ).toBe(false);
+    expect(graphEngineFeatureAllowed(engine, GRAPH_ENGINE_FEATURE_ALIASES.workflowList)).toBe(false);
   });
 
   it('matches the "execute" alias against a launch-run phrase', () => {
@@ -163,55 +114,31 @@ describe('GraphEngineCapabilityGates — alias matching', () => {
       },
     ]);
 
-    expect(
-      graphEngineFeatureAllowed(engine, GRAPH_ENGINE_FEATURE_ALIASES.workflowRun),
-    ).toBe(false);
+    expect(graphEngineFeatureAllowed(engine, GRAPH_ENGINE_FEATURE_ALIASES.workflowRun)).toBe(false);
   });
 
   it('matches "suspend / resume" and the camelCase "suspendResume" alias', () => {
-    const phrase = engineWith([
-      { feature: 'suspend / resume', verdict: 'NOT_SUPPORTED' },
-    ]);
-    const camel = engineWith([
-      { feature: 'suspendResume', verdict: 'NOT_SUPPORTED' },
-    ]);
+    const phrase = engineWith([{ feature: 'suspend / resume', verdict: 'NOT_SUPPORTED' }]);
+    const camel = engineWith([{ feature: 'suspendResume', verdict: 'NOT_SUPPORTED' }]);
 
-    expect(
-      graphEngineFeatureAllowed(
-        phrase,
-        GRAPH_ENGINE_FEATURE_ALIASES.workflowResume,
-      ),
-    ).toBe(false);
-    expect(
-      graphEngineFeatureAllowed(
-        camel,
-        GRAPH_ENGINE_FEATURE_ALIASES.workflowResume,
-      ),
-    ).toBe(false);
+    expect(graphEngineFeatureAllowed(phrase, GRAPH_ENGINE_FEATURE_ALIASES.workflowResume)).toBe(false);
+    expect(graphEngineFeatureAllowed(camel, GRAPH_ENGINE_FEATURE_ALIASES.workflowResume)).toBe(false);
   });
 
   it('does not match an unrelated feature name', () => {
-    const engine = engineWith([
-      { feature: 'totallyDifferentThing', verdict: 'NOT_SUPPORTED' },
-    ]);
+    const engine = engineWith([{ feature: 'totallyDifferentThing', verdict: 'NOT_SUPPORTED' }]);
 
-    expect(
-      graphEngineFeatureAllowed(engine, GRAPH_ENGINE_FEATURE_ALIASES.workflowRun),
-    ).toBe(true);
+    expect(graphEngineFeatureAllowed(engine, GRAPH_ENGINE_FEATURE_ALIASES.workflowRun)).toBe(true);
   });
 
   it('pins the generic alias sets to the canonical feature keys', () => {
     expect(GRAPH_ENGINE_FEATURE_ALIASES.workflowList).toContain('workflowList');
-    expect(GRAPH_ENGINE_FEATURE_ALIASES.workflowCreate).toContain(
-      'workflowCreate',
-    );
+    expect(GRAPH_ENGINE_FEATURE_ALIASES.workflowCreate).toContain('workflowCreate');
     expect(GRAPH_ENGINE_FEATURE_ALIASES.workflowUpdate).toContain('saveWorkflow');
     expect(GRAPH_ENGINE_FEATURE_ALIASES.workflowDelete).toContain('delete');
     expect(GRAPH_ENGINE_FEATURE_ALIASES.workflowRun).toContain('execute');
     expect(GRAPH_ENGINE_FEATURE_ALIASES.runEventStream).toContain('events');
-    expect(GRAPH_ENGINE_FEATURE_ALIASES.workflowResume).toContain(
-      'suspendResume',
-    );
+    expect(GRAPH_ENGINE_FEATURE_ALIASES.workflowResume).toContain('suspendResume');
   });
 });
 
@@ -346,9 +273,7 @@ describe('GraphEngineCapabilityGates — backend-agnostic manifest shapes (SAA-7
     const first = descriptor('engine-a', MASTRA);
     const second = descriptor('totally-different-backend', MASTRA);
 
-    expect(graphEngineActionGatesOf(first)).toEqual(
-      graphEngineActionGatesOf(second),
-    );
+    expect(graphEngineActionGatesOf(first)).toEqual(graphEngineActionGatesOf(second));
     expect(graphEngineActionGatesOf(first).createWorkflow).toBe(false);
   });
 });
@@ -357,21 +282,15 @@ describe('GraphEngineCapabilityGates — pinning/testStep/credentials/persist ga
   it('pins the generic alias sets to the new canonical feature keys', () => {
     expect(GRAPH_ENGINE_PINNING_FEATURE).toBe('pinning');
     expect(GRAPH_ENGINE_TEST_STEP_FEATURE).toBe('testStep');
-    expect(GRAPH_ENGINE_CREDENTIAL_PROVIDERS_FEATURE).toBe(
-      'credentialProviders',
-    );
+    expect(GRAPH_ENGINE_CREDENTIAL_PROVIDERS_FEATURE).toBe('credentialProviders');
     expect(GRAPH_ENGINE_WORKFLOW_PERSIST_FEATURE).toBe('workflowPersist');
 
     expect(GRAPH_ENGINE_FEATURE_ALIASES.pinning).toContain('pinning');
     expect(GRAPH_ENGINE_FEATURE_ALIASES.pinning).toContain('pinNode');
     expect(GRAPH_ENGINE_FEATURE_ALIASES.testStep).toContain('testStep');
     expect(GRAPH_ENGINE_FEATURE_ALIASES.testStep).toContain('testNode');
-    expect(GRAPH_ENGINE_FEATURE_ALIASES.credentialProviders).toContain(
-      'credentialProviders',
-    );
-    expect(GRAPH_ENGINE_FEATURE_ALIASES.workflowPersist).toContain(
-      'persistWorkflow',
-    );
+    expect(GRAPH_ENGINE_FEATURE_ALIASES.credentialProviders).toContain('credentialProviders');
+    expect(GRAPH_ENGINE_FEATURE_ALIASES.workflowPersist).toContain('persistWorkflow');
   });
 
   it('resolves each new gate from its canonical key', () => {
@@ -384,9 +303,7 @@ describe('GraphEngineCapabilityGates — pinning/testStep/credentials/persist ga
 
     expect(graphEngineFeatureAllowed(engine, ['pinning'])).toBe(false);
     expect(graphEngineFeatureAllowed(engine, ['testStep'])).toBe(false);
-    expect(graphEngineFeatureAllowed(engine, ['credentialProviders'])).toBe(
-      false,
-    );
+    expect(graphEngineFeatureAllowed(engine, ['credentialProviders'])).toBe(false);
     expect(graphEngineFeatureAllowed(engine, ['workflowPersist'])).toBe(false);
   });
 
@@ -394,32 +311,26 @@ describe('GraphEngineCapabilityGates — pinning/testStep/credentials/persist ga
     expect(
       graphEngineFeatureAllowed(
         engineWith([{ feature: 'pin node outputs', verdict: 'NOT_SUPPORTED' }]),
-        GRAPH_ENGINE_FEATURE_ALIASES.pinning,
-      ),
+        GRAPH_ENGINE_FEATURE_ALIASES.pinning
+      )
     ).toBe(false);
     expect(
       graphEngineFeatureAllowed(
-        engineWith([
-          { feature: 'test a single node/subgraph', verdict: 'NOT_SUPPORTED' },
-        ]),
-        GRAPH_ENGINE_FEATURE_ALIASES.testStep,
-      ),
+        engineWith([{ feature: 'test a single node/subgraph', verdict: 'NOT_SUPPORTED' }]),
+        GRAPH_ENGINE_FEATURE_ALIASES.testStep
+      )
     ).toBe(false);
     expect(
       graphEngineFeatureAllowed(
-        engineWith([
-          { feature: 'external credential providers', verdict: 'NOT_SUPPORTED' },
-        ]),
-        GRAPH_ENGINE_FEATURE_ALIASES.credentialProviders,
-      ),
+        engineWith([{ feature: 'external credential providers', verdict: 'NOT_SUPPORTED' }]),
+        GRAPH_ENGINE_FEATURE_ALIASES.credentialProviders
+      )
     ).toBe(false);
     expect(
       graphEngineFeatureAllowed(
-        engineWith([
-          { feature: 'persist workflow natively', verdict: 'NOT_SUPPORTED' },
-        ]),
-        GRAPH_ENGINE_FEATURE_ALIASES.workflowPersist,
-      ),
+        engineWith([{ feature: 'persist workflow natively', verdict: 'NOT_SUPPORTED' }]),
+        GRAPH_ENGINE_FEATURE_ALIASES.workflowPersist
+      )
     ).toBe(false);
   });
 
@@ -458,26 +369,21 @@ describe('GraphEngineCapabilityGates — pinning/testStep/credentials/persist ga
     expect(
       graphEngineFeatureAllowed(
         engineWith([{ feature: 'pinning', verdict: 'SUPPORTED' }]),
-        GRAPH_ENGINE_FEATURE_ALIASES.pinning,
-      ),
+        GRAPH_ENGINE_FEATURE_ALIASES.pinning
+      )
     ).toBe(true);
     expect(
       graphEngineFeatureAllowed(
         engineWith([{ feature: 'testStep', verdict: 'EXTENSION_POINT' }]),
-        GRAPH_ENGINE_FEATURE_ALIASES.testStep,
-      ),
+        GRAPH_ENGINE_FEATURE_ALIASES.testStep
+      )
     ).toBe(true);
-    expect(
-      graphEngineFeatureAllowed(
-        engineWith([]),
-        GRAPH_ENGINE_FEATURE_ALIASES.credentialProviders,
-      ),
-    ).toBe(true);
+    expect(graphEngineFeatureAllowed(engineWith([]), GRAPH_ENGINE_FEATURE_ALIASES.credentialProviders)).toBe(true);
     expect(
       graphEngineFeatureAllowed(
         engineWith([{ feature: 'unrelated', verdict: 'NOT_SUPPORTED' }]),
-        GRAPH_ENGINE_FEATURE_ALIASES.workflowPersist,
-      ),
+        GRAPH_ENGINE_FEATURE_ALIASES.workflowPersist
+      )
     ).toBe(true);
   });
 
@@ -512,43 +418,30 @@ describe('GraphEngineCapabilityGates — P2 wrapper gates (SAA-2669 P2-10)', () 
       'backgroundTasks',
     ]);
     expect(GRAPH_ENGINE_WRAPPER_FEATURE_ALIASES.memorySemantics).toEqual(
-      expect.arrayContaining(['memorySemantics', 'memoryConfig', 'memoryThread']),
+      expect.arrayContaining(['memorySemantics', 'memoryConfig', 'memoryThread'])
     );
-    expect(GRAPH_ENGINE_WRAPPER_FEATURE_ALIASES.a2a).toEqual(
-      expect.arrayContaining(['a2a', 'agent2agent']),
-    );
+    expect(GRAPH_ENGINE_WRAPPER_FEATURE_ALIASES.a2a).toEqual(expect.arrayContaining(['a2a', 'agent2agent']));
     expect(GRAPH_ENGINE_WRAPPER_FEATURE_ALIASES.knowledgeBases).toEqual(
-      expect.arrayContaining(['knowledgeBases', 'knowledge']),
+      expect.arrayContaining(['knowledgeBases', 'knowledge'])
     );
   });
 
   it('blocks a wrapper only on an explicit NOT_SUPPORTED verdict', () => {
-    const blocked = engineWith([
-      { feature: 'workspace', verdict: 'NOT_SUPPORTED' },
-    ]);
+    const blocked = engineWith([{ feature: 'workspace', verdict: 'NOT_SUPPORTED' }]);
 
     expect(graphEngineWrapperGateOf(blocked, 'workspace')).toBe('blocked');
     expect(graphEngineWrapperGatesOf(blocked).workspace).toBe('blocked');
   });
 
   it('allows a wrapper declared SUPPORTED, EXTENSION_POINT, or undeclared', () => {
+    expect(graphEngineWrapperGateOf(engineWith([{ feature: 'workspace', verdict: 'SUPPORTED' }]), 'workspace')).toBe(
+      'allowed'
+    );
     expect(
-      graphEngineWrapperGateOf(
-        engineWith([{ feature: 'workspace', verdict: 'SUPPORTED' }]),
-        'workspace',
-      ),
+      graphEngineWrapperGateOf(engineWith([{ feature: 'workspace', verdict: 'EXTENSION_POINT' }]), 'workspace')
     ).toBe('allowed');
     expect(
-      graphEngineWrapperGateOf(
-        engineWith([{ feature: 'workspace', verdict: 'EXTENSION_POINT' }]),
-        'workspace',
-      ),
-    ).toBe('allowed');
-    expect(
-      graphEngineWrapperGateOf(
-        engineWith([{ feature: 'unrelated', verdict: 'NOT_SUPPORTED' }]),
-        'workspace',
-      ),
+      graphEngineWrapperGateOf(engineWith([{ feature: 'unrelated', verdict: 'NOT_SUPPORTED' }]), 'workspace')
     ).toBe('allowed');
     expect(graphEngineWrapperGateOf(engineWith([]), 'workspace')).toBe('allowed');
     expect(graphEngineWrapperGateOf(undefined, 'workspace')).toBe('allowed');
@@ -573,40 +466,22 @@ describe('GraphEngineCapabilityGates — P2 wrapper gates (SAA-2669 P2-10)', () 
 
   it('matches each wrapper through its generic aliases', () => {
     expect(
-      graphEngineWrapperGateOf(
-        engineWith([{ feature: 'memoryConfig', verdict: 'NOT_SUPPORTED' }]),
-        'memorySemantics',
-      ),
+      graphEngineWrapperGateOf(engineWith([{ feature: 'memoryConfig', verdict: 'NOT_SUPPORTED' }]), 'memorySemantics')
     ).toBe('blocked');
     expect(
-      graphEngineWrapperGateOf(
-        engineWith([{ feature: 'knowledge', verdict: 'NOT_SUPPORTED' }]),
-        'knowledgeBases',
-      ),
+      graphEngineWrapperGateOf(engineWith([{ feature: 'knowledge', verdict: 'NOT_SUPPORTED' }]), 'knowledgeBases')
     ).toBe('blocked');
+    expect(graphEngineWrapperGateOf(engineWith([{ feature: 'agent2agent', verdict: 'NOT_SUPPORTED' }]), 'a2a')).toBe(
+      'blocked'
+    );
+    expect(graphEngineWrapperGateOf(engineWith([{ feature: 'dataset', verdict: 'NOT_SUPPORTED' }]), 'datasets')).toBe(
+      'blocked'
+    );
+    expect(graphEngineWrapperGateOf(engineWith([{ feature: 'evalRun', verdict: 'NOT_SUPPORTED' }]), 'evalRuns')).toBe(
+      'blocked'
+    );
     expect(
-      graphEngineWrapperGateOf(
-        engineWith([{ feature: 'agent2agent', verdict: 'NOT_SUPPORTED' }]),
-        'a2a',
-      ),
-    ).toBe('blocked');
-    expect(
-      graphEngineWrapperGateOf(
-        engineWith([{ feature: 'dataset', verdict: 'NOT_SUPPORTED' }]),
-        'datasets',
-      ),
-    ).toBe('blocked');
-    expect(
-      graphEngineWrapperGateOf(
-        engineWith([{ feature: 'evalRun', verdict: 'NOT_SUPPORTED' }]),
-        'evalRuns',
-      ),
-    ).toBe('blocked');
-    expect(
-      graphEngineWrapperGateOf(
-        engineWith([{ feature: 'backgroundTask', verdict: 'NOT_SUPPORTED' }]),
-        'backgroundTasks',
-      ),
+      graphEngineWrapperGateOf(engineWith([{ feature: 'backgroundTask', verdict: 'NOT_SUPPORTED' }]), 'backgroundTasks')
     ).toBe('blocked');
   });
 
@@ -632,9 +507,7 @@ describe('GraphEngineCapabilityGates — P2 wrapper gates (SAA-2669 P2-10)', () 
 });
 
 describe('GraphEngineCapabilityGates — P2 wrapper node-kind gates (SAA-2669 P2-10)', () => {
-  const WRAPPER_KIND_EXPECTATIONS: Readonly<
-    Record<string, GraphEngineWrapperFeature>
-  > = {
+  const WRAPPER_KIND_EXPECTATIONS: Readonly<Record<string, GraphEngineWrapperFeature>> = {
     'core.agent.workspace': 'workspace',
     'core.agent.memory': 'memorySemantics',
     'core.agent.memorySelector': 'memorySemantics',
@@ -653,10 +526,7 @@ describe('GraphEngineCapabilityGates — P2 wrapper node-kind gates (SAA-2669 P2
   it('leaves a non-wrapper kind ungated even when a wrapper is refused', () => {
     expect(graphEngineNodeKindWrapperFeatureOf('core.flow.if')).toBeUndefined();
     expect(
-      graphEngineNodeKindGateOf(
-        engineWith([{ feature: 'workspace', verdict: 'NOT_SUPPORTED' }]),
-        'core.flow.if',
-      ),
+      graphEngineNodeKindGateOf(engineWith([{ feature: 'workspace', verdict: 'NOT_SUPPORTED' }]), 'core.flow.if')
     ).toBe('ungated');
     expect(graphEngineNodeKindGateOf(undefined, 'core.flow.if')).toBe('ungated');
   });
@@ -669,13 +539,9 @@ describe('GraphEngineCapabilityGates — P2 wrapper node-kind gates (SAA-2669 P2
     ]);
 
     expect(graphEngineNodeKindGateOf(engine, 'core.agent.a2a')).toBe('blocked');
-    expect(graphEngineNodeKindGateOf(engine, 'core.agent.workspace')).toBe(
-      'allowed',
-    );
+    expect(graphEngineNodeKindGateOf(engine, 'core.agent.workspace')).toBe('allowed');
     expect(graphEngineNodeKindGateOf(engine, 'core.io.browser')).toBe('allowed');
-    expect(graphEngineNodeKindGateOf(engine, 'core.agent.knowledge')).toBe(
-      'allowed',
-    );
+    expect(graphEngineNodeKindGateOf(engine, 'core.agent.knowledge')).toBe('allowed');
   });
 
   it('agrees with the wrapper gate for every wrapper node kind', () => {
@@ -688,36 +554,26 @@ describe('GraphEngineCapabilityGates — P2 wrapper node-kind gates (SAA-2669 P2
     ]);
 
     for (const [kind, wrapper] of Object.entries(WRAPPER_KIND_EXPECTATIONS)) {
-      expect(graphEngineNodeKindGateOf(engine, kind)).toBe(
-        graphEngineWrapperGateOf(engine, wrapper),
-      );
+      expect(graphEngineNodeKindGateOf(engine, kind)).toBe(graphEngineWrapperGateOf(engine, wrapper));
     }
   });
 });
 
 describe('GraphEngineCapabilityGates — strict version-history gate (SAA-2878 P4-14)', () => {
   it('allows version history only when versioning is declared SUPPORTED', () => {
-    expect(
-      graphEngineVersioningSupported(
-        engineWith([{ feature: 'versioning', verdict: 'SUPPORTED' }]),
-      ),
-    ).toBe(true);
+    expect(graphEngineVersioningSupported(engineWith([{ feature: 'versioning', verdict: 'SUPPORTED' }]))).toBe(true);
   });
 
   it('hides version history for an explicit NOT_SUPPORTED verdict', () => {
-    expect(
-      graphEngineVersioningSupported(
-        engineWith([{ feature: 'versioning', verdict: 'NOT_SUPPORTED' }]),
-      ),
-    ).toBe(false);
+    expect(graphEngineVersioningSupported(engineWith([{ feature: 'versioning', verdict: 'NOT_SUPPORTED' }]))).toBe(
+      false
+    );
   });
 
   it('hides version history for an EXTENSION_POINT (strict SUPPORTED only)', () => {
-    expect(
-      graphEngineVersioningSupported(
-        engineWith([{ feature: 'versioning', verdict: 'EXTENSION_POINT' }]),
-      ),
-    ).toBe(false);
+    expect(graphEngineVersioningSupported(engineWith([{ feature: 'versioning', verdict: 'EXTENSION_POINT' }]))).toBe(
+      false
+    );
   });
 
   it('hides version history when the feature is undeclared or no engine is selected', () => {
@@ -728,11 +584,7 @@ describe('GraphEngineCapabilityGates — strict version-history gate (SAA-2878 P
   it.each(['versionHistory', 'workflowVersioning', 'versions'])(
     'accepts the "%s" alias declared SUPPORTED',
     (alias) => {
-      expect(
-        graphEngineVersioningSupported(
-          engineWith([{ feature: alias, verdict: 'SUPPORTED' }]),
-        ),
-      ).toBe(true);
-    },
+      expect(graphEngineVersioningSupported(engineWith([{ feature: alias, verdict: 'SUPPORTED' }]))).toBe(true);
+    }
   );
 });

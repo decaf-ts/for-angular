@@ -3,4 +3,4 @@
  * Every export is re-exported from the local barrel; the module documentation
  * lives in `./index.ts`.
  */
-export * from "./index";
+export * from './index';

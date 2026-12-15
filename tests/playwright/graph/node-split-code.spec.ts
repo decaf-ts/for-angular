@@ -47,10 +47,7 @@ test.describe('SplitTextCodeNode (core.utility.code)', () => {
     await openNodeEditor(page, 'SplitTextCodeNode');
     const inspection = page.locator('.graph-node-inspection');
     await expect(inspection).toBeVisible({ timeout: 10000 });
-    const codeField = inspection
-      .locator('app-graph-port-field')
-      .filter({ hasText: 'Code' })
-      .first();
+    const codeField = inspection.locator('app-graph-port-field').filter({ hasText: 'Code' }).first();
 
     // the manifest `element.tag: 'code-editor'` routes this input to the
     // CodeMirror editor, not a bare ion-input/ion-textarea
@@ -66,10 +63,7 @@ test.describe('SplitTextCodeNode (core.utility.code)', () => {
     await openNodeEditor(page, 'SplitTextCodeNode');
     const inspection = page.locator('.graph-node-inspection');
     await expect(inspection).toBeVisible({ timeout: 10000 });
-    const codeField = inspection
-      .locator('app-graph-port-field')
-      .filter({ hasText: 'Code' })
-      .first();
+    const codeField = inspection.locator('app-graph-port-field').filter({ hasText: 'Code' }).first();
     const value = (await codeField.locator('.cm-content').textContent()) ?? '';
     expect(value).toContain('$input.text');
     expect(value).toContain('$input.count');
@@ -81,16 +75,11 @@ test.describe('SplitTextCodeNode (core.utility.code)', () => {
     await openNodeEditor(page, 'SplitTextCodeNode');
     const inspection = page.locator('.graph-node-inspection');
     await expect(inspection).toBeVisible({ timeout: 10000 });
-    const ball = inspection
-      .locator('app-graph-port-field .graph-port-field__ball')
-      .first();
+    const ball = inspection.locator('app-graph-port-field .graph-port-field__ball').first();
     await expect(ball).toHaveClass(/graph-port-field__ball--disabled/);
     await expect(ball).toHaveClass(/graph-port-field__ball--active/);
     await expect(ball).toHaveAttribute('aria-disabled', 'true');
-    await expect(ball).toHaveAttribute(
-      'title',
-      'Value provided directly — clear it to connect from upstream'
-    );
+    await expect(ball).toHaveAttribute('title', 'Value provided directly — clear it to connect from upstream');
     await inspection.locator('.graph-node-inspection__close').click();
   });
 
@@ -98,9 +87,7 @@ test.describe('SplitTextCodeNode (core.utility.code)', () => {
     await openNodeEditor(page, 'SplitTextCodeNode');
     const inspection = page.locator('.graph-node-inspection');
     await expect(inspection).toBeVisible({ timeout: 10000 });
-    await expect(inspection.locator('.graph-node-inspection__identity')).toContainText(
-      'Split'
-    );
+    await expect(inspection.locator('.graph-node-inspection__identity')).toContainText('Split');
     await expect(page.locator('ion-modal')).toBeHidden();
     await inspection.locator('.graph-node-inspection__close').click();
   });
@@ -109,9 +96,7 @@ test.describe('SplitTextCodeNode (core.utility.code)', () => {
     await openNodeEditor(page, 'SplitTextCodeNode');
     const inspection = page.locator('.graph-node-inspection');
     await expect(inspection).toBeVisible({ timeout: 10000 });
-    await expect(
-      inspection.locator('.graph-node-inspection__pane--crud app-graph-node-inline-editor')
-    ).toBeVisible();
+    await expect(inspection.locator('.graph-node-inspection__pane--crud app-graph-node-inline-editor')).toBeVisible();
     expect(await inspection.locator('app-graph-port-field').count()).toBeGreaterThan(0);
     await expect(inspection.locator('app-graph-io-viewer')).toHaveCount(0);
     await inspection.locator('.graph-node-inspection__close').click();

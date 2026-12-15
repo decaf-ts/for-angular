@@ -1,8 +1,25 @@
 /** @module agent/components/chat-suggested-actions/chat-suggested-actions.component */
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, input, model, output, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  computed,
+  effect,
+  inject,
+  input,
+  model,
+  output,
+  untracked,
+} from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { AngularEngineKeys, DcfButtonComponent, Dynamic, NgxMediaService, generateRandomValue } from '@decaf-ts/for-angular';
+import {
+  AngularEngineKeys,
+  DcfButtonComponent,
+  Dynamic,
+  NgxMediaService,
+  generateRandomValue,
+} from '@decaf-ts/for-angular';
 import type { IDecafComponent } from '@decaf-ts/for-angular';
 import { chatSuggestedActionsTheme } from './theme';
 import type { IChatSuggestedActionsTheme } from './theme';
@@ -10,9 +27,11 @@ import type { IChatSuggestedActionsTheme } from './theme';
 /** Starter prompts shown when the conversation is empty. */
 @Dynamic()
 @Component({
-  selector: 'ngx-decaf-chat-suggested-actions', standalone: true,
+  selector: 'ngx-decaf-chat-suggested-actions',
+  standalone: true,
   imports: [CommonModule, TranslatePipe, DcfButtonComponent],
-  templateUrl: './chat-suggested-actions.component.html', styleUrl: './chat-suggested-actions.component.scss',
+  templateUrl: './chat-suggested-actions.component.html',
+  styleUrl: './chat-suggested-actions.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DcfChatSuggestedActionsComponent implements IDecafComponent {

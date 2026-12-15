@@ -4,7 +4,7 @@
  * @summary Rendered by the `/dashboard` model route through the default page.
  */
 import { OperationKeys } from '@decaf-ts/db-decorators';
-import { model, Model, ModelArg } from '@decaf-ts/decorator-validation';
+import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
 import { uichild, uielement, uilayout, uilayoutprop } from '@decaf-ts/ui-decorators';
 import { CategoryModel } from '../models/CategoryModel';
 import { EmployeeModel } from '../models/EmployeeModel';

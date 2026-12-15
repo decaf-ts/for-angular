@@ -38,9 +38,7 @@ function edgeLabelCounts(labels: string[]): { item: number; loop: number } {
 }
 
 async function edgeLabels(page: Parameters<typeof getNodeArticle>[0]): Promise<string[]> {
-  return (await page.locator('.ng-diagram-default-edge-label').allTextContents()).map((label) =>
-    label.trim()
-  );
+  return (await page.locator('.ng-diagram-default-edge-label').allTextContents()).map((label) => label.trim());
 }
 
 test.describe('GraphForeachLoopNode (core.loop.foreach)', () => {
@@ -90,9 +88,7 @@ test.describe('GraphForeachLoopNode (core.loop.foreach)', () => {
     await openNodeEditor(page, 'GraphForeachLoopNode');
     const inspection = page.locator('.graph-node-inspection');
     await expect(inspection).toBeVisible({ timeout: 10000 });
-    await expect(inspection.locator('.graph-node-inspection__identity')).toContainText(
-      'Foreach'
-    );
+    await expect(inspection.locator('.graph-node-inspection__identity')).toContainText('Foreach');
     await expect(page.locator('ion-modal')).toBeHidden();
     await inspection.locator('.graph-node-inspection__close').click();
   });
@@ -101,9 +97,7 @@ test.describe('GraphForeachLoopNode (core.loop.foreach)', () => {
     await openNodeEditor(page, 'GraphForeachLoopNode');
     const inspection = page.locator('.graph-node-inspection');
     await expect(inspection).toBeVisible({ timeout: 10000 });
-    await expect(
-      inspection.locator('.graph-node-inspection__pane--crud app-graph-node-inline-editor')
-    ).toBeVisible();
+    await expect(inspection.locator('.graph-node-inspection__pane--crud app-graph-node-inline-editor')).toBeVisible();
     expect(await inspection.locator('app-graph-port-field').count()).toBeGreaterThan(0);
     await inspection.locator('.graph-node-inspection__close').click();
   });
@@ -115,9 +109,7 @@ test.describe('GraphForeachLoopNode — single loop discipline (G4-R2)', () => {
   });
 
   // SKIP(port-map e2e): our /features/graph page differs from the upstream graph editor (DOM, palette, run button) and the real graph backend :3000 is not available; see port-map e2e skips.
-  test.skip('an empty Foreach loop contributes exactly one ghost and one item/loop edge pair', async ({
-    page,
-  }) => {
+  test.skip('an empty Foreach loop contributes exactly one ghost and one item/loop edge pair', async ({ page }) => {
     // The demo loop already holds a body, so it renders no ghost (F1). A
     // palette-added empty `core.loop.foreach` is the case that owns a ghost.
     const before = edgeLabelCounts(await edgeLabels(page));
@@ -134,20 +126,14 @@ test.describe('GraphForeachLoopNode — single loop discipline (G4-R2)', () => {
   });
 
   // SKIP(port-map e2e): our /features/graph page differs from the upstream graph editor (DOM, palette, run button) and the real graph backend :3000 is not available; see port-map e2e skips.
-  test.skip('adding the first body node replaces the ghost with the canonical loop chain', async ({
-    page,
-  }) => {
+  test.skip('adding the first body node replaces the ghost with the canonical loop chain', async ({ page }) => {
     await addEmptyForeach(page);
     const edgesBefore = await getEdgeCount(page);
     const labelsBefore = await edgeLabels(page);
 
     await page.locator('.graph-ghost-node').first().click();
     await expect(page.locator('.graph-renderer__palette-list')).toBeVisible({ timeout: 10000 });
-    await page
-      .locator('.graph-renderer__palette-item')
-      .filter({ hasText: 'Utility Log' })
-      .first()
-      .click();
+    await page.locator('.graph-renderer__palette-item').filter({ hasText: 'Utility Log' }).first().click();
     await page.waitForTimeout(1200);
 
     // The ghost is the affordance of an EMPTY loop: the first body node
@@ -160,8 +146,7 @@ test.describe('GraphForeachLoopNode — single loop discipline (G4-R2)', () => {
     expect(ids.filter((id) => id.startsWith('ghost-'))).toHaveLength(0);
 
     const labelsAfter = await edgeLabels(page);
-    const countOf = (labels: string[], label: string) =>
-      labels.filter((candidate) => candidate === label).length;
+    const countOf = (labels: string[], label: string) => labels.filter((candidate) => candidate === label).length;
     // The ghost's single `item`/`loop` pair is replaced by the body's
     // `item`/`loop` pair, so the totals stay the same while the loop stays
     // single-bodied.
@@ -194,11 +179,7 @@ test.describe('GraphForeachLoopNode — R2-3(5) ghost affordance lifecycle', () 
     // Add a real loop body through the ghost's own add-node anchor.
     await page.locator('.graph-ghost-node').first().click();
     await expect(page.locator('.graph-renderer__palette-list')).toBeVisible({ timeout: 10000 });
-    await page
-      .locator('.graph-renderer__palette-item')
-      .filter({ hasText: 'Utility Log' })
-      .first()
-      .click();
+    await page.locator('.graph-renderer__palette-item').filter({ hasText: 'Utility Log' }).first().click();
     await page.waitForTimeout(1200);
 
     // A populated loop renders the canonical body chain, not a faded ghost
@@ -207,8 +188,6 @@ test.describe('GraphForeachLoopNode — R2-3(5) ghost affordance lifecycle', () 
     // graph-ghost-node-template.component.spec.ts, which exercises it directly
     // because this canvas path can no longer reach it.
     await expect(page.locator('article.graph-ghost-node')).toHaveCount(0);
-    await expect
-      .poll(() => page.locator('.ng-diagram-default-edge-label').allTextContents())
-      .toContain('loop');
+    await expect.poll(() => page.locator('.ng-diagram-default-edge-label').allTextContents()).toContain('loop');
   });
 });

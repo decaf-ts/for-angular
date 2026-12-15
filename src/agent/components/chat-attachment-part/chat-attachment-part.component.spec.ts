@@ -43,9 +43,7 @@ function compiledRule(className: string): string {
   return coreCss.slice(start, coreCss.indexOf('}', start) + 1);
 }
 
-function render(
-  inputs: Record<string, unknown> = {}
-): ComponentFixture<DcfChatAttachmentPartComponent> {
+function render(inputs: Record<string, unknown> = {}): ComponentFixture<DcfChatAttachmentPartComponent> {
   const fixture = TestBed.createComponent(DcfChatAttachmentPartComponent);
   for (const [key, value] of Object.entries(inputs)) fixture.componentRef.setInput(key, value);
   fixture.detectChanges();
@@ -75,11 +73,7 @@ describe('DcfChatAttachmentPartComponent', () => {
           provide: NgxMediaService,
           useValue: {
             isDarkModeSignal: darkMode,
-            toggleClass: (
-              element: ElementRef<HTMLElement> | unknown[],
-              className: string,
-              enabled: boolean
-            ) => {
+            toggleClass: (element: ElementRef<HTMLElement> | unknown[], className: string, enabled: boolean) => {
               const target = Array.isArray(element) ? element[0] : element;
               const nativeElement = (target as ElementRef<HTMLElement> | undefined)?.nativeElement;
               nativeElement?.classList.toggle(className, enabled);
@@ -124,7 +118,8 @@ describe('DcfChatAttachmentPartComponent', () => {
   });
 
   it('falls back to a named chip for an image without a URL', () => {
-    const host = render({ attachment: attachment({ name: 'photo.png', mime: 'image/png' }) }).nativeElement as HTMLElement;
+    const host = render({ attachment: attachment({ name: 'photo.png', mime: 'image/png' }) })
+      .nativeElement as HTMLElement;
     expect(host.querySelector('img')).toBeNull();
     expect(host.querySelector('.dcf-chat-attachment-part__fallback')?.textContent).toContain('photo.png');
   });
@@ -158,12 +153,14 @@ describe('DcfChatAttachmentPartComponent', () => {
   });
 
   it('prefers an explicit text input over the attachment preview', () => {
-    const host = render({ attachment: attachment({ textPreview: 'stale' }), text: 'decoded content' }).nativeElement as HTMLElement;
+    const host = render({ attachment: attachment({ textPreview: 'stale' }), text: 'decoded content' })
+      .nativeElement as HTMLElement;
     expect(host.querySelector('.dcf-chat-attachment-part__content')?.textContent).toBe('decoded content');
   });
 
   it('truncates long text when maxTextLength is set', () => {
-    const host = render({ attachment: attachment({ textPreview: 'abcdefgh' }), maxTextLength: 4 }).nativeElement as HTMLElement;
+    const host = render({ attachment: attachment({ textPreview: 'abcdefgh' }), maxTextLength: 4 })
+      .nativeElement as HTMLElement;
     expect(host.querySelector('.dcf-chat-attachment-part__content')?.textContent).toBe('abcd…');
   });
 
@@ -179,7 +176,9 @@ describe('DcfChatAttachmentPartComponent', () => {
   });
 
   it('treats JSON as text', () => {
-    const host = render({ attachment: attachment({ name: 'data.json', mime: 'application/json', textPreview: '{"ok":true}' }) }).nativeElement as HTMLElement;
+    const host = render({
+      attachment: attachment({ name: 'data.json', mime: 'application/json', textPreview: '{"ok":true}' }),
+    }).nativeElement as HTMLElement;
     expect(host.querySelector('figure')?.getAttribute('data-kind')).toBe('text');
   });
 
@@ -301,6 +300,8 @@ describe('DcfChatAttachmentPartComponent', () => {
 
   it('shows a visible focus outline and a 24 by 24 target on every interactive element', () => {
     const root = render({ attachment: FILE }).nativeElement as HTMLElement;
-    expect(root.querySelectorAll('button, a, input, select, textarea, [tabindex], [role="button"], [role="link"]')).toHaveLength(0);
+    expect(
+      root.querySelectorAll('button, a, input, select, textarea, [tabindex], [role="button"], [role="link"]')
+    ).toHaveLength(0);
   });
 });

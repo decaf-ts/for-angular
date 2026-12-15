@@ -94,10 +94,9 @@ function buildInvalidFormState(name: string, initialValue: unknown): KeyValue {
  * @return {KeyValue} The input bag carrying the invalid `formGroup`/`formControl` pair.
  */
 function buildEmailFormState(name: string, initialValue: string, validationMessage?: string): KeyValue {
-  const formControl = new FormControl(
-    initialValue,
-    [ValidatorFactory.spawn({ type: 'email', validationMessage } as never, 'type')],
-  );
+  const formControl = new FormControl(initialValue, [
+    ValidatorFactory.spawn({ type: 'email', validationMessage } as never, 'type'),
+  ]);
   formControl.markAsTouched();
   const formGroup = new FormGroup({ [name]: formControl });
   return { formGroup, formControl };

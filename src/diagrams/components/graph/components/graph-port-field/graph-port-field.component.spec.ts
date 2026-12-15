@@ -174,9 +174,7 @@ describe('GraphPortFieldComponent — IDE-like code input routing (DECAF-50 roun
 
     expect(fixture.componentInstance.ballSelected()).toBe(true);
     expect(fixture.componentInstance.ballDisabled()).toBe(true);
-    const ball = fixture.nativeElement.querySelector(
-      '.graph-port-field__ball'
-    ) as HTMLButtonElement;
+    const ball = fixture.nativeElement.querySelector('.graph-port-field__ball') as HTMLButtonElement;
     expect(ball.classList.contains('graph-port-field__ball--active')).toBe(true);
     expect(ball.disabled).toBe(true);
   });
@@ -195,9 +193,7 @@ describe('GraphPortFieldComponent — IDE-like code input routing (DECAF-50 roun
 
     fixture.componentInstance.onCodeChange('return $input.text;');
 
-    expect(emitted).toEqual([
-      { property: 'code', value: 'return $input.text;', useAsPort: false },
-    ]);
+    expect(emitted).toEqual([{ property: 'code', value: 'return $input.text;', useAsPort: false }]);
   });
 
   it('seeds the editable value from the field value on init', () => {
@@ -220,17 +216,9 @@ describe('GraphPortFieldComponent — IDE-like code input routing (DECAF-50 roun
     it('renders the fx toggle for a user-controlled non-code input', () => {
       const fixture = render(userControlledConfig());
 
-      expect(fixture.componentInstance.valueModes()).toEqual([
-        'port',
-        'literal',
-        'expression',
-        'template',
-        'formula',
-      ]);
+      expect(fixture.componentInstance.valueModes()).toEqual(['port', 'literal', 'expression', 'template', 'formula']);
       expect(fixture.componentInstance.showFxToggle()).toBe(true);
-      expect(
-        fixture.nativeElement.querySelector('.graph-port-field__fx-btn')
-      ).not.toBeNull();
+      expect(fixture.nativeElement.querySelector('.graph-port-field__fx-btn')).not.toBeNull();
     });
 
     it('toggles expression <-> previous mode and switches to the code editor', () => {
@@ -326,9 +314,7 @@ describe('GraphPortFieldComponent — IDE-like code input routing (DECAF-50 roun
       const modes: GraphPortFieldModeChange[] = [];
       fixture.componentInstance.fieldModeChange.subscribe((change) => modes.push(change));
 
-      const ball = fixture.nativeElement.querySelector(
-        '.graph-port-field__ball'
-      ) as HTMLButtonElement;
+      const ball = fixture.nativeElement.querySelector('.graph-port-field__ball') as HTMLButtonElement;
       expect(ball.disabled).toBe(false);
       ball.click();
       fixture.detectChanges();

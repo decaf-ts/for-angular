@@ -8,27 +8,14 @@
  * and emits it for the page to load and run; the component owns no document
  * state of its own and renders entirely from capability signals.
  */
-import {
-  ChangeDetectionStrategy,
-  Component,
-  inject,
-  input,
-  output,
-} from "@angular/core";
-import {
-  IonButton,
-  IonItem,
-  IonList,
-  IonSelect,
-  IonSelectOption,
-  IonSpinner,
-} from "@ionic/angular";
-import { TranslatePipe } from "@ngx-translate/core";
+import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
+import { IonButton, IonItem, IonList, IonSelect, IonSelectOption, IonSpinner } from '@ionic/angular';
+import { TranslatePipe } from '@ngx-translate/core';
 import {
   GraphEngineCapabilityService,
   type GraphEngineWorkflowSelection,
   type GraphEngineWorkflowSummary,
-} from "../../capabilities";
+} from '../../capabilities';
 
 /**
  * Modal picker over the served engine capability manifest: engine selection,
@@ -40,19 +27,11 @@ import {
  * @category Graph
  */
 @Component({
-  selector: "app-graph-engine-workflow-picker",
+  selector: 'app-graph-engine-workflow-picker',
   standalone: true,
-  imports: [
-    TranslatePipe,
-    IonButton,
-    IonItem,
-    IonList,
-    IonSelect,
-    IonSelectOption,
-    IonSpinner,
-  ],
-  templateUrl: "./graph-engine-workflow-picker.component.html",
-  styleUrl: "./graph-engine-workflow-picker.component.scss",
+  imports: [TranslatePipe, IonButton, IonItem, IonList, IonSelect, IonSelectOption, IonSpinner],
+  templateUrl: './graph-engine-workflow-picker.component.html',
+  styleUrl: './graph-engine-workflow-picker.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GraphEngineWorkflowPickerComponent {
@@ -94,11 +73,11 @@ export class GraphEngineWorkflowPickerComponent {
    * @return {string} The translation key naming the Run action.
    */
   runLabelKey(workflow: GraphEngineWorkflowSummary): string {
-    if (!this.canRunWorkflow()) return "graph.engines.picker.runBlocked";
+    if (!this.canRunWorkflow()) return 'graph.engines.picker.runBlocked';
     if (!this.canRunListedWorkflow(workflow)) {
-      return "graph.engines.picker.runBlockedReadOnly";
+      return 'graph.engines.picker.runBlockedReadOnly';
     }
-    return "graph.engines.picker.run";
+    return 'graph.engines.picker.run';
   }
   /** The manifest load lifecycle status. */
   readonly status = this.capabilities.status;
@@ -131,9 +110,7 @@ export class GraphEngineWorkflowPickerComponent {
    * @param event - The Ionic select change event.
    */
   onEngineChange(event: CustomEvent): void {
-    const value = String(
-      (event.detail as { value?: unknown })?.value ?? "",
-    );
+    const value = String((event.detail as { value?: unknown })?.value ?? '');
     if (!value) return;
     this.capabilities.selectEngine(value);
     void this.capabilities.listWorkflows(value);
@@ -153,10 +130,7 @@ export class GraphEngineWorkflowPickerComponent {
     if (!this.canRunListedWorkflow(workflow)) return;
     const engineId = this.selectedEngineId();
     if (!engineId) return;
-    const document = await this.capabilities.getWorkflow(
-      engineId,
-      workflow.workflowId,
-    );
+    const document = await this.capabilities.getWorkflow(engineId, workflow.workflowId);
     if (!document) return;
     this.workflowSelected.emit({ engineId, summary: workflow, document });
   }

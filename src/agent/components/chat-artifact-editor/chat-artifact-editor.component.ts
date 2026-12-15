@@ -1,7 +1,24 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, input, model, output, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  input,
+  model,
+  output,
+  untracked,
+} from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { AngularEngineKeys, DcfEmptyStateComponent, Dynamic, generateRandomValue, NgxMediaService } from '@decaf-ts/for-angular';
+import {
+  AngularEngineKeys,
+  DcfEmptyStateComponent,
+  Dynamic,
+  generateRandomValue,
+  NgxMediaService,
+} from '@decaf-ts/for-angular';
 import type { IDecafComponent } from '@decaf-ts/for-angular';
 import { DcfCodeEditorComponent } from '@decaf-ts/for-angular/code-editor';
 import type { AgentChatArtifactKind } from '../../types';
@@ -47,7 +64,7 @@ export class DcfChatArtifactEditorComponent implements IDecafComponent {
   readonly enableDarkMode = input(true);
   protected readonly theme: IChatArtifactEditorTheme = chatArtifactEditorTheme;
   readonly elementClass = computed(() => `${chatArtifactEditorTheme.root} ${this.className()}`.trim());
-  readonly editorMode = computed<'code' | 'formula'>(() => this.kind() === 'code' ? 'code' : 'formula');
+  readonly editorMode = computed<'code' | 'formula'>(() => (this.kind() === 'code' ? 'code' : 'formula'));
   readonly kindIcon = computed(() => KIND_ICONS[this.kind()]);
   readonly imageSrc = computed(() => {
     if (this.kind() !== 'image') return null;

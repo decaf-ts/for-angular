@@ -83,7 +83,7 @@ const meta: Meta<DcfFlexComponent> = {
         </p>
       </div>
     `,
-      }),
+    }),
   }),
 };
 export default meta;
@@ -101,8 +101,7 @@ export const Combinations: Story = {
   parameters: {
     docs: {
       description: {
-        story:
-          'Varied input combinations. Each dashed box prints the exact `ngx-decaf-flex` bindings it renders.',
+        story: 'Varied input combinations. Each dashed box prints the exact `ngx-decaf-flex` bindings it renders.',
       },
     },
   },
@@ -132,7 +131,10 @@ export const Combinations: Story = {
         )}
         ${comboBox(
           'direction="row" wrap="nowrap" gap="small"',
-          lightCard('1-3', 'Squeezed') + lightCard('1-3', 'Squeezed') + lightCard('1-3', 'Squeezed') + lightCard('1-3', 'Squeezed')
+          lightCard('1-3', 'Squeezed') +
+            lightCard('1-3', 'Squeezed') +
+            lightCard('1-3', 'Squeezed') +
+            lightCard('1-3', 'Squeezed')
         )}
       </div>
     `,

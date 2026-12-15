@@ -1,7 +1,4 @@
-import type {
-  GraphJsonValue,
-  GraphParameterDefinition,
-} from '@decaf-ts/as-graph/shared';
+import type { GraphJsonValue, GraphParameterDefinition } from '@decaf-ts/as-graph/shared';
 import type { GraphParameterValueIssue } from './GraphParameterRendererContract';
 
 /**
@@ -25,9 +22,7 @@ export function graphParameterValidationIssuesOf(
 }
 
 /** Whether any issue is a blocking (`error`-level) issue. */
-export function containsBlockingParameterIssue(
-  issues: GraphParameterValueIssue[]
-): boolean {
+export function containsBlockingParameterIssue(issues: GraphParameterValueIssue[]): boolean {
   return issues.some((issue) => issue.level === 'error');
 }
 
@@ -230,10 +225,6 @@ function securitySafeRegExpOf(pattern: string): RegExp {
   return regex;
 }
 
-function pushError(
-  issues: GraphParameterValueIssue[],
-  parameterId: string,
-  message: string
-): void {
+function pushError(issues: GraphParameterValueIssue[], parameterId: string, message: string): void {
   issues.push({ parameterId, message, level: 'error' });
 }

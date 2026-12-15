@@ -4,28 +4,15 @@
  * @description Covers {@link GraphLogsWidgetComponent} streamed-entry rendering, level badges and the placeholder entry shown for non-serializable backend log payloads.
  */
 import type { GraphRunLogEntry } from '@decaf-ts/as-graph/shared';
-import type {
-  Decorator,
-  Meta,
-  IStory,
-  StoryObj,
-} from '@storybook/angular-vite';
+import type { Decorator, Meta, IStory, StoryObj } from '@storybook/angular-vite';
 import { GraphLogsWidgetComponent } from '@decaf-ts/for-angular/diagrams';
-import {
-  graphRunLog,
-  type GraphLogFilterLevel,
-  type GraphRunLogLifecycleKind,
-} from '@decaf-ts/for-angular/diagrams';
+import { graphRunLog, type GraphLogFilterLevel, type GraphRunLogLifecycleKind } from '@decaf-ts/for-angular/diagrams';
 import { getStoryMeta } from './utils/story-meta';
 
 const RUN_ID = 'run-42';
 const WORKFLOW_ID = 'demo-workflow';
 
-function entry(
-  level: GraphRunLogEntry['level'],
-  message: string,
-  offsetSeconds: number
-): GraphRunLogEntry {
+function entry(level: GraphRunLogEntry['level'], message: string, offsetSeconds: number): GraphRunLogEntry {
   return {
     level,
     message,

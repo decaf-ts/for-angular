@@ -368,8 +368,7 @@ export class AppRoutes {
       },
       {
         path: 'handlerForms',
-        loadComponent: () =>
-          import('./pages/handler-forms/handler-forms.page').then((m) => m.HandlerFormsPage),
+        loadComponent: () => import('./pages/handler-forms/handler-forms.page').then((m) => m.HandlerFormsPage),
         menu: { label: 'menu.demos.handlerForms', icon: 'ti-hand-click' },
       },
     ],

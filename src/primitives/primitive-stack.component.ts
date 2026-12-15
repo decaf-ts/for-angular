@@ -9,7 +9,7 @@
  * @link {@link PrimitiveStackComponent}
  */
 
-import { ChangeDetectionStrategy, Component, Input } from "@angular/core";
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 
 /**
  * @description Directional flex stack primitive.
@@ -20,7 +20,7 @@ import { ChangeDetectionStrategy, Component, Input } from "@angular/core";
  * </ngx-decaf-primitive-stack>
  */
 @Component({
-  selector: "ngx-decaf-primitive-stack",
+  selector: 'ngx-decaf-primitive-stack',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -52,25 +52,25 @@ export class PrimitiveStackComponent {
    * @description Flex direction.
    * @type {('row'|'column')}
    */
-  @Input() direction: "row" | "column" = "column";
+  @Input() direction: 'row' | 'column' = 'column';
 
   /**
    * @description CSS gap between children.
    * @type {string}
    */
-  @Input() gap: string = "0.375rem";
+  @Input() gap: string = '0.375rem';
 
   /**
    * @description Cross-axis alignment.
    * @type {string}
    */
-  @Input() align: string = "stretch";
+  @Input() align: string = 'stretch';
 
   /**
    * @description Main-axis justification.
    * @type {string}
    */
-  @Input() justify: string = "flex-start";
+  @Input() justify: string = 'flex-start';
 
   /**
    * @description Whether children may wrap.

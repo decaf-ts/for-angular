@@ -66,8 +66,7 @@ function addField(
     existing ?? (config['pages'] || config['multiple'] ? new FormArray<FormGroup>([]) : new FormGroup({}));
   forms.set(id, parent);
   return NgxFormService.addControlFromProps(parent, props as IFormComponentProperties, parentProps) as
-    | FormGroup
-    | FormArray;
+    FormGroup | FormArray;
 }
 
 function getForm(id: string): FormParent {

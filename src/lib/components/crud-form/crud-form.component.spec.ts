@@ -9,7 +9,7 @@ import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { provideRouter } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { OperationKeys } from '@decaf-ts/db-decorators';
-import { Model, model, required, type ModelArg } from '@decaf-ts/decorator-validation';
+import { Model, model, required, type type ModelArg } from '@decaf-ts/decorator-validation';
 import { uielement, uimodel } from '@decaf-ts/ui-decorators';
 import { NgxRenderingEngine } from '../../engine/NgxRenderingEngine';
 import type { IDcfRenderSession } from '../../engine/interfaces';

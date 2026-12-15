@@ -62,15 +62,11 @@ function populatedRegistry(): SlotRegistry {
 const meta: Meta<SlotOutletComponent> = {
   title: 'Components/Slots/Outlet',
   component: SlotOutletComponent,
-  ...getStoryMeta(
-    [StorySlotEntryComponent],
-    [{ provide: SLOT_REGISTRY, useFactory: populatedRegistry }],
-    {
-      args: {
-        name: 'chat.composer.toolbar',
-      },
-    }
-  ),
+  ...getStoryMeta([StorySlotEntryComponent], [{ provide: SLOT_REGISTRY, useFactory: populatedRegistry }], {
+    args: {
+      name: 'chat.composer.toolbar',
+    },
+  }),
 };
 export default meta;
 type Story = StoryObj<SlotOutletComponent>;
@@ -109,10 +105,7 @@ export const DarkMode: Story = {
     },
   ],
   render: (args) => ({
-    ...darkModeTemplate(
-      '<ngx-decaf-slot-outlet name="chat.composer.toolbar"></ngx-decaf-slot-outlet>',
-      'Slot outlet'
-    ),
+    ...darkModeTemplate('<ngx-decaf-slot-outlet name="chat.composer.toolbar"></ngx-decaf-slot-outlet>', 'Slot outlet'),
     props: args,
   }),
 };

@@ -11,10 +11,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ModalController } from '@ionic/angular';
 import type { SwitchCase } from '@decaf-ts/as-graph/shared';
 
-import {
-  GraphSwitchEditModalComponent,
-  type GraphSwitchEditResult,
-} from './graph-switch-edit-modal.component';
+import { GraphSwitchEditModalComponent, type GraphSwitchEditResult } from './graph-switch-edit-modal.component';
 
 /** Seed metadata accepted by the switch modal. */
 interface SwitchMetadataFixture {
@@ -24,9 +21,7 @@ interface SwitchMetadataFixture {
 }
 
 /** Mounts the switch modal, optionally seeded with initial metadata. */
-function render(
-  initialSwitchMetadata: SwitchMetadataFixture = { cases: [], defaultPort: 'default' }
-): {
+function render(initialSwitchMetadata: SwitchMetadataFixture = { cases: [], defaultPort: 'default' }): {
   fixture: ComponentFixture<GraphSwitchEditModalComponent>;
   dismiss: Mock;
 } {
@@ -125,11 +120,7 @@ describe('GraphSwitchEditModalComponent — dynamic-cases CRUD (DECAF-50 §13)',
       preventDefault: vi.fn(),
     } as unknown as DragEvent);
 
-    expect(fixture.componentInstance.cases().map((item) => item.id)).toEqual([
-      third.id,
-      first.id,
-      second.id,
-    ]);
+    expect(fixture.componentInstance.cases().map((item) => item.id)).toEqual([third.id, first.id, second.id]);
   });
 
   it('round-trips the default port and default-node flag on save', () => {

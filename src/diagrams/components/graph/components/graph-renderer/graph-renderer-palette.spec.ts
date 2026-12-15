@@ -37,7 +37,7 @@ class DummyRoot {}
 function render(
   status: Signal<string>,
   failure: Signal<GraphNodeCatalogFailure | null>,
-  devMode = false,
+  devMode = false
 ): {
   fixture: ComponentFixture<GraphRendererComponent>;
   refresh: Mock;
@@ -84,8 +84,7 @@ function render(
 
   const fixture = TestBed.createComponent(GraphRendererComponent);
   fixture.componentRef.setInput('graphRoot', DummyRoot);
-  (fixture.componentInstance as unknown as { catalogService: unknown }).catalogService =
-    catalogStub;
+  (fixture.componentInstance as unknown as { catalogService: unknown }).catalogService = catalogStub;
   fixture.detectChanges();
   return { fixture, refresh };
 }
@@ -104,15 +103,11 @@ describe('GraphRendererComponent — palette failure surface (G3-26/G3-27)', () 
     const failure = signal<GraphNodeCatalogFailure | null>(null);
     const { fixture } = render(status, failure);
 
-    const el = fixture.nativeElement.querySelector(
-      '.graph-renderer__palette-status',
-    ) as HTMLElement;
+    const el = fixture.nativeElement.querySelector('.graph-renderer__palette-status') as HTMLElement;
 
     expect(el.getAttribute('data-catalog-status')).toBe('loading');
     expect(el.textContent).toContain('Loading the node catalogue');
-    expect(
-      fixture.nativeElement.querySelector('.graph-renderer__palette-retry'),
-    ).toBeNull();
+    expect(fixture.nativeElement.querySelector('.graph-renderer__palette-retry')).toBeNull();
   });
 
   it('distinguishes backend-down from malformed-response in the degraded status', () => {
@@ -123,8 +118,7 @@ describe('GraphRendererComponent — palette failure surface (G3-26/G3-27)', () 
     });
     const { fixture } = render(status, failure);
 
-    const el = (): HTMLElement =>
-      fixture.nativeElement.querySelector('.graph-renderer__palette-status') as HTMLElement;
+    const el = (): HTMLElement => fixture.nativeElement.querySelector('.graph-renderer__palette-status') as HTMLElement;
 
     expect(el().getAttribute('data-catalog-status')).toBe('degraded');
     expect(el().textContent).toContain('backend is unavailable');
@@ -144,12 +138,8 @@ describe('GraphRendererComponent — palette failure surface (G3-26/G3-27)', () 
     });
     const { fixture, refresh } = render(status, failure);
 
-    const el = fixture.nativeElement.querySelector(
-      '.graph-renderer__palette-status',
-    ) as HTMLElement;
-    const retry = fixture.nativeElement.querySelector(
-      '.graph-renderer__palette-retry',
-    ) as HTMLButtonElement;
+    const el = fixture.nativeElement.querySelector('.graph-renderer__palette-status') as HTMLElement;
+    const retry = fixture.nativeElement.querySelector('.graph-renderer__palette-retry') as HTMLButtonElement;
 
     expect(el.getAttribute('data-catalog-status')).toBe('failed');
     expect(el.textContent).toContain('expected a manifest array');
@@ -164,9 +154,7 @@ describe('GraphRendererComponent — palette failure surface (G3-26/G3-27)', () 
     const failure = signal<GraphNodeCatalogFailure | null>(null);
     const { fixture } = render(status, failure);
 
-    expect(
-      fixture.nativeElement.querySelector('.graph-renderer__palette-empty'),
-    ).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.graph-renderer__palette-empty')).not.toBeNull();
   });
 
   it('hides the raw snapshot chrome when the dev flag is off (G3-36)', () => {
@@ -175,9 +163,7 @@ describe('GraphRendererComponent — palette failure surface (G3-26/G3-27)', () 
 
     const { fixture } = render(status, failure, false);
 
-    expect(
-      fixture.nativeElement.querySelector('.graph-renderer__snapshot-text'),
-    ).toBeNull();
+    expect(fixture.nativeElement.querySelector('.graph-renderer__snapshot-text')).toBeNull();
   });
 
   it('renders the raw snapshot chrome when the dev flag is on (G3-36)', () => {
@@ -186,8 +172,6 @@ describe('GraphRendererComponent — palette failure surface (G3-26/G3-27)', () 
 
     const { fixture } = render(status, failure, true);
 
-    expect(
-      fixture.nativeElement.querySelector('.graph-renderer__snapshot-text'),
-    ).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.graph-renderer__snapshot-text')).not.toBeNull();
   });
 });

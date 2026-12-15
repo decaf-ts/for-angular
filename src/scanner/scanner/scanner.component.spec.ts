@@ -202,11 +202,19 @@ describe('DcfScannerComponent', () => {
         const caller = frames[frames.findIndex((frame) => frame.includes('@vitest/spy')) + 1] ?? '';
         if (/src\/scanner\/scanner\/scanner\.(component|helpers)\.ts/.test(caller)) own.push(caller);
       };
-      vi.spyOn(globalThis, 'setTimeout').mockImplementation(((handler: TimerHandler, ms?: number, ...args: unknown[]) => {
+      vi.spyOn(globalThis, 'setTimeout').mockImplementation(((
+        handler: TimerHandler,
+        ms?: number,
+        ...args: unknown[]
+      ) => {
         track(new Error().stack);
         return realTimeout(handler as () => void, ms, ...args);
       }) as typeof setTimeout);
-      vi.spyOn(globalThis, 'setInterval').mockImplementation(((handler: TimerHandler, ms?: number, ...args: unknown[]) => {
+      vi.spyOn(globalThis, 'setInterval').mockImplementation(((
+        handler: TimerHandler,
+        ms?: number,
+        ...args: unknown[]
+      ) => {
         track(new Error().stack);
         return realInterval(handler as () => void, ms, ...args);
       }) as typeof setInterval);

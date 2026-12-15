@@ -24,1260 +24,1181 @@ import type { GraphNodeManifest, GraphPortManifest } from '@decaf-ts/as-graph/sh
 /** Serialized built-in node manifests, kind-sorted; mirrors the canonical `@node` display values. */
 export const GRAPH_BUILT_IN_NODE_MANIFEST_SNAPSHOT: GraphNodeManifest[] = [
   {
-    "kind": "core.agent",
-    "display": {
-      "name": "Agent",
-      "description": "AI agent that orchestrates a model, memory, and workspace to complete a task.",
-      "category": "Agent",
-      "labels": [
-        "agent",
-        "ai",
-        "orchestrator"
-      ],
-      "icon": {
-        "type": "catalogue",
-        "name": "ti-robot"
+    kind: 'core.agent',
+    display: {
+      name: 'Agent',
+      description: 'AI agent that orchestrates a model, memory, and workspace to complete a task.',
+      category: 'Agent',
+      labels: ['agent', 'ai', 'orchestrator'],
+      icon: {
+        type: 'catalogue',
+        name: 'ti-robot',
       },
-      "width": 140,
-      "height": 120
+      width: 140,
+      height: 120,
     },
-    "inputs": [
+    inputs: [
       {
-        "id": "prompt",
-        "label": "Prompt",
-        "direction": "input",
-        "schema": {
-          "type": "model",
-          "name": "String"
+        id: 'prompt',
+        label: 'Prompt',
+        direction: 'input',
+        schema: {
+          type: 'model',
+          name: 'String',
         },
-        "required": true,
-        "handle": "prompt"
-      }
+        required: true,
+        handle: 'prompt',
+      },
     ],
-    "outputs": [
+    outputs: [
       {
-        "id": "response",
-        "label": "Response",
-        "direction": "output",
-        "schema": {
-          "type": "model",
-          "name": "String"
+        id: 'response',
+        label: 'Response',
+        direction: 'output',
+        schema: {
+          type: 'model',
+          name: 'String',
         },
-        "required": true,
-        "handle": "response"
+        required: true,
+        handle: 'response',
       },
       {
-        "id": "actions",
-        "label": "Actions",
-        "direction": "output",
-        "schema": {
-          "type": "model",
-          "name": "Array"
+        id: 'actions',
+        label: 'Actions',
+        direction: 'output',
+        schema: {
+          type: 'model',
+          name: 'Array',
         },
-        "required": true,
-        "handle": "actions"
-      }
+        required: true,
+        handle: 'actions',
+      },
     ],
-    "parameters": [
+    parameters: [
       {
-        "type": "object",
-        "id": "prompt",
-        "label": "Prompt",
-        "required": true,
-        "placeholder": "Enter task prompt. Supports placeholders like {{ $input.brief }} or {{ $node[\"Research\"].output.summary }}"
-      }
+        type: 'object',
+        id: 'prompt',
+        label: 'Prompt',
+        required: true,
+        placeholder:
+          'Enter task prompt. Supports placeholders like {{ $input.brief }} or {{ $node["Research"].output.summary }}',
+      },
     ],
-    "connections": [
+    connections: [
       {
-        "id": "model",
-        "label": "model",
-        "direction": "connection",
-        "schema": {
-          "type": "object",
-          "properties": {}
+        id: 'model',
+        label: 'model',
+        direction: 'connection',
+        schema: {
+          type: 'object',
+          properties: {},
         },
-        "category": "model",
-        "handle": "model"
+        category: 'model',
+        handle: 'model',
       },
       {
-        "id": "memory",
-        "label": "memory",
-        "direction": "connection",
-        "schema": {
-          "type": "object",
-          "properties": {}
+        id: 'memory',
+        label: 'memory',
+        direction: 'connection',
+        schema: {
+          type: 'object',
+          properties: {},
         },
-        "category": "memory",
-        "handle": "memory"
+        category: 'memory',
+        handle: 'memory',
       },
       {
-        "id": "workspace",
-        "label": "workspace",
-        "direction": "connection",
-        "schema": {
-          "type": "object",
-          "properties": {}
+        id: 'workspace',
+        label: 'workspace',
+        direction: 'connection',
+        schema: {
+          type: 'object',
+          properties: {},
         },
-        "category": "workspace",
-        "handle": "workspace"
-      }
-    ]
+        category: 'workspace',
+        handle: 'workspace',
+      },
+    ],
   },
   {
-    "kind": "core.flow.break",
-    "display": {
-      "name": "Break",
-      "description": "Breaks out of the enclosing loop. The loop terminates early and returns the results collected so far.",
-      "category": "Flow Control",
-      "labels": [
-        "flow",
-        "break",
-        "loop",
-        "control"
-      ],
-      "icon": {
-        "type": "catalogue",
-        "name": "ti-arrows-split-2"
+    kind: 'core.flow.break',
+    display: {
+      name: 'Break',
+      description:
+        'Breaks out of the enclosing loop. The loop terminates early and returns the results collected so far.',
+      category: 'Flow Control',
+      labels: ['flow', 'break', 'loop', 'control'],
+      icon: {
+        type: 'catalogue',
+        name: 'ti-arrows-split-2',
       },
-      "color": "#f59e0b",
-      "width": 96,
-      "height": 96
+      color: '#f59e0b',
+      width: 96,
+      height: 96,
     },
-    "inputs": [
+    inputs: [
       {
-        "id": "value",
-        "label": "Value",
-        "direction": "input",
-        "schema": {
-          "type": "object",
-          "properties": {}
+        id: 'value',
+        label: 'Value',
+        direction: 'input',
+        schema: {
+          type: 'object',
+          properties: {},
         },
-        "required": true,
-        "handle": "value"
-      }
+        required: true,
+        handle: 'value',
+      },
     ],
-    "outputs": [
+    outputs: [
       {
-        "id": "broken",
-        "label": "broken",
-        "direction": "output",
-        "schema": {
-          "type": "object",
-          "properties": {}
+        id: 'broken',
+        label: 'broken',
+        direction: 'output',
+        schema: {
+          type: 'object',
+          properties: {},
         },
-        "required": true,
-        "handle": "broken"
-      }
+        required: true,
+        handle: 'broken',
+      },
     ],
-    "parameters": [
+    parameters: [
       {
-        "type": "object",
-        "id": "value",
-        "label": "Value",
-        "required": true,
-        "placeholder": "Value to forward (collected as the last partial result)"
-      }
-    ]
+        type: 'object',
+        id: 'value',
+        label: 'Value',
+        required: true,
+        placeholder: 'Value to forward (collected as the last partial result)',
+      },
+    ],
   },
   {
-    "kind": "core.flow.delay",
-    "display": {
-      "name": "Delay",
-      "description": "Pauses execution for the configured duration (in milliseconds), then forwards the input unchanged.",
-      "category": "Utility",
-      "labels": [
-        "flow",
-        "delay",
-        "wait"
-      ],
-      "icon": {
-        "type": "catalogue",
-        "name": "ti-tool"
+    kind: 'core.flow.delay',
+    display: {
+      name: 'Delay',
+      description: 'Pauses execution for the configured duration (in milliseconds), then forwards the input unchanged.',
+      category: 'Utility',
+      labels: ['flow', 'delay', 'wait'],
+      icon: {
+        type: 'catalogue',
+        name: 'ti-tool',
       },
-      "color": "#0d9488",
-      "width": 96,
-      "height": 96
+      color: '#0d9488',
+      width: 96,
+      height: 96,
     },
-    "inputs": [
+    inputs: [
       {
-        "id": "value",
-        "label": "Input value",
-        "direction": "input",
-        "schema": {
-          "type": "object",
-          "properties": {}
+        id: 'value',
+        label: 'Input value',
+        direction: 'input',
+        schema: {
+          type: 'object',
+          properties: {},
         },
-        "required": true,
-        "handle": "value"
-      }
+        required: true,
+        handle: 'value',
+      },
     ],
-    "outputs": [
+    outputs: [
       {
-        "id": "valueOut",
-        "label": "Output value",
-        "direction": "output",
-        "schema": {
-          "type": "object",
-          "properties": {}
+        id: 'valueOut',
+        label: 'Output value',
+        direction: 'output',
+        schema: {
+          type: 'object',
+          properties: {},
         },
-        "required": true,
-        "handle": "value"
-      }
+        required: true,
+        handle: 'value',
+      },
     ],
-    "parameters": [
+    parameters: [
       {
-        "type": "object",
-        "id": "value",
-        "label": "Input value",
-        "required": true,
-        "placeholder": "Value to forward after delay"
-      }
-    ]
+        type: 'object',
+        id: 'value',
+        label: 'Input value',
+        required: true,
+        placeholder: 'Value to forward after delay',
+      },
+    ],
   },
   {
-    "kind": "core.flow.errorBoundary",
-    "display": {
-      "name": "Error boundary",
-      "description": "Wraps the input in a try/catch/finally. Emits the result on success, or the error on failure.",
-      "category": "Flow Control",
-      "labels": [
-        "flow",
-        "error",
-        "try-catch"
-      ],
-      "icon": {
-        "type": "catalogue",
-        "name": "ti-arrows-split-2"
+    kind: 'core.flow.errorBoundary',
+    display: {
+      name: 'Error boundary',
+      description: 'Wraps the input in a try/catch/finally. Emits the result on success, or the error on failure.',
+      category: 'Flow Control',
+      labels: ['flow', 'error', 'try-catch'],
+      icon: {
+        type: 'catalogue',
+        name: 'ti-arrows-split-2',
       },
-      "color": "#f59e0b",
-      "width": 96,
-      "height": 96
+      color: '#f59e0b',
+      width: 96,
+      height: 96,
     },
-    "inputs": [
+    inputs: [
       {
-        "id": "value",
-        "label": "Input value",
-        "direction": "input",
-        "schema": {
-          "type": "object",
-          "properties": {}
+        id: 'value',
+        label: 'Input value',
+        direction: 'input',
+        schema: {
+          type: 'object',
+          properties: {},
         },
-        "required": true,
-        "handle": "value"
-      }
+        required: true,
+        handle: 'value',
+      },
     ],
-    "outputs": [
+    outputs: [
       {
-        "id": "result",
-        "label": "Result",
-        "direction": "output",
-        "schema": {
-          "type": "object",
-          "properties": {}
+        id: 'result',
+        label: 'Result',
+        direction: 'output',
+        schema: {
+          type: 'object',
+          properties: {},
         },
-        "required": true,
-        "handle": "result"
+        required: true,
+        handle: 'result',
       },
       {
-        "id": "error",
-        "label": "Error",
-        "direction": "output",
-        "schema": {
-          "type": "object",
-          "properties": {}
+        id: 'error',
+        label: 'Error',
+        direction: 'output',
+        schema: {
+          type: 'object',
+          properties: {},
         },
-        "required": true,
-        "handle": "error"
-      }
+        required: true,
+        handle: 'error',
+      },
     ],
-    "parameters": [
+    parameters: [
       {
-        "type": "object",
-        "id": "value",
-        "label": "Input value",
-        "required": true,
-        "placeholder": "Value to guard"
-      }
-    ]
+        type: 'object',
+        id: 'value',
+        label: 'Input value',
+        required: true,
+        placeholder: 'Value to guard',
+      },
+    ],
   },
   {
-    "kind": "core.flow.humanApproval",
-    "display": {
-      "name": "Human approval",
-      "description": "Suspends execution until a human approves or rejects. Emits the approved value or a rejection.",
-      "category": "Flow Control",
-      "labels": [
-        "flow",
-        "approval",
-        "suspend"
-      ],
-      "icon": {
-        "type": "catalogue",
-        "name": "ti-arrows-split-2"
+    kind: 'core.flow.humanApproval',
+    display: {
+      name: 'Human approval',
+      description: 'Suspends execution until a human approves or rejects. Emits the approved value or a rejection.',
+      category: 'Flow Control',
+      labels: ['flow', 'approval', 'suspend'],
+      icon: {
+        type: 'catalogue',
+        name: 'ti-arrows-split-2',
       },
-      "color": "#f59e0b",
-      "width": 96,
-      "height": 96
+      color: '#f59e0b',
+      width: 96,
+      height: 96,
     },
-    "inputs": [
+    inputs: [
       {
-        "id": "value",
-        "label": "Input value",
-        "direction": "input",
-        "schema": {
-          "type": "object",
-          "properties": {}
+        id: 'value',
+        label: 'Input value',
+        direction: 'input',
+        schema: {
+          type: 'object',
+          properties: {},
         },
-        "required": true,
-        "handle": "value"
-      }
+        required: true,
+        handle: 'value',
+      },
     ],
-    "outputs": [
+    outputs: [
       {
-        "id": "approved",
-        "label": "Approved",
-        "direction": "output",
-        "schema": {
-          "type": "object",
-          "properties": {}
+        id: 'approved',
+        label: 'Approved',
+        direction: 'output',
+        schema: {
+          type: 'object',
+          properties: {},
         },
-        "required": true,
-        "handle": "approved"
+        required: true,
+        handle: 'approved',
       },
       {
-        "id": "rejected",
-        "label": "Rejected",
-        "direction": "output",
-        "schema": {
-          "type": "object",
-          "properties": {}
+        id: 'rejected',
+        label: 'Rejected',
+        direction: 'output',
+        schema: {
+          type: 'object',
+          properties: {},
         },
-        "required": true,
-        "handle": "rejected"
-      }
+        required: true,
+        handle: 'rejected',
+      },
     ],
-    "parameters": [
+    parameters: [
       {
-        "type": "object",
-        "id": "value",
-        "label": "Input value",
-        "required": true,
-        "placeholder": "Value pending approval"
-      }
-    ]
+        type: 'object',
+        id: 'value',
+        label: 'Input value',
+        required: true,
+        placeholder: 'Value pending approval',
+      },
+    ],
   },
   {
-    "kind": "core.flow.if",
-    "display": {
-      "name": "If",
-      "description": "Conditional branch. Evaluates the configured condition and routes the input to the matching output.",
-      "category": "Flow Control",
-      "labels": [
-        "flow",
-        "conditional",
-        "branch"
-      ],
-      "icon": {
-        "type": "catalogue",
-        "name": "ti-arrows-split-2"
+    kind: 'core.flow.if',
+    display: {
+      name: 'If',
+      description:
+        'Conditional branch. Evaluates the configured condition and routes the input to the matching output.',
+      category: 'Flow Control',
+      labels: ['flow', 'conditional', 'branch'],
+      icon: {
+        type: 'catalogue',
+        name: 'ti-arrows-split-2',
       },
-      "color": "#f59e0b",
-      "width": 96,
-      "height": 96
+      color: '#f59e0b',
+      width: 96,
+      height: 96,
     },
-    "inputs": [
+    inputs: [
       {
-        "id": "value",
-        "label": "Input value",
-        "direction": "input",
-        "schema": {
-          "type": "object",
-          "properties": {}
+        id: 'value',
+        label: 'Input value',
+        direction: 'input',
+        schema: {
+          type: 'object',
+          properties: {},
         },
-        "required": true,
-        "handle": "value"
-      }
+        required: true,
+        handle: 'value',
+      },
     ],
-    "outputs": [
+    outputs: [
       {
-        "id": "then",
-        "label": "Then",
-        "direction": "output",
-        "schema": {
-          "type": "object",
-          "properties": {}
+        id: 'then',
+        label: 'Then',
+        direction: 'output',
+        schema: {
+          type: 'object',
+          properties: {},
         },
-        "required": true,
-        "handle": "then"
+        required: true,
+        handle: 'then',
       },
       {
-        "id": "else",
-        "label": "Else",
-        "direction": "output",
-        "schema": {
-          "type": "object",
-          "properties": {}
+        id: 'else',
+        label: 'Else',
+        direction: 'output',
+        schema: {
+          type: 'object',
+          properties: {},
         },
-        "required": true,
-        "handle": "else"
-      }
+        required: true,
+        handle: 'else',
+      },
     ],
-    "parameters": [
+    parameters: [
       {
-        "type": "object",
-        "id": "value",
-        "label": "Input value",
-        "required": true,
-        "placeholder": "Value to evaluate"
-      }
-    ]
+        type: 'object',
+        id: 'value',
+        label: 'Input value',
+        required: true,
+        placeholder: 'Value to evaluate',
+      },
+    ],
   },
   {
-    "kind": "core.flow.log",
-    "display": {
-      "name": "Log",
-      "description": "Logs the input value to the execution logger and forwards it unchanged.",
-      "category": "Utility",
-      "labels": [
-        "flow",
-        "log",
-        "debug",
-        "utility"
-      ],
-      "icon": {
-        "type": "catalogue",
-        "name": "ti-terminal"
+    kind: 'core.flow.log',
+    display: {
+      name: 'Log',
+      description: 'Logs the input value to the execution logger and forwards it unchanged.',
+      category: 'Utility',
+      labels: ['flow', 'log', 'debug', 'utility'],
+      icon: {
+        type: 'catalogue',
+        name: 'ti-terminal',
       },
-      "color": "#0d9488",
-      "width": 96,
-      "height": 96
+      color: '#0d9488',
+      width: 96,
+      height: 96,
     },
-    "inputs": [
+    inputs: [
       {
-        "id": "value",
-        "label": "Input value",
-        "direction": "input",
-        "schema": {
-          "type": "object",
-          "properties": {}
+        id: 'value',
+        label: 'Input value',
+        direction: 'input',
+        schema: {
+          type: 'object',
+          properties: {},
         },
-        "required": true,
-        "handle": "value"
-      }
+        required: true,
+        handle: 'value',
+      },
     ],
-    "outputs": [
+    outputs: [
       {
-        "id": "value",
-        "label": "Logged value",
-        "direction": "output",
-        "schema": {
-          "type": "object",
-          "properties": {}
+        id: 'value',
+        label: 'Logged value',
+        direction: 'output',
+        schema: {
+          type: 'object',
+          properties: {},
         },
-        "required": true,
-        "handle": "value"
-      }
+        required: true,
+        handle: 'value',
+      },
     ],
-    "parameters": [
+    parameters: [
       {
-        "type": "object",
-        "id": "value",
-        "label": "Input value",
-        "required": true,
-        "placeholder": "Value to log"
-      }
-    ]
+        type: 'object',
+        id: 'value',
+        label: 'Input value',
+        required: true,
+        placeholder: 'Value to log',
+      },
+    ],
   },
   {
-    "kind": "core.flow.switch",
-    "display": {
-      "name": "Switch",
-      "description": "Multi-branch switch. Routes the input to the first matching case output, or the default output.",
-      "category": "Flow Control",
-      "labels": [
-        "flow",
-        "switch",
-        "multi-branch"
-      ],
-      "icon": {
-        "type": "catalogue",
-        "name": "ti-arrows-split-2"
+    kind: 'core.flow.switch',
+    display: {
+      name: 'Switch',
+      description: 'Multi-branch switch. Routes the input to the first matching case output, or the default output.',
+      category: 'Flow Control',
+      labels: ['flow', 'switch', 'multi-branch'],
+      icon: {
+        type: 'catalogue',
+        name: 'ti-arrows-split-2',
       },
-      "color": "#f59e0b",
-      "width": 120,
-      "height": 140,
-      "sizeRules": [
+      color: '#f59e0b',
+      width: 120,
+      height: 140,
+      sizeRules: [
         {
-          "type": "parameterCount",
-          "parameter": "cases",
-          "dimension": "height",
-          "perItem": 24
-        }
-      ]
-    },
-    "inputs": [
-      {
-        "id": "value",
-        "label": "Input value",
-        "direction": "input",
-        "schema": {
-          "type": "object",
-          "properties": {}
+          type: 'parameterCount',
+          parameter: 'cases',
+          dimension: 'height',
+          perItem: 24,
         },
-        "required": true,
-        "handle": "value"
-      }
-    ],
-    "outputs": [],
-    "parameters": [
+      ],
+    },
+    inputs: [
       {
-        "type": "object",
-        "id": "value",
-        "label": "Input value",
-        "required": true,
-        "placeholder": "Value to switch on"
+        id: 'value',
+        label: 'Input value',
+        direction: 'input',
+        schema: {
+          type: 'object',
+          properties: {},
+        },
+        required: true,
+        handle: 'value',
+      },
+    ],
+    outputs: [],
+    parameters: [
+      {
+        type: 'object',
+        id: 'value',
+        label: 'Input value',
+        required: true,
+        placeholder: 'Value to switch on',
       },
       {
-        "id": "cases",
-        "label": "Switch cases",
-        "type": "collection",
-        "itemIdPath": "outputPort",
-        "itemLabelPath": "label",
-        "itemParameters": [
+        id: 'cases',
+        label: 'Switch cases',
+        type: 'collection',
+        itemIdPath: 'outputPort',
+        itemLabelPath: 'label',
+        itemParameters: [
           {
-            "id": "outputPort",
-            "label": "Output port",
-            "type": "string",
-            "required": true
+            id: 'outputPort',
+            label: 'Output port',
+            type: 'string',
+            required: true,
           },
           {
-            "id": "label",
-            "label": "Case label",
-            "type": "string",
-            "required": true
+            id: 'label',
+            label: 'Case label',
+            type: 'string',
+            required: true,
           },
           {
-            "id": "mode",
-            "label": "Mode",
-            "type": "string",
-            "defaultValue": "graphical"
+            id: 'mode',
+            label: 'Mode',
+            type: 'string',
+            defaultValue: 'graphical',
           },
           {
-            "id": "value",
-            "label": "Value",
-            "type": "string"
+            id: 'value',
+            label: 'Value',
+            type: 'string',
           },
           {
-            "id": "code",
-            "label": "Code",
-            "type": "code"
+            id: 'code',
+            label: 'Code',
+            type: 'code',
           },
           {
-            "id": "left",
-            "label": "Left",
-            "type": "string"
+            id: 'left',
+            label: 'Left',
+            type: 'string',
           },
           {
-            "id": "operator",
-            "label": "Operator",
-            "type": "string"
+            id: 'operator',
+            label: 'Operator',
+            type: 'string',
           },
           {
-            "id": "right",
-            "label": "Right",
-            "type": "string"
-          }
+            id: 'right',
+            label: 'Right',
+            type: 'string',
+          },
         ],
-        "metadata": {
-          "decafGraph": "switch-cases"
-        }
+        metadata: {
+          decafGraph: 'switch-cases',
+        },
       },
       {
-        "type": "boolean",
-        "id": "hasDefault",
-        "label": "Has default",
-        "defaultValue": false
-      }
+        type: 'boolean',
+        id: 'hasDefault',
+        label: 'Has default',
+        defaultValue: false,
+      },
     ],
-    "dynamicPorts": [
+    dynamicPorts: [
       {
-        "type": "repeatFromParameter",
-        "parameter": "cases",
-        "itemIdPath": "outputPort",
-        "itemLabelPath": "label",
-        "direction": "output",
-        "portIdTemplate": "${id}",
-        "defaultPort": {
-          "id": "case",
-          "label": "Case",
-          "direction": "output",
-          "schema": {
-            "type": "any"
-          }
-        }
+        type: 'repeatFromParameter',
+        parameter: 'cases',
+        itemIdPath: 'outputPort',
+        itemLabelPath: 'label',
+        direction: 'output',
+        portIdTemplate: '${id}',
+        defaultPort: {
+          id: 'case',
+          label: 'Case',
+          direction: 'output',
+          schema: {
+            type: 'any',
+          },
+        },
       },
       {
-        "type": "togglePort",
-        "parameter": "hasDefault",
-        "equals": true,
-        "port": {
-          "id": "default",
-          "label": "Default",
-          "direction": "output",
-          "schema": {
-            "type": "any"
-          }
-        }
-      }
-    ]
+        type: 'togglePort',
+        parameter: 'hasDefault',
+        equals: true,
+        port: {
+          id: 'default',
+          label: 'Default',
+          direction: 'output',
+          schema: {
+            type: 'any',
+          },
+        },
+      },
+    ],
   },
   {
-    "kind": "core.loop.foreach",
-    "display": {
-      "name": "GraphForeachLoopNode",
-      "description": "Iterates over an array input and executes the body once per item (or per slice of items).",
-      "category": "Loop",
-      "labels": [
-        "loop",
-        "iteration",
-        "foreach"
-      ],
-      "icon": {
-        "type": "catalogue",
-        "name": "ti-repeat"
+    kind: 'core.loop.foreach',
+    display: {
+      name: 'GraphForeachLoopNode',
+      description: 'Iterates over an array input and executes the body once per item (or per slice of items).',
+      category: 'Loop',
+      labels: ['loop', 'iteration', 'foreach'],
+      icon: {
+        type: 'catalogue',
+        name: 'ti-repeat',
       },
-      "color": "#eab308",
-      "width": 120,
-      "height": 140
+      color: '#eab308',
+      width: 120,
+      height: 140,
     },
-    "inputs": [
+    inputs: [
       {
-        "id": "items",
-        "label": "Items",
-        "direction": "input",
-        "schema": {
-          "type": "model",
-          "name": "Array"
+        id: 'items',
+        label: 'Items',
+        direction: 'input',
+        schema: {
+          type: 'model',
+          name: 'Array',
         },
-        "required": true,
-        "handle": "items"
+        required: true,
+        handle: 'items',
       },
       {
-        "id": "slice",
-        "label": "Slice size",
-        "direction": "input",
-        "schema": {
-          "type": "model",
-          "name": "Number"
+        id: 'slice',
+        label: 'Slice size',
+        direction: 'input',
+        schema: {
+          type: 'model',
+          name: 'Number',
         },
-        "required": true,
-        "handle": "slice"
-      }
+        required: true,
+        handle: 'slice',
+      },
     ],
-    "outputs": [
+    outputs: [
       {
-        "id": "item",
-        "label": "item",
-        "direction": "output",
-        "schema": {
-          "type": "object",
-          "properties": {}
+        id: 'item',
+        label: 'item',
+        direction: 'output',
+        schema: {
+          type: 'object',
+          properties: {},
         },
-        "required": true,
-        "handle": "item"
+        required: true,
+        handle: 'item',
       },
       {
-        "id": "completed",
-        "label": "completed",
-        "direction": "output",
-        "schema": {
-          "type": "model",
-          "name": "Array"
+        id: 'completed',
+        label: 'completed',
+        direction: 'output',
+        schema: {
+          type: 'model',
+          name: 'Array',
         },
-        "required": true,
-        "handle": "completed"
-      }
+        required: true,
+        handle: 'completed',
+      },
     ],
-    "parameters": [
+    parameters: [
       {
-        "type": "object",
-        "id": "items",
-        "label": "Items",
-        "required": true,
-        "placeholder": "Array to iterate over"
+        type: 'object',
+        id: 'items',
+        label: 'Items',
+        required: true,
+        placeholder: 'Array to iterate over',
       },
       {
-        "type": "object",
-        "id": "slice",
-        "label": "Slice size",
-        "required": true,
-        "placeholder": "Items per iteration (default 1)"
-      }
+        type: 'object',
+        id: 'slice',
+        label: 'Slice size',
+        required: true,
+        placeholder: 'Items per iteration (default 1)',
+      },
     ],
-    "connections": [
+    connections: [
       {
-        "id": "loop",
-        "label": "loop",
-        "direction": "connection",
-        "schema": {
-          "type": "object",
-          "properties": {}
+        id: 'loop',
+        label: 'loop',
+        direction: 'connection',
+        schema: {
+          type: 'object',
+          properties: {},
         },
-        "required": true,
-        "handle": "loop",
-        "connectionPolicy": {
-          "allowSelf": true,
-          "maxConnections": 1
-        }
-      }
-    ]
+        required: true,
+        handle: 'loop',
+        connectionPolicy: {
+          allowSelf: true,
+          maxConnections: 1,
+        },
+      },
+    ],
   },
   {
-    "kind": "core.loop.until",
-    "display": {
-      "name": "GraphUntilLoopNode",
-      "description": "Repeats the body until the condition is true (post-condition, runs at least once).",
-      "category": "Loop",
-      "labels": [
-        "loop",
-        "conditional",
-        "until"
-      ],
-      "icon": {
-        "type": "catalogue",
-        "name": "ti-repeat"
+    kind: 'core.loop.until',
+    display: {
+      name: 'GraphUntilLoopNode',
+      description: 'Repeats the body until the condition is true (post-condition, runs at least once).',
+      category: 'Loop',
+      labels: ['loop', 'conditional', 'until'],
+      icon: {
+        type: 'catalogue',
+        name: 'ti-repeat',
       },
-      "color": "#eab308",
-      "width": 96,
-      "height": 96
+      color: '#eab308',
+      width: 96,
+      height: 96,
     },
-    "inputs": [
+    inputs: [
       {
-        "id": "state",
-        "label": "State",
-        "direction": "input",
-        "schema": {
-          "type": "object",
-          "properties": {}
+        id: 'state',
+        label: 'State',
+        direction: 'input',
+        schema: {
+          type: 'object',
+          properties: {},
         },
-        "required": true,
-        "handle": "state"
-      }
+        required: true,
+        handle: 'state',
+      },
     ],
-    "outputs": [
+    outputs: [
       {
-        "id": "stateOut",
-        "label": "Final state",
-        "direction": "output",
-        "schema": {
-          "type": "object",
-          "properties": {}
+        id: 'stateOut',
+        label: 'Final state',
+        direction: 'output',
+        schema: {
+          type: 'object',
+          properties: {},
         },
-        "required": true,
-        "handle": "state"
-      }
+        required: true,
+        handle: 'state',
+      },
     ],
-    "parameters": [
+    parameters: [
       {
-        "type": "object",
-        "id": "state",
-        "label": "State",
-        "required": true,
-        "placeholder": "Initial state"
-      }
-    ]
+        type: 'object',
+        id: 'state',
+        label: 'State',
+        required: true,
+        placeholder: 'Initial state',
+      },
+    ],
   },
   {
-    "kind": "core.loop.while",
-    "display": {
-      "name": "GraphWhileLoopNode",
-      "description": "Repeats the body while the condition is true (pre-condition).",
-      "category": "Loop",
-      "labels": [
-        "loop",
-        "conditional",
-        "while"
-      ],
-      "icon": {
-        "type": "catalogue",
-        "name": "ti-repeat"
+    kind: 'core.loop.while',
+    display: {
+      name: 'GraphWhileLoopNode',
+      description: 'Repeats the body while the condition is true (pre-condition).',
+      category: 'Loop',
+      labels: ['loop', 'conditional', 'while'],
+      icon: {
+        type: 'catalogue',
+        name: 'ti-repeat',
       },
-      "color": "#eab308",
-      "width": 96,
-      "height": 96
+      color: '#eab308',
+      width: 96,
+      height: 96,
     },
-    "inputs": [
+    inputs: [
       {
-        "id": "state",
-        "label": "State",
-        "direction": "input",
-        "schema": {
-          "type": "object",
-          "properties": {}
+        id: 'state',
+        label: 'State',
+        direction: 'input',
+        schema: {
+          type: 'object',
+          properties: {},
         },
-        "required": true,
-        "handle": "state"
-      }
+        required: true,
+        handle: 'state',
+      },
     ],
-    "outputs": [
+    outputs: [
       {
-        "id": "stateOut",
-        "label": "Final state",
-        "direction": "output",
-        "schema": {
-          "type": "object",
-          "properties": {}
+        id: 'stateOut',
+        label: 'Final state',
+        direction: 'output',
+        schema: {
+          type: 'object',
+          properties: {},
         },
-        "required": true,
-        "handle": "state"
-      }
+        required: true,
+        handle: 'state',
+      },
     ],
-    "parameters": [
+    parameters: [
       {
-        "type": "object",
-        "id": "state",
-        "label": "State",
-        "required": true,
-        "placeholder": "Initial state"
-      }
-    ]
+        type: 'object',
+        id: 'state',
+        label: 'State',
+        required: true,
+        placeholder: 'Initial state',
+      },
+    ],
   },
   {
-    "kind": "core.trigger.chat",
-    "display": {
-      "name": "Chat trigger",
-      "description": "Starts the workflow when a chat message is received. Emits message, sessionId, and userId.",
-      "category": "Trigger",
-      "labels": [
-        "trigger",
-        "chat",
-        "entrypoint"
-      ],
-      "icon": {
-        "type": "catalogue",
-        "name": "ti-bolt"
+    kind: 'core.trigger.chat',
+    display: {
+      name: 'Chat trigger',
+      description: 'Starts the workflow when a chat message is received. Emits message, sessionId, and userId.',
+      category: 'Trigger',
+      labels: ['trigger', 'chat', 'entrypoint'],
+      icon: {
+        type: 'catalogue',
+        name: 'ti-bolt',
       },
-      "color": "#3b82f6",
-      "width": 96,
-      "height": 96
+      color: '#3b82f6',
+      width: 96,
+      height: 96,
     },
-    "inputs": [],
-    "outputs": [
+    inputs: [],
+    outputs: [
       {
-        "id": "message",
-        "label": "Message",
-        "direction": "output",
-        "schema": {
-          "type": "model",
-          "name": "String"
+        id: 'message',
+        label: 'Message',
+        direction: 'output',
+        schema: {
+          type: 'model',
+          name: 'String',
         },
-        "required": true,
-        "handle": "message"
+        required: true,
+        handle: 'message',
       },
       {
-        "id": "sessionId",
-        "label": "Session ID",
-        "direction": "output",
-        "schema": {
-          "type": "model",
-          "name": "String"
+        id: 'sessionId',
+        label: 'Session ID',
+        direction: 'output',
+        schema: {
+          type: 'model',
+          name: 'String',
         },
-        "required": true,
-        "handle": "sessionId"
+        required: true,
+        handle: 'sessionId',
       },
       {
-        "id": "userId",
-        "label": "User ID",
-        "direction": "output",
-        "schema": {
-          "type": "model",
-          "name": "String"
+        id: 'userId',
+        label: 'User ID',
+        direction: 'output',
+        schema: {
+          type: 'model',
+          name: 'String',
         },
-        "required": true,
-        "handle": "userId"
-      }
+        required: true,
+        handle: 'userId',
+      },
     ],
-    "parameters": []
+    parameters: [],
   },
   {
-    "kind": "core.trigger.event",
-    "display": {
-      "name": "Event trigger",
-      "description": "Starts the workflow when an event is published on the configured internal event bus topic.",
-      "category": "Trigger",
-      "labels": [
-        "trigger",
-        "event",
-        "bus"
-      ],
-      "icon": {
-        "type": "catalogue",
-        "name": "ti-bolt"
+    kind: 'core.trigger.event',
+    display: {
+      name: 'Event trigger',
+      description: 'Starts the workflow when an event is published on the configured internal event bus topic.',
+      category: 'Trigger',
+      labels: ['trigger', 'event', 'bus'],
+      icon: {
+        type: 'catalogue',
+        name: 'ti-bolt',
       },
-      "color": "#3b82f6",
-      "width": 96,
-      "height": 96
+      color: '#3b82f6',
+      width: 96,
+      height: 96,
     },
-    "inputs": [],
-    "outputs": [
+    inputs: [],
+    outputs: [
       {
-        "id": "payload",
-        "label": "Event payload",
-        "direction": "output",
-        "schema": {
-          "type": "object",
-          "properties": {}
+        id: 'payload',
+        label: 'Event payload',
+        direction: 'output',
+        schema: {
+          type: 'object',
+          properties: {},
         },
-        "required": true,
-        "handle": "payload"
-      }
+        required: true,
+        handle: 'payload',
+      },
     ],
-    "parameters": []
+    parameters: [],
   },
   {
-    "kind": "core.trigger.form",
-    "display": {
-      "name": "Form trigger",
-      "description": "Starts the workflow when a generated form is submitted. Field definitions drive the form schema.",
-      "category": "Trigger",
-      "labels": [
-        "trigger",
-        "form",
-        "public"
-      ],
-      "icon": {
-        "type": "catalogue",
-        "name": "ti-bolt"
+    kind: 'core.trigger.form',
+    display: {
+      name: 'Form trigger',
+      description: 'Starts the workflow when a generated form is submitted. Field definitions drive the form schema.',
+      category: 'Trigger',
+      labels: ['trigger', 'form', 'public'],
+      icon: {
+        type: 'catalogue',
+        name: 'ti-bolt',
       },
-      "color": "#3b82f6",
-      "width": 96,
-      "height": 96
+      color: '#3b82f6',
+      width: 96,
+      height: 96,
     },
-    "inputs": [],
-    "outputs": [
+    inputs: [],
+    outputs: [
       {
-        "id": "payload",
-        "label": "Form submission",
-        "direction": "output",
-        "schema": {
-          "type": "object",
-          "properties": {}
+        id: 'payload',
+        label: 'Form submission',
+        direction: 'output',
+        schema: {
+          type: 'object',
+          properties: {},
         },
-        "required": true,
-        "handle": "payload"
-      }
+        required: true,
+        handle: 'payload',
+      },
     ],
-    "parameters": []
+    parameters: [],
   },
   {
-    "kind": "core.trigger.manual",
-    "display": {
-      "name": "Manual trigger",
-      "description": "Starts the workflow when the user clicks Run. The input form is generated from the trigger's input schema.",
-      "category": "Trigger",
-      "labels": [
-        "trigger",
-        "manual",
-        "entrypoint"
-      ],
-      "icon": {
-        "type": "catalogue",
-        "name": "ti-bolt"
+    kind: 'core.trigger.manual',
+    display: {
+      name: 'Manual trigger',
+      description:
+        "Starts the workflow when the user clicks Run. The input form is generated from the trigger's input schema.",
+      category: 'Trigger',
+      labels: ['trigger', 'manual', 'entrypoint'],
+      icon: {
+        type: 'catalogue',
+        name: 'ti-bolt',
       },
-      "color": "#3b82f6",
-      "width": 96,
-      "height": 96
+      color: '#3b82f6',
+      width: 96,
+      height: 96,
     },
-    "inputs": [],
-    "outputs": [
+    inputs: [],
+    outputs: [
       {
-        "id": "payload",
-        "label": "Trigger payload",
-        "direction": "output",
-        "schema": {
-          "type": "object",
-          "properties": {}
+        id: 'payload',
+        label: 'Trigger payload',
+        direction: 'output',
+        schema: {
+          type: 'object',
+          properties: {},
         },
-        "required": true,
-        "handle": "payload"
-      }
+        required: true,
+        handle: 'payload',
+      },
     ],
-    "parameters": []
+    parameters: [],
   },
   {
-    "kind": "core.trigger.schedule",
-    "display": {
-      "name": "Schedule trigger",
-      "description": "Starts the workflow on a cron-like schedule with timezone support.",
-      "category": "Trigger",
-      "labels": [
-        "trigger",
-        "schedule",
-        "cron"
-      ],
-      "icon": {
-        "type": "catalogue",
-        "name": "ti-bolt"
+    kind: 'core.trigger.schedule',
+    display: {
+      name: 'Schedule trigger',
+      description: 'Starts the workflow on a cron-like schedule with timezone support.',
+      category: 'Trigger',
+      labels: ['trigger', 'schedule', 'cron'],
+      icon: {
+        type: 'catalogue',
+        name: 'ti-bolt',
       },
-      "color": "#3b82f6",
-      "width": 96,
-      "height": 96
+      color: '#3b82f6',
+      width: 96,
+      height: 96,
     },
-    "inputs": [],
-    "outputs": [
+    inputs: [],
+    outputs: [
       {
-        "id": "payload",
-        "label": "Scheduled payload",
-        "direction": "output",
-        "schema": {
-          "type": "object",
-          "properties": {}
+        id: 'payload',
+        label: 'Scheduled payload',
+        direction: 'output',
+        schema: {
+          type: 'object',
+          properties: {},
         },
-        "required": true,
-        "handle": "payload"
-      }
+        required: true,
+        handle: 'payload',
+      },
     ],
-    "parameters": []
+    parameters: [],
   },
   {
-    "kind": "core.trigger.webhook",
-    "display": {
-      "name": "Webhook trigger",
-      "description": "Starts the workflow when an HTTP request is received on the configured path and method.",
-      "category": "Trigger",
-      "labels": [
-        "trigger",
-        "webhook",
-        "http"
-      ],
-      "icon": {
-        "type": "catalogue",
-        "name": "ti-bolt"
+    kind: 'core.trigger.webhook',
+    display: {
+      name: 'Webhook trigger',
+      description: 'Starts the workflow when an HTTP request is received on the configured path and method.',
+      category: 'Trigger',
+      labels: ['trigger', 'webhook', 'http'],
+      icon: {
+        type: 'catalogue',
+        name: 'ti-bolt',
       },
-      "color": "#3b82f6",
-      "width": 96,
-      "height": 96
+      color: '#3b82f6',
+      width: 96,
+      height: 96,
     },
-    "inputs": [],
-    "outputs": [
+    inputs: [],
+    outputs: [
       {
-        "id": "payload",
-        "label": "Request payload",
-        "direction": "output",
-        "schema": {
-          "type": "object",
-          "properties": {}
+        id: 'payload',
+        label: 'Request payload',
+        direction: 'output',
+        schema: {
+          type: 'object',
+          properties: {},
         },
-        "required": true,
-        "handle": "payload"
-      }
+        required: true,
+        handle: 'payload',
+      },
     ],
-    "parameters": []
+    parameters: [],
   },
   {
-    "kind": "core.utility.code",
-    "display": {
-      "name": "Code",
-      "description": "Runs user-authored JS/TS in a restricted VM sandbox. Supports placeholder syntax for workflow data references.",
-      "category": "Utility",
-      "labels": [
-        "utility",
-        "code",
-        "sandbox",
-        "transform"
-      ],
-      "icon": {
-        "type": "catalogue",
-        "name": "ti-code"
+    kind: 'core.utility.code',
+    display: {
+      name: 'Code',
+      description:
+        'Runs user-authored JS/TS in a restricted VM sandbox. Supports placeholder syntax for workflow data references.',
+      category: 'Utility',
+      labels: ['utility', 'code', 'sandbox', 'transform'],
+      icon: {
+        type: 'catalogue',
+        name: 'ti-code',
       },
-      "color": "#0d9488",
-      "width": 96,
-      "height": 96
+      color: '#0d9488',
+      width: 96,
+      height: 96,
     },
-    "inputs": [
+    inputs: [
       {
-        "id": "code",
-        "label": "Code",
-        "direction": "input",
-        "schema": {
-          "type": "model",
-          "name": "String"
+        id: 'code',
+        label: 'Code',
+        direction: 'input',
+        schema: {
+          type: 'model',
+          name: 'String',
         },
-        "required": true,
-        "handle": "code",
+        required: true,
+        handle: 'code',
         // R2-3(4): the code input carries its `@uielement("code-editor", ...)`
         // decoration so the canvas adapter forwards it to the port field and the
         // IDE-like editor renders instead of a plain input. Serialized shape
         // mirrors `uielement()`: `{ tag, serialize, props: { ...props, name } }`.
-        "element": {
-          "tag": "code-editor",
-          "serialize": false,
-          "props": {
-            "label": "Code",
-            "placeholder": "// User-authored JS code",
-            "name": "code"
-          }
-        }
+        element: {
+          tag: 'code-editor',
+          serialize: false,
+          props: {
+            label: 'Code',
+            placeholder: '// User-authored JS code',
+            name: 'code',
+          },
+        },
       } as GraphPortManifest & { element: Record<string, unknown> },
       {
-        "id": "data",
-        "label": "data",
-        "direction": "input",
-        "schema": {
-          "type": "object",
-          "properties": {}
+        id: 'data',
+        label: 'data',
+        direction: 'input',
+        schema: {
+          type: 'object',
+          properties: {},
         },
-        "hidden": true,
-        "handle": "data"
-      }
+        hidden: true,
+        handle: 'data',
+      },
     ],
-    "outputs": [
+    outputs: [
       {
-        "id": "result",
-        "label": "result",
-        "direction": "output",
-        "schema": {
-          "type": "object",
-          "properties": {}
+        id: 'result',
+        label: 'result',
+        direction: 'output',
+        schema: {
+          type: 'object',
+          properties: {},
         },
-        "required": true,
-        "handle": "result"
-      }
+        required: true,
+        handle: 'result',
+      },
     ],
-    "parameters": [
+    parameters: [
       {
-        "type": "code",
-        "id": "code",
-        "label": "Code",
-        "required": true,
-        "placeholder": "// User-authored JS code",
-        "language": "javascript"
+        type: 'code',
+        id: 'code',
+        label: 'Code',
+        required: true,
+        placeholder: '// User-authored JS code',
+        language: 'javascript',
       },
       {
-        "type": "hidden",
-        "id": "data",
-        "label": "data",
-        "required": false
-      }
-    ]
+        type: 'hidden',
+        id: 'data',
+        label: 'data',
+        required: false,
+      },
+    ],
   },
   {
-    "kind": "core.utility.log",
-    "display": {
-      "name": "Utility Log",
-      "description": "Logs the input value to the run's ctx.logger at a configurable level and forwards it unchanged.",
-      "category": "Utility",
-      "labels": [
-        "utility",
-        "log",
-        "debug",
-        "observability"
-      ],
-      "icon": {
-        "type": "catalogue",
-        "name": "ti-tool"
+    kind: 'core.utility.log',
+    display: {
+      name: 'Utility Log',
+      description: "Logs the input value to the run's ctx.logger at a configurable level and forwards it unchanged.",
+      category: 'Utility',
+      labels: ['utility', 'log', 'debug', 'observability'],
+      icon: {
+        type: 'catalogue',
+        name: 'ti-tool',
       },
-      "color": "#0d9488",
-      "width": 96,
-      "height": 96
+      color: '#0d9488',
+      width: 96,
+      height: 96,
     },
-    "inputs": [
+    inputs: [
       {
-        "id": "value",
-        "label": "Input value",
-        "direction": "input",
-        "schema": {
-          "type": "object",
-          "properties": {}
+        id: 'value',
+        label: 'Input value',
+        direction: 'input',
+        schema: {
+          type: 'object',
+          properties: {},
         },
-        "required": true,
-        "handle": "value"
-      }
+        required: true,
+        handle: 'value',
+      },
     ],
-    "outputs": [
+    outputs: [
       {
-        "id": "value",
-        "label": "Logged value",
-        "direction": "output",
-        "schema": {
-          "type": "object",
-          "properties": {}
+        id: 'value',
+        label: 'Logged value',
+        direction: 'output',
+        schema: {
+          type: 'object',
+          properties: {},
         },
-        "required": true,
-        "handle": "value"
-      }
+        required: true,
+        handle: 'value',
+      },
     ],
-    "parameters": [
+    parameters: [
       {
-        "type": "object",
-        "id": "value",
-        "label": "Input value",
-        "required": true,
-        "placeholder": "Value to log"
+        type: 'object',
+        id: 'value',
+        label: 'Input value',
+        required: true,
+        placeholder: 'Value to log',
       },
       {
-        "type": "string",
-        "id": "level",
-        "label": "Log level",
-        "defaultValue": "info"
-      }
-    ]
+        type: 'string',
+        id: 'level',
+        label: 'Log level',
+        defaultValue: 'info',
+      },
+    ],
   },
   {
-    "kind": "core.utility.map",
-    "display": {
-      "name": "Map",
-      "description": "Transforms the current input into a new output object using the configured mapper.",
-      "category": "Utility",
-      "labels": [
-        "utility",
-        "map",
-        "transform"
-      ],
-      "icon": {
-        "type": "catalogue",
-        "name": "ti-tool"
+    kind: 'core.utility.map',
+    display: {
+      name: 'Map',
+      description: 'Transforms the current input into a new output object using the configured mapper.',
+      category: 'Utility',
+      labels: ['utility', 'map', 'transform'],
+      icon: {
+        type: 'catalogue',
+        name: 'ti-tool',
       },
-      "color": "#0d9488",
-      "width": 96,
-      "height": 96
+      color: '#0d9488',
+      width: 96,
+      height: 96,
     },
-    "inputs": [
+    inputs: [
       {
-        "id": "value",
-        "label": "Input value",
-        "direction": "input",
-        "schema": {
-          "type": "object",
-          "properties": {}
+        id: 'value',
+        label: 'Input value',
+        direction: 'input',
+        schema: {
+          type: 'object',
+          properties: {},
         },
-        "required": true,
-        "handle": "value"
-      }
+        required: true,
+        handle: 'value',
+      },
     ],
-    "outputs": [
+    outputs: [
       {
-        "id": "result",
-        "label": "Transformed output",
-        "direction": "output",
-        "schema": {
-          "type": "object",
-          "properties": {}
+        id: 'result',
+        label: 'Transformed output',
+        direction: 'output',
+        schema: {
+          type: 'object',
+          properties: {},
         },
-        "required": true,
-        "handle": "result"
-      }
+        required: true,
+        handle: 'result',
+      },
     ],
-    "parameters": [
+    parameters: [
       {
-        "type": "object",
-        "id": "value",
-        "label": "Input value",
-        "required": true,
-        "placeholder": "Value to transform"
-      }
-    ]
-  }
+        type: 'object',
+        id: 'value',
+        label: 'Input value',
+        required: true,
+        placeholder: 'Value to transform',
+      },
+    ],
+  },
 ] as unknown as GraphNodeManifest[];
 
 /**

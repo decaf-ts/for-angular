@@ -14,9 +14,9 @@ import { TranslateModule } from '@ngx-translate/core';
 import { provideTestEngine, registerProductionRendererComponents } from '../../../tests/TestEngine';
 import { DcfCrudFormComponent } from '../../components/crud-form/crud-form.component';
 import { DcfRendererComponent } from '../../components/renderer/renderer.component';
+import type { DecafRepository } from '../../shared/types';
 import type { IDcfRenderSession } from '../interfaces';
 import { NgxRenderingEngine } from '../NgxRenderingEngine';
-import type { DecafRepository } from '../../shared/types';
 
 @model()
 @uimodel('ngx-decaf-crud-form', {})
@@ -80,8 +80,7 @@ describe('renderer UPDATE read contract', () => {
       fixture.detectChanges();
       const session = (renderer as unknown as { ownedSession?: IDcfRenderSession }).ownedSession;
       form = session?.componentRefs.find((ref) => ref.instance instanceof DcfCrudFormComponent)?.instance as
-        | DcfCrudFormComponent
-        | undefined;
+        DcfCrudFormComponent | undefined;
       expect(form).toBeTruthy();
     });
     if (!form) throw new Error('Renderer did not materialize the CRUD form');

@@ -1,7 +1,25 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, input, model, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  computed,
+  effect,
+  inject,
+  input,
+  model,
+  untracked,
+} from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { AngularEngineKeys, DcfEmptyStateComponent, DcfIconComponent, DcfSpinnerComponent, Dynamic, generateRandomValue, NgxMediaService } from '@decaf-ts/for-angular';
+import {
+  AngularEngineKeys,
+  DcfEmptyStateComponent,
+  DcfIconComponent,
+  DcfSpinnerComponent,
+  Dynamic,
+  generateRandomValue,
+  NgxMediaService,
+} from '@decaf-ts/for-angular';
 import type { IDecafComponent } from '@decaf-ts/for-angular';
 import type { AgentChatProgressEvent } from '../../types';
 import { chatProgressTheme } from './theme';
@@ -53,7 +71,9 @@ export class DcfChatProgressComponent implements IDecafComponent {
     return !!event && (event.done === true || this.percent() === 100);
   });
   /** Translation key for the current progress label. */
-  readonly labelKey = computed(() => this.current()?.labelKey ?? (this.current()?.label ? '' : 'component.agent.progress.working'));
+  readonly labelKey = computed(
+    () => this.current()?.labelKey ?? (this.current()?.label ? '' : 'component.agent.progress.working')
+  );
   /** Caller supplied fallback label when present. */
   readonly labelFallback = computed(() => this.current()?.label ?? '');
   /** Root theme classes joined with caller classes. */

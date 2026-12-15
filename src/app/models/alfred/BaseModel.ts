@@ -18,7 +18,7 @@
 import { column, createdAt, updatedAt } from '@decaf-ts/core';
 import { OperationKeys, version } from '@decaf-ts/db-decorators';
 import { description } from '@decaf-ts/decoration';
-import { Model, type ModelArg } from '@decaf-ts/decorator-validation';
+import { Model, type type ModelArg } from '@decaf-ts/decorator-validation';
 import { hideOn, uielement } from '@decaf-ts/ui-decorators';
 
 /**

@@ -339,9 +339,7 @@ export class DcfPinComponent extends DcfFormFieldDirective implements AfterViewI
    * @type {Signal<number[]>}
    * @memberOf DcfPinComponent
    */
-  readonly placeholders = computed<number[]>(() =>
-    Array.from({ length: this.resolvedLength() }, (_, index) => index)
-  );
+  readonly placeholders = computed<number[]>(() => Array.from({ length: this.resolvedLength() }, (_, index) => index));
 
   /**
    * @description Joined characters of the current boxes.

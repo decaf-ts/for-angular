@@ -8,14 +8,25 @@ import { darkModeTemplate } from './utils/dark-mode';
 import { getStoryMeta } from './utils/story-meta';
 
 const IMAGE_ATTACHMENT: AgentChatStagedAttachment = {
-  id: 'img-1', name: 'dashboard.png', mime: 'image/png', size: 18432,
+  id: 'img-1',
+  name: 'dashboard.png',
+  mime: 'image/png',
+  size: 18432,
   url: 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="160" height="90"><rect width="160" height="90" fill="%230f766e"/><text x="18" y="52" fill="white" font-size="16">image</text></svg>',
 };
 const TEXT_ATTACHMENT: AgentChatStagedAttachment = {
-  id: 'txt-1', name: 'notes.txt', mime: 'text/plain', size: 512,
+  id: 'txt-1',
+  name: 'notes.txt',
+  mime: 'text/plain',
+  size: 512,
   textPreview: 'The quarterly revenue grew 12%, driven mostly by the EMEA segment. Two customers renewed early.',
 };
-const FILE_ATTACHMENT: AgentChatStagedAttachment = { id: 'pdf-1', name: 'report.pdf', mime: 'application/pdf', size: 2097152 };
+const FILE_ATTACHMENT: AgentChatStagedAttachment = {
+  id: 'pdf-1',
+  name: 'report.pdf',
+  mime: 'application/pdf',
+  size: 2097152,
+};
 const ALL_ATTACHMENTS = [IMAGE_ATTACHMENT, TEXT_ATTACHMENT, FILE_ATTACHMENT];
 
 const meta: Meta<DcfChatAttachmentPreviewComponent> = {

@@ -151,25 +151,16 @@ export class GraphToolbarComponent implements OnInit, OnDestroy {
 
   /** Whether the failed node may be retried now. */
   readonly canRetryFailedNode = computed(
-    () =>
-      this.capabilities.canTestStep() &&
-      !!this.failedNodeId() &&
-      !this.isRunning() &&
-      !this.debugRunning()
+    () => this.capabilities.canTestStep() && !!this.failedNodeId() && !this.isRunning() && !this.debugRunning()
   );
 
   /** Locale-resolved retry-failed-node label. */
   readonly retryFailedLabel = computed(() =>
-    this.i18n.key(
-      'graph.editor.toolbar.retry-failed-node',
-      'Retry failed node'
-    )
+    this.i18n.key('graph.editor.toolbar.retry-failed-node', 'Retry failed node')
   );
 
   /** Locale-resolved debug-failure label. */
-  readonly debugErrorLabel = computed(() =>
-    this.i18n.key('graph.editor.toolbar.debug-failed', 'Debug run failed')
-  );
+  readonly debugErrorLabel = computed(() => this.i18n.key('graph.editor.toolbar.debug-failed', 'Debug run failed'));
 
   /** Run affordance title, surfacing the capability block or issue count. */
   readonly runTitle = computed(() =>
@@ -189,9 +180,7 @@ export class GraphToolbarComponent implements OnInit, OnDestroy {
    * (SAA-707). An invalid graph is never submittable from the toolbar, so Save
    * is disabled and its title surfaces the structured issue count.
    */
-  readonly saveDisabled = computed(
-    () => this.isSaving() || this.invalid() || !this.canSaveWorkflow()
-  );
+  readonly saveDisabled = computed(() => this.isSaving() || this.invalid() || !this.canSaveWorkflow());
 
   /** Save affordance title, surfacing the capability block or issue count. */
   readonly saveTitle = computed(() =>

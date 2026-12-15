@@ -26,11 +26,7 @@
  * SSE transport, stored-result read), so the assertions are deterministic.
  */
 import { expect, test, type Page } from '@playwright/test';
-import {
-  gotoGraph,
-  getNodeArticle,
-  openNodeEditor,
-} from './helpers';
+import { gotoGraph, getNodeArticle, openNodeEditor } from './helpers';
 
 const RUN_ID = 'run-d3-1';
 const WORKFLOW_ID = 'text-pipeline-workflow';
@@ -53,11 +49,7 @@ interface D3Backend {
 }
 
 /** One SSE frame carrying a canonical run event envelope (§4.15 wire shape). */
-function sseEvent(
-  type: string,
-  sequence: number,
-  extra: Record<string, unknown> = {}
-): string {
+function sseEvent(type: string, sequence: number, extra: Record<string, unknown> = {}): string {
   return `data: ${JSON.stringify({
     id: `ev-${sequence}`,
     sequence,
@@ -127,17 +119,11 @@ function storedResultBody(): Record<string, unknown> {
 /** Installs the D3 mock backend on the page. */
 async function mockBackend(page: Page, backend: D3Backend): Promise<void> {
   // checkBackend(): any response counts as "server up" (run stays enabled).
-  await page.route('**/graph/results/__health__', (route) =>
-    route.fulfill({ status: 404, body: '' })
-  );
+  await page.route('**/graph/results/__health__', (route) => route.fulfill({ status: 404, body: '' }));
   // No persisted workflow: the canvas-derived seed is used.
-  await page.route(`**/graph/workflows/${WORKFLOW_ID}`, (route) =>
-    route.fulfill({ status: 404, body: '' })
-  );
+  await page.route(`**/graph/workflows/${WORKFLOW_ID}`, (route) => route.fulfill({ status: 404, body: '' }));
   await page.route('**/graph/runs', (route) => {
-    backend.runCreateBodies.push(
-      route.request().postDataJSON() as Record<string, unknown>
-    );
+    backend.runCreateBodies.push(route.request().postDataJSON() as Record<string, unknown>);
     return route.fulfill({
       status: 202,
       contentType: 'application/json',
@@ -203,9 +189,7 @@ test.describe('D3 split-view node CRUD (DECAF-50 §4.22 D3 / §4.24 P0 #3)', () 
   // (open node + run payloads). No scenario inherits another's state.
 
   // SKIP(port-map e2e): our /features/graph page differs from the upstream graph editor (DOM, palette, run button) and the real graph backend :3000 is not available; see port-map e2e skips.
-  test.skip('double-click opens the same split view before and after a run (R4-8)', async ({
-    page,
-  }) => {
+  test.skip('double-click opens the same split view before and after a run (R4-8)', async ({ page }) => {
     const backend: D3Backend = {
       serveResult: true,
       runCreateBodies: [],
@@ -266,9 +250,7 @@ test.describe('D3 split-view node CRUD (DECAF-50 §4.22 D3 / §4.24 P0 #3)', () 
 
     const { inspection, parametersTab, outputTab, crud, inputs, outputs } = panes(page);
     await expect(inspection).toBeVisible();
-    await expect(inspection.locator('.graph-node-inspection__identity')).toContainText(
-      'Split'
-    );
+    await expect(inspection.locator('.graph-node-inspection__identity')).toContainText('Split');
     await expect(outputTab).toHaveAttribute('aria-selected', 'true');
 
     // LEFT viewer: the populated "Run inputs" pane.
@@ -276,18 +258,14 @@ test.describe('D3 split-view node CRUD (DECAF-50 §4.22 D3 / §4.24 P0 #3)', () 
     await expect(inputsViewer).toBeVisible();
     await expect(inputsViewer.locator('.graph-io__title')).toHaveText('Run inputs');
     await expect(inputsViewer.locator('.graph-io__json')).toContainText('Hello');
-    expect(
-      (await inputsViewer.locator('.graph-io__json').textContent())?.trim().length
-    ).toBeGreaterThan(0);
+    expect((await inputsViewer.locator('.graph-io__json').textContent())?.trim().length).toBeGreaterThan(0);
 
     // RIGHT viewer: the populated "Run outputs" pane.
     const outputsViewer = outputs;
     await expect(outputsViewer).toBeVisible();
     await expect(outputsViewer.locator('.graph-io__title')).toHaveText('Run outputs');
     await expect(outputsViewer.locator('.graph-io__json')).toContainText('5');
-    expect(
-      (await outputsViewer.locator('.graph-io__json').textContent())?.trim().length
-    ).toBeGreaterThan(0);
+    expect((await outputsViewer.locator('.graph-io__json').textContent())?.trim().length).toBeGreaterThan(0);
 
     // No pane renders the explicit empty state on a populated run.
     await expect(inspection.locator('.graph-node-inspection__empty')).toHaveCount(0);
@@ -298,9 +276,7 @@ test.describe('D3 split-view node CRUD (DECAF-50 §4.22 D3 / §4.24 P0 #3)', () 
   });
 
   // SKIP(port-map e2e): our /features/graph page differs from the upstream graph editor (DOM, palette, run button) and the real graph backend :3000 is not available; see port-map e2e skips.
-  test.skip('failed run-result fetch renders an explicit state with retry and recovers', async ({
-    page,
-  }) => {
+  test.skip('failed run-result fetch renders an explicit state with retry and recovers', async ({ page }) => {
     const backend: D3Backend = {
       serveResult: false,
       runCreateBodies: [],
@@ -326,9 +302,9 @@ test.describe('D3 split-view node CRUD (DECAF-50 §4.22 D3 / §4.24 P0 #3)', () 
     // The failed state is explicit: never a blank panel.
     const retry = inspection.locator('.graph-node-inspection__retry');
     await expect(retry.first()).toBeVisible({ timeout: 15_000 });
-    await expect(
-      inspection.locator('.graph-node-inspection__output .graph-node-inspection__empty')
-    ).toContainText('The run result could not be fetched.');
+    await expect(inspection.locator('.graph-node-inspection__output .graph-node-inspection__empty')).toContainText(
+      'The run result could not be fetched.'
+    );
 
     // The CRUD tab survives the failed fetch.
     await parametersTab.click();
@@ -379,9 +355,7 @@ test.describe('D3 split-view node CRUD (DECAF-50 §4.22 D3 / §4.24 P0 #3)', () 
   });
 
   // SKIP(port-map e2e): our /features/graph page differs from the upstream graph editor (DOM, palette, run button) and the real graph backend :3000 is not available; see port-map e2e skips.
-  test.skip('workflow-output boundary double-click renders its value read-only', async ({
-    page,
-  }) => {
+  test.skip('workflow-output boundary double-click renders its value read-only', async ({ page }) => {
     const backend: D3Backend = {
       serveResult: true,
       runCreateBodies: [],
@@ -393,26 +367,16 @@ test.describe('D3 split-view node CRUD (DECAF-50 §4.22 D3 / §4.24 P0 #3)', () 
     await openNodeEditor(page, OUTPUT_RESULT);
     const { inspection, crud } = panes(page);
     await expect(inspection).toBeVisible();
-    await expect(inspection.locator('.graph-node-inspection__identity')).toContainText(
-      'Results'
-    );
+    await expect(inspection.locator('.graph-node-inspection__identity')).toContainText('Results');
 
     // Output boundaries render the read-only run value, never an editable form.
-    await expect(
-      crud.locator('.graph-workflow-input-editor__field--readonly')
-    ).toBeVisible();
-    await expect(
-      crud.locator('.graph-workflow-input-editor__control')
-    ).toHaveCount(0);
+    await expect(crud.locator('.graph-workflow-input-editor__field--readonly')).toBeVisible();
+    await expect(crud.locator('.graph-workflow-input-editor__control')).toHaveCount(0);
 
     // The other demo input boundary stays editable.
     await inspection.locator('.graph-node-inspection__close').click();
     await openNodeEditor(page, INPUT_TEXT);
-    await expect(
-      panes(page).crud.locator('app-graph-workflow-input-editor')
-    ).toBeVisible();
-    await expect(
-      panes(page).crud.locator('.graph-workflow-input-editor__control')
-    ).toBeVisible();
+    await expect(panes(page).crud.locator('app-graph-workflow-input-editor')).toBeVisible();
+    await expect(panes(page).crud.locator('.graph-workflow-input-editor__control')).toBeVisible();
   });
 });

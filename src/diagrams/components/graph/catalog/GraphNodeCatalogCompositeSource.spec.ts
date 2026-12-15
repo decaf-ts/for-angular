@@ -18,11 +18,7 @@ import { TestBed } from '@angular/core/testing';
 import { InternalError, SerializationError } from '@decaf-ts/db-decorators';
 import type { GraphNodeManifest } from '@decaf-ts/as-graph/shared';
 
-import {
-  GraphCatalogueUnavailableError,
-  GraphNodeCatalogApi,
-  graphNodeCatalogFailureOf,
-} from './GraphNodeCatalogApi';
+import { GraphCatalogueUnavailableError, GraphNodeCatalogApi, graphNodeCatalogFailureOf } from './GraphNodeCatalogApi';
 import { GraphNodeCatalogCompositeSource } from './GraphNodeCatalogCompositeSource';
 import { GraphNodeCatalogFixtureSource } from './GraphNodeManifestFixtures';
 
@@ -45,16 +41,12 @@ function buildSource(live: unknown, fixed: unknown): GraphNodeCatalogCompositeSo
 
 describe('GraphNodeCatalogCompositeSource (G3-27 failure classes)', () => {
   it('classifies a backend outage as backend-down', () => {
-    const failure = graphNodeCatalogFailureOf(
-      new GraphCatalogueUnavailableError('GET graph/node-types')
-    );
+    const failure = graphNodeCatalogFailureOf(new GraphCatalogueUnavailableError('GET graph/node-types'));
     expect(failure).toMatchObject({ kind: 'backend-down' });
   });
 
   it('classifies an out-of-contract response as malformed-response', () => {
-    const failure = graphNodeCatalogFailureOf(
-      new SerializationError('list response is out of contract')
-    );
+    const failure = graphNodeCatalogFailureOf(new SerializationError('list response is out of contract'));
     expect(failure).toMatchObject({ kind: 'malformed-response' });
   });
 
@@ -79,10 +71,7 @@ describe('GraphNodeCatalogCompositeSource (G3-27 failure classes)', () => {
     // The backend is authoritative: it lists exactly the kinds the selected
     // engine runs, with their current ports. A snapshot-only kind is not offered.
     expect(calls).toEqual(['fixtures', 'live']);
-    expect(manifests.map((item) => item.kind)).toEqual([
-      'core.loop.foreach',
-      'backend.extra',
-    ]);
+    expect(manifests.map((item) => item.kind)).toEqual(['core.loop.foreach', 'backend.extra']);
     expect(source.failure()).toBeNull();
   });
 
@@ -143,9 +132,7 @@ describe('GraphNodeCatalogCompositeSource (G3-27 failure classes)', () => {
 
   it('serves the backend manifest of a kind, falling back to the snapshot only when the backend has none', async () => {
     const fixed = {
-      fetchManifest: vi.fn(async (kind: string) =>
-        kind === 'core.utility.code' ? manifest(kind) : undefined
-      ),
+      fetchManifest: vi.fn(async (kind: string) => (kind === 'core.utility.code' ? manifest(kind) : undefined)),
     };
     const live = {
       fetchManifest: vi.fn(async (kind: string) => manifest(kind)),
@@ -159,13 +146,8 @@ describe('GraphNodeCatalogCompositeSource (G3-27 failure classes)', () => {
     expect(fixed.fetchManifest).not.toHaveBeenCalled();
 
     TestBed.resetTestingModule();
-    const offline = buildSource(
-      { fetchManifest: vi.fn(async () => undefined) },
-      fixed
-    );
-    expect((await offline.fetchManifest('core.utility.code'))?.kind).toBe(
-      'core.utility.code'
-    );
+    const offline = buildSource({ fetchManifest: vi.fn(async () => undefined) }, fixed);
+    expect((await offline.fetchManifest('core.utility.code'))?.kind).toBe('core.utility.code');
   });
 
   it('reports the live failure class when an unknown kind cannot be fetched', async () => {

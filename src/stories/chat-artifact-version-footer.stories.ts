@@ -11,14 +11,20 @@ const meta: Meta<DcfChatArtifactVersionFooterComponent> = {
   title: 'Components/Agent/Artifact Version Footer',
   component: DcfChatArtifactVersionFooterComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
-    argTypes: { currentVersion: { control: { type: 'number', min: 1 } }, totalVersions: { control: { type: 'number', min: 1 } }, versions: { control: 'object' } },
+    argTypes: {
+      currentVersion: { control: { type: 'number', min: 1 } },
+      totalVersions: { control: { type: 'number', min: 1 } },
+      versions: { control: 'object' },
+    },
     args: { currentVersion: 2, totalVersions: 4, versions: [], versionChange: fn() },
   }),
 };
 export default meta;
 type Story = StoryObj<DcfChatArtifactVersionFooterComponent>;
 const versionEntries: AgentChatArtifactVersionEntry[] = [
-  { id: 'v1', label: 'Initial draft' }, { id: 'v2', label: 'Added totals' }, { id: 'v3', label: 'Final review' },
+  { id: 'v1', label: 'Initial draft' },
+  { id: 'v2', label: 'Added totals' },
+  { id: 'v3', label: 'Final review' },
 ];
 
 export const Default: Story = {};
@@ -29,12 +35,18 @@ export const singleVersion: Story = { args: { currentVersion: 1, totalVersions: 
 export const labelledVersions: Story = { args: { currentVersion: 2, totalVersions: 3, versions: versionEntries } };
 export const DarkMode: Story = {
   name: 'Dark mode',
-  decorators: [(Story) => {
-    const root = document.documentElement;
-    root.classList.add('dcf-palette-dark');
-    root.style.colorScheme = 'dark';
-    localStorage.setItem('dcf-color-scheme', 'dark');
-    return Story();
-  }],
-  render: () => darkModeTemplate('<ngx-decaf-chat-artifact-version-footer [currentVersion]="2" [totalVersions]="4" />', 'Artifact Version Footer'),
+  decorators: [
+    (Story) => {
+      const root = document.documentElement;
+      root.classList.add('dcf-palette-dark');
+      root.style.colorScheme = 'dark';
+      localStorage.setItem('dcf-color-scheme', 'dark');
+      return Story();
+    },
+  ],
+  render: () =>
+    darkModeTemplate(
+      '<ngx-decaf-chat-artifact-version-footer [currentVersion]="2" [totalVersions]="4" />',
+      'Artifact Version Footer'
+    ),
 };

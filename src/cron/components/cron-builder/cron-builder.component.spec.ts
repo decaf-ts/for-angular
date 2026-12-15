@@ -474,9 +474,9 @@ describe('DcfCronBuilderComponent', () => {
     component.clearAt();
     expect(component.value()).toBe('');
     expect(component.stepValue('day')).toBe('3');
-    expect(
-      (fixture.nativeElement as HTMLElement).textContent?.includes('component.cron_builder.quick_presets')
-    ).toBe(false);
+    expect((fixture.nativeElement as HTMLElement).textContent?.includes('component.cron_builder.quick_presets')).toBe(
+      false
+    );
   });
 
   it('should store a half-hour step as two expressions and load it back', async () => {

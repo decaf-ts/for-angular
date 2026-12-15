@@ -14,7 +14,10 @@ import { of, Subject } from 'rxjs';
 import libEn from '../../../i18n/data/en.json';
 import libPt from '../../../i18n/data/pt.json';
 import { DCF_CRUD_FIELD_HOST } from '../../../shared/tokens';
-import type { InputChangeEventDetail, InputInputEventDetail } from '../../../directives/form-field/form-field.directive';
+import type {
+  InputChangeEventDetail,
+  InputInputEventDetail,
+} from '../../../directives/form-field/form-field.directive';
 import { NgxRenderingEngine } from '../../../engine/NgxRenderingEngine';
 import { DcfModalComponent } from '../../modal/modal.component';
 import { ModalTestProviders } from '../../modal/testing/theme';

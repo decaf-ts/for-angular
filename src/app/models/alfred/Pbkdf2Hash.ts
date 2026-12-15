@@ -7,9 +7,9 @@
  * - `@uses(TypeORMFlavour)` dropped: this demo persists through the SessionRamAdapter.
  */
 
-import { Model, ModelArg, model, required } from '@decaf-ts/decorator-validation';
 import { column, pk, table } from '@decaf-ts/core';
 import { description } from '@decaf-ts/decoration';
+import { Model, type ModelArg, model, required } from '@decaf-ts/decorator-validation';
 import { BaseModel } from './BaseModel';
 
 /**

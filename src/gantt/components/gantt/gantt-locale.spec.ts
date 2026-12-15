@@ -1,4 +1,13 @@
-import { GanttI18nLocale, GanttViewType, deDeLocale, enUsLocale, jaJpLocale, ruRuLocale, zhHansLocale, zhHantLocale } from '@worktile/gantt';
+import {
+  GanttI18nLocale,
+  GanttViewType,
+  deDeLocale,
+  enUsLocale,
+  jaJpLocale,
+  ruRuLocale,
+  zhHansLocale,
+  zhHantLocale,
+} from '@worktile/gantt';
 import { GANTT_PT_LOCALE, resolveGanttLocale } from './gantt-locale';
 
 describe('gantt-locale', () => {

@@ -35,7 +35,12 @@ const meta: Meta<DcfLineChartComponent> = {
     {
       args: {
         operation: 'READ',
-        config: { title: 'Monthly revenue', xField: 'month', yField: 'revenue', seriesField: 'region' } satisfies ChartConfig,
+        config: {
+          title: 'Monthly revenue',
+          xField: 'month',
+          yField: 'revenue',
+          seriesField: 'region',
+        } satisfies ChartConfig,
         data: sampleData,
         dataset: undefined,
         datasetQuery: {} satisfies VirtualDatasetQuery,
@@ -74,7 +79,9 @@ export const Bar: Story = {
 };
 
 export const StackedBar: Story = {
-  args: { config: { title: 'Revenue by region', xField: 'month', yField: 'revenue', seriesField: 'region', stack: true } },
+  args: {
+    config: { title: 'Revenue by region', xField: 'month', yField: 'revenue', seriesField: 'region', stack: true },
+  },
   render: (args) => chartTemplate('ngx-decaf-bar-chart', args),
 };
 
@@ -85,7 +92,10 @@ export const HorizontalBar: Story = {
 
 export const Pie: Story = {
   args: {
-    data: [{ category: 'North', total: 43 }, { category: 'South', total: 31 }],
+    data: [
+      { category: 'North', total: 43 },
+      { category: 'South', total: 31 },
+    ],
     config: { title: 'Revenue by region', nameField: 'category', valueField: 'total', radius: '60%' },
   },
   render: (args) => chartTemplate('ngx-decaf-pie-chart', args),

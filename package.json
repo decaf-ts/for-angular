@@ -46,7 +46,7 @@
     "probe:compare": "node bin/route-probe-compare.mjs",
     "lint": "ng lint for-angular",
     "lint-fix": "ng lint --fix",
-    "format": "prettier --write .",
+    "format": "prettier --write \"{src,tests}/**/*.{ts,css,json,scss}\"",
     "format:check": "prettier --check .",
     "docs": "npx rimraf ./docs && mkdir docs && node ./bin/build-scripts.cjs --docs",
     "storybook": "ng run for-angular:storybook",

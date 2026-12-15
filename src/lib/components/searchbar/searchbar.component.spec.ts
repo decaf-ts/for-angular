@@ -292,7 +292,8 @@ describe('DcfSearchbarComponent (searchbar checks)', () => {
     expect(input.getAttribute('inputmode')).toBe('url');
     expect(input.getAttribute('enterkeyhint')).toBe('go');
     expect(input.spellcheck).toBe(true);
-    expect(input.getAttribute('autocomplete')).toBe('name');  });
+    expect(input.getAttribute('autocomplete')).toBe('name');
+  });
 
   it('C2: with placeholder not bound the rendered placeholder equals the component.searchbar.search translation; a consumer-bound placeholder, including the literal Search, is kept untouched', async () => {
     // The catalog override makes the assertion falsifiable: the fallback equals the catalog
@@ -586,15 +587,21 @@ describe('DcfSearchbarComponent (searchbar checks)', () => {
       expect((root.querySelector('ngx-decaf-icon svg') as SVGElement).getAttribute('width')).toBe('18');
     });
 
-    it.each(['small', 'default', 'large'] as const)('should apply the %s size to the shell and the input', async size => {
-      const root = await createSearchbar({ size });
-      assertClassTokens(root.querySelector('[class*="dcf-searchbar-shell"]'), searchbarTheme.size[size].shell);
-      assertClassTokens(root.querySelector('input'), searchbarTheme.size[size].input);
-    });
+    it.each(['small', 'default', 'large'] as const)(
+      'should apply the %s size to the shell and the input',
+      async (size) => {
+        const root = await createSearchbar({ size });
+        assertClassTokens(root.querySelector('[class*="dcf-searchbar-shell"]'), searchbarTheme.size[size].shell);
+        assertClassTokens(root.querySelector('input'), searchbarTheme.size[size].input);
+      }
+    );
 
     it('should render the shortcut badge classes from the theme when enabled', async () => {
       const root = await createSearchbar({ showShortcutBadge: true });
-      assertClassTokens(root.querySelector('[class*="pointer-events-none"][class*="right-2\\.5"]'), searchbarTheme.shortcutBadge);
+      assertClassTokens(
+        root.querySelector('[class*="pointer-events-none"][class*="right-2\\.5"]'),
+        searchbarTheme.shortcutBadge
+      );
     });
 
     it('should render the clear button classes from the theme when the input has text', async () => {

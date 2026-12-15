@@ -5,7 +5,7 @@ import type {
   AtFileDraftMention,
   AtFileEntry,
   AtFileQuery,
-} from "./types.js";
+} from './types.js';
 
 /**
  * @description Maximum candidates shown by the picker
@@ -32,7 +32,7 @@ export const INDEX_TTL_MS = 30_000;
  * @type {string}
  * @memberOf module:for-angular.files
  */
-export const PASTED_MENTION_MARKER = "\u2060";
+export const PASTED_MENTION_MARKER = '\u2060';
 
 const MENTION_PATTERN = /@([^\s@]+)/g;
 
@@ -50,7 +50,7 @@ const MENTION_PATTERN = /@([^\s@]+)/g;
  * ```
  */
 export function basenameOf(relative: string): string {
-  const index = relative.lastIndexOf("/");
+  const index = relative.lastIndexOf('/');
   return index < 0 ? relative : relative.slice(index + 1);
 }
 
@@ -68,8 +68,8 @@ export function basenameOf(relative: string): string {
  * ```
  */
 export function dirnameOf(relative: string): string {
-  const index = relative.lastIndexOf("/");
-  return index < 0 ? "" : relative.slice(0, index);
+  const index = relative.lastIndexOf('/');
+  return index < 0 ? '' : relative.slice(0, index);
 }
 
 /**
@@ -113,7 +113,7 @@ export function isProtectedMentionToken(token: string): boolean {
  * @memberOf module:for-angular.files
  */
 export function stripPastedMentionMarkers(text: string): string {
-  return text.replaceAll(PASTED_MENTION_MARKER, "");
+  return text.replaceAll(PASTED_MENTION_MARKER, '');
 }
 
 /**
@@ -135,22 +135,19 @@ export function stripPastedMentionMarkers(text: string): string {
  * // { query: "src/in", start: 4, end: 11 }
  * ```
  */
-export function activeAtQuery(
-  text: string,
-  caret: number = text.length
-): AtFileQuery | null {
+export function activeAtQuery(text: string, caret: number = text.length): AtFileQuery | null {
   if (caret <= 0) return null;
   const before = text.slice(0, caret);
-  const start = before.lastIndexOf("@");
+  const start = before.lastIndexOf('@');
   if (start < 0) return null;
   const token = before.slice(start + 1);
   if (token.length === 0) {
-    return { query: "", start, end: caret };
+    return { query: '', start, end: caret };
   }
   if (/[\s@]/u.test(token) || isProtectedMentionToken(token)) return null;
   const after = text.slice(caret);
-  const suffix = /^\S*/u.exec(after)?.[0] ?? "";
-  if (suffix.includes("@") || isProtectedMentionToken(suffix)) return null;
+  const suffix = /^\S*/u.exec(after)?.[0] ?? '';
+  if (suffix.includes('@') || isProtectedMentionToken(suffix)) return null;
   return { query: `${token}${suffix}`, start, end: caret + suffix.length };
 }
 
@@ -176,8 +173,8 @@ export function scanMentions(text: string): readonly string[] {
   for (const match of text.matchAll(MENTION_PATTERN)) {
     const raw = match[1] as string;
     if (isProtectedMentionToken(raw)) continue;
-    const relative = raw.endsWith("/") ? raw.slice(0, -1) : raw;
-    if (relative === "" || seen.has(relative)) continue;
+    const relative = raw.endsWith('/') ? raw.slice(0, -1) : raw;
+    if (relative === '' || seen.has(relative)) continue;
     seen.add(relative);
     out.push(relative);
   }
@@ -202,17 +199,14 @@ export function scanMentions(text: string): readonly string[] {
  * console.log(mentions[0]?.relative); // "src/index.ts"
  * ```
  */
-export function draftMentions(
-  draft: string,
-  indexed: ReadonlySet<string>
-): readonly AtFileDraftMention[] {
+export function draftMentions(draft: string, indexed: ReadonlySet<string>): readonly AtFileDraftMention[] {
   const seen = new Set<string>();
   const out: AtFileDraftMention[] = [];
   for (const match of draft.matchAll(MENTION_PATTERN)) {
     const raw = match[1] as string;
     if (isProtectedMentionToken(raw)) continue;
-    const relative = raw.endsWith("/") ? raw.slice(0, -1) : raw;
-    if (relative === "" || !indexed.has(relative) || seen.has(relative)) {
+    const relative = raw.endsWith('/') ? raw.slice(0, -1) : raw;
+    if (relative === '' || !indexed.has(relative) || seen.has(relative)) {
       continue;
     }
     seen.add(relative);
@@ -261,9 +255,9 @@ export function insertReference(
   draft: string,
   query: AtFileQuery,
   relative: string,
-  kind: "file" | "dir"
+  kind: 'file' | 'dir'
 ): { text: string; caret: number } {
-  const suffix = kind === "dir" ? "/" : "";
+  const suffix = kind === 'dir' ? '/' : '';
   const token = `@${relative}${suffix} `;
   const text = draft.slice(0, query.start) + token + draft.slice(query.end);
   return { text, caret: query.start + token.length };
@@ -289,9 +283,7 @@ export function insertReference(
  * console.log(rows[0]?.name); // "index.ts - a"
  * ```
  */
-export function candidateRows(
-  files: readonly AtFileEntry[]
-): readonly AtFileCandidate[] {
+export function candidateRows(files: readonly AtFileEntry[]): readonly AtFileCandidate[] {
   const counts = new Map<string, number>();
   for (const file of files) {
     const basename = basenameOf(file.relative);
@@ -303,8 +295,8 @@ export function candidateRows(
     const duplicate = (counts.get(basename) as number) > 1;
     return {
       entry: file,
-      name: duplicate && directory !== "" ? `${basename} - ${directory}` : basename,
-      ...(directory === "" ? {} : { description: directory }),
+      name: duplicate && directory !== '' ? `${basename} - ${directory}` : basename,
+      ...(directory === '' ? {} : { description: directory }),
       kind: file.kind,
     } satisfies AtFileCandidate;
   });
@@ -336,13 +328,9 @@ export function candidateRows(
  * console.log(best[0]?.relative); // "src/index.ts"
  * ```
  */
-export function rankEntries(
-  files: readonly AtFileEntry[],
-  query: string,
-  limit: number
-): readonly AtFileEntry[] {
+export function rankEntries(files: readonly AtFileEntry[], query: string, limit: number): readonly AtFileEntry[] {
   const q = query.trim().toLowerCase();
-  if (q === "") {
+  if (q === '') {
     return [...files].sort(byBrowse).slice(0, limit);
   }
   return files
@@ -351,7 +339,7 @@ export function rankEntries(
     .sort(
       (a, b) =>
         b.score - a.score ||
-        (a.file.kind === "dir" ? 1 : 0) - (b.file.kind === "dir" ? 1 : 0) ||
+        (a.file.kind === 'dir' ? 1 : 0) - (b.file.kind === 'dir' ? 1 : 0) ||
         a.file.relative.length - b.file.relative.length ||
         (a.file.relative < b.file.relative ? -1 : 1)
     )
@@ -360,29 +348,25 @@ export function rankEntries(
 }
 
 function byBrowse(a: AtFileEntry, b: AtFileEntry): number {
-  const depth =
-    a.relative.split("/").length - b.relative.split("/").length;
+  const depth = a.relative.split('/').length - b.relative.split('/').length;
   if (depth !== 0) return depth;
-  if (a.kind !== b.kind) return a.kind === "dir" ? -1 : 1;
+  if (a.kind !== b.kind) return a.kind === 'dir' ? -1 : 1;
   return a.relative < b.relative ? -1 : 1;
 }
 
 function scorePath(path: string, q: string): number {
   const lowerPath = path.toLowerCase();
-  const pathSegments = lowerPath.split("/");
-  const normalizedQuery = q.replaceAll("\\", "/");
-  const querySegments = normalizedQuery.split("/").filter(Boolean);
-  if (!normalizedQuery.includes("/")) {
-    return scoreName(
-      pathSegments.at(-1) as string,
-      querySegments[0] as string
-    );
+  const pathSegments = lowerPath.split('/');
+  const normalizedQuery = q.replaceAll('\\', '/');
+  const querySegments = normalizedQuery.split('/').filter(Boolean);
+  if (!normalizedQuery.includes('/')) {
+    return scoreName(pathSegments.at(-1) as string, querySegments[0] as string);
   }
   if (querySegments.length === 0) return -1;
-  if (normalizedQuery.endsWith("/")) {
+  if (normalizedQuery.endsWith('/')) {
     const prefix = normalizedQuery.slice(0, -1);
     if (!lowerPath.startsWith(`${prefix}/`)) return -1;
-    const depth = lowerPath.slice(prefix.length + 1).split("/").length;
+    const depth = lowerPath.slice(prefix.length + 1).split('/').length;
     return 6000 - (depth - 1) * 100 - path.length;
   }
 
@@ -442,12 +426,8 @@ function scoreName(name: string, query: string): number {
  * // { kind: "exact", pattern: "Thumbs.db", caseSensitive: false }
  * ```
  */
-export function toIgnoreRule(
-  input: AtFileIgnoreRuleInput
-): AtFileIgnoreRule {
-  return typeof input === "string"
-    ? { kind: "exact", pattern: input, caseSensitive: false }
-    : input;
+export function toIgnoreRule(input: AtFileIgnoreRuleInput): AtFileIgnoreRule {
+  return typeof input === 'string' ? { kind: 'exact', pattern: input, caseSensitive: false } : input;
 }
 
 /**
@@ -466,9 +446,6 @@ export function toIgnoreRule(
  */
 export function ignoreRuleKey(input: AtFileIgnoreRuleInput): string {
   const rule = toIgnoreRule(input);
-  const pattern =
-    rule.kind === "exact" && !rule.caseSensitive
-      ? rule.pattern.toLowerCase()
-      : rule.pattern;
+  const pattern = rule.kind === 'exact' && !rule.caseSensitive ? rule.pattern.toLowerCase() : rule.pattern;
   return JSON.stringify([rule.kind, pattern, rule.caseSensitive]);
 }

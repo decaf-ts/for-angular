@@ -31,12 +31,7 @@ import {
   defaultConfig,
 } from '@worktile/gantt';
 import type { GanttI18nLocaleConfig } from '@worktile/gantt';
-import type {
-  GanttBarClickEvent,
-  GanttDragEvent,
-  GanttSelectedEvent,
-  GanttViewType,
-} from '@worktile/gantt';
+import type { GanttBarClickEvent, GanttDragEvent, GanttSelectedEvent, GanttViewType } from '@worktile/gantt';
 import {
   AngularEngineKeys,
   DcfButtonComponent,
@@ -91,13 +86,15 @@ import {
   type GanttMappedTask,
   type GanttTaskOrigin,
 } from './gantt-mapping';
-import { DcfGanttBarDirective, DcfGanttEmptyDirective, DcfGanttTaskDetailDirective } from '../../directives/gantt-template.directives';
+import {
+  DcfGanttBarDirective,
+  DcfGanttEmptyDirective,
+  DcfGanttTaskDetailDirective,
+} from '../../directives/gantt-template.directives';
 import { resolveGanttLocale } from './gantt-locale';
 
 function ganttDayOrdinal(value: Date): number {
-  return Math.floor(
-    Date.UTC(value.getFullYear(), value.getMonth(), value.getDate()) / 86_400_000,
-  );
+  return Math.floor(Date.UTC(value.getFullYear(), value.getMonth(), value.getDate()) / 86_400_000);
 }
 
 /**
@@ -388,8 +385,7 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
    * @description Emits when a requested task date change is rejected.
    * @summary Carries the rejected change and its validation reason to the host.
    */
-  readonly taskDateChangeRejected =
-    output<GanttTaskDateChangeRejectedEvent<T>>();
+  readonly taskDateChangeRejected = output<GanttTaskDateChangeRejectedEvent<T>>();
   /**
    * @description Emits a requested task progress change.
    * @summary Reports the proposed progress update to the host, which owns persistence.
@@ -399,8 +395,7 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
    * @description Emits when a requested task progress change is rejected.
    * @summary Carries the rejected change and its validation reason to the host.
    */
-  readonly taskProgressChangeRejected =
-    output<GanttTaskProgressChangeRejectedEvent<T>>();
+  readonly taskProgressChangeRejected = output<GanttTaskProgressChangeRejectedEvent<T>>();
   /**
    * @description Emits issues found while mapping the host task model.
    * @summary Reports validation findings associated with the current model mapping.
@@ -447,53 +442,48 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
   private readonly editingTaskId = signal<string | null>(null);
   protected readonly editing = computed(() => {
     const taskId = this.editingTaskId();
-    return taskId ? this.mapping().byId.get(taskId) ?? null : null;
+    return taskId ? (this.mapping().byId.get(taskId) ?? null) : null;
   });
   private readonly selectedTaskId = signal<string | null>(null);
   protected readonly selectedTask = computed(() => {
     const taskId = this.selectedTaskId();
-    return taskId ? this.mapping().byId.get(taskId) ?? null : null;
+    return taskId ? (this.mapping().byId.get(taskId) ?? null) : null;
   });
-  protected readonly detailDateError = signal<{ field: 'start' | 'end'; reason: GanttDateChangeRejectionReason } | null>(null);
+  protected readonly detailDateError = signal<{
+    field: 'start' | 'end';
+    reason: GanttDateChangeRejectionReason;
+  } | null>(null);
   protected readonly detailProgressError = signal<GanttProgressChangeRejectionReason | null>(null);
   private readonly lastDateRejection = signal<{ taskId: string; reason: GanttDateChangeRejectionReason } | null>(null);
-  private readonly lastProgressRejection = signal<{ taskId: string; reason: GanttProgressChangeRejectionReason } | null>(null);
+  private readonly lastProgressRejection = signal<{
+    taskId: string;
+    reason: GanttProgressChangeRejectionReason;
+  } | null>(null);
 
   protected readonly mapping = computed(() =>
     buildGanttMapping(this.items(), this.config(), {
       draggable: this.draggable() && this.isEditable(),
       revision: this.revision(),
-    }),
+    })
   );
-  protected readonly issues = computed(() =>
-    validateGanttModel(this.items(), this.config()),
-  );
+  protected readonly issues = computed(() => validateGanttModel(this.items(), this.config()));
   protected readonly mappedItems = computed(() => this.mapping().items);
   protected readonly hasTasks = computed(() => this.mapping().taskCount > 0);
-  protected readonly isEditable = computed(
-    () => !this.readOnly() && !this.disabled() && !this.loading(),
-  );
-  protected readonly isBusy = computed(
-    () => this.loading() || this.disabled(),
-  );
-  protected readonly vendorViewType = computed(() =>
-    ganttViewType(this.viewType()),
-  );
-  protected readonly resolvedInstanceId = computed(
-    () => this.instanceId()?.trim() || this.uid(),
-  );
+  protected readonly isEditable = computed(() => !this.readOnly() && !this.disabled() && !this.loading());
+  protected readonly isBusy = computed(() => this.loading() || this.disabled());
+  protected readonly vendorViewType = computed(() => ganttViewType(this.viewType()));
+  protected readonly resolvedInstanceId = computed(() => this.instanceId()?.trim() || this.uid());
   readonly elementClass = computed(() => [ganttTheme.root, this.className().trim()].filter(Boolean).join(' '));
   readonly effectiveLocale = computed(() => this.locale() || this.appLanguage() || 'en');
-  private readonly spokenDateFormatter = computed(() =>
-    new Intl.DateTimeFormat(resolveGanttLocale(this.effectiveLocale()).id, {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    }),
+  private readonly spokenDateFormatter = computed(
+    () =>
+      new Intl.DateTimeFormat(resolveGanttLocale(this.effectiveLocale()).id, {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+      })
   );
-  protected readonly helpId = computed(
-    () => `${this.resolvedInstanceId()}-help`,
-  );
+  protected readonly helpId = computed(() => `${this.resolvedInstanceId()}-help`);
   protected readonly timelineStart = computed<Date>(() => {
     const requested = normalizeGanttDate(this.start());
     if (requested) return requested;
@@ -508,15 +498,9 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
     if (automatic) return automatic;
     return addGanttDays(startOfGanttDay(new Date()), 14);
   });
-  protected readonly taskColumnWidth = computed(() =>
-    Math.max(120, this.sideWidth() - 96),
-  );
-  protected readonly timelineStartMs = computed(
-    () => this.timelineStart().getTime(),
-  );
-  protected readonly timelineEndMs = computed(
-    () => this.timelineEnd().getTime(),
-  );
+  protected readonly taskColumnWidth = computed(() => Math.max(120, this.sideWidth() - 96));
+  protected readonly timelineStartMs = computed(() => this.timelineStart().getTime());
+  protected readonly timelineEndMs = computed(() => this.timelineEnd().getTime());
 
   constructor() {
     this.translateService.onLangChange
@@ -605,9 +589,7 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
 
   protected handleToolbarKeydown(event: KeyboardEvent): void {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-    const button = (event.target as HTMLElement | null)?.closest<HTMLElement>(
-      '[data-gantt-view]',
-    );
+    const button = (event.target as HTMLElement | null)?.closest<HTMLElement>('[data-gantt-view]');
     const scale = button?.dataset['ganttView'] as GanttViewScale | undefined;
     const index = scale ? this.viewScales.indexOf(scale) : -1;
     if (index < 0) return;
@@ -616,9 +598,10 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
     const offset = event.key === 'ArrowRight' ? 1 : -1;
     const next = this.viewScales[(index + offset + this.viewScales.length) % this.viewScales.length];
     this.toolbarFocusScale.set(next);
-    (event.currentTarget as HTMLElement).querySelector<HTMLButtonElement>(
-      `[data-gantt-view="${next}"]`,
-    )?.querySelector('button')?.focus();
+    (event.currentTarget as HTMLElement)
+      .querySelector<HTMLButtonElement>(`[data-gantt-view="${next}"]`)
+      ?.querySelector('button')
+      ?.focus();
   }
 
   protected handleVendorViewTypeChange(type: GanttViewType): void {
@@ -631,9 +614,7 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
 
   protected editTaskLabel(): string {
     const task = this.selectedTask();
-    return task
-      ? this.text('edit_task', { title: task.title })
-      : this.text('edit_task_unselected');
+    return task ? this.text('edit_task', { title: task.title }) : this.text('edit_task_unselected');
   }
 
   protected handleEditSelectedTask(): void {
@@ -641,12 +622,8 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
     if (task && this.isEditable() && task.editable) this.requestEdit(task);
   }
 
-  protected handleSelectionChange(
-    event: GanttSelectedEvent<GanttTaskOrigin<T>>,
-  ): void {
-    const value = Array.isArray(event.selectedValue)
-      ? event.selectedValue[0]
-      : event.selectedValue;
+  protected handleSelectionChange(event: GanttSelectedEvent<GanttTaskOrigin<T>>): void {
+    const value = Array.isArray(event.selectedValue) ? event.selectedValue[0] : event.selectedValue;
     const origin = value?.origin as GanttTaskOrigin<T> | undefined;
     const mapped = origin ? this.mapping().byId.get(origin.taskId) : undefined;
     this.selectedTaskId.set(mapped?.taskId ?? null);
@@ -696,9 +673,7 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
     const nextStart = normalizeGanttDate(event.item.start);
     const nextEnd = normalizeGanttDate(event.item.end);
     const previous =
-      state && state.taskId === mapped.taskId
-        ? state.previous
-        : toGanttDateRange(mapped.start, mapped.end);
+      state && state.taskId === mapped.taskId ? state.previous : toGanttDateRange(mapped.start, mapped.end);
     const mode: GanttDateChangeMode =
       previous.start &&
       previous.end &&
@@ -709,14 +684,7 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
         ? 'move'
         : 'resize';
 
-    this.applyDateChangeInternal(
-      mapped,
-      nextStart,
-      nextEnd,
-      'drag',
-      mode,
-      previous,
-    );
+    this.applyDateChangeInternal(mapped, nextStart, nextEnd, 'drag', mode, previous);
     this.revision.update((value) => value + 1);
   }
 
@@ -732,9 +700,7 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
     if (!bar) return;
     const taskId =
       bar.getAttribute('data-gantt-task-id') ??
-      bar
-        .querySelector<HTMLElement>('[data-gantt-task-id]')
-        ?.getAttribute('data-gantt-task-id');
+      bar.querySelector<HTMLElement>('[data-gantt-task-id]')?.getAttribute('data-gantt-task-id');
     if (!taskId) return;
 
     const mapped = this.mapping().byId.get(taskId);
@@ -777,11 +743,7 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
       case 'ArrowRight':
         if (event.altKey) {
           event.preventDefault();
-          this.stepDate(
-            mapped,
-            event.key === 'ArrowRight' ? 1 : -1,
-            event.shiftKey,
-          );
+          this.stepDate(mapped, event.key === 'ArrowRight' ? 1 : -1, event.shiftKey);
         }
         break;
       default:
@@ -832,11 +794,8 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
     if (!task) return;
     this.detailProgressError.set(null);
     this.lastProgressRejection.set(null);
-    const percentage = typeof value === 'number'
-      ? value
-      : typeof value === 'string' && value !== ''
-        ? Number(value)
-        : Number.NaN;
+    const percentage =
+      typeof value === 'number' ? value : typeof value === 'string' && value !== '' ? Number(value) : Number.NaN;
     if (!this.setProgress(task.taskId, percentage / 100)) {
       this.detailProgressError.set(this.lastProgressRejection()?.reason ?? 'invalid-progress');
     }
@@ -855,13 +814,16 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
     this.announce(this.text('announcement_retry'));
   }
 
-  protected barContext(
-    item: { origin?: GanttTaskOrigin<T>; id: string; title: string; start?: Date | number; end?: Date | number; progress?: number },
-  ): GanttBarTemplateContext<T> {
+  protected barContext(item: {
+    origin?: GanttTaskOrigin<T>;
+    id: string;
+    title: string;
+    start?: Date | number;
+    end?: Date | number;
+    progress?: number;
+  }): GanttBarTemplateContext<T> {
     const origin = item.origin as GanttTaskOrigin<T> | undefined;
-    const mapped = origin
-      ? this.mapping().byId.get(origin.taskId)
-      : undefined;
+    const mapped = origin ? this.mapping().byId.get(origin.taskId) : undefined;
     const task = (mapped?.task ?? origin?.task) as T;
     const progress = mapped?.progress ?? 0;
     return {
@@ -880,9 +842,7 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
     };
   }
 
-  protected detailContext(
-    mapped: GanttMappedTask<T>,
-  ): GanttTaskDetailTemplateContext<T> {
+  protected detailContext(mapped: GanttMappedTask<T>): GanttTaskDetailTemplateContext<T> {
     return {
       $implicit: mapped.task,
       task: mapped.task,
@@ -921,7 +881,7 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
     taskId: string,
     start: GanttDateInput | null | undefined,
     end: GanttDateInput | null | undefined,
-    mode: GanttDateChangeMode = 'move',
+    mode: GanttDateChangeMode = 'move'
   ): boolean {
     const mapped = this.mapping().byId.get(taskId);
     if (!mapped) {
@@ -935,13 +895,7 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
       });
       return false;
     }
-    return this.applyDateChangeInternal(
-      mapped,
-      normalizeGanttDate(start),
-      normalizeGanttDate(end),
-      'control',
-      mode,
-    );
+    return this.applyDateChangeInternal(mapped, normalizeGanttDate(start), normalizeGanttDate(end), 'control', mode);
   }
 
   setProgress(taskId: string, progress: number): boolean {
@@ -970,10 +924,9 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
     nextEnd: Date | null,
     reason: GanttDateChangeReason,
     mode: GanttDateChangeMode,
-    previousOverride?: GanttTaskDateRange,
+    previousOverride?: GanttTaskDateRange
   ): boolean {
-    const previous =
-      previousOverride ?? toGanttDateRange(mapped.start, mapped.end);
+    const previous = previousOverride ?? toGanttDateRange(mapped.start, mapped.end);
     const requested = toGanttDateRange(nextStart, nextEnd);
     const announceRejection = reason !== 'control';
 
@@ -985,7 +938,7 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
         this.readOnly() ? 'readonly' : 'disabled',
         mode,
         undefined,
-        announceRejection,
+        announceRejection
       );
       return false;
     }
@@ -1005,29 +958,14 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
     const requestedEnd = mapped.milestone ? nextStart : nextEnd;
     const current = toGanttDateRange(nextStart, requestedEnd);
 
-    if (
-      sameGanttInstant(previous.start, current.start) &&
-      sameGanttInstant(previous.end, current.end)
-    ) {
+    if (sameGanttInstant(previous.start, current.start) && sameGanttInstant(previous.end, current.end)) {
       this.rejectDate(mapped, previous, current, 'unchanged', mode, undefined, announceRejection);
       return false;
     }
 
-    const violation = this.findDependencyViolation(
-      mapped.taskId,
-      nextStart,
-      requestedEnd,
-    );
+    const violation = this.findDependencyViolation(mapped.taskId, nextStart, requestedEnd);
     if (violation) {
-      this.rejectDate(
-        mapped,
-        previous,
-        current,
-        'dependency-violation',
-        mode,
-        violation,
-        announceRejection,
-      );
+      this.rejectDate(mapped, previous, current, 'dependency-violation', mode, violation, announceRejection);
       return false;
     }
 
@@ -1039,28 +977,25 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
       reason,
       mode,
     });
-    this.announce(this.text('announcement_date_changed', {
-      title: mapped.title,
-      action: this.text(mode === 'move' ? 'move' : 'resize'),
-      start: this.formatSpokenDate(current.start),
-      end: this.formatSpokenDate(current.end),
-    }));
+    this.announce(
+      this.text('announcement_date_changed', {
+        title: mapped.title,
+        action: this.text(mode === 'move' ? 'move' : 'resize'),
+        start: this.formatSpokenDate(current.start),
+        end: this.formatSpokenDate(current.end),
+      })
+    );
     return true;
   }
 
   private applyProgressInternal(
     mapped: GanttMappedTask<T>,
     requested: number,
-    reason: GanttProgressChangeReason,
+    reason: GanttProgressChangeReason
   ): boolean {
     const announceRejection = reason !== 'control';
     if (!this.isEditable()) {
-      this.rejectProgress(
-        mapped,
-        requested,
-        this.readOnly() ? 'readonly' : 'disabled',
-        announceRejection,
-      );
+      this.rejectProgress(mapped, requested, this.readOnly() ? 'readonly' : 'disabled', announceRejection);
       return false;
     }
     if (!mapped.editable) {
@@ -1085,10 +1020,12 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
       current: requested,
       reason,
     });
-    this.announce(this.text('announcement_progress_changed', {
-      title: mapped.title,
-      value: Math.round(requested * 100),
-    }));
+    this.announce(
+      this.text('announcement_progress_changed', {
+        title: mapped.title,
+        value: Math.round(requested * 100),
+      })
+    );
     return true;
   }
 
@@ -1099,7 +1036,7 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
     reason: GanttDateChangeRejectionReason,
     mode: GanttDateChangeMode,
     dependencyId?: string,
-    announce = true,
+    announce = true
   ): void {
     this.lastDateRejection.set({ taskId: mapped.taskId, reason });
     this.taskDateChangeRejected.emit({
@@ -1112,10 +1049,12 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
       ...(dependencyId ? { dependencyId } : {}),
     });
     if (announce) {
-      this.announce(this.text('announcement_date_rejected', {
-        title: mapped.title,
-        reason: this.text(`reason_${reason}`),
-      }));
+      this.announce(
+        this.text('announcement_date_rejected', {
+          title: mapped.title,
+          reason: this.text(`reason_${reason}`),
+        })
+      );
     }
   }
 
@@ -1123,7 +1062,7 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
     mapped: GanttMappedTask<T>,
     requested: number,
     reason: GanttProgressChangeRejectionReason,
-    announce = true,
+    announce = true
   ): void {
     this.lastProgressRejection.set({ taskId: mapped.taskId, reason });
     this.taskProgressChangeRejected.emit({
@@ -1134,18 +1073,16 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
       reason,
     });
     if (announce) {
-      this.announce(this.text('announcement_progress_rejected', {
-        title: mapped.title,
-        reason: this.text(`reason_${reason}`),
-      }));
+      this.announce(
+        this.text('announcement_progress_rejected', {
+          title: mapped.title,
+          reason: this.text(`reason_${reason}`),
+        })
+      );
     }
   }
 
-  private findDependencyViolation(
-    taskId: string,
-    start: Date,
-    end: Date,
-  ): string | null {
+  private findDependencyViolation(taskId: string, start: Date, end: Date): string | null {
     const mapping = this.mapping();
     const position = mapping.byId.get(taskId);
     if (!position) return null;
@@ -1153,15 +1090,7 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
     for (const dependency of mapping.dependencies.get(taskId) ?? []) {
       const predecessor = mapping.byId.get(dependency.id);
       if (!predecessor?.start || !predecessor.end) continue;
-      if (
-        this.violates(
-          dependency.type,
-          predecessor.start,
-          predecessor.end,
-          start,
-          end,
-        )
-      ) {
+      if (this.violates(dependency.type, predecessor.start, predecessor.end, start, end)) {
         return dependency.id;
       }
     }
@@ -1171,15 +1100,7 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
       if (!successor.start || !successor.end) continue;
       for (const dependency of mapping.dependencies.get(successorId) ?? []) {
         if (dependency.id !== taskId) continue;
-        if (
-          this.violates(
-            dependency.type,
-            start,
-            end,
-            successor.start,
-            successor.end,
-          )
-        ) {
+        if (this.violates(dependency.type, start, end, successor.start, successor.end)) {
           return successorId;
         }
       }
@@ -1193,7 +1114,7 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
     predecessorStart: Date,
     predecessorEnd: Date,
     successorStart: Date,
-    successorEnd: Date,
+    successorEnd: Date
   ): boolean {
     switch (type) {
       case 'fs':
@@ -1209,18 +1130,14 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
     }
   }
 
-  private stepDate(
-    mapped: GanttMappedTask<T>,
-    days: number,
-    resize: boolean,
-  ): void {
+  private stepDate(mapped: GanttMappedTask<T>, days: number, resize: boolean): void {
     if (!mapped.start || !mapped.end) {
       this.rejectDate(
         mapped,
         toGanttDateRange(mapped.start, mapped.end),
         toGanttDateRange(null, null),
         'invalid-date',
-        resize ? 'resize' : 'move',
+        resize ? 'resize' : 'move'
       );
       return;
     }
@@ -1231,38 +1148,23 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
           toGanttDateRange(mapped.start, mapped.end),
           toGanttDateRange(mapped.start, mapped.end),
           'milestone',
-          'resize',
+          'resize'
         );
         return;
       }
       const nextStart = addGanttDays(mapped.start, days);
-      this.applyDateChangeInternal(
-        mapped,
-        nextStart,
-        nextStart,
-        'keyboard',
-        'move',
-      );
+      this.applyDateChangeInternal(mapped, nextStart, nextStart, 'keyboard', 'move');
       return;
     }
 
     const nextStart = resize ? mapped.start : addGanttDays(mapped.start, days);
     const nextEnd = addGanttDays(mapped.end, days);
-    this.applyDateChangeInternal(
-      mapped,
-      nextStart,
-      nextEnd,
-      'keyboard',
-      resize ? 'resize' : 'move',
-    );
+    this.applyDateChangeInternal(mapped, nextStart, nextEnd, 'keyboard', resize ? 'resize' : 'move');
   }
 
   private stepProgress(mapped: GanttMappedTask<T>, delta: number): void {
     const previous = mapped.progress ?? 0;
-    const next = Math.min(
-      1,
-      Math.max(0, Math.round((previous + delta) * 10) / 10),
-    );
+    const next = Math.min(1, Math.max(0, Math.round((previous + delta) * 10) / 10));
     this.applyProgressInternal(mapped, next, 'keyboard');
   }
 
@@ -1302,7 +1204,7 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
   private focusBar(taskId: string): void {
     const escaped = taskId.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
     const target = this.host.nativeElement.querySelector<HTMLElement>(
-      `.gantt-bar-content[data-gantt-task-id="${escaped}"]`,
+      `.gantt-bar-content[data-gantt-task-id="${escaped}"]`
     );
     (target ?? this.host.nativeElement.querySelector<HTMLElement>('[role="region"]'))?.focus();
   }
@@ -1310,17 +1212,12 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
   private decorateBars(): void {
     const selectedId = this.selectedId();
     const busy = this.isBusy();
-    const bars =
-      this.host.nativeElement.querySelectorAll<HTMLElement>(
-        '.gantt-bar-content',
-      );
+    const bars = this.host.nativeElement.querySelectorAll<HTMLElement>('.gantt-bar-content');
 
     bars.forEach((bar) => {
       const taskId =
         bar.getAttribute('data-gantt-task-id') ??
-        bar
-          .querySelector<HTMLElement>('[data-gantt-task-id]')
-          ?.getAttribute('data-gantt-task-id');
+        bar.querySelector<HTMLElement>('[data-gantt-task-id]')?.getAttribute('data-gantt-task-id');
       if (!taskId) return;
       const mapped = this.mapping().byId.get(taskId);
       if (!mapped) return;
@@ -1332,28 +1229,16 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
       bar.setAttribute('aria-disabled', String(busy));
       bar.setAttribute(
         'aria-keyshortcuts',
-        'Enter Space E Alt+ArrowLeft Alt+ArrowRight Alt+Shift+ArrowLeft Alt+Shift+ArrowRight [ ]',
+        'Enter Space E Alt+ArrowLeft Alt+ArrowRight Alt+Shift+ArrowLeft Alt+Shift+ArrowRight [ ]'
       );
       bar.setAttribute('data-gantt-task-id', taskId);
-      bar.classList.toggle(
-        'dcf-gantt-bar-selected',
-        selectedId === taskId,
-      );
+      bar.classList.toggle('dcf-gantt-bar-selected', selectedId === taskId);
       bar.classList.toggle('dcf-gantt-bar-milestone', mapped.milestone);
       bar.classList.toggle('dcf-gantt-bar-readonly', !mapped.editable);
       const container = bar.closest<HTMLElement>('.gantt-bar');
-      container?.classList.toggle(
-        'dcf-gantt-bar-selected',
-        selectedId === taskId,
-      );
-      container?.classList.toggle(
-        'dcf-gantt-bar-milestone',
-        mapped.milestone,
-      );
-      container?.classList.toggle(
-        'dcf-gantt-bar-readonly',
-        !mapped.editable,
-      );
+      container?.classList.toggle('dcf-gantt-bar-selected', selectedId === taskId);
+      container?.classList.toggle('dcf-gantt-bar-milestone', mapped.milestone);
+      container?.classList.toggle('dcf-gantt-bar-readonly', !mapped.editable);
     });
   }
 

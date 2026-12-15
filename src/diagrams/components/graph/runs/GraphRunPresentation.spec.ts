@@ -14,11 +14,7 @@ import {
 
 describe('graph run presentation messages (G3-34/G3-35)', () => {
   it('builds a human-readable drift message with the run id and truncated hashes', () => {
-    const message = graphRunDriftMessageOf(
-      'run-7',
-      'abcdef0123456789abcdef',
-      'fedcba9876543210fedcba'
-    );
+    const message = graphRunDriftMessageOf('run-7', 'abcdef0123456789abcdef', 'fedcba9876543210fedcba');
 
     expect(message).toContain('stored workflow differs');
     expect(message).toContain('Reload the page and run again');

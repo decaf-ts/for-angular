@@ -8,16 +8,9 @@
  * `javascript` language, and loading an existing condition restores its mode.
  */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import type {
-  CodeCondition,
-  ConditionExpression,
-  SwitchCaseCondition,
-} from '@decaf-ts/as-graph/shared';
+import type { CodeCondition, ConditionExpression, SwitchCaseCondition } from '@decaf-ts/as-graph/shared';
 
-import {
-  GraphConditionEditorComponent,
-  type GraphConditionEditorChange,
-} from './graph-condition-editor.component';
+import { GraphConditionEditorComponent, type GraphConditionEditorChange } from './graph-condition-editor.component';
 
 /**
  * Mounts the condition editor, optionally seeded with an existing condition.
@@ -39,9 +32,7 @@ function render(
 }
 
 /** Captures the last condition emitted by the editor. */
-function capture(
-  fixture: ComponentFixture<GraphConditionEditorComponent>
-): { last?: GraphConditionEditorChange } {
+function capture(fixture: ComponentFixture<GraphConditionEditorComponent>): { last?: GraphConditionEditorChange } {
   const state: { last?: GraphConditionEditorChange } = {};
   fixture.componentInstance.conditionChange.subscribe((change) => {
     state.last = change;

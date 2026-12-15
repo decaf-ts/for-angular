@@ -69,7 +69,14 @@ import type { IModalTheme, ModalOverlayElement } from './theme';
 import { modalTheme } from './theme';
 
 /** Data-less events a field emits while the user interacts with it; the modal must not dismiss on them. */
-const MODAL_FIELD_EVENTS: readonly string[] = ['focusEvent', 'blurEvent', 'inputEvent', 'changeEvent', 'clickEvent', 'codeChangeEvent'];
+const MODAL_FIELD_EVENTS: readonly string[] = [
+  'focusEvent',
+  'blurEvent',
+  'inputEvent',
+  'changeEvent',
+  'clickEvent',
+  'codeChangeEvent',
+];
 
 /**
  * @description A reusable modal component that wraps Ionic's IonModal functionality.

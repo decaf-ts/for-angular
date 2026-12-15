@@ -8,7 +8,7 @@
  * @module gen-ui/diagram-layout
  */
 
-import type { GenuiDiagramEdge, GenuiDiagramNode } from "./types";
+import type { GenuiDiagramEdge, GenuiDiagramNode } from './types';
 
 /**
  * @description One laid-out diagram node box
@@ -100,7 +100,7 @@ interface Point {
   y: number;
 }
 
-type Port = "left" | "right" | "top" | "bottom";
+type Port = 'left' | 'right' | 'top' | 'bottom';
 
 interface Attach {
   x: number;
@@ -152,18 +152,18 @@ function wrapText(text: string, width: number, fontSize: number, maxLines: numbe
         while (line.length > 0 && advance + fontSize > width) {
           advance -= charAdvance(line.pop()!, fontSize);
         }
-        lines.push(line.join("") + "…");
+        lines.push(line.join('') + '…');
         return lines;
       }
-      lines.push(line.join(""));
+      lines.push(line.join(''));
       line.length = 0;
       advance = 0;
     }
     line.push(grapheme);
     advance += size;
   }
-  if (line.length > 0) lines.push(line.join(""));
-  return lines.length > 0 ? lines : [""];
+  if (line.length > 0) lines.push(line.join(''));
+  return lines.length > 0 ? lines : [''];
 }
 
 function textWidth(text: string, fontSize: number): number {
@@ -177,12 +177,7 @@ function clamp(value: number, min: number, max: number): number {
 }
 
 function overlaps(a: Box, b: Box, gap = 8): boolean {
-  return (
-    a.x < b.x + b.w + gap &&
-    a.x + a.w + gap > b.x &&
-    a.y < b.y + b.h + gap &&
-    a.y + a.h + gap > b.y
-  );
+  return a.x < b.x + b.w + gap && a.x + a.w + gap > b.x && a.y < b.y + b.h + gap && a.y + a.h + gap > b.y;
 }
 
 function centerOf(box: Box): Point {
@@ -190,10 +185,10 @@ function centerOf(box: Box): Point {
 }
 
 function attachPoint(box: Box, toward: Box, prefer?: Port): Attach {
-  if (prefer === "left") return { x: box.x, y: box.y + box.h / 2, port: "left" };
-  if (prefer === "right") return { x: box.x + box.w, y: box.y + box.h / 2, port: "right" };
-  if (prefer === "top") return { x: box.x + box.w / 2, y: box.y, port: "top" };
-  if (prefer === "bottom") return { x: box.x + box.w / 2, y: box.y + box.h, port: "bottom" };
+  if (prefer === 'left') return { x: box.x, y: box.y + box.h / 2, port: 'left' };
+  if (prefer === 'right') return { x: box.x + box.w, y: box.y + box.h / 2, port: 'right' };
+  if (prefer === 'top') return { x: box.x + box.w / 2, y: box.y, port: 'top' };
+  if (prefer === 'bottom') return { x: box.x + box.w / 2, y: box.y + box.h, port: 'bottom' };
 
   const horizSeparated = toward.x >= box.x + box.w || box.x >= toward.x + toward.w;
   const vertSeparated = toward.y >= box.y + box.h || box.y >= toward.y + toward.h;
@@ -203,37 +198,72 @@ function attachPoint(box: Box, toward: Box, prefer?: Port): Attach {
   const dy = t.y - c.y;
 
   if (vertSeparated && !horizSeparated) {
-    return dy >= 0 ? { x: box.x + box.w / 2, y: box.y + box.h, port: "bottom" } : { x: box.x + box.w / 2, y: box.y, port: "top" };
+    return dy >= 0
+      ? { x: box.x + box.w / 2, y: box.y + box.h, port: 'bottom' }
+      : { x: box.x + box.w / 2, y: box.y, port: 'top' };
   }
   if (horizSeparated && !vertSeparated) {
-    return dx >= 0 ? { x: box.x + box.w, y: box.y + box.h / 2, port: "right" } : { x: box.x, y: box.y + box.h / 2, port: "left" };
+    return dx >= 0
+      ? { x: box.x + box.w, y: box.y + box.h / 2, port: 'right' }
+      : { x: box.x, y: box.y + box.h / 2, port: 'left' };
   }
   if (vertSeparated && horizSeparated) {
     if (Math.abs(dx) > Math.abs(dy) * 1.8) {
-      return dx >= 0 ? { x: box.x + box.w, y: box.y + box.h / 2, port: "right" } : { x: box.x, y: box.y + box.h / 2, port: "left" };
+      return dx >= 0
+        ? { x: box.x + box.w, y: box.y + box.h / 2, port: 'right' }
+        : { x: box.x, y: box.y + box.h / 2, port: 'left' };
     }
-    return dy >= 0 ? { x: box.x + box.w / 2, y: box.y + box.h, port: "bottom" } : { x: box.x + box.w / 2, y: box.y, port: "top" };
+    return dy >= 0
+      ? { x: box.x + box.w / 2, y: box.y + box.h, port: 'bottom' }
+      : { x: box.x + box.w / 2, y: box.y, port: 'top' };
   }
   if (Math.abs(dx) >= Math.abs(dy)) {
-    return dx >= 0 ? { x: box.x + box.w, y: box.y + box.h / 2, port: "right" } : { x: box.x, y: box.y + box.h / 2, port: "left" };
+    return dx >= 0
+      ? { x: box.x + box.w, y: box.y + box.h / 2, port: 'right' }
+      : { x: box.x, y: box.y + box.h / 2, port: 'left' };
   }
-  return dy >= 0 ? { x: box.x + box.w / 2, y: box.y + box.h, port: "bottom" } : { x: box.x + box.w / 2, y: box.y, port: "top" };
+  return dy >= 0
+    ? { x: box.x + box.w / 2, y: box.y + box.h, port: 'bottom' }
+    : { x: box.x + box.w / 2, y: box.y, port: 'top' };
 }
 
 function orthogonalPoints(a: Attach, b: Attach): Point[] {
-  if (a.x === b.x || a.y === b.y) return [{ x: a.x, y: a.y }, { x: b.x, y: b.y }];
-  const horizA = a.port === "left" || a.port === "right";
-  const horizB = b.port === "left" || b.port === "right";
+  if (a.x === b.x || a.y === b.y)
+    return [
+      { x: a.x, y: a.y },
+      { x: b.x, y: b.y },
+    ];
+  const horizA = a.port === 'left' || a.port === 'right';
+  const horizB = b.port === 'left' || b.port === 'right';
   if (horizA && horizB) {
     const midX = (a.x + b.x) / 2;
-    return [{ x: a.x, y: a.y }, { x: midX, y: a.y }, { x: midX, y: b.y }, { x: b.x, y: b.y }];
+    return [
+      { x: a.x, y: a.y },
+      { x: midX, y: a.y },
+      { x: midX, y: b.y },
+      { x: b.x, y: b.y },
+    ];
   }
   if (!horizA && !horizB) {
     const midY = (a.y + b.y) / 2;
-    return [{ x: a.x, y: a.y }, { x: a.x, y: midY }, { x: b.x, y: midY }, { x: b.x, y: b.y }];
+    return [
+      { x: a.x, y: a.y },
+      { x: a.x, y: midY },
+      { x: b.x, y: midY },
+      { x: b.x, y: b.y },
+    ];
   }
-  if (horizA) return [{ x: a.x, y: a.y }, { x: b.x, y: a.y }, { x: b.x, y: b.y }];
-  return [{ x: a.x, y: a.y }, { x: a.x, y: b.y }, { x: b.x, y: b.y }];
+  if (horizA)
+    return [
+      { x: a.x, y: a.y },
+      { x: b.x, y: a.y },
+      { x: b.x, y: b.y },
+    ];
+  return [
+    { x: a.x, y: a.y },
+    { x: a.x, y: b.y },
+    { x: b.x, y: b.y },
+  ];
 }
 
 function distance(a: Point, b: Point): number {
@@ -264,7 +294,7 @@ function segmentHitsBox(p1: Point, p2: Point, box: Box, pad = 2): boolean {
   return maxX > box.x - pad && minX < box.x + box.w + pad && maxY > box.y - pad && minY < box.y + box.h + pad;
 }
 
-const PORTS: Port[] = ["right", "bottom", "left", "top"];
+const PORTS: Port[] = ['right', 'bottom', 'left', 'top'];
 
 function detourAroundNodes(from: Box, to: Box, obstacles: Box[]): Point[] | undefined {
   const a = attachPoint(from, to);
@@ -287,8 +317,8 @@ function detourAroundNodes(from: Box, to: Box, obstacles: Box[]): Point[] | unde
     PORTS.flatMap((port) => {
       const at = attachPoint(box, other, port);
       const outside = {
-        x: at.x + (port === "left" ? -channel : port === "right" ? channel : 0),
-        y: at.y + (port === "top" ? -channel : port === "bottom" ? channel : 0),
+        x: at.x + (port === 'left' ? -channel : port === 'right' ? channel : 0),
+        y: at.y + (port === 'top' ? -channel : port === 'bottom' ? channel : 0),
       };
       if (outside.x < 0 || outside.y < 0 || boxes.some((n) => n !== box && segmentHitsBox(at, outside, n))) return [];
       return [{ at, id: ys.indexOf(outside.y) * xs.length + xs.indexOf(outside.x), horizontal: at.y === outside.y }];
@@ -298,7 +328,7 @@ function detourAroundNodes(from: Box, to: Box, obstacles: Box[]): Point[] | unde
   const ends = new Map(
     exits(to, from)
       .filter((exit) => from !== to || exit.id !== starts[0]?.id)
-      .map((exit) => [exit.id, exit.at]),
+      .map((exit) => [exit.id, exit.at])
   );
   if (ends.size === 0) return undefined;
 
@@ -328,12 +358,21 @@ function detourAroundNodes(from: Box, to: Box, obstacles: Box[]): Point[] | unde
       return path.filter((p, i) => {
         const before = path[i - 1];
         const after = path[i + 1];
-        return before === undefined || after === undefined || !((before.x === p.x && p.x === after.x) || (before.y === p.y && p.y === after.y));
+        return (
+          before === undefined ||
+          after === undefined ||
+          !((before.x === p.x && p.x === after.x) || (before.y === p.y && p.y === after.y))
+        );
       });
     }
     const x = step.id % xs.length;
     const y = Math.floor(step.id / xs.length);
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+    for (const [dx, dy] of [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+    ] as const) {
       const nx = x + dx;
       const ny = y + dy;
       if (xs[nx] === undefined || ys[ny] === undefined) continue;
@@ -401,7 +440,7 @@ function longestSegmentMidpoint(points: Point[]): { x: number; y: number } {
  *   deactivate R
  */
 export function layoutDiagram(nodes: GenuiDiagramNode[], edges: GenuiDiagramEdge[]): DiagramLayout {
-  const hasCoordinates = nodes.some((node) => typeof node.x === "number" && typeof node.y === "number");
+  const hasCoordinates = nodes.some((node) => typeof node.x === 'number' && typeof node.y === 'number');
   const columns = hasCoordinates ? 1 : Math.max(1, Math.ceil(Math.sqrt(Math.max(1, nodes.length))));
   const boxes: DiagramBox[] = [];
   const placed: Box[] = [];
@@ -412,7 +451,7 @@ export function layoutDiagram(nodes: GenuiDiagramNode[], edges: GenuiDiagramEdge
     const contentWidth = Math.max(
       ...labelLines.map((line) => textWidth(line, LABEL_SIZE)),
       ...subLines.map((line) => textWidth(line, SUB_SIZE)),
-      0,
+      0
     );
     const width = node.w ?? clamp(contentWidth + PAD_X * 2, MIN_W, MAX_W);
     const blockHeight = labelLines.length * LABEL_LINE_H + (subLines.length > 0 ? 4 + subLines.length * SUB_LINE_H : 0);
@@ -445,7 +484,7 @@ export function layoutDiagram(nodes: GenuiDiagramNode[], edges: GenuiDiagramEdge
       id: node.id,
       label: node.label,
       ...(node.sub === undefined ? {} : { sub: node.sub }),
-      type: node.type ?? "backend",
+      type: node.type ?? 'backend',
       x: x!,
       y: y!,
       w: width,
@@ -467,9 +506,11 @@ export function layoutDiagram(nodes: GenuiDiagramNode[], edges: GenuiDiagramEdge
     if (from === undefined || to === undefined) continue;
     const fromBox: Box = { x: from.x, y: from.y, w: from.w, h: from.h };
     const toBox: Box = { x: to.x, y: to.y, w: to.w, h: to.h };
-    const obstacles = boxes.filter((box) => box.id !== from.id && box.id !== to.id).map((box) => ({ x: box.x, y: box.y, w: box.w, h: box.h }));
+    const obstacles = boxes
+      .filter((box) => box.id !== from.id && box.id !== to.id)
+      .map((box) => ({ x: box.x, y: box.y, w: box.w, h: box.h }));
     let points: Point[];
-    if (edge.route === "straight") {
+    if (edge.route === 'straight') {
       points = [centerOf(fromBox), centerOf(toBox)];
     } else {
       const detour = detourAroundNodes(fromBox, toBox, obstacles);
@@ -477,15 +518,16 @@ export function layoutDiagram(nodes: GenuiDiagramNode[], edges: GenuiDiagramEdge
       const b = attachPoint(toBox, fromBox);
       points = detour ?? orthogonalPoints(a, b);
     }
-    const d = points.length === 2 && edge.route === "straight"
-      ? `M ${points[0]!.x} ${points[0]!.y} L ${points[1]!.x} ${points[1]!.y}`
-      : roundedPath(points);
+    const d =
+      points.length === 2 && edge.route === 'straight'
+        ? `M ${points[0]!.x} ${points[0]!.y} L ${points[1]!.x} ${points[1]!.y}`
+        : roundedPath(points);
     const labelPoint = longestSegmentMidpoint(points);
     paths.push({
       from: from.id,
       to: to.id,
-      kind: edge.kind ?? "solid",
-      label: edge.label ?? "",
+      kind: edge.kind ?? 'solid',
+      label: edge.label ?? '',
       d,
       labelX: labelPoint.x,
       labelY: labelPoint.y - 4,

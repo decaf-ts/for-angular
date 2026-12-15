@@ -1,10 +1,5 @@
 import { Component, computed, EventEmitter, inject, Input, OnInit, Output, signal } from '@angular/core';
-import type {
-  CodeCondition,
-  ConditionExpression,
-  ExprValue,
-  SwitchCaseCondition,
-} from '@decaf-ts/as-graph/shared';
+import type { CodeCondition, ConditionExpression, ExprValue, SwitchCaseCondition } from '@decaf-ts/as-graph/shared';
 import { IonInput, IonSelect, IonSelectOption } from '@ionic/angular';
 import { GraphCodeEditorHostComponent } from '../feature-host/graph-code-editor-host.component';
 import { GraphTranslateService } from '../../i18n/graph-translate.service';
@@ -105,10 +100,18 @@ function literalCodeOf(value: unknown): string {
 function codeOfCondition(condition: ConditionExpression): string {
   if (condition.op === 'and' || condition.op === 'or') {
     const joiner = condition.op === 'and' ? ' && ' : ' || ';
-    return `return (${condition.conditions.map((entry) => codeOfCondition(entry).replace(/^return\s+/, '').replace(/;\s*$/, '')).join(joiner)});`;
+    return `return (${condition.conditions
+      .map((entry) =>
+        codeOfCondition(entry)
+          .replace(/^return\s+/, '')
+          .replace(/;\s*$/, '')
+      )
+      .join(joiner)});`;
   }
   if (condition.op === 'not') {
-    return `return !(${codeOfCondition(condition.condition).replace(/^return\s+/, '').replace(/;\s*$/, '')});`;
+    return `return !(${codeOfCondition(condition.condition)
+      .replace(/^return\s+/, '')
+      .replace(/;\s*$/, '')});`;
   }
   if (condition.op === 'exists') {
     return `return (${pathAccessor(exprPath(condition.value))} != null);`;
@@ -136,9 +139,7 @@ function parsedConst(source: string): unknown {
   }
 }
 
-function parseConditionCode(
-  code: string
-): { left: string; op: ConditionExpression['op']; right: string } | null {
+function parseConditionCode(code: string): { left: string; op: ConditionExpression['op']; right: string } | null {
   const body = code
     .replace(/^\s*return\s+/, '')
     .replace(/;\s*$/, '')
@@ -232,9 +233,7 @@ export class GraphConditionEditorComponent implements OnInit {
   /** Whether input properties are available as property choices. */
   readonly hasPropertyChoices = computed(() => this.inputProperties.length > 0);
   /** Pretty-printed JSON of the composite condition. */
-  readonly compositeJson = computed(() =>
-    this._composite() ? JSON.stringify(this._composite(), null, 2) : ''
-  );
+  readonly compositeJson = computed(() => (this._composite() ? JSON.stringify(this._composite(), null, 2) : ''));
   /** JavaScript preview of the graphical condition. */
   readonly graphicalPreview = computed(() => {
     const summary = graphConditionSummaryOf(
@@ -326,9 +325,7 @@ export class GraphConditionEditorComponent implements OnInit {
   /** Re-evaluates the code preview against the current preview context. */
   refreshPreview() {
     const code = this._code().trim();
-    this._preview.set(
-      code ? graphExpressionPreviewOf(code, 'javascript', this.previewContext) : null
-    );
+    this._preview.set(code ? graphExpressionPreviewOf(code, 'javascript', this.previewContext) : null);
   }
 
   /** Converts a composite condition into its code representation. */

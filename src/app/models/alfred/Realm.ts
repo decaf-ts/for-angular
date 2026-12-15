@@ -8,13 +8,12 @@
  * - `@pk({ type: String })` made explicit (upstream uses a bare `@pk()` on a string id).
  */
 
-import { ModelArg, model, required, type } from '@decaf-ts/decorator-validation';
 import { Cascade, column, manyToOne, pk, table } from '@decaf-ts/core';
 import { description } from '@decaf-ts/decoration';
-import { Model } from '@decaf-ts/decorator-validation';
-import { Tier } from './Tier';
+import { Model, type ModelArg, model, required, type } from '@decaf-ts/decorator-validation';
 import { Account } from './Account';
 import { ActivatableModel } from './ActivatableModel';
+import { Tier } from './Tier';
 
 /**
  * @class Realm

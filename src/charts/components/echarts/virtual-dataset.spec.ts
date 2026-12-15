@@ -1,5 +1,5 @@
 import { Condition, QueryError } from '@decaf-ts/core';
-import { model, Model, ModelArg } from '@decaf-ts/decorator-validation';
+import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
 import { describe, expect, it, vi } from 'vitest';
 import {
   applyVirtualDatasetQueryOptions,
@@ -51,10 +51,7 @@ describe('virtual-dataset', () => {
     });
 
     it('takes the smaller limit and adds offsets', () => {
-      const merged = mergeVirtualDatasetQuery(
-        { limit: 20, offset: 5 },
-        { limit: 10, offset: 3 }
-      );
+      const merged = mergeVirtualDatasetQuery({ limit: 20, offset: 5 }, { limit: 10, offset: 3 });
       expect(merged.limit).toBe(10);
       expect(merged.offset).toBe(8);
     });
@@ -74,10 +71,7 @@ describe('virtual-dataset', () => {
     });
 
     it('intersects projections so a sub-query can only narrow the select', () => {
-      const merged = mergeVirtualDatasetQuery(
-        { select: ['a', 'b', 'c'] },
-        { select: ['b', 'c', 'd'] }
-      );
+      const merged = mergeVirtualDatasetQuery({ select: ['a', 'b', 'c'] }, { select: ['b', 'c', 'd'] });
 
       expect(merged.select).toEqual(['b', 'c']);
     });
@@ -94,7 +88,9 @@ describe('virtual-dataset', () => {
 
   describe('applyVirtualDatasetQueryOptions', () => {
     it('rejects a disallowed clause by default', () => {
-      expect(() => applyVirtualDatasetQueryOptions(normalizeVirtualDatasetQuery({ limit: 5 }), { allowLimit: false })).toThrow(QueryError);
+      expect(() =>
+        applyVirtualDatasetQueryOptions(normalizeVirtualDatasetQuery({ limit: 5 }), { allowLimit: false })
+      ).toThrow(QueryError);
     });
 
     it('strips a disallowed clause when throws is false', () => {
@@ -109,10 +105,10 @@ describe('virtual-dataset', () => {
     });
 
     it('keeps allowed clauses untouched', () => {
-      const result = applyVirtualDatasetQueryOptions(
-        normalizeVirtualDatasetQuery({ limit: 5, offset: 2 }),
-        { allowLimit: true, allowOffset: true }
-      );
+      const result = applyVirtualDatasetQueryOptions(normalizeVirtualDatasetQuery({ limit: 5, offset: 2 }), {
+        allowLimit: true,
+        allowOffset: true,
+      });
       expect(result).toMatchObject({ limit: 5, offset: 2 });
     });
   });
@@ -123,7 +119,12 @@ describe('virtual-dataset', () => {
     });
 
     it('discovers dimensions from the first row', () => {
-      expect(toChartDatasetSource([{ a: 1, b: 2 }, { a: 3, b: 4 }])).toEqual({
+      expect(
+        toChartDatasetSource([
+          { a: 1, b: 2 },
+          { a: 3, b: 4 },
+        ])
+      ).toEqual({
         source: [
           { a: 1, b: 2 },
           { a: 3, b: 4 },
@@ -134,10 +135,7 @@ describe('virtual-dataset', () => {
   });
 
   describe('VirtualDataset', () => {
-    const rows = [
-      new DatasetTestModel({ a: 1 }),
-      new DatasetTestModel({ a: 2 }),
-    ];
+    const rows = [new DatasetTestModel({ a: 1 }), new DatasetTestModel({ a: 2 })];
 
     it('exposes its normalised base query', () => {
       const dataset = new VirtualDataset<DatasetTestModel>({

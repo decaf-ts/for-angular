@@ -15,28 +15,18 @@ import { computed, signal } from '@angular/core';
 import type { GraphWorkflowDocument } from '@decaf-ts/as-graph/shared';
 import { graphWorkflowDocumentSemanticHashOf } from '../document/GraphDocumentSelectors';
 import { graphRunLog } from '../execution/GraphRunLogStore';
-import type {
-  GraphValidationIssue,
-  GraphWorkflowValidationResult,
-} from './GraphWorkflowValidateClient';
+import type { GraphValidationIssue, GraphWorkflowValidationResult } from './GraphWorkflowValidateClient';
 
 /** Editor validity lifecycle (D5): `idle` before the first check, `checking`
  *  while the backend validates, `valid`/`invalid` from the backend result, and
  *  `unavailable` when the backend could not be reached. */
-export type GraphWorkflowValidityStatus =
-  | 'idle'
-  | 'checking'
-  | 'valid'
-  | 'invalid'
-  | 'unavailable';
+export type GraphWorkflowValidityStatus = 'idle' | 'checking' | 'valid' | 'invalid' | 'unavailable';
 
 /**
  * Readable label for a validity status (the right-pane projection, G3-18).
  * @param status The current validity lifecycle status.
  */
-export function graphWorkflowValidityLabelOf(
-  status: GraphWorkflowValidityStatus
-): string {
+export function graphWorkflowValidityLabelOf(status: GraphWorkflowValidityStatus): string {
   switch (status) {
     case 'valid':
       return 'Valid';
@@ -201,26 +191,17 @@ class GraphWorkflowValidityStore {
    * @param document The validated document.
    * @param result The validation result, or `null` when superseded.
    */
-  private recordRunLifecycle(
-    document: GraphWorkflowDocument,
-    result: GraphWorkflowValidationResult | null
-  ): void {
+  private recordRunLifecycle(document: GraphWorkflowDocument, result: GraphWorkflowValidationResult | null): void {
     if (!result) return;
     const workflowId = document.id;
     if (result.valid) {
-      graphRunLog.recordLifecycle(
-        'validated',
-        `Workflow ${workflowId} validated`,
-        { workflowId }
-      );
+      graphRunLog.recordLifecycle('validated', `Workflow ${workflowId} validated`, { workflowId });
       return;
     }
     const count = result.issues?.length ?? 0;
-    graphRunLog.recordLifecycle(
-      'validation-issues',
-      `Workflow ${workflowId} validation reported ${count} issue(s)`,
-      { workflowId }
-    );
+    graphRunLog.recordLifecycle('validation-issues', `Workflow ${workflowId} validation reported ${count} issue(s)`, {
+      workflowId,
+    });
   }
 
   /** Clears the projection back to its unvalidated state. */

@@ -15,12 +15,7 @@ type HeaderTab = 'editor' | 'executions' | 'evaluations';
   selector: 'story-graph-headerbar-host',
   standalone: true,
   imports: [CommonModule, GraphHeaderbarComponent],
-  template: `
-    <ngx-decaf-graph-headerbar
-      [projectName]="projectName"
-      [workflowName]="workflowName"
-    />
-  `,
+  template: ` <ngx-decaf-graph-headerbar [projectName]="projectName" [workflowName]="workflowName" /> `,
 })
 class GraphHeaderbarHostComponent implements AfterViewInit {
   @Input() projectName = 'Personal';

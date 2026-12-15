@@ -1,7 +1,7 @@
-import { Component, computed, input, output } from "@angular/core";
-import { AgentTranslateFallbackPipe } from "@decaf-ts/for-angular/agent";
-import type { AtFileDraftMention } from "../../types.js";
-import { draftMentions } from "../../utils.js";
+import { Component, computed, input, output } from '@angular/core';
+import { AgentTranslateFallbackPipe } from '@decaf-ts/for-angular/agent';
+import type { AtFileDraftMention } from '../../types.js';
+import { draftMentions } from '../../utils.js';
 
 /**
  * @description Reference dock for `@path` tokens in the draft
@@ -24,15 +24,15 @@ import { draftMentions } from "../../utils.js";
  * ```
  */
 @Component({
-  selector: "ngx-decaf-at-file-dock",
-  templateUrl: "./at-file-dock.component.html",
-  styleUrls: ["./at-file-dock.component.scss"],
+  selector: 'ngx-decaf-at-file-dock',
+  templateUrl: './at-file-dock.component.html',
+  styleUrls: ['./at-file-dock.component.scss'],
   imports: [AgentTranslateFallbackPipe],
   standalone: true,
 })
 export class AtFileDockComponent {
   /** Current draft text scanned for referenced tokens. */
-  readonly draft = input<string>("");
+  readonly draft = input<string>('');
   /** Workspace-relative paths present in the index. */
   readonly indexed = input<string[]>([]);
   /** Whether the dock is shown; when false no mentions are computed. */

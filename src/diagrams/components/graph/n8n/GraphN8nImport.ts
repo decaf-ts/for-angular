@@ -296,7 +296,8 @@ export function graphDocumentFromN8nWorkflow(
     edges,
     metadata: {
       title: name,
-      description: 'Imported from n8n workflow JSON (best effort, OD8); unmapped nodes and connections are listed in the import report.',
+      description:
+        'Imported from n8n workflow JSON (best effort, OD8); unmapped nodes and connections are listed in the import report.',
     },
   };
 

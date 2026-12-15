@@ -1,7 +1,28 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, effect, inject, input, linkedSignal, model, output, signal, untracked, viewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  computed,
+  effect,
+  inject,
+  input,
+  linkedSignal,
+  model,
+  output,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { AngularEngineKeys, DcfButtonComponent, Dynamic, NgxMediaService, generateRandomValue } from '@decaf-ts/for-angular';
+import {
+  AngularEngineKeys,
+  DcfButtonComponent,
+  Dynamic,
+  NgxMediaService,
+  generateRandomValue,
+} from '@decaf-ts/for-angular';
 import type { IDecafComponent } from '@decaf-ts/for-angular';
 import { AgentTranslateFallbackPipe } from '../../i18n/agent-translate-fallback.pipe';
 import type {
@@ -10,8 +31,8 @@ import type {
   AgentChatMessageVoteChange,
   AgentChatRole,
   AgentChatVote,
-} from "../../types";
-import { DcfChatIconComponent } from "../chat-icon/chat-icon.component";
+} from '../../types';
+import { DcfChatIconComponent } from '../chat-icon/chat-icon.component';
 import { chatMessageActionsTheme } from './theme';
 import type { IChatMessageActionsTheme } from './theme';
 
@@ -21,8 +42,8 @@ const LAST_ORDER = Number.MAX_SAFE_INTEGER;
 /** Per-message action bar: copy, vote, edit, and delete, with role-aware defaults and a temporary copied state. */
 @Dynamic()
 @Component({
-  selector: "ngx-decaf-chat-message-actions",
-  templateUrl: "./chat-message-actions.component.html",
+  selector: 'ngx-decaf-chat-message-actions',
+  templateUrl: './chat-message-actions.component.html',
   styleUrl: './chat-message-actions.component.scss',
   imports: [CommonModule, TranslatePipe, AgentTranslateFallbackPipe, DcfButtonComponent, DcfChatIconComponent],
   standalone: true,
@@ -33,11 +54,11 @@ export class DcfChatMessageActionsComponent implements IDecafComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
   /** Id of the message the actions apply to. */
-  readonly messageId = input<string>("");
+  readonly messageId = input<string>('');
   /** Role of the message author, driving default capabilities. */
-  readonly role = input<AgentChatRole>("assistant");
+  readonly role = input<AgentChatRole>('assistant');
   /** Text written to the clipboard by the copy action. */
-  readonly copyText = input<string>("");
+  readonly copyText = input<string>('');
   /** Whether a response is streaming (disables every action). */
   readonly running = input<boolean>(false);
   /** Controlled vote state. */
@@ -80,34 +101,27 @@ export class DcfChatMessageActionsComponent implements IDecafComponent {
   readonly activeVote = linkedSignal<AgentChatVote | null>(() => this.vote());
 
   /** Effective copy capability. */
-  readonly canCopyNow = computed(
-    () => this.canCopy() ?? (this.role() === "user" || this.role() === "assistant"),
-  );
+  readonly canCopyNow = computed(() => this.canCopy() ?? (this.role() === 'user' || this.role() === 'assistant'));
   /** Effective vote capability. */
-  readonly canVoteNow = computed(
-    () => this.canVote() ?? this.role() === "assistant",
-  );
+  readonly canVoteNow = computed(() => this.canVote() ?? this.role() === 'assistant');
   /** Effective edit capability. */
-  readonly canEditNow = computed(
-    () => this.canEdit() ?? this.role() === "user",
-  );
+  readonly canEditNow = computed(() => this.canEdit() ?? this.role() === 'user');
   /** Effective delete capability. */
   readonly canDeleteNow = computed(() => this.canDelete() ?? true);
-  readonly elementClass = computed(() => `${chatMessageActionsTheme.root} ${this.persistent() ? chatMessageActionsTheme.state.persistent : ''} ${this.className()}`);
+  readonly elementClass = computed(
+    () =>
+      `${chatMessageActionsTheme.root} ${this.persistent() ? chatMessageActionsTheme.state.persistent : ''} ${this.className()}`
+  );
   /** Contributed actions that apply to this message role, in display order. */
   readonly visibleMessageActions = computed<AgentChatMessageAction[]>(() =>
     [...this.messageActions()]
-      .filter(
-        (action) =>
-          !action.data?.roles?.length ||
-          action.data.roles.includes(this.role()),
-      )
+      .filter((action) => !action.data?.roles?.length || action.data.roles.includes(this.role()))
       .sort((left, right) => {
         const leftOrder = left.order ?? LAST_ORDER;
         const rightOrder = right.order ?? LAST_ORDER;
         if (leftOrder !== rightOrder) return leftOrder - rightOrder;
         return left.id.localeCompare(right.id);
-      }),
+      })
   );
 
   private readonly destroyRef = inject(DestroyRef);
@@ -128,7 +142,7 @@ export class DcfChatMessageActionsComponent implements IDecafComponent {
   async copyMessage(): Promise<void> {
     if (this.running()) return;
     const text = this.copyText();
-    if (typeof navigator !== "undefined" && navigator.clipboard) {
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
       try {
         await navigator.clipboard.writeText(text);
       } catch {

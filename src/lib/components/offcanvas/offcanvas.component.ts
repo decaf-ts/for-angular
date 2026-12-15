@@ -390,8 +390,7 @@ export class DcfOffcanvasComponent extends DcfBaseDirective implements AfterCont
       this.mode() === 'push' ? offcanvasTheme.rootPush[this.side()] : offcanvasTheme.rootPosition[this.side()];
     // while fullscreen may show the root in the top layer, the UA `[popover]` styles must be
     // neutralized: the opposite side is pinned auto again and the UA box decorations are zeroed
-    const fullscreenLayer =
-      this.fullscreen() && !this.isPush() ? ` ${offcanvasTheme.rootFullscreen[this.side()]}` : '';
+    const fullscreenLayer = this.fullscreen() && !this.isPush() ? ` ${offcanvasTheme.rootFullscreen[this.side()]}` : '';
     const state = this.mode() === 'push' ? '' : offcanvasTheme.rootState[this.isOpen() ? 'open' : 'closed'];
     return `${offcanvasTheme.root} ${placement} ${fullscreenLayer} ${state} ${this.className()}`.trim();
   }

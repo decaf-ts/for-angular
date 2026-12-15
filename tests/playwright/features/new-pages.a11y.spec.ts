@@ -11,12 +11,7 @@ import { ARTIFACTS, ensureArtifacts, openRoute } from './helpers';
 
 test.setTimeout(120_000);
 
-async function audit(
-  page: Page,
-  root: string,
-  name: string,
-  knownFindings: string[] = []
-): Promise<void> {
+async function audit(page: Page, root: string, name: string, knownFindings: string[] = []): Promise<void> {
   ensureArtifacts();
   const results = await new AxeBuilder({ page }).include(root).analyze();
   fs.writeFileSync(
@@ -39,8 +34,7 @@ async function audit(
   });
   const serious = results.violations.filter(
     (violation) =>
-      (violation.impact === 'critical' || violation.impact === 'serious') &&
-      !knownFindings.includes(violation.id)
+      (violation.impact === 'critical' || violation.impact === 'serious') && !knownFindings.includes(violation.id)
   );
   expect(
     serious.map((violation) => violation.id),
@@ -97,10 +91,7 @@ test.skip('code editor page: named editor surface and mode control', async ({ pa
 
   await expect(page.getByLabel('Editing mode')).toBeVisible();
   await expect(page.locator('.cm-content')).toHaveAttribute('aria-label', /code editor/i);
-  await expect(page.locator('[data-testid="code-editor-syntax"]')).toHaveAttribute(
-    'aria-live',
-    'polite'
-  );
+  await expect(page.locator('[data-testid="code-editor-syntax"]')).toHaveAttribute('aria-live', 'polite');
 
   await page.locator('.cm-content').focus();
   await expect(page.locator('.cm-content')).toBeFocused();
@@ -111,10 +102,7 @@ test.skip('code editor page: named editor surface and mode control', async ({ pa
 
   // Prove the specific rule was actually evaluated against the rendered
   // editor tokens, not merely absent from the full audit.
-  const contrast = await new AxeBuilder({ page })
-    .include('.code-editor-page')
-    .withRules(['color-contrast'])
-    .analyze();
+  const contrast = await new AxeBuilder({ page }).include('.code-editor-page').withRules(['color-contrast']).analyze();
   expect(
     contrast.violations.map((violation) => violation.id),
     `color-contrast violations: ${JSON.stringify(contrast.violations)}`
@@ -129,10 +117,7 @@ test.skip('code editor page: named editor surface and mode control', async ({ pa
 test.skip('math page: labelled formula field and live result region', async ({ page }) => {
   await openRoute(page, '/features/math', 'math-field');
 
-  await expect(page.locator('decaf-math-input')).toHaveAttribute(
-    'aria-labelledby',
-    'math-input-label'
-  );
+  await expect(page.locator('decaf-math-input')).toHaveAttribute('aria-labelledby', 'math-input-label');
   await expect(page.locator('.math-page__output')).toHaveAttribute('aria-live', 'polite');
 
   await expect(page.locator('math-field')).toHaveAttribute('tabindex', '0', {
@@ -145,16 +130,11 @@ test.skip('math page: labelled formula field and live result region', async ({ p
 });
 
 // SKIP(port-map e2e): our demo page differs from the upstream test page (different DOM, seed data or missing controls); see port-map e2e skips.
-test.skip('storyboard page: keyboard-activated controls and a live status region', async ({
-  page,
-}) => {
+test.skip('storyboard page: keyboard-activated controls and a live status region', async ({ page }) => {
   await openRoute(page, '/features/storyboard', '[data-testid="storyboard-start"]');
 
   await expect(page.getByRole('button', { name: 'Start tutorial' })).toBeVisible();
-  await expect(page.locator('.storyboard-page__status')).toHaveAttribute(
-    'aria-live',
-    'polite'
-  );
+  await expect(page.locator('.storyboard-page__status')).toHaveAttribute('aria-live', 'polite');
 
   const start = page.locator('[data-testid="storyboard-start"]');
   await start.focus();
@@ -180,28 +160,19 @@ test.skip('diagrams page: canvas renders a named workflow region', async ({ page
 });
 
 // SKIP(port-map e2e): our demo page differs from the upstream test page (different DOM, seed data or missing controls); see port-map e2e skips.
-test.skip('calendar page: named grid, labelled controls, and a keyboard day grid', async ({
-  page,
-}) => {
+test.skip('calendar page: named grid, labelled controls, and a keyboard day grid', async ({ page }) => {
   await openRoute(page, '/features/calendar', '[data-testid="calendar-grid"]');
 
-  await expect(page.locator('[data-testid="calendar-grid"] .dcf-calendar')).toHaveAttribute(
-    'aria-label',
-    /calendar/i
-  );
+  await expect(page.locator('[data-testid="calendar-grid"] .dcf-calendar')).toHaveAttribute('aria-label', /calendar/i);
   await expect(page.locator('[data-testid="calendar-grid"] [role="grid"]')).toBeVisible();
   await expect(page.getByLabel('Event title')).toBeVisible();
   await expect(page.getByLabel('Marker colour')).toBeVisible();
 
-  const selected = page.locator(
-    '[data-testid="calendar-grid"] .dcf-calendar__day--selected'
-  );
+  const selected = page.locator('[data-testid="calendar-grid"] .dcf-calendar__day--selected');
   await selected.focus();
   await expect(selected).toBeFocused();
   await page.keyboard.press('ArrowRight');
-  await expect(
-    page.locator('[data-testid="calendar-grid"] [role="gridcell"][tabindex="0"]')
-  ).toHaveCount(1);
+  await expect(page.locator('[data-testid="calendar-grid"] [role="gridcell"][tabindex="0"]')).toHaveCount(1);
 
   await audit(page, '.calendar-page', 'calendar');
 });

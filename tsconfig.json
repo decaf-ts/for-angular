@@ -4,19 +4,22 @@
   "compileOnSave": false,
   "compilerOptions": {
     "ignoreDeprecations": "6.0",
+    "baseUrl": "./",
     "strict": true,
     "noImplicitOverride": true,
     "noPropertyAccessFromIndexSignature": true,
     "noImplicitReturns": true,
     "noFallthroughCasesInSwitch": true,
     "skipLibCheck": true,
-    "baseUrl": "./",
+    "isolatedModules": true,
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
+    // ng-packagr leaves the ES2022 default (true); the app builder forces false.
+    // Removing it silently changes class field runtime semantics.
+    "useDefineForClassFields": false,
     "importHelpers": true,
     "target": "ES2022",
-    "module": "es2020",
-    "moduleResolution": "bundler",
+    "module": "preserve",
     "paths": {
       "src/*": ["./src/*"],
       "@decaf-ts/for-angular/*": ["./src/*/public-api.ts"],

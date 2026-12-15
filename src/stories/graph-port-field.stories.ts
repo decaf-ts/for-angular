@@ -72,10 +72,7 @@ export const expressionModes: Story = {
 
 export const delegatedToPort: Story = {
   args: {
-    field: buildField(
-      buildPort({ graph: { direction: PortDirection.INPUT, userControlled: true } }),
-      true
-    ),
+    field: buildField(buildPort({ graph: { direction: PortDirection.INPUT, userControlled: true } }), true),
   },
 };
 

@@ -23,11 +23,11 @@ import {
   Type,
   ViewContainerRef,
   inject,
-} from "@angular/core";
-import type { SlotEntrySnapshot } from "./contract";
-import { SlotRegistry } from "./registry";
-import { slotThemeAttributes } from "./theme";
-import { SLOT_REGISTRY } from "./tokens";
+} from '@angular/core';
+import type { SlotEntrySnapshot } from './contract';
+import { SlotRegistry } from './registry';
+import { slotThemeAttributes } from './theme';
+import { SLOT_REGISTRY } from './tokens';
 
 interface AngularInputDef {
   readonly inputs?: Readonly<Record<string, unknown>>;
@@ -43,7 +43,7 @@ interface AngularInputDef {
  * <ngx-decaf-slot-outlet name="chat.composer.toolbar" theme="dark" />
  */
 @Component({
-  selector: "ngx-decaf-slot-outlet",
+  selector: 'ngx-decaf-slot-outlet',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -95,7 +95,7 @@ export class SlotOutletComponent implements OnChanges, OnDestroy {
   hasEntries = false;
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes["name"]) {
+    if (changes['name']) {
       this.unsubscribe?.();
       this.unsubscribe = this.registry.subscribe(this.name, () => this.render());
     }
@@ -121,7 +121,7 @@ export class SlotOutletComponent implements OnChanges, OnDestroy {
 
   private mount(entry: SlotEntrySnapshot): void {
     const component = entry.component as Type<unknown> | undefined;
-    if (typeof component !== "function") return;
+    if (typeof component !== 'function') return;
     const ref = this.viewContainerRef.createComponent(component);
     const element = ref.location.nativeElement as HTMLElement | undefined;
     const scope = this.scope ?? entry.scope;

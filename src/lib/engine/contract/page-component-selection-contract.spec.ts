@@ -4,13 +4,13 @@
  * @summary Without a view tag, the engine selects the list container from model support. A view
  * tag overrides that selection without a generated route `component` key.
  */
-import { By } from '@angular/platform-browser';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
 import { pk } from '@decaf-ts/core';
 import { Model, model, type ModelArg, required } from '@decaf-ts/decorator-validation';
 import { uilistmodel, uimodel } from '@decaf-ts/ui-decorators';
+import { TranslateModule } from '@ngx-translate/core';
 import { provideTestEngine } from '../../../tests/TestEngine';
 import { DcfPageComponent } from '../../components/page/page.component';
 import { DcfRendererComponent } from '../../components/renderer/renderer.component';

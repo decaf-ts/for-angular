@@ -6,7 +6,18 @@
  * the crud-field dispatch cannot reach today (date-picker, time-picker, range, multi-input)
  * are deliberately absent here; they render unwrapped in {@link FormElementsUnwrappedForm}.
  */
-import { email, list, max, min, minlength, model, Model, type ModelArg, password, required } from '@decaf-ts/decorator-validation';
+import {
+  email,
+  list,
+  max,
+  min,
+  minlength,
+  model,
+  Model,
+  type ModelArg,
+  password,
+  required,
+} from '@decaf-ts/decorator-validation';
 import { ComponentEventNames, HTML5InputTypes, uielement, uihandlers, uimodel } from '@decaf-ts/ui-decorators';
 import { FormElementsSubmitHandler } from '../handlers/FormElementsSubmitHandler';
 

@@ -18,11 +18,7 @@ import type { MenuFilterHandler } from '../../shared/types';
  * @param {MenuFilterHandler} filter - Predicate evaluated for each route.
  * @return {Promise<IDcfRouteOptions[]>} Filtered routes.
  */
-export async function filterRoutes(
-  routes: IDcfRouteOptions[],
-  filter: MenuFilterHandler
-): Promise<IDcfRouteOptions[]> {
-
+export async function filterRoutes(routes: IDcfRouteOptions[], filter: MenuFilterHandler): Promise<IDcfRouteOptions[]> {
   const filtered: IDcfRouteOptions[] = [];
   for (const route of routes) {
     if (!(await filter(route))) {

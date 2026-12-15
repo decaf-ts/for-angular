@@ -161,11 +161,8 @@ export class DcfCrudFieldComponent extends DcfFormFieldDirective implements OnIn
    * name. `undefined` when no registry or no matching entry exists.
    */
   protected readonly registryEntry = computed<CrudFormFieldOptions | undefined>(() => {
-    const registry = (this.fieldOptionsRegistry() ??
-      this.session()?.globals?.['fieldOptionsRegistry']) as
-      | WritableSignal<Record<string, CrudFormFieldOptions>>
-      | Record<string, CrudFormFieldOptions>
-      | undefined;
+    const registry = (this.fieldOptionsRegistry() ?? this.session()?.globals?.['fieldOptionsRegistry']) as
+      WritableSignal<Record<string, CrudFormFieldOptions>> | Record<string, CrudFormFieldOptions> | undefined;
     const record = typeof registry === 'function' ? registry() : registry;
     return record ? record[this.name()] : undefined;
   });
@@ -505,7 +502,9 @@ export class DcfCrudFieldComponent extends DcfFormFieldDirective implements OnIn
               typeof option.text === 'string' && option.text.includes('options')
                 ? option.text
                 : getLocaleContextByKey(
-                    String(this.label() ?? '').toLowerCase().replace('label', 'options'),
+                    String(this.label() ?? '')
+                      .toLowerCase()
+                      .replace('label', 'options'),
                     String(option.text ?? '')
                   )
             );

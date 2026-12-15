@@ -29,9 +29,7 @@ const engine = process.env['GRAPH_BACKEND_ENGINE'] ?? 'local';
 const backendUrl = process.env['GRAPH_BACKEND_URL'];
 const backendPort = backendUrl ? new URL(backendUrl).port : '';
 const backendHostRule =
-  backendPort && backendPort !== '3000'
-    ? `--host-resolver-rules=MAP localhost 127.0.0.1:${backendPort}`
-    : undefined;
+  backendPort && backendPort !== '3000' ? `--host-resolver-rules=MAP localhost 127.0.0.1:${backendPort}` : undefined;
 
 export default defineConfig({
   testDir: __dirname,

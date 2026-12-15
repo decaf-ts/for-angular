@@ -67,7 +67,6 @@ interface IListSnapshotSource {
  *    search adapter-agnostic (2026-09-21).
  */
 
-
 /**
  * @description Abstract base directive carrying the common behavior of list components.
  * @summary Extends {@link DcfRepositoryDirective} with the shared list data lifecycle: paged and

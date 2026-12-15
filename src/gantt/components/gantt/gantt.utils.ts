@@ -3,8 +3,14 @@
  * @description Pure date, model-validation and field-mapping helpers for Gantt.
  */
 import type {
-  GanttConfig, GanttDateInput, GanttDependencyInput, GanttDependencyType,
-  GanttFieldMap, GanttModelIssue, GanttModelIssueCode, GanttTaskDateRange,
+  GanttConfig,
+  GanttDateInput,
+  GanttDependencyInput,
+  GanttDependencyType,
+  GanttFieldMap,
+  GanttModelIssue,
+  GanttModelIssueCode,
+  GanttTaskDateRange,
 } from './theme';
 import { GANTT_DEPENDENCY_TYPES } from './theme';
 
@@ -17,41 +23,23 @@ import { GANTT_DEPENDENCY_TYPES } from './theme';
  * @typeParam T - Host task type rendered on the timeline.
  * @category Gantt
  */
-export function ganttConfigFromFields<T extends object>(
-  fields: GanttFieldMap<T>,
-): GanttConfig<T> {
+export function ganttConfigFromFields<T extends object>(fields: GanttFieldMap<T>): GanttConfig<T> {
   const read = <K extends keyof T>(task: T, key: K | undefined): T[K] | undefined =>
     key === undefined ? undefined : task[key];
 
   return {
     id: (task) => String(read(task, fields.id) ?? ''),
     title: (task) => String(read(task, fields.title) ?? ''),
-    start: (task) =>
-      read(task, fields.start) as unknown as GanttDateInput | null | undefined,
-    end: (task) =>
-      read(task, fields.end) as unknown as GanttDateInput | null | undefined,
-    progress: (task) =>
-      read(task, fields.progress) as unknown as number | null | undefined,
-    parent: (task) =>
-      read(task, fields.parent) as unknown as string | null | undefined,
+    start: (task) => read(task, fields.start) as unknown as GanttDateInput | null | undefined,
+    end: (task) => read(task, fields.end) as unknown as GanttDateInput | null | undefined,
+    progress: (task) => read(task, fields.progress) as unknown as number | null | undefined,
+    parent: (task) => read(task, fields.parent) as unknown as string | null | undefined,
     dependencies: (task) =>
-      read(task, fields.dependencies) as unknown as
-        | readonly GanttDependencyInput[]
-        | null
-        | undefined,
-    milestone: (task) =>
-      Boolean(read(task, fields.milestone) as unknown as boolean | undefined),
-    color: (task) =>
-      read(task, fields.color) as unknown as string | null | undefined,
-    editable: (task) =>
-      Boolean(
-        (read(task, fields.editable) as unknown as
-          | boolean
-          | null
-          | undefined) ?? true,
-      ),
-    tooltip: (task) =>
-      read(task, fields.tooltip) as unknown as string | null | undefined,
+      read(task, fields.dependencies) as unknown as readonly GanttDependencyInput[] | null | undefined,
+    milestone: (task) => Boolean(read(task, fields.milestone) as unknown as boolean | undefined),
+    color: (task) => read(task, fields.color) as unknown as string | null | undefined,
+    editable: (task) => Boolean((read(task, fields.editable) as unknown as boolean | null | undefined) ?? true),
+    tooltip: (task) => read(task, fields.tooltip) as unknown as string | null | undefined,
   };
 }
 
@@ -69,9 +57,7 @@ const DATE_ONLY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
  *
  * @category Gantt
  */
-export function normalizeGanttDate(
-  value: GanttDateInput | null | undefined,
-): Date | null {
+export function normalizeGanttDate(value: GanttDateInput | null | undefined): Date | null {
   if (value === null || value === undefined) return null;
 
   if (value instanceof Date) {
@@ -94,11 +80,7 @@ export function normalizeGanttDate(
       const month = Number(dateOnly[2]);
       const day = Number(dateOnly[3]);
       const date = new Date(year, month - 1, day);
-      if (
-        date.getFullYear() !== year ||
-        date.getMonth() !== month - 1 ||
-        date.getDate() !== day
-      ) {
+      if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {
         return null;
       }
       return date;
@@ -136,7 +118,7 @@ export function ganttDateOnly(value: Date | null | undefined): string | null {
  */
 export function toGanttDateRange(
   start: GanttDateInput | null | undefined,
-  end: GanttDateInput | null | undefined,
+  end: GanttDateInput | null | undefined
 ): GanttTaskDateRange {
   const normalizedStart = normalizeGanttDate(start);
   const normalizedEnd = normalizeGanttDate(end);
@@ -184,10 +166,7 @@ export function startOfGanttDay(value: Date): Date {
  *
  * @category Gantt
  */
-export function sameGanttInstant(
-  left: Date | null | undefined,
-  right: Date | null | undefined,
-): boolean {
+export function sameGanttInstant(left: Date | null | undefined, right: Date | null | undefined): boolean {
   if (!left || !right) return left === right;
   return left.getTime() === right.getTime();
 }
@@ -201,7 +180,7 @@ export function sameGanttInstant(
  * @category Gantt
  */
 export function ganttDependencyType(
-  input: GanttDependencyInput | null | undefined,
+  input: GanttDependencyInput | null | undefined
 ): { id: string; type: GanttDependencyType } | null {
   if (input === null || input === undefined) return null;
   if (typeof input === 'string') {
@@ -244,10 +223,7 @@ const ISSUE_ORDER: Record<GanttModelIssueCode, number> = {
  * @typeParam T - Host task type rendered on the timeline.
  * @category Gantt
  */
-export function validateGanttModel<T>(
-  tasks: readonly T[],
-  config: GanttConfig<T>,
-): readonly GanttModelIssue[] {
+export function validateGanttModel<T>(tasks: readonly T[], config: GanttConfig<T>): readonly GanttModelIssue[] {
   const issues: GanttModelIssue[] = [];
   const byId = new Map<string, T>();
   const order: string[] = [];
@@ -298,11 +274,7 @@ export function validateGanttModel<T>(
     }
 
     const progress = config.progress?.(task);
-    if (
-      progress !== null &&
-      progress !== undefined &&
-      (!Number.isFinite(progress) || progress < 0 || progress > 1)
-    ) {
+    if (progress !== null && progress !== undefined && (!Number.isFinite(progress) || progress < 0 || progress > 1)) {
       issues.push({
         code: 'invalid-progress',
         taskId: id,
@@ -353,20 +325,12 @@ export function validateGanttModel<T>(
       }
       seen.add(cursor);
       chain.push(cursor);
-      const parent: string | null | undefined = config.parent?.(
-        byId.get(cursor) as T,
-      );
-      cursor =
-        parent === null || parent === undefined
-          ? undefined
-          : String(parent).trim() || undefined;
+      const parent: string | null | undefined = config.parent?.(byId.get(cursor) as T);
+      cursor = parent === null || parent === undefined ? undefined : String(parent).trim() || undefined;
     }
   }
 
-  const dependencies = new Map<
-    string,
-    readonly { id: string; type: GanttDependencyType }[]
-  >();
+  const dependencies = new Map<string, readonly { id: string; type: GanttDependencyType }[]>();
 
   for (const id of order) {
     const task = byId.get(id) as T;
@@ -445,14 +409,10 @@ export function validateGanttModel<T>(
       const predecessor = dates.get(dependency.id);
       if (!predecessor) continue;
       const violation =
-        (dependency.type === 'fs' &&
-          predecessor.end.getTime() > successor.start.getTime()) ||
-        (dependency.type === 'ss' &&
-          predecessor.start.getTime() > successor.start.getTime()) ||
-        (dependency.type === 'ff' &&
-          predecessor.end.getTime() > successor.end.getTime()) ||
-        (dependency.type === 'sf' &&
-          predecessor.start.getTime() > successor.end.getTime());
+        (dependency.type === 'fs' && predecessor.end.getTime() > successor.start.getTime()) ||
+        (dependency.type === 'ss' && predecessor.start.getTime() > successor.start.getTime()) ||
+        (dependency.type === 'ff' && predecessor.end.getTime() > successor.end.getTime()) ||
+        (dependency.type === 'sf' && predecessor.start.getTime() > successor.end.getTime());
       if (violation) {
         issues.push({
           code: 'dependency-violation',

@@ -29,7 +29,7 @@ const isReportMode = process.env['UI_REPORT_MODE'] === 'true';
 if (isReportMode && process.env['DECAF__I18N__ENABLED'] !== 'false') {
   throw new Error(
     'UI_REPORT_MODE=true requires the app to have booted with i18n disabled ' +
-      '(DECAF__I18N__ENABLED=false) -- set it on the npm script that runs this test.',
+      '(DECAF__I18N__ENABLED=false) -- set it on the npm script that runs this test.'
   );
 }
 
@@ -107,9 +107,11 @@ async function navigateToDashboardBuilder(page: Page): Promise<void> {
   // The mobile drawer stays open after a programmatic item click; close it so
   // it no longer overlays the page content.
   await page.evaluate(async () => {
-    const menu = document.querySelector('ion-menu') as (HTMLElement & {
-      close?: () => Promise<void>;
-    }) | null;
+    const menu = document.querySelector('ion-menu') as
+      | (HTMLElement & {
+          close?: () => Promise<void>;
+        })
+      | null;
     if (menu?.close) await menu.close();
   });
   await page.waitForTimeout(500);
@@ -177,9 +179,7 @@ interface ScreenshotRecord {
 // the mandated translation keys, keeps only the innermost match per key, and
 // annotates it with a sequential number badge + outline. Returns the
 // number-to-key pairs so mapping.json does not re-derive numbering.
-async function applyReportOverlay(
-  page: Page,
-): Promise<Array<{ number: number; key: string }>> {
+async function applyReportOverlay(page: Page): Promise<Array<{ number: number; key: string }>> {
   return page.evaluate((keys) => {
     const keySet = new Set(keys as string[]);
     const all = Array.from(document.querySelectorAll('*'));
@@ -193,9 +193,7 @@ async function applyReportOverlay(
     });
     // Keep only the innermost element for each key (no descendant also matches),
     // so a wrapping container is not double-counted for the same key.
-    const innermost = matches.filter(
-      (el) => !matches.some((other) => other !== el && el.contains(other)),
-    );
+    const innermost = matches.filter((el) => !matches.some((other) => other !== el && el.contains(other)));
 
     for (let index = 0; index < innermost.length; index += 1) {
       const el = innermost[index];
@@ -291,19 +289,17 @@ test.describe('UI i18n screenshots -- dashboard-builder', () => {
     const expected = SCENARIOS.length * VIEWPORTS.length;
     if (byMode.length !== expected) {
       throw new Error(
-        `UI i18n screenshot test expected ${expected} records for mode ${isReportMode ? 'report' : 'normal'} but produced ${byMode.length}`,
+        `UI i18n screenshot test expected ${expected} records for mode ${isReportMode ? 'report' : 'normal'} but produced ${byMode.length}`
       );
     }
 
     const missing = SCENARIOS.flatMap((s) =>
-      VIEWPORTS.filter(
-        (v) => !byMode.some((r) => r.id === s.id && r.viewport === v.name),
-      ).map((v) => `${s.id}[${v.name}]`),
+      VIEWPORTS.filter((v) => !byMode.some((r) => r.id === s.id && r.viewport === v.name)).map(
+        (v) => `${s.id}[${v.name}]`
+      )
     );
     if (missing.length > 0) {
-      throw new Error(
-        `UI i18n screenshot test did not cover: ${missing.join(', ')}`,
-      );
+      throw new Error(`UI i18n screenshot test did not cover: ${missing.join(', ')}`);
     }
 
     const mode = isReportMode ? 'report' : 'normal';

@@ -1,7 +1,23 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, input, model, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  computed,
+  effect,
+  inject,
+  input,
+  model,
+  untracked,
+} from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { AngularEngineKeys, DcfIconComponent, DcfSpinnerComponent, Dynamic, NgxMediaService } from '@decaf-ts/for-angular';
+import {
+  AngularEngineKeys,
+  DcfIconComponent,
+  DcfSpinnerComponent,
+  Dynamic,
+  NgxMediaService,
+} from '@decaf-ts/for-angular';
 import type { IDecafComponent } from '@decaf-ts/for-angular';
 import type { AgentChatWeatherState } from '../../types';
 import { chatToolWeatherTheme } from './theme';
@@ -33,12 +49,18 @@ export class DcfChatToolWeatherComponent implements IDecafComponent {
   readonly locale = model('');
   readonly refreshing = model(false);
   readonly enableDarkMode = input(true);
-  readonly resolvedState = computed<AgentChatWeatherState>(() => this.theme.state[this.state()] ? this.state() : 'success');
+  readonly resolvedState = computed<AgentChatWeatherState>(() =>
+    this.theme.state[this.state()] ? this.state() : 'success'
+  );
   readonly isLoading = computed(() => this.resolvedState() === 'loading');
   readonly isError = computed(() => this.resolvedState() === 'error');
-  readonly conditionKey = computed(() => `component.agent.chat_tool_weather.condition.${this.night() ? 'night' : 'day'}`);
+  readonly conditionKey = computed(
+    () => `component.agent.chat_tool_weather.condition.${this.night() ? 'night' : 'day'}`
+  );
   readonly resolvedCondition = computed(() => this.condition() || this.conditionKey());
-  readonly elementClass = computed(() => `${this.theme.root} ${this.theme.state[this.resolvedState()]} ${this.className()}`.trim());
+  readonly elementClass = computed(() =>
+    `${this.theme.root} ${this.theme.state[this.resolvedState()]} ${this.className()}`.trim()
+  );
 
   constructor() {
     effect(() => {

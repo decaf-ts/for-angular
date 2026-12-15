@@ -391,9 +391,7 @@ describe('DcfMultiSelectComponent', () => {
     fixture.componentRef.setInput('selected', ['a', 'b']);
     component.ngOnInit();
     fixture.detectChanges();
-    const buttons = Array.from(
-      fixture.nativeElement.querySelectorAll('[role="button"][aria-label]')
-    ) as HTMLElement[];
+    const buttons = Array.from(fixture.nativeElement.querySelectorAll('[role="button"][aria-label]')) as HTMLElement[];
     expect(buttons.length, 'one remove button per chip').toBe(2);
     const names = buttons.map((button) => button.getAttribute('aria-label'));
     expect(names[0]).toContain('Alpha');

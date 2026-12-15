@@ -23,7 +23,10 @@ import { TestModalCatalog } from './theme';
 function resolveCatalogValue(key: string, params?: KeyValue): string {
   const value = key
     .split('.')
-    .reduce<unknown>((acc, part) => (acc && typeof acc === 'object' ? (acc as KeyValue)[part] : undefined), TestModalCatalog);
+    .reduce<unknown>(
+      (acc, part) => (acc && typeof acc === 'object' ? (acc as KeyValue)[part] : undefined),
+      TestModalCatalog
+    );
   const resolved = typeof value === 'string' ? value : key;
   if (!params) return resolved;
   return resolved.replace(/\{(\d+)\}/g, (match, index: string) =>
@@ -54,4 +57,3 @@ export function createTranslateServiceMock(catalog: KeyValue = TestModalCatalog)
     currentLang: 'en',
   } as unknown as TranslateService;
 }
-

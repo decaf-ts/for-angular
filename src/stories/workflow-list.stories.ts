@@ -74,8 +74,7 @@ function fakeSource(scenario: Scenario): GraphEngineCapabilitySource {
       scenario === 'failed'
         ? Promise.reject(new Error('graph engines backend unavailable'))
         : Promise.resolve(manifest),
-    fetchEngine: (engineId) =>
-      Promise.resolve(manifest.engines.find((engine) => engine.engineId === engineId)),
+    fetchEngine: (engineId) => Promise.resolve(manifest.engines.find((engine) => engine.engineId === engineId)),
     listWorkflows: () => Promise.resolve(scenario === 'empty' ? [] : WORKFLOW_ROWS),
     getWorkflow: () => Promise.resolve(undefined),
   };
@@ -91,15 +90,20 @@ const LIST_SERVICE = {
 const meta: Meta<WorkflowListPage> = {
   title: 'Components/Diagrams/Workflow List',
   component: WorkflowListPage,
-  ...getStoryMeta([], [
-  { provide: GraphListService, useValue: LIST_SERVICE },
-  GraphEngineCapabilityStore,
-  GraphEngineCapabilityService,
-  {
-    provide: GRAPH_ENGINE_CAPABILITY_SOURCE,
-    useFactory: (): GraphEngineCapabilitySource => fakeSource(currentScenario),
-  },
-  ], {}, 'page'),
+  ...getStoryMeta(
+    [],
+    [
+      { provide: GraphListService, useValue: LIST_SERVICE },
+      GraphEngineCapabilityStore,
+      GraphEngineCapabilityService,
+      {
+        provide: GRAPH_ENGINE_CAPABILITY_SOURCE,
+        useFactory: (): GraphEngineCapabilitySource => fakeSource(currentScenario),
+      },
+    ],
+    {},
+    'page'
+  ),
 };
 export default meta;
 type Story = StoryObj<WorkflowListPage>;

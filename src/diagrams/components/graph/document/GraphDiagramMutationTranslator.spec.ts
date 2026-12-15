@@ -71,9 +71,7 @@ describe('graphNodeMovesCommandsOf (DECAF-50 §4.12)', () => {
       { nodeId: 'node-2', position: { x: 500, y: 600 } },
     ]);
 
-    expect(commands).toEqual([
-      { type: 'node.moves', moves: [{ nodeId: 'node-2', position: { x: 500, y: 600 } }] },
-    ]);
+    expect(commands).toEqual([{ type: 'node.moves', moves: [{ nodeId: 'node-2', position: { x: 500, y: 600 } }] }]);
   });
 
   it('emits boundary.moves for a boundary id and never node.moves (R4)', () => {
@@ -109,9 +107,7 @@ describe('graphNodeMovesCommandsOf (DECAF-50 §4.12)', () => {
       ],
     });
 
-    const commands = graphNodeMovesCommandsOf(document, [
-      { nodeId: 'output-result', position: { x: 900, y: 300 } },
-    ]);
+    const commands = graphNodeMovesCommandsOf(document, [{ nodeId: 'output-result', position: { x: 900, y: 300 } }]);
 
     expect(commands).toEqual([
       {
@@ -127,9 +123,7 @@ describe('graphNodeMovesCommandsOf (DECAF-50 §4.12)', () => {
       ui: { boundaryPositions: { 'output-result': { x: 900, y: 300 } } },
     });
 
-    const commands = graphNodeMovesCommandsOf(document, [
-      { nodeId: 'output-result', position: { x: 900, y: 300 } },
-    ]);
+    const commands = graphNodeMovesCommandsOf(document, [{ nodeId: 'output-result', position: { x: 900, y: 300 } }]);
 
     expect(commands).toEqual([]);
   });

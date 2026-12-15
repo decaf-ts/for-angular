@@ -9,12 +9,12 @@
  *   this library's list items.
  */
 
-import { Model, model, option, type ModelArg, required, type } from '@decaf-ts/decorator-validation';
 import { column, pk, table } from '@decaf-ts/core';
 import { description } from '@decaf-ts/decoration';
+import { Model, model, option, required, type, type type ModelArg } from '@decaf-ts/decorator-validation';
 import { uielement, uilistmodel, uilistprop, uimodel } from '@decaf-ts/ui-decorators';
-import { Tiers } from './constants';
 import { BaseModel } from './BaseModel';
+import { Tiers } from './constants';
 
 /**
  * @class Tier

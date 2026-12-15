@@ -47,9 +47,8 @@ function logResolved(): GraphResolvedNodeManifest {
 function readerOf(resolved: GraphResolvedNodeManifest[]): GraphNodeManifestReader {
   const byKind = new Map(resolved.map((manifest) => [manifest.kind, manifest]));
   return {
-    all: () => resolved.map((manifest) => ({ kind: manifest.kind } as GraphNodeManifest)),
-    get: (kind: string) =>
-      byKind.has(kind) ? ({ kind } as GraphNodeManifest) : undefined,
+    all: () => resolved.map((manifest) => ({ kind: manifest.kind }) as GraphNodeManifest),
+    get: (kind: string) => (byKind.has(kind) ? ({ kind } as GraphNodeManifest) : undefined),
     resolve: (instance: GraphNodeInstance) => {
       const found = byKind.get(instance.kind);
       if (!found) throw new Error(`unknown kind '${instance.kind}'`);
@@ -112,10 +111,7 @@ function portOf(manifest: GraphResolvedNodeManifest, id: string): GraphPortManif
 
 describe('graphWorkflowDocumentCanvasModelOf — workflow boundary (D2/G3-09)', () => {
   it('projects an output-boundary badge per workflow output port', () => {
-    const projection = graphWorkflowDocumentCanvasModelOf(
-      demoDocument(),
-      readerOf([codeResolved(), logResolved()])
-    );
+    const projection = graphWorkflowDocumentCanvasModelOf(demoDocument(), readerOf([codeResolved(), logResolved()]));
 
     expect(projection.nodeIds).toContain('output-result');
     expect(projection.boundaryNodeIds).toContain('output-result');
@@ -124,10 +120,7 @@ describe('graphWorkflowDocumentCanvasModelOf — workflow boundary (D2/G3-09)', 
   });
 
   it('gives the output badge a real `value` input port', () => {
-    const projection = graphWorkflowDocumentCanvasModelOf(
-      demoDocument(),
-      readerOf([codeResolved(), logResolved()])
-    );
+    const projection = graphWorkflowDocumentCanvasModelOf(demoDocument(), readerOf([codeResolved(), logResolved()]));
 
     const badge = projection.nodes.find((node) => node.id === 'output-result');
     const ports = (badge?.data as { ports: { property: string; direction: PortDirection }[] }).ports;
@@ -137,10 +130,7 @@ describe('graphWorkflowDocumentCanvasModelOf — workflow boundary (D2/G3-09)', 
   });
 
   it('keeps the input badge real `value` output port', () => {
-    const projection = graphWorkflowDocumentCanvasModelOf(
-      demoDocument(),
-      readerOf([codeResolved(), logResolved()])
-    );
+    const projection = graphWorkflowDocumentCanvasModelOf(demoDocument(), readerOf([codeResolved(), logResolved()]));
 
     for (const id of ['input-count', 'input-text']) {
       const badge = projection.nodes.find((node) => node.id === id);
@@ -151,10 +141,7 @@ describe('graphWorkflowDocumentCanvasModelOf — workflow boundary (D2/G3-09)', 
   });
 
   it('projects workflow-output edges as port→port connections (never drops them)', () => {
-    const projection = graphWorkflowDocumentCanvasModelOf(
-      demoDocument(),
-      readerOf([codeResolved(), logResolved()])
-    );
+    const projection = graphWorkflowDocumentCanvasModelOf(demoDocument(), readerOf([codeResolved(), logResolved()]));
 
     expect(projection.edgeIds).toContain('e-final');
     const edge = projection.edges.find((candidate) => candidate.id === 'e-final');
@@ -165,10 +152,7 @@ describe('graphWorkflowDocumentCanvasModelOf — workflow boundary (D2/G3-09)', 
   });
 
   it('binds every projected edge to real source/target ports', () => {
-    const projection = graphWorkflowDocumentCanvasModelOf(
-      demoDocument(),
-      readerOf([codeResolved(), logResolved()])
-    );
+    const projection = graphWorkflowDocumentCanvasModelOf(demoDocument(), readerOf([codeResolved(), logResolved()]));
 
     const nodeIds = new Set(projection.nodeIds);
     for (const edge of projection.edges) {
@@ -185,10 +169,7 @@ describe('graphWorkflowDocumentCanvasModelOf — workflow boundary (D2/G3-09)', 
       { id: 'first', label: 'first' },
       { id: 'second', label: 'second' },
     ];
-    const projection = graphWorkflowDocumentCanvasModelOf(
-      document,
-      readerOf([codeResolved(), logResolved()])
-    );
+    const projection = graphWorkflowDocumentCanvasModelOf(document, readerOf([codeResolved(), logResolved()]));
 
     const first = projection.nodes.find((node) => node.id === 'output-first');
     const second = projection.nodes.find((node) => node.id === 'output-second');
@@ -197,10 +178,7 @@ describe('graphWorkflowDocumentCanvasModelOf — workflow boundary (D2/G3-09)', 
   });
 
   it('does not extend the required-input exception to output ports', () => {
-    const projection = graphWorkflowDocumentCanvasModelOf(
-      demoDocument(),
-      readerOf([codeResolved(), logResolved()])
-    );
+    const projection = graphWorkflowDocumentCanvasModelOf(demoDocument(), readerOf([codeResolved(), logResolved()]));
 
     const code = projection.nodes.find((node) => node.id === 'SplitTextCodeNode');
     const ports = (code?.data as { ports: { property: string; required?: boolean }[] }).ports;
@@ -209,10 +187,7 @@ describe('graphWorkflowDocumentCanvasModelOf — workflow boundary (D2/G3-09)', 
   });
 
   it('carries the required flag onto projected input ports (G3-06)', () => {
-    const projection = graphWorkflowDocumentCanvasModelOf(
-      demoDocument(),
-      readerOf([codeResolved(), logResolved()])
-    );
+    const projection = graphWorkflowDocumentCanvasModelOf(demoDocument(), readerOf([codeResolved(), logResolved()]));
 
     const code = projection.nodes.find((node) => node.id === 'SplitTextCodeNode');
     const ports = (code?.data as { ports: { property: string; required?: boolean }[] }).ports;

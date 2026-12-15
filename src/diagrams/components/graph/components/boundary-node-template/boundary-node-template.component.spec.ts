@@ -28,9 +28,7 @@ interface ModelServiceStub {
 }
 
 /** Builds the stubbed model service. */
-function modelServiceStub(
-  edges: Array<Record<string, unknown>> = []
-): ModelServiceStub {
+function modelServiceStub(edges: Array<Record<string, unknown>> = []): ModelServiceStub {
   return { edges: () => edges, deleteNodes: vi.fn() };
 }
 
@@ -165,11 +163,7 @@ describe('GraphBoundaryNodeTemplateComponent', () => {
         ],
       });
 
-      expect(fixture.componentInstance.outputPorts().map((p) => p.property)).toEqual([
-        'other',
-        'zzz',
-        'value',
-      ]);
+      expect(fixture.componentInstance.outputPorts().map((p) => p.property)).toEqual(['other', 'zzz', 'value']);
     });
 
     it('treats a `default` property as a trailing default port', () => {
@@ -180,10 +174,7 @@ describe('GraphBoundaryNodeTemplateComponent', () => {
         ],
       });
 
-      expect(fixture.componentInstance.outputPorts().map((p) => p.property)).toEqual([
-        'other',
-        'default',
-      ]);
+      expect(fixture.componentInstance.outputPorts().map((p) => p.property)).toEqual(['other', 'default']);
     });
   });
 

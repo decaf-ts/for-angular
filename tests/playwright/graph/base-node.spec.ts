@@ -116,9 +116,9 @@ test.describe('Graph — Base Node Behaviours (shared by all nodes)', () => {
   test('boundary input nodes have value output ports', async ({ page }) => {
     for (const boundaryId of ['input-count', 'input-text']) {
       const article = getNodeArticle(page, boundaryId);
-      const outPorts = await article.locator('div.graph-badge__port--out [data-port-id]').evaluateAll(els =>
-        els.map(e => e.getAttribute('data-port-id'))
-      );
+      const outPorts = await article
+        .locator('div.graph-badge__port--out [data-port-id]')
+        .evaluateAll((els) => els.map((e) => e.getAttribute('data-port-id')));
       expect(outPorts, `boundary ${boundaryId} should have a value output port`).toContain('value');
     }
   });
@@ -126,15 +126,15 @@ test.describe('Graph — Base Node Behaviours (shared by all nodes)', () => {
   test('workflow output boundary badge has a real value input port (D2/G3-09)', async ({ page }) => {
     const article = getNodeArticle(page, 'output-result');
     await expect(article).toBeVisible();
-    const inPorts = await article.locator('div.graph-badge__port--in [data-port-id]').evaluateAll(els =>
-      els.map(e => e.getAttribute('data-port-id'))
-    );
+    const inPorts = await article
+      .locator('div.graph-badge__port--in [data-port-id]')
+      .evaluateAll((els) => els.map((e) => e.getAttribute('data-port-id')));
     expect(inPorts).toContain('value');
   });
 
   test('default port is visible even when unconnected (D2/G3-05)', async ({ page }) => {
     const logValue = await getRenderedPorts(page, 'ResultLogNode', 'in');
-    const value = logValue.find(p => p.id === 'value');
+    const value = logValue.find((p) => p.id === 'value');
     expect(value, 'default value input port').toBeDefined();
     expect(value?.classes).toContain('graph-node__port--default');
   });
@@ -144,7 +144,10 @@ test.describe('Graph — Base Node Behaviours (shared by all nodes)', () => {
     // G4-R1: the code node ships prefilled code, so its `code` input port is a
     // value-provided port and is not rendered (G4-R3 refinement of D2).
     const codeInputs = await getRenderedPorts(page, 'SplitTextCodeNode', 'in');
-    expect(codeInputs.find(p => p.id === 'code'), 'value-provided code input port').toBeUndefined();
+    expect(
+      codeInputs.find((p) => p.id === 'code'),
+      'value-provided code input port'
+    ).toBeUndefined();
 
     // A genuinely required input port with no direct value stays visible while
     // unconnected (D2/G3-06). The demo Foreach's `items` input is connected, so
@@ -153,7 +156,7 @@ test.describe('Graph — Base Node Behaviours (shared by all nodes)', () => {
     await addPaletteNode(page, 'Foreach loop');
     const emptyForeach = 'core-loop-foreach-Foreach-loop';
     const foreachInputs = await getRenderedPorts(page, emptyForeach, 'in');
-    const items = foreachInputs.find(p => p.id === 'items');
+    const items = foreachInputs.find((p) => p.id === 'items');
     expect(items, 'required items input port').toBeDefined();
     expect(items?.classes).toContain('graph-node__port--required');
     expect(items?.classes).not.toContain('graph-node__port--connected');
@@ -194,10 +197,8 @@ interface PinDocument {
 
 async function installPinBackend(page: import('@playwright/test').Page): Promise<PinBackend> {
   const server: PinBackend = { saved: null, savePutCount: 0, runRequest: null };
-  await page.route('**/graph/results/__health__', route =>
-    route.fulfill({ status: 404, body: '' })
-  );
-  await page.route('**/graph/workflows/*', route => {
+  await page.route('**/graph/results/__health__', (route) => route.fulfill({ status: 404, body: '' }));
+  await page.route('**/graph/workflows/*', (route) => {
     if (route.request().method() === 'PUT') {
       server.saved = route.request().postDataJSON() as { document: PinDocument };
       server.savePutCount += 1;
@@ -219,7 +220,7 @@ async function installPinBackend(page: import('@playwright/test').Page): Promise
     }
     return route.fulfill({ status: 404, body: '' });
   });
-  await page.route('**/graph/runs**', route => {
+  await page.route('**/graph/runs**', (route) => {
     const pathname = new URL(route.request().url()).pathname;
     if (pathname === '/graph/runs') {
       server.runRequest = route.request().postDataJSON() as {
@@ -277,7 +278,7 @@ test.describe('Graph — Base Node pinning is data pinning (D4)', () => {
     // The pin is a document write: the save PUT body carries `node.pinned`.
     await page.locator('button.graph-float-btn--save').click();
     await expect.poll(() => server.savePutCount).toBeGreaterThanOrEqual(1);
-    const savedNode = server.saved!.document.nodes.find(node => node.id === nodeId)!;
+    const savedNode = server.saved!.document.nodes.find((node) => node.id === nodeId)!;
     expect(savedNode.pinned, 'save body should carry the pin state').toBeDefined();
     expect(savedNode.pinned!.parameters).toEqual(savedNode.parameters);
 
@@ -286,7 +287,7 @@ test.describe('Graph — Base Node pinning is data pinning (D4)', () => {
     expect(await isNodePinned(page, nodeId)).toBe(true);
     await page.locator('button.graph-float-btn--save').click();
     await expect.poll(() => server.savePutCount).toBeGreaterThanOrEqual(2);
-    const reloadedNode = server.saved!.document.nodes.find(node => node.id === nodeId)!;
+    const reloadedNode = server.saved!.document.nodes.find((node) => node.id === nodeId)!;
     expect(reloadedNode.pinned).toEqual(savedNode.pinned);
 
     // A downstream run consumes the frozen pinned document.
@@ -294,11 +295,9 @@ test.describe('Graph — Base Node pinning is data pinning (D4)', () => {
     await expect(runButton).toBeEnabled();
     await runButton.click();
     await expect.poll(() => (server.runRequest ? 1 : 0)).toBe(1);
-    const runNode = server.runRequest!.workflow.nodes.find(node => node.id === nodeId)!;
+    const runNode = server.runRequest!.workflow.nodes.find((node) => node.id === nodeId)!;
     expect(runNode.pinned).toEqual(savedNode.pinned);
-    expect(runNode.parameters).toEqual(
-      expect.objectContaining(savedNode.pinned!.parameters)
-    );
+    expect(runNode.parameters).toEqual(expect.objectContaining(savedNode.pinned!.parameters));
   });
 
   test('unpinning removes the pin from the saved document', async ({ page }) => {
@@ -310,7 +309,7 @@ test.describe('Graph — Base Node pinning is data pinning (D4)', () => {
 
     await page.locator('button.graph-float-btn--save').click();
     await expect.poll(() => server.savePutCount).toBeGreaterThanOrEqual(1);
-    const savedNode = server.saved!.document.nodes.find(node => node.id === nodeId)!;
+    const savedNode = server.saved!.document.nodes.find((node) => node.id === nodeId)!;
     expect(savedNode.pinned).toBeUndefined();
   });
 });

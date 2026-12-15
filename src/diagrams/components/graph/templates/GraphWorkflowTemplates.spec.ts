@@ -11,11 +11,7 @@
  */
 import { assertGraphWorkflowDocumentValid } from '@decaf-ts/as-graph/shared';
 
-import {
-  GRAPH_WORKFLOW_TEMPLATES,
-  findGraphWorkflowTemplate,
-  graphTemplateDocument,
-} from './GraphWorkflowTemplates';
+import { GRAPH_WORKFLOW_TEMPLATES, findGraphWorkflowTemplate, graphTemplateDocument } from './GraphWorkflowTemplates';
 
 describe('GraphWorkflowTemplates (UI6)', () => {
   it('ships the three required starter templates with stable ids', () => {

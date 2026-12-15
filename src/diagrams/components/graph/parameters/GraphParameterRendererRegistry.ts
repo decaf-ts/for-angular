@@ -28,10 +28,7 @@ import { GraphHiddenParameterComponent } from './components/graph-hidden-paramet
 export class GraphParameterRendererRegistry {
   private readonly renderers = new Map<string, Type<GraphParameterRendererContract>>();
 
-  register(
-    type: GraphParameterDefinition['type'],
-    component: Type<GraphParameterRendererContract>
-  ): this {
+  register(type: GraphParameterDefinition['type'], component: Type<GraphParameterRendererContract>): this {
     this.renderers.set(type, component);
     return this;
   }

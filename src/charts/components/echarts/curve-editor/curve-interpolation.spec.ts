@@ -141,10 +141,7 @@ describe('curve-interpolation', () => {
     for (const interpolation of ['linear', 'monotonic'] as const) {
       const latex = curveToLatex(points, interpolation);
       for (const sample of [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75]) {
-        expect(evaluateLatex(latex, sample)).toBeCloseTo(
-          evaluateCurve(points, sample, interpolation),
-          4
-        );
+        expect(evaluateLatex(latex, sample)).toBeCloseTo(evaluateCurve(points, sample, interpolation), 4);
       }
     }
   });

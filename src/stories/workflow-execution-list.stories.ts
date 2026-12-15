@@ -34,25 +34,30 @@ const RUNS: GraphRunRow[] = [
 const meta: Meta<WorkflowExecutionListPage> = {
   title: 'Components/Diagrams/Workflow Execution List',
   component: WorkflowExecutionListPage,
-  ...getStoryMeta([], [
-  {
-    provide: ActivatedRoute,
-    useValue: {
-      snapshot: { paramMap: { get: () => 'text-pipeline-workflow' } },
-    },
-  },
-  {
-    provide: GraphListService,
-    useValue: {
-      listWorkflows: async () => [],
-      listRuns: async () => RUNS,
-    },
-  },
-  {
-    provide: GraphRunClient,
-    useValue: { createRun: async () => ({ runId: 'run-4' }) },
-  },
-  ], {}, 'page'),
+  ...getStoryMeta(
+    [],
+    [
+      {
+        provide: ActivatedRoute,
+        useValue: {
+          snapshot: { paramMap: { get: () => 'text-pipeline-workflow' } },
+        },
+      },
+      {
+        provide: GraphListService,
+        useValue: {
+          listWorkflows: async () => [],
+          listRuns: async () => RUNS,
+        },
+      },
+      {
+        provide: GraphRunClient,
+        useValue: { createRun: async () => ({ runId: 'run-4' }) },
+      },
+    ],
+    {},
+    'page'
+  ),
 };
 export default meta;
 type Story = StoryObj<WorkflowExecutionListPage>;

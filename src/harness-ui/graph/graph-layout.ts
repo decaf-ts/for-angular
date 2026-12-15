@@ -1,9 +1,4 @@
-import type {
-  TaskEdgeKind,
-  TaskGraphView,
-  TaskPriority,
-  TaskStatus,
-} from "../api/types";
+import type { TaskEdgeKind, TaskGraphView, TaskPriority, TaskStatus } from '../api/types';
 
 export type { TaskPriority };
 
@@ -46,10 +41,7 @@ export interface GraphLayoutNode {
  * @function subtreeOf
  * @memberOf module:for-angular/harness-ui/graph
  */
-export function subtreeOf(
-  view: TaskGraphView,
-  rootTaskId?: string | null,
-): TaskGraphView {
+export function subtreeOf(view: TaskGraphView, rootTaskId?: string | null): TaskGraphView {
   if (!rootTaskId) return view;
   const known = new Set(view.nodes.map((node) => node.id));
   if (!known.has(rootTaskId)) {
@@ -57,7 +49,7 @@ export function subtreeOf(
   }
   const children = new Map<string, string[]>();
   for (const edge of view.edges) {
-    if (edge.kind !== "decomposes") continue;
+    if (edge.kind !== 'decomposes') continue;
     const list = children.get(edge.from);
     if (list) list.push(edge.to);
     else children.set(edge.from, [edge.to]);
@@ -74,9 +66,7 @@ export function subtreeOf(
   }
   return {
     nodes: view.nodes.filter((node) => included.has(node.id)),
-    edges: view.edges.filter(
-      (edge) => included.has(edge.from) && included.has(edge.to),
-    ),
+    edges: view.edges.filter((edge) => included.has(edge.from) && included.has(edge.to)),
     order: view.order.filter((id) => included.has(id)),
   };
 }
@@ -177,17 +167,17 @@ export function wrapGraphTitle(
   maxChars = GRAPH_TITLE_MAX_CHARS,
   maxLines = 2
 ): { lines: string[]; truncated: boolean } {
-  const text = title.replace(/\s+/g, " ").trim();
-  if (!text) return { lines: [""], truncated: false };
+  const text = title.replace(/\s+/g, ' ').trim();
+  if (!text) return { lines: [''], truncated: false };
   const lines: string[] = [];
   let rest = text;
   while (rest.length && lines.length < maxLines) {
     if (rest.length <= maxChars) {
       lines.push(rest);
-      rest = "";
+      rest = '';
       break;
     }
-    let cut = rest.lastIndexOf(" ", maxChars);
+    let cut = rest.lastIndexOf(' ', maxChars);
     if (cut <= 0) cut = maxChars;
     lines.push(rest.slice(0, cut).trimEnd());
     rest = rest.slice(cut).trimStart();

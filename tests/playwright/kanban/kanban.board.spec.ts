@@ -3,15 +3,7 @@
  * states, and the narrow-viewport layout of the `/kanban` demo route.
  */
 import { expect, test } from '@playwright/test';
-import {
-  cardIds,
-  column,
-  dragHandleTo,
-  dropzone,
-  lastEvent,
-  openKanban,
-  resetBoard,
-} from './helpers';
+import { cardIds, column, dragHandleTo, dropzone, lastEvent, openKanban, resetBoard } from './helpers';
 
 // First run also compiles the lazy /kanban route on the dev server.
 test.setTimeout(90_000);
@@ -131,9 +123,7 @@ test.skip('add-card control appends a todo card and reports taskAdded', async ({
   await expect(todo).toHaveCount(4);
   await expect(page.locator('[data-kanban-task-id]')).toHaveCount(8);
   await expect(page.locator('[data-kanban-task-id="task-8"]')).toBeVisible();
-  await expect(page.locator('[data-kanban-task-id="task-8"]')).toContainText(
-    'New task 8'
-  );
+  await expect(page.locator('[data-kanban-task-id="task-8"]')).toContainText('New task 8');
   await expect(todo.last()).toHaveAttribute('data-kanban-task-id', 'task-8');
   await expect(lastEvent(page)).toContainText('taskAdded: task-8');
   await expect(column(page, 'doing').locator('[data-kanban-task-id]')).toHaveCount(2);

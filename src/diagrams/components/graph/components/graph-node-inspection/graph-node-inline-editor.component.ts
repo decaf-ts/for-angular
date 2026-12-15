@@ -51,7 +51,10 @@ import {
 } from '../graph-condition-editor/graph-condition-editor.component';
 import { graphParameterVisibilityOf } from '../../parameters/GraphParameterVisibilityEvaluator';
 import { GraphTranslateService } from '../../i18n/graph-translate.service';
-import type { GraphNodeEditResult, GraphParameterFieldConfig } from '../graph-node-edit-modal/graph-node-edit-modal.component';
+import type {
+  GraphNodeEditResult,
+  GraphParameterFieldConfig,
+} from '../graph-node-edit-modal/graph-node-edit-modal.component';
 import type { GraphDemoNodeData, GraphRendererNodeData } from '../../types';
 
 /** Node kinds whose inline edit surface carries a graphical|code condition editor. */
@@ -95,10 +98,7 @@ function graphParameterValueControlOf(param: GraphParameterDefinition, value: un
   return JSON.stringify(value) ?? '';
 }
 
-function graphParameterValueOf(
-  param: GraphParameterDefinition | undefined,
-  raw: string
-): GraphJsonValue {
+function graphParameterValueOf(param: GraphParameterDefinition | undefined, raw: string): GraphJsonValue {
   switch (param?.type) {
     case 'boolean':
       return raw === 'true';
@@ -165,9 +165,7 @@ export class GraphNodeInlineEditorComponent implements OnChanges {
   }
 
   /** Whether this node kind's inline edit surface carries a condition editor. */
-  readonly isConditionNode = computed(() =>
-    GRAPH_CONDITION_NODE_KINDS.has(this.nodeData?.kind ?? '')
-  );
+  readonly isConditionNode = computed(() => GRAPH_CONDITION_NODE_KINDS.has(this.nodeData?.kind ?? ''));
 
   readonly condition = this._condition.asReadonly();
   readonly conditionValid = this._conditionValid.asReadonly();
@@ -180,26 +178,23 @@ export class GraphNodeInlineEditorComponent implements OnChanges {
     const values = this._values();
     const modes = this._portModes();
     const valueModes = this._portValueModes();
-    return this.inputPorts()
-      .map((port) => {
-        const portId = port.path || port.property;
-        return {
-          port,
-          label: port.label || port.name,
-          type: port.type || 'text',
-          value: values[port.property] ?? '',
-          useAsPort: modes[port.property] === 'port',
-          valueMode: valueModes[portId] ?? graphPortDefaultValueMode(port),
-          valueModes: graphPortValueModesOf(port),
-        };
-      });
+    return this.inputPorts().map((port) => {
+      const portId = port.path || port.property;
+      return {
+        port,
+        label: port.label || port.name,
+        type: port.type || 'text',
+        value: values[port.property] ?? '',
+        useAsPort: modes[port.property] === 'port',
+        valueMode: valueModes[portId] ?? graphPortDefaultValueMode(port),
+        valueModes: graphPortValueModesOf(port),
+      };
+    });
   });
 
   readonly visibleParameterDefs = computed<GraphParameterDefinition[]>(() => {
     const values = this._parameters();
-    return this.parameterDefs.filter((param) =>
-      graphParameterVisibilityOf(param.visibility, values as never)
-    );
+    return this.parameterDefs.filter((param) => graphParameterVisibilityOf(param.visibility, values as never));
   });
 
   readonly parameterFields = computed<GraphParameterFieldConfig[]>(() => {
@@ -233,9 +228,7 @@ export class GraphNodeInlineEditorComponent implements OnChanges {
     this._parameters.set({ ...(this.nodeInstance?.parameters ?? {}) });
     const conditionValue = (this.nodeInstance?.parameters ?? {})['condition'];
     this._condition.set(
-      conditionValue && typeof conditionValue === 'object'
-        ? (conditionValue as unknown as SwitchCaseCondition)
-        : null
+      conditionValue && typeof conditionValue === 'object' ? (conditionValue as unknown as SwitchCaseCondition) : null
     );
     for (const port of this.inputPorts()) {
       const portId = port.path || port.property;

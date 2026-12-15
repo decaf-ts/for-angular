@@ -10,14 +10,14 @@ import { EnvironmentInjector, Injectable } from '@angular/core';
 import { OperationKeys, ValidationError } from '@decaf-ts/db-decorators';
 import { Model } from '@decaf-ts/decorator-validation';
 import {
-    ComponentEventNames,
-    DecafComponent,
-    DecafSpinnerOptions,
-    DecafToastOptions,
-    IDecafModal,
-    IDecafRouter,
-    IDecafSpinner,
-    IDecafToast,
+  ComponentEventNames,
+  DecafComponent,
+  DecafSpinnerOptions,
+  DecafToastOptions,
+  IDecafModal,
+  IDecafRouter,
+  IDecafSpinner,
+  IDecafToast,
 } from '@decaf-ts/ui-decorators';
 import type { RenderingFacade } from '@decaf-ts/ui-decorators/user-requests';
 import type { DcfBaseDirective } from 'src/lib/directives/base/base.directive';

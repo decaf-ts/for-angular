@@ -2,8 +2,8 @@ import type {
   SessionActivityContribution,
   SessionActivityItem,
   SessionActivityItemStatus,
-} from "@decaf-ts/ui-decorators/plugin";
-import { SESSION_ACTIVITY_ITEM_STATUSES } from "@decaf-ts/ui-decorators/plugin";
+} from '@decaf-ts/ui-decorators/plugin';
+import { SESSION_ACTIVITY_ITEM_STATUSES } from '@decaf-ts/ui-decorators/plugin';
 
 /**
  * @description Default sort order for an activity section.
@@ -73,10 +73,8 @@ const STATUS_SET = new Set<string>(SESSION_ACTIVITY_ITEM_STATUSES);
  * @function isSessionActivityStatus
  * @memberOf module:for-angular/harness-ui/chat
  */
-export function isSessionActivityStatus(
-  value: unknown,
-): value is SessionActivityItemStatus {
-  return typeof value === "string" && STATUS_SET.has(value);
+export function isSessionActivityStatus(value: unknown): value is SessionActivityItemStatus {
+  return typeof value === 'string' && STATUS_SET.has(value);
 }
 
 /**
@@ -88,43 +86,31 @@ export function isSessionActivityStatus(
  * @function normalizeSessionActivityItem
  * @memberOf module:for-angular/harness-ui/chat
  */
-export function normalizeSessionActivityItem(
-  value: unknown,
-): SessionActivityItem | undefined {
-  if (!value || typeof value !== "object") return undefined;
+export function normalizeSessionActivityItem(value: unknown): SessionActivityItem | undefined {
+  if (!value || typeof value !== 'object') return undefined;
   const record = value as Record<string, unknown>;
-  const id = typeof record["id"] === "string" ? record["id"].trim() : "";
-  const text = typeof record["text"] === "string" ? record["text"] : "";
+  const id = typeof record['id'] === 'string' ? record['id'].trim() : '';
+  const text = typeof record['text'] === 'string' ? record['text'] : '';
   if (!id || !text.trim().length) return undefined;
-  const status = isSessionActivityStatus(record["status"])
-    ? record["status"]
-    : "inactive";
-  const detail =
-    typeof record["detail"] === "string" && record["detail"].trim().length
-      ? record["detail"]
-      : undefined;
-  const time = record["time"];
-  const weight = record["weight"];
+  const status = isSessionActivityStatus(record['status']) ? record['status'] : 'inactive';
+  const detail = typeof record['detail'] === 'string' && record['detail'].trim().length ? record['detail'] : undefined;
+  const time = record['time'];
+  const weight = record['weight'];
   return {
     id,
     status,
     text,
     ...(detail ? { detail } : {}),
-    ...(typeof time === "number" || typeof time === "string" || time === null
-      ? { time }
-      : {}),
-    ...(typeof weight === "number" && Number.isFinite(weight) ? { weight } : {}),
+    ...(typeof time === 'number' || typeof time === 'string' || time === null ? { time } : {}),
+    ...(typeof weight === 'number' && Number.isFinite(weight) ? { weight } : {}),
   };
 }
 
 function sectionKey(pluginId: string | undefined, id: string): string {
-  return `${pluginId ?? "local"}:${id}`;
+  return `${pluginId ?? 'local'}:${id}`;
 }
 
-function compareSections(
-  left: HarnessSessionActivitySection,
-  right: HarnessSessionActivitySection,
-): number {
+function compareSections(left: HarnessSessionActivitySection, right: HarnessSessionActivitySection): number {
   const leftOrder = left.order ?? SESSION_ACTIVITY_DEFAULT_ORDER;
   const rightOrder = right.order ?? SESSION_ACTIVITY_DEFAULT_ORDER;
   if (leftOrder !== rightOrder) return leftOrder - rightOrder;
@@ -139,7 +125,7 @@ function compareSections(
  * @memberOf module:for-angular/harness-ui/chat
  */
 export function orderSessionActivitySections(
-  sections: readonly HarnessSessionActivitySection[],
+  sections: readonly HarnessSessionActivitySection[]
 ): HarnessSessionActivitySection[] {
   return [...sections].sort(compareSections);
 }
@@ -154,9 +140,7 @@ export function orderSessionActivitySections(
  * @function sessionActivityViews
  * @memberOf module:for-angular/harness-ui/chat
  */
-export function sessionActivityViews(
-  sections: readonly HarnessSessionActivitySection[],
-): HarnessSessionActivityView[] {
+export function sessionActivityViews(sections: readonly HarnessSessionActivitySection[]): HarnessSessionActivityView[] {
   return orderSessionActivitySections(sections)
     .filter((section) => section.enabled !== false && section.items.length > 0)
     .map((section) => ({
@@ -184,13 +168,12 @@ export function sessionActivityViews(
  */
 export function projectSessionActivitySections(
   contributions: readonly SessionActivityContribution[],
-  sessionId?: string,
+  sessionId?: string
 ): HarnessSessionActivitySection[] {
   const byKey = new Map<string, HarnessSessionActivitySection>();
   for (const contribution of contributions) {
     const data = contribution.data;
-    const scopedSessionId =
-      data && typeof data.sessionId === "string" ? data.sessionId : undefined;
+    const scopedSessionId = data && typeof data.sessionId === 'string' ? data.sessionId : undefined;
     if (scopedSessionId && sessionId && scopedSessionId !== sessionId) continue;
     if (scopedSessionId && !sessionId) continue;
     const rawItems = data && Array.isArray(data.items) ? data.items : [];
@@ -271,9 +254,7 @@ export class SessionActivityRegistry {
 
   /** @description Enabled sections in render order. */
   sections(): HarnessSessionActivitySection[] {
-    return orderSessionActivitySections(
-      [...this.entries.values()].filter((section) => section.enabled !== false),
-    );
+    return orderSessionActivitySections([...this.entries.values()].filter((section) => section.enabled !== false));
   }
 
   /** @description Non-empty, enabled section views in render order. */

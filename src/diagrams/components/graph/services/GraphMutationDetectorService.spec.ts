@@ -6,10 +6,7 @@ import { GraphHistoryService } from './GraphHistoryService';
 import { GraphSaveService } from './GraphSaveService';
 import { GraphWorkflowDocumentStore } from '../document/GraphWorkflowDocumentStore';
 import { GRAPH_BACKEND_URL } from '../execution/GraphExecutionService';
-import type {
-  GraphWorkflowDocument,
-  GraphWorkflowSnapshot,
-} from '@decaf-ts/as-graph/shared';
+import type { GraphWorkflowDocument, GraphWorkflowSnapshot } from '@decaf-ts/as-graph/shared';
 
 /** Minimal canonical document held by the document store (§4.11/§4.12). */
 function makeDocument(): GraphWorkflowDocument {
@@ -86,10 +83,7 @@ describe('GraphMutationDetectorService', () => {
     const spy = vi.spyOn(autoSave, 'onMutation');
     detector.recordMutation('edge-connect');
 
-    expect(spy).toHaveBeenCalledWith(
-      'wf1',
-      expect.objectContaining({ document: makeDocument() }),
-    );
+    expect(spy).toHaveBeenCalledWith('wf1', expect.objectContaining({ document: makeDocument() }));
     expect(history.current('wf1')).toBeUndefined();
   });
 

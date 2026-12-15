@@ -10,13 +10,7 @@
  * RUN REQUIREMENTS: `npm run start` (dev server on :8110); backend mocked.
  */
 import { test, expect, type Page } from '@playwright/test';
-import {
-  gotoGraph,
-  getNodePorts,
-  getRenderedPorts,
-  isPortConnected,
-  addPaletteNode,
-} from './helpers';
+import { gotoGraph, getNodePorts, getRenderedPorts, isPortConnected, addPaletteNode } from './helpers';
 
 const UNTIL = 'core-loop-until-Until-loop';
 
@@ -59,15 +53,15 @@ test.describe('Graph — port visibility & boundary rendering (D2/G3-05..09)', (
 
     // The until `state` input carries no `required` flag in the live catalogue;
     // it renders because it is a manifest-declared input port (G3-06 visibility).
-    const state = (await getRenderedPorts(page, UNTIL, 'in')).find(p => p.id === 'state');
+    const state = (await getRenderedPorts(page, UNTIL, 'in')).find((p) => p.id === 'state');
     expect(state, 'until state input port').toBeDefined();
     expect(state?.classes).not.toContain('graph-node__port--connected');
   });
 
   test('multi-output ports distribute vertically (D2)', async ({ page }) => {
     const outputs = await getRenderedPorts(page, 'GraphForeachLoopNode', 'out');
-    const item = outputs.find(p => p.id === 'item');
-    const completed = outputs.find(p => p.id === 'completed');
+    const item = outputs.find((p) => p.id === 'item');
+    const completed = outputs.find((p) => p.id === 'completed');
     expect(item, 'item output port').toBeDefined();
     expect(completed, 'completed output port').toBeDefined();
     expect(item!.top).not.toBe(completed!.top);
@@ -80,13 +74,11 @@ test.describe('Graph — port visibility & boundary rendering (D2/G3-05..09)', (
     await expect.poll(() => isPortConnected(page, 'output-result', 'value')).toBe(true);
 
     const labels = await page.locator('.ng-diagram-default-edge-label').allTextContents();
-    expect(labels.map(l => l.trim())).toContain('final-result');
+    expect(labels.map((l) => l.trim())).toContain('final-result');
   });
 
   test('the output badge is a graph-badge, not a synthesized graph-node', async ({ page }) => {
-    const className = await page
-      .locator('[data-node-id="output-result"] article')
-      .evaluate(el => el.className);
+    const className = await page.locator('[data-node-id="output-result"] article').evaluate((el) => el.className);
     expect(className).toContain('graph-badge');
     expect(className).toContain('graph-badge--output');
   });

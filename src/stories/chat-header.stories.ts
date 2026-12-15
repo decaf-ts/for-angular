@@ -10,9 +10,23 @@ import { getStoryMeta } from './utils/story-meta';
  * @summary Covers upstream default, namespace, telemetry-open, and no-actions stories, every output, and dark mode.
  */
 const meta: Meta<DcfChatHeaderComponent> = {
-  title: 'Components/Agent/Chat Header', component: DcfChatHeaderComponent,
+  title: 'Components/Agent/Chat Header',
+  component: DcfChatHeaderComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
-    args: { titleKey: 'component.agent.header.title', titleFallback: '', namespaces: [], showHistory: true, showKnowledgeBase: true, historyOpen: false, knowledgeOpen: false, telemetryOpen: false, selectedKnowledgeCount: 0, historyToggle: fn(), knowledgeBaseOpen: fn(), telemetryToggle: fn() },
+    args: {
+      titleKey: 'component.agent.header.title',
+      titleFallback: '',
+      namespaces: [],
+      showHistory: true,
+      showKnowledgeBase: true,
+      historyOpen: false,
+      knowledgeOpen: false,
+      telemetryOpen: false,
+      selectedKnowledgeCount: 0,
+      historyToggle: fn(),
+      knowledgeBaseOpen: fn(),
+      telemetryToggle: fn(),
+    },
   }),
 };
 export default meta;
@@ -20,11 +34,29 @@ type Story = StoryObj<DcfChatHeaderComponent>;
 
 export const Default: Story = {};
 export const defaultState: Story = { name: 'Default' };
-export const namespaces: Story = { args: { namespaces: ['tenant:acme', 'project:chat-demo', 'role:analyst'], historyOpen: false, selectedKnowledgeCount: 2 } };
+export const namespaces: Story = {
+  args: {
+    namespaces: ['tenant:acme', 'project:chat-demo', 'role:analyst'],
+    historyOpen: false,
+    selectedKnowledgeCount: 2,
+  },
+};
 export const telemetryOpen: Story = { args: { namespaces: ['tenant:acme'], telemetryOpen: true } };
 export const noActions: Story = { args: { showHistory: false, showKnowledgeBase: false, telemetryOpen: true } };
 export const DarkMode: Story = {
   name: 'Dark mode',
-  decorators: [(Story) => { const root = document.documentElement; root.classList.add('dcf-palette-dark'); root.style.colorScheme = 'dark'; localStorage.setItem('dcf-color-scheme', 'dark'); return Story(); }],
-  render: () => darkModeTemplate('<ngx-decaf-chat-header [namespaces]="[\'tenant:acme\', \'role:analyst\']" [historyOpen]="true" [knowledgeOpen]="true" [telemetryOpen]="true" [selectedKnowledgeCount]="2" />', 'Chat header theme colors'),
+  decorators: [
+    (Story) => {
+      const root = document.documentElement;
+      root.classList.add('dcf-palette-dark');
+      root.style.colorScheme = 'dark';
+      localStorage.setItem('dcf-color-scheme', 'dark');
+      return Story();
+    },
+  ],
+  render: () =>
+    darkModeTemplate(
+      '<ngx-decaf-chat-header [namespaces]="[\'tenant:acme\', \'role:analyst\']" [historyOpen]="true" [knowledgeOpen]="true" [telemetryOpen]="true" [selectedKnowledgeCount]="2" />',
+      'Chat header theme colors'
+    ),
 };

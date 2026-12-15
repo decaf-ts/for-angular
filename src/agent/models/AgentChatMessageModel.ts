@@ -10,20 +10,15 @@
  * consumes the model yet; the rendering engine wiring is the slice U3
  * deliverable.)
  */
-import {
-  model,
-  Model,
-  ModelArg,
-  required,
-} from "@decaf-ts/decorator-validation";
-import { uielement, uimodel } from "@decaf-ts/ui-decorators";
+import { model, Model, type ModelArg, required } from '@decaf-ts/decorator-validation';
+import { uielement, uimodel } from '@decaf-ts/ui-decorators';
 
 /** Role options for the message model's `role` select, each carrying its `agent.chat.role.*` i18n key. */
 export const AGENT_CHAT_ROLES: { value: string; text: string }[] = [
-  { value: "user", text: "agent.chat.role.user" },
-  { value: "assistant", text: "agent.chat.role.assistant" },
-  { value: "system", text: "agent.chat.role.system" },
-  { value: "error", text: "agent.chat.role.error" },
+  { value: 'user', text: 'agent.chat.role.user' },
+  { value: 'assistant', text: 'agent.chat.role.assistant' },
+  { value: 'system', text: 'agent.chat.role.system' },
+  { value: 'error', text: 'agent.chat.role.error' },
 ];
 
 /** Transcript entry model mirroring the chat message view for form rendering.
@@ -34,36 +29,36 @@ export const AGENT_CHAT_ROLES: { value: string; text: string }[] = [
  * entry.hasErrors(); // {} — role/content satisfied
  * ```
  */
-@uimodel("ngx-decaf-crud-form")
+@uimodel('ngx-decaf-crud-form')
 @model()
 export class AgentChatMessageModel extends Model {
   /** Message role; required, rendered as a select over {@link AGENT_CHAT_ROLES}. */
   @required()
-  @uielement("ngx-decaf-crud-field", {
-    label: "agent.chat.role.label",
-    type: "select",
+  @uielement('ngx-decaf-crud-field', {
+    label: 'agent.chat.role.label',
+    type: 'select',
     options: AGENT_CHAT_ROLES,
   })
   role!: string;
 
   /** Message text; required, rendered as a textarea. */
   @required()
-  @uielement("ngx-decaf-crud-field", {
-    label: "agent.chat.transcript.content.label",
-    placeholder: "agent.chat.transcript.content.placeholder",
-    type: "textarea",
+  @uielement('ngx-decaf-crud-field', {
+    label: 'agent.chat.transcript.content.label',
+    placeholder: 'agent.chat.transcript.content.placeholder',
+    type: 'textarea',
   })
   content!: string;
 
   /** Run id the message belongs to (optional metadata field). */
-  @uielement("ngx-decaf-crud-field", {
-    label: "agent.chat.roundtrip.label",
+  @uielement('ngx-decaf-crud-field', {
+    label: 'agent.chat.roundtrip.label',
   })
   runId?: string;
 
   /** ISO creation timestamp (optional metadata field). */
-  @uielement("ngx-decaf-crud-field", {
-    label: "agent.chat.transcript.created.label",
+  @uielement('ngx-decaf-crud-field', {
+    label: 'agent.chat.transcript.created.label',
   })
   createdAt?: string;
 

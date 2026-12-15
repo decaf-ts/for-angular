@@ -49,9 +49,7 @@ function renderGhost(
 }
 
 /** The rendered ghost article, or null when the template is stubbed out. */
-function ghostArticle(
-  fixture: ComponentFixture<GraphGhostNodeTemplateComponent>
-): HTMLElement | null {
+function ghostArticle(fixture: ComponentFixture<GraphGhostNodeTemplateComponent>): HTMLElement | null {
   return fixture.nativeElement.querySelector('.graph-ghost-node');
 }
 
@@ -200,8 +198,7 @@ describe('GraphGhostNodeTemplateComponent — R2-3(5) hover-only visibility', ()
     `;
     const fixture = renderGhost('ghost-loop-1', 'loop-1', KEYBOARD_TEMPLATE);
     const article = ghostArticle(fixture)!;
-    article.getBoundingClientRect = () =>
-      ({ left: 100, top: 50, width: 40, height: 20 }) as DOMRect;
+    article.getBoundingClientRect = () => ({ left: 100, top: 50, width: 40, height: 20 }) as DOMRect;
 
     const keydown = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true });
     article.dispatchEvent(keydown);

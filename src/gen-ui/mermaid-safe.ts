@@ -13,7 +13,7 @@ const FRONTMATTER = /^\s*---[ \t]*\r?\n[\s\S]*?^---[ \t]*(?:\r?\n|$)/m;
 function diagramBody(source: string): string {
   const frontmatter = FRONTMATTER.exec(source);
   const rest = frontmatter?.index === 0 ? source.slice(frontmatter[0].length) : source;
-  return rest.replace(/^(?:\s|%%\{[\s\S]*?\}%%|%%[^\n]*)*/, "");
+  return rest.replace(/^(?:\s|%%\{[\s\S]*?\}%%|%%[^\n]*)*/, '');
 }
 
 /**
@@ -29,7 +29,7 @@ function diagramBody(source: string): string {
  * @memberOf module:gen-ui
  */
 export function mermaidKind(source: string): string {
-  return /^[A-Za-z][A-Za-z0-9-]*/.exec(diagramBody(source))?.[0] ?? "";
+  return /^[A-Za-z][A-Za-z0-9-]*/.exec(diagramBody(source))?.[0] ?? '';
 }
 
 /**
@@ -50,7 +50,7 @@ export function repairMermaidSource(code: string): string {
   const body = diagramBody(code);
   if (!/^(?:graph|flowchart(?:-v2|-elk)?)\b/.test(body)) return code;
   const prelude = code.slice(0, code.length - body.length);
-  const cleaned = body.replace(/`/g, "").replace(/<br\s*\/?>/gi, " ");
+  const cleaned = body.replace(/`/g, '').replace(/<br\s*\/?>/gi, ' ');
   const EDGE = /(--|==|-\.)(?!>)[ \t]*([^-\n]|-(?!--))*?[ \t]*(-->|==>|\.->)/g;
   const spans: string[] = [];
   const masked = cleaned.replace(EDGE, (span) => {
@@ -63,11 +63,11 @@ export function repairMermaidSource(code: string): string {
   const closers: string[] = [];
   let inQuote = false;
   let copied = 0;
-  let maskedPipes = "";
+  let maskedPipes = '';
   for (let i = 0; i < masked.length; i++) {
     const ch = masked[i]!;
     if (inQuote) {
-      if (ch === "\\") i++;
+      if (ch === '\\') i++;
       else if (ch === '"') inQuote = false;
       continue;
     }
@@ -75,37 +75,37 @@ export function repairMermaidSource(code: string): string {
       inQuote = true;
       continue;
     }
-    if (ch === "%" && masked[i + 1] === "%") {
-      const end = masked.indexOf("\n", i);
+    if (ch === '%' && masked[i + 1] === '%') {
+      const end = masked.indexOf('\n', i);
       if (end === -1) break;
       i = end;
       continue;
     }
-    if ("[({".includes(ch)) {
-      closers.push(ch === "[" ? "]" : ch === "(" ? ")" : "}");
+    if ('[({'.includes(ch)) {
+      closers.push(ch === '[' ? ']' : ch === '(' ? ')' : '}');
       continue;
     }
     if (ch === closers[closers.length - 1]) {
       closers.pop();
       continue;
     }
-    if (closers.length > 0 || !"<ox-=".includes(ch)) continue;
-    if (i > 0 && "-=.".includes(masked[i - 1]!)) continue;
+    if (closers.length > 0 || !'<ox-='.includes(ch)) continue;
+    if (i > 0 && '-=.'.includes(masked[i - 1]!)) continue;
     PIPE_LINK.lastIndex = i;
     const link = PIPE_LINK.exec(masked);
     if (link === null) continue;
     const start = PIPE_LINK.lastIndex;
     let end = start;
     let labelQuote = false;
-    for (; end < masked.length && masked[end] !== "\n"; end++) {
-      if (masked[end] === "\\" && labelQuote) {
+    for (; end < masked.length && masked[end] !== '\n'; end++) {
+      if (masked[end] === '\\' && labelQuote) {
         end++;
         continue;
       }
       if (masked[end] === '"') labelQuote = !labelQuote;
-      if (masked[end] === "|" && !labelQuote) break;
+      if (masked[end] === '|' && !labelQuote) break;
     }
-    if (masked[end] !== "|") continue;
+    if (masked[end] !== '|') continue;
     const text = masked.slice(start, end);
     const trimmed = text.trim();
     const label = /[@[\]]/.test(trimmed) && !trimmed.includes('"') ? `"${trimmed}"` : text;
@@ -127,7 +127,7 @@ export function repairMermaidSource(code: string): string {
         return `${open}"${bare.trim()}"${close}`;
       }
       return whole;
-    },
+    }
   );
   return (
     prelude +
@@ -139,11 +139,11 @@ export function repairMermaidSource(code: string): string {
 
 function escapeXmlText(text: string): string {
   return text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 // Mermaid 11's sankey lexer is ASCII-only: Unicode labels fail to parse. Swap
@@ -185,10 +185,11 @@ export function prepareSankeySource(source: string): { code: string; restore: (s
   if (labels.size === 0) return { code: source, restore: (svg) => svg };
   return {
     code: source.slice(0, start) + encoded,
-    restore: (svg) => svg.replace(tokenPattern, (token) => {
-      const original = labels.get(token);
-      return original === undefined ? token : escapeXmlText(original);
-    }),
+    restore: (svg) =>
+      svg.replace(tokenPattern, (token) => {
+        const original = labels.get(token);
+        return original === undefined ? token : escapeXmlText(original);
+      }),
   };
 }
 

@@ -91,9 +91,7 @@ interface WorkflowDocumentLike {
 function sortedStringify(value: unknown): string {
   return JSON.stringify(value, (_key, val) => {
     if (val && typeof val === 'object' && !Array.isArray(val)) {
-      return Object.fromEntries(
-        Object.entries(val as Record<string, unknown>).sort(([l], [r]) => l.localeCompare(r))
-      );
+      return Object.fromEntries(Object.entries(val as Record<string, unknown>).sort(([l], [r]) => l.localeCompare(r)));
     }
     return val;
   });
@@ -130,11 +128,7 @@ function semanticHash(document: WorkflowDocumentLike): string {
 }
 
 /** One SSE frame carrying a canonical run event envelope (§4.15 wire shape). */
-function sseEvent(
-  sequence: number,
-  type: string,
-  extra: Record<string, unknown> = {}
-): string {
+function sseEvent(sequence: number, type: string, extra: Record<string, unknown> = {}): string {
   return `data: ${JSON.stringify({
     id: `ev-${sequence}`,
     runId: RUN_ID,
@@ -179,9 +173,15 @@ class MockGraphServer {
       sseEvent(1, 'workflow.started'),
       sseEvent(2, 'node.stateChanged', { nodeId: SPLIT, payload: { state: 'running' } }),
       sseEvent(3, 'edge.stateChanged', { edgeId: INITIAL_EDGES[0], payload: { state: 'succeeded', value: 1 } }),
-      sseEvent(4, 'edge.stateChanged', { edgeId: INITIAL_EDGES[1], payload: { state: 'succeeded', value: 'Hello\nWorld\nFoo\nBar\nBaz' } }),
+      sseEvent(4, 'edge.stateChanged', {
+        edgeId: INITIAL_EDGES[1],
+        payload: { state: 'succeeded', value: 'Hello\nWorld\nFoo\nBar\nBaz' },
+      }),
       sseEvent(5, 'node.stateChanged', { nodeId: SPLIT, payload: { state: 'succeeded' } }),
-      sseEvent(6, 'edge.stateChanged', { edgeId: INITIAL_EDGES[2], payload: { state: 'succeeded', value: ['Hello', 'World', 'Foo', 'Bar', 'Baz'] } }),
+      sseEvent(6, 'edge.stateChanged', {
+        edgeId: INITIAL_EDGES[2],
+        payload: { state: 'succeeded', value: ['Hello', 'World', 'Foo', 'Bar', 'Baz'] },
+      }),
       sseEvent(7, 'node.stateChanged', { nodeId: FOREACH, payload: { state: 'running' } }),
       sseEvent(8, 'node.stateChanged', { nodeId: FOREACH, payload: { state: 'succeeded' } }),
       // The NEW edge routes data into the added node; the REMOVED edge never
@@ -284,9 +284,7 @@ class MockGraphServer {
 
 async function installMockBackend(page: Page, server: MockGraphServer): Promise<void> {
   // checkBackend(): any response counts as "server up" (run stays enabled).
-  await page.route('**/graph/results/__health__', (route) =>
-    route.fulfill({ status: 404, body: '' })
-  );
+  await page.route('**/graph/results/__health__', (route) => route.fulfill({ status: 404, body: '' }));
 
   // Canonical validation authority (D5/§4.10): the renderer validates the
   // document continuously, so every validate request gets the current answer.
@@ -378,18 +376,15 @@ async function portCenter(
  * helper nodes. Those are not document edges, so they don't count.
  */
 async function documentEdgeCount(page: Page): Promise<number> {
-  return page.locator('ng-diagram-edge[data-edge-id]').evaluateAll(
-    (els: Element[]) =>
-      els.filter((el) => !(el.getAttribute('data-edge-id') ?? '').includes('ghost')).length
-  );
+  return page
+    .locator('ng-diagram-edge[data-edge-id]')
+    .evaluateAll(
+      (els: Element[]) => els.filter((el) => !(el.getAttribute('data-edge-id') ?? '').includes('ghost')).length
+    );
 }
 
 /** Waits (bounded) for the canvas document edge count to settle on `expected`. */
-async function settlesTo(
-  page: Page,
-  expected: number,
-  timeoutMs = 3000
-): Promise<boolean> {
+async function settlesTo(page: Page, expected: number, timeoutMs = 3000): Promise<boolean> {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     if ((await documentEdgeCount(page)) === expected) return true;
@@ -447,10 +442,7 @@ test.describe('12-step canvas→run E2E (DECAF-50 §4.19, P7-F cutover)', () => 
 
     // ── Step 2: add a node through the manifest-driven palette ────────────
     await page.locator('button.graph-renderer__palette-btn').click();
-    const utilityLogEntry = page
-      .locator('.graph-renderer__palette-item')
-      .filter({ hasText: 'Utility Log' })
-      .first();
+    const utilityLogEntry = page.locator('.graph-renderer__palette-item').filter({ hasText: 'Utility Log' }).first();
     await expect(utilityLogEntry).toBeVisible();
     await utilityLogEntry.click();
     await expect(getNodeArticle(page, ADDED)).toBeVisible({ timeout: 10_000 });
@@ -480,10 +472,7 @@ test.describe('12-step canvas→run E2E (DECAF-50 §4.19, P7-F cutover)', () => 
     expect(await isNodePinned(page, ADDED)).toBe(true);
 
     // ── Step 4: remove an edge (Foreach:completed → ResultLog:value) ──────
-    const removedEdgeLabel = page
-      .locator('.ng-diagram-default-edge-label')
-      .filter({ hasText: 'results' })
-      .first();
+    const removedEdgeLabel = page.locator('.ng-diagram-default-edge-label').filter({ hasText: 'results' }).first();
     // The dependency-free local validity check flags the freshly palette-added
     // node as unconnected and raises the validation banner over the canvas; the
     // banner intercepts a normal click on the edge label. Force the click so the
@@ -514,18 +503,12 @@ test.describe('12-step canvas→run E2E (DECAF-50 §4.19, P7-F cutover)', () => 
       if (await settlesTo(page, INITIAL_DOCUMENT_EDGES + 1)) break;
     }
     expect(await documentEdgeCount(page)).toBe(INITIAL_DOCUMENT_EDGES + 1);
-    await expect
-      .poll(async () => isPortConnected(page, ADDED, 'value'))
-      .toBe(true);
-    await expect
-      .poll(async () => isPortConnected(page, ADDED, 'value__out'))
-      .toBe(true);
+    await expect.poll(async () => isPortConnected(page, ADDED, 'value')).toBe(true);
+    await expect.poll(async () => isPortConnected(page, ADDED, 'value__out')).toBe(true);
 
     // ── Step 6: save and reload ───────────────────────────────────────────
     await page.locator('button.graph-float-btn--save').click();
-    await expect
-      .poll(() => server.savePutCount)
-      .toBeGreaterThanOrEqual(1);
+    await expect.poll(() => server.savePutCount).toBeGreaterThanOrEqual(1);
     expect(server.savedWrapper, 'the save PUT must carry a canonical document').toBeDefined();
     await gotoGraph(page);
 
@@ -535,9 +518,7 @@ test.describe('12-step canvas→run E2E (DECAF-50 §4.19, P7-F cutover)', () => 
     }
     expect(await documentEdgeCount(page)).toBe(INITIAL_DOCUMENT_EDGES + 1);
     // The removed edge did not survive the save/reload round trip.
-    await expect
-      .poll(async () => isPortConnected(page, FOREACH, 'completed'))
-      .toBe(true);
+    await expect.poll(async () => isPortConnected(page, FOREACH, 'completed')).toBe(true);
     // New chain restored through the added node.
     expect(await isPortConnected(page, ADDED, 'value')).toBe(true);
     expect(await isPortConnected(page, ADDED, 'value__out')).toBe(true);
@@ -558,8 +539,9 @@ test.describe('12-step canvas→run E2E (DECAF-50 §4.19, P7-F cutover)', () => 
       mode: 'literal',
       value: EDITED_LITERAL,
     });
-    const savedEdgeIds = (savedDocument.edges ?? []).map((edge) =>
-      `${edge.source?.nodeId ?? '$workflow'}:${edge.source?.port}->${edge.target?.nodeId ?? '$workflow'}:${edge.target?.port}`
+    const savedEdgeIds = (savedDocument.edges ?? []).map(
+      (edge) =>
+        `${edge.source?.nodeId ?? '$workflow'}:${edge.source?.port}->${edge.target?.nodeId ?? '$workflow'}:${edge.target?.port}`
     );
     expect(savedEdgeIds).not.toContain(REMOVED_EDGE);
     expect(savedEdgeIds).toContain(NEW_EDGE_INTO_ADDED);
@@ -572,9 +554,7 @@ test.describe('12-step canvas→run E2E (DECAF-50 §4.19, P7-F cutover)', () => 
     await expect(runButton).toBeEnabled();
     await expect(runButton).toHaveAttribute('title', 'Start workflow');
     await runButton.click();
-    await expect
-      .poll(() => (server.runCreateRequest ? 1 : 0))
-      .toBe(1);
+    await expect.poll(() => (server.runCreateRequest ? 1 : 0)).toBe(1);
 
     // ── Steps 9–12: the run proves the edited canvas was executed ─────────
     // Step 9: the added node executes and consumes its edited literal.
@@ -587,15 +567,15 @@ test.describe('12-step canvas→run E2E (DECAF-50 §4.19, P7-F cutover)', () => 
 
     // Step 10: removed edge unused, new edge routes data.
     // Canvas: every surviving edge ended succeeded; nothing left blocked.
-    await expect(page.locator('ng-diagram-base-edge.graph-edge--succeeded')).toHaveCount(
-      INITIAL_EDGES.length + 1,
-      { timeout: 20_000 }
-    );
+    await expect(page.locator('ng-diagram-base-edge.graph-edge--succeeded')).toHaveCount(INITIAL_EDGES.length + 1, {
+      timeout: 20_000,
+    });
     expect(await page.locator('ng-diagram-base-edge.graph-edge--blocked').count()).toBe(0);
     // Run document: the removed edge is absent, the new edges are present.
     const runDocument = server.runCreateRequest!.workflow;
-    const runEdgeIds = (runDocument.edges ?? []).map((edge) =>
-      `${edge.source?.nodeId ?? '$workflow'}:${edge.source?.port}->${edge.target?.nodeId ?? '$workflow'}:${edge.target?.port}`
+    const runEdgeIds = (runDocument.edges ?? []).map(
+      (edge) =>
+        `${edge.source?.nodeId ?? '$workflow'}:${edge.source?.port}->${edge.target?.nodeId ?? '$workflow'}:${edge.target?.port}`
     );
     expect(runEdgeIds).not.toContain(REMOVED_EDGE);
     expect(runEdgeIds).toContain(NEW_EDGE_INTO_ADDED);
@@ -623,9 +603,9 @@ test.describe('12-step canvas→run E2E (DECAF-50 §4.19, P7-F cutover)', () => 
     await outputsDock.locator('#graph-dock-tab-output').click();
     const outputs = outputsDock.locator('#graph-dock-panel');
     await expect(outputs).toBeVisible({ timeout: 20_000 });
-    await expect(
-      outputs.locator('.graph-renderer__port-card--output').filter({ hasText: 'result' })
-    ).toContainText('Hello');
+    await expect(outputs.locator('.graph-renderer__port-card--output').filter({ hasText: 'result' })).toContainText(
+      'Hello'
+    );
     // The added node's stored result carries the edited literal as its input.
     const addedNode = getNodeArticle(page, ADDED);
     await addedNode.dblclick({ force: true });
@@ -636,14 +616,10 @@ test.describe('12-step canvas→run E2E (DECAF-50 §4.19, P7-F cutover)', () => 
     const inputsViewer = outputPane.locator('app-graph-io-viewer').nth(0);
     await expect(inputsViewer).toBeVisible();
     await expect(inputsViewer.locator('.graph-io__json')).toContainText(EDITED_LITERAL);
-    await expect(
-      outputPane.locator('app-graph-io-viewer').nth(1).locator('.graph-io__json')
-    ).toBeVisible();
+    await expect(outputPane.locator('app-graph-io-viewer').nth(1).locator('.graph-io__json')).toBeVisible();
     // Parameters still carries the editable CRUD form.
     await inspection.locator('#node-inspection-tab-parameters').click();
-    await expect(
-      inspection.locator('.graph-node-inspection__pane--crud app-graph-node-inline-editor')
-    ).toBeVisible();
+    await expect(inspection.locator('.graph-node-inspection__pane--crud app-graph-node-inline-editor')).toBeVisible();
 
     // ── Definition-of-done proof (PM-approved): the document the SERVER
     // persisted at save time equals the document the run consumed —
@@ -684,9 +660,7 @@ test.describe('12-step canvas→run E2E (DECAF-50 §4.19, P7-F cutover)', () => 
       timeout: 20_000,
     });
     for (const record of server.logRecords) {
-      await expect(
-        logs.locator('.graph-logs__entry').filter({ hasText: record.message })
-      ).toHaveCount(1);
+      await expect(logs.locator('.graph-logs__entry').filter({ hasText: record.message })).toHaveCount(1);
     }
   });
 
@@ -726,13 +700,8 @@ test.describe('12-step canvas→run E2E (DECAF-50 §4.19, P7-F cutover)', () => 
     // the "Invalid (n)" badge renders.
     const runButton = page.locator('button.graph-float-btn--run');
     await expect(runButton).toBeDisabled();
-    await expect(runButton).toHaveAttribute(
-      'title',
-      /Fix 1 graph validation issue\(s\) before running/,
-    );
-    await expect(page.locator('.graph-float-btn--invalid')).toHaveText(
-      /Invalid \(1\)/,
-    );
+    await expect(runButton).toHaveAttribute('title', /Fix 1 graph validation issue\(s\) before running/);
+    await expect(page.locator('.graph-float-btn--invalid')).toHaveText(/Invalid \(1\)/);
 
     // Force past the disabled actionability gate; the toolbar's own onRun()
     // guard must still refuse, so no POST /graph/runs is ever issued.

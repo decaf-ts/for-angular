@@ -4,14 +4,7 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 import * as fs from 'node:fs';
-import {
-  ARTIFACTS,
-  backlog,
-  lastEvent,
-  openScrum,
-  sprintBoard,
-  sprintSelector,
-} from './helpers';
+import { ARTIFACTS, backlog, lastEvent, openScrum, sprintBoard, sprintSelector } from './helpers';
 
 test.setTimeout(120_000);
 
@@ -29,9 +22,7 @@ test.beforeEach(async () => {
   fs.mkdirSync(ARTIFACTS, { recursive: true });
 });
 
-test('backlog then board stack, no horizontal overflow, no clipped controls at every viewport', async ({
-  page,
-}) => {
+test('backlog then board stack, no horizontal overflow, no clipped controls at every viewport', async ({ page }) => {
   await openScrum(page);
 
   for (const viewport of VIEWPORTS) {
@@ -48,35 +39,24 @@ test('backlog then board stack, no horizontal overflow, no clipped controls at e
       overflow.document,
       `${viewport.name}: document horizontal overflow ${JSON.stringify(overflow)}`
     ).toBeLessThanOrEqual(0);
-    expect(
-      overflow.body,
-      `${viewport.name}: body horizontal overflow ${JSON.stringify(overflow)}`
-    ).toBeLessThanOrEqual(0);
+    expect(overflow.body, `${viewport.name}: body horizontal overflow ${JSON.stringify(overflow)}`).toBeLessThanOrEqual(
+      0
+    );
 
     const backlogBox = await backlog(page).boundingBox();
     const boardBox = await sprintBoard(page).boundingBox();
     expect(backlogBox, `${viewport.name}: backlog box`).not.toBeNull();
     expect(boardBox, `${viewport.name}: board box`).not.toBeNull();
-    expect(
-      backlogBox!.y,
-      `${viewport.name}: backlog must stack above the board`
-    ).toBeLessThan(boardBox!.y);
-    expect(
-      backlogBox!.x,
-      `${viewport.name}: backlog must not start off-screen`
-    ).toBeGreaterThanOrEqual(-1);
-    expect(
-      boardBox!.x,
-      `${viewport.name}: board must not start off-screen`
-    ).toBeGreaterThanOrEqual(-1);
+    expect(backlogBox!.y, `${viewport.name}: backlog must stack above the board`).toBeLessThan(boardBox!.y);
+    expect(backlogBox!.x, `${viewport.name}: backlog must not start off-screen`).toBeGreaterThanOrEqual(-1);
+    expect(boardBox!.x, `${viewport.name}: board must not start off-screen`).toBeGreaterThanOrEqual(-1);
     expect(
       backlogBox!.x + backlogBox!.width,
       `${viewport.name}: backlog must not overflow horizontally`
     ).toBeLessThanOrEqual(viewport.width + 1);
-    expect(
-      boardBox!.x + boardBox!.width,
-      `${viewport.name}: board must not overflow horizontally`
-    ).toBeLessThanOrEqual(viewport.width + 1);
+    expect(boardBox!.x + boardBox!.width, `${viewport.name}: board must not overflow horizontally`).toBeLessThanOrEqual(
+      viewport.width + 1
+    );
 
     const selectors = [
       '[data-testid="scrum-reset"]',
@@ -92,18 +72,11 @@ test('backlog then board stack, no horizontal overflow, no clipped controls at e
         if (!box) {
           continue;
         }
-        expect(
-          box.x,
-          `${viewport.name}: ${selector}[${index}] clipped on the left`
-        ).toBeGreaterThanOrEqual(-1);
-        expect(
-          box.x + box.width,
-          `${viewport.name}: ${selector}[${index}] clipped on the right`
-        ).toBeLessThanOrEqual(viewport.width + 1);
-        expect(
-          box.height,
-          `${viewport.name}: ${selector}[${index}] has no height`
-        ).toBeGreaterThan(0);
+        expect(box.x, `${viewport.name}: ${selector}[${index}] clipped on the left`).toBeGreaterThanOrEqual(-1);
+        expect(box.x + box.width, `${viewport.name}: ${selector}[${index}] clipped on the right`).toBeLessThanOrEqual(
+          viewport.width + 1
+        );
+        expect(box.height, `${viewport.name}: ${selector}[${index}] has no height`).toBeGreaterThan(0);
       }
     }
 
@@ -114,9 +87,7 @@ test('backlog then board stack, no horizontal overflow, no clipped controls at e
   }
 });
 
-test('touch targets are at least 24 CSS px (toolbar, selector, assignment rows)', async ({
-  page,
-}) => {
+test('touch targets are at least 24 CSS px (toolbar, selector, assignment rows)', async ({ page }) => {
   await openScrum(page);
   const measured: Array<{ selector: string; width: number; height: number }> = [];
   const targets = [
@@ -141,18 +112,10 @@ test('touch targets are at least 24 CSS px (toolbar, selector, assignment rows)'
     }
   }
 
-  fs.writeFileSync(
-    `${ARTIFACTS}/touch-targets.json`,
-    JSON.stringify({ viewport: '1280x900', measured }, null, 2)
-  );
+  fs.writeFileSync(`${ARTIFACTS}/touch-targets.json`, JSON.stringify({ viewport: '1280x900', measured }, null, 2));
 
-  const undersized = measured.filter(
-    (target) => target.height < 24 || target.width < 24
-  );
-  expect(
-    undersized,
-    `touch targets under 24 CSS px: ${JSON.stringify(undersized)}`
-  ).toEqual([]);
+  const undersized = measured.filter((target) => target.height < 24 || target.width < 24);
+  expect(undersized, `touch targets under 24 CSS px: ${JSON.stringify(undersized)}`).toEqual([]);
 });
 
 // SKIP(port-map e2e): our demo page differs from the upstream test page (different DOM, seed data or missing controls); see port-map e2e skips.
@@ -177,12 +140,8 @@ test.skip('labels and section names are associated and keyboard operation works'
     await expect(page.getByRole('combobox', { name: `Assign to sprint: ${title}` })).toBeVisible();
   }
 
-  await expect(
-    page.locator('h2.scrum-page__heading', { hasText: 'Backlog' })
-  ).toBeVisible();
-  await expect(
-    page.locator('h2.scrum-page__heading', { hasText: 'Sprint board' })
-  ).toBeVisible();
+  await expect(page.locator('h2.scrum-page__heading', { hasText: 'Backlog' })).toBeVisible();
+  await expect(page.locator('h2.scrum-page__heading', { hasText: 'Sprint board' })).toBeVisible();
   await expect(page.locator('section[aria-label="Sprint selection"]')).toBeVisible();
   await expect(page.locator('section[aria-label="Backlog"]')).toBeVisible();
   await expect(page.locator('section[aria-label="Sprint board"]')).toBeVisible();

@@ -21,7 +21,7 @@ import {
   DcfTranslatePipe,
   Dynamic,
   generateRandomValue,
-  NgxMediaService
+  NgxMediaService,
 } from '@decaf-ts/for-angular';
 import type {
   KanbanCardKeyboardEvent,

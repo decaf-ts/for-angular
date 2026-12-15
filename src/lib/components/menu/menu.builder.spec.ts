@@ -249,10 +249,7 @@ describe('filterRoutes', () => {
   });
 
   it('awaits an async filter', async () => {
-    const routes: IDcfRouteOptions[] = [
-      { path: 'allowed' },
-      { path: 'denied' },
-    ];
+    const routes: IDcfRouteOptions[] = [{ path: 'allowed' }, { path: 'denied' }];
 
     const filtered = await filterRoutes(routes, async (route) => route.path === 'allowed');
 

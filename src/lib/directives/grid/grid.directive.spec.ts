@@ -23,18 +23,15 @@ import type { IGridRowItem } from './interfaces';
  * @param {object | null} parent - Fake `offsetParent` reference compared by identity.
  * @return {IGridRowItem} Metric stub.
  */
-function stub(
-  top: number,
-  left: number,
-  height: number,
-  width = 10,
-  parent: object | null = null,
-): IGridRowItem {
+function stub(top: number, left: number, height: number, width = 10, parent: object | null = null): IGridRowItem {
   return { offsetTop: top, offsetLeft: left, offsetHeight: height, offsetWidth: width, offsetParent: parent };
 }
 
 @Component({
-  template: `<div dcf-grid><div class="cell one"></div><div class="cell two"></div></div>`,
+  template: `<div dcf-grid>
+    <div class="cell one"></div>
+    <div class="cell two"></div>
+  </div>`,
   imports: [DcfGridDirective],
 })
 class GridHostComponent {}
@@ -46,7 +43,10 @@ class GridHostComponent {}
 class GridClassHostComponent {}
 
 @Component({
-  template: `<ngx-decaf-grid class="dcf-grid"><div class="cell one"></div><div class="cell two"></div></ngx-decaf-grid>`,
+  template: `<ngx-decaf-grid class="dcf-grid"
+    ><div class="cell one"></div>
+    <div class="cell two"></div
+  ></ngx-decaf-grid>`,
   imports: [DcfGridDirective],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

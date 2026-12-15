@@ -103,9 +103,7 @@ describe('chart config models', () => {
     });
 
     it('drops __proto__ and constructor keys', () => {
-      const source = JSON.parse(
-        '{"a":1,"__proto__":{"polluted":true},"constructor":{"prototype":{"polluted":true}}}'
-      );
+      const source = JSON.parse('{"a":1,"__proto__":{"polluted":true},"constructor":{"prototype":{"polluted":true}}}');
       const plain = toPlainChartConfig(source as never);
 
       expect(plain).toEqual({ a: 1 });

@@ -9,12 +9,12 @@
 import { Component, input } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { vi } from 'vitest';
-import { Repository, pk } from '@decaf-ts/core';
+import { pk, Repository } from '@decaf-ts/core';
 import { OperationKeys } from '@decaf-ts/db-decorators';
+import { model, Model, required, type type ModelArg } from '@decaf-ts/decorator-validation';
+import { uielement, uihandlers, uilayout, uilayoutprop, uimodel, uionrender } from '@decaf-ts/ui-decorators';
 import { TranslateModule } from '@ngx-translate/core';
-import { model, Model, type ModelArg, required } from '@decaf-ts/decorator-validation';
-import { uielement, uihandlers, uilayout, uilayoutprop, uionrender, uimodel } from '@decaf-ts/ui-decorators';
+import { vi } from 'vitest';
 import { provideTestEngine, registerProductionRendererComponents } from '../../../tests/TestEngine';
 import { DcfCrudFieldComponent } from '../../components/crud-field/crud-field.component';
 import { DcfRendererComponent } from '../../components/renderer/renderer.component';

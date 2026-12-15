@@ -5,7 +5,4 @@
  * layout/elk code into a lazy chunk and keep it out of every eager bundle.
  */
 export { computeGraphWorkflowLayout } from '@decaf-ts/as-graph/shared';
-export type {
-  GraphLayoutOptions,
-  GraphWorkflowLayoutResult,
-} from '@decaf-ts/as-graph/shared';
+export type { GraphLayoutOptions, GraphWorkflowLayoutResult } from '@decaf-ts/as-graph/shared';

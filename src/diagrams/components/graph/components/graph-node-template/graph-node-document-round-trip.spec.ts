@@ -11,11 +11,7 @@
 import { vi } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { ModalController } from '@ionic/angular';
-import type {
-  GraphNodeInstance,
-  GraphWorkflowDocument,
-  SwitchNodeMetadata,
-} from '@decaf-ts/as-graph/shared';
+import type { GraphNodeInstance, GraphWorkflowDocument, SwitchNodeMetadata } from '@decaf-ts/as-graph/shared';
 import { NgDiagramModelService, NgDiagramService } from 'ng-diagram';
 
 import { GraphNodeCatalogService } from '../../catalog/GraphNodeCatalogService';
@@ -43,11 +39,7 @@ function documentOf(node: GraphNodeInstance): GraphWorkflowDocument {
   };
 }
 
-function nodeInstanceOf(
-  id: string,
-  kind: string,
-  overrides: Partial<GraphNodeInstance> = {}
-): GraphNodeInstance {
+function nodeInstanceOf(id: string, kind: string, overrides: Partial<GraphNodeInstance> = {}): GraphNodeInstance {
   return { id, kind, label: id, parameters: {}, ...overrides };
 }
 
@@ -227,33 +219,34 @@ describe('GraphNodeTemplateComponent — editor result round-trip into the docum
   });
 
   it('replays the switch case ports onto the canvas model and clears them for an empty switch', () => {
-    const { component, updatedNodes, store } = mountNodeTemplate(
-      'switch-1',
-      'core.flow.switch',
-      SWITCH_DISPLAY
-    );
+    const { component, updatedNodes, store } = mountNodeTemplate('switch-1', 'core.flow.switch', SWITCH_DISPLAY);
     store.initialize(documentOf(nodeInstanceOf('switch-1', 'core.flow.switch')));
     const nodeInstance = store.document()!.nodes[0];
 
-    callPrivate(component, 'applySwitchEditResult', {
-      nodeId: 'switch-1',
-      values: {},
-      portModes: {},
-      outputSplits: [],
-      switchMetadata: {
-        defaultPort: 'default',
-        hasDefault: false,
-        cases: [
-          {
-            id: 'case-a',
-            label: 'A',
-            outputPort: 'a',
-            condition: { op: 'exists', value: { path: 'value' } },
-          },
-        ],
-      },
-      autoCreateDefaultNode: false,
-    } satisfies GraphSwitchEditResult, nodeInstance);
+    callPrivate(
+      component,
+      'applySwitchEditResult',
+      {
+        nodeId: 'switch-1',
+        values: {},
+        portModes: {},
+        outputSplits: [],
+        switchMetadata: {
+          defaultPort: 'default',
+          hasDefault: false,
+          cases: [
+            {
+              id: 'case-a',
+              label: 'A',
+              outputPort: 'a',
+              condition: { op: 'exists', value: { path: 'value' } },
+            },
+          ],
+        },
+        autoCreateDefaultNode: false,
+      } satisfies GraphSwitchEditResult,
+      nodeInstance
+    );
 
     expect(updatedNodes).toHaveLength(1);
     const canvasNode = updatedNodes[0] as {
@@ -263,17 +256,24 @@ describe('GraphNodeTemplateComponent — editor result round-trip into the docum
     expect(canvasNode.data.switchMetadata?.cases).toHaveLength(1);
 
     updatedNodes.splice(0, updatedNodes.length);
-    callPrivate(component, 'applySwitchEditResult', {
-      nodeId: 'switch-1',
-      values: {},
-      portModes: {},
-      outputSplits: [],
-      switchMetadata: { defaultPort: 'default', hasDefault: false, cases: [] },
-      autoCreateDefaultNode: false,
-    } satisfies GraphSwitchEditResult, nodeInstance);
+    callPrivate(
+      component,
+      'applySwitchEditResult',
+      {
+        nodeId: 'switch-1',
+        values: {},
+        portModes: {},
+        outputSplits: [],
+        switchMetadata: { defaultPort: 'default', hasDefault: false, cases: [] },
+        autoCreateDefaultNode: false,
+      } satisfies GraphSwitchEditResult,
+      nodeInstance
+    );
 
-    const emptyParameters = store.document()?.nodes.find((node) => node.id === 'switch-1')
-      ?.parameters as Record<string, unknown>;
+    const emptyParameters = store.document()?.nodes.find((node) => node.id === 'switch-1')?.parameters as Record<
+      string,
+      unknown
+    >;
     expect(emptyParameters['cases']).toEqual([]);
     expect(emptyParameters['hasDefault']).toBe(false);
   });
@@ -284,23 +284,25 @@ describe('GraphNodeTemplateComponent — editor result round-trip into the docum
     );
     if (!switchManifest) throw new Error('switch manifest missing from the snapshot');
 
-    const { component, updatedNodes, store } = mountNodeTemplate(
-      'switch-1',
-      'core.flow.switch',
-      SWITCH_DISPLAY,
-      { dynamicPorts: switchManifest.dynamicPorts }
-    );
+    const { component, updatedNodes, store } = mountNodeTemplate('switch-1', 'core.flow.switch', SWITCH_DISPLAY, {
+      dynamicPorts: switchManifest.dynamicPorts,
+    });
     store.initialize(documentOf(nodeInstanceOf('switch-1', 'core.flow.switch')));
     const nodeInstance = store.document()!.nodes[0];
 
-    callPrivate(component, 'applySwitchEditResult', {
-      nodeId: 'switch-1',
-      values: {},
-      portModes: {},
-      outputSplits: [],
-      switchMetadata: { defaultPort: 'default', hasDefault: false, cases: [] },
-      autoCreateDefaultNode: false,
-    } satisfies GraphSwitchEditResult, nodeInstance);
+    callPrivate(
+      component,
+      'applySwitchEditResult',
+      {
+        nodeId: 'switch-1',
+        values: {},
+        portModes: {},
+        outputSplits: [],
+        switchMetadata: { defaultPort: 'default', hasDefault: false, cases: [] },
+        autoCreateDefaultNode: false,
+      } satisfies GraphSwitchEditResult,
+      nodeInstance
+    );
 
     const canvasNode = updatedNodes[0] as {
       data: { ports: { property: string; direction: string; graph?: { handle?: string } }[] };

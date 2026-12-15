@@ -27,10 +27,7 @@ const SWITCH = 'core-flow-switch-Switch';
 /** Adds a Switch node through the manifest-driven palette (no constructors). */
 async function addSwitchNode(page: Page): Promise<void> {
   await page.locator('button.graph-renderer__palette-btn').click();
-  const entry = page
-    .locator('.graph-renderer__palette-item')
-    .filter({ hasText: 'Switch' })
-    .first();
+  const entry = page.locator('.graph-renderer__palette-item').filter({ hasText: 'Switch' }).first();
   await expect(entry).toBeVisible();
   await entry.click();
   await expect(getNodeArticle(page, SWITCH)).toBeVisible({ timeout: 10_000 });
@@ -45,12 +42,8 @@ test.describe('Switch node (core.flow.switch), palette-added', () => {
   test.setTimeout(180_000);
 
   test.beforeEach(async ({ page }) => {
-    await page.route('**/graph/results/__health__', (route) =>
-      route.fulfill({ status: 404, body: '' })
-    );
-    await page.route('**/graph/workflows/**', (route) =>
-      route.fulfill({ status: 404, body: '' })
-    );
+    await page.route('**/graph/results/__health__', (route) => route.fulfill({ status: 404, body: '' }));
+    await page.route('**/graph/workflows/**', (route) => route.fulfill({ status: 404, body: '' }));
     await gotoGraph(page);
     await addSwitchNode(page);
   });
@@ -71,9 +64,7 @@ test.describe('Switch node (core.flow.switch), palette-added', () => {
     expect(inputs).toContain('value');
   });
 
-  test('fresh switch has no default output while hasDefault is false (manifest default)', async ({
-    page,
-  }) => {
+  test('fresh switch has no default output while hasDefault is false (manifest default)', async ({ page }) => {
     // The live `core.flow.switch` manifest declares `hasDefault` with a default
     // of `false`, so a freshly palette-added switch projects no `default`
     // output port (and no case ports until cases are added). The toggle test

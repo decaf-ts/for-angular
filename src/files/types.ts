@@ -15,7 +15,7 @@ export interface AtFileEntry {
   /** Workspace-relative path using `/` as the separator. */
   readonly relative: string;
   /** Whether the entry is a file or a directory. */
-  readonly kind: "file" | "dir";
+  readonly kind: 'file' | 'dir';
 }
 
 /**
@@ -46,7 +46,7 @@ export interface AtFileSearchResult {
  */
 export interface AtFileIgnoreRule {
   /** Matching strategy: literal basename or regular expression. */
-  readonly kind: "exact" | "regex";
+  readonly kind: 'exact' | 'regex';
   /** Literal basename or regular-expression source. */
   readonly pattern: string;
   /** Whether matching is case-sensitive. */
@@ -112,13 +112,13 @@ export interface AtFileSettings {
  * @memberOf module:for-angular.files
  */
 export type AtFileSettingsUpdate =
-  | { readonly field: "enabled"; readonly value: boolean }
-  | { readonly field: "ignoreFiles"; readonly value: AtFileIgnoreRuleInput[] }
+  | { readonly field: 'enabled'; readonly value: boolean }
+  | { readonly field: 'ignoreFiles'; readonly value: AtFileIgnoreRuleInput[] }
   | {
-      readonly field: "workspaceIgnoreFiles";
+      readonly field: 'workspaceIgnoreFiles';
       readonly value: AtFileWorkspaceIgnoreFiles[];
     }
-  | { readonly field: "ignorePastedMentions"; readonly value: boolean };
+  | { readonly field: 'ignorePastedMentions'; readonly value: boolean };
 
 /**
  * @description A picker row for one ranked entry
@@ -139,7 +139,7 @@ export interface AtFileCandidate {
   /** Directory shown as secondary text. */
   readonly description?: string;
   /** Entry type, used to pick an icon. */
-  readonly kind: "file" | "dir";
+  readonly kind: 'file' | 'dir';
 }
 
 /**
@@ -187,4 +187,4 @@ export interface AtFileQuery {
  * @typedef {"global" | "workspace"} AtFileSettingsScope
  * @memberOf module:for-angular.files
  */
-export type AtFileSettingsScope = "global" | "workspace";
+export type AtFileSettingsScope = 'global' | 'workspace';

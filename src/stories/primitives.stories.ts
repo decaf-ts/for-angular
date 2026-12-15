@@ -44,17 +44,13 @@ const TONES: PrimitiveTone[] = ['neutral', 'accent', 'success', 'warning', 'dang
 const meta: Meta<PrimitiveModelComponent> = {
   title: 'Components/Primitives/Model',
   component: PrimitiveModelComponent,
-  ...getStoryMeta(
-    [PrimitiveBadgeComponent, PrimitiveStackComponent],
-    [],
-    {
-      args: {
-        title: 'Story service',
-        subtitle: 'Projected from decoration metadata',
-        tone: 'neutral',
-      },
-    }
-  ),
+  ...getStoryMeta([PrimitiveBadgeComponent, PrimitiveStackComponent], [], {
+    args: {
+      title: 'Story service',
+      subtitle: 'Projected from decoration metadata',
+      tone: 'neutral',
+    },
+  }),
 };
 export default meta;
 type Story = StoryObj<PrimitiveModelComponent>;

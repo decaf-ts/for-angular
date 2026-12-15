@@ -18,17 +18,17 @@
  * @memberOf module:gen-ui
  */
 export const WHEN_OPS = [
-  "eq",
-  "neq",
-  "in",
-  "not-in",
-  "gt",
-  "gte",
-  "lt",
-  "lte",
-  "empty",
-  "not-empty",
-  "checked",
+  'eq',
+  'neq',
+  'in',
+  'not-in',
+  'gt',
+  'gte',
+  'lt',
+  'lte',
+  'empty',
+  'not-empty',
+  'checked',
 ] as const;
 
 /**
@@ -82,7 +82,7 @@ export interface GenuiLayoutHints {
  */
 export interface GenuiComputedFormat {
   locale?: string;
-  style?: "decimal" | "currency" | "percent";
+  style?: 'decimal' | 'currency' | 'percent';
   currency?: string;
   minimumFractionDigits?: number;
   maximumFractionDigits?: number;
@@ -159,13 +159,13 @@ export interface GenuiSpec {
  * @memberOf module:gen-ui
  */
 export interface GenuiText {
-  type: "text";
-  size?: "display" | "h1" | "h2" | "h3" | "body" | "muted" | "caption";
+  type: 'text';
+  size?: 'display' | 'h1' | 'h2' | 'h3' | 'body' | 'muted' | 'caption';
   content: string;
   center?: boolean;
-  tone?: "danger" | "success" | "warning" | "info" | "muted";
+  tone?: 'danger' | 'success' | 'warning' | 'info' | 'muted';
   mono?: boolean;
-  align?: "left" | "center" | "right";
+  align?: 'left' | 'center' | 'right';
 }
 
 /**
@@ -180,7 +180,7 @@ export interface GenuiText {
  * @memberOf module:gen-ui
  */
 export interface GenuiEditor {
-  type: "editor";
+  type: 'editor';
   id: string;
   value: string;
   label?: string;
@@ -211,7 +211,7 @@ export interface GenuiEntityMetadata {
 export interface GenuiEntityAction {
   label: string;
   action: string;
-  tone?: "primary" | "danger" | "success" | "ghost";
+  tone?: 'primary' | 'danger' | 'success' | 'ghost';
 }
 
 /**
@@ -229,7 +229,7 @@ export interface GenuiEntityAction {
  * @memberOf module:gen-ui
  */
 export interface GenuiEntityCard {
-  type: "entity-card";
+  type: 'entity-card';
   name: string;
   image?: string;
   imageAlt?: string;
@@ -251,23 +251,23 @@ export interface GenuiEntityCard {
  * @memberOf module:gen-ui
  */
 export interface GenuiPopover {
-  type: "popover";
+  type: 'popover';
   label: string;
   content: string;
-  trigger?: "click" | "hover";
+  trigger?: 'click' | 'hover';
   placement?:
-    | "top"
-    | "top-start"
-    | "top-end"
-    | "right"
-    | "right-start"
-    | "right-end"
-    | "bottom"
-    | "bottom-start"
-    | "bottom-end"
-    | "left"
-    | "left-start"
-    | "left-end";
+    | 'top'
+    | 'top-start'
+    | 'top-end'
+    | 'right'
+    | 'right-start'
+    | 'right-end'
+    | 'bottom'
+    | 'bottom-start'
+    | 'bottom-end'
+    | 'left'
+    | 'left-start'
+    | 'left-end';
 }
 
 /**
@@ -283,9 +283,9 @@ export interface GenuiPopover {
  * @memberOf module:gen-ui
  */
 export interface GenuiButton {
-  type: "button";
+  type: 'button';
   label: string;
-  tone?: "primary" | "danger" | "success" | "ghost";
+  tone?: 'primary' | 'danger' | 'success' | 'ghost';
   full?: boolean;
   small?: boolean;
   icon?: string;
@@ -306,11 +306,11 @@ export interface GenuiButton {
  * @memberOf module:gen-ui
  */
 export interface GenuiInput {
-  type: "input";
+  type: 'input';
   label?: string;
   placeholder?: string;
   value?: string;
-  inputType?: "text" | "email" | "password" | "color" | "number";
+  inputType?: 'text' | 'email' | 'password' | 'color' | 'number';
   action?: string;
   id?: string;
 }
@@ -327,7 +327,7 @@ export interface GenuiInput {
  * @memberOf module:gen-ui
  */
 export interface GenuiSelect {
-  type: "select";
+  type: 'select';
   label?: string;
   options: string[];
   action?: string;
@@ -348,9 +348,9 @@ export interface GenuiSelect {
  * @memberOf module:gen-ui
  */
 export interface GenuiDatePicker {
-  type: "date-picker";
+  type: 'date-picker';
   label?: string;
-  mode?: "single" | "range";
+  mode?: 'single' | 'range';
   value?: string;
   min?: string;
   max?: string;
@@ -369,7 +369,7 @@ export interface GenuiDatePicker {
  * @memberOf module:gen-ui
  */
 export interface GenuiSegmentedControl {
-  type: "segmented-control";
+  type: 'segmented-control';
   label?: string;
   options: string[];
   value?: string;
@@ -388,7 +388,7 @@ export interface GenuiSegmentedControl {
  * @memberOf module:gen-ui
  */
 export interface GenuiCheckbox {
-  type: "checkbox";
+  type: 'checkbox';
   label: string;
   checked?: boolean;
   action?: string;
@@ -404,7 +404,7 @@ export interface GenuiCheckbox {
  * @memberOf module:gen-ui
  */
 export interface GenuiLink {
-  type: "link";
+  type: 'link';
   label: string;
   href?: string;
 }
@@ -419,7 +419,7 @@ export interface GenuiLink {
  * @memberOf module:gen-ui
  */
 export interface GenuiImage {
-  type: "image";
+  type: 'image';
   src: string;
   alt?: string;
   caption?: string;
@@ -448,7 +448,7 @@ export interface GenuiImageGroupItem {
  * @memberOf module:gen-ui
  */
 export interface GenuiImageGroup {
-  type: "image-group";
+  type: 'image-group';
   items: GenuiImageGroupItem[];
   title?: string;
 }
@@ -506,10 +506,10 @@ export interface GenuiChoiceItem {
  * @memberOf module:gen-ui
  */
 export interface GenuiChoices {
-  type: "choices";
+  type: 'choices';
   title?: string;
   prompt?: string;
-  mode?: "single" | "multi";
+  mode?: 'single' | 'multi';
   items: GenuiChoiceItem[];
   submit?: string;
   action?: string;
@@ -531,11 +531,11 @@ export interface GenuiChoices {
  * @memberOf module:gen-ui
  */
 export interface GenuiCompare {
-  type: "compare";
+  type: 'compare';
   title?: string;
   before: GenuiComparePanel;
   after: GenuiComparePanel;
-  mode?: "side" | "stack" | "slider";
+  mode?: 'side' | 'stack' | 'slider';
   height?: number;
 }
 
@@ -550,7 +550,7 @@ export interface GenuiCompare {
  * @memberOf module:gen-ui
  */
 export interface GenuiCarousel {
-  type: "carousel";
+  type: 'carousel';
   items: GenuiNode[];
   title?: string;
   itemWidth?: number;
@@ -567,7 +567,7 @@ export interface GenuiCarousel {
  * @memberOf module:gen-ui
  */
 export interface GenuiAudio {
-  type: "audio";
+  type: 'audio';
   src: string;
   alt?: string;
   loop?: boolean;
@@ -586,13 +586,13 @@ export interface GenuiAudio {
  * @memberOf module:gen-ui
  */
 export interface GenuiVideo {
-  type: "video";
+  type: 'video';
   src: string;
   alt?: string;
   poster?: string;
   loop?: boolean;
   muted?: boolean;
-  aspectRatio?: "16:9" | "4:3" | "1:1" | "9:16";
+  aspectRatio?: '16:9' | '4:3' | '1:1' | '9:16';
 }
 
 /**
@@ -605,9 +605,9 @@ export interface GenuiVideo {
  * @memberOf module:gen-ui
  */
 export interface GenuiBadge {
-  type: "badge";
+  type: 'badge';
   label: string;
-  tone?: "success" | "warn" | "danger" | "accent";
+  tone?: 'success' | 'warn' | 'danger' | 'accent';
   icon?: string;
 }
 
@@ -625,14 +625,14 @@ export interface GenuiBadge {
  * @memberOf module:gen-ui
  */
 export interface GenuiHero {
-  type: "hero";
+  type: 'hero';
   title: string;
   subtitle?: string;
   value?: string;
   label?: string;
   delta?: string;
   spark?: number[];
-  tone?: "accent" | "success" | "warning" | "danger";
+  tone?: 'accent' | 'success' | 'warning' | 'danger';
 }
 
 /**
@@ -647,12 +647,12 @@ export interface GenuiHero {
  * @memberOf module:gen-ui
  */
 export interface GenuiStat {
-  type: "stat";
+  type: 'stat';
   label: string;
   value: string;
   delta?: string;
   spark?: number[];
-  size?: "hero";
+  size?: 'hero';
 }
 
 /**
@@ -667,11 +667,11 @@ export interface GenuiStat {
  * @memberOf module:gen-ui
  */
 export interface GenuiProgress {
-  type: "progress";
+  type: 'progress';
   value: number;
   label?: string;
   valueLabel?: string;
-  variant?: "bar" | "ring";
+  variant?: 'bar' | 'ring';
   target?: number;
 }
 
@@ -683,7 +683,7 @@ export interface GenuiProgress {
  * @memberOf module:gen-ui
  */
 export interface GenuiDivider {
-  type: "divider";
+  type: 'divider';
   label?: string;
 }
 
@@ -696,7 +696,7 @@ export interface GenuiDivider {
  * @memberOf module:gen-ui
  */
 export interface GenuiAvatar {
-  type: "avatar";
+  type: 'avatar';
   name: string;
   color?: string;
 }
@@ -708,7 +708,7 @@ export interface GenuiAvatar {
  * @memberOf module:gen-ui
  */
 export interface GenuiSpacer {
-  type: "spacer";
+  type: 'spacer';
 }
 
 /**
@@ -721,8 +721,8 @@ export interface GenuiSpacer {
  * @memberOf module:gen-ui
  */
 export interface GenuiArrow {
-  type: "arrow";
-  dir?: "down" | "right";
+  type: 'arrow';
+  dir?: 'down' | 'right';
   length?: number;
   label?: string;
 }
@@ -739,10 +739,10 @@ export interface GenuiArrow {
  * @memberOf module:gen-ui
  */
 export interface GenuiIcon {
-  type: "icon";
+  type: 'icon';
   name: string;
   label?: string;
-  tone?: "default" | "muted" | "info" | "success" | "warning" | "danger";
+  tone?: 'default' | 'muted' | 'info' | 'success' | 'warning' | 'danger';
   size?: number;
   tile?: boolean;
 }
@@ -760,7 +760,7 @@ export type GenuiBlockCell =
   | {
       text: string;
       color?: string;
-      tone?: "accent" | "success" | "warning" | "danger" | "muted";
+      tone?: 'accent' | 'success' | 'warning' | 'danger' | 'muted';
       sub?: string;
     };
 
@@ -777,7 +777,7 @@ export interface GenuiBlocksRow {
   label?: string;
   cells: GenuiBlockCell[];
   color?: string;
-  variant?: "fill" | "outline" | "plain";
+  variant?: 'fill' | 'outline' | 'plain';
 }
 
 /**
@@ -791,7 +791,7 @@ export interface GenuiBlocksRow {
  * @memberOf module:gen-ui
  */
 export interface GenuiBlocks {
-  type: "blocks";
+  type: 'blocks';
   rows: GenuiBlocksRow[];
   columns?: number;
   caption?: string;
@@ -809,11 +809,11 @@ export interface GenuiBlocks {
  * @memberOf module:gen-ui
  */
 export interface GenuiRow {
-  type: "row";
+  type: 'row';
   items: GenuiNode[];
   wrap?: boolean;
   spacer?: boolean;
-  justify?: "start" | "center" | "end" | "between";
+  justify?: 'start' | 'center' | 'end' | 'between';
 }
 
 /**
@@ -826,7 +826,7 @@ export interface GenuiRow {
  * @memberOf module:gen-ui
  */
 export interface GenuiCol {
-  type: "col";
+  type: 'col';
   items: GenuiNode[];
   gap?: number;
   width?: number;
@@ -841,7 +841,7 @@ export interface GenuiCol {
  * @memberOf module:gen-ui
  */
 export interface GenuiGrid {
-  type: "grid";
+  type: 'grid';
   cols: number;
   items: GenuiNode[];
 }
@@ -859,10 +859,10 @@ export interface GenuiGrid {
  * @memberOf module:gen-ui
  */
 export interface GenuiCard {
-  type: "card";
+  type: 'card';
   title?: string;
   eyebrow?: string;
-  tone?: "info" | "success" | "warning" | "danger";
+  tone?: 'info' | 'success' | 'warning' | 'danger';
   accent?: string;
   flat?: boolean;
   items: GenuiNode[];
@@ -877,7 +877,7 @@ export interface GenuiCard {
  * @memberOf module:gen-ui
  */
 export interface GenuiList {
-  type: "list";
+  type: 'list';
   filter?: string;
   items: (string | { title: string; desc?: string } | GenuiNode)[];
 }
@@ -887,16 +887,7 @@ export interface GenuiList {
  * @typedef {string} TableCellType
  * @memberOf module:gen-ui
  */
-export type TableCellType =
-  | "text"
-  | "num"
-  | "delta"
-  | "bar"
-  | "badge"
-  | "spark"
-  | "ring"
-  | "index"
-  | "group";
+export type TableCellType = 'text' | 'num' | 'delta' | 'bar' | 'badge' | 'spark' | 'ring' | 'index' | 'group';
 
 /**
  * @description A table cell value
@@ -904,11 +895,7 @@ export type TableCellType =
  * @typedef {string|number|GenuiComputedRef|GenuiComputedCell} GenuiTableCell
  * @memberOf module:gen-ui
  */
-export type GenuiTableCell =
-  | string
-  | number
-  | GenuiComputedRef
-  | GenuiComputedCell;
+export type GenuiTableCell = string | number | GenuiComputedRef | GenuiComputedCell;
 
 /**
  * @description Data table with typed columns and optional detail rows
@@ -927,7 +914,7 @@ export type GenuiTableCell =
  * @memberOf module:gen-ui
  */
 export interface GenuiTable {
-  type: "table";
+  type: 'table';
   columns: string[];
   rows: GenuiTableCell[][];
   types?: TableCellType[];
@@ -982,8 +969,8 @@ export interface GenuiChartSeries {
  * @memberOf module:gen-ui
  */
 export interface GenuiChart {
-  type: "chart";
-  kind?: "bars" | "line" | "donut";
+  type: 'chart';
+  kind?: 'bars' | 'line' | 'donut';
   data: GenuiChartDatum[];
   series?: GenuiChartSeries[];
   horizontal?: boolean;
@@ -1012,7 +999,7 @@ export interface GenuiTab {
  * @memberOf module:gen-ui
  */
 export interface GenuiTabs {
-  type: "tabs";
+  type: 'tabs';
   tabs: GenuiTab[];
 }
 
@@ -1031,7 +1018,7 @@ export interface GenuiPlotSeries {
   expr: string;
   label?: string;
   color?: string;
-  kind?: "line" | "area" | "scatter";
+  kind?: 'line' | 'area' | 'scatter';
   params?: {
     name: string;
     value: number;
@@ -1057,7 +1044,7 @@ export interface GenuiPlotSeries {
  * @memberOf module:gen-ui
  */
 export interface GenuiPlot {
-  type: "plot";
+  type: 'plot';
   series: GenuiPlotSeries[];
   xMin?: number;
   xMax?: number;
@@ -1076,8 +1063,8 @@ export interface GenuiPlot {
  * @memberOf module:gen-ui
  */
 export interface GenuiCallout {
-  type: "callout";
-  tone?: "info" | "success" | "warning" | "error";
+  type: 'callout';
+  tone?: 'info' | 'success' | 'warning' | 'error';
   title?: string;
   content: string;
 }
@@ -1103,7 +1090,7 @@ export interface GenuiStep {
  * @memberOf module:gen-ui
  */
 export interface GenuiSteps {
-  type: "steps";
+  type: 'steps';
   current?: number;
   steps: GenuiStep[];
 }
@@ -1116,7 +1103,7 @@ export interface GenuiSteps {
  * @memberOf module:gen-ui
  */
 export interface GenuiKeyValue {
-  type: "keyvalue";
+  type: 'keyvalue';
   pairs: { key: string; value: string }[];
 }
 
@@ -1129,7 +1116,7 @@ export interface GenuiKeyValue {
  * @memberOf module:gen-ui
  */
 export interface GenuiDiff {
-  type: "diff";
+  type: 'diff';
   diffs: { path: string; oldText: string | null; newText: string }[];
 }
 
@@ -1141,7 +1128,7 @@ export interface GenuiDiff {
  * @memberOf module:gen-ui
  */
 export interface GenuiJson {
-  type: "json";
+  type: 'json';
   value: unknown;
 }
 
@@ -1154,7 +1141,7 @@ export interface GenuiJson {
  * @memberOf module:gen-ui
  */
 export interface GenuiCode {
-  type: "code";
+  type: 'code';
   lang?: string;
   code: string;
 }
@@ -1173,7 +1160,7 @@ export interface GenuiCode {
  * @memberOf module:gen-ui
  */
 export interface GenuiRadio {
-  type: "radio";
+  type: 'radio';
   label?: string;
   options: string[];
   selected?: number;
@@ -1194,7 +1181,7 @@ export interface GenuiRadio {
  * @memberOf module:gen-ui
  */
 export interface GenuiSubmit {
-  type: "submit";
+  type: 'submit';
   label: string;
   action?: string;
   resetAction?: string;
@@ -1211,7 +1198,7 @@ export interface GenuiSubmit {
  * @memberOf module:gen-ui
  */
 export interface GenuiSwitch {
-  type: "switch";
+  type: 'switch';
   label: string;
   checked?: boolean;
   action?: string;
@@ -1231,7 +1218,7 @@ export interface GenuiSwitch {
  * @memberOf module:gen-ui
  */
 export interface GenuiSlider {
-  type: "slider";
+  type: 'slider';
   label?: string;
   min?: number;
   max?: number;
@@ -1254,7 +1241,7 @@ export interface GenuiSlider {
  * @memberOf module:gen-ui
  */
 export interface GenuiTextarea {
-  type: "textarea";
+  type: 'textarea';
   label?: string;
   placeholder?: string;
   rows?: number;
@@ -1283,7 +1270,7 @@ export interface GenuiAccordionItem {
  * @memberOf module:gen-ui
  */
 export interface GenuiAccordion {
-  type: "accordion";
+  type: 'accordion';
   items: GenuiAccordionItem[];
 }
 
@@ -1298,7 +1285,7 @@ export interface GenuiAccordion {
  * @memberOf module:gen-ui
  */
 export interface GenuiCopy {
-  type: "copy";
+  type: 'copy';
   label?: string;
   text: string;
   expandable?: boolean;
@@ -1315,7 +1302,7 @@ export interface GenuiCopy {
  * @memberOf module:gen-ui
  */
 export interface GenuiSvg {
-  type: "svg";
+  type: 'svg';
   code: string;
   title?: string;
   height?: number;
@@ -1334,7 +1321,7 @@ export interface GenuiSvg {
  * @memberOf module:gen-ui
  */
 export interface GenuiVisual {
-  type: "visual";
+  type: 'visual';
   html: string;
   title?: string;
 }
@@ -1348,7 +1335,7 @@ export interface GenuiVisual {
  * @memberOf module:gen-ui
  */
 export interface GenuiMermaid {
-  type: "mermaid";
+  type: 'mermaid';
   code: string;
 }
 
@@ -1364,7 +1351,7 @@ export interface GenuiMermaid {
  * @memberOf module:gen-ui
  */
 export interface GenuiMesh {
-  shape: "box" | "sphere" | "cone" | "cylinder" | "torus";
+  shape: 'box' | 'sphere' | 'cone' | 'cylinder' | 'torus';
   color?: string;
   position?: [number, number, number];
   rotation?: [number, number, number];
@@ -1383,7 +1370,7 @@ export interface GenuiMesh {
  * @memberOf module:gen-ui
  */
 export interface GenuiScene3D {
-  type: "scene3d";
+  type: 'scene3d';
   title?: string;
   meshes: GenuiMesh[];
   ambient?: number;
@@ -1412,7 +1399,7 @@ export interface GenuiTimelineItem {
  * @memberOf module:gen-ui
  */
 export interface GenuiTimeline {
-  type: "timeline";
+  type: 'timeline';
   items: GenuiTimelineItem[];
 }
 
@@ -1426,7 +1413,7 @@ export interface GenuiTimeline {
  */
 export interface GenuiFileTreeNode {
   name: string;
-  type?: "file" | "dir";
+  type?: 'file' | 'dir';
   children?: GenuiFileTreeNode[];
 }
 
@@ -1438,7 +1425,7 @@ export interface GenuiFileTreeNode {
  * @memberOf module:gen-ui
  */
 export interface GenuiFileTree {
-  type: "file-tree";
+  type: 'file-tree';
   items: GenuiFileTreeNode[];
 }
 
@@ -1450,7 +1437,7 @@ export interface GenuiFileTree {
  * @memberOf module:gen-ui
  */
 export interface GenuiBreadcrumb {
-  type: "breadcrumb";
+  type: 'breadcrumb';
   items: string[];
 }
 
@@ -1480,7 +1467,7 @@ export interface GenuiQuizOption {
  * @memberOf module:gen-ui
  */
 export interface GenuiQuiz {
-  type: "quiz";
+  type: 'quiz';
   question: string;
   options: GenuiQuizOption[];
   explanation?: string;
@@ -1509,14 +1496,7 @@ export interface GenuiDiagramNode {
   label: string;
   sub?: string;
   description?: string;
-  type?:
-    | "focal"
-    | "backend"
-    | "store"
-    | "external"
-    | "input"
-    | "optional"
-    | "security";
+  type?: 'focal' | 'backend' | 'store' | 'external' | 'input' | 'optional' | 'security';
   x?: number;
   y?: number;
   w?: number;
@@ -1538,8 +1518,8 @@ export interface GenuiDiagramEdge {
   from: string;
   to: string;
   label?: string;
-  kind?: "solid" | "dashed" | "accent" | "link";
-  route?: "auto" | "orthogonal" | "straight";
+  kind?: 'solid' | 'dashed' | 'accent' | 'link';
+  route?: 'auto' | 'orthogonal' | 'straight';
 }
 
 /**
@@ -1558,13 +1538,13 @@ export interface GenuiDiagramEdge {
  */
 export interface GenuiDiagramTheme {
   paper?: string;
-  "paper-2"?: string;
+  'paper-2'?: string;
   ink?: string;
   muted?: string;
   soft?: string;
   rule?: string;
   accent?: string;
-  "accent-tint"?: string;
+  'accent-tint'?: string;
   link?: string;
 }
 
@@ -1601,10 +1581,10 @@ export interface GenuiDiagramZone {
  * @memberOf module:gen-ui
  */
 export interface GenuiDiagram {
-  type: "diagram";
+  type: 'diagram';
   id?: string;
   kind?: string;
-  variant?: "light" | "dark" | "editorial";
+  variant?: 'light' | 'dark' | 'editorial';
   title?: string;
   nodes: GenuiDiagramNode[];
   edges?: GenuiDiagramEdge[];
@@ -1628,7 +1608,7 @@ export interface GenuiDiagram {
  * @memberOf module:gen-ui
  */
 export interface GenuiEChart {
-  type: "echart";
+  type: 'echart';
   title?: string;
   height?: number;
   preset?: string;
@@ -1684,7 +1664,7 @@ export interface GenuiMapRoute {
  * @memberOf module:gen-ui
  */
 export interface GenuiMap {
-  type: "map";
+  type: 'map';
   title?: string;
   id?: string;
   locations: GenuiMapLocation[];
@@ -1703,7 +1683,7 @@ export interface GenuiMap {
  * @typedef {("week"|"timeline")} GenuiScheduleView
  * @memberOf module:gen-ui
  */
-export type GenuiScheduleView = "week" | "timeline";
+export type GenuiScheduleView = 'week' | 'timeline';
 
 /**
  * @description Semantic tone shared by schedule/gantt events and blocks cells
@@ -1712,7 +1692,7 @@ export type GenuiScheduleView = "week" | "timeline";
  * @typedef {("accent"|"success"|"warning"|"danger"|"muted")} GenuiBlockTone
  * @memberOf module:gen-ui
  */
-export type GenuiBlockTone = "accent" | "success" | "warning" | "danger" | "muted";
+export type GenuiBlockTone = 'accent' | 'success' | 'warning' | 'danger' | 'muted';
 
 /**
  * @description Feed layout used by a {@link GenuiLinkedInPost} preview
@@ -1721,7 +1701,7 @@ export type GenuiBlockTone = "accent" | "success" | "warning" | "danger" | "mute
  * @typedef {("desktop"|"mobile")} GenuiLinkedInDevice
  * @memberOf module:gen-ui
  */
-export type GenuiLinkedInDevice = "desktop" | "mobile";
+export type GenuiLinkedInDevice = 'desktop' | 'mobile';
 
 /**
  * @description Author shown in an `x-post` or `linkedin-post` preview
@@ -1784,7 +1764,7 @@ export interface GenuiXPostItem {
  * @memberOf module:gen-ui
  */
 export interface GenuiXPost {
-  type: "x-post";
+  type: 'x-post';
   author: GenuiSocialAuthor;
   posts: GenuiXPostItem[];
   timestamp?: string;
@@ -1806,7 +1786,7 @@ export interface GenuiXPost {
  * @memberOf module:gen-ui
  */
 export interface GenuiLinkedInPost {
-  type: "linkedin-post";
+  type: 'linkedin-post';
   author: GenuiSocialAuthor;
   text: string;
   images?: string[];
@@ -1882,7 +1862,7 @@ export type GenuiScheduleRow = GenuiScheduleEvent | GenuiScheduleGroup;
  * @memberOf module:gen-ui
  */
 export interface GenuiSchedule {
-  type: "schedule";
+  type: 'schedule';
   title?: string;
   view?: GenuiScheduleView;
   axis: GenuiScheduleRange;
@@ -1952,7 +1932,7 @@ export type GenuiGanttRow = GenuiGanttEvent | GenuiGanttGroup;
  * @memberOf module:gen-ui
  */
 export interface GenuiGantt {
-  type: "gantt";
+  type: 'gantt';
   title?: string;
   axis?: GenuiScheduleRange;
   now?: string;

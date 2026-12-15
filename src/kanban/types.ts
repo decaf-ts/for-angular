@@ -1,12 +1,6 @@
 /** @description Why a requested card move was refused. @category Kanban */
 export type KanbanMoveRejectionReason =
-  | 'cancelled'
-  | 'disabled'
-  | 'invalid-index'
-  | 'readonly'
-  | 'unchanged'
-  | 'unknown-column'
-  | 'wip-limit';
+  'cancelled' | 'disabled' | 'invalid-index' | 'readonly' | 'unchanged' | 'unknown-column' | 'wip-limit';
 
 /** @description Callback a host can use to retry a failed board load. @category Kanban */
 export type KanbanRetryHandler = () => void;

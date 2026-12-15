@@ -38,7 +38,11 @@ function keydown(target: EventTarget, init: KeyboardEventInit): KeyboardEvent {
 
 function expectSlotRendered(root: HTMLElement, classes: string): void {
   const tokens = classes.split(/\s+/).filter(Boolean);
-  expect(Array.from(root.querySelectorAll<HTMLElement>('*')).some((el) => tokens.every((token) => el.classList.contains(token)))).toBe(true);
+  expect(
+    Array.from(root.querySelectorAll<HTMLElement>('*')).some((el) =>
+      tokens.every((token) => el.classList.contains(token))
+    )
+  ).toBe(true);
 }
 
 function compiledRule(className: string): string {
@@ -61,18 +65,31 @@ describe('DcfChatSuggestionDialogComponent', () => {
     darkMode = signal(false);
     TestBed.configureTestingModule({
       imports: [DcfChatSuggestionDialogComponent, TranslateModule.forRoot()],
-      providers: [{
-        provide: NgxMediaService,
-        useValue: {
-          isDarkModeSignal: darkMode,
-          toggleClass: (elementRef: ElementRef<HTMLElement>, className: string, enabled: boolean) => elementRef.nativeElement.classList.toggle(className, enabled),
+      providers: [
+        {
+          provide: NgxMediaService,
+          useValue: {
+            isDarkModeSignal: darkMode,
+            toggleClass: (elementRef: ElementRef<HTMLElement>, className: string, enabled: boolean) =>
+              elementRef.nativeElement.classList.toggle(className, enabled),
+          },
         },
-      }],
+      ],
     });
     const translate = TestBed.inject(TranslateService);
-    translate.setTranslation('en', { component: { agent: { suggestion_dialog: {
-      title: 'Suggested change', description: 'Review the AI-generated suggestion before applying it.', close: 'Close', ignore: 'Ignore', apply: 'Apply',
-    } } } });
+    translate.setTranslation('en', {
+      component: {
+        agent: {
+          suggestion_dialog: {
+            title: 'Suggested change',
+            description: 'Review the AI-generated suggestion before applying it.',
+            close: 'Close',
+            ignore: 'Ignore',
+            apply: 'Apply',
+          },
+        },
+      },
+    });
     translate.setDefaultLang('en');
     translate.use('en');
   });
@@ -100,17 +117,30 @@ describe('DcfChatSuggestionDialogComponent', () => {
     expect(titleId).toBe(fixture.componentInstance.titleId);
     expect(descriptionId).toBe(fixture.componentInstance.descriptionId);
     expect(element(fixture).querySelector(`#${titleId}`)?.textContent).toContain('Suggested change');
-    expect(element(fixture).querySelector(`#${descriptionId}`)?.textContent).toContain('Review the AI-generated suggestion');
-    expect(element(fixture).querySelector('.dcf-chat-suggestion-dialog__suggestion')?.textContent).toContain('Rename the chat to Q4 review');
+    expect(element(fixture).querySelector(`#${descriptionId}`)?.textContent).toContain(
+      'Review the AI-generated suggestion'
+    );
+    expect(element(fixture).querySelector('.dcf-chat-suggestion-dialog__suggestion')?.textContent).toContain(
+      'Rename the chat to Q4 review'
+    );
     expect(buttonOf(fixture, 'apply').textContent).toContain('Apply');
     expect(buttonOf(fixture, 'ignore').textContent).toContain('Ignore');
     expect(document.activeElement).toBe(panel);
   });
 
   it('uses a custom title and description', () => {
-    const fixture = mount({ open: true, suggestion: 'Rewrite', title: 'Rewrite title?', description: 'This will update the conversation title.' });
-    expect(element(fixture).querySelector('.dcf-chat-suggestion-dialog__title')?.textContent).toContain('Rewrite title?');
-    expect(element(fixture).querySelector('.dcf-chat-suggestion-dialog__description')?.textContent).toContain('This will update the conversation title.');
+    const fixture = mount({
+      open: true,
+      suggestion: 'Rewrite',
+      title: 'Rewrite title?',
+      description: 'This will update the conversation title.',
+    });
+    expect(element(fixture).querySelector('.dcf-chat-suggestion-dialog__title')?.textContent).toContain(
+      'Rewrite title?'
+    );
+    expect(element(fixture).querySelector('.dcf-chat-suggestion-dialog__description')?.textContent).toContain(
+      'This will update the conversation title.'
+    );
   });
 
   it('emits the suggestion when applied', () => {
@@ -136,7 +166,9 @@ describe('DcfChatSuggestionDialogComponent', () => {
     fixture.componentInstance.ignore.subscribe(() => ignored++);
     buttonOf(fixture, 'ignore').click();
     buttonOf(fixture, 'close').click();
-    element(fixture).querySelector('[data-role="overlay"]')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    element(fixture)
+      .querySelector('[data-role="overlay"]')!
+      .dispatchEvent(new MouseEvent('click', { bubbles: true }));
     expect(ignored).toBe(3);
   });
 
@@ -209,7 +241,18 @@ describe('DcfChatSuggestionDialogComponent', () => {
 
   it('exposes the upstream inputs and outputs and the IDecafComponent members as signals', () => {
     const component = mount().componentInstance;
-    for (const member of ['open', 'suggestion', 'title', 'description', 'className', 'uid', 'locale', 'refreshing', 'enableDarkMode']) expect(isSignal(component[member as keyof typeof component])).toBe(true);
+    for (const member of [
+      'open',
+      'suggestion',
+      'title',
+      'description',
+      'className',
+      'uid',
+      'locale',
+      'refreshing',
+      'enableDarkMode',
+    ])
+      expect(isSignal(component[member as keyof typeof component])).toBe(true);
     expect(typeof component.apply.subscribe).toBe('function');
     expect(typeof component.ignore.subscribe).toBe('function');
     expect(isSignal(component.elementClass)).toBe(true);
@@ -225,7 +268,19 @@ describe('DcfChatSuggestionDialogComponent', () => {
 
   it('renders every theme slot and every union key with its fallback', () => {
     const fixture = mount({ open: true, suggestion: 'Suggested content' });
-    for (const slot of ['root', 'panel', 'header', 'title', 'closeButton', 'description', 'suggestion', 'actions', 'secondaryAction', 'primaryAction', 'primaryActionDisabled'] as const) {
+    for (const slot of [
+      'root',
+      'panel',
+      'header',
+      'title',
+      'closeButton',
+      'description',
+      'suggestion',
+      'actions',
+      'secondaryAction',
+      'primaryAction',
+      'primaryActionDisabled',
+    ] as const) {
       if (slot === 'primaryActionDisabled') fixture.componentRef.setInput('suggestion', ' ');
       else fixture.componentRef.setInput('suggestion', 'Suggested content');
       fixture.detectChanges();
@@ -273,12 +328,18 @@ describe('DcfChatSuggestionDialogComponent', () => {
     const fixture = mount({ open: true, suggestion: 'A suggestion' });
     expect(panelOf(fixture).getAttribute('aria-labelledby')).toBe(fixture.componentInstance.titleId);
     expect(panelOf(fixture).getAttribute('aria-describedby')).toBe(fixture.componentInstance.descriptionId);
-    expect(element(fixture).querySelector(`#${fixture.componentInstance.titleId}`)?.textContent).toContain('Suggested change');
+    expect(element(fixture).querySelector(`#${fixture.componentInstance.titleId}`)?.textContent).toContain(
+      'Suggested change'
+    );
     fixture.componentRef.setInput('title', 'Custom title');
     fixture.componentRef.setInput('description', 'Custom explanation');
     fixture.detectChanges();
-    expect(element(fixture).querySelector(`#${fixture.componentInstance.titleId}`)?.textContent).toContain('Custom title');
-    expect(element(fixture).querySelector(`#${fixture.componentInstance.descriptionId}`)?.textContent).toContain('Custom explanation');
+    expect(element(fixture).querySelector(`#${fixture.componentInstance.titleId}`)?.textContent).toContain(
+      'Custom title'
+    );
+    expect(element(fixture).querySelector(`#${fixture.componentInstance.descriptionId}`)?.textContent).toContain(
+      'Custom explanation'
+    );
     expect(buttonOf(fixture, 'close').getAttribute('aria-label')).toBe('Close');
   });
 

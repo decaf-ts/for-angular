@@ -28,7 +28,7 @@ const isReportMode = process.env['UI_REPORT_MODE'] === 'true';
 if (isReportMode && process.env['DECAF__I18N__ENABLED'] !== 'false') {
   throw new Error(
     'UI_REPORT_MODE=true requires the app to have booted with i18n disabled ' +
-      '(DECAF__I18N__ENABLED=false) -- set it on the npm script that runs this test.',
+      '(DECAF__I18N__ENABLED=false) -- set it on the npm script that runs this test.'
   );
 }
 
@@ -178,10 +178,8 @@ async function closeMenu(page: Page): Promise<void> {
       return;
     }
 
-    const visiblyOpen = () =>
-      menu.classList.contains('show-menu') && getComputedStyle(menu).display !== 'none';
-    const isOpen = async () =>
-      (typeof menu.isOpen === 'function' ? await menu.isOpen() : false) || visiblyOpen();
+    const visiblyOpen = () => menu.classList.contains('show-menu') && getComputedStyle(menu).display !== 'none';
+    const isOpen = async () => (typeof menu.isOpen === 'function' ? await menu.isOpen() : false) || visiblyOpen();
 
     let closedStreak = 0;
     for (let attempt = 0; attempt < 100; attempt += 1) {
@@ -308,17 +306,12 @@ const SCENARIOS: PageScenario[] = [
   },
   {
     id: 'feature-flags-evaluation-not-ready',
-    description:
-      'Feature Flags -- evaluation details card with unknown-flag default and PROVIDER_NOT_READY paths',
+    description: 'Feature Flags -- evaluation details card with unknown-flag default and PROVIDER_NOT_READY paths',
     setup: async (page) => {
       await openPage(page);
       await page.locator('[data-testid="ff-section-evaluation"]').scrollIntoViewIfNeeded();
-      await expect(page.locator('[data-testid="ff-eval-not-ready"]')).toContainText(
-        'PROVIDER_NOT_READY'
-      );
-      await expect(page.locator('[data-testid="ff-eval-unknown"]')).toContainText(
-        'FLAG_NOT_FOUND'
-      );
+      await expect(page.locator('[data-testid="ff-eval-not-ready"]')).toContainText('PROVIDER_NOT_READY');
+      await expect(page.locator('[data-testid="ff-eval-unknown"]')).toContainText('FLAG_NOT_FOUND');
     },
   },
 ];
@@ -336,9 +329,7 @@ interface ScreenshotRecord {
 // the mandated translation keys, keeps only the innermost match per key, and
 // annotates it with a sequential number badge + outline. Returns the
 // number-to-key pairs so mapping.json does not re-derive numbering.
-async function applyReportOverlay(
-  page: Page,
-): Promise<Array<{ number: number; key: string }>> {
+async function applyReportOverlay(page: Page): Promise<Array<{ number: number; key: string }>> {
   return page.evaluate((keys) => {
     const keySet = new Set(keys as string[]);
     const all = Array.from(document.querySelectorAll('*'));
@@ -352,9 +343,7 @@ async function applyReportOverlay(
     });
     // Keep only the innermost element for each key (no descendant also matches),
     // so a wrapping container is not double-counted for the same key.
-    const innermost = matches.filter(
-      (el) => !matches.some((other) => other !== el && el.contains(other)),
-    );
+    const innermost = matches.filter((el) => !matches.some((other) => other !== el && el.contains(other)));
 
     for (let index = 0; index < innermost.length; index += 1) {
       const el = innermost[index];
@@ -447,19 +436,17 @@ test.describe('UI i18n screenshots -- feature-flags', () => {
     const expected = SCENARIOS.length * VIEWPORTS.length;
     if (byMode.length !== expected) {
       throw new Error(
-        `UI i18n screenshot test expected ${expected} records for mode ${isReportMode ? 'report' : 'normal'} but produced ${byMode.length}`,
+        `UI i18n screenshot test expected ${expected} records for mode ${isReportMode ? 'report' : 'normal'} but produced ${byMode.length}`
       );
     }
 
     const missing = SCENARIOS.flatMap((s) =>
-      VIEWPORTS.filter(
-        (v) => !byMode.some((r) => r.id === s.id && r.viewport === v.name),
-      ).map((v) => `${s.id}[${v.name}]`),
+      VIEWPORTS.filter((v) => !byMode.some((r) => r.id === s.id && r.viewport === v.name)).map(
+        (v) => `${s.id}[${v.name}]`
+      )
     );
     if (missing.length > 0) {
-      throw new Error(
-        `UI i18n screenshot test did not cover: ${missing.join(', ')}`,
-      );
+      throw new Error(`UI i18n screenshot test did not cover: ${missing.join(', ')}`);
     }
 
     const mode = isReportMode ? 'report' : 'normal';

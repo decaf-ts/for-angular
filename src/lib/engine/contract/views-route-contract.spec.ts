@@ -10,17 +10,17 @@ import { By } from '@angular/platform-browser';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { Repository, pk } from '@decaf-ts/core';
 import { OperationKeys } from '@decaf-ts/db-decorators';
-import { Model, model, type ModelArg, required } from '@decaf-ts/decorator-validation';
+import { Model, model, required, type type ModelArg } from '@decaf-ts/decorator-validation';
 import { ComponentEventNames, uielement, uilistmodel, uilistprop, uimodel } from '@decaf-ts/ui-decorators';
 import { TranslateModule } from '@ngx-translate/core';
-import { DcfPageComponent } from '../../components/page/page.component';
 import { vi } from 'vitest';
 import { provideTestEngine, registerProductionRendererComponents } from '../../../tests/TestEngine';
 import { DcfCrudFieldComponent } from '../../components/crud-field/crud-field.component';
+import { DcfPageComponent } from '../../components/page/page.component';
 import { DcfRendererComponent } from '../../components/renderer/renderer.component';
-import { Dynamic } from '../decorators';
-import type { CrudEvent } from '../../shared/types';
 import { provideDecafRoutes } from '../../shared/providers';
+import type { CrudEvent } from '../../shared/types';
+import { Dynamic } from '../decorators';
 
 @model()
 @uimodel('ngx-decaf-crud-form')

@@ -115,11 +115,7 @@ export class GraphListService {
    * @param page One-indexed page number.
    * @param perPage Page size.
    */
-  async listRunsPage(
-    workflowId: string,
-    page: number,
-    perPage: number
-  ): Promise<GraphRunRow[]> {
+  async listRunsPage(workflowId: string, page: number, perPage: number): Promise<GraphRunRow[]> {
     const params = new URLSearchParams({
       page: String(page),
       perPage: String(perPage),
@@ -128,9 +124,7 @@ export class GraphListService {
       `/graph/workflows/${encodeURIComponent(workflowId)}/runs?${params.toString()}`
     );
     if (!isGraphRunRowsPage(envelope)) {
-      throw new InternalError(
-        'Graph run list pagination is unsupported by this backend.'
-      );
+      throw new InternalError('Graph run list pagination is unsupported by this backend.');
     }
     return envelope.data;
   }
@@ -153,9 +147,7 @@ export class GraphListService {
     });
     if (!response.ok) {
       const text = await response.text().catch(() => response.statusText);
-      throw new InternalError(
-        `Graph list request failed: ${response.status} ${text}`
-      );
+      throw new InternalError(`Graph list request failed: ${response.status} ${text}`);
     }
     return (await response.json()) as T;
   }

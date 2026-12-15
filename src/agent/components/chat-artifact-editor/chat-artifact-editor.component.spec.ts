@@ -32,10 +32,17 @@ async function mount(inputs: Record<string, unknown> = {}): Promise<ComponentFix
   TestBed.resetTestingModule();
   await TestBed.configureTestingModule({
     imports: [DcfChatArtifactEditorComponent, TranslateModule.forRoot()],
-    providers: [provideRouter([]), { provide: NgxMediaService, useValue: {
-      isDarkModeSignal: signal(false),
-      toggleClass: (element: ElementRef<HTMLElement>, name: string, enabled: boolean) => element.nativeElement.classList.toggle(name, enabled),
-    } }],
+    providers: [
+      provideRouter([]),
+      {
+        provide: NgxMediaService,
+        useValue: {
+          isDarkModeSignal: signal(false),
+          toggleClass: (element: ElementRef<HTMLElement>, name: string, enabled: boolean) =>
+            element.nativeElement.classList.toggle(name, enabled),
+        },
+      },
+    ],
   }).compileComponents();
   const translate = TestBed.inject(TranslateService);
   translate.setTranslation('en', labels);
@@ -48,10 +55,17 @@ async function mount(inputs: Record<string, unknown> = {}): Promise<ComponentFix
   return fixture;
 }
 
-function element(fixture: ComponentFixture<DcfChatArtifactEditorComponent>): HTMLElement { return fixture.nativeElement as HTMLElement; }
+function element(fixture: ComponentFixture<DcfChatArtifactEditorComponent>): HTMLElement {
+  return fixture.nativeElement as HTMLElement;
+}
 function expectSlot(root: HTMLElement, classes: string, slot: string): void {
   const tokens = classes.split(/\s+/).filter(Boolean);
-  expect(Array.from(root.querySelectorAll<HTMLElement>('*')).some((node) => tokens.every((token) => node.classList.contains(token))), slot).toBe(true);
+  expect(
+    Array.from(root.querySelectorAll<HTMLElement>('*')).some((node) =>
+      tokens.every((token) => node.classList.contains(token))
+    ),
+    slot
+  ).toBe(true);
 }
 
 describe('DcfChatArtifactEditorComponent', () => {
@@ -59,7 +73,22 @@ describe('DcfChatArtifactEditorComponent', () => {
 
   it('exposes the upstream inputs and outputs and the IDecafComponent members as signals', async () => {
     const c = (await mount()).componentInstance;
-    for (const key of ['kind', 'content', 'language', 'editable', 'src', 'imageAlt', 'placeholder', 'ariaLabel', 'className', 'uid', 'locale', 'refreshing', 'enableDarkMode']) expect(isSignal(c[key as keyof typeof c])).toBe(true);
+    for (const key of [
+      'kind',
+      'content',
+      'language',
+      'editable',
+      'src',
+      'imageAlt',
+      'placeholder',
+      'ariaLabel',
+      'className',
+      'uid',
+      'locale',
+      'refreshing',
+      'enableDarkMode',
+    ])
+      expect(isSignal(c[key as keyof typeof c])).toBe(true);
     expect(typeof c.contentChange.subscribe).toBe('function');
   });
   it('joins the theme root classes with the caller className in elementClass', async () => {
@@ -70,16 +99,20 @@ describe('DcfChatArtifactEditorComponent', () => {
   it('renders every theme slot and every union key with its fallback', async () => {
     const fixture = await mount({ kind: 'code', language: 'ts' });
     const root = element(fixture);
-    for (const key of ['root', 'header', 'kind', 'language', 'mode', 'code'] as const) expectSlot(root, chatArtifactEditorTheme[key], key);
+    for (const key of ['root', 'header', 'kind', 'language', 'mode', 'code'] as const)
+      expectSlot(root, chatArtifactEditorTheme[key], key);
     expect(chatArtifactEditorTheme.static).toContain('focus-visible:outline-2');
     expect(chatArtifactEditorTheme.imageFrame).toContain('min-h-32');
     expect(chatArtifactEditorTheme.image).toContain('object-contain');
     for (const kind of ['text', 'code', 'image', 'sheet'] as const) {
-      fixture.componentRef.setInput('kind', kind); fixture.componentRef.setInput('src', 'https://example.test/image.png'); fixture.detectChanges();
+      fixture.componentRef.setInput('kind', kind);
+      fixture.componentRef.setInput('src', 'https://example.test/image.png');
+      fixture.detectChanges();
       expect(element(fixture).querySelector(`[data-kind="${kind}"]`)).toBeTruthy();
       expect(fixture.componentInstance.kindIcon()).toBe(chatArtifactEditorTheme.kindIcons[kind]);
     }
-    fixture.componentRef.setInput('kind', 'invalid'); fixture.detectChanges();
+    fixture.componentRef.setInput('kind', 'invalid');
+    fixture.detectChanges();
     expect(fixture.componentInstance.kindIcon()).toBeUndefined();
   });
   it('keeps one state class over its base slot in computed style with core.css loaded', async () => {
@@ -92,10 +125,14 @@ describe('DcfChatArtifactEditorComponent', () => {
   });
   it('receives the dark palette class and ignores it when enableDarkMode is false', async () => {
     const fixture = await mount();
-    const media = TestBed.inject(NgxMediaService) as unknown as { isDarkModeSignal: ReturnType<typeof signal<boolean>> };
-    media.isDarkModeSignal.set(true); fixture.detectChanges();
+    const media = TestBed.inject(NgxMediaService) as unknown as {
+      isDarkModeSignal: ReturnType<typeof signal<boolean>>;
+    };
+    media.isDarkModeSignal.set(true);
+    fixture.detectChanges();
     expect(element(fixture).classList.contains(AngularEngineKeys.DARK_PALETTE_CLASS)).toBe(true);
-    fixture.componentRef.setInput('enableDarkMode', false); fixture.detectChanges();
+    fixture.componentRef.setInput('enableDarkMode', false);
+    fixture.detectChanges();
     expect(element(fixture).classList.contains(AngularEngineKeys.DARK_PALETTE_CLASS)).toBe(false);
   });
   it('renders library components for every control and state', async () => {
@@ -109,9 +146,15 @@ describe('DcfChatArtifactEditorComponent', () => {
   });
   it('exposes accessible names and states from translated keys and lets inputs override them', async () => {
     const translated = await mount({ kind: 'code' });
-    expect(element(translated).querySelector('section')?.getAttribute('aria-label')).toBe(labels['component.agent.artifact_editor.label']);
-    expect(translated.debugElement.query(By.directive(DcfCodeEditorComponent)).componentInstance.ariaLabel()).toBe(labels['component.agent.artifact_editor.label']);
-    expect(element(translated).querySelector('.dcf-agent-artifact-editor__mode')?.textContent).toContain(labels['component.agent.artifact_editor.editable']);
+    expect(element(translated).querySelector('section')?.getAttribute('aria-label')).toBe(
+      labels['component.agent.artifact_editor.label']
+    );
+    expect(translated.debugElement.query(By.directive(DcfCodeEditorComponent)).componentInstance.ariaLabel()).toBe(
+      labels['component.agent.artifact_editor.label']
+    );
+    expect(element(translated).querySelector('.dcf-agent-artifact-editor__mode')?.textContent).toContain(
+      labels['component.agent.artifact_editor.editable']
+    );
     const overridden = await mount({ kind: 'code', ariaLabel: 'Expense script', editable: false });
     expect(element(overridden).querySelector('section')?.getAttribute('aria-label')).toBe('Expense script');
     expect(element(overridden).querySelector('pre')?.getAttribute('aria-label')).toBe('Expense script');
@@ -152,7 +195,9 @@ describe('DcfChatArtifactEditorComponent', () => {
   it('renders a static preview when not editable', async () => {
     const fixture = await mount({ kind: 'text', content: 'Locked content', editable: false });
     expect(fixture.debugElement.query(By.directive(DcfCodeEditorComponent))).toBeNull();
-    expect(element(fixture).querySelector('.dcf-agent-artifact-editor__static')?.textContent).toContain('Locked content');
+    expect(element(fixture).querySelector('.dcf-agent-artifact-editor__static')?.textContent).toContain(
+      'Locked content'
+    );
     expect(element(fixture).querySelector('.dcf-agent-artifact-editor__mode')?.textContent).toContain('Read only');
   });
   it('renders an image artifact from the src input', async () => {
@@ -170,21 +215,30 @@ describe('DcfChatArtifactEditorComponent', () => {
   });
   it('renders an empty image state when no usable source exists', async () => {
     const fixture = await mount({ kind: 'image', content: 'not-a-url' });
-    expect(element(fixture).querySelector('ngx-decaf-empty-state')?.textContent).toContain(labels['component.agent.artifact_editor.empty_image']);
+    expect(element(fixture).querySelector('ngx-decaf-empty-state')?.textContent).toContain(
+      labels['component.agent.artifact_editor.empty_image']
+    );
     expect(element(fixture).querySelector('.dcf-agent-artifact-editor__image')).toBeNull();
   });
   it.each([
-    ['https', 'src', 'https://example.test/chart.png'], ['blob', 'src', 'blob:photo'], ['data:image/png', 'src', 'data:image/png;base64,AAAA'],
-    ['https', 'content', 'https://example.test/chart.png'], ['blob', 'content', 'blob:photo'], ['data:image/png', 'content', 'data:image/png;base64,AAAA'],
+    ['https', 'src', 'https://example.test/chart.png'],
+    ['blob', 'src', 'blob:photo'],
+    ['data:image/png', 'src', 'data:image/png;base64,AAAA'],
+    ['https', 'content', 'https://example.test/chart.png'],
+    ['blob', 'content', 'blob:photo'],
+    ['data:image/png', 'content', 'data:image/png;base64,AAAA'],
   ] as const)('renders an allowed %s image from the %s input', async (_label, input, url) => {
     const fixture = await mount({ kind: 'image', [input]: url });
     const image = element(fixture).querySelector('.dcf-agent-artifact-editor__image') as HTMLImageElement;
-    expect(image).not.toBeNull(); expect(image.getAttribute('src')).toBe(url);
+    expect(image).not.toBeNull();
+    expect(image.getAttribute('src')).toBe(url);
     expect(element(fixture).querySelector('ngx-decaf-empty-state')).toBeNull();
   });
   it.each([
-    ['src', 'javascript:alert(1)'], ['src', 'data:text/html,<script>alert(1)</script>'],
-    ['content', 'javascript:alert(1)'], ['content', 'data:text/html,<script>alert(1)</script>'],
+    ['src', 'javascript:alert(1)'],
+    ['src', 'data:text/html,<script>alert(1)</script>'],
+    ['content', 'javascript:alert(1)'],
+    ['content', 'data:text/html,<script>alert(1)</script>'],
   ] as const)('blocks an unsafe %s image source and renders the empty state', async (input, url) => {
     const fixture = await mount({ kind: 'image', [input]: url });
     expect(element(fixture).querySelector('.dcf-agent-artifact-editor__image')).toBeNull();

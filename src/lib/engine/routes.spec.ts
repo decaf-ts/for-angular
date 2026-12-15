@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-import { withComponentInputBinding, provideRouter } from '@angular/router';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { pk } from '@decaf-ts/core';
-import { TranslateModule } from '@ngx-translate/core';
 import { Model, model, type ModelArg, required } from '@decaf-ts/decorator-validation';
 import { uielement, uimodel } from '@decaf-ts/ui-decorators';
-import { DcfPageComponent } from '../components/page/page.component';
+import { TranslateModule } from '@ngx-translate/core';
 import { provideTestEngine } from '../../tests/TestEngine';
+import { DcfPageComponent } from '../components/page/page.component';
 import { toAngularRoutes } from './routes';
 
 @model()

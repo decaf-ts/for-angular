@@ -25,6 +25,7 @@
     {
       "files": ["*.html", "*.htm"],
       "options": {
+        "parser": "angular",
         "printWidth": 80,
         "tabWidth": 2,
         "htmlWhitespaceSensitivity": "ignore",

@@ -48,60 +48,59 @@ export type {
 
 export { CHART_TYPES, chartTheme } from './components/echarts/theme';
 export type {
-    BarChartConfig,
-    CartesianChartConfig,
-    ChartConfig,
-    ChartConfigInput,
-    ChartDatasetSource,
-    ChartRow,
-    ChartType,
-    IChartTheme,
-    LineChartConfig,
-    PieChartConfig,
-    ScatterChartConfig
+  BarChartConfig,
+  CartesianChartConfig,
+  ChartConfig,
+  ChartConfigInput,
+  ChartDatasetSource,
+  ChartRow,
+  ChartType,
+  IChartTheme,
+  LineChartConfig,
+  PieChartConfig,
+  ScatterChartConfig,
 } from './components/echarts/theme';
 
 export {
-    BarChartConfigModel,
-    CHART_CONFIG_DEFAULTS,
-    CHART_CONFIG_MODELS,
-    LineChartConfigModel,
-    PieChartConfigModel,
-    ScatterChartConfigModel,
-    buildChartConfigModel,
-    chartConfigModelFor,
-    toPlainChartConfig
+  BarChartConfigModel,
+  CHART_CONFIG_DEFAULTS,
+  CHART_CONFIG_MODELS,
+  LineChartConfigModel,
+  PieChartConfigModel,
+  ScatterChartConfigModel,
+  buildChartConfigModel,
+  chartConfigModelFor,
+  toPlainChartConfig,
 } from './components/echarts/chart-config.models';
 export type { ChartConfigModelConstructor } from './components/echarts/chart-config.models';
 
 export {
-    buildChartOption,
-    chartCategories,
-    chartRowValue,
-    groupChartRows,
-    normalizeChartConfig,
-    seriesValues
+  buildChartOption,
+  chartCategories,
+  chartRowValue,
+  groupChartRows,
+  normalizeChartConfig,
+  seriesValues,
 } from './components/echarts/chart-options';
 
 export {
-    VirtualDataset,
-    VirtualDatasetView,
-    applyVirtualDatasetQueryOptions,
-    combineVirtualDatasetConditions,
-    intersectVirtualDatasetProjection,
-    isChartDatasetSource,
-    isChartDatasetView,
-    mergeVirtualDatasetQuery,
-    normalizeVirtualDatasetQuery,
-    toChartDatasetSource,
-    toChartRows
+  VirtualDataset,
+  VirtualDatasetView,
+  applyVirtualDatasetQueryOptions,
+  combineVirtualDatasetConditions,
+  intersectVirtualDatasetProjection,
+  isChartDatasetSource,
+  isChartDatasetView,
+  mergeVirtualDatasetQuery,
+  normalizeVirtualDatasetQuery,
+  toChartDatasetSource,
+  toChartRows,
 } from './components/echarts/virtual-dataset';
 export type {
-    ChartDatasetBinding,
-    ChartDatasetSourceProvider,
-    ChartDatasetView,
-    VirtualDatasetDescriptor,
-    VirtualDatasetLoader,
-    VirtualDatasetQuery
+  ChartDatasetBinding,
+  ChartDatasetSourceProvider,
+  ChartDatasetView,
+  VirtualDatasetDescriptor,
+  VirtualDatasetLoader,
+  VirtualDatasetQuery,
 } from './components/echarts/virtual-dataset';
-

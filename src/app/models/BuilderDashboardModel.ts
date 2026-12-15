@@ -13,7 +13,7 @@
  */
 import { DcfBuilderDashboardComponent } from '../../builders/dashboard/builder-dashboard.component';
 import '../dashboard-palette';
-import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
+import { model, Model, type type ModelArg } from '@decaf-ts/decorator-validation';
 import { uimodel } from '@decaf-ts/ui-decorators';
 
 /**

@@ -49,9 +49,7 @@ describe('graph-port-value — value input modes (DECAF-50 §4.22, §13)', () =>
         'template',
         'formula',
       ]);
-      expect(graphPortValueModesOf(port({ element: { tag: 'code-editor' } }))).toContain(
-        'expression'
-      );
+      expect(graphPortValueModesOf(port({ element: { tag: 'code-editor' } }))).toContain('expression');
     });
 
     it('adds expression/template/formula for a user-controlled non-code input', () => {
@@ -59,13 +57,7 @@ describe('graph-port-value — value input modes (DECAF-50 §4.22, §13)', () =>
         graph: { direction: PortDirection.INPUT, userControlled: true },
       });
 
-      expect(graphPortValueModesOf(userControlled)).toEqual([
-        'port',
-        'literal',
-        'expression',
-        'template',
-        'formula',
-      ]);
+      expect(graphPortValueModesOf(userControlled)).toEqual(['port', 'literal', 'expression', 'template', 'formula']);
     });
 
     it('keeps a plain non-controlled input at port/literal only', () => {
@@ -76,16 +68,14 @@ describe('graph-port-value — value input modes (DECAF-50 §4.22, §13)', () =>
     });
 
     it('never exposes value modes for an output port', () => {
-      expect(graphPortValueModesOf(port({ direction: PortDirection.OUTPUT }))).toEqual([
-        'literal',
-      ]);
+      expect(graphPortValueModesOf(port({ direction: PortDirection.OUTPUT }))).toEqual(['literal']);
     });
 
     it('defaults a code port to expression, a delegated port to edge, else literal', () => {
       expect(graphPortDefaultValueMode(port({ type: 'code' }))).toBe('expression');
-      expect(
-        graphPortDefaultValueMode(port({ graph: { direction: PortDirection.INPUT, userControlled: true } }))
-      ).toBe('port');
+      expect(graphPortDefaultValueMode(port({ graph: { direction: PortDirection.INPUT, userControlled: true } }))).toBe(
+        'port'
+      );
       expect(graphPortDefaultValueMode(port())).toBe('literal');
     });
   });
@@ -94,9 +84,7 @@ describe('graph-port-value — value input modes (DECAF-50 §4.22, §13)', () =>
     it('maps template mode to text and expression to javascript', () => {
       expect(graphPortValueTemplateLanguageOf('template', port())).toBe('text');
       expect(graphPortValueTemplateLanguageOf('expression', port())).toBe('javascript');
-      expect(graphPortValueTemplateLanguageOf('expression', port({ type: 'typescript' }))).toBe(
-        'typescript'
-      );
+      expect(graphPortValueTemplateLanguageOf('expression', port({ type: 'typescript' }))).toBe('typescript');
     });
   });
 
@@ -168,9 +156,7 @@ describe('graph-port-value — value input modes (DECAF-50 §4.22, §13)', () =>
 
     it('resolves the mode from an edge/expression/literal binding', () => {
       expect(graphPortValueModeOf(port(), { mode: 'edge' }, undefined)).toBe('port');
-      expect(graphPortValueModeOf(port(), { mode: 'expression', expression: 'x' }, undefined)).toBe(
-        'expression'
-      );
+      expect(graphPortValueModeOf(port(), { mode: 'expression', expression: 'x' }, undefined)).toBe('expression');
       expect(graphPortValueModeOf(port(), { mode: 'literal', value: 1 }, undefined)).toBe('literal');
     });
 

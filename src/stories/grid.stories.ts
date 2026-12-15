@@ -87,7 +87,7 @@ const meta: Meta<DcfGridComponent> = {
         </p>
       </div>
     `,
-      }),
+    }),
   }),
 };
 export default meta;
@@ -118,7 +118,10 @@ export const Combinations: Story = {
         ${gridBox('gap="medium"', lightCard('1-3', 'Third') + lightCard('2-3', 'Two thirds'))}
         ${gridBox(
           'gap="large" match',
-          lightCard('1-4', 'Quarter') + lightCard('1-4', 'Quarter') + lightCard('1-4', 'Quarter') + lightCard('1-4', 'Quarter')
+          lightCard('1-4', 'Quarter') +
+            lightCard('1-4', 'Quarter') +
+            lightCard('1-4', 'Quarter') +
+            lightCard('1-4', 'Quarter')
         )}
         ${gridBox('gap="small" divider', lightCard('1-2', 'Divided') + lightCard('1-2', 'Divided'))}
         ${gridBox(
@@ -164,7 +167,10 @@ export const DarkMode: Story = {
         ${gridBox('gap="small"', lightCard('1-2', 'Half') + lightCard('1-2', 'Half'))}
         ${gridBox(
           'gap="large" match',
-          lightCard('1-4', 'Quarter') + lightCard('1-4', 'Quarter') + lightCard('1-4', 'Quarter') + lightCard('1-4', 'Quarter')
+          lightCard('1-4', 'Quarter') +
+            lightCard('1-4', 'Quarter') +
+            lightCard('1-4', 'Quarter') +
+            lightCard('1-4', 'Quarter')
         )}
         ${gridBox('gap="small" divider', lightCard('1-2', 'Divided') + lightCard('1-2', 'Divided'))}
         ${gridBox(

@@ -13,7 +13,9 @@ async function openUserRequest(page: Page): Promise<void> {
 }
 
 // SKIP(port-map e2e): our demo page differs from the upstream test page (different DOM, seed data or missing controls); see port-map e2e skips.
-test.skip('positive return: the request resolves with the normalized user data and the modal closes', async ({ page }) => {
+test.skip('positive return: the request resolves with the normalized user data and the modal closes', async ({
+  page,
+}) => {
   await openUserRequest(page);
 
   await page.locator('[id="name"] input').fill('  Ada Lovelace  ');

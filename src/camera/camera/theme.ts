@@ -146,7 +146,6 @@ export const cameraTheme = {
   status:
     'dcf-camera-status absolute inset-0 flex items-center justify-center gap-2 text-sm text-gray-600 dark:text-gray-300',
   spinner: 'h-8 w-8',
-  error:
-    'dcf-camera-error flex items-center gap-2 p-4 text-sm font-semibold text-error-600 dark:text-error-500',
+  error: 'dcf-camera-error flex items-center gap-2 p-4 text-sm font-semibold text-error-600 dark:text-error-500',
   srOnly: 'sr-only',
 } as const satisfies ICameraTheme;

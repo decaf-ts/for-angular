@@ -39,7 +39,7 @@ const CONFIG: GanttConfig<Task> = {
   start: (task) => task.start,
   end: (task) => task.end,
   progress: (task) => task.progress,
-  dependencies: (task) => task.dependency ? [task.dependency] : [],
+  dependencies: (task) => (task.dependency ? [task.dependency] : []),
   milestone: (task) => Boolean(task.milestone),
   editable: (task) => task.editable ?? true,
   tooltip: (task) => `${task.title} details`,
@@ -55,16 +55,21 @@ class DetailHost {
   readonly config = CONFIG;
 
   acceptDate(event: GanttTaskDateChangeEvent<Task>): void {
-    this.items.update((items) => items.map((task) => task.id === event.taskId
-      ? { ...task, start: event.current.startDate ?? task.start, end: event.current.endDate ?? task.end }
-      : task));
+    this.items.update((items) =>
+      items.map((task) =>
+        task.id === event.taskId
+          ? { ...task, start: event.current.startDate ?? task.start, end: event.current.endDate ?? task.end }
+          : task
+      )
+    );
   }
 }
 
 @Component({
   standalone: true,
   imports: [DcfGanttComponent, DcfGanttEmptyDirective],
-  template: '<ngx-decaf-gantt [items]="items" [config]="config"><ng-template ngx-decaf-gantt-empty><p>Projected empty timeline</p></ng-template></ngx-decaf-gantt>',
+  template:
+    '<ngx-decaf-gantt [items]="items" [config]="config"><ng-template ngx-decaf-gantt-empty><p>Projected empty timeline</p></ng-template></ngx-decaf-gantt>',
 })
 class EmptyHost {
   readonly items: readonly Task[] = [];
@@ -93,18 +98,28 @@ let testModuleConfigured = false;
 
 function configure(options: RenderOptions = {}, imports: unknown[] = [DcfGanttComponent]): void {
   TestBed.resetTestingModule();
-  vi.stubGlobal('ResizeObserver', class {
-    constructor(private readonly callback: (entries: unknown[], observer: unknown) => void) {}
-    observe(target: Element): void { this.callback([{ target }], this); }
-    unobserve(): void {}
-    disconnect(): void {}
-  });
-  vi.stubGlobal('IntersectionObserver', class {
-    constructor(private readonly callback: (entries: unknown[], observer: unknown) => void) {}
-    observe(target: Element): void { this.callback([{ target, isIntersecting: true, intersectionRatio: 1 }], this); }
-    unobserve(): void {}
-    disconnect(): void {}
-  });
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      constructor(private readonly callback: (entries: unknown[], observer: unknown) => void) {}
+      observe(target: Element): void {
+        this.callback([{ target }], this);
+      }
+      unobserve(): void {}
+      disconnect(): void {}
+    }
+  );
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      constructor(private readonly callback: (entries: unknown[], observer: unknown) => void) {}
+      observe(target: Element): void {
+        this.callback([{ target, isIntersecting: true, intersectionRatio: 1 }], this);
+      }
+      unobserve(): void {}
+      disconnect(): void {}
+    }
+  );
   const langChanges = new Subject<{ lang: string }>();
   const translationChanges = new Subject<unknown>();
   const defaultLanguageChanges = new Subject<unknown>();
@@ -117,17 +132,20 @@ function configure(options: RenderOptions = {}, imports: unknown[] = [DcfGanttCo
     getCurrentLang: () => options.currentLang ?? 'en',
     getFallbackLang: () => 'en',
     get: (key: string | string[], params?: Record<string, unknown>) => {
-      const resolve = (item: string): string => Object.entries(params ?? {}).reduce(
-        (text, [name, replacement]) => text.replaceAll(`{{${name}}}`, String(replacement)),
-        options.translations?.[item] ?? item,
-      );
+      const resolve = (item: string): string =>
+        Object.entries(params ?? {}).reduce(
+          (text, [name, replacement]) => text.replaceAll(`{{${name}}}`, String(replacement)),
+          options.translations?.[item] ?? item
+        );
       return of(Array.isArray(key) ? key.map(resolve) : resolve(key));
     },
     instant: (key: string | string[], params?: Record<string, unknown>) => {
       const one = (item: string): string => {
         const value = options.translations?.[item] ?? `translated:${item}`;
-        return Object.entries(params ?? {}).reduce((text, [name, replacement]) =>
-          text.replaceAll(`{{${name}}}`, String(replacement)), value);
+        return Object.entries(params ?? {}).reduce(
+          (text, [name, replacement]) => text.replaceAll(`{{${name}}}`, String(replacement)),
+          value
+        );
       };
       return Array.isArray(key) ? key.map(one) : one(key);
     },
@@ -165,7 +183,7 @@ function render(options: RenderOptions = {}): ComponentFixture<DcfGanttComponent
 function renderDetailHost(): ComponentFixture<DetailHost> {
   // the offcanvas renders the task title through the translate pipe; the passthrough entry
   // keeps the user-data title verbatim under the spec's fake TranslateService
-  if (!testModuleConfigured) configure({ translations: { 'Alpha': 'Alpha' } }, [DcfGanttComponent]);
+  if (!testModuleConfigured) configure({ translations: { Alpha: 'Alpha' } }, [DcfGanttComponent]);
   const fixture = TestBed.createComponent(DetailHost);
   fixture.detectChanges();
   return fixture;
@@ -195,7 +213,17 @@ async function renderVendorBars(fixture: ComponentFixture<unknown>): Promise<HTM
     offsetWidth: { configurable: true, value: 900 },
     getBoundingClientRect: {
       configurable: true,
-      value: () => ({ x: 0, y: 0, top: 0, right: 900, bottom: 600, left: 0, width: 900, height: 600, toJSON: () => ({}) }),
+      value: () => ({
+        x: 0,
+        y: 0,
+        top: 0,
+        right: 900,
+        bottom: 600,
+        left: 0,
+        width: 900,
+        height: 600,
+        toJSON: () => ({}),
+      }),
     },
   });
   const viewportComponent = fixture.debugElement.query(By.css('cdk-virtual-scroll-viewport')).componentInstance as {
@@ -220,9 +248,11 @@ function appendBar(fixture: ComponentFixture<unknown>, taskId = 'a'): HTMLElemen
   bar.setAttribute('data-gantt-task-id', taskId);
   fixture.nativeElement.querySelector('[role="region"]').append(bar);
   fixture.detectChanges();
-  const component = fixture.componentInstance instanceof DcfGanttComponent
-    ? fixture.componentInstance
-    : fixture.debugElement.children.find((child) => child.componentInstance instanceof DcfGanttComponent)?.componentInstance;
+  const component =
+    fixture.componentInstance instanceof DcfGanttComponent
+      ? fixture.componentInstance
+      : fixture.debugElement.children.find((child) => child.componentInstance instanceof DcfGanttComponent)
+          ?.componentInstance;
   (component as unknown as { decorateBars: () => void }).decorateBars();
   return bar;
 }
@@ -230,7 +260,7 @@ function appendBar(fixture: ComponentFixture<unknown>, taskId = 'a'): HTMLElemen
 function expectSlotRendered(classes: string, root: HTMLElement): void {
   const tokens = classes.split(/\s+/).filter(Boolean);
   const matches = Array.from(root.querySelectorAll<HTMLElement>('*')).some((element) =>
-    tokens.every((token) => element.classList.contains(token)),
+    tokens.every((token) => element.classList.contains(token))
   );
   expect(matches, `theme slot not rendered: ${classes}`).toBe(true);
 }
@@ -247,17 +277,48 @@ describe('DcfGanttComponent', () => {
     const fixture = render();
     const component = fixture.componentInstance;
     for (const name of [
-      'items', 'config', 'selectedId', 'readOnly', 'disabled', 'loading', 'error', 'viewType',
-      'start', 'end', 'showToolbar', 'draggable', 'selectable', 'showTodayLine', 'sideWidth',
-      'label', 'emptyLabel', 'loadingLabel', 'retryLabel', 'taskColumnLabel', 'progressColumnLabel',
-      'toolbarLabel', 'keyboardHelp', 'instanceId', 'viewTypeLabels', 'className', 'uid', 'locale',
-      'refreshing', 'enableDarkMode',
+      'items',
+      'config',
+      'selectedId',
+      'readOnly',
+      'disabled',
+      'loading',
+      'error',
+      'viewType',
+      'start',
+      'end',
+      'showToolbar',
+      'draggable',
+      'selectable',
+      'showTodayLine',
+      'sideWidth',
+      'label',
+      'emptyLabel',
+      'loadingLabel',
+      'retryLabel',
+      'taskColumnLabel',
+      'progressColumnLabel',
+      'toolbarLabel',
+      'keyboardHelp',
+      'instanceId',
+      'viewTypeLabels',
+      'className',
+      'uid',
+      'locale',
+      'refreshing',
+      'enableDarkMode',
     ]) {
       expect(isSignal(component[name as keyof typeof component]), `${name} is a signal`).toBe(true);
     }
     for (const name of [
-      'taskSelected', 'taskEditRequested', 'taskDateChanged', 'taskDateChangeRejected',
-      'taskProgressChanged', 'taskProgressChangeRejected', 'modelIssuesChange', 'retryRequested',
+      'taskSelected',
+      'taskEditRequested',
+      'taskDateChanged',
+      'taskDateChangeRejected',
+      'taskProgressChanged',
+      'taskProgressChangeRejected',
+      'modelIssuesChange',
+      'retryRequested',
     ]) {
       const output = component[name as keyof typeof component] as { subscribe?: unknown };
       expect(typeof output.subscribe, `${name} supports output subscriptions`).toBe('function');
@@ -296,7 +357,9 @@ describe('DcfGanttComponent', () => {
     expect(fixture.nativeElement.querySelector('[role="region"]').classList.contains('dcf-gantt-readonly')).toBe(true);
     fixture.componentInstance.viewType.set('day');
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('[data-gantt-view="day"] button').getAttribute('aria-pressed')).toBe('true');
+    expect(fixture.nativeElement.querySelector('[data-gantt-view="day"] button').getAttribute('aria-pressed')).toBe(
+      'true'
+    );
   });
 
   describe('states', () => {
@@ -320,7 +383,9 @@ describe('DcfGanttComponent', () => {
       const fixture = render();
       fixture.componentRef.setInput('loading', true);
       fixture.detectChanges();
-      expect(fixture.nativeElement.querySelector('[role="status"]')?.textContent).toContain('translated:component.gantt.loading');
+      expect(fixture.nativeElement.querySelector('[role="status"]')?.textContent).toContain(
+        'translated:component.gantt.loading'
+      );
       expect(fixture.nativeElement.querySelector('ngx-gantt')).toBeNull();
     });
 
@@ -350,7 +415,9 @@ describe('DcfGanttComponent', () => {
       fixture.nativeElement.querySelector('[data-gantt-view="day"]').click();
       fixture.detectChanges();
       expect(fixture.componentInstance.viewType()).toBe('day');
-      expect(fixture.nativeElement.querySelector('[aria-live="polite"]').textContent).toContain('translated:component.gantt.announcement_scale');
+      expect(fixture.nativeElement.querySelector('[aria-live="polite"]').textContent).toContain(
+        'translated:component.gantt.announcement_scale'
+      );
     });
 
     it('never mutates the items input across a date and a progress change', () => {
@@ -369,11 +436,15 @@ describe('DcfGanttComponent', () => {
       const emitted = vi.fn();
       fixture.componentInstance.taskDateChanged.subscribe(emitted);
       expect(fixture.componentInstance.applyDateChange('a', '2024-03-02', '2024-03-04', 'resize')).toBe(true);
-      expect(emitted).toHaveBeenCalledWith(expect.objectContaining({
-        taskId: 'a', reason: 'control', mode: 'resize',
-        previous: expect.objectContaining({ startDate: '2024-03-01', endDate: '2024-03-03' }),
-        current: expect.objectContaining({ startDate: '2024-03-02', endDate: '2024-03-04' }),
-      }));
+      expect(emitted).toHaveBeenCalledWith(
+        expect.objectContaining({
+          taskId: 'a',
+          reason: 'control',
+          mode: 'resize',
+          previous: expect.objectContaining({ startDate: '2024-03-01', endDate: '2024-03-03' }),
+          current: expect.objectContaining({ startDate: '2024-03-02', endDate: '2024-03-04' }),
+        })
+      );
     });
 
     it('Alt+ArrowRight on a bar moves the task one day with reason keyboard', () => {
@@ -382,7 +453,14 @@ describe('DcfGanttComponent', () => {
       const emitted = vi.fn();
       fixture.componentInstance.taskDateChanged.subscribe(emitted);
       bar.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', altKey: true, bubbles: true }));
-      expect(emitted).toHaveBeenCalledWith(expect.objectContaining({ taskId: 'a', reason: 'keyboard', mode: 'move', current: expect.objectContaining({ startDate: '2024-03-02', endDate: '2024-03-04' }) }));
+      expect(emitted).toHaveBeenCalledWith(
+        expect.objectContaining({
+          taskId: 'a',
+          reason: 'keyboard',
+          mode: 'move',
+          current: expect.objectContaining({ startDate: '2024-03-02', endDate: '2024-03-04' }),
+        })
+      );
     });
 
     it('a drag end emits reason drag and derives move or resize from the day deltas', () => {
@@ -397,18 +475,24 @@ describe('DcfGanttComponent', () => {
       fixture.componentInstance.taskDateChanged.subscribe(emit);
       component.handleDragStarted({ item });
       component.handleDragEnded({ item: { ...item, start: new Date(2024, 2, 2), end: new Date(2024, 2, 4) } });
-      expect(emit).toHaveBeenLastCalledWith(expect.objectContaining({
-        reason: 'drag', mode: 'move',
-        previous: expect.objectContaining({ startDate: '2024-03-01', endDate: '2024-03-03' }),
-        current: expect.objectContaining({ startDate: '2024-03-02', endDate: '2024-03-04' }),
-      }));
+      expect(emit).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          reason: 'drag',
+          mode: 'move',
+          previous: expect.objectContaining({ startDate: '2024-03-01', endDate: '2024-03-03' }),
+          current: expect.objectContaining({ startDate: '2024-03-02', endDate: '2024-03-04' }),
+        })
+      );
       component.handleDragStarted({ item });
       component.handleDragEnded({ item: { ...item, start: new Date(2024, 2, 1), end: new Date(2024, 2, 4) } });
-      expect(emit).toHaveBeenLastCalledWith(expect.objectContaining({
-        reason: 'drag', mode: 'resize',
-        previous: expect.objectContaining({ startDate: '2024-03-01', endDate: '2024-03-03' }),
-        current: expect.objectContaining({ startDate: '2024-03-01', endDate: '2024-03-04' }),
-      }));
+      expect(emit).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          reason: 'drag',
+          mode: 'resize',
+          previous: expect.objectContaining({ startDate: '2024-03-01', endDate: '2024-03-03' }),
+          current: expect.objectContaining({ startDate: '2024-03-01', endDate: '2024-03-04' }),
+        })
+      );
     });
   });
 
@@ -457,7 +541,9 @@ describe('DcfGanttComponent', () => {
       const rejected = vi.fn();
       fixture.componentInstance.taskDateChangeRejected.subscribe(rejected);
       fixture.componentInstance.applyDateChange('b', '2024-02-20', '2024-02-22');
-      expect(rejected).toHaveBeenCalledWith(expect.objectContaining({ reason: 'dependency-violation', dependencyId: 'a' }));
+      expect(rejected).toHaveBeenCalledWith(
+        expect.objectContaining({ reason: 'dependency-violation', dependencyId: 'a' })
+      );
     });
 
     it('rejects a predecessor move that breaks its successor with dependency-violation', () => {
@@ -465,7 +551,9 @@ describe('DcfGanttComponent', () => {
       const rejected = vi.fn();
       fixture.componentInstance.taskDateChangeRejected.subscribe(rejected);
       fixture.componentInstance.applyDateChange('a', '2024-03-04', '2024-03-06');
-      expect(rejected).toHaveBeenCalledWith(expect.objectContaining({ reason: 'dependency-violation', dependencyId: 'b' }));
+      expect(rejected).toHaveBeenCalledWith(
+        expect.objectContaining({ reason: 'dependency-violation', dependencyId: 'b' })
+      );
     });
 
     it('rejects an unknown id with unknown-task and a null task', () => {
@@ -492,7 +580,9 @@ describe('DcfGanttComponent', () => {
       const emitted = vi.fn();
       fixture.componentInstance.taskProgressChanged.subscribe(emitted);
       fixture.componentInstance.setProgress('a', 0.6);
-      expect(emitted).toHaveBeenCalledWith(expect.objectContaining({ taskId: 'a', previous: 0.4, current: 0.6, reason: 'control' }));
+      expect(emitted).toHaveBeenCalledWith(
+        expect.objectContaining({ taskId: 'a', previous: 0.4, current: 0.6, reason: 'control' })
+      );
     });
 
     it('the bracket keys step progress by a tenth, clamped between zero and one, with reason keyboard', () => {
@@ -525,7 +615,13 @@ describe('DcfGanttComponent', () => {
       fixture.componentInstance.setProgress('a', 2);
       fixture.componentInstance.setProgress('missing', 0.5);
       fixture.componentInstance.setProgress('a', 0.4);
-      expect(rejected.mock.calls.map(([event]) => event.reason)).toEqual(['disabled', 'readonly', 'invalid-progress', 'unknown-task', 'unchanged']);
+      expect(rejected.mock.calls.map(([event]) => event.reason)).toEqual([
+        'disabled',
+        'readonly',
+        'invalid-progress',
+        'unknown-task',
+        'unchanged',
+      ]);
     });
   });
 
@@ -550,8 +646,14 @@ describe('DcfGanttComponent', () => {
       fixture.detectChanges();
       expect(fixture.nativeElement.querySelector('.dcf-gantt-detail')).not.toBeNull();
       closeDetail(component);
-      const privateComponent = component as unknown as { handleBarClick: (event: unknown) => void; mapping: () => { byId: Map<string, { item: unknown }> } };
-      privateComponent.handleBarClick({ event: { detail: 2 }, item: { origin: (privateComponent.mapping().byId.get('a')!.item as { origin: unknown }).origin } });
+      const privateComponent = component as unknown as {
+        handleBarClick: (event: unknown) => void;
+        mapping: () => { byId: Map<string, { item: unknown }> };
+      };
+      privateComponent.handleBarClick({
+        event: { detail: 2 },
+        item: { origin: (privateComponent.mapping().byId.get('a')!.item as { origin: unknown }).origin },
+      });
       closeDetail(component);
       component.requestTaskEdit('a');
       fixture.detectChanges();
@@ -561,16 +663,20 @@ describe('DcfGanttComponent', () => {
     });
 
     it('opens the editor from a visible edit control on the selected task without double click or keyboard shortcut', () => {
-      const fixture = render({ translations: {
-        'component.gantt.edit_task': 'Edit {{title}}',
-        'component.gantt.edit_task_unselected': 'Select a task to edit',
-        // the task title is user data: the offcanvas renders it through the translate pipe,
-        // which passes unknown keys through — the map pins that passthrough for the assertion
-        'Alpha': 'Alpha',
-      } });
+      const fixture = render({
+        translations: {
+          'component.gantt.edit_task': 'Edit {{title}}',
+          'component.gantt.edit_task_unselected': 'Select a task to edit',
+          // the task title is user data: the offcanvas renders it through the translate pipe,
+          // which passes unknown keys through — the map pins that passthrough for the assertion
+          Alpha: 'Alpha',
+        },
+      });
       fixture.componentRef.setInput('selectedId', 'a');
       fixture.detectChanges();
-      const control = fixture.nativeElement.querySelector('.dcf-gantt-toolbar ngx-decaf-button:not([data-gantt-view]) button') as HTMLButtonElement;
+      const control = fixture.nativeElement.querySelector(
+        '.dcf-gantt-toolbar ngx-decaf-button:not([data-gantt-view]) button'
+      ) as HTMLButtonElement;
       expect(control).not.toBeNull();
       expect(control.getAttribute('aria-label')).toBe('Edit Alpha');
       expect(control.classList.contains('min-h-8')).toBe(true);
@@ -584,11 +690,15 @@ describe('DcfGanttComponent', () => {
       const readOnly = render();
       readOnly.componentRef.setInput('readonly', true);
       readOnly.detectChanges();
-      expect(readOnly.nativeElement.querySelector('.dcf-gantt-toolbar ngx-decaf-button:not([data-gantt-view])')).toBeNull();
+      expect(
+        readOnly.nativeElement.querySelector('.dcf-gantt-toolbar ngx-decaf-button:not([data-gantt-view])')
+      ).toBeNull();
       const disabled = render();
       disabled.componentRef.setInput('disabled', true);
       disabled.detectChanges();
-      expect(disabled.nativeElement.querySelector('.dcf-gantt-toolbar ngx-decaf-button:not([data-gantt-view])')).toBeNull();
+      expect(
+        disabled.nativeElement.querySelector('.dcf-gantt-toolbar ngx-decaf-button:not([data-gantt-view])')
+      ).toBeNull();
     });
 
     it('Escape and the close button close the detail and return focus to the bar', async () => {
@@ -664,7 +774,9 @@ describe('DcfGanttComponent', () => {
       for (const field of [...dateFields, progressField]) {
         const label = field.querySelector('label') as HTMLLabelElement;
         expect(label.htmlFor).not.toBe('');
-        expect(document.getElementById(label.htmlFor)).toBe(field.querySelector('input:not([type="hidden"])') ?? field.querySelector('input'));
+        expect(document.getElementById(label.htmlFor)).toBe(
+          field.querySelector('input:not([type="hidden"])') ?? field.querySelector('input')
+        );
       }
     });
 
@@ -679,13 +791,15 @@ describe('DcfGanttComponent', () => {
       const changed = vi.fn();
       component.taskDateChanged.subscribe(changed);
       dateField.dateChangeEvent.emit({ dateStr: '2024-03-02', selectedDates: [], instance: {} });
-      expect(changed).toHaveBeenCalledWith(expect.objectContaining({
-        taskId: 'a',
-        previous: expect.objectContaining({ startDate: '2024-03-01', endDate: '2024-03-03' }),
-        current: expect.objectContaining({ startDate: '2024-03-02', endDate: '2024-03-03' }),
-        reason: 'control',
-        mode: 'resize',
-      }));
+      expect(changed).toHaveBeenCalledWith(
+        expect.objectContaining({
+          taskId: 'a',
+          previous: expect.objectContaining({ startDate: '2024-03-01', endDate: '2024-03-03' }),
+          current: expect.objectContaining({ startDate: '2024-03-02', endDate: '2024-03-03' }),
+          reason: 'control',
+          mode: 'resize',
+        })
+      );
     });
 
     it('two consecutive commits keep both the new start and the new end', async () => {
@@ -703,7 +817,9 @@ describe('DcfGanttComponent', () => {
       startPicker.dateChangeEvent.emit({ dateStr: '2024-03-02', selectedDates: [], instance: {} });
       fixture.detectChanges();
       await waitForDatePickers(fixture);
-      expect((fixture.nativeElement.querySelector('ngx-decaf-date-picker input[type="hidden"]') as HTMLInputElement).value).toBe('2024-03-02');
+      expect(
+        (fixture.nativeElement.querySelector('ngx-decaf-date-picker input[type="hidden"]') as HTMLInputElement).value
+      ).toBe('2024-03-02');
 
       const endPicker = fixture.debugElement.queryAll(By.css('ngx-decaf-date-picker'))[1].componentInstance as {
         dateChangeEvent: { emit: (event: unknown) => void };
@@ -711,7 +827,10 @@ describe('DcfGanttComponent', () => {
       endPicker.dateChangeEvent.emit({ dateStr: '2024-03-04', selectedDates: [], instance: {} });
       fixture.detectChanges();
       await waitForDatePickers(fixture);
-      const currentValues = Array.from(fixture.nativeElement.querySelectorAll('ngx-decaf-date-picker input[type="hidden"]'), (input) => (input as HTMLInputElement).value);
+      const currentValues = Array.from(
+        fixture.nativeElement.querySelectorAll('ngx-decaf-date-picker input[type="hidden"]'),
+        (input) => (input as HTMLInputElement).value
+      );
       expect(currentValues).toEqual(['2024-03-02', '2024-03-04']);
       expect(changed.mock.calls.map(([event]) => (event as GanttTaskDateChangeEvent<Task>).current)).toEqual([
         expect.objectContaining({ startDate: '2024-03-02', endDate: '2024-03-03' }),
@@ -724,9 +843,13 @@ describe('DcfGanttComponent', () => {
       fixture.componentInstance.requestTaskEdit('a');
       fixture.detectChanges();
       const input = fixture.nativeElement.querySelector('ngx-decaf-date-picker input') as HTMLInputElement;
-      input.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape') event.preventDefault();
-      }, { once: true });
+      input.addEventListener(
+        'keydown',
+        (event) => {
+          if (event.key === 'Escape') event.preventDefault();
+        },
+        { once: true }
+      );
       const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
       input.dispatchEvent(escape);
       fixture.detectChanges();
@@ -744,9 +867,12 @@ describe('DcfGanttComponent', () => {
       pointerFixture.componentInstance.taskDateChanged.subscribe(pointerChanged);
       const pointerDay = pointerDate.querySelector('[aria-label="March 2, 2024"]') as HTMLElement;
       pointerDay.click();
-      expect(pointerChanged).toHaveBeenCalledWith(expect.objectContaining({
-        reason: 'control', current: expect.objectContaining({ startDate: '2024-03-02' }),
-      }));
+      expect(pointerChanged).toHaveBeenCalledWith(
+        expect.objectContaining({
+          reason: 'control',
+          current: expect.objectContaining({ startDate: '2024-03-02' }),
+        })
+      );
 
       const keyboardFixture = render();
       keyboardFixture.componentInstance.requestTaskEdit('a');
@@ -758,9 +884,12 @@ describe('DcfGanttComponent', () => {
       const keyboardDay = keyboardField.querySelector('[aria-label="March 4, 2024"]') as HTMLElement;
       keyboardDay.focus();
       keyboardDay.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, bubbles: true }));
-      expect(keyboardChanged).toHaveBeenCalledWith(expect.objectContaining({
-        reason: 'control', current: expect.objectContaining({ endDate: '2024-03-04' }),
-      }));
+      expect(keyboardChanged).toHaveBeenCalledWith(
+        expect.objectContaining({
+          reason: 'control',
+          current: expect.objectContaining({ endDate: '2024-03-04' }),
+        })
+      );
     });
 
     it('committing a progress emits taskProgressChanged with reason control', () => {
@@ -773,16 +902,23 @@ describe('DcfGanttComponent', () => {
       component.taskProgressChanged.subscribe(changed);
       input.value = '60';
       input.dispatchEvent(new Event('change', { bubbles: true }));
-      expect(changed).toHaveBeenCalledWith(expect.objectContaining({
-        taskId: 'a', previous: 0.4, current: 0.6, reason: 'control',
-      }));
+      expect(changed).toHaveBeenCalledWith(
+        expect.objectContaining({
+          taskId: 'a',
+          previous: 0.4,
+          current: 0.6,
+          reason: 'control',
+        })
+      );
     });
 
     it('shows the rejection reason next to the field and emits the rejection output', async () => {
-      const fixture = render({ translations: {
-        'component.gantt.detail_rejected': 'Change rejected: {{reason}}',
-        'component.gantt.reason_dependency-violation': 'Dependency violation',
-      } });
+      const fixture = render({
+        translations: {
+          'component.gantt.detail_rejected': 'Change rejected: {{reason}}',
+          'component.gantt.reason_dependency-violation': 'Dependency violation',
+        },
+      });
       const component = fixture.componentInstance;
       component.requestTaskEdit('b');
       await Promise.resolve();
@@ -803,7 +939,9 @@ describe('DcfGanttComponent', () => {
       expect(error.textContent).toContain('Change rejected: Dependency violation');
       await Promise.resolve();
       fixture.detectChanges();
-      expect(fixture.nativeElement.querySelector('[aria-live="polite"]')?.textContent).not.toContain('announcement_date_rejected');
+      expect(fixture.nativeElement.querySelector('[aria-live="polite"]')?.textContent).not.toContain(
+        'announcement_date_rejected'
+      );
       expectSlotRendered(ganttTheme.fieldError, fixture.nativeElement);
     });
 
@@ -816,7 +954,9 @@ describe('DcfGanttComponent', () => {
       expect(component.applyDateChange('b', '2024-03-02', '2024-03-07', 'resize')).toBe(false);
       await Promise.resolve();
       fixture.detectChanges();
-      expect(fixture.nativeElement.querySelector('[aria-live="polite"]')?.textContent?.trim()).toBe('translated:component.gantt.announcement_editing');
+      expect(fixture.nativeElement.querySelector('[aria-live="polite"]')?.textContent?.trim()).toBe(
+        'translated:component.gantt.announcement_editing'
+      );
     });
 
     it('offers a single date for a milestone and read-only fields while read-only or disabled', () => {
@@ -830,22 +970,38 @@ describe('DcfGanttComponent', () => {
       readonly.detectChanges();
       readonly.componentInstance.requestTaskEdit('a');
       readonly.detectChanges();
-      expect((readonly.nativeElement.querySelector('ngx-decaf-date-picker') as HTMLElement).querySelector('input')).toBeNull();
-      expect((readonly.nativeElement.querySelector('ngx-decaf-input') as HTMLElement).querySelector('input')).toBeNull();
-      expect((Array.from(readonly.nativeElement.querySelectorAll('.dcf-gantt-detail-fields [role="group"]')) as Element[]).map((group) => group.getAttribute('aria-label'))).toEqual([
+      expect(
+        (readonly.nativeElement.querySelector('ngx-decaf-date-picker') as HTMLElement).querySelector('input')
+      ).toBeNull();
+      expect(
+        (readonly.nativeElement.querySelector('ngx-decaf-input') as HTMLElement).querySelector('input')
+      ).toBeNull();
+      expect(
+        (
+          Array.from(readonly.nativeElement.querySelectorAll('.dcf-gantt-detail-fields [role="group"]')) as Element[]
+        ).map((group) => group.getAttribute('aria-label'))
+      ).toEqual([
         'translated:component.gantt.detail_start',
         'translated:component.gantt.detail_end',
         'translated:component.gantt.detail_progress',
       ]);
-      expect((Array.from(readonly.nativeElement.querySelectorAll('label[for]')) as HTMLLabelElement[]).every((label) => document.getElementById(label.htmlFor) !== null)).toBe(true);
+      expect(
+        (Array.from(readonly.nativeElement.querySelectorAll('label[for]')) as HTMLLabelElement[]).every(
+          (label) => document.getElementById(label.htmlFor) !== null
+        )
+      ).toBe(true);
 
       const disabled = render();
       disabled.componentRef.setInput('disabled', true);
       disabled.detectChanges();
       disabled.componentInstance.requestTaskEdit('a');
       disabled.detectChanges();
-      expect((disabled.nativeElement.querySelector('ngx-decaf-date-picker') as HTMLElement).querySelector('input')).toBeNull();
-      expect((disabled.nativeElement.querySelector('ngx-decaf-input') as HTMLElement).querySelector('input')).toBeNull();
+      expect(
+        (disabled.nativeElement.querySelector('ngx-decaf-date-picker') as HTMLElement).querySelector('input')
+      ).toBeNull();
+      expect(
+        (disabled.nativeElement.querySelector('ngx-decaf-input') as HTMLElement).querySelector('input')
+      ).toBeNull();
     });
   });
 
@@ -868,7 +1024,9 @@ describe('DcfGanttComponent', () => {
       fixture.componentInstance.requestTaskEdit('a');
       fixture.detectChanges();
       expect(fixture.nativeElement.querySelector('.dcf-gantt-detail-close')).not.toBeNull();
-      expect(fixture.nativeElement.querySelector('ngx-decaf-button[data-gantt-view] button')?.getAttribute('aria-pressed')).toBe('false');
+      expect(
+        fixture.nativeElement.querySelector('ngx-decaf-button[data-gantt-view] button')?.getAttribute('aria-pressed')
+      ).toBe('false');
       expect(fixture.nativeElement.querySelectorAll('ngx-decaf-button[data-gantt-view] button')).toHaveLength(5);
     });
   });
@@ -878,9 +1036,13 @@ describe('DcfGanttComponent', () => {
       const fixture = render({ items: [{ id: 'bad', title: 'Bad', start: 'bad', end: '2024-01-01', progress: 2 }] });
       const emitted = vi.fn();
       fixture.componentInstance.modelIssuesChange.subscribe(emitted);
-      fixture.componentRef.setInput('items', [{ id: 'bad-again', title: 'Bad again', start: 'bad', end: '2024-01-01', progress: 2 }]);
+      fixture.componentRef.setInput('items', [
+        { id: 'bad-again', title: 'Bad again', start: 'bad', end: '2024-01-01', progress: 2 },
+      ]);
       fixture.detectChanges();
-      const entries = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('.dcf-gantt-issue'));
+      const entries = Array.from(
+        (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('.dcf-gantt-issue')
+      );
       const issues = emitted.mock.calls.at(-1)?.[0] as readonly { detail: string }[];
       expect(issues.length).toBeGreaterThan(0);
       expect(entries).toHaveLength(issues.length);
@@ -892,17 +1054,21 @@ describe('DcfGanttComponent', () => {
 
   describe('bars', () => {
     it('decorates each bar as a focusable button with an accessible label', async () => {
-      const fixture = render({ translations: {
-        'component.gantt.bar_label': '{{title}} {{start}} {{end}} {{progress}} {{milestone}} {{tooltip}}',
-        'component.gantt.bar_progress': '{{value}} percent complete',
-      } });
+      const fixture = render({
+        translations: {
+          'component.gantt.bar_label': '{{title}} {{start}} {{end}} {{progress}} {{milestone}} {{tooltip}}',
+          'component.gantt.bar_progress': '{{value}} percent complete',
+        },
+      });
       const bars = await renderVendorBars(fixture);
       const bar = bars.find((item) => item.getAttribute('data-gantt-task-id') === 'a')!;
       expect(bars).toHaveLength(TASKS.length);
       expect(bar.getAttribute('tabindex')).toBe('0');
       expect(bar.getAttribute('role')).toBe('button');
       expect(bar.getAttribute('aria-label')).toContain('Alpha');
-      expect(bar.getAttribute('aria-label')).toContain(new Intl.DateTimeFormat('en', { year: 'numeric', month: 'long', day: 'numeric' }).format(new Date(2024, 2, 1)));
+      expect(bar.getAttribute('aria-label')).toContain(
+        new Intl.DateTimeFormat('en', { year: 'numeric', month: 'long', day: 'numeric' }).format(new Date(2024, 2, 1))
+      );
       expect(bar.getAttribute('aria-label')).toContain('40 percent complete');
     });
 
@@ -914,7 +1080,11 @@ describe('DcfGanttComponent', () => {
       expect(bar.getAttribute('aria-pressed')).toBe('true');
       fixture.componentRef.setInput('disabled', true);
       fixture.detectChanges();
-      expect(Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('.gantt-bar-content')).every((item) => item.getAttribute('aria-disabled') === 'true')).toBe(true);
+      expect(
+        Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('.gantt-bar-content')).every(
+          (item) => item.getAttribute('aria-disabled') === 'true'
+        )
+      ).toBe(true);
     });
 
     it('toggles the selected, milestone and read-only classes', async () => {
@@ -935,7 +1105,11 @@ describe('DcfGanttComponent', () => {
       expect(document.activeElement).toBe(bar);
       const focusRule = Array.from(document.styleSheets)
         .flatMap((sheet) => Array.from(sheet.cssRules))
-        .find((rule) => 'selectorText' in rule && (rule as CSSStyleRule).selectorText === '.dcf-gantt .gantt-bar-content:focus-visible') as CSSStyleRule | undefined;
+        .find(
+          (rule) =>
+            'selectorText' in rule &&
+            (rule as CSSStyleRule).selectorText === '.dcf-gantt .gantt-bar-content:focus-visible'
+        ) as CSSStyleRule | undefined;
       expect(focusRule?.style.outline).toBe('2px solid var(--gantt-color-highlight)');
       expect(focusRule?.style.outlineOffset).toBe('2px');
       expect(ganttTheme.bar).not.toMatch(/focus-visible:/);
@@ -947,7 +1121,9 @@ describe('DcfGanttComponent', () => {
       const fixture = render();
       const region = fixture.nativeElement.querySelector('[role="region"]');
       expect(region.getAttribute('aria-label')).toBe('translated:component.gantt.label');
-      expect(fixture.nativeElement.querySelector('[role="toolbar"]').getAttribute('aria-label')).toBe('translated:component.gantt.toolbar');
+      expect(fixture.nativeElement.querySelector('[role="toolbar"]').getAttribute('aria-label')).toBe(
+        'translated:component.gantt.toolbar'
+      );
       expect(fixture.nativeElement.textContent).toContain('translated:component.gantt.view_day');
       fixture.componentRef.setInput('items', []);
       fixture.detectChanges();
@@ -985,15 +1161,22 @@ describe('DcfGanttComponent', () => {
     });
 
     it('builds the bar accessible label and every announcement from the catalog with their parameters', async () => {
-      const fixture = render({ currentLang: 'pt', translations: {
-        'component.gantt.bar_label': 'BAR {{title}} {{start}} {{end}} {{progress}}{{milestone}}{{tooltip}}',
-        'component.gantt.bar_progress': '{{value}} percent complete',
-        'component.gantt.announcement_selected': 'SELECTED {{title}}',
-        'component.gantt.announcement_date_changed': 'DATES {{start}} through {{end}}',
-      } });
+      const fixture = render({
+        currentLang: 'pt',
+        translations: {
+          'component.gantt.bar_label': 'BAR {{title}} {{start}} {{end}} {{progress}}{{milestone}}{{tooltip}}',
+          'component.gantt.bar_progress': '{{value}} percent complete',
+          'component.gantt.announcement_selected': 'SELECTED {{title}}',
+          'component.gantt.announcement_date_changed': 'DATES {{start}} through {{end}}',
+        },
+      });
       const bar = appendBar(fixture);
-      const start = new Intl.DateTimeFormat('pt', { year: 'numeric', month: 'long', day: 'numeric' }).format(new Date(2024, 2, 1));
-      const end = new Intl.DateTimeFormat('pt', { year: 'numeric', month: 'long', day: 'numeric' }).format(new Date(2024, 2, 3));
+      const start = new Intl.DateTimeFormat('pt', { year: 'numeric', month: 'long', day: 'numeric' }).format(
+        new Date(2024, 2, 1)
+      );
+      const end = new Intl.DateTimeFormat('pt', { year: 'numeric', month: 'long', day: 'numeric' }).format(
+        new Date(2024, 2, 3)
+      );
       expect(bar.getAttribute('aria-label')).toContain(`BAR Alpha ${start} ${end} 40 percent complete`);
       bar.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
       fixture.detectChanges();
@@ -1002,8 +1185,12 @@ describe('DcfGanttComponent', () => {
       await Promise.resolve();
       fixture.detectChanges();
       const announcement = fixture.nativeElement.querySelector('[aria-live="polite"]').textContent as string;
-      expect(announcement).toContain(new Intl.DateTimeFormat('pt', { year: 'numeric', month: 'long', day: 'numeric' }).format(new Date(2024, 2, 2)));
-      expect(announcement).toContain(new Intl.DateTimeFormat('pt', { year: 'numeric', month: 'long', day: 'numeric' }).format(new Date(2024, 2, 4)));
+      expect(announcement).toContain(
+        new Intl.DateTimeFormat('pt', { year: 'numeric', month: 'long', day: 'numeric' }).format(new Date(2024, 2, 2))
+      );
+      expect(announcement).toContain(
+        new Intl.DateTimeFormat('pt', { year: 'numeric', month: 'long', day: 'numeric' }).format(new Date(2024, 2, 4))
+      );
     });
   });
 
@@ -1016,7 +1203,10 @@ describe('DcfGanttComponent', () => {
     it('updates the vendor locale when the language changes', () => {
       const fixture = render();
       const service = fixture.debugElement.injector.get(GanttConfigService);
-      const translate = fixture.debugElement.injector.get(TranslateService) as unknown as { currentLang: string; onLangChange: Subject<{ lang: string }> };
+      const translate = fixture.debugElement.injector.get(TranslateService) as unknown as {
+        currentLang: string;
+        onLangChange: Subject<{ lang: string }>;
+      };
       translate.currentLang = 'de';
       translate.onLangChange.next({ lang: 'de' });
       fixture.detectChanges();
@@ -1052,7 +1242,9 @@ describe('DcfGanttComponent', () => {
 
   it('receives the dark palette class from NgxMediaService', () => {
     const fixture = render();
-    const media = fixture.debugElement.injector.get(NgxMediaService) as unknown as { isDarkModeSignal: ReturnType<typeof signal<boolean>> };
+    const media = fixture.debugElement.injector.get(NgxMediaService) as unknown as {
+      isDarkModeSignal: ReturnType<typeof signal<boolean>>;
+    };
     expect(fixture.nativeElement.classList.contains(AngularEngineKeys.DARK_PALETTE_CLASS)).toBe(false);
     media.isDarkModeSignal.set(true);
     fixture.detectChanges();
@@ -1068,7 +1260,9 @@ describe('DcfGanttComponent', () => {
 
   it('maps vendor text, gray, background and focus colors to dark palette tokens', () => {
     const fixture = render();
-    const media = fixture.debugElement.injector.get(NgxMediaService) as unknown as { isDarkModeSignal: ReturnType<typeof signal<boolean>> };
+    const media = fixture.debugElement.injector.get(NgxMediaService) as unknown as {
+      isDarkModeSignal: ReturnType<typeof signal<boolean>>;
+    };
     media.isDarkModeSignal.set(true);
     fixture.detectChanges();
     const vendorRoot = fixture.nativeElement.querySelector('.dcf-gantt') as HTMLElement;
@@ -1076,13 +1270,20 @@ describe('DcfGanttComponent', () => {
     const gantt = fixture.debugElement.injector.get(GanttConfigService).config.styleOptions?.themes?.['default'];
     expect(fixture.nativeElement.classList.contains(AngularEngineKeys.DARK_PALETTE_CLASS)).toBe(true);
     for (const [variable, token] of [
-      ['--dcf-gantt-primary', '--dcf-color-primary'], ['--dcf-gantt-danger', '--dcf-color-danger'],
-      ['--dcf-gantt-highlight', '--dcf-color-gray-0'], ['--dcf-gantt-background', '--dcf-color-gray-9'],
-      ['--dcf-gantt-text-main', '--dcf-text-color'], ['--dcf-gantt-text-muted', '--dcf-color-gray-1'],
-      ['--dcf-gantt-text-light', '--dcf-color-gray-2'], ['--dcf-gantt-text-inverse', '--dcf-color-contrast-black'],
-      ['--dcf-gantt-gray-100', '--dcf-color-gray-9'], ['--dcf-gantt-gray-200', '--dcf-color-gray-8'],
-      ['--dcf-gantt-gray-300', '--dcf-color-gray-7'], ['--dcf-gantt-gray-400', '--dcf-color-gray-6'],
-      ['--dcf-gantt-gray-500', '--dcf-color-gray-5'], ['--dcf-gantt-gray-600', '--dcf-color-gray-4'],
+      ['--dcf-gantt-primary', '--dcf-color-primary'],
+      ['--dcf-gantt-danger', '--dcf-color-danger'],
+      ['--dcf-gantt-highlight', '--dcf-color-gray-0'],
+      ['--dcf-gantt-background', '--dcf-color-gray-9'],
+      ['--dcf-gantt-text-main', '--dcf-text-color'],
+      ['--dcf-gantt-text-muted', '--dcf-color-gray-1'],
+      ['--dcf-gantt-text-light', '--dcf-color-gray-2'],
+      ['--dcf-gantt-text-inverse', '--dcf-color-contrast-black'],
+      ['--dcf-gantt-gray-100', '--dcf-color-gray-9'],
+      ['--dcf-gantt-gray-200', '--dcf-color-gray-8'],
+      ['--dcf-gantt-gray-300', '--dcf-color-gray-7'],
+      ['--dcf-gantt-gray-400', '--dcf-color-gray-6'],
+      ['--dcf-gantt-gray-500', '--dcf-color-gray-5'],
+      ['--dcf-gantt-gray-600', '--dcf-color-gray-4'],
     ]) {
       expect(styles.getPropertyValue(variable)).toContain(token);
     }
@@ -1092,13 +1293,18 @@ describe('DcfGanttComponent', () => {
       highlight: 'var(--dcf-gantt-highlight)',
       background: 'var(--dcf-gantt-background)',
       text: {
-        main: 'var(--dcf-gantt-text-main)', muted: 'var(--dcf-gantt-text-muted)',
-        light: 'var(--dcf-gantt-text-light)', inverse: 'var(--dcf-gantt-text-inverse)',
+        main: 'var(--dcf-gantt-text-main)',
+        muted: 'var(--dcf-gantt-text-muted)',
+        light: 'var(--dcf-gantt-text-light)',
+        inverse: 'var(--dcf-gantt-text-inverse)',
       },
       gray: {
-        100: 'var(--dcf-gantt-gray-100)', 200: 'var(--dcf-gantt-gray-200)',
-        300: 'var(--dcf-gantt-gray-300)', 400: 'var(--dcf-gantt-gray-400)',
-        500: 'var(--dcf-gantt-gray-500)', 600: 'var(--dcf-gantt-gray-600)',
+        100: 'var(--dcf-gantt-gray-100)',
+        200: 'var(--dcf-gantt-gray-200)',
+        300: 'var(--dcf-gantt-gray-300)',
+        400: 'var(--dcf-gantt-gray-400)',
+        500: 'var(--dcf-gantt-gray-500)',
+        600: 'var(--dcf-gantt-gray-600)',
       },
     });
   });
@@ -1106,13 +1312,21 @@ describe('DcfGanttComponent', () => {
   it('keeps the progress overlay visible on the bar in dark mode', () => {
     const stylesheet = readFileSync(join(process.cwd(), 'src/gantt/components/gantt/gantt.component.scss'), 'utf-8');
     const palette = readFileSync(join(process.cwd(), 'src/assets/theme/variables.scss'), 'utf-8');
-    expect(stylesheet).toContain('.dcf-palette-dark .dcf-gantt .gantt-bar-content-progress {\n  background: var(--dcf-color-gray-9);');
+    expect(stylesheet).toContain(
+      '.dcf-palette-dark .dcf-gantt .gantt-bar-content-progress {\n  background: var(--dcf-color-gray-9);'
+    );
     expect(palette).toContain('--dcf-color-gray-0: var(--color-gray-50)');
     expect(palette).toContain('--dcf-color-gray-9: var(--color-gray-900)');
 
     const luminance = (hex: string): number => {
-      const channels = hex.slice(1).match(/.{2}/g)?.map((channel) => parseInt(channel, 16) / 255) ?? [];
-      const linear = channels.map((channel) => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
+      const channels =
+        hex
+          .slice(1)
+          .match(/.{2}/g)
+          ?.map((channel) => parseInt(channel, 16) / 255) ?? [];
+      const linear = channels.map((channel) =>
+        channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
+      );
       return 0.2126 * (linear[0] ?? 0) + 0.7152 * (linear[1] ?? 0) + 0.0722 * (linear[2] ?? 0);
     };
     const light = luminance('#f9fafb');
@@ -1141,7 +1355,17 @@ describe('DcfGanttComponent', () => {
       offsetWidth: { configurable: true, value: 900 },
       getBoundingClientRect: {
         configurable: true,
-        value: () => ({ x: 0, y: 0, top: 0, right: 900, bottom: 600, left: 0, width: 900, height: 600, toJSON: () => ({}) }),
+        value: () => ({
+          x: 0,
+          y: 0,
+          top: 0,
+          right: 900,
+          bottom: 600,
+          left: 0,
+          width: 900,
+          height: 600,
+          toJSON: () => ({}),
+        }),
       },
     });
     const viewportComponent = fixture.debugElement.query(By.css('cdk-virtual-scroll-viewport')).componentInstance as {
@@ -1154,7 +1378,26 @@ describe('DcfGanttComponent', () => {
     await fixture.whenRenderingDone();
     fixture.detectChanges();
     const root = fixture.nativeElement as HTMLElement;
-    for (const slot of [ganttTheme.root, ganttTheme.toolbar, ganttTheme.toolbarEdit, ganttTheme.title, ganttTheme.views, ganttTheme.view, ganttTheme.viewActive, ganttTheme.viewInactive, ganttTheme.canvas, ganttTheme.tableTitle, ganttTheme.tableProgress, ganttTheme.bar, ganttTheme.barLabel, ganttTheme.barMilestone, ganttTheme.barMilestoneDiamond, ganttTheme.help, ganttTheme.srOnly]) expectSlotRendered(slot, root);
+    for (const slot of [
+      ganttTheme.root,
+      ganttTheme.toolbar,
+      ganttTheme.toolbarEdit,
+      ganttTheme.title,
+      ganttTheme.views,
+      ganttTheme.view,
+      ganttTheme.viewActive,
+      ganttTheme.viewInactive,
+      ganttTheme.canvas,
+      ganttTheme.tableTitle,
+      ganttTheme.tableProgress,
+      ganttTheme.bar,
+      ganttTheme.barLabel,
+      ganttTheme.barMilestone,
+      ganttTheme.barMilestoneDiamond,
+      ganttTheme.help,
+      ganttTheme.srOnly,
+    ])
+      expectSlotRendered(slot, root);
     fixture.componentRef.setInput('loading', true);
     fixture.detectChanges();
     expectSlotRendered(ganttTheme.state, root);
@@ -1186,12 +1429,16 @@ describe('DcfGanttComponent', () => {
 
   it('applies exactly one border, background and text colour utility to the active and inactive scale buttons', () => {
     const fixture = render();
-    const buttons = Array.from(fixture.nativeElement.querySelectorAll('[role="toolbar"] [data-gantt-view] button')) as HTMLButtonElement[];
+    const buttons = Array.from(
+      fixture.nativeElement.querySelectorAll('[role="toolbar"] [data-gantt-view] button')
+    ) as HTMLButtonElement[];
     const active = buttons.find((button) => button.getAttribute('aria-pressed') === 'true')!;
     const inactive = buttons.find((button) => button.getAttribute('aria-pressed') === 'false')!;
     const colorUtilities = (button: HTMLButtonElement): string[] =>
       Array.from(button.classList).filter((token) =>
-        /^(?:(?:[a-z-]+):)*(?:(?:bg|border|text)-(?:primary|gray|white|black|transparent|current|inherit)(?:-\d{2,3})?|(?:bg|border|text)-\[[^\]]+\]|\[(?:background|border-color|color):[^\]]+\])$/.test(token),
+        /^(?:(?:[a-z-]+):)*(?:(?:bg|border|text)-(?:primary|gray|white|black|transparent|current|inherit)(?:-\d{2,3})?|(?:bg|border|text)-\[[^\]]+\]|\[(?:background|border-color|color):[^\]]+\])$/.test(
+          token
+        )
       );
     const colorProperty = (utility: string): string | undefined => {
       if (utility.startsWith('bg-') || utility.startsWith('[background:')) return 'bg';
@@ -1203,9 +1450,10 @@ describe('DcfGanttComponent', () => {
       const groups = new Map<string, string[]>();
       for (const token of tokens) {
         const arbitraryProperty = token.search(/\[(?:background|border-color|color):/);
-        const parts = arbitraryProperty === -1
-          ? token.split(':')
-          : [token.slice(0, arbitraryProperty).replace(/:$/, ''), token.slice(arbitraryProperty)];
+        const parts =
+          arbitraryProperty === -1
+            ? token.split(':')
+            : [token.slice(0, arbitraryProperty).replace(/:$/, ''), token.slice(arbitraryProperty)];
         const utility = parts.pop() ?? '';
         const property = colorProperty(utility);
         if (property) {
@@ -1241,7 +1489,9 @@ describe('DcfGanttComponent', () => {
       const target = region.getAttribute('aria-describedby');
       expect(region.getAttribute('aria-label')).toBe('translated:component.gantt.label');
       expect(target).toBeTruthy();
-      expect(fixture.nativeElement.querySelector(`#${target}`)?.textContent).toContain('translated:component.gantt.keyboard_help');
+      expect(fixture.nativeElement.querySelector(`#${target}`)?.textContent).toContain(
+        'translated:component.gantt.keyboard_help'
+      );
       const root = fixture.nativeElement as HTMLElement;
       const ids = new Set(Array.from(root.querySelectorAll<HTMLElement>('[id]'), (element) => element.id));
       root.querySelectorAll<HTMLElement>('[aria-describedby], [aria-labelledby]').forEach((element) => {
@@ -1257,7 +1507,11 @@ describe('DcfGanttComponent', () => {
       const fixture = render();
       const toolbar = fixture.nativeElement.querySelector('[role="toolbar"]') as HTMLElement;
       expect(toolbar.getAttribute('aria-label')).toBe('translated:component.gantt.toolbar');
-      expect((Array.from(toolbar.querySelectorAll('[data-gantt-view] button')) as HTMLButtonElement[]).every((button) => ['true', 'false'].includes(button.getAttribute('aria-pressed') ?? ''))).toBe(true);
+      expect(
+        (Array.from(toolbar.querySelectorAll('[data-gantt-view] button')) as HTMLButtonElement[]).every((button) =>
+          ['true', 'false'].includes(button.getAttribute('aria-pressed') ?? '')
+        )
+      ).toBe(true);
     });
 
     it('exposes loading as status, the error as alert and one polite live region', () => {
@@ -1278,11 +1532,13 @@ describe('DcfGanttComponent', () => {
       fixture.componentRef.setInput('loading', true);
       fixture.detectChanges();
       expect(fixture.nativeElement.querySelectorAll('[aria-live="polite"]')).toHaveLength(1);
-      expect(fixture.nativeElement.querySelector('[role="status"]')?.textContent).toContain('translated:component.gantt.loading');
+      expect(fixture.nativeElement.querySelector('[role="status"]')?.textContent).toContain(
+        'translated:component.gantt.loading'
+      );
     });
 
     it('names the warnings list and the detail dialog and its close button from the catalog', () => {
-      const fixture = render({ items: [{ ...TASKS[0], progress: 3 }], translations: { 'Alpha': 'Alpha' } });
+      const fixture = render({ items: [{ ...TASKS[0], progress: 3 }], translations: { Alpha: 'Alpha' } });
       expect(fixture.nativeElement.querySelector('ul[aria-label="translated:component.gantt.issues"]')).not.toBeNull();
       const host = renderDetailHost();
       const component = host.debugElement.children[0].componentInstance as DcfGanttComponent<Task>;
@@ -1291,7 +1547,9 @@ describe('DcfGanttComponent', () => {
       const dialog = host.nativeElement.querySelector('[role="dialog"]') as HTMLElement;
       const titleId = dialog.getAttribute('aria-labelledby') ?? '';
       expect(host.nativeElement.querySelector(`[id="${titleId}"]`)?.textContent?.trim()).toBe('Alpha');
-      expect(host.nativeElement.querySelector('.dcf-gantt-detail-close').getAttribute('aria-label')).toBe('translated:component.gantt.close');
+      expect(host.nativeElement.querySelector('.dcf-gantt-detail-close').getAttribute('aria-label')).toBe(
+        'translated:component.gantt.close'
+      );
     });
 
     it('moves focus into the detail when it opens and back to the bar when it closes', async () => {
@@ -1323,14 +1581,19 @@ describe('DcfGanttComponent', () => {
       fixture.componentInstance.taskProgressChanged.subscribe(progress);
       bar.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
       bar.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', altKey: true, bubbles: true }));
-      bar.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', altKey: true, shiftKey: true, bubbles: true }));
+      bar.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'ArrowRight', altKey: true, shiftKey: true, bubbles: true })
+      );
       bar.dispatchEvent(new KeyboardEvent('keydown', { key: ']', bubbles: true }));
       expect(selected).toHaveBeenCalled();
       expect(dates).toHaveBeenCalledTimes(2);
-      expect(dates).toHaveBeenLastCalledWith(expect.objectContaining({
-        reason: 'keyboard', mode: 'resize',
-        current: expect.objectContaining({ startDate: '2024-03-01', endDate: '2024-03-04' }),
-      }));
+      expect(dates).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          reason: 'keyboard',
+          mode: 'resize',
+          current: expect.objectContaining({ startDate: '2024-03-01', endDate: '2024-03-04' }),
+        })
+      );
       expect(progress).toHaveBeenCalled();
 
       const toolbar = fixture.nativeElement.querySelector('[role="toolbar"]') as HTMLElement;

@@ -62,9 +62,7 @@ test.afterEach(async ({ page, context }, testInfo) => {
 });
 
 // SKIP(port-map e2e): our demo page differs from the upstream test page (different DOM, seed data or missing controls); see port-map e2e skips.
-test.skip('default render: sprint-1, 4 backlog cards, 4 sprint cards, no console errors', async ({
-  page,
-}) => {
+test.skip('default render: sprint-1, 4 backlog cards, 4 sprint cards, no console errors', async ({ page }) => {
   const errors = attachConsoleErrors(page);
   await openScrum(page);
 
@@ -87,23 +85,17 @@ test.skip('controlled assignment: task-1 -> sprint-1 moves the card and resets o
   await expect(rowSelect).toHaveValue('');
 
   await rowSelect.selectOption('sprint-1');
-  await expect(lastEvent(page)).toHaveText(
-    'sprintAssignmentRequested: task-1 -> sprint-1'
-  );
+  await expect(lastEvent(page)).toHaveText('sprintAssignmentRequested: task-1 -> sprint-1');
   await expect(backlogCardIds(page)).toHaveCount(3);
   await expect(boardCardIds(page)).toHaveCount(5);
-  await expect(
-    sprintBoard(page).locator('[data-kanban-task-id="task-1"]')
-  ).toBeVisible();
+  await expect(sprintBoard(page).locator('[data-kanban-task-id="task-1"]')).toBeVisible();
   // The moved task leaves the backlog, so its row selector is gone.
   await expect(page.locator('[data-scrum-assign-task-id="task-1"]')).toHaveCount(0);
 
   await page.screenshot({ path: `${ARTIFACTS}/assignment.png`, fullPage: true });
 });
 
-test('pointer drag of a backlog card handle reorders and reports backlogReordered', async ({
-  page,
-}) => {
+test('pointer drag of a backlog card handle reorders and reports backlogReordered', async ({ page }) => {
   await openScrum(page);
   const before = await backlogCardIdSequence(page);
   expect(before).toEqual(['task-1', 'task-2', 'task-3', 'task-4']);
@@ -121,18 +113,14 @@ test('pointer drag of a backlog card handle reorders and reports backlogReordere
 });
 
 // SKIP(port-map e2e): our demo page differs from the upstream test page (different DOM, seed data or missing controls); see port-map e2e skips.
-test.skip('keyboard Space/Arrow/Enter on a backlog card reorders, announces and persists', async ({
-  page,
-}) => {
+test.skip('keyboard Space/Arrow/Enter on a backlog card reorders, announces and persists', async ({ page }) => {
   await openScrum(page);
   const before = await backlogCardIdSequence(page);
   await focusBacklogCard(page, 'task-1');
 
   await page.keyboard.press('Space');
   await expect(backlog(page).locator('.dcf-kanban__live')).toContainText('picked up');
-  await expect(
-    backlog(page).locator('[data-kanban-task-id="task-1"]')
-  ).toHaveAttribute('aria-grabbed', 'true');
+  await expect(backlog(page).locator('[data-kanban-task-id="task-1"]')).toHaveAttribute('aria-grabbed', 'true');
 
   await page.keyboard.press('ArrowDown');
   await expect(backlog(page).locator('.dcf-kanban__live')).toContainText('position 2');
@@ -140,9 +128,7 @@ test.skip('keyboard Space/Arrow/Enter on a backlog card reorders, announces and 
   await page.keyboard.press('Enter');
   await expect(lastEvent(page)).toContainText('backlogReordered: task-1');
   await expect(backlog(page).locator('.dcf-kanban__live')).toContainText('moved to');
-  await expect(
-    backlog(page).locator('[data-kanban-task-id="task-1"]')
-  ).toHaveAttribute('aria-grabbed', 'false');
+  await expect(backlog(page).locator('[data-kanban-task-id="task-1"]')).toHaveAttribute('aria-grabbed', 'false');
 
   const after = await backlogCardIdSequence(page);
   expect(after).not.toEqual(before);
@@ -181,9 +167,7 @@ test('edit gesture (Enter per SAA-1050) reports taskEditRequested', async ({ pag
 });
 
 // SKIP(port-map e2e): our demo page differs from the upstream test page (different DOM, seed data or missing controls); see port-map e2e skips.
-test.skip('filter narrows both views, clearing restores counts, no-match shows empty state', async ({
-  page,
-}) => {
+test.skip('filter narrows both views, clearing restores counts, no-match shows empty state', async ({ page }) => {
   const errors = attachConsoleErrors(page);
   await openScrum(page);
   errors.length = 0;
@@ -201,9 +185,7 @@ test.skip('filter narrows both views, clearing restores counts, no-match shows e
   await search.fill('zzzz-no-match');
   await expect(backlogCardIds(page)).toHaveCount(0);
   await expect(boardCardIds(page)).toHaveCount(0);
-  await expect(
-    backlog(page).locator('.dcf-kanban-column__empty').first()
-  ).toContainText('No backlog tasks');
+  await expect(backlog(page).locator('.dcf-kanban-column__empty').first()).toContainText('No backlog tasks');
   await expect(sprintBoard(page).locator('.dcf-kanban-column__empty')).toHaveCount(4);
   expect(errors, `console errors while filtering: ${errors.join('\n')}`).toEqual([]);
 
@@ -211,9 +193,7 @@ test.skip('filter narrows both views, clearing restores counts, no-match shows e
 });
 
 // SKIP(port-map e2e): our demo page differs from the upstream test page (different DOM, seed data or missing controls); see port-map e2e skips.
-test.skip('readonly disables drag handles, assignment selects and keyboard mutation', async ({
-  page,
-}) => {
+test.skip('readonly disables drag handles, assignment selects and keyboard mutation', async ({ page }) => {
   await openScrum(page);
   await page.locator('[data-testid="scrum-readonly"]').locator('input[type="checkbox"]').check();
 

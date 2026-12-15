@@ -19,7 +19,7 @@
  * - `hoc` nests layers around the owner's content, deduped by `(key, id)`.
  * @typedef {('single'|'keyed'|'list'|'chain'|'hoc')} SlotKind
  */
-export type SlotKind = "single" | "keyed" | "list" | "chain" | "hoc";
+export type SlotKind = 'single' | 'keyed' | 'list' | 'chain' | 'hoc';
 
 /**
  * @description Theme/identity scope of a slot or declaration.
@@ -29,7 +29,7 @@ export type SlotKind = "single" | "keyed" | "list" | "chain" | "hoc";
  * @typedef {('root'|'session'|string)} SlotScope
  * @memberOf module:for-angular/slots/contract
  */
-export type SlotScope = "root" | "session" | (string & {});
+export type SlotScope = 'root' | 'session' | (string & {});
 
 /**
  * @description Opaque component handle registered into a slot.
@@ -58,9 +58,7 @@ export interface SlotElectContext {
  * result, in priority then registration order, wins.
  * @typedef {Function} SlotSelector
  */
-export type SlotSelector<T = unknown> = (
-  context: SlotElectContext
-) => T | null | undefined;
+export type SlotSelector<T = unknown> = (context: SlotElectContext) => T | null | undefined;
 
 /**
  * @description Declared runtime specification for one slot key.

@@ -55,9 +55,7 @@ describe('GraphLogsWidgetComponent — on-demand docked drawer (D6/G3-19..21)', 
     const fixture = render();
 
     expect(fixture.nativeElement.querySelector('.graph-logs')).toBeNull();
-    const handle = fixture.nativeElement.querySelector(
-      '.graph-logs__handle',
-    ) as HTMLButtonElement | null;
+    const handle = fixture.nativeElement.querySelector('.graph-logs__handle') as HTMLButtonElement | null;
     expect(handle).not.toBeNull();
     expect(handle?.textContent).toContain('Run log');
   });
@@ -66,9 +64,7 @@ describe('GraphLogsWidgetComponent — on-demand docked drawer (D6/G3-19..21)', 
     const fixture = render();
     expect(graphRunLog.entries()).toHaveLength(0);
 
-    const handle = fixture.nativeElement.querySelector(
-      '.graph-logs__handle',
-    ) as HTMLButtonElement;
+    const handle = fixture.nativeElement.querySelector('.graph-logs__handle') as HTMLButtonElement;
     handle.click();
     fixture.detectChanges();
 
@@ -76,9 +72,7 @@ describe('GraphLogsWidgetComponent — on-demand docked drawer (D6/G3-19..21)', 
     // an open drawer renders even though the run streamed no entries.
     expect(fixture.nativeElement.querySelector('.graph-logs')).not.toBeNull();
     expect(fixture.nativeElement.querySelectorAll('.graph-logs__entry')).toHaveLength(0);
-    expect(
-      fixture.nativeElement.querySelector('.graph-logs__empty')?.textContent,
-    ).toContain('No run messages yet.');
+    expect(fixture.nativeElement.querySelector('.graph-logs__empty')?.textContent).toContain('No run messages yet.');
   });
 
   it('renders run-lifecycle lines (created/validated/validation-issues) even with zero entries', () => {
@@ -115,9 +109,9 @@ describe('GraphLogsWidgetComponent — on-demand docked drawer (D6/G3-19..21)', 
     expect(fixture.nativeElement.querySelectorAll('.graph-logs__entry')).toHaveLength(3);
     expect(fixture.nativeElement.querySelectorAll('.graph-logs__lifecycle-entry')).toHaveLength(1);
 
-    const warnFilter = Array.from(
-      fixture.nativeElement.querySelectorAll('.graph-logs__filter'),
-    ).find((button) => (button as HTMLElement).textContent?.trim() === 'Warnings') as HTMLButtonElement;
+    const warnFilter = Array.from(fixture.nativeElement.querySelectorAll('.graph-logs__filter')).find(
+      (button) => (button as HTMLElement).textContent?.trim() === 'Warnings'
+    ) as HTMLButtonElement;
     warnFilter.click();
     fixture.detectChanges();
 
@@ -130,9 +124,9 @@ describe('GraphLogsWidgetComponent — on-demand docked drawer (D6/G3-19..21)', 
     graphRunLog.setOpen(true);
     fixture.detectChanges();
 
-    const dismiss = Array.from(
-      fixture.nativeElement.querySelectorAll('.graph-logs__icon-btn'),
-    ).find((button) => (button as HTMLElement).textContent?.includes('×')) as HTMLButtonElement;
+    const dismiss = Array.from(fixture.nativeElement.querySelectorAll('.graph-logs__icon-btn')).find((button) =>
+      (button as HTMLElement).textContent?.includes('×')
+    ) as HTMLButtonElement;
     dismiss.click();
     fixture.detectChanges();
 
@@ -167,9 +161,9 @@ describe('GraphLogsWidgetComponent — on-demand docked drawer (D6/G3-19..21)', 
     graphRunLog.setOpen(true);
     fixture.detectChanges();
 
-    const clear = Array.from(
-      fixture.nativeElement.querySelectorAll('.graph-logs__icon-btn'),
-    ).find((button) => (button as HTMLElement).textContent?.trim() === 'Clear') as HTMLButtonElement;
+    const clear = Array.from(fixture.nativeElement.querySelectorAll('.graph-logs__icon-btn')).find(
+      (button) => (button as HTMLElement).textContent?.trim() === 'Clear'
+    ) as HTMLButtonElement;
     clear.click();
     fixture.detectChanges();
 
@@ -208,9 +202,7 @@ describe('GraphLogsWidgetComponent — always-visible dock bar and animated draw
     const fixture = render();
 
     expect(header(fixture).textContent).toContain('Run console');
-    expect(fixture.nativeElement.querySelector('.graph-logs__title')?.textContent).toContain(
-      'Run console'
-    );
+    expect(fixture.nativeElement.querySelector('.graph-logs__title')?.textContent).toContain('Run console');
     expect(fixture.nativeElement.querySelector('.graph-logs__handle')).not.toBeNull();
     expect(drawer(fixture).getAttribute('aria-hidden')).toBe('true');
     expect(drawer(fixture).getAttribute('inert')).toBe('');
@@ -221,9 +213,7 @@ describe('GraphLogsWidgetComponent — always-visible dock bar and animated draw
 
   it('raises the drawer from the top-bar chevron and lowers it again without unmounting the bar', () => {
     const fixture = render();
-    const toggle = fixture.nativeElement.querySelector(
-      '.graph-logs__toggle'
-    ) as HTMLButtonElement;
+    const toggle = fixture.nativeElement.querySelector('.graph-logs__toggle') as HTMLButtonElement;
 
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
     toggle.click();
@@ -250,9 +240,7 @@ describe('GraphLogsWidgetComponent — always-visible dock bar and animated draw
   it('raises from the Run log handle and dismisses back to the always-visible bar', () => {
     const fixture = render();
 
-    const handle = fixture.nativeElement.querySelector(
-      '.graph-logs__handle'
-    ) as HTMLButtonElement;
+    const handle = fixture.nativeElement.querySelector('.graph-logs__handle') as HTMLButtonElement;
     handle.click();
     fixture.detectChanges();
     expect(drawer(fixture).hasAttribute('inert')).toBe(false);
@@ -274,9 +262,7 @@ describe('GraphLogsWidgetComponent — always-visible dock bar and animated draw
     graphRunLog.setCollapsed(true);
     fixture.detectChanges();
 
-    const toggle = fixture.nativeElement.querySelector(
-      '.graph-logs__toggle'
-    ) as HTMLButtonElement;
+    const toggle = fixture.nativeElement.querySelector('.graph-logs__toggle') as HTMLButtonElement;
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
     expect(drawer(fixture).getAttribute('inert')).toBe('');
     expect(drawer(fixture).getAttribute('aria-hidden')).toBe('true');

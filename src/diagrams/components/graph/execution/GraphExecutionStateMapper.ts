@@ -3,14 +3,14 @@
  * @summary Maps graph execution events to Angular UI state updates.
  * @description Translates GraphExecutionEvent instances into updates for GraphNodeUiExecutionState and GraphEdgeUiExecutionState maps.
  */
-import type { GraphExecutionEvent, GraphVisualState } from "@decaf-ts/as-graph/shared";
+import type { GraphExecutionEvent, GraphVisualState } from '@decaf-ts/as-graph/shared';
 
 import type {
   GraphEdgeExecutionStateMap,
   GraphEdgeUiExecutionState,
   GraphNodeExecutionStateMap,
   GraphNodeUiExecutionState,
-} from "../types";
+} from '../types';
 
 const TERMINAL_NODE_STATUSES = new Set(['succeeded', 'failed', 'cached', 'skipped']);
 const TERMINAL_EDGE_STATUSES = new Set(['succeeded', 'failed', 'skipped']);
@@ -24,11 +24,7 @@ export class GraphExecutionStateMapper {
    * Applies an event to the given node and edge state maps, mutating them
    * in place.
    */
-  apply(
-    event: GraphExecutionEvent,
-    nodes: GraphNodeExecutionStateMap,
-    edges: GraphEdgeExecutionStateMap
-  ): void {
+  apply(event: GraphExecutionEvent, nodes: GraphNodeExecutionStateMap, edges: GraphEdgeExecutionStateMap): void {
     if (event.type === 'workflow.failed') {
       this.markRunFailure(event, nodes);
       this.markUnexecutedSkipped(nodes, edges);
@@ -49,14 +45,9 @@ export class GraphExecutionStateMapper {
    * already failed, the running node — or else the first node still waiting to
    * execute — is marked failed with the run's structured error.
    */
-  private markRunFailure(
-    event: GraphExecutionEvent,
-    nodes: GraphNodeExecutionStateMap
-  ): void {
+  private markRunFailure(event: GraphExecutionEvent, nodes: GraphNodeExecutionStateMap): void {
     if (Object.values(nodes).some((state) => state.status === 'failed')) return;
-    const anchorId =
-      (event.nodeId && nodes[event.nodeId] ? event.nodeId : undefined) ??
-      this.failureAnchorId(nodes);
+    const anchorId = (event.nodeId && nodes[event.nodeId] ? event.nodeId : undefined) ?? this.failureAnchorId(nodes);
     if (!anchorId) return;
     const state = nodes[anchorId] ?? { status: 'failed' };
     nodes[anchorId] = {
@@ -73,9 +64,7 @@ export class GraphExecutionStateMapper {
    * else the first node that never reached a terminal state. A run whose nodes
    * all succeeded has no failure anchor.
    */
-  private failureAnchorId(
-    nodes: GraphNodeExecutionStateMap
-  ): string | undefined {
+  private failureAnchorId(nodes: GraphNodeExecutionStateMap): string | undefined {
     const entries = Object.entries(nodes);
     const running = entries.find(([, state]) => state.status === 'running');
     if (running) return running[0];
@@ -92,10 +81,7 @@ export class GraphExecutionStateMapper {
    * reached a terminal execution state: BLOCKED/pending/idiing nodes and
    * their un-routed edges are marked `skipped` (faded/disabled).
    */
-  private markUnexecutedSkipped(
-    nodes: GraphNodeExecutionStateMap,
-    edges: GraphEdgeExecutionStateMap
-  ): void {
+  private markUnexecutedSkipped(nodes: GraphNodeExecutionStateMap, edges: GraphEdgeExecutionStateMap): void {
     for (const [id, state] of Object.entries(nodes)) {
       if (!TERMINAL_NODE_STATUSES.has(state.status) && state.status !== 'failed') {
         nodes[id] = { ...state, status: 'skipped' };
@@ -118,16 +104,13 @@ export class GraphExecutionStateMapper {
    * @param event Graph execution event carrying a `nodeId`.
    * @param nodes State map mutated in place for the event's node.
    */
-  private applyNodeEvent(
-    event: GraphExecutionEvent,
-    nodes: GraphNodeExecutionStateMap
-  ): void {
+  private applyNodeEvent(event: GraphExecutionEvent, nodes: GraphNodeExecutionStateMap): void {
     const id = event.nodeId!;
     const existing = nodes[id] ?? {};
     const state: GraphNodeUiExecutionState = { ...existing };
 
     switch (event.type) {
-      case "node.stateChanged": {
+      case 'node.stateChanged': {
         const visualState = (event.payload as { state?: GraphVisualState } | undefined)?.state;
         if (visualState) {
           state.status = visualState;
@@ -139,61 +122,60 @@ export class GraphExecutionStateMapper {
         }
         break;
       }
-      case "node.started":
-        state.status = "running";
-        state.visualState = "running";
+      case 'node.started':
+        state.status = 'running';
+        state.visualState = 'running';
         state.startedAt = event.timestamp.toISOString();
         break;
-      case "node.output":
+      case 'node.output':
         state.progress = event.payload;
         break;
-      case "node.completed":
-        state.status = "succeeded";
-        state.visualState = "succeeded";
+      case 'node.completed':
+        state.status = 'succeeded';
+        state.visualState = 'succeeded';
         state.finishedAt = event.timestamp.toISOString();
-      if (event.payload && typeof event.payload === "object") {
-        state.outputs = (event.payload as { outputs?: Record<string, unknown> }).outputs;
-      }
+        if (event.payload && typeof event.payload === 'object') {
+          state.outputs = (event.payload as { outputs?: Record<string, unknown> }).outputs;
+        }
         break;
-      case "node.failed":
-        state.status = "failed";
-        state.visualState = "failed";
+      case 'node.failed':
+        state.status = 'failed';
+        state.visualState = 'failed';
         state.finishedAt = event.timestamp.toISOString();
         state.error = event.error;
         break;
-      case "node.cacheHit":
+      case 'node.cacheHit':
         state.fromCache = true;
-        state.status = "cached";
-        state.visualState = "succeeded";
+        state.status = 'cached';
+        state.visualState = 'succeeded';
         break;
-      case "node.skipped":
-        state.status = "skipped";
-        state.visualState = "skipped";
+      case 'node.skipped':
+        state.status = 'skipped';
+        state.visualState = 'skipped';
         state.finishedAt = event.timestamp.toISOString();
         break;
-      case "node.pinned":
+      case 'node.pinned':
         state.pinned = true;
         break;
-      case "node.unpinned":
+      case 'node.unpinned':
         state.pinned = false;
         break;
-      case "loop.started":
+      case 'loop.started':
         state.loop = state.loop ?? {};
-        state.status = "running";
-        state.visualState = "running";
+        state.status = 'running';
+        state.visualState = 'running';
         break;
-      case "loop.iteration.started":
+      case 'loop.iteration.started':
         state.loop = state.loop ?? {};
         state.loop.currentIteration = event.iteration;
         break;
-      case "loop.iteration.completed":
+      case 'loop.iteration.completed':
         state.loop = state.loop ?? {};
-        state.loop.completedIterations =
-          (state.loop.completedIterations ?? 0) + 1;
+        state.loop.completedIterations = (state.loop.completedIterations ?? 0) + 1;
         break;
-      case "loop.completed":
-        state.status = "succeeded";
-        state.visualState = "succeeded";
+      case 'loop.completed':
+        state.status = 'succeeded';
+        state.visualState = 'succeeded';
         state.finishedAt = event.timestamp.toISOString();
         break;
       default:
@@ -211,15 +193,12 @@ export class GraphExecutionStateMapper {
    * @param event Graph execution event carrying an `edgeId`.
    * @param edges State map mutated in place for the event's edge.
    */
-  private applyEdgeEvent(
-    event: GraphExecutionEvent,
-    edges: GraphEdgeExecutionStateMap
-  ): void {
+  private applyEdgeEvent(event: GraphExecutionEvent, edges: GraphEdgeExecutionStateMap): void {
     const id = event.edgeId!;
     const existing = edges[id] ?? {};
     const state: GraphEdgeUiExecutionState = { ...existing };
 
-    if (event.type === "edge.stateChanged") {
+    if (event.type === 'edge.stateChanged') {
       const visualState = (event.payload as { state?: GraphVisualState } | undefined)?.state;
       if (visualState) {
         state.status = visualState;
@@ -230,9 +209,9 @@ export class GraphExecutionStateMapper {
       }
     }
 
-    if (event.type === "edge.valueRouted") {
-      state.status = "succeeded";
-      state.visualState = "succeeded";
+    if (event.type === 'edge.valueRouted') {
+      state.status = 'succeeded';
+      state.visualState = 'succeeded';
       state.lastValue = (event.payload as { value?: unknown } | undefined)?.value;
       state.updatedAt = event.timestamp.toISOString();
     }

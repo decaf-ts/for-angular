@@ -12,9 +12,7 @@ test.setTimeout(90_000);
 const live = (page: Page) => page.locator('.dcf-kanban__live');
 
 async function activeTaskId(page: Page): Promise<string | null> {
-  return page.evaluate(
-    () => (document.activeElement as HTMLElement | null)?.dataset['kanbanTaskId'] ?? null
-  );
+  return page.evaluate(() => (document.activeElement as HTMLElement | null)?.dataset['kanbanTaskId'] ?? null);
 }
 
 async function tabToFirstCard(page: Page): Promise<void> {
@@ -49,10 +47,7 @@ test.skip('keyboard grab, arrow preview, Enter drop keeps focus and announces ea
 
   await page.keyboard.press('Space');
   await expect(live(page)).toContainText('picked up');
-  await expect(page.locator('[data-kanban-task-id="task-1"]')).toHaveAttribute(
-    'aria-grabbed',
-    'true'
-  );
+  await expect(page.locator('[data-kanban-task-id="task-1"]')).toHaveAttribute('aria-grabbed', 'true');
 
   await page.keyboard.press('ArrowDown');
   await expect(live(page)).toContainText('position 2');
@@ -66,10 +61,7 @@ test.skip('keyboard grab, arrow preview, Enter drop keeps focus and announces ea
   await expect(lastEvent(page)).toContainText('taskReordered: task-1');
   await expect(live(page)).toContainText('moved to');
   await expect.poll(() => activeTaskId(page)).toBe('task-1');
-  await expect(page.locator('[data-kanban-task-id="task-1"]')).toHaveAttribute(
-    'aria-grabbed',
-    'false'
-  );
+  await expect(page.locator('[data-kanban-task-id="task-1"]')).toHaveAttribute('aria-grabbed', 'false');
 });
 
 // SKIP(port-map e2e): our demo page differs from the upstream test page (different DOM, seed data or missing controls); see port-map e2e skips.
@@ -81,10 +73,7 @@ test.skip('keyboard Escape cancels a preview without emitting a move', async ({ 
 
   await expect(lastEvent(page)).toContainText('taskMoveRejected: task-1 cancelled');
   await expect(live(page)).toContainText('Move cancelled');
-  await expect(page.locator('[data-kanban-task-id="task-1"]')).toHaveAttribute(
-    'aria-grabbed',
-    'false'
-  );
+  await expect(page.locator('[data-kanban-task-id="task-1"]')).toHaveAttribute('aria-grabbed', 'false');
   await expect(lastEvent(page)).not.toContainText('taskReordered');
 });
 

@@ -1,15 +1,20 @@
-import { Component, ElementRef, OnDestroy, effect, inject, input, signal, viewChild } from "@angular/core";
-import { GenuiAssetLoaderService } from "../../genui-asset-loader.service";
-import { GenuiI18nService } from "../../i18n/genui-i18n";
-import { GENUI_LIMITS } from "../../limits";
-import type { GenuiMesh, GenuiNode } from "../../types";
+import { Component, ElementRef, OnDestroy, effect, inject, input, signal, viewChild } from '@angular/core';
+import { GenuiAssetLoaderService } from '../../genui-asset-loader.service';
+import { GenuiI18nService } from '../../i18n/genui-i18n';
+import { GENUI_LIMITS } from '../../limits';
+import type { GenuiMesh, GenuiNode } from '../../types';
 
 interface ThreeApi {
   Scene: new () => {
     background: unknown;
     add(object: unknown): void;
   };
-  PerspectiveCamera: new (fov: number, aspect: number, near: number, far: number) => {
+  PerspectiveCamera: new (
+    fov: number,
+    aspect: number,
+    near: number,
+    far: number
+  ) => {
     position: { z: number; set(x: number, y: number, z: number): void };
     lookAt(x: number, y: number, z: number): void;
   };
@@ -21,14 +26,20 @@ interface ThreeApi {
   };
   Color: new (value: string | number) => unknown;
   AmbientLight: new (color: number, intensity: number) => unknown;
-  DirectionalLight: new (color: number, intensity: number) => { position: { set(x: number, y: number, z: number): void } };
+  DirectionalLight: new (
+    color: number,
+    intensity: number
+  ) => { position: { set(x: number, y: number, z: number): void } };
   BoxGeometry: new (w: number, h: number, d: number) => unknown;
   SphereGeometry: new (radius: number, width: number, height: number) => unknown;
   ConeGeometry: new (radius: number, height: number, segments: number) => unknown;
   CylinderGeometry: new (rt: number, rb: number, h: number, segments: number) => unknown;
   TorusGeometry: new (radius: number, tube: number, radial: number, tubular: number) => unknown;
   MeshStandardMaterial: new (options: { color: number }) => unknown;
-  Mesh: new (geometry: unknown, material: unknown) => {
+  Mesh: new (
+    geometry: unknown,
+    material: unknown
+  ) => {
     position: { set(x: number, y: number, z: number): void };
     rotation: { set(x: number, y: number, z: number): void };
     scale: { set(x: number, y: number, z: number): void };
@@ -43,19 +54,28 @@ interface ThreeApi {
  * @class GenuiScene3dComponent
  */
 @Component({
-  selector: "ngx-decaf-genui-scene3d",
+  selector: 'ngx-decaf-genui-scene3d',
   template: `
     @if (failed()) {
       <p class="genui-empty">{{ failureText }}</p>
     } @else {
-      @if (title()) { <figcaption class="genui-scene__title">{{ title() }}</figcaption> }
+      @if (title()) {
+        <figcaption class="genui-scene__title">{{ title() }}</figcaption>
+      }
       <div #host class="genui-scene" role="img" [attr.aria-label]="title() ?? '3D scene'"></div>
     }
   `,
   styles: [
     `
-      .genui-scene { width: 100%; height: 280px; }
-      .genui-scene canvas { width: 100%; height: 100%; display: block; }
+      .genui-scene {
+        width: 100%;
+        height: 280px;
+      }
+      .genui-scene canvas {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
     `,
   ],
   standalone: true,
@@ -67,11 +87,11 @@ export class GenuiScene3dComponent implements OnDestroy {
   /** @description Scene node with meshes and lighting. */
   readonly node = input.required<GenuiNode>();
   /** @description Host element that receives the canvas. */
-  readonly host = viewChild<ElementRef<HTMLDivElement>>("host");
+  readonly host = viewChild<ElementRef<HTMLDivElement>>('host');
   /** @description Whether the last render attempt failed. */
   readonly failed = signal(false);
   /** @description Localized failure message. */
-  readonly failureText = this.i18n.t("scene3d.failed");
+  readonly failureText = this.i18n.t('scene3d.failed');
 
   private renderer: { dispose(): void } | null = null;
 
@@ -88,17 +108,17 @@ export class GenuiScene3dComponent implements OnDestroy {
 
   private scaleTuple(value: number | [number, number, number] | undefined): [number, number, number] {
     if (value === undefined) return [1, 1, 1];
-    return typeof value === "number" ? [value, value, value] : value;
+    return typeof value === 'number' ? [value, value, value] : value;
   }
 
   private async render(element: HTMLElement, node: GenuiNode): Promise<void> {
     try {
-      const three = (await this.assets.load("three")) as ThreeApi;
+      const three = (await this.assets.load('three')) as ThreeApi;
       const raw = node as unknown as { meshes?: GenuiMesh[]; ambient?: number; background?: string };
       const width = Math.max(1, element.clientWidth || 320);
       const height = Math.max(1, element.clientHeight || 280);
       const scene = new three.Scene();
-      if (typeof raw.background === "string") {
+      if (typeof raw.background === 'string') {
         scene.background = new three.Color(raw.background);
       }
       const camera = new three.PerspectiveCamera(45, width / height, 0.1, 1000);
@@ -115,13 +135,13 @@ export class GenuiScene3dComponent implements OnDestroy {
       (raw.meshes ?? []).slice(0, GENUI_LIMITS.maxMeshes).forEach((mesh, index) => {
         const size = this.scaleTuple(mesh.size ?? 1);
         const geometry =
-          mesh.shape === "sphere"
+          mesh.shape === 'sphere'
             ? new three.SphereGeometry(size[0], 24, 16)
-            : mesh.shape === "cone"
+            : mesh.shape === 'cone'
               ? new three.ConeGeometry(size[0], size[1], 24)
-              : mesh.shape === "cylinder"
+              : mesh.shape === 'cylinder'
                 ? new three.CylinderGeometry(size[0], size[0], size[1], 24)
-                : mesh.shape === "torus"
+                : mesh.shape === 'torus'
                   ? new three.TorusGeometry(size[0], Math.max(0.1, size[1] / 4), 16, 48)
                   : new three.BoxGeometry(size[0], size[1], size[2]);
         const material = new three.MeshStandardMaterial({ color: 0x6c8cff });

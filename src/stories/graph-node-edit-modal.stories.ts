@@ -127,8 +127,7 @@ export const degradedCatalogue: Story = {
     nodeInstance: codeInstance,
     parameterDefs: [],
     degraded: true,
-    degradedReason:
-      'The node catalogue backend is unavailable; dynamic parameter options may be incomplete.',
+    degradedReason: 'The node catalogue backend is unavailable; dynamic parameter options may be incomplete.',
   },
 };
 

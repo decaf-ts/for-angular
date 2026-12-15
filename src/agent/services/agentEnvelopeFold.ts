@@ -21,17 +21,14 @@
  * by the first matching response, failure, or terminal envelope, and terminal
  * timestamps are idempotent (the first terminal envelope wins).
  */
-import {
-  GraphExecutionEventType,
-  isGraphRunTerminalEventType,
-} from "@decaf-ts/as-graph/shared";
-import type { GraphRunEventEnvelope } from "@decaf-ts/as-graph/shared";
+import { GraphExecutionEventType, isGraphRunTerminalEventType } from '@decaf-ts/as-graph/shared';
+import type { GraphRunEventEnvelope } from '@decaf-ts/as-graph/shared';
 import type {
   AgentChatMessagePart,
   AgentChatMessageView,
   AgentChatRoundtripTelemetry,
   AgentChatStructuredObjectView,
-} from "../types";
+} from '../types';
 
 /**
  * Conversation state produced by folding a run's envelopes: the transcript
@@ -92,7 +89,7 @@ export function emptyAgentChatFoldState(): AgentChatFoldState {
 export function agentChatFoldEnvelope(
   state: AgentChatFoldState,
   envelope: GraphRunEventEnvelope,
-  opts: { replay?: boolean } = {},
+  opts: { replay?: boolean } = {}
 ): AgentChatFoldState {
   const messages = state.messages.slice();
   const roundtrips = state.roundtrips.slice();
@@ -101,7 +98,7 @@ export function agentChatFoldEnvelope(
   const roundtrip = roundtripOf(roundtrips, envelope.runId, opts.replay === true);
   switch (envelope.type) {
     case GraphExecutionEventType.WORKFLOW_STARTED:
-      roundtrip.status = "running";
+      roundtrip.status = 'running';
       roundtrip.startedAt = envelope.timestamp;
       break;
     case GraphExecutionEventType.NODE_QUEUED:
@@ -123,13 +120,13 @@ export function agentChatFoldEnvelope(
       foldWorkflowCompleted(messages, roundtrip, envelope);
       break;
     case GraphExecutionEventType.WORKFLOW_FAILED:
-      roundtrip.status = "failed";
+      roundtrip.status = 'failed';
       roundtrip.finishedAt = envelope.timestamp;
       roundtrip.error = errorPayloadOf(envelope);
       replacePendingWithFailure(messages, envelope, roundtrip);
       break;
     case GraphExecutionEventType.WORKFLOW_CANCELLED:
-      roundtrip.status = "cancelled";
+      roundtrip.status = 'cancelled';
       roundtrip.finishedAt = envelope.timestamp;
       replacePendingWithFailure(messages, envelope, roundtrip);
       break;
@@ -155,13 +152,13 @@ export function agentChatFoldEnvelope(
 function roundtripOf(
   roundtrips: AgentChatRoundtripTelemetry[],
   runId: string,
-  replay: boolean,
+  replay: boolean
 ): AgentChatRoundtripTelemetry {
   const existing = roundtrips.find((entry) => entry.runId === runId);
   if (existing) return existing;
   const created: AgentChatRoundtripTelemetry = {
     runId,
-    status: "queued",
+    status: 'queued',
     ...(replay ? { replayed: true } : {}),
   };
   roundtrips.push(created);
@@ -177,26 +174,22 @@ function roundtripOf(
 function foldNodeOutput(
   messages: AgentChatMessageView[],
   roundtrip: AgentChatRoundtripTelemetry,
-  envelope: GraphRunEventEnvelope,
+  envelope: GraphRunEventEnvelope
 ): void {
   const payload = recordOf(envelope.payload);
-  const response = stringMemberOf(envelope.payload, "response") ?? stringMemberOf(envelope.payload, "text");
+  const response = stringMemberOf(envelope.payload, 'response') ?? stringMemberOf(envelope.payload, 'text');
   const parts = messagePartsOf(payload);
   if (response === undefined && !parts.length) return;
   const actions = actionNamesOf(envelope.payload);
-  const streaming = payload?.["streaming"] === true;
-  const explicitId = stringMemberOf(envelope.payload, "messageId");
-  const pendingIndex = messages.findIndex(
-    (message) => message.pending && message.runId === envelope.runId,
-  );
-  const explicitIndex = explicitId
-    ? messages.findIndex((message) => message.id === explicitId)
-    : -1;
+  const streaming = payload?.['streaming'] === true;
+  const explicitId = stringMemberOf(envelope.payload, 'messageId');
+  const pendingIndex = messages.findIndex((message) => message.pending && message.runId === envelope.runId);
+  const explicitIndex = explicitId ? messages.findIndex((message) => message.id === explicitId) : -1;
   const streamingIndex = findLastStreamingAssistantIndex(messages, envelope.runId);
   const view: AgentChatMessageView = {
     id: explicitId ?? `${envelope.runId}:${envelope.sequence}`,
-    role: "assistant",
-    content: response ?? "",
+    role: 'assistant',
+    content: response ?? '',
     attachments: [],
     knowledgeSourceIds: [],
     createdAt: envelope.timestamp,
@@ -218,21 +211,14 @@ function foldNodeOutput(
   } else {
     messages.push(view);
   }
-  if (roundtrip.status === "queued") roundtrip.status = "running";
+  if (roundtrip.status === 'queued') roundtrip.status = 'running';
 }
 
 /** Index of the newest still-streaming assistant message for `runId`, or `-1`. */
-function findLastStreamingAssistantIndex(
-  messages: AgentChatMessageView[],
-  runId: string,
-): number {
+function findLastStreamingAssistantIndex(messages: AgentChatMessageView[], runId: string): number {
   for (let index = messages.length - 1; index >= 0; index -= 1) {
     const message = messages[index];
-    if (
-      message.role === "assistant" &&
-      message.runId === runId &&
-      message.streaming === true
-    ) {
+    if (message.role === 'assistant' && message.runId === runId && message.streaming === true) {
       return index;
     }
   }
@@ -246,18 +232,15 @@ function findLastStreamingAssistantIndex(
  * never breaks the transcript fold.
  */
 function messagePartsOf(payload: Record<string, unknown> | null): AgentChatMessagePart[] {
-  const raw = payload?.["parts"];
+  const raw = payload?.['parts'];
   if (!Array.isArray(raw)) return [];
-  const kinds = new Set(["text", "attachment", "tool", "reasoning", "code"]);
+  const kinds = new Set(['text', 'attachment', 'tool', 'reasoning', 'code']);
   const parts: AgentChatMessagePart[] = [];
   raw.forEach((entry, index) => {
     const record = recordOf(entry);
-    const kind = record?.["kind"];
-    if (!record || typeof kind !== "string" || !kinds.has(kind)) return;
-    const id =
-      typeof record["id"] === "string" && record["id"].length > 0
-        ? record["id"]
-        : `${kind}-${index}`;
+    const kind = record?.['kind'];
+    if (!record || typeof kind !== 'string' || !kinds.has(kind)) return;
+    const id = typeof record['id'] === 'string' && record['id'].length > 0 ? record['id'] : `${kind}-${index}`;
     parts.push({ ...(record as unknown as AgentChatMessagePart), id });
   });
   return parts;
@@ -272,18 +255,16 @@ function messagePartsOf(payload: Record<string, unknown> | null): AgentChatMessa
 function foldNodeFailure(
   messages: AgentChatMessageView[],
   roundtrip: AgentChatRoundtripTelemetry,
-  envelope: GraphRunEventEnvelope,
+  envelope: GraphRunEventEnvelope
 ): void {
   const payload = errorPayloadOf(envelope);
   if (!payload?.message) return;
   roundtrip.error = roundtrip.error ?? payload;
-  const pendingIndex = messages.findIndex(
-    (message) => message.pending && message.runId === envelope.runId,
-  );
+  const pendingIndex = messages.findIndex((message) => message.pending && message.runId === envelope.runId);
   if (pendingIndex < 0) return;
   messages[pendingIndex] = {
     id: `${envelope.runId}:${envelope.sequence}`,
-    role: "error",
+    role: 'error',
     content: payload.message,
     attachments: [],
     knowledgeSourceIds: [],
@@ -300,22 +281,20 @@ function foldNodeFailure(
 function foldWorkflowCompleted(
   messages: AgentChatMessageView[],
   roundtrip: AgentChatRoundtripTelemetry,
-  envelope: GraphRunEventEnvelope,
+  envelope: GraphRunEventEnvelope
 ): void {
-  roundtrip.status = "succeeded";
+  roundtrip.status = 'succeeded';
   roundtrip.finishedAt = envelope.timestamp;
-  const hasAssistant = messages.some(
-    (message) => message.role === "assistant" && message.runId === envelope.runId,
-  );
+  const hasAssistant = messages.some((message) => message.role === 'assistant' && message.runId === envelope.runId);
   if (hasAssistant) return;
   const fallback =
-    stringMemberOf(envelope.payload, "answer") ??
-    stringMemberOf(envelope.payload, "response") ??
-    stringMemberOf(envelope.payload, "result");
+    stringMemberOf(envelope.payload, 'answer') ??
+    stringMemberOf(envelope.payload, 'response') ??
+    stringMemberOf(envelope.payload, 'result');
   if (fallback === undefined) return;
   messages.push({
     id: `${envelope.runId}:${envelope.sequence}`,
-    role: "assistant",
+    role: 'assistant',
     content: fallback,
     attachments: [],
     knowledgeSourceIds: [],
@@ -333,19 +312,17 @@ function foldWorkflowCompleted(
 function replacePendingWithFailure(
   messages: AgentChatMessageView[],
   envelope: GraphRunEventEnvelope,
-  roundtrip: AgentChatRoundtripTelemetry,
+  roundtrip: AgentChatRoundtripTelemetry
 ): void {
   const payload = errorPayloadOf(envelope);
-  const pendingIndex = messages.findIndex(
-    (message) => message.pending && message.runId === envelope.runId,
-  );
+  const pendingIndex = messages.findIndex((message) => message.pending && message.runId === envelope.runId);
   if (pendingIndex < 0) return;
   messages[pendingIndex] = {
     id: `${envelope.runId}:${envelope.sequence}`,
-    role: "error",
+    role: 'error',
     content:
       payload?.message ??
-      (roundtrip.status === "cancelled" ? "agent.chat.status.cancelled" : "agent.chat.status.failed"),
+      (roundtrip.status === 'cancelled' ? 'agent.chat.status.cancelled' : 'agent.chat.status.failed'),
     attachments: [],
     knowledgeSourceIds: [],
     createdAt: envelope.timestamp,
@@ -358,24 +335,21 @@ function replacePendingWithFailure(
  * envelope's payload: the `structuredOutput` member wins over `object`; both
  * must be present and non-null. Invokes `set` at most once per envelope.
  */
-function foldStructuredObject(
-  envelope: GraphRunEventEnvelope,
-  set: (value: unknown) => void,
-): void {
+function foldStructuredObject(envelope: GraphRunEventEnvelope, set: (value: unknown) => void): void {
   const payload = recordOf(envelope.payload);
   if (!payload) return;
   const structured =
-    payload["structuredOutput"] !== undefined
-      ? payload["structuredOutput"]
-      : payload["object"] !== undefined
-        ? payload["object"]
+    payload['structuredOutput'] !== undefined
+      ? payload['structuredOutput']
+      : payload['object'] !== undefined
+        ? payload['object']
         : undefined;
   if (structured !== undefined && structured !== null) set(structured);
 }
 
 /** Returns `value` as a plain record, or `null` for non-object/array values. */
 function recordOf(value: unknown): Record<string, unknown> | null {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
   return value as Record<string, unknown>;
 }
 
@@ -384,26 +358,26 @@ function stringMemberOf(value: unknown, member: string): string | undefined {
   const record = recordOf(value);
   if (!record) return undefined;
   const memberValue = record[member];
-  return typeof memberValue === "string" && memberValue.length > 0 ? memberValue : undefined;
+  return typeof memberValue === 'string' && memberValue.length > 0 ? memberValue : undefined;
 }
 
 /** Normalizes an `actions` payload (string or `{ name }` entries) to a list of action names. */
 function actionNamesOf(value: unknown): string[] {
   const record = recordOf(value);
-  const actions = record?.["actions"];
+  const actions = record?.['actions'];
   if (!Array.isArray(actions)) return [];
   return actions.flatMap((entry) => {
-    if (typeof entry === "string" && entry.length > 0) return [entry];
+    if (typeof entry === 'string' && entry.length > 0) return [entry];
     const actionRecord = recordOf(entry);
-    const name = actionRecord?.["name"];
-    return typeof name === "string" && name.length > 0 ? [name] : [];
+    const name = actionRecord?.['name'];
+    return typeof name === 'string' && name.length > 0 ? [name] : [];
   });
 }
 
 /** Normalizes an envelope's error to `{ name, message }`, or `undefined` when absent/message-less. */
 function errorPayloadOf(envelope: GraphRunEventEnvelope): { name?: string; message?: string } | undefined {
   if (!envelope.error) return undefined;
-  const message = typeof envelope.error.message === "string" ? envelope.error.message : undefined;
+  const message = typeof envelope.error.message === 'string' ? envelope.error.message : undefined;
   if (!message) return undefined;
   return { name: envelope.error.name, message };
 }

@@ -8,9 +8,27 @@
  * The button's native click handler forwards the original browser event; this keeps the upstream output type.
  */
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, input, model, output, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  computed,
+  effect,
+  inject,
+  input,
+  model,
+  output,
+  untracked,
+} from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { AngularEngineKeys, DcfButtonComponent, DcfIconComponent, Dynamic, generateRandomValue, NgxMediaService } from '@decaf-ts/for-angular';
+import {
+  AngularEngineKeys,
+  DcfButtonComponent,
+  DcfIconComponent,
+  Dynamic,
+  generateRandomValue,
+  NgxMediaService,
+} from '@decaf-ts/for-angular';
 import type { IDecafComponent } from '@decaf-ts/for-angular';
 import type { ChatGreetingVariant } from './theme';
 import { chatGreetingTheme } from './theme';
@@ -69,7 +87,8 @@ export class DcfChatGreetingComponent implements IDecafComponent {
   );
   /** Root theme classes joined with caller classes. */
   readonly elementClass = computed(
-    () => `${chatGreetingTheme.root} ${chatGreetingTheme.variant[this.resolvedVariant()]} ${this.animated() ? chatGreetingTheme.animated : ''} ${this.className()}`
+    () =>
+      `${chatGreetingTheme.root} ${chatGreetingTheme.variant[this.resolvedVariant()]} ${this.animated() ? chatGreetingTheme.animated : ''} ${this.className()}`
   );
 
   constructor() {

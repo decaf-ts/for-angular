@@ -70,10 +70,8 @@ async function closeMenu(page: Page): Promise<void> {
       return;
     }
 
-    const visiblyOpen = () =>
-      menu.classList.contains('show-menu') && getComputedStyle(menu).display !== 'none';
-    const isOpen = async () =>
-      (typeof menu.isOpen === 'function' ? await menu.isOpen() : false) || visiblyOpen();
+    const visiblyOpen = () => menu.classList.contains('show-menu') && getComputedStyle(menu).display !== 'none';
+    const isOpen = async () => (typeof menu.isOpen === 'function' ? await menu.isOpen() : false) || visiblyOpen();
 
     let closedStreak = 0;
     for (let attempt = 0; attempt < 100; attempt += 1) {
@@ -114,10 +112,7 @@ async function setToggle(page: Page, testId: string, checked: boolean): Promise<
   if ((await box.isChecked()) !== checked) await box.evaluate((el) => (el as HTMLInputElement).click());
 }
 
-async function setFlags(
-  page: Page,
-  toggles: Record<string, boolean>
-): Promise<void> {
+async function setFlags(page: Page, toggles: Record<string, boolean>): Promise<void> {
   for (const [testId, checked] of Object.entries(toggles)) {
     await setToggle(page, testId, checked);
   }
@@ -142,17 +137,13 @@ test.describe('feature-flags demo — live render decisions', () => {
 
     await openPage(page);
 
-    await expect(page.locator('[data-testid="ff-class-render"]')).toContainText(
-      /render gate satisfied/i
-    );
+    await expect(page.locator('[data-testid="ff-class-render"]')).toContainText(/render gate satisfied/i);
     await expect(page.locator('[data-testid="ff-class-host"]')).toHaveCount(1);
     await expect(page.locator('[data-testid="ff-field-flagField"]')).toHaveCount(1);
     await expect(page.locator('[data-testid="ff-field-renderField"]')).toHaveCount(1);
     await expect(page.locator('[data-testid="ff-field-hideAliasField"]')).toHaveCount(1);
     await expect(page.locator('[data-testid="ff-field-alwaysField"]')).toHaveCount(1);
-    await expect(page.locator('[data-testid="ff-provider-active"]')).toHaveText(
-      'decaf-in-memory'
-    );
+    await expect(page.locator('[data-testid="ff-provider-active"]')).toHaveText('decaf-in-memory');
 
     expect(httpErrors, httpErrors.join('\n')).toEqual([]);
     expect(consoleErrors, consoleErrors.join('\n')).toEqual([]);
@@ -163,9 +154,7 @@ test.describe('feature-flags demo — live render decisions', () => {
 
     await setToggle(page, 'ff-toggle-demo-class', false);
     await expect(page.locator('[data-testid="ff-class-host"]')).toHaveCount(0);
-    await expect(page.locator('[data-testid="ff-class-render"]')).toContainText(
-      /render gate denied/i
-    );
+    await expect(page.locator('[data-testid="ff-class-render"]')).toContainText(/render gate denied/i);
 
     await setToggle(page, 'ff-toggle-demo-class', true);
     await expect(page.locator('[data-testid="ff-class-host"]')).toHaveCount(1);
@@ -195,22 +184,18 @@ test.describe('feature-flags demo — live render decisions', () => {
 
     await setToggle(page, 'ff-toggle-demo-form-flag', false);
 
-    await expect(page.locator('[data-testid="ff-form-controls"]')).not.toContainText(
-      'flagRequired'
-    );
-    await expect(page.locator('[data-testid="ff-form-values"]')).not.toContainText(
-      'flagRequired'
-    );
+    await expect(page.locator('[data-testid="ff-form-controls"]')).not.toContainText('flagRequired');
+    await expect(page.locator('[data-testid="ff-form-values"]')).not.toContainText('flagRequired');
 
     await page.locator('[data-testid="ff-form-submit"]').click();
     await expect(page.locator('[data-testid="ff-form-payload"]')).toBeVisible();
-    await expect(page.locator('[data-testid="ff-form-payload"]')).not.toContainText(
-      'flagRequired'
-    );
+    await expect(page.locator('[data-testid="ff-form-payload"]')).not.toContainText('flagRequired');
   });
 
   // SKIP(port-map e2e): upstream keeps a boolean-hidden host in the DOM (Variant B); our contract omits it unless includeHidden (instructions.md Decision on visibility.hidden, AD-024).
-  test.skip('baseline hide keeps its host DOM-hidden but drops the control/value/payload; baseline render removes the host', async ({ page }) => {
+  test.skip('baseline hide keeps its host DOM-hidden but drops the control/value/payload; baseline render removes the host', async ({
+    page,
+  }) => {
     await openPage(page);
 
     // Default: baseline namespace is denied. Variant B resolves
@@ -225,23 +210,13 @@ test.describe('feature-flags demo — live render decisions', () => {
     await expect(page.locator('[data-testid="ff-baseline-renderRequired"]')).toHaveCount(0);
 
     // @hideFor (DOM-hide): host present, but excluded from form participation.
-    await expect(page.locator('[data-testid="ff-form-controls"]')).not.toContainText(
-      'hiddenRequired'
-    );
-    await expect(page.locator('[data-testid="ff-form-values"]')).not.toContainText(
-      'hiddenRequired'
-    );
-    await expect(page.locator('[data-testid="ff-form-values"]')).not.toContainText(
-      'kept-hidden-value'
-    );
+    await expect(page.locator('[data-testid="ff-form-controls"]')).not.toContainText('hiddenRequired');
+    await expect(page.locator('[data-testid="ff-form-values"]')).not.toContainText('hiddenRequired');
+    await expect(page.locator('[data-testid="ff-form-values"]')).not.toContainText('kept-hidden-value');
 
     // @renderIf (render gate): removed host, so no control and no value either.
-    await expect(page.locator('[data-testid="ff-form-controls"]')).not.toContainText(
-      'renderRequired'
-    );
-    await expect(page.locator('[data-testid="ff-form-values"]')).not.toContainText(
-      'renderRequired'
-    );
+    await expect(page.locator('[data-testid="ff-form-controls"]')).not.toContainText('renderRequired');
+    await expect(page.locator('[data-testid="ff-form-values"]')).not.toContainText('renderRequired');
 
     // Ungated fields keep participating.
     await expect(page.locator('[data-testid="ff-form-controls"]')).toContainText('alwaysField');
@@ -259,18 +234,10 @@ test.describe('feature-flags demo — live render decisions', () => {
     await setToggle(page, 'ff-toggle-baseline-denied', false);
     await expect(page.locator('[data-testid="ff-baseline-hiddenRequired"]')).toBeVisible();
     await expect(page.locator('[data-testid="ff-baseline-renderRequired"]')).toHaveCount(1);
-    await expect(page.locator('[data-testid="ff-form-controls"]')).toContainText(
-      'hiddenRequired'
-    );
-    await expect(page.locator('[data-testid="ff-form-controls"]')).toContainText(
-      'renderRequired'
-    );
-    await expect(page.locator('[data-testid="ff-form-values"]')).toContainText(
-      'kept-hidden-value'
-    );
-    await expect(page.locator('[data-testid="ff-form-values"]')).toContainText(
-      'render-removed-value'
-    );
+    await expect(page.locator('[data-testid="ff-form-controls"]')).toContainText('hiddenRequired');
+    await expect(page.locator('[data-testid="ff-form-controls"]')).toContainText('renderRequired');
+    await expect(page.locator('[data-testid="ff-form-values"]')).toContainText('kept-hidden-value');
+    await expect(page.locator('[data-testid="ff-form-values"]')).toContainText('render-removed-value');
 
     await page.locator('[data-testid="ff-form-submit"]').click();
     await expect(payload).toContainText('hiddenRequired');
@@ -333,12 +300,8 @@ test.describe('feature-flags demo — live render decisions', () => {
         'ff-toggle-demo-compose-b': combo.b,
       });
 
-      await expect(page.locator('[data-testid="ff-compose-anyField"]')).toHaveCount(
-        combo.any ? 1 : 0
-      );
-      await expect(page.locator('[data-testid="ff-compose-allField"]')).toHaveCount(
-        combo.all ? 1 : 0
-      );
+      await expect(page.locator('[data-testid="ff-compose-anyField"]')).toHaveCount(combo.any ? 1 : 0);
+      await expect(page.locator('[data-testid="ff-compose-allField"]')).toHaveCount(combo.all ? 1 : 0);
       await expect(page.locator('[data-testid="ff-compose-alwaysField"]')).toHaveCount(1);
     }
   });
@@ -347,12 +310,8 @@ test.describe('feature-flags demo — live render decisions', () => {
     await openPage(page);
 
     await expect(page.locator('[data-testid="ff-eval-unknown"]')).toContainText('true');
-    await expect(page.locator('[data-testid="ff-eval-unknown"]')).toContainText(
-      'FLAG_NOT_FOUND'
-    );
-    await expect(page.locator('[data-testid="ff-eval-not-ready"]')).toContainText(
-      'PROVIDER_NOT_READY'
-    );
+    await expect(page.locator('[data-testid="ff-eval-unknown"]')).toContainText('FLAG_NOT_FOUND');
+    await expect(page.locator('[data-testid="ff-eval-not-ready"]')).toContainText('PROVIDER_NOT_READY');
 
     const classRow = page.locator('[data-testid="ff-eval-demo.class"]');
     await expect(classRow).toContainText('demo.class');

@@ -1,29 +1,19 @@
-import { CommonModule } from '@angular/common'
-import {
-  Component,
-  ElementRef,
-  HostListener,
-  ViewChild,
-  computed,
-  inject,
-  input,
-  output,
-  signal,
-} from '@angular/core'
-import type { GraphWorkflowDocument } from '@decaf-ts/as-graph/shared'
-import { GraphEngineCapabilityService } from '../../capabilities'
-import { GraphTranslateService } from '../../i18n/graph-translate.service'
-import { GraphWorkflowDocumentStore } from '../../document/GraphWorkflowDocumentStore'
-import { GraphWorkflowTransferService } from '../../services/GraphWorkflowTransferService'
-import type { GraphWorkflowTemplate } from '../../templates/GraphWorkflowTemplates'
-import { GraphTemplatesGalleryComponent } from '../graph-templates-gallery/graph-templates-gallery.component'
+import { CommonModule } from '@angular/common';
+import { Component, ElementRef, HostListener, ViewChild, computed, inject, input, output, signal } from '@angular/core';
+import type { GraphWorkflowDocument } from '@decaf-ts/as-graph/shared';
+import { GraphEngineCapabilityService } from '../../capabilities';
+import { GraphTranslateService } from '../../i18n/graph-translate.service';
+import { GraphWorkflowDocumentStore } from '../../document/GraphWorkflowDocumentStore';
+import { GraphWorkflowTransferService } from '../../services/GraphWorkflowTransferService';
+import type { GraphWorkflowTemplate } from '../../templates/GraphWorkflowTemplates';
+import { GraphTemplatesGalleryComponent } from '../graph-templates-gallery/graph-templates-gallery.component';
 
-type GraphHeaderTab = 'editor' | 'executions' | 'evaluations'
+type GraphHeaderTab = 'editor' | 'executions' | 'evaluations';
 
 interface GraphHeaderAction {
-  id: string
-  label: string
-  icon: 'download' | 'upload' | 'templates' | 'copy' | 'settings'
+  id: string;
+  label: string;
+  icon: 'download' | 'upload' | 'templates' | 'copy' | 'settings';
 }
 /**
  * Graph page header bar: project/workflow title, contextual actions and
@@ -38,51 +28,51 @@ interface GraphHeaderAction {
   standalone: true,
 })
 export class GraphHeaderbarComponent {
-  private readonly elementRef = inject(ElementRef<HTMLElement>)
-  private readonly capabilities = inject(GraphEngineCapabilityService)
-  private readonly i18n = inject(GraphTranslateService)
-  private readonly documentStore = inject(GraphWorkflowDocumentStore)
-  private readonly transfer = inject(GraphWorkflowTransferService)
+  private readonly elementRef = inject(ElementRef<HTMLElement>);
+  private readonly capabilities = inject(GraphEngineCapabilityService);
+  private readonly i18n = inject(GraphTranslateService);
+  private readonly documentStore = inject(GraphWorkflowDocumentStore);
+  private readonly transfer = inject(GraphWorkflowTransferService);
 
-  readonly projectName = input('Personal')
-  readonly workflowName = input('My workflow 2')
+  readonly projectName = input('Personal');
+  readonly workflowName = input('My workflow 2');
 
   /**
    * Whether the selected engine explicitly advertises version history. Publish/
    * draft and node versioning are backlog (09 §6 / C3); the version-history
    * control is rendered only when this gate is true, so no dead control shows.
    */
-  readonly canVersionHistory = this.capabilities.canUseVersioning
+  readonly canVersionHistory = this.capabilities.canUseVersioning;
   /** Locale-resolved accessible label for the version-history control. */
   readonly versionHistoryLabel = computed(() =>
     this.i18n.key('graph.editor.headerbar.version-history', 'Version history')
-  )
+  );
   /** Emitted when the version-history control is activated by the host. */
-  readonly versionHistoryRequested = output<void>()
+  readonly versionHistoryRequested = output<void>();
 
   /** Whether the store currently holds a document that can be exported (UI5). */
-  readonly canExport = computed(() => Boolean(this.documentStore.signals.document()))
+  readonly canExport = computed(() => Boolean(this.documentStore.signals.document()));
   /** Emitted after a successful import or template selection with the new document. */
-  readonly documentImported = output<GraphWorkflowDocument>()
+  readonly documentImported = output<GraphWorkflowDocument>();
   /** Emitted after an export with the serialised JSON and filename (UI5). */
-  readonly documentExported = output<{ filename: string; json: string }>()
+  readonly documentExported = output<{ filename: string; json: string }>();
   /** Emitted when the user opens the templates gallery (UI6). */
-  readonly templatesRequested = output<void>()
+  readonly templatesRequested = output<void>();
 
-  readonly activeTab = signal<GraphHeaderTab>('editor')
-  readonly editingName = signal(false)
-  readonly draftWorkflowName = signal('')
-  readonly actionsOpen = signal(false)
-  readonly tags = signal<string[]>([])
-  readonly addingTag = signal(false)
-  readonly draftTag = signal('')
-  readonly selectedAction = signal<string | null>(null)
+  readonly activeTab = signal<GraphHeaderTab>('editor');
+  readonly editingName = signal(false);
+  readonly draftWorkflowName = signal('');
+  readonly actionsOpen = signal(false);
+  readonly tags = signal<string[]>([]);
+  readonly addingTag = signal(false);
+  readonly draftTag = signal('');
+  readonly selectedAction = signal<string | null>(null);
   /** Whether the templates gallery is open. */
-  readonly templatesOpen = signal(false)
+  readonly templatesOpen = signal(false);
   /** Last import/export transfer error, if any. */
-  readonly transferError = signal<string | null>(null)
+  readonly transferError = signal<string | null>(null);
 
-  @ViewChild('importInput') private importInput?: ElementRef<HTMLInputElement>
+  @ViewChild('importInput') private importInput?: ElementRef<HTMLInputElement>;
 
   readonly actions: GraphHeaderAction[] = [
     { id: 'import', label: 'Import JSON', icon: 'upload' },
@@ -90,61 +80,61 @@ export class GraphHeaderbarComponent {
     { id: 'templates', label: 'Start from template', icon: 'templates' },
     { id: 'duplicate', label: 'Duplicate workflow', icon: 'copy' },
     { id: 'settings', label: 'Workflow settings', icon: 'settings' },
-  ]
+  ];
 
   startEditingName(): void {
-    this.draftWorkflowName.set(this.workflowName())
-    this.editingName.set(true)
+    this.draftWorkflowName.set(this.workflowName());
+    this.editingName.set(true);
   }
 
   saveWorkflowName(): void {
-    const nextName = this.draftWorkflowName().trim()
+    const nextName = this.draftWorkflowName().trim();
     if (!nextName) {
-      this.cancelEditingName()
-      return
+      this.cancelEditingName();
+      return;
     }
 
-    this.draftWorkflowName.set(nextName)
-    this.editingName.set(false)
+    this.draftWorkflowName.set(nextName);
+    this.editingName.set(false);
   }
 
   cancelEditingName(): void {
-    this.draftWorkflowName.set(this.workflowName())
-    this.editingName.set(false)
+    this.draftWorkflowName.set(this.workflowName());
+    this.editingName.set(false);
   }
 
   setActiveTab(tab: GraphHeaderTab): void {
-    this.activeTab.set(tab)
+    this.activeTab.set(tab);
   }
 
   toggleActionsMenu(): void {
-    this.actionsOpen.update((open) => !open)
+    this.actionsOpen.update((open) => !open);
   }
 
   runAction(actionId: string): void {
-    this.selectedAction.set(actionId)
-    this.actionsOpen.set(false)
+    this.selectedAction.set(actionId);
+    this.actionsOpen.set(false);
     switch (actionId) {
       case 'import':
-        this.openImportDialog()
-        break
+        this.openImportDialog();
+        break;
       case 'export':
-        this.exportWorkflow()
-        break
+        this.exportWorkflow();
+        break;
       case 'templates':
-        this.openTemplates()
-        break
+        this.openTemplates();
+        break;
     }
   }
 
   /** Locale-resolved label for an action menu entry. */
   actionLabel(action: GraphHeaderAction): string {
-    return this.i18n.key(`graph.editor.headerbar.action.${action.id}`, action.label)
+    return this.i18n.key(`graph.editor.headerbar.action.${action.id}`, action.label);
   }
 
   /** Requests that the host open the workflow version history. */
   openVersionHistory(): void {
-    this.versionHistoryRequested.emit()
+    this.versionHistoryRequested.emit();
   }
 
   /**
@@ -152,26 +142,28 @@ export class GraphHeaderbarComponent {
    * {@link documentExported} so a host can additionally copy/persist the payload.
    */
   exportWorkflow(): void {
-    this.transferError.set(null)
+    this.transferError.set(null);
     try {
-      const document = this.documentStore.document()
+      const document = this.documentStore.document();
       if (!document) {
-        this.transferError.set(this.i18n.key('graph.editor.transfer.export-empty', 'There is no workflow to export yet.'))
-        return
+        this.transferError.set(
+          this.i18n.key('graph.editor.transfer.export-empty', 'There is no workflow to export yet.')
+        );
+        return;
       }
-      const json = this.transfer.exportJson(document)
-      const filename = this.transfer.filenameFor(document)
-      this.transfer.downloadJson(json, filename)
-      this.documentExported.emit({ filename, json })
+      const json = this.transfer.exportJson(document);
+      const filename = this.transfer.filenameFor(document);
+      this.transfer.downloadJson(json, filename);
+      this.documentExported.emit({ filename, json });
     } catch (error) {
-      this.transferError.set(error instanceof Error ? error.message : String(error))
+      this.transferError.set(error instanceof Error ? error.message : String(error));
     }
   }
 
   /** Opens the platform file picker for the JSON import (UI5). */
   openImportDialog(): void {
-    this.transferError.set(null)
-    this.importInput?.nativeElement.click()
+    this.transferError.set(null);
+    this.importInput?.nativeElement.click();
   }
 
   /**
@@ -180,89 +172,89 @@ export class GraphHeaderbarComponent {
    * mapper (OD8). Success emits {@link documentImported}; failure surfaces a message.
    */
   async onImportFileSelected(event: Event): Promise<void> {
-    const input = event.target as HTMLInputElement
-    const file = input.files?.[0]
-    if (!file) return
-    this.transferError.set(null)
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    this.transferError.set(null);
     try {
-      const outcome = await this.transfer.importFile(file)
-      this.templatesOpen.set(false)
-      this.documentImported.emit(outcome.document)
+      const outcome = await this.transfer.importFile(file);
+      this.templatesOpen.set(false);
+      this.documentImported.emit(outcome.document);
     } catch (error) {
-      this.transferError.set(error instanceof Error ? error.message : String(error))
+      this.transferError.set(error instanceof Error ? error.message : String(error));
     } finally {
-      input.value = ''
+      input.value = '';
     }
   }
 
   /** Opens the templates gallery (UI6). */
   openTemplates(): void {
-    this.transferError.set(null)
-    this.templatesOpen.set(true)
-    this.templatesRequested.emit()
+    this.transferError.set(null);
+    this.templatesOpen.set(true);
+    this.templatesRequested.emit();
   }
 
   /** Loads a starter template as the active document (UI6). */
   onTemplateSelected(template: GraphWorkflowTemplate): void {
-    this.transferError.set(null)
+    this.transferError.set(null);
     try {
-      const document = this.transfer.applyTemplate(template)
-      this.documentImported.emit(document)
-      this.templatesOpen.set(false)
+      const document = this.transfer.applyTemplate(template);
+      this.documentImported.emit(document);
+      this.templatesOpen.set(false);
     } catch (error) {
-      this.transferError.set(error instanceof Error ? error.message : String(error))
+      this.transferError.set(error instanceof Error ? error.message : String(error));
     }
   }
 
   /** Closes the templates gallery without changing the document. */
   dismissTemplates(): void {
-    this.templatesOpen.set(false)
+    this.templatesOpen.set(false);
   }
 
   openTagInput(): void {
-    this.draftTag.set('')
-    this.addingTag.set(true)
+    this.draftTag.set('');
+    this.addingTag.set(true);
   }
 
   addTag(): void {
-    const nextTag = this.draftTag().trim()
+    const nextTag = this.draftTag().trim();
     if (!nextTag) {
-      this.addingTag.set(false)
-      return
+      this.addingTag.set(false);
+      return;
     }
 
     if (!this.tags().includes(nextTag)) {
-      this.tags.update((tags) => [...tags, nextTag])
+      this.tags.update((tags) => [...tags, nextTag]);
     }
 
-    this.draftTag.set('')
-    this.addingTag.set(false)
+    this.draftTag.set('');
+    this.addingTag.set(false);
   }
 
   cancelTag(): void {
-    this.draftTag.set('')
-    this.addingTag.set(false)
+    this.draftTag.set('');
+    this.addingTag.set(false);
   }
 
   removeTag(tag: string): void {
-    this.tags.update((tags) => tags.filter((entry) => entry !== tag))
+    this.tags.update((tags) => tags.filter((entry) => entry !== tag));
   }
 
   trackAction(_: number, action: GraphHeaderAction): string {
-    return action.id
+    return action.id;
   }
 
   trackTag(_: number, tag: string): string {
-    return tag
+    return tag;
   }
 
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
     if (!this.elementRef.nativeElement.contains(event.target as Node)) {
-      this.actionsOpen.set(false)
-      this.addingTag.set(false)
+      this.actionsOpen.set(false);
+      this.addingTag.set(false);
       if (this.editingName()) {
-        this.cancelEditingName()
+        this.cancelEditingName();
       }
     }
   }

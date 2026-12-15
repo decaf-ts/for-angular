@@ -755,10 +755,7 @@ describe('DcfListComponent', () => {
      */
     function rootEl(): HTMLElement {
       const roots = fixture.nativeElement.querySelectorAll('.dcf-list-component');
-      expect(
-        roots.length,
-        'expected exactly one .dcf-list-component element (the always-rendered root)'
-      ).toBe(1);
+      expect(roots.length, 'expected exactly one .dcf-list-component element (the always-rendered root)').toBe(1);
       return roots[0] as HTMLElement;
     }
 
@@ -783,9 +780,7 @@ describe('DcfListComponent', () => {
         fixture.componentRef.setInput('className', className);
       }
       fixture.detectChanges();
-      await vi.waitFor(() =>
-        expect(fixture.nativeElement.querySelector('[data-testid="list-empty"]')).toBeTruthy()
-      );
+      await vi.waitFor(() => expect(fixture.nativeElement.querySelector('[data-testid="list-empty"]')).toBeTruthy());
     }
 
     /** @description Flags the empty list into the skeleton state after its fetch settled. */
@@ -816,9 +811,7 @@ describe('DcfListComponent', () => {
 
     it('keeps the root class while the list is empty', async () => {
       await createEmptyList();
-      expect(
-        rootEl().contains(fixture.nativeElement.querySelector('[data-testid="list-empty"]'))
-      ).toBe(true);
+      expect(rootEl().contains(fixture.nativeElement.querySelector('[data-testid="list-empty"]'))).toBe(true);
       expectRootClasses([ListComponentClass]);
 
       await createEmptyList('custom-list');

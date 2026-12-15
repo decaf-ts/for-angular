@@ -36,7 +36,7 @@ const isReportMode = process.env['UI_REPORT_MODE'] === 'true';
 if (isReportMode && process.env['DECAF__I18N__ENABLED'] !== 'false') {
   throw new Error(
     'UI_REPORT_MODE=true requires the app to have booted with i18n disabled ' +
-      '(DECAF__I18N__ENABLED=false) -- set it on the command that runs this test.',
+      '(DECAF__I18N__ENABLED=false) -- set it on the command that runs this test.'
   );
 }
 
@@ -90,17 +90,7 @@ function readJson(file: string): unknown {
 function buildKeyIndex(): { keys: string[]; valueToKeys: Array<[string, string]> } {
   const roots = [
     path.resolve(__dirname, '..', '..', 'src', 'assets', 'i18n', 'en.json'),
-    path.resolve(
-      __dirname,
-      '..',
-      '..',
-      'node_modules',
-      '@decaf-ts',
-      'as-graph',
-      'assets',
-      'i18n',
-      'en.json',
-    ),
+    path.resolve(__dirname, '..', '..', 'node_modules', '@decaf-ts', 'as-graph', 'assets', 'i18n', 'en.json'),
   ];
   const keys = new Set<string>();
   const valueToKeys = new Map<string, string>();
@@ -149,8 +139,7 @@ function completedRunBody(): string {
 
 function runningRunBody(): string {
   return (
-    sseEvent('workflow.started', 1) +
-    sseEvent('node.stateChanged', 2, { nodeId: SPLIT, payload: { state: 'running' } })
+    sseEvent('workflow.started', 1) + sseEvent('node.stateChanged', 2, { nodeId: SPLIT, payload: { state: 'running' } })
   );
 }
 
@@ -163,7 +152,7 @@ async function mockRunBackend(page: Page, body: string): Promise<void> {
       status: 200,
       contentType: 'application/json',
       body: JSON.stringify({ valid: true, issues: [] }),
-    }),
+    })
   );
   await page.route('**/graph/runs', (route) =>
     route.fulfill({
@@ -176,7 +165,7 @@ async function mockRunBackend(page: Page, body: string): Promise<void> {
         eventsUrl,
         resultUrl: `/graph/runs/${RUN_ID}/result`,
       }),
-    }),
+    })
   );
   await page.route(`**${eventsUrl}*`, (route) =>
     route.fulfill({
@@ -184,7 +173,7 @@ async function mockRunBackend(page: Page, body: string): Promise<void> {
       contentType: 'text/event-stream',
       headers: { 'Cache-Control': 'no-cache' },
       body,
-    }),
+    })
   );
   const result = {
     runId: RUN_ID,
@@ -208,7 +197,7 @@ async function mockRunBackend(page: Page, body: string): Promise<void> {
       status: 200,
       contentType: 'application/json',
       body: JSON.stringify(result),
-    }),
+    })
   );
   await page.route(`**/graph/runs/${RUN_ID}`, (route) =>
     route.fulfill({
@@ -221,7 +210,7 @@ async function mockRunBackend(page: Page, body: string): Promise<void> {
         createdAt: '2026-12-06T10:00:00.000Z',
         result,
       }),
-    }),
+    })
   );
 }
 
@@ -250,9 +239,9 @@ async function openNodeEditModal(page: Page): Promise<void> {
   const inspection = page.locator('.graph-node-inspection');
   await expect(inspection).toBeVisible({ timeout: 15_000 });
   await expect(inspection).toHaveClass(/graph-node-inspection--crud-only/);
-  await expect(
-    inspection.locator('.graph-node-inspection__pane--crud app-graph-node-inline-editor')
-  ).toBeVisible({ timeout: 15_000 });
+  await expect(inspection.locator('.graph-node-inspection__pane--crud app-graph-node-inline-editor')).toBeVisible({
+    timeout: 15_000,
+  });
 }
 
 async function startMockedRun(page: Page, body: string): Promise<void> {
@@ -294,10 +283,7 @@ async function openNodeInspection(page: Page): Promise<void> {
     }
   }
   await inspection.locator('#node-inspection-tab-output').click();
-  await expect(inspection.locator('#node-inspection-tab-output')).toHaveAttribute(
-    'aria-selected',
-    'true',
-  );
+  await expect(inspection.locator('#node-inspection-tab-output')).toHaveAttribute('aria-selected', 'true');
   const outputPane = inspection.locator('.graph-node-inspection__output');
   await expect(outputPane).toBeVisible();
   // Wait for the run result fold to populate the split view before the
@@ -412,7 +398,7 @@ interface OverlayResult {
  */
 async function applyReportOverlay(
   page: Page,
-  index: { keys: string[]; valueToKeys: Array<[string, string]> },
+  index: { keys: string[]; valueToKeys: Array<[string, string]> }
 ): Promise<OverlayResult[]> {
   return page.evaluate(({ keys, valueToKeys }) => {
     const keySet = new Set(keys as string[]);
@@ -439,7 +425,7 @@ async function applyReportOverlay(
 
     // Innermost match wins so a wrapping container is not double-counted.
     const innermost = resolved.filter(
-      (entry) => !resolved.some((other) => other !== entry && entry.el.contains(other.el)),
+      (entry) => !resolved.some((other) => other !== entry && entry.el.contains(other.el))
     );
 
     for (let index = 0; index < innermost.length; index += 1) {
@@ -494,12 +480,12 @@ test.describe('UI i18n screenshots — graph', () => {
   for (const scenario of SCENARIOS) {
     for (const viewport of VIEWPORTS) {
       // SKIP(port-map e2e): our /features/graph page differs from the upstream graph editor (DOM, palette, run button) and the real graph backend :3000 is not available; see port-map e2e skips.
-      test.skip(`${scenario.id} [${viewport.name}] -- ${scenario.description}`, async ({
-        page,
-        request,
-      }) => {
+      test.skip(`${scenario.id} [${viewport.name}] -- ${scenario.description}`, async ({ page, request }) => {
         test.setTimeout(180_000);
-        test.skip(scenario.id === 'graph-executions-list', 'no graph backend (:3000) in this repository; the real-backend suites stay skipped (port-map e2e)');
+        test.skip(
+          scenario.id === 'graph-executions-list',
+          'no graph backend (:3000) in this repository; the real-backend suites stay skipped (port-map e2e)'
+        );
         await page.setViewportSize({ width: viewport.width, height: viewport.height });
         await scenario.setup({ page, request });
 
@@ -537,15 +523,14 @@ test.describe('UI i18n screenshots — graph', () => {
     const expected = SCENARIOS.length * VIEWPORTS.length;
     if (byMode.length !== expected) {
       throw new Error(
-        `UI i18n screenshot test expected ${expected} records for mode ${mode} but produced ${byMode.length}`,
+        `UI i18n screenshot test expected ${expected} records for mode ${mode} but produced ${byMode.length}`
       );
     }
 
     const missing = SCENARIOS.flatMap((scenario) =>
       VIEWPORTS.filter(
-        (viewport) =>
-          !byMode.some((record) => record.id === scenario.id && record.viewport === viewport.name),
-      ).map((viewport) => `${scenario.id}[${viewport.name}]`),
+        (viewport) => !byMode.some((record) => record.id === scenario.id && record.viewport === viewport.name)
+      ).map((viewport) => `${scenario.id}[${viewport.name}]`)
     );
     if (missing.length > 0) {
       throw new Error(`UI i18n screenshot test did not cover: ${missing.join(', ')}`);

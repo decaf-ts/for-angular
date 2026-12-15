@@ -6,7 +6,7 @@
  */
 
 import { oneToOne, pk } from '@decaf-ts/core';
-import { Model, model, password, required, type ModelArg } from '@decaf-ts/decorator-validation';
+import { Model, model, password, required, type type ModelArg } from '@decaf-ts/decorator-validation';
 import { uichild, uielement, uilistmodel, uilistprop, uimodel } from '@decaf-ts/ui-decorators';
 import { AppBaseModel } from './BaseModel';
 import { CategoryModel } from './CategoryModel';

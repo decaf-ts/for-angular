@@ -38,11 +38,14 @@ export const chatGreetingTheme = {
     greeting: 'dcf-chat-greeting--greeting flex flex-col items-center justify-center gap-2 p-6 text-center',
     info: 'dcf-chat-greeting--info flex flex-col items-start justify-center gap-2 rounded-xl border border-gray-200 bg-white p-4 text-left dark:border-gray-700 dark:bg-gray-900 forced-colors:border-[CanvasText] forced-colors:bg-[Canvas] forced-colors:text-[CanvasText]',
   },
-  animated: 'dcf-chat-greeting--animated animate-[dcf-chat-greeting-enter_320ms_ease-out_both] motion-reduce:animate-none',
-  iconContainer: 'dcf-chat-greeting__icon inline-flex h-11 w-11 items-center justify-center rounded-full border border-primary-500 bg-primary-50 text-primary-600 dark:border-primary-400 dark:bg-primary-500/10 dark:text-primary-400 forced-colors:border-[Highlight] forced-colors:bg-[Canvas] forced-colors:text-[Highlight]',
+  animated:
+    'dcf-chat-greeting--animated animate-[dcf-chat-greeting-enter_320ms_ease-out_both] motion-reduce:animate-none',
+  iconContainer:
+    'dcf-chat-greeting__icon inline-flex h-11 w-11 items-center justify-center rounded-full border border-primary-500 bg-primary-50 text-primary-600 dark:border-primary-400 dark:bg-primary-500/10 dark:text-primary-400 forced-colors:border-[Highlight] forced-colors:bg-[Canvas] forced-colors:text-[Highlight]',
   icon: 'dcf-chat-greeting__icon-glyph block',
   title: 'dcf-chat-greeting__title m-0 text-lg font-semibold text-gray-900 dark:text-white',
-  titleInfo: 'dcf-chat-greeting__title dcf-chat-greeting__title--info m-0 text-base font-semibold text-gray-900 dark:text-white',
+  titleInfo:
+    'dcf-chat-greeting__title dcf-chat-greeting__title--info m-0 text-base font-semibold text-gray-900 dark:text-white',
   message: 'dcf-chat-greeting__message m-0 max-w-xl text-sm leading-6 text-gray-500 dark:text-gray-400',
   content: {
     greeting: 'dcf-chat-greeting__content flex min-w-0 flex-col items-center gap-2',

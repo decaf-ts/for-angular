@@ -121,9 +121,7 @@ function offsetPosition(element: IGridRowItem): [number, number] {
  * @return {CSSStyleDeclaration | undefined} Computed style when readable.
  */
 function computedStyle(element: IGridRowItem): CSSStyleDeclaration | undefined {
-  return element instanceof Element && typeof getComputedStyle === 'function'
-    ? getComputedStyle(element)
-    : undefined;
+  return element instanceof Element && typeof getComputedStyle === 'function' ? getComputedStyle(element) : undefined;
 }
 
 /**

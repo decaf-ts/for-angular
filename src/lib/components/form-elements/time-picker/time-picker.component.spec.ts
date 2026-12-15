@@ -89,10 +89,7 @@ describe('DcfTimePickerComponent', () => {
     });
 
     it('renders the form-group branch slots: group wrapper, clear button, icons and hint', () => {
-      fixture.componentRef.setInput(
-        'formGroup',
-        new FormGroup({ 'meeting-time': new FormControl('') })
-      );
+      fixture.componentRef.setInput('formGroup', new FormGroup({ 'meeting-time': new FormControl('') }));
       fixture.componentRef.setInput('value', '14:30');
       fixture.componentRef.setInput('hint', 'Pick a time');
       fixture.detectChanges();
@@ -138,7 +135,10 @@ describe('DcfTimePickerComponent', () => {
   it('inside a crud-field host renders no own error and still points at the shared error id', async () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: DCF_CRUD_FIELD_HOST, useValue: { inputId: () => 'meeting-time-host' } }],
+      providers: [
+        provideRouter([]),
+        { provide: DCF_CRUD_FIELD_HOST, useValue: { inputId: () => 'meeting-time-host' } },
+      ],
       imports: [DcfTimePickerComponent, TranslateModule.forRoot()],
     }).compileComponents();
     fixture = TestBed.createComponent(DcfTimePickerComponent);
@@ -154,7 +154,10 @@ describe('DcfTimePickerComponent', () => {
     const described = Array.from(fixture.nativeElement.querySelectorAll('[aria-describedby]')) as HTMLElement[];
     expect(described.length, 'error state did not describe any control').toBeGreaterThan(0);
     for (const el of described) {
-      expect(el.getAttribute('aria-describedby') ?? '', 'wrapped control still points at the shared error id').toContain('meeting-time-host-error');
+      expect(
+        el.getAttribute('aria-describedby') ?? '',
+        'wrapped control still points at the shared error id'
+      ).toContain('meeting-time-host-error');
     }
   });
 

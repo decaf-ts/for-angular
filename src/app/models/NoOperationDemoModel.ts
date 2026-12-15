@@ -9,7 +9,7 @@
  */
 import { pk } from '@decaf-ts/core';
 import { OperationKeys, readonly } from '@decaf-ts/db-decorators';
-import { Model, model, type ModelArg, required } from '@decaf-ts/decorator-validation';
+import { model, type ModelArg, required } from '@decaf-ts/decorator-validation';
 import { hideOn, uielement, uimodel } from '@decaf-ts/ui-decorators';
 import { AppBaseModel } from './BaseModel';
 

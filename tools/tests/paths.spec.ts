@@ -84,7 +84,9 @@ describe('component path and depth', () => {
       if (schematic === 'page') {
         await expect(traversalNameRun).rejects.toThrow('Schematic input does not validate');
       } else {
-        await expect(traversalNameRun).rejects.toSatisfy((error: Error) => error.constructor.name === 'SchematicsException');
+        await expect(traversalNameRun).rejects.toSatisfy(
+          (error: Error) => error.constructor.name === 'SchematicsException'
+        );
       }
       expect(snapshot(nameTree)).toEqual(beforeName);
 

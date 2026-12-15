@@ -16,8 +16,7 @@ const SELECTED_ENGINE = signal<string | undefined>('local');
 
 const CAPABILITIES_MOCK = {
   canRunWorkflow: CAN_RUN,
-  canRunListedWorkflow: (item?: { runnable?: boolean }) =>
-    CAN_RUN() && item?.runnable !== false,
+  canRunListedWorkflow: (item?: { runnable?: boolean }) => CAN_RUN() && item?.runnable !== false,
   selectedEngineId: SELECTED_ENGINE,
   load: () => Promise.resolve(),
 };
@@ -30,15 +29,20 @@ function withRunCapability(canRun: boolean, engineId: string): void {
 const meta: Meta<GraphWorkflowItemComponent> = {
   title: 'Components/Diagrams/Graph Workflow Item',
   component: GraphWorkflowItemComponent,
-  ...getStoryMeta([], [
-  { provide: GraphEngineCapabilityService, useValue: CAPABILITIES_MOCK },
-  ], { args: {
-    model: new GraphWorkflowListModel({
-      workflowId: 'text-pipeline-workflow',
-      name: 'Text Pipeline',
-      updatedAt: '2026-01-02T00:00:00.000Z',
-    }),
-  } }, 'component'),
+  ...getStoryMeta(
+    [],
+    [{ provide: GraphEngineCapabilityService, useValue: CAPABILITIES_MOCK }],
+    {
+      args: {
+        model: new GraphWorkflowListModel({
+          workflowId: 'text-pipeline-workflow',
+          name: 'Text Pipeline',
+          updatedAt: '2026-01-02T00:00:00.000Z',
+        }),
+      },
+    },
+    'component'
+  ),
 };
 export default meta;
 type Story = StoryObj<GraphWorkflowItemComponent>;

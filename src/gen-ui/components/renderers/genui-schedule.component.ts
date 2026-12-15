@@ -1,9 +1,9 @@
-import { Component, computed, inject, input, signal } from "@angular/core";
-import { GenuiI18nService } from "../../i18n/genui-i18n";
-import { GENUI_LIMITS } from "../../limits";
-import type { GenuiBlockState } from "../../render-context";
-import { safeScheduleColor, scheduleMinutes } from "../../schedule-data";
-import type { GenuiNode, GenuiSchedule, GenuiScheduleEvent, GenuiScheduleRow } from "../../types";
+import { Component, computed, inject, input, signal } from '@angular/core';
+import { GenuiI18nService } from '../../i18n/genui-i18n';
+import { GENUI_LIMITS } from '../../limits';
+import type { GenuiBlockState } from '../../render-context';
+import { safeScheduleColor, scheduleMinutes } from '../../schedule-data';
+import type { GenuiNode, GenuiSchedule, GenuiScheduleEvent, GenuiScheduleRow } from '../../types';
 
 interface PositionedEvent {
   event: GenuiScheduleEvent;
@@ -63,7 +63,7 @@ function positionEvents(events: GenuiScheduleEvent[]): PositionedEvent[] {
 }
 
 function layoutRow(row: GenuiScheduleRow): RowLayout {
-  const grouped = "group" in row;
+  const grouped = 'group' in row;
   const events = positionEvents(grouped ? row.items.slice(0, GENUI_LIMITS.maxScheduleItemsPerGroup) : [row]);
   return {
     ...(grouped ? { group: row.group } : {}),
@@ -74,9 +74,8 @@ function layoutRow(row: GenuiScheduleRow): RowLayout {
 }
 
 function axisTicks(start: number, end: number, timeline: boolean): number[] {
-  const step = [5, 10, 15, 30, 60, 120, 180, 240].find(
-    (minutes) => (end - start) / minutes <= (timeline ? 6 : 12),
-  ) ?? 240;
+  const step =
+    [5, 10, 15, 30, 60, 120, 180, 240].find((minutes) => (end - start) / minutes <= (timeline ? 6 : 12)) ?? 240;
   const ticks = [start];
   for (let minute = Math.ceil((start + step / 2) / step) * step; minute <= end - step / 2; minute += step) {
     ticks.push(minute);
@@ -86,7 +85,7 @@ function axisTicks(start: number, end: number, timeline: boolean): number[] {
 }
 
 function clockLabel(minutes: number): string {
-  return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+  return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
 }
 
 /**
@@ -98,9 +97,9 @@ function clockLabel(minutes: number): string {
  * @class GenuiScheduleComponent
  */
 @Component({
-  selector: "ngx-decaf-genui-schedule",
-  templateUrl: "./genui-schedule.component.html",
-  styleUrls: ["./genui-schedule.component.scss"],
+  selector: 'ngx-decaf-genui-schedule',
+  templateUrl: './genui-schedule.component.html',
+  styleUrls: ['./genui-schedule.component.scss'],
   standalone: true,
 })
 export class GenuiScheduleComponent {
@@ -120,7 +119,7 @@ export class GenuiScheduleComponent {
   readonly schedule = computed<GenuiSchedule>(() => this.node() as unknown as GenuiSchedule);
 
   /** @description Whether the timeline layout is active. */
-  readonly timeline = computed(() => this.schedule().view === "timeline");
+  readonly timeline = computed(() => this.schedule().view === 'timeline');
 
   /** @description Resolved clock axis: numeric bounds, span, ticks and guides. */
   readonly axis = computed<AxisLayout>(() => {
@@ -134,15 +133,15 @@ export class GenuiScheduleComponent {
 
   /** @description Rows with events positioned into non-overlapping tracks. */
   readonly rows = computed<RowLayout[]>(() =>
-    (this.schedule().rows ?? []).slice(0, GENUI_LIMITS.maxScheduleRows).map((row) => layoutRow(row)),
+    (this.schedule().rows ?? []).slice(0, GENUI_LIMITS.maxScheduleRows).map((row) => layoutRow(row))
   );
 
   /** @description CSS grid-template-columns matching each row's track count. */
   readonly columns = computed(() => {
-    if (this.timeline()) return "minmax(30rem, 1fr)";
+    if (this.timeline()) return 'minmax(30rem, 1fr)';
     return this.rows()
       .map((row) => `minmax(${Math.max(7, 5.5 * row.tracks)}rem, 1fr)`)
-      .join(" ");
+      .join(' ');
   });
 
   /** @description Whether there are no rows to draw. */
@@ -154,7 +153,7 @@ export class GenuiScheduleComponent {
    * @param {Record<string, string|number>} [params] Interpolation values.
    * @returns {string} Localized string.
    */
-  t(key: Parameters<GenuiI18nService["t"]>[0], params?: Record<string, string | number>): string {
+  t(key: Parameters<GenuiI18nService['t']>[0], params?: Record<string, string | number>): string {
     return this.i18n.t(key, params);
   }
 
@@ -204,8 +203,8 @@ export class GenuiScheduleComponent {
 
   eventName(entry: PositionedEvent, row: RowLayout): string {
     return [entry.event.label, row.group, `${entry.event.start}–${entry.event.end}`]
-      .filter((part): part is string => part !== undefined && part !== "")
-      .join(", ");
+      .filter((part): part is string => part !== undefined && part !== '')
+      .join(', ');
   }
 
   isOpen(rowIndex: number, eventIndex: number): boolean {
@@ -229,7 +228,7 @@ export class GenuiScheduleComponent {
     if (action !== undefined) {
       this.openEvent.set(null);
       this.state().fire(action, {
-        type: "schedule",
+        type: 'schedule',
         label: entry.event.label,
         start: entry.event.start,
         end: entry.event.end,

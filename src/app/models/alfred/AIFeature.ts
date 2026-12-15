@@ -9,7 +9,7 @@
  */
 
 import { column, pk } from '@decaf-ts/core';
-import { model, option, required, type, type ModelArg } from '@decaf-ts/decorator-validation';
+import { model, option, required, type, type type ModelArg } from '@decaf-ts/decorator-validation';
 import { uielement, uilistmodel, uilistprop, uimodel } from '@decaf-ts/ui-decorators';
 import { AIFeatures } from './constants';
 import { BaseModel } from './BaseModel';

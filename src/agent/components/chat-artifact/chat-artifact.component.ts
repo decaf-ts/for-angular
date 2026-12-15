@@ -1,7 +1,25 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, input, model, output, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  input,
+  model,
+  output,
+  untracked,
+} from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { AngularEngineKeys, DcfButtonComponent, DcfEmptyStateComponent, Dynamic, generateRandomValue, NgxMediaService } from '@decaf-ts/for-angular';
+import {
+  AngularEngineKeys,
+  DcfButtonComponent,
+  DcfEmptyStateComponent,
+  Dynamic,
+  generateRandomValue,
+  NgxMediaService,
+} from '@decaf-ts/for-angular';
 import type { IDecafComponent } from '@decaf-ts/for-angular';
 import type { AgentChatArtifactKind, AgentChatArtifactVisibility } from '../../types';
 import { safeMediaUrl } from '../../utils/agentMediaUrl';
@@ -38,14 +56,18 @@ export class DcfChatArtifactComponent implements IDecafComponent {
   readonly enableDarkMode = input(true);
   protected readonly theme: IChatArtifactTheme = chatArtifactTheme;
   readonly elementClass = computed(() => `${chatArtifactTheme.root} ${this.className()}`.trim());
-  readonly resolvedKind = computed<AgentChatArtifactKind>(() => this.kind() in chatArtifactTheme.kindIcons ? this.kind() : 'text');
-  readonly resolvedVisibility = computed<AgentChatArtifactVisibility>(() => this.visibility() in chatArtifactTheme.visibilityIcons ? this.visibility() : 'private');
+  readonly resolvedKind = computed<AgentChatArtifactKind>(() =>
+    this.kind() in chatArtifactTheme.kindIcons ? this.kind() : 'text'
+  );
+  readonly resolvedVisibility = computed<AgentChatArtifactVisibility>(() =>
+    this.visibility() in chatArtifactTheme.visibilityIcons ? this.visibility() : 'private'
+  );
   readonly kindIcon = computed(() => chatArtifactTheme.kindIcons[this.resolvedKind()]);
   readonly kindState = computed(() => chatArtifactTheme.kindState[this.resolvedKind()]);
   readonly kindLabelKey = computed(() => `component.agent.artifact.kind.${this.resolvedKind()}`);
   readonly visibilityIcon = computed(() => chatArtifactTheme.visibilityIcons[this.resolvedVisibility()]);
   readonly visibilityLabelKey = computed(() => `component.agent.artifact.visibility.${this.resolvedVisibility()}`);
-  readonly imageUrl = computed(() => this.kind() === 'image' ? safeMediaUrl(this.content()) : null);
+  readonly imageUrl = computed(() => (this.kind() === 'image' ? safeMediaUrl(this.content()) : null));
   readonly hasMedia = computed(() => this.kind() === 'image' && Boolean(this.content()));
   readonly resolvedImageAlt = computed(() => this.imageAlt() || this.title() || 'component.agent.artifact.image_alt');
 
@@ -57,5 +79,7 @@ export class DcfChatArtifactComponent implements IDecafComponent {
   }
 
   /** Emits the host's close request. */
-  handleCloseArtifact(): void { this.close.emit(); }
+  handleCloseArtifact(): void {
+    this.close.emit();
+  }
 }

@@ -16,15 +16,9 @@ import { SerializationError } from '@decaf-ts/db-decorators';
 import type { GraphNodeManifest } from '@decaf-ts/as-graph/shared';
 
 import { GraphCatalogueUnavailableError } from './GraphNodeCatalogApi';
-import {
-  GraphNodeCatalogService,
-  GRAPH_NODE_CATALOG_SOURCE,
-} from './GraphNodeCatalogService';
+import { GraphNodeCatalogService, GRAPH_NODE_CATALOG_SOURCE } from './GraphNodeCatalogService';
 import { GraphNodeCatalogStore } from './GraphNodeCatalogStore';
-import type {
-  GraphNodeCatalogFailure,
-  GraphNodeCatalogSource,
-} from './GraphNodeCatalogStore';
+import type { GraphNodeCatalogFailure, GraphNodeCatalogSource } from './GraphNodeCatalogStore';
 
 /** Minimal valid manifest literal. */
 function manifest(kind: string): GraphNodeManifest {

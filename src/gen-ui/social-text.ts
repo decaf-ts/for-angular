@@ -9,9 +9,9 @@
 
 // eslint-disable-next-line @typescript-eslint/triple-slash-reference
 /// <reference path="./twitter-text.d.ts" />
-import extractUrlsWithIndices from "twitter-text/dist/extractUrlsWithIndices.js";
-import twitterTextConfigs from "twitter-text/dist/configs.js";
-import parseTweet from "twitter-text/dist/parseTweet.js";
+import extractUrlsWithIndices from 'twitter-text/dist/extractUrlsWithIndices.js';
+import twitterTextConfigs from 'twitter-text/dist/configs.js';
+import parseTweet from 'twitter-text/dist/parseTweet.js';
 
 /**
  * X's limit for a standard (non-Premium) post, in weighted characters.
@@ -24,7 +24,7 @@ import parseTweet from "twitter-text/dist/parseTweet.js";
  * @default twitterTextConfigs.defaults.maxWeightedTweetLength
  * @memberOf module:gen-ui/social-text
  */
-export const X_POST_LIMIT = twitterTextConfigs.defaults.maxWeightedTweetLength
+export const X_POST_LIMIT = twitterTextConfigs.defaults.maxWeightedTweetLength;
 /**
  * The fixed weight of every URL in X's counter.
  * @description Weight X assigns to any URL, whatever its real length.
@@ -35,7 +35,7 @@ export const X_POST_LIMIT = twitterTextConfigs.defaults.maxWeightedTweetLength
  * @default twitterTextConfigs.defaults.transformedURLLength
  * @memberOf module:gen-ui/social-text
  */
-export const X_URL_WEIGHT = twitterTextConfigs.defaults.transformedURLLength
+export const X_URL_WEIGHT = twitterTextConfigs.defaults.transformedURLLength;
 /**
  * LinkedIn's hard limit for a post body.
  * @description Maximum code points LinkedIn accepts in a post body.
@@ -46,7 +46,7 @@ export const X_URL_WEIGHT = twitterTextConfigs.defaults.transformedURLLength
  * @default 3000
  * @memberOf module:gen-ui/social-text
  */
-export const LINKEDIN_POST_LIMIT = 3000
+export const LINKEDIN_POST_LIMIT = 3000;
 
 /* ---------------- X: official twitter-text counting ---------------- */
 
@@ -62,7 +62,7 @@ export const LINKEDIN_POST_LIMIT = 3000
  * @memberOf module:gen-ui/social-text
  */
 export function normalizeXText(text: string): string {
-  return text.normalize('NFC')
+  return text.normalize('NFC');
 }
 
 /**
@@ -73,7 +73,11 @@ export function normalizeXText(text: string): string {
  * @property {string} url The matched URL as X would link it.
  * @memberOf module:gen-ui
  */
-export interface XUrlMatch { start: number; end: number; url: string }
+export interface XUrlMatch {
+  start: number;
+  end: number;
+  url: string;
+}
 
 /**
  * The URLs X auto-links (and wraps in t.co).
@@ -87,7 +91,7 @@ export interface XUrlMatch { start: number; end: number; url: string }
  * @memberOf module:gen-ui/social-text
  */
 export function findXUrls(text: string): XUrlMatch[] {
-  return extractUrlsWithIndices(normalizeXText(text)).map(({ url, indices: [start, end] }) => ({ start, end, url }))
+  return extractUrlsWithIndices(normalizeXText(text)).map(({ url, indices: [start, end] }) => ({ start, end, url }));
 }
 
 /**
@@ -102,8 +106,8 @@ export function findXUrls(text: string): XUrlMatch[] {
  * @memberOf module:gen-ui/social-text
  */
 export function xDisplayUrl(url: string): string {
-  const shown = url.replace(/^https?:\/\/(www\.)?/iu, '')
-  return shown.length > 30 ? `${shown.slice(0, 29)}…` : shown
+  const shown = url.replace(/^https?:\/\/(www\.)?/iu, '');
+  return shown.length > 30 ? `${shown.slice(0, 29)}…` : shown;
 }
 
 /**
@@ -117,22 +121,22 @@ export function xDisplayUrl(url: string): string {
  */
 export interface XCharStatus {
   /** Weighted length (URL = 23, emoji sequence = 2, CJK = 2, Latin = 1). */
-  weightedLength: number
-  limit: number
-  remaining: number
+  weightedLength: number;
+  limit: number;
+  remaining: number;
   /** `parseTweet().valid`: non-empty, within the limit and free of characters X rejects. */
-  valid: boolean
+  valid: boolean;
   /** Nothing typed yet (`valid` is false, but a draft in progress is not an error). */
-  empty: boolean
+  empty: boolean;
   /** `parseTweet().permillage`: how full the ring is, in thousandths of the limit (can exceed 1000). */
-  permillage: number
+  permillage: number;
   /**
    * `ok`; `near` in the last 20 characters (X turns the ring amber); `over` past
    * the limit (red, negative); `invalid` within the limit but rejected by
    * `parseTweet` because of characters X does not allow (U+FFFE, U+FEFF,
    * bidi overrides…). An empty post stays `ok`: it is a draft, not an error.
    */
-  level: 'ok' | 'near' | 'over' | 'invalid'
+  level: 'ok' | 'near' | 'over' | 'invalid';
 }
 
 /**
@@ -148,12 +152,15 @@ export interface XCharStatus {
  * @memberOf module:gen-ui/social-text
  */
 export function xCharStatus(text: string, limit: number = X_POST_LIMIT): XCharStatus {
-  const options = limit === X_POST_LIMIT ? twitterTextConfigs.defaults : { ...twitterTextConfigs.defaults, maxWeightedTweetLength: limit }
-  const { weightedLength, valid, permillage } = parseTweet(text, options)
-  const remaining = limit - weightedLength
-  const empty = text.length === 0
-  const level = remaining < 0 ? 'over' : !valid && !empty ? 'invalid' : remaining <= 20 ? 'near' : 'ok'
-  return { weightedLength, limit, remaining, valid, empty, permillage, level }
+  const options =
+    limit === X_POST_LIMIT
+      ? twitterTextConfigs.defaults
+      : { ...twitterTextConfigs.defaults, maxWeightedTweetLength: limit };
+  const { weightedLength, valid, permillage } = parseTweet(text, options);
+  const remaining = limit - weightedLength;
+  const empty = text.length === 0;
+  const level = remaining < 0 ? 'over' : !valid && !empty ? 'invalid' : remaining <= 20 ? 'near' : 'ok';
+  return { weightedLength, limit, remaining, valid, empty, permillage, level };
 }
 
 /**
@@ -167,7 +174,7 @@ export function xCharStatus(text: string, limit: number = X_POST_LIMIT): XCharSt
  * @memberOf module:gen-ui/social-text
  */
 export function countXChars(text: string): number {
-  return xCharStatus(text).weightedLength
+  return xCharStatus(text).weightedLength;
 }
 
 /* ---------------- LinkedIn "…see more" fold ---------------- */
@@ -190,14 +197,14 @@ export function countXChars(text: string): number {
 export const LINKEDIN_FOLD = {
   desktop: { chars: 210, lines: 3, charsPerLine: 70 },
   mobile: { chars: 140, lines: 3, charsPerLine: 47 },
-} as const
+} as const;
 
 /**
  * @description LinkedIn feed layout whose fold budget is used
  * @typedef {("desktop"|"mobile")} LinkedInDevice
  * @memberOf module:gen-ui
  */
-export type LinkedInDevice = keyof typeof LINKEDIN_FOLD
+export type LinkedInDevice = keyof typeof LINKEDIN_FOLD;
 
 /**
  * Result of folding one post at LinkedIn's estimated feed fold.
@@ -210,13 +217,13 @@ export type LinkedInDevice = keyof typeof LINKEDIN_FOLD
  */
 export interface LinkedInFold {
   /** Text shown above "…see more" (the whole text when nothing is hidden). */
-  visible: string
-  truncated: boolean
+  visible: string;
+  truncated: boolean;
   /** Characters (code points) visible before the fold. */
-  visibleChars: number
-  totalChars: number
+  visibleChars: number;
+  totalChars: number;
   /** Which budget cut the post, or null when it fits. */
-  cutBy: 'chars' | 'lines' | null
+  cutBy: 'chars' | 'lines' | null;
 }
 
 /**
@@ -230,14 +237,14 @@ export interface LinkedInFold {
  * @memberOf module:gen-ui/social-text
  */
 export function countLinkedInChars(text: string): number {
-  return Array.from(text).length
+  return Array.from(text).length;
 }
 
 /** Step back from a cut inside a word to the previous whitespace, keeping at least one word. */
 function snapToWordBoundary(chars: string[], cut: number): number {
-  if (cut >= chars.length || /\s/u.test(chars[cut] ?? '') || /\s/u.test(chars[cut - 1] ?? '')) return cut
-  for (let i = cut - 1; i > 0; i--) if (/\s/u.test(chars[i]!)) return i
-  return cut
+  if (cut >= chars.length || /\s/u.test(chars[cut] ?? '') || /\s/u.test(chars[cut - 1] ?? '')) return cut;
+  for (let i = cut - 1; i > 0; i--) if (/\s/u.test(chars[i]!)) return i;
+  return cut;
 }
 
 /**
@@ -254,36 +261,36 @@ function snapToWordBoundary(chars: string[], cut: number): number {
  * @memberOf module:gen-ui/social-text
  */
 export function linkedInFold(text: string, device: LinkedInDevice = 'desktop'): LinkedInFold {
-  const budget = LINKEDIN_FOLD[device]
-  const chars = Array.from(text.replace(/\r\n?/gu, '\n'))
-  const totalChars = chars.length
-  let linesLeft = budget.lines
-  let index = 0
-  let lineCut: number | undefined
+  const budget = LINKEDIN_FOLD[device];
+  const chars = Array.from(text.replace(/\r\n?/gu, '\n'));
+  const totalChars = chars.length;
+  let linesLeft = budget.lines;
+  let index = 0;
+  let lineCut: number | undefined;
   while (index < chars.length) {
-    let end = chars.indexOf('\n', index)
-    if (end === -1) end = chars.length
-    const length = end - index
-    const rendered = Math.max(1, Math.ceil(length / budget.charsPerLine))
+    let end = chars.indexOf('\n', index);
+    if (end === -1) end = chars.length;
+    const length = end - index;
+    const rendered = Math.max(1, Math.ceil(length / budget.charsPerLine));
     if (rendered > linesLeft) {
-      lineCut = index + linesLeft * budget.charsPerLine
-      break
+      lineCut = index + linesLeft * budget.charsPerLine;
+      break;
     }
-    linesLeft -= rendered
-    index = end + 1
+    linesLeft -= rendered;
+    index = end + 1;
     if (linesLeft === 0) {
-      if (index < chars.length) lineCut = end
-      break
+      if (index < chars.length) lineCut = end;
+      break;
     }
   }
-  const charCut = totalChars > budget.chars ? budget.chars : undefined
-  const rawCut = Math.min(lineCut ?? Infinity, charCut ?? Infinity)
-  const restIsBlank = (from: number) => chars.slice(from).every(char => /\s/u.test(char))
+  const charCut = totalChars > budget.chars ? budget.chars : undefined;
+  const rawCut = Math.min(lineCut ?? Infinity, charCut ?? Infinity);
+  const restIsBlank = (from: number) => chars.slice(from).every((char) => /\s/u.test(char));
   if (rawCut === Infinity || restIsBlank(rawCut)) {
-    return { visible: chars.join(''), truncated: false, visibleChars: totalChars, totalChars, cutBy: null }
+    return { visible: chars.join(''), truncated: false, visibleChars: totalChars, totalChars, cutBy: null };
   }
-  const cutBy = lineCut !== undefined && lineCut < (charCut ?? Infinity) ? 'lines' : 'chars'
-  const snapped = snapToWordBoundary(chars, rawCut)
-  const visible = chars.slice(0, snapped).join('').replace(/\s+$/u, '')
-  return { visible, truncated: true, visibleChars: countLinkedInChars(visible), totalChars, cutBy }
+  const cutBy = lineCut !== undefined && lineCut < (charCut ?? Infinity) ? 'lines' : 'chars';
+  const snapped = snapToWordBoundary(chars, rawCut);
+  const visible = chars.slice(0, snapped).join('').replace(/\s+$/u, '');
+  return { visible, truncated: true, visibleChars: countLinkedInChars(visible), totalChars, cutBy };
 }

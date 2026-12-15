@@ -1,8 +1,8 @@
-import { Component, computed, inject, input } from "@angular/core";
-import { GenuiI18nService } from "../../i18n/genui-i18n";
-import { GENUI_LIMITS } from "../../limits";
-import type { GenuiBlockState } from "../../render-context";
-import type { GenuiMapLocation, GenuiMapRoute, GenuiNode } from "../../types";
+import { Component, computed, inject, input } from '@angular/core';
+import { GenuiI18nService } from '../../i18n/genui-i18n';
+import { GENUI_LIMITS } from '../../limits';
+import type { GenuiBlockState } from '../../render-context';
+import type { GenuiMapLocation, GenuiMapRoute, GenuiNode } from '../../types';
 
 interface MapPoint {
   id: string;
@@ -20,10 +20,12 @@ interface MapPoint {
  * @class GenuiMapComponent
  */
 @Component({
-  selector: "ngx-decaf-genui-map",
+  selector: 'ngx-decaf-genui-map',
   template: `
     <figure class="genui-map">
-      @if (title()) { <figcaption class="genui-map__title">{{ title() }}</figcaption> }
+      @if (title()) {
+        <figcaption class="genui-map__title">{{ title() }}</figcaption>
+      }
       @if (points().length === 0) {
         <p class="genui-empty">{{ emptyText }}</p>
       } @else {
@@ -33,7 +35,11 @@ interface MapPoint {
             <polyline [attr.points]="route.points" fill="none" class="genui-map__route"></polyline>
           }
           @for (point of points(); track point.id) {
-            <g class="genui-map__marker" [class.genui-map__marker--selected]="selected() === point.id" (click)="select(point.id)">
+            <g
+              class="genui-map__marker"
+              [class.genui-map__marker--selected]="selected() === point.id"
+              (click)="select(point.id)"
+            >
               <circle [attr.cx]="point.x" [attr.cy]="point.y" r="2.2"></circle>
               <title>{{ point.label }}</title>
             </g>
@@ -42,9 +48,15 @@ interface MapPoint {
         <ul class="genui-map__list" [attr.aria-label]="selectLabel">
           @for (point of points(); track point.id) {
             <li>
-              <button type="button" [class.genui-map__item--selected]="selected() === point.id" (click)="select(point.id)">
+              <button
+                type="button"
+                [class.genui-map__item--selected]="selected() === point.id"
+                (click)="select(point.id)"
+              >
                 <span>{{ point.label }}</span>
-                @if (point.description) { <small>{{ point.description }}</small> }
+                @if (point.description) {
+                  <small>{{ point.description }}</small>
+                }
               </button>
             </li>
           }
@@ -55,14 +67,40 @@ interface MapPoint {
   `,
   styles: [
     `
-      .genui-map__canvas { width: 100%; height: 220px; }
-      .genui-map__surface { fill: var(--decaf-surface-alt, #eef2f8); }
-      .genui-map__route { stroke: var(--decaf-accent-color, #3b5bdb); stroke-width: 0.6; opacity: 0.7; }
-      .genui-map__marker circle { fill: #3b5bdb; cursor: pointer; }
-      .genui-map__marker--selected circle { fill: #e8590c; r: 3; }
-      .genui-map__list { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.35rem; }
-      .genui-map__item--selected { outline: 2px solid var(--decaf-accent-color, #3b5bdb); }
-      .genui-map__note { font-size: 0.72rem; color: var(--decaf-muted-color, #6b7280); }
+      .genui-map__canvas {
+        width: 100%;
+        height: 220px;
+      }
+      .genui-map__surface {
+        fill: var(--decaf-surface-alt, #eef2f8);
+      }
+      .genui-map__route {
+        stroke: var(--decaf-accent-color, #3b5bdb);
+        stroke-width: 0.6;
+        opacity: 0.7;
+      }
+      .genui-map__marker circle {
+        fill: #3b5bdb;
+        cursor: pointer;
+      }
+      .genui-map__marker--selected circle {
+        fill: #e8590c;
+        r: 3;
+      }
+      .genui-map__list {
+        list-style: none;
+        padding: 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+      }
+      .genui-map__item--selected {
+        outline: 2px solid var(--decaf-accent-color, #3b5bdb);
+      }
+      .genui-map__note {
+        font-size: 0.72rem;
+        color: var(--decaf-muted-color, #6b7280);
+      }
     `,
   ],
   standalone: true,
@@ -76,20 +114,20 @@ export class GenuiMapComponent {
   readonly state = input.required<GenuiBlockState>();
 
   /** @description Localized empty-state text. */
-  readonly emptyText = this.i18n.t("map.empty");
+  readonly emptyText = this.i18n.t('map.empty');
   /** @description Localized offline note. */
-  readonly offlineText = this.i18n.t("map.offline");
+  readonly offlineText = this.i18n.t('map.offline');
   /** @description Localized map canvas label. */
-  readonly canvasLabel = this.i18n.t("map.canvas");
+  readonly canvasLabel = this.i18n.t('map.canvas');
   /** @description Localized location-list label. */
-  readonly selectLabel = this.i18n.t("map.select");
+  readonly selectLabel = this.i18n.t('map.select');
 
   readonly title = computed(() => (this.node() as unknown as { title?: string }).title);
   readonly id = computed(() => (this.node() as unknown as { id?: string }).id);
 
   readonly selected = computed(() => {
     const id = this.id();
-    return id === undefined ? "" : (this.state().fields()[id] ?? "");
+    return id === undefined ? '' : (this.state().fields()[id] ?? '');
   });
 
   private bounds(): { minLon: number; maxLon: number; minLat: number; maxLat: number } {
@@ -134,8 +172,10 @@ export class GenuiMapComponent {
       id: route.id,
       points: route.coordinates
         .slice(0, GENUI_LIMITS.maxMapRoutePoints)
-        .map(([lon, lat]) => `${4 + ((lon - bounds.minLon) / lonSpan) * 92},${56 - ((lat - bounds.minLat) / latSpan) * 52}`)
-        .join(" "),
+        .map(
+          ([lon, lat]) => `${4 + ((lon - bounds.minLon) / lonSpan) * 92},${56 - ((lat - bounds.minLat) / latSpan) * 52}`
+        )
+        .join(' '),
     }));
   });
 

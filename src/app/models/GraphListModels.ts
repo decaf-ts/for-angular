@@ -1,5 +1,5 @@
 import { pk } from '@decaf-ts/core';
-import { model, Model, ModelArg } from '@decaf-ts/decorator-validation';
+import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
 import { uilistmodel, uilistprop } from '@decaf-ts/ui-decorators';
 
 /**

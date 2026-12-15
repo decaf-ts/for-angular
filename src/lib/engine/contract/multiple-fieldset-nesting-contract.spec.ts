@@ -146,8 +146,7 @@ describe('nested multiple fieldset rendering contract', () => {
     await vi.waitFor(() => {
       fixture.detectChanges();
       const form = fixture.debugElement.query(By.css('ngx-decaf-crud-form'))?.componentInstance as
-        | { formGroup?: FormGroup }
-        | undefined;
+        { formGroup?: FormGroup } | undefined;
       const renderedFieldsets = fixture.debugElement
         .queryAll(By.css('ngx-decaf-fieldset'))
         .map((node) => node.componentInstance as DcfFieldsetComponent);

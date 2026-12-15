@@ -21,7 +21,15 @@ const chartMock = { setOption: vi.fn(), resize: vi.fn(), dispose: vi.fn() };
 
 class FakeLoader implements TranslateLoader {
   getTranslation(): Observable<TranslationObject> {
-    return of({ component: { chart: { aria_label: 'Chart', empty: 'Empty', type: { line: 'Line', bar: 'Bar', pie: 'Pie', scatter: 'Scatter' } } } } as TranslationObject);
+    return of({
+      component: {
+        chart: {
+          aria_label: 'Chart',
+          empty: 'Empty',
+          type: { line: 'Line', bar: 'Bar', pie: 'Pie', scatter: 'Scatter' },
+        },
+      },
+    } as TranslationObject);
   }
 }
 
@@ -43,7 +51,12 @@ const wrapperCases: { type: ChartType; component: Type<DcfChartComponent> }[] = 
 
 function expectSlotRendered(root: HTMLElement, classes: string): void {
   const tokens = classes.split(' ').filter(Boolean);
-  expect(Array.from(root.querySelectorAll<HTMLElement>('*')).some((element) => tokens.every((token) => element.classList.contains(token))), classes).toBe(true);
+  expect(
+    Array.from(root.querySelectorAll<HTMLElement>('*')).some((element) =>
+      tokens.every((token) => element.classList.contains(token))
+    ),
+    classes
+  ).toBe(true);
 }
 
 describe('chart wrappers', () => {
@@ -63,10 +76,7 @@ describe('chart wrappers', () => {
 
   it.each(cases)('$selector renders its $type family', async ({ component: ctor, type }) => {
     TestBed.configureTestingModule({
-      imports: [
-        ctor as never,
-        TranslateModule.forRoot({ loader: { provide: TranslateLoader, useClass: FakeLoader } }),
-      ],
+      imports: [ctor as never, TranslateModule.forRoot({ loader: { provide: TranslateLoader, useClass: FakeLoader } })],
       providers: [provideRouter([]), { provide: NavController, useValue: navControllerMock }],
     });
     const fixture = TestBed.createComponent(ctor as never) as ComponentFixture<DcfChartComponent>;
@@ -99,7 +109,10 @@ describe('chart wrappers', () => {
 
   it('renders every theme slot through the bar wrapper', async () => {
     TestBed.configureTestingModule({
-      imports: [DcfBarChartComponent, TranslateModule.forRoot({ loader: { provide: TranslateLoader, useClass: FakeLoader } })],
+      imports: [
+        DcfBarChartComponent,
+        TranslateModule.forRoot({ loader: { provide: TranslateLoader, useClass: FakeLoader } }),
+      ],
       providers: [provideRouter([]), { provide: NavController, useValue: navControllerMock }],
     });
     const fixture = TestBed.createComponent(DcfBarChartComponent);
@@ -109,7 +122,14 @@ describe('chart wrappers', () => {
     await fixture.whenStable();
     await vi.waitFor(() => expect(fixture.nativeElement.querySelector('table')).toBeTruthy());
     const root = fixture.nativeElement as HTMLElement;
-    for (const slot of [chartTheme.root, chartTheme.form, chartTheme.canvas, chartTheme.tableWrapper, chartTheme.table, chartTheme.caption]) {
+    for (const slot of [
+      chartTheme.root,
+      chartTheme.form,
+      chartTheme.canvas,
+      chartTheme.tableWrapper,
+      chartTheme.table,
+      chartTheme.caption,
+    ]) {
       expectSlotRendered(root, slot);
     }
     fixture.componentRef.setInput('data', []);

@@ -3,7 +3,7 @@
  * @typedef {"question" | "approval"} TerminalInteractionKind
  * @category Terminal
  */
-export type TerminalInteractionKind = "question" | "approval";
+export type TerminalInteractionKind = 'question' | 'approval';
 
 /**
  * @description Lifecycle status of a terminal interaction
@@ -12,12 +12,7 @@ export type TerminalInteractionKind = "question" | "approval";
  * @typedef {"pending" | "answered" | "approved" | "rejected" | "cancelled"} TerminalInteractionStatus
  * @category Terminal
  */
-export type TerminalInteractionStatus =
-  | "pending"
-  | "answered"
-  | "approved"
-  | "rejected"
-  | "cancelled";
+export type TerminalInteractionStatus = 'pending' | 'answered' | 'approved' | 'rejected' | 'cancelled';
 
 /**
  * @description One selectable answer option
@@ -183,9 +178,7 @@ export interface TerminalApprovalAnswerSubmission {
  * @typedef {TerminalQuestionAnswerSubmission | TerminalApprovalAnswerSubmission} TerminalAnswerSubmission
  * @category Terminal
  */
-export type TerminalAnswerSubmission =
-  | TerminalQuestionAnswerSubmission
-  | TerminalApprovalAnswerSubmission;
+export type TerminalAnswerSubmission = TerminalQuestionAnswerSubmission | TerminalApprovalAnswerSubmission;
 
 /**
  * @description Cancellation emitted by {@link TerminalSurfaceComponent}

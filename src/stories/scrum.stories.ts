@@ -60,58 +60,57 @@ type StoryArgs = Record<string, unknown>;
 const meta: Meta<DcfScrumBacklogComponent<DemoTask>> = {
   title: 'Components/Scrum',
   component: DcfScrumBacklogComponent,
-  ...getStoryMeta([
-    DcfScrumBacklogComponent,
-    DcfScrumSprintBoardComponent,
-    DcfSprintSelectorComponent,
-    DcfKanbanCardDirective,
-  ], [], {
-    args: {
-      items: tasks,
-      config,
-      sprints,
-      selectedId: 't-5',
-      readonly: false,
-      disabled: false,
-      loading: false,
-      error: null,
-      filter: null,
-      label: '',
-      columnTitle: '',
-      emptyMessage: '',
-      loadingMessage: '',
-      errorMessage: '',
-      retryLabel: '',
-      assignmentLabel: '',
-      assignmentPlaceholder: '',
-      showDragHandles: true,
-      instanceId: 'scrum-story',
-      className: '',
-      uid: 'scrum-story-uid',
-      locale: '',
-      refreshing: false,
-      enableDarkMode: true,
-      selectedSprintId: 'sprint-1',
-      sprintSelected: fn(),
-      backlogReordered: fn(),
-      backlogReorderRejected: fn(),
-      sprintAssignmentRequested: fn(),
-      sprintAssignmentRejected: fn(),
-      taskMoved: fn(),
-      taskReordered: fn(),
-      taskSelected: fn(),
-      taskEditRequested: fn(),
-      selectionCleared: fn(),
-      taskMoveRejected: fn(),
-      retryRequested: fn(),
-    } as unknown as Meta<DcfScrumBacklogComponent<DemoTask>>['args'],
-    argTypes: {
-      config: { control: false, table: { disable: true } },
-      items: { control: false, table: { disable: true } },
-      filter: { control: false, table: { disable: true } },
-      sprints: { control: false, table: { disable: true } },
-    },
-  }),
+  ...getStoryMeta(
+    [DcfScrumBacklogComponent, DcfScrumSprintBoardComponent, DcfSprintSelectorComponent, DcfKanbanCardDirective],
+    [],
+    {
+      args: {
+        items: tasks,
+        config,
+        sprints,
+        selectedId: 't-5',
+        readonly: false,
+        disabled: false,
+        loading: false,
+        error: null,
+        filter: null,
+        label: '',
+        columnTitle: '',
+        emptyMessage: '',
+        loadingMessage: '',
+        errorMessage: '',
+        retryLabel: '',
+        assignmentLabel: '',
+        assignmentPlaceholder: '',
+        showDragHandles: true,
+        instanceId: 'scrum-story',
+        className: '',
+        uid: 'scrum-story-uid',
+        locale: '',
+        refreshing: false,
+        enableDarkMode: true,
+        selectedSprintId: 'sprint-1',
+        sprintSelected: fn(),
+        backlogReordered: fn(),
+        backlogReorderRejected: fn(),
+        sprintAssignmentRequested: fn(),
+        sprintAssignmentRejected: fn(),
+        taskMoved: fn(),
+        taskReordered: fn(),
+        taskSelected: fn(),
+        taskEditRequested: fn(),
+        selectionCleared: fn(),
+        taskMoveRejected: fn(),
+        retryRequested: fn(),
+      } as unknown as Meta<DcfScrumBacklogComponent<DemoTask>>['args'],
+      argTypes: {
+        config: { control: false, table: { disable: true } },
+        items: { control: false, table: { disable: true } },
+        filter: { control: false, table: { disable: true } },
+        sprints: { control: false, table: { disable: true } },
+      },
+    }
+  ),
 };
 export default meta;
 
@@ -125,7 +124,7 @@ function reorder<T extends { id: string }>(items: T[], event: BacklogReorderEven
 }
 
 function controlledRender(args: StoryArgs, view: 'overview' | 'backlog' | 'sprint' | 'selector' = 'overview') {
-  const currentItems = signal([...(args['items'] as DemoTask[] | undefined ?? tasks)]);
+  const currentItems = signal([...((args['items'] as DemoTask[] | undefined) ?? tasks)]);
   const selectedId = signal<string | null>((args['selectedId'] as string | null | undefined) ?? 't-5');
   const selectedSprintId = signal<string | null>((args['selectedSprintId'] as string | null | undefined) ?? 'sprint-1');
   const emit = (name: string, event?: unknown): void => {
@@ -138,7 +137,9 @@ function controlledRender(args: StoryArgs, view: 'overview' | 'backlog' | 'sprin
   };
   const handleAssignment = (event: SprintAssignmentRequestedEvent<DemoTask>): void => {
     emit('sprintAssignmentRequested', event);
-    currentItems.update((list) => list.map((task) => task.id === event.task.id ? { ...task, sprintId: event.sprintId } : task));
+    currentItems.update((list) =>
+      list.map((task) => (task.id === event.task.id ? { ...task, sprintId: event.sprintId } : task))
+    );
   };
   const handleBacklogReordered = (event: BacklogReorderEvent<DemoTask>): void => {
     emit('backlogReordered', event);
@@ -146,7 +147,9 @@ function controlledRender(args: StoryArgs, view: 'overview' | 'backlog' | 'sprin
   };
   const handleMoved = (event: SprintBoardMoveEvent<DemoTask>): void => {
     emit('taskMoved', event);
-    currentItems.update((list) => list.map((task) => task.id === event.task.id ? { ...task, status: event.toColumn } : task));
+    currentItems.update((list) =>
+      list.map((task) => (task.id === event.task.id ? { ...task, status: event.toColumn } : task))
+    );
   };
   const handleReordered = (event: BacklogReorderEvent<DemoTask>): void => {
     emit('taskReordered', event);

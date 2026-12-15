@@ -49,9 +49,7 @@ test.describe('LogFlowNode — ResultLogNode (core.flow.log)', () => {
     await openNodeEditor(page, LOG);
     const inspection = page.locator('.graph-node-inspection');
     await expect(inspection).toBeVisible({ timeout: 10000 });
-    await expect(inspection.locator('.graph-node-inspection__identity')).toContainText(
-      'Log Results'
-    );
+    await expect(inspection.locator('.graph-node-inspection__identity')).toContainText('Log Results');
     // The old pre-run Ionic edit modal is gone (R4-8).
     await expect(page.locator('ion-modal')).toBeHidden();
     await inspection.locator('.graph-node-inspection__close').click();
@@ -63,9 +61,7 @@ test.describe('LogFlowNode — ResultLogNode (core.flow.log)', () => {
     const inspection = page.locator('.graph-node-inspection');
     await expect(inspection).toBeVisible({ timeout: 10000 });
     await expect(inspection).toHaveClass(/graph-node-inspection--crud-only/);
-    await expect(
-      inspection.locator('.graph-node-inspection__pane--crud app-graph-node-inline-editor')
-    ).toBeVisible();
+    await expect(inspection.locator('.graph-node-inspection__pane--crud app-graph-node-inline-editor')).toBeVisible();
     await expect(inspection.locator('app-graph-io-viewer')).toHaveCount(0);
     await inspection.locator('.graph-node-inspection__close').click();
   });

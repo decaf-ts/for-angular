@@ -21,11 +21,7 @@ export const GRAPH_RUN_STUCK_TIMEOUT_MS = 60_000;
  * @param returnedHash The semantic hash of the stored document.
  * @returns The user-facing drift message.
  */
-export function graphRunDriftMessageOf(
-  runId: string,
-  submittedHash: string,
-  returnedHash: string
-): string {
+export function graphRunDriftMessageOf(runId: string, submittedHash: string, returnedHash: string): string {
   return (
     `This run's stored workflow differs from the one that was submitted, so its ` +
     `results may not match the editor. Reload the page and run again. ` +

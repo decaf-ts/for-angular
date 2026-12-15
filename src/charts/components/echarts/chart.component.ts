@@ -479,7 +479,11 @@ export class DcfChartComponent extends DcfFormDirective implements OnInit, After
       else low = amount;
     }
     return `#${foreground
-      .map((channel) => Math.round(channel + (255 - channel) * high).toString(16).padStart(2, '0'))
+      .map((channel) =>
+        Math.round(channel + (255 - channel) * high)
+          .toString(16)
+          .padStart(2, '0')
+      )
       .join('')}`;
   }
 

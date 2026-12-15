@@ -175,7 +175,9 @@ export class DcfSpinnerComponent implements IDecafComponent {
    * @summary The `label` input wins; otherwise the `component.spinner.loading` catalog value is
    * resolved synchronously through the translate service.
    */
-  protected readonly resolvedLabel = computed<string>(() => this.label() ?? (this.translateService.instant(spinnerLoadingKey) as string));
+  protected readonly resolvedLabel = computed<string>(
+    () => this.label() ?? (this.translateService.instant(spinnerLoadingKey) as string)
+  );
 
   /**
    * @description Classes of the rendered svg for the current variant.

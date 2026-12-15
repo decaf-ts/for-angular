@@ -1,5 +1,5 @@
 import { Cascade, oneToMany, pk } from '@decaf-ts/core';
-import { model, ModelArg } from '@decaf-ts/decorator-validation';
+import { model, type ModelArg } from '@decaf-ts/decorator-validation';
 import { uichild, uilistmodel, uilistprop, uimodel } from '@decaf-ts/ui-decorators';
 import { AppBaseModel } from './BaseModel';
 import { CategoryModel } from './CategoryModel';

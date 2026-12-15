@@ -5,7 +5,7 @@ import type {
   WorkspaceSessionActivity,
   WorkspaceSessionActivityState,
   WorkspaceView,
-} from "../api/types";
+} from '../api/types';
 
 /**
  * @description One display row of the workspace active/archived session lists.
@@ -65,8 +65,8 @@ const STATE_RANK: Record<WorkspaceSessionActivityState, number> = {
 };
 
 function toTimestamp(value: string | number | undefined): number | undefined {
-  if (typeof value === "number" && Number.isFinite(value)) return value;
-  if (typeof value === "string" && value.length) {
+  if (typeof value === 'number' && Number.isFinite(value)) return value;
+  if (typeof value === 'string' && value.length) {
     const parsed = Date.parse(value);
     return Number.isFinite(parsed) ? parsed : undefined;
   }
@@ -83,29 +83,25 @@ function toTimestamp(value: string | number | undefined): number | undefined {
  * @function normalizeActivityState
  * @category Harness UI
  */
-export function normalizeActivityState(
-  value: string | undefined
-): WorkspaceSessionActivityState {
-  if (value === "running" || value === "waiting" || value === "idle") {
+export function normalizeActivityState(value: string | undefined): WorkspaceSessionActivityState {
+  if (value === 'running' || value === 'waiting' || value === 'idle') {
     return value;
   }
-  return "idle";
+  return 'idle';
 }
 
-function mergeActivity(
-  activity: WorkspaceSessionActivity[] | undefined
-): WorkspaceSessionActivity[] {
+function mergeActivity(activity: WorkspaceSessionActivity[] | undefined): WorkspaceSessionActivity[] {
   if (!Array.isArray(activity)) return [];
   const merged = new Map<string, WorkspaceSessionActivity>();
   for (const entry of activity) {
-    if (!entry || typeof entry.kind !== "string") continue;
+    if (!entry || typeof entry.kind !== 'string') continue;
     const existing = merged.get(entry.kind);
     if (!existing) {
       merged.set(entry.kind, {
         kind: entry.kind,
         items: Array.isArray(entry.items)
           ? entry.items
-              .filter((item) => item && typeof item.id === "string")
+              .filter((item) => item && typeof item.id === 'string')
               .map((item) => ({ id: item.id, label: item.label }))
           : undefined,
       });
@@ -115,7 +111,7 @@ function mergeActivity(
     if (incoming && incoming.length) {
       const items = existing.items ?? [];
       for (const item of incoming) {
-        if (item && typeof item.id === "string" && !items.some((c) => c.id === item.id)) {
+        if (item && typeof item.id === 'string' && !items.some((c) => c.id === item.id)) {
           items.push({ id: item.id, label: item.label });
         }
       }
@@ -136,8 +132,7 @@ function rowFromDescriptor(
     state: normalizeActivityState(descriptor.state),
     agent: descriptor.agent,
     model: descriptor.model ?? fallback?.model,
-    lastActivityAt:
-      toTimestamp(descriptor.updatedAt) ?? toTimestamp(fallback?.updatedAt),
+    lastActivityAt: toTimestamp(descriptor.updatedAt) ?? toTimestamp(fallback?.updatedAt),
     activity: mergeActivity(descriptor.activity),
     archived,
   };
@@ -151,7 +146,7 @@ function rowFromSummary(
   return {
     sessionId,
     title: summary?.title || sessionId,
-    state: "idle",
+    state: 'idle',
     model: summary?.model,
     lastActivityAt: toTimestamp(summary?.updatedAt),
     activity: [],
@@ -205,7 +200,7 @@ export function buildWorkspaceSessionRows(
 
   if (Array.isArray(descriptors)) {
     for (const descriptor of descriptors) {
-      if (!descriptor || typeof descriptor.sessionId !== "string") continue;
+      if (!descriptor || typeof descriptor.sessionId !== 'string') continue;
       const sessionId = descriptor.sessionId;
       seen.add(sessionId);
       const isArchived = archivedSessionIds.has(sessionId);
@@ -241,9 +236,7 @@ export function buildWorkspaceSessionRows(
  * @function summarizeWorkspaceIndex
  * @category Harness UI
  */
-export function summarizeWorkspaceIndex(
-  index: WorkspaceIndexStatus | undefined
-): WorkspaceIndexSummary | null {
+export function summarizeWorkspaceIndex(index: WorkspaceIndexStatus | undefined): WorkspaceIndexSummary | null {
   if (!index) return null;
   const limit = Math.max(0, Math.trunc(index.indexLimit ?? 0));
   const concurrency = Math.max(1, Math.trunc(index.indexConcurrency ?? 1));
@@ -271,13 +264,10 @@ export function summarizeWorkspaceIndex(
  * @function mergeArchivedSessionIds
  * @category Harness UI
  */
-export function mergeArchivedSessionIds(
-  current: ReadonlySet<string>,
-  next: readonly string[]
-): Set<string> {
+export function mergeArchivedSessionIds(current: ReadonlySet<string>, next: readonly string[]): Set<string> {
   const merged = new Set(current);
   for (const id of next) {
-    if (typeof id === "string" && id.length) merged.add(id);
+    if (typeof id === 'string' && id.length) merged.add(id);
   }
   return merged;
 }
@@ -292,10 +282,7 @@ export function mergeArchivedSessionIds(
  * @function withoutArchivedSessionId
  * @category Harness UI
  */
-export function withoutArchivedSessionId(
-  current: ReadonlySet<string>,
-  sessionId: string
-): Set<string> {
+export function withoutArchivedSessionId(current: ReadonlySet<string>, sessionId: string): Set<string> {
   const next = new Set(current);
   next.delete(sessionId);
   return next;

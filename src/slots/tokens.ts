@@ -7,8 +7,8 @@
  * @link {@link SLOT_REGISTRY}
  */
 
-import { InjectionToken } from "@angular/core";
-import { SlotRegistry } from "./registry";
+import { InjectionToken } from '@angular/core';
+import { SlotRegistry } from './registry';
 
 /**
  * @description Application-wide slot registry.
@@ -17,10 +17,7 @@ import { SlotRegistry } from "./registry";
  * same ledger.
  * @type {InjectionToken<SlotRegistry>}
  */
-export const SLOT_REGISTRY = new InjectionToken<SlotRegistry>(
-  "decaf.slot-registry",
-  {
-    providedIn: "root",
-    factory: () => new SlotRegistry(),
-  }
-);
+export const SLOT_REGISTRY = new InjectionToken<SlotRegistry>('decaf.slot-registry', {
+  providedIn: 'root',
+  factory: () => new SlotRegistry(),
+});

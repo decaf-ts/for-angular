@@ -55,8 +55,7 @@ export class GraphCodeParameterComponent implements OnChanges, GraphParameterRen
 
   get placeholder(): string {
     return (
-      this.codeParameter?.placeholder ??
-      '// code runs backend-side; values are parameters, never manifest methods'
+      this.codeParameter?.placeholder ?? '// code runs backend-side; values are parameters, never manifest methods'
     );
   }
 

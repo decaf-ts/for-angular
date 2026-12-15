@@ -71,8 +71,10 @@ export const toastTheme: IToastTheme = {
     stacked: 'toast-content text-sm flex-1 min-w-0',
   },
   close: {
-    baseline: 'toast-close ms-auto -mx-1.5 -my-1.5 !p-1.5 !min-h-0 !h-8 !w-8 text-gray-400 hover:text-gray-900 dark:text-gray-500 dark:hover:text-white',
-    stacked: 'toast-close absolute top-3 right-3 !p-1.5 !min-h-0 !h-8 !w-8 text-gray-400 hover:text-gray-900 dark:text-gray-500 dark:hover:text-white',
+    baseline:
+      'toast-close ms-auto -mx-1.5 -my-1.5 !p-1.5 !min-h-0 !h-8 !w-8 text-gray-400 hover:text-gray-900 dark:text-gray-500 dark:hover:text-white',
+    stacked:
+      'toast-close absolute top-3 right-3 !p-1.5 !min-h-0 !h-8 !w-8 text-gray-400 hover:text-gray-900 dark:text-gray-500 dark:hover:text-white',
   },
   icon: {
     success: 'text-success bg-success-tint dark:bg-success/20 dark:text-success-tint',

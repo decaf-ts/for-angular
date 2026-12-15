@@ -1,4 +1,4 @@
-import { InjectionToken, Provider, makeEnvironmentProviders } from "@angular/core";
+import { InjectionToken, Provider, makeEnvironmentProviders } from '@angular/core';
 
 /**
  * @description Runtime configuration for the GenUI renderer
@@ -32,8 +32,8 @@ export interface GenuiConfig {
  * @memberOf module:gen-ui
  */
 export const DEFAULT_GENUI_CONFIG: GenuiConfig = {
-  actionUrl: "/genui/actions",
-  assetBaseUrl: "/genui/assets",
+  actionUrl: '/genui/actions',
+  assetBaseUrl: '/genui/assets',
   autoRelay: true,
 };
 
@@ -45,8 +45,8 @@ export const DEFAULT_GENUI_CONFIG: GenuiConfig = {
  * @type {InjectionToken<GenuiConfig>}
  * @memberOf module:gen-ui
  */
-export const GENUI_CONFIG = new InjectionToken<GenuiConfig>("GENUI_CONFIG", {
-  providedIn: "root",
+export const GENUI_CONFIG = new InjectionToken<GenuiConfig>('GENUI_CONFIG', {
+  providedIn: 'root',
   factory: () => DEFAULT_GENUI_CONFIG,
 });
 

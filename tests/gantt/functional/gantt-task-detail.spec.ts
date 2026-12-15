@@ -160,9 +160,7 @@ describe('DcfGanttComponent — task detail panel', () => {
 
     // the close button is projected into the offcanvas header, OUTSIDE the `.dcf-gantt-detail`
     // content block: locate it from the dialog (the offcanvas aside), not from harness.panel()
-    const closeButton = harness.element.querySelector(
-      '[role="dialog"] .dcf-gantt-detail-close'
-    ) as HTMLButtonElement;
+    const closeButton = harness.element.querySelector('[role="dialog"] .dcf-gantt-detail-close') as HTMLButtonElement;
     expect(closeButton).not.toBeNull();
     closeButton.click();
     harness.fixture.detectChanges();

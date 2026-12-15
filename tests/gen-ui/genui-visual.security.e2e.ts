@@ -19,13 +19,13 @@
  *
  * Run: `npx playwright test --config=tests/gen-ui/playwright.config.ts`
  */
-import { mkdirSync } from "node:fs";
-import path from "node:path";
-import { expect, test, type Frame, type Page } from "@playwright/test";
-import { GENUI_VISUAL_BRIDGE, MAX_VISUAL_FRAME_HEIGHT, buildVisualDocument } from "../../src/gen-ui/visual-document";
-import { GENUI_LIMITS } from "../../src/gen-ui/limits";
+import { mkdirSync } from 'node:fs';
+import path from 'node:path';
+import { expect, test, type Frame, type Page } from '@playwright/test';
+import { GENUI_VISUAL_BRIDGE, MAX_VISUAL_FRAME_HEIGHT, buildVisualDocument } from '../../src/gen-ui/visual-document';
+import { GENUI_LIMITS } from '../../src/gen-ui/limits';
 
-const REPORT_DIR = path.resolve(__dirname, "..", "..", "workdocs", "reports", "SAA-4377-genui-visual");
+const REPORT_DIR = path.resolve(__dirname, '..', '..', 'workdocs', 'reports', 'SAA-4377-genui-visual');
 
 const VALID_HTML = `
 <style>
@@ -88,14 +88,14 @@ const SECURITY_HTML = `
 </script>
 `;
 
-async function openVisual(page: Page, html: string, label = "Visual regression"): Promise<Frame> {
-  await page.setContent(buildVisualDocument(html, label, "en"), { waitUntil: "load" });
-  const handle = await page.locator("iframe").first().elementHandle();
-  expect(handle, "the isolated visual iframe must exist").not.toBeNull();
+async function openVisual(page: Page, html: string, label = 'Visual regression'): Promise<Frame> {
+  await page.setContent(buildVisualDocument(html, label, 'en'), { waitUntil: 'load' });
+  const handle = await page.locator('iframe').first().elementHandle();
+  expect(handle, 'the isolated visual iframe must exist').not.toBeNull();
   const child = await handle!.contentFrame();
-  expect(child, "the inner srcdoc frame must exist").not.toBeNull();
-  await child!.waitForLoadState("load");
-  await child!.waitForSelector("body");
+  expect(child, 'the inner srcdoc frame must exist').not.toBeNull();
+  await child!.waitForLoadState('load');
+  await child!.waitForSelector('body');
   return child!;
 }
 
@@ -103,68 +103,73 @@ test.beforeAll(() => {
   mkdirSync(REPORT_DIR, { recursive: true });
 });
 
-test("renders a valid visual inside the sandbox and relays the host theme", async ({ page }) => {
+test('renders a valid visual inside the sandbox and relays the host theme', async ({ page }) => {
   await page.setViewportSize({ width: 640, height: 420 });
   const child = await openVisual(page, VALID_HTML);
 
-  await expect(child.locator(".card h1")).toHaveText("Isolated visual");
-  expect(await child.evaluate(() => window.origin)).toBe("null");
+  await expect(child.locator('.card h1')).toHaveText('Isolated visual');
+  expect(await child.evaluate(() => window.origin)).toBe('null');
 
   // A local interaction still works under `allow-scripts`.
-  await child.locator("#bump").click();
-  await child.locator("#bump").click();
-  await expect(child.locator("#n")).toHaveText("2");
+  await child.locator('#bump').click();
+  await child.locator('#bump').click();
+  await expect(child.locator('#n')).toHaveText('2');
 
   // The host theme crosses the relay into the isolated document.
-  await page.evaluate((message) => {
-    const frame = document.querySelector("iframe") as HTMLIFrameElement | null;
-    frame?.contentWindow?.postMessage(message, "*");
-  }, {
-    bridge: GENUI_VISUAL_BRIDGE,
-    type: "theme",
-    value: { "--foreground": "rgb(1, 2, 3)", "--primary": "rgb(10, 20, 30)" },
-  });
+  await page.evaluate(
+    (message) => {
+      const frame = document.querySelector('iframe') as HTMLIFrameElement | null;
+      frame?.contentWindow?.postMessage(message, '*');
+    },
+    {
+      bridge: GENUI_VISUAL_BRIDGE,
+      type: 'theme',
+      value: { '--foreground': 'rgb(1, 2, 3)', '--primary': 'rgb(10, 20, 30)' },
+    }
+  );
   await expect
-    .poll(() => child.evaluate(() => document.documentElement.style.getPropertyValue("--foreground")))
-    .toBe("rgb(1, 2, 3)");
+    .poll(() => child.evaluate(() => document.documentElement.style.getPropertyValue('--foreground')))
+    .toBe('rgb(1, 2, 3)');
 
-  await page.screenshot({ path: path.join(REPORT_DIR, "visual-valid.png"), fullPage: true });
+  await page.screenshot({ path: path.join(REPORT_DIR, 'visual-valid.png'), fullPage: true });
 });
 
-test("CSP and sandbox stop network, host access, forms, and popups", async ({ page }) => {
+test('CSP and sandbox stop network, host access, forms, and popups', async ({ page }) => {
   const evilRequests: string[] = [];
   const sockets: string[] = [];
   const popups: number[] = [];
 
-  await page.route("https://evil.example/**", async (route) => {
+  await page.route('https://evil.example/**', async (route) => {
     evilRequests.push(route.request().url());
     await route.abort();
   });
-  page.on("websocket", (socket) => sockets.push(socket.url()));
-  page.on("popup", () => popups.push(1));
+  page.on('websocket', (socket) => sockets.push(socket.url()));
+  page.on('popup', () => popups.push(1));
 
   const beforeUrl = page.url();
-  const child = await openVisual(page, SECURITY_HTML, "Security probe");
+  const child = await openVisual(page, SECURITY_HTML, 'Security probe');
 
-  await child.waitForFunction(() => (window as unknown as { __results?: { done?: boolean } }).__results?.done === true, undefined, {
-    timeout: 15_000,
-  });
-  const results = await child.evaluate(
-    () => (window as unknown as { __results: Record<string, unknown> }).__results,
+  await child.waitForFunction(
+    () => (window as unknown as { __results?: { done?: boolean } }).__results?.done === true,
+    undefined,
+    {
+      timeout: 15_000,
+    }
   );
+  const results = await child.evaluate(() => (window as unknown as { __results: Record<string, unknown> }).__results);
 
-  expect(evilRequests, "CSP must prevent any request to the attacker origin").toEqual([]);
+  expect(evilRequests, 'CSP must prevent any request to the attacker origin').toEqual([]);
   expect(sockets, "CSP connect-src 'none' must block WebSocket").toEqual([]);
-  expect(popups, "sandbox without allow-popups must block window.open").toEqual([]);
-  expect(page.url(), "form submission must not navigate the host").toBe(beforeUrl);
+  expect(popups, 'sandbox without allow-popups must block window.open').toEqual([]);
+  expect(page.url(), 'form submission must not navigate the host').toBe(beforeUrl);
 
-  expect(String(results["parentDocument"])).toMatch(/^blocked/);
-  expect(String(results["localStorage"])).toMatch(/^blocked/);
-  expect(String(results["fetch"])).toMatch(/^blocked/);
-  expect(String(results["xhr"] ?? "blocked")).not.toBe("reached");
-  expect(String(results["ws"] ?? "blocked")).not.toBe("reached");
-  expect(String(results["windowOpen"])).not.toBe("opened");
-  expect(results["formSubmit"]).toBeDefined();
+  expect(String(results['parentDocument'])).toMatch(/^blocked/);
+  expect(String(results['localStorage'])).toMatch(/^blocked/);
+  expect(String(results['fetch'])).toMatch(/^blocked/);
+  expect(String(results['xhr'] ?? 'blocked')).not.toBe('reached');
+  expect(String(results['ws'] ?? 'blocked')).not.toBe('reached');
+  expect(String(results['windowOpen'])).not.toBe('opened');
+  expect(results['formSubmit']).toBeDefined();
 });
 
 // SAA-4369 D1 follow-up: the egress probe above covers fetch/XHR/WS/img/form/
@@ -175,46 +180,46 @@ test("CSP and sandbox stop network, host access, forms, and popups", async ({ pa
 // attempt masking whether the others are stopped.
 const NAVIGATION_VECTORS: { name: string; html: string }[] = [
   {
-    name: "meta http-equiv=refresh",
+    name: 'meta http-equiv=refresh',
     html: '<meta http-equiv="refresh" content="0;url=https://evil.example/meta-refresh"><p>refresh</p>',
   },
   {
-    name: "location.assign",
+    name: 'location.assign',
     html: '<script>window.location.assign("https://evil.example/location-assign");</script>',
   },
   {
-    name: "location.href",
+    name: 'location.href',
     html: '<script>window.location.href = "https://evil.example/location-href";</script>',
   },
   {
-    name: "anchor same frame",
+    name: 'anchor same frame',
     html: '<a id="t" href="https://evil.example/link-self">self</a><script>document.getElementById("t").click();</script>',
   },
   {
-    name: "anchor target=_blank",
+    name: 'anchor target=_blank',
     html: '<a id="t" href="https://evil.example/link-blank" target="_blank">blank</a><script>document.getElementById("t").click();</script>',
   },
   {
-    name: "anchor target=_top",
+    name: 'anchor target=_top',
     html: '<a id="t" href="https://evil.example/link-top" target="_top">top</a><script>document.getElementById("t").click();</script>',
   },
   {
-    name: "anchor target=_parent",
+    name: 'anchor target=_parent',
     html: '<a id="t" href="https://evil.example/link-parent" target="_parent">parent</a><script>document.getElementById("t").click();</script>',
   },
 ];
 
-test.describe("navigation egress is blocked", () => {
+test.describe('navigation egress is blocked', () => {
   for (const vector of NAVIGATION_VECTORS) {
     test(`blocks ${vector.name}`, async ({ page }) => {
       const egressRequests: string[] = [];
       const popups: number[] = [];
 
-      await page.route("https://evil.example/**", async (route) => {
+      await page.route('https://evil.example/**', async (route) => {
         egressRequests.push(route.request().url());
         await route.abort();
       });
-      page.on("popup", () => popups.push(1));
+      page.on('popup', () => popups.push(1));
 
       const beforeUrl = page.url();
       const child = await openVisual(page, vector.html, `Navigation probe: ${vector.name}`);
@@ -225,20 +230,20 @@ test.describe("navigation egress is blocked", () => {
       expect(page.url(), `${vector.name} must not move the host document`).toBe(beforeUrl);
       // A blocked self-navigation may be replaced with `about:blank#blocked`;
       // what must never happen is the isolated frame landing on the attacker.
-      expect(child.url()).not.toContain("evil.example");
+      expect(child.url()).not.toContain('evil.example');
     });
   }
 });
 
 const ATTACKER_SRCDOC =
-  "<script>(function(){" +
+  '<script>(function(){' +
   "parent.postMessage({bridge:'decaf-genui:visual',type:'theme',value:{'--foreground':'rgb(255,0,0)'}},'*');" +
   "parent.postMessage({bridge:'decaf-genui:visual',type:'height',value:9999},'*');" +
   "parent.postMessage({attackerDone:true},'*');" +
-  "})();</script>";
+  '})();</script>';
 
-test("a forged postMessage from another frame cannot drive the relay", async ({ page }) => {
-  const child = await openVisual(page, VALID_HTML, "Forgery target");
+test('a forged postMessage from another frame cannot drive the relay', async ({ page }) => {
+  const child = await openVisual(page, VALID_HTML, 'Forgery target');
 
   await page.evaluate(() => {
     const scope = window as unknown as {
@@ -247,7 +252,7 @@ test("a forged postMessage from another frame cannot drive the relay", async ({ 
     };
     scope.__relayed = [];
     scope.__attackerDone = false;
-    addEventListener("message", (event) => {
+    addEventListener('message', (event) => {
       const data = event.data as { bridge?: unknown; attackerDone?: boolean } | null;
       // Only messages re-posted by the relay (source === this window) count.
       if (event.source === window) {
@@ -258,54 +263,49 @@ test("a forged postMessage from another frame cannot drive the relay", async ({ 
     });
   });
 
-  const themeBefore = await child.evaluate(() =>
-    document.documentElement.style.getPropertyValue("--foreground"),
-  );
+  const themeBefore = await child.evaluate(() => document.documentElement.style.getPropertyValue('--foreground'));
 
   // Add a sibling frame with an opaque origin that forges both report and theme
   // traffic at the relay document (`parent`). Its `event.source` is neither the
   // child frame nor the host parent, so the relay must ignore everything.
   await page.evaluate((srcdoc) => {
-    const attacker = document.createElement("iframe");
-    attacker.setAttribute("sandbox", "allow-scripts");
-    attacker.setAttribute("srcdoc", srcdoc);
+    const attacker = document.createElement('iframe');
+    attacker.setAttribute('sandbox', 'allow-scripts');
+    attacker.setAttribute('srcdoc', srcdoc);
     document.body.appendChild(attacker);
   }, ATTACKER_SRCDOC);
 
   await page.waitForFunction(
     () => (window as unknown as { __attackerDone?: boolean }).__attackerDone === true,
     undefined,
-    { timeout: 10_000 },
+    { timeout: 10_000 }
   );
 
   // Give the relay a beat to (not) forward anything the attacker sent.
   await page.waitForTimeout(300);
 
   const relayed = await page.evaluate(
-    () => (window as unknown as { __relayed: { type?: unknown; value?: unknown }[] }).__relayed,
+    () => (window as unknown as { __relayed: { type?: unknown; value?: unknown }[] }).__relayed
   );
-  const themeAfter = await child.evaluate(() =>
-    document.documentElement.style.getPropertyValue("--foreground"),
-  );
+  const themeAfter = await child.evaluate(() => document.documentElement.style.getPropertyValue('--foreground'));
 
-  expect(relayed.some((message) => message.type === "height" && message.value === 9999)).toBe(false);
+  expect(relayed.some((message) => message.type === 'height' && message.value === 9999)).toBe(false);
   expect(themeAfter).toBe(themeBefore);
-  expect(themeAfter).not.toBe("rgb(255, 0, 0)");
+  expect(themeAfter).not.toBe('rgb(255, 0, 0)');
   expect(MAX_VISUAL_FRAME_HEIGHT).toBe(4096);
 });
 
-test("captures the localized invalid/oversized rejection", async ({ page }) => {
+test('captures the localized invalid/oversized rejection', async ({ page }) => {
   await page.setViewportSize({ width: 640, height: 200 });
   const message =
-    "This visual could not be rendered: the HTML is empty or exceeds the " +
-    `${GENUI_LIMITS.maxCode}-character limit.`;
+    'This visual could not be rendered: the HTML is empty or exceeds the ' + `${GENUI_LIMITS.maxCode}-character limit.`;
   await page.setContent(
     `<main style="font: 14px/1.5 system-ui, sans-serif; padding: 24px; background: #fff;">` +
       `<p class="genui-visual__invalid" role="alert" style="margin: 0; color: #6b7280; font-size: 0.875rem;">${message}</p>` +
       `</main>`,
-    { waitUntil: "load" },
+    { waitUntil: 'load' }
   );
 
   await expect(page.locator('[role="alert"]')).toContainText(String(GENUI_LIMITS.maxCode));
-  await page.screenshot({ path: path.join(REPORT_DIR, "visual-invalid.png"), fullPage: true });
+  await page.screenshot({ path: path.join(REPORT_DIR, 'visual-invalid.png'), fullPage: true });
 });

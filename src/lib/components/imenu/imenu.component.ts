@@ -18,7 +18,7 @@ import {
   inject,
   input,
   untracked,
-  viewChild
+  viewChild,
 } from '@angular/core';
 import { IonMenu, MenuController } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';

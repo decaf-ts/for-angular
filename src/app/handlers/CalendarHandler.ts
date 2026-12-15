@@ -7,7 +7,11 @@
  * the calendar component models. Badge strings are plain English, following the
  * BarcodeHandler precedent for handler-driven diagnostics.
  */
-import { CalendarEvent, type CalendarMonthChangeEvent, type CalendarSelectionEvent } from '@decaf-ts/for-angular/calendar';
+import {
+  CalendarEvent,
+  type CalendarMonthChangeEvent,
+  type CalendarSelectionEvent,
+} from '@decaf-ts/for-angular/calendar';
 import { NgxEventHandler } from '@decaf-ts/for-angular';
 
 /** @description Writable model signal surface the handler drives. */
@@ -121,9 +125,7 @@ export class CalendarHandler extends NgxEventHandler {
    * @return {Promise<void>} Resolves after the capture.
    */
   override async render(component: unknown): Promise<void> {
-    const target = component as Partial<
-      ICalendar & ICalendarTitleInput & ICalendarColorSelect & ICalendarBadge
-    >;
+    const target = component as Partial<ICalendar & ICalendarTitleInput & ICalendarColorSelect & ICalendarBadge>;
 
     if (target.className && typeof target.className === 'function') {
       const classes = target.className();
@@ -232,7 +234,7 @@ export class CalendarHandler extends NgxEventHandler {
     const calendar = CalendarHandler.calendar;
     if (!calendar || !CalendarHandler.selectedDate) return;
     calendar.calendarEvents.set(
-      (calendar.calendarEvents.get?.() ?? []).filter((event) => event.date !== CalendarHandler.selectedDate),
+      (calendar.calendarEvents.get?.() ?? []).filter((event) => event.date !== CalendarHandler.selectedDate)
     );
     CalendarHandler.syncCount();
     CalendarHandler.setStatus(`Cleared events on ${CalendarHandler.selectedDate}`);
@@ -290,7 +292,7 @@ export class CalendarHandler extends NgxEventHandler {
   /** @description Writes the event-count badge for the selected date. */
   private static syncCount(): void {
     const count = (CalendarHandler.calendar?.calendarEvents.get?.() ?? []).filter(
-      (event) => event.date === CalendarHandler.selectedDate,
+      (event) => event.date === CalendarHandler.selectedDate
     ).length;
     CalendarHandler.countBadge?.content.set(`${count} event${count === 1 ? '' : 's'} on this date`);
   }

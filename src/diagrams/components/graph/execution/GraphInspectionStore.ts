@@ -98,7 +98,7 @@ export interface GraphInspectionRunEvent {
 export function graphInspectionPayloadsFromRunEvents(
   runId: string,
   workflowId: string,
-  events: readonly GraphInspectionRunEvent[] | undefined,
+  events: readonly GraphInspectionRunEvent[] | undefined
 ): GraphNodeInspectionPayload[] {
   interface NodeFold {
     state: GraphVisualState;

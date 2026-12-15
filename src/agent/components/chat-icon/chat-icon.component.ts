@@ -1,6 +1,22 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, input, model, untracked } from '@angular/core';
-import { AngularEngineKeys, DcfIconComponent, Dynamic, generateRandomValue, NgxMediaService } from '@decaf-ts/for-angular';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  input,
+  model,
+  untracked,
+} from '@angular/core';
+import {
+  AngularEngineKeys,
+  DcfIconComponent,
+  Dynamic,
+  generateRandomValue,
+  NgxMediaService,
+} from '@decaf-ts/for-angular';
 import type { IDecafComponent } from '@decaf-ts/for-angular';
 import { chatIconGlyphs, chatIconTheme } from './theme';
 import type { IChatIconTheme } from './theme';
@@ -30,8 +46,12 @@ export class DcfChatIconComponent implements IDecafComponent {
   readonly enableDarkMode = input(true);
   protected readonly theme: IChatIconTheme = chatIconTheme;
   readonly elementClass = computed(() => `${chatIconTheme.root} ${this.className()}`.trim());
-  readonly resolvedName = computed(() => chatIconGlyphs[this.name() as keyof typeof chatIconGlyphs] ?? chatIconGlyphs.info);
-  readonly resolvedClass = computed(() => this.name() === 'loader' ? `${this.elementClass()} ${chatIconTheme.loader}` : this.elementClass());
+  readonly resolvedName = computed(
+    () => chatIconGlyphs[this.name() as keyof typeof chatIconGlyphs] ?? chatIconGlyphs.info
+  );
+  readonly resolvedClass = computed(() =>
+    this.name() === 'loader' ? `${this.elementClass()} ${chatIconTheme.loader}` : this.elementClass()
+  );
 
   constructor() {
     effect(() => {

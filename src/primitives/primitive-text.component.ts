@@ -8,8 +8,8 @@
  * @link {@link PrimitiveTextComponent}
  */
 
-import { ChangeDetectionStrategy, Component, Input } from "@angular/core";
-import type { PrimitiveTone } from "./types";
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
+import type { PrimitiveTone } from './types';
 
 /**
  * @description Labelled text primitive.
@@ -18,7 +18,7 @@ import type { PrimitiveTone } from "./types";
  * <ngx-decaf-primitive-text label="Status" value="Active" tone="success" />
  */
 @Component({
-  selector: "ngx-decaf-primitive-text",
+  selector: 'ngx-decaf-primitive-text',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -26,14 +26,12 @@ import type { PrimitiveTone } from "./types";
       @if (label) {
         <span class="dcf-primitive-text__label">{{ label }}</span>
       }
-      @if (variant === "code") {
+      @if (variant === 'code') {
         <code class="dcf-primitive-text__value">{{ value }}</code>
       } @else {
-        <span
-          class="dcf-primitive-text__value"
-          [class.dcf-primitive-text__value--strong]="variant === 'strong'"
-          >{{ value }}</span
-        >
+        <span class="dcf-primitive-text__value" [class.dcf-primitive-text__value--strong]="variant === 'strong'">{{
+          value
+        }}</span>
       }
     </div>
   `,
@@ -63,19 +61,19 @@ import type { PrimitiveTone } from "./types";
       .dcf-primitive-text__value--strong {
         font-weight: 600;
       }
-      .dcf-primitive-text[data-tone="accent"] .dcf-primitive-text__value {
+      .dcf-primitive-text[data-tone='accent'] .dcf-primitive-text__value {
         color: var(--dcf-tone-accent, #2563eb);
       }
-      .dcf-primitive-text[data-tone="success"] .dcf-primitive-text__value {
+      .dcf-primitive-text[data-tone='success'] .dcf-primitive-text__value {
         color: var(--dcf-tone-success, #15803d);
       }
-      .dcf-primitive-text[data-tone="warning"] .dcf-primitive-text__value {
+      .dcf-primitive-text[data-tone='warning'] .dcf-primitive-text__value {
         color: var(--dcf-tone-warning, #b45309);
       }
-      .dcf-primitive-text[data-tone="danger"] .dcf-primitive-text__value {
+      .dcf-primitive-text[data-tone='danger'] .dcf-primitive-text__value {
         color: var(--dcf-tone-danger, #b91c1c);
       }
-      .dcf-primitive-text[data-tone="muted"] .dcf-primitive-text__value {
+      .dcf-primitive-text[data-tone='muted'] .dcf-primitive-text__value {
         color: var(--dcf-tone-muted, #6b7280);
       }
     `,
@@ -92,17 +90,17 @@ export class PrimitiveTextComponent {
    * @description Display value.
    * @type {string}
    */
-  @Input() value: string = "";
+  @Input() value: string = '';
 
   /**
    * @description Visual tone.
    * @type {PrimitiveTone}
    */
-  @Input() tone: PrimitiveTone = "neutral";
+  @Input() tone: PrimitiveTone = 'neutral';
 
   /**
    * @description Rendering style for the value.
    * @type {('text'|'code'|'strong')}
    */
-  @Input() variant: "text" | "code" | "strong" = "text";
+  @Input() variant: 'text' | 'code' | 'strong' = 'text';
 }

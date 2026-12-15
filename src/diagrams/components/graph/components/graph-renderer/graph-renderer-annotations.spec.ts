@@ -22,7 +22,7 @@ vi.stubGlobal(
     observe(): void {}
     unobserve(): void {}
     disconnect(): void {}
-  },
+  }
 );
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Model, model, required } from '@decaf-ts/decorator-validation';

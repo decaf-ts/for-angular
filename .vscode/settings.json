@@ -49,7 +49,7 @@
     "editor.defaultFormatter": "esbenp.prettier-vscode",
     "editor.formatOnSave": false,
     "editor.codeActionsOnSave": {
-      "source.organizeImports": "explicit",
+      "source.organizeImports": "never", // off: it strips the type modifier from type-only imports (TS1272 under isolatedModules + emitDecoratorMetadata)
       "source.fixAll": "explicit",
       "source.fixAll.eslint": "explicit",
       "source.fixAll.stylelint": "never"

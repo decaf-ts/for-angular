@@ -47,10 +47,7 @@ export function clamp(value: number, min: number, max: number): number {
  * @returns Map of column id to the tasks currently in it (empty lists for empty columns).
  * @category Kanban
  */
-export function groupByStatus<T>(
-  items: readonly T[],
-  config: KanbanConfig<T>
-): Map<string, readonly T[]> {
+export function groupByStatus<T>(items: readonly T[], config: KanbanConfig<T>): Map<string, readonly T[]> {
   const grouped = new Map<string, T[]>();
   for (const column of config.columns) {
     grouped.set(column.id, []);

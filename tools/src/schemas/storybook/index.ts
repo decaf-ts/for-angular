@@ -92,9 +92,7 @@ export function storybook(options: IStorybookSchema): Rule {
     // every resolved slot is a declared input, so the Default render binds them all and gives the
     // projected (ng-content) label a representative value — a pure `{}` default renders an empty
     // shell for projected-content components.
-    const defaultBindings = parsed.resolvedSlots
-      .map((s) => `[${s.name}]="${s.name}"`)
-      .join(' ');
+    const defaultBindings = parsed.resolvedSlots.map((s) => `[${s.name}]="${s.name}"`).join(' ');
     const defaultInstance = `<${selector} ${defaultBindings}>${strings.classify(project.name)}</${selector}>`;
 
     const galleryStories = parsed.resolvedSlots

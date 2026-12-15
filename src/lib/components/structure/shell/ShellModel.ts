@@ -11,7 +11,7 @@
 
 import { pk } from '@decaf-ts/core';
 import { prop } from '@decaf-ts/decoration';
-import { Model, model, type ModelArg } from '@decaf-ts/decorator-validation';
+import { Model, model, type type ModelArg } from '@decaf-ts/decorator-validation';
 import { uimodel } from '@decaf-ts/ui-decorators';
 import type { MenuFilterHandler } from '../../../shared/types';
 

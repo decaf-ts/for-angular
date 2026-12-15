@@ -2,10 +2,22 @@ import type { AgentChatWorkflowStepStatus } from '../../types';
 
 /** Tailwind slots for the nested agent transcript block. */
 export interface IChatNestedAgentTheme {
-  readonly root: string; readonly header: string; readonly icon: string; readonly heading: string;
-  readonly name: string; readonly run: string; readonly ancestry: string; readonly chip: string; readonly statusIcon: string;
-  readonly text: string; readonly streaming: string; readonly caret: string; readonly errors: string;
-  readonly error: string; readonly errorTool: string; readonly errorMessage: string;
+  readonly root: string;
+  readonly header: string;
+  readonly icon: string;
+  readonly heading: string;
+  readonly name: string;
+  readonly run: string;
+  readonly ancestry: string;
+  readonly chip: string;
+  readonly statusIcon: string;
+  readonly text: string;
+  readonly streaming: string;
+  readonly caret: string;
+  readonly errors: string;
+  readonly error: string;
+  readonly errorTool: string;
+  readonly errorMessage: string;
   readonly status: Readonly<Record<AgentChatWorkflowStepStatus, string>>;
   readonly depth: Readonly<Record<0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8, string>>;
 }
@@ -20,12 +32,15 @@ export const chatNestedAgentTheme = {
   run: 'dcf-chat-nested-agent__run font-mono text-xs text-gray-500 dark:text-gray-400',
   ancestry: 'dcf-chat-nested-agent__ancestry max-w-40 truncate text-xs text-gray-500 dark:text-gray-400',
   chip: 'dcf-chat-nested-agent__chip rounded-full px-2 py-0.5 text-xs',
-  statusIcon: 'dcf-chat-nested-agent__status-icon flex h-6 w-6 items-center justify-center text-gray-500 dark:text-gray-400',
+  statusIcon:
+    'dcf-chat-nested-agent__status-icon flex h-6 w-6 items-center justify-center text-gray-500 dark:text-gray-400',
   text: 'dcf-chat-nested-agent__text my-2 whitespace-pre-wrap break-words text-sm',
   streaming: 'dcf-chat-nested-agent__text--streaming',
-  caret: 'dcf-chat-nested-agent__caret ml-0.5 inline-block h-4 w-0.5 animate-pulse bg-primary-500 motion-reduce:animate-none',
+  caret:
+    'dcf-chat-nested-agent__caret ml-0.5 inline-block h-4 w-0.5 animate-pulse bg-primary-500 motion-reduce:animate-none',
   errors: 'dcf-chat-nested-agent__errors flex flex-col gap-1',
-  error: 'dcf-chat-nested-agent__error flex items-start gap-2 rounded-lg border border-danger/20 bg-danger-tint p-2 text-sm text-danger-shade dark:text-danger-tint',
+  error:
+    'dcf-chat-nested-agent__error flex items-start gap-2 rounded-lg border border-danger/20 bg-danger-tint p-2 text-sm text-danger-shade dark:text-danger-tint',
   errorTool: 'dcf-chat-nested-agent__error-tool shrink-0 font-mono font-semibold',
   errorMessage: 'dcf-chat-nested-agent__error-message break-words',
   status: {
@@ -36,6 +51,14 @@ export const chatNestedAgentTheme = {
     waiting: 'border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900',
   },
   depth: {
-    0: 'pl-0', 1: 'pl-4', 2: 'pl-8', 3: 'pl-12', 4: 'pl-16', 5: 'pl-20', 6: 'pl-24', 7: 'pl-28', 8: 'pl-32',
+    0: 'pl-0',
+    1: 'pl-4',
+    2: 'pl-8',
+    3: 'pl-12',
+    4: 'pl-16',
+    5: 'pl-20',
+    6: 'pl-24',
+    7: 'pl-28',
+    8: 'pl-32',
   },
 } as const satisfies IChatNestedAgentTheme;

@@ -4,19 +4,19 @@ import { InjectionToken } from '@angular/core';
  * (root-provided, default 10).
  * @category Graph
  */
-export const GRAPH_HISTORY_LIMIT = new InjectionToken<number>(
-  'GRAPH_HISTORY_LIMIT',
-  { providedIn: 'root', factory: () => 10 },
-);
+export const GRAPH_HISTORY_LIMIT = new InjectionToken<number>('GRAPH_HISTORY_LIMIT', {
+  providedIn: 'root',
+  factory: () => 10,
+});
 /**
  * Injection token for the autosave debounce window in milliseconds
  * (root-provided, default 500).
  * @category Graph
  */
-export const GRAPH_AUTOSAVE_DEBOUNCE_MS = new InjectionToken<number>(
-  'GRAPH_AUTOSAVE_DEBOUNCE_MS',
-  { providedIn: 'root', factory: () => 500 },
-);
+export const GRAPH_AUTOSAVE_DEBOUNCE_MS = new InjectionToken<number>('GRAPH_AUTOSAVE_DEBOUNCE_MS', {
+  providedIn: 'root',
+  factory: () => 500,
+});
 
 /**
  * Developer-mode flag for the graph demo chrome (G3-36): developer-only
@@ -48,7 +48,7 @@ export const GRAPH_IO_PANEL_LIMIT_DEFAULT: GraphIoPanelLimit = {
  * run payload cannot overflow the page. Hosts may override the default with their
  * own provider; the full untruncated payload stays downloadable.
  */
-export const GRAPH_IO_PANEL_LIMIT = new InjectionToken<GraphIoPanelLimit>(
-  'GRAPH_IO_PANEL_LIMIT',
-  { providedIn: 'root', factory: () => GRAPH_IO_PANEL_LIMIT_DEFAULT },
-);
+export const GRAPH_IO_PANEL_LIMIT = new InjectionToken<GraphIoPanelLimit>('GRAPH_IO_PANEL_LIMIT', {
+  providedIn: 'root',
+  factory: () => GRAPH_IO_PANEL_LIMIT_DEFAULT,
+});

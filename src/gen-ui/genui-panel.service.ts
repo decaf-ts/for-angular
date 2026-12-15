@@ -1,6 +1,6 @@
-import { Injectable, computed, signal } from "@angular/core";
-import { mergePanelSpecs } from "./panel";
-import type { GenuiSpec } from "./types";
+import { Injectable, computed, signal } from '@angular/core';
+import { mergePanelSpecs } from './panel';
+import type { GenuiSpec } from './types';
 
 /**
  * @description Holds the session panel spec published by inline fences
@@ -16,7 +16,7 @@ import type { GenuiSpec } from "./types";
  * console.log(panels.forSession("session-1")?.title); // "Details"
  * ```
  */
-@Injectable({ providedIn: "root" })
+@Injectable({ providedIn: 'root' })
 export class GenuiPanelService {
   private readonly panels = signal<Readonly<Record<string, GenuiSpec>>>({});
 

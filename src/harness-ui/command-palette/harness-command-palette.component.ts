@@ -12,9 +12,9 @@ import {
   output,
   signal,
   viewChild,
-} from "@angular/core";
-import { isPlatformBrowser } from "@angular/common";
-import type { HarnessCommand } from "../types";
+} from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import type { HarnessCommand } from '../types';
 
 let nextPaletteInstance = 0;
 
@@ -38,18 +38,13 @@ let nextPaletteInstance = 0;
  * @category HarnessUI
  */
 @Component({
-  selector: "ngx-decaf-harness-command-palette",
+  selector: 'ngx-decaf-harness-command-palette',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (open()) {
       <div class="harness-palette__backdrop" (pointerdown)="close()" aria-hidden="true"></div>
-      <div
-        class="harness-palette"
-        role="dialog"
-        aria-modal="true"
-        [attr.aria-label]="label()"
-      >
+      <div class="harness-palette" role="dialog" aria-modal="true" [attr.aria-label]="label()">
         <div class="harness-palette__search">
           <input
             #searchInput
@@ -122,25 +117,19 @@ let nextPaletteInstance = 0;
         max-height: min(70vh, 560px);
         overflow: hidden;
         transform: translateX(-50%);
-        border: 1px solid
-          var(--dcf-alias-border-strong, color-mix(in srgb, CanvasText 18%, transparent));
+        border: 1px solid var(--dcf-alias-border-strong, color-mix(in srgb, CanvasText 18%, transparent));
         border-radius: var(--dcf-alias-radius-lg, 0.875rem);
         background: var(--dcf-alias-surface-elevated, Canvas);
-        box-shadow: var(
-          --dcf-alias-elevation-overlay,
-          0 24px 48px color-mix(in srgb, CanvasText 24%, transparent)
-        );
+        box-shadow: var(--dcf-alias-elevation-overlay, 0 24px 48px color-mix(in srgb, CanvasText 24%, transparent));
       }
       .harness-palette__search {
         padding: var(--dcf-alias-space-3, 0.75rem);
-        border-bottom: 1px solid
-          var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 12%, transparent));
+        border-bottom: 1px solid var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 12%, transparent));
       }
       .harness-palette__input {
         width: 100%;
         padding: var(--dcf-alias-space-2, 0.5rem) var(--dcf-alias-space-3, 0.75rem);
-        border: 1px solid
-          var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 12%, transparent));
+        border: 1px solid var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 12%, transparent));
         border-radius: var(--dcf-alias-radius-md, 0.625rem);
         background: var(--dcf-alias-surface-canvas, Canvas);
         color: var(--dcf-alias-text-primary, CanvasText);
@@ -167,12 +156,9 @@ let nextPaletteInstance = 0;
         cursor: pointer;
       }
       .harness-palette__option.is-active {
-        background: var(
-          --dcf-alias-surface-interactive-active,
-          color-mix(in srgb, Highlight 18%, transparent)
-        );
+        background: var(--dcf-alias-surface-interactive-active, color-mix(in srgb, Highlight 18%, transparent));
       }
-      .harness-palette__option[aria-disabled="true"] {
+      .harness-palette__option[aria-disabled='true'] {
         opacity: 0.45;
         cursor: not-allowed;
       }
@@ -192,8 +178,7 @@ let nextPaletteInstance = 0;
       .harness-palette__shortcut {
         flex: 0 0 auto;
         padding: 0 0.375rem;
-        border: 1px solid
-          var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 12%, transparent));
+        border: 1px solid var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 12%, transparent));
         border-radius: var(--dcf-alias-radius-sm, 0.375rem);
         color: var(--dcf-alias-text-secondary, color-mix(in srgb, CanvasText 78%, Canvas));
         font-family: var(--dcf-alias-font-mono, ui-monospace, monospace);
@@ -212,16 +197,16 @@ export class HarnessCommandPaletteComponent {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly browser = isPlatformBrowser(this.platformId);
   private readonly instanceId = `harness-palette-${++nextPaletteInstance}`;
-  private readonly searchInput = viewChild<ElementRef<HTMLInputElement>>("searchInput");
+  private readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
 
   /** Commands offered by the palette. */
   readonly commands = input<readonly HarnessCommand[]>([]);
   /** Accessible name applied to the palette dialog. */
-  readonly label = input("Command palette");
+  readonly label = input('Command palette');
   /** Placeholder and accessible label of the search input. */
-  readonly placeholder = input("Search commands");
+  readonly placeholder = input('Search commands');
   /** Text shown when no command matches the query. */
-  readonly emptyLabel = input("No matching commands");
+  readonly emptyLabel = input('No matching commands');
 
   /** Two-way bindable open state of the palette. */
   readonly open = model(false);
@@ -231,7 +216,7 @@ export class HarnessCommandPaletteComponent {
   readonly dismissed = output<void>();
 
   /** Current search query. */
-  readonly query = signal("");
+  readonly query = signal('');
   /** Index of the keyboard-active option within the filtered list. */
   readonly activeIndex = signal(0);
 
@@ -266,7 +251,7 @@ export class HarnessCommandPaletteComponent {
         input?.focus();
         input?.select();
       } else {
-        this.query.set("");
+        this.query.set('');
       }
     });
   }
@@ -307,27 +292,27 @@ export class HarnessCommandPaletteComponent {
    */
   onInputKeydown(event: KeyboardEvent): void {
     switch (event.key) {
-      case "ArrowDown":
+      case 'ArrowDown':
         event.preventDefault();
         event.stopPropagation();
         this.move(1);
         return;
-      case "ArrowUp":
+      case 'ArrowUp':
         event.preventDefault();
         event.stopPropagation();
         this.move(-1);
         return;
-      case "Home":
+      case 'Home':
         event.preventDefault();
         event.stopPropagation();
         this.activeIndex.set(0);
         return;
-      case "End":
+      case 'End':
         event.preventDefault();
         event.stopPropagation();
         this.activeIndex.set(Math.max(0, this.filtered().length - 1));
         return;
-      case "Enter": {
+      case 'Enter': {
         event.preventDefault();
         event.stopPropagation();
         const command = this.filtered()[this.activeIndex()];
@@ -336,7 +321,7 @@ export class HarnessCommandPaletteComponent {
         }
         return;
       }
-      case "Escape":
+      case 'Escape':
         event.preventDefault();
         event.stopPropagation();
         this.close();
@@ -398,18 +383,18 @@ export class HarnessCommandPaletteComponent {
    * @param {KeyboardEvent} event Keydown event from the document.
    * @returns {void}
    */
-  @HostListener("document:keydown", ["$event"])
+  @HostListener('document:keydown', ['$event'])
   onDocumentKeydown(event: KeyboardEvent): void {
     if (!this.browser) {
       return;
     }
     const key = event.key?.toLowerCase();
-    if ((event.metaKey || event.ctrlKey) && key === "k") {
+    if ((event.metaKey || event.ctrlKey) && key === 'k') {
       event.preventDefault();
       this.toggle();
       return;
     }
-    if (key === "escape" && this.open()) {
+    if (key === 'escape' && this.open()) {
       event.preventDefault();
       this.close();
     }

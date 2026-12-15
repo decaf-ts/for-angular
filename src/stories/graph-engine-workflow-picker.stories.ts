@@ -88,14 +88,7 @@ const WORKFLOWS: GraphEngineWorkflowSummary[] = [
 ];
 
 type Scenario =
-  | 'populated'
-  | 'empty'
-  | 'loading'
-  | 'failed'
-  | 'degraded'
-  | 'unsupported'
-  | 'runBlocked'
-  | 'multiEngine';
+  'populated' | 'empty' | 'loading' | 'failed' | 'degraded' | 'unsupported' | 'runBlocked' | 'multiEngine';
 
 function manifestFor(scenario: Scenario): GraphEngineCapabilityManifest {
   switch (scenario) {
@@ -118,8 +111,7 @@ function fakeSource(scenario: Scenario): GraphEngineCapabilitySource {
       if (scenario === 'failed') return Promise.reject(new Error('graph engines backend unavailable'));
       return Promise.resolve(manifest);
     },
-    fetchEngine: (engineId) =>
-      Promise.resolve(manifest.engines.find((engine) => engine.engineId === engineId)),
+    fetchEngine: (engineId) => Promise.resolve(manifest.engines.find((engine) => engine.engineId === engineId)),
     listWorkflows: () => {
       if (scenario === 'degraded') return Promise.reject(new Error('workflow catalogue malformed'));
       return Promise.resolve(WORKFLOWS);

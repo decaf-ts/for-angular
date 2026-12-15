@@ -3,7 +3,10 @@ import { provideRouter } from '@angular/router';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { DCF_CRUD_FIELD_HOST } from '../../../shared/tokens';
-import type { InputChangeEventDetail, InputInputEventDetail } from '../../../directives/form-field/form-field.directive';
+import type {
+  InputChangeEventDetail,
+  InputInputEventDetail,
+} from '../../../directives/form-field/form-field.directive';
 import { NgxRenderingEngine } from '../../../engine/NgxRenderingEngine';
 import { DcfPasswordFieldComponent } from './password-field.component';
 import { passwordFieldTheme } from './theme';
@@ -148,10 +151,7 @@ describe('DcfPasswordFieldComponent', () => {
     });
 
     it('renders the form-group branch slots: group wrapper, actions wrapper and icons', () => {
-      fixture.componentRef.setInput(
-        'formGroup',
-        new FormGroup({ password: new FormControl('') }),
-      );
+      fixture.componentRef.setInput('formGroup', new FormGroup({ password: new FormControl('') }));
       fixture.componentRef.setInput('value', 'Secret123!');
       fixture.componentRef.setInput('clearInput', true);
       fixture.detectChanges();
@@ -207,7 +207,10 @@ describe('DcfPasswordFieldComponent', () => {
     const described = Array.from(fixture.nativeElement.querySelectorAll('[aria-describedby]')) as HTMLElement[];
     expect(described.length, 'error state did not describe any control').toBeGreaterThan(0);
     for (const el of described) {
-      expect(el.getAttribute('aria-describedby') ?? '', 'wrapped control still points at the shared error id').toContain('password-host-error');
+      expect(
+        el.getAttribute('aria-describedby') ?? '',
+        'wrapped control still points at the shared error id'
+      ).toContain('password-host-error');
     }
   });
 

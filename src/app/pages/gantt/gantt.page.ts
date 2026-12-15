@@ -32,10 +32,41 @@ interface GanttTask {
 
 const DEFAULT_TASKS: GanttTask[] = [
   { id: 'discovery', title: 'Discovery and compatibility gate', start: '2026-10-05', end: '2026-10-09', progress: 1 },
-  { id: 'adapter', title: 'Typed Gantt adapter', start: '2026-10-12', end: '2026-10-20', progress: 0.65, parentId: 'discovery', dependencies: ['discovery'] },
-  { id: 'mapping', title: 'Task and dependency mapping', start: '2026-10-14', end: '2026-10-23', progress: 0.4, parentId: 'discovery', dependencies: ['adapter'] },
-  { id: 'theme', title: 'Theme adapter and stylesheet isolation', start: '2026-10-21', end: '2026-10-27', progress: 0.2, dependencies: ['adapter'] },
-  { id: 'review', title: 'Compatibility review', start: '2026-10-28', end: '2026-10-28', progress: 0, milestone: true, dependencies: ['mapping', 'theme'] },
+  {
+    id: 'adapter',
+    title: 'Typed Gantt adapter',
+    start: '2026-10-12',
+    end: '2026-10-20',
+    progress: 0.65,
+    parentId: 'discovery',
+    dependencies: ['discovery'],
+  },
+  {
+    id: 'mapping',
+    title: 'Task and dependency mapping',
+    start: '2026-10-14',
+    end: '2026-10-23',
+    progress: 0.4,
+    parentId: 'discovery',
+    dependencies: ['adapter'],
+  },
+  {
+    id: 'theme',
+    title: 'Theme adapter and stylesheet isolation',
+    start: '2026-10-21',
+    end: '2026-10-27',
+    progress: 0.2,
+    dependencies: ['adapter'],
+  },
+  {
+    id: 'review',
+    title: 'Compatibility review',
+    start: '2026-10-28',
+    end: '2026-10-28',
+    progress: 0,
+    milestone: true,
+    dependencies: ['mapping', 'theme'],
+  },
 ];
 
 const GANTT_CONFIG: GanttConfig<GanttTask> = {
@@ -97,7 +128,9 @@ export class GanttPage {
   }
 
   protected onProgressChanged(event: GanttTaskProgressChangeEvent<GanttTask>): void {
-    this.tasks.update((rows) => rows.map((task) => (task.id === event.taskId ? { ...task, progress: event.current } : task)));
+    this.tasks.update((rows) =>
+      rows.map((task) => (task.id === event.taskId ? { ...task, progress: event.current } : task))
+    );
     this.lastEvent.set(`Progress ${event.taskId} → ${Math.round(event.current * 100)}%`);
   }
 

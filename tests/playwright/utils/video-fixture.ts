@@ -22,7 +22,7 @@ export const videosDir: string = 'tests/playwright/videos';
  * @constant
  * @memberOf module:playwright-utils
  */
-const log: Logger = Logging.for("for-angular");
+const log: Logger = Logging.for('for-angular');
 
 /**
  * @description Custom test fixture for recording and converting video of Playwright tests
@@ -53,12 +53,8 @@ const log: Logger = Logging.for("for-angular");
  *   Test->>Cleanup: Remove temporary files
  * @memberOf module:playwright-utils
  */
-export const testWithVideo = test.extend<{page: Page}>({
-  page: async (
-    { browser }: { browser: Browser },
-    use: any,
-    testInfo: TestInfo
-  ): Promise<void> => {
+export const testWithVideo = test.extend<{ page: Page }>({
+  page: async ({ browser }: { browser: Browser }, use: any, testInfo: TestInfo): Promise<void> => {
     const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
     const baseName = `${testInfo.title}-${timestamp}`.replace(/ /g, '_');
     const tempDir = path.resolve(videosDir, 'webm');
@@ -79,9 +75,8 @@ export const testWithVideo = test.extend<{page: Page}>({
     } catch (error: any) {
       log.for('testWithVideo').error(`Error on remove video directory: ${tempDir}. ${error?.message}`);
     }
-  }
+  },
 });
-
 
 /**
  * @description Converts a WebM video file to MP4 format
@@ -119,21 +114,26 @@ async function convertToMp4(webmPath: string, name: string): Promise<string> {
 
   return new Promise((resolve, reject) => {
     const args = [
-      '-loglevel', 'error',
-      '-i', webmPath,
-      '-vf', 'setpts=4.0*PTS',
-      '-c:v', 'libx264',
-      '-crf', '23',
-      '-preset', 'fast', // <-- faltava isso
-      finalPath
+      '-loglevel',
+      'error',
+      '-i',
+      webmPath,
+      '-vf',
+      'setpts=4.0*PTS',
+      '-c:v',
+      'libx264',
+      '-crf',
+      '23',
+      '-preset',
+      'fast', // <-- faltava isso
+      finalPath,
     ];
     const ffmpeg = spawn(ffmpegPath as string, args);
-    ffmpeg.stderr.on('data', data => log.for('convertToMp4').error(`FFmpeg log: ${data}`));
-    ffmpeg.on('close', code => {
-      if (code === 0)
-        return resolve(finalPath);
+    ffmpeg.stderr.on('data', (data) => log.for('convertToMp4').error(`FFmpeg log: ${data}`));
+    ffmpeg.on('close', (code) => {
+      if (code === 0) return resolve(finalPath);
       return reject(`Erro on convert ${webmPath} to MP4. Exit code: ${code}`);
     });
-    ffmpeg.on('error', err => reject(`Failed to start FFmpeg.: ${err.message}`));
+    ffmpeg.on('error', (err) => reject(`Failed to start FFmpeg.: ${err.message}`));
   });
 }

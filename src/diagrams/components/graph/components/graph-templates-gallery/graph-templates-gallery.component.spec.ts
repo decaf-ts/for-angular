@@ -15,7 +15,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { GRAPH_WORKFLOW_TEMPLATES, type GraphWorkflowTemplate } from '../../templates/GraphWorkflowTemplates';
 import { GraphTemplatesGalleryComponent } from './graph-templates-gallery.component';
 
-function render(open = true, templates: readonly GraphWorkflowTemplate[] = GRAPH_WORKFLOW_TEMPLATES): ComponentFixture<GraphTemplatesGalleryComponent> {
+function render(
+  open = true,
+  templates: readonly GraphWorkflowTemplate[] = GRAPH_WORKFLOW_TEMPLATES
+): ComponentFixture<GraphTemplatesGalleryComponent> {
   const fixture = TestBed.createComponent(GraphTemplatesGalleryComponent);
   fixture.componentRef.setInput('open', open);
   fixture.componentRef.setInput('templates', templates);

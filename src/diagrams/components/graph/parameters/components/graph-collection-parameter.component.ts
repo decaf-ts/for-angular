@@ -9,10 +9,7 @@ import {
   inject,
 } from '@angular/core';
 import { IonButton } from '@ionic/angular';
-import type {
-  GraphJsonValue,
-  GraphParameterDefinition,
-} from '@decaf-ts/as-graph/shared';
+import type { GraphJsonValue, GraphParameterDefinition } from '@decaf-ts/as-graph/shared';
 import { GraphParameterFieldComponent } from './graph-parameter-field.component';
 import type {
   GraphParameterFormContext,
@@ -114,9 +111,7 @@ export class GraphCollectionParameterComponent implements OnChanges, GraphParame
     if (!this.context) return undefined;
     const item = this.items[index];
     const values =
-      typeof item === 'object' && item !== null && !Array.isArray(item)
-        ? (item as Record<string, GraphJsonValue>)
-        : {};
+      typeof item === 'object' && item !== null && !Array.isArray(item) ? (item as Record<string, GraphJsonValue>) : {};
     return { ...this.context, values };
   }
 
@@ -128,11 +123,7 @@ export class GraphCollectionParameterComponent implements OnChanges, GraphParame
     this.changeDetectorRef.markForCheck();
   }
 
-  onItemValueChange(
-    index: number,
-    subParameter: GraphParameterDefinition,
-    next: GraphJsonValue | undefined
-  ): void {
+  onItemValueChange(index: number, subParameter: GraphParameterDefinition, next: GraphJsonValue | undefined): void {
     const nextItems = [...this.items];
     if (!this.definition.itemParameters?.length) {
       nextItems[index] = next;
@@ -175,11 +166,7 @@ export class GraphCollectionParameterComponent implements OnChanges, GraphParame
     this.valueChange.emit(nextItems as GraphJsonValue[]);
   }
 
-  onItemErrors(
-    index: number,
-    subParameter: GraphParameterDefinition,
-    list: GraphParameterValueIssue[]
-  ): void {
+  onItemErrors(index: number, subParameter: GraphParameterDefinition, list: GraphParameterValueIssue[]): void {
     const remapped = list.map((issue) => ({
       ...issue,
       parameterId: this.parameter.id,
@@ -202,9 +189,7 @@ export class GraphCollectionParameterComponent implements OnChanges, GraphParame
     return [{ id: 'value', label: 'value', type: 'string' }];
   }
 
-  private static defaultItemRecordOf(
-    itemParameters: GraphParameterDefinition[]
-  ): Record<string, GraphJsonValue> {
+  private static defaultItemRecordOf(itemParameters: GraphParameterDefinition[]): Record<string, GraphJsonValue> {
     const record: Record<string, GraphJsonValue> = {};
     for (const itemParameter of itemParameters) {
       if (itemParameter.defaultValue !== undefined) {

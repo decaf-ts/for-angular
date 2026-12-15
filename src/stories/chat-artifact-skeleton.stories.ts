@@ -27,12 +27,18 @@ export const longDocument: Story = { args: { lines: 9 } };
 export const customLabel: Story = { args: { variant: 'inline', label: 'Fetching document…' } };
 export const DarkMode: Story = {
   name: 'Dark mode',
-  decorators: [(Story) => {
-    const root = document.documentElement;
-    root.classList.add('dcf-palette-dark');
-    root.style.colorScheme = 'dark';
-    localStorage.setItem('dcf-color-scheme', 'dark');
-    return Story();
-  }],
-  render: () => darkModeTemplate('<ngx-decaf-chat-artifact-skeleton variant="full" [lines]="5" />', 'Artifact Skeleton Theme Colors'),
+  decorators: [
+    (Story) => {
+      const root = document.documentElement;
+      root.classList.add('dcf-palette-dark');
+      root.style.colorScheme = 'dark';
+      localStorage.setItem('dcf-color-scheme', 'dark');
+      return Story();
+    },
+  ],
+  render: () =>
+    darkModeTemplate(
+      '<ngx-decaf-chat-artifact-skeleton variant="full" [lines]="5" />',
+      'Artifact Skeleton Theme Colors'
+    ),
 };

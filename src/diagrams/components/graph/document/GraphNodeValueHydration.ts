@@ -41,10 +41,7 @@ function isGraphProvidedValue(value: unknown): boolean {
 }
 
 /** Reads the `default<PortId>` metadata fallback of one input port. */
-function metadataDefaultPortValueOf(
-  node: GraphNodeInstance,
-  portId: string
-): GraphJsonValue | undefined {
+function metadataDefaultPortValueOf(node: GraphNodeInstance, portId: string): GraphJsonValue | undefined {
   const metadata = (node.metadata ?? {}) as Record<string, unknown>;
   const key = `default${portId.charAt(0).toUpperCase()}${portId.slice(1)}`;
   const value = metadata[key];
@@ -59,9 +56,7 @@ function metadataDefaultPortValueOf(
  * static `default` output port). The editor authors the block on the instance,
  * so it is the instance value that wins over the generic manifest defaults.
  */
-function metadataSwitchParametersOf(
-  node: GraphNodeInstance
-): Record<string, GraphJsonValue> {
+function metadataSwitchParametersOf(node: GraphNodeInstance): Record<string, GraphJsonValue> {
   const metadata = (node.metadata ?? {}) as Record<string, unknown>;
   const block = metadata['switch'];
   if (!block || typeof block !== 'object' || Array.isArray(block)) return {};
@@ -78,10 +73,7 @@ function metadataSwitchParametersOf(
 }
 
 /** Whether the manifest declares a parameter with the given id. */
-function manifestDeclaresParameter(
-  manifest: GraphNodeManifest | undefined,
-  parameterId: string
-): boolean {
+function manifestDeclaresParameter(manifest: GraphNodeManifest | undefined, parameterId: string): boolean {
   return (manifest?.parameters ?? []).some((parameter) => parameter.id === parameterId);
 }
 

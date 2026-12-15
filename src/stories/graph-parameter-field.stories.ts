@@ -5,11 +5,7 @@
  */
 import { CommonModule } from '@angular/common';
 import { Component, Input } from '@angular/core';
-import type {
-  GraphNodeInstance,
-  GraphNodeManifest,
-  GraphParameterDefinition,
-} from '@decaf-ts/as-graph/shared';
+import type { GraphNodeInstance, GraphNodeManifest, GraphParameterDefinition } from '@decaf-ts/as-graph/shared';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { GraphParameterFieldComponent } from '@decaf-ts/for-angular/diagrams';
 import type { GraphParameterFormContext } from '@decaf-ts/for-angular/diagrams';
@@ -43,12 +39,7 @@ function def(definition: GraphParameterDefinition): GraphParameterDefinition {
   imports: [CommonModule, GraphParameterFieldComponent],
   template: `
     <div style="width: 420px; background: #ffffff; padding: 0.5rem 1rem">
-      <app-graph-parameter-field
-        [parameter]="parameter"
-        [value]="value"
-        [disabled]="disabled"
-        [context]="context"
-      />
+      <app-graph-parameter-field [parameter]="parameter" [value]="value" [disabled]="disabled" [context]="context" />
     </div>
   `,
 })
@@ -75,13 +66,22 @@ type Story = StoryObj<GraphParameterFieldHostComponent>;
 
 /** `string` parameter: single-line text input. */
 export const stringSingleLine: Story = {
-  args: { parameter: def({ id: 'name', label: 'Name', type: 'string', placeholder: 'Node name' }), value: 'Split text' },
+  args: {
+    parameter: def({ id: 'name', label: 'Name', type: 'string', placeholder: 'Node name' }),
+    value: 'Split text',
+  },
 };
 
 /** `string` parameter with `multiline`: textarea. */
 export const stringMultiline: Story = {
   args: {
-    parameter: def({ id: 'prompt', label: 'Prompt', type: 'string', multiline: true, placeholder: 'Describe the task' }),
+    parameter: def({
+      id: 'prompt',
+      label: 'Prompt',
+      type: 'string',
+      multiline: true,
+      placeholder: 'Describe the task',
+    }),
     value: 'Summarize the input document.',
   },
 };
@@ -229,21 +229,39 @@ export const credential: Story = {
 /** `notice` parameter, informational variant. */
 export const noticeInfo: Story = {
   args: {
-    parameter: def({ id: 'note', label: 'This node calls a paid API.', type: 'notice', noticeVariant: 'info', noticeContent: '' }),
+    parameter: def({
+      id: 'note',
+      label: 'This node calls a paid API.',
+      type: 'notice',
+      noticeVariant: 'info',
+      noticeContent: '',
+    }),
   },
 };
 
 /** `notice` parameter, warning variant. */
 export const noticeWarning: Story = {
   args: {
-    parameter: def({ id: 'note', label: 'This node is deprecated.', type: 'notice', noticeVariant: 'warning', noticeContent: '' }),
+    parameter: def({
+      id: 'note',
+      label: 'This node is deprecated.',
+      type: 'notice',
+      noticeVariant: 'warning',
+      noticeContent: '',
+    }),
   },
 };
 
 /** `notice` parameter, error variant. */
 export const noticeError: Story = {
   args: {
-    parameter: def({ id: 'note', label: 'Missing required credential.', type: 'notice', noticeVariant: 'error', noticeContent: '' }),
+    parameter: def({
+      id: 'note',
+      label: 'Missing required credential.',
+      type: 'notice',
+      noticeVariant: 'error',
+      noticeContent: '',
+    }),
   },
 };
 

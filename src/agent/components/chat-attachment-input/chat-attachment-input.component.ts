@@ -1,4 +1,4 @@
-import { CommonModule } from "@angular/common";
+import { CommonModule } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -12,7 +12,7 @@ import {
   output,
   signal,
   untracked,
-} from "@angular/core";
+} from '@angular/core';
 import {
   AngularEngineKeys,
   DcfButtonComponent,
@@ -21,32 +21,32 @@ import {
   Dynamic,
   generateRandomValue,
   NgxMediaService,
-} from "@decaf-ts/for-angular";
-import type { IDecafComponent } from "@decaf-ts/for-angular";
-import type { AgentChatAttachmentRejection } from "../../types";
-import { DcfChatIconComponent } from "../chat-icon/chat-icon.component";
-import { chatAttachmentInputTheme } from "./theme";
+} from '@decaf-ts/for-angular';
+import type { IDecafComponent } from '@decaf-ts/for-angular';
+import type { AgentChatAttachmentRejection } from '../../types';
+import { DcfChatIconComponent } from '../chat-icon/chat-icon.component';
+import { chatAttachmentInputTheme } from './theme';
 import type { IChatAttachmentInputTheme } from './theme';
 
-const DEFAULT_ACCEPT = ["image/*", "text/*"];
+const DEFAULT_ACCEPT = ['image/*', 'text/*'];
 
 /** Validated file intake for the chat composer, including paste and drag/drop. */
 @Dynamic()
 @Component({
-  selector: "ngx-decaf-chat-attachment-input",
+  selector: 'ngx-decaf-chat-attachment-input',
   standalone: true,
-  templateUrl: "./chat-attachment-input.component.html",
-  styleUrl: "./chat-attachment-input.component.scss",
+  templateUrl: './chat-attachment-input.component.html',
+  styleUrl: './chat-attachment-input.component.scss',
   imports: [CommonModule, DcfButtonComponent, DcfFileInputComponent, DcfTranslatePipe, DcfChatIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DcfChatAttachmentInputComponent implements IDecafComponent {
   protected readonly theme: IChatAttachmentInputTheme = chatAttachmentInputTheme;
   readonly uid = input<string>(generateRandomValue());
-  readonly locale = model<string>("en");
+  readonly locale = model<string>('en');
   readonly refreshing = model(false);
   readonly enableDarkMode = input<boolean>(true);
-  readonly className = input<string>("");
+  readonly className = input<string>('');
   readonly ariaLabel = input<string | undefined>(undefined);
   readonly accept = input<string[]>([...DEFAULT_ACCEPT]);
   readonly multiple = input<boolean>(true);
@@ -60,12 +60,12 @@ export class DcfChatAttachmentInputComponent implements IDecafComponent {
   readonly dragging = signal(false);
   readonly rejectedCount = signal(0);
   readonly elementClass = computed(() => `${chatAttachmentInputTheme.root} ${this.className()}`.trim());
-  readonly acceptAttr = computed(() => this.accept().join(","));
+  readonly acceptAttr = computed(() => this.accept().join(','));
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly media = inject(NgxMediaService);
   private dragDepth = 0;
-  private readonly errorKey = "component.agent.attachment_input.invalid_type";
+  private readonly errorKey = 'component.agent.attachment_input.invalid_type';
   private readonly seenFileEvents = new WeakSet<Event>();
 
   constructor() {
@@ -86,32 +86,32 @@ export class DcfChatAttachmentInputComponent implements IDecafComponent {
     this.seenFileEvents.add(event);
     const input = event.target as HTMLInputElement;
     this.processFiles(input.files);
-    input.value = "";
+    input.value = '';
   }
 
-  @HostListener("window:dragenter", ["$event"])
+  @HostListener('window:dragenter', ['$event'])
   onWindowDragEnter(event: DragEvent): void {
     if (this.disabled() || !hasFiles(event)) return;
     this.dragDepth += 1;
     this.dragging.set(true);
   }
 
-  @HostListener("window:dragover", ["$event"])
+  @HostListener('window:dragover', ['$event'])
   onWindowDragOver(event: DragEvent): void {
     if (this.disabled() || !hasFiles(event)) return;
     event.preventDefault();
-    if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
+    if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';
     this.dragging.set(true);
   }
 
-  @HostListener("window:dragleave", ["$event"])
+  @HostListener('window:dragleave', ['$event'])
   onWindowDragLeave(_event?: DragEvent): void {
     if (this.disabled()) return;
     this.dragDepth = Math.max(0, this.dragDepth - 1);
     if (!this.dragDepth) this.dragging.set(false);
   }
 
-  @HostListener("window:drop", ["$event"])
+  @HostListener('window:drop', ['$event'])
   onWindowDrop(event: DragEvent): void {
     if (this.disabled()) return;
     event.preventDefault();
@@ -120,7 +120,7 @@ export class DcfChatAttachmentInputComponent implements IDecafComponent {
     if (hasFiles(event)) this.processFiles(event.dataTransfer?.files ?? null);
   }
 
-  @HostListener("document:paste", ["$event"])
+  @HostListener('document:paste', ['$event'])
   onPaste(event: ClipboardEvent): void {
     if (this.disabled()) return;
     const target = event.target as Node | null;
@@ -138,7 +138,8 @@ export class DcfChatAttachmentInputComponent implements IDecafComponent {
     const rejected: AgentChatAttachmentRejection[] = [];
     for (const file of selected) {
       const reason = this.rejectReason(file);
-      if (reason) rejected.push({ name: file.name, mime: file.type || "application/octet-stream", size: file.size, reason });
+      if (reason)
+        rejected.push({ name: file.name, mime: file.type || 'application/octet-stream', size: file.size, reason });
       else accepted.push(file);
     }
     this.rejectedCount.set(rejected.length);
@@ -149,24 +150,24 @@ export class DcfChatAttachmentInputComponent implements IDecafComponent {
     }
   }
 
-  rejectReason(file: File): AgentChatAttachmentRejection["reason"] | null {
-    if (this.maxSize() !== null && file.size > this.maxSize()!) return "size";
-    const mime = file.type || "application/octet-stream";
-    return this.accept().some((pattern) => matchesAccept(pattern, mime, file.name)) ? null : "mime";
+  rejectReason(file: File): AgentChatAttachmentRejection['reason'] | null {
+    if (this.maxSize() !== null && file.size > this.maxSize()!) return 'size';
+    const mime = file.type || 'application/octet-stream';
+    return this.accept().some((pattern) => matchesAccept(pattern, mime, file.name)) ? null : 'mime';
   }
 }
 
 function matchesAccept(pattern: string, mime: string, name: string): boolean {
   const normalized = pattern.trim().toLowerCase();
   if (!normalized) return false;
-  if (normalized === "*/*" || normalized === "*") return true;
-  if (normalized.startsWith(".")) return name.toLowerCase().endsWith(normalized);
+  if (normalized === '*/*' || normalized === '*') return true;
+  if (normalized.startsWith('.')) return name.toLowerCase().endsWith(normalized);
   const actual = mime.toLowerCase();
-  return normalized.endsWith("/*") ? actual.startsWith(normalized.slice(0, -1)) : actual === normalized;
+  return normalized.endsWith('/*') ? actual.startsWith(normalized.slice(0, -1)) : actual === normalized;
 }
 
 function hasFiles(event: DragEvent): boolean {
   if (!event?.dataTransfer) return false;
   const types = Array.from(event.dataTransfer.types ?? []);
-  return types.includes("Files") || (event.dataTransfer.files?.length ?? 0) > 0;
+  return types.includes('Files') || (event.dataTransfer.files?.length ?? 0) > 0;
 }

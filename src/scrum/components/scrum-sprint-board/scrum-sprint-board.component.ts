@@ -26,10 +26,7 @@ import {
 } from '@decaf-ts/for-angular';
 import type { IDecafComponent } from '@decaf-ts/for-angular';
 import type { UIFunctionLike } from '@decaf-ts/ui-decorators';
-import {
-  DcfKanbanBoardComponent,
-  DcfKanbanCardDirective,
-} from '@decaf-ts/for-angular/kanban';
+import { DcfKanbanBoardComponent, DcfKanbanCardDirective } from '@decaf-ts/for-angular/kanban';
 import type {
   KanbanFilter,
   KanbanSelectionEvent,

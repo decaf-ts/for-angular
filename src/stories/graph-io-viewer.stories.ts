@@ -6,11 +6,7 @@
 import { CommonModule } from '@angular/common';
 import { AfterViewInit, Component, Input, ViewChild } from '@angular/core';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
-import {
-  GraphIoViewerComponent,
-  type GraphIoViewMode,
-  type GraphIoViewerField,
-} from '@decaf-ts/for-angular/diagrams';
+import { GraphIoViewerComponent, type GraphIoViewMode, type GraphIoViewerField } from '@decaf-ts/for-angular/diagrams';
 import { getStoryMeta } from './utils/story-meta';
 
 @Component({

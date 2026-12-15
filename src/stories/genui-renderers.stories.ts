@@ -70,7 +70,14 @@ export const Gantt: Story = {
               group: 'Core',
               items: [
                 { label: 'API freeze', start: '2026-11-01', end: '2026-11-02', progress: 100, tone: 'success' },
-                { label: 'QA pass', start: '2026-11-03', end: '2026-11-04', progress: 55, tone: 'accent', hint: 'regression' },
+                {
+                  label: 'QA pass',
+                  start: '2026-11-03',
+                  end: '2026-11-04',
+                  progress: 55,
+                  tone: 'accent',
+                  hint: 'regression',
+                },
                 { label: 'GA launch', start: '2026-11-06', end: '2026-11-06', milestone: true, tone: 'warning' },
               ],
             },
@@ -104,7 +111,10 @@ export const XPost: Story = {
             {
               text: 'Each post gets its own counter, weighted like X: links count as 23.\nhttps://example.com/a/very/long/path/that/is/shortened',
             },
-            { text: 'Quote posts work too.', quote: { name: 'Someone', handle: 'someone', text: 'The original post.' } },
+            {
+              text: 'Quote posts work too.',
+              quote: { name: 'Someone', handle: 'someone', text: 'The original post.' },
+            },
           ],
         },
       ] as GenuiSpec['items'],

@@ -21,10 +21,7 @@ describe('GraphHistoryService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        GraphHistoryService,
-        { provide: GRAPH_HISTORY_LIMIT, useValue: 3 },
-      ],
+      providers: [GraphHistoryService, { provide: GRAPH_HISTORY_LIMIT, useValue: 3 }],
     });
     service = TestBed.inject(GraphHistoryService);
   });

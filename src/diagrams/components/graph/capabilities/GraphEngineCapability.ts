@@ -8,16 +8,13 @@
  * resolve whether the selected engine supports a feature. No I/O and no Angular
  * dependencies — the API client, store, and service live in sibling files.
  */
-import type { GraphWorkflowDocument } from "@decaf-ts/as-graph/shared";
+import type { GraphWorkflowDocument } from '@decaf-ts/as-graph/shared';
 
 /**
  * Whether a served engine declares a feature supported, not supported, or only
  * reachable through an extension point.
  */
-export type GraphEngineFeatureVerdict =
-  | "SUPPORTED"
-  | "NOT_SUPPORTED"
-  | "EXTENSION_POINT";
+export type GraphEngineFeatureVerdict = 'SUPPORTED' | 'NOT_SUPPORTED' | 'EXTENSION_POINT';
 
 /** One feature/verdict row of an engine descriptor. */
 export interface GraphEngineFeature {
@@ -78,14 +75,17 @@ export interface GraphEngineWorkflowSelection {
 }
 
 /** The known verdict values, for runtime validation. */
-export const GRAPH_ENGINE_FEATURE_VERDICTS: readonly GraphEngineFeatureVerdict[] =
-  ["SUPPORTED", "NOT_SUPPORTED", "EXTENSION_POINT"];
+export const GRAPH_ENGINE_FEATURE_VERDICTS: readonly GraphEngineFeatureVerdict[] = [
+  'SUPPORTED',
+  'NOT_SUPPORTED',
+  'EXTENSION_POINT',
+];
 
 /** Feature key declaring workflow listing (browse) support. */
-export const GRAPH_ENGINE_WORKFLOW_LIST_FEATURE = "workflowList";
+export const GRAPH_ENGINE_WORKFLOW_LIST_FEATURE = 'workflowList';
 
 /** Feature key declaring workflow lookup (fetch document) support. */
-export const GRAPH_ENGINE_WORKFLOW_LOOKUP_FEATURE = "workflowLookup";
+export const GRAPH_ENGINE_WORKFLOW_LOOKUP_FEATURE = 'workflowLookup';
 
 /**
  * Runtime check for a feature-verdict value.
@@ -93,13 +93,8 @@ export const GRAPH_ENGINE_WORKFLOW_LOOKUP_FEATURE = "workflowLookup";
  * @param value - The value to test.
  * @return {boolean} `true` when the value is a known verdict string.
  */
-export function isGraphEngineFeatureVerdict(
-  value: unknown,
-): value is GraphEngineFeatureVerdict {
-  return (
-    typeof value === "string" &&
-    (GRAPH_ENGINE_FEATURE_VERDICTS as readonly string[]).includes(value)
-  );
+export function isGraphEngineFeatureVerdict(value: unknown): value is GraphEngineFeatureVerdict {
+  return typeof value === 'string' && (GRAPH_ENGINE_FEATURE_VERDICTS as readonly string[]).includes(value);
 }
 
 /**
@@ -109,15 +104,13 @@ export function isGraphEngineFeatureVerdict(
  * @return {boolean} `true` when the value is a feature row with a non-empty
  *   feature name and a known verdict.
  */
-export function isGraphEngineFeature(
-  value: unknown,
-): value is GraphEngineFeature {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+export function isGraphEngineFeature(value: unknown): value is GraphEngineFeature {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
   const record = value as Record<string, unknown>;
   return (
-    typeof record["feature"] === "string" &&
-    record["feature"].length > 0 &&
-    isGraphEngineFeatureVerdict(record["verdict"])
+    typeof record['feature'] === 'string' &&
+    record['feature'].length > 0 &&
+    isGraphEngineFeatureVerdict(record['verdict'])
   );
 }
 
@@ -131,7 +124,7 @@ export function graphEngineFeatureKeyOf(feature: string): string {
   return feature
     .trim()
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "");
+    .replace(/[^a-z0-9]+/g, '');
 }
 
 /**
@@ -142,10 +135,7 @@ export function graphEngineFeatureKeyOf(feature: string): string {
  * @param alias - The queried feature alias.
  * @return {boolean} `true` when either normalised key contains the other.
  */
-export function graphEngineFeatureMatches(
-  feature: string,
-  alias: string,
-): boolean {
+export function graphEngineFeatureMatches(feature: string, alias: string): boolean {
   const featureKey = graphEngineFeatureKeyOf(feature);
   const aliasKey = graphEngineFeatureKeyOf(alias);
   if (!featureKey || aliasKey.length < 3) return false;
@@ -162,21 +152,17 @@ export function graphEngineFeatureMatches(
  * @return The resolved verdict, or `undefined` when nothing matches.
  */
 export function graphEngineFeatureVerdictOf(
-  engine: Pick<GraphEngineDescriptor, "capabilities"> | undefined,
-  aliases: readonly string[],
+  engine: Pick<GraphEngineDescriptor, 'capabilities'> | undefined,
+  aliases: readonly string[]
 ): GraphEngineFeatureVerdict | undefined {
   if (!engine) return undefined;
   let fallback: GraphEngineFeatureVerdict | undefined;
   for (const capability of engine.capabilities ?? []) {
     if (!isGraphEngineFeature(capability)) continue;
-    if (
-      !aliases.some((alias) =>
-        graphEngineFeatureMatches(capability.feature, alias),
-      )
-    ) {
+    if (!aliases.some((alias) => graphEngineFeatureMatches(capability.feature, alias))) {
       continue;
     }
-    if (capability.verdict === "SUPPORTED") return "SUPPORTED";
+    if (capability.verdict === 'SUPPORTED') return 'SUPPORTED';
     if (fallback === undefined) fallback = capability.verdict;
   }
   return fallback;
@@ -191,8 +177,8 @@ export function graphEngineFeatureVerdictOf(
  * @return {boolean} `true` when the feature resolves to `SUPPORTED`.
  */
 export function graphEngineSupportsFeature(
-  engine: Pick<GraphEngineDescriptor, "capabilities"> | undefined,
+  engine: Pick<GraphEngineDescriptor, 'capabilities'> | undefined,
   ...aliases: string[]
 ): boolean {
-  return graphEngineFeatureVerdictOf(engine, aliases) === "SUPPORTED";
+  return graphEngineFeatureVerdictOf(engine, aliases) === 'SUPPORTED';
 }

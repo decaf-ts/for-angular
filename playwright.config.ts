@@ -34,14 +34,14 @@ function cachedChromium(): string | undefined {
   if (override) return override;
   const root = join(homedir(), '.cache', 'ms-playwright');
   if (!existsSync(root)) return undefined;
-  const dirs = readdirSync(root).filter(d => d.startsWith('chromium-'));
+  const dirs = readdirSync(root).filter((d) => d.startsWith('chromium-'));
   for (const d of dirs.sort().reverse()) {
     const bin = join(root, d, 'chrome-linux', 'chrome');
     if (existsSync(bin)) return bin;
   }
   return undefined;
 }
-const expectedMissing = !readdirSync(join(homedir(), '.cache', 'ms-playwright')).some(d =>
+const expectedMissing = !readdirSync(join(homedir(), '.cache', 'ms-playwright')).some((d) =>
   d.startsWith('chromium_headless_shell-1255')
 );
 const chromiumPath = expectedMissing ? cachedChromium() : undefined;
@@ -57,7 +57,7 @@ export default defineConfig({
   /* Retry on CI only */
   retries: process.env?.['CI'] ? 2 : 0,
   /* Opt out of parallel tests on CI. */
-  workers: process.env?.['CI']? 1 : undefined,
+  workers: process.env?.['CI'] ? 1 : undefined,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
   reporter: 'html',
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */

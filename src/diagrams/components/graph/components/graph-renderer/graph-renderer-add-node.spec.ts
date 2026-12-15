@@ -20,10 +20,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { GraphRendererComponent } from './graph-renderer.component';
 import { GraphWorkflowDocumentStore } from '../../document/GraphWorkflowDocumentStore';
-import {
-  GraphDiagramAdapter,
-  graphWorkflowDocumentCanvasModelOf,
-} from '../../document/GraphDiagramAdapter';
+import { GraphDiagramAdapter, graphWorkflowDocumentCanvasModelOf } from '../../document/GraphDiagramAdapter';
 import type { GraphNodeManifestReader } from '../../catalog/GraphNodeCatalogReader';
 import type {
   GraphEdgeInstance,
@@ -58,10 +55,7 @@ const LOG_ENTRY = {
   },
 } as unknown as GraphPaletteEntry;
 
-function render(
-  store: StoreStub,
-  template = ''
-): ComponentFixture<GraphRendererComponent> {
+function render(store: StoreStub, template = ''): ComponentFixture<GraphRendererComponent> {
   const catalogStub = {
     status: () => 'ready',
     failure: () => null,
@@ -82,8 +76,7 @@ function render(
 
   const fixture = TestBed.createComponent(GraphRendererComponent);
   fixture.componentRef.setInput('graphRoot', DummyRoot);
-  (fixture.componentInstance as unknown as { catalogService: unknown }).catalogService =
-    catalogStub;
+  (fixture.componentInstance as unknown as { catalogService: unknown }).catalogService = catalogStub;
   fixture.detectChanges();
   return fixture;
 }
@@ -166,11 +159,7 @@ describe('GraphRendererComponent — add-node interaction (G4-R5)', () => {
 
       component.addNode(LOG_ENTRY);
 
-      expect(store.addNodeFromManifest).toHaveBeenCalledWith(
-        LOG_ENTRY.manifest,
-        { x: 640, y: 320 },
-        LOG_ENTRY.title
-      );
+      expect(store.addNodeFromManifest).toHaveBeenCalledWith(LOG_ENTRY.manifest, { x: 640, y: 320 }, LOG_ENTRY.title);
       expect(store.addEdge).toHaveBeenCalledTimes(1);
       expect(store.addEdge).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -191,11 +180,7 @@ describe('GraphRendererComponent — add-node interaction (G4-R5)', () => {
 
       component.addNode(LOG_ENTRY);
 
-      expect(store.addNodeFromManifest).toHaveBeenCalledWith(
-        LOG_ENTRY.manifest,
-        { x: 316, y: 50 },
-        LOG_ENTRY.title
-      );
+      expect(store.addNodeFromManifest).toHaveBeenCalledWith(LOG_ENTRY.manifest, { x: 316, y: 50 }, LOG_ENTRY.title);
     });
   });
 
@@ -205,16 +190,12 @@ describe('GraphRendererComponent — add-node interaction (G4-R5)', () => {
       const fixture = render(store);
       const component = fixture.componentInstance;
       component.model.set({
-        getNodes: () => [
-          { id: 'ghost-GraphForeachLoopNode', position: { x: 200, y: 200 } },
-        ],
+        getNodes: () => [{ id: 'ghost-GraphForeachLoopNode', position: { x: 200, y: 200 } }],
       } as never);
       // A loop ghost is canvas-only: the document holds the foreach loop and no
       // ghost member at all.
       store.document.mockReturnValue({
-        nodes: [
-          { id: 'GraphForeachLoopNode', kind: 'core.loop.foreach', parameters: {} },
-        ],
+        nodes: [{ id: 'GraphForeachLoopNode', kind: 'core.loop.foreach', parameters: {} }],
         edges: [],
         inputs: [],
         outputs: [],
@@ -224,11 +205,7 @@ describe('GraphRendererComponent — add-node interaction (G4-R5)', () => {
       component.addNode(LOG_ENTRY);
 
       // The label is the entry title: no legacy `(materialized)` suffix.
-      expect(store.addNodeFromManifest).toHaveBeenCalledWith(
-        LOG_ENTRY.manifest,
-        { x: 200, y: 200 },
-        LOG_ENTRY.title
-      );
+      expect(store.addNodeFromManifest).toHaveBeenCalledWith(LOG_ENTRY.manifest, { x: 200, y: 200 }, LOG_ENTRY.title);
       // No ghost is materialised into the document, and the old
       // addNode/removeEdge/addEdge splice is gone.
       expect(store.addNode).not.toHaveBeenCalled();
@@ -301,9 +278,7 @@ describe('GraphRendererComponent — add-node interaction (G4-R5)', () => {
       component.paletteQuery.set('log');
       component.paletteOpen.set(true);
 
-      pointerDown(
-        fixture.nativeElement.querySelector('.graph-renderer__palette-popup')
-      );
+      pointerDown(fixture.nativeElement.querySelector('.graph-renderer__palette-popup'));
 
       expect(component.paletteOpen()).toBe(true);
       expect(ghostNodeStore.pendingAddSource()).not.toBeNull();
@@ -339,9 +314,7 @@ describe('GraphRendererComponent — add-node interaction (G4-R5)', () => {
     it('toggles the palette open and closed through the toggle button', () => {
       const fixture = render(storeStub(), PALETTE_TEMPLATE);
       const component = fixture.componentInstance;
-      const toggle = fixture.nativeElement.querySelector(
-        '.graph-renderer__palette-btn'
-      ) as HTMLButtonElement;
+      const toggle = fixture.nativeElement.querySelector('.graph-renderer__palette-btn') as HTMLButtonElement;
 
       toggle.click();
       expect(component.paletteOpen()).toBe(true);
@@ -386,9 +359,7 @@ describe('GraphRendererComponent — add-node interaction (G4-R5)', () => {
       fixture.detectChanges();
       await Promise.resolve();
 
-      const input = fixture.nativeElement.querySelector(
-        '.graph-renderer__palette-search-input'
-      ) as HTMLInputElement;
+      const input = fixture.nativeElement.querySelector('.graph-renderer__palette-search-input') as HTMLInputElement;
       expect(input).not.toBeNull();
       expect(document.activeElement).toBe(input);
     });
@@ -408,20 +379,15 @@ describe('GraphRendererComponent — add-node interaction (G4-R5)', () => {
       await Promise.resolve();
 
       expect(component.paletteOpen()).toBe(true);
-      expect(document.activeElement).toBe(
-        fixture.nativeElement.querySelector('.graph-renderer__palette-search-input')
-      );
+      expect(document.activeElement).toBe(fixture.nativeElement.querySelector('.graph-renderer__palette-search-input'));
     });
 
     it('renders no search input while the palette stays closed', () => {
       const fixture = render(storeStub(), FOCUS_TEMPLATE);
-      expect(
-        fixture.nativeElement.querySelector('.graph-renderer__palette-search-input')
-      ).toBeNull();
+      expect(fixture.nativeElement.querySelector('.graph-renderer__palette-search-input')).toBeNull();
     });
   });
 });
-
 
 /**
  * SAA-1363 reqs 10-12: the canvas loop chain is a single ordered path built
@@ -435,12 +401,7 @@ function logNodeOf(id: string): GraphNodeInstance {
   return { id, kind: 'core.flow.log', label: id, parameters: {} };
 }
 
-function chainEdgeOf(
-  source: string,
-  sourcePort: string,
-  target: string,
-  targetPort: string
-): GraphEdgeInstance {
+function chainEdgeOf(source: string, sourcePort: string, target: string, targetPort: string): GraphEdgeInstance {
   return {
     id: `${source}:${sourcePort}->${target}:${targetPort}`,
     type: 'data',
@@ -529,10 +490,7 @@ describe('GraphRendererComponent — loop chain (SAA-1363 reqs 10-12)', () => {
     component.addNode(LOG_ENTRY);
 
     const added = store.document()!.nodes.find((node) => node.kind === 'core.flow.log')!;
-    expect(pairsOf(store.document()!)).toEqual([
-      `${added.id}:value->loop-1:loop`,
-      `loop-1:item->${added.id}:value`,
-    ]);
+    expect(pairsOf(store.document()!)).toEqual([`${added.id}:value->loop-1:loop`, `loop-1:item->${added.id}:value`]);
     // Once the loop has a real body the canvas-only ghost disappears.
     const projection = graphWorkflowDocumentCanvasModelOf(store.document()!, loopReader());
     expect(projection.nodes.some((node) => node.id === 'ghost-loop-1')).toBe(false);
@@ -589,11 +547,7 @@ describe('GraphRendererComponent — loop chain (SAA-1363 reqs 10-12)', () => {
 
     const document = store.document()!;
     expect(document.nodes.map((node) => node.id).sort()).toEqual(['a', 'c', 'loop-1']);
-    expect(pairsOf(document)).toEqual([
-      'a:value->c:value',
-      'c:value->loop-1:loop',
-      'loop-1:item->a:value',
-    ]);
+    expect(pairsOf(document)).toEqual(['a:value->c:value', 'c:value->loop-1:loop', 'loop-1:item->a:value']);
     // The chain is still a single ordered path ending at loop:loop.
     expect(document.edges.every((edge) => edge.metadata?.['mandatory'] === true)).toBe(true);
     expect(store.version()).toBeGreaterThan(1);

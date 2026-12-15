@@ -9,8 +9,8 @@
  * @link {@link PrimitiveSurfaceComponent}
  */
 
-import { ChangeDetectionStrategy, Component, Input } from "@angular/core";
-import type { PrimitiveTone } from "./types";
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
+import type { PrimitiveTone } from './types';
 
 /**
  * @description Themed container primitive.
@@ -21,7 +21,7 @@ import type { PrimitiveTone } from "./types";
  * </ngx-decaf-primitive-surface>
  */
 @Component({
-  selector: "ngx-decaf-primitive-surface",
+  selector: 'ngx-decaf-primitive-surface',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -54,11 +54,11 @@ import type { PrimitiveTone } from "./types";
         background: var(--dcf-surface-bg, #ffffff);
         color: var(--dcf-surface-color, #111827);
       }
-      .dcf-primitive-surface[data-tone="accent"] {
+      .dcf-primitive-surface[data-tone='accent'] {
         border-color: var(--dcf-tone-accent-border, #bfdbfe);
         background: var(--dcf-tone-accent-surface, #f8fbff);
       }
-      .dcf-primitive-surface[data-tone="muted"] {
+      .dcf-primitive-surface[data-tone='muted'] {
         background: var(--dcf-tone-muted-surface, #f9fafb);
       }
       .dcf-primitive-surface__header {
@@ -97,5 +97,5 @@ export class PrimitiveSurfaceComponent {
    * @description Visual tone.
    * @type {PrimitiveTone}
    */
-  @Input() tone: PrimitiveTone = "neutral";
+  @Input() tone: PrimitiveTone = 'neutral';
 }

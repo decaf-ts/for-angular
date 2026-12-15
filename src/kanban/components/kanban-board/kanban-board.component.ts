@@ -52,13 +52,7 @@ import type {
   TaskReorderEvent,
 } from '../../interfaces';
 import type { KanbanFilter, KanbanMoveRejectionReason } from '../../types';
-import {
-  applyFilter,
-  applyPreview,
-  clamp,
-  groupByStatus,
-  resolveMoveIndices,
-} from './kanban-board.utils';
+import { applyFilter, applyPreview, clamp, groupByStatus, resolveMoveIndices } from './kanban-board.utils';
 import type { KanbanPreview } from './kanban-board.utils';
 import { kanbanBoardTheme } from './theme';
 
@@ -79,7 +73,16 @@ import { kanbanBoardTheme } from './theme';
 @Component({
   selector: 'ngx-decaf-kanban-board',
   standalone: true,
-  imports: [CommonModule, CdkDropListGroup, DcfTranslatePipe, DcfButtonComponent, DcfCardComponent, DcfEmptyStateComponent, DcfSpinnerComponent, DcfKanbanColumnComponent],
+  imports: [
+    CommonModule,
+    CdkDropListGroup,
+    DcfTranslatePipe,
+    DcfButtonComponent,
+    DcfCardComponent,
+    DcfEmptyStateComponent,
+    DcfSpinnerComponent,
+    DcfKanbanColumnComponent,
+  ],
   templateUrl: './kanban-board.component.html',
   styleUrl: './kanban-board.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -172,9 +175,7 @@ export class DcfKanbanBoardComponent<T = unknown> implements IDecafComponent {
   readonly preview = signal<KanbanPreview<T> | null>(null);
   readonly grabbedId = signal<string | null>(null);
   readonly announcement = signal('');
-  readonly visible = computed(() =>
-    applyPreview(this.filtered(), this.preview(), (item) => this.config().id(item))
-  );
+  readonly visible = computed(() => applyPreview(this.filtered(), this.preview(), (item) => this.config().id(item)));
   readonly hasVisibleItems = computed(() => [...this.visible().values()].some((items) => items.length > 0));
   readonly columnViews = computed(() =>
     this.columns().map((column) => ({ column, items: this.visible().get(column.id) ?? [] }))
@@ -236,16 +237,18 @@ export class DcfKanbanBoardComponent<T = unknown> implements IDecafComponent {
   handleCardAction(task: T, column: string, index: number, action: 'up' | 'down' | 'previous' | 'next'): void {
     const current = this.filtered().get(column) ?? [];
     const columnIndex = this.columns().findIndex((entry) => entry.id === column);
-    const destination = action === 'previous' || action === 'next'
-      ? this.columns()[clamp(columnIndex + (action === 'previous' ? -1 : 1), 0, this.columns().length - 1)]
-      : this.columnOf(column);
+    const destination =
+      action === 'previous' || action === 'next'
+        ? this.columns()[clamp(columnIndex + (action === 'previous' ? -1 : 1), 0, this.columns().length - 1)]
+        : this.columnOf(column);
     if (!destination) return;
     const targetItems = this.filtered().get(destination.id) ?? [];
-    const sameColumnIndex = action === 'up'
-      ? Math.max(0, index - 1)
-      : action === 'down'
-        ? Math.min(current.length, index + 1)
-        : clamp(index, 0, targetItems.length);
+    const sameColumnIndex =
+      action === 'up'
+        ? Math.max(0, index - 1)
+        : action === 'down'
+          ? Math.min(current.length, index + 1)
+          : clamp(index, 0, targetItems.length);
     this.handleCardDrop({
       previousDropListId: `${this.resolvedInstanceId()}-${column}-drop`,
       dropListId: `${this.resolvedInstanceId()}-${destination.id}-drop`,
@@ -259,7 +262,14 @@ export class DcfKanbanBoardComponent<T = unknown> implements IDecafComponent {
     const fromColumn = this.columnIdFromDropListId(event.previousDropListId);
     const toColumn = this.columnIdFromDropListId(event.dropListId);
     if (!fromColumn || !toColumn) {
-      this.reject(event.task, fromColumn ?? '', toColumn ?? '', event.previousIndex, event.currentIndex, 'unknown-column');
+      this.reject(
+        event.task,
+        fromColumn ?? '',
+        toColumn ?? '',
+        event.previousIndex,
+        event.currentIndex,
+        'unknown-column'
+      );
       return;
     }
     if (this.dragDisabled()) {
@@ -426,7 +436,15 @@ export class DcfKanbanBoardComponent<T = unknown> implements IDecafComponent {
     const limit = nextColumn.wipLimit;
     const targetCount = (this.grouped().get(nextColumn.id) ?? []).length;
     if (nextColumn.id !== preview.fromColumn && limit !== undefined && targetCount >= limit) {
-      this.reject(preview.task, preview.fromColumn, nextColumn.id, -1, clamp(preview.toVisibleIndex, 0, targetCount), 'wip-limit', limit);
+      this.reject(
+        preview.task,
+        preview.fromColumn,
+        nextColumn.id,
+        -1,
+        clamp(preview.toVisibleIndex, 0, targetCount),
+        'wip-limit',
+        limit
+      );
       return;
     }
     const nextIndex = clamp(preview.toVisibleIndex, 0, (lists.get(nextColumn.id) ?? []).length);
@@ -520,7 +538,13 @@ export class DcfKanbanBoardComponent<T = unknown> implements IDecafComponent {
   ): void {
     const event: TaskMoveRejectedEvent<T> = { task, fromColumn, toColumn, previousIndex, currentIndex, reason };
     this.taskMoveRejected.emit(wipLimit === undefined ? event : { ...event, wipLimit });
-    this.announce(`component.kanban.announcement_${reason.replace('-', '_')}`, task, toColumn, currentIndex + 1, wipLimit);
+    this.announce(
+      `component.kanban.announcement_${reason.replace('-', '_')}`,
+      task,
+      toColumn,
+      currentIndex + 1,
+      wipLimit
+    );
   }
 
   private focusAdjacent(columnId: string, index: number, key: string): void {
@@ -552,13 +576,7 @@ export class DcfKanbanBoardComponent<T = unknown> implements IDecafComponent {
     this.focusTaskNow(this.config().id(list[clamp(index, 0, list.length - 1)]));
   }
 
-  private announce(
-    key: string,
-    task: T,
-    columnId: string,
-    position: number,
-    limit?: number
-  ): void {
+  private announce(key: string, task: T, columnId: string, position: number, limit?: number): void {
     const column = this.columnOf(columnId);
     this.translateAnnouncement(key, {
       taskTitle: this.titleOf(task),

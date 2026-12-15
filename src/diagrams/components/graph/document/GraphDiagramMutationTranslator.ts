@@ -32,11 +32,7 @@ import {
 } from './GraphDocumentSelectors';
 import { graphDocumentHandleOfNodeCanvasPortId } from './GraphCanvasPortIds';
 import { applyGraphDocumentCommand, type GraphDocumentCommand } from './GraphDocumentCommands';
-import {
-  graphNodeInstanceSeedId,
-  graphNodeParameterDefaultsOf,
-  graphUniqueNodeIdOf,
-} from './GraphNodePaletteFactory';
+import { graphNodeInstanceSeedId, graphNodeParameterDefaultsOf, graphUniqueNodeIdOf } from './GraphNodePaletteFactory';
 
 const GRAPH_CANVAS_BOUNDARY_NODE_PREFIX = 'input-';
 const GRAPH_CANVAS_BOUNDARY_OUTPUT_PREFIX = 'output-';
@@ -84,16 +80,12 @@ export function graphNodeAddCommandOf(
 ): GraphDocumentCommand {
   const manifest = catalogue.get(payload.kind);
   if (!manifest) {
-    throw new ValidationError(
-      `Node kind '${payload.kind}' is not registered in the node catalogue.`
-    );
+    throw new ValidationError(`Node kind '${payload.kind}' is not registered in the node catalogue.`);
   }
   const seedId = payload.id ?? graphNodeInstanceSeedId(payload.kind, payload.label);
   const defaults = graphNodeParameterDefaultsOf(manifest.parameters);
   const payloadParameters: Record<string, GraphJsonValue> =
-    payload.parameters &&
-    typeof payload.parameters === 'object' &&
-    !Array.isArray(payload.parameters)
+    payload.parameters && typeof payload.parameters === 'object' && !Array.isArray(payload.parameters)
       ? (graphJsonValueCloneOf(payload.parameters) as Record<string, GraphJsonValue>)
       : {};
   const instance: GraphNodeInstance = {
@@ -133,15 +125,10 @@ function graphDocumentEndpointOf(
   }
   const node = graphWorkflowNodeOf(document, payload.nodeId);
   if (!node) {
-    throw new ValidationError(
-      `Canvas node '${payload.nodeId}' is not part of the workflow document.`
-    );
+    throw new ValidationError(`Canvas node '${payload.nodeId}' is not part of the workflow document.`);
   }
-  const canvasPortId =
-    typeof payload.port === 'string' && payload.port ? payload.port : GRAPH_DEFAULT_PORT_ID;
-  const port =
-    graphDocumentHandleOfNodeCanvasPortId(document, catalogue, payload.nodeId, canvasPortId) ??
-    canvasPortId;
+  const canvasPortId = typeof payload.port === 'string' && payload.port ? payload.port : GRAPH_DEFAULT_PORT_ID;
+  const port = graphDocumentHandleOfNodeCanvasPortId(document, catalogue, payload.nodeId, canvasPortId) ?? canvasPortId;
   return { scope: 'node', nodeId: payload.nodeId, port };
 }
 
@@ -160,21 +147,13 @@ function resolvedPortOf(
   direction: 'input' | 'output' | 'connection'
 ): GraphPortManifest | undefined {
   const lists =
-    direction === 'input'
-      ? resolved.inputs
-      : direction === 'output'
-        ? resolved.outputs
-        : resolved.connections ?? [];
+    direction === 'input' ? resolved.inputs : direction === 'output' ? resolved.outputs : (resolved.connections ?? []);
   return lists.find((port) => port.id === portId);
 }
 
 type GraphPortDirection = 'input' | 'output' | 'connection';
 
-const GRAPH_PORT_DIRECTION_ORDER: readonly GraphPortDirection[] = [
-  'input',
-  'output',
-  'connection',
-];
+const GRAPH_PORT_DIRECTION_ORDER: readonly GraphPortDirection[] = ['input', 'output', 'connection'];
 
 /**
  * Resolves the direction of a document port. `preferred` lets an edge endpoint
@@ -214,36 +193,20 @@ function graphEdgeManifestViewOf(
   target: GraphEndpoint,
   catalogue: GraphNodeManifestReader
 ): GraphEdgeManifestView {
-  const sourceNode =
-    source.scope === 'node' ? graphWorkflowNodeOf(document, source.nodeId) : undefined;
-  const targetNode =
-    target.scope === 'node' ? graphWorkflowNodeOf(document, target.nodeId) : undefined;
+  const sourceNode = source.scope === 'node' ? graphWorkflowNodeOf(document, source.nodeId) : undefined;
+  const targetNode = target.scope === 'node' ? graphWorkflowNodeOf(document, target.nodeId) : undefined;
   if (source.scope === 'node' && !sourceNode) {
-    throw new ValidationError(
-      `Edge source node '${source.nodeId}' is not part of the workflow document.`
-    );
+    throw new ValidationError(`Edge source node '${source.nodeId}' is not part of the workflow document.`);
   }
   if (target.scope === 'node' && !targetNode) {
-    throw new ValidationError(
-      `Edge target node '${target.nodeId}' is not part of the workflow document.`
-    );
+    throw new ValidationError(`Edge target node '${target.nodeId}' is not part of the workflow document.`);
   }
-  const sourceResolved =
-    sourceNode && !isGraphNodeGhost(sourceNode) ? catalogue.resolve(sourceNode) : undefined;
-  const targetResolved =
-    targetNode && !isGraphNodeGhost(targetNode) ? catalogue.resolve(targetNode) : undefined;
+  const sourceResolved = sourceNode && !isGraphNodeGhost(sourceNode) ? catalogue.resolve(sourceNode) : undefined;
+  const targetResolved = targetNode && !isGraphNodeGhost(targetNode) ? catalogue.resolve(targetNode) : undefined;
   const sourcePort = graphEndpointPortOf(source);
   const targetPort = graphEndpointPortOf(target);
-  const sourceDirection = resolvedPortDirectionOf(sourceResolved, sourcePort, [
-    'output',
-    'connection',
-    'input',
-  ]);
-  const targetDirection = resolvedPortDirectionOf(targetResolved, targetPort, [
-    'input',
-    'connection',
-    'output',
-  ]);
+  const sourceDirection = resolvedPortDirectionOf(sourceResolved, sourcePort, ['output', 'connection', 'input']);
+  const targetDirection = resolvedPortDirectionOf(targetResolved, targetPort, ['input', 'connection', 'output']);
   if (sourceDirection === 'input') {
     throw new ValidationError(
       `Edge source port '${sourcePort}' of node '${graphEndpointNodeId(source)}' must be an output or connection port.`
@@ -255,36 +218,21 @@ function graphEdgeManifestViewOf(
     );
   }
   if (sourceResolved && sourceDirection === undefined) {
-    throw new ValidationError(
-      `Port '${sourcePort}' does not exist on node '${graphEndpointNodeId(source)}'.`
-    );
+    throw new ValidationError(`Port '${sourcePort}' does not exist on node '${graphEndpointNodeId(source)}'.`);
   }
   if (targetResolved && targetDirection === undefined) {
-    throw new ValidationError(
-      `Port '${targetPort}' does not exist on node '${graphEndpointNodeId(target)}'.`
-    );
+    throw new ValidationError(`Port '${targetPort}' does not exist on node '${graphEndpointNodeId(target)}'.`);
   }
   const sourcePortPolicy = sourceResolved
-    ? resolvedPortOf(
-        sourceResolved,
-        sourcePort,
-        sourceDirection === 'connection' ? 'connection' : 'output'
-      )
+    ? resolvedPortOf(sourceResolved, sourcePort, sourceDirection === 'connection' ? 'connection' : 'output')
     : undefined;
   const targetPortPolicy = targetResolved
-    ? resolvedPortOf(
-        targetResolved,
-        targetPort,
-        targetDirection === 'connection' ? 'connection' : 'input'
-      )
+    ? resolvedPortOf(targetResolved, targetPort, targetDirection === 'connection' ? 'connection' : 'input')
     : undefined;
   const targetPortManifest = targetResolved
-    ? [...targetResolved.inputs, ...(targetResolved.connections ?? [])].find(
-        (port) => port.id === targetPort
-      )
+    ? [...targetResolved.inputs, ...(targetResolved.connections ?? [])].find((port) => port.id === targetPort)
     : undefined;
-  const type =
-    sourceDirection === 'connection' || targetDirection === 'connection' ? 'connection' : 'data';
+  const type = sourceDirection === 'connection' || targetDirection === 'connection' ? 'connection' : 'data';
   return {
     source,
     sourcePort,
@@ -311,9 +259,7 @@ function graphPortEdgeCountOf(
     const candidate = edge[side];
     return candidate.scope === 'workflow'
       ? expectedPort !== null && candidate.port === expectedPort
-      : expectedNodeId !== null &&
-        candidate.nodeId === expectedNodeId &&
-        candidate.port === portId;
+      : expectedNodeId !== null && candidate.nodeId === expectedNodeId && candidate.port === portId;
   }).length;
 }
 
@@ -322,14 +268,9 @@ function graphPortEdgeCountOf(
  * backend remains the security gate; this only projects the same limits the
  * resolved manifests declare so the canvas never enters an inconsistent state.
  */
-function assertGraphEdgeManifestConnectionPolicy(
-  document: GraphWorkflowDocument,
-  view: GraphEdgeManifestView
-): void {
+function assertGraphEdgeManifestConnectionPolicy(document: GraphWorkflowDocument, view: GraphEdgeManifestView): void {
   const selfPairing =
-    view.source.scope === 'node' &&
-    view.target.scope === 'node' &&
-    view.source.nodeId === view.target.nodeId;
+    view.source.scope === 'node' && view.target.scope === 'node' && view.source.nodeId === view.target.nodeId;
   if (selfPairing && view.sourcePortPolicy?.allowSelf !== true) {
     throw new ValidationError(
       `Connection policy rejects self-connections on port '${view.sourcePort}' of node '${view.source.scope === 'node' ? view.source.nodeId : GRAPH_DEFAULT_PORT_ID}'.`
@@ -359,17 +300,13 @@ function assertGraphEdgeManifestConnectionPolicy(
     view.sourcePortPolicy?.allowMultiple === false &&
     graphPortEdgeCountOf(document, view.source, view.sourcePort, 'source') > 0
   ) {
-    throw new ValidationError(
-      `Connection policy allows only one edge from port '${view.sourcePort}'.`
-    );
+    throw new ValidationError(`Connection policy allows only one edge from port '${view.sourcePort}'.`);
   }
   if (
     view.targetPortPolicy?.allowMultiple === false &&
     graphPortEdgeCountOf(document, view.target, view.targetPort, 'target') > 0
   ) {
-    throw new ValidationError(
-      `Connection policy allows only one edge into port '${view.targetPort}'.`
-    );
+    throw new ValidationError(`Connection policy allows only one edge into port '${view.targetPort}'.`);
   }
   const maxConnections = view.sourcePortPolicy?.maxConnections;
   if (
@@ -380,8 +317,7 @@ function assertGraphEdgeManifestConnectionPolicy(
       `Connection policy allows at most ${maxConnections} connections on port '${view.sourcePort}'.`
     );
   }
-  const targetMaxConnections =
-    view.targetPortPolicy?.maxConnections;
+  const targetMaxConnections = view.targetPortPolicy?.maxConnections;
   if (
     targetMaxConnections !== undefined &&
     graphPortEdgeCountOf(document, view.target, view.targetPort, 'target') >= targetMaxConnections
@@ -456,11 +392,7 @@ export function graphNodeMovesCommandsOf(
     const node = graphWorkflowNodeOf(document, move.nodeId);
     if (!node) continue;
     const committed = node.ui?.position;
-    if (
-      committed &&
-      committed.x === move.position.x &&
-      committed.y === move.position.y
-    ) {
+    if (committed && committed.x === move.position.x && committed.y === move.position.y) {
       continue;
     }
     moves.push({ nodeId: move.nodeId, position: { x: move.position.x, y: move.position.y } });

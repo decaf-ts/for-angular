@@ -27,9 +27,9 @@ import type { GraphNodeCatalogSource } from './GraphNodeCatalogStore';
  * fixture catalogue source. Metadata only — the snapshot mirrors the backend's
  * published built-in manifests (R2-1).
  */
-export const GRAPH_NODE_MANIFEST_FIXTURES: GraphNodeManifest[] = [
-  ...GRAPH_BUILT_IN_NODE_MANIFEST_SNAPSHOT,
-].sort((left, right) => left.kind.localeCompare(right.kind));
+export const GRAPH_NODE_MANIFEST_FIXTURES: GraphNodeManifest[] = [...GRAPH_BUILT_IN_NODE_MANIFEST_SNAPSHOT].sort(
+  (left, right) => left.kind.localeCompare(right.kind)
+);
 
 /**
  * P4 catalogue source backed by {@link GRAPH_NODE_MANIFEST_FIXTURES}. The graphs demo

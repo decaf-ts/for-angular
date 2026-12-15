@@ -1,5 +1,5 @@
-import { compileMathExpr, parseDecimalNumber } from "./safe-math";
-import type { GenuiComputed, GenuiSpec } from "./types";
+import { compileMathExpr, parseDecimalNumber } from './safe-math';
+import type { GenuiComputed, GenuiSpec } from './types';
 
 /**
  * @description Evaluate the spec's computed fields against current raw values
@@ -57,14 +57,10 @@ export function formatComputedValue(value: number, spec: GenuiSpec, id: string):
   if (format === undefined) return String(value);
   try {
     return new Intl.NumberFormat(format.locale, {
-      style: format.style ?? "decimal",
+      style: format.style ?? 'decimal',
       ...(format.currency === undefined ? {} : { currency: format.currency }),
-      ...(format.minimumFractionDigits === undefined
-        ? {}
-        : { minimumFractionDigits: format.minimumFractionDigits }),
-      ...(format.maximumFractionDigits === undefined
-        ? {}
-        : { maximumFractionDigits: format.maximumFractionDigits }),
+      ...(format.minimumFractionDigits === undefined ? {} : { minimumFractionDigits: format.minimumFractionDigits }),
+      ...(format.maximumFractionDigits === undefined ? {} : { maximumFractionDigits: format.maximumFractionDigits }),
     }).format(value);
   } catch {
     return String(value);

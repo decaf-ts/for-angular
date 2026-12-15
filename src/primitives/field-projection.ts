@@ -9,16 +9,12 @@
  * @link {@link projectDecoratedModel}
  */
 
-import { Model } from "@decaf-ts/decorator-validation";
-import type { Constructor } from "@decaf-ts/decoration";
-import type { UIModelMetadata } from "@decaf-ts/ui-decorators";
-import "@decaf-ts/ui-decorators";
-import type { PrimitiveField, PrimitiveTone } from "./types";
-import {
-  primitiveKindForTag,
-  primitiveTextOf,
-  primitiveToneOf,
-} from "./types";
+import { Model } from '@decaf-ts/decorator-validation';
+import type { Constructor } from '@decaf-ts/decoration';
+import type { UIModelMetadata } from '@decaf-ts/ui-decorators';
+import '@decaf-ts/ui-decorators';
+import type { PrimitiveField, PrimitiveTone } from './types';
+import { primitiveKindForTag, primitiveTextOf, primitiveToneOf } from './types';
 
 interface FieldDecoration {
   readonly tag?: string;
@@ -27,14 +23,8 @@ interface FieldDecoration {
 
 interface DecoratedModelStatics {
   uiPropertiesOf(constructor: Constructor<Model>): string[] | undefined;
-  uiElementOf(
-    constructor: Constructor<Model>,
-    property: string
-  ): FieldDecoration | undefined;
-  uiTypeOf(
-    constructor: Constructor<Model>,
-    property: string
-  ): FieldDecoration;
+  uiElementOf(constructor: Constructor<Model>, property: string): FieldDecoration | undefined;
+  uiTypeOf(constructor: Constructor<Model>, property: string): FieldDecoration;
   uiModelOf(constructor: Constructor<Model>): UIModelMetadata | undefined;
   uiIsHidden(constructor: Constructor<Model>, property: string): boolean;
 }
@@ -51,33 +41,24 @@ function safe<T>(read: () => T, fallback: T): T {
 
 function humanize(value: string): string {
   return value
-    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
-    .replace(/[_-]+/g, " ")
-    .replace(/\s+/g, " ")
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .replace(/[_-]+/g, ' ')
+    .replace(/\s+/g, ' ')
     .trim()
     .replace(/^./, (character) => character.toUpperCase());
 }
 
-function decorationOf(
-  constructor: Constructor<Model>,
-  property: string
-): FieldDecoration {
-  const element = safe<FieldDecoration | undefined>(
-    () => decoratedModel.uiElementOf(constructor, property),
-    undefined
-  );
+function decorationOf(constructor: Constructor<Model>, property: string): FieldDecoration {
+  const element = safe<FieldDecoration | undefined>(() => decoratedModel.uiElementOf(constructor, property), undefined);
   if (element) return element;
-  const type = safe<FieldDecoration | undefined>(
-    () => decoratedModel.uiTypeOf(constructor, property),
-    undefined
-  );
+  const type = safe<FieldDecoration | undefined>(() => decoratedModel.uiTypeOf(constructor, property), undefined);
   return type ?? {};
 }
 
 function labelOf(property: string, props: Record<string, unknown>): string {
-  for (const key of ["label", "name", "title"]) {
+  for (const key of ['label', 'name', 'title']) {
     const candidate = props[key];
-    if (typeof candidate === "string" && candidate.length > 0) {
+    if (typeof candidate === 'string' && candidate.length > 0) {
       return candidate;
     }
   }
@@ -85,8 +66,8 @@ function labelOf(property: string, props: Record<string, unknown>): string {
 }
 
 function toneOf(props: Record<string, unknown>, value: unknown): PrimitiveTone {
-  const tone = props["tone"];
-  if (typeof tone === "string") return tone as PrimitiveTone;
+  const tone = props['tone'];
+  if (typeof tone === 'string') return tone as PrimitiveTone;
   return primitiveToneOf(value);
 }
 
@@ -102,16 +83,10 @@ function toneOf(props: Record<string, unknown>, value: unknown): PrimitiveTone {
 export function projectDecoratedModel(model: Model | undefined): PrimitiveField[] {
   if (!model) return [];
   const constructor = model.constructor as Constructor<Model>;
-  const properties = safe<string[]>(
-    () => decoratedModel.uiPropertiesOf(constructor) ?? [],
-    []
-  );
+  const properties = safe<string[]>(() => decoratedModel.uiPropertiesOf(constructor) ?? [], []);
   const fields: PrimitiveField[] = [];
   properties.forEach((property, index) => {
-    const hidden = safe(
-      () => decoratedModel.uiIsHidden(constructor, property),
-      false
-    );
+    const hidden = safe(() => decoratedModel.uiIsHidden(constructor, property), false);
     if (hidden) return;
     const decoration = decorationOf(constructor, property);
     const value = (model as unknown as Record<string, unknown>)[property];
@@ -122,7 +97,7 @@ export function projectDecoratedModel(model: Model | undefined): PrimitiveField[
       value: primitiveTextOf(value),
       kind: primitiveKindForTag(decoration.tag),
       tone: toneOf(props, value),
-      order: typeof props["order"] === "number" ? props["order"] : index,
+      order: typeof props['order'] === 'number' ? props['order'] : index,
     });
   });
   return fields.sort((left, right) => left.order - right.order);
@@ -137,18 +112,12 @@ export function projectDecoratedModel(model: Model | undefined): PrimitiveField[
  * @return {string} display heading.
  * @function resolveDecoratedModelHeading
  */
-export function resolveDecoratedModelHeading(
-  model: Model | undefined,
-  override?: string
-): string {
+export function resolveDecoratedModelHeading(model: Model | undefined, override?: string): string {
   if (override) return override;
-  if (!model) return "";
+  if (!model) return '';
   const constructor = model.constructor as Constructor<Model>;
-  const meta = safe<UIModelMetadata | undefined>(
-    () => decoratedModel.uiModelOf(constructor),
-    undefined
-  );
-  const title = meta?.props?.["title"];
-  if (typeof title === "string" && title.length > 0) return title;
+  const meta = safe<UIModelMetadata | undefined>(() => decoratedModel.uiModelOf(constructor), undefined);
+  const title = meta?.props?.['title'];
+  if (typeof title === 'string' && title.length > 0) return title;
   return humanize(constructor.name);
 }

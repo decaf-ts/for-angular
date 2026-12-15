@@ -1,5 +1,5 @@
 import { pk } from '@decaf-ts/core';
-import { model, ModelArg, required } from '@decaf-ts/decorator-validation';
+import { model, type ModelArg, required } from '@decaf-ts/decorator-validation';
 import { HTML5InputTypes, uielement, uilistmodel, uilistprop, uimodel } from '@decaf-ts/ui-decorators';
 import { AppBaseModel } from './BaseModel';
 import { CategoryModel } from './CategoryModel';

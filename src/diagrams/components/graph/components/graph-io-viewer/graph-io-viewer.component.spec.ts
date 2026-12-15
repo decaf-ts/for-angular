@@ -39,10 +39,7 @@ import {
   sanitizeFilenameSegment,
   type GraphIoViewerField,
 } from './graph-io-viewer.component';
-import {
-  GRAPH_IO_PANEL_LIMIT,
-  type GraphIoPanelLimit,
-} from '../../tokens/graph-configuration.tokens';
+import { GRAPH_IO_PANEL_LIMIT, type GraphIoPanelLimit } from '../../tokens/graph-configuration.tokens';
 import { GraphRunClient } from '../../runs/GraphRunClient';
 
 /** Reads a Blob's text content through the jsdom FileReader implementation. */
@@ -133,15 +130,12 @@ describe('isNetworkClassError (SAA-797 F3)', () => {
     expect(isNetworkClassError(error)).toBe(true);
   });
 
-  it.each(['NetworkError', 'AbortError', 'TimeoutError'])(
-    'is true for a %s error',
-    (name) => {
-      const error = new Error('x');
-      error.name = name;
+  it.each(['NetworkError', 'AbortError', 'TimeoutError'])('is true for a %s error', (name) => {
+    const error = new Error('x');
+    error.name = name;
 
-      expect(isNetworkClassError(error)).toBe(true);
-    },
-  );
+    expect(isNetworkClassError(error)).toBe(true);
+  });
 
   it('is false for a bare TypeError with no transport message (SAA-1432 R4)', () => {
     const error = new Error('x');
@@ -159,12 +153,9 @@ describe('isNetworkClassError (SAA-797 F3)', () => {
     'socket hang up',
     'net::ERR_CONNECTION_REFUSED',
     'connect ETIMEDOUT 10.0.0.1:443',
-  ])(
-    'is true for a TypeError carrying a transport message: %p (SAA-1432 R4)',
-    (message) => {
-      expect(isNetworkClassError(new TypeError(message))).toBe(true);
-    },
-  );
+  ])('is true for a TypeError carrying a transport message: %p (SAA-1432 R4)', (message) => {
+    expect(isNetworkClassError(new TypeError(message))).toBe(true);
+  });
 
   it.each([
     "Cannot read properties of undefined (reading 'x')",
@@ -175,18 +166,12 @@ describe('isNetworkClassError (SAA-797 F3)', () => {
     expect(isNetworkClassError(new TypeError(message))).toBe(false);
   });
 
-  it.each([
-    'ECONNREFUSED',
-    'ENOTFOUND',
-    'EAI_AGAIN',
-    'ETIMEDOUT',
-    'ENETUNREACH',
-    'ERR_NETWORK',
-  ])('is true for a %s error code', (code) => {
-    expect(isNetworkClassError(Object.assign(new Error('x'), { code }))).toBe(
-      true,
-    );
-  });
+  it.each(['ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN', 'ETIMEDOUT', 'ENETUNREACH', 'ERR_NETWORK'])(
+    'is true for a %s error code',
+    (code) => {
+      expect(isNetworkClassError(Object.assign(new Error('x'), { code }))).toBe(true);
+    }
+  );
 
   it('is false for a plain Error (not network-class)', () => {
     expect(isNetworkClassError(new Error('boom'))).toBe(false);
@@ -197,9 +182,7 @@ describe('isNetworkClassError (SAA-797 F3)', () => {
   });
 
   it('is false for an unrelated error code', () => {
-    expect(
-      isNetworkClassError(Object.assign(new Error('x'), { code: 'ERR_BAD' })),
-    ).toBe(false);
+    expect(isNetworkClassError(Object.assign(new Error('x'), { code: 'ERR_BAD' }))).toBe(false);
   });
 });
 
@@ -272,18 +255,13 @@ describe('sanitizeFilenameSegment (SAA-797 F4)', () => {
 
       expect(segment).not.toMatch(/[\\/]/);
       expect(segment.startsWith('.')).toBe(false);
-    },
+    }
   );
 });
 
 /** Mounts the viewer with the given cap and optional run client double. */
-function mount(
-  limit: GraphIoPanelLimit,
-  runClient?: { getRunResult: Mock },
-): ComponentFixture<GraphIoViewerComponent> {
-  const providers: unknown[] = [
-    { provide: GRAPH_IO_PANEL_LIMIT, useValue: limit },
-  ];
+function mount(limit: GraphIoPanelLimit, runClient?: { getRunResult: Mock }): ComponentFixture<GraphIoViewerComponent> {
+  const providers: unknown[] = [{ provide: GRAPH_IO_PANEL_LIMIT, useValue: limit }];
   if (runClient) providers.push({ provide: GraphRunClient, useValue: runClient });
 
   TestBed.configureTestingModule({ providers });
@@ -305,11 +283,9 @@ describe('GraphIoViewerComponent — cap and download (SAA-722)', () => {
     });
     (URL as unknown as { createObjectURL: Mock }).createObjectURL = createObjectUrl;
     (URL as unknown as { revokeObjectURL: Mock }).revokeObjectURL = vi.fn();
-    clickSpy = vi
-      .spyOn(HTMLAnchorElement.prototype, 'click')
-      .mockImplementation(function (this: HTMLAnchorElement) {
-        downloadedFilenames.push(this.download);
-      });
+    clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      downloadedFilenames.push(this.download);
+    });
   });
 
   afterEach(() => {
@@ -330,9 +306,7 @@ describe('GraphIoViewerComponent — cap and download (SAA-722)', () => {
     fixture.detectChanges();
 
     expect(fixture.componentInstance.isTruncated()).toBe(false);
-    expect(
-      fixture.nativeElement.querySelector('.graph-io__truncated'),
-    ).toBeNull();
+    expect(fixture.nativeElement.querySelector('.graph-io__truncated')).toBeNull();
   });
 
   it('caps the raw text and renders the truncation notice when the byte cap binds', () => {
@@ -344,14 +318,10 @@ describe('GraphIoViewerComponent — cap and download (SAA-722)', () => {
     expect(component.isTruncated()).toBe(true);
     expect(component.rawText()).toHaveLength(16);
 
-    const notice = fixture.nativeElement.querySelector(
-      '.graph-io__truncated',
-    ) as HTMLElement;
+    const notice = fixture.nativeElement.querySelector('.graph-io__truncated') as HTMLElement;
     expect(notice).not.toBeNull();
     expect(notice.textContent).toContain('0 KB / 2000 lines');
-    expect(
-      fixture.nativeElement.querySelector('.graph-io__truncated-download'),
-    ).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.graph-io__truncated-download')).not.toBeNull();
   });
 
   it('caps the visible table rows and flags truncation when the line cap binds', () => {
@@ -362,9 +332,7 @@ describe('GraphIoViewerComponent — cap and download (SAA-722)', () => {
     const component = fixture.componentInstance;
     expect(component.visibleTableRows()).toHaveLength(2);
     expect(component.isTruncated()).toBe(true);
-    expect(
-      fixture.nativeElement.querySelector('.graph-io__truncated'),
-    ).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.graph-io__truncated')).not.toBeNull();
   });
 
   it('caps a single oversized table cell and marks it truncated (SAA-797 F1, SAA-1432 R2)', () => {
@@ -388,14 +356,10 @@ describe('GraphIoViewerComponent — cap and download (SAA-722)', () => {
     expect(component.tableCellTruncated()).toBe(true);
     expect(component.isTruncated()).toBe(true);
 
-    const marker = fixture.nativeElement.querySelector(
-      '.graph-io__table-cell-truncated',
-    );
+    const marker = fixture.nativeElement.querySelector('.graph-io__table-cell-truncated');
     expect(marker).not.toBeNull();
 
-    const cell = fixture.nativeElement.querySelector(
-      '.graph-io__table td:last-child',
-    ) as HTMLElement;
+    const cell = fixture.nativeElement.querySelector('.graph-io__table td:last-child') as HTMLElement;
     expect(cell.textContent?.match(/x/g) ?? []).toHaveLength(12);
   });
 
@@ -411,9 +375,7 @@ describe('GraphIoViewerComponent — cap and download (SAA-722)', () => {
     expect(row.truncated).toBe(true);
     expect(component.tableCellTruncated()).toBe(true);
     expect(component.isTruncated()).toBe(true);
-    expect(
-      fixture.nativeElement.querySelector('.graph-io__table-cell-truncated'),
-    ).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.graph-io__table-cell-truncated')).not.toBeNull();
   });
 
   it('does not flag a table cell that fits the cap (SAA-797 F1)', () => {
@@ -426,9 +388,7 @@ describe('GraphIoViewerComponent — cap and download (SAA-722)', () => {
     expect(component.tableRows()[0].truncated).toBe(false);
     expect(component.tableCellTruncated()).toBe(false);
     expect(component.isTruncated()).toBe(false);
-    expect(
-      fixture.nativeElement.querySelector('.graph-io__table-cell-truncated'),
-    ).toBeNull();
+    expect(fixture.nativeElement.querySelector('.graph-io__table-cell-truncated')).toBeNull();
   });
 
   describe('table key cap and render identity (SAA-1432 R1)', () => {
@@ -446,13 +406,9 @@ describe('GraphIoViewerComponent — cap and download (SAA-722)', () => {
       expect(row.keyTruncated).toBe(true);
       expect(row.truncated).toBe(true);
 
-      const keyCell = fixture.nativeElement.querySelector(
-        '.graph-io__table-key',
-      ) as HTMLElement;
+      const keyCell = fixture.nativeElement.querySelector('.graph-io__table-key') as HTMLElement;
       expect(keyCell.textContent?.match(/k/g) ?? []).toHaveLength(limit.bytes);
-      expect(
-        fixture.nativeElement.querySelector('.graph-io__table-key-truncated'),
-      ).not.toBeNull();
+      expect(fixture.nativeElement.querySelector('.graph-io__table-key-truncated')).not.toBeNull();
     });
 
     it('renders two distinct oversized keys with the same capped prefix without a duplicate-track failure', () => {
@@ -473,24 +429,17 @@ describe('GraphIoViewerComponent — cap and download (SAA-722)', () => {
       expect(rows[1].key).toBe('shared\nline2');
       expect(new Set(rows.map((row) => row.id)).size).toBe(2);
 
-      const renderedRows = fixture.nativeElement.querySelectorAll(
-        '.graph-io__table tbody tr',
-      );
+      const renderedRows = fixture.nativeElement.querySelectorAll('.graph-io__table tbody tr');
       expect(renderedRows).toHaveLength(2);
     });
   });
 
   describe('table aggregate byte budget (SAA-1432 R2)', () => {
     /** Sums the rendered key+text UTF-8 bytes across the visible rows. */
-    function renderedBytes(
-      rows: ReturnType<GraphIoViewerComponent['visibleTableRows']>,
-    ): number {
+    function renderedBytes(rows: ReturnType<GraphIoViewerComponent['visibleTableRows']>): number {
       return rows.reduce(
-        (total, row) =>
-          total +
-          new TextEncoder().encode(row.key).length +
-          new TextEncoder().encode(row.text).length,
-        0,
+        (total, row) => total + new TextEncoder().encode(row.key).length + new TextEncoder().encode(row.text).length,
+        0
       );
     }
 
@@ -509,9 +458,7 @@ describe('GraphIoViewerComponent — cap and download (SAA-722)', () => {
       const visible = fixture.componentInstance.visibleTableRows();
       expect(visible).toHaveLength(3);
       expect(renderedBytes(visible)).toBeLessThanOrEqual(limit.bytes);
-      expect(
-        visible.reduce((total, row) => total + row.bytes, 0),
-      ).toBeLessThanOrEqual(limit.bytes);
+      expect(visible.reduce((total, row) => total + row.bytes, 0)).toBeLessThanOrEqual(limit.bytes);
     });
 
     it('trims the overflowing row and drops the rows past the budget, flagging truncation', () => {
@@ -559,7 +506,7 @@ describe('GraphIoViewerComponent — cap and download (SAA-722)', () => {
     it('cuts a multi-byte cell cleanly at a code-point boundary without decode slack', () => {
       const limit = { bytes: 10, lines: 2000 };
       const fixture = mount(limit);
-      fixture.componentRef.setInput('value', { 'ééé': 'ééé' });
+      fixture.componentRef.setInput('value', { ééé: 'ééé' });
       fixture.componentInstance.setMode('table');
       fixture.detectChanges();
 
@@ -576,7 +523,7 @@ describe('GraphIoViewerComponent — cap and download (SAA-722)', () => {
     it('adds only U+FFFD decode-replacement slack when the cut lands mid-character', () => {
       const limit = { bytes: 7, lines: 2000 };
       const fixture = mount(limit);
-      fixture.componentRef.setInput('value', { 'é': 'ééé' });
+      fixture.componentRef.setInput('value', { é: 'ééé' });
       fixture.componentInstance.setMode('table');
       fixture.detectChanges();
 
@@ -728,14 +675,10 @@ describe('GraphIoViewerComponent — cap and download (SAA-722)', () => {
     expect(createObjectUrl).not.toHaveBeenCalled();
     expect(clickSpy).not.toHaveBeenCalled();
 
-    const alert = fixture.nativeElement.querySelector(
-      '.graph-io__download-error[role="alert"]',
-    ) as HTMLElement;
+    const alert = fixture.nativeElement.querySelector('.graph-io__download-error[role="alert"]') as HTMLElement;
     expect(alert).not.toBeNull();
     expect(alert.textContent).toContain('bad request');
-    expect(
-      fixture.nativeElement.querySelector('.graph-io__download-fallback'),
-    ).toBeNull();
+    expect(fixture.nativeElement.querySelector('.graph-io__download-fallback')).toBeNull();
   });
 
   describe('download error classification (SAA-1432 R4)', () => {
@@ -758,14 +701,10 @@ describe('GraphIoViewerComponent — cap and download (SAA-722)', () => {
       expect(createObjectUrl).not.toHaveBeenCalled();
       expect(clickSpy).not.toHaveBeenCalled();
 
-      const alert = fixture.nativeElement.querySelector(
-        '.graph-io__download-error[role="alert"]',
-      ) as HTMLElement;
+      const alert = fixture.nativeElement.querySelector('.graph-io__download-error[role="alert"]') as HTMLElement;
       expect(alert).not.toBeNull();
       expect(alert.textContent).toContain(message);
-      expect(
-        fixture.nativeElement.querySelector('.graph-io__download-fallback'),
-      ).toBeNull();
+      expect(fixture.nativeElement.querySelector('.graph-io__download-fallback')).toBeNull();
     });
 
     it('still falls back and marks a transport-shaped TypeError', async () => {
@@ -790,9 +729,7 @@ describe('GraphIoViewerComponent — cap and download (SAA-722)', () => {
         __graphIoTruncated: true,
       });
 
-      const notice = fixture.nativeElement.querySelector(
-        '.graph-io__download-fallback[role="status"]',
-      ) as HTMLElement;
+      const notice = fixture.nativeElement.querySelector('.graph-io__download-fallback[role="status"]') as HTMLElement;
       expect(notice).not.toBeNull();
       expect(notice.textContent).toContain('__graphIoTruncated');
     });
@@ -822,9 +759,7 @@ describe('GraphIoViewerComponent — cap and download (SAA-722)', () => {
     await fixture.componentInstance.download();
     fixture.detectChanges();
 
-    const notice = fixture.nativeElement.querySelector(
-      '.graph-io__download-fallback[role="status"]',
-    ) as HTMLElement;
+    const notice = fixture.nativeElement.querySelector('.graph-io__download-fallback[role="status"]') as HTMLElement;
     expect(notice).not.toBeNull();
     expect(notice.textContent).toContain(GRAPH_IO_TRUNCATED_MARKER);
     expect(notice.textContent).toContain('__graphIoTruncated');
@@ -924,7 +859,7 @@ describe('GraphIoViewerComponent — binary values', () => {
   function render(
     value: unknown,
     runId: string,
-    mode?: 'json' | 'table' | 'schema' | 'raw' | 'binary',
+    mode?: 'json' | 'table' | 'schema' | 'raw' | 'binary'
   ): ComponentFixture<GraphIoViewerComponent> {
     TestBed.configureTestingModule({ imports: [GraphIoViewerComponent] });
     const fixture = TestBed.createComponent(GraphIoViewerComponent);
@@ -939,17 +874,15 @@ describe('GraphIoViewerComponent — binary values', () => {
 
   it('offers a binary tab on every pane, labelled with the file count', () => {
     const plain = render({ a: 1 }, 'run-1');
-    const tabs = Array.from(
-      (plain.nativeElement as HTMLElement).querySelectorAll('.graph-io__mode'),
-    ).map((button) => button.textContent?.trim());
+    const tabs = Array.from((plain.nativeElement as HTMLElement).querySelectorAll('.graph-io__mode')).map((button) =>
+      button.textContent?.trim()
+    );
     expect(tabs).toEqual(['json', 'table', 'schema', 'raw', 'binary']);
     TestBed.resetTestingModule();
     const withFile = render({ result: reference }, 'run-1');
-    expect(
-      (withFile.nativeElement as HTMLElement)
-        .querySelector('[data-mode="binary"]')
-        ?.textContent?.trim(),
-    ).toBe('binary (1)');
+    expect((withFile.nativeElement as HTMLElement).querySelector('[data-mode="binary"]')?.textContent?.trim()).toBe(
+      'binary (1)'
+    );
   });
 
   it('lists a binary reference as a file with view and download links on the binary tab', () => {
@@ -974,7 +907,7 @@ describe('GraphIoViewerComponent — binary values', () => {
     const fixture = render({ chart: image }, 'run-1', 'binary');
     const img = (fixture.nativeElement as HTMLElement).querySelector('img.graph-io__file-preview');
     expect(img?.getAttribute('src')).toBe(
-      `http://localhost:3000/graph/runs/run-1/binary/${encodeURIComponent(image.id)}?action=view`,
+      `http://localhost:3000/graph/runs/run-1/binary/${encodeURIComponent(image.id)}?action=view`
     );
   });
 
@@ -995,9 +928,7 @@ describe('GraphIoViewerComponent — binary values', () => {
 
   it('shows the untouched reference in the raw view', () => {
     const fixture = render({ result: reference }, 'run-1', 'raw');
-    expect(
-      (fixture.nativeElement as HTMLElement).querySelector('.graph-io__raw')?.textContent,
-    ).toContain(reference.id);
+    expect((fixture.nativeElement as HTMLElement).querySelector('.graph-io__raw')?.textContent).toContain(reference.id);
   });
 
   it('finds binaries nested in lists and lists each stored file once', () => {
@@ -1007,9 +938,7 @@ describe('GraphIoViewerComponent — binary values', () => {
 
   it('shows an empty binary tab for plain data, and no links without a run', () => {
     const plain = render({ a: 1 }, 'run-1', 'binary');
-    expect((plain.nativeElement as HTMLElement).querySelector('.graph-io__empty')?.textContent).toBe(
-      'No binary data.',
-    );
+    expect((plain.nativeElement as HTMLElement).querySelector('.graph-io__empty')?.textContent).toBe('No binary data.');
     TestBed.resetTestingModule();
     const fixture = render({ result: reference }, '', 'binary');
     expect(fixture.nativeElement.querySelectorAll('.graph-io__file a')).toHaveLength(0);
@@ -1138,14 +1067,12 @@ describe('GraphIoViewerComponent — schema mode (SAA-2601)', () => {
     fixture.componentRef.setInput('value', { user: { name: 'Ada' } });
     fixture.detectChanges();
 
-    const tabs = Array.from(
-      (fixture.nativeElement as HTMLElement).querySelectorAll('.graph-io__mode'),
-    ).map((button) => button.textContent?.trim());
+    const tabs = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('.graph-io__mode')).map((button) =>
+      button.textContent?.trim()
+    );
     expect(tabs).toEqual(['json', 'table', 'schema', 'raw', 'binary']);
 
-    const schemaTab = fixture.nativeElement.querySelector(
-      '[data-mode="schema"]',
-    ) as HTMLButtonElement;
+    const schemaTab = fixture.nativeElement.querySelector('[data-mode="schema"]') as HTMLButtonElement;
     schemaTab.click();
     fixture.detectChanges();
 
@@ -1163,31 +1090,17 @@ describe('GraphIoViewerComponent — schema mode (SAA-2601)', () => {
     fixture.detectChanges();
 
     const headers = Array.from(
-      (fixture.nativeElement as HTMLElement).querySelectorAll(
-        '.graph-io__schema thead th',
-      ),
+      (fixture.nativeElement as HTMLElement).querySelectorAll('.graph-io__schema thead th')
     ).map((cell) => cell.textContent?.trim());
     expect(headers).toEqual(['Path', 'Type', 'Value']);
 
-    const rows = Array.from(
-      fixture.nativeElement.querySelectorAll('.graph-io__schema tbody tr'),
-    ) as HTMLElement[];
-    const paths = rows.map((row) =>
-      row.querySelector('.graph-io__schema-path')?.textContent?.trim(),
-    );
+    const rows = Array.from(fixture.nativeElement.querySelectorAll('.graph-io__schema tbody tr')) as HTMLElement[];
+    const paths = rows.map((row) => row.querySelector('.graph-io__schema-path')?.textContent?.trim());
     expect(paths).toEqual(['(root)', 'user', 'user.name', 'tags', 'tags[0]']);
 
-    const userRow = rows.find(
-      (row) =>
-        row.querySelector('.graph-io__schema-path')?.textContent?.trim() ===
-        'user',
-    );
-    expect(
-      userRow?.querySelector('.graph-io__schema-type')?.textContent?.trim(),
-    ).toBe('object(1)');
-    expect(
-      userRow?.querySelector('.graph-io__schema-preview')?.textContent?.trim(),
-    ).toBe('{1 keys}');
+    const userRow = rows.find((row) => row.querySelector('.graph-io__schema-path')?.textContent?.trim() === 'user');
+    expect(userRow?.querySelector('.graph-io__schema-type')?.textContent?.trim()).toBe('object(1)');
+    expect(userRow?.querySelector('.graph-io__schema-preview')?.textContent?.trim()).toBe('{1 keys}');
   });
 });
 
@@ -1195,9 +1108,7 @@ describe('GraphIoViewerComponent — large payload bounds (SAA-2601)', () => {
   afterEach(() => TestBed.resetTestingModule());
 
   function largeRecord(size: number): Record<string, number> {
-    return Object.fromEntries(
-      Array.from({ length: size }, (_, index) => [`key-${index}`, index]),
-    );
+    return Object.fromEntries(Array.from({ length: size }, (_, index) => [`key-${index}`, index]));
   }
 
   it('bounds schema and table rows for a 5k-key payload and flags truncation', () => {
@@ -1214,13 +1125,11 @@ describe('GraphIoViewerComponent — large payload bounds (SAA-2601)', () => {
     fixture.detectChanges();
 
     expect(component.tableRows()).toHaveLength(5000);
-    expect(component.visibleTableRows().length).toBeLessThanOrEqual(
-      limit.lines,
-    );
+    expect(component.visibleTableRows().length).toBeLessThanOrEqual(limit.lines);
     expect(component.pagedTableRows()).toHaveLength(GRAPH_IO_PAGE_SIZE_DEFAULT);
-    expect(
-      fixture.nativeElement.querySelectorAll('.graph-io__table tbody tr'),
-    ).toHaveLength(GRAPH_IO_PAGE_SIZE_DEFAULT);
+    expect(fixture.nativeElement.querySelectorAll('.graph-io__table tbody tr')).toHaveLength(
+      GRAPH_IO_PAGE_SIZE_DEFAULT
+    );
     expect(component.isTruncated()).toBe(true);
   });
 
@@ -1235,9 +1144,7 @@ describe('GraphIoViewerComponent — large payload bounds (SAA-2601)', () => {
 
     const component = fixture.componentInstance;
     const rows = component.tableRows();
-    expect(Math.max(...rows.map((row) => row.text.length))).toBeLessThanOrEqual(
-      limit.bytes,
-    );
+    expect(Math.max(...rows.map((row) => row.text.length))).toBeLessThanOrEqual(limit.bytes);
     expect(rows.find((row) => row.key === 'huge')?.truncated).toBe(true);
   });
 
@@ -1255,9 +1162,9 @@ describe('GraphIoViewerComponent — large payload bounds (SAA-2601)', () => {
     expect(component.schemaRows()).toHaveLength(GRAPH_IO_SCHEMA_MAX_DEPTH + 1);
     expect(component.schemaTruncated()).toBe(true);
     expect(component.isTruncated()).toBe(true);
-    expect(
-      fixture.nativeElement.querySelectorAll('.graph-io__schema tbody tr'),
-    ).toHaveLength(GRAPH_IO_SCHEMA_MAX_DEPTH + 1);
+    expect(fixture.nativeElement.querySelectorAll('.graph-io__schema tbody tr')).toHaveLength(
+      GRAPH_IO_SCHEMA_MAX_DEPTH + 1
+    );
   });
 });
 
@@ -1279,17 +1186,12 @@ describe('GraphIoViewerComponent — search (SAA-2601)', () => {
     fixture.detectChanges();
 
     expect(component.hasActiveSearch()).toBe(true);
-    expect(component.filteredTableRows().map((row) => row.key)).toEqual([
-      'alpha',
-    ]);
+    expect(component.filteredTableRows().map((row) => row.key)).toEqual(['alpha']);
     expect(component.matchCount()).toBe(1);
-    expect(
-      fixture.nativeElement.querySelectorAll('.graph-io__table tbody tr'),
-    ).toHaveLength(1);
-    expect(
-      fixture.nativeElement.querySelector('[data-testid="graph-io-match-count"]')
-        ?.textContent,
-    ).toContain('1 match');
+    expect(fixture.nativeElement.querySelectorAll('.graph-io__table tbody tr')).toHaveLength(1);
+    expect(fixture.nativeElement.querySelector('[data-testid="graph-io-match-count"]')?.textContent).toContain(
+      '1 match'
+    );
   });
 
   it('filters table rows by cell value text', () => {
@@ -1301,9 +1203,7 @@ describe('GraphIoViewerComponent — search (SAA-2601)', () => {
     const component = fixture.componentInstance;
     component.setSearch('needle');
 
-    expect(component.filteredTableRows().map((row) => row.key)).toEqual([
-      'secret',
-    ]);
+    expect(component.filteredTableRows().map((row) => row.key)).toEqual(['secret']);
   });
 
   it('shows the search empty state for a non-matching query', () => {
@@ -1318,21 +1218,15 @@ describe('GraphIoViewerComponent — search (SAA-2601)', () => {
     const component = fixture.componentInstance;
     expect(component.searchEmpty()).toBe(true);
     expect(component.matchCount()).toBe(0);
-    const empty = fixture.nativeElement.querySelector(
-      '[data-testid="graph-io-search-empty"]',
-    ) as HTMLElement;
+    const empty = fixture.nativeElement.querySelector('[data-testid="graph-io-search-empty"]') as HTMLElement;
     expect(empty).not.toBeNull();
     expect(empty.classList).toContain('graph-io__empty--search');
-    expect(
-      fixture.nativeElement.querySelector('.graph-io__empty--search'),
-    ).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.graph-io__empty--search')).not.toBeNull();
   });
 
   it('clears the search, restores every row and returns to page 1', () => {
     const fixture = mount({ bytes: 100000, lines: 2000 });
-    const value = Object.fromEntries(
-      Array.from({ length: 30 }, (_, index) => [`row-${index}`, index]),
-    );
+    const value = Object.fromEntries(Array.from({ length: 30 }, (_, index) => [`row-${index}`, index]));
     fixture.componentRef.setInput('value', value);
     fixture.componentInstance.setMode('table');
     fixture.detectChanges();
@@ -1365,19 +1259,13 @@ describe('GraphIoViewerComponent — search (SAA-2601)', () => {
     const component = fixture.componentInstance;
 
     component.setSearch('user.name');
-    expect(component.filteredSchemaRows().map((row) => row.path)).toEqual([
-      'user.name',
-    ]);
+    expect(component.filteredSchemaRows().map((row) => row.path)).toEqual(['user.name']);
 
     component.setSearch('array');
-    expect(component.filteredSchemaRows().map((row) => row.path)).toEqual([
-      'tags',
-    ]);
+    expect(component.filteredSchemaRows().map((row) => row.path)).toEqual(['tags']);
 
     component.setSearch('ada');
-    expect(component.filteredSchemaRows().map((row) => row.path)).toEqual([
-      'user.name',
-    ]);
+    expect(component.filteredSchemaRows().map((row) => row.path)).toEqual(['user.name']);
   });
 
   it('offers search only for the table and schema modes', () => {
@@ -1387,16 +1275,12 @@ describe('GraphIoViewerComponent — search (SAA-2601)', () => {
 
     const component = fixture.componentInstance;
     expect(component.showSearch()).toBe(false);
-    expect(
-      fixture.nativeElement.querySelector('[data-testid="graph-io-toolbar"]'),
-    ).toBeNull();
+    expect(fixture.nativeElement.querySelector('[data-testid="graph-io-toolbar"]')).toBeNull();
 
     component.setMode('table');
     fixture.detectChanges();
     expect(component.showSearch()).toBe(true);
-    expect(
-      fixture.nativeElement.querySelector('[data-testid="graph-io-search"]'),
-    ).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('[data-testid="graph-io-search"]')).not.toBeNull();
 
     component.setMode('schema');
     expect(component.showSearch()).toBe(true);
@@ -1411,9 +1295,7 @@ describe('GraphIoViewerComponent — pagination (SAA-2601)', () => {
 
   function pagedFixture(rowCount = 30): ComponentFixture<GraphIoViewerComponent> {
     const fixture = mount({ bytes: 100000, lines: 2000 });
-    const value = Object.fromEntries(
-      Array.from({ length: rowCount }, (_, index) => [`row-${index}`, index]),
-    );
+    const value = Object.fromEntries(Array.from({ length: rowCount }, (_, index) => [`row-${index}`, index]));
     fixture.componentRef.setInput('value', value);
     fixture.componentInstance.setMode('table');
     fixture.detectChanges();
@@ -1433,12 +1315,8 @@ describe('GraphIoViewerComponent — pagination (SAA-2601)', () => {
     expect(component.firstRowIndex()).toBe(1);
     expect(component.lastRowIndex()).toBe(25);
     expect(component.paginationSummary()).toBe('Showing 1–25 of 30');
-    expect(
-      fixture.nativeElement.querySelectorAll('.graph-io__table tbody tr'),
-    ).toHaveLength(25);
-    expect(
-      fixture.nativeElement.querySelector('[data-testid="graph-io-pagination"]'),
-    ).not.toBeNull();
+    expect(fixture.nativeElement.querySelectorAll('.graph-io__table tbody tr')).toHaveLength(25);
+    expect(fixture.nativeElement.querySelector('[data-testid="graph-io-pagination"]')).not.toBeNull();
   });
 
   it('moves next/previous and clamps at both ends', () => {
@@ -1451,9 +1329,7 @@ describe('GraphIoViewerComponent — pagination (SAA-2601)', () => {
     expect(component.firstRowIndex()).toBe(26);
     expect(component.lastRowIndex()).toBe(30);
     expect(component.paginationSummary()).toBe('Showing 26–30 of 30');
-    expect(
-      fixture.nativeElement.querySelectorAll('.graph-io__table tbody tr'),
-    ).toHaveLength(5);
+    expect(fixture.nativeElement.querySelectorAll('.graph-io__table tbody tr')).toHaveLength(5);
 
     component.nextPage();
     expect(component.currentPage()).toBe(2);
@@ -1469,12 +1345,8 @@ describe('GraphIoViewerComponent — pagination (SAA-2601)', () => {
 
   it('moves pages through the rendered controls', () => {
     const fixture = pagedFixture(30);
-    const next = fixture.nativeElement.querySelector(
-      '[data-testid="graph-io-page-next"]',
-    ) as HTMLButtonElement;
-    const previous = fixture.nativeElement.querySelector(
-      '[data-testid="graph-io-page-prev"]',
-    ) as HTMLButtonElement;
+    const next = fixture.nativeElement.querySelector('[data-testid="graph-io-page-next"]') as HTMLButtonElement;
+    const previous = fixture.nativeElement.querySelector('[data-testid="graph-io-page-prev"]') as HTMLButtonElement;
 
     expect(previous.disabled).toBe(true);
     next.click();
@@ -1501,9 +1373,7 @@ describe('GraphIoViewerComponent — pagination (SAA-2601)', () => {
     expect(component.currentPage()).toBe(1);
     expect(component.pageCount()).toBe(3);
     expect(component.lastRowIndex()).toBe(10);
-    expect(
-      fixture.nativeElement.querySelectorAll('.graph-io__table tbody tr'),
-    ).toHaveLength(10);
+    expect(fixture.nativeElement.querySelectorAll('.graph-io__table tbody tr')).toHaveLength(10);
   });
 
   it('resets to page 1 on a mode change and on a new search', () => {
@@ -1524,9 +1394,7 @@ describe('GraphIoViewerComponent — pagination (SAA-2601)', () => {
 
   it('pages schema rows with the same controls', () => {
     const fixture = mount({ bytes: 100000, lines: 2000 });
-    const value = Object.fromEntries(
-      Array.from({ length: 30 }, (_, index) => [`key-${index}`, index]),
-    );
+    const value = Object.fromEntries(Array.from({ length: 30 }, (_, index) => [`key-${index}`, index]));
     fixture.componentRef.setInput('value', value);
     fixture.componentInstance.setMode('schema');
     fixture.detectChanges();
@@ -1534,16 +1402,12 @@ describe('GraphIoViewerComponent — pagination (SAA-2601)', () => {
     const component = fixture.componentInstance;
     expect(component.pageCount()).toBe(2);
     expect(component.pagedSchemaRows()).toHaveLength(25);
-    expect(
-      fixture.nativeElement.querySelectorAll('.graph-io__schema tbody tr'),
-    ).toHaveLength(25);
+    expect(fixture.nativeElement.querySelectorAll('.graph-io__schema tbody tr')).toHaveLength(25);
 
     component.nextPage();
     fixture.detectChanges();
     expect(component.firstRowIndex()).toBe(26);
-    expect(
-      fixture.nativeElement.querySelectorAll('.graph-io__schema tbody tr'),
-    ).toHaveLength(6);
+    expect(fixture.nativeElement.querySelectorAll('.graph-io__schema tbody tr')).toHaveLength(6);
   });
 });
 

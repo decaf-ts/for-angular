@@ -9,11 +9,11 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { pk } from '@decaf-ts/core';
 import { OperationKeys } from '@decaf-ts/db-decorators';
 import { Model, model, type ModelArg, required } from '@decaf-ts/decorator-validation';
-import { uihandlers, uielement, uilistmodel, uilistprop, uimodel } from '@decaf-ts/ui-decorators';
+import { uielement, uihandlers, uilistmodel, uilistprop, uimodel } from '@decaf-ts/ui-decorators';
 import { TranslateModule } from '@ngx-translate/core';
+import { provideTestEngine, registerProductionRendererComponents } from '../../../tests/TestEngine';
 import { DcfListComponent } from '../../components/list/list.component';
 import { DcfPageComponent } from '../../components/page/page.component';
-import { provideTestEngine, registerProductionRendererComponents } from '../../../tests/TestEngine';
 import { provideDecafRoutes } from '../../shared/providers';
 import type { IDcfUiRouteConfig } from '../interfaces';
 

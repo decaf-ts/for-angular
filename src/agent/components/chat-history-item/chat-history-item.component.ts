@@ -1,8 +1,29 @@
 import { CommonModule, DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, input, model, output, signal, untracked } from '@angular/core';
-import { AngularEngineKeys, DcfButtonComponent, DcfIconComponent, DcfSpinnerComponent, DcfTranslatePipe, Dynamic, generateRandomValue, NgxMediaService } from '@decaf-ts/for-angular';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  computed,
+  effect,
+  inject,
+  input,
+  model,
+  output,
+  signal,
+  untracked,
+} from '@angular/core';
+import {
+  AngularEngineKeys,
+  DcfButtonComponent,
+  DcfIconComponent,
+  DcfSpinnerComponent,
+  DcfTranslatePipe,
+  Dynamic,
+  generateRandomValue,
+  NgxMediaService,
+} from '@decaf-ts/for-angular';
 import type { IDecafComponent } from '@decaf-ts/for-angular';
-import { DcfChatIconComponent } from "../chat-icon/chat-icon.component";
+import { DcfChatIconComponent } from '../chat-icon/chat-icon.component';
 import type { AgentChatHistoryEntry, AgentChatHistoryVisibility } from '../../types';
 import { chatHistoryItemTheme } from './theme';
 import type { IChatHistoryItemTheme } from './theme';
@@ -12,7 +33,15 @@ import type { IChatHistoryItemTheme } from './theme';
 @Component({
   selector: 'ngx-decaf-chat-history-item',
   standalone: true,
-  imports: [CommonModule, DcfChatIconComponent, DatePipe, DcfButtonComponent, DcfIconComponent, DcfSpinnerComponent, DcfTranslatePipe],
+  imports: [
+    CommonModule,
+    DcfChatIconComponent,
+    DatePipe,
+    DcfButtonComponent,
+    DcfIconComponent,
+    DcfSpinnerComponent,
+    DcfTranslatePipe,
+  ],
   templateUrl: './chat-history-item.component.html',
   styleUrl: './chat-history-item.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -50,7 +79,10 @@ export class DcfChatHistoryItemComponent implements IDecafComponent {
     });
   }
   handleOpen(): void {
-    if (this.confirming()) { this.setConfirming(false); return; }
+    if (this.confirming()) {
+      this.setConfirming(false);
+      return;
+    }
     this.open.emit(this.entry());
   }
   handleDelete(): void {
@@ -67,7 +99,9 @@ export class DcfChatHistoryItemComponent implements IDecafComponent {
     this.setConfirming(false);
     this.delete.emit(this.entry());
   }
-  handleCancel(): void { this.setConfirming(false); }
+  handleCancel(): void {
+    this.setConfirming(false);
+  }
   private setConfirming(value: boolean): void {
     if (this.confirming() === value) return;
     this.confirming.set(value);

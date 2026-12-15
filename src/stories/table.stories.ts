@@ -141,38 +141,43 @@ const STATUS_FILTER_OPTIONS: SelectOption[] = [
 const meta: Meta<DcfTableComponent> = {
   title: 'Components/Table',
   component: DcfTableComponent,
-  ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
-    args: {
-      customSource: true,
-      data: [
-        { id: '1', name: 'Ada Lovelace', status: 'Active' },
-        { id: '2', name: 'Grace Hopper', status: 'Active' },
-      ],
-      mapper: {
-        id: { sequence: 0 },
-        name: { sequence: 1 },
-        status: { sequence: 2 },
+  ...getStoryMeta(
+    [DcfThemeToggleButtonComponent],
+    [],
+    {
+      args: {
+        customSource: true,
+        data: [
+          { id: '1', name: 'Ada Lovelace', status: 'Active' },
+          { id: '2', name: 'Grace Hopper', status: 'Active' },
+        ],
+        mapper: {
+          id: { sequence: 0 },
+          name: { sequence: 1 },
+          status: { sequence: 2 },
+        },
+        pk: 'id',
+        operations: [],
+        showSearchbar: true,
       },
-      pk: 'id',
-      operations: [],
-      showSearchbar: true,
+      argTypes: {
+        type: {
+          control: 'select',
+          options: Object.values(ListComponentsTypes),
+          description: 'Paging mode: paginated pager or infinite scroll',
+        },
+        allowOperations: {
+          control: 'boolean',
+          description: 'Whether the row actions column renders at all',
+        },
+        maxContentLength: {
+          control: 'number',
+          description: 'Cell display truncation length; tooltip carries the full text',
+        },
+      },
     },
-    argTypes: {
-      type: {
-        control: 'select',
-        options: Object.values(ListComponentsTypes),
-        description: 'Paging mode: paginated pager or infinite scroll',
-      },
-      allowOperations: {
-        control: 'boolean',
-        description: 'Whether the row actions column renders at all',
-      },
-      maxContentLength: {
-        control: 'number',
-        description: 'Cell display truncation length; tooltip carries the full text',
-      },
-    },
-  }, 'page'),
+    'page'
+  ),
 };
 
 export default meta;

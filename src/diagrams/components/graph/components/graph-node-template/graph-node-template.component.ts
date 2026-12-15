@@ -1,4 +1,14 @@
-import { Component, EnvironmentInjector, inject, input, computed, ElementRef, AfterViewInit, OnDestroy, NgZone } from '@angular/core';
+import {
+  Component,
+  EnvironmentInjector,
+  inject,
+  input,
+  computed,
+  ElementRef,
+  AfterViewInit,
+  OnDestroy,
+  NgZone,
+} from '@angular/core';
 import { ModalController } from '@ionic/angular';
 import {
   NgDiagramBaseNodeTemplateComponent,
@@ -24,11 +34,7 @@ import type {
 } from '@decaf-ts/as-graph/shared';
 import type { SwitchNodeMetadata, SwitchCase, NodeMetadataChange } from '@decaf-ts/as-graph/shared';
 import { GraphDemoNodeData, type GraphCanvasPortDefinition } from '../../types';
-import {
-  graphConnectionPortSideOf,
-  graphPortZoneOf,
-  type GraphPortZone,
-} from '../../port-zones';
+import { graphConnectionPortSideOf, graphPortZoneOf, type GraphPortZone } from '../../port-zones';
 import { graphExecutionState } from '../../execution/GraphExecutionStateService';
 import { graphInspection } from '../../execution/GraphInspectionStore';
 import { GraphWorkflowDocumentStore } from '../../document/GraphWorkflowDocumentStore';
@@ -36,14 +42,17 @@ import type { GraphDocumentCommand } from '../../document/GraphDocumentCommands'
 import { graphNodeAddCommandOf } from '../../document/GraphDiagramMutationTranslator';
 import { GraphNodeCatalogService } from '../../catalog/GraphNodeCatalogService';
 import type { GraphNodeCatalogFailure } from '../../catalog/GraphNodeCatalogStore';
-import {
-  GRAPH_DYNAMIC_GHOST_HANDLE,
-  graphRepeatGhostPortOf,
-} from '../../catalog/GraphNodeResolution';
+import { GRAPH_DYNAMIC_GHOST_HANDLE, graphRepeatGhostPortOf } from '../../catalog/GraphNodeResolution';
 import { graphSelection } from '../../execution/GraphSelectionStore';
 import { graphValidity } from '../../validation/GraphWorkflowValidityStore';
-import { GraphNodeEditModalComponent, type GraphNodeEditResult } from '../graph-node-edit-modal/graph-node-edit-modal.component';
-import { GraphSwitchEditModalComponent, type GraphSwitchEditResult } from '../graph-switch-edit-modal/graph-switch-edit-modal.component';
+import {
+  GraphNodeEditModalComponent,
+  type GraphNodeEditResult,
+} from '../graph-node-edit-modal/graph-node-edit-modal.component';
+import {
+  GraphSwitchEditModalComponent,
+  type GraphSwitchEditResult,
+} from '../graph-switch-edit-modal/graph-switch-edit-modal.component';
 import { GraphTranslateService } from '../../i18n/graph-translate.service';
 import { graphNodeStatusPillOf } from './graph-node-status';
 
@@ -68,8 +77,6 @@ export function graphIconImageSrcOf(icon: GraphIconReference | undefined): strin
   }
   return null;
 }
-
-
 
 /**
  * Degraded-mode feedback for the node CRUD modal (G3-28): backend-down silently
@@ -224,9 +231,7 @@ export function graphConnectionZoneGroupsOf(ports: GraphPortDefinition[]): Graph
   }
   const ordered = [...groups.values()];
   for (const group of ordered) {
-    group.ports.sort(
-      (left, right) => (graphPortZoneOf(left)?.order ?? 0) - (graphPortZoneOf(right)?.order ?? 0)
-    );
+    group.ports.sort((left, right) => (graphPortZoneOf(left)?.order ?? 0) - (graphPortZoneOf(right)?.order ?? 0));
   }
   return ordered.sort((left, right) => (left.zoned === right.zoned ? 0 : left.zoned ? -1 : 1));
 }
@@ -367,7 +372,6 @@ function switchParameterBlockOf(meta: SwitchNodeMetadata): Record<string, GraphJ
     } as unknown as GraphJsonValue,
   } as Record<string, GraphJsonValue>;
 }
-
 
 function graphSwitchManifestPortOf(port: GraphPortManifest): GraphPortDefinition {
   return {
@@ -522,7 +526,10 @@ export class GraphNodeTemplateComponent implements NgDiagramNodeTemplate<GraphDe
     }
 
     const portEls = nodeEl.querySelectorAll('[data-port-id]');
-    const portUpdates: { portId: string; portChanges: { position: { x: number; y: number }; size: { width: number; height: number } } }[] = [];
+    const portUpdates: {
+      portId: string;
+      portChanges: { position: { x: number; y: number }; size: { width: number; height: number } };
+    }[] = [];
     portEls.forEach((el) => {
       const portId = el.getAttribute('data-port-id');
       if (!portId) return;
@@ -538,7 +545,11 @@ export class GraphNodeTemplateComponent implements NgDiagramNodeTemplate<GraphDe
     });
     if (portUpdates.length === 0) return;
 
-    const ds = this.diagramService as unknown as { flowCoreProvider?: { provide: () => { updater: { applyPortChanges: (nodeId: string, updates: typeof portUpdates) => void } } } };
+    const ds = this.diagramService as unknown as {
+      flowCoreProvider?: {
+        provide: () => { updater: { applyPortChanges: (nodeId: string, updates: typeof portUpdates) => void } };
+      };
+    };
     const flowCore = ds.flowCoreProvider?.provide();
     if (!flowCore) return;
     flowCore.updater.applyPortChanges(id, portUpdates);
@@ -629,10 +640,7 @@ export class GraphNodeTemplateComponent implements NgDiagramNodeTemplate<GraphDe
    */
   readonly nodeAccessibleLabel = computed(() => {
     const title = this.node().data.title;
-    return this.i18n.key(
-      'graph.editor.node.open',
-      `${title}: open node (press Enter)`
-    );
+    return this.i18n.key('graph.editor.node.open', `${title}: open node (press Enter)`);
   });
 
   /**
@@ -714,9 +722,7 @@ export class GraphNodeTemplateComponent implements NgDiagramNodeTemplate<GraphDe
     return modes;
   });
 
-  readonly iconFallback = computed(() =>
-    graphNodeLetterSilhouetteOf(this.node().data.title || this.node().data.kind)
-  );
+  readonly iconFallback = computed(() => graphNodeLetterSilhouetteOf(this.node().data.title || this.node().data.kind));
 
   /** Manifest icon reference (D7/G3-25) rendered per reference type. */
   readonly iconReference = computed<GraphIconReference | undefined>(() => this.node().data.iconReference);
@@ -870,9 +876,7 @@ export class GraphNodeTemplateComponent implements NgDiagramNodeTemplate<GraphDe
     const nodeInstance = this.documentStore?.document()?.nodes.find((candidate) => candidate.id === nodeId) ?? null;
 
     if (isSwitch) {
-      const inputProps = data.ports
-        .filter((p) => p.direction === PortDirection.INPUT)
-        .map((p) => p.property);
+      const inputProps = data.ports.filter((p) => p.direction === PortDirection.INPUT).map((p) => p.property);
       const initialSwitchMeta: SwitchNodeMetadata = data.switchMetadata ?? { cases: [], defaultPort: 'default' };
 
       const modal = await this.modalCtrl.create({
@@ -903,10 +907,7 @@ export class GraphNodeTemplateComponent implements NgDiagramNodeTemplate<GraphDe
 
     const catalogStatus = this.catalog.status();
     const catalogFailure = this.catalog.failure();
-    const { degraded, reason: degradedReason } = graphNodeCatalogDegradedNoticeOf(
-      catalogStatus,
-      catalogFailure
-    );
+    const { degraded, reason: degradedReason } = graphNodeCatalogDegradedNoticeOf(catalogStatus, catalogFailure);
 
     const modal = await this.modalCtrl.create({
       component: GraphNodeEditModalComponent,
@@ -943,9 +944,7 @@ export class GraphNodeTemplateComponent implements NgDiagramNodeTemplate<GraphDe
         inputBindings: result.inputBindings,
         parameters: result.parameters,
         ...(result.disabled !== undefined ? { disabled: result.disabled } : {}),
-        ...(result.metadata && Object.keys(result.metadata).length
-          ? { metadata: result.metadata }
-          : {}),
+        ...(result.metadata && Object.keys(result.metadata).length ? { metadata: result.metadata } : {}),
       });
     } catch (error) {
       // The document store can be uninitialized in consumed-widget contexts;
@@ -1054,12 +1053,16 @@ export class GraphNodeTemplateComponent implements NgDiagramNodeTemplate<GraphDe
     const switchSize = switchNode.size ?? { width: 120, height: 140 };
     const reader = this.catalog.reader();
 
-    const nodeCommand = graphNodeAddCommandOf(document, {
-      id: `default-handler-${Date.now()}`,
-      kind: 'core.flow.log',
-      label: 'No match (default)',
-      position: { x: switchPos.x + switchSize.width + 150, y: switchPos.y },
-    }, reader);
+    const nodeCommand = graphNodeAddCommandOf(
+      document,
+      {
+        id: `default-handler-${Date.now()}`,
+        kind: 'core.flow.log',
+        label: 'No match (default)',
+        position: { x: switchPos.x + switchSize.width + 150, y: switchPos.y },
+      },
+      reader
+    );
 
     if (nodeCommand.type !== 'node.add') return;
 

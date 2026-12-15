@@ -150,9 +150,7 @@ for (const viewport of VIEWPORTS) {
     test.use({ viewport });
 
     // SKIP(port-map e2e): our /features/graph page differs from the upstream graph editor (DOM, palette, run button) and the real graph backend :3000 is not available; see port-map e2e skips.
-    test.skip('lowered bar stays in viewport and raised controls paint above the inspector dock', async ({
-      page,
-    }) => {
+    test.skip('lowered bar stays in viewport and raised controls paint above the inspector dock', async ({ page }) => {
       test.setTimeout(180_000);
       await gotoWorkflow(page);
 
@@ -197,9 +195,7 @@ for (const viewport of VIEWPORTS) {
         const filter = filters.nth(i);
         const label = (await filter.innerText()).trim();
         await filter.click();
-        await expect(filter, `clicked filter ${label} becomes active`).toHaveClass(
-          /graph-logs__filter--active/
-        );
+        await expect(filter, `clicked filter ${label} becomes active`).toHaveClass(/graph-logs__filter--active/);
         await expect
           .poll(() => page.locator(`${FILTERS}.graph-logs__filter--active`).count(), {
             message: `exactly one active filter after clicking ${label}`,
@@ -219,9 +215,7 @@ for (const viewport of VIEWPORTS) {
       });
       await expect(handle, 'dismiss restores the lowered handle').toBeVisible({ timeout: 15_000 });
       const restored = await viewportBox(handle);
-      expect(restored.bottom, 'restored handle stays inside the viewport').toBeLessThanOrEqual(
-        restored.viewportHeight
-      );
+      expect(restored.bottom, 'restored handle stays inside the viewport').toBeLessThanOrEqual(restored.viewportHeight);
     });
   });
 }

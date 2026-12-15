@@ -84,9 +84,9 @@ import type { AgentProfileRequest, AgentProfileView } from '../api/types';
             ></textarea>
           </label>
           <div class="harness-agent-editor__vars">
-            <span class="harness-agent-editor__var">{{ "{{project}}" }}</span>
-            <span class="harness-agent-editor__var">{{ "{{workspace}}" }}</span>
-            <span class="harness-agent-editor__var">{{ "{{task}}" }}</span>
+            <span class="harness-agent-editor__var">{{ '{{project}}' }}</span>
+            <span class="harness-agent-editor__var">{{ '{{workspace}}' }}</span>
+            <span class="harness-agent-editor__var">{{ '{{task}}' }}</span>
           </div>
         </section>
 

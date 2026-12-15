@@ -1,18 +1,7 @@
-import {
-  Component,
-  computed,
-  effect,
-  input,
-  output,
-  signal,
-} from "@angular/core";
-import { AgentTranslateFallbackPipe } from "@decaf-ts/for-angular/agent";
-import type { AtFileCandidate, AtFileEntry } from "../../types.js";
-import {
-  MAX_CANDIDATES,
-  candidateRows,
-  rankEntries,
-} from "../../utils.js";
+import { Component, computed, effect, input, output, signal } from '@angular/core';
+import { AgentTranslateFallbackPipe } from '@decaf-ts/for-angular/agent';
+import type { AtFileCandidate, AtFileEntry } from '../../types.js';
+import { MAX_CANDIDATES, candidateRows, rankEntries } from '../../utils.js';
 
 let pickerSequence = 0;
 
@@ -38,9 +27,9 @@ let pickerSequence = 0;
  * ```
  */
 @Component({
-  selector: "ngx-decaf-at-file-picker",
-  templateUrl: "./at-file-picker.component.html",
-  styleUrls: ["./at-file-picker.component.scss"],
+  selector: 'ngx-decaf-at-file-picker',
+  templateUrl: './at-file-picker.component.html',
+  styleUrls: ['./at-file-picker.component.scss'],
   imports: [AgentTranslateFallbackPipe],
   standalone: true,
 })
@@ -48,7 +37,7 @@ export class AtFilePickerComponent {
   /** Workspace entries to rank and display. */
   readonly files = input<AtFileEntry[]>([]);
   /** Current query typed after `@`; an empty query browses the tree. */
-  readonly query = input<string>("");
+  readonly query = input<string>('');
   /** Whether the index is being loaded. */
   readonly loading = input<boolean>(false);
   /** Whether the index hit the server file cap. */

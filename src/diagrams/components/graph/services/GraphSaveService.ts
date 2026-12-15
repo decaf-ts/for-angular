@@ -1,10 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { InternalError } from '@decaf-ts/db-decorators';
 import { GRAPH_BACKEND_URL } from '../execution/GraphExecutionService';
-import type {
-  GraphWorkflowDocument,
-  GraphWorkflowSnapshot,
-} from '@decaf-ts/as-graph/shared';
+import type { GraphWorkflowDocument, GraphWorkflowSnapshot } from '@decaf-ts/as-graph/shared';
 
 /** Result of a workflow save: persisted identity and timestamp. */
 export interface GraphSaveResult {
@@ -33,27 +30,19 @@ export class GraphSaveService {
    * /graph/workflows/:workflowId`) — DECAF-50 §4.10/§4.11; the document field
    * only; legacy wrapper snapshots are rejected.
    */
-  async saveDocument(
-    workflowId: string,
-    snapshot: GraphWorkflowSnapshot,
-  ): Promise<GraphDocumentSaveResult> {
+  async saveDocument(workflowId: string, snapshot: GraphWorkflowSnapshot): Promise<GraphDocumentSaveResult> {
     this.saving.set(true);
     try {
-      const response = await fetch(
-        `${this.baseUrl}/graph/workflows/${encodeURIComponent(workflowId)}`,
-        {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(snapshot),
-          credentials: 'include',
-          signal: AbortSignal.timeout(10_000),
-        },
-      );
+      const response = await fetch(`${this.baseUrl}/graph/workflows/${encodeURIComponent(workflowId)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(snapshot),
+        credentials: 'include',
+        signal: AbortSignal.timeout(10_000),
+      });
       if (!response.ok) {
         const text = await response.text().catch(() => response.statusText);
-        throw new InternalError(
-          `Graph canonical save failed: ${response.status} ${text}`
-        );
+        throw new InternalError(`Graph canonical save failed: ${response.status} ${text}`);
       }
       return (await response.json()) as GraphDocumentSaveResult;
     } finally {
@@ -71,23 +60,16 @@ export class GraphSaveService {
    * backend fetch, so an unreachable backend cannot hold the browser's network
    * idle state open forever.
    */
-  async loadDocument(
-    workflowId: string,
-  ): Promise<GraphWorkflowSnapshot | null> {
-    const response = await fetch(
-      `${this.baseUrl}/graph/workflows/${encodeURIComponent(workflowId)}`,
-      {
-        method: 'GET',
-        credentials: 'include',
-        signal: AbortSignal.timeout(10_000),
-      },
-    );
+  async loadDocument(workflowId: string): Promise<GraphWorkflowSnapshot | null> {
+    const response = await fetch(`${this.baseUrl}/graph/workflows/${encodeURIComponent(workflowId)}`, {
+      method: 'GET',
+      credentials: 'include',
+      signal: AbortSignal.timeout(10_000),
+    });
     if (response.status === 404) return null;
     if (!response.ok) {
       const text = await response.text().catch(() => response.statusText);
-      throw new InternalError(
-        `Graph canonical load failed: ${response.status} ${text}`
-      );
+      throw new InternalError(`Graph canonical load failed: ${response.status} ${text}`);
     }
     return (await response.json()) as GraphWorkflowSnapshot;
   }

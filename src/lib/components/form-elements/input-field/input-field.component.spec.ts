@@ -24,34 +24,31 @@ describe('DcfInputFieldComponent', () => {
 
   it('creates', () => expect(component).toBeTruthy());
 
-  it.each([false, true])(
-    'combines description IDs and the error ID without duplicates (form group: %s)',
-    (form) => {
-      if (form) fixture.componentRef.setInput('formGroup', new FormGroup({ email: new FormControl('') }));
-      // the error id must be rendered, not just referenced: a required touched control carries it
-      const ctrl = new FormControl('', { validators: Validators.required });
-      ctrl.markAsTouched();
-      fixture.componentRef.setInput('formControl', ctrl);
-      fixture.detectChanges();
-      const nativeInput = fixture.nativeElement.querySelector('input') as HTMLInputElement;
-      // the required touched control already renders its own error id
-      expect(nativeInput.getAttribute('aria-describedby')).toBe(component.errorDomId());
-      fixture.componentRef.setInput('ariaDescribedBy', `help  ${component.helperDomId()} help`);
-      fixture.detectChanges();
-      expect(nativeInput.getAttribute('aria-describedby')).toBe(
-        `help ${component.errorDomId()} ${component.helperDomId()}`
-      );
-      fixture.componentRef.setInput('ariaDescribedBy', 'help other');
-      fixture.detectChanges();
-      expect(nativeInput.getAttribute('aria-describedby')).toBe(`help other ${component.errorDomId()}`);
-      fixture.componentRef.setInput('ariaDescribedBy', undefined);
-      fixture.detectChanges();
-      expect(nativeInput.getAttribute('aria-describedby')).toBe(component.errorDomId());
-      fixture.componentRef.setInput('error', false);
-      fixture.detectChanges();
-      expect(nativeInput.hasAttribute('aria-describedby')).toBe(false);
-    }
-  );
+  it.each([false, true])('combines description IDs and the error ID without duplicates (form group: %s)', (form) => {
+    if (form) fixture.componentRef.setInput('formGroup', new FormGroup({ email: new FormControl('') }));
+    // the error id must be rendered, not just referenced: a required touched control carries it
+    const ctrl = new FormControl('', { validators: Validators.required });
+    ctrl.markAsTouched();
+    fixture.componentRef.setInput('formControl', ctrl);
+    fixture.detectChanges();
+    const nativeInput = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+    // the required touched control already renders its own error id
+    expect(nativeInput.getAttribute('aria-describedby')).toBe(component.errorDomId());
+    fixture.componentRef.setInput('ariaDescribedBy', `help  ${component.helperDomId()} help`);
+    fixture.detectChanges();
+    expect(nativeInput.getAttribute('aria-describedby')).toBe(
+      `help ${component.errorDomId()} ${component.helperDomId()}`
+    );
+    fixture.componentRef.setInput('ariaDescribedBy', 'help other');
+    fixture.detectChanges();
+    expect(nativeInput.getAttribute('aria-describedby')).toBe(`help other ${component.errorDomId()}`);
+    fixture.componentRef.setInput('ariaDescribedBy', undefined);
+    fixture.detectChanges();
+    expect(nativeInput.getAttribute('aria-describedby')).toBe(component.errorDomId());
+    fixture.componentRef.setInput('error', false);
+    fixture.detectChanges();
+    expect(nativeInput.hasAttribute('aria-describedby')).toBe(false);
+  });
 
   it('standalone in error renders one shared field error and keeps the helper visible', () => {
     const ctrl = new FormControl('', { validators: Validators.required });
@@ -125,15 +122,12 @@ describe('DcfInputFieldComponent', () => {
     expect(component.errorDomId()).toBe('email-host-error');
   });
 
-  it.each([false, true])(
-    'renders the same single input template in both branches (form group: %s)',
-    (form) => {
-      if (form) fixture.componentRef.setInput('formGroup', new FormGroup({ email: new FormControl('') }));
-      fixture.detectChanges();
-      const root = fixture.nativeElement as HTMLElement;
-      expect(root.querySelectorAll('input'), 'exactly one input element').toHaveLength(1);
-    }
-  );
+  it.each([false, true])('renders the same single input template in both branches (form group: %s)', (form) => {
+    if (form) fixture.componentRef.setInput('formGroup', new FormGroup({ email: new FormControl('') }));
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelectorAll('input'), 'exactly one input element').toHaveLength(1);
+  });
 
   it('the form branch drives the group control through the standalone [formControl] directive', () => {
     const group = new FormGroup({ email: new FormControl('') });

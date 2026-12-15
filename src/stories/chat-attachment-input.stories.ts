@@ -10,9 +10,19 @@ const meta: Meta<DcfChatAttachmentInputComponent> = {
   component: DcfChatAttachmentInputComponent,
   ...getStoryMeta([DcfChatAttachmentInputComponent, DcfThemeToggleButtonComponent], [], {
     args: {
-      accept: ['image/*', 'text/*'], multiple: true, disabled: false, globalPaste: false,
-      maxSize: null, ariaLabel: undefined, uid: 'chat-attachment-input-story', locale: 'en',
-      enableDarkMode: true, className: '', filesSelected: fn(), rejected: fn(), error: fn(),
+      accept: ['image/*', 'text/*'],
+      multiple: true,
+      disabled: false,
+      globalPaste: false,
+      maxSize: null,
+      ariaLabel: undefined,
+      uid: 'chat-attachment-input-story',
+      locale: 'en',
+      enableDarkMode: true,
+      className: '',
+      filesSelected: fn(),
+      rejected: fn(),
+      error: fn(),
     },
   }),
 };
@@ -23,7 +33,7 @@ type Story = StoryObj<DcfChatAttachmentInputComponent>;
 function render(args: Story['args']) {
   return {
     props: args,
-      template: `<ngx-decaf-chat-attachment-input [accept]="accept" [multiple]="multiple" [disabled]="disabled"
+    template: `<ngx-decaf-chat-attachment-input [accept]="accept" [multiple]="multiple" [disabled]="disabled"
       [globalPaste]="globalPaste" [maxSize]="maxSize" [ariaLabel]="ariaLabel" [uid]="uid" [locale]="locale" [(refreshing)]="refreshing"
       [enableDarkMode]="enableDarkMode" [className]="className" (filesSelected)="filesSelected($event)"
       (rejected)="rejected($event)" (error)="error($event)" />`,

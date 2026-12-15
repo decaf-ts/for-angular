@@ -67,7 +67,7 @@ export class GraphAutoSaveService {
       () => void 0,
       (err: unknown) => {
         console.error('[GraphAutoSaveService] flush failed', err);
-      },
+      }
     );
   }
 

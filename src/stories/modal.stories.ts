@@ -364,8 +364,8 @@ export const pinModalAwait: Story = {
     props: {
       code: pinAwaitCode,
       launch: (): void =>
-        void presentModalPin({ length: 4, mustConfirmCode: false, showIcon: true }, true, storyInjector).then(
-          (code) => pinAwaitCode.set(code)
+        void presentModalPin({ length: 4, mustConfirmCode: false, showIcon: true }, true, storyInjector).then((code) =>
+          pinAwaitCode.set(code)
         ),
     },
     template: `

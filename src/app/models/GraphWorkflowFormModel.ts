@@ -1,10 +1,4 @@
-import {
-  minlength,
-  model,
-  Model,
-  ModelArg,
-  required,
-} from '@decaf-ts/decorator-validation';
+import { minlength, model, Model, type ModelArg, required } from '@decaf-ts/decorator-validation';
 import { uielement, uimodel } from '@decaf-ts/ui-decorators';
 
 /**

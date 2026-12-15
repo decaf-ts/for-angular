@@ -8,11 +8,11 @@
  * self-contains every model it imports; `Tiers` now resolves from the app constants).
  */
 
-import { BaseModel } from './BaseModel';
-import { min, minlength, model, type ModelArg, option, required, step, type } from '@decaf-ts/decorator-validation';
-import { description } from '@decaf-ts/decoration';
 import { column, pk } from '@decaf-ts/core';
+import { description } from '@decaf-ts/decoration';
+import { min, minlength, model, type ModelArg, option, required, step, type } from '@decaf-ts/decorator-validation';
 import { uielement, uilayoutprop, uilistprop, uimodel } from '@decaf-ts/ui-decorators';
+import { BaseModel } from './BaseModel';
 
 import { Tiers } from './constants';
 

@@ -1621,8 +1621,7 @@ export class NgxRenderingEngine extends RenderingEngine<AngularFieldDefinition, 
       const handlers = (NgxRenderingEngine.readCurrent(source, 'handlers') ?? {}) as KeyValue;
       // The raw output key is tried first; the change output also accepts the
       // ComponentEventNames.Change spelling, and other outputs never fall back to it.
-      const candidates =
-        emittedKey === 'changeEvent' ? [emittedKey, ComponentEventNames.Change] : [emittedKey];
+      const candidates = emittedKey === 'changeEvent' ? [emittedKey, ComponentEventNames.Change] : [emittedKey];
       for (const candidate of candidates) {
         if (isSubmitKey(candidate)) continue;
         const callback = events[candidate] ?? handlers[candidate];

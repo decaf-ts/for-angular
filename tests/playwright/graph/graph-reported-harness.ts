@@ -194,7 +194,7 @@ function buildChain(target: unknown, record: Recorder, negated: boolean): Report
 async function attachEvidence(
   entries: ReportEntry[],
   stepTitle: string,
-  attach: (name: string, body: string, contentType: string) => Promise<void>,
+  attach: (name: string, body: string, contentType: string) => Promise<void>
 ): Promise<void> {
   const stamped = entries.map((entry) => ({ ...entry, step: stepTitle }));
   const passed = stamped.filter((entry) => entry.status === 'passed').length;
@@ -202,7 +202,7 @@ async function attachEvidence(
   await attach(
     'step-report.json',
     JSON.stringify({ step: stepTitle, passed, failed, assertions: stamped }, null, 2),
-    'application/json',
+    'application/json'
   );
   const lines = [
     `# ${stepTitle}`,
@@ -213,7 +213,7 @@ async function attachEvidence(
       (entry) =>
         `- **${entry.status.toUpperCase()}** \`${entry.label}\` ${entry.matcher}` +
         (entry.expected ? ` — expected: \`${entry.expected}\`` : '') +
-        (entry.error ? `\n  - error: ${entry.error}` : ''),
+        (entry.error ? `\n  - error: ${entry.error}` : '')
     ),
     '',
   ];
@@ -229,7 +229,7 @@ function makeTestType(screenshotOnComplete: boolean) {
       await use(expectReport);
 
       await attachEvidence(entries, testInfo.title, (name, body, contentType) =>
-        testInfo.attach(name, { body, contentType }),
+        testInfo.attach(name, { body, contentType })
       );
 
       if (screenshotOnComplete && !page.isClosed()) {

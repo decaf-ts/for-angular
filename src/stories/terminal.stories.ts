@@ -8,10 +8,7 @@
  * through the surface outputs without any service dependency.
  */
 import type { Meta, StoryObj } from '@storybook/angular-vite';
-import {
-  TerminalSurfaceComponent,
-  type TerminalInteractionSnapshot,
-} from '@decaf-ts/for-angular/terminal';
+import { TerminalSurfaceComponent, type TerminalInteractionSnapshot } from '@decaf-ts/for-angular/terminal';
 import { darkModeTemplate } from './utils/dark-mode';
 import { getStoryMeta } from './utils/story-meta';
 
@@ -53,11 +50,7 @@ const MULTI_SECRET_QUESTION: TerminalInteractionSnapshot = interaction({
         header: 'Test suites',
         question: 'Which suites should run before the merge?',
         multiSelect: true,
-        options: [
-          { label: 'Unit' },
-          { label: 'Integration' },
-          { label: 'End to end' },
-        ],
+        options: [{ label: 'Unit' }, { label: 'Integration' }, { label: 'End to end' }],
       },
       {
         header: 'Credentials',
@@ -73,7 +66,7 @@ const APPROVAL: TerminalInteractionSnapshot = interaction({
   payload: {
     toolName: 'shell.exec',
     toolDescription: 'Run a shell command in the workspace',
-    arguments: { command: 'npm run test:all -- --include=\'**/kanban/**\'', timeout: 600 },
+    arguments: { command: "npm run test:all -- --include='**/kanban/**'", timeout: 600 },
     reason: 'Command execution requires explicit approval',
   },
 });

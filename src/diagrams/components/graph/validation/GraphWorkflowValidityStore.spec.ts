@@ -14,15 +14,9 @@
  *   `validateIfChanged` dedupes an unchanged semantic document.
  */
 import { vi } from 'vitest';
-import {
-  graphValidity,
-  graphWorkflowValidityLabelOf,
-} from './GraphWorkflowValidityStore';
+import { graphValidity, graphWorkflowValidityLabelOf } from './GraphWorkflowValidityStore';
 import { graphRunLog } from '../execution/GraphRunLogStore';
-import type {
-  GraphValidationIssue,
-  GraphWorkflowValidationResult,
-} from './GraphWorkflowValidateClient';
+import type { GraphValidationIssue, GraphWorkflowValidationResult } from './GraphWorkflowValidateClient';
 import type { GraphWorkflowDocument } from '@decaf-ts/as-graph/shared';
 
 /** Minimal literal issue. */

@@ -184,9 +184,7 @@ describe('graphPortVisible — D2 principled visibility rule (G3-05..G3-08)', ()
     });
 
     it('ignores the manifest `hidden` CRUD-form flag on the canvas', () => {
-      expect(
-        visible({ property: 'data', element: undefined, hidden: true } as Partial<PortShape>)
-      ).toBe(true);
+      expect(visible({ property: 'data', element: undefined, hidden: true } as Partial<PortShape>)).toBe(true);
     });
   });
 

@@ -10,7 +10,39 @@ const meta: Meta<DcfChatIconComponent> = {
   component: DcfChatIconComponent,
   ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
     argTypes: {
-      name: { control: 'select', options: ['attachment', 'bot', 'box', 'check', 'chevron-down', 'chevron-up', 'copy', 'download', 'file', 'gps', 'home', 'image', 'info', 'invoice', 'loader', 'menu', 'pencil', 'refresh', 'send', 'sparkles', 'stop', 'trash', 'unchecked', 'upload', 'user', 'vote-down', 'vote-up', 'x'] },
+      name: {
+        control: 'select',
+        options: [
+          'attachment',
+          'bot',
+          'box',
+          'check',
+          'chevron-down',
+          'chevron-up',
+          'copy',
+          'download',
+          'file',
+          'gps',
+          'home',
+          'image',
+          'info',
+          'invoice',
+          'loader',
+          'menu',
+          'pencil',
+          'refresh',
+          'send',
+          'sparkles',
+          'stop',
+          'trash',
+          'unchecked',
+          'upload',
+          'user',
+          'vote-down',
+          'vote-up',
+          'x',
+        ],
+      },
       size: { control: { type: 'range', min: 12, max: 48, step: 2 } },
       strokeWidth: { control: { type: 'range', min: 1, max: 3, step: 0.25 } },
       title: { control: 'text' },
@@ -29,16 +61,20 @@ export const loader: Story = { args: { name: 'loader', size: 28 } };
 export const labelled: Story = { args: { name: 'send', title: 'Send message', size: 24 } };
 export const Glyphs: Story = {
   name: 'Glyphs',
-  render: () => ({ template: `<div class="flex flex-wrap items-center gap-4">${['attachment','bot','box','check','chevron-down','chevron-up','copy','download','file','gps','home','image','info','invoice','loader','menu','pencil','refresh','send','sparkles','stop','trash','unchecked','upload','user','vote-down','vote-up','x'].map((name) => `<ngx-decaf-chat-icon name="${name}" />`).join('')}</div>` }),
+  render: () => ({
+    template: `<div class="flex flex-wrap items-center gap-4">${['attachment', 'bot', 'box', 'check', 'chevron-down', 'chevron-up', 'copy', 'download', 'file', 'gps', 'home', 'image', 'info', 'invoice', 'loader', 'menu', 'pencil', 'refresh', 'send', 'sparkles', 'stop', 'trash', 'unchecked', 'upload', 'user', 'vote-down', 'vote-up', 'x'].map((name) => `<ngx-decaf-chat-icon name="${name}" />`).join('')}</div>`,
+  }),
 };
 export const DarkMode: Story = {
   name: 'Dark mode',
-  decorators: [(Story) => {
-    const root = document.documentElement;
-    root.classList.add('dcf-palette-dark');
-    root.style.colorScheme = 'dark';
-    localStorage.setItem('dcf-color-scheme', 'dark');
-    return Story();
-  }],
+  decorators: [
+    (Story) => {
+      const root = document.documentElement;
+      root.classList.add('dcf-palette-dark');
+      root.style.colorScheme = 'dark';
+      localStorage.setItem('dcf-color-scheme', 'dark');
+      return Story();
+    },
+  ],
   render: () => darkModeTemplate('<ngx-decaf-chat-icon name="bot" [size]="24" />', 'Chat Icon'),
 };

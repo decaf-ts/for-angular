@@ -16,10 +16,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import type { RenderDefinition } from '../../../lib/engine/types';
 import { DcfBadgeComponent } from '../../../lib/components/badge/badge.component';
 import { DcfButtonComponent } from '../../../lib/components/button/button.component';
-import {
-  DcfCardComponent,
-  DcfCardTitleComponent,
-} from '../../../lib/components/card/card.component';
+import { DcfCardComponent, DcfCardTitleComponent } from '../../../lib/components/card/card.component';
 import { DcfContainerComponent } from '../../../lib/components/container/container.component';
 import { DcfCrudFormComponent } from '../../../lib/components/crud-form/crud-form.component';
 import type { CrudFormFieldOptions, ICrudFormButtons, ICrudFormEvent } from '../../../lib/shared/interfaces';

@@ -35,10 +35,7 @@ export class GraphBoundaryNodeTemplateComponent implements NgDiagramNodeTemplate
 
   /** Accessible name for the focusable boundary surface (OD11 keyboard reachability). */
   readonly nodeAccessibleLabel = computed(() =>
-    this.i18n.key(
-      'graph.editor.node.open',
-      `${this.node().data.property}: open boundary (press Enter)`
-    )
+    this.i18n.key('graph.editor.node.open', `${this.node().data.property}: open boundary (press Enter)`)
   );
 
   /**
@@ -87,8 +84,7 @@ export class GraphBoundaryNodeTemplateComponent implements NgDiagramNodeTemplate
    * `value` input port. Port labels are readable on the badge (the D2 rule).
    */
   inputPorts() {
-    return this.node()
-      .data.ports.filter((port) => port.direction === PortDirection.INPUT);
+    return this.node().data.ports.filter((port) => port.direction === PortDirection.INPUT);
   }
 
   outputPorts() {

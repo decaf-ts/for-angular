@@ -6,11 +6,7 @@
  */
 import { Injectable, signal } from '@angular/core';
 import { NotFoundError, ValidationError } from '@decaf-ts/db-decorators';
-import type {
-  GraphJsonValue,
-  GraphNodeInstance,
-  GraphNodeManifest,
-} from '@decaf-ts/as-graph/shared';
+import type { GraphJsonValue, GraphNodeInstance, GraphNodeManifest } from '@decaf-ts/as-graph/shared';
 import { resolveGraphNodeManifest } from './GraphNodeResolution';
 import type { GraphNodeManifestReader } from './GraphNodeCatalogReader';
 import type { GraphResolvedNodeManifest } from '@decaf-ts/as-graph/shared';
@@ -53,11 +49,7 @@ export interface GraphNodeCatalogSource {
     instance: Pick<GraphNodeInstance, 'parameters' | 'metadata'>
   ): Promise<GraphResolvedNodeManifest>;
   /** Invokes a declared node method (P6). Fixtures reject with a Decaf error. */
-  invokeMethod(
-    kind: string,
-    method: string,
-    request: Record<string, GraphJsonValue>
-  ): Promise<GraphJsonValue>;
+  invokeMethod(kind: string, method: string, request: Record<string, GraphJsonValue>): Promise<GraphJsonValue>;
   /**
    * Optional classification of the source's last degraded load (G3-27). A source
    * that degrades gracefully (the composite source falls back to fixtures) reports
@@ -95,9 +87,7 @@ export class GraphNodeCatalogStore implements GraphNodeManifestReader {
         throw new ValidationError('Node catalogue received a manifest without a valid kind.');
       }
       if (kinds.has(manifest.kind)) {
-        throw new ValidationError(
-          `Node catalogue received duplicate manifest kind '${manifest.kind}'.`
-        );
+        throw new ValidationError(`Node catalogue received duplicate manifest kind '${manifest.kind}'.`);
       }
       kinds.add(manifest.kind);
     }
@@ -135,9 +125,7 @@ export class GraphNodeCatalogStore implements GraphNodeManifestReader {
   }
 
   /** Resolves a manifest for a concrete node instance (dynamic ports). */
-  resolve(
-    instance: Pick<GraphNodeInstance, 'kind' | 'parameters' | 'metadata'>
-  ): GraphResolvedNodeManifest {
+  resolve(instance: Pick<GraphNodeInstance, 'kind' | 'parameters' | 'metadata'>): GraphResolvedNodeManifest {
     const manifest = this.manifestMap.get(instance.kind);
     if (!manifest) throw new GraphNodeNotFoundError(instance.kind);
     return resolveGraphNodeManifest(manifest, instance.parameters ?? {}, instance.metadata);

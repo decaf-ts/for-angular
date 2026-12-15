@@ -9,11 +9,7 @@ import {
   inject,
 } from '@angular/core';
 import { IonSelect, IonSelectOption } from '@ionic/angular';
-import type {
-  GraphCredentialReference,
-  GraphJsonValue,
-  GraphParameterDefinition,
-} from '@decaf-ts/as-graph/shared';
+import type { GraphCredentialReference, GraphJsonValue, GraphParameterDefinition } from '@decaf-ts/as-graph/shared';
 import type {
   GraphParameterFormContext,
   GraphParameterRendererContract,
@@ -74,7 +70,7 @@ export class GraphCredentialParameterComponent implements OnChanges, GraphParame
     const value = this.value;
     if (typeof value !== 'object' || value === null || Array.isArray(value)) return '';
     return typeof (value as Record<string, unknown>)['credentialId'] === 'string'
-      ? (value as Record<string, unknown>)['credentialId'] as string
+      ? ((value as Record<string, unknown>)['credentialId'] as string)
       : '';
   }
 

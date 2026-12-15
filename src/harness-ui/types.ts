@@ -50,12 +50,7 @@ export interface HarnessBreadcrumbItem {
  * @typedef {string} HarnessCommandCategory
  * @category HarnessUI
  */
-export type HarnessCommandCategory =
-  | "navigation"
-  | "action"
-  | "plugin"
-  | "settings"
-  | string;
+export type HarnessCommandCategory = 'navigation' | 'action' | 'plugin' | 'settings' | string;
 
 /**
  * @description One command offered by the harness command palette.

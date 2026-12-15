@@ -39,10 +39,7 @@ export function graphWorkflowNodesOf(document: GraphWorkflowDocument): GraphNode
 /**
  * Returns a single node by id, or `undefined` when missing.
  */
-export function graphWorkflowNodeOf(
-  document: GraphWorkflowDocument,
-  nodeId: string
-): GraphNodeInstance | undefined {
+export function graphWorkflowNodeOf(document: GraphWorkflowDocument, nodeId: string): GraphNodeInstance | undefined {
   return document.nodes.find((node) => node.id === nodeId);
 }
 
@@ -56,10 +53,7 @@ export function graphWorkflowEdgesOf(document: GraphWorkflowDocument): GraphEdge
 /**
  * Returns all edges touching the given workflow-boundary or node id.
  */
-export function graphWorkflowEdgesTouchedBy(
-  document: GraphWorkflowDocument,
-  nodeId: string
-): GraphEdgeInstance[] {
+export function graphWorkflowEdgesTouchedBy(document: GraphWorkflowDocument, nodeId: string): GraphEdgeInstance[] {
   return document.edges.filter(
     (edge) =>
       (edge.source.scope === 'node' && edge.source.nodeId === nodeId) ||
@@ -85,9 +79,7 @@ export function graphEndpointPortOf(endpoint: GraphEndpoint, fallback = 'value')
 /**
  * Returns the document viewport (`{ x, y, zoom }` shape of `GraphWorkflowUiState`).
  */
-export function graphWorkflowDocumentViewportOf(
-  document: GraphWorkflowDocument
-): GraphWorkflowViewport {
+export function graphWorkflowDocumentViewportOf(document: GraphWorkflowDocument): GraphWorkflowViewport {
   const viewport = document.ui?.viewport;
   if (
     viewport &&
@@ -131,9 +123,7 @@ export function graphWorkflowDocumentStringify(document: unknown): string {
 function graphSortedJsonKeyOf(key: string, value: unknown): unknown {
   if (value && typeof value === 'object' && !Array.isArray(value)) {
     return Object.fromEntries(
-      Object.entries(value as Record<string, unknown>).sort(([left], [right]) =>
-        left.localeCompare(right)
-      )
+      Object.entries(value as Record<string, unknown>).sort(([left], [right]) => left.localeCompare(right))
     );
   }
   return value;
@@ -142,9 +132,7 @@ function graphSortedJsonKeyOf(key: string, value: unknown): unknown {
 /**
  * Deep clone of the document with the document-level and per-node `ui` blocks stripped.
  */
-export function graphWorkflowDocumentWithoutUi(
-  document: GraphWorkflowDocument
-): GraphWorkflowDocument {
+export function graphWorkflowDocumentWithoutUi(document: GraphWorkflowDocument): GraphWorkflowDocument {
   const cloned = JSON.parse(JSON.stringify(document)) as GraphWorkflowDocument;
   const { ui, ...documentRest } = cloned;
   void ui;
@@ -250,16 +238,12 @@ export function graphNodeManifestPinnableOf(
  * its frozen values even when the live document parameters have since changed.
  * Passes through pin-free documents unchanged (allocation-free path).
  */
-export function graphWorkflowDocumentWithPinnedParameters(
-  document: GraphWorkflowDocument
-): GraphWorkflowDocument {
+export function graphWorkflowDocumentWithPinnedParameters(document: GraphWorkflowDocument): GraphWorkflowDocument {
   if (!document.nodes.some((node) => node.pinned)) return document;
   return {
     ...document,
     nodes: document.nodes.map((node) =>
-      node.pinned
-        ? { ...node, parameters: { ...node.parameters, ...node.pinned.parameters } }
-        : node
+      node.pinned ? { ...node, parameters: { ...node.parameters, ...node.pinned.parameters } } : node
     ),
   };
 }

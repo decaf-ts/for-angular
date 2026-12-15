@@ -110,10 +110,13 @@ describe('DcfBaseDirective', () => {
     it('resolves the host element of the entry whose name signal matches a string target', () => {
       const alpha = element('alpha');
       const beta = element('beta');
-      fixture.componentRef.setInput('session', sessionWith([
-        { instance: named('alpha'), element: alpha },
-        { instance: named('beta'), element: beta },
-      ]));
+      fixture.componentRef.setInput(
+        'session',
+        sessionWith([
+          { instance: named('alpha'), element: alpha },
+          { instance: named('beta'), element: beta },
+        ])
+      );
       expect(component.findElement('beta')).toBe(beta);
       expect(component.findElement('alpha')).toBe(alpha);
     });

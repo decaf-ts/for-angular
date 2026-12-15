@@ -1,16 +1,6 @@
-import {
-  Component,
-  effect,
-  input,
-  output,
-  signal,
-} from "@angular/core";
-import { AgentTranslateFallbackPipe } from "@decaf-ts/for-angular/agent";
-import type {
-  TerminalQuestionAnswer,
-  TerminalQuestionItem,
-  TerminalQuestionResult,
-} from "../../types";
+import { Component, effect, input, output, signal } from '@angular/core';
+import { AgentTranslateFallbackPipe } from '@decaf-ts/for-angular/agent';
+import type { TerminalQuestionAnswer, TerminalQuestionItem, TerminalQuestionResult } from '../../types';
 
 /**
  * @description Form that collects answers for a batch of terminal questions
@@ -32,9 +22,9 @@ import type {
  * ```
  */
 @Component({
-  selector: "ngx-decaf-terminal-question",
-  templateUrl: "./terminal-question.component.html",
-  styleUrls: ["./terminal-question.component.scss"],
+  selector: 'ngx-decaf-terminal-question',
+  templateUrl: './terminal-question.component.html',
+  styleUrls: ['./terminal-question.component.scss'],
   imports: [AgentTranslateFallbackPipe],
   standalone: true,
 })
@@ -62,7 +52,7 @@ export class TerminalQuestionComponent {
     effect(() => {
       const questions = this.questions();
       this.selections.set(questions.map(() => []));
-      this.customs.set(questions.map(() => ""));
+      this.customs.set(questions.map(() => ''));
       this.invalid.set(false);
     });
   }
@@ -82,7 +72,7 @@ export class TerminalQuestionComponent {
    * @returns {string} the current custom text, or an empty string.
    */
   customAt(index: number): string {
-    return this.customs()[index] ?? "";
+    return this.customs()[index] ?? '';
   }
 
   /**
@@ -138,7 +128,7 @@ export class TerminalQuestionComponent {
   setCustom(index: number, value: string): void {
     if (this.disabled()) return;
     const next = this.customs().map((entry) => entry);
-    while (next.length <= index) next.push("");
+    while (next.length <= index) next.push('');
     next[index] = value;
     this.customs.set(next);
     this.invalid.set(false);

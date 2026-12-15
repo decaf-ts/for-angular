@@ -65,8 +65,8 @@ test.describe('Graph node geometry — manifest-authoritative (D1/G3-01..03)', (
     await gotoGraph(page);
 
     for (const node of DEMO_MANIFEST_DISPLAY) {
-      const articleHeight = await getNodeArticle(page, node.id).evaluate(
-        (el) => parseFloat(getComputedStyle(el).height)
+      const articleHeight = await getNodeArticle(page, node.id).evaluate((el) =>
+        parseFloat(getComputedStyle(el).height)
       );
       expect(articleHeight, `${node.id} face height`).toBe(node.height);
     }

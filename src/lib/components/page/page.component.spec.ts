@@ -1,10 +1,10 @@
-import { By } from '@angular/platform-browser';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { pk } from '@decaf-ts/core';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Model, model, type ModelArg, required } from '@decaf-ts/decorator-validation';
 import { uilistmodel, uimodel } from '@decaf-ts/ui-decorators';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { provideTestEngine } from '../../../tests/TestEngine';
 import { DcfRendererComponent } from '../renderer/renderer.component';
 import { DcfPageComponent } from './page.component';

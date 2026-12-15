@@ -1,9 +1,19 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, input, model, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  computed,
+  effect,
+  inject,
+  input,
+  model,
+  untracked,
+} from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AngularEngineKeys, DcfSpinnerComponent, Dynamic, NgxMediaService } from '@decaf-ts/for-angular';
 import type { IDecafComponent } from '@decaf-ts/for-angular';
-import { DcfChatIconComponent } from "../chat-icon/chat-icon.component";
+import { DcfChatIconComponent } from '../chat-icon/chat-icon.component';
 import type { AgentChatAgentStepStatus } from '../../types';
 import { chatAgentStepTheme } from './theme';
 
@@ -32,11 +42,15 @@ export class DcfChatAgentStepComponent implements IDecafComponent {
   readonly locale = model('');
   readonly refreshing = model(false);
   readonly enableDarkMode = input(true);
-  readonly resolvedStatus = computed<AgentChatAgentStepStatus>(() => this.theme.status[this.status()] ? this.status() : 'waiting');
+  readonly resolvedStatus = computed<AgentChatAgentStepStatus>(() =>
+    this.theme.status[this.status()] ? this.status() : 'waiting'
+  );
   readonly hasInput = computed(() => this.stepInput() !== undefined);
   readonly hasOutput = computed(() => this.stepOutput() !== undefined);
   readonly busy = computed(() => this.resolvedStatus() === 'running' || this.resolvedStatus() === 'waiting');
-  readonly elementClass = computed(() => `${this.theme.root} ${this.theme.status[this.resolvedStatus()]} ${this.className()}`.trim());
+  readonly elementClass = computed(() =>
+    `${this.theme.root} ${this.theme.status[this.resolvedStatus()]} ${this.className()}`.trim()
+  );
 
   constructor() {
     effect(() => {
@@ -48,16 +62,23 @@ export class DcfChatAgentStepComponent implements IDecafComponent {
   /** Maps success/failure/approval states to their decorative icon. */
   statusIcon(): string {
     switch (this.resolvedStatus()) {
-      case 'success': return 'check';
-      case 'failed': return 'x';
-      case 'suspended': return 'info';
-      default: return '';
+      case 'success':
+        return 'check';
+      case 'failed':
+        return 'x';
+      case 'suspended':
+        return 'info';
+      default:
+        return '';
     }
   }
 
   /** Serializes a payload for display, falling back to String on cyclic values. */
   stringify(value: unknown): string {
-    try { return JSON.stringify(value, null, 2) ?? String(value); }
-    catch { return String(value); }
+    try {
+      return JSON.stringify(value, null, 2) ?? String(value);
+    } catch {
+      return String(value);
+    }
   }
 }

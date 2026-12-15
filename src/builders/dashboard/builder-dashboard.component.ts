@@ -35,7 +35,20 @@ import { TranslatePipe } from '@ngx-translate/core';
 import type { GridStackNode, GridStackOptions } from 'gridstack';
 import { GridStack } from 'gridstack';
 import type { KeyValue } from '@decaf-ts/for-angular';
-import { DcfFormDirective, DcfTooltipDirective, Dynamic, ActionRoles, getNgxToast, DcfButtonComponent, DcfCheckboxComponent, DcfSelectComponent, DcfIconComponent, DcfLayoutComponent, presentModalConfirm, DcfRendererComponent } from '@decaf-ts/for-angular';
+import {
+  DcfFormDirective,
+  DcfTooltipDirective,
+  Dynamic,
+  ActionRoles,
+  getNgxToast,
+  DcfButtonComponent,
+  DcfCheckboxComponent,
+  DcfSelectComponent,
+  DcfIconComponent,
+  DcfLayoutComponent,
+  presentModalConfirm,
+  DcfRendererComponent,
+} from '@decaf-ts/for-angular';
 import type {
   BuilderDashboardEditButtonPosition,
   BuilderDashboardMode,

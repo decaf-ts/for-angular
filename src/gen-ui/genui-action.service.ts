@@ -1,16 +1,16 @@
-import { HttpClient } from "@angular/common/http";
-import { Injectable, inject, signal } from "@angular/core";
-import { firstValueFrom } from "rxjs";
-import { GENUI_CONFIG } from "./genui.config";
-import type { GenuiActionEvent } from "./render-context";
-import { stripSecretFields } from "./sanitize";
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject, signal } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
+import { GENUI_CONFIG } from './genui.config';
+import type { GenuiActionEvent } from './render-context';
+import { stripSecretFields } from './sanitize';
 
 /**
  * @description Delivery status of a relayed GenUI action
  * @typedef {string} GenuiActionStatus
  * @memberOf module:gen-ui
  */
-export type GenuiActionStatus = "pending" | "sent" | "failed";
+export type GenuiActionStatus = 'pending' | 'sent' | 'failed';
 
 /**
  * @description User-visible audit record for the last relayed action
@@ -52,7 +52,7 @@ export interface GenuiActionProvenance {
  * });
  * ```
  */
-@Injectable({ providedIn: "root" })
+@Injectable({ providedIn: 'root' })
 export class GenuiActionService {
   private readonly http = inject(HttpClient);
   private readonly config = inject(GENUI_CONFIG);
@@ -80,11 +80,11 @@ export class GenuiActionService {
       payload,
       blockId: event.blockId,
       specId: event.specId,
-      status: "pending",
+      status: 'pending',
       at: Date.now(),
     });
     if (!this.config.autoRelay) {
-      this.provenance.update((current) => (current === null ? current : { ...current, status: "sent" }));
+      this.provenance.update((current) => (current === null ? current : { ...current, status: 'sent' }));
       return;
     }
     try {
@@ -95,10 +95,10 @@ export class GenuiActionService {
           payload,
           specId: event.specId,
           blockId: event.blockId,
-        }),
+        })
       );
       this.provenance.update((current) =>
-        current === null ? current : { ...current, status: "sent", at: Date.now() },
+        current === null ? current : { ...current, status: 'sent', at: Date.now() }
       );
     } catch (error: unknown) {
       this.provenance.update((current) =>
@@ -106,10 +106,10 @@ export class GenuiActionService {
           ? current
           : {
               ...current,
-              status: "failed",
+              status: 'failed',
               at: Date.now(),
               error: error instanceof Error ? error.message : String(error),
-            },
+            }
       );
     }
   }

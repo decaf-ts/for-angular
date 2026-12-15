@@ -152,9 +152,7 @@ export class DcfMathInputComponent extends DcfInputFieldComponent implements Aft
     // runtime language switches instead of freezing the bootstrap phrase (L-064 pattern).
     this.ngxTranslate?.onLangChange
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() =>
-        untracked(() => this.syncAttributes(this.placeholder(), this.disabled() || this.readonly()))
-      );
+      .subscribe(() => untracked(() => this.syncAttributes(this.placeholder(), this.disabled() || this.readonly())));
   }
 
   /**

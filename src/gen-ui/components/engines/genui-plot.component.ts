@@ -1,13 +1,13 @@
-import { Component, computed, inject, input } from "@angular/core";
-import { GenuiI18nService } from "../../i18n/genui-i18n";
-import { sampleExpr } from "../../safe-math";
-import type { GenuiNode } from "../../types";
+import { Component, computed, inject, input } from '@angular/core';
+import { GenuiI18nService } from '../../i18n/genui-i18n';
+import { sampleExpr } from '../../safe-math';
+import type { GenuiNode } from '../../types';
 
 interface PlotSeries {
   expr: string;
   label?: string;
   color?: string;
-  kind?: "line" | "area" | "scatter";
+  kind?: 'line' | 'area' | 'scatter';
   params?: { name: string; value: number }[];
 }
 
@@ -19,7 +19,7 @@ interface RenderedSeries {
   points: [number, number][];
 }
 
-const PALETTE = ["#3b5bdb", "#22a06b", "#e8590c", "#9c36b5", "#1f9ed4", "#c2255c"];
+const PALETTE = ['#3b5bdb', '#22a06b', '#e8590c', '#9c36b5', '#1f9ed4', '#c2255c'];
 
 /**
  * @description Renders sampled function plots with {@link sampleExpr}
@@ -29,21 +29,29 @@ const PALETTE = ["#3b5bdb", "#22a06b", "#e8590c", "#9c36b5", "#1f9ed4", "#c2255c
  * @class GenuiPlotComponent
  */
 @Component({
-  selector: "ngx-decaf-genui-plot",
+  selector: 'ngx-decaf-genui-plot',
   template: `
     @if (series().length === 0) {
       <p class="genui-empty">{{ fallback }}</p>
     } @else {
       <figure class="genui-plot">
-        @if (title()) { <figcaption>{{ title() }}</figcaption> }
+        @if (title()) {
+          <figcaption>{{ title() }}</figcaption>
+        }
         <svg viewBox="0 0 100 60" preserveAspectRatio="none" role="img" [attr.aria-label]="title() ?? 'plot'">
           @for (entry of series(); track $index) {
-            @if (entry.kind === "scatter") {
+            @if (entry.kind === 'scatter') {
               @for (point of entry.points; track $index) {
                 <circle [attr.cx]="point[0]" [attr.cy]="point[1]" r="0.7" [attr.fill]="entry.color"></circle>
               }
             } @else {
-              <path [attr.d]="entry.path" fill="none" [attr.stroke]="entry.color" stroke-width="1.2" vector-effect="non-scaling-stroke"></path>
+              <path
+                [attr.d]="entry.path"
+                fill="none"
+                [attr.stroke]="entry.color"
+                stroke-width="1.2"
+                vector-effect="non-scaling-stroke"
+              ></path>
             }
           }
         </svg>
@@ -57,7 +65,11 @@ const PALETTE = ["#3b5bdb", "#22a06b", "#e8590c", "#9c36b5", "#1f9ed4", "#c2255c
   `,
   styles: [
     `
-      .genui-plot svg { width: 100%; height: 220px; overflow: visible; }
+      .genui-plot svg {
+        width: 100%;
+        height: 220px;
+        overflow: visible;
+      }
     `,
   ],
   standalone: true,
@@ -68,7 +80,7 @@ export class GenuiPlotComponent {
   /** @description Plot node with expressions and bounds. */
   readonly node = input.required<GenuiNode>();
   /** @description Localized fallback when no series can be sampled. */
-  readonly fallback = this.i18n.t("plot.failed");
+  readonly fallback = this.i18n.t('plot.failed');
 
   /** @description Plot title, if declared. */
   readonly title = computed(() => (this.node() as unknown as { title?: string }).title);
@@ -101,12 +113,12 @@ export class GenuiPlotComponent {
         58 - ((y - yMin) / span) * 56,
       ]);
       const path = points
-        .map(([x, y], pointIndex) => `${pointIndex === 0 ? "M" : "L"} ${x.toFixed(2)},${y.toFixed(2)}`)
-        .join(" ");
+        .map(([x, y], pointIndex) => `${pointIndex === 0 ? 'M' : 'L'} ${x.toFixed(2)},${y.toFixed(2)}`)
+        .join(' ');
       return {
         label: entry.label ?? entry.expr,
         color: entry.color ?? PALETTE[index % PALETTE.length]!,
-        kind: entry.kind ?? "line",
+        kind: entry.kind ?? 'line',
         path,
         points,
       };

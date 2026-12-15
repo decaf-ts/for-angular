@@ -173,7 +173,11 @@ describe('menu footer', () => {
         provideIonicAngular(),
         provideRouter([
           { path: 'main', component: DummyRouteComponent, menu: { label: 'Main', icon: 'home' } },
-          { path: 'settings', component: DummyRouteComponent, menu: { label: 'Settings', icon: 'settings', footer: true } },
+          {
+            path: 'settings',
+            component: DummyRouteComponent,
+            menu: { label: 'Settings', icon: 'settings', footer: true },
+          },
           {
             path: 'account',
             component: DummyRouteComponent,
@@ -215,9 +219,9 @@ describe('menu footer', () => {
     if (!container) {
       return [];
     }
-    return Array.from(container.querySelectorAll('.dcf-menu-leaf-label, .dcf-menu-dropdown-label, .dcf-menu-separator-label')).map(
-      (el) => (el.textContent ?? '').trim()
-    );
+    return Array.from(
+      container.querySelectorAll('.dcf-menu-leaf-label, .dcf-menu-dropdown-label, .dcf-menu-separator-label')
+    ).map((el) => (el.textContent ?? '').trim());
   }
 
   it('renders flagged items only in the footer', async () => {
@@ -511,7 +515,11 @@ describe('menu footer', () => {
         provideIonicAngular(),
         provideRouter([
           { path: 'main', component: DummyRouteComponent, menu: { label: 'Main', icon: 'home' } },
-          { path: 'settings', component: DummyRouteComponent, menu: { label: 'Settings', icon: 'settings', footer: true } },
+          {
+            path: 'settings',
+            component: DummyRouteComponent,
+            menu: { label: 'Settings', icon: 'settings', footer: true },
+          },
           { path: '**', component: DummyRouteComponent },
         ] as IDcfRouteOptions[]),
         provideDecafMenu(cfg),
@@ -523,7 +531,8 @@ describe('menu footer', () => {
     await shellFixture.whenStable();
     shellFixture.detectChanges();
 
-    const imenu = shellFixture.debugElement.query(By.directive(DcfIMenuComponent)).componentInstance as DcfIMenuComponent;
+    const imenu = shellFixture.debugElement.query(By.directive(DcfIMenuComponent))
+      .componentInstance as DcfIMenuComponent;
     await imenu.refresh();
     shellFixture.detectChanges();
     await shellFixture.whenStable();
@@ -559,7 +568,8 @@ describe('menu footer', () => {
     await shellFixture.whenStable();
     shellFixture.detectChanges();
 
-    const imenu = shellFixture.debugElement.query(By.directive(DcfIMenuComponent)).componentInstance as DcfIMenuComponent;
+    const imenu = shellFixture.debugElement.query(By.directive(DcfIMenuComponent))
+      .componentInstance as DcfIMenuComponent;
     await imenu.refresh();
     shellFixture.detectChanges();
     await shellFixture.whenStable();
@@ -659,10 +669,7 @@ describe('menu footer', () => {
       {
         label: 'MixedGroup',
         separator: true,
-        children: [
-          { label: 'KeepMain', url: '/keep', icon: 'home' },
-          movedLeaf,
-        ],
+        children: [{ label: 'KeepMain', url: '/keep', icon: 'home' }, movedLeaf],
       },
       {
         label: 'EmptySepAfterMove',
@@ -758,7 +765,9 @@ describe('menu footer', () => {
     await menuFixture.whenStable();
 
     const menuAside = menuFixture.nativeElement.querySelector('aside') as HTMLElement;
-    const menuFooterLink = menuFixture.nativeElement.querySelector('.dcf-menu-footer a[href="/settings"]') as HTMLElement;
+    const menuFooterLink = menuFixture.nativeElement.querySelector(
+      '.dcf-menu-footer a[href="/settings"]'
+    ) as HTMLElement;
     const menuFooterLabel = menuFooterLink.querySelector('.dcf-menu-leaf-label') as HTMLElement;
     expect(menuFixture.componentInstance.collapsed()).toBe(true);
     expect(menuAside.className).toContain('group-focus-within:w-[290px]');
@@ -776,7 +785,9 @@ describe('menu footer', () => {
     const ionMenu = imenuFixture.nativeElement.querySelector('ion-menu') as HTMLElement;
     const imenuAside = imenuFixture.nativeElement.querySelector('aside') as HTMLElement;
     const imenuMainLink = imenuFixture.nativeElement.querySelector('nav a[href="/main"]') as HTMLElement;
-    const imenuFooterLink = imenuFixture.nativeElement.querySelector('.dcf-menu-footer a[href="/settings"]') as HTMLElement;
+    const imenuFooterLink = imenuFixture.nativeElement.querySelector(
+      '.dcf-menu-footer a[href="/settings"]'
+    ) as HTMLElement;
     const imenuFooterLabel = imenuFooterLink.querySelector('.dcf-menu-leaf-label') as HTMLElement;
 
     expect(imenuFixture.componentInstance.collapsed()).toBe(true);
@@ -794,16 +805,12 @@ describe('menu footer', () => {
     expect(imenuFooterLabel.classList.contains('hidden')).toBe(false);
 
     // Moving focus to another menu item inside aside keeps it expanded
-    imenuFooterLink.dispatchEvent(
-      new FocusEvent('focusout', { bubbles: true, relatedTarget: imenuMainLink })
-    );
+    imenuFooterLink.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: imenuMainLink }));
     imenuFixture.detectChanges();
     expect(imenuFixture.componentInstance.collapsed()).toBe(false);
 
     // Moving focus outside aside collapses the rail back
-    imenuMainLink.dispatchEvent(
-      new FocusEvent('focusout', { bubbles: true, relatedTarget: document.body })
-    );
+    imenuMainLink.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: document.body }));
     imenuFixture.detectChanges();
     await imenuFixture.whenStable();
     expect(imenuFixture.componentInstance.collapsed()).toBe(true);

@@ -6,11 +6,7 @@ const WORKFLOW_ID = 'text-pipeline-workflow';
 
 const ENGINE_EDGE_COUNT = '$workflow:count->SplitTextCodeNode:data';
 
-function sseEvent(
-  type: string,
-  sequence: number,
-  extra: Record<string, unknown> = {}
-): string {
+function sseEvent(type: string, sequence: number, extra: Record<string, unknown> = {}): string {
   const payload = {
     id: `ev-${sequence}`,
     sequence,
@@ -34,10 +30,48 @@ function fullRunBody(): string {
     sseEvent('workflow.started', 1) +
     sseEvent('node.stateChanged', 2, { nodeId: 'SplitTextCodeNode', payload: { state: 'running' } }) +
     sseEvent('edge.stateChanged', 3, { edgeId: ENGINE_EDGE_COUNT, payload: { state: 'succeeded', value: 1 } }) +
-    sseEvent('graph.run.log', 4, { nodeId: 'SplitTextCodeNode', payload: { level: 'debug', message: 'parsing input text', runId: RUN_ID, workflowId: WORKFLOW_ID, nodeId: 'SplitTextCodeNode', timestamp: '2026-08-20T10:00:00.100Z' } }) +
-    sseEvent('graph.run.log', 5, { nodeId: 'SplitTextCodeNode', payload: { level: 'info', message: 'split complete', runId: RUN_ID, workflowId: WORKFLOW_ID, nodeId: 'SplitTextCodeNode', timestamp: '2026-08-20T10:00:00.200Z' } }) +
-    sseEvent('graph.run.log', 6, { payload: { level: 'warn', message: 'line too long, truncated', runId: RUN_ID, workflowId: WORKFLOW_ID, nodeId: 'GraphForeachLoopNode', timestamp: '2026-08-20T10:00:00.300Z' } }) +
-    sseEvent('graph.run.log', 7, { payload: { level: 'error', message: 'failed to parse input', runId: RUN_ID, workflowId: WORKFLOW_ID, nodeId: 'ResultLogNode', timestamp: '2026-08-20T10:00:00.400Z' } }) +
+    sseEvent('graph.run.log', 4, {
+      nodeId: 'SplitTextCodeNode',
+      payload: {
+        level: 'debug',
+        message: 'parsing input text',
+        runId: RUN_ID,
+        workflowId: WORKFLOW_ID,
+        nodeId: 'SplitTextCodeNode',
+        timestamp: '2026-08-20T10:00:00.100Z',
+      },
+    }) +
+    sseEvent('graph.run.log', 5, {
+      nodeId: 'SplitTextCodeNode',
+      payload: {
+        level: 'info',
+        message: 'split complete',
+        runId: RUN_ID,
+        workflowId: WORKFLOW_ID,
+        nodeId: 'SplitTextCodeNode',
+        timestamp: '2026-08-20T10:00:00.200Z',
+      },
+    }) +
+    sseEvent('graph.run.log', 6, {
+      payload: {
+        level: 'warn',
+        message: 'line too long, truncated',
+        runId: RUN_ID,
+        workflowId: WORKFLOW_ID,
+        nodeId: 'GraphForeachLoopNode',
+        timestamp: '2026-08-20T10:00:00.300Z',
+      },
+    }) +
+    sseEvent('graph.run.log', 7, {
+      payload: {
+        level: 'error',
+        message: 'failed to parse input',
+        runId: RUN_ID,
+        workflowId: WORKFLOW_ID,
+        nodeId: 'ResultLogNode',
+        timestamp: '2026-08-20T10:00:00.400Z',
+      },
+    }) +
     sseEvent('node.stateChanged', 8, { nodeId: 'SplitTextCodeNode', payload: { state: 'succeeded' } }) +
     sseEvent('workflow.completed', 9, { status: 'succeeded' })
   );
@@ -104,10 +138,7 @@ function engineEdgeIdOf(edge: NonNullable<WorkflowDocumentLike['edges']>[number]
   return `${edge.source?.nodeId ?? '$workflow'}:${edge.source?.port}->${edge.target?.nodeId ?? '$workflow'}:${edge.target?.port}`;
 }
 
-async function mockBackend(
-  page: Page,
-  options: MockBackendOptions = {}
-): Promise<RunWireRecorder> {
+async function mockBackend(page: Page, options: MockBackendOptions = {}): Promise<RunWireRecorder> {
   const recorder: RunWireRecorder = { runCreateBodies: [], eventStreamUrls: [] };
   const eventsUrl = options.eventsUrl ?? CANONICAL_EVENTS_URL;
   await page.route('**/graph/results/__health__', (route) => route.fulfill({ status: 404, body: '' }));
@@ -133,7 +164,12 @@ async function mockBackend(
   });
   await page.route(`**${eventsUrl}*`, (route) => {
     recorder.eventStreamUrls.push(route.request().url());
-    return route.fulfill({ status: 200, contentType: 'text/event-stream', headers: { 'Cache-Control': 'no-cache' }, body: options.body ?? fullRunBody() });
+    return route.fulfill({
+      status: 200,
+      contentType: 'text/event-stream',
+      headers: { 'Cache-Control': 'no-cache' },
+      body: options.body ?? fullRunBody(),
+    });
   });
   await page.route(`**/graph/runs/${RUN_ID}`, (route) =>
     route.fulfill({
@@ -234,7 +270,9 @@ test.describe('graph run console & node I/O (DECAF-48)', () => {
   });
 
   // SKIP(port-map e2e): our /features/graph page differs from the upstream graph editor (DOM, palette, run button) and the real graph backend :3000 is not available; see port-map e2e skips.
-  test.skip('applies run visual state to nodes and edges (running green, blocked neighbours, succeeded edge)', async ({ page }) => {
+  test.skip('applies run visual state to nodes and edges (running green, blocked neighbours, succeeded edge)', async ({
+    page,
+  }) => {
     await mockBackend(page, { body: visualStateBody() });
     await gotoGraph(page);
     await startRun(page);
@@ -270,9 +308,7 @@ test.describe('graph run console & node I/O (DECAF-48)', () => {
     // engine plan edges on this canvas and the workflow-output boundary edge is
     // excluded from the blocked seed.) Poll so the settled post-event state is
     // asserted instead of the transient pre-SSE count.
-    await expect
-      .poll(() => page.locator('ng-diagram-base-edge.graph-edge--blocked').count())
-      .toBe(3);
+    await expect.poll(() => page.locator('ng-diagram-base-edge.graph-edge--blocked').count()).toBe(3);
   });
 
   // SKIP(port-map e2e): our /features/graph page differs from the upstream graph editor (DOM, palette, run button) and the real graph backend :3000 is not available; see port-map e2e skips.
@@ -290,10 +326,7 @@ test.describe('graph run console & node I/O (DECAF-48)', () => {
     const inspection = page.locator('.graph-node-inspection');
     await expect(inspection).toBeVisible();
     await expect(inspection.locator('.graph-node-inspection__identity')).toContainText('Split');
-    await expect(inspection.locator('#node-inspection-tab-output')).toHaveAttribute(
-      'aria-selected',
-      'true'
-    );
+    await expect(inspection.locator('#node-inspection-tab-output')).toHaveAttribute('aria-selected', 'true');
 
     const outputPane = inspection.locator('.graph-node-inspection__output');
     const crudPane = inspection.locator('.graph-node-inspection__pane--crud');
@@ -328,7 +361,9 @@ test.describe('graph run console & node I/O (DECAF-48)', () => {
 
 test.describe('graph run return-to-edit & faded-node interaction (R2-3(9)/(10))', () => {
   // SKIP(port-map e2e): our /features/graph page differs from the upstream graph editor (DOM, palette, run button) and the real graph backend :3000 is not available; see port-map e2e skips.
-  test.skip('R2-3(9) Edit returns to edit mode: the Edit affordance disappears and the canvas unfades', async ({ page }) => {
+  test.skip('R2-3(9) Edit returns to edit mode: the Edit affordance disappears and the canvas unfades', async ({
+    page,
+  }) => {
     await mockBackend(page, { withDocument: true });
     await gotoGraph(page);
     await startRun(page);
@@ -347,7 +382,9 @@ test.describe('graph run return-to-edit & faded-node interaction (R2-3(9)/(10))'
   });
 
   // SKIP(port-map e2e): our /features/graph page differs from the upstream graph editor (DOM, palette, run button) and the real graph backend :3000 is not available; see port-map e2e skips.
-  test.skip('R4-5 a skipped (executed) node gets a green outline without fading and keeps its actions usable', async ({ page }) => {
+  test.skip('R4-5 a skipped (executed) node gets a green outline without fading and keeps its actions usable', async ({
+    page,
+  }) => {
     await mockBackend(page, { body: skippedRunBody() });
     await gotoGraph(page);
     await startRun(page);
@@ -375,9 +412,7 @@ test.describe('graph run return-to-edit & faded-node interaction (R2-3(9)/(10))'
     // The node's own actions remain usable while faded: pin toggles the document.
     await expect(skipped.locator('button.graph-node__btn--pin')).toBeVisible();
     await skipped.locator('button.graph-node__btn--pin').click();
-    await expect(skipped.locator('button.graph-node__btn--pin')).toHaveClass(
-      /graph-node__btn--pinned/,
-    );
+    await expect(skipped.locator('button.graph-node__btn--pin')).toHaveClass(/graph-node__btn--pinned/);
   });
 });
 
@@ -408,7 +443,9 @@ test.describe('canonical run trio wire contract (DECAF-50 §4.19)', () => {
   ];
 
   // SKIP(port-map e2e): our /features/graph page differs from the upstream graph editor (DOM, palette, run button) and the real graph backend :3000 is not available; see port-map e2e skips.
-  test.skip('run action posts the exact editor document and follows the 202 eventsUrl from sequence zero', async ({ page }) => {
+  test.skip('run action posts the exact editor document and follows the 202 eventsUrl from sequence zero', async ({
+    page,
+  }) => {
     // A distinctive eventsUrl proves the flow consumes the created run's
     // reference instead of building the stream URL client-side.
     const wire = await mockBackend(page, { eventsUrl: `/graph/runs/${RUN_ID}/stream` });
@@ -444,7 +481,9 @@ test.describe('canonical run trio wire contract (DECAF-50 §4.19)', () => {
   });
 
   // SKIP(port-map e2e): our /features/graph page differs from the upstream graph editor (DOM, palette, run button) and the real graph backend :3000 is not available; see port-map e2e skips.
-  test.skip('applies every live node/edge event before the terminal event closes the stream (§4.19 step 11)', async ({ page }) => {
+  test.skip('applies every live node/edge event before the terminal event closes the stream (§4.19 step 11)', async ({
+    page,
+  }) => {
     await mockBackend(page);
     await gotoGraph(page);
     await startRun(page);
@@ -467,10 +506,7 @@ test.describe('canonical run trio wire contract (DECAF-50 §4.19)', () => {
     const inspection = page.locator('.graph-node-inspection');
     await expect(inspection).toBeVisible();
     await expect(
-      inspection
-        .locator('.graph-node-inspection__output app-graph-io-viewer')
-        .nth(1)
-        .locator('.graph-io__json')
+      inspection.locator('.graph-node-inspection__output app-graph-io-viewer').nth(1).locator('.graph-io__json')
     ).toContainText('5');
   });
 

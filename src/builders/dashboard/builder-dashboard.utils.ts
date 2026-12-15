@@ -59,14 +59,14 @@ export function gridNodesToPlacements(
       return {
         id,
         tag: known?.tag ?? '',
-      labelKey: known?.labelKey ?? '',
-      col: Number(node.x ?? 0) + 1,
-      row: Number(node.y ?? 0) + 1,
-      cols: Number(node.w ?? 1),
-      rows: Number(node.h ?? 1),
-      config: { ...(known?.config ?? {}) },
-    };
-  });
+        labelKey: known?.labelKey ?? '',
+        col: Number(node.x ?? 0) + 1,
+        row: Number(node.y ?? 0) + 1,
+        cols: Number(node.w ?? 1),
+        rows: Number(node.h ?? 1),
+        config: { ...(known?.config ?? {}) },
+      };
+    });
 }
 
 /**
@@ -82,12 +82,7 @@ export function gridNodesToPlacements(
  * @param {DashPlacement[]} placements - One-based placements.
  * @return {DashDocument} The persistable composition.
  */
-export function serializeDocument(
-  name: string,
-  cols: number,
-  rows: number,
-  placements: DashPlacement[]
-): DashDocument {
+export function serializeDocument(name: string, cols: number, rows: number, placements: DashPlacement[]): DashDocument {
   return {
     name,
     cols,

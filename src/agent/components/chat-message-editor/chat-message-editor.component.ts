@@ -1,7 +1,27 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, input, linkedSignal, model, output, signal, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  computed,
+  effect,
+  inject,
+  input,
+  linkedSignal,
+  model,
+  output,
+  signal,
+  untracked,
+} from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { AngularEngineKeys, DcfButtonComponent, DcfIconComponent, DcfTextAreaComponent, Dynamic, NgxMediaService } from '@decaf-ts/for-angular';
+import {
+  AngularEngineKeys,
+  DcfButtonComponent,
+  DcfIconComponent,
+  DcfTextAreaComponent,
+  Dynamic,
+  NgxMediaService,
+} from '@decaf-ts/for-angular';
 import type { IDecafComponent } from '@decaf-ts/for-angular';
 import { AgentChatService } from '../../services/AgentChatService';
 import type { AgentChatMessageEdit, AgentChatMessageView } from '../../types';
@@ -12,9 +32,11 @@ let editorSequence = 0;
 /** Inline message editor: drafts new text, saves through `AgentChatService.editMessage` when available, and emits the edit payload. Supports Escape to cancel and Ctrl/Cmd+Enter to save. */
 @Dynamic()
 @Component({
-  selector: 'ngx-decaf-chat-message-editor', standalone: true,
+  selector: 'ngx-decaf-chat-message-editor',
+  standalone: true,
   imports: [CommonModule, DcfButtonComponent, DcfIconComponent, DcfTextAreaComponent, TranslatePipe],
-  templateUrl: './chat-message-editor.component.html', styleUrl: './chat-message-editor.component.scss',
+  templateUrl: './chat-message-editor.component.html',
+  styleUrl: './chat-message-editor.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DcfChatMessageEditorComponent implements IDecafComponent {
@@ -24,9 +46,9 @@ export class DcfChatMessageEditorComponent implements IDecafComponent {
   /** Message being edited. */
   readonly message = input<AgentChatMessageView | null>(null);
   /** Explicit message id used when no message object is supplied. */
-  readonly messageId = input<string>("");
+  readonly messageId = input<string>('');
   /** Draft text used when no message object is supplied. */
-  readonly initialText = input<string>("");
+  readonly initialText = input<string>('');
   /** Whether a response is streaming (blocks saving). */
   readonly running = input<boolean>(false);
   /** Whether the textarea receives focus when the editor appears. */
@@ -37,12 +59,14 @@ export class DcfChatMessageEditorComponent implements IDecafComponent {
   /** Emits the id of the message whose edit was cancelled. */
   // eslint-disable-next-line @angular-eslint/no-output-native -- Public event name is already in use.
   readonly cancel = output<string>();
-  readonly className = input(''); readonly uid = input(''); readonly locale = model(''); readonly refreshing = model(false); readonly enableDarkMode = input(true);
+  readonly className = input('');
+  readonly uid = input('');
+  readonly locale = model('');
+  readonly refreshing = model(false);
+  readonly enableDarkMode = input(true);
 
   /** Current draft text. */
-  readonly draft = linkedSignal(
-    () => this.message()?.content ?? this.initialText(),
-  );
+  readonly draft = linkedSignal(() => this.message()?.content ?? this.initialText());
   /** Whether the draft differs from the original text. */
   readonly dirty = signal(false);
   /** Whether a save is in flight. */
@@ -57,17 +81,11 @@ export class DcfChatMessageEditorComponent implements IDecafComponent {
   private readonly service = inject(AgentChatService, { optional: true });
 
   /** Text the message held when editing began. */
-  readonly original = computed(
-    () => this.message()?.content ?? this.initialText(),
-  );
+  readonly original = computed(() => this.message()?.content ?? this.initialText());
   /** Id of the message being edited. */
-  readonly targetId = computed(
-    () => this.message()?.id ?? this.messageId(),
-  );
+  readonly targetId = computed(() => this.message()?.id ?? this.messageId());
   /** Whether the current draft can be saved. */
-  readonly canSave = computed(
-    () => !this.running() && !this.saving() && this.draft().trim().length > 0,
-  );
+  readonly canSave = computed(() => !this.running() && !this.saving() && this.draft().trim().length > 0);
 
   constructor() {
     editorSequence++;
@@ -92,12 +110,12 @@ export class DcfChatMessageEditorComponent implements IDecafComponent {
 
   /** Handles Escape and Ctrl/Cmd+Enter shortcuts. */
   handleKeydown(event: KeyboardEvent): void {
-    if (event.key === "Escape") {
+    if (event.key === 'Escape') {
       event.preventDefault();
       this.handleCancel();
       return;
     }
-    if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+    if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
       event.preventDefault();
       void this.handleSave();
     }

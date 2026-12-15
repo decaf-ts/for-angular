@@ -1,13 +1,13 @@
-import { vi } from 'vitest';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideRouter } from '@angular/router';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { NavController } from '@ionic/angular';
+import { provideRouter } from '@angular/router';
+import { model, Model, type ModelArg, required } from '@decaf-ts/decorator-validation';
 import { DcfRendererComponent } from '@decaf-ts/for-angular';
-import { model, Model, ModelArg, required } from '@decaf-ts/decorator-validation';
 import { uielement, uimodel } from '@decaf-ts/ui-decorators';
+import { NavController } from '@ionic/angular';
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
+import { vi } from 'vitest';
 
 import { DcfDswSettingsDrawerComponent, DswSettingsModel } from './dsw-settings-drawer.component';
 

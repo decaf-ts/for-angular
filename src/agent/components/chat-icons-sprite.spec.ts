@@ -38,19 +38,35 @@ describe('agent chat icons resolve to existing sprite symbols', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslateModule.forRoot()],
-      providers: [provideRouter([]), { provide: NgxMediaService, useValue: { isDarkModeSignal: () => false, toggleClass: () => undefined } }],
+      providers: [
+        provideRouter([]),
+        { provide: NgxMediaService, useValue: { isDarkModeSignal: () => false, toggleClass: () => undefined } },
+      ],
     });
   });
   afterEach(() => TestBed.resetTestingModule());
 
   it('history item shows the robot avatar', () => {
-    const host = mount(DcfChatHistoryItemComponent, { entry: { id: 'c1', title: 'T', preview: 'p', updatedAt: '2026-10-25T10:30:00.000Z', messageCount: 1, visibility: 'private' } }).nativeElement;
+    const host = mount(DcfChatHistoryItemComponent, {
+      entry: {
+        id: 'c1',
+        title: 'T',
+        preview: 'p',
+        updatedAt: '2026-10-25T10:30:00.000Z',
+        messageCount: 1,
+        visibility: 'private',
+      },
+    }).nativeElement;
     expect(symbols(host)).toContain('tabler-robot');
   });
 
   it('nested agent shows the robot avatar and the info status', () => {
-    expect(symbols(mount(DcfChatNestedAgentComponent, { status: 'success' }).nativeElement)).toEqual(expect.arrayContaining(['tabler-robot', 'tabler-check']));
-    expect(symbols(mount(DcfChatNestedAgentComponent, { status: 'suspended' }).nativeElement)).toEqual(expect.arrayContaining(['tabler-robot', 'tabler-info-circle']));
+    expect(symbols(mount(DcfChatNestedAgentComponent, { status: 'success' }).nativeElement)).toEqual(
+      expect.arrayContaining(['tabler-robot', 'tabler-check'])
+    );
+    expect(symbols(mount(DcfChatNestedAgentComponent, { status: 'suspended' }).nativeElement)).toEqual(
+      expect.arrayContaining(['tabler-robot', 'tabler-info-circle'])
+    );
   });
 
   it('telemetry trigger shows the info icon', () => {
@@ -58,16 +74,26 @@ describe('agent chat icons resolve to existing sprite symbols', () => {
   });
 
   it('approval header shows the info icon', () => {
-    expect(symbols(mount(DcfChatApprovalComponent, { payload: { a: 1 } }).nativeElement)).toContain('tabler-info-circle');
+    expect(symbols(mount(DcfChatApprovalComponent, { payload: { a: 1 } }).nativeElement)).toContain(
+      'tabler-info-circle'
+    );
   });
 
   it('notification shows the info and success severity icons', () => {
-    const host = mount(DcfChatNotificationComponent, { notifications: [{ id: 'n1', severity: 'info', message: 'm' }, { id: 'n2', severity: 'success', message: 'm' }], autoDismissMs: 0 }).nativeElement;
+    const host = mount(DcfChatNotificationComponent, {
+      notifications: [
+        { id: 'n1', severity: 'info', message: 'm' },
+        { id: 'n2', severity: 'success', message: 'm' },
+      ],
+      autoDismissMs: 0,
+    }).nativeElement;
     expect(symbols(host)).toEqual(expect.arrayContaining(['tabler-info-circle', 'tabler-check']));
   });
 
   it('agent step shows the info icon when suspended', () => {
-    expect(symbols(mount(DcfChatAgentStepComponent, { status: 'suspended' }).nativeElement)).toContain('tabler-info-circle');
+    expect(symbols(mount(DcfChatAgentStepComponent, { status: 'suspended' }).nativeElement)).toContain(
+      'tabler-info-circle'
+    );
   });
 
   it('tool tracker draws the map pin in the header and the in-transit node', () => {
@@ -77,7 +103,10 @@ describe('agent chat icons resolve to existing sprite symbols', () => {
   });
 
   it('code block swaps the copy icon for check after a click and keeps the label', async () => {
-    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: () => Promise.resolve() } });
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: () => Promise.resolve() },
+    });
     const fixture = mount(DcfChatCodeBlockComponent, { code: 'const x = 1;' });
     const host: HTMLElement = fixture.nativeElement;
     expect(symbols(host)).toContain('tabler-copy');

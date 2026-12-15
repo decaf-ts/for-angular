@@ -1,5 +1,5 @@
-import { GENUI_NATIVE_TYPES } from "./schema";
-import type { GenuiNode, GenuiSpec } from "./types";
+import { GENUI_NATIVE_TYPES } from './schema';
+import type { GenuiNode, GenuiSpec } from './types';
 
 const GENUI_LABEL_PATTERN = /^dsh-ui$/;
 const GENUI_TRAILING_PUNCTUATION = /[>`"'.,;:)\]】」』]+$/;
@@ -16,9 +16,9 @@ const GENUI_TRAILING_PUNCTUATION = /[>`"'.,;:)\]】」』]+$/;
  */
 export function normalizeFenceLanguage(lang: string): string {
   const trimmed = lang.trim();
-  if (GENUI_LABEL_PATTERN.test(trimmed.toLowerCase())) return "dsh-ui";
-  const stripped = trimmed.replace(GENUI_TRAILING_PUNCTUATION, "").trim().toLowerCase();
-  if (GENUI_LABEL_PATTERN.test(stripped)) return "dsh-ui";
+  if (GENUI_LABEL_PATTERN.test(trimmed.toLowerCase())) return 'dsh-ui';
+  const stripped = trimmed.replace(GENUI_TRAILING_PUNCTUATION, '').trim().toLowerCase();
+  if (GENUI_LABEL_PATTERN.test(stripped)) return 'dsh-ui';
   return lang;
 }
 
@@ -32,7 +32,7 @@ export function normalizeFenceLanguage(lang: string): string {
  * @memberOf module:gen-ui
  */
 export function isGenuiFenceLanguage(lang: string | null | undefined): boolean {
-  return typeof lang === "string" && normalizeFenceLanguage(lang) === "dsh-ui";
+  return typeof lang === 'string' && normalizeFenceLanguage(lang) === 'dsh-ui';
 }
 
 /**
@@ -43,7 +43,7 @@ export function isGenuiFenceLanguage(lang: string | null | undefined): boolean {
  * @memberOf module:gen-ui
  */
 export interface GenuiTextSegment {
-  kind: "text";
+  kind: 'text';
   text: string;
 }
 
@@ -57,7 +57,7 @@ export interface GenuiTextSegment {
  * @memberOf module:gen-ui
  */
 export interface GenuiFenceSegment {
-  kind: "genui";
+  kind: 'genui';
   raw: string;
   spec: GenuiSpec | null;
 }
@@ -91,7 +91,7 @@ export function splitGenuiFences(text: string): GenuiSegment[] {
   let index = 0;
   const flushText = (): void => {
     if (buffer.length === 0) return;
-    segments.push({ kind: "text", text: buffer.join("\n") });
+    segments.push({ kind: 'text', text: buffer.join('\n') });
     buffer = [];
   };
   while (index < lines.length) {
@@ -104,13 +104,13 @@ export function splitGenuiFences(text: string): GenuiSegment[] {
     }
     const fence = open[2]!;
     const info = open[3]!.trim();
-    const language = info.split(/\s+/)[0] ?? "";
+    const language = info.split(/\s+/)[0] ?? '';
     const body: string[] = [];
     let cursor = index + 1;
     let closed = false;
     while (cursor < lines.length) {
       const candidate = lines[cursor]!;
-      if (candidate.trim().startsWith(fence) && candidate.trim().replace(/[`~]/g, "") === "") {
+      if (candidate.trim().startsWith(fence) && candidate.trim().replace(/[`~]/g, '') === '') {
         closed = true;
         break;
       }
@@ -123,8 +123,8 @@ export function splitGenuiFences(text: string): GenuiSegment[] {
       continue;
     }
     flushText();
-    const raw = body.join("\n");
-    segments.push({ kind: "genui", raw, spec: resolveFenceSpec(raw, { settled: true }) });
+    const raw = body.join('\n');
+    segments.push({ kind: 'genui', raw, spec: resolveFenceSpec(raw, { settled: true }) });
     index = cursor + 1;
   }
   flushText();
@@ -169,16 +169,16 @@ export function resolveFenceSpec(raw: string, _options: FenceResolveOptions): Ge
 
 function repairFenceJson(raw: string): string | null {
   let text = raw.trim();
-  if (text === "") return null;
-  text = text.replace(/,\s*$/, "");
+  if (text === '') return null;
+  text = text.replace(/,\s*$/, '');
   const openBraces = (text.match(/\{/g) ?? []).length;
   const closeBraces = (text.match(/\}/g) ?? []).length;
   const openBrackets = (text.match(/\[/g) ?? []).length;
   const closeBrackets = (text.match(/\]/g) ?? []).length;
   if (openBraces < closeBraces || openBrackets < closeBrackets) return null;
   if (openBraces > 0 || openBrackets > 0) {
-    text += "]".repeat(openBrackets - closeBrackets);
-    text += "}".repeat(openBraces - closeBraces);
+    text += ']'.repeat(openBrackets - closeBrackets);
+    text += '}'.repeat(openBraces - closeBraces);
   }
   return text;
 }
@@ -194,11 +194,11 @@ function repairFenceJson(raw: string): string | null {
  * @memberOf module:gen-ui
  */
 export function isComponentRoot(value: unknown): boolean {
-  if (typeof value !== "object" || value === null) return false;
+  if (typeof value !== 'object' || value === null) return false;
   const v = value as { type?: unknown; items?: unknown; children?: unknown };
-  if (typeof v.type !== "string" || v.type === "") return false;
+  if (typeof v.type !== 'string' || v.type === '') return false;
   if (!Array.isArray(v.items)) return true;
-  return v.type !== "genui" && !(v.type === "stack" && Array.isArray(v.children));
+  return v.type !== 'genui' && !(v.type === 'stack' && Array.isArray(v.children));
 }
 
 /**
@@ -213,13 +213,13 @@ export function isComponentRoot(value: unknown): boolean {
  * @memberOf module:gen-ui
  */
 export function wrapSingleComponentRoot(value: unknown): GenuiSpec | null {
-  if (typeof value !== "object" || value === null) return null;
+  if (typeof value !== 'object' || value === null) return null;
   const v = value as { type?: unknown; title?: unknown; panel?: unknown; append?: unknown };
-  if (typeof v.type !== "string" || v.type === "") return null;
+  if (typeof v.type !== 'string' || v.type === '') return null;
   const node = { ...(value as Record<string, unknown>) };
-  const hasTitleField = v.type === "callout" || v.type === "card" || v.type === "hero";
-  const title = typeof v.title === "string" && !hasTitleField ? v.title : undefined;
-  if (title !== undefined) delete node["title"];
+  const hasTitleField = v.type === 'callout' || v.type === 'card' || v.type === 'hero';
+  const title = typeof v.title === 'string' && !hasTitleField ? v.title : undefined;
+  if (title !== undefined) delete node['title'];
   return {
     items: [node as unknown as GenuiNode],
     ...(title === undefined ? {} : { title }),
@@ -239,12 +239,12 @@ export function wrapSingleComponentRoot(value: unknown): GenuiSpec | null {
  * @memberOf module:gen-ui
  */
 export function isGenuiSpec(value: unknown): value is GenuiSpec {
-  if (typeof value !== "object" || value === null) return false;
+  if (typeof value !== 'object' || value === null) return false;
   if (isComponentRoot(value)) return false;
   const v = value as { items?: unknown; title?: unknown; gap?: unknown };
   if (!Array.isArray(v.items)) return false;
-  if (v.title !== undefined && typeof v.title !== "string") return false;
-  if (v.gap !== undefined && typeof v.gap !== "number") return false;
+  if (v.title !== undefined && typeof v.title !== 'string') return false;
+  if (v.gap !== undefined && typeof v.gap !== 'number') return false;
   return true;
 }
 
@@ -259,7 +259,7 @@ export function isGenuiSpec(value: unknown): value is GenuiSpec {
  */
 export function parseGenuiSpec(raw: string): GenuiSpec | null {
   const trimmed = raw.trim();
-  if (trimmed === "") return null;
+  if (trimmed === '') return null;
   let value: unknown;
   try {
     value = JSON.parse(trimmed);

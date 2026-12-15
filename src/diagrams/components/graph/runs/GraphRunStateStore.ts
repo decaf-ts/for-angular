@@ -23,9 +23,7 @@ import type {
 } from '@decaf-ts/as-graph/shared';
 import { GraphExecutionEventType, GraphVisualState, isGraphRunStatus } from '@decaf-ts/as-graph/shared';
 
-import {
-  graphExecutionState,
-} from '../execution/GraphExecutionStateService';
+import { graphExecutionState } from '../execution/GraphExecutionStateService';
 import { GraphExecutionStateMapper } from '../execution/GraphExecutionStateMapper';
 import { graphRunLog } from '../execution/GraphRunLogStore';
 import {
@@ -76,11 +74,10 @@ class GraphRunStateStore {
     this.lastError.set(null);
     // D6/G3-21: the created run is a run-lifecycle line in the drawer, so a
     // run with no streamed `GRAPH_RUN_LOG` entries still shows feedback.
-    graphRunLog.recordLifecycle(
-      'created',
-      `Run ${descriptor.runId} created for workflow ${descriptor.workflowId}`,
-      { runId: descriptor.runId, workflowId: descriptor.workflowId },
-    );
+    graphRunLog.recordLifecycle('created', `Run ${descriptor.runId} created for workflow ${descriptor.workflowId}`, {
+      runId: descriptor.runId,
+      workflowId: descriptor.workflowId,
+    });
   }
 
   /**
@@ -131,9 +128,7 @@ class GraphRunStateStore {
     this.lastRunId.set(result.runId);
     this.status.set(isGraphRunStatus(result.status) ? result.status : null);
     const nodeResults = Object.values(result.nodeResults ?? {}) as GraphRunNodeResult[];
-    const fromNodeResults = nodeResults.map((nodeResult) =>
-      this.toInspectionPayload(result, nodeResult),
-    );
+    const fromNodeResults = nodeResults.map((nodeResult) => this.toInspectionPayload(result, nodeResult));
     // Engines that stream node lifecycle events but persist an empty
     // `nodeResults` (the as-graph mastra driver, SAA-829) leave the split view
     // with nothing to render even for a completed run. Fall back to the run's
@@ -141,12 +136,12 @@ class GraphRunStateStore {
     // the run panes render for every engine; persisted results win because they
     // also carry the routed inputs the events omit.
     const merged = new Map<string, GraphNodeInspectionPayload>(
-      fromNodeResults.map((payload) => [payload.nodeId, payload]),
+      fromNodeResults.map((payload) => [payload.nodeId, payload])
     );
     for (const payload of graphInspectionPayloadsFromRunEvents(
       result.runId,
       result.workflowId,
-      result.events as GraphInspectionRunEvent[] | undefined,
+      result.events as GraphInspectionRunEvent[] | undefined
     )) {
       if (!merged.has(payload.nodeId)) merged.set(payload.nodeId, payload);
     }
@@ -162,7 +157,7 @@ class GraphRunStateStore {
    */
   private toInspectionPayload(
     result: GraphRunExecutionResult,
-    nodeResult: GraphRunNodeResult,
+    nodeResult: GraphRunNodeResult
   ): GraphNodeInspectionPayload {
     return {
       runId: result.runId,
@@ -171,9 +166,7 @@ class GraphRunStateStore {
       state: graphRunNodeVisualStateOf(nodeResult.status),
       inputs: nodeResult.inputs ?? {},
       ...(nodeResult.outputs !== undefined ? { outputs: nodeResult.outputs } : {}),
-      ...(nodeResult.error !== undefined
-        ? { error: nodeResult.error as GraphExecutionErrorPayload }
-        : {}),
+      ...(nodeResult.error !== undefined ? { error: nodeResult.error as GraphExecutionErrorPayload } : {}),
     };
   }
 
@@ -218,7 +211,7 @@ class GraphRunStateStore {
         path: [],
       },
       nodes,
-      edges,
+      edges
     );
     graphExecutionState.nodeStates.set(nodes);
     graphExecutionState.edgeStates.set(edges);
@@ -308,19 +301,15 @@ function graphRunLogEntryOf(envelope: GraphRunEventEnvelope): GraphRunLogEntry |
   if (typeof level === 'string' && typeof message === 'string') {
     return {
       ...(payload as unknown as GraphRunLogEntry),
-      timestamp:
-        typeof payload['timestamp'] === 'string' ? payload['timestamp'] : envelope.timestamp,
+      timestamp: typeof payload['timestamp'] === 'string' ? payload['timestamp'] : envelope.timestamp,
       runId: typeof payload['runId'] === 'string' ? payload['runId'] : envelope.runId,
-      workflowId:
-        typeof payload['workflowId'] === 'string' ? payload['workflowId'] : envelope.workflowId,
+      workflowId: typeof payload['workflowId'] === 'string' ? payload['workflowId'] : envelope.workflowId,
     };
   }
   const truncated = payload['truncated'] === true;
   return {
     level: 'warn',
-    message: truncated
-      ? 'Run log entry exceeded the payload limit.'
-      : 'Run log entry could not be serialized.',
+    message: truncated ? 'Run log entry exceeded the payload limit.' : 'Run log entry could not be serialized.',
     timestamp: envelope.timestamp,
     runId: envelope.runId,
     workflowId: envelope.workflowId,

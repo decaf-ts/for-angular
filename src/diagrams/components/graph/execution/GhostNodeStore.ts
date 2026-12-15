@@ -69,9 +69,7 @@ class GhostNodeStore {
    * @param portId The source node's output port to connect from.
    */
   requestAddNodeFrom(nodeId: string, portId: string, position?: { x: number; y: number }) {
-    this.pendingAddSource.set(
-      position ? { nodeId, portId, position } : { nodeId, portId }
-    );
+    this.pendingAddSource.set(position ? { nodeId, portId, position } : { nodeId, portId });
   }
 
   consume(): string | null {

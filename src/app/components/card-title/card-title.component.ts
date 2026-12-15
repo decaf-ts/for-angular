@@ -56,8 +56,7 @@ export class AppCardTitleComponent extends DcfBaseDirective implements OnInit {
 
   async ngOnInit(): Promise<void> {
     // await this.initProps(this.props);
-    if (!this.allowCreate)
-      this.allowCreate = this.isAllowed(this.operation() || OperationKeys.CREATE);
+    if (!this.allowCreate) this.allowCreate = this.isAllowed(this.operation() || OperationKeys.CREATE);
   }
 
   async handleRedirect(): Promise<void> {

@@ -9,7 +9,12 @@
  * chart's `model()` signals (`items`, `selectedId`, `viewType`) replace the page's template
  * bindings, and `viewTypeChange` (the model's two-way output) feeds back into the select.
  */
-import type { GanttTaskDateChangeEvent, GanttTaskProgressChangeEvent, GanttTaskSelectionEvent, GanttViewScale } from '@decaf-ts/for-angular/gantt';
+import type {
+  GanttTaskDateChangeEvent,
+  GanttTaskProgressChangeEvent,
+  GanttTaskSelectionEvent,
+  GanttViewScale,
+} from '@decaf-ts/for-angular/gantt';
 import { NgxEventHandler } from 'src/lib/handlers';
 
 /** @description Writable signal surface used on the captured components. */
@@ -117,7 +122,9 @@ export class GanttHandler extends NgxEventHandler {
    * @return {void}
    */
   static commitProgress(event: GanttTaskProgressChangeEvent<IGanttDemoTask>): void {
-    GanttHandler.tasks = GanttHandler.tasks.map((task) => (task.id === event.taskId ? { ...task, progress: event.current } : task));
+    GanttHandler.tasks = GanttHandler.tasks.map((task) =>
+      task.id === event.taskId ? { ...task, progress: event.current } : task
+    );
     GanttHandler.chart?.items.set([...GanttHandler.tasks]);
     GanttHandler.report(`Progress ${event.taskId} → ${Math.round(event.current * 100)}%`);
   }
@@ -143,8 +150,12 @@ export class GanttHandler extends NgxEventHandler {
         GanttHandler.chart?.selectedId.set(event.taskId);
         GanttHandler.report(`Selected ${event.taskId}`);
       });
-      GanttHandler.wire(target, target.taskDateChanged, (event: GanttTaskDateChangeEvent<IGanttDemoTask>) => GanttHandler.commitDates(event));
-      GanttHandler.wire(target, target.taskProgressChanged, (event: GanttTaskProgressChangeEvent<IGanttDemoTask>) => GanttHandler.commitProgress(event));
+      GanttHandler.wire(target, target.taskDateChanged, (event: GanttTaskDateChangeEvent<IGanttDemoTask>) =>
+        GanttHandler.commitDates(event)
+      );
+      GanttHandler.wire(target, target.taskProgressChanged, (event: GanttTaskProgressChangeEvent<IGanttDemoTask>) =>
+        GanttHandler.commitProgress(event)
+      );
     } else if (typeof target.content === 'function' && 'set' in target.content) {
       GanttHandler.badge = target as IGanttBadge;
     }

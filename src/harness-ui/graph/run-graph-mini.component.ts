@@ -8,14 +8,14 @@ import {
   input,
   signal,
   untracked,
-} from "@angular/core";
-import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
-import { TranslateService } from "@ngx-translate/core";
-import { DcfTranslatePipe } from "@decaf-ts/for-angular";
-import { HarnessUiApi } from "../api/harness-api.service";
-import { harnessErrorMessage } from "../api/errors";
-import { layoutGraph, subtreeOf } from "./graph-layout";
-import type { TaskGraphView } from "../api/types";
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { TranslateService } from '@ngx-translate/core';
+import { DcfTranslatePipe } from '@decaf-ts/for-angular';
+import { HarnessUiApi } from '../api/harness-api.service';
+import { harnessErrorMessage } from '../api/errors';
+import { layoutGraph, subtreeOf } from './graph-layout';
+import type { TaskGraphView } from '../api/types';
 
 /**
  * @description Compact task-graph summary (`ngx-decaf-run-graph-mini`).
@@ -26,15 +26,15 @@ import type { TaskGraphView } from "../api/types";
  * @category Harness UI
  */
 @Component({
-  selector: "ngx-decaf-run-graph-mini",
+  selector: 'ngx-decaf-run-graph-mini',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DcfTranslatePipe],
-  host: { class: "harness-run-graph" },
+  host: { class: 'harness-run-graph' },
   template: `
     <section class="harness-run-graph" [attr.aria-busy]="loading()">
       <h2 class="harness-run-graph__title">
-        {{ label() || ("harness.graph.miniTitle" | translate) }}
+        {{ label() || ('harness.graph.miniTitle' | translate) }}
       </h2>
 
       @if (error()) {
@@ -43,12 +43,12 @@ import type { TaskGraphView } from "../api/types";
         </p>
       } @else if (loading()) {
         <p class="harness-run-graph__state" role="status">
-          {{ "harness.graph.loading" | translate }}
+          {{ 'harness.graph.loading' | translate }}
         </p>
       } @else if (layout(); as canvas) {
         @if (!canvas.nodes.length) {
           <p class="harness-run-graph__state" role="status">
-            {{ "harness.graph.empty" | translate }}
+            {{ 'harness.graph.empty' | translate }}
           </p>
         } @else {
           <div
@@ -76,7 +76,7 @@ import type { TaskGraphView } from "../api/types";
               <g>
                 @for (node of canvas.nodes; track node.id) {
                   <g class="harness-run-graph__node">
-                    <title>{{ node.title }} — {{ "harness.graph.status." + node.status | translate }}</title>
+                    <title>{{ node.title }} — {{ 'harness.graph.status.' + node.status | translate }}</title>
                     <rect
                       [attr.x]="node.x"
                       [attr.y]="node.y"
@@ -85,10 +85,10 @@ import type { TaskGraphView } from "../api/types";
                       rx="8"
                     />
                     <text [attr.x]="node.x + 10" [attr.y]="node.y + 24">
-                      {{ node.title.length > 18 ? node.title.slice(0, 17) + "…" : node.title }}
+                      {{ node.title.length > 18 ? node.title.slice(0, 17) + '…' : node.title }}
                     </text>
                     <text class="harness-run-graph__node-status" [attr.x]="node.x + 10" [attr.y]="node.y + 42">
-                      {{ "harness.graph.status." + node.status | translate }}
+                      {{ 'harness.graph.status.' + node.status | translate }}
                     </text>
                   </g>
                 }
@@ -98,7 +98,7 @@ import type { TaskGraphView } from "../api/types";
         }
       } @else {
         <p class="harness-run-graph__state" role="status">
-          {{ "harness.graph.empty" | translate }}
+          {{ 'harness.graph.empty' | translate }}
         </p>
       }
     </section>
@@ -122,8 +122,7 @@ import type { TaskGraphView } from "../api/types";
       .harness-run-graph__viewport {
         overflow: auto;
         max-height: 220px;
-        border: 1px solid
-          var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 14%, transparent));
+        border: 1px solid var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 14%, transparent));
         border-radius: var(--dcf-alias-radius-md, 0.625rem);
         background: var(--dcf-alias-surface-canvas, Canvas);
       }
@@ -177,7 +176,7 @@ export class RunGraphMini {
   readonly graph = input<TaskGraphView | null>(null);
   readonly projectId = input<string | null>(null);
   readonly rootTaskId = input<string | null>(null);
-  readonly label = input("");
+  readonly label = input('');
 
   readonly view = signal<TaskGraphView | null>(null);
   readonly loading = signal(false);
@@ -196,7 +195,7 @@ export class RunGraphMini {
 
   readonly summary = computed(() => {
     const layout = this.layout();
-    return this.translate.instant("harness.graph.miniSummary", {
+    return this.translate.instant('harness.graph.miniSummary', {
       nodes: String(layout?.nodes.length ?? 0),
       edges: String(layout?.edges.length ?? 0),
     });

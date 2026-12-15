@@ -1,5 +1,15 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, input, model, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  computed,
+  effect,
+  inject,
+  input,
+  model,
+  untracked,
+} from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AngularEngineKeys, Dynamic, NgxMediaService, generateRandomValue } from '@decaf-ts/for-angular';
 import type { IDecafComponent } from '@decaf-ts/for-angular';
@@ -20,10 +30,10 @@ import type {
   AgentChatRole,
   AgentChatTextPart,
   AgentChatToolPart,
-} from "../../types";
-import { DcfChatCodeBlockComponent } from "../chat-code-block/chat-code-block.component";
-import { DcfChatIconComponent } from "../chat-icon/chat-icon.component";
-import { DcfChatReasoningComponent } from "../chat-reasoning/chat-reasoning.component";
+} from '../../types';
+import { DcfChatCodeBlockComponent } from '../chat-code-block/chat-code-block.component';
+import { DcfChatIconComponent } from '../chat-icon/chat-icon.component';
+import { DcfChatReasoningComponent } from '../chat-reasoning/chat-reasoning.component';
 import { DcfChatReferenceTextComponent } from '../chat-reference-text/chat-reference-text.component';
 import { hasReferenceTokens } from '../chat-reference-text/reference-tokens';
 import { DcfChatSkillRowComponent } from '../chat-skill-row/chat-skill-row.component';
@@ -33,8 +43,8 @@ import type { IChatMessageTheme } from './theme';
 /** Single chat message: role avatar/label, text content, nested message parts (text, attachments, tools, reasoning, code), and an optional action list. */
 @Dynamic()
 @Component({
-  selector: "ngx-decaf-chat-message",
-  templateUrl: "./chat-message.component.html",
+  selector: 'ngx-decaf-chat-message',
+  templateUrl: './chat-message.component.html',
   styleUrl: './chat-message.component.scss',
   imports: [
     DcfChatIconComponent,
@@ -55,9 +65,9 @@ export class DcfChatMessageComponent implements IDecafComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly mediaService = inject(NgxMediaService);
   /** Author role driving the avatar and default styling. */
-  readonly role = input<AgentChatRole>("assistant");
+  readonly role = input<AgentChatRole>('assistant');
   /** Plain text content of the message. */
-  readonly content = input<string>("");
+  readonly content = input<string>('');
   /** ISO timestamp rendered under the message. */
   readonly createdAt = input<string | null>(null);
   /** Attachments attached directly to the message. */
@@ -71,7 +81,7 @@ export class DcfChatMessageComponent implements IDecafComponent {
   /** Whether the message is queued and not yet rendered as final. */
   readonly pending = input<boolean>(false);
   /** Avatar display mode. */
-  readonly avatar = input<"default" | "none">("default");
+  readonly avatar = input<'default' | 'none'>('default');
   /** Explicit avatar icon override. */
   readonly avatarIcon = input<string | null>(null);
   /** Optional role label override. */
@@ -82,7 +92,7 @@ export class DcfChatMessageComponent implements IDecafComponent {
    * {@link DcfChatMessageComponent.genuiContext}, so inline GenUI blocks and the
    * session panel resolve the same interaction state and action provenance.
    */
-  readonly sessionId = input<string>("");
+  readonly sessionId = input<string>('');
   readonly className = input('');
   readonly uid = input(`dcf-chat-message-${generateRandomValue()}`);
   readonly locale = model('');
@@ -94,23 +104,21 @@ export class DcfChatMessageComponent implements IDecafComponent {
   readonly elementClass = computed(() => `${chatMessageTheme.root} ${this.className()}`);
   /** Whether the standalone attachment list is shown (no attachment part present). */
   readonly showsAttachmentList = computed(
-    () =>
-      this.attachments().length > 0 &&
-      !this.parts().some((part) => part.kind === "attachment"),
+    () => this.attachments().length > 0 && !this.parts().some((part) => part.kind === 'attachment')
   );
   /** Resolved avatar icon name for the role. */
   readonly avatarName = computed(() => {
     const override = this.avatarIcon();
     if (override) return override;
     switch (this.role()) {
-      case "user":
-        return "user";
-      case "assistant":
-        return "bot";
-      case "system":
-        return "info";
+      case 'user':
+        return 'user';
+      case 'assistant':
+        return 'bot';
+      case 'system':
+        return 'info';
       default:
-        return "x";
+        return 'x';
     }
   });
 
@@ -128,7 +136,7 @@ export class DcfChatMessageComponent implements IDecafComponent {
    * @returns {boolean} `true` when at least one GenUI fence is present.
    */
   hasGenui(text: string): boolean {
-    return text.includes("```") && splitGenuiFences(text).some((segment) => segment.kind === "genui");
+    return text.includes('```') && splitGenuiFences(text).some((segment) => segment.kind === 'genui');
   }
 
   /** Narrows a message part to its attachment shape for the template. */
@@ -160,7 +168,7 @@ export class DcfChatMessageComponent implements IDecafComponent {
    * @returns {boolean} `true` when the user text carries at least one reference.
    */
   hasReferences(text: string): boolean {
-    return this.role() === "user" && hasReferenceTokens(text);
+    return this.role() === 'user' && hasReferenceTokens(text);
   }
 
   /**
@@ -171,7 +179,7 @@ export class DcfChatMessageComponent implements IDecafComponent {
    * @returns {boolean} `true` for a skill invocation.
    */
   isSkill(tool: AgentChatToolPart): boolean {
-    return tool.name === "skill";
+    return tool.name === 'skill';
   }
 
   /**
@@ -199,9 +207,9 @@ export class DcfChatMessageComponent implements IDecafComponent {
    */
   presentationSpec(tool: AgentChatToolPart): GenuiSpec | null {
     const meta = tool.meta;
-    if (meta === null || typeof meta !== "object") return null;
+    if (meta === null || typeof meta !== 'object') return null;
     if (isGenuiSpec(meta)) return meta;
-    if (!("presentationMeta" in meta)) return null;
+    if (!('presentationMeta' in meta)) return null;
     const spec = (meta as { presentationMeta?: unknown }).presentationMeta;
     return isGenuiSpec(spec) ? spec : null;
   }

@@ -1,13 +1,6 @@
-import { NgTemplateOutlet } from "@angular/common";
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  input,
-  output,
-  signal,
-} from "@angular/core";
-import { DcfTranslatePipe } from "@decaf-ts/for-angular";
+import { NgTemplateOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import { DcfTranslatePipe } from '@decaf-ts/for-angular';
 import {
   buildMemoryMergePreview,
   buildMemoryRenamePreview,
@@ -24,12 +17,12 @@ import {
   type HarnessMemorySkillSettings,
   type HarnessMemorySkillSettingsUpdate,
   type HarnessMemorySkillView,
-} from "./harness-memory.types";
+} from './harness-memory.types';
 
 /** Monotonic id source so multiple managers never share aria ids. */
 let memorySkillsSequence = 0;
 
-type MemoryPanel = "none" | "rename" | "merge" | "history" | "settings";
+type MemoryPanel = 'none' | 'rename' | 'merge' | 'history' | 'settings';
 
 /**
  * @description Memory-skill management surface for the `memory` plugin (P2-3)
@@ -48,7 +41,7 @@ type MemoryPanel = "none" | "rename" | "merge" | "history" | "settings";
  * @category HarnessMemory
  */
 @Component({
-  selector: "ngx-decaf-harness-memory-skills",
+  selector: 'ngx-decaf-harness-memory-skills',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DcfTranslatePipe, NgTemplateOutlet],
@@ -64,10 +57,10 @@ type MemoryPanel = "none" | "rename" | "merge" | "history" | "settings";
         <header class="hms__header">
           <div class="hms__heading">
             <h3 class="hms__title" [id]="headingId">
-              {{ "harness.memory.skills.title" | translate }}
+              {{ 'harness.memory.skills.title' | translate }}
             </h3>
             <p class="hms__hint">
-              {{ "harness.memory.skills.hint" | translate }}
+              {{ 'harness.memory.skills.hint' | translate }}
             </p>
           </div>
           <div class="hms__actions">
@@ -78,7 +71,7 @@ type MemoryPanel = "none" | "rename" | "merge" | "history" | "settings";
               [disabled]="busy()"
               (click)="refresh()"
             >
-              {{ "harness.memory.skills.refresh" | translate }}
+              {{ 'harness.memory.skills.refresh' | translate }}
             </button>
             <button
               type="button"
@@ -87,29 +80,25 @@ type MemoryPanel = "none" | "rename" | "merge" | "history" | "settings";
               [disabled]="busy()"
               (click)="openSettings()"
             >
-              {{ "harness.memory.skills.root.button" | translate }}
+              {{ 'harness.memory.skills.root.button' | translate }}
             </button>
           </div>
         </header>
 
         @if (error(); as message) {
           <p class="hms__error" role="alert" data-testid="memory-skills-error">
-            {{ "harness.memory.skills.error" | translate: { message: message } }}
+            {{ 'harness.memory.skills.error' | translate: { message: message } }}
           </p>
         }
 
-        @if (panel() === "settings") {
-          <form
-            class="hms__panel"
-            data-testid="memory-root-panel"
-            (submit)="saveSettings($event)"
-          >
+        @if (panel() === 'settings') {
+          <form class="hms__panel" data-testid="memory-root-panel" (submit)="saveSettings($event)">
             <h4 class="hms__panel-title">
-              {{ "harness.memory.skills.root.title" | translate }}
+              {{ 'harness.memory.skills.root.title' | translate }}
             </h4>
             <div class="hms__field">
               <label class="hms__label" [for]="fieldId('root')">
-                {{ "harness.memory.skills.root.label" | translate }}
+                {{ 'harness.memory.skills.root.label' | translate }}
               </label>
               <input
                 class="hms__input"
@@ -123,11 +112,11 @@ type MemoryPanel = "none" | "rename" | "merge" | "history" | "settings";
                 (input)="rootDraftSignal.set($any($event.target).value)"
               />
               <p class="hms__field-hint" [id]="fieldHintId('root')">
-                {{ "harness.memory.skills.root.hint" | translate }}
+                {{ 'harness.memory.skills.root.hint' | translate }}
               </p>
               @if (rootInvalid()) {
                 <p class="hms__field-error" role="alert">
-                  {{ "harness.memory.skills.root.invalid" | translate }}
+                  {{ 'harness.memory.skills.root.invalid' | translate }}
                 </p>
               }
             </div>
@@ -139,16 +128,16 @@ type MemoryPanel = "none" | "rename" | "merge" | "history" | "settings";
                 [checked]="evolutionDraft()"
                 (change)="evolutionDraftSignal.set($any($event.target).checked)"
               />
-              <span>{{ "harness.memory.skills.evolution.toggle" | translate }}</span>
+              <span>{{ 'harness.memory.skills.evolution.toggle' | translate }}</span>
             </label>
             <p class="hms__field-hint">
-              {{ "harness.memory.skills.evolution.hint" | translate }}
+              {{ 'harness.memory.skills.evolution.hint' | translate }}
             </p>
 
             @if (settings()?.dedupedRoots?.length) {
               <div class="hms__dedupe">
                 <p class="hms__label">
-                  {{ "harness.memory.skills.root.deduped" | translate }}
+                  {{ 'harness.memory.skills.root.deduped' | translate }}
                 </p>
                 <ul class="hms__list-inline" role="list">
                   @for (root of settings()!.dedupedRoots; track root) {
@@ -165,32 +154,23 @@ type MemoryPanel = "none" | "rename" | "merge" | "history" | "settings";
                 data-testid="memory-root-save"
                 [disabled]="busy() || rootInvalid()"
               >
-                {{ "harness.memory.skills.root.save" | translate }}
+                {{ 'harness.memory.skills.root.save' | translate }}
               </button>
-              <button
-                type="button"
-                class="hms__button"
-                data-testid="memory-root-cancel"
-                (click)="close()"
-              >
-                {{ "harness.memory.skills.cancel" | translate }}
+              <button type="button" class="hms__button" data-testid="memory-root-cancel" (click)="close()">
+                {{ 'harness.memory.skills.cancel' | translate }}
               </button>
             </div>
           </form>
         }
 
-        @if (panel() === "rename" && renamePreview(); as preview) {
-          <form
-            class="hms__panel"
-            data-testid="memory-rename-panel"
-            (submit)="apply($event)"
-          >
+        @if (panel() === 'rename' && renamePreview(); as preview) {
+          <form class="hms__panel" data-testid="memory-rename-panel" (submit)="apply($event)">
             <h4 class="hms__panel-title">
-              {{ "harness.memory.skills.rename.title" | translate: { name: preview.target.name } }}
+              {{ 'harness.memory.skills.rename.title' | translate: { name: preview.target.name } }}
             </h4>
             <div class="hms__field">
               <label class="hms__label" [for]="fieldId('rename')">
-                {{ "harness.memory.skills.rename.label" | translate }}
+                {{ 'harness.memory.skills.rename.label' | translate }}
               </label>
               <input
                 class="hms__input"
@@ -204,11 +184,11 @@ type MemoryPanel = "none" | "rename" | "merge" | "history" | "settings";
                 (input)="renameName.set($any($event.target).value)"
               />
               <p class="hms__field-hint" [id]="fieldHintId('rename')">
-                {{ "harness.memory.skills.rename.hint" | translate }}
+                {{ 'harness.memory.skills.rename.hint' | translate }}
               </p>
               @if (invalidName()) {
                 <p class="hms__field-error" role="alert">
-                  {{ "harness.memory.skills.blocker.invalid-name" | translate }}
+                  {{ 'harness.memory.skills.blocker.invalid-name' | translate }}
                 </p>
               }
             </div>
@@ -221,7 +201,7 @@ type MemoryPanel = "none" | "rename" | "merge" | "history" | "settings";
                   [checked]="confirmation().rootVerified"
                   (change)="setConfirm('rootVerified', $any($event.target).checked)"
                 />
-                <span>{{ "harness.memory.skills.blocker.root" | translate }}</span>
+                <span>{{ 'harness.memory.skills.blocker.root' | translate }}</span>
               </label>
             }
 
@@ -235,33 +215,24 @@ type MemoryPanel = "none" | "rename" | "merge" | "history" | "settings";
                 [disabled]="!canApply() || busy()"
                 [attr.title]="canApply() ? null : blockersTitle()"
               >
-                {{ "harness.memory.skills.rename.apply" | translate }}
+                {{ 'harness.memory.skills.rename.apply' | translate }}
               </button>
-              <button
-                type="button"
-                class="hms__button"
-                data-testid="memory-rename-cancel"
-                (click)="close()"
-              >
-                {{ "harness.memory.skills.cancel" | translate }}
+              <button type="button" class="hms__button" data-testid="memory-rename-cancel" (click)="close()">
+                {{ 'harness.memory.skills.cancel' | translate }}
               </button>
             </div>
           </form>
         }
 
-        @if (panel() === "merge" && mergePreview(); as preview) {
-          <form
-            class="hms__panel"
-            data-testid="memory-merge-panel"
-            (submit)="apply($event)"
-          >
+        @if (panel() === 'merge' && mergePreview(); as preview) {
+          <form class="hms__panel" data-testid="memory-merge-panel" (submit)="apply($event)">
             <h4 class="hms__panel-title">
-              {{ "harness.memory.skills.merge.title" | translate: { name: preview.target.name } }}
+              {{ 'harness.memory.skills.merge.title' | translate: { name: preview.target.name } }}
             </h4>
 
             <fieldset class="hms__fieldset">
               <legend class="hms__label">
-                {{ "harness.memory.skills.merge.sources" | translate }}
+                {{ 'harness.memory.skills.merge.sources' | translate }}
               </legend>
               @for (skill of mergeCandidates(); track skill.id) {
                 <label class="hms__toggle">
@@ -277,16 +248,16 @@ type MemoryPanel = "none" | "rename" | "merge" | "history" | "settings";
               }
               @if (!mergeCandidates().length) {
                 <p class="hms__field-hint">
-                  {{ "harness.memory.skills.merge.noSources" | translate }}
+                  {{ 'harness.memory.skills.merge.noSources' | translate }}
                 </p>
               }
             </fieldset>
 
             <dl class="hms__facts">
-              <dt>{{ "harness.memory.skills.merge.scopeTitle" | translate }}</dt>
+              <dt>{{ 'harness.memory.skills.merge.scopeTitle' | translate }}</dt>
               <dd data-testid="memory-merge-scope">
                 @if (preview.scope.inScope.length) {
-                  <span>{{ "harness.memory.skills.merge.inScope" | translate }}:</span>
+                  <span>{{ 'harness.memory.skills.merge.inScope' | translate }}:</span>
                   <ul class="hms__list-inline" role="list">
                     @for (scope of preview.scope.inScope; track scope) {
                       <li>{{ scope }}</li>
@@ -294,7 +265,7 @@ type MemoryPanel = "none" | "rename" | "merge" | "history" | "settings";
                   </ul>
                 }
                 @if (preview.scope.outOfScope.length) {
-                  <span>{{ "harness.memory.skills.merge.outOfScope" | translate }}:</span>
+                  <span>{{ 'harness.memory.skills.merge.outOfScope' | translate }}:</span>
                   <ul class="hms__list-inline" role="list">
                     @for (scope of preview.scope.outOfScope; track scope) {
                       <li>{{ scope }}</li>
@@ -302,12 +273,12 @@ type MemoryPanel = "none" | "rename" | "merge" | "history" | "settings";
                   </ul>
                 }
                 @if (!preview.scope.inScope.length && !preview.scope.outOfScope.length) {
-                  <span class="hms__muted">{{ "harness.memory.skills.merge.noScope" | translate }}</span>
+                  <span class="hms__muted">{{ 'harness.memory.skills.merge.noScope' | translate }}</span>
                 }
               </dd>
-              <dt>{{ "harness.memory.skills.merge.evalTitle" | translate }}</dt>
+              <dt>{{ 'harness.memory.skills.merge.evalTitle' | translate }}</dt>
               <dd data-testid="memory-merge-eval">
-                {{ "harness.memory.skills.merge.evalCount" | translate: { count: preview.evalCaseCount } }}
+                {{ 'harness.memory.skills.merge.evalCount' | translate: { count: preview.evalCaseCount } }}
               </dd>
             </dl>
 
@@ -319,7 +290,7 @@ type MemoryPanel = "none" | "rename" | "merge" | "history" | "settings";
                   [checked]="confirmation().scopeConfirmed"
                   (change)="setConfirm('scopeConfirmed', $any($event.target).checked)"
                 />
-                <span>{{ "harness.memory.skills.merge.confirmScope" | translate }}</span>
+                <span>{{ 'harness.memory.skills.merge.confirmScope' | translate }}</span>
               </label>
             }
             @if (preview.requiresEvalConfirmation) {
@@ -330,7 +301,7 @@ type MemoryPanel = "none" | "rename" | "merge" | "history" | "settings";
                   [checked]="confirmation().evalConfirmed"
                   (change)="setConfirm('evalConfirmed', $any($event.target).checked)"
                 />
-                <span>{{ "harness.memory.skills.merge.confirmEval" | translate }}</span>
+                <span>{{ 'harness.memory.skills.merge.confirmEval' | translate }}</span>
               </label>
             }
             @if (preview.requiresEvolutionConfirmation) {
@@ -341,7 +312,7 @@ type MemoryPanel = "none" | "rename" | "merge" | "history" | "settings";
                   [checked]="confirmation().evolutionAcknowledged"
                   (change)="setConfirm('evolutionAcknowledged', $any($event.target).checked)"
                 />
-                <span>{{ "harness.memory.skills.merge.confirmEvolution" | translate }}</span>
+                <span>{{ 'harness.memory.skills.merge.confirmEvolution' | translate }}</span>
               </label>
             }
             @if (preview.requiresRootConfirmation) {
@@ -352,7 +323,7 @@ type MemoryPanel = "none" | "rename" | "merge" | "history" | "settings";
                   [checked]="confirmation().rootVerified"
                   (change)="setConfirm('rootVerified', $any($event.target).checked)"
                 />
-                <span>{{ "harness.memory.skills.blocker.root" | translate }}</span>
+                <span>{{ 'harness.memory.skills.blocker.root' | translate }}</span>
               </label>
             }
 
@@ -366,28 +337,23 @@ type MemoryPanel = "none" | "rename" | "merge" | "history" | "settings";
                 [disabled]="!canApply() || busy()"
                 [attr.title]="canApply() ? null : blockersTitle()"
               >
-                {{ "harness.memory.skills.merge.apply" | translate }}
+                {{ 'harness.memory.skills.merge.apply' | translate }}
               </button>
-              <button
-                type="button"
-                class="hms__button"
-                data-testid="memory-merge-cancel"
-                (click)="close()"
-              >
-                {{ "harness.memory.skills.cancel" | translate }}
+              <button type="button" class="hms__button" data-testid="memory-merge-cancel" (click)="close()">
+                {{ 'harness.memory.skills.cancel' | translate }}
               </button>
             </div>
           </form>
         }
 
-        @if (panel() === "history") {
+        @if (panel() === 'history') {
           <section class="hms__panel" data-testid="memory-history-panel">
             <h4 class="hms__panel-title">
-              {{ "harness.memory.skills.history.title" | translate: { name: historySkillName() } }}
+              {{ 'harness.memory.skills.history.title' | translate: { name: historySkillName() } }}
             </h4>
             @if (!history().length) {
               <p class="hms__field-hint" data-testid="memory-history-empty">
-                {{ "harness.memory.skills.history.empty" | translate }}
+                {{ 'harness.memory.skills.history.empty' | translate }}
               </p>
             } @else {
               <ul class="hms__ledger" role="list">
@@ -397,8 +363,8 @@ type MemoryPanel = "none" | "rename" | "merge" | "history" | "settings";
                     <span class="hms__ledger-name">{{ entry.targetName }}</span>
                     @if (entry.sourceNames.length) {
                       <span class="hms__muted">
-                        {{ "harness.memory.skills.history.from" | translate }}
-                        {{ entry.sourceNames.join(", ") }}
+                        {{ 'harness.memory.skills.history.from' | translate }}
+                        {{ entry.sourceNames.join(', ') }}
                       </span>
                     }
                     <span class="hms__muted">{{ formatTime(entry.at) }}</span>
@@ -410,7 +376,7 @@ type MemoryPanel = "none" | "rename" | "merge" | "history" | "settings";
                         [disabled]="busy()"
                         (click)="undo(entry.id)"
                       >
-                        {{ "harness.memory.skills.history.undo" | translate }}
+                        {{ 'harness.memory.skills.history.undo' | translate }}
                       </button>
                     }
                   </li>
@@ -418,55 +384,50 @@ type MemoryPanel = "none" | "rename" | "merge" | "history" | "settings";
               </ul>
             }
             <div class="hms__actions">
-              <button
-                type="button"
-                class="hms__button"
-                data-testid="memory-history-close"
-                (click)="close()"
-              >
-                {{ "harness.memory.skills.close" | translate }}
+              <button type="button" class="hms__button" data-testid="memory-history-close" (click)="close()">
+                {{ 'harness.memory.skills.close' | translate }}
               </button>
             </div>
           </section>
         }
 
-        @if (panel() === "none") {
+        @if (panel() === 'none') {
           @if (!skills().length) {
             <p class="hms__empty" role="status" data-testid="memory-skills-empty">
-              {{ "harness.memory.skills.empty" | translate }}
+              {{ 'harness.memory.skills.empty' | translate }}
             </p>
           } @else {
             <table class="hms__table" data-testid="memory-skills-table">
               <caption class="hms__visually-hidden">
-                {{ "harness.memory.skills.tableCaption" | translate }}
+                {{
+                  'harness.memory.skills.tableCaption' | translate
+                }}
               </caption>
               <thead>
                 <tr>
-                  <th scope="col">{{ "harness.memory.skills.col.name" | translate }}</th>
-                  <th scope="col">{{ "harness.memory.skills.col.layer" | translate }}</th>
-                  <th scope="col">{{ "harness.memory.skills.col.root" | translate }}</th>
-                  <th scope="col">{{ "harness.memory.skills.col.links" | translate }}</th>
-                  <th scope="col">{{ "harness.memory.skills.col.version" | translate }}</th>
-                  <th scope="col">{{ "harness.memory.skills.col.actions" | translate }}</th>
+                  <th scope="col">{{ 'harness.memory.skills.col.name' | translate }}</th>
+                  <th scope="col">{{ 'harness.memory.skills.col.layer' | translate }}</th>
+                  <th scope="col">{{ 'harness.memory.skills.col.root' | translate }}</th>
+                  <th scope="col">{{ 'harness.memory.skills.col.links' | translate }}</th>
+                  <th scope="col">{{ 'harness.memory.skills.col.version' | translate }}</th>
+                  <th scope="col">{{ 'harness.memory.skills.col.actions' | translate }}</th>
                 </tr>
               </thead>
               <tbody>
                 @for (skill of skills(); track skill.id) {
-                  <tr
-                    data-testid="memory-skill-row"
-                    [attr.data-skill]="skill.name"
-                    [attr.data-layer]="skill.layer"
-                  >
+                  <tr data-testid="memory-skill-row" [attr.data-skill]="skill.name" [attr.data-layer]="skill.layer">
                     <th scope="row" class="hms__skill-name">
                       {{ skill.name }}
                       @if (skill.evolutionDisabled) {
                         <span class="hms__badge" data-state="opt-out">
-                          {{ "harness.memory.skills.evolution.optOutBadge" | translate }}
+                          {{ 'harness.memory.skills.evolution.optOutBadge' | translate }}
                         </span>
                       }
                     </th>
                     <td>{{ skill.source }}</td>
-                    <td><code class="hms__code">{{ skill.root }}</code></td>
+                    <td>
+                      <code class="hms__code">{{ skill.root }}</code>
+                    </td>
                     <td>{{ skill.linkCount }}</td>
                     <td>{{ skill.version }}</td>
                     <td>
@@ -478,7 +439,7 @@ type MemoryPanel = "none" | "rename" | "merge" | "history" | "settings";
                           [disabled]="busy()"
                           (click)="startRename(skill)"
                         >
-                          {{ "harness.memory.skills.rename.action" | translate }}
+                          {{ 'harness.memory.skills.rename.action' | translate }}
                         </button>
                         <button
                           type="button"
@@ -487,7 +448,7 @@ type MemoryPanel = "none" | "rename" | "merge" | "history" | "settings";
                           [disabled]="busy() || skills().length < 2"
                           (click)="startMerge(skill)"
                         >
-                          {{ "harness.memory.skills.merge.action" | translate }}
+                          {{ 'harness.memory.skills.merge.action' | translate }}
                         </button>
                         <button
                           type="button"
@@ -496,7 +457,7 @@ type MemoryPanel = "none" | "rename" | "merge" | "history" | "settings";
                           [disabled]="busy()"
                           (click)="startHistory(skill)"
                         >
-                          {{ "harness.memory.skills.history.action" | translate }}
+                          {{ 'harness.memory.skills.history.action' | translate }}
                         </button>
                       </div>
                     </td>
@@ -515,36 +476,39 @@ type MemoryPanel = "none" | "rename" | "merge" | "history" | "settings";
           >
             <header class="hms__preview-header">
               <h5 class="hms__panel-title">
-                {{ "harness.memory.skills.preview.title" | translate }}
+                {{ 'harness.memory.skills.preview.title' | translate }}
               </h5>
               <p class="hms__field-hint">
-                {{ "harness.memory.skills.preview.summary" | translate: {
-                  changed: preview.diff.changed.length,
-                  unchanged: preview.diff.unchanged.length,
-                  readOnly: preview.diff.readOnly.length
-                } }}
+                {{
+                  'harness.memory.skills.preview.summary'
+                    | translate
+                      : {
+                          changed: preview.diff.changed.length,
+                          unchanged: preview.diff.unchanged.length,
+                          readOnly: preview.diff.readOnly.length,
+                        }
+                }}
               </p>
             </header>
             @if (!preview.rewrites.length) {
               <p class="hms__field-hint" data-testid="memory-preview-empty">
-                {{ "harness.memory.skills.preview.noLinks" | translate }}
+                {{ 'harness.memory.skills.preview.noLinks' | translate }}
               </p>
             } @else {
               <table class="hms__table hms__table--compact">
                 <thead>
                   <tr>
-                    <th scope="col">{{ "harness.memory.skills.preview.before" | translate }}</th>
-                    <th scope="col">{{ "harness.memory.skills.preview.after" | translate }}</th>
-                    <th scope="col">{{ "harness.memory.skills.preview.state" | translate }}</th>
+                    <th scope="col">{{ 'harness.memory.skills.preview.before' | translate }}</th>
+                    <th scope="col">{{ 'harness.memory.skills.preview.after' | translate }}</th>
+                    <th scope="col">{{ 'harness.memory.skills.preview.state' | translate }}</th>
                   </tr>
                 </thead>
                 <tbody>
                   @for (row of preview.rewrites; track row.linkId) {
-                    <tr
-                      data-testid="memory-preview-row"
-                      [attr.data-changed]="row.changed ? 'true' : 'false'"
-                    >
-                      <td><code class="hms__code">{{ row.before }}</code></td>
+                    <tr data-testid="memory-preview-row" [attr.data-changed]="row.changed ? 'true' : 'false'">
+                      <td>
+                        <code class="hms__code">{{ row.before }}</code>
+                      </td>
                       <td>
                         @if (row.changed) {
                           <code class="hms__code hms__code--after">{{ row.after }}</code>
@@ -555,14 +519,16 @@ type MemoryPanel = "none" | "rename" | "merge" | "history" | "settings";
                       <td>
                         <span
                           class="hms__badge"
-                          [attr.data-state]="row.reason === 'read-only' ? 'read-only' : (row.changed ? 'changed' : 'unchanged')"
+                          [attr.data-state]="
+                            row.reason === 'read-only' ? 'read-only' : row.changed ? 'changed' : 'unchanged'
+                          "
                         >
                           {{
-                            (row.reason === "read-only"
-                              ? "harness.memory.skills.preview.readOnly"
+                            (row.reason === 'read-only'
+                              ? 'harness.memory.skills.preview.readOnly'
                               : row.changed
-                                ? "harness.memory.skills.preview.changed"
-                                : "harness.memory.skills.preview.unchanged"
+                                ? 'harness.memory.skills.preview.changed'
+                                : 'harness.memory.skills.preview.unchanged'
                             ) | translate
                           }}
                         </span>
@@ -575,14 +541,14 @@ type MemoryPanel = "none" | "rename" | "merge" | "history" | "settings";
             @if (preview.blockedReasons.length) {
               <p class="hms__field-error" role="alert" data-testid="memory-preview-blocked">
                 @for (reason of preview.blockedReasons; track reason) {
-                  {{ "harness.memory.skills.blocker." + reason | translate }}
+                  {{ 'harness.memory.skills.blocker.' + reason | translate }}
                 }
               </p>
             }
             @if (blockers().length) {
               <ul class="hms__blockers" data-testid="memory-apply-blockers">
                 @for (blocker of blockers(); track blocker) {
-                  <li>{{ "harness.memory.skills.blocker." + blocker | translate }}</li>
+                  <li>{{ 'harness.memory.skills.blocker.' + blocker | translate }}</li>
                 }
               </ul>
             }
@@ -672,7 +638,7 @@ type MemoryPanel = "none" | "rename" | "merge" | "history" | "settings";
         outline: 2px solid var(--dcf-alias-border-focus, Highlight);
         outline-offset: 2px;
       }
-      .hms__input[aria-invalid="true"] {
+      .hms__input[aria-invalid='true'] {
         border-color: var(--dcf-alias-state-danger-strong, #b91c1c);
       }
       .hms__field-error,
@@ -751,15 +717,15 @@ type MemoryPanel = "none" | "rename" | "merge" | "history" | "settings";
         letter-spacing: 0.04em;
         white-space: nowrap;
       }
-      .hms__badge[data-state="changed"] {
+      .hms__badge[data-state='changed'] {
         border-color: var(--dcf-alias-success-border, color-mix(in srgb, Highlight 45%, transparent));
         background: var(--dcf-alias-success-soft, color-mix(in srgb, Highlight 14%, transparent));
       }
-      .hms__badge[data-state="read-only"],
-      .hms__badge[data-state="opt-out"] {
+      .hms__badge[data-state='read-only'],
+      .hms__badge[data-state='opt-out'] {
         color: var(--dcf-alias-text-tertiary, color-mix(in srgb, CanvasText 55%, Canvas));
       }
-      .hms__badge[data-state="unchanged"] {
+      .hms__badge[data-state='unchanged'] {
         color: var(--dcf-alias-text-secondary, color-mix(in srgb, CanvasText 78%, Canvas));
       }
       .hms__code {
@@ -899,19 +865,18 @@ export class HarnessMemorySkillsComponent {
   /** Emits a ledger entry id when the operator asks to undo it. */
   readonly undoRequest = output<string>();
 
-  private readonly panelSignal = signal<MemoryPanel>("none");
+  private readonly panelSignal = signal<MemoryPanel>('none');
   private readonly renameId = signal<string | null>(null);
   private readonly mergeId = signal<string | null>(null);
   private readonly mergeIds = signal<readonly string[]>([]);
-  private readonly confirmationSignal =
-    signal<HarnessMemoryConfirmation>(emptyMemoryConfirmation());
-  readonly rootDraftSignal = signal("");
+  private readonly confirmationSignal = signal<HarnessMemoryConfirmation>(emptyMemoryConfirmation());
+  readonly rootDraftSignal = signal('');
   readonly evolutionDraftSignal = signal(true);
 
   /** Currently open panel. */
   readonly panel = this.panelSignal.asReadonly();
   /** Raw rename-target name input. */
-  readonly renameName = signal("");
+  readonly renameName = signal('');
   /** Raw custom-root input. */
   readonly rootDraft = this.rootDraftSignal.asReadonly();
   /** Raw global evolution toggle. */
@@ -920,83 +885,56 @@ export class HarnessMemorySkillsComponent {
   readonly confirmation = this.confirmationSignal.asReadonly();
 
   /** The skill being renamed, or `null`. */
-  readonly renameTarget = computed(
-    () => this.skills().find((skill) => skill.id === this.renameId()) ?? null
-  );
+  readonly renameTarget = computed(() => this.skills().find((skill) => skill.id === this.renameId()) ?? null);
   /** The merge target, or `null`. */
-  readonly mergeTarget = computed(
-    () => this.skills().find((skill) => skill.id === this.mergeId()) ?? null
-  );
+  readonly mergeTarget = computed(() => this.skills().find((skill) => skill.id === this.mergeId()) ?? null);
   /** Skills that may be folded into the merge target. */
-  readonly mergeCandidates = computed(() =>
-    this.skills().filter((skill) => skill.id !== this.mergeId())
-  );
+  readonly mergeCandidates = computed(() => this.skills().filter((skill) => skill.id !== this.mergeId()));
   /** The selected merge sources. */
   readonly mergeSources = computed(() =>
-    this.skills().filter(
-      (skill) =>
-        skill.id !== this.mergeId() && this.mergeIds().includes(skill.id)
-    )
+    this.skills().filter((skill) => skill.id !== this.mergeId() && this.mergeIds().includes(skill.id))
   );
   /** Name of the skill whose ledger is open. */
-  readonly historySkillName = computed(
-    () => this.skills().find((skill) => skill.id === this.renameId())?.name ?? ""
-  );
+  readonly historySkillName = computed(() => this.skills().find((skill) => skill.id === this.renameId())?.name ?? '');
   /** Whether the rename draft is still the current name. */
   readonly invalidName = computed(() => {
     const preview = this.renamePreview();
-    return Boolean(preview && preview.blockedReasons.includes("invalid-name"));
+    return Boolean(preview && preview.blockedReasons.includes('invalid-name'));
   });
   /** Whether the custom root draft is syntactically invalid. */
   readonly rootInvalid = computed(
-    () =>
-      this.rootDraft().trim().length > 0 &&
-      !isValidMemorySkillRoot(this.rootDraft())
+    () => this.rootDraft().trim().length > 0 && !isValidMemorySkillRoot(this.rootDraft())
   );
   /** Client-side rename preview, or `null`. */
   readonly renamePreview = computed<HarnessMemoryPreview | null>(() => {
     const target = this.renameTarget();
     if (!target) return null;
-    return buildMemoryRenamePreview(
-      target,
-      this.renameName(),
-      this.links(),
-      this.settings()
-    );
+    return buildMemoryRenamePreview(target, this.renameName(), this.links(), this.settings());
   });
   /** Client-side merge preview, or `null`. */
   readonly mergePreview = computed<HarnessMemoryPreview | null>(() => {
     const target = this.mergeTarget();
     if (!target) return null;
-    return buildMemoryMergePreview(
-      target,
-      this.mergeSources(),
-      this.links(),
-      this.settings()
-    );
+    return buildMemoryMergePreview(target, this.mergeSources(), this.links(), this.settings());
   });
   /** Preview for the open panel. */
   readonly activePreview = computed<HarnessMemoryPreview | null>(() => {
-    if (this.panelSignal() === "rename") return this.renamePreview();
-    if (this.panelSignal() === "merge") return this.mergePreview();
+    if (this.panelSignal() === 'rename') return this.renamePreview();
+    if (this.panelSignal() === 'merge') return this.mergePreview();
     return null;
   });
   /** Confirmation tokens still missing before Apply is enabled. */
   readonly blockers = computed(() => {
     const preview = this.activePreview();
-    return preview
-      ? memoryPreviewBlockers(preview, this.confirmationSignal())
-      : [];
+    return preview ? memoryPreviewBlockers(preview, this.confirmationSignal()) : [];
   });
   /** Whether the active preview may be applied. */
   readonly canApply = computed(() => {
     const preview = this.activePreview();
-    return preview
-      ? canApplyMemoryPreview(preview, this.confirmationSignal())
-      : false;
+    return preview ? canApplyMemoryPreview(preview, this.confirmationSignal()) : false;
   });
   /** Human-readable blocker summary used as the disabled-button title. */
-  readonly blockersTitle = computed(() => this.blockers().join(", "));
+  readonly blockersTitle = computed(() => this.blockers().join(', '));
 
   /**
    * @description Open the rename panel for a skill.
@@ -1009,7 +947,7 @@ export class HarnessMemorySkillsComponent {
     this.resetConfirmation();
     this.renameId.set(skill.id);
     this.renameName.set(skill.name);
-    this.panelSignal.set("rename");
+    this.panelSignal.set('rename');
   }
 
   /**
@@ -1023,7 +961,7 @@ export class HarnessMemorySkillsComponent {
     this.resetConfirmation();
     this.mergeId.set(skill.id);
     this.mergeIds.set([]);
-    this.panelSignal.set("merge");
+    this.panelSignal.set('merge');
   }
 
   /**
@@ -1061,7 +999,7 @@ export class HarnessMemorySkillsComponent {
    */
   startHistory(skill: HarnessMemorySkillView): void {
     this.renameId.set(skill.id);
-    this.panelSignal.set("history");
+    this.panelSignal.set('history');
     this.historyRequest.emit(skill.id);
   }
 
@@ -1072,9 +1010,9 @@ export class HarnessMemorySkillsComponent {
    * @memberOf HarnessMemorySkillsComponent
    */
   openSettings(): void {
-    this.rootDraftSignal.set(this.settings()?.customRoot ?? "");
+    this.rootDraftSignal.set(this.settings()?.customRoot ?? '');
     this.evolutionDraftSignal.set(this.settings()?.evolutionEnabled ?? true);
-    this.panelSignal.set("settings");
+    this.panelSignal.set('settings');
   }
 
   /**
@@ -1084,7 +1022,7 @@ export class HarnessMemorySkillsComponent {
    * @memberOf HarnessMemorySkillsComponent
    */
   close(): void {
-    this.panelSignal.set("none");
+    this.panelSignal.set('none');
     this.renameId.set(null);
     this.mergeId.set(null);
     this.mergeIds.set([]);
@@ -1162,8 +1100,8 @@ export class HarnessMemorySkillsComponent {
    * @memberOf HarnessMemorySkillsComponent
    */
   formatTime(value: number): string {
-    if (!Number.isFinite(value)) return "—";
-    return new Date(value).toISOString().slice(0, 16).replace("T", " ");
+    if (!Number.isFinite(value)) return '—';
+    return new Date(value).toISOString().slice(0, 16).replace('T', ' ');
   }
 
   /**

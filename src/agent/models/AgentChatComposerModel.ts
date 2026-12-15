@@ -9,14 +9,8 @@
  * `canSend` guard. (No component/story consumes the model yet; the rendering
  * engine wiring is the slice U3 deliverable.)
  */
-import {
-  minlength,
-  model,
-  Model,
-  ModelArg,
-  required,
-} from "@decaf-ts/decorator-validation";
-import { uielement, uimodel } from "@decaf-ts/ui-decorators";
+import { minlength, model, Model, type ModelArg, required } from '@decaf-ts/decorator-validation';
+import { uielement, uimodel } from '@decaf-ts/ui-decorators';
 
 /** Composer model holding the message text the user is about to send.
  *
@@ -26,16 +20,16 @@ import { uielement, uimodel } from "@decaf-ts/ui-decorators";
  * composer.hasErrors(); // { message: … } — required + minlength(1)
  * ```
  */
-@uimodel("ngx-decaf-crud-form")
+@uimodel('ngx-decaf-crud-form')
 @model()
 export class AgentChatComposerModel extends Model {
   /** Message text; required and non-empty (renders as a textarea). */
   @required()
   @minlength(1)
-  @uielement("ngx-decaf-crud-field", {
-    label: "agent.chat.composer.message.label",
-    placeholder: "agent.chat.composer.message.placeholder",
-    type: "textarea",
+  @uielement('ngx-decaf-crud-field', {
+    label: 'agent.chat.composer.message.label',
+    placeholder: 'agent.chat.composer.message.placeholder',
+    type: 'textarea',
   })
   message!: string;
 

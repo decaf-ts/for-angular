@@ -18,10 +18,7 @@ const WHILE = 'core-loop-while-While-loop';
 
 async function addWhileNode(page: Page): Promise<void> {
   await page.locator('button.graph-renderer__palette-btn').click();
-  const entry = page
-    .locator('.graph-renderer__palette-item')
-    .filter({ hasText: 'While loop' })
-    .first();
+  const entry = page.locator('.graph-renderer__palette-item').filter({ hasText: 'While loop' }).first();
   await expect(entry).toBeVisible();
   await entry.click();
   await expect(getNodeArticle(page, WHILE)).toBeVisible({ timeout: 10_000 });
@@ -97,9 +94,7 @@ test.describe('GraphWhileLoopNode (core.loop.while), palette-added', () => {
     await openNodeEditor(page, WHILE);
     const inspection = page.locator('.graph-node-inspection');
     await expect(inspection).toBeVisible({ timeout: 10000 });
-    await expect(
-      inspection.locator('.graph-node-inspection__pane--crud app-graph-node-inline-editor')
-    ).toBeVisible();
+    await expect(inspection.locator('.graph-node-inspection__pane--crud app-graph-node-inline-editor')).toBeVisible();
     expect(await inspection.locator('app-graph-port-field').count()).toBeGreaterThan(0);
     await inspection.locator('.graph-node-inspection__close').click();
   });

@@ -37,13 +37,7 @@ describe('graph adapter', () => {
       ])
     );
     expect(summary.edgeLabels.map((item) => item.label)).toEqual(
-      expect.arrayContaining([
-        'count',
-        'text',
-        'lines',
-        'results',
-        'final-result',
-      ])
+      expect.arrayContaining(['count', 'text', 'lines', 'results', 'final-result'])
     );
   });
 
@@ -198,12 +192,7 @@ describe('graph adapter', () => {
       },
     }));
 
-    const snapshot = buildGraphRendererSnapshot(
-      TextPipelineWorkflow as never,
-      model,
-      inputValues,
-      duplicateInputs
-    );
+    const snapshot = buildGraphRendererSnapshot(TextPipelineWorkflow as never, model, inputValues, duplicateInputs);
 
     // R2-2: the snapshot is the canonical wrapper only — no version/definition/state.
     expect(snapshot.document).toBeDefined();
@@ -227,12 +216,7 @@ describe('graph adapter', () => {
 
     const catalogue = new GraphNodeCatalogStore();
     catalogue.setManifests(GRAPH_NODE_MANIFEST_FIXTURES);
-    const restored = buildGraphRendererStateFromSnapshot(
-      TextPipelineWorkflow as never,
-      snapshot,
-      catalogue,
-      injector
-    );
+    const restored = buildGraphRendererStateFromSnapshot(TextPipelineWorkflow as never, snapshot, catalogue, injector);
 
     expect(restored.duplicateCounts).toEqual({
       count: 1,

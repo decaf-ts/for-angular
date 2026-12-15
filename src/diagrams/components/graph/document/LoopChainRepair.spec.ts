@@ -12,11 +12,7 @@
  * - command generation is idempotent: applying the commands and asking again
  *   produces nothing, so a no-op repair never churns the document.
  */
-import type {
-  GraphEdgeInstance,
-  GraphNodeInstance,
-  GraphWorkflowDocument,
-} from '@decaf-ts/as-graph/shared';
+import type { GraphEdgeInstance, GraphNodeInstance, GraphWorkflowDocument } from '@decaf-ts/as-graph/shared';
 import { applyGraphDocumentCommand } from './GraphDocumentCommands';
 import {
   GRAPH_FOREACH_LOOP_KIND,
@@ -134,55 +130,68 @@ describe('LoopChainRepair — canonical foreach body walk', () => {
   });
 
   it('honours non-default ports on the first and last body step', () => {
-    const document = documentOf(['a'], [
-      { source: LOOP_ID, sourcePort: GRAPH_LOOP_ITEM_PORT, target: 'a', targetPort: 'text' },
-      { source: 'a', sourcePort: 'result', target: LOOP_ID, targetPort: GRAPH_LOOP_CONNECTION_PORT },
-    ]);
+    const document = documentOf(
+      ['a'],
+      [
+        { source: LOOP_ID, sourcePort: GRAPH_LOOP_ITEM_PORT, target: 'a', targetPort: 'text' },
+        { source: 'a', sourcePort: 'result', target: LOOP_ID, targetPort: GRAPH_LOOP_CONNECTION_PORT },
+      ]
+    );
 
-    expect(graphLoopBodyOrderOf(document, LOOP_ID)).toEqual([
-      { nodeId: 'a', inputPort: 'text', outputPort: 'result' },
-    ]);
+    expect(graphLoopBodyOrderOf(document, LOOP_ID)).toEqual([{ nodeId: 'a', inputPort: 'text', outputPort: 'result' }]);
   });
 
   it('follows mandatory chain edges only and ignores a decoy relation', () => {
-    const document = documentOf(['a', 'b'], [
-      { source: LOOP_ID, sourcePort: GRAPH_LOOP_ITEM_PORT, target: 'a', targetPort: 'value' },
-      { source: 'a', sourcePort: 'value', target: 'b', targetPort: 'value' },
-      { source: 'b', sourcePort: 'value', target: LOOP_ID, targetPort: GRAPH_LOOP_CONNECTION_PORT },
-      { source: 'a', sourcePort: 'other', target: 'b', targetPort: 'value', mandatory: false },
-    ]);
+    const document = documentOf(
+      ['a', 'b'],
+      [
+        { source: LOOP_ID, sourcePort: GRAPH_LOOP_ITEM_PORT, target: 'a', targetPort: 'value' },
+        { source: 'a', sourcePort: 'value', target: 'b', targetPort: 'value' },
+        { source: 'b', sourcePort: 'value', target: LOOP_ID, targetPort: GRAPH_LOOP_CONNECTION_PORT },
+        { source: 'a', sourcePort: 'other', target: 'b', targetPort: 'value', mandatory: false },
+      ]
+    );
 
     expect(graphLoopBodyOrderOf(document, LOOP_ID).map((step) => step.nodeId)).toEqual(['a', 'b']);
   });
 
   it('never follows a chain edge into a ghost node', () => {
-    const document = documentOf(['a'], [
-      { source: LOOP_ID, sourcePort: GRAPH_LOOP_ITEM_PORT, target: 'ghost-loop-1', targetPort: 'in' },
-      { source: 'ghost-loop-1', sourcePort: 'out', target: LOOP_ID, targetPort: GRAPH_LOOP_CONNECTION_PORT },
-    ]);
+    const document = documentOf(
+      ['a'],
+      [
+        { source: LOOP_ID, sourcePort: GRAPH_LOOP_ITEM_PORT, target: 'ghost-loop-1', targetPort: 'in' },
+        { source: 'ghost-loop-1', sourcePort: 'out', target: LOOP_ID, targetPort: GRAPH_LOOP_CONNECTION_PORT },
+      ]
+    );
     document.nodes.push({ id: 'ghost-loop-1', kind: 'graph.ghost', label: 'Add node', parameters: {} });
 
     expect(graphLoopBodyOrderOf(document, LOOP_ID)).toEqual([]);
   });
 
   it('stops at the loop connection port and ignores an edge that leaves the body', () => {
-    const document = documentOf(['a', 'b'], [
-      { source: LOOP_ID, sourcePort: GRAPH_LOOP_ITEM_PORT, target: 'a', targetPort: 'value' },
-      { source: 'a', sourcePort: 'value', target: 'b', targetPort: 'value' },
-      { source: 'b', sourcePort: 'value', target: LOOP_ID, targetPort: GRAPH_LOOP_CONNECTION_PORT },
-      { source: 'b', sourcePort: 'value', target: 'outside', targetPort: 'value' },
-    ]);
+    const document = documentOf(
+      ['a', 'b'],
+      [
+        { source: LOOP_ID, sourcePort: GRAPH_LOOP_ITEM_PORT, target: 'a', targetPort: 'value' },
+        { source: 'a', sourcePort: 'value', target: 'b', targetPort: 'value' },
+        { source: 'b', sourcePort: 'value', target: LOOP_ID, targetPort: GRAPH_LOOP_CONNECTION_PORT },
+        { source: 'b', sourcePort: 'value', target: 'outside', targetPort: 'value' },
+      ]
+    );
     document.nodes.push(nodeOf('outside'));
 
     expect(graphLoopBodyOrderOf(document, LOOP_ID).map((step) => step.nodeId)).toEqual(['a', 'b']);
   });
 
   it('is cycle-safe when a stale chain edge loops back to an earlier body node', () => {
-    const document = documentOf(['a', 'b'], [
-      { source: LOOP_ID, sourcePort: GRAPH_LOOP_ITEM_PORT, target: 'a', targetPort: 'value' },
-      { source: 'a', sourcePort: 'value', target: 'b', targetPort: 'value' },
-      { source: 'b', sourcePort: 'value', target: 'a', targetPort: 'value' },
-    ]);
+    const document = documentOf(
+      ['a', 'b'],
+      [
+        { source: LOOP_ID, sourcePort: GRAPH_LOOP_ITEM_PORT, target: 'a', targetPort: 'value' },
+        { source: 'a', sourcePort: 'value', target: 'b', targetPort: 'value' },
+        { source: 'b', sourcePort: 'value', target: 'a', targetPort: 'value' },
+      ]
+    );
 
     expect(graphLoopBodyOrderOf(document, LOOP_ID).map((step) => step.nodeId)).toEqual(['a', 'b']);
   });
@@ -199,9 +208,10 @@ describe('LoopChainRepair — command generation', () => {
 
   it('builds the canonical chain for an empty loop receiving its first body node', () => {
     const document = documentOf([], undefined, ['a']);
-    const commands = graphLoopChainCommandsFor(document, new Map([[LOOP_ID, [
-      { nodeId: 'a', inputPort: 'value', outputPort: 'value' },
-    ]]]));
+    const commands = graphLoopChainCommandsFor(
+      document,
+      new Map([[LOOP_ID, [{ nodeId: 'a', inputPort: 'value', outputPort: 'value' }]]])
+    );
 
     expect(commands).toEqual([
       {
@@ -230,11 +240,16 @@ describe('LoopChainRepair — command generation', () => {
     const document = documentOf(['a', 'b'], undefined, ['c']);
     const commands = graphLoopChainCommandsFor(
       document,
-      new Map([[LOOP_ID, [
-        { nodeId: 'a', inputPort: 'value', outputPort: 'value' },
-        { nodeId: 'b', inputPort: 'value', outputPort: 'value' },
-        { nodeId: 'c', inputPort: 'value', outputPort: 'value' },
-      ]]])
+      new Map([
+        [
+          LOOP_ID,
+          [
+            { nodeId: 'a', inputPort: 'value', outputPort: 'value' },
+            { nodeId: 'b', inputPort: 'value', outputPort: 'value' },
+            { nodeId: 'c', inputPort: 'value', outputPort: 'value' },
+          ],
+        ],
+      ])
     );
 
     expect(commands).toEqual([
@@ -263,11 +278,16 @@ describe('LoopChainRepair — command generation', () => {
     const document = documentOf(['a', 'b'], undefined, ['inserted']);
     const commands = graphLoopChainCommandsFor(
       document,
-      new Map([[LOOP_ID, [
-        { nodeId: 'a', inputPort: 'value', outputPort: 'value' },
-        { nodeId: 'inserted', inputPort: 'value', outputPort: 'value' },
-        { nodeId: 'b', inputPort: 'value', outputPort: 'value' },
-      ]]])
+      new Map([
+        [
+          LOOP_ID,
+          [
+            { nodeId: 'a', inputPort: 'value', outputPort: 'value' },
+            { nodeId: 'inserted', inputPort: 'value', outputPort: 'value' },
+            { nodeId: 'b', inputPort: 'value', outputPort: 'value' },
+          ],
+        ],
+      ])
     );
 
     expect(commands).toEqual([
@@ -289,26 +309,28 @@ describe('LoopChainRepair — command generation', () => {
     ]);
 
     const repaired = applyAll(document, commands);
-    expect(graphLoopBodyOrderOf(repaired, LOOP_ID).map((step) => step.nodeId)).toEqual([
-      'a',
-      'inserted',
-      'b',
-    ]);
+    expect(graphLoopBodyOrderOf(repaired, LOOP_ID).map((step) => step.nodeId)).toEqual(['a', 'inserted', 'b']);
   });
 
   it('deleting a mid body node keeps the surviving order and reconnects neighbours', () => {
     // The canvas already removed `b` and every edge touching it; the repair
     // receives the pre-delete body order filtered to the survivors.
-    const document = documentOf(['a', 'c'], [
-      { source: LOOP_ID, sourcePort: GRAPH_LOOP_ITEM_PORT, target: 'a', targetPort: 'value' },
-    ]);
+    const document = documentOf(
+      ['a', 'c'],
+      [{ source: LOOP_ID, sourcePort: GRAPH_LOOP_ITEM_PORT, target: 'a', targetPort: 'value' }]
+    );
 
     const commands = graphLoopChainCommandsFor(
       document,
-      new Map([[LOOP_ID, [
-        { nodeId: 'a', inputPort: 'value', outputPort: 'value' },
-        { nodeId: 'c', inputPort: 'value', outputPort: 'value' },
-      ]]])
+      new Map([
+        [
+          LOOP_ID,
+          [
+            { nodeId: 'a', inputPort: 'value', outputPort: 'value' },
+            { nodeId: 'c', inputPort: 'value', outputPort: 'value' },
+          ],
+        ],
+      ])
     );
 
     expect(commands).toEqual([
@@ -340,10 +362,13 @@ describe('LoopChainRepair — command generation', () => {
   });
 
   it('reconnects the loop when the only body node is deleted (empty loop)', () => {
-    const document = documentOf([], [
-      { source: LOOP_ID, sourcePort: GRAPH_LOOP_ITEM_PORT, target: 'a', targetPort: 'value' },
-      { source: 'a', sourcePort: 'value', target: LOOP_ID, targetPort: GRAPH_LOOP_CONNECTION_PORT },
-    ]);
+    const document = documentOf(
+      [],
+      [
+        { source: LOOP_ID, sourcePort: GRAPH_LOOP_ITEM_PORT, target: 'a', targetPort: 'value' },
+        { source: 'a', sourcePort: 'value', target: LOOP_ID, targetPort: GRAPH_LOOP_CONNECTION_PORT },
+      ]
+    );
 
     const commands = graphLoopChainCommandsFor(document, new Map([[LOOP_ID, []]]));
 
@@ -359,10 +384,15 @@ describe('LoopChainRepair — command generation', () => {
 
   it('is idempotent: applying the commands then regenerating dispatches nothing', () => {
     const document = documentOf(['a'], undefined, ['b']);
-    const orders = new Map([[LOOP_ID, [
-      { nodeId: 'a', inputPort: 'value', outputPort: 'value' },
-      { nodeId: 'b', inputPort: 'value', outputPort: 'value' },
-    ]]]);
+    const orders = new Map([
+      [
+        LOOP_ID,
+        [
+          { nodeId: 'a', inputPort: 'value', outputPort: 'value' },
+          { nodeId: 'b', inputPort: 'value', outputPort: 'value' },
+        ],
+      ],
+    ]);
 
     const repaired = applyAll(document, graphLoopChainCommandsFor(document, orders));
 

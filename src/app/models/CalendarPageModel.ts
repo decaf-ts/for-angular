@@ -6,7 +6,7 @@
  * rendered through the default page's renderer with no page class. The model version of
  * `src/app/pages/calendar`; state and actions live in {@link CalendarHandler}.
  */
-import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
+import { model, Model, type type ModelArg } from '@decaf-ts/decorator-validation';
 import {
   HTML5InputTypes,
   uichild,

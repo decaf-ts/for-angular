@@ -18,12 +18,23 @@ const coreCss = readFileSync(join(process.cwd(), 'src/assets/core.css'), 'utf8')
 function mount(inputs: Record<string, unknown> = {}): ComponentFixture<DcfChatArtifactSkeletonComponent> {
   TestBed.resetTestingModule();
   const languageChanges = new Subject<{ lang: string }>();
-  const media = { isDarkModeSignal: signal(false), toggleClass: (element: ElementRef<HTMLElement>, name: string, enabled: boolean) => element.nativeElement.classList.toggle(name, enabled) };
+  const media = {
+    isDarkModeSignal: signal(false),
+    toggleClass: (element: ElementRef<HTMLElement>, name: string, enabled: boolean) =>
+      element.nativeElement.classList.toggle(name, enabled),
+  };
   TestBed.configureTestingModule({
     imports: [DcfChatArtifactSkeletonComponent],
     providers: [
       { provide: NgxMediaService, useValue: media },
-      { provide: TranslateService, useValue: { currentLang: 'en', onLangChange: languageChanges, instant: (key: string) => labels[key as keyof typeof labels] ?? key } },
+      {
+        provide: TranslateService,
+        useValue: {
+          currentLang: 'en',
+          onLangChange: languageChanges,
+          instant: (key: string) => labels[key as keyof typeof labels] ?? key,
+        },
+      },
     ],
   });
   const fixture = TestBed.createComponent(DcfChatArtifactSkeletonComponent);
@@ -32,10 +43,17 @@ function mount(inputs: Record<string, unknown> = {}): ComponentFixture<DcfChatAr
   return fixture;
 }
 
-function element(fixture: ComponentFixture<DcfChatArtifactSkeletonComponent>): HTMLElement { return fixture.nativeElement as HTMLElement; }
+function element(fixture: ComponentFixture<DcfChatArtifactSkeletonComponent>): HTMLElement {
+  return fixture.nativeElement as HTMLElement;
+}
 function expectSlotRendered(root: HTMLElement, classes: string, slot: string): void {
   const tokens = classes.split(/\s+/).filter(Boolean);
-  expect(Array.from(root.querySelectorAll<HTMLElement>('*')).some((node) => tokens.every((token) => node.classList.contains(token))), `${slot} slot`).toBe(true);
+  expect(
+    Array.from(root.querySelectorAll<HTMLElement>('*')).some((node) =>
+      tokens.every((token) => node.classList.contains(token))
+    ),
+    `${slot} slot`
+  ).toBe(true);
 }
 
 describe('DcfChatArtifactSkeletonComponent', () => {
@@ -43,7 +61,8 @@ describe('DcfChatArtifactSkeletonComponent', () => {
 
   it('exposes the upstream inputs and outputs and the IDecafComponent members as signals', () => {
     const component = mount().componentInstance;
-    for (const key of ['variant', 'lines', 'label', 'className', 'uid', 'locale', 'refreshing', 'enableDarkMode']) expect(isSignal(component[key as keyof typeof component])).toBe(true);
+    for (const key of ['variant', 'lines', 'label', 'className', 'uid', 'locale', 'refreshing', 'enableDarkMode'])
+      expect(isSignal(component[key as keyof typeof component])).toBe(true);
   });
   it('joins the theme root classes with the caller className in elementClass', () => {
     const fixture = mount({ className: 'caller-width' });
@@ -53,10 +72,19 @@ describe('DcfChatArtifactSkeletonComponent', () => {
   it('renders every theme slot and every union key with its fallback', () => {
     const full = mount();
     const root = element(full);
-    for (const key of ['root', 'full', 'header', 'body', 'bar', 'badge', 'title', 'action', 'line', 'label'] as const) expectSlotRendered(root, chatArtifactSkeletonTheme[key], key);
+    for (const key of ['root', 'full', 'header', 'body', 'bar', 'badge', 'title', 'action', 'line', 'label'] as const)
+      expectSlotRendered(root, chatArtifactSkeletonTheme[key], key);
     expectSlotRendered(root, chatArtifactSkeletonTheme.variant.full, 'variant.full');
-    expectSlotRendered(element(mount({ variant: 'inline' })), chatArtifactSkeletonTheme.variant.inline, 'variant.inline');
-    expectSlotRendered(element(mount({ variant: 'unknown' })), chatArtifactSkeletonTheme.variant.full, 'variant fallback');
+    expectSlotRendered(
+      element(mount({ variant: 'inline' })),
+      chatArtifactSkeletonTheme.variant.inline,
+      'variant.inline'
+    );
+    expectSlotRendered(
+      element(mount({ variant: 'unknown' })),
+      chatArtifactSkeletonTheme.variant.full,
+      'variant fallback'
+    );
     expectSlotRendered(element(mount({ variant: 'inline' })), chatArtifactSkeletonTheme.inlineBar, 'inlineBar');
   });
   it('keeps one state class over its base slot in computed style with core.css loaded', () => {
@@ -70,7 +98,9 @@ describe('DcfChatArtifactSkeletonComponent', () => {
   });
   it('receives the dark palette class and ignores it when enableDarkMode is false', () => {
     const fixture = mount();
-    const media = TestBed.inject(NgxMediaService) as unknown as { isDarkModeSignal: ReturnType<typeof signal<boolean>> };
+    const media = TestBed.inject(NgxMediaService) as unknown as {
+      isDarkModeSignal: ReturnType<typeof signal<boolean>>;
+    };
     media.isDarkModeSignal.set(true);
     fixture.detectChanges();
     expect(fixture.nativeElement.classList.contains(AngularEngineKeys.DARK_PALETTE_CLASS)).toBe(true);
@@ -84,8 +114,14 @@ describe('DcfChatArtifactSkeletonComponent', () => {
     expect(root.querySelector('[role="status"][aria-busy="true"]')).toBeTruthy();
   });
   it('exposes accessible names and states from translated keys and lets inputs override them', () => {
-    expect(element(mount()).querySelector('[role="status"]')?.getAttribute('aria-label')).toBe(labels['component.agent.artifact_skeleton.full_label']);
-    expect(element(mount({ variant: 'inline', label: 'Fetching document' })).querySelector('[role="status"]')?.getAttribute('aria-label')).toBe('Fetching document');
+    expect(element(mount()).querySelector('[role="status"]')?.getAttribute('aria-label')).toBe(
+      labels['component.agent.artifact_skeleton.full_label']
+    );
+    expect(
+      element(mount({ variant: 'inline', label: 'Fetching document' }))
+        .querySelector('[role="status"]')
+        ?.getAttribute('aria-label')
+    ).toBe('Fetching document');
   });
   it('shows a visible focus outline and a 24 by 24 target on every interactive element', () => {
     expect(element(mount()).querySelectorAll('button, a, input, select, textarea, [tabindex]')).toHaveLength(0);
@@ -100,17 +136,23 @@ describe('DcfChatArtifactSkeletonComponent', () => {
     expect(root.querySelector('.dcf-agent-artifact-skeleton__header')).not.toBeNull();
     expect(root.querySelectorAll('.dcf-agent-artifact-skeleton__line')).toHaveLength(4);
   });
-  it('honours the requested number of lines', () => expect(element(mount({ lines: 7 })).querySelectorAll('.dcf-agent-artifact-skeleton__line')).toHaveLength(7));
-  it('clamps non-positive line counts to one', () => expect(element(mount({ lines: 0 })).querySelectorAll('.dcf-agent-artifact-skeleton__line')).toHaveLength(1));
+  it('honours the requested number of lines', () =>
+    expect(element(mount({ lines: 7 })).querySelectorAll('.dcf-agent-artifact-skeleton__line')).toHaveLength(7));
+  it('clamps non-positive line counts to one', () =>
+    expect(element(mount({ lines: 0 })).querySelectorAll('.dcf-agent-artifact-skeleton__line')).toHaveLength(1));
   it('renders the inline variant with its label', () => {
     const root = element(mount({ variant: 'inline' }));
-    expect(root.querySelector('.dcf-agent-artifact-skeleton__inline')?.getAttribute('aria-label')).toBe('Loading artifact…');
+    expect(root.querySelector('.dcf-agent-artifact-skeleton__inline')?.getAttribute('aria-label')).toBe(
+      'Loading artifact…'
+    );
     expect(root.querySelector('.dcf-agent-artifact-skeleton__label')?.textContent).toContain('Loading artifact');
     expect(root.querySelector('.dcf-agent-artifact-skeleton__full')).toBeNull();
   });
   it('lets callers override the accessible label', () => {
     const root = element(mount({ variant: 'inline', label: 'Fetching document' }));
-    expect(root.querySelector('.dcf-agent-artifact-skeleton__inline')?.getAttribute('aria-label')).toBe('Fetching document');
+    expect(root.querySelector('.dcf-agent-artifact-skeleton__inline')?.getAttribute('aria-label')).toBe(
+      'Fetching document'
+    );
     expect(root.querySelector('.dcf-agent-artifact-skeleton__label')?.textContent).toContain('Fetching document');
   });
 });

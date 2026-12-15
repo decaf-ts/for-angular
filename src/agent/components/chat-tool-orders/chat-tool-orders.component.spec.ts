@@ -23,10 +23,14 @@ function mount(inputs: Record<string, unknown> = {}): ComponentFixture<DcfChatTo
 }
 
 function rows(fixture: ComponentFixture<DcfChatToolOrdersComponent>): HTMLButtonElement[] {
-  return Array.from(root(fixture).querySelectorAll('ngx-decaf-button button.dcf-chat-tool-orders__row')) as HTMLButtonElement[];
+  return Array.from(
+    root(fixture).querySelectorAll('ngx-decaf-button button.dcf-chat-tool-orders__row')
+  ) as HTMLButtonElement[];
 }
 
-function root(fixture: ComponentFixture<DcfChatToolOrdersComponent>): HTMLElement { return fixture.nativeElement.firstElementChild as HTMLElement; }
+function root(fixture: ComponentFixture<DcfChatToolOrdersComponent>): HTMLElement {
+  return fixture.nativeElement.firstElementChild as HTMLElement;
+}
 
 describe('DcfChatToolOrdersComponent', () => {
   let translate: TranslateService;
@@ -36,18 +40,25 @@ describe('DcfChatToolOrdersComponent', () => {
     darkMode = signal(false);
     TestBed.configureTestingModule({
       imports: [DcfChatToolOrdersComponent, TranslateModule.forRoot()],
-      providers: [provideRouter([]), {
-        provide: NgxMediaService,
-        useValue: {
-          isDarkModeSignal: darkMode,
-          toggleClass: (elementRef: { nativeElement: HTMLElement }, className: string, active: boolean): void => {
-            elementRef.nativeElement.classList.toggle(className, active);
+      providers: [
+        provideRouter([]),
+        {
+          provide: NgxMediaService,
+          useValue: {
+            isDarkModeSignal: darkMode,
+            toggleClass: (elementRef: { nativeElement: HTMLElement }, className: string, active: boolean): void => {
+              elementRef.nativeElement.classList.toggle(className, active);
+            },
           },
         },
-      }],
+      ],
     });
     translate = TestBed.inject(TranslateService);
-    translate.setTranslation('en', { component: { agent: { chat_tool_orders: { title: 'Orders', empty: 'No orders found.' } } } }, true);
+    translate.setTranslation(
+      'en',
+      { component: { agent: { chat_tool_orders: { title: 'Orders', empty: 'No orders found.' } } } },
+      true
+    );
     translate.use('en');
   });
 
@@ -68,11 +79,17 @@ describe('DcfChatToolOrdersComponent', () => {
 
   it('resolves the title through AgentTranslateFallbackPipe', () => {
     translate.setTranslation('en', { component: { agent: { chat_tool_orders: { title: 'Encomendas' } } } }, true);
-    expect(mount({ orders: ORDERS }).nativeElement.firstElementChild?.querySelector('h3')?.textContent?.trim()).toBe('Encomendas');
+    expect(mount({ orders: ORDERS }).nativeElement.firstElementChild?.querySelector('h3')?.textContent?.trim()).toBe(
+      'Encomendas'
+    );
   });
 
   it('renders the count badge', () => {
-    expect(mount({ orders: ORDERS }).nativeElement.firstElementChild?.querySelector('.dcf-chat-tool-orders__count')?.textContent?.trim()).toBe('2');
+    expect(
+      mount({ orders: ORDERS })
+        .nativeElement.firstElementChild?.querySelector('.dcf-chat-tool-orders__count')
+        ?.textContent?.trim()
+    ).toBe('2');
   });
 
   it('renders one row per order with name, date, id and optional status', () => {
@@ -96,7 +113,9 @@ describe('DcfChatToolOrdersComponent', () => {
   it('renders an icon when the order has no image', () => {
     const fixture = mount({ orders: [ORDERS[0]] });
     expect(root(fixture).querySelector('img')).toBeNull();
-    expect(fixture.debugElement.queryAll(By.directive(DcfIconComponent)).map((icon) => icon.componentInstance.name())).toContain('invoice');
+    expect(
+      fixture.debugElement.queryAll(By.directive(DcfIconComponent)).map((icon) => icon.componentInstance.name())
+    ).toContain('invoice');
   });
 
   it.each([
@@ -104,7 +123,9 @@ describe('DcfChatToolOrdersComponent', () => {
     ['blob', 'blob:photo'],
     ['data:image/png', 'data:image/png;base64,AAAA'],
   ])('renders an allowed %s order thumbnail', (_label, imageUrl) => {
-    const image = mount({ orders: [{ id: 'ORD-3', name: 'USB-C Dock', imageUrl }] }).nativeElement.firstElementChild?.querySelector('img') as HTMLImageElement;
+    const image = mount({
+      orders: [{ id: 'ORD-3', name: 'USB-C Dock', imageUrl }],
+    }).nativeElement.firstElementChild?.querySelector('img') as HTMLImageElement;
     expect(image).not.toBeNull();
     expect(image.getAttribute('src')).toBe(imageUrl);
   });
@@ -115,7 +136,9 @@ describe('DcfChatToolOrdersComponent', () => {
   ])('blocks a %s order thumbnail and renders the icon branch', (_label, imageUrl) => {
     const fixture = mount({ orders: [{ id: 'ORD-3', name: 'USB-C Dock', icon: 'box', imageUrl }] });
     expect(root(fixture).querySelector('img')).toBeNull();
-    expect(fixture.debugElement.queryAll(By.directive(DcfIconComponent)).map((icon) => icon.componentInstance.name())).toContain('box');
+    expect(
+      fixture.debugElement.queryAll(By.directive(DcfIconComponent)).map((icon) => icon.componentInstance.name())
+    ).toContain('box');
   });
 
   it('emits the selected order on row click', () => {
@@ -133,8 +156,16 @@ describe('DcfChatToolOrdersComponent', () => {
   });
 
   it('resolves the empty state through AgentTranslateFallbackPipe', () => {
-    translate.setTranslation('en', { component: { agent: { chat_tool_orders: { empty: 'Nenhuma encomenda encontrada.' } } } }, true);
-    expect(mount({ orders: [] }).nativeElement.firstElementChild?.querySelector('.dcf-chat-tool-orders__empty')?.textContent?.trim()).toBe('Nenhuma encomenda encontrada.');
+    translate.setTranslation(
+      'en',
+      { component: { agent: { chat_tool_orders: { empty: 'Nenhuma encomenda encontrada.' } } } },
+      true
+    );
+    expect(
+      mount({ orders: [] })
+        .nativeElement.firstElementChild?.querySelector('.dcf-chat-tool-orders__empty')
+        ?.textContent?.trim()
+    ).toBe('Nenhuma encomenda encontrada.');
   });
 
   it('exposes the upstream inputs and outputs and the IDecafComponent members as signals', () => {
@@ -145,11 +176,15 @@ describe('DcfChatToolOrdersComponent', () => {
   });
 
   it('joins the theme root classes with the caller className in elementClass', () => {
-    expect(mount({ className: 'caller-class' }).componentInstance.elementClass()).toBe(`${chatToolOrdersTheme.root} caller-class`);
+    expect(mount({ className: 'caller-class' }).componentInstance.elementClass()).toBe(
+      `${chatToolOrdersTheme.root} caller-class`
+    );
   });
 
   it('renders every theme slot and every union key with its fallback', () => {
-    const sample = ORDERS.map((order, index) => index === 0 ? { ...order, imageUrl: 'https://example.test/order.png' } : order);
+    const sample = ORDERS.map((order, index) =>
+      index === 0 ? { ...order, imageUrl: 'https://example.test/order.png' } : order
+    );
     const html = root(mount({ orders: sample })).outerHTML;
     for (const [slot, classes] of Object.entries(chatToolOrdersTheme)) {
       if (typeof classes === 'string' && slot !== 'empty') expect(html).toContain(classes.split(' ')[0]);

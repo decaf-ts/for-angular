@@ -125,7 +125,17 @@ describe('FormElementsPage', () => {
       expect(fields.length).toBe(11);
     });
     // The dispatched element sits below the crud-field wrapper, not directly under it.
-    for (const tag of ['ngx-decaf-input', 'ngx-decaf-password-field', 'ngx-decaf-text-area', 'ngx-decaf-select', 'ngx-decaf-multi-select', 'ngx-decaf-checkbox', 'ngx-decaf-radio', 'ngx-decaf-file-input', 'ngx-decaf-file-upload']) {
+    for (const tag of [
+      'ngx-decaf-input',
+      'ngx-decaf-password-field',
+      'ngx-decaf-text-area',
+      'ngx-decaf-select',
+      'ngx-decaf-multi-select',
+      'ngx-decaf-checkbox',
+      'ngx-decaf-radio',
+      'ngx-decaf-file-input',
+      'ngx-decaf-file-upload',
+    ]) {
       expect(wrapped.querySelectorAll(`ngx-decaf-crud-field ${tag}`).length, tag).toBeGreaterThanOrEqual(1);
     }
   });
@@ -192,9 +202,8 @@ describe('FormElementsPage', () => {
     expect(control).toBeTruthy();
     expect(control.parent).toBeInstanceOf(FormGroup);
 
-    const inputComponent = fixture.debugElement.query(
-      By.css('[data-testid="form-elements-dynamic"] ngx-decaf-input')
-    ).componentInstance as DcfInputFieldComponent;
+    const inputComponent = fixture.debugElement.query(By.css('[data-testid="form-elements-dynamic"] ngx-decaf-input'))
+      .componentInstance as DcfInputFieldComponent;
     expect(inputComponent.formControl()).toBe(control);
 
     const native = inputDebug!.nativeElement as HTMLInputElement;

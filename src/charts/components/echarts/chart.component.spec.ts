@@ -449,9 +449,7 @@ describe('DcfChartComponent', () => {
       });
       expect(errors).toContain(failure);
       expect(
-        pendingFixture.nativeElement
-          .querySelector('ngx-decaf-empty-state ngx-decaf-card-title')
-          ?.textContent?.trim()
+        pendingFixture.nativeElement.querySelector('ngx-decaf-empty-state ngx-decaf-card-title')?.textContent?.trim()
       ).toBe('Translated chart load error');
       pendingFixture.destroy();
     });

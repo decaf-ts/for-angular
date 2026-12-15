@@ -36,11 +36,50 @@ interface DemoTask {
 
 const TASKS: DemoTask[] = [
   { id: 'discovery', title: 'Discovery and compatibility gate', start: '2026-10-05', end: '2026-10-09', progress: 1 },
-  { id: 'adapter', title: 'Typed Gantt adapter', start: '2026-10-12', end: '2026-10-20', progress: 0.65, parentId: 'discovery', dependencies: ['discovery'] },
-  { id: 'mapping', title: 'Task and dependency mapping', start: '2026-10-14', end: '2026-10-23', progress: 0.4, parentId: 'discovery', dependencies: ['adapter'] },
-  { id: 'theme', title: 'Theme adapter and stylesheet isolation', start: '2026-10-21', end: '2026-10-27', progress: 0.2, dependencies: ['adapter'] },
-  { id: 'review', title: 'Compatibility review', start: '2026-10-28', end: '2026-10-28', progress: 0, milestone: true, dependencies: ['mapping', 'theme'] },
-  { id: 'docs', title: 'Install documentation', start: '2026-10-26', end: '2026-10-30', progress: 0, dependencies: ['theme'], locked: true },
+  {
+    id: 'adapter',
+    title: 'Typed Gantt adapter',
+    start: '2026-10-12',
+    end: '2026-10-20',
+    progress: 0.65,
+    parentId: 'discovery',
+    dependencies: ['discovery'],
+  },
+  {
+    id: 'mapping',
+    title: 'Task and dependency mapping',
+    start: '2026-10-14',
+    end: '2026-10-23',
+    progress: 0.4,
+    parentId: 'discovery',
+    dependencies: ['adapter'],
+  },
+  {
+    id: 'theme',
+    title: 'Theme adapter and stylesheet isolation',
+    start: '2026-10-21',
+    end: '2026-10-27',
+    progress: 0.2,
+    dependencies: ['adapter'],
+  },
+  {
+    id: 'review',
+    title: 'Compatibility review',
+    start: '2026-10-28',
+    end: '2026-10-28',
+    progress: 0,
+    milestone: true,
+    dependencies: ['mapping', 'theme'],
+  },
+  {
+    id: 'docs',
+    title: 'Install documentation',
+    start: '2026-10-26',
+    end: '2026-10-30',
+    progress: 0,
+    dependencies: ['theme'],
+    locked: true,
+  },
 ];
 
 const CONFIG: GanttConfig<DemoTask> = {
@@ -121,13 +160,19 @@ function controlledRender(args: Story['args'], templateContent = '') {
   };
   const taskDateChanged = (event: GanttTaskDateChangeEvent<DemoTask>): void => {
     args?.taskDateChanged?.(event);
-    items.update((rows) => rows.map((task) => task.id === event.taskId
-      ? { ...task, start: event.current.startDate ?? task.start, end: event.current.endDate ?? task.end }
-      : task));
+    items.update((rows) =>
+      rows.map((task) =>
+        task.id === event.taskId
+          ? { ...task, start: event.current.startDate ?? task.start, end: event.current.endDate ?? task.end }
+          : task
+      )
+    );
   };
   const taskProgressChanged = (event: GanttTaskProgressChangeEvent<DemoTask>): void => {
     args?.taskProgressChanged?.(event);
-    items.update((rows) => rows.map((task) => task.id === event.taskId ? { ...task, progress: event.current } : task));
+    items.update((rows) =>
+      rows.map((task) => (task.id === event.taskId ? { ...task, progress: event.current } : task))
+    );
   };
   const viewTypeChange = (scale: GanttViewScale): void => {
     args?.viewTypeChange?.(scale);
@@ -157,27 +202,45 @@ function controlledRender(args: Story['args'], templateContent = '') {
 
 export const Default: Story = { render: (args) => controlledRender(args) };
 export const Empty: Story = { args: { items: [] }, render: (args) => controlledRender(args) };
-export const ReadOnly: Story = { args: { readonlyState: true } as Story['args'], render: (args) => controlledRender(args) };
+export const ReadOnly: Story = {
+  args: { readonlyState: true } as Story['args'],
+  render: (args) => controlledRender(args),
+};
 export const Disabled: Story = { args: { disabled: true }, render: (args) => controlledRender(args) };
 export const Loading: Story = { args: { loading: true }, render: (args) => controlledRender(args) };
-export const ErrorState: Story = { args: { error: 'The timeline could not be loaded. Try again.' }, render: (args) => controlledRender(args) };
+export const ErrorState: Story = {
+  args: { error: 'The timeline could not be loaded. Try again.' },
+  render: (args) => controlledRender(args),
+};
 export const Milestones: Story = { args: { viewType: 'month' }, render: (args) => controlledRender(args) };
-export const Dependencies: Story = { args: { viewType: 'month', selectedId: 'review' }, render: (args) => controlledRender(args) };
+export const Dependencies: Story = {
+  args: { viewType: 'month', selectedId: 'review' },
+  render: (args) => controlledRender(args),
+};
 export const ViewScales: Story = { args: { viewType: 'day' }, render: (args) => controlledRender(args) };
 export const CustomTemplates: Story = {
-  render: (args) => controlledRender(args, `<ng-template ngx-decaf-gantt-bar let-task let-progressPercent="progressPercent"><span>{{ task.title }} · {{ progressPercent }}%</span></ng-template><ng-template ngx-decaf-gantt-task-detail let-task><p>{{ task.title }} details</p></ng-template><ng-template ngx-decaf-gantt-empty><p>No scheduled work</p></ng-template>`),
+  render: (args) =>
+    controlledRender(
+      args,
+      `<ng-template ngx-decaf-gantt-bar let-task let-progressPercent="progressPercent"><span>{{ task.title }} · {{ progressPercent }}%</span></ng-template><ng-template ngx-decaf-gantt-task-detail let-task><p>{{ task.title }} details</p></ng-template><ng-template ngx-decaf-gantt-empty><p>No scheduled work</p></ng-template>`
+    ),
 };
 export const Locales: Story = { args: { locale: 'pt-BR' }, render: (args) => controlledRender(args) };
-export const CallerClasses: Story = { args: { className: 'rounded-xl border border-gray-200 p-4 dark:border-gray-700' }, render: (args) => controlledRender(args) };
+export const CallerClasses: Story = {
+  args: { className: 'rounded-xl border border-gray-200 p-4 dark:border-gray-700' },
+  render: (args) => controlledRender(args),
+};
 export const DarkMode: Story = {
   name: 'Dark mode',
-  decorators: [(Story) => {
-    const root = document.documentElement;
-    root.classList.add('dcf-palette-dark');
-    root.style.colorScheme = 'dark';
-    localStorage.setItem('dcf-color-scheme', 'dark');
-    return Story();
-  }],
+  decorators: [
+    (Story) => {
+      const root = document.documentElement;
+      root.classList.add('dcf-palette-dark');
+      root.style.colorScheme = 'dark';
+      localStorage.setItem('dcf-color-scheme', 'dark');
+      return Story();
+    },
+  ],
   render: (args) => {
     const controlled = controlledRender(args);
     return { ...darkModeTemplate(controlled.template), props: controlled.props };

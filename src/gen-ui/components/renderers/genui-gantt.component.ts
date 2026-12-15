@@ -1,8 +1,8 @@
-import { NgTemplateOutlet } from "@angular/common";
-import { Component, computed, inject, input, signal } from "@angular/core";
-import { GenuiI18nService } from "../../i18n/genui-i18n";
-import { GENUI_LIMITS } from "../../limits";
-import type { GenuiBlockState } from "../../render-context";
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, computed, inject, input, signal } from '@angular/core';
+import { GenuiI18nService } from '../../i18n/genui-i18n';
+import { GENUI_LIMITS } from '../../limits';
+import type { GenuiBlockState } from '../../render-context';
 import {
   detectTimeScale,
   formatCompactDuration,
@@ -17,14 +17,8 @@ import {
   type AxisDayColumn,
   type AxisTick,
   type TimeScale,
-} from "../../schedule-data";
-import type {
-  GenuiGantt,
-  GenuiGanttEvent,
-  GenuiGanttRow,
-  GenuiNode,
-  GenuiScheduleRange,
-} from "../../types";
+} from '../../schedule-data';
+import type { GenuiGantt, GenuiGanttEvent, GenuiGanttRow, GenuiNode, GenuiScheduleRange } from '../../types';
 
 interface ResolvedAxis {
   range: GenuiScheduleRange;
@@ -69,7 +63,7 @@ interface GroupView {
   summary?: SummaryBracket;
 }
 
-type RowView = { kind: "task"; task: TaskView } | { kind: "group"; group: GroupView };
+type RowView = { kind: 'task'; task: TaskView } | { kind: 'group'; group: GroupView };
 
 interface HeaderView {
   taskCount: number;
@@ -86,7 +80,7 @@ interface GanttView {
 }
 
 function resolveAxis(range: GenuiScheduleRange): ResolvedAxis {
-  const scale = detectTimeScale(range.start) ?? "clock";
+  const scale = detectTimeScale(range.start) ?? 'clock';
   const { start, span } = rangeBounds(range, scale);
   const { ticks, dayColumns } = generateAxisTicks(range, scale);
   const at = (timestamp: string): number => {
@@ -101,35 +95,40 @@ function resolveNowPos(now: string | undefined, axis: ResolvedAxis): NowPos | un
   const scale = detectTimeScale(now);
   if (scale !== axis.scale) return undefined;
   const value = parseTimeValue(now, scale);
-  const endBound = axis.start + (axis.scale === "date" ? axis.span - 1 : axis.span);
+  const endBound = axis.start + (axis.scale === 'date' ? axis.span - 1 : axis.span);
   if (value < axis.start || value > endBound) return undefined;
-  const offsetVal = axis.scale === "date" ? value + 0.5 : value;
+  const offsetVal = axis.scale === 'date' ? value + 0.5 : value;
   const pos = axis.span <= 0 ? 0 : ((offsetVal - axis.start) / axis.span) * 100;
-  return { pos, ...(axis.scale === "date" ? { day: value } : {}), label: formatShortTimestamp(now, scale) };
+  return { pos, ...(axis.scale === 'date' ? { day: value } : {}), label: formatShortTimestamp(now, scale) };
 }
 
 function eventEndPct(event: GenuiGanttEvent, axis: ResolvedAxis): number {
   if (event.milestone) return axis.at(event.start);
-  if (axis.scale === "date") {
-    return ((parseTimeValue(event.end, "date") + 1 - axis.start) / axis.span) * 100;
+  if (axis.scale === 'date') {
+    return ((parseTimeValue(event.end, 'date') + 1 - axis.start) / axis.span) * 100;
   }
   return axis.at(event.end);
 }
 
 function readableOn(fill: string | undefined): string | undefined {
-  const value = (fill ?? "").trim();
+  const value = (fill ?? '').trim();
   const match = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(value);
   if (match === null) return undefined;
-  let hex = match[1] ?? "";
-  if (hex.length === 3) hex = hex.split("").map((char) => char + char).join("");
+  let hex = match[1] ?? '';
+  if (hex.length === 3)
+    hex = hex
+      .split('')
+      .map((char) => char + char)
+      .join('');
   const channels = [0, 2, 4].map((offset) => parseInt(hex.slice(offset, offset + 2), 16) / 255);
   const channel = (raw: number): number => (raw <= 0.04045 ? raw / 12.92 : ((raw + 0.055) / 1.055) ** 2.4);
-  const luminance = 0.2126 * channel(channels[0] ?? 0) + 0.7152 * channel(channels[1] ?? 0) + 0.0722 * channel(channels[2] ?? 0);
-  return luminance > 0.179 ? "#0d0d0d" : "#ffffff";
+  const luminance =
+    0.2126 * channel(channels[0] ?? 0) + 0.7152 * channel(channels[1] ?? 0) + 0.0722 * channel(channels[2] ?? 0);
+  return luminance > 0.179 ? '#0d0d0d' : '#ffffff';
 }
 
 function isGroup(row: GenuiGanttRow): row is Extract<GenuiGanttRow, { group: string }> {
-  return "group" in row;
+  return 'group' in row;
 }
 
 /**
@@ -141,9 +140,9 @@ function isGroup(row: GenuiGanttRow): row is Extract<GenuiGanttRow, { group: str
  * @class GenuiGanttComponent
  */
 @Component({
-  selector: "ngx-decaf-genui-gantt",
-  templateUrl: "./genui-gantt.component.html",
-  styleUrls: ["./genui-gantt.component.scss"],
+  selector: 'ngx-decaf-genui-gantt',
+  templateUrl: './genui-gantt.component.html',
+  styleUrls: ['./genui-gantt.component.scss'],
   imports: [NgTemplateOutlet],
   standalone: true,
 })
@@ -173,7 +172,7 @@ export class GenuiGanttComponent {
   /** @description Root axis, inferred from the rows when none is supplied. */
   readonly rootAxis = computed<ResolvedAxis>(() => {
     const gantt = this.gantt();
-    const fallback = gantt.axis ?? inferGanttAxis(gantt.rows)?.range ?? { start: "00:00", end: "24:00" };
+    const fallback = gantt.axis ?? inferGanttAxis(gantt.rows)?.range ?? { start: '00:00', end: '24:00' };
     return resolveAxis(fallback);
   });
 
@@ -190,75 +189,77 @@ export class GenuiGanttComponent {
     const collapsed = this.collapsed();
     const rows: RowView[] = [];
     let maxTicks = this.sharedAxis() ? Math.max(4, axis.dayColumns?.length ?? axis.ticks.length) : 4;
-    let hasDatetime = this.sharedAxis() && axis.scale === "datetime";
+    let hasDatetime = this.sharedAxis() && axis.scale === 'datetime';
     let taskCount = 0;
 
-    this.rows().slice(0, GENUI_LIMITS.maxScheduleRows).forEach((row, index) => {
-      if (!isGroup(row)) {
-        taskCount += 1;
-        rows.push({ kind: "task", task: { event: row, axis, now, key: `task-${index}`, inGroup: false } });
-        return;
-      }
-      const hasCustomAxis = row.axis !== undefined;
-      const localAxis = hasCustomAxis ? resolveAxis(row.axis as GenuiScheduleRange) : axis;
-      const localNow = hasCustomAxis ? resolveNowPos(row.now, localAxis) : now;
-      const isCollapsed = collapsed[index] === true;
-      const rowItems = row.items.slice(0, GENUI_LIMITS.maxScheduleItemsPerGroup);
-      taskCount += rowItems.length;
-      maxTicks = Math.max(maxTicks, localAxis.dayColumns?.length ?? localAxis.ticks.length);
-      if (localAxis.scale === "datetime") hasDatetime = true;
-
-      const items: TaskView[] = rowItems.map((event, itemIndex) => ({
-        event,
-        axis: localAxis,
-        group: row.group,
-        now: localNow,
-        key: `item-${index}-${itemIndex}`,
-        inGroup: true,
-      }));
-
-      let summary: SummaryBracket | undefined;
-      if (!hasCustomAxis && rowItems.length > 0 && (rowItems.length >= 2 || isCollapsed)) {
-        let minStart = Number.POSITIVE_INFINITY;
-        let maxEnd = Number.NEGATIVE_INFINITY;
-        let minTs = rowItems[0]?.start;
-        let maxTs = rowItems[0]?.end;
-        for (const item of rowItems) {
-          const s = localAxis.at(item.start);
-          const e = eventEndPct(item, localAxis);
-          if (s < minStart) {
-            minStart = s;
-            minTs = item.start;
-          }
-          if (e > maxEnd) {
-            maxEnd = e;
-            maxTs = item.end;
-          }
+    this.rows()
+      .slice(0, GENUI_LIMITS.maxScheduleRows)
+      .forEach((row, index) => {
+        if (!isGroup(row)) {
+          taskCount += 1;
+          rows.push({ kind: 'task', task: { event: row, axis, now, key: `task-${index}`, inGroup: false } });
+          return;
         }
-        if (Number.isFinite(minStart) && Number.isFinite(maxEnd) && minTs !== undefined && maxTs !== undefined) {
-          summary = {
-            startPct: minStart,
-            lengthPct: Math.max(0, maxEnd - minStart),
-            title: `${formatShortTimestamp(minTs, localAxis.scale)}–${formatShortTimestamp(maxTs, localAxis.scale)}`,
-          };
-        }
-      }
+        const hasCustomAxis = row.axis !== undefined;
+        const localAxis = hasCustomAxis ? resolveAxis(row.axis as GenuiScheduleRange) : axis;
+        const localNow = hasCustomAxis ? resolveNowPos(row.now, localAxis) : now;
+        const isCollapsed = collapsed[index] === true;
+        const rowItems = row.items.slice(0, GENUI_LIMITS.maxScheduleItemsPerGroup);
+        taskCount += rowItems.length;
+        maxTicks = Math.max(maxTicks, localAxis.dayColumns?.length ?? localAxis.ticks.length);
+        if (localAxis.scale === 'datetime') hasDatetime = true;
 
-      rows.push({
-        kind: "group",
-        group: {
-          group: row.group,
-          index,
+        const items: TaskView[] = rowItems.map((event, itemIndex) => ({
+          event,
           axis: localAxis,
+          group: row.group,
           now: localNow,
-          ...(row.nowLabel === undefined ? {} : { nowLabel: row.nowLabel }),
-          hasCustomAxis,
-          collapsed: isCollapsed,
-          items,
-          ...(summary === undefined ? {} : { summary }),
-        },
+          key: `item-${index}-${itemIndex}`,
+          inGroup: true,
+        }));
+
+        let summary: SummaryBracket | undefined;
+        if (!hasCustomAxis && rowItems.length > 0 && (rowItems.length >= 2 || isCollapsed)) {
+          let minStart = Number.POSITIVE_INFINITY;
+          let maxEnd = Number.NEGATIVE_INFINITY;
+          let minTs = rowItems[0]?.start;
+          let maxTs = rowItems[0]?.end;
+          for (const item of rowItems) {
+            const s = localAxis.at(item.start);
+            const e = eventEndPct(item, localAxis);
+            if (s < minStart) {
+              minStart = s;
+              minTs = item.start;
+            }
+            if (e > maxEnd) {
+              maxEnd = e;
+              maxTs = item.end;
+            }
+          }
+          if (Number.isFinite(minStart) && Number.isFinite(maxEnd) && minTs !== undefined && maxTs !== undefined) {
+            summary = {
+              startPct: minStart,
+              lengthPct: Math.max(0, maxEnd - minStart),
+              title: `${formatShortTimestamp(minTs, localAxis.scale)}–${formatShortTimestamp(maxTs, localAxis.scale)}`,
+            };
+          }
+        }
+
+        rows.push({
+          kind: 'group',
+          group: {
+            group: row.group,
+            index,
+            axis: localAxis,
+            now: localNow,
+            ...(row.nowLabel === undefined ? {} : { nowLabel: row.nowLabel }),
+            hasCustomAxis,
+            collapsed: isCollapsed,
+            items,
+            ...(summary === undefined ? {} : { summary }),
+          },
+        });
       });
-    });
 
     return {
       header: {
@@ -273,7 +274,7 @@ export class GenuiGanttComponent {
     };
   });
 
-  t(key: Parameters<GenuiI18nService["t"]>[0], params?: Record<string, string | number>): string {
+  t(key: Parameters<GenuiI18nService['t']>[0], params?: Record<string, string | number>): string {
     return this.i18n.t(key, params);
   }
 
@@ -298,18 +299,20 @@ export class GenuiGanttComponent {
   }
 
   durationText(event: GenuiGanttEvent, axis: ResolvedAxis): string {
-    return formatCompactDuration(event.milestone ? 0 : ganttDurationMinutes(event.start, event.end, axis.scale), axis.scale, (days) =>
-      this.t("block.gantt.days", { days }),
+    return formatCompactDuration(
+      event.milestone ? 0 : ganttDurationMinutes(event.start, event.end, axis.scale),
+      axis.scale,
+      (days) => this.t('block.gantt.days', { days })
     );
   }
 
   fullDurationText(event: GenuiGanttEvent, axis: ResolvedAxis): string {
-    if (event.milestone) return this.t("block.gantt.milestone");
+    if (event.milestone) return this.t('block.gantt.milestone');
     const minutes = ganttDurationMinutes(event.start, event.end, axis.scale);
-    if (axis.scale !== "date" && minutes >= 60 && minutes % 60 !== 0) {
-      return `${formatCompactDuration(minutes, axis.scale, (days) => this.t("block.gantt.days", { days }))} (${this.t("block.gantt.duration", { minutes })})`;
+    if (axis.scale !== 'date' && minutes >= 60 && minutes % 60 !== 0) {
+      return `${formatCompactDuration(minutes, axis.scale, (days) => this.t('block.gantt.days', { days }))} (${this.t('block.gantt.duration', { minutes })})`;
     }
-    return this.t("block.gantt.duration", { minutes });
+    return this.t('block.gantt.duration', { minutes });
   }
 
   barTag(event: GenuiGanttEvent, axis: ResolvedAxis): string {
@@ -326,7 +329,9 @@ export class GenuiGanttComponent {
 
   canFitProgressInside(event: GenuiGanttEvent, axis: ResolvedAxis): boolean {
     const progress = event.progress;
-    return progress !== undefined && progress < 100 && progress >= 40 && (this.lengthPct(event, axis) * progress) / 100 >= 18;
+    return (
+      progress !== undefined && progress < 100 && progress >= 40 && (this.lengthPct(event, axis) * progress) / 100 >= 18
+    );
   }
 
   /**
@@ -356,10 +361,10 @@ export class GenuiGanttComponent {
       task.group,
       this.timeText(task.event, task.axis),
       this.fullDurationText(task.event, task.axis),
-      task.event.progress === undefined ? undefined : this.t("block.gantt.progress", { percent: task.event.progress }),
+      task.event.progress === undefined ? undefined : this.t('block.gantt.progress', { percent: task.event.progress }),
     ]
-      .filter((part): part is string => part !== undefined && part !== "")
-      .join(", ");
+      .filter((part): part is string => part !== undefined && part !== '')
+      .join(', ');
   }
 
   taskKey(task: TaskView): string {
@@ -378,7 +383,7 @@ export class GenuiGanttComponent {
     if (task.event.action !== undefined) {
       this.openTask.set(null);
       this.state().fire(task.event.action, {
-        type: "gantt",
+        type: 'gantt',
         label: task.event.label,
         start: task.event.start,
         end: task.event.end,
@@ -435,14 +440,14 @@ export class GenuiGanttComponent {
    */
   taskStyle(task: TaskView): Record<string, string> {
     const style: Record<string, string> = {
-      "--start": `${this.startPct(task.event, task.axis)}%`,
-      "--length": `${this.lengthPct(task.event, task.axis)}%`,
+      '--start': `${this.startPct(task.event, task.axis)}%`,
+      '--length': `${this.lengthPct(task.event, task.axis)}%`,
     };
     const color = this.eventColor(task.event);
-    if (color !== null) style["--event-color"] = color;
-    if (task.event.progress !== undefined) style["--progress"] = `${task.event.progress}%`;
+    if (color !== null) style['--event-color'] = color;
+    if (task.event.progress !== undefined) style['--progress'] = `${task.event.progress}%`;
     const ink = this.ink(task.event);
-    if (ink !== undefined) style["--bar-ink"] = ink;
+    if (ink !== undefined) style['--bar-ink'] = ink;
     return style;
   }
 
@@ -451,7 +456,7 @@ export class GenuiGanttComponent {
   }
 
   rowKey(row: RowView): string {
-    if (row.kind === "task") return row.task.key;
+    if (row.kind === 'task') return row.task.key;
     return `group-${row.group.index}`;
   }
 }

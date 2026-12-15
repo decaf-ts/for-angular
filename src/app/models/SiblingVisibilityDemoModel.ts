@@ -1,5 +1,5 @@
 /** @module app/models/SiblingVisibilityDemoModel */
-import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
+import { model, Model, type type ModelArg } from '@decaf-ts/decorator-validation';
 import { ComponentEventNames, uielement, uihandlers, uimodel, uion } from '@decaf-ts/ui-decorators';
 import { SiblingVisibilityDemoHandler, SiblingVisibilitySubmitHandler } from '../handlers/SiblingVisibilityDemoHandler';
 

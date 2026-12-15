@@ -1,9 +1,6 @@
 import { Directive, TemplateRef, inject } from '@angular/core';
 
-import type {
-  GanttBarTemplateContext,
-  GanttTaskDetailTemplateContext,
-} from '../components/gantt/theme';
+import type { GanttBarTemplateContext, GanttTaskDetailTemplateContext } from '../components/gantt/theme';
 
 /**
  * Marks an `ng-template` as the bar renderer for a Gantt timeline.
@@ -19,9 +16,7 @@ import type {
   standalone: true,
 })
 export class DcfGanttBarDirective {
-  readonly templateRef = inject(
-    TemplateRef<GanttBarTemplateContext<unknown>>,
-  );
+  readonly templateRef = inject(TemplateRef<GanttBarTemplateContext<unknown>>);
 }
 
 /**
@@ -37,9 +32,7 @@ export class DcfGanttBarDirective {
   standalone: true,
 })
 export class DcfGanttTaskDetailDirective {
-  readonly templateRef = inject(
-    TemplateRef<GanttTaskDetailTemplateContext<unknown>>,
-  );
+  readonly templateRef = inject(TemplateRef<GanttTaskDetailTemplateContext<unknown>>);
 }
 
 /**

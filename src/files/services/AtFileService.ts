@@ -1,12 +1,8 @@
-import { HttpClient } from "@angular/common/http";
-import { Injectable, inject } from "@angular/core";
-import { Observable, of, tap } from "rxjs";
-import type {
-  AtFileSearchResult,
-  AtFileSettings,
-  AtFileSettingsUpdate,
-} from "../types.js";
-import { INDEX_TTL_MS } from "../utils.js";
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable, of, tap } from 'rxjs';
+import type { AtFileSearchResult, AtFileSettings, AtFileSettingsUpdate } from '../types.js';
+import { INDEX_TTL_MS } from '../utils.js';
 
 interface CachedIndex {
   readonly at: number;
@@ -40,7 +36,7 @@ interface CachedIndex {
  * }
  * ```
  */
-@Injectable({ providedIn: "root" })
+@Injectable({ providedIn: 'root' })
 export class AtFileService {
   private readonly http = inject(HttpClient);
   private readonly cache = new Map<string, CachedIndex>();
@@ -51,7 +47,7 @@ export class AtFileService {
    * @returns {Observable<AtFileSettings>} the resolved settings.
    */
   getSettings(): Observable<AtFileSettings> {
-    return this.http.get<AtFileSettings>("/files/settings");
+    return this.http.get<AtFileSettings>('/files/settings');
   }
 
   /**
@@ -62,7 +58,7 @@ export class AtFileService {
    * @returns {Observable<AtFileSettings>} the settings after the update.
    */
   updateSettings(update: AtFileSettingsUpdate): Observable<AtFileSettings> {
-    return this.http.put<AtFileSettings>("/files/settings", update);
+    return this.http.put<AtFileSettings>('/files/settings', update);
   }
 
   /**
@@ -101,22 +97,17 @@ export class AtFileService {
    *   end
    *   deactivate S
    */
-  search(
-    sessionId?: string,
-    force = false
-  ): Observable<AtFileSearchResult> {
-    const key = sessionId ?? "global";
+  search(sessionId?: string, force = false): Observable<AtFileSearchResult> {
+    const key = sessionId ?? 'global';
     const cached = this.cache.get(key);
     if (!force && cached && Date.now() - cached.at < INDEX_TTL_MS) {
       return of(cached.value);
     }
     const url =
-      sessionId === undefined || sessionId === ""
-        ? "/files/search"
+      sessionId === undefined || sessionId === ''
+        ? '/files/search'
         : `/files/search?sessionId=${encodeURIComponent(sessionId)}`;
-    return this.http
-      .get<AtFileSearchResult>(url)
-      .pipe(tap((value) => this.cache.set(key, { at: Date.now(), value })));
+    return this.http.get<AtFileSearchResult>(url).pipe(tap((value) => this.cache.set(key, { at: Date.now(), value })));
   }
 
   /**

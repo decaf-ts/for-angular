@@ -12,24 +12,28 @@ import {
   signal,
   untracked,
   viewChild,
-} from "@angular/core";
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { AngularEngineKeys, DcfButtonComponent, DcfIconComponent, DcfTranslatePipe, Dynamic, NgxMediaService } from '@decaf-ts/for-angular';
+import {
+  AngularEngineKeys,
+  DcfButtonComponent,
+  DcfIconComponent,
+  DcfTranslatePipe,
+  Dynamic,
+  NgxMediaService,
+} from '@decaf-ts/for-angular';
 import type { IDecafComponent } from '@decaf-ts/for-angular';
-import { agentChatTranscriptMarkdown } from "../../services/agentTranscriptMarkdown";
-import type {
-  AgentChatMessageView,
-  AgentChatTranscriptDownload,
-} from "../../types";
+import { agentChatTranscriptMarkdown } from '../../services/agentTranscriptMarkdown';
+import type { AgentChatMessageView, AgentChatTranscriptDownload } from '../../types';
 import { chatConversationTheme } from './theme';
 import type { IChatConversationTheme } from './theme';
 
 /** Scrollable transcript container: renders the message list, empty state, scroll-to-bottom affordance, and transcript download (markdown export). */
 @Dynamic()
 @Component({
-  selector: "ngx-decaf-chat-conversation",
-  templateUrl: "./chat-conversation.component.html",
-  styleUrl: "./chat-conversation.component.scss",
+  selector: 'ngx-decaf-chat-conversation',
+  templateUrl: './chat-conversation.component.html',
+  styleUrl: './chat-conversation.component.scss',
   imports: [CommonModule, DcfButtonComponent, DcfIconComponent, DcfTranslatePipe],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -45,7 +49,7 @@ export class DcfChatConversationComponent implements AfterViewChecked, IDecafCom
   /** Whether the transcript follows new content automatically. */
   readonly autoscroll = input<boolean>(true);
   /** Default filename for the downloaded transcript. */
-  readonly downloadFilename = input<string>("conversation.md");
+  readonly downloadFilename = input<string>('conversation.md');
   /** Optional markdown title for the generated transcript. */
   readonly downloadTitle = input<string | null>(null);
   /** Precomputed markdown override; generated from `messages` when omitted. */
@@ -68,13 +72,11 @@ export class DcfChatConversationComponent implements AfterViewChecked, IDecafCom
   readonly download = output<AgentChatTranscriptDownload>();
 
   /** Scroll container element. */
-  readonly transcript = viewChild<ElementRef<HTMLElement>>("transcript");
+  readonly transcript = viewChild<ElementRef<HTMLElement>>('transcript');
   /** Whether the user has scrolled away from the bottom. */
   readonly scrolledUp = signal(false);
   /** Whether the transcript should render its empty state. */
-  readonly isEmpty = computed(
-    () => this.messages().length === 0 && !this.running(),
-  );
+  readonly isEmpty = computed(() => this.messages().length === 0 && !this.running());
   readonly elementClass = computed(() => `${chatConversationTheme.root} ${this.className()}`.trim());
 
   private scrollPending = false;
@@ -102,8 +104,7 @@ export class DcfChatConversationComponent implements AfterViewChecked, IDecafCom
   /** Tracks whether the container is scrolled away from the bottom. */
   handleScroll(event: Event): void {
     const element = event.target as HTMLElement;
-    const distance =
-      element.scrollHeight - element.scrollTop - element.clientHeight;
+    const distance = element.scrollHeight - element.scrollTop - element.clientHeight;
     this.scrolledUp.set(distance > this.scrollThreshold());
   }
 
@@ -128,18 +129,18 @@ export class DcfChatConversationComponent implements AfterViewChecked, IDecafCom
   }
 
   private saveToFile(filename: string, markdown: string): void {
-    if (typeof document === "undefined") return;
+    if (typeof document === 'undefined') return;
     const urlApi = URL as typeof URL & {
       createObjectURL?: (blob: Blob) => string;
       revokeObjectURL?: (url: string) => void;
     };
-    if (typeof urlApi.createObjectURL !== "function") return;
-    const blob = new Blob([markdown], { type: "text/markdown;charset=utf-8" });
+    if (typeof urlApi.createObjectURL !== 'function') return;
+    const blob = new Blob([markdown], { type: 'text/markdown;charset=utf-8' });
     const url = urlApi.createObjectURL(blob);
-    const anchor = document.createElement("a");
+    const anchor = document.createElement('a');
     anchor.href = url;
     anchor.download = filename;
-    anchor.rel = "noopener";
+    anchor.rel = 'noopener';
     document.body.appendChild(anchor);
     anchor.click();
     anchor.remove();

@@ -6,7 +6,7 @@
  * @summary The route lazy-loads this model (`isCrud: false` plus the fixed `operation: READ`, so
  * the loader does not expand CRUD children). `preview` is the only builder input the demo needs.
  */
-import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
+import { model, Model, type type ModelArg } from '@decaf-ts/decorator-validation';
 import { uimodel } from '@decaf-ts/ui-decorators';
 import { DcfModelBuilderComponent } from '../../lib/components/builders/model/model-builder.component';
 

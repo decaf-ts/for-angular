@@ -51,8 +51,8 @@ import {
 } from '../components/renderer/testing/fixture-components';
 import { DcfBaseDirective } from '../directives/base/base.directive';
 import { NgxRouterService } from '../services/router/router.service';
-import { getLogger } from '../shared/helpers';
 import { provideDecafDynamicComponents } from '../shared/dynamic-components';
+import { getLogger } from '../shared/helpers';
 import type { KeyValue } from '../shared/types';
 import { Dynamic } from './decorators';
 import { NgxRenderingEngine } from './NgxRenderingEngine';

@@ -246,7 +246,9 @@ function fixtureNodeIds(fixture: GraphWorkflowFixture): string[] {
 
 /** Navigates to a fixture's detail canvas through the real catalogue. */
 async function openCanvas(page: Page, fixture: GraphWorkflowFixture): Promise<void> {
-  await page.goto(`${FRONTEND_URL}/features/graph/read/${encodeURIComponent(fixture.id)}?engine=${encodeURIComponent(ENGINE)}`);
+  await page.goto(
+    `${FRONTEND_URL}/features/graph/read/${encodeURIComponent(fixture.id)}?engine=${encodeURIComponent(ENGINE)}`
+  );
   await page.locator('.ng-diagram-node').first().waitFor({ state: 'visible', timeout: 30_000 });
 }
 
@@ -293,10 +295,7 @@ async function expectWorkflowCanvas(page: Page): Promise<void> {
   // contract is the dock with the Parameters tab selected, plus the Start
   // control ("Start control's sibling surface").
   await expect(page.locator('.graph-renderer__dock')).toBeVisible({ timeout: 15_000 });
-  await expect(page.locator('#graph-dock-tab-parameters')).toHaveAttribute(
-    'aria-selected',
-    'true',
-  );
+  await expect(page.locator('#graph-dock-tab-parameters')).toHaveAttribute('aria-selected', 'true');
   await expect(page.locator('button.graph-float-btn--run')).toBeVisible({ timeout: 15_000 });
 }
 
@@ -804,17 +803,10 @@ test.describe.skip(`per-engine UI fixture validation — ${ENGINE}`, () => {
   // overwritten with `undefined` on every normal graph route and disabled Run
   // (SAA-1423). A route with no `runAllowed` param must keep Run enabled, and
   // an explicit `?runAllowed=false` must still disable it.
-  test('0c. route-bound runAllowed defaults to true and honours an explicit false (SAA-1425)', async ({
-    page,
-  }) => {
-    test.skip(
-      ENGINE === 'dagster',
-      `seeded fixtures are runnable:false on dagster (engine=${ENGINE})`
-    );
+  test('0c. route-bound runAllowed defaults to true and honours an explicit false (SAA-1425)', async ({ page }) => {
+    test.skip(ENGINE === 'dagster', `seeded fixtures are runnable:false on dagster (engine=${ENGINE})`);
 
-    await page.goto(
-      `${FRONTEND_URL}/features/graph/read/fixture-manual-log?engine=${encodeURIComponent(ENGINE)}`
-    );
+    await page.goto(`${FRONTEND_URL}/features/graph/read/fixture-manual-log?engine=${encodeURIComponent(ENGINE)}`);
     const run = page.locator('button.graph-float-btn--run');
     await expect(run, 'Run control on a route with no runAllowed input').toBeVisible({
       timeout: 30_000,
@@ -830,9 +822,7 @@ test.describe.skip(`per-engine UI fixture validation — ${ENGINE}`, () => {
       timeout: 30_000,
     });
     await expect(disabledRun, 'explicit ?runAllowed=false keeps Run disabled').toBeDisabled();
-    expect(await disabledRun.getAttribute('aria-disabled'), 'Run advertises aria-disabled=true').toBe(
-      'true'
-    );
+    expect(await disabledRun.getAttribute('aria-disabled'), 'Run advertises aria-disabled=true').toBe('true');
   });
 
   test('1. every fixture is listed at /workflows', async ({ page }) => {
@@ -928,9 +918,9 @@ test.describe.skip(`per-engine UI fixture validation — ${ENGINE}`, () => {
       expect
         .soft(label, `fixture ${fixture.id} row Run explains the block instead of "${EN_WORKFLOW_LABELS.run}"`)
         .toBe(EN_WORKFLOW_LABELS.runBlockedReadOnly);
-      expect.soft(label, `fixture ${fixture.id} row Run is not the engine-level block`).not.toBe(
-        EN_WORKFLOW_LABELS.runBlocked
-      );
+      expect
+        .soft(label, `fixture ${fixture.id} row Run is not the engine-level block`)
+        .not.toBe(EN_WORKFLOW_LABELS.runBlocked);
       expect.soft(label, `fixture ${fixture.id} row Run is not the enabled label`).not.toBe(EN_WORKFLOW_LABELS.run);
     }
   });

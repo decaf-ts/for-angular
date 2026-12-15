@@ -67,7 +67,11 @@ export class GraphTextParameterComponent implements OnChanges, GraphParameterRen
   }
 
   get textValue(): string {
-    return typeof this.value === 'string' ? this.value : this.value === undefined || this.value === null ? '' : String(this.value);
+    return typeof this.value === 'string'
+      ? this.value
+      : this.value === undefined || this.value === null
+        ? ''
+        : String(this.value);
   }
 
   get placeholder(): string {

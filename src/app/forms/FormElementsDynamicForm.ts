@@ -7,7 +7,7 @@
  * after the first render; no record is persisted (see {@link FormElementsSubmitHandler}).
  */
 import { Cascade, oneToMany } from '@decaf-ts/core';
-import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
+import { model, Model, type type ModelArg } from '@decaf-ts/decorator-validation';
 import { ComponentEventNames, uichild, uihandlers, uimodel } from '@decaf-ts/ui-decorators';
 import { FormElementsSubmitHandler } from '../handlers/FormElementsSubmitHandler';
 import { FormElementsDynamicItem } from './FormElementsDynamicItem';

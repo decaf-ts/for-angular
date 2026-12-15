@@ -8,7 +8,7 @@
  * (for example `java\tscript:`) are rejected as `null`.
  */
 const MEDIA_URL_SCHEME = /^([a-z][a-z0-9+.-]*):/i;
-const ALLOWED_MEDIA_URL_SCHEMES = new Set(["https:", "http:", "blob:"]);
+const ALLOWED_MEDIA_URL_SCHEMES = new Set(['https:', 'http:', 'blob:']);
 const DATA_IMAGE_PREFIX = /^data:image\//i;
 // eslint-disable-next-line no-control-regex -- Untrusted media URLs must reject ASCII control characters.
 const CONTROL_CHARACTERS = /[\u0000-\u001f\u007f]/;
@@ -41,6 +41,6 @@ export function safeMediaUrl(value: string | null | undefined): string | null {
   if (!scheme) return null;
   const normalized = `${scheme}:`;
   if (ALLOWED_MEDIA_URL_SCHEMES.has(normalized)) return url;
-  if (normalized === "data:" && DATA_IMAGE_PREFIX.test(url)) return url;
+  if (normalized === 'data:' && DATA_IMAGE_PREFIX.test(url)) return url;
   return null;
 }

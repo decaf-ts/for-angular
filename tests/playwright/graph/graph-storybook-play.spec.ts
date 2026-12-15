@@ -132,16 +132,12 @@ async function openStory(page: Page, id: string): Promise<string[]> {
 
 test.beforeAll(async () => {
   if (!fs.existsSync(path.join(STORYBOOK_DIR, 'index.json'))) {
-    throw new Error(
-      `Storybook static build missing at ${STORYBOOK_DIR}. Run "npm run storybook:build" first.`,
-    );
+    throw new Error(`Storybook static build missing at ${STORYBOOK_DIR}. Run "npm run storybook:build" first.`);
   }
   fs.mkdirSync(OUTPUT_DIR, { recursive: true });
-  server = spawn(
-    'python3',
-    ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1', '--directory', STORYBOOK_DIR],
-    { stdio: 'ignore' },
-  );
+  server = spawn('python3', ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1', '--directory', STORYBOOK_DIR], {
+    stdio: 'ignore',
+  });
   await waitForServer();
 });
 
@@ -172,9 +168,9 @@ test.describe('graph Storybook Play', () => {
     const errors = await openStory(page, PLAY_STORIES.stickyNote);
     // Pre-seeded note + the one added by the play interaction.
     await expect(page.locator('.graph-annotation')).toHaveCount(2);
-    await expect(
-      page.locator('textarea.graph-annotation__text').last(),
-    ).toHaveValue('Persisted from a play interaction.');
+    await expect(page.locator('textarea.graph-annotation__text').last()).toHaveValue(
+      'Persisted from a play interaction.'
+    );
     await page.screenshot({ path: path.join(OUTPUT_DIR, 'sticky-note-play.png'), fullPage: true });
     expect(errors, `console errors: ${errors.join('\n')}`).toEqual([]);
   });
@@ -209,9 +205,7 @@ test.describe('graph Storybook Play', () => {
 
   test.skip('retry-from-failed Play exercises Retry from failed node', async ({ page }) => {
     const errors = await openStory(page, PLAY_STORIES.retryFromFailed);
-    await expect(
-      page.getByRole('button', { name: /retry from failed node/i }).first(),
-    ).toBeVisible();
+    await expect(page.getByRole('button', { name: /retry from failed node/i }).first()).toBeVisible();
     await page.screenshot({
       path: path.join(OUTPUT_DIR, 'retry-from-failed-play.png'),
       fullPage: true,

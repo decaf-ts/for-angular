@@ -1,5 +1,17 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, effect, inject, input, model, signal, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  computed,
+  effect,
+  inject,
+  input,
+  model,
+  signal,
+  untracked,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslateService } from '@ngx-translate/core';
 import { AngularEngineKeys, Dynamic, generateRandomValue, NgxMediaService } from '@decaf-ts/for-angular';
@@ -37,16 +49,23 @@ export class DcfChatArtifactSkeletonComponent implements IDecafComponent {
   readonly lines = input<number>(4);
   /** Optional accessible loading label. */
   readonly label = input<string | null>(null);
-  readonly resolvedVariant = computed(() => this.variant() === 'inline' ? 'inline' : 'full');
+  readonly resolvedVariant = computed(() => (this.variant() === 'inline' ? 'inline' : 'full'));
   readonly effectiveLabel = computed(() => {
     this.translationLanguage();
-    const key = this.resolvedVariant() === 'inline' ? 'component.agent.artifact_skeleton.inline_label' : 'component.agent.artifact_skeleton.full_label';
+    const key =
+      this.resolvedVariant() === 'inline'
+        ? 'component.agent.artifact_skeleton.inline_label'
+        : 'component.agent.artifact_skeleton.full_label';
     return this.label() || this.translateService.instant(key);
   });
-  readonly lineWidths = computed(() => this.lineRange().map((line) => line % 3 === 0 ? 62 : line % 2 === 0 ? 88 : 100));
+  readonly lineWidths = computed(() =>
+    this.lineRange().map((line) => (line % 3 === 0 ? 62 : line % 2 === 0 ? 88 : 100))
+  );
 
   constructor() {
-    this.translateService.onLangChange.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ lang }) => this.translationLanguage.set(lang || 'en'));
+    this.translateService.onLangChange
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(({ lang }) => this.translationLanguage.set(lang || 'en'));
     effect(() => {
       const enabled = this.enableDarkMode();
       const dark = enabled && this.mediaService.isDarkModeSignal();

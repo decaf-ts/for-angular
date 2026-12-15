@@ -16,11 +16,20 @@ let dark = signal(false);
 class FakeTranslateService {
   readonly onLangChange = of({ lang: 'en' });
   readonly onTranslationChange = of({});
-  readonly onDefaultLangChange = of({}); readonly onFallbackLangChange = of({});
-  instant(key: string): string { return key; }
-  get(key: string): Observable<string> { return of(this.instant(key)); }
-  getCurrentLang(): string { return "en"; }
-  getFallbackLang(): string { return "en"; }
+  readonly onDefaultLangChange = of({});
+  readonly onFallbackLangChange = of({});
+  instant(key: string): string {
+    return key;
+  }
+  get(key: string): Observable<string> {
+    return of(this.instant(key));
+  }
+  getCurrentLang(): string {
+    return 'en';
+  }
+  getFallbackLang(): string {
+    return 'en';
+  }
 }
 
 function mount(inputs: Record<string, unknown> = {}): ComponentFixture<DcfChatThinkingMessageComponent> {
@@ -54,7 +63,8 @@ describe('DcfChatThinkingMessageComponent', () => {
           provide: NgxMediaService,
           useValue: {
             isDarkModeSignal: dark,
-            toggleClass: (host: ElementRef<HTMLElement>, name: string, enabled: boolean) => host.nativeElement.classList.toggle(name, enabled),
+            toggleClass: (host: ElementRef<HTMLElement>, name: string, enabled: boolean) =>
+              host.nativeElement.classList.toggle(name, enabled),
           },
         },
       ],
@@ -67,7 +77,9 @@ describe('DcfChatThinkingMessageComponent', () => {
     const host = mount().nativeElement as HTMLElement;
     expect(host.querySelector('[role="status"]')?.getAttribute('aria-live')).toBe('polite');
     expect(host.querySelector('[role="status"]')?.getAttribute('aria-label')).toBe('component.agent.thinking.label');
-    expect(host.querySelector('.dcf-chat-thinking-message__label')?.textContent?.trim()).toBe('component.agent.thinking.label');
+    expect(host.querySelector('.dcf-chat-thinking-message__label')?.textContent?.trim()).toBe(
+      'component.agent.thinking.label'
+    );
   });
 
   it('renders and labels a custom message', () => {
@@ -87,23 +99,45 @@ describe('DcfChatThinkingMessageComponent', () => {
   });
 
   it('toggles the animated class', () => {
-    expect((mount().nativeElement as HTMLElement).querySelector('.dcf-chat-thinking-message')?.classList).toContain('dcf-chat-thinking-message--animated');
-    expect((mount({ animated: false }).nativeElement as HTMLElement).querySelector('.dcf-chat-thinking-message')?.classList).toContain('dcf-chat-thinking-message--static');
+    expect((mount().nativeElement as HTMLElement).querySelector('.dcf-chat-thinking-message')?.classList).toContain(
+      'dcf-chat-thinking-message--animated'
+    );
+    expect(
+      (mount({ animated: false }).nativeElement as HTMLElement).querySelector('.dcf-chat-thinking-message')?.classList
+    ).toContain('dcf-chat-thinking-message--static');
   });
 
   it('shows the avatar icon by default and honours avatarIcon', () => {
     const fixture = mount({ avatarIcon: 'loader' });
     expect(fixture.debugElement.query((node) => node.componentInstance instanceof DcfChatIconComponent)).toBeTruthy();
-    expect((fixture.nativeElement as HTMLElement).querySelector('.dcf-chat-thinking-message__avatar')?.getAttribute('aria-hidden')).toBe('true');
+    expect(
+      (fixture.nativeElement as HTMLElement)
+        .querySelector('.dcf-chat-thinking-message__avatar')
+        ?.getAttribute('aria-hidden')
+    ).toBe('true');
   });
 
   it('hides the avatar when showAvatar is false', () => {
-    expect((mount({ showAvatar: false }).nativeElement as HTMLElement).querySelector('.dcf-chat-thinking-message__avatar')).toBeNull();
+    expect(
+      (mount({ showAvatar: false }).nativeElement as HTMLElement).querySelector('.dcf-chat-thinking-message__avatar')
+    ).toBeNull();
   });
 
   it('exposes the upstream inputs and outputs and the IDecafComponent members as signals', () => {
     const component = mount().componentInstance as unknown as Record<string, unknown>;
-    for (const member of ['label', 'lines', 'animated', 'showAvatar', 'avatarIcon', 'className', 'uid', 'locale', 'refreshing', 'enableDarkMode']) expect(isSignal(component[member])).toBe(true);
+    for (const member of [
+      'label',
+      'lines',
+      'animated',
+      'showAvatar',
+      'avatarIcon',
+      'className',
+      'uid',
+      'locale',
+      'refreshing',
+      'enableDarkMode',
+    ])
+      expect(isSignal(component[member])).toBe(true);
   });
 
   it('joins the theme root classes with the caller className in elementClass', () => {
@@ -118,7 +152,9 @@ describe('DcfChatThinkingMessageComponent', () => {
       expect(host.querySelector(`.${classes.split(' ')[0]}`)).toBeTruthy();
     }
     for (const value of Object.values(chatThinkingMessageTheme.state)) expect(value).toBeTruthy();
-    expect(mount({ animated: false }).componentInstance.elementClass()).toContain(chatThinkingMessageTheme.state.static);
+    expect(mount({ animated: false }).componentInstance.elementClass()).toContain(
+      chatThinkingMessageTheme.state.static
+    );
   });
 
   it('keeps one state class over its base slot in computed style with core.css loaded', () => {

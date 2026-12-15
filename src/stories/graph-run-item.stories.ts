@@ -12,15 +12,17 @@ import { getStoryMeta } from './utils/story-meta';
 const meta: Meta<GraphRunItemComponent> = {
   title: 'Components/Diagrams/Graph Run Item',
   component: GraphRunItemComponent,
-  ...getStoryMeta([], [], { args: {
-    model: new GraphRunListModel({
-      runId: 'run-1',
-      workflowId: 'text-pipeline-workflow',
-      status: 'completed',
-      createdAt: '2026-01-02T00:00:00.000Z',
-      finishedAt: '2026-01-02T00:00:12.000Z',
-    }),
-  } }),
+  ...getStoryMeta([], [], {
+    args: {
+      model: new GraphRunListModel({
+        runId: 'run-1',
+        workflowId: 'text-pipeline-workflow',
+        status: 'completed',
+        createdAt: '2026-01-02T00:00:00.000Z',
+        finishedAt: '2026-01-02T00:00:12.000Z',
+      }),
+    },
+  }),
 };
 export default meta;
 type Story = StoryObj<GraphRunItemComponent>;
