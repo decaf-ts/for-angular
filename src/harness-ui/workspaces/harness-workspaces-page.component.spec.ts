@@ -185,10 +185,12 @@ describe('HarnessWorkspacesPage', () => {
 
     expect(api.workspaceFile).toHaveBeenCalledWith('ws-1', { path: 'src/app.ts' });
     expect(fixture.componentInstance.fileContent()).toBe('export const answer = 42;');
-    // Upstream 6183eb1e replaced the code editor with the file preview surface.
-    expect(normalizeText(harnessRoot(fixture).querySelector('.harness-file-preview__text')?.textContent)).toBe(
-      'export const answer = 42;'
-    );
+    expect(
+      normalizeText(
+        harnessRoot(fixture).querySelector('.harness-workspaces__editor-surface .harness-file-preview__pre')
+          ?.textContent
+      )
+    ).toBe('export const answer = 42;');
   });
 
   it('renders the file loading and file error states', () => {

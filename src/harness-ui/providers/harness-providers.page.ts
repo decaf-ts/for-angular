@@ -944,8 +944,10 @@ let nextProvidersId = 0;
         outline-offset: 2px;
       }
       .harness-ai-checkbox {
-        width: 1.125rem;
-        height: 1.125rem;
+        width: 24px;
+        height: 24px;
+        min-width: 24px;
+        min-height: 24px;
       }
       .harness-ai-button {
         align-self: flex-start;
