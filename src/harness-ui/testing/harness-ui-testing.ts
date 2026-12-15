@@ -6,10 +6,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import axe from 'axe-core';
-import { of } from 'rxjs';
 import type { Observable } from 'rxjs';
-import { vi } from 'vitest';
+import { of } from 'rxjs';
 import type { Mock } from 'vitest';
+import { expect, vi } from 'vitest';
 
 import { HarnessUiApi } from '@decaf-ts/for-angular/harness-ui';
 import type {
@@ -39,7 +39,6 @@ import type {
   TaskRouteView,
   TaskStatus,
   TaskView,
-  WorkspaceDirectoryResult,
   WorkflowBlock,
   WorkflowDocument,
   WorkflowRunEvent,
@@ -49,6 +48,7 @@ import type {
   WorkflowView,
   WorkspaceActivityView,
   WorkspaceArchiveValue,
+  WorkspaceDirectoryResult,
   WorkspaceFileText,
   WorkspaceIndexStatus,
   WorkspaceView,
@@ -360,9 +360,7 @@ export function workspaceView(overrides: Partial<WorkspaceView> & { workspaceId:
  * @return {SessionSummary} The assembled session row.
  * @function sessionSummary
  */
-export function sessionSummary(
-  overrides: Partial<SessionSummary> & { sessionId: string }
-): SessionSummary {
+export function sessionSummary(overrides: Partial<SessionSummary> & { sessionId: string }): SessionSummary {
   return {
     title: overrides.sessionId,
     createdAt: NOW,
@@ -379,9 +377,7 @@ export function sessionSummary(
  * @return {WorkspaceActivityView} The assembled activity payload.
  * @function workspaceActivity
  */
-export function workspaceActivity(
-  overrides: Partial<WorkspaceActivityView> = {}
-): WorkspaceActivityView {
+export function workspaceActivity(overrides: Partial<WorkspaceActivityView> = {}): WorkspaceActivityView {
   return { ...overrides };
 }
 
@@ -393,9 +389,7 @@ export function workspaceActivity(
  * @return {WorkspaceIndexStatus} The assembled indexer status.
  * @function workspaceIndexStatus
  */
-export function workspaceIndexStatus(
-  overrides: Partial<WorkspaceIndexStatus> = {}
-): WorkspaceIndexStatus {
+export function workspaceIndexStatus(overrides: Partial<WorkspaceIndexStatus> = {}): WorkspaceIndexStatus {
   return {
     indexConcurrency: 2,
     indexLimit: 10,
@@ -974,12 +968,8 @@ export function createFakeHarnessApi(overrides: Partial<Record<HarnessApiMethod,
     workspaces: vi.fn(() => of([])),
     workspaceFiles: vi.fn(() => of(directoryResult())),
     workspaceFile: vi.fn(() => of(fileText())),
-    archiveWorkspaceSession: vi.fn(() =>
-      of({ archivedSessionIds: [] } satisfies WorkspaceArchiveValue)
-    ),
-    unarchiveWorkspaceSession: vi.fn(() =>
-      of({ archivedSessionIds: [] } satisfies WorkspaceArchiveValue)
-    ),
+    archiveWorkspaceSession: vi.fn(() => of({ archivedSessionIds: [] } satisfies WorkspaceArchiveValue)),
+    unarchiveWorkspaceSession: vi.fn(() => of({ archivedSessionIds: [] } satisfies WorkspaceArchiveValue)),
     assignProjectWorkspace: vi.fn(() =>
       of(projectView({ id: 'p1', name: 'Project', key: 'PRJ', workspaceId: 'ws-1' }))
     ),
