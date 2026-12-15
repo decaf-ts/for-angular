@@ -23,7 +23,8 @@ Usually rendered by the engine rather than by hand; direct use looks like:
   [path]="'child.propName'"    <!-- dot-notated control lookup path; overrides name -->
   [type]="'password'"          <!-- text | pin | password | textarea | radio | select | checkbox | file -->
   [parentForm]="group"         <!-- or explicit parent FormGroup/FormControl -->
-  [options]="options"          <!-- radio/select/checkbox choices: CrudFormFieldOptions = array | () => Promise<array> -->
+  [options]="options"          <!-- radio/select/checkbox choices: CrudFormFieldOptions = array | sync/async resolver | model-class resolver -->
+  [optionsMapper]="mapper"     <!-- option rows: (option) => InputOption or key map {text: 'name', value: 'id'}; default {} -->
   [multiple]="false"           <!-- select -> multi-select, file -> file-upload -->
   [switcher]="false"          <!-- checkbox -> toggle-switch appearance; default false keeps the box -->
   [length]="4"                 <!-- pin boxes; default 4 -->
@@ -68,18 +69,49 @@ unwrapped elements' hint, keeping the `dcf-input-helper` hook.
   seed the initial selection; standalone checkboxes keep boolean values.
 - `switcher` is forwarded to the dispatched `ngx-decaf-checkbox` (toggle-switch appearance);
   it is ignored by the other types. Default `false`.
-- `options` accepts a ready array or an async resolver (`CrudFormFieldOptions`). A decorated
-  model declares it on the field's `@uielement` props (`options: () => Promise.resolve([...])`),
-  and a direct template binding passes it the same way. This works on engine-rendered fields
-  with no crud-form and no session (`hydrate` forwards the function prop unchanged).
+- `options` accepts a ready array, a sync or async resolver (`() => InputOption[]`,
+  `() => Promise<InputOption[]>`), or a resolver whose RESULT is a registered model class
+  (`() => CategoryModel`) — the `CrudFormFieldOptions` union. A decorated model declares it on
+  the field's `@uielement` props, and a direct template binding passes it the same way. This
+  works on engine-rendered fields with no crud-form and no session (`hydrate` forwards the
+  function prop unchanged).
 - Options source precedence: ONE source, `registryEntry() ?? options()`. A matching crud-form
   registry entry (below) wins; otherwise the declared `options` applies. Removing the registry
-  entry falls back to the declared options, which re-resolve when they are a resolver. An array
-  source applies immediately; a resolver source applies when it settles and is re-invoked only
-  when a NEW function reference becomes the source. While a resolver is pending or rejected the
-  declared static array (if any) stays visible; with no array, no options are forwarded. A
-  rejected resolver never throws. A settlement for a source that is no longer current, or after
-  the field is destroyed, is dropped. Selectors always receive an array, never the function.
+  entry falls back to the declared options, which re-resolve when they are a resolver. A resolver
+  source is invoked once and re-invoked only when a NEW function reference becomes the source.
+  A settlement for a source that is no longer current, or after the field is destroyed, is
+  dropped. A rejected resolver (or a model class with no registered repository, or a non-array
+  result) keeps the fallback and never throws. Selectors always receive an array, never a
+  function.
+- **Options pipeline (master `getOptions` parity).** Every source — declared arrays AND
+  resolved rows — passes through the same pipeline, in this order:
+  1. Model-class resolution: a resolver result that is a registered model class queries its
+     repository — `getModelAndRepository(name)` (WITHOUT the component instance) then
+     `repository.select().orderBy(updatedAt | createdAt | pk, OrderDirection.DSC).execute()`,
+     so the latest records surface first. With no `updatedAt`/`createdAt` on the model, the pk
+     orders.
+  2. `optionsMapper`: a function maps one row into an `InputOption`; a key-map object maps row
+     properties through `dataMapper` (`{ text: 'name', value: 'id' }`). The default `{}` is a
+     no-op, EXCEPT on the repository source, where `{}` (or absent) defaults to
+     `{ value: pk, text: pk }`.
+  3. Translation, when `translatable()` (default `true`): an option text that already contains
+     `options` is translated as-is (locale keys like `category.period.options.all` keep
+     working); otherwise the key is derived from the label — `label()` lowercased with `label`
+     replaced by `options`, joined with the text (`employee.occupation.label` +
+     `Software Engineer` → `employee.occupation.options.Software.Engineer`). Every text goes
+     through `stripHTML` afterwards, and `disabled`/`checked`/`hidden` flags are normalized to
+     `false` when absent.
+  4. SELECT-only empty option: with no resolved options and `!required()`, the value is cleared
+     to `''`; and `{ value: '', text: '', disabled: required() }` is PREPENDED when
+     `!required() || (options.length > 1 && startEmpty())` (so a non-required select always
+     offers the empty choice, and a required one with `startEmpty` (default `true`) and more
+     than one option does too).
+  While the pipeline runs, the raw declared array (if any) stays visible; the pipelined rows
+  replace it once settled.
+- String options (`options: 'some-config-key'`) render no choices and hide the field's
+  `.dcf-grid-col` layout column (`dcf-hidden`); any non-string source re-shows it.
+- Interface auto-switch (`> 10` options → `modal`, `<= 1` → `popover`) lives in the SELECT
+  child (`select.component.ts` `resolvedInterface`), NOT here — do not duplicate.
 - Field-options registry join: the hosting crud-form publishes its writable `fieldOptions`
   registry (`Record<name, CrudFormFieldOptions>`) through TWO channels — the render session
   globals (`fieldOptionsRegistry`, the registry SIGNAL reference, read through this field's own
@@ -144,6 +176,33 @@ unwrapped elements' hint, keeping the `dcf-input-helper` hook.
    re-trigger the load; the handler (or the model) must write a new function (or an array) to
    re-run it. Specs: `field-options registry contract` and `model-declared options contract`
    in `crud-field.component.spec.ts`.
+6. **The pipeline changes the forwarded rows** (round-2 parity): every select/radio/checkbox
+   option list goes through mapper + translation (+ the SELECT empty option). Consequences:
+   (a) a NON-REQUIRED select always carries the leading `{ value: '', text: '' }` row — exact
+   array assertions must account for it; (b) a plain-text option under a `label` is translated
+   through the label-derived `options` key — with the translation missing, the rendered text IS
+   the derived key (e.g. `period.Plain.fallback`); give the key a translation or use an
+   `options`-containing locale key. Specs: `options parity (master getOptions)` in
+   `crud-field.component.spec.ts`.
+
+## Divergences from master (owner-approved)
+
+1. **No `this` overwrite** — the repository lookup calls `getModelAndRepository(name)` WITHOUT
+   the component instance; the field's `repository/model/pk/modelName/pkType` members are never
+   written (master wrote them).
+2. **Result-based dispatch** — the resolver is called once and the dispatch happens on the
+   RESOLVED result (array / promise-of-array / model-class function); master dispatched on
+   function-NAME literals (`'options'`, `'function'`). This covers named functions returning a
+   model class (which master silently failed to resolve) and inline arrows alike; master's
+   literal-`'function'` name branch is an unreproducible edge and is not ported.
+3. **`stripHTML` uniformly** — master kept raw text under the `MODAL` interface; the selector
+   children never render option HTML (text interpolation only), so stripping applies uniformly.
+   (crud-field cannot see the child's resolved interface, which is computed inside the child
+   from the count.)
+4. **Flags** — `InputOption` carries `disabled/checked/hidden`, normalized to defaults. Master's
+   `selected`/`readonly` option flags are NOT added (the children do not consume them); master's
+   select default-value seeding (`setValue(selected ?? first)`) and the `customSource` flag are
+   likewise not ported.
 
 ## Testing
 

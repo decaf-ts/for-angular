@@ -838,15 +838,19 @@ describe('DcfCrudFieldComponent', () => {
       renderSelect();
       fixture.componentRef.setInput('session', sessionWithGlobals({ fieldOptionsRegistry: signal({}) }));
       fixture.detectChanges();
-      await fixture.whenStable();
-      expect(selectOptionTexts(fixture)).toEqual(['', 'Static A', 'Static B']);
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(selectOptionTexts(fixture)).toEqual(['', 'Static A', 'Static B']);
+      });
     });
 
     it('falls back to the static options when no session publishes a registry', async () => {
       renderSelect();
       fixture.detectChanges();
-      await fixture.whenStable();
-      expect(selectOptionTexts(fixture)).toEqual(['', 'Static A', 'Static B']);
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(selectOptionTexts(fixture)).toEqual(['', 'Static A', 'Static B']);
+      });
     });
 
     it('joins the registry received as a definition prop from a template-mounted crud-form', async () => {
@@ -993,8 +997,10 @@ describe('DcfCrudFieldComponent', () => {
         { text: 'Static B', value: 'b' },
       ]);
       fixture.detectChanges();
-      await fixture.whenStable();
-      expect(selectOptionTexts()).toEqual(['', 'Static A', 'Static B']);
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(selectOptionTexts()).toEqual(['', 'Static A', 'Static B']);
+      });
     });
 
     it('invokes the declared resolver once and re-invokes only for a NEW function reference', async () => {
@@ -1037,7 +1043,7 @@ describe('DcfCrudFieldComponent', () => {
       fixture.detectChanges();
       await vi.waitFor(() => {
         fixture.detectChanges();
-        expect(selectOptionTexts()).toEqual(['Declared A']);
+        expect(selectOptionTexts()).toEqual(['', 'Declared A']);
       });
 
       registry.set({ period: [{ text: 'Registry A', value: 'r' }] });
@@ -1215,8 +1221,8 @@ describe('DcfCrudFieldComponent', () => {
       renderSelect();
       fixture.componentRef.setInput('options', [{ name: 'Alpha', id: 1 }]);
       fixture.componentRef.setInput('optionsMapper', (option: KeyValue) => ({
-        text: option.name,
-        value: String(option.id),
+        text: option['name'],
+        value: String(option['id']),
       }));
       fixture.detectChanges();
 
@@ -1229,8 +1235,10 @@ describe('DcfCrudFieldComponent', () => {
 
     it('derives the translation key from the label options context and keeps options-keyed texts as-is', async () => {
       const translate = TestBed.inject(TranslateService);
+      // the label-derived key is lowercased by getLocaleContextByKey (master parity); the
+      // options-containing text is translated as-is, case preserved
       translate.setTranslation('en', {
-        'employee.occupation.options.Software.Engineer': 'Software engineer (translated)',
+        'employee.occupation.options.software.engineer': 'Software engineer (translated)',
         'employee.occupation.options.Manager': 'Manager (translated)',
       });
       await firstValueFrom(translate.use('en'));

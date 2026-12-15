@@ -14,7 +14,9 @@ import {
   Component,
   computed,
   effect,
+  ElementRef,
   forwardRef,
+  inject,
   input,
   OnInit,
   signal,
@@ -22,6 +24,8 @@ import {
 } from '@angular/core';
 import type { WritableSignal } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
+import { OrderDirection } from '@decaf-ts/core';
+import type { Model } from '@decaf-ts/decorator-validation';
 import { TranslatePipe } from '@ngx-translate/core';
 import {
   DcfFormFieldDirective,
@@ -29,7 +33,11 @@ import {
   InputInputEventDetail,
 } from '../../directives/form-field/form-field.directive';
 import { Dynamic } from '../../engine/decorators';
+import { getModelAndRepository } from '../../engine/helpers';
+import { getLocaleContextByKey } from '../../i18n/Loader';
+import { dataMapper, stripHTML } from '../../shared/helpers';
 import type { CrudFormFieldOptions, InputOption } from '../../shared/interfaces';
+import type { KeyValue } from '../../shared/types';
 import { DCF_CRUD_FIELD_HOST } from '../../shared/tokens';
 import { DcfCheckboxComponent } from '../form-elements/checkbox/checkbox.component';
 import { DcfFieldErrorComponent } from '../form-elements/error-message/error.component';
@@ -102,15 +110,37 @@ export class DcfCrudFieldComponent extends DcfFormFieldDirective implements OnIn
   }
 
   /**
+   * @description Host element reference of the field.
+   * @summary Used to reach the field's `.dcf-grid-col` layout column for the string-options
+   * hide/show behaviour (master parity).
+   */
+  private readonly elementRef = inject(ElementRef);
+
+  /**
    * @description Selectable options for selector fields like radio, select, multi-select and checkbox.
-   * @summary Accepts a ready array or an async resolver (`() => Promise<InputOption[]>`), the same
-   * shape as a field-options registry entry. A decorated model declares it on the `@uielement`
-   * props (`options: () => Promise.resolve(...)`), and a template binding can pass it directly.
-   * The resolver is invoked on init and re-invoked only when a NEW function reference is written;
-   * a rejected resolver keeps the static fallback (array) or no options and never throws. A
-   * matching crud-form registry entry (joined by `name()`) takes precedence over this input.
+   * @summary Accepts a ready array, a sync or async resolver (`() => InputOption[]` or
+   * `() => Promise<InputOption[]>`), or a resolver whose RESULT is a registered model class
+   * (`() => CategoryModel`), the same shape as a field-options registry entry. A decorated model
+   * declares it on the `@uielement` props (`options: () => CategoryModel`), and a template
+   * binding can pass it directly. The resolver is invoked on init and re-invoked only when a NEW
+   * function reference is written; a rejected resolver (or an unresolvable model class) keeps
+   * the static fallback (array) or no options and never throws. A matching crud-form registry
+   * entry (joined by `name()`) takes precedence over this input. Every source passes through the
+   * master-parity option pipeline (see {@link DcfCrudFieldComponent.optionsMapper} and
+   * {@link DcfCrudFieldComponent.loadOptions}).
    */
   readonly options = input<CrudFormFieldOptions | undefined>(undefined);
+
+  /**
+   * @description Mapper applied to each resolved option row before rendering.
+   * @summary Master `getOptions` parity. A function maps ONE row into an `InputOption`; a key-map
+   * object maps row properties into option fields through `dataMapper`
+   * (`{ text: 'name', value: 'id' }`). The default `{}` is a no-op, EXCEPT for the repository
+   * source (a resolver whose result is a registered model class), where `{}` — or absent —
+   * defaults to `{ value: pk, text: pk }`. Master mutated this input in place for that default;
+   * this field computes it per resolution instead (signal inputs are read-only).
+   */
+  readonly optionsMapper = input<KeyValue | ((option: KeyValue) => InputOption)>({});
 
   /**
    * @description Registry reference received as a definition prop from the hosting crud-form.
@@ -158,15 +188,18 @@ export class DcfCrudFieldComponent extends DcfFormFieldDirective implements OnIn
 
   /**
    * @description Effective options forwarded to the dispatched selector children.
-   * @summary An array source applies immediately. A resolver source applies when it settles.
-   * While a resolver is pending or rejected, the declared static `options` array (if any) stays
-   * visible as the fallback. Never a function: selectors always receive an array or `undefined`.
+   * @summary The pipelined resolution wins once it settles. While it runs (or after a
+   * rejection), the declared static `options` array stays visible as the fallback — and an
+   * array source shows its RAW rows until its own pipeline settles. Never a function: selectors
+   * always receive an array or `undefined`.
    */
   protected readonly effectiveOptions = computed<InputOption[] | undefined>(() => {
+    const resolved = this.resolvedOptions();
+    if (resolved) return resolved;
     const source = this.optionsSource();
     if (Array.isArray(source)) return source;
     const declared = this.options();
-    return this.resolvedOptions() ?? (Array.isArray(declared) ? declared : undefined);
+    return Array.isArray(declared) ? declared : undefined;
   });
 
   /**
@@ -346,28 +379,168 @@ export class DcfCrudFieldComponent extends DcfFormFieldDirective implements OnIn
   }
 
   /**
-   * @description Resolves the current options source into {@link DcfCrudFieldComponent.resolvedOptions}.
+   * @description Resolves the current options source through the master-parity pipeline into
+   * {@link DcfCrudFieldComponent.resolvedOptions}.
    * @summary Runs in an effect over {@link DcfCrudFieldComponent.optionsSource}. A resolver source
-   * is invoked; it is invoked again only when a NEW function reference becomes the source (the same
-   * reference written again does not re-trigger). Any source change first clears the previous
-   * resolution, so a removed registry entry falls back to the declared options. An array source
-   * needs no resolution (read directly by {@link DcfCrudFieldComponent.effectiveOptions}). A
-   * rejected resolver keeps the fallback and never throws; a settlement for a source that is no
-   * longer current (or after destruction) is dropped.
+   * is invoked (sync or async, through `Promise.resolve`); it is invoked again only when a NEW
+   * function reference becomes the source (the same reference written again does not re-trigger).
+   * Any source change first clears the previous resolution, so a removed registry entry falls
+   * back to the declared options. Every source then runs the master-parity pipeline: a resolver
+   * RESULT that is a registered model class queries its repository (see
+   * {@link DcfCrudFieldComponent.resolveSourceRows}), then
+   * {@link DcfCrudFieldComponent.applyOptionsPipeline} maps, translates and applies the
+   * SELECT-only empty option. A string source renders no options and hides the field's
+   * `.dcf-grid-col` layout column; any non-string source re-shows it. A rejected resolver keeps
+   * the fallback and never throws; a settlement for a source that is no longer current (or after
+   * destruction) is dropped.
    * @return {void}
    */
   private loadOptions(): void {
     const source = this.optionsSource();
     this.resolvedOptions.set(undefined);
-    if (typeof source !== 'function') return;
-    void source()
-      .then((resolved) => {
+    this.toggleOptionsContainerHidden(typeof source === 'string');
+    if (typeof source === 'string') {
+      this.resolvedOptions.set([]);
+      return;
+    }
+    let pending: Promise<{ options: InputOption[]; clearEmptySelectValue: boolean } | undefined> | undefined;
+    if (Array.isArray(source)) {
+      pending = this.applyOptionsPipeline(source);
+    } else if (typeof source === 'function') {
+      pending = Promise.resolve((source as () => unknown)())
+        .then((resolved) => {
+          if (this.isDestroyed || untracked(() => this.optionsSource()) !== source) return undefined;
+          return this.resolveSourceRows(resolved);
+        })
+        .then((resolvedRows) =>
+          resolvedRows ? this.applyOptionsPipeline(resolvedRows.rows, resolvedRows.repositoryDefault) : undefined
+        );
+    }
+    if (!pending) return;
+    void pending
+      .then((result) => {
+        if (!result) return;
         if (this.isDestroyed) return;
         if (untracked(() => this.optionsSource()) !== source) return;
-        this.resolvedOptions.set(resolved);
+        if (result.clearEmptySelectValue) {
+          this.value.set('');
+          const control = this.formControl();
+          if (control && control.value !== '') control.setValue('');
+        }
+        this.resolvedOptions.set(result.options);
       })
       // a rejected resolver keeps the fallback (static array when declared, otherwise none)
       .catch(() => undefined);
+  }
+
+  /**
+   * @description Resolves the raw result of the options source into option rows.
+   * @summary Master parity for a resolver whose RESULT is a registered model class: the class
+   * name is looked up through `getModelAndRepository` WITHOUT the component instance
+   * (owner-approved divergence — the field's `repository/model/pk/modelName/pkType` members are
+   * never written) and the repository is queried
+   * `select().orderBy(updatedAt | createdAt | pk, OrderDirection.DSC).execute()`, so the latest
+   * records surface first. Anything that is not a model class or an array yields `undefined`
+   * (the fallback stays, nothing throws).
+   * @param {unknown} resolved - The value the resolver returned (promises already unwrapped).
+   * @return {Promise<{rows: InputOption[]; repositoryDefault?: KeyValue} | undefined>} The raw
+   * rows plus the repository default key map, or `undefined` when the result cannot become rows.
+   */
+  private async resolveSourceRows(
+    resolved: unknown
+  ): Promise<{ rows: InputOption[]; repositoryDefault?: KeyValue } | undefined> {
+    let rows = resolved;
+    let repositoryDefault: KeyValue | undefined;
+    if (typeof rows === 'function') {
+      const name = (rows as { name?: string }).name ?? '';
+      const props = name ? getModelAndRepository(name) : undefined;
+      if (!props) return undefined;
+      const orderBy = 'updatedAt' in props.model ? 'updatedAt' : 'createdAt' in props.model ? 'createdAt' : props.pk;
+      rows = (await props.repository
+        .select()
+        .orderBy(orderBy as keyof Model, OrderDirection.DSC)
+        .execute()) as unknown as InputOption[];
+      repositoryDefault = { value: props.pk, text: props.pk };
+    }
+    if (!Array.isArray(rows)) return undefined;
+    return { rows, repositoryDefault };
+  }
+
+  /**
+   * @description Runs the master-parity option pipeline over resolved rows.
+   * @summary Order mirrors master's `getOptions`: {@link DcfCrudFieldComponent.optionsMapper}
+   * (function per row, or a key map through `dataMapper`; the empty object becomes
+   * `{ value: pk, text: pk }` ONLY for the repository source, passed in as `repositoryDefault` —
+   * master mutated the input, this computes it), option-text translation when `translatable()`
+   * (a text already containing `options` is translated as-is; otherwise the key derives from
+   * `label()` lowercased with `label` replaced by `options`, joined with the text), `stripHTML`
+   * on every text (uniformly — divergence 3 in PARITY.md), and `disabled`/`checked`/`hidden`
+   * flag normalization (divergence 4: no `selected`/`readonly`). The SELECT-only step reports —
+   * never writes, so the caller commits it only for a still-current, live source — empty options
+   * with `!required()` (clear the value to `''`) and the prepended
+   * `{ value: '', text: '', disabled: required() }` when
+   * `!required() || (options.length > 1 && startEmpty())`.
+   * @param {InputOption[]} rows - Rows from an array source, a resolver or a repository query.
+   * @param {KeyValue} [repositoryDefault] - Default key map for the repository source.
+   * @return {Promise<{options: InputOption[]; clearEmptySelectValue: boolean}>} The rendered
+   * option rows and whether an empty non-required select cleared its value.
+   */
+  private async applyOptionsPipeline(
+    rows: InputOption[],
+    repositoryDefault?: KeyValue
+  ): Promise<{ options: InputOption[]; clearEmptySelectValue: boolean }> {
+    const declared = this.optionsMapper();
+    const empty =
+      declared === undefined || (typeof declared !== 'function' && Object.keys(declared as KeyValue).length === 0);
+    const mapper = empty && repositoryDefault ? repositoryDefault : declared;
+    let mapped = rows;
+    if (typeof mapper === 'function') mapped = mapped.map((option) => mapper(option as KeyValue));
+    else if (mapper && Object.keys(mapper).length > 0)
+      mapped = dataMapper(mapped as unknown as KeyValue[], mapper) as unknown as InputOption[];
+    const translated = await Promise.all(
+      mapped.map(async (option) => {
+        const text = !this.translatable()
+          ? option.text
+          : await this.translate(
+              typeof option.text === 'string' && option.text.includes('options')
+                ? option.text
+                : getLocaleContextByKey(
+                    String(this.label() ?? '').toLowerCase().replace('label', 'options'),
+                    String(option.text ?? '')
+                  )
+            );
+        return {
+          value: option.value,
+          text: String(stripHTML(typeof text === 'string' ? text : String(text ?? ''))),
+          checked: option.checked ?? false,
+          hidden: option.hidden ?? false,
+          disabled: option.disabled ?? false,
+        };
+      })
+    );
+    if (!this.isSelect()) return { options: translated, clearEmptySelectValue: false };
+    const clearEmptySelectValue = translated.length === 0 && !this.required();
+    return {
+      options:
+        !this.required() || (translated.length > 1 && this.startEmpty())
+          ? [{ value: '', text: '', disabled: !!this.required() }, ...translated]
+          : translated,
+      clearEmptySelectValue,
+    };
+  }
+
+  /**
+   * @description Toggles `dcf-hidden` on the field's `.dcf-grid-col` layout column.
+   * @summary Master parity for string options: a string source means "configure by name, no
+   * choices" — the column hides; any other source re-shows it. No-op without a `.dcf-grid-col`
+   * ancestor (e.g. fields rendered outside the grid layout).
+   * @param {boolean} hidden - Whether the current source is a string.
+   * @return {void}
+   */
+  private toggleOptionsContainerHidden(hidden: boolean): void {
+    const container = (this.elementRef.nativeElement as HTMLElement | undefined)?.closest?.('.dcf-grid-col');
+    if (!container) return;
+    container.classList.toggle('dcf-hidden', hidden);
   }
 
   /**
