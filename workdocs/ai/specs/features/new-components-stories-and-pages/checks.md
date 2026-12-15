@@ -81,6 +81,7 @@ Status: in review — Wave 11 delivered (3 demo pages + page specs + routes/menu
 
 **C12** - Wave 12 delivers the 3 demo pages with routes/menu/i18n/page specs and renders each page selector (AC 27-28)
 Proof: `npm run test:app -- --include='app/pages/harness/prompt-eval/prompt-eval.page.spec.ts' --include='app/pages/harness/integrations/integrations.page.spec.ts' --include='app/pages/harness/dsw-workspace/dsw-workspace.page.spec.ts' --filter='Page contract'`
+Status: in review — Wave 12 delivered (3 demo pages + page specs + routes/menu/i18n); gates green, see `reports/wave-12.md`
 
 ### S13 - Demo pages: next tier #1-#4
 

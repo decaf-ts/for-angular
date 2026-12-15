@@ -1,0 +1,127 @@
+<ion-content data-testid="dsw-workspace-page">
+  <main>
+    <ngx-decaf-container>
+      <ngx-decaf-card>
+        <ngx-decaf-card-title
+          data-testid="dsw-workspace-title"
+          [content]="'menu.harness.dswWorkspace'"
+          [translatable]="true"
+        />
+        <div class="flex flex-col gap-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <ngx-decaf-button
+              data-testid="dsw-open-settings"
+              size="small"
+              fill="outline"
+              [label]="'harnessDemo.dsw.openSettings'"
+              (clickEvent)="handleOpenSettings()"
+            />
+            <ngx-decaf-button
+              data-testid="dsw-open-empty-settings"
+              size="small"
+              fill="outline"
+              [label]="'harnessDemo.dsw.openEmptySettings'"
+              (clickEvent)="handleOpenEmptySettings()"
+            />
+          </div>
+          @if (eventMessage()) {
+            <p data-testid="dsw-event" role="status" class="text-sm text-gray-500 dark:text-gray-400">
+              {{ eventMessage() }}
+            </p>
+          }
+          <div class="flex h-[520px] gap-4" data-testid="dsw-workspace-shell">
+            <ngx-decaf-dsw-sidebar
+              class="shrink-0"
+              [collapsed]="sidebarCollapsed()"
+              [titleKey]="'harnessDemo.dsw.title'"
+              [plugins]="plugins"
+              (collapseChange)="handleSidebarCollapse($event)"
+              (pluginOpen)="handlePluginOpen($event)"
+              (newSession)="handleNewSession()"
+            >
+              <span dswSidebarBrand aria-hidden="true">◆</span>
+              <div dswSidebarSessions class="space-y-1 p-1 text-sm">
+                @for (session of sessions; track session) {
+                  <p>{{ session }}</p>
+                }
+              </div>
+              <span dswSidebarFooter class="text-xs text-gray-500 dark:text-gray-400">v1.4.0</span>
+            </ngx-decaf-dsw-sidebar>
+            <div class="flex min-w-0 flex-1 flex-col gap-4">
+              <ngx-decaf-dsw-session-header
+                data-testid="dsw-session-header"
+                [title]="sessionTitle"
+                [subtitle]="sessionSubtitle"
+                [status]="status()"
+                [showMenu]="true"
+                (menu)="handleToggleMenu()"
+              />
+              @if (statusMenuOpen()) {
+                <div data-testid="dsw-status-menu" class="flex flex-wrap items-center gap-2">
+                  @for (option of statusOptions; track option.value) {
+                    <ngx-decaf-button
+                      [attr.data-testid]="'dsw-status-' + option.value"
+                      size="small"
+                      fill="outline"
+                      [label]="option.labelKey"
+                      (clickEvent)="handleStatusChange(option.value)"
+                    />
+                  }
+                </div>
+              }
+              <ngx-decaf-dsw-composer-shell
+                data-testid="dsw-composer-shell"
+                [value]="draft()"
+                [running]="composerRunning()"
+                [placeholder]="'harnessDemo.dsw.placeholder'"
+                [notice]="notice"
+                [showPermissions]="true"
+                [permissionsActive]="permissionsActive()"
+                [permissionsLabelKey]="'harnessDemo.dsw.permissions'"
+                (valueChange)="handleDraftChange($event)"
+                (send)="handleSend($event)"
+                (stop)="handleStop()"
+                (permissionsOpen)="handlePermissionsOpen()"
+              >
+                <span
+                  dswComposerDock
+                  data-testid="dsw-composer-dock"
+                  class="text-xs text-gray-500 dark:text-gray-400"
+                  >Session dock · workspace acme/release-1.4</span
+                >
+                <span
+                  dswComposerAccessory
+                  data-testid="dsw-composer-accessory"
+                  class="rounded bg-gray-100 px-2 py-1 text-xs text-gray-600 dark:bg-white/10 dark:text-gray-300"
+                  >Model · GPT-5</span
+                >
+                <span
+                  dswComposerTools
+                  data-testid="dsw-composer-tools"
+                  class="rounded border border-gray-300 px-2 py-1 text-xs dark:border-gray-700"
+                  >Attach</span
+                >
+                <span
+                  dswComposerFooter
+                  data-testid="dsw-composer-footer"
+                  class="text-xs text-gray-500 dark:text-gray-400"
+                  >Enter to send · Shift+Enter for a new line</span
+                >
+              </ngx-decaf-dsw-composer-shell>
+            </div>
+          </div>
+        </div>
+      </ngx-decaf-card>
+    </ngx-decaf-container>
+    <ngx-decaf-dsw-settings-drawer
+      [open]="drawerOpen()"
+      [models]="drawerModels()"
+      variant="drawer"
+      [titleKey]="'harnessDemo.dsw.settingsTitle'"
+      [emptyKey]="'harnessDemo.dsw.settingsEmpty'"
+      [closeLabelKey]="'harnessDemo.dsw.closeSettings'"
+      (openChange)="handleDrawerOpenChange($event)"
+      (dismiss)="handleDrawerDismiss()"
+    />
+  </main>
+</ion-content>

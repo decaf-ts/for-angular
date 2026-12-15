@@ -468,6 +468,24 @@ describe('AppRoutes — harness demo pages', () => {
         load: () => import('./pages/harness/agentic-run/agentic-run.page'),
         className: 'AgenticRunPage',
       },
+      {
+        path: 'prompt-eval',
+        label: 'menu.harness.promptEval',
+        load: () => import('./pages/harness/prompt-eval/prompt-eval.page'),
+        className: 'PromptEvalPage',
+      },
+      {
+        path: 'integrations',
+        label: 'menu.harness.integrations',
+        load: () => import('./pages/harness/integrations/integrations.page'),
+        className: 'IntegrationsPage',
+      },
+      {
+        path: 'dsw-workspace',
+        label: 'menu.harness.dswWorkspace',
+        load: () => import('./pages/harness/dsw-workspace/dsw-workspace.page'),
+        className: 'DswWorkspacePage',
+      },
     ];
     expect(harness.children?.map((child) => child.path)).toEqual(expected.map((entry) => entry.path));
     for (const [index, entry] of expected.entries()) {

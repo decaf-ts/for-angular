@@ -354,6 +354,22 @@ export class AppRoutes {
         loadComponent: () => import('./pages/harness/agentic-run/agentic-run.page').then((m) => m.AgenticRunPage),
         menu: { label: 'menu.harness.agenticRun', icon: 'ti-robot-face' },
       },
+      {
+        path: 'prompt-eval',
+        loadComponent: () => import('./pages/harness/prompt-eval/prompt-eval.page').then((m) => m.PromptEvalPage),
+        menu: { label: 'menu.harness.promptEval', icon: 'ti-flask' },
+      },
+      {
+        path: 'integrations',
+        loadComponent: () => import('./pages/harness/integrations/integrations.page').then((m) => m.IntegrationsPage),
+        menu: { label: 'menu.harness.integrations', icon: 'ti-puzzle' },
+      },
+      {
+        path: 'dsw-workspace',
+        loadComponent: () =>
+          import('./pages/harness/dsw-workspace/dsw-workspace.page').then((m) => m.DswWorkspacePage),
+        menu: { label: 'menu.harness.dswWorkspace', icon: 'ti-layout-sidebar-left-expand' },
+      },
     ],
   })
   harness!: IDcfUiRouteConfig;

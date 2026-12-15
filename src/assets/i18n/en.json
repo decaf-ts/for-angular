@@ -28,7 +28,10 @@
       "board": "Board",
       "projects": "Projects",
       "providers": "Providers",
-      "agenticRun": "Agentic Run"
+      "agenticRun": "Agentic Run",
+      "promptEval": "Prompt Eval",
+      "integrations": "Integrations",
+      "dswWorkspace": "DSW Workspace"
     },
     "features": {
       "label": "Features",
@@ -1990,7 +1993,33 @@
   },
   "harnessDemo": {
     "providerSaved": "Provider saved.",
-    "providerRemoved": "Provider removed."
+    "providerRemoved": "Provider removed.",
+    "promptEval": {
+      "promoted": "Variant {variant} marked for promotion.",
+      "saved": "Comparison saved as an eval suite."
+    },
+    "dsw": {
+      "title": "Ops workspace",
+      "openSettings": "Open settings",
+      "openEmptySettings": "Open empty settings",
+      "settingsTitle": "Workspace settings",
+      "settingsEmpty": "No settings available",
+      "closeSettings": "Close settings",
+      "permissions": "Permissions",
+      "placeholder": "Message the workspace…",
+      "pluginOpened": "Plugin {label} selected.",
+      "newSession": "New session started.",
+      "settings": {
+        "workspace": "Workspace",
+        "autoSave": "Auto-save"
+      },
+      "status": {
+        "idle": "Idle",
+        "running": "Running",
+        "done": "Done",
+        "error": "Error"
+      }
+    }
   },
   "primitives": {
     "noUiProperties": "No UI properties"
