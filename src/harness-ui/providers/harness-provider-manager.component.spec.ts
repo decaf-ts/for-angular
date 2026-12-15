@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { provideTranslateService, TranslateService } from '@ngx-translate/core';
+import { provideTranslateService, TranslateParser, TranslateService } from '@ngx-translate/core';
 
 import {
   HarnessProviderManagerComponent,
@@ -21,6 +21,7 @@ import {
   type HarnessProviderView,
   type HarnessProviderWriteRequest,
 } from '@decaf-ts/for-angular/harness-ui';
+import { I18nParser } from '../../lib/i18n/Loader';
 import en from '../../lib/i18n/data/en.json';
 import { expectNoAxeViolations } from '../testing/harness-ui-testing';
 
@@ -199,7 +200,7 @@ describe('HarnessProviderManagerComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HarnessProviderManagerComponent],
-      providers: [provideTranslateService()],
+      providers: [provideTranslateService(), { provide: TranslateParser, useClass: I18nParser }],
     });
     setupTranslations();
   });
@@ -584,6 +585,9 @@ describe('HarnessProviderManagerComponent', () => {
       expect(text).toContain('Chat one');
       expect(text).toContain('sess-2');
       expect(text).toContain('model-b');
+      expect(text).toContain('Remove provider “custom-openai”?');
+      expect(text).toContain('2 session(s) are pinned to this provider and will fall back to the default:');
+      expect(text).not.toMatch(/[{}]/);
 
       const confirmed: string[] = [];
       let cancelled = 0;
@@ -667,7 +671,7 @@ describe('HarnessProvidersPage provider management integration', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HarnessProvidersPage],
-      providers: [provideTranslateService()],
+      providers: [provideTranslateService(), { provide: TranslateParser, useClass: I18nParser }],
     });
     setupTranslations();
   });

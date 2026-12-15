@@ -105,6 +105,15 @@ describe('harness.ai i18n', () => {
     }
   });
 
+  it('uses single-brace placeholders only, never double braces, in en and pt', () => {
+    for (const [key, value] of Object.entries(EN)) {
+      expect({ key, hasDoubleBrace: /\{\{|\}\}/.test(value) }).toEqual({ key, hasDoubleBrace: false });
+    }
+    for (const [key, value] of Object.entries(PT)) {
+      expect({ key, hasDoubleBrace: /\{\{|\}\}/.test(value) }).toEqual({ key, hasDoubleBrace: false });
+    }
+  });
+
   it('renders no raw harness.ai key on the providers page', () => {
     const fixture = mount(HarnessProvidersPage, {
       modelProviders: [
