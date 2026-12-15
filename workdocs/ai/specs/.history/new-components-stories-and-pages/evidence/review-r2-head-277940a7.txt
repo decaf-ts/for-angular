@@ -1,0 +1,59 @@
+# Reviewer r2 evidence - head 277940a7 - 2026-12-15T18:24:21-03:00
+
+## git show --stat 277940a7
+commit 277940a7b83dc9b7740ce66ffce39b74b0dc56ea
+Author: demersonmcarvalho <demersonmcarvalho@hotmail.com>
+Date:   Tue Dec 15 18:21:18 2026 -0300
+
+    DECAF-26 feat(stories): cover the rewind confirm focus and keyboard state
+    
+    Spec: new-components-stories-and-pages, slice 2 of 14 (fix round 1)
+    Status: in review
+
+ graphify-out/GRAPH_REPORT.md                       | 1806 ++++++++++----------
+ graphify-out/graph.json                            |    2 +-
+ .../harness-rewind-confirm.stories.spec.ts         |   24 +
+ .../harness-ui/harness-rewind-confirm.stories.ts   |   43 +-
+ .../reports/wave-02.md                             |    3 +-
+ 5 files changed, 992 insertions(+), 886 deletions(-)
+
+## git status (reviewed wave-2 files)
+(empty = clean at head)
+
+## B1 grep (was empty in round 1)
+2:import { expect, fn, userEvent, waitFor } from 'storybook/test';
+13: * focus/keyboard contract (initial focus on Cancel, the Tab focus trap wrapping both ways, Enter
+14: * confirming and Escape dismissing) through a `play` interaction, and the closing `Dark mode`
+78:  name: 'Focus and keyboard',
+80:  play: async ({ canvasElement, args }) => {
+86:    // The dialog opens focused on Cancel, never on the destructive action.
+89:    // Tab from the last action wraps back to the first (the focus trap holds).
+90:    accept!.focus();
+91:    await userEvent.tab();
+95:    await userEvent.tab({ shift: true });
+98:    // Enter activates the focused action.
+99:    await userEvent.keyboard('{Enter}');
+103:    await userEvent.keyboard('{Escape}');
+
+## story name uniqueness in file
+      1 name: 'Busy'
+      1 name: 'Closed'
+      1 name: 'Custom text'
+      1 name: 'Dark mode'
+      1 name: 'Error'
+      1 name: 'Focus and keyboard'
+      1 name: 'No preview'
+      1 name: 'Running turn'
+## global collision check for 'Focus and keyboard' outside the file
+(none)
+
+## npm run test:fast -- --include='stories/harness-ui/**/*.stories.spec.ts'
+exit 0; Test Files 25 passed (25); Tests 75 passed (75)
+(12 wave-2 files + 13 waves 4/5 files in flux - all passed)
+
+## tsc
+./node_modules/.bin/tsc -p tsconfig.app.json --noEmit -> APP_EXIT=0
+./node_modules/.bin/tsc -p tsconfig.spec.json --noEmit -> SPEC_EXIT=0
+
+## rtk proxy npm run lint
+2 problems (0 errors, 2 warnings): genui-node.component.ts 110:23 no-explicit-any + 111:5 unused eslint-disable - pre-existing, owned by TICKET-15-12-2026-06, outside this commit

@@ -1,0 +1,13 @@
+Reviewer evidence - Wave 2 - run at HEAD 79787c5f, working tree clean for src/stories/harness-ui/ and src/harness-ui/
+
+Command: npm run test:fast -- --include='stories/harness-ui/**/*.stories.spec.ts'
+
+Result (tail):
+
+ Test Files  12 passed (12)
+      Tests  35 passed (35)
+   Start at  18:16:53
+   Duration  6.40s (transform 19.63s, setup 2.06s, import 35.02s, tests 95ms, environment 3.43s)
+
+Per-file: 3 tests each for recovery-card, plan-table, recoverable-group, file-preview, rail;
+2 tests for block-palette; remaining 8 files 3 tests each (total 35 across 12 files).
