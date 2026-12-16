@@ -91,8 +91,9 @@ produced, stored or indexed.
 
 ## Implementation evidence (filled by the implementer at delivery)
 
-Delivered on 2026-12-16 by the implementer run; HEAD after the three slice commits (`d22474b6`
-S1, `ee9a48af` S2, S3 commit carries this file). Gates run one at a time in the order below.
+Delivered on 2026-12-16 by the implementer run; HEAD after three slice commits (`d22474b6` S1,
+`ee9a48af` S2, `39071c4e` S3) plus the `dc22275` cleanup that removes the flat paths the
+path-scoped slice commits left behind. Gates run one at a time in the order below.
 
 | # | Gate | Command | Result at the delivered HEAD |
 | --- | --- | --- | --- |

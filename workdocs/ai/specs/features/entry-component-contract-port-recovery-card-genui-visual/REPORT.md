@@ -198,8 +198,12 @@ slice commits, staged by path only:
 
 - `d22474b6` — S1, `DECAF-26 feat(harness-ui): move the recovery card to the component contract`.
 - `ee9a48af` — S2, `DECAF-26 feat(gen-ui): move the visual renderer to the component contract`.
-- S3 — `DECAF-26 docs(specs): record the recovery card and gen-ui visual contract evidence` (this
-  report, the evidence index, the harness entry README and the slice-3 gates).
+- `39071c4e` — S3, `DECAF-26 docs(specs): record the recovery card and gen-ui visual contract
+  evidence` (this report, the evidence index, the harness entry README and the slice-3 gates).
+- `dc22275` — cleanup, `DECAF-26 fix(harness-ui): drop the flat recovery card and gen-ui visual
+  files`: the path-scoped S1/S2 commits excluded the staged deletions of the flat paths, so the
+  removal and the refreshed code graph landed in their own commit; the delivered HEAD has only the
+  new folders.
 
 ### What was built and why
 
