@@ -471,10 +471,10 @@ export const ganttTheme = {
   canvas:
     'dcf-gantt-canvas relative h-[32rem] min-h-[20rem] min-w-0 overflow-hidden rounded-[var(--dcf-border-radius,6px)] border border-[var(--gantt-color-gray-400)] bg-[var(--gantt-color-background)] max-[640px]:h-96 forced-colors:border-[CanvasText]',
   ssrPlaceholder: 'dcf-gantt-ssr-placeholder h-full bg-[var(--gantt-color-gray-100)]',
-  tableTitle: 'dcf-gantt-table-title block min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap font-semibold',
+  tableTitle: 'dcf-gantt-table-title block min-w-8 flex-1 overflow-hidden text-ellipsis whitespace-nowrap font-semibold',
   tableDot: 'dcf-gantt-table-dot inline-block size-2 shrink-0 rounded-full',
   tableRange:
-    'dcf-gantt-table-range shrink-0 text-[0.7rem] tabular-nums [color:var(--gantt-color-text-muted)]',
+    'dcf-gantt-table-range block min-w-0 max-w-[50%] shrink-0 truncate text-[0.7rem] tabular-nums [color:var(--gantt-color-text-muted)]',
   tableProgress: 'dcf-gantt-table-progress tabular-nums [color:var(--gantt-color-text-muted)]',
   groupRow:
     'dcf-gantt-group-row flex min-w-0 items-center gap-2 text-xs font-semibold [color:var(--gantt-color-text-main)]',
@@ -488,7 +488,7 @@ export const ganttTheme = {
     'dcf-gantt-bar-duration whitespace-nowrap text-[0.7rem] tabular-nums [color:var(--gantt-color-text-muted)]',
   barMilestone: 'dcf-gantt-bar-milestone inline-flex w-max items-center gap-2 overflow-visible',
   barMilestoneDiamond:
-    'dcf-gantt-bar-milestone-diamond size-3 min-w-3 rotate-45 rounded-sm forced-colors:bg-[Highlight]',
+    'dcf-gantt-bar-milestone-diamond size-3 min-w-3 rotate-45 rounded-xs forced-colors:bg-[Highlight]',
   barMilestoneDate:
     'dcf-gantt-bar-milestone-date whitespace-nowrap text-[0.7rem] tabular-nums [color:var(--gantt-color-text-muted)]',
   issues:

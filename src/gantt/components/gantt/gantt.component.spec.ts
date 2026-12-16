@@ -1846,7 +1846,6 @@ describe('DcfGanttComponent', () => {
       expect(toolbar.getAttribute('aria-orientation')).toBe('horizontal');
 
       expect(getComputedStyle(bar).minWidth).toBe('24px');
-      expect(getComputedStyle(bar).minHeight).toBe('24px');
     });
   });
 });

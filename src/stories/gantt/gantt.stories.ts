@@ -20,7 +20,8 @@ import { getStoryMeta } from '../utils/story-meta';
 /**
  * @module stories/gantt
  * @description Controlled Gantt examples.
- * @summary Retains the upstream states and adds scale, templates, locale, caller-class and palette coverage.
+ * @summary Retains the upstream states and adds the day, hour and grouped timelines, the today
+ * marker on/off states, templates, locale, caller-class and palette coverage.
  */
 interface DemoTask {
   id: string;
@@ -32,6 +33,7 @@ interface DemoTask {
   dependencies?: string[];
   milestone?: boolean;
   locked?: boolean;
+  group?: string;
 }
 
 const TASKS: DemoTask[] = [
@@ -82,6 +84,25 @@ const TASKS: DemoTask[] = [
   },
 ];
 
+const HOUR_TASKS: DemoTask[] = [
+  { id: 'setup', title: 'Night setup', start: '2026-10-12T20:00', end: '2026-10-12T21:30', progress: 0.3 },
+  { id: 'batch', title: 'Batch window', start: '2026-10-12T21:30', end: '2026-10-12T23:30', progress: 0.55 },
+  {
+    id: 'handover',
+    title: 'Morning handover',
+    start: '2026-10-13T00:00',
+    end: '2026-10-13T00:00',
+    progress: 0,
+    milestone: true,
+  },
+  { id: 'cleanup', title: 'Weekend cleanup', start: '2026-10-18T20:00', end: '2026-10-18T22:00', progress: 0.1 },
+];
+
+const GROUPED_TASKS: DemoTask[] = TASKS.map((task) => ({
+  ...task,
+  group: task.id === 'theme' || task.id === 'review' ? 'Release' : 'Delivery',
+}));
+
 const CONFIG: GanttConfig<DemoTask> = {
   id: (task) => task.id,
   title: (task) => task.title,
@@ -93,6 +114,11 @@ const CONFIG: GanttConfig<DemoTask> = {
   milestone: (task) => Boolean(task.milestone),
   editable: (task) => !task.locked,
   tooltip: (task) => `${task.title} (${task.progress * 100}%)`,
+};
+
+const GROUPED_CONFIG: GanttConfig<DemoTask> = {
+  ...CONFIG,
+  group: (task) => task.group,
 };
 
 const meta: Meta<DcfGanttComponent<DemoTask>> = {
@@ -114,6 +140,7 @@ const meta: Meta<DcfGanttComponent<DemoTask>> = {
       draggable: true,
       selectable: true,
       showTodayLine: true,
+      showTodayMarker: true,
       sideWidth: 280,
       label: '',
       emptyLabel: '',
@@ -185,7 +212,7 @@ function controlledRender(args: Story['args'], templateContent = '') {
       [readonly]="readonlyState" [disabled]="disabled" [loading]="loading" [error]="error"
       [viewType]="viewType()" (viewTypeChange)="viewTypeChange($event)"
       [start]="start" [end]="end" [showToolbar]="showToolbar" [draggable]="draggable"
-      [selectable]="selectable" [showTodayLine]="showTodayLine" [sideWidth]="sideWidth"
+      [selectable]="selectable" [showTodayLine]="showTodayLine" [showTodayMarker]="showTodayMarker" [sideWidth]="sideWidth"
       [label]="label" [emptyLabel]="emptyLabel" [loadingLabel]="loadingLabel" [retryLabel]="retryLabel"
       [taskColumnLabel]="taskColumnLabel" [progressColumnLabel]="progressColumnLabel"
       [toolbarLabel]="toolbarLabel" [keyboardHelp]="keyboardHelp" [instanceId]="instanceId"
@@ -217,7 +244,33 @@ export const Dependencies: Story = {
   args: { viewType: 'month', selectedId: 'review' },
   render: (args) => controlledRender(args),
 };
-export const ViewScales: Story = { args: { viewType: 'day' }, render: (args) => controlledRender(args) };
+export const DayScale: Story = {
+  name: 'Day scale',
+  args: { viewType: 'day' },
+  render: (args) => controlledRender(args),
+};
+export const HourScale: Story = {
+  name: 'Hour scale',
+  args: {
+    items: HOUR_TASKS,
+    viewType: 'hour',
+    selectedId: 'setup',
+    start: '2026-10-12T20:00',
+    end: '2026-10-13T00:00',
+    label: 'Night shift',
+  },
+  render: (args) => controlledRender(args),
+};
+export const GroupedRows: Story = {
+  name: 'Grouped rows',
+  args: { items: GROUPED_TASKS, config: GROUPED_CONFIG, viewType: 'month' },
+  render: (args) => controlledRender(args),
+};
+export const TodayMarkerOff: Story = {
+  name: 'Today marker off',
+  args: { showTodayMarker: false },
+  render: (args) => controlledRender(args),
+};
 export const CustomTemplates: Story = {
   render: (args) =>
     controlledRender(
@@ -232,6 +285,24 @@ export const CallerClasses: Story = {
 };
 export const DarkMode: Story = {
   name: 'Dark mode',
+  decorators: [
+    (Story) => {
+      const root = document.documentElement;
+      root.classList.add('dcf-palette-dark');
+      root.style.colorScheme = 'dark';
+      localStorage.setItem('dcf-color-scheme', 'dark');
+      return Story();
+    },
+  ],
+  render: (args) => {
+    const controlled = controlledRender(args);
+    return { ...darkModeTemplate(controlled.template), props: controlled.props };
+  },
+};
+
+export const DarkModeTodayMarkerOff: Story = {
+  name: 'Dark mode - today marker off',
+  args: { showTodayMarker: false },
   decorators: [
     (Story) => {
       const root = document.documentElement;

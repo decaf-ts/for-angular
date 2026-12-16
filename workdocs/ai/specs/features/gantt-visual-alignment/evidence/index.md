@@ -38,3 +38,11 @@ expects, so a filter that selects nothing reads as a failure, not a pass.
 - `src/assets/theme/variables.scss:20-22,40-43,84-87` - primary `#5b2ecc`, warning `#ffa420`, contrast white/black.
 - `src/gen-ui/components/genui-gantt/genui-gantt.component.scss:5-35,220-234,573-670` - the analog: row variables, now dot, bar and progress blocks.
 - `src/stories/gantt/gantt.stories.ts`, `gantt-verification.stories.ts`, `src/app/pages/gantt/gantt.page.*` - the surfaces that show the change.
+
+## Implementation-run evidence (2026-12-16)
+
+The commands in `REPORT.md` "### Proofs" and "### Live measurements" were run from the final head:
+scoped gantt suite (4 files, 88 tests), `rtk proxy npm run lint`, both `tsc` projects, the contract
+gate in state and `--contract` mode (both green), `npm run storybook:build` and `npm run build:lib`,
+plus the Storybook :6006 live measurements at 1280 px and 390 px in the light and dark palettes. No
+screenshot is produced or committed (owner decision 2026-12-16).
