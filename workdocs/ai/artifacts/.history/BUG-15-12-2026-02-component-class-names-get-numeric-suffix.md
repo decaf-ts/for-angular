@@ -2,6 +2,11 @@
 author: claude-code/glm-5.3-flash
 session: not available
 date: 2026-12-15
+resolved_by: "claude-code/deepseek-v4.1-flash-2"
+resolved_session: "03e7ee97-7970-4b28-824e-1011a51dd01d"
+resolved_at: "2026-12-15"
+resolution: "fixed"
+resolution_note: "fixed by 4426a948: route models drop boot-served section/crud-wizard; 439/439 app tests pass; reviewer APPROVED"
 ---
 
 # BUG-15-12-2026-02 - component class names get numeric suffix `2`, breaking name-identity contract specs
