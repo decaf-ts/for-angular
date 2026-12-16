@@ -7,7 +7,7 @@ import {
   type GenuiSchedule,
 } from '@decaf-ts/for-angular/gen-ui';
 import { DcfThemeToggleButtonComponent } from '../../lib/components/utils/theme-toggle/theme-toggle-button.component';
-import { darkModeTemplate } from '../utils/dark-mode';
+import { darkModeTemplate, enterDarkMode } from '../utils/dark-mode';
 import { getStoryMeta } from '../utils/story-meta';
 
 /**
@@ -15,8 +15,8 @@ import { getStoryMeta } from '../utils/story-meta';
  * @description Storybook stories for `GenuiScheduleComponent` (`ngx-decaf-genui-schedule`).
  * @summary Covers the week board with grouped and bare rows, tones, hints and an action event
  * wired to `fn()`; the shared-clock timeline layout with its rendered `data-view`; the empty
- * state; and the closing `Dark mode` story — it enters in dark and carries the in-canvas theme
- * toggle.
+ * state; and the closing `Dark mode` story — it enters in dark, renders full-bleed on the
+ * component's own card (no second frame) and carries the in-canvas theme toggle.
  */
 const action = fn();
 
@@ -99,19 +99,12 @@ export const Empty: Story = {
 
 export const DarkMode: Story = {
   name: 'Dark mode',
-  decorators: [
-    (Story) => {
-      const root = document.documentElement;
-      root.classList.add('dcf-palette-dark');
-      root.style.colorScheme = 'dark';
-      localStorage.setItem('dcf-color-scheme', 'dark');
-      return Story();
-    },
-  ],
+  decorators: [enterDarkMode()],
   render: (args) => ({
     ...darkModeTemplate(
       '<ngx-decaf-genui-schedule [node]="node" [state]="state"></ngx-decaf-genui-schedule>',
-      'Gen UI Schedule Theme Colors'
+      'Gen UI Schedule',
+      { frame: false }
     ),
     props: { ...args },
   }),

@@ -181,7 +181,7 @@ export class GenuiScheduleComponent implements IDecafComponent {
 
   /** @description CSS grid-template-columns matching each row's track count. */
   readonly columns = computed(() => {
-    if (this.timeline()) return 'minmax(30rem, 1fr)';
+    if (this.timeline()) return 'minmax(24rem, 1fr)';
     return this.rows()
       .map((row) => `minmax(${Math.max(7, 5.5 * row.tracks)}rem, 1fr)`)
       .join(' ');

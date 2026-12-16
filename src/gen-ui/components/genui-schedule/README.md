@@ -86,6 +86,21 @@ The figure carries `data-genui-schedule` and `data-view` (`week`/`timeline`); tr
 carry `data-genui-schedule-track`; event controls carry `data-tone` and the
 `--start`/`--length`/`--track*`/`--event-color` custom properties.
 
+## Visual contract
+
+- The shell is one neutral surface with a hairline edge; the column heads and the ruler
+  are a 3% surface step, and the two hairline strengths are `--genui-schedule-grid-line`
+  (guides, 6%) and `--genui-schedule-row-line` (separators, 9%).
+- An event's tone shows up **once**, as its 2px leading `border-inline-start`; the fill
+  stays an 8% tint of the same tone over the surface (`--dsl-g-tint` overrides the lot).
+  A model `color` replaces that tone. No third colour signal (no outline + bar + fill).
+- The week body is `--minutes * 4rem/hour` (`--minutes` is bound from `axis().span`), so
+  a 4-hour timetable is 16rem tall instead of being stretched over a fixed 24-hour scale.
+- Event text degrades by container size: hint at 50px, time at 35px, meta at 6rem wide,
+  all text at 21px tall or 3.5rem wide. A block too small for its own text stays a plain
+  tonal block; the `aria-label` and the tooltip still carry the detail.
+- Weights stop at 500; clock values use `font-variant-numeric: tabular-nums`.
+
 ## Gotchas
 
 - **Never rename the published class hooks or the data attributes.** The component

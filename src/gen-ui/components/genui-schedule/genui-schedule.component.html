@@ -15,6 +15,7 @@
         >
           <div
             [class]="theme.board"
+            [style.--minutes]="axis().span"
             [style.grid-template-columns]="timeline() ? columns() : ('var(--genui-schedule-axis) ' + columns())"
           >
             <div [class]="theme.axis">
