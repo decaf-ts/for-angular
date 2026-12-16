@@ -1,10 +1,20 @@
+/**
+ * @module harness-ui/projects/harness-project-settings/harness-project-settings.component.spec
+ * @summary Unit and contract coverage for {@link HarnessProjectSettings}: the
+ * loading/empty/error states, the read-only summary and its refresh, the single
+ * edit panel (prefill, reset, focus restore), the save pipeline, the workspace
+ * confirmation state machine, every `theme.ts` slot through the DOM, the
+ * `IDecafComponent` surface, the dark palette reaction and WCAG A/AA.
+ */
+import { ElementRef, isSignal, signal } from '@angular/core';
+import type { WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Subject, of, throwError } from 'rxjs';
 
+import { AngularEngineKeys, NgxMediaService } from '@decaf-ts/for-angular';
 import { HarnessProjectSettings } from '@decaf-ts/for-angular/harness-ui';
 import {
   buttonByText,
-  componentStyles,
   createFakeHarnessApi,
   expectNoAxeViolations,
   harnessRoot,
@@ -13,9 +23,8 @@ import {
   normalizeText,
   projectView,
   workspaceView,
-} from '../testing/harness-ui-testing';
-
-const SETTINGS_SOURCE = 'src/harness-ui/projects/harness-project-settings.component.ts';
+} from '../../testing/harness-ui-testing';
+import { harnessProjectSettingsTheme } from './theme';
 
 const PROJECTS = [
   projectView({
@@ -42,6 +51,29 @@ const WORKSPACES = [
   workspaceView({ workspaceId: 'ws-3', title: 'Other workspace', path: '/other' }),
 ];
 
+function expectSlotRendered(fixture: ComponentFixture<HarnessProjectSettings>, classes: string): void {
+  const tokens = classes.split(/\s+/).filter(Boolean);
+  const rendered = Array.from(harnessRoot(fixture).querySelectorAll<HTMLElement>('*')).find((candidate) =>
+    tokens.every((token) => candidate.classList.contains(token))
+  );
+  expect(rendered, `theme slot classes: ${classes}`).toBeTruthy();
+}
+
+let mediaDark: WritableSignal<boolean>;
+
+/** Media-service stub: records the dark signal and toggles the class on the host. */
+function mediaProvider(): { provide: unknown; useValue: unknown } {
+  mediaDark = signal(false);
+  return {
+    provide: NgxMediaService,
+    useValue: {
+      isDarkModeSignal: mediaDark,
+      toggleClass: (host: ElementRef<HTMLElement>, name: string, enabled: boolean) =>
+        host.nativeElement.classList.toggle(name, enabled),
+    },
+  };
+}
+
 async function tick(): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, 0));
 }
@@ -53,7 +85,7 @@ describe('HarnessProjectSettings', () => {
     api = createFakeHarnessApi();
     TestBed.configureTestingModule({
       imports: [HarnessProjectSettings],
-      providers: harnessTestProviders(api),
+      providers: [...harnessTestProviders(api), mediaProvider()],
     });
   });
 
@@ -65,19 +97,26 @@ describe('HarnessProjectSettings', () => {
     return mountHarness(HarnessProjectSettings, {});
   }
 
+  function byTestId<T extends Element = HTMLElement>(
+    fixture: ComponentFixture<HarnessProjectSettings>,
+    testId: string
+  ): T | null {
+    return harnessRoot(fixture).querySelector(`[data-testid="${testId}"]`);
+  }
+
   function editForm(fixture: ComponentFixture<HarnessProjectSettings>): HTMLFormElement {
-    return harnessRoot(fixture).querySelector('form.harness-project-settings__form') as HTMLFormElement;
+    return byTestId<HTMLFormElement>(fixture, 'settings-edit-panel') as HTMLFormElement;
   }
 
   function editButton(fixture: ComponentFixture<HarnessProjectSettings>): HTMLButtonElement {
-    return harnessRoot(fixture).querySelector(
-      '.harness-project-settings__summary .harness-project-settings__button'
-    ) as HTMLButtonElement;
+    return byTestId<HTMLButtonElement>(fixture, 'settings-edit') as HTMLButtonElement;
   }
 
   function facts(fixture: ComponentFixture<HarnessProjectSettings>): Map<string, string> {
     const result = new Map<string, string>();
-    for (const fact of Array.from(harnessRoot(fixture).querySelectorAll('.harness-project-settings__fact'))) {
+    for (const fact of Array.from(
+      harnessRoot(fixture).querySelectorAll('[data-testid^="settings-fact-"]')
+    )) {
       result.set(
         normalizeText(fact.querySelector('dt')?.textContent),
         normalizeText(fact.querySelector('dd')?.textContent)
@@ -95,8 +134,8 @@ describe('HarnessProjectSettings', () => {
 
     expect(fixture.componentInstance.loading()).toBe(true);
     expect(normalizeText(status?.textContent)).toBe('harness.projects.loading');
-    expect(root.querySelector('.harness-project-settings__error')).toBeNull();
-    expect(root.querySelector('.harness-project-settings__facts')).toBeNull();
+    expect(byTestId(fixture, 'settings-error')).toBeNull();
+    expect(byTestId(fixture, 'settings-facts')).toBeNull();
     expect(normalizeText(root.textContent)).not.toContain('harness.projects.empty');
   });
 
@@ -105,11 +144,11 @@ describe('HarnessProjectSettings', () => {
 
     const fixture = mount();
     const root = harnessRoot(fixture);
-    const empty = root.querySelector('.harness-project-settings__empty');
+    const empty = byTestId(fixture, 'settings-empty');
 
     expect(normalizeText(empty?.textContent)).toBe('harness.projects.empty');
-    expect(root.querySelector('.harness-project-settings__facts')).toBeNull();
-    expect(root.querySelector('#settings-project')).toBeNull();
+    expect(byTestId(fixture, 'settings-facts')).toBeNull();
+    expect(root.querySelector('#dcf-settings-project')).toBeNull();
     expect(editForm(fixture)).toBeNull();
   });
 
@@ -118,12 +157,12 @@ describe('HarnessProjectSettings', () => {
 
     const fixture = mount();
     const root = harnessRoot(fixture);
-    const alert = root.querySelector('.harness-project-settings__error');
+    const alert = byTestId(fixture, 'settings-error');
 
     expect(alert?.getAttribute('role')).toBe('alert');
     expect(normalizeText(alert?.textContent)).toBe('boom');
-    expect(root.querySelector('.harness-project-settings__facts')).toBeNull();
-    expect(root.querySelector('.harness-project-settings__empty')).toBeNull();
+    expect(byTestId(fixture, 'settings-facts')).toBeNull();
+    expect(byTestId(fixture, 'settings-empty')).toBeNull();
     expect(normalizeText(root.textContent)).not.toContain('harness.projects.loading');
   });
 
@@ -132,7 +171,7 @@ describe('HarnessProjectSettings', () => {
 
     const fixture = mount();
     const root = harnessRoot(fixture);
-    const select = root.querySelector('#settings-project') as HTMLSelectElement;
+    const select = root.querySelector('#dcf-settings-project') as HTMLSelectElement;
 
     expect(fixture.componentInstance.selectedId()).toBe('p1');
     expect(select.value).toBe('p1');
@@ -154,13 +193,14 @@ describe('HarnessProjectSettings', () => {
     expect(normalizeText(trigger.textContent)).toBe('harness.common.edit');
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
     expect(trigger.getAttribute('aria-controls')).toBe(editForm(fixture).id);
+    expect(editForm(fixture).id).toBe('dcf-settings-edit-panel');
   });
 
   it('updates the summary when the selected project changes', () => {
     api.projects.mockReturnValue(of(PROJECTS));
 
     const fixture = mount();
-    const select = harnessRoot(fixture).querySelector('#settings-project') as HTMLSelectElement;
+    const select = harnessRoot(fixture).querySelector('#dcf-settings-project') as HTMLSelectElement;
     select.value = 'p2';
     select.dispatchEvent(new Event('change', { bubbles: true }));
     fixture.detectChanges();
@@ -189,16 +229,17 @@ describe('HarnessProjectSettings', () => {
     expect(trigger.getAttribute('aria-expanded')).toBe('true');
     expect(normalizeText(trigger.textContent)).toBe('harness.common.cancel');
 
-    const description = root.querySelector('#settings-description') as HTMLTextAreaElement;
+    const description = root.querySelector('#dcf-settings-description') as HTMLTextAreaElement;
     expect(description).not.toBeNull();
     expect(description.value).toBe('First project');
-    expect((root.querySelector('#settings-branch') as HTMLInputElement).value).toBe('main');
+    expect((root.querySelector('#dcf-settings-branch') as HTMLInputElement).value).toBe('main');
     expect((root.querySelector('#settings-workspace') as HTMLInputElement).value).toBe('ws-1');
-    expect((root.querySelector('#settings-visibility') as HTMLSelectElement).value).toBe('private');
+    expect((root.querySelector('#dcf-settings-visibility') as HTMLSelectElement).value).toBe('private');
 
-    expect(componentStyles(SETTINGS_SOURCE)).toMatch(
-      /\.harness-project-settings__field textarea\s*\{[^}]*min-height:\s*6rem/
-    );
+    // The textarea height lives in the `fieldTextarea` slot and must render.
+    for (const token of harnessProjectSettingsTheme.fieldTextarea.split(/\s+/).filter(Boolean)) {
+      expect(description.classList.contains(token), `fieldTextarea token ${token}`).toBe(true);
+    }
 
     await tick();
     expect(document.activeElement).toBe(description);
@@ -213,16 +254,16 @@ describe('HarnessProjectSettings', () => {
     editButton(fixture).click();
     fixture.detectChanges();
 
-    expect((root.querySelector('#settings-description') as HTMLTextAreaElement).value).toBe('First project');
+    expect((root.querySelector('#dcf-settings-description') as HTMLTextAreaElement).value).toBe('First project');
 
-    const select = root.querySelector('#settings-project') as HTMLSelectElement;
+    const select = root.querySelector('#dcf-settings-project') as HTMLSelectElement;
     select.value = 'p2';
     select.dispatchEvent(new Event('change', { bubbles: true }));
     fixture.detectChanges();
 
-    expect((root.querySelector('#settings-description') as HTMLTextAreaElement).value).toBe('Second project');
-    expect((root.querySelector('#settings-branch') as HTMLInputElement).value).toBe('');
-    expect((root.querySelector('#settings-visibility') as HTMLSelectElement).value).toBe('public');
+    expect((root.querySelector('#dcf-settings-description') as HTMLTextAreaElement).value).toBe('Second project');
+    expect((root.querySelector('#dcf-settings-branch') as HTMLInputElement).value).toBe('');
+    expect((root.querySelector('#dcf-settings-visibility') as HTMLSelectElement).value).toBe('public');
   });
 
   it('saves settings through updateProject, announces success, and collapses the panel', () => {
@@ -251,9 +292,7 @@ describe('HarnessProjectSettings', () => {
 
     expect(api.updateProject).toHaveBeenCalledWith('p1', expect.objectContaining({ description: 'Updated' }));
     expect(fixture.componentInstance.saved()).toBe(true);
-    expect(normalizeText(harnessRoot(fixture).querySelector('.harness-project-settings__saved')?.textContent)).toBe(
-      'harness.common.saved'
-    );
+    expect(normalizeText(byTestId(fixture, 'settings-saved')?.textContent)).toBe('harness.common.saved');
     expect(fixture.componentInstance.editing()).toBe(false);
     expect(editForm(fixture).hidden).toBe(true);
     expect(facts(fixture).get('harness.projects.field.description')).toBe('Updated');
@@ -310,7 +349,7 @@ describe('HarnessProjectSettings', () => {
   }
 
   function confirmButton(fixture: ComponentFixture<HarnessProjectSettings>): HTMLButtonElement {
-    return harnessRoot(fixture).querySelector("[data-testid='settings-workspace-confirm-button']") as HTMLButtonElement;
+    return byTestId<HTMLButtonElement>(fixture, 'settings-workspace-confirm-button') as HTMLButtonElement;
   }
 
   function submit(fixture: ComponentFixture<HarnessProjectSettings>): void {
@@ -362,13 +401,11 @@ describe('HarnessProjectSettings', () => {
     });
     expect(api.updateProject).not.toHaveBeenCalled();
     expect(api.assignProjectWorkspace).not.toHaveBeenCalled();
-    expect(
-      normalizeText(harnessRoot(fixture).querySelector("[data-testid='settings-workspace-confirm']")?.textContent)
-    ).toContain('harness.projects.workspace.reassignConfirm');
+    expect(normalizeText(byTestId(fixture, 'settings-workspace-confirm')?.textContent)).toContain(
+      'harness.projects.workspace.reassignConfirm'
+    );
 
-    (
-      harnessRoot(fixture).querySelector("[data-testid='settings-workspace-confirm-button']") as HTMLButtonElement
-    ).click();
+    confirmButton(fixture).click();
     fixture.detectChanges();
 
     expect(api.assignProjectWorkspace).toHaveBeenCalledWith('p1', 'ws-2', true);
@@ -393,14 +430,12 @@ describe('HarnessProjectSettings', () => {
       from: 'ws-1',
       to: '',
     });
-    expect(
-      normalizeText(harnessRoot(fixture).querySelector("[data-testid='settings-workspace-confirm']")?.textContent)
-    ).toContain('harness.projects.workspace.unassignConfirm');
+    expect(normalizeText(byTestId(fixture, 'settings-workspace-confirm')?.textContent)).toContain(
+      'harness.projects.workspace.unassignConfirm'
+    );
     expect(api.clearProjectWorkspace).not.toHaveBeenCalled();
 
-    (
-      harnessRoot(fixture).querySelector("[data-testid='settings-workspace-confirm-button']") as HTMLButtonElement
-    ).click();
+    confirmButton(fixture).click();
     fixture.detectChanges();
 
     expect(api.clearProjectWorkspace).toHaveBeenCalledWith('p1');
@@ -433,9 +468,7 @@ describe('HarnessProjectSettings', () => {
     expect(workspaceSearch(fixture).disabled).toBe(true);
     expect(api.assignProjectWorkspace).not.toHaveBeenCalled();
 
-    (
-      harnessRoot(fixture).querySelector("[data-testid='settings-workspace-confirm-cancel']") as HTMLButtonElement
-    ).click();
+    byTestId<HTMLButtonElement>(fixture, 'settings-workspace-confirm-cancel')!.click();
     fixture.detectChanges();
 
     // Cancel restores the stored workspace (ws-1) and unlocks the picker.
@@ -490,13 +523,20 @@ describe('HarnessProjectSettings', () => {
     expect(facts(fixture).get('harness.projects.field.workspace')).toBe('ws-2');
   });
 
-  it('renders settings fact labels with the AA secondary text alias, not the tertiary alias', () => {
-    const styles = componentStyles(SETTINGS_SOURCE);
-    const factLabelRule = styles.match(/\.harness-project-settings__fact dt\s*\{[^}]*\}/)?.[0];
+  it('renders the fact labels with the AA secondary text pairing from the factTerm slot', () => {
+    api.projects.mockReturnValue(of(PROJECTS));
 
-    expect(factLabelRule).toBeDefined();
-    expect(factLabelRule).toContain('--dcf-alias-text-secondary');
-    expect(factLabelRule).not.toContain('--dcf-alias-text-tertiary');
+    const fixture = mount();
+    const label = harnessRoot(fixture).querySelector(
+      '[data-testid^="settings-fact-"] dt'
+    ) as HTMLElement | null;
+
+    expect(label).not.toBeNull();
+    for (const token of harnessProjectSettingsTheme.factTerm.split(/\s+/).filter(Boolean)) {
+      expect(label!.classList.contains(token), `factTerm token ${token}`).toBe(true);
+    }
+    expect(harnessProjectSettingsTheme.factTerm).toContain('text-gray-500');
+    expect(harnessProjectSettingsTheme.factTerm).toContain('dark:text-gray-400');
   });
 
   it('has no WCAG A/AA axe violations for the read-only summary', async () => {
@@ -515,5 +555,125 @@ describe('HarnessProjectSettings', () => {
     fixture.detectChanges();
 
     await expectNoAxeViolations(harnessRoot(fixture));
+  });
+
+  it('declares exactly the twenty-two theme slots', () => {
+    expect(Object.keys(harnessProjectSettingsTheme).sort()).toEqual(
+      [
+        'actions',
+        'actionsForm',
+        'button',
+        'buttonGhost',
+        'confirm',
+        'confirmText',
+        'empty',
+        'error',
+        'fact',
+        'factTerm',
+        'factValue',
+        'facts',
+        'factWide',
+        'field',
+        'fieldControl',
+        'fieldTextarea',
+        'form',
+        'pill',
+        'root',
+        'saved',
+        'summary',
+        'title',
+      ].sort()
+    );
+  });
+
+  it('renders every theme slot through the DOM from the theme constant', () => {
+    api.projects.mockReturnValue(of(PROJECTS));
+    api.workspaces.mockReturnValue(of(WORKSPACES));
+    api.updateProject.mockReturnValue(of(projectView({ id: 'p1', name: 'Alpha', key: 'ALP' })));
+    api.assignProjectWorkspace.mockReturnValue(
+      of(projectView({ id: 'p1', name: 'Alpha', key: 'ALP', workspaceId: 'ws-2' }))
+    );
+
+    const populated = mount();
+    for (const classes of [
+      harnessProjectSettingsTheme.root,
+      harnessProjectSettingsTheme.title,
+      harnessProjectSettingsTheme.summary,
+      harnessProjectSettingsTheme.facts,
+      harnessProjectSettingsTheme.fact,
+      harnessProjectSettingsTheme.factWide,
+      harnessProjectSettingsTheme.factTerm,
+      harnessProjectSettingsTheme.factValue,
+      harnessProjectSettingsTheme.pill,
+      harnessProjectSettingsTheme.actions,
+      harnessProjectSettingsTheme.button,
+    ]) {
+      expectSlotRendered(populated, classes);
+    }
+
+    editButton(populated).click();
+    populated.detectChanges();
+    for (const classes of [
+      harnessProjectSettingsTheme.form,
+      harnessProjectSettingsTheme.field,
+      harnessProjectSettingsTheme.fieldControl,
+      harnessProjectSettingsTheme.fieldTextarea,
+      harnessProjectSettingsTheme.actionsForm,
+    ]) {
+      expectSlotRendered(populated, classes);
+    }
+
+    selectWorkspace(populated, 'ws-2');
+    submit(populated);
+    for (const classes of [
+      harnessProjectSettingsTheme.confirm,
+      harnessProjectSettingsTheme.confirmText,
+      harnessProjectSettingsTheme.buttonGhost,
+    ]) {
+      expectSlotRendered(populated, classes);
+    }
+
+    confirmButton(populated).click();
+    populated.detectChanges();
+    expectSlotRendered(populated, harnessProjectSettingsTheme.saved);
+
+    api.projects.mockReturnValue(throwError(() => ({ status: 500, error: 'boom' })));
+    expectSlotRendered(mount(), harnessProjectSettingsTheme.error);
+
+    api.projects.mockReturnValue(of([]));
+    expectSlotRendered(mount(), harnessProjectSettingsTheme.empty);
+  });
+
+  it('exposes the IDecafComponent surface and joins caller classes on the root slot', () => {
+    api.projects.mockReturnValue(of(PROJECTS));
+
+    const mounted = mountHarness(HarnessProjectSettings, { className: 'caller-class' });
+    const component = mounted.componentInstance;
+    expect(isSignal(component.className)).toBe(true);
+    expect(isSignal(component.uid)).toBe(true);
+    expect(isSignal(component.locale)).toBe(true);
+    expect(isSignal(component.refreshing)).toBe(true);
+    expect(isSignal(component.elementClass)).toBe(true);
+    expect(component.uid()).toMatch(/^dcf-harness-project-settings-/);
+
+    const element = byTestId(mounted, 'project-settings');
+    expect(element?.classList.contains('caller-class')).toBe(true);
+    expect(element?.classList.contains('dcf-harness-project-settings')).toBe(true);
+  });
+
+  it('follows the media service dark palette and honours enableDarkMode', () => {
+    api.projects.mockReturnValue(of(PROJECTS));
+
+    const mounted = mount();
+    const host = harnessRoot(mounted);
+    expect(host.classList.contains(AngularEngineKeys.DARK_PALETTE_CLASS)).toBe(false);
+
+    mediaDark.set(true);
+    mounted.detectChanges();
+    expect(host.classList.contains(AngularEngineKeys.DARK_PALETTE_CLASS)).toBe(true);
+
+    mounted.componentRef.setInput('enableDarkMode', false);
+    mounted.detectChanges();
+    expect(host.classList.contains(AngularEngineKeys.DARK_PALETTE_CLASS)).toBe(false);
   });
 });

@@ -1,0 +1,203 @@
+<section
+  [class]="elementClass()"
+  data-testid="project-settings"
+  [attr.aria-busy]="loading()"
+  [attr.aria-label]="'harness.projects.settingsTitle' | translate"
+>
+  <h2 [class]="theme.title">
+    {{ 'harness.projects.settingsTitle' | translate }}
+  </h2>
+
+  @if (error()) {
+    <p [class]="theme.error" data-testid="settings-error" role="alert">{{ error() }}</p>
+  } @else if (loading()) {
+    <p role="status">{{ 'harness.projects.loading' | translate }}</p>
+  } @else if (!projects().length) {
+    <p [class]="theme.empty" data-testid="settings-empty" role="status">
+      {{ 'harness.projects.empty' | translate }}
+    </p>
+  } @else {
+    <div [class]="theme.summary">
+      <label [class]="theme.field" for="dcf-settings-project">
+        <span>{{ 'harness.projects.field.project' | translate }}</span>
+        <select
+          id="dcf-settings-project"
+          [class]="theme.fieldControl"
+          data-testid="settings-project-select"
+          [value]="selectedId() ?? ''"
+          (change)="selectProject($any($event.target).value)"
+        >
+          @for (project of projects(); track project.id) {
+            <option [value]="project.id">{{ project.name }} ({{ project.key }})</option>
+          }
+        </select>
+      </label>
+
+      @if (selectedProject(); as project) {
+        <dl [class]="theme.facts" data-testid="settings-facts">
+          <div [class]="theme.fact" [attr.data-testid]="'settings-fact-' + 'workspace'">
+            <dt [class]="theme.factTerm">{{ 'harness.projects.field.workspace' | translate }}</dt>
+            <dd [class]="theme.factValue">
+              {{ project.workspaceId || ('harness.projects.card.noWorkspace' | translate) }}
+            </dd>
+          </div>
+          <div [class]="theme.fact" [attr.data-testid]="'settings-fact-' + 'branch'">
+            <dt [class]="theme.factTerm">{{ 'harness.projects.field.branch' | translate }}</dt>
+            <dd [class]="theme.factValue">
+              {{ project.defaultBranch || ('harness.projects.card.noBranch' | translate) }}
+            </dd>
+          </div>
+          <div [class]="theme.fact" [attr.data-testid]="'settings-fact-' + 'visibility'">
+            <dt [class]="theme.factTerm">{{ 'harness.projects.field.visibility' | translate }}</dt>
+            <dd [class]="theme.factValue">
+              <span [class]="theme.pill">
+                {{ 'harness.projects.visibility.' + project.visibility | translate }}
+              </span>
+            </dd>
+          </div>
+          <div
+            [class]="theme.fact + ' ' + theme.factWide"
+            [attr.data-testid]="'settings-fact-' + 'description'"
+          >
+            <dt [class]="theme.factTerm">{{ 'harness.projects.field.description' | translate }}</dt>
+            <dd [class]="theme.factValue">
+              {{ project.description || ('harness.projects.card.noDescription' | translate) }}
+            </dd>
+          </div>
+        </dl>
+      }
+
+      <div [class]="theme.actions">
+        <button
+          type="button"
+          [class]="theme.button"
+          data-testid="settings-edit"
+          [attr.aria-expanded]="editing()"
+          aria-controls="dcf-settings-edit-panel"
+          [disabled]="!selectedId() || saving()"
+          (click)="toggleEdit($event)"
+        >
+          {{ (editing() ? 'harness.common.cancel' : 'harness.common.edit') | translate }}
+        </button>
+        @if (saved() && !editing()) {
+          <span [class]="theme.saved" data-testid="settings-saved" role="status">
+            {{ 'harness.common.saved' | translate }}
+          </span>
+        }
+      </div>
+    </div>
+
+    <form
+      id="dcf-settings-edit-panel"
+      [class]="theme.form"
+      data-testid="settings-edit-panel"
+      [formGroup]="form"
+      (ngSubmit)="save()"
+      [hidden]="!editing()"
+    >
+      @if (error()) {
+        <p [class]="formRowClass(theme.error)" role="alert">{{ error() }}</p>
+      }
+
+      <label [class]="theme.field" for="dcf-settings-description">
+        <span>{{ 'harness.projects.field.description' | translate }}</span>
+        <textarea
+          #settingsDescription
+          id="dcf-settings-description"
+          [class]="textareaClass()"
+          formControlName="description"
+          rows="4"
+        ></textarea>
+      </label>
+
+      <label [class]="theme.field" for="dcf-settings-branch">
+        <span>{{ 'harness.projects.field.branch' | translate }}</span>
+        <input
+          id="dcf-settings-branch"
+          [class]="theme.fieldControl"
+          type="text"
+          formControlName="defaultBranch"
+          maxlength="240"
+        />
+      </label>
+
+      <div [class]="theme.field">
+        <span>{{ 'harness.projects.field.workspace' | translate }}</span>
+        <ngx-decaf-harness-workspace-picker
+          formControlName="workspaceId"
+          controlId="settings-workspace"
+          testIdPrefix="settings-workspace-picker"
+          [workspaces]="workspaces()"
+        ></ngx-decaf-harness-workspace-picker>
+      </div>
+
+      <label [class]="theme.field" for="dcf-settings-visibility">
+        <span>{{ 'harness.projects.field.visibility' | translate }}</span>
+        <select id="dcf-settings-visibility" [class]="theme.fieldControl" formControlName="visibility">
+          <option value="private">{{ 'harness.projects.visibility.private' | translate }}</option>
+          <option value="team">{{ 'harness.projects.visibility.team' | translate }}</option>
+          <option value="public">{{ 'harness.projects.visibility.public' | translate }}</option>
+        </select>
+      </label>
+
+      @if (pendingWorkspaceChange(); as change) {
+        <div
+          [class]="theme.confirm"
+          role="alert"
+          aria-live="polite"
+          data-testid="settings-workspace-confirm"
+        >
+          <p [class]="theme.confirmText">
+            @if (change.to) {
+              {{ 'harness.projects.workspace.reassignConfirm' | translate: { from: change.from, to: change.to } }}
+            } @else {
+              {{ 'harness.projects.workspace.unassignConfirm' | translate: { from: change.from } }}
+            }
+          </p>
+          <div [class]="theme.actions">
+            <button
+              type="button"
+              [class]="theme.button"
+              data-testid="settings-workspace-confirm-button"
+              [disabled]="saving()"
+              (click)="confirmWorkspaceChange()"
+            >
+              {{ 'harness.projects.workspace.confirm' | translate }}
+            </button>
+            <button
+              type="button"
+              [class]="theme.buttonGhost"
+              data-testid="settings-workspace-confirm-cancel"
+              [disabled]="saving()"
+              (click)="cancelWorkspaceChange()"
+            >
+              {{ 'harness.common.cancel' | translate }}
+            </button>
+          </div>
+        </div>
+      }
+
+      <div [class]="formRowClass(theme.actions)">
+        <button type="submit" [class]="theme.button" data-testid="settings-save" [disabled]="saving()">
+          {{ 'harness.common.save' | translate }}
+        </button>
+        <button type="button" [class]="theme.buttonGhost" [disabled]="saving()" (click)="cancel()">
+          {{ 'harness.common.cancel' | translate }}
+        </button>
+      </div>
+    </form>
+
+    @if (selectedProject(); as project) {
+      <ngx-decaf-harness-scoped-credentials
+        scopeKind="project"
+        [scopeId]="project.id"
+        [workspaceId]="project.workspaceId ?? null"
+      ></ngx-decaf-harness-scoped-credentials>
+      <ngx-decaf-harness-scoped-integrations
+        scopeKind="project"
+        [scopeId]="project.id"
+        [workspaceId]="project.workspaceId ?? null"
+      ></ngx-decaf-harness-scoped-integrations>
+    }
+  }
+</section>
