@@ -21,7 +21,11 @@ interface MapPoint {
  * @description Renders an offline coordinate map with selectable locations
  * @summary Projects longitude/latitude into a fixed SVG view box and draws
  * locations, routes, and the current selection without any network request.
- * Selection is stored in the block field identified by the node `id`.
+ * Selection is stored in the block field identified by the node `id`. The
+ * location list is a native toggle-button set that exposes its state with
+ * `aria-pressed` and takes its look from this component's stylesheet, so the
+ * frame, the picker and the empty state all resolve their colors from the
+ * `--dsl-g-*` → `--decaf-*` → `--dcf-color-*` palette chain.
  *
  * The component renders through an external template and stylesheet, takes its
  * class hooks from {@link genuiMapTheme}, implements {@link IDecafComponent},
