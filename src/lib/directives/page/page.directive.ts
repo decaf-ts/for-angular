@@ -12,7 +12,7 @@
  * @link {@link DcfPageDirective}
  */
 
-import { Directive, computed, effect, inject, input, signal } from '@angular/core';
+import { Directive, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { CrudOperations } from '@decaf-ts/db-decorators';
 import type { Model } from '@decaf-ts/decorator-validation';
 import { isModelLoader } from '../../engine/decorators';
@@ -295,12 +295,27 @@ export abstract class DcfPageDirective<M extends Model> extends DcfModelDirectiv
   }
 
   /**
+   * @description Whether an `initialize()` dispatched by {@link DcfPageDirective.resolveState} is still in flight.
+   * @summary Set for the duration of the `initialize()` call `resolveState` issues on a
+   * not-yet-initialized page. A re-entrant `resolveState` — a subclass `initialize()` override
+   * calling it before or after `super.initialize()` — sees the flag, returns immediately and lets
+   * the outer transition own the state writes and the refresh (BUG-16-12-2026-03).
+   * @type {boolean}
+   */
+  private initializingFromResolveState = false;
+
+  /**
    * @description Maps the route operation/id onto the page state.
    * @summary An empty (or unknown) operation renders the list view; a known CRUD operation
    * switches to the form view and delegates model refresh to the inherited model directive.
-   * `isList` and the renderer `globals` derive from the operation. This method runs
-   * `initialize()` before `refresh()` so filter state settles before the record is refreshed.
+   * `isList` and the renderer `globals` derive from the operation. When the page is not
+   * initialized yet, this method runs `initialize()` before `refresh()` so filter state settles
+   * before the record is refreshed; initialization is one-time — on an initialized page only the
+   * state write and the refresh run (BUG-16-12-2026-03).
    * Route-param subscription currently remains inactive, so callers must invoke this transition.
+   * Safe to call from an `initialize()` override (after `super.initialize()`, and also before it:
+   * the in-flight guard absorbs the re-entrant call instead of recursing). The absorbed call
+   * loses its arguments when they differ from the outer transition's — the outer transition wins.
    * Override to add page-specific state transitions — call `super.resolveState` first.
    * @param {string} [operation] - Raw route operation.
    * @param {string} [modelId] - Primary key of the targeted record.
@@ -309,6 +324,8 @@ export abstract class DcfPageDirective<M extends Model> extends DcfModelDirectiv
   async resolveState(operation?: string, modelId?: string): Promise<void> {
     const cleanOp = (operation ?? '').replace(/\/$/, '').toLowerCase();
     const knownOp = this.allowedOperations.includes(cleanOp as CrudOperations) ? cleanOp : '';
+
+    if (this.initializingFromResolveState) return;
 
     if (!knownOp) {
       this.activeOperation.set('');
@@ -320,16 +337,36 @@ export abstract class DcfPageDirective<M extends Model> extends DcfModelDirectiv
       // field children as form controls with the loaded values, which explodes the type validator.
       this.model.set(undefined);
       this.errorMessage.set(undefined);
-      return await this.initialize();
+      return this.ensureInitialized();
     }
 
     this.modelId.set(modelId ? String(modelId).replace(/\/$/, '') : '');
     this.activeOperation.set(knownOp as CrudOperations);
     try {
-      await this.initialize();
+      await this.ensureInitialized();
       await this.refresh();
     } catch {
       // A failed refresh leaves the not-found state on the inherited errorMessage signal.
+    }
+  }
+
+  /**
+   * @description Runs the one-time page initialization when it has not completed yet.
+   * @summary Reads {@link DcfBaseDirective.initialized} the way the base directive does
+   * (`untracked`) and dispatches the overridable `initialize()` exactly once per page instance,
+   * marking the dispatch with {@link DcfPageDirective.initializingFromResolveState} so a
+   * re-entrant `resolveState` call from inside a subclass `initialize()` is absorbed instead of
+   * recursing. Without it, a subclass whose `initialize()` calls `resolveState` re-entered its
+   * own body unboundedly and re-ran the CRUD `refresh()`.
+   * @return {Promise<void>} Resolves once initialization has completed (or was already done).
+   */
+  private async ensureInitialized(): Promise<void> {
+    if (untracked(() => this.initialized())) return;
+    this.initializingFromResolveState = true;
+    try {
+      await this.initialize();
+    } finally {
+      this.initializingFromResolveState = false;
     }
   }
 

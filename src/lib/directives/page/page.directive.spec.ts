@@ -46,6 +46,30 @@ class TestPageComponent extends DcfPageDirective<PageDirectiveSpecModel> {
   override readonly route = model<string>('/test-page');
 }
 
+/**
+ * Consumer pattern from BUG-16-12-2026-03: a page whose `initialize()` override calls
+ * `resolveState()` after `super.initialize()`. Without the one-time initialization guard in
+ * `resolveState` this re-entered `initialize()` unboundedly and re-ran `refresh()`.
+ */
+@Component({
+  selector: 'app-reentrant-page',
+  template: '<div data-testid="reentrant-page-root"></div>',
+  standalone: true,
+})
+class ReentrantInitPageComponent extends DcfPageDirective<PageDirectiveSpecModel> {
+  initializeRuns = 0;
+
+  override readonly locale = model('Category');
+  override readonly modelName = model<string>(PageDirectiveSpecModel.name);
+  override readonly route = model<string>('/test-page');
+
+  override async initialize(): Promise<void> {
+    this.initializeRuns++;
+    await super.initialize();
+    await this.resolveState(OperationKeys.CREATE);
+  }
+}
+
 describe('DcfPageDirective', () => {
   let fixture: ComponentFixture<TestPageComponent>;
   let component: TestPageComponent;
@@ -287,6 +311,45 @@ describe('DcfPageDirective', () => {
     expect(component.view()['globals']).toEqual(
       expect.objectContaining({ operation: OperationKeys.READ, modelId: '42' })
     );
+  });
+
+  it('absorbs a resolveState re-entry from a subclass initialize() override (BUG-16-12-2026-03)', async () => {
+    const reentrantFixture = TestBed.createComponent(ReentrantInitPageComponent);
+    const reentrant = reentrantFixture.componentInstance;
+    const refreshSpy = vi.spyOn(reentrant, 'refresh');
+
+    await reentrant.initialize();
+
+    expect(reentrant.initializeRuns).toBe(1);
+    expect(refreshSpy).toHaveBeenCalledTimes(1);
+    expect(reentrant.model()).toBeInstanceOf(PageDirectiveSpecModel);
+  });
+
+  it('still runs initialize() when the first resolveState hits a fresh page', async () => {
+    const freshFixture = TestBed.createComponent(TestPageComponent);
+    const fresh = freshFixture.componentInstance;
+    const initSpy = vi.spyOn(fresh, 'initialize');
+
+    expect(fresh.initialized()).toBe(false);
+
+    await fresh.resolveState();
+
+    expect(initSpy).toHaveBeenCalledTimes(1);
+    expect(fresh.initialized()).toBe(true);
+  });
+
+  it('does not re-initialize an initialized page while resolving state', async () => {
+    await component.resolveState(OperationKeys.CREATE);
+    const initSpy = vi.spyOn(component, 'initialize');
+    const refreshSpy = vi.spyOn(component, 'refresh').mockResolvedValue(undefined);
+
+    await component.resolveState(OperationKeys.READ, '42');
+    await component.resolveState();
+
+    expect(initSpy).not.toHaveBeenCalled();
+    expect(refreshSpy).toHaveBeenCalledTimes(1);
+    expect(component.isList()).toBe(true);
+    expect(component.model()).toBeUndefined();
   });
 });
 
