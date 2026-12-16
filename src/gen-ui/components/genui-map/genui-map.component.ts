@@ -370,6 +370,9 @@ export class GenuiMapComponent implements IDecafComponent, OnDestroy {
       element.setAttribute('aria-label', location.label);
       element.addEventListener('click', () => this.select(location.id));
       const marker = new this.library.Marker({ element }).setLngLat(location.coordinates).addTo(this.map);
+      // MapLibre rewrites the element's aria-label while creating the marker, so
+      // the location label is restored after it is attached.
+      element.setAttribute('aria-label', location.label);
       this.markers.push(marker);
       this.pins.set(location.id, element);
     }

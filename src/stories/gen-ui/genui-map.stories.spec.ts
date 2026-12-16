@@ -1,6 +1,6 @@
 import { GenuiMapComponent } from '@decaf-ts/for-angular/gen-ui';
 
-import stories, { DarkMode, Default, Empty, Selection } from './genui-map.stories';
+import stories, { DarkMode, Default, Empty, SchematicFallback, Selection } from './genui-map.stories';
 
 function argsOf(story: unknown): any {
   return ((story as { args?: any })?.args ?? {}) as any;
@@ -13,6 +13,7 @@ describe('genui-map.stories — Storybook contract', () => {
     expect(Default).toBeDefined();
     expect(Selection).toBeDefined();
     expect(Empty).toBeDefined();
+    expect(SchematicFallback).toBeDefined();
     expect(DarkMode).toBeDefined();
   });
 
@@ -25,11 +26,23 @@ describe('genui-map.stories — Storybook contract', () => {
     expect(typeof metaArgs.state.fields).toBe('function');
   });
 
+  it('points the live stories at the external engine and style URLs', () => {
+    const metaArgs: any = stories.args ?? {};
+    expect(metaArgs.engineUrl).toBe('https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js');
+    expect(metaArgs.styleUrl).toBe('https://demotiles.maplibre.org/style.json');
+    expect(typeof (Default as any).play).toBe('function');
+  });
+
+  it('keeps the schematic fallback story free of external URLs', () => {
+    expect(argsOf(SchematicFallback).engineUrl).toBe('');
+    expect(argsOf(SchematicFallback).styleUrl).toBe('');
+    expect(typeof (SchematicFallback as any).play).toBe('function');
+  });
+
   it('wires the per-story state and empty node', () => {
     expect(typeof argsOf(Selection).state.setField).toBe('function');
     expect(argsOf(Selection).state.fields()).toEqual({ route: 'porto' });
     expect(argsOf(Empty).node.type).toBe('map');
     expect(argsOf(Empty).node.locations).toEqual([]);
-    expect(typeof (Default as any).play).toBe('function');
   });
 });

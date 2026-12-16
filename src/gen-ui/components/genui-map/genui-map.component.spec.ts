@@ -305,6 +305,7 @@ describe('GenuiMapComponent', () => {
     const pins = Array.from(root(fixture).querySelectorAll<HTMLButtonElement>(`.${genuiMapTheme.pin}`));
     expect(pins).toHaveLength(3);
     expect(pins.map((pin) => pin.title)).toEqual(['Lisbon', 'Porto', 'Braga']);
+    expect(pins.map((pin) => pin.getAttribute('aria-label'))).toEqual(['Lisbon', 'Porto', 'Braga']);
 
     click(pins[1]);
     fixture.detectChanges();

@@ -137,6 +137,9 @@ palette spec query them verbatim.
 - **No `maplibre-gl` import.** The engine is a script global loaded by
   `GenuiAssetLoaderService`; only the minimal local interfaces in the component type it.
   Adding the npm package is a dependency decision, not a component fix.
+- **The live pins are created imperatively**, so emulated encapsulation never decorates
+  them: their stylesheet rules go through `::ng-deep` and MapLibre rewrites the element's
+  `aria-label`, which the component restores after `addTo`.
 - **The live path must never break the fallback.** All engine work is guarded; a failure
   sets `failed`, which flips `showMap` off and restores the schematic with its note.
 - **One class binding per element.** The marker, pin and list-button state classes are

@@ -30,8 +30,10 @@
 }
 
 /* Live marker pins are native buttons created per location, so the component
-   stylesheet owns their look: a compact accent dot with a surface ring. */
-.genui-map__marker-pin {
+   stylesheet owns their look: a compact accent dot with a surface ring. They
+   are built imperatively, so emulated encapsulation never decorates them and
+   the rules need `::ng-deep` to reach them. */
+.genui-map__map ::ng-deep .genui-map__marker-pin {
   width: 0.875rem;
   height: 0.875rem;
   margin: 0;
@@ -42,13 +44,13 @@
   cursor: pointer;
 }
 
-.genui-map__marker-pin:focus-visible {
+.genui-map__map ::ng-deep .genui-map__marker-pin:focus-visible {
   outline: 2px solid var(--dsl-g-accent, var(--decaf-accent-color, var(--dcf-color-secondary)));
   outline-offset: 2px;
 }
 
 /* Selection keeps the same amber step as the schematic marker. */
-.genui-map__marker-pin--selected {
+.genui-map__map ::ng-deep .genui-map__marker-pin.genui-map__marker-pin--selected {
   background: var(--dsl-g-warning, var(--dcf-color-warning, currentColor));
   border-width: 3px;
 }
