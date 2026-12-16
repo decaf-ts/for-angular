@@ -81,6 +81,13 @@ the `figcaption`. Keep both bindings — the story play asserts the `Waveforms` 
 The hooks are the published selector contract: the palette contract spec and the story `play`
 function query them verbatim. `theme.ts` holds class names only — never colours.
 
+The stylesheet owns the presentation inside the component's own view (Angular's view
+encapsulation, so the hosting `GenuiNodeComponent` stylesheet cannot reach it): the figure drops
+its default margin, the `figcaption` is the 0.85rem/600 title step in `--decaf-text-color`, the
+legend is a wrapping `inline-flex` row at 0.75rem in `--decaf-muted-color` with a 0.6rem rounded
+swatch, and `genui-empty` is a muted 0.8rem status line on `--decaf-surface-alt` at
+`--dcf-radius-sm`.
+
 ## Gotchas
 
 - **Never rename the published class hooks.** Consumers, the contract gate and the story play
