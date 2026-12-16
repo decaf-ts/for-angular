@@ -1,0 +1,563 @@
+<section [class]="elementClass()" data-testid="harness-projects-page" [attr.aria-busy]="loading()">
+  <header [class]="theme.header" data-testid="projects-header">
+    <h1 [class]="theme.title">
+      {{ 'harness.projects.title' | translate }}
+    </h1>
+    @if (!error() && !loading() && projects().length) {
+      <button
+        type="button"
+        [class]="theme.button"
+        data-testid="projects-new"
+        [disabled]="saving()"
+        (click)="startCreate($event)"
+      >
+        {{ 'harness.projects.new' | translate }}
+      </button>
+    }
+  </header>
+
+  @if (error()) {
+    <div [ngClass]="theme.stateError" role="alert" data-testid="projects-error">
+      <p>{{ error() }}</p>
+      <button type="button" [class]="theme.button" (click)="load()">
+        {{ 'harness.common.retry' | translate }}
+      </button>
+    </div>
+  } @else {
+    @if (loading()) {
+      <p [class]="theme.state" role="status" data-testid="projects-state">
+        {{ 'harness.projects.loading' | translate }}
+      </p>
+    } @else if (!projects().length && mode() === 'idle') {
+      <div [class]="theme.state" role="status" data-testid="projects-state">
+        <p>{{ 'harness.projects.empty' | translate }}</p>
+        <button type="button" [class]="theme.button" (click)="startCreate($event)">
+          {{ 'harness.projects.new' | translate }}
+        </button>
+      </div>
+    } @else {
+      <div [class]="theme.layout">
+        <aside
+          [class]="theme.sidebar"
+          data-testid="projects-sidebar"
+          [attr.aria-label]="'harness.projects.sidebar.label' | translate"
+        >
+          <div [class]="theme.sidebarHead">
+            <span [class]="theme.sidebarTitle">{{ 'harness.projects.title' | translate }}</span>
+          </div>
+          <input
+            [class]="theme.search"
+            type="search"
+            data-testid="projects-search"
+            [attr.placeholder]="'harness.projects.search' | translate"
+            [attr.aria-label]="'harness.projects.search' | translate"
+            [value]="search()"
+            (input)="onSearch($event)"
+          />
+          <div [class]="theme.navSection">{{ 'harness.projects.sidebar.all' | translate }}</div>
+          <ul [class]="theme.nav" role="list">
+            @for (project of filteredProjects(); track project.id) {
+              <li>
+                <button
+                  type="button"
+                  [ngClass]="project.id === selectedProjectId() ? theme.navItemActive : theme.navItem"
+                  [attr.aria-current]="project.id === selectedProjectId() ? 'true' : null"
+                  [attr.data-testid]="'project-nav-' + project.id"
+                  (click)="selectProject(project)"
+                >
+                  <span
+                    [ngClass]="[theme.dot, projectMarkTone(project)]"
+                  ></span>
+                  <span [class]="theme.navName">{{ project.name }}</span>
+                  @if (project.id === selectedProjectId()) {
+                    <span [class]="theme.navTrail">{{
+                      'harness.projects.sidebar.active' | translate
+                    }}</span>
+                  }
+                </button>
+              </li>
+            }
+          </ul>
+          <div [class]="theme.navSection">{{ 'harness.projects.sidebar.views' | translate }}</div>
+          <ul [class]="theme.nav" role="list">
+            <li>
+              <span [class]="theme.navItemStatic"
+                >◔ {{ 'harness.projects.sidebar.spend' | translate }}</span
+              >
+            </li>
+            <li>
+              <span [class]="theme.navItemStatic"
+                >▦ {{ 'harness.projects.sidebar.openTasks' | translate }}</span
+              >
+            </li>
+            <li>
+              <span [class]="theme.navItemStatic"
+                >⚑ {{ 'harness.projects.sidebar.attention' | translate }}</span
+              >
+            </li>
+          </ul>
+          <div [class]="theme.sidebarFoot">
+            <span>{{ summary().total }} {{ 'harness.projects.summary.projects' | translate }}</span>
+          </div>
+        </aside>
+
+        <div [class]="theme.main">
+          <section
+            [class]="theme.summary"
+            data-testid="projects-summary"
+            [attr.aria-label]="'harness.projects.summary.title' | translate"
+          >
+            <div [class]="theme.metric" data-testid="projects-metric">
+              <span [class]="theme.metricLabel" data-testid="projects-metric-label">{{
+                'harness.projects.summary.projects' | translate
+              }}</span>
+              <span [class]="theme.metricValue" data-testid="projects-metric-value">{{ summary().total }}</span>
+              <span [class]="theme.statSub"
+                >{{ summary().withWorkspace }} {{ 'harness.projects.stat.withWorkspace' | translate }}</span
+              >
+            </div>
+            <div [class]="theme.metric" data-testid="projects-metric">
+              <span [class]="theme.metricLabel" data-testid="projects-metric-label">{{
+                'harness.projects.summary.open' | translate
+              }}</span>
+              <span [class]="theme.metricValue" data-testid="projects-metric-value">{{ summary().open }}</span>
+              <span [class]="theme.statSub"
+                >{{ summary().running }} {{ 'harness.projects.stat.running' | translate }}</span
+              >
+            </div>
+            <div [class]="theme.metric" data-testid="projects-metric">
+              <span [class]="theme.metricLabel" data-testid="projects-metric-label">{{
+                'harness.projects.summary.blocked' | translate
+              }}</span>
+              <span [class]="theme.metricValue" data-testid="projects-metric-value">{{ summary().blocked }}</span>
+              <span [class]="theme.statSub"
+                >{{ totalSpend() }} {{ 'harness.projects.stat.monthToDate' | translate }}</span
+              >
+            </div>
+            <div [class]="theme.metric" data-testid="projects-metric">
+              <span [class]="theme.metricLabel" data-testid="projects-metric-label">{{
+                'harness.projects.summary.done' | translate
+              }}</span>
+              <span [class]="theme.metricValue" data-testid="projects-metric-value">{{ summary().done }}</span>
+              <span [class]="theme.statSub"
+                >{{ summary().withWorkspace }} {{ 'harness.projects.stat.budgeted' | translate }}</span
+              >
+            </div>
+          </section>
+
+          <ul [class]="theme.list" role="list" data-testid="projects-list">
+            @for (project of filteredProjects(); track project.id) {
+              <li
+                [ngClass]="project.id === selectedProjectId() ? theme.cardActive : theme.card"
+                [attr.data-testid]="'project-card-' + project.id"
+                [attr.data-project-key]="project.key"
+              >
+                <!-- eslint-disable-next-line @angular-eslint/template/elements-content -- contentless overlay hit-area; its accessible name comes from aria-labelledby. -->
+                <button
+                  type="button"
+                  [class]="theme.cardHit"
+                  [attr.aria-labelledby]="'dcf-project-card-name-' + project.id"
+                  [attr.aria-current]="project.id === selectedProjectId() ? 'true' : null"
+                  (click)="selectProject(project)"
+                ></button>
+                <div [class]="theme.projHead">
+                  <span
+                    [ngClass]="[theme.mark, projectMarkTone(project)]"
+                    aria-hidden="true"
+                  >
+                    {{ initials(project.name) }}
+                  </span>
+                  <div [class]="theme.projIdentity">
+                    <span
+                      [class]="theme.itemName"
+                      data-testid="project-card-name"
+                      [attr.id]="'dcf-project-card-name-' + project.id"
+                      >{{ project.name }}</span
+                    >
+                    <span [class]="theme.itemKey" data-testid="project-card-key">{{ project.key }}</span>
+                    <span [class]="theme.projRepo">{{ workspaceLabel(project) }}</span>
+                  </div>
+                  @if (project.id === selectedProjectId()) {
+                    <span [class]="theme.pillBrand">{{
+                      'harness.projects.card.current' | translate
+                    }}</span>
+                  }
+                </div>
+                @if (project.description) {
+                  <p [class]="theme.itemDescription">{{ project.description }}</p>
+                }
+                <dl [class]="theme.cardFacts">
+                  <div [class]="theme.fact" data-testid="project-fact">
+                    <dt [class]="theme.factTerm">{{ 'harness.projects.card.workspace' | translate }}</dt>
+                    <dd [class]="theme.factValue">
+                      {{ project.workspaceId || ('harness.projects.card.noWorkspace' | translate) }}
+                    </dd>
+                  </div>
+                  <div [class]="theme.fact" data-testid="project-fact">
+                    <dt [class]="theme.factTerm">{{ 'harness.projects.card.openTasks' | translate }}</dt>
+                    <dd [class]="theme.factValue">{{ openByProject().get(project.id) ?? 0 }}</dd>
+                  </div>
+                </dl>
+                <div [class]="theme.kpis">
+                  <div [class]="theme.mini">
+                    <span [class]="theme.miniValue">{{ openByProject().get(project.id) ?? 0 }}</span>
+                    <span [class]="theme.miniLabel">{{
+                      'harness.projects.card.openTasks' | translate
+                    }}</span>
+                  </div>
+                  <div [class]="theme.mini">
+                    <span [class]="theme.miniValue">{{ runningByProject().get(project.id) ?? 0 }}</span>
+                    <span [class]="theme.miniLabel">{{
+                      'harness.projects.card.running' | translate
+                    }}</span>
+                  </div>
+                  <div [class]="theme.mini">
+                    <span [class]="theme.miniValue">{{ spendFor(project.id) }}</span>
+                    <span [class]="theme.miniLabel">{{
+                      'harness.projects.card.spend' | translate
+                    }}</span>
+                  </div>
+                </div>
+                <div [class]="theme.health">
+                  <span [ngClass]="theme.healthDot[healthTone(project)]" [attr.data-tone]="healthTone(project)"></span>
+                  {{ healthLabel(project) }}
+                </div>
+                <div [class]="theme.projFoot">
+                  <span [class]="theme.pill" data-testid="project-card-visibility">{{
+                    'harness.projects.visibility.' + project.visibility | translate
+                  }}</span>
+                  <button
+                    type="button"
+                    [class]="theme.link"
+                    [attr.data-testid]="'project-edit-' + project.id"
+                    [attr.aria-label]="'harness.projects.editNamed' | translate: { name: project.name }"
+                    [disabled]="saving()"
+                    (click)="startEdit(project, $event)"
+                  >
+                    {{ 'harness.common.edit' | translate }}
+                  </button>
+                </div>
+              </li>
+            } @empty {
+              <li [class]="theme.state" role="status" data-testid="projects-state">
+                {{ 'harness.projects.emptyFiltered' | translate }}
+              </li>
+            }
+          </ul>
+
+          <section
+            [class]="theme.activity"
+            data-testid="projects-activity"
+            [attr.aria-label]="'harness.projects.activity.title' | translate"
+          >
+            <header [class]="theme.activityHead">
+              <h2 [class]="theme.cardTitle">{{ 'harness.projects.activity.title' | translate }}</h2>
+            </header>
+            <div
+              [class]="theme.tableWrap"
+              role="group"
+              tabindex="0"
+              [attr.aria-label]="'harness.projects.activity.title' | translate"
+            >
+              <table [class]="theme.table" data-testid="projects-table">
+                <thead>
+                  <tr>
+                    <th [class]="theme.tableHead" scope="col">{{ 'harness.projects.table.project' | translate }}</th>
+                    <th [class]="theme.tableHead" scope="col">{{ 'harness.projects.card.running' | translate }}</th>
+                    <th [class]="theme.tableHead" scope="col">{{ 'harness.projects.summary.blocked' | translate }}</th>
+                    <th [class]="theme.tableHead" scope="col">{{ 'harness.projects.table.spend' | translate }}</th>
+                    <th [class]="theme.tableHead" scope="col">{{ 'harness.projects.table.topAgent' | translate }}</th>
+                    <th [class]="theme.tableHead" scope="col">{{ 'harness.projects.table.health' | translate }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (project of filteredProjects(); track project.id) {
+                    <tr [attr.data-testid]="'project-activity-' + project.id">
+                      <td [class]="theme.tableStrong">
+                        <span
+                          [ngClass]="[theme.dot, projectMarkTone(project)]"
+                        ></span>
+                        {{ project.name }}
+                      </td>
+                      <td [class]="theme.tableCell">{{ runningByProject().get(project.id) ?? 0 }}</td>
+                      <td [class]="theme.tableCell">{{ blockedByProject().get(project.id) ?? 0 }}</td>
+                      <td [class]="theme.mono">{{ spendFor(project.id) }}</td>
+                      <td [class]="theme.tableCell">{{ topAgent(project.id) }}</td>
+                      <td [class]="theme.tableCell">
+                        <span [ngClass]="theme.pillTone[healthTone(project)]" [attr.data-tone]="healthTone(project)">{{
+                          healthLabel(project)
+                        }}</span>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        @if (selectedProject(); as project) {
+          <aside
+            [class]="theme.inspector"
+            [attr.aria-label]="'harness.projects.inspector.label' | translate"
+            data-testid="projects-inspector"
+          >
+            <div [class]="theme.inspectorHead">
+              <h2 [class]="theme.cardTitle">{{ project.name }}</h2>
+              <p [class]="theme.inspectorSub">{{ 'harness.projects.inspector.subtitle' | translate }}</p>
+            </div>
+            <div [class]="theme.inspectorBody">
+              <div [class]="theme.chipRow">
+                <span [class]="theme.pillBrand"
+                  >{{ openByProject().get(project.id) ?? 0 }}
+                  {{ 'harness.projects.card.openTasks' | translate }}</span
+                >
+                <span [class]="theme.pill"
+                  >{{ runningByProject().get(project.id) ?? 0 }}
+                  {{ 'harness.projects.card.running' | translate }}</span
+                >
+                <span [class]="theme.pill"
+                  >{{ agentsFor(project.id).length }} {{ 'harness.projects.inspector.agents' | translate }}</span
+                >
+              </div>
+
+              <div [class]="theme.fieldBlock">
+                <div [class]="theme.fieldLabel">
+                  {{ 'harness.projects.inspector.members' | translate }}
+                </div>
+                @for (agent of agentsFor(project.id); track agent) {
+                  <div [class]="theme.member">
+                    <span [ngClass]="[theme.avatar, projectMarkTone(project)]" aria-hidden="true">{{ initials(agent) }}</span>
+                    <span [class]="theme.memberName">{{ agent }}</span>
+                    <span [class]="theme.memberRole">{{
+                      'harness.projects.inspector.agent' | translate
+                    }}</span>
+                  </div>
+                } @empty {
+                  <p [class]="theme.muted">{{ 'harness.projects.inspector.unassigned' | translate }}</p>
+                }
+              </div>
+
+              <div [class]="theme.fieldBlock">
+                <div [class]="theme.fieldLabel">
+                  {{ 'harness.projects.inspector.credentials' | translate }}
+                </div>
+                <div
+                  [class]="theme.seg"
+                  role="group"
+                  [attr.aria-label]="'harness.projects.inspector.credentials' | translate"
+                >
+                  <span [class]="theme.segItem">{{
+                    'harness.projects.inspector.scopeUser' | translate
+                  }}</span>
+                  <span [class]="theme.segItemActive">{{
+                    'harness.projects.inspector.scopeProject' | translate
+                  }}</span>
+                </div>
+                <p [class]="theme.muted">
+                  {{ 'harness.projects.inspector.credentialsHint' | translate }}
+                </p>
+              </div>
+
+              <div [class]="theme.rowline">
+                <div>
+                  <div [class]="theme.rowlineLabel">
+                    {{ 'harness.projects.inspector.workspace' | translate }}
+                  </div>
+                  <div [class]="theme.rowlineDesc">{{ workspaceLabel(project) }}</div>
+                </div>
+              </div>
+              <div [class]="theme.rowline">
+                <div>
+                  <div [class]="theme.rowlineLabel">
+                    {{ 'harness.projects.inspector.branch' | translate }}
+                  </div>
+                  <div [class]="theme.rowlineDesc">
+                    {{ project.defaultBranch || ('harness.projects.card.noBranch' | translate) }}
+                  </div>
+                </div>
+              </div>
+              <div [class]="theme.rowline">
+                <div>
+                  <div [class]="theme.rowlineLabel">
+                    {{ 'harness.projects.inspector.spend' | translate }}
+                  </div>
+                  <div [class]="theme.rowlineDesc">
+                    {{ 'harness.projects.inspector.spendHint' | translate }}
+                  </div>
+                </div>
+                <span [class]="theme.mono">{{ spendFor(project.id) }}</span>
+              </div>
+              <button
+                type="button"
+                [class]="theme.inspectorAction"
+                (click)="startEdit(project, $event)"
+              >
+                {{ 'harness.projects.inspector.open' | translate }}
+              </button>
+            </div>
+          </aside>
+        }
+      </div>
+    }
+  }
+
+  @if (mode() !== 'idle') {
+    <div [class]="theme.overlay" role="presentation" (click)="onOverlayClick($event)">
+      <section
+        #dialog
+        [class]="theme.dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="dcf-project-dialog-title"
+        data-testid="project-dialog"
+        (keydown)="onDialogKey($event)"
+      >
+        <form
+          [class]="theme.form"
+          data-testid="project-form"
+          [formGroup]="form"
+          (ngSubmit)="save()"
+          [attr.aria-label]="
+            (mode() === 'create' ? 'harness.projects.createTitle' : 'harness.projects.editTitle') | translate
+          "
+        >
+          <h2 id="dcf-project-dialog-title" [class]="theme.formTitle">
+            {{ (mode() === 'create' ? 'harness.projects.createTitle' : 'harness.projects.editTitle') | translate }}
+          </h2>
+
+          @if (formError()) {
+            <p [class]="theme.formError" role="alert" data-testid="project-form-error">{{ formError() }}</p>
+          }
+
+          <label [class]="theme.field" for="dcf-project-name">
+            <span>{{ 'harness.projects.field.name' | translate }}</span>
+            <input
+              #projectNameInput
+              id="dcf-project-name"
+              type="text"
+              [class]="theme.fieldControl"
+              data-testid="project-form-name"
+              formControlName="name"
+              maxlength="160"
+              required
+            />
+          </label>
+
+          <label [class]="theme.field" for="dcf-project-key">
+            <span>{{ 'harness.projects.field.key' | translate }}</span>
+            <input
+              id="dcf-project-key"
+              type="text"
+              [class]="theme.fieldControl"
+              data-testid="project-form-key"
+              formControlName="key"
+              maxlength="40"
+              required
+            />
+          </label>
+
+          <label [class]="theme.formWide" for="dcf-project-description">
+            <span>{{ 'harness.projects.field.description' | translate }}</span>
+            <textarea
+              id="dcf-project-description"
+              [class]="theme.fieldTextarea"
+              data-testid="project-form-description"
+              formControlName="description"
+              rows="4"
+            ></textarea>
+          </label>
+
+          <div [class]="theme.field">
+            <span>{{ 'harness.projects.field.workspace' | translate }}</span>
+            <ngx-decaf-harness-workspace-picker
+              formControlName="workspaceId"
+              controlId="dcf-project-workspace"
+              testIdPrefix="project-workspace-picker"
+              [workspaces]="workspaces()"
+            ></ngx-decaf-harness-workspace-picker>
+          </div>
+
+          <label [class]="theme.field" for="dcf-project-branch">
+            <span>{{ 'harness.projects.field.branch' | translate }}</span>
+            <input
+              id="dcf-project-branch"
+              type="text"
+              [class]="theme.fieldControl"
+              data-testid="project-form-branch"
+              formControlName="defaultBranch"
+              maxlength="240"
+            />
+          </label>
+
+          <label [class]="theme.field" for="dcf-project-visibility">
+            <span>{{ 'harness.projects.field.visibility' | translate }}</span>
+            <select
+              id="dcf-project-visibility"
+              [class]="theme.fieldControl"
+              data-testid="project-form-visibility"
+              formControlName="visibility"
+            >
+              <option value="private">{{ 'harness.projects.visibility.private' | translate }}</option>
+              <option value="team">{{ 'harness.projects.visibility.team' | translate }}</option>
+              <option value="public">{{ 'harness.projects.visibility.public' | translate }}</option>
+            </select>
+          </label>
+
+          @if (pendingReassign(); as change) {
+            <div
+              [class]="theme.confirm"
+              role="alert"
+              aria-live="polite"
+              data-testid="project-workspace-confirm"
+            >
+              <p [class]="theme.confirmText">
+                {{ 'harness.projects.workspace.reassignConfirm' | translate: { from: change.from, to: change.to } }}
+              </p>
+              <div [class]="theme.formActions">
+                <button
+                  type="button"
+                  [class]="theme.button"
+                  data-testid="project-workspace-confirm-button"
+                  [disabled]="saving()"
+                  (click)="confirmReassign()"
+                >
+                  {{ 'harness.projects.workspace.confirm' | translate }}
+                </button>
+                <button
+                  type="button"
+                  [class]="theme.buttonGhost"
+                  data-testid="project-workspace-confirm-cancel"
+                  [disabled]="saving()"
+                  (click)="cancelReassign()"
+                >
+                  {{ 'harness.common.cancel' | translate }}
+                </button>
+              </div>
+            </div>
+          }
+
+          <div [class]="theme.formActions">
+            <button
+              type="submit"
+              [class]="theme.button"
+              data-testid="project-form-save"
+              [disabled]="form.invalid || saving()"
+            >
+              {{ 'harness.common.save' | translate }}
+            </button>
+            <button
+              type="button"
+              [class]="theme.buttonGhost"
+              data-testid="project-form-cancel"
+              [disabled]="saving()"
+              (click)="cancel()"
+            >
+              {{ 'harness.common.cancel' | translate }}
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+  }
+</section>

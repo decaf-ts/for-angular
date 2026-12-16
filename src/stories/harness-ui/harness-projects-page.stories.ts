@@ -40,7 +40,7 @@ export const Selection: Story = {
     const nav = canvasElement.querySelector('[data-testid="project-nav-project-hr"]') as HTMLButtonElement | null;
     expect(nav).not.toBeNull();
     await userEvent.click(nav as HTMLButtonElement);
-    await waitFor(() => expect(nav?.classList.contains('is-active')).toBe(true));
+    await waitFor(() => expect(nav?.getAttribute('aria-current')).toBe('true'));
   },
 };
 

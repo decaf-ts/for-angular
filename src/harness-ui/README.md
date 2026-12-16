@@ -32,6 +32,7 @@ contract as well.
 `RunGraphMini` (`graph/run-graph-mini/`) and `HarnessProjectSettings`
 (`projects/harness-project-settings/`) follow the same contract.
 `GraphCanvas` (`graph/graph-canvas/`) follows the same contract.
+`HarnessProjectsPage` (`projects/harness-projects-page/`) follows the same contract.
 The remaining screens keep **inline component styles** (deliberate, upstream
 parity — upstream styling is not ported beyond the shared `_tokens.scss`) until their own
 specs convert them.

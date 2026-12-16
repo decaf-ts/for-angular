@@ -252,7 +252,7 @@ export * from './ai/types';
 export * from './ai/cost-client';
 
 export { HarnessBoardPage } from './board/harness-board-page/harness-board-page.component';
-export { HarnessProjectsPage } from './projects/harness-projects-page.component';
+export { HarnessProjectsPage } from './projects/harness-projects-page/harness-projects-page.component';
 export { HarnessProjectSettings } from './projects/harness-project-settings/harness-project-settings.component';
 export { HarnessWorkspacePickerComponent } from './projects/harness-workspace-picker/harness-workspace-picker.component';
 export { HarnessScopedCredentialsComponent } from './projects/harness-scoped-credentials/harness-scoped-credentials.component';
