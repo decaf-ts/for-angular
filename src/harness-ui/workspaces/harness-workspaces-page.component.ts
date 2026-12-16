@@ -7,7 +7,7 @@ import { TerminalSurfaceComponent, type TerminalInteractionSnapshot } from '@dec
 import { HarnessUiApi } from '../api/harness-api.service';
 import { harnessErrorMessage } from '../api/errors';
 import { HarnessScopedCredentialsComponent } from '../projects/harness-scoped-credentials/harness-scoped-credentials.component';
-import { HarnessScopedIntegrationsComponent } from '../projects/harness-scoped-integrations.component';
+import { HarnessScopedIntegrationsComponent } from '../projects/harness-scoped-integrations/harness-scoped-integrations.component';
 import type {
   ProjectView,
   SessionSummary,

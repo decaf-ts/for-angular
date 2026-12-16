@@ -256,7 +256,7 @@ export { HarnessProjectsPage } from './projects/harness-projects-page.component'
 export { HarnessProjectSettings } from './projects/harness-project-settings.component';
 export { HarnessWorkspacePickerComponent } from './projects/harness-workspace-picker.component';
 export { HarnessScopedCredentialsComponent } from './projects/harness-scoped-credentials/harness-scoped-credentials.component';
-export { HarnessScopedIntegrationsComponent } from './projects/harness-scoped-integrations.component';
+export { HarnessScopedIntegrationsComponent } from './projects/harness-scoped-integrations/harness-scoped-integrations.component';
 export {
   HIGH_ENTROPY_SECRET,
   MAX_CREDENTIAL_KEY_LENGTH,

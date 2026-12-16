@@ -24,7 +24,7 @@ import { resolve } from 'node:path';
 const HERE = __dirname;
 const TOKENS = resolve(HERE, '../theme/_tokens.scss');
 const CREDENTIALS = resolve(HERE, 'harness-scoped-credentials/theme.ts');
-const INTEGRATIONS = resolve(HERE, 'harness-scoped-integrations.component.ts');
+const INTEGRATIONS = resolve(HERE, 'harness-scoped-integrations/theme.ts');
 const INTEGRATIONS_PAGE = resolve(HERE, '../integrations/harness-integrations.page.ts');
 
 function read(file: string): string {
@@ -232,32 +232,16 @@ describe('scoped credentials panel uses AA text', () => {
 describe('scoped integrations bindings panel uses AA text', () => {
   const source = read(INTEGRATIONS);
 
-  it('renders the subtitle with text-secondary', () => {
-    const rule = ruleBlock(source, '.harness-int-bindings__subtitle');
-    expect(rule).toContain('--dcf-alias-text-secondary');
-    assertAaTextRule(rule, '.harness-int-bindings__subtitle');
+  it('renders the muted subtitle and inherited labels with the AA pairing', () => {
+    for (const slot of ['subtitle', 'label']) assertMutedPairing(slotValue(source, slot), slot);
   });
 
-  it('renders inline errors with the strong danger alias', () => {
-    const rule = ruleBlock(source, '.harness-int-bindings__error');
-    expect(rule).toContain('--dcf-alias-state-danger-strong');
-    assertAaTextRule(rule, '.harness-int-bindings__error');
+  it('renders inline errors with the palette error text', () => {
+    assertErrorText(slotValue(source, 'error'), 'error');
   });
 
-  it('renders every source badge with its strong alias', () => {
-    const badges: Array<[string, string]> = [
-      ["[data-source='project']", '--dcf-alias-brand-strong'],
-      ["[data-source='workspace']", '--dcf-alias-state-success-strong'],
-      ["[data-source='organization']", '--dcf-alias-text-secondary'],
-      ["[data-source='unresolved']", '--dcf-alias-state-warning-strong'],
-    ];
-
-    for (const [attribute, token] of badges) {
-      const selector = `.harness-int-bindings__source${attribute}`;
-      const rule = ruleBlock(source, selector);
-      expect(rule).toContain(token);
-      assertAaTextRule(rule, selector);
-    }
+  it('renders every source tone with its palette family and dark counterpart', () => {
+    assertToneFamilies(source);
   });
 });
 

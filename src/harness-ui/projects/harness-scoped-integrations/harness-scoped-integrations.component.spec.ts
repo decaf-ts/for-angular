@@ -1,5 +1,18 @@
+/**
+ * @module harness-ui/projects/harness-scoped-integrations/harness-scoped-integrations.component.spec
+ * @summary Unit and contract coverage for {@link HarnessScopedIntegrationsComponent}: the
+ * empty/null-scope/loading/error states, the direct/inherited/effective merge and source tones,
+ * the provider sort, the credential-option projection, the add/override/remove flows, provider
+ * validation, `credentialLabel`, the never-rendered raw secret, the axe pass, every `theme.ts`
+ * slot and `sourceTone` key through the DOM, the `IDecafComponent` surface and the dark palette
+ * reaction.
+ */
+import { ElementRef, isSignal, signal } from '@angular/core';
+import type { WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Subject, of, throwError } from 'rxjs';
+
+import { AngularEngineKeys, NgxMediaService } from '@decaf-ts/for-angular';
 
 import { HarnessScopedIntegrationsComponent } from '@decaf-ts/for-angular/harness-ui';
 import type {
@@ -7,7 +20,7 @@ import type {
   CredentialBindingView,
   EffectiveIntegrationBinding,
   IntegrationBindingView,
-} from '../api/types';
+} from '../../api/types';
 import {
   createFakeHarnessApi,
   credentialBindingView,
@@ -18,7 +31,8 @@ import {
   integrationBindingView,
   mountHarness,
   normalizeText,
-} from '../testing/harness-ui-testing';
+} from '../../testing/harness-ui-testing';
+import { harnessScopedIntegrationsTheme } from './theme';
 
 const ORG_CREDENTIAL = credentialBindingView({
   id: 'cred-org',
@@ -69,6 +83,33 @@ function effective(binding: IntegrationBindingView, credential?: CredentialBindi
   return effectiveIntegrationBinding({ binding, credential });
 }
 
+function expectSlotRendered(
+  fixture: ComponentFixture<HarnessScopedIntegrationsComponent>,
+  classes: string
+): void {
+  const tokens = classes.split(/\s+/).filter(Boolean);
+  const root = fixture.nativeElement as HTMLElement;
+  const rendered = Array.from(root.querySelectorAll<HTMLElement>('*')).find((candidate) =>
+    tokens.every((token) => candidate.classList.contains(token))
+  );
+  expect(rendered, `theme slot classes: ${classes}`).toBeTruthy();
+}
+
+let mediaDark: WritableSignal<boolean>;
+
+/** Media-service stub: a controllable dark signal that toggles the class on the host. */
+function mediaProvider(): { provide: unknown; useValue: unknown } {
+  mediaDark = signal(false);
+  return {
+    provide: NgxMediaService,
+    useValue: {
+      isDarkModeSignal: mediaDark,
+      toggleClass: (host: ElementRef<HTMLElement>, name: string, enabled: boolean) =>
+        host.nativeElement.classList.toggle(name, enabled),
+    },
+  };
+}
+
 describe('HarnessScopedIntegrationsComponent', () => {
   let api: ReturnType<typeof createFakeHarnessApi>;
 
@@ -76,7 +117,7 @@ describe('HarnessScopedIntegrationsComponent', () => {
     api = createFakeHarnessApi();
     TestBed.configureTestingModule({
       imports: [HarnessScopedIntegrationsComponent],
-      providers: harnessTestProviders(api),
+      providers: [...harnessTestProviders(api), mediaProvider()],
     });
   });
 
@@ -113,7 +154,7 @@ describe('HarnessScopedIntegrationsComponent', () => {
     });
   }
 
-  function respondWithEffective(byProvider: Record<string, EffectiveIntegrationBinding>): void {
+  function respondWithEffective(byProvider: Record<string, EffectiveIntegrationBinding>) {
     api.effectiveIntegration.mockImplementation((_scope: BindingScopeSelector, provider: string) =>
       of(byProvider[provider] ?? effective(WORKSPACE_INTEGRATION, WORKSPACE_CREDENTIAL))
     );
@@ -151,6 +192,17 @@ describe('HarnessScopedIntegrationsComponent', () => {
       'harness.intBindings.empty'
     );
     expect(fixture.componentInstance.rows()).toEqual([]);
+    expectSlotRendered(fixture, harnessScopedIntegrationsTheme.state);
+  });
+
+  it('renders no rows and no credential options without a scope id', () => {
+    respondWithScopes({ project: [PROJECT_INTEGRATION] }, { project: [WORKSPACE_CREDENTIAL] });
+    const fixture = mount({ scopeId: null, workspaceId: null });
+
+    expect(fixture.componentInstance.rows()).toEqual([]);
+    expect(fixture.componentInstance.credentialOptions()).toEqual([]);
+    expect(byTestId(fixture, 'integrations-bindings-empty')).not.toBeNull();
+    expect(byTestId<HTMLButtonElement>(fixture, 'integration-binding-add')?.disabled).toBe(true);
   });
 
   it('renders a project override with the effective credential used', () => {
@@ -383,6 +435,29 @@ describe('HarnessScopedIntegrationsComponent', () => {
     expect(api.integrations.mock.calls.length).toBeGreaterThan(callsBefore);
   });
 
+  it('never renders a resolved secret value, only the credential reference', () => {
+    const credentialWithResolvedValue = {
+      ...WORKSPACE_CREDENTIAL,
+      value: 'plaintext-credential-value',
+      secretValue: 'ghp_rawtokenvalue',
+    } as CredentialBindingView;
+    const effectiveWithResolvedValue = {
+      ...effective(PROJECT_INTEGRATION, credentialWithResolvedValue),
+      resolvedSecret: 'resolved-plaintext-secret',
+    } as EffectiveIntegrationBinding;
+
+    respondWithScopes({ project: [PROJECT_INTEGRATION] }, { workspace: [credentialWithResolvedValue] });
+    api.effectiveIntegration.mockReturnValue(of(effectiveWithResolvedValue));
+
+    const fixture = mount();
+
+    const text = normalizeText(harnessRoot(fixture).textContent);
+    expect(text).toContain('JIRA_TOKEN (secretRef:WS_JIRA)');
+    expect(text).not.toContain('plaintext-credential-value');
+    expect(text).not.toContain('ghp_rawtokenvalue');
+    expect(text).not.toContain('resolved-plaintext-secret');
+  });
+
   it('has no WCAG A/AA axe violations for inherited bindings', async () => {
     respondWithScopes(
       { workspace: [WORKSPACE_INTEGRATION], organization: [ORG_INTEGRATION] },
@@ -396,5 +471,173 @@ describe('HarnessScopedIntegrationsComponent', () => {
     const fixture = mount();
 
     await expectNoAxeViolations(harnessRoot(fixture));
+  });
+
+  it('declares exactly the twenty-seven theme slots and the four source-tone keys', () => {
+    expect(Object.keys(harnessScopedIntegrationsTheme).sort()).toEqual(
+      [
+        'root',
+        'head',
+        'title',
+        'subtitle',
+        'button',
+        'link',
+        'form',
+        'field',
+        'input',
+        'toggle',
+        'formActions',
+        'state',
+        'error',
+        'list',
+        'row',
+        'rowMain',
+        'provider',
+        'desc',
+        'source',
+        'sourceTone',
+        'rowMeta',
+        'inherited',
+        'label',
+        'rowActions',
+        'confirm',
+        'confirmText',
+        'mono',
+      ].sort()
+    );
+    expect(Object.keys(harnessScopedIntegrationsTheme.sourceTone).sort()).toEqual(
+      ['project', 'workspace', 'organization', 'unresolved'].sort()
+    );
+  });
+
+  it('renders every theme slot through the DOM from the theme constant', () => {
+    respondWithScopes(
+      {
+        project: [PROJECT_INTEGRATION],
+        workspace: [WORKSPACE_INTEGRATION],
+        organization: [ORG_INTEGRATION],
+      },
+      { workspace: [WORKSPACE_CREDENTIAL] }
+    );
+    api.effectiveIntegration.mockImplementation((_scope: BindingScopeSelector, provider: string) => {
+      if (provider === 'github') return of(null);
+      if (provider === 'linear') return of(effective(PROJECT_INTEGRATION, WORKSPACE_CREDENTIAL));
+      return of(effective(ORG_INTEGRATION));
+    });
+
+    const fixture = mount();
+
+    const renderedSlots = [
+      harnessScopedIntegrationsTheme.root,
+      harnessScopedIntegrationsTheme.head,
+      harnessScopedIntegrationsTheme.title,
+      harnessScopedIntegrationsTheme.subtitle,
+      harnessScopedIntegrationsTheme.button,
+      harnessScopedIntegrationsTheme.list,
+      harnessScopedIntegrationsTheme.row,
+      harnessScopedIntegrationsTheme.rowMain,
+      harnessScopedIntegrationsTheme.provider,
+      harnessScopedIntegrationsTheme.desc,
+      harnessScopedIntegrationsTheme.source,
+      harnessScopedIntegrationsTheme.rowMeta,
+      harnessScopedIntegrationsTheme.inherited,
+      harnessScopedIntegrationsTheme.label,
+      harnessScopedIntegrationsTheme.rowActions,
+      harnessScopedIntegrationsTheme.mono,
+    ];
+    for (const classes of renderedSlots) expectSlotRendered(fixture, classes);
+
+    openAdd(fixture);
+    for (const classes of [
+      harnessScopedIntegrationsTheme.form,
+      harnessScopedIntegrationsTheme.field,
+      harnessScopedIntegrationsTheme.input,
+      harnessScopedIntegrationsTheme.toggle,
+      harnessScopedIntegrationsTheme.formActions,
+      harnessScopedIntegrationsTheme.link,
+    ])
+      expectSlotRendered(fixture, classes);
+
+    save(fixture);
+    expectSlotRendered(fixture, harnessScopedIntegrationsTheme.error);
+
+    byTestId<HTMLButtonElement>(fixture, 'integration-binding-cancel')?.click();
+    fixture.detectChanges();
+    byTestId<HTMLButtonElement>(fixture, 'integration-binding-remove-linear')?.click();
+    fixture.detectChanges();
+    expectSlotRendered(fixture, harnessScopedIntegrationsTheme.confirm);
+    expectSlotRendered(fixture, harnessScopedIntegrationsTheme.confirmText);
+  });
+
+  it('paints every source tone from the theme map, including an unresolved row', () => {
+    respondWithScopes(
+      {
+        project: [PROJECT_INTEGRATION],
+        workspace: [WORKSPACE_INTEGRATION],
+        organization: [ORG_INTEGRATION],
+      },
+      { workspace: [WORKSPACE_CREDENTIAL] }
+    );
+    api.effectiveIntegration.mockImplementation((_scope: BindingScopeSelector, provider: string) => {
+      if (provider === 'github') return of(null);
+      if (provider === 'linear') return of(effective(PROJECT_INTEGRATION, WORKSPACE_CREDENTIAL));
+      return of(effective(ORG_INTEGRATION));
+    });
+
+    const projectFixture = mount();
+    expectTone(projectFixture, 'project');
+    expectTone(projectFixture, 'organization');
+    expectTone(projectFixture, 'unresolved');
+
+    respondWithScopes({ workspace: [WORKSPACE_INTEGRATION] });
+    respondWithEffective({ github: effective(WORKSPACE_INTEGRATION, WORKSPACE_CREDENTIAL) });
+    const workspaceFixture = mount({ scopeKind: 'workspace', scopeId: 'ws-1' });
+    expectTone(workspaceFixture, 'workspace');
+  });
+
+  function expectTone(
+    fixture: ComponentFixture<HarnessScopedIntegrationsComponent>,
+    source: keyof typeof harnessScopedIntegrationsTheme.sourceTone
+  ): void {
+    const badge = harnessRoot(fixture).querySelector<HTMLElement>(
+      `[data-testid^="integration-binding-effective-"][data-source="${source}"]`
+    );
+    expect(badge, `source badge for ${source}`).not.toBeNull();
+    for (const token of harnessScopedIntegrationsTheme.sourceTone[source].split(/\s+/).filter(Boolean)) {
+      expect(badge!.classList.contains(token), `source ${source} token ${token}`).toBe(true);
+    }
+  }
+
+  it('exposes the IDecafComponent surface and joins caller classes on the root slot', () => {
+    respondWithScopes({});
+    const fixture = mount({ scopeId: 'p1', workspaceId: null, className: 'caller-class' });
+    const component = fixture.componentInstance;
+
+    for (const name of ['className', 'uid', 'locale', 'refreshing', 'enableDarkMode'] as const) {
+      expect(isSignal(component[name]), name).toBe(true);
+    }
+    expect(isSignal(component.elementClass)).toBe(true);
+    expect(component.uid()).toMatch(/^dcf-harness-scoped-integrations-/);
+
+    const section = byTestId(fixture, 'integrations-bindings-section');
+    expect(section?.classList.contains('caller-class')).toBe(true);
+    for (const token of harnessScopedIntegrationsTheme.root.split(/\s+/).filter(Boolean)) {
+      expect(section?.classList.contains(token), `root token ${token}`).toBe(true);
+    }
+  });
+
+  it('follows the media service dark palette and honours enableDarkMode', () => {
+    respondWithScopes({});
+    const fixture = mount();
+    const host = harnessRoot(fixture);
+    expect(host.classList.contains(AngularEngineKeys.DARK_PALETTE_CLASS)).toBe(false);
+
+    mediaDark.set(true);
+    fixture.detectChanges();
+    expect(host.classList.contains(AngularEngineKeys.DARK_PALETTE_CLASS)).toBe(true);
+
+    fixture.componentRef.setInput('enableDarkMode', false);
+    fixture.detectChanges();
+    expect(host.classList.contains(AngularEngineKeys.DARK_PALETTE_CLASS)).toBe(false);
   });
 });

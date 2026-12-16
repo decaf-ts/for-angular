@@ -14,7 +14,7 @@ import appTranslations from '../../../../assets/i18n/en.json';
 import { HarnessProjectSettings } from '../../../../harness-ui/projects/harness-project-settings.component';
 import { HarnessProjectsPage } from '../../../../harness-ui/projects/harness-projects-page.component';
 import { HarnessScopedCredentialsComponent } from '../../../../harness-ui/projects/harness-scoped-credentials/harness-scoped-credentials.component';
-import { HarnessScopedIntegrationsComponent } from '../../../../harness-ui/projects/harness-scoped-integrations.component';
+import { HarnessScopedIntegrationsComponent } from '../../../../harness-ui/projects/harness-scoped-integrations/harness-scoped-integrations.component';
 import { ProjectsPage } from './projects.page';
 
 /** Loads the English app catalog so page labels assert as the user reads them. */
