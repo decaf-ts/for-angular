@@ -274,8 +274,15 @@ export { HarnessWorkspaceSessionPage } from './workspaces/harness-workspace-sess
 export {
   HarnessFilePreviewComponent,
   filePreviewKind,
-  type HarnessFilePreviewKind,
-} from './workspaces/harness-file-preview.component';
+} from './workspaces/harness-file-preview/harness-file-preview.component';
+export type {
+  HarnessFilePreviewKind,
+  IHarnessFilePreviewTheme,
+  InlineToken,
+  InlineTokenType,
+  MarkdownBlock,
+  MarkdownBlockType,
+} from './workspaces/harness-file-preview/theme';
 export { parsePatchFiles, projectWorkspaceSession } from './workspaces/workspace-session-model';
 export type {
   WorkspaceChangedFile,

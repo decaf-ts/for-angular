@@ -14,11 +14,8 @@ import { DcfTranslatePipe } from '@decaf-ts/for-angular';
 import { HarnessUiApi } from '../api/harness-api.service';
 import { harnessErrorMessage } from '../api/errors';
 import type { WorkspaceDirectoryEntry, WorkspaceDirectoryResult } from '../api/types';
-import {
-  HarnessFilePreviewComponent,
-  filePreviewKind,
-  type HarnessFilePreviewKind,
-} from './harness-file-preview.component';
+import { HarnessFilePreviewComponent, filePreviewKind } from './harness-file-preview/harness-file-preview.component';
+import type { HarnessFilePreviewKind } from './harness-file-preview/theme';
 
 /**
  * @description Harness workspace files tab (`ngx-decaf-harness-workspace-files-tab`).

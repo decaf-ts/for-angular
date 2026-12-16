@@ -16,11 +16,8 @@ import type {
   WorkspacePickerEntry,
   WorkspaceView,
 } from '../api/types';
-import {
-  HarnessFilePreviewComponent,
-  filePreviewKind,
-  type HarnessFilePreviewKind,
-} from './harness-file-preview.component';
+import { HarnessFilePreviewComponent, filePreviewKind } from './harness-file-preview/harness-file-preview.component';
+import type { HarnessFilePreviewKind } from './harness-file-preview/theme';
 import {
   buildWorkspaceSessionRows,
   isActiveArchiveConflict,
