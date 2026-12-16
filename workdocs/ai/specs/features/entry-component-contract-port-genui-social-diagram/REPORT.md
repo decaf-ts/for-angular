@@ -474,9 +474,10 @@ so no contrast ticket is opened for this slice.
 
 ### Gate results at the delivered HEAD
 
-Run again at `440ea9c` (the reconciliation commit) with the review fixes in: scoped unit 5 files /
-41 tests green (social 12, diagram 8, stories 3 + 3, palette 15 - the shared palette spec carries
-two concurrent sibling rows in the working tree); lint green; both typechecks exit 0; parent
+Run again at `7f222d0` (the review-round docs commit, reconciliation in `440ea9c`) with the
+review fixes in: scoped unit 5 files / 42 tests green (social 12, diagram 8, stories 3 + 3,
+palette 16 - the shared palette spec carries concurrent sibling rows in the working tree); lint
+green; both typechecks exit 0; parent
 roadmap gate exit 0; relaxed neighbour gate exit 0; the spec contract gate exits 0 in both modes
 from the committed tree (`rows 104 and 110 assigned to this spec` / `..., contract green`). Visual
 check and contrast probes recorded as prose, no PNG.
