@@ -1,10 +1,15 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { ElementRef, isSignal, signal } from '@angular/core';
+import type { WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { NgxMediaService, NgxRenderingEngine } from '@decaf-ts/for-angular';
+import { GenuiI18nService } from '../../i18n/genui-i18n';
 import { provideGenui } from '../../genui.config';
 import { GenuiPanelService } from '../../genui-panel.service';
 import type { GenuiRenderContext } from '../../render-context';
 import { GenuiPanelDockComponent } from './genui-panel-dock.component';
+import { genuiPanelDockTheme } from './theme';
 
 const CONTEXT: GenuiRenderContext = {
   sessionId: 'session-1',
@@ -24,13 +29,33 @@ function el(fixture: ComponentFixture<GenuiPanelDockComponent>): HTMLElement {
   return fixture.nativeElement as HTMLElement;
 }
 
+let mediaDark: WritableSignal<boolean>;
+
+/** Media-service stub: records the dark signal and toggles the class on the host. */
+function mediaProvider(): { provide: unknown; useValue: unknown } {
+  mediaDark = signal(false);
+  return {
+    provide: NgxMediaService,
+    useValue: {
+      isDarkModeSignal: mediaDark,
+      toggleClass: (host: ElementRef<HTMLElement>, name: string, enabled: boolean) =>
+        host.nativeElement.classList.toggle(name, enabled),
+    },
+  };
+}
+
 describe('GenuiPanelDockComponent', () => {
   let panels: GenuiPanelService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [GenuiPanelDockComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideGenui({ autoRelay: false })],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideGenui({ autoRelay: false }),
+        mediaProvider(),
+      ],
     });
     panels = TestBed.inject(GenuiPanelService);
   });
@@ -70,5 +95,87 @@ describe('GenuiPanelDockComponent', () => {
     expect(closed).toBe(1);
     expect(panels.forSession(CONTEXT.sessionId)).toBeNull();
     expect(el(fixture).querySelector('.genui-panel__empty')).not.toBeNull();
+  });
+
+  describe('component contract', () => {
+    const SLOTS = [
+      ['root', 'aside'],
+      ['header', 'header'],
+      ['badge', 'span'],
+      ['title', 'h3'],
+      ['close', 'button'],
+      ['body', 'div'],
+      ['empty', 'p'],
+    ] as const;
+
+    it.each(SLOTS)('renders the %s slot from the theme constant', (slot, tag) => {
+      const fixture = mount();
+      const node = el(fixture).querySelector(`.${genuiPanelDockTheme[slot]}`);
+
+      expect(node).not.toBeNull();
+      expect(node?.tagName.toLowerCase()).toBe(tag);
+    });
+
+    it('renders the body slot around the docked block when a panel is published', () => {
+      panels.publish(CONTEXT.sessionId, { items: [{ type: 'text', content: 'panel body' }] });
+      const fixture = mount();
+      const body = el(fixture).querySelector(`.${genuiPanelDockTheme.body}`);
+
+      expect(body).not.toBeNull();
+      expect(body?.querySelector('ngx-decaf-genui-block')).not.toBeNull();
+      expect(el(fixture).querySelector(`.${genuiPanelDockTheme.empty}`)).toBeNull();
+    });
+
+    it('exposes the IDecafComponent surface, a generated uid and the caller class merge', () => {
+      const fixture = mount();
+      const component = fixture.componentInstance;
+
+      for (const name of ['className', 'uid', 'locale', 'refreshing', 'enableDarkMode'] as const) {
+        expect(isSignal(component[name]), name).toBe(true);
+      }
+      expect(isSignal(component.elementClass)).toBe(true);
+      expect(component.uid()).toMatch(/^dcf-genui-panel-dock-/);
+      expect(component.elementClass()).toContain(genuiPanelDockTheme.root);
+
+      fixture.componentRef.setInput('className', 'caller-class');
+      fixture.detectChanges();
+      const root = el(fixture).querySelector(`.${genuiPanelDockTheme.root}`)!;
+      expect(root.classList.contains('caller-class')).toBe(true);
+      expect(root.classList.contains(genuiPanelDockTheme.root)).toBe(true);
+    });
+
+    it('toggles the dark palette class from the media signal', () => {
+      const fixture = mount();
+      const host = el(fixture);
+
+      expect(host.classList.contains('dcf-palette-dark')).toBe(false);
+      mediaDark.set(true);
+      fixture.detectChanges();
+      expect(host.classList.contains('dcf-palette-dark')).toBe(true);
+      fixture.componentRef.setInput('enableDarkMode', false);
+      fixture.detectChanges();
+      expect(host.classList.contains('dcf-palette-dark')).toBe(false);
+    });
+
+    it('registers with the rendering engine under its tag', () => {
+      expect(NgxRenderingEngine.components('ngx-decaf-genui-panel-dock').constructor).toBe(
+        GenuiPanelDockComponent
+      );
+    });
+
+    it('renders the Portuguese panel labels after the locale override', () => {
+      TestBed.inject(GenuiI18nService).setLocale('pt');
+      const fixture = mount();
+      const component = fixture.componentInstance;
+
+      expect(component.title).toBe('Painel GenUI');
+      expect(component.badge).toBe('Painel');
+      expect(component.closeLabel).toBe('Fechar painel');
+      expect(component.emptyText).toBe('O painel está vazio.');
+      expect(el(fixture).querySelector(`.${genuiPanelDockTheme.badge}`)?.textContent?.trim()).toBe('Painel');
+      expect(el(fixture).querySelector(`.${genuiPanelDockTheme.empty}`)?.textContent?.trim()).toBe(
+        'O painel está vazio.'
+      );
+    });
   });
 });
