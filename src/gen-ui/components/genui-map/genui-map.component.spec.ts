@@ -6,6 +6,7 @@ import type { WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { ComponentFixture } from '@angular/core/testing';
 import { NgxMediaService } from '@decaf-ts/for-angular';
+import { GenuiAssetLoaderService } from '../../genui-asset-loader.service';
 import { GENUI_LIMITS } from '../../limits';
 import { GenuiBlockState } from '../../render-context';
 import type { GenuiNode } from '../../types';
@@ -35,6 +36,41 @@ const MAP = {
 } as unknown as GenuiNode;
 
 const EMPTY = { type: 'map', title: 'No valid locations', locations: [] } as unknown as GenuiNode;
+const STYLE_URL = 'https://example.test/style.json';
+const ENGINE_URL = 'https://example.test/maplibre-gl.js';
+
+/** Fake MapLibre map: records the constructor options and camera calls. */
+class FakeMap {
+  static last: FakeMap | null = null;
+  readonly fitBounds = vi.fn();
+  readonly flyTo = vi.fn();
+  readonly remove = vi.fn();
+  constructor(
+    readonly options: { container: HTMLElement; style: string; center: [number, number]; zoom: number }
+  ) {
+    FakeMap.last = this;
+  }
+}
+
+/** Fake MapLibre marker: appends the pin element to the map container. */
+class FakeMarker {
+  static all: FakeMarker[] = [];
+  constructor(readonly options: { element: HTMLElement }) {
+    FakeMarker.all.push(this);
+  }
+  setLngLat(): this {
+    return this;
+  }
+  addTo(map: FakeMap): this {
+    map.options.container.appendChild(this.options.element);
+    return this;
+  }
+  remove(): void {
+    this.options.element.remove();
+  }
+}
+
+const FAKE_LIB = { Map: FakeMap, Marker: FakeMarker };
 
 let mediaDark: WritableSignal<boolean>;
 
@@ -57,17 +93,38 @@ function state(id?: string): GenuiBlockState {
   return value;
 }
 
+interface MountSetup {
+  styleUrl?: string;
+  engineUrl?: string;
+  load?: (engine: string, src?: string) => Promise<unknown>;
+}
+
 function mount(
   node: GenuiNode = MAP,
-  blockState: GenuiBlockState = state()
+  blockState: GenuiBlockState = state(),
+  setup: MountSetup = {}
 ): ComponentFixture<GenuiMapComponent> {
   TestBed.resetTestingModule();
-  TestBed.configureTestingModule({ imports: [GenuiMapComponent], providers: [mediaProvider()] });
+  const load = setup.load ?? (async () => FAKE_LIB);
+  TestBed.configureTestingModule({
+    imports: [GenuiMapComponent],
+    providers: [mediaProvider(), { provide: GenuiAssetLoaderService, useValue: { load } }],
+  });
   const fixture = TestBed.createComponent(GenuiMapComponent);
   fixture.componentRef.setInput('node', node);
   fixture.componentRef.setInput('state', blockState);
+  if (setup.styleUrl !== undefined) fixture.componentRef.setInput('styleUrl', setup.styleUrl);
+  if (setup.engineUrl !== undefined) fixture.componentRef.setInput('engineUrl', setup.engineUrl);
   fixture.detectChanges();
   return fixture;
+}
+
+/** Flush the asynchronous engine load and render the resulting signal state. */
+async function settle(fixture: ComponentFixture<GenuiMapComponent>): Promise<void> {
+  for (let pass = 0; pass < 5; pass++) {
+    await Promise.resolve();
+    fixture.detectChanges();
+  }
 }
 
 function root(fixture: ComponentFixture<GenuiMapComponent>): HTMLElement {
@@ -94,6 +151,11 @@ function click(element: Element): void {
 }
 
 describe('GenuiMapComponent', () => {
+  beforeEach(() => {
+    FakeMap.last = null;
+    FakeMarker.all = [];
+  });
+
   afterEach(() => {
     TestBed.resetTestingModule();
   });
@@ -209,6 +271,90 @@ describe('GenuiMapComponent', () => {
     fixture.destroy();
   });
 
+  it('keeps the schematic fallback and never loads the engine without a style URL', () => {
+    const load = vi.fn(async () => FAKE_LIB);
+    const fixture = mount(MAP, state(), { load });
+
+    expect(load).not.toHaveBeenCalled();
+    expect(root(fixture).querySelector(`svg.${genuiMapTheme.canvas}`)).not.toBeNull();
+    expect(root(fixture).querySelector(`div.${genuiMapTheme.map}`)).toBeNull();
+    expect(root(fixture).querySelectorAll(`.${genuiMapTheme.pin}`)).toHaveLength(0);
+    expect(root(fixture).querySelector(`.${genuiMapTheme.note}`)?.textContent).toContain(
+      'Offline coordinate map'
+    );
+    fixture.destroy();
+  });
+
+  it('mounts MapLibre from the loader, draws one pin per location and syncs the selection', async () => {
+    const load = vi.fn(async () => FAKE_LIB);
+    const blockState = state();
+    const fixture = mount(MAP, blockState, {
+      styleUrl: STYLE_URL,
+      engineUrl: ENGINE_URL,
+      load,
+    });
+    await settle(fixture);
+
+    expect(load).toHaveBeenCalledWith('maplibre', ENGINE_URL);
+    expect(FakeMap.last?.options.style).toBe(STYLE_URL);
+    expect(FakeMap.last?.fitBounds).toHaveBeenCalled();
+    expect(root(fixture).querySelector(`div.${genuiMapTheme.map}`)).not.toBeNull();
+    expect(root(fixture).querySelector(`svg.${genuiMapTheme.canvas}`)).toBeNull();
+    expect(root(fixture).querySelector(`.${genuiMapTheme.note}`)).toBeNull();
+
+    const pins = Array.from(root(fixture).querySelectorAll<HTMLButtonElement>(`.${genuiMapTheme.pin}`));
+    expect(pins).toHaveLength(3);
+    expect(pins.map((pin) => pin.title)).toEqual(['Lisbon', 'Porto', 'Braga']);
+
+    click(pins[1]);
+    fixture.detectChanges();
+    expect(blockState.fields()['route']).toBe('porto');
+    expect(pins[1].classList.contains(genuiMapTheme.pinSelected)).toBe(true);
+    expect(pins[1].getAttribute('aria-pressed')).toBe('true');
+    expect(FakeMap.last?.flyTo).toHaveBeenLastCalledWith({ center: [-8.6109, 41.1579], zoom: 8 });
+
+    const items = Array.from(root(fixture).querySelectorAll(`.${genuiMapTheme.list} button`));
+    click(items[2]);
+    fixture.detectChanges();
+    expect(blockState.fields()['route']).toBe('braga');
+    expect(pins[2].classList.contains(genuiMapTheme.pinSelected)).toBe(true);
+    expect(pins[1].classList.contains(genuiMapTheme.pinSelected)).toBe(false);
+    expect(FakeMap.last?.flyTo).toHaveBeenLastCalledWith({ center: [-8.4265, 41.5454], zoom: 8 });
+
+    for (const slot of ['map', 'pin', 'pinSelected'] as const) {
+      expectSlotRendered(fixture, genuiMapTheme[slot], slot);
+    }
+    fixture.destroy();
+    expect(FakeMap.last?.remove).toHaveBeenCalled();
+  });
+
+  it('uses the configured asset route when no engine URL is given', async () => {
+    const load = vi.fn(async () => FAKE_LIB);
+    const fixture = mount(MAP, state(), { styleUrl: STYLE_URL, load });
+    await settle(fixture);
+
+    expect(load).toHaveBeenCalledWith('maplibre', undefined);
+    expect(fixture.componentInstance.mapReady()).toBe(true);
+    fixture.destroy();
+  });
+
+  it('falls back to the schematic when the engine fails to load', async () => {
+    const load = vi.fn(async () => {
+      throw new Error('engine offline');
+    });
+    const fixture = mount(MAP, state(), { styleUrl: STYLE_URL, load });
+    await settle(fixture);
+
+    expect(fixture.componentInstance.failed()).toBe(true);
+    expect(fixture.componentInstance.mapReady()).toBe(false);
+    expect(root(fixture).querySelector(`div.${genuiMapTheme.map}`)).toBeNull();
+    expect(root(fixture).querySelector(`svg.${genuiMapTheme.canvas}`)).not.toBeNull();
+    expect(root(fixture).querySelector(`.${genuiMapTheme.note}`)?.textContent).toContain(
+      'Offline coordinate map'
+    );
+    fixture.destroy();
+  });
+
   it('renders every theme slot through the DOM', () => {
     const fixture = mount();
     for (const slot of [
@@ -257,9 +403,19 @@ describe('GenuiMapComponent', () => {
   it('exposes the IDecafComponent surface and follows the media service dark palette', () => {
     const fixture = mount();
     const component = fixture.componentInstance;
-    for (const name of ['className', 'uid', 'locale', 'refreshing', 'enableDarkMode'] as const) {
+    for (const name of [
+      'className',
+      'uid',
+      'locale',
+      'refreshing',
+      'enableDarkMode',
+      'engineUrl',
+      'styleUrl',
+    ] as const) {
       expect(isSignal(component[name]), name).toBe(true);
     }
+    expect(isSignal(component.mapReady)).toBe(true);
+    expect(isSignal(component.failed)).toBe(true);
     expect(isSignal(component.elementClass)).toBe(true);
     expect(component.uid()).toMatch(/^dcf-genui-map-/);
 
