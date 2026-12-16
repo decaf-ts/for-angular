@@ -306,7 +306,7 @@ export {
 } from './workspaces/workspace-activity-model';
 export type { WorkspaceIndexSummary, WorkspaceSessionRow } from './workspaces/workspace-activity-model';
 
-export { HarnessAgentLibrary } from './studio/harness-agent-library.component';
+export { HarnessAgentLibrary } from './studio/harness-agent-library/harness-agent-library.component';
 export { HarnessAgentEditor } from './studio/harness-agent-editor/harness-agent-editor.component';
 export { HarnessAgentTestBench } from './studio/harness-agent-test-bench.component';
 export { HarnessAgenticRunPage } from './studio/harness-agentic-run.page';

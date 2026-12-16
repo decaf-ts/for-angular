@@ -1,0 +1,105 @@
+<section [class]="elementClass()" data-testid="studio-agents-page" [attr.aria-busy]="loading()">
+  <header [class]="theme.header">
+    <h1 [class]="theme.title">{{ 'harness.studio.title' | translate }}</h1>
+    <div [class]="theme.headerActions">
+      <a
+        [class]="theme.button + ' ' + theme.link"
+        routerLink="/studio/hierarchy"
+        data-testid="studio-hierarchy-link"
+      >
+        {{ 'harness.studio.hierarchy.list.title' | translate }}
+      </a>
+      <a [class]="theme.button + ' ' + theme.link" routerLink="/studio/team-run" data-testid="studio-team-run-link">
+        {{ 'harness.studio.agentic.title' | translate }}
+      </a>
+      <button type="button" [class]="theme.button" data-testid="studio-agent-new" (click)="createNew()">
+        {{ 'harness.studio.action.new' | translate }}
+      </button>
+    </div>
+  </header>
+
+  @if (error()) {
+    <p [class]="theme.alert" role="alert">{{ error() }}</p>
+  }
+  @if (message()) {
+    <p [class]="theme.status" role="status" data-testid="studio-agent-status">{{ message() }}</p>
+  }
+
+  <div [class]="theme.studio">
+    <aside [class]="theme.list" [attr.aria-label]="'harness.studio.list.label' | translate">
+      <div [class]="theme.listHead">
+        <span [class]="theme.listTitle">{{ 'harness.studio.list.label' | translate }}</span>
+      </div>
+      <input
+        [class]="theme.search"
+        type="search"
+        data-testid="studio-agent-search"
+        [attr.placeholder]="'harness.studio.list.filter' | translate"
+        [attr.aria-label]="'harness.studio.list.filter' | translate"
+        [value]="search()"
+        (input)="onSearch($event)"
+      />
+      <div [class]="theme.group">{{ 'harness.studio.list.agents' | translate }} · {{ filteredAgents().length }}</div>
+      @if (!filteredAgents().length) {
+        <p [class]="theme.empty" role="status">{{ 'harness.studio.list.empty' | translate }}</p>
+      }
+      <ul role="list" class="m-0 flex list-none flex-col gap-1 p-0">
+        @for (agent of filteredAgents(); track agent.id) {
+          <li data-testid="studio-agent-row">
+            <button
+              type="button"
+              [class]="agent.id === selected()?.id ? theme.cardActive : theme.card"
+              [attr.data-testid]="'studio-agent-' + agent.id"
+              [attr.aria-pressed]="agent.id === selected()?.id"
+              (click)="select(agent)"
+            >
+              <span [class]="theme.avatar" aria-hidden="true">{{ initials(agent.name) }}</span>
+              <span [class]="theme.cardBody">
+                <span [class]="theme.cardName">{{ agent.name }}</span>
+                @if (agent.description) {
+                  <span [class]="theme.cardRole">{{ agent.description }}</span>
+                }
+                <span [class]="theme.cardMeta">
+                  {{ (agent.model || '—') + ' · v' + (agent.publishedRevision ?? 0) }}
+                </span>
+              </span>
+              <span
+                [class]="!agent.publishedRevision ? theme.cardPublishDraft : theme.cardPublish"
+                [attr.data-testid]="'studio-agent-publish-state-' + agent.id"
+              >
+                @if (agent.publishedRevision) {
+                  v{{ agent.publishedRevision }}
+                } @else {
+                  {{ 'harness.studio.editor.draft' | translate }}
+                }
+              </span>
+            </button>
+          </li>
+        }
+      </ul>
+      <div [class]="theme.listFoot">{{ 'harness.studio.list.note' | translate }}</div>
+    </aside>
+
+    <div [class]="theme.editor">
+      <ngx-decaf-harness-agent-editor [agent]="selected()" (save)="save($event)" (publish)="publish()" />
+
+      @if (versions().length) {
+        <section [class]="theme.versions" data-testid="studio-agent-versions">
+          <h2 [class]="theme.subtitle">{{ 'harness.studio.versions.title' | translate }}</h2>
+          <ul role="list" class="m-0 flex list-none flex-col gap-1 p-0">
+            @for (version of versions(); track version.id) {
+              <li [class]="theme.version" [attr.data-testid]="'studio-agent-version-' + version.revision">
+                <span>v{{ version.revision }}</span>
+                <code>{{ version.contentHash.slice(0, 12) }}</code>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    </div>
+
+    <aside [class]="theme.bench">
+      <ngx-decaf-harness-agent-test-bench [agent]="selected()" />
+    </aside>
+  </div>
+</section>
