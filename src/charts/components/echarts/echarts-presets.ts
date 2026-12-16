@@ -118,9 +118,10 @@ function numericValues(data: readonly EChartPresetDatum[]): number[] {
 
 /**
  * @description Build the ECharts option for a preset input
- * @summary A raw `option` wins over the preset and reaches the engine sanitized; an unknown or
- * missing preset falls back to the `bar` shape. Non-object data entries are dropped, matching the
- * GenUI node contract.
+ * @summary A raw `option` wins over the preset and reaches the engine sanitized — a `null` option
+ * counts as supplied and sanitizes to the rich-text tooltip stub; an unknown or missing preset
+ * falls back to the `bar` shape. Non-object data entries are dropped, matching the GenUI node
+ * contract.
  * @param {EChartPresetInput} [input] Preset input.
  * @returns {Record<string, unknown>} An ECharts option.
  * @function
@@ -128,7 +129,7 @@ function numericValues(data: readonly EChartPresetDatum[]): number[] {
  */
 export function buildEChartPresetOption(input?: EChartPresetInput | null): Record<string, unknown> {
   const node = input ?? {};
-  if (node.option !== undefined && node.option !== null) return sanitizeEChartOption(node.option);
+  if (node.option !== undefined) return sanitizeEChartOption(node.option);
   const preset: EChartPreset = isEChartPreset(node.preset) ? node.preset : 'bar';
   const data = (node.data ?? []).filter(
     (datum): datum is EChartPresetDatum => datum !== null && typeof datum === 'object'

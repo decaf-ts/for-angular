@@ -253,6 +253,13 @@ describe('buildEChartPresetOption input precedence', () => {
     expect(option['xAxis']).toEqual({ data: ['Jan'] });
   });
 
+  it('treats a null option as a supplied option and sanitizes it', () => {
+    const option = buildEChartPresetOption({ preset: 'pie', data: DATA, option: null });
+
+    expect(option).toEqual(legacyBuildOption({ preset: 'pie', data: DATA, option: null }));
+    expect(option).toEqual({ tooltip: { renderMode: 'richText' } });
+  });
+
   it('falls back to the bar shape for an unknown or missing preset', () => {
     const bar = buildEChartPresetOption({ preset: 'bar', data: DATA });
 

@@ -24,7 +24,9 @@ const LOADED = new Map<GenuiEngine, Promise<unknown>>();
 
 /**
  * @description Loads heavy rendering engines on demand from the harness plugin
- * @summary Keeps Mermaid, ECharts, Three.js, and MapLibre out of this package.
+ * @summary Fetches each engine *asset* (Mermaid, ECharts, Three.js, MapLibre)
+ * as a script; the ECharts option layer itself comes from the `charts` entry,
+ * which imports the `echarts` package statically.
  * Each engine is fetched once from {@link GenuiConfig.assetBaseUrl} as a script,
  * the promise is cached, and the registered global is returned. Concurrent
  * callers share the same load.
@@ -39,8 +41,9 @@ const LOADED = new Map<GenuiEngine, Promise<unknown>>();
 export class GenuiAssetLoaderService {
   private readonly config = inject(GENUI_CONFIG);
 
-  // Heavy engines stay out of this package: they are fetched from the harness
-  // plugin's `GET /genui/assets/:file` route on first need and cached.
+  // Engine assets are fetched from the harness plugin's
+  // `GET /genui/assets/:file` route on first need and cached; the ECharts
+  // option layer is imported from the `charts` entry instead.
   /**
    * @description Load an engine and resolve with its global object
    * @summary Injects the engine script once, then resolves the global it
