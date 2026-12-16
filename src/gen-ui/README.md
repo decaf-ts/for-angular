@@ -122,6 +122,12 @@ entry: it only needs the library's global theme (`assets/theme/variables.scss`, 
 each chain; to change a `--decaf-*` value in dark, target the component host, e.g.
 `.dcf-palette-dark ngx-decaf-genui-schedule { --decaf-surface-color: ... }`.
 
+The `scene3d` and `svg` renderers follow the same contract: `GenuiScene3dComponent`
+(`components/genui-scene3d/`) and `GenuiSvgComponent` (`components/genui-svg/`) take their class
+hooks from their folder `theme.ts`, keep their stylesheets layout-only, compile the same
+`_genui-palette.scss` dark mixin, and toggle `dcf-palette-dark` from the media service through
+`@Dynamic()`/`IDecafComponent`.
+
 ## Freeform `visual` renderer (P1-1 / D1)
 
 A `visual` node carries a self-contained HTML fragment (`html`, optional
@@ -157,8 +163,11 @@ tests. Security review of this boundary is a merge gate.
 ## Security boundaries (SAA-2026)
 
 - SVG sinks use the allowlist sanitizer in `sanitize.ts` (A-1), never a regex
-  blocklist. Mermaid keeps `securityLevel: "strict"`, the diagram-kind
-  allowlist, and `suppressErrorRendering`.
+  blocklist; the `svg` kind is rendered by `GenuiSvgComponent`
+  (`components/genui-svg/`), whose `DomSanitizer` bypass runs only on the
+  non-empty allowlist output and never on rejected markup. Mermaid keeps
+  `securityLevel: "strict"`, the diagram-kind allowlist, and
+  `suppressErrorRendering`.
 - `safeHref` allows `https`/`mailto`; `safeMediaSrc` allows `http(s)` and
   relative URLs and rejects control characters.
 - ECharts options are sanitized and force `tooltip.renderMode: "richText"`.
@@ -199,6 +208,15 @@ root check. The `plot` kind is rendered by `GenuiPlotComponent` (`components/gen
 also exported with `@Dynamic()`, the `IDecafComponent` surface and its folder `theme.ts`; it
 samples expressions offline with no engine and paints its series through the palette token
 chain.
+
+The `scene3d` kind is rendered by `GenuiScene3dComponent` (`components/genui-scene3d/`),
+exported from the entry point with `@Dynamic()`, the `IDecafComponent` surface, its folder
+`theme.ts` and its own story set under `src/stories/gen-ui/`. It loads the `three` engine
+lazily, caps meshes at `GENUI_LIMITS.maxMeshes`, renders one frame and disposes the renderer on
+destroy; failures render a localized `scene3d.failed` message. The `svg` kind is rendered by
+`GenuiSvgComponent` (`components/genui-svg/`), also exported with `@Dynamic()`, the
+`IDecafComponent` surface and its folder `theme.ts`; it renders inline with no engine through
+the `sanitizeSvg` allowlist.
 
 ## i18n
 
