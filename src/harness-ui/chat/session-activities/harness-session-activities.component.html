@@ -1,0 +1,79 @@
+@let list = views();
+@if (list.length > 0) {
+  <section
+    [class]="elementClass()"
+    data-testid="session-activities"
+    [attr.aria-label]="'harness.sessionPanel.activities' | translateFallback: 'Activities'"
+  >
+    <header [class]="theme.header">
+      <button
+        type="button"
+        [class]="theme.toggle"
+        data-testid="session-activities-toggle"
+        [attr.aria-expanded]="open()"
+        (click)="toggle()"
+      >
+        <span [class]="theme.chevron" aria-hidden="true">{{ open() ? '▾' : '▸' }}</span>
+        <span>
+          {{ 'harness.sessionPanel.activities' | translateFallback: 'Activities' }}
+        </span>
+        @if (hasCount()) {
+          <span [class]="theme.total" data-testid="session-activities-count" role="status">
+            {{ totalCount() }}
+          </span>
+        }
+      </button>
+    </header>
+
+    @if (open()) {
+      <div [class]="theme.sections">
+        @for (section of list; track section.key) {
+          <section
+            [class]="theme.section"
+            [attr.data-testid]="'session-activity-' + section.key"
+            [attr.data-section-id]="section.id"
+          >
+            <header [class]="theme.sectionHeader">
+              <h3 [class]="theme.sectionTitle">
+                {{ section.label | translateFallback: section.label }}
+              </h3>
+              @if (!section.uncounted) {
+                <span
+                  [class]="theme.count"
+                  [attr.data-testid]="'session-activity-count-' + section.key"
+                  aria-live="polite"
+                >
+                  {{ section.count }}
+                </span>
+              }
+            </header>
+            <ul [class]="theme.items" role="list">
+              @for (item of section.items; track item.id) {
+                <li
+                  [class]="theme.item"
+                  [attr.data-testid]="'session-activity-item-' + section.key + '-' + item.id"
+                  [attr.data-status]="item.status"
+                  [attr.title]="item.detail ?? item.text"
+                >
+                  <span [class]="theme.dot[item.status]" [attr.data-status]="item.status" aria-hidden="true"></span>
+                  <span [class]="theme.text">
+                    <span [class]="theme.itemText">{{ item.text }}</span>
+                    @if (item.detail) {
+                      <span [class]="theme.itemDetail">{{ item.detail }}</span>
+                    }
+                  </span>
+                  @if (timeLabel(item); as label) {
+                    <span [class]="theme.time">{{ label }}</span>
+                  }
+                  <span [class]="theme.status" [attr.data-status]="item.status">
+                    {{ statusLabelKey(item.status) | translateFallback: statusLabelFallback(item.status) }}
+                  </span>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+      </div>
+    }
+  </section>
+}
