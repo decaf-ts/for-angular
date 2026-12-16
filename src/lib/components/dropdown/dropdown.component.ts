@@ -25,7 +25,7 @@ export class DcfDropdownComponent extends DcfBaseDirective {
   private readonly hostElement = inject(ElementRef<HTMLElement>);
   private readonly renderInjector = inject(Injector);
   override baseClassName = input<string>(
-    'absolute z-40 right-0 mt-2 rounded-xl border border-gray-200 bg-white shadow-theme-lg overflow-hidden dark:border-gray-700 dark:bg-gray-800'
+    'absolute z-40 right-0 mt-2 rounded-xl border border-gray-200 bg-white shadow-lg overflow-hidden dark:border-gray-700 dark:bg-gray-800'
   );
   isOpen = input(false);
   ariaLabel = input<string | undefined>(undefined);
