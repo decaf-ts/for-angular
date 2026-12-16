@@ -21,6 +21,7 @@ describe('genui-scene3d.stories — Storybook contract', () => {
     expect(ErrorStory).toBeDefined();
     expect(Dispose).toBeDefined();
     expect(DarkMode).toBeDefined();
+    expect(typeof (Default as any).play).toBe('function');
   });
 
   it('wires the default scene node args', () => {

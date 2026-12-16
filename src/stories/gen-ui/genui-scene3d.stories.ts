@@ -179,7 +179,15 @@ const meta: Meta<GenuiScene3dComponent> = {
 export default meta;
 type Story = StoryObj<GenuiScene3dComponent>;
 
-export const Default: Story = {};
+export const Default: Story = {
+  play: async ({ canvasElement }) => {
+    await waitFor(() => {
+      const caption = canvasElement.querySelector('.genui-scene__title') as HTMLElement | null;
+      expect(caption?.textContent).toContain('Primitive showcase');
+      expect(canvasElement.querySelector('.genui-scene canvas')).not.toBeNull();
+    });
+  },
+};
 
 export const MinimalScene: Story = {
   name: 'Minimal scene',

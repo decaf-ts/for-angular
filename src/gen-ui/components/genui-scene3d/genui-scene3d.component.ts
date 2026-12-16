@@ -1,8 +1,24 @@
-import { Component, ElementRef, OnDestroy, effect, inject, input, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  OnDestroy,
+  computed,
+  effect,
+  inject,
+  input,
+  model,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
+import { AngularEngineKeys, Dynamic, NgxMediaService, generateRandomValue } from '@decaf-ts/for-angular';
+import type { IDecafComponent } from '@decaf-ts/for-angular';
 import { GenuiAssetLoaderService } from '../../genui-asset-loader.service';
 import { GenuiI18nService } from '../../i18n/genui-i18n';
 import { GENUI_LIMITS } from '../../limits';
 import type { GenuiMesh, GenuiNode } from '../../types';
+import type { IGenuiScene3dTheme } from './theme';
+import { genuiScene3dTheme } from './theme';
 
 interface ThreeApi {
   Scene: new () => {
@@ -51,47 +67,59 @@ interface ThreeApi {
  * @summary Builds meshes, lights, and a camera from the node definition, capped
  * by {@link GENUI_LIMITS.maxMeshes}, renders one frame, and disposes the
  * renderer on destroy. Failures render a localized message.
+ *
+ * The component renders through an external template and stylesheet, takes its
+ * class hooks from {@link genuiScene3dTheme}, implements {@link IDecafComponent},
+ * carries `@Dynamic()` so the engine registry can render it by tag, and follows
+ * the media service's dark palette through
+ * {@link AngularEngineKeys.DARK_PALETTE_CLASS}. The stylesheet compiles the
+ * `_genui-palette.scss` dark mixin, so the published package carries the dark
+ * `--decaf-*` vocabulary with no extra consumer `styles` entry. The numeric
+ * Three colors (`0xffffff` lights, `0x6c8cff` material) are engine data, not CSS
+ * literals.
  * @class GenuiScene3dComponent
+ * @example
+ * ```html
+ * <ngx-decaf-genui-scene3d [node]="node" />
+ * ```
  */
+@Dynamic()
 @Component({
   selector: 'ngx-decaf-genui-scene3d',
-  template: `
-    @if (failed()) {
-      <p class="genui-empty">{{ failureText }}</p>
-    } @else {
-      @if (title()) {
-        <figcaption class="genui-scene__title">{{ title() }}</figcaption>
-      }
-      <div #host class="genui-scene" role="img" [attr.aria-label]="title() ?? '3D scene'"></div>
-    }
-  `,
-  styles: [
-    `
-      .genui-scene {
-        width: 100%;
-        height: 280px;
-      }
-      .genui-scene canvas {
-        width: 100%;
-        height: 100%;
-        display: block;
-      }
-    `,
-  ],
+  templateUrl: './genui-scene3d.component.html',
+  styleUrl: './genui-scene3d.component.scss',
   standalone: true,
 })
-export class GenuiScene3dComponent implements OnDestroy {
+export class GenuiScene3dComponent implements IDecafComponent, OnDestroy {
+  /** Theme slots (published class hooks) of the 3D scene renderer. */
+  protected readonly theme: IGenuiScene3dTheme = genuiScene3dTheme;
   private readonly assets = inject(GenuiAssetLoaderService);
   private readonly i18n = inject(GenuiI18nService);
+  private readonly mediaService = inject(NgxMediaService);
+  private readonly hostElement = inject<ElementRef<HTMLElement>>(ElementRef);
 
   /** @description Scene node with meshes and lighting. */
   readonly node = input.required<GenuiNode>();
+  /** Caller-provided classes joined to the root slot. */
+  readonly className = input('');
+  /** Unique component instance id. */
+  readonly uid = input(`dcf-genui-scene3d-${generateRandomValue()}`);
+  /** Application locale. */
+  readonly locale = model('');
+  /** Whether the component is refreshing. */
+  readonly refreshing = model(false);
+  /** Whether the component follows the media service's dark palette. */
+  readonly enableDarkMode = input(true);
+
   /** @description Host element that receives the canvas. */
   readonly host = viewChild<ElementRef<HTMLDivElement>>('host');
   /** @description Whether the last render attempt failed. */
   readonly failed = signal(false);
   /** @description Localized failure message. */
   readonly failureText = this.i18n.t('scene3d.failed');
+
+  /** Root theme classes joined with caller classes. */
+  readonly elementClass = computed(() => `${this.theme.root} ${this.className()}`.trim());
 
   private renderer: { dispose(): void } | null = null;
 
@@ -103,6 +131,12 @@ export class GenuiScene3dComponent implements OnDestroy {
       const node = this.node();
       if (element === undefined) return;
       void this.render(element, node);
+    });
+
+    effect(() => {
+      const enabled = this.enableDarkMode();
+      const isDark = enabled && this.mediaService.isDarkModeSignal();
+      untracked(() => this.mediaService.toggleClass(this.hostElement, AngularEngineKeys.DARK_PALETTE_CLASS, isDark));
     });
   }
 
