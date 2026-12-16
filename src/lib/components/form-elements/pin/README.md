@@ -86,6 +86,7 @@ const code = await presentModalPin({ length: 4, mustConfirmCode: false }, true, 
   `src/lib/i18n/data/en.json` and `pt.json`.
 
 ## Gotchas (do not regress)
+- **Never plain `[hidden]` on this host**: a plain `[hidden]="cond"` binding is swallowed by the inherited form-field `hidden` model input (`src/lib/directives/form-field/form-field.directive.ts:366`), so it never reaches the DOM `hidden` attribute and the host stays visible. Hide the host with `[attr.hidden]="cond ? '' : null"`. Plain `[hidden]` on native elements (e.g. a `<div>`) is unaffected. (TICKET-15-12-2026-04)
 
 1. **Read-only rendering must stay masked** when `isCodeHidden` is true (spec: "renders a masked
    value (never plain) in read-only mode"). Showing the stored pin is a security regression.

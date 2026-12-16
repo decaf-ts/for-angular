@@ -49,6 +49,7 @@ need no global stylesheet or CSS variable setup. See [`../README.md`](../README.
   `virtual-keyboard-toggle` parts. MathLive exposes no input for swapping those icons.
 
 ## Gotchas (do not regress)
+- **Never plain `[hidden]` on this host**: a plain `[hidden]="cond"` binding is swallowed by the inherited form-field `hidden` model input (`src/lib/directives/form-field/form-field.directive.ts:366`), so it never reaches the DOM `hidden` attribute and the host stays visible. Hide the host with `[attr.hidden]="cond ? '' : null"`. Plain `[hidden]` on native elements (e.g. a `<div>`) is unaffected. (TICKET-15-12-2026-04)
 
 1. **Do not type the field against `import('mathlive')` types** — the structural
    `IMathfieldElementLike` interface keeps MathLive types out of the public API.

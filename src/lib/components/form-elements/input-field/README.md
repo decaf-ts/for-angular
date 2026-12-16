@@ -97,6 +97,7 @@ This is the workhorse input the CRUD field adapter dispatches to for the default
   form directive fires the reactive-forms warning); real controls stay caller-owned.
 
 ## Gotchas (do not regress)
+- **Never plain `[hidden]` on this host**: a plain `[hidden]="cond"` binding is swallowed by the inherited form-field `hidden` model input (`src/lib/directives/form-field/form-field.directive.ts:366`), so it never reaches the DOM `hidden` attribute and the host stays visible. Hide the host with `[attr.hidden]="cond ? '' : null"`. Plain `[hidden]` on native elements (e.g. a `<div>`) is unaffected. (TICKET-15-12-2026-04)
 
 1. **Event details carry the raw string even for `type="number"`** — consumers
    converting again would double-coerce; the `value` signal is the numeric side.

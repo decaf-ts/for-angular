@@ -49,6 +49,10 @@ wrapper. Default cron (`defaultCron`, `'0 9 * * *'`) applies only to required fi
   `component.cron_selector.*` keys); the field error renders via
   `ngx-decaf-field-error` only outside read-only operations.
 
+## Gotchas (do not regress)
+
+- **Never plain `[hidden]` on this host**: a plain `[hidden]="cond"` binding is swallowed by the inherited form-field `hidden` model input (`src/lib/directives/form-field/form-field.directive.ts:366`), so it never reaches the DOM `hidden` attribute and the host stays visible. Hide the host with `[attr.hidden]="cond ? '' : null"`. Plain `[hidden]` on native elements (e.g. a `<div>`) is unaffected. (TICKET-15-12-2026-04)
+
 ## Testing
 
 Spec: `cron-selector-field.component.spec.ts` — engine registration, collapsed/expanded

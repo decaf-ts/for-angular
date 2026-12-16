@@ -75,6 +75,7 @@ yes/no (or enabled/disabled) badge. Registered for dynamic rendering via `@Dynam
   options-group mode and defaults to `false` (vertical list).
 
 ## Gotchas (do not regress)
+- **Never plain `[hidden]` on this host**: a plain `[hidden]="cond"` binding is swallowed by the inherited form-field `hidden` model input (`src/lib/directives/form-field/form-field.directive.ts:366`), so it never reaches the DOM `hidden` attribute and the host stays visible. Hide the host with `[attr.hidden]="cond ? '' : null"`. Plain `[hidden]` on native elements (e.g. a `<div>`) is unaffected. (TICKET-15-12-2026-04)
 
 1. **The checked-from-value effect is upstream parity** — removing it breaks
    UPDATE/READ reflection of saved values (spec: "derives checked from the bound

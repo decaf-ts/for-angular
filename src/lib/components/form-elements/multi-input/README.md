@@ -30,6 +30,7 @@ keyboard reorder, `maxItems` cap, read-only branch) and a flat array value contr
 | `changeEvent`                                                                                                                                                                        | output                                 | —           | `{ value: payloadArray }` on add / remove / reorder / row blur                                                                   |
 
 ## Value contract (do not regress)
+- **Never plain `[hidden]` on this host**: a plain `[hidden]="cond"` binding is swallowed by the inherited form-field `hidden` model input (`src/lib/directives/form-field/form-field.directive.ts:366`), so it never reaches the DOM `hidden` attribute and the host stays visible. Hide the host with `[attr.hidden]="cond ? '' : null"`. Plain `[hidden]` on native elements (e.g. a `<div>`) is unaffected. (TICKET-15-12-2026-04)
 
 - The inherited `value` model carries ONLY the clean payload: blank rows filtered out,
   numbers parsed when `type` is `number`. It is written on every keystroke and on every
