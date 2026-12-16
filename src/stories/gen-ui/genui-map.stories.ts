@@ -30,7 +30,11 @@ const MAPLIBRE_ENGINE = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js
 const MAPLIBRE_CSS = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css';
 const MAPLIBRE_STYLE = 'https://demotiles.maplibre.org/style.json';
 
-/** Load MapLibre's control stylesheet once, only where a browser document exists. */
+/**
+ * Load MapLibre's control stylesheet once, only where a browser document exists.
+ * Called from the live stories only: the schematic fallback must issue no
+ * external request, module scope included.
+ */
 function loadMapLibreCss(): void {
   if (typeof document === 'undefined' || document.getElementById('genui-maplibre-css') !== null) return;
   const link = document.createElement('link');
@@ -39,7 +43,6 @@ function loadMapLibreCss(): void {
   link.href = MAPLIBRE_CSS;
   document.head.appendChild(link);
 }
-loadMapLibreCss();
 
 const map: GenuiNode = {
   type: 'map',
@@ -92,6 +95,7 @@ type Story = StoryObj<GenuiMapComponent>;
 
 export const Default: Story = {
   play: async ({ canvasElement }) => {
+    loadMapLibreCss();
     await waitFor(
       () => expect(canvasElement.querySelectorAll('.genui-map__marker-pin')).toHaveLength(3),
       { timeout: 20000 }
@@ -140,11 +144,14 @@ export const DarkMode: Story = {
       return Story();
     },
   ],
-  render: (args) => ({
-    ...darkModeTemplate(
-      '<ngx-decaf-genui-map [node]="node" [state]="state" [engineUrl]="engineUrl" [styleUrl]="styleUrl"></ngx-decaf-genui-map>',
-      'Gen UI Map Theme Colors'
-    ),
-    props: { ...args },
-  }),
+  render: (args) => {
+    loadMapLibreCss();
+    return {
+      ...darkModeTemplate(
+        '<ngx-decaf-genui-map [node]="node" [state]="state" [engineUrl]="engineUrl" [styleUrl]="styleUrl"></ngx-decaf-genui-map>',
+        'Gen UI Map Theme Colors'
+      ),
+      props: { ...args },
+    };
+  },
 };

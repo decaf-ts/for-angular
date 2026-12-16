@@ -37,6 +37,9 @@ describe('genui-map.stories — Storybook contract', () => {
     expect(argsOf(SchematicFallback).engineUrl).toBe('');
     expect(argsOf(SchematicFallback).styleUrl).toBe('');
     expect(typeof (SchematicFallback as any).play).toBe('function');
+    // Importing the module must not request MapLibre's stylesheet: only the live
+    // stories load it, so the fallback issues zero external requests.
+    expect(document.getElementById('genui-maplibre-css')).toBeNull();
   });
 
   it('wires the per-story state and empty node', () => {
