@@ -59,7 +59,7 @@ in this run.
   `rtk proxy npm run lint`; `npx tsc -p tsconfig.spec.json --noEmit`;
   `npx tsc -p tsconfig.lib.json --noEmit --sourceMap`;
   `node workdocs/ai/specs/features/entry-component-contract-port-harness-ui/check-harness-contract.mjs [--contract]`;
-  `node workdocs/ai/specs/features/entry-component-contract-port/check-roadmap.mjs`.
+  `node workdocs/ai/specs/features/entry-component-contract-port-program/check-roadmap.mjs`.
   Not yours: the full suite, `npm run build:lib`, `storybook:build`, Playwright e2e, and a second
   dev server (the app server is only `npm start` on port 8110, reused when it answers).
 

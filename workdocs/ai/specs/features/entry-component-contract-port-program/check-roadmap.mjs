@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * @module workdocs/ai/specs/features/entry-component-contract-port/check-roadmap
+ * @module workdocs/ai/specs/features/entry-component-contract-port-program/check-roadmap
  * @description Mechanical gate for the entry-component port roadmap and its two assigned
  * components. Run from the repository root.
  * @summary Default mode validates the roadmap against `evidence/inventory.tsv`, checks ordering
@@ -12,7 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const ROOT = process.cwd();
-const SPEC = 'workdocs/ai/specs/features/entry-component-contract-port';
+const SPEC = 'workdocs/ai/specs/features/entry-component-contract-port-program';
 const CHOSEN = [
   {
     index: 1,
@@ -42,7 +42,9 @@ const exists = (p) => fs.existsSync(path.join(ROOT, p));
 function parseRoadmap() {
   const rows = [];
   for (const line of read(`${SPEC}/roadmap.md`).split('\n')) {
-    const m = /^\|\s*(\d+)\s*\|([^|]*)\|([^|]*)\|([^|]*)\|([^|]*)\|([^|]*)\|([^|]*)\|(.*)\|$/.exec(line);
+    const m = /^\|\s*(\d+)\s*\|([^|]*)\|([^|]*)\|([^|]*)\|([^|]*)\|([^|]*)\|([^|]*)\|(.*)\|$/.exec(
+      line
+    );
     if (!m) continue;
     rows.push({
       index: Number(m[1]),
@@ -71,7 +73,12 @@ function parseInventory() {
 
 function ownText(row) {
   const base = row.path.replace(/\.component\.ts$/, '');
-  return [row.path, `${base}.component.html`, `${base}.component.scss`, path.join(path.dirname(row.path), 'theme.ts')]
+  return [
+    row.path,
+    `${base}.component.html`,
+    `${base}.component.scss`,
+    path.join(path.dirname(row.path), 'theme.ts'),
+  ]
     .filter((p) => exists(p))
     .map((p) => read(p))
     .join('\n');
@@ -81,7 +88,8 @@ function findStory(row) {
   const dir = 'src/stories';
   const stack = [dir];
   const matches = [];
-  const dark = (text) => /name:\s*['"](Dark mode|Dark Mode|Dark)['"]/.test(text) || text.includes('DarkMode');
+  const dark = (text) =>
+    /name:\s*['"](Dark mode|Dark Mode|Dark)['"]/.test(text) || text.includes('DarkMode');
   while (stack.length) {
     const current = stack.pop();
     for (const name of fs.readdirSync(path.join(ROOT, current))) {
@@ -108,12 +116,19 @@ function checkPorted(row) {
   for (const p of required) if (!exists(p)) fail(`ported row ${row.idx} (${row.tag}) lacks ${p}`);
   const folderReadme = path.join(path.dirname(row.path), 'README.md');
   const entryReadme = path.join(row.path.split('/').slice(0, 2).join('/'), 'README.md');
-  const readmeText = exists(folderReadme) ? read(folderReadme) : exists(entryReadme) ? read(entryReadme) : '';
+  const readmeText = exists(folderReadme)
+    ? read(folderReadme)
+    : exists(entryReadme)
+      ? read(entryReadme)
+      : '';
   if (!readmeText || !(readmeText.includes(row.cls) || readmeText.includes(row.tag)))
     fail(`ported row ${row.idx} (${row.tag}) has no README documenting it`);
   const story = findStory(row);
   if (!story) fail(`ported row ${row.idx} (${row.tag}) has no story`);
-  else if (!/name:\s*['"](Dark mode|Dark Mode|Dark)['"]/.test(story.text) && !story.text.includes('DarkMode'))
+  else if (
+    !/name:\s*['"](Dark mode|Dark Mode|Dark)['"]/.test(story.text) &&
+    !story.text.includes('DarkMode')
+  )
     fail(`ported row ${row.idx} (${row.tag}) story has no dark-mode entry`);
   const text = ownText(row);
   if (!text.includes('@Dynamic')) fail(`ported row ${row.idx} (${row.tag}) lacks @Dynamic()`);
@@ -125,23 +140,34 @@ function checkPorted(row) {
   const hexes = [...text.matchAll(/#[0-9a-fA-F]{3,8}\b/g)]
     .map((m) => m[0])
     .filter((h) => !['#fff', '#ffffff', '#000', '#000000'].includes(h.toLowerCase()));
-  if (hexes.length) fail(`ported row ${row.idx} (${row.tag}) carries off-palette hex ${[...new Set(hexes)].join(',')}`);
+  if (hexes.length)
+    fail(
+      `ported row ${row.idx} (${row.tag}) carries off-palette hex ${[...new Set(hexes)].join(',')}`
+    );
 }
 
 function checkChosenContract() {
   for (const chosen of CHOSEN) {
     const file = `${chosen.folder}/${chosen.base}.component.ts`;
-    if (exists(chosen.old)) fail(`contract: ${chosen.tag} still sits at the flat path ${chosen.old}`);
+    if (exists(chosen.old))
+      fail(`contract: ${chosen.tag} still sits at the flat path ${chosen.old}`);
     if (!exists(file)) {
       fail(`contract: ${chosen.tag} lacks ${file}`);
       continue;
     }
     const base = file.replace(/\.component\.ts$/, '');
-    for (const p of [`${base}.component.html`, `${base}.component.scss`, path.join(chosen.folder, 'theme.ts'), `${base}.component.spec.ts`, path.join(chosen.folder, 'README.md')])
+    for (const p of [
+      `${base}.component.html`,
+      `${base}.component.scss`,
+      path.join(chosen.folder, 'theme.ts'),
+      `${base}.component.spec.ts`,
+      path.join(chosen.folder, 'README.md'),
+    ])
       if (!exists(p)) fail(`contract: ${chosen.tag} lacks ${p}`);
     if (exists(path.join(chosen.folder, 'README.md'))) {
       const readme = read(path.join(chosen.folder, 'README.md'));
-      if (!/Consumer API/i.test(readme)) fail(`contract: ${chosen.tag} README has no Consumer API section`);
+      if (!/Consumer API/i.test(readme))
+        fail(`contract: ${chosen.tag} README has no Consumer API section`);
       if (!/Gotchas/i.test(readme)) fail(`contract: ${chosen.tag} README has no Gotchas section`);
     }
     const text = read(file);
@@ -155,22 +181,32 @@ function checkChosenContract() {
       fail(`contract: ${chosen.tag} imports src/lib relatively`);
     const story = findStory({ cls: chosen.cls, tag: chosen.tag });
     if (!story) fail(`contract: ${chosen.tag} has no story`);
-    else if (!/name:\s*['"](Dark mode|Dark Mode|Dark)['"]/.test(story.text) && !story.text.includes('DarkMode'))
+    else if (
+      !/name:\s*['"](Dark mode|Dark Mode|Dark)['"]/.test(story.text) &&
+      !story.text.includes('DarkMode')
+    )
       fail(`contract: ${chosen.tag} story has no dark-mode entry`);
     const own = [text];
-    for (const p of [`${base}.component.html`, `${base}.component.scss`, path.join(chosen.folder, 'theme.ts')])
+    for (const p of [
+      `${base}.component.html`,
+      `${base}.component.scss`,
+      path.join(chosen.folder, 'theme.ts'),
+    ])
       if (exists(p)) own.push(read(p));
     const hexes = [...own.join('\n').matchAll(/#[0-9a-fA-F]{3,8}\b/g)]
       .map((m) => m[0])
       .filter((h) => !['#fff', '#ffffff', '#000', '#000000'].includes(h.toLowerCase()));
-    if (hexes.length) fail(`contract: ${chosen.tag} carries off-palette hex ${[...new Set(hexes)].join(',')}`);
+    if (hexes.length)
+      fail(`contract: ${chosen.tag} carries off-palette hex ${[...new Set(hexes)].join(',')}`);
   }
   const entryReadme = 'src/harness-ui/README.md';
   if (!exists(entryReadme)) fail(`contract: ${entryReadme} is missing`);
   else {
     const text = read(entryReadme);
     if (!text.includes('theme.ts') || !/inline/i.test(text))
-      fail(`contract: ${entryReadme} does not state the theme.ts conversion and the remaining inline-style parity`);
+      fail(
+        `contract: ${entryReadme} does not state the theme.ts conversion and the remaining inline-style parity`
+      );
   }
 }
 
@@ -181,15 +217,20 @@ function main() {
   if (inventory.length !== 173) fail(`inventory has ${inventory.length} rows, expected 173`);
   roadmap.forEach((row, i) => {
     if (row.index !== i + 1) fail(`roadmap row ${i + 1} has index ${row.index}`);
-    if (!STATUS.test(row.status)) fail(`roadmap row ${row.index} has invalid status '${row.status}'`);
+    if (!STATUS.test(row.status))
+      fail(`roadmap row ${row.index} has invalid status '${row.status}'`);
     if (!DATE.test(row.added)) fail(`roadmap row ${row.index} has no ISO addition date`);
-    if (i && roadmap[i - 1].added < row.added) fail(`roadmap row ${row.index} is newer than the row above it`);
+    if (i && roadmap[i - 1].added < row.added)
+      fail(`roadmap row ${row.index} is newer than the row above it`);
     const inv = inventory.find((r) => Number(r.idx) === row.index);
     if (!inv) fail(`roadmap row ${row.index} has no inventory row`);
     else {
-      if (inv.tag !== row.tag) fail(`roadmap row ${row.index} tag ${row.tag} != inventory ${inv.tag}`);
-      if (inv.status !== row.status) fail(`roadmap row ${row.index} status ${row.status} != inventory ${inv.status}`);
-      if (inv.cls !== row.cls) fail(`roadmap row ${row.index} class ${row.cls} != inventory ${inv.cls}`);
+      if (inv.tag !== row.tag)
+        fail(`roadmap row ${row.index} tag ${row.tag} != inventory ${inv.tag}`);
+      if (inv.status !== row.status)
+        fail(`roadmap row ${row.index} status ${row.status} != inventory ${inv.status}`);
+      if (inv.cls !== row.cls)
+        fail(`roadmap row ${row.index} class ${row.cls} != inventory ${inv.cls}`);
       if (row.status === 'ported') checkPorted(inv);
     }
   });
@@ -197,7 +238,8 @@ function main() {
     const row = roadmap.find((r) => r.index === chosen.index);
     if (!row) fail(`roadmap has no row ${chosen.index}`);
     else {
-      if (row.tag !== chosen.tag) fail(`roadmap row ${chosen.index} is ${row.tag}, expected ${chosen.tag}`);
+      if (row.tag !== chosen.tag)
+        fail(`roadmap row ${chosen.index} is ${row.tag}, expected ${chosen.tag}`);
       if (row.status !== 'in spec entry-component-contract-port' && !row.status.startsWith('done '))
         fail(`roadmap row ${chosen.index} status is '${row.status}'`);
     }
@@ -209,7 +251,9 @@ function main() {
     process.exit(1);
   }
   const ported = roadmap.filter((r) => r.status === 'ported').length;
-  console.log(`check-roadmap: 173 rows, ${ported} ported, ${173 - ported} pending${process.argv.includes('--contract') ? ', contract green' : ''}`);
+  console.log(
+    `check-roadmap: 173 rows, ${ported} ported, ${173 - ported} pending${process.argv.includes('--contract') ? ', contract green' : ''}`
+  );
 }
 
 main();

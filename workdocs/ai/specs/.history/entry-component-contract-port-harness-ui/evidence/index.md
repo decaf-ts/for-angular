@@ -39,7 +39,7 @@ entregar essa vc manda escrever a dela".
 
 | Gate | Command | Result |
 | --- | --- | --- |
-| Parent roadmap | `node workdocs/ai/specs/features/entry-component-contract-port/check-roadmap.mjs` | `check-roadmap: 173 rows, 48 ported, 125 pending`, exit 0 |
+| Parent roadmap | `node workdocs/ai/specs/features/entry-component-contract-port-program/check-roadmap.mjs` | `check-roadmap: 173 rows, 48 ported, 125 pending`, exit 0 |
 | New spec state | `node workdocs/ai/specs/features/entry-component-contract-port-harness-ui/check-harness-contract.mjs` | `check-harness-contract: row 3 assigned to this spec`, exit 0 |
 | New spec contract | `node workdocs/ai/specs/features/entry-component-contract-port-harness-ui/check-harness-contract.mjs --contract` | expected RED before the implementation - 8 errors: missing `.html`, `.scss`, `theme.ts`, `README.md`; inline template/styles; no `@Dynamic()`; no `IDecafComponent`; off-palette hex `#d0d7de,#57606a,#0969da,#eaeef2,#24292f,#8c959f,#bf8700,#1a7f37,#cf222e` |
 
@@ -94,4 +94,4 @@ it proves; the shots were taken on the Storybook dev server already running in t
 - Spec typecheck: `npx tsc -p tsconfig.spec.json --noEmit` → exit 0, no output.
 - Lib typecheck: `npx tsc -p tsconfig.lib.json --noEmit --sourceMap` → exit 0, no output.
 - Contract gate: `node workdocs/ai/specs/features/entry-component-contract-port-harness-ui/check-harness-contract.mjs` → `check-harness-contract: row 3 assigned to this spec`, exit 0; with `--contract` → `check-harness-contract: row 3 assigned to this spec, contract green`, exit 0 (the 8 expected planning-time gaps are closed).
-- Parent roadmap gate: `node workdocs/ai/specs/features/entry-component-contract-port/check-roadmap.mjs` → `check-roadmap: 173 rows, 48 ported, 125 pending`, exit 0.
+- Parent roadmap gate: `node workdocs/ai/specs/features/entry-component-contract-port-program/check-roadmap.mjs` → `check-roadmap: 173 rows, 48 ported, 125 pending`, exit 0.

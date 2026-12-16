@@ -12,7 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const ROOT = process.cwd();
-const PARENT = 'workdocs/ai/specs/features/entry-component-contract-port';
+const PARENT = 'workdocs/ai/specs/features/entry-component-contract-port-program';
 const ROW = 3;
 const STATUS = 'in spec entry-component-contract-port-harness-ui';
 const CHOSEN = {
@@ -50,7 +50,9 @@ const exists = (p) => fs.existsSync(path.join(ROOT, p));
 
 function parseRoadmapRow(index) {
   for (const line of read(`${PARENT}/roadmap.md`).split('\n')) {
-    const m = /^\|\s*(\d+)\s*\|([^|]*)\|([^|]*)\|([^|]*)\|([^|]*)\|([^|]*)\|([^|]*)\|(.*)\|$/.exec(line);
+    const m = /^\|\s*(\d+)\s*\|([^|]*)\|([^|]*)\|([^|]*)\|([^|]*)\|([^|]*)\|([^|]*)\|(.*)\|$/.exec(
+      line
+    );
     if (!m || Number(m[1]) !== index) continue;
     return {
       entry: m[2].trim(),
@@ -101,9 +103,12 @@ function checkRoadmapState() {
   if (!roadmap) {
     fail(`roadmap has no row ${ROW}`);
   } else {
-    if (roadmap.cls !== CHOSEN.cls) fail(`roadmap row ${ROW} is ${roadmap.cls}, expected ${CHOSEN.cls}`);
-    if (roadmap.tag !== CHOSEN.tag) fail(`roadmap row ${ROW} is ${roadmap.tag}, expected ${CHOSEN.tag}`);
-    if (roadmap.status !== STATUS) fail(`roadmap row ${ROW} status is '${roadmap.status}', expected '${STATUS}'`);
+    if (roadmap.cls !== CHOSEN.cls)
+      fail(`roadmap row ${ROW} is ${roadmap.cls}, expected ${CHOSEN.cls}`);
+    if (roadmap.tag !== CHOSEN.tag)
+      fail(`roadmap row ${ROW} is ${roadmap.tag}, expected ${CHOSEN.tag}`);
+    if (roadmap.status !== STATUS)
+      fail(`roadmap row ${ROW} status is '${roadmap.status}', expected '${STATUS}'`);
     if (roadmap.spec !== 'entry-component-contract-port-harness-ui')
       fail(`roadmap row ${ROW} spec is '${roadmap.spec}', expected this spec`);
   }
@@ -111,9 +116,12 @@ function checkRoadmapState() {
   if (!inventory) {
     fail(`inventory has no row ${ROW}`);
   } else {
-    if (inventory.status !== STATUS) fail(`inventory row ${ROW} status is '${inventory.status}', expected '${STATUS}'`);
-    if (inventory.tag !== CHOSEN.tag) fail(`inventory row ${ROW} tag is '${inventory.tag}', expected ${CHOSEN.tag}`);
-    if (inventory.cls !== CHOSEN.cls) fail(`inventory row ${ROW} cls is '${inventory.cls}', expected ${CHOSEN.cls}`);
+    if (inventory.status !== STATUS)
+      fail(`inventory row ${ROW} status is '${inventory.status}', expected '${STATUS}'`);
+    if (inventory.tag !== CHOSEN.tag)
+      fail(`inventory row ${ROW} tag is '${inventory.tag}', expected ${CHOSEN.tag}`);
+    if (inventory.cls !== CHOSEN.cls)
+      fail(`inventory row ${ROW} cls is '${inventory.cls}', expected ${CHOSEN.cls}`);
   }
   if (!exists(`${CHOSEN.folder}/${CHOSEN.base}.component.ts`))
     fail(`contract: ${CHOSEN.cls} has no ${CHOSEN.folder}/${CHOSEN.base}.component.ts`);
@@ -138,7 +146,8 @@ function checkContract() {
   const readme = path.join(CHOSEN.folder, 'README.md');
   if (exists(readme)) {
     const text = read(readme);
-    if (!/Consumer API/i.test(text)) fail(`contract: ${CHOSEN.cls} README has no Consumer API section`);
+    if (!/Consumer API/i.test(text))
+      fail(`contract: ${CHOSEN.cls} README has no Consumer API section`);
     if (!/Gotchas/i.test(text)) fail(`contract: ${CHOSEN.cls} README has no Gotchas section`);
   }
 
@@ -155,14 +164,18 @@ function checkContract() {
     fail(`contract: ${CHOSEN.cls} lost its selector`);
 
   const api = 'src/harness-ui/public-api.ts';
-  if (!exists(api) || !read(api).includes("from './chat/session-activities/harness-session-activities.component'"))
+  if (
+    !exists(api) ||
+    !read(api).includes("from './chat/session-activities/harness-session-activities.component'")
+  )
     fail(`contract: ${api} no longer exports the component from its folder`);
 
   const theme = path.join(CHOSEN.folder, 'theme.ts');
   if (exists(theme)) {
     const themeText = read(theme);
     for (const slot of THEME_SLOTS)
-      if (!new RegExp(`\\b${slot}\\b`).test(themeText)) fail(`contract: theme.ts lacks the '${slot}' slot`);
+      if (!new RegExp(`\\b${slot}\\b`).test(themeText))
+        fail(`contract: theme.ts lacks the '${slot}' slot`);
     for (const status of ITEM_STATUSES)
       if (!themeText.includes(status)) fail(`contract: theme.ts lacks the '${status}' status key`);
   }
@@ -173,7 +186,8 @@ function checkContract() {
   const hexes = [...own.join('\n').matchAll(/#[0-9a-fA-F]{3,8}\b/g)]
     .map((m) => m[0])
     .filter((h) => !['#fff', '#ffffff', '#000', '#000000'].includes(h.toLowerCase()));
-  if (hexes.length) fail(`contract: ${CHOSEN.cls} carries off-palette hex ${[...new Set(hexes)].join(',')}`);
+  if (hexes.length)
+    fail(`contract: ${CHOSEN.cls} carries off-palette hex ${[...new Set(hexes)].join(',')}`);
 
   const story = findStory();
   if (!story) fail(`contract: ${CHOSEN.cls} has no story`);

@@ -4,7 +4,7 @@ Build: `npx tsc -p tsconfig.spec.json --noEmit`; `npx tsc -p tsconfig.lib.json -
 Run unit: `npm run test:fast -- --include='**/harness-session-activities*.spec.ts' --include='**/session-activities-model*.spec.ts'`
 Run contract: `node workdocs/ai/specs/features/entry-component-contract-port-harness-ui/check-harness-contract.mjs --contract`
 Run contract-state: `node workdocs/ai/specs/features/entry-component-contract-port-harness-ui/check-harness-contract.mjs`
-Run roadmap: `node workdocs/ai/specs/features/entry-component-contract-port/check-roadmap.mjs`
+Run roadmap: `node workdocs/ai/specs/features/entry-component-contract-port-program/check-roadmap.mjs`
 Run lint: `rtk proxy npm run lint`
 Run spec-types: `npx tsc -p tsconfig.spec.json --noEmit`
 Run lib-types: `npx tsc -p tsconfig.lib.json --noEmit --sourceMap`
