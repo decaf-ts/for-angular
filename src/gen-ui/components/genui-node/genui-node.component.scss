@@ -193,35 +193,6 @@
   gap: 0.5rem;
 }
 
-.genui-callout {
-  border-radius: 10px;
-  padding: 0.6rem 0.75rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  border-left: 4px solid var(--dcf-color-primary, currentColor);
-  background: color-mix(in srgb, var(--dcf-color-primary, currentColor) 12%, transparent);
-}
-.genui-callout[data-tone="success"] {
-  border-color: var(--dcf-color-success, currentColor);
-  background: color-mix(in srgb, var(--dcf-color-success, currentColor) 12%, transparent);
-}
-.genui-callout[data-tone="warning"] {
-  border-color: var(--dcf-color-warning, currentColor);
-  background: color-mix(in srgb, var(--dcf-color-warning, currentColor) 12%, transparent);
-}
-.genui-callout[data-tone="error"] {
-  border-color: var(--dcf-color-danger, currentColor);
-  background: color-mix(in srgb, var(--dcf-color-danger, currentColor) 12%, transparent);
-}
-.genui-callout__title {
-  font-size: 0.85rem;
-}
-.genui-callout__body {
-  margin: 0;
-  font-size: 0.85rem;
-}
-
 .genui-badge {
   display: inline-flex;
   align-items: center;

@@ -462,7 +462,7 @@ describe('DcfChatMessageComponent', () => {
       const fenceElement = html.querySelector('.dcf-chat-message__text ngx-decaf-genui-fence');
       expect(fenceElement).not.toBeNull();
       expect(html.querySelector('ngx-decaf-genui-block')).not.toBeNull();
-      expect(html.querySelector('.genui-callout__body')?.textContent?.trim()).toBe('Pipeline is green.');
+      expect(html.querySelector('ngx-decaf-alert')?.textContent).toContain('Pipeline is green.');
       expect(html.querySelector('.genui-fence__text')?.textContent?.trim()).toBe('Status:');
       expect(html.querySelector('.dcf-chat-message__text > p')).toBeNull();
     });
@@ -484,8 +484,9 @@ describe('DcfChatMessageComponent', () => {
 
       const block = html.querySelector('.dcf-chat-message__part--tool ngx-decaf-genui-block');
       expect(block).not.toBeNull();
-      expect(block?.querySelector('.genui-callout__title')?.textContent?.trim()).toBe('Heads up');
-      expect(block?.querySelector('.genui-callout__body')?.textContent?.trim()).toBe('Pipeline is green.');
+      const alert = block?.querySelector('ngx-decaf-alert');
+      expect(alert?.textContent).toContain('Heads up');
+      expect(alert?.textContent).toContain('Pipeline is green.');
     });
 
     it('does not invent a block for a tool part without presentationMeta', () => {

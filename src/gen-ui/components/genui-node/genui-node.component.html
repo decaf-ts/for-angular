@@ -62,10 +62,15 @@
         }
 
         @case ("callout") {
-          <aside class="genui-callout" [attr.data-tone]="n().tone ?? 'info'" role="note">
-            @if (n().title) { <strong class="genui-callout__title">{{ n().title }}</strong> }
-            <p class="genui-callout__body">{{ n().content }}</p>
-          </aside>
+          <ngx-decaf-alert
+            [color]="calloutColor(node())"
+            [attr.data-tone]="n().tone ?? 'info'"
+            [header]="n().title"
+            [message]="n().content"
+            [borders]="true"
+            [closable]="false"
+            [animated]="false"
+          />
         }
 
         @case ("badge") {

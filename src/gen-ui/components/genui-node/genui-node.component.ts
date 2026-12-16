@@ -11,7 +11,13 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { AngularEngineKeys, Dynamic, NgxMediaService, generateRandomValue } from '@decaf-ts/for-angular';
+import {
+  AngularEngineKeys,
+  DcfAlertComponent,
+  Dynamic,
+  NgxMediaService,
+  generateRandomValue,
+} from '@decaf-ts/for-angular';
 import type { IDecafComponent } from '@decaf-ts/for-angular';
 import type { IGenuiNodeTheme } from './theme';
 import { genuiNodeTheme } from './theme';
@@ -69,6 +75,7 @@ interface QuizGrade {
   styleUrl: './genui-node.component.scss',
   imports: [
     NgClass,
+    DcfAlertComponent,
     forwardRef(() => GenuiNodeComponent),
     GenuiDiagramComponent,
     GenuiEchartComponent,
@@ -142,6 +149,25 @@ export class GenuiNodeComponent implements IDecafComponent {
    */
   asNode(node: unknown): GenuiNode {
     return node as GenuiNode;
+  }
+
+  /**
+   * @description Map a callout tone onto the `ngx-decaf-alert` color palette
+   * @summary `error` becomes `danger` (the alert vocabulary) and an absent tone falls back to `info`.
+   * @param {GenuiNode} node The callout node.
+   * @returns {string} The alert color.
+   */
+  calloutColor(node: GenuiNode): 'info' | 'success' | 'warning' | 'danger' {
+    switch ((node as unknown as { tone?: string }).tone) {
+      case 'success':
+        return 'success';
+      case 'warning':
+        return 'warning';
+      case 'error':
+        return 'danger';
+      default:
+        return 'info';
+    }
   }
 
   // Loose view of the validated node for the template switch.

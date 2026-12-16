@@ -4,6 +4,7 @@ import { ElementRef, isSignal, signal } from '@angular/core';
 import type { WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NgxMediaService, NgxRenderingEngine } from '@decaf-ts/for-angular';
+import { TranslateModule } from '@ngx-translate/core';
 import { GenuiActionService } from '../../genui-action.service';
 import { DEFAULT_GENUI_CONFIG, GENUI_CONFIG, provideGenui } from '../../genui.config';
 import { GENUI_LIMITS } from '../../limits';
@@ -139,7 +140,7 @@ describe('GenuiBlockComponent', () => {
   beforeEach(() => {
     localStorage.clear();
     TestBed.configureTestingModule({
-      imports: [GenuiBlockComponent],
+      imports: [GenuiBlockComponent, TranslateModule.forRoot()],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -161,9 +162,10 @@ describe('GenuiBlockComponent', () => {
 
     expect(text(fixture, '.genui-text')).toBe('Hello GenUI');
 
-    expect(el(fixture).querySelector('.genui-callout')?.getAttribute('data-tone')).toBe('warning');
-    expect(text(fixture, '.genui-callout__title')).toBe('Careful');
-    expect(text(fixture, '.genui-callout__body')).toBe('Check the totals.');
+    const callout = el(fixture).querySelector('ngx-decaf-alert');
+    expect(callout?.getAttribute('data-tone')).toBe('warning');
+    expect(callout?.textContent).toContain('Careful');
+    expect(callout?.textContent).toContain('Check the totals.');
 
     expect(text(fixture, '.genui-card__title')).toBe('Card title');
     expect(text(fixture, '.genui-card__eyebrow')).toBe('Eyebrow');

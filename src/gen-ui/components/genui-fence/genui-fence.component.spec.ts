@@ -4,6 +4,7 @@ import { ElementRef, isSignal, signal } from '@angular/core';
 import type { WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NgxMediaService, NgxRenderingEngine } from '@decaf-ts/for-angular';
+import { TranslateModule } from '@ngx-translate/core';
 import { GenuiPanelService } from '../../genui-panel.service';
 import { provideGenui } from '../../genui.config';
 import type { GenuiRenderContext } from '../../render-context';
@@ -47,7 +48,7 @@ function mediaProvider(): { provide: unknown; useValue: unknown } {
 describe('GenuiFenceComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [GenuiFenceComponent],
+      imports: [GenuiFenceComponent, TranslateModule.forRoot()],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -74,7 +75,7 @@ describe('GenuiFenceComponent', () => {
     );
 
     expect(el(fixture).querySelector('ngx-decaf-genui-block')).not.toBeNull();
-    expect(el(fixture).querySelector('.genui-callout')?.textContent).toContain('from the fence');
+    expect(el(fixture).querySelector('ngx-decaf-alert')?.textContent).toContain('from the fence');
   });
 
   it('renders a non-genui fence as text', () => {

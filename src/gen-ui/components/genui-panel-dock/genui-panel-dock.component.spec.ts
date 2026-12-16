@@ -4,6 +4,7 @@ import { ElementRef, isSignal, signal } from '@angular/core';
 import type { WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NgxMediaService, NgxRenderingEngine } from '@decaf-ts/for-angular';
+import { TranslateModule } from '@ngx-translate/core';
 import { GenuiI18nService } from '../../i18n/genui-i18n';
 import { provideGenui } from '../../genui.config';
 import { GenuiPanelService } from '../../genui-panel.service';
@@ -49,7 +50,7 @@ describe('GenuiPanelDockComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [GenuiPanelDockComponent],
+      imports: [GenuiPanelDockComponent, TranslateModule.forRoot()],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -80,7 +81,7 @@ describe('GenuiPanelDockComponent', () => {
 
     expect(el(fixture).querySelector('.genui-panel__title')?.textContent?.trim()).toBe('Session panel');
     expect(el(fixture).querySelector('ngx-decaf-genui-block')).not.toBeNull();
-    expect(el(fixture).querySelector('.genui-callout')?.textContent).toContain('panel body');
+    expect(el(fixture).querySelector('ngx-decaf-alert')?.textContent).toContain('panel body');
   });
 
   it('clears the panel and emits closed on close', () => {
