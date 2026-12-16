@@ -12,7 +12,7 @@
  *   - missing entry (a backend kind with no NODE_WORKFLOWS story),
  *   - stale entry (a NODE_WORKFLOWS kind the backend does not publish),
  *   - duplicate NODE_WORKFLOWS kind,
- *   - stale fixture (the checked-in 132-kind snapshot drifted from the backend).
+ *   - stale fixture (the checked-in backend-catalogue fixture drifted from the backend).
  *
  * Usage:
  *   node .github/scripts/check-graph-storybook-coverage.mjs          # CI gate
@@ -103,7 +103,11 @@ function readFixtureKinds() {
   const open = source.indexOf('[', start);
   const close = source.indexOf('];', open);
   if (start < 0 || open < 0 || close < 0) throw new Error('fixture array not found');
-  return [...source.slice(open, close).matchAll(/"([^"]+)"/g)].map((match) => match[1]);
+  // Prettier (`singleQuote: true`) normalizes the checked-in fixture to single-quoted
+  // entries; accept both quote styles so a formatting pass is never read as drift.
+  return [...source.slice(open, close).matchAll(/'([^']+)'|"([^"]+)"/g)].map(
+    (match) => match[1] ?? match[2]
+  );
 }
 
 /**
@@ -112,7 +116,9 @@ function readFixtureKinds() {
  * @returns {string} The fixture source.
  */
 function renderFixture(kinds) {
-  const entries = kinds.map((kind) => `  "${kind}",`).join('\n');
+  // Single quotes match the repository Prettier configuration (`singleQuote: true`);
+  // emitting double quotes made every formatting pass rewrite this generated file.
+  const entries = kinds.map((kind) => `  '${kind}',`).join('\n');
   return `/**
  * @module for-angular/graph/catalog/GraphNodeBackendCatalogueKinds
  * @summary Generated backend node catalogue kinds for the Storybook coverage gate.
