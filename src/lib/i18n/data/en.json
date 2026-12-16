@@ -1362,7 +1362,7 @@
       "first": "first",
       "last": "last",
       "build_failed": "Could not build model. Check the configuration and try again.",
-      "build_success": "Built \"{{name}}\" with {{count}} properties: {{properties}}"
+      "build_success": "Built \"{name}\" with {count} properties: {properties}"
     },
     "loading": {
       "loading": "Loading...",
@@ -1927,7 +1927,7 @@
       "selection": "Selected task",
       "empty": "No tasks on this board yet.",
       "loading": "Loading board…",
-      "moveRejected": "Could not move the task: {{reason}}",
+      "moveRejected": "Could not move the task: {reason}",
       "action": {
         "start": "Start",
         "run": "Run",
@@ -1970,7 +1970,7 @@
         "created": "Task created",
         "routed": "Routed to",
         "status": "Status",
-        "child": "{{title}} — {{status}}"
+        "child": "{title} — {status}"
       },
       "drawer": {
         "parent": "Parent",
@@ -1999,9 +1999,9 @@
       "loading": "Loading graph…",
       "empty": "No tasks to display.",
       "help": "Use Tab to focus a task, Space to pick it up, the arrow keys to reorder, Enter to drop it, and Escape to release it.",
-      "nodeLabel": "{{title}}, status {{status}}",
+      "nodeLabel": "{title}, status {status}",
       "miniTitle": "Task graph",
-      "miniSummary": "{{nodes}} nodes, {{edges}} edges",
+      "miniSummary": "{nodes} nodes, {edges} edges",
       "status": {
         "backlog": "Backlog",
         "todo": "To do",
@@ -2012,12 +2012,12 @@
         "cancelled": "Cancelled"
       },
       "announce": {
-        "picked": "Picked up {{title}}. Use the arrow keys to reorder and Enter to drop.",
-        "released": "Released {{title}}.",
-        "dropped": "Dropped {{title}} in its new position.",
-        "movedUp": "Moved {{title}} up.",
-        "movedDown": "Moved {{title}} down.",
-        "edge": "{{title}} is already at the edge of its layer."
+        "picked": "Picked up {title}. Use the arrow keys to reorder and Enter to drop.",
+        "released": "Released {title}.",
+        "dropped": "Dropped {title} in its new position.",
+        "movedUp": "Moved {title} up.",
+        "movedDown": "Moved {title} down.",
+        "edge": "{title} is already at the edge of its layer."
       },
       "legend": {
         "title": "Edge legend",
@@ -2091,14 +2091,14 @@
         "running": "running",
         "spend": "spend"
       },
-      "editNamed": "Edit {{name}}",
+      "editNamed": "Edit {name}",
       "workspace": {
         "search": "Search workspaces",
         "none": "No workspace",
-        "unknown": "Unknown workspace “{{id}}” (not registered)",
+        "unknown": "Unknown workspace “{id}” (not registered)",
         "noneRegistered": "No workspaces are registered yet.",
-        "reassignConfirm": "This project is assigned to “{{from}}”. Move it to “{{to}}”?",
-        "unassignConfirm": "Remove the workspace assignment “{{from}}” from this project?",
+        "reassignConfirm": "This project is assigned to “{from}”. Move it to “{to}”?",
+        "unassignConfirm": "Remove the workspace assignment “{from}” from this project?",
         "confirm": "Confirm"
       },
       "search": "Search projects…",
@@ -2239,7 +2239,7 @@
       "new": "New workspace",
       "createTitle": "Create workspace",
       "createHint": "A workspace is a folder on this computer that agents can access.",
-      "created": "Workspace “{{title}}” created.",
+      "created": "Workspace “{title}” created.",
       "preview": {
         "image": "Image preview",
         "close": "Close preview"
@@ -2429,7 +2429,7 @@
         },
         "delete": {
           "aria": "Delete hierarchy confirmation",
-          "prompt": "Delete \"{{ name }}\" and all of its nodes? This cannot be undone.",
+          "prompt": "Delete \"{name}\" and all of its nodes? This cannot be undone.",
           "confirm": "Delete hierarchy"
         },
         "tree": {
@@ -2696,7 +2696,7 @@
         "unresolved": "Unresolved"
       },
       "removeOverride": "Remove override",
-      "removeConfirm": "Remove the credential binding “{{key}}” from this scope?",
+      "removeConfirm": "Remove the credential binding “{key}” from this scope?",
       "overrideHere": "Override here",
       "bindHere": "Bind here",
       "field": {
@@ -2727,7 +2727,7 @@
       "noCredential": "No credential",
       "credentialUsed": "Credential used",
       "removeOverride": "Remove override",
-      "removeConfirm": "Remove the integration binding for “{{provider}}” from this scope?",
+      "removeConfirm": "Remove the integration binding for “{provider}” from this scope?",
       "overrideHere": "Override here",
       "source": {
         "projectOverride": "Project override",
@@ -2795,7 +2795,7 @@
         "refresh": "Refresh discovery",
         "cancel": "Cancel",
         "close": "Close",
-        "error": "Memory skills unavailable: {{message}}",
+        "error": "Memory skills unavailable: {message}",
         "empty": "No memory-backed skills are discovered yet.",
         "tableCaption": "Memory-backed skills with their layer, root, link count, and version.",
         "col": {
@@ -2822,14 +2822,14 @@
         },
         "rename": {
           "action": "Rename",
-          "title": "Rename {{name}}",
+          "title": "Rename {name}",
           "label": "New skill name",
           "hint": "Lowercase letters, digits, and single dashes (for example, release-checklist).",
           "apply": "Rename skill"
         },
         "merge": {
           "action": "Merge",
-          "title": "Merge into {{name}}",
+          "title": "Merge into {name}",
           "sources": "Skills to merge into this one",
           "noSources": "No other skills are available to merge.",
           "scopeTitle": "Scope",
@@ -2837,7 +2837,7 @@
           "outOfScope": "Out of scope",
           "noScope": "No scope boundaries declared.",
           "evalTitle": "Eval step",
-          "evalCount": "{{count}} saved eval cases",
+          "evalCount": "{count} saved eval cases",
           "confirmScope": "I reviewed the merged scope boundaries.",
           "confirmEval": "I confirmed the eval step for the merged skill.",
           "confirmEvolution": "I acknowledge that an affected skill opted out of evolution.",
@@ -2845,14 +2845,14 @@
         },
         "history": {
           "action": "History",
-          "title": "History for {{name}}",
+          "title": "History for {name}",
           "empty": "No rename or merge history for this skill.",
           "from": "from",
           "undo": "Undo"
         },
         "preview": {
           "title": "Before / after link rewrite",
-          "summary": "{{changed}} changed · {{unchanged}} unchanged · {{readOnly}} read-only",
+          "summary": "{changed} changed · {unchanged} unchanged · {readOnly} read-only",
           "noLinks": "No discovery links point at these skills.",
           "before": "Before",
           "after": "After",

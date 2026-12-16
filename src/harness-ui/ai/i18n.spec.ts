@@ -8,6 +8,7 @@ import {
   HarnessUsagePage,
   type HarnessCostRow,
 } from '@decaf-ts/for-angular/harness-ui';
+import { I18nParser } from '../../lib/i18n/Loader';
 import en from '../../lib/i18n/data/en.json';
 import pt from '../../lib/i18n/data/pt.json';
 
@@ -28,6 +29,8 @@ function flatten(tree: TranslationTree, prefix = ''): Record<string, string> {
 
 const EN = flatten((en as unknown as { harness: { ai: TranslationTree } }).harness.ai, 'harness.ai');
 const PT = flatten((pt as unknown as { harness: { ai: TranslationTree } }).harness.ai, 'harness.ai');
+const CATALOG_EN = flatten(en as unknown as TranslationTree);
+const CATALOG_PT = flatten(pt as unknown as TranslationTree);
 
 const ROWS: HarnessCostRow[] = [
   {
@@ -112,6 +115,25 @@ describe('harness.ai i18n', () => {
     for (const [key, value] of Object.entries(PT)) {
       expect({ key, hasDoubleBrace: /\{\{|\}\}/.test(value) }).toEqual({ key, hasDoubleBrace: false });
     }
+  });
+
+  it('uses single-brace placeholders in the whole en and pt catalogs, never double braces', () => {
+    const offenders = (catalog: Record<string, string>): string[] =>
+      Object.entries(catalog)
+        .filter(([, value]) => /\{\{|\}\}/.test(value))
+        .map(([key]) => key);
+    expect({ key: offenders(CATALOG_EN), hasDoubleBrace: false }).toEqual({ key: [], hasDoubleBrace: false });
+    expect({ key: offenders(CATALOG_PT), hasDoubleBrace: false }).toEqual({ key: [], hasDoubleBrace: false });
+  });
+
+  it('interpolates the hierarchy delete prompt with the production parser in en and pt', () => {
+    const parser = new I18nParser();
+    expect(parser.interpolate(CATALOG_EN['harness.studio.hierarchy.delete.prompt'], { name: 'Agent' })).toEqual(
+      'Delete "Agent" and all of its nodes? This cannot be undone.'
+    );
+    expect(parser.interpolate(CATALOG_PT['harness.studio.hierarchy.delete.prompt'], { name: 'Agent' })).toEqual(
+      'Eliminar "Agent" e todos os seus nós? Esta ação é irreversível.'
+    );
   });
 
   it('renders no raw harness.ai key on the providers page', () => {

@@ -1362,7 +1362,7 @@
       "first": "primeiro",
       "last": "último",
       "build_failed": "Não foi possível criar o modelo. Confira a configuração e tente novamente.",
-      "build_success": "\"{{name}}\" criado com {{count}} propriedades: {{properties}}"
+      "build_success": "\"{name}\" criado com {count} propriedades: {properties}"
     },
     "loading": {
       "loading": "Carregando...",
@@ -1927,7 +1927,7 @@
       "selection": "Tarefa selecionada",
       "empty": "Ainda não há tarefas neste quadro.",
       "loading": "Carregando quadro…",
-      "moveRejected": "Não foi possível mover a tarefa: {{reason}}",
+      "moveRejected": "Não foi possível mover a tarefa: {reason}",
       "action": {
         "start": "Iniciar",
         "run": "Executar",
@@ -1970,7 +1970,7 @@
         "created": "Tarefa criada",
         "routed": "Encaminhada para",
         "status": "Estado",
-        "child": "{{title}} — {{status}}"
+        "child": "{title} — {status}"
       },
       "drawer": {
         "parent": "Mãe",
@@ -1999,9 +1999,9 @@
       "loading": "Carregando grafo…",
       "empty": "Nenhuma tarefa para exibir.",
       "help": "Use Tab para focar uma tarefa, Espaço para selecioná-la, as setas para reordenar, Enter para soltá-la e Escape para liberá-la.",
-      "nodeLabel": "{{title}}, situação {{status}}",
+      "nodeLabel": "{title}, situação {status}",
       "miniTitle": "Grafo de tarefas",
-      "miniSummary": "{{nodes}} nós, {{edges}} arestas",
+      "miniSummary": "{nodes} nós, {edges} arestas",
       "status": {
         "backlog": "Backlog",
         "todo": "A fazer",
@@ -2012,12 +2012,12 @@
         "cancelled": "Cancelada"
       },
       "announce": {
-        "picked": "Tarefa {{title}} selecionada. Use as setas para reordenar e Enter para soltar.",
-        "released": "Tarefa {{title}} liberada.",
-        "dropped": "Tarefa {{title}} solta na nova posição.",
-        "movedUp": "Tarefa {{title}} movida para cima.",
-        "movedDown": "Tarefa {{title}} movida para baixo.",
-        "edge": "{{title}} já está na borda da sua camada."
+        "picked": "Tarefa {title} selecionada. Use as setas para reordenar e Enter para soltar.",
+        "released": "Tarefa {title} liberada.",
+        "dropped": "Tarefa {title} solta na nova posição.",
+        "movedUp": "Tarefa {title} movida para cima.",
+        "movedDown": "Tarefa {title} movida para baixo.",
+        "edge": "{title} já está na borda da sua camada."
       },
       "legend": {
         "title": "Legenda das arestas",
@@ -2091,14 +2091,14 @@
         "running": "a executar",
         "spend": "custo"
       },
-      "editNamed": "Editar {{name}}",
+      "editNamed": "Editar {name}",
       "workspace": {
         "search": "Pesquisar workspaces",
         "none": "Sem workspace",
-        "unknown": "Workspace “{{id}}” desconhecido (não registado)",
+        "unknown": "Workspace “{id}” desconhecido (não registado)",
         "noneRegistered": "Ainda não existem workspaces registados.",
-        "reassignConfirm": "Este projeto está atribuído a “{{from}}”. Mover para “{{to}}”?",
-        "unassignConfirm": "Remover a atribuição do workspace “{{from}}” deste projeto?",
+        "reassignConfirm": "Este projeto está atribuído a “{from}”. Mover para “{to}”?",
+        "unassignConfirm": "Remover a atribuição do workspace “{from}” deste projeto?",
         "confirm": "Confirmar"
       },
       "search": "Pesquisar projetos…",
@@ -2239,7 +2239,7 @@
       "new": "Novo workspace",
       "createTitle": "Criar workspace",
       "createHint": "Um workspace é uma pasta neste computador a que os agentes podem aceder.",
-      "created": "Workspace “{{title}}” criado.",
+      "created": "Workspace “{title}” criado.",
       "preview": {
         "image": "Pré-visualização de imagem",
         "close": "Fechar pré-visualização"
@@ -2429,7 +2429,7 @@
         },
         "delete": {
           "aria": "Confirmação de eliminação da hierarquia",
-          "prompt": "Eliminar \"{{ name }}\" e todos os seus nós? Esta ação é irreversível.",
+          "prompt": "Eliminar \"{name}\" e todos os seus nós? Esta ação é irreversível.",
           "confirm": "Eliminar hierarquia"
         },
         "tree": {
@@ -2696,7 +2696,7 @@
         "unresolved": "Não resolvido"
       },
       "removeOverride": "Remover substituição",
-      "removeConfirm": "Remover a associação de credencial “{{key}}” deste âmbito?",
+      "removeConfirm": "Remover a associação de credencial “{key}” deste âmbito?",
       "overrideHere": "Substituir aqui",
       "bindHere": "Associar aqui",
       "field": {
@@ -2727,7 +2727,7 @@
       "noCredential": "Sem credencial",
       "credentialUsed": "Credencial usada",
       "removeOverride": "Remover substituição",
-      "removeConfirm": "Remover a associação de integração “{{provider}}” deste âmbito?",
+      "removeConfirm": "Remover a associação de integração “{provider}” deste âmbito?",
       "overrideHere": "Substituir aqui",
       "source": {
         "projectOverride": "Substituição do projeto",
@@ -2795,7 +2795,7 @@
         "refresh": "Atualizar descoberta",
         "cancel": "Cancelar",
         "close": "Fechar",
-        "error": "Habilidades de memória indisponíveis: {{message}}",
+        "error": "Habilidades de memória indisponíveis: {message}",
         "empty": "Nenhuma habilidade de memória foi descoberta ainda.",
         "tableCaption": "Habilidades de memória com camada, raiz, número de links e versão.",
         "col": {
@@ -2822,14 +2822,14 @@
         },
         "rename": {
           "action": "Renomear",
-          "title": "Renomear {{name}}",
+          "title": "Renomear {name}",
           "label": "Novo nome da habilidade",
           "hint": "Letras minúsculas, dígitos e hífens simples (por exemplo, release-checklist).",
           "apply": "Renomear habilidade"
         },
         "merge": {
           "action": "Combinar",
-          "title": "Combinar em {{name}}",
+          "title": "Combinar em {name}",
           "sources": "Habilidades a combinar nesta",
           "noSources": "Não há outras habilidades para combinar.",
           "scopeTitle": "Escopo",
@@ -2837,7 +2837,7 @@
           "outOfScope": "Fora do escopo",
           "noScope": "Nenhum limite de escopo declarado.",
           "evalTitle": "Etapa de avaliação",
-          "evalCount": "{{count}} casos de avaliação salvos",
+          "evalCount": "{count} casos de avaliação salvos",
           "confirmScope": "Revisei os limites de escopo combinados.",
           "confirmEval": "Confirmei a etapa de avaliação da habilidade combinada.",
           "confirmEvolution": "Reconheço que uma habilidade afetada optou por sair da evolução.",
@@ -2845,14 +2845,14 @@
         },
         "history": {
           "action": "Histórico",
-          "title": "Histórico de {{name}}",
+          "title": "Histórico de {name}",
           "empty": "Sem histórico de renomeação ou combinação para esta habilidade.",
           "from": "de",
           "undo": "Desfazer"
         },
         "preview": {
           "title": "Reescrita de links antes / depois",
-          "summary": "{{changed}} alterados · {{unchanged}} inalterados · {{readOnly}} somente leitura",
+          "summary": "{changed} alterados · {unchanged} inalterados · {readOnly} somente leitura",
           "noLinks": "Nenhum link de descoberta aponta para estas habilidades.",
           "before": "Antes",
           "after": "Depois",
