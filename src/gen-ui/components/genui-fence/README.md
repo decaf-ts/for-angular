@@ -64,7 +64,8 @@ media service's dark palette; its stylesheet compiles the entry's `_genui-palett
 The hooks are the published selector contract: the fence story play functions query them verbatim.
 `:host` keeps `display: block`; the root `div` carries `white-space: pre-wrap` once for every text
 segment. The panel hint is its own quiet line at the entry's small-body size, matching the block's
-panel hint; the fallback block takes `--decaf-radius-md` like the other gen-ui inner surfaces.
+panel hint; the fallback block takes the theme's `--dcf-radius-sm` step like the other gen-ui inner
+surfaces.
 
 ## Gotchas
 

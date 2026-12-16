@@ -14,7 +14,7 @@
   margin-top: 0.5rem;
   padding: 0.25rem 0.5rem;
   font-size: 0.8rem;
-  border-radius: var(--decaf-radius-md, 8px);
+  border-radius: var(--dcf-radius-sm);
   background: var(--dsl-g-surface-alt, var(--dsw-alias-surface-alt, var(--decaf-surface-alt, transparent)));
   color: var(--dsl-g-muted, var(--dsw-alias-muted, var(--decaf-muted-color, inherit)));
 }
@@ -42,5 +42,5 @@
   padding: 0.5rem;
   font-size: 0.75rem;
   background: var(--dsl-g-surface, var(--dsw-alias-surface, var(--decaf-surface-color, transparent)));
-  border-radius: var(--decaf-radius-sm, 6px);
+  border-radius: var(--dcf-radius-sm);
 }
