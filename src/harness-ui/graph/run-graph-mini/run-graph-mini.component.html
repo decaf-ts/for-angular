@@ -1,0 +1,72 @@
+<section [class]="elementClass()" data-testid="run-graph-mini" [attr.aria-busy]="loading()">
+  <h2 [class]="theme.title" data-testid="run-graph-mini-title">
+    {{ label() || ('harness.graph.miniTitle' | translate) }}
+  </h2>
+
+  @if (error()) {
+    <p [class]="theme.stateError" data-testid="run-graph-mini-error" role="alert">
+      {{ error() }}
+    </p>
+  } @else if (loading()) {
+    <p [class]="theme.state" data-testid="run-graph-mini-state" role="status">
+      {{ 'harness.graph.loading' | translate }}
+    </p>
+  } @else if (layout(); as canvas) {
+    @if (!canvas.nodes.length) {
+      <p [class]="theme.state" data-testid="run-graph-mini-state" role="status">
+        {{ 'harness.graph.empty' | translate }}
+      </p>
+    } @else {
+      <div
+        [class]="theme.viewport"
+        data-testid="run-graph-mini-viewport"
+        role="group"
+        tabindex="0"
+        [attr.aria-label]="label() || ('harness.graph.miniTitle' | translate)"
+      >
+        <svg
+          [class]="theme.svg"
+          data-testid="run-graph-mini-svg"
+          [attr.viewBox]="'0 0 ' + canvas.width + ' ' + canvas.height"
+          preserveAspectRatio="xMidYMid meet"
+          role="img"
+          [attr.aria-label]="summary()"
+        >
+          <g>
+            @for (edge of canvas.edges; track $index) {
+              <path
+                [class]="edge.kind === 'depends' ? theme.edgeDepends : theme.edge"
+                [attr.stroke-dasharray]="edge.kind === 'depends' ? '5 4' : null"
+                [attr.d]="edge.path"
+              />
+            }
+          </g>
+          <g>
+            @for (node of canvas.nodes; track node.id) {
+              <g [class]="theme.node">
+                <title>{{ node.title }} — {{ 'harness.graph.status.' + node.status | translate }}</title>
+                <rect
+                  [attr.x]="node.x"
+                  [attr.y]="node.y"
+                  [attr.width]="node.width"
+                  [attr.height]="node.height"
+                  rx="8"
+                />
+                <text [class]="theme.nodeTitle" [attr.x]="node.x + 10" [attr.y]="node.y + 24">
+                  {{ node.title.length > 18 ? node.title.slice(0, 17) + '…' : node.title }}
+                </text>
+                <text [class]="theme.nodeStatus" [attr.x]="node.x + 10" [attr.y]="node.y + 42">
+                  {{ 'harness.graph.status.' + node.status | translate }}
+                </text>
+              </g>
+            }
+          </g>
+        </svg>
+      </div>
+    }
+  } @else {
+    <p [class]="theme.state" data-testid="run-graph-mini-state" role="status">
+      {{ 'harness.graph.empty' | translate }}
+    </p>
+  }
+</section>

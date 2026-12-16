@@ -128,9 +128,11 @@ describe('WorkspaceSessionPage — Page contract', () => {
     await vi.waitFor(() => {
       detect();
       expect(query('ngx-decaf-run-graph-mini')).not.toBeNull();
-      expect(query('.harness-run-graph__svg')).not.toBeNull();
+      expect(query('[data-testid="run-graph-mini-svg"]')).not.toBeNull();
     });
-    const titles = queryAll<SVGTitleElement>('.harness-run-graph__node title').map((node) => node.textContent ?? '');
+    const titles = queryAll<SVGTitleElement>('[data-testid="run-graph-mini-svg"] title').map(
+      (node) => node.textContent ?? ''
+    );
     expect(titles).toHaveLength(4);
     expect(titles.some((title) => title.includes('Classify inbound tickets'))).toBe(true);
     expect(query('[data-testid="workspace-session-tab-graph"]')?.classList.contains('is-active')).toBe(true);

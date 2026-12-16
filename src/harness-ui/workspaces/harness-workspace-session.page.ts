@@ -17,7 +17,7 @@ import { harnessErrorMessage } from '../api/errors';
 import type { AgenticSessionEvent, ProjectView, SessionSummary, WorkspaceView } from '../api/types';
 import type { HarnessCostRow } from '../ai/types';
 import { summarizeCostRows } from '../ai/types';
-import { RunGraphMini } from '../graph/run-graph-mini.component';
+import { RunGraphMini } from '../graph/run-graph-mini/run-graph-mini.component';
 import { projectWorkspaceSession } from './workspace-session-model';
 
 type InspectorTab = 'graph' | 'files' | 'usage' | 'checks';
