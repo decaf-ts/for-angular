@@ -44,26 +44,29 @@ read at this base commit, sources in `evidence/index.md`):
 - No competing implementation shapes were worth a proposals subagent: the owner fixed the vendor and the
   analog; the remaining choices are frozen as numbers in `plan.md`.
 
-### Flagged decisions (the owner confirms each with its alternative)
+### Decisions settled by the owner (2026-12-16, answers to the five flagged decisions)
 
-- `DECISION FLAGGED FOR REVIEW: widen GanttViewScale with 'hour' vs leave the time-of-day axis out of scope` - the owner's target names a time-of-day axis and the vendor already renders it, but widening an exported type and adding a sixth toolbar button is a public-surface addition (door 1).
-- `DECISION FLAGGED FOR REVIEW: today marker as a 3px primary underline vs the target's filled pill` - the vendor overlay paints above the tick text, so a pill hides the date; the underline keeps the label legible.
-- `DECISION FLAGGED FOR REVIEW: group rows out of scope vs enabling the vendor groups mode in this slice` - the target draws them, but groups replace the `children` hierarchy and change expand/drop behaviour this visual slice must keep identical.
-- `DECISION FLAGGED FOR REVIEW: amber as color-mix(warning 75%, contrast-black) (#bf7b18) vs the raw warning token (#ffa420)` - the raw token is 1.98:1 on white, below the 3:1 graphical floor.
-- `DECISION FLAGGED FOR REVIEW: no captured print files in the repository vs blocking on them` - the target is encoded as the numbers in `plan.md`; prints arriving later that contradict a number are a new decision, not a silent edit.
+1. **Hour scale: added.** `'hour'` joins `GanttViewScale` (door 1) and the time-of-day axis carries `1h 30m · 30%` per the print.
+2. **Today marker: input-controlled.** New public input `showTodayMarker` (default `true`; name follows the neighbouring `showTodayLine`/`showToolbar` convention), documented in the README; the root carries `dcf-gantt-today-marker-off` when false and `.today-rect` is hidden, while the tick date stays readable. Visual: 3 px primary underline (it uses palette tokens; the vendor overlay paints above the tick text, so a filled pill would hide the date).
+3. **Group rows: in scope through the vendor groups mode.** `GanttConfig.group` (door 2) feeds `GanttGroup[]` + `group_id`, and the wrapper renders `#group`/`#groupHeader` content with the caret, the title and a count badge, on a palette surface. The `children` hierarchy is untouched; no group declared means today's output unchanged (AC 22).
+4. **Milestone colour: the prescribed mix stands.** Computed on the real surfaces: the current diamond token (`--gantt-color-primary` `#5b2ecc`) is 7.76:1 on white but 2.47:1 on the dark surface - below the 3:1 floor - and the raw warning `#ffa420` is 1.98:1 on white. The current palette does NOT clear the floor, so `color-mix(warning 75%, contrast-black)` (`#bf7b18`, 3.46:1 light / 5.12:1 dark) applies; the gate keeps the computed floors.
+5. **Prints stay out of the repository.** The numeric target in `plan.md` is authoritative; a later print that contradicts a number returns as a new flagged decision, never a silent edit.
+
+No flagged decision is open.
 
 ## Throughput
 
 - **Blocking first steps:** the metrics (`headerHeight: 36`, `rowHeight: 32`, `barHeight: 22`) in both the style options and the CSS variables, before anything is measured against them.
-- **Independent workstreams:** none are worth splitting - S2 (side-cell templates + one helper) and S4 (scale union + toolbar + locale) both edit `theme.ts`, `gantt.component.ts`, `gantt.component.html` and `gantt.component.spec.ts`, the files every other slice also edits.
-- **Shared mutable state:** `theme.ts`, `gantt.component.ts`, `gantt.component.html`, `gantt.component.scss`, `gantt-theme.scss`, `gantt-mapping.ts`, `gantt.component.spec.ts`, the two locale catalogs, the READMEs and the stories - shared by every slice, so they run in sequence.
-- **Smallest safe decomposition:** one implementer, five slices in `plan.md` order (S1 -> S5), one commit per slice; parallel implementers would serialize on the shared files anyway.
+- **Independent workstreams:** none are worth splitting - S2 (side-cell templates + one helper), S4 (scale union + toolbar + locale) and S5 (groups: mapping + templates + context type) all edit `theme.ts`, `gantt.component.ts`, `gantt.component.html`, `gantt.component.spec.ts` and `gantt-mapping.ts`, the files every other slice also edits.
+- **Shared mutable state:** `theme.ts`, `gantt.component.ts`, `gantt.component.html`, `gantt.component.scss`, `gantt-theme.scss`, `gantt-mapping.ts`, `gantt.component.spec.ts`, `public-api.ts`, the two locale catalogs, the READMEs and the stories - shared by every slice, so they run in sequence.
+- **Smallest safe decomposition:** one implementer, six slices in `plan.md` order (S1 -> S6), one commit per slice; parallel implementers would serialize on the shared files anyway.
 
 ## Complexity
 
-6/10 - ten code files plus two catalogs, two stories and two READMEs, no stored data and no dependency;
-the risk sits in the vendor internals (overlay paint order, JS-positioned bars) and in the public scale
-and theme-slot additions, not in the size of the diff.
+7/10 - ten code files plus two catalogs, two stories and two READMEs, no stored data and no dependency;
+the risk sits in the vendor internals (overlay paint order, JS-positioned bars, the groups input and its
+template contexts) and in the public additions (hour scale, `showTodayMarker`, `GanttConfig.group`, group
+template context, seven theme slots), not in the size of the diff.
 
 ## Baseline gates (measured by the planner at `dccf716b`)
 
@@ -75,7 +78,7 @@ and theme-slot additions, not in the size of the diff.
 - `rtk proxy npm run lint` - `All files pass linting.`
 - `node workdocs/ai/specs/features/gantt-visual-alignment/check-gantt-visual-alignment-contract.mjs`
   (state mode) - green at planning time.
-- `... --contract` - red by design before the implementation (32 contract items open).
+- `... --contract` - red by design before the implementation (48 contract items open at revision 2).
 - Full suite not run: the change is local to `src/gantt`; the flow runs it only when the reviewer asks.
 - Plan validator: `python3 <spec-lean>/scripts/validate_plan.py <this>/plan.md` - `0 error(s), 0 warning(s)`, exit 0.
 - Checks validator: `python3 <spec-lean>/scripts/validate_checks.py workdocs/ai/specs/features/gantt-visual-alignment/checks.md --execute` - `0 error(s), 0 warning(s)`, exit 0 (the documented `Build:` line runs green).

@@ -21,7 +21,7 @@ const METRICS = [
   { key: 'rowHeight', variable: '--gantt-row-height', value: 32 },
   { key: 'barHeight', variable: '--gantt-bar-height', value: 22 },
 ];
-const NEW_SLOTS = ['tableDot', 'tableRange', 'barDuration', 'barMilestoneDate'];
+const NEW_SLOTS = ['tableDot', 'tableRange', 'barDuration', 'barMilestoneDate', 'groupRow', 'groupTitle', 'groupCount'];
 const LABELS = ['task_column', 'progress_column', 'toolbar', 'keyboard_help', 'close', 'bar_label', 'empty', 'loading', 'retry'];
 const HOOKS = ['view_hour', 'duration_days', 'duration_hours'];
 const OUTPUTS = [
@@ -262,12 +262,25 @@ function checkContract() {
   for (const input of ['items', 'config', 'selectedId', 'loading', 'error', 'showTodayLine', 'sideWidth', 'draggable', 'selectable']) {
     if (!new RegExp(`readonly ${input}\\s*=\\s*(input|model)`).test(ts)) fail(`contract: input ${input} removed`);
   }
-  // 10. The out-of-scope choices stay out: no vendor group mode and no holiday/weekend band.
+  // 10. The today marker input, its off state and the group mode are present; the holiday band stays out.
+  if (!/readonly\s+showTodayMarker\s*=\s*input\(true\)/.test(ts))
+    fail('contract: the component has no `showTodayMarker = input(true)`');
+  if (!html.includes('showTodayMarker')) fail('contract: the template never binds showTodayMarker');
+  if (!ts.includes('dcf-gantt-today-marker-off')) fail('contract: the component never emits dcf-gantt-today-marker-off');
+  if (!/\.dcf-gantt-today-marker-off\s+\.today-rect\s*\{[^}]*display:\s*none/s.test(scss))
+    fail('contract: no hide rule for .dcf-gantt-today-marker-off .today-rect');
+  if (!/GanttGroupTemplateContext/.test(themeTs))
+    fail('contract: theme.ts has no GanttGroupTemplateContext');
+  if (!/GanttGroupTemplateContext/.test(read('src/gantt/public-api.ts')))
+    fail('contract: the entry public-api does not export GanttGroupTemplateContext');
+  if (!/\[groups\]/.test(html)) fail('contract: the template never binds the vendor [groups] input');
+  if (!/#group\b/.test(html) || !/#groupHeader\b/.test(html))
+    fail('contract: the template lacks the #group/#groupHeader contents');
+  if (!/group_id/.test(mapping)) fail('contract: gantt-mapping.ts never sets item.group_id');
+  if (!/\bgroup\??:/.test(themeTs)) fail('contract: GanttConfig has no optional `group` accessor');
   for (const [name, text] of Object.entries({ ts, html, scss, themeTs })) {
     if (/\bholiday\b/i.test(text)) fail(`contract: ${name} reaches the vendor holiday/weekend band, which is out of scope`);
   }
-  if (/\bgroups\s*[:=]|\boriginGroups\b/.test(ts) || /\[groups\]/.test(html))
-    fail('contract: the vendor groups mode is enabled, which is out of scope');
   const componentSpec = exists(`${GANTT}/gantt.component.spec.ts`) ? read(`${GANTT}/gantt.component.spec.ts`) : '';
   const testCount = (componentSpec.match(/\bit\(/g) ?? []).length;
   if (testCount < 60) fail(`contract: gantt.component.spec.ts keeps only ${testCount} tests, floor 60`);

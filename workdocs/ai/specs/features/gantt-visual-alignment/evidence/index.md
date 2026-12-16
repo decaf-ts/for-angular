@@ -13,7 +13,7 @@ sources the feasibility table was read from.
 | `npx tsc -p tsconfig.spec.json --noEmit` | no output, exit 0 | green |
 | `rtk proxy npm run lint` | `All files pass linting.` | green |
 | `node workdocs/ai/specs/features/gantt-visual-alignment/check-gantt-visual-alignment-contract.mjs` | `check-gantt-visual-alignment-contract: spec artifacts present, state green` | green |
-| `node workdocs/ai/specs/features/gantt-visual-alignment/check-gantt-visual-alignment-contract.mjs --contract` | 32 contract items open (metrics, radius, markers, slots, hour scale, locale keys, one palette literal) | red by design before implementation |
+| `node workdocs/ai/specs/features/gantt-visual-alignment/check-gantt-visual-alignment-contract.mjs --contract` | 48 contract items open at revision 2 (metrics, radius, markers, today input, group mode, slots, hour scale, locale keys, one palette literal) | red by design before implementation |
 
 Measured gotcha: a `test:fast` include that matches nothing prints `No tests found matching the
 following patterns` and still exits 0. Every unit proof in `checks.md` names the pass line it
