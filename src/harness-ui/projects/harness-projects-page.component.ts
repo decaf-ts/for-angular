@@ -16,7 +16,7 @@ import { of, switchMap } from 'rxjs';
 import { HarnessUiApi } from '../api/harness-api.service';
 import { harnessErrorMessage } from '../api/errors';
 import type { HarnessCostRow } from '../ai/types';
-import { HarnessWorkspacePickerComponent } from './harness-workspace-picker.component';
+import { HarnessWorkspacePickerComponent } from './harness-workspace-picker/harness-workspace-picker.component';
 import type {
   CreateProjectRequest,
   ProjectView,

@@ -1,0 +1,53 @@
+<div [class]="elementClass()" [attr.data-testid]="testIdPrefix()">
+  <label [class]="theme.search" [attr.for]="controlId() + '-search'">
+    <span [class]="theme.searchLabel">
+      {{ 'harness.projects.workspace.search' | translate }}
+    </span>
+    <input
+      [id]="controlId() + '-search'"
+      type="search"
+      [class]="theme.input"
+      [attr.data-testid]="testIdPrefix() + '-search'"
+      [attr.placeholder]="'harness.projects.workspace.search' | translate"
+      [value]="search()"
+      [disabled]="disabled()"
+      (input)="onSearch($event)"
+      (blur)="onTouchedFn()"
+    />
+  </label>
+
+  <select
+    [class]="theme.select"
+    [id]="controlId()"
+    [attr.data-testid]="testIdPrefix() + '-select'"
+    [value]="value() ?? ''"
+    [disabled]="disabled()"
+    [attr.aria-label]="'harness.projects.field.workspace' | translate"
+    [attr.aria-invalid]="isUnknown() ? 'true' : null"
+    [attr.aria-describedby]="isUnknown() ? controlId() + '-invalid' : null"
+    (change)="onSelect($event)"
+    (blur)="onTouchedFn()"
+  >
+    <option value="">{{ 'harness.projects.workspace.none' | translate }}</option>
+    @for (workspace of options(); track workspace.workspaceId) {
+      <option [value]="workspace.workspaceId" [selected]="workspace.workspaceId === value()">
+        {{ workspace.title }} — {{ workspace.path }}
+      </option>
+    }
+  </select>
+
+  @if (isUnknown()) {
+    <p
+      [class]="theme.hintWarn"
+      [id]="controlId() + '-invalid'"
+      role="status"
+      [attr.data-testid]="testIdPrefix() + '-invalid'"
+    >
+      {{ 'harness.projects.workspace.unknown' | translate: { id: value() } }}
+    </p>
+  } @else if (!workspaces().length) {
+    <p [class]="theme.hint" role="status">
+      {{ 'harness.projects.workspace.noneRegistered' | translate }}
+    </p>
+  }
+</div>

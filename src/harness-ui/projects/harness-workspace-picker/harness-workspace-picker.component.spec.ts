@@ -1,7 +1,10 @@
 import { vi } from 'vitest';
+import { ElementRef, isSignal, signal } from '@angular/core';
+import type { WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslateService } from '@ngx-translate/core';
 
+import { AngularEngineKeys, NgxMediaService } from '@decaf-ts/for-angular';
 import { HarnessWorkspacePickerComponent } from '@decaf-ts/for-angular/harness-ui';
 import {
   createTranslateStub,
@@ -9,7 +12,8 @@ import {
   harnessRoot,
   normalizeText,
   workspaceView,
-} from '../testing/harness-ui-testing';
+} from '../../testing/harness-ui-testing';
+import { harnessWorkspacePickerTheme } from './theme';
 
 const WORKSPACES = [
   workspaceView({
@@ -24,11 +28,33 @@ const WORKSPACES = [
   }),
 ];
 
+function expectSlotRendered(fixture: ComponentFixture<HarnessWorkspacePickerComponent>, classes: string): void {
+  const tokens = classes.split(/\s+/).filter(Boolean);
+  const rendered = Array.from(harnessRoot(fixture).querySelectorAll<HTMLElement>('*')).find((candidate) =>
+    tokens.every((token) => candidate.classList.contains(token))
+  );
+  expect(rendered, `theme slot classes: ${classes}`).toBeTruthy();
+}
+
+let mediaDark: WritableSignal<boolean>;
+
+function mediaProvider(): { provide: unknown; useValue: unknown } {
+  mediaDark = signal(false);
+  return {
+    provide: NgxMediaService,
+    useValue: {
+      isDarkModeSignal: mediaDark,
+      toggleClass: (host: ElementRef<HTMLElement>, name: string, enabled: boolean) =>
+        host.nativeElement.classList.toggle(name, enabled),
+    },
+  };
+}
+
 describe('HarnessWorkspacePickerComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HarnessWorkspacePickerComponent],
-      providers: [{ provide: TranslateService, useValue: createTranslateStub() }],
+      providers: [mediaProvider(), { provide: TranslateService, useValue: createTranslateStub() }],
     });
   });
 
@@ -167,6 +193,62 @@ describe('HarnessWorkspacePickerComponent', () => {
 
     expect((byTestId<HTMLSelectElement>(fixture, 'workspace-picker-select') as HTMLSelectElement).disabled).toBe(true);
     expect((byTestId<HTMLInputElement>(fixture, 'workspace-picker-search') as HTMLInputElement).disabled).toBe(true);
+  });
+
+  it('declares exactly the seven theme slots', () => {
+    expect(Object.keys(harnessWorkspacePickerTheme).sort()).toEqual(
+      ['hint', 'hintWarn', 'input', 'root', 'search', 'searchLabel', 'select'].sort()
+    );
+  });
+
+  it('renders every theme slot through the DOM', () => {
+    const populated = mount({ workspaces: WORKSPACES });
+    for (const classes of [
+      harnessWorkspacePickerTheme.root,
+      harnessWorkspacePickerTheme.search,
+      harnessWorkspacePickerTheme.searchLabel,
+      harnessWorkspacePickerTheme.input,
+      harnessWorkspacePickerTheme.select,
+    ]) {
+      expectSlotRendered(populated, classes);
+    }
+
+    const empty = mount({ workspaces: [] });
+    expectSlotRendered(empty, harnessWorkspacePickerTheme.hint);
+
+    const unknown = mount({ workspaces: [WORKSPACES[0]] });
+    unknown.componentInstance.writeValue('ws-missing');
+    unknown.detectChanges();
+    expectSlotRendered(unknown, harnessWorkspacePickerTheme.hintWarn);
+  });
+
+  it('exposes the IDecafComponent surface and joins caller classes on the root slot', () => {
+    const mounted = mount({ workspaces: WORKSPACES, className: 'caller-class' });
+    const component = mounted.componentInstance;
+    expect(isSignal(component.className)).toBe(true);
+    expect(isSignal(component.uid)).toBe(true);
+    expect(isSignal(component.locale)).toBe(true);
+    expect(isSignal(component.refreshing)).toBe(true);
+    expect(isSignal(component.elementClass)).toBe(true);
+    expect(component.uid()).toMatch(/^dcf-harness-workspace-picker-/);
+
+    const element = byTestId(mounted, 'workspace-picker');
+    expect(element?.classList.contains('caller-class')).toBe(true);
+    expect(element?.classList.contains('dcf-harness-workspace-picker')).toBe(true);
+  });
+
+  it('follows the media service dark palette and honours enableDarkMode', () => {
+    const mounted = mount({ workspaces: WORKSPACES });
+    const host = harnessRoot(mounted);
+    expect(host.classList.contains(AngularEngineKeys.DARK_PALETTE_CLASS)).toBe(false);
+
+    mediaDark.set(true);
+    mounted.detectChanges();
+    expect(host.classList.contains(AngularEngineKeys.DARK_PALETTE_CLASS)).toBe(true);
+
+    mounted.componentRef.setInput('enableDarkMode', false);
+    mounted.detectChanges();
+    expect(host.classList.contains(AngularEngineKeys.DARK_PALETTE_CLASS)).toBe(false);
   });
 
   it('has no WCAG A/AA axe violations', async () => {
