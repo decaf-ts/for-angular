@@ -295,14 +295,18 @@ base `8d02b78c`; S2 commit records this report, `evidence/index.md` and the entr
 
 None on the component contract. Two process notes:
 
-- The shared `src/gen-ui/README.md` already carried an in-flight slice's uncommitted paragraph
-  (fence/node renderers). Only this spec's paragraph is staged/committed; the other slice's lines
-  stay in the working tree for its own commit.
-- DECISION FLAGGED FOR REVIEW: S1's commit also carries the `graphify-out/GRAPH_REPORT.md` and
-  `graphify-out/graph.json` changes, because they were already staged in the shared index when the
-  commit ran (`git commit -- <paths>` committed that index state). The implementer did not run
+- The shared `src/gen-ui/README.md` carried an in-flight slice's uncommitted paragraph (fence/node
+  renderers) at S1. While S2 was being prepared, a concurrent slice's commit (`8c4544cd`, action
+  provenance) committed the whole worktree README, including this spec's additive dock paragraph.
+  At the delivered HEAD the file names `GenuiPanelDockComponent` (`components/genui-panel-dock/`)
+  once and the contract gate proves it, so S2 has no README file change of its own; other slices'
+  text was never reworded.
+- DECISION FLAGGED FOR REVIEW: both commits (S1 `a430b24b`, S2 `4527434e`) also carry the
+  `graphify-out/GRAPH_REPORT.md` and `graphify-out/graph.json` changes. The files were already
+  staged (S1) or re-staged by the running hook right after an unstage (S2) in the shared index when
+  each commit ran; `git commit -- <paths>` committed that index state. The implementer did not run
   `graphify update`; the orchestrator owns the graph refresh at closing. vs the alternative of
-  amending the commit to drop them (not allowed: no amend). No product file is affected.
+  amending the commits to drop the graph files (not allowed: no amend). No product file is affected.
 
 ### Live scenario
 
