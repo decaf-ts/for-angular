@@ -184,8 +184,9 @@ measurements ran at `0a1938c5` and were re-run green at this HEAD):
 
 ## Implementation (implementer, 2026-12-16)
 
-Commit: S1 `a895654` (editor), S2 `1e384eb` (library), S3 the closing commit of this run (stories,
-entry README, evidence, this report). Branch `newForAngularMigrations`; no push, no branch switch.
+Commit: S1 `a895654` (editor), S2 `1e384eb` (library), S3 `eef1c89` (stories, entry README,
+evidence, this report) and `4da0d06` (evidence refresh recording the S3-HEAD re-runs). Branch
+`newForAngularMigrations`; no push, no branch switch.
 
 ### What was built
 
@@ -241,6 +242,11 @@ entry README, evidence, this report). Branch `newForAngularMigrations`; no push,
   contract-gate modes assert green.
 - The Storybook server already on port 6006 was reused; no second server started, nothing stopped.
   Screenshots taken by the browser tool live only in the tool's scratch folder and are not staged.
+- The repository's lefthook `pre-commit` graphify job regenerates `graphify-out/graph.json` and
+  `GRAPH_REPORT.md` and stages them into every commit it runs for, so the four slice commits above
+  carry the regenerated graph alongside the slice files; the graph is machine-generated and was not
+  hand-edited. Sibling sessions also landed three commits (`8eed55ff`, `5125ab06`, `7e6c379c`)
+  beneath this run while it executed, which is why the roadmap counts move between gate runs.
 
 ### Changed files
 
