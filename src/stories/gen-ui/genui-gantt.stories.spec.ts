@@ -19,8 +19,9 @@ describe('genui-gantt.stories — Storybook contract', () => {
   it('wires the default roadmap args and the collapse/action play', () => {
     const metaArgs: any = stories.args ?? {};
     expect(metaArgs.node.type).toBe('gantt');
-    expect(metaArgs.node.rows.length).toBe(2);
-    expect(metaArgs.node.rows[1].action).toBe('publish-notes');
+    expect(metaArgs.node.rows.length).toBe(3);
+    expect(metaArgs.node.rows[2].action).toBe('publish-notes');
+    expect(metaArgs.node.rows[1].milestone).toBe(true);
     expect(metaArgs.node.now).toBe('2026-11-03');
     expect(typeof (Default as any).play).toBe('function');
   });

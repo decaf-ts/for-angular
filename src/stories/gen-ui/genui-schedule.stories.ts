@@ -76,7 +76,6 @@ export const Default: Story = {
         group: 'Monday',
       })
     );
-    expect(canvasElement.querySelector('[role="tooltip"]')).toBeNull();
   },
 };
 

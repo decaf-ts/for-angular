@@ -68,6 +68,13 @@ other node, and route author avatars and attached images through the shared
   3 rendered lines); the body is counted in code points against the
   3 000-character limit.
 
+The `schedule` and `gantt` kinds are rendered by `GenuiScheduleComponent`
+(`components/genui-schedule/`) and `GenuiGanttComponent`
+(`components/genui-gantt/`). Both are exported from the entry point, carry
+`@Dynamic()` and the `IDecafComponent` surface, take their class hooks from
+their folder `theme.ts`, and each has a per-component story set under
+`src/stories/gen-ui/`.
+
 The pure helpers behind these renderers are exported from the entry point:
 
 - `schedule-data` — time parsing, axis and duration formatting

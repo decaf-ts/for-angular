@@ -30,11 +30,10 @@ const ROADMAP: GenuiGantt = {
     {
       group: 'Core',
       items: [
-        { label: 'API freeze', start: '2026-11-01', end: '2026-11-02', progress: 100, tone: 'success' },
         { label: 'QA pass', start: '2026-11-03', end: '2026-11-04', progress: 55, tone: 'accent', hint: 'regression' },
-        { label: 'GA launch', start: '2026-11-06', end: '2026-11-06', milestone: true, tone: 'warning' },
       ],
     },
+    { label: 'GA launch', start: '2026-11-06', end: '2026-11-06', milestone: true, tone: 'warning' },
     { label: 'Publish notes', start: '2026-11-05', end: '2026-11-06', progress: 40, action: 'publish-notes' },
   ],
 };
