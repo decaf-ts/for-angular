@@ -63,8 +63,15 @@ Implements `IDecafComponent` and is registered with `@Dynamic()` under its selec
 - Keep the save button bound to `key` and the value input — never to `$index`.
 - Keep `deletedKeys` filtering in `snapshot()` so inherited keys stay deleted across merges.
 - Keep the readonly guard inside the methods as well as the disabled buttons.
-- The component is not wired into `DcfModelBuilderComponent`; the local model builder owns its
-  own property editor.
+- `DcfModelBuilderComponent` embeds this component for its two property-editing surfaces
+  (`src/lib/components/builders/model/model-builder.component.ts` — import at line 52,
+  standalone `imports` at line 119; `src/lib/components/builders/model/model-builder.component.html`
+  — rendered at lines 462 and 602): child-model extra props (`[inputObject]="prop.uiChild?.props ?? {}"`,
+  `[readonlyProperties]="['name', 'multiple']"`,
+  `(objectBuildEvent)="updateUiChildProperties(i, $event)"`) and `uilistprop` extra props when
+  `prop.ui.uilistpropOn === true` (`[inputObject]="prop.ui.uilistpropProps ?? {}"`,
+  `(objectBuildEvent)="handleUiListPropProps(i, $event)"`). The builder delegates these two
+  surfaces here; it has none of its own.
 
 ## Testing
 
