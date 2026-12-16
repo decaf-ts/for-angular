@@ -1,8 +1,11 @@
 import {
   addGanttDays,
+  ganttBarTag,
+  ganttBarTagSide,
   ganttConfigFromFields,
   ganttDateOnly,
   ganttDependencyType,
+  ganttDurationParts,
   ganttRangeLabel,
   normalizeGanttDate,
   sameGanttInstant,
@@ -104,6 +107,32 @@ describe('gantt.utils', () => {
       expect(ganttRangeLabel(start, end, 'pt-BR')).toContain('–');
       expect(ganttRangeLabel(start, start, 'en-US', true)).toBe('Mar 1');
       expect(ganttRangeLabel(null, end, 'en-US')).toBe('');
+    });
+  });
+
+  describe('ganttBarTag', () => {
+    const labels = {
+      days: (value: number): string => `${value} d`,
+      hours: (hours: number, minutes: number): string => `${hours}h ${minutes}m`,
+      percent: (value: number): string => `${value}%`,
+    };
+
+    it('renders the duration and progress, the duration alone, and the hour precision', () => {
+      const start = new Date(2024, 2, 1);
+      const twoDays = new Date(2024, 2, 2);
+      expect(ganttBarTag(start, twoDays, 55, labels)).toBe('2 d · 55%');
+      expect(ganttBarTag(start, twoDays, null, labels)).toBe('2 d');
+      expect(ganttDurationParts(start, twoDays)).toEqual({ unit: 'days', days: 2 });
+      expect(ganttBarTag(start, twoDays, 10, labels)).toBe('2 d · 10%');
+      expect(ganttBarTag(start, null, 10, labels)).toBeNull();
+    });
+
+    it('flips the tag side when the bar ends in the right third of the track', () => {
+      expect(ganttBarTagSide({ x: 10, width: 40 }, 300)).toBe('right');
+      expect(ganttBarTagSide({ x: 200, width: 50 }, 300)).toBe('left');
+      expect(ganttBarTagSide({ x: 220, width: 80 }, 300)).toBe('left');
+      expect(ganttBarTagSide(undefined, 300)).toBe('right');
+      expect(ganttBarTagSide({ x: 10, width: 40 }, 0)).toBe('right');
     });
   });
 

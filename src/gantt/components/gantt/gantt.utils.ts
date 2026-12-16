@@ -199,6 +199,106 @@ export function ganttRangeLabel(
 }
 
 /**
+ * Duration of a task expressed in the active timeline scale.
+ *
+ * The day family counts calendar days inclusively (a task from the 1st to the 3rd lasts `3 d`);
+ * the hour scale counts minutes and splits them into whole hours and the remaining minutes.
+ *
+ * @property unit - Whether the duration is expressed in days or hours.
+ * @property days - Inclusive calendar days, on the day family.
+ * @property hours - Whole hours, on the hour scale.
+ * @property minutes - Remaining minutes, on the hour scale.
+ *
+ * @category Gantt
+ */
+export interface GanttDurationParts {
+  readonly unit: 'days' | 'hours';
+  readonly days?: number;
+  readonly hours?: number;
+  readonly minutes?: number;
+}
+
+/**
+ * Computes the {@link GanttDurationParts} of a task for the active timeline scale.
+ *
+ * @param start - Normalized start instant, or `null`.
+ * @param end - Normalized end instant, or `null`.
+ * @returns The duration parts, or `null` when the range is unreadable or inverted.
+ *
+ * @category Gantt
+ */
+export function ganttDurationParts(
+  start: Date | null,
+  end: Date | null
+): GanttDurationParts | null {
+  if (!start || !end || end.getTime() < start.getTime()) return null;
+  const startDay = startOfGanttDay(start).getTime();
+  const endDay = startOfGanttDay(end).getTime();
+  // the local calendar subtraction absorbs DST shifts; the inclusive count keeps a one-day task at 1
+  const days = Math.max(1, Math.round((endDay - startDay) / 86_400_000) + 1);
+  return { unit: 'days', days };
+}
+
+/**
+ * Localized fragments the bar duration tag is composed of.
+ *
+ * @property days - Renders the day count (`2 d`).
+ * @property hours - Renders hours and minutes (`1h 30m`).
+ * @property percent - Renders the progress percentage (`55%`).
+ *
+ * @category Gantt
+ */
+export interface GanttBarTagLabels {
+  readonly days: (days: number) => string;
+  readonly hours: (hours: number, minutes: number) => string;
+  readonly percent: (value: number) => string;
+}
+
+/**
+ * Builds the bar duration tag: `<duration> · <progress>%`, the duration alone when progress is
+ * untracked (`2 d`), and `null` for an unreadable range.
+ *
+ * @param start - Normalized start instant, or `null`.
+ * @param end - Normalized end instant, or `null`.
+ * @param progressPercent - Progress percentage (0-100), or `null` when the task tracks none.
+ * @param labels - Localized fragments (see {@link GanttBarTagLabels}).
+ * @returns The tag text, or `null` when there is no duration to show.
+ *
+ * @category Gantt
+ */
+export function ganttBarTag(
+  start: Date | null,
+  end: Date | null,
+  progressPercent: number | null,
+  labels: GanttBarTagLabels
+): string | null {
+  const parts = ganttDurationParts(start, end);
+  if (!parts) return null;
+  const duration =
+    parts.unit === 'hours'
+      ? labels.hours(parts.hours ?? 0, parts.minutes ?? 0)
+      : labels.days(parts.days ?? 1);
+  return progressPercent === null ? duration : `${duration} · ${labels.percent(progressPercent)}`;
+}
+
+/**
+ * Picks the side of the bar the duration tag renders on.
+ *
+ * @param refs - Bar geometry reported by the vendor (`x` and `width`), when known.
+ * @param trackWidth - Width of the visible track, in pixels.
+ * @returns `left` when the bar ends in the right third of the track, `right` otherwise.
+ *
+ * @category Gantt
+ */
+export function ganttBarTagSide(
+  refs: { readonly x: number; readonly width: number } | null | undefined,
+  trackWidth: number
+): 'left' | 'right' {
+  if (!refs || !(trackWidth > 0)) return 'right';
+  return refs.x + refs.width >= trackWidth * (2 / 3) ? 'left' : 'right';
+}
+
+/**
  * Normalizes a {@link GanttDependencyInput} into a resolved dependency.
  *
  * @param input - Raw dependency value from task data.

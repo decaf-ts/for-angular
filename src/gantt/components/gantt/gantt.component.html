@@ -177,6 +177,7 @@
           <ng-template
             #bar
             let-item="item"
+            let-refs="refs"
           >
             @let context = barContext(item);
             <span
@@ -197,6 +198,13 @@
                   [ngTemplateOutlet]="bar.templateRef"
                   [ngTemplateOutletContext]="context"
                 />
+              } @else if (context.milestone) {
+                <span
+                  class="dcf-gantt-bar-milestone-date"
+                  [ngClass]="theme.barMilestoneDate"
+                >
+                  {{ milestoneLabel(context) }}
+                </span>
               } @else {
                 <span
                   class="dcf-gantt-bar-label"
@@ -204,6 +212,15 @@
                 >
                   {{ context.title }}
                 </span>
+                @if (barTag(context); as tag) {
+                  <span
+                    class="dcf-gantt-bar-duration"
+                    [ngClass]="theme.barDuration"
+                    [attr.data-side]="barTagSide(refs)"
+                  >
+                    {{ tag }}
+                  </span>
+                }
               }
             </span>
           </ng-template>

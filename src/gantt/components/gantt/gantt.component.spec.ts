@@ -12,7 +12,11 @@ import { AngularEngineKeys, NgxMediaService } from '@decaf-ts/for-angular';
 import type { GanttConfig, GanttTaskDateChangeEvent } from './theme';
 import '../../../assets/core.css';
 import { DcfGanttComponent } from './gantt.component';
-import { DcfGanttEmptyDirective, DcfGanttTaskDetailDirective } from '../../directives/gantt-template.directives';
+import {
+  DcfGanttBarDirective,
+  DcfGanttEmptyDirective,
+  DcfGanttTaskDetailDirective,
+} from '../../directives/gantt-template.directives';
 import { ganttTheme } from './theme';
 import { ganttRangeLabel } from './gantt.utils';
 import { resolveGanttLocale } from './gantt-locale';
@@ -89,6 +93,20 @@ class DualLocaleHost {
   readonly config = CONFIG;
 }
 
+@Component({
+  standalone: true,
+  imports: [DcfGanttComponent, DcfGanttBarDirective],
+  template: `<ngx-decaf-gantt [items]="items" [config]="config">
+    <ng-template ngx-decaf-gantt-bar let-task let-progressPercent="progressPercent">
+      {{ task.title }} · {{ progressPercent }}%
+    </ng-template>
+  </ngx-decaf-gantt>`,
+})
+class BarHost {
+  readonly items = TASKS;
+  readonly config = CONFIG;
+}
+
 interface RenderOptions {
   currentLang?: string;
   translations?: Record<string, string>;
@@ -161,7 +179,7 @@ function configure(options: RenderOptions = {}, imports: unknown[] = [DcfGanttCo
     },
   };
   TestBed.configureTestingModule({
-    imports: [...imports, DcfGanttTaskDetailDirective, DcfGanttEmptyDirective, DetailHost, EmptyHost],
+    imports: [...imports, DcfGanttTaskDetailDirective, DcfGanttEmptyDirective, DetailHost, EmptyHost, BarHost],
     providers: [
       provideRouter([]),
       { provide: TranslateService, useValue: translate },
@@ -1160,6 +1178,45 @@ describe('DcfGanttComponent', () => {
       expect(byId.get('locked')?.classList.contains('dcf-gantt-bar-readonly')).toBe(true);
     });
 
+    it('renders the duration tag beside the bar, the duration alone without progress, and the milestone date', async () => {
+      const translations = {
+        'component.gantt.duration_days': '{{value}} d',
+        'component.gantt.duration_hours': '{{hours}}h {{minutes}}m',
+        'component.gantt.progress_value': '{{value}}%',
+      };
+      const fixture = render({ translations });
+      const bars = await renderVendorBars(fixture);
+      const byId = new Map(bars.map((bar) => [bar.getAttribute('data-gantt-task-id'), bar]));
+      const alpha = byId.get('a') as HTMLElement;
+      expect(alpha.querySelector('.dcf-gantt-bar-duration')?.textContent?.trim()).toBe('3 d · 40%');
+      expect(['left', 'right']).toContain(
+        alpha.querySelector('.dcf-gantt-bar-duration')?.getAttribute('data-side')
+      );
+      expect(alpha.querySelector('.dcf-gantt-bar-label')?.textContent?.trim()).toBe('Alpha');
+      const milestone = byId.get('m') as HTMLElement;
+      expect(milestone.querySelector('.dcf-gantt-bar-duration')).toBeNull();
+      expect(milestone.querySelector('.dcf-gantt-bar-milestone-date')?.textContent?.trim()).not.toBe('');
+
+      const withoutProgress = render({ items: [{ ...TASKS[0], progress: undefined }], translations });
+      const [only] = await renderVendorBars(withoutProgress);
+      expect(only.querySelector('.dcf-gantt-bar-duration')?.textContent?.trim()).toBe('3 d');
+    });
+
+    it('replaces the default title, tag and milestone date with a projected bar template', async () => {
+      configure({}, [DcfGanttComponent]);
+      const fixture = TestBed.createComponent(BarHost);
+      fixture.detectChanges();
+      const bars = await renderVendorBars(fixture);
+      const byId = new Map(bars.map((bar) => [bar.getAttribute('data-gantt-task-id'), bar]));
+      const alpha = byId.get('a') as HTMLElement;
+      expect(alpha.querySelector('.dcf-gantt-bar-label')).toBeNull();
+      expect(alpha.querySelector('.dcf-gantt-bar-duration')).toBeNull();
+      expect(alpha.textContent).toContain('Alpha · 40%');
+      const milestone = byId.get('m') as HTMLElement;
+      expect(milestone.querySelector('.dcf-gantt-bar-milestone-date')).toBeNull();
+      expect(milestone.textContent).toContain('Milestone · 0%');
+    });
+
     it('puts the keyboard focus indicator on the actual focusable vendor bar', async () => {
       const fixture = render();
       const bars = await renderVendorBars(fixture);
@@ -1372,29 +1429,50 @@ describe('DcfGanttComponent', () => {
     });
   });
 
-  it('keeps the progress overlay visible on the bar in dark mode', () => {
+  it('keeps the progress fill at 3:1 against the row surface in both palettes', () => {
     const stylesheet = readFileSync(join(process.cwd(), 'src/gantt/components/gantt/gantt.component.scss'), 'utf-8');
+    const theme = readFileSync(join(process.cwd(), 'src/gantt/components/gantt/gantt-theme.scss'), 'utf-8');
     const palette = readFileSync(join(process.cwd(), 'src/assets/theme/variables.scss'), 'utf-8');
-    expect(stylesheet).toContain(
-      '.dcf-palette-dark .dcf-gantt .gantt-bar-content-progress {\n  background: var(--dcf-color-gray-9);'
+    expect(stylesheet).toContain('.dcf-gantt .gantt-bar-content-progress {\n  /* Primary fill');
+    expect(stylesheet).toMatch(
+      /\.dcf-palette-dark \.dcf-gantt \.gantt-bar-content-progress[\s\S]*?color-mix\(\s*in srgb,\s*var\(--gantt-color-primary\) 70%,\s*var\(--dcf-color-contrast-white\)\s*\)/
     );
-    expect(palette).toContain('--dcf-color-gray-0: var(--color-gray-50)');
-    expect(palette).toContain('--dcf-color-gray-9: var(--color-gray-900)');
+    expect(theme).toMatch(
+      /background: color-mix\(\s*in srgb,\s*var\(--gantt-color-primary\) 16%,\s*var\(--gantt-color-background\)/
+    );
+    expect(theme).toContain('var(--gantt-color-primary) 60%');
 
-    const luminance = (hex: string): number => {
-      const channels =
-        hex
-          .slice(1)
-          .match(/.{2}/g)
-          ?.map((channel) => parseInt(channel, 16) / 255) ?? [];
-      const linear = channels.map((channel) =>
-        channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
+    const primary = /\$dcf-color-primary:\s*(#[0-9a-fA-F]{6})/.exec(palette)?.[1] as string;
+    const mix = (foreground: string, background: string, weight: number): string => {
+      const channels = (hex: string): number[] => [1, 3, 5].map((index) => parseInt(hex.slice(index, index + 2), 16));
+      const foregroundChannels = channels(foreground);
+      const backgroundChannels = channels(background);
+      return (
+        '#' +
+        foregroundChannels
+          .map((value, index) =>
+            Math.round(value * weight + backgroundChannels[index] * (1 - weight))
+              .toString(16)
+              .padStart(2, '0')
+          )
+          .join('')
       );
-      return 0.2126 * (linear[0] ?? 0) + 0.7152 * (linear[1] ?? 0) + 0.0722 * (linear[2] ?? 0);
     };
-    const light = luminance('#f9fafb');
-    const dark = luminance('#101828');
-    expect((light + 0.05) / (dark + 0.05)).toBeGreaterThanOrEqual(3);
+    const luminance = (hex: string): number => {
+      const linear = [1, 3, 5].map((index) => {
+        const channel = parseInt(hex.slice(index, index + 2), 16) / 255;
+        return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+    };
+    const contrast = (left: string, right: string): number => {
+      const a = luminance(left);
+      const b = luminance(right);
+      return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    };
+    expect(contrast(primary, '#ffffff')).toBeGreaterThanOrEqual(3);
+    expect(contrast(mix(primary, '#ffffff', 0.7), '#101828')).toBeGreaterThanOrEqual(3);
+    expect(contrast(mix(primary, '#ffffff', 0.6), '#ffffff')).toBeGreaterThanOrEqual(3);
   });
 
   it('composes the active forced-colors state and narrow toolbar layout', () => {
@@ -1457,8 +1535,10 @@ describe('DcfGanttComponent', () => {
       ganttTheme.tableProgress,
       ganttTheme.bar,
       ganttTheme.barLabel,
+      ganttTheme.barDuration,
       ganttTheme.barMilestone,
       ganttTheme.barMilestoneDiamond,
+      ganttTheme.barMilestoneDate,
       ganttTheme.help,
       ganttTheme.srOnly,
     ])

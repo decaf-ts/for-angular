@@ -51,14 +51,21 @@
   --dcf-gantt-gray-600: var(--dcf-color-gray-4, var(--color-gray-400));
 }
 
-/* Bar colors: light track tinted from primary, mid primary tint for the progress amount (dark label stays readable), dark readable label.
-   ngx-gantt writes inline backgrounds on both elements, so only !important can override them. */
+/* Bar colors: a light primary-tinted track with a 60% primary outline, and the solid primary
+   progress fill (light) or its 70% contrast-white mix (dark). ngx-gantt writes inline
+   backgrounds on both elements, so only !important can override them. */
 .dcf-gantt .gantt-bar-content {
   background: color-mix(
     in srgb,
-    var(--gantt-color-primary) 22%,
+    var(--gantt-color-primary) 16%,
     var(--gantt-color-background)
   ) !important;
+  border: 1px solid
+    color-mix(
+      in srgb,
+      var(--gantt-color-primary) 60%,
+      var(--gantt-color-background)
+    );
   padding: 0 0.25rem;
   font-weight: var(--dcf-font-weight-medium);
 }
@@ -67,14 +74,6 @@
   display: flex;
   align-content: center;
   color: var(--dcf-color-primary) !important;
-}
-
-.dcf-gantt .gantt-bar-content-progress {
-  background: color-mix(
-    in srgb,
-    var(--gantt-color-primary) 60%,
-    var(--gantt-color-background)
-  ) !important;
 }
 
 .dcf-gantt .dcf-gantt-bar-label {

@@ -79,13 +79,39 @@
 }
 
 .dcf-gantt .gantt-bar-content {
+  position: relative; /* anchors the duration tag rendered outside the bar body */
   display: flex;
   align-items: center;
   min-width: 24px;
   min-height: 24px;
   overflow: visible;
-  border-radius: 4px;
+  border-radius: 6px;
   cursor: pointer;
+}
+
+/* The tag sits just past the bar's end, and flips to the left when the bar ends in the right
+   third of the track so it never runs off the canvas. */
+.dcf-gantt .dcf-gantt-bar-duration {
+  position: absolute;
+  left: 100%;
+  margin-left: 0.375rem;
+  pointer-events: none;
+}
+
+.dcf-gantt .dcf-gantt-bar-duration[data-side='left'] {
+  left: auto;
+  right: 100%;
+  margin-left: 0;
+  margin-right: 0.375rem;
+}
+
+/* Milestone: a dated amber diamond, mixed from the warning token so both palettes clear 3:1. */
+.dcf-gantt .dcf-gantt-bar-milestone-diamond {
+  background: color-mix(
+    in srgb,
+    var(--dcf-color-warning) 75%,
+    var(--dcf-color-contrast-black)
+  ) !important;
 }
 
 .dcf-gantt .gantt-bar-content:focus-visible {
@@ -109,6 +135,7 @@
   min-width: 0;
   overflow: visible;
   background: transparent;
+  border: 0;
   box-shadow: none;
 }
 
@@ -124,6 +151,7 @@
 .dcf-gantt .gantt-bar-content-progress {
   /* Primary fill occupies the progress amount; the vendor paints this track primary by default. */
   background: var(--gantt-color-primary);
+  border-radius: 6px;
 }
 
 @keyframes dcf-gantt-spin {
@@ -132,8 +160,14 @@
   }
 }
 
-.dcf-palette-dark .dcf-gantt .gantt-bar-content-progress {
-  background: var(--dcf-color-gray-9);
+/* Dark palette: lift the fill toward white so it keeps 3:1 against the dark row surface. */
+.dcf-palette-dark .dcf-gantt .gantt-bar-content-progress,
+.dark .dcf-gantt .gantt-bar-content-progress {
+  background: color-mix(
+    in srgb,
+    var(--gantt-color-primary) 70%,
+    var(--dcf-color-contrast-white)
+  ) !important;
 }
 
 @media (forced-colors: active) {

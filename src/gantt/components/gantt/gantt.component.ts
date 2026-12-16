@@ -72,6 +72,8 @@ import { ganttTheme } from './theme';
 import type { IGanttTheme } from './theme';
 import {
   addGanttDays,
+  ganttBarTag,
+  ganttBarTagSide,
   ganttDateOnly,
   ganttRangeLabel,
   normalizeGanttDate,
@@ -852,6 +854,35 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
       readOnly: !this.isEditable(),
       tooltip: mapped?.tooltip ?? null,
     };
+  }
+
+  /**
+   * Duration tag rendered beside the default bar: `<duration> · <progress>%`, the duration alone
+   * when the task tracks no progress, and `null` for a milestone or an unreadable range.
+   */
+  protected barTag(context: GanttBarTemplateContext<T>): string | null {
+    if (context.milestone) return null;
+    const progress = this.mapping().byId.get(context.taskId)?.progress ?? null;
+    return ganttBarTag(context.start, context.end, progress === null ? null : Math.round(progress * 100), {
+      days: (value) => this.text('duration_days', { value }),
+      hours: (hours, minutes) => this.text('duration_hours', { hours, minutes }),
+      percent: (value) => this.text('progress_value', { value }),
+    });
+  }
+
+  /** Side of the bar the duration tag renders on, from the vendor bar geometry. */
+  protected barTagSide(refs: { x: number; width: number } | null | undefined): 'left' | 'right' {
+    return ganttBarTagSide(refs, this.ganttView()?.view?.width ?? 0);
+  }
+
+  /** Milestone date rendered beside the diamond, in the active locale. */
+  protected milestoneLabel(context: GanttBarTemplateContext<T>): string {
+    return ganttRangeLabel(
+      context.start,
+      context.end,
+      resolveGanttLocale(this.effectiveLocale()).id,
+      true
+    );
   }
 
   protected detailContext(mapped: GanttMappedTask<T>): GanttTaskDetailTemplateContext<T> {

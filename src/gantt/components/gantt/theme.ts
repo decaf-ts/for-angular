@@ -392,8 +392,10 @@ export interface IGanttTheme {
   readonly tableProgress: string;
   readonly bar: string;
   readonly barLabel: string;
+  readonly barDuration: string;
   readonly barMilestone: string;
   readonly barMilestoneDiamond: string;
+  readonly barMilestoneDate: string;
   readonly issues: string;
   readonly issue: string;
   readonly detail: string;
@@ -436,10 +438,14 @@ export const ganttTheme = {
   tableProgress: 'dcf-gantt-table-progress tabular-nums [color:var(--gantt-color-text-muted)]',
   bar: 'dcf-gantt-bar flex min-w-0 items-center rounded',
   barLabel:
-    'dcf-gantt-bar-label block max-w-full overflow-hidden text-ellipsis whitespace-nowrap rounded-[3px] bg-[rgba(15,23,42,0.28)] px-1.5 py-0.5 text-xs leading-none text-white [text-shadow:0_1px_1px_rgba(0,0,0,0.35)] forced-colors:bg-[CanvasText] forced-colors:text-[Canvas]',
+    'dcf-gantt-bar-label block max-w-full overflow-hidden text-ellipsis whitespace-nowrap text-xs leading-none [color:var(--gantt-color-text-main)]',
+  barDuration:
+    'dcf-gantt-bar-duration whitespace-nowrap text-[0.7rem] tabular-nums [color:var(--gantt-color-text-muted)]',
   barMilestone: 'dcf-gantt-bar-milestone inline-flex w-max items-center gap-2 overflow-visible',
   barMilestoneDiamond:
-    'dcf-gantt-bar-milestone-diamond size-3 min-w-3 rotate-45 rounded-sm bg-[var(--gantt-color-primary)] forced-colors:bg-[Highlight]',
+    'dcf-gantt-bar-milestone-diamond size-3 min-w-3 rotate-45 rounded-sm forced-colors:bg-[Highlight]',
+  barMilestoneDate:
+    'dcf-gantt-bar-milestone-date whitespace-nowrap text-[0.7rem] tabular-nums [color:var(--gantt-color-text-muted)]',
   issues:
     'dcf-gantt-issues m-0 border-l-[3px] border-[var(--gantt-color-danger)] bg-[var(--gantt-color-gray-100)] py-2 pl-8 pr-3 text-[0.8rem] [color:var(--gantt-color-text-muted)] forced-colors:border-[CanvasText]',
   issue: 'dcf-gantt-issue my-0.5',
