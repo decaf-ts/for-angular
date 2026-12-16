@@ -3,6 +3,7 @@
   [class.dcf-gantt-readonly]="readOnly()"
   [class.dcf-gantt-disabled]="disabled()"
   [class.dcf-gantt-busy]="loading() || refreshing()"
+  [class.dcf-gantt-today-marker-off]="!showTodayMarker()"
   role="region"
   tabindex="-1"
   [attr.aria-label]="labelText(label(), 'label')"

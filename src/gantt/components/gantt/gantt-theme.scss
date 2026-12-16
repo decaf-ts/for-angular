@@ -28,9 +28,11 @@
   --gantt-color-gray-500: var(--dcf-gantt-gray-500);
   --gantt-color-gray-600: var(--dcf-gantt-gray-600);
 
-  --gantt-header-height: 44px;
-  --gantt-row-height: 44px;
-  --gantt-bar-height: 24px;
+  /* Declared here as well as in the GANTT_GLOBAL_CONFIG style options: the vendor sets the same
+     variables inline, and both places must agree for the bar offset (rowHeight - barHeight) / 2. */
+  --gantt-header-height: 36px;
+  --gantt-row-height: 32px;
+  --gantt-bar-height: 22px;
 }
 
 .dark .dcf-gantt,

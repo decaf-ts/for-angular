@@ -291,6 +291,7 @@ describe('DcfGanttComponent', () => {
       'draggable',
       'selectable',
       'showTodayLine',
+      'showTodayMarker',
       'sideWidth',
       'label',
       'emptyLabel',
@@ -348,6 +349,33 @@ describe('DcfGanttComponent', () => {
     fixture.componentRef.setInput('instanceId', 'timeline-instance');
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('#timeline-instance-help')).not.toBeNull();
+  });
+
+  it('hides the today marker from the showTodayMarker input while the axis stays readable', () => {
+    const fixture = render();
+    const root = fixture.nativeElement.querySelector('[role="region"]') as HTMLElement;
+    expect(fixture.componentInstance.showTodayMarker()).toBe(true);
+    expect(root.classList.contains('dcf-gantt-today-marker-off')).toBe(false);
+    fixture.componentRef.setInput('showTodayMarker', false);
+    fixture.detectChanges();
+    expect(root.classList.contains('dcf-gantt-today-marker-off')).toBe(true);
+    // the marker is hidden by the stylesheet rule scoped to the root class, never by deleting the
+    // vendor overlay: the tick text keeps rendering underneath
+    const stylesheet = readFileSync(join(process.cwd(), 'src/gantt/components/gantt/gantt.component.scss'), 'utf-8');
+    expect(stylesheet).toContain('.dcf-gantt-today-marker-off .today-rect');
+    fixture.componentRef.setInput('showTodayMarker', true);
+    fixture.detectChanges();
+    expect(root.classList.contains('dcf-gantt-today-marker-off')).toBe(false);
+  });
+
+  it('declares the 36/32/22 timeline metrics in the style options and the CSS variables', () => {
+    const fixture = render();
+    const styleOptions = fixture.debugElement.injector.get(GanttConfigService).config.styleOptions;
+    expect(styleOptions).toMatchObject({ headerHeight: 36, rowHeight: 32, barHeight: 22 });
+    const stylesheet = readFileSync(join(process.cwd(), 'src/gantt/components/gantt/gantt-theme.scss'), 'utf-8');
+    expect(stylesheet).toContain('--gantt-header-height: 36px');
+    expect(stylesheet).toContain('--gantt-row-height: 32px');
+    expect(stylesheet).toContain('--gantt-bar-height: 22px');
   });
 
   it('binds readOnly through the readonly template alias and viewType two-way', () => {

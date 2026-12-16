@@ -10,6 +10,74 @@
   height: 100%;
 }
 
+/* Axis markers: a thin today underline (the vendor paints a 35x24 pill above the tick text, so a
+   filled pill would hide the date it marks), and a 1px now line closed by a round dot. */
+.dcf-gantt .today-rect {
+  width: 35px;
+  height: 3px;
+  /* The vendor positions the pill inline for its 24px height; keep the underline at the band's
+     bottom edge instead. */
+  top: calc(var(--gantt-header-height, 36px) - 3px) !important;
+  border-radius: 999px;
+  background: var(--gantt-color-primary);
+  color: transparent;
+  font-size: 0;
+  line-height: 0;
+  overflow: hidden;
+}
+
+.dcf-gantt-today-marker-off .today-rect {
+  display: none;
+}
+
+.dcf-gantt .today-line {
+  width: 2px;
+  background: var(--gantt-color-primary);
+}
+
+.dcf-gantt .today-line::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 999px;
+  background: var(--gantt-color-primary);
+  box-shadow: 0 0 0 2px var(--gantt-color-background);
+  /* The vendor scales the line with scaleX(0.5); counter-scale so the dot stays round. */
+  transform: scaleX(2);
+}
+
+.dcf-gantt .gantt-calendar-header text.today {
+  fill: var(--gantt-color-text-main);
+  font-weight: var(--dcf-font-weight-medium);
+}
+
+.dcf-gantt .gantt-calendar-header text.weekend {
+  fill: var(--gantt-color-text-muted);
+}
+
+/* Discreet horizontal scrollbar: one thin track, a rounded thumb. */
+.dcf-gantt .gantt-main-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--gantt-color-gray-500) transparent;
+}
+
+.dcf-gantt .gantt-main-scrollbar::-webkit-scrollbar {
+  height: 6px;
+}
+
+.dcf-gantt .gantt-main-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.dcf-gantt .gantt-main-scrollbar::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: var(--gantt-color-gray-500);
+}
+
 .dcf-gantt .gantt-bar-content {
   display: flex;
   align-items: center;

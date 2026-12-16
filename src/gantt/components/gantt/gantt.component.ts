@@ -174,6 +174,11 @@ function ganttDayOrdinal(value: Date): number {
           ...inherited,
           styleOptions: {
             ...styleOptions,
+            // The vendor positions bars with these metrics (`(rowHeight - barHeight) / 2`), and
+            // `gantt-theme.scss` declares the same values as `--gantt-*` variables.
+            headerHeight: 36,
+            rowHeight: 32,
+            barHeight: 22,
             primaryColor: 'var(--dcf-gantt-primary)',
             themes: {
               ...styleOptions.themes,
@@ -283,6 +288,12 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
    * @summary Defaults to true and shows the today line on the timeline.
    */
   readonly showTodayLine = input(true);
+  /**
+   * @description Controls visibility of the today marker on the axis.
+   * @summary Defaults to true; when false the root carries `dcf-gantt-today-marker-off`, the
+   * marker is hidden and the today tick date stays readable.
+   */
+  readonly showTodayMarker = input(true);
   /**
    * @description Width reserved for the task-name side panel.
    * @summary Expressed in pixels; defaults to 280.
