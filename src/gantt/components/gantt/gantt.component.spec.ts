@@ -1204,7 +1204,7 @@ describe('DcfGanttComponent', () => {
       ) as HTMLElement;
       expect(caret).not.toBeNull();
       expect(caret.getAttribute('data-expanded')).toBe('true');
-      expect(caret.classList.contains('rotate-90')).toBe(true);
+      expect(caret.getAttribute('aria-hidden')).toBe('true');
       title.click();
       fixture.detectChanges();
       expect(title.classList.contains('expanded')).toBe(false);
@@ -1212,7 +1212,6 @@ describe('DcfGanttComponent', () => {
         '.gantt-group [data-gantt-group-caret]'
       ) as HTMLElement;
       expect(collapsed.getAttribute('data-expanded')).toBe('false');
-      expect(collapsed.classList.contains('rotate-90')).toBe(false);
       title.click();
       fixture.detectChanges();
       expect(title.classList.contains('expanded')).toBe(true);

@@ -1,3 +1,5 @@
+import type { DemoTask } from './gantt.stories';
+import { DayScale } from './gantt.stories';
 import { TODAY_ANCHORED_DAY_ARGS, ganttTodayRange } from './gantt-story-range';
 
 describe('gantt story range', () => {
@@ -12,13 +14,27 @@ describe('gantt story range', () => {
     expect(ganttTodayRange(now)).toEqual(range);
   });
 
-  it('marks the story args as a day scale whose range contains today', () => {
-    expect(TODAY_ANCHORED_DAY_ARGS.viewType).toBe('day');
+  it('ships the anchored range as the DayScale story args and keeps every fixture inside it', () => {
+    const args = DayScale.args as unknown as {
+      start: string;
+      end: string;
+      viewType: string;
+      items: readonly DemoTask[];
+    };
+    // deleting the anchor from the story (or renaming these args) fails here
+    expect(args.start).toBe(TODAY_ANCHORED_DAY_ARGS.start);
+    expect(args.end).toBe(TODAY_ANCHORED_DAY_ARGS.end);
+    expect(args.viewType).toBe('day');
     const today = new Date();
-    const start = new Date(`${TODAY_ANCHORED_DAY_ARGS.start}T00:00:00`).getTime();
-    const end = new Date(`${TODAY_ANCHORED_DAY_ARGS.end}T00:00:00`).getTime();
-    const now = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
-    expect(start).toBeLessThanOrEqual(now);
-    expect(end).toBeGreaterThanOrEqual(now);
+    const todayMidnight = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
+    const start = new Date(`${args.start}T00:00:00`).getTime();
+    const end = new Date(`${args.end}T00:00:00`).getTime();
+    expect(start).toBeLessThanOrEqual(todayMidnight);
+    expect(end).toBeGreaterThanOrEqual(todayMidnight);
+    expect(args.items.length).toBeGreaterThan(0);
+    for (const task of args.items) {
+      expect(new Date(`${task.start}T00:00:00`).getTime()).toBeGreaterThanOrEqual(start);
+      expect(new Date(`${task.end}T00:00:00`).getTime()).toBeLessThanOrEqual(end);
+    }
   });
 });

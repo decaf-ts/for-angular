@@ -16,7 +16,7 @@ import type {
 } from '@decaf-ts/for-angular/gantt';
 import { darkModeTemplate } from '../utils/dark-mode';
 import { getStoryMeta } from '../utils/story-meta';
-import { TODAY_ANCHORED_DAY_ARGS } from './gantt-story-range';
+import { TODAY_ANCHORED_DAY_ARGS, TODAY_ANCHORED_TASKS } from './gantt-story-range';
 
 /**
  * @module stories/gantt
@@ -24,7 +24,7 @@ import { TODAY_ANCHORED_DAY_ARGS } from './gantt-story-range';
  * @summary Retains the upstream states and adds the day, hour and grouped timelines, the today
  * marker on/off states, templates, locale, caller-class and palette coverage.
  */
-interface DemoTask {
+export interface DemoTask {
   id: string;
   title: string;
   start: string;
@@ -247,8 +247,8 @@ export const Dependencies: Story = {
 };
 export const DayScale: Story = {
   name: 'Day scale',
-  // anchored to today so the today marker and its tick render deterministically
-  args: TODAY_ANCHORED_DAY_ARGS,
+  // range and fixtures anchored to today so the today marker and the bars render deterministically
+  args: { ...TODAY_ANCHORED_DAY_ARGS, items: TODAY_ANCHORED_TASKS as DemoTask[] },
   render: (args) => controlledRender(args),
 };
 export const HourScale: Story = {

@@ -255,6 +255,27 @@ Gates after the fix round: scoped suite `Test Files 5 passed (5)` / `Tests 90 pa
 `gantt-story-range.spec.ts` adds 2), `rtk proxy npm run lint` green, both `tsc` exit 0, contract gate
 state and `--contract` green, `npm run storybook:build` and `npm run build:lib` exit 0.
 
+### Follow-up round (approved review)
+
+1. **The `Day scale` fixtures are anchored to the same window as its range** (`ganttTodayTasks(now)`:
+   four tasks between today − 5 and today + 6, one milestone), so the story shows bars AND the
+   today marker. Live, no URL args at 1280 px: 4 bars, titles `Discovery` / `Adapter work` /
+   `Review milestone` / `Documentation`, tags `4 d · 100%`, `6 d · 60%`, `6 d · 20%`, marker shown at
+   3 px with tick `16`, no page overflow.
+2. **The story spec now imports the story module** and asserts `DayScale.args` carries
+   `TODAY_ANCHORED_DAY_ARGS` and that every fixture sits inside the range, so deleting the anchor
+   fails the spec instead of passing on the helper alone.
+3. **The timeline caret no longer depends on Tailwind utility/anchor classes.** It is drawn by
+   `gantt-theme.scss` from palette/currentColor borders (`[data-gantt-group-caret]`, rotate 90° when
+   `data-expanded="true"`, none when false), so consumers get the caret regardless of their compiled
+   utility sheet; the markup keeps `data-gantt-group-caret`, `data-expanded` and `aria-hidden`
+   unchanged. Live: 5x4 border triangle in `currentColor`, `transform: matrix(0,1,-1,0,0,0)` when
+   expanded, `none` after the side-toggle collapses it. `src/assets/core.css` was left untouched.
+
+Follow-up gates: scoped suite (stories included) `Test Files 5 passed (5)` / `Tests 90 passed (90)`,
+lint green, both `tsc` exit 0, contract gate state + `--contract` green, `npm run storybook:build`
+exit 0.
+
 ## Tokens
 
 - planner: not available (this harness exposes no per-run token counters to the planner)

@@ -61,6 +61,24 @@
   font-weight: var(--dcf-font-weight-medium);
 }
 
+/* Timeline group caret: a palette-coloured triangle drawn from borders, so it ships with the
+   entry regardless of the consumer's compiled utility sheet. Expanded points down, collapsed right. */
+.dcf-gantt [data-gantt-group-caret] {
+  display: block;
+  flex: 0 0 auto;
+  width: 0;
+  height: 0;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  border-left: 5px solid currentColor;
+  transform: rotate(90deg);
+  transition: transform 150ms ease;
+}
+
+.dcf-gantt [data-gantt-group-caret][data-expanded='false'] {
+  transform: none;
+}
+
 .gantt-expand-icon {
   display: flex;
   align-content: center;
