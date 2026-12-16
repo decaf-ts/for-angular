@@ -74,8 +74,14 @@ functions query them verbatim.
 
 - **Never rename the published class hooks.** Consumers, the component spec and the story
   plays select on `genui-scene*`/`genui-empty`; renaming breaks them.
-- **The stylesheet is layout-only.** Colors come from the `_genui-palette.scss` dark mixin;
-  a literal hex is a palette violation, and the Three numeric colors above are engine data.
+- **The stylesheet owns layout plus the title, stage and failure steps.** It resets the host
+  to a block, sets the caption at 0.85rem/600 from the text token, keeps the 280px stage on
+  `--dcf-radius-md` with `overflow: hidden` and a surface-alt fill (the canvas is
+  alpha-rendered, so the stage carries its own surface step in dark mode), and gives
+  `.genui-empty` the muted/surface tokens at 0.8rem on `--dcf-radius-sm`. Every color resolves
+  through the `--dsl-g-*`/`--decaf-*` chains (dark palette from the `_genui-palette.scss`
+  mixin), so a literal hex is a palette violation, and the Three numeric colors above are
+  engine data.
 - **The dark palette comes from the media service.** The `IDecafComponent` effect toggles
   `dcf-palette-dark` on the host; `:host-context(.dcf-palette-dark)` in the compiled
   stylesheet reacts to it (asserted by the spec and the gen-ui palette contract spec).
