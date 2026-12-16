@@ -100,28 +100,34 @@ produced, stored or indexed.
 ## Implementation evidence (filled by the implementer at delivery)
 
 Implementer run: 2026-12-16, branch `newForAngularMigrations`. Slices: S1 `a895654` (editor),
-S2 `1e384eb` (library), S3 this closing commit (stories, entry README, evidence, REPORT). Every gate
-below ran in order at the S2 tree; the S3 commit changes only the library story's play selectors,
-the entry README statement, this index and `REPORT.md`, none of which the compiled specs, lint or
-the typechecks exclude. The shared roadmap/inventory rows were not edited by this run (the parent
-gate numbers moved because sibling planners assigned more rows while this run was in flight); rows
-76-77 still read `in spec entry-component-contract-port-harness-agent-studio` and row 78 stays
-outside, which both contract-gate modes assert.
+S2 `1e384eb` (library), S3 this closing commit (stories, entry README, evidence, REPORT). The
+scoped specs, both typechecks and the three node gates ran at the S2 tree; lint, both contract-gate
+modes and the roadmap gate were re-run green at the S3 HEAD after the story-play edit. The shared
+roadmap/inventory rows were not edited by this run (the parent gate numbers moved because sibling
+planners assigned more rows while this run was in flight: `70 pending, 15 in spec` at the S2 tree and
+`69 pending, 16 in spec` at the S3 HEAD); rows 76-77 still read
+`in spec entry-component-contract-port-harness-agent-studio` and row 78 stays outside, which both
+contract-gate modes assert.
 
 - Scoped lib unit: `npm run test:fast -- --include='**/harness-agent-editor*.spec.ts' --include='**/harness-agent-library*.spec.ts' --include='**/workflow/i18n.spec.ts'`
   -> `Test Files 5 passed (5)`, `Tests 30 passed (30)`, 5.14 s. Per file: editor component spec
   (8 tests: 4 behavior + theme-slot contract + `IDecafComponent` + dark palette + axe), editor story
   spec (3), library component spec (13: 9 behavior + theme-slot contract + `IDecafComponent` + dark
   palette + axe), library story spec (2), `workflow/i18n.spec.ts` (4).
-- Lint: `rtk proxy npm run lint` -> `All files pass linting.`
+- Lint: `rtk proxy npm run lint` -> `All files pass linting.` (re-run green at the S3 HEAD, after the
+  story-play edit).
 - Spec typecheck: `npx tsc -p tsconfig.spec.json --noEmit` -> `TypeScript: No errors found`, exit 0.
 - Lib typecheck: `npx tsc -p tsconfig.lib.json --noEmit --sourceMap` -> `TypeScript: No errors found`, exit 0.
 - Contract gate (state): `node workdocs/ai/specs/features/entry-component-contract-port-harness-agent-studio/check-harness-agent-studio-contract.mjs`
-  -> `check-harness-agent-studio-contract: rows 76-77 assigned to this spec`, exit 0.
+  -> `check-harness-agent-studio-contract: rows 76-77 assigned to this spec`, exit 0 (re-run at the
+  S3 HEAD, same output).
 - Contract gate (contract): `node workdocs/ai/specs/features/entry-component-contract-port-harness-agent-studio/check-harness-agent-studio-contract.mjs --contract`
-  -> `check-harness-agent-studio-contract: rows 76-77 assigned to this spec, contract green`, exit 0.
+  -> `check-harness-agent-studio-contract: rows 76-77 assigned to this spec, contract green`, exit 0
+  (re-run at the S3 HEAD, same output; this gate was red with 6 errors before the implementation).
 - Parent roadmap gate: `node workdocs/ai/specs/features/entry-component-contract-port-program/check-roadmap.mjs`
-  -> `check-roadmap: 173 rows, 48 ported, 70 pending, 3 done, 15 in spec, 37 excluded`, exit 0.
+  -> `check-roadmap: 173 rows, 48 ported, 70 pending, 3 done, 15 in spec, 37 excluded`, exit 0 at the
+  S2 tree; re-run at the S3 HEAD -> `check-roadmap: 173 rows, 48 ported, 69 pending, 3 done, 16 in spec, 37 excluded`,
+  exit 0 (the difference is sibling planner assignments only).
 - Visual check (prose only, no screenshot per `POLICY.md`): the Storybook dev server already up on
   port 6006 rendered the agent editor (Default, Draft, Dark mode) and the agent library (Default,
   Selection, Filter agents, Save, Publish, Dark mode); both dark stories enter dark with the

@@ -271,7 +271,10 @@ workdocs/ai/specs/features/entry-component-contract-port-harness-agent-studio/RE
 The editor story, both story specs, `src/harness-ui/workflow/i18n.spec.ts`, the i18n catalogs, the
 API files, the test bench and the roadmap/inventory needed no edit.
 
-### Gate results (at the S2 tree; S3 changes no compiled input)
+### Gate results
+
+Run at the S2 tree (`1e384eb`); lint, both contract-gate modes and the roadmap gate were re-run
+green at the S3 HEAD after the story-play edit.
 
 | Gate | Command | Result |
 | --- | --- | --- |
@@ -281,7 +284,7 @@ API files, the test bench and the roadmap/inventory needed no edit.
 | Lib typecheck | `npx tsc -p tsconfig.lib.json --noEmit --sourceMap` | exit 0, `TypeScript: No errors found` |
 | Contract state | `node .../check-harness-agent-studio-contract.mjs` | `rows 76-77 assigned to this spec`, exit 0 |
 | Contract gate | `node .../check-harness-agent-studio-contract.mjs --contract` | `rows 76-77 assigned to this spec, contract green`, exit 0 (was 6 errors before the implementation) |
-| Parent roadmap | `node .../check-roadmap.mjs` | `173 rows, 48 ported, 70 pending, 3 done, 15 in spec, 37 excluded`, exit 0 |
+| Parent roadmap | `node .../check-roadmap.mjs` | `173 rows, 48 ported, 70 pending, 3 done, 15 in spec, 37 excluded`, exit 0 (HEAD re-run: `69 pending, 16 in spec`, exit 0; sibling assignments only) |
 
 ### Flagged decisions (implementation)
 
