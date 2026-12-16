@@ -62,8 +62,9 @@ media service's dark palette; its stylesheet compiles the entry's `_genui-palett
 | `genui-fence__fallback` | Unresolved-spec `<pre>`. |
 
 The hooks are the published selector contract: the fence story play functions query them verbatim.
-`:host` keeps `display: block` and `white-space: pre-wrap`; the text span keeps
-`white-space: pre-wrap`.
+`:host` keeps `display: block`; the root `div` carries `white-space: pre-wrap` once for every text
+segment. The panel hint is its own quiet line at the entry's small-body size, matching the block's
+panel hint; the fallback block takes `--decaf-radius-md` like the other gen-ui inner surfaces.
 
 ## Gotchas
 
@@ -72,8 +73,8 @@ The hooks are the published selector contract: the fence story play functions qu
 - **The root hook is additive.** The three `genui-fence__*` hooks exist byte for byte; `genui-fence`
   arrived with the contract wrapper and is bound through `elementClass()`.
 - **Colors live in the stylesheet, not in `theme.ts`.** The slots are class names; the `.scss`
-  resolves colors through `--dsl-g-*` → `--decaf-*` and compiles `_genui-palette.scss`. A literal hex
-  is a palette violation.
+  resolves colors, radii and the mono family through `--dsl-g-*` → `--decaf-*` and compiles
+  `_genui-palette.scss`. A literal hex is a palette violation.
 - **The dark palette comes from the media service.** The `IDecafComponent` effect toggles
   `dcf-palette-dark` on the host; `:host-context(.dcf-palette-dark)` reacts to it.
 - **A non-GenUI fence stays text.** Only a `dsh-ui` fence is parsed; everything else is prose.

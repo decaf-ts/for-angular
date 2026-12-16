@@ -3,10 +3,10 @@
  * @description Theme of the GenUI fence renderer.
  * @summary Holds the class slots rendered by {@link GenuiFenceComponent}. The
  * slot values are the entry's published class hooks, kept byte for byte because
- * the fence story spec and the chat-message consumer query them. Colors are not
- * carried here: the component stylesheet resolves them through the
- * `--dsl-g-*` → `--decaf-*` token chain and compiles the `_genui-palette.scss`
- * dark mixin.
+ * the fence story spec and the chat-message consumer query them. Colors, radii
+ * and the mono family are not carried here: the component stylesheet resolves
+ * them through the `--dsl-g-*` → `--decaf-*` token chain and compiles the
+ * `_genui-palette.scss` dark mixin.
  */
 
 /**

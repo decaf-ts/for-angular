@@ -53,11 +53,12 @@ const CHOSEN = [
       'segments',
       'ngx-decaf-genui-fence',
     ],
+    // The panel hint is quiet inline text after the 2026-12-16 unslop pass, so the
+    // `display: inline-block` chip rule left the stylesheet; the hook and the muted token stay.
     requiredScss: [
       '--decaf-muted-color',
       '--decaf-surface-alt',
       'white-space: pre-wrap',
-      'display: inline-block',
       'font-family',
     ],
     requiredSpec: [

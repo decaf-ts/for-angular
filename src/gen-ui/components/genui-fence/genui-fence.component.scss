@@ -4,26 +4,25 @@
 
 :host {
   display: block;
-  white-space: pre-wrap;
 }
 
-.genui-fence__text {
+.genui-fence {
   white-space: pre-wrap;
 }
 
 .genui-fence__panel {
-  display: inline-block;
-  margin: 0.25rem 0;
-  font-size: 0.75rem;
+  display: block;
+  margin: 0.5rem 0;
+  font-size: 0.85rem;
   color: var(--dsl-g-muted, var(--decaf-muted-color, inherit));
 }
 
 .genui-fence__fallback {
-  margin: 0.35rem 0;
+  margin: 0.5rem 0;
   padding: 0.5rem;
-  border-radius: 8px;
+  border-radius: var(--decaf-radius-md, 8px);
   overflow: auto;
   background: var(--dsl-g-surface-alt, var(--decaf-surface-alt, transparent));
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   font-family: var(--decaf-font-mono, monospace);
 }

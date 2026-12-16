@@ -10,16 +10,15 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.5rem;
   margin-top: 0.5rem;
-  padding: 0.3rem 0.55rem;
-  font-size: 0.78rem;
-  border-radius: 8px;
-  background: var(--dsl-g-surface-alt, var(--dsw-alias-surface-alt, var(--decaf-surface-alt, #fff)));
+  padding: 0.25rem 0.5rem;
+  font-size: 0.8rem;
+  border-radius: var(--decaf-radius-md, 8px);
+  background: var(--dsl-g-surface-alt, var(--dsw-alias-surface-alt, var(--decaf-surface-alt, transparent)));
   color: var(--dsl-g-muted, var(--dsw-alias-muted, var(--decaf-muted-color, inherit)));
 }
 
-/* The status hook sits on the `ngx-decaf-badge` host; the badge theme paints the status fill. */
 .genui-provenance__name {
   font-weight: 600;
 }
@@ -29,7 +28,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  opacity: 0.75;
+  color: var(--dsl-g-muted, var(--dsw-alias-muted, var(--decaf-muted-color, inherit)));
 }
 
 .genui-provenance__details {
@@ -40,8 +39,8 @@
   margin: 0.25rem 0 0;
   max-height: 10rem;
   overflow: auto;
+  padding: 0.5rem;
   font-size: 0.75rem;
-  background: var(--dsl-g-surface, var(--dsw-alias-surface, var(--decaf-surface-color, #fff)));
-  border-radius: 6px;
-  padding: 0.4rem;
+  background: var(--dsl-g-surface, var(--dsw-alias-surface, var(--decaf-surface-color, transparent)));
+  border-radius: var(--decaf-radius-sm, 6px);
 }
