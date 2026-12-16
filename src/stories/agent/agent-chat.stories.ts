@@ -464,8 +464,9 @@ export const DarkMode: Story = {
   render: (args) => ({
     props: args,
     ...darkModeTemplate(
-      '<ngx-decaf-agent-chat [workflowId]="workflowId" [sessionId]="sessionId" [headerTitleFallback]="headerTitleFallback" [knowledgeSources]="knowledgeSources" [suggestions]="suggestions" [slashCommands]="slashCommands" [models]="models" [defaultModelId]="defaultModelId" />',
-      'Agent chat theme colors'
+      '<div class="w-full h-[calc(100vh-6rem)]"><ngx-decaf-agent-chat [workflowId]="workflowId" [sessionId]="sessionId" [headerTitleFallback]="headerTitleFallback" [knowledgeSources]="knowledgeSources" [suggestions]="suggestions" [slashCommands]="slashCommands" [models]="models" [defaultModelId]="defaultModelId" /></div>',
+      'Agent chat theme colors',
+      { frame: false }
     ),
   }),
 };

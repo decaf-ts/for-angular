@@ -46,7 +46,8 @@ export const DarkMode: Story = {
   ],
   render: () =>
     darkModeTemplate(
-      "<ngx-decaf-chat-conversation [messages]=\"[{ id: 'm1', role: 'assistant', content: 'A response in the dark palette.' }]\" />",
-      'Transcript surface, focus ring, and download action'
+      '<div class="w-full h-[calc(100vh-6rem)]"><ngx-decaf-chat-conversation [messages]="[{ id: \'m1\', role: \'assistant\', content: \'A response in the dark palette.\' }]" /></div>',
+      'Transcript surface, focus ring, and download action',
+      { frame: false }
     ),
 };

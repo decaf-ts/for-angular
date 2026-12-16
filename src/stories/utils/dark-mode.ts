@@ -1,14 +1,46 @@
 import type { Decorator } from '@storybook/angular-vite';
 
+/** Full-bleed layout options for `darkModeTemplate`. */
+export interface DarkModeTemplateOptions {
+  /**
+   * Keep the framed theme card (`true`, the default). Pass `false` for surface/page components
+   * (chat surfaces, shells, docks, canvases, pages): the template then renders full-bleed under a
+   * slim header row, so the component is never wrapped in a second card.
+   */
+  frame?: boolean;
+}
+
 /**
  * Wraps story content in the shared theme frame: full canvas width, padding and spacing owned by
  * this helper, plus the in-canvas theme toggle button.
  *
+ * With `options.frame === false` it renders no card at all — only a slim header row (title and
+ * theme toggle) above the template, which fills the canvas (`w-full h-full flex flex-col gap-4`).
+ * Use that for components that are themselves a full surface.
+ *
  * @param template - Story markup rendered inside the frame.
  * @param title - Heading shown above the toggle button.
+ * @param options - Layout options; `frame: false` switches to the full-bleed surface layout.
  * @returns The Storybook render object (`{ template }`).
  */
-export function darkModeTemplate(template: string, title = 'Theme Colors'): { template: string } {
+export function darkModeTemplate(
+  template: string,
+  title = 'Theme Colors',
+  options: DarkModeTemplateOptions = {}
+): { template: string } {
+  if (options.frame === false) {
+    return {
+      template: `
+        <div class="w-full h-full flex flex-col gap-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold text-gray-900 dark:text-white">${title}</h3>
+            <ngx-decaf-theme-toggle-button [borders]="true"></ngx-decaf-theme-toggle-button>
+          </div>
+          ${template}
+        </div>
+      `,
+    };
+  }
   return {
     template: `
       <div class="w-full p-6 space-y-6 rounded-2xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 transition-colors duration-200">

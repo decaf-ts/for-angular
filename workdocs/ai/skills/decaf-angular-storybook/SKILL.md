@@ -157,12 +157,21 @@ template })` — the template is the story, no class.
 
 - **The canvas shell is owned by `getStoryMeta(shell)`.** Stories never wrap content in
   `<ion-app>`, `ion-content` or their own page containers.
-- **The only frame for sample/theme content is the shared `darkModeTemplate` card**
-  (`src/stories/utils/dark-mode.ts`): full canvas width, padding and spacing owned by the helper.
-  Story templates must NOT add their own `p-*`/`max-w-*` root wrappers.
-- **A narrow max-width is allowed only when the component's own contract is narrow** (an input, a
-  chip, a small popover) and must never clip or overflow the component. Full-width/layout
-  components (shells, docks, canvases, pages, tables, wide headers) always take the full canvas.
+- **Two cases, one helper** (`darkModeTemplate` in `src/stories/utils/dark-mode.ts`):
+  - **Sample components** (buttons, rows, cards, headers, inputs, chips, popovers) use the framed
+    theme card: `darkModeTemplate(template, title)` — full canvas width, padding, border and the
+    heading with subtext owned by the helper.
+  - **Surface/page components** (chat surfaces, shells, docks, canvases, pages) use the full-bleed
+    layout: `darkModeTemplate(template, title, { frame: false })` — only a slim transparent header
+    row (title + theme toggle) above the content, no background, border, rounding or padding.
+    Give the component height with the smallest wrapper (`w-full h-[calc(100vh-6rem)]`) so it fills
+    the canvas; the helper wrapper is already `w-full h-full flex flex-col gap-4`.
+- **No double frame, ever.** A framed card around a component that paints its own card/surface
+  (own background, border or radius) is a defect: switch that story to `frame: false`. A surface
+  story must show exactly one card — the component's own.
+- **Story templates must NOT add their own `p-*` root wrappers.** A narrow max-width is allowed
+  only when the component's own contract is narrow (an input, a chip, a small popover) and must
+  never clip or overflow the component.
 - **The closing `Dark mode` story uses `enterDarkMode()`** from
   `src/stories/utils/dark-mode.ts` (`decorators: [enterDarkMode()]`) plus the in-canvas toggle —
   never a hand-rolled decorator.
