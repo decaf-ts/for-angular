@@ -15,10 +15,12 @@
  * @description Class slots rendered by the node renderer.
  * @summary The three published hooks of the node wrapper: the root `div`, the
  * gate line and the unknown-type fallback. They are stable selectors, not
- * Tailwind utilities.
+ * Tailwind utilities. `tabPanel` is the one utility slot: the horizontal
+ * spacing of the nodes rendered inside a `ngx-decaf-tab` panel.
  * @property {string} root - Root node hook, joined with caller classes.
  * @property {string} gate - Gated (disabled) node reason line hook.
  * @property {string} fallback - Unknown-type fallback line hook.
+ * @property {string} tabPanel - Tailwind utilities of the tab panel body.
  * @interface IGenuiNodeTheme
  * @memberOf module:gen-ui/components/genui-node/theme
  */
@@ -26,6 +28,7 @@ export interface IGenuiNodeTheme {
   readonly root: string;
   readonly gate: string;
   readonly fallback: string;
+  readonly tabPanel: string;
 }
 
 /**
@@ -43,4 +46,5 @@ export const genuiNodeTheme = {
   root: 'genui-node',
   gate: 'genui-node__gate',
   fallback: 'genui-fallback',
+  tabPanel: 'flex flex-col gap-2',
 } as const satisfies IGenuiNodeTheme;

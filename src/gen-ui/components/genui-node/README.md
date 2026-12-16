@@ -48,8 +48,8 @@ Helpers, grouped by concern: localization (`t`); node inspection (`asNode`, `n`,
 actions and fields (`fire`, `fieldValue`, `numericValue`, `onText`, `onNumber`, `onSelect`,
 `onSegmented`, `onToggle`); choices (`isGroupedMulti`, `hasGroup`, `selectedChoiceLabels`,
 `selectedChoiceCount`, `toggleChoice`, `isChosen`, `submittedChoices`, `answerValue`, `selectRadio`,
-`isLocalRadio`, `chooseLocal`, `defaultSelected`); panels/tabs (`togglePanel`, `isPanelOpen`,
-`selectTab`); links and media (`safeUrl`, `href`, `onLink`); presentation (`initials`, `iconText`,
+`isLocalRadio`, `chooseLocal`, `defaultSelected`); panels (`togglePanel`, `isPanelOpen`); tabs
+(`tabItems`); library-primitive tone mapping (`calloutColor`, `badgeColor`); links and media (`safeUrl`, `href`, `onLink`); presentation (`initials`, `iconText`,
 `sparkPoints`, `sparkArea`, `chartData`, `chartMax`, `barWidth`, `donutGradient`, `linePath`,
 `tableRows`, `tableCellClass`, `cellText`, `cellBar`, `cellSpark`, `tableTotal`, `copy`,
 `tableMarkdown`, `tableCsv`, `answerOption`, `gradeQuiz`, `answeredCount`, `canSubmit`, `submit`,
@@ -78,6 +78,11 @@ The node reuses the published library components instead of bespoke markup:
 | --- | --- | --- |
 | `callout` | `ngx-decaf-alert` (`closable`/`animated` off, `borders` on) | `info`/`success`/`warning`/`error` → `info`/`success`/`warning`/`danger`; `data-tone` keeps the authored tone on the host. |
 | `badge` | `ngx-decaf-badge` (light fill, small size) | `accent`/`success`/`warn`/`danger` → `primary`/`success`/`warning`/`error`; `data-tone` keeps the authored tone on the host. |
+| `tabs` | `ngx-decaf-tab` (one items entry per authored `label`; the authored node tree of the active tab is projected as the panel) | - |
+
+The tab titles go through the translation pipe, which returns the authored label unchanged when no
+key exists; the tab component owns the `role="tablist"`/`role="tab"`/`role="tabpanel"` markup and
+the keyboard navigation.
 
 These wrappers carry no styling of their own; the look comes from the library theme.
 

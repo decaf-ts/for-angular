@@ -298,26 +298,18 @@
         }
 
         @case ("tabs") {
-          <div class="genui-tabs">
-            <div class="genui-tabs__list" role="tablist">
-              @for (tab of n().tabs; track $index) {
-                <button
-                  type="button"
-                  role="tab"
-                  [attr.aria-selected]="tabIndex() === $index"
-                  [class.genui-tabs__tab--active]="tabIndex() === $index"
-                  (click)="selectTab($index)"
-                >{{ tab.label }}</button>
-              }
-            </div>
-            @if (n().tabs[tabIndex()]) {
-              <div class="genui-tabs__panel" role="tabpanel">
-                @for (child of n().tabs[tabIndex()].items; track $index) {
+          <ngx-decaf-tab
+            [items]="tabItems(node())"
+            [(activeIndex)]="tabIndex"
+          >
+            <ng-template let-index="index">
+              <div [class]="theme.tabPanel">
+                @for (child of n().tabs[index].items; track $index) {
                   <ngx-decaf-genui-node [node]="child" [state]="state()" [depth]="depth() + 1" />
                 }
               </div>
-            }
-          </div>
+            </ng-template>
+          </ngx-decaf-tab>
         }
 
         @case ("steps") {

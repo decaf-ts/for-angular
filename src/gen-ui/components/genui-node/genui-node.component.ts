@@ -15,6 +15,7 @@ import {
   AngularEngineKeys,
   DcfAlertComponent,
   DcfBadgeComponent,
+  DcfTabComponent,
   Dynamic,
   NgxMediaService,
   generateRandomValue,
@@ -78,6 +79,7 @@ interface QuizGrade {
     NgClass,
     DcfAlertComponent,
     DcfBadgeComponent,
+    DcfTabComponent,
     forwardRef(() => GenuiNodeComponent),
     GenuiDiagramComponent,
     GenuiEchartComponent,
@@ -189,6 +191,18 @@ export class GenuiNodeComponent implements IDecafComponent {
       default:
         return 'primary';
     }
+  }
+
+  /**
+   * @description Adapt a tabs node to the `ngx-decaf-tab` item list
+   * @summary The gen-ui `label` becomes the tab `title`; the tab component resolves titles through
+   * the translation pipe, which returns the authored label unchanged when no key exists.
+   * @param {GenuiNode} node The tabs node.
+   * @returns {Array<{title: string}>} One item per authored tab.
+   */
+  tabItems(node: GenuiNode): { title: string }[] {
+    const tabs = (node as unknown as { tabs?: { label?: string }[] }).tabs ?? [];
+    return tabs.map((tab) => ({ title: tab.label ?? '' }));
   }
 
   // Loose view of the validated node for the template switch.
@@ -574,15 +588,6 @@ export class GenuiNodeComponent implements IDecafComponent {
    */
   isPanelOpen(index: number): boolean {
     return this.openPanels().has(index);
-  }
-
-  /**
-   * @description Select a tab by index
-   * @param {number} index Tab index.
-   * @returns {void}
-   */
-  selectTab(index: number): void {
-    this.tabIndex.set(index);
   }
 
   /**

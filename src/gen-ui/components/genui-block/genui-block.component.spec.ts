@@ -188,12 +188,14 @@ describe('GenuiBlockComponent', () => {
     expect(rows).toHaveLength(2);
     expect(rows[0]?.querySelectorAll('td')[0]?.textContent?.trim()).toBe('A');
 
-    const tabButtons = el(fixture).querySelectorAll('.genui-tabs__list button');
+    const tabButtons = el(fixture).querySelectorAll('[role="tablist"] [role="tab"]');
     expect(tabButtons).toHaveLength(2);
-    expect(text(fixture, '.genui-tabs__panel')).toBe('Tab one');
+    const activeTabPanel = (): string =>
+      el(fixture).querySelector('[role="tabpanel"]:not([hidden])')?.textContent?.trim() ?? '';
+    expect(activeTabPanel()).toBe('Tab one');
     (tabButtons[1] as HTMLButtonElement).click();
     fixture.detectChanges();
-    expect(text(fixture, '.genui-tabs__panel')).toBe('Tab two');
+    expect(activeTabPanel()).toBe('Tab two');
 
     const stepStates = Array.from(el(fixture).querySelectorAll('.genui-steps li')).map((node) =>
       node.getAttribute('data-state')

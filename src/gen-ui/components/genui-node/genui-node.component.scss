@@ -575,30 +575,6 @@
   background: var(--dsl-g-accent, var(--decaf-accent-color, currentColor));
 }
 
-.genui-tabs__list {
-  display: flex;
-  gap: 0.25rem;
-  border-bottom: 1px solid var(--dsl-g-border, var(--decaf-border-color, currentColor));
-}
-.genui-tabs__list button {
-  border: 0;
-  background: transparent;
-  padding: 0.35rem 0.6rem;
-  cursor: pointer;
-  font: inherit;
-  border-bottom: 2px solid transparent;
-}
-.genui-tabs__tab--active {
-  border-bottom-color: var(--dsl-g-accent, var(--decaf-accent-color, currentColor));
-  font-weight: 600;
-}
-.genui-tabs__panel {
-  padding-top: 0.5rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
 .genui-steps {
   list-style: none;
   margin: 0;

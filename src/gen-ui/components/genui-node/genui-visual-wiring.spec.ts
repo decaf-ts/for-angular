@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TranslateModule } from '@ngx-translate/core';
 import { provideGenui } from '../../genui.config';
 import { GenuiPanelService } from '../../genui-panel.service';
 import { GENUI_LIMITS } from '../../limits';
@@ -52,6 +53,7 @@ describe('visual node wiring', () => {
     // of throwing during the async load event.
     vi.stubGlobal('getComputedStyle', () => ({ getPropertyValue: () => '' }));
     TestBed.configureTestingModule({
+      imports: [TranslateModule.forRoot()],
       providers: [provideHttpClient(), provideHttpClientTesting(), provideGenui({ autoRelay: false })],
     });
   });

@@ -126,11 +126,13 @@ export const Tabs: Story = {
   name: 'Tabs',
   decorators: [panelDecorator(TABS_SPEC)],
   play: async ({ canvasElement }) => {
-    const tabs = canvasElement.querySelectorAll('.genui-tabs__list button');
+    const tabs = canvasElement.querySelectorAll('[role="tablist"] [role="tab"]');
     expect(tabs).toHaveLength(2);
     await userEvent.click(tabs[1] as HTMLButtonElement);
     await waitFor(() =>
-      expect(canvasElement.querySelector('.genui-tabs__panel')?.textContent).toContain('Checks tab content')
+      expect(canvasElement.querySelector('[role="tabpanel"]:not([hidden])')?.textContent).toContain(
+        'Checks tab content'
+      )
     );
   },
 };

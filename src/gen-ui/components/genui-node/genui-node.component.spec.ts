@@ -1,6 +1,7 @@
 import { ElementRef, isSignal, signal, type WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NgxMediaService, NgxRenderingEngine } from '@decaf-ts/for-angular';
+import { TranslateModule } from '@ngx-translate/core';
 import { GenuiBlockState } from '../../render-context';
 import type { GenuiNode } from '../../types';
 import { GenuiNodeComponent } from './genui-node.component';
@@ -199,7 +200,10 @@ function el(fixture: ComponentFixture<GenuiNodeComponent>): HTMLElement {
 
 describe('GenuiNodeComponent render contract', () => {
   beforeEach(() => {
-    TestBed.configureTestingModule({ imports: [GenuiNodeComponent], providers: [mediaProvider()] });
+    TestBed.configureTestingModule({
+      imports: [GenuiNodeComponent, TranslateModule.forRoot()],
+      providers: [mediaProvider()],
+    });
   });
 
   afterEach(() => {
@@ -213,6 +217,25 @@ describe('GenuiNodeComponent render contract', () => {
     expect(root).not.toBeNull();
     expect(root?.tagName.toLowerCase()).toBe('div');
     expect(el(fixture).querySelector('.genui-text')?.textContent?.trim()).toBe('Hello node');
+  });
+
+  it('renders tabs through ngx-decaf-tab, activates the first panel and switches on click', () => {
+    const fixture = mountNode({
+      type: 'tabs',
+      tabs: [
+        { label: 'One', items: [{ type: 'text', content: 'Tab one' }] },
+        { label: 'Two', items: [{ type: 'text', content: 'Tab two' }] },
+      ],
+    } as GenuiNode);
+
+    const tabs = el(fixture).querySelectorAll('[role="tablist"] [role="tab"]');
+    expect(el(fixture).querySelector('ngx-decaf-tab')).not.toBeNull();
+    expect(Array.from(tabs).map((node) => node.textContent?.trim())).toEqual(['One', 'Two']);
+    expect(el(fixture).querySelector('[role="tabpanel"]:not([hidden])')?.textContent).toContain('Tab one');
+
+    (tabs[1] as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(el(fixture).querySelector('[role="tabpanel"]:not([hidden])')?.textContent).toContain('Tab two');
   });
 
   it('renders a card container and recurses into its children', () => {
