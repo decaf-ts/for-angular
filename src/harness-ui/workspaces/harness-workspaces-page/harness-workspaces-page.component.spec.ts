@@ -5,6 +5,9 @@
  * the create dialog and folder browser, every `theme.ts` slot and session tone through the DOM,
  * the `IDecafComponent` surface, the dark palette reaction and axe.
  */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { ElementRef, isSignal, signal } from '@angular/core';
 import type { WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -42,6 +45,25 @@ const ENTRIES: WorkspaceDirectoryEntry[] = [
   { name: 'src', path: 'src', type: 'directory' },
   { name: 'README.md', path: 'README.md', type: 'file' },
 ];
+
+/** Compiled library utilities the cascade proof reads (`npm run build:lib-css` output). */
+const CORE_CSS = readFileSync(join(process.cwd(), 'src/assets/core.css'), 'utf8');
+
+/**
+ * @description Compiled declaration of one Tailwind utility.
+ * @summary Mirrors the repository cascade-proof pattern: find the utility selector in the
+ * compiled `core.css` and return the requested property value.
+ * @param {string} className - Utility class name (`bg-primary-500`).
+ * @param {string} property - CSS property to read (`background-color`).
+ * @return {string} The compiled value, or an empty string when absent.
+ */
+function compiledUtilityValue(className: string, property: string): string {
+  const selector = `.${className.replaceAll(':', '\\:')}`;
+  const start = CORE_CSS.indexOf(selector);
+  if (start < 0) throw new Error(`Missing compiled utility ${className} in src/assets/core.css`);
+  const end = CORE_CSS.indexOf('}', start);
+  return CORE_CSS.slice(start, end + 1).match(new RegExp(`${property}:([^;}]+)`))?.[1] ?? '';
+}
 
 let mediaDark: WritableSignal<boolean>;
 
@@ -847,6 +869,76 @@ describe('HarnessWorkspacesPage', () => {
     'editorSurfaceEmpty',
     'terminal',
   ] as const;
+
+  it('keeps one state class over its base slot in the cascade with core.css loaded', () => {
+    api.workspaces.mockReturnValue(of(WORKSPACES));
+    api.workspaceFiles.mockReturnValue(of(directoryResult({ entries: ENTRIES })));
+    api.workspaceProjects.mockReturnValue(of([]));
+
+    const fixture = mount();
+    const active = byTestId(fixture, 'workspace-ws-1');
+    const inactive = byTestId(fixture, 'workspace-ws-2');
+    for (const state of [
+      'bg-primary-50',
+      'text-primary-500',
+      'border-primary-500',
+      'dark:bg-primary-500/[0.12]',
+      'dark:text-primary-400',
+      'dark:border-primary-400',
+    ]) {
+      expect(active?.classList.contains(state), `active workspace state class ${state}`).toBe(true);
+    }
+    for (const reset of [
+      'bg-transparent',
+      'text-gray-900',
+      'border-transparent',
+      'dark:bg-transparent',
+      'dark:text-white',
+      'dark:border-transparent',
+    ]) {
+      expect(active?.classList.contains(reset), `active workspace must not stack ${reset}`).toBe(false);
+      expect(inactive?.classList.contains(reset), `inactive workspace base class ${reset}`).toBe(true);
+    }
+    for (const state of ['bg-primary-50', 'text-primary-500', 'border-primary-500']) {
+      expect(inactive?.classList.contains(state), `inactive workspace must not carry ${state}`).toBe(false);
+    }
+
+    const primary = byTestId(fixture, 'new-workspace-open');
+    for (const state of [
+      'bg-primary-500',
+      'text-white',
+      'border-primary-600',
+      'dark:bg-primary-500',
+      'dark:text-white',
+      'dark:border-primary-500',
+    ]) {
+      expect(primary?.classList.contains(state), `primary button state class ${state}`).toBe(true);
+    }
+    for (const reset of [
+      'bg-transparent',
+      'text-gray-900',
+      'border-gray-200',
+      'dark:bg-transparent',
+      'dark:border-gray-700',
+    ]) {
+      expect(primary?.classList.contains(reset), `primary button must not stack ${reset}`).toBe(false);
+    }
+
+    fixture.componentInstance.startCreate();
+    fixture.detectChanges();
+    const quiet = byTestId(fixture, 'new-workspace-cancel');
+    expect(quiet?.classList.contains('bg-transparent')).toBe(true);
+    expect(quiet?.classList.contains('text-gray-900')).toBe(true);
+    expect(quiet?.classList.contains('bg-primary-500')).toBe(false);
+    expect(quiet?.classList.contains('text-white')).toBe(false);
+
+    expect(compiledUtilityValue('bg-primary-500', 'background-color')).not.toBe('');
+    expect(compiledUtilityValue('bg-primary-50', 'background-color')).not.toBe('');
+    expect(compiledUtilityValue('bg-transparent', 'background-color')).not.toBe('');
+    expect(compiledUtilityValue('text-white', 'color')).not.toBe('');
+    expect(compiledUtilityValue('text-primary-500', 'color')).not.toBe('');
+    expect(compiledUtilityValue('border-primary-500', 'border-color')).not.toBe('');
+  });
 
   it('declares the 62 theme slots and the four session state tone keys', () => {
     expect(SLOTS).toHaveLength(62);

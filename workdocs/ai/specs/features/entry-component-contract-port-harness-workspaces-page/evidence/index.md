@@ -104,15 +104,16 @@ already landed (the tree compiled).
 
 | Gate | Command | Result |
 | --- | --- | --- |
-| Scoped lib unit | `npm run test:fast -- --include='**/workspaces/harness-workspaces-page.component.spec.ts' --include='**/workspaces/harness-workspaces-page/harness-workspaces-page.component.spec.ts' --include='**/harness-workspaces-page.stories.spec.ts'` | 2 files, 33 tests passed (component 30 = 26 behavior + 4 contract, story 3); 5.66 s; exit 0 |
-| App unit | `npm run test:app` | 75 files, 439 tests passed; 19.89 s; exit 0 |
+| Scoped lib unit | `npm run test:fast -- --include='**/workspaces/harness-workspaces-page.component.spec.ts' --include='**/workspaces/harness-workspaces-page/harness-workspaces-page.component.spec.ts' --include='**/harness-workspaces-page.stories.spec.ts'` | 2 files, 34 tests passed (component 31 = 26 behavior + 5 contract, story 3); 6.06 s; exit 0 |
+| App unit | `npm run test:app` | 75 files, 439 tests passed; 21.22 s; exit 0 |
 | Lint | `rtk proxy npm run lint` | `All files pass linting.`; exit 0 |
 | Spec typecheck | `npx tsc -p tsconfig.spec.json --noEmit` | `TypeScript: No errors found`; exit 0 |
 | Lib typecheck | `npx tsc -p tsconfig.lib.json --noEmit --sourceMap` | `TypeScript: No errors found`; exit 0 |
 | Contract gate (default) | `node workdocs/ai/specs/features/entry-component-contract-port-harness-workspaces-page/check-harness-workspaces-page-contract.mjs` | `check-harness-workspaces-page-contract: row 88 assigned to this spec`; exit 0 |
 | Contract gate (contract) | `node workdocs/ai/specs/features/entry-component-contract-port-harness-workspaces-page/check-harness-workspaces-page-contract.mjs --contract` | `check-harness-workspaces-page-contract: row 88 assigned to this spec, contract green`; exit 0 |
 | Scoped-credentials gate contract | `node workdocs/ai/specs/features/entry-component-contract-port-scoped-credentials-integrations/check-scoped-credentials-integrations-contract.mjs --contract` | `check-scoped-credentials-integrations-contract: rows 11 and 12 assigned to this spec, contract green`; exit 0 |
-| Parent roadmap | `node workdocs/ai/specs/features/entry-component-contract-port-program/check-roadmap.mjs` | `check-roadmap: 173 rows, 48 ported, 52 pending, 3 done, 33 in spec, 37 excluded`; exit 0 |
+| Parent roadmap | `node workdocs/ai/specs/features/entry-component-contract-port-program/check-roadmap.mjs` | `check-roadmap: 173 rows, 48 ported, 48 pending, 3 done, 37 in spec, 37 excluded`; exit 0 |
+| Playwright e2e compile | `npx tsc --noEmit --ignoreConfig --target ES2022 --module NodeNext --moduleResolution NodeNext --skipLibCheck --esModuleInterop --strict --types node tests/playwright/workspaces/workspace-activity.e2e.ts` | `TypeScript: No errors found`; exit 0 (full Playwright run not executed; the suite renders static markup and would write PNGs, which POLICY 2026-12-16 excludes) |
 
 Gate script note: the workspaces-page gate's old-id check was matched with substring
 `html.includes(oldId)`, so a mandated `data-testid="new-workspace-title"` (tail

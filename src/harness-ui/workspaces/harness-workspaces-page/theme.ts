@@ -7,8 +7,12 @@
  * palette. There is no off-palette hex, no `color-mix` literal and no alias-variable fallback.
  * Variant slots (`buttonPrimary`, `buttonQuiet`, `stateError`, `entryDirectory`,
  * `workspaceActive`, `sessionArchived`, `indexDotRunning`, `editorSurfaceEmpty`) and every
- * `sessionStateTone` entry repeat the base classes they compose, so the template applies exactly
- * one complete slot per element.
+ * `sessionStateTone` entry repeat the base layout, typography, focus and disabled tokens they
+ * compose, but a variant NEVER concatenates a reset colour with its own colour state: the base
+ * keeps the neutral palette and the variant carries only one value per colour property. This is
+ * the decisions/board cascade rule — two equal-specificity colour utilities on one element are
+ * resolved by compiled CSS order, not markup order, so stacking `bg-transparent` with
+ * `bg-primary-500` (or `border-transparent` with `border-primary-500`) can swallow the state.
  */
 
 /**
@@ -36,7 +40,7 @@ export type WorkspaceSessionStateTone = 'running' | 'waiting' | 'idle' | 'archiv
  * @property {string} headerActions - Header action row holding the notice and the create button.
  * @property {string} notice - Success notice line.
  * @property {string} button - Base action button with its border, focus ring and disabled state.
- * @property {string} buttonPrimary - Brand primary button, repeating the button base.
+ * @property {string} buttonPrimary - Brand primary button, repeating the button layout and focus tokens with the primary fill.
  * @property {string} buttonQuiet - Compact quiet button, repeating the button base.
  * @property {string} overlay - Fixed dialog backdrop.
  * @property {string} dialog - Create dialog surface with its width and height caps.
@@ -66,7 +70,7 @@ export type WorkspaceSessionStateTone = 'running' | 'waiting' | 'idle' | 'archiv
  * @property {string} activityHeader - Activity panel header row.
  * @property {string} indexTag - Bounded-index tag surface and typography.
  * @property {string} indexDot - Complete bounded-index indicator dot.
- * @property {string} indexDotRunning - Running bounded-index indicator dot, repeating the dot base with its pulse.
+ * @property {string} indexDotRunning - Running bounded-index indicator dot, repeating the dot layout with the warning fill and pulse.
  * @property {string} sessionList - Session row list reset.
  * @property {string} session - One active-session row.
  * @property {string} sessionArchived - One archived-session row, repeating the session base.
@@ -83,7 +87,7 @@ export type WorkspaceSessionStateTone = 'running' | 'waiting' | 'idle' | 'archiv
  * @property {string} entryDirectory - Directory entry row, repeating the entry base.
  * @property {string} entryIcon - Directory or file glyph beside the entry name.
  * @property {string} workspaceItem - One workspace navigation item.
- * @property {string} workspaceActive - Selected workspace navigation item, repeating the workspace item base.
+ * @property {string} workspaceActive - Selected workspace navigation item, repeating the workspace item layout tokens with the active palette.
  * @property {string} workspaceTitle - Workspace navigation title typography.
  * @property {string} layout - Three-pane workspace layout with its 900 px and 520 px collapses.
  * @property {string} listPane - Workspace navigation pane surface.
@@ -183,7 +187,7 @@ export const harnessWorkspacesPageTheme = {
   button:
     'dcf-harness-workspaces__button mt-2 inline-flex min-h-[34px] cursor-pointer items-center rounded-[0.625rem] border border-gray-200 bg-transparent px-3 font-[inherit] text-gray-900 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary-500 disabled:cursor-not-allowed disabled:opacity-55 dark:border-gray-700 dark:bg-transparent dark:text-white dark:focus-visible:outline-primary-400',
   buttonPrimary:
-    'dcf-harness-workspaces__button dcf-harness-workspaces__button--primary mt-2 inline-flex min-h-[34px] cursor-pointer items-center rounded-[0.625rem] border border-gray-200 bg-transparent px-3 font-[inherit] text-gray-900 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary-500 disabled:cursor-not-allowed disabled:opacity-55 dark:border-gray-700 dark:bg-transparent dark:text-white dark:focus-visible:outline-primary-400 border-primary-600 bg-primary-500 text-white dark:border-primary-500 dark:bg-primary-500 dark:text-white',
+    'dcf-harness-workspaces__button dcf-harness-workspaces__button--primary mt-2 inline-flex min-h-[34px] cursor-pointer items-center rounded-[0.625rem] border px-3 font-[inherit] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary-500 disabled:cursor-not-allowed disabled:opacity-55 border-primary-600 bg-primary-500 text-white dark:border-primary-500 dark:bg-primary-500 dark:text-white dark:focus-visible:outline-primary-400',
   buttonQuiet:
     'dcf-harness-workspaces__button dcf-harness-workspaces__button--quiet mt-0 inline-flex min-h-[30px] cursor-pointer items-center rounded-[0.625rem] border border-gray-200 bg-transparent px-3 font-[inherit] text-[0.78rem] text-gray-900 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary-500 disabled:cursor-not-allowed disabled:opacity-55 dark:border-gray-700 dark:bg-transparent dark:text-white dark:focus-visible:outline-primary-400',
   overlay:
@@ -256,7 +260,7 @@ export const harnessWorkspacesPageTheme = {
   workspaceItem:
     'dcf-harness-workspaces__workspace flex min-h-9 w-full cursor-pointer flex-col items-start gap-[0.4rem] rounded-[0.5rem] border border-transparent bg-transparent px-2 py-[0.35rem] text-left font-[inherit] text-gray-900 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary-500 dark:border-transparent dark:bg-transparent dark:text-white dark:hover:bg-white/10 dark:focus-visible:outline-primary-400',
   workspaceActive:
-    'dcf-harness-workspaces__workspace dcf-harness-workspaces__workspace--active flex min-h-9 w-full cursor-pointer flex-col items-start gap-[0.4rem] rounded-[0.5rem] border border-transparent bg-transparent px-2 py-[0.35rem] text-left font-[inherit] text-gray-900 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary-500 dark:border-transparent dark:bg-transparent dark:text-white dark:hover:bg-white/10 dark:focus-visible:outline-primary-400 border-primary-500 bg-primary-50 hover:bg-primary-50 text-primary-500 dark:border-primary-400 dark:bg-primary-500/[0.12] dark:hover:bg-primary-500/[0.12] dark:text-primary-400',
+    'dcf-harness-workspaces__workspace dcf-harness-workspaces__workspace--active flex min-h-9 w-full cursor-pointer flex-col items-start gap-[0.4rem] rounded-[0.5rem] border px-2 py-[0.35rem] text-left font-[inherit] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary-500 border-primary-500 bg-primary-50 text-primary-500 hover:bg-primary-50 dark:border-primary-400 dark:bg-primary-500/[0.12] dark:text-primary-400 dark:hover:bg-primary-500/[0.12] dark:focus-visible:outline-primary-400',
   workspaceTitle: 'dcf-harness-workspaces__workspace-title font-medium',
   layout:
     'dcf-harness-workspaces__layout grid min-h-0 flex-1 grid-cols-[minmax(180px,220px)_minmax(200px,260px)_minmax(0,1fr)] gap-3 max-[900px]:grid-cols-2 max-[520px]:grid-cols-1',

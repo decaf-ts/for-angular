@@ -314,3 +314,78 @@ rules. Console: 0 errors.
   kept its existing JSDoc unchanged.
 - `HarnessWorkspacesPage` and `HarnessWorkspacesPageContract` gate script module JSDoc updated for
   the boundary check; no other production symbol changed its documentation contract.
+
+## Review round 1 (coordinator findings B1/B2)
+
+Head at review: `7c13febf`. Both findings fixed on top of it in one review-round commit.
+
+### B1 - theme variants no longer stack conflicting base utilities
+
+The base slots keep the neutral palette; the state slots now repeat only the base layout,
+typography, focus and disabled tokens and carry one value per colour property. The JSDoc's
+"repeat the base classes" claim was corrected to state the decisions/board cascade rule.
+
+- `buttonPrimary` (`theme.ts`): removed `border-gray-200 bg-transparent text-gray-900` and the dark
+  resets; keeps `border`, the layout/typography/focus/disabled tokens, then
+  `border-primary-600 bg-primary-500 text-white dark:border-primary-500 dark:bg-primary-500
+  dark:text-white`.
+- `workspaceActive` (`theme.ts`): removed `border-transparent bg-transparent hover:bg-gray-100
+  text-gray-900` and the dark resets; keeps `border` and the layout/focus tokens, then
+  `border-primary-500 bg-primary-50 text-primary-500 hover:bg-primary-50 dark:border-primary-400
+  dark:bg-primary-500/[0.12] dark:text-primary-400 dark:hover:bg-primary-500/[0.12]`.
+- `indexDotRunning` already carried only the warning fill (no success base), confirmed unchanged.
+- `src/harness-ui/workspaces/harness-workspaces-page/harness-workspaces-page.component.spec.ts`
+  gained the decisions-slice cascade assertion: the active workspace item holds the
+  `workspaceActive` palette classes and NOT `bg-transparent`/`text-gray-900`/`border-transparent`
+  (light and dark), the inactive item holds the base resets and no state classes, the primary
+  button holds `bg-primary-500`/`text-white`/`border-primary-600` and no base resets, the quiet
+  button keeps the base resets and no primary state, and `compiledUtilityValue` reads the compiled
+  `src/assets/core.css` declarations for all of them.
+
+Computed values in the Storybook dev server (Chromium, `localhost:6006`), before -> after:
+
+| State | Before | After |
+| --- | --- | --- |
+| Light active workspace background | `rgba(0, 0, 0, 0)` | `oklch(0.946598 0.022335 287.201)` (primary-50) |
+| Light active workspace border | `rgba(0, 0, 0, 0)` | `rgb(91, 46, 204)` (primary-500) |
+| Light primary button background | `rgba(0, 0, 0, 0)` | `rgb(91, 46, 204)` (primary-500) |
+| Light primary button text | `rgb(255, 255, 255)` | `rgb(255, 255, 255)` (now on the primary fill) |
+| Dark active workspace background | `rgba(0, 0, 0, 0)` (same as inactive) | `oklab(0.466031 0.0659164 -0.212933 / 0.12)` (primary 12 %) |
+| Dark active workspace border/text | `rgba(0, 0, 0, 0)` / `rgb(255, 255, 255)` | `oklch(0.62622 0.156047 287.201)` (primary-400) both |
+| Dark inactive workspace | transparent / white | unchanged (differentiated from active) |
+| Dark primary button background | `rgba(0, 0, 0, 0)` | `rgb(91, 46, 204)` (primary-500) |
+
+### B2 - Playwright workspaces suite re-pointed
+
+`tests/playwright/workspaces/workspace-activity.e2e.ts` no longer reads the deleted flat component
+path and no longer emits or selects `.harness-workspaces__*`: it renders the activity markup from
+`workspace-activity-model` through the new `theme.ts` slots, includes the compiled
+`src/assets/core.css`, uses the stable testids (`workspace-activity`, `workspace-index-tag`,
+`workspace-session-<id>`, `workspace-archived-session-<id>`, `workspaces-session-check`, ...) and
+selects active rows with `li[data-testid^="workspace-session-"]`. The suite's `playwright.config.ts`
+comment no longer claims inline styles. The file compiles:
+`npx tsc --noEmit --ignoreConfig --target ES2022 --module NodeNext --moduleResolution NodeNext
+--skipLibCheck --esModuleInterop --strict --types node tests/playwright/workspaces/workspace-activity.e2e.ts`
+-> `TypeScript: No errors found`, exit 0. A full Playwright run was not executed: the suite builds
+its page statically and writes PNGs, which `POLICY.md` (2026-12-16) excludes from port evidence.
+
+### Review-round proofs
+
+- Scoped lib unit: 2 files, 34 tests passed (component 31 = 26 behavior + 5 contract, story 3); 6.06 s; exit 0
+- App unit: 75 files, 439 tests passed; 21.22 s; exit 0
+- Lint: `All files pass linting.`, exit 0
+- Spec typecheck: `TypeScript: No errors found`, exit 0
+- Lib typecheck: `TypeScript: No errors found`, exit 0
+- Contract gate default: `check-harness-workspaces-page-contract: row 88 assigned to this spec`, exit 0
+- Contract gate `--contract`: `check-harness-workspaces-page-contract: row 88 assigned to this spec, contract green`, exit 0
+- Scoped-credentials gate `--contract`: `check-scoped-credentials-integrations-contract: rows 11 and 12 assigned to this spec, contract green`, exit 0
+- Roadmap gate: `check-roadmap: 173 rows, 48 ported, 48 pending, 3 done, 37 in spec, 37 excluded`, exit 0
+- E2E compile: `TypeScript: No errors found`, exit 0
+
+### Round-1 changed files
+
+- `src/harness-ui/workspaces/harness-workspaces-page/theme.ts` (state slots and JSDoc)
+- `src/harness-ui/workspaces/harness-workspaces-page/harness-workspaces-page.component.spec.ts` (cascade assertion)
+- `tests/playwright/workspaces/workspace-activity.e2e.ts` (folder path, theme slots, testids)
+- `tests/playwright/workspaces/playwright.config.ts` (comment)
+- `workdocs/ai/specs/features/entry-component-contract-port-harness-workspaces-page/REPORT.md` and `evidence/index.md`
