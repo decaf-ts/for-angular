@@ -1,8 +1,13 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Component, ElementRef, computed, effect, inject, input, model, untracked } from '@angular/core';
+import { AngularEngineKeys, Dynamic, NgxMediaService, generateRandomValue } from '@decaf-ts/for-angular';
+import type { IDecafComponent } from '@decaf-ts/for-angular';
 import { GenuiI18nService } from '../../i18n/genui-i18n';
 import { GENUI_LIMITS } from '../../limits';
 import type { GenuiBlockState } from '../../render-context';
 import type { GenuiMapLocation, GenuiMapRoute, GenuiNode } from '../../types';
+import type { IGenuiMapTheme } from './theme';
+import { genuiMapTheme } from './theme';
 
 interface MapPoint {
   id: string;
@@ -17,101 +22,52 @@ interface MapPoint {
  * @summary Projects longitude/latitude into a fixed SVG view box and draws
  * locations, routes, and the current selection without any network request.
  * Selection is stored in the block field identified by the node `id`.
+ *
+ * The component renders through an external template and stylesheet, takes its
+ * class hooks from {@link genuiMapTheme}, implements {@link IDecafComponent},
+ * carries `@Dynamic()` so the engine registry can render it by tag, and follows
+ * the media service's dark palette through
+ * {@link AngularEngineKeys.DARK_PALETTE_CLASS}. The stylesheet resolves every
+ * color through the `--dsl-g-*` → `--dsw-alias-*` → `--decaf-*` chain, ending in
+ * the `--dcf-color-*` tokens (surface, accent, warning, muted), and compiles the
+ * `_genui-palette.scss` dark mixin, so the published package carries the dark
+ * `--decaf-*` vocabulary with no extra consumer `styles` entry.
  * @class GenuiMapComponent
+ * @example
+ * ```html
+ * <ngx-decaf-genui-map [node]="node" [state]="state" />
+ * ```
  */
+@Dynamic()
 @Component({
   selector: 'ngx-decaf-genui-map',
-  template: `
-    <figure class="genui-map">
-      @if (title()) {
-        <figcaption class="genui-map__title">{{ title() }}</figcaption>
-      }
-      @if (points().length === 0) {
-        <p class="genui-empty">{{ emptyText }}</p>
-      } @else {
-        <svg class="genui-map__canvas" viewBox="0 0 100 60" role="img" [attr.aria-label]="canvasLabel">
-          <rect x="0" y="0" width="100" height="60" class="genui-map__surface"></rect>
-          @for (route of routes(); track route.id) {
-            <polyline [attr.points]="route.points" fill="none" class="genui-map__route"></polyline>
-          }
-          @for (point of points(); track point.id) {
-            <g
-              class="genui-map__marker"
-              [class.genui-map__marker--selected]="selected() === point.id"
-              (click)="select(point.id)"
-            >
-              <circle [attr.cx]="point.x" [attr.cy]="point.y" r="2.2"></circle>
-              <title>{{ point.label }}</title>
-            </g>
-          }
-        </svg>
-        <ul class="genui-map__list" [attr.aria-label]="selectLabel">
-          @for (point of points(); track point.id) {
-            <li>
-              <button
-                type="button"
-                [class.genui-map__item--selected]="selected() === point.id"
-                (click)="select(point.id)"
-              >
-                <span>{{ point.label }}</span>
-                @if (point.description) {
-                  <small>{{ point.description }}</small>
-                }
-              </button>
-            </li>
-          }
-        </ul>
-        <p class="genui-map__note">{{ offlineText }}</p>
-      }
-    </figure>
-  `,
-  styles: [
-    `
-      .genui-map__canvas {
-        width: 100%;
-        height: 220px;
-      }
-      .genui-map__surface {
-        fill: var(--decaf-surface-alt, #eef2f8);
-      }
-      .genui-map__route {
-        stroke: var(--decaf-accent-color, #3b5bdb);
-        stroke-width: 0.6;
-        opacity: 0.7;
-      }
-      .genui-map__marker circle {
-        fill: #3b5bdb;
-        cursor: pointer;
-      }
-      .genui-map__marker--selected circle {
-        fill: #e8590c;
-        r: 3;
-      }
-      .genui-map__list {
-        list-style: none;
-        padding: 0;
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.35rem;
-      }
-      .genui-map__item--selected {
-        outline: 2px solid var(--decaf-accent-color, #3b5bdb);
-      }
-      .genui-map__note {
-        font-size: 0.72rem;
-        color: var(--decaf-muted-color, #6b7280);
-      }
-    `,
-  ],
+  templateUrl: './genui-map.component.html',
+  styleUrl: './genui-map.component.scss',
+  imports: [CommonModule],
   standalone: true,
 })
-export class GenuiMapComponent {
+export class GenuiMapComponent implements IDecafComponent {
+  /** Theme slots (published class hooks) of the map renderer. */
+  protected readonly theme: IGenuiMapTheme = genuiMapTheme;
   private readonly i18n = inject(GenuiI18nService);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly mediaService = inject(NgxMediaService);
 
   /** @description Map node with locations and routes. */
   readonly node = input.required<GenuiNode>();
   /** @description Block state used to store the selection. */
   readonly state = input.required<GenuiBlockState>();
+
+  /** Caller-provided classes joined to the root slot. */
+  readonly className = input('');
+  /** Unique component instance id. */
+  readonly uid = input(`dcf-genui-map-${generateRandomValue()}`);
+  /** Application locale. */
+  readonly locale = model('');
+  /** Whether the component is refreshing. */
+  readonly refreshing = model(false);
+  /** Whether the component follows the media service's dark palette. */
+  readonly enableDarkMode = input(true);
 
   /** @description Localized empty-state text. */
   readonly emptyText = this.i18n.t('map.empty');
@@ -122,6 +78,9 @@ export class GenuiMapComponent {
   /** @description Localized location-list label. */
   readonly selectLabel = this.i18n.t('map.select');
 
+  /** Root theme classes joined with caller classes. */
+  readonly elementClass = computed(() => `${this.theme.root} ${this.className()}`.trim());
+
   readonly title = computed(() => (this.node() as unknown as { title?: string }).title);
   readonly id = computed(() => (this.node() as unknown as { id?: string }).id);
 
@@ -129,6 +88,14 @@ export class GenuiMapComponent {
     const id = this.id();
     return id === undefined ? '' : (this.state().fields()[id] ?? '');
   });
+
+  constructor() {
+    effect(() => {
+      const enabled = this.enableDarkMode();
+      const isDark = enabled && this.mediaService.isDarkModeSignal();
+      untracked(() => this.mediaService.toggleClass(this.host, AngularEngineKeys.DARK_PALETTE_CLASS, isDark));
+    });
+  }
 
   private bounds(): { minLon: number; maxLon: number; minLat: number; maxLat: number } {
     const raw = this.node() as unknown as { locations?: GenuiMapLocation[]; routes?: GenuiMapRoute[] };

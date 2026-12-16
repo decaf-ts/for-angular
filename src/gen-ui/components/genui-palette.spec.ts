@@ -11,6 +11,7 @@ import { GenuiPanelDockComponent } from './genui-panel-dock/genui-panel-dock.com
 import { GenuiVisualComponent } from './genui-visual/genui-visual.component';
 import { GenuiDiagramComponent } from './genui-diagram/genui-diagram.component';
 import { GenuiEchartComponent } from './genui-echart/genui-echart.component';
+import { GenuiMapComponent } from './genui-map/genui-map.component';
 import { GenuiGanttComponent } from './genui-gantt/genui-gantt.component';
 import { GenuiScheduleComponent } from './genui-schedule/genui-schedule.component';
 import { GenuiSocialPostComponent } from './genui-social-post/genui-social-post.component';
@@ -45,6 +46,7 @@ const COMPONENTS: Array<[string, Type<unknown>]> = [
   ['GenuiGanttComponent', GenuiGanttComponent],
   ['GenuiDiagramComponent', GenuiDiagramComponent],
   ['GenuiEchartComponent', GenuiEchartComponent],
+  ['GenuiMapComponent', GenuiMapComponent],
   ['GenuiScheduleComponent', GenuiScheduleComponent],
   ['GenuiSocialPostComponent', GenuiSocialPostComponent],
 ];
