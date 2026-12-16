@@ -385,8 +385,9 @@ workdocs/ai/specs/features/entry-component-contract-port-genui-fence-node/eviden
 The first delivery used the saturated core status tokens as text ink on their own 12–20% tints,
 which regressed several pairs below AA (e.g. light badge success 6.49 → 1.95, dark badge danger
 6.80 → 2.70). Fix: the tint stays the fill; the ink is a local CSS variable twice per component —
-light `color-mix(base 45% (70% for danger), var(--dcf-color-contrast-black))`, dark
-`color-mix(base 30%, var(--dcf-color-contrast-white))`, primary raw in light and 30% white in dark.
+light `color-mix(base 45% (60% for danger), var(--dcf-color-contrast-black))`, dark
+`color-mix(base 30% (25% for primary), var(--dcf-color-contrast-white))`, and light primary
+`color-mix(primary 45%, contrast-black)`.
 No token was added to `_genui-palette.scss`; no off-palette literal was introduced (only `#000`/`#fff`
 as contrast-token fallbacks). Backgrounds are the surface (`#fff` light, `#1f2937` dark) and the
 12%/20% tint composited over it.
@@ -395,27 +396,28 @@ as contrast-token fallbacks). Backgrounds are the surface (`#fff` light, `#1f293
 | --- | --- | --- | --- |
 | light text success / surface | 3.30 | 2.33 | 8.65 |
 | light text warning / surface | 3.19 | 1.98 | 7.76 |
-| light text danger / surface | 4.83 | 4.83 | 8.26 |
-| light text info (primary) / surface | 5.17 | 7.76 | 7.76 |
+| light text danger / surface | 4.83 | 4.83 | 9.93 |
+| light text info (primary) / surface | 5.17 | 7.76 | 15.52 |
 | light badge success / 20% success tint | 6.49 | 1.95 | 7.21 |
 | light badge warning / 20% warning tint | 6.37 | 1.73 | 6.75 |
-| light badge danger / 20% danger tint | 6.80 | 3.52 | 6.02 |
-| light badge accent / 12% primary tint | 8.88 | 6.36 | 6.36 |
+| light badge danger / 20% danger tint | 6.80 | 3.52 | 7.24 |
+| light badge accent / 12% primary tint | 8.88 | 6.36 | 12.73 |
 | light quiz correct result / surface | 3.30 | 2.33 | 8.65 |
-| light choices reason / surface | 6.47 | 4.83 | 8.26 |
-| light choices meta / surface | 7.90 | 7.76 | 7.76 |
-| light hero label / 12% primary gradient | 6.48 | 6.36 | 6.36 |
+| light choices reason / surface | 6.47 | 4.83 | 9.93 |
+| light choices meta / surface | 7.90 | 7.76 | 15.52 |
+| light hero label / 12% primary gradient | 7.07 | 6.36 | 12.73 |
 | dark text success / dark surface | 4.45 | 6.29 | 11.18 |
 | dark text warning / dark surface | 4.61 | 7.40 | 11.91 |
 | dark text danger / dark surface | 3.04 | 3.04 | 9.06 |
-| dark text info (primary) / dark surface | 2.84 | 1.89 | 8.70 |
+| dark text info (primary) / dark surface | 2.84 | 1.89 | 9.55 |
 | dark badge success / 20% tint over dark | 6.49 | 4.39 | 7.81 |
 | dark badge warning / 20% tint over dark | 6.37 | 4.99 | 8.03 |
 | dark badge danger / 20% tint over dark | 6.80 | 2.70 | 8.06 |
-| dark badge accent / 12% primary over dark | 8.88 | 1.80 | 8.27 |
+| dark badge accent / 12% primary over dark | 8.88 | 1.80 | 9.08 |
 | dark quiz result success/danger / dark surface | 4.45 / 3.04 | 6.29 / 3.04 | 11.18 / 9.06 |
 
-Every after-fix pair is ≥ 6.02:1 (light) and ≥ 7.81:1 (dark), above WCAG AA 4.5:1. Borders and
+Every after-fix pair is ≥ 6.36:1 (light) and ≥ 7.81:1 (dark), above WCAG AA 4.5:1, and every pair is
+at or above its pre-port column. Borders and
 solid status fills keep the saturated core token (non-text UI, unchanged tint semantics). P2 (the
 untracked planner artifacts plan/checks/gates/prompt) is recorded as accepted: the orchestrator
 commits the spec folder at closing; this implementer does not commit it.

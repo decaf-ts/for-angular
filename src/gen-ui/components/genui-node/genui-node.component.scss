@@ -23,10 +23,14 @@
   );
   --genui-node-status-danger-ink: color-mix(
     in srgb,
-    var(--dcf-color-danger) 70%,
+    var(--dcf-color-danger) 60%,
     var(--dcf-color-contrast-black, #000)
   );
-  --genui-node-status-primary-ink: var(--dcf-color-primary);
+  --genui-node-status-primary-ink: color-mix(
+    in srgb,
+    var(--dcf-color-primary) 45%,
+    var(--dcf-color-contrast-black, #000)
+  );
   min-width: 0;
   position: relative;
 }
@@ -49,7 +53,7 @@
   );
   --genui-node-status-primary-ink: color-mix(
     in srgb,
-    var(--dcf-color-primary) 30%,
+    var(--dcf-color-primary) 25%,
     var(--dcf-color-contrast-white, #fff)
   );
 }
