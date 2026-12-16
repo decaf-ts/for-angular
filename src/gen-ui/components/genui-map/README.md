@@ -109,7 +109,7 @@ Every visible string resolves through the existing `map.empty`, `map.offline`,
 | --- | --- | --- |
 | `root` | `genui-map` | Figure root, joined with `className`. |
 | `title` | `genui-map__title` | Optional `figcaption`. |
-| `empty` | `genui-empty` | Empty-state paragraph, styled by this component's stylesheet. |
+| `empty` | `genui-empty` | Empty-state paragraph. Every gen-ui node renders `.genui-empty` (entry convention pinned by specs), and the library empty state is card-backed, so this renderer keeps its own bare, token-styled paragraph. |
 | `canvas` | `genui-map__canvas` | Schematic SVG canvas (`viewBox="0 0 100 60"`, `role="img"`). |
 | `surface` | `genui-map__surface` | Schematic surface rectangle. |
 | `route` | `genui-map__route` | Schematic route polyline. |

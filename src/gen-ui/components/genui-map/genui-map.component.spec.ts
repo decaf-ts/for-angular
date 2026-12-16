@@ -253,10 +253,13 @@ describe('GenuiMapComponent', () => {
     expect(porto?.classList.contains(genuiMapTheme.markerSelected)).toBe(false);
 
     const items = Array.from(root(fixture).querySelectorAll(`.${genuiMapTheme.list} button`));
+    expect(items[2].getAttribute('aria-pressed')).toBe('false');
     click(items[2] as Element);
     fixture.detectChanges();
     expect(blockState.fields()['route']).toBe('braga');
     expect(items[2].classList.contains(genuiMapTheme.itemSelected)).toBe(true);
+    expect(items[2].getAttribute('aria-pressed')).toBe('true');
+    expect(items[1].getAttribute('aria-pressed')).toBe('false');
     fixture.destroy();
   });
 
