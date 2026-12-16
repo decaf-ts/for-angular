@@ -116,9 +116,6 @@
     "ai": "AI Models",
     "aivendor": "Ai Vendors",
     "product_management": "Product Management",
-    "modelbuilder": "Model Builder",
-    "models": "Sample Models",
-    "medicationschedule": "Medication Schedule",
     "dashboard-builder": "Dashboard Builder",
     "featureflags": "Feature Flags",
     "charts": "Charts",
@@ -415,9 +412,6 @@
   "model": {
     "category": {
       "title": "Categories"
-    },
-    "medication_schedule": {
-      "title": "Medication Schedule"
     }
   },
   "account": {
@@ -1163,7 +1157,6 @@
       },
       "dose": "Dose {0}",
       "remove": "Remove",
-      "add_ocurrence": "Add another ocurrence",
       "repeat_every": "Repeat every",
       "start_date_time": "Start date and time",
       "hours": "hours",
