@@ -48,7 +48,7 @@ export * from './components/engines/genui-map.component';
 export * from './components/engines/genui-diagram.component';
 export * from './schedule-data';
 export * from './social-text';
-export * from './components/renderers/genui-schedule.component';
+export * from './components/genui-schedule/genui-schedule.component';
 export * from './components/renderers/genui-gantt.component';
 export * from './components/renderers/genui-social-post.component';
 export * from './genui.module';

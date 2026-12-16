@@ -1,9 +1,13 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, ElementRef, computed, effect, inject, input, model, signal, untracked } from '@angular/core';
+import { AngularEngineKeys, Dynamic, NgxMediaService, generateRandomValue } from '@decaf-ts/for-angular';
+import type { IDecafComponent } from '@decaf-ts/for-angular';
 import { GenuiI18nService } from '../../i18n/genui-i18n';
 import { GENUI_LIMITS } from '../../limits';
 import type { GenuiBlockState } from '../../render-context';
 import { safeScheduleColor, scheduleMinutes } from '../../schedule-data';
 import type { GenuiNode, GenuiSchedule, GenuiScheduleEvent, GenuiScheduleRow } from '../../types';
+import type { IGenuiScheduleTheme } from './theme';
+import { genuiScheduleTheme } from './theme';
 
 interface PositionedEvent {
   event: GenuiScheduleEvent;
@@ -94,26 +98,65 @@ function clockLabel(minutes: number): string {
  * for a validated {@link GenuiSchedule}. Overlapping events are packed into
  * tracks, clock ticks are chosen to avoid label collisions, and a chosen event
  * either fires its GenUI action or expands its inline detail.
+ *
+ * The component renders through an external template and stylesheet, takes its
+ * class hooks from {@link genuiScheduleTheme}, implements
+ * {@link IDecafComponent}, carries `@Dynamic()` so the engine registry can
+ * render it by tag, and follows the media service's dark palette through
+ * {@link AngularEngineKeys.DARK_PALETTE_CLASS}. The stylesheet compiles the
+ * `_genui-palette.scss` dark mixin, so the published package carries the dark
+ * `--decaf-*` vocabulary with no extra consumer `styles` entry.
  * @class GenuiScheduleComponent
+ * @example
+ * ```html
+ * <ngx-decaf-genui-schedule [node]="node" [state]="state" />
+ * ```
  */
+@Dynamic()
 @Component({
   selector: 'ngx-decaf-genui-schedule',
   templateUrl: './genui-schedule.component.html',
-  styleUrls: ['./genui-schedule.component.scss'],
+  styleUrl: './genui-schedule.component.scss',
   standalone: true,
 })
-export class GenuiScheduleComponent {
+export class GenuiScheduleComponent implements IDecafComponent {
+  /** Theme slots (published class hooks) of the schedule renderer. */
+  protected readonly theme: IGenuiScheduleTheme = genuiScheduleTheme;
   private readonly i18n = inject(GenuiI18nService);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly mediaService = inject(NgxMediaService);
 
   /** @description The `schedule` node to render. */
   readonly node = input.required<GenuiNode>();
   /** @description Block state used to fire event actions. */
   readonly state = input.required<GenuiBlockState>();
 
+  /** Caller-provided classes joined to the root slot. */
+  readonly className = input('');
+  /** Unique component instance id. */
+  readonly uid = input(`dcf-genui-schedule-${generateRandomValue()}`);
+  /** Application locale. */
+  readonly locale = model('');
+  /** Whether the component is refreshing. */
+  readonly refreshing = model(false);
+  /** Whether the component follows the media service's dark palette. */
+  readonly enableDarkMode = input(true);
+
   /** @description Key (`row:event`) of the event whose detail is expanded. */
   readonly openEvent = signal<string | null>(null);
   /** @description Key (`row:event`) of the event currently hovered. */
   readonly hoveredEvent = signal<string | null>(null);
+
+  /** Root theme classes joined with caller classes. */
+  readonly elementClass = computed(() => `${this.theme.root} ${this.className()}`.trim());
+
+  constructor() {
+    effect(() => {
+      const enabled = this.enableDarkMode();
+      const isDark = enabled && this.mediaService.isDarkModeSignal();
+      untracked(() => this.mediaService.toggleClass(this.host, AngularEngineKeys.DARK_PALETTE_CLASS, isDark));
+    });
+  }
 
   /** @description The node narrowed to its {@link GenuiSchedule} shape. */
   readonly schedule = computed<GenuiSchedule>(() => this.node() as unknown as GenuiSchedule);

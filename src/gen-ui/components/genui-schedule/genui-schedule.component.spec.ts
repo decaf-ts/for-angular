@@ -1,6 +1,8 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { ElementRef, isSignal, signal, type WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { NgxMediaService } from '@decaf-ts/for-angular';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { GENUI_LIMITS } from '../../limits';
@@ -9,6 +11,7 @@ import { repairSchedule } from '../../schedule-data';
 import type { GenuiNode } from '../../types';
 import { GenuiBlockComponent } from '../genui-block/genui-block.component';
 import { GenuiScheduleComponent } from './genui-schedule.component';
+import { genuiScheduleTheme } from './theme';
 
 function state(): GenuiBlockState {
   const value = new GenuiBlockState();
@@ -46,26 +49,56 @@ function cssVar(element: Element | null, name: string): string {
 
 const TRANSPARENT_FILLS = ['', 'transparent', 'rgba(0, 0, 0, 0)', 'rgba(0,0,0,0)'];
 
+let mediaDark: WritableSignal<boolean>;
+
+/** Media-service stub: records the dark signal and toggles the class on the host. */
+function mediaProvider(): { provide: unknown; useValue: unknown } {
+  mediaDark = signal(false);
+  return {
+    provide: NgxMediaService,
+    useValue: {
+      isDarkModeSignal: mediaDark,
+      toggleClass: (host: ElementRef<HTMLElement>, name: string, enabled: boolean) =>
+        host.nativeElement.classList.toggle(name, enabled),
+    },
+  };
+}
+
 function stylesheetText(): string {
-  return readFileSync(join(process.cwd(), 'src/gen-ui/components/renderers/genui-schedule.component.scss'), 'utf8');
+  return readFileSync(
+    join(process.cwd(), 'src/gen-ui/components/genui-schedule/genui-schedule.component.scss'),
+    'utf8'
+  );
 }
 
 function stylesheetDefault(property: string): string {
   return new RegExp(`--${property}:\\s*([^;]+);`).exec(stylesheetText())?.[1]?.trim() ?? '';
 }
 
+// Palette-only styles end each chain in a `--dcf-color-*` token instead of a
+// literal hex; keep the token name during the unwrap so the resolved tone stays
+// a concrete, non-transparent palette value.
 function resolvedFill(element: HTMLElement, defaultTone: string): string {
   const eventColor = element.style.getPropertyValue('--event-color').trim();
   const value = eventColor === '' ? defaultTone : eventColor;
   let current = value.trim();
   for (let pass = 0; pass < 8; pass += 1) {
-    const next = current.replace(/var\((--[\w-]+)(?:,\s*([^()]+))?\)/g, (_match, _name, fallback) =>
-      (fallback ?? '').trim()
-    );
+    const next = current.replace(/var\((--[\w-]+)(?:,\s*([^()]+))?\)/g, (_match, name, fallback) => {
+      if (fallback !== undefined) return fallback.trim();
+      return name.startsWith('--dcf-color-') ? name : '';
+    });
     if (next === current) break;
     current = next;
   }
   return current.trim();
+}
+
+function expectSlotRendered(fixture: ComponentFixture<GenuiScheduleComponent>, slot: string, label: string): void {
+  const tokens = slot.split(' ').filter(Boolean);
+  const match = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('*')).find((node) =>
+    tokens.every((token) => node.classList.contains(token))
+  );
+  expect(match, `slot ${label} (${slot}) is not rendered`).not.toBeUndefined();
 }
 
 const WEEK_SPEC = {
@@ -89,7 +122,7 @@ describe('GenuiScheduleComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [GenuiScheduleComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideHttpClient(), provideHttpClientTesting(), mediaProvider()],
     });
   });
 
@@ -209,7 +242,7 @@ describe('GenuiScheduleComponent', () => {
     const defaultTone = stylesheetDefault('tone-color');
     expect(defaultTone).not.toBe('');
     const defaultFill = resolvedFill(document.createElement('div'), defaultTone);
-    expect(defaultFill).toMatch(/color-mix|#|rgb|hsl/i);
+    expect(defaultFill).toMatch(/color-mix|#|rgb|hsl|--dcf-color-/i);
     // jsdom cannot evaluate the stylesheet's paint chain (computed styles through
     // color-mix()/custom properties always report rgba(0, 0, 0, 0)), so the
     // fallback wiring itself is asserted here instead: the event rule resolves
@@ -291,11 +324,65 @@ describe('GenuiScheduleComponent', () => {
     expect(root(fixture).querySelector('[data-genui-schedule-event]')).toBeNull();
   });
 
+  it('renders every theme slot through the DOM', () => {
+    const fixture = mount(WEEK_SPEC);
+    for (const slot of [
+      'root',
+      'title',
+      'shell',
+      'viewport',
+      'board',
+      'axis',
+      'ruler',
+      'tick',
+      'guide',
+      'row',
+      'heading',
+      'track',
+      'event',
+    ] as const) {
+      expectSlotRendered(fixture, genuiScheduleTheme[slot], slot);
+    }
+
+    const overlap = root(fixture).querySelector('[aria-label="Overlap, Monday, 09:30–10:30"]') as HTMLButtonElement;
+    overlap.click();
+    fixture.detectChanges();
+    expectSlotRendered(fixture, genuiScheduleTheme.tooltip, 'tooltip');
+
+    const empty = mount({ type: 'schedule', axis: { start: '08:00', end: '12:00' }, rows: [] });
+    expectSlotRendered(empty, genuiScheduleTheme.empty, 'empty');
+  });
+
+  it('exposes the IDecafComponent surface and follows the media service dark palette', () => {
+    const fixture = mount(WEEK_SPEC);
+    const component = fixture.componentInstance;
+    for (const name of ['className', 'uid', 'locale', 'refreshing', 'enableDarkMode'] as const) {
+      expect(isSignal(component[name]), name).toBe(true);
+    }
+    expect(isSignal(component.elementClass)).toBe(true);
+    expect(component.uid()).toMatch(/^dcf-genui-schedule-/);
+
+    const figure = root(fixture).querySelector(`figure.${genuiScheduleTheme.root}`) as HTMLElement;
+    expect(figure.classList.contains('caller-class')).toBe(false);
+    fixture.componentRef.setInput('className', 'caller-class');
+    fixture.detectChanges();
+    expect(figure.classList.contains('caller-class')).toBe(true);
+
+    const host = root(fixture);
+    expect(host.classList.contains('dcf-palette-dark')).toBe(false);
+    mediaDark.set(true);
+    fixture.detectChanges();
+    expect(host.classList.contains('dcf-palette-dark')).toBe(true);
+    fixture.componentRef.setInput('enableDarkMode', false);
+    fixture.detectChanges();
+    expect(host.classList.contains('dcf-palette-dark')).toBe(false);
+  });
+
   it('dispatches through GenuiBlockComponent without the fallback text', () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       imports: [GenuiBlockComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideHttpClient(), provideHttpClientTesting(), mediaProvider()],
     });
     const fixture = TestBed.createComponent(GenuiBlockComponent);
     fixture.componentRef.setInput('spec', { items: [repairSchedule(WEEK_SPEC)] });
