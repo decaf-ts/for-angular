@@ -1,0 +1,49 @@
+<section [class]="elementClass()" [attr.aria-label]="'harness.studio.test.title' | translate">
+  <header [class]="theme.head">
+    <h2 [class]="theme.title">
+      {{ 'harness.studio.test.title' | translate }}
+    </h2>
+    <span [class]="theme.pill">{{ 'harness.studio.test.dryRun' | translate }}</span>
+  </header>
+  <div [class]="theme.body">
+    <p [class]="theme.bubbleSys">
+      {{ 'harness.studio.test.sample' | translate }}
+    </p>
+    @if (input().trim()) {
+      <p [class]="theme.bubbleUser">{{ input() }}</p>
+    }
+    @if (error()) {
+      <p [class]="theme.error" role="alert" data-testid="agent-test-error">{{ error() }}</p>
+    }
+    @if (result(); as result) {
+      <div data-testid="agent-test-result">
+        <p [class]="theme.bubbleAgent" data-testid="agent-test-output">
+          {{ result.output }}
+        </p>
+        <p [class]="theme.meta" data-testid="agent-test-meta">
+          {{ result.provider }} / {{ result.model }} · {{ result.totalCost }} {{ result.currency }} ·
+          {{ result.inputTokens + result.outputTokens }} tokens
+        </p>
+      </div>
+    }
+  </div>
+  <div [class]="theme.foot">
+    <input
+      [class]="theme.input"
+      type="text"
+      data-testid="agent-test-input"
+      [ngModel]="input()"
+      (ngModelChange)="input.set($event)"
+      [placeholder]="'harness.studio.test.placeholder' | translate"
+    />
+    <button
+      type="button"
+      [class]="theme.button"
+      data-testid="agent-test-run"
+      [disabled]="!agent() || busy()"
+      (click)="run()"
+    >
+      {{ 'harness.studio.test.run' | translate }}
+    </button>
+  </div>
+</section>

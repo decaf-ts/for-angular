@@ -20,7 +20,7 @@ import { HarnessUiApi } from '../../api/harness-api.service';
 import { harnessErrorMessage } from '../../api/errors';
 import type { AgentProfileRequest, AgentProfileVersionView, AgentProfileView } from '../../api/types';
 import { HarnessAgentEditor } from '../harness-agent-editor/harness-agent-editor.component';
-import { HarnessAgentTestBench } from '../harness-agent-test-bench.component';
+import { HarnessAgentTestBench } from '../harness-agent-test-bench/harness-agent-test-bench.component';
 import type { IHarnessAgentLibraryTheme } from './theme';
 import { harnessAgentLibraryTheme } from './theme';
 
