@@ -10,7 +10,7 @@ import { GenuiDiagramComponent } from '../genui-diagram/genui-diagram.component'
 import { GenuiEchartComponent } from '../genui-echart/genui-echart.component';
 import { GenuiMapComponent } from '../genui-map/genui-map.component';
 import { GenuiMermaidComponent } from '../genui-mermaid/genui-mermaid.component';
-import { GenuiPlotComponent } from '../engines/genui-plot.component';
+import { GenuiPlotComponent } from '../genui-plot/genui-plot.component';
 import { GenuiScene3dComponent } from '../engines/genui-scene3d.component';
 import { GenuiSvgComponent } from '../engines/genui-svg.component';
 import { GenuiVisualComponent } from '../genui-visual/genui-visual.component';

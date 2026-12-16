@@ -13,6 +13,7 @@ import { GenuiDiagramComponent } from './genui-diagram/genui-diagram.component';
 import { GenuiEchartComponent } from './genui-echart/genui-echart.component';
 import { GenuiMapComponent } from './genui-map/genui-map.component';
 import { GenuiMermaidComponent } from './genui-mermaid/genui-mermaid.component';
+import { GenuiPlotComponent } from './genui-plot/genui-plot.component';
 import { GenuiGanttComponent } from './genui-gantt/genui-gantt.component';
 import { GenuiScheduleComponent } from './genui-schedule/genui-schedule.component';
 import { GenuiSocialPostComponent } from './genui-social-post/genui-social-post.component';
@@ -51,6 +52,7 @@ const COMPONENTS: Array<[string, Type<unknown>]> = [
   ['GenuiScheduleComponent', GenuiScheduleComponent],
   ['GenuiSocialPostComponent', GenuiSocialPostComponent],
   ['GenuiMermaidComponent', GenuiMermaidComponent],
+  ['GenuiPlotComponent', GenuiPlotComponent],
 ];
 
 function compiledStyles(component: Type<unknown>): string {

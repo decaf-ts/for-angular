@@ -1,0 +1,9 @@
+@use "../genui-palette";
+
+@include genui-palette.dark-palette;
+
+.genui-plot svg {
+  width: 100%;
+  height: 220px;
+  overflow: visible;
+}

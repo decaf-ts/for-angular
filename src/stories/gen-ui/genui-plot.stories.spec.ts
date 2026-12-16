@@ -43,6 +43,7 @@ describe('genui-plot.stories — Storybook contract', () => {
     expect(argsOf(LongLabels).node.series).toHaveLength(2);
     expect(argsOf(Empty).node.series).toEqual([]);
     expect(argsOf(Failure).node.series[0].expr).toBe('sin(');
+    expect(typeof (Default as any).play).toBe('function');
     expect(typeof (SeriesKinds as any).render).toBe('function');
     expect(typeof (DarkMode as any).render).toBe('function');
   });

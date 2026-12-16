@@ -42,7 +42,7 @@ export * from './components/genui-visual/genui-visual.component';
 export * from './visual-document';
 export * from './components/genui-mermaid/genui-mermaid.component';
 export * from './components/genui-echart/genui-echart.component';
-export * from './components/engines/genui-plot.component';
+export * from './components/genui-plot/genui-plot.component';
 export * from './components/engines/genui-scene3d.component';
 export * from './components/genui-map/genui-map.component';
 export * from './components/genui-diagram/genui-diagram.component';
