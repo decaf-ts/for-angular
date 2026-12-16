@@ -2,11 +2,14 @@
  * @module gen-ui/components/genui-node/theme
  * @description Theme of the GenUI node renderer.
  * @summary Holds the class slots rendered by {@link GenuiNodeComponent}. The
- * slot values are the entry's published class hooks, kept byte for byte because
- * the node spec and the block renderer query them. The per-type vocabulary
- * hooks (`genui-text`, `genui-card`, …) stay literal in the template and
- * stylesheet as rendering vocabulary, not theme slots. Colors are not carried
- * here: the component stylesheet resolves them through the
+ * root, gate and fallback slot values are the entry's published class hooks, kept
+ * byte for byte because the node spec and the block renderer query them; the
+ * `tabPanel` slot carries Tailwind utilities for the body of the library tab.
+ * The per-type vocabulary hooks that remain (`genui-text`, `genui-card`, …) stay
+ * literal in the template and stylesheet as rendering vocabulary, not theme
+ * slots; `callout`, `badge` and `tabs` render through the library alert, badge
+ * and tab components and take their look from the library theme. Colors are not
+ * carried here: the component stylesheet resolves them through the
  * `--dsl-g-*` → `--decaf-*` / `--dcf-color-*` token chain and compiles the
  * `_genui-palette.scss` dark mixin.
  */

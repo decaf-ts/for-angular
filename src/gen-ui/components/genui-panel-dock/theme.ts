@@ -3,8 +3,10 @@
  * @description Theme of the session GenUI panel dock.
  * @summary Holds the class slots rendered by {@link GenuiPanelDockComponent}. The
  * slot values are the entry's published class hooks, kept byte for byte because
- * the dock component spec and the story `play` functions query them. Colors are
- * not carried here: the component stylesheet resolves them through the
+ * the dock component spec and the story `play` functions query them. The `badge`
+ * and `close` hooks sit on the hosts of the library `ngx-decaf-badge` and
+ * `ngx-decaf-button`, whose own theme supplies their look. Colors are not
+ * carried here: the component stylesheet resolves them through the
  * `--dsl-g-*` → `--decaf-*` / `--dcf-color-*` token chain and compiles the
  * `_genui-palette.scss` dark mixin.
  */
