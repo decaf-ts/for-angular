@@ -7,7 +7,7 @@ import type { GenuiBlockState } from '../../render-context';
 import { safeHref, safeMediaSrc } from '../../sanitize';
 import type { GenuiChartDatum, GenuiNode, GenuiQuizOption, TableCellType } from '../../types';
 import { GenuiDiagramComponent } from '../genui-diagram/genui-diagram.component';
-import { GenuiEchartComponent } from '../engines/genui-echart.component';
+import { GenuiEchartComponent } from '../genui-echart/genui-echart.component';
 import { GenuiMapComponent } from '../engines/genui-map.component';
 import { GenuiMermaidComponent } from '../engines/genui-mermaid.component';
 import { GenuiPlotComponent } from '../engines/genui-plot.component';

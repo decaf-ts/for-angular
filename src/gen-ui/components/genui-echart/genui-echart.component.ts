@@ -1,10 +1,27 @@
 import { DOCUMENT } from '@angular/common';
-import { Component, ElementRef, OnDestroy, OnInit, effect, inject, input, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  type OnDestroy,
+  type OnInit,
+  computed,
+  effect,
+  inject,
+  input,
+  model,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
+import { AngularEngineKeys, Dynamic, NgxMediaService, generateRandomValue } from '@decaf-ts/for-angular';
+import type { IDecafComponent } from '@decaf-ts/for-angular';
 import { GenuiAssetLoaderService } from '../../genui-asset-loader.service';
 import { GenuiI18nService } from '../../i18n/genui-i18n';
 import type { GenuiBlockState } from '../../render-context';
 import { sanitizeEChartOption } from '../../sanitize';
 import type { GenuiChartDatum, GenuiNode } from '../../types';
+import type { IGenuiEchartTheme } from './theme';
+import { genuiEchartTheme } from './theme';
 
 interface EChartsInstance {
   setOption(option: Record<string, unknown>, notMerge?: boolean): void;
@@ -15,6 +32,23 @@ interface EChartsInstance {
 interface EChartsApi {
   init(element: HTMLElement): EChartsInstance;
 }
+
+/**
+ * Computed-style token chains the chart colors resolve through, ending in the
+ * palette `--dcf-color-*` vocabulary. Host tokens come first, so a consumer's
+ * `--dsl-g-*` / `--dsw-alias-*` overrides still win.
+ */
+const COLOR_CHAINS = {
+  primary: ['--dsl-g-font', '--dsw-alias-label-primary', '--decaf-text-color', '--dcf-color-gray-9'],
+  secondary: [
+    '--dsl-g-font-meta',
+    '--dsl-g-font-data',
+    '--dsw-alias-label-secondary',
+    '--decaf-muted-color',
+    '--dcf-color-gray-6',
+  ],
+  border: ['--dsl-g-border-strong', '--dsl-g-border', '--decaf-border-color', '--dcf-color-gray-3'],
+} as const;
 
 function asRecord(value: unknown): Record<string, unknown> | null {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -32,7 +66,19 @@ function asRecord(value: unknown): Record<string, unknown> | null {
  * state), keeping the live instance's zoom and legend selection. The instance
  * and theme observer are disposed on destroy. Failures render a localized
  * message.
+ *
+ * The component renders through an external template and stylesheet, takes its
+ * class hooks from {@link genuiEchartTheme}, implements {@link IDecafComponent},
+ * carries `@Dynamic()` so the engine registry can render it by tag, and follows
+ * the media service's dark palette through
+ * {@link AngularEngineKeys.DARK_PALETTE_CLASS}. The stylesheet compiles the
+ * `_genui-palette.scss` dark mixin, so the published package carries the dark
+ * `--decaf-*` vocabulary with no extra consumer `styles` entry.
  * @class GenuiEchartComponent
+ * @example
+ * ```html
+ * <ngx-decaf-genui-echart [node]="node" [state]="state" />
+ * ```
  * @mermaid
  * sequenceDiagram
  *   autonumber
@@ -49,54 +95,51 @@ function asRecord(value: unknown): Record<string, unknown> | null {
  *   I-->>C: styles updated, data/interaction preserved
  *   deactivate C
  */
+@Dynamic()
 @Component({
   selector: 'ngx-decaf-genui-echart',
-  template: `
-    @if (failed()) {
-      <p class="genui-empty">{{ failureText }}</p>
-    } @else {
-      @if (title()) {
-        <figcaption class="genui-echart__title">{{ title() }}</figcaption>
-      }
-      <div
-        #host
-        class="genui-echart"
-        [style.height.px]="height()"
-        role="img"
-        [attr.aria-label]="title() ?? 'chart'"
-      ></div>
-    }
-  `,
-  styles: [
-    `
-      .genui-echart {
-        width: 100%;
-        min-height: 180px;
-      }
-      .genui-echart__title {
-        font-size: 0.85rem;
-        font-weight: 600;
-        margin-bottom: 0.35rem;
-      }
-    `,
-  ],
+  templateUrl: './genui-echart.component.html',
+  styleUrl: './genui-echart.component.scss',
   standalone: true,
 })
-export class GenuiEchartComponent implements OnInit, OnDestroy {
+export class GenuiEchartComponent implements IDecafComponent, OnInit, OnDestroy {
+  /** Theme slots (published class hooks) of the chart renderer. */
+  protected readonly theme: IGenuiEchartTheme = genuiEchartTheme;
   private readonly doc = inject(DOCUMENT);
   private readonly assets = inject(GenuiAssetLoaderService);
   private readonly i18n = inject(GenuiI18nService);
+  private readonly mediaService = inject(NgxMediaService);
+  private readonly hostRef = inject<ElementRef<HTMLElement>>(ElementRef);
 
   /** @description Chart node with a preset or raw option. */
   readonly node = input.required<GenuiNode>();
   /** @description Block state used to resolve computed data values. */
   readonly state = input<GenuiBlockState | null>(null);
+  /** Caller-provided classes joined to the root slot. */
+  readonly className = input('');
+  /** Unique component instance id. */
+  readonly uid = input(`dcf-genui-echart-${generateRandomValue()}`);
+  /** Application locale. */
+  readonly locale = model('');
+  /** Whether the component is refreshing. */
+  readonly refreshing = model(false);
+  /** Whether the component follows the media service's dark palette. */
+  readonly enableDarkMode = input(true);
+
   /** @description Host element that receives the chart canvas. */
   readonly host = viewChild<ElementRef<HTMLDivElement>>('host');
   /** @description Whether the last render attempt failed. */
   readonly failed = signal(false);
   /** @description Localized failure message. */
   readonly failureText = this.i18n.t('chart.failed');
+
+  /** Root theme classes joined with caller classes. */
+  readonly elementClass = computed(() => `${this.theme.root} ${this.className()}`.trim());
+
+  /** @description Optional chart title from the node, rendered above the chart. */
+  readonly title = computed(() => (this.node() as unknown as { title?: string }).title);
+  /** @description Optional chart height in pixels from the node. */
+  readonly height = computed(() => (this.node() as unknown as { height?: number }).height);
 
   private instance: EChartsInstance | null = null;
   private lastNode: GenuiNode | null = null;
@@ -109,6 +152,12 @@ export class GenuiEchartComponent implements OnInit, OnDestroy {
       this.state();
       if (element === undefined) return;
       void this.render(element, node);
+    });
+
+    effect(() => {
+      const enabled = this.enableDarkMode();
+      const isDark = enabled && this.mediaService.isDarkModeSignal();
+      untracked(() => this.mediaService.toggleClass(this.hostRef, AngularEngineKeys.DARK_PALETTE_CLASS, isDark));
     });
   }
 
@@ -245,23 +294,29 @@ export class GenuiEchartComponent implements OnInit, OnDestroy {
 
   /**
    * @description Read the chart text/border colors from the host theme tokens
-   * @summary Resolves `--dsl-g-*` custom properties with plain color fallbacks,
-   * ignoring empty or oversized values.
+   * @summary Resolves each channel through its computed-style token chain
+   * (`--dsl-g-*` → `--dsw-alias-*` → `--decaf-*` → `--dcf-color-*`), ignoring
+   * empty or oversized values, and returns the palette token expression when no
+   * chain member resolves (or when there is no view, as in SSR).
    * @param {HTMLElement} element Host element used for computed styles.
    * @returns {{primary: string, secondary: string, border: string}} Theme colors.
    */
   private themeColors(element: HTMLElement): { primary: string; secondary: string; border: string } {
     const view = this.doc.defaultView;
-    if (view === null) return { primary: '#1f2430', secondary: '#4b5563', border: '#d9dee8' };
-    const style = view.getComputedStyle(element);
-    const token = (name: string, fallback: string): string => {
-      const value = style.getPropertyValue(name).trim();
-      return value.length > 0 && value.length <= 256 ? value : fallback;
+    const style = view === null ? null : view.getComputedStyle(element);
+    const token = (chain: readonly string[]): string => {
+      if (style !== null) {
+        for (const name of chain) {
+          const value = style.getPropertyValue(name).trim();
+          if (value.length > 0 && value.length <= 256) return value;
+        }
+      }
+      return `var(${chain[chain.length - 1]})`;
     };
     return {
-      primary: token('--dsl-g-font', token('color', '#1f2430')),
-      secondary: token('--dsl-g-font-meta', token('--dsl-g-font-data', '#4b5563')),
-      border: token('--dsl-g-border-strong', token('--dsl-g-border', '#d9dee8')),
+      primary: token(COLOR_CHAINS.primary),
+      secondary: token(COLOR_CHAINS.secondary),
+      border: token(COLOR_CHAINS.border),
     };
   }
 
