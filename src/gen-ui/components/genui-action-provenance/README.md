@@ -8,14 +8,14 @@ touching the component internals.
 The action-provenance renderer of the gen-ui entry (`src/gen-ui`, `@decaf-ts/for-angular/gen-ui`).
 It reads `GenuiActionService.provenance`, the audit record of the last relayed GenUI action
 (name, sanitized payload, block/spec ids, status, timestamp, optional error), and renders a compact
-`role="status"` line with a status dot, the localized action-name label, the action name, the
-localized status and a `<details>` payload view. The payload summary is truncated to 157 characters
-plus `…` above 160 characters, and an unserializable payload falls back to the localized
-`block.noPayload` text. Nothing renders before the first action. The component takes its class
-hooks from `genuiActionProvenanceTheme` (`theme.ts`), implements `IDecafComponent`, carries
+`role="status"` line with the localized action-name label, the action name, the localized status
+inside a library `ngx-decaf-badge` and a `<details>` payload view. The payload summary is truncated
+to 157 characters plus `…` above 160 characters, and an unserializable payload falls back to the
+localized `block.noPayload` text. Nothing renders before the first action. The component takes its
+class hooks from `genuiActionProvenanceTheme` (`theme.ts`), implements `IDecafComponent`, carries
 `@Dynamic()` and follows the media service's dark palette; its stylesheet compiles the entry's
-`_genui-palette.scss` dark mixin and resolves the status dot through the core
-`--dcf-color-success`/`-warning`/`-danger` tokens.
+`_genui-palette.scss` dark mixin, and the status fill (and its dark counterpart) comes from the
+badge theme through `badgeColor()`: `sent` → `success`, `pending` → `warning`, `failed` → `error`.
 
 ## Consumer API
 
@@ -31,6 +31,7 @@ The component takes no data input: it is driven entirely by the shared `GenuiAct
 | `provenance` | `null` | Public signal read from `GenuiActionService`; nothing renders while null. |
 | `summary` | Computed | `JSON.stringify(payload)` truncated to `slice(0, 157)` plus `…` above 160 characters; `''` on a throw. |
 | `statusLabel` | Computed | Localized `provenance.pending` / `provenance.failed` / `provenance.sent`. |
+| `badgeColor` | Computed | `ngx-decaf-badge` color for the status: `sent` → `success`, `pending` → `warning`, `failed` → `error`. |
 | `details` | Computed | `JSON.stringify(payload, null, 2)`; `''` on a throw. |
 | `title` | - | Localized `provenance.title`, used as the root `aria-label`. |
 | `actionLabel` | - | Localized `block.actionName` label. |
@@ -51,7 +52,9 @@ The component takes no data input: it is driven entirely by the shared `GenuiAct
   `block.noPayload` span renders instead.
 - The `summary()` code renders only when the truncated summary is non-empty.
 - The action name is rendered inside a `<code>`; the `role="status"` root carries the localized
-  title as its `aria-label`; the dot and the truncated summary are `aria-hidden`.
+  title as its `aria-label`; the truncated summary is `aria-hidden`.
+- The status label renders through `ngx-decaf-badge` (`fill="light"`, `size="small"`); the status
+  colour is the badge's, never a stylesheet rule.
 - The `<summary>` element inside `<details>` stays unclassed (no theme hook).
 
 ## Class and data hook contract (do not regress)
@@ -59,7 +62,7 @@ The component takes no data input: it is driven entirely by the shared `GenuiAct
 | Hook | Element |
 | --- | --- |
 | `genui-provenance` | Status root, joined with `className`. |
-| `genui-provenance__dot` | Delivery-status dot. |
+| `genui-provenance__dot` | Status badge host (the library `ngx-decaf-badge`); the hook name is kept from the dot era. |
 | `genui-provenance__label` | Localized action-name label. |
 | `genui-provenance__name` | Action name code. |
 | `genui-provenance__status` | Localized status label. |
@@ -75,9 +78,10 @@ The hooks are the published selector contract: the component spec, the block spe
 
 - **Never rename the published class hooks.** They are the `theme.ts` slot values and the specs and
   stories select on `genui-provenance*`.
-- **Colors live in the stylesheet, not in `theme.ts`.** The status dot resolves
-  `--dsl-g-*` → `--dsw-alias-*` → `--dcf-color-success`/`-warning`/`-danger`; do not add a token to
-  `_genui-palette.scss` and do not introduce an off-palette hex.
+- **The status colour is the badge's.** `badgeColor()` feeds `ngx-decaf-badge`; do not repaint the
+  status through a stylesheet rule or add a status colour token to `_genui-palette.scss`, and do not
+  introduce an off-palette hex. The rest of the surface resolves `--dsl-g-*` → `--dsw-alias-*` →
+  `--decaf-*` tokens.
 - **Do not add a class to the details `<summary>`.** The element is deliberately unclassed; the
   parent `<details>` hook is the stable selector.
 - **The dark palette comes from the media service.** The `IDecafComponent` effect toggles

@@ -6,8 +6,8 @@
  * published class hooks, kept byte for byte because the component spec and the
  * story `play` functions query them. Colors are not carried here: the component
  * stylesheet resolves them through the `--dsl-g-*` → `--dsw-alias-*` →
- * `--decaf-*` token chain (the status dot also reads the core
- * `--dcf-color-*` tokens) and compiles the `_genui-palette.scss` dark mixin.
+ * `--decaf-*` token chain, the status fill comes from `ngx-decaf-badge`, and the
+ * stylesheet compiles the `_genui-palette.scss` dark mixin.
  */
 
 /**
@@ -17,7 +17,7 @@
  * payload details block, its JSON pre, the empty-payload fallback and the
  * truncated payload summary. They are stable selectors, not Tailwind utilities.
  * @property {string} root - Status root hook, joined with caller classes.
- * @property {string} dot - Delivery-status dot hook.
+ * @property {string} dot - Status badge host hook (library `ngx-decaf-badge`).
  * @property {string} label - Localized action-name label hook.
  * @property {string} name - Action name code hook.
  * @property {string} status - Localized status label hook.

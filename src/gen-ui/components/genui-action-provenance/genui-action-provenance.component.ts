@@ -1,5 +1,11 @@
 import { Component, ElementRef, computed, effect, inject, input, model, untracked } from '@angular/core';
-import { AngularEngineKeys, Dynamic, NgxMediaService, generateRandomValue } from '@decaf-ts/for-angular';
+import {
+  AngularEngineKeys,
+  DcfBadgeComponent,
+  Dynamic,
+  NgxMediaService,
+  generateRandomValue,
+} from '@decaf-ts/for-angular';
 import type { IDecafComponent } from '@decaf-ts/for-angular';
 import type { IGenuiActionProvenanceTheme } from './theme';
 import { genuiActionProvenanceTheme } from './theme';
@@ -17,9 +23,10 @@ import { GenuiI18nService } from '../../i18n/genui-i18n';
  * class hooks from {@link genuiActionProvenanceTheme}, implements
  * {@link IDecafComponent}, carries `@Dynamic()` so the engine registry can
  * render it by tag, and follows the media service's dark palette through
- * {@link AngularEngineKeys.DARK_PALETTE_CLASS}. The stylesheet compiles the
- * `_genui-palette.scss` dark mixin and resolves the status dot through the core
- * success/warning/danger tokens.
+ * {@link AngularEngineKeys.DARK_PALETTE_CLASS}. The status label renders through
+ * the library `ngx-decaf-badge`, whose theme supplies the fill and its dark
+ * palette for each delivery status; the stylesheet compiles the
+ * `_genui-palette.scss` dark mixin.
  * @class GenuiActionProvenanceComponent
  */
 @Dynamic()
@@ -27,6 +34,7 @@ import { GenuiI18nService } from '../../i18n/genui-i18n';
   selector: 'ngx-decaf-genui-action-provenance',
   templateUrl: './genui-action-provenance.component.html',
   styleUrl: './genui-action-provenance.component.scss',
+  imports: [DcfBadgeComponent],
   standalone: true,
 })
 export class GenuiActionProvenanceComponent implements IDecafComponent {
@@ -57,6 +65,18 @@ export class GenuiActionProvenanceComponent implements IDecafComponent {
     if (current.status === 'pending') return this.i18n.t('provenance.pending');
     if (current.status === 'failed') return this.i18n.t('provenance.failed');
     return this.i18n.t('provenance.sent');
+  });
+  /**
+   * @description Semantic badge color for the current delivery status
+   * @summary `sent` maps to `success`, `pending` to `warning` and `failed` to `error`; the badge
+   * theme owns the fill and its dark-palette counterpart.
+   * @return {'success' | 'warning' | 'error'} The `ngx-decaf-badge` color.
+   */
+  readonly badgeColor = computed<'success' | 'warning' | 'error'>(() => {
+    const status = this.provenance()?.status;
+    if (status === 'pending') return 'warning';
+    if (status === 'failed') return 'error';
+    return 'success';
   });
   /** @description Pretty-printed JSON payload for the details view. */
   readonly details = computed(() => {

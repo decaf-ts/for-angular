@@ -93,6 +93,19 @@ describe('GenuiActionProvenanceComponent', () => {
     expect(text(fixture, `.${genuiActionProvenanceTheme.status}`)).toBe(label);
   });
 
+  it.each([
+    ['pending', 'warning'],
+    ['sent', 'success'],
+    ['failed', 'error'],
+  ] as const)('renders the %s status through ngx-decaf-badge in its %s color', (status, color) => {
+    setRecord({ status });
+    const fixture = mount();
+
+    expect(el(fixture).querySelector('ngx-decaf-badge')).not.toBeNull();
+    expect(text(fixture, `.${genuiActionProvenanceTheme.status}`)).not.toBe('');
+    expect(fixture.componentInstance.badgeColor()).toBe(color);
+  });
+
   it('renders the action name, the localized label and the pretty payload details', () => {
     setRecord({ name: 'approve', payload: { label: 'Approve' } });
     const fixture = mount();

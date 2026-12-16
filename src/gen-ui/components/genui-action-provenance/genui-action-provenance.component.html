@@ -5,10 +5,14 @@
     [attr.data-status]="current.status"
     [attr.aria-label]="title"
   >
-    <span [class]="theme.dot" aria-hidden="true"></span>
     <span [class]="theme.label">{{ actionLabel }}:</span>
     <code [class]="theme.name">{{ current.name }}</code>
-    <span [class]="theme.status">{{ statusLabel() }}</span>
+    <ngx-decaf-badge
+      [class]="theme.dot"
+      [color]="badgeColor()"
+      fill="light"
+      size="small"
+    ><span [class]="theme.status">{{ statusLabel() }}</span></ngx-decaf-badge>
     <details [class]="theme.details">
       <summary>{{ payloadLabel }}</summary>
       @if (details()) {

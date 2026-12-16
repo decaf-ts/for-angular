@@ -16,7 +16,7 @@ import { getStoryMeta } from '../utils/story-meta';
  * @module stories/gen-ui/genui-action-provenance
  * @description Storybook stories for `GenuiActionProvenanceComponent`
  * (`ngx-decaf-genui-action-provenance`).
- * @summary Covers the sent action record with its status dot, name and pretty payload details, the
+ * @summary Covers the sent action record with its status badge, name and pretty payload details, the
  * pending and failed status labels, the null record that renders nothing, and the closing
  * `Dark mode` story — it enters in dark and carries the in-canvas theme toggle. The shared
  * `GenuiActionService` is replaced with a deterministic stub so no relay or network runs.

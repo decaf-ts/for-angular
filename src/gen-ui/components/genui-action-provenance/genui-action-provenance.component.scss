@@ -19,25 +19,7 @@
   color: var(--dsl-g-muted, var(--dsw-alias-muted, var(--decaf-muted-color, inherit)));
 }
 
-.genui-provenance__dot {
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: var(--dsl-g-muted, var(--dsw-alias-muted, var(--decaf-muted-color, currentColor)));
-}
-
-.genui-provenance[data-status="sent"] .genui-provenance__dot {
-  background: var(--dsl-g-success, var(--dsw-alias-success, var(--dcf-color-success, currentColor)));
-}
-
-.genui-provenance[data-status="failed"] .genui-provenance__dot {
-  background: var(--dsl-g-danger, var(--dsw-alias-danger, var(--dcf-color-danger, currentColor)));
-}
-
-.genui-provenance[data-status="pending"] .genui-provenance__dot {
-  background: var(--dsl-g-warning, var(--dsw-alias-warning, var(--dcf-color-warning, currentColor)));
-}
-
+/* The status hook sits on the `ngx-decaf-badge` host; the badge theme paints the status fill. */
 .genui-provenance__name {
   font-weight: 600;
 }

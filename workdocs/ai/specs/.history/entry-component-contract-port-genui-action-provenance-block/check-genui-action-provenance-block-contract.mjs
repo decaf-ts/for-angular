@@ -66,10 +66,9 @@ const CHOSEN = [
       'details',
       'ngx-decaf-genui-action-provenance',
     ],
+    // The status fill moved to `ngx-decaf-badge` (owner request: no duplicated UI), so the three
+    // `--dcf-color-*` literals left the stylesheet; the badge theme owns status colour now.
     requiredScss: [
-      '--dcf-color-success',
-      '--dcf-color-danger',
-      '--dcf-color-warning',
       'display: flex',
       'flex-wrap: wrap',
       'border-radius',
