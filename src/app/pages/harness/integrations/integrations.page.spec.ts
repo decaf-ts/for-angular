@@ -161,7 +161,7 @@ describe('IntegrationsPage — Page contract', () => {
     setInput('[data-testid="credential-secretref-input"]', 'secretRef:RELEASE_TOKEN');
     setInput('[data-testid="credential-provider-input"]', 'github');
     setInput('[data-testid="credential-description-input"]', 'Release pipeline token.');
-    submit('.harness-credentials__form');
+    submit('[data-testid="credential-form"]');
     await waitFor('[data-testid="credential-row-RELEASE_TOKEN"]');
     expect(query('[data-testid="credential-effective-RELEASE_TOKEN"]')?.getAttribute('data-source')).toBe('project');
 
@@ -176,7 +176,7 @@ describe('IntegrationsPage — Page contract', () => {
     expect(keyInput?.value).toBe('GITHUB_TOKEN');
     expect(keyInput?.readOnly).toBe(true);
     setInput('[data-testid="credential-secretref-input"]', 'secretRef:GITHUB_TOKEN_PROJECT');
-    submit('.harness-credentials__form');
+    submit('[data-testid="credential-form"]');
     await vi.waitFor(() => {
       detect();
       expect(query('[data-testid="credential-effective-GITHUB_TOKEN"]')?.getAttribute('data-source')).toBe('project');

@@ -15,7 +15,7 @@ import { of, switchMap } from 'rxjs';
 import { HarnessUiApi } from '../api/harness-api.service';
 import { harnessErrorMessage } from '../api/errors';
 import { HarnessWorkspacePickerComponent } from './harness-workspace-picker.component';
-import { HarnessScopedCredentialsComponent } from './harness-scoped-credentials.component';
+import { HarnessScopedCredentialsComponent } from './harness-scoped-credentials/harness-scoped-credentials.component';
 import { HarnessScopedIntegrationsComponent } from './harness-scoped-integrations.component';
 import type { ProjectView, ProjectVisibility, UpdateProjectRequest, WorkspaceView } from '../api/types';
 

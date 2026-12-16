@@ -13,7 +13,7 @@ import { firstValueFrom, of } from 'rxjs';
 import appTranslations from '../../../../assets/i18n/en.json';
 import { HarnessProjectSettings } from '../../../../harness-ui/projects/harness-project-settings.component';
 import { HarnessProjectsPage } from '../../../../harness-ui/projects/harness-projects-page.component';
-import { HarnessScopedCredentialsComponent } from '../../../../harness-ui/projects/harness-scoped-credentials.component';
+import { HarnessScopedCredentialsComponent } from '../../../../harness-ui/projects/harness-scoped-credentials/harness-scoped-credentials.component';
 import { HarnessScopedIntegrationsComponent } from '../../../../harness-ui/projects/harness-scoped-integrations.component';
 import { ProjectsPage } from './projects.page';
 

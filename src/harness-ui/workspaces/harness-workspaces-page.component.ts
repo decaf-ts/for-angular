@@ -6,7 +6,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { TerminalSurfaceComponent, type TerminalInteractionSnapshot } from '@decaf-ts/for-angular/terminal';
 import { HarnessUiApi } from '../api/harness-api.service';
 import { harnessErrorMessage } from '../api/errors';
-import { HarnessScopedCredentialsComponent } from '../projects/harness-scoped-credentials.component';
+import { HarnessScopedCredentialsComponent } from '../projects/harness-scoped-credentials/harness-scoped-credentials.component';
 import { HarnessScopedIntegrationsComponent } from '../projects/harness-scoped-integrations.component';
 import type {
   ProjectView,

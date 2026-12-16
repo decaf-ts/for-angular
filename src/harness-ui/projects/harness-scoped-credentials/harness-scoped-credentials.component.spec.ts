@@ -1,8 +1,20 @@
+/**
+ * @module harness-ui/projects/harness-scoped-credentials/harness-scoped-credentials.component.spec
+ * @summary Unit and contract coverage for {@link HarnessScopedCredentialsComponent}: the
+ * empty/loading/error states, the direct/inherited/effective merge and source tones, the
+ * add/override/remove flows, the validation order, the never-rendered raw secret, the axe pass,
+ * every `theme.ts` slot and `sourceTone` key through the DOM, the `IDecafComponent` surface and
+ * the dark palette reaction.
+ */
+import { ElementRef, isSignal, signal } from '@angular/core';
+import type { WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Subject, of, throwError } from 'rxjs';
 
+import { AngularEngineKeys, NgxMediaService } from '@decaf-ts/for-angular';
+
 import { HarnessScopedCredentialsComponent } from '@decaf-ts/for-angular/harness-ui';
-import type { BindingScopeSelector, CredentialBindingView, EffectiveCredentialBinding } from '../api/types';
+import type { BindingScopeSelector, CredentialBindingView, EffectiveCredentialBinding } from '../../api/types';
 import {
   createFakeHarnessApi,
   credentialBindingView,
@@ -12,7 +24,8 @@ import {
   harnessTestProviders,
   mountHarness,
   normalizeText,
-} from '../testing/harness-ui-testing';
+} from '../../testing/harness-ui-testing';
+import { harnessScopedCredentialsTheme } from './theme';
 
 const ORG_BINDING = credentialBindingView({
   id: 'cred-org',
@@ -47,6 +60,33 @@ function effective(binding: CredentialBindingView): EffectiveCredentialBinding {
   return effectiveCredentialBinding({ binding });
 }
 
+function expectSlotRendered(
+  fixture: ComponentFixture<HarnessScopedCredentialsComponent>,
+  classes: string
+): void {
+  const tokens = classes.split(/\s+/).filter(Boolean);
+  const root = fixture.nativeElement as HTMLElement;
+  const rendered = Array.from(root.querySelectorAll<HTMLElement>('*')).find((candidate) =>
+    tokens.every((token) => candidate.classList.contains(token))
+  );
+  expect(rendered, `theme slot classes: ${classes}`).toBeTruthy();
+}
+
+let mediaDark: WritableSignal<boolean>;
+
+/** Media-service stub: a controllable dark signal that toggles the class on the host. */
+function mediaProvider(): { provide: unknown; useValue: unknown } {
+  mediaDark = signal(false);
+  return {
+    provide: NgxMediaService,
+    useValue: {
+      isDarkModeSignal: mediaDark,
+      toggleClass: (host: ElementRef<HTMLElement>, name: string, enabled: boolean) =>
+        host.nativeElement.classList.toggle(name, enabled),
+    },
+  };
+}
+
 describe('HarnessScopedCredentialsComponent', () => {
   let api: ReturnType<typeof createFakeHarnessApi>;
 
@@ -54,7 +94,7 @@ describe('HarnessScopedCredentialsComponent', () => {
     api = createFakeHarnessApi();
     TestBed.configureTestingModule({
       imports: [HarnessScopedCredentialsComponent],
-      providers: harnessTestProviders(api),
+      providers: [...harnessTestProviders(api), mediaProvider()],
     });
   });
 
@@ -110,7 +150,7 @@ describe('HarnessScopedCredentialsComponent', () => {
     });
   }
 
-  function respondWithEffective(byKey: Record<string, EffectiveCredentialBinding>): void {
+  function respondWithEffective(byKey: Record<string, EffectiveCredentialBinding>) {
     api.effectiveCredential.mockImplementation((_scope: BindingScopeSelector, key: string) =>
       of(byKey[key] ?? effective(WORKSPACE_BINDING))
     );
@@ -122,6 +162,7 @@ describe('HarnessScopedCredentialsComponent', () => {
     expect(normalizeText(byTestId(fixture, 'credentials-empty')?.textContent)).toBe('harness.credentials.empty');
     expect(fixture.componentInstance.rows()).toEqual([]);
     expect(byTestId(fixture, 'credential-add')).not.toBeNull();
+    expectSlotRendered(fixture, harnessScopedCredentialsTheme.state);
   });
 
   it('renders a project override with its source and runtime secret reference', () => {
@@ -447,5 +488,165 @@ describe('HarnessScopedCredentialsComponent', () => {
     const fixture = mount();
 
     await expectNoAxeViolations(harnessRoot(fixture));
+  });
+
+  it('declares exactly the twenty-six theme slots and the four source-tone keys', () => {
+    expect(Object.keys(harnessScopedCredentialsTheme).sort()).toEqual(
+      [
+        'root',
+        'head',
+        'title',
+        'subtitle',
+        'button',
+        'link',
+        'form',
+        'field',
+        'input',
+        'formActions',
+        'state',
+        'error',
+        'list',
+        'row',
+        'rowMain',
+        'key',
+        'provider',
+        'source',
+        'sourceTone',
+        'rowMeta',
+        'inherited',
+        'label',
+        'rowActions',
+        'confirm',
+        'confirmText',
+        'mono',
+      ].sort()
+    );
+    expect(Object.keys(harnessScopedCredentialsTheme.sourceTone).sort()).toEqual(
+      ['project', 'workspace', 'organization', 'unresolved'].sort()
+    );
+  });
+
+  it('renders every theme slot through the DOM from the theme constant', () => {
+    respondWithScopes({
+      project: [PROJECT_BINDING],
+      workspace: [WORKSPACE_BINDING],
+      organization: [ORG_BINDING],
+    });
+    api.effectiveCredential.mockImplementation((_scope: BindingScopeSelector, key: string) => {
+      if (key === 'JIRA_TOKEN') return of(null);
+      if (key === 'GITHUB_TOKEN') return of(effective(PROJECT_BINDING));
+      return of(effective(ORG_BINDING));
+    });
+
+    const fixture = mount();
+
+    const renderedSlots = [
+      harnessScopedCredentialsTheme.root,
+      harnessScopedCredentialsTheme.head,
+      harnessScopedCredentialsTheme.title,
+      harnessScopedCredentialsTheme.subtitle,
+      harnessScopedCredentialsTheme.button,
+      harnessScopedCredentialsTheme.list,
+      harnessScopedCredentialsTheme.row,
+      harnessScopedCredentialsTheme.rowMain,
+      harnessScopedCredentialsTheme.key,
+      harnessScopedCredentialsTheme.provider,
+      harnessScopedCredentialsTheme.source,
+      harnessScopedCredentialsTheme.rowMeta,
+      harnessScopedCredentialsTheme.inherited,
+      harnessScopedCredentialsTheme.label,
+      harnessScopedCredentialsTheme.rowActions,
+      harnessScopedCredentialsTheme.mono,
+    ];
+    for (const classes of renderedSlots) expectSlotRendered(fixture, classes);
+
+    openAdd(fixture);
+    for (const classes of [
+      harnessScopedCredentialsTheme.form,
+      harnessScopedCredentialsTheme.field,
+      harnessScopedCredentialsTheme.input,
+      harnessScopedCredentialsTheme.formActions,
+      harnessScopedCredentialsTheme.link,
+    ])
+      expectSlotRendered(fixture, classes);
+
+    save(fixture);
+    expectSlotRendered(fixture, harnessScopedCredentialsTheme.error);
+
+    byTestId<HTMLButtonElement>(fixture, 'credential-cancel')?.click();
+    fixture.detectChanges();
+    byTestId<HTMLButtonElement>(fixture, 'credential-remove-GITHUB_TOKEN')?.click();
+    fixture.detectChanges();
+    expectSlotRendered(fixture, harnessScopedCredentialsTheme.confirm);
+    expectSlotRendered(fixture, harnessScopedCredentialsTheme.confirmText);
+  });
+
+  it('paints every source tone from the theme map, including an unresolved row', () => {
+    respondWithScopes({
+      project: [PROJECT_BINDING],
+      workspace: [WORKSPACE_BINDING],
+      organization: [ORG_BINDING],
+    });
+    api.effectiveCredential.mockImplementation((_scope: BindingScopeSelector, key: string) => {
+      if (key === 'JIRA_TOKEN') return of(null);
+      if (key === 'GITHUB_TOKEN') return of(effective(PROJECT_BINDING));
+      return of(effective(ORG_BINDING));
+    });
+
+    const projectFixture = mount();
+    expectTone(projectFixture, 'project');
+    expectTone(projectFixture, 'organization');
+    expectTone(projectFixture, 'unresolved');
+
+    respondWithScopes({ workspace: [WORKSPACE_BINDING] });
+    respondWithEffective({ JIRA_TOKEN: effective(WORKSPACE_BINDING) });
+    const workspaceFixture = mount({ scopeKind: 'workspace', scopeId: 'ws-1' });
+    expectTone(workspaceFixture, 'workspace');
+  });
+
+  function expectTone(
+    fixture: ComponentFixture<HarnessScopedCredentialsComponent>,
+    source: keyof typeof harnessScopedCredentialsTheme.sourceTone
+  ): void {
+    const badge = harnessRoot(fixture).querySelector<HTMLElement>(
+      `[data-testid^="credential-effective-"][data-source="${source}"]`
+    );
+    expect(badge, `source badge for ${source}`).not.toBeNull();
+    for (const token of harnessScopedCredentialsTheme.sourceTone[source].split(/\s+/).filter(Boolean)) {
+      expect(badge!.classList.contains(token), `source ${source} token ${token}`).toBe(true);
+    }
+  }
+
+  it('exposes the IDecafComponent surface and joins caller classes on the root slot', () => {
+    respondWithScopes({});
+    const fixture = mount({ scopeId: 'p1', workspaceId: null, className: 'caller-class' });
+    const component = fixture.componentInstance;
+
+    for (const name of ['className', 'uid', 'locale', 'refreshing', 'enableDarkMode'] as const) {
+      expect(isSignal(component[name]), name).toBe(true);
+    }
+    expect(isSignal(component.elementClass)).toBe(true);
+    expect(component.uid()).toMatch(/^dcf-harness-scoped-credentials-/);
+
+    const section = byTestId(fixture, 'credentials-section');
+    expect(section?.classList.contains('caller-class')).toBe(true);
+    for (const token of harnessScopedCredentialsTheme.root.split(/\s+/).filter(Boolean)) {
+      expect(section?.classList.contains(token), `root token ${token}`).toBe(true);
+    }
+  });
+
+  it('follows the media service dark palette and honours enableDarkMode', () => {
+    respondWithScopes({});
+    const fixture = mount();
+    const host = harnessRoot(fixture);
+    expect(host.classList.contains(AngularEngineKeys.DARK_PALETTE_CLASS)).toBe(false);
+
+    mediaDark.set(true);
+    fixture.detectChanges();
+    expect(host.classList.contains(AngularEngineKeys.DARK_PALETTE_CLASS)).toBe(true);
+
+    fixture.componentRef.setInput('enableDarkMode', false);
+    fixture.detectChanges();
+    expect(host.classList.contains(AngularEngineKeys.DARK_PALETTE_CLASS)).toBe(false);
   });
 });
