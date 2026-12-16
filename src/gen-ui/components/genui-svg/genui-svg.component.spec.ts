@@ -89,12 +89,17 @@ describe('GenuiSvgComponent', () => {
       expect(frame!.classList.contains(genuiSvgTheme.frame)).toBe(true);
     });
 
-    it('applies the height as a max-height style', () => {
+    it('applies the height as a max-height style and forwards it to the svg cap', () => {
       const sized = mount(VALID_SVG, null, 220);
-      expect((figureOf(sized) as HTMLElement).style.maxHeight).toBe('220px');
+      const sizedFigure = figureOf(sized) as HTMLElement;
+      expect(sizedFigure.style.maxHeight).toBe('220px');
+      expect(sizedFigure.style.getPropertyValue('--genui-svg-max-height')).toBe('220px');
+      expect(frameOf(sized)!.querySelector('svg')).not.toBeNull();
 
       const unsized = mount(VALID_SVG);
-      expect((figureOf(unsized) as HTMLElement).style.maxHeight).toBe('');
+      const unsizedFigure = figureOf(unsized) as HTMLElement;
+      expect(unsizedFigure.style.maxHeight).toBe('');
+      expect(unsizedFigure.style.getPropertyValue('--genui-svg-max-height')).toBe('');
     });
 
     it('strips hostile markup while safe shapes survive', () => {

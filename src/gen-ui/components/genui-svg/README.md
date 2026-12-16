@@ -28,7 +28,7 @@ takes its class hooks from `genuiSvgTheme` (`theme.ts`), implements `IDecafCompo
 | --- | --- | --- |
 | `code` | `''` | Input; raw SVG markup, sanitized before rendering. |
 | `title` | `null` | Input; rendered as an unclassed `figcaption` when provided. |
-| `height` | `null` | Input; applied as `max-height` in pixels on the figure. |
+| `height` | `null` | Input; caps the render: `max-height` in pixels on the figure and the same bound, as `--genui-svg-max-height`, on the injected `svg` so the drawing never paints past the frame. |
 | `fallback` | `image.failed` | Localized fallback text resolved at construction. |
 | `html` | Computed | `SafeHtml | null`; `null` when the cleaned markup is empty. |
 | `uid` | Generated | `IDecafComponent` instance id (`dcf-genui-svg-<random>`). |
@@ -76,6 +76,14 @@ functions query them verbatim.
   literal hex is a palette violation.
 - **`[style.max-height.px]` is behavior, not styling.** It applies the caller height; do not
   move it into a class.
+- **The cap must reach the svg, not only the figure.** A `max-height` on the figure does not
+  constrain the painted svg: with `height: auto` plus `max-width: 100%` the drawing follows its
+  intrinsic aspect ratio at the frame width and paints past the frame box (a 220px `height`
+  once painted ~702px at 1280). The figure therefore also publishes
+  `--genui-svg-max-height`, and the `::ng-deep svg` rule consumes it as
+  `max-height: var(--genui-svg-max-height, none)` (`none` keeps `height: null` uncapped). Keep
+  both bindings or the svg escapes the cap again; the spec asserts the figure's style binding
+  path.
 - **The dark palette comes from the media service.** The `IDecafComponent` effect toggles
   `dcf-palette-dark` on the host; `:host-context(.dcf-palette-dark)` in the compiled
   stylesheet reacts to it (asserted by the spec and the gen-ui palette contract spec).

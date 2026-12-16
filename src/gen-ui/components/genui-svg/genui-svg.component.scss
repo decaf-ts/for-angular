@@ -27,6 +27,9 @@
   display: block;
   max-width: 100%;
   height: auto;
+  /* The figure's max-height does not constrain the painted svg; the same bound reaches it as a
+     custom property so `height` caps the drawing, not only the figure box. */
+  max-height: var(--genui-svg-max-height, none);
 }
 
 /* The fallback line lives in this component's view, so the host node stylesheet cannot reach
