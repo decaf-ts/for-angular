@@ -115,6 +115,9 @@ docs/evidence commit). One heavy job at a time; no screenshot was produced, stor
   -> `check-harness-workflow-canvas-contract: row 81 assigned to this spec`, exit 0
 - Contract gate: `node workdocs/ai/specs/features/entry-component-contract-port-harness-workflow-canvas/check-harness-workflow-canvas-contract.mjs --contract`
   -> `check-harness-workflow-canvas-contract: row 81 assigned to this spec, contract green`, exit 0
+- Theme contract walk (fix round 1, review finding BF1): 82/82 scalar slots and 8/8 keyed records
+  (34 entries) asserted through the rendered DOM from `harnessWorkflowCanvasTheme`; the `nodeGate`
+  slot is proven on the held human node of the live-run phase
 - Parent roadmap gate: `node workdocs/ai/specs/features/entry-component-contract-port-program/check-roadmap.mjs`
   -> `check-roadmap: 173 rows, 48 ported, 65 pending, 3 done, 20 in spec, 37 excluded`, exit 0
   (the pending/in-spec counts moved from the planning baseline because sibling slices advanced

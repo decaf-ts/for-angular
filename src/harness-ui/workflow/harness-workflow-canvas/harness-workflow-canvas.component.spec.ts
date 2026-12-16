@@ -1246,6 +1246,7 @@ describe('HarnessWorkflowCanvas', () => {
       harnessWorkflowCanvasTheme.runTime,
       harnessWorkflowCanvasTheme.gate,
       harnessWorkflowCanvasTheme.nodeHeld,
+      harnessWorkflowCanvasTheme.nodeGate,
       harnessWorkflowCanvasTheme.costs,
       harnessWorkflowCanvasTheme.costsRowActive,
       harnessWorkflowCanvasTheme.logs,

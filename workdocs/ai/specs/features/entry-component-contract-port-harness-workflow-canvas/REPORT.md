@@ -366,6 +366,9 @@ tone bar would drop the tone code from the stage.
   exit 0; `--contract` `check-harness-workflow-canvas-contract: row 81 assigned to this spec,
   contract green` exit 0. Before the implementation it was red with the 2 by-design errors (flat
   file present, folder missing).
+- Theme contract walk: 82/82 scalar slots and 8/8 keyed records (34 entries) asserted through the
+  rendered DOM from `harnessWorkflowCanvasTheme`; the `nodeGate` slot is proven on the held human
+  node of the live-run phase (fix round 1, review finding BF1).
 - Parent roadmap gate: `check-roadmap: 173 rows, 48 ported, 65 pending, 3 done, 20 in spec, 37
   excluded`, exit 0 (the counts moved from the planning baseline because sibling slices advanced
   their own rows in the same checkout).
