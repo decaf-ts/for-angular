@@ -62,19 +62,27 @@ export const Disabled: Story = {
 export const Filter: Story = {
   name: 'Filter',
   play: async ({ canvasElement }) => {
-    await waitFor(() => expect(canvasElement.querySelector('.harness-palette__input')).not.toBeNull());
-    const input = canvasElement.querySelector('.harness-palette__input') as HTMLInputElement;
+    await waitFor(() =>
+      expect(canvasElement.querySelector('[data-testid="command-palette-input"]')).not.toBeNull()
+    );
+    const input = canvasElement.querySelector('[data-testid="command-palette-input"]') as HTMLInputElement;
     await userEvent.type(input, 'chat');
-    await waitFor(() => expect(canvasElement.querySelectorAll('.harness-palette__option')).toHaveLength(1));
-    expect(canvasElement.querySelector('.harness-palette__label')?.textContent?.trim()).toBe('New Ops session');
+    await waitFor(() =>
+      expect(canvasElement.querySelectorAll('[data-testid="command-palette-option"]')).toHaveLength(1)
+    );
+    expect(
+      canvasElement.querySelector('[data-testid="command-palette-option-label"]')?.textContent?.trim()
+    ).toBe('New Ops session');
   },
 };
 
 export const Keyboard: Story = {
   name: 'Keyboard navigation',
   play: async ({ canvasElement, args }) => {
-    await waitFor(() => expect(canvasElement.querySelector('.harness-palette__input')).not.toBeNull());
-    const input = canvasElement.querySelector('.harness-palette__input') as HTMLInputElement;
+    await waitFor(() =>
+      expect(canvasElement.querySelector('[data-testid="command-palette-input"]')).not.toBeNull()
+    );
+    const input = canvasElement.querySelector('[data-testid="command-palette-input"]') as HTMLInputElement;
     await waitFor(() => expect(document.activeElement).toBe(input));
     await userEvent.keyboard('{ArrowDown}');
     await userEvent.keyboard('{Enter}');
@@ -85,8 +93,10 @@ export const Keyboard: Story = {
 export const Dismiss: Story = {
   name: 'Dismiss',
   play: async ({ canvasElement, args }) => {
-    await waitFor(() => expect(canvasElement.querySelector('.harness-palette__input')).not.toBeNull());
-    const input = canvasElement.querySelector('.harness-palette__input') as HTMLInputElement;
+    await waitFor(() =>
+      expect(canvasElement.querySelector('[data-testid="command-palette-input"]')).not.toBeNull()
+    );
+    const input = canvasElement.querySelector('[data-testid="command-palette-input"]') as HTMLInputElement;
     await waitFor(() => expect(document.activeElement).toBe(input));
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(args.dismissed).toHaveBeenCalled());

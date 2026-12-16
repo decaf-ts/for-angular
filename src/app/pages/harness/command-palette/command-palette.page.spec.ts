@@ -46,11 +46,11 @@ describe('CommandPalettePage — Page contract', () => {
   }
 
   function dialog(): HTMLElement | null {
-    return query<HTMLElement>('.harness-palette');
+    return query<HTMLElement>('[data-testid="command-palette"]');
   }
 
   function input(): HTMLInputElement | null {
-    return query<HTMLInputElement>('.harness-palette__input');
+    return query<HTMLInputElement>('[data-testid="command-palette-input"]');
   }
 
   function openFromShortcut(): void {
@@ -116,23 +116,25 @@ describe('CommandPalettePage — Page contract', () => {
       detect();
       expect(input()).not.toBeNull();
     });
-    expect(host.querySelectorAll('.harness-palette__option')).toHaveLength(5);
+    expect(host.querySelectorAll('[data-testid="command-palette-option"]')).toHaveLength(5);
 
     const search = input()!;
     search.value = 'chat';
     search.dispatchEvent(new Event('input'));
     await vi.waitFor(() => {
       detect();
-      const options = host.querySelectorAll('.harness-palette__option');
+      const options = host.querySelectorAll('[data-testid="command-palette-option"]');
       expect(options).toHaveLength(1);
-      expect(options[0].querySelector('.harness-palette__label')?.textContent?.trim()).toBe('New Ops session');
+      expect(options[0].querySelector('[data-testid="command-palette-option-label"]')?.textContent?.trim()).toBe(
+        'New Ops session'
+      );
     });
 
     search.value = 'nothing-matches';
     search.dispatchEvent(new Event('input'));
     await vi.waitFor(() => {
       detect();
-      expect(query('.harness-palette__empty')?.textContent?.trim()).toBe('No matching commands');
+      expect(query('[data-testid="command-palette-empty"]')?.textContent?.trim()).toBe('No matching commands');
     });
 
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
@@ -153,7 +155,7 @@ describe('CommandPalettePage — Page contract', () => {
     search.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
     await vi.waitFor(() => {
       detect();
-      const options = host.querySelectorAll('.harness-palette__option');
+      const options = host.querySelectorAll('[data-testid="command-palette-option"]');
       expect(options[1].getAttribute('aria-selected')).toBe('true');
     });
     search.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));

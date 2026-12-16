@@ -1,0 +1,88 @@
+@if (open()) {
+  <div
+    [class]="theme.backdrop"
+    data-testid="command-palette-backdrop"
+    (pointerdown)="close()"
+    aria-hidden="true"
+  ></div>
+  <div
+    [class]="elementClass()"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="label()"
+    data-testid="command-palette"
+  >
+    <div [class]="theme.search">
+      <input
+        #searchInput
+        [class]="theme.input"
+        data-testid="command-palette-input"
+        type="text"
+        role="combobox"
+        autocomplete="off"
+        spellcheck="false"
+        aria-autocomplete="list"
+        aria-expanded="true"
+        [attr.aria-controls]="listId()"
+        [attr.aria-activedescendant]="activeDescendant()"
+        [attr.aria-label]="placeholder()"
+        [attr.placeholder]="placeholder()"
+        [value]="query()"
+        (input)="onQuery($event)"
+        (keydown)="onInputKeydown($event)"
+      />
+    </div>
+    <ul
+      [class]="theme.list"
+      data-testid="command-palette-list"
+      role="listbox"
+      [id]="listId()"
+      [attr.aria-label]="label()"
+    >
+      @if (filtered().length === 0) {
+        <li
+          [class]="theme.empty"
+          data-testid="command-palette-empty"
+          role="presentation"
+        >
+          {{ emptyLabel() }}
+        </li>
+      } @else {
+        @for (command of filtered(); track command.id; let i = $index) {
+          <li
+            [ngClass]="i === activeIndex() ? theme.optionActive : theme.option"
+            data-testid="command-palette-option"
+            role="option"
+            tabindex="-1"
+            [id]="optionId(i)"
+            [attr.aria-selected]="i === activeIndex()"
+            [attr.aria-disabled]="command.disabled ? 'true' : null"
+            (click)="select(command)"
+            (keydown.enter)="select(command)"
+            (mousemove)="setActive(i)"
+          >
+            <span
+              [class]="theme.label"
+              data-testid="command-palette-option-label"
+              >{{ command.label }}</span
+            >
+            @if (command.category) {
+              <span
+                [class]="theme.category"
+                data-testid="command-palette-option-category"
+                >{{ command.category }}</span
+              >
+            }
+            @if (command.shortcut) {
+              <kbd
+                [class]="theme.shortcut"
+                data-testid="command-palette-option-shortcut"
+                >{{ command.shortcut }}</kbd
+              >
+            }
+          </li>
+        }
+      }
+    </ul>
+  </div>
+}

@@ -1,3 +1,12 @@
+/**
+ * @module harness-ui/command-palette/harness-command-palette.component
+ * @description Accessible command palette with fuzzy filtering and keyboard navigation.
+ * @summary Renders a searchable list of {@link HarnessCommand} entries inside a modal dialog
+ * through an external template and the {@link harnessCommandPaletteTheme} slots. The per-instance
+ * list and option ids derive from the {@link IDecafComponent} `uid`; the host palette follows
+ * {@link NgxMediaService}.
+ */
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -11,12 +20,14 @@ import {
   model,
   output,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
+import { AngularEngineKeys, Dynamic, NgxMediaService, generateRandomValue } from '@decaf-ts/for-angular';
+import type { IDecafComponent } from '@decaf-ts/for-angular';
 import type { HarnessCommand } from '../types';
-
-let nextPaletteInstance = 0;
+import type { IHarnessCommandPaletteTheme } from './theme';
+import { harnessCommandPaletteTheme } from './theme';
 
 /**
  * @description Accessible command palette with fuzzy filtering and keyboard
@@ -24,7 +35,10 @@ let nextPaletteInstance = 0;
  * @summary Renders a searchable list of {@link HarnessCommand} entries inside a
  * modal dialog. Supports arrow-key, Home/End, Enter, and Escape navigation plus
  * a document-level Cmd/Ctrl+K toggle. The `open` model is two-way bindable;
- * selecting a command emits `commandSelected` and closes the palette.
+ * selecting a command emits `commandSelected` and closes the palette. Every
+ * visual class comes from {@link harnessCommandPaletteTheme}; the list and option
+ * ids derive from the `uid` input, and the host palette follows
+ * {@link NgxMediaService}.
  *
  * @example
  * ```html
@@ -35,168 +49,25 @@ let nextPaletteInstance = 0;
  * />
  * ```
  *
+ * @class HarnessCommandPaletteComponent
  * @category HarnessUI
  */
+@Dynamic()
 @Component({
   selector: 'ngx-decaf-harness-command-palette',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    @if (open()) {
-      <div class="harness-palette__backdrop" (pointerdown)="close()" aria-hidden="true"></div>
-      <div class="harness-palette" role="dialog" aria-modal="true" [attr.aria-label]="label()">
-        <div class="harness-palette__search">
-          <input
-            #searchInput
-            class="harness-palette__input"
-            type="text"
-            role="combobox"
-            autocomplete="off"
-            spellcheck="false"
-            aria-autocomplete="list"
-            aria-expanded="true"
-            [attr.aria-controls]="listId"
-            [attr.aria-activedescendant]="activeDescendant()"
-            [attr.aria-label]="placeholder()"
-            [attr.placeholder]="placeholder()"
-            [value]="query()"
-            (input)="onQuery($event)"
-            (keydown)="onInputKeydown($event)"
-          />
-        </div>
-        <ul class="harness-palette__list" role="listbox" [id]="listId" [attr.aria-label]="label()">
-          @if (filtered().length === 0) {
-            <li class="harness-palette__empty" role="presentation">{{ emptyLabel() }}</li>
-          } @else {
-            @for (command of filtered(); track command.id; let i = $index) {
-              <li
-                class="harness-palette__option"
-                role="option"
-                tabindex="-1"
-                [id]="optionId(i)"
-                [class.is-active]="i === activeIndex()"
-                [attr.aria-selected]="i === activeIndex()"
-                [attr.aria-disabled]="command.disabled ? 'true' : null"
-                (click)="select(command)"
-                (keydown.enter)="select(command)"
-                (mousemove)="setActive(i)"
-              >
-                <span class="harness-palette__label">{{ command.label }}</span>
-                @if (command.category) {
-                  <span class="harness-palette__category">{{ command.category }}</span>
-                }
-                @if (command.shortcut) {
-                  <kbd class="harness-palette__shortcut">{{ command.shortcut }}</kbd>
-                }
-              </li>
-            }
-          }
-        </ul>
-      </div>
-    }
-  `,
-  styles: [
-    `
-      :host {
-        display: contents;
-      }
-      .harness-palette__backdrop {
-        position: fixed;
-        inset: 0;
-        z-index: var(--dcf-z-overlay, 1000);
-        background: var(--dcf-alias-surface-scrim, color-mix(in srgb, CanvasText 32%, transparent));
-      }
-      .harness-palette {
-        position: fixed;
-        top: var(--dcf-alias-space-12, 3rem);
-        left: 50%;
-        z-index: calc(var(--dcf-z-overlay, 1000) + 1);
-        display: flex;
-        flex-direction: column;
-        width: min(640px, calc(100vw - 2rem));
-        max-height: min(70vh, 560px);
-        overflow: hidden;
-        transform: translateX(-50%);
-        border: 1px solid var(--dcf-alias-border-strong, color-mix(in srgb, CanvasText 18%, transparent));
-        border-radius: var(--dcf-alias-radius-lg, 0.875rem);
-        background: var(--dcf-alias-surface-elevated, Canvas);
-        box-shadow: var(--dcf-alias-elevation-overlay, 0 24px 48px color-mix(in srgb, CanvasText 24%, transparent));
-      }
-      .harness-palette__search {
-        padding: var(--dcf-alias-space-3, 0.75rem);
-        border-bottom: 1px solid var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 12%, transparent));
-      }
-      .harness-palette__input {
-        width: 100%;
-        padding: var(--dcf-alias-space-2, 0.5rem) var(--dcf-alias-space-3, 0.75rem);
-        border: 1px solid var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 12%, transparent));
-        border-radius: var(--dcf-alias-radius-md, 0.625rem);
-        background: var(--dcf-alias-surface-canvas, Canvas);
-        color: var(--dcf-alias-text-primary, CanvasText);
-        font: inherit;
-        font-size: 1rem;
-      }
-      .harness-palette__input:focus-visible {
-        outline: 2px solid var(--dcf-alias-border-focus, Highlight);
-        outline-offset: 1px;
-      }
-      .harness-palette__list {
-        margin: 0;
-        padding: var(--dcf-alias-space-2, 0.5rem);
-        overflow-y: auto;
-        list-style: none;
-      }
-      .harness-palette__option {
-        display: flex;
-        align-items: center;
-        gap: var(--dcf-alias-space-2, 0.5rem);
-        padding: var(--dcf-alias-space-2, 0.5rem) var(--dcf-alias-space-3, 0.75rem);
-        border-radius: var(--dcf-alias-radius-md, 0.625rem);
-        color: var(--dcf-alias-text-primary, CanvasText);
-        cursor: pointer;
-      }
-      .harness-palette__option.is-active {
-        background: var(--dcf-alias-surface-interactive-active, color-mix(in srgb, Highlight 18%, transparent));
-      }
-      .harness-palette__option[aria-disabled='true'] {
-        opacity: 0.45;
-        cursor: not-allowed;
-      }
-      .harness-palette__label {
-        flex: 1 1 auto;
-        min-width: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-      .harness-palette__category {
-        flex: 0 0 auto;
-        color: var(--dcf-alias-text-secondary, color-mix(in srgb, CanvasText 78%, Canvas));
-        font-size: 0.75rem;
-        text-transform: capitalize;
-      }
-      .harness-palette__shortcut {
-        flex: 0 0 auto;
-        padding: 0 0.375rem;
-        border: 1px solid var(--dcf-alias-border-default, color-mix(in srgb, CanvasText 12%, transparent));
-        border-radius: var(--dcf-alias-radius-sm, 0.375rem);
-        color: var(--dcf-alias-text-secondary, color-mix(in srgb, CanvasText 78%, Canvas));
-        font-family: var(--dcf-alias-font-mono, ui-monospace, monospace);
-        font-size: 0.6875rem;
-        line-height: 1.5;
-      }
-      .harness-palette__empty {
-        padding: var(--dcf-alias-space-4, 1rem);
-        color: var(--dcf-alias-text-tertiary, color-mix(in srgb, CanvasText 55%, Canvas));
-        text-align: center;
-      }
-    `,
-  ],
+  imports: [CommonModule],
+  templateUrl: './harness-command-palette.component.html',
+  styleUrl: './harness-command-palette.component.scss',
 })
-export class HarnessCommandPaletteComponent {
+export class HarnessCommandPaletteComponent implements IDecafComponent {
+  /** Theme slots of the command palette. */
+  protected readonly theme: IHarnessCommandPaletteTheme = harnessCommandPaletteTheme;
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly mediaService = inject(NgxMediaService);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly browser = isPlatformBrowser(this.platformId);
-  private readonly instanceId = `harness-palette-${++nextPaletteInstance}`;
   private readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
 
   /** Commands offered by the palette. */
@@ -215,13 +86,24 @@ export class HarnessCommandPaletteComponent {
   /** Emits when the palette is dismissed by the user or an overlay click. */
   readonly dismissed = output<void>();
 
+  /** Caller-provided classes joined to the root slot. */
+  readonly className = input('');
+  /** Unique component instance id; derives the list and option ids. */
+  readonly uid = input(`dcf-harness-command-palette-${generateRandomValue()}`);
+  /** Application locale. */
+  readonly locale = model('');
+  /** Whether the component is refreshing. */
+  readonly refreshing = model(false);
+  /** Whether the component follows the media service's dark palette. */
+  readonly enableDarkMode = input(true);
+
   /** Current search query. */
   readonly query = signal('');
   /** Index of the keyboard-active option within the filtered list. */
   readonly activeIndex = signal(0);
 
-  /** Id of the listbox controlling the search input. */
-  readonly listId = `${this.instanceId}-list`;
+  /** Id of the listbox controlling the search input, derived from {@link uid}. */
+  readonly listId = computed(() => `${this.uid()}-list`);
 
   /** Commands matching the current query, in source order. */
   readonly filtered = computed<readonly HarnessCommand[]>(() => {
@@ -240,6 +122,9 @@ export class HarnessCommandPaletteComponent {
     return count > 0 && index >= 0 && index < count ? this.optionId(index) : null;
   });
 
+  /** Root theme classes joined with caller classes. */
+  readonly elementClass = computed(() => `${this.theme.root} ${this.className()}`.trim());
+
   constructor() {
     effect(() => {
       if (!this.browser) {
@@ -254,15 +139,20 @@ export class HarnessCommandPaletteComponent {
         this.query.set('');
       }
     });
+    effect(() => {
+      const enabled = this.enableDarkMode();
+      const isDark = enabled && this.mediaService.isDarkModeSignal();
+      untracked(() => this.mediaService.toggleClass(this.host, AngularEngineKeys.DARK_PALETTE_CLASS, isDark));
+    });
   }
 
   /**
-   * @description Builds the DOM id of the option at an index.
+   * @description Builds the DOM id of the option at an index from {@link uid}.
    * @param {number} index Option index.
    * @returns {string} The option element id.
    */
   optionId(index: number): string {
-    return `${this.instanceId}-option-${index}`;
+    return `${this.uid()}-option-${index}`;
   }
 
   /**
