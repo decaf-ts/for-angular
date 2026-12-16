@@ -27,6 +27,14 @@ Every new spec's `plan.md`, `checks.md`, `IMPLEMENTER-PROMPT.md` and `REVIEWER-P
 exclude screenshot criteria and must reference this file as the evidence policy. Planners and
 reviewers enforce it; a spec that demands a screenshot is stale and is corrected, not followed.
 
+## Program scope (2026-12-16)
+
+The program covers the secondary entry points EXCEPT `src/diagrams/components/graph/**`. The graph
+editor is out of the port program (owner decision, verbatim: "nao pow, nao inclui graph!") and its
+37 roadmap rows are `excluded`. It keeps its own rules
+(`workdocs/ai/project/technical-docs/design-specification/08-graph-design.md` and the graph skills);
+no port spec or contract rewrite applies to it.
+
 ## Scope
 
 Rows 1-3 (`HarnessFilePreviewComponent`, `HarnessRewindConfirmComponent`,

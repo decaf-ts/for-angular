@@ -4,9 +4,11 @@
  * @description Mechanical gate for the entry-component port roadmap and its two assigned
  * components. Run from the repository root.
  * @summary Default mode validates the roadmap against `evidence/inventory.tsv`, checks ordering
- * and status vocabulary, and re-audits every `ported` row against the filesystem. `--contract`
- * validates that the two components assigned to this spec satisfy the component contract; it is
- * expected to fail before the implementation and to pass at the reviewed HEAD.
+ * and status vocabulary, and re-audits every `ported` row against the filesystem. `excluded` rows
+ * are a first-class status: they are only valid for the graph editor (`src/diagrams/components/graph/`,
+ * out of the port program by owner decision 2026-12-16) and are counted separately in the totals.
+ * `--contract` validates that the two components assigned to this spec satisfy the component
+ * contract; it is expected to fail before the implementation and to pass at the reviewed HEAD.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -31,8 +33,9 @@ const CHOSEN = [
     base: 'harness-rewind-confirm',
   },
 ];
-const STATUS = /^(ported|pending|in spec [\w-]+|done [0-9a-f]{7,40})$/;
+const STATUS = /^(ported|pending|excluded|in spec [\w-]+|done [0-9a-f]{7,40})$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const EXCLUDED_PATH = 'src/diagrams/components/graph/';
 
 const errors = [];
 const fail = (message) => errors.push(message);
@@ -232,6 +235,10 @@ function main() {
       if (inv.cls !== row.cls)
         fail(`roadmap row ${row.index} class ${row.cls} != inventory ${inv.cls}`);
       if (row.status === 'ported') checkPorted(inv);
+      if (row.status === 'excluded' && !inv.path.startsWith(EXCLUDED_PATH))
+        fail(`roadmap row ${row.index} is excluded but ${inv.path} is not the graph editor`);
+      if (inv.path.startsWith(EXCLUDED_PATH) && row.status !== 'excluded')
+        fail(`roadmap row ${row.index} (${inv.path}) is the graph editor and must be excluded`);
     }
   });
   for (const chosen of CHOSEN) {
@@ -250,9 +257,11 @@ function main() {
     console.error(`\ncheck-roadmap: ${errors.length} error(s)`);
     process.exit(1);
   }
-  const ported = roadmap.filter((r) => r.status === 'ported').length;
+  const count = (status) => roadmap.filter((r) => r.status.split(' ')[0] === status).length;
   console.log(
-    `check-roadmap: 173 rows, ${ported} ported, ${173 - ported} pending${process.argv.includes('--contract') ? ', contract green' : ''}`
+    `check-roadmap: ${roadmap.length} rows, ${count('ported')} ported, ${count('pending')} pending, ` +
+      `${count('done')} done, ${count('in')} in spec, ${count('excluded')} excluded` +
+      `${process.argv.includes('--contract') ? ', contract green' : ''}`
   );
 }
 
