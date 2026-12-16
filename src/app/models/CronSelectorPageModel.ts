@@ -6,7 +6,6 @@
 import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
 import { uielement, uilayout, uilayoutprop, uionrender } from '@decaf-ts/ui-decorators';
 import { DcfCronBuilderComponent } from '../../cron/components/cron-builder/cron-builder.component';
-import { DcfSectionComponent } from '../../lib/components/section/section.component';
 import { AppCronCurrentComponent } from '../components/cron-current/cron-current.component';
 import { CronSelectorHandler } from '../handlers/CronSelectorHandler';
 
@@ -29,12 +28,12 @@ export class CronSelectorPageModel extends Model {
 
   /**
    * @description Components this route renders by tag that are not served at boot: the app component
-   * and the library components outside the boot barrel (`section` and the `src/cron` builder). The
+   * and the `src/cron` builder. The
    * rendering engine does not read this property; the reference keeps each component's import alive,
    * so evaluating this module runs its `@Dynamic()` and registers its selector. Removing it lets
    * TypeScript drop the import, and the component never loads.
    */
-  static ngxProviders = [DcfSectionComponent, DcfCronBuilderComponent, AppCronCurrentComponent];
+  static ngxProviders = [DcfCronBuilderComponent, AppCronCurrentComponent];
 
   @uielement('ngx-decaf-card-title', { content: 'cron_selector.title', translatable: true })
   @uilayoutprop('full', 1)

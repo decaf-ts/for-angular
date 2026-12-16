@@ -8,7 +8,6 @@
  */
 import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
 import { uichild, uielement, uilayout, uilayoutprop, uionrender } from '@decaf-ts/ui-decorators';
-import { DcfSectionComponent } from '../../lib/components/section/section.component';
 import { DcfScrumBacklogComponent } from '../../scrum/components/scrum-backlog/scrum-backlog.component';
 import { DcfScrumSprintBoardComponent } from '../../scrum/components/scrum-sprint-board/scrum-sprint-board.component';
 import { DcfSprintSelectorComponent } from '../../scrum/components/sprint-selector/sprint-selector.component';
@@ -214,12 +213,7 @@ export class ScrumBoardModel extends Model {
 @uilayout('ngx-decaf-section', true)
 @model()
 export class ScrumPageModel extends Model {
-  static ngxProviders = [
-    DcfSectionComponent,
-    DcfSprintSelectorComponent,
-    DcfScrumBacklogComponent,
-    DcfScrumSprintBoardComponent,
-  ];
+  static ngxProviders = [DcfSprintSelectorComponent, DcfScrumBacklogComponent, DcfScrumSprintBoardComponent];
 
   constructor(args: ModelArg<ScrumPageModel> = {}) {
     super(args);

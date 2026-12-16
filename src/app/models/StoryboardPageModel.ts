@@ -6,7 +6,6 @@
 import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
 
 import { uichild, uielement, uilayout, uilayoutprop, uion, uionrender } from '@decaf-ts/ui-decorators';
-import { DcfSectionComponent } from '../../lib/components/section/section.component';
 import { DcfStoryboardTutorialComponent } from '../../storyboard/components/storyboard-tutorial/storyboard-tutorial.component';
 import { AppStoryboardDemoComponent } from '../components/storyboard-demo/storyboard-demo.component';
 import { StoryboardHandler } from '../handlers/StoryboardHandler';
@@ -84,12 +83,12 @@ export class StoryboardPageModel extends Model {
 
   /**
    * @description Components this route renders by tag that are not served at boot: the app component
-   * and the library components outside the boot barrel (`section` and the `src/storyboard`
-   * tutorial). The rendering engine does not read this property; the reference keeps each
+   * and the `src/storyboard`
+   * tutorial. The rendering engine does not read this property; the reference keeps each
    * component's import alive, so evaluating this module runs its `@Dynamic()` and registers its
    * selector. Removing it lets TypeScript drop the import, and the component never loads.
    */
-  static ngxProviders = [DcfSectionComponent, DcfStoryboardTutorialComponent, AppStoryboardDemoComponent];
+  static ngxProviders = [DcfStoryboardTutorialComponent, AppStoryboardDemoComponent];
 
   @uielement('ngx-decaf-card-description', {
     content: 'storyboardPage.intro',

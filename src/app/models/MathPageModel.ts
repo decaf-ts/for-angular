@@ -8,7 +8,6 @@
 import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
 
 import { uichild, uielement, uilayout, uilayoutprop, uionclick, uionrender } from '@decaf-ts/ui-decorators';
-import { DcfSectionComponent } from '../../lib/components/section/section.component';
 import { DcfMathInputComponent } from '../../math/components/math-input/math-input.component';
 import { MathHandler } from '../handlers/MathHandler';
 
@@ -142,12 +141,12 @@ export class MathOutputModel extends Model {
 @model()
 export class MathPageModel extends Model {
   /**
-   * @description Components this route renders by tag that are not served at boot: `section` and the
-   * `src/math` input, both outside the boot barrel. The rendering engine does not read this
+   * @description Components this route renders by tag that are not served at boot: the
+   * `src/math` input. The rendering engine does not read this
    * property; the reference keeps each component's import alive, so evaluating this module runs its
    * `@Dynamic()` and registers its selector.
    */
-  static ngxProviders = [DcfSectionComponent, DcfMathInputComponent];
+  static ngxProviders = [DcfMathInputComponent];
 
   constructor(args: ModelArg<MathPageModel> = {}) {
     super(args);

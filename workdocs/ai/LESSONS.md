@@ -752,6 +752,7 @@ Recurred on more than one day, or pinned as permanent. Safe to apply.
 - seen on: 2026-12-10
 - recorded by: `claude-code/glm-5.3-flash` (live, 2026-12-10)
 - ai-memory: `lessons/barrel-misses-section-crud-wizard.md`
+- **Superseded (2026-12-15, BUG-15-12-2026-02):** `f73ce139` exported `section` and `crud-wizard` from the boot barrel, so the underlying export gap no longer exists. The lesson's core rule stands: verify each tag's declaring module is reachable from what the chunk imports, and never list a boot-served component in `static ngxProviders` (doing so made `ngx-providers.spec.ts` fail 12 contract cases).
 
 ### L-306 - A new input's fallback must keep this repository's current behavior, never the upstream default
 - signal: `wrong_assumption` · recurrence: 1 day(s) · scope: `src/kanban` · pinned · helped: 0 · harmful: 0 · verdict: `insufficient_data`

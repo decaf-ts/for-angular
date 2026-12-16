@@ -25,7 +25,6 @@ import type {
   CurvePoint,
   LineChartConfig,
 } from '../../charts/public-api';
-import { DcfSectionComponent } from '../../lib/components/section/section.component';
 import { AppChartControlsComponent } from '../components/chart-controls/chart-controls.component';
 import { AppChartCurveControlsComponent } from '../components/chart-curve-controls/chart-curve-controls.component';
 import { AppChartFamilyComponent } from '../components/chart-family/chart-family.component';
@@ -425,14 +424,12 @@ export class ChartsPageModel extends Model {
 
   /**
    * @description Components this route renders by tag that are not served at boot: the app chart
-   * components and the library components outside the boot barrel (`section`, the `src/charts` Apex
-   * charts and the curve editor). The rendering engine does not read this property; the reference
+   * components and the `src/charts` Apex charts and the curve editor. The rendering engine does not read this property; the reference
    * keeps each component's import alive, so evaluating this module runs its `@Dynamic()` and
    * registers its selector. Removing it lets TypeScript drop the import, and the component never
    * loads.
    */
   static ngxProviders = [
-    DcfSectionComponent,
     DcfApexBarChartComponent,
     DcfApexLineChartComponent,
     DcfApexPieChartComponent,

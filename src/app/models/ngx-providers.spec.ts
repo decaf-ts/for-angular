@@ -20,8 +20,6 @@ import { DcfGanttComponent } from '../../gantt/components/gantt/gantt.component'
 import { DcfKanbanBoardComponent } from '../../kanban/components/kanban-board/kanban-board.component';
 import * as bootBarrel from '../../lib/components';
 import { DcfModelBuilderComponent } from '../../lib/components/builders/model/model-builder.component';
-import { DcfCrudWizardComponent } from '../../lib/components/crud-wizard/crud-wizard.component';
-import { DcfSectionComponent } from '../../lib/components/section/section.component';
 import { DcfMathInputComponent } from '../../math/components/math-input/math-input.component';
 import { DcfScrumBacklogComponent } from '../../scrum/components/scrum-backlog/scrum-backlog.component';
 import { DcfScrumSprintBoardComponent } from '../../scrum/components/scrum-sprint-board/scrum-sprint-board.component';
@@ -52,12 +50,11 @@ import { UserRequestPageModel } from './UserRequestPageModel';
 type ProviderModel = { name: string; providers?: unknown; ngxProviders?: unknown[] };
 
 const EXPECTED: Array<[ProviderModel, unknown[]]> = [
-  [BarcodePageModel, [DcfSectionComponent, DcfBarcodeComponent]],
+  [BarcodePageModel, [DcfBarcodeComponent]],
   [BuilderDashboardModel, [DcfBuilderDashboardComponent]],
   [
     ChartsPageModel,
     [
-      DcfSectionComponent,
       DcfApexBarChartComponent,
       DcfApexLineChartComponent,
       DcfApexPieChartComponent,
@@ -69,21 +66,15 @@ const EXPECTED: Array<[ProviderModel, unknown[]]> = [
       AppChartCurveControlsComponent,
     ],
   ],
-  [CodeEditorPageModel, [DcfSectionComponent, DcfCodeEditorComponent]],
-  [CronSelectorPageModel, [DcfSectionComponent, DcfCronBuilderComponent, AppCronCurrentComponent]],
-  [FeatureFlagsPageModel, [DcfSectionComponent]],
-  [GanttPageModel, [DcfSectionComponent, DcfGanttComponent]],
-  [KanbanPageModel, [DcfSectionComponent, DcfKanbanBoardComponent]],
-  [MathPageModel, [DcfSectionComponent, DcfMathInputComponent]],
+  [CodeEditorPageModel, [DcfCodeEditorComponent]],
+  [CronSelectorPageModel, [DcfCronBuilderComponent, AppCronCurrentComponent]],
+  [GanttPageModel, [DcfGanttComponent]],
+  [KanbanPageModel, [DcfKanbanBoardComponent]],
+  [MathPageModel, [DcfMathInputComponent]],
   [MedicationScheduleModel, [DcfCronSelectorFieldComponent]],
   [ModelBuilderPageModel, [DcfModelBuilderComponent]],
-  [
-    ScrumPageModel,
-    [DcfSectionComponent, DcfSprintSelectorComponent, DcfScrumBacklogComponent, DcfScrumSprintBoardComponent],
-  ],
-  [SteppedForm, [DcfCrudWizardComponent]],
-  [StoryboardPageModel, [DcfSectionComponent, DcfStoryboardTutorialComponent, AppStoryboardDemoComponent]],
-  [UserRequestPageModel, [DcfSectionComponent, DcfCrudWizardComponent]],
+  [ScrumPageModel, [DcfSprintSelectorComponent, DcfScrumBacklogComponent, DcfScrumSprintBoardComponent]],
+  [StoryboardPageModel, [DcfStoryboardTutorialComponent, AppStoryboardDemoComponent]],
 ];
 
 describe('model ngxProviders contract', () => {
@@ -104,4 +95,15 @@ describe('model ngxProviders contract', () => {
     expect(model.providers).toBeUndefined();
     expect(model.ngxProviders).toBeUndefined();
   });
+
+  // Every component they render (`section`, `crud-wizard`) is served by the boot barrel
+  // (`src/lib/components/index.ts`, exported since f73ce139), so they declare no list at all.
+  it.each([FeatureFlagsPageModel, SteppedForm, UserRequestPageModel])(
+    '%s renders only boot-served components and carries neither providers nor ngxProviders',
+    (model) => {
+      const bare = model as unknown as ProviderModel;
+      expect(bare.providers).toBeUndefined();
+      expect(bare.ngxProviders).toBeUndefined();
+    }
+  );
 });
