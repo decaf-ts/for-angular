@@ -29,6 +29,8 @@ contract as well.
 `HarnessBlockPalette` (`workflow/harness-block-palette/`) follows the same contract.
 `HarnessWorkflowCanvas` (`workflow/harness-workflow-canvas/`) follows the same contract.
 `HarnessBoardPage` (`board/harness-board-page/`) follows the same contract.
+`RunGraphMini` (`graph/run-graph-mini/`) and `HarnessProjectSettings`
+(`projects/harness-project-settings/`) follow the same contract.
 `GraphCanvas` (`graph/graph-canvas/`) follows the same contract.
 The remaining screens keep **inline component styles** (deliberate, upstream
 parity — upstream styling is not ported beyond the shared `_tokens.scss`) until their own
