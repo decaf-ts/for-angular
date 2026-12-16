@@ -285,12 +285,13 @@ styling source, the colour token expressions and the registration metadata chang
   as `[Modify Shared Resources]` and was reverted. While the run was closing, the concurrent
   orchestrator applied a batch of in-flight roadmap assignments (42 lines in each shared file)
   that includes rows 104 and 110 as `in spec entry-component-contract-port-genui-social-diagram`;
-  with that working-tree state both gate modes exit 0. Those two files are not part of this
-  spec's commits - they ride with the batch, as `5125ab06 chore(specs): commit the in-flight
-  roadmap assignments` did for the earlier rows. A checkout without the batch fails gates 5/6 on
-  exactly the six `rows 104/110 pending` errors, with zero component-contract errors.
-  DECISION FLAGGED FOR REVIEW: leave the shared rows to the orchestrator versus editing them here -
-  the file is outside this spec's scope, other in-flight specs and a sibling reviewer share it.
+  with that working-tree state both gate modes exit 0. In review round 1 the coordinator directed
+  committing that reconciliation as its own chore commit (`440ea9c`, message
+  `DECAF-26 chore(specs): commit the port roadmap reconciliation`, spec line
+  `entry-component-contract-port-program`), so both gate modes now exit 0 from the committed tree.
+  DECISION FLAGGED FOR REVIEW: leave the shared rows to the orchestrator through three slices
+  versus editing them as an implementer - the coordinator's dedicated chore commit is the
+  resolution; the batch spans every in-flight spec's assignment.
 - **The template keeps each literal hook class next to its theme binding.** The contract gate
   asserts every published hook string in the `.html`; the theme binding is the runtime source. In
   the social post the root also keeps its per-branch literal (`genui-social--x`/`--li`) while
@@ -399,11 +400,26 @@ S2 (`880e812`):
   `src/gen-ui/components/genui-palette.spec.ts` (imports + diagram table row)
 - `src/stories/gen-ui/genui-diagram.stories.ts`, `...stories.spec.ts` (Default play)
 
-S3 (this commit):
+S3 (`b32c083`):
 
 - `src/gen-ui/README.md` (additive naming of both components and folders)
 - `workdocs/ai/specs/features/entry-component-contract-port-genui-social-diagram/` (this report,
   `evidence/index.md`, and the planner artifacts committed with the slice)
+
+Review round 1 (`1718419`):
+
+- `src/gen-ui/components/genui-social-post/genui-social-post.component.scss` (dark near/error inks,
+  LinkedIn dark link, near ring ink)
+- `src/gen-ui/components/genui-social-post/genui-social-post.component.spec.ts` (`xQuote`,
+  `xQuoteText` in the theme walk)
+- `src/gen-ui/components/genui-diagram/genui-diagram.component.ts` (constant backend tint)
+- `src/gen-ui/components/genui-diagram/genui-diagram.component.scss` (dark edge label, constant
+  node-label ink, focal label/tag ink, input stroke)
+- `workdocs/ai/specs/features/entry-component-contract-port-genui-social-diagram/REPORT.md` and
+  `evidence/index.md` (this round; committed with the docs commit that follows the fix)
+
+Roadmap reconciliation (`440ea9c`): `workdocs/ai/specs/features/entry-component-contract-port-program/roadmap.md`
+and `.../evidence/inventory.tsv` (the shared batch with every in-flight assignment).
 
 ### Documented symbols (common rule)
 
@@ -415,12 +431,55 @@ S3 (this commit):
   paragraph); `TYPE_STYLE` doc added (palette token map).
 - Both component READMEs (new) and the two story module JSDoc headers.
 
+### Review round 1 (fix commit `1718419`, roadmap chore `440ea9c`)
+
+Findings addressed:
+
+- **B1 - social dark near-counter ink.** The dark palette now overrides `--social-near-ink` to
+  `var(--dcf-color-warning)` and `--social-error-ink` to
+  `color-mix(in srgb, var(--dcf-color-danger) 60%, var(--dcf-color-contrast-white))`; the near
+  ring uses the same ink as its text. Light keeps the warn/black mix.
+- **B2 - diagram dark edge label.** Dark override
+  `fill: var(--dsw-alias-label-secondary, var(--decaf-muted-color, var(--dcf-color-gray-3)))`.
+- **B3 - the gate at the committed head.** The shared roadmap reconciliation is committed as
+  `440ea9c DECAF-26 chore(specs): commit the port roadmap reconciliation` (roadmap.md and
+  evidence/inventory.tsv, 42 rows each, every in-flight planner assignment). Both contract-gate
+  modes and the roadmap gate are green from the committed tree.
+- **C4 - social theme walk.** `xQuote` and `xQuoteText` added; the walk now covers all 39 slots.
+- **Parity regressions fixed in the same round.** Node label ink is the constant
+  `--dcf-color-gray-9` again (the palette-dependent text token flipped it to near-white over the
+  constant pastel node fills in dark - a regression of my conversion); the backend fill is the
+  constant `--dcf-color-secondary-tint` (the palette-dependent tint made the dark backend node
+  translucent); the focal label and tag flip to the contrast-black token on the dark accent fill;
+  the input stroke is lightened in dark (below the 3:1 non-text floor before). The LinkedIn dark
+  link uses the info tint.
+
+Measured in the running Storybook dev server with computed styles canvas-normalised to sRGB and
+WCAG 2.2 relative luminance (all values contrast ratios):
+
+| Element (surface) | Light before -> after | Dark before -> after |
+| --- | --- | --- |
+| social near counter text + ring (surface white / rgb(30,41,57)) | 2.95 text / 2.75 ring -> **5.18** | 2.83 -> **7.39** |
+| social over/invalid counter text, summary, over-limit note | 4.83 -> **4.83** | 3.04 -> **5.40** |
+| social link ink (X and LinkedIn) | 6.70 -> **6.70** | X 12.02 / LinkedIn 2.19 -> **12.02** |
+| social muted ink | 4.84 -> **4.84** | 6.79 -> **6.79** |
+| diagram edge label (canvas rgb(249,250,251) / rgb(16,24,40)) | 7.23 -> **7.23** | 2.35 -> **8.22** |
+| diagram node label on backend fill | 14.55 -> **14.55** | near-white on pastel (fail) -> **14.55** |
+| diagram focal label / tag on accent fill | tag 1.46 -> **5.17**, label 5.17 | tag 3.24 -> **9.01**, label 9.01 |
+| diagram sub / zone text | 6.45 / 4.63 -> unchanged | 6.45 / 8.22 -> unchanged |
+| diagram input / store stroke (non-text 3:1) | 7.42 / 3.21 -> unchanged | input 2.29 -> **6.30**, store 5.28 |
+
+Residual: none of the measured text or non-text floors is below its WCAG 2.2 threshold any more,
+so no contrast ticket is opened for this slice.
+
 ### Gate results at the delivered HEAD
 
-See `evidence/index.md`: scoped unit 5 files / 38 tests green; lint green; both typechecks exit 0;
-parent roadmap gate exit 0; relaxed neighbour gate exit 0; the spec contract gate exits 0 in both
-modes (`rows 104 and 110 assigned to this spec` / `..., contract green`) with the orchestrator's
-concurrent shared-roadmap batch in the working tree. Visual check recorded as prose, no PNG.
+Run again at `440ea9c` (the reconciliation commit) with the review fixes in: scoped unit 5 files /
+41 tests green (social 12, diagram 8, stories 3 + 3, palette 15 - the shared palette spec carries
+two concurrent sibling rows in the working tree); lint green; both typechecks exit 0; parent
+roadmap gate exit 0; relaxed neighbour gate exit 0; the spec contract gate exits 0 in both modes
+from the committed tree (`rows 104 and 110 assigned to this spec` / `..., contract green`). Visual
+check and contrast probes recorded as prose, no PNG.
 
 ### Live scenario
 

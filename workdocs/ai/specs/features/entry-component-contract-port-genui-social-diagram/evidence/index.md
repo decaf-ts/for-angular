@@ -133,18 +133,19 @@ produced, stored or indexed.
 ## Implementation evidence (filled by the implementer at delivery)
 
 Run 2026-12-16 on branch `newForAngularMigrations`, base HEAD `8d02b78c`, one heavy job at a
-time. Slices: S1 `73280d8`, S2 `880e812`, S3 this commit. Every gate below was run at the S3
-working tree with the implementation complete.
+time. Slices: S1 `73280d8`, S2 `880e812`, S3 `b32c083`; review round 1 `1718419` (contrast and
+theme-walk fixes); roadmap reconciliation `440ea9c`. Every gate below was re-run at `440ea9c`
+from the committed tree.
 
 | # | Gate | Command | Result at delivery |
 | --- | --- | --- | --- |
-| 1 | Scoped lib unit | `npm run test:fast -- --include='**/genui-social-post*.spec.ts' --include='**/genui-diagram*.spec.ts' --include='**/genui-palette.spec.ts'` | 5 files, 38 tests passed (3.16 s): social post 12, diagram 8, social story 3, diagram story 3, palette 12 |
+| 1 | Scoped lib unit | `npm run test:fast -- --include='**/genui-social-post*.spec.ts' --include='**/genui-diagram*.spec.ts' --include='**/genui-palette.spec.ts'` | 5 files, 41 tests passed (3.16 s): social post 12, diagram 8, social story 3, diagram story 3, palette 15 (the shared palette spec carries two concurrent sibling rows in the working tree) |
 | 2 | Lint | `rtk proxy npm run lint` | `All files pass linting.`, exit 0 |
 | 3 | Spec typecheck | `npx tsc -p tsconfig.spec.json --noEmit` | `TypeScript: No errors found`, `spec types exit 0` |
 | 4 | Lib typecheck | `npx tsc -p tsconfig.lib.json --noEmit --sourceMap` | `TypeScript: No errors found`, `lib types exit 0` |
 | 5 | Contract (state) | `node workdocs/ai/specs/features/entry-component-contract-port-genui-social-diagram/check-genui-social-diagram-contract.mjs` | `check-genui-social-diagram-contract: rows 104 and 110 assigned to this spec`, exit 0 |
 | 6 | Contract (gate) | `node workdocs/ai/specs/features/entry-component-contract-port-genui-social-diagram/check-genui-social-diagram-contract.mjs --contract` | `check-genui-social-diagram-contract: rows 104 and 110 assigned to this spec, contract green`, exit 0 |
-| 7 | Parent roadmap | `node workdocs/ai/specs/features/entry-component-contract-port-program/check-roadmap.mjs` | `check-roadmap: 173 rows, 48 ported, 43 pending, 3 done, 42 in spec, 37 excluded`, exit 0 (run again after the concurrent roadmap batch; see the ownership note) |
+| 7 | Parent roadmap | `node workdocs/ai/specs/features/entry-component-contract-port-program/check-roadmap.mjs` | `check-roadmap: 173 rows, 48 ported, 43 pending, 3 done, 42 in spec, 37 excluded`, exit 0 |
 | 8 | Relaxed neighbour gate | `node workdocs/ai/specs/features/entry-component-contract-port-genui-gantt-schedule/check-genui-gantt-schedule-contract.mjs` | `check-genui-gantt-schedule-contract: rows 102-103 assigned to this spec`, exit 0 |
 
 **Shared-roadmap ownership note.** When this run started, the planner's rows 104/110 assignment
@@ -152,12 +153,11 @@ was absent from this checkout (`roadmap.md` and `evidence/inventory.tsv` read `p
 carried it), and the implementer prompt forbids editing those two shared files; an attempted edit
 was denied by the auto-mode permission system (`[Modify Shared Resources]`) and was reverted. While
 this run was closing, the concurrent orchestrator applied a batch of in-flight roadmap assignments
-(42 lines in each shared file) that includes rows 104 and 110 as
-`in spec entry-component-contract-port-genui-social-diagram`; with that working-tree state both
-gate modes exit 0. Those two files are NOT part of this spec's commits - the shared-roadmap owner
-commits them with the batch, as `5125ab06 chore(specs): commit the in-flight roadmap assignments`
-did for the earlier rows. A checkout that does not carry the batch would fail gates 5 and 6 on
-exactly the six `rows 104/110 pending` errors, with zero component-contract errors.
+(42 rows in each shared file) that includes rows 104 and 110 as
+`in spec entry-component-contract-port-genui-social-diagram`. In review round 1 the coordinator
+directed committing that reconciliation, done as
+`440ea9c DECAF-26 chore(specs): commit the port roadmap reconciliation` (spec line
+`entry-component-contract-port-program`), so both gate modes are green from the committed tree.
 
 **Visual check (prose only, no PNG).** With the repository Storybook dev server already up on
 `:6006` (reused, no second server started): `Components/Gen UI/Social Post` `Default` renders the
@@ -170,3 +170,12 @@ link ink resolves to `#dbeafe`). `Components/Gen UI/Diagram` `Default` renders t
 renders the localized `Empty diagram` with no svg, and `Dark mode` renders the dark surface with
 light labels. At a 390 px viewport neither component overflows horizontally and the device-switch
 labels stay on one line. Console: no errors from either story set.
+
+**Review round 1 contrast probes (live, computed styles, WCAG 2.2 luminance).** Social dark
+surface rgb(30,41,57): near ink 7.39, error ink 5.40, LinkedIn link 12.02, muted 6.79, text
+14.04; social light surface white: near ink 5.18 (text and ring), error ink 4.83, link 6.70,
+muted 4.84. Diagram light canvas rgb(249,250,251): edge label 7.23, sub 6.45, focal tag 5.17,
+node label 14.55, focal label 5.17, input stroke 7.42, store stroke 3.21, zone text 4.63; dark
+canvas rgb(16,24,40): edge label 8.22, sub 6.45, focal tag 9.01, node label 14.55, focal label
+9.01, input stroke 6.30, store stroke 5.28, zone text 8.22. No measured text or non-text contrast
+remains below its floor, so no contrast ticket is opened.
