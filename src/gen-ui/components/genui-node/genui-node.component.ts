@@ -16,7 +16,7 @@ import { GenuiSvgComponent } from '../engines/genui-svg.component';
 import { GenuiVisualComponent } from '../genui-visual/genui-visual.component';
 import { GenuiGanttComponent } from '../genui-gantt/genui-gantt.component';
 import { GenuiScheduleComponent } from '../genui-schedule/genui-schedule.component';
-import { GenuiSocialPostComponent } from '../renderers/genui-social-post.component';
+import { GenuiSocialPostComponent } from '../genui-social-post/genui-social-post.component';
 
 interface QuizGrade {
   correct: boolean;

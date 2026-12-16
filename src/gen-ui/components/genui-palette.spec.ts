@@ -11,7 +11,7 @@ import { GenuiPanelDockComponent } from './genui-panel-dock/genui-panel-dock.com
 import { GenuiVisualComponent } from './genui-visual/genui-visual.component';
 import { GenuiGanttComponent } from './genui-gantt/genui-gantt.component';
 import { GenuiScheduleComponent } from './genui-schedule/genui-schedule.component';
-import { GenuiSocialPostComponent } from './renderers/genui-social-post.component';
+import { GenuiSocialPostComponent } from './genui-social-post/genui-social-post.component';
 
 /**
  * Contract of `_genui-palette.scss` (BUG-10-12-2026-01): every gen-ui stylesheet carries the dark

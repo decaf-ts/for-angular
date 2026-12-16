@@ -7,7 +7,7 @@ import { GenuiVisualComponent } from './components/genui-visual/genui-visual.com
 import { GenuiPanelDockComponent } from './components/genui-panel-dock/genui-panel-dock.component';
 import { GenuiGanttComponent } from './components/genui-gantt/genui-gantt.component';
 import { GenuiScheduleComponent } from './components/genui-schedule/genui-schedule.component';
-import { GenuiSocialPostComponent } from './components/renderers/genui-social-post.component';
+import { GenuiSocialPostComponent } from './components/genui-social-post/genui-social-post.component';
 
 const COMPONENTS = [
   GenuiBlockComponent,

@@ -1,5 +1,9 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, ElementRef, computed, effect, inject, input, model, signal, untracked } from '@angular/core';
+import { AngularEngineKeys, Dynamic, NgxMediaService, generateRandomValue } from '@decaf-ts/for-angular';
+import type { IDecafComponent } from '@decaf-ts/for-angular';
+import type { IGenuiSocialPostTheme } from './theme';
+import { genuiSocialPostTheme } from './theme';
 import { GenuiI18nService } from '../../i18n/genui-i18n';
 import { GENUI_LIMITS } from '../../limits';
 import type { GenuiBlockState } from '../../render-context';
@@ -32,25 +36,27 @@ interface TextPart {
 const MAX_X_POST_LIMIT = 25_000;
 
 /**
- * Fill palette for initial-only avatars. Every literal fallback keeps the white
- * initials at 4.5:1 or better (measured on canvas-composited pixels), in both
- * palettes: the fills are solid, so the surface behind them does not matter.
+ * Fill palette for initial-only avatars. Every fill resolves through the
+ * `--dsw-static-*` host token and falls back to a `--dcf-color-*` palette token
+ * with no literal hex, so the palette-only rule holds. Every fallback keeps the
+ * white initials at 4.5:1 or better (measured on canvas-composited pixels), in
+ * both palettes: the fills are solid, so the surface behind them does not matter.
  */
 const AVATAR_COLORS = [
-  'var(--dsw-static-deepseek-400, #4a58cf)',
-  'var(--dsw-static-deepseek-450, #4f5bd5)',
-  'var(--dsw-static-blue-450, #2f6fd0)',
-  'var(--dsw-static-green-400, #1f7a4f)',
-  'var(--dsw-static-amber-400, #8a6100)',
-  'var(--dsw-static-red-400, #b03a36)',
-  'var(--dsw-static-deepseek-300, #5b6bc4)',
-  'var(--dsw-static-neutral-bluish-400, #64748b)',
+  'var(--dsw-static-deepseek-400, var(--dcf-color-primary))',
+  'var(--dsw-static-deepseek-450, var(--dcf-color-primary-shade))',
+  'var(--dsw-static-blue-450, var(--dcf-color-secondary))',
+  'var(--dsw-static-green-400, var(--dcf-color-tertiary-shade))',
+  'var(--dsw-static-amber-400, var(--dcf-color-secondary-shade))',
+  'var(--dsw-static-red-400, var(--dcf-color-danger))',
+  'var(--dsw-static-deepseek-300, var(--dcf-color-danger-shade))',
+  'var(--dsw-static-neutral-bluish-400, var(--dcf-color-medium))',
 ];
 
 function avatarColor(name: string): string {
   let hash = 0;
   for (let index = 0; index < name.length; index += 1) hash = (hash * 31 + name.charCodeAt(index)) >>> 0;
-  return AVATAR_COLORS[hash % AVATAR_COLORS.length] ?? AVATAR_COLORS[0] ?? '#5b6ee1';
+  return AVATAR_COLORS[hash % AVATAR_COLORS.length] ?? AVATAR_COLORS[0] ?? 'var(--dcf-color-dark)';
 }
 
 function initials(name: string): string {
@@ -74,22 +80,52 @@ function handleOf(author: { handle?: string }): string | undefined {
  * auto-linked URLs; for `linkedin-post` it renders an estimated "see more" fold
  * with a desktop/mobile layout toggle. All text and media are sanitized before
  * rendering.
+ *
+ * The component renders through an external template and stylesheet, takes its
+ * class hooks from {@link genuiSocialPostTheme}, implements {@link IDecafComponent},
+ * carries `@Dynamic()` so the engine registry can render it by tag, and follows
+ * the media service's dark palette through
+ * {@link AngularEngineKeys.DARK_PALETTE_CLASS}. Its stylesheet compiles the
+ * `_genui-palette.scss` dark mixin and resolves every color through the
+ * `--dsl-g-*` → `--dsw-alias-*` → `--decaf-*` → `--dcf-color-*` token chain, so
+ * the published package carries the dark `--decaf-*` vocabulary with no extra
+ * consumer `styles` entry.
  * @class GenuiSocialPostComponent
+ * @example
+ * ```html
+ * <ngx-decaf-genui-social-post [node]="node" [state]="state" />
+ * ```
  */
+@Dynamic()
 @Component({
   selector: 'ngx-decaf-genui-social-post',
   templateUrl: './genui-social-post.component.html',
-  styleUrls: ['./genui-social-post.component.scss'],
+  styleUrl: './genui-social-post.component.scss',
   imports: [NgTemplateOutlet],
   standalone: true,
 })
-export class GenuiSocialPostComponent {
+export class GenuiSocialPostComponent implements IDecafComponent {
+  /** Theme slots (published class hooks) of the social post renderer. */
+  protected readonly theme: IGenuiSocialPostTheme = genuiSocialPostTheme;
   private readonly i18n = inject(GenuiI18nService);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly mediaService = inject(NgxMediaService);
 
   /** @description The `x-post` or `linkedin-post` node to render. */
   readonly node = input.required<GenuiNode>();
   /** @description Block state used by the rendered node. */
   readonly state = input.required<GenuiBlockState>();
+
+  /** Caller-provided classes joined to the root slot. */
+  readonly className = input('');
+  /** Unique component instance id. */
+  readonly uid = input(`dcf-genui-social-post-${generateRandomValue()}`);
+  /** Application locale. */
+  readonly locale = model('');
+  /** Whether the component is refreshing. */
+  readonly refreshing = model(false);
+  /** Whether the component follows the media service's dark palette. */
+  readonly enableDarkMode = input(true);
 
   /** @description Runtime device override for a LinkedIn preview, if any. */
   readonly deviceOverride = signal<LinkedInDevice | null>(null);
@@ -107,6 +143,22 @@ export class GenuiSocialPostComponent {
   readonly xPost = computed<GenuiXPost>(() => this.node() as unknown as GenuiXPost);
   /** @description The node narrowed to its {@link GenuiLinkedInPost} shape. */
   readonly linkedIn = computed<GenuiLinkedInPost>(() => this.node() as unknown as GenuiLinkedInPost);
+
+  /** Root slot, active variant modifier and caller classes joined in one string. */
+  readonly elementClass = computed(() =>
+    [this.theme.root, this.isX() ? this.theme.rootX : this.theme.rootLinkedIn, this.className()]
+      .filter((value) => value !== '')
+      .join(' ')
+      .trim()
+  );
+
+  constructor() {
+    effect(() => {
+      const enabled = this.enableDarkMode();
+      const isDark = enabled && this.mediaService.isDarkModeSignal();
+      untracked(() => this.mediaService.toggleClass(this.host, AngularEngineKeys.DARK_PALETTE_CLASS, isDark));
+    });
+  }
 
   /**
    * @description Effective X weighted-character budget
