@@ -56,10 +56,17 @@
   fill: var(--dcf-color-gray-6);
   text-anchor: middle;
 }
+/* On the dark canvas the gray-6 ink drops under 4.5:1 for 8px text; the dark muted step keeps it
+   readable. The label sits on the canvas, not on a node fill. */
+:host-context(.dcf-palette-dark) .genui-diagram__edge-label {
+  fill: var(--dsw-alias-label-secondary, var(--decaf-muted-color, var(--dcf-color-gray-3)));
+}
+/* Node labels sit on the constant pastel node fills, so the ink stays the dark palette step in
+   both palettes (the original fixed dark ink). */
 .genui-diagram__label {
   font-size: 11px;
   font-weight: 600;
-  fill: var(--dsw-alias-label-primary, var(--decaf-text-color, var(--dcf-color-gray-9)));
+  fill: var(--dcf-color-gray-9);
 }
 .genui-diagram__sub {
   font-size: 8px;
@@ -69,6 +76,18 @@
   font-size: 7px;
   fill: var(--dcf-color-gray-6);
 }
-.genui-diagram__node[data-type='focal'] .genui-diagram__label {
+.genui-diagram__node[data-type='focal'] .genui-diagram__label,
+.genui-diagram__node[data-type='focal'] .genui-diagram__tag {
   fill: var(--dcf-color-contrast-white);
+}
+/* The dark accent fill is the light accent step, so the focal label and tag flip to the black
+   token. */
+:host-context(.dcf-palette-dark) .genui-diagram__node[data-type='focal'] .genui-diagram__label,
+:host-context(.dcf-palette-dark) .genui-diagram__node[data-type='focal'] .genui-diagram__tag {
+  fill: var(--dcf-color-contrast-black);
+}
+/* The input stroke is the primary token, which drops under the 3:1 non-text floor on the dark
+   canvas; the lightened step restores it without a new colour. */
+:host-context(.dcf-palette-dark) .genui-diagram__node[data-type='input'] rect {
+  stroke: color-mix(in srgb, var(--dcf-color-primary) 55%, var(--dcf-color-contrast-white));
 }

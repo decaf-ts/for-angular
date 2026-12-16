@@ -10,6 +10,10 @@
   --social-muted: var(--dsw-alias-label-secondary, var(--decaf-muted-color, var(--dcf-color-gray-5)));
   --social-border: var(--dsl-g-border, var(--decaf-border-color, var(--dcf-color-gray-3)));
   --social-surface: var(--dsl-g-surface, var(--decaf-surface-color, var(--dcf-color-contrast-white)));
+  /* The warn step darkened against the contrast token keeps the near state above 4.5:1 on the
+     light surface; the ring takes the same ink so it clears the 3:1 non-text floor. */
+  --social-near-ink: color-mix(in srgb, var(--dcf-color-warning-shade) 70%, var(--dcf-color-contrast-black));
+  --social-error-ink: var(--dsw-alias-state-error-primary, var(--dcf-color-danger));
   box-sizing: border-box;
   min-width: 0;
   color: var(--social-text);
@@ -17,6 +21,13 @@
   border: 1px solid var(--social-border);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   text-align: left;
+}
+
+/* Dark palette: the light warn step and a lightened danger step keep the near/over inks above
+   4.5:1 on the dark surface; the warn step itself (stroke and dot) stays at or above 3:1. */
+:host-context(.dcf-palette-dark) .genui-social {
+  --social-near-ink: var(--dcf-color-warning);
+  --social-error-ink: color-mix(in srgb, var(--dcf-color-danger) 60%, var(--dcf-color-contrast-white));
 }
 
 .genui-social__avatar {
@@ -184,30 +195,29 @@
   stroke-linecap: round;
 }
 .genui-social__counter[data-level="near"] .genui-social__counter-fill {
-  stroke: var(--dsw-alias-state-warn-primary, var(--dcf-color-warning-shade));
+  stroke: var(--social-near-ink);
 }
-/* The warn step darkened against the contrast token keeps the counter text above 4.5:1. */
 .genui-social__counter[data-level="near"] .genui-social__counter-text {
-  color: color-mix(in srgb, var(--dcf-color-warning-shade) 70%, var(--dcf-color-contrast-black));
+  color: var(--social-near-ink);
 }
 .genui-social__counter[data-level="over"] .genui-social__counter-fill {
   stroke: var(--dsw-alias-state-error-primary, var(--dcf-color-danger));
 }
 .genui-social__counter[data-level="over"] .genui-social__counter-text {
-  color: var(--dsw-alias-state-error-primary, var(--dcf-color-danger));
+  color: var(--social-error-ink);
   font-weight: 700;
 }
 .genui-social__counter[data-level="invalid"] .genui-social__counter-fill {
   stroke: var(--dsw-alias-state-error-primary, var(--dcf-color-danger));
 }
 .genui-social__counter[data-level="invalid"] .genui-social__counter-text {
-  color: var(--dsw-alias-state-error-primary, var(--dcf-color-danger));
+  color: var(--social-error-ink);
   font-weight: 700;
 }
 .genui-social__summary {
   padding: 8px 16px 12px 68px;
   font-size: 13px;
-  color: var(--dsw-alias-state-error-primary, var(--dcf-color-danger));
+  color: var(--social-error-ink);
   font-weight: 600;
 }
 
@@ -226,6 +236,10 @@
   border-radius: 8px;
   padding-bottom: 4px;
   overflow: hidden;
+}
+/* On dark surfaces the lighter info step keeps the LinkedIn link readable. */
+:host-context(.dcf-palette-dark) .genui-social--li {
+  --social-link: var(--dsl-g-link, var(--dsw-alias-state-info-primary, var(--dcf-color-info-tint)));
 }
 .genui-social__li-header {
   display: flex;
@@ -343,7 +357,7 @@
 }
 .genui-social__fold-note[data-level="over"] {
   flex-basis: 100%;
-  color: var(--dsw-alias-state-error-primary, var(--dcf-color-danger));
+  color: var(--social-error-ink);
   font-weight: 600;
 }
 .genui-social__device-switch {

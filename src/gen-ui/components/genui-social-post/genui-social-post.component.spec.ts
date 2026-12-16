@@ -311,6 +311,8 @@ describe('GenuiSocialPostComponent', () => {
       'verified',
       'xMeta',
       'xText',
+      'xQuote',
+      'xQuoteText',
       'counter',
       'counterTrack',
       'counterFill',

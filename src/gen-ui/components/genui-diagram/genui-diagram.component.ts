@@ -19,7 +19,7 @@ const TYPE_STYLE: Record<string, { fill: string; stroke: string }> = {
     stroke: 'var(--dsl-g-accent, var(--decaf-accent-color, var(--dcf-color-secondary)))',
   },
   backend: {
-    fill: 'var(--dsl-g-tint, var(--decaf-tint-color, var(--dcf-color-secondary-tint)))',
+    fill: 'var(--dcf-color-secondary-tint)',
     stroke: 'var(--dsl-g-accent, var(--decaf-accent-color, var(--dcf-color-secondary)))',
   },
   store: {
