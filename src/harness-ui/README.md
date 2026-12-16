@@ -18,6 +18,9 @@ contract. `HarnessMemorySkillsComponent` (`memory/harness-memory-skills/`),
 `HarnessRecoveryCardComponent` (`recovery/harness-recovery-card/`) follow it too.
 `HarnessDecisionsComponent` (`chat/harness-decisions/`) and `HarnessPlanTableComponent`
 (`chat/harness-plan-table/`) follow the same contract.
+`HarnessScopedCredentialsComponent` (`projects/harness-scoped-credentials/`) and
+`HarnessScopedIntegrationsComponent` (`projects/harness-scoped-integrations/`) follow the same
+contract as well.
 The remaining screens keep **inline component styles** (deliberate, upstream
 parity — upstream styling is not ported beyond the shared `_tokens.scss`) until their own
 specs convert them.
