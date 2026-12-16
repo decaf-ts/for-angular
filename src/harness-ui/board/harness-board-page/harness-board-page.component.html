@@ -86,13 +86,13 @@
                   {{ task.externalId || shortId(task.id) }}
                 </span>
                 <span
-                  [class]="compose(theme.priority, toneClass(theme.priorityTone, task.priority))"
+                  [class]="toneClass(theme.priorityTone, task.priority) || theme.priority"
                   [attr.data-priority]="task.priority"
                 >
                   {{ priorityCode(task.priority) }}
                 </span>
                 <span [class]="theme.spacer"></span>
-                <span [class]="compose(theme.source, toneClass(theme.sourceTone, task.source))" [attr.data-source]="task.source">
+                <span [class]="toneClass(theme.sourceTone, task.source) || theme.source" [attr.data-source]="task.source">
                   {{ 'harness.board.source.' + task.source | translate }}
                 </span>
               </div>
@@ -112,7 +112,7 @@
                 </span>
                 <span [class]="theme.cardAssignee">{{ routeLabel(task) }}</span>
                 <span [class]="theme.spacer"></span>
-                <span [class]="compose(theme.pill, toneClass(theme.pillTone, statusTone(task)))">
+                <span [class]="toneClass(theme.pillTone, statusTone(task)) || theme.pill">
                   {{ statusLabel(task) }}
                 </span>
                 @if (costForTask(task); as cost) {
@@ -135,7 +135,7 @@
             <span [class]="theme.cardId">
               {{ task.externalId || shortId(task.id) }}
             </span>
-            <span [class]="compose(theme.priority, toneClass(theme.priorityTone, task.priority))" [attr.data-priority]="task.priority">
+            <span [class]="toneClass(theme.priorityTone, task.priority) || theme.priority" [attr.data-priority]="task.priority">
               {{ priorityCode(task.priority) }}
             </span>
             @if (isRunning(task)) {
@@ -205,12 +205,12 @@
               @for (node of drawerChildren(); track node.id) {
                 <button
                   type="button"
-                  [class]="compose(theme.graphNode, toneClass(theme.nodeTone, node.status))"
+                  [class]="toneClass(theme.nodeTone, node.status) || theme.graphNode"
                   [attr.data-node-status]="node.status"
                   (click)="selectedId.set(node.id)"
                 >
                   <span
-                    [class]="compose(theme.graphIcon, toneClass(theme.nodeIcon, node.status))"
+                    [class]="toneClass(theme.nodeIcon, node.status) || theme.graphIcon"
                     [attr.data-node-status]="node.status"
                     aria-hidden="true"
                   >

@@ -283,8 +283,12 @@ stop the deliverable.
 - The selected card uses `ring-2 ring-primary-500/25` instead of the old `border-color` +
   `box-shadow`: the old rule set `border-color` on an element with no border width, so only the
   shadow ring was visible; the ring reproduces that visual without a layout shift.
-- The keyed records carry the tone classes only; the template composes the base slot with the
-  record entry (`compose(theme.pill, toneClass(theme.pillTone, statusTone(task)))`). The nine
+- The keyed tone records are mutually exclusive with their base colours (review round 1, B1):
+  `priorityTone`, `sourceTone`, `pillTone`, `nodeTone` and `nodeIcon` entries are complete class
+  sets and the template picks one (`toneClass(...) || theme.base`); `routeTone` and `tlTone` carry
+  only the colour over a base stripped of that family (`routeChip` has no colour utilities, `tl`
+  no `before:bg-*`), composed with `compose`. The first cut concatenated base and tone, and
+  equal-specificity Tailwind order made the neutral base win (see Review round 1). The nine
   modifier slots still repeat their base classes, as the criterion requires.
 - Three protected helpers were added (`compose`, `toneClass`, `cardClass`) so the template keeps
   one `[class]` binding per element; the plan explicitly allows a class-joining helper.
@@ -306,6 +310,34 @@ stop the deliverable.
   `aria-label`s, `aria-hidden` markers, focus-visible rings and disabled semantics kept; the
   axe test (WCAG A/AA) passes; not re-audited with a screen reader.
 - Localization: every key kept; no key added or renamed.
+
+### Review round 1 (B1, fixed)
+
+Finding: the tone records were concatenated over bases that already paint the same property
+(`pill`/`priority` = `bg-gray-100 text-gray-500`, `routeChip`/`graphIcon` = `dark:bg-white/10`,
+`graphNode` = `dark:bg-white/[0.03]`, `tl` = `before:bg-gray-400`). Equal specificity left the
+winner to the compiled Tailwind order and the neutral base won.
+
+Browser-probed computed values in the shared Storybook (`Components/Harness/Board`, `P0`
+critical priority = the danger tone; `P3` medium = neutral; dark story for the dark palette):
+
+| Case | Before | After |
+| --- | --- | --- |
+| Light P0 critical `background-color` | `oklch(0.967 0.003 264.542)` (gray-100, neutral) | `oklch(0.915417 0.0430753 27.326)` (error-100) |
+| Light P0 critical `color` | `oklch(0.551 0.027 264.364)` (gray-500, neutral) | `oklch(0.37512 0.139865 27.326)` (error-700) |
+| Light P3 neutral | `oklch(0.967 0.003 264.542)` / `oklch(0.551 0.027 264.364)` | unchanged |
+| Dark P0 critical `background-color` | `oklab(0.999994 0.0000455678 0.0000200868 / 0.1)` (white/10, same as neutral) | `oklab(0.577107 0.191166 0.0987778 / 0.15)` (error-500/15) |
+| Dark P0 critical `color` | `oklch(0.707 0.022 261.325)` (gray-400, same as neutral) | `oklch(0.703973 0.150639 27.326)` (error-400) |
+| Dark running pill `background-color` | neutral white/10 (tone dead) | `oklab(0.466031 0.0659164 -0.212933 / 0.15)` (primary-500/15) |
+| Dark neutral pill | `oklab(0.999994 … / 0.1)` / `oklch(0.707 0.022 261.325)` | unchanged |
+
+Fix: `priorityTone`, `sourceTone`, `pillTone`, `nodeTone` and `nodeIcon` are now complete class
+sets picked exclusively (`toneClass(...) || theme.base`); `routeChip` lost its colour utilities and
+`tl` its `before:bg-*`, with `routeTone`/`tlTone` carrying only the colour over those layout bases.
+The spec adds `expectToneExclusive` (the tone element must not carry any base colour utility the
+tone does not declare) over every exclusive pair, plus assertions that the composed bases carry no
+colour of the family their tones paint; a `todo` child task was added to the rich fixture so the
+neutral `graphNode`/`graphIcon` bases render and are provable. README gotcha updated.
 
 ### Live scenario (result)
 
@@ -352,9 +384,9 @@ tasks. No console errors on the walked stories.
 - Contract gate default: `check-harness-board-page-contract: row 82 assigned to this spec`,
   exit 0; `--contract`: `check-harness-board-page-contract: row 82 assigned to this spec,
   contract green`, exit 0.
-- Parent roadmap gate: `check-roadmap: 173 rows, 48 ported, 64 pending, 3 done, 21 in spec,
-  37 excluded`, exit 0 (the pending/in-spec split moved because sibling slices were assigned
-  rows meanwhile; this slice edited no roadmap line).
+- Parent roadmap gate: `check-roadmap: 173 rows, 48 ported, 62 pending, 3 done, 23 in spec,
+  37 excluded`, exit 0 (the pending/in-spec split keeps moving because sibling slices are being
+  assigned rows meanwhile; this slice edited no roadmap line).
 
 ### Flagged decisions (implementer)
 

@@ -7,7 +7,12 @@
  * no `color-mix` literal and no alias-variable fallback. Modifier slots (`chipAction`,
  * `stateError`, `cardBusy`, `cardSelected`, `avatarSm`, `pillRun`, `pillCost`, `actionPrimary`,
  * `actionGhost`) repeat the base classes they compose, so the template applies exactly one slot
- * per element (the card joins its busy and selected modifiers when both apply).
+ * per element (the card joins its busy and selected modifiers when both apply). A keyed tone
+ * never concatenates its colour over a base that already paints the same property: `priorityTone`,
+ * `sourceTone`, `pillTone`, `nodeTone` and `nodeIcon` entries are complete class sets that
+ * replace the neutral base, and `routeTone`/`tlTone` carry only the colour over a base stripped
+ * of that family (`routeChip` has no colour utilities and `tl` no `before:bg-*`). Equal
+ * specificity means the compiled Tailwind order decides otherwise, and the neutral base wins.
  */
 
 /**
@@ -62,12 +67,13 @@
  * @property {string} assignee - Assignee summary row surface.
  * @property {string} avatar - Drawer avatar (22 px) over the avatar base.
  * @property {string} assigneeName - Assignee label with ellipsis.
- * @property {string} routeChip - Route-kind chip base.
- * @property {string} graphNode - Subtask graph node button.
- * @property {string} graphIcon - Subtask graph node status glyph.
+ * @property {string} routeChip - Route-kind chip layout only; its colour comes from `routeTone`.
+ * @property {string} graphNode - Subtask graph node button, neutral state.
+ * @property {string} graphIcon - Subtask graph node status glyph, neutral state.
  * @property {string} graphTitle - Subtask graph node title with ellipsis.
  * @property {string} timeline - Activity timeline list with its rail.
- * @property {string} tl - One activity entry with its dot marker.
+ * @property {string} tl - One activity entry with its dot marker; the dot colour comes from
+ * `tlTone` (the base carries no `before:bg-*`).
  * @property {string} tlTime - Activity time in monospace.
  * @property {string} cost - Budget cost table surface.
  * @property {string} costRow - One cost row.
@@ -83,20 +89,20 @@
  * @property {string} action - Secondary action button base.
  * @property {string} actionPrimary - Brand primary action, repeating the action base.
  * @property {string} actionGhost - Transparent secondary action, repeating the action base.
- * @property {Readonly<Record<'high' | 'critical', string>>} priorityTone - Priority pill tone per
- * priority that has one; other priorities keep the base pill.
- * @property {Readonly<Record<'jira' | 'github', string>>} sourceTone - Source label tone for the
- * external sources; other sources keep the base label.
+ * @property {Readonly<Record<'high' | 'critical', string>>} priorityTone - Complete priority pill
+ * per priority that has one; other priorities keep the neutral `priority` base.
+ * @property {Readonly<Record<'jira' | 'github', string>>} sourceTone - Complete source label for
+ * the external sources; other sources keep the neutral `source` base.
  * @property {Readonly<Record<'success' | 'brand' | 'danger' | 'violet', string>>} pillTone -
- * Status pill tone per `statusTone` result; `neutral` keeps the base pill.
- * @property {Readonly<Record<'agent' | 'workflow' | 'chat', string>>} routeTone - Route-kind chip
- * tone per `routeKind` result.
- * @property {Readonly<Record<'done' | 'in_progress', string>>} nodeTone - Subtask graph node tone
- * per node status; other statuses keep the graph node base.
- * @property {Readonly<Record<'done' | 'in_progress', string>>} nodeIcon - Subtask graph glyph tone
- * per node status; other statuses keep the glyph base.
- * @property {Readonly<Record<'done' | 'run', string>>} tlTone - Activity dot tone per activity
- * entry tone.
+ * Complete status pill per `statusTone` result; `neutral` keeps the `pill` base.
+ * @property {Readonly<Record<'agent' | 'workflow' | 'chat', string>>} routeTone - Colour-only
+ * route-kind chip per `routeKind` result, composed over the colourless `routeChip` base.
+ * @property {Readonly<Record<'done' | 'in_progress', string>>} nodeTone - Complete subtask graph
+ * node per node status; other statuses keep the neutral `graphNode` base.
+ * @property {Readonly<Record<'done' | 'in_progress', string>>} nodeIcon - Complete subtask graph
+ * glyph per node status; other statuses keep the neutral `graphIcon` base.
+ * @property {Readonly<Record<'done' | 'run', string>>} tlTone - Colour-only activity dot per
+ * activity entry tone, composed over the `tl` base (which carries no `before:bg-*`).
  * @interface IHarnessBoardPageTheme
  * @memberOf module:harness-ui/board/harness-board-page/theme
  */
@@ -249,8 +255,7 @@ export const harnessBoardPageTheme = {
   avatar:
     'dcf-harness-board-page__avatar grid h-[22px] w-[22px] place-items-center rounded-[7px] bg-primary-600 text-[9px] font-bold text-white dark:bg-primary-500',
   assigneeName: 'dcf-harness-board-page__assignee-name truncate',
-  routeChip:
-    'dcf-harness-board-page__route-chip ms-auto rounded-full bg-gray-100 px-[7px] py-0.5 text-[10px] font-semibold text-gray-900 capitalize dark:bg-white/10 dark:text-white',
+  routeChip: 'dcf-harness-board-page__route-chip ms-auto rounded-full px-[7px] py-0.5 text-[10px] font-semibold capitalize',
   graphNode:
     'dcf-harness-board-page__graph-node flex w-full cursor-pointer items-center gap-2 rounded-lg border border-gray-200 bg-white px-[9px] py-[7px] text-start font-[inherit] text-[11.5px] text-gray-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 [&+&]:mt-1.5 dark:border-gray-700 dark:bg-white/[0.03] dark:text-white dark:focus-visible:outline-primary-400',
   graphIcon:
@@ -258,7 +263,7 @@ export const harnessBoardPageTheme = {
   graphTitle: 'dcf-harness-board-page__graph-title truncate',
   timeline:
     'dcf-harness-board-page__timeline m-0 ms-[5px] list-none border-s-2 border-gray-200 ps-3 dark:border-gray-700',
-  tl: "dcf-harness-board-page__tl relative pb-2.5 text-[11.5px] text-gray-500 before:absolute before:-start-[18px] before:top-1 before:h-[7px] before:w-[7px] before:rounded-full before:border-2 before:border-white before:bg-gray-400 before:content-[''] dark:text-gray-400 dark:before:border-gray-900 dark:before:bg-gray-500",
+  tl: "dcf-harness-board-page__tl relative pb-2.5 text-[11.5px] text-gray-500 before:absolute before:-start-[18px] before:top-1 before:h-[7px] before:w-[7px] before:rounded-full before:border-2 before:border-white before:content-[''] dark:text-gray-400 dark:before:border-gray-900",
   tlTime: 'font-mono font-semibold text-gray-900 dark:text-white',
   cost: 'dcf-harness-board-page__cost flex flex-col rounded-lg border border-gray-200 px-2.5 py-2 dark:border-gray-700',
   costRow:
@@ -284,19 +289,24 @@ export const harnessBoardPageTheme = {
   actionGhost:
     'dcf-harness-board-page__action min-h-8 cursor-pointer rounded-lg border border-gray-200 bg-transparent px-3 text-xs text-gray-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:text-white dark:focus-visible:outline-primary-400',
   priorityTone: {
-    high: 'bg-warning-100 text-warning-700 dark:bg-warning-500/15 dark:text-warning-400',
-    critical: 'bg-error-100 text-error-700 dark:bg-error-500/15 dark:text-error-400',
+    high: 'dcf-harness-board-page__priority inline-flex h-[18px] items-center rounded-full bg-warning-100 px-[7px] text-[10.5px] font-semibold text-warning-700 dark:bg-warning-500/15 dark:text-warning-400',
+    critical:
+      'dcf-harness-board-page__priority inline-flex h-[18px] items-center rounded-full bg-error-100 px-[7px] text-[10.5px] font-semibold text-error-700 dark:bg-error-500/15 dark:text-error-400',
   },
   sourceTone: {
-    jira: 'font-semibold text-gray-600 dark:text-gray-300',
-    github: 'font-semibold text-gray-600 dark:text-gray-300',
+    jira: 'dcf-harness-board-page__source text-[10.5px] font-semibold text-gray-600 dark:text-gray-300',
+    github:
+      'dcf-harness-board-page__source text-[10.5px] font-semibold text-gray-600 dark:text-gray-300',
   },
   pillTone: {
-    success: 'bg-success-100 text-success-700 dark:bg-success-500/15 dark:text-success-400',
-    brand: 'bg-primary-100 text-primary-700 dark:bg-primary-500/15 dark:text-primary-400',
-    danger: 'bg-error-100 text-error-700 dark:bg-error-500/15 dark:text-error-400',
+    success:
+      'dcf-harness-board-page__pill inline-flex h-[18px] items-center whitespace-nowrap rounded-full bg-success-100 px-[7px] text-[10px] font-semibold text-success-700 dark:bg-success-500/15 dark:text-success-400',
+    brand:
+      'dcf-harness-board-page__pill inline-flex h-[18px] items-center whitespace-nowrap rounded-full bg-primary-100 px-[7px] text-[10px] font-semibold text-primary-700 dark:bg-primary-500/15 dark:text-primary-400',
+    danger:
+      'dcf-harness-board-page__pill inline-flex h-[18px] items-center whitespace-nowrap rounded-full bg-error-100 px-[7px] text-[10px] font-semibold text-error-700 dark:bg-error-500/15 dark:text-error-400',
     violet:
-      'bg-secondary-light-100 text-secondary-light-700 dark:bg-secondary-light-500/15 dark:text-secondary-light-300',
+      'dcf-harness-board-page__pill inline-flex h-[18px] items-center whitespace-nowrap rounded-full bg-secondary-light-100 px-[7px] text-[10px] font-semibold text-secondary-light-700 dark:bg-secondary-light-500/15 dark:text-secondary-light-300',
   },
   routeTone: {
     agent:
@@ -306,12 +316,14 @@ export const harnessBoardPageTheme = {
       'bg-secondary-light-100 text-secondary-light-700 dark:bg-secondary-light-500/15 dark:text-secondary-light-300',
   },
   nodeTone: {
-    done: 'border-success-400 dark:border-success-600',
-    in_progress: 'border-primary-500 bg-primary-50 dark:border-primary-400 dark:bg-primary-500/10',
+    done: 'dcf-harness-board-page__graph-node flex w-full cursor-pointer items-center gap-2 rounded-lg border border-success-400 bg-white px-[9px] py-[7px] text-start font-[inherit] text-[11.5px] text-gray-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 [&+&]:mt-1.5 dark:border-success-600 dark:bg-white/[0.03] dark:text-white dark:focus-visible:outline-primary-400',
+    in_progress:
+      'dcf-harness-board-page__graph-node flex w-full cursor-pointer items-center gap-2 rounded-lg border border-primary-500 bg-primary-50 px-[9px] py-[7px] text-start font-[inherit] text-[11.5px] text-gray-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 [&+&]:mt-1.5 dark:border-primary-400 dark:bg-primary-500/10 dark:text-white dark:focus-visible:outline-primary-400',
   },
   nodeIcon: {
-    done: 'bg-success-100 text-success-700 dark:bg-success-500/15 dark:text-success-400',
-    in_progress: 'bg-primary-100 text-primary-700 dark:bg-primary-500/15 dark:text-primary-400',
+    done: 'dcf-harness-board-page__graph-icon inline-grid h-[18px] w-[18px] place-items-center rounded-full bg-success-100 text-[9px] text-success-700 dark:bg-success-500/15 dark:text-success-400',
+    in_progress:
+      'dcf-harness-board-page__graph-icon inline-grid h-[18px] w-[18px] place-items-center rounded-full bg-primary-100 text-[9px] text-primary-700 dark:bg-primary-500/15 dark:text-primary-400',
   },
   tlTone: {
     done: 'before:bg-success-500 dark:before:bg-success-400',

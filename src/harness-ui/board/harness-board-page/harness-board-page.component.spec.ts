@@ -43,6 +43,34 @@ function expectSlotRendered(fixture: ComponentFixture<HarnessBoardPage>, classes
   expect(rendered, `theme slot classes: ${classes}`).toBeTruthy();
 }
 
+/** Palette colour tokens of a class string, any variant chain included. */
+function colourTokens(classes: string): string[] {
+  return classes
+    .split(/\s+/)
+    .filter((token) => /(?:^|:)(?:bg|text|border|ring)-(?:gray|white|black|primary|success|warning|error|secondary)/.test(token));
+}
+
+/**
+ * Asserts a keyed tone replaces the neutral base instead of stacking over it: the element must
+ * not carry any base colour utility the tone does not declare itself. Equal specificity means
+ * the compiled Tailwind order would otherwise decide, and the neutral base wins.
+ */
+function expectToneExclusive(
+  fixture: ComponentFixture<HarnessBoardPage>,
+  tone: string,
+  base: string
+): void {
+  const toneTokens = tone.split(/\s+/).filter(Boolean);
+  const element = Array.from(harnessRoot(fixture).querySelectorAll<HTMLElement>('*')).find((candidate) =>
+    toneTokens.every((token) => candidate.classList.contains(token))
+  );
+  expect(element, `tone element: ${tone}`).toBeTruthy();
+  const inherited = colourTokens(base).filter((token) => !toneTokens.includes(token));
+  for (const token of inherited) {
+    expect(element!.classList.contains(token), `tone carries the base colour '${token}'`).toBe(false);
+  }
+}
+
 const COST_ROWS: HarnessCostRow[] = [
   {
     provider: 'mock',
@@ -82,10 +110,11 @@ function richBoardView(): BoardView {
     status: 'in_progress',
     parentId: 'task-run',
   });
+  const childTodo = taskView({ id: 'task-child-todo', title: 'Child todo', status: 'todo', parentId: 'task-run' });
   return boardView(
     [
       boardColumn('done', ['done'], [done, childDone]),
-      boardColumn('in_progress', ['in_progress'], [run, childRun]),
+      boardColumn('in_progress', ['in_progress'], [run, childRun, childTodo]),
       boardColumn('blocked', ['blocked'], [taskView({ id: 'task-blocked', title: 'Blocked task', status: 'blocked' })]),
       boardColumn('in_review', ['in_review'], [taskView({ id: 'task-review', title: 'Review task', status: 'in_review' })]),
       boardColumn('todo', ['todo'], [taskView({ id: 'task-todo', title: 'Todo task', status: 'todo' })]),
@@ -832,6 +861,25 @@ describe('HarnessBoardPage', () => {
     expectSlotRendered(rich, theme.nodeIcon.in_progress);
     expectSlotRendered(rich, theme.tlTone.done);
     expectSlotRendered(rich, theme.tlTone.run);
+
+    // A tone must replace the neutral base colours, never stack over them: equal specificity
+    // leaves the winner to the compiled Tailwind order and the neutral base wins (B1).
+    expectToneExclusive(rich, theme.priorityTone.high, theme.priority);
+    expectToneExclusive(rich, theme.priorityTone.critical, theme.priority);
+    expectToneExclusive(rich, theme.sourceTone.jira, theme.source);
+    expectToneExclusive(rich, theme.sourceTone.github, theme.source);
+    expectToneExclusive(rich, theme.pillTone.success, theme.pill);
+    expectToneExclusive(rich, theme.pillTone.brand, theme.pill);
+    expectToneExclusive(rich, theme.pillTone.danger, theme.pill);
+    expectToneExclusive(rich, theme.pillTone.violet, theme.pill);
+    expectToneExclusive(rich, theme.nodeTone.done, theme.graphNode);
+    expectToneExclusive(rich, theme.nodeTone.in_progress, theme.graphNode);
+    expectToneExclusive(rich, theme.nodeIcon.done, theme.graphIcon);
+    expectToneExclusive(rich, theme.nodeIcon.in_progress, theme.graphIcon);
+
+    // The composed bases are stripped of the family their tones paint.
+    expect(colourTokens(theme.routeChip)).toEqual([]);
+    expect(theme.tl.split(/\s+/).filter((token) => token.includes('before:bg-'))).toEqual([]);
 
     const workflowTask = taskView({ id: 'task-wf', title: 'Workflow task', status: 'todo', workflowId: 'wf-1' });
     api.board.mockReturnValue(of(boardView([boardColumn('todo', ['todo'], [workflowTask])])));

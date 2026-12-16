@@ -117,6 +117,12 @@ selectors of the story plays and the demo page spec.
 - **Do not rename the `on*` handlers.** `onAgentPick`, `onWorkflowPick`, `onMoved` and
   `onMoveRejected` are the upstream contract names, even though new methods use the
   `handle*` prefix.
+- **Tone slots never stack over a neutral base colour (do not regress).** `priorityTone`,
+  `sourceTone`, `pillTone`, `nodeTone` and `nodeIcon` entries are complete class sets and the
+  template picks one (`tone || base`); `routeTone`/`tlTone` carry only the colour over a base
+  stripped of that family. Concatenating a tone over a base that paints the same property leaves
+  the winner to the compiled Tailwind order and the neutral base wins in both palettes (B1 review
+  finding, 2026-12-16). The spec asserts the exclusivity through `expectToneExclusive`.
 - **Palette only.** No off-palette hex and no `color-mix` literal; every colour class
   carries its `dark:` counterpart in `theme.ts`.
 

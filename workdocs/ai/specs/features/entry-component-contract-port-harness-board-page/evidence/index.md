@@ -120,6 +120,6 @@ typecheck gates passed; the contract gate was still red in `--contract` mode for
   `... --contract` -> `check-harness-board-page-contract: row 82 assigned to this spec, contract
   green`, exit 0.
 - Parent roadmap gate: `node workdocs/ai/specs/features/entry-component-contract-port-program/check-roadmap.mjs`
-  -> `check-roadmap: 173 rows, 48 ported, 64 pending, 3 done, 21 in spec, 37 excluded`, exit 0
+  -> `check-roadmap: 173 rows, 48 ported, 62 pending, 3 done, 23 in spec, 37 excluded`, exit 0
   (pending/in-spec counts moved from the planner baseline because sibling slices were assigned
   rows in the shared roadmap meanwhile; this slice edited no roadmap line).
