@@ -26,7 +26,7 @@ Proof: run contract | check-harness-provider-manager-contract: row 4 assigned to
 **C2** - The class renders through `templateUrl`/`styleUrl` with no inline `template:` or `styles:` property and the `.scss` holds only the host display rule (AC 2)
 Proof: run contract | check-harness-provider-manager-contract: row 4 assigned to this spec, contract green
 
-**C3** - The selector, the ten inputs with their defaults, the seven outputs, OnPush, `ngOnInit`, the public signals/methods and the unique per-instance DOM ids are unchanged; the spec drives each input and the DOM (AC 3)
+**C3** - The selector, the ten inputs with their defaults, the seven outputs, the current change detection strategy (`OnPush` already present and kept; not added by this port), `ngOnInit`, the public signals/methods and the unique per-instance DOM ids are unchanged; the spec drives each input and the DOM (AC 3)
 Proof: run unit | ✓ for-angular-app src/harness-ui/providers/harness-provider-manager.component.spec.ts
 Proof: run contract | check-harness-provider-manager-contract: row 4 assigned to this spec, contract green
 

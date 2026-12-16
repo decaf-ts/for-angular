@@ -121,7 +121,9 @@ The component reaches the contract layout and styling source without changing it
    inputs `records`, `defaultSelection`, `testResults`, `busyId`, `removal`, `submitError`,
    `requireCredential`, `successMessage`, `autoOpen` and `initialDraft` with their current
    defaults, the outputs `create`, `update`, `removeRequest`, `removeConfirm`, `removeCancel`,
-   `test` and `defaultSet` with their payload types, `OnPush`, the `ngOnInit` auto-open behavior,
+   `test` and `defaultSet` with their payload types, the component's current change detection
+   strategy (`OnPush` is already declared and is kept; this existing-component port never adds one),
+   the `ngOnInit` auto-open behavior,
    and the public signals and methods the template and consumers use; the generated per-instance
    DOM ids (`headingId`, `removalTitleId`, `fieldId`, `fieldHintId`, `defaultModelId`) SHALL stay
    unique.

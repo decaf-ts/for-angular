@@ -7,6 +7,8 @@
  * and status vocabulary, and re-audits every `ported` row against the filesystem. `excluded` rows
  * are a first-class status: they are only valid for the graph editor (`src/diagrams/components/graph/`,
  * out of the port program by owner decision 2026-12-16) and are counted separately in the totals.
+ * `ChangeDetectionStrategy.OnPush` is NOT audited: the port contract does not require it on existing
+ * components (POLICY.md, 2026-12-16).
  * `--contract` validates that the two components assigned to this spec satisfy the component
  * contract; it is expected to fail before the implementation and to pass at the reviewed HEAD.
  */
@@ -135,7 +137,6 @@ function checkPorted(row) {
     fail(`ported row ${row.idx} (${row.tag}) story has no dark-mode entry`);
   const text = ownText(row);
   if (!text.includes('@Dynamic')) fail(`ported row ${row.idx} (${row.tag}) lacks @Dynamic()`);
-  if (!text.includes('OnPush')) fail(`ported row ${row.idx} (${row.tag}) lacks OnPush`);
   if (!text.includes('implements IDecafComponent') && !/extends Dcf\w*Directive/.test(text))
     fail(`ported row ${row.idx} (${row.tag}) lacks IDecafComponent/base`);
   if (/from\s+['"](?:\.\.\/)+lib\//.test(text) || /from\s+['"]src\/lib\//.test(text))
@@ -177,7 +178,6 @@ function checkChosenContract() {
     if (/template\s*:\s*`/.test(text) || /styles\s*:\s*\[/.test(text))
       fail(`contract: ${chosen.tag} keeps an inline template or styles`);
     if (!text.includes('@Dynamic')) fail(`contract: ${chosen.tag} lacks @Dynamic()`);
-    if (!text.includes('OnPush')) fail(`contract: ${chosen.tag} lacks OnPush`);
     if (!text.includes('implements IDecafComponent') && !/extends Dcf\w*Directive/.test(text))
       fail(`contract: ${chosen.tag} lacks IDecafComponent/base`);
     if (/from\s+['"](?:\.\.\/)+lib\//.test(text) || /from\s+['"]src\/lib\//.test(text))

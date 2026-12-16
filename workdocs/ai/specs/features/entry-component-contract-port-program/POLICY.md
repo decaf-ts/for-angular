@@ -35,6 +35,10 @@ editor is out of the port program (owner decision, verbatim: "nao pow, nao inclu
 (`workdocs/ai/project/technical-docs/design-specification/08-graph-design.md` and the graph skills);
 no port spec or contract rewrite applies to it.
 
+## Change detection strategy (2026-12-16)
+
+A ported existing component that lacks `ChangeDetectionStrategy.OnPush` stays without it; the port does not require adding it.
+
 ## Scope
 
 Rows 1-3 (`HarnessFilePreviewComponent`, `HarnessRewindConfirmComponent`,
