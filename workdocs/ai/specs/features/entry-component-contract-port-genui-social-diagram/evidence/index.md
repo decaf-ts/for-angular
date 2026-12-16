@@ -139,7 +139,7 @@ from the committed tree.
 
 | # | Gate | Command | Result at delivery |
 | --- | --- | --- | --- |
-| 1 | Scoped lib unit | `npm run test:fast -- --include='**/genui-social-post*.spec.ts' --include='**/genui-diagram*.spec.ts' --include='**/genui-palette.spec.ts'` | 5 files, 43 tests passed (3.16 s) with the round-2 fix: social post 13, diagram 8, social story 3, diagram story 3, palette 16 (the shared palette spec carries four concurrent sibling component rows in the working tree) |
+| 1 | Scoped lib unit | `npm run test:fast -- --include='**/genui-social-post*.spec.ts' --include='**/genui-diagram*.spec.ts' --include='**/genui-palette.spec.ts'` | 5 files, 44 tests passed (3.08 s) at `941d464`: social post 13, diagram 8, social story 3, diagram story 3, palette 17 (the shared palette spec keeps gaining concurrent sibling component rows in the working tree) |
 | 2 | Lint | `rtk proxy npm run lint` | `All files pass linting.`, exit 0 |
 | 3 | Spec typecheck | `npx tsc -p tsconfig.spec.json --noEmit` | `TypeScript: No errors found`, `spec types exit 0` |
 | 4 | Lib typecheck | `npx tsc -p tsconfig.lib.json --noEmit --sourceMap` | `TypeScript: No errors found`, `lib types exit 0` |
