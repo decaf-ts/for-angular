@@ -1,0 +1,33 @@
+@use "../genui-palette";
+
+@include genui-palette.dark-palette;
+
+.genui-visual {
+  display: block;
+  margin: 0;
+}
+
+.genui-visual__title {
+  margin: 0 0 0.5rem;
+  font-weight: 600;
+}
+
+.genui-visual__frame {
+  display: block;
+  width: 100%;
+  min-height: 120px;
+  border: 0;
+  background: transparent;
+  color-scheme: light dark;
+}
+
+.genui-visual__error,
+.genui-visual__invalid {
+  margin: 0.5rem 0 0;
+  color: var(--dsl-g-muted, var(--decaf-muted-color, inherit));
+  font-size: 0.875rem;
+}
+
+.genui-visual__error {
+  color: var(--dsl-g-danger, var(--dcf-color-danger, currentColor));
+}

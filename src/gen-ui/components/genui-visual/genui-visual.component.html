@@ -1,0 +1,30 @@
+@if (renderable()) {
+  <figure [class]="elementClass()">
+    @if (title(); as heading) {
+      <figcaption [class]="theme.title">{{ heading }}</figcaption>
+    }
+    <iframe
+      #frame
+      [class]="theme.frame"
+      sandbox="allow-scripts"
+      referrerpolicy="no-referrer"
+      [title]="frameTitle()"
+      [srcdoc]="document()"
+      [style.height.px]="height()"
+      (load)="sendTheme()"
+    ></iframe>
+    @if (error(); as message) {
+      <p
+        [class]="theme.error"
+        role="alert"
+        >{{ t('visual.error', { message }) }}</p
+      >
+    }
+  </figure>
+} @else {
+  <p
+    [class]="theme.invalid"
+    role="alert"
+    >{{ t('visual.invalid', { max: limit }) }}</p
+  >
+}
