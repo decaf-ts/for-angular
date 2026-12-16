@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { fn } from 'storybook/test';
-import { DcfDswComposerShellComponent } from '@decaf-ts/for-angular/agent';
+import { DcfDswComposerShellComponent, DswComposerSlotDirective } from '@decaf-ts/for-angular/agent';
 import { DcfThemeToggleButtonComponent } from '../../lib/components/utils/theme-toggle/theme-toggle-button.component';
 import { darkModeTemplate } from '../utils/dark-mode';
 import { getStoryMeta } from '../utils/story-meta';
@@ -17,7 +17,7 @@ import { getStoryMeta } from '../utils/story-meta';
 const meta: Meta<DcfDswComposerShellComponent> = {
   title: 'Components/Agent/DSW Composer Shell',
   component: DcfDswComposerShellComponent,
-  ...getStoryMeta([DcfThemeToggleButtonComponent], [], {
+  ...getStoryMeta([DcfThemeToggleButtonComponent, DswComposerSlotDirective], [], {
     argTypes: {
       value: { control: 'text' },
       running: { control: 'boolean' },

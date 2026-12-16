@@ -125,3 +125,4 @@ export * from './components/dsw-session-header/dsw-session-header.component';
 export * from './components/dsw-session-header/theme';
 export * from './components/dsw-composer-shell/dsw-composer-shell.component';
 export * from './components/dsw-composer-shell/theme';
+export * from './components/dsw-composer-shell/dsw-composer-slot.directive';

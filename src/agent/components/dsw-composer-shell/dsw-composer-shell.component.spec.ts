@@ -6,6 +6,7 @@ import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 
 import { DcfChatComposerComponent } from '../chat-composer/chat-composer.component';
 import { DcfDswComposerShellComponent } from './dsw-composer-shell.component';
+import { DswComposerSlotDirective } from './dsw-composer-slot.directive';
 
 const TRANSLATIONS: Record<string, string> = {
   'agent.dsw.composer.notice': 'Aviso do harness',
@@ -14,7 +15,7 @@ const TRANSLATIONS: Record<string, string> = {
 
 @Component({
   standalone: true,
-  imports: [DcfDswComposerShellComponent],
+  imports: [DcfDswComposerShellComponent, DswComposerSlotDirective],
   template: `
     <ngx-decaf-dsw-composer-shell>
       <span dswComposerAccessory>Accessory slot</span>

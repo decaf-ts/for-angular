@@ -13,6 +13,7 @@ import { model, Model, type ModelArg } from '@decaf-ts/decorator-validation';
 import { uielement, uimodel } from '@decaf-ts/ui-decorators';
 import { TranslateService } from '@ngx-translate/core';
 import { DcfDswComposerShellComponent } from '../../../../agent/components/dsw-composer-shell/dsw-composer-shell.component';
+import { DswComposerSlotDirective } from '../../../../agent/components/dsw-composer-shell/dsw-composer-slot.directive';
 import { DcfDswSessionHeaderComponent } from '../../../../agent/components/dsw-session-header/dsw-session-header.component';
 import type { DswSessionStatus } from '../../../../agent/components/dsw-session-header/dsw-session-header.component';
 import { DcfDswSettingsDrawerComponent } from '../../../../agent/components/dsw-settings-drawer/dsw-settings-drawer.component';
@@ -82,6 +83,7 @@ const STATUS_OPTIONS: readonly { value: DswSessionStatus; labelKey: string }[] =
     DcfDswSidebarComponent,
     DcfDswSessionHeaderComponent,
     DcfDswComposerShellComponent,
+    DswComposerSlotDirective,
     DcfDswSettingsDrawerComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,

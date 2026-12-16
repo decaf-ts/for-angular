@@ -1,7 +1,7 @@
 import {
   Component,
   computed,
-  contentChild,
+  contentChildren,
   input,
   output,
   ChangeDetectionStrategy,
@@ -17,6 +17,7 @@ import { dswComposerShellTheme } from './theme';
 import type { IDswComposerShellTheme } from './theme';
 import { AgentTranslateFallbackPipe } from '../../i18n/agent-translate-fallback.pipe';
 import { DcfChatComposerComponent } from '../chat-composer/chat-composer.component';
+import { DswComposerSlotDirective } from './dsw-composer-slot.directive';
 
 @Dynamic()
 @Component({
@@ -73,10 +74,26 @@ export class DcfDswComposerShellComponent implements IDecafComponent {
   readonly slashQuery = output<string | null>();
   readonly permissionsOpen = output<void>();
 
-  readonly accessory = contentChild('[dswComposerAccessory]');
-  readonly dock = contentChild('[dswComposerDock]');
-  readonly tools = contentChild('[dswComposerTools]');
-  readonly footer = contentChild('[dswComposerFooter]');
+  /** Marker-directive hosts projected into this shell, resolved before `<ng-content>` renders. */
+  private readonly slotElements = contentChildren(DswComposerSlotDirective, { read: ElementRef<HTMLElement> });
+
+  /**
+   * Returns the projected slot host carrying the given marker attribute.
+   * @param attribute Marker attribute name, e.g. `dswComposerDock`.
+   * @returns The matching slot host, or `undefined` when the marker is not projected.
+   */
+  private findSlot(attribute: string): ElementRef<HTMLElement> | undefined {
+    return this.slotElements().find((slot) => slot.nativeElement.hasAttribute(attribute));
+  }
+
+  /** Projected accessory slot host, if any. */
+  readonly accessory = computed(() => this.findSlot('dswComposerAccessory'));
+  /** Projected dock slot host, if any. */
+  readonly dock = computed(() => this.findSlot('dswComposerDock'));
+  /** Projected tools slot host, if any. */
+  readonly tools = computed(() => this.findSlot('dswComposerTools'));
+  /** Projected footer slot host, if any. */
+  readonly footer = computed(() => this.findSlot('dswComposerFooter'));
 
   readonly hasAccessory = computed(() => this.accessory() !== undefined);
   readonly hasDock = computed(() => this.dock() !== undefined);
