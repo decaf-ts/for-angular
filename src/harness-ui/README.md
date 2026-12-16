@@ -21,6 +21,7 @@ contract. `HarnessMemorySkillsComponent` (`memory/harness-memory-skills/`),
 `HarnessScopedCredentialsComponent` (`projects/harness-scoped-credentials/`) and
 `HarnessScopedIntegrationsComponent` (`projects/harness-scoped-integrations/`) follow the same
 contract as well.
+`HarnessWorkspacePickerComponent` (`projects/harness-workspace-picker/`) follows the same contract.
 The remaining screens keep **inline component styles** (deliberate, upstream
 parity — upstream styling is not ported beyond the shared `_tokens.scss`) until their own
 specs convert them.
