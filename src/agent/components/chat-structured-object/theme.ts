@@ -47,8 +47,8 @@ export const chatStructuredObjectTheme = {
   raw: 'dcf-chat-structured-object__raw block p-2',
   rows: 'dcf-chat-structured-object__rows m-0 max-h-96 list-none overflow-auto py-1',
   row: 'dcf-chat-structured-object__row flex items-baseline gap-2 px-3 py-1 text-xs leading-5',
-  key: 'dcf-chat-structured-object__key min-w-24 flex-none overflow-wrap-anywhere font-mono text-neutral-500 dark:text-neutral-400',
-  value: 'dcf-chat-structured-object__value min-w-0 flex-1 overflow-wrap-anywhere font-mono',
+  key: 'dcf-chat-structured-object__key min-w-24 flex-none wrap-anywhere font-mono text-neutral-500 dark:text-neutral-400',
+  value: 'dcf-chat-structured-object__value min-w-0 flex-1 wrap-anywhere font-mono',
   waiting: 'dcf-chat-structured-object__waiting m-0 px-3 py-2 text-xs italic text-neutral-500 dark:text-neutral-400',
   history: 'dcf-chat-structured-object__history border-t border-neutral-200 px-3 py-2 dark:border-neutral-700',
   historyTitle:

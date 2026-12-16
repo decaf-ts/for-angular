@@ -245,7 +245,7 @@ export const cronBuilderTheme = {
     'cursor-pointer select-none text-sm font-medium text-gray-500 hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400',
   everyToggleActive: 'cursor-pointer select-none text-sm font-medium text-primary-600 dark:text-primary-400',
   presetInput:
-    'w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:border-primary-500 focus:ring-focus-ring focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200',
+    'w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:border-primary-500 focus:ring-primary focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200',
   stepper: 'flex flex-col justify-center gap-0.5',
   stepperButton:
     'flex h-4 w-6 cursor-pointer items-center justify-center rounded text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/[0.06] dark:hover:text-gray-200',
@@ -253,7 +253,7 @@ export const cronBuilderTheme = {
   fieldsGrid: 'grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5',
   fieldLabel: 'text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400',
   fieldInput:
-    'w-full rounded-lg border border-gray-300 bg-white px-3 py-2 font-mono text-sm text-gray-800 focus:border-primary-500 focus:ring-focus-ring focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200',
+    'w-full rounded-lg border border-gray-300 bg-white px-3 py-2 font-mono text-sm text-gray-800 focus:border-primary-500 focus:ring-primary focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200',
   resultBlock:
     'flex flex-col gap-2 rounded-lg border border-gray-200 bg-gray-50 p-3 dark:border-gray-700 dark:bg-white/[0.03]',
   expressionRow: 'flex items-center justify-between gap-3',

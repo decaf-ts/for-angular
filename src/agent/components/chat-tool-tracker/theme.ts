@@ -72,6 +72,6 @@ export const chatToolTrackerTheme = {
     pending:
       'dcf-chat-tool-tracker__step--pending border border-gray-300 bg-white text-gray-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-400',
     cancelled:
-      'dcf-chat-tool-tracker__step--cancelled border border-danger-500 bg-danger-50 text-danger-shade dark:bg-danger-500/[0.12] dark:text-danger-tint',
+      'dcf-chat-tool-tracker__step--cancelled border border-error-500 bg-error-50 text-danger-shade dark:bg-error-500/[0.12] dark:text-danger-tint',
   },
 } as const satisfies IChatToolTrackerTheme;

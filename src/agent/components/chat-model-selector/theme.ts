@@ -31,7 +31,7 @@ export const chatModelSelectorTheme = {
   current: 'chat-model-selector__current max-w-40 truncate whitespace-nowrap text-gray-700 dark:text-gray-100',
   placeholder: 'chat-model-selector__placeholder max-w-40 truncate whitespace-nowrap text-gray-500 dark:text-gray-400',
   panel:
-    'chat-model-selector__panel absolute bottom-full left-0 z-40 mb-1 flex w-72 flex-col gap-2 rounded-xl border border-gray-200 bg-white p-2 shadow-theme-lg dark:border-gray-700 dark:bg-gray-800 dark:shadow-none',
+    'chat-model-selector__panel absolute bottom-full left-0 z-40 mb-1 flex w-72 flex-col gap-2 rounded-xl border border-gray-200 bg-white p-2 shadow-lg dark:border-gray-700 dark:bg-gray-800 dark:shadow-none',
   header: 'chat-model-selector__header flex items-center border-b border-gray-200 pb-1 dark:border-gray-700',
   back: 'chat-model-selector__back inline-flex min-h-8 items-center gap-2 rounded-md px-2 text-xs font-semibold text-gray-700 outline-none hover:bg-gray-100 focus-visible:ring-3 focus-visible:ring-primary-500/20 dark:text-gray-100 dark:hover:bg-gray-700 dark:focus-visible:ring-primary-400/30 forced-colors:forced-color-adjust-auto',
   backIcon: 'chat-model-selector__back-icon inline-flex h-4 w-5 shrink-0 items-center justify-center',
