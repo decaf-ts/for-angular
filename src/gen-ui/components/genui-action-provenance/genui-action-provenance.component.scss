@@ -15,27 +15,27 @@
   padding: 0.3rem 0.55rem;
   font-size: 0.78rem;
   border-radius: 8px;
-  background: var(--decaf-surface-alt, #f4f6fb);
-  color: var(--decaf-muted-color, #4b5563);
+  background: var(--dsl-g-surface-alt, var(--dsw-alias-surface-alt, var(--decaf-surface-alt, #fff)));
+  color: var(--dsl-g-muted, var(--dsw-alias-muted, var(--decaf-muted-color, inherit)));
 }
 
 .genui-provenance__dot {
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 50%;
-  background: #9ca3af;
+  background: var(--dsl-g-muted, var(--dsw-alias-muted, var(--decaf-muted-color, currentColor)));
 }
 
 .genui-provenance[data-status="sent"] .genui-provenance__dot {
-  background: #16a34a;
+  background: var(--dsl-g-success, var(--dsw-alias-success, var(--dcf-color-success, currentColor)));
 }
 
 .genui-provenance[data-status="failed"] .genui-provenance__dot {
-  background: #dc2626;
+  background: var(--dsl-g-danger, var(--dsw-alias-danger, var(--dcf-color-danger, currentColor)));
 }
 
 .genui-provenance[data-status="pending"] .genui-provenance__dot {
-  background: #d97706;
+  background: var(--dsl-g-warning, var(--dsw-alias-warning, var(--dcf-color-warning, currentColor)));
 }
 
 .genui-provenance__name {
@@ -59,7 +59,7 @@
   max-height: 10rem;
   overflow: auto;
   font-size: 0.75rem;
-  background: var(--decaf-surface-color, #fff);
+  background: var(--dsl-g-surface, var(--dsw-alias-surface, var(--decaf-surface-color, #fff)));
   border-radius: 6px;
   padding: 0.4rem;
 }
