@@ -191,6 +191,15 @@ colors through the palette token chain (`--dsl-g-*` → `--dsw-alias-*` → `--d
 surface and its folder `theme.ts`; it stays offline-only, projecting coordinates into
 a fixed SVG view box.
 
+The `mermaid` kind is rendered by `GenuiMermaidComponent` (`components/genui-mermaid/`),
+exported from the entry point with `@Dynamic()`, the `IDecafComponent` surface, its folder
+`theme.ts` and its own story set under `src/stories/gen-ui/`. It loads the `mermaid` engine
+lazily and keeps `securityLevel: "strict"`, the diagram-kind allowlist and the trusted-`<svg`
+root check. The `plot` kind is rendered by `GenuiPlotComponent` (`components/genui-plot/`),
+also exported with `@Dynamic()`, the `IDecafComponent` surface and its folder `theme.ts`; it
+samples expressions offline with no engine and paints its series through the palette token
+chain.
+
 ## i18n
 
 Renderer chrome ships English and Portuguese dictionaries in
