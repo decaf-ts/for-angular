@@ -129,3 +129,30 @@ accessible names/table references, load failures, palette changes, contrast and 
 - Keep palette updates, high-contrast axis colors, reduced-motion behavior and chart disposal.
 - Keep the converted chart specs included in the app test target.
 - Keep the canvas layout above: `chart-options.spec.ts` asserts the title, legend and grid offsets with and without a title and the `nameLocation` of every named axis.
+
+## Preset option layer (`echarts-presets.ts`, `echarts-sanitize.ts`, `echarts-theme.ts`, `echarts-runtime.ts`)
+
+The modules here also own the preset-based option layer the GenUI chart node consumes; the
+`@decaf-ts/for-angular/gen-ui` entry imports it from `@decaf-ts/for-angular/charts` instead of
+keeping its own ECharts bootstrap, presets, sanitizer, theme chains and runtime typing.
+
+| Export | Contract |
+| --- | --- |
+| `ECHART_PRESET_NAMES`, `EChartPreset`, `isEChartPreset` | The fourteen preset names: `bar` (default), `line`, `area`, `bigline`, `pie`, `scatter`, `funnel`, `gauge`, `radar`, `sankey`, `graph`, `heatmap`, `treemap`, `wordCloud`. |
+| `EChartPresetInput`, `buildEChartPresetOption` | Expands `{ preset, data, series, links, option }` into an ECharts option. A raw `option` wins over the preset and reaches the engine sanitized; an unknown or missing preset falls back to the `bar` shape. |
+| `sanitizeEChartOption` | Allowlist sanitizer for raw options: drops `on*`/`graphic`/`html`/`renderer` keys and `url()`/`javascript:`/`data:` payloads, caps depth (`maxDepth = 10`) and arrays (`maxArray = 500`), and forces `tooltip.renderMode: 'richText'`. |
+| `ECHART_COLOR_CHAINS`, `EChartThemeColors`, `resolveEChartThemeColors` | Resolves the primary, secondary and border colors through computed-style token chains that end in `--dcf-color-*`, falling back to the `var(...)` expression without a view (SSR). |
+| `buildEChartThemeDefaults`, `withEChartThemeDefaults` | Theme defaults for the keys the option already carries; authored values always win, and `patchOnly` returns only the missing keys for an appearance-only replay. |
+| `EChartsApi`, `EChartsInstance`, `resolveEChartRuntime` | Types the `init`/`setOption`/`resize`/`dispose` slice of a lazily loaded engine and resolves it once per source function, rejecting with `EChartRuntimeError` when the value has no `init`. |
+
+The twelve presets that predate this layer (`bar`, `line`, `area`, `bigline`, `pie`, `scatter`,
+`funnel`, `gauge`, `radar`, `sankey`, `graph`, `treemap`) keep their option graph unchanged and
+are compared against the previous builder by `echarts-presets.spec.ts`. `heatmap` emits category
+`xAxis`/`yAxis`, a `visualMap` and `[xIndex, 0, value]` data; `wordCloud` emits one axis-less
+`type: 'wordCloud'` series with `{ name, value }` data (BUG-16-12-2026-02). The `wordCloud` series
+needs the `echarts-wordcloud` extension registered by the consumer; without it ECharts logs
+`Unknown series wordCloud` and draws nothing, but the option no longer throws on cartesian axes.
+
+The specs are `echarts-presets.spec.ts`, `echarts-sanitize.spec.ts`, `echarts-theme.spec.ts` and
+`echarts-runtime.spec.ts`; the presets spec renders the corrected heatmap through the real ECharts
+SSR renderer and reproduces the old `xAxis "0" not found` failure against the previous shape.

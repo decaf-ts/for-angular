@@ -261,6 +261,18 @@ const north: VirtualDatasetQuery = {
 `toChartRows`, `toChartDatasetSource` and `buildChartOption` are exported for
 hosts that need the same composition or option mapping outside the components.
 
+### Preset option layer (consumed by the GenUI chart node)
+
+`buildEChartPresetOption` expands a named preset — `bar` (default), `line`, `area`, `bigline`,
+`pie`, `scatter`, `funnel`, `gauge`, `radar`, `sankey`, `graph`, `heatmap`, `treemap`,
+`wordCloud` — or a raw `option` into an ECharts option. `ECHART_PRESET_NAMES`, `EChartPreset`
+and `isEChartPreset` expose the names; `sanitizeEChartOption` cleans raw options;
+`ECHART_COLOR_CHAINS`, `EChartThemeColors`, `resolveEChartThemeColors`,
+`buildEChartThemeDefaults` and `withEChartThemeDefaults` resolve the app palette and merge it
+under authored values; `EChartsApi`, `EChartsInstance` and `resolveEChartRuntime` type and
+resolve a lazily loaded engine. The `@decaf-ts/for-angular/gen-ui` entry imports this layer from
+`@decaf-ts/for-angular/charts`; see [`components/echarts/README.md`](components/echarts/README.md).
+
 
 ## Chart lifecycle and accessibility
 

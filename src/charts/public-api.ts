@@ -46,6 +46,32 @@ export type {
   ApexRadialChartConfig,
 } from './components/apex/apex-config';
 
+export {
+  ECHART_PRESET_NAMES,
+  buildEChartPresetOption,
+  isEChartPreset,
+} from './components/echarts/echarts-presets';
+export type {
+  EChartPreset,
+  EChartPresetDatum,
+  EChartPresetInput,
+  EChartPresetLink,
+  EChartPresetSeries,
+} from './components/echarts/echarts-presets';
+
+export { sanitizeEChartOption } from './components/echarts/echarts-sanitize';
+
+export {
+  ECHART_COLOR_CHAINS,
+  buildEChartThemeDefaults,
+  resolveEChartThemeColors,
+  withEChartThemeDefaults,
+} from './components/echarts/echarts-theme';
+export type { EChartStyleReader, EChartThemeColors } from './components/echarts/echarts-theme';
+
+export { resolveEChartRuntime } from './components/echarts/echarts-runtime';
+export type { EChartsApi, EChartsInstance } from './components/echarts/echarts-runtime';
+
 export { CHART_TYPES, chartTheme } from './components/echarts/theme';
 export type {
   BarChartConfig,
