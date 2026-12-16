@@ -14,3 +14,7 @@
 @custom-variant dark (&:where(.dcf-palette-dark, .dcf-palette-dark *));
 
 @source "../fesm2022/**/*.mjs";
+/* Documentation examples are not source: the history reports contain literal class
+   samples like `bg-[#...]`, which the automatic scan compiled into invalid CSS and
+   broke the app Sass pipeline. Keep the whole docs tree out of the scan. */
+@source not "../../workdocs";
