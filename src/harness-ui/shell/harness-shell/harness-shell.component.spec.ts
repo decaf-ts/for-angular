@@ -207,21 +207,23 @@ describe('HarnessShellComponent', () => {
     ]) {
       expect(root).toContain(property);
     }
-    for (const variant of ['max-[1280px]:', 'max-[1024px]:', 'max-[768px]:']) {
+    for (const variant of ['max-[1281px]:', 'max-[1025px]:', 'max-[769px]:']) {
       expect(root).toContain(variant);
     }
-    expect(harnessShellTheme.topbar).toContain('max-[1280px]:[grid-column:2/4]');
-    expect(harnessShellTheme.topbar).toContain('max-[768px]:[grid-column:1]');
-    expect(harnessShellTheme.rail).toContain('max-[768px]:[grid-row:3]');
-    expect(root).toContain('max-[768px]:[grid-template-columns:minmax(0,1fr)]');
+    // The 1280px-and-below sidebar column reads the collapse property, not a hardcoded band.
+    expect(root).toContain('var(--dcf-harness-shell-sidebar-width,minmax(220px,248px))');
+    expect(harnessShellTheme.topbar).toContain('max-[1281px]:[grid-column:2/4]');
+    expect(harnessShellTheme.topbar).toContain('max-[769px]:[grid-column:1]');
+    expect(harnessShellTheme.rail).toContain('max-[769px]:[grid-row:3]');
+    expect(root).toContain('max-[769px]:[grid-template-columns:minmax(0,1fr)]');
   });
 
   it('collapses to topbar/main/rail below 768px with the sidebar, inspector and dock hidden', () => {
-    expect(harnessShellTheme.sidebar).toContain('max-[768px]:hidden');
-    expect(harnessShellTheme.inspector).toContain('max-[768px]:hidden');
-    expect(harnessShellTheme.dock).toContain('max-[768px]:hidden');
-    expect(harnessShellTheme.toggle).toContain('max-[768px]:inline-flex');
-    expect(harnessShellTheme.inspectorDrawer).not.toContain('max-[768px]:hidden');
+    expect(harnessShellTheme.sidebar).toContain('max-[769px]:hidden');
+    expect(harnessShellTheme.inspector).toContain('max-[769px]:hidden');
+    expect(harnessShellTheme.dock).toContain('max-[769px]:hidden');
+    expect(harnessShellTheme.toggle).toContain('max-[769px]:inline-flex');
+    expect(harnessShellTheme.inspectorDrawer).not.toContain('max-[769px]:hidden');
   });
 
   it('renders the labelled mobile inspector toggle targeting the inspector region', () => {
@@ -291,14 +293,14 @@ describe('HarnessShellComponent', () => {
   });
 
   it('declares the mobile drawer overlay, toggle, backdrop and close styles', () => {
-    expect(harnessShellTheme.toggle).toContain('max-[768px]:fixed');
+    expect(harnessShellTheme.toggle).toContain('max-[769px]:fixed');
     expect(harnessShellTheme.toggle).toContain('size-11');
-    expect(harnessShellTheme.close).toContain('max-[768px]:absolute');
-    expect(harnessShellTheme.close).toContain('max-[768px]:inline-flex');
-    expect(harnessShellTheme.backdrop).toContain('max-[768px]:block');
+    expect(harnessShellTheme.close).toContain('max-[769px]:absolute');
+    expect(harnessShellTheme.close).toContain('max-[769px]:inline-flex');
+    expect(harnessShellTheme.backdrop).toContain('max-[769px]:block');
     expect(harnessShellTheme.backdrop).toContain('bg-black/40');
-    expect(harnessShellTheme.inspector).toContain('max-[1280px]:fixed');
-    expect(harnessShellTheme.inspectorDrawer).toContain('max-[1280px]:fixed');
+    expect(harnessShellTheme.inspector).toContain('max-[1281px]:fixed');
+    expect(harnessShellTheme.inspectorDrawer).toContain('max-[1281px]:fixed');
     expect(harnessShellTheme.inspectorDrawer).toContain('overflow-y-auto');
   });
 

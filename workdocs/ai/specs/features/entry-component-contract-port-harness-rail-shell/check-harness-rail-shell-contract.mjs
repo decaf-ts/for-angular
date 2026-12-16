@@ -167,7 +167,7 @@ const SHELL = {
       problems.push('the shell toggle lost its aria-controls target');
     if (!html.includes('id="harness-shell-inspector"'))
       problems.push('the shell inspector lost its id');
-    for (const variant of ['max-[1280px]:', 'max-[1024px]:', 'max-[768px]:'])
+    for (const variant of ['max-[1281px]:', 'max-[1025px]:', 'max-[769px]:'])
       if (!theme.includes(variant)) problems.push(`the shell theme lost the ${variant} breakpoint variant`);
     for (const prop of [
       '--dcf-harness-shell-sidebar-width',

@@ -62,9 +62,14 @@ stable `harness-shell-inspector` the toggle targets with `aria-controls`.
   (336px) and `--dcf-harness-shell-topbar-height` (52px); a consumer may override the properties,
   the fallbacks keep the current layout.
 - Above 1280px: four columns (rail spans all rows; topbar and dock span the remaining columns).
-  At 1280px and below: three columns with the inspector a fixed overlay. At 1024px and below: 56px
-  rail. At 768px and below: single column topbar/main/rail, sidebar/inspector/dock hidden, toggle
-  visible.
+  At 1280px and below: three columns with the inspector a fixed overlay; the sidebar column reads
+  `var(--dcf-harness-shell-sidebar-width, minmax(220px, 248px))`, so `showSidebar=false` collapses
+  it at every width. At 1024px and below: 56px rail. At 768px and below: single column
+  topbar/main/rail, sidebar/inspector/dock hidden, toggle visible.
+- **Breakpoints are inclusive at 1280 / 1024 / 768px** and are expressed as the `max-[1281px]:`,
+  `max-[1025px]:` and `max-[769px]:` utilities: Tailwind's `max-[Npx]` variant is strict
+  (`width < Npx`), so each boundary carries one pixel above it. Never rewrite them to
+  `max-[1280px]:` and friends — that switches the responsive layout one pixel early.
 - The toggle renders only when `showInspector()`, carries `aria-controls="harness-shell-inspector"`
   and an `aria-expanded` that follows the drawer; the drawer closes from the close button and from
   the `aria-hidden` backdrop.

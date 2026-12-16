@@ -29,7 +29,7 @@ command-palette/breadcrumb gate lists row 91 only as a neighbour that must not b
 Proof: run contract | check-harness-rail-shell-contract: rows 91-92 assigned to this spec, contract green
 Proof: run contract-state | check-harness-rail-shell-contract: rows 91-92 assigned to this spec
 
-**C2** - The class renders through `templateUrl`/`styleUrl`, keeps no inline `template:`/`styles:`/`host` metadata, and its `.scss` holds only the `:host` block (`display: block`, `height: 100%`) with no component rule, media query, keyframes or colour declaration; the narrow-layout rules live in the theme as `max-[768px]:` utilities (AC 2)
+**C2** - The class renders through `templateUrl`/`styleUrl`, keeps no inline `template:`/`styles:`/`host` metadata, and its `.scss` holds only the `:host` block (`display: block`, `height: 100%`) with no component rule, media query, keyframes or colour declaration; the narrow-layout rules live in the theme as `max-[769px]:` utilities (the inclusive 768px boundary) (AC 2)
 Proof: run contract | check-harness-rail-shell-contract: rows 91-92 assigned to this spec, contract green
 Proof: run unit-lib | ✓ for-angular-app src/harness-ui/shell/harness-rail/harness-rail.component.spec.ts
 
@@ -67,7 +67,7 @@ Proof: run contract-state | check-harness-rail-shell-contract: rows 91-92 assign
 Proof: run contract | check-harness-rail-shell-contract: rows 91-92 assigned to this spec, contract green
 Proof: run unit-lib | ✓ for-angular-app src/harness-ui/shell/harness-shell/harness-shell.component.spec.ts
 
-**C11** - `theme.ts` exposes `IHarnessShellTheme` and `harnessShellTheme` with the 13 scalar slots (`root`, `sidebarTrackHidden`, `inspectorTrackHidden`, `rail`, `topbar`, `sidebar`, `main`, `inspector`, `inspectorDrawer`, `dock`, `toggle`, `close`, `backdrop`), every hook class carries the `dcf-harness-shell` prefix, the root grid carries the four geometry custom properties and the literal `max-[1280px]:`/`max-[1024px]:`/`max-[768px]:` variants, and the spec walks every slot through the DOM and asserts the breakpoint literals from the theme constant (AC 11)
+**C11** - `theme.ts` exposes `IHarnessShellTheme` and `harnessShellTheme` with the 13 scalar slots (`root`, `sidebarTrackHidden`, `inspectorTrackHidden`, `rail`, `topbar`, `sidebar`, `main`, `inspector`, `inspectorDrawer`, `dock`, `toggle`, `close`, `backdrop`), every hook class carries the `dcf-harness-shell` prefix, the root grid carries the four geometry custom properties and the literal inclusive-boundary `max-[1281px]:`/`max-[1025px]:`/`max-[769px]:` variants (and the 1280-and-below sidebar column reads the collapse property), and the spec walks every slot through the DOM and asserts the breakpoint literals from the theme constant (AC 11)
 Proof: run unit-lib | ✓ for-angular-app src/harness-ui/shell/harness-shell/harness-shell.component.spec.ts
 Proof: run contract | check-harness-rail-shell-contract: rows 91-92 assigned to this spec, contract green
 

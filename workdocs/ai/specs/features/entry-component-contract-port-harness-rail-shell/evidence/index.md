@@ -99,13 +99,29 @@ Run 2026-12-16 on branch `newForAngularMigrations`; three slices. Commits `6c6ae
 assignment, gate corrections and the grid-placement fix) landed at `954e255b` because a concurrent
 session's commit swept the shared index and my own S3 `git commit` lost the HEAD ref race.
 
-- unit-lib: `npm run test:fast -- --include='**/harness-rail.component.spec.ts' --include='**/harness-shell.component.spec.ts' --include='**/harness-rail.stories.spec.ts' --include='**/harness-shell.stories.spec.ts'` — 4 files, 30 tests passed (rail 8, shell 16, story specs 3 + 3); re-run green at HEAD; exit 0.
+Re-run in full after the review round 1 fixes (inclusive breakpoints and the 1280-and-below
+sidebar track collapse).
+
+- unit-lib: `npm run test:fast -- --include='**/harness-rail.component.spec.ts' --include='**/harness-shell.component.spec.ts' --include='**/harness-rail.stories.spec.ts' --include='**/harness-shell.stories.spec.ts'` — 4 files, 30 tests passed (rail 8, shell 16, story specs 3 + 3); exit 0.
 - lint: `rtk proxy npm run lint` — `All files pass linting.`; exit 0.
 - spec-types: `npx tsc -p tsconfig.spec.json --noEmit` — `TypeScript: No errors found`; exit 0.
-- lib-types: `npx tsc -p tsconfig.lib.json --noEmit --sourceMap` — `TypeScript: No errors found`; exit 0 at HEAD (the 3 transient `TS2307` errors seen mid-run were the in-flight sibling moves under `src/gen-ui`, no file of this spec involved, and cleared when those commits landed).
+- lib-types: `npx tsc -p tsconfig.lib.json --noEmit --sourceMap` — `TypeScript: No errors found`; exit 0 (the 3 transient `TS2307` errors seen mid-run were the in-flight sibling moves under `src/gen-ui`, no file of this spec involved, and cleared when those commits landed).
 - contract (default): `node workdocs/ai/specs/features/entry-component-contract-port-harness-rail-shell/check-harness-rail-shell-contract.mjs` — `check-harness-rail-shell-contract: rows 91-92 assigned to this spec`; exit 0.
 - contract (`--contract`): same command `--contract` — `check-harness-rail-shell-contract: rows 91-92 assigned to this spec, contract green`; exit 0.
-- roadmap: `node workdocs/ai/specs/features/entry-component-contract-port-program/check-roadmap.mjs` — `check-roadmap: 173 rows, 48 ported, 64 pending, 3 done, 21 in spec, 37 excluded`; exit 0 (the counts move with the concurrent sessions' rows; the gate compares roadmap and inventory).
+- roadmap: `node workdocs/ai/specs/features/entry-component-contract-port-program/check-roadmap.mjs` — `check-roadmap: 173 rows, 48 ported, 43 pending, 3 done, 42 in spec, 37 excluded`; exit 0 (the counts move with the concurrent sessions' rows; the gate compares roadmap and inventory).
+
+### Review round 1 live values (Storybook dev server, computed styles)
+
+- 1281px: `grid-template-columns: 64px 264px 585px 336px`, inspector `static`; 1280px:
+  `64px 248px 936px`, inspector `fixed`; 1025px: `64px 248px 681px`; 1024px:
+  `56px 248px 688px`; 769px: three columns, sidebar/dock `block`, toggle `none`; 768px:
+  `736px` single column, rows `52px / 659px / 89px`, sidebar/dock `none`, toggle `flex`; rail at
+  768px `flex-direction: row`, `space-around`, no right border, `0 8px` padding.
+- `Sidebar hidden`: 1200px `64px 0px 1104px`, main at x=80; 1440px `64px 0px 1008px 336px`,
+  inspector `static`, main at x=80.
+- Drawer at 768px: toggle → `data-drawer="open"`, `aria-expanded="true"`, inspector `fixed`
+  336px, backdrop `block`; close → `closed`, `false`, backdrop removed. Both `Dark mode` stories
+  render dark.
 
 ### Gate corrections applied during implementation
 
@@ -117,3 +133,6 @@ session's commit swept the shared index and my own S3 `git commit` lost the HEAD
   dynamic binding `[attr.aria-current]="item.active ? 'page' : null"` cannot contain; the gate now
   requires the binding `[attr.aria-current]` and the spec proves the `page` value on the active
   item and its absence on the others.
+- Review round 1: the shell variant list now expects the inclusive-boundary literals
+  `max-[1281px]:`, `max-[1025px]:` and `max-[769px]:` (Tailwind's `max-[Npx]` is strict; the base
+  stylesheet's `max-width` boundaries are inclusive).

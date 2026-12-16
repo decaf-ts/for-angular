@@ -4,7 +4,7 @@
  * @summary Holds the Tailwind class slots rendered by {@link HarnessRailComponent}. Every slot
  * is a plain class string with its `dark:` counterpart in the same string; colors come from the
  * library palette only. There is no off-palette hex, no `color-mix` literal and no alias-variable
- * fallback. The narrow layout is expressed as `max-[768px]:` utilities.
+ * fallback. The narrow layout is expressed as `max-[769px]:` utilities.
  */
 
 /**
@@ -51,8 +51,8 @@ export interface IHarnessRailTheme {
  * @memberOf module:harness-ui/shell/harness-rail/theme
  */
 export const harnessRailTheme = {
-  root: 'dcf-harness-rail flex h-full flex-col items-center gap-1 border-r border-gray-200 bg-white py-2 max-[768px]:flex-row max-[768px]:justify-around max-[768px]:border-r-0 max-[768px]:px-2 max-[768px]:py-0 dark:border-gray-700 dark:bg-white/[0.03]',
-  list: 'dcf-harness-rail__list m-0 flex list-none flex-col items-center gap-1 p-0 max-[768px]:flex-row',
+  root: 'dcf-harness-rail flex h-full flex-col items-center gap-1 border-r border-gray-200 bg-white py-2 max-[769px]:flex-row max-[769px]:justify-around max-[769px]:border-r-0 max-[769px]:px-2 max-[769px]:py-0 dark:border-gray-700 dark:bg-white/[0.03]',
+  list: 'dcf-harness-rail__list m-0 flex list-none flex-col items-center gap-1 p-0 max-[769px]:flex-row',
   item: 'dcf-harness-rail__item block',
   button:
     'dcf-harness-rail__button relative flex size-11 cursor-pointer items-center justify-center rounded-[0.625rem] border border-transparent bg-transparent p-0 font-[inherit] text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary-500 disabled:cursor-not-allowed disabled:opacity-45 dark:text-gray-400 dark:hover:bg-white/10 dark:hover:text-white dark:focus-visible:outline-primary-400',

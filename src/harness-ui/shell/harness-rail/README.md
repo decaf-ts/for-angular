@@ -44,8 +44,9 @@ host owns navigation. Styling comes from `harnessRailTheme` (`theme.ts`); the co
 - The glyph shows `item.icon` when present, else `item.label.charAt(0)`, uppercased via CSS and
   marked `aria-hidden="true"`.
 - The badge renders only when `item.badge` is neither `null`, `undefined` nor `''`.
-- Below 768px the rail turns horizontal and space-around via `max-[768px]:` utilities; the
-  reduced-motion collapse is owned by the global a11y guard, not this component.
+- At 768px and below the rail turns horizontal and space-around via `max-[769px]:` utilities (the
+  inclusive form: Tailwind's `max-[Npx]` variant is strict, so the boundary carries one pixel
+  above it); the reduced-motion collapse is owned by the global a11y guard, not this component.
 
 ## Data-testid contract
 

@@ -242,6 +242,35 @@ Every line is a file opened in this run.
 - Gate: `workdocs/ai/specs/features/entry-component-contract-port-harness-rail-shell/check-harness-rail-shell-contract.mjs:28-181`
   (component expectations) and `:418-483` (public API and shared scan).
 
+## Review round 1 fixes (B1, B2)
+
+- **B1 — inclusive breakpoints.** Tailwind's `max-[Npx]` variant is strict (`width < Npx`), so the
+  planned `max-[1280px]:`/`max-[1024px]:`/`max-[768px]:` literals switched the responsive layout
+  one pixel early at exactly 1280/1024/768. Every boundary now carries one pixel above it —
+  `max-[1281px]:`, `max-[1025px]:`, `max-[769px]:` — restoring the base stylesheet's inclusive
+  `max-width` behavior. Plan AC 2/5/11, checks C2/C11, both READMEs, the theme JSDoc and the
+  contract gate's variant list were updated to the inclusive forms. Live proof (computed styles of
+  the `Default` story, story wrapper offset 16px):
+  - 1281px → `grid-template-columns: 64px 264px 585px 336px`, inspector `position: static`;
+  - 1280px → `64px 248px 936px`, inspector `position: fixed` (three columns + overlay);
+  - 1025px → `64px 248px 681px` (rail 64px); 1024px → `56px 248px 688px` (rail 56px);
+  - 769px → three columns, sidebar/dock `block`, toggle `none`; 768px → single column
+    `736px`, rows `52px / 659px / 89px`, sidebar/dock `none`, toggle `flex`;
+  - rail at exactly 768px: `flex-direction: row`, `justify-content: space-around`,
+    `border-right-width: 0px`, padding `0 8px`.
+- **B2 — sidebar track collapse at 1280 and below.** The ≤1280 column hardcoded
+  `minmax(220px, 248px)`, so `showSidebar=false` left a 248px empty band below 1280. The column now
+  reads `var(--dcf-harness-shell-sidebar-width, minmax(220px, 248px))`, so the same
+  `sidebarTrackHidden` slot zeroes it at every width. Live proof (`Sidebar hidden` story):
+  - 1200px → `grid-template-columns: 64px 0px 1104px`, sidebar `display: none`, main starts at
+    x=80 (right after the rail);
+  - 1440px → `64px 0px 1008px 336px`, inspector `static`, main at x=80.
+- The drawer was also re-verified live at 768px on `Default`: toggle click → `data-drawer="open"`,
+  `aria-expanded="true"`, inspector `position: fixed`, width 336px, backdrop `block`; close button
+  → `data-drawer="closed"`, `aria-expanded="false"`, backdrop removed. Both `Dark mode` stories
+  render dark (shell root `oklch(0.13 …)` = gray-950 with `text-white`; rail surface
+  `white/[0.03]` with white text).
+
 ## Deviations from the plan
 
 - **Regions are placed with explicit `[grid-column]`/`[grid-row]` utilities instead of the named
@@ -311,32 +340,32 @@ Every line is a file opened in this run.
   disabled; at 390px the rail turns `flex-direction: row` with `space-around`, no right border and
   8px horizontal padding. Both readings come from the live computed styles (`getComputedStyle`) of
   the rendered story, not from source.
-- Visual check, shell: **partially verified / not re-verified after the correction**. The shell
-  story rendered live with the six regions, the four root state attributes
-  (`data-sidebar`/`data-inspector`/`data-dock` = `open`, `data-drawer` = `closed`) and the toggle
-  hidden at desktop; the same live check exposed the dropped `grid-template-areas` declaration
-  (every region at the same rect), which the grid-placement correction fixes. The corrected layout
-  could not be re-read live: the shared Storybook browser is being driven by the concurrent
-  gen-ui session (its tab navigation replaces mine) and HMR was churning through that session's
-  moves. **To check after the sibling settles:** shell `Default` at 1280px showing the four
-  columns (rail 64 / sidebar 264 / main flexible / inspector 336, topbar and dock spanning), the
-  inspector fixed overlay at 1280px and below, `Sidebar hidden` / `Inspector hidden` /
-  `Dock hidden` collapsing their track, `Mobile drawer` opening from the toggle and closing from
-  the close button and the backdrop at 390px, and both `Dark mode` stories rendering dark. The
-  placement utilities and their breakpoint variants compile (the rules are present in the served
-  stylesheet) but jsdom and the specs cannot prove geometry; only the browser can.
+- Visual check, shell: **verified** after the review-round fixes (computed styles and geometry of
+  the rendered stories): `Default` at 1281px is the four-column grid (rail 64 / sidebar 264 / main
+  flexible / inspector 336, inspector `static`), at exactly 1280px the three-column grid with the
+  inspector fixed overlay, at 1025px a 64px rail, at exactly 1024px a 56px rail, at 769px three
+  columns with sidebar/dock visible and the toggle hidden, and at exactly 768px the single column
+  topbar/main/rail with sidebar/dock hidden and the toggle visible. The drawer opens from the
+  toggle and closes from the close button at 768px (`data-drawer` `open`/`closed`,
+  `aria-expanded` follows, inspector `position: fixed`, 336px, backdrop `block` while open and
+  removed when closed). `Sidebar hidden` collapses the track at 1200px and 1440px
+  (`grid-template-columns` `64px 0px …`, main at x=80). Both `Dark mode` stories render dark (see
+  the review-round block). `Inspector hidden` / `Dock hidden` were proven by the specs (state
+  attributes + `hidden` class + track slot) but not re-walked in the browser.
 
 ## Gates at the implementation HEAD
 
+Re-run in full after the review-round fixes.
+
 | Gate | Command | Result |
 | --- | --- | --- |
-| Scoped lib unit | `npm run test:fast -- --include='**/harness-rail.component.spec.ts' --include='**/harness-shell.component.spec.ts' --include='**/harness-rail.stories.spec.ts' --include='**/harness-shell.stories.spec.ts'` | 4 files, 30 tests passed (rail 8, shell 16, story specs 3 + 3); 3.97 s first run, re-run green at HEAD |
+| Scoped lib unit | `npm run test:fast -- --include='**/harness-rail.component.spec.ts' --include='**/harness-shell.component.spec.ts' --include='**/harness-rail.stories.spec.ts' --include='**/harness-shell.stories.spec.ts'` | 4 files, 30 tests passed (rail 8, shell 16, story specs 3 + 3); green on every re-run |
 | Lint | `rtk proxy npm run lint` | `All files pass linting.`, exit 0 |
 | Spec typecheck | `npx tsc -p tsconfig.spec.json --noEmit` | `TypeScript: No errors found`, exit 0 |
-| Lib typecheck | `npx tsc -p tsconfig.lib.json --noEmit --sourceMap` | `TypeScript: No errors found`, exit 0 at HEAD (the earlier `TS2307` errors were the sibling's in-flight `src/gen-ui` moves and cleared when those commits landed) |
+| Lib typecheck | `npx tsc -p tsconfig.lib.json --noEmit --sourceMap` | `TypeScript: No errors found`, exit 0 (the earlier `TS2307` errors were the sibling's in-flight `src/gen-ui` moves and cleared when those commits landed) |
 | Contract gate (default) | `node .../check-harness-rail-shell-contract.mjs` | `rows 91-92 assigned to this spec`, exit 0 |
 | Contract gate (`--contract`) | same, `--contract` | `rows 91-92 assigned to this spec, contract green`, exit 0 |
-| Parent roadmap | `node .../check-roadmap.mjs` | `173 rows, 48 ported, 64 pending, 3 done, 21 in spec, 37 excluded`, exit 0 (counts move with the concurrent sessions' rows; the gate compares roadmap and inventory) |
+| Parent roadmap | `node .../check-roadmap.mjs` | `173 rows, 48 ported, 43 pending, 3 done, 42 in spec, 37 excluded`, exit 0 (counts move with the concurrent sessions' rows; the gate compares roadmap and inventory) |
 
 ## Concurrency notes (shared checkout)
 
@@ -344,8 +373,9 @@ Every line is a file opened in this run.
   sentence from the working tree mid-run. Both were restored to the planner's exact values and are
   committed at HEAD; nothing else in the shared files was reworded or reordered.
 - The shared Storybook browser and dev server on port 6006 are used by the concurrent gen-ui
-  session; the browser tab navigation is shared, which is why the shell's post-fix visual check is
-  reported as pending above.
+  session; the browser tab navigation is shared and interrupted two earlier checks. Once that
+  session settled, every shell/rail boundary required by the review round was read live (values in
+  the review-round block above).
 - The S3 commit lost the HEAD ref race against a concurrent session's commit (see the commit note);
   the content is at HEAD under `954e255b`.
 

@@ -114,13 +114,14 @@ emission, the shell's visibility inputs and the mobile drawer state machine.
    the `buttonActive` theme slot; the shell's host state classes become `data-sidebar`,
    `data-inspector`, `data-dock` and `data-drawer` attributes on the root element.
 5. The shell's responsive layout becomes theme utilities: the four-column grid (rail 64px,
-   sidebar 264px, main flexible, inspector 336px; rows 52px/1fr/auto with the named areas) with
-   the literal `max-[1280px]:` (three columns, inspector a fixed overlay), `max-[1024px]:`
-   (56px rail) and `max-[768px]:` (single column topbar/main/rail) variants; the sidebar and
-   inspector track widths are the literal custom properties
-   `--dcf-harness-shell-sidebar-width`/`--dcf-harness-shell-inspector-width` (with their current
-   fallbacks) read by the grid, and the hidden inputs zero them through the state slots while the
-   region itself renders `hidden`.
+   sidebar 264px, main flexible, inspector 336px; rows 52px/1fr/auto, the regions placed with
+   explicit grid lines) with the literal inclusive-boundary `max-[1281px]:` (three columns,
+   inspector a fixed overlay), `max-[1025px]:` (56px rail) and `max-[769px]:` (single column
+   topbar/main/rail) variants; the sidebar and inspector track widths are the literal custom
+   properties `--dcf-harness-shell-sidebar-width`/`--dcf-harness-shell-inspector-width` (with
+   their current fallbacks, the 1280-and-below sidebar column reading the property so the
+   collapse still applies) read by the grid, and the hidden inputs zero them through the state
+   slots while the region itself renders `hidden`.
 6. out: the same selectors, inputs, outputs, signals, computed and method surfaces, the same
    projection selectors, ARIA roles and wiring, DOM order and English input defaults; the additive
    testids, the `dcf-` hook classes, the state attributes and the folder paths are the new
@@ -185,7 +186,8 @@ its behavior, and its spec and story select stable hooks.
    `template:` or `styles:` property and no `host` metadata; the `.scss` SHALL hold only the
    current `:host` block (`display: block; height: 100%`) and no component class rule, media query,
    keyframes block or colour declaration; the media rules the template needs SHALL live in
-   `theme.ts` as `max-[768px]:` utilities.
+   `theme.ts` as `max-[769px]:` utilities (the inclusive 768px boundary; Tailwind's `max-[Npx]`
+   variant is strict, so the boundary carries one pixel above it).
 3. The `theme.ts` module SHALL expose `IHarnessRailTheme` and `harnessRailTheme`
    (`as const satisfies`) with the 7 scalar slots `root`, `list`, `item`, `button`,
    `buttonActive`, `glyph` and `badge`; every hook class SHALL carry the `dcf-harness-rail` prefix
@@ -213,7 +215,7 @@ its behavior, and its spec and story select stable hooks.
    focus-visible:outline-primary-500 dark:focus-visible:outline-primary-400`; the per-component
    `prefers-reduced-motion` block SHALL be deleted (the global guard owns it) while the colour
    transition stays; the narrow layout SHALL stay horizontal and space-around via
-   `max-[768px]:` utilities.
+   `max-[769px]:` utilities (the inclusive 768px boundary).
 6. The template SHALL keep the labelled `nav [attr.aria-label]="label()"`, the `ul role="list"`,
    one `li` per item, the `button type="button"` with `[disabled]="item.disabled"`,
    `[attr.aria-current]="item.active ? 'page' : null"`,
@@ -264,12 +266,15 @@ its regions, visibility behavior or mobile drawer, and its spec and story select
     reading `var(--dcf-harness-shell-rail-width, 64px)`,
     `var(--dcf-harness-shell-sidebar-width, 264px)`,
     `var(--dcf-harness-shell-inspector-width, 336px)` and
-    `var(--dcf-harness-shell-topbar-height, 52px)`, with the literal `max-[1280px]:`,
-    `max-[1024px]:` and `max-[768px]:` variants (three columns plus the fixed inspector overlay;
-    56px rail; single column topbar/main/rail with sidebar, inspector and dock hidden and the
-    toggle visible); `sidebarTrackHidden`/`inspectorTrackHidden` SHALL zero their track through
-    the same custom property; `inspectorDrawer` SHALL repeat the base `inspector` classes without
-    the mobile hide; the component SHALL expose `protected readonly theme: IHarnessShellTheme =
+    `var(--dcf-harness-shell-topbar-height, 52px)`, with the literal inclusive-boundary
+    `max-[1281px]:`, `max-[1025px]:` and `max-[769px]:` variants (one pixel above 1280/1024/768,
+    since Tailwind's `max-[Npx]` variant is strict) for three columns plus the fixed inspector
+    overlay, the 56px rail and the single column topbar/main/rail with sidebar, inspector and dock
+    hidden and the toggle visible; the 1280-and-below sidebar column SHALL read
+    `var(--dcf-harness-shell-sidebar-width, minmax(220px, 248px))` so the collapse works at every
+    width; `sidebarTrackHidden`/`inspectorTrackHidden` SHALL zero their track through the same
+    custom property; `inspectorDrawer` SHALL repeat the base `inspector` classes without the
+    mobile hide; the component SHALL expose `protected readonly theme: IHarnessShellTheme =
     harnessShellTheme`; the spec SHALL walk every slot through the rendered DOM from the theme
     constant and SHALL assert the three breakpoint variant literals from the constant (jsdom
     evaluates no media query; the `graph-canvas.component.spec.ts:530-531` precedent).
