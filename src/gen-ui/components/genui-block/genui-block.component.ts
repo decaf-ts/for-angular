@@ -1,5 +1,5 @@
 import { Component, ElementRef, computed, effect, inject, input, model, output, untracked } from '@angular/core';
-import { AngularEngineKeys, Dynamic, NgxMediaService, generateRandomValue } from '@decaf-ts/for-angular';
+import { AngularEngineKeys, DcfBadgeComponent, Dynamic, NgxMediaService, generateRandomValue } from '@decaf-ts/for-angular';
 import type { IDecafComponent } from '@decaf-ts/for-angular';
 import type { IGenuiBlockTheme } from './theme';
 import { genuiBlockTheme } from './theme';
@@ -45,7 +45,7 @@ import { GenuiNodeComponent } from '../genui-node/genui-node.component';
   selector: 'ngx-decaf-genui-block',
   templateUrl: './genui-block.component.html',
   styleUrl: './genui-block.component.scss',
-  imports: [GenuiNodeComponent, GenuiActionProvenanceComponent],
+  imports: [DcfBadgeComponent, GenuiNodeComponent, GenuiActionProvenanceComponent],
   standalone: true,
 })
 export class GenuiBlockComponent implements IDecafComponent {

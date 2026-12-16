@@ -66,7 +66,7 @@ media service's dark palette; its stylesheet compiles the entry's `_genui-palett
 | --- | --- |
 | `genui-block` | Section root, joined with `className`. |
 | `genui-block__header` | Optional title header. |
-| `genui-block__badge` | Localized `panel.badge` badge. |
+| `genui-block__badge` | Localized `panel.badge` label, rendered by the library `ngx-decaf-badge` (the hook sits on its host; the look comes from the badge theme). |
 | `genui-block__title` | `spec.title` heading. |
 | `genui-block__items` | Items container holding the node tree. |
 | `genui-block__panel-hint` | `block.panelFallback` paragraph. |

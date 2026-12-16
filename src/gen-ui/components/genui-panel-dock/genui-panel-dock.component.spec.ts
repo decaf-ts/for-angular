@@ -114,7 +114,7 @@ describe('GenuiPanelDockComponent', () => {
     const SLOTS = [
       ['root', 'aside'],
       ['header', 'header'],
-      ['badge', 'span'],
+      ['badge', 'ngx-decaf-badge'],
       ['title', 'h3'],
       ['close', 'button'],
       ['body', 'div'],

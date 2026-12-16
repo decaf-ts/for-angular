@@ -24,16 +24,6 @@
   border-bottom: 1px solid var(--dsl-g-border, var(--decaf-border-color, currentColor));
 }
 
-.genui-panel__badge {
-  font-size: 0.65rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  background: color-mix(in srgb, var(--dcf-color-secondary) 12%, transparent);
-  color: var(--dsl-g-accent, var(--decaf-accent-color, var(--dcf-color-secondary-shade, currentColor)));
-  border-radius: 999px;
-  padding: 0.05rem 0.45rem;
-}
-
 .genui-panel__title {
   margin: 0;
   font-size: 0.9rem;

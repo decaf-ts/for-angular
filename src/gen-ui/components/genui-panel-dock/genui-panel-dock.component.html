@@ -1,6 +1,10 @@
 <aside [class]="elementClass()" [attr.aria-label]="title">
   <header [class]="theme.header">
-    <span [class]="theme.badge">{{ badge }}</span>
+    <ngx-decaf-badge
+      [class]="theme.badge"
+      fill="light"
+      size="small"
+    >{{ badge }}</ngx-decaf-badge>
     <h3 [class]="theme.title">{{ spec()?.title ?? title }}</h3>
     <button type="button" [class]="theme.close" [attr.aria-label]="closeLabel" (click)="close()">✕</button>
   </header>

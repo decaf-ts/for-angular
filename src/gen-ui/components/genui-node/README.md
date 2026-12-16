@@ -70,6 +70,17 @@ actions and fields (`fire`, `fieldValue`, `numericValue`, `onText`, `onNumber`, 
 - **Quiz:** grading is local (`gradeQuiz`), never persisted.
 - **Unknown type:** renders the localized `block.fallback` message carrying the type.
 
+## Library primitives (do not re-implement)
+
+The node reuses the published library components instead of bespoke markup:
+
+| Node | Library component | Tone mapping |
+| --- | --- | --- |
+| `callout` | `ngx-decaf-alert` (`closable`/`animated` off, `borders` on) | `info`/`success`/`warning`/`error` → `info`/`success`/`warning`/`danger`; `data-tone` keeps the authored tone on the host. |
+| `badge` | `ngx-decaf-badge` (light fill, small size) | `accent`/`success`/`warn`/`danger` → `primary`/`success`/`warning`/`error`; `data-tone` keeps the authored tone on the host. |
+
+These wrappers carry no styling of their own; the look comes from the library theme.
+
 ## Class hook contract (do not regress)
 
 | Hook | Element |

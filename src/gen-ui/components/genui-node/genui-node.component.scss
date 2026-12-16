@@ -193,29 +193,6 @@
   gap: 0.5rem;
 }
 
-.genui-badge {
-  display: inline-flex;
-  align-items: center;
-  font-size: 0.72rem;
-  font-weight: 600;
-  padding: 0.1rem 0.5rem;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--dcf-color-primary, currentColor) 12%, transparent);
-  color: var(--genui-node-status-primary-ink);
-}
-.genui-badge[data-tone="success"] {
-  background: color-mix(in srgb, var(--dcf-color-success, currentColor) 20%, transparent);
-  color: var(--genui-node-status-success-ink);
-}
-.genui-badge[data-tone="warn"] {
-  background: color-mix(in srgb, var(--dcf-color-warning, currentColor) 20%, transparent);
-  color: var(--genui-node-status-warning-ink);
-}
-.genui-badge[data-tone="danger"] {
-  background: color-mix(in srgb, var(--dcf-color-danger, currentColor) 20%, transparent);
-  color: var(--genui-node-status-danger-ink);
-}
-
 .genui-hero {
   display: flex;
   flex-direction: column;

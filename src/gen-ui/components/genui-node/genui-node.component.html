@@ -74,7 +74,12 @@
         }
 
         @case ("badge") {
-          <span class="genui-badge" [attr.data-tone]="n().tone ?? 'accent'">{{ n().label }}</span>
+          <ngx-decaf-badge
+            [color]="badgeColor(node())"
+            [attr.data-tone]="n().tone ?? 'accent'"
+            [fill]="'light'"
+            [size]="'small'"
+          >{{ n().label }}</ngx-decaf-badge>
         }
 
         @case ("hero") {

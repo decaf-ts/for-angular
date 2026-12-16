@@ -14,6 +14,7 @@ import {
 import {
   AngularEngineKeys,
   DcfAlertComponent,
+  DcfBadgeComponent,
   Dynamic,
   NgxMediaService,
   generateRandomValue,
@@ -76,6 +77,7 @@ interface QuizGrade {
   imports: [
     NgClass,
     DcfAlertComponent,
+    DcfBadgeComponent,
     forwardRef(() => GenuiNodeComponent),
     GenuiDiagramComponent,
     GenuiEchartComponent,
@@ -167,6 +169,25 @@ export class GenuiNodeComponent implements IDecafComponent {
         return 'danger';
       default:
         return 'info';
+    }
+  }
+
+  /**
+   * @description Map a badge tone onto the `ngx-decaf-badge` color palette
+   * @summary `accent` becomes `primary`, `warn` becomes `warning` and `danger` becomes `error`.
+   * @param {GenuiNode} node The badge node.
+   * @returns {string} The badge color.
+   */
+  badgeColor(node: GenuiNode): 'primary' | 'success' | 'warning' | 'error' {
+    switch ((node as unknown as { tone?: string }).tone) {
+      case 'success':
+        return 'success';
+      case 'warn':
+        return 'warning';
+      case 'danger':
+        return 'error';
+      default:
+        return 'primary';
     }
   }
 

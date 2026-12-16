@@ -1,5 +1,5 @@
 import { Component, ElementRef, computed, effect, inject, input, model, output, untracked } from '@angular/core';
-import { AngularEngineKeys, Dynamic, NgxMediaService, generateRandomValue } from '@decaf-ts/for-angular';
+import { AngularEngineKeys, DcfBadgeComponent, Dynamic, NgxMediaService, generateRandomValue } from '@decaf-ts/for-angular';
 import type { IDecafComponent } from '@decaf-ts/for-angular';
 import type { IGenuiPanelDockTheme } from './theme';
 import { genuiPanelDockTheme } from './theme';
@@ -37,7 +37,7 @@ import { GenuiBlockComponent } from '../genui-block/genui-block.component';
   selector: 'ngx-decaf-genui-panel-dock',
   templateUrl: './genui-panel-dock.component.html',
   styleUrl: './genui-panel-dock.component.scss',
-  imports: [GenuiBlockComponent],
+  imports: [DcfBadgeComponent, GenuiBlockComponent],
   standalone: true,
 })
 export class GenuiPanelDockComponent implements IDecafComponent {

@@ -63,7 +63,7 @@ stylesheet compiles the entry's `_genui-palette.scss` dark mixin.
 | --- | --- | --- |
 | `root` | `genui-panel` | Root `aside`, joined with `className`. |
 | `header` | `genui-panel__header` | Header row. |
-| `badge` | `genui-panel__badge` | Panel badge. |
+| `badge` | `genui-panel__badge` | Panel badge, rendered by the library `ngx-decaf-badge` (the hook sits on its host). |
 | `title` | `genui-panel__title` | Title heading. |
 | `close` | `genui-panel__close` | Close button. |
 | `body` | `genui-panel__body` | Body container around the block or empty state. |
@@ -71,8 +71,9 @@ stylesheet compiles the entry's `_genui-palette.scss` dark mixin.
 
 The hooks are the published selector contract: the component spec, the entry wiring spec and the
 story `play` functions query them verbatim. Colors are not in `theme.ts`; the stylesheet resolves
-them through `--dsl-g-*` → `--dsw-alias-*` → `--decaf-*` → `--dcf-color-*`, with the badge fill a
-tint of `--dcf-color-secondary` and its text through the accent chain.
+them through `--dsl-g-*` → `--dsw-alias-*` → `--decaf-*` → `--dcf-color-*`. The badge and the close
+button are library components (`ngx-decaf-badge`, `ngx-decaf-button`) and take their look from the
+library theme.
 
 ## Dark palette
 
