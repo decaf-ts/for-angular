@@ -15,6 +15,7 @@
 
 @source "./**/*.{html,ts}";
 /* Documentation examples are not source: the history reports contain literal class
-   samples like `bg-[#...]`, which the automatic scan compiled into invalid CSS and
-   broke the app Sass pipeline. Keep the whole docs tree out of the scan. */
+   samples with an ellipsis placeholder inside an arbitrary colour utility, which the
+   automatic scan compiled into invalid CSS and broke the app Sass pipeline. Keep the
+   whole docs tree out of the scan. */
 @source not "../../workdocs";
