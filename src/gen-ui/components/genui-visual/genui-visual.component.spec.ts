@@ -3,7 +3,8 @@ import type { MockInstance } from 'vitest';
 import { ElementRef, isSignal, signal } from '@angular/core';
 import type { WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { NgxMediaService } from '@decaf-ts/for-angular';
+import { By } from '@angular/platform-browser';
+import { DcfAlertComponent, NgxMediaService } from '@decaf-ts/for-angular';
 import { GenuiI18nService } from '../../i18n/genui-i18n';
 import { GENUI_LIMITS } from '../../limits';
 import { GENUI_VISUAL_BRIDGE, MAX_VISUAL_ERROR_LENGTH, MAX_VISUAL_FRAME_HEIGHT } from '../../visual-document';
@@ -24,6 +25,28 @@ function el(fixture: ComponentFixture<GenuiVisualComponent>): HTMLElement {
 
 function frame(fixture: ComponentFixture<GenuiVisualComponent>): HTMLIFrameElement | null {
   return el(fixture).querySelector('iframe');
+}
+
+/** The single library alert the component renders in its current state. */
+function alertOf(fixture: ComponentFixture<GenuiVisualComponent>): DcfAlertComponent | null {
+  const alerts = fixture.debugElement.queryAll(By.directive(DcfAlertComponent));
+  expect(alerts, 'expected exactly one alert surface').toHaveLength(1);
+  return alerts[0]?.componentInstance ?? null;
+}
+
+/** Pins the alert inputs the component passes for a given state. */
+function expectAlertState(
+  fixture: ComponentFixture<GenuiVisualComponent>,
+  hook: string,
+  color: 'danger' | 'warning'
+): void {
+  const alert = alertOf(fixture);
+  expect(alert).not.toBeNull();
+  expect(alert!.color()).toBe(color);
+  expect(alert!.className()).toBe(hook);
+  expect(alert!.borders()).toBe(true);
+  expect(alert!.closable()).toBe(false);
+  expect(alert!.animated()).toBe(false);
 }
 
 function srcdoc(element: HTMLIFrameElement): string {
@@ -110,6 +133,7 @@ describe('GenuiVisualComponent', () => {
       expect(rejection).not.toBeNull();
       expect(rejection?.getAttribute('role')).toBe('alert');
       expect(rejection?.textContent).toContain(String(GENUI_LIMITS.maxCode));
+      expectAlertState(fixture, genuiVisualTheme.invalid, 'warning');
     });
 
     it('rejects a fragment one character over the limit without mounting an iframe', () => {
@@ -117,6 +141,7 @@ describe('GenuiVisualComponent', () => {
 
       expect(frame(fixture)).toBeNull();
       expect(el(fixture).querySelector(`.${genuiVisualTheme.invalid}`)).not.toBeNull();
+      expectAlertState(fixture, genuiVisualTheme.invalid, 'warning');
     });
 
     it('renders a fragment exactly at the limit', () => {
@@ -253,6 +278,7 @@ describe('GenuiVisualComponent', () => {
       const alert = el(fixture).querySelector(`.${genuiVisualTheme.error}`);
       expect(alert?.getAttribute('role')).toBe('alert');
       expect(alert?.textContent).toContain('boom');
+      expectAlertState(fixture, genuiVisualTheme.error, 'danger');
     });
 
     it('ignores reports from a source that is not the child frame', () => {
