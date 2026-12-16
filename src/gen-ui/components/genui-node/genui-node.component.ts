@@ -12,7 +12,7 @@ import { GenuiMapComponent } from '../genui-map/genui-map.component';
 import { GenuiMermaidComponent } from '../genui-mermaid/genui-mermaid.component';
 import { GenuiPlotComponent } from '../genui-plot/genui-plot.component';
 import { GenuiScene3dComponent } from '../genui-scene3d/genui-scene3d.component';
-import { GenuiSvgComponent } from '../engines/genui-svg.component';
+import { GenuiSvgComponent } from '../genui-svg/genui-svg.component';
 import { GenuiVisualComponent } from '../genui-visual/genui-visual.component';
 import { GenuiGanttComponent } from '../genui-gantt/genui-gantt.component';
 import { GenuiScheduleComponent } from '../genui-schedule/genui-schedule.component';

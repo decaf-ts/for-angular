@@ -25,6 +25,7 @@ describe('genui-svg.stories — Storybook contract', () => {
     expect(InvalidMarkup).toBeDefined();
     expect(Malformed).toBeDefined();
     expect(DarkMode).toBeDefined();
+    expect(typeof (Default as any).play).toBe('function');
   });
 
   it('wires the default svg code, title and height args', () => {

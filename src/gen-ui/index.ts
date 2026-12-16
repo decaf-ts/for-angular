@@ -37,7 +37,7 @@ export * from './components/genui-node/genui-node.component';
 export * from './components/genui-fence/genui-fence.component';
 export * from './components/genui-panel-dock/genui-panel-dock.component';
 export * from './components/genui-action-provenance/genui-action-provenance.component';
-export * from './components/engines/genui-svg.component';
+export * from './components/genui-svg/genui-svg.component';
 export * from './components/genui-visual/genui-visual.component';
 export * from './visual-document';
 export * from './components/genui-mermaid/genui-mermaid.component';

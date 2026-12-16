@@ -1,0 +1,13 @@
+@use "../genui-palette";
+
+@include genui-palette.dark-palette;
+
+.genui-svg__frame {
+  display: flex;
+  justify-content: center;
+}
+
+.genui-svg__frame ::ng-deep svg {
+  max-width: 100%;
+  height: auto;
+}

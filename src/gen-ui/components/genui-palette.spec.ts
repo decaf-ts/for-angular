@@ -18,6 +18,7 @@ import { GenuiGanttComponent } from './genui-gantt/genui-gantt.component';
 import { GenuiScheduleComponent } from './genui-schedule/genui-schedule.component';
 import { GenuiSocialPostComponent } from './genui-social-post/genui-social-post.component';
 import { GenuiScene3dComponent } from './genui-scene3d/genui-scene3d.component';
+import { GenuiSvgComponent } from './genui-svg/genui-svg.component';
 
 /**
  * Contract of `_genui-palette.scss` (BUG-10-12-2026-01): every gen-ui stylesheet carries the dark
@@ -55,6 +56,7 @@ const COMPONENTS: Array<[string, Type<unknown>]> = [
   ['GenuiMermaidComponent', GenuiMermaidComponent],
   ['GenuiPlotComponent', GenuiPlotComponent],
   ['GenuiScene3dComponent', GenuiScene3dComponent],
+  ['GenuiSvgComponent', GenuiSvgComponent],
 ];
 
 function compiledStyles(component: Type<unknown>): string {
