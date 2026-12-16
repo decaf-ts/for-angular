@@ -78,8 +78,9 @@ export const FocusAndKeyboard: Story = {
   name: 'Focus and keyboard',
   args: { accept: acceptSpy, dismiss: dismissSpy },
   play: async ({ canvasElement, args }) => {
-    const cancel = canvasElement.querySelector<HTMLButtonElement>('[data-testid="rewind-confirm-cancel"]');
-    const accept = canvasElement.querySelector<HTMLButtonElement>('[data-testid="rewind-confirm-accept"]');
+    // The actions render through ngx-decaf-button; focus lives on the native buttons.
+    const cancel = canvasElement.querySelector<HTMLButtonElement>('[data-testid="rewind-confirm-cancel"] button');
+    const accept = canvasElement.querySelector<HTMLButtonElement>('[data-testid="rewind-confirm-accept"] button');
     expect(cancel).not.toBeNull();
     expect(accept).not.toBeNull();
 
