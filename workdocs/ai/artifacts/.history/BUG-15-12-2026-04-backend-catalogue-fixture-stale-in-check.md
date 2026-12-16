@@ -2,6 +2,11 @@
 author: claude-code/glm-5.3-flash
 session: bc66eb5d-04ec-4148-8d78-ab2cdd18eca5
 date: 2026-12-15
+resolved_by: "claude-code/deepseek-v4.1-flash-2"
+resolved_session: "03e7ee97-7970-4b28-824e-1011a51dd01d"
+resolved_at: "2026-12-15"
+resolution: "fixed"
+resolution_note: "fixed by ad3973c3: script parses both quote styles; gate exits 0; reviewer APPROVED"
 ---
 
 # BUG-15-12-2026-04 - backend catalogue fixture stale in check
