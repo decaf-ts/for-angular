@@ -1,9 +1,19 @@
+/**
+ * @module harness-ui/workspaces/harness-workspaces-page/harness-workspaces-page.component.spec
+ * @summary Unit and contract coverage for {@link HarnessWorkspacesPage}: the workspace load and
+ * selection, the files tree and preview lifecycle, the activity session rows and archive flow,
+ * the create dialog and folder browser, every `theme.ts` slot and session tone through the DOM,
+ * the `IDecafComponent` surface, the dark palette reaction and axe.
+ */
+import { ElementRef, isSignal, signal } from '@angular/core';
+import type { WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Subject, of, throwError } from 'rxjs';
 
+import { AngularEngineKeys, NgxMediaService } from '@decaf-ts/for-angular';
 import { HarnessWorkspacesPage } from '@decaf-ts/for-angular/harness-ui';
 import { TerminalSurfaceComponent } from '@decaf-ts/for-angular/terminal';
-import type { WorkspaceDirectoryEntry } from '../api/types';
+import type { WorkspaceDirectoryEntry } from '../../api/types';
 import {
   createFakeHarnessApi,
   directoryResult,
@@ -19,7 +29,9 @@ import {
   workspaceActivity,
   workspaceIndexStatus,
   workspaceView,
-} from '../testing/harness-ui-testing';
+} from '../../testing/harness-ui-testing';
+import type { WorkspaceSessionStateTone } from './theme';
+import { harnessWorkspacesPageTheme } from './theme';
 
 const WORKSPACES = [
   workspaceView({ workspaceId: 'ws-1', title: 'Main workspace' }),
@@ -31,6 +43,36 @@ const ENTRIES: WorkspaceDirectoryEntry[] = [
   { name: 'README.md', path: 'README.md', type: 'file' },
 ];
 
+let mediaDark: WritableSignal<boolean>;
+
+function mediaProvider(): { provide: unknown; useValue: unknown } {
+  mediaDark = signal(false);
+  return {
+    provide: NgxMediaService,
+    useValue: {
+      isDarkModeSignal: mediaDark,
+      toggleClass: (host: ElementRef<HTMLElement>, name: string, enabled: boolean) =>
+        host.nativeElement.classList.toggle(name, enabled),
+    },
+  };
+}
+
+function expectSlotRendered(fixture: ComponentFixture<HarnessWorkspacesPage>, classes: string): void {
+  const tokens = classes.split(/\s+/).filter(Boolean);
+  const rendered = Array.from(harnessRoot(fixture).querySelectorAll<HTMLElement>('*')).find((candidate) =>
+    tokens.every((token) => candidate.classList.contains(token))
+  );
+  expect(rendered, `theme slot classes: ${classes}`).toBeTruthy();
+}
+
+function expectClassTokens(element: Element | null, classes: string): void {
+  const tokens = classes.split(/\s+/).filter(Boolean);
+  expect(element, `theme slot classes: ${classes}`).toBeTruthy();
+  for (const token of tokens) {
+    expect(element!.classList.contains(token), `missing theme token '${token}'`).toBe(true);
+  }
+}
+
 describe('HarnessWorkspacesPage', () => {
   let api: ReturnType<typeof createFakeHarnessApi>;
 
@@ -38,7 +80,7 @@ describe('HarnessWorkspacesPage', () => {
     api = createFakeHarnessApi();
     TestBed.configureTestingModule({
       imports: [HarnessWorkspacesPage],
-      providers: harnessTestProviders(api),
+      providers: [...harnessTestProviders(api), mediaProvider()],
     });
     TestBed.overrideComponent(HarnessWorkspacesPage, {
       remove: {
@@ -54,23 +96,25 @@ describe('HarnessWorkspacesPage', () => {
     TestBed.resetTestingModule();
   });
 
-  function mount(): ComponentFixture<HarnessWorkspacesPage> {
-    return mountHarness(HarnessWorkspacesPage, {});
+  function mount(inputs: Record<string, unknown> = {}): ComponentFixture<HarnessWorkspacesPage> {
+    return mountHarness(HarnessWorkspacesPage, inputs);
   }
 
   function workspaceButtons(fixture: ComponentFixture<HarnessWorkspacesPage>): HTMLButtonElement[] {
-    return Array.from(harnessRoot(fixture).querySelectorAll('.harness-workspaces__workspace')) as HTMLButtonElement[];
+    return WORKSPACES.map((workspace) => byTestId<HTMLButtonElement>(fixture, `workspace-${workspace.workspaceId}`)).filter(
+      (button): button is HTMLButtonElement => button !== null
+    );
   }
 
   function entryButtons(fixture: ComponentFixture<HarnessWorkspacesPage>): HTMLButtonElement[] {
-    return Array.from(harnessRoot(fixture).querySelectorAll('.harness-workspaces__entry')) as HTMLButtonElement[];
+    return Array.from(harnessRoot(fixture).querySelectorAll('[data-testid="workspaces-entry"]')) as HTMLButtonElement[];
   }
 
   it('renders the workspace loading state', () => {
     api.workspaces.mockReturnValue(new Subject<never>().asObservable());
 
     const fixture = mount();
-    const status = harnessRoot(fixture).querySelector(".harness-workspaces__list [role='status']");
+    const status = harnessRoot(fixture).querySelector('[data-testid="workspaces-list-state"]');
 
     expect(fixture.componentInstance.loading()).toBe(true);
     expect(normalizeText(status?.textContent)).toBe('harness.workspaces.loading');
@@ -80,7 +124,7 @@ describe('HarnessWorkspacesPage', () => {
     api.workspaces.mockReturnValue(of([]));
 
     const fixture = mount();
-    const status = harnessRoot(fixture).querySelector(".harness-workspaces__list [role='status']");
+    const status = harnessRoot(fixture).querySelector('[data-testid="workspaces-list-state"]');
 
     expect(normalizeText(status?.textContent)).toBe('harness.workspaces.empty');
     expect(workspaceButtons(fixture)).toHaveLength(0);
@@ -90,7 +134,7 @@ describe('HarnessWorkspacesPage', () => {
     api.workspaces.mockReturnValue(throwError(() => ({ status: 500, error: 'boom' })));
 
     const fixture = mount();
-    const alert = harnessRoot(fixture).querySelector('.harness-workspaces__state--error') as HTMLElement;
+    const alert = harnessRoot(fixture).querySelector('[data-testid="workspaces-error"]') as HTMLElement;
 
     expect(alert.getAttribute('role')).toBe('alert');
     expect(normalizeText(alert.textContent)).toContain('boom');
@@ -113,7 +157,11 @@ describe('HarnessWorkspacesPage', () => {
     expect(buttons).toHaveLength(2);
     expect(buttons[0].getAttribute('aria-current')).toBe('true');
     expect(buttons[1].hasAttribute('aria-current')).toBe(false);
+    expectClassTokens(buttons[0], harnessWorkspacesPageTheme.workspaceActive);
+    expectClassTokens(buttons[1], harnessWorkspacesPageTheme.workspaceItem);
     expect(entryButtons(fixture)).toHaveLength(2);
+    expectClassTokens(entryButtons(fixture)[0], harnessWorkspacesPageTheme.entryDirectory);
+    expectClassTokens(entryButtons(fixture)[1], harnessWorkspacesPageTheme.entry);
     expect(normalizeText(entryButtons(fixture)[1].textContent)).toContain('README.md');
     expect(harnessRoot(fixture).querySelector('.stub-terminal')?.getAttribute('aria-disabled')).toBe('true');
   });
@@ -129,6 +177,8 @@ describe('HarnessWorkspacesPage', () => {
     expect(fixture.componentInstance.activeId()).toBe('ws-2');
     expect(api.workspaceFiles).toHaveBeenLastCalledWith('ws-2', { path: '.' });
     expect(workspaceButtons(fixture)[1].getAttribute('aria-current')).toBe('true');
+    expectClassTokens(workspaceButtons(fixture)[1], harnessWorkspacesPageTheme.workspaceActive);
+    expectClassTokens(workspaceButtons(fixture)[0], harnessWorkspacesPageTheme.workspaceItem);
   });
 
   it('renders files loading, empty and error states', () => {
@@ -138,20 +188,20 @@ describe('HarnessWorkspacesPage', () => {
     api.workspaceFiles.mockReturnValue(pending.asObservable());
     const loading = mount();
     expect(
-      normalizeText(loading.nativeElement.querySelector(".harness-workspaces__files [role='status']")?.textContent)
+      normalizeText(loading.nativeElement.querySelector('[data-testid="workspaces-files-state"]')?.textContent)
     ).toBe('harness.workspaces.filesLoading');
     loading.destroy();
 
     api.workspaceFiles.mockReturnValue(of(directoryResult({ entries: [] })));
     const empty = mount();
     expect(
-      normalizeText(empty.nativeElement.querySelector(".harness-workspaces__files [role='status']")?.textContent)
+      normalizeText(empty.nativeElement.querySelector('[data-testid="workspaces-files-state"]')?.textContent)
     ).toBe('harness.workspaces.filesEmpty');
     empty.destroy();
 
     api.workspaceFiles.mockReturnValue(throwError(() => ({ status: 500, error: 'files-boom' })));
     const errored = mount();
-    const alert = errored.nativeElement.querySelector(".harness-workspaces__files [role='alert']") as HTMLElement;
+    const alert = errored.nativeElement.querySelector('[data-testid="workspaces-files-error"]') as HTMLElement;
     expect(normalizeText(alert.textContent)).toContain('files-boom');
     (alert.querySelector('button') as HTMLButtonElement).click();
     errored.detectChanges();
@@ -187,7 +237,7 @@ describe('HarnessWorkspacesPage', () => {
     expect(fixture.componentInstance.fileContent()).toBe('export const answer = 42;');
     expect(
       normalizeText(
-        harnessRoot(fixture).querySelector('.harness-workspaces__editor-surface .harness-file-preview__pre')
+        harnessRoot(fixture).querySelector('[data-testid="workspaces-editor-surface"] .harness-file-preview__pre')
           ?.textContent
       )
     ).toBe('export const answer = 42;');
@@ -200,20 +250,20 @@ describe('HarnessWorkspacesPage', () => {
     const pending = new Subject<never>();
     api.workspaceFile.mockReturnValue(pending.asObservable());
     const loading = mount();
-    (loading.nativeElement.querySelectorAll('.harness-workspaces__entry')[1] as HTMLButtonElement).click();
+    (loading.nativeElement.querySelectorAll('[data-testid="workspaces-entry"]')[1] as HTMLButtonElement).click();
     loading.detectChanges();
     expect(
-      normalizeText(loading.nativeElement.querySelector(".harness-workspaces__editor [role='status']")?.textContent)
+      normalizeText(loading.nativeElement.querySelector('[data-testid="workspaces-editor-state"]')?.textContent)
     ).toBe('harness.workspaces.fileLoading');
     loading.destroy();
 
     api.workspaceFile.mockReturnValue(throwError(() => ({ status: 500, error: 'file-boom' })));
     const errored = mount();
     const beforeError = api.workspaceFile.mock.calls.length;
-    (errored.nativeElement.querySelectorAll('.harness-workspaces__entry')[1] as HTMLButtonElement).click();
+    (errored.nativeElement.querySelectorAll('[data-testid="workspaces-entry"]')[1] as HTMLButtonElement).click();
     errored.detectChanges();
     const editorAlert = errored.nativeElement.querySelector(
-      ".harness-workspaces__editor [role='alert']"
+      '[data-testid="workspaces-editor-error"]'
     ) as HTMLElement;
     expect(normalizeText(editorAlert.textContent)).toContain('file-boom');
     expect(api.workspaceFile).toHaveBeenCalledTimes(beforeError + 1);
@@ -361,7 +411,7 @@ describe('HarnessWorkspacesPage', () => {
 
     function selectRow(fixture: ComponentFixture<HarnessWorkspacesPage>, sessionId: string): void {
       const checkbox = byTestId<HTMLInputElement>(fixture, `workspace-session-${sessionId}`)?.querySelector(
-        '.harness-workspaces__session-check'
+        '[data-testid="workspaces-session-check"]'
       ) as HTMLInputElement;
       checkbox.dispatchEvent(new Event('change'));
       fixture.detectChanges();
@@ -396,9 +446,7 @@ describe('HarnessWorkspacesPage', () => {
 
       expect(byTestId(fixture, 'workspace-activity')).not.toBeNull();
       const rows = Array.from(
-        harnessRoot(fixture).querySelectorAll(
-          '.harness-workspaces__session:not(.harness-workspaces__session--archived)'
-        )
+        harnessRoot(fixture).querySelectorAll('li[data-testid^="workspace-session-"]')
       ) as HTMLElement[];
 
       expect(rows).toHaveLength(3);
@@ -408,7 +456,7 @@ describe('HarnessWorkspacesPage', () => {
       expect(normalizeText(rows[0].textContent)).toContain('harness.workspaces.activity.state.running');
       expect(normalizeText(rows[0].textContent)).toContain('Back-End');
       expect(normalizeText(rows[0].textContent)).toContain('turn');
-      expect(rows[0].querySelector('.harness-workspaces__session-check')).not.toBeNull();
+      expect(rows[0].querySelector('[data-testid="workspaces-session-check"]')).not.toBeNull();
       expect(byTestId(fixture, 'workspace-archive-selected')).not.toBeNull();
       expect(byTestId(fixture, 'workspace-index-tag')).toBeNull();
     });
@@ -429,9 +477,7 @@ describe('HarnessWorkspacesPage', () => {
 
       expect(byTestId(fixture, 'workspace-activity')).not.toBeNull();
       const rows = Array.from(
-        harnessRoot(fixture).querySelectorAll(
-          '.harness-workspaces__session:not(.harness-workspaces__session--archived)'
-        )
+        harnessRoot(fixture).querySelectorAll('li[data-testid^="workspace-session-"]')
       ) as HTMLElement[];
 
       expect(rows).toHaveLength(2);
@@ -461,7 +507,7 @@ describe('HarnessWorkspacesPage', () => {
       expect(normalizeText(byTestId(fixture, 'workspace-activity-empty')?.textContent)).toBe(
         'harness.workspaces.activity.empty'
       );
-      expect(harnessRoot(fixture).querySelectorAll('.harness-workspaces__session')).toHaveLength(0);
+      expect(harnessRoot(fixture).querySelectorAll('li[data-testid^="workspace-session-"]')).toHaveLength(0);
     });
 
     it('renders a running bounded-index tag with the in-flight ratio', () => {
@@ -577,7 +623,7 @@ describe('HarnessWorkspacesPage', () => {
       });
       expect(byTestId(fixture, 'workspace-archived-session-s-1')).not.toBeNull();
       expect(byTestId(fixture, 'workspace-session-s-1')).toBeNull();
-      expect(normalizeText(harnessRoot(fixture).querySelector('.harness-workspaces__notice')?.textContent)).toBe(
+      expect(normalizeText(harnessRoot(fixture).querySelector('[data-testid="workspaces-archive-notice"]')?.textContent)).toBe(
         'harness.workspaces.activity.archivedNotice'
       );
     });
@@ -703,7 +749,7 @@ describe('HarnessWorkspacesPage', () => {
       expect(byTestId(fixture, 'workspace-activity')).toBeNull();
       expect(byTestId(fixture, 'workspace-index-tag')).toBeNull();
       expect(byTestId(fixture, 'workspace-archived')).toBeNull();
-      expect(harnessRoot(fixture).querySelectorAll('.harness-workspaces__session')).toHaveLength(0);
+      expect(harnessRoot(fixture).querySelectorAll('li[data-testid^="workspace-session-"]')).toHaveLength(0);
     });
 
     it('has no WCAG A/AA axe violations for an activity screen', async () => {
@@ -735,5 +781,265 @@ describe('HarnessWorkspacesPage', () => {
 
       await expectNoAxeViolations(harnessRoot(fixture));
     });
+  });
+  const TONES: WorkspaceSessionStateTone[] = ['running', 'waiting', 'idle', 'archived'];
+  const SLOTS = [
+    'root',
+    'header',
+    'title',
+    'headerActions',
+    'notice',
+    'button',
+    'buttonPrimary',
+    'buttonQuiet',
+    'overlay',
+    'dialog',
+    'sectionTitle',
+    'hint',
+    'field',
+    'fieldControl',
+    'pathRow',
+    'fieldText',
+    'browser',
+    'browserHeader',
+    'browserPath',
+    'browserList',
+    'browserEntry',
+    'browserCreate',
+    'dialogActions',
+    'state',
+    'stateError',
+    'empty',
+    'resources',
+    'projects',
+    'projectList',
+    'project',
+    'projectName',
+    'projectKey',
+    'activity',
+    'activityHeader',
+    'indexTag',
+    'indexDot',
+    'indexDotRunning',
+    'sessionList',
+    'session',
+    'sessionArchived',
+    'sessionCheck',
+    'sessionTitle',
+    'sessionMeta',
+    'sessionActions',
+    'archived',
+    'archivedSummary',
+    'filesHeader',
+    'path',
+    'entries',
+    'entry',
+    'entryDirectory',
+    'entryIcon',
+    'workspaceItem',
+    'workspaceActive',
+    'workspaceTitle',
+    'layout',
+    'listPane',
+    'filesPane',
+    'editor',
+    'editorSurface',
+    'editorSurfaceEmpty',
+    'terminal',
+  ] as const;
+
+  it('declares the 62 theme slots and the four session state tone keys', () => {
+    expect(SLOTS).toHaveLength(62);
+    expect(Object.keys(harnessWorkspacesPageTheme).filter((key) => key !== 'sessionStateTone').sort()).toEqual(
+      [...SLOTS].sort()
+    );
+    expect(Object.keys(harnessWorkspacesPageTheme.sessionStateTone).sort()).toEqual([...TONES].sort());
+  });
+
+  it('renders every theme slot and session state tone through the rendered DOM', () => {
+    const theme = harnessWorkspacesPageTheme;
+    api.workspaces.mockReturnValue(
+      of([
+        workspaceView({
+          workspaceId: 'ws-1',
+          title: 'Main workspace',
+          path: '/work/main',
+          sessionIds: ['s-1', 's-2', 's-3', 's-4'],
+          activity: workspaceActivity({
+            activeSessions: [
+              {
+                sessionId: 's-1',
+                state: 'running',
+                agent: 'Back-End',
+                updatedAt: '2026-12-13T10:00:00.000Z',
+                activity: [{ kind: 'turn', items: [{ id: 't-1' }] }],
+              },
+              { sessionId: 's-2', state: 'waiting' },
+              { sessionId: 's-3', state: 'idle' },
+            ],
+            archivedSessionIds: ['s-4'],
+            index: workspaceIndexStatus({
+              indexConcurrency: 3,
+              indexLimit: 25,
+              indexed: 7,
+              pending: 4,
+              inFlight: 2,
+            }),
+          }),
+        }),
+        workspaceView({ workspaceId: 'ws-2', title: 'Scratch workspace', path: '/work/scratch' }),
+      ])
+    );
+    api.sessions.mockReturnValue(
+      of([
+        sessionSummary({ sessionId: 's-1', title: 'Fix login' }),
+        sessionSummary({ sessionId: 's-2', title: 'Refactor' }),
+        sessionSummary({ sessionId: 's-3', title: 'Idle one' }),
+        sessionSummary({ sessionId: 's-4', title: 'Archived one' }),
+      ])
+    );
+    api.workspaceFiles.mockReturnValue(of(directoryResult({ entries: ENTRIES })));
+    api.workspaceProjects.mockReturnValue(
+      of([projectView({ id: 'p1', name: 'Alpha', key: 'ALP', workspaceId: 'ws-1' })])
+    );
+    api.workspaceFile.mockReturnValue(of(fileText({ path: 'README.md', text: '# Workspace' })));
+
+    const fixture = mount();
+
+    for (const slot of [
+      theme.root,
+      theme.header,
+      theme.title,
+      theme.headerActions,
+      theme.buttonQuiet,
+      theme.empty,
+      theme.resources,
+      theme.projects,
+      theme.projectList,
+      theme.project,
+      theme.projectName,
+      theme.projectKey,
+      theme.activity,
+      theme.activityHeader,
+      theme.indexTag,
+      theme.indexDotRunning,
+      theme.sessionList,
+      theme.session,
+      theme.sessionArchived,
+      theme.sessionCheck,
+      theme.sessionTitle,
+      theme.sessionMeta,
+      theme.sessionActions,
+      theme.archived,
+      theme.archivedSummary,
+      theme.filesHeader,
+      theme.path,
+      theme.entries,
+      theme.entry,
+      theme.entryDirectory,
+      theme.entryIcon,
+      theme.workspaceItem,
+      theme.workspaceActive,
+      theme.workspaceTitle,
+      theme.layout,
+      theme.listPane,
+      theme.filesPane,
+      theme.editor,
+      theme.editorSurfaceEmpty,
+      theme.terminal,
+    ]) {
+      expectSlotRendered(fixture, slot);
+    }
+    for (const tone of TONES) {
+      expectSlotRendered(fixture, theme.sessionStateTone[tone]);
+    }
+
+    fixture.componentInstance.startCreate();
+    fixture.componentInstance.createNotice.set('Workspace created');
+    fixture.componentInstance.createError.set('bad path');
+    fixture.componentInstance.browseOpen.set(true);
+    fixture.componentInstance.browsePath.set('/work');
+    fixture.componentInstance.browseEntries.set([{ name: 'docs', type: 'directory' }]);
+    fixture.componentInstance.newFolderName.set('new');
+    fixture.detectChanges();
+
+    for (const slot of [
+      theme.notice,
+      theme.button,
+      theme.buttonPrimary,
+      theme.overlay,
+      theme.dialog,
+      theme.sectionTitle,
+      theme.hint,
+      theme.field,
+      theme.fieldControl,
+      theme.pathRow,
+      theme.fieldText,
+      theme.browser,
+      theme.browserHeader,
+      theme.browserPath,
+      theme.browserList,
+      theme.browserEntry,
+      theme.browserCreate,
+      theme.dialogActions,
+      theme.state,
+      theme.stateError,
+    ]) {
+      expectSlotRendered(fixture, slot);
+    }
+
+    fixture.componentInstance.cancelCreate();
+    fixture.componentInstance.openFile('README.md');
+    fixture.detectChanges();
+    expectSlotRendered(fixture, theme.editorSurface);
+
+    api.workspaces.mockReturnValue(
+      of([
+        workspaceView({
+          workspaceId: 'ws-1',
+          activity: workspaceActivity({
+            index: workspaceIndexStatus({ indexLimit: 10, indexed: 10, pending: 0, complete: true }),
+          }),
+        }),
+      ])
+    );
+    api.workspaceFiles.mockReturnValue(of(directoryResult({ entries: ENTRIES })));
+    const complete = mount();
+    expectSlotRendered(complete, theme.indexDot);
+  });
+
+  it('exposes the IDecafComponent surface and joins caller classes on the root slot', () => {
+    api.workspaces.mockReturnValue(of([WORKSPACES[0]]));
+    api.workspaceFiles.mockReturnValue(of(directoryResult({ entries: ENTRIES })));
+
+    const mounted = mount({ className: 'caller-class' });
+    const component = mounted.componentInstance;
+    expect(isSignal(component.className)).toBe(true);
+    expect(isSignal(component.uid)).toBe(true);
+    expect(isSignal(component.locale)).toBe(true);
+    expect(isSignal(component.refreshing)).toBe(true);
+    expect(isSignal(component.elementClass)).toBe(true);
+    expect(component.uid()).toMatch(/^dcf-harness-workspaces-page-/);
+
+    const root = byTestId(mounted, 'workspaces-page');
+    expect(root?.classList.contains('caller-class')).toBe(true);
+    expect(root?.classList.contains('dcf-harness-workspaces')).toBe(true);
+  });
+
+  it('follows the media service dark palette and honours enableDarkMode', () => {
+    api.workspaces.mockReturnValue(of([WORKSPACES[0]]));
+    api.workspaceFiles.mockReturnValue(of(directoryResult({ entries: ENTRIES })));
+
+    const mounted = mount();
+    const host = harnessRoot(mounted);
+    expect(host.classList.contains(AngularEngineKeys.DARK_PALETTE_CLASS)).toBe(false);
+
+    mediaDark.set(true);
+    mounted.detectChanges();
+    expect(host.classList.contains(AngularEngineKeys.DARK_PALETTE_CLASS)).toBe(true);
+
+    mounted.componentRef.setInput('enableDarkMode', false);
+    mounted.detectChanges();
+    expect(host.classList.contains(AngularEngineKeys.DARK_PALETTE_CLASS)).toBe(false);
   });
 });

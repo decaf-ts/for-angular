@@ -11,7 +11,7 @@ import { TranslateLoader, TranslateModule, TranslateService } from '@ngx-transla
 import type { TranslationObject } from '@ngx-translate/core';
 import { firstValueFrom, of } from 'rxjs';
 import appTranslations from '../../../../assets/i18n/en.json';
-import { HarnessWorkspacesPage } from '../../../../harness-ui/workspaces/harness-workspaces-page.component';
+import { HarnessWorkspacesPage } from '../../../../harness-ui/workspaces/harness-workspaces-page/harness-workspaces-page.component';
 import { WorkspacesPage } from './workspaces.page';
 
 /** Loads the English app catalog so page labels assert as the user reads them. */
@@ -50,13 +50,13 @@ describe('WorkspacesPage — Page contract', () => {
     await vi.waitFor(() => {
       detect();
       expect(query('[data-testid="workspace-ws-ops"]')).not.toBeNull();
-      expect(queryAll('.harness-workspaces__entry').length).toBeGreaterThan(0);
+      expect(queryAll('[data-testid="workspaces-entry"]').length).toBeGreaterThan(0);
     });
   }
 
   function entryByText(text: string): HTMLButtonElement | null {
     return (
-      (queryAll<HTMLButtonElement>('.harness-workspaces__entry').find((element) =>
+      (queryAll<HTMLButtonElement>('[data-testid="workspaces-entry"]').find((element) =>
         (element.textContent ?? '').includes(text)
       ) as HTMLButtonElement | undefined) ?? null
     );
@@ -109,7 +109,7 @@ describe('WorkspacesPage — Page contract', () => {
     entryByText('README.md')!.click();
     await vi.waitFor(() => {
       detect();
-      expect(query('.harness-workspaces__editor-surface')?.textContent).toContain('Harness workspace');
+      expect(query('[data-testid="workspaces-editor-surface"]')?.textContent).toContain('Harness workspace');
     });
     entryByText('docs')!.click();
     await vi.waitFor(() => {
@@ -119,7 +119,7 @@ describe('WorkspacesPage — Page contract', () => {
     entryByText('runbook.md')!.click();
     await vi.waitFor(() => {
       detect();
-      expect(query('.harness-workspaces__editor-surface')?.textContent).toContain('Incident runbook');
+      expect(query('[data-testid="workspaces-editor-surface"]')?.textContent).toContain('Incident runbook');
     });
   });
 

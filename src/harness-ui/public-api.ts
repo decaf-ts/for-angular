@@ -268,7 +268,7 @@ export {
   isValidProvider,
   looksLikeRawSecret,
 } from './projects/scoping-validation';
-export { HarnessWorkspacesPage } from './workspaces/harness-workspaces-page.component';
+export { HarnessWorkspacesPage } from './workspaces/harness-workspaces-page/harness-workspaces-page.component';
 export { HarnessWorkspaceFilesTab } from './workspaces/harness-workspace-files-tab/harness-workspace-files-tab.component';
 export { HarnessWorkspaceSessionPage } from './workspaces/harness-workspace-session.page';
 export {
