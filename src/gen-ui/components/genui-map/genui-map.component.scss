@@ -74,7 +74,7 @@
 }
 
 .genui-map__list button:hover {
-  background: var(--dsl-g-hover, var(--decaf-hover-color, transparent));
+  background: var(--dsl-g-hover, var(--decaf-hover-color, var(--dcf-color-gray-2)));
 }
 
 .genui-map__list button:focus-visible {
@@ -90,7 +90,7 @@
 /* Selected option: a tinted surface step plus the accent hairline, so the
    selection reads without a second full-strength accent fill. */
 .genui-map__list button.genui-map__item--selected {
-  background: var(--dsl-g-tint, var(--decaf-tint-color, transparent));
+  background: var(--dsl-g-tint, var(--decaf-tint-color, var(--dcf-color-gray-2)));
   border-color: var(--dsl-g-accent, var(--decaf-accent-color, var(--dcf-color-secondary)));
 }
 
