@@ -2,6 +2,11 @@
 author: claude/claude-sonnet-5-5
 session: 0b598fc3-76e5-474b-8b95-6a23ef76988e
 date: 2026-12-15
+resolved_by: "claude-code/deepseek-v4.1-flash-2"
+resolved_session: "03e7ee97-7970-4b28-824e-1011a51dd01d"
+resolved_at: "2026-12-15"
+resolution: "fixed"
+resolution_note: "fixed by 32342996 (completed by 5fc470c9, e7128be6; approved and closed at 90fd2bfc)"
 ---
 
 # TICKET-15-12-2026-02: Port add-properties to the new component standard
