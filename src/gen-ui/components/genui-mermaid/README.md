@@ -78,6 +78,12 @@ live in `src/gen-ui/i18n/genui-i18n.ts`; no key is added or renamed here.
 The hooks are the published selector contract: the palette contract spec and the story `play`
 function query them verbatim. `theme.ts` holds class names only — never colours.
 
+The stylesheet owns the presentation inside the component's own view (Angular's view
+encapsulation, so the hosting `GenuiNodeComponent` stylesheet cannot reach it): the host is
+`display: block`, the figure drops its default margin, the rendered SVG is a block box with
+`max-width: 100%` and `height: auto`, and `genui-empty` is a muted 0.8rem status line on
+`--decaf-surface-alt` at `--dcf-radius-sm`.
+
 ## Gotchas
 
 - **Never rename the published class hooks.** Consumers, the contract gate and the story play
