@@ -35,8 +35,6 @@
 .genui-diagram__zone text {
   font-size: 9px;
   fill: var(--dsw-alias-label-secondary, var(--decaf-muted-color, var(--dcf-color-gray-5)));
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
 }
 .genui-diagram__edge {
   stroke: var(--dsw-alias-label-secondary, var(--decaf-muted-color, var(--dcf-color-gray-5)));
@@ -73,7 +71,7 @@
   fill: var(--dcf-color-gray-6);
 }
 .genui-diagram__tag {
-  font-size: 7px;
+  font-size: 8px;
   fill: var(--dcf-color-gray-6);
 }
 .genui-diagram__node[data-type='focal'] .genui-diagram__label,
