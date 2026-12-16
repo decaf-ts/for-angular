@@ -196,3 +196,23 @@ have disrupted the sibling session using it. The rendered DOM is proven determin
 two component specs and both story `Default` plays; the owner/reviewer can walk
 `Components/Gen UI/Mermaid` and `Components/Gen UI/Plot` once the Storybook dev server is
 restarted.
+
+## Review round 2 evidence (implementer, 2026-12-16)
+
+Fix round 2 applied criterion 14's revised default series chains and AC18's README wording; the
+mermaid component and story are byte-identical. The plot `PALETTE` now carries the six exact
+surface-aware chains, the stylesheet carries the `:host-context(.dcf-palette-dark)` /
+`--genui-plot-chart-4` override between the palette mixin and the `.genui-plot svg` rule, the plot
+spec pins the chains through the rendered series and asserts the exact override, and the README's
+colour-audit wording matches the audit split (gate: `.ts`/`.html`/`.scss`/`theme.ts`; spec: the
+stylesheet).
+
+| # | Gate | Command | Output | Exit |
+| --- | --- | --- | --- | --- |
+| 1 | Scoped lib unit | `npm run test:fast -- --include='**/genui-plot*.spec.ts' --include='**/genui-mermaid*.spec.ts' --include='**/genui-palette.spec.ts'` | `Test Files 5 passed (5)`, `Tests 58 passed (58)` - plot component 16, mermaid component 18, mermaid story 3, plot story 3, palette 18 | 0 |
+| 2 | Lint | `rtk proxy npm run lint` | `All files pass linting.` | 0 |
+| 3 | Spec typecheck | `npx tsc -p tsconfig.spec.json --noEmit` | `TypeScript: No errors found`; `spec types exit 0` | 0 |
+| 4 | Lib typecheck | `npx tsc -p tsconfig.lib.json --noEmit --sourceMap` | `TypeScript: No errors found`; `lib types exit 0` | 0 |
+| 5 | Contract (state) | `node workdocs/ai/specs/features/entry-component-contract-port-genui-mermaid-plot/check-genui-mermaid-plot-contract.mjs` | `check-genui-mermaid-plot-contract: rows 113 and 114 assigned to this spec` | 0 |
+| 6 | Contract (gate) | `node .../check-genui-mermaid-plot-contract.mjs --contract` | `check-genui-mermaid-plot-contract: rows 113 and 114 assigned to this spec, contract green` | 0 |
+| 7 | Parent roadmap | `node workdocs/ai/specs/features/entry-component-contract-port-program/check-roadmap.mjs` | `check-roadmap: 173 rows, 48 ported, 43 pending, 3 done, 42 in spec, 37 excluded` | 0 |

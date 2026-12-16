@@ -51,9 +51,18 @@ stylesheet compiles the entry's `_genui-palette.scss` dark mixin. No template or
 - Series colors paint through style bindings (`[style.stroke]`, `[style.fill]`, and the swatch
   `[style.background]`) so CSS `var()` token expressions resolve.
 - An explicit `entry.color` always wins. Otherwise the six-entry default palette cycles by
-  series index (index 6 wraps to index 0), each entry a token chain:
-  `var(--dsl-g-chart-N, var(--dsw-alias-chart-N, …--dcf-color-*))`, index 0 also falling through
-  `--decaf-accent-color` to `--dcf-color-secondary`.
+  series index (index 6 wraps to index 0), each entry a `--dsl-g-chart-N` → `--dsw-alias-chart-N`
+  → palette-token chain with these fallbacks: `--dcf-color-secondary` (index 0, also falling
+  through `--decaf-accent-color` in dark), `--dcf-color-success-shade` (index 1), 85%
+  `--dcf-color-warning-shade` mixed with `--dcf-color-contrast-black` (index 2),
+  `--dcf-color-primary` (index 3), `--dcf-color-tertiary` (index 4) and `--dcf-color-danger`
+  (index 5).
+- Every default ink clears the WCAG 2.2 SC 1.4.11 3:1 non-text floor on the light `#fff`
+  surface, the dark card gray-8 `#1e293b` and the dark page gray-9 `#111827`. Index 3 cannot
+  pass in dark with the semantic primary, so the stylesheet lifts it under
+  `:host-context(.dcf-palette-dark)` through
+  `--genui-plot-chart-4: color-mix(in srgb, var(--dcf-color-primary) 55%, var(--dcf-color-contrast-white));`.
+  A host `--dsl-g-chart-N`/`--dsw-alias-chart-N` override still wins first.
 
 ## Accessibility
 
@@ -77,7 +86,9 @@ function query them verbatim. `theme.ts` holds class names only — never colour
 - **Never rename the published class hooks.** Consumers, the contract gate and the story play
   select on `genui-plot` / `genui-empty` / `genui-legend` / `genui-legend__swatch`.
 - **Colors live in the token chains, not in `theme.ts`.** A literal hex outside `#fff`/`#000` is a
-  palette violation; the contract gate and the component spec both fail on one.
+  palette violation. The contract gate scans the component `.ts`, `.html`, `.scss` and `theme.ts`
+  for one; the component spec scans only the stylesheet (plus the rendered series values, which
+  must match the documented chains).
 - **The dark palette comes from the media service.** The `IDecafComponent` effect toggles
   `dcf-palette-dark` on the host; the stylesheet must keep
   `@use "../genui-palette"` + `@include genui-palette.dark-palette` so the 12 dark `--decaf-*`
@@ -96,7 +107,8 @@ npm run test:fast -- --include='**/genui-plot*.spec.ts' --include='**/genui-pale
 `genui-plot.component.spec.ts` is deterministic (no engine or network) and proves the empty and
 invalid-expression fallbacks, figure/title/aria/legend rendering, default and custom bounds with
 params, the 160-point projection box, line/area open paths and scatter circles, color override
-precedence and the six-entry token palette cycle with wrap, the Portuguese locale, the palette-only
-stylesheet, every theme slot, the `IDecafComponent` surface, the dark reaction and the
-`@Dynamic()` registration. `genui-palette.spec.ts` proves this component's compiled stylesheet
-carries all 12 dark `--decaf-*` tokens under `.dcf-palette-dark`.
+precedence and the six-entry token palette cycle with wrap and the exact chains, the stylesheet's
+`--genui-plot-chart-4` dark override, the Portuguese locale, the palette-only stylesheet, every
+theme slot, the `IDecafComponent` surface, the dark reaction and the `@Dynamic()` registration.
+`genui-palette.spec.ts` proves this component's compiled stylesheet carries all 12 dark
+`--decaf-*` tokens under `.dcf-palette-dark`.

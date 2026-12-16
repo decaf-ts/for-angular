@@ -492,3 +492,48 @@ deterministically by the two component specs and by the `Default` plays recorded
 - Dark palette: both components compile the 12-token mixin (palette spec green) and toggle
   `dcf-palette-dark` from the media signal (specs drive it on/off). **verified** (specs). Visual
   dark render: **not checked** (Storybook preview broken, see above).
+
+## Review round 2 fix (implementer, 2026-12-16)
+
+Applied the revised criterion 14 palette (finding B1) and the AC18 README wording. Only the plot
+folder changed; the mermaid component, its template, stylesheet, spec and story are byte-identical.
+
+- `src/gen-ui/components/genui-plot/genui-plot.component.ts`: `PALETTE` now holds the six exact
+  surface-aware chains — index 0 `--decaf-accent-color`/`--dcf-color-secondary`, index 1
+  `--dcf-color-success-shade`, index 2 85% `--dcf-color-warning-shade` +
+  `--dcf-color-contrast-black`, index 3 `--genui-plot-chart-4`/`--dcf-color-primary`, index 4
+  `--dcf-color-tertiary`, index 5 `--dcf-color-danger`, each behind `--dsl-g-chart-N` →
+  `--dsw-alias-chart-N`. The `PALETTE` JSDoc records the 3:1 surface rule and the dark override;
+  the `entry.color` precedence and the style bindings are unchanged.
+- `src/gen-ui/components/genui-plot/genui-plot.component.scss`: the exact
+  `:host-context(.dcf-palette-dark) { --genui-plot-chart-4: color-mix(in srgb, var(--dcf-color-primary) 55%, var(--dcf-color-contrast-white)); }`
+  block sits after `@include genui-palette.dark-palette` and before `.genui-plot svg`.
+- `src/gen-ui/components/genui-plot/genui-plot.component.spec.ts`: the PALETTE constant pins the
+  new chains, the cycle test asserts the rendered series colors against them (including index 6
+  wrapping), and a new test asserts the `:host-context(.dcf-palette-dark)` block carries the exact
+  `--genui-plot-chart-4` override between the mixin and the `.genui-plot svg` rule. Plot spec 15 →
+  16 tests.
+- `src/gen-ui/components/genui-plot/README.md`: the series-colors section names the six fallbacks,
+  the three surfaces and the dark override; the gotcha now says the contract gate scans
+  `.ts`/`.html`/`.scss`/`theme.ts` while the component spec scans only the stylesheet (plus the
+  rendered series values).
+
+Contrast re-measured independently (WCAG relative luminance) on the resolved inks at the
+delivered head:
+
+| # | on `#fff` | on gray-8 | on gray-9 |
+| --- | --- | --- | --- |
+| 0 | 5.17 | 6.28 | 7.61 |
+| 1 | 3.36 | 4.36 | 5.28 |
+| 2 | 3.72 | 3.93 | 4.77 |
+| 3 | 7.76 | 5.20 | 6.30 |
+| 4 | 3.68 | 3.97 | 4.82 |
+| 5 | 4.83 | 3.03 | 3.67 |
+
+Every parity clears 3:1; index 5 on gray-8 is the thinnest (3.03). Gate results at the fix-round
+HEAD: scoped unit `Test Files 5 passed (5)`, `Tests 58 passed (58)` (plot 16, mermaid 18, mermaid
+story 3, plot story 3, palette 18); lint `All files pass linting.`; both typechecks
+`TypeScript: No errors found`; contract state and gate exit 0 (`contract green`); roadmap
+`173 rows, 48 ported, 43 pending, 3 done, 42 in spec, 37 excluded`. The `--contract` mode is green
+at this head (it was red with the old chains). No screenshot was produced (`POLICY.md`).
+

@@ -11,15 +11,19 @@ import type { GenuiNode, GenuiPlot } from '../../types';
 import { GenuiPlotComponent } from './genui-plot.component';
 import { genuiPlotTheme } from './theme';
 
-/** The documented default series token chains, index for index. */
+/** The documented surface-aware default series token chains, index for index. */
 const PALETTE = [
   'var(--dsl-g-chart-1, var(--dsw-alias-chart-1, var(--decaf-accent-color, var(--dcf-color-secondary))))',
-  'var(--dsl-g-chart-2, var(--dsw-alias-chart-2, var(--dcf-color-success)))',
-  'var(--dsl-g-chart-3, var(--dsw-alias-chart-3, var(--dcf-color-warning)))',
-  'var(--dsl-g-chart-4, var(--dsw-alias-chart-4, var(--dcf-color-primary)))',
+  'var(--dsl-g-chart-2, var(--dsw-alias-chart-2, var(--dcf-color-success-shade)))',
+  'var(--dsl-g-chart-3, var(--dsw-alias-chart-3, color-mix(in srgb, var(--dcf-color-warning-shade) 85%, var(--dcf-color-contrast-black))))',
+  'var(--dsl-g-chart-4, var(--dsw-alias-chart-4, var(--genui-plot-chart-4, var(--dcf-color-primary))))',
   'var(--dsl-g-chart-5, var(--dsw-alias-chart-5, var(--dcf-color-tertiary)))',
   'var(--dsl-g-chart-6, var(--dsw-alias-chart-6, var(--dcf-color-danger)))',
 ];
+
+/** The dark-surface lift of the primary ink, keeping WCAG 2.2 SC 1.4.11 3:1. */
+const DARK_OVERRIDE =
+  '--genui-plot-chart-4: color-mix(in srgb, var(--dcf-color-primary) 55%, var(--dcf-color-contrast-white));';
 
 const WAVES: GenuiPlot = {
   type: 'plot',
@@ -269,6 +273,17 @@ describe('GenuiPlotComponent', () => {
       );
       expect(offPalette).toEqual([]);
       expect(scss).not.toMatch(/(?:rgba?|hsla?)\(/);
+    });
+
+    it('ships the --genui-plot-chart-4 dark override between the palette mixin and the svg rule', () => {
+      const scss = stylesheetText();
+
+      expect(scss).toContain(':host-context(.dcf-palette-dark)');
+      expect(scss).toContain(DARK_OVERRIDE);
+      expect(scss.indexOf('genui-palette.dark-palette')).toBeLessThan(
+        scss.indexOf(DARK_OVERRIDE)
+      );
+      expect(scss.indexOf(DARK_OVERRIDE)).toBeLessThan(scss.indexOf('.genui-plot svg'));
     });
   });
 

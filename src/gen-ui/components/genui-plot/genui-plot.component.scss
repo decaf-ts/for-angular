@@ -2,6 +2,10 @@
 
 @include genui-palette.dark-palette;
 
+:host-context(.dcf-palette-dark) {
+  --genui-plot-chart-4: color-mix(in srgb, var(--dcf-color-primary) 55%, var(--dcf-color-contrast-white));
+}
+
 .genui-plot svg {
   width: 100%;
   height: 220px;
