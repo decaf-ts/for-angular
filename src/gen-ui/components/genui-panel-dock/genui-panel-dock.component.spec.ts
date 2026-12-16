@@ -98,6 +98,18 @@ describe('GenuiPanelDockComponent', () => {
   });
 
   describe('component contract', () => {
+    // Independent expected values: a changed theme value must fail the DOM assertions below, not
+    // only agree with itself through the constant.
+    const EXPECTED_HOOKS = {
+      root: 'genui-panel',
+      header: 'genui-panel__header',
+      badge: 'genui-panel__badge',
+      title: 'genui-panel__title',
+      close: 'genui-panel__close',
+      body: 'genui-panel__body',
+      empty: 'genui-panel__empty',
+    } as const;
+
     const SLOTS = [
       ['root', 'aside'],
       ['header', 'header'],
@@ -108,11 +120,16 @@ describe('GenuiPanelDockComponent', () => {
       ['empty', 'p'],
     ] as const;
 
-    it.each(SLOTS)('renders the %s slot from the theme constant', (slot, tag) => {
+    it('declares the published hook for every theme slot', () => {
+      expect(genuiPanelDockTheme).toEqual(EXPECTED_HOOKS);
+    });
+
+    it.each(SLOTS)('renders the %s slot with its literal hook', (slot, tag) => {
       const fixture = mount();
-      const node = el(fixture).querySelector(`.${genuiPanelDockTheme[slot]}`);
+      const node = el(fixture).querySelector(`.${EXPECTED_HOOKS[slot]}`);
 
       expect(node).not.toBeNull();
+      expect(node?.classList.contains(EXPECTED_HOOKS[slot])).toBe(true);
       expect(node?.tagName.toLowerCase()).toBe(tag);
     });
 

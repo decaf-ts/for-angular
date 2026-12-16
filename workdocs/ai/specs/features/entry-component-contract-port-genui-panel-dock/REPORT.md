@@ -281,10 +281,11 @@ base `8d02b78c`; S2 commit records this report, `evidence/index.md` and the entr
   muted text resolve through `--dsl-g-*` -> `--decaf-*` with keyword terminals, the badge fill is a
   `color-mix` tint of `--dcf-color-secondary` and its text resolves through the accent chain. The
   palette `@use`/`@include` and every layout rule are kept.
-- `genui-panel-dock.component.spec.ts`: the 3 behavior tests are preserved and 12 contract tests are
-  added (7 parameterized theme-slot DOM assertions, the published body slot, the `IDecafComponent`
-  surface/uid/caller-class merge, the media-signal dark toggle through a stub `NgxMediaService`, the
-  `NgxRenderingEngine` registration and the Portuguese `panel.*` labels).
+- `genui-panel-dock.component.spec.ts`: the 3 behavior tests are preserved and 13 contract tests are
+  added (the literal hook map, 7 parameterized theme-slot DOM assertions against those literals, the
+  published body slot, the `IDecafComponent` surface/uid/caller-class merge, the media-signal dark
+  toggle through a stub `NgxMediaService`, the `NgxRenderingEngine` registration and the Portuguese
+  `panel.*` labels).
 - `README.md` (new folder guide): what it is, Consumer API table, behavior contracts, the seven-slot
   hook table, the dark mixin and the gotchas (root hook is `genui-panel`; the spec is a computed over
   the service signal; `close()` clears the panel, it does not hide the dock).
@@ -308,6 +309,26 @@ None on the component contract. Two process notes:
   `graphify update`; the orchestrator owns the graph refresh at closing. vs the alternative of
   amending the commits to drop the graph files (not allowed: no amend). No product file is affected.
 
+### Fix round 1 (review findings, all addressed)
+
+- **Badge contrast (P1).** The badge text chain now ends in `--dcf-color-secondary-shade` in light
+  (dark keeps `--decaf-accent-color`): `var(--dsl-g-accent, var(--decaf-accent-color,
+  var(--dcf-color-secondary-shade, currentColor)))`. Measured contrast: light **5.66:1** over white
+  and **5.45:1** over gray-50 (badge ink `#1d4ed8` on the 12% `--dcf-color-secondary` tint), dark
+  **5.66:1** (`#87a9f4` on the tint over gray-800). All pass WCAG AA 4.5:1 at the 0.65rem size; the
+  previous light chain (`#2563eb`) was 4.37:1 over white.
+- **Surface fallback (P2).** `var(--decaf-surface-color, transparent)` -> `var(--decaf-surface-color,
+  #fff)`, so the light dock keeps its panel surface (no light `--decaf-surface-color` is defined);
+  same fallback as `genui-block.component.scss`.
+- **C2 proof (P2).** The contract gate now hashes `GenuiPanelService`, `panel.ts`,
+  `render-context.ts` and the i18n catalogs against their reviewed-HEAD sha256 and fails on any
+  change.
+- **C3/C4 proof (P2).** The gate now requires the literal `type="button"`, the close
+  `[attr.aria-label]="closeLabel"`, `{{ spec()?.title ?? title }}` and the `@else` branch, and
+  matches each slot-to-hook pair with a `slot: 'hook'` regex (a swapped mapping fails). The dock
+  spec asserts the literal hooks from its own expected map (and that the theme constant equals it),
+  so the DOM walk no longer reads the value under test from the constant itself.
+
 ### Live scenario
 
 Not walked in a live browser this run. Under `POLICY.md` (2026-12-16) no screenshot is produced;
@@ -317,8 +338,8 @@ Close, Dark mode) remains available and is prose-only.
 
 ### Gates at the delivered HEAD
 
-- Scoped lib unit: 4 files, 40 tests passed (dock 15, dock story spec 3, visual wiring 4, palette
-  18), `Tests 40 passed (40)`.
+- Scoped lib unit: 4 files, 41 tests passed (dock 16, dock story spec 3, visual wiring 4, palette
+  18), `Tests 41 passed (41)`.
 - `rtk proxy npm run lint`: `All files pass linting.`, exit 0.
 - `npx tsc -p tsconfig.spec.json --noEmit`: `TypeScript: No errors found`, exit 0.
 - `npx tsc -p tsconfig.lib.json --noEmit --sourceMap`: `TypeScript: No errors found`, exit 0.

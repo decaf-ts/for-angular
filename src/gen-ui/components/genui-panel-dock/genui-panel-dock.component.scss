@@ -11,7 +11,7 @@
   flex-direction: column;
   border: 1px solid var(--dsl-g-border, var(--decaf-border-color, currentColor));
   border-radius: 14px;
-  background: var(--dsl-g-surface, var(--decaf-surface-color, transparent));
+  background: var(--dsl-g-surface, var(--decaf-surface-color, #fff));
   max-height: 100%;
   min-height: 0;
 }
@@ -29,7 +29,7 @@
   text-transform: uppercase;
   letter-spacing: 0.08em;
   background: color-mix(in srgb, var(--dcf-color-secondary) 12%, transparent);
-  color: var(--dsl-g-accent, var(--decaf-accent-color, var(--dcf-color-secondary, currentColor)));
+  color: var(--dsl-g-accent, var(--decaf-accent-color, var(--dcf-color-secondary-shade, currentColor)));
   border-radius: 999px;
   padding: 0.05rem 0.45rem;
 }

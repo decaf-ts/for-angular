@@ -162,7 +162,7 @@ by the orchestrator was already in the index at commit time (flagged in `REPORT.
 
 | # | Gate | Command | Result at this HEAD |
 | --- | --- | --- | --- |
-| 1 | Scoped lib unit | `npm run test:fast -- --include='**/genui-panel-dock*.spec.ts' --include='**/genui-visual-wiring*.spec.ts' --include='**/genui-palette.spec.ts'` | 4 files passed, 40 tests: dock component 15, dock story spec 3, visual wiring 4, palette 18 (`Test Files 4 passed (4)`, `Tests 40 passed (40)`, 3.02 s) |
+| 1 | Scoped lib unit | `npm run test:fast -- --include='**/genui-panel-dock*.spec.ts' --include='**/genui-visual-wiring*.spec.ts' --include='**/genui-palette.spec.ts'` | 4 files passed, 41 tests: dock component 16, dock story spec 3, visual wiring 4, palette 18 (`Test Files 4 passed (4)`, `Tests 41 passed (41)`, 3.70 s) after fix round 1 |
 | 2 | Lint | `rtk proxy npm run lint` | `All files pass linting.`, exit 0 |
 | 3 | Spec typecheck | `npx tsc -p tsconfig.spec.json --noEmit` | `TypeScript: No errors found`, exit 0 |
 | 4 | Lib typecheck | `npx tsc -p tsconfig.lib.json --noEmit --sourceMap` | `TypeScript: No errors found`, exit 0 |
@@ -171,9 +171,14 @@ by the orchestrator was already in the index at commit time (flagged in `REPORT.
 | 7 | Parent roadmap | `node workdocs/ai/specs/features/entry-component-contract-port-program/check-roadmap.mjs` | `check-roadmap: 173 rows, 48 ported, 43 pending, 3 done, 42 in spec, 37 excluded`, exit 0 |
 | 8 | Sibling gates (state only) | every `node workdocs/ai/specs/features/entry-component-contract-port-*/check-*.mjs` in default mode, one at a time | 28 gates exit 0, each printing its own `rows N assigned to this spec` line (including `check-genui-panel-dock-contract: row 121 assigned to this spec`); the roadmap gate is #7 |
 
-The extended dock spec adds 12 contract tests (7 parameterized slot assertions, the published body
-slot, the `IDecafComponent` surface/uid/caller-class merge, the media-signal dark toggle, the engine
-registration and the Portuguese labels) on top of the 3 preserved behavior tests. The 20 restored
+The extended dock spec adds 13 contract tests (the literal hook map, 7 parameterized slot assertions
+against those literals, the published body slot, the `IDecafComponent` surface/uid/caller-class
+merge, the media-signal dark toggle, the engine registration and the Portuguese labels) on top of
+the 3 preserved behavior tests. Fix round 1 hardened the contract gate: it now hashes the four
+C2 behavior-contract files (`genui-panel.service.ts`, `panel.ts`, `render-context.ts`,
+`i18n/genui-i18n.ts`), requires the literal `type="button"`, close `aria-label`, title fallback and
+`@else` branch, and matches each `slot: 'hook'` pair (a swapped mapping fails). Badge contrast after
+the fix: light 5.66:1 over white / 5.45:1 over gray-50, dark 5.66:1 (all AA). The 20 restored
 sibling rows remain `in spec` at this HEAD and every sibling gate confirms its own assignment.
 
 **Visual check (prose only, no PNG; `POLICY.md` 2026-12-16):** not walked in a live browser in this
