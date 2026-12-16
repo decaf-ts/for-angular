@@ -68,9 +68,12 @@ functions query them verbatim.
 
 - **Never rename the published class hooks.** Consumers, the component spec and the story
   plays select on `genui-svg*`/`genui-empty`; renaming breaks them.
-- **The stylesheet is layout-only.** It centers the frame and sizes the injected SVG
-  (`::ng-deep svg`); colors come from the `_genui-palette.scss` dark mixin, so a literal hex
-  is a palette violation.
+- **The stylesheet owns layout plus the title and fallback steps.** It resets the figure
+  margin, sets the unclassed `figcaption` at 0.85rem/600 from the text token, centers the
+  frame, sizes the injected SVG (`::ng-deep svg`) and gives `.genui-empty` the muted/surface
+  tokens at 0.8rem on `--dcf-radius-sm`. Every color resolves through the
+  `--dsl-g-*`/`--decaf-*` chains (dark palette from the `_genui-palette.scss` mixin), so a
+  literal hex is a palette violation.
 - **`[style.max-height.px]` is behavior, not styling.** It applies the caller height; do not
   move it into a class.
 - **The dark palette comes from the media service.** The `IDecafComponent` effect toggles
