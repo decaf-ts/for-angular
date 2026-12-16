@@ -1,0 +1,37 @@
+<section [class]="elementClass()" data-testid="chat-plan-table">
+  <header [class]="theme.header">
+    <span [class]="theme.icon" aria-hidden="true">▦</span>
+    <h2 [class]="theme.title">{{ 'harness.chat.plan.title' | translate }}</h2>
+    <span [class]="theme.count" data-testid="chat-plan-count">{{ steps().length }}</span>
+  </header>
+  @if (steps().length) {
+    <table [class]="theme.table">
+      <thead>
+        <tr>
+          <th scope="col" [class]="columnClass(theme.columnNumber)">#</th>
+          <th scope="col" [class]="theme.columnHeader">{{ 'harness.chat.plan.step' | translate }}</th>
+          <th scope="col" [class]="columnClass(theme.columnState)">
+            {{ 'harness.chat.plan.stateLabel' | translate }}
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (step of steps(); track step.id; let index = $index) {
+          <tr [class]="theme.row" [attr.data-testid]="'chat-plan-step-' + index" [attr.data-status]="step.status">
+            <td [class]="cellClass(theme.number)">{{ index + 1 }}</td>
+            <td [class]="cellClass(theme.label)">{{ step.label }}</td>
+            <td [class]="theme.cell">
+              <span [class]="stateClass(step.status)" [attr.data-testid]="'chat-plan-state-' + index">
+                {{ 'harness.chat.plan.state.' + step.status | translate }}
+              </span>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  } @else {
+    <p [class]="theme.empty" role="status" data-testid="chat-plan-empty">
+      {{ 'harness.chat.plan.empty' | translate }}
+    </p>
+  }
+</section>
