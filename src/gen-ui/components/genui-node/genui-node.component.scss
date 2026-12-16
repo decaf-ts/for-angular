@@ -8,8 +8,50 @@
 }
 
 .genui-node {
+  /* Status ink: the saturated core token is the fill/border hue, the ink is
+   * darkened toward black (light) or lightened toward white (dark) so every
+   * status text/badge pair keeps AA contrast on its tint. */
+  --genui-node-status-success-ink: color-mix(
+    in srgb,
+    var(--dcf-color-success) 45%,
+    var(--dcf-color-contrast-black, #000)
+  );
+  --genui-node-status-warning-ink: color-mix(
+    in srgb,
+    var(--dcf-color-warning) 45%,
+    var(--dcf-color-contrast-black, #000)
+  );
+  --genui-node-status-danger-ink: color-mix(
+    in srgb,
+    var(--dcf-color-danger) 70%,
+    var(--dcf-color-contrast-black, #000)
+  );
+  --genui-node-status-primary-ink: var(--dcf-color-primary);
   min-width: 0;
   position: relative;
+}
+
+:host-context(.dcf-palette-dark) .genui-node {
+  --genui-node-status-success-ink: color-mix(
+    in srgb,
+    var(--dcf-color-success) 30%,
+    var(--dcf-color-contrast-white, #fff)
+  );
+  --genui-node-status-warning-ink: color-mix(
+    in srgb,
+    var(--dcf-color-warning) 30%,
+    var(--dcf-color-contrast-white, #fff)
+  );
+  --genui-node-status-danger-ink: color-mix(
+    in srgb,
+    var(--dcf-color-danger) 30%,
+    var(--dcf-color-contrast-white, #fff)
+  );
+  --genui-node-status-primary-ink: color-mix(
+    in srgb,
+    var(--dcf-color-primary) 30%,
+    var(--dcf-color-contrast-white, #fff)
+  );
 }
 
 .genui-node--gated {
@@ -51,16 +93,16 @@
   color: var(--dsl-g-muted, var(--decaf-muted-color, inherit));
 }
 .genui-text[data-tone="danger"] {
-  color: var(--dcf-color-danger, currentColor);
+  color: var(--genui-node-status-danger-ink);
 }
 .genui-text[data-tone="success"] {
-  color: var(--dcf-color-success, currentColor);
+  color: var(--genui-node-status-success-ink);
 }
 .genui-text[data-tone="warning"] {
-  color: var(--dcf-color-warning, currentColor);
+  color: var(--genui-node-status-warning-ink);
 }
 .genui-text[data-tone="info"] {
-  color: var(--dcf-color-primary, currentColor);
+  color: var(--genui-node-status-primary-ink);
 }
 .genui-text--center {
   text-align: center;
@@ -184,19 +226,19 @@
   padding: 0.1rem 0.5rem;
   border-radius: 999px;
   background: color-mix(in srgb, var(--dcf-color-primary, currentColor) 12%, transparent);
-  color: var(--dcf-color-primary, currentColor);
+  color: var(--genui-node-status-primary-ink);
 }
 .genui-badge[data-tone="success"] {
   background: color-mix(in srgb, var(--dcf-color-success, currentColor) 20%, transparent);
-  color: var(--dcf-color-success, currentColor);
+  color: var(--genui-node-status-success-ink);
 }
 .genui-badge[data-tone="warn"] {
   background: color-mix(in srgb, var(--dcf-color-warning, currentColor) 20%, transparent);
-  color: var(--dcf-color-warning, currentColor);
+  color: var(--genui-node-status-warning-ink);
 }
 .genui-badge[data-tone="danger"] {
   background: color-mix(in srgb, var(--dcf-color-danger, currentColor) 20%, transparent);
-  color: var(--dcf-color-danger, currentColor);
+  color: var(--genui-node-status-danger-ink);
 }
 
 .genui-hero {
@@ -216,7 +258,7 @@
   font-size: 0.72rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--dcf-color-primary, currentColor);
+  color: var(--genui-node-status-primary-ink);
 }
 .genui-hero__value {
   font-size: 2.4rem;
@@ -233,7 +275,7 @@
 }
 .genui-hero__delta {
   font-size: 0.8rem;
-  color: var(--dcf-color-success, currentColor);
+  color: var(--genui-node-status-success-ink);
 }
 .genui-spark {
   width: 100%;
@@ -263,7 +305,7 @@
 }
 .genui-stat__delta {
   font-size: 0.78rem;
-  color: var(--dcf-color-success, currentColor);
+  color: var(--genui-node-status-success-ink);
 }
 
 .genui-progress {
@@ -373,16 +415,16 @@
   background: var(--dsl-g-surface-alt, var(--decaf-surface-alt, transparent));
 }
 .genui-icon[data-tone="danger"] {
-  color: var(--dcf-color-danger, currentColor);
+  color: var(--genui-node-status-danger-ink);
 }
 .genui-icon[data-tone="success"] {
-  color: var(--dcf-color-success, currentColor);
+  color: var(--genui-node-status-success-ink);
 }
 .genui-icon[data-tone="warning"] {
-  color: var(--dcf-color-warning, currentColor);
+  color: var(--genui-node-status-warning-ink);
 }
 .genui-icon[data-tone="info"] {
-  color: var(--dcf-color-primary, currentColor);
+  color: var(--genui-node-status-primary-ink);
 }
 .genui-icon[data-tone="muted"] {
   color: var(--dsl-g-muted, var(--decaf-muted-color, inherit));
@@ -489,7 +531,7 @@
   text-align: right;
 }
 .genui-table__cell--negative {
-  color: var(--dcf-color-danger, currentColor);
+  color: var(--genui-node-status-danger-ink);
 }
 .genui-table__cell--badge {
   font-size: 0.72rem;
@@ -824,7 +866,7 @@
 }
 .genui-choices__item--recommended .genui-choices__label::after {
   content: " ★";
-  color: var(--dcf-color-warning, currentColor);
+  color: var(--genui-node-status-warning-ink);
 }
 .genui-choices__hint {
   flex-basis: 100%;
@@ -834,12 +876,12 @@
 .genui-choices__reason {
   flex-basis: 100%;
   font-size: 0.73rem;
-  color: var(--dcf-color-danger, currentColor);
+  color: var(--genui-node-status-danger-ink);
 }
 .genui-choices__meta {
   margin-left: auto;
   font-size: 0.72rem;
-  color: var(--dcf-color-primary, currentColor);
+  color: var(--genui-node-status-primary-ink);
 }
 
 .genui-submit {
@@ -1033,10 +1075,10 @@
   font-weight: 600;
 }
 .genui-quiz[data-state="correct"] .genui-quiz__result {
-  color: var(--dcf-color-success, currentColor);
+  color: var(--genui-node-status-success-ink);
 }
 .genui-quiz[data-state="incorrect"] .genui-quiz__result {
-  color: var(--dcf-color-danger, currentColor);
+  color: var(--genui-node-status-danger-ink);
 }
 
 .genui-empty,

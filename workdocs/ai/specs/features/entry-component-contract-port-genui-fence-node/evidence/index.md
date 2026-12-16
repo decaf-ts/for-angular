@@ -166,6 +166,14 @@ Implementation deltas against the baseline:
   `var(--dcf-color-*)`/`var(--decaf-*)` tokens; spec extended 10 → 18 tests; folder README added;
   `genui-node.stories.ts` (5 exports, 3 plays) and its 3-test story spec added.
 - Entry README names both classes and folders additively in the quick start and theming sections.
+- Review round 1 (contrast fix, the HEAD carrying this file): node status text/badges/icons/quiz
+  results no longer paint the saturated core token on their own 12–20% tints. Local
+  `--genui-node-status-*-ink` variables darken the core token toward black in light
+  (`color-mix(base 45% / danger 70%, var(--dcf-color-contrast-black))`) and lighten it toward white in
+  dark (`color-mix(base 30%, var(--dcf-color-contrast-white))`); tints stay the fills and borders keep
+  the core token. Every status pair is now ≥ 6.02:1 light and ≥ 7.81:1 dark (AA 4.5:1); the full
+  before/after table is in `REPORT.md` under "Accessibility: status ink contrast (review round 1 fix)".
+  No token was added to `_genui-palette.scss` and no off-palette literal was introduced.
 - Untouched as required: the engine import specifiers in `genui-node.component.ts` (lines 9-19),
   `src/gen-ui/index.ts`, `src/gen-ui/genui.module.ts`, `src/gen-ui/components/genui-palette.spec.ts`,
   `_genui-palette.scss`, `fence.ts`, `conditions.ts`, `sanitize.ts`, `limits.ts`,
