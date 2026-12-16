@@ -84,7 +84,10 @@ The tab titles go through the translation pipe, which returns the authored label
 key exists; the tab component owns the `role="tablist"`/`role="tab"`/`role="tabpanel"` markup and
 the keyboard navigation.
 
-These wrappers carry no styling of their own; the look comes from the library theme.
+The alert and badge hosts carry no styling of their own; the look comes from the library theme. The
+tab panel body keeps one local layout class, `genui-tabs__panel` (`display: flex`, column, `0.5rem`
+gap — per-type vocabulary in the stylesheet, not a theme slot), so the projected nodes stack like
+the old tab panel.
 
 ## Class hook contract (do not regress)
 
@@ -94,9 +97,10 @@ These wrappers carry no styling of their own; the look comes from the library th
 | `genui-node__gate` | Gated-node reason line. |
 | `genui-fallback` | Unknown-type fallback line. |
 
-The per-type hooks (`genui-text`, `genui-card`, `genui-table`, `genui-button`, …) are the node's
-rendering vocabulary, not theme slots: they stay literal in the template and stylesheet. The three
-slot values are the published selectors the node spec and the block renderer query verbatim.
+The per-type hooks (`genui-text`, `genui-card`, `genui-table`, `genui-button`, `genui-tabs__panel`,
+…) are the node's rendering vocabulary, not theme slots: they stay literal in the template and
+stylesheet. The three slot values are the published selectors the node spec and the block renderer
+query verbatim.
 
 ## Gotchas
 

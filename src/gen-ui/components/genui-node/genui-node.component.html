@@ -303,7 +303,7 @@
             [(activeIndex)]="tabIndex"
           >
             <ng-template let-index="index">
-              <div [class]="theme.tabPanel">
+              <div class="genui-tabs__panel">
                 @for (child of n().tabs[index].items; track $index) {
                   <ngx-decaf-genui-node [node]="child" [state]="state()" [depth]="depth() + 1" />
                 }
