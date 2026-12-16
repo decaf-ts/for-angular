@@ -71,31 +71,6 @@ function composerOf(fixture: ComponentFixture<DcfDswComposerShellComponent>): Dc
   return debugElement.componentInstance as DcfChatComposerComponent;
 }
 
-type ContentFlags = {
-  accessory?: boolean;
-  dock?: boolean;
-  tools?: boolean;
-  footer?: boolean;
-};
-
-function applyContentFlags(fixture: ComponentFixture<unknown>, flags: ContentFlags): void {
-  const shell = fixture.debugElement.query(By.directive(DcfDswComposerShellComponent))
-    .componentInstance as unknown as Record<string, unknown>;
-  if (flags.accessory !== undefined) {
-    shell['hasAccessory'] = () => flags.accessory;
-  }
-  if (flags.dock !== undefined) {
-    shell['hasDock'] = () => flags.dock;
-  }
-  if (flags.tools !== undefined) {
-    shell['hasTools'] = () => flags.tools;
-    shell['showsToolsRow'] = () => flags.tools || (shell as unknown as DcfDswComposerShellComponent).showPermissions();
-  }
-  if (flags.footer !== undefined) {
-    shell['hasFooter'] = () => flags.footer;
-  }
-}
-
 describe('DcfDswComposerShellComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -226,7 +201,6 @@ describe('DcfDswComposerShellComponent', () => {
 
   it('renders projected tools in the tools row', () => {
     const fixture = TestBed.createComponent(ComposerShellSlotsHostComponent);
-    applyContentFlags(fixture, { tools: true });
     fixture.detectChanges();
     const host = fixture.nativeElement as HTMLElement;
     const tools = host.querySelector('.dcf-dsw-composer-shell__tools');
@@ -243,13 +217,8 @@ describe('DcfDswComposerShellComponent', () => {
     expect(emptyHost.querySelector('.dcf-dsw-composer-shell__dock')).toBeNull();
     expect(emptyHost.querySelector('.dcf-dsw-composer-shell__footer')).toBeNull();
 
+    // Real template projection: no content flag is overridden, so the slot markers must be detected.
     const slots = TestBed.createComponent(ComposerShellSlotsHostComponent);
-    applyContentFlags(slots, {
-      accessory: true,
-      dock: true,
-      tools: true,
-      footer: true,
-    });
     slots.detectChanges();
     const host = slots.nativeElement as HTMLElement;
 

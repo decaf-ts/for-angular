@@ -193,6 +193,15 @@ describe('DswWorkspacePage — Page contract', () => {
     expect(query('.dcf-dsw-composer-shell__tools-slot [data-testid="dsw-composer-tools"]')?.textContent).toContain(
       'Attach'
     );
+    expect(query('.dcf-dsw-composer-shell__dock [data-testid="dsw-composer-dock"]')?.textContent).toContain(
+      'Session dock · workspace acme/release-1.4'
+    );
+    expect(query('.dcf-dsw-composer-shell__accessory [data-testid="dsw-composer-accessory"]')?.textContent).toContain(
+      'Model · GPT-5'
+    );
+    expect(query('.dcf-dsw-composer-shell__footer [data-testid="dsw-composer-footer"]')?.textContent).toContain(
+      'Enter to send · Shift+Enter for a new line'
+    );
 
     textarea.value = 'Ship the release notes.';
     textarea.dispatchEvent(new Event('input'));
