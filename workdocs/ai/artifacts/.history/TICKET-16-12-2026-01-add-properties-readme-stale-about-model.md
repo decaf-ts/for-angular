@@ -2,6 +2,11 @@
 author: claude-code/deepseek-v4.1-flash-2
 session: 03e7ee97-7970-4b28-824e-1011a51dd01d
 date: 2026-12-15
+resolved_by: "claude-code/deepseek-v4.1-flash-2"
+resolved_session: "03e7ee97-7970-4b28-824e-1011a51dd01d"
+resolved_at: "2026-12-15"
+resolution: "fixed"
+resolution_note: "fixed by 891f0385: README documents model-builder wiring; reviewer APPROVED"
 ---
 
 # TICKET-16-12-2026-01 - add-properties README is stale about model-builder wiring
