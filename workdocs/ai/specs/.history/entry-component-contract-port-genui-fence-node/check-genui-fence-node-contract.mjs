@@ -5,7 +5,9 @@
  * state. Run from the repository root.
  * @summary Default mode validates that roadmap rows 119 and 120 are assigned to this spec in both
  * the shared roadmap and its inventory, that each component still exists in its folder, and that the
- * relaxed neighbour gate (action-provenance-block) no longer pins row 119. `--contract` validates
+ * relaxed neighbour gate (action-provenance-block) no longer pins row 119; the sibling gate is
+ * resolved from `specs/features/<spec>/` first and `specs/.history/<spec>/` second, because an
+ * archived sibling moves and the assertion is about its content, not its location. `--contract` validates
  * that `GenuiFenceComponent` and `GenuiNodeComponent` satisfy the component contract; it is expected
  * to fail before the implementation and to pass at the reviewed HEAD. No screenshot is produced or
  * inspected (`POLICY.md`, 2026-12-16); a story with its closing dark-mode entry and a Default play
@@ -134,8 +136,26 @@ const INDEX = 'src/gen-ui/index.ts';
 const MODULE = 'src/gen-ui/genui.module.ts';
 const PALETTE_SPEC = 'src/gen-ui/components/genui-palette.spec.ts';
 const ENTRY_README = 'src/gen-ui/README.md';
-const NEIGHBOUR_GATE =
-  'workdocs/ai/specs/features/entry-component-contract-port-genui-action-provenance-block/check-genui-action-provenance-block-contract.mjs';
+const NEIGHBOUR_SPEC = 'entry-component-contract-port-genui-action-provenance-block';
+/**
+ * Resolve a sibling spec artifact from either root it can live in: its active
+ * `workdocs/ai/specs/features/<spec>/` folder, or the `workdocs/ai/specs/.history/<spec>/` archive
+ * it moves to when its roadmap rows close. A gate written while the sibling was still active keeps
+ * asserting the same file instead of reporting it missing (`POLICY.md`, "Archived gates").
+ *
+ * @param {string} spec - Sibling spec folder name.
+ * @param {string} file - File inside that folder.
+ * @returns {string|null} Repository-relative path, or `null` when neither root holds it.
+ */
+const specArtifact = (spec, file) =>
+  [
+    `workdocs/ai/specs/features/${spec}/${file}`,
+    `workdocs/ai/specs/.history/${spec}/${file}`,
+  ].find((candidate) => fs.existsSync(path.join(ROOT, candidate))) ?? null;
+const NEIGHBOUR_GATE = specArtifact(
+  NEIGHBOUR_SPEC,
+  'check-genui-action-provenance-block-contract.mjs',
+);
 
 const errors = [];
 const fail = (message) => errors.push(message);
@@ -247,8 +267,10 @@ function checkRoadmapState() {
       fail(`roadmap row ${row} has invalid status '${parsed ? parsed.status : 'missing'}'`);
     else if (parsed.status === STATUS) fail(`roadmap row ${row} must not be assigned to this spec`);
   }
-  if (!exists(NEIGHBOUR_GATE)) {
-    fail(`relaxed neighbour gate ${NEIGHBOUR_GATE} is missing`);
+  if (!NEIGHBOUR_GATE) {
+    fail(
+      `relaxed neighbour gate ${NEIGHBOUR_SPEC} is missing from both specs/features and specs/.history`,
+    );
   } else {
     const text = read(NEIGHBOUR_GATE);
     const outsideLine = /const outside = \[([^\]]*)\]/.exec(text);

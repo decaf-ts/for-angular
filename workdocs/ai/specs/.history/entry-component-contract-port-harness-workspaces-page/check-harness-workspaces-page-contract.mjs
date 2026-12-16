@@ -8,7 +8,9 @@
  * 89 (`HarnessCommandPaletteComponent`, the next pending row) stay outside this spec. `--contract`
  * validates that `HarnessWorkspacesPage` satisfies the repository component contract, that its
  * consumers import it from the folder path and select the stable testids, that the relaxed
- * scoped-credentials gate pins the folder path, and that the shared API, testing and helper layers
+ * scoped-credentials gate pins the folder path (resolved from `specs/features/<spec>/` first and
+ * `specs/.history/<spec>/` second, because that sibling is archived), and that the shared API,
+ * testing and helper layers
  * are unchanged; it is expected to fail before the implementation and to pass at the reviewed
  * HEAD. No screenshot is produced or inspected (`POLICY.md`, 2026-12-16); a story with its closing
  * dark-mode entry is the visual contract.
@@ -25,8 +27,26 @@ const PUBLIC_API = 'src/harness-ui/public-api.ts';
 const ENTRY_README = 'src/harness-ui/README.md';
 const APP_PAGE = 'src/app/pages/harness/workspaces/workspaces.page.ts';
 const APP_SPEC = 'src/app/pages/harness/workspaces/workspaces.page.spec.ts';
-const SCOPED_GATE =
-  'workdocs/ai/specs/features/entry-component-contract-port-scoped-credentials-integrations/check-scoped-credentials-integrations-contract.mjs';
+const SCOPED_SPEC = 'entry-component-contract-port-scoped-credentials-integrations';
+/**
+ * Resolve a sibling spec artifact from either root it can live in: its active
+ * `workdocs/ai/specs/features/<spec>/` folder, or the `workdocs/ai/specs/.history/<spec>/` archive
+ * it moves to when its roadmap rows close. A gate written while the sibling was still active keeps
+ * asserting the same file instead of reporting it missing (`POLICY.md`, "Archived gates").
+ *
+ * @param {string} spec - Sibling spec folder name.
+ * @param {string} file - File inside that folder.
+ * @returns {string|null} Repository-relative path, or `null` when neither root holds it.
+ */
+const specArtifact = (spec, file) =>
+  [
+    `workdocs/ai/specs/features/${spec}/${file}`,
+    `workdocs/ai/specs/.history/${spec}/${file}`,
+  ].find((candidate) => fs.existsSync(path.join(ROOT, candidate))) ?? null;
+const SCOPED_GATE = specArtifact(
+  SCOPED_SPEC,
+  'check-scoped-credentials-integrations-contract.mjs',
+);
 
 const TESTIDS = [
   'workspaces-page',
@@ -781,8 +801,10 @@ function checkShared() {
   ])
     if (!exists(p)) fail(`contract: the shared artifact ${p} is missing`);
 
-  if (!exists(SCOPED_GATE)) {
-    fail(`contract: ${SCOPED_GATE} is missing`);
+  if (!SCOPED_GATE) {
+    fail(
+      `contract: ${SCOPED_SPEC} gate is missing from both specs/features and specs/.history`,
+    );
   } else {
     const gate = read(SCOPED_GATE);
     if (!gate.includes('src/harness-ui/workspaces/harness-workspaces-page/harness-workspaces-page.component.ts'))

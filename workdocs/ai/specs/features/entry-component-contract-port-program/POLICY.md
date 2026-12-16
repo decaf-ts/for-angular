@@ -46,3 +46,15 @@ Rows 1-3 (`HarnessFilePreviewComponent`, `HarnessRewindConfirmComponent`,
 archived specs under `workdocs/ai/specs/.history/` keep their historical content; the PNGs are
 git-ignored and kept locally only. Do not edit the archives. The rule applies from row 4 onward and
 to every spec created after 2026-12-16.
+
+## Archived gates (2026-12-16)
+
+A mechanical gate that closes a roadmap row is archived with its spec and keeps its historical
+assertions. It may still resolve a *sibling* spec artifact at run time; when that sibling is
+archived too, the gate resolves the path from `workdocs/ai/specs/features/<spec>/<file>` first and
+`workdocs/ai/specs/.history/<spec>/<file>` second, so the assertion keeps reading the file it was
+written against instead of reporting it missing.
+
+That path resolution is the only edit an archived gate accepts. Every other archived file keeps its
+historical content, the rows 1-3 decision above included. A sibling artifact that no longer exists
+under either root is not fixable by resolution and is filed as a ticket.
