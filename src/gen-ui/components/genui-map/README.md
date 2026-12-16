@@ -58,6 +58,13 @@ media service's dark palette; its stylesheet compiles the entry's
 - Clicking a marker (`g`) or a location-list `<button>` calls `select(id)`, which writes
   `state.setField(node.id, id)`. The selected marker and list item carry their state
   hooks; selecting the same location again writes the same value (idempotent).
+- The list buttons also expose the selection to assistive technology with
+  `aria-pressed`; the marker, its `<title>` and the list are the accessible path, the SVG
+  is `role="img"`.
+- The list options are native buttons, not `ngx-decaf-button`: a selection option is not an
+  action control, and the component stylesheet styles it with palette tokens (hairline
+  border, 8px radius, hover surface, `:focus-visible` accent ring, selected tint plus accent
+  border).
 
 ## i18n
 
@@ -70,14 +77,14 @@ Every visible string resolves through the existing `map.empty`, `map.offline`,
 | --- | --- | --- |
 | `root` | `genui-map` | Figure root, joined with `className`. |
 | `title` | `genui-map__title` | Optional `figcaption`. |
-| `empty` | `genui-empty` | Empty-state paragraph. |
+| `empty` | `genui-empty` | Empty-state paragraph, styled by this component's stylesheet. |
 | `canvas` | `genui-map__canvas` | SVG canvas (`viewBox="0 0 100 60"`, `role="img"`). |
 | `surface` | `genui-map__surface` | Surface rectangle. |
 | `route` | `genui-map__route` | Route polyline. |
 | `marker` | `genui-map__marker` | Location marker group (carries the `<title>` label). |
 | `markerSelected` | `genui-map__marker--selected` | Selected marker state, flipped by `selected()`. |
 | `list` | `genui-map__list` | Location list. |
-| `itemSelected` | `genui-map__item--selected` | Selected list button state, flipped by `selected()`. |
+| `itemSelected` | `genui-map__item--selected` | Selected list button state (tinted surface plus accent hairline), flipped by `selected()`. |
 | `note` | `genui-map__note` | Offline note. |
 
 The hooks are the published selector contract: the story `Default` play and the
@@ -95,8 +102,10 @@ palette spec query them verbatim.
 - **One class binding per element.** The marker and list-button state classes are
   merged through `[ngClass]` with their base slot; never add a second full-string
   `[class]` binding to the same element.
-- **The selected rule must stay after the base rule.** Both marker rules have equal
-  specificity, so source order decides the winning fill.
+- **The selected rules must outrank the base rules.** The marker rules have equal
+  specificity, so source order decides the winning fill; the list state rule carries both
+  classes (`button.genui-map__item--selected`) because the base rule is element-anchored
+  and would otherwise win.
 - **The dark palette comes from the media service.** The `IDecafComponent` effect
   toggles `dcf-palette-dark` on the host; `:host-context(.dcf-palette-dark)` in the
   compiled stylesheet reacts to it.

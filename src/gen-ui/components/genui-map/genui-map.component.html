@@ -25,6 +25,7 @@
         <li>
           <button
             type="button"
+            [attr.aria-pressed]="selected() === point.id"
             [ngClass]="selected() === point.id ? theme.itemSelected : ''"
             (click)="select(point.id)"
           >
