@@ -2,6 +2,11 @@
 author: claude-code/glm-5.3-flash
 session: not available
 date: 2026-12-16
+resolved_by: "claude-code/deepseek-v4.1-flash-2"
+resolved_session: "03e7ee97-7970-4b28-824e-1011a51dd01d"
+resolved_at: "2026-12-15"
+resolution: "fixed"
+resolution_note: "fixed by 627325f2: catalogs use single-brace placeholders; guard expanded; reviewer APPROVED"
 ---
 
 # BUG-16-12-2026-01 - Harness i18n catalogs use double-brace placeholders outside harness.ai.providers
