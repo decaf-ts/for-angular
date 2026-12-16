@@ -1,6 +1,12 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, ElementRef, computed, effect, inject, input, model, signal, untracked } from '@angular/core';
-import { AngularEngineKeys, Dynamic, NgxMediaService, generateRandomValue } from '@decaf-ts/for-angular';
+import {
+  AngularEngineKeys,
+  DcfIconComponent,
+  Dynamic,
+  NgxMediaService,
+  generateRandomValue,
+} from '@decaf-ts/for-angular';
 import type { IDecafComponent } from '@decaf-ts/for-angular';
 import type { IGenuiSocialPostTheme } from './theme';
 import { genuiSocialPostTheme } from './theme';
@@ -101,7 +107,7 @@ function handleOf(author: { handle?: string }): string | undefined {
   selector: 'ngx-decaf-genui-social-post',
   templateUrl: './genui-social-post.component.html',
   styleUrl: './genui-social-post.component.scss',
-  imports: [NgTemplateOutlet],
+  imports: [NgTemplateOutlet, DcfIconComponent],
   standalone: true,
 })
 export class GenuiSocialPostComponent implements IDecafComponent {

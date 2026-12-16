@@ -283,6 +283,7 @@
   gap: 4px;
 }
 .genui-social__globe {
+  display: inline-flex;
   flex: none;
 }
 .genui-social__li-text {
@@ -370,7 +371,7 @@
 .genui-social__device-switch {
   display: inline-flex;
   border: 1px solid var(--dsl-g-border, var(--decaf-border-color, var(--dcf-color-gray-3)));
-  border-radius: 999px;
+  border-radius: 8px;
   overflow: hidden;
 }
 .genui-social__device-switch button {

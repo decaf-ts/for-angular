@@ -120,6 +120,9 @@ Data hooks: `data-genui-x-post`, `data-genui-linkedin-post`, `data-thread`, `dat
 - **The template keeps the literal hook class next to the theme binding.** The mechanical
   contract gate greps the literal hook in the template; the theme binding is the runtime source.
   Do not drop either one.
+- **The LinkedIn visibility globe is the library `ngx-decaf-icon`** (`world`, 12px, inheriting the
+  `liMeta` muted ink); do not re-inline the SVG path. The `genui-social__globe` hook sits on the
+  icon host.
 - **No `ChangeDetectionStrategy` is added** (program policy).
 - **The renderer does not fetch or persist.** `node` and `state` are caller supplied; the caps
   clamp render-time only.
