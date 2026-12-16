@@ -205,3 +205,15 @@ graph skills), and no port spec or contract rewrite applies to it. Owner decisio
 | 171 | diagrams | `GraphBoundaryNodeTemplateComponent` | `app-graph-boundary-node-template` | 2026-06-18 (`89a5e91b`) | excluded |  | graph editor: out of the port program (owner decision 2026-12-16; governed by the graph design specification) |
 | 172 | diagrams | `GraphNodeTemplateComponent` | `app-graph-node-template` | 2026-06-18 (`89a5e91b`) | excluded |  | graph editor: out of the port program (owner decision 2026-12-16; governed by the graph design specification) |
 | 173 | diagrams | `GraphRendererComponent` | `app-graph-renderer` | 2026-06-18 (`89a5e91b`) | excluded |  | graph editor: out of the port program (owner decision 2026-12-16; governed by the graph design specification) |
+
+## Follow-ups — legacy class cleanup (post-port)
+
+Owner decision (2026-12-16, verbatim): the existing BEM hook classes stay as they are for now; the
+skill records how to avoid new ones, and this list records how they will be checked, removed and
+replaced later. Ordered; each step lands per entry, the inventory first.
+
+1. **Inventory per entry.** Compile the Storybook stylesheet (`npx tailwindcss -i src/tailwind.css -o /tmp/sb.css --minify`), extract every class string from each component's `theme.ts` and templates, and diff it against the compiled selectors. Classify each hit as (a) dead utility that no Tailwind token defines — fix it to the palette token, the numeric danger scale being `error-*` (first sweep landed 2026-12-16 in `2ea8653`, plus the library follow-up), (b) legacy selector hook (`dcf-*__*`, `hms__*`, `rw-*`, …) used only by specs, or (c) custom SCSS class.
+2. **Specs.** Migrate BEM selector queries to roles, `data-testid` or `data-*` attributes, component by component, keeping every behavioral assertion. Measured baseline 2026-12-16: ~570 BEM selectors in `src/agent` alone, across 43 spec files.
+3. **Pattern.** Enforce OOCSS/utility-first for all new code (OOCSS rule in `decaf-angular-styling`); a review of any new component rejects a new semantic/BEM hook.
+4. **Removal.** Once a hook has no spec and no in-repo consumer (`git grep`), delete it from `theme.ts`/template and its README reference map; never delete a hook still referenced.
+5. **Gates per entry.** Compiled-CSS audit (zero dead utilities), scoped `npm run test:fast` for the touched components, `npx tsc -p tsconfig.spec.json --noEmit`, `npm run storybook:build` once; record the before/after counts in the spec evidence.
