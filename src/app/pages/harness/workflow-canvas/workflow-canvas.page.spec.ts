@@ -93,7 +93,7 @@ describe('WorkflowCanvasPage — Page contract', () => {
       detect();
       expect(queryAll('.harness-workflow__node')).toHaveLength(6);
     });
-    expect(query('.harness-inspector__kind')?.textContent?.trim()).toBe('llm');
+    expect(query('[data-testid="inspector-kind"]')?.textContent?.trim()).toBe('llm');
     const node = query<HTMLElement>('.harness-workflow__node[data-block-kind="llm"]');
     expect(node).not.toBeNull();
     node!.click();
@@ -101,7 +101,7 @@ describe('WorkflowCanvasPage — Page contract', () => {
       detect();
       expect(node!.getAttribute('aria-pressed')).toBe('true');
     });
-    expect(query('.harness-inspector__kind')?.textContent?.trim()).toBe('llm');
+    expect(query('[data-testid="inspector-kind"]')?.textContent?.trim()).toBe('llm');
   });
 
   it('exposes the scrollable stage region and the node selector', async () => {

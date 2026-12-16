@@ -282,7 +282,7 @@ describe('HarnessWorkflowCanvas', () => {
     expect(fixture.componentInstance.selectedNodeId()).toBe(added.id);
     expect(harnessRoot(fixture).querySelectorAll('.harness-workflow__node')).toHaveLength(before + 1);
 
-    (harnessRoot(fixture).querySelector('.harness-inspector__remove') as HTMLButtonElement).click();
+    (harnessRoot(fixture).querySelector('[data-testid="inspector-remove"]') as HTMLButtonElement).click();
     fixture.detectChanges();
 
     expect(fixture.componentInstance.doc().nodes).toHaveLength(before);
@@ -320,7 +320,7 @@ describe('HarnessWorkflowCanvas', () => {
     expect(normalizeText(addedCard.querySelector('.harness-workflow__node-selected')?.textContent)).toContain(
       'harness.workflow.stage.selected'
     );
-    expect(normalizeText(root.querySelector('.harness-inspector__id')?.textContent)).toBe(added.id);
+    expect(normalizeText(root.querySelector('[data-testid="inspector-id"]')?.textContent)).toBe(added.id);
   });
 
   it('selects a node from the toolbar dropdown, a click and Enter and keeps one selection (SAA-4568)', async () => {
@@ -341,7 +341,7 @@ describe('HarnessWorkflowCanvas', () => {
     expect(fixture.componentInstance.selectedNodeId()).toBe(ids[1]);
     const cards = () => Array.from(root.querySelectorAll('.harness-workflow__node')) as HTMLElement[];
     expect(cards().filter((card) => card.getAttribute('aria-pressed') === 'true')).toHaveLength(1);
-    expect(normalizeText(root.querySelector('.harness-inspector__id')?.textContent)).toBe(ids[1]);
+    expect(normalizeText(root.querySelector('[data-testid="inspector-id"]')?.textContent)).toBe(ids[1]);
 
     // A direct click moves the selection and updates the pressed state.
     const first = cards()[0];

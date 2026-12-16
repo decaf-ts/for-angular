@@ -46,7 +46,7 @@ export const SelectNode: Story = {
     expect(node).not.toBeNull();
     await userEvent.click(node as HTMLElement);
     await waitFor(() =>
-      expect(canvasElement.querySelector('.harness-inspector__kind')?.textContent?.trim()).toBe('llm')
+      expect(canvasElement.querySelector('[data-testid="inspector-kind"]')?.textContent?.trim()).toBe('llm')
     );
   },
 };
@@ -59,7 +59,7 @@ export const AddBlock: Story = {
     expect(item).not.toBeNull();
     await userEvent.click(item as HTMLButtonElement);
     await waitFor(() => expect(canvasElement.querySelectorAll('.harness-workflow__node')).toHaveLength(6));
-    expect(canvasElement.querySelector('.harness-inspector__kind')?.textContent?.trim()).toBe('llm');
+    expect(canvasElement.querySelector('[data-testid="inspector-kind"]')?.textContent?.trim()).toBe('llm');
   },
 };
 

@@ -330,7 +330,7 @@ export type { AgenticSseFrame, ReadAgenticSseOptions } from './studio/harness-ag
 
 export { HarnessWorkflowCanvas } from './workflow/harness-workflow-canvas.component';
 export { HarnessBlockPalette } from './workflow/harness-block-palette.component';
-export { HarnessBlockInspector } from './workflow/harness-block-inspector.component';
+export { HarnessBlockInspector } from './workflow/harness-block-inspector/harness-block-inspector.component';
 export { blockClassOf, defaultDocument, deriveBlockMix, isLlmKind, newBlock } from './workflow/block-mix';
 export {
   applyWorkflowRunEvent,
