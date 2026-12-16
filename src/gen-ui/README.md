@@ -75,6 +75,11 @@ The `schedule` and `gantt` kinds are rendered by `GenuiScheduleComponent`
 their folder `theme.ts`, and each has a per-component story set under
 `src/stories/gen-ui/`.
 
+The `x-post` and `linkedin-post` kinds are rendered by `GenuiSocialPostComponent`
+(`components/genui-social-post/`), exported from the entry point with `@Dynamic()`,
+the `IDecafComponent` surface, its folder `theme.ts` and its own story set under
+`src/stories/gen-ui/`.
+
 The pure helpers behind these renderers are exported from the entry point:
 
 - `schedule-data` — time parsing, axis and duration formatting
@@ -169,6 +174,12 @@ tests. Security review of this boundary is a merge gate.
 fetched lazily from the harness plugin's `GET /genui/assets/:file?rev=…` route on
 first use. `diagram`, `plot`, `svg`, and `chart` render inline and need no
 engine. The map renderer is offline-only by default.
+
+The `diagram` kind is rendered by `GenuiDiagramComponent`
+(`components/genui-diagram/`), exported from the entry point with `@Dynamic()`,
+the `IDecafComponent` surface, its folder `theme.ts` and its own story set under
+`src/stories/gen-ui/`; `GenuiNodeComponent` imports it directly and `GenuiModule`
+does not list it.
 
 ## i18n
 
