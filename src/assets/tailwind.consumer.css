@@ -14,6 +14,11 @@
 @custom-variant dark (&:where(.dcf-palette-dark, .dcf-palette-dark *));
 
 @source "../fesm2022/**/*.mjs";
+/* Tooling scripts are not source: Tailwind's automatic detection scans tracked files, and
+   bin/audit-entry-css.mjs carries class-name fixtures (its --self-check, e.g. bg-primary-500
+   and bg-[#013]). Scanning them shipped utilities nobody renders and a :root theme variable
+   into core.css, which made the asset depend on a tool's strings. */
+@source not "../../bin";
 /* Documentation examples are not source: the history reports contain literal class
    samples with an ellipsis placeholder inside an arbitrary colour utility, which the
    automatic scan compiled into invalid CSS and broke the app Sass pipeline. Keep the
