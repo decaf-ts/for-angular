@@ -285,7 +285,7 @@
 .genui-progress__fill {
   display: block;
   height: 100%;
-  background: var(--dsl-g-accent, var(--decaf-accent-color, currentColor));
+  background: var(--dsl-g-accent, var(--decaf-accent-color, var(--dcf-color-secondary)));
 }
 .genui-progress__target {
   position: absolute;
@@ -322,8 +322,8 @@
   width: 2.2rem;
   height: 2.2rem;
   border-radius: 50%;
-  background: var(--dsl-g-accent, var(--decaf-accent-color, currentColor));
-  color: var(--dsl-g-on-accent, var(--decaf-on-accent-color, #fff));
+  background: var(--dsl-g-accent, var(--decaf-accent-color, var(--dcf-color-secondary)));
+  color: var(--dsl-g-on-accent, var(--decaf-on-accent-color, var(--dcf-color-contrast-white)));
   font-size: 0.8rem;
   font-weight: 600;
 }
@@ -503,7 +503,7 @@
 .genui-meter > span {
   display: block;
   height: 100%;
-  background: var(--dsl-g-accent, var(--decaf-accent-color, currentColor));
+  background: var(--dsl-g-accent, var(--decaf-accent-color, var(--dcf-color-secondary)));
 }
 .genui-ring {
   display: inline-flex;
@@ -540,7 +540,7 @@
 .genui-bars__fill {
   display: block;
   height: 100%;
-  background: var(--dsl-g-accent, var(--decaf-accent-color, currentColor));
+  background: var(--dsl-g-accent, var(--decaf-accent-color, var(--dcf-color-secondary)));
 }
 .genui-bars__value {
   text-align: right;
@@ -572,7 +572,7 @@
   height: 0.6rem;
   border-radius: 2px;
   margin-right: 0.25rem;
-  background: var(--dsl-g-accent, var(--decaf-accent-color, currentColor));
+  background: var(--dsl-g-accent, var(--decaf-accent-color, var(--dcf-color-secondary)));
 }
 
 .genui-steps {
@@ -599,7 +599,7 @@
   background: var(--dcf-color-success, currentColor);
 }
 .genui-steps li[data-state="current"] .genui-steps__dot {
-  background: var(--dsl-g-accent, var(--decaf-accent-color, currentColor));
+  background: var(--dsl-g-accent, var(--decaf-accent-color, var(--dcf-color-secondary)));
 }
 .genui-steps__title {
   font-size: 0.85rem;
@@ -747,8 +747,8 @@
   cursor: pointer;
 }
 .genui-segmented__option--active {
-  background: var(--dsl-g-accent, var(--decaf-accent-color, currentColor));
-  color: var(--dsl-g-on-accent, var(--decaf-on-accent-color, #fff));
+  background: var(--dsl-g-accent, var(--decaf-accent-color, var(--dcf-color-secondary)));
+  color: var(--dsl-g-on-accent, var(--decaf-on-accent-color, var(--dcf-color-contrast-white)));
 }
 
 .genui-radio {
@@ -828,8 +828,8 @@
   padding: 0.4rem 0.75rem;
   font: inherit;
   cursor: pointer;
-  background: var(--dsl-g-accent, var(--decaf-accent-color, currentColor));
-  color: var(--dsl-g-on-accent, var(--decaf-on-accent-color, #fff));
+  background: var(--dsl-g-accent, var(--decaf-accent-color, var(--dcf-color-secondary)));
+  color: var(--dsl-g-on-accent, var(--decaf-on-accent-color, var(--dcf-color-contrast-white)));
 }
 .genui-button--full {
   width: 100%;

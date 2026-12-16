@@ -22,6 +22,14 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  padding-inline-start: 0.5rem;
+  /* Panel identity rail: the block's accent now that the Panel badge is the library badge. */
+  border-inline-start: 2px solid
+    color-mix(
+      in srgb,
+      var(--dsl-g-accent, var(--dsw-alias-accent, var(--decaf-accent-color, var(--dcf-color-secondary)))) 45%,
+      transparent
+    );
 }
 
 .genui-block__title {
