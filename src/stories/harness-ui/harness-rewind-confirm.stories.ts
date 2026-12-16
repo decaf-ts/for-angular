@@ -35,6 +35,8 @@ const meta: Meta<HarnessRewindConfirmComponent> = {
       confirmFallback: 'Retract and continue',
       cancelKey: 'rewind.confirm.cancel',
       cancelFallback: 'Cancel',
+      className: '',
+      enableDarkMode: true,
       accept: fn(),
       dismiss: fn(),
     },
@@ -105,6 +107,11 @@ export const FocusAndKeyboard: Story = {
     await waitFor(() => expect(args.dismiss).toHaveBeenCalledTimes(1));
     expect(args.accept).toHaveBeenCalledTimes(1);
   },
+};
+
+export const CallerClasses: Story = {
+  name: 'Caller classes',
+  args: { className: 'border-primary-500' },
 };
 
 export const CustomText: Story = {

@@ -63,10 +63,22 @@ below and keeps it current; each row names the file and what it proves.
 | `after-rewind-confirm-light.png` | rewind confirm | light | theme.ts conversion and library buttons in light |
 | `after-rewind-confirm-dark.png` | rewind confirm | dark | dialog in dark after the change |
 
-## Implementation evidence (filled by the implementer at delivery)
+## Implementation evidence (implementer, at the delivery HEAD)
 
-- Scoped unit at the reviewed HEAD: `<command and output line>`
-- Lint: `<command and output>`
-- Spec typecheck: `<command and exit>`
-- Lib typecheck: `<command and exit>`
-- Contract gate: `node .../check-roadmap.mjs --contract` → `<output>`
+- Scoped unit:
+  `npm run test:fast -- --include='**/harness-file-preview*.spec.ts' --include='**/harness-rewind-confirm*.spec.ts' --include='**/harness-workspace-files-tab*.spec.ts' --include='**/harness-workspaces-page.component.spec.ts'`
+  → `Test Files 7 passed (7)` · `Tests 96 passed (96)` in 7.63 s (includes the two workspace
+  consumer specs and the stories specs).
+- Lint: `rtk proxy npm run lint` → `All files pass linting.` exit 0.
+- Spec typecheck: `npx tsc -p tsconfig.spec.json --noEmit` → `TypeScript: No errors found`, exit 0.
+- Lib typecheck: `npx tsc -p tsconfig.lib.json --noEmit --sourceMap` → `TypeScript: No errors found`, exit 0.
+- Contract gate: `node workdocs/ai/specs/features/entry-component-contract-port/check-roadmap.mjs --contract`
+  → `check-roadmap: 173 rows, 48 ported, 125 pending, contract green`, exit 0.
+- Default gate: `node workdocs/ai/specs/features/entry-component-contract-port/check-roadmap.mjs`
+  → `check-roadmap: 173 rows, 48 ported, 125 pending`, exit 0.
+
+All eight shots exist in `workdocs/ai/reports/entry-component-contract-port-shots/`; each was
+opened and checked against its row below. The after light/dark file-preview shots show the same
+markdown composition as the before pair (headings, inline code, list markers, quote rule, fenced
+code surface), and the after dark rewind shot shows the dialog on a dark surface instead of the
+previous white card, proving the palette conversion.

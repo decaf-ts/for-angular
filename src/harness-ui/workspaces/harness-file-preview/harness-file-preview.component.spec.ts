@@ -144,7 +144,7 @@ describe('HarnessFilePreviewComponent', () => {
 
       expect(anchors).toHaveLength(1);
       expect(anchors[0].getAttribute('href')).toBe(href);
-      expect(anchors[0].textContent).toBe('link');
+      expect(anchors[0].textContent?.replace(/\s+/g, ' ').trim()).toBe('link');
       expect(anchors[0].getAttribute('target')).toBe('_blank');
       expect(anchors[0].getAttribute('rel')).toBe('noopener noreferrer');
     });
@@ -221,6 +221,7 @@ describe('HarnessFilePreviewComponent', () => {
       expectSlotRendered(text, harnessFilePreviewTheme.root);
       expectSlotRendered(text, harnessFilePreviewTheme.surface);
       expectSlotRendered(text, harnessFilePreviewTheme.pre);
+      expectSlotRendered(markdown, harnessFilePreviewTheme.codeBlock);
       expectSlotRendered(image, harnessFilePreviewTheme.image);
       expectSlotRendered(loading, harnessFilePreviewTheme.loading);
       expectSlotRendered(loading, harnessFilePreviewTheme.empty);

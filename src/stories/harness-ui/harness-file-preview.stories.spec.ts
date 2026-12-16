@@ -1,6 +1,7 @@
 import { HarnessFilePreviewComponent } from '@decaf-ts/for-angular/harness-ui';
 
 import stories, {
+  CallerClasses,
   Code,
   DarkMode,
   Default,
@@ -30,6 +31,7 @@ describe('harness-file-preview.stories — Storybook contract', () => {
     expect(SafeLinks).toBeDefined();
     expect(Empty).toBeDefined();
     expect(LongContent).toBeDefined();
+    expect(CallerClasses).toBeDefined();
     expect(DarkMode).toBeDefined();
   });
 
@@ -40,6 +42,8 @@ describe('harness-file-preview.stories — Storybook contract', () => {
     expect(typeof metaArgs.text).toBe('string');
     expect(metaArgs.text).toContain('Workspace notes');
     expect(metaArgs.imageUrl).toBeNull();
+    expect(metaArgs.className).toBe('');
+    expect(metaArgs.enableDarkMode).toBe(true);
   });
 
   it('wires the per-story args', () => {
@@ -53,5 +57,6 @@ describe('harness-file-preview.stories — Storybook contract', () => {
     expect(argsOf(SafeLinks).text).toContain('javascript:alert(1)');
     expect(argsOf(Empty).text).toBe('');
     expect(argsOf(LongContent).text.split('\n').length).toBeGreaterThan(40);
+    expect(argsOf(CallerClasses).className).toBe('max-w-xl');
   });
 });

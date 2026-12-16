@@ -47,6 +47,8 @@ const meta: Meta<HarnessFilePreviewComponent> = {
       kind: 'markdown',
       text: MARKDOWN,
       imageUrl: null,
+      className: '',
+      enableDarkMode: true,
     },
   }),
 };
@@ -118,6 +120,16 @@ export const LongContent: Story = {
     kind: 'code',
     text: LONG_TEXT,
     imageUrl: null,
+  },
+};
+
+export const CallerClasses: Story = {
+  name: 'Caller classes',
+  args: {
+    path: 'docs/README.md',
+    kind: 'markdown',
+    text: MARKDOWN,
+    className: 'max-w-xl',
   },
 };
 

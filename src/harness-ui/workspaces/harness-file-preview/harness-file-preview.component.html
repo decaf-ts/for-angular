@@ -50,7 +50,7 @@
               }
               @case ('code') {
                 <pre
-                  [class]="theme.pre"
+                  [class]="theme.codeBlock"
                 ><code [attr.data-lang]="block.lang ?? ''">{{ block.text }}</code></pre>
               }
               @case ('list') {

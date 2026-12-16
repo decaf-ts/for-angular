@@ -73,6 +73,7 @@ export interface InlineToken {
  * @property {string} image - Authenticated blob image fitted inside the surface.
  * @property {string} loading - Image-loading row that hosts the spinner and its text.
  * @property {string} pre - Preformatted block for code and plain-text previews.
+ * @property {string} codeBlock - Fenced markdown code block surface.
  * @property {string} markdown - Markdown document container and body typography.
  * @property {string} heading1 - Level-1 markdown heading.
  * @property {string} heading2 - Level-2 markdown heading.
@@ -94,6 +95,7 @@ export interface IHarnessFilePreviewTheme {
   readonly image: string;
   readonly loading: string;
   readonly pre: string;
+  readonly codeBlock: string;
   readonly markdown: string;
   readonly heading1: string;
   readonly heading2: string;
@@ -121,6 +123,8 @@ export const harnessFilePreviewTheme = {
   image: 'harness-file-preview__image m-auto block max-h-full max-w-full object-contain',
   loading: 'flex items-center gap-2 p-2 text-sm text-gray-500 dark:text-gray-400',
   pre: 'harness-file-preview__pre m-0 overflow-auto whitespace-pre p-2 font-mono text-[0.78rem] leading-normal [tab-size:2]',
+  codeBlock:
+    'harness-file-preview__pre m-0 overflow-x-auto whitespace-pre rounded-lg bg-gray-100 p-3 font-mono text-[0.78rem] leading-normal [tab-size:2] dark:bg-white/[0.06]',
   markdown: 'harness-file-preview__markdown p-2 text-sm leading-relaxed [overflow-wrap:anywhere]',
   heading1: 'mt-4 mb-2 text-[1.35rem] font-semibold leading-tight text-gray-900 dark:text-white',
   heading2: 'mt-4 mb-2 text-[1.2rem] font-semibold leading-tight text-gray-900 dark:text-white',

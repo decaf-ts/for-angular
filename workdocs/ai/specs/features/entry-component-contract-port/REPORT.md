@@ -7,6 +7,16 @@
 Route: **spec** via `spec-lean`. Two newest non-ported secondary-entry components reach the
 component contract; story, evidence and the ordered roadmap ship with them.
 
+## Owner decisions
+
+Taken by the owner on 2026-12-16, after planning (they do not edit `plan.md` criteria):
+
+- `harness-ui` **is in scope now**: it follows the same component contract this skill defines,
+  and it gets its own dedicated spec later, written by a separate planner after this delivery.
+- The two components stay together in this spec, sequenced on the shared files
+  (`src/harness-ui/public-api.ts`, `src/harness-ui/README.md`), file-preview first and rewind
+  second.
+
 ## Trace
 
 - Entry surface: `src/harness-ui/public-api.ts` exports both classes; the `harness-ui` entry is
@@ -87,10 +97,92 @@ exit 0. Commands and outputs: `evidence/index.md`.
 their consumers, `public-api.ts`, both stories/specs and a 173-row roadmap; no route, persistence or
 public-contract change, and the contract pattern already exists in the repo.
 
+## Implementation (implementer)
+
+### What was built
+
+- **S2 — `HarnessFilePreviewComponent`.** Moved to
+  `src/harness-ui/workspaces/harness-file-preview/` with the six contract artifacts. The
+  component class keeps only logic (kind classification, markdown parser, safe-href policy)
+  plus the `IDecafComponent` surface (`className`, `uid`, `locale`, `refreshing`,
+  `elementClass`), `@Dynamic()`, OnPush and the `NgxMediaService` dark-palette effect. The
+  look lives in `harnessFilePreviewTheme` (`root`, `surface`, `image`, `loading`, `pre`,
+  `codeBlock`, `markdown`, `heading1`-`heading5`, `list`, `quote`, `hr`, `link`, `empty`);
+  the image-loading branch renders `ngx-decaf-spinner` inside the `loading` row with the
+  translated `harness.workspaces.fileLoading` text; all six consumer hook classes stay. Both
+  workspace consumers and `public-api.ts` import from the new paths; the flat file and spec
+  are deleted.
+- **S3 — `HarnessRewindConfirmComponent`.** Moved to
+  `src/harness-ui/chat/harness-rewind-confirm/` with the same six artifacts. The 12 slots
+  (`backdrop`, `dialog`, `title`, `body`, `facts`, `running`, `preview`, `error`, `actions`,
+  `cancel`, `confirm`, `focus`) carry palette-only Tailwind classes (zero off-palette hex,
+  no `--gx-*`). Both actions render through `ngx-decaf-button` (confirm `color="danger"`,
+  both `[disabled]="busy()"`), the focus trap reads the native buttons inside those hosts,
+  initial focus is Cancel, and `role="dialog"`, `aria-modal`, both aria ids, Escape, backdrop
+  and the busy lockout are unchanged. `public-api.ts` points at the new folder; the flat file
+  and spec are deleted.
+- **S4 — stories, docs, evidence.** Both stories gained `className`/`enableDarkMode` args and
+  a `Caller classes` story, with the stories specs updated; the rewind `Focus and keyboard`
+  play now queries the native buttons inside `ngx-decaf-button`. The entry README states that
+  these two screens follow the `theme.ts` contract while the remaining screens keep inline
+  style parity. `evidence/index.md` carries the eight indexed shots and the gate block;
+  `roadmap.md` rows 1-2 stay `in spec entry-component-contract-port`.
+
+### Deviations from the plan
+
+- Added a `codeBlock` theme slot (not named in AC 9) so the fenced markdown code block keeps
+  its surface while `pre` is shared with the plain-text/code preview — reusing `pre` for both
+  silently dropped the code background seen in the before shot.
+- Bound both `(keydown.tab)` and `(keydown.shift.tab)` in the rewind dialog: Angular's
+  key-event filter matches the modifier-inclusive full key, so `keydown.tab` alone never
+  fired for Shift+Tab. The trap behaviour is unchanged; this makes the Shift+Tab branch real.
+- The rewind spec now provides the shared `createTranslateStub()` because the library button
+  injects `TranslateService`; without it every mount failed with NG0201.
+
+### Difficulties
+
+- Prettier reformatted the token template into a block, adding whitespace inside the anchor;
+  the safe-link assertion now normalizes whitespace (the documented formatter trap).
+- A sibling session committed a different spec in the same checkout; the git index lock was
+  held for a short while and the commit was retried after it cleared. No component files were
+  shared. The same shared flow also updated the entry README (adding the third converted
+  screen) and the roadmap/inventory rows 3-4; those pending roadmap edits belong to their
+  specs and were deliberately left uncommitted here.
+
+### Commits
+
+- `7c76458` — slice 1: file preview move, contract, consumers, public API, spec folder.
+- `d197cca` — slice 2: rewind confirm move, contract, library buttons, story play queries.
+- slice 3 (HEAD at delivery) — stories coverage, code-block slot, evidence index and this
+  report. The pre-commit hook stages the `graphify-out/` refresh into each of the three
+  commits, as the repository's graph rule requires.
+
+### Flagged decisions
+
+- DECISION FLAGGED FOR REVIEW: extra `codeBlock` theme slot vs reusing `pre` for the fenced
+  code block — chosen to preserve the before-shot code surface; it is an internal slot and
+  the spec asserts it through the DOM.
+- DECISION FLAGGED FOR REVIEW: the rewind dialog merges `theme.dialog` with `elementClass()`
+  on the dialog element itself (the only root the component has) vs adding a wrapper element —
+  chosen to avoid an extra layout box around two `position: fixed` children.
+- DECISION FLAGGED FOR REVIEW: adding `(keydown.shift.tab)` alongside `(keydown.tab)` vs
+  moving to a single `(keydown)` handler — chosen as the smaller diff that keeps the existing
+  Escape binding untouched.
+
+### Live scenario result
+
+Storybook (`npm run storybook`, live reload, one server) rendered both stories in light and
+dark. File preview: markdown headings 1-5, inline code, list markers, quote rule, fenced code
+surface, safe links and plain-text/unsafe links match the before composition in both palettes.
+Rewind: the dialog opens focused on Cancel, Tab and Shift+Tab wrap inside the two actions,
+Enter accepts once, Escape and the backdrop dismiss, and the busy state disables both actions;
+the dark shot shows the dialog on a dark surface instead of the previous white card. Spec
+proofs for every one of these behaviours are in the scoped run (96 tests, 7 files).
+
 ## Tokens
 
 - planner: not available
-- implementer: not available (to be filled by the implementer)
+- implementer: not available (this harness exposes no token counts)
 - reviewer: not available (to be filled by the reviewer)
 
 ## Open questions
