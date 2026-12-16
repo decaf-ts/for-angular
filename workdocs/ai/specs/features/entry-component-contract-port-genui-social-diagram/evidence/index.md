@@ -139,7 +139,7 @@ from the committed tree.
 
 | # | Gate | Command | Result at delivery |
 | --- | --- | --- | --- |
-| 1 | Scoped lib unit | `npm run test:fast -- --include='**/genui-social-post*.spec.ts' --include='**/genui-diagram*.spec.ts' --include='**/genui-palette.spec.ts'` | 5 files, 42 tests passed (3.17 s) at `7f222d0`: social post 12, diagram 8, social story 3, diagram story 3, palette 16 (the shared palette spec carries four concurrent sibling component rows in the working tree) |
+| 1 | Scoped lib unit | `npm run test:fast -- --include='**/genui-social-post*.spec.ts' --include='**/genui-diagram*.spec.ts' --include='**/genui-palette.spec.ts'` | 5 files, 43 tests passed (3.16 s) with the round-2 fix: social post 13, diagram 8, social story 3, diagram story 3, palette 16 (the shared palette spec carries four concurrent sibling component rows in the working tree) |
 | 2 | Lint | `rtk proxy npm run lint` | `All files pass linting.`, exit 0 |
 | 3 | Spec typecheck | `npx tsc -p tsconfig.spec.json --noEmit` | `TypeScript: No errors found`, `spec types exit 0` |
 | 4 | Lib typecheck | `npx tsc -p tsconfig.lib.json --noEmit --sourceMap` | `TypeScript: No errors found`, `lib types exit 0` |
@@ -179,3 +179,10 @@ node label 14.55, focal label 5.17, input stroke 7.42, store stroke 3.21, zone t
 canvas rgb(16,24,40): edge label 8.22, sub 6.45, focal tag 9.01, node label 14.55, focal label
 9.01, input stroke 6.30, store stroke 5.28, zone text 8.22. No measured text or non-text contrast
 remains below its floor, so no contrast ticket is opened.
+
+**Review round 2 probe (B4).** Over-limit LinkedIn note (`3100 / 3000 characters: over LinkedIn's
+limit`, story args update): light `rgb(220,38,38)` = danger ink, 4.83:1 on white; dark
+`rgb(234,125,125)`, 5.40:1 on rgb(30,41,57); `--social-error-ink` resolves on
+`.genui-social__li-wrap` in both palettes. The state inks are declared on
+`.genui-social, .genui-social__li-wrap` (base and dark) and the spec asserts the note sits inside
+that scope.

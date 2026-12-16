@@ -418,6 +418,13 @@ Review round 1 (`1718419`):
 - `workdocs/ai/specs/features/entry-component-contract-port-genui-social-diagram/REPORT.md` and
   `evidence/index.md` (this round; committed with the docs commit that follows the fix)
 
+Review round 2 (`35fd06a`):
+
+- `src/gen-ui/components/genui-social-post/genui-social-post.component.scss` (state-ink scope
+  includes `.genui-social__li-wrap`, base and dark)
+- `src/gen-ui/components/genui-social-post/genui-social-post.component.spec.ts` (over-limit note
+  scope + declaration assertion)
+
 Roadmap reconciliation (`440ea9c`): `workdocs/ai/specs/features/entry-component-contract-port-program/roadmap.md`
 and `.../evidence/inventory.tsv` (the shared batch with every in-flight assignment).
 
@@ -430,6 +437,21 @@ and `.../evidence/inventory.tsv` (the shared batch with every in-flight assignme
 - `GenuiDiagramComponent` (class JSDoc keeps the original summary and adds the contract
   paragraph); `TYPE_STYLE` doc added (palette token map).
 - Both component READMEs (new) and the two story module JSDoc headers.
+
+### Review round 2 (fix commit `35fd06a`)
+
+Finding B4: the state inks were declared only on `.genui-social` (the article), but the fold bar
+and its over-limit note live in `.genui-social__li-wrap`, so `var(--social-error-ink)` was empty
+there and the note fell back to the muted ink. Fix: the base and dark declarations now carry the
+selector list `.genui-social, .genui-social__li-wrap` (and the `:host-context(.dcf-palette-dark)`
+pair), so the tokens inherit down both subtrees. The social spec gains a regression assertion: the
+over-limit note must sit inside `.genui-social__li-wrap`, and the stylesheet must declare
+`--social-error-ink` on that scope in the base and dark rules.
+
+Live probe (Storybook args update, computed styles, WCAG 2.2 luminance) of the over-limit note
+(`3100 / 3000 characters: over LinkedIn's limit`): light `rgb(220,38,38)` = the danger step,
+4.83:1 on white; dark `rgb(234,125,125)`, 5.40:1 on the dark surface rgb(30,41,57); the
+`--social-error-ink` custom property resolves on the wrapper in both palettes.
 
 ### Review round 1 (fix commit `1718419`, roadmap chore `440ea9c`)
 
@@ -474,10 +496,9 @@ so no contrast ticket is opened for this slice.
 
 ### Gate results at the delivered HEAD
 
-Run again at `7f222d0` (the review-round docs commit, reconciliation in `440ea9c`) with the
-review fixes in: scoped unit 5 files / 42 tests green (social 12, diagram 8, stories 3 + 3,
-palette 16 - the shared palette spec carries concurrent sibling rows in the working tree); lint
-green; both typechecks exit 0; parent
+Run again with the round-2 fix in (`35fd06a`): scoped unit 5 files / 43 tests green (social 13,
+diagram 8, stories 3 + 3, palette 16 - the shared palette spec carries concurrent sibling rows in
+the working tree); lint green; both typechecks exit 0; parent
 roadmap gate exit 0; relaxed neighbour gate exit 0; the spec contract gate exits 0 in both modes
 from the committed tree (`rows 104 and 110 assigned to this spec` / `..., contract green`). Visual
 check and contrast probes recorded as prose, no PNG.
