@@ -2,6 +2,11 @@
 author: claude/glm-5.3-flash
 session: TICKET-15-12-2026-03 implementer run
 date: 2026-12-15
+resolved_by: "claude-code/deepseek-v4.1-flash-2"
+resolved_session: "03e7ee97-7970-4b28-824e-1011a51dd01d"
+resolved_at: "2026-12-15"
+resolution: "fixed"
+resolution_note: "fixed by dd3c0d35: documented [hidden] trap and [attr.hidden] pattern in skill and 17 READMEs; reviewer APPROVED"
 ---
 
 # TICKET-15-12-2026-04 — plain `[hidden]` binding is swallowed by the form-field `hidden` model input
