@@ -116,12 +116,13 @@ export const MobileDrawer: Story = {
   render: (args) => renderShell(args),
   play: async ({ canvasElement }) => {
     const toggle = canvasElement.querySelector('[data-testid="inspector-toggle"]') as HTMLButtonElement;
-    const host = canvasElement.querySelector('ngx-decaf-harness-shell') as HTMLElement;
+    const shell = canvasElement.querySelector('[data-testid="harness-shell"]') as HTMLElement;
     await userEvent.click(toggle);
     await waitFor(() => expect(toggle.getAttribute('aria-expanded')).toBe('true'));
-    expect(host.classList.contains('harness-shell--inspector-drawer-open')).toBe(true);
-    await userEvent.click(canvasElement.querySelector('.harness-shell__inspector-drawer-close') as HTMLButtonElement);
+    expect(shell.getAttribute('data-drawer')).toBe('open');
+    await userEvent.click(canvasElement.querySelector('[data-testid="harness-shell-inspector-close"]') as HTMLButtonElement);
     await waitFor(() => expect(toggle.getAttribute('aria-expanded')).toBe('false'));
+    expect(shell.getAttribute('data-drawer')).toBe('closed');
   },
 };
 
