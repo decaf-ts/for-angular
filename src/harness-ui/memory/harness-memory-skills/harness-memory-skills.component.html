@@ -1,0 +1,510 @@
+@if (available()) {
+  <section
+    [class]="elementClass()"
+    data-testid="memory-skills"
+    role="region"
+    [attr.aria-labelledby]="headingId()"
+    [attr.aria-busy]="busy()"
+  >
+    <header [class]="theme.header">
+      <div [class]="theme.heading">
+        <h3 [class]="theme.title" [id]="headingId()">
+          {{ 'harness.memory.skills.title' | translate }}
+        </h3>
+        <p [class]="theme.hint">
+          {{ 'harness.memory.skills.hint' | translate }}
+        </p>
+      </div>
+      <div [class]="theme.actions">
+        <button
+          type="button"
+          [class]="theme.button"
+          data-testid="memory-discovery-refresh"
+          [disabled]="busy()"
+          (click)="refresh()"
+        >
+          {{ 'harness.memory.skills.refresh' | translate }}
+        </button>
+        <button
+          type="button"
+          [class]="theme.button"
+          data-testid="memory-root-open"
+          [disabled]="busy()"
+          (click)="openSettings()"
+        >
+          {{ 'harness.memory.skills.root.button' | translate }}
+        </button>
+      </div>
+    </header>
+
+    @if (error(); as message) {
+      <p [class]="theme.error" role="alert" data-testid="memory-skills-error">
+        {{ 'harness.memory.skills.error' | translate: { message: message } }}
+      </p>
+    }
+
+    @if (panel() === 'settings') {
+      <form [class]="theme.panel" data-testid="memory-root-panel" (submit)="saveSettings($event)">
+        <h4 [class]="theme.panelTitle">
+          {{ 'harness.memory.skills.root.title' | translate }}
+        </h4>
+        <div [class]="theme.field">
+          <label [class]="theme.label" [for]="fieldId('root')">
+            {{ 'harness.memory.skills.root.label' | translate }}
+          </label>
+          <input
+            [class]="rootInvalid() ? theme.inputInvalid : theme.input"
+            type="text"
+            autocomplete="off"
+            [id]="fieldId('root')"
+            data-testid="memory-root-input"
+            [value]="rootDraft()"
+            [attr.aria-invalid]="rootInvalid() ? 'true' : null"
+            [attr.aria-describedby]="fieldHintId('root')"
+            (input)="rootDraftSignal.set($any($event.target).value)"
+          />
+          <p [class]="theme.fieldHint" [id]="fieldHintId('root')">
+            {{ 'harness.memory.skills.root.hint' | translate }}
+          </p>
+          @if (rootInvalid()) {
+            <p [class]="theme.fieldError" role="alert" data-testid="memory-field-error">
+              {{ 'harness.memory.skills.root.invalid' | translate }}
+            </p>
+          }
+        </div>
+
+        <label [class]="theme.toggle">
+          <input
+            type="checkbox"
+            data-testid="memory-evolution-toggle"
+            [checked]="evolutionDraft()"
+            (change)="evolutionDraftSignal.set($any($event.target).checked)"
+          />
+          <span>{{ 'harness.memory.skills.evolution.toggle' | translate }}</span>
+        </label>
+        <p [class]="theme.fieldHint">
+          {{ 'harness.memory.skills.evolution.hint' | translate }}
+        </p>
+
+        @if (settings()?.dedupedRoots?.length) {
+          <div [class]="theme.dedupe">
+            <p [class]="theme.label">
+              {{ 'harness.memory.skills.root.deduped' | translate }}
+            </p>
+            <ul [class]="theme.listInline" role="list">
+              @for (root of settings()!.dedupedRoots; track root) {
+                <li [class]="theme.code" [attr.title]="root">{{ root }}</li>
+              }
+            </ul>
+          </div>
+        }
+
+        <div [class]="theme.actions">
+          <button
+            type="submit"
+            [class]="theme.button + ' ' + theme.buttonPrimary"
+            data-testid="memory-root-save"
+            [disabled]="busy() || rootInvalid()"
+          >
+            {{ 'harness.memory.skills.root.save' | translate }}
+          </button>
+          <button type="button" [class]="theme.button" data-testid="memory-root-cancel" (click)="close()">
+            {{ 'harness.memory.skills.cancel' | translate }}
+          </button>
+        </div>
+      </form>
+    }
+
+    @if (panel() === 'rename' && renamePreview(); as preview) {
+      <form [class]="theme.panel" data-testid="memory-rename-panel" (submit)="apply($event)">
+        <h4 [class]="theme.panelTitle">
+          {{ 'harness.memory.skills.rename.title' | translate: { name: preview.target.name } }}
+        </h4>
+        <div [class]="theme.field">
+          <label [class]="theme.label" [for]="fieldId('rename')">
+            {{ 'harness.memory.skills.rename.label' | translate }}
+          </label>
+          <input
+            [class]="invalidName() ? theme.inputInvalid : theme.input"
+            type="text"
+            autocomplete="off"
+            [id]="fieldId('rename')"
+            data-testid="memory-rename-name"
+            [value]="renameName()"
+            [attr.aria-invalid]="invalidName() ? 'true' : null"
+            [attr.aria-describedby]="fieldHintId('rename')"
+            (input)="renameName.set($any($event.target).value)"
+          />
+          <p [class]="theme.fieldHint" [id]="fieldHintId('rename')">
+            {{ 'harness.memory.skills.rename.hint' | translate }}
+          </p>
+          @if (invalidName()) {
+            <p [class]="theme.fieldError" role="alert" data-testid="memory-field-error">
+              {{ 'harness.memory.skills.blocker.invalid-name' | translate }}
+            </p>
+          }
+        </div>
+
+        @if (preview.requiresRootConfirmation) {
+          <label [class]="theme.toggle">
+            <input
+              type="checkbox"
+              data-testid="memory-rename-confirm-root"
+              [checked]="confirmation().rootVerified"
+              (change)="setConfirm('rootVerified', $any($event.target).checked)"
+            />
+            <span>{{ 'harness.memory.skills.blocker.root' | translate }}</span>
+          </label>
+        }
+
+        <ng-container *ngTemplateOutlet="rewritePreview; context: { $implicit: preview }" />
+
+        <div [class]="theme.actions">
+          <button
+            type="submit"
+            [class]="theme.button + ' ' + theme.buttonPrimary"
+            data-testid="memory-rename-apply"
+            [disabled]="!canApply() || busy()"
+            [attr.title]="canApply() ? null : blockersTitle()"
+          >
+            {{ 'harness.memory.skills.rename.apply' | translate }}
+          </button>
+          <button type="button" [class]="theme.button" data-testid="memory-rename-cancel" (click)="close()">
+            {{ 'harness.memory.skills.cancel' | translate }}
+          </button>
+        </div>
+      </form>
+    }
+
+    @if (panel() === 'merge' && mergePreview(); as preview) {
+      <form [class]="theme.panel" data-testid="memory-merge-panel" (submit)="apply($event)">
+        <h4 [class]="theme.panelTitle">
+          {{ 'harness.memory.skills.merge.title' | translate: { name: preview.target.name } }}
+        </h4>
+
+        <fieldset [class]="theme.fieldset">
+          <legend [class]="theme.label">
+            {{ 'harness.memory.skills.merge.sources' | translate }}
+          </legend>
+          @for (skill of mergeCandidates(); track skill.id) {
+            <label [class]="theme.toggle">
+              <input
+                type="checkbox"
+                [attr.data-testid]="'memory-merge-source-' + skill.id"
+                [checked]="isMergeSource(skill.id)"
+                (change)="toggleMergeSource(skill.id, $any($event.target).checked)"
+              />
+              <span>{{ skill.name }}</span>
+              <span [class]="theme.muted">{{ skill.layer }}</span>
+            </label>
+          }
+          @if (!mergeCandidates().length) {
+            <p [class]="theme.fieldHint">
+              {{ 'harness.memory.skills.merge.noSources' | translate }}
+            </p>
+          }
+        </fieldset>
+
+        <dl [class]="theme.facts">
+          <dt>{{ 'harness.memory.skills.merge.scopeTitle' | translate }}</dt>
+          <dd data-testid="memory-merge-scope">
+            @if (preview.scope.inScope.length) {
+              <span>{{ 'harness.memory.skills.merge.inScope' | translate }}:</span>
+              <ul [class]="theme.listInline" role="list">
+                @for (scope of preview.scope.inScope; track scope) {
+                  <li>{{ scope }}</li>
+                }
+              </ul>
+            }
+            @if (preview.scope.outOfScope.length) {
+              <span>{{ 'harness.memory.skills.merge.outOfScope' | translate }}:</span>
+              <ul [class]="theme.listInline" role="list">
+                @for (scope of preview.scope.outOfScope; track scope) {
+                  <li>{{ scope }}</li>
+                }
+              </ul>
+            }
+            @if (!preview.scope.inScope.length && !preview.scope.outOfScope.length) {
+              <span [class]="theme.muted">{{ 'harness.memory.skills.merge.noScope' | translate }}</span>
+            }
+          </dd>
+          <dt>{{ 'harness.memory.skills.merge.evalTitle' | translate }}</dt>
+          <dd data-testid="memory-merge-eval">
+            {{ 'harness.memory.skills.merge.evalCount' | translate: { count: preview.evalCaseCount } }}
+          </dd>
+        </dl>
+
+        @if (preview.requiresScopeConfirmation) {
+          <label [class]="theme.toggle">
+            <input
+              type="checkbox"
+              data-testid="memory-merge-confirm-scope"
+              [checked]="confirmation().scopeConfirmed"
+              (change)="setConfirm('scopeConfirmed', $any($event.target).checked)"
+            />
+            <span>{{ 'harness.memory.skills.merge.confirmScope' | translate }}</span>
+          </label>
+        }
+        @if (preview.requiresEvalConfirmation) {
+          <label [class]="theme.toggle">
+            <input
+              type="checkbox"
+              data-testid="memory-merge-confirm-eval"
+              [checked]="confirmation().evalConfirmed"
+              (change)="setConfirm('evalConfirmed', $any($event.target).checked)"
+            />
+            <span>{{ 'harness.memory.skills.merge.confirmEval' | translate }}</span>
+          </label>
+        }
+        @if (preview.requiresEvolutionConfirmation) {
+          <label [class]="theme.toggle">
+            <input
+              type="checkbox"
+              data-testid="memory-merge-confirm-evolution"
+              [checked]="confirmation().evolutionAcknowledged"
+              (change)="setConfirm('evolutionAcknowledged', $any($event.target).checked)"
+            />
+            <span>{{ 'harness.memory.skills.merge.confirmEvolution' | translate }}</span>
+          </label>
+        }
+        @if (preview.requiresRootConfirmation) {
+          <label [class]="theme.toggle">
+            <input
+              type="checkbox"
+              data-testid="memory-merge-confirm-root"
+              [checked]="confirmation().rootVerified"
+              (change)="setConfirm('rootVerified', $any($event.target).checked)"
+            />
+            <span>{{ 'harness.memory.skills.blocker.root' | translate }}</span>
+          </label>
+        }
+
+        <ng-container *ngTemplateOutlet="rewritePreview; context: { $implicit: preview }" />
+
+        <div [class]="theme.actions">
+          <button
+            type="submit"
+            [class]="theme.button + ' ' + theme.buttonPrimary"
+            data-testid="memory-merge-apply"
+            [disabled]="!canApply() || busy()"
+            [attr.title]="canApply() ? null : blockersTitle()"
+          >
+            {{ 'harness.memory.skills.merge.apply' | translate }}
+          </button>
+          <button type="button" [class]="theme.button" data-testid="memory-merge-cancel" (click)="close()">
+            {{ 'harness.memory.skills.cancel' | translate }}
+          </button>
+        </div>
+      </form>
+    }
+
+    @if (panel() === 'history') {
+      <section [class]="theme.panel" data-testid="memory-history-panel">
+        <h4 [class]="theme.panelTitle">
+          {{ 'harness.memory.skills.history.title' | translate: { name: historySkillName() } }}
+        </h4>
+        @if (!history().length) {
+          <p [class]="theme.fieldHint" data-testid="memory-history-empty">
+            {{ 'harness.memory.skills.history.empty' | translate }}
+          </p>
+        } @else {
+          <ul [class]="theme.ledger" role="list">
+            @for (entry of history(); track entry.id) {
+              <li [class]="theme.ledgerRow" data-testid="memory-history-entry">
+                <span [class]="theme.badge">{{ entry.op }}</span>
+                <span [class]="theme.ledgerName">{{ entry.targetName }}</span>
+                @if (entry.sourceNames.length) {
+                  <span [class]="theme.muted">
+                    {{ 'harness.memory.skills.history.from' | translate }}
+                    {{ entry.sourceNames.join(', ') }}
+                  </span>
+                }
+                <span [class]="theme.muted">{{ formatTime(entry.at) }}</span>
+                @if (entry.reversible) {
+                  <button
+                    type="button"
+                    [class]="theme.button + ' ' + theme.buttonDanger"
+                    data-testid="memory-undo"
+                    [disabled]="busy()"
+                    (click)="undo(entry.id)"
+                  >
+                    {{ 'harness.memory.skills.history.undo' | translate }}
+                  </button>
+                }
+              </li>
+            }
+          </ul>
+        }
+        <div [class]="theme.actions">
+          <button type="button" [class]="theme.button" data-testid="memory-history-close" (click)="close()">
+            {{ 'harness.memory.skills.close' | translate }}
+          </button>
+        </div>
+      </section>
+    }
+
+    @if (panel() === 'none') {
+      @if (!skills().length) {
+        <p [class]="theme.empty" role="status" data-testid="memory-skills-empty">
+          {{ 'harness.memory.skills.empty' | translate }}
+        </p>
+      } @else {
+        <table [class]="theme.table" data-testid="memory-skills-table">
+          <caption [class]="theme.visuallyHidden">
+            {{
+              'harness.memory.skills.tableCaption' | translate
+            }}
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">{{ 'harness.memory.skills.col.name' | translate }}</th>
+              <th scope="col">{{ 'harness.memory.skills.col.layer' | translate }}</th>
+              <th scope="col">{{ 'harness.memory.skills.col.root' | translate }}</th>
+              <th scope="col">{{ 'harness.memory.skills.col.links' | translate }}</th>
+              <th scope="col">{{ 'harness.memory.skills.col.version' | translate }}</th>
+              <th scope="col">{{ 'harness.memory.skills.col.actions' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (skill of skills(); track skill.id) {
+              <tr data-testid="memory-skill-row" [attr.data-skill]="skill.name" [attr.data-layer]="skill.layer">
+                <th scope="row" [class]="theme.skillName">
+                  {{ skill.name }}
+                  @if (skill.evolutionDisabled) {
+                    <span [class]="badgeClasses('optOut')" data-state="opt-out">
+                      {{ 'harness.memory.skills.evolution.optOutBadge' | translate }}
+                    </span>
+                  }
+                </th>
+                <td>{{ skill.source }}</td>
+                <td>
+                  <code [class]="theme.code">{{ skill.root }}</code>
+                </td>
+                <td>{{ skill.linkCount }}</td>
+                <td>{{ skill.version }}</td>
+                <td>
+                  <div [class]="theme.actions">
+                    <button
+                      type="button"
+                      [class]="theme.button"
+                      [attr.data-testid]="'memory-rename-' + skill.id"
+                      [disabled]="busy()"
+                      (click)="startRename(skill)"
+                    >
+                      {{ 'harness.memory.skills.rename.action' | translate }}
+                    </button>
+                    <button
+                      type="button"
+                      [class]="theme.button"
+                      [attr.data-testid]="'memory-merge-' + skill.id"
+                      [disabled]="busy() || skills().length < 2"
+                      (click)="startMerge(skill)"
+                    >
+                      {{ 'harness.memory.skills.merge.action' | translate }}
+                    </button>
+                    <button
+                      type="button"
+                      [class]="theme.button"
+                      [attr.data-testid]="'memory-history-' + skill.id"
+                      [disabled]="busy()"
+                      (click)="startHistory(skill)"
+                    >
+                      {{ 'harness.memory.skills.history.action' | translate }}
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    }
+
+    <ng-template #rewritePreview let-preview>
+      <section
+        [class]="theme.preview"
+        data-testid="memory-rewrite-preview"
+        [attr.aria-label]="'harness.memory.skills.preview.title' | translate"
+      >
+        <header [class]="theme.previewHeader">
+          <h5 [class]="theme.panelTitle">
+            {{ 'harness.memory.skills.preview.title' | translate }}
+          </h5>
+          <p [class]="theme.fieldHint">
+            {{
+              'harness.memory.skills.preview.summary'
+                | translate
+                  : {
+                      changed: preview.diff.changed.length,
+                      unchanged: preview.diff.unchanged.length,
+                      readOnly: preview.diff.readOnly.length,
+                    }
+            }}
+          </p>
+        </header>
+        @if (!preview.rewrites.length) {
+          <p [class]="theme.fieldHint" data-testid="memory-preview-empty">
+            {{ 'harness.memory.skills.preview.noLinks' | translate }}
+          </p>
+        } @else {
+          <table [class]="theme.table + ' ' + theme.tableCompact">
+            <thead>
+              <tr>
+                <th scope="col">{{ 'harness.memory.skills.preview.before' | translate }}</th>
+                <th scope="col">{{ 'harness.memory.skills.preview.after' | translate }}</th>
+                <th scope="col">{{ 'harness.memory.skills.preview.state' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of preview.rewrites; track row.linkId) {
+                <tr data-testid="memory-preview-row" [attr.data-changed]="row.changed ? 'true' : 'false'">
+                  <td>
+                    <code [class]="theme.code">{{ row.before }}</code>
+                  </td>
+                  <td>
+                    @if (row.changed) {
+                      <code [class]="theme.code + ' ' + theme.codeAfter">{{ row.after }}</code>
+                    } @else {
+                      <code [class]="theme.code">{{ row.after }}</code>
+                    }
+                  </td>
+                  <td>
+                    <span
+                      [class]="badgeClasses(row.reason === 'read-only' ? 'readOnly' : row.changed ? 'changed' : 'unchanged')"
+                      [attr.data-state]="
+                        row.reason === 'read-only' ? 'read-only' : row.changed ? 'changed' : 'unchanged'
+                      "
+                    >
+                      {{
+                        (row.reason === 'read-only'
+                          ? 'harness.memory.skills.preview.readOnly'
+                          : row.changed
+                            ? 'harness.memory.skills.preview.changed'
+                            : 'harness.memory.skills.preview.unchanged'
+                        ) | translate
+                      }}
+                    </span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+        @if (preview.blockedReasons.length) {
+          <p [class]="theme.fieldError" role="alert" data-testid="memory-preview-blocked">
+            @for (reason of preview.blockedReasons; track reason) {
+              {{ 'harness.memory.skills.blocker.' + reason | translate }}
+            }
+          </p>
+        }
+        @if (blockers().length) {
+          <ul [class]="theme.blockers" data-testid="memory-apply-blockers">
+            @for (blocker of blockers(); track blocker) {
+              <li>{{ 'harness.memory.skills.blocker.' + blocker | translate }}</li>
+            }
+          </ul>
+        }
+      </section>
+    </ng-template>
+  </section>
+}

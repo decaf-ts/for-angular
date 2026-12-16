@@ -12,7 +12,7 @@ import type { TranslationObject } from '@ngx-translate/core';
 import { firstValueFrom, of } from 'rxjs';
 import appTranslations from '../../../../assets/i18n/en.json';
 import { I18nParser } from '../../../../lib/i18n/Loader';
-import { HarnessMemorySkillsComponent } from '../../../../harness-ui/memory/harness-memory-skills.component';
+import { HarnessMemorySkillsComponent } from '../../../../harness-ui/memory/harness-memory-skills/harness-memory-skills.component';
 import { MemorySkillsPage } from './memory-skills.page';
 
 /** Loads the English app catalog so page labels assert as the user reads them. */

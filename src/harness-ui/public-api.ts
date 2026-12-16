@@ -130,7 +130,7 @@ export {
   validateProviderDraft,
   type ProviderDraftValidationOptions,
 } from './providers/harness-provider-manager/harness-provider-manager.component';
-export { HarnessMemorySkillsComponent, HarnessMemorySkills } from './memory/harness-memory-skills.component';
+export { HarnessMemorySkillsComponent, HarnessMemorySkills } from './memory/harness-memory-skills/harness-memory-skills.component';
 export {
   HARNESS_MEMORY_PLUGIN_ID,
   HARNESS_MEMORY_ROUTE,

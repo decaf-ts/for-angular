@@ -1,15 +1,20 @@
 /**
- * @module for-angular/harness-ui/memory/harness-memory-skills.component.spec
- * @summary Unit coverage for {@link HarnessMemorySkillsComponent} (SAA-4365 /
+ * @module for-angular/harness-ui/memory/harness-memory-skills/harness-memory-skills.component.spec
+ * @summary Unit and contract coverage for {@link HarnessMemorySkillsComponent} (SAA-4365 /
  * SAA-4394): the discovery table, the rename and merge before/after previews,
  * the confirmation gate that disables Apply, the reversible history ledger with
- * undo, the custom-root form validation, and the no-surface-when-disabled rule.
+ * undo, the custom-root form validation, the no-surface-when-disabled rule, the
+ * `theme.ts` slots, the `IDecafComponent` surface and the dark palette reaction.
  */
+import { ElementRef, isSignal, signal } from '@angular/core';
+import type { WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslateService } from '@ngx-translate/core';
 
+import { NgxMediaService } from '@decaf-ts/for-angular';
+
 import { HarnessMemorySkillsComponent } from './harness-memory-skills.component';
-import { createTranslateStub, harnessRoot, mountHarness, normalizeText } from '../testing/harness-ui-testing';
+import { createTranslateStub, harnessRoot, mountHarness, normalizeText } from '../../testing/harness-ui-testing';
 import type {
   HarnessMemoryApplyRequest,
   HarnessMemoryDiscoveryLink,
@@ -17,7 +22,8 @@ import type {
   HarnessMemorySkillSettings,
   HarnessMemorySkillSettingsUpdate,
   HarnessMemorySkillView,
-} from './harness-memory.types';
+} from '../harness-memory.types';
+import { harnessMemorySkillsTheme } from './theme';
 
 function skill(
   overrides: Partial<HarnessMemorySkillView> & Pick<HarnessMemorySkillView, 'id' | 'name'>
@@ -77,6 +83,40 @@ const LINKS: HarnessMemoryDiscoveryLink[] = [
   }),
 ];
 
+const HISTORY: HarnessMemoryHistoryEntry[] = [
+  {
+    id: 'h-rename',
+    op: 'rename',
+    targetName: 'alpha',
+    sourceNames: [],
+    at: 1_700_000_000_000,
+    reversible: true,
+  },
+  {
+    id: 'h-merge',
+    op: 'merge',
+    targetName: 'alpha',
+    sourceNames: ['beta'],
+    at: 1_700_000_060_000,
+    reversible: false,
+  },
+];
+
+let mediaDark: WritableSignal<boolean>;
+
+/** Media-service stub: records the dark signal and toggles the class on the host. */
+function mediaProvider(): { provide: unknown; useValue: unknown } {
+  mediaDark = signal(false);
+  return {
+    provide: NgxMediaService,
+    useValue: {
+      isDarkModeSignal: mediaDark,
+      toggleClass: (host: ElementRef<HTMLElement>, name: string, enabled: boolean) =>
+        host.nativeElement.classList.toggle(name, enabled),
+    },
+  };
+}
+
 function query<T extends Element>(fixture: ComponentFixture<HarnessMemorySkillsComponent>, selector: string): T {
   return harnessRoot(fixture).querySelector(selector) as T;
 }
@@ -110,11 +150,19 @@ function submit(form: HTMLFormElement): void {
   form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
 }
 
+function expectSlotRendered(fixture: ComponentFixture<HarnessMemorySkillsComponent>, classes: string): void {
+  const tokens = classes.split(/\s+/).filter(Boolean);
+  const rendered = Array.from(harnessRoot(fixture).querySelectorAll<HTMLElement>('*')).find((candidate) =>
+    tokens.every((token) => candidate.classList.contains(token))
+  );
+  expect(rendered, `theme slot classes: ${classes}`).toBeTruthy();
+}
+
 describe('HarnessMemorySkillsComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HarnessMemorySkillsComponent],
-      providers: [{ provide: TranslateService, useValue: createTranslateStub() }],
+      providers: [{ provide: TranslateService, useValue: createTranslateStub() }, mediaProvider()],
     });
   });
 
@@ -222,7 +270,7 @@ describe('HarnessMemorySkillsComponent', () => {
       expect(query<HTMLInputElement>(fixture, '[data-testid="memory-rename-name"]').getAttribute('aria-invalid')).toBe(
         'true'
       );
-      expect(query(fixture, '.hms__field-error')).not.toBeNull();
+      expect(query(fixture, '[data-testid="memory-field-error"]')).not.toBeNull();
       expect(query(fixture, '[data-testid="memory-rename-confirm-root"]')).toBeNull();
     });
 
@@ -291,27 +339,8 @@ describe('HarnessMemorySkillsComponent', () => {
   });
 
   describe('history panel', () => {
-    const history: HarnessMemoryHistoryEntry[] = [
-      {
-        id: 'h-rename',
-        op: 'rename',
-        targetName: 'alpha',
-        sourceNames: [],
-        at: 1_700_000_000_000,
-        reversible: true,
-      },
-      {
-        id: 'h-merge',
-        op: 'merge',
-        targetName: 'alpha',
-        sourceNames: ['beta'],
-        at: 1_700_000_060_000,
-        reversible: false,
-      },
-    ];
-
     it('requests the ledger, renders it, and emits undo only for reversible rows', () => {
-      const fixture = mount({ skills: [ALPHA], history });
+      const fixture = mount({ skills: [ALPHA], history: HISTORY });
       const requested: string[] = [];
       const undone: string[] = [];
       fixture.componentInstance.historyRequest.subscribe((id) => requested.push(id));
@@ -430,6 +459,150 @@ describe('HarnessMemorySkillsComponent', () => {
       submit(query<HTMLFormElement>(fixture, '[data-testid="memory-root-panel"]'));
 
       expect(saved).toEqual([{ customRoot: null, evolutionEnabled: true }]);
+    });
+  });
+
+  describe('theme contract', () => {
+    it('declares exactly the thirty-nine theme slots and the four badge states', () => {
+      expect(Object.keys(harnessMemorySkillsTheme)).toHaveLength(39);
+      expect(Object.keys(harnessMemorySkillsTheme.badgeState).sort()).toEqual(
+        ['changed', 'optOut', 'readOnly', 'unchanged'].sort()
+      );
+    });
+
+    it('renders every theme slot through the DOM from the theme constant', () => {
+      const fixture = mount({
+        skills: [ALPHA, BETA, GAMMA],
+        links: LINKS,
+        history: HISTORY,
+        settings: {
+          customRoot: null,
+          customLinks: [],
+          evolutionEnabled: false,
+          dedupedRoots: ['/builtin/skills'],
+        },
+        error: 'discovery failed',
+      });
+
+      for (const slot of ['root', 'header', 'heading', 'title', 'hint', 'actions', 'button', 'error'] as const) {
+        expectSlotRendered(fixture, harnessMemorySkillsTheme[slot]);
+      }
+      for (const slot of ['table', 'visuallyHidden', 'skillName', 'code', 'badge'] as const) {
+        expectSlotRendered(fixture, harnessMemorySkillsTheme[slot]);
+      }
+      for (const state of ['optOut'] as const) {
+        expectSlotRendered(fixture, harnessMemorySkillsTheme.badgeState[state]);
+      }
+
+      query<HTMLButtonElement>(fixture, '[data-testid="memory-root-open"]').click();
+      fixture.detectChanges();
+      for (const slot of ['panel', 'panelTitle', 'field', 'label', 'input', 'fieldHint', 'toggle', 'dedupe', 'listInline'] as const) {
+        expectSlotRendered(fixture, harnessMemorySkillsTheme[slot]);
+      }
+      expectSlotRendered(fixture, harnessMemorySkillsTheme.button + ' ' + harnessMemorySkillsTheme.buttonPrimary);
+
+      typeInto(query<HTMLInputElement>(fixture, '[data-testid="memory-root-input"]'), 'relative/skills');
+      fixture.detectChanges();
+      for (const slot of ['inputInvalid', 'fieldError'] as const) {
+        expectSlotRendered(fixture, harnessMemorySkillsTheme[slot]);
+      }
+      query<HTMLButtonElement>(fixture, '[data-testid="memory-root-cancel"]').click();
+      fixture.detectChanges();
+
+      query<HTMLButtonElement>(fixture, '[data-testid="memory-rename-s-beta"]').click();
+      fixture.detectChanges();
+      typeInto(query<HTMLInputElement>(fixture, '[data-testid="memory-rename-name"]'), 'Bad Name!');
+      fixture.detectChanges();
+      expectSlotRendered(fixture, harnessMemorySkillsTheme.fieldError);
+      expectSlotRendered(fixture, harnessMemorySkillsTheme.blockers);
+
+      typeInto(query<HTMLInputElement>(fixture, '[data-testid="memory-rename-name"]'), 'beta-renamed');
+      fixture.detectChanges();
+      for (const slot of ['preview', 'previewHeader', 'tableCompact', 'codeAfter'] as const) {
+        expectSlotRendered(fixture, harnessMemorySkillsTheme[slot]);
+      }
+      expectSlotRendered(fixture, harnessMemorySkillsTheme.table + ' ' + harnessMemorySkillsTheme.tableCompact);
+      for (const state of ['changed', 'unchanged', 'readOnly'] as const) {
+        expectSlotRendered(fixture, harnessMemorySkillsTheme.badgeState[state]);
+      }
+      query<HTMLButtonElement>(fixture, '[data-testid="memory-rename-cancel"]').click();
+      fixture.detectChanges();
+
+      query<HTMLButtonElement>(fixture, '[data-testid="memory-merge-s-alpha"]').click();
+      fixture.detectChanges();
+      toggle(query<HTMLInputElement>(fixture, '[data-testid="memory-merge-source-s-beta"]'));
+      toggle(query<HTMLInputElement>(fixture, '[data-testid="memory-merge-source-s-gamma"]'));
+      fixture.detectChanges();
+      for (const slot of ['fieldset', 'facts', 'muted', 'listInline'] as const) {
+        expectSlotRendered(fixture, harnessMemorySkillsTheme[slot]);
+      }
+      query<HTMLButtonElement>(fixture, '[data-testid="memory-merge-cancel"]').click();
+      fixture.detectChanges();
+
+      query<HTMLButtonElement>(fixture, '[data-testid="memory-history-s-alpha"]').click();
+      fixture.detectChanges();
+      for (const slot of ['ledger', 'ledgerRow', 'ledgerName'] as const) {
+        expectSlotRendered(fixture, harnessMemorySkillsTheme[slot]);
+      }
+      expectSlotRendered(fixture, harnessMemorySkillsTheme.button + ' ' + harnessMemorySkillsTheme.buttonDanger);
+
+      const emptyFixture = mount({ skills: [] });
+      expectSlotRendered(emptyFixture, harnessMemorySkillsTheme.empty);
+    });
+
+    it('implements IDecafComponent and keeps the public metadata', () => {
+      const fixture = mount({ skills: [ALPHA], className: 'caller-class' });
+      const component = fixture.componentInstance;
+
+      for (const name of ['className', 'uid', 'locale', 'refreshing', 'enableDarkMode'] as const) {
+        expect(isSignal(component[name]), name).toBe(true);
+      }
+      expect(isSignal(component.elementClass)).toBe(true);
+      expect(isSignal(component.headingId)).toBe(true);
+      expect(component.uid()).toMatch(/^harness-memory-skills-\d+$/);
+      expect(component.headingId()).toBe(`${component.uid()}-title`);
+      expect(component.elementClass()).toContain(harnessMemorySkillsTheme.root);
+      expect(component.elementClass()).toContain('caller-class');
+      expect(query(fixture, '[data-testid="memory-skills"]')!.classList.contains('caller-class')).toBe(true);
+
+      const custom = mount({ skills: [ALPHA], uid: 'caller-uid' });
+      expect(custom.componentInstance.headingId()).toBe('caller-uid-title');
+      expect(custom.componentInstance.fieldId('root')).toBe('caller-uid-field-root');
+      expect(custom.componentInstance.fieldHintId('root')).toBe('caller-uid-hint-root');
+
+      const metadata = (
+        HarnessMemorySkillsComponent as unknown as {
+          ɵcmp: { selectors: string[][]; outputs: Record<string, string> };
+        }
+      ).ɵcmp;
+      expect(metadata.selectors).toEqual([['ngx-decaf-harness-memory-skills']]);
+      expect(Object.keys(metadata.outputs)).toEqual(
+        expect.arrayContaining([
+          'applyRequest',
+          'historyRequest',
+          'settingsSave',
+          'discoveryRefresh',
+          'undoRequest',
+        ])
+      );
+    });
+
+    it('follows the media service dark palette and honours enableDarkMode', () => {
+      const fixture = mount({ skills: [ALPHA] });
+      const host = harnessRoot(fixture);
+
+      mediaDark.set(true);
+      fixture.detectChanges();
+      expect(host.classList.contains('dcf-palette-dark')).toBe(true);
+
+      mediaDark.set(false);
+      fixture.detectChanges();
+      expect(host.classList.contains('dcf-palette-dark')).toBe(false);
+
+      mediaDark.set(true);
+      fixture.componentRef.setInput('enableDarkMode', false);
+      fixture.detectChanges();
+      expect(host.classList.contains('dcf-palette-dark')).toBe(false);
     });
   });
 });
