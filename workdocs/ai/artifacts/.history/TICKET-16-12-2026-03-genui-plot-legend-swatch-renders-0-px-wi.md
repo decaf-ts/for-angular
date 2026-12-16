@@ -2,6 +2,9 @@
 author: claude/neutron
 session: 03e7ee97-7970-4b28-824e-1011a51dd01d
 date: 2026-12-16
+resolved_by: "claude/neutron"
+resolved_at: "2026-12-16"
+resolution: "fixed"
 ---
 
 # TICKET-16-12-2026-03: genui-plot legend swatch renders 0 px wide
