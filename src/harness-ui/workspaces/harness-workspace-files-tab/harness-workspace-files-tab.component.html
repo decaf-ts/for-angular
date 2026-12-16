@@ -1,0 +1,98 @@
+<section [class]="elementClass()" data-testid="workspace-files" [attr.aria-busy]="loading()">
+  <header [class]="theme.header">
+    <span [class]="theme.path" data-testid="workspace-files-path">{{ currentPath() }}</span>
+    @if (history().length) {
+      <button
+        type="button"
+        [class]="theme.up"
+        data-testid="workspace-files-up"
+        (click)="goUp()"
+        [attr.aria-label]="'harness.workspaces.goUp' | translate"
+      >
+        ↑
+      </button>
+    }
+  </header>
+
+  @if (!workspaceId()) {
+    <p [class]="theme.state" role="status" data-testid="workspace-files-state">
+      {{ 'harness.workspaces.pick' | translate }}
+    </p>
+  } @else if (error()) {
+    <div [class]="theme.stateError" role="alert" data-testid="workspace-files-error">
+      <p>{{ error() }}</p>
+      <button type="button" [class]="theme.retry" data-testid="workspace-files-retry" (click)="reload()">
+        {{ 'harness.common.retry' | translate }}
+      </button>
+    </div>
+  } @else if (loading()) {
+    <p [class]="theme.state" role="status" data-testid="workspace-files-state">
+      {{ 'harness.workspaces.filesLoading' | translate }}
+    </p>
+  } @else if (!entries().length) {
+    <p [class]="theme.state" role="status" data-testid="workspace-files-state">
+      {{ 'harness.workspaces.filesEmpty' | translate }}
+    </p>
+  } @else {
+    <ul [class]="theme.list" role="list" data-testid="workspace-files-list">
+      @for (entry of entries(); track entry.path) {
+        <li>
+          <button
+            type="button"
+            [ngClass]="entry.type === 'directory' ? theme.entryDirectory : theme.entry"
+            data-testid="workspace-files-entry"
+            (click)="activate(entry)"
+          >
+            <span aria-hidden="true">{{ entry.type === 'directory' ? '▸' : '·' }}</span>
+            <span>{{ entry.name }}</span>
+          </button>
+        </li>
+      }
+    </ul>
+  }
+
+  @if (previewPath(); as path) {
+    <section
+      [class]="theme.preview"
+      data-testid="workspace-files-preview"
+      [attr.aria-label]="('harness.workspaces.preview' | translate) + ': ' + path"
+    >
+      <header [class]="theme.previewHeader">
+        <span [class]="theme.previewPath" data-testid="workspace-files-preview-path" [attr.title]="path">{{ path }}</span>
+        <button
+          type="button"
+          [class]="theme.up"
+          data-testid="workspace-files-preview-close"
+          [attr.aria-label]="'harness.workspaces.preview.close' | translate"
+          (click)="closePreview()"
+        >
+          ×
+        </button>
+      </header>
+      @if (previewLoading()) {
+        <p [class]="theme.state" role="status" data-testid="workspace-files-preview-state">
+          {{ 'harness.workspaces.fileLoading' | translate }}
+        </p>
+      } @else if (previewError()) {
+        <div [class]="theme.stateError" role="alert" data-testid="workspace-files-preview-error">
+          <p>{{ previewError() }}</p>
+          <button
+            type="button"
+            [class]="theme.retry"
+            data-testid="workspace-files-preview-retry"
+            (click)="reloadPreview()"
+          >
+            {{ 'harness.common.retry' | translate }}
+          </button>
+        </div>
+      } @else {
+        <ngx-decaf-harness-file-preview
+          [path]="path"
+          [kind]="previewKind()"
+          [text]="previewText()"
+          [imageUrl]="previewImageUrl()"
+        />
+      }
+    </section>
+  }
+</section>

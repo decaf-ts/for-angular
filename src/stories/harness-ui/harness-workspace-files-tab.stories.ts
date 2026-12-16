@@ -36,7 +36,7 @@ type Story = StoryObj<HarnessWorkspaceFilesTab>;
 
 function entryButton(canvasElement: HTMLElement, label: string): HTMLButtonElement | null {
   return (
-    (Array.from(canvasElement.querySelectorAll('.harness-workspace-files__entry')).find((element) =>
+    (Array.from(canvasElement.querySelectorAll('[data-testid="workspace-files-entry"]')).find((element) =>
       (element.textContent ?? '').includes(label)
     ) as HTMLButtonElement | undefined) ?? null
   );
@@ -53,7 +53,9 @@ export const DirectoryNavigation: Story = {
       return button as HTMLButtonElement;
     });
     await userEvent.click(docs);
-    await waitFor(() => expect(canvasElement.querySelector('.harness-workspace-files__path')?.textContent?.trim()).toBe('docs'));
+    await waitFor(() =>
+      expect(canvasElement.querySelector('[data-testid="workspace-files-path"]')?.textContent?.trim()).toBe('docs')
+    );
     const runbook = await waitFor(() => {
       const button = entryButton(canvasElement, 'runbook.md');
       expect(button).not.toBeNull();
@@ -65,9 +67,11 @@ export const DirectoryNavigation: Story = {
         'Incident runbook'
       )
     );
-    const up = canvasElement.querySelector('.harness-workspace-files__up') as HTMLButtonElement;
+    const up = canvasElement.querySelector('[data-testid="workspace-files-up"]') as HTMLButtonElement;
     await userEvent.click(up);
-    await waitFor(() => expect(canvasElement.querySelector('.harness-workspace-files__path')?.textContent?.trim()).toBe('.'));
+    await waitFor(() =>
+      expect(canvasElement.querySelector('[data-testid="workspace-files-path"]')?.textContent?.trim()).toBe('.')
+    );
   },
 };
 
