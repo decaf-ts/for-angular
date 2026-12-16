@@ -90,9 +90,9 @@ const CHOSEN = [
         stale: `from './projects/harness-scoped-credentials.component'`,
       },
       {
-        path: 'src/harness-ui/projects/harness-project-settings.component.ts',
-        expected: `from './harness-scoped-credentials/harness-scoped-credentials.component'`,
-        stale: `from './harness-scoped-credentials.component'`,
+        path: 'src/harness-ui/projects/harness-project-settings/harness-project-settings.component.ts',
+        expected: `from '../harness-scoped-credentials/harness-scoped-credentials.component'`,
+        stale: `from './harness-scoped-credentials/harness-scoped-credentials.component'`,
       },
       {
         path: 'src/harness-ui/integrations/harness-integrations.page.ts',
@@ -189,9 +189,9 @@ const CHOSEN = [
         stale: `from './projects/harness-scoped-integrations.component'`,
       },
       {
-        path: 'src/harness-ui/projects/harness-project-settings.component.ts',
-        expected: `from './harness-scoped-integrations/harness-scoped-integrations.component'`,
-        stale: `from './harness-scoped-integrations.component'`,
+        path: 'src/harness-ui/projects/harness-project-settings/harness-project-settings.component.ts',
+        expected: `from '../harness-scoped-integrations/harness-scoped-integrations.component'`,
+        stale: `from './harness-scoped-integrations/harness-scoped-integrations.component'`,
       },
       {
         path: 'src/harness-ui/integrations/harness-integrations.page.ts',

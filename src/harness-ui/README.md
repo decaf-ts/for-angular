@@ -34,6 +34,7 @@ contract as well.
 `GraphCanvas` (`graph/graph-canvas/`) follows the same contract.
 `HarnessProjectsPage` (`projects/harness-projects-page/`) follows the same contract.
 `HarnessWorkspaceFilesTab` (`workspaces/harness-workspace-files-tab/`) follows the same contract.
+`HarnessWorkspacesPage` (`workspaces/harness-workspaces-page/`) follows the same contract.
 The remaining screens keep **inline component styles** (deliberate, upstream
 parity — upstream styling is not ported beyond the shared `_tokens.scss`) until their own
 specs convert them.
