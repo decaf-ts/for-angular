@@ -387,6 +387,8 @@ export interface IGanttTheme {
   readonly canvas: string;
   readonly ssrPlaceholder: string;
   readonly tableTitle: string;
+  readonly tableDot: string;
+  readonly tableRange: string;
   readonly tableProgress: string;
   readonly bar: string;
   readonly barLabel: string;
@@ -427,7 +429,10 @@ export const ganttTheme = {
   canvas:
     'dcf-gantt-canvas relative h-[32rem] min-h-[20rem] min-w-0 overflow-hidden rounded-[var(--dcf-border-radius,6px)] border border-[var(--gantt-color-gray-400)] bg-[var(--gantt-color-background)] max-[640px]:h-96 forced-colors:border-[CanvasText]',
   ssrPlaceholder: 'dcf-gantt-ssr-placeholder h-full bg-[var(--gantt-color-gray-100)]',
-  tableTitle: 'dcf-gantt-table-title block overflow-hidden text-ellipsis whitespace-nowrap',
+  tableTitle: 'dcf-gantt-table-title block min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap font-semibold',
+  tableDot: 'dcf-gantt-table-dot inline-block size-2 shrink-0 rounded-full',
+  tableRange:
+    'dcf-gantt-table-range shrink-0 text-[0.7rem] tabular-nums [color:var(--gantt-color-text-muted)]',
   tableProgress: 'dcf-gantt-table-progress tabular-nums [color:var(--gantt-color-text-muted)]',
   bar: 'dcf-gantt-bar flex min-w-0 items-center rounded',
   barLabel:

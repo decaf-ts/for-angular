@@ -133,13 +133,26 @@
                 #cell
                 let-item="item"
               >
-                <span
-                  class="dcf-gantt-table-title"
-                  [ngClass]="theme.tableTitle"
-                  [class.font-semibold]="isMilestone(item)"
-                  [attr.title]="taskTooltip(item)"
-                >
-                  {{ taskTitle(item) }}
+                <span class="flex min-w-0 items-center gap-2">
+                  <span
+                    class="dcf-gantt-table-dot"
+                    [ngClass]="theme.tableDot"
+                    [style.background-color]="rowColor(item)"
+                    aria-hidden="true"
+                  ></span>
+                  <span
+                    class="dcf-gantt-table-title"
+                    [ngClass]="theme.tableTitle"
+                    [attr.title]="taskTooltip(item)"
+                  >
+                    {{ taskTitle(item) }}
+                  </span>
+                  <span
+                    class="dcf-gantt-table-range"
+                    [ngClass]="theme.tableRange"
+                  >
+                    {{ rowRange(item) }}
+                  </span>
                 </span>
               </ng-template>
             </ngx-gantt-column>

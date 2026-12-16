@@ -3,6 +3,7 @@ import {
   ganttConfigFromFields,
   ganttDateOnly,
   ganttDependencyType,
+  ganttRangeLabel,
   normalizeGanttDate,
   sameGanttInstant,
   startOfGanttDay,
@@ -89,6 +90,20 @@ describe('gantt.utils', () => {
       expect(ganttDateOnly(addGanttDays(new Date(2024, 0, 31), 1))).toBe('2024-02-01');
       expect(startOfGanttDay(new Date(2024, 4, 8, 18)).getHours()).toBe(0);
       expect(sameGanttInstant(range.start, new Date(range.start!.getTime()))).toBe(true);
+    });
+  });
+
+  describe('ganttRangeLabel', () => {
+    it('formats the locale range for a task and the single date of a milestone', () => {
+      const start = new Date(2024, 2, 1);
+      const end = new Date(2024, 2, 3);
+      const range = ganttRangeLabel(start, end, 'en-US');
+      expect(range).toContain('–');
+      expect(range).toContain('Mar 1');
+      expect(range).toContain('Mar 3');
+      expect(ganttRangeLabel(start, end, 'pt-BR')).toContain('–');
+      expect(ganttRangeLabel(start, start, 'en-US', true)).toBe('Mar 1');
+      expect(ganttRangeLabel(null, end, 'en-US')).toBe('');
     });
   });
 

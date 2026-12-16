@@ -14,6 +14,8 @@ import '../../../assets/core.css';
 import { DcfGanttComponent } from './gantt.component';
 import { DcfGanttEmptyDirective, DcfGanttTaskDetailDirective } from '../../directives/gantt-template.directives';
 import { ganttTheme } from './theme';
+import { ganttRangeLabel } from './gantt.utils';
+import { resolveGanttLocale } from './gantt-locale';
 
 interface Task {
   id: string;
@@ -91,6 +93,7 @@ interface RenderOptions {
   currentLang?: string;
   translations?: Record<string, string>;
   items?: readonly Task[];
+  config?: GanttConfig<Task>;
   platformId?: string;
 }
 
@@ -173,7 +176,7 @@ function render(options: RenderOptions = {}): ComponentFixture<DcfGanttComponent
   configure(options);
   const fixture = TestBed.createComponent(DcfGanttComponent<Task>);
   fixture.componentRef.setInput('items', options.items ?? TASKS);
-  fixture.componentRef.setInput('config', CONFIG);
+  fixture.componentRef.setInput('config', options.config ?? CONFIG);
   fixture.componentRef.setInput('start', '2024-03-01');
   fixture.componentRef.setInput('end', '2024-04-01');
   fixture.detectChanges();
@@ -1080,6 +1083,38 @@ describe('DcfGanttComponent', () => {
     });
   });
 
+  describe('side rows', () => {
+    it('renders the coloured dot, the semibold title and the locale range in each row', async () => {
+      const fixture = render({
+        config: { ...CONFIG, color: (task) => (task.id === 'a' ? 'var(--dcf-color-secondary)' : undefined) },
+      });
+      await renderVendorBars(fixture);
+      const root = fixture.nativeElement as HTMLElement;
+      const titles = Array.from(root.querySelectorAll<HTMLElement>('.dcf-gantt-table-title'));
+      const alpha = titles.find((title) => title.textContent?.trim() === 'Alpha')!;
+      const row = alpha.parentElement as HTMLElement;
+      expect(row.querySelector('.dcf-gantt-table-dot')).not.toBeNull();
+      expect(row.querySelector('.dcf-gantt-table-dot')?.getAttribute('style')).toContain(
+        'var(--dcf-color-secondary)'
+      );
+      expect(alpha.classList.contains('font-semibold')).toBe(true);
+      const locale = resolveGanttLocale('en').id;
+      expect(row.querySelector('.dcf-gantt-table-range')?.textContent?.trim()).toBe(
+        ganttRangeLabel(new Date(2024, 2, 1), new Date(2024, 2, 3), locale)
+      );
+      const beta = titles.find((title) => title.textContent?.trim() === 'Beta')!;
+      const betaRow = beta.parentElement as HTMLElement;
+      expect(betaRow.querySelector('.dcf-gantt-table-dot')?.getAttribute('style')).toContain(
+        'var(--gantt-color-primary)'
+      );
+      const milestone = titles.find((title) => title.textContent?.trim() === 'Milestone')!;
+      const milestoneRange = milestone.parentElement?.querySelector('.dcf-gantt-table-range')?.textContent?.trim();
+      expect(milestoneRange).toBe(ganttRangeLabel(new Date(2024, 2, 9), new Date(2024, 2, 9), locale, true));
+      expect(milestoneRange).not.toContain('–');
+      expect(root.querySelector('.dcf-gantt-table-progress')).not.toBeNull();
+    });
+  });
+
   describe('bars', () => {
     it('decorates each bar as a focusable button with an accessible label', async () => {
       const fixture = render({
@@ -1417,6 +1452,8 @@ describe('DcfGanttComponent', () => {
       ganttTheme.viewInactive,
       ganttTheme.canvas,
       ganttTheme.tableTitle,
+      ganttTheme.tableDot,
+      ganttTheme.tableRange,
       ganttTheme.tableProgress,
       ganttTheme.bar,
       ganttTheme.barLabel,

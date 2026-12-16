@@ -73,6 +73,7 @@ import type { IGanttTheme } from './theme';
 import {
   addGanttDays,
   ganttDateOnly,
+  ganttRangeLabel,
   normalizeGanttDate,
   sameGanttInstant,
   startOfGanttDay,
@@ -877,6 +878,26 @@ export class DcfGanttComponent<T = unknown> implements IDecafComponent {
   protected isMilestone(item: { origin?: GanttTaskOrigin<T> }): boolean {
     const origin = item.origin as GanttTaskOrigin<T> | undefined;
     return origin ? Boolean(this.config().milestone?.(origin.task)) : false;
+  }
+
+  /** Side-row dot colour: the task colour when configured, the primary token otherwise. */
+  protected rowColor(item: { origin?: GanttTaskOrigin<T> }): string {
+    const origin = item.origin as GanttTaskOrigin<T> | undefined;
+    const color = origin ? this.config().color?.(origin.task) : null;
+    return color ? String(color) : 'var(--gantt-color-primary)';
+  }
+
+  /** Side-row date range: the locale `start – end` pair, or the single date of a milestone. */
+  protected rowRange(item: { origin?: GanttTaskOrigin<T> }): string {
+    const origin = item.origin as GanttTaskOrigin<T> | undefined;
+    const mapped = origin ? this.mapping().byId.get(origin.taskId) : undefined;
+    if (!mapped) return '';
+    return ganttRangeLabel(
+      mapped.start,
+      mapped.end,
+      resolveGanttLocale(this.effectiveLocale()).id,
+      mapped.milestone
+    );
   }
 
   protected progressLabel(item: { origin?: GanttTaskOrigin<T> }): string {

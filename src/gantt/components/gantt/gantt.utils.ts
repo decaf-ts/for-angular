@@ -172,6 +172,33 @@ export function sameGanttInstant(left: Date | null | undefined, right: Date | nu
 }
 
 /**
+ * Formats a task's date range for the side row.
+ *
+ * A task renders as `<start> – <end>` and a milestone renders its single date, both through the
+ * active locale so a reader gets the same punctuation and month names as the rest of the app.
+ *
+ * @param start - Normalized start instant, or `null`.
+ * @param end - Normalized end instant, or `null`.
+ * @param localeId - Locale tag used by `Intl.DateTimeFormat` (e.g. `en-US`, `pt`).
+ * @param milestone - Whether the row renders a milestone (single date only).
+ * @returns The formatted range, or an empty string when the start is unknown.
+ *
+ * @category Gantt
+ */
+export function ganttRangeLabel(
+  start: Date | null,
+  end: Date | null,
+  localeId: string,
+  milestone = false
+): string {
+  if (!start) return '';
+  const format = new Intl.DateTimeFormat(localeId, { day: 'numeric', month: 'short' });
+  const startText = format.format(start);
+  if (milestone || !end) return startText;
+  return `${startText} – ${format.format(end)}`;
+}
+
+/**
  * Normalizes a {@link GanttDependencyInput} into a resolved dependency.
  *
  * @param input - Raw dependency value from task data.
