@@ -207,6 +207,12 @@ fetched lazily from the harness plugin's `GET /genui/assets/:file?rev=…` route
 first use. `diagram`, `plot`, `svg`, and `chart` render inline and need no
 engine. The map renderer is offline-only by default.
 
+The ECharts *option layer* — preset builders, the raw-option sanitizer, the theme
+token chains and the runtime typing — lives in the `charts` entry and is imported
+from `@decaf-ts/for-angular/charts`, so a gen-ui consumer resolves that entry
+(whose module graph imports `echarts`) even though the engine asset itself is
+still loaded lazily.
+
 The `diagram` kind is rendered by `GenuiDiagramComponent`
 (`components/genui-diagram/`), exported from the entry point with `@Dynamic()`,
 the `IDecafComponent` surface, its folder `theme.ts` and its own story set under
@@ -216,9 +222,10 @@ does not list it.
 The `echart` kind is rendered by `GenuiEchartComponent` (`components/genui-echart/`),
 exported from the entry point with `@Dynamic()`, the `IDecafComponent` surface, its
 folder `theme.ts` and its own story set under `src/stories/gen-ui/`. It loads the
-`echarts` engine lazily, sanitizes raw options and resolves its chart text and border
-colors through the palette token chain (`--dsl-g-*` → `--dsw-alias-*` → `--decaf-*` →
-`--dcf-color-*`). The `map` kind is rendered by `GenuiMapComponent`
+`echarts` engine lazily and delegates the option work to `@decaf-ts/for-angular/charts`:
+`buildEChartPresetOption` expands the preset or sanitizes a raw `option`, and
+`resolveEChartThemeColors` resolves its chart text and border colors through the palette
+token chain (`--dsl-g-*` → `--dsw-alias-*` → `--decaf-*` → `--dcf-color-*`). The `map` kind is rendered by `GenuiMapComponent`
 (`components/genui-map/`), also exported with `@Dynamic()`, the `IDecafComponent`
 surface and its folder `theme.ts`; it stays offline-only, projecting coordinates into
 a fixed SVG view box.

@@ -13,6 +13,12 @@ It expands a validated `GenuiEChart` node (a named `preset` plus `data`, or a ra
 media service's dark palette; its stylesheet compiles the entry's
 `_genui-palette.scss` dark mixin.
 
+The option work itself belongs to `@decaf-ts/for-angular/charts`: `buildEChartPresetOption`
+builds the preset option or sanitizes a raw `option`, `resolveEChartThemeColors`,
+`buildEChartThemeDefaults` and `withEChartThemeDefaults` resolve and merge the palette,
+and `resolveEChartRuntime` types and resolves the engine. This folder keeps only the
+Angular shell and holds no local preset switch, sanitizer or token chain.
+
 ## Consumer API
 
 ```html
@@ -36,28 +42,37 @@ media service's dark palette; its stylesheet compiles the entry's
 | `enableDarkMode` | `true` | Toggles `AngularEngineKeys.DARK_PALETTE_CLASS` on the host from the media signal. |
 | `elementClass` | Computed | Root slot plus caller classes, bound on the chart host. |
 
-## Lazy engine load and sanitizer
+## Lazy engine load and the charts option layer
 
 - `GenuiAssetLoaderService.load('echarts')` injects the engine script once and resolves
-  its global; the asset is never bundled. A rejected load sets `failed` and renders the
-  localized `chart.failed` paragraph.
-- A raw `option` passes `sanitizeEChartOption` (allowlist sanitizer, forced
-  `tooltip.renderMode: "richText"`); the `GENUI_LIMITS` caps apply unchanged.
+  its global; the engine asset is never bundled. `resolveEChartRuntime` awaits that
+  loader once per component instance and rejects with `EChartRuntimeError` when the
+  resolved value has no `init`. A rejected load sets `failed` and renders the localized
+  `chart.failed` paragraph.
+- A raw `option` passes `sanitizeEChartOption` from `@decaf-ts/for-angular/charts`
+  (allowlist sanitizer, forced `tooltip.renderMode: "richText"`); the `GENUI_LIMITS`
+  caps apply unchanged. `src/gen-ui/sanitize.ts` re-exports it for existing importers.
 - Presets: `bar` (default), `line`, `area`, `bigline`, `pie`, `scatter`, `funnel`,
-  `gauge`, `radar`, `sankey`, `graph`, `heatmap`, `treemap`, `wordCloud`.
+  `gauge`, `radar`, `sankey`, `graph`, `heatmap`, `treemap`, `wordCloud` — the names
+  come from `ECHART_PRESET_NAMES`, which `ECHART_PRESETS` (`schema.ts`) derives from.
+- `heatmap` emits category axes, a `visualMap` and `[xIndex, 0, value]` data; `wordCloud`
+  emits one axis-less `type: 'wordCloud'` series (BUG-16-12-2026-02). The wordCloud
+  series needs the `echarts-wordcloud` extension registered by the consumer; without it
+  ECharts logs `Unknown series wordCloud` and draws nothing, but the option no longer
+  throws `xAxis "0" not found`.
 
 ## Theme defaults and patch contract (do not regress)
 
 - Theme defaults only fill the tokens a preset or the author left unset, so authored
-  styles always win (`withThemeDefaults`).
+  styles always win (`withEChartThemeDefaults`).
 - A theme mutation replays an appearance-only patch with `notMerge: false`: data,
   zoom and legend selection survive.
 - The instance is disposed on destroy; nothing is persisted, fetched or seeded.
 
 ## Palette token resolution
 
-`themeColors` resolves three channels by reading the host computed style through
-token chains that end in the `--dcf-color-*` vocabulary:
+`resolveEChartThemeColors` resolves three channels by reading the host computed style
+through token chains that end in the `--dcf-color-*` vocabulary:
 
 | Channel | Chain |
 | --- | --- |
@@ -112,6 +127,10 @@ npm run test:fast -- --include='**/genui-echart*.spec.ts' --include='**/genui-pa
 `genui-echart.component.spec.ts` proves authored-style precedence, the appearance-only
 patch, the three token chains (host tokens first, fallback and no-view expressions),
 the title/height render, the failure state, every theme slot through the DOM, the
-`IDecafComponent` surface and the dark palette reaction. `genui-palette.spec.ts` proves
-this component's compiled stylesheet defines all 12 dark `--decaf-*` tokens under
-`.dcf-palette-dark` and none outside it.
+`IDecafComponent` surface, the dark palette reaction and the corrected `heatmap` and
+`wordCloud` options reaching `setOption`. `genui-palette.spec.ts` proves this
+component's compiled stylesheet defines all 12 dark `--decaf-*` tokens under
+`.dcf-palette-dark` and none outside it. The option layer's own specs
+(`echarts-presets.spec.ts`, `echarts-sanitize.spec.ts`, `echarts-theme.spec.ts`,
+`echarts-runtime.spec.ts`) live in `src/charts/components/echarts/`, and the presets
+spec renders the corrected heatmap through the real ECharts SSR renderer.

@@ -5,6 +5,13 @@ import type { WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { ComponentFixture } from '@angular/core/testing';
 import { NgxMediaService } from '@decaf-ts/for-angular';
+import {
+  buildEChartPresetOption,
+  buildEChartThemeDefaults,
+  resolveEChartThemeColors,
+  withEChartThemeDefaults,
+} from '@decaf-ts/for-angular/charts';
+import type { EChartPresetInput, EChartStyleReader, EChartThemeColors } from '@decaf-ts/for-angular/charts';
 import { GenuiAssetLoaderService } from '../../genui-asset-loader.service';
 import type { GenuiNode } from '../../types';
 import { GenuiEchartComponent } from './genui-echart.component';
@@ -13,20 +20,6 @@ import { genuiEchartTheme } from './theme';
 type Option = Record<string, unknown>;
 type StyleStub = { getPropertyValue(name: string): string };
 
-interface ThemeColors {
-  primary: string;
-  secondary: string;
-  border: string;
-}
-
-interface EchartProto {
-  themeColors: (this: Harness, element: unknown) => ThemeColors;
-  buildOption: (this: Harness, node: unknown) => Option;
-  themeDefaults: (this: Harness, option: Option, element: unknown) => Option;
-  withThemeDefaults: (this: Harness, option: Option, defaults: Option, patchOnly: boolean) => Option;
-  applyTheme: (this: Harness) => void;
-}
-
 interface FakeInstance {
   setOption: Mock;
   resize: Mock;
@@ -34,26 +27,23 @@ interface FakeInstance {
 }
 
 interface Harness {
-  doc: { defaultView: { getComputedStyle(element: unknown): StyleStub } | null };
+  doc: { defaultView: EChartStyleReader | null };
   host: () => { nativeElement: unknown };
   lastNode: unknown;
   instance: FakeInstance | null;
   failed: { set: Mock };
-  data: (node: unknown) => unknown[];
-  themeColors: EchartProto['themeColors'];
-  buildOption: EchartProto['buildOption'];
-  themeDefaults: EchartProto['themeDefaults'];
-  withThemeDefaults: EchartProto['withThemeDefaults'];
-  applyTheme: EchartProto['applyTheme'];
+  applyTheme: (this: Harness) => void;
 }
 
-const proto = GenuiEchartComponent.prototype as unknown as EchartProto;
+const proto = GenuiEchartComponent.prototype as unknown as Pick<Harness, 'applyTheme'>;
 
 const TOKENS: Record<string, string> = {
   '--dsl-g-font': '#101010',
   '--dsl-g-font-meta': '#202020',
   '--dsl-g-border-strong': '#303030',
 };
+
+const COLORS: EChartThemeColors = { primary: '#101010', secondary: '#202020', border: '#303030' };
 
 function fakeInstance(overrides: Partial<FakeInstance> = {}): FakeInstance {
   return { setOption: vi.fn(), resize: vi.fn(), dispose: vi.fn(), ...overrides };
@@ -63,19 +53,17 @@ function styleOf(tokens: Record<string, string>): StyleStub {
   return { getPropertyValue: (name) => tokens[name] ?? '' };
 }
 
+function reader(tokens: Record<string, string>): EChartStyleReader {
+  return { getComputedStyle: () => styleOf(tokens) };
+}
+
 function makeHarness(instance: FakeInstance | null = fakeInstance(), tokens = TOKENS): Harness {
   return {
-    doc: { defaultView: { getComputedStyle: () => styleOf(tokens) } },
+    doc: { defaultView: reader(tokens) },
     host: () => ({ nativeElement: {} }),
     lastNode: null,
     instance,
     failed: { set: vi.fn() },
-    data: (node) =>
-      ((node as { data?: unknown[] }).data ?? []).filter((datum) => datum !== null && typeof datum === 'object'),
-    themeColors: proto.themeColors,
-    buildOption: proto.buildOption,
-    themeDefaults: proto.themeDefaults,
-    withThemeDefaults: proto.withThemeDefaults,
     applyTheme: proto.applyTheme,
   };
 }
@@ -87,17 +75,20 @@ const AUTHORED_NODE = {
     xAxis: { axisLabel: { color: '#123456' }, data: ['Jan', 'Feb'] },
     series: [{ type: 'bar', data: [3, 7] }],
   },
-};
+} as unknown as EChartPresetInput;
 
-function authoredOption(harness: Harness): Option {
-  return harness.buildOption(AUTHORED_NODE);
+function authoredOption(): Option {
+  return buildEChartPresetOption(AUTHORED_NODE);
+}
+
+function themeDefaults(option: Option, colors: EChartThemeColors = COLORS): Option {
+  return buildEChartThemeDefaults(option, colors);
 }
 
 describe('GenuiEchartComponent authored-style precedence', () => {
   it('keeps authored colors and only fills the theme keys the author left unset', () => {
-    const harness = makeHarness();
-    const option = authoredOption(harness);
-    const merged = harness.withThemeDefaults(option, harness.themeDefaults(option, {}), false);
+    const option = authoredOption();
+    const merged = withEChartThemeDefaults(option, themeDefaults(option), false);
 
     const textStyle = merged['textStyle'] as { color?: string };
     expect(textStyle.color).toBe('#abcdef');
@@ -120,9 +111,8 @@ describe('GenuiEchartComponent authored-style precedence', () => {
 
 describe('GenuiEchartComponent theme patch', () => {
   it('returns only missing appearance keys and never data', () => {
-    const harness = makeHarness();
-    const option = authoredOption(harness);
-    const patch = harness.withThemeDefaults(option, harness.themeDefaults(option, {}), true);
+    const option = authoredOption();
+    const patch = withEChartThemeDefaults(option, themeDefaults(option), true);
 
     expect(patch).not.toHaveProperty('series');
     expect(patch).not.toHaveProperty('xAxis.data');
@@ -173,10 +163,10 @@ describe('GenuiEchartComponent theme patch', () => {
 });
 
 describe('GenuiEchartComponent palette token chains', () => {
-  it('keeps the host design-system tokens first in every chain', () => {
+  it('resolves the host design-system tokens that the component passes in', () => {
     const harness = makeHarness();
 
-    expect(harness.themeColors({})).toEqual({
+    expect(resolveEChartThemeColors({} as Element, harness.doc.defaultView)).toEqual({
       primary: '#101010',
       secondary: '#202020',
       border: '#303030',
@@ -190,15 +180,15 @@ describe('GenuiEchartComponent palette token chains', () => {
       '--decaf-border-color': '#333333',
     });
 
-    expect(harness.themeColors({})).toEqual({
+    expect(resolveEChartThemeColors({} as Element, harness.doc.defaultView)).toEqual({
       primary: '#111111',
       secondary: '#222222',
       border: '#333333',
     });
   });
 
-  it('returns the palette token expression when nothing resolves or there is no view', () => {
-    expect(makeHarness(fakeInstance(), {}).themeColors({})).toEqual({
+  it('returns the palette token expression when the document has no view', () => {
+    expect(resolveEChartThemeColors({} as Element, null)).toEqual({
       primary: 'var(--dcf-color-gray-9)',
       secondary: 'var(--dcf-color-gray-6)',
       border: 'var(--dcf-color-gray-3)',
@@ -206,7 +196,7 @@ describe('GenuiEchartComponent palette token chains', () => {
 
     const harness = makeHarness();
     harness.doc = { defaultView: null };
-    expect(harness.themeColors({})).toEqual({
+    expect(resolveEChartThemeColors({} as Element, harness.doc.defaultView)).toEqual({
       primary: 'var(--dcf-color-gray-9)',
       secondary: 'var(--dcf-color-gray-6)',
       border: 'var(--dcf-color-gray-3)',
@@ -224,6 +214,11 @@ const NODE = {
     { label: 'Feb', value: 19 },
   ],
 };
+
+const PRESET_DATA = [
+  { label: 'Jan', value: 12 },
+  { label: 'Feb', value: 19 },
+];
 
 let mediaDark: WritableSignal<boolean>;
 
@@ -255,14 +250,14 @@ function loaderProvider(fail = false): { chart: FakeInstance; provider: unknown 
   };
 }
 
-function mount(provider: unknown): ComponentFixture<GenuiEchartComponent> {
+function mount(provider: unknown, node: unknown = NODE): ComponentFixture<GenuiEchartComponent> {
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
     imports: [GenuiEchartComponent],
     providers: [provider, mediaProvider()],
   });
   const fixture = TestBed.createComponent(GenuiEchartComponent);
-  fixture.componentRef.setInput('node', NODE as unknown as GenuiNode);
+  fixture.componentRef.setInput('node', node as GenuiNode);
   fixture.detectChanges();
   return fixture;
 }
@@ -346,6 +341,75 @@ describe('GenuiEchartComponent render contract', () => {
     fixture.componentRef.setInput('className', 'caller-class');
     fixture.detectChanges();
     expect(root(fixture).querySelector(`.${genuiEchartTheme.root}`)?.classList.contains('caller-class')).toBe(true);
+    fixture.destroy();
+  });
+});
+
+describe('GenuiEchartComponent preset rendering (BUG-16-12-2026-02)', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    TestBed.resetTestingModule();
+  });
+
+  it('hands the corrected heatmap option to setOption', async () => {
+    const { chart, provider } = loaderProvider();
+    const fixture = mount(provider, {
+      type: 'echart',
+      preset: 'heatmap',
+      title: 'Heatmap',
+      data: PRESET_DATA,
+    } as unknown as GenuiNode);
+
+    await vi.waitFor(() => expect(chart.setOption).toHaveBeenCalled());
+    const [option] = chart.setOption.mock.calls[0] as [Option, boolean];
+    expect((option['xAxis'] as { type: string }).type).toBe('category');
+    expect((option['yAxis'] as { type: string }).type).toBe('category');
+    expect(option['visualMap']).toBeDefined();
+    const series = (option['series'] as Option[])[0] as Option;
+    expect(series['type']).toBe('heatmap');
+    expect(series['data']).toEqual([
+      [0, 0, 12],
+      [1, 0, 19],
+    ]);
+    expect(fixture.componentInstance.failed()).toBe(false);
+    fixture.destroy();
+  });
+
+  it('hands the axis-less wordCloud series to setOption', async () => {
+    const { chart, provider } = loaderProvider();
+    const fixture = mount(provider, {
+      type: 'echart',
+      preset: 'wordCloud',
+      title: 'Words',
+      data: PRESET_DATA,
+    } as unknown as GenuiNode);
+
+    await vi.waitFor(() => expect(chart.setOption).toHaveBeenCalled());
+    const [option] = chart.setOption.mock.calls[0] as [Option, boolean];
+    expect(option).not.toHaveProperty('xAxis');
+    expect(option).not.toHaveProperty('yAxis');
+    const series = (option['series'] as Option[])[0] as Option;
+    expect(series['type']).toBe('wordCloud');
+    expect(series['data']).toEqual([
+      { name: 'Jan', value: 12 },
+      { name: 'Feb', value: 19 },
+    ]);
+    fixture.destroy();
+  });
+
+  it('keeps the localized failure state reachable when the engine rejects the option', async () => {
+    const chart = fakeInstance({
+      setOption: vi.fn(() => {
+        throw new Error('xAxis "0" not found');
+      }),
+    });
+    const provider = { provide: GenuiAssetLoaderService, useValue: { load: async () => ({ init: () => chart }) } };
+    const fixture = mount(provider, { type: 'echart', preset: 'wordCloud', data: PRESET_DATA } as unknown as GenuiNode);
+
+    await vi.waitFor(() => expect(root(fixture).querySelector(`.${genuiEchartTheme.empty}`)).not.toBeNull());
+    expect(root(fixture).querySelector(`.${genuiEchartTheme.empty}`)?.textContent).toContain(
+      'Chart could not be rendered'
+    );
     fixture.destroy();
   });
 });
