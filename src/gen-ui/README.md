@@ -181,6 +181,16 @@ the `IDecafComponent` surface, its folder `theme.ts` and its own story set under
 `src/stories/gen-ui/`; `GenuiNodeComponent` imports it directly and `GenuiModule`
 does not list it.
 
+The `echart` kind is rendered by `GenuiEchartComponent` (`components/genui-echart/`),
+exported from the entry point with `@Dynamic()`, the `IDecafComponent` surface, its
+folder `theme.ts` and its own story set under `src/stories/gen-ui/`. It loads the
+`echarts` engine lazily, sanitizes raw options and resolves its chart text and border
+colors through the palette token chain (`--dsl-g-*` → `--dsw-alias-*` → `--decaf-*` →
+`--dcf-color-*`). The `map` kind is rendered by `GenuiMapComponent`
+(`components/genui-map/`), also exported with `@Dynamic()`, the `IDecafComponent`
+surface and its folder `theme.ts`; it stays offline-only, projecting coordinates into
+a fixed SVG view box.
+
 ## i18n
 
 Renderer chrome ships English and Portuguese dictionaries in
