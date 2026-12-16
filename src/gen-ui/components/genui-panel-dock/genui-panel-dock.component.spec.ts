@@ -90,7 +90,7 @@ describe('GenuiPanelDockComponent', () => {
     let closed = 0;
     fixture.componentInstance.closed.subscribe(() => (closed += 1));
 
-    (el(fixture).querySelector('.genui-panel__close') as HTMLButtonElement).click();
+    (el(fixture).querySelector('.genui-panel__close button') as HTMLButtonElement).click();
     fixture.detectChanges();
 
     expect(closed).toBe(1);
@@ -116,7 +116,7 @@ describe('GenuiPanelDockComponent', () => {
       ['header', 'header'],
       ['badge', 'ngx-decaf-badge'],
       ['title', 'h3'],
-      ['close', 'button'],
+      ['close', 'ngx-decaf-button'],
       ['body', 'div'],
       ['empty', 'p'],
     ] as const;
@@ -132,6 +132,14 @@ describe('GenuiPanelDockComponent', () => {
       expect(node).not.toBeNull();
       expect(node?.classList.contains(EXPECTED_HOOKS[slot])).toBe(true);
       expect(node?.tagName.toLowerCase()).toBe(tag);
+    });
+
+    it('names the close control with the localized close label', () => {
+      const fixture = mount();
+
+      expect(el(fixture).querySelector(`.${EXPECTED_HOOKS.close} button`)?.getAttribute('aria-label')).toBe(
+        'Close panel'
+      );
     });
 
     it('renders the body slot around the docked block when a panel is published', () => {

@@ -139,7 +139,7 @@ export const Close: Story = {
   name: 'Close',
   decorators: [panelDecorator(DEFAULT_SPEC)],
   play: async ({ canvasElement }) => {
-    const close = canvasElement.querySelector('.genui-panel__close') as HTMLButtonElement | null;
+    const close = canvasElement.querySelector('.genui-panel__close button') as HTMLButtonElement | null;
     expect(close).not.toBeNull();
     await userEvent.click(close as HTMLButtonElement);
     await waitFor(() => expect(closed).toHaveBeenCalled());
