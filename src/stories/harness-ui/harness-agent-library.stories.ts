@@ -45,7 +45,7 @@ export const Selection: Story = {
     });
     await userEvent.click(card);
     await waitFor(() => {
-      expect(card.classList.contains('harness-studio-agents__card--active')).toBe(true);
+      expect(card.getAttribute('aria-pressed')).toBe('true');
       const name = canvasElement.querySelector('[data-testid="agent-name-input"]') as HTMLInputElement | null;
       expect(name?.value).toBe('Ops Triage Specialist');
     });
@@ -56,13 +56,13 @@ export const Filter: Story = {
   name: 'Filter agents',
   play: async ({ canvasElement }) => {
     const search = await waitFor(() => {
-      const input = canvasElement.querySelector('.harness-studio-agents__search') as HTMLInputElement | null;
+      const input = canvasElement.querySelector('[data-testid="studio-agent-search"]') as HTMLInputElement | null;
       expect(input).not.toBeNull();
       return input as HTMLInputElement;
     });
     await userEvent.type(search, 'Recruiter');
     await waitFor(() => {
-      expect(canvasElement.querySelectorAll('.harness-studio-agents__card')).toHaveLength(1);
+      expect(canvasElement.querySelectorAll('[data-testid="studio-agent-row"]')).toHaveLength(1);
       expect(canvasElement.querySelector('[data-testid="studio-agent-hr-recruiter"]')).not.toBeNull();
     });
   },
@@ -99,7 +99,7 @@ export const Save: Story = {
     const save = canvasElement.querySelector('[data-testid="agent-save"]') as HTMLButtonElement;
     await userEvent.click(save);
     await waitFor(() =>
-      expect(canvasElement.querySelector('.harness-studio-agents__status')?.textContent).toContain('Saved')
+      expect(canvasElement.querySelector('[data-testid="studio-agent-status"]')?.textContent).toContain('Saved')
     );
   },
 };
@@ -114,7 +114,7 @@ export const Publish: Story = {
     });
     await userEvent.click(publish);
     await waitFor(() =>
-      expect(canvasElement.querySelector('.harness-studio-agents__status')?.textContent).toContain('Published')
+      expect(canvasElement.querySelector('[data-testid="studio-agent-status"]')?.textContent).toContain('Published')
     );
   },
 };
