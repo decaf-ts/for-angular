@@ -15,7 +15,7 @@
   display: inline-block;
   margin: 0.25rem 0;
   font-size: 0.75rem;
-  color: var(--decaf-muted-color, #6b7280);
+  color: var(--dsl-g-muted, var(--decaf-muted-color, inherit));
 }
 
 .genui-fence__fallback {
@@ -23,7 +23,7 @@
   padding: 0.5rem;
   border-radius: 8px;
   overflow: auto;
-  background: var(--decaf-surface-alt, #f7f8fb);
+  background: var(--dsl-g-surface-alt, var(--decaf-surface-alt, transparent));
   font-size: 0.75rem;
   font-family: var(--decaf-font-mono, monospace);
 }
