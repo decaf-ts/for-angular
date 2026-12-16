@@ -55,7 +55,7 @@ export const AddBlock: Story = {
   name: 'Add block',
   play: async ({ canvasElement }) => {
     await waitFor(() => expect(canvasElement.querySelectorAll('.harness-workflow__node')).toHaveLength(5));
-    const item = canvasElement.querySelector('.harness-palette__item[data-block-kind="llm"]') as HTMLButtonElement | null;
+    const item = canvasElement.querySelector('[data-testid="block-palette-item-llm"]') as HTMLButtonElement | null;
     expect(item).not.toBeNull();
     await userEvent.click(item as HTMLButtonElement);
     await waitFor(() => expect(canvasElement.querySelectorAll('.harness-workflow__node')).toHaveLength(6));

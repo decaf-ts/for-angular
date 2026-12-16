@@ -86,7 +86,7 @@ describe('WorkflowCanvasPage — Page contract', () => {
   it('adds blocks from the palette and inspects the selected node', async () => {
     await mount();
     expect(queryAll('.harness-workflow__node')).toHaveLength(5);
-    const paletteItem = query<HTMLButtonElement>('.harness-palette__item[data-block-kind="llm"]');
+    const paletteItem = query<HTMLButtonElement>('[data-testid="block-palette-item-llm"]');
     expect(paletteItem).not.toBeNull();
     paletteItem!.click();
     await vi.waitFor(() => {

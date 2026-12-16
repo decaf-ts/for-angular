@@ -35,7 +35,7 @@ import {
   type WorkflowRunView,
   type WorkflowView,
 } from '../api/types';
-import { HarnessBlockPalette } from './harness-block-palette.component';
+import { HarnessBlockPalette } from './harness-block-palette/harness-block-palette.component';
 import { HarnessBlockInspector } from './harness-block-inspector/harness-block-inspector.component';
 import { defaultDocument, deriveBlockMix, newBlock } from './block-mix';
 import { buildWorkflowStage } from './workflow-stage';
