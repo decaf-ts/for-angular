@@ -188,6 +188,15 @@ Three slices, one commit each, all in the task's file set:
   report is updated. The two story files and their specs needed no change: both sets already carry
   every current export, the closing `Dark mode` story that enters dark with the in-canvas toggle,
   and the parity-enumerating module JSDoc.
+- Review round 1 (reviewer findings B1/B2, new commit): the decisions state variants became
+  COMPLETE class strings, mutually exclusive with their base slot — a chosen option renders
+  `optionChosen` instead of `option`, an active A/B/C badge renders `optionIndexActive` instead of
+  `optionIndex` — so no competing `bg-*`/`dark:bg-*` utility sits on one element. B2: the chosen
+  surface now computes the success background in light. B1: the dark active badge now paints
+  `dark:bg-primary-400` with `dark:text-gray-900` (contrast 4.77:1, was 1.10:1). The component spec
+  gained a cascade test that pins the single-state contract against the compiled
+  `src/assets/core.css` (chosen/active classes present, base classes absent, compiled declarations
+  present); the README gotcha documents the rule.
 
 ## Reference Map (frontend)
 
@@ -239,7 +248,7 @@ the border and never fights it.
 
 | Gate | Command | Result |
 | --- | --- | --- |
-| Scoped lib unit | `npm run test:fast -- --include='**/harness-decisions*.spec.ts' --include='**/harness-plan-table*.spec.ts'` | `Test Files 4 passed (4)`, `Tests 22 passed (22)`, exit 0; 4.12 s test time, 27.6 s wall |
+| Scoped lib unit | `npm run test:fast -- --include='**/harness-decisions*.spec.ts' --include='**/harness-plan-table*.spec.ts'` | `Test Files 4 passed (4)`, `Tests 23 passed (23)`, exit 0; 4.17 s test time, 28.7 s wall (review-round 1 HEAD; 22 tests before the cascade test) |
 | Lint | `rtk proxy npm run lint` | `All files pass linting.`, exit 0; 12.1 s |
 | Spec typecheck | `npx tsc -p tsconfig.spec.json --noEmit` | exit 0; 11.6 s |
 | Lib typecheck | `npx tsc -p tsconfig.lib.json --noEmit --sourceMap` | exit 0; 5.1 s |
@@ -277,6 +286,32 @@ implementation) at 1280 px and 390 px width:
 - Localization: `verified` — every string still goes through the existing
   `harness.chat.decisions.*` / `harness.chat.plan.*` keys; no new key.
 - Kit findings worth a ticket: none.
+
+## Review round 1: cascade fix (B1/B2)
+
+Reviewer blockers, both real and reproduced:
+
+| Finding | Before (reviewer DOM proof / compiled CSS) | After (browser computed style) |
+| --- | --- | --- |
+| B2 — chosen option surface, light | Background `rgba(0, 0, 0, 0)`; `src/assets/core.css` emits `.bg-success-50` before `.bg-transparent`, so the base `bg-transparent` won | `backgroundColor: oklch(0.972 0.0133 178.265)` (success-50), text `oklch(0.21 0.034 264.665)` (gray-900), border `rgb(0, 191, 165)` (success-500) |
+| B1 — active A/B/C badge, dark | Contrast 1.10:1; the base `dark:bg-white/10` won the background while the active `dark:text-gray-900` won the text | Background `oklch(0.626 0.156 287.2)` (primary-400), text `oklch(0.21 0.034 264.665)` (gray-900), contrast **4.77:1** (AA for the 10.5px bold text); light badge: `rgb(91, 46, 204)` primary-500 with `rgb(255, 255, 255)` text |
+
+Root cause and prevention: the theme appended state slots to base slots whose class strings
+declared the same property; the compiled CSS order, not the markup order, decided the winner
+(styling-skill gotcha). The state slots are now complete alternatives and never appended; the
+component spec's cascade test fails if a base utility is ever stacked back onto a state element
+or if the compiled utility disappears from `src/assets/core.css`.
+
+DECISION FLAGGED FOR REVIEW: no `getComputedStyle` assertion could be written in the unit spec —
+the Angular jsdom test runner does not load Tailwind and resolves neither `var()` nor
+`color-mix()` palette declarations. Verified with a temporary probe: with `src/assets/core.css`
+injected in the spec, both orderings of `bg-transparent` and `bg-success-50` still compute
+`rgba(0, 0, 0, 0)`, so a computed-style assertion would be vacuous and would have passed the
+bug. The spec instead pins the cascade mechanically (state classes present, base classes absent,
+compiled declarations present in `core.css`), the repository's established pattern
+(`chat-greeting.component.spec.ts` "keeps one state class over its base slot in computed style
+with core.css loaded"), and the real computed numbers above were taken in the browser and are
+recorded here.
 
 ## Open questions
 

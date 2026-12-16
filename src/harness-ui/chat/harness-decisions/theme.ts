@@ -28,11 +28,14 @@ import type { HarnessDecision } from './harness-decisions.component';
  * @property {Readonly<Record<HarnessDecision['status'], string>>} accent - Card left border accent per status.
  * @property {string} question - Question paragraph.
  * @property {string} options - Option list reset.
- * @property {string} option - One option button surface, hover and focus ring.
- * @property {string} optionChosen - Chosen option surface and border.
- * @property {string} optionRecommended - Recommended option inset ring.
- * @property {string} optionIndex - A/B/C badge base.
- * @property {string} optionIndexActive - A/B/C badge of a chosen or recommended option.
+ * @property {string} option - One default option button: full surface, hover and focus ring.
+ * @property {string} optionChosen - Chosen option, a COMPLETE alternative to `option` (never
+ * appended to it) so no background or border utility competes in the cascade.
+ * @property {string} optionRecommended - Recommended option inset ring; appended to `option` or
+ * `optionChosen` because it paints a different property.
+ * @property {string} optionIndex - A/B/C badge base, the complete default badge.
+ * @property {string} optionIndexActive - A/B/C badge of a chosen or recommended option, a COMPLETE
+ * alternative to `optionIndex` (never appended to it) so its dark background and text tone win.
  * @property {string} optionContent - Option text column.
  * @property {string} optionLabel - Option label row.
  * @property {string} recommendation - Recommendation badge.
@@ -123,12 +126,13 @@ export const harnessDecisionsTheme = {
   option:
     'dcf-harness-decisions__option flex w-full cursor-pointer items-start gap-2 rounded-lg border border-gray-200 bg-transparent px-2.5 py-[7px] text-left text-gray-900 hover:border-primary-500 hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary-500 disabled:cursor-default disabled:opacity-70 dark:border-gray-700 dark:text-white dark:hover:border-primary-400 dark:hover:bg-white/[0.04] dark:focus-visible:outline-primary-400',
   optionChosen:
-    'dcf-harness-decisions__option--chosen border-success-500 bg-success-50 dark:border-success-400 dark:bg-success-500/10',
+    'dcf-harness-decisions__option dcf-harness-decisions__option--chosen flex w-full cursor-pointer items-start gap-2 rounded-lg border border-success-500 bg-success-50 px-2.5 py-[7px] text-left text-gray-900 hover:border-success-600 hover:bg-success-100 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary-500 disabled:cursor-default disabled:opacity-70 dark:border-success-400 dark:bg-success-500/10 dark:text-white dark:hover:border-success-400 dark:hover:bg-success-500/15 dark:focus-visible:outline-primary-400',
   optionRecommended:
     'dcf-harness-decisions__option--recommended inset-ring-1 inset-ring-primary-500 dark:inset-ring-primary-400',
   optionIndex:
     'dcf-harness-decisions__option-index grid h-5 w-5 flex-none place-items-center rounded-[5px] bg-gray-100 text-[10.5px] font-bold text-gray-500 dark:bg-white/10 dark:text-gray-400',
-  optionIndexActive: 'bg-primary-500 text-white dark:bg-primary-400 dark:text-gray-900',
+  optionIndexActive:
+    'dcf-harness-decisions__option-index dcf-harness-decisions__option-index--active grid h-5 w-5 flex-none place-items-center rounded-[5px] bg-primary-500 text-[10.5px] font-bold text-white dark:bg-primary-400 dark:text-gray-900',
   optionContent: 'dcf-harness-decisions__option-content flex min-w-0 flex-1 flex-col gap-0.5',
   optionLabel: 'dcf-harness-decisions__option-label flex items-center gap-1.5 text-xs font-semibold',
   recommendation:

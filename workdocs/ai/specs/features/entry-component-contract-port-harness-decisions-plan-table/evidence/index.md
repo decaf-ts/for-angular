@@ -96,12 +96,14 @@ one heavy job at a time, in the foreground.
 
 - Scoped lib unit at the reviewed HEAD:
   `npm run test:fast -- --include='**/harness-decisions*.spec.ts' --include='**/harness-plan-table*.spec.ts'`
-  -> `Test Files 4 passed (4)`, `Tests 22 passed (22)`, exit 0; 4.12 s test time, 27.6 s wall.
-  Per file: `harness-decisions.component.spec.ts` (10 tests = the 7 kept + 3 contract),
-  `harness-decisions.stories.spec.ts` (3), `harness-plan-table.component.spec.ts` (6 = the 3
-  kept + 3 contract), `harness-plan-table.stories.spec.ts` (3). The count is 22 instead of the
-  planner's 16 because the contract tests C5/C9/C13/C15 demand are added beside the kept ones
-  (the same shape the rows 5-6 and 7-8 slices shipped); flagged in `REPORT.md`.
+  -> `Test Files 4 passed (4)`, `Tests 23 passed (23)` at the review-round-1 HEAD (`22` before the
+  cascade test), exit 0; 4.17 s test time, 28.7 s wall.
+  Per file: `harness-decisions.component.spec.ts` (11 tests = the 7 kept + 3 contract + 1
+  cascade), `harness-decisions.stories.spec.ts` (3), `harness-plan-table.component.spec.ts` (6 =
+  the 3 kept + 3 contract), `harness-plan-table.stories.spec.ts` (3). The count exceeds the
+  planner's 16 because the contract and cascade tests C5/C9/C13/C15 and the review B1/B2 fix
+  demand are added beside the kept ones (the same shape the rows 5-6 and 7-8 slices shipped);
+  flagged in `REPORT.md`.
 - Lint: `rtk proxy npm run lint` -> `All files pass linting.`, exit 0, 12.1 s.
 - Spec typecheck: `npx tsc -p tsconfig.spec.json --noEmit` -> no output, exit 0, 11.6 s.
 - Lib typecheck: `npx tsc -p tsconfig.lib.json --noEmit --sourceMap` -> no output, exit 0, 5.1 s.
@@ -122,3 +124,13 @@ one heavy job at a time, in the foreground.
 A visual check of the two Storybook stories was walked in the already-running dev server
 (port 6006) in light and dark, at 1280 px and 390 px width, without screenshots; the result is
 recorded as prose in `REPORT.md`.
+
+### Review round 1 (B1/B2 cascade fix)
+
+All gates re-ran green at the review-round HEAD (`npm run test:fast ...` -> `Test Files 4 passed
+(4)`, `Tests 23 passed (23)`, 4.17 s; `rtk proxy npm run lint` -> `All files pass linting.`; spec and
+lib typechecks -> `TypeScript: No errors found`, exit 0; contract gate default and `--contract`
+-> exit 0). Real computed-style numbers before/after (browser, choices and proofs) are in
+`REPORT.md`, section "Review round 1: cascade fix (B1/B2)", together with the flagged limitation
+that the jsdom unit runner cannot resolve Tailwind palette declarations, so the spec pins the
+single-state contract against `src/assets/core.css` instead of `getComputedStyle`.

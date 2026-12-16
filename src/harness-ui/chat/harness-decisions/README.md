@@ -115,6 +115,13 @@ The options list keeps `role="list"`; every option and the discuss button keep t
   this DOM.
 - **Every visual class comes from `theme.ts`** — the `dcf-harness-decisions__*` hook
   classes ride along in the slot strings. Do not reintroduce the old `.dc-*` selectors.
+- **State variants are complete class strings, never appended to the base slot.** A chosen
+  option uses `optionChosen` INSTEAD of `option`, and an active A/B/C badge uses
+  `optionIndexActive` INSTEAD of `optionIndex`. Stacking both put competing `bg-*`/`dark:bg-*`
+  utilities on one element and the compiled CSS order decided the winner (the chosen success
+  surface never painted in light, and the dark active badge painted a dark background with dark
+  text, contrast 1.10:1). The spec's cascade test pins the single-state contract against
+  `src/assets/core.css`.
 - **No off-palette hex and no `color-mix` literals.** Colors come from the Tailwind palette
   utilities in `theme.ts`, each with its `dark:` counterpart.
 - **No consumer in `src/app` yet.** Story coverage is the surface; wiring the tag into a

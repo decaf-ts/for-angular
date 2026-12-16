@@ -145,29 +145,31 @@ export class HarnessDecisionsComponent implements IDecafComponent {
 
   /**
    * @description Option button classes for one option.
-   * @summary Base option slot plus the chosen slot when the option is the recorded choice and
-   * the recommended slot when it is the recommendation.
+   * @summary The chosen option uses the COMPLETE `optionChosen` variant instead of the default
+   * `option` slot, so no background or border utility competes in the cascade; the recommended
+   * inset ring is appended to either because it paints a different property.
    * @param {HarnessDecision} decision - Decision that owns the option.
    * @param {HarnessDecision['options'][number]} option - Option being rendered.
    * @return {string} Composed class string.
    */
   protected optionClass(decision: HarnessDecision, option: HarnessDecision['options'][number]): string {
-    const classes = [this.theme.option];
-    if (decision.chosen === option.label) classes.push(this.theme.optionChosen);
+    const classes = [decision.chosen === option.label ? this.theme.optionChosen : this.theme.option];
     if (decision.recommendation === option.label) classes.push(this.theme.optionRecommended);
     return classes.join(' ');
   }
 
   /**
    * @description A/B/C badge classes for one option.
-   * @summary Base index slot plus the active slot when the option is chosen or recommended.
+   * @summary A chosen or recommended option uses the COMPLETE `optionIndexActive` variant instead
+   * of the default `optionIndex` slot, so its dark background and text tone never lose the cascade
+   * to the base badge utilities.
    * @param {HarnessDecision} decision - Decision that owns the option.
    * @param {HarnessDecision['options'][number]} option - Option being rendered.
    * @return {string} Composed class string.
    */
   protected optionIndexClass(decision: HarnessDecision, option: HarnessDecision['options'][number]): string {
     const active = decision.chosen === option.label || decision.recommendation === option.label;
-    return active ? `${this.theme.optionIndex} ${this.theme.optionIndexActive}` : this.theme.optionIndex;
+    return active ? this.theme.optionIndexActive : this.theme.optionIndex;
   }
 
   /**
