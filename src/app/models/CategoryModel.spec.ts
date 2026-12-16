@@ -175,9 +175,12 @@ describe('CategoryModel', () => {
     const updated = reader.client.get(table)?.get(701) as Record<string, unknown>;
     expect(updated['name']).toBe('After');
     expect(new Date(updated['createdAt'] as string).toISOString()).toBe(createdAt.toISOString());
-    expect(Model.build(updated, CategoryModel.name).hasErrors()).toMatchObject({
-      createdAt: { type: 'Invalid type. Expected Date, received string' },
-      updatedAt: { type: 'Invalid type. Expected Date, received string' },
-    });
+    const rebuilt = Model.build(updated, CategoryModel.name);
+    expect(rebuilt.hasErrors()).toBeUndefined();
+    const typed = rebuilt as unknown as CategoryModel;
+    expect(typed.createdAt).toBeInstanceOf(Date);
+    expect(typed.updatedAt).toBeInstanceOf(Date);
+    expect(typed.createdAt.getTime()).toBe(createdAt.getTime());
+    expect(typed.updatedAt.getTime()).toBe(createdAt.getTime());
   });
 });
