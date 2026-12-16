@@ -1,13 +1,13 @@
 <section
-  [class]="theme.root"
+  [class]="elementClass()"
   data-testid="provider-manager"
-  [attr.aria-labelledby]="headingId"
+  [attr.aria-labelledby]="headingId()"
 >
   <header [class]="theme.header">
     <div [class]="theme.heading">
       <h3
         [class]="theme.title"
-        [id]="headingId"
+        [id]="headingId()"
       >
         {{ 'harness.ai.providers.manageTitle' | translate }}
       </h3>
@@ -488,11 +488,11 @@
       role="alertdialog"
       aria-modal="false"
       data-testid="provider-remove-confirm"
-      [attr.aria-labelledby]="removalTitleId"
+      [attr.aria-labelledby]="removalTitleId()"
     >
       <h4
         [class]="theme.formTitle"
-        [id]="removalTitleId"
+        [id]="removalTitleId()"
       >
         {{ 'harness.ai.providers.removeTitle' | translate: { provider: pending.providerId } }}
       </h4>

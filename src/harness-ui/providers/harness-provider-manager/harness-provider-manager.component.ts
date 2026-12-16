@@ -1,15 +1,19 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   OnInit,
   computed,
   effect,
+  inject,
   input,
+  model,
   output,
   signal,
   untracked,
 } from '@angular/core';
-import { DcfTranslatePipe } from '@decaf-ts/for-angular';
+import { AngularEngineKeys, DcfTranslatePipe, Dynamic, NgxMediaService } from '@decaf-ts/for-angular';
+import type { IDecafComponent } from '@decaf-ts/for-angular';
 import type {
   HarnessProviderConnectionTestResult,
   HarnessProviderDefault,
@@ -275,9 +279,14 @@ let nextManagerId = 0;
  *   Operator->>Manager: Confirm
  *   Manager->>Host: removeConfirm(providerId)
  *
+ * The component implements {@link IDecafComponent}, carries `@Dynamic()` so the
+ * engine registry can render it by tag, and follows the media service's dark
+ * palette through {@link AngularEngineKeys.DARK_PALETTE_CLASS}.
+ *
  * @class HarnessProviderManagerComponent
  * @category Harness UI
  */
+@Dynamic()
 @Component({
   selector: 'ngx-decaf-harness-provider-manager',
   standalone: true,
@@ -286,13 +295,29 @@ let nextManagerId = 0;
   templateUrl: './harness-provider-manager.component.html',
   styleUrl: './harness-provider-manager.component.scss',
 })
-export class HarnessProviderManagerComponent implements OnInit {
+export class HarnessProviderManagerComponent implements IDecafComponent, OnInit {
   /** Theme slots of the provider management surface. */
   protected readonly theme: IHarnessProviderManagerTheme = harnessProviderManagerTheme;
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly mediaService = inject(NgxMediaService);
 
-  private readonly uid = `harness-provider-manager-${nextManagerId++}`;
-  readonly headingId = `${this.uid}-title`;
-  readonly removalTitleId = `${this.uid}-removal`;
+  /** Caller-provided classes joined to the root slot. */
+  readonly className = input('');
+  /** Unique component instance id; feeds every generated DOM id. */
+  readonly uid = input(`harness-provider-manager-${nextManagerId++}`);
+  /** Application locale. */
+  readonly locale = model('');
+  /** Whether the component is refreshing. */
+  readonly refreshing = model(false);
+  /** Whether the component follows the media service's dark palette. */
+  readonly enableDarkMode = input(true);
+
+  /** Unique title id for `aria-labelledby`. */
+  readonly headingId = computed(() => `${this.uid()}-title`);
+  /** Unique removal-confirmation title id. */
+  readonly removalTitleId = computed(() => `${this.uid()}-removal`);
+  /** Root theme classes joined with caller classes. */
+  readonly elementClass = computed(() => `${this.theme.root} ${this.className()}`.trim());
 
   /** Persisted custom providers rendered as rows. */
   readonly records = input<readonly HarnessProviderView[]>([]);
@@ -402,9 +427,13 @@ export class HarnessProviderManagerComponent implements OnInit {
   readonly hasErrors = computed(() => Object.keys(this.errors()).length > 0);
 
   /**
-   * @description Reset the open form after the host publishes a success.
+   * @description Reset the open form after the host publishes a success, and
+   * follow the media service's dark palette.
    * @summary Watches {@link successMessage}; while the form is open and a
    * success message is present, the draft is cleared in an untracked update.
+   * The second effect toggles {@link AngularEngineKeys.DARK_PALETTE_CLASS} on
+   * the host from `NgxMediaService.isDarkModeSignal()` while
+   * {@link enableDarkMode} is set, inside `untracked`.
    * @method
    */
   constructor() {
@@ -412,6 +441,11 @@ export class HarnessProviderManagerComponent implements OnInit {
       if (this.successMessage() && this.formOpen()) {
         untracked(() => this.resetForm());
       }
+    });
+    effect(() => {
+      const enabled = this.enableDarkMode();
+      const isDark = enabled && this.mediaService.isDarkModeSignal();
+      untracked(() => this.mediaService.toggleClass(this.host, AngularEngineKeys.DARK_PALETTE_CLASS, isDark));
     });
   }
 
@@ -617,7 +651,7 @@ export class HarnessProviderManagerComponent implements OnInit {
    * @memberOf HarnessProviderManagerComponent
    */
   fieldId(key: string): string {
-    return `${this.uid}-field-${key}`;
+    return `${this.uid()}-field-${key}`;
   }
 
   /**
@@ -628,7 +662,7 @@ export class HarnessProviderManagerComponent implements OnInit {
    * @memberOf HarnessProviderManagerComponent
    */
   fieldHintId(key: string): string {
-    return `${this.uid}-hint-${key}`;
+    return `${this.uid()}-hint-${key}`;
   }
 
   /**
@@ -639,7 +673,7 @@ export class HarnessProviderManagerComponent implements OnInit {
    * @memberOf HarnessProviderManagerComponent
    */
   defaultModelId(providerId: string): string {
-    return `${this.uid}-default-${providerId}`;
+    return `${this.uid()}-default-${providerId}`;
   }
 
   /**

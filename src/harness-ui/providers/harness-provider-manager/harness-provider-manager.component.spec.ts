@@ -5,10 +5,13 @@
  * and lifecycle, defaults, test results, the removal flow, accessibility, and
  * the host-page integration. Component queries use data-testids and roles only.
  */
+import { ElementRef, isSignal, signal } from '@angular/core';
+import type { WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideTranslateService, TranslateParser, TranslateService } from '@ngx-translate/core';
 
+import { NgxMediaService } from '@decaf-ts/for-angular';
 import {
   HarnessProviderManagerComponent,
   HarnessProvidersPage,
@@ -31,6 +34,23 @@ import {
 import { I18nParser } from '../../../lib/i18n/Loader';
 import en from '../../../lib/i18n/data/en.json';
 import { expectNoAxeViolations } from '../../testing/harness-ui-testing';
+import type { HarnessProviderManagerBadgeState, HarnessProviderManagerTestState } from './theme';
+import { harnessProviderManagerTheme } from './theme';
+
+let mediaDark: WritableSignal<boolean>;
+
+/** Media-service stub: records the dark signal and toggles the class on the host. */
+function mediaProvider(): { provide: unknown; useValue: unknown } {
+  mediaDark = signal(false);
+  return {
+    provide: NgxMediaService,
+    useValue: {
+      isDarkModeSignal: mediaDark,
+      toggleClass: (host: ElementRef<HTMLElement>, name: string, enabled: boolean) =>
+        host.nativeElement.classList.toggle(name, enabled),
+    },
+  };
+}
 
 function resolve(source: unknown, path: string): string {
   return path.split('.').reduce<unknown>((node, part) => (node as Record<string, unknown>)[part], source) as string;
@@ -207,7 +227,7 @@ describe('HarnessProviderManagerComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HarnessProviderManagerComponent],
-      providers: [provideTranslateService(), { provide: TranslateParser, useClass: I18nParser }],
+      providers: [provideTranslateService(), { provide: TranslateParser, useClass: I18nParser }, mediaProvider()],
     });
     setupTranslations();
   });
@@ -611,6 +631,203 @@ describe('HarnessProviderManagerComponent', () => {
     });
   });
 
+  describe('component contract', () => {
+    function expectSlotRendered(fixture: ComponentFixture<HarnessProviderManagerComponent>, classes: string): void {
+      const tokens = classes.split(/\s+/).filter(Boolean);
+      const rendered = Array.from(host(fixture).querySelectorAll<HTMLElement>('*')).find((candidate) =>
+        tokens.every((token) => candidate.classList.contains(token))
+      );
+      expect(rendered, `theme slot classes: ${classes}`).toBeTruthy();
+    }
+
+    function expectStateRendered(
+      fixture: ComponentFixture<HarnessProviderManagerComponent>,
+      state: string,
+      classes: string
+    ): void {
+      const tokens = classes.split(/\s+/).filter(Boolean);
+      const rendered = Array.from(
+        host(fixture).querySelectorAll<HTMLElement>(`[data-state="${state}"]`)
+      ).find((candidate) => tokens.every((token) => candidate.classList.contains(token)));
+      expect(rendered, `theme state classes: ${state} -> ${classes}`).toBeTruthy();
+    }
+
+    it('renders every theme slot through the DOM', () => {
+      const fixture = mount({
+        records: [
+          record({ id: 'custom-openai', hasCredential: true }),
+          record({ id: 'custom-local', hasCredential: false, enabled: false }),
+        ],
+        defaultSelection: { provider: 'custom-openai', model: 'model-a', updatedAt: 1 },
+        testResults: {
+          'custom-openai': {
+            ok: true,
+            providerId: 'custom-openai',
+            url: 'https://api.example.com/v1',
+            latencyMs: 42,
+            models: 3,
+          },
+          'custom-local': {
+            ok: false,
+            providerId: 'custom-local',
+            url: 'https://api.example.com/v1',
+            latencyMs: 12,
+            reason: '401 Unauthorized',
+          },
+        },
+        busyId: 'custom-openai',
+        submitError: 'save failed',
+        removal: {
+          deleted: true,
+          providerId: 'custom-openai',
+          sessionsPinned: [{ sessionId: 'sess-1', title: 'Chat one', model: 'model-a' }],
+        },
+        autoOpen: true,
+        requireCredential: true,
+      });
+      const component = fixture.componentInstance;
+      component.formLabel.set('');
+      component.formBaseUrl.set('http://insecure.example.com');
+      component.formModels.set('');
+      fixture.detectChanges();
+      (byTestId(fixture, 'provider-form') as HTMLFormElement).dispatchEvent(
+        new Event('submit', { bubbles: true, cancelable: true })
+      );
+      fixture.detectChanges();
+
+      const successFixture = mount({ records: [record()], successMessage: 'Provider saved.' });
+      const emptyFixture = mount({ records: [] });
+
+      const stringSlots = [
+        'root',
+        'header',
+        'heading',
+        'title',
+        'hint',
+        'formTitle',
+        'form',
+        'field',
+        'label',
+        'labelInline',
+        'input',
+        'inputInvalid',
+        'inputInline',
+        'textarea',
+        'fieldHint',
+        'fieldError',
+        'error',
+        'success',
+        'button',
+        'buttonPrimary',
+        'buttonDanger',
+        'buttonDisabled',
+        'toggle',
+        'actions',
+        'empty',
+        'list',
+        'row',
+        'rowHeader',
+        'rowTitle',
+        'badges',
+        'rowMeta',
+        'code',
+        'rowActions',
+        'defaultGroup',
+        'confirm',
+        'pinned',
+      ] as const;
+      for (const slot of stringSlots) {
+        const target = slot === 'success' ? successFixture : slot === 'empty' ? emptyFixture : fixture;
+        expectSlotRendered(target, harnessProviderManagerTheme[slot]);
+      }
+
+      const badgeStates: HarnessProviderManagerBadgeState[] = ['default', 'enabled', 'disabled', 'ok', 'missing'];
+      for (const state of badgeStates) {
+        expectStateRendered(fixture, state, harnessProviderManagerTheme.badge[state]);
+      }
+      const testStates: HarnessProviderManagerTestState[] = ['ok', 'error'];
+      for (const state of testStates) {
+        expectStateRendered(fixture, state, harnessProviderManagerTheme.test[state]);
+      }
+    });
+
+    it('implements IDecafComponent and keeps the public metadata', () => {
+      const fixture = mount({ className: 'caller-class' });
+      const component = fixture.componentInstance;
+      for (const name of ['className', 'uid', 'locale', 'refreshing', 'enableDarkMode'] as const) {
+        expect(isSignal(component[name]), name).toBe(true);
+      }
+      expect(isSignal(component.elementClass)).toBe(true);
+      expect(isSignal(component.headingId)).toBe(true);
+      expect(component.uid()).toMatch(/^harness-provider-manager-\d+$/);
+      expect(component.elementClass()).toContain(harnessProviderManagerTheme.root);
+      expect(component.elementClass()).toContain('caller-class');
+      expect(byTestId(fixture, 'provider-manager')!.classList.contains('caller-class')).toBe(true);
+
+      const metadata = (
+        HarnessProviderManagerComponent as unknown as {
+          ɵcmp: { selectors: string[][]; outputs: Record<string, string> };
+        }
+      ).ɵcmp;
+      expect(metadata.selectors).toEqual([['ngx-decaf-harness-provider-manager']]);
+      expect(Object.keys(metadata.outputs)).toEqual(
+        expect.arrayContaining([
+          'create',
+          'update',
+          'removeRequest',
+          'removeConfirm',
+          'removeCancel',
+          'test',
+          'defaultSet',
+          'localeChange',
+          'refreshingChange',
+        ])
+      );
+
+      const other = mount({});
+      expect(other.componentInstance.uid()).not.toBe(component.uid());
+      expect(other.componentInstance.headingId()).not.toBe(component.headingId());
+    });
+
+    it('keeps the generated ids unique and every association resolvable', () => {
+      const fixture = mount({ records: [record()], autoOpen: true });
+      const root = host(fixture);
+      const ids = new Set(Array.from(root.querySelectorAll<HTMLElement>('[id]')).map((element) => element.id));
+
+      for (const label of Array.from(root.querySelectorAll<HTMLLabelElement>('label[for]'))) {
+        expect(ids.has(label.htmlFor), `missing label target ${label.htmlFor}`).toBe(true);
+      }
+      for (const described of Array.from(root.querySelectorAll<HTMLElement>('[aria-describedby]'))) {
+        for (const id of (described.getAttribute('aria-describedby') ?? '').split(/\s+/).filter(Boolean)) {
+          expect(ids.has(id), `missing describedby target ${id}`).toBe(true);
+        }
+      }
+
+      const uid = 'caller-uid';
+      const custom = mount({ uid, autoOpen: true });
+      expect(custom.componentInstance.fieldId('id')).toBe(`${uid}-field-id`);
+      expect(byTestId(custom, 'provider-form-id')!.id).toBe(`${uid}-field-id`);
+      expect((byTestId(custom, 'provider-form-credential') as HTMLInputElement).value).toBe('');
+    });
+
+    it('follows the media service dark palette and honours enableDarkMode', () => {
+      const fixture = mount({});
+
+      mediaDark.set(true);
+      fixture.detectChanges();
+      expect(host(fixture).classList.contains('dcf-palette-dark')).toBe(true);
+
+      mediaDark.set(false);
+      fixture.detectChanges();
+      expect(host(fixture).classList.contains('dcf-palette-dark')).toBe(false);
+
+      mediaDark.set(true);
+      fixture.componentRef.setInput('enableDarkMode', false);
+      fixture.detectChanges();
+      expect(host(fixture).classList.contains('dcf-palette-dark')).toBe(false);
+    });
+  });
+
   describe('accessibility (SAA-4664)', () => {
     it('has no WCAG A/AA axe violations with the provider form dialog open', async () => {
       const fixture = mount({ records: [], autoOpen: true, requireCredential: true });
@@ -678,7 +895,7 @@ describe('HarnessProvidersPage provider management integration', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HarnessProvidersPage],
-      providers: [provideTranslateService(), { provide: TranslateParser, useClass: I18nParser }],
+      providers: [provideTranslateService(), { provide: TranslateParser, useClass: I18nParser }, mediaProvider()],
     });
     setupTranslations();
   });
