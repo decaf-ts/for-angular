@@ -41,7 +41,7 @@ values are never rendered — only the `secretRef` reference token. Styling come
 | `draft` | empty | Signal; `{ key, secretRef, provider, description }` form draft. |
 | `rows` | `[]` | Signal; key-sorted rows with `direct`, `inherited` and `effective` bindings. |
 | `maxKeyLength` | `120` | `MAX_CREDENTIAL_KEY_LENGTH` bound carried by the key input. |
-| `maxProviderLength` | `63` | `MAX_PROVIDER_LENGTH` bound carried by the provider input. |
+| `maxProviderLength` | `120` | `MAX_PROVIDER_LENGTH` bound carried by the provider input. |
 | `load()` | - | Reload the direct, inherited and effective bindings of the current scope. |
 | `startAdd()` / `startOverride(row)` / `cancelAdd()` | - | Open/close the add or override form. |
 | `patchDraft(field, event)` | - | Patch one draft field from an input event. |

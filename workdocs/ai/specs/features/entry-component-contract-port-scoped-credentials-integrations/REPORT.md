@@ -188,6 +188,23 @@ is re-pointed at the new theme sources, six importer files per component follow 
 decision/merge/form/confirm behaviors, the testid and aria contracts, the i18n keys and both
 stories stay intact; no route, consumer, persistence or public symbol change.
 
+## Review round 1 (2026-12-16)
+
+Coordinator findings on head `96a264b8`, both fixed:
+
+- **B1 — the roadmap assignment lived only in the working tree.** At the committed HEAD the spec's
+  own contract gate was red (`roadmap row 11 status is 'pending'...`). Fix: one chore commit
+  commits the current state of
+  `workdocs/ai/specs/features/entry-component-contract-port-program/roadmap.md` and
+  `evidence/inventory.tsv`, which carries every planner's assignment (rows 4-13 and 76-81, all
+  `in spec <spec>`); that is the intended state of the tree and it unbreaks the gate for every
+  sibling spec. DECISION FLAGGED FOR REVIEW: this commit includes sibling planners' row
+  assignments, not only rows 11-12 — the alternative was leaving the shared gate red at HEAD.
+- **B2 — both component READMEs stated a 63-character provider bound.** The code is
+  `MAX_PROVIDER_LENGTH = 120` (`src/harness-ui/projects/scoping-validation.ts:8`) and the templates
+  bind `[attr.maxlength]="maxProviderLength"`. Fix: both README tables and the integrations
+  validation note now say 120.
+
 ## Implementation (2026-12-16)
 
 Three slice commits on `newForAngularMigrations`:

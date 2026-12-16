@@ -43,7 +43,7 @@ media service's dark palette.
 | `draft` | empty | Signal; `{ provider, credentialBindingId, description, enabled }` form draft. |
 | `rows` | `[]` | Signal; provider-sorted rows with `direct`, `inherited` and `effective` bindings. |
 | `credentialOptions` | `[]` | Signal; selectable credential bindings, deduplicated by id. |
-| `maxProviderLength` | `63` | `MAX_PROVIDER_LENGTH` bound carried by the provider input. |
+| `maxProviderLength` | `120` | `MAX_PROVIDER_LENGTH` bound carried by the provider input. |
 | `load()` | - | Reload integrations, inherited bindings and credential options of the current scope. |
 | `startAdd()` / `startOverride(row)` / `cancelAdd()` | - | Open/close the add or override form. |
 | `patchDraft(field, event)` / `patchEnabled(event)` | - | Patch one draft field or the enabled flag. |
@@ -83,7 +83,7 @@ No outputs. `sourceClass(row)` is a protected template helper composing the sour
 `save` validates in this order and never calls the API on failure:
 
 1. the provider is trimmed and lowercased; empty → `harness.intBindings.validation.provider`;
-2. `isValidProvider` format check (63-character bound included) →
+2. `isValidProvider` format check (120-character bound included) →
    `harness.intBindings.validation.providerFormat`.
 
 The description is trimmed on submit; an empty credential selection and an empty description are
